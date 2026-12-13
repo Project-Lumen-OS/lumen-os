@@ -320,12 +320,25 @@ public final class BlackFrameRun {
         }
     }
 
-    /** The light lock, at most {@link #LOCK_MS}; false = not taken (the light still comes back, without it). */
+    /**
+     * The light lock, at most {@link #LOCK_MS}; false = not taken (the light still comes back, without it). A stop
+     * interrupts the session's thread: that interrupt is no reason to go without the lock, so it is put aside for the
+     * wait and set again after it (else every stop logged the lock as held and switched without it).
+     */
     private boolean lock() {
+        boolean interrupted = false;
         try {
-            if (lightLock.tryLock(LOCK_MS, TimeUnit.MILLISECONDS)) return true;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(LOCK_MS);
+            while (true) {
+                try {
+                    if (lightLock.tryLock(Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS)) return true;
+                    break;
+                } catch (InterruptedException e) {
+                    interrupted = true;                     // the flag is cleared now: wait again for the rest
+                }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
         }
         log.log("black frame: the light lock is held past " + LOCK_MS + " ms, going on without it");
         return false;

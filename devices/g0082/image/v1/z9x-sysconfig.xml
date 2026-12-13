@@ -18,6 +18,8 @@
     <initial-package-state package="org.lumen.setup" stopped="false" />
     <initial-package-state package="org.lumen.updater" stopped="false" />
     <initial-package-state package="org.lumen.miracast" stopped="false" />
+    <!-- Lumen Store stages the update of Lumen Core (as platform/image/etc/sysconfig-nogms.xml) -->
+    <whitelisted-staged-installer package="org.lumen.store" />
     <initial-package-state package="com.google.android.tv.remote.service" stopped="false" />
     <initial-package-state package="com.android.vending" stopped="false" />
     <initial-package-state package="com.google.android.gms" stopped="false" />

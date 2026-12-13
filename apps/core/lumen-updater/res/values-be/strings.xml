@@ -30,6 +30,9 @@
     <string name="live_note">Гэта Lumen OS Live. Яе абнаўленні прыходзяць праз сістэму XGIMI: калі выйдзе новая версія, перазапусціце праектар, адкрыйце там Lumen OS Live і націсніце Prepare the new Lumen OS Live.</string>
     <string name="live_newer_body">Lumen OS Live атрымлівае яе праз сістэму XGIMI: перазапусціце праектар, адкрыйце там Lumen OS Live і націсніце Prepare the new Lumen OS Live.</string>
     <string name="btn_live_install">Усталяваць назаўсёды</string>
+    <string name="btn_live_next">Перазапусціць і пераўсталяваць на %1$s</string>
+    <string name="live_next_body">Перазапусціць і пераўсталяваць: праектар перазапусціцца ў сістэму XGIMI, і праграма Lumen OS Live там падрыхтуе %1$s замест гэтай версіі. Вашы праграмы і налады застануцца, калі праектар можа іх захаваць; перш чым нешта сцерці, праграма спытае.</string>
+    <string name="live_next_failed">Не ўдалося захаваць запыт для сістэмы XGIMI. Перазапусціце праектар самі і падрыхтуйце там новую версію, як апісана ніжэй.</string>
     <string name="dl_title">Спампоўка Lumen OS %1$s</string>
     <string name="dl_progress">%1$s з %2$s · %3$s/с</string>
     <plurals name="dl_eta">

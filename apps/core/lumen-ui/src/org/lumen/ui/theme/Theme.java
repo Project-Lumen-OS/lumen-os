@@ -1056,6 +1056,34 @@ public final class Theme {
         public static final TextStyle XGIMI_ROW_TITLE = new TextStyle(Type.T30, Weight.REGULAR);
         /** The stock XGIMI panel row value. (26 px, regular 400) */
         public static final TextStyle XGIMI_ROW_VALUE = new TextStyle(Type.T26, Weight.REGULAR);
+        /** Lumen Store: what a module does (passport and page). (26 px, regular 400, line 1.45) */
+        public static final TextStyle STORE_BODY = new TextStyle(Type.T26, Weight.REGULAR, Type.L1_45, 0f);
+        /** Lumen Store: a button of a module's page. (26 px, w620 620) */
+        public static final TextStyle STORE_BUTTON = new TextStyle(Type.T26, Weight.W620);
+        /** Lumen Store: the module's name on its page. (64 px, bold 700, line 1.05, tracking -1.4 px) */
+        public static final TextStyle STORE_HERO = new TextStyle(Type.T64, Weight.BOLD, Type.L1_05, -1.4f / 64f);
+        /** Lumen Store: a line of what is new or of what comes next. (24 px, regular 400, line 1.45) */
+        public static final TextStyle STORE_LIST = new TextStyle(Type.T24, Weight.REGULAR, Type.L1_45, 0f);
+        /**
+         * Lumen Store: the author line, the pin places, a fact's name, the menu preview's rows and the notes. (24 px,
+         * w520 520)
+         */
+        public static final TextStyle STORE_META = new TextStyle(Type.T24, Weight.W520);
+        /** Lumen Store: the title over the install bar. (32 px, w660 660) */
+        public static final TextStyle STORE_PROGRESS = new TextStyle(Type.T32, Weight.W660);
+        /** Lumen Store: the state line of a card, the install steps, a fact's value. (24 px, w560 560) */
+        public static final TextStyle STORE_STATE = new TextStyle(Type.T24, Weight.W560);
+        /** Lumen Store: the beta tag, the updates badge, the menu preview's page and row. (24 px, w650 650) */
+        public static final TextStyle STORE_STRONG = new TextStyle(Type.T24, Weight.W650);
+        /** Lumen Store: a category tab. (26 px, w560 560) */
+        public static final TextStyle STORE_TAB = new TextStyle(Type.T26, Weight.W560);
+        /** Lumen Store: the selected or focused category tab. (26 px, w650 650) */
+        public static final TextStyle STORE_TAB_ON = new TextStyle(Type.T26, Weight.W650);
+        /**
+         * Lumen Store: the app's name in the header, the module's name on the passport. (36 px, w680 680, tracking
+         * -0.5 px)
+         */
+        public static final TextStyle STORE_TITLE = new TextStyle(Type.T36, Weight.W680, 0f, -0.5f / 36f);
         /**
          * Variant of BODY: MirrorActivity ALBUM (kept at today's size: the now playing screen is read across the
          * room; the role's 24 would be 40 % smaller) (40 px, regular 400)
@@ -1562,6 +1590,10 @@ public final class Theme {
         @ThemeDimen public static final int CARD_SETUP_A = 24;
         /** Variant of CARD: AliceStep:67. */
         @ThemeDimen public static final int CARD_SETUP_B = 28;
+        /** Variant of CARD: StoreStyle. */
+        @ThemeDimen public static final int CARD_STORE = 28;
+        /** Variant of CARD: StoreStyle. */
+        @ThemeDimen public static final int CARD_STORE_MENU = 24;
         /** Variant of CARD: Ui:174. */
         @ThemeDimen public static final int CARD_UPDATER_CARD = 36;
         /** Variant of CARD: NoticeActivity:35. */
@@ -1612,6 +1644,8 @@ public final class Theme {
         @ThemeDimen public static final int PANEL_KEYS_SAVED = 32;
         /** Variant of PANEL: EdgeGrid:47, SpeakerMode:526. */
         @ThemeDimen public static final int PANEL_PANEL = 24;
+        /** Variant of PANEL: StoreStyle. */
+        @ThemeDimen public static final int PANEL_STORE_PASSPORT = 36;
         /** Variant of PANEL: TvFocus:104. */
         @ThemeDimen public static final int PANEL_TV_DIALOG = 32;
         /** Variant of PANEL: TvFocus:176. */
@@ -1644,6 +1678,10 @@ public final class Theme {
         @ThemeDimen public static final int TILE_RECENTS = 16;
         /** Variant of TILE: Setup tiles; LauncherStep:108, ThemePreview:27. */
         @ThemeDimen public static final int TILE_SETUP = 24;
+        /** Variant of TILE: StoreStyle. */
+        @ThemeDimen public static final int TILE_STORE_CARD = 16;
+        /** Variant of TILE: StoreStyle. */
+        @ThemeDimen public static final int TILE_STORE_HERO = 38;
     }
 
     /** Line widths (design px). */
@@ -1863,6 +1901,10 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_PAD_H_SETUP_PILL = 34;
         /** Variant of BUTTON_PAD_H: DoneStep:166. */
         @ThemeDimen public static final int BUTTON_PAD_H_SETUP_START = 28;
+        /** Variant of BUTTON_PAD_H: StoreStyle. */
+        @ThemeDimen public static final int BUTTON_PAD_H_STORE = 34;
+        /** Variant of BUTTON_PAD_H: StoreStyle. */
+        @ThemeDimen public static final int BUTTON_PAD_H_STORE_TAB = 26;
         /** Variant of BUTTON_PAD_H: TvFocus:62. */
         @ThemeDimen public static final int BUTTON_PAD_H_TV = 48;
         /** Variant of BUTTON_PAD_H: UiResPanel:405. */
@@ -1871,6 +1913,8 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_PAD_H_UPDATER_BUTTON = 52;
         /** Variant of BUTTON_PAD_H: UpdaterActivity:326. */
         @ThemeDimen public static final int BUTTON_PAD_H_UPDATER_BUTTONS = 16;
+        /** Variant of BUTTON_PAD_H: ZoomStage:149. */
+        @ThemeDimen public static final int BUTTON_PAD_H_ZOOM_TAB = 26;
         /** Variant of BUTTON_PAD_V: MirrorActivity:412. */
         @ThemeDimen public static final int BUTTON_PAD_V_AIRPLAY = 32;
         /** Variant of BUTTON_PAD_V: PagedPanel:112. */
@@ -1921,6 +1965,10 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_SETUP_DONE = 28;
         /** Variant of CARD_PAD_H: GoogleStep:220. */
         @ThemeDimen public static final int CARD_PAD_H_SETUP_QR_CARD = 20;
+        /** Variant of CARD_PAD_H: StoreStyle. */
+        @ThemeDimen public static final int CARD_PAD_H_STORE = 26;
+        /** Variant of CARD_PAD_H: StoreStyle. */
+        @ThemeDimen public static final int CARD_PAD_H_STORE_PASSPORT = 36;
         /** Variant of CARD_PAD_H: NoticeActivity:33. */
         @ThemeDimen public static final int CARD_PAD_H_UPDATER_A = 64;
         /** Variant of CARD_PAD_H: Ui:172. */
@@ -1971,6 +2019,10 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_SETUP_SHEET = 40;
         /** Variant of CARD_PAD_V: SleepTimerCard:63. */
         @ThemeDimen public static final int CARD_PAD_V_SLEEP = 36;
+        /** Variant of CARD_PAD_V: StoreStyle. */
+        @ThemeDimen public static final int CARD_PAD_V_STORE_MENU = 18;
+        /** Variant of CARD_PAD_V: StoreStyle. */
+        @ThemeDimen public static final int CARD_PAD_V_STORE_PASSPORT = 34;
         /** Variant of CARD_PAD_V: UiResPanel:148. */
         @ThemeDimen public static final int CARD_PAD_V_UIRES = 48;
         /** Variant of CARD_PAD_V: NoticeActivity:34. */
@@ -1999,6 +2051,10 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_PAD_H_HOME_UPDATE = 20;
         /** Variant of CHIP_PAD_H: LauncherStep:126. */
         @ThemeDimen public static final int CHIP_PAD_H_SETUP = 12;
+        /** Variant of CHIP_PAD_H: StoreStyle. */
+        @ThemeDimen public static final int CHIP_PAD_H_STORE_BADGE = 9;
+        /** Variant of CHIP_PAD_H: StoreStyle. */
+        @ThemeDimen public static final int CHIP_PAD_H_STORE_TAG = 12;
         /** Variant of CHIP_PAD_V: ManualFocusActivity:112,113. */
         @ThemeDimen public static final int CHIP_PAD_V_FOCUS = 32;
         /** Variant of CHIP_PAD_V: LensActivity:116,117,118,119. */
@@ -2023,6 +2079,8 @@ public final class Theme {
         @ThemeDimen public static final int EDGE_X50_A = 300;
         /** Variant of EDGE: FocusActivity:168. */
         @ThemeDimen public static final int EDGE_X50_BOTTOM = 112;
+        /** Variant of EDGE: EdgeArrowsView:22. */
+        @ThemeDimen public static final int EDGE_ZOOM_ARROWS = 16;
         /** Variant of ICON_GAP: FilesActivity:849. */
         @ThemeDimen public static final int ICON_GAP_FILES_BAR_PILL = 10;
         /** Variant of ICON_GAP: FilesActivity:744,758. */
@@ -2045,6 +2103,8 @@ public final class Theme {
         @ThemeDimen public static final int ICON_GAP_HOME_STATUS = 10;
         /** Variant of ICON_GAP: BrandCard:101. */
         @ThemeDimen public static final int ICON_GAP_INPUT = 32;
+        /** Variant of ICON_GAP: KeyGuide:23. */
+        @ThemeDimen public static final int ICON_GAP_KEY_GUIDE = 8;
         /** Variant of ICON_GAP: Notify:72. */
         @ThemeDimen public static final int ICON_GAP_NOTIFY = 24;
         /** Variant of ICON_GAP: PaneStyle:43. */
@@ -2061,6 +2121,20 @@ public final class Theme {
         @ThemeDimen public static final int ICON_GAP_SETUP_START = 14;
         /** Variant of ICON_GAP: GoogleStep:157,188. */
         @ThemeDimen public static final int ICON_GAP_SETUP_WAIT = 20;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_BULLET = 17;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_BUTTON = 14;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_HEADER = 18;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_HERO = 36;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_PASSPORT = 24;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_STATE = 10;
+        /** Variant of ICON_GAP: StoreStyle. */
+        @ThemeDimen public static final int ICON_GAP_STORE_STATE_STEPS = 20;
         /** Variant of ICON_GAP: Ui:137. */
         @ThemeDimen public static final int ICON_GAP_UPDATER_ROW = 32;
         /** Variant of ICON_GAP: UpdaterActivity:608. */
@@ -2117,6 +2191,8 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_INPUT = 20;
         /** Variant of ITEM_GAP: KeyBindView:45. */
         @ThemeDimen public static final int ITEM_GAP_KEYS = 12;
+        /** Variant of ITEM_GAP: KeyGuide:23. */
+        @ThemeDimen public static final int ITEM_GAP_KEY_GUIDE = 48;
         /** Variant of ITEM_GAP: InstallActivity:570,571. */
         @ThemeDimen public static final int ITEM_GAP_LIVE_BUTTONS = 36;
         /** Variant of ITEM_GAP: InstallActivity:281. */
@@ -2151,6 +2227,18 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_SETUP_START = 36;
         /** Variant of ITEM_GAP: Row:86,140. */
         @ThemeDimen public static final int ITEM_GAP_SETUP_START_ICON = 22;
+        /** Variant of ITEM_GAP: StoreStyle. */
+        @ThemeDimen public static final int ITEM_GAP_STORE_BUTTONS = 18;
+        /** Variant of ITEM_GAP: StoreStyle. */
+        @ThemeDimen public static final int ITEM_GAP_STORE_COLUMNS = 48;
+        /** Variant of ITEM_GAP: StoreStyle. */
+        @ThemeDimen public static final int ITEM_GAP_STORE_GRID = 24;
+        /** Variant of ITEM_GAP: StoreStyle. */
+        @ThemeDimen public static final int ITEM_GAP_STORE_PINS = 26;
+        /** Variant of ITEM_GAP: StoreStyle. */
+        @ThemeDimen public static final int ITEM_GAP_STORE_STEPS = 34;
+        /** Variant of ITEM_GAP: StoreStyle. */
+        @ThemeDimen public static final int ITEM_GAP_STORE_TAB = 10;
         /** Variant of ITEM_GAP: UiResPanel:442. */
         @ThemeDimen public static final int ITEM_GAP_UIRES_OPTION = 24;
         /** Variant of ITEM_GAP: UiResPanel:379. */
@@ -2165,6 +2253,8 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_WALL_RESULT = 12;
         /** Variant of ITEM_GAP: LensMemoryActivity:89. */
         @ThemeDimen public static final int ITEM_GAP_X50 = 96;
+        /** Variant of ITEM_GAP: ZoomStage:154. */
+        @ThemeDimen public static final int ITEM_GAP_ZOOM_TAB = 10;
         /** Variant of LIST_PAD: FilesActivity:283. */
         @ThemeDimen public static final int LIST_PAD_FILES = 12;
         /** Variant of LIST_PAD: ListPanel:115. */
@@ -2303,6 +2393,10 @@ public final class Theme {
         @ThemeDimen public static final int MENU_TITLE_GAP_OVERLAY = 24;
         /** Variant of OFFSET: TileView:48. */
         @ThemeDimen public static final int OFFSET_HOME = 6;
+        /** Variant of OFFSET: ZoomStage:54. */
+        @ThemeDimen public static final int OFFSET_ZOOM_GUIDE = 72;
+        /** Variant of OFFSET: ZoomStage:139. */
+        @ThemeDimen public static final int OFFSET_ZOOM_TABS = 72;
         /** Variant of PAGE_PAD_H: CastActivity:602. */
         @ThemeDimen public static final int PAGE_PAD_H_CAST = 48;
         /** Variant of PAGE_PAD_H: FilesActivity:722. */
@@ -2607,6 +2701,8 @@ public final class Theme {
         @ThemeDimen public static final int SECTION_GAP_SETUP_PASSWORD = 18;
         /** Variant of SECTION_GAP: AliceStep:86. */
         @ThemeDimen public static final int SECTION_GAP_SETUP_TOP = 10;
+        /** Variant of SECTION_GAP: StoreStyle. */
+        @ThemeDimen public static final int SECTION_GAP_STORE_PINS = 14;
         /** Variant of SECTION_GAP: NoticeActivity:45. */
         @ThemeDimen public static final int SECTION_GAP_UPDATER_BOTTOM = 44;
         /** Variant of SECTION_GAP: NoticeActivity:41, UpdaterActivity:414. */
@@ -2721,6 +2817,10 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_SETUP_TOP = 8;
         /** Variant of TEXT_GAP: SetupActivity:551. */
         @ThemeDimen public static final int TEXT_GAP_SETUP_WORKING = 28;
+        /** Variant of TEXT_GAP: StoreStyle. */
+        @ThemeDimen public static final int TEXT_GAP_STORE_BY = 8;
+        /** Variant of TEXT_GAP: StoreStyle. */
+        @ThemeDimen public static final int TEXT_GAP_STORE_HERO_BY = 14;
         /** Variant of TEXT_GAP: UiResPanel:452. */
         @ThemeDimen public static final int TEXT_GAP_UIRES_OPTION = 6;
         /** Variant of TEXT_GAP: UiResPanel:364. */
@@ -2729,14 +2829,16 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_UPDATER_BODY = 20;
         /** Variant of TEXT_GAP: UpdaterActivity:304. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_BRAND = 28;
+        /** Variant of TEXT_GAP: UpdaterActivity changelog: the air between two lines of the notes list. */
+        @ThemeDimen public static final int TEXT_GAP_UPDATER_NOTES = 10;
         /** Variant of TEXT_GAP: UpdaterActivity:608. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_SIDE = 44;
         /** Variant of TEXT_GAP: UpdaterActivity:310. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_TITLE = 24;
-        /** Variant of TEXT_GAP: UpdaterActivity changelog: the air between two lines of the notes list. */
-        @ThemeDimen public static final int TEXT_GAP_UPDATER_NOTES = 10;
         /** Variant of TEXT_GAP: LensMemoryActivity:85. */
         @ThemeDimen public static final int TEXT_GAP_X50 = 20;
+        /** Variant of TEXT_GAP: ZoomStage:54. */
+        @ThemeDimen public static final int TEXT_GAP_ZOOM = 24;
         /** Variant of TITLE_GAP: Sheet:53. */
         @ThemeDimen public static final int TITLE_GAP_FILES = 8;
         /** Variant of TITLE_GAP: SourceMenu:132. */
@@ -2757,22 +2859,6 @@ public final class Theme {
         @ThemeDimen public static final int TITLE_GAP_X50_PLACEMENT_LIST = 24;
         /** Variant of TITLE_GAP: MenuActivity:121,134. */
         @ThemeDimen public static final int TITLE_GAP_X50_TITLE = 8;
-        /** Variant of BUTTON_PAD_H: ZoomStage:149. */
-        @ThemeDimen public static final int BUTTON_PAD_H_ZOOM_TAB = 26;
-        /** Variant of EDGE: EdgeArrowsView:22. */
-        @ThemeDimen public static final int EDGE_ZOOM_ARROWS = 16;
-        /** Variant of ICON_GAP: KeyGuide:23. */
-        @ThemeDimen public static final int ICON_GAP_KEY_GUIDE = 8;
-        /** Variant of ITEM_GAP: KeyGuide:23. */
-        @ThemeDimen public static final int ITEM_GAP_KEY_GUIDE = 48;
-        /** Variant of ITEM_GAP: ZoomStage:154. */
-        @ThemeDimen public static final int ITEM_GAP_ZOOM_TAB = 10;
-        /** Variant of OFFSET: ZoomStage:54. */
-        @ThemeDimen public static final int OFFSET_ZOOM_GUIDE = 72;
-        /** Variant of OFFSET: ZoomStage:139. */
-        @ThemeDimen public static final int OFFSET_ZOOM_TABS = 72;
-        /** Variant of TEXT_GAP: ZoomStage:54. */
-        @ThemeDimen public static final int TEXT_GAP_ZOOM = 24;
     }
 
     /** Shadows: blur and offset (design px); the colour is the palette's shadow / elevation or a BLACK_A step. */

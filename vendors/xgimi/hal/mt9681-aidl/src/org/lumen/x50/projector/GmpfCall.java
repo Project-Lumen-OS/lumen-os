@@ -125,7 +125,9 @@ enum GmpfCall implements AidlTransport.Method {
     // BANNED rows, unbanned for this app only by the owner (devices/g0111/research/unbanned_lumenprojector.tsv).
     CORRECT_KEYSTONE(GmpfIface.DISPLAY, HalCodes.DM_CORRECT_KEYSTONE, "correctKeystone", "50"),
     ZOOM_CONTROL(GmpfIface.DISPLAY, HalCodes.DM_ZOOM_CONTROL, "zoomControl", "5,10;11,10;12,10;13,10;18,1"),
-    SET_TILT_SHIFT_MOVE(GmpfIface.FOCUS, HalCodes.PF_SET_TILT_SHIFT_MOVE, "setTiltShiftMove", "1..5,f:0;13,f:0"),
+    // ux2-1213: 18..21 the fine press of the shift page (the counted twin of 1..4, SHIFT_FINE_STEPS motor steps), 9 / 10 the
+    // lens memory recall without autofocus (the hall aims of the vendor's own recall, NimbleOpt_Process)
+    SET_TILT_SHIFT_MOVE(GmpfIface.FOCUS, HalCodes.PF_SET_TILT_SHIFT_MOVE, "setTiltShiftMove", "1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20"),
     // x50-picture-stock: 11 only as the Boost step of stock BrightnessCell (setLedLevel(11) after setLensDispMode(1))
     SET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_LEVEL, "setDlpLumensLevel", "1..11"),
     GET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_LEVEL, "getDlpLumensLevel", "-"),
@@ -342,6 +344,8 @@ enum GmpfCall implements AidlTransport.Method {
     EXECUTE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_EXECUTE_NIMBLE_OPTICAL_POS, "executeNimbleOpticalPos", "1..999"),
     // x50-feedback1: where the lens shift stands, the range picture of the shift page (stock DisplacementCell, ShiftRange)
     GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1"),
+    // ux2-1213: both axes' hall values and steps, the shift part of a lens memory position Lumen keeps (LensSnapshot)
+    GET_TILT_SHIFT_CUR_POSITION_INFO(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_CUR_POSITION_INFO, "getTiltShiftCurPositionInfo", "-"),
     // fftb-1207: Full frame to black (beta), the frames of MediaTek's stock frame capture service in the order of its stock
     // client (vssInit, prepare, captureOneSync per frame, clear; VssFrames), on its own guard (GmpfIface.MTK_VSS)
     VSS_INIT(GmpfIface.MTK_VSS, HalCodes.VSS_VSS_INIT, "vssInit", "-"),

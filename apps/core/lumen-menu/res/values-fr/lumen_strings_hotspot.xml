@@ -2,6 +2,7 @@
 <!-- The Network popup and the hotspot. -->
 <resources>
     <string name="lumen_m_hotspot_wifi">Wi-Fi</string>
+    <string name="lumen_m_net_connection">Connexion</string>
     <string name="lumen_m_hotspot_hotspot">Point d’accès</string>
     <string name="lumen_m_hotspot_password">Mot de passe</string>
     <string name="lumen_m_hotspot_reset">Restaurer les paramètres par défaut</string>

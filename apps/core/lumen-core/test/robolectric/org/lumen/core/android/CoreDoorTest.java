@@ -147,7 +147,7 @@ public final class CoreDoorTest {
         assertThat(r.getInt(CoreProtocol.KEY_API)).isEqualTo(CoreProtocol.API);
         assertThat(r.getString(CoreProtocol.KEY_SERIAL_SHA256)).isNotNull();
         assertThat(r.getStringArray(CoreProtocol.KEY_CAPABILITIES)).asList()
-                .containsExactly("events", "light", "rows", "session", "settings").inOrder();
+                .containsExactly("control", "events", "light", "rows", "session", "settings").inOrder();
         Bundle open = new Bundle();
         open.putBinder(CoreProtocol.KEY_TOKEN, new android.os.Binder());   // the session's death token crosses the door
         assertThat(CoreClient.ok(CoreClient.call(app, CoreProtocol.CAP_SESSION + ".open", open))).isTrue();

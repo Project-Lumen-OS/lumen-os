@@ -13,6 +13,9 @@ import android.util.Log;
 
 import org.lumen.hal.GmpfModel;
 import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.dble.DbleLease;
+import org.lumen.projector.dble.DbleStrength;
+import org.lumen.projector.frames.FrameHub;
 import org.lumen.remote.RemotePairing;
 import org.lumen.projector.power.SleepAlarm;
 
@@ -107,7 +110,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         org.lumen.audio.VendorAudioRelay.install(this);   // the vendor's audio events to the audio HAL (as the stock system service)
         X50Serial.install(this);   // the stock serial port control's events (USB to RS-232 adapter)
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
-        org.lumen.netapi.android.NetApi.start(this, () -> X50Menu.get(this).remote());   // Network control (beta), off by default (apps/core/lumen-netapi)
         // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
         org.lumen.core.android.LumenCore.start(this, () -> X50Menu.get(this).remote(), org.lumen.projector.panel.ProjectorMenu::built);
         EarcLink.install(this);
@@ -191,9 +193,13 @@ public final class App extends Application implements org.lumen.about.AboutHost 
 
             @Override public void set(String v) { SystemProperties.set(DYNAMIC_LIGHT_DBLE, v); }
         }, X50Menu.halThread());
-        // what Store modules may ask beyond the menu: the frame statistics of one capture and a DBLE lease
-        X50ModuleCaps caps = new X50ModuleCaps(new VssFrames(capture), X50ModuleCaps.vendorDble(), X50Menu.halThread(),
-                android.os.SystemClock::uptimeMillis, light::renew, off::userOff);
+        // what Store modules may ask beyond the menu: the frame numbers of one capture thread, a DBLE lease per module
+        // and the user's DBLE strength (the firmware's level row, else the vendor's own dynamicBlack.ini)
+        java.util.function.LongSupplier clock = android.os.SystemClock::uptimeMillis;
+        FrameHub frames = new FrameHub(new VssFrames(capture), clock, FrameHub.thread(), FrameHub.WAIT_MS);
+        DbleLease lease = new DbleLease(X50ModuleCaps.vendorDble(), X50Menu.halThread(), clock);
+        DbleStrength strength = new DbleStrength(hal::dynamicBlackLevel, () -> DbleStrength.vendorIni(bootModel()), clock);
+        X50ModuleCaps caps = new X50ModuleCaps(frames, lease, clock, light::renew, off::userOff, strength);
         org.lumen.core.android.LumenCore.capability(org.lumen.moduleapi.CoreProtocol.CAP_FRAMES, new org.lumen.core.CoreCalls.Capability() {
             @Override public java.util.Map<String, Object> call(String verb, java.util.Map<String, Object> args, Object client)
                     throws Exception {
@@ -208,10 +214,10 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         });
         org.lumen.core.android.LumenCore.capability(org.lumen.moduleapi.CoreProtocol.CAP_DBLE, new org.lumen.core.CoreCalls.Capability() {
             @Override public java.util.Map<String, Object> call(String verb, java.util.Map<String, Object> args, Object client) {
-                return caps.dble(verb);
+                return caps.dble(verb, args, client);
             }
 
-            @Override public void clientGone(Object client) { caps.back(); }
+            @Override public void clientGone(Object client) { caps.dbleGone(client); }
 
             @Override public String[] verbs() { return new String[] {"off", "back"}; }
         });

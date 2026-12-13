@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">Auto 3D</string>
+    <string name="lumen_auto3d_summary">3D włącza się, gdy źródło HDMI wysyła 3D, i wyłącza, gdy przestaje. Tryb 3D wybrany przez Ciebie nigdy się nie zmienia.</string>
+    <string name="lumen_auto3d_on_sbs">Auto 3D: obok siebie</string>
+    <string name="lumen_auto3d_on_tb">Auto 3D: góra i dół</string>
+    <string name="lumen_auto3d_on_frame_packing">Auto 3D: pakowanie klatek</string>
+    <string name="lumen_auto3d_off">Auto 3D: z powrotem 2D</string>
+    <string name="lumen_auto3d_unsupported">Auto 3D: ten projektor nie ma trybu 3D dla tego sygnału</string>
+    <string name="lumen_auto3d_refused">Auto 3D: projektor nie może teraz włączyć 3D</string>
+</resources>

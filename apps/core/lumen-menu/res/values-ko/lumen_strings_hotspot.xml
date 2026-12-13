@@ -2,6 +2,7 @@
 <!-- The Network popup and the hotspot. -->
 <resources>
     <string name="lumen_m_hotspot_wifi">Wi-Fi</string>
+    <string name="lumen_m_net_connection">연결</string>
     <string name="lumen_m_hotspot_hotspot">핫스팟</string>
     <string name="lumen_m_hotspot_password">비밀번호</string>
     <string name="lumen_m_hotspot_reset">기본값으로 복원</string>

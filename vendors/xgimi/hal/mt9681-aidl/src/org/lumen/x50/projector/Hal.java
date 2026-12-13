@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.lens.LensSnapshot;
+
 /**
  * What the projector menu may ask the X50 vendor HAL (implemented by {@link Gmpf}, faked by the host tests). Plain Java:
  * no Android type, so the sequences (Sequences) and the menu model (Menu) run on the host. Every method is one stock
@@ -319,6 +321,26 @@ interface Hal {
     int SHIFT_LEFT = 3;
     int SHIFT_RIGHT = 4;
     int SHIFT_STOP = 5;
+    /**
+     * The counted twin of a held move (ux2-1213, libxgimi v1.3.44 TiltShiftControl::setTiltShiftMove): type + 17 runs
+     * the same axis the same way (18 up, 19 down, 20 left, 21 right; device commands 6 / 7 of the held 1 / 2) for
+     * exactly the float's number of motor steps, then the motor stops by itself. No stock app sends it; the stock
+     * shortest move is a held press (~0.15 s at 800 steps a second, tiltshift.ini MotorRunPPS: ~120 steps).
+     */
+    int SHIFT_STEPS_OFFSET = 17;
+    int SHIFT_STEPS_UP = SHIFT_UP + SHIFT_STEPS_OFFSET;
+    int SHIFT_STEPS_RIGHT = SHIFT_RIGHT + SHIFT_STEPS_OFFSET;
+    /** The motor steps of one fine shift press: about a sixth of the stock shortest press, 0.3 % of the travel. */
+    int SHIFT_FINE_STEPS = 20;
+    /**
+     * The moves of the vendor's own lens memory recall (libxgimi NimbleOpt_Process::runToNimbleOpticalPosByMemory: 9
+     * then 10, waitTiltShiftStop): the axis runs to a hall value (stock GmDisplayManager EN_TILTSHIFT_MOVE_HOR_AIM /
+     * VER_AIM). Hall values stay inside the factory limits of tiltshift.ini (-5000 .. 5000).
+     */
+    int SHIFT_AIM_H = 9;
+    int SHIFT_AIM_V = 10;
+    int HALL_MIN = LensSnapshot.HALL_MIN;
+    int HALL_MAX = LensSnapshot.HALL_MAX;
 
     int zoomStart() throws Exception;
 
@@ -356,6 +378,18 @@ interface Hal {
 
     /** ProjectorFocusManager 88 setTiltShiftMove(type 1..5, 0f), only from LensHold. */
     boolean shiftMove(int type) throws Exception;
+
+    /** ProjectorFocusManager 88 setTiltShiftMove(18..21, SHIFT_FINE_STEPS): one fine press (LensHold.nudge). */
+    boolean shiftSteps(int type, int steps) throws Exception;
+
+    /** ProjectorFocusManager 88 setTiltShiftMove(9 | 10, hall): one axis to a stored hall value (LensSnapshot). */
+    boolean shiftAim(int type, int hall) throws Exception;
+
+    /**
+     * ProjectorFocusManager 96 getTiltShiftCurPositionInfo: "Hor hall H, step S; ver hall H, step S" (libxgimi
+     * DeviceTiltShiftMotorHall::getTiltShiftCurPositionInfo), read by LensSnapshot.halls.
+     */
+    String shiftHalls() throws Exception;
 
     /** ProjectorFocusManager 105 setTiltShiftCompensation: stock MiddleWareApi.setTiltShiftMove after the stop (5). */
     boolean shiftCompensation() throws Exception;

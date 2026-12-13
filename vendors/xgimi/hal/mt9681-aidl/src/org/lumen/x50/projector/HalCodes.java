@@ -258,6 +258,7 @@ final class HalCodes {
     static final int PF_SET_POWER_ON_AF_USE_DISTANCE = 85;            // setPowerOnAFUseDistance  boolean(boolean)
     static final int PF_GET_POWER_ON_AF_USE_DISTANCE = 86;            // getPowerOnAFUseDistance  boolean()
     static final int PF_SET_TILT_SHIFT_MOVE = 88;                     // setTiltShiftMove  boolean(int, float)
+    static final int PF_GET_TILT_SHIFT_CUR_POSITION_INFO = 96;        // getTiltShiftCurPositionInfo  String()
     static final int PF_GET_SHIFT_PROFESSIONAL_MODE = 94;             // getShiftProfessionalMode  int()
     static final int PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE = 98; // getTiltShiftMovePositionPercentage  String(int)
     static final int PF_SET_TILT_SHIFT_KST_ALG_INFO = 104;            // setTiltShiftKstAlgInfo  boolean()

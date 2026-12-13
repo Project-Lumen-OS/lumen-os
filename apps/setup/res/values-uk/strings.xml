@@ -15,7 +15,6 @@
     <string name="net_subtitle">Виберіть мережу Wi-Fi. Це можна зробити й пізніше.</string>
     <string name="net_connected">Підключено: %1$s</string>
     <string name="net_change">Змінити мережу</string>
-    <string name="net_ethernet">Ethernet</string>
     <string name="net_scanning">Пошук мереж…</string>
     <string name="net_wifi_on">Увімкнення Wi-Fi…</string>
     <string name="net_none_found">Мереж не знайдено</string>

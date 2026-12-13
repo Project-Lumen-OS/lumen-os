@@ -35,6 +35,12 @@ interface DimHal {
     /** The vendor's dynamic black on or off. */
     boolean dynamicBlackSet(boolean on) throws Exception;
 
+    /**
+     * DisplayManager 175 getDynamicBlackLevel: the user's dynamic black level (3 high, else low), only on a firmware with
+     * the level row (the transport's firmware guard throws everywhere else; DbleStrength then reads the vendor's ini).
+     */
+    int dynamicBlackLevel() throws Exception;
+
     /** DisplayManager 28 getScreenOnOff: false = the light is off (Full frame to black, Turn off screen). */
     boolean screenOn() throws Exception;
 }

@@ -14,13 +14,15 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
  * The module's screen (its Picture menu row opens it): Off (default), the two model rules with their values (DBLE back
  * on after, Dark scene below: his current defaults and ranges), FenceMan's two scene rules
  * (a bright scene gate with its level and measure, a hold at cuts with its frames; both off by default), what it does,
- * the credit. The look
+ * the credit. The column scrolls (a ScrollView: at 1920x1080 and 240 dpi the window is 720 dp high, the column is
+ * taller, and D-pad focus on a lower row scrolls it into view). The look
  * is the platform's own (text appearances and the dialog padding of the device theme): the Lumen theme library is not
  * GPL, so this GPL module links none of it.
  */
@@ -115,7 +117,10 @@ public final class SettingsActivity extends Activity {
         credit.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
         credit.setPadding(pad, pad, pad, pad);
         col.addView(credit);
-        setContentView(col);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(col);
+        setContentView(scroll);
     }
 
     /** A value row for the remote: its label, the value, minus and plus (by {@code step} within min..max). */

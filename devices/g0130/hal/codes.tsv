@@ -22,6 +22,8 @@ DisplayManager	DM_GET_DLP_LUMENS_MODE	5	getDlpLumensMode	byte()	get	LumenProject
 DisplayManager	DM_SET_DLP_LUMENS_LEVEL	6	setDlpLumensLevel	void(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_DLP_LUMENS_LEVEL	7	getDlpLumensLevel	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_IS_VIDEO_PLAYING	10	isVideoPlaying	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+DisplayManager	DM_ENABLE_3D	22	enable3D	boolean(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+DisplayManager	DM_GET_CURRENT_3D_FORMAT	24	getCurrent3DFormat	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_CORRECT_KEYSTONE_FULL_PIONT	15	setCorrectKeystoneFullPiont	boolean(byte, KstPoint)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_CORRECT_KEYSTONE_FULL_PIONT	16	getCorrectKeystoneFullPiont	KstPoint(byte)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_SCREEN_ON_OFF	27	setScreenOnOff	void(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv

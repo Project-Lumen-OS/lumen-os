@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">ثلاثي الأبعاد تلقائي</string>
+    <string name="lumen_auto3d_summary">يعمل وضع ثلاثي الأبعاد عندما يرسل مصدر HDMI صورة ثلاثية الأبعاد ويتوقف عندما يتوقف المصدر. لا يتغير أبدًا وضع ثلاثي الأبعاد الذي تختاره بنفسك.</string>
+    <string name="lumen_auto3d_on_sbs">ثلاثي الأبعاد تلقائي: جنبًا إلى جنب</string>
+    <string name="lumen_auto3d_on_tb">ثلاثي الأبعاد تلقائي: أعلى وأسفل</string>
+    <string name="lumen_auto3d_on_frame_packing">ثلاثي الأبعاد تلقائي: تجميع الإطارات</string>
+    <string name="lumen_auto3d_off">ثلاثي الأبعاد تلقائي: عودة إلى ثنائي الأبعاد</string>
+    <string name="lumen_auto3d_unsupported">ثلاثي الأبعاد تلقائي: لا يوجد في جهاز العرض وضع ثلاثي الأبعاد لهذه الإشارة</string>
+    <string name="lumen_auto3d_refused">ثلاثي الأبعاد تلقائي: لا يمكن لجهاز العرض تشغيل ثلاثي الأبعاد الآن</string>
+</resources>

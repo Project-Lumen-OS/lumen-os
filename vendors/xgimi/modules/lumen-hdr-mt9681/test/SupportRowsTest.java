@@ -86,6 +86,6 @@ public final class SupportRowsTest {
         System.exit(fail == 0 ? 0 : 1);
     }
 
-    /** The guard's file name (Loader.GUARD; Loader is not compiled here). */
+    /** The guard's file name (LegacyRootLoader.GUARD; LegacyRootLoader is not compiled here). */
     static final String GUARD = "lumen_hdr_guard.sh";
 }

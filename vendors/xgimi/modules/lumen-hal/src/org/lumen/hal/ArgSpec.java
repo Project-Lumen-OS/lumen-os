@@ -10,7 +10,8 @@ package org.lumen.hal;
  *
  * Grammar: spec = alt (";" alt)*; alt = "-" (no argument word) | word ("," word)*; word = INT | INT ".." INT |
  * INT ("|" INT)+ (one of these values) | "f:" FLOAT (one float word, compared by its bits) | "f:" FLOAT ".." FLOAT (one
- * float word between two floats that are both zero or more: the bits of such floats grow with the value) | "d:" FLOAT
+ * float word between two floats that are both zero or more: the bits of such floats grow with the value; or, with a
+ * lower bound below zero, the word read back as a float that must be finite and within the range) | "d:" FLOAT
  * ".." FLOAT (one Parcel.writeDouble: two words, the low half first as the parcel stores it, read back as a double
  * that must be finite and within the range; the bounds may be negative) | "s:" INT
  * (one Parcel.writeString of at most INT chars, never null) | "b" N ":" INT ".." INT (N = 1..4: the word's N low bytes,
@@ -98,6 +99,15 @@ public final class ArgSpec {
             }
             return true;
         }
+        if (w.startsWith("f:") && w.indexOf("..") > 0) {
+            long[] r = word(w);
+            float lo = Float.intBitsToFloat((int) r[0]), hi = Float.intBitsToFloat((int) r[1]);
+            if (lo < 0) {                                       // a range below zero: by value, finite only
+                float x = Float.intBitsToFloat(v);
+                return !Float.isNaN(x) && !Float.isInfinite(x) && x >= lo && x <= hi;
+            }
+            return v >= r[0] && v <= r[1];
+        }
         long[] r = word(w);
         return v >= r[0] && v <= r[1];
     }
@@ -141,7 +151,10 @@ public final class ArgSpec {
                     return new long[] {b, b};
                 }
                 int a = bits(f.substring(0, dots)), b = bits(f.substring(dots + 2));
-                return a >= 0 && b >= 0 && a <= b ? new long[] {a, b} : null;   // -0.0 and negatives carry the sign bit
+                if (a >= 0 && b >= 0 && a <= b) return new long[] {a, b};
+                // a lower bound below zero: compared by value in accepts (-0.0 as a lower bound stays malformed)
+                float fa = Float.intBitsToFloat(a), fb = Float.intBitsToFloat(b);
+                return fa < 0 && fa <= fb ? new long[] {a, b} : null;
             }
             int dots = w.indexOf("..");
             if (dots < 0) {

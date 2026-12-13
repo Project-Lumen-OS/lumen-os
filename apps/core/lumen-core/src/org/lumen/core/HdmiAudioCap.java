@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.Executor;
 
 import org.lumen.moduleapi.CoreProtocol;
 
@@ -27,12 +28,21 @@ import org.lumen.moduleapi.CoreProtocol;
  * <p>What the copies do NOT do: route the PCM. With them the receiver gets what the vendor's default sound path makes of
  * a multichannel PCM input; the chip's HDMI RX to eARC hardware bypass (mik.ko MI_AOUT attr 0x120D) and the vendor's
  * "customer SAD" mode (MI_EXTIN attr 24) are refused to every user space caller by mik.ko's parameter size tables (kernel
- * callers only). {@link Unit#route} names the path so a module can say it. Plain Java, any thread.
+ * callers only). {@link Unit#route} names the path so a module can say it.
+ *
+ * <p>Threads: any. The unit's slow calls (the bridge's stock, bind and unbind take seconds, a reload is a relink on the
+ * HAL) run one at a time under a lock of their own, never under this object's monitor, which only guards the state
+ * for a moment: info, {@link #last}, {@link #clientGone} and every other reader answer at once while a bind runs
+ * (LR-DSYG5C: the main thread waited in clientGone for the monitor a binder thread held across 16 s of bridge waits,
+ * and the projector app was killed). A pcm that comes while a bind or unbind runs is refused busy instead of waiting.
+ * A gone holder's release runs on the worker given at construction, never on the thread that reports it (Core's gone
+ * thread is the family's HAL thread). The lock of the slow calls is taken only by module binder threads, the worker and
+ * the family's watcher ({@link #onPort}, {@link #onEarc}, {@link #leftover}): never call those on the main thread.
  */
 public final class HdmiAudioCap implements CoreCalls.Capability {
     /** The family's side: its vendor files, the root bridge, the relink and the eARC link. */
     public interface Unit {
-        /** The sound output is HDMI eARC and its link is up now. */
+        /** The sound output is HDMI eARC and its link is up now (a cheap read). */
         boolean earcLinked();
 
         /** Every EDID file of every HDMI input, file name ("edid21_3.bin") to the unit's own stock bytes. */
@@ -44,7 +54,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         /** Takes every bind away: the vendor files are stock again. */
         boolean unbind() throws Exception;
 
-        /** The HDMI input on screen (1..4), 0 when none. */
+        /** The HDMI input on screen (1..4), 0 when none (a cheap read). */
         int shownPort();
 
         /** The input on screen reads its EDID again (the relink's flip and write back). */
@@ -61,26 +71,40 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     static final int MAX_FILES = 32;
 
     private final Unit unit;
+    /** Where the release of a gone holder runs (the family's bridge thread). */
+    private final Executor worker;
+    /** Held across the unit's slow calls, one at a time; never together with a wait for this object's monitor. */
+    private final Object io = new Object();
     private Object holder;
     private int channels;
     private boolean bound;
+    /** binds and unbinds running or waiting for {@link #io}: a pcm meanwhile is busy */
+    private int steps;
+    /** the client whose pcm runs now, null when none */
+    private Object binding;
     /** inputs reloaded with the copies while bound */
     private final Set<Integer> done = new TreeSet<>();
     /** inputs whose receiver may still hold a copy: reloaded when they are on screen after the copies went */
     private final Set<Integer> held = new TreeSet<>();
     private String last = "";
 
+    /** A capability whose gone holders are released on the reporting thread (the host tests). */
     public HdmiAudioCap(Unit unit) {
-        this.unit = unit;
+        this(unit, Runnable::run);
     }
 
-    @Override public synchronized Map<String, Object> call(String verb, Map<String, Object> args, Object client)
-            throws Exception {
+    /** {@code worker}: the thread a gone holder's release runs on, never the main or a HAL thread. */
+    public HdmiAudioCap(Unit unit, Executor worker) {
+        this.unit = unit;
+        this.worker = worker;
+    }
+
+    @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
         switch (verb) {
             case VERB_INFO: return info(client);
             case VERB_PCM: return pcm(args, client);
             case VERB_BACK: {
-                if (client != null && client.equals(holder)) release("back");
+                release("back", client);
                 return info(client);
             }
             default: return null;
@@ -99,37 +123,63 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         return m;
     }
 
-    @Override public synchronized void clientGone(Object client) {
-        if (client != null && client.equals(holder)) release("client gone");
+    /** The kill switch: returns at once; the holder's copies go on the worker (after a bind of it that still runs). */
+    @Override public void clientGone(Object client) {
+        if (client == null) return;
+        synchronized (this) {
+            if (!client.equals(holder) && !client.equals(binding)) return;
+        }
+        worker.execute(() -> release("client gone", client));
     }
 
-    /** The family's HDMI session moved to {@code port} (0 = none): a due reload of that input. */
-    public synchronized void onPort(int port) {
+    /** The family's HDMI session moved to {@code port} (0 = none): a due reload of that input. The family's watcher. */
+    public void onPort(int port) {
         if (port <= 0) return;
-        if (bound && !done.contains(port)) {
-            if (unit.reload(port, "multichannel PCM EDID")) {
-                done.add(port);
-                held.add(port);
+        synchronized (io) {
+            boolean copy;
+            synchronized (this) {
+                if (bound && !done.contains(port)) {
+                    copy = true;
+                } else if (!bound && held.contains(port)) {
+                    copy = false;
+                } else {
+                    return;
+                }
             }
-        } else if (!bound && held.contains(port)) {
-            if (unit.reload(port, "stock EDID")) held.remove(port);
+            if (!unit.reload(port, copy ? "multichannel PCM EDID" : "stock EDID")) return;
+            synchronized (this) {
+                if (copy) {
+                    done.add(port);
+                    held.add(port);
+                } else {
+                    held.remove(port);
+                }
+            }
         }
     }
 
-    /** The eARC link changed: without it the copies go at once (plain ARC carries two channels). */
-    public synchronized void onEarc(boolean linked) {
-        if (!linked && bound) release("eARC gone");
+    /** The eARC link changed: without it the copies go at once (plain ARC carries two channels). The family's watcher. */
+    public void onEarc(boolean linked) {
+        if (linked) return;
+        synchronized (this) {
+            if (!bound && steps == 0) return;
+        }
+        release("eARC gone", null);
     }
 
     /**
      * Core started while a bind of an earlier run was still there (the projector app restarted; the root bridge said it
      * took binds away): these inputs may still hold a copy and read the stock file again when they are on screen.
      */
-    public synchronized void leftover(int... ports) {
+    public void leftover(int... ports) {
         if (ports == null) return;
-        for (int p : ports) if (p > 0) held.add(p);
-        last = "leftover binds taken back";
-        shownBack();
+        synchronized (this) {
+            for (int p : ports) if (p > 0) held.add(p);
+            last = "leftover binds taken back";
+        }
+        synchronized (io) {
+            shownBack();
+        }
     }
 
     /** For the log and the tests: what happened last. */
@@ -141,9 +191,31 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         Object c = args == null ? null : args.get(CoreProtocol.KEY_CHANNELS);
         int ch = c instanceof Integer ? (Integer) c : -1;
         if (ch != 6 && ch != 8) return refused(CHANNELS);
-        if (holder != null && !holder.equals(client)) return refused(BUSY);
+        synchronized (this) {
+            if (holder != null && !holder.equals(client)) return refused(BUSY);
+            if (steps > 0) return refused(BUSY);              // a bind or unbind runs: nobody waits for the bridge
+            steps++;
+            binding = client;
+        }
+        try {
+            synchronized (io) {
+                return bindCopies(ch, client);
+            }
+        } finally {
+            synchronized (this) {
+                steps--;
+                binding = null;
+            }
+        }
+    }
+
+    /** The copies of {@code ch} channels bound for {@code client}; under {@link #io}, never under the monitor. */
+    private Map<String, Object> bindCopies(int ch, Object client) throws Exception {
         if (!unit.earcLinked()) return refused(NO_EARC);
-        if (bound && ch == channels) return info(client);
+        synchronized (this) {
+            if (holder != null && !holder.equals(client)) return refused(BUSY);
+            if (bound && ch == channels) return info(client);
+        }
         Map<String, byte[]> stock = unit.stock();
         if (stock == null || stock.isEmpty() || stock.size() > MAX_FILES) return refused(EDID);
         Map<String, byte[]> copies = new LinkedHashMap<>();
@@ -153,7 +225,9 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
             try {
                 e = EdidAudio.withPcm(f.getValue(), ch, 0);
             } catch (IllegalArgumentException x) {
-                last = "refused " + f.getKey() + ": " + x.getMessage();
+                synchronized (this) {
+                    last = "refused " + f.getKey() + ": " + x.getMessage();
+                }
                 return refused(EDID);
             }
             if (!EdidAudio.onlyAudioChanged(f.getValue(), e)) return refused(EDID);
@@ -171,60 +245,99 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
             } catch (Exception ignored) {
                 // the next bind replaces them, a reboot drops them
             }
-            if (bound) {                              // the earlier copies went with it
-                bound = false;
-                holder = null;
-                channels = 0;
-                done.clear();
-                shownBack();
+            boolean was;
+            synchronized (this) {
+                was = bound;
+                if (bound) {                          // the earlier copies went with it
+                    bound = false;
+                    holder = null;
+                    channels = 0;
+                    done.clear();
+                }
+                last = "bridge refused";
             }
-            last = "bridge refused";
+            if (was) shownBack();
             return refused(BRIDGE);
         }
-        holder = client;
-        channels = ch;
-        bound = true;
-        done.clear();
-        last = "pcm " + ch + " files " + copies.size();
+        synchronized (this) {
+            holder = client;
+            channels = ch;
+            bound = true;
+            done.clear();
+            last = "pcm " + ch + " files " + copies.size();
+        }
         int shown = unit.shownPort();
         if (shown > 0 && unit.reload(shown, "multichannel PCM EDID")) {
-            done.add(shown);
-            held.add(shown);
+            synchronized (this) {
+                done.add(shown);
+                held.add(shown);
+            }
         }
         return info(client);
     }
 
-    private void release(String why) {
-        try {
-            unit.unbind();
-        } catch (Exception ignored) {
-            // nothing more to do: a reboot drops the binds
+    /** The copies go (of {@code client} only, or of anyone when null): waits for a bind that runs, then unbinds. */
+    private void release(String why, Object client) {
+        synchronized (this) {
+            if (client != null && !client.equals(holder) && !client.equals(binding)) return;   // nothing of its
+            steps++;
         }
-        bound = false;
-        holder = null;
-        channels = 0;
-        done.clear();
-        last = "back: " + why;
-        shownBack();
+        try {
+            synchronized (io) {
+                synchronized (this) {
+                    if (!bound || (client != null && !client.equals(holder))) return;
+                }
+                try {
+                    unit.unbind();
+                } catch (Exception ignored) {
+                    // nothing more to do: a reboot drops the binds
+                }
+                synchronized (this) {
+                    bound = false;
+                    holder = null;
+                    channels = 0;
+                    done.clear();
+                    last = "back: " + why;
+                }
+                shownBack();
+            }
+        } finally {
+            synchronized (this) {
+                steps--;
+            }
+        }
     }
 
-    /** The input on screen reads the stock file again when it may hold a copy. */
+    /** The input on screen reads the stock file again when it may hold a copy. Under {@link #io}. */
     private void shownBack() {
         int shown = unit.shownPort();
-        if (shown > 0 && held.contains(shown) && unit.reload(shown, "stock EDID")) held.remove(shown);
+        boolean due;
+        synchronized (this) {
+            due = shown > 0 && held.contains(shown);
+        }
+        if (due && unit.reload(shown, "stock EDID")) {
+            synchronized (this) {
+                held.remove(shown);
+            }
+        }
     }
 
+    /** The module's view; the unit's two cheap reads outside the monitor. */
     private Map<String, Object> info(Object client) {
+        boolean earc = unit.earcLinked();
+        String route = unit.route();
         Map<String, Object> r = new LinkedHashMap<>();
-        r.put(CoreProtocol.KEY_EARC, unit.earcLinked());
-        r.put(CoreProtocol.KEY_ROUTE, unit.route());
-        r.put(CoreProtocol.KEY_HELD, bound && client != null && client.equals(holder));
-        r.put(CoreProtocol.KEY_BUSY, bound && (client == null || !client.equals(holder)));
-        r.put(CoreProtocol.KEY_CHANNELS, bound ? channels : 2);
-        int[] p = new int[done.size()];
-        int k = 0;
-        for (int x : done) p[k++] = x;
-        r.put(CoreProtocol.KEY_PORTS, p);
+        r.put(CoreProtocol.KEY_EARC, earc);
+        r.put(CoreProtocol.KEY_ROUTE, route);
+        synchronized (this) {
+            r.put(CoreProtocol.KEY_HELD, bound && client != null && client.equals(holder));
+            r.put(CoreProtocol.KEY_BUSY, bound && (client == null || !client.equals(holder)));
+            r.put(CoreProtocol.KEY_CHANNELS, bound ? channels : 2);
+            int[] p = new int[done.size()];
+            int k = 0;
+            for (int x : done) p[k++] = x;
+            r.put(CoreProtocol.KEY_PORTS, p);
+        }
         return r;
     }
 

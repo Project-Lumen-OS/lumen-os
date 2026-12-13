@@ -20,7 +20,7 @@
 *	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	nui_fifo.rc	nui_fifo.sh	lumen_compat.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	vendor_log_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv	lumen_wbtable.rc	lumen_wbtable.sh
 !unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/LumenEyeGuard.apk	signed_stage/apps/LumenProjector.apk	signed_stage/apps/LumenPowerOverlay.apk	signed_stage/apps/LumenTvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv
 !unsigned	need	signed_stage/apps/LumenSetup.apk	signed_stage/apps/LumenHome.apk	signed_stage/apps/LumenMiracast.apk	signed_stage/apps/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk	signed_stage/apps/LumenAirPlay.apk
-!unsigned	need	signed_stage/apps/LumenFiles.apk	signed_stage/apps/LumenStore.apk
+!unsigned	need	signed_stage/apps/LumenFiles.apk	signed_stage/apps/LumenStore.apk	signed_stage/apps/LumenModuleNetApi.apk
 !unsigned	sums	signed_stage
 *	out	fresh	mounts
 # the stock kernel of the dump has what the base needs: the userfaultfd GC and 32-bit compat
@@ -124,6 +124,26 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 *	place	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc	0644	0	0	{LABEL}
 *	place	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh	0755	0	0	{LABEL}
 *	place	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv	0644	0	0	{LABEL}
+# the kernel module loader of Lumen Core's kmod and the stock kernel profiles
+*	need	lumen_kmod.rc	lumen_kmod.sh	kprofiles.tsv	lumen_port_k192.ko
+*	sh_n	lumen_kmod.sh
+*	line	lumen_kmod.rc	service lumen_kmod /system/bin/sh /system/etc/lumen/lumen_kmod.sh
+*	place	lumen_kmod.rc	{sys}/etc/init/lumen_kmod.rc	0644	0	0	{LABEL}
+*	place	lumen_kmod.sh	{sys}/etc/lumen/lumen_kmod.sh	0755	0	0	{LABEL}
+*	place	kprofiles.tsv	{sys}/etc/lumen/kprofiles.tsv	0644	0	0	{LABEL}
+# the image's Lumen Core watchdog: a Store update of Core that does not come up healthy is taken back (tools/build/build.py CORE_WATCH)
+*	need	lumen_core_watch.rc	lumen_core_watch.sh
+*	sh_n	lumen_core_watch.sh
+*	line	lumen_core_watch.rc	service lumen_core_watch /system/bin/sh /system/etc/lumen/lumen_core_watch.sh
+*	place	lumen_core_watch.rc	{sys}/etc/init/lumen_core_watch.rc	0644	0	0	{LABEL}
+*	place	lumen_core_watch.sh	{sys}/etc/lumen/lumen_core_watch.sh	0755	0	0	{LABEL}
+# the root node helper of Store updates of Lumen Core: nodes and Lumen properties the Core APK declares, inside the image fence (tools/build/build.py CORE_WATCH)
+*	need	lumen_nodes.rc	lumen_nodes.sh
+*	sh_n	lumen_nodes.sh
+*	line	lumen_nodes.rc	service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
+*	place	lumen_nodes.rc	{sys}/etc/init/lumen_nodes.rc	0644	0	0	{LABEL}
+*	place	lumen_nodes.sh	{sys}/etc/lumen/lumen_nodes.sh	0755	0	0	{LABEL}
+*	place	lumen_port_k192.ko	{sys}/etc/lumen/lumen_port_k192.ko	0644	0	0	{LABEL}
 # the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library and
 # init helper, its rc and data file, each build checked against its pin. It acts only while Google services are there
 # (sys.lumen.gapps, the one signal of every model's Google services add-on reader; this line has no Google services
@@ -213,7 +233,7 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 # Windows as a static RRO; the receiver shows its tiles only where it found Wi-Fi Direct on the unit (the stock vendor
 # runs wpa_supplicant with p2p_supplicant.conf and its own Wi-Fi display HAL). AirPlay loads its armeabi-v7a library
 # straight from the APK, so the library must be stored and page-aligned there.
-!unsigned	mkdir	0755	{sys}/priv-app/LumenHome	{sys}/priv-app/LumenMiracast	{sys}/app/LumenAirPlay	{sys}/priv-app/LumenFiles	{sys}/priv-app/LumenStore
+!unsigned	mkdir	0755	{sys}/priv-app/LumenHome	{sys}/priv-app/LumenMiracast	{sys}/app/LumenAirPlay	{sys}/priv-app/LumenFiles	{sys}/priv-app/LumenStore	{sys}/app/LumenModuleNetApi
 !unsigned	label	{sys}/priv-app/LumenHome	{LABEL}
 !unsigned	label	{sys}/priv-app/LumenMiracast	{LABEL}
 !unsigned	label	{sys}/app/LumenAirPlay	{LABEL}
@@ -225,6 +245,9 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 # Lumen Store (apps/store, org.lumen.store): the store of Lumen-signed modules, a priv-app (silent installs; its privileged permissions: the generated allow-list or privapp-permissions-store.xml)
 !unsigned	label	{sys}/priv-app/LumenStore	{LABEL}
 !unsigned	place	signed_stage/apps/LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk	0644	0	0	{LABEL}
+# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
+!unsigned	label	{sys}/app/LumenModuleNetApi	{LABEL}
+!unsigned	place	signed_stage/apps/LumenModuleNetApi.apk	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk	0644	0	0	{LABEL}
 !unsigned	place	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}
 !unsigned	place	home-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-home.xml	0644	0	0	{LABEL}
 !unsigned	place	signed_stage/apps/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
@@ -339,6 +362,14 @@ test	exists	{mn}/system/etc/init/lumen_netadb_logsize.rc
 *	same	{mn}/system/etc/init/lumen_migrate.rc	lumen_migrate.rc
 *	same	{mn}/system/etc/lumen/lumen_migrate.sh	lumen_migrate.sh
 *	same	{mn}/system/etc/lumen/legacy_names.tsv	lumen_legacy_names.tsv
+*	same	{mn}/system/etc/init/lumen_kmod.rc	lumen_kmod.rc
+*	same	{mn}/system/etc/lumen/lumen_kmod.sh	lumen_kmod.sh
+*	same	{mn}/system/etc/lumen/kprofiles.tsv	kprofiles.tsv
+*	same	{mn}/system/etc/init/lumen_core_watch.rc	lumen_core_watch.rc
+*	same	{mn}/system/etc/lumen/lumen_core_watch.sh	lumen_core_watch.sh
+*	same	{mn}/system/etc/init/lumen_nodes.rc	lumen_nodes.rc
+*	same	{mn}/system/etc/lumen/lumen_nodes.sh	lumen_nodes.sh
+*	same	{mn}/system/etc/lumen/lumen_port_k192.ko	lumen_port_k192.ko
 !unsigned	same	{mn}/system/app/LumenEyeGuard/LumenEyeGuard.apk	signed_stage/apps/LumenEyeGuard.apk
 !unsigned	same	{mn}/system/priv-app/LumenProjector/LumenProjector.apk	signed_stage/apps/LumenProjector.apk
 !unsigned	same	{mn}/system/product/overlay/LumenPowerOverlay.apk	signed_stage/apps/LumenPowerOverlay.apk
@@ -349,6 +380,8 @@ test	exists	{mn}/system/etc/init/lumen_netadb_logsize.rc
 !unsigned	same	{mn}/system/priv-app/LumenFiles/LumenFiles.apk	signed_stage/apps/LumenFiles.apk
 # Lumen Store (apps/store, org.lumen.store): the store of Lumen-signed modules, a priv-app (silent installs; its privileged permissions: the generated allow-list or privapp-permissions-store.xml)
 !unsigned	same	{mn}/system/priv-app/LumenStore/LumenStore.apk	signed_stage/apps/LumenStore.apk
+# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
+!unsigned	same	{mn}/system/app/LumenModuleNetApi/LumenModuleNetApi.apk	signed_stage/apps/LumenModuleNetApi.apk
 !unsigned	same	{mn}/system/priv-app/LumenMiracast/LumenMiracast.apk	signed_stage/apps/LumenMiracast.apk
 !unsigned	same	{mn}/system/product/overlay/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenWifiP2pOverlay.apk
 !unsigned	same	{mn}/system/product/overlay/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk

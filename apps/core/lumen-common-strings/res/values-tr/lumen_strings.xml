@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">Dinamik kontrast</string>
     <string name="lumen_enhanced_hdmi_2_0">Gelişmiş (HDMI 2.0)</string>
     <string name="lumen_equalizer">Ekolayzer</string>
+    <string name="lumen_ethernet">Ethernet</string>
     <string name="lumen_eye_protection">Göz koruma</string>
     <string name="lumen_eye_protection_2">Göz koruma</string>
     <string name="lumen_fine_corner_adjustment">Köşelerde ince ayar</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">Keskinlik kaybı olmadan</string>
     <string name="lumen_digital_shift">Dijital kaydırma</string>
     <string name="lumen_test_chart">Test deseni</string>
+    <string name="lumen_restore_without_autofocus_off">Otomatik odak olmadan geri yükle: kapalı</string>
+    <string name="lumen_restore_without_autofocus_on">Otomatik odak olmadan geri yükle: açık</string>
+    <string name="lumen_save_this_position_again_on">Önce bu konumu bu sayfada yeniden kaydedin</string>
+    <string name="lumen_gear_key_fine_steps">Dişli tuşu: ince adımlar</string>
+    <string name="lumen_fine_steps_gear_key_normal">İnce adımlar · Dişli tuşu: normal adımlar</string>
 </resources>

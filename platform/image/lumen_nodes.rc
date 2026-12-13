@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen root node helper (platform/image; install as /system/etc/init/lumen_nodes.rc, script
+# /system/etc/lumen/lumen_nodes.sh 0755; host test platform/image/test/nodes_test.sh). In every image.
+#
+# A generic root verb for features that ship as a Lumen Core update from the Store (owner 2026-12-13): Lumen Core
+# writes files/lumen_nodes/req in its own data folder and sets sys.lumen.nodes.req to its token; this root oneshot
+# writes the kernel nodes (/sys, /proc/sys) and sets the Lumen properties (persist.lumen.*, sys.lumen.*,
+# vendor.lumen.*) that the installed Core APK declares in assets/lumen_core/root_nodes.tsv, inside the image's fence
+# (the script's header), and answers in sys.lumen.nodes.done. Never before the boot completed.
+# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_edid, lumen_hdmirx, lumen_kmod);
+# sys.lumen.* is system_prop; the images run permissive.
+
+on post-fs-data
+    mkdir /data/lumen 0751 root system
+
+on boot
+    mkdir /dev/lumen_nodes 0700 root root
+
+on property:sys.lumen.nodes.req=* && property:sys.boot_completed=1
+    start lumen_nodes
+
+service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled

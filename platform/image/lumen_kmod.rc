@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen kernel module loader (platform/image; install as /system/etc/init/lumen_kmod.rc, script
+# /system/etc/lumen/lumen_kmod.sh 0755, the kernel profiles /system/etc/lumen/kprofiles.tsv of the vendor layer;
+# host test platform/image/test/kmod_loader_test.sh). Shipped in every image whose vendor layer has the profiles of its
+# stock kernels; a kernel without a row loads nothing.
+#
+# Lumen Core's capability "kmod" (lumen-core KernelModules, the only client) checks a Store module's kernel modules,
+# writes the request and the checked copies into its own data folder and sets sys.lumen.kmod.req to "VERB-token"; this
+# root oneshot loads (one transaction, rolled back on any error), unloads or sets a declared parameter and answers in
+# sys.lumen.kmod.done. Never before the boot completed: the projector always reaches a working Android, and a restart
+# always comes back to the stock kernel with nothing of ours in it. Journal /data/lumen/kmod/journal (the crash guard),
+# staged copies and this boot's modules in /dev/lumen_kmod.
+# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_edid, lumen_hdmirx); sys.lumen.* is
+# system_prop; the images run permissive. Own SELinux domain (module_load on the staged files, sys_module): not yet.
+
+on post-fs-data
+    mkdir /data/lumen 0751 root system
+    mkdir /data/lumen/kmod 0750 root system
+
+on boot
+    mkdir /dev/lumen_kmod 0770 root system
+
+on property:sys.lumen.kmod.req=* && property:sys.boot_completed=1
+    start lumen_kmod
+
+service lumen_kmod /system/bin/sh /system/etc/lumen/lumen_kmod.sh
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled

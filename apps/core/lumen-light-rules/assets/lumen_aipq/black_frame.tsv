@@ -23,7 +23,8 @@ retry_ms	2000
 # Watchdog: no frame for this many ms while the light is off (a capture that hangs) gives the light back at once.
 stale_ms	1500
 # The stock capture service's capture point (CapturePoint.VIDEO_WITH_UI 9: the video and the menus and subtitles over
-# it, so an open menu counts as a picture) and the size it scales the frame to (RGBA8888).
+# it, so an open menu counts as a picture) and the size it scales the frame to (format 6, R G B A in memory: what the
+# stock client asks for its RGBA8888, VssWire.REQUEST).
 point	9
 width	640
 height	360

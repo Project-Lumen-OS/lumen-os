@@ -118,7 +118,6 @@ section general
   screen settings.casting
   screen settings.parental
   page settings.serial
-  toggle settings.network_control
   -- more
   page settings.advanced
   -- storage_updates

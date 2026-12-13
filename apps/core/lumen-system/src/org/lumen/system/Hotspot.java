@@ -6,6 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.TetheringManager;
 import android.net.wifi.SoftApConfiguration;
 import android.net.wifi.WifiInfo;
@@ -14,6 +19,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import java.net.Inet4Address;
 import java.security.SecureRandom;
 import java.util.Arrays;
 
@@ -91,6 +97,41 @@ public final class Hotspot {
             Log.w(TAG, "config: " + e);
             return null;
         }
+    }
+
+    /**
+     * The network the projector is on for the Network popup's first row ({@link HotspotRules#connection}): a connected
+     * Ethernet network first with its IPv4 address, else the Wi-Fi network's name; null when none is connected.
+     */
+    public static String connection(Context c, String ethernetWord, String wifiWord) {
+        boolean eth = false, wifi = false;
+        String ip = null;
+        try {
+            ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+            Network[] all = cm == null ? null : cm.getAllNetworks();
+            if (all != null) {
+                for (Network n : all) {
+                    NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                    if (nc == null || nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue;
+                    if (nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) && !eth) {
+                        eth = true;
+                        ip = ipv4(cm.getLinkProperties(n));
+                    }
+                    wifi |= nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "connection: " + e);
+        }
+        return HotspotRules.connection(eth, ip, wifi, wifi ? wifiName(c) : null, ethernetWord, wifiWord);
+    }
+
+    private static String ipv4(LinkProperties lp) {
+        if (lp == null) return null;
+        for (LinkAddress a : lp.getLinkAddresses()) {
+            if (a.getAddress() instanceof Inet4Address) return a.getAddress().getHostAddress();
+        }
+        return null;
     }
 
     /** The name of the Wi-Fi network the projector is on, null when none. */

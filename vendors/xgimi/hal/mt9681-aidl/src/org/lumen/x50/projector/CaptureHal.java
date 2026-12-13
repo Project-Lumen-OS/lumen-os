@@ -17,7 +17,7 @@ interface CaptureHal {
     /** prepare: {vssRet, vssHandle}, null without a result. */
     int[] vssPrepare() throws RemoteException;
 
-    /** captureOneSync of one frame into our buffer (one dma-buf descriptor of size bytes): {vssRet, width, height}. */
+    /** captureOneSync of one frame into our buffer (one dma-buf descriptor of size bytes): {vssRet, width, height, format}. */
     int[] vssCapture(int handle, int point, int width, int height, ParcelFileDescriptor buffer, int size) throws RemoteException;
 
     /** clear: the session's end. */

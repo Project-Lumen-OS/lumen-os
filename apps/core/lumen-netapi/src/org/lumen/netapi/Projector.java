@@ -14,6 +14,21 @@ import java.util.Set;
  */
 public interface Projector {
 
+    // ------------------------------------------------------------------ the network API as an app of its own
+
+    /**
+     * The network API's app (apps/modules/netapi, 2026-12-12: an app the Store updates, preinstalled in every
+     * image): a module the image carries, its own menu row {@link #ROW} turns it on (Lumen Core binds it while the row
+     * is on and Android is awake). Before it was an app, the projector app ran the API and kept the switch and the paired
+     * clients in its preferences {@link #OLD_PREFS} (keys {@link #OLD_ON}, {@link #OLD_PIN}, {@link #OLD_CLIENTS}):
+     * Lumen Core hands them over once (lumen-core NetApiHandover) into the app's store in Core, the row's value and
+     * {@link #HANDOVER_PIN}, {@link #HANDOVER_CLIENTS}, which the app takes into its own pairing at its first start, so a
+     * paired controller keeps working after the update.
+     */
+    String MODULE = "org.lumen.module.netapi", ROW = "network_control";
+    String OLD_PREFS = "lumen_netapi", OLD_ON = "on", OLD_PIN = "pin", OLD_CLIENTS = "clients";
+    String HANDOVER_PIN = "handover.pin", HANDOVER_CLIENTS = "handover.clients";
+
     /** A feature of this unit as the menu offers it: its id, kind and the values it takes. */
     final class Feature {
         public final String id;

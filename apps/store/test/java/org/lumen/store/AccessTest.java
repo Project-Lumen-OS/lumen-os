@@ -169,6 +169,30 @@ public final class AccessTest {
         assertThat(Access.decide(opt, X50, new Access.Installed(true, 1, set(OTHER), false), KEY).kept).isEqualTo(Access.Kept.NONE);
     }
 
+    /**
+     * The network API app (2026-12-12): kind app in the add-on namespace, in every image, signed with the model's
+     * platform key. The Store updates it only with a build of that same key and a higher code, never installs it new,
+     * never offers a module-key build for it, and never shows Remove.
+     */
+    @Test
+    public void theNetworkApiAppUpdatesOnlyWithItsImagesKey() throws Exception {
+        String platformBuild = b(3, "").replace("\"signer\": \"" + KEY + "\"", "\"signer\": \"" + OTHER + "\"");
+        String netapi = "{\"id\": \"netapi\", \"package\": \"org.lumen.module.netapi\", \"kind\": \"app\", \"level\": \"required\","
+                + " \"preinstalled\": true, \"name\": {\"en\": \"Network control (beta)\"}, \"builds\": [" + platformBuild + "]}";
+        Catalog.Module m = Catalog.parse(CatalogTest.catalog(netapi), KEY).modules.get(0);
+        assertThat(m.kind).isEqualTo(Catalog.Kind.APP);
+        Access.Offer image = Access.decide(m, X50, new Access.Installed(true, 1, set(OTHER), true), KEY);
+        assertThat(image.state).isEqualTo(Access.State.UPDATE);
+        assertThat(image.build.signer).isEqualTo(OTHER);
+        assertThat(image.removable).isFalse();
+        assertThat(Access.decide(m, X50, new Access.Installed(true, 3, set(OTHER), false), KEY).state)
+                .isEqualTo(Access.State.INSTALLED);
+        // another signer on the unit (a module-key copy, a foreign package): refused, nothing offered
+        assertThat(Access.decide(m, X50, new Access.Installed(true, 1, set(KEY), true), KEY).state).isEqualTo(Access.State.REFUSED);
+        // not on the unit: the Store installs no new app
+        assertThat(Access.decide(m, X50, new Access.Installed(false, 0, set(), false), KEY).state).isEqualTo(Access.State.HIDDEN);
+    }
+
     @Test
     public void unitNormalizes() {
         assertThat(new Access.Unit(null, 0, 1, "junk").serialSha256).isEmpty();

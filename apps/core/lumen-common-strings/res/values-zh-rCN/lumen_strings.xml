@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">动态对比度</string>
     <string name="lumen_enhanced_hdmi_2_0">增强模式 (HDMI 2.0)</string>
     <string name="lumen_equalizer">均衡器</string>
+    <string name="lumen_ethernet">以太网</string>
     <string name="lumen_eye_protection">人眼保护</string>
     <string name="lumen_eye_protection_2">人眼保护</string>
     <string name="lumen_fine_corner_adjustment">四角精细调整</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">光学无损</string>
     <string name="lumen_digital_shift">数码位移</string>
     <string name="lumen_test_chart">测试图</string>
+    <string name="lumen_restore_without_autofocus_off">恢复时不自动对焦：关</string>
+    <string name="lumen_restore_without_autofocus_on">恢复时不自动对焦：开</string>
+    <string name="lumen_save_this_position_again_on">请先在此页面重新保存此位置</string>
+    <string name="lumen_gear_key_fine_steps">齿轮键：精细步长</string>
+    <string name="lumen_fine_steps_gear_key_normal">精细步长 · 齿轮键：普通步长</string>
 </resources>

@@ -25,4 +25,4 @@ file      apps/core/lumen-menu/res/values-zh-rCN/lumen_strings_dynamic_light.xml
 file      apps/core/lumen-menu/res/values-zh-rTW/lumen_strings_dynamic_light.xml res/values-zh-rTW/lumen_strings_dynamic_light.xml
 top       apps/modules/dynamic-light
 skip      assets/lumen_aipq/black_frame.tsv
-skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store app.layers
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store app.layers

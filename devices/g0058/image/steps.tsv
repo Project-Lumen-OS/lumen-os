@@ -5,7 +5,7 @@
 # Flags: test (tN), diag, usbadb, nodex (--no-dexpreopt), expall/exp (--exp, --exp=N,...), gms (the Google test
 # edition, never a release), ota (the updater and the recovery certificate).
 # ---- inputs
-*	need	LumenFrameworkOverlay.apk	LumenTvSettingsOverlay.apk	LumenProjector.apk	LumenHome.apk	LumenTvInput.apk	LumenLineagePlatformOverlay.apk	LumenSetup.apk	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	sysconfig-nogms.xml	bootanimation.zip	product_prop.txt	vendor_log_prop.txt	lumen_compat_lens.rc	lumen_bt_roles.rc	Vendor_000d_Product_3841.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3841.idc	base_id.txt	base_signed/base_signed.tsv	base_export.sh	check_privapp.py	apkinfo.py	lumen_gapps.rc	lumen_gapps.sh	nui_fifo.rc	nui_fifo.sh	lumen_early_mik.rc	LumenMiracast.apk	LumenWifiP2pOverlay.apk	LumenPackageInstallerOverlay.apk	LumenSystemUIOverlay.apk	LumenAirPlay.apk	privapp-permissions-lumen-miracast.xml	privapp-permissions-store.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	airplay_libs.py	LumenKeyboard.apk	first_start_prop.txt	first_start.py	LumenFiles.apk	LumenStore.apk	resume_key.py	base_fixes.py	patches.tsv
+*	need	LumenFrameworkOverlay.apk	LumenTvSettingsOverlay.apk	LumenProjector.apk	LumenHome.apk	LumenTvInput.apk	LumenLineagePlatformOverlay.apk	LumenSetup.apk	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	sysconfig-nogms.xml	bootanimation.zip	product_prop.txt	vendor_log_prop.txt	lumen_compat_lens.rc	lumen_bt_roles.rc	Vendor_000d_Product_3841.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3841.idc	base_id.txt	base_signed/base_signed.tsv	base_export.sh	check_privapp.py	apkinfo.py	lumen_gapps.rc	lumen_gapps.sh	nui_fifo.rc	nui_fifo.sh	lumen_early_mik.rc	LumenMiracast.apk	LumenWifiP2pOverlay.apk	LumenPackageInstallerOverlay.apk	LumenSystemUIOverlay.apk	LumenAirPlay.apk	privapp-permissions-lumen-miracast.xml	privapp-permissions-store.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	airplay_libs.py	LumenKeyboard.apk	first_start_prop.txt	first_start.py	LumenFiles.apk	LumenStore.apk	resume_key.py	base_fixes.py	patches.tsv	LumenModuleNetApi.apk
 ota	need	Play6Updater.apk	lumen_recovery.rc	lumen_recovery.sh	lumen_play6_ota.x509
 !nodex	need	dexpreopt.sh	lumen_checks.py
 diag	need	earlylog.rc	earlylog.sh	earlylog_usb.sh	lumen_escape.rc	lumen_escape.sh	lumen_boottiming.rc	lumen_boottiming.sh
@@ -85,6 +85,9 @@ gms	need	gms/members.txt	gms/lumen-gapps.xml	gms/gms.tsv
 # Lumen Store (apps/store, org.lumen.store): the store of Lumen-signed modules, a priv-app (silent installs; its privileged permissions: the generated allow-list or privapp-permissions-store.xml)
 *	mkdir	0755	{sys}/priv-app/LumenStore
 *	install	0644	LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk
+# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
+*	mkdir	0755	{sys}/app/LumenModuleNetApi
+*	install	0644	LumenModuleNetApi.apk	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk
 *	install	0644	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml
 *	mkdir	0755	{sys}/etc/default-permissions
 *	install	0644	home-default-permissions.xml	{sys}/etc/default-permissions/z9x-home-default-permissions.xml
@@ -160,6 +163,26 @@ ota	install	0755	lumen_recovery.sh	{sys}/etc/xgimi/lumen_recovery.sh
 *	install	0644	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc
 *	install	0755	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh
 *	install	0644	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv
+# the kernel module loader of Lumen Core's kmod and the stock kernel profiles
+*	need	lumen_kmod.rc	lumen_kmod.sh	kprofiles.tsv	lumen_port_k419.ko
+*	sh_n	lumen_kmod.sh
+*	line	lumen_kmod.rc	service lumen_kmod /system/bin/sh /system/etc/lumen/lumen_kmod.sh
+*	install	0644	lumen_kmod.rc	{sys}/etc/init/lumen_kmod.rc
+*	install	0755	lumen_kmod.sh	{sys}/etc/lumen/lumen_kmod.sh
+*	install	0644	kprofiles.tsv	{sys}/etc/lumen/kprofiles.tsv
+# the image's Lumen Core watchdog: a Store update of Core that does not come up healthy is taken back (tools/build/build.py CORE_WATCH)
+*	need	lumen_core_watch.rc	lumen_core_watch.sh
+*	sh_n	lumen_core_watch.sh
+*	line	lumen_core_watch.rc	service lumen_core_watch /system/bin/sh /system/etc/lumen/lumen_core_watch.sh
+*	install	0644	lumen_core_watch.rc	{sys}/etc/init/lumen_core_watch.rc
+*	install	0755	lumen_core_watch.sh	{sys}/etc/lumen/lumen_core_watch.sh
+# the root node helper of Store updates of Lumen Core: nodes and Lumen properties the Core APK declares, inside the image fence (tools/build/build.py CORE_WATCH)
+*	need	lumen_nodes.rc	lumen_nodes.sh
+*	sh_n	lumen_nodes.sh
+*	line	lumen_nodes.rc	service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
+*	install	0644	lumen_nodes.rc	{sys}/etc/init/lumen_nodes.rc
+*	install	0755	lumen_nodes.sh	{sys}/etc/lumen/lumen_nodes.sh
+*	install	0644	lumen_port_k419.ko	{sys}/etc/lumen/lumen_port_k419.ko
 # the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library and
 # init helper, its rc and data file, each build checked against its pin. It acts only while Google services are there
 # (sys.lumen.gapps, the one signal of every model: mounted:N from lumen_gapps.sh, the Google add-on partition)
@@ -199,6 +222,10 @@ gms	install	0644	gms/lumen-gapps.xml	{sys}/etc/sysconfig/lumen-gapps.xml
 !nodex	mkdir	0755	{sys}/priv-app/LumenStore/oat	{sys}/priv-app/LumenStore/oat/arm
 !nodex	install	0644	{t}/odex/LumenStore/oat/arm/LumenStore.odex	{sys}/priv-app/LumenStore/oat/arm/LumenStore.odex
 !nodex	install	0644	{t}/odex/LumenStore/oat/arm/LumenStore.vdex	{sys}/priv-app/LumenStore/oat/arm/LumenStore.vdex
+!nodex	run	dexpreopt.sh	arm	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk	/system/app/LumenModuleNetApi/LumenModuleNetApi.apk	{t}/odex/LumenModuleNetApi	{sys}/product/app/webview/oat/arm/webview.odex	>dexopt_LumenModuleNetApi.log
+!nodex	mkdir	0755	{sys}/app/LumenModuleNetApi/oat	{sys}/app/LumenModuleNetApi/oat/arm
+!nodex	install	0644	{t}/odex/LumenModuleNetApi/oat/arm/LumenModuleNetApi.odex	{sys}/app/LumenModuleNetApi/oat/arm/LumenModuleNetApi.odex
+!nodex	install	0644	{t}/odex/LumenModuleNetApi/oat/arm/LumenModuleNetApi.vdex	{sys}/app/LumenModuleNetApi/oat/arm/LumenModuleNetApi.vdex
 !nodex	run	dexpreopt.sh	arm	{sys}/app/LumenProjector/LumenProjector.apk	/system/app/LumenProjector/LumenProjector.apk	{t}/odex/LumenProjector	{sys}/product/app/webview/oat/arm/webview.odex	>dexopt_Play6Projector.log
 !nodex	mkdir	0755	{sys}/app/LumenProjector/oat	{sys}/app/LumenProjector/oat/arm
 !nodex	install	0644	{t}/odex/LumenProjector/oat/arm/LumenProjector.odex	{sys}/app/LumenProjector/oat/arm/LumenProjector.odex

@@ -10,7 +10,6 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
-import org.lumen.netapi.android.NetApi;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.report.ReportScreen;
@@ -86,7 +85,6 @@ final class ModuleScreens {
         if (page(f) != null) return SystemPages.has(c, page(f));       // the row only where the screen is there
         if (f == FeatureId.DEV_SYSTEM_INFO) return info(c) != null;
         if (f == FeatureId.DEV_NETWORK_ADB) return true;
-        if (f == FeatureId.SETTINGS_NETWORK_CONTROL) return true;           // lumen-netapi: every projector app runs it
         if (f == FeatureId.SOURCE_LIST) return true;                   // the Input tile's sources (MenuController)
         if (f == FeatureId.SETTINGS_HDMI) {                            // HdmiPage: where the image has the HDMI app
             return c.getPackageManager().resolveContentProvider(HdmiPorts.AUTHORITY, 0) != null;
@@ -202,7 +200,6 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
         if (f == FeatureId.GAME_PICTURE_FREE) return GamePictureFreePrefs.get(c);
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
-        if (f == FeatureId.SETTINGS_NETWORK_CONTROL) return NetApi.on(c) ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
         if (f == FeatureId.SOUND_VOLUME) {
             android.media.AudioManager a = audio(c);
@@ -245,9 +242,6 @@ final class ModuleScreens {
             return GamePictureFreePrefs.set(c, value) && value.equals(GamePictureFreePrefs.get(c));
         }
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
-        else if (f == FeatureId.SETTINGS_NETWORK_CONTROL) {        // the API's server and mDNS, read back
-            return NetApi.set(c, ON.equals(value)) && NetApi.on(c) == ON.equals(value);
-        }
         else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume
         else if (f == FeatureId.NETWORK_HOTSPOT) {                 // stock startTethering / stopTethering, a note at the end
             if (ON.equals(value)) Hotspot.start(c, hotspotNotes(c));
@@ -292,12 +286,14 @@ final class ModuleScreens {
     }
 
     /**
-     * The Network popup's values: the Wi-Fi network, the switch, the name and password (stock shows both), greyed
+     * The Network popup's values: the network the projector is on (Ethernet first with its address, else the Wi-Fi
+     * network; stock shows a wired page under the Wi-Fi rows), the switch, the name and password (stock shows both), greyed
      * name and password and no restore default while the hotspot is off (stock NetworkApViewModel). The first read
      * keeps the reset target, with the model's name in place of Android's made-up one.
      */
     private static void hotspot(Context c, MenuProfile p, MenuState.Builder b) {
-        b.put(FeatureId.NETWORK_WIFI, Hotspot.wifiName(c));
+        String now = Hotspot.connection(c, c.getString(R.string.lumen_m_net_ethernet), c.getString(R.string.lumen_m_hotspot_wifi));
+        b.put(FeatureId.NETWORK_WIFI, now != null ? now : c.getString(R.string.lumen_m_net_none));
         Hotspot.first(c, p.text(FeatureId.NETWORK_HOTSPOT, "name"));
         boolean on = Hotspot.on(c);
         b.put(FeatureId.NETWORK_HOTSPOT, on ? ON : OFF);
@@ -330,16 +326,8 @@ final class ModuleScreens {
         if (delay != null) delayOptions(c, b, delay);
         if (p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(c, b);   // package lookups only where the row is
         if (!NetworkAdb.usable(c)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
-        if (p.has(FeatureId.SETTINGS_NETWORK_CONTROL)) b.note(FeatureId.SETTINGS_NETWORK_CONTROL, netApiNote(c));
         facts(c, b);
         return st.with(b.build());
-    }
-
-    /** The line under Network control: what it does while off, the pairing code and the address while on. */
-    static String netApiNote(Context c) {
-        if (!NetApi.on(c)) return c.getString(R.string.lumen_m_netapi_info);
-        String ip = new org.lumen.control.android.AndroidFacts(c).ip();
-        return c.getString(R.string.lumen_m_netapi_code, NetApi.code(c), ip.isEmpty() ? "-" : ip);
     }
 
     /** The short values of General's Android screens: the language, the time source, free space, version, model. */

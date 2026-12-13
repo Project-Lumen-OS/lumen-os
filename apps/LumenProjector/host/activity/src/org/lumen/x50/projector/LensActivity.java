@@ -46,7 +46,8 @@ import org.lumen.ui.theme.Ui;
  * (DisplayManager 56, a REVIEW row), the data reporter reads and the vendor.mstar.osd.manualkeystone property.
  * All HAL work runs in key order on the thread "lumen-lens"; a plain activity, so the eye-protection cover stays above.
  * A Lumen tool screen (ToolActivity, org.lumen.menu.KeyTools): the held gear is the stock MENU (the X50 remote sends
- * MENU for a held gear), a short gear does nothing (never the quick menu over the lens).
+ * MENU for a held gear), a short gear switches fine shift steps on the shift page and does nothing on the size page
+ * (never the quick menu over the lens).
  */
 public final class LensActivity extends ToolActivity {
     static final String EXTRA_FROM_MENU = "org.lumen.x50.projector.extra.FROM_MENU";
@@ -79,7 +80,9 @@ public final class LensActivity extends ToolActivity {
     private static final Runnable RETRY = LensActivity::stopNow;
 
     private boolean fromMenu, shiftPage, closed;
-    private long lastZoomKey;
+    /** Fine steps of the shift page (ux2-1213): the short gear switches them; every screen opens without. */
+    private boolean fine;
+    private long lastZoomKey, lastFineKey;
     private TextView tabSize, tabShift, status, hint;
     private EdgeFrameView frame;
     private final OkPress okPress = new OkPress();
@@ -164,7 +167,16 @@ public final class LensActivity extends ToolActivity {
 
     /** The remote's menu key (org.lumen.menu.KeyTools): a held gear is the stock MENU press (DOWN, then the reset). */
     @Override public void onMenuKey(boolean held) {
-        if (!held || closed) return;
+        if (closed) return;
+        if (!held) {
+            // ux2-1213: a short gear on the shift page switches fine steps (stock has none; off on every open)
+            if (shiftPage) {
+                fine = !fine;
+                Log.i(App.TAG, "lens shift: fine steps " + (fine ? "on" : "off"));
+                showPage();
+            }
+            return;
+        }
         firstKey();
         reset();
     }
@@ -214,6 +226,16 @@ public final class LensActivity extends ToolActivity {
                             + " of " + ZOOM.max());
                     showZoom(r);
                 });
+            }
+            return true;
+        }
+        if (fine) {
+            // fine steps: every DOWN (repeats too, at most one per FINE_GAP_MS) is one counted move; the UP sends nothing
+            if (down) {
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastFineKey < LensHold.FINE_GAP_MS) return true;
+                lastFineKey = now;
+                nudge(k);
             }
             return true;
         }
@@ -347,6 +369,32 @@ public final class LensActivity extends ToolActivity {
         });
     }
 
+    /** The shift page's settle after fine presses (LensHold.settle: 105 once the presses stopped). */
+    private static final Runnable SETTLE = () -> {
+        try {
+            LENS.settle();
+        } catch (Exception e) {
+            Log.w(App.TAG, "lens shift settle: " + e);
+        }
+    };
+
+    /** One fine press (LensHold.nudge), then the settle and the range read once the presses stop. */
+    private void nudge(LensKey k) {
+        H.post(() -> {
+            H.removeCallbacks(RETRY);
+            H.removeCallbacks(WATCHDOG);
+            try {
+                if (!LENS.nudge(k)) Log.i(App.TAG, "lens shift: fine " + k + " at the end, nothing sent");
+            } catch (Exception e) {
+                Log.w(App.TAG, "lens shift fine " + k + ": " + e);
+            }
+            H.removeCallbacks(SETTLE);
+            H.postDelayed(SETTLE, LensHold.FINE_SETTLE_MS);
+            H.removeCallbacks(shiftRead);
+            H.postDelayed(shiftRead, LensHold.FINE_SETTLE_MS);
+        });
+    }
+
     private static void stop() {
         H.post(() -> {
             sRetries = 0;
@@ -400,7 +448,9 @@ public final class LensActivity extends ToolActivity {
         tabShift.setAlpha(shiftPage ? 1f : Theme.Alpha.DIM);
         hint.setText(shiftPage ? R.string.zs_hint_shift : R.string.zs_hint_size);
         range.setVisibility(shiftPage ? android.view.View.VISIBLE : android.view.View.GONE);
-        if (shiftPage) status.setText("");
+        // the shift page names its fine steps (ux2-1213): the gear hint, in the accent colour while they are on
+        status.setTextColor(shiftPage && fine ? MenuActivity.ACCENT : Theme.Color.WHITE);
+        if (shiftPage) status.setText(fine ? R.string.zs_fine_on : R.string.zs_fine_hint);
     }
 
     /**

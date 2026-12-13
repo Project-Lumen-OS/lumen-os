@@ -1,0 +1,53 @@
+# The stock kernels Lumen kernel modules may load into (platform/image/lumen_kmod.rc / .sh and Lumen Core's capability
+# kmod, lumen-core KernelModules, read this file; installed as /system/etc/lumen/kprofiles.tsv). TAB-separated:
+#   profile NAME ARCH STRUCT_MODULE MODULE_LAYOUT   one kernel ABI: arm64|arm32, sizeof(struct module) (the size of
+#                                                   .gnu.linkonce.this_module), the CRC of module_layout (MODVERSIONS)
+#   kernel  NAME BANNER                             a stock build of that ABI: its /proc/version line, byte for byte
+#   hub     NAME API FILE SHA256                    the profile's Lumen port hub in /system/etc/lumen (API major)
+# One built .ko per profile loads on every kernel row of its profile: the builds of a profile differ in git hash and
+# date, never in the exported symbols' CRCs, module_layout or struct module (offline proof per stock build: the boot
+# image of every official FULL package profiled, every built module checked against it before it is published).
+# A kernel that is not a row here loads nothing (Core answers no_profile). JMGO KD11CN has no row (owner's word first).
+# A new stock firmware with another kernel: profile its boot image, then a kernel row (a new profile only when its ABI
+# differs).
+
+# MT9681 (X50 Ultra, Ultra Max, TITAN, RS30, MIRA, AURA)
+profile	k192	arm64	896	834ce987
+# the profile's Lumen port hub (vendors/xgimi/kernel/lumen_port/prebuilt, gate record next to it: every kernel row below)
+hub	k192	1	lumen_port_k192.ko	832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a
+# RS30 G0170 v1.2.5, RS30 (G0114 G0115 G0124 G0125) v1.2.27
+kernel	k192	Linux version 5.15.192-android14-11-g556dfa37d275-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 18:36:29 CST 2026
+# RS30 (G0114 G0115 G0124 G0125) v1.1.47
+kernel	k192	Linux version 5.15.192-android14-11-g599750d3dcea-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 17:02:25 HKT 2026
+# X50 Ultra / Ultra Max v1.2.54 v1.2.64 v1.3.38, TITAN v1.2.54 v1.2.99 v1.3.38 v1.3.44
+kernel	k192	Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026
+# MIRA / AURA v1.3.1
+kernel	k192	Linux version 5.15.192-android14-11-gdf45e8a82082-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Mon May 25 14:53:49 CST 2026
+# RS30 G0155 v1.1.42, G0169 / G0171 v1.1.66 v1.1.78 v1.2.11
+kernel	k192	Linux version 5.15.192-android14-11-ge5fdb87d7fa5-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026
+
+# MT5877 (Z9X, RS 20)
+profile	k167	arm64	1024	e86f8b4b
+hub	k167	1	lumen_port_k167.ko	ebae0a552244500a577bbb72545393a67b8ffa010600c0f2fb72fbe8d62f18ef
+# Z9X v6.15.19 v6.15.58 v6.15.62
+kernel	k167	Linux version 5.15.167-android14-11-g6af14f615a75-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Wed Aug 20 13:52:29 HKT 2025
+# RS 20 v1.6.50 v1.6.55
+kernel	k167	Linux version 5.15.167-android14-11-g98def842ce8c-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Wed Aug 20 19:25:40 HKT 2025
+# RS 20 v1.6.52
+kernel	k167	Linux version 5.15.167-android14-11-gb8f721c754d7-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Mon Jun 9 21:08:00 HKT 2025
+
+# MT9660 (Z9X HB)
+profile	k189	arm32	576	b3701bc2
+hub	k189	1	lumen_port_k189.ko	d36b12d3b90556504edf12c4c733aba9006f42b48dc846afee2c1408edcbb03d
+# Z9X HB v6.17.12
+kernel	k189	Linux version 5.15.189-android13-8-g1fd17f3f89af-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Apr 7 12:32:18 CST 2026
+# Z9X HB v6.16.24
+kernel	k189	Linux version 5.15.189-android13-8-g3ee37286e47d-dirty (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Thu Mar 26 20:36:18 CST 2026
+
+# MT5889 (Play 6)
+profile	k419	arm32	512	e22991c4
+hub	k419	1	lumen_port_k419.ko	fdeac824fcce798f08ce0120f729a45388c8af6d7834b347a43ec8f67f2aa442
+# Play 6 v1.7.116 or v1.8.127 (two builds, one ABI)
+kernel	k419	Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Fri Apr 10 19:00:06 CST 2026
+# Play 6 v1.7.116 or v1.8.127 (two builds, one ABI)
+kernel	k419	Linux version 4.19.116+ (nobody@android-build) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Tue Nov 25 17:13:57 CST 2025

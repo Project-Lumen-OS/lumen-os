@@ -46,6 +46,9 @@
     <string name="live_note">This is Lumen OS Live. Its updates come through the XGIMI system: when a newer version is out, restart the projector, open Lumen OS Live there and press Prepare the new Lumen OS Live.</string>
     <string name="live_newer_body">Lumen OS Live gets it through the XGIMI system: restart the projector, open Lumen OS Live there and press Prepare the new Lumen OS Live.</string>
     <string name="btn_live_install">Install permanently</string>
+    <string name="btn_live_next">Restart and reinstall with %1$s</string>
+    <string name="live_next_body">Restart and reinstall: the projector restarts into the XGIMI system, and the Lumen OS Live app there prepares %1$s in place of this version. Your apps and settings stay when the projector can keep them; the app asks before it erases anything.</string>
+    <string name="live_next_failed">The request for the XGIMI system could not be saved. Restart the projector yourself and prepare the new version there as described below.</string>
 
     <!-- downloading -->
     <string name="dl_title">Downloading Lumen OS %1$s</string>

@@ -545,6 +545,12 @@ public final class Family {
     /** App: the modules of the persistent process in their start order (one list for the gmpf families, GmpfModules). */
     static void startModules(App app) {
         GmpfModules.start(app);
+        // the runtime 3D the stock menu hides, for Lumen Core's capability stereo (before LumenCore.start)
+        try {
+            org.lumen.projector.display.RuntimeStereoHal.install();
+        } catch (Throwable t) {
+            android.util.Log.e("LumenRuntimeStereo", "install", t);
+        }
     }
 
     /** App at SCREEN_OFF: the modules' screen off (GmpfModules). */

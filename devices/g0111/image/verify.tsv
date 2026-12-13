@@ -13,7 +13,8 @@
 #             (x50_power_keys.py) as the layer's files with the X50 edit, the tree's Home, TV input, Setup, AirPlay,
 #             LineageOS platform RRO and (XGIMI models) TvSettings RRO, the prebuilt apps, the Google sign-in helper
 # Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
-# and of an image with updates (O1 version code, the manifest on the tag x50), ART properties and the boot image GC,
+# (a release version: its O1 version code), of an image with updates (the manifest on the tag x50), ART properties
+# and the boot image GC,
 # otacerts.zip, no blob of the two allow-lists, the platform set on the model's keys and no APK or APEX on the Z9X
 # platform key, the two HAL apps (hal_apps.json: their exact calls, x50_apk_check.py) and no other gmpf name, no
 # native-UI fifo reader. A release-shaped variant (1.0.10-beta1) is the public image: no network adb, no adb keys.
@@ -124,8 +125,10 @@ xgimi	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	stage/LumenDsuInstall.apk
 *	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
+*	add	system/app/LumenModuleNetApi	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
 *	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	stage/LumenStore.apk
+*	add	system/app/LumenModuleNetApi/LumenModuleNetApi.apk	0:0	644	u:object_r:system_file:s0	stage/LumenModuleNetApi.apk
 xgimi	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/etc/lumen/lumen_dsu_install.sh	0:0	755	u:object_r:system_file:s0	lumen_dsu_install.sh
@@ -141,7 +144,15 @@ xgimi	add	system/etc/lumen/lumen_wbtable.sh	0:0	755	u:object_r:system_file:s0	lu
 *	add	system/etc/lumen/lumen_report.sh	0:0	755	u:object_r:system_file:s0	lumen_report.sh
 *	add	system/etc/init/lumen_migrate.rc	0:0	644	u:object_r:system_file:s0	lumen_migrate.rc
 *	add	system/etc/lumen/lumen_migrate.sh	0:0	755	u:object_r:system_file:s0	lumen_migrate.sh
+*	add	system/etc/init/lumen_core_watch.rc	0:0	644	u:object_r:system_file:s0	lumen_core_watch.rc
+*	add	system/etc/lumen/lumen_core_watch.sh	0:0	755	u:object_r:system_file:s0	lumen_core_watch.sh
+*	add	system/etc/init/lumen_nodes.rc	0:0	644	u:object_r:system_file:s0	lumen_nodes.rc
+*	add	system/etc/lumen/lumen_nodes.sh	0:0	755	u:object_r:system_file:s0	lumen_nodes.sh
 *	add	system/etc/lumen/legacy_names.tsv	0:0	644	u:object_r:system_file:s0	lumen_legacy_names.tsv
+xgimi	add	system/etc/init/lumen_kmod.rc	0:0	644	u:object_r:system_file:s0	lumen_kmod.rc
+xgimi	add	system/etc/lumen/lumen_kmod.sh	0:0	755	u:object_r:system_file:s0	lumen_kmod.sh
+xgimi	add	system/etc/lumen/kprofiles.tsv	0:0	644	u:object_r:system_file:s0	kprofiles.tsv
+xgimi	add	system/etc/lumen/lumen_port_k192.ko	0:0	644	u:object_r:system_file:s0	lumen_port_k192.ko
 xgimi	add	system/priv-app/LumenProjector	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/LumenProjector/LumenProjector.apk	0:0	644	u:object_r:system_file:s0	stage/LumenProjector.apk
 xgimi	add	system/product/etc/default-permissions/x50-projector.xml	0:0	644	u:object_r:system_file:s0	x50-projector.xml
@@ -214,7 +225,9 @@ xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.family	horse_popular	
 xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.image_family	x50	product build.prop: ro.lumen.image_family=@got@, not 'x50'
 !ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	0	product build.prop: ro.lumen.ota.gate=@got@, not '0'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.rescue	0	product build.prop: ro.lumen.rescue=@got@, not '0'
-!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	0	product build.prop: ro.lumen.version_code=@got@, not '0'
+!public	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	0	product build.prop: ro.lumen.version_code=@got@, not '0' (a test image)
+# every release image, with updates or a trial (KD11CN): the O1 code of its version (the Store's min_os_code compare)
+public	version-code	system/product/etc/build.prop	{v}
 xgimi	prop-is	system/product/etc/build.prop	first	persist.vendor.xgimi.hd_server	2	product build.prop: persist.vendor.xgimi.hd_server=@got@, not '2'
 !ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.lumen.ota.manifest_url
 !ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.product.ab_ota_partitions
@@ -225,7 +238,6 @@ ota	prop-is	system/product/etc/build.prop	first	ro.product.ab_ota_partitions	boo
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.last_copy	xgimiconfig	product build.prop: ro.lumen.ota.last_copy=@got@, not 'xgimiconfig' (an image with updates)
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	1	product build.prop: ro.lumen.ota.gate=@got@, not '1' (an image with updates)
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.device	{prefix}	product build.prop: ro.lumen.ota.device=@got@, not '{prefix}' (an image with updates)
-ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	{vc}	product build.prop: ro.lumen.version_code=@got@, not '{vc}' (an image with updates)
 ota	prop-in	system/product/etc/build.prop	first	ro.lumen.ota.manifest_url	https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-test.json|https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-nogms.json	ro.lumen.ota.manifest_url @got@ is not update-{prefix}-test.json or -nogms.json on the tag x50
 ota	file-is	system/etc/init/update_verifier.rc	lumen_update_verifier.rc	system/etc/init/update_verifier.rc is not the neutral gate's lumen_update_verifier.rc
 ota	text-all	system/etc/lumen/ota_gate.conf	ota_gate.conf: not the X50 data (hal=aidl, xgimi_middle among the health services)	^hal=aidl$	^health=\S*(\s+\S+)*?\s+xgimi_middle(\s|$)

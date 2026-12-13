@@ -24,6 +24,7 @@ Ops, by group:
   checks    over the new tree (FILE = a path below new=; IN files are named as staged): see the op_ functions below
             (rc, props, apps, blobs, the HAL apps, the image file; vendor-props LABEL FILE SRC: the vendor's prop rows)
             own-apks REGEX TABLE DIR...: every APK of Lumen's own packages is this tree's build (op_own_apks)
+            version-code FILE VERSION: the release VERSION says its O1 version code in FILE (op_version_code)
 Prints notes (verify: TEXT) as it goes, then every finding (verify: ERROR TEXT) and verify: OK or verify: FAILED (N);
 exit 0 = OK, 1 = findings or a stop (verify: STOP TEXT).
 """
@@ -803,6 +804,22 @@ class Verify:
         got = self.props(rel, how).get(key)
         if not (got or "").startswith(prefix):
             self.bad.append(msg.replace("@got@", repr(got)))
+
+    def op_version_code(self, rel, version):
+        """the image of the release VERSION (x.y.z, x.y.z-betaN, x.y.z-rcN) says its O1 version code (x*1000000 +
+        y*10000 + z*100 + n, n = N, 50 + N or 99 for the release) as the last ro.lumen.version_code of REL, the product
+        build.prop init reads last. Lumen Core hands it to the Store, which keeps every module build whose min_os_code
+        is above it from the unit, and the updater compares it: 0 or no code would hide every module for good. The
+        recipe's WHEN names the release images; a VERSION without an O1 code is a finding."""
+        want = o1(version)
+        got = self.props(rel, "last").get("ro.lumen.version_code")
+        if want is None:
+            self.bad.append("version code: %s is no release version (x.y.z, x.y.z-betaN, x.y.z-rcN)" % version)
+        elif got != str(want):
+            self.bad.append("%s: ro.lumen.version_code=%r, the release %s needs its O1 code %d (0 or none keeps every "
+                            "Store module from the unit)" % (rel, got, version, want))
+        else:
+            self.note("version code %s = the O1 code of %s" % (got, version))
 
     def op_prop_lines(self, rel, key, value, msg):
         """the lines of REL that set KEY are exactly KEY=VALUE, once"""

@@ -15,7 +15,6 @@
     <string name="net_subtitle">Wybierz sieć Wi-Fi. Możesz to zrobić także później.</string>
     <string name="net_connected">Połączono z %1$s</string>
     <string name="net_change">Zmień sieć</string>
-    <string name="net_ethernet">Ethernet</string>
     <string name="net_scanning">Wyszukiwanie sieci…</string>
     <string name="net_wifi_on">Włączanie Wi-Fi…</string>
     <string name="net_none_found">Nie znaleziono sieci</string>

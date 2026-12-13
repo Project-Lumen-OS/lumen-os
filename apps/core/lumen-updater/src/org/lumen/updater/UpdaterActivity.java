@@ -48,6 +48,8 @@ public final class UpdaterActivity extends Activity {
     private final List<ButtonLook.Role> rowRoles = new ArrayList<>();
     private final Runnable onChange = this::refresh;
     private volatile boolean working;
+    /** Lumen OS Live's request for the stock system (LiveNext) was refused or not answered: said on the NEWER screen */
+    private volatile boolean nextFailed;
     /** Lumen OS Live (LiveScreen): the check runs, a download or an install never does */
     private boolean live;
 
@@ -312,7 +314,7 @@ public final class UpdaterActivity extends Activity {
         UpdateState s = st.state();
         String key = screen + "|" + s + "|" + Shown.preparing(s, st.installQueued()) + "|" + st.errorRes() + "|"
                 + st.errorArg() + "|" + st.lastResult() + "|" + st.autoMode() + "|" + Ota.betaOn() + "|" + st.statsOn()
-                + "|" + working + "|" + Locale.getDefault();
+                + "|" + working + "|" + nextFailed + "|" + Locale.getDefault();
         if (key.equals(renderedKey)) {
             updateDynamic(st);
             return;
@@ -379,7 +381,11 @@ public final class UpdaterActivity extends Activity {
 
     /** A button of the row (one focus language, ButtonLook); {@code icon} 0 = none. */
     private TextView addButton(LinearLayout row, int label, ButtonLook.Role role, int icon, View.OnClickListener l) {
-        TextView b = Ui.button(this, getString(label), role, icon, l);
+        return addButton(row, getString(label), role, icon, l);
+    }
+
+    private TextView addButton(LinearLayout row, String label, ButtonLook.Role role, int icon, View.OnClickListener l) {
+        TextView b = Ui.button(this, label, role, icon, l);
         row.addView(b, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));
         rowButtons.add(b);
         rowRoles.add(role);
@@ -531,17 +537,39 @@ public final class UpdaterActivity extends Activity {
     }
 
     /**
-     * Lumen OS Live (LiveScreen): a newer version and the way it comes (through the XGIMI system), or the version it
-     * runs with the check button; "Install permanently" beside it. No download or install button.
+     * Lumen OS Live (LiveScreen): a newer version and the way it comes (through the stock system: Restart and reinstall
+     * leaves the request there, LiveNext), or the version it runs with the check button; "Install permanently" beside
+     * it. No download or install button.
      */
     private View renderLive(Store st, LiveScreen v, UpdateManifest m) {
         LinearLayout row;
         if (v == LiveScreen.NEWER) {
-            title(getString(R.string.avail_title, m != null ? m.version : ""));
-            body(getString(R.string.live_newer_body), Ui.TEXT);
+            String nv = m != null ? m.version : "";
+            title(getString(R.string.avail_title, nv));
+            // the version this Lumen OS Live runs, beside the newer one (Discord TITAN 2026-12-13: "show the
+            // current version a unit has")
+            body(getString(R.string.status_version, Ota.currentVersion()), Ui.DIM);
+            // one button: the request for the stock system and the restart; the Lumen OS Live app there prepares that
+            // build in place of this one (apps and settings kept when the projector can). The way by hand stays below
+            // (an app older than 1.0.16 does not read the request)
+            boolean next = LiveNext.ok(nv);
+            if (next) body(getString(R.string.live_next_body, nv), Ui.TEXT);
+            if (next && nextFailed) body(getString(R.string.live_next_failed), Ui.WARN);
+            body(getString(R.string.live_newer_body), next ? Ui.DIM : Ui.TEXT);
             row = buttons();
+            if (next) {
+                row.setOrientation(LinearLayout.VERTICAL);    // a long label with the version: stacked, any language fits
+                row.setGravity(Gravity.START);
+                addButton(row, getString(R.string.btn_live_next, nv), ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh,
+                        b -> liveNext(nv));
+            }
             liveInstall(row);
             addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, b -> finish());
+            if (next) {
+                for (int i = 0; i < row.getChildCount(); i++) {
+                    ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
+                }
+            }
             View first = firstFocus();
             if (m != null) changelog(m);
             return first;
@@ -563,6 +591,16 @@ public final class UpdaterActivity extends Activity {
         if (Dsu.installer(this)) {
             addButton(row, R.string.btn_live_install, ButtonLook.Role.SECONDARY, R.drawable.lumen_ic_install, b -> Dsu.openInstaller(this));
         }
+    }
+
+    /** "Restart and reinstall with VERSION" (LiveNext): the request for the stock system, then the restart only after
+     *  the gate's ok; otherwise the screen says it failed and the way by hand stays */
+    private void liveNext(String version) {
+        bg(() -> {
+            LiveNext.Result r = LiveNext.ask(Ota.PROPS, Ota.CLOCK, version);
+            nextFailed = r != LiveNext.Result.OK;
+            if (r == LiveNext.Result.OK) reboot();
+        });
     }
 
     /** The result after the last restart, "" when there is none or it was recorded on another build. */

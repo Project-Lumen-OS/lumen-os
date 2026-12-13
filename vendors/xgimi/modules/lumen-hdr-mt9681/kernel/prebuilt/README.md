@@ -29,3 +29,11 @@ release string and the three driver hashes); the module itself has not run on a 
 
 The binary itself is not part of the public repository (no ELF file is): it ships only inside the Store module's APK,
 and this folder is its complete source.
+
+## The hub client (images with Lumen Core's kmod)
+`../../assets/lumen_kmod/lumen_hdr_k192.ko` (sha256 5f1b3ea3509075894cdcc090b6c5fb5b24434f66c44c372c3472bb0778a67120)
+is `../lumen_hdr_main.c` + `../lumen_hdr_curve.c` built by `../tools/build_client.sh k192` against the k192 hub
+832317ff (two runs, same bytes). It imports 15 kernel symbols and `lumen_port_v1_register` / `_unregister` of the hub
+(namespace LUMEN_PORT), nothing of a vendor module; its parameters are the legacy module's minus the vendor path ones
+(lut_flags, the window name and the kallsyms addresses live in the hub's binding). `lumen_hdr_k192.ko.gate.json`: the insmod
+model against all 15 stock builds of k192 with the tree's hub loaded first, GATE GREEN (`tools/kt/kt kmod gate`).

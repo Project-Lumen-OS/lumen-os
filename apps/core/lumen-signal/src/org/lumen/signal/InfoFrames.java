@@ -68,8 +68,8 @@ final class InfoFrames {
                 if (pb[k] < 0 && k > 0) { missing = k; unknown++; }
             }
             if (l.checked()) {
-                if (l.hb(printed, 1) != version || l.hb(printed, 2) != length || pb[0] < 0) continue;
-                if (l == PacketLayout.HEADER_PAD && l.hb(printed, 0) != type) continue;
+                if (l.header(printed, 1) != version || l.header(printed, 2) != length || pb[0] < 0) continue;
+                if (l == PacketLayout.HEADER_PAD && l.header(printed, 0) != type) continue;
                 if (unknown <= 1) {
                     int sum = type + version + length;
                     for (int k = 0; k <= length; k++) if (k != missing) sum += pb[k];

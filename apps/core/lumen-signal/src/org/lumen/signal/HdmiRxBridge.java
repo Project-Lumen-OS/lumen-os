@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -20,7 +21,7 @@ import java.util.function.Consumer;
  * info lines to {@link #FILE} and answers "&lt;token&gt; ok" in {@link #PROP_DONE}. This class never touches
  * /proc/utopia_mdb itself. One request at a time on its own thread (never the HAL thread); FormatWatch decides when.
  */
-final class HdmiRxBridge {
+public final class HdmiRxBridge {
     static final String PROP_REQ = "sys.lumen.hdmirx.req", PROP_DONE = "sys.lumen.hdmirx.done";
     static final String FILE = "/dev/lumen_hdmirx/info.txt", OK = "ok";
     /** the bridge needs about 0.3 s on the Z9X, 1.7 s on the HB, up to 6 s when its first way of asking gives nothing */
@@ -48,6 +49,14 @@ final class HdmiRxBridge {
             final HdmiRxInfo out = info;
             main.post(() -> cb.accept(out));
         });
+    }
+
+    /**
+     * Lumen Core's 3D reading (capability stereo): asks the bridge once in the same queue as the panel (one request at
+     * a time) and waits for it; null = no answer. Never on the main thread.
+     */
+    public static HdmiRxInfo readNow() throws Exception {
+        return ONE.submit(() -> HdmiRxInfo.parse(ask())).get(TIMEOUT_MS + POLL_MS * 25, TimeUnit.MILLISECONDS);
     }
 
     /** The bridge's lines for a fresh token, null on refusal, timeout or an old file. */

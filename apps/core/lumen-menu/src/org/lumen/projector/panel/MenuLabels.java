@@ -24,7 +24,7 @@ final class MenuLabels {
 
     static int title(String id) {
         switch (id) {
-            case "network.wifi": return R.string.lumen_m_hotspot_wifi;
+            case "network.wifi": return R.string.lumen_m_net_connection;
             case "source.list": return R.string.lumen_m_source_list;
             case "bluetooth.add": return R.string.lumen_m_bt_add;
             case "bluetooth.abs_volume": return R.string.lumen_m_bt_abs_volume;
@@ -47,7 +47,6 @@ final class MenuLabels {
             case "settings.about": return R.string.lumen_m_about;
             case "dev.system_info": return R.string.lumen_m_system_info;
             case "dev.network_adb": return R.string.lumen_m_network_adb;
-            case "settings.network_control": return R.string.lumen_m_netapi;
             case "dev.android": return R.string.lumen_m_android_dev;
             case "signal.panel": return R.string.lumen_m_signal;
             case "sensors.panel": return R.string.lumen_m_sensors;
@@ -437,6 +436,7 @@ final class MenuLabels {
             case "picture.color_temp|warm": return R.string.lumen_m_ct_warm;
             case "picture.color_temp|custom": return R.string.lumen_m_ct_custom;
             case "picture.mode|movie": return R.string.lumen_m_pm_movie;
+            case "picture.mode|game": return R.string.lumen_m_pm_game;      // the vendor's game picture (GamePicture)
             case "picture.mode|tv": return R.string.lumen_m_pm_tv;
             case "picture.mode|custom": return R.string.lumen_m_pm_custom;
             case "picture.color_temp|movie": return R.string.lumen_m_ct_movie;

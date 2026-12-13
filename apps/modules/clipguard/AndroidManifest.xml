@@ -3,15 +3,16 @@
   SPDX-License-Identifier: GPL-3.0-only
   ClipGuard (org.lumen.module.clipguard, apps/modules/clipguard): FenceMan's ClipGuard for the projector's own DBLE, a
   Lumen Store module (free, level optional, off by default). Its row in the Picture menu opens its screen; while a mode
-  is chosen, a small service reads the level of the brightest 0.05 % of the picture from Lumen Core ("frames.level", the
-  frame capture of the MT9681 projectors) and switches the projector's DBLE off ("dble.off") where the DBLE model of
-  ClipGuard says it would clip highlights, and back ("dble.back"). The stored DBLE choice of the user never changes:
-  Core takes DBLE off at runtime only and gives it back when the module stops or dies.
+  is chosen, a small service reads the numbers of each frame Lumen Core captures ("frames.stats": the brightest 0.05 %
+  and the tiny near-white light DBLE counts, the frame capture of the MT9681 projectors) and switches the projector's
+  DBLE off ("dble.off") where the DBLE model of ClipGuard says it would clip highlights, and back ("dble.back"). It never
+  changes the picture. The stored DBLE choice of the user never changes: Core takes DBLE off at runtime only and gives
+  it back when the module stops or dies.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.clipguard"
-    android:versionCode="3"
-    android:versionName="1.2">
+    android:versionCode="4"
+    android:versionName="1.3">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 

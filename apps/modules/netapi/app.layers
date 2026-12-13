@@ -1,0 +1,33 @@
+# Recipe of the network control API app (apps/modules/netapi, org.lumen.module.netapi;
+# 2026-12-12: an app the Store updates without a system update, preinstalled in every image like AirPlay and
+# signed with each model's platform key). The module side of Lumen Core (lumen-module-api), the API itself
+# (apps/core/lumen-netapi: router, server, pairing, the docs it serves, CoreProjector), the four plain classes of the
+# command core the router uses, the row's and the notices' own texts in every language (the menu's string files, one
+# source: apps/core/lumen-menu), then the app.
+app       LumenModuleNetApi
+module    lumen-module-api
+module    lumen-netapi
+file      apps/core/lumen-control/src/org/lumen/control/KeyAction.java src/org/lumen/control/KeyAction.java
+file      apps/core/lumen-control/src/org/lumen/control/RemoteKey.java src/org/lumen/control/RemoteKey.java
+file      apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java src/org/lumen/control/vcontrol/Json.java
+file      apps/core/lumen-control/src/org/lumen/control/utils/LanAddress.java src/org/lumen/control/utils/LanAddress.java
+file      apps/core/lumen-menu/res/values/lumen_strings_netapi.xml res/values/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-ar/lumen_strings_netapi.xml res/values-ar/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-be/lumen_strings_netapi.xml res/values-be/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-de/lumen_strings_netapi.xml res/values-de/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-es/lumen_strings_netapi.xml res/values-es/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-fr/lumen_strings_netapi.xml res/values-fr/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-it/lumen_strings_netapi.xml res/values-it/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-ja/lumen_strings_netapi.xml res/values-ja/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-kk/lumen_strings_netapi.xml res/values-kk/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-ko/lumen_strings_netapi.xml res/values-ko/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-pl/lumen_strings_netapi.xml res/values-pl/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-pt/lumen_strings_netapi.xml res/values-pt/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-pt-rBR/lumen_strings_netapi.xml res/values-pt-rBR/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-ru/lumen_strings_netapi.xml res/values-ru/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-tr/lumen_strings_netapi.xml res/values-tr/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-uk/lumen_strings_netapi.xml res/values-uk/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-zh-rCN/lumen_strings_netapi.xml res/values-zh-rCN/lumen_strings_netapi.xml
+file      apps/core/lumen-menu/res/values-zh-rTW/lumen_strings_netapi.xml res/values-zh-rTW/lumen_strings_netapi.xml
+top       apps/modules/netapi
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

@@ -6,6 +6,10 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.dble.DbleLease;
+import org.lumen.projector.dble.DbleStrength;
+import org.lumen.projector.dble.DbleSwitch;
+import org.lumen.projector.frames.FrameHub;
 import org.lumen.projector.game.GameHdr;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
@@ -816,36 +820,28 @@ public final class TitanUxTest {
      * (X50PictureRows.rbeOff3dRow guards the write as it guards the read).
      */
     /**
-     * The module capabilities of the family (X50ModuleCaps, Lumen Core's "frames" and "dble" for the Store modules): ONE
-     * capture for every module; "lit" captures a frame for Turn off light on black frames and renews its light lease;
-     * "stats" of Dynamic laser is that frame's while the lit client captures, a frame of its own otherwise; "level" (the
-     * brightest 0.05 %, ClipGuard); the capture closes with its last client (close or the lease); a DBLE lease that is
-     * taken once, renewed by calls, refused while Dynamic laser holds DBLE, and ends by itself or when the client dies.
+     * The module capabilities of the family (Lumen Core's "frames" and "dble" for the Store modules): ONE capture thread
+     * (FrameHub, driven here step by step) reduces each frame in one pass to what the modules asked (stats with the peak
+     * and white count, lit pixels); every module counts each frame once (a frame newer than its last); the capture
+     * closes with its last client; DBLE is held per module (DbleLease): back only when the last holder lets go, an
+     * (Dynamic laser) makes the others busy; the DBLE strength comes from the firmware's level row or the vendor's ini
+     * (DbleStrength); the vendor's DBLE switched with its mark (DbleSwitch), and a DBLE turned on against a hold pauses
+     * Dynamic laser (no fight), a DBLE on because nobody holds it does not.
      */
     static void moduleCaps() throws Exception {
         long[] now = {0};
         java.util.List<String> log = new java.util.ArrayList<>();
         java.util.List<Object> renewed = new java.util.ArrayList<>();
-        boolean[] busy = {false};
-        long[] took = {0}, dbleTook = {0};
-        X50ModuleCaps.Capture capture = new X50ModuleCaps.Capture() {
-            org.lumen.aipq.FrameStats last;
-            long at;
-
+        boolean[] fail = {false};
+        int[] took = {0};
+        FrameHub.Capture capture = new FrameHub.Capture() {
             @Override public boolean open() { log.add("open"); return true; }
 
-            @Override public int next(int black, int noiseMax, int allow) {
-                log.add("capture " + black);
+            @Override public FrameHub.Shot next(int bar, int sub, int black, int noise, int allow) {
+                log.add("capture " + bar + " " + black);
                 now[0] += took[0];
-                last = org.lumen.aipq.FrameStats.flat(250, 10);
-                at = now[0];
-                return 7;
-            }
-
-            @Override public void wantStats(int bar, int subtitle) {}
-
-            @Override public org.lumen.aipq.FrameStats lastStats(long t, long maxAge) {
-                return last != null && t - at <= maxAge ? last : null;
+                if (fail[0]) return null;
+                return new FrameHub.Shot(bar >= 0 ? org.lumen.aipq.FrameStats.flat(250, 10) : null, black >= 0 ? 7 : 0);
             }
 
             @Override public void close() { log.add("close"); }
@@ -854,84 +850,232 @@ public final class TitanUxTest {
 
             @Override public int height() { return 360; }
         };
-        X50ModuleCaps c = new X50ModuleCaps(capture, new X50ModuleCaps.Dble() {
-            @Override public void off() { log.add("dble off"); now[0] += dbleTook[0]; }
+        java.util.List<Runnable> started = new java.util.ArrayList<>();
+        FrameHub hub = new FrameHub(capture, () -> now[0], new FrameHub.Runner() {
+            @Override public void start(Runnable loop) { started.add(loop); }
+
+            @Override public void sleep(long ms) {}
+        }, 0L);
+        java.util.List<Runnable> halQ = new java.util.ArrayList<>();
+        DbleLease lease = new DbleLease(new DbleLease.Dble() {
+            @Override public void off() { log.add("dble off"); now[0] += 7; }
 
             @Override public void back() { log.add("dble back"); }
-
-            @Override public boolean busy() { return busy[0]; }
-        }, Runnable::run, () -> now[0], renewed::add, () -> false);
-        ok("module caps: frames.level = the brightest 0.05 % (a flat 250: its bin)",
-                Integer.valueOf(252).equals(c.frames("level", null, "clipguard").get("level"))
-                        && log.equals(java.util.List.of("open", "capture 16")));
-        ok("module caps: an unknown verb is no verb", c.frames("other", null, "x") == null);
-        ok("module caps: every capture is numbered: a second level call = frame 2",
-                Long.valueOf(2).equals(c.frames("level", null, "clipguard").get("seq")));
+        }, halQ::add, () -> now[0]);
+        String[] level = {"high"};
+        X50ModuleCaps c = new X50ModuleCaps(hub, lease, () -> now[0], renewed::add, () -> false, () -> level[0]);
+        java.util.Map<String, Object> none = c.frames("level", null, "clipguard");
+        ok("module caps: the first call starts the one capture thread and waits for its frame (none yet: -1)",
+                started.size() == 1 && Integer.valueOf(-1).equals(none.get("level")) && !none.containsKey("seq"));
+        hub.step();
+        ok("module caps: the thread's frame: stats asked (bar 24), no lit", log.equals(java.util.List.of("open", "capture 24 -1")));
+        java.util.Map<String, Object> lv = c.frames("level", null, "clipguard");
+        ok("module caps: frames.level = the peak of the frame (a flat 250 by its brightest channel)",
+                Integer.valueOf(250).equals(lv.get("level")) && Long.valueOf(1).equals(lv.get("seq")));
+        ok("module caps: the same frame again is not answered twice (the module waits for a newer one)",
+                Integer.valueOf(-1).equals(c.frames("level", null, "clipguard").get("level")));
+        ok("module caps: after = a number below the frame (a restarted loop): that frame again",
+                Long.valueOf(1).equals(c.frames("level", java.util.Map.of("after", 0L), "clipguard").get("seq")));
+        ok("module caps: after = the frame's own number: not answered (int or long)",
+                Integer.valueOf(-1).equals(c.frames("level", java.util.Map.of("after", 1), "clipguard").get("level")));
+        java.util.Map<String, Object> other = c.frames("stats", null, "dl");
+        ok("module caps: another module reads the same frame once (its own last frame)",
+                Long.valueOf(1).equals(other.get("seq")) && Integer.valueOf(250).equals(other.get("peak"))
+                        && Integer.valueOf(1000).equals(other.get("white")) && Integer.valueOf(1000).equals(other.get("area"))
+                        && other.get("hist") instanceof int[] && renewed.contains("dl"));
         log.clear();
-        java.util.Map<String, Object> lit = c.frames("lit", java.util.Map.of("black", 8, "noise_max", 32, "allowance", 100), "fftb");
-        ok("module caps: lit captures a frame with the module's black level, renews its light lease",
-                Integer.valueOf(7).equals(lit.get("lit")) && Boolean.FALSE.equals(lit.get("user_off"))
-                        && log.equals(java.util.List.of("capture 8")) && renewed.contains("fftb"));
         now[0] = 100;
-        java.util.Map<String, Object> st = c.frames("stats", null, "dl");
-        ok("module caps: stats while lit captures = that frame's, no second capture", log.size() == 1
-                && Integer.valueOf(250).equals(st.get("mean")) && st.get("hist") instanceof int[]);
-        ok("module caps: stats per frame: the lit frame's number, its age (100 ms), the peak = DBLE's brightest 0.05 %",
-                Long.valueOf(3).equals(st.get("seq")) && Integer.valueOf(100).equals(st.get("age_ms"))
-                        && Integer.valueOf(252).equals(st.get("peak")) && Integer.valueOf(0).equals(st.get("capture_ms")));
-        java.util.Map<String, Object> again = c.frames("stats", null, "cg");
-        ok("module caps: a second reader of the same frame gets the same number (a module counts each frame once)",
-                Long.valueOf(3).equals(again.get("seq")) && log.size() == 1);
-        now[0] = 500;
+        c.frames("lit", java.util.Map.of("black", 8, "noise_max", 32, "allowance", 100), "fftb");
         took[0] = 12;
-        java.util.Map<String, Object> own = c.frames("stats", null, "dl");
+        hub.step();
         took[0] = 0;
-        ok("module caps: stats with lit idle past 300 ms = a frame of its own", log.size() == 2);
-        ok("module caps: its own frame: the next number, what the capture took (12 ms), age 0",
-                Long.valueOf(4).equals(own.get("seq")) && Integer.valueOf(12).equals(own.get("capture_ms"))
-                        && Integer.valueOf(0).equals(own.get("age_ms")));
-        c.closeFor("fftb");
-        c.closeFor("clipguard");
-        c.closeFor("cg");
-        ok("module caps: the capture stays while a client is left", !log.contains("close") && c.capturing());
-        c.closeFor("dl");
-        ok("module caps: the last client closes it", log.contains("close") && !c.capturing());
+        ok("module caps: one pass per frame: the stats and the lit pixels together", log.equals(java.util.List.of("capture 24 8")));
+        java.util.Map<String, Object> lit = c.frames("lit", java.util.Map.of("black", 8, "noise_max", 32, "allowance", 100), "fftb");
+        ok("module caps: lit answers the frame's lit pixels with its number, age and capture time, renews the light lease",
+                Integer.valueOf(7).equals(lit.get("lit")) && Long.valueOf(2).equals(lit.get("seq"))
+                        && Integer.valueOf(12).equals(lit.get("capture_ms")) && Integer.valueOf(0).equals(lit.get("age_ms"))
+                        && Boolean.FALSE.equals(lit.get("user_off")) && renewed.contains("fftb"));
         log.clear();
-        now[0] = 1000;
+        c.frames("lit", java.util.Map.of("black", 3, "noise_max", 3, "allowance", 0), "fftb");
+        ok("module caps: a frame counted at another black level is no answer for this one",
+                Integer.valueOf(-1).equals(c.frames("lit", java.util.Map.of("black", 3, "noise_max", 3, "allowance", 0), "fftb2").get("lit")));
+        c.frames("close", null, "fftb2");
+        hub.step();
+        ok("module caps: a lit at another level waits for a frame counted at that level",
+                log.equals(java.util.List.of("capture 24 3")) && Integer.valueOf(7).equals(c.frames("lit",
+                        java.util.Map.of("black", 3, "noise_max", 3, "allowance", 0), "fftb").get("lit")));
+        fail[0] = true;
+        hub.step();
+        fail[0] = false;
+        ok("module caps: a failed capture publishes nothing (the waiting call times out: -1)",
+                Integer.valueOf(-1).equals(c.frames("lit", java.util.Map.of("black", 3, "noise_max", 3, "allowance", 0), "fftb").get("lit")));
+        ok("module caps: info names the size, the pace and the DBLE strength", Integer.valueOf(640).equals(c.frames("info", null, "x").get("width"))
+                && Integer.valueOf((int) FrameHub.PACE_MS).equals(c.frames("info", null, "x").get("pace_ms"))
+                && "high".equals(c.frames("info", null, "x").get("dble_level")));
+        ok("module caps: an unknown verb is no verb", c.frames("other", null, "x") == null);
+        log.clear();
+        c.frames("close", null, "fftb");
+        c.frames("close", null, "clipguard");
+        c.frames("close", null, "x");
+        hub.step();
+        ok("module caps: the capture stays while a client is left", !log.contains("close") && hub.capturing());
+        c.frames("close", null, "dl");
+        ok("module caps: the last client closes it, the thread ends", !hub.step() && log.contains("close") && !hub.capturing());
+        c.frames("level", null, "clipguard");
+        ok("module caps: a new client starts the thread again", started.size() == 2);
+        c.frames("close", null, "clipguard");
+        log.clear();
         c.frames("lit", null, "fftb");
-        now[0] = 4100;
+        hub.step();
+        ok("module caps: with no stats client left the pass counts the lit pixels alone", log.equals(java.util.List.of("open", "capture -1 16")));
+        now[0] = 5000;
         c.tick();
-        ok("module caps: a client silent over 3 s is dropped, the capture closes", log.contains("close") && !c.capturing());
-        dbleTook[0] = 7;
-        java.util.Map<String, Object> d = c.dble("off");
-        dbleTook[0] = 0;
-        ok("module caps: dble.off takes DBLE off once", Boolean.FALSE.equals(d.get("busy"))
-                && log.get(log.size() - 1).equals("dble off"));
-        ok("module caps: dble answers what the vendor's DBLE call took (7 ms)", Integer.valueOf(7).equals(d.get("dble_ms")));
-        now[0] = 6000;
-        c.dble("off");
-        ok("module caps: a renewal sends nothing", log.stream().filter("dble off"::equals).count() == 1);
-        now[0] = 8500;
+        ok("module caps: a client silent over 3 s is dropped, the capture ends", !hub.step() && hub.clients() == 0);
+
+        // DBLE: one hold per module, back with the last, the owner's priority
+        log.clear();
+        now[0] = 10_000;
+        java.util.Map<String, Object> d = c.dble("off", null, "clipguard");
+        ok("dble: off takes DBLE off once, on the HAL thread", Boolean.FALSE.equals(d.get("busy")) && halQ.size() == 1);
+        halQ.remove(0).run();
+        ok("dble: the answers carry the vendor call's time (7 ms) and the strength",
+                Integer.valueOf(7).equals(c.dble("off", null, "clipguard").get("dble_ms"))
+                        && "high".equals(c.dble("off", null, "clipguard").get("dble_level")) && halQ.isEmpty());
+        c.dble("off", null, "other");
+        c.dble("back", null, "other");
+        ok("dble: two modules hold it; one lets go: DBLE stays off (two-client test)", halQ.isEmpty() && c.held());
+        c.dble("back", null, "nobody");
+        ok("dble: a back of a module that holds nothing changes nothing", halQ.isEmpty() && c.held());
+        c.dble("off", null, "other");
+        c.dble("back", null, "clipguard");
+        ok("dble: the first holder lets go while the second holds: still off", halQ.isEmpty() && c.held());
+        c.dble("back", null, "other");
+        ok("dble: the last holder lets go: DBLE back", halQ.size() == 1 && !c.held());
+        halQ.remove(0).run();
+        ok("dble: the back reached the vendor", log.get(log.size() - 1).equals("dble back"));
+        java.util.Map<String, Object> own = c.dble("off", java.util.Map.of("owner", 1), "dynamic laser");
+        java.util.Map<String, Object> cg = c.dble("off", null, "clipguard");
+        ok("dble: Dynamic laser holds DBLE as its owner: ClipGuard's off is busy and holds nothing",
+                Boolean.FALSE.equals(own.get("busy")) && Boolean.TRUE.equals(cg.get("busy")) && !lease.holds("clipguard"));
+        c.dble("back", null, "clipguard");
+        ok("dble: ClipGuard's back cannot end the owner's hold", c.held() && halQ.size() == 1);
+        halQ.clear();
+        c.dble("back", null, "dynamic laser");
+        ok("dble: the owner pauses (HDR): DBLE back at once", !c.held() && halQ.size() == 1);
+        halQ.clear();
+        c.dble("off", null, "clipguard");
+        c.dble("off", java.util.Map.of("owner", 1), "dynamic laser");
+        ok("dble: an owner comes while ClipGuard holds: it takes the lease over, ClipGuard learns busy at its next call",
+                lease.holds("dynamic laser") && !lease.holds("clipguard")
+                        && Boolean.TRUE.equals(c.dble("off", null, "clipguard").get("busy")) && halQ.size() == 1);
+        c.dbleGone("clipguard");
+        ok("dble: a module that dies ends only its own hold", c.held());
+        c.dbleGone("dynamic laser");
+        ok("dble: the owner dies: DBLE back", !c.held() && halQ.size() == 2);
+        halQ.clear();
+        now[0] = 20_000;
+        c.dble("off", null, "clipguard");
+        now[0] = 22_500;
+        c.dble("off", null, "other");
+        now[0] = 23_100;
         c.tick();
-        ok("module caps: a lease renewed 2.5 s ago holds", c.held());
-        now[0] = 9100;
+        ok("dble: a holder silent over 3 s is dropped, the other's hold stays", !lease.holds("clipguard") && c.held());
+        now[0] = 25_600;
         c.tick();
-        ok("module caps: no renewal for over 3 s: DBLE back", !c.held() && log.get(log.size() - 1).equals("dble back"));
-        busy[0] = true;
-        ok("module caps: Dynamic laser holds DBLE: busy, nothing sent", Boolean.TRUE.equals(c.dble("off").get("busy"))
-                && !c.held());
-        busy[0] = false;
-        c.dble("off");
-        c.back();                                   // App: the client gone
-        ok("module caps: the client dies: DBLE back", !c.held() && log.get(log.size() - 1).equals("dble back"));
-        ok("module caps: the frames limits name the capture and no raw frame", "640".equals(c.frameLimits().get("width"))
-                && "never".equals(c.frameLimits().get("raw")) && "pull".equals(c.frameLimits().get("rate")));
+        ok("dble: no renewal of the last holder for over 3 s: DBLE back", !c.held() && halQ.size() == 2);
+        ok("dble: an unknown verb is no verb", c.dble("on", null, "x") == null);
+
+        // the DBLE strength: the firmware's level row, else the vendor's ini
+        long[] t = {0};
+        int[] row = {3};
+        boolean[] noRow = {false};
+        String[] ini = {"[COMMON]\ntype = 2;\nforce_level = 3;\n"};
+        int[] reads = {0};
+        DbleStrength st = new DbleStrength(() -> {
+            reads[0]++;
+            if (noRow[0]) throw new IllegalStateException("not on this firmware");
+            return row[0];
+        }, () -> ini[0], () -> t[0]);
+        ok("strength: the level row 3 = high (stock PictureViewModel)", "high".equals(st.get()));
+        row[0] = 1;
+        t[0] = 500;
+        ok("strength: read at most once a second", "high".equals(st.get()) && reads[0] == 1);
+        t[0] = 1000;
+        ok("strength: a second later the row again: 1 = low", "low".equals(st.get()));
+        row[0] = 2;
+        t[0] = 2000;
+        ok("strength: anything but 3 is low (stock)", "low".equals(st.get()));
+        noRow[0] = true;
+        t[0] = 3000;
+        ok("strength: no row (an older firmware): the ini's force_level 3 = high (RS30 Flagship)", "high".equals(st.get()));
+        ok("strength: force_level 1 = low (X50 v1.2.64, G0155, MIRA)",
+                "low".equals(DbleStrength.forced("[COMMON]\ntype = 2;\noff_mode = 0;\nforce_level = 1;\n")));
+        ok("strength: type 2 without force_level and without the row: unknown",
+                "".equals(DbleStrength.forced("[COMMON]\ntype = 2;\nresponse_time = 7;\n")));
+        ok("strength: type 3 (RS30 old line, G0170, AURA 3 Max): unknown",
+                "".equals(DbleStrength.forced("[COMMON]\ntype = 3;\nforce_level = 3;\n")));
+        ok("strength: a comment or another key never counts",
+                "".equals(DbleStrength.forced("# force_level = 3;\ntype = 2;\nforce_level_x = 3;\n"))
+                        && DbleStrength.value("a = 2;  # b = 3", "b") == -1 && DbleStrength.value("", "type") == -1
+                        && DbleStrength.value("type = 2; # was 3", "type") == 2);
+        String[] asked = {null};
+        ok("strength: the ini of the unit's model is the dynamicBlack.ini of its stock config folder",
+                "ini".equals(DbleStrength.vendorIni("M0000", p -> { asked[0] = p; return "ini"; }))
+                        && asked[0].endsWith("/M0000/dlp/dynamicBlack.ini"));
+        ok("strength: no model, no ini read", DbleStrength.vendorIni("", p -> "ini") == null
+                && DbleStrength.vendorIni(null, p -> "ini") == null);
+
+        // the vendor's DBLE switch under the lease: the mark first, back as it was; Dynamic laser's pause on DBLE only
+        // against a hold (no fight), never for a DBLE nobody holds
+        int[] black = {1};
+        String[] mk = {""};
+        DbleSwitch.Vendor vendor = new DbleSwitch.Vendor() {
+            @Override public boolean on() { return black[0] == 1; }
+
+            @Override public void set(boolean on) { black[0] = on ? 1 : 0; }
+        };
+        DbleSwitch.Mark mark = new DbleSwitch.Mark() {
+            @Override public String get() { return mk[0]; }
+
+            @Override public void set(String v) { mk[0] = v; }
+        };
+        DbleSwitch sw = new DbleSwitch();
+        sw.off();
+        ok("switch: nothing installed (no DBLE row): off and back do nothing", black[0] == 1 && mk[0].isEmpty());
+        sw.install(vendor, mark);
+        ok("pause: DBLE on because nobody holds it (the rule paused for HDR gave it back): no pause", !sw.turnedOn(vendor));
+        sw.off();
+        ok("switch: off marks the user's DBLE first (on), then takes it off", black[0] == 0 && "1".equals(mk[0]));
+        ok("pause: held off by the lease, still off: no pause", !sw.turnedOn(vendor));
+        sw.off();
+        ok("switch: a second off keeps the first mark (the user's)", black[0] == 0 && "1".equals(mk[0]));
+        sw.back();
+        ok("switch: back puts the user's DBLE back as it was and clears the mark", black[0] == 1 && mk[0].isEmpty());
+        sw.off();
+        black[0] = 1;                                                 // the user turns DBLE on against the hold
+        ok("pause: turned on against the hold (the user, a picture mode): pause", sw.turnedOn(vendor));
+        sw.back();
+        ok("pause: the hold ended, DBLE still on: the pause stays (no fight)", sw.turnedOn(vendor) && mk[0].isEmpty());
+        black[0] = 0;
+        ok("pause: DBLE off again with nobody holding it: the rule may act", !sw.turnedOn(vendor) && !sw.turnedOn(true));
+        sw.back();
+        ok("switch: a back with no mark changes nothing", black[0] == 0 && mk[0].isEmpty());
+        sw.off();
+        ok("switch: the user's DBLE was off: marked off, nothing switched", black[0] == 0 && "0".equals(mk[0]));
+        sw.back();
+        ok("switch: back of a DBLE that was off leaves it off", black[0] == 0 && mk[0].isEmpty());
+        mk[0] = "1";
+        sw.turnedOn(true);
+        sw.install(vendor, new DbleSwitch.Mark() {
+            @Override public String get() { return ""; }
+
+            @Override public void set(String v) {}
+        });
+        ok("pause: an app start forgets it", !sw.turnedOn(true));
+        ok("module caps: the frames limits name the pace and no raw frame", "640".equals(c.frameLimits().get("width"))
+                && "never".equals(c.frameLimits().get("raw")) && "pace".equals(c.frameLimits().get("rate"))
+                && "40".equals(c.frameLimits().get("pace_ms")));
     }
-
-
-
-
-
 
     /** The rows of this adapter the menu shows now: implemented and available. */
     static java.util.Set<FeatureId> shown(org.lumen.menu.ProjectorFeatures f) {

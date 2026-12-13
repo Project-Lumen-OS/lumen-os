@@ -143,8 +143,9 @@ public enum FeatureId {
     /** network settings */
     NETWORK("network", FeatureKind.TILE),
     /**
-     * The Network tile's popup (owner variant A, 2026-11-19), stock Settings > Network order: the Wi-Fi row (the
-     * network the projector is on, opens Android's Wi-Fi page), a line, the stock Wireless Hotspot rows. Module rows
+     * The Network tile's popup (owner variant A, 2026-11-19), stock Settings > Network order: the Connection row (the
+     * network the projector is on, Ethernet first, then Wi-Fi; opens Android's network page), a line, the stock Wireless
+     * Hotspot rows. Module rows
      * (lumen-system Hotspot), every model whose stock tree has the hotspot names all five.
      */
     NETWORK_WIFI("network.wifi", FeatureKind.SCREEN),
@@ -532,8 +533,6 @@ public enum FeatureId {
     DEV_SYSTEM_INFO("dev.system_info", FeatureKind.SCREEN),
     /** ADB over network (For developers, System): the switch of Android's developer options, port 5555 */
     DEV_NETWORK_ADB("dev.network_adb", FeatureKind.TOGGLE),
-    /** Lumen: the network control API (apps/core/lumen-netapi), off by default; its note shows the pairing code. */
-    SETTINGS_NETWORK_CONTROL("settings.network_control", FeatureKind.TOGGLE),
     /** Android's developer options page (For developers, System), every model */
     DEV_ANDROID("dev.android", FeatureKind.SCREEN),
     /**

@@ -3,6 +3,8 @@ package org.lumen.x50.projector;
 
 import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.GamePictureOption;
+import org.lumen.projector.game.GamePicture;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 
@@ -36,8 +38,11 @@ final class X50HdmiRows extends X50Rows {
                 read(b, x -> x.put(FeatureId.PICTURE_ASPECT, aspectToken(HdmiSequences.aspectRead(hdmi))));
             }
             read(b, x -> {
-                int g = HdmiSequences.gameModeRead(hdmi);
+                int opt = hdmi.gameOption();                              // HdmiSequences.gameModeRead: 77, then 148
+                int[] prop = hdmi.gameProp();
+                int g = AudioRules.gameModeOf(prop, opt);
                 if (g >= AudioRules.GAME_OFF && g <= AudioRules.GAME_AUTO) {
+                    gameRunning = GamePicture.running(prop);
                     x.put(FeatureId.GAME_MODE, GAME_TOKENS[g]);
                     // stock: the ALLM choice exists only in Auto (the vendor reads 130 as false otherwise)
                     if (AudioRules.allmShown(g)) x.put(FeatureId.GAME_ALLM, hdmi.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
@@ -48,6 +53,49 @@ final class X50HdmiRows extends X50Rows {
                     }
                 }
             });
+        }
+    }
+
+    /** The value of GAME_MODE in GAME_TOKENS that turns it off. */
+    private static final int GAME_OFF_INDEX = AudioRules.GAME_OFF;
+
+    /** The last {@link #readRows} pass read a running game mode (148 state 0) on an HDMI input. */
+    private boolean gameRunning;
+
+    /**
+     * After every other row (the user mode's token included): what the vendor really runs while the game mode is on
+     * (core GamePicture.shown). Without a pick its game picture, whatever the picture getter answers; after a pick of
+     * another mode the vendor's game processing has left (this family keeps its low latency only in the game picture), so
+     * the game mode row reads off and On brings it back. Reads 78 only while a pick exists (GameSequences.pickLeads).
+     */
+    void readGameTruth(MenuState.Builder b) {
+        if (!gameRunning) return;
+        read(b, x -> {
+            switch (GamePicture.shown(true, pickLeads(), true)) {
+                case GAME_PICTURE: x.put(FeatureId.PICTURE_MODE, GamePicture.GAME_TOKEN); break;
+                case LOW_LATENCY_LEFT: x.put(FeatureId.GAME_MODE, GAME_TOKENS[GAME_OFF_INDEX]); break;
+                default: break;
+            }
+        });
+    }
+
+    private boolean pickLeads() {
+        boolean option = GamePictureOption.on();
+        if (!GamePicture.leads(option) || env.pro == null) return false;
+        try {
+            return GamePicture.leads(option, env.pro.hdrType());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** The game mode turned on (or Auto) by the user: the vendor's start loads its game picture, the pick goes. */
+    private void dropPick() {
+        if (!GamePicture.busy() || env.pro == null) return;
+        try {
+            GamePicture.drop(env.pro.hdrType());
+        } catch (Throwable t) {
+            // no HDR type: the pick stays, the next pick or game picture choice replaces it
         }
     }
 
@@ -75,7 +123,9 @@ final class X50HdmiRows extends X50Rows {
                 int g = indexOf(GAME_TOKENS, value);
                 if (g < 0) throw new IllegalArgumentException("game mode " + value);
                 if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user's value first
-                return check(HdmiSequences.gameModeSet(hdmi, g) == g);
+                boolean done = HdmiSequences.gameModeSet(hdmi, g) == g;
+                if (done && g != GAME_OFF_INDEX) dropPick();
+                return check(done);
             }
             case GAME_NATIVE_FPS: {                                       // Lumen option, off = stock (GameOriginalFrame)
                 if (!frameGameRow()) return Result.refused(R_UNAVAILABLE, readNow());

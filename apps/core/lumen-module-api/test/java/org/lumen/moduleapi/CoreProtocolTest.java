@@ -22,7 +22,7 @@ public final class CoreProtocolTest {
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(4);                    // 3: hdmi_audio, 4: module rows (rows.value)
+        assertThat(CoreProtocol.API).isEqualTo(7);                    // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");
@@ -31,5 +31,17 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.capabilityOf("light.dim")).isEqualTo(CoreProtocol.CAP_LIGHT);
         assertThat(CoreProtocol.PERMISSION).isEqualTo("org.lumen.permission.CORE");
         assertThat(CoreProtocol.ROWS_ASSET).isEqualTo("lumen_module/rows.tsv");
+        // level 6: the 3D modules name these
+        assertThat(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_SET).isEqualTo("stereo.set");
+        assertThat(CoreProtocol.STEREO_RECEIVER).isEqualTo("receiver");
+        assertThat(CoreProtocol.STEREO_OFF).isEqualTo("off");
+        assertThat(CoreProtocol.EV_STEREO).isEqualTo("stereo");
+        assertThat(CoreProtocol.KEY_STRUCTURE).isEqualTo("structure");
+        assertThat(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_SET).isEqualTo("rows.set");
+        // level 7: a module's kernel modules (the root loader's request names these too)
+        assertThat(CoreProtocol.CAP_KMOD + "." + CoreProtocol.KMOD_LOAD).isEqualTo("kmod.load");
+        assertThat(CoreProtocol.KMOD_ASSET).isEqualTo("lumen_kmod/kmod.rows");
+        assertThat(CoreProtocol.KMOD_NO_PROFILE).isEqualTo("no_profile");
+        assertThat(CoreProtocol.KEY_PROFILE).isEqualTo("profile");
     }
 }

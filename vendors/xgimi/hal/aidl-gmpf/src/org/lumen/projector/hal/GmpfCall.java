@@ -21,6 +21,9 @@ enum GmpfCall implements AidlTransport.Method {
     SET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_LEVEL, "setDlpLumensLevel"),
     GET_DLP_LUMENS_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_LEVEL, "getDlpLumensLevel"),
     IS_VIDEO_PLAYING(GmpfIface.DISPLAY, HalCodes.DM_IS_VIDEO_PLAYING, "isVideoPlaying"),
+    // Lumen Core stereo (display/RuntimeStereo): the runtime 3D the stock HB hides (support_3D=0), 1 off / 2 SBS / 3 TB only
+    ENABLE_3D(GmpfIface.DISPLAY, HalCodes.DM_ENABLE_3D, "enable3D", "1|2|3"),
+    GET_CURRENT_3D_FORMAT(GmpfIface.DISPLAY, HalCodes.DM_GET_CURRENT_3D_FORMAT, "getCurrent3DFormat"),
     SET_CORRECT_KEYSTONE_FULL_PIONT(GmpfIface.DISPLAY, HalCodes.DM_SET_CORRECT_KEYSTONE_FULL_PIONT, "setCorrectKeystoneFullPiont"),
     GET_CORRECT_KEYSTONE_FULL_PIONT(GmpfIface.DISPLAY, HalCodes.DM_GET_CORRECT_KEYSTONE_FULL_PIONT, "getCorrectKeystoneFullPiont"),
     SET_SCREEN_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_SET_SCREEN_ON_OFF, "setScreenOnOff"),

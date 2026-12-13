@@ -28,6 +28,8 @@
 *	size-max	system/etc/security/otacerts.zip	22	otacerts.zip is not empty
 *	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.lumen.dsu_install=0	ro.product.product.model={name}
 *	line-in	system/build.prop	system prop missing: 	ro.lumen.version={tagp}-{v}
+# the O1 version code of the release (the Store's min_os_code compare; never 0 or missing)
+*	version-code	system/product/etc/build.prop	{v}
 *	line-bad	prop not allowed: 	system/product/etc/build.prop	system/build.prop
 *	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)

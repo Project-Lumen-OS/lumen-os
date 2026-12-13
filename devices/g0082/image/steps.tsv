@@ -13,7 +13,7 @@
 *	need	arm64_layer.tsv	arm64_layer_z9x.tsv	arm64_layer_verify.tsv	lumen_compat.rc	lumen_adb_net.rc	lumen_bootinfo.rc	lumen_diag.rc	lumen_swappiness.rc	lumen_trapezoid.rc	nui_fifo.rc	lumen_gapps_addon.rc	lumen_ota_v1.rc	lumen_bootinfo.sh	lumen_diag.sh	lumen_ota_v1.sh	lumen_uires.sh	init.lineage.atv.scaling.rc	blobs_allow.txt	gapps_allow.txt	lumen-gapps-addon-sysconfig.xml
 *	need	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	airplay-default-permissions.xml	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3839.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc
 *	need	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl
-*	need	stage/LumenProjector.apk	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenAirPlay.apk	stage/LumenFrameworkOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenTvSettingsOverlay.apk	stage/base_signed/base_signed.tsv
+*	need	stage/LumenProjector.apk	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenAirPlay.apk	stage/LumenFrameworkOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenTvSettingsOverlay.apk	stage/base_signed/base_signed.tsv	stage/LumenModuleNetApi.apk
 *	sh_n	nui_fifo.sh
 *	sh_n	lumen_hdmirx.sh
 *	line	lumen_hdmirx.rc	service lumen_hdmirx /system/bin/sh /system/etc/lumen/lumen_hdmirx.sh
@@ -55,6 +55,10 @@
 !image	mkdir	0755	{sys}/priv-app/LumenStore
 !image	label	{sys}/priv-app/LumenStore	{LABEL}
 !image	place	stage/LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk	0644	0	0	{LABEL}
+# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
+!image	mkdir	0755	{sys}/app/LumenModuleNetApi
+!image	label	{sys}/app/LumenModuleNetApi	{LABEL}
+!image	place	stage/LumenModuleNetApi.apk	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk	0644	0	0	{LABEL}
 !image	mkdir	0755	{sys}/priv-app/LumenMiracast
 !image	label	{sys}/priv-app/LumenMiracast	{LABEL}
 !image	place	stage/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
@@ -113,6 +117,26 @@
 !image	place	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc	0644	0	0	{LABEL}
 !image	place	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh	0755	0	0	{LABEL}
 !image	place	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv	0644	0	0	{LABEL}
+# the kernel module loader of Lumen Core's kmod and the stock kernel profiles
+*	need	lumen_kmod.rc	lumen_kmod.sh	kprofiles.tsv	lumen_port_k167.ko
+*	sh_n	lumen_kmod.sh
+*	line	lumen_kmod.rc	service lumen_kmod /system/bin/sh /system/etc/lumen/lumen_kmod.sh
+!image	place	lumen_kmod.rc	{sys}/etc/init/lumen_kmod.rc	0644	0	0	{LABEL}
+!image	place	lumen_kmod.sh	{sys}/etc/lumen/lumen_kmod.sh	0755	0	0	{LABEL}
+!image	place	kprofiles.tsv	{sys}/etc/lumen/kprofiles.tsv	0644	0	0	{LABEL}
+# the image's Lumen Core watchdog: a Store update of Core that does not come up healthy is taken back (tools/build/build.py CORE_WATCH)
+*	need	lumen_core_watch.rc	lumen_core_watch.sh
+*	sh_n	lumen_core_watch.sh
+*	line	lumen_core_watch.rc	service lumen_core_watch /system/bin/sh /system/etc/lumen/lumen_core_watch.sh
+!image	place	lumen_core_watch.rc	{sys}/etc/init/lumen_core_watch.rc	0644	0	0	{LABEL}
+!image	place	lumen_core_watch.sh	{sys}/etc/lumen/lumen_core_watch.sh	0755	0	0	{LABEL}
+# the root node helper of Store updates of Lumen Core: nodes and Lumen properties the Core APK declares, inside the image fence (tools/build/build.py CORE_WATCH)
+*	need	lumen_nodes.rc	lumen_nodes.sh
+*	sh_n	lumen_nodes.sh
+*	line	lumen_nodes.rc	service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
+!image	place	lumen_nodes.rc	{sys}/etc/init/lumen_nodes.rc	0644	0	0	{LABEL}
+!image	place	lumen_nodes.sh	{sys}/etc/lumen/lumen_nodes.sh	0755	0	0	{LABEL}
+!image	place	lumen_port_k167.ko	{sys}/etc/lumen/lumen_port_k167.ko	0644	0	0	{LABEL}
 !image	gmsprops	arm64	{sys}
 !image	place	lumen_boot_sound.rc	{sys}/etc/init/lumen_boot_sound.rc	0644	0	0	{LABEL}
 !image	place	bootanimation.zip	{sys}/product/media/bootanimation.zip	0644	0	0	{LABEL}

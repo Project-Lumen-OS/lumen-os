@@ -41,7 +41,10 @@
     <string name="e_guard">Lumen HDR refused: %1$s</string>
     <string name="off_nothing">Nothing to switch off: the picture is stock</string>
     <string name="info_title">What it does</string>
-    <string name="info_body">Lumen\'s own HDR10 tone curve: mid tones a little brighter, highlights rolled off smoothly up to the film\'s own peak (MaxCLL), so bright sky, sun and lamps keep their detail. HDR10 video only. 200 nits: brighter. 340 nits: more accurate, darker mid tones. Back to the stock picture any time: Off, a restart of the projector or removing Lumen HDR in Lumen Store.</string>
+    <string name="info_body">Lumen\'s own HDR10 tone curve: mid tones a little brighter, highlights rolled off smoothly up to the film\'s own peak (MaxCLL), so bright sky, sun and lamps keep their detail. HDR10 video only. 200 nits: brighter. 340 nits: more accurate, darker mid tones. Back to the stock picture any time: Off or removing Lumen HDR in Lumen Store.</string>
+    <string name="info_kmod_title">How it starts</string>
+    <string name="info_kmod_body">Lumen Core loads it into the projector\'s kernel, and again after every power-on until you press Off. No debugging settings are needed.</string>
+    <string name="e_blocked">Lumen HDR was stopped after a fault on this projector and stays off until it is updated.</string>
     <string name="info_req_title">Needed once after each power-on</string>
     <string name="info_req_body">1. Menu, All settings, For developers, Android developer options: USB debugging and Rooted debugging on.\n2. For developers: Network debugging on.\n3. The first time, allow debugging on the screen and tick \"Always allow\".\n4. Open this screen and press On.</string>
 </resources>

@@ -17,3 +17,13 @@
   and the hold after a cut lasts 32 frames by default. The help says plainly that the projector switches at the cut
   itself (no look-ahead), so the first moments of a bright shot can still clip; each switch logs what the vendor's DBLE
   call took. Both options stay off by default.
+- 1.3 (Lumen OS dble-1213): ClipGuard follows your projector's DBLE strength: on Low it uses FenceMan's Low
+  measurements (DBLE keeps the laser higher and climbs slower), on High the High ones; on a projector without a DBLE
+  strength choice it uses the strength the projector is built with. It counts a tiny pure white light the way DBLE
+  does (FenceMan's measurement), so it no longer turns DBLE off where such a light keeps the laser up anyway. "DBLE
+  back on after" counts frames of the video that is playing: 32 frames of a 24p film keep DBLE off for 1.3 s, not the
+  0.5 s of the 60 Hz menu. It reacts to every frame the projector captures instead of checking 60 times a second, so
+  it uses less of the projector's processor. When Dynamic laser runs, it holds DBLE and ClipGuard waits instead of
+  fighting over it. The settings screen scrolls, so the lower options and the help are reachable. The help says
+  plainly what ClipGuard does: it turns DBLE off and on by FenceMan's rules and does not change the picture. The white
+  light, the DBLE strength and the per-frame timing need Lumen OS from dble-1213 on; on an older one it works as 1.2.

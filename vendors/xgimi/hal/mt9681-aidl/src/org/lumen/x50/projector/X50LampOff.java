@@ -88,6 +88,14 @@ final class X50LampOff implements LampOff.Light {
      * The light of Full frame to black (beta) (the Store module through Lumen Core): DisplayManager 27 setScreenOnOff(false) / (true), the
      * stock picture mute of TITAN 1.3.38 PJLinkServer (AVMT 11 / 10), one call each way on the session's own thread; the
      * user's Turn off screen ({@link LampOff#isOff}) holds it off.
+     *
+     * <p>The vendor keeps one bit per holder of the light (libxgimi ScreenSwitchModule::setScreenOnOff, the same in
+     * Msrv_Display_Control::_setScreenOnOff, TITAN 1.3.44 and X50, RS30, G0171): DM 27 is the holder bit 4, a real
+     * close; an open clears its own bit and opens only when no bit is left. The vendor's own picture sessions
+     * (DispSession::SubmitVar) close with the virtual bit 0x200000 ("virtual Flag == 0x200000, can't close led!": a
+     * mark, the light stays) and open with it at their end. So an on during such a session is refused by the vendor
+     * and its own end opens the light: nothing to send again, never a fight with it; the read back only says so in
+     * the log.
      */
     static X50CoreLight.Off blackFrameLight(Context c) {
         LampOff user = get(c);
@@ -95,7 +103,13 @@ final class X50LampOff implements LampOff.Light {
         return new X50CoreLight.Off() {
             @Override public void off() throws Exception { hal.setScreen(false); }
 
-            @Override public void on() throws Exception { hal.setScreen(true); }
+            @Override public void on() throws Exception {
+                hal.setScreen(true);
+                if (!hal.screenOn()) {
+                    Log.i("LumenBlackFrame", "light on: still closed by another stock holder (a vendor picture session "
+                            + "marks 0x200000); the vendor opens it at that holder's end");
+                }
+            }
 
             @Override public boolean userOff() { return user.isOff(); }
         };

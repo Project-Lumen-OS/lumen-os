@@ -8,7 +8,8 @@
 # SwitchBlank (the stock player's screen blank around a source switch) in virtual time, AreaReset (the player start's
 # display area check) against the stock integer math.
 # SourceOff replays test/source_off_traces.tsv (the owner's PS5 rest and power off, Yandex Station cases).
-# EdidBridge (Lumen Core's hdmi_audio, the app's side of the image's root EDID bridge) compiles with the relink.
+# EdidBridge (Lumen Core's hdmi_audio, the app's side of the image's root EDID bridge) compiles with the relink and runs
+# in virtual time (EdidBridgeTest: no bridge, a bridge never started, the main thread refused).
 # Targeted mutants: python3 apps/core/lumen-hdmi/test/mutate.py
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -60,6 +61,12 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/glue" -cp 
   "$S/SourceOff.java" "$S/SourceFollow.java" "$S/CecLog.java" "$S/SleepCec.java" "$S/InactiveSleep.java" \
   "$S/SleepSource.java" "$S/SwitchBlank.java" "$S/AreaReset.java" "$S/EdidBridge.java"
 echo "HdmiRelink, HdmiAudio, SourceFollow and EdidBridge: compile against the platform headers"
+# EdidBridge in virtual time (the android stubs of test/bridge): no bridge in the image, a bridge never started, no
+# answer, the answers, the main thread
+mkdir -p "$OUT/bridge"
+jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/bridge" -sourcepath "$HERE/bridge" \
+  "$S/EdidBridge.java" "$HERE/EdidBridgeTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/bridge" org.lumen.hdmi.EdidBridgeTest
 
 # wiring: each line FILE<TAB>TEXT must be found (fixed string) in FILE; FILE<TAB>!TEXT must not be in FILE
 fail=0

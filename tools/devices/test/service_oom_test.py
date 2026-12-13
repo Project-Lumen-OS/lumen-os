@@ -63,6 +63,10 @@ SHORT = {
     "lumen_report": "a problem report on request: collect, answer, remove the files after the ack (60 s at most)",
     "lumen_hdmirx": "one HDMI receiver readout per request, a bounded wait",
     "lumen_edid": "one EDID bridge step per request (stock copy, bind or unbind of a few small files)",
+    "lumen_kmod": "one kernel module request of Lumen Core (a few insmod / rmmod, a 1 s settle), then it exits",
+    "lumen_nodes": "one node request of Lumen Core (a few node writes or properties), then it exits",
+    "lumen_core_watch": "the Lumen Core watchdog after each boot: ends within its 10 minute window (a rollback or a "
+                        "confirmation)",
     "lumen_dsu_check": "Lumen OS Live install step on request",
     "lumen_dsu_install": "Lumen OS Live install step on request",
     "lumen_dsu_reboot": "Lumen OS Live install step on request",
@@ -77,6 +81,7 @@ SHORT = {
     "lumen_ota_watch": "only while an update is pending: ends at boot_completed or its deadline (840 s at most)",
     "lumen_ota_finish": "the updater's last install step on request: copies the last-copy partitions into the other "
                       "half (two tries each, every read or write bounded by a timeout), answers, exits",
+    "lumen_ota_next": "Lumen OS Live's reinstall request on request: writes one small file in /metadata, answers, exits",
     "update_verifier": "exec_start at zygote-start: the boot waits for it",
     "lumen_rescue_ok": "marks the boot good once",
     "lumen_bootinfo": "copies three boot values once",

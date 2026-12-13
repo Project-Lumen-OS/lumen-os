@@ -27,6 +27,17 @@ Read-only extras: `tmo_type_addr` / `vr_client_addr` (kallsyms addresses, checke
 (`echo "OFF LEN" >`, hex dump).
 
 ## Build
+Two modules come from this folder. The hub client (`lumen_hdr_main.c` + `lumen_hdr_curve.c`, Kbuild default) is what
+Lumen Core loads on an image with its capability kmod: `bash tools/build_client.sh PROFILE OUT` on a build host stages
+this folder with the generated tables and hands it to the Lumen kernel hub's build (`vendors/<vendor>/kernel/lumen_port/
+build.sh`), which builds the hub and the client twice against that very hub (its `lumen_port.h` and Module.symvers) and
+keeps them only when both runs give the same bytes; the client goes to `../assets/lumen_kmod/lumen_hdr_<profile>.ko`
+with its sha256 in `../assets/lumen_kmod/kmod.rows`, and `tools/kt/kt kmod record-client --module <this vendor module>
+--stock-root KW/prof --cmdline KW/prof/cmdline_mt9681.txt --modsyms OUT/<profile>/lumen_port.symvers --commit <commit>`
+writes its gate record `prebuilt/lumen_hdr_<profile>.ko.gate.json` (every stock build of the profile, the tree's hub
+loaded first; Core's own rule: imports only of the kernel and the hub's `lumen_port_v1_*`). The self-contained module
+of older images (`legacy/`, Kbuild `LH_LEGACY=1`) is built as below.
+
 The stock kernel source is not public, so the module is built against the Android common kernel (ACK) of the same
 sublevel with the stock config read from the boot image (`kernels/<release>.env`: ACK tag, config, release string) and
 a Module.symvers made from the stock kernel's ksymtab CRCs plus the stock `__crc_*` of mik, utpa2k and kdrv_xc

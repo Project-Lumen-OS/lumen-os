@@ -15,7 +15,7 @@
     <string name="net_subtitle">Choose a Wi-Fi network. You can also do this later.</string>
     <string name="net_connected">Connected to %1$s</string>
     <string name="net_change">Change network</string>
-    <string name="net_ethernet">Ethernet</string>
+    <string name="net_ethernet">@string/lumen_ethernet</string>
     <string name="net_scanning">Searching for networks…</string>
     <string name="net_wifi_on">Turning on Wi-Fi…</string>
     <string name="net_none_found">No networks found</string>

@@ -113,6 +113,16 @@ public final class GamePictureTest {
     }
 
     public static void main(String[] a) {
+        // what the menu shows of a running game mode (FS Home Theater, TITAN Noir Max): the vendor's game picture
+        // without a pick, the game mode off in effect after a pick where the low latency lives only in that picture
+        ok("game mode off: as read", GamePicture.shown(false, true, true) == GamePicture.Shown.AS_READ
+                && GamePicture.shown(false, false, true) == GamePicture.Shown.AS_READ);
+        ok("game mode on, no pick: the vendor's game picture", GamePicture.shown(true, false, true) == GamePicture.Shown.GAME_PICTURE
+                && GamePicture.shown(true, false, false) == GamePicture.Shown.GAME_PICTURE);
+        ok("game mode on, a pick, low latency only in the game picture: game mode off in effect",
+                GamePicture.shown(true, true, true) == GamePicture.Shown.LOW_LATENCY_LEFT);
+        ok("game mode on, a pick, low latency kept under any mode: as read", GamePicture.shown(true, true, false) == GamePicture.Shown.AS_READ);
+        ok("the game picture token", "game".equals(GamePicture.GAME_TOKEN));
         // option off (stock): nothing read, nothing kept, nothing written
         Model m = new Model();
         Mem s = new Mem();

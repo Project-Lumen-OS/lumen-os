@@ -21,6 +21,10 @@
     <string name="lm_failed">The projector did not do it</string>
     <string name="lm_moving">The lens is moving</string>
     <string name="lm_full">No place for one more position. Delete one first.</string>
+    <!-- ux2-1213: the per-position option of Lumen's own restore without the vendor's autofocus -->
+    <string name="lm_noaf_off">@string/lumen_restore_without_autofocus_off</string>
+    <string name="lm_noaf_on">@string/lumen_restore_without_autofocus_on</string>
+    <string name="lm_noaf_not_kept">@string/lumen_save_this_position_again_on</string>
     <string name="rot_title">@string/lumen_picture_rotation</string>
     <string name="rot_unavailable">@string/lumen_picture_rotation_is_not_available</string>
     <string name="rot_hint">@string/lumen_right_left_rotate_ok_back</string>

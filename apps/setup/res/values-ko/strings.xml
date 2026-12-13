@@ -15,7 +15,6 @@
     <string name="net_subtitle">Wi-Fi 네트워크를 선택하세요. 나중에 설정할 수도 있습니다.</string>
     <string name="net_connected">%1$s에 연결됨</string>
     <string name="net_change">네트워크 변경</string>
-    <string name="net_ethernet">이더넷</string>
     <string name="net_scanning">네트워크 검색 중…</string>
     <string name="net_wifi_on">Wi-Fi 켜는 중…</string>
     <string name="net_none_found">네트워크를 찾을 수 없음</string>

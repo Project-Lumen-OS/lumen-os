@@ -5,9 +5,12 @@ import static com.google.common.truth.Truth.assertThat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
@@ -19,11 +22,13 @@ import org.lumen.moduleapi.CoreProtocol;
  */
 class HdmiAudioCapTest {
     static final class FakeUnit implements HdmiAudioCap.Unit {
-        final List<String> trace = new ArrayList<>();
+        final List<String> trace = Collections.synchronizedList(new ArrayList<>());
         final Map<String, byte[]> stock = new LinkedHashMap<>();
-        Map<String, byte[]> bound;
-        boolean earc = true, bindOk = true, reloadOk = true, bindThrows;
-        int shown;
+        volatile Map<String, byte[]> bound;
+        volatile boolean earc = true, bindOk = true, reloadOk = true, bindThrows;
+        volatile int shown;
+        /** set: bind (unbind) counts {@code *Inside} down and waits for {@code *Release} (a bridge that takes long) */
+        volatile CountDownLatch bindInside, bindRelease, unbindInside, unbindRelease;
 
         FakeUnit() {
             for (int p = 1; p <= 3; p++) {
@@ -41,15 +46,23 @@ class HdmiAudioCapTest {
 
         @Override public boolean bind(Map<String, byte[]> files) throws Exception {
             trace.add("bind " + files.size() + " " + EdidAudio.parse(files.values().iterator().next()).channels + "ch");
+            slow(bindInside, bindRelease);
             if (bindThrows) throw new Exception("bridge gone");
             if (bindOk) bound = files;
             return bindOk;
         }
 
-        @Override public boolean unbind() {
+        @Override public boolean unbind() throws Exception {
             trace.add("unbind");
+            slow(unbindInside, unbindRelease);
             bound = null;
             return true;
+        }
+
+        private static void slow(CountDownLatch inside, CountDownLatch release) throws InterruptedException {
+            if (inside == null) return;
+            inside.countDown();
+            if (!release.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
         }
 
         @Override public int shownPort() { return shown; }
@@ -273,5 +286,103 @@ class HdmiAudioCapTest {
                 "../edid14_1.bin", "edid14_1.bin.bak", "EDID14_1.bin", "edid14_12.bin"}) {
             assertThat(HdmiAudioCap.port(n)).isEqualTo(0);
         }
+    }
+
+    /**
+     * LR-DSYG5C: a binder thread held the capability's monitor across the bridge's bind (sleep-poll, 8 s) and unbind
+     * (8 s more) while the main thread waited for it in clientGone: ANR. While a bind sits in the bridge, the kill
+     * switch, info, another pcm and the log readers answer at once (MainThreadWaits), and the gone module's copies go on
+     * the worker right after its bind.
+     */
+    @Test void nothingWaitsForTheBridgeWhileItBinds() throws Exception {
+        u.bindInside = new CountDownLatch(1);
+        u.bindRelease = new CountDownLatch(1);
+        List<Runnable> worker = Collections.synchronizedList(new ArrayList<>());
+        HdmiAudioCap c = new HdmiAudioCap(u, worker::add);
+        CoreCalls k = new CoreCalls(() -> null, () -> "", () -> 0L, new LinkedHashMap<>(Map.of(CoreProtocol.CAP_HDMI_AUDIO, c)));
+        Map<String, Object> six = new LinkedHashMap<>(Map.of("channels", 6));
+        List<Map<String, Object>> answers = Collections.synchronizedList(new ArrayList<>());
+        Map<String, Runnable> main = MainThreadWaits.actions();
+        main.put("the kill switch of the module that binds", () -> k.clientGone(CoreCalls.Caller.of(10123, "org.lumen.module.mcpcm")));
+        main.put("info", () -> answers.add(k.call(OTHER, "hdmi_audio.info", new LinkedHashMap<>())));
+        main.put("pcm of another module", () -> answers.add(k.call(OTHER, "hdmi_audio.pcm", six)));
+        main.put("pcm again of the module that binds", () -> answers.add(k.call(MOD, "hdmi_audio.pcm", six)));
+        main.put("back of another module", () -> answers.add(k.call(OTHER, "hdmi_audio.back", new LinkedHashMap<>())));
+        main.put("eARC up", () -> c.onEarc(true));
+        main.put("last", c::last);
+        main.put("held", c::held);
+        main.put("limits", c::limits);
+        List<String> found = MainThreadWaits.check(() -> answers.add(k.call(MOD, "hdmi_audio.pcm", six)), u.bindInside,
+                u.bindRelease, main);
+        assertThat(found).isEmpty();
+        assertThat(answers.get(1).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(answers.get(2).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(answers.get(answers.size() - 1).get("held")).isEqualTo(true);       // the bind itself went through
+        assertThat(u.trace).containsExactly("stock", "bind 6 6ch").inOrder();
+        assertThat(worker).hasSize(1);                                   // the kill switch: queued, never run here
+        worker.get(0).run();
+        assertThat(u.trace).containsExactly("stock", "bind 6 6ch", "unbind").inOrder();
+        assertThat(c.last()).isEqualTo("back: client gone");
+        assertThat(k.call(OTHER, "hdmi_audio.pcm", six).get("held")).isEqualTo(true);
+    }
+
+    @Test void aGoneHolderIsReleasedOnTheWorkerNeverOnTheReportingThread() throws Exception {
+        List<Runnable> worker = new ArrayList<>();
+        HdmiAudioCap c = new HdmiAudioCap(u, worker::add);
+        u.shown = 1;
+        c.call(HdmiAudioCap.VERB_PCM, new LinkedHashMap<>(Map.of("channels", 8)), MOD);
+        u.trace.clear();
+        c.clientGone(null);
+        c.clientGone(OTHER);
+        assertThat(worker).isEmpty();                                    // nothing of theirs: nothing queued
+        c.clientGone(MOD);
+        assertThat(worker).hasSize(1);
+        assertThat(u.trace).isEmpty();
+        worker.get(0).run();
+        assertThat(u.trace).containsExactly("unbind", "reload 1 stock EDID").inOrder();
+        c.clientGone(MOD);
+        assertThat(worker).hasSize(1);                                   // no longer the holder
+    }
+
+    @Test void eArcLostDuringABindTakesTheCopiesBackRightAfterIt() throws Exception {
+        u.bindInside = new CountDownLatch(1);
+        u.bindRelease = new CountDownLatch(1);
+        Thread binder = new Thread(() -> pcm(MOD, 6));
+        binder.start();
+        assertThat(u.bindInside.await(5, TimeUnit.SECONDS)).isTrue();
+        u.earc = false;
+        Thread watcher = new Thread(() -> cap.onEarc(false));
+        watcher.start();
+        while (watcher.isAlive() && watcher.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+        assertThat(u.trace).containsExactly("stock", "bind 6 6ch").inOrder();   // waits for the bind, takes nothing yet
+        u.bindRelease.countDown();
+        binder.join(5_000);
+        watcher.join(5_000);
+        assertThat(u.trace).containsExactly("stock", "bind 6 6ch", "unbind").inOrder();
+        assertThat(cap.last()).isEqualTo("back: eARC gone");
+        assertThat(call(MOD, "info").get("held")).isEqualTo(false);
+    }
+
+    @Test void aPcmWhileTheCopiesGoIsBusyNotKeptWaiting() throws Exception {
+        pcm(MOD, 6);
+        u.trace.clear();
+        u.unbindInside = new CountDownLatch(1);
+        u.unbindRelease = new CountDownLatch(1);
+        Thread back = new Thread(() -> call(MOD, "back"));
+        back.start();
+        assertThat(u.unbindInside.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(pcm(MOD, 8).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(pcm(OTHER, 8).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(cap.last()).isEqualTo("pcm 6 files 6");                 // read at once while the unbind runs
+        u.unbindRelease.countDown();
+        back.join(5_000);
+        assertThat(cap.last()).isEqualTo("back: back");
+        assertThat(pcm(OTHER, 8).get("held")).isEqualTo(true);
+    }
+
+    @Test void losingEarcWithNothingBoundTakesNothing() {
+        cap.onEarc(false);
+        assertThat(u.trace).isEmpty();
+        assertThat(cap.last()).isEmpty();
     }
 }

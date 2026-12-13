@@ -322,7 +322,9 @@ NEED_X50 += [
     ]),
     (os.path.join(X50, 'X50HdmiRows.java'), [
         ('the user\'s original frame noted before the game mode row\'s write',
-         'if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user\'s value first\n                return check(HdmiSequences.gameModeSet(hdmi, g) == g);'),
+         'if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user\'s value first\n                boolean done = HdmiSequences.gameModeSet(hdmi, g) == g;'),
+        ('the game mode turned on drops the pick (GamePicture.shown: the vendor\'s game picture again)',
+         'if (done && g != GAME_OFF_INDEX) dropPick();'),
         ('the option row looks at once', 'if (done) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // game mode on now: kept or given back'),
     ]),
     (os.path.join(X50, 'X50AiPq.java'), [

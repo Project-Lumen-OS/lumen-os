@@ -106,6 +106,38 @@ public final class GamePicture {
 
     private GamePicture() {}
 
+    /** What the menu shows of a running game mode ({@link #shown}). */
+    public enum Shown {
+        /** the picture mode and the game mode as the family reads them */
+        AS_READ,
+        /** the picture mode row names the vendor's game picture ({@link #GAME_TOKEN}), whatever the getter answers */
+        GAME_PICTURE,
+        /** the game mode row reads off: the vendor's low latency processing has left with the user's pick */
+        LOW_LATENCY_LEFT
+    }
+
+    /** The picture mode token of the vendor's own game picture (label "Game"). */
+    public static final String GAME_TOKEN = "game";
+
+    /**
+     * What the menu shows while the game mode runs, so it never claims what the vendor does not run (FS Home Theater,
+     * TITAN Noir Max beta22..24, Discord "Picture mode change silently exits game mode": the vendor loads its game
+     * picture 4 at game mode on while its picture getter keeps answering the user's mode, and a pick of another mode
+     * leaves its game processing while getGameModeProp still reads on). Without a pick the vendor runs its game
+     * picture; with a pick where the low latency lives only in that picture ({@link Vendor#gameOnlyLowLatency}) the
+     * game mode is off in effect, and the user's mode on screen reads as itself. Turning the game mode on again sends
+     * the vendor's own start, which brings the game picture and its low latency back (the family drops the pick then).
+     *
+     * @param running            getGameModeProp reads a running game mode ({@link #running})
+     * @param leads              a pick of the HDR type on screen leads ({@link #leads(Store, boolean, int)})
+     * @param gameOnlyLowLatency the family's {@link Vendor#gameOnlyLowLatency}
+     */
+    public static Shown shown(boolean running, boolean leads, boolean gameOnlyLowLatency) {
+        if (!running) return Shown.AS_READ;
+        if (!leads) return Shown.GAME_PICTURE;
+        return gameOnlyLowLatency ? Shown.LOW_LATENCY_LEFT : Shown.AS_READ;
+    }
+
     /** True when {@code prop} (getGameModeProp) reads a running game mode. */
     public static boolean running(int[] prop) {
         return prop != null && prop.length > 0 && prop[0] == GAME_ON;

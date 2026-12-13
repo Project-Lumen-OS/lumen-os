@@ -23,7 +23,7 @@ xgimi	need	base.sha256	arm64_debloat.txt	{PROPF}	{MPROPF}	platform.x509.pem	FING
 xgimi	need	stage/LumenEyeGuard.apk	stage/LumenPowerOverlay.apk	stage/LumenDsuInstall.apk	stage/LumenProjector.apk	stage/LumenTvSettingsOverlay.apk
 # Lumen's own apps of every model (no capability): this tree's build, and the files they bring
 *	need	check_privapp.py	apkinfo.py
-*	need	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py
+*	need	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenAirPlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/base_signed/base_signed.tsv	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen-cast-sysconfig.xml	airplay_libs.py	stage/LumenModuleNetApi.apk
 ota	need	lumen_ota.sh	lumen_ota.rc	lumen_update_verifier.rc	ota_gate.conf	otacerts.zip	z9x-updater-default-permissions.xml	stage/LumenUpdater.apk
 # the update client of a model with updates (build.conf derive=ota:pub): the neutral gate, its X50 data, the model's
 # OTA certificates (tools/devices/ota/make_otacerts.py), the default permission file of org.lumen.updater
@@ -153,6 +153,10 @@ xgimi,!image	place	stage/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/Lume
 !image	mkdir	0755	{sys}/priv-app/LumenStore
 !image	label	{sys}/priv-app/LumenStore	{LABEL}
 !image	place	stage/LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk	0644	0	0	{LABEL}
+# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
+!image	mkdir	0755	{sys}/app/LumenModuleNetApi
+!image	label	{sys}/app/LumenModuleNetApi	{LABEL}
+!image	place	stage/LumenModuleNetApi.apk	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.rc	{sys}/etc/init/lumen_dsu_install.rc	0644	0	0	{LABEL}
 xgimi,!image	place	lumen_dsu_install.sh	{sys}/etc/lumen/lumen_dsu_install.sh	0755	0	0	{LABEL}
 # the signal panel's HDMI receiver bridge (apps/core/lumen-signal/image, signal.tsv hdmi_format): a root oneshot that
@@ -206,6 +210,26 @@ xgimi,!image	append	lumen_vss_capture.cil	{sys}/product/etc/selinux/product_sepo
 !image	place	lumen_migrate.rc	{sys}/etc/init/lumen_migrate.rc	0644	0	0	{LABEL}
 !image	place	lumen_migrate.sh	{sys}/etc/lumen/lumen_migrate.sh	0755	0	0	{LABEL}
 !image	place	lumen_legacy_names.tsv	{sys}/etc/lumen/legacy_names.tsv	0644	0	0	{LABEL}
+# the kernel module loader of Lumen Core's kmod and the stock kernel profiles (XGIMI layer: KD11CN has no row)
+xgimi	need	lumen_kmod.rc	lumen_kmod.sh	kprofiles.tsv	lumen_port_k192.ko
+xgimi	sh_n	lumen_kmod.sh
+xgimi	line	lumen_kmod.rc	service lumen_kmod /system/bin/sh /system/etc/lumen/lumen_kmod.sh
+xgimi,!image	place	lumen_kmod.rc	{sys}/etc/init/lumen_kmod.rc	0644	0	0	{LABEL}
+xgimi,!image	place	lumen_kmod.sh	{sys}/etc/lumen/lumen_kmod.sh	0755	0	0	{LABEL}
+xgimi,!image	place	kprofiles.tsv	{sys}/etc/lumen/kprofiles.tsv	0644	0	0	{LABEL}
+# the image's Lumen Core watchdog: a Store update of Core that does not come up healthy is taken back (tools/build/build.py CORE_WATCH)
+*	need	lumen_core_watch.rc	lumen_core_watch.sh
+*	sh_n	lumen_core_watch.sh
+*	line	lumen_core_watch.rc	service lumen_core_watch /system/bin/sh /system/etc/lumen/lumen_core_watch.sh
+!image	place	lumen_core_watch.rc	{sys}/etc/init/lumen_core_watch.rc	0644	0	0	{LABEL}
+!image	place	lumen_core_watch.sh	{sys}/etc/lumen/lumen_core_watch.sh	0755	0	0	{LABEL}
+# the root node helper of Store updates of Lumen Core: nodes and Lumen properties the Core APK declares, inside the image fence (tools/build/build.py CORE_WATCH)
+*	need	lumen_nodes.rc	lumen_nodes.sh
+*	sh_n	lumen_nodes.sh
+*	line	lumen_nodes.rc	service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
+!image	place	lumen_nodes.rc	{sys}/etc/init/lumen_nodes.rc	0644	0	0	{LABEL}
+!image	place	lumen_nodes.sh	{sys}/etc/lumen/lumen_nodes.sh	0755	0	0	{LABEL}
+xgimi,!image	place	lumen_port_k192.ko	{sys}/etc/lumen/lumen_port_k192.ko	0644	0	0	{LABEL}
 # the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library for
 # the 32-bit zygote, the arm64 library and init helper, its rc and data file, each build checked against its pin. It
 # acts while Google services are there: sys.lumen.gapps of the add-on reader above (the user's yes to Google services
@@ -250,7 +274,7 @@ xgimi,!image	place	x50-projector.xml	{sys}/product/etc/default-permissions/x50-p
 !image	run_root	check_privapp.py	{sys}	>privapp_stage.log
 xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
 !xgimi,!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	propf={PROPF}	mpropf={MPROPF}	vpropf={VPROPF}	model={MODEL}	prefix={PREFIX}	pcert={PCERT}	flags={flags}	>verify_stage.log
-xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,lumen_netadb_logsize.rc,verify.py,verify.tsv,hal_apps.json,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,x50_blobs_allow.txt,lumen_gapps_addon.sh,lumen_nui.rc,x50_apk_check.py,x50_kconfig.py,x50_power_keys.py,x50_perm_pkgs.py,apkinfo.py,x50_diag.py,lumen_dsu_install.rc,lumen_dsu_install.sh,lumen_hdmirx.rc,lumen_hdmirx.sh,lumen_edid.rc,lumen_edid.sh,x50-projector.xml,first_start_prop.txt,vendor_log_prop.txt,first_start.py,first_boot.rc,stage/LumenEyeGuard.apk,stage/LumenPowerOverlay.apk,stage/LumenDsuInstall.apk,stage/LumenProjector.apk,stage/LumenHome.apk,stage/LumenSetup.apk,stage/LumenTvInput.apk,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	kernel=boot_a,boot_b {BOOT_SHA} CONFIG_USERFAULTFD=y	art_gc=@first({t}/verify_stage.log,verify: ART )	blobs_set=@first(x50_blobs_allow.txt,set=)	app=system/app/LumenEyeGuard/LumenEyeGuard.apk @sha(stage/LumenEyeGuard.apk)	overlay=system/product/overlay/LumenPowerOverlay.apk @sha(stage/LumenPowerOverlay.apk)	dsu_install=system/priv-app/LumenDsuInstall/LumenDsuInstall.apk @sha(stage/LumenDsuInstall.apk)	menu=system/priv-app/LumenProjector/LumenProjector.apk @sha(stage/LumenProjector.apk)	home=system/priv-app/LumenHome/LumenHome.apk @sha(stage/LumenHome.apk)	setup=system/priv-app/LumenSetup/LumenSetup.apk @sha(stage/LumenSetup.apk)	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	tvinput=system/app/LumenTvInput/LumenTvInput.apk @sha(stage/LumenTvInput.apk)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
+xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,lumen_netadb_logsize.rc,verify.py,verify.tsv,hal_apps.json,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,x50_blobs_allow.txt,lumen_gapps_addon.sh,lumen_nui.rc,x50_apk_check.py,x50_kconfig.py,x50_power_keys.py,x50_perm_pkgs.py,apkinfo.py,x50_diag.py,lumen_dsu_install.rc,lumen_dsu_install.sh,lumen_hdmirx.rc,lumen_hdmirx.sh,lumen_edid.rc,lumen_edid.sh,lumen_kmod.rc,lumen_kmod.sh,kprofiles.tsv,lumen_port_k192.ko,x50-projector.xml,first_start_prop.txt,vendor_log_prop.txt,first_start.py,first_boot.rc,stage/LumenEyeGuard.apk,stage/LumenPowerOverlay.apk,stage/LumenDsuInstall.apk,stage/LumenProjector.apk,stage/LumenHome.apk,stage/LumenSetup.apk,stage/LumenTvInput.apk,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	kernel=boot_a,boot_b {BOOT_SHA} CONFIG_USERFAULTFD=y	art_gc=@first({t}/verify_stage.log,verify: ART )	blobs_set=@first(x50_blobs_allow.txt,set=)	app=system/app/LumenEyeGuard/LumenEyeGuard.apk @sha(stage/LumenEyeGuard.apk)	overlay=system/product/overlay/LumenPowerOverlay.apk @sha(stage/LumenPowerOverlay.apk)	dsu_install=system/priv-app/LumenDsuInstall/LumenDsuInstall.apk @sha(stage/LumenDsuInstall.apk)	menu=system/priv-app/LumenProjector/LumenProjector.apk @sha(stage/LumenProjector.apk)	home=system/priv-app/LumenHome/LumenHome.apk @sha(stage/LumenHome.apk)	setup=system/priv-app/LumenSetup/LumenSetup.apk @sha(stage/LumenSetup.apk)	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	tvinput=system/app/LumenTvInput/LumenTvInput.apk @sha(stage/LumenTvInput.apk)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
 !xgimi,!image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	public={public}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}	stock_model_sha256={STOCK_MODEL_SHA}	inputs_sha256=@catsha(base.sha256,arm64_debloat.txt,{PROPF},{MPROPF},platform.x509.pem,FINGERPRINTS.txt,props.py,about_version.py,verify.py,verify.tsv,lumen_blobs.sh,lumen_blobs.rc,blobs.conf,lumen_gapps_addon.sh,apkinfo.py,model_steps.tsv,model_verify.tsv,first_start_prop.txt,first_boot.rc,first_start.py,bootanimation.zip,bootanim_check.py,stage/base_signed/base_signed.tsv)	art_gc=@first({t}/verify_stage.log,verify: ART )	bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)	platform_set={codename} @sha(stage/base_signed/base_signed.tsv)
 !image	echo	stage: OK {t}/STAGE_INFO.txt
 stage	stop

@@ -79,6 +79,7 @@ PY
 }
 P=apps/LumenProjector/host/activity/src/org/lumen/x50/projector
 PA=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector
+PD=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector
 G_CORE=apps/LumenProjector/core/src/org/lumen/projector/power
 PC=apps/LumenProjector/core/src/org/lumen/projector
 U=apps/core/lumen-ui/src/org/lumen/ui
@@ -786,7 +787,7 @@ mut t20_gmpf_88_float "$PA/Gmpf.java" "p.writeInt(type); p.writeFloat(0f);" "p.w
 mut t20_gmpf_88_range "$PA/Gmpf.java" "if (type < Hal.SHIFT_UP || type > Hal.SHIFT_STOP) throw" "if (false) throw"
 mut t20_gmpf_query_any "$PA/Gmpf.java" "final int steps = q == Hal.ZOOM_Q_START ? 1 : 10;" "final int steps = 10;"
 mut t20_spec_11 "$PA/GmpfCall.java" "\"correctKeystone\", \"50\")" "\"correctKeystone\", \"0..100\")"
-mut t20_spec_88 "$PA/GmpfCall.java" "\"setTiltShiftMove\", \"1..5,f:0;13,f:0\")" "\"setTiltShiftMove\", \"1..13,f:0\")"
+mut t20_spec_88 "$PA/GmpfCall.java" "\"setTiltShiftMove\", \"1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20\")" "\"setTiltShiftMove\", \"1..13,f:0\")"
 mut t20_spec_95 "$PA/GmpfCall.java" "\"setOpticalZoomStep\", \"0..200\")" "\"setOpticalZoomStep\", \"0..100\")"
 # x50-zoom: the X50 Ultra reads optical 0..94 (97), the beta4 bound 64 kept the zoom page shut
 mut zoom_spec_95_old "$PA/GmpfCall.java" "\"setOpticalZoomStep\", \"0..200\")" "\"setOpticalZoomStep\", \"0..64\")"
@@ -1258,6 +1259,44 @@ mut proj_lens_current "$PA/LensMemory.java" "return Boolean.TRUE.equals(m.get(\"
 mut proj_lens_full "$PA/LensMemory.java" " || newId(list) > LensMemoryHal.ID_MAX" ""
 mut proj_lens_full_unchecked "$PA/LensMemory.java" "        if (full(now)) return Save.FULL;
 " ""
+# ux2-1213: the lens memory's own restore without autofocus (LensSnapshot, the option per position) and the
+# shift page's fine steps (LensHold.nudge / settle, LensActivity); GeometryTest.LensRecall kills them
+mut ux2_recall_always_stock "$PA/LensMemory.java" "lens != null && noAutofocus(id) ? LensSnapshot.decode" "false ? LensSnapshot.decode"
+mut ux2_recall_always_own "$PA/LensMemory.java" "lens != null && noAutofocus(id) ? LensSnapshot.decode" "lens != null ? LensSnapshot.decode"
+mut ux2_recall_unguarded "$PA/LensMemory.java" "        if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;
+        try {
+            LensSnapshot own" "        MOVING.set(true);
+        try {
+            LensSnapshot own"
+mut ux2_option_unkept "$PA/LensMemory.java" "        if (on && !kept(id)) return Option.NOT_KEPT;" ""
+mut ux2_option_off_kept "$PA/LensMemory.java" "store.put(NO_AF + id, on ? \"1\" : null);" "store.put(NO_AF + id, \"1\");"
+mut ux2_keep_none "$PA/LensMemory.java" "        store.put(SNAP + id, s == null ? null : s.encode());" ""
+mut ux2_snap_h_as_v "$PD/lens/LensSnapshot.java" "if (moveH) ok &= h.shiftAim(Axis.H, hallH);" "if (moveH) ok &= h.shiftAim(Axis.H, hallV);"
+mut ux2_snap_no_v "$PD/lens/LensSnapshot.java" "            if (moveV) ok &= h.shiftAim(Axis.V, hallV);" ""
+mut ux2_snap_no_wait "$PD/lens/LensSnapshot.java" "if (now != null && Math.abs(now[0] - hallH) <= HALL_NEAR && Math.abs(now[1] - hallV) <= HALL_NEAR) break;" "if (true) break;"
+mut ux2_snap_wait_refused "$PD/lens/LensSnapshot.java" "            while (ok) {                                             // a refused aim" "            while (true) {                                             // a refused aim"
+mut ux2_snap_no_iris "$PD/lens/LensSnapshot.java" "if (h.irisLevel() != iris) h.irisLevelSet(iris);" "h.irisLevel();"
+mut ux2_snap_no_light "$PD/lens/LensSnapshot.java" "if (h.lightLevel() != light) h.lightLevelSet(light);" "h.lightLevel();"
+mut ux2_snap_no_corners "$PD/lens/LensSnapshot.java" "        if (corners != null) ok &= corners(h);" ""
+mut ux2_snap_no_finish "$PD/lens/LensSnapshot.java" "                h.zoomFinish();" ""
+mut ux2_snap_no_optical "$PD/lens/LensSnapshot.java" "if (s == null || s.length < 3 || s[1] != optical) ok &= h.zoomOptical(optical) >= 0;" ""
+mut ux2_snap_no_digital "$PD/lens/LensSnapshot.java" "ok &= h.zoomDigital(digital) >= 0;" "ok &= true;"
+mut ux2_snap_hall_limits "$PD/lens/LensSnapshot.java" "        if (h < HALL_MIN || h > HALL_MAX || v < HALL_MIN || v > HALL_MAX) return null;" ""
+mut ux2_fine_unoriented "$P/LensHold.java" "h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET" "h.shiftSteps(direction(k, 0) + Hal.SHIFT_STEPS_OFFSET"
+mut ux2_fine_past_end "$P/LensHold.java" "        if (spent(k, ShiftRange.of(h.shiftPosition(0), h.shiftPosition(1), put))) return false;" ""
+mut ux2_fine_no_stop_first "$P/LensHold.java" "        if (moving >= 0) stop();
+        nudged = true;" "        nudged = true;"
+mut ux2_fine_never_settles "$P/LensHold.java" "        if (!nudged) return false;" "        if (true) return false;"
+mut ux2_fine_settles_twice "$P/LensHold.java" "        if (!nudged) return false;
+        nudged = false;" "        if (!nudged) return false;"
+mut ux2_fine_mark_after "$P/LensHold.java" "        nudged = true;                                               // before the call: one failing half way still settles
+        h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET, Hal.SHIFT_FINE_STEPS);" "        h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET, Hal.SHIFT_FINE_STEPS);
+        nudged = true;"
+mut ux2_fine_hide_unsettled "$P/LensHold.java" "            settle();" ""
+mut ux2_act_no_gap "$P/LensActivity.java" "if (now - lastFineKey < LensHold.FINE_GAP_MS) return true;" ""
+mut ux2_act_no_toggle "$P/LensActivity.java" "                fine = !fine;" ""
+mut ux2_gmpf_aim_unbounded "$PA/Gmpf.java" " || hall < Hal.HALL_MIN || hall > Hal.HALL_MAX" ""
+mut ux2_argspec_below_zero_by_bits vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java "            if (lo < 0) {" "            if (false) {"
 # lens-memory-1130: the v1.3.38 vendor texts (ids and count as JSON strings, isAtPosition a raw byte), its six slots,
 # no quote or backslash in a stored name (v1.2.64 lists it unescaped)
 mut proj_lens_string_id "$PA/LensMemory.java" '        if (!(o instanceof String) || !((String) o).matches("-?[0-9]{1,9}")) return -1;' '        if (true) return -1;'
@@ -1839,22 +1878,62 @@ mut vss_buffer_plain_heap "$PA/VssBuffer.java" "    static final long USAGE = 0x
 mut vss_buffer_cached_heap "$PA/VssBuffer.java" "    static final long USAGE = 0x2L | 0x100L | 0x800L;" "    static final long USAGE = 0x3L | 0x100L | 0x800L;"
 mut vss_plain_heap_tried "$PA/VssBuffer.java" "        for (String h : PLAIN_HEAPS) if (h.equals(heap)) return true;" ""
 mut vss_heap_exporter_first "$PA/VssBuffer.java" "        return name != null && !name.isEmpty() ? name : exp != null && !exp.isEmpty() ? exp : null;" "        return exp != null && !exp.isEmpty() ? exp : name;"
-mut mc_lease_never_ends "$PA/X50ModuleCaps.java" "        if (dbleOff && now - dbleAt > LEASE_MS) back();" "        if (false) back();"
-mut mc_busy_ignored "$PA/X50ModuleCaps.java" "        if (dble.busy()) return false;" "        if (false) return false;"
-mut mc_renewal_sends_again "$PA/X50ModuleCaps.java" "        if (!dbleOff) {
-            dbleOff = true;" "        if (true) {
-            dbleOff = true;"
-mut mc_level_whole_frame "$PA/X50ModuleCaps.java" "        return s == null ? -1 : s.bright(DBLE_AREA);" "        return s == null ? -1 : s.high;"
-# Lumen Core's frames for the Store modules: one capture shared, the lease renewed by a good frame, closed with its last client
-mut mc_stats_always_captures "$PA/X50ModuleCaps.java" "        if (litClient != null && !litClient.equals(client) && litAt >= 0 && now - litAt <= STATS_AGE_MS) {" "        if (false) {"
-mut mc_lit_no_renew "$PA/X50ModuleCaps.java" "            took(t0);
-            renew.accept(client);" "            took(t0);"
-mut mc_seq_not_counted "$PA/X50ModuleCaps.java" "        seq++;" ""
-mut mc_capture_time_lost "$PA/X50ModuleCaps.java" "        captureMs = (int) Math.max(0, t - t0);" ""
-mut mc_dble_untimed "$PA/X50ModuleCaps.java" "        dbleMs = (int) Math.max(0, clock.getAsLong() - t);" ""
-mut mc_peak_whole_frame "$PA/X50ModuleCaps.java" "                    r.put(\"peak\", s.bright(DBLE_AREA));" "                    r.put(\"peak\", s.high);"
-mut mc_close_with_clients_left "$PA/X50ModuleCaps.java" "        if (clients.isEmpty()) closeFrames();" "        closeFrames();"
-mut mc_idle_client_kept "$PA/X50ModuleCaps.java" "        clients.entrySet().removeIf(e -> now - e.getValue() > LEASE_MS);" ""
+# dble-1213: Lumen Core's frames for the Store modules: ONE capture thread (FrameHub), each frame once per module, one
+# pass of stats and lit, the capture closed with its last client; DBLE held per module (DbleLease), an owner's priority
+mut mc_lease_never_ends "$PD/dble/DbleLease.java" "        holders.entrySet().removeIf(e -> now - e.getValue() > LEASE_MS);" ""
+mut mc_back_of_a_non_holder "$PD/dble/DbleLease.java" "        if (holders.remove(client) == null) return;              // held nothing: another module's hold stays" "        holders.clear();"
+mut mc_back_while_others_hold "$PD/dble/DbleLease.java" "        if (off && holders.isEmpty()) {" "        if (off) {"
+mut mc_owner_ignored "$PD/dble/DbleLease.java" "        if (owner != null && !owner.equals(client)) {" "        if (false) {"
+mut mc_owner_never_set "$PD/dble/DbleLease.java" "        if (asOwner && owner == null) {" "        if (false) {"
+mut mc_owner_keeps_switchers "$PD/dble/DbleLease.java" "            holders.keySet().removeIf(c -> !c.equals(client));      // the switchers learn busy at their next call" ""
+mut mc_renewal_sends_again "$PD/dble/DbleLease.java" "        if (!off) {
+            off = true;" "        if (true) {
+            off = true;"
+mut mc_dble_untimed "$PD/dble/DbleLease.java" "        dbleMs = (int) Math.max(0, clock.getAsLong() - t);" ""
+mut mc_gone_keeps_hold "$PA/X50ModuleCaps.java" "    void dbleGone(Object client) { dble.back(client); }" "    void dbleGone(Object client) { }"
+mut mc_owner_arg_lost "$PA/X50ModuleCaps.java" "arg(args, \"owner\", 0) == 1" "arg(args, \"owner\", 0) == 2"
+mut mc_level_luma "$PA/X50ModuleCaps.java" "                r.put(\"level\", f == null ? -1 : f.stats.peak);" "                r.put(\"level\", f == null ? -1 : f.stats.bright(5));"
+mut mc_peak_luma "$PA/X50ModuleCaps.java" "                r.put(\"peak\", s.peak);" "                r.put(\"peak\", s.bright(5));"
+mut mc_white_lost "$PA/X50ModuleCaps.java" "                r.put(\"white\", s.white);" ""
+mut mc_info_no_strength "$PA/X50ModuleCaps.java" "                r.put(\"dble_level\", strength.get());" ""
+mut mc_dble_no_strength "$PA/X50ModuleCaps.java" "        r.put(\"dble_level\", strength.get());" ""
+mut mc_lit_no_renew "$PA/X50ModuleCaps.java" "                r.put(\"user_off\", userOff.getAsBoolean());
+                if (f != null) {
+                    frameKeys(r, f);
+                    renew.accept(client);" "                r.put(\"user_off\", userOff.getAsBoolean());
+                if (f != null) {
+                    frameKeys(r, f);"
+mut fh_frame_twice "$PD/frames/FrameHub.java" "        if (f.seq <= (after >= 0 ? after : c.seen.get())) return false;" "        if (after >= 0 && f.seq <= after) return false;"
+mut fh_after_ignored "$PD/frames/FrameHub.java" "(after >= 0 ? after : c.seen.get())" "c.seen.get()"
+mut fh_after_arg_lost "$PA/X50ModuleCaps.java" "        Object v = args == null ? null : args.get(\"after\");" "        Object v = null;"
+mut fh_seen_not_kept "$PD/frames/FrameHub.java" "        c.seen.accumulateAndGet(f.seq, Math::max);" ""
+mut fh_lit_level_ignored "$PD/frames/FrameHub.java" "f -> f.lit != FrameStats.NO_LIT && f.litAsk == ask" "f -> f.lit != FrameStats.NO_LIT"
+mut fh_close_with_clients_left "$PD/frames/FrameHub.java" "            if (clients.isEmpty()) {
+                running = false;" "            if (true) {
+                running = false;"
+mut fh_idle_client_kept "$PD/frames/FrameHub.java" "            clients.entrySet().removeIf(e -> now - e.getValue().at > LEASE_MS);" ""
+mut fh_seq_not_counted "$PD/frames/FrameHub.java" "new Frame(++seq," "new Frame(seq,"
+mut fh_capture_time_lost "$PD/frames/FrameHub.java" "(int) Math.max(0, t1 - t0)" "0"
+mut fh_stats_never_dropped "$PD/frames/FrameHub.java" "        if (clients.values().stream().noneMatch(c -> c.stats)) bar = -1;" ""
+mut fh_thread_started_twice "$PD/frames/FrameHub.java" "        if (!running) {
+            running = true;" "        if (true) {
+            running = true;"
+mut ds_no_cache "$PD/dble/DbleStrength.java" "        if (at != Long.MIN_VALUE && now - at < CACHE_MS) return last;" ""
+mut ds_row_any_high "$PD/dble/DbleStrength.java" "last = row.level() == LEVEL_HIGH ? HIGH : LOW;" "last = row.level() >= LEVEL_LOW ? HIGH : LOW;"
+mut ds_type_ignored "$PD/dble/DbleStrength.java" "        if (value(ini, \"type\") != TYPE_LEVELS) return UNKNOWN;" ""
+mut ds_comment_kept "$PD/dble/DbleStrength.java" "String l = (hash >= 0 ? line.substring(0, hash) : line).trim();" "String l = line.trim();"
+mut ds_low_as_high "$PD/dble/DbleStrength.java" "return f == LEVEL_HIGH ? HIGH : f == LEVEL_LOW ? LOW : UNKNOWN;" "return f == LEVEL_HIGH ? HIGH : f == LEVEL_LOW ? HIGH : UNKNOWN;"
+# the vendor's DBLE switch under the lease (DbleSwitch): the user's state marked once, back as it was; Dynamic laser's
+# pause on DBLE: only a DBLE turned on against a hold, kept while it stays on (no fight)
+mut sw_mark_overwritten "$PD/dble/DbleSwitch.java" "                if (m.get().isEmpty()) m.set(on ? \"1\" : \"0\");" "                m.set(on ? \"1\" : \"0\");"
+mut sw_off_not_sent "$PD/dble/DbleSwitch.java" "                if (on) v.set(false);" ""
+mut sw_back_not_sent "$PD/dble/DbleSwitch.java" "                if (\"1\".equals(m.get())) v.set(true);" ""
+mut sw_mark_kept "$PD/dble/DbleSwitch.java" "                m.set(\"\");" ""
+mut dl_pause_any_dble_on "$PD/dble/DbleSwitch.java" "            return on && turnedOn;" "            return on;"
+mut dl_pause_not_latched "$PD/dble/DbleSwitch.java" "            if (on && held) turnedOn = true;" "            if (false) turnedOn = true;"
+mut dl_pause_never_ends "$PD/dble/DbleSwitch.java" "            else if (!on && !held) turnedOn = false;" "            else if (false) turnedOn = false;"
+mut dl_pause_kept_at_start "$PD/dble/DbleSwitch.java" "            mark = m;
+            turnedOn = false;" "            mark = m;"
 mut bf_start_resets_user_choice "$PA/X50BlackFrame.java" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); }" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); sOption.set(false); }"
 # Dynamic laser (beta): the row of every MT9681 model (X50Features.BASE), its read and its write (X50DynamicLight)
 mut dl_row_never "$PA/X50Features.java" "            FeatureId.PICTURE_DYNAMIC_LIGHT};" "            };"

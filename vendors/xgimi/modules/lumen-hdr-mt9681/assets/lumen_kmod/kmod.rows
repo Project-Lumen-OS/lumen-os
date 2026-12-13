@@ -1,0 +1,5 @@
+# Lumen HDR's kernel modules for Lumen Core's capability kmod (grammar: apps/core/lumen-core KmodRows): the hub client
+# of each kernel profile, its sha256, the hub API major it imports, the parameters the module asks Core to set (Core
+# sets them after a load in this order: the curve's settings first, enable last) and its stage on the hub.
+# Built by kernel/tools/build_client.sh, gate record kernel/prebuilt/<file>.gate.json (tools/kt/kt kmod record-client).
+ko lumen_hdr k192 lumen_kmod/lumen_hdr_k192.ko 5f1b3ea3509075894cdcc090b6c5fb5b24434f66c44c372c3472bb0778a67120 api=1 params=mode,panel_dnits,target_dnits,meta_mode,knee_pct,knee_min_pct,end_slope_pct,enable stage=pq.tmo_lut:100

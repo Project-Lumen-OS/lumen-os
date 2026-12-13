@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,7 +49,7 @@ import org.lumen.moduleapi.Signers;
  * (Access.decide over what is installed), downloads checked against their row (Access.check) and the PackageInstaller
  * sessions. One worker thread; listeners on the main thread.
  */
-final class Engine {
+final class Engine implements PassportView.Extras {
     static final String TAG = Installer.TAG;
 
     interface Listener {
@@ -74,6 +76,12 @@ final class Engine {
     private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API, "");
     private volatile List<Access.Offer> offers = Collections.emptyList();
     private volatile Map<String, String> installedNames = Collections.emptyMap();
+    private volatile String deviceName = "", osVersion = "";
+    private volatile boolean coreRows;
+    /** Art pictures (catalog format 3) by sha256: fetched on their own thread so an APK download never holds them. */
+    private final ExecutorService artWork = Executors.newSingleThreadExecutor(r -> new Thread(r, "store-art"));
+    private final Map<String, Bitmap> artPictures = new ConcurrentHashMap<>();
+    private final Set<String> artAsked = ConcurrentHashMap.newKeySet();
     private String moduleKey;
     private List<X509Certificate> certs = Collections.emptyList();
 
@@ -99,9 +107,85 @@ final class Engine {
 
     StoreView view() { return StoreView.of(offers, installedNames, new HashMap<>(ops)); }
 
+    /** The showcase of the offers now (tabs and cards, Shelf). */
+    Shelf shelf() { return Shelf.of(offers, view()); }
+
+    /** The unit's product name and Lumen OS version as Core reports them ("" until the first check). */
+    String deviceName() { return deviceName; }
+
+    String osVersion() { return osVersion; }
+
+    @Override
+    public boolean coreRows() { return coreRows; }
+
+    /**
+     * The checked picture of {@code a}: from memory, else fetched once in the background (kept in files/art by sha256)
+     * and the screens redraw when it arrives; null meanwhile, when none is named, or when it failed its check.
+     */
+    @Override
+    public Bitmap art(Catalog.Art a) {
+        if (a == null) return null;
+        Bitmap b = artPictures.get(a.sha256);
+        if (b == null && artAsked.add(a.sha256)) artWork.execute(() -> loadArt(a));
+        return b;
+    }
+
+    private File artFile(String sha256) {
+        return new File(new File(app.getFilesDir(), "art"), sha256 + ".png");
+    }
+
+    private void loadArt(Catalog.Art a) {
+        File f = artFile(a.sha256);
+        try {
+            byte[] data = f.isFile() ? Files.readAllBytes(f.toPath()) : null;
+            if (data == null || a.problem(data) != null) {    // not kept yet (or the copy went bad): from the server
+                data = fetchArt(a);
+                String why = a.problem(data);
+                if (why != null) {
+                    Log.w(TAG, "art " + a.url + " refused: " + why);
+                    return;
+                }
+                Files.createDirectories(f.getParentFile().toPath());
+                Files.write(f.toPath(), data);
+            }
+            Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length);
+            if (b == null) {
+                Log.w(TAG, "art " + a.url + ": not a picture");
+                return;
+            }
+            artPictures.put(a.sha256, b);
+            changed();
+        } catch (IOException e) {
+            Log.w(TAG, "art " + a.url + ": " + e);
+            artAsked.remove(a.sha256);                        // offline now: asked again when a screen shows it
+        }
+    }
+
+    private static byte[] fetchArt(Catalog.Art a) throws IOException {
+        return fetch(a.url, (int) a.size);
+    }
+
+    /** Drops the kept art files the catalog no longer names. */
+    private void pruneArt(Catalog c) {
+        Set<String> named = new HashSet<>();
+        for (Catalog.Module m : c.modules) for (Catalog.Build b : m.builds) if (b.art != null) named.add(b.art.sha256 + ".png");
+        File[] kept = new File(app.getFilesDir(), "art").listFiles();
+        if (kept == null) return;
+        for (File f : kept) if (!named.contains(f.getName()) && !f.delete()) Log.w(TAG, "art copy " + f + " stays");
+    }
+
     void refresh() { work.execute(this::load); }
 
     void install(Access.Offer o) { work.execute(() -> installNow(o)); }
+
+    /** A module that needs a newer Lumen Core (Access.State.NEEDS_CORE): the Core update the catalog offers first. */
+    void installCoreFor(Access.Offer needsCore) {
+        work.execute(() -> {
+            Access.Offer core = Access.coreFor(needsCore, offers);
+            if (core != null) installNow(core);
+            else Log.w(TAG, "no Core update for " + needsCore.module.pkg);
+        });
+    }
 
     void remove(Access.Offer o) {
         if (!o.removable) return;
@@ -110,16 +194,59 @@ final class Engine {
         work.execute(() -> Installer.uninstall(app, o.module.pkg));
     }
 
-    /** PackageInstaller's answer for a package: the offers read again. */
+    /** PackageInstaller's answer for a package: the offers read again (a staged Core update: kept until the restart). */
     void onSessionResult(String pkg, String op, boolean ok) {
         if (pkg == null) return;
         if (ok) ops.remove(pkg);
-        else ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.FAILED, 0));
+        else ops.put(pkg, StoreView.Op.failed(Installer.OP_REMOVE.equals(op) ? StoreView.Op.Why.REMOVE : StoreView.Op.Why.INSTALL));
         work.execute(() -> {
+            if (Installer.OP_STAGE.equals(op)) staged(pkg, ok);
             Catalog c = catalog;
             if (c != null) offers = decide(c);
             changed();
         });
+    }
+
+    /**
+     * A Core update staged (ready for the next restart): kept with its version until then, and the projector asked to
+     * restart instead of sleeping at the next turn-off where its Core has that path (OtaStateReceiver of the projector
+     * app: the update's way since Lumen OS 1.0); elsewhere it takes effect at the next real restart.
+     */
+    private void staged(String pkg, boolean ok) {
+        long vc = prefs.getLong("staging." + pkg, 0);
+        if (!ok || vc <= 0) {
+            prefs.edit().remove("staging." + pkg).apply();
+            return;
+        }
+        prefs.edit().putLong("staged." + pkg, vc).remove("staging." + pkg).apply();
+        Log.i(TAG, "Core " + pkg + " " + vc + " staged: it takes effect at the next restart");
+        try {
+            app.sendBroadcast(new android.content.Intent(OTA_STATE).setPackage(pkg).putExtra(REBOOT_WHEN_OFF, true),
+                    OTA_STATE_PERMISSION);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "restart when turned off: " + e);
+        }
+    }
+
+    /** The projector app's update hook (org.lumen.projector power.OtaStateReceiver). */
+    static final String OTA_STATE = "org.lumen.projector.action.OTA_STATE";
+    static final String OTA_STATE_PERMISSION = "org.lumen.projector.permission.OTA_STATE";
+    static final String REBOOT_WHEN_OFF = "reboot_when_off";
+
+    /** Core updates waiting for the restart: version by package, only while Android still holds a ready staged session. */
+    private Map<String, Long> stagedCore() {
+        Map<String, Long> out = new HashMap<>();
+        try {
+            for (android.content.pm.PackageInstaller.SessionInfo s : app.getPackageManager().getPackageInstaller().getStagedSessions()) {
+                String pkg = s.getAppPackageName();
+                if (pkg == null || !s.isStagedSessionReady() || s.isStagedSessionApplied() || s.isStagedSessionFailed()) continue;
+                long vc = prefs.getLong("staged." + pkg, 0);
+                if (vc > 0) out.put(pkg, vc);
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "staged sessions: " + e);
+        }
+        return out;
     }
 
     /** The daily check (UpdateJob): what is automatic, unless something plays. True = it waited (run again later). */
@@ -138,6 +265,7 @@ final class Engine {
         phase = Phase.LOADING;
         changed();
         unit = unit();
+        about();
         // the facts the catalog rows are matched against, for a tester: adb logcat -d -s LumenStore
         Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi);
         String url = catalogUrl();
@@ -157,7 +285,10 @@ final class Engine {
             catalog = c;
             offers = decide(c);
         }
-        if (fresh != null) prefs.edit().putLong("last_check", System.currentTimeMillis()).apply();
+        if (fresh != null) {
+            pruneArt(fresh);
+            prefs.edit().putLong("last_check", System.currentTimeMillis()).apply();
+        }
         phase = !online ? Phase.OFFLINE : bad ? Phase.BAD : Phase.READY;
         changed();
     }
@@ -211,16 +342,51 @@ final class Engine {
         }
     }
 
-    /** The unit's facts from Lumen Core (empty facts without a Core: then only builds for every model show). */
+    /**
+     * The unit's facts from Lumen Core (empty facts without a Core: then only builds for every model show, and never a
+     * Core update), with what the image's Core watchdog decided: the Core versions it rolled back here, and whether the
+     * image has it at all (no watchdog, no Core update).
+     */
     private Access.Unit unit() {
+        Set<Long> refused = CoreUpdate.refused(prop(CoreUpdate.PROP_REFUSED));
+        boolean watch = new File(CoreUpdate.WATCH_SCRIPT).isFile();
+        if (!refused.isEmpty()) Log.i(TAG, "Core versions rolled back here: " + refused + " (" + prop(CoreUpdate.PROP_ROLLBACK) + ")");
         Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
         if (!CoreClient.ok(b)) {
             Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
-            return new Access.Unit("", 0, CoreProtocol.API, "");
+            return new Access.Unit("", 0, CoreProtocol.API, "", refused, watch);
         }
         return new Access.Unit(b.getString(CoreProtocol.KEY_MODEL), b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0),
-                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), b.getString(CoreProtocol.KEY_SERIAL_SHA256));
+                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), b.getString(CoreProtocol.KEY_SERIAL_SHA256), refused, watch);
     }
+
+    /** A system property ("" when unreadable): the Store is platform-signed, android.os.SystemProperties is open to it. */
+    static String prop(String key) {
+        try {
+            Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, key, "");
+            return v == null ? "" : v.toString();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "";
+        }
+    }
+
+    /**
+     * The product name and Lumen OS version for the Store's header (Core API level 5 names them; "" before), and
+     * whether Core serves module rows (the rows capability, level 4): only then the pin places are named.
+     */
+    private void about() {
+        Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
+        if (!CoreClient.ok(b)) {
+            coreRows = false;
+            return;
+        }
+        deviceName = nz(b.getString(CoreProtocol.KEY_NAME));
+        osVersion = nz(b.getString(CoreProtocol.KEY_LUMEN));
+        String[] caps = b.getStringArray(CoreProtocol.KEY_CAPABILITIES);
+        coreRows = caps != null && java.util.Arrays.asList(caps).contains(CoreProtocol.CAP_ROWS);
+    }
+
+    private static String nz(String s) { return s == null ? "" : s.trim(); }
 
     private List<Access.Offer> decide(Catalog c) {
         List<Access.Offer> out = new ArrayList<>();
@@ -239,7 +405,7 @@ final class Engine {
             out.add(Access.decide(m, unit, in, moduleKey));
         }
         installedNames = names;
-        return out;
+        return Access.coreFirst(out, unit, stagedCore());
     }
 
     private static Set<String> signers(PackageInfo pi) {
@@ -259,23 +425,52 @@ final class Engine {
         if (b == null) return;
         String pkg = o.module.pkg;
         File apk = new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk");
+        StoreView.Op.Why stage = StoreView.Op.Why.DOWNLOAD;     // where a failure stops (the page says why)
         try {
             ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
             changed();
             String sha = download(b.url, apk, b.size, pkg);
-            PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), PackageManager.GET_SIGNING_CERTIFICATES);
+            stage = StoreView.Op.Why.CHECK;
+            int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_PERMISSIONS;
+            PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags);
             String why = Access.check(o.module, b, sha, apk.length(), pi == null ? null : pi.packageName,
                     pi == null ? -1 : pi.getLongVersionCode(), signers(pi));
+            boolean core = o.module.kind == Catalog.Kind.CORE;
+            if (why == null && core) why = Access.checkCore(b, requested(pi), factoryPermissions(pkg));
             if (why != null) throw new IOException("check failed: " + why);
+            stage = StoreView.Op.Why.INSTALL;
             ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
             changed();
-            Installer.install(app, pkg, apk);
+            if (core) {                       // a persistent system app: Android takes its update only as a staged install
+                prefs.edit().putLong("staging." + pkg, b.versionCode).apply();
+                Installer.stage(app, pkg, apk);
+            } else {
+                Installer.install(app, pkg, apk);
+            }
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "install " + pkg + ": " + e);
-            ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.FAILED, 0));
+            ops.put(pkg, StoreView.Op.failed(stage));
             changed();
         } finally {
             if (!apk.delete() && apk.exists()) Log.w(TAG, "left " + apk);
+        }
+    }
+
+    /** The permissions an APK requests (its uses-permission rows), null when Android could not read it. */
+    private static Set<String> requested(PackageInfo pi) {
+        if (pi == null) return null;
+        Set<String> out = new java.util.TreeSet<>();
+        if (pi.requestedPermissions != null) Collections.addAll(out, pi.requestedPermissions);
+        return out;
+    }
+
+    /** What the image's own Core (the factory copy under the update) requests, null when it cannot be read. */
+    private Set<String> factoryPermissions(String pkg) {
+        try {
+            return requested(app.getPackageManager().getPackageInfo(pkg,
+                    PackageManager.MATCH_FACTORY_ONLY | PackageManager.GET_PERMISSIONS));
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
         }
     }
 

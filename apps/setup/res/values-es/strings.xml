@@ -15,7 +15,6 @@
     <string name="net_subtitle">Elige una red Wi-Fi. También puedes hacerlo más tarde.</string>
     <string name="net_connected">Conectado a %1$s</string>
     <string name="net_change">Cambiar de red</string>
-    <string name="net_ethernet">Ethernet</string>
     <string name="net_scanning">Buscando redes…</string>
     <string name="net_wifi_on">Activando Wi-Fi…</string>
     <string name="net_none_found">No se han encontrado redes</string>

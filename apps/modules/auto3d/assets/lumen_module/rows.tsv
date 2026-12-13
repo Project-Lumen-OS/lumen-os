@@ -1,0 +1,9 @@
+# Auto 3D (apps/modules/auto3d): the module's own row on the Picture page (grammar: apps/core/lumen-module-api
+# ModuleRows; 2026-12-12: auto 3D on every model with 3D hardware as a Store module; installed = on, the user may
+# switch it off, put it on the quick menu or a favourite key; removing the module removes the row, its places and its
+# value). Core binds the module's run service while the row is on and Android is awake.
+row	picture	auto3d	toggle	lumen_auto3d_row
+summary	auto3d	lumen_auto3d_summary
+default	auto3d	on
+pin	auto3d	quick	keys
+run	auto3d

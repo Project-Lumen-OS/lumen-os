@@ -70,6 +70,10 @@ mut no_pending "grep '^set=' \"\$SNAP/carry.conf\" >\"\$STATE/settings.pending\"
 mut copy_kept '  rm -rf "$SNAP"
   result "$1" "$2"' '  result "$1" "$2"'
 mut no_prop 'have setprop && setprop sys.lumen.carry "$1" 2>/dev/null' ':'
+mut no_first_again 'setprop sys.lumen.carry none 2>/dev/null; first; result none no_copy' 'setprop sys.lumen.carry none 2>/dev/null; result none no_copy'
+mut no_first_prop '  [ -n "$l" ] && have setprop && setprop sys.lumen.carry_first "$l" 2>/dev/null' ':'
+mut first_on_import_only '  have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
+  first' '  have setprop && setprop sys.lumen.carry "$1" 2>/dev/null'
 mut overwrite_set '[ -z "$cur" ] || [ "$cur" = null ] || continue' ':'
 mut pending_kept '  rm -f "$p"
   result applied "$n"' '  result applied "$n"'

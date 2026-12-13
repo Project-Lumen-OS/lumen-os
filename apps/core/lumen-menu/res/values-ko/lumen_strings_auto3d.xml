@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">자동 3D</string>
+    <string name="lumen_auto3d_summary">HDMI 소스가 3D를 보내면 3D가 켜지고, 멈추면 꺼집니다. 직접 선택한 3D 모드는 바뀌지 않습니다.</string>
+    <string name="lumen_auto3d_on_sbs">자동 3D: 사이드 바이 사이드</string>
+    <string name="lumen_auto3d_on_tb">자동 3D: 탑 앤 바텀</string>
+    <string name="lumen_auto3d_on_frame_packing">자동 3D: 프레임 패킹</string>
+    <string name="lumen_auto3d_off">자동 3D: 다시 2D</string>
+    <string name="lumen_auto3d_unsupported">자동 3D: 이 프로젝터에는 이 신호에 맞는 3D 모드가 없습니다</string>
+    <string name="lumen_auto3d_refused">자동 3D: 프로젝터가 지금 3D를 켤 수 없습니다</string>
+</resources>

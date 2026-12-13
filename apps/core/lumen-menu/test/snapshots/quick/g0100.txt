@@ -31,7 +31,6 @@ catalogue
     serial.ack_group toggle small/wide/round
     serial.ack_all toggle small/wide/round
     serial.master toggle small/wide/round
-    settings.network_control toggle small/wide/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
     power.on_music toggle small/wide/round

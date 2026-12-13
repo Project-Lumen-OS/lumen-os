@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">自動 3D</string>
+    <string name="lumen_auto3d_summary">HDMI 訊號源傳送 3D 時自動開啟 3D，停止時關閉。您自己選擇的 3D 模式不會被變更。</string>
+    <string name="lumen_auto3d_on_sbs">自動 3D：左右</string>
+    <string name="lumen_auto3d_on_tb">自動 3D：上下</string>
+    <string name="lumen_auto3d_on_frame_packing">自動 3D：畫格封裝</string>
+    <string name="lumen_auto3d_off">自動 3D：已恢復 2D</string>
+    <string name="lumen_auto3d_unsupported">自動 3D：此投影機沒有適合該訊號的 3D 模式</string>
+    <string name="lumen_auto3d_refused">自動 3D：投影機現在無法開啟 3D</string>
+</resources>

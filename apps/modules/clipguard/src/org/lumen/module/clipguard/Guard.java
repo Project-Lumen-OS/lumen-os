@@ -5,9 +5,10 @@
 package org.lumen.module.clipguard;
 
 /**
- * The module's loop without Android: every tick the level of the brightest 0.05 % from Lumen Core, ClipGuard's DBLE
- * model, and DBLE off or back through Core. Off is renewed every tick while wanted (Core keeps it as a lease that ends
- * by itself when the module stops calling); back is sent once when the model lets go, and at {@link #stop}.
+ * The module's loop without Android: every new frame Lumen Core captured (its numbers, never the picture), ClipGuard's
+ * DBLE model and his scene rules, and DBLE off or back through Core. Off is renewed while wanted (Core keeps it as a
+ * lease of this module that ends by itself when the module stops calling); back is sent once when the rules let go, and
+ * at {@link #stop}. It switches DBLE only: the picture itself is the projector's.
  */
 final class Guard {
     enum Mode {
@@ -23,6 +24,22 @@ final class Guard {
         }
     }
 
+    /** One frame Core captured: APL and peak 0..255, the near-white pixels of the area counted, its number and age. */
+    static final class Frame {
+        final int mean, peak, white, area;
+        final long seq;
+        final int ageMs;
+
+        Frame(int mean, int peak, int white, int area, long seq, int ageMs) {
+            this.mean = mean;
+            this.peak = peak;
+            this.white = white;
+            this.area = area;
+            this.seq = seq;
+            this.ageMs = ageMs;
+        }
+    }
+
     /** Lumen Core as the module sees it (CoreLink). */
     interface Core {
         /** The level of the brightest 0.05 % of the latest frame, 0..255; -1 none (no capture, busy, not ready). */
@@ -34,10 +51,10 @@ final class Guard {
         void dbleBack() throws Exception;
 
         /**
-         * The latest captured frame (level 2 Core, frames.stats): {mean (APL), peak (the brightest 0.05 %), its frame
-         * number, its age in ms}, all levels 0..255; null when there is none or Core is level 1 (no per-frame stats).
+         * The first frame Core captured after frame {@code after} (level 2 Core, frames.stats; a Core with the one capture
+         * thread waits for it, an older one answers its latest at once); null when there is none or Core is level 1.
          */
-        default int[] frame() throws Exception { return null; }
+        default Frame frame(long after) throws Exception { return null; }
 
         /** What the vendor's last DBLE call took in ms as Core measured it; -1 unknown. */
         default int dbleMs() throws Exception { return -1; }
@@ -57,21 +74,23 @@ final class Guard {
     /** The user's values ({@link #BACK_FRAMES}, {@link #DARK_BELOW} until set), clamped by {@link #set}. */
     private int backFrames = BACK_FRAMES, darkBelow = DARK_BELOW;
 
-    /** The model's own pace in {@link #tick} (its time constants are per frame at 12 a second, as {@link #step}). */
-    static final long MODEL_MS = 83L;
-    /** While off, the lease is renewed this often (Core's lease is 3 s). */
+    /** The model's time step between two frames is taken as their real distance, within these bounds (s). */
+    static final float DT_MIN = 0.01f, DT_MAX = 0.25f;
+    /** While off, the lease is renewed this often (Core's lease is 3 s); a busy answer is asked again after this. */
     static final long RENEW_MS = 1000L;
-    /** No new frame for this long: the scene rules let go. */
+    /** No new frame for this long: the rules let go. */
     static final long NO_FRAME_MS = 1000L;
 
     private final Core core;
     private final DbleModel model;
     private final SceneRules scene;
-    private boolean off;
+    private boolean off, fresh;
     private int misses;
-    private long seq = -1, frameAt = Long.MIN_VALUE, modelAt = Long.MIN_VALUE, renewAt;
+    private long seq = -1, frameAt = Long.MIN_VALUE, renewAt, busyUntil = Long.MIN_VALUE;
+    private Frame last;
     private boolean sceneWant, modelWant;
     private long reactMs = -1;
+    private final float dt0;
 
     Guard(Core core, boolean lowDble, float dt) { this(core, lowDble, dt, new SceneRules()); }
 
@@ -79,53 +98,70 @@ final class Guard {
         this.core = core;
         this.model = new DbleModel(lowDble, dt);
         this.scene = scene;
+        this.dt0 = dt;
     }
 
     /**
-     * One tick of the per-frame loop at {@code now} ms (the scene rules on: called about every 16 ms): a new frame from
-     * Core goes through the scene rules at once, the model in MODE steps at its own pace ({@link #MODEL_MS}); DBLE off
-     * while either wants it (the lease renewed every {@link #RENEW_MS}), back once neither does. True while off.
+     * The signal's refresh now (Hz, 0 unknown), read again every second: the cut windows count frames of THIS signal (a
+     * 24p film after the menu's 60 Hz: 32 frames = 1.33 s, not 0.53 s).
+     */
+    void signal(float hz) { scene.frameMs = SceneRules.frameMs(hz); }
+
+    /** The projector's DBLE strength from Core ("low", "high", "" unknown: High, his first measured mode). */
+    void strength(String level) { model.low("low".equals(level)); }
+
+    boolean lowDble() { return model.low(); }
+
+    /**
+     * One pass of the per-frame loop at {@code now} ms: the first frame Core captured after the last one (Core waits for
+     * it) goes through the scene rules and, in MODE, the model at the frame's real time step; DBLE off while either
+     * wants it (the lease renewed every {@link #RENEW_MS}), back once neither does. True while off.
      */
     boolean tick(Mode mode, long now) throws Exception {
         if (mode == Mode.OFF && !scene.any()) {
             stop();
             return false;
         }
-        int[] f = scene.any() ? core.frame() : null;
-        boolean fresh = false;
-        if (f != null && f[2] != seq) {
-            seq = f[2];
-            frameAt = now - f[3];
-            sceneWant = scene.frame(f[0], f[1], frameAt);
-            fresh = true;
+        Frame f = core.frame(seq);
+        fresh = f != null && f.seq != seq;
+        if (fresh) {
+            long at = now - f.ageMs;
+            if (last != null && frameAt != Long.MIN_VALUE) {
+                model.dt(Math.max(DT_MIN, Math.min(DT_MAX, (at - frameAt) / 1000f)));
+            }
+            seq = f.seq;
+            frameAt = at;
+            last = f;
+            sceneWant = scene.any() && scene.frame(f.mean, f.peak, frameAt);
+            if (mode != Mode.OFF) {
+                float p = model.level(f.peak, f.white, f.area);
+                modelWant = mode == Mode.CUT ? model.cut(p, backS()) : model.dark(p, darkLine());
+            }
         } else if (frameAt != Long.MIN_VALUE && now - frameAt > NO_FRAME_MS) {
             sceneWant = false;
-        }
-        if (mode != Mode.OFF && now - modelAt >= MODEL_MS) {
-            modelAt = now;
-            int lv = f != null ? f[1] : core.level();
-            if (lv >= 0) {
-                float p = Math.min(255, lv) / 255f;
-                modelWant = mode == Mode.CUT ? model.cut(p, backS()) : model.dark(p, darkLine());
-            } else {
-                modelWant = false;
-            }
-        } else if (mode == Mode.OFF) {
             modelWant = false;
+            last = null;
         }
+        if (mode == Mode.OFF) modelWant = false;
+        if (!scene.any()) sceneWant = false;
         boolean want = sceneWant || modelWant;
         if (want) {
-            if (!off || now - renewAt >= RENEW_MS) {
+            if ((!off && now >= busyUntil) || (off && now - renewAt >= RENEW_MS)) {
                 boolean was = off;
                 off = core.dbleOff();
                 renewAt = now;
+                busyUntil = off ? Long.MIN_VALUE : now + RENEW_MS;    // busy: another option holds DBLE, ask later
                 if (off && !was && fresh && scene.cut()) reactMs = now - frameAt;
             }
-        } else if (off) {
-            stop();
+        } else {
+            busyUntil = Long.MIN_VALUE;
+            if (off) stop();
         }
         return off;
     }
+
+    /** The last {@link #tick} got a new frame (else the caller waits a little before the next). */
+    boolean fresh() { return fresh; }
 
     /** The user's "DBLE back on after" (frames) and "Dark scene below" (0..255), each clamped to his range. */
     void set(int backFrames, int darkBelow) {
@@ -142,12 +178,13 @@ final class Guard {
     /** Ms from the cut frame's capture to DBLE off sent, for the last cut that took DBLE off; -1 none yet. */
     long reactMs() { return reactMs; }
 
-    /** One tick in mode MODE; true while DBLE is off by this module. */
+    /** One tick in mode MODE on a level 1 Core (no frames, the level alone, 12 a second); true while off. */
     boolean step(Mode mode) throws Exception {
         if (mode == Mode.OFF) {
             stop();
             return false;
         }
+        model.dt(dt0);
         int lv = core.level();
         if (lv < 0) {                                       // no frame: after a second of none, DBLE back
             if (++misses >= 12 && off) stop();

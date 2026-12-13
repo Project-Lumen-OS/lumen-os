@@ -679,8 +679,12 @@ def check_xml(root, otaimg):
         err("sysconfig-nogms.xml: package states %s" % sorted(stn))
     if con != {x for x in co if x[0] == LP} or len(con) != 3:
         err("sysconfig-nogms.xml: component overrides %s" % sorted(con))
-    if {c.tag for c in rn} != {"initial-package-state", "component-override"}:
+    if {c.tag for c in rn} != {"initial-package-state", "component-override", "whitelisted-staged-installer"}:
         err("sysconfig-nogms.xml: elements %s" % sorted({c.tag for c in rn}))
+    # Lumen Store stages Lumen Core's update (a persistent system app: a staged install only), in both editions
+    for name, x in (("sysconfig-nogms.xml", rn), ("z9x-sysconfig.xml", r)):
+        if [e.get("package") for e in x.findall("whitelisted-staged-installer")] != ["org.lumen.store"]:
+            err("%s: the staged installer is not org.lumen.store alone" % name)
     bad = [v for e in rn.iter() for v in e.attrib.values() if "google" in v.lower() or "vending" in v]
     if bad:
         err("Google names in sysconfig-nogms.xml: %s" % bad)

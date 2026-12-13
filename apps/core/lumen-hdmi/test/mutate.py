@@ -27,6 +27,7 @@ IS = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/InactiveSleep.java'
 STC = 'apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java'
 SB = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/SwitchBlank.java'
 AR = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/AreaReset.java'
+EB = 'apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidBridge.java'
 
 MUTANTS = [
     # name, file, old (once in the file), new
@@ -274,6 +275,20 @@ MUTANTS = [
     ('inactive: asleep counts', IS, 'if (!on || !awake) {', 'if (!on) {'),
     ('inactive: the switch ignored', IS, 'if (!on || !awake) {', 'if (!awake) {'),
     ('inactive: sleeps on every read after', IS, '        target = -1;\n        return true;', '        return true;'),
+    # the app's side of the image's EDID bridge (EdidBridgeTest, LR-DSYG5C): never asked on the main thread or without
+    # the bridge, given up early when init never started it, the full wait only for a started bridge
+    ('bridge: asked on the main thread', EB, 'if (Looper.myLooper() == Looper.getMainLooper()) {', 'if (false) {'),
+    ('bridge: asked without the bridge', EB, 'if (present()) return true;', 'if (true) return true;'),
+    ('bridge: bind writes the inbox without the bridge', EB, '        if (!usable("bind")) return false;\n', ''),
+    ('bridge: a bridge never started waits the full time', EB, 'if (!started && waited >= START_MS) {', 'if (false) {'),
+    ('bridge: init state not read', EB, 'if (!SystemProperties.get(PROP_SVC, "").isEmpty()) return true;', ''),
+    ('bridge: any log line counts as started', EB, '.contains(" " + token + ": ");', '.contains(": ");'),
+    ('bridge: the log never counts', EB, '.contains(" " + token + ": ");', '.contains("\\u0000");'),
+    ('bridge: no timeout for a started bridge', EB, 'if (waited >= TIMEOUT_MS) {', 'if (waited >= 4 * TIMEOUT_MS) {'),
+    ('bridge: a refusal counts as ok', EB, 'return status.equals(OK) || status.startsWith(OK + " ") ? status : null;',
+     'return status.startsWith(OK) ? status : null;'),
+    ('bridge: was not read', EB, 'return r != null && r.endsWith(" " + WAS);', 'return r != null;'),
+    ('bridge: an oversized stock file read', EB, 'if (!f.isFile() || f.length() > MAX_BYTES) continue;', 'if (!f.isFile()) continue;'),
 ]
 
 COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar', 'apps/core/lumen-testkit/javac_cache.sh'] + [

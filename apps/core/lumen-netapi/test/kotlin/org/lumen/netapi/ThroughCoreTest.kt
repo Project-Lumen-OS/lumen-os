@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.netapi
+
+import com.google.common.truth.Truth.assertThat
+import java.security.SecureRandom
+import org.junit.jupiter.api.Test
+import org.lumen.core.ControlCap
+import org.lumen.core.CoreCalls
+import org.lumen.moduleapi.CoreProtocol
+import org.lumen.moduleapi.CorePort
+
+/**
+ * The network API in its own app (apps/modules/netapi) answers exactly as it did inside the projector app: every
+ * operation of the router through CoreProjector -> Lumen Core (CoreCalls with its capability control, the projector
+ * app's side) -> the same menu engine gives the same status, the same body and the same calls on the projector as the
+ * router on the engine itself. The port keeps only what a Bundle carries across the provider (lumen-core Bundles).
+ */
+class ThroughCoreTest {
+    private class Side(val p: FakeProjector, projector: (FakeProjector) -> Projector) {
+        private val store = object : Pairing.Store {
+            val m = HashMap<String, String>()
+            override fun get(key: String): String? = m[key]
+            override fun put(key: String, value: String) { m[key] = value }
+        }
+        private val pairing = Pairing(store, SecureRandom(), { 0L })
+        val router = Router(projector(p), pairing) { null }
+        val token: String = pairing.pair(pairing.pin(), "test").token
+
+        fun call(method: String, path: String, body: String?): Http.Response {
+            val h = linkedMapOf("authorization" to "Bearer $token")
+            if (body != null) h["content-type"] = "application/json"
+            return router.handle(Http.Request(method, path, h, body ?: ""))
+        }
+    }
+
+    /** What a Bundle carries (lumen-core Bundles.toMap / fromMap): anything else is dropped on the way. */
+    private fun bundled(m: Map<String, Any?>): MutableMap<String, Any> {
+        val out = HashMap<String, Any>()
+        for ((k, v) in m) {
+            if (v is String || v is Boolean || v is Int || v is Long || v is Array<*> && v.isArrayOf<String>() || v is IntArray) {
+                out[k] = v!!
+            }
+        }
+        return out
+    }
+
+    private fun fake() = FakeProjector().apply {
+        lens = Projector.LensMemory(listOf(Projector.LensSlot(1, "Scope"), Projector.LensSlot(3, "Flat")), 3, false)
+        motors = linkedSetOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT)
+    }
+
+    private fun throughCore(p: FakeProjector): Projector {
+        val caps = linkedMapOf<String, CoreCalls.Capability>(CoreProtocol.CAP_CONTROL to ControlCap { p })
+        val core = CoreCalls({ p }, { "" }, { 0L }, caps)
+        val app = CoreCalls.Caller(false, true, "netapi", 10123, Projector.MODULE)
+        val port = CorePort { op, args -> bundled(core.call(app, op, bundled(args))) }
+        return CoreProjector(port)
+    }
+
+    private val requests = listOf(
+        "GET /v1/info" to null, "GET /v1/capabilities" to null, "GET /v1/state" to null, "GET /v1/power" to null,
+        "PUT /v1/power" to "{\"power\":\"standby\"}", "POST /v1/power/standby" to null, "GET /v1/input" to null,
+        "PUT /v1/input" to "{\"input\":\"hdmi2\"}", "POST /v1/input/home" to null, "GET /v1/volume" to null,
+        "PUT /v1/volume" to "{\"level\":7}", "POST /v1/volume/up" to null, "POST /v1/volume/mute" to null,
+        "POST /v1/key" to "{\"key\":\"ok\"}", "POST /v1/key" to "{\"key\":\"left\",\"action\":\"down\"}",
+        "GET /v1/settings" to null, "GET /v1/settings/picture.mode" to null,
+        "PUT /v1/settings/picture.mode" to "{\"value\":\"cinema\"}", "GET /v1/picture/mute" to null,
+        "PUT /v1/picture/mute" to "{\"mute\":true}", "POST /v1/picture/mute/off" to null, "POST /v1/focus/auto" to null,
+        "GET /v1/picture/mode" to null, "PUT /v1/picture/mode" to "{\"mode\":\"game\"}", "POST /v1/picture/mode/cinema" to null,
+        "GET /v1/iris" to null, "PUT /v1/iris" to "{\"iris\":\"f4\"}", "POST /v1/iris/f5_5" to null, "GET /v1/light" to null,
+        "PUT /v1/light" to "{\"light\":5}", "POST /v1/light/9" to null, "POST /v1/keystone/auto" to null,
+        "POST /v1/focus/manual" to null, "POST /v1/lens/zoom" to "{\"key\":\"right\"}", "POST /v1/lens/shift" to null,
+        "POST /v1/keystone/manual" to null, "GET /v1/lens/memory" to null, "POST /v1/lens/memory/1/recall" to null,
+        "POST /v1/lens/memory/7/recall" to null, "POST /v1/focus/near" to "{\"steps\":3}", "POST /v1/focus/far" to null,
+        "POST /v1/lens/zoom/bigger" to null, "POST /v1/lens/zoom/smaller" to null, "POST /v1/lens/shift/up" to null,
+        "POST /v1/lens/shift/down" to null, "POST /v1/lens/shift/left" to null, "POST /v1/lens/shift/right" to null,
+        "POST /v1/actions/keystone.ak_now" to null, "POST /v1/screens/zoom" to null, "GET /v1/settings/nope" to null,
+    )
+
+    private fun compare(setup: FakeProjector.() -> Unit) {
+        for ((req, body) in requests) {
+            val (method, path) = req.split(" ", limit = 2)
+            val direct = Side(fake().apply(setup)) { it }
+            val viaCore = Side(fake().apply(setup)) { throughCore(it) }
+            val a = direct.call(method, path, body)
+            val b = viaCore.call(method, path, body)
+            assertThat("$req ${b.status} ${b.body}").isEqualTo("$req ${a.status} ${a.body}")
+            assertThat(viaCore.p.calls).isEqualTo(direct.p.calls)
+        }
+    }
+
+    @Test fun everyOperationAnswersTheSameThroughCore() = compare {}
+
+    @Test fun refusalsAndFailuresTooThroughCore() {
+        compare { outcome = Projector.Outcome.refused("lumen_n_3d_on") }
+        compare { outcome = Projector.Outcome.TIMEOUT }
+        compare { outcome = Projector.Outcome.NOT_READY }
+        compare { outcome = Projector.Outcome.FAILED; keyOk = false; volumeOk = false }
+    }
+
+    @Test fun unknownStatesThroughCore() {
+        compare { picture = null; mute = null; current = null; on = false; lensReadable = false; busy = "screen_open" }
+        compare { stock = true }
+    }
+
+    @Test fun aModuleSignedCallerIsDeniedTheRemote() {
+        val p = fake()
+        val core = CoreCalls({ p }, { "" }, { 0L }, linkedMapOf<String, CoreCalls.Capability>(CoreProtocol.CAP_CONTROL to ControlCap { p }))
+        val module = CoreCalls.Caller(true, false, "module", 10200, "org.lumen.module.x")
+        val r = core.call(module, "control.key", hashMapOf<String, Any>(CoreProtocol.KEY_ID to "ok", CoreProtocol.KEY_VALUE to "click"))
+        assertThat(r[CoreProtocol.KEY_OK]).isEqualTo(false)
+        assertThat(r[CoreProtocol.KEY_ERROR]).isEqualTo(CoreProtocol.ERR_DENIED)
+        assertThat(p.calls).isEmpty()
+    }
+
+    @Test fun aCoreThatIsNotThereIsAProjectorNotReady() {
+        val gone = CoreProjector { _, _ -> hashMapOf(CoreProtocol.KEY_OK to false, CoreProtocol.KEY_ERROR to CoreProtocol.ERR_NOT_READY) }
+        assertThat(gone.features()).isEmpty()
+        assertThat(gone.read()).isEmpty()
+        assertThat(gone.set("eye", "on").kind).isEqualTo(Projector.Outcome.Kind.NOT_READY)
+        assertThat(gone.awake()).isFalse()
+        assertThat(gone.muted()).isNull()
+        assertThat(gone.pictureOff()).isNull()
+        assertThat(gone.input()).isNull()
+        assertThat(gone.inputs()).isEmpty()
+        assertThat(gone.volume()).isEqualTo(intArrayOf(0, 0))
+        assertThat(gone.lensBusy()).isEqualTo(CoreProtocol.ERR_NOT_READY)
+        assertThat(gone.hasLensMemory()).isFalse()
+        assertThat(gone.lensMemory()).isNull()
+        assertThat(gone.lensMotors()).isEmpty()
+        assertThat(gone.key("ok", "click")).isFalse()
+    }
+
+    @Test fun featuresAreAskedOnceWhenCoreAnswered() {
+        var asked = 0
+        val core = CorePort { op, _ ->
+            val m = HashMap<String, Any>()
+            m[CoreProtocol.KEY_OK] = op == CoreProtocol.OP_FEATURES
+            if (op == CoreProtocol.OP_FEATURES) {
+                asked++
+                m[CoreProtocol.KEY_IDS] = arrayOf("eye")
+                m[CoreProtocol.KEY_KINDS] = arrayOf("toggle")
+                m[CoreProtocol.KEY_OPTIONS] = arrayOf("")
+                m[CoreProtocol.KEY_MIN] = intArrayOf(0)
+                m[CoreProtocol.KEY_MAX] = intArrayOf(0)
+            }
+            m
+        }
+        val c = CoreProjector(core)
+        assertThat(c.features().map { it.id }).containsExactly("eye")
+        assertThat(c.features()).hasSize(1)
+        assertThat(asked).isEqualTo(1)
+    }
+
+    // ---------------------------------------------------------------- the app's own state in Core
+
+    /** A store in Core for the app (lumen-core ModuleSettings and rows.value in miniature). */
+    private class AppStore : CorePort {
+        val settings = linkedMapOf<String, String>()
+        var row: String? = "on"
+        val ops = mutableListOf<String>()
+        override fun call(op: String, args: MutableMap<String, Any>): MutableMap<String, Any> {
+            ops += op
+            val key = args[CoreProtocol.KEY_KEY] as String?
+            val r = HashMap<String, Any>()
+            r[CoreProtocol.KEY_OK] = true
+            when (op) {
+                "settings.get" -> settings[key]?.let { r[CoreProtocol.KEY_VALUE] = it }
+                "settings.put" -> settings[key!!] = args[CoreProtocol.KEY_VALUE] as String
+                "settings.remove" -> settings.remove(key)
+                "rows.value" -> {
+                    if (args[CoreProtocol.KEY_ID] != Projector.ROW) r[CoreProtocol.KEY_OK] = false
+                    row?.let { r[CoreProtocol.KEY_VALUE] = it } ?: run { r[CoreProtocol.KEY_OK] = false }
+                }
+                else -> r[CoreProtocol.KEY_OK] = false
+            }
+            return r
+        }
+    }
+
+    @Test fun theHandOverIsTakenOnceAndRemoved() {
+        val s = AppStore()
+        assertThat(CoreProjector.takeHandover(s)).isNull()
+        s.settings[Projector.HANDOVER_PIN] = "123456"
+        s.settings[Projector.HANDOVER_CLIENTS] = "h|name|1"
+        assertThat(CoreProjector.takeHandover(s)).asList().containsExactly("123456", "h|name|1").inOrder()
+        assertThat(s.settings).isEmpty()
+        assertThat(CoreProjector.takeHandover(s)).isNull()
+        s.settings[Projector.HANDOVER_CLIENTS] = "h|name|1"
+        assertThat(CoreProjector.takeHandover(s)).asList().containsExactly(null, "h|name|1").inOrder()
+    }
+
+    @Test fun onlyTheRowTurnedOffForgetsTheClients() {
+        val s = AppStore()
+        assertThat(CoreProjector.rowOn(s)).isTrue()
+        s.row = "off"
+        assertThat(CoreProjector.rowOn(s)).isFalse()
+        s.row = null                                       // Core does not answer: forget nothing
+        assertThat(CoreProjector.rowOn(s)).isTrue()
+    }
+
+    @Test fun theLineUnderTheRowIsTheAppsWhileItRuns() {
+        val s = AppStore()
+        CoreProjector.note(s, "Pairing code 123456. Address 192.0.2.9")
+        assertThat(s.settings).containsExactly(CoreProtocol.noteKey(Projector.ROW), "Pairing code 123456. Address 192.0.2.9")
+        CoreProjector.note(s, null)
+        assertThat(s.settings).isEmpty()
+        assertThat(CoreProtocol.noteKey(Projector.ROW)).isEqualTo("note.network_control")
+    }
+
+    @Test fun theAppKeepsThePairingUnderTheNamesTheProjectorAppUsed() {
+        // the hand-over carries the projector app's own preference values into the app's pairing as they are
+        assertThat(Pairing.KEY_PIN).isEqualTo(Projector.OLD_PIN)
+        assertThat(Pairing.KEY_CLIENTS).isEqualTo(Projector.OLD_CLIENTS)
+    }
+}

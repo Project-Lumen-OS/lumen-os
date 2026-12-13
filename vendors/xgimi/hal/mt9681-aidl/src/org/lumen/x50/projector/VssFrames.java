@@ -8,6 +8,7 @@ import android.util.Log;
 import org.lumen.aipq.BlackFrame;
 import org.lumen.aipq.FrameStats;
 import org.lumen.aipq.VssWire;
+import org.lumen.projector.frames.FrameHub;
 
 import java.io.FileInputStream;
 import java.nio.ByteOrder;
@@ -24,27 +25,32 @@ import java.nio.channels.FileChannel;
  * map. A closed guard, a refusal (secure video) or an error is a failed capture, which never switches the light off.
  * Nothing is saved: each frame is reduced to one number in memory.
  *
+ * <p>The format: the one MediaTek's own client asks for its RGBA8888 (VssWire.REQUEST, R, G, B, A in memory), read
+ * through VssWire's layout of it (or of another format the reply names). At a session's first frame and every
+ * {@link #PROBE_MS} after it one log line says what the capture really delivers (VssWire.probe: the formats, the
+ * centre pixel's bytes, each byte's range), so a report from any unit shows the format.
+ *
  * <p>One capture for every module: only one instance holds a VSS session at a time
- * ({@link #open} refuses while another one has it), and while a module wants frame stats each captured frame also gives
- * its {@link FrameStats} ({@link #wantStats}, {@link #lastStats}) from the same buffer.
+ * ({@link #open} refuses while another one has it), driven by Lumen Core's one capture thread (FrameHub); each frame is
+ * reduced in ONE pass over the buffer to what the modules asked for (FrameStats.scan: stats and lit pixels, asked format
+ * only; another format the reply names gives its lit pixels through VssWire's layout, no stats).
  */
-final class VssFrames implements X50ModuleCaps.Capture {
+final class VssFrames implements FrameHub.Capture {
     private static final String TAG = "LumenBlackFrame";
+    /** One probe line of the captured format at a session's first frame and then this often (the module's stats). */
+    static final long PROBE_MS = 30_000L;
 
     private final BlackFrame.Tuning t;
     private final int allow;
     private final CaptureHal hal;
     private boolean session;
-    private int handle, size, lastRet = Integer.MIN_VALUE;
+    private int handle, size, lastRet = Integer.MIN_VALUE, lastNamed = Integer.MIN_VALUE;
+    private long probeAt = -1;
     private HardwareBuffer buffer;
     private ParcelFileDescriptor[] fds;
     private MappedByteBuffer map;
     /** The instance that holds the one VSS session of this app, null when none. */
     private static VssFrames sOwner;
-    /** Frame stats wanted (Dynamic laser): the bar luma and the subtitle band, -1 = not wanted. */
-    private static volatile int sBar = -1, sSub;
-    private static volatile FrameStats sStats;
-    private static volatile long sStatsAt = -1;
 
     /** The frame source over the family's HAL client. */
     VssFrames(BlackFrame.Tuning t) {
@@ -81,8 +87,10 @@ final class VssFrames implements X50ModuleCaps.Capture {
             return false;
         }
         lastRet = Integer.MIN_VALUE;
-        Log.i(TAG, "capture session " + handle + ": " + t.width + "x" + t.height + " RGBA, point " + t.point + ", buffer "
-                + size + " bytes");
+        lastNamed = Integer.MIN_VALUE;
+        probeAt = -1;
+        Log.i(TAG, "capture session " + handle + ": " + t.width + "x" + t.height + " format " + VssWire.REQUEST + " ("
+                + VssWire.asked().name() + "), point " + t.point + ", buffer " + size + " bytes");
         return true;
     }
 
@@ -123,29 +131,44 @@ final class VssFrames implements X50ModuleCaps.Capture {
         }
     }
 
-    /** One frame with the tuning's black level (host tests, the default). */
-    int next() throws Exception { return next(t.level.black, t.level.noiseMax, allow); }
+    /** One frame's lit pixels with the tuning's black level (host tests, the default); negative when it failed. */
+    int next() throws Exception {
+        FrameHub.Shot shot = next(-1, 0, t.level.black, t.level.noiseMax, allow);
+        return shot == null ? -1 : shot.lit;
+    }
 
     @Override public int width() { return t.width; }
 
     @Override public int height() { return t.height; }
 
-    @Override public int next(int black, int noiseMax, int allowance) throws Exception {
-        if (!session || map == null) return -1;
+    @Override public FrameHub.Shot next(int bar, int subtitle, int black, int noiseMax, int allowance) throws Exception {
+        if (!session || map == null) return null;
         int[] r = hal.vssCapture(handle, t.point, t.width, t.height, fds[0], size);
         int ret = r == null ? -1 : r[0];
         if (ret != VssWire.OK) {
             if (ret != lastRet) Log.i(TAG, "captureOneSync " + ret + (ret == VssWire.SECURE_VIDEO ? " (secure video)" : ""));
             lastRet = ret;
-            return -1;
+            return null;
         }
         lastRet = ret;
-        int bar = sBar;
-        if (bar >= 0) {
-            sStats = FrameStats.of(map, t.width, t.height, t.width * 4, bar, sSub);
-            sStatsAt = android.os.SystemClock.uptimeMillis();
+        VssWire.Layout l = VssWire.read(VssWire.REQUEST, r);
+        int named = r.length > 3 ? r[3] : -1;
+        if (named != lastNamed && l.format != VssWire.REQUEST) {
+            Log.i(TAG, "the capture names format " + named + ": read as " + l.name());
         }
-        return VssWire.lit(map, t.width, t.height, t.width * 4, black, noiseMax, allowance);
+        lastNamed = named;
+        int pitch = t.width * l.bpp;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (probeAt < 0 || now - probeAt >= PROBE_MS) {
+            probeAt = now;
+            Log.i(TAG, "capture probe: " + VssWire.probe(map, t.width, t.height, pitch, l, VssWire.REQUEST, named));
+        }
+        if (l.format == VssWire.REQUEST) {                  // one pass: the stats and the lit pixels together
+            FrameStats s = FrameStats.scan(map, t.width, t.height, pitch, bar, subtitle, black, noiseMax, allowance);
+            return new FrameHub.Shot(bar >= 0 ? s : null, s.lit);
+        }
+        return new FrameHub.Shot(null, black >= 0
+                ? VssWire.lit(map, t.width, t.height, pitch, l, black, noiseMax, allowance) : FrameStats.NO_LIT);
     }
 
     @Override public void close() {
@@ -177,23 +200,5 @@ final class VssFrames implements X50ModuleCaps.Capture {
         synchronized (VssFrames.class) {
             if (sOwner == this) sOwner = null;
         }
-    }
-
-    @Override public void wantStats(int bar, int subtitle) { want(bar, subtitle); }
-
-    @Override public FrameStats lastStats(long now, long maxAgeMs) { return last(now, maxAgeMs); }
-
-    /** A module wants the stats of each frame ({@code bar} &lt; 0: no more). */
-    static void want(int bar, int subtitle) {
-        sSub = subtitle;
-        sBar = bar;
-        if (bar < 0) sStats = null;
-    }
-
-    /** The stats of the last captured frame when it is at most {@code maxAgeMs} old, else null. */
-    static FrameStats last(long now, long maxAgeMs) {
-        FrameStats s = sStats;
-        long at = sStatsAt;
-        return s != null && at >= 0 && now - at <= maxAgeMs ? s : null;
     }
 }

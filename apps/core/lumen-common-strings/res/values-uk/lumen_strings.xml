@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">Динамічний контраст</string>
     <string name="lumen_enhanced_hdmi_2_0">Покращений (HDMI 2.0)</string>
     <string name="lumen_equalizer">Еквалайзер</string>
+    <string name="lumen_ethernet">Ethernet</string>
     <string name="lumen_eye_protection">Захист очей</string>
     <string name="lumen_eye_protection_2">Захист очей</string>
     <string name="lumen_fine_corner_adjustment">Точне налаштування кутів</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">Без втрати чіткості</string>
     <string name="lumen_digital_shift">Цифровий зсув</string>
     <string name="lumen_test_chart">Тестова таблиця</string>
+    <string name="lumen_restore_without_autofocus_off">Відновлювати без автофокуса: вимк.</string>
+    <string name="lumen_restore_without_autofocus_on">Відновлювати без автофокуса: увімк.</string>
+    <string name="lumen_save_this_position_again_on">Спершу збережіть це положення знову на цій сторінці</string>
+    <string name="lumen_gear_key_fine_steps">Кнопка-шестірня: точні кроки</string>
+    <string name="lumen_fine_steps_gear_key_normal">Точні кроки · Кнопка-шестірня: звичайні кроки</string>
 </resources>

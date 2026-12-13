@@ -17,6 +17,11 @@
     <initial-package-state package="org.lumen.updater" stopped="false" />
     <initial-package-state package="org.lumen.miracast" stopped="false" />
 
+    <!-- Lumen Store may stage installs (PackageInstallerService: a staged session needs its installer listed here):
+         Lumen Core is a persistent system app, and Android 14 takes its update only as a staged install applied at the
+         next restart (apps/store Installer.stage; the image's lumen_core_watch takes a bad one back). -->
+    <whitelisted-staged-installer package="org.lumen.store" />
+
     <!-- LineageOS anonymous statistics: LineageSetupWizard (removed, our first-run replaces it) held the
          only consent screen ("Help improve LineageOS"), while the base's LineageSettingsProvider RRO
          turns def_stats_collection on. Without these overrides LineageParts' BOOT_COMPLETED receiver

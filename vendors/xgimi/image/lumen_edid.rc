@@ -8,7 +8,9 @@
 # inputs' EDID files to say LPCM 5.1 / 7.1: org.lumen.projector (system uid) writes checked copies to
 # /dev/lumen_edid/new and sets sys.lumen.edid.req to "VERB-token"; this oneshot copies the stock files out (stock),
 # binds the copies read-only from a tmpfs over the vendor files (bind) or takes every bind away (unbind), and answers
-# in sys.lumen.edid.done. The vendor partition is never written; a reboot drops every bind.
+# in sys.lumen.edid.done. The vendor partition is never written; a reboot drops every bind. A request that comes while
+# the oneshot runs is served by the running script before it exits (init does not start a running oneshot twice). The
+# script keeps its own log in /dev/lumen_edid/log.txt (root:system 0640), which the problem report carries.
 # Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_hdmirx, lumen_wbtable); sys.lumen.* is
 # system_prop; the image runs permissive.
 

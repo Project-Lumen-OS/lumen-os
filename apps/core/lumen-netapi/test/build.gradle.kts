@@ -13,14 +13,20 @@ plugins {
 
 val src = lumen.moduleDir.resolve("src")
 val control = lumen.core("lumen-control").resolve("src")
+val api = lumen.core("lumen-module-api").resolve("src")
+val core = lumen.core("lumen-core").resolve("src")
 
-// the plain classes: the API (no android/) and the parts of the command core it uses
+// the plain classes: the API (no android/), the parts of the command core it uses, the module side of Lumen Core it
+// talks through, and Core's own answer of it (CoreCalls, ControlCap) for the end-to-end test ThroughCoreTest (the API
+// in its own app, apps/modules/netapi, answers as the engine itself)
 sourceSets.main {
     java {
-        srcDirs(src, control)
+        srcDirs(src, control, api, core)
         include("org/lumen/netapi/*.java")
         include("org/lumen/control/KeyAction.java", "org/lumen/control/RemoteKey.java",
             "org/lumen/control/vcontrol/Json.java", "org/lumen/control/utils/LanAddress.java")
+        include("org/lumen/moduleapi/CoreProtocol.java", "org/lumen/moduleapi/CorePort.java")
+        include("org/lumen/core/CoreCalls.java", "org/lumen/core/ControlCap.java")
     }
 }
 

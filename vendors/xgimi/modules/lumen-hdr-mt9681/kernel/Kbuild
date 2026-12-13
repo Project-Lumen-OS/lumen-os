@@ -1,2 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0
+# Lumen HDR. Default: the client of the Lumen kernel hub (lumen_hdr_main.c; tools/build_client.sh builds it with the
+# hub's build.sh against the hub's lumen_port.h and Module.symvers). LH_LEGACY=1: the self-contained module of images
+# without Lumen Core's kernel module loader (legacy/: the source of ../assets/lumen_hdr/lumen_hdr_k5.15.192.ko).
 obj-m := lumen_hdr.o
-lumen_hdr-y := lumen_hdr_main.o lumen_hdr_curve.o lumen_hdr_pq.o
+ifeq ($(LH_LEGACY),1)
+ccflags-y += -I$(src)
+lumen_hdr-y := legacy/lumen_hdr_main.o lumen_hdr_curve.o legacy/lumen_hdr_pq.o
+else
+lumen_hdr-y := lumen_hdr_main.o lumen_hdr_curve.o
+endif

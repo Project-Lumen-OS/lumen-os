@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">다이내믹 명암비</string>
     <string name="lumen_enhanced_hdmi_2_0">향상 (HDMI 2.0)</string>
     <string name="lumen_equalizer">이퀄라이저</string>
+    <string name="lumen_ethernet">이더넷</string>
     <string name="lumen_eye_protection">눈 보호</string>
     <string name="lumen_eye_protection_2">눈 보호</string>
     <string name="lumen_fine_corner_adjustment">모서리 미세 조정</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">선명도 손실 없음</string>
     <string name="lumen_digital_shift">디지털 이동</string>
     <string name="lumen_test_chart">테스트 차트</string>
+    <string name="lumen_restore_without_autofocus_off">자동 초점 없이 복원: 끄기</string>
+    <string name="lumen_restore_without_autofocus_on">자동 초점 없이 복원: 켜기</string>
+    <string name="lumen_save_this_position_again_on">먼저 이 페이지에서 이 위치를 다시 저장하세요</string>
+    <string name="lumen_gear_key_fine_steps">톱니바퀴 키: 미세 단위</string>
+    <string name="lumen_fine_steps_gear_key_normal">미세 단위 · 톱니바퀴 키: 일반 단위</string>
 </resources>

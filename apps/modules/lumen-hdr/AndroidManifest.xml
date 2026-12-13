@@ -3,23 +3,27 @@
   SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
   Lumen HDR (org.lumen.module.hdr, apps/modules/lumen-hdr): Lumen's own HDR10 tone curve, a free Lumen Store module
   (level optional, off until the user switches it on). Its row on the Picture page opens its one screen. The curve is a
-  kernel module, so it needs root once per power-on: the module is its own adb client of the unit's adbd on
-  127.0.0.1:5555 (network debugging + Rooted debugging, allowed on the screen once), starts a guard in memory
-  (/dev/lhdr) and gives adbd back without root. No image hook and no system rights: a system app may not load a kernel
-  module. Off, a restart or removing the module = the stock picture.
+  kernel module: on an image whose Lumen Core has the capability kmod (Core API 7), Core loads it (a client of the
+  Lumen kernel hub) through the image's root loader and again after every power-on until Off; on an older image the
+  module is its own adb client of the unit's adbd on 127.0.0.1:5555 (network debugging + Rooted debugging, allowed on
+  the screen once), starts a guard in memory (/dev/lhdr) and gives adbd back without root (LoadPath decides). Off or
+  removing the module = the stock picture.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.hdr"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 
-    <!-- the unit's own adbd on 127.0.0.1:5555 -->
+    <!-- the legacy path: the unit's own adbd on 127.0.0.1:5555 -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- a Lumen Store module may call Lumen Core; Lumen HDR needs none of its operations (nothing system rights can
-         do loads a kernel module) -->
+    <!-- Lumen Core: its info and the capability kmod (the kernel module's load, parameters and unload) -->
     <uses-permission android:name="org.lumen.permission.CORE" />
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

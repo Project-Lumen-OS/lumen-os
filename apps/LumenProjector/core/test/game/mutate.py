@@ -41,6 +41,12 @@ HFA = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/pro
 AFA = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java')
 P6 = os.path.join(CORE, '../../../vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/game/GameMode.java')
 MUTANTS = [
+    # ---- ux-1213: what the menu shows of a running game mode (GamePicture.shown)
+    ('shown: a stopped game mode names the game picture', GPR, '        if (!running) return Shown.AS_READ;\n', ''),
+    ('shown: a pick still names the game picture', GPR, '        if (!leads) return Shown.GAME_PICTURE;', '        if (leads || !leads) return Shown.GAME_PICTURE;'),
+    ('shown: low latency always left after a pick', GPR, 'return gameOnlyLowLatency ? Shown.LOW_LATENCY_LEFT : Shown.AS_READ;', 'return Shown.LOW_LATENCY_LEFT;'),
+    ('shown: low latency never left', GPR, 'return gameOnlyLowLatency ? Shown.LOW_LATENCY_LEFT : Shown.AS_READ;', 'return Shown.AS_READ;'),
+    ('the MT9681 game mode on keeps the pick', X5H, 'if (done && g != GAME_OFF_INDEX) dropPick();', 'if (done && g == GAME_OFF_INDEX) dropPick();'),
     ('any type closes', NG, 'if (prop[1] != 1 || prop[0] != 0) return false;', 'if (prop[0] != 0) return false;'),
     ('the state is not tested', NG, 'if (prop[1] != 1 || prop[0] != 0) return false;', 'if (prop[1] != 1) return false;'),
     ('the switch is ignored (ALLM only)', NG, 'return allmSwitch ? !allm : !gameDevice;', 'return !allm;'),

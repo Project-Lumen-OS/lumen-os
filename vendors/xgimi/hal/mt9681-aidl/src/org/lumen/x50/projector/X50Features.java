@@ -76,6 +76,14 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, Pr
 
     /** The Android side: screens, Android pages, the audio output path. Main thread unless noted. */
     interface Host {
+        /**
+         * Where the lens memory keeps its own copies of the positions and their option "restore without autofocus"
+         * (LensMemory.Store; the app: its preferences, LensMemoryActivity.store). One store for the page and the network API.
+         */
+        default LensMemory.Store lensStore() {
+            return new LensMemory.MemoryStore();
+        }
+
         /** Opens a SCREEN or TILE feature in place of the menu; {@code back} brings the menu back. */
         boolean open(FeatureId screen, Runnable back);
 
@@ -390,9 +398,10 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, Pr
         this.dynamicBlack = new X50DynamicBlackRows(env);
         this.writers = new X50Rows[]{keystone, picture, proRows, colorRows, eye, sound, hdmiRows, projection, power,
                 system, serial, dynamicBlack, custom};
-        // the list page's own calls (LensMemoryHal: Gmpf in the app), only where the unit offers the row
+        // the list page's own calls (LensMemoryHal: Gmpf in the app), only where the unit offers the row; the app's store
+        // of its own copies of the positions (the option "restore without autofocus", ux2-1213)
         this.lens = features.contains(FeatureId.ZOOM_MEMORY) && hal instanceof LensMemoryHal
-                ? new LensMemory((LensMemoryHal) hal) : null;
+                ? new LensMemory((LensMemoryHal) hal, hal, host == null ? new LensMemory.MemoryStore() : host.lensStore()) : null;
     }
 
     @Override public Set<FeatureId> implemented() { return features; }
@@ -419,6 +428,7 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, Pr
         hdmiRows.readRows(b);
         power.readRows(b);
         custom.readRows(b);
+        hdmiRows.readGameTruth(b);   // after the user mode's token: what the vendor runs (the wire golden reads 78 here)
         readTemperature(b);
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by
@@ -776,7 +786,10 @@ final class X50Features implements ProjectorFeatures, ProjectorFeatures.Live, Pr
         return lensMotors().contains(motor) ? host.lensStep(motor, dir, steps) : Result.failed(null);
     }
 
-    /** OK on that position's row of the list page: its one 107 (LensMemory.recall), one move at a time. */
+    /**
+     * OK on that position's row of the list page: its one 107 (LensMemory.recall), or Lumen's own restore where the
+     * position's option "restore without autofocus" is on; one move at a time.
+     */
     @Override public Result lensRecall(int id) {
         if (lens == null) return Result.failed(null);
         try {

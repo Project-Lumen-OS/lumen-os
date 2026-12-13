@@ -31,6 +31,15 @@ final class CoreHolder {
     /** The modules' settings store (LumenCore.start: SharedPreferences per module), null before the start. */
     static volatile ModuleSettings.Store settings;
     private static CoreCalls calls;
+    /**
+     * Where a gone module's undo runs (CoreCalls.clientGone) until a family hands over its HAL thread
+     * (LumenCore.lightThread): one worker of Core's own, never the main thread the unbind and removal notices come on.
+     */
+    private static final java.util.concurrent.Executor GONE = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "lumen-core-gone");
+        t.setDaemon(true);
+        return t;
+    });
 
     /** A family's capability ("light", "frames"): its verbs become the Core operations NAME.VERB. */
     static void capability(String name, CoreCalls.Capability c) {
@@ -46,11 +55,17 @@ final class CoreHolder {
             }, () -> serialSha256.get(), () -> lumenCode.get(), CAPABILITIES);
             CoreCalls c = calls;
             c.eventSeq(EVENTS::seq);
+            c.goneThread(GONE);
             // Core's own capabilities, the same on every model
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_EVENTS, EVENTS);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SETTINGS, new ModuleSettings(STORE));
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_ROWS, ROWS);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, new CoreSessions(new CoreDeaths(), c::clientGone));
+            // level 5: the remote's requests for the image's own apps (the network API app), the menu engine's
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_CONTROL, new org.lumen.core.ControlCap(() -> {
+                Supplier<Projector> p = projector;
+                return p == null ? null : p.get();
+            }));
         }
         return calls;
     }
@@ -64,14 +79,25 @@ final class CoreHolder {
 
         @Override public boolean put(String pkg, String key, String value) {
             ModuleSettings.Store s = settings;
-            return s != null && s.put(pkg, key, value);
+            boolean done = s != null && s.put(pkg, key, value);
+            if (done) noted(pkg, key);
+            return done;
         }
 
         @Override public boolean remove(String pkg, String key) {
             ModuleSettings.Store s = settings;
-            return s != null && s.remove(pkg, key);
+            boolean done = s != null && s.remove(pkg, key);
+            if (done) noted(pkg, key);
+            return done;
         }
     };
+
+    /** A running module's live line under a row changed (CoreProtocol.noteKey): the menu reads it again. */
+    static volatile java.util.function.BiConsumer<String, String> noteChanged = (pkg, key) -> { };
+
+    private static void noted(String pkg, String key) {
+        if (key != null && key.startsWith(org.lumen.moduleapi.CoreProtocol.NOTE_KEY_PREFIX)) noteChanged.accept(pkg, key);
+    }
 
     /** The values of the rows Store modules declare (every change an event "PACKAGE/ID=VALUE"). */
     /** The rows the installed module of a package declares (LumenCore.start hands over ModuleMenu's), null before. */

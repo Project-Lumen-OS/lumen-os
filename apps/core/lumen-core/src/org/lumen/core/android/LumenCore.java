@@ -21,9 +21,10 @@ import org.lumen.stats.Device;
 
 /**
  * Lumen Core in the projector app: the one place Store modules reach the projector.
- * The projector app starts it once, next to the network API, with the same menu engine ({@link Projector}, lumen-menu
- * MenuRemote) and the menu it builds; a family adds what only it has with {@link #capability}. Then it serves the
- * provider (LumenCoreProvider) and shows the installed modules' menu rows (ModuleMenu). Main thread for start.
+ * The projector app starts it once with its menu engine ({@link Projector}, lumen-menu MenuRemote; the network API app
+ * reaches the same engine through Core) and the menu it builds; a family adds what only it has with {@link #capability}.
+ * Then it serves the provider (LumenCoreProvider) and shows the installed modules' menu rows (ModuleMenu). Main thread
+ * for start.
  */
 public final class LumenCore {
     private static final String TAG = "LumenCore";
@@ -49,13 +50,19 @@ public final class LumenCore {
             sMenu = builtMenu;
             CoreHolder.settings = new PrefsSettings(sApp);
             CoreHolder.calls();                                  // Core's own capabilities (session, settings, events)
+            netApiHandover(sApp);                                // the network API's switch and clients, once
             ReadingCaps.install();                               // signal and sensors: the family's panel readers
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
                 if (org.lumen.menu.FeatureId.PICTURE_MODE.id.equals(id)) event(CoreProtocol.EV_PICTURE_MODE, value);
+                if (StereoCaps.FEATURE.equals(id)) StereoCaps.menuChanged(value);   // the user's 3D row
             });
             CoreHolder.rowsOf = ModuleMenu::rowsOf;
+            CoreHolder.noteChanged = ModuleMenu::noteChanged;    // a running module's live line under its row
+            CoreHolder.ROWS.onModuleWrite(ModuleMenu::changed);  // rows.set (level 6): the menu and the runs follow
             ModuleMenu.start(sApp, CoreHolder.ROWS, runs());   // the rows Store modules declare, their runs
+            StereoCaps.install();                                // 3D: the family's own path, else the menu's 3D row
+            KernelModulesCaps.install(sApp);                     // Store modules' kernel modules (the image's loader)
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
             sApp.registerReceiver(new BroadcastReceiver() {
@@ -65,9 +72,35 @@ public final class LumenCore {
                     event(CoreProtocol.EV_SCREEN, on ? "on" : "off");
                 }
             }, screen, Context.RECEIVER_NOT_EXPORTED);
+            reportHealth(sApp);                                  // the image's Core watchdog: this Core started
         } catch (Throwable t) {
             Log.e(TAG, "start", t);
         }
+    }
+
+    /**
+     * The health line of the image's Core watchdog (org.lumen.core.CoreHealth, platform/image/lumen_core_watch.sh): set
+     * only when the start above went through, so a Store update of Core that cannot start is taken away.
+     */
+    private static void reportHealth(Context c) {
+        try {
+            long vc = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode();
+            String line = org.lumen.core.CoreHealth.line(c.getPackageName(), vc);
+            if (!line.isEmpty()) android.os.SystemProperties.set(org.lumen.core.CoreHealth.PROP, line);
+            Log.i(TAG, "healthy: " + line);
+        } catch (Throwable t) {
+            Log.w(TAG, "health line: " + t);
+        }
+    }
+
+    /**
+     * The network API ran in this app until it became an app of its own (lumen-netapi Projector.MODULE): its switch
+     * and paired clients move once from this app's preferences into that app's store in Core (NetApiHandover), before
+     * the first module scan binds it.
+     */
+    private static void netApiHandover(Context app) {
+        android.content.SharedPreferences old = app.getSharedPreferences(Projector.OLD_PREFS, Context.MODE_PRIVATE);
+        if (org.lumen.core.NetApiHandover.move(old.getAll(), CoreHolder.STORE)) old.edit().clear().commit();
     }
 
     /**
@@ -99,6 +132,7 @@ public final class LumenCore {
     public static synchronized void lightThread(java.util.concurrent.Executor hal, boolean bootStart) {
         ModuleRuns r = runs();
         r.lightThread(hal);
+        CoreHolder.calls().goneThread(hal);        // the kill switch's vendor calls never on the main thread
         r.restore(bootStart);
     }
 
@@ -140,6 +174,14 @@ public final class LumenCore {
     /** A family's capability ("light", "frames"): its verbs become the Core operations NAME.VERB. */
     public static void capability(String name, CoreCalls.Capability c) {
         CoreHolder.capability(name, c);
+    }
+
+    /**
+     * A family whose stock menu hides 3D while its hardware shows it: its own 3D path for the capability "stereo"
+     * (Core API 6), before {@link #start}; every other family gets the menu's stock 3D row there.
+     */
+    public static void stereo(org.lumen.core.StereoCap.Unit unit) {
+        StereoCaps.family(unit);
     }
 
     /** The menu built now, or null. */

@@ -24,11 +24,25 @@ final class Installer {
     static final String TAG = "LumenStore";
     static final String ACTION = "org.lumen.store.INSTALL_RESULT";
     static final String EXTRA_PKG = "pkg", EXTRA_OP = "op";
-    static final String OP_INSTALL = "install", OP_REMOVE = "remove";
+    static final String OP_INSTALL = "install", OP_REMOVE = "remove", OP_STAGE = "stage";
 
     private Installer() {}
 
     static void install(Context c, String pkg, File apk) throws IOException {
+        commit(c, pkg, apk, false);
+    }
+
+    /**
+     * Lumen Core (kind core): the update of a persistent system app. Android 14 takes it only as a staged install
+     * (InstallPackageHelper: "Persistent apps are not updateable" without INSTALL_STAGED), checked now and applied at
+     * the next restart; the Store must be the image's whitelisted staged installer (privapp-permissions-store.xml).
+     * The image's watchdog (lumen_core_watch) takes the update back when it does not come up healthy.
+     */
+    static void stage(Context c, String pkg, File apk) throws IOException {
+        commit(c, pkg, apk, true);
+    }
+
+    private static void commit(Context c, String pkg, File apk, boolean staged) throws IOException {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         sp.setAppPackageName(pkg);
@@ -36,6 +50,7 @@ final class Installer {
         sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
         sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         sp.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE);
+        if (staged) sp.setStaged();
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite("base.apk", 0, apk.length())) {
@@ -43,7 +58,7 @@ final class Installer {
                 for (int k; (k = in.read(buf)) > 0; ) out.write(buf, 0, k);
                 s.fsync(out);
             }
-            s.commit(sender(c, pkg, OP_INSTALL, id));
+            s.commit(sender(c, pkg, staged ? OP_STAGE : OP_INSTALL, id));
         } catch (IOException | RuntimeException e) {
             try {
                 pi.abandonSession(id);
@@ -52,7 +67,7 @@ final class Installer {
             }
             throw e;
         }
-        Log.i(TAG, "install session " + id + " committed for " + pkg);
+        Log.i(TAG, (staged ? "staged" : "install") + " session " + id + " committed for " + pkg);
     }
 
     static void uninstall(Context c, String pkg) {

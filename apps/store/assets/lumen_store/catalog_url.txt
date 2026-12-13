@@ -1,1 +1,1 @@
-https://api.lumen-os.net/store/v2/catalog.json
+https://api.lumen-os.net/store/v3/catalog.json

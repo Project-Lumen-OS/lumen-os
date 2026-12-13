@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">Otomatik 3D</string>
+    <string name="lumen_auto3d_summary">HDMI kaynağı 3D gönderdiğinde 3D açılır, göndermeyi bıraktığında kapanır. Kendi seçtiğiniz 3D modu asla değişmez.</string>
+    <string name="lumen_auto3d_on_sbs">Otomatik 3D: yan yana</string>
+    <string name="lumen_auto3d_on_tb">Otomatik 3D: üst ve alt</string>
+    <string name="lumen_auto3d_on_frame_packing">Otomatik 3D: kare paketleme</string>
+    <string name="lumen_auto3d_off">Otomatik 3D: yeniden 2D</string>
+    <string name="lumen_auto3d_unsupported">Otomatik 3D: bu projektörde bu sinyal için 3D modu yok</string>
+    <string name="lumen_auto3d_refused">Otomatik 3D: projektör şu anda 3D açamıyor</string>
+</resources>

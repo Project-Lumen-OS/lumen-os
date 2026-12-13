@@ -93,6 +93,7 @@ public final class CoreCalls {
     private final Supplier<Long> lumenCode;
     private final Map<String, Capability> capabilities;
     private volatile java.util.function.LongSupplier eventSeq = () -> 0L;
+    private volatile java.util.concurrent.Executor gone = Runnable::run;
 
     /**
      * @param projector    the menu engine of the projector app (null until the app built it)
@@ -134,15 +135,27 @@ public final class CoreCalls {
         return r;
     }
 
-    /** A client of the capabilities is gone (its package removed or stopped): every capability undoes what it left. */
+    /**
+     * A client of the capabilities is gone (its package removed or stopped, its process dead): every capability undoes
+     * what it left, on the family's HAL thread ({@link #goneThread}): the undo is vendor calls (the light back, the
+     * capture's clear) and the gone notices come on the main thread (an unbind, a package removal), where the vendor's
+     * HAL clients refuse every call.
+     */
     public void clientGone(Object client) {
-        for (Capability c : capabilities.values()) {
-            try {
-                c.clientGone(client);
-            } catch (RuntimeException ignored) {
-                // the next capability still gets it
+        gone.execute(() -> {
+            for (Capability c : capabilities.values()) {
+                try {
+                    c.clientGone(client);
+                } catch (RuntimeException ignored) {
+                    // the next capability still gets it
+                }
             }
-        }
+        });
+    }
+
+    /** The family's HAL thread for {@link #clientGone} (none given: the caller's thread). */
+    public void goneThread(java.util.concurrent.Executor e) {
+        if (e != null) gone = e;
     }
 
     private Map<String, Object> info() {
@@ -156,6 +169,8 @@ public final class CoreCalls {
         r.put(CoreProtocol.KEY_API, CoreProtocol.API);
         r.put(CoreProtocol.KEY_API_MIN, CoreProtocol.API_MIN);
         r.put(CoreProtocol.KEY_MODEL, orEmpty(i.get("model")));
+        r.put(CoreProtocol.KEY_NAME, orEmpty(i.get("name")));
+        r.put(CoreProtocol.KEY_DEVICE, orEmpty(i.get("device")));
         r.put(CoreProtocol.KEY_LUMEN, orEmpty(i.get("build")));
         r.put(CoreProtocol.KEY_SERIAL_SHA256, orEmpty(serialSha256.get()));
         Long code = lumenCode.get();

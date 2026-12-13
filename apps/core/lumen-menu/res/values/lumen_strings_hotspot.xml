@@ -4,6 +4,10 @@
      and password rows. -->
 <resources>
     <string name="lumen_m_hotspot_wifi">Wi-Fi</string>
+    <!-- the popup's first row: the network the projector is on, Ethernet first (HotspotRules.connection) -->
+    <string name="lumen_m_net_connection">Connection</string>
+    <string name="lumen_m_net_ethernet">@string/lumen_ethernet</string>
+    <string name="lumen_m_net_none">@string/lumen_not_connected</string>
     <string name="lumen_m_hotspot_hotspot">Hotspot</string>
     <string name="lumen_m_hotspot_name">@string/lumen_network_name</string>
     <string name="lumen_m_hotspot_password">Password</string>

@@ -12,7 +12,7 @@ enum PacketLayout {
     /** the three header bytes, one pad byte, then PB0 .. (Z9X, its VS packet) */
     HEADER_PAD,
     /** header bytes 1 and 2, then PB0 .. */
-    FROM_HB1,
+    FROM_HEADER1,
     /** PB1 first, no header, no checksum (Z9X, its AVI and SPD packets) */
     FROM_PB1;
 
@@ -20,11 +20,11 @@ enum PacketLayout {
     boolean checked() { return this != FROM_PB1; }
 
     /** Header byte {@code i} (0 type, 1 version, 2 length) of the printed bytes {@code b}. */
-    int hb(int[] b, int i) {
+    int header(int[] b, int i) {
         switch (this) {
             case SWAPPED: return i == 0 ? -1 : at(b, (i - 1) ^ 1);
             case HEADER_PAD: return at(b, i);
-            case FROM_HB1: return i == 0 ? -1 : at(b, i - 1);
+            case FROM_HEADER1: return i == 0 ? -1 : at(b, i - 1);
             default: return -1;
         }
     }
@@ -34,7 +34,7 @@ enum PacketLayout {
         switch (this) {
             case SWAPPED: return at(b, (k + 2) ^ 1);
             case HEADER_PAD: return at(b, k + 4);
-            case FROM_HB1: return at(b, k + 2);
+            case FROM_HEADER1: return at(b, k + 2);
             default: return k == 0 ? -1 : at(b, k - 1);
         }
     }

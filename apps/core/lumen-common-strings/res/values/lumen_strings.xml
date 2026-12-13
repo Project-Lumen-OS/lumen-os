@@ -88,6 +88,7 @@
     <string name="lumen_dynamic_contrast">Dynamic contrast</string>
     <string name="lumen_enhanced_hdmi_2_0">Enhanced (HDMI 2.0)</string>
     <string name="lumen_equalizer">Equalizer</string>
+    <string name="lumen_ethernet">Ethernet</string>
     <string name="lumen_eye_protection">Eye protection</string>
     <string name="lumen_eye_protection_2">Eye protection</string>
     <string name="lumen_fine_corner_adjustment">Fine corner adjustment</string>
@@ -309,4 +310,9 @@
     <string name="lumen_zoom_lossless">No loss of sharpness</string>
     <string name="lumen_digital_shift">Digital shift</string>
     <string name="lumen_test_chart">Test chart</string>
+    <string name="lumen_restore_without_autofocus_off">Restore without autofocus: off</string>
+    <string name="lumen_restore_without_autofocus_on">Restore without autofocus: on</string>
+    <string name="lumen_save_this_position_again_on">Save this position again on this page first</string>
+    <string name="lumen_gear_key_fine_steps">Gear key: fine steps</string>
+    <string name="lumen_fine_steps_gear_key_normal">Fine steps · Gear key: normal steps</string>
 </resources>

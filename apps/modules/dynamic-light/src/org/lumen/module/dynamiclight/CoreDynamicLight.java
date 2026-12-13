@@ -76,6 +76,46 @@ public final class CoreDynamicLight {
         }
     }
 
+    /**
+     * The vendor's dynamic black off while the rule ACTS ({@link DynamicLightRun#active}: its session runs and the
+     * family did not pause it), through Core's dble lease as its owner (the rule drives the laser itself: another
+     * module's off is busy meanwhile); a pause (HDR, 3D, game, Full frame to black, a DBLE turned on) or the end gives it
+     * back, so the user's DBLE works wherever the rule does not. Called often: Core is asked on a change and renewed
+     * every {@link #RENEW_MS}.
+     */
+    public static final class DbleHold {
+        /** How often a held lease is renewed (Core's lease: 3 s). */
+        public static final long RENEW_MS = 1000L;
+        private final ModuleLink link;
+        private boolean held;
+        private long renewAt = Long.MIN_VALUE;
+
+        public DbleHold(ModuleLink link) { this.link = link; }
+
+        /** The rule is {@code active} at {@code now} ms: DBLE off (renewed), or given back once. True while held. */
+        public boolean tick(boolean active, long now) {
+            if (active) {
+                if (!held || now - renewAt >= RENEW_MS) {
+                    Map<String, Object> r = link.call(CoreProtocol.CAP_DBLE + ".off", CoreProtocol.KEY_OWNER, 1);
+                    held = CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_BUSY);
+                    renewAt = now;
+                }
+            } else if (held) {
+                release();
+            }
+            return held;
+        }
+
+        /** DBLE back if held (the rule paused or ended). */
+        public void release() {
+            if (!held) return;
+            link.call(CoreProtocol.CAP_DBLE + ".back");
+            held = false;
+        }
+
+        public boolean held() { return held; }
+    }
+
     /** The rule's journal: Core keeps the real mark, the module only its memory. */
     public static final class Journal implements DynamicLightRun.Journal {
         private volatile boolean dimmed;

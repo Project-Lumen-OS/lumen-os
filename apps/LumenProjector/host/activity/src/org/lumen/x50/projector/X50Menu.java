@@ -159,6 +159,11 @@ public final class X50Menu {
             this.app = app;
         }
 
+        /** The lens memory's own copies and options in the app's preferences, shared with the list page (ux2-1213). */
+        @Override public LensMemory.Store lensStore() {
+            return LensMemoryActivity.store(app);
+        }
+
         @Override public boolean open(FeatureId screen, Runnable back) {
             switch (screen) {
                 case KEYSTONE_MANUAL:

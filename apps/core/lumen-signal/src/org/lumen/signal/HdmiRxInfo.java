@@ -86,6 +86,15 @@ public final class HdmiRxInfo {
     /** the HDMI link: LINK_FRL with frlGbps per lane and frlLanes, LINK_TMDS20, LINK_TMDS; null = unknown */
     public String link;
     public int frlGbps, frlLanes;
+    /** the receiver says the signal is interlaced ("Interlace mode: 1") */
+    public boolean interlaced;
+    /**
+     * the HDMI 3D_Structure the source announces in a Vendor Specific InfoFrame whose checksum adds up ({@link
+     * #structureOf}): 0 frame packing, 6 top and bottom, 8 side by side half, 3 side by side full ...; {@link
+     * #NO_3D} when it announces none (no VS packet, a 2D one, or bytes no print layout makes whole)
+     */
+    public int structure = NO_3D;
+    public static final int NO_3D = -1;
 
     /** True when there is something to show. */
     public boolean usable() {
@@ -127,6 +136,7 @@ public final class HdmiRxInfo {
     private static final Pattern FRL = Pattern.compile("^u8FRLRate\\s+\\d+\\s+is\\s+(FRL_(\\d+)G_(\\d)L|LEGACY(?:_14|_20)?)\\s*$");
     private static final Pattern YUV420_FLAG = Pattern.compile("^bYUV420Flag\\s+(\\d)");
     private static final Pattern RX_DEPTH = Pattern.compile("^u8Colordepth\\s+(\\d+)-bit");
+    private static final Pattern INTERLACE = Pattern.compile("^Interlace mode:\\s*(\\d)");
     /** a size line of a port section, "HDE: 3840  VDE: 2160" */
     private static final Pattern PORT_SIZE = Pattern.compile("^HDE:\\s*(\\d+)\\s+VDE:\\s*(\\d+)\\s*$");
     /** a port section size of 1 x 1 is the receiver's "no picture" */
@@ -136,7 +146,7 @@ public final class HdmiRxInfo {
     private static final class Block {
         final int ip;
         boolean invalid;
-        int hde, vde, source = -1, c = -1, ec = -1, depth, rxDepth, yuv420 = -1;
+        int hde, vde, source = -1, c = -1, ec = -1, depth, rxDepth, yuv420 = -1, interlace = -1;
         String space, link;
         int frlGbps, frlLanes;
         final int[] avi = filled(AVI_BYTES), vs = filled(VS_BYTES), gc = filled(GC_BYTES), hdr = filled(HDR_BYTES),
@@ -154,6 +164,7 @@ public final class HdmiRxInfo {
             else if ((m = DEPTH.matcher(s)).find()) depth = Integer.parseInt(m.group(1));
             else if ((m = SOURCE.matcher(s)).find()) source = Integer.parseInt(m.group(1));
             else if ((m = YUV420_FLAG.matcher(s)).find()) yuv420 = Integer.parseInt(m.group(1));
+            else if ((m = INTERLACE.matcher(s)).find()) interlace = Integer.parseInt(m.group(1));
             else if ((m = RX_DEPTH.matcher(s)).find()) rxDepth = Integer.parseInt(m.group(1));
             else if ((m = FRL.matcher(s)).find()) frl(m);
             else if ((m = PACKET.matcher(s)).find()) {
@@ -268,7 +279,46 @@ public final class HdmiRxInfo {
         i.link = b.link;
         i.frlGbps = b.frlGbps;
         i.frlLanes = b.frlLanes;
+        i.interlaced = b.interlace == 1;
+        i.structure = structureOf(b.vs);
         return i;
+    }
+
+    /** HDMI 1.4b VSIF (OUI 0x000C03): HDMI_Video_Format 2 = 3D; HDMI Forum VSIF (OUI 0xC45DD8): 3D_Valid. */
+    private static final int OUI_HDMI_FORUM = 0xC45DD8, HDMI_VIDEO_3D = 2, VS_TYPE = 0x81;
+    /** A VS packet that can announce 3D carries PB5 at least; its length byte caps the data at 27 bytes. */
+    private static final int VS_MIN_LEN = 5, VS_MAX_LEN = 27, FORUM_3D_LEN = 6;
+
+    /**
+     * The 3D_Structure a printed VS packet announces (HDMI 1.4b section 8.2.3: PB4 bits 7..5 HDMI_Video_Format 010,
+     * PB5 bits 7..4 3D_Structure; HDMI Forum VSIF: PB5 bit 0 3D_Valid, PB6 bits 7..4 3D_F_Structure), {@link #NO_3D}
+     * otherwise. Only a print layout whose length and checksum add up counts (PacketLayout: the receivers print a packet
+     * in different orders): printed bytes that make no whole packet (a leftover, another print) never switch anything.
+     */
+    static int structureOf(int[] vs) {
+        for (PacketLayout l : PacketLayout.values()) {
+            if (!l.checked()) continue;
+            int len = l.header(vs, 2);
+            if (len < VS_MIN_LEN || len > VS_MAX_LEN || !whole(l, vs, len)) continue;
+            int oui = l.pb(vs, 1) | (l.pb(vs, 2) << 8) | (l.pb(vs, 3) << 16);
+            int pb5 = l.pb(vs, 5);
+            if (oui == OUI_HDMI14) return ((l.pb(vs, 4) >> 5) & 7) == HDMI_VIDEO_3D ? (pb5 >> 4) & 0xF : NO_3D;
+            if (oui == OUI_HDMI_FORUM) return len >= FORUM_3D_LEN && (pb5 & 1) != 0 ? (l.pb(vs, 6) >> 4) & 0xF : NO_3D;
+        }
+        return NO_3D;
+    }
+
+    /** Every byte of the packet printed (version, PB0..PB{@code len}) and its checksum adds up to 0. */
+    private static boolean whole(PacketLayout l, int[] vs, int len) {
+        int version = l.header(vs, 1);
+        if (version < 0) return false;
+        int sum = VS_TYPE + version + len;
+        for (int k = 0; k <= len; k++) {
+            int p = l.pb(vs, k);
+            if (p < 0) return false;
+            sum += p;
+        }
+        return (sum & 0xFF) == 0;
     }
 
     private static void colorimetry(HdmiRxInfo i, int c, int ec, int pb14) {

@@ -237,6 +237,21 @@ public final class CoreCallsTest {
         assertThat(light.gone).containsExactly("token-1");
     }
 
+    /** The kill switch runs on the family's HAL thread, never on the caller's (the main thread refuses vendor calls). */
+    @Test
+    public void clientGoneRunsOnTheFamilysThread() {
+        List<Runnable> hal = new ArrayList<>();
+        core.goneThread(hal::add);
+        core.clientGone("token-2");
+        assertThat(light.gone).isEmpty();
+        hal.forEach(Runnable::run);
+        assertThat(light.gone).containsExactly("token-2");
+        core.goneThread(null);                              // none given: the HAL thread stays
+        core.clientGone("token-3");
+        assertThat(light.gone).containsExactly("token-2");
+        assertThat(hal).hasSize(2);
+    }
+
     @Test
     public void callerClassification() {
         assertThat(MODULE.trusted()).isTrue();

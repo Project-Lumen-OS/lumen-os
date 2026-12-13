@@ -27,6 +27,11 @@ public final class ClipGuardTest {
         hold();
         gate();
         perFrame();
+        white();
+        strength();
+        signal();
+        busy();
+        modelPerFrame();
         System.out.println("ClipGuardTest: " + ok + " ok, " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
@@ -277,12 +282,18 @@ public final class ClipGuardTest {
         long started;
         long now;
         boolean level1;
+        int white, area = 230400;
 
-        @Override public int[] frame() {
+        long served = -1;
+        boolean afterLast = true;
+
+        @Override public Guard.Frame frame(long after) {
             if (level1) return null;
+            if (after != served) afterLast = false;
             int i = (int) ((now - started) / FILM_MS);
             if (i < 0 || i >= scene.length) return null;
-            return new int[] {scene[i][0], scene[i][1], i, (int) (now - started - at(i))};
+            served = i;
+            return new Guard.Frame(scene[i][0], scene[i][1], white, area, i, (int) (now - started - at(i)));
         }
 
         @Override public int level() { return level1 ? 10 : -1; }
@@ -295,7 +306,7 @@ public final class ClipGuardTest {
         r.holdOn = true; r.holdFrames = 10;
         Guard g = new Guard(c, false, DT, r);
         long cutOffAt = -1, backAt = -1;
-        for (c.now = 0; c.now < at(144); c.now += 16) {
+        for (c.now = 5; c.now < at(144); c.now += 16) {              // ticks 5 ms off the frames: a measurable age
             boolean off = g.tick(Guard.Mode.OFF, c.now);
             if (off && cutOffAt < 0) cutOffAt = c.now;
             if (!off && cutOffAt >= 0 && backAt < 0) backAt = c.now;
@@ -304,7 +315,7 @@ public final class ClipGuardTest {
         check("per frame: DBLE off sent within one 16 ms tick of the cut frame, got " + (cutOffAt - cut) + " ms",
                 cutOffAt >= cut && cutOffAt - cut <= 16);
         check("per frame: the module's reaction = the frame's age when it sent off, got " + g.reactMs() + " ms",
-                g.reactMs() >= 0 && g.reactMs() <= 16);
+                g.reactMs() == cutOffAt - cut && g.reactMs() > 0 && g.reactMs() <= 16);
         long heldMs = backAt - cutOffAt;
         check("per frame: back after the hold (10 frames = 417 ms, give or take a tick), got " + heldMs + " ms",
                 heldMs >= 400 && heldMs <= 440);
@@ -328,4 +339,115 @@ public final class ClipGuardTest {
         check("per frame: the gate holds DBLE off in the bright scene, stop gives it back",
                 stop.calls.equals(List.of("off", "back")));
     }
+
+    /**
+     * FenceMan's tiny near-white light (ClipGuard.h 2.49.0, AVS post 65099481): near-white, not warm pixels adding up to
+     * 0.02 % of the picture lift the level DBLE goes by to 0.94 on High (laser about 88 %) and to 1.0 on Low.
+     */
+    private static void white() {
+        DbleModel h = new DbleModel(false, DT), l = new DbleModel(true, DT);
+        int area = 640 * 360, need = 47;                       // 0.02 % of 640x360 = 46.08 pixels
+        check("white: a dark frame without white light goes by its peak", Math.abs(h.level(40, 0, area) - 40 / 255f) < 1e-6);
+        check("white: 0.02 % of near-white pixels lift High to 0.94", Math.abs(h.level(40, need, area) - 0.94f) < 1e-6);
+        check("white: one pixel fewer lifts nothing", Math.abs(h.level(40, need - 1, area) - 40 / 255f) < 1e-6);
+        check("white: Low lifts to 1.0 (not clipped at all)", l.level(40, need, area) == 1f);
+        check("white: a brighter peak stays its own", h.level(250, need, area) == 250 / 255f);
+        check("white: no area counted, no lift", h.level(40, 5, 0) == 40 / 255f);
+        DbleModel m = new DbleModel(false, DT);
+        for (int i = 0; i < 24 * 10; i++) m.cut(m.level(20, 0, area), 1.3f);
+        boolean off = m.cut(m.level(20, need, area), 1.3f);
+        check("white: a tiny white light in a dark scene: the laser DBLE needs is above what it has, DBLE off", off);
+        DbleModel k = new DbleModel(false, DT);
+        boolean any = false;
+        for (int i = 0; i < 24 * 10; i++) any |= k.cut(k.level(230, need, area), 1.3f);
+        check("white: a bright scene with white light keeps DBLE's laser up: no window after it settles",
+                !k.cut(k.level(230, need, area), 1.3f));
+    }
+
+    /** The projector's DBLE strength from Core: Low gives his Low model (higher floor, slower climb), else High. */
+    private static void strength() {
+        Guard g = new Guard(new Rec(), false, DT);
+        check("strength: High until Core says", !g.lowDble());
+        g.strength("low");
+        check("strength: Core says low: Low model", g.lowDble());
+        g.strength("high");
+        check("strength: Core says high: High model", !g.lowDble());
+        g.strength("");
+        check("strength: unknown (an older Core, a DBLE without levels): High", !g.lowDble());
+        DbleModel lo = new DbleModel(false, DT);
+        lo.low(true);
+        check("strength: the Low switch changes the target (level^1.08)", Math.abs(lo.target(0.5f) - (float) Math.pow(0.5, 1.08)) < 1e-5);
+    }
+
+    /** The cut window follows the signal Core reads every second: 32 frames of a 24p film = 1.33 s, not 60 Hz's 0.53 s. */
+    private static void signal() {
+        SceneRules r = new SceneRules();
+        Guard g = new Guard(new Rec(), false, DT, r);
+        g.signal(60f);
+        check("signal: the menu at 60 Hz: 32 frames = 0.53 s", Math.abs(g.backS() - 0.5333f) < 0.001f);
+        g.signal(23.976f);
+        check("signal: a 24p film started after it: 32 frames = 1.33 s", Math.abs(g.backS() - 1.3347f) < 0.001f);
+        g.signal(0f);
+        check("signal: unknown: a 24 fps film", Math.abs(g.backS() - 1.3333f) < 0.001f);
+        r.holdOn = true;
+        r.holdFrames = 32;
+        g.signal(23.976f);
+        r.frame(10, 20, 0);
+        r.frame(10, 200, 42);
+        check("signal: the hold at a cut lasts 32 frames of the film (1.33 s)", r.frame(10, 200, 42 + 1300) && !r.frame(10, 200, 42 + 1340));
+    }
+
+    /** Core says busy (Dynamic laser holds DBLE as its owner): not off, and asked again only after a second. */
+    private static void busy() throws Exception {
+        Frames c = new Frames();
+        c.scene = cutScene();
+        c.refuse = true;
+        SceneRules r = new SceneRules();
+        r.gateOn = true;
+        r.level = 205;
+        Guard g = new Guard(c, false, DT, r);
+        int asked = 0;
+        boolean off = false;
+        for (c.now = at(48); c.now < at(48) + 900; c.now += 40) off |= g.tick(Guard.Mode.OFF, c.now);
+        asked = c.calls.size();
+        check("busy: never counted as off", !off);
+        check("busy: asked once in 0.9 s, not every frame, got " + asked, asked == 1);
+        c.now = at(48) + 1100;
+        g.tick(Guard.Mode.OFF, c.now);
+        check("busy: asked again after a second", c.calls.size() == 2);
+        c.refuse = false;
+        c.now += 1000;
+        check("busy: the owner let go: off at the next ask", g.tick(Guard.Mode.OFF, c.now));
+    }
+
+    /**
+     * MODE on the per-frame loop: the model runs on every new frame at the frames' real time step (Core's pace, here a
+     * 24p film), a frame answered twice (an older Core without the wait) is counted once.
+     */
+    private static void modelPerFrame() throws Exception {
+        Frames c = new Frames();
+        c.scene = cutScene();
+        Guard g = new Guard(c, false, 1f / 12f);
+        long offAt = -1, backAt = -1;
+        for (c.now = 0; c.now < at(144); c.now += 10) {
+            boolean off = g.tick(Guard.Mode.CUT, c.now);
+            if (off && offAt < 0) offAt = c.now;
+            if (!off && offAt >= 0 && backAt < 0) backAt = c.now;
+        }
+        long cut = at(48);
+        check("per frame model: DBLE off at the cut frame, got " + (offAt - cut) + " ms", offAt >= cut && offAt - cut <= 10);
+        long held = backAt - offAt;
+        check("per frame model: the window of 32 frames at the film's real time (1.33 s), got " + held + " ms",
+                held >= 1290 && held <= 1380);
+        check("per frame model: off, its renewal after a second, back: " + c.calls, c.calls.equals(List.of("off", "off", "back")));
+        check("per frame model: Core is always asked for the frame after the last one seen", c.afterLast);
+        Frames same = new Frames();
+        same.scene = cutScene();
+        Guard s = new Guard(same, false, 1f / 12f);
+        same.now = 0;
+        s.tick(Guard.Mode.CUT, 0);
+        s.tick(Guard.Mode.CUT, 5);
+        check("per frame model: the same frame again is not a new frame", !s.fresh());
+    }
 }
+

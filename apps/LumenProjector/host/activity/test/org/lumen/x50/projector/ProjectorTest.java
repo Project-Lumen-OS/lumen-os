@@ -362,6 +362,37 @@ public final class ProjectorTest {
             return true;
         }
         @Override public boolean shiftCompensation() { log.add("setTiltShiftCompensation()"); return true; }
+        // ux2-1213: the counted fine press (18..21, 20 steps) and the hall aims of the own lens memory restore (9 / 10)
+        int hallH = 0, hallV = 0;
+        /** The vendor takes an aim (false: answers false and the lens stays). */
+        boolean aimTakes = true;
+        /** 96 reads that still show the old halls after an aim (the lens on its way), then the aims arrive. */
+        int hallLag = 0;
+        private int lagLeft, aimH = Integer.MIN_VALUE, aimV = Integer.MIN_VALUE;
+        @Override public boolean shiftSteps(int type, int steps) {
+            if (type < 18 || type > 21 || steps != 20) throw new IllegalArgumentException("setTiltShiftMove " + type + "," + steps);
+            log.add("setTiltShiftMove(" + type + "," + (float) steps + ")");
+            if (shiftFailMove) throw new IllegalStateException("vendor down");
+            return true;
+        }
+        @Override public boolean shiftAim(int type, int hall) {
+            if ((type != 9 && type != 10) || hall < -5000 || hall > 5000) throw new IllegalArgumentException("setTiltShiftMove " + type + "," + hall);
+            log.add("setTiltShiftMove(" + type + "," + (float) hall + ")");
+            if (!aimTakes) return false;
+            if (type == 9) aimH = hall; else aimV = hall;
+            lagLeft = hallLag;
+            return true;
+        }
+        @Override public String shiftHalls() {
+            log.add("getTiltShiftCurPositionInfo()");
+            if (lagLeft > 0) lagLeft--;
+            else {
+                if (aimH != Integer.MIN_VALUE) hallH = aimH;
+                if (aimV != Integer.MIN_VALUE) hallV = aimV;
+                aimH = aimV = Integer.MIN_VALUE;
+            }
+            return "Hor hall " + hallH + ", step 3600; ver hall " + hallV + ", step 850";
+        }
         @Override public boolean shiftKstAlgInfo() {
             log.add("setTiltShiftKstAlgInfo()");
             if (failScreenOpen) throw new IllegalStateException("vendor refused");
@@ -1639,7 +1670,7 @@ public final class ProjectorTest {
         // t20 decision: the stock reset's 11 / 63 / 88 and the light level 6 / 7 / 152, each with fixed arguments
         ok("t20 rows", gmpf.contains("CORRECT_KEYSTONE(Iface.DISPLAY, 11, \"correctKeystone\", \"50\")")
                 && gmpf.contains("ZOOM_CONTROL(Iface.DISPLAY, 63, \"zoomControl\", \"5,10;11,10;12,10;13,10;18,1\")")
-                && gmpf.contains("SET_TILT_SHIFT_MOVE(Iface.FOCUS, 88, \"setTiltShiftMove\", \"1..5,f:0;13,f:0\")")
+                && gmpf.contains("SET_TILT_SHIFT_MOVE(Iface.FOCUS, 88, \"setTiltShiftMove\", \"1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20\")")
                 && gmpf.contains("SET_DLP_LUMENS_LEVEL(Iface.DISPLAY, 6, \"setDlpLumensLevel\", \"1..11\")")
                 && gmpf.contains("GET_DLP_LUMENS_LEVEL(Iface.DISPLAY, 7, \"getDlpLumensLevel\", \"-\")")
                 && gmpf.contains("GET_LENS_DISP_MODE(Iface.DISPLAY, 152, \"getLensDispMode\", \"-\")"));
@@ -1681,9 +1712,14 @@ public final class ProjectorTest {
                 && gmpf.contains("final int steps = q == Hal.ZOOM_Q_START ? 1 : 10;")
                 && countCode(gmpf, "Call.ZOOM_CONTROL,") == 2 && Hal.ZOOM_HOME == 5 && Hal.ZOOM_HOME_STEPS == 10
                 && Hal.ZOOM_Q_END == 11 && Hal.ZOOM_Q_LIMIT_STEPS == 12 && Hal.ZOOM_Q_LIMIT_END == 13 && Hal.ZOOM_Q_START == 18);
-        ok("88 as (13, 0f) and the shift page's 1..5 only", gmpf.contains("call(Call.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(Hal.SHIFT_HOME); p.writeFloat(0f); }, Parcel::readBoolean)")
+        ok("88 as (13, 0f), the shift page's 1..5, its fine 18..21 with 20 steps and the lens memory aims 9 / 10 only",
+                gmpf.contains("call(Call.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(Hal.SHIFT_HOME); p.writeFloat(0f); }, Parcel::readBoolean)")
                 && gmpf.contains("if (type < Hal.SHIFT_UP || type > Hal.SHIFT_STOP) throw new IllegalArgumentException(\"setTiltShiftMove type \" + type);")
-                && countCode(gmpf, "Call.SET_TILT_SHIFT_MOVE,") == 2 && Hal.SHIFT_HOME == 13 && Hal.SHIFT_UP == 1 && Hal.SHIFT_STOP == 5);
+                && gmpf.contains("if (type < Hal.SHIFT_STEPS_UP || type > Hal.SHIFT_STEPS_RIGHT || steps != Hal.SHIFT_FINE_STEPS) {")
+                && gmpf.contains("if ((type != Hal.SHIFT_AIM_H && type != Hal.SHIFT_AIM_V) || hall < Hal.HALL_MIN || hall > Hal.HALL_MAX) {")
+                && countCode(gmpf, "Call.SET_TILT_SHIFT_MOVE,") == 4 && Hal.SHIFT_HOME == 13 && Hal.SHIFT_UP == 1 && Hal.SHIFT_STOP == 5
+                && Hal.SHIFT_STEPS_UP == 18 && Hal.SHIFT_STEPS_RIGHT == 21 && Hal.SHIFT_FINE_STEPS == 20 && Hal.SHIFT_AIM_H == 9
+                && Hal.SHIFT_AIM_V == 10 && Hal.HALL_MIN == -5000 && Hal.HALL_MAX == 5000);
         ok("6 only inside 1..10, 11 only behind the Boost guard", gmpf.contains("        if (level == Hal.LIGHT_BOOST) boostGuard(\"lightLevelSet \" + level);")
                 && gmpf.contains("        else if (level < Hal.LIGHT_MIN || level > Hal.LIGHT_MAX) throw new IllegalArgumentException(\"light level \" + level);\n        call(Call.SET_DLP_LUMENS_LEVEL,")
                 && countCode(gmpf, "Call.SET_DLP_LUMENS_LEVEL,") == 1 && Hal.LIGHT_MIN == 1 && Hal.LIGHT_MAX == 10
@@ -2073,9 +2109,11 @@ public final class ProjectorTest {
         ok("corner screen: no reset by intent (the gear reaches it as its menu key)", countCode(corner, "EXTRA_RESET") == 0
                 && countCode(key, "EXTRA_RESET") == 0);
         String lens = read(new File(src, "LensActivity.java")), focus = read(new File(src, "FocusActivity.java"));
-        ok("lens screen: a tool screen whose held gear is the stock MENU (reset), a short gear nothing",
+        ok("lens screen: a tool screen whose held gear is the stock MENU (reset), a short gear the shift page's fine steps",
                 lens.contains("public final class LensActivity extends ToolActivity {")
-                && lens.contains("        if (!held || closed) return;\n        firstKey();\n        reset();"));
+                && lens.contains("        if (closed) return;\n        if (!held) {\n")
+                && lens.contains("            if (shiftPage) {\n                fine = !fine;")
+                && lens.contains("            return;\n        }\n        firstKey();\n        reset();"));
         ok("manual focus: a tool screen the gear closes like any other key",
                 focus.contains("public final class FocusActivity extends ToolActivity {")
                 && focus.contains("    @Override public void onMenuKey(boolean held) {\n        Focuser.stop();\n        finish();"));        ok("corner reset = Sequences.cornerReset on the worker, then the probe", countCode(corner, "Sequences.cornerReset(hal);") == 1
@@ -2391,7 +2429,7 @@ public final class ProjectorTest {
             if (row[1].equals("6")) ok("DisplayManager 6 with 1..11 only", row[4].equals("args:1..11"));
         }
         ok("one 151 row", boostRows == 1);
-        ok("271 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
+        ok("272 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
                 + "and MotionDetectionManager 5 + t18 getAutoReverse 9 + t20 reset 11 / 63 / 88, light 6 / 7 / 152, zoom and "
                 + "shift 15 + core-menu-x50game game menu 12 + rs30-power light 168 / 27 / 28 / 67 / 66 + rs30-menu the RS30 "
                 + "picture rows, screen displacement and head 12 + x50-iris 199 / 200 + quick-3d-x50 3D 22 / 23 / 24 / 25 / 10 / "
@@ -2415,8 +2453,8 @@ public final class ProjectorTest {
                 + "of the TITAN v1.2.99 DisplayManager 49 and its toast read GmTvManager 132 + fftb-1207 the frame capture "
                 + "MtkVssCapture 1 / 2 / 6 / 12 + ebl-1207 Dynamic laser DisplayManager 116 + rs30-ak-1210 the auto keystone "
                 + "screen's ack DisplayManager 68 + dv-hours-1211 the About hours SystemManager 206 / DisplayManager 176 + dv-tips-1211 the Dolby Vision start DisplayManager 138 / 139 "
-                + "+ imax-1211 the IMAX answer GmTvManager 124",
-                allowed.size() == 271);
+                + "+ imax-1211 the IMAX answer GmTvManager 124 + ux2-1213 the lens memory restore's hall read ProjectorFocusManager 96",
+                allowed.size() == 272);
         boolean md8 = false, md9 = false;
         for (String[] row : allowed) {
             if (row[0].equals("MotionDetectionManager") && row[1].equals("8")) {
@@ -3128,6 +3166,21 @@ public final class ProjectorTest {
                 && org.lumen.hal.ArgSpec.matches("1..5,f:0;13,f:0", new int[] {13, f0})
                 && !org.lumen.hal.ArgSpec.matches("1..5,f:0;13,f:0", new int[] {3, f1})
                 && !org.lumen.hal.ArgSpec.matches("1..5,f:0;13,f:0", new int[] {6, f0}));
+        // ux2-1213: a float range below zero by value (the lens memory restore's hall aims)
+        int fm1 = Float.floatToIntBits(-1f), fmax = Float.floatToIntBits(-5000f), fout = Float.floatToIntBits(-5000.5f);
+        ok("ArgSpec float range below zero: by value, finite, bounds inclusive", org.lumen.hal.ArgSpec.error("9..10,f:-5000..5000") == null
+                && org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {9, fm1})
+                && org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {10, fmax})
+                && org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {10, Float.floatToIntBits(5000f)})
+                && org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {9, Float.floatToIntBits(-0f)})
+                && !org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {9, fout})
+                && !org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {9, Float.floatToIntBits(5000.5f)})
+                && !org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {9, Float.floatToIntBits(Float.NaN)})
+                && !org.lumen.hal.ArgSpec.matches("9..10,f:-5000..5000", new int[] {9, Float.floatToIntBits(Float.NEGATIVE_INFINITY)})
+                && !org.lumen.hal.ArgSpec.matches("f:-5..-1", new int[] {Float.floatToIntBits(-0.5f)})
+                && org.lumen.hal.ArgSpec.matches("f:-5..-1", new int[] {Float.floatToIntBits(-3f)})
+                && org.lumen.hal.ArgSpec.error("f:-1..-2") != null && org.lumen.hal.ArgSpec.error("f:-0..1") != null
+                && !org.lumen.hal.ArgSpec.matches("f:0..1", new int[] {Float.floatToIntBits(-0f)}));
         ok("ArgSpec float literals other than 0 by their bits", org.lumen.hal.ArgSpec.matches("f:1", new int[] {f1})
                 && !org.lumen.hal.ArgSpec.matches("f:1", new int[] {1})
                 && org.lumen.hal.ArgSpec.matches("2,f:0.5", new int[] {2, Float.floatToIntBits(0.5f)})
@@ -3244,7 +3297,7 @@ public final class ProjectorTest {
                 && unb.contains("\tProjectorFocusManager\t109\tcreateNimbleOpticalPos\targs:1..999,s:512\t")
                 && unb.contains("\tProjectorFocusManager\t110\tdeleteNimbleOpticalPos\targs:1..999\t")
                 && unb.contains("\tDisplayManager\t11\tcorrectKeystone\targs:50\t")
-                && unb.contains("\tProjectorFocusManager\t88\tsetTiltShiftMove\targs:1..5,f:0;13,f:0\t")
+                && unb.contains("\tProjectorFocusManager\t88\tsetTiltShiftMove\targs:1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20\t")
                 && unb.contains("\tProjectorFocusManager\t3\tautoFocus\targs:47\t")
                 && unb.contains("\tSystemManager\t122\tpantiltElectricMove\targs:3..8,f:0\t"));
         String conf = "\n" + Check.descriptor(gsi, "devices/g0111/device.conf");

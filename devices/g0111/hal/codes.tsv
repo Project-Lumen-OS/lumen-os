@@ -256,6 +256,7 @@ ProjectorFocusManager	PF_GET_PROJ_CURTAIN_ADP	36	getProjCurtainAdp	boolean()	get
 ProjectorFocusManager	PF_SET_POWER_ON_AF_USE_DISTANCE	85	setPowerOnAFUseDistance	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_GET_POWER_ON_AF_USE_DISTANCE	86	getPowerOnAFUseDistance	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_SET_TILT_SHIFT_MOVE	88	setTiltShiftMove	boolean(int, float)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
+ProjectorFocusManager	PF_GET_TILT_SHIFT_CUR_POSITION_INFO	96	getTiltShiftCurPositionInfo	String()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_GET_SHIFT_PROFESSIONAL_MODE	94	getShiftProfessionalMode	int()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE	98	getTiltShiftMovePositionPercentage	String(int)	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_SET_TILT_SHIFT_KST_ALG_INFO	104	setTiltShiftKstAlgInfo	boolean()	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv

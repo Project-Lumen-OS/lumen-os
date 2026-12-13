@@ -27,8 +27,9 @@ for head, body in (("    static boolean isX50() {\n", "        if (true) return 
     s = s.replace(head, head + body, 1)
 open(app, "w", encoding="utf-8").write(s)
 a = open(act, encoding="utf-8").read()
-assert "new LensMemory(new Gmpf())" in a
-open(act, "w", encoding="utf-8").write(a.replace("new LensMemory(new Gmpf())", "new LensMemory(LensWalkVendor.ONE)"))
+mem = "LensMemory.withCopies(new Gmpf(), store(c))"
+assert mem in a
+open(act, "w", encoding="utf-8").write(a.replace(mem, "new LensMemory(LensWalkVendor.ONE)"))
 EOP
 cp "$S/LensWalkVendor.java" "$P/"
 RTL=""

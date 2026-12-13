@@ -79,8 +79,9 @@ fi
 # tables (IrisLight)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.IrisLightTest
 # rs30-parity-projection: the corner and rotation window session, the stock game check, the rotation dial, the lens
-# memory list and the ArgSpec float range / string words (GeometryTest)
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.GeometryTest
+# memory list and the ArgSpec float range / string words (GeometryTest); ux2-1213: the lens memory's own restore without
+# autofocus (LensSnapshot, the option per position) and the shift page's fine steps (GeometryTest.LensRecall)
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.GeometryTest "$HERE"
 # rs30-parity-picture2: the colour and screen pages (white balance, colour correction, HDR / Dolby screen, style filter),
 # the parcels byte for byte against the stock layouts, and the original frame
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ColorTest "$HERE"

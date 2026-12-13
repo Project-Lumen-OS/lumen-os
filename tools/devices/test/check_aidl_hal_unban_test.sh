@@ -52,7 +52,7 @@ menu() { rm -rf "$W/LumenProjector"; mkdir -p "$W/LumenProjector"; cp -R "$G/app
 GM=src/org/lumen/x50/projector/GmpfCall.java
 UN=$W/unbanned_lumenprojector.tsv
 
-menu; chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 271 calls"
+menu; chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect menu_with_its_list 0 "OK: 272 calls"
 menu; chk "$W/LumenProjector" "$W/allowed.tsv"; RC=$?; expect menu_without_list_11 1 "Call.CORRECT_KEYSTONE: DisplayManager 11 correctKeystone is banned"
 grep -qF "Call.SET_TILT_SHIFT_MOVE: ProjectorFocusManager 88 setTiltShiftMove is banned" "$W/out" && grep -qF "Call.AUTO_FOCUS: ProjectorFocusManager 3 autoFocus is banned" "$W/out" \
   && ok menu_without_list_88_3 || bad menu_without_list_88_3
@@ -89,7 +89,7 @@ menu; sub "$W/LumenProjector/$GM" '"correctKeystone", "50")' '"correctKeystone",
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect wider_range_refused 1 "unbanned only with args '50', the Call has '50;51'"
 menu; sub "$W/LumenProjector/$GM" '"correctKeystone", "50")' '"correctKeystone")'
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect no_range_refused 1 "unbanned only with args '50', the Call has None"
-menu; sub "$W/LumenProjector/$GM" '"setTiltShiftMove", "1..5,f:0;13,f:0")' '"setTiltShiftMove", "1..13,f:0")'
+menu; sub "$W/LumenProjector/$GM" '"setTiltShiftMove", "1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20")' '"setTiltShiftMove", "1..13,f:0")'
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect shift_range_widened_refused 1 "Call.SET_TILT_SHIFT_MOVE: ProjectorFocusManager 88 setTiltShiftMove is banned"
 # the list's range must be the allow list's
 menu; sub "$UN" $'correctKeystone\targs:50\t' $'correctKeystone\targs:0..100\t'
@@ -127,9 +127,10 @@ chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect row_without_range_
 menu; sub "$W/LumenProjector/$GM" '"setScreenRotation", "5..6,f:0.5..90")' '"setScreenRotation", "5..6,f:90..0.5")'
 sub "$W/allowed.tsv" $'setScreenRotation\tboolean(int, float)\targs:5..6,f:0.5..90\t' $'setScreenRotation\tboolean(int, float)\targs:5..6,f:90..0.5\t'
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_reversed_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: bad float range"
-menu; sub "$W/LumenProjector/$GM" '"setScreenRotation", "5..6,f:0.5..90")' '"setScreenRotation", "5..6,f:-1..90")'
-sub "$W/allowed.tsv" $'setScreenRotation\tboolean(int, float)\targs:5..6,f:0.5..90\t' $'setScreenRotation\tboolean(int, float)\targs:5..6,f:-1..90\t'
-chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_negative_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: bad"
+menu; sub "$W/LumenProjector/$GM" '"setScreenRotation", "5..6,f:0.5..90")' '"setScreenRotation", "5..6,f:-0..90")'
+sub "$W/allowed.tsv" $'setScreenRotation\tboolean(int, float)\targs:5..6,f:0.5..90\t' $'setScreenRotation\tboolean(int, float)\targs:5..6,f:-0..90\t'
+# ux2-1213: a lower bound below zero is compared by value (ArgSpec), but -0.0 as the lower bound stays malformed
+chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_minus_zero_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: bad"
 menu; sub "$W/LumenProjector/$GM" '"setScreenRotation", "5..6,f:0.5..90")' '"setScreenRotation", "5..6,f:0.5..180")'
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_differs_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: args '5..6,f:0.5..180', the allowed.tsv row has '5..6,f:0.5..90'"
 menu; sub "$W/LumenProjector/$GM" '"createNimbleOpticalPos", "1..999,s:512")' '"createNimbleOpticalPos", "1..999,s:0")'

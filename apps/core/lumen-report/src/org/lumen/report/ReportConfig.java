@@ -33,6 +33,8 @@ public final class ReportConfig {
     static final long CAP_PSTORE = 512L << 10;
     static final long CAP_OTA = 256L << 10;
     static final long CAP_DIAG = 256L << 10;
+    /** A root helper's own log (ReportCollector.HELPER_LOGS; the EDID bridge keeps at most 32 KiB). */
+    static final long CAP_HELPER_LOG = 64L << 10;
     static final long CAP_DROPBOX_ENTRY = 256L << 10;
     static final long CAP_DROPBOX_TOTAL = 2L << 20;
     /** Dropbox and exit-reason window of a manual report; an automatic one looks at the last day only. */

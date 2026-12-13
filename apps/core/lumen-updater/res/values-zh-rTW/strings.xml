@@ -30,6 +30,9 @@
     <string name="live_note">這是 Lumen OS Live。它的更新透過 XGIMI 系統取得：有新版本時，重新啟動投影機，在那裡開啟 Lumen OS Live 並按 Prepare the new Lumen OS Live。</string>
     <string name="live_newer_body">Lumen OS Live 透過 XGIMI 系統取得新版本：重新啟動投影機，在那裡開啟 Lumen OS Live 並按 Prepare the new Lumen OS Live。</string>
     <string name="btn_live_install">永久安裝</string>
+    <string name="btn_live_next">重新啟動並重新安裝 %1$s</string>
+    <string name="live_next_body">重新啟動並重新安裝：投影機會重新啟動進入 XGIMI 系統，那裡的 Lumen OS Live 應用程式會準備 %1$s 來取代目前版本。如果投影機能夠保留，你的應用程式和設定都會保留；刪除任何內容之前，應用程式會先詢問。</string>
+    <string name="live_next_failed">無法儲存給 XGIMI 系統的要求。請自行重新啟動投影機，並依照下方說明在那裡準備新版本。</string>
     <string name="dl_title">正在下載 Lumen OS %1$s</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/秒</string>
     <plurals name="dl_eta">

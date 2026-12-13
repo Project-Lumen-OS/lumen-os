@@ -15,7 +15,6 @@
     <string name="net_subtitle">Wi-Fi ネットワークを選択してください。後で設定することもできます。</string>
     <string name="net_connected">%1$s に接続済み</string>
     <string name="net_change">ネットワークを変更</string>
-    <string name="net_ethernet">イーサネット</string>
     <string name="net_scanning">ネットワークを検索しています…</string>
     <string name="net_wifi_on">Wi-Fi をオンにしています…</string>
     <string name="net_none_found">ネットワークが見つかりません</string>

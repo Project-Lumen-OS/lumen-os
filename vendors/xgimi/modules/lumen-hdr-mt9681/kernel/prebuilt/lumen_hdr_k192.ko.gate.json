@@ -1,0 +1,2837 @@
+{
+ "client": "lumen_hdr",
+ "file": "lumen_hdr_k192.ko",
+ "sha256": "5f1b3ea3509075894cdcc090b6c5fb5b24434f66c44c372c3472bb0778a67120",
+ "profile": "k192",
+ "api": 1,
+ "hub": {
+  "file": "lumen_port_k192.ko",
+  "sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a"
+ },
+ "source": {
+  "digest": "f0e382b3962bed455087a952b2c7b5736f3f23f4b3532c55629696586ea1c911",
+  "files": {
+   "builds.tsv:k192": "8c5826e5decf4bd9657adf4a7062e72b2261bc2cec701cd0f3329530baff3b69",
+   "platform/kernel/lumen_port/lumen_port.h": "c141ecc901d2e3177c957248037e4fd3291db5339b39790943f10fc6465f62be",
+   "vendors/xgimi/modules/lumen-hdr-mt9681/kernel/Kbuild": "4de73a531bfd55c81ca3f903cec12a28b0afbde2bbfdef40bb2157e559270424",
+   "vendors/xgimi/modules/lumen-hdr-mt9681/kernel/lumen_hdr_curve.c": "5ac9390ea8a6045aa993b36e43c4d203828b21dbe653d515017667bf9049ea35",
+   "vendors/xgimi/modules/lumen-hdr-mt9681/kernel/lumen_hdr_curve.h": "26150a19508167e7f6a7c0c04c250ce9faf710f6685ed710c760f4ddb4cee2f7",
+   "vendors/xgimi/modules/lumen-hdr-mt9681/kernel/lumen_hdr_main.c": "bd3cec63124b21579f433826d1e1402c2314c869f4f23efe9c91b89ff2bb2c9b"
+  }
+ },
+ "build": {
+  "commit": "1142c6b5c2ceaa5b14d726d4490fd504357cf9fc",
+  "recipe": "k192 arm64 lineage clang-r487747c ack192 5.15.192-android14-11-gc245c06d4331-dirty_d59cf38b 5.15.192-android14-11-gc245c06d4331-dirty - bind_mt9681.o bind_mt9681_pq.o",
+  "reproducible": "built twice in fresh folders by the hub's build.sh (CLIENTS): the same sha256"
+ },
+ "kernel_rows": 5,
+ "stock_builds": 15,
+ "accepted": 15,
+ "builds": [
+  {
+   "stock": "5.15.192-android14-11-g556dfa37d275-dirty_2156a086",
+   "kernel": "Linux version 5.15.192-android14-11-g556dfa37d275-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 18:36:29 CST 2026",
+   "kernel_sha256": "2156a0863bde173b55eb34b0917f049192018ae8cb64cdea1831b52a1f1d9f00",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-g556dfa37d275-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-g556dfa37d275-dirty_be93c592",
+   "kernel": "Linux version 5.15.192-android14-11-g556dfa37d275-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 18:36:29 CST 2026",
+   "kernel_sha256": "be93c592b5a993c84e30d70eae92322c6542f22b46521bec5300a54a1fe9bb69",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-g556dfa37d275-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-g599750d3dcea-dirty_d2a3e343",
+   "kernel": "Linux version 5.15.192-android14-11-g599750d3dcea-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 17:02:25 HKT 2026",
+   "kernel_sha256": "d2a3e343b10e6e9151468259e352aca659c1989c6a5e72c419e5ab892a1574f9",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-g599750d3dcea-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_043d0e2e",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "043d0e2e4e5f116df2fde79ebd29eec3761bdd9d0d64546fa8aa704f38106eb0",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_6b21d6cc",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "6b21d6cc2fcb3e74cdb538cfc18fd31ae97577557bce1bb360af8cd7a42eb46e",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_6cf6d20e",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "6cf6d20e4a396387697bec8a2723b3d01931de925247be7bd20c2871682e593f",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_74884638",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "74884638bd43ac4ed5cd6b06c8d7d055f9b82ad958d256e2ade10bbac5a7b8f1",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_aabaa510",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "aabaa5100c64180357d977b31deba8aecb876f891cea064e339ef51db7d29dff",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_d59cf38b",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "d59cf38beffb2cc9ce300b2c02758c04f67e842ef455a7fec2168e8fbff35e61",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gc245c06d4331-dirty_fc0b2882",
+   "kernel": "Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026",
+   "kernel_sha256": "fc0b2882a4ee7d52f1930206dc1f1be333095054b0dd6fe6cc7273ffa687e26c",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-gdf45e8a82082-dirty_13c902a8",
+   "kernel": "Linux version 5.15.192-android14-11-gdf45e8a82082-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Mon May 25 14:53:49 CST 2026",
+   "kernel_sha256": "13c902a85c73336570d2328a0381849c643b58673ba03823cc0ee4c4ecd0890a",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-gdf45e8a82082-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-ge5fdb87d7fa5-dirty_474b1d53",
+   "kernel": "Linux version 5.15.192-android14-11-ge5fdb87d7fa5-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026",
+   "kernel_sha256": "474b1d53d1fc6d8a7f8738260b624bfb74262105175739579f8dfe99e6c532af",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-ge5fdb87d7fa5-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-ge5fdb87d7fa5-dirty_9706b173",
+   "kernel": "Linux version 5.15.192-android14-11-ge5fdb87d7fa5-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026",
+   "kernel_sha256": "9706b1735f51b15d95d78d768605b7afc5a19a18ec5aa15febfb2568752c18ef",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-ge5fdb87d7fa5-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-ge5fdb87d7fa5-dirty_a649ceef",
+   "kernel": "Linux version 5.15.192-android14-11-ge5fdb87d7fa5-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026",
+   "kernel_sha256": "a649ceef03593087bbfe99ea4cdcc5df4280c98c7fad603dd7ec26c9a9619a51",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-ge5fdb87d7fa5-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  },
+  {
+   "stock": "5.15.192-android14-11-ge5fdb87d7fa5-dirty_fb49445f",
+   "kernel": "Linux version 5.15.192-android14-11-ge5fdb87d7fa5-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026",
+   "kernel_sha256": "fb49445f5a203a46dd2b7e92203beb5ffef4ecc5ef48b031ca8d63b34ffe1a23",
+   "result": "ACCEPT",
+   "checks": {
+    "sig": [
+     "ok",
+     "unsigned: loads, taint E"
+    ],
+    "elf": [
+     "ok",
+     "ELF64 machine 183"
+    ],
+    "layout": [
+     "ok",
+     "struct module 896 B, init/exit {'init_module': 328, 'cleanup_module': 872}"
+    ],
+    "modstruct": [
+     "ok",
+     "module_layout 834ce987"
+    ],
+    "vermagic": [
+     "ok",
+     "5.15.192-android14-11-gc245c06d4331-dirty SMP preempt mod_unload modversions aarch64"
+    ],
+    "license": [
+     "ok",
+     "GPL"
+    ],
+    "symbols": [
+     "ok",
+     "resolved {'vmlinux': 15, 'lumen_port': 2}"
+    ],
+    "exports": [
+     "ok",
+     "0 exports"
+    ],
+    "relocs": [
+     "ok",
+     "types [257, 258, 275, 277, 278, 282, 283, 285, 286]"
+    ]
+   },
+   "ref": {
+    "elf_class": 2,
+    "machine": 183,
+    "this_module_size": 896,
+    "init_exit": {
+     "init_module": 328
+    },
+    "vermagic": "5.15.192-android14-11-ge5fdb87d7fa5-dirty SMP preempt mod_unload modversions aarch64",
+    "module_layout": "834ce987"
+   },
+   "policy": {
+    "MODULE_SIG": true,
+    "sig_force": false,
+    "MODVERSIONS": true,
+    "LOCKDOWN_LSM": "n",
+    "LOADPIN": "n",
+    "proprietary_mix": true
+   },
+   "imports": [
+    {
+     "sym": "kobject_create_and_add",
+     "from": "vmlinux",
+     "crc": "78748b4d",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_create_group",
+     "from": "vmlinux",
+     "crc": "cf9866f2",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_register",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "607602c2",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "_printk",
+     "from": "vmlinux",
+     "crc": "92997ed8",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kobject_put",
+     "from": "vmlinux",
+     "crc": "d7b6e1bc",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_lock",
+     "from": "vmlinux",
+     "crc": "52b9d5be",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "sysfs_emit_at",
+     "from": "vmlinux",
+     "crc": "99f2d00a",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "mutex_unlock",
+     "from": "vmlinux",
+     "crc": "781f8de3",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__msecs_to_jiffies",
+     "from": "vmlinux",
+     "crc": "7f02188f",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "lumen_port_v1_unregister",
+     "from": "lumen_port",
+     "module_sha256": "832317ffa2f02f6433a5b12afda9d3d8151eb0be27d97ae8eb1720e1ec29d65a",
+     "crc": "aaa8ee64",
+     "gpl": true,
+     "ns": "LUMEN_PORT",
+     "proprietary": false
+    },
+    {
+     "sym": "__ubsan_handle_cfi_check_fail_abort",
+     "from": "vmlinux",
+     "crc": "df7a4c69",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "param_ops_int",
+     "from": "vmlinux",
+     "crc": "e5f74a53",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "kernel_kobj",
+     "from": "vmlinux",
+     "crc": "639a00bc",
+     "gpl": true,
+     "ns": ""
+    },
+    {
+     "sym": "jiffies",
+     "from": "vmlinux",
+     "crc": "15ba50a6",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memset",
+     "from": "vmlinux",
+     "crc": "dcb764ad",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "memcpy",
+     "from": "vmlinux",
+     "crc": "4829a47e",
+     "gpl": false,
+     "ns": ""
+    },
+    {
+     "sym": "__stack_chk_fail",
+     "from": "vmlinux",
+     "crc": "c2c193d2",
+     "gpl": false,
+     "ns": ""
+    }
+   ]
+  }
+ ]
+}

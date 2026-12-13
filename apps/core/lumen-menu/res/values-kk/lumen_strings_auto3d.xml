@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">Авто 3D</string>
+    <string name="lumen_auto3d_summary">HDMI көзі 3D жібергенде 3D қосылады, ол тоқтағанда өшеді. Өзіңіз таңдаған 3D режимі өзгермейді.</string>
+    <string name="lumen_auto3d_on_sbs">Авто 3D: қатар</string>
+    <string name="lumen_auto3d_on_tb">Авто 3D: жоғары және төмен</string>
+    <string name="lumen_auto3d_on_frame_packing">Авто 3D: кадрларды буып-түю</string>
+    <string name="lumen_auto3d_off">Авто 3D: қайтадан 2D</string>
+    <string name="lumen_auto3d_unsupported">Авто 3D: проекторда бұл сигналға арналған 3D режимі жоқ</string>
+    <string name="lumen_auto3d_refused">Авто 3D: проектор қазір 3D қоса алмайды</string>
+</resources>

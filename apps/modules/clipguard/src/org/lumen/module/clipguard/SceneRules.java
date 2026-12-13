@@ -55,6 +55,9 @@ final class SceneRules {
     /** Ms per frame of the signal (Core's signal refresh; a 24 fps film when unknown). */
     float frameMs = 1000f / 24f;
 
+    /** Ms per frame of a signal of {@code hz} (Core's signal.info rate_centi / 100): a 24 fps film when unknown. */
+    static float frameMs(float hz) { return hz >= 23f ? 1000f / hz : 1000f / 24f; }
+
     private int prevApl = -1, prevPeak = -1;
     private long prevAt;
     private double holdUntil = Double.NEGATIVE_INFINITY;

@@ -14,7 +14,12 @@ import android.content.pm.ServiceInfo;
 import android.os.IBinder;
 import android.util.Log;
 
-/** The loop while a mode is chosen: Guard twelve times a second on its own thread; DBLE back when it ends. */
+/**
+ * The loop while a mode or a scene rule is chosen, on its own thread: on a Core with per-frame numbers it takes every new
+ * frame Core's capture thread delivers (the call waits for it, no polling), else the level twelve times a second; once a
+ * second it reads the screen's settings again, the signal's frame rate (a film started after the menu: 24p, not the
+ * menu's 60 Hz) and the projector's DBLE strength (Low or High). DBLE back when it ends.
+ */
 public final class GuardService extends Service {
     private static final String TAG = "LumenClipGuard";
     static final String PREFS = "clipguard", MODE = "mode";
@@ -23,9 +28,12 @@ public final class GuardService extends Service {
             HOLD_FRAMES = "hold_frames";
     /** The model rules' values (Guard): "DBLE back on after" in frames, "Dark scene below" on 0..255. */
     static final String BACK_FRAMES = "back_frames", DARK_BELOW = "dark_below";
+    /** A level 1 Core: the level twelve times a second (the model's own pace there). */
     private static final long TICK_MS = 83L;
-    /** With a scene rule on: every new frame Core captured is looked at within this (a frame of 60 Hz). */
+    /** No new frame from Core's call (an older Core answers at once): wait this long before asking again. */
     private static final long FRAME_TICK_MS = 16L;
+    /** The settings, the frame rate and the DBLE strength are read again this often. */
+    static final long RELOAD_MS = 1000L;
     private volatile Thread loop;
 
     static Guard.Mode mode(Context c) {
@@ -78,29 +86,33 @@ public final class GuardService extends Service {
         CoreLink core = new CoreLink(this);
         core.open();
         SceneRules scene = scene(this);
-        float hz = core.refreshHz();
-        if (hz >= 23f) scene.frameMs = 1000f / hz;
         Guard g = new Guard(core, false, TICK_MS / 1000f, scene);
-        model(this, g);
-        long cuts = 0, react = -1, loaded = android.os.SystemClock.uptimeMillis();
-        boolean stepOff = false;
+        long cuts = 0, react = -1, loaded = Long.MIN_VALUE;
+        boolean stepOff = false, perFrame = false;
         try {
             while (loop == Thread.currentThread()) {
                 Guard.Mode m = mode(this);
                 long now = android.os.SystemClock.uptimeMillis();
-                if (now - loaded >= 1000L) {                // the screen's changes, once a second
+                if (loaded == Long.MIN_VALUE || now - loaded >= RELOAD_MS) {   // the screen's changes, the signal, DBLE
                     SceneRules s = scene(this);
                     scene.gateOn = s.gateOn;
                     scene.level = s.level;
                     scene.measure = s.measure;
                     scene.holdOn = s.holdOn;
                     scene.holdFrames = s.holdFrames;
+                    g.signal(core.refreshHz());
                     model(this, g);
+                    boolean wasLow = g.lowDble();
+                    g.strength(core.dbleLevel());
+                    if (loaded == Long.MIN_VALUE || wasLow != g.lowDble()) {
+                        Log.i(TAG, "DBLE model " + (g.lowDble() ? "Low" : "High") + ", frame " + scene.frameMs + " ms");
+                    }
+                    if (!perFrame) perFrame = core.perFrame();
                     loaded = now;
                 }
                 if (m == Guard.Mode.OFF && !scene.any()) break;
                 try {
-                    if (scene.any()) {
+                    if (perFrame) {
                         g.tick(m, now);
                         if (g.reactMs() != react && g.reactMs() >= 0) {
                             react = g.reactMs();
@@ -113,16 +125,20 @@ public final class GuardService extends Service {
                                     + "the vendor's last DBLE call (DisplayManager 172) took " + call + " ms, so about "
                                     + (call >= 0 ? react + call : -1) + " ms from the cut frame to DBLE off");
                         }
+                        if (!g.fresh()) Thread.sleep(FRAME_TICK_MS);
                     } else {
                         boolean was = stepOff;
                         stepOff = g.step(m);
                         if (stepOff && !was) Log.i(TAG, "DBLE off (" + m.token + "): the vendor's last DBLE call "
                                 + "(DisplayManager 172) took " + core.dbleMs() + " ms");
+                        Thread.sleep(TICK_MS);
                     }
+                } catch (InterruptedException e) {
+                    throw e;
                 } catch (Exception e) {
                     Log.w(TAG, "step: " + e);
+                    Thread.sleep(TICK_MS);
                 }
-                Thread.sleep(scene.any() ? FRAME_TICK_MS : TICK_MS);
             }
         } catch (InterruptedException e) {
             // stopped

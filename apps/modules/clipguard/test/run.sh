@@ -10,3 +10,17 @@ trap 'rm -rf "$OUT"' EXIT
 S=$HERE/src/org/lumen/module/clipguard
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$S/DbleModel.java" "$S/SceneRules.java" "$S/Guard.java" "$HERE/test/ClipGuardTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.module.clipguard.ClipGuardTest
+# the Android side the host cannot run, read from the sources: once a second the loop reads the signal's frame rate and
+# the projector's DBLE strength again; on a per-frame Core it waits for Core's next frame instead of a 16 ms sleep; the
+# screen scrolls; the help says the module switches DBLE and does not change the picture
+B=$(sed -n '/now - loaded >= RELOAD_MS) {/,/loaded = now;/p' "$S/GuardService.java")
+bad=0
+printf '%s\n' "$B" | grep -q 'g.signal(core.refreshHz());' || { echo "FAIL GuardService: the frame rate is not read again every second"; bad=1; }
+printf '%s\n' "$B" | grep -q 'g.strength(core.dbleLevel());' || { echo "FAIL GuardService: the DBLE strength is not read again every second"; bad=1; }
+grep -q 'if (!g.fresh()) Thread.sleep(FRAME_TICK_MS);' "$S/GuardService.java" || { echo "FAIL GuardService: the per-frame loop sleeps instead of waiting for Core's frame"; bad=1; }
+grep -q 'scroll.addView(col);' "$S/SettingsActivity.java" && grep -q 'setContentView(scroll);' "$S/SettingsActivity.java" \
+  || { echo "FAIL SettingsActivity: the column is not in a ScrollView"; bad=1; }
+grep -q 'does not change the picture' "$HERE/res/values/strings.xml" && grep -q 'Картинку он не меняет' "$HERE/res/values-ru/strings.xml" \
+  || { echo "FAIL strings: the help does not say that ClipGuard leaves the picture alone"; bad=1; }
+[ $bad = 0 ] && echo "ok   ClipGuard Android side: signal and DBLE strength every second, frame waits, scrolling screen, honest help"
+exit $bad

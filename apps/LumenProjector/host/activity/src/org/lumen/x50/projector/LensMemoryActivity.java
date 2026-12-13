@@ -52,13 +52,44 @@ public final class LensMemoryActivity extends android.app.Activity {
         H = new Handler(t.getLooper());
     }
 
-    private static final LensMemory MEM = new LensMemory(new Gmpf());
+    private static LensMemory sMem;
 
+    /** The page's list over the app's HAL client with the app's store of Lumen's own copies, one per process. */
+    private static synchronized LensMemory mem(android.content.Context c) {
+        if (sMem == null) sMem = LensMemory.withCopies(new Gmpf(), store(c));
+        return sMem;
+    }
+
+    /** The preferences file of Lumen's own copies of the stored positions. */
+    static final String STORE = "lumen_lens_memory";
+
+    /**
+     * LensMemory's own copies of the stored positions and their option "restore without autofocus" (ux2-1213) in one
+     * preferences file of the app, the same for this page and the network API's recall (the menu's Android side). The
+     * vendor's list stays the vendor's: only Lumen's values live here.
+     */
+    static LensMemory.Store store(android.content.Context c) {
+        final android.content.SharedPreferences p = c.getApplicationContext()
+                .getSharedPreferences(STORE, android.content.Context.MODE_PRIVATE);
+        return new LensMemory.Store() {
+            @Override public String get(String key) {
+                return p.getString(key, null);
+            }
+
+            @Override public void put(String key, String value) {
+                if (value == null) p.edit().remove(key).apply();
+                else p.edit().putString(key, value).apply();
+            }
+        };
+    }
+
+    private LensMemory mem;
     private LinearLayout list;
     private TextView status;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        mem = mem(this);
         // the model's menu layer names the row and its firmware has the calls (X50Features.featuresOf: LENS_MEMORY)
         if (!App.isX50() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
                 || !X50Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
@@ -125,8 +156,8 @@ public final class LensMemoryActivity extends android.app.Activity {
             List<LensMemory.Entry> l;
             int cur;
             try {
-                l = MEM.list();
-                cur = MEM.current();
+                l = mem.list();
+                cur = mem.current();
             } catch (Exception e) {
                 Log.w(App.TAG, "lens memory read: " + e);
                 l = java.util.Collections.emptyList();
@@ -156,23 +187,35 @@ public final class LensMemoryActivity extends android.app.Activity {
         if (f != null) f.requestFocus();
     }
 
-    /** OK on a stored position: the stock item menu. */
+    /**
+     * OK on a stored position: the stock item menu, then Lumen's option of that position, "restore without autofocus"
+     * (ux2-1213, off = the stock recall; on = LensMemory's own restore of its copy, no autofocus).
+     */
     private void actions(LensMemory.Entry e) {
+        final boolean noAf = mem.noAutofocus(e.id);
         CharSequence[] items = {getString(R.string.lm_go), getString(R.string.lm_rename), getString(R.string.lm_update),
-                getString(R.string.lm_delete)};
+                getString(R.string.lm_delete), getString(noAf ? R.string.lm_noaf_on : R.string.lm_noaf_off)};
         AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(e.name)
                 .setItems(items, (x, which) -> {
                     switch (which) {
-                        case 0: run(e, () -> MEM.apply(e), R.string.lm_moving); break;
+                        case 0: run(e, () -> mem.apply(e), R.string.lm_moving); break;
                         case 1: askName(e, e.id); break;
-                        case 2: run(e, () -> MEM.update(e), R.string.lm_saved); break;
-                        default: run(e, () -> MEM.delete(e), 0); break;
+                        case 2: run(e, () -> mem.update(e), R.string.lm_saved); break;
+                        case 3: run(e, () -> mem.delete(e), 0); break;
+                        default: noAutofocus(e, !noAf); break;
                     }
                 })
                 .create();
         d.setOnShowListener(x -> TvFocus.dialog(d));
         d.show();
+    }
+
+    /** The option of one position (the app's preferences only, no vendor call): on needs Lumen's copy of it. */
+    private void noAutofocus(LensMemory.Entry e, boolean on) {
+        LensMemory.Option o = mem.noAutofocus(e.id, on);
+        TvFocus.toast(this, o == LensMemory.Option.NOT_KEPT ? R.string.lm_noaf_not_kept
+                : on ? R.string.lm_noaf_on : R.string.lm_noaf_off, false);
     }
 
     private interface Call { boolean go() throws Exception; }
@@ -226,7 +269,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         H.post(() -> {
             LensMemory.Save s;
             try {
-                s = e == null ? MEM.create(name) : MEM.rename(e, name);
+                s = e == null ? mem.create(name) : mem.rename(e, name);
             } catch (Exception ex) {
                 Log.w(App.TAG, "lens memory save: " + ex);
                 s = LensMemory.Save.REFUSED;

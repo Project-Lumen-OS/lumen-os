@@ -8,15 +8,15 @@ FormatWatch	due	66	24	changed conditional boundary	the gap rule never decides: a
 FormatWatch	due	66	28	Replaced long subtraction with addition	as above: the gap test can only return 0 where the settle or period test already returns 0
 FormatWatch	due	66	31	changed conditional boundary	as above (t - askedAt == GAP_MS also fails the settle and period tests)
 FormatWatch	due	68	44	changed conditional boundary	readFor == null with askedAt == 0 cannot happen while asking == 0: every answer sets readFor to the non-null key it was asked for, reset() sets askedAt to -1
-HdmiRxInfo	sameSize	97	4	changed conditional boundary	w == 0 then fails width == w (width > 0) and width * 2 == w: false either way
-HdmiRxInfo	sameSize	97	6	changed conditional boundary	h == 0 then fails height == h and height * 2 == h (height > 0): false either way
-HdmiRxInfo	sameSize	97	9	changed conditional boundary	width == 0 then fails width == w and width * 2 == w (w > 0): false either way
-HdmiRxInfo	sameSize	97	12	changed conditional boundary	height == 0 then fails height == h and height * 2 == h (h > 0): false either way
-HdmiRxInfo	decode	253	165	changed conditional boundary	GC byte 1 == 0 gives gcDepth(0) == 0, the depth stays 0 either way
-HdmiRxInfo	colorimetry	279	23	changed conditional boundary	decode never has height 0: the block is active (VDE > 0) or the port section size is above 1
-HdmiRxInfo	hdmiVic	310	11	changed conditional boundary	VS byte 5 == 0 cannot make OUI 000C03 (low byte 03): false either way
-HdmiRxInfo	hdmiVic	310	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
-HdmiRxInfo	hdmiVic	310	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
+HdmiRxInfo	sameSize	106	4	changed conditional boundary	w == 0 then fails width == w (width > 0) and width * 2 == w: false either way
+HdmiRxInfo	sameSize	106	6	changed conditional boundary	h == 0 then fails height == h and height * 2 == h (height > 0): false either way
+HdmiRxInfo	sameSize	106	9	changed conditional boundary	width == 0 then fails width == w and width * 2 == w (w > 0): false either way
+HdmiRxInfo	sameSize	106	12	changed conditional boundary	height == 0 then fails height == h and height * 2 == h (h > 0): false either way
+HdmiRxInfo	decode	264	165	changed conditional boundary	GC byte 1 == 0 gives gcDepth(0) == 0, the depth stays 0 either way
+HdmiRxInfo	colorimetry	329	23	changed conditional boundary	decode never has height 0: the block is active (VDE > 0) or the port section size is above 1
+HdmiRxInfo	hdmiVic	360	11	changed conditional boundary	VS byte 5 == 0 cannot make OUI 000C03 (low byte 03): false either way
+HdmiRxInfo	hdmiVic	360	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
+HdmiRxInfo	hdmiVic	360	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
 InfoFrames	drmFields	98	14	changed conditional boundary	PB1 == 7 already fails (PB1 & 7) > EOTF_MAX (7 > 3)
 Judder	of	31	4	changed conditional boundary	a source rate of 0 gives milli(0) == 0, so sLo <= 0 returns UNKNOWN on the next line
 Judder	of	37	89	Replaced long multiplication with division	k <= cHi / sLo (the loop bound, sLo > 0) already means k * sLo <= cHi; k / sLo <= cHi is true as well

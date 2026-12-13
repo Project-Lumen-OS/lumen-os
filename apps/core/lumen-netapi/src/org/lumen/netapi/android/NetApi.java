@@ -9,89 +9,105 @@ import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
+import java.util.function.Consumer;
 import org.lumen.netapi.HttpServer;
 import org.lumen.netapi.Pairing;
 import org.lumen.netapi.Projector;
 import org.lumen.netapi.Router;
 
 /**
- * The network control API on Android: off until the user turns on the menu row
- * "Network control (beta)"; then the HTTP server on port 8070 and the mDNS service _lumen._tcp. Turning it off stops
- * both and forgets every paired client. The server also hands out its own documentation (http://<projector>:8070/docs,
- * the files of assets/lumen_netapi/). Started once from the projector app's process, next to the phone remote.
- * Main thread for {@link #start} and {@link #set}; never throws into the app.
+ * The network control API on Android in its own app (apps/modules/netapi, updated by
+ * the Store, 2026-12-12): the HTTP server on port 8070 and the mDNS service _lumen._tcp run while the app's menu
+ * row "Network control (beta)" is on and the projector is awake (Lumen Core binds the app's service exactly then:
+ * {@link #start} when bound, {@link #stop} when unbound). Turning the row off forgets every paired client; a sleep keeps
+ * them. The server also hands out its own documentation (http://<projector>:8070/docs, the files of
+ * assets/lumen_netapi/). The projector is reached through Lumen Core (org.lumen.netapi.CoreProjector). Never throws
+ * into the app.
  */
 public final class NetApi {
     private static final String TAG = "LumenNetApi";
-    static final String PREFS = "lumen_netapi", KEY_ON = "on";
+    static final String PREFS = Projector.OLD_PREFS;
     static final String SERVICE_TYPE = "_lumen._tcp";
     static final String ASSETS = "lumen_netapi/";
 
     private static Context sApp;
-    private static Supplier<Projector> sProjector;
     private static Pairing sPairing;
     private static HttpServer sServer;
     private static NsdManager.RegistrationListener sNsd;
+    /** Hears the pairing code at the start and whenever it changes (the app's live line under its row). */
+    private static volatile Consumer<String> sCode;
 
     private NetApi() {}
 
-    /** App start: how to reach the projector (built only when the API runs); starts it when the switch is on. */
-    public static synchronized void start(Context c, Supplier<Projector> projector) {
+    /**
+     * The row is on and the projector awake: the server and mDNS up, the projector reached through {@code projector};
+     * {@code code} hears the pairing code now and after every change.
+     */
+    public static synchronized void start(Context c, Projector projector, Consumer<String> code) {
         try {
             sApp = c.getApplicationContext();
-            sProjector = projector;
-            if (on(sApp)) up();
+            sCode = code;
+            up(projector);
+            code.accept(pairing(sApp).pin());
         } catch (Throwable t) {
             Log.e(TAG, "start", t);
         }
     }
 
-    /** The switch of the menu row. */
-    public static boolean on(Context c) {
-        return prefs(c).getBoolean(KEY_ON, false);
-    }
-
-    /** The menu row: turns the API on or off; false when it could not start (no projector app start yet). */
-    public static synchronized boolean set(Context c, boolean on) {
-        prefs(c).edit().putBoolean(KEY_ON, on).commit();
+    /** The row went off ({@code forget}: every paired client goes, a new code) or the projector sleeps (kept). */
+    public static synchronized void stop(Context c, boolean forget) {
         try {
-            if (on) {
-                if (sProjector == null) return false;
-                up();
-            } else {
-                down();
-                pairing(c).reset();
-            }
-            return true;
+            sApp = c.getApplicationContext();
+            sCode = null;
+            down();
+            if (forget) pairing(sApp).reset();
         } catch (Throwable t) {
-            Log.e(TAG, "set " + on, t);
-            return false;
+            Log.e(TAG, "stop", t);
         }
     }
 
-    /** The pairing code the menu row shows while the API is on. */
-    public static synchronized String code(Context c) {
-        return pairing(c).pin();
+    /** The projector's address on the home network (the first private IPv4 of an interface that is up), or "". */
+    public static String address() {
+        try {
+            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!n.isUp() || n.isLoopback()) continue;
+                for (InetAddress a : Collections.list(n.getInetAddresses())) {
+                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
+                }
+            }
+        } catch (SocketException | RuntimeException e) {
+            Log.w(TAG, "address: " + e);
+        }
+        return "";
     }
 
-    /** Paired clients now. */
-    public static synchronized int clients(Context c) {
-        return pairing(c).count();
+    /**
+     * The pairing the projector app kept before the API was an app of its own (Lumen Core's hand-over, lumen-core
+     * NetApiHandover): its code and paired clients as that app stored them; a null part stays as it is.
+     */
+    public static synchronized void adopt(Context c, String pin, String clients) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (pin != null) e.putString(Projector.OLD_PIN, pin);
+        if (clients != null) e.putString(Projector.OLD_CLIENTS, clients);
+        e.commit();
+        Log.i(TAG, "pairing taken over from the projector app");
     }
 
-    private static void up() {
+    private static void up(Projector p) {
         if (sServer != null) return;
-        Projector p = sProjector.get();
         HttpServer s = new HttpServer(new Router(p, pairing(sApp), pages(sApp)), HttpServer.PORT, (what, t) -> Log.w(TAG, what, t));
         sServer = s;
-        Map<String, String> info = p.info();
         Thread t = new Thread(() -> {
-            if (s.start()) advertise(info);
+            if (s.start()) advertise(p.info());
         }, "netapi-start");
         t.setDaemon(true);
         t.start();
@@ -112,7 +128,7 @@ public final class NetApi {
                 Log.w(TAG, "mdns off: " + e);
             }
         }
-        Log.i(TAG, "network control off");
+        if (s != null) Log.i(TAG, "network control off");
     }
 
     /** mDNS / DNS-SD: _lumen._tcp on the API port, TXT api, model and name. */
@@ -164,7 +180,11 @@ public final class NetApi {
             sPairing = new Pairing(new Pairing.Store() {
                 @Override public String get(String key) { return p.getString(key, null); }
 
-                @Override public void put(String key, String value) { p.edit().putString(key, value).commit(); }
+                @Override public void put(String key, String value) {
+                    p.edit().putString(key, value).commit();
+                    Consumer<String> code = sCode;
+                    if (code != null && Projector.OLD_PIN.equals(key)) code.accept(value);   // a new code: the line too
+                }
             }, new SecureRandom(), System::currentTimeMillis);
         }
         return sPairing;

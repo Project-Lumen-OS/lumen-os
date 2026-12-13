@@ -233,6 +233,7 @@ public final class DynamicLightParityTest {
                         hal.calls.get(hal.calls.size() - 1).equals("back") && hal.calls.size() > n);
             }
         }
+        dbleHold(t);
         Path gold = Paths.get(a[0]);
         if ("1".equals(System.getenv("LUMEN_UPDATE"))) Files.writeString(gold, golden.toString());
         ok("trace equals " + gold.getFileName(), Files.exists(gold) && Files.readString(gold).equals(golden.toString()));
@@ -241,4 +242,94 @@ public final class DynamicLightParityTest {
     }
 
     static List<String> tail(List<String> l) { return l.subList(Math.max(0, l.size() - 6), l.size()); }
+
+    /**
+     * The vendor's dynamic black follows the rule's state (CoreDynamicLight.DbleHold over DynamicLightRun.active, as the
+     * module's service ticks it): held off as Core's dble owner while the rule acts, given back at an HDR event (the rule
+     * paused: the user's DBLE works in HDR), taken off again when the HDR ends, given back at the stop.
+     */
+    static void dbleHold(DynamicLight.Tuning t) throws Exception {
+        List<String> dble = new ArrayList<>();
+        Hal hal = new Hal();
+        Clock clock = new Clock();
+        LightGovernor light = new LightGovernor(hal, new LightGovernor.Limits(0, 1000, 80, 40, 1500, 2000), new Marks(),
+                clock::now, new CoreEvents());
+        Map<String, CoreCalls.Capability> caps = new LinkedHashMap<>();
+        caps.put(CoreProtocol.CAP_LIGHT, light);
+        caps.put(CoreProtocol.CAP_FRAMES, (verb, args, client) -> {
+            Map<String, Object> r = new HashMap<>();
+            if (!"stats".equals(verb)) return r;
+            FrameStats f = FrameStats.flat(20, 180);
+            r.put(CoreProtocol.KEY_MEAN, f.mean);
+            r.put(CoreProtocol.KEY_HIGH, f.high);
+            r.put(CoreProtocol.KEY_TOP, f.top);
+            r.put(CoreProtocol.KEY_BOTTOM, f.bottom);
+            r.put(CoreProtocol.KEY_HIST, f.hist.clone());
+            r.put(CoreProtocol.KEY_PIXELS, f.pixels);
+            return r;
+        });
+        caps.put(CoreProtocol.CAP_DBLE, (verb, args, client) -> {
+            dble.add(verb + (args != null && Integer.valueOf(1).equals(args.get(CoreProtocol.KEY_OWNER)) ? " owner" : ""));
+            Map<String, Object> r = new HashMap<>();
+            r.put(CoreProtocol.KEY_BUSY, false);
+            return r;
+        });
+        CoreCalls core = new CoreCalls(() -> null, () -> "", () -> 0L, caps);
+        CoreCalls.Caller module = new CoreCalls.Caller(true, false, "uid:10091 dynamiclight", 10091, "org.lumen.module.dynamiclight");
+        ModuleLink link = new ModuleLink((op, args) -> core.call(module, op, args));
+        Thread test = Thread.currentThread();
+        CoreDynamicLight.Frames frames = new CoreDynamicLight.Frames(link, t);
+        DynamicLight rule = new DynamicLight(t, null);
+        rule.preset(t.presets.get(1));
+        DynamicLightRun run = new DynamicLightRun(rule, new DynamicLightRun.Frames() {
+            @Override public boolean open() throws Exception {
+                if (Thread.currentThread() != test) {               // the session's own thread: parked until the stop
+                    try {
+                        Thread.sleep(Long.MAX_VALUE);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw e;
+                    }
+                }
+                return frames.open();
+            }
+
+            @Override public FrameStats next() { return frames.next(); }
+
+            @Override public void close() { frames.close(); }
+        }, new CoreDynamicLight.Light(link), new CoreDynamicLight.Journal(), new BlackFrameRun.Clock() {
+            @Override public long now() { return clock.now; }
+
+            @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(Long.MAX_VALUE); }
+        }, line -> { });
+        CoreDynamicLight.DbleHold hold = new CoreDynamicLight.DbleHold(link);
+        run.start();
+        hal.user = 800;
+        for (int i = 0; i < 5; i++) {
+            clock.now += run.step();
+            hold.tick(run.active(), clock.now);
+        }
+        ok("dble: the rule acts: DBLE off as Core's owner, once (renewed at most once a second)",
+                dble.equals(List.of("off owner")) && hold.held());
+        hal.paused = true;                                          // an HDR event
+        clock.now += run.step();
+        hold.tick(run.active(), clock.now);
+        ok("dble: an HDR event pauses the rule: DBLE back at once", dble.equals(List.of("off owner", "back")) && !hold.held());
+        for (int i = 0; i < 3; i++) {
+            clock.now += run.step();
+            hold.tick(run.active(), clock.now);
+        }
+        ok("dble: in HDR nothing more (the user's DBLE works)", dble.size() == 2);
+        hal.paused = false;                                         // the HDR ends
+        clock.now += run.step();
+        hold.tick(run.active(), clock.now);
+        ok("dble: the HDR ends: DBLE off again", dble.equals(List.of("off owner", "back", "off owner")) && hold.held());
+        clock.now += 1000;
+        hold.tick(run.active(), clock.now);
+        ok("dble: the lease renewed after a second", dble.size() == 4);
+        run.stop(true);
+        hold.tick(run.active(), clock.now);
+        ok("dble: the stop gives DBLE back", dble.get(dble.size() - 1).equals("back") && !hold.held());
+    }
 }
+

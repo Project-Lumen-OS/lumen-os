@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  3D (org.lumen.module.modes3d, apps/modules/modes3d): the 3D modes of a projector whose stock menu hides 3D while its
+  hardware shows it (Z9X HB: side by side, top and bottom for DLP-Link glasses), as a Lumen Store module. Its row on the
+  Picture page (assets/lumen_module/rows.tsv) picks the mode; while a mode is chosen and Android is awake, Lumen Core
+  binds this module's service, which asks Core for the mode (capability stereo, Core API 6). Core owns the vendor calls,
+  the conditions (a playing video, SDR, up to 1080 lines), the light level and the kill switch: the module stopping,
+  dying or being removed turns 3D off. When 3D ends (the video ended, the vendor or a refusal), the row goes back to off.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.modes3d"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/lumen_m_3d"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while a 3D mode is chosen -->
+        <service
+            android:name=".Lumen3dService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

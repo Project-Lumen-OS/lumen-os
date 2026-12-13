@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">3D automático</string>
+    <string name="lumen_auto3d_summary">El 3D se activa cuando la fuente HDMI envía 3D y se desactiva cuando deja de hacerlo. Un modo 3D que elijas tú nunca se cambia.</string>
+    <string name="lumen_auto3d_on_sbs">3D automático: lado a lado</string>
+    <string name="lumen_auto3d_on_tb">3D automático: arriba y abajo</string>
+    <string name="lumen_auto3d_on_frame_packing">3D automático: frame packing</string>
+    <string name="lumen_auto3d_off">3D automático: de vuelta a 2D</string>
+    <string name="lumen_auto3d_unsupported">3D automático: este proyector no tiene un modo 3D para esta señal</string>
+    <string name="lumen_auto3d_refused">3D automático: el proyector no puede activar el 3D ahora</string>
+</resources>

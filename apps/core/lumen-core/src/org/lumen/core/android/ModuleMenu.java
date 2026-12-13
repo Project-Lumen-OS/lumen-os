@@ -124,6 +124,19 @@ final class ModuleMenu {
         applyRuns();
         Runnable read = READS.get(key);
         if (read != null) WORK.execute(read);
+        Runnable note = READS.get(key + NOTE_READ);
+        if (note != null) WORK.execute(note);
+    }
+
+    /** The READS key suffix of a row's live line (CoreProtocol.noteKey). */
+    private static final String NOTE_READ = "#note";
+
+    /** A running module wrote or removed the live line under one of its rows (settings key note.ID): it reads again. */
+    static void noteChanged(String pkg, String settingsKey) {
+        if (pkg == null || settingsKey == null || !settingsKey.startsWith(CoreProtocol.NOTE_KEY_PREFIX)) return;
+        String id = settingsKey.substring(CoreProtocol.NOTE_KEY_PREFIX.length());
+        Runnable note = READS.get(ModuleRows.Row.key(pkg, id) + NOTE_READ);
+        if (note != null) WORK.execute(note);
     }
 
     private static void applyRuns() {
@@ -267,7 +280,15 @@ final class ModuleMenu {
                 views.add(v);
                 BUILT.put(r.key(module.pkg), v);
                 CharSequence summary = r.summary() == null ? null : text(app, module.pkg, r.summary());
-                if (summary != null) views.add(page.add(new TextRow(app, summary)));
+                if (summary != null) {
+                    TextRow line = page.add(new TextRow(app, summary));
+                    views.add(line);
+                    // a module that runs may put a live line there while its row is on (the network API's code)
+                    if (r.runs()) read(line, r.key(module.pkg) + NOTE_READ, () -> {
+                        String n = sValues == null ? null : sValues.note(module.pkg, r);
+                        MAIN.post(() -> line.setText(n != null ? n : summary));
+                    });
+                }
             }
             onPageShown();
         }

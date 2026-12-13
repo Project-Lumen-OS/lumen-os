@@ -2,6 +2,7 @@
 package org.lumen.x50.projector;
 
 import org.lumen.menu.MenuJson;
+import org.lumen.projector.lens.LensSnapshot;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,6 +39,35 @@ final class LensMemory {
     /** The answer of a move to a stored position. */
     enum Recall { DONE, BUSY, REFUSED }
 
+    /** The answer of the per-position option "restore without autofocus". */
+    enum Option { DONE, NOT_KEPT }
+
+    /**
+     * Lumen's own values of each position beside the vendor's list (ux2-1213): the position as Lumen read it at the
+     * save (LensSnapshot text, key {@link #SNAP} + id) and the option "restore without autofocus" (key {@link #NO_AF}
+     * + id, "1" = on; absent = off, the stock recall). The app keeps them in its preferences (LensMemoryActivity.store).
+     */
+    interface Store {
+        String get(String key);
+
+        /** {@code value} null removes the key. */
+        void put(String key, String value);
+    }
+
+    /** A store in memory (the tests; a unit whose app has no preferences keeps nothing past the process). */
+    static final class MemoryStore implements Store {
+        private final java.util.Map<String, String> map = new java.util.concurrent.ConcurrentHashMap<>();
+
+        @Override public String get(String key) { return map.get(key); }
+
+        @Override public void put(String key, String value) {
+            if (value == null) map.remove(key);
+            else map.put(key, value);
+        }
+    }
+
+    static final String SNAP = "snap.", NO_AF = "noaf.";
+
     static final String RENAME_ONLY = "rename_only", UPDATE_ALL = "update_all";
 
     /**
@@ -47,9 +77,95 @@ final class LensMemory {
     private static final AtomicBoolean MOVING = new AtomicBoolean();
 
     private final LensMemoryHal h;
+    /**
+     * The lens Lumen's own reads and restore use (Gmpf in the app, through {@link #lens}), null: none kept, every recall
+     * is the stock 107.
+     */
+    private final LensSnapshot.Lens lens;
+    private final Store store;
+    private LensSnapshot.Clock clock = LensSnapshot.REAL;
 
     LensMemory(LensMemoryHal h) {
+        this(h, null, new MemoryStore());
+    }
+
+    LensMemory(LensMemoryHal h, Hal hal, Store store) {
         this.h = h;
+        this.lens = hal == null ? null : lens(hal);
+        this.store = store;
+    }
+
+    /** The page's list with Lumen's own copies: one client that is both the list's calls and the lens reads and moves. */
+    static <T extends LensMemoryHal & Hal> LensMemory withCopies(T h, Store store) {
+        return new LensMemory(h, h, store);
+    }
+
+    /** The family's calls as the lens snapshot asks for them: the stock pages' reads and moves over {@link Hal}. */
+    static LensSnapshot.Lens lens(Hal h) {
+        return new LensSnapshot.Lens() {
+            @Override public void zoomStart() throws Exception { h.zoomStart(); }
+
+            @Override public void zoomFinish() throws Exception { h.zoomFinish(); }
+
+            @Override public int[] zoomStep() throws Exception { return h.zoomStep(); }
+
+            @Override public int[] zoomLimitStep() throws Exception { return h.zoomLimitStep(); }
+
+            @Override public int zoomOptical(int step) throws Exception { return h.zoomOptical(step); }
+
+            @Override public int zoomDigital(int step) throws Exception { return h.zoomDigital(step); }
+
+            @Override public int zoomLimit(int zone) throws Exception { return h.zoomLimit(zone); }
+
+            @Override public String shiftHalls() throws Exception { return h.shiftHalls(); }
+
+            @Override public boolean shiftAim(LensSnapshot.Axis axis, int hall) throws Exception {
+                return h.shiftAim(axis == LensSnapshot.Axis.H ? Hal.SHIFT_AIM_H : Hal.SHIFT_AIM_V, hall);
+            }
+
+            @Override public int irisLevel() throws Exception { return h.irisLevel(); }
+
+            @Override public void irisLevelSet(int level) throws Exception { h.irisLevelSet(level); }
+
+            @Override public int lightLevel() throws Exception { return h.lightLevel(); }
+
+            @Override public boolean lightTakes(int level) { return level >= Hal.LIGHT_MIN && level <= Hal.LIGHT_MAX; }
+
+            @Override public void lightLevelSet(int level) throws Exception { h.lightLevelSet(level); }
+
+            /** The keystone grid's four corners (Keystone.CORNER order), in the four-point mode only. */
+            @Override public int[] corners() throws Exception {
+                Keystone.Grid g = h.keystoneGet();
+                if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return null;
+                int[] c = new int[8];
+                for (int i = 0; i < 4; i++) {
+                    c[2 * i] = g.x[Keystone.CORNER[i]];
+                    c[2 * i + 1] = g.y[Keystone.CORNER[i]];
+                }
+                return c;
+            }
+
+            /** The corners into the grid the unit has now, checked as the corner page checks; none sent if they stand. */
+            @Override public boolean cornersBack(int[] c) throws Exception {
+                Keystone.Grid g = h.keystoneGet();
+                if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return false;
+                Keystone.Grid n = g.copy();
+                boolean same = true;
+                for (int i = 0; i < 4; i++) {
+                    int k = Keystone.CORNER[i];
+                    same &= n.x[k] == c[2 * i] && n.y[k] == c[2 * i + 1];
+                    n.x[k] = c[2 * i];
+                    n.y[k] = c[2 * i + 1];
+                }
+                if (same) return true;
+                return h.keystoneCheck(n) && h.keystoneApply(n);
+            }
+        };
+    }
+
+    /** The tests' clock of the waits for the motors. */
+    void clock(LensSnapshot.Clock c) {
+        clock = c;
     }
 
     /** A move to a stored position runs now (any thread). */
@@ -82,7 +198,9 @@ final class LensMemory {
         if (taken(now, n, -1)) return Save.TAKEN_NAME;
         if (full(now)) return Save.FULL;
         int id = newId(now);
-        return h.lensCreate(id, json(id, n, null)) ? Save.DONE : Save.REFUSED;
+        if (!h.lensCreate(id, json(id, n, null))) return Save.REFUSED;
+        keep(id);
+        return Save.DONE;
     }
 
     /** New name, same position (108 rename_only). */
@@ -95,11 +213,40 @@ final class LensMemory {
 
     /** The position where the lens is now, under the same name (108 update_all). */
     boolean update(Entry e) throws Exception {
-        return h.lensUpdate(e.id, json(e.id, e.name, UPDATE_ALL));
+        if (!h.lensUpdate(e.id, json(e.id, e.name, UPDATE_ALL))) return false;
+        keep(e.id);
+        return true;
     }
 
     boolean delete(Entry e) throws Exception {
-        return h.lensDelete(e.id);
+        if (!h.lensDelete(e.id)) return false;
+        store.put(SNAP + e.id, null);
+        store.put(NO_AF + e.id, null);
+        return true;
+    }
+
+    /** After a save the vendor took: Lumen's own read of the same position (LensSnapshot), none when unreadable. */
+    private void keep(int id) {
+        if (lens == null) return;
+        LensSnapshot s = LensSnapshot.read(lens);
+        store.put(SNAP + id, s == null ? null : s.encode());
+    }
+
+    /** Lumen keeps its own copy of this position (saved on this page since ux2-1213). */
+    boolean kept(int id) {
+        return lens != null && LensSnapshot.decode(store.get(SNAP + id)) != null;
+    }
+
+    /** The option "restore without autofocus" of this position: off unless the user turned it on (stock recall). */
+    boolean noAutofocus(int id) {
+        return "1".equals(store.get(NO_AF + id));
+    }
+
+    /** Turns the option on or off; on needs Lumen's own copy (NOT_KEPT: save the position here again first). */
+    Option noAutofocus(int id, boolean on) {
+        if (on && !kept(id)) return Option.NOT_KEPT;
+        store.put(NO_AF + id, on ? "1" : null);
+        return Option.DONE;
     }
 
     /** OK on a position: the vendor moves the lens there (107); false, nothing sent, while another move runs. */
@@ -108,12 +255,16 @@ final class LensMemory {
     }
 
     /**
-     * The move to the stored position {@code id}, the 107 of OK on its row and nothing else: DONE when the vendor
-     * answered true, REFUSED when it answered false, BUSY (nothing sent) while another move runs.
+     * The move to the stored position {@code id}: the 107 of OK on its row and nothing else, or, with the position's
+     * option "restore without autofocus" on and Lumen's copy of it, Lumen's own restore (LensSnapshot: the vendor's
+     * order without the autofocus). DONE when the vendor answered true (every part went through), REFUSED otherwise,
+     * BUSY (nothing sent) while another move runs.
      */
     Recall recall(int id) throws Exception {
         if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;
         try {
+            LensSnapshot own = lens != null && noAutofocus(id) ? LensSnapshot.decode(store.get(SNAP + id)) : null;
+            if (own != null) return own.restore(lens, clock) ? Recall.DONE : Recall.REFUSED;
             return h.lensApply(id) ? Recall.DONE : Recall.REFUSED;
         } finally {
             MOVING.set(false);

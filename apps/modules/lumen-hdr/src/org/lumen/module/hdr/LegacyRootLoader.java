@@ -4,12 +4,13 @@ package org.lumen.module.hdr;
 import java.io.IOException;
 
 /**
- * The once-per-boot root step, over the unit's own adbd: check the unit (model, kernel, the three vendor display
+ * The legacy path (LoadPath.LEGACY_ROOT: images without Lumen Core's kmod): the once-per-boot root step, over the
+ * unit's own adbd: check the unit (model, kernel, the three vendor display
  * drivers, against the rows of {@link Support.Table}), adb root, copy the module and the guard to /dev/lhdr (tmpfs)
  * and check both hashes, start the guard (it leaves adbd's process group), then adb unroot. Nothing is written to a partition, /data outside the app's own
  * files, a persistent property or a setting. Pure Java: the tests drive it with a scripted adbd.
  */
-final class Loader {
+final class LegacyRootLoader {
     /** One authenticated connection to adbd (one per adbd run: root: and unroot: restart adbd). */
     interface Conn {
         String shell(String cmd) throws IOException;
@@ -58,7 +59,7 @@ final class Loader {
     Support.Facts facts;
     Support.Match match;
 
-    Loader(Support.Table table, Adb adb, Sleeper sleeper, String filesDir, String appDir) {
+    LegacyRootLoader(Support.Table table, Adb adb, Sleeper sleeper, String filesDir, String appDir) {
         if (!safe(filesDir) || !safe(appDir)) throw new IllegalArgumentException("unexpected app path");
         this.table = table;
         this.adb = adb;

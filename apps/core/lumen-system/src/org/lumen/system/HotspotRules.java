@@ -101,6 +101,28 @@ public final class HotspotRules {
         return false;
     }
 
+    /**
+     * The network the projector is on, as the Network popup's first row shows it (AVS TITAN Noir Pro 2026-12-13:
+     * the row named only Wi-Fi, a cable showed nothing): Ethernet first (a cable carries the traffic when both are up,
+     * as Home's corner mark), then Wi-Fi; the network's word, its address or name after a dot. Null when neither is
+     * connected.
+     *
+     * @param ethernet an Ethernet network is connected (ConnectivityManager, TRANSPORT_ETHERNET)
+     * @param ip       the first IPv4 address of that Ethernet network, null when unknown
+     * @param wifi     a Wi-Fi network is connected (TRANSPORT_WIFI)
+     * @param ssid     its name ({@link #ssid}), null when unknown
+     */
+    public static String connection(boolean ethernet, String ip, boolean wifi, String ssid, String ethernetWord,
+            String wifiWord) {
+        if (ethernet) return join(ethernetWord, ip);
+        if (wifi) return join(wifiWord, ssid);
+        return null;
+    }
+
+    private static String join(String word, String detail) {
+        return detail == null || detail.isEmpty() ? word : word + " \u00b7 " + detail;
+    }
+
     /** The connected Wi-Fi network's name from WifiInfo, without quotes; null when there is none. */
     public static String ssid(String raw) {
         if (raw == null || raw.isEmpty() || UNKNOWN_SSID.equals(raw)) return null;

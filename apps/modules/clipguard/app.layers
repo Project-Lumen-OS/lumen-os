@@ -5,4 +5,4 @@ app       LumenModuleClipGuard
 file      apps/modules/clipguard/LICENSE assets/licenses/LICENSE.txt
 file      apps/modules/clipguard/NOTICE assets/licenses/NOTICE.txt
 top       apps/modules/clipguard
-skip      build/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md LICENSE NOTICE .DS_Store app.layers
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md LICENSE NOTICE .DS_Store app.layers

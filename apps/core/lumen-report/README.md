@@ -114,6 +114,11 @@ busy unit can take longer, evleo790 LR-9MEQZP had no system log, kernel log or d
 hdmi.txt names both parts not readable. When the helper answers while the app read its own log, its files replace the
 app's ("answered late" in summary.txt).
 
+The root helpers that keep a log of their own give it to every report as it is (`ReportCollector.HELPER_LOGS`, 64 KiB
+at most): `helpers/lumen_edid.txt` = `/dev/lumen_edid/log.txt`, the EDID bridge of Core's `hdmi_audio` (the vendor
+layer's `image/lumen_edid.sh`, root:system 0640, 32 KiB at most, every request with its model, every refusal and
+failure with its reason). Images without the bridge have no such file and the report no such entry.
+
 settings.txt of a manual report (`SettingsDump`): the rows of Settings.Global, Secure and System whose key names HDMI,
 CEC, ARC, eARC, sound or volume, the "CEC settings:" block of the helper's dumpsys hdmi_control (every HdmiCecConfig
 value with its default) and the report app's own shared preferences files about CEC, sound, HDMI and power (night

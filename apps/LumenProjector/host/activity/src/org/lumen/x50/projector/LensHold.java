@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.menu.ShiftRange;
+
 /**
  * The lens shift page of the stock X50 zoom and lens shift screen (plain Java, host-tested, one thread: the screen's
  * worker). Stock: ZoomMoveView's DisplacementView with isOnlyTiltShiftLens true -> TiltShiftLensViewModel.setShiftAdjust
@@ -15,17 +17,27 @@ package org.lumen.x50.projector;
  * neither a repeat nor the UP comes within WATCHDOG_MS; a failed stop stays pending (moving() true) and is retried;
  * focus loss and closing stop a moving lens; a different direction while moving stops first. The vendor stops the
  * motor at the end of travel by itself (stock shows its callback as a toast; Lumen has no callback and shows none).
+ * Fine steps (ux2-1213, off on every page open, the short gear switches them on the shift page): {@link #nudge}.
  */
 final class LensHold {
     /** No key repeat and no UP for this long while moving: stop (the first repeat comes after ~400-500 ms). */
     static final long WATCHDOG_MS = 700;
     static final long STOP_RETRY_MS = 200;
     static final int STOP_RETRIES = 10;
+    /**
+     * Fine steps (ux2-1213, the community's ask for finer shift): at most one fine press every FINE_GAP_MS (held keys
+     * repeat; a counted move of 20 steps takes ~25 ms at 800 steps a second, the vendor refuses one while another
+     * runs), and the stock setTiltShiftCompensation once the presses stopped for FINE_SETTLE_MS.
+     */
+    static final long FINE_GAP_MS = 150;
+    static final long FINE_SETTLE_MS = 300;
 
     private final Hal h;
     /** The setTiltShiftMove type while the lens may move (also while a failed stop is pending), else -1. */
     private int moving = -1;
     private boolean prepared;
+    /** A fine press went out since the last setTiltShiftCompensation. */
+    private boolean nudged;
 
     LensHold(Hal h) {
         this.h = h;
@@ -80,6 +92,43 @@ final class LensHold {
         if (moving < 0) return false;
         h.shiftMove(Hal.SHIFT_STOP);
         moving = -1;
+        nudged = false;                                              // the compensation below covers the fine presses too
+        h.shiftCompensation();
+        return true;
+    }
+
+    /**
+     * One fine press (the shift page with fine steps on, ux2-1213): the put mode and the two position reads, then the
+     * counted twin of the held move, setTiltShiftMove(type + 17, SHIFT_FINE_STEPS): the motor runs exactly that many
+     * steps and stops by itself. The counted move has no end check of its own (the vendor library runs the steps), so nothing goes
+     * toward an end the range read shows spent (ShiftRange, the stock arrows' rule); a held move still running stops
+     * first. False when nothing was sent.
+     */
+    boolean nudge(LensKey k) throws Exception {
+        firstKey();
+        int put = h.putMode();
+        if (spent(k, ShiftRange.of(h.shiftPosition(0), h.shiftPosition(1), put))) return false;
+        if (moving >= 0) stop();
+        nudged = true;                                               // before the call: one failing half way still settles
+        h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET, Hal.SHIFT_FINE_STEPS);
+        return true;
+    }
+
+    /** The end the picture would leave toward on a press of {@code k} is reached (ShiftRange is put-mode oriented). */
+    static boolean spent(LensKey k, ShiftRange at) {
+        switch (k) {
+            case UP: return at.atTop();
+            case DOWN: return at.atBottom();
+            case LEFT: return at.atLeft();
+            case RIGHT: return at.atRight();
+            default: throw new IllegalArgumentException("shift key " + k);
+        }
+    }
+
+    /** The fine presses stopped (FINE_SETTLE_MS) or the page goes: setTiltShiftCompensation() once, as after a stop. */
+    boolean settle() throws Exception {
+        if (!nudged) return false;
+        nudged = false;
         h.shiftCompensation();
         return true;
     }
@@ -91,6 +140,11 @@ final class LensHold {
             stop();
         } catch (Exception e) {
             first = e;
+        }
+        try {
+            settle();
+        } catch (Exception e) {
+            if (first == null) first = e;
         }
         if (prepared) {
             prepared = false;

@@ -105,11 +105,12 @@ final class MenuRemote implements Projector {
     }
 
     /**
-     * Rows the network never reaches (they stay on the projector's own remote): network debugging, this API's switch,
-     * the hotspot and its password, usage statistics, parental controls and the Android developer and update screens.
+     * Rows the network never reaches (they stay on the projector's own remote): network debugging, the hotspot and its
+     * password, usage statistics, parental controls and the Android developer and update screens. The API's own switch
+     * is the row of its app (apps/modules/netapi), a Store module's row, which the API never lists.
      */
     static final java.util.Set<FeatureId> LOCAL_ONLY = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(
-            FeatureId.DEV_NETWORK_ADB, FeatureId.SETTINGS_NETWORK_CONTROL, FeatureId.NETWORK_HOTSPOT,
+            FeatureId.DEV_NETWORK_ADB, FeatureId.NETWORK_HOTSPOT,
             FeatureId.NETWORK_HOTSPOT_NAME, FeatureId.NETWORK_HOTSPOT_PASSWORD, FeatureId.NETWORK_HOTSPOT_RESET,
             FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_PARENTAL, FeatureId.DEV_ANDROID, FeatureId.SETTINGS_UPDATE,
             FeatureId.SETTINGS_SYSTEM));

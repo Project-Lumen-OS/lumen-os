@@ -30,6 +30,9 @@
     <string name="live_note">Бұл Lumen OS Live. Оның жаңартулары XGIMI жүйесі арқылы келеді: жаңа нұсқа шыққанда проекторды қайта іске қосыңыз, сол жерде Lumen OS Live ашып, Prepare the new Lumen OS Live түймесін басыңыз.</string>
     <string name="live_newer_body">Lumen OS Live оны XGIMI жүйесі арқылы алады: проекторды қайта іске қосыңыз, сол жерде Lumen OS Live ашып, Prepare the new Lumen OS Live түймесін басыңыз.</string>
     <string name="btn_live_install">Біржола орнату</string>
+    <string name="btn_live_next">Қайта іске қосып, %1$s нұсқасын қайта орнату</string>
+    <string name="live_next_body">Қайта іске қосу және қайта орнату: проектор XGIMI жүйесіне қайта іске қосылады, сонда Lumen OS Live қолданбасы осы нұсқаның орнына %1$s нұсқасын дайындайды. Проектор сақтай алса, қолданбаларыңыз бен параметрлеріңіз қалады; бірдеңе өшірмес бұрын қолданба сұрайды.</string>
+    <string name="live_next_failed">XGIMI жүйесіне сұрауды сақтау мүмкін болмады. Проекторды өзіңіз қайта іске қосып, сол жерде жаңа нұсқаны төменде сипатталғандай дайындаңыз.</string>
     <string name="dl_title">Lumen OS %1$s жүктелуде</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/с</string>
     <plurals name="dl_eta">

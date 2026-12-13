@@ -62,6 +62,14 @@ G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java
 G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java
 S/VssBuffer.java
 S/X50ModuleCaps.java
+A/src/org/lumen/projector/frames/FrameHub.java
+A/src/org/lumen/projector/dble/DbleLease.java
+A/src/org/lumen/projector/dble/DbleStrength.java
+A/src/org/lumen/projector/dble/DbleSwitch.java
+A/src/org/lumen/projector/lens/LensSnapshot.java
+G/apps/core/lumen-about/src/org/lumen/about/XgimiFacts.java
+G/apps/core/lumen-about/src/org/lumen/about/LightEngine.java
+G/apps/core/lumen-about/src/org/lumen/about/FirmwareParts.java
 G/apps/core/lumen-light-rules/src/org/lumen/aipq/BlackFrame.java
 S/DimHal.java
 S/X50DynamicLight.java

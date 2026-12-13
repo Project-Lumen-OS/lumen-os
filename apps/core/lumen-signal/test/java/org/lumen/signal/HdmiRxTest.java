@@ -252,7 +252,7 @@ public final class HdmiRxTest {
     static int[] print(int[] pb, PacketLayout layout, int n) {
         int[] stream;
         switch (layout) {
-            case SWAPPED: case FROM_HB1: stream = cat(new int[] {1, 26}, pb); break;
+            case SWAPPED: case FROM_HEADER1: stream = cat(new int[] {1, 26}, pb); break;
             case HEADER_PAD: stream = cat(new int[] {0x87, 1, 26, 0}, pb); break;
             default: stream = java.util.Arrays.copyOfRange(pb, 1, pb.length); break;
         }
@@ -410,11 +410,11 @@ public final class HdmiRxTest {
         }
         // with every byte printed the checksum is tested (28 bytes leave one byte to solve from it, nothing to test)
         HdmiRxInfo full = HdmiRxInfo.parse(base.replace("[ 1.1] Receive AVI packet",
-                hdrDump(print(drmPacket(), PacketLayout.FROM_HB1, 29)) + "[ 1.1] Receive AVI packet"));
+                hdrDump(print(drmPacket(), PacketLayout.FROM_HEADER1, 29)) + "[ 1.1] Receive AVI packet"));
         assertWithMessage("29 bytes from HB1, checksum right: MaxFALL").that(full.maxFall).isEqualTo(400);
         int[] bad = drmPacket();
         bad[0] ^= 1;
-        for (PacketLayout l : new PacketLayout[] {PacketLayout.SWAPPED, PacketLayout.FROM_HB1}) {
+        for (PacketLayout l : new PacketLayout[] {PacketLayout.SWAPPED, PacketLayout.FROM_HEADER1}) {
             HdmiRxInfo broken = HdmiRxInfo.parse(base.replace("[ 1.1] Receive AVI packet", hdrDump(print(bad, l, 30))
                     + "[ 1.1] Receive AVI packet"));
             assertWithMessage(l + ", all bytes printed, a wrong checksum: no metadata").that(broken.eotf).isEqualTo(-1);

@@ -28,6 +28,10 @@ setup() {
   cp -R "$G/devices/g0111/research" "$W/t/devices/g0111/research"
   mkdir -p "$W/t/devices/g0155" && cp -R "$G/devices/g0155/research" "$W/t/devices/g0155/research"
   cp "$G/devices/g0130/research/banned.tsv" "$W/t/devices/g0130/research/"
+  # every code table test/run.sh hands check_aidl_hal (--codes "$G/..."): a table it starts to name reaches the copy
+  for c in $(grep -o -- '--codes "\$G/[^"]*"' "$VEN/test/run.sh" | sed 's/^--codes "\$G\///; s/"$//'); do
+    mkdir -p "$W/t/${c%/*}" && cp "$G/$c" "$W/t/$c"
+  done
   ln -s "$G/tools" "$W/t/tools"
   mkdir -p "$W/t/apps/core" "$W/t/devices/g0111/app" && for m in $MODS apps/core/lumen-testkit; do mkdir -p "$W/t/${m%/*}" && cp -R "$G/$m" "$W/t/$m"; done
   # the android.os stubs the lumen-hal transport tests run on

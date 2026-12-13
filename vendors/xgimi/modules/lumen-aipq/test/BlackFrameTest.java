@@ -46,6 +46,11 @@ public final class BlackFrameTest {
         lit();
         subtitles();
         letterbox();
+        formats();
+        yuv();
+        readAs();
+        probe();
+        interruptedStop();
         C.done();
     }
 
@@ -470,8 +475,10 @@ public final class BlackFrameTest {
     private static void wire() {
         Parcel p = new Parcel();
         VssWire.capture(p, 7, 9, 640, 360, 921600);
-        C.eq("captureOneSync arguments", "[7, 1, 88, 9, 1, 20, 0, 0, 3840, 2160, 640, 360, 8, 0, 0, 1, 20, 1, 1, FD, 0, "
+        C.eq("captureOneSync arguments: format 6, the stock client's RGBA8888 (bytes R G B A)",
+                "[7, 1, 88, 9, 1, 20, 0, 0, 3840, 2160, 640, 360, 6, 0, 0, 1, 20, 1, 1, FD, 0, "
                 + "921600, 0, hi]", p.cells.toString());
+        C.eq("Lumen asks for the stock client's RGBA8888", VssWire.ABGR8888, VssWire.REQUEST);
     }
 
     private static Parcel reply(int... v) {
@@ -487,10 +494,13 @@ public final class BlackFrameTest {
         C.eq("prepare null", null, VssWire.prepared(reply(0)));
         // CaptureRet {1, size 52, OutputInfo {1, size 40, handle 5, index 2, w 640, h 360, format 8, yAddr, cAddr}, vssRet 0}
         Parcel ok = reply(1, 52, 1, 40, 5, 2, 640, 360, 8, 0, 0, 0, 0, 0);
-        C.eq("capture ok", "[0, 640, 360]", java.util.Arrays.toString(VssWire.captured(ok)));
+        C.eq("capture ok", "[0, 640, 360, 8]", java.util.Arrays.toString(VssWire.captured(ok)));
         C.eq("after the reply", 56, ok.pos);
+        // the stock 64-bit service: an output info with width, height and format left 0
+        Parcel stock = reply(1, 52, 1, 40, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0);
+        C.eq("capture of the stock service", "[0, 0, 0, 0]", java.util.Arrays.toString(VssWire.captured(stock)));
         Parcel secure = reply(1, 12, 0, 2);
-        C.eq("secure video: no output info", "[2, -1, -1]", java.util.Arrays.toString(VssWire.captured(secure)));
+        C.eq("secure video: no output info", "[2, -1, -1, -1]", java.util.Arrays.toString(VssWire.captured(secure)));
         C.eq("capture null", null, VssWire.captured(reply(0)));
     }
 
@@ -607,5 +617,179 @@ public final class BlackFrameTest {
         C.ok("noise in the bars, black between them: black", rule.black(lit(noise, w, h, vb)));
         C.ok("the same noise under strict: not black", !new BlackFrame(new BlackFrame.Tuning(BlackFrame.Level.STRICT, 3, 16,
                 5, 2000, 1500, 9, w, h)).black(lit(noise, w, h, BlackFrame.Level.STRICT)));
+    }
+
+    /** The bytes of R, G, B and A in memory for each RGB OutputFormat (the name spells the word from its top byte). */
+    private static int[] order(int fmt) {
+        switch (fmt) {
+            case VssWire.ABGR8888: return new int[]{0, 1, 2, 3};
+            case VssWire.ARGB8888: return new int[]{2, 1, 0, 3};
+            case VssWire.RGBA8888: return new int[]{3, 2, 1, 0};
+            default: return new int[]{1, 2, 3, 0};             // BGRA8888: A R G B
+        }
+    }
+
+    /** A raw frame as the capture writes format {@code fmt}: every pixel R, G, B, alpha 255. */
+    private static ByteBuffer raw(int fmt, int w, int h, int r, int g, int b) {
+        ByteBuffer f = frame(w, h);
+        for (int i = 0; i < w * h; i++) px(f, fmt, w, i % w, i / w, r, g, b);
+        return f;
+    }
+
+    private static void px(ByteBuffer f, int fmt, int w, int x, int y, int r, int g, int b) {
+        int[] o = order(fmt);
+        int p = (y * w + x) * 4;
+        f.put(p + o[0], (byte) r);
+        f.put(p + o[1], (byte) g);
+        f.put(p + o[2], (byte) b);
+        f.put(p + o[3], (byte) 255);
+    }
+
+    private static int lit(ByteBuffer b, int w, int h, VssWire.Layout l, BlackFrame.Level v) {
+        return VssWire.lit(b, w, h, w * l.bpp, l, v.black, v.noiseMax, v.allowance(w, h));
+    }
+
+    /**
+     * Raw frames of every RGB format the capture can write (black in full range 0 and limited 16, near black, noisy
+     * black, one coloured subtitle pixel per channel): the same answer in every byte order; and the beta24 bug, the
+     * frame of format 8 read as R, G, B, A, where the alpha byte made every frame a picture.
+     */
+    private static void formats() {
+        int w = 640, h = 360;
+        BlackFrame.Level vb = BlackFrame.Level.VIDEO_BLACK;
+        int allow = vb.allowance(w, h);
+        for (int fmt : new int[]{VssWire.ABGR8888, VssWire.ARGB8888, VssWire.RGBA8888, VssWire.BGRA8888}) {
+            VssWire.Layout l = VssWire.Layout.of(fmt);
+            String n = "format " + fmt + ": ";
+            C.eq(n + "full range black", 0, lit(raw(fmt, w, h, 0, 0, 0), w, h, l, vb));
+            C.eq(n + "limited range black (16)", 0, lit(raw(fmt, w, h, 16, 16, 16), w, h, l, vb));
+            C.eq(n + "near black (17): every pixel lit, the count stops past the allowance", allow + 1,
+                    lit(raw(fmt, w, h, 17, 17, 17), w, h, l, vb));
+            ByteBuffer noisy = raw(fmt, w, h, 0, 0, 0);
+            for (int i = 0; i < allow; i++) px(noisy, fmt, w, (i * 37) % w, (i * 11) % h, 40, 30, 20);
+            C.eq(n + "noise up to the allowance: black", allow, lit(noisy, w, h, l, vb));
+            px(noisy, fmt, w, 639, 359, 0, 0, 30);
+            C.eq(n + "one noise pixel more: not black", allow + 1, lit(noisy, w, h, l, vb));
+            int[][] subs = {{235, 0, 0}, {0, 235, 0}, {0, 0, 235}};
+            for (int[] s : subs) {
+                ByteBuffer sub = raw(fmt, w, h, 0, 0, 0);
+                px(sub, fmt, w, 320, 300, s[0], s[1], s[2]);
+                C.eq(n + "one subtitle pixel " + java.util.Arrays.toString(s) + ": a picture", P, lit(sub, w, h, l, vb));
+            }
+            ByteBuffer dark = raw(fmt, w, h, 0, 0, 0);
+            for (int y = 0; y < h; y++) px(dark, fmt, w, 5, y, 64, 0, 0);
+            C.eq(n + "64 in one channel is noise, never a picture", allow + 1, lit(dark, w, h, l, vb));
+        }
+        C.eq("beta24: format 8 black read as R G B A is a picture (the alpha byte)", P,
+                VssWire.lit(raw(VssWire.RGBA8888, w, h, 0, 0, 0), w, h, w * 4, vb.black, vb.noiseMax, allow));
+        C.eq("the asked format read as asked: black", 0,
+                VssWire.lit(raw(VssWire.REQUEST, w, h, 0, 0, 0), w, h, w * 4, vb.black, vb.noiseMax, allow));
+    }
+
+    /** A raw YUV422 frame of luma {@code y} and neutral chroma 128, Y C Y C or ({@code uyvy}) C Y C Y. */
+    private static ByteBuffer yuv(boolean uyvy, int w, int h, int y) {
+        ByteBuffer f = ByteBuffer.allocate(w * h * 2).order(ByteOrder.LITTLE_ENDIAN);
+        for (int i = 0; i < w * h; i++) {
+            f.put(i * 2 + (uyvy ? 1 : 0), (byte) y);
+            f.put(i * 2 + (uyvy ? 0 : 1), (byte) 128);
+        }
+        return f;
+    }
+
+    private static void luma(ByteBuffer f, boolean uyvy, int w, int x, int y, int v) {
+        f.put((y * w + x) * 2 + (uyvy ? 1 : 0), (byte) v);
+    }
+
+    /**
+     * YUV422 frames (what the service writes for a format it does not know): luma only, the chroma neutral, the black
+     * of the frame's own range (limited 16, full 0), in both byte orders; read as R, G, B, A the neutral chroma alone
+     * is a picture (the tester's guess for beta24).
+     */
+    private static void yuv() {
+        int w = 640, h = 360;
+        BlackFrame.Level vb = BlackFrame.Level.VIDEO_BLACK;
+        int allow = vb.allowance(w, h);
+        VssWire.Layout l = VssWire.Layout.of(VssWire.YUV422);
+        C.eq("YUV422: 2 bytes a pixel", 2, l.bpp);
+        for (boolean uyvy : new boolean[]{false, true}) {
+            String n = (uyvy ? "UYVY" : "YUYV") + ": ";
+            C.eq(n + "limited black (Y 16, C 128)", 0, lit(yuv(uyvy, w, h, 16), w, h, l, vb));
+            C.eq(n + "full black (Y 0)", 0, lit(yuv(uyvy, w, h, 0), w, h, l, vb));
+            C.eq(n + "limited near black (Y 40)", allow + 1, lit(yuv(uyvy, w, h, 40), w, h, l, vb));
+            ByteBuffer sub = yuv(uyvy, w, h, 16);
+            luma(sub, uyvy, w, 321, 300, 235);
+            C.eq(n + "a subtitle pixel (Y 235) on limited black: a picture", P, lit(sub, w, h, l, vb));
+            ByteBuffer full = yuv(uyvy, w, h, 0);
+            luma(full, uyvy, w, 10, 10, 40);
+            C.eq(n + "full range: Y 40 is 40 over its black, lit", 1, lit(full, w, h, l, vb));
+            ByteBuffer lim = yuv(uyvy, w, h, 16);
+            luma(lim, uyvy, w, 10, 10, 40);
+            C.eq(n + "limited range: Y 40 is 24 over its black 16, lit", 1, lit(lim, w, h, l, vb));
+            luma(lim, uyvy, w, 11, 10, 32);
+            C.eq(n + "limited range: Y 32 is 16 over its black, not lit", 1, lit(lim, w, h, l, vb));
+            ByteBuffer low = yuv(uyvy, w, h, 16);
+            luma(low, uyvy, w, 0, 0, 2);
+            luma(low, uyvy, w, 1, 0, 20);
+            C.eq(n + "a code under 16 moves the black down (2): Y 20 is lit", 1, lit(low, w, h, l, vb));
+            C.eq(n + "read as R G B A: the neutral chroma is a picture", P,
+                    VssWire.lit(yuv(uyvy, w, h, 16), w / 2, h, w * 2, vb.black, vb.noiseMax, allow));
+        }
+    }
+
+    /** The layout read: as asked, unless the service filled the reply's output info with another known format. */
+    private static void readAs() {
+        C.eq("the stock reply (no width, no format): as asked", VssWire.ABGR8888,
+                VssWire.read(VssWire.ABGR8888, new int[]{0, 0, 0, 0}).format);
+        C.eq("no output info: as asked", VssWire.ABGR8888, VssWire.read(VssWire.ABGR8888, new int[]{0, -1, -1, -1}).format);
+        C.eq("a filled reply naming YUV422", VssWire.YUV422, VssWire.read(VssWire.ABGR8888, new int[]{0, 640, 360, 0}).format);
+        C.eq("a filled reply naming 8", VssWire.RGBA8888, VssWire.read(VssWire.ABGR8888, new int[]{0, 640, 360, 8}).format);
+        C.eq("a filled reply naming 2", VssWire.ARGB8888, VssWire.read(VssWire.ABGR8888, new int[]{0, 640, 360, 2}).format);
+        C.eq("a filled reply with only a width: as asked", VssWire.ABGR8888,
+                VssWire.read(VssWire.ABGR8888, new int[]{0, 640, 0, 0}).format);
+        C.eq("a format Lumen cannot read (NV12): as asked", VssWire.ABGR8888,
+                VssWire.read(VssWire.ABGR8888, new int[]{0, 640, 360, 5}).format);
+        C.eq("a short reply: as asked", VssWire.ABGR8888, VssWire.read(VssWire.ABGR8888, new int[]{0, 640, 360}).format);
+        C.eq("NV12 has no layout", null, VssWire.Layout.of(5));
+    }
+
+    /** The log line of what the capture delivers: formats, the centre pixel's bytes, each byte's range, the darkest. */
+    private static void probe() {
+        int w = 4, h = 2;
+        ByteBuffer f = raw(VssWire.ABGR8888, w, h, 0, 0, 0);
+        px(f, VssWire.ABGR8888, w, 2, 1, 16, 128, 130);
+        C.eq("probe of R G B A", "format asked 6, reply 0, read 6 (ABGR8888, bytes R G B A); centre bytes 16 128 130 255; "
+                + "byte min..max 0..16 0..128 0..130 255..255; darkest 0",
+                VssWire.probe(f, w, h, w * 4, VssWire.Layout.of(VssWire.ABGR8888), VssWire.REQUEST, 0));
+        ByteBuffer y = yuv(false, w, h, 16);
+        luma(y, false, w, 2, 1, 20);
+        C.eq("probe of YUV422", "format asked 6, reply 0, read 0 (YUV422, 2 pixels in 4 bytes); centre bytes 20 128 16 128; "
+                + "byte min..max 16..20 128..128 16..16 128..128; darkest 16 (luma at byte 0, black 16)",
+                VssWire.probe(y, w, h, w * 2, VssWire.Layout.of(VssWire.YUV422), VssWire.REQUEST, 0));
+    }
+
+    /**
+     * A stop interrupts the session's thread (the module's sleep, a binder call it was in): the light lock is still
+     * taken, no "held past" line, the light comes back under it, and the interrupt is kept for the loop.
+     */
+    private static void interruptedStop() {
+        Rig g = new Rig();
+        List<String> lines = new ArrayList<>();
+        BlackFrameRun r = new BlackFrameRun(rule3(), g, g, g, g, lines::add);
+        g.frames(P, 0, 0, 0);
+        for (int i = 0; i < 4; i++) r.step();
+        g.calls.clear();
+        Thread.currentThread().interrupt();
+        r.release("session end");
+        boolean kept = Thread.interrupted();
+        C.eq("interrupted release: the light back", "[light on, owe false]", g.calls.toString());
+        C.ok("interrupted release: the lock taken, no timeout line " + lines, lines.stream().noneMatch(s -> s.contains("held past")));
+        C.ok("interrupted release: the interrupt kept for the loop", kept);
+        Thread.currentThread().interrupt();
+        g.calls.clear();
+        g.frames(P, 0, 0, 0);
+        for (int i = 0; i < 4; i++) r.step();
+        Thread.interrupted();
+        C.eq("interrupted steps still switch", "[owe true, light off]", g.calls.toString());
+        C.ok("interrupted steps: no timeout line " + lines, lines.stream().noneMatch(s -> s.contains("held past")));
     }
 }

@@ -43,6 +43,7 @@ public final class DynamicLightTest {
         sceneLock();
         transitions();
         run();
+        active();
         tuning(data);
         C.done();
     }
@@ -431,4 +432,58 @@ public final class DynamicLightTest {
         for (DynamicLight.Preset p : t.presets) b.append(b.length() == 0 ? "" : " ").append(p.name);
         return b.toString();
     }
+
+    /**
+     * DynamicLightRun.active: the rule acts only while its session runs AND the family did not pause it at the last frame
+     * (HDR, 3D, game, Full frame to black, a DBLE turned on): what the module holds for the rule beside the light (the
+     * vendor's dynamic black) follows it, so an HDR event gives DBLE back.
+     */
+    static void active() throws Exception {
+        Rig rig = new Rig();
+        for (int i = 0; i < 40; i++) rig.script.add(FrameStats.flat(20, 10));
+        Thread test = Thread.currentThread();
+        DynamicLightRun.Frames frames = new DynamicLightRun.Frames() {
+            @Override public boolean open() throws Exception {
+                if (Thread.currentThread() != test) {               // the session's own thread: parked until the stop
+                    try {
+                        Thread.sleep(Long.MAX_VALUE);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw e;
+                    }
+                }
+                return rig.open();
+            }
+
+            @Override public FrameStats next() { return rig.next(); }
+
+            @Override public void close() { rig.close(); }
+        };
+        DynamicLightRun r = new DynamicLightRun(new DynamicLight(DynamicLight.Tuning.DEFAULT, DynamicLight.Preset.DEEP), frames,
+                rig, rig, new BlackFrameRun.Clock() {
+                    @Override public long now() { return rig.now; }
+
+                    @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(Long.MAX_VALUE); }
+                }, line -> { });
+        C.ok("active: not before the start", !r.active());
+        r.start();
+        C.ok("active: the session runs and nothing paused it", r.active());
+        r.step();
+        rig.now += 100;
+        C.ok("active: a frame without a pause", r.active());
+        rig.pause = true;                                           // HDR starts
+        r.step();
+        rig.now += 100;
+        C.ok("active: an HDR event pauses the rule: not active (the module gives DBLE back)", !r.active() && r.running());
+        r.step();
+        rig.now += 100;
+        C.ok("active: still paused on the next frame", !r.active());
+        rig.pause = false;                                          // HDR ends
+        r.step();
+        rig.now += 100;
+        C.ok("active: the HDR ends: active again (the module takes DBLE off again)", r.active());
+        r.stop(true);
+        C.ok("active: stopped: not active", !r.active() && !r.running());
+    }
 }
+

@@ -131,6 +131,22 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
     /** DISPLAY 189 SetOpticalZoomLimitStep(step), guarded as on the Z9X IGmpf2 14 (ZoomGuard.checkLimitStep). */
     public int setOpticalZoomLimitStep(int step) throws RemoteException { return writeZoomLimitStep(step); }
 
+    // ------------------------------------------------------------------ runtime 3D (Lumen Core stereo)
+    /**
+     * DISPLAY 22 enable3D(format) for Lumen Core's capability stereo (display/RuntimeStereo): 1 off, 2 side by side, 3 top
+     * and bottom only (the formats the vendor took live; the stock menu hides 3D, so the shared set3DMode stays absent
+     * here and the menu's 3D reads stay neutral). True when the vendor took it.
+     */
+    public boolean enable3DRuntime(int format) throws RemoteException {
+        if (format < 1 || format > 3) throw new IllegalArgumentException("enable3D " + format);
+        return wire.u8RetBool(GmpfCall.ENABLE_3D, format);
+    }
+
+    /** DISPLAY 24 getCurrent3DFormat: the read-back of {@link #enable3DRuntime} (1 = 2D). */
+    public int current3DFormatRuntime() throws RemoteException {
+        return wire.retU8(GmpfCall.GET_CURRENT_3D_FORMAT);
+    }
+
     // ------------------------------------------------------------------ HDMI / output timing
     /** TV 38 getHdmiInfo() -> the stHdmiInfo parcelable (its own field order). Read-only. */
     public HdmiSignal getHdmiInfo() throws RemoteException {

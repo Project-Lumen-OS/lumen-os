@@ -24,7 +24,6 @@ catalogue
     settings.gear_key choice wide/small/round
     settings.casting action wide/small/round
     settings.parental action wide/small/round
-    settings.network_control toggle small/wide/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
     power.on_music toggle small/wide/round

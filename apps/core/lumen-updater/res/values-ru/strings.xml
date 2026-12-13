@@ -30,6 +30,9 @@
     <string name="live_note">Это Lumen OS Live. Её обновления приходят через систему XGIMI: когда выйдет новая версия, перезапустите проектор, откройте там Lumen OS Live и нажмите «Подготовить новую Lumen OS Live».</string>
     <string name="live_newer_body">Lumen OS Live получает её через систему XGIMI: перезапустите проектор, откройте там Lumen OS Live и нажмите «Подготовить новую Lumen OS Live».</string>
     <string name="btn_live_install">Установить насовсем</string>
+    <string name="btn_live_next">Перезапустить и переустановить на %1$s</string>
+    <string name="live_next_body">Перезапустить и переустановить: проектор перезапустится в систему XGIMI, и приложение Lumen OS Live там подготовит %1$s вместо этой версии. Ваши приложения и настройки останутся, если проектор позволяет их сохранить; прежде чем что-то стереть, приложение спросит.</string>
+    <string name="live_next_failed">Не удалось сохранить запрос для системы XGIMI. Перезапустите проектор сами и подготовьте там новую версию, как описано ниже.</string>
     <string name="dl_title">Загрузка Lumen OS %1$s</string>
     <string name="dl_progress">%1$s из %2$s · %3$s/с</string>
     <plurals name="dl_eta">

@@ -160,6 +160,7 @@ final class ReportCollector {
 
         step(ReportView.STEP_HELPER);
         boolean root = rootLogs(since);
+        helperLogs();
 
         if (manual) {
             step(ReportView.STEP_KERNEL);
@@ -673,6 +674,17 @@ final class ReportCollector {
     }
 
     // ------------------------------------------------------------------ plain files (best effort)
+    /**
+     * The own logs of the image's root helpers that keep one (report name, path; a tmpfs file readable by the app's
+     * group), in every kind of report where the image has them: the EDID bridge of Core's hdmi_audio (lumen_edid.sh of
+     * the vendor layer: every refusal and failure with its reason; LR-DSYG5C said only "bind: failed").
+     */
+    static final String[][] HELPER_LOGS = {{"helpers/lumen_edid.txt", "/dev/lumen_edid/log.txt"}};
+
+    private void helperLogs() {
+        for (String[] h : HELPER_LOGS) if (new File(h[1]).exists()) textFile(h[0], h[1], ReportConfig.CAP_HELPER_LOG);
+    }
+
     private void textFile(String name, String path, long cap) {
         File f = new File(path);
         try (RandomAccessFile r = new RandomAccessFile(f, "r")) {

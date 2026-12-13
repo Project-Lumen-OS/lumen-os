@@ -59,6 +59,8 @@ test	let	tag	{b_var_TAGP}-{v}-net
 !test	no-line-re	public: no ro.adb.secure=0 in system or product	^ro\.adb\.secure=0$	product/etc/build.prop	build.prop
 !test	no-line-re	public: no test mark in ro.build.display.id	^ro\.build\.display\.id=.*, test\)	build.prop
 !test	has-line	public: ro.lumen.version is the release {v}	product/etc/build.prop	ro.lumen.version={v}
+# the O1 version code of the release (the Store's min_os_code compare; never 0 or missing)
+!test	version-code	system/product/etc/build.prop	{v}
 test	kept	test: network adb (@0@)	etc/init/lumen_netadb_logsize.rc
 test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	service.adb.tcp.port:5555
 *	echo-prop	product/etc/build.prop	ro.lumen.build_id

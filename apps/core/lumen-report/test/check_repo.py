@@ -201,6 +201,9 @@ wiring = [
     ("ReportCollector.java", 'String cec = dumps.get("hdmi_control"), audio = dumps.get("audio"), power = dumps.get("power");'),
     ("ReportCollector.java", 'parts.add(ReportZip.Part.text("power.txt", scrubber.scrubText(PowerDump.text(power))));'),
     ("ReportCollector.java", "for (String s : RootLogs.DUMPSYS) dumps.put(s, readText(new File(root, s + \".txt\"), HdmiDump.CAP * 4));"),
+    # the root helpers' own logs in every kind of report (LR-DSYG5C: "bind: failed" and nothing more)
+    ("ReportCollector.java", "        boolean root = rootLogs(since);\n        helperLogs();\n"),
+    ("ReportCollector.java", 'static final String[][] HELPER_LOGS = {{"helpers/lumen_edid.txt", "/dev/lumen_edid/log.txt"}};'),
 ]
 for f, w in wiring:
     if w not in read(os.path.join(S, f)):

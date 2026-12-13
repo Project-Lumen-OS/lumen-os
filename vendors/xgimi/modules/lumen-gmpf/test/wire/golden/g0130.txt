@@ -105,6 +105,18 @@ C createCustomPictureMode()() s2
 C createCustomPictureMode()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 195 f0 -1
   = 5
+C current3DFormatRuntime()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 1
+C current3DFormatRuntime()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 0
+C current3DFormatRuntime()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 144
+C current3DFormatRuntime()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 5
 C customPictureBase(int)(-1) s0
   ! IllegalArgumentException: custom picture mode -1 not in 0..2147483647
 C customPictureBase(int)(-1) s2
@@ -549,6 +561,92 @@ C edidVersions()() s2
   = [0, 1]
 C edidVersions()() s3
   = [0, 1]
+C enable3DRuntime(int)(-1) s0
+  ! IllegalArgumentException: enable3D -1
+C enable3DRuntime(int)(-1) s2
+  ! IllegalArgumentException: enable3D -1
+C enable3DRuntime(int)(0) s0
+  ! IllegalArgumentException: enable3D 0
+C enable3DRuntime(int)(0) s2
+  ! IllegalArgumentException: enable3D 0
+C enable3DRuntime(int)(1) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 1
+  = true
+C enable3DRuntime(int)(1) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 1
+  = true
+C enable3DRuntime(int)(2) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 2
+  = true
+C enable3DRuntime(int)(2) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 2
+  = true
+C enable3DRuntime(int)(3) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 3
+  = true
+C enable3DRuntime(int)(3) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 3
+  = true
+C enable3DRuntime(int)(5) s0
+  ! IllegalArgumentException: enable3D 5
+C enable3DRuntime(int)(5) s2
+  ! IllegalArgumentException: enable3D 5
+C enable3DRuntime(int)(6) s0
+  ! IllegalArgumentException: enable3D 6
+C enable3DRuntime(int)(6) s2
+  ! IllegalArgumentException: enable3D 6
+C enable3DRuntime(int)(10) s0
+  ! IllegalArgumentException: enable3D 10
+C enable3DRuntime(int)(10) s2
+  ! IllegalArgumentException: enable3D 10
+C enable3DRuntime(int)(12) s0
+  ! IllegalArgumentException: enable3D 12
+C enable3DRuntime(int)(12) s2
+  ! IllegalArgumentException: enable3D 12
+C enable3DRuntime(int)(13) s0
+  ! IllegalArgumentException: enable3D 13
+C enable3DRuntime(int)(13) s2
+  ! IllegalArgumentException: enable3D 13
+C enable3DRuntime(int)(17) s0
+  ! IllegalArgumentException: enable3D 17
+C enable3DRuntime(int)(17) s2
+  ! IllegalArgumentException: enable3D 17
+C enable3DRuntime(int)(44) s0
+  ! IllegalArgumentException: enable3D 44
+C enable3DRuntime(int)(44) s2
+  ! IllegalArgumentException: enable3D 44
+C enable3DRuntime(int)(50) s0
+  ! IllegalArgumentException: enable3D 50
+C enable3DRuntime(int)(50) s2
+  ! IllegalArgumentException: enable3D 50
+C enable3DRuntime(int)(100) s0
+  ! IllegalArgumentException: enable3D 100
+C enable3DRuntime(int)(100) s2
+  ! IllegalArgumentException: enable3D 100
+C enable3DRuntime(int)(101) s0
+  ! IllegalArgumentException: enable3D 101
+C enable3DRuntime(int)(101) s2
+  ! IllegalArgumentException: enable3D 101
+C enable3DRuntime(int)(106) s0
+  ! IllegalArgumentException: enable3D 106
+C enable3DRuntime(int)(106) s2
+  ! IllegalArgumentException: enable3D 106
+C enable3DRuntime(int)(160) s0
+  ! IllegalArgumentException: enable3D 160
+C enable3DRuntime(int)(160) s2
+  ! IllegalArgumentException: enable3D 160
+C enable3DRuntime(int)(192) s0
+  ! IllegalArgumentException: enable3D 192
+C enable3DRuntime(int)(192) s2
+  ! IllegalArgumentException: enable3D 192
+C enable3DRuntime(int)(500) s0
+  ! IllegalArgumentException: enable3D 500
+C enable3DRuntime(int)(500) s2
+  ! IllegalArgumentException: enable3D 500
+C enable3DRuntime(int)(20000) s0
+  ! IllegalArgumentException: enable3D 20000
+C enable3DRuntime(int)(20000) s2
+  ! IllegalArgumentException: enable3D 20000
 C gameModeOf(int[],int)(null,-1) s0
   = -1
 C gameModeOf(int[],int)(null,-1) s2
@@ -11606,6 +11704,18 @@ C createCustomPictureMode()() s2
 C createCustomPictureMode()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 195 f0 -1
   = 5
+C current3DFormatRuntime()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 1
+C current3DFormatRuntime()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 0
+C current3DFormatRuntime()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 144
+C current3DFormatRuntime()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 5
 C customPictureBase(int)(-1) s0
   ! IllegalArgumentException: custom picture mode -1 not in 0..2147483647
 C customPictureBase(int)(-1) s2
@@ -12050,6 +12160,92 @@ C edidVersions()() s2
   = [0, 1]
 C edidVersions()() s3
   = [0, 1]
+C enable3DRuntime(int)(-1) s0
+  ! IllegalArgumentException: enable3D -1
+C enable3DRuntime(int)(-1) s2
+  ! IllegalArgumentException: enable3D -1
+C enable3DRuntime(int)(0) s0
+  ! IllegalArgumentException: enable3D 0
+C enable3DRuntime(int)(0) s2
+  ! IllegalArgumentException: enable3D 0
+C enable3DRuntime(int)(1) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 1
+  = true
+C enable3DRuntime(int)(1) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 1
+  = true
+C enable3DRuntime(int)(2) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 2
+  = true
+C enable3DRuntime(int)(2) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 2
+  = true
+C enable3DRuntime(int)(3) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 3
+  = true
+C enable3DRuntime(int)(3) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 3
+  = true
+C enable3DRuntime(int)(5) s0
+  ! IllegalArgumentException: enable3D 5
+C enable3DRuntime(int)(5) s2
+  ! IllegalArgumentException: enable3D 5
+C enable3DRuntime(int)(6) s0
+  ! IllegalArgumentException: enable3D 6
+C enable3DRuntime(int)(6) s2
+  ! IllegalArgumentException: enable3D 6
+C enable3DRuntime(int)(10) s0
+  ! IllegalArgumentException: enable3D 10
+C enable3DRuntime(int)(10) s2
+  ! IllegalArgumentException: enable3D 10
+C enable3DRuntime(int)(12) s0
+  ! IllegalArgumentException: enable3D 12
+C enable3DRuntime(int)(12) s2
+  ! IllegalArgumentException: enable3D 12
+C enable3DRuntime(int)(13) s0
+  ! IllegalArgumentException: enable3D 13
+C enable3DRuntime(int)(13) s2
+  ! IllegalArgumentException: enable3D 13
+C enable3DRuntime(int)(17) s0
+  ! IllegalArgumentException: enable3D 17
+C enable3DRuntime(int)(17) s2
+  ! IllegalArgumentException: enable3D 17
+C enable3DRuntime(int)(44) s0
+  ! IllegalArgumentException: enable3D 44
+C enable3DRuntime(int)(44) s2
+  ! IllegalArgumentException: enable3D 44
+C enable3DRuntime(int)(50) s0
+  ! IllegalArgumentException: enable3D 50
+C enable3DRuntime(int)(50) s2
+  ! IllegalArgumentException: enable3D 50
+C enable3DRuntime(int)(100) s0
+  ! IllegalArgumentException: enable3D 100
+C enable3DRuntime(int)(100) s2
+  ! IllegalArgumentException: enable3D 100
+C enable3DRuntime(int)(101) s0
+  ! IllegalArgumentException: enable3D 101
+C enable3DRuntime(int)(101) s2
+  ! IllegalArgumentException: enable3D 101
+C enable3DRuntime(int)(106) s0
+  ! IllegalArgumentException: enable3D 106
+C enable3DRuntime(int)(106) s2
+  ! IllegalArgumentException: enable3D 106
+C enable3DRuntime(int)(160) s0
+  ! IllegalArgumentException: enable3D 160
+C enable3DRuntime(int)(160) s2
+  ! IllegalArgumentException: enable3D 160
+C enable3DRuntime(int)(192) s0
+  ! IllegalArgumentException: enable3D 192
+C enable3DRuntime(int)(192) s2
+  ! IllegalArgumentException: enable3D 192
+C enable3DRuntime(int)(500) s0
+  ! IllegalArgumentException: enable3D 500
+C enable3DRuntime(int)(500) s2
+  ! IllegalArgumentException: enable3D 500
+C enable3DRuntime(int)(20000) s0
+  ! IllegalArgumentException: enable3D 20000
+C enable3DRuntime(int)(20000) s2
+  ! IllegalArgumentException: enable3D 20000
 C gameModeOf(int[],int)(null,-1) s0
   = -1
 C gameModeOf(int[],int)(null,-1) s2
@@ -23087,6 +23283,18 @@ C createCustomPictureMode()() s2
 C createCustomPictureMode()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 195 f0 -1
   = 5
+C current3DFormatRuntime()() s0
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 1
+C current3DFormatRuntime()() s1
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 0
+C current3DFormatRuntime()() s2
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 144
+C current3DFormatRuntime()() s3
+  TX xgimi.hardware.gmpf.IDisplayManager 24 f0 
+  = 5
 C customPictureBase(int)(-1) s0
   ! IllegalArgumentException: custom picture mode -1 not in 0..2147483647
 C customPictureBase(int)(-1) s2
@@ -23467,6 +23675,92 @@ C edidVersions()() s2
   = [0, 1]
 C edidVersions()() s3
   = [0, 1]
+C enable3DRuntime(int)(-1) s0
+  ! IllegalArgumentException: enable3D -1
+C enable3DRuntime(int)(-1) s2
+  ! IllegalArgumentException: enable3D -1
+C enable3DRuntime(int)(0) s0
+  ! IllegalArgumentException: enable3D 0
+C enable3DRuntime(int)(0) s2
+  ! IllegalArgumentException: enable3D 0
+C enable3DRuntime(int)(1) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 1
+  = true
+C enable3DRuntime(int)(1) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 1
+  = true
+C enable3DRuntime(int)(2) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 2
+  = true
+C enable3DRuntime(int)(2) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 2
+  = true
+C enable3DRuntime(int)(3) s0
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 3
+  = true
+C enable3DRuntime(int)(3) s2
+  TX xgimi.hardware.gmpf.IDisplayManager 22 f0 3
+  = true
+C enable3DRuntime(int)(5) s0
+  ! IllegalArgumentException: enable3D 5
+C enable3DRuntime(int)(5) s2
+  ! IllegalArgumentException: enable3D 5
+C enable3DRuntime(int)(6) s0
+  ! IllegalArgumentException: enable3D 6
+C enable3DRuntime(int)(6) s2
+  ! IllegalArgumentException: enable3D 6
+C enable3DRuntime(int)(10) s0
+  ! IllegalArgumentException: enable3D 10
+C enable3DRuntime(int)(10) s2
+  ! IllegalArgumentException: enable3D 10
+C enable3DRuntime(int)(12) s0
+  ! IllegalArgumentException: enable3D 12
+C enable3DRuntime(int)(12) s2
+  ! IllegalArgumentException: enable3D 12
+C enable3DRuntime(int)(13) s0
+  ! IllegalArgumentException: enable3D 13
+C enable3DRuntime(int)(13) s2
+  ! IllegalArgumentException: enable3D 13
+C enable3DRuntime(int)(17) s0
+  ! IllegalArgumentException: enable3D 17
+C enable3DRuntime(int)(17) s2
+  ! IllegalArgumentException: enable3D 17
+C enable3DRuntime(int)(44) s0
+  ! IllegalArgumentException: enable3D 44
+C enable3DRuntime(int)(44) s2
+  ! IllegalArgumentException: enable3D 44
+C enable3DRuntime(int)(50) s0
+  ! IllegalArgumentException: enable3D 50
+C enable3DRuntime(int)(50) s2
+  ! IllegalArgumentException: enable3D 50
+C enable3DRuntime(int)(100) s0
+  ! IllegalArgumentException: enable3D 100
+C enable3DRuntime(int)(100) s2
+  ! IllegalArgumentException: enable3D 100
+C enable3DRuntime(int)(101) s0
+  ! IllegalArgumentException: enable3D 101
+C enable3DRuntime(int)(101) s2
+  ! IllegalArgumentException: enable3D 101
+C enable3DRuntime(int)(106) s0
+  ! IllegalArgumentException: enable3D 106
+C enable3DRuntime(int)(106) s2
+  ! IllegalArgumentException: enable3D 106
+C enable3DRuntime(int)(160) s0
+  ! IllegalArgumentException: enable3D 160
+C enable3DRuntime(int)(160) s2
+  ! IllegalArgumentException: enable3D 160
+C enable3DRuntime(int)(192) s0
+  ! IllegalArgumentException: enable3D 192
+C enable3DRuntime(int)(192) s2
+  ! IllegalArgumentException: enable3D 192
+C enable3DRuntime(int)(500) s0
+  ! IllegalArgumentException: enable3D 500
+C enable3DRuntime(int)(500) s2
+  ! IllegalArgumentException: enable3D 500
+C enable3DRuntime(int)(20000) s0
+  ! IllegalArgumentException: enable3D 20000
+C enable3DRuntime(int)(20000) s2
+  ! IllegalArgumentException: enable3D 20000
 C gameModeOf(int[],int)(null,-1) s0
   = -1
 C gameModeOf(int[],int)(null,-1) s2

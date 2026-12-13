@@ -57,7 +57,7 @@ store = open(sys.argv[3], encoding="utf-8").read()
 ota = open(sys.argv[4], encoding="utf-8").read()
 bad = []
 calls = re.findall(r"addButton\(row,([^;]*?)ButtonLook\.Role\.(\w+)", a, re.S)
-if len(calls) != len(re.findall(r"addButton\(row,\s*(?:R\.string|s ==)", a)):
+if len(calls) != len(re.findall(r"addButton\(row,\s*(?:R\.string|s ==|getString\(R\.string)", a)):
     bad.append("an addButton call without a ButtonLook.Role")
 role = {}
 for labels, r in calls:
@@ -155,10 +155,27 @@ li = li[:li.index("\n    }\n")]
 for word in ("UpdateService", "install()", "btn_download_install", "btn_install", "btn_resume", "startInstall"):
     if word in lv or word in li:
         bad.append("Lumen OS Live: %s on the Live screen" % word)
+if lv.count("getString(R.string.status_version, Ota.currentVersion())") != 2:
+    bad.append("Lumen OS Live: both the newer and the current screen name the version it runs")
 if "R.string.live_newer_body" not in lv or "R.string.live_note" not in lv or "b -> check()" not in lv or lv.count("liveInstall(row);") != 2:
     bad.append("Lumen OS Live: the newer text, the note, the check button and Install permanently on both screens")
 if "if (Dsu.installer(this))" not in li or "b -> Dsu.openInstaller(this)" not in li:
     bad.append("Lumen OS Live: Install permanently only when the installer is there, and it opens it")
+# Restart and reinstall with VERSION (LiveNext): only for a version of ours, first on the newer screen, the restart only
+# after the gate's ok, the way by hand kept
+ln = a[a.index("private void liveNext(String version) {"):]
+ln = ln[:ln.index("\n    }\n")]
+nw = lv[:lv.index("title(getString(R.string.status_up_to_date));")]
+if "boolean next = LiveNext.ok(nv);" not in nw or "addButton(row, getString(R.string.btn_live_next, nv), ButtonLook.Role.PRIMARY" not in nw \
+        or "b -> liveNext(nv)" not in nw or nw.index("b -> liveNext(nv)") > nw.index("liveInstall(row);") \
+        or "if (next && nextFailed) body(getString(R.string.live_next_failed), Ui.WARN);" not in nw \
+        or "R.string.live_next_body" not in nw or "R.string.live_newer_body" not in nw:
+    bad.append("Lumen OS Live: Restart and reinstall first on the newer screen, for a version of ours, its failure said")
+if "LiveNext.Result r = LiveNext.ask(Ota.PROPS, Ota.CLOCK, version);" not in ln or "if (r == LiveNext.Result.OK) reboot();" not in ln \
+        or not ln.lstrip().startswith("private void liveNext(String version) {\n        bg(() -> {"):
+    bad.append("Lumen OS Live: liveNext asks the gate in the background and restarts only after its ok")
+if '"|" + nextFailed + "|"' not in a:
+    bad.append("Lumen OS Live: a failed request must redraw the screen (refresh key)")
 if bad:
     sys.exit("FAIL update screens: " + "; ".join(bad))
 print("ok   update screens: roles on every button, first focus by ButtonLook, buttons before the notes")
@@ -257,6 +274,8 @@ python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z
 # the last step of an install on an image with a last copy (Finish): the request, the answer, the hold of the remote
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/finish" "$S/Finish.java" "$TS/FinishTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/finish" org.lumen.updater.FinishTest
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/livenext" "$S/Finish.java" "$S/LiveNext.java" "$TS/LiveNextTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/livenext" org.lumen.updater.LiveNextTest
 # deltas: the source build takes its delta, anything else (and a failed delta) the full package (DeltaTest)
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$N/d" -cp "$N/stubs:$OUT/json:$HJ:$AJ" \
   -sourcepath "$N/app/src:$HERE/test" "$TS/DeltaTest.java"

@@ -143,6 +143,7 @@ check save_without_settings_tool 'case "$r" in "result saved "*) ! grep -q "^set
 # ---- load
 world
 check load_no_copy '[ "$(live load)" = "result none no_copy" ] && grep -qx "sys.lumen.carry=none" "$T/w/setprop"'
+check load_no_first_yet '! grep -q "^sys.lumen.carry_first=" "$T/w/setprop"'
 
 # the whole way: save on the XGIMI system, load on Lumen OS, apply at boot completed
 world
@@ -161,12 +162,17 @@ check load_no_temp '! ls -a "$T/w/live" | grep -q "^\.lumen_carry"'
 check load_copy_deleted '[ ! -e "$T/w/meta/lumen_carry" ]'
 check load_prop 'grep -qx "sys.lumen.carry=imported" "$T/w/setprop"'
 check load_state 'grep -qx "imported G0111" "$T/w/live/lumen_carry/last"'
+check load_first_prop 'grep -qx "sys.lumen.carry_first=imported G0111" "$T/w/setprop"'
 check load_pending 'grep -qx "set=system:customize_data_key $B64" "$T/w/live/lumen_carry/settings.pending"'
 check load_stock_untouched 'same "$T/w/stock/xgimidisp.db" "$T/w/live/xgimidisp.db" && [ -f "$T/w/stock/xgimidisp.db-wal" ]'
 r=$(live apply)
 check apply_applied '[ "$r" = "result applied 1" ]'
 check apply_value '[ "$(cat "$T/w/set_live/system.customize_data_key")" = "$JSON" ]'
 check apply_once '[ ! -e "$T/w/live/lumen_carry/settings.pending" ] && [ "$(live apply)" = "result none no_settings" ]'
+# every later start without a copy says the first start's result again (a report of any day shows it)
+: >"$T/w/setprop"
+r=$(live load)
+check load_first_again '[ "$r" = "result none no_copy" ] && grep -qx "sys.lumen.carry=none" "$T/w/setprop" && grep -qx "sys.lumen.carry_first=imported G0111" "$T/w/setprop"'
 # the next start of the same Lumen OS Live: its own database stays, a newer copy is dropped
 mkdb "$T/w/stock/xgimidisp.db" "changed on the XGIMI system"
 cp "$T/w/live/xgimidisp.db" "$T/w/live_before"

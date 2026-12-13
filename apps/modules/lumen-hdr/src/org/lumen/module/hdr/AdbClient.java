@@ -20,7 +20,7 @@ import static org.lumen.module.hdr.AdbProtocol.*;
  * No shell protocol v2 is announced, so a shell service returns stdout and stderr merged and no exit code: callers
  * print their own markers.
  */
-final class AdbClient implements Closeable, Loader.Conn {
+final class AdbClient implements Closeable, LegacyRootLoader.Conn {
     /** Told when adbd did not know the key and now shows its "Allow debugging?" prompt on the screen. */
     interface Prompt {
         void waiting();

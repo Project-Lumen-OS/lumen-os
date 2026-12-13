@@ -15,8 +15,15 @@ package org.lumen.module.clipguard;
  * <li>"DBLE only in dark scenes" (1.12.0): DBLE goes off once the level has stayed at or above the dark line for
  *     {@link #DARK_OFF_S}, and on again once it has stayed below it for {@link #DARK_ON_S}.</li>
  * </ul>
- * Plain Java, one call per frame the module reads ({@code dt} seconds apart); his model counts 24 frames a second, the
- * time constants here are his in seconds.
+ * The level DBLE goes by ({@link #level(int, int, int)}): the brightest 0.05 % of the picture by the brightest channel,
+ * lifted by a tiny near-white light (ClipGuard 2.49.0, his diffuser clip test of 2026-11-18: a 0.03 % white light at 255
+ * read 88 % of Off, at 224 it was clipped, red and orange at 255 were not counted; FenceMan on AVS Forum, Lumen OS
+ * thread post 65099481: "DBLE also counts a tiny near-pure-white light (code 250+), which holds the laser higher"):
+ * near-white, not warm pixels at 250 or more adding up to {@link #WHITE_AREA} of the picture lift the level to
+ * {@link #WHITE_P_HIGH} (High, laser about 88 %) or {@link #WHITE_P_LOW} (Low: not clipped at all).
+ * Plain Java, one call per frame the module reads ({@code dt} seconds apart, {@link #dt} when that changes); his model
+ * counts 24 frames a second, the time constants here are his in seconds. High or Low follows the projector's own DBLE
+ * strength ({@link #low(boolean)}, Lumen Core's dble_level).
  */
 final class DbleModel {
     /** The laser DBLE aims for follows the level with this exponent (High) / (Low). */
@@ -32,9 +39,14 @@ final class DbleModel {
     static final float FRAME = 1f / 24f;
     /** The dark-scene rule's waits. */
     static final float DARK_OFF_S = 3f, DARK_ON_S = 1f;
+    /**
+     * The near-white light DBLE counts (ClipGuard.h 2.49.0 kDbleWhiteArea 0.0002 of the picture, kDbleWhiteP 0.94 on
+     * High; DbleWhiteP() 1.0 on Low, 2.60.0); "near white" (code 250 or more, not warm) is counted by Lumen Core.
+     */
+    static final float WHITE_AREA = 0.0002f, WHITE_P_HIGH = 0.94f, WHITE_P_LOW = 1.0f;
 
-    private final boolean low;
-    private final float dt, rate;
+    private boolean low;
+    private float dt, rate;
     private float level = 1f, laser = 1f, laser0 = 1f, t, dur, fall0 = 1f;
     private boolean have, rising, falling;
     private float window;
@@ -43,8 +55,29 @@ final class DbleModel {
 
     DbleModel(boolean low, float dt) {
         this.low = low;
-        this.dt = dt;
-        this.rate = (float) (1 - Math.pow(1 - RATE, dt / FRAME));
+        dt(dt);
+    }
+
+    /** The time between two calls from now on, in seconds. */
+    void dt(float seconds) {
+        if (seconds == dt) return;
+        dt = seconds;
+        rate = (float) (1 - Math.pow(1 - RATE, dt / FRAME));
+    }
+
+    /** The projector's DBLE strength: Low (true) or High. */
+    void low(boolean l) { low = l; }
+
+    boolean low() { return low; }
+
+    /**
+     * The level DBLE goes by for one frame (0..1): its peak (the brightest 0.05 % by the brightest channel, 0..255),
+     * lifted when its near-white, not warm pixels ({@code white} of {@code area}) reach {@link #WHITE_AREA}.
+     */
+    float level(int peak, int white, int area) {
+        float p = Math.max(0, Math.min(255, peak)) / 255f;
+        if (area > 0 && white >= WHITE_AREA * area) p = Math.max(p, low ? WHITE_P_LOW : WHITE_P_HIGH);
+        return p;
     }
 
     /** The laser DBLE settles at for a level (0..1). */

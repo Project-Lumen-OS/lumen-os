@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">Kontrast dynamiczny</string>
     <string name="lumen_enhanced_hdmi_2_0">Rozszerzony (HDMI 2.0)</string>
     <string name="lumen_equalizer">Korektor</string>
+    <string name="lumen_ethernet">Ethernet</string>
     <string name="lumen_eye_protection">Ochrona wzroku</string>
     <string name="lumen_eye_protection_2">Ochrona wzroku</string>
     <string name="lumen_fine_corner_adjustment">Dokładne ustawianie narożników</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">Bez utraty ostrości</string>
     <string name="lumen_digital_shift">Przesunięcie cyfrowe</string>
     <string name="lumen_test_chart">Plansza testowa</string>
+    <string name="lumen_restore_without_autofocus_off">Przywracaj bez autofokusu: wył.</string>
+    <string name="lumen_restore_without_autofocus_on">Przywracaj bez autofokusu: wł.</string>
+    <string name="lumen_save_this_position_again_on">Najpierw zapisz tę pozycję ponownie na tej stronie</string>
+    <string name="lumen_gear_key_fine_steps">Klawisz z kołem zębatym: drobne kroki</string>
+    <string name="lumen_fine_steps_gear_key_normal">Drobne kroki · Klawisz z kołem zębatym: zwykłe kroki</string>
 </resources>

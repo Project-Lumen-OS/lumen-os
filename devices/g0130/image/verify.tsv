@@ -112,6 +112,7 @@ in	add	system/etc/init/lumen_bt.rc	0:0	644	u:object_r:system_file:s0	lumen_bt.rc
 in	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenDsuInstall.apk
 in	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenFiles.apk
 in	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenStore.apk
+in	add	system/app/LumenModuleNetApi/LumenModuleNetApi.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenModuleNetApi.apk
 in	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 in	add	system/etc/lumen/lumen_dsu_install.sh	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.sh
 in	add	system/etc/init/lumen_hdmirx.rc	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.rc
@@ -122,7 +123,15 @@ in	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_r
 in	add	system/etc/lumen/lumen_report.sh	0:0	644	u:object_r:system_file:s0	lumen_report.sh
 in	add	system/etc/init/lumen_migrate.rc	0:0	644	u:object_r:system_file:s0	lumen_migrate.rc
 in	add	system/etc/lumen/lumen_migrate.sh	0:0	644	u:object_r:system_file:s0	lumen_migrate.sh
+in	add	system/etc/init/lumen_core_watch.rc	0:0	644	u:object_r:system_file:s0	lumen_core_watch.rc
+in	add	system/etc/lumen/lumen_core_watch.sh	0:0	644	u:object_r:system_file:s0	lumen_core_watch.sh
+in	add	system/etc/init/lumen_nodes.rc	0:0	644	u:object_r:system_file:s0	lumen_nodes.rc
+in	add	system/etc/lumen/lumen_nodes.sh	0:0	644	u:object_r:system_file:s0	lumen_nodes.sh
 in	add	system/etc/lumen/legacy_names.tsv	0:0	644	u:object_r:system_file:s0	lumen_legacy_names.tsv
+in	add	system/etc/init/lumen_kmod.rc	0:0	644	u:object_r:system_file:s0	lumen_kmod.rc
+in	add	system/etc/lumen/lumen_kmod.sh	0:0	644	u:object_r:system_file:s0	lumen_kmod.sh
+in	add	system/etc/lumen/kprofiles.tsv	0:0	644	u:object_r:system_file:s0	kprofiles.tsv
+in	add	system/etc/lumen/lumen_port_k189.ko	0:0	644	u:object_r:system_file:s0	lumen_port_k189.ko
 in	add	system/etc/init/lumen_boot_sound.rc	0:0	644	u:object_r:system_file:s0	lumen_boot_sound.rc
 # the CEC wake is the vendor's alone (its setCecWakeUp / getWakeUpSource, as on stock): no Lumen rc writes the PM wake
 # source cec0 and no root helper reads the wake reason
@@ -154,6 +163,7 @@ in	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
+in	add	system/app/LumenModuleNetApi	0:0	755	u:object_r:system_file:s0	/
 in,!noinfo	add	system/priv-app/LumenInfo	0:0	755	u:object_r:system_file:s0	/
 in,public	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
 # /system/bin/bootctl of the OTA client: root:shell 0755, the sha256 of IN/bootctl.sha256
@@ -225,6 +235,5 @@ public	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.last_copy	xgimico
 public	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.gate	1	public release: product build.prop ro.lumen.ota.gate=@got@, must be 1
 public	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.device	hb	public release: product build.prop ro.lumen.ota.device=@got@, must be hb
 public	prop-re	system/product/etc/build.prop	last	ro.lumen.ota.manifest_url	https://github\.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-(nogms|test)\.json	public release: ro.lumen.ota.manifest_url=@got@, not update-hb-nogms.json or update-hb-test.json on the tag z9x-hb
-public	o1	vc	ver
-public	prop-is	system/product/etc/build.prop	last	ro.lumen.version_code	{vc}	public release: ro.lumen.version_code=@got@, {ver} needs {vc} (decision O1)
+public	version-code	system/product/etc/build.prop	{ver}
 public	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	public release: otacerts.zip holds @got@, must be ota.x509.pem and ota_next.x509.pem

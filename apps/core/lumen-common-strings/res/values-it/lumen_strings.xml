@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">Contrasto dinamico</string>
     <string name="lumen_enhanced_hdmi_2_0">Avanzata (HDMI 2.0)</string>
     <string name="lumen_equalizer">Equalizzatore</string>
+    <string name="lumen_ethernet">Ethernet</string>
     <string name="lumen_eye_protection">Protezione occhi</string>
     <string name="lumen_eye_protection_2">Protezione vista</string>
     <string name="lumen_fine_corner_adjustment">Regolazione fine degli angoli</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">Senza perdita di nitidezza</string>
     <string name="lumen_digital_shift">Spostamento digitale</string>
     <string name="lumen_test_chart">Immagine di prova</string>
+    <string name="lumen_restore_without_autofocus_off">Ripristina senza autofocus: no</string>
+    <string name="lumen_restore_without_autofocus_on">Ripristina senza autofocus: sì</string>
+    <string name="lumen_save_this_position_again_on">Prima salva di nuovo questa posizione in questa pagina</string>
+    <string name="lumen_gear_key_fine_steps">Tasto ingranaggio: passi fini</string>
+    <string name="lumen_fine_steps_gear_key_normal">Passi fini · Tasto ingranaggio: passi normali</string>
 </resources>

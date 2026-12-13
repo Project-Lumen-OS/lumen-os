@@ -108,7 +108,6 @@ section general
   screen settings.recents
   screen settings.casting
   screen settings.parental
-  toggle settings.network_control
   -- more
   page settings.advanced
   -- storage_updates

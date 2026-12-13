@@ -31,6 +31,11 @@ public final class EarcPcm {
     /** App.onCreate: {@code route} = the family's sound path for received PCM (Core's limits "route"). */
     public static synchronized void install(String route) {
         if (sCap != null) return;
+        // the bridge's thread: the leftover unbind, the watcher and the release of a gone module's copies (Core reports a
+        // gone module on its HAL thread, which must never wait for the bridge's seconds)
+        HandlerThread t = new HandlerThread("lumen-earc-pcm");
+        t.start();
+        final Handler h = new Handler(t.getLooper());
         final HdmiAudioCap cap = new HdmiAudioCap(new HdmiAudioCap.Unit() {
             @Override public boolean earcLinked() { return EarcLink.linked(); }
 
@@ -48,12 +53,9 @@ public final class EarcPcm {
             @Override public boolean reload(int port, String why) { return HdmiRelink.reloadShown(port, why); }
 
             @Override public String route() { return route; }
-        });
+        }, h::post);
         sCap = cap;
         org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_HDMI_AUDIO, cap);
-        HandlerThread t = new HandlerThread("lumen-earc-pcm");
-        t.start();
-        final Handler h = new Handler(t.getLooper());
         h.post(() -> {
             try {
                 if (EdidBridge.unbind()) cap.leftover(1, 2, 3, 4);

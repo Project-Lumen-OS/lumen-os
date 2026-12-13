@@ -86,17 +86,18 @@ public final class CoreApiTest {
         caps.put(CoreProtocol.CAP_EVENTS, events);
         caps.put(CoreProtocol.CAP_ROWS, rows);
         caps.put(CoreProtocol.CAP_LIGHT, light);
+        caps.put(CoreProtocol.CAP_CONTROL, new ControlCap(() -> null));     // level 5, every model (CoreHolder)
     }
 
     ModuleLink link(CoreCalls.Caller who) { return new ModuleLink((op, a) -> core.call(who, op, a)); }
 
-    @Test void levelFourAndTheOldestLevelStillAnswered() {
+    @Test void levelSevenAndTheOldestLevelStillAnswered() {
         Map<String, Object> r = link(A).call(CoreProtocol.OP_INFO);
-        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(4);
+        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(7);
         assertThat(r.get(CoreProtocol.KEY_API_MIN)).isEqualTo(1);
         assertThat(CoreProtocol.API_MIN).isAtMost(CoreProtocol.API);
         assertThat((String[]) r.get(CoreProtocol.KEY_CAPABILITIES)).asList()
-                .containsExactly("events", "light", "rows", "session", "settings").inOrder();
+                .containsExactly("control", "events", "light", "rows", "session", "settings").inOrder();
     }
 
     @Test void capsListsEveryCapabilityWithVerbsAndLimits() {
@@ -104,7 +105,10 @@ public final class CoreApiTest {
         List<String> names = Arrays.asList((String[]) r.get(CoreProtocol.KEY_NAMES));
         List<String> verbs = Arrays.asList((String[]) r.get(CoreProtocol.KEY_VERBS));
         List<String> limits = Arrays.asList((String[]) r.get(CoreProtocol.KEY_LIMITS));
-        assertThat(names).containsExactly("events", "light", "rows", "session", "settings").inOrder();
+        assertThat(names).containsExactly("control", "events", "light", "rows", "session", "settings").inOrder();
+        assertThat(verbs.get(names.indexOf("control"))).isEqualTo("key|volume|volume_set|awake|standby|picture_off"
+                + "|picture_off_set|inputs|input|input_set|autofocus|notice|lens_memory|lens_busy|lens_motors|lens_step"
+                + "|lens_recall");
         assertThat(verbs.get(names.indexOf("light"))).isEqualTo("info|user|dim|back|off|on|state");
         assertThat(limits.get(names.indexOf("light")))
                 .isEqualTo("ceiling=user;floor=0;full=1000;lease_ms=1500;off_ms=40;write_ms=80");
@@ -211,6 +215,29 @@ public final class CoreApiTest {
                 .isEqualTo("deep");                                       // the module's own store in Core
         assertThat(CorePortOk(link(A).call("rows.value", CoreProtocol.KEY_ID, "nope"))).isFalse();
         assertThat(CorePortOk(link(B).call("rows.value", CoreProtocol.KEY_ID, "dynamic_light"))).isFalse();   // not B's row
+    }
+
+    /** Level 6: a module writes its own row (a 3D module puts its row back to off when the vendor ended 3D). */
+    @Test void aModuleWritesItsOwnRowAndTheMenuFollows() throws Exception {
+        java.util.List<String> menu = new java.util.ArrayList<>();
+        rows.onModuleWrite(menu::add);
+        ModuleLink l = link(A);
+        l.call("info");
+        Map<String, Object> a = new HashMap<>();
+        a.put(CoreProtocol.KEY_ID, "dynamic_light");
+        a.put(CoreProtocol.KEY_VALUE, "off");
+        Map<String, Object> r = l.call("rows.set", a);
+        assertThat(CorePortOk(r)).isTrue();
+        assertThat(r.get(CoreProtocol.KEY_VALUE)).isEqualTo("off");
+        assertThat(menu).containsExactly(A.pkg + "/dynamic_light");                  // the menu reads it, the run follows
+        assertThat(l.events()).comparingElementsUsing(com.google.common.truth.Correspondence.<String[], String>from(
+                (e, x) -> (e[0] + " " + e[1]).equals(x), "is")).contains(CoreProtocol.EV_FEATURE + " " + A.pkg + "/dynamic_light=off");
+        a.put(CoreProtocol.KEY_VALUE, "nope");                                         // a value the row does not have
+        assertThat(CorePortOk(link(A).call("rows.set", a))).isFalse();
+        a.put(CoreProtocol.KEY_VALUE, "deep");
+        assertThat(CorePortOk(link(B).call("rows.set", a))).isFalse();                  // not B's row
+        assertThat(rows.get(A.pkg, ROWS.row("dynamic_light"))).isEqualTo("off");
+        assertThat(menu).hasSize(1);
     }
 
     static final org.lumen.moduleapi.ModuleRows ROWS = rowsOf("row picture dynamic_light choice t off=o subtle=s balanced=b deep=d\n"

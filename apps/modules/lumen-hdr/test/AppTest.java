@@ -41,11 +41,11 @@ public final class AppTest {
         void run() throws Exception;
     }
 
-    private static void throwsFailure(String name, Loader.Reason reason, Body b) {
+    private static void throwsFailure(String name, LegacyRootLoader.Reason reason, Body b) {
         try {
             b.run();
             check(name + " (no failure)", false);
-        } catch (Loader.Failure f) {
+        } catch (LegacyRootLoader.Failure f) {
             check(name, f.reason == reason);
         } catch (Exception e) {
             check(name + " (" + e + ")", false);
@@ -427,15 +427,15 @@ public final class AppTest {
     // ---- loader on a scripted unit ----------------------------------------------------------------------------------
 
     /** A unit seen through adbd: root or not, what each probe shows, every command and service in order. */
-    static final class Unit implements Loader.Adb {
+    static final class Unit implements LegacyRootLoader.Adb {
         boolean root, rootAllowed = true, driversNeedRoot, loaded;
         String facts = UNIT, rootAnswer = "restarting adbd as root\n";
         final List<String> log = new ArrayList<>();
 
         @Override
-        public Loader.Conn open() {
+        public LegacyRootLoader.Conn open() {
             log.add("open " + (root ? "root" : "shell"));
-            return new Loader.Conn() {
+            return new LegacyRootLoader.Conn() {
                 @Override
                 public String shell(String cmd) {
                     if (cmd.equals(table.probe)) {
@@ -453,7 +453,7 @@ public final class AppTest {
                         log.add("guard");
                         return root ? "LHDR_GUARD_OK 4242\n" : "LHDR_GUARD_FAILED\n";
                     }
-                    if (cmd.equals(Loader.OFF_COMMAND)) {
+                    if (cmd.equals(LegacyRootLoader.OFF_COMMAND)) {
                         log.add("off");
                         if (root) loaded = false;
                         return loaded ? "LHDR_STILL\n" : "LHDR_OFF\n";
@@ -485,15 +485,15 @@ public final class AppTest {
     static final String FILES = "/data/user/0/org.lumen.module.hdr/files", APP = "/data/user/0/org.lumen.module.hdr";
     static final String GSHA = "f".repeat(64);
 
-    static Loader loader(Unit u) { return new Loader(table, u, ms -> { }, FILES, APP); }
+    static LegacyRootLoader loader(Unit u) { return new LegacyRootLoader(table, u, ms -> { }, FILES, APP); }
 
     static void loader() throws Exception {
         Unit u = new Unit();
-        List<Loader.Step> steps = new ArrayList<>();
-        Loader l = loader(u);
+        List<LegacyRootLoader.Step> steps = new ArrayList<>();
+        LegacyRootLoader l = loader(u);
         l.start(GSHA, steps::add);
-        check("supported unit: all steps in order", steps.equals(Arrays.asList(Loader.Step.CONNECT, Loader.Step.CHECK,
-                Loader.Step.ROOT, Loader.Step.STAGE, Loader.Step.GUARD, Loader.Step.UNROOT, Loader.Step.DONE)));
+        check("supported unit: all steps in order", steps.equals(Arrays.asList(LegacyRootLoader.Step.CONNECT, LegacyRootLoader.Step.CHECK,
+                LegacyRootLoader.Step.ROOT, LegacyRootLoader.Step.STAGE, LegacyRootLoader.Step.GUARD, LegacyRootLoader.Step.UNROOT, LegacyRootLoader.Step.DONE)));
         check("supported unit: probe, root, stage and guard as root, unroot", u.log.equals(Arrays.asList("open shell", "probe",
                 "root:", "open root", "stage", "guard", "unroot:")) && !u.root);
         String stage = l.stageCommand(table.rows[0], GSHA);
@@ -509,7 +509,7 @@ public final class AppTest {
 
         Unit otherModel = new Unit();
         otherModel.facts = UNIT.replace("M0001", "M0009");
-        throwsFailure("other model: unsupported", Loader.Reason.UNSUPPORTED, () -> loader(otherModel).start(GSHA, s -> { }));
+        throwsFailure("other model: unsupported", LegacyRootLoader.Reason.UNSUPPORTED, () -> loader(otherModel).start(GSHA, s -> { }));
         check("other model: stops before root", !otherModel.log.contains("root:") && !otherModel.log.contains("stage"));
 
         Unit refused = new Unit();
@@ -518,15 +518,15 @@ public final class AppTest {
         try {
             loader(refused).start(GSHA, s -> { });
             check("root refused: failure with adbd's answer", false);
-        } catch (Loader.Failure f) {
-            check("root refused: failure with adbd's answer", f.reason == Loader.Reason.ROOT_REFUSED
+        } catch (LegacyRootLoader.Failure f) {
+            check("root refused: failure with adbd's answer", f.reason == LegacyRootLoader.Reason.ROOT_REFUSED
                     && f.detail.contains("development options") && !refused.log.contains("stage"));
         }
 
         Unit silent = new Unit();
         silent.rootAllowed = false;
         silent.rootAnswer = "";
-        throwsFailure("adbd back but not root: refused", Loader.Reason.ROOT_REFUSED,
+        throwsFailure("adbd back but not root: refused", LegacyRootLoader.Reason.ROOT_REFUSED,
                 () -> loader(silent).start(GSHA, s -> { }));
 
         Unit nr = new Unit();
@@ -538,7 +538,7 @@ public final class AppTest {
         Unit other = new Unit();
         other.driversNeedRoot = true;
         other.facts = UNIT.replace("a".repeat(64), "0".repeat(64));
-        throwsFailure("other drivers seen as root: unsupported, nothing staged", Loader.Reason.UNSUPPORTED,
+        throwsFailure("other drivers seen as root: unsupported, nothing staged", LegacyRootLoader.Reason.UNSUPPORTED,
                 () -> loader(other).start(GSHA, s -> { }));
         check("other drivers: nothing staged", !other.log.contains("stage"));
 
@@ -557,14 +557,14 @@ public final class AppTest {
         loader(none).offDirect(s -> { });
         check("off with nothing loaded: no root", !none.log.contains("root:"));
 
-        throwsFailure("no network debugging: NO_ADB", Loader.Reason.NO_ADB,
-                () -> new Loader(table, () -> { throw new java.net.ConnectException("refused"); }, ms -> { }, FILES, APP)
+        throwsFailure("no network debugging: NO_ADB", LegacyRootLoader.Reason.NO_ADB,
+                () -> new LegacyRootLoader(table, () -> { throw new java.net.ConnectException("refused"); }, ms -> { }, FILES, APP)
                         .start(GSHA, s -> { }));
-        throwsFailure("prompt not accepted: AUTH", Loader.Reason.AUTH,
-                () -> new Loader(table, () -> { throw new AdbClient.AuthRefused("x"); }, ms -> { }, FILES, APP)
+        throwsFailure("prompt not accepted: AUTH", LegacyRootLoader.Reason.AUTH,
+                () -> new LegacyRootLoader(table, () -> { throw new AdbClient.AuthRefused("x"); }, ms -> { }, FILES, APP)
                         .start(GSHA, s -> { }));
         try {
-            new Loader(table, u, ms -> { }, "/data/user/0/x'; reboot", APP);
+            new LegacyRootLoader(table, u, ms -> { }, "/data/user/0/x'; reboot", APP);
             check("a path with shell characters is refused", false);
         } catch (IllegalArgumentException e) {
             check("a path with shell characters is refused", true);

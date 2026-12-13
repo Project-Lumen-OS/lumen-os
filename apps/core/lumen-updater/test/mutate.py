@@ -40,6 +40,10 @@ T_PARITY_GONE = ("cp " + RES + "values-de/strings.xml ${TMPDIR:-/tmp}/lumen_mut_
 T_FIN = ('d=$(mktemp -d) && "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -nowarn -d "$d" ' + CORE + 'Finish.java '
          'apps/core/lumen-updater/test/org/lumen/updater/FinishTest.java && "${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$d" '
          'org.lumen.updater.FinishTest')
+# Lumen OS Live's "Restart and reinstall with VERSION" (LiveNext: the version, the request, the answer; seconds)
+T_NEXT = ('d=$(mktemp -d) && "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -nowarn -d "$d" ' + CORE + 'Finish.java ' + CORE + 'LiveNext.java '
+          'apps/core/lumen-updater/test/org/lumen/updater/LiveNextTest.java && "${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$d" '
+          'org.lumen.updater.LiveNextTest')
 # Cancel during an install (CancelFlow and its wiring in UpdateService; seconds)
 T_CANCEL = ('d=$(mktemp -d) && \"${JAVA_HOME:+$JAVA_HOME/bin/}javac\" -nowarn -d \"$d\" ' + CORE + 'CancelFlow.java '
             + CORE + 'ServiceJob.java ' + CORE + 'JobRunner.java '
@@ -82,6 +86,22 @@ MUTANTS = [
     ("fin_no_resend", CORE + "Finish.java", "if (!started && !resent && waited >= RESEND_MS) {", "if (false) {", [T_FIN]),
     ("fin_never_times_out", CORE + "Finish.java", "if (waited >= WAIT_MS) return Result.TIMEOUT;", "if (waited >= WAIT_MS * 1000) return Result.TIMEOUT;", [T_FIN]),
     ("fin_needed_blank", CORE + "Finish.java", "return list != null && !list.trim().isEmpty();", "return list != null && !list.isEmpty();", [T_FIN]),
+    # Restart and reinstall (LiveNext, live-next-1213)
+    ("next_any_version", CORE + "LiveNext.java", "return version != null && version.length() <= 40 && OURS.matcher(version).matches();",
+     "return version != null;", [T_NEXT]),
+    ("next_long_version", CORE + "LiveNext.java", "version.length() <= 40 && ", "", [T_NEXT]),
+    ("next_upper_version", CORE + "LiveNext.java", '"[0-9]+\\\\.[0-9]+\\\\.[0-9]+(-[0-9a-z]+)*"', '"[0-9]+\\\\.[0-9]+\\\\.[0-9]+(-[0-9a-zA-Z]+)*"', [T_NEXT]),
+    ("next_stale_answer", CORE + "LiveNext.java", 'if (!p.set(ANSWER, "") || !p.set(VERSION, version)', 'if (!p.set(VERSION, version)', [T_NEXT]),
+    ("next_no_version", CORE + "LiveNext.java", ' || !p.set(VERSION, version)', "", [T_NEXT]),
+    ("next_no_retrigger", CORE + "LiveNext.java", '|| !p.set(REQUEST, "") || !p.set(REQUEST, REQUEST_VALUE)) {\n            return Result.REFUSED;',
+     '|| !p.set(REQUEST, REQUEST_VALUE)) {\n            return Result.REFUSED;', [T_NEXT]),
+    ("next_refused_ok", CORE + "LiveNext.java", 'if (a.startsWith("bad:")) return Result.REFUSED;', 'if (a.startsWith("bad:")) return Result.OK;', [T_NEXT]),
+    ("next_no_resend", CORE + "LiveNext.java", "if (!resent && waited >= RESEND_MS) {", "if (false) {", [T_NEXT]),
+    ("next_resend_always", CORE + "LiveNext.java", "if (!resent && waited >= RESEND_MS) {", "if (waited >= RESEND_MS) {", [T_NEXT]),
+    ("next_never_times_out", CORE + "LiveNext.java", "if (waited >= WAIT_MS) return Result.TIMEOUT;", "if (waited >= WAIT_MS * 1000) return Result.TIMEOUT;", [T_NEXT]),
+    ("next_ui_reboot_always", CORE + "UpdaterActivity.java", "if (r == LiveNext.Result.OK) reboot();", "reboot();", [T_CORE]),
+    ("next_ui_any_version", CORE + "UpdaterActivity.java", "boolean next = LiveNext.ok(nv);", "boolean next = true;", [T_CORE]),
+    ("next_ui_failure_unsaid", CORE + "UpdaterActivity.java", '"|" + nextFailed + "|"', '"|"', [T_CORE]),
     ("applyend_finish_always", CORE + "ApplyEnd.java", "if (code == Ota.ERR_UPDATED_BUT_NOT_ACTIVE && lastCopy) return Next.FINISH;",
      "if (code == Ota.ERR_UPDATED_BUT_NOT_ACTIVE) return Next.FINISH;", [T_CORE]),
     ("applyend_finish_never", CORE + "ApplyEnd.java", "if (code == Ota.ERR_UPDATED_BUT_NOT_ACTIVE && lastCopy) return Next.FINISH;", "", [T_CORE]),

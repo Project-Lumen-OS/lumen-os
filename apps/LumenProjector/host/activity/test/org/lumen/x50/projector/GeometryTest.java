@@ -2,9 +2,13 @@
 package org.lumen.x50.projector;
 
 import org.lumen.hal.ArgSpec;
+import org.lumen.projector.lens.LensSnapshot;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,7 +16,8 @@ import java.util.List;
 /**
  * Host checks of rs30-parity-projection: the stock window session of the corner and rotation pages (GeometrySession),
  * the stock game check, the picture rotation dial (ScreenRotation), the lens memory list (LensMemory) and the two new
- * ArgSpec words (a float range, a string), with recording fakes held to the allow list ranges.
+ * ArgSpec words (a float range, a string), with recording fakes held to the allow list ranges; ux2-1213's lens memory
+ * restore without autofocus and fine lens shift steps (LensRecall). Argument: the app folder as run.sh lays it.
  */
 public final class GeometryTest {
     private static final Check CHECK = new Check("GeometryTest");
@@ -178,6 +183,7 @@ public final class GeometryTest {
         rotation();
         lensMemory();
         argSpec();
+        LensRecall.run(new File(a[0]));
         CHECK.done();
     }
 
@@ -587,9 +593,11 @@ public final class GeometryTest {
         ok("ArgSpec float range: outside", !ArgSpec.matches(rot, words(5, 0.25f)) && !ArgSpec.matches(rot, words(5, 90.5f))
                 && !ArgSpec.matches(rot, words(5, -1f)) && !ArgSpec.matches(rot, words(5, 0f)) && !ArgSpec.matches(rot, words(7, 1f))
                 && !ArgSpec.matches(rot, words(5, Float.NaN)) && !ArgSpec.matches(rot, words(5)));
-        ok("ArgSpec float range: negative, reversed or empty ends are malformed", ArgSpec.error("f:-1..2") != null
+        // ux2-1213: a lower bound below zero is compared by value (the lens memory restore's hall aims), not by bits
+        ok("ArgSpec float range: reversed, -0.0 as the lower end or empty ends are malformed; below zero by value",
+                ArgSpec.error("f:-1..2") == null && ArgSpec.matches("f:-1..2", words(-0.5f)) && !ArgSpec.matches("f:-1..2", words(-1.5f))
                 && ArgSpec.error("f:2..1") != null && ArgSpec.error("f:-0.0..1") != null && ArgSpec.error("f:..1") != null
-                && ArgSpec.error("f:1..") != null && ArgSpec.error("f:0..NaN") != null);
+                && ArgSpec.error("f:1..") != null && ArgSpec.error("f:0..NaN") != null && ArgSpec.error("f:-1..-2") != null);
         ok("ArgSpec float literal still exact", ArgSpec.matches("1..5,f:0", words(3, 0f)) && !ArgSpec.matches("1..5,f:0", words(3, 0.5f)));
         String str = "1..999,s:512";
         ok("ArgSpec string: well formed", ArgSpec.error(str) == null);
@@ -631,5 +639,332 @@ public final class GeometryTest {
     static int[] dwords(double v) {
         long b = Double.doubleToRawLongBits(v);
         return new int[] {(int) b, (int) (b >>> 32)};
+    }
+
+    // ------------------------------------------------------------------ ux2-1213: lens memory restore, fine shift steps
+
+    /**
+     * ux2-1213 (AVS TITAN owners: the lens memory recall focuses even when only the shift changed; DeusJon and Slava:
+     * finer lens shift). The lens memory's own restore without autofocus (LensSnapshot over ProjectorTest's fake
+     * vendor, the per-position option of LensMemory, its store) and the shift page's fine presses (LensHold.nudge /
+     * settle): every call in order, held to the vendor HAL's argument ranges, the stock recall (107) untouched while the
+     * option is off.
+     */
+    static final class LensRecall {
+        /** The waits' clock: a sleep moves it on at once. */
+        static class Clock implements LensSnapshot.Clock {
+            long t;
+            int sleeps;
+
+            @Override public long now() { return t; }
+
+            @Override public void sleep(long ms) {
+                t += ms;
+                sleeps++;
+            }
+        }
+
+        static void run(File app) throws Exception {
+            texts();
+            snapshot();
+            option();
+            restore();
+            fine();
+            wiring(app);
+        }
+
+        // ------------------------------------------------------------------ the stored text and the 96 reply
+
+        static void texts() {
+            eq("96: both halls of the vendor's text", "[-120, 2400]",
+                    Arrays.toString(LensSnapshot.halls("Hor hall -120, step 3480; ver hall 2400, step 3250")));
+            ok("96: another text or a hall past the factory limits reads nothing", LensSnapshot.halls("no Tilt-Shift") == null
+                    && LensSnapshot.halls(null) == null && LensSnapshot.halls("Hor hall 5001, step 1; ver hall 0, step 1") == null
+                    && LensSnapshot.halls("Hor hall 0, step 1; ver hall -5001, step 1") == null);
+            ok("96: the factory limits themselves read", LensSnapshot.halls("Hor hall -5000, step 0; ver hall 5000, step 9") != null);
+            LensSnapshot s = new LensSnapshot(12, 3, -1, -120, 2400, 55, 6, new int[] {1, 2, 3, 4, 5, 6, 7, 8});
+            eq("text: every value", "s1;12;3;-1;-120;2400;55;6;1,2,3,4,5,6,7,8", s.encode());
+            eq("text: read back the same", s.encode(), LensSnapshot.decode(s.encode()).encode());
+            LensSnapshot n = new LensSnapshot(4, LensSnapshot.NONE, LensSnapshot.NONE, 0, 0, LensSnapshot.NONE, 7, null);
+            eq("text: values not read and no corners", "s1;4;-;-;0;0;-;7;-", n.encode());
+            eq("text: ... read back the same", n.encode(), LensSnapshot.decode(n.encode()).encode());
+            ok("text: another format, a broken one or a hall past the limits restores nothing", LensSnapshot.decode(null) == null
+                    && LensSnapshot.decode("s2;1;2;3;4;5;6;7;-") == null && LensSnapshot.decode("s1;1;2;3") == null
+                    && LensSnapshot.decode("s1;x;2;3;4;5;6;7;-") == null && LensSnapshot.decode("s1;1;2;3;4;5;6;7;1,2") == null
+                    && LensSnapshot.decode("s1;1;2;3;9999;5;6;7;-") == null);
+        }
+
+        // ------------------------------------------------------------------ the read at a save
+
+        static void snapshot() {
+            ProjectorTest.Fake f = new ProjectorTest.Fake();
+            f.opt = 7;
+            f.dig = 2;
+            f.hallH = -300;
+            f.hallV = 1200;
+            f.iris = 40;
+            f.light = 5;
+            f.grid.x[0] = 11;
+            f.grid.y[0] = 12;
+            f.grid.x[9] = 13;
+            f.grid.y[9] = 14;
+            LensSnapshot s = LensSnapshot.read(LensMemory.lens(f));
+            eq("read: the stock reads in order, no write", Arrays.asList("getCurrentZoomStep2()", "GetCurrentZoomLimitStep()",
+                    "getTiltShiftCurPositionInfo()", "GetIrisLevel()", "getDlpLumensLevel()", "getCorrectKeystoneFullPiont(0)"), f.log);
+            eq("read: the values", "s1;7;2;0;-300;1200;40;5;11,12,0,0,0,0,13,14", s.encode());
+            ProjectorTest.Fake g = new ProjectorTest.Fake();
+            g.grid = new Keystone.Grid(1);
+            eq("read: corners only in the four-point mode", "-", LensSnapshot.read(LensMemory.lens(g)).encode().substring(LensSnapshot.read(LensMemory.lens(g)).encode().lastIndexOf(';') + 1));
+        }
+
+        // ------------------------------------------------------------------ the option of a position
+
+        static void option() throws Exception {
+            GeometryTest.FakeLens v = new GeometryTest.FakeLens();
+            ProjectorTest.Fake f = new ProjectorTest.Fake();
+            LensMemory.MemoryStore store = new LensMemory.MemoryStore();
+            LensMemory m = new LensMemory(v, f, store);
+            ok("option: off for every position at first (stock recall)", !m.noAutofocus(1) && !m.noAutofocus(3));
+            eq("option: on for a position Lumen has no copy of: refused", LensMemory.Option.NOT_KEPT, m.noAutofocus(3, true));
+            ok("option: ... and stays off", !m.noAutofocus(3));
+            eq("option: a save keeps Lumen's copy", LensMemory.Save.DONE, m.create("Wall"));
+            ok("option: ... under the new id (4), after the vendor's 109", m.kept(4) && v.log.contains("109(4,{\"id\":4,\"name\":\"Wall\"})"));
+            eq("option: now it turns on", LensMemory.Option.DONE, m.noAutofocus(4, true));
+            ok("option: on", m.noAutofocus(4) && "1".equals(store.get(LensMemory.NO_AF + 4)));
+            eq("option: off again", LensMemory.Option.DONE, m.noAutofocus(4, false));
+            ok("option: off removes the key", !m.noAutofocus(4) && store.get(LensMemory.NO_AF + 4) == null);
+            f.opt = 9;
+            ok("option: save here again (108 update_all) refreshes the copy", m.update(new LensMemory.Entry(3, "Bed")) && m.kept(3)
+                    && LensSnapshot.decode(store.get(LensMemory.SNAP + 3)).optical == 9);
+            String before = store.get(LensMemory.SNAP + 3);
+            f.opt = 2;
+            ok("option: a rename keeps the copy", m.rename(new LensMemory.Entry(3, "Bed"), "Bedroom") == LensMemory.Save.DONE
+                    && before.equals(store.get(LensMemory.SNAP + 3)));
+            m.noAutofocus(3, true);
+            ok("option: a delete removes the copy and the option", m.delete(new LensMemory.Entry(3, "Bed"))
+                    && store.get(LensMemory.SNAP + 3) == null && store.get(LensMemory.NO_AF + 3) == null);
+            v.takes = false;
+            store.put(LensMemory.SNAP + 5, "keep");
+            ok("option: a delete the vendor refuses keeps Lumen's values", !m.delete(new LensMemory.Entry(5, "x"))
+                    && "keep".equals(store.get(LensMemory.SNAP + 5)));
+            int before109 = v.log.size();
+            String four = store.get(LensMemory.SNAP + 4);
+            f.opt = 1;
+            ok("option: a save the vendor refuses keeps nothing new", m.create("Desk") == LensMemory.Save.REFUSED
+                    && four.equals(store.get(LensMemory.SNAP + 4)) && v.log.size() > before109);
+            LensMemory stock = new LensMemory(v);
+            ok("option: the stock page's list without the calls keeps nothing", !stock.kept(4)
+                    && stock.noAutofocus(4, true) == LensMemory.Option.NOT_KEPT);
+        }
+
+        // ------------------------------------------------------------------ the recall
+
+        static void restore() throws Exception {
+            GeometryTest.FakeLens v = new GeometryTest.FakeLens();
+            ProjectorTest.Fake f = new ProjectorTest.Fake();
+            Clock clock = new Clock();
+            LensMemory.MemoryStore store = new LensMemory.MemoryStore();
+            LensMemory m = new LensMemory(v, f, store);
+            m.clock(clock);
+            // where the position was saved: zoom 6/1, shift -300 / 1200, iris 40, light 5, a top-left corner moved
+            f.opt = 6;
+            f.dig = 1;
+            f.hallH = -300;
+            f.hallV = 1200;
+            f.iris = 40;
+            f.light = 5;
+            f.grid.x[0] = 20;
+            m.update(new LensMemory.Entry(3, "Bed"));
+            // the lens elsewhere now
+            f.opt = 2;
+            f.dig = 0;
+            f.hallH = 900;
+            f.hallV = -40;
+            f.iris = 20;
+            f.light = 8;
+            f.grid.x[0] = 0;
+            f.hallLag = 2;
+            v.log.clear();
+            f.log.clear();
+            eq("recall: the option off is the stock 107", LensMemory.Recall.DONE, m.recall(3));
+            ok("recall: ... and nothing of Lumen's", v.log.equals(List.of("107(3)")) && f.log.isEmpty());
+            m.noAutofocus(3, true);
+            v.log.clear();
+            eq("recall: with the option the own restore", LensMemory.Recall.DONE, m.recall(3));
+            ok("recall: ... no 107, so no vendor autofocus", v.log.isEmpty() && !f.log.contains("autoFocus(47)"));
+            List<String> want = new ArrayList<>(Arrays.asList("zoomStart(0)", "getCurrentZoomStep2()", "GetCurrentZoomLimitStep()",
+                    "setOpticalZoomStep(6)", "setDigitalZoomStep(1)", "getCurrentZoomStep2()", "zoomFinish(0)",
+                    "getTiltShiftCurPositionInfo()", "setTiltShiftMove(9,-300.0)", "setTiltShiftMove(10,1200.0)",
+                    "getTiltShiftCurPositionInfo()", "getTiltShiftCurPositionInfo()", "getTiltShiftCurPositionInfo()",
+                    "GetIrisLevel()", "SetIrisLevel(40)", "getDlpLumensLevel()", "setDlpLumensLevel(5)",
+                    "getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate", "setCorrectKeystoneFullPiont(0)"));
+            eq("recall: the vendor's order: zoom in its session, the two hall aims, the wait, iris, light, corners", want, f.log);
+            ok("recall: every value back", f.opt == 6 && f.dig == 1 && f.hallH == -300 && f.hallV == 1200 && f.iris == 40
+                    && f.light == 5 && f.grid.x[0] == 20);
+            eq("recall: the wait slept between the lagging reads", 2, clock.sleeps);
+            f.log.clear();
+            eq("recall: again where it stands: done", LensMemory.Recall.DONE, m.recall(3));
+            eq("recall: ... only the reads, no move", Arrays.asList("zoomStart(0)", "getCurrentZoomStep2()", "GetCurrentZoomLimitStep()",
+                    "getCurrentZoomStep2()", "zoomFinish(0)", "getTiltShiftCurPositionInfo()", "GetIrisLevel()", "getDlpLumensLevel()",
+                    "getCorrectKeystoneFullPiont(0)"), f.log);
+            // an aim the vendor refuses: REFUSED at once, the rest still restored, no wait
+            f.hallH = 0;
+            f.light = 9;
+            f.aimTakes = false;
+            f.log.clear();
+            clock.sleeps = 0;
+            eq("recall: an aim refused", LensMemory.Recall.REFUSED, m.recall(3));
+            ok("recall: ... no wait for it, the light still back", clock.sleeps == 0 && f.light == 5);
+            f.aimTakes = true;
+            // a lens that never arrives: the wait ends after WAIT_MS
+            f.hallLag = Integer.MAX_VALUE;
+            f.hallH = 0;
+            clock.t = 0;
+            eq("recall: a lens that never arrives", LensMemory.Recall.REFUSED, m.recall(3));
+            ok("recall: ... the wait gave up after 30 s", clock.t >= LensSnapshot.WAIT_MS && clock.t < LensSnapshot.WAIT_MS + 2 * LensSnapshot.POLL_MS);
+            ok("recall: ... and the next move may start", !LensMemory.moving());
+            f.hallLag = 1;
+            // one move at a time also for the own restore: a recall during its wait for the lens is BUSY
+            List<Object> inside = new ArrayList<>();
+            Clock during = new Clock() {
+                @Override public void sleep(long ms) {
+                    super.sleep(ms);
+                    inside.add(LensMemory.moving());
+                    try {
+                        inside.add(m.recall(3));
+                    } catch (Exception e) {
+                        inside.add(e);
+                    }
+                }
+            };
+            m.clock(during);
+            f.hallH = 0;
+            v.log.clear();
+            eq("recall: the own restore with a second move during its wait", LensMemory.Recall.DONE, m.recall(3));
+            eq("recall: ... the second is BUSY", Arrays.asList(true, LensMemory.Recall.BUSY), inside);
+            ok("recall: ... and sent no 107", v.log.isEmpty());
+            m.clock(clock);
+            f.hallLag = 0;
+            // an entry from another version restores nothing of its own: the stock 107
+            store.put(LensMemory.SNAP + 3, "s0;broken");
+            v.log.clear();
+            eq("recall: a copy Lumen cannot read: the stock 107", LensMemory.Recall.DONE, m.recall(3));
+            ok("recall: ... the one 107", v.log.equals(List.of("107(3)")));
+        }
+
+        // ------------------------------------------------------------------ the shift page's fine presses
+
+        static void fine() throws Exception {
+            ok("the counted twin: same axis, same way (held 1..4 + 17)", Hal.SHIFT_STEPS_OFFSET == 17
+                    && Hal.SHIFT_STEPS_UP == 18 && Hal.SHIFT_STEPS_RIGHT == 21 && Hal.SHIFT_FINE_STEPS == 20);
+            ProjectorTest.Fake f = new ProjectorTest.Fake();
+            LensHold h = new LensHold(f);
+            ok("fine: the first press sends the move", h.nudge(LensKey.UP));
+            eq("fine: setKstPrepare(true, 1), the put mode, both position reads, then 18 with 20 steps",
+                    Arrays.asList("setKstPrepare(true,1)", "getProjectorPutMode()", "getTiltShiftMovePositionPercentage(0)",
+                            "getTiltShiftMovePositionPercentage(1)", "setTiltShiftMove(18,20.0)"), f.log);
+            ok("fine: nothing held (no stop owed)", !h.moving());
+            f.log.clear();
+            h.nudge(LensKey.RIGHT);
+            h.nudge(LensKey.DOWN);
+            h.nudge(LensKey.LEFT);
+            ok("fine: right 21, down 19, left 20", f.log.contains("setTiltShiftMove(21,20.0)") && f.log.contains("setTiltShiftMove(19,20.0)")
+                    && f.log.contains("setTiltShiftMove(20,20.0)") && !f.log.contains("setTiltShiftCompensation()"));
+            f.log.clear();
+            ok("fine: the settle sends 105 once", h.settle() && f.log.equals(List.of("setTiltShiftCompensation()")));
+            f.log.clear();
+            ok("fine: a second settle sends nothing", !h.settle() && f.log.isEmpty());
+            f.put = 1;
+            f.log.clear();
+            h.nudge(LensKey.UP);
+            ok("fine: ceiling, UP is the counted DOWN (19)", f.log.contains("setTiltShiftMove(19,20.0)"));
+            // the ends the range read shows spent (desk: \"a,b\" h[1] right, v[0] up)
+            f.put = 0;
+            f.shiftAt = new String[] {"0,1", "1,0"};
+            f.log.clear();
+            ok("fine: at the right end RIGHT sends nothing", !h.nudge(LensKey.RIGHT) && !f.log.toString().contains("setTiltShiftMove("));
+            ok("fine: at the top UP sends nothing", !h.nudge(LensKey.UP) && !f.log.toString().contains("setTiltShiftMove("));
+            ok("fine: away from the ends it moves", h.nudge(LensKey.LEFT) && h.nudge(LensKey.DOWN));
+            f.shiftAt = new String[] {"1,0", "0,1"};
+            ok("fine: at the left end and the bottom nothing", !h.nudge(LensKey.LEFT) && !h.nudge(LensKey.DOWN));
+            f.shiftAt = new String[] {"0,0", "0,0"};
+            // a held move still running stops first
+            h.settle();
+            h.press(LensKey.UP);
+            f.log.clear();
+            h.nudge(LensKey.UP);
+            eq("fine: a held move stops first (5, 105), then the counted move", Arrays.asList("getProjectorPutMode()",
+                    "getTiltShiftMovePositionPercentage(0)", "getTiltShiftMovePositionPercentage(1)", "setTiltShiftMove(5,0.0)",
+                    "setTiltShiftCompensation()", "setTiltShiftMove(18,20.0)"), f.log);
+            // a press that fails half way still settles (the presses before it settled first: only its own mark counts)
+            h.settle();
+            f.shiftFailMove = true;
+            boolean threw = false;
+            try {
+                h.nudge(LensKey.DOWN);
+            } catch (IllegalStateException e) {
+                threw = true;
+            }
+            f.shiftFailMove = false;
+            f.log.clear();
+            ok("fine: a press that fails half way still gets its 105", threw && h.settle()
+                    && f.log.equals(List.of("setTiltShiftCompensation()")));
+            h.nudge(LensKey.UP);
+            f.log.clear();
+            h.hide();
+            eq("fine: the page hides: 105 for the presses, then setKstPrepare(false, 1)",
+                    Arrays.asList("setTiltShiftCompensation()", "setKstPrepare(false,1)"), f.log);
+            ok("fine: the gap and the settle (one press per 150 ms, 105 after 300 ms quiet)", LensHold.FINE_GAP_MS == 150
+                    && LensHold.FINE_SETTLE_MS == 300);
+        }
+
+        // ------------------------------------------------------------------ the screens' wiring
+
+        static void wiring(File app) throws Exception {
+            String lens = source(app, "LensActivity.java");
+            ok("lens screen: a short gear on the shift page switches fine steps, a held one stays the reset",
+                    lens.contains("        if (!held) {\n            // ux2-1213: a short gear on the shift page switches fine steps")
+                    && lens.contains("            if (shiftPage) {\n                fine = !fine;")
+                    && lens.contains("        firstKey();\n        reset();\n    }"));
+            ok("lens screen: fine presses before the held moves, at most one per gap, nothing at the UP",
+                    lens.indexOf("        if (fine) {") > 0 && lens.indexOf("        if (fine) {") < lens.indexOf("            press(k);")
+                    && lens.contains("if (now - lastFineKey < LensHold.FINE_GAP_MS) return true;"));
+            ok("lens screen: a press, then the settle and the range read after the quiet",
+                    lens.contains("H.postDelayed(SETTLE, LensHold.FINE_SETTLE_MS);") && lens.contains("H.postDelayed(shiftRead, LensHold.FINE_SETTLE_MS);"));
+            ok("lens screen: every screen opens without fine steps", lens.contains("    private boolean fine;\n"));
+            String page = source(app, "LensMemoryActivity.java");
+            ok("lens memory page: the option after the stock items, its state from the store",
+                    page.contains("getString(R.string.lm_delete), getString(noAf ? R.string.lm_noaf_on : R.string.lm_noaf_off)}")
+                    && page.contains("default: noAutofocus(e, !noAf); break;"));
+            ok("lens memory page: its list with Lumen's copies in the app's preferences",
+                    page.contains("sMem = LensMemory.withCopies(") && page.contains(", store(c));")
+                    && page.contains(".getSharedPreferences(STORE, android.content.Context.MODE_PRIVATE);"));
+            ok("lens memory page: the menu's Android side hands the network API the same store",
+                    anySource(app, "        @Override public LensMemory.Store lensStore() {\n            return LensMemoryActivity.store(app);"));
+            ok("network API recall: the same LensMemory with the app's store",
+                    anySource(app, "new LensMemory((LensMemoryHal) hal, hal, host == null ? new LensMemory.MemoryStore() : host.lensStore())"));
+        }
+
+        /** The app's source folder of this package (the activity host with the family adapter's sources, as run.sh lays it). */
+        static File sources(File app) {
+            String c = LensMemory.class.getName();
+            return new File(app, "src/" + c.substring(0, c.lastIndexOf('.')).replace('.', '/'));
+        }
+
+        static String source(File app, String name) throws Exception {
+            return read(new File(sources(app), name));
+        }
+
+        /** Some source of the package holds TEXT. */
+        static boolean anySource(File app, String text) throws Exception {
+            File[] fs = sources(app).listFiles((d, n) -> n.endsWith(".java"));
+            if (fs == null) return false;
+            for (File f : fs) if (read(f).contains(text)) return true;
+            return false;
+        }
+
+        static String read(File f) throws Exception {
+            return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        }
     }
 }

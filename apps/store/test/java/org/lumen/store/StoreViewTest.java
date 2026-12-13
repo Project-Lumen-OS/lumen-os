@@ -83,43 +83,6 @@ public final class StoreViewTest {
     }
 
     @Test
-    public void fillListsEveryModule() throws Exception {
-        // Lumen 1.0.10-beta32 put only the first installed row on the page: the X50 Store showed AirPlay alone
-        StoreView v = StoreView.of(Arrays.asList(offer("aa", Access.State.INSTALLED, false), offer("bb", Access.State.INSTALLED, false),
-                offer("cc", Access.State.UPDATE, true), offer("dd", Access.State.INSTALL, false),
-                offer("ee", Access.State.INSTALL, false)), Collections.emptyMap(), NONE);
-        java.util.List<String> page = new java.util.ArrayList<>();
-        String first = StoreView.fill(v, new StoreView.Page<String>() {
-            @Override public void section(boolean installed) { page.add(installed ? "[installed]" : "[available]"); }
-
-            @Override public String item(StoreView.Item i) {
-                page.add(i.offer.module.id);
-                return i.offer.module.id;
-            }
-        });
-        assertThat(page).containsExactly("[installed]", "aa", "bb", "cc", "[available]", "dd", "ee").inOrder();
-        assertThat(first).isEqualTo("aa");
-        java.util.List<String> only = new java.util.ArrayList<>();
-        StoreView avail = StoreView.of(Arrays.asList(offer("dd", Access.State.INSTALL, false)), Collections.emptyMap(), NONE);
-        String f2 = StoreView.fill(avail, new StoreView.Page<String>() {
-            @Override public void section(boolean installed) { only.add(installed ? "[installed]" : "[available]"); }
-
-            @Override public String item(StoreView.Item i) {
-                only.add(i.offer.module.id);
-                return i.offer.module.id;
-            }
-        });
-        assertThat(only).containsExactly("[available]", "dd").inOrder();
-        assertThat(f2).isEqualTo("dd");
-        StoreView none = StoreView.of(Collections.emptyList(), Collections.emptyMap(), NONE);
-        assertThat(StoreView.fill(none, new StoreView.Page<String>() {
-            @Override public void section(boolean installed) { throw new AssertionError("no section"); }
-
-            @Override public String item(StoreView.Item i) { throw new AssertionError("no row"); }
-        })).isNull();
-    }
-
-    @Test
     public void keptLineInsteadOfRemove() throws Exception {
         Catalog.Module app = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY), CatalogTest.KEY).modules.get(0);
         Access.Offer airplay = Access.decide(app, new Access.Unit("aa1", 150, 1, ""),

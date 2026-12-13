@@ -30,6 +30,9 @@
     <string name="live_note">Questo è Lumen OS Live. I suoi aggiornamenti arrivano dal sistema XGIMI: quando esce una nuova versione, riavvia il proiettore, apri lì Lumen OS Live e premi Prepare the new Lumen OS Live.</string>
     <string name="live_newer_body">Lumen OS Live la riceve dal sistema XGIMI: riavvia il proiettore, apri lì Lumen OS Live e premi Prepare the new Lumen OS Live.</string>
     <string name="btn_live_install">Installa in modo permanente</string>
+    <string name="btn_live_next">Riavvia e reinstalla con %1$s</string>
+    <string name="live_next_body">Riavvia e reinstalla: il proiettore si riavvia nel sistema XGIMI e lì l’app Lumen OS Live prepara %1$s al posto di questa versione. App e impostazioni restano se il proiettore può conservarle; l’app chiede prima di cancellare qualcosa.</string>
+    <string name="live_next_failed">Non è stato possibile salvare la richiesta per il sistema XGIMI. Riavvia tu il proiettore e prepara lì la nuova versione come descritto sotto.</string>
     <string name="dl_title">Download di Lumen OS %1$s</string>
     <string name="dl_progress">%1$s di %2$s · %3$s/s</string>
     <plurals name="dl_eta">

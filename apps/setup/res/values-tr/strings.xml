@@ -15,7 +15,6 @@
     <string name="net_subtitle">Bir Wi-Fi ağı seçin. Bunu daha sonra da yapabilirsiniz.</string>
     <string name="net_connected">%1$s ağına bağlı</string>
     <string name="net_change">Ağı değiştir</string>
-    <string name="net_ethernet">Ethernet</string>
     <string name="net_scanning">Ağlar aranıyor…</string>
     <string name="net_wifi_on">Wi-Fi açılıyor…</string>
     <string name="net_none_found">Ağ bulunamadı</string>

@@ -49,7 +49,7 @@ same place.
 6. The Call list equals ALLOWED_TSV (service, code, method, signature, [args:SPEC,] reason; '-' as service for a meta
    call): every Call is a row, every row is a Call.
 8. Argument ranges (t20): a Call may carry a fourth enum argument, its argument spec (org.lumen.hal.ArgSpec grammar:
-   alternatives ';', words ',', INT | INT..INT | INT|INT... | f:FLOAT | bN:LO..HI (N packed bytes) | '-' for no
+   alternatives ';', words ',', INT | INT..INT | INT|INT... | f:FLOAT | f:FLOAT..FLOAT | bN:LO..HI (N packed bytes) | '-' for no
    word), which the shared transport enforces on
    the device before the transact. The spec must be well formed and equal the row's 'args:' column (a row with the
    column needs the spec, a Call with a spec needs the column).
@@ -162,7 +162,9 @@ def spec_error(spec):
                     return "bad string length %r in %r" % (w, spec)
             elif w.startswith("f:") and ".." in w:
                 a, b = (float(x) for x in w[2:].split(".."))
-                if a < 0 or b < a or str(a).startswith("-") or not all(abs(x) < 3.4e38 for x in (a, b)):
+                # zero or more on both ends (compared by bits), or a lower bound below zero (compared by value);
+                # -0.0 as the lower bound stays malformed (its bits carry the sign)
+                if b < a or (a == 0 and str(a).startswith("-")) or not all(abs(x) < 3.4e38 for x in (a, b)):
                     return "bad float range %r in %r" % (w, spec)
             elif w.startswith("d:"):
                 a, b = (float(x) for x in re.match(r"^d:(%s)\.\.(%s)$" % (FLOAT, FLOAT), w).groups())

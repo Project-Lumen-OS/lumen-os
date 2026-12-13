@@ -14,4 +14,7 @@
     <string name="zoom_limit_big">@string/lumen_this_is_the_biggest_picture</string>
     <string name="zoom_limit_small">@string/lumen_this_is_the_smallest_picture</string>
     <string name="zoom_wait">@string/lumen_preparing</string>
+    <!-- ux2-1213: the shift page's fine steps (the short gear) -->
+    <string name="zs_fine_hint">@string/lumen_gear_key_fine_steps</string>
+    <string name="zs_fine_on">@string/lumen_fine_steps_gear_key_normal</string>
 </resources>

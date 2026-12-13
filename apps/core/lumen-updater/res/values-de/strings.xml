@@ -30,6 +30,9 @@
     <string name="live_note">Das ist Lumen OS Live. Updates kommen über das XGIMI-System: Wenn eine neue Version da ist, starte den Projektor neu, öffne dort Lumen OS Live und drücke Prepare the new Lumen OS Live.</string>
     <string name="live_newer_body">Lumen OS Live bekommt sie über das XGIMI-System: Starte den Projektor neu, öffne dort Lumen OS Live und drücke Prepare the new Lumen OS Live.</string>
     <string name="btn_live_install">Dauerhaft installieren</string>
+    <string name="btn_live_next">Neu starten und mit %1$s neu installieren</string>
+    <string name="live_next_body">Neu starten und neu installieren: Der Projektor startet ins XGIMI-System, und die App Lumen OS Live bereitet dort %1$s anstelle dieser Version vor. Deine Apps und Einstellungen bleiben, wenn der Projektor sie behalten kann; vor dem Löschen fragt die App nach.</string>
+    <string name="live_next_failed">Die Anfrage an das XGIMI-System konnte nicht gespeichert werden. Starte den Projektor selbst neu und bereite die neue Version dort wie unten beschrieben vor.</string>
     <string name="dl_title">Lumen OS %1$s wird heruntergeladen</string>
     <string name="dl_progress">%1$s von %2$s · %3$s/s</string>
     <plurals name="dl_eta">

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">自動 3D</string>
+    <string name="lumen_auto3d_summary">HDMI ソースが 3D を送ると 3D がオンになり、送らなくなるとオフになります。ご自分で選んだ 3D モードは変更されません。</string>
+    <string name="lumen_auto3d_on_sbs">自動 3D：サイドバイサイド</string>
+    <string name="lumen_auto3d_on_tb">自動 3D：トップアンドボトム</string>
+    <string name="lumen_auto3d_on_frame_packing">自動 3D：フレームパッキング</string>
+    <string name="lumen_auto3d_off">自動 3D：2D に戻りました</string>
+    <string name="lumen_auto3d_unsupported">自動 3D：このプロジェクターにはこの信号用の 3D モードがありません</string>
+    <string name="lumen_auto3d_refused">自動 3D：プロジェクターは今 3D をオンにできません</string>
+</resources>

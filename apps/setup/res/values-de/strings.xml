@@ -15,7 +15,6 @@
     <string name="net_subtitle">Wähle ein WLAN aus. Das geht auch später.</string>
     <string name="net_connected">Verbunden mit %1$s</string>
     <string name="net_change">Netzwerk wechseln</string>
-    <string name="net_ethernet">Ethernet</string>
     <string name="net_scanning">Netzwerke werden gesucht…</string>
     <string name="net_wifi_on">WLAN wird eingeschaltet…</string>
     <string name="net_none_found">Keine Netzwerke gefunden</string>

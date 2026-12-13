@@ -105,3 +105,10 @@ pin	keep	0	786fe93f53274d53ca0821ae90ae3108baf991bacd84298f45249cc2c8a84c36	the 
 vpn	vpn_key	0	d5f57251f473a61e38ca3a025c47bb0f5ce16da13cc091dba8fb604630f990c1	a VPN is on (the mark beside the network icon of Home)
 memory	memory	0	f3347c10693aa75265d3dde22b02c244bb5093163b3078510da055ef3db6a10d	free up memory: close apps left in the background
 layout	dashboard_customize	0	04e035ac63cc692acfbe37b9f3ec286239ea9faeae0fffb2480dfb37702dfaf7	set up the Home screen (its look, rows, folders)
+upgrade	upgrade	0	5f3351038b9c9d5828330b28f6c37cfaab2b7f3ecd9ef64433dce5c8b73d2d69	a newer version to install (Lumen Store)
+verified	verified_user	0	63d09054204b2fd762d716417819ac69e4f47b2dda76cbbaaa87a0b41faf1589	a signature that was checked (Lumen Store)
+laser	brightness_auto	0	15e6770b07a06382739a975410c9243c9d10b84c4da9827e47650756bbcd2777	a laser that follows the picture (Lumen Store tiles)
+black_frame	light_off	0	41103df0a227bd1e1669a2cd3a6fe83bac93578f796cfaaae494453e6e630d04	light off on black frames (Lumen Store tiles)
+hdr	hdr_on	0	7d4f0a6562b902dfac66b6be9c14582ce161e85d0df6fd755e79d52be67353a0	HDR picture (Lumen Store tiles)
+highlight	flare	0	baeb943d46fcda44114477f6a910a7c488ee0748c6d444b07541465f42f88e9c	bright highlights kept (Lumen Store tiles)
+airplay	airplay	0	25f345f5a244137965e59dcfdbde583fd72dc55fa950dc3cf715bc3267b905c8	AirPlay casting (Lumen Store tiles)

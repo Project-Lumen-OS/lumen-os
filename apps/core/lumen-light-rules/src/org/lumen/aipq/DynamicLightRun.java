@@ -57,7 +57,9 @@ public final class DynamicLightRun {
     private final Journal journal;
     private final BlackFrameRun.Clock clock;
     private final BlackFrameRun.Log log;
-    private boolean opened, paused;
+    private boolean opened;
+    /** The family said the rule must not act at the last frame (HDR, 3D, game, the light off, a DBLE turned on). */
+    private volatile boolean paused;
     private int fails, written = -1, user = -1;
     private long writtenAt = -1, userAt = -1;
     private volatile long frameAt = -1;
@@ -127,6 +129,13 @@ public final class DynamicLightRun {
     }
 
     public synchronized boolean running() { return thread != null; }
+
+    /**
+     * True while the rule acts: its session runs and the family did not pause it at the last frame. What the session
+     * holds for the rule beside the light (Dynamic laser: the vendor's dynamic black off) is held only while active, so
+     * a pause (HDR, 3D, game, Full frame to black, the vendor's dynamic black turned on) gives it back too.
+     */
+    public synchronized boolean active() { return thread != null && !paused; }
 
     private void loop(int mine) {
         log.log("dynamic light: start, preset " + rule.preset().name + ", floor " + t.floor + ", " + t.width + "x"

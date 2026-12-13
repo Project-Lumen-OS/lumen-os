@@ -26,7 +26,6 @@ catalogue
     settings.recents action wide/small/round
     settings.casting action wide/small/round
     settings.parental action wide/small/round
-    settings.network_control toggle small/wide/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
     power.boot_source choice wide/small/round

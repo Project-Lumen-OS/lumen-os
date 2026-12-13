@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<resources>
+    <string name="lumen_auto3d_row">Аўта 3D</string>
+    <string name="lumen_auto3d_summary">3D уключаецца, калі крыніца HDMI перадае 3D, і выключаецца, калі яна спыняе. Рэжым 3D, абраны вамі, не мяняецца.</string>
+    <string name="lumen_auto3d_on_sbs">Аўта 3D: побач</string>
+    <string name="lumen_auto3d_on_tb">Аўта 3D: верх і ніз</string>
+    <string name="lumen_auto3d_on_frame_packing">Аўта 3D: упакоўка кадраў</string>
+    <string name="lumen_auto3d_off">Аўта 3D: зноў 2D</string>
+    <string name="lumen_auto3d_unsupported">Аўта 3D: у праектара няма рэжыму 3D для гэтага сігналу</string>
+    <string name="lumen_auto3d_refused">Аўта 3D: праектар зараз не можа ўключыць 3D</string>
+</resources>

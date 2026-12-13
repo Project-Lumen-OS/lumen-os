@@ -52,7 +52,7 @@ public final class CoreEvents implements CoreCalls.Capability {
         Map<String, String> m = new LinkedHashMap<>();
         m.put("keep", String.valueOf(KEEP));
         m.put("names", String.join(",", CoreProtocol.EV_SCREEN, CoreProtocol.EV_SOURCE, CoreProtocol.EV_FEATURE,
-                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK));
+                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO));
         return m;
     }
 

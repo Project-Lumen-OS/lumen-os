@@ -67,14 +67,18 @@ final class CoreLink implements Guard.Core {
     @Override public int dbleMs() { return dbleMs; }
 
     /**
-     * One frame's statistics (level 2 Core, frames.stats: mean = APL, peak = the brightest 0.05 %, seq = its frame
-     * number, age_ms); null when there is none, or on a Core without per-frame numbers.
+     * The first frame Core captured after frame {@code after} (level 2 Core, frames.stats: mean = APL, peak = the
+     * brightest 0.05 % by the brightest channel, white = its near-white pixels of area, seq = its number, age_ms; a Core
+     * with the one capture thread waits for a newer frame, at most its wait_ms); null when there is none, or on a Core
+     * without per-frame numbers.
      */
-    @Override public int[] frame() {
-        Bundle b = call("frames.stats");
+    @Override public Guard.Frame frame(long after) {
+        Bundle a = new Bundle();
+        a.putLong("after", after);
+        Bundle b = call("frames.stats", a);
         if (b == null || !b.containsKey("seq") || !b.containsKey("peak")) return null;
-        return new int[] {b.getInt("mean", 0), b.getInt("peak", 0), (int) b.getLong("seq", b.getInt("seq", 0)),
-                b.getInt("age_ms", 0)};
+        return new Guard.Frame(b.getInt("mean", 0), b.getInt("peak", 0), b.getInt("white", 0), b.getInt("area", 0),
+                b.getLong("seq", b.getInt("seq", 0)), b.getInt("age_ms", 0));
     }
 
     /** The signal's refresh in Hz from Core (signal.info rate_centi), 0 unknown. */
@@ -84,6 +88,13 @@ final class CoreLink implements Guard.Core {
         return c > 0 ? c / 100f : 0f;
     }
 
-    /** True when Core gives per-frame statistics (the scene rules need them). */
-    boolean perFrame() { return frame() != null; }
+    /** The projector's DBLE strength from Core (frames.info dble_level): "low", "high", "" unknown or an older Core. */
+    String dbleLevel() {
+        Bundle b = call("frames.info");
+        String v = b == null ? null : b.getString("dble_level");
+        return v == null ? "" : v;
+    }
+
+    /** True when Core gives per-frame statistics (the per-frame loop needs them). */
+    boolean perFrame() { return frame(-1) != null; }
 }

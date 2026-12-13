@@ -30,6 +30,9 @@
     <string name="live_note">これは Lumen OS Live です。更新は XGIMI システム経由で届きます。新しいバージョンが出たら、プロジェクターを再起動し、そこで Lumen OS Live を開いて Prepare the new Lumen OS Live を押してください。</string>
     <string name="live_newer_body">Lumen OS Live は XGIMI システム経由で受け取ります。プロジェクターを再起動し、そこで Lumen OS Live を開いて Prepare the new Lumen OS Live を押してください。</string>
     <string name="btn_live_install">完全にインストール</string>
+    <string name="btn_live_next">再起動して %1$s で再インストール</string>
+    <string name="live_next_body">再起動して再インストール：プロジェクターが XGIMI システムで再起動し、そこで Lumen OS Live アプリがこのバージョンの代わりに %1$s を準備します。プロジェクターが保持できる場合、アプリと設定はそのまま残ります。何かを消去する前にはアプリが確認します。</string>
+    <string name="live_next_failed">XGIMI システムへのリクエストを保存できませんでした。ご自身でプロジェクターを再起動し、下の説明どおりにそこで新しいバージョンを準備してください。</string>
     <string name="dl_title">Lumen OS %1$s をダウンロードしています</string>
     <string name="dl_progress">%1$s / %2$s · %3$s/秒</string>
     <plurals name="dl_eta">

@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">Динамикалық контраст</string>
     <string name="lumen_enhanced_hdmi_2_0">Жақсартылған (HDMI 2.0)</string>
     <string name="lumen_equalizer">Эквалайзер</string>
+    <string name="lumen_ethernet">Ethernet</string>
     <string name="lumen_eye_protection">Көзді қорғау</string>
     <string name="lumen_eye_protection_2">Көзді қорғау</string>
     <string name="lumen_fine_corner_adjustment">Бұрыштарды дәл баптау</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">Анықтық жоғалмайды</string>
     <string name="lumen_digital_shift">Цифрлық жылжыту</string>
     <string name="lumen_test_chart">Сынақ кестесі</string>
+    <string name="lumen_restore_without_autofocus_off">Автофокуссыз қалпына келтіру: өшірулі</string>
+    <string name="lumen_restore_without_autofocus_on">Автофокуссыз қалпына келтіру: қосулы</string>
+    <string name="lumen_save_this_position_again_on">Алдымен бұл күйді осы бетте қайта сақтаңыз</string>
+    <string name="lumen_gear_key_fine_steps">Тісті доңғалақ түймесі: дәл қадамдар</string>
+    <string name="lumen_fine_steps_gear_key_normal">Дәл қадамдар · Тісті доңғалақ түймесі: қалыпты қадамдар</string>
 </resources>

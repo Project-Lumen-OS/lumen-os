@@ -9,7 +9,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.locks.LockSupport;
 
 import org.lumen.aipq.BlackFrame;
 import org.lumen.aipq.BlackFrameRun;
@@ -38,7 +37,7 @@ public final class LumenBlackFrameService extends ModuleService {
                 new BlackFrameRun.Clock() {
                     @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
 
-                    @Override public void sleep(long ms) { LockSupport.parkNanos(ms * 1_000_000L); }
+                    @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(ms); }
                 }, line -> Log.i(TAG, line));
         run.start();
     }

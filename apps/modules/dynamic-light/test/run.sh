@@ -19,3 +19,8 @@ M=$G/apps/core/lumen-module-api/src/org/lumen/moduleapi
   "$G/apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java" "$M/CoreProtocol.java" "$M/CorePort.java" \
   "$M/ModuleLink.java" "$HERE/src/org/lumen/module/dynamiclight/CoreDynamicLight.java" "$HERE/test/DynamicLightParityTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.DynamicLightParityTest "$HERE/test/golden/dynamic_light_hal.txt"
+# the module's service (Android, read from the source): it ticks the DBLE hold with the rule's active state
+grep -q 'if (h != null) h.tick(r != null && r.active(), android.os.SystemClock.uptimeMillis());' \
+  "$HERE/src/org/lumen/module/dynamiclight/LumenDynamicLightService.java" \
+  && echo "ok   the service holds DBLE only while the rule is active" \
+  || { echo "FAIL the service does not hold DBLE by DynamicLightRun.active"; exit 1; }

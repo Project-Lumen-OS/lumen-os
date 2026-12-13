@@ -84,9 +84,9 @@ class EdgeTest {
     @Test
     void packetLayoutEdges() {
         int[] b = {7, 8, 9};
-        assertWithMessage("byte 0").that(PacketLayout.HEADER_PAD.hb(b, 0)).isEqualTo(7);
-        assertWithMessage("past the end").that(PacketLayout.HEADER_PAD.hb(b, b.length)).isEqualTo(-1);
-        assertWithMessage("no header bytes in this layout").that(PacketLayout.FROM_PB1.hb(b, 1)).isEqualTo(-1);
+        assertWithMessage("byte 0").that(PacketLayout.HEADER_PAD.header(b, 0)).isEqualTo(7);
+        assertWithMessage("past the end").that(PacketLayout.HEADER_PAD.header(b, b.length)).isEqualTo(-1);
+        assertWithMessage("no header bytes in this layout").that(PacketLayout.FROM_PB1.header(b, 1)).isEqualTo(-1);
     }
 
     @Test

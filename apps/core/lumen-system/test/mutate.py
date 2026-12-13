@@ -17,6 +17,13 @@ HS = "src/org/lumen/system/Hotspot.java"
 SS = "src/org/lumen/system/ScreensaverShow.java"
 SD = "src/org/lumen/system/ScreensaverDreams.java"
 MUTANTS = [
+    # ---- ux-1213: the network the projector is on (HotspotRules.connection), Ethernet first
+    ("connection: Wi-Fi before the cable", HR, "        if (ethernet) return join(ethernetWord, ip);\n        if (wifi) return join(wifiWord, ssid);",
+     "        if (wifi) return join(wifiWord, ssid);\n        if (ethernet) return join(ethernetWord, ip);"),
+    ("connection: the cable's address left out", HR, "if (ethernet) return join(ethernetWord, ip);", "if (ethernet) return ethernetWord;"),
+    ("connection: an empty name shown after the dot", HR, "return detail == null || detail.isEmpty() ? word", "return detail == null ? word"),
+    ("connection: no network reads as Wi-Fi", HR, "        if (wifi) return join(wifiWord, ssid);\n        return null;",
+     "        return join(wifiWord, ssid);"),
     # ---- ports-m1m5-1206: the screensaver's Show choice (ScreensaverShow) and its Android side (ScreensaverDreams)
     ("screensaver show: the short form pkg/.Cls not read", SS, "String first = normalize(components.split(\",\")[0]);",
      "String first = components.split(\",\")[0].trim();"),

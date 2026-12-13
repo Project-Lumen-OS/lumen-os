@@ -54,9 +54,10 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.variant=public
 +ro.lumen.gms=0
 +ro.lumen.keys=release
-# trial only: no partition list, no manifest, no Z9X version code
+# trial only: no partition list, no manifest; the O1 version code of the release, which Lumen Core hands to the Store
+# (a module build needs min_os_code at most this: 0 would keep every module from the unit)
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
-+ro.lumen.version_code=0
++ro.lumen.version_code=@VC@
 # the OTA boot gate behaves like stock update_verifier (no update can be pending without an updater)
 +ro.lumen.ota.gate=0
 # no rescue reboot to fastbootd (lumen_rescue.rc is not in the image)

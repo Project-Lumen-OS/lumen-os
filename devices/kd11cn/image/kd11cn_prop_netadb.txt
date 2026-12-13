@@ -29,11 +29,12 @@ ro.system.build.date.utc=@UTC@
 +ro.surface_flinger.max_graphics_height=1080
 ro.product.product.model=JMGO N5S Ultra Max
 +bluetooth.device.default_name=JMGO N5S Ultra Max
-# the release name with the model prefix as every image without an updater (devices/g0111/image/verify.tsv: no version code)
-# no OTA: no partition list, no manifest, no Z9X build id or version code
+# the release name with the model prefix as every image without an updater (devices/g0111/image/verify.tsv)
+# no OTA: no partition list, no manifest, no Z9X build id; the O1 version code of the release, which Lumen Core
+# hands to the Store (a module build needs min_os_code at most this: 0 would keep every module from the unit)
 +ro.lumen.image_family=kd11cn
 +ro.lumen.build_id=lumen-kd11cn-@V@-@BID@
-+ro.lumen.version_code=0
++ro.lumen.version_code=@VC@
 +ro.lumen.ota.gate=0
 +ro.lumen.rescue=0
 # OPEN adb (apps/core/lumen-netadb/image/live_netadb.rc starts adbd): no key prompt (ro.adb.secure=0 here, in the file init reads

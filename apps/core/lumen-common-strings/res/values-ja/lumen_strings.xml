@@ -85,6 +85,7 @@
     <string name="lumen_dynamic_contrast">ダイナミックコントラスト</string>
     <string name="lumen_enhanced_hdmi_2_0">拡張 (HDMI 2.0)</string>
     <string name="lumen_equalizer">イコライザー</string>
+    <string name="lumen_ethernet">イーサネット</string>
     <string name="lumen_eye_protection">目の保護</string>
     <string name="lumen_eye_protection_2">目の保護</string>
     <string name="lumen_fine_corner_adjustment">四隅の微調整</string>
@@ -306,4 +307,9 @@
     <string name="lumen_zoom_lossless">シャープネスを損なわない</string>
     <string name="lumen_digital_shift">デジタルシフト</string>
     <string name="lumen_test_chart">テストチャート</string>
+    <string name="lumen_restore_without_autofocus_off">オートフォーカスなしで復元：オフ</string>
+    <string name="lumen_restore_without_autofocus_on">オートフォーカスなしで復元：オン</string>
+    <string name="lumen_save_this_position_again_on">先にこのページでこの位置をもう一度保存してください</string>
+    <string name="lumen_gear_key_fine_steps">歯車キー：細かいステップ</string>
+    <string name="lumen_fine_steps_gear_key_normal">細かいステップ · 歯車キー：通常のステップ</string>
 </resources>

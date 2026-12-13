@@ -13,6 +13,17 @@ public final class HotspotRulesTest {
     }
 
     public static void main(String[] a) {
+        // the network the projector is on (the Network popup's first row): Ethernet first, then Wi-Fi
+        check("Ethernet \u00b7 192.0.2.20".equals(HotspotRules.connection(true, "192.0.2.20", true, "Home", "Ethernet", "Wi-Fi")),
+                "a cable and Wi-Fi: the cable with its address");
+        check("Ethernet".equals(HotspotRules.connection(true, null, false, null, "Ethernet", "Wi-Fi")),
+                "a cable without an address: the word alone");
+        check("Wi-Fi \u00b7 Home".equals(HotspotRules.connection(false, null, true, "Home", "Ethernet", "Wi-Fi")),
+                "Wi-Fi alone: its name");
+        check("Wi-Fi".equals(HotspotRules.connection(false, null, true, "", "Ethernet", "Wi-Fi")),
+                "Wi-Fi without a name: the word alone");
+        check(HotspotRules.connection(false, "198.51.100.2", false, "Home", "Ethernet", "Wi-Fi") == null,
+                "no network: nothing");
         // names: not empty, at most 32 UTF-8 bytes
         check(HotspotRules.name("Lumen Z9X") == null, "a plain name is fine");
         check(HotspotRules.name("") == HotspotProblem.NAME_EMPTY, "an empty name is refused");

@@ -15,7 +15,6 @@
     <string name="net_subtitle">اختر شبكة Wi-Fi. يمكنك أيضًا فعل ذلك لاحقًا.</string>
     <string name="net_connected">متصل بـ %1$s</string>
     <string name="net_change">تغيير الشبكة</string>
-    <string name="net_ethernet">إيثرنت</string>
     <string name="net_scanning">جارٍ البحث عن الشبكات…</string>
     <string name="net_wifi_on">جارٍ تشغيل Wi-Fi…</string>
     <string name="net_none_found">لم يتم العثور على شبكات</string>

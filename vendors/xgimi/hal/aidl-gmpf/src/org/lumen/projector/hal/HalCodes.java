@@ -23,6 +23,8 @@ final class HalCodes {
     static final int DM_SET_DLP_LUMENS_LEVEL = 6;               // setDlpLumensLevel  void(byte)
     static final int DM_GET_DLP_LUMENS_LEVEL = 7;               // getDlpLumensLevel  byte()
     static final int DM_IS_VIDEO_PLAYING = 10;                  // isVideoPlaying  boolean()
+    static final int DM_ENABLE_3D = 22;                         // enable3D  boolean(byte)
+    static final int DM_GET_CURRENT_3D_FORMAT = 24;             // getCurrent3DFormat  byte()
     static final int DM_SET_CORRECT_KEYSTONE_FULL_PIONT = 15;   // setCorrectKeystoneFullPiont  boolean(byte, KstPoint)
     static final int DM_GET_CORRECT_KEYSTONE_FULL_PIONT = 16;   // getCorrectKeystoneFullPiont  KstPoint(byte)
     static final int DM_SET_SCREEN_ON_OFF = 27;                 // setScreenOnOff  void(boolean)

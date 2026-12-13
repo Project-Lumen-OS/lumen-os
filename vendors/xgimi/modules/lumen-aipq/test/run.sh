@@ -48,6 +48,11 @@ LA=$G/apps/core/lumen-light-rules/assets/lumen_aipq
   "$L/BlackFrameRun.java" "$L/FrameStats.java" "$L/DynamicLight.java" "$L/DynamicLightRun.java" \
   "$HERE/test/DynamicLightTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.DynamicLightTest "$LA/dynamic_light.tsv" || bad=1
+# 1h. FrameScanTest: the one pass of Lumen Core's capture thread (FrameStats.scan): the dynamic black model's peak and
+#     white count, Dynamic laser's stats and the lit pixels as before on random frames, and its CPU (a host benchmark)
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$L/BlackFrame.java" "$L/FrameStats.java" "$S/VssWire.java" \
+  "$HERE/test/FrameScanTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.FrameScanTest || bad=1
 cat > "$OUT/locked.exp" <<'EXP'
     private void locked(String what, AiPqVendor v, AiPqTask t) {
         synchronized (aipq) {

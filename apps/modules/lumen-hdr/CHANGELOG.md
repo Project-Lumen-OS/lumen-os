@@ -1,5 +1,9 @@
 # Lumen HDR (Store module)
 
+- 1.1 (Lumen OS kmod-hdr-1213): on an image whose Lumen Core loads kernel modules (Core API 7), Lumen Core loads Lumen
+  HDR, now a client of the Lumen kernel hub, and loads it again after every power-on until Off: no debugging settings,
+  no prompt. Older images keep the 1.0 way (network + Rooted debugging once per power-on). Off or removing the module
+  gives the stock picture back.
 - 1.0 (Lumen OS lumen-hdr-public-1210): first Store version, free, off until switched on. Lumen's own HDR10 tone curve
   as a kernel module (source public, GPL-2.0: vendors/<vendor>/modules/lumen-hdr-mt9681/kernel): mid tones a little
   brighter, highlights rolled off up to the film's own peak (MaxCLL). Root once per power-on only through the unit's own

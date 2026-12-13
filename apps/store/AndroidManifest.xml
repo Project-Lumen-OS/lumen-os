@@ -31,6 +31,9 @@
     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
     <!-- Lumen Core (apps/core/lumen-core): the unit's model, Lumen version and serial hash (signature) -->
     <uses-permission android:name="org.lumen.permission.CORE" />
+    <!-- a Lumen Core update staged for the next restart: the projector app restarts instead of sleeping at the next
+         turn-off where it has that path (its OtaStateReceiver, signature; Engine.staged) -->
+    <uses-permission android:name="org.lumen.projector.permission.OTA_STATE" />
 
     <application
         android:label="@string/store_title"

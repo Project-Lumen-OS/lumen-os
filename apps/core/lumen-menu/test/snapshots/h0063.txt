@@ -118,7 +118,6 @@ section general
   -- apps_devices
   screen settings.casting
   page settings.serial
-  toggle settings.network_control
   -- more
   page settings.advanced
   -- storage_updates

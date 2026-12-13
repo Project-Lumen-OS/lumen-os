@@ -15,7 +15,6 @@
     <string name="net_subtitle">Wi-Fi желісін таңдаңыз. Мұны кейін де жасауға болады.</string>
     <string name="net_connected">Қосылды: %1$s</string>
     <string name="net_change">Желіні өзгерту</string>
-    <string name="net_ethernet">Ethernet</string>
     <string name="net_scanning">Желілер ізделуде…</string>
     <string name="net_wifi_on">Wi-Fi қосылуда…</string>
     <string name="net_none_found">Желілер табылмады</string>

@@ -20,6 +20,8 @@ DisplayManager	5	getDlpLumensMode	getColorTemp [Z9X IGmpf 175]
 DisplayManager	6	setDlpLumensLevel	setLampLevel [Z9X IGmpf 176]
 DisplayManager	7	getDlpLumensLevel	getLampLevel [Z9X IGmpf 177]
 DisplayManager	10	isVideoPlaying	isVideoPlaying (lumen-aipq AiPqDriver, AiScenePolicy): read only, the stock AI picture quality's video-type monitor (XRMService AIPQ: GmDisplayManager.isVideoPlaying) [Z9X IGmpf 180]
+DisplayManager	22	enable3D	boolean(byte)	args:1|2|3	Lumen Core stereo (display/RuntimeStereo, owner 2026-12-12: the HB 3D Store module): 1 off, 2 side by side, 3 top and bottom only, while a video plays, SDR, input up to 1080 lines; stock HB hides 3D (support_3D=0) but its vendor takes it at runtime (live G0130 2026-11-19, DM 24 read-back 2 and 3); the light level (DM 7) is kept and given back with DM 6
+DisplayManager	24	getCurrent3DFormat	Lumen Core stereo (display/RuntimeStereo): read-back after every 3D call and the end-of-video watch while 3D is on (as the Z9X ThreeD watch: the vendor never ends 3D by itself)
 DisplayManager	15	setCorrectKeystoneFullPiont	applyKeystonePoints [Z9X IGmpf 185]
 DisplayManager	16	getCorrectKeystoneFullPiont	getKeystonePoints [Z9X IGmpf 186]
 DisplayManager	27	setScreenOnOff	setScreenOn [Z9X IGmpf 195]

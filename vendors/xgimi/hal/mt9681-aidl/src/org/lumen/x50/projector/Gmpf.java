@@ -356,6 +356,24 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(0f); }, Parcel::readBoolean);
     }
 
+    @Override public boolean shiftSteps(int type, int steps) throws RemoteException {
+        if (type < Hal.SHIFT_STEPS_UP || type > Hal.SHIFT_STEPS_RIGHT || steps != Hal.SHIFT_FINE_STEPS) {
+            throw new IllegalArgumentException("setTiltShiftMove steps " + type + ", " + steps);
+        }
+        return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(steps); }, Parcel::readBoolean);
+    }
+
+    @Override public boolean shiftAim(int type, int hall) throws RemoteException {
+        if ((type != Hal.SHIFT_AIM_H && type != Hal.SHIFT_AIM_V) || hall < Hal.HALL_MIN || hall > Hal.HALL_MAX) {
+            throw new IllegalArgumentException("setTiltShiftMove aim " + type + ", " + hall);
+        }
+        return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(hall); }, Parcel::readBoolean);
+    }
+
+    @Override public String shiftHalls() throws RemoteException {
+        return call(GmpfCall.GET_TILT_SHIFT_CUR_POSITION_INFO, null, Parcel::readString);
+    }
+
     @Override public boolean shiftCompensation() throws RemoteException {
         return call(GmpfCall.SET_TILT_SHIFT_COMPENSATION, null, Parcel::readBoolean);
     }

@@ -30,6 +30,9 @@
     <string name="live_note">هذا Lumen OS Live. تصل تحديثاته عبر نظام XGIMI: عند صدور إصدار أحدث، أعد تشغيل جهاز العرض وافتح Lumen OS Live هناك واضغط Prepare the new Lumen OS Live.</string>
     <string name="live_newer_body">يحصل Lumen OS Live عليه عبر نظام XGIMI: أعد تشغيل جهاز العرض وافتح Lumen OS Live هناك واضغط Prepare the new Lumen OS Live.</string>
     <string name="btn_live_install">تثبيت دائم</string>
+    <string name="btn_live_next">إعادة التشغيل وإعادة التثبيت بالإصدار %1$s</string>
+    <string name="live_next_body">إعادة التشغيل وإعادة التثبيت: يُعاد تشغيل جهاز العرض في نظام XGIMI، ويجهّز تطبيق Lumen OS Live هناك الإصدار %1$s بدلًا من هذا الإصدار. تبقى تطبيقاتك وإعداداتك إذا استطاع جهاز العرض الاحتفاظ بها؛ ويسأل التطبيق قبل أن يمسح أي شيء.</string>
+    <string name="live_next_failed">تعذّر حفظ الطلب لنظام XGIMI. أعد تشغيل جهاز العرض بنفسك وجهّز الإصدار الجديد هناك كما هو موضح أدناه.</string>
     <string name="dl_title">جارٍ تنزيل Lumen OS %1$s</string>
     <string name="dl_progress">%1$s من %2$s · %3$s/ث</string>
     <plurals name="dl_eta">

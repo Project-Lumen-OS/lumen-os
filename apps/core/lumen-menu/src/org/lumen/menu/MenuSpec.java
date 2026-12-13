@@ -201,8 +201,7 @@ public final class MenuSpec {
                     {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
                             FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY},
                     {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
-                            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL,
-                            FeatureId.SETTINGS_NETWORK_CONTROL},
+                            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL},
                     // stock small_title_more: Advanced settings (more_setting), its power on and off page behind it
                     {"more", FeatureId.SETTINGS_ADVANCED},
                     {"storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT},
@@ -270,7 +269,7 @@ public final class MenuSpec {
             FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
             FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
-            FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE, FeatureId.SETTINGS_NETWORK_CONTROL));
+            FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE));
 
     /**
      * Rows with no place in All settings that the quick menu editor still offers: picture off (option B 2026-11-26: it

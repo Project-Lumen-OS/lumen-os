@@ -15,7 +15,6 @@
     <string name="net_subtitle">請選擇 Wi-Fi 網路，也可以稍後再設定。</string>
     <string name="net_connected">已連線至 %1$s</string>
     <string name="net_change">變更網路</string>
-    <string name="net_ethernet">乙太網路</string>
     <string name="net_scanning">正在搜尋網路…</string>
     <string name="net_wifi_on">正在開啟 Wi-Fi…</string>
     <string name="net_none_found">找不到網路</string>
