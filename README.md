@@ -83,7 +83,8 @@ and the page [Restore the XGIMI system](https://lumen-os.net/en/restore/) has th
 ## Links
 
 - Website: [lumen-os.net](https://lumen-os.net/en/)
-- News and questions: [Telegram channel](https://t.me/projector_lumenos) and the
+- News and questions: [Discord server](https://discord.gg/9sTYayZhs4) (in English and Russian),
+  [Telegram channel](https://t.me/projector_lumenos) and the
   [XGIMI Z9X thread on 4PDA](https://4pda.to/forum/index.php?showtopic=1121837) (in Russian)
 - [Lumen Installer](https://github.com/Project-Lumen-OS/lumen-installer)
 - [Report a problem](https://github.com/Project-Lumen-OS/lumen-os/issues)

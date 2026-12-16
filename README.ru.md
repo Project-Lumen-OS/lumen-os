@@ -83,7 +83,8 @@ Lumen OS обновляется сама. Программа обновлени�
 ## Ссылки
 
 - Сайт: [lumen-os.net](https://lumen-os.net/)
-- Новости и вопросы: [канал в Telegram](https://t.me/projector_lumenos) и
+- Новости и вопросы: [сервер в Discord](https://discord.gg/9sTYayZhs4),
+  [канал в Telegram](https://t.me/projector_lumenos) и
   [тема XGIMI Z9X на 4PDA](https://4pda.to/forum/index.php?showtopic=1121837)
 - [Lumen OS Live](https://github.com/Project-Lumen-OS/lumen-installer)
 - [Сообщить о проблеме](https://github.com/Project-Lumen-OS/lumen-os/issues)
