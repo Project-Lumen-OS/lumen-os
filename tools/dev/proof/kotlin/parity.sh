@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# parity.sh CASES OUT [JOBS]: the golden comparison of a phase 9 batch (the design notes "The method"): every case
+# parity.sh CASES OUT [JOBS]: the golden comparison of a phase 9 batch: every case
 # runs the Python tool and its Kotlin port on the same input, and the two results must be equal.
 #
 # CASES: one case per line, tab separated: NAME <TAB> PYTHON COMMAND <TAB> KOTLIN COMMAND (# lines and empty lines are

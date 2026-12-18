@@ -25,7 +25,7 @@ import org.lumen.ui.theme.Theme;
  * Manual focus of the Z9X, RS 20, HB and Play 6: a small bottom panel "Manual focus  ◀ ▶   OK/Back: done" in a
  * translucent overlay window over the picture (ToolWindow), as the stock SystemUI FocusAdjust window: the app in front
  * is never paused. As an activity it paused the player below and resumed it on close, and DRM Play Lite restarted its
- * stream then (LR-PVFCD0; stock Z9X HB FocusAdjust: WindowManager.addView type 2010, no activity).
+ * stream then (a user report; stock Z9X HB FocusAdjust: WindowManager.addView type 2010, no activity).
  * Opening -> manualFocus(17); DPAD_LEFT DOWN (repeat 0) -> start(1), DPAD_RIGHT -> start(0), repeats -> feed, UP ->
  * stop; any other key DOWN -> stop first, then close (the volume keys pass through); a window shown over it (focus
  * loss) -> stop.

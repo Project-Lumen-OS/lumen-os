@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">Invia EDID e registro CEC per l’analisi</string>
+    <string name="lumen_hdmi_report_intro">Nulla lascia il proiettore finché non premi «Invia per l’analisi». Qui sotto c’è tutto ciò che viene inviato, esattamente com’è.</string>
+    <string name="lumen_hdmi_report_model">Modello: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">Versione di Lumen OS: %1$s</string>
+    <string name="lumen_hdmi_report_stock">Firmware del proiettore: %1$s</string>
+    <string name="lumen_hdmi_report_unit">Unità: %1$s (4 caratteri di un hash irreversibile del numero di serie, mai il numero stesso)</string>
+    <string name="lumen_hdmi_report_unknown">sconosciuto</string>
+    <string name="lumen_hdmi_report_edid">EDID di HDMI %1$d (%2$s, %3$d byte), cioè ciò che questo ingresso comunica a una sorgente:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: questa versione di Lumen non dà ai moduli l’EDID degli ingressi.</string>
+    <string name="lumen_hdmi_report_skipped">Non inviati: %1$d file che non sono un EDID completo.</string>
+    <string name="lumen_hdmi_report_devices">Dispositivi su HDMI-CEC: %1$d</string>
+    <string name="lumen_hdmi_report_cec">Messaggi CEC degli ultimi 10 minuti: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">Messaggi CEC conservati dal proiettore (questa versione di Lumen non dà gli orari): %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">Registro CEC: questo proiettore non dà ai moduli la cronologia CEC.</string>
+    <string name="lumen_hdmi_report_note">La tua descrizione: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">Cosa non va? Facoltativo, inviato come lo scrivi</string>
+    <string name="lumen_hdmi_report_never">Mai inviati: il numero di serie, gli indirizzi di rete, gli account, altri registri.</string>
+    <string name="lumen_hdmi_report_send">Invia per l’analisi</string>
+    <string name="lumen_hdmi_report_sending">Invio per l’analisi…</string>
+    <string name="lumen_hdmi_report_no_contact">Non disponibile: «Nessun contatto con i server Lumen» è attivo. Disattivalo nelle impostazioni per inviare.</string>
+    <string name="lumen_hdmi_report_nothing">Niente da inviare: questo proiettore non dà ai moduli né EDID né cronologia CEC.</string>
+    <string name="lumen_hdmi_report_sent">Inviato. Codice della segnalazione: %1$s</string>
+    <string name="lumen_hdmi_report_status">Stato su Telegram: scansiona il codice QR. Il link contiene una chiave segreta, quindi solo tu vedi lo stato di questa segnalazione. Non condividerlo.</string>
+    <string name="lumen_hdmi_report_failed">Non inviato (%1$s). Riprova più tardi.</string>
+    <string name="lumen_hdmi_report_gone">Questa anteprima è troppo vecchia. Riaprila.</string>
+</resources>

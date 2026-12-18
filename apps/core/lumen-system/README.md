@@ -13,6 +13,9 @@ The Android settings screens every Lumen app opens, in one place:
   `accessibility_display_daltonizer`), the stock General page's colour vision row: off or one of the stock filters
   gray (0), red/green (11), green/red (12), blue/yellow (13). The stock strength slider writes
   `accessibility_display_daltonizer_saturation_level`, which the Android 14 ColorDisplayService never reads: no row.
+- `AnimationSpeed`: the General row Animation speed, Android's three animation scales of the developer options
+  (Settings.Global `window_animation_scale`, `transition_animation_scale`, `animator_duration_scale`) as one choice:
+  normal 1x (Android's default), fast 0.5x, off 0; scales set apart elsewhere read as no choice.
 
 - `Hotspot` + `HotspotRules` + `HotspotProblem`: the stock Wireless Hotspot (newsettings wifiap) on Android's own
   hotspot (TetheringManager start / stop WIFI, WifiManager SoftAp configuration, WPA2 as stock). `supported(c, iface)`
@@ -25,6 +28,6 @@ The Android settings screens every Lumen app opens, in one place:
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-system`. Users: the shared
 projector menu (`apps/core/lumen-menu`, its tiles; every recipe with `module lumen-menu` names this module too) and the
-first-run app (`devices/g0082/app/LumenSetup.layers`, `devices/g0130/app/LumenSetup.layers`: the remote
+first-run app (`devices/g0082/app/LumenSetup.layers`, the HB line's `app/LumenSetup.layers`: the remote
 step's "other remote"). Tests: `sh apps/core/lumen-system/test/run.sh` (ColourVisionTest runs on host stubs of android.* in `test/stubs`),
 mutants `test/mutate.py`.

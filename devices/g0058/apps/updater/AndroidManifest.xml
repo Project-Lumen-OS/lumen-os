@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-  org.lumen.updater ("Lumen OS update") for Lumen OS on the XGIMI Play 6: fork of apps/Z9xUpdater
+  org.lumen.updater ("Lumen OS update") for Lumen OS on the XGIMI Play 6: fork of apps/LumenUpdater
   (tools/play6/forks.tsv; the Z9X app and its pin stay as they are).
-  Install: /system/app/Play6Updater/Play6Updater.apk, signed with the Play 6 platform key.
+  Install: /system/app/LumenUpdater/LumenUpdater.apk, signed with the Play 6 platform key.
   Build: tools/play6/build_play6.sh (Play 6 platform key); the version is in this manifest.
   Differences: the package is a whole recovery OTA zip (tools/play6/ota/make_block_ota.py, signed with the
   Play 6 OTA key) downloaded to /cache/lumen_ota and installed by XGIMI's recovery, which trusts the Lumen
@@ -32,6 +32,7 @@
          update_engine writes (signature permission defined by org.lumen.projector) -->
     <uses-permission android:name="org.lumen.projector.permission.OTA_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -63,8 +64,12 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- 1.0.1: About > Licences names Google's terms only where Google Play services are installed -->
+    <!-- the shared statistics switch (lumen-privacy StatisticsConsent) waits until every installed app of the image's
+         ro.lumen.stats.apps has imported its old opt-out: it looks up exactly those packages (the Play 6 image has
+         org.lumen.projector; this app runs as android.uid.system, which sees every package anyway) -->
     <queries>
         <package android:name="com.google.android.gms" />
+        <package android:name="org.lumen.projector" />
     </queries>
 
     <application

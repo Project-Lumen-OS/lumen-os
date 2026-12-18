@@ -333,7 +333,9 @@ btn_check=Перевірити оновлення
 row_auto=Автооновлення
 auto_notify=Лише повідомляти
 auto_download=Завантажувати автоматично
+auto_install=Встановлювати автоматично
 auto_hint=Оновлення ніколи не встановлюються без вашої згоди.
+auto_hint_install=Установлення лише в простої, ніколи під час фільму, музики чи HDMI. Нова версія запуститься під час наступного перезапуску.
 row_beta=Бета-оновлення
 beta_on=Увімк
 beta_hint=Бета-версії виходять раніше, але перевірені менше. Якщо їх вимкнути, поточна версія залишиться, доки не вийде новіша звичайна версія.
@@ -415,6 +417,7 @@ lic_disclaimer=Lumen OS — незалежний проєкт, не пов’я�
 ch_updates=Оновлення системи
 n_available_body=Відкрийте, щоб завантажити й установити.
 n_ready_title=Перезапустіть, щоб завершити оновлення
+n_auto_title=Lumen OS %1$s встановлюється автоматично
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s працює
@@ -753,6 +756,7 @@ lumen_color_optimization=Оптимізація кольору
 lumen_color_range=Колірний діапазон
 lumen_color_space=Колірний простір
 lumen_color_temp_1=Температура 1
+lumen_color_temp_2=Температура 2
 lumen_color_temperature=Колірна температура
 lumen_compatible_hdmi_1_4=Сумісний (HDMI 1.4)
 lumen_connect=Підключити
@@ -1279,8 +1283,8 @@ store_fact_signed=Lumen, перевірено
 store_note_installed=Рядок з'явився одразу після встановлення. Видалення прибере і рядок, і налаштування модуля.
 store_note_available=Після встановлення рядок з'явиться на цій сторінці. Видалення прибере і рядок, і налаштування модуля.
 store_next_row=Рядок з'явиться на сторінці «%1$s» і одразу запрацює.
-store_next_updates=Нові версії Store встановлює сам під час щоденної перевірки.
-store_next_remove=Видалити модуль можна будь-коли.
+store_next_updates=Нові версії чекають в Оновленнях і встановлюються лише після вашого підтвердження.
+store_next_remove=Видалити можна тут будь-коли.
 store_step_of=крок %1$d з %2$d
 store_step_download=Завантаження
 store_step_downloaded=Завантажено %1$s
@@ -1298,3 +1302,54 @@ store_card_restart=Після перезапуску
 video_tip_title=Налаштуйте екран
 video_tip_desc=Укажіть розмір і підсилення екрана для найкращого зображення
 video_tip_action=Натисніть OK, щоб налаштувати екран
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Лінії: 0, 50 і 100 IRE
+lumen_scopes_lines_nits=Лінії: %1$s ніт
+lumen_scopes_measured=Виміряно: копія захоплення кадру %1$d × %2$d
+lumen_scopes_secure=Захищене відео: нічого вимірювати
+lumen_scopes_no_video=Немає зображення для вимірювання
+lumen_scopes_targets=Мішені: %1$s, смуги 75 %%
+lumen_scopes_skin=Пунктир: тони шкіри
+lumen_scopes_input=Вхід: %1$s
+lumen_scopes_output=Вихід: %1$s
+lumen_scopes_frame=Максимум кадру %1$s ніт, APL %2$d %%
+lumen_scopes_light=Лазер %1$d/1000
+lumen_scopes_light_dble_off=Лазер %1$d/1000, DBLE вимк.
+lumen_scopes_light_dble_on=Лазер %1$d/1000, DBLE увімк.
+lumen_scopes_light_dble_high=Лазер %1$d/1000, DBLE увімк., високий
+lumen_scopes_light_dble_low=Лазер %1$d/1000, DBLE увімк., низький
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d ніт
+lumen_scopes_range_full=повний діапазон
+lumen_scopes_range_limited=обмежений діапазон
+lumen_scopes_bits=%1$d біт
+lumen_scopes_scale_pq=Шкала: сигнал PQ, оцінка
+lumen_scopes_scale_hlg=Шкала: сигнал HLG, пік %1$d ніт
+lumen_scopes_scale_sdr=Шкала: гамма 2.4, пік %1$d ніт
+lumen_scopes_scale_screen=Шкала: світло на екрані, пік %1$d ніт
+lumen_scopes_mark_dble=Зріз DBLE
+lumen_scopes_mark_max=Максимум кадру
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Осцилограф
+waveform_view_row=Вигляд осцилографа
+waveform_luma=Яскравість
+waveform_parade=Парад RGB
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Вектороскоп
+vectorscope_targets_row=Мішені вектороскопа
+vectorscope_auto=За сигналом
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Вимірювач яскравості
+brightness_scale_row=Шкала яскравості
+brightness_signal=Ніти сигналу
+brightness_screen=Світло на екрані
+brightness_peak_row=Пік екрана, ніт

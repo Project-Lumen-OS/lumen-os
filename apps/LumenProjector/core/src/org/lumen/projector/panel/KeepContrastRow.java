@@ -13,7 +13,7 @@ import org.lumen.projector.ui.ToggleRow;
 
 /**
  * The user's option Same contrast and DBLE everywhere on the Professional settings page of a gmpf projector (ProPicture:
- * Z9X, RS 20, Z9X HB; Play6MenuPages: Play 6), built once: the toggle and the owner's note under it, with the shared
+ * Z9X, RS 20, Z9X HB; Play6MenuPages: Play 6), built once: the toggle and the maintainer's note under it, with the shared
  * texts of the MT9681 row (lumen-menu picture.keep_contrast). The toggle stores the option at once (ContrastHold.option,
  * off = stock); the page decides where the projector holds a setting and shows the pair there.
  */

@@ -6,7 +6,7 @@
 #   never            SourceOff must never answer "sleep" in this trace
 #
 # ps5-rest: a test Z9X G0082, Lumen 1.1.0-beta2, PS5 on HDMI 1 (1.0.0.0, logical 8), 2026-11-26, rest mode at
-# 11:32:33, dumpsys hdmi_control (~/lumen-build-tmp/cec-standby-1126/live/hdmi_control.txt). The user switched HDMI
+# 11:32:33, dumpsys hdmi_control (the working notes). The user switched HDMI
 # 2 and 1 four times; at 11:31:15 the cache still held the PS5's standby report of 11:31:08 while it was waking up.
 ps5-rest	11:31:07	init	8:1:4:1
 ps5-rest	11:31:08	rx	80:90:01
@@ -109,8 +109,8 @@ back-to-asleep	12:01:30	shown	1
 back-to-asleep	12:02:08	rx	80:90:01
 back-to-asleep	12:00:00	never
 #
-# box-r-sleep: Slava's X50 Ultra, Lumen 1.0.10-beta14, Box R 4K Plus (Android 14, playback, logical 8) on HDMI 2
-# (2.0.0.0), 2026-11-26 (~/lumen-build-tmp/x50-cec-live-1126, testB2). HDMI 2 opened at 14:07:23, the box answered
+# box-r-sleep: a tester's X50 Ultra, Lumen 1.0.10-beta14, Box R 4K Plus (Android 14, playback, logical 8) on HDMI 2
+# (2.0.0.0), 2026-11-26 (the working notes, testB2). HDMI 2 opened at 14:07:23, the box answered
 # with <Active Source>; put to sleep at 14:07:51 it sent nothing at all (its own HDMI layer: "Auto device off switch
 # is disabled"), only its standby answer to our minute poll at 14:08:20. beta14 has no SourceFollow and stayed on.
 box-r-sleep	14:07:19	init	8:2:4:0

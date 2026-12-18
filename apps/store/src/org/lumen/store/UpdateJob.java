@@ -10,8 +10,8 @@ import android.content.Context;
 import android.util.Log;
 
 /**
- * Once a day on any network: the catalog again, then what it marks automatic (a required module missing, an update of
- * an installed module or preinstalled app), only while nothing plays; otherwise the job asks to run again later.
+ * Once a day on any network: the catalog again, so the Updates tab is current when the user opens the Store. It installs
+ * nothing (2026-12-15: no update installs without the user's confirmation on its page, Engine.checkDaily).
  */
 public final class UpdateJob extends JobService {
     static final int ID = 7201;
@@ -28,9 +28,11 @@ public final class UpdateJob extends JobService {
     }
 
     @Override public boolean onStartJob(JobParameters params) {
+        // "No contact with Lumen servers" (lumen-privacy NoContact): no daily check at all, the job stays scheduled
+        if (org.lumen.privacy.NoContact.on(this)) return false;
         worker = new Thread(() -> {
-            boolean waited = Engine.get(this).runAutomatic(() -> Playback.active(this));
-            jobFinished(params, waited);
+            Engine.get(this).checkDaily();
+            jobFinished(params, false);
         }, "store-daily");
         worker.start();
         return true;

@@ -19,12 +19,10 @@ import org.lumen.home.App;
 import org.lumen.home.data.IntentGuard;
 import org.lumen.home.model.HeroWindow;
 import org.lumen.home.ui.UiScale;
+import org.lumen.privacy.NoContact;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -58,9 +56,6 @@ public final class ImageLoader {
     public static final int KIND_ICON = 3;
 
     private static final int MAX_SRC_PX = 4096;
-    private static final int MAX_DOWNLOAD = 12 * 1024 * 1024;
-    private static final int TIMEOUT_MS = 6000;
-    private static final String UA = "Lumen-Home/1.0 (Android TV)";
     private static final int BLUR_W = 192, BLUR_H = 108;
     /** 1.0.1's masters: at most this, key "m2:" (1080p keeps them). */
     private static final int MASTER_W = 1920, MASTER_H = 1080;
@@ -498,7 +493,7 @@ public final class ImageLoader {
         } else {
             if (!IntentGuard.imageAllowed(mApp, uri, j.owner)) return null;
             try (InputStream in = mApp.getContentResolver().openInputStream(uri)) {
-                data = readAll(in);
+                data = ArtDownload.readAll(in);
             }
         }
         if (data == null) return null;
@@ -582,59 +577,20 @@ public final class ImageLoader {
         }
     }
 
-    private static byte[] download(String url) throws Exception {
-        // cleartext is blocked by network_security_config (only ip-api.com may use it): upgrade http art
-        String cur = url.regionMatches(true, 0, "http://", 0, 7) ? "https://" + url.substring(7) : url;
-        for (int hop = 0; hop < 4; hop++) {
-            // TMDB's image host (1.0.5): through tmdb/TmdbNet, which reaches it where the network's DNS hides it
-            if (org.lumen.home.tmdb.TmdbNet.routed(new URL(cur).getHost())) {
-                org.lumen.home.tmdb.TmdbNet.Response r = org.lumen.home.tmdb.TmdbNet.fetch(cur, "image/webp,image/*;q=0.9", MAX_DOWNLOAD);
-                if (r.code != 200) Log.w(App.TAG, "img http " + r.code + " " + shortUri(cur));
-                return r.code == 200 ? r.body : null;
-            }
-            HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
-            try {
-                c.setConnectTimeout(TIMEOUT_MS);
-                c.setReadTimeout(TIMEOUT_MS);
-                c.setInstanceFollowRedirects(false);
-                c.setRequestProperty("User-Agent", UA);
-                c.setRequestProperty("Accept", "image/webp,image/*;q=0.9");
-                int code = c.getResponseCode();
-                if (code >= 300 && code < 400) {
-                    String loc = c.getHeaderField("Location");
-                    if (loc == null) return null;
-                    URL next = new URL(new URL(cur), loc);
-                    String p = next.getProtocol();
-                    if (!"http".equals(p) && !"https".equals(p)) return null;
-                    cur = "http".equals(p) ? "https" + next.toString().substring(4) : next.toString();
-                    continue;
-                }
-                if (code != 200) {
-                    Log.w(App.TAG, "img http " + code + " " + shortUri(cur));
-                    return null;
-                }
-                long len = c.getContentLengthLong();
-                if (len > MAX_DOWNLOAD) return null;
-                try (InputStream in = c.getInputStream()) {
-                    return readAll(in);
-                }
-            } finally {
-                c.disconnect();
-            }
-        }
-        return null;
-    }
+    /** TMDB's image host goes through tmdb/TmdbNet (1.0.5), which reaches it where the network's DNS hides it. */
+    private static final ArtDownload.Routed TMDB = new ArtDownload.Routed() {
+        @Override public boolean handles(String host) { return org.lumen.home.tmdb.TmdbNet.routed(host); }
 
-    private static byte[] readAll(InputStream in) throws Exception {
-        if (in == null) return null;
-        ByteArrayOutputStream bo = new ByteArrayOutputStream(64 * 1024);
-        byte[] buf = new byte[16 * 1024];
-        int n;
-        while ((n = in.read(buf)) > 0) {
-            bo.write(buf, 0, n);
-            if (bo.size() > MAX_DOWNLOAD) throw new IllegalStateException("image too large");
+        @Override public byte[] get(String url, String accept, int max) throws java.io.IOException {
+            org.lumen.home.tmdb.TmdbNet.Response r = org.lumen.home.tmdb.TmdbNet.fetch(url, accept, max);
+            if (r.code != 200) Log.w(App.TAG, "img http " + r.code + " " + shortUri(url));
+            return r.code == 200 ? r.body : null;
         }
-        return bo.toByteArray();
+    };
+
+    /** The picture at url: over the one request of every Lumen app, every address asked of "No contact with Lumen servers". */
+    private byte[] download(String url) throws Exception {
+        return ArtDownload.get(url, u -> NoContact.allows(mApp, u), TMDB, m -> Log.w(App.TAG, shortUri(m)));
     }
 
     static String shortUri(String u) {

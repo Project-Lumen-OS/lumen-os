@@ -70,6 +70,24 @@ public final class CoreBlackFrame {
         @Override public void on() { link.call(CoreProtocol.CAP_LIGHT + ".on"); }
 
         @Override public boolean userOff() { return frames.userOff(); }
+
+        /** Core's "light.state" (paused: HDR, 3D, game, the vendor's dynamic black) then "light.user"; -1 = no fade. */
+        @Override public int fadeFrom() {
+            Map<String, Object> s = link.call(CoreProtocol.CAP_LIGHT + ".state");
+            if (!CorePort.ok(s) || CorePort.b(s, CoreProtocol.KEY_PAUSED)) return -1;
+            Map<String, Object> u = link.call(CoreProtocol.CAP_LIGHT + ".user");
+            return CorePort.ok(u) ? CorePort.i(u, CoreProtocol.KEY_USER, -1) : -1;
+        }
+
+        /** Core's "light.dim" under its limits: busy (another module's dim) or limited (its pace) = not taken. */
+        @Override public boolean dim(int permille) {
+            Map<String, Object> a = new HashMap<>();
+            a.put(CoreProtocol.KEY_PERMILLE, permille);
+            Map<String, Object> r = link.call(CoreProtocol.CAP_LIGHT + ".dim", a);
+            return CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_BUSY) && !CorePort.b(r, CoreProtocol.KEY_LIMITED);
+        }
+
+        @Override public void back() { link.call(CoreProtocol.CAP_LIGHT + ".back"); }
     }
 
     /** The rule's mark: Core keeps the real one (a RAM mark it gives back at a restart), the module only its memory. */

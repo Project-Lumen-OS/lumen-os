@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Plain words for people (2026-11-11): short sentences, no semicolons, no long dashes, no technical terms.
+  test/strings_check.py checks every locale of both installer apps.
+-->
+<resources>
+    <string name="app_name">Install Lumen OS permanently</string>
+    <string name="offer_title">Install Lumen OS permanently</string>
+    <string name="offer_sub">This is Lumen OS Live. You can install Lumen OS permanently, without a computer. Your XGIMI system stays on the projector.</string>
+    <string name="offer_short">This is Lumen OS Live. Install permanently, no computer needed.</string>
+
+    <!-- welcome -->
+    <string name="intro">You are in Lumen OS Live. Your XGIMI system is still there and has not changed. Here you can install Lumen OS permanently. It takes about 10 minutes.</string>
+    <string name="google_title">Google services</string>
+    <string name="google_sub_on">Play Store, YouTube and your Google account. Adds about 400 MB.</string>
+    <string name="google_sub_off">No Google apps and no Google account. You can change this here before installing.</string>
+    <string name="google_yes">Yes</string>
+    <string name="google_no">No</string>
+    <string name="google_fixed_on">This version of Lumen OS already has Google services.</string>
+    <string name="google_fixed_off">This version of Lumen OS cannot add Google services.</string>
+    <string name="btn_continue">Continue</string>
+    <string name="btn_not_now">Not now</string>
+    <string name="not_dsu">This screen works only in Lumen OS Live. Lumen OS is already installed here.</string>
+
+    <!-- Google download -->
+    <string name="dl_title">Getting Google services</string>
+    <string name="dl_body">Lumen OS downloads Google services from their official page. Nothing on the projector changes yet.</string>
+    <string name="dl_progress">%1$s of %2$s MB</string>
+    <string name="dl_failed">The download stopped. Please check the internet connection and try again.</string>
+    <string name="dl_bad">The downloaded file is damaged. It was deleted. Please try again.</string>
+    <string name="btn_retry">Try again</string>
+    <string name="btn_back">Back</string>
+
+    <!-- check -->
+    <string name="btn_check">Check</string>
+    <string name="checking">Checking your projector. Nothing changes yet.</string>
+    <string name="ready_title">All set</string>
+    <string name="ready_body">Your projector is ready for Lumen OS.</string>
+    <string name="ready_google_on">Google services: yes</string>
+    <string name="ready_google_off">Google services: no</string>
+    <string name="what_1">Everything on the projector is erased once. Apps, accounts, settings and files are removed.</string>
+    <string name="what_2">Your XGIMI system stays in its own place. If Lumen OS ever fails to start, the projector goes back to it by itself.</string>
+    <string name="what_3">Keep the projector plugged in until Lumen OS has started. Keep the XGIMI recovery USB stick for this model nearby.</string>
+    <string name="what_dark">During the install the projector restarts several times and may go dark and quiet for a few minutes. Do not switch it off.</string>
+    <string name="blocked_title">Lumen OS cannot be installed right now</string>
+    <string name="blocked_body">Nothing was changed.</string>
+    <string name="btn_details">Details</string>
+    <string name="btn_hide_details">Hide details</string>
+    <string name="plan_only">This projector can be checked, but installing on it is not open yet.</string>
+    <string name="gate_dry">Model %1$s with XGIMI firmware %2$s is not open for installing yet. You can still run the check. Update the XGIMI system to %3$s first, then start Lumen OS Live again.</string>
+    <string name="gate_trial">Model %1$s can run only Lumen OS Live for now. Installing permanently is not open on this model yet.</string>
+    <string name="gate_refuse">Model %1$s with XGIMI firmware %2$s is not supported.</string>
+    <string name="stock_unknown">of unknown version</string>
+
+    <!-- reasons of a failed check, by check id (InstallActivity.reason) -->
+    <string name="chk_model">This projector model is not supported.</string>
+    <string name="chk_revision">This projector with this XGIMI firmware is not supported yet.</string>
+    <string name="chk_product">The XGIMI firmware on this projector belongs to another model. Please restore its own XGIMI firmware first.</string>
+    <string name="chk_config">The XGIMI firmware on this projector belongs to another model. Please restore its own XGIMI firmware first.</string>
+    <string name="chk_switch">Installing is turned off in this version of Lumen OS.</string>
+    <string name="chk_dsu">Lumen OS is not running as Lumen OS Live.</string>
+    <string name="chk_image">This Lumen OS is made for another projector.</string>
+    <string name="chk_orange">This projector is locked. Lumen OS cannot be installed on it.</string>
+    <string name="chk_ab">The memory of this projector is not laid out the way Lumen OS needs.</string>
+    <string name="chk_misc">The XGIMI system did not finish its last start properly. Start the XGIMI system once, then try again.</string>
+    <string name="chk_ota">The XGIMI system is still finishing its update. Restart the projector, it goes back to the XGIMI system. Leave it switched on for about 20 minutes. Then open the Lumen OS Live app, choose “Start Lumen OS Live again” and install Lumen OS.</string>
+    <string name="chk_leftover">An earlier XGIMI update left its own working files in the projector\'s memory. Lumen OS normally clears them by itself during the install, but on this projector something about them is unusual, so Lumen OS leaves them alone. Restoring the XGIMI system with the recovery USB stick removes them. Right after that, start Lumen OS Live again and install Lumen OS. How to make the stick is in the guide on the project page.</string>
+    <string name="chk_super">The projector\'s memory is laid out in a way Lumen OS does not know yet. Nothing was changed. Send a problem report right now, so we can see how it is laid out: All settings, General, Send a problem report.</string>
+    <string name="chk_super_room">Lumen OS does not fit into the free part of the projector\'s memory. Something else takes the place. Nothing was changed. Send a problem report right now, so we can see what takes it: All settings, General, Send a problem report.</string>
+    <string name="chk_stock">The XGIMI system was not found where it should be.</string>
+    <string name="chk_source">The running Lumen OS could not be read.</string>
+    <string name="chk_slots">The projector\'s own firmware is not the same in both places. Lumen OS does not touch it.</string>
+    <string name="chk_channel">This version of Lumen OS cannot be installed on this projector. Please use the newest Lumen OS for this model.</string>
+    <string name="chk_vbmeta">The start settings of the XGIMI system could not be read.</string>
+    <string name="chk_blobs">Some sound and video files of this projector were not found.</string>
+    <string name="chk_hal">The projector did not answer the way Lumen OS needs.</string>
+    <string name="chk_eye">Please turn on eye protection first. Press the gear key, choose Eye protection and press OK. Any mode will do.</string>
+    <string name="chk_internal">Something unexpected happened during the check.</string>
+    <string name="chk_other">The check found a problem.</string>
+    <string name="chk_google">Google services could not be prepared.</string>
+    <string name="chk_google_missing">Google services are not downloaded yet.</string>
+    <string name="chk_google_bad">The Google services download is damaged. Please download it again.</string>
+    <string name="chk_google_channel">This version of Lumen OS cannot keep Google services after updates.</string>
+
+    <!-- confirm and install -->
+    <string name="btn_install">Install</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_close">Close</string>
+    <string name="confirm_title">Erase everything and install?</string>
+    <string name="confirm_body">At the next start the projector erases everything on it. Apps, accounts, settings and files are removed. Then Lumen OS starts. Your XGIMI system stays in its own place. Keep the projector plugged in and do not switch it off. Keep the XGIMI recovery USB stick for this model nearby.</string>
+    <string name="confirm_yes">Erase and install</string>
+    <string name="installing">Installing Lumen OS</string>
+    <string name="installing_body">Please do not switch the projector off. This takes about 10 minutes.</string>
+    <string name="step_check">Checking once more</string>
+    <string name="step_verify">Checking Lumen OS</string>
+    <string name="step_unbootable">Getting the free space ready</string>
+    <string name="step_backup">Saving a safety copy</string>
+    <string name="step_slots">Copying the projector\'s own firmware</string>
+    <string name="step_vbmeta">Allowing Lumen OS to start</string>
+    <string name="step_system">Writing Lumen OS</string>
+    <string name="step_blobs">Copying the sound and video files of this projector</string>
+    <string name="step_google">Adding Google services</string>
+    <string name="step_table">Saving where Lumen OS lives</string>
+    <string name="step_wipe">Preparing a clean start</string>
+    <string name="step_activate">Choosing Lumen OS for the next start</string>
+    <string name="step_dsu">Removing Lumen OS Live</string>
+    <string name="done_title">Lumen OS is installed</string>
+    <string name="done_body">Press Restart. The projector clears its memory once, which takes a few minutes. Then Lumen OS starts with its setup. If Lumen OS does not start, the projector goes back to the XGIMI system by itself after a few tries. If the picture stays dark for more than 15 minutes, unplug the projector, plug it in again and switch it on with a short press.</string>
+    <string name="btn_restart">Restart</string>
+    <string name="failed_title">Installing stopped</string>
+    <string name="failed_safe">Your XGIMI system has not changed and starts as usual. You can try again.</string>
+    <string name="failed_unsafe">Something went wrong after the switch to Lumen OS. Please do not restart yet. Take a photo of this screen with the help code and ask for help. The XGIMI recovery USB stick for this model can bring the XGIMI system back.</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_unknown">unknown</string>
+    <string name="about_device_title">This projector</string>
+    <string name="about_version">Lumen OS %1$s</string>
+    <string name="about_device">Projector: %1$s (%2$s)</string>
+    <string name="about_stock">XGIMI firmware: %1$s</string>
+    <string name="about_what_title">What happens</string>
+    <string name="about_what_1">Lumen OS is written next to your XGIMI system. The XGIMI system itself is not changed.</string>
+    <string name="about_what_2">Everything on the projector is erased once. Apps, accounts, settings and files are removed.</string>
+    <string name="about_what_3">If Lumen OS cannot start, the projector goes back to the XGIMI system by itself.</string>
+    <string name="about_back_title">How to go back</string>
+    <string name="about_back_1">In Lumen OS Live just restart the projector. It goes back to the XGIMI system.</string>
+    <string name="about_back_2">The XGIMI recovery USB stick for this model brings the XGIMI system back. The guide on the project page shows how.</string>
+    <string name="about_lic_title">Licenses</string>
+    <string name="about_lic_lumen">Lumen OS and this app: PolyForm Noncommercial License 1.0.0.</string>
+    <string name="about_lic_aosp">Android (AOSP) and LineageOS: Apache License 2.0 and other open source licenses.</string>
+    <string name="about_lic_google">Google services come from the MindTheGapps project. They belong to Google and follow Google\'s own terms.</string>
+    <string name="about_project_title">Project page</string>
+    <string name="about_project_1">github.com/Project-Lumen-OS/lumen-os</string>
+    <string name="about_project_2">News and help: t.me/projector_lumenos</string>
+    <string name="stats_title">Send anonymous statistics</string>
+    <string name="stats_sub_on">The model, the Lumen OS version and a 4-character code made from the serial that cannot be turned back into it. Once, when you restart after the install.</string>
+    <string name="stats_sub_off">Nothing is sent, also after the install. You can change this here before installing.</string>
+</resources>

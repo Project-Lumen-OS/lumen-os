@@ -90,7 +90,7 @@ MUTANTS = [
      'if (contains(allowed, first)) return first;'),
     ('flip to a foreign version', L, 'if (second != current && contains(allowed, second)) return second;',
      'if (second != current) return second;'),
-    # signal reads only without a stable picture (LR-5WQ7M9, stock xhplayer)
+    # signal reads only without a stable picture (a user report, stock xhplayer)
     ('reads during a stable picture', L, 'return !stable(known);', 'return true;'),
     ('no read after a lost picture', L, 'return !stable(known);', 'return known == UNKNOWN;'),
     ('another event type counts as a signal report', L, 'if (type != EVENT_SIGNAL || msg == null) return known;',
@@ -189,7 +189,7 @@ MUTANTS = [
      's != null && s.plausible(), true);'),
     ('no picture counted as a refusal', GP, '"session".equals(o.refusedKind) || "signal".equals(o.refusedKind)) {',
      '"session".equals(o.refusedKind)) {'),
-    ('Z9X signal status of another code', 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java',
+    ('Z9X signal status of another code', 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java',
      '.put(GET_SIGNAL_STATUS, HalCodes.GMPF_GET_SIGNAL_STATUS)', '.put(GET_SIGNAL_STATUS, HalCodes.GMPF_GET_HDMI_INFO)'),
     ('HB signal status of another call', 'vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java',
      '.put(GET_SIGNAL_STATUS, GmpfCall.GET_SIGNAL_STATUS)', '.put(GET_SIGNAL_STATUS, GmpfCall.GET_HDMI_INFO)'),
@@ -206,7 +206,7 @@ MUTANTS = [
     ('the picture mode event gets a hop', K, 'return type == EVENT_SIGNAL || type == EVENT_HOT_PLUG || type == EVENT_OFF;',
      'return true;'),
     ('the events never reach the keys', A, 'lane.post(() -> HdmiAudioKeys.onTvEvent(type, msg, sSource, OUT));', ''),
-    # HdmiAudio: the keys at the event, on their own thread (report LR-5WQ7M9), HdmiAudioReplayTest
+    # HdmiAudio: the keys at the event, on their own thread (a user report), HdmiAudioReplayTest
     ('every key waits for an input source read', A, 'lane.post(() -> HdmiAudioKeys.onTvEvent(type, msg, sSource, OUT));',
      'lane.post(() -> { try { sSource.current(); } catch (Exception e) { } '
      'HdmiAudioKeys.onTvEvent(type, msg, sSource, OUT); });'),
@@ -275,7 +275,7 @@ MUTANTS = [
     ('inactive: asleep counts', IS, 'if (!on || !awake) {', 'if (!on) {'),
     ('inactive: the switch ignored', IS, 'if (!on || !awake) {', 'if (!awake) {'),
     ('inactive: sleeps on every read after', IS, '        target = -1;\n        return true;', '        return true;'),
-    # the app's side of the image's EDID bridge (EdidBridgeTest, LR-DSYG5C): never asked on the main thread or without
+    # the app's side of the image's EDID bridge (EdidBridgeTest, a user report): never asked on the main thread or without
     # the bridge, given up early when init never started it, the full wait only for a started bridge
     ('bridge: asked on the main thread', EB, 'if (Looper.myLooper() == Looper.getMainLooper()) {', 'if (false) {'),
     ('bridge: asked without the bridge', EB, 'if (present()) return true;', 'if (true) return true;'),
@@ -293,7 +293,7 @@ MUTANTS = [
 
 COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar', 'apps/core/lumen-testkit/javac_cache.sh'] + [
     '%s.layers' % r for r in (
-        'devices/g0082/app/LumenProjector', 'devices/g0130/app/LumenProjector', 'vendors/xgimi/platforms/mt9681/app/LumenProjector',
+        'devices/g0082/app/LumenProjector', 'vendors/xgimi/lines/hb/app/LumenProjector', 'vendors/xgimi/platforms/mt9681/app/LumenProjector',
     )]
 
 

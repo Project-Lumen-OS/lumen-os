@@ -93,6 +93,70 @@ public final class EdidBridge {
         return file(RC).isFile();
     }
 
+    // ---- the Dolby Vision target files (the bridge's dv* verbs, Lumen Core dv_black): ONE RAM layer over the vendor's
+    // DV user files, made by the first dvOpen and never taken away before a restart (lumen_edid.sh says why)
+
+    static final String DV = DIR + "/dv", DV_STOCK = DV + "/stock", DV_TOP = DV + "/top", DV_NEW = DV + "/new";
+    static final int DV_MAX_BYTES = 8192;
+
+    /** The unit's Dolby Vision user files as the vendor partition holds them (name to bytes); empty when none. */
+    public static synchronized Map<String, byte[]> dvStock() throws Exception {
+        return ask("dvstock") == null ? new TreeMap<>() : read(DV_STOCK);
+    }
+
+    /** The layer up and writable (made the first time); the number of files under it, -1 when refused or failed. */
+    public static synchronized int dvOpen() {
+        return count(ask("dvopen"));
+    }
+
+    /** What every layered file holds now (name to bytes); empty when there is no layer. */
+    public static synchronized Map<String, byte[]> dvTop() throws Exception {
+        return ask("dvsnap") == null ? new TreeMap<>() : read(DV_TOP);
+    }
+
+    /** These bytes into the layer, then the layer read-only; true when the bridge took every file. */
+    public static synchronized boolean dvSeal(Map<String, byte[]> files) throws Exception {
+        if (!usable("dvseal")) return false;
+        File dir = file(DV_NEW);
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        for (Map.Entry<String, byte[]> e : new LinkedHashMap<>(files).entrySet()) {
+            try (FileOutputStream o = new FileOutputStream(new File(dir, e.getKey()))) {
+                o.write(e.getValue());
+                o.getFD().sync();
+            }
+        }
+        return ask("dvseal") != null;
+    }
+
+    /** The layer now: "N ro|rw" files under it ("0": none); null when the bridge has no dv verbs or did not answer. */
+    public static synchronized String dvState() {
+        String r = ask("dvstate");
+        return r == null ? null : r.substring(OK.length()).trim();
+    }
+
+    private static Map<String, byte[]> read(String path) throws Exception {
+        Map<String, byte[]> out = new TreeMap<>();
+        File[] fs = file(path).listFiles();
+        if (fs == null) return out;
+        for (File f : fs) {
+            if (!f.isFile() || f.length() > DV_MAX_BYTES) continue;
+            out.put(f.getName(), Files.readAllBytes(f.toPath()));
+        }
+        return out;
+    }
+
+    /** "ok 3" -> 3; -1 for no answer, a refusal or a failure. */
+    private static int count(String status) {
+        if (status == null) return -1;
+        String[] w = status.split(" ");
+        try {
+            return w.length > 1 ? Integer.parseInt(w[1]) : 0;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
     /** One request; the answer after the token ("ok ..."), null when refused, failed, not asked or no answer in time. */
     static String ask(String verb) {
         if (!usable(verb)) return null;

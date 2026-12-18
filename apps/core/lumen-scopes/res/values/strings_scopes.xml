@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts of the scope cards (lumen-scopes: Waveform, Vectorscope, Brightness meter), every language from
+     apps/i18n/langs (target scopes). Numbers, units and signal names are filled in by the code. -->
+<resources>
+    <string name="lumen_scopes_lines_ire">Lines: 0, 50 and 100 IRE</string>
+    <string name="lumen_scopes_lines_nits">Lines: %1$s nits</string>
+    <string name="lumen_scopes_measured">Measured: %1$d × %2$d copy of the frame capture</string>
+    <string name="lumen_scopes_secure">Protected video: nothing to measure</string>
+    <string name="lumen_scopes_no_video">No picture to measure</string>
+    <string name="lumen_scopes_targets">Targets: %1$s, 75 %% bars</string>
+    <string name="lumen_scopes_skin">Dotted line: skin tones</string>
+    <string name="lumen_scopes_input">Input: %1$s</string>
+    <string name="lumen_scopes_output">Output: %1$s</string>
+    <string name="lumen_scopes_frame">Frame max %1$s nits, APL %2$d %%</string>
+    <string name="lumen_scopes_light">Laser %1$d/1000</string>
+    <string name="lumen_scopes_light_dble_off">Laser %1$d/1000, DBLE off</string>
+    <string name="lumen_scopes_light_dble_on">Laser %1$d/1000, DBLE on</string>
+    <string name="lumen_scopes_light_dble_high">Laser %1$d/1000, DBLE on, high</string>
+    <string name="lumen_scopes_light_dble_low">Laser %1$d/1000, DBLE on, low</string>
+    <string name="lumen_scopes_hdr_meta">MaxCLL %1$d, MaxFALL %2$d nits</string>
+    <string name="lumen_scopes_range_full">full range</string>
+    <string name="lumen_scopes_range_limited">limited range</string>
+    <string name="lumen_scopes_bits">%1$d-bit</string>
+    <string name="lumen_scopes_scale_pq">Scale: PQ signal, an estimate</string>
+    <string name="lumen_scopes_scale_hlg">Scale: HLG signal, peak %1$d nits</string>
+    <string name="lumen_scopes_scale_sdr">Scale: gamma 2.4, peak %1$d nits</string>
+    <string name="lumen_scopes_scale_screen">Scale: light on screen, peak %1$d nits</string>
+    <string name="lumen_scopes_mark_dble">DBLE clip</string>
+    <string name="lumen_scopes_mark_max">Frame max</string>
+</resources>

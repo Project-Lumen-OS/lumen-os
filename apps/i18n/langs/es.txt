@@ -333,7 +333,9 @@ btn_check=Buscar actualizaciones
 row_auto=Actualizaciones automáticas
 auto_notify=Solo avisarme
 auto_download=Descargar automáticamente
+auto_install=Instalar automáticamente
 auto_hint=Las actualizaciones nunca se instalan sin tu permiso.
+auto_hint_install=Se instala solo con el proyector inactivo, nunca durante una película, música o una fuente HDMI. La nueva versión se inicia en el próximo reinicio.
 row_beta=Actualizaciones beta
 beta_on=Activadas
 beta_hint=Las versiones beta llegan antes, pero se prueban menos. Si las desactivas, tu versión se mantiene hasta que salga una versión normal más reciente.
@@ -414,6 +416,7 @@ lic_disclaimer=Lumen OS es un proyecto independiente y no está afiliado a XGIMI
 ch_updates=Actualizaciones del sistema
 n_available_body=Abre para descargar e instalar.
 n_ready_title=Reinicia para terminar la actualización
+n_auto_title=Instalando Lumen OS %1$s automáticamente
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s está en funcionamiento
@@ -752,6 +755,7 @@ lumen_color_optimization=Optimización del color
 lumen_color_range=Rango de color
 lumen_color_space=Espacio de color
 lumen_color_temp_1=Temp. color 1
+lumen_color_temp_2=Temp. color 2
 lumen_color_temperature=Temperatura de color
 lumen_compatible_hdmi_1_4=Compatible (HDMI 1.4)
 lumen_connect=Conectar
@@ -1278,8 +1282,8 @@ store_fact_signed=Lumen, verificada
 store_note_installed=La fila apareció justo después de instalar. Al quitar el módulo se van la fila y sus ajustes.
 store_note_available=Tras instalar, la fila aparece en esta página. Al quitar el módulo se van la fila y sus ajustes.
 store_next_row=La fila aparece en la página %1$s y funciona al momento.
-store_next_updates=El Store instala solo las versiones nuevas en su revisión diaria.
-store_next_remove=Puedes quitar el módulo en cualquier momento.
+store_next_updates=Las versiones nuevas esperan en Actualizaciones y solo se instalan cuando las confirmas.
+store_next_remove=Puedes quitarlo aquí en cualquier momento.
 store_step_of=paso %1$d de %2$d
 store_step_download=Descarga
 store_step_downloaded=Descargado %1$s
@@ -1297,3 +1301,54 @@ store_card_restart=Tras reiniciar
 video_tip_title=Ajustar la pantalla
 video_tip_desc=Indica el tamaño y la ganancia de tu pantalla para obtener la mejor imagen
 video_tip_action=Pulsa OK para ajustar la pantalla
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Líneas: 0, 50 y 100 IRE
+lumen_scopes_lines_nits=Líneas: %1$s nits
+lumen_scopes_measured=Medido: copia de %1$d × %2$d de la captura
+lumen_scopes_secure=Vídeo protegido: nada que medir
+lumen_scopes_no_video=No hay imagen que medir
+lumen_scopes_targets=Objetivos: %1$s, barras al 75 %%
+lumen_scopes_skin=Línea punteada: tonos de piel
+lumen_scopes_input=Entrada: %1$s
+lumen_scopes_output=Salida: %1$s
+lumen_scopes_frame=Máximo del fotograma %1$s nits, APL %2$d %%
+lumen_scopes_light=Láser %1$d/1000
+lumen_scopes_light_dble_off=Láser %1$d/1000, DBLE desactivado
+lumen_scopes_light_dble_on=Láser %1$d/1000, DBLE activado
+lumen_scopes_light_dble_high=Láser %1$d/1000, DBLE activado, alto
+lumen_scopes_light_dble_low=Láser %1$d/1000, DBLE activado, bajo
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d nits
+lumen_scopes_range_full=rango completo
+lumen_scopes_range_limited=rango limitado
+lumen_scopes_bits=%1$d bits
+lumen_scopes_scale_pq=Escala: señal PQ, estimación
+lumen_scopes_scale_hlg=Escala: señal HLG, pico %1$d nits
+lumen_scopes_scale_sdr=Escala: gamma 2.4, pico %1$d nits
+lumen_scopes_scale_screen=Escala: luz en pantalla, pico %1$d nits
+lumen_scopes_mark_dble=Recorte DBLE
+lumen_scopes_mark_max=Máximo del fotograma
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Forma de onda
+waveform_view_row=Vista de forma de onda
+waveform_luma=Luma
+waveform_parade=Parade RGB
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Vectorscopio
+vectorscope_targets_row=Objetivos del vectorscopio
+vectorscope_auto=Según la señal
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Medidor de brillo
+brightness_scale_row=Escala de brillo
+brightness_signal=Nits de la señal
+brightness_screen=Luz en pantalla
+brightness_peak_row=Pico de la pantalla, nits

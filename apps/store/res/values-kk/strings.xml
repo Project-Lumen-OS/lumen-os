@@ -63,8 +63,8 @@
     <string name="store_note_installed">Жол орнатудан кейін бірден пайда болды. Модульді жою жолды да, баптауларын да алып тастайды.</string>
     <string name="store_note_available">Орнатқаннан кейін жол осы бетте пайда болады. Модульді жою жолды да, баптауларын да алып тастайды.</string>
     <string name="store_next_row">Жол «%1$s» бетінде пайда болып, бірден жұмыс істейді.</string>
-    <string name="store_next_updates">Жаңа нұсқаларды Store күнделікті тексеруде өзі орнатады.</string>
-    <string name="store_next_remove">Модульді кез келген уақытта жоюға болады.</string>
+    <string name="store_next_updates">Жаңа нұсқалар Жаңартулар бөлімінде күтеді және тек сіз растағанда орнатылады.</string>
+    <string name="store_next_remove">Мұнда кез келген уақытта жоюға болады.</string>
     <string name="store_step_of">%1$d/%2$d қадам</string>
     <string name="store_step_download">Жүктеу</string>
     <string name="store_step_downloaded">Жүктелді: %1$s</string>

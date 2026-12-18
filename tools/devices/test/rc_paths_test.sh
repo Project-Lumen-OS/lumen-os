@@ -9,6 +9,9 @@
 #   2. replay: every plan that makes /system/etc/empty_dir, with that mkdir row taken out, names /system/etc/empty_dir
 #      (the shape of the shipped betas: red there, so the rule would have stopped them);
 #   3. a command under a property condition is left to the image's props, an unconditional one is not.
+#   4. the install for good carries the Google services add-on reader (build.py gapps_reader_missing): every plan
+#      that places lumen_dsu_install.sh places the reader's four files; replay: without the shared placement
+#      fragments the rule names all four missing files.
 #   bash tools/devices/test/rc_paths_test.sh
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -30,7 +33,8 @@ def ok(name, cond, detail=""):
 
 EMPTY = "/system/etc/empty_dir"
 devices = build.registry(G).load(G)
-plans = replayed = 0
+plans = replayed = greplayed = 0
+reader_fragments = {"gapps_addon_init.tsv", "gapps_addon_script.tsv", "gapps_addon_config.tsv"}
 for c in sorted(devices):
     if not recipe.layered.exists(os.path.join(G, "devices", c, "build.conf")):
         continue
@@ -60,7 +64,31 @@ for c in sorted(devices):
                 replayed += 1
                 ok("%s %s %s: without the empty_dir row the rule names it" % (c, vname, s),
                    any(EMPTY + "," in p for p in got), got)
+            lack = build.gapps_reader_missing(flat)
+            ok("%s %s %s: the install for good carries the Google add-on reader" % (c, vname, s), lack == [], lack)
+            if reader_fragments <= names.keys() and build.has_report_helper(flat, build.INSTALL_FOR_GOOD):
+                cut = {k: f for k, f in names.items() if k not in reader_fragments}  # these includes stay unexpanded
+                got = build.gapps_reader_missing(build.plan_steps(G, cut, v, steps))
+                greplayed += 1
+                ok("%s %s %s: without the add-on include the rule names its files" % (c, vname, s),
+                   got == sorted(build.GAPPS_READER), got)
 ok("plans checked (%d) and replayed (%d)" % (plans, replayed), plans >= 20 and replayed >= 10, (plans, replayed))
+ok("install-for-good plans replayed without the add-on include (%d)" % greplayed, greplayed >= 10, greplayed)
+
+# 4: the rule on its own rows: the reader's files at their paths, by place or install, only with the install for good
+S = "/out/root/system"
+dsu = [(1, "place", ["lumen_dsu_install.sh", S + "/etc/lumen/lumen_dsu_install.sh", "0755"])]
+reader = [(2, "place", ["lumen_gapps_addon.rc", S + "/etc/init/lumen_gapps_addon.rc", "0644"]),
+          (3, "place", ["lumen_gapps_addon.sh", S + "/etc/lumen/lumen_gapps_addon.sh", "0755"]),
+          (4, "install", ["0644", "gapps_allow.txt", S + "/etc/lumen/gapps_allow.txt"]),
+          (5, "place", ["lumen-gapps-addon-sysconfig.xml", S + "/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml"])]
+m = build.gapps_reader_missing
+ok("gapps: the install with the reader", m(dsu + reader) == [], m(dsu + reader))
+ok("gapps: no install, no rule", m(reader) == [] and m([]) == [], m(reader))
+ok("gapps: the install alone names the four files", m(dsu) == sorted(build.GAPPS_READER), m(dsu))
+ok("gapps: a reader file at another path is missing",
+   m(dsu + [(2, "place", ["lumen_gapps_addon.rc", S + "/etc/lumen/lumen_gapps_addon.rc"])] + reader[1:])
+   == ["lumen_gapps_addon.rc"])
 
 # 3: the property condition, on a scratch rc staged under a name of its own
 rc = os.path.join(W, "cond.rc")

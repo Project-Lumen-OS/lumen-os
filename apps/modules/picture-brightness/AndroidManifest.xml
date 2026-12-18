@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Brightness meter (org.lumen.module.picturebrightness, apps/modules/picture-brightness): a dashboard of the picture's
+  light as a Lumen Store module, free: the input signal and its format, the picture on the chip, the frame's histogram
+  on a log nits axis (0.1 to 10000) with the clip point of the projector's dynamic black and the frame's brightest
+  level, the laser level and the dynamic black state. Its rows on the Picture page (assets/lumen_module/rows.tsv):
+  Brightness meter switches it (off by default, may go on the quick menu or a remote key), Brightness scale reads the
+  codes as the signal's nits or as the light on screen, Screen peak is the user's peak in nits. While it is on and
+  Android is awake Lumen Core binds this module's service, which reads Core's analysis feed, the signal, the user's light
+  and the dynamic black switch (reads only) and hands Core's overlay host a card (Core API level 9, lumen-scopes). Core owns
+  the capture, the window, the pace and the kill switch; the module writes no picture, light or DBLE setting.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.picturebrightness"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/brightness_row"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the row is on -->
+        <service
+            android:name=".BrightnessService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

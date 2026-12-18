@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Regenerate the HB (goat_elegant) reference tables in ../ from a stock dump.
-# Run on the Mac from anywhere. Reads the dump on xgimi-ryzen (read-only, REGEN_HOST picks another host), never
+# Run on the Mac from anywhere. Reads the dump on build-host (read-only, REGEN_HOST picks another host), never
 # touches a device.
 #   gen/regen.sh            all tables from the G0130 V6.16.24 dump (aidl_codes.tsv, name_map.tsv, banned.tsv)
 #   gen/regen.sh v61712     only aidl_codes_v61712.tsv, the code table of the V6.17.12 vendor (G0148 V6.17.12 dump,
@@ -14,7 +14,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$(dirname "$HERE")"
 GSI="$(cd "$OUT/../../.." && pwd)"
-SRV=${REGEN_HOST:-xgimi-ryzen}
+SRV=${REGEN_HOST:-build-host}
 TMP=/tmp/hb_research_regen
 FW=${1:-v61624}
 case "$FW" in

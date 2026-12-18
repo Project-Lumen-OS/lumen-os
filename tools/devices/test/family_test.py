@@ -14,6 +14,7 @@
 Exit 0 green, 1 red.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -108,9 +109,17 @@ import devices as registry  # noqa: E402
 for c, p, vals, problems in registry.model_folders(G):
     if not problems:
         members.setdefault(vals["line"], []).append((c, p))
+        # and of the line's build file: the model code ships on the image that the line's recipe builds
+        b = vals["line"][:-len("device.conf")] + "build.conf"
+        if vals["line"].endswith(".device.conf") and layered.exists(os.path.join(G, b)):
+            members.setdefault(b, []).append((c, p))
 for fam, ms in sorted(members.items()):
+    # a HAL code table folder (vendors/<v>/hal-tables/<t>) holds the generated classes of one vendor library, which a
+    # model folder may not hold (tools/arch/layers.py L3: devices/ is data only): it serves the models of that library,
+    # one or more
     if len(ms) < 2:
-        ok("%s serves one model only (%s): fold it into the model file" % (fam, ms[0][0]), False)
+        if not re.match(r"vendors/[^/]+/hal-tables/", fam):
+            ok("%s serves one model only (%s): fold it into the model file" % (fam, ms[0][0]), False)
         continue
     own = []
     for c, p in ms:

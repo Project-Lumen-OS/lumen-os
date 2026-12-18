@@ -1,0 +1,13 @@
+# vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
+# key=value files)
+extends = 'vendors/xgimi/lines/rs20'
+
+[device]
+# The Z9X-family firmwares whose vendor HAL library numbers IGmpf2 with 352 methods (vendor/lib64/xgimi.hardware.gmpf@1.0.so
+# sha256 635b586c08c7, the T10 line v1.6.3, devices/g0070/stock.tsv gmpf_lib64): one HIDL code table
+# derived by method name (hal/codes.from) and one generated menu layer of the rows that HAL cannot serve. IGmpf is the
+# Z9X interface method for method (702 methods, every code equal); IGmpf2 has 352 methods (the Z9X 333): the zoom limit
+# position (GetCurrentZoomLimitStep / SetOpticalZoomLimitStep), SetBrightnessBoostForTest and the multi-point keystone
+# calls are absent, so the shared Gmpf2Client has no zoom limit position here (Gmpf2Client.hasZoomLimit). One model runs
+# this library in Lumen today (the T10 G0070; the package also carries G0069 G0071 G0096 G0128 H0046): the generated
+# classes cannot live in its devices/ folder (tools/arch/layers.py L3), so the table keeps its own folder.

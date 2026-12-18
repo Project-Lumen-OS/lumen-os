@@ -21,7 +21,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * The door of Lumen Core (CoreProtocol): a provider call carries the operation and its arguments, CoreCalls answers.
  * Exported under CoreProtocol.PERMISSION (signature|knownSigner) in each projector manifest; Android does not check a
  * provider's permission for call(), so every call checks it here, and the caller's signer again (CoreGuard). No query,
- * insert, update or delete: those answer nothing. Binder threads; the menu engine hops to its main thread itself.
+ * insert, update or delete: those answer nothing. Binder threads: Core gets the menu engine on the main thread
+ * (CoreHolder.engine, MenuThread) and the engine hops there for each device call itself.
  */
 public final class LumenCoreProvider extends ContentProvider {
     private static final String TAG = "LumenCore";

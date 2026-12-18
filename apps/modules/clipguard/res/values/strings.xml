@@ -19,4 +19,7 @@
     <string name="clipguard_hold">DBLE off right after a cut to a bright scene</string>
     <string name="clipguard_hold_frames">For frames</string>
     <string name="clipguard_scene_help">FenceMan\'s rules from his home theater PC. The projector sees a cut only once it is on screen (looking ahead would add input lag), so DBLE goes off a frame or two after the cut: the first frame may still clip, the slow climb after it no longer does.</string>
+    <string name="clipguard_switch">Turn on ClipGuard</string>
+    <string name="clipguard_needs">Starts with FenceMan\'s highlight rule and his values. It needs DBLE on in the picture settings; while Dynamic laser runs, it holds DBLE and ClipGuard waits.</string>
+    <string name="clipguard_advanced">Rules and values</string>
 </resources>

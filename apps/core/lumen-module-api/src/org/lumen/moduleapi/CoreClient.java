@@ -65,6 +65,7 @@ public final class CoreClient {
             else if (v instanceof Long) b.putLong(k, (Long) v);
             else if (v instanceof String[]) b.putStringArray(k, (String[]) v);
             else if (v instanceof int[]) b.putIntArray(k, (int[]) v);
+            else if (v instanceof byte[]) b.putByteArray(k, (byte[]) v);       // level 9: a card's image
             else if (v instanceof android.os.IBinder) b.putBinder(k, (android.os.IBinder) v);
         }
         return b;

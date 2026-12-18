@@ -8,27 +8,32 @@ FormatWatch	due	66	24	changed conditional boundary	the gap rule never decides: a
 FormatWatch	due	66	28	Replaced long subtraction with addition	as above: the gap test can only return 0 where the settle or period test already returns 0
 FormatWatch	due	66	31	changed conditional boundary	as above (t - askedAt == GAP_MS also fails the settle and period tests)
 FormatWatch	due	68	44	changed conditional boundary	readFor == null with askedAt == 0 cannot happen while asking == 0: every answer sets readFor to the non-null key it was asked for, reset() sets askedAt to -1
-HdmiRxInfo	sameSize	106	4	changed conditional boundary	w == 0 then fails width == w (width > 0) and width * 2 == w: false either way
-HdmiRxInfo	sameSize	106	6	changed conditional boundary	h == 0 then fails height == h and height * 2 == h (height > 0): false either way
-HdmiRxInfo	sameSize	106	9	changed conditional boundary	width == 0 then fails width == w and width * 2 == w (w > 0): false either way
-HdmiRxInfo	sameSize	106	12	changed conditional boundary	height == 0 then fails height == h and height * 2 == h (h > 0): false either way
-HdmiRxInfo	decode	264	165	changed conditional boundary	GC byte 1 == 0 gives gcDepth(0) == 0, the depth stays 0 either way
-HdmiRxInfo	colorimetry	329	23	changed conditional boundary	decode never has height 0: the block is active (VDE > 0) or the port section size is above 1
-HdmiRxInfo	hdmiVic	360	11	changed conditional boundary	VS byte 5 == 0 cannot make OUI 000C03 (low byte 03): false either way
-HdmiRxInfo	hdmiVic	360	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
-HdmiRxInfo	hdmiVic	360	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
+HdmiRxInfo	sameSize	127	4	changed conditional boundary	w == 0 then fails width == w (width > 0) and width * 2 == w: false either way
+HdmiRxInfo	sameSize	127	6	changed conditional boundary	h == 0 then fails height == h and height * 2 == h (height > 0): false either way
+HdmiRxInfo	sameSize	127	9	changed conditional boundary	width == 0 then fails width == w and width * 2 == w (w > 0): false either way
+HdmiRxInfo	sameSize	127	12	changed conditional boundary	height == 0 then fails height == h and height * 2 == h (h > 0): false either way
+HdmiRxInfo	decode	285	165	changed conditional boundary	GC byte 1 == 0 gives gcDepth(0) == 0, the depth stays 0 either way
+HdmiRxInfo	colorimetry	350	23	changed conditional boundary	decode never has height 0: the block is active (VDE > 0) or the port section size is above 1
+HdmiRxInfo	hdmiVic	381	11	changed conditional boundary	VS byte 5 == 0 cannot make OUI 000C03 (low byte 03): false either way
+HdmiRxInfo	hdmiVic	381	15	changed conditional boundary	VS byte 6 == 0 cannot make OUI 000C03 (middle byte 0C): false either way
+HdmiRxInfo	hdmiVic	381	23	changed conditional boundary	VS byte 8 == 0 is HDMI_Video_Format 0, not the extended resolution format 1: false either way
 InfoFrames	drmFields	98	14	changed conditional boundary	PB1 == 7 already fails (PB1 & 7) > EOTF_MAX (7 > 3)
 Judder	of	31	4	changed conditional boundary	a source rate of 0 gives milli(0) == 0, so sLo <= 0 returns UNKNOWN on the next line
 Judder	of	37	89	Replaced long multiplication with division	k <= cHi / sLo (the loop bound, sLo > 0) already means k * sLo <= cHi; k / sLo <= cHi is true as well
+LocalVideo	playback	53	18	removed call to org/lumen/signal/LocalVideo::drop	null playback sets playing false: value() returns 0, pending() returns false, and read() can only update lastAsked, not use candidate, agree or shown. The first non-null playback still drops all three before any later call can use them
+LocalVideo	value	94	15	changed conditional boundary	only shown == 0 reaches the extra age check; whether it is fresh or expired, the result is 0 and the check has no side effects
+LocalVideo	reset	105	19	removed call to org/lumen/signal/LocalVideo::drop	reset still clears lastAsked and sets playing false, so read() cannot use the retained state and value()/pending() report 0/false. A later non-null playback starts a new run and drops candidate, agree and shown before any read or display can use them
 OkHold	shown	64	35	replaced return value with null for org/lumen/signal/OkHold::shown	unreachable: every visible PanelMode other than DETAIL is a card (POPUP, COMPACT)
 SignalBudget	due	46	13	replaced return value with Collections.emptyList for org/lumen/signal/SignalBudget::due	an empty list either way; the only caller (SignalPanel) only reads it
 SignalFormat	milli	41	4	changed conditional boundary	centi 0 gives n 0, below NTSC_MIN: centi * 10 == 0 either way
 SignalFormat	milli	43	29	Replaced integer modulus with multiplication	no multiple of 100 Hz/100 between 20 and 300 Hz lies within 1 of n * 100000 / 1001 (0.0999 * m < 1 needs m < 10): the % 100 test never decides
 SignalFormat	milli	43	43	changed conditional boundary	centi - n * 100000.0 / 1001 is never exactly 1.0 for n in 20..300 (checked for every centi 1..60000)
-SignalFormat	aspectOf	77	4	changed conditional boundary	w == 0 gives r == 0 (or NaN rounded to 0 when h == 0 too): no RATIOS row, null either way
-SignalFormat	aspectOf	77	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
-SignalFormat	hdrKey	104	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
+SignalFormat	rate	54	4	changed conditional boundary	only centi == 0 takes the other branch: milli(0) is 0 and rateMilli(0, dec) is empty for every separator, so both branches return the empty string
+SignalFormat	aspectOf	81	4	changed conditional boundary	w == 0 gives r == 0 (or NaN rounded to 0 when h == 0 too): no RATIOS row, null either way
+SignalFormat	aspectOf	81	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
+SignalFormat	hdrKey	108	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
 SignalItems	parse	19	11	replaced return value with Collections.emptySet for org/lumen/signal/SignalItems::parse	an empty set either way; the only caller (SignalItems.shown via SignalPanel) only reads it
+SignalValues	tick	159	14	changed conditional boundary	only panelRaw == 0 reaches the extra age check; fresh assigns panelRaw (0), expired assigns 0, and the check does not change any fields
 SteadyRate	nominal	34	4	changed conditional boundary	centi 0: the nearest table rate is 2397 at distance 2397, 2397 * 200 > 2397, so 0 either way
 SteadyRate	narrowed	51	4	changed conditional boundary	centi 0: m == 0 and half == 50 (the only caller, X50SignalReader, passes STEP_TENTH_HZ), every table rate is at least 23976 >= m + half, near stays 0: centi (0) either way (checked for every input read 0 to 300.0 Hz in 0.1 Hz steps against every chip read 0 to 240 Hz)
 SteadyRate	narrowed	51	6	changed conditional boundary	step 0 gives half == 0: r < m or r >= m holds for every table rate, near stays 0: centi either way

@@ -11,7 +11,7 @@ import java.util.List;
  * automatic reports). Since a report carries the kept starts they hold folders too (boots/start-N/..., BootLogs), and
  * a folder is deleted only when it is empty: the old flat delete left boots/ behind, so the work folder stayed, the
  * next {@code mkdirs()} of the same name answered false and the report failed before it began ("report failed
- * (COLLECT): no dir .../report/run1" on the first report of every app start, LR-91FGEB and LR-M83W76; report_auto
+ * (COLLECT): no dir .../report/run1" on the first report of every app start, user reports; report_auto
  * never came back, so no automatic report left a unit after its first one with the kept starts). Plain Java.
  */
 final class ReportDirs {

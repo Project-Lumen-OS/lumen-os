@@ -1,4 +1,4 @@
-z9x-0101: pk_to_base64 with EVP_EncodeBlock (BoringSSL has no BIO_f_base64 in libcrypto)
+pk_to_base64 with EVP_EncodeBlock (BoringSSL has no BIO_f_base64 in libcrypto)
 
 Our own patch against FDH2/UxPlay master 3dbf7ce (paths relative to UxPlay/lib).
 Applied by jni/build_native.sh inside a copy of UxPlay/lib with patch -p1 --fuzz=0.

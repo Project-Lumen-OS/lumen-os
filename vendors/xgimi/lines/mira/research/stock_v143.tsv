@@ -1,0 +1,42 @@
+# The firmware facts of MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) v1.4.3 behind the line's data,
+# read from the official FULL OTA of folder MTK9681_OSCAR_1.4.3_20260825-142412 of the bollywoodproguonei project
+# (https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.4.3_20260825-142412/,
+# XGIMI_HORSEPOPULAR_XR06G.bin = XR03G.bin, plain ETag 48837c13b8eb22875c9d4a69b512c1d8, and XR03F.bin of the same size;
+# the XR06G, XR03G and XR03F FULL zips are the same bytes, sha256 922cfcf4...), unpacked on build-host
+# ~/devices/g0110_mt9681/fw_v1.4.3/new (unpack.sh + codes.sh), and from two Lumen Installer dumps of a G0110 on it
+# (user reports, 2026-11-27: getprop and the kernel banner). The next build of the v1.3.1 branch.
+# Against v1.3.1 every input of the trial image is the same: the gmpf interface hash and its 1164 codes
+# (aidl_codes_v131.tsv byte-equal), the gmpf libraries and middle jar, the settings app, framework-res, vcontrol, the
+# remote list and key layout, the power HAL, fstab, first stage writer, the blobs sources of image/mira_blobs_allow.txt,
+# the model props, feature.xml and xgimipq.db of the three models; the kernel keeps the v1.3.1 release and banner (another
+# Image of the same build: its Module.symvers, IKCONFIG and ramdisk module are byte-equal). What differs are vendor
+# internals (libxgimi.so, the first stage file, PMU firmware, Mali, MDLA and local dimming modules, the factory service,
+# three oscar factory json), services.jar, the BT APEX and the DLP files of G0109 / G0110 and the shared G0000 folder.
+# The model rows stay in devices/<codename>/research/stock_v131.tsv (the same trees and files on both firmwares);
+# tools/devices/test/stock_facts_gmpf.py holds the data against these lines. Columns (tab separated): kind, key, value,
+# evidence.
+fact	fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.4.3:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
+fact	unit_fingerprint	XGIMI/Product_bollywoodpro/horse_popular:14/UQ1A.240105.004.A1/v1.4.3:user/test-keys	getprop ro.build.fingerprint (reports LR-UZRES4, LR-UAPTEF)
+fact	build_utc	1787640095	post-timestamp = getprop ro.build.date.utc of the unit (Tue Aug 25 14:41:35 CST 2026)
+fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi08251439:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint = getprop
+fact	branch	[origin/MTK9681_BollywoodGN_Release_MP_20260417]	vendor/build.prop ro.vendor.xgimi.buildbrach = getprop (the v1.3.1 branch)
+fact	zip	XGIMI_HORSEPOPULAR_XR06G_FULL_V1.4.3.zip 1777208730 md5 0ddc0e43c0f37e1700da02dbf93d1f48	the official FULL OTA (md5 = its plain ETag, checked after download, the ETag of XR03G_FULL_V1.4.3.zip too; sha256 922cfcf416c9ad4f6f235433fd4ca5b9be168c3026a9e4ec6f17483a2b45528e = XR03F_FULL_V1.4.3.zip)
+fact	boot_sha256	f5f8bc40b807edb319d1d4333d4c06c51a6bcbec8411516cbe200a61131514d1	boot.img of the FULL OTA (Linux 5.15.192-android14-11-gdf45e8a82082 of May 25, the v1.3.1 banner; /proc/version of the unit)
+fact	vendor_sha256	a51617f79f3e01df2b3dd52aa6b5898e8ebd2a8bb9cc3ef208574ca293e5eade	vendor.img of the FULL OTA
+fact	vbmeta_sha256	ce59c954ec5e524f25bc44d50a98103df351ff422f34b2581327082b45fce807	vbmeta.img of the FULL OTA
+fact	gmpf_hash	20a6fcc512dc6f26121c70204d9f90ea90988680	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (org.lumen.hal.GmpfHash MIRA, the v1.3.1 hash)
+fact	gmpf_methods	1164	codes.sh over the vendor gmpf library and system_ext/framework/com.xgimi.middle.jar: research/aidl_codes_v131.tsv byte-equal
+fact	framework_res_sha256	752b5a2055508a21cc471c9d6c3bd3a6a6efc2de3838c303a445f310faf31da4	system/framework/framework-res.apk (the v1.3.1 bytes; devices/_image/cec_stock.tsv G0109-v1.4.3)
+fact	newsettings	6.03.00.105 ad53cc9a142617a64894b1154812ff33d19b187bb0614054df84c5d72cddfaf6	system/priv-app/release_838_newsettings (the v1.3.1 APK)
+fact	vcontrol	v2.5.4.8 20500408	vendor/priv-app/vcontrol_release838 (the v1.3.1 APK, sha256 500503a8)
+fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (the v1.3.1 file, sha256 36f52f69)
+fact	kl_3840_sha256	3ba67e814863727b51ef6ce04c0cc99c60a0a20a3753a919443d14d304773e4d	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (the v1.3.1 file)
+fact	power_hal	befdb23d	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.3.1 file, devices/_image/resume_key.py)
+fact	blob_nativeui	c9755f628cea7c3b435ef1af3fadcb71f49df6c245568b5647fb2f0b5c2c5448	system/bin/nativeui (image/mira_blobs_allow.txt, the v1.3.1 file)
+fact	blob_gmpf_ndk	d3938119d84da9e880692daf463e904745aef6b39b5fa70d238f40e68c0e0d78	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/mira_blobs_allow.txt, the v1.3.1 file)
+fact	slot	_b	getprop ro.boot.slot_suffix of the unit, ro.boot.verifiedbootstate orange, bootloader 01.01.260825
+fact	group_oem	4613734400	payload dynamic_partition_metadata group_oem (system, vendor, product, system_ext), snapshots and lz4 VABC as v1.3.1
+fact	size_vendor	1460465664	vendor.img of the FULL OTA (8192 B more than v1.3.1: the build.conf budget keeps this one)
+fact	size_product	65830912	product.img of the FULL OTA (as v1.3.1)
+fact	size_system_ext	24207360	system_ext.img of the FULL OTA (as v1.3.1)

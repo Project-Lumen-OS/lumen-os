@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * GamePicture against a vendor that behaves as the X50 / TITAN 1.3.38 DispDispatchV4 (its TV library's
- * _setGameModeState and _setPictureMode): setGameModeState(0) puts the game picture (4) on screen and keeps the input's
- * own mode for later, a picture mode written in game mode loads that mode's own stored values (its motion compensation
- * and noise reduction) and is saved as the input's mode, setGameModeState(1) brings the input's mode back. Every value
- * is stored per picture mode and HDR type, as the vendor's window-input-mode-videotype key.
+ * GamePicture after the removed option Allow picture mode in game mode, against a vendor display library that stores
+ * every motion compensation and noise reduction level per picture mode and HDR type (its window-input-mode-videotype
+ * key, written by its game mode state and picture mode calls). A unit that
+ * had the option on keeps the user's own levels Lumen turned off under a pick in the app's store; they come back once
+ * the game mode reads off, only where the setting still reads off, and the store ends empty.
  */
 public final class GamePictureTest {
     private static int fails, checks;
@@ -24,35 +24,27 @@ public final class GamePictureTest {
         }
     }
 
-    static final int GAME = 4, CINEMA = 2, FMM = 25, SDR = 0, HDR10 = 1;
+    static final int CINEMA = 2, FMM = 25, SDR = 0, HDR10 = 1;
 
-    /** The vendor: game state, input mode, mode on screen, per key levels of MEMC and noise reduction. */
+    /** The vendor: game state, mode on screen, per key levels of MEMC and noise reduction. */
     static final class Model implements GamePicture.Vendor {
-        int state = 1, hdr = HDR10, input = CINEMA, mode = CINEMA;
-        boolean stuckMode, stuckLevel, gameOnly;
-        /** The MEMC level another option of the user keeps in game mode (the Original frame rate), -1 none. */
-        int keptMemc = -1;
+        int state = 1, hdr = HDR10, mode = CINEMA;
+        boolean stuckLevel;
         final Map<String, Integer> stored = new HashMap<>();
         String calls = "";
 
         Model() {
             for (int h = SDR; h <= HDR10; h++) {
-                store(CINEMA, h, "memc", 2);
-                store(CINEMA, h, "nr", 1);
+                store(CINEMA, h, "memc", 0);                // turned off under the old pick
+                store(CINEMA, h, "nr", 0);
                 store(FMM, h, "memc", 0);
                 store(FMM, h, "nr", 0);
-                store(GAME, h, "memc", 0);              // tbl_GamePicMode_Setting: memc 0, nr 0
-                store(GAME, h, "nr", 0);
             }
         }
 
         void store(int m, int h, String n, int v) { stored.put(m + "/" + h + "/" + n, v); }
 
         int level(String n) { return stored.get(mode + "/" + hdr + "/" + n); }
-
-        void gameOn() { state = 0; mode = GAME; }
-
-        void gameOff() { state = 1; mode = input; }
 
         final class Level implements GamePicture.Latency {
             final String name;
@@ -62,7 +54,6 @@ public final class GamePictureTest {
             @Override public String name() { return name; }
             @Override public int read() { calls += name + "? "; return level(name); }
             @Override public int off() { return 0; }
-            @Override public boolean kept(int v) { return name.equals("memc") && v == keptMemc; }
             @Override public boolean write(int v) {
                 calls += name + "(" + v + ") ";
                 if (!stuckLevel) store(mode, hdr, name, v);
@@ -77,13 +68,6 @@ public final class GamePictureTest {
         @Override public int[] prop() { calls += "148 "; return new int[] {state, 1, 0}; }
         @Override public int hdrType() { calls += "78 "; return hdr; }
         @Override public int mode() { calls += "34 "; return mode; }
-        @Override public boolean write(int m) {
-            calls += "33(" + m + ") ";
-            if (!stuckMode) { mode = m; input = m; }
-            return mode() == m;
-        }
-        @Override public boolean gamePicture(int m) { return m == GAME; }
-        @Override public boolean gameOnlyLowLatency() { return gameOnly; }
         @Override public List<GamePicture.Latency> latency() { return latency; }
     }
 
@@ -96,228 +80,173 @@ public final class GamePictureTest {
         @Override public java.util.Set<String> keys() { return new java.util.HashSet<>(v.keySet()); }
     }
 
-    private static String apply(Model m, Mem s, boolean option) {
+    private static String restore(Model m, Mem s) {
         try {
-            return GamePicture.apply(m, s, option);
+            return GamePicture.restore(m, s);
         } catch (Exception e) {
             throw new AssertionError(e);
         }
     }
 
-    private static String chose(Model m, Mem s, boolean option, int mode) {
-        try {
-            return GamePicture.chose(m, s, option, mode);
-        } catch (Exception e) {
-            throw new AssertionError(e);
-        }
+    /** A store as a unit with the old option on left it: a pick for HDR10 and Cinema's levels held. */
+    private static Mem old() {
+        Mem s = new Mem();
+        s.put("pick_" + HDR10, CINEMA);
+        s.put(GamePicture.heldKey(CINEMA, HDR10, "memc"), 2);
+        s.put(GamePicture.heldKey(CINEMA, HDR10, "nr"), 1);
+        return s;
     }
 
     public static void main(String[] a) {
-        // what the menu shows of a running game mode (FS Home Theater, TITAN Noir Max): the vendor's game picture
-        // without a pick, the game mode off in effect after a pick where the low latency lives only in that picture
-        ok("game mode off: as read", GamePicture.shown(false, true, true) == GamePicture.Shown.AS_READ
-                && GamePicture.shown(false, false, true) == GamePicture.Shown.AS_READ);
-        ok("game mode on, no pick: the vendor's game picture", GamePicture.shown(true, false, true) == GamePicture.Shown.GAME_PICTURE
-                && GamePicture.shown(true, false, false) == GamePicture.Shown.GAME_PICTURE);
-        ok("game mode on, a pick, low latency only in the game picture: game mode off in effect",
-                GamePicture.shown(true, true, true) == GamePicture.Shown.LOW_LATENCY_LEFT);
-        ok("game mode on, a pick, low latency kept under any mode: as read", GamePicture.shown(true, true, false) == GamePicture.Shown.AS_READ);
-        ok("the game picture token", "game".equals(GamePicture.GAME_TOKEN));
-        // option off (stock): nothing read, nothing kept, nothing written
-        Model m = new Model();
-        Mem s = new Mem();
-        m.gameOn();
-        ok("option off: the pick is not kept", chose(m, s, false, CINEMA).startsWith("kept") && s.v.isEmpty());
-        ok("option off: no call at all", m.calls.isEmpty());
-        ok("nothing picked: no call at a re-send moment", apply(m, s, true).startsWith("kept") && m.calls.isEmpty());
-        ok("nothing picked: the game picture leads", !GamePicture.leads(s, true));
-
-        // option on, game mode runs with HDR10: the user picks Cinema (the vendor loads its MEMC 2 and noise reduction 1)
-        m.write(CINEMA);
-        m.calls = "";
-        String r = chose(m, s, true, CINEMA);
-        ok("a pick in game is kept: " + r, r.startsWith("picked") && s.get(GamePicture.pickKey(HDR10)) == CINEMA);
-        ok("the pick reads the game state, then the HDR type: " + m.calls, m.calls.equals("148 78 "));
-        ok("a pick leads the game picture", GamePicture.leads(s, true) && !GamePicture.leads(s, false));
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("right after the pick the latency settings go off: " + r, r.startsWith("kept: mode " + CINEMA)
-                && m.level("memc") == 0 && m.level("nr") == 0);
-        ok("the user's own levels are held: " + s.v, s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 2
-                && s.get(GamePicture.heldKey(CINEMA, HDR10, "nr")) == 1);
-        ok("the calls: game state, HDR type, mode, then each level read and written: " + m.calls,
-                m.calls.equals("148 78 34 memc? memc(0) memc? nr? nr(0) nr? "));
-
-        // a later re-send while nothing moved: reads only, no write, the holds stay
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("nothing moved: no write: " + r + " " + m.calls, !m.calls.contains("(") && r.startsWith("kept: mode"));
-        ok("our own off is never held", s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 2);
-
-        // game mode ends: the vendor brings back the input's mode (the pick), Lumen gives the user's levels back
-        m.gameOff();
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("game off: the held levels come back: " + r, m.level("memc") == 2 && m.level("nr") == 1);
-        ok("game off: the holds are gone, the pick stays", s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == GamePicture.NONE
-                && s.get(GamePicture.pickKey(HDR10)) == CINEMA);
-        ok("game off: no picture mode write: " + m.calls, !m.calls.contains("33("));
-
-        // the next game mode start: the vendor's game picture, Lumen puts the pick back and the latency off again
-        m.gameOn();
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("next start: the pick comes back: " + r, r.startsWith("back to mode " + CINEMA) && m.mode == CINEMA);
-        ok("next start: MEMC and noise reduction off again", m.level("memc") == 0 && m.level("nr") == 0);
-
-        // an SDR game has no pick: the vendor's game picture stays (stock), the HDR10 pick is untouched
-        m.gameOff();
-        apply(m, s, true);
-        m.hdr = SDR;
-        m.gameOn();
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("SDR without a pick: stock: " + r, r.startsWith("kept: no pick") && m.mode == GAME && !m.calls.contains("("));
-        ok("SDR: the game picture leads", !GamePicture.leads(s, true, SDR) && GamePicture.leads(s, true, HDR10));
-        ok("option off: no pick leads", !GamePicture.leads(s, false, HDR10));
-
-        // the game picture picked in game is no pick (back to the vendor's game pictures)
-        r = chose(m, s, true, GAME);
-        ok("the game picture is no pick: " + r, s.get(GamePicture.pickKey(SDR)) == GamePicture.NONE);
-        // a game picture chosen in the game menu drops the pick of that HDR type
-        chose(m, s, true, FMM);
-        ok("FMM picked for SDR", s.get(GamePicture.pickKey(SDR)) == FMM);
-        GamePicture.drop(s, SDR);
-        ok("the game menu's game picture drops the pick", s.get(GamePicture.pickKey(SDR)) == GamePicture.NONE
-                && s.get(GamePicture.pickKey(HDR10)) == CINEMA);
-
-        // FMM: MEMC and noise reduction are already off, nothing is held or written
-        m.write(FMM);
-        chose(m, s, true, FMM);
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("already off: nothing written: " + r + " " + m.calls, !m.calls.contains("(")
-                && s.get(GamePicture.heldKey(FMM, SDR, "memc")) == GamePicture.NONE);
-
-        // a picture mode the vendor does not take: no latency write, the log says so
-        m.gameOff();
-        apply(m, s, true);
-        m.hdr = HDR10;
-        m.gameOn();
-        m.stuckMode = true;
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("the vendor refuses the pick: " + r, r.startsWith("could not set") && !m.calls.contains("memc"));
-        m.stuckMode = false;
-
-        // a level the vendor does not take: said in the log, the hold stays for the restore
-        apply(m, s, true);
-        m.store(CINEMA, HDR10, "memc", 3);              // the vendor reloaded the key (a new signal)
-        m.stuckLevel = true;
-        r = apply(m, s, true);
-        ok("a level that stays on is reported: " + r, r.contains("memc could not be turned off"));
-        ok("a level read on is the user's own: the hold follows it", s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 3);
-        m.stuckLevel = false;
-        apply(m, s, true);
-
-        // the user changed a held level himself before the restore: his value stays, the hold goes
-        m.gameOff();
-        m.store(CINEMA, HDR10, "memc", 1);
-        m.calls = "";
-        apply(m, s, true);
-        ok("a level moved since: no write back: " + m.calls, !m.calls.contains("memc(") && m.level("memc") == 1);
-        ok("its hold is gone", s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == GamePicture.NONE);
-
-        // the option goes off while game mode runs: the picks go, the holds stay until game mode ends
-        m.gameOn();
-        apply(m, s, true);                              // pick back, latency off, holds
-        ok("holds before the option goes off", s.get(GamePicture.heldKey(CINEMA, HDR10, "nr")) == 1);
-        m.calls = "";
-        r = apply(m, s, false);
-        ok("option off in game: kept, picks dropped: " + r, r.startsWith("kept: option off")
-                && s.get(GamePicture.pickKey(HDR10)) == GamePicture.NONE && !m.calls.contains("("));
-        m.gameOff();
-        r = apply(m, s, false);
-        ok("option off, game off: the holds still come back: " + r, m.level("nr") == 1 && s.v.isEmpty());
-
-        // a level another option keeps (Allow original frame rate in game mode: the Original frame, MEMC 5 here) stays
-        m = new Model();
-        s = new Mem();
-        m.store(CINEMA, HDR10, "memc", 5);
-        m.keptMemc = 5;
-        m.gameOn();
-        m.write(CINEMA);
-        chose(m, s, true, CINEMA);
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("a kept level stays on, noise reduction off: " + r, m.level("memc") == 5 && m.level("nr") == 0
-                && !m.calls.contains("memc(") && m.calls.contains("nr(0)"));
-        ok("a kept level is not held", s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == GamePicture.NONE
-                && s.get(GamePicture.heldKey(CINEMA, HDR10, "nr")) == 1);
-        m.keptMemc = -1;
-        m.calls = "";
-        r = apply(m, s, true);
-        ok("not kept any more: off like any level, held: " + r, m.level("memc") == 0
-                && s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 5);
-        ok("no Latency keeps a level by default", !new GamePicture.Latency() {
-            @Override public String name() { return "x"; }
-            @Override public int read() { return 1; }
-            @Override public int off() { return 0; }
-            @Override public boolean write(int level) { return true; }
-        }.kept(1));
-
-        // the stock texts of the reads
         ok("running: state 0 only", GamePicture.running(new int[] {0, 1, 0}) && !GamePicture.running(new int[] {1, 1, 0})
                 && !GamePicture.running(null) && !GamePicture.running(new int[0]));
-        ok("pick keys differ per HDR type", !GamePicture.pickKey(SDR).equals(GamePicture.pickKey(HDR10)));
-        ok("hold keys differ per mode, HDR type and setting", !GamePicture.heldKey(CINEMA, SDR, "nr").equals(GamePicture.heldKey(CINEMA, HDR10, "nr"))
-                && !GamePicture.heldKey(CINEMA, SDR, "nr").equals(GamePicture.heldKey(FMM, SDR, "nr"))
-                && !GamePicture.heldKey(CINEMA, SDR, "nr").equals(GamePicture.heldKey(CINEMA, SDR, "memc")));
+        ok("the game picture's token", "game".equals(GamePicture.GAME_TOKEN));
+        ok("the game picture is mode 4, nothing read is none", GamePicture.isGame(4) && !GamePicture.isGame(null)
+                && !GamePicture.isGame(1) && !GamePicture.isGame(10) && !GamePicture.isGame(51) && GamePicture.MODE == 4);
+        ok("a read of the game picture is named Game, any other keeps its token",
+                "game".equals(GamePicture.modeToken(4, null)) && "game".equals(GamePicture.modeToken(4, "custom_4"))
+                && "standard".equals(GamePicture.modeToken(1, "standard")) && GamePicture.modeToken(null, null) == null
+                && "custom_51".equals(GamePicture.modeToken(51, "custom_51")));
+        ok("hold keys differ per mode, HDR type and setting",
+                !GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(CINEMA, HDR10, "memc"))
+                && !GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(FMM, SDR, "memc"))
+                && !GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(CINEMA, SDR, "nr")));
+
+        // nothing held (every unit that never had the option on): no vendor call at all
+        Model m = new Model();
+        Mem s = new Mem();
+        String r = restore(m, s);
+        ok("nothing held: no call (" + r + ")", r.equals("kept: nothing held") && m.calls.isEmpty());
+
+        // only an old pick left: it goes, nothing is read
+        m = new Model();
+        s = new Mem();
+        s.put("pick_" + SDR, FMM);
+        r = restore(m, s);
+        ok("an old pick alone goes without a call (" + r + ")", s.keys().isEmpty() && m.calls.isEmpty());
+
+        // the game mode still runs: the held levels wait, the old pick goes
+        m = new Model();
+        m.state = 0;
+        s = old();
+        r = restore(m, s);
+        ok("game mode on: the held levels wait (" + r + ")", r.startsWith("kept: game mode on")
+                && s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 2 && s.get("pick_" + HDR10) == GamePicture.NONE
+                && !m.calls.contains("("));
+
+        // the game mode ended: Cinema's levels come back for HDR10, the holds go
+        m.state = 1;
+        m.calls = "";
+        r = restore(m, s);
+        ok("game mode off: the held levels back (" + r + ")", m.level("memc") == 2 && m.level("nr") == 1
+                && r.contains("memc back to 2") && r.contains("nr back to 1"));
+        ok("the holds are gone", s.keys().isEmpty());
+        m.calls = "";
+        ok("then nothing read again", restore(m, s).equals("kept: nothing held") && m.calls.isEmpty());
+
+        // a level the user moved since stays as the user set it; its hold goes too
+        m = new Model();
+        m.store(CINEMA, HDR10, "memc", 3);
+        s = old();
+        r = restore(m, s);
+        ok("a moved level stays (" + r + ")", m.level("memc") == 3 && r.contains("memc moved since") && m.level("nr") == 1
+                && s.keys().isEmpty());
+
+        // another mode on screen: its own holds only, the others' go (the vendor keeps them per mode)
+        m = new Model();
+        m.mode = FMM;
+        s = old();
+        r = restore(m, s);
+        ok("holds of another mode are not written there (" + r + ")", m.level("memc") == 0 && !m.calls.contains("(")
+                && r.equals("nothing held for mode " + FMM) && s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 2);
+
+        // a write the vendor does not take is said so and its hold goes anyway (no loop on every event)
+        m = new Model();
+        m.stuckLevel = true;
+        s = old();
+        r = restore(m, s);
+        ok("a refused write is told (" + r + ")", r.contains("memc could not be set back") && s.keys().isEmpty());
 
         // the app's store
         GamePicture.install(null);
-        ok("no store: nothing leads, nothing applies", !GamePicture.leads(true) && !GamePicture.busy());
-        Mem app = new Mem();
-        GamePicture.install(app);
-        ok("store installed", GamePicture.installed() && !GamePicture.busy());
-        app.put(GamePicture.pickKey(HDR10), CINEMA);
-        ok("a pick makes it busy", GamePicture.busy() && GamePicture.leads(true) && !GamePicture.leads(false));
-        GamePicture.install(null);
+        ok("no store: not busy, nothing restored", !GamePicture.busy());
+        try {
+            ok("no store: no call", GamePicture.restore(new Model()).equals("kept: no store"));
+            Mem app = new Mem();
+            GamePicture.install(app);
+            ok("an empty store is not busy", !GamePicture.busy());
+            app.put(GamePicture.heldKey(CINEMA, HDR10, "memc"), 2);
+            ok("a hold makes it busy", GamePicture.busy());
+            Model g = new Model();
+            ok("the app's store restores", GamePicture.restore(g).contains("memc back to 2") && !GamePicture.busy());
+        } catch (Exception e) {
+            ok("app store: " + e, false);
+        } finally {
+            GamePicture.install(null);
+        }
 
-        // B4 (TITAN Noir beta22, FS): a pick under the game mode costs the vendor's low latency processing where it
-        // lives only in the game picture; the user is told once per pick, never for a game picture or without the option
-        int[] told = {0};
-        GamePicture.notice(() -> told[0]++);
-        Model lag = new Model();
-        lag.gameOnly = true;
-        Mem ls = new Mem();
-        lag.gameOn();
-        lag.write(CINEMA);
-        r = chose(lag, ls, true, CINEMA);
-        ok("a pick where low latency is game picture only: told once: " + r, told[0] == 1 && r.startsWith("picked")
-                && r.contains("low latency"));
-        chose(lag, ls, true, GAME);
-        chose(lag, ls, false, CINEMA);
-        lag.gameOff();
-        chose(lag, ls, true, CINEMA);
-        ok("a game picture, the option off or the game mode off: not told", told[0] == 1);
-        Model plain = new Model();
-        plain.gameOn();
-        r = chose(plain, new Mem(), true, CINEMA);
-        ok("a family without that proof: picked, not told: " + r, told[0] == 1 && !r.contains("low latency"));
-        ok("no Vendor proves game picture only low latency by default", !new GamePicture.Vendor() {
-            @Override public int[] prop() { return null; }
-            @Override public int hdrType() { return 0; }
-            @Override public int mode() { return 0; }
-            @Override public boolean write(int mode) { return false; }
-            @Override public boolean gamePicture(int mode) { return false; }
-            @Override public List<GamePicture.Latency> latency() { return null; }
-        }.gameOnlyLowLatency());
-        GamePicture.notice(null);
-        lag.gameOn();
-        ok("no notice installed: the pick still kept", chose(lag, ls, true, CINEMA).startsWith("picked"));
+        ownValues();
 
         System.out.println("GamePictureTest: " + (checks - fails) + "/" + checks + " ok");
         if (fails > 0) System.exit(1);
+    }
+
+    /**
+     * The user's own values of the game picture against the game picture style (TITAN Noir Max beta25: green gain 18
+     * set in game mode, Home and back, the style's table over it): a value written in game mode leads on that HDMI
+     * input and signal kind, a style picked in the game menu or a reset gives the lead back to the style.
+     */
+    static void ownValues() {
+        int[] reads = {0};
+        GamePicture.HdrRead sdr = () -> { reads[0]++; return SDR; };
+        GamePicture.HdrRead hdr10 = () -> { reads[0]++; return HDR10; };
+        GamePicture.HdrRead broken = () -> { throw new IllegalStateException("78 refused"); };
+
+        Mem s = new Mem();
+        ok("nothing kept: the style may go out, the HDR type not read",
+                GamePicture.styleMay(s, 1, sdr) && reads[0] == 0);
+        GamePicture.edited(s, 1, SDR, false);
+        ok("a value written in game mode on HDMI 1 in SDR: no style over it there", !GamePicture.styleMay(s, 1, sdr));
+        ok("... the style still goes out for HDR10 on HDMI 1", GamePicture.styleMay(s, 1, hdr10));
+        int before = reads[0];
+        ok("... and on HDMI 2, with no read", GamePicture.styleMay(s, 2, sdr) && reads[0] == before);
+        ok("an unreadable HDR type sends nothing over the user's values", !GamePicture.styleMay(s, 1, broken));
+        ok("the store holds one key per input and signal kind", s.keys().size() == 1
+                && s.get(GamePicture.ownKey(1, SDR)) == 1);
+        GamePicture.edited(s, 0, SDR, false);
+        ok("no HDMI port: nothing kept", s.keys().size() == 1);
+        GamePicture.edited(s, 1, HDR10, false);
+        GamePicture.edited(s, 1, SDR, true);
+        ok("a reset gives SDR back to the style, HDR10 keeps the user's values",
+                GamePicture.styleMay(s, 1, sdr) && !GamePicture.styleMay(s, 1, hdr10));
+        GamePicture.edited(s, 2, SDR, false);
+        GamePicture.styled(s, 1);
+        ok("a style picked on HDMI 1 leads there for every signal kind, HDMI 2 keeps the user's values",
+                GamePicture.styleMay(s, 1, sdr) && GamePicture.styleMay(s, 1, hdr10) && !GamePicture.styleMay(s, 2, sdr));
+
+        // the app's store: nothing kept and the style leads before it is there
+        GamePicture.installOwn(null);
+        GamePicture.sendStyleWith(null);
+        ok("no store: not kept, the style leads", !GamePicture.ownKept() && GamePicture.styleMay(1, broken));
+        GamePicture.edited(1, SDR, false);
+        ok("no store: a write keeps nothing", GamePicture.styleMay(1, sdr));
+        ok("no sender: a reset in game mode sends nothing", !GamePicture.resetInGame(1, SDR));
+        Mem app = new Mem();
+        GamePicture.installOwn(app);
+        try {
+            GamePicture.edited(1, SDR, false);
+            ok("the app's store keeps the user's lead", GamePicture.ownKept() && !GamePicture.styleMay(1, sdr));
+            int[] sent = {0, 0};
+            GamePicture.sendStyleWith(port -> { sent[0]++; sent[1] = port; });
+            ok("a reset in game mode gives the lead back and sends the style on its port",
+                    GamePicture.resetInGame(1, SDR) && sent[0] == 1 && sent[1] == 1 && GamePicture.styleMay(1, sdr));
+            ok("a reset without an HDMI port sends nothing", !GamePicture.resetInGame(0, SDR) && sent[0] == 1);
+            GamePicture.edited(2, HDR10, false);
+            GamePicture.styled(2);
+            ok("the app's store: a style picked leads again", GamePicture.styleMay(2, hdr10));
+        } finally {
+            GamePicture.installOwn(null);
+            GamePicture.sendStyleWith(null);
+        }
     }
 }

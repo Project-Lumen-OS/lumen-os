@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * taken name); rename = 108 rename_only; save here again = 108 update_all; delete = 110; OK on a position = 107: the
  * vendor moves zoom and lens shift back and puts back what it stored with them (keystone corners, light level, iris)
  * and focuses by itself (libxgimi NimbleOpt_Process, gsi-stock analysis). The same list serves the
- * network API without the page (X50Features as ProjectorFeatures.LensPositions): one move at a time, whoever asks.
+ * network API without the page (Mt9681Features as ProjectorFeatures.LensPositions): one move at a time, whoever asks.
  */
 final class LensMemory {
     /** One stored position. */
@@ -43,7 +43,7 @@ final class LensMemory {
     enum Option { DONE, NOT_KEPT }
 
     /**
-     * Lumen's own values of each position beside the vendor's list (ux2-1213): the position as Lumen read it at the
+     * Lumen's own values of each position beside the vendor's list: the position as Lumen read it at the
      * save (LensSnapshot text, key {@link #SNAP} + id) and the option "restore without autofocus" (key {@link #NO_AF}
      * + id, "1" = on; absent = off, the stock recall). The app keeps them in its preferences (LensMemoryActivity.store).
      */
@@ -232,7 +232,7 @@ final class LensMemory {
         store.put(SNAP + id, s == null ? null : s.encode());
     }
 
-    /** Lumen keeps its own copy of this position (saved on this page since ux2-1213). */
+    /** Lumen keeps its own copy of this position (saved on this page since an earlier change). */
     boolean kept(int id) {
         return lens != null && LensSnapshot.decode(store.get(SNAP + id)) != null;
     }

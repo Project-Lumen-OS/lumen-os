@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">إرسال EDID وسجل CEC للتحليل</string>
+    <string name="lumen_hdmi_report_intro">لا يغادر أي شيء جهاز العرض حتى تضغط «إرسال للتحليل». في الأسفل كل ما يُرسل، تمامًا كما يُرسل.</string>
+    <string name="lumen_hdmi_report_model">الطراز: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">إصدار Lumen OS: %1$s</string>
+    <string name="lumen_hdmi_report_stock">البرنامج الثابت لجهاز العرض: %1$s</string>
+    <string name="lumen_hdmi_report_unit">الوحدة: %1$s (4 أحرف من تجزئة أحادية الاتجاه للرقم التسلسلي، وليس الرقم نفسه أبدًا)</string>
+    <string name="lumen_hdmi_report_unknown">غير معروف</string>
+    <string name="lumen_hdmi_report_edid">EDID لمدخل HDMI %1$d (%2$s، %3$d بايت)، أي ما يخبر به هذا المدخل المصدر:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: لا يعطي إصدار Lumen هذا الإضافات EDID المداخل.</string>
+    <string name="lumen_hdmi_report_skipped">لا يُرسل: %1$d من الملفات ليست EDID كاملًا.</string>
+    <string name="lumen_hdmi_report_devices">الأجهزة على HDMI-CEC: %1$d</string>
+    <string name="lumen_hdmi_report_cec">رسائل CEC في آخر 10 دقائق: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">رسائل CEC التي يحتفظ بها جهاز العرض (لا يعطي إصدار Lumen هذا الأوقات): %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">سجل CEC: لا يعطي جهاز العرض هذا الإضافات سجل CEC.</string>
+    <string name="lumen_hdmi_report_note">وصفك: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">ما المشكلة؟ اختياري، يُرسل كما تكتبه</string>
+    <string name="lumen_hdmi_report_never">لا يُرسل أبدًا: الرقم التسلسلي، عناوين الشبكة، الحسابات، السجلات الأخرى.</string>
+    <string name="lumen_hdmi_report_send">إرسال للتحليل</string>
+    <string name="lumen_hdmi_report_sending">جارٍ الإرسال للتحليل…</string>
+    <string name="lumen_hdmi_report_no_contact">غير متاح: خيار «عدم الاتصال بخوادم Lumen» مفعّل. أوقفه في الإعدادات للإرسال.</string>
+    <string name="lumen_hdmi_report_nothing">لا شيء للإرسال: لا يعطي جهاز العرض هذا الإضافات EDID ولا سجل CEC.</string>
+    <string name="lumen_hdmi_report_sent">تم الإرسال. رمز التقرير: %1$s</string>
+    <string name="lumen_hdmi_report_status">الحالة في Telegram: امسح رمز QR. يحمل الرابط مفتاحًا سريًا، لذا ترى أنت وحدك حالة هذا التقرير. لا تشاركه.</string>
+    <string name="lumen_hdmi_report_failed">لم يُرسل (%1$s). حاول لاحقًا.</string>
+    <string name="lumen_hdmi_report_gone">هذه المعاينة قديمة جدًا. افتحها مرة أخرى.</string>
+</resources>

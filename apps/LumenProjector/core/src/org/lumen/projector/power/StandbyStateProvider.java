@@ -39,7 +39,9 @@ public final class StandbyStateProvider extends ContentProvider {
      * Extras port, la, type, vendor, osd -> {accepted, standby} (org.lumen.projector.cec.CecPolicy).
      */
     public static final String METHOD_CEC_WAKE = "cec_wake";
-    /** The signature permission of both methods (StandbyController.PERMISSION_STANDBY_STATE of the families with one). */
+    /** Read-only handoff of the retired projector boot source to the TV input store. */
+    private static final String METHOD_LEGACY_BOOT_SOURCE = "legacy_boot_source";
+    /** The signature permission of these methods (StandbyController.PERMISSION_STANDBY_STATE of the families with one). */
     public static final String PERMISSION = "org.lumen.projector.permission.STANDBY_STATE";
 
     @Override
@@ -49,12 +51,26 @@ public final class StandbyStateProvider extends ContentProvider {
 
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
-        if (!METHOD.equals(method) && !METHOD_CEC_WAKE.equals(method)) return null;
+        if (!METHOD.equals(method) && !METHOD_CEC_WAKE.equals(method)
+                && !METHOD_LEGACY_BOOT_SOURCE.equals(method)) return null;
         if (getContext() == null || getContext().checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             throw new SecurityException("needs " + PERMISSION);
         }
         if (METHOD_CEC_WAKE.equals(method)) return Family.cecWake(getContext(), extras);
         Bundle b = new Bundle();
+        if (METHOD_LEGACY_BOOT_SOURCE.equals(method)) {
+            // No writes here. A missing value is Home; locked credential storage is retried by the reader.
+            if (!getContext().getSystemService(android.os.UserManager.class).isUserUnlocked()) return null;
+            int port;
+            try {
+                port = getContext().getSharedPreferences("boot_source", android.content.Context.MODE_PRIVATE)
+                        .getInt("source", 0);
+            } catch (ClassCastException e) {
+                port = 0;
+            }
+            b.putInt("port", port);
+            return b;
+        }
         b.putBoolean(KEY_STANDBY, Family.standbyActive());
         return b;
     }

@@ -28,7 +28,7 @@ import org.lumen.ui.theme.Theme;
  *    {@link PowerActions#sleep} gives the lamp-only standby (LampStandby: IGmpf 195 lamp off,
  *    Android awake, any remote key back in under 1 s, a real power off after the standby deadline), the
  *    stock "Screen off". The t12 short press (Android sleep = the vendor's STR, lamp still on) came back
- *    only as a cold boot; with the lamp switched off first (195), STR suspends and resumes cleanly (a test 
+ *    only as a cold boot; with the lamp switched off first (195), STR suspends and resumes cleanly (a test
  *    test B19b on t16, 2026-10-13: suspend_stats success 1, fail 0, no reboot). So from t17 the short press
  *    is STR (lamp off with 195, then PowerManager.goToSleep with no doze, as stock) when persist.lumen.p6.str
  *    is 1 (default 0 since beta 2: STR came back as a cold boot again on 2026-10-20), no USB host is on the cable
@@ -138,7 +138,6 @@ public final class Play6PowerKey {
             Log.w(TAG, "WakeCurtain.onScreenOn: " + t);
         }
         try { SleepTimer.onScreenOn(c); } catch (Throwable t) { Log.w(TAG, "SleepTimer.onScreenOn: " + t); }
-        try { org.lumen.projector.source.BootSource.onPowerOn(c, "screen on"); } catch (Throwable t) { Log.w(TAG, "BootSource: " + t); }
     }
 
     /**

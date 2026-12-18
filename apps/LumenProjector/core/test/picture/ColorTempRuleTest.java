@@ -40,8 +40,24 @@ public final class ColorTempRuleTest {
         // ---- the wire list matches ColorTemp (row order = CT_ORDER)
         String src = new String(Files.readAllBytes(Paths.get(a[0], "../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/ColorTemp.java")),
                 StandardCharsets.UTF_8);
-        eq("enum order", true, src.contains("D65(16), COLOR_TEMP_1(17);"));
-        eq("2 wires", 2, ColorTempRule.WIRES.length);
+        eq("enum order", true, src.contains("D65(16), COLOR_TEMP_1(17), COLOR_TEMP_2(0);"));
+        eq("3 wires", 3, ColorTempRule.WIRES.length);
+        // ---- the RS 20 / T10 map (image_mode_3_color_temp: 16, 17, 0) has Colour temp 2; the Z9X map does not
+        eq("short map: 0 marks nothing", -1, ColorTempRule.index(0, ColorTempRule.SHORT_MAP));
+        eq("long map: 0 = Colour temp 2", 2, ColorTempRule.index(0, ColorTempRule.WIRES.length));
+        eq("long map: 17", 1, ColorTempRule.index(17, ColorTempRule.WIRES.length));
+        eq("long map: Office 12 marks nothing", -1, ColorTempRule.index(12, ColorTempRule.WIRES.length));
+        // ---- the row value of a raw 175 per listed map (null = the short map), as the rules put it
+        java.util.List<String> longMap = java.util.Arrays.asList("d65", "color_temp_1", "color_temp_2");
+        java.util.List<String> shortMap = java.util.Arrays.asList("d65", "color_temp_1");
+        Object[][] rows = {{16, null, "d65"}, {17, null, "color_temp_1"}, {0, null, ""}, {12, null, ""},
+                {16, shortMap, "d65"}, {0, shortMap, ""}, {0, longMap, "color_temp_2"}, {17, longMap, "color_temp_1"},
+                {15, longMap, ""}, {12, longMap, ""}, {null, longMap, ""}, {null, null, ""}};
+        for (Object[] r : rows) {
+            @SuppressWarnings("unchecked") java.util.List<String> l = (java.util.List<String>) r[1];
+            eq("token " + r[0] + " of " + l, r[2], ColorTempRule.token((Integer) r[0], l));
+        }
+        eq("a token per wire", ColorTempRule.WIRES.length, ColorTempRule.TOKENS.length);
         // ---- Office label (stock "Colour temp 3" for lumens mode 12 only)
         eq("office 12", true, ColorTempRule.isOffice(12));
         eq("performance 15", false, ColorTempRule.isOffice(15));

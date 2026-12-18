@@ -7,8 +7,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Core's values between the wire (Bundle) and CoreCalls (Map): String, Boolean, Integer, Long, String[] and int[]
- * travel; anything else is left out, so a caller cannot slip a class of its own into the projector's process. The one
+ * The Core's values between the wire (Bundle) and CoreCalls (Map): String, Boolean, Integer, Long, String[], int[] and
+ * (level 9: the feed's planes, an overlay card's image) byte[] of at most CoreProtocol.MAX_BYTES travel; anything else
+ * is left out, so a caller cannot slip a class of its own into the projector's process. The one
  * exception is the session token (CoreProtocol.KEY_TOKEN): a Binder of the module, which Core only watches for death.
  */
 final class Bundles {
@@ -25,7 +26,8 @@ final class Bundles {
                 continue;                                     // a class this process cannot read: dropped
             }
             if (v instanceof String || v instanceof Boolean || v instanceof Integer || v instanceof Long
-                    || v instanceof String[] || v instanceof int[]) {
+                    || v instanceof String[] || v instanceof int[]
+                    || (v instanceof byte[] && ((byte[]) v).length <= org.lumen.moduleapi.CoreProtocol.MAX_BYTES)) {
                 m.put(k, v);
             } else if (v instanceof android.os.IBinder && org.lumen.moduleapi.CoreProtocol.KEY_TOKEN.equals(k)) {
                 m.put(k, v);                                  // the session's death token, never called
@@ -45,6 +47,7 @@ final class Bundles {
             else if (v instanceof Long) b.putLong(k, (Long) v);
             else if (v instanceof String[]) b.putStringArray(k, (String[]) v);
             else if (v instanceof int[]) b.putIntArray(k, (int[]) v);
+            else if (v instanceof byte[]) b.putByteArray(k, (byte[]) v);
         }
         return b;
     }

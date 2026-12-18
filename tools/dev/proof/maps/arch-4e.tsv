@@ -1,4 +1,4 @@
-# arch-4e-1203 (architecture cleanup step 4e: the eye-protection fail-safe), OLD<TAB>NEW
+# an earlier change (architecture cleanup step 4e: the eye-protection fail-safe), OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). apps/X50EyeGuard is split into the generic app apps/eyeguard (manifest, texts,
 # cover, notice, guard state, log pace) and its XGIMI half vendors/xgimi/apps/eyeguard (boot handshake, detector,
 # switch reader, HAL transport and code table, app entry and watch loop, host tests). The recipe

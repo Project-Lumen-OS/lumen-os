@@ -134,6 +134,17 @@ public interface Projector {
     /** {@link #NOTICE_PAIRED_LINK}: a client paired whose token is also taken in the address (?token=). */
     String NOTICE_PAIR_CODE = "pair_code", NOTICE_PAIRED = "paired", NOTICE_PAIRED_LINK = "paired_link";
 
+    // ------------------------------------------------------------------ the signal on screen
+
+    /**
+     * The input signal as the projector's signal panel reads it (Lumen Core's capability signal, lumen-core
+     * ReadingCaps: the same HAL reads, at most one a second): {@code port} (the HDMI port on screen, 0 = none),
+     * {@code width}, {@code height}, {@code rate_centi} (1/100 Hz) and, where the unit reads them, {@code hdr}
+     * (lumen-signal's token: hdr_sdr, hdr_hdr10, hdr_dolby, hdr_hlg, hdr_hdr10_plus, hdr_vivid, hdr_other),
+     * {@code interlaced}, {@code vrr}, {@code allm}, {@code range}. Null where this unit has no signal reader.
+     */
+    default Map<String, Object> signal() { return null; }
+
     // ------------------------------------------------------------------ stored lens positions (the stock lens memory)
 
     /** One stored lens position: the vendor's id and the name the user gave it. */

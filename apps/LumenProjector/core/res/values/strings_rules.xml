@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS 1.0.8 Z9X sweep (2026-11-04): notes of the stock refusal rules (panel/PanelRules) and two stock autofocus
      tips. Z9X only (not a shared file of apps/LumenProjector/core). Our own words with the stock meaning. English base;
-     translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_rules.xml. Shown under the row title. -->
+     translations: apps/i18n/langs/<locale>.txt @projector/strings_rules.xml. Shown under the row title. -->
 <resources>
     <!-- No Z9X row shows rules_not_ai any more (picture-rule-all): the picture settings pages say the stock texts
          of the shared lumen-menu PictureSettingsRule. It stays as the source of the shared vocabulary text

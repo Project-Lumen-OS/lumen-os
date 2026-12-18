@@ -519,11 +519,12 @@ class EdgeTest {
         SignalValues v = SignalTest.full();
         v.port = 0;
         v.screenRateCenti = 0;
-        assertWithMessage("the screen without a rate").that(SignalSheet.build(v, SignalTest.allItems(),
-                SignalTest.WORDS).big).isEqualTo("1920\u00d71080");
+        assertWithMessage("the screen without a rate: the size alone on its own row, no big line").that(
+                SignalSheet.build(v, SignalTest.allItems(), SignalTest.WORDS).cardRows.toString())
+                .contains("r_screen = 1920\u00d71080,");
         v.screenWidth = 0;
-        assertWithMessage("no screen size").that(SignalSheet.build(v, SignalTest.allItems(), SignalTest.WORDS).big)
-                .isNull();
+        assertWithMessage("no screen size: no screen row").that(SignalSheet.build(v, SignalTest.allItems(),
+                SignalTest.WORDS).cardRows.toString()).doesNotContain("r_screen");
         v = SignalTest.full();
         v.chipHeight = 0;
         assertWithMessage("a chip rate without its size").that(row(v, SignalText.R_CHIP).value)
@@ -788,6 +789,11 @@ class EdgeTest {
     void judderTopOfTheChipRead() {
         assertWithMessage("25.00 read in 0.01 Hz, 1 mHz above the chip's 24.97 (24.975) read").that(Judder.of(2500, 1, 2497, 1))
                 .isEqualTo(Judder.JUDDER);
+    }
+
+    @Test
+    void zeroVideoRateHasNoFormattedRate() {
+        assertThat(SignalFormat.rateMilli(0, ',')).isEmpty();
     }
 
     @Test

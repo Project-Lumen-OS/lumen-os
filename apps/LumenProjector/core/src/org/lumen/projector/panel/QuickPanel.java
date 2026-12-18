@@ -23,8 +23,8 @@ import org.lumen.projector.ui.Page;
  * console options on SECTION_GAME, a screensaver or sleep-timer row on SECTION_GENERAL) without editing panel files.
  *
  * The gmpf families: the shared projector menu (apps/core/lumen-menu MenuController) behind
- * {@link QuickPanelOwner} and {@link QuickPanelController} (the Z9X adapter Z9xFeatures, its stock rules
- * Z9xMenuRules, its pages Z9xMenuPages); ManualKeystonePanel is the 4-corner keystone card. The Play 6: the same
+ * {@link QuickPanelOwner} and {@link QuickPanelController} (the Z9X adapter, its stock rules
+ * and its pages Z9xMenuPages); ManualKeystonePanel is the 4-corner keystone card. The Play 6: the same
  * menu behind Play6Menu, its corner card Play6KeystonePanel. The standby window of the panel's All settings page
  * (KEY_QUICK_WAKE_MIN) is stored and applied by PowerPolicy / StandbyController (prefs lumen_power).
  */

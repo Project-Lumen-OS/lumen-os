@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """HB beta6 wiring checks (source level, the HB app tree): Boost rules used where the vendor refuses 151(0) (in the HB
-adapter of the shared menu, panel/HbMenuFeatures), the stock HB Boost texts in every locale, the optical zoom tile, the zoom screen on ZoomScale, and the one-way fit / obstacle
+adapter of the shared menu, panel/AidlMenuFeatures), the stock HB Boost texts in every locale, the optical zoom tile, the zoom screen on ZoomScale, and the one-way fit / obstacle
 coupling (stock spec 2.3, stock KeyStoneRepository.java:506-521) in all four directions, run on the real Hal source."""
 import glob, os, re, subprocess, sys, tempfile
 
@@ -33,7 +33,7 @@ def src_glob(pattern):
     return list(seen.values())
 
 APPS = os.path.dirname(HB)
-QP = src_of("org/lumen/projector/panel/HbMenuFeatures.java")      # the HB adapter of the shared menu
+QP = src_of("org/lumen/projector/panel/AidlMenuFeatures.java")      # the HB adapter of the shared menu
 QPS = [QP] + sorted(src_glob("org/lumen/projector/panel/Hb*Rows.java"))   # and its sections
 GATES = src_of("org/lumen/projector/panel/HbMenuGates.java")
 OZ = src_of("org/lumen/projector/panel/OpticalZoomPanel.java")
@@ -64,7 +64,7 @@ def body(src, sig):
 
 qp = "\n".join(open(f, encoding="utf-8").read() for f in QPS)
 gates = open(GATES, encoding="utf-8").read()
-# ---- Boost (live beta5 bug), in the HB adapter of the shared menu (panel/HbMenuFeatures)
+# ---- Boost (live beta5 bug), in the HB adapter of the shared menu (panel/AidlMenuFeatures)
 sb = body(qp, "private String setBoost(boolean on, GmpfClient g, Gmpf2Client g2)")
 ok("setBoost asks BoostRules before 151", "BoostRules.onLeavePress(cur, pm) == BoostLeave.EXPLAIN_PICTURE_MODE" in sb
    and sb.find("EXPLAIN_PICTURE_MODE") < sb.find("g2.setBoost(on)"))
@@ -75,12 +75,14 @@ ok("setBoost explains a picture mode lock", "LOCKED_BY_PICTURE_MODE) return boos
 ok("setBoost fails only on FAILED", "Outcome.FAILED) throw" in sb)
 ok("setBoost no longer throws on the boolean", re.search(r"if \(!ret\)\s*throw", sb) is None)
 pmc = body(qp, "private String setPictureMode(String value, GmpfClient g, Gmpf2Client g2)")
-ok("colour accuracy uses BoostRules", "BoostRules.blocksColorAccuracy(safeBoost(g2), raw)" in pmc)
+ok("colour accuracy uses BoostRules", "BoostRules.blocksColorAccuracy(safeBoost(g2), raw, boostStep())" in pmc)
 ok("no raw boost block for colour accuracy", "COLOR_ACCURACY && Boolean.TRUE.equals(" not in pmc)
 bl = body(qp, "private String boostLocked(Integer pictureModeWire)")
 ok("Boost lock notice: the HB stock text with the mode", "R.string.hb_boost_locked, mode" in bl)
 lamp = qp[qp.find("case LAMP: {"):qp.find("case BOOST:")]
 ok("light step in Boost leaves Boost by the same rules", "setBoost(false, g, g2)" in lamp)
+ok("151(0) on a light step only under the user's Boost of a model with the step", "BoostRules.lightStepLeavesBoost(safeBoost(g2), boostStep())" in lamp and "Boolean.TRUE.equals(safeBoost(g2))" not in lamp)
+ok("boostStep reads the stock feature", "Family.boostStep()" in qp)
 # ---- strings in every locale
 for loc in LOCALES:
     f = os.path.join(HB, "res", loc, "strings_hb.xml")

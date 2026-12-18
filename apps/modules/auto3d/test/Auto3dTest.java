@@ -332,7 +332,7 @@ public final class Auto3dTest {
                 java.nio.charset.StandardCharsets.UTF_8));
         ModuleRows.Row r = rows.row("auto3d");
         check(r != null && r.kind == ModuleRows.Kind.TOGGLE && r.runs(), "row: a toggle that runs");
-        eq("on", r == null ? null : r.value(null), "installed = on (owner: installed modules are on)");
+        eq("on", r == null ? null : r.value(null), "installed = on (installed modules are on)");
     }
 
     public static void main(String[] args) throws Exception {

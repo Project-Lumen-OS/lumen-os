@@ -51,6 +51,10 @@
     <string name="lumen_signal_r_source">Источник</string>
     <string name="lumen_signal_source_apps">приложения проектора</string>
     <string name="lumen_signal_r_screen">Экран Android</string>
+    <string name="lumen_signal_r_video">Видео</string>
+    <string name="lumen_signal_fps">%1$s кадр/с</string>
+    <string name="lumen_signal_r_panel">Тайминг панели</string>
+    <string name="lumen_signal_unknown">неизвестно</string>
     <string name="lumen_signal_r_chip">Картинка на чипе</string>
     <string name="lumen_signal_r_cadence">Кадровая частота</string>
     <string name="lumen_signal_cadence_smooth">без рывков</string>
@@ -93,6 +97,8 @@
     <string name="lumen_signal_r_color_format">Формат цвета</string>
     <string name="lumen_signal_r_colorimetry">Цветовое пространство</string>
     <string name="lumen_signal_color_projector">проектор: %1$s</string>
+    <string name="lumen_signal_color_auto">%1$s (Авто)</string>
+    <string name="lumen_signal_color_source">источник: %1$s</string>
     <string name="lumen_signal_color_default">по умолчанию</string>
     <string name="lumen_signal_r_depth">Глубина цвета</string>
     <string name="lumen_signal_depth_bits">%1$s бит</string>

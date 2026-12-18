@@ -19,5 +19,12 @@ OUT=$(cd "$OUT" && pwd)
 ST=$OUT/stage/lumen_hdr
 rm -rf "$ST"; mkdir -p "$ST"
 cp "$HERE"/Kbuild "$HERE"/*.c "$HERE"/*.h "$ST/"
-sh "$G/tools/kt/kt" lumen-hdr tables "$ST/lumen_hdr_tables.h"
+if [ -z "${KT:-}" ] && [ ! -f "$G/tools/kt/kt" ]; then
+  # a tree without the kt launcher (the public repository): the jar of tools/kt/src/main/kotlin/org/lumen/kt/hdr
+  # (LumenHdr.kt, its header), and the hub's build.sh its KMOD_JAR
+  java -cp "${HDR_JAR:?no tools/kt/kt here: HDR_JAR = the jar of tools/kt/src/main/kotlin/org/lumen/kt/hdr}" \
+    org.lumen.kt.hdr.LumenHdrKt tables "$ST/lumen_hdr_tables.h"
+else
+  sh "${KT:-$G/tools/kt/kt}" lumen-hdr tables "$ST/lumen_hdr_tables.h"
+fi
 CLIENTS=$ST bash "$G/vendors/$VENDOR/kernel/lumen_port/build.sh" "$P" "$OUT"

@@ -23,11 +23,15 @@ for tsv in sorted(glob.glob(os.path.join(G, "devices/*/sensors.tsv")) + glob.glo
         for f in FORBIDDEN:
             if re.search(f, line.split("#")[0]):
                 bad.append(f"{tsv}:{n}: forbidden call {line.strip()}")
-for lay in sorted(glob.glob(os.path.join(G, "devices/*/app/*.layers"))):
+# a model recipe (devices/<c>/app) reads its own table, a family recipe (vendors/<v>/<axis>/<f>/app) the model's
+# {device}/sensors.tsv or the one model table it shares
+for lay in sorted(glob.glob(os.path.join(G, "devices/*/app/*.layers")) + glob.glob(os.path.join(G, "vendors/*/*/*/app/*.layers"))):
     s = open(lay).read()
     if "lumen-signal" in s:
         c = lay.split(os.sep)[-3]
-        if "module    lumen-sensors" not in s or f"devices/{c}/sensors.tsv assets/lumen_sensors/items.tsv" not in s:
+        own = f"devices/{c}/sensors.tsv assets/lumen_sensors/items.tsv" in s if os.path.relpath(lay, G).startswith("devices/") \
+            else re.search(r"^file\s+(\{device\}|devices/[^/\s]+)/sensors\.tsv assets/lumen_sensors/items\.tsv$", s, re.M)
+        if "module    lumen-sensors" not in s or not own:
             bad.append(f"{lay}: the signal panel without the sensor card or its table")
 # forbidden getters: the stock names of the three codes (codes tables), never called by a reader
 names = set()
@@ -50,7 +54,7 @@ for r in readers + glob.glob(os.path.join(M, "src/org/lumen/sensors/*.java")):
 # every HAL item a model's table names is read by its family's reader: in the reader's ITEMS and stored in its field
 FIELD = {"TEMP_SYSTEM": "tempSystem", "TEMP_LIGHT": "tempLight", "TEMP_DMD": "tempDmd", "TOF": "tofMm", "MOTION": "accel"}
 FAMILY_READER = {"vendors/xgimi/platforms/mt9681/sensors.tsv": readers[2], "devices/g0082/sensors.tsv": readers[0],
-                 "devices/g0130/sensors.tsv": readers[0], "devices/g0058/sensors.tsv": readers[1]}
+                 "vendors/xgimi/lines/hb/sensors.tsv": readers[0], "devices/g0058/sensors.tsv": readers[1]}
 hal_tokens = {t: n for n, t in items if n in FIELD}
 for tsv, rd in FAMILY_READER.items():
     if not os.path.exists(os.path.join(G, tsv)) or not os.path.exists(rd):

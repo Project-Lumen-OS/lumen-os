@@ -28,7 +28,7 @@ check "the vendor service starts again once the boot completed" \
   "printf '%s\n' \"\$BLOCKS\" | grep -qx 'on property:sys.boot_completed=1|start $SVC'"
 check "no service of our own, no vendor file written" "! grep -q -E '^(service|import)|^[ \t]+(write|mount|copy|exec|restart|stop) ' '$RC'"
 
-# ---- a model of the boot (times of LR-3JQVC0 start-0): USB devices are port:id:persist; fast_connect writes persist 1
+# ---- a model of the boot (times of a user report start-0): USB devices are port:id:persist; fast_connect writes persist 1
 # on every present device that fast_connect_stock.tsv marks, as the stock code does; the firmware load replaces the
 # 8d90 device by a new 8d91 device with the kernel default 0
 MARKED=$(fact g0148_aic | sed 's/ wlan_fast_connect=1//')

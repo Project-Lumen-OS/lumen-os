@@ -80,6 +80,13 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
   as spaces (stock RcPair: `String.contains`; Lumen OS 1.0 Z9X: prefix `XGIMI RC`; both stay accepted). The remotes
   of the X50 and HB families advertise `Xgimi-RC-<model>` (`Xgimi-RC-X50`, `Xgimi-RC-Z9XHB`, `Xgimi-RC-S3R`, HID
   000d:3843), names no stock name list has: they are table names, and any other `Xgimi-RC-<model>` is an `XGIMI RC`.
+- The remote-lost prompt comes by itself only when the user turned Settings, General, "Don't ask to reconnect the
+  remote" off (lumen-menu `settings.remote_quiet`, `RemotePairing.askToReconnect`, prefs `lumen_remote` key
+  `ask_reconnect`, unset = no prompt; 2026-12-15 for projectors on a smart plug). Stock never asks after the
+  first setup: btservices `BluRemConService` (RS30 / X50 dumps) scans for the HID service while the screen is on and
+  bonds a remote in pairing mode, a bonded remote reconnects by itself on its first key press, and the only pairing
+  page is the bootwizard's (`pair_remote_page`). The scan windows (NEW, RECOVER) stay as they are, so a remote held
+  in pairing mode still pairs without the prompt. Scenarios S39 to S41.
 - Which bond is the remote (remote-lost prompt, setup state, reconnect): a bond with a table name, an address
   lumen-remote bonded, or a bond whose input device is up with the HID ids of a `ble_remote` row (then remembered, so
   it stays the remote while it sleeps). The prompt waits for any of them: an old bond of a remote that is gone does

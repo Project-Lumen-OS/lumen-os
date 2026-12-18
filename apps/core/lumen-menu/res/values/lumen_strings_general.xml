@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- All settings > General grouped under headers and the For developers System group (owner option B 2026-11-26). -->
+<!-- All settings > General grouped under headers and the For developers System group (option B 2026-11-26). -->
 <resources>
     <string name="lumen_m_hdr_language_time">Language and time</string>
     <string name="lumen_m_hdr_power">Power</string>

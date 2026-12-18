@@ -7,7 +7,7 @@
 # HdmiAudioKeys (the stock audio HAL keys of the HDMI input) runs with the rules, HdmiAudio compiles with the relink.
 # SwitchBlank (the stock player's screen blank around a source switch) in virtual time, AreaReset (the player start's
 # display area check) against the stock integer math.
-# SourceOff replays test/source_off_traces.tsv (the owner's PS5 rest and power off, Yandex Station cases).
+# SourceOff replays test/source_off_traces.tsv (the maintainer's PS5 rest and power off, Yandex Station cases).
 # EdidBridge (Lumen Core's hdmi_audio, the app's side of the image's root EDID bridge) compiles with the relink and runs
 # in virtual time (EdidBridgeTest: no bridge, a bridge never started, the main thread refused).
 # Targeted mutants: python3 apps/core/lumen-hdmi/test/mutate.py
@@ -58,7 +58,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/replay" -s
 # the Android side compiles on its own (no app class): the host interface is all it needs of a model
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/glue" -cp "$HJ:$AJ" "$S/HdmiLink.java" \
   "$S/EdidModes.java" "$S/RelinkHost.java" "$S/EdidFlip.java" "$S/HdmiRelink.java" "$S/HdmiAudioKeys.java" "$S/HdmiAudio.java" \
-  "$S/SourceOff.java" "$S/SourceFollow.java" "$S/CecLog.java" "$S/SleepCec.java" "$S/InactiveSleep.java" \
+  "$S/SourceOff.java" "$S/SourceFollow.java" "$S/CecDump.java" "$S/CecLog.java" "$S/SleepCec.java" "$S/InactiveSleep.java" \
   "$S/SleepSource.java" "$S/SwitchBlank.java" "$S/AreaReset.java" "$S/EdidBridge.java"
 echo "HdmiRelink, HdmiAudio, SourceFollow and EdidBridge: compile against the platform headers"
 # EdidBridge in virtual time (the android stubs of test/bridge): no bridge in the image, a bridge never started, no
@@ -81,7 +81,7 @@ done < "$HERE/wiring.tsv"
 copies=$(grep -rlF --include=*.java "class HdmiRelink" "$G/apps" "$G/vendors" "$G/support/apps" | grep -v "/build/" | grep -vF "apps/core/lumen-hdmi/" || true)
 if [ -n "$copies" ]; then echo "FAIL a per-app HdmiRelink copy: $copies"; fail=1; fi
 # every app that installs the relink carries the module
-for r in devices/g0082/app/LumenProjector devices/g0130/app/LumenProjector vendors/xgimi/platforms/mt9681/app/LumenProjector; do
+for r in devices/g0082/app/LumenProjector vendors/xgimi/lines/hb/app/LumenProjector vendors/xgimi/platforms/mt9681/app/LumenProjector; do
   grep -q '^module    lumen-hdmi$' "$G/$r.layers" || { echo "FAIL $r.layers lacks lumen-hdmi"; fail=1; }
 done
 # one sleep entry: no shared or projector code calls PowerManager.goToSleep itself (SleepSource sends the

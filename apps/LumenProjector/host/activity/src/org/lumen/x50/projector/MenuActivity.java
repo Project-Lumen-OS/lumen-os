@@ -34,7 +34,6 @@ import android.widget.TextView;
 
 import org.lumen.icons.Icons;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.GamePictureOption;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.remote.RemotePairing;
@@ -297,11 +296,6 @@ public final class MenuActivity extends Activity {
                     showEarc(on);
                 });
                 else if (r == MenuRow.REAR) bg(r, () -> showPut(Sequences.rear(hal, !Sequences.isRear(hal.putMode()))));
-                else if (r == MenuRow.STATS) {
-                    org.lumen.stats.PrefsState st = org.lumen.stats.PrefsState.get(this);
-                    st.setOn(!st.on());
-                    showStats();
-                }
                 else bg(r, () -> {
                     Sequences.toggle(hal, r.toggle, !hal.get(r.toggle));
                     readToggles();
@@ -673,7 +667,6 @@ public final class MenuActivity extends Activity {
         showRemote();
         showSleep();
         showPermissions();
-        showStats();
         worker.execute(() -> {
             readToggles();
             Boolean on = null;
@@ -760,7 +753,7 @@ public final class MenuActivity extends Activity {
             showBlack(Sequences.dynamicBlackOn(hal.dynamicBlack()), mode);
             return;
         }
-        showBlack(Sequences.dynamicBlackSet(hal, !Sequences.dynamicBlackOn(hal.dynamicBlack())), mode);
+        showBlack(Sequences.dynamicBlackUserSet(hal, !Sequences.dynamicBlackOn(hal.dynamicBlack())), mode);
     }
 
     /** The dynamic black row: On / Off, or greyed with the reason in a mode where the vendor refuses it. */
@@ -849,14 +842,6 @@ public final class MenuActivity extends Activity {
         bg(MenuRow.PICTURE_MODE, () -> {
             int now = Sequences.pictureModeChoose(hal, stockMenu, id, SystemClock::sleep);
             Log.i(App.TAG, "picture mode picked " + id + ", vendor reports " + now);
-            if (now == id && GamePictureOption.on()) {          // the option's pick of the game mode, latency settings off
-                try {
-                    X50GamePicture.picked(X50GamePicture.vendor(gmpf, gmpf, gmpf, gmpf, stockMenu, SystemClock::sleep,
-                            X50Features.featuresOf(App.bootModel())), id);
-                } catch (Throwable t) {
-                    Log.w(App.TAG, "picture mode in game: " + t);
-                }
-            }
             readPicture();
         });
     }
@@ -1069,10 +1054,6 @@ public final class MenuActivity extends Activity {
         boolean scan = checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
         boolean conn = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
         show(MenuRow.PERMISSIONS, scan && conn ? getString(R.string.perms_ok) : getString(R.string.perms_missing));
-    }
-
-    private void showStats() {
-        show(MenuRow.STATS, onOff(org.lumen.stats.PrefsState.get(this).on()));
     }
 
     private void showRemote() {

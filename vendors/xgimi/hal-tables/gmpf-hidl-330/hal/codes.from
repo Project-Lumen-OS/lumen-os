@@ -7,5 +7,5 @@ ref	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv	BpHwGmpf2
 stock	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.55.tsv	BpHwGmpf
 stock	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.55.tsv	BpHwGmpf2
 java	ProjectorBase@rs20-hal330	vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/HalCodes.java
-map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/Z9xCodes.java
+map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/OpCodes.java
 menu	vendors/xgimi/hal-tables/gmpf-hidl-330/gmpf-hidl-330.menu.json	vendors/xgimi/lines/rs20/rs20.menu.json

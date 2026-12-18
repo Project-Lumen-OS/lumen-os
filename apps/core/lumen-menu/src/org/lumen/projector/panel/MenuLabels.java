@@ -38,6 +38,9 @@ final class MenuLabels {
             case "settings.advanced": return R.string.lumen_m_advanced;
             case "settings.power_on_off": return R.string.lumen_m_power_on_off;
             case "settings.menu_density": return R.string.lumen_m_menu_density;
+            case "settings.anim_speed": return R.string.lumen_m_anim_speed;
+            case "settings.no_contact": return R.string.lumen_m_no_contact;
+            case "picture.hud": return R.string.lumen_m_picture_hud;
             case "settings.power_key": return R.string.lumen_m_power_key_short;
             case "settings.gear_key": return R.string.lumen_m_gear_key_short;
             case "settings.language": return R.string.lumen_m_language;
@@ -52,7 +55,6 @@ final class MenuLabels {
             case "sensors.panel": return R.string.lumen_m_sensors;
             case "dev.mirror_diag": return R.string.lumen_m_mirror_diag;
             case "power.on_music": return R.string.lumen_m_power_music;
-            case "power.boot_source": return R.string.lumen_m_boot_source;
             case "voice.language": return R.string.lumen_m_voice_language;
             case "voice.speak": return R.string.lumen_m_voice_speak;
             case "voice.key": return R.string.lumen_m_voice_key;
@@ -142,6 +144,7 @@ final class MenuLabels {
             case "settings.sleep_timer": return R.string.lumen_m_sleep_timer;
             case "settings.remote": return R.string.lumen_m_remote;
             case "settings.remote_keys": return R.string.lumen_remote_keys_title;
+            case "settings.remote_quiet": return R.string.lumen_m_remote_quiet;
             case "settings.licences": return R.string.lumen_gm_licences;
             case "settings.report": return R.string.lumen_report_title;
             case "sound.earc": return R.string.lumen_m_earc;
@@ -153,7 +156,6 @@ final class MenuLabels {
             case "game.allm": return R.string.lumen_m_panel_allm;
             case "game.mode": return R.string.lumen_m_panel_game_mode;
             case "game.speed": return R.string.lumen_m_panel_game_speed;
-            case "game.picture_free": return R.string.lumen_m_game_picture_free;
             case "game.native_fps": return R.string.lumen_m_game_native_fps;
             case "hdmi.edid": return R.string.lumen_m_hdmi_mode;
             case "hdmi.range": return R.string.lumen_m_hdmi_range;
@@ -181,6 +183,7 @@ final class MenuLabels {
             case "picture.inputs.same": return R.string.lumen_m_inputs_same;
             case "picture.inputs.copy": return R.string.lumen_m_inputs_copy;
             case "picture.inputs.undo": return R.string.lumen_m_inputs_undo;
+            case "picture.inputs.game": return R.string.lumen_m_inputs_game;
             case "picture.reset": return R.string.lumen_m_panel_picture_reset;
             case "picture.reset_all": return R.string.lumen_m_picture_reset_all;
             case "picture.super_res": return R.string.lumen_m_panel_super_resolution;
@@ -321,7 +324,6 @@ final class MenuLabels {
             case "sensors.panel": return R.string.lumen_m_sensors;
             case "dev.mirror_diag": return R.string.lumen_m_mirror_diag;
             case "power.on_music": return R.string.lumen_m_power_music;
-            case "power.boot_source": return R.string.lumen_m_boot_source;
             case "voice.language": return R.string.lumen_m_voice_language;
             case "voice.speak": return R.string.lumen_m_voice_speak;
             case "voice.key": return R.string.lumen_m_voice_key;
@@ -428,6 +430,9 @@ final class MenuLabels {
             case "settings.menu_side|right": return R.string.lumen_m_menu_right;
             case "settings.menu_density|normal": return R.string.lumen_m_menu_normal;
             case "settings.menu_density|compact": return R.string.lumen_m_menu_compact;
+            case "settings.anim_speed|normal": return R.string.lumen_m_signal_refresh_normal;
+            case "settings.anim_speed|fast": return R.string.lumen_m_signal_refresh_fast;
+            case "settings.anim_speed|off": return R.string.lumen_m_panel_off;
             case "settings.power_key|power_menu": return R.string.lumen_m_power_key_menu;
             case "settings.power_key|sleep": return R.string.lumen_m_power_key_sleep;
             case "settings.gear_key|quick_menu": return R.string.lumen_m_gear_key_quick;
@@ -464,6 +469,7 @@ final class MenuLabels {
             case "picture.custom_base|isf_day": return R.string.lumen_m_pm_isf_day;
             case "picture.custom_base|isf_night": return R.string.lumen_m_pm_isf_night;
             case "picture.custom_base|movie": return R.string.lumen_m_pm_movie;
+            case "picture.custom_base|bright": return R.string.lumen_m_pm_bright;
             case "picture.custom_base|cinema": return R.string.lumen_m_pm_cinema;
             case "picture.custom_base|gorgeous": return R.string.lumen_m_pm_gorgeous;
             case "picture.custom_base|eye_care": return R.string.lumen_m_pm_eye_care;
@@ -487,10 +493,6 @@ final class MenuLabels {
             case "hdmi.edid|enhanced": return R.string.lumen_m_hdmi_mode_enhanced;
             case "picture.anti_rbe_mode|standard": return R.string.lumen_m_panel_pm_standard;
             case "picture.anti_rbe_mode|enhanced": return R.string.lumen_m_anti_rbe_enhanced;
-            case "power.boot_source|home": return R.string.lumen_m_boot_home;
-            case "power.boot_source|hdmi": return R.string.lumen_m_boot_hdmi;
-            case "power.boot_source|hdmi1": return R.string.lumen_m_boot_hdmi1;
-            case "power.boot_source|hdmi2": return R.string.lumen_m_boot_hdmi2;
             case "voice.language|system": return R.string.lumen_m_voice_lang_system;
             case "voice.language|ru": return R.string.lumen_m_lang_ru;
             case "voice.language|en": return R.string.lumen_m_lang_en;
@@ -525,6 +527,7 @@ final class MenuLabels {
             case "picture.aspect|r16_9": return R.string.lumen_m_panel_aspect_16_9;
             case "picture.aspect|r4_3": return R.string.lumen_m_panel_aspect_4_3;
             case "picture.color_temp|color_temp_1": return R.string.lumen_m_panel_ct_1;
+            case "picture.color_temp|color_temp_2": return R.string.lumen_m_panel_ct_2;
             case "picture.color_temp|d65": return R.string.lumen_m_panel_ct_d65;
             case "picture.gamut|adobe": return R.string.lumen_m_gamut_adobe;
             case "picture.gamut|bt2020": return R.string.lumen_m_gamut_bt2020;

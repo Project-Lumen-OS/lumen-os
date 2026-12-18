@@ -27,7 +27,10 @@ import org.lumen.projector.frames.FrameHub;
  * renews the module's light lease (LightGovernor.renew). Both capabilities are leases: a client that stops calling
  * for {@link #LEASE_MS} or dies is dropped (the capture closes with its last client; its DBLE hold ends, DBLE comes
  * back with the last holder). While Dynamic laser holds DBLE (it asks as the owner) "dble.off" of another module
- * answers busy. Plain Java: App registers the two verb sets as CoreCalls capabilities.
+ * answers busy. "feed" (Core API level 9): the analysis feed of the same capture for the picture HUD and the overlay
+ * modules (FrameHub.feed, org.lumen.core.FrameFeed: histogram, max, APL, P99.5, peak, the 160 x 90 luma and 80 x 45
+ * chroma thumbnails when asked), never a full frame, read-only (no light lease renewed). Plain Java: App registers the
+ * two verb sets as CoreCalls capabilities.
  */
 final class X50ModuleCaps {
     static final long LEASE_MS = FrameHub.LEASE_MS;
@@ -40,14 +43,17 @@ final class X50ModuleCaps {
     private final BooleanSupplier userOff;
     private final Supplier<String> strength;
     private final java.util.function.LongSupplier clock;
+    private final Supplier<String> transfer;
 
     /**
      * @param renew    a module's good frame renews its light lease (LightGovernor.renew)
      * @param userOff  the user's own Turn off screen holds the light off (lit answers it: one call per frame)
      * @param strength the user's DBLE strength, "low" / "high" / "" (DbleStrength)
+     * @param transfer the signal's transfer for the feed ("sdr", "pq", "hlg", "" unknown; Core's last signal read)
      */
     X50ModuleCaps(FrameHub hub, DbleLease dble, java.util.function.LongSupplier clock, Consumer<Object> renew,
-            BooleanSupplier userOff, Supplier<String> strength) {
+            BooleanSupplier userOff, Supplier<String> strength, Supplier<String> transfer) {
+        this.transfer = transfer;
         this.hub = hub;
         this.dble = dble;
         this.clock = clock;
@@ -65,7 +71,10 @@ final class X50ModuleCaps {
         };
     }
 
-    static String[] frameVerbs() { return new String[] {"info", "lit", "stats", "level", "close"}; }
+    static String[] frameVerbs() { return new String[] {"info", "lit", "stats", "level", "feed", "close"}; }
+
+    /** The feed's thumbnails and pace (CoreProtocol FEED_W, FEED_H, FEED_MS). */
+    static final int FEED_W = org.lumen.core.FrameFeed.W, FEED_H = org.lumen.core.FrameFeed.H;
 
     Map<String, String> frameLimits() {
         Map<String, String> m = new LinkedHashMap<>();
@@ -79,6 +88,10 @@ final class X50ModuleCaps {
         m.put("pace_ms", String.valueOf(FrameHub.PACE_MS));
         m.put("wait_ms", String.valueOf(FrameHub.WAIT_MS));
         m.put("per_frame", "after,seq,age_ms,capture_ms,mean,peak,white,area,high,hist");
+        m.put("feed_ms", String.valueOf(FrameHub.FEED_MS));
+        m.put("feed_point", String.valueOf(hub.feedPoint()));
+        m.put("feed_w", String.valueOf(FEED_W));
+        m.put("feed_h", String.valueOf(FEED_H));
         return m;
     }
 
@@ -129,12 +142,56 @@ final class X50ModuleCaps {
                 }
                 return r;
             }
+            case "feed":
+                return feed(args, client);
             case "close":
                 hub.close(client);
                 return r;
             default:
                 return null;
         }
+    }
+
+    /**
+     * frames.feed: {@code want} (String[]: "stats", "luma", "chroma"; the stats always come), {@code after},
+     * {@code wait_ms} (default 300, at most 600). Every answer: seq (the last feed frame when none came), feed_ms,
+     * transfer; none came: refused = "secure" | "no_video".
+     */
+    private Map<String, Object> feed(Map<String, Object> args, Object client) throws InterruptedException {
+        Object w = args == null ? null : args.get("want");
+        java.util.List<String> want = w instanceof String[] ? java.util.Arrays.asList((String[]) w) : java.util.List.of();
+        boolean luma = want.contains("luma"), chroma = want.contains("chroma");
+        FrameHub.Frame f = hub.feed(client, luma || chroma, after(args), arg(args, "wait_ms", (int) FrameHub.WAIT_MS));
+        Map<String, Object> r = new HashMap<>();
+        r.put("feed_ms", (int) FrameHub.FEED_MS);
+        r.put("transfer", transfer.get());
+        r.put("point", hub.feedPoint());                     // the capture point of these frames (VSS 8: before the OSD)
+        r.put("osd", hub.feedOsd());                         // true: Lumen's own UI is blended into them
+        if (f == null) {
+            FrameHub.Frame last = hub.latest();
+            r.put("seq", last == null ? 0L : last.seq);
+            r.put("refused", hub.refused());
+            return r;
+        }
+        org.lumen.core.FrameFeed d = f.feed;
+        frameKeys(r, f);
+        r.put("hist", d.hist.clone());
+        r.put("max", d.max);
+        r.put("peak", d.peak);
+        r.put("apl", d.apl);
+        r.put("p995", d.p995);
+        r.put("pixels", d.pixels);
+        r.put("dble_level", strength.get());
+        if (luma || chroma) {
+            r.put("fw", FEED_W);
+            r.put("fh", FEED_H);
+        }
+        if (luma) r.put("luma", d.luma.clone());
+        if (chroma) {
+            r.put("cb", d.cb.clone());
+            r.put("cr", d.cr.clone());
+        }
+        return r;
     }
 
     /** The frame's number, age and capture time into an answer. */

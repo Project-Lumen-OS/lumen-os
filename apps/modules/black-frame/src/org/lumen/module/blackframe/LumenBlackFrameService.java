@@ -25,12 +25,14 @@ import org.lumen.moduleapi.ModuleService;
 public final class LumenBlackFrameService extends ModuleService {
     private static final String TAG = "LumenBlackFrame";
     private BlackFrameRun run;
+    private volatile BlackFrame rule;
 
     @Override protected String tag() { return TAG; }
 
     @Override protected void begin() {
         List<String> bad = new ArrayList<>();
         BlackFrame rule = new BlackFrame(BlackFrame.Tuning.parse(rows("lumen_aipq/black_frame.tsv"), bad));
+        this.rule = rule;
         for (String b : bad) Log.w(TAG, b);
         CoreBlackFrame.Frames frames = new CoreBlackFrame.Frames(link, rule.tuning());
         run = new BlackFrameRun(rule, frames, new CoreBlackFrame.Light(link, frames), new CoreBlackFrame.Owed(),
@@ -47,6 +49,13 @@ public final class LumenBlackFrameService extends ModuleService {
         if (r != null && (CoreProtocol.EV_SOURCE.equals(name) || CoreProtocol.EV_LIGHT_BACK.equals(name))) {
             r.release("source change");
         }
+    }
+
+    /** The picture HUD's field: FFTB IDLE (no picture yet), ARM (black frames turn the light off), DARK (it is off). */
+    @Override protected String[] hudFields() {
+        BlackFrame r = rule;
+        BlackFrameRun run = this.run;
+        return r == null || run == null || !run.running() ? null : new String[] {"fftb=FFTB " + r.hudState()};
     }
 
     @Override protected void end() {

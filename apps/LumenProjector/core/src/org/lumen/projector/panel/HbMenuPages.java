@@ -18,8 +18,8 @@ import org.lumen.projector.ui.Theme;
 /**
  * Z9X HB (goat_elegant): the device pages shown INSIDE the shared menu (MenuController.Pages):
  * picture.pro = the HB professional picture pages (ProPicture: white balance, colour, gamma, contrast, noise reduction,
- * each row behind its HbFeatures key), settings.cec = the shared HDMI-CEC page (apps/core/lumen-cec) over this app's power policy (CecPolicyDriver). Built once per menu (the menu is
- * rebuilt on a locale change, ProjectorMenu.reset). Everything else is a screen of HbMenuFeatures.open or nothing.
+ * each row behind its AidlFeatures key), settings.cec = the shared HDMI-CEC page (apps/core/lumen-cec) over this app's power policy (CecPolicyDriver). Built once per menu (the menu is
+ * rebuilt on a locale change, ProjectorMenu.reset). Everything else is a screen of AidlMenuFeatures.open or nothing.
  */
 public final class HbMenuPages implements MenuController.Pages {
     private static final String TAG = "LumenMenu";

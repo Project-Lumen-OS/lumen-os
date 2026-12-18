@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The settings backup file (Slava 2026-11-22: testers go back to stock and reinstall, then want their menus and Home
+ * The settings backup file (a tester 2026-11-22: testers go back to stock and reinstall, then want their menus and Home
  * back): the quick menu, the customised All settings and Home's layout in one small JSON, saved on a USB drive or in
  * Downloads and read back after a reinstall. Only the Settings.Secure values named in {@link #KEYS} ever travel; a part
  * that is null in the file means "as it was by default" (nothing stored). Pure; fail closed: a file that is not one,

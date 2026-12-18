@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Host check of Cancel during an install (CancelFlow + its wiring in UpdateService). Problem reports LR-A0NCGJ,
- * LR-X7CYGC (HB beta35) and LR-CQFCTV (Z9X 1.1.0-beta5): the update screen froze 5 s after Cancel and Android
+ * Host check of Cancel during an install (CancelFlow + its wiring in UpdateService). Problem a user report,
+ * a user report (HB beta35) and a user report (Z9X 1.1.0-beta5): the update screen froze 5 s after Cancel and Android
  * reported an ANR, the main thread waited in UpdateEngine.cancel while update_engine wrote the payload.
  * Usage: java org.lumen.updater.CancelFlowTest path/to/UpdateService.java
  */

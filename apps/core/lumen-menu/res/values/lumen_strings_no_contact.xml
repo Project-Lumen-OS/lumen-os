@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lumen-menu Lumen option "No contact with Lumen servers" (General, Help; 2026-12-15): one switch
+     that stops every call to Lumen's servers, lumen-privacy NoContact (Settings.Global lumen_no_contact). -->
+<resources>
+    <string name="lumen_m_no_contact">No contact with Lumen servers</string>
+</resources>

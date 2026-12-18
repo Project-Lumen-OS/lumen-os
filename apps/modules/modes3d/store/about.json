@@ -1,0 +1,20 @@
+{
+  "tagline": {
+    "en": "The 3D modes this projector's hardware has and its stock menu hides.",
+    "ru": "Режимы 3D, которые есть у железа проектора, но скрыты в стоковом меню."
+  },
+  "features": {
+    "en": [
+      "Side by side and top and bottom 3D for DLP-Link glasses.",
+      "Its own 3D row on the Picture page, also on the quick menu or a remote key.",
+      "Works while a video plays, in SDR and up to 1080p.",
+      "Turn it off or remove it for 2D and the stock light."
+    ],
+    "ru": [
+      "3D бок о бок и верх и низ для очков DLP-Link.",
+      "Своя строка 3D на странице Изображение, её можно вынести в быстрое меню или на кнопку пульта.",
+      "Работает, пока играет видео, в SDR и до 1080p.",
+      "Выключите или удалите модуль, чтобы вернуть 2D и стоковый свет."
+    ]
+  }
+}

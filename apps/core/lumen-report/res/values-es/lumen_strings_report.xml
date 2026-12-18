@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">Enviado %1$s de %2$s</string>
     <string name="lumen_report_code">Código del informe</string>
     <string name="lumen_report_inc_starts">Registros de los últimos 5 arranques. Un informe ocupa hasta unos 25 MB.</string>
+    <string name="lumen_report_err_no_contact">«Sin contacto con los servidores de Lumen» está activado: no se envía nada a nuestros servidores. Desactívalo en los ajustes para enviar el informe.</string>
 </resources>

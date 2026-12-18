@@ -1,7 +1,7 @@
 device g0063 model G0063
 card
   top: round network | round theme | round general
-  row 1: wide keystone.ak_now | small keystone
+  row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
   row 4: wide game | small projection (yields) | small mirroring | small eye
@@ -15,9 +15,11 @@ section keystone  (stock order: settings_tree_product_dapeng projection_screen (
   toggle keystone.obstacle
   toggle keystone.curtain
   -- line
+  screen keystone.manual
   action focus.af_now
   screen focus.manual
   page focus.settings
+  screen zoom
   screen keystone.rotation
   action keystone.restore
   -- line
@@ -33,9 +35,11 @@ section lamp
 section picture
   choice picture.mode [ai, sport, hdr_vivid, color_accuracy, office, performance]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10  hint picture picture_mode
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
+  choice picture.color_temp [d65, color_temp_1, color_temp_2]
   choice picture.memc [off, low, medium, high] ordered
   toggle picture.ai_contrast
   toggle picture.super_res
+  toggle picture.hud
   toggle picture.ultra120
   screen picture.pro
   action picture.reset
@@ -64,7 +68,6 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
   choice game.allm [signal, device]
-  toggle game.picture_free
 section eye
   choice eye [off, on] ordered
 section network
@@ -93,9 +96,11 @@ section general
   choice eye [off, on] ordered
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
+  choice settings.anim_speed [normal, fast, off]
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys
+  toggle settings.remote_quiet
   choice settings.gear_key [quick_menu, picture]
   toggle voice.speak
   screen voice.key
@@ -113,6 +118,7 @@ section general
   -- help
   screen settings.report
   toggle settings.stats
+  toggle settings.no_contact
   screen settings.licences
   screen settings.system
 section developer
@@ -133,7 +139,6 @@ page picture.inputs
   action picture.inputs.copy
   action picture.inputs.undo
 page settings.power_on_off
-  choice power.boot_source [home, hdmi1, hdmi2]
   toggle power.on_music
   toggle power.on_ac
 page settings.advanced
@@ -148,14 +153,17 @@ popup keystone (rows with a tile of their own left out)
   keystone.obstacle
   keystone.curtain
   -- line
+  keystone.manual
   keystone.rotation
   keystone.restore
 popup picture (rows with a tile of their own left out)
   picture.mode
   picture.pq
+  picture.color_temp
   picture.memc
   picture.ai_contrast
   picture.super_res
+  picture.hud
   picture.ultra120
   picture.pro
   picture.reset

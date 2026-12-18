@@ -22,5 +22,11 @@ grep -q 'scroll.addView(col);' "$S/SettingsActivity.java" && grep -q 'setContent
   || { echo "FAIL SettingsActivity: the column is not in a ScrollView"; bad=1; }
 grep -q 'does not change the picture' "$HERE/res/values/strings.xml" && grep -q 'Картинку он не меняет' "$HERE/res/values-ru/strings.xml" \
   || { echo "FAIL strings: the help does not say that ClipGuard leaves the picture alone"; bad=1; }
-[ $bad = 0 ] && echo "ok   ClipGuard Android side: signal and DBLE strength every second, frame waits, scrolling screen, honest help"
+grep -q 'GuardService.switchTo(this, checked)' "$S/SettingsActivity.java" && grep -q 'adv.setVisibility(View.GONE);' "$S/SettingsActivity.java" \
+  || { echo "FAIL SettingsActivity: no one switch to start, or Advanced settings shown from the start"; bad=1; }
+grep -q 'if (!on) e.putBoolean(GATE, false).putBoolean(HOLD, false);' "$S/GuardService.java" \
+  || { echo "FAIL GuardService: the switch off leaves a scene rule running"; bad=1; }
+grep -q 'ClipGuard needs DBLE on\|needs DBLE on' "$HERE/res/values/strings.xml" \
+  || { echo "FAIL strings: the screen does not say ClipGuard needs DBLE on"; bad=1; }
+[ $bad = 0 ] && echo "ok   ClipGuard Android side: signal and DBLE strength every second, frame waits, scrolling screen, one switch, honest help"
 exit $bad

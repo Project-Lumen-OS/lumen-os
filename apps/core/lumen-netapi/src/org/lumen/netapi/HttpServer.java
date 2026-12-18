@@ -28,7 +28,18 @@ public final class HttpServer {
         void warn(String what, Throwable t);
     }
 
-    private final Router router;
+    /**
+     * What answers the requests: the network API's Router, or a Store module's own web page (lumen-module-web
+     * WebAccess: the CEC tools and EDID info modules), so every Lumen HTTP port has this one server.
+     */
+    public interface Handler {
+        Http.Response handle(Http.Request r);
+
+        /** The answer to a request that could not be read (too large, malformed, too slow). */
+        Http.Response refuse(int status, String code, String message);
+    }
+
+    private final Handler router;
     private final int port;
     private final Log log;
     final Predicate<InetAddress> lan;
@@ -36,11 +47,11 @@ public final class HttpServer {
     private volatile ServerSocket socket;
     private Thread acceptor;
 
-    public HttpServer(Router router, int port, Log log) {
+    public HttpServer(Handler router, int port, Log log) {
         this(router, port, log, LanAddress::isLan, READ_TIMEOUT_MS);
     }
 
-    HttpServer(Router router, int port, Log log, Predicate<InetAddress> lan, int readTimeoutMs) {
+    HttpServer(Handler router, int port, Log log, Predicate<InetAddress> lan, int readTimeoutMs) {
         this.readTimeoutMs = readTimeoutMs;
         this.router = router;
         this.port = port;
@@ -135,7 +146,7 @@ public final class HttpServer {
                 if (q == null) return;
                 r = router.handle(q);
             } catch (Http.Bad b) {
-                r = Router.error(b.status, b.code, b.getMessage());
+                r = router.refuse(b.status, b.code, b.getMessage());
             }
             Http.write(c.getOutputStream(), r);
         } catch (SocketTimeoutException e) {

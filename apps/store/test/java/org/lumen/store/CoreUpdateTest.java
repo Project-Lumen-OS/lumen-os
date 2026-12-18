@@ -76,7 +76,7 @@ public final class CoreUpdateTest {
         Catalog.Build b = m.builds.get(0);
         assertThat(b.coreApi).isEqualTo(7);
         assertThat(b.permissions).containsExactly("android.permission.DUMP", "android.permission.HDMI_CEC").inOrder();
-        assertThat(Catalog.FORMAT).isEqualTo(3);
+        assertThat(Catalog.FORMAT).isEqualTo(4);
     }
 
     @Test
@@ -97,7 +97,7 @@ public final class CoreUpdateTest {
         // format 2 knows no kind core (the address of format 2 serves Stores that refuse it)
         assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 2, \"serial\": 5, \"modules\": ["
                 + coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP)) + "]}", KEY));
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 4, \"serial\": 5, \"modules\": []}", KEY));
+        assertThrows(Catalog.Bad.class, () -> Catalog.parse("{\"format\": 5, \"serial\": 5, \"modules\": []}", KEY));
     }
 
     // ------------------------------------------------------------------ offers
@@ -108,7 +108,7 @@ public final class CoreUpdateTest {
         Catalog.Module m = v3(coreModule("", coreBuild(201, "\"g0082\"", 7, DUMP))).module("core");
         Access.Offer up = Access.decide(m, Z9X, image(200, OTHER), KEY);
         assertThat(up.state).isEqualTo(Access.State.UPDATE);
-        assertThat(up.automatic).isTrue();
+        assertThat(Access.waiting(Collections.singletonList(up))).isEqualTo(1);   // waits for the user, never by itself
         assertThat(up.removable).isFalse();
         assertThat(up.kept).isEqualTo(Access.Kept.BUILT_IN);
         assertThat(up.build.versionCode).isEqualTo(201);
@@ -150,7 +150,10 @@ public final class CoreUpdateTest {
         assertThat(out.get(0).state).isEqualTo(Access.State.UPDATE);
         assertThat(out.get(1).state).isEqualTo(Access.State.NEEDS_CORE);
         assertThat(out.get(1).build.minCore).isEqualTo(7);
-        assertThat(out.get(1).automatic).isFalse();
+        // Update Lumen Core on the module's page opens the Core's page: the user confirms the Core's own build there
+        assertThat(Access.confirmPage(out.get(1), out)).isSameInstanceAs(out.get(0));
+        assertThat(Access.confirmPage(out.get(0), out)).isSameInstanceAs(out.get(0));
+        assertThat(Access.waiting(out)).isEqualTo(1);                          // the Core update; NEEDS_CORE waits for it
         assertThat(Access.coreFor(out.get(1), out)).isSameInstanceAs(out.get(0));
         assertThat(Access.coreFor(out.get(0), out)).isNull();
         // a Core update that does not answer the module's level: the module stays hidden
@@ -229,7 +232,7 @@ public final class CoreUpdateTest {
         staged.put("org.lumen.projector", 201L);
         List<Access.Offer> out = Access.coreFirst(Arrays.asList(core, mod), Z9X, staged);
         assertThat(out.get(0).state).isEqualTo(Access.State.RESTART);
-        assertThat(out.get(0).automatic).isFalse();                            // not staged twice
+        assertThat(Access.waiting(out)).isEqualTo(0);                          // not staged twice, nothing to confirm
         assertThat(out.get(1).state).isEqualTo(Access.State.HIDDEN);           // nothing to offer first any more
         staged.put("org.lumen.projector", 200L);                               // an older staged one: offer the newer
         assertThat(Access.coreFirst(Arrays.asList(core, mod), Z9X, staged).get(0).state).isEqualTo(Access.State.UPDATE);
@@ -319,6 +322,19 @@ public final class CoreUpdateTest {
         return new String(Files.readAllBytes(root().resolve(rel)), StandardCharsets.UTF_8);
     }
 
+    /**
+     * A source of the image table: the tree's file, else for a model's data path devices/CODE/NAME the NAME of the
+     * model's line (its model.toml extends=), as a recipe reads {device}/NAME (tools/devices/assemble_app.py).
+     */
+    static String readSource(String rel) throws Exception {
+        if (Files.isRegularFile(root().resolve(rel))) return read(rel);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("devices/([a-z0-9]+)/(.+)").matcher(rel);
+        if (!m.matches()) return read(rel);
+        java.util.regex.Matcher e = java.util.regex.Pattern.compile("(?m)^extends = '([^']+)'$")
+                .matcher(read("devices/" + m.group(1) + "/model.toml"));
+        return e.find() ? read(e.group(1) + "/" + m.group(2)) : read(rel);
+    }
+
     /** The image table equals what every Core manifest of the tree requests: a new uses-permission needs its row. */
     @Test
     public void theImageTableIsTheTreesCoreManifests() throws Exception {
@@ -327,7 +343,7 @@ public final class CoreUpdateTest {
         for (String f : t.modelsOf.keySet()) {
             List<String> src = t.sourcesOf.get(f);
             assertThat(src).isNotNull();
-            Set<String> want = CoreUpdate.requested(read(src.get(0)), src.size() > 1 ? read(src.get(1)) : null);
+            Set<String> want = CoreUpdate.requested(readSource(src.get(0)), src.size() > 1 ? readSource(src.get(1)) : null);
             assertWithMessage(f).that(t.permissionsOf.get(f)).containsExactlyElementsIn(want);
         }
         // every model with an image Core is in one recipe (the device folders of the projectors)
@@ -348,7 +364,7 @@ public final class CoreUpdateTest {
         // the image lets the Store stage (Android refuses a staged session of an installer not listed)
         assertThat(read("platform/image/etc/sysconfig-nogms.xml")).contains("<whitelisted-staged-installer package=\"org.lumen.store\" />");
         assertThat(read("apps/store/AndroidManifest.xml")).contains("android.permission.INSTALL_PACKAGES");
-        assertThat(read("apps/store/assets/lumen_store/catalog_url.txt").trim()).isEqualTo("https://api.lumen-os.net/store/v3/catalog.json");
+        assertThat(read("apps/store/assets/lumen_store/catalog_url.txt").trim()).isEqualTo("https://api.lumen-os.net/store/v4/catalog.json");
         assertThat(CoreUpdate.refused(" 12 x 0 -3 12,15\n")).containsExactly(12L, 15L).inOrder();
         assertThat(CoreUpdate.refused(null)).isEmpty();
     }

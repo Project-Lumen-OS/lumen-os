@@ -1,0 +1,18 @@
+{
+  "tagline": {
+    "en": "Video, music and the screen of an iPhone, iPad or Mac on the projector.",
+    "ru": "Видео, музыка и экран iPhone, iPad или Mac на проекторе."
+  },
+  "features": {
+    "en": [
+      "Send a video, music or the whole screen from an iPhone, iPad or Mac.",
+      "Built into Lumen OS, nothing to install.",
+      "New versions come through Lumen Store without a system update."
+    ],
+    "ru": [
+      "Отправляйте видео, музыку или весь экран с iPhone, iPad или Mac.",
+      "Встроен в Lumen OS, ставить ничего не нужно.",
+      "Новые версии приходят через Lumen Store без обновления системы."
+    ]
+  }
+}

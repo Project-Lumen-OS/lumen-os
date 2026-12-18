@@ -192,7 +192,7 @@ public final class PowerPressTest {
         wlamp.turnOff(ok -> { });
         check(press(r, 400_500, 0, false, false).equals(list(PowerAction.RELIGHT)), "the dark light comes back during the wake");
 
-        // the owner's sequence: sleep, one wake press, the screen on, no second shutdown
+        // the maintainer's sequence: sleep, one wake press, the screen on, no second shutdown
         PowerPress o = new PowerPress(null, SLEEP_FIRST);
         List<PowerAction> all = new ArrayList<>(press(o, 500_000, 0, false, false));
         o.onSleep();
@@ -230,15 +230,36 @@ public final class PowerPressTest {
         check(press(c, 801_000, 0, false, false).equals(list(PowerAction.MENU)), "changed in the menu: the next press opens the menu");
         check(press(c, 802_000, 7, false, false).equals(list(PowerAction.SLEEP)), "changed in the menu: the next hold sleeps");
 
-        // the power key again while the power menu is open: power off (stock PowerUI.dispatchAction), the hold unchanged
-        check(PowerKeyChoice.POWER_MENU.shortPress(true) == PowerAction.POWER_OFF && PowerKeyChoice.SLEEP.shortPress(true) == PowerAction.POWER_OFF
+        // the power key again while the power menu is open: the menu's Sleep (stock PowerUI.dispatchAction sends the power
+        // key, the standby), the hold unchanged
+        check(PowerKeyChoice.POWER_MENU.shortPress(true) == PowerAction.MENU_SLEEP && PowerKeyChoice.SLEEP.shortPress(true) == PowerAction.MENU_SLEEP
                 && PowerKeyChoice.POWER_MENU.shortPress(false) == PowerAction.MENU && PowerKeyChoice.SLEEP.shortPress(false) == PowerAction.SLEEP,
-                "a short press with the menu open powers off, whatever the setting");
+                "a short press with the menu open is the menu's Sleep, whatever the setting");
+        // no press of the remote power key is a power off (the remote power key sleeps; Lumen's Power off holds the
+        // HDMI-CEC wake off until the next start): every action of a press, hold or second press is a menu or a sleep
+        for (PowerKeyChoice ch : PowerKeyChoice.values()) {
+            for (boolean menuOpen : new boolean[]{false, true}) {
+                PowerAction sp = ch.shortPress(menuOpen), h = ch.hold();
+                check((sp == PowerAction.MENU || sp == PowerAction.SLEEP || sp == PowerAction.MENU_SLEEP)
+                        && (h == PowerAction.MENU || h == PowerAction.SLEEP), "the power key never powers off: " + ch + " open=" + menuOpen
+                        + " short=" + sp + " hold=" + h);
+            }
+        }
+        // a user report (Z9X HB beta38, 2026-12-09 08:46:01-02): the user's stock habit, the remote power key twice 0.8 s apart
+        // ("round power menu shown", then "power key short press again"), powered off and held the HDMI-CEC wake off, so
+        // "Alice, turn on the projector" did nothing until the remote started it at 13:05. Replay: the second press sleeps.
+        boolean[] menuShown = {false};
+        PowerPress twice = new PowerPress(null, () -> PowerKeyChoice.POWER_MENU, () -> menuShown[0]);
+        List<PowerAction> first = press(twice, 30_361_000, 0, false, false);
+        menuShown[0] = first.equals(list(PowerAction.MENU));
+        List<PowerAction> second = press(twice, 30_361_834, 0, false, false);
+        check(first.equals(list(PowerAction.MENU)) && second.equals(list(PowerAction.MENU_SLEEP)),
+                "LR-U0E4EF: the power key twice = the power menu, then its Sleep (an HDMI device can turn it on again): " + first + second);
         boolean[] open = {false};
         PowerPress mo = new PowerPress(null, () -> PowerKeyChoice.POWER_MENU, () -> open[0]);
         check(press(mo, 900_000, 0, false, false).equals(list(PowerAction.MENU)), "menu closed: a short press opens it");
         open[0] = true;
-        check(press(mo, 901_000, 0, false, false).equals(list(PowerAction.POWER_OFF)), "menu open: the second short press powers off");
+        check(press(mo, 901_000, 0, false, false).equals(list(PowerAction.MENU_SLEEP)), "menu open: the second short press is the menu's Sleep");
         check(press(mo, 902_000, 7, false, false).equals(list(PowerAction.SLEEP)), "menu open: the hold still sleeps");
         check(press(mo, 903_000, 0, true, false).isEmpty(), "menu open: a canceled press does nothing");
         PowerPress so = new PowerPress(null, SLEEP_FIRST, () -> open[0]);
@@ -246,8 +267,8 @@ public final class PowerPressTest {
         List<PowerAction> held = new ArrayList<>();
         held.addAll(pressOpening(so, 904_000, 7, open));
         check(open[0], "Sleep setting: the hold opened the menu");
-        check(held.equals(list(PowerAction.MENU)), "Sleep setting: the hold opens the menu, its own UP does not power off: " + held);
-        check(press(so, 905_000, 0, false, false).equals(list(PowerAction.POWER_OFF)), "Sleep setting, menu open: a short press powers off");
+        check(held.equals(list(PowerAction.MENU)), "Sleep setting: the hold opens the menu, its own UP does not sleep: " + held);
+        check(press(so, 905_000, 0, false, false).equals(list(PowerAction.MENU_SLEEP)), "Sleep setting, menu open: a short press is the menu's Sleep");
         check(press(new PowerPress(null, SLEEP_FIRST, null), 906_000, 0, false, false).equals(list(PowerAction.SLEEP)),
                 "no menu source: a short press keeps the setting");
 

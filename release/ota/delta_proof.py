@@ -4,11 +4,11 @@
 
     delta_proof.py PAYLOAD_OR_OTA_ZIP --new NEW_SYSTEM.img --old OLD_SYSTEM.img
 
-Lumen OS 1.0 / 1.0.0 exist only as the owner's PRIVATE image (MediaTek codec libraries inside, never
+Lumen OS 1.0 / 1.0.0 exist only as the maintainer's PRIVATE image (MediaTek codec libraries inside, never
 published). A delta from one private image to the next is publishable when every byte it carries
 comes from Lumen's own files: unchanged files are SOURCE_COPY operations (block numbers, no data), and
 a delta only installs on a projector whose system is byte-identical to --old (update_engine checks the
-source hashes), i.e. the owner's own projector. This script decides that from the bytes, not from
+source hashes), i.e. our own projector. This script decides that from the bytes, not from
 names (fails closed, exit 1):
 
   1. protected files of each image: every regular file whose sha256 is in check_image.MTK_SHA, every

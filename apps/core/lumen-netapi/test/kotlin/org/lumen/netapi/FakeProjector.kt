@@ -27,7 +27,9 @@ class FakeProjector : Projector {
 
     override fun info() = linkedMapOf("model" to "M0001", "name" to "Test projector", "device" to "Living room", "build" to "1.0.9")
     override fun features() = feats
-    override fun read(): Map<String, String> = values
+    /** How often the full device read ran (GET /v1/state does it, GET /v1/status must not). */
+    var reads = 0
+    override fun read(): Map<String, String> { reads++; return values }
     override fun set(id: String, value: String): Projector.Outcome { calls += "set $id $value"; return outcome }
     override fun run(id: String): Projector.Outcome { calls += "run $id"; return outcome }
     override fun open(id: String): Projector.Outcome { calls += "open $id"; return outcome }
@@ -61,6 +63,10 @@ class FakeProjector : Projector {
         synchronized(calls) { calls += "recall $id" }
         return recall(id)
     }
+
+    /** The signal as Core's capability answers it; null: the unit has no signal reader. */
+    var sig: Map<String, Any>? = null
+    override fun signal(): Map<String, Any>? = if (stock) super.signal() else sig
 
     /** The motors this unit steps by command. */
     var motors: Set<String> = emptySet()

@@ -1,0 +1,160 @@
+# devices/g0070/stock.tsv: the stock facts of the T10 (G0070) behind its model data, read from the official package of its
+# stock v1.6.3 (MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404, the FULL OTA unpacked on build-host
+# ~/devices/g0070_mt9952/fw_v1.6.3/new) and a unit's Lumen Installer dump of the same build (a user report: its boot and
+# bootdata of slot a are the package's images). The package's own facts first (one model runs it in Lumen, so they live
+# here and not in a firmware folder), then the model's. tools/devices/test/stock_facts.py holds the model's data (registry,
+# HAL table, menu, restore rows, remotes) against these lines. Columns: kind, key, value, evidence.
+fact	firmware	v1.6.3	META-INF/com/android/metadata post-build MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/v1.6.3:user/test-keys
+fact	folder	release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404	product-library CDN, 1-byte range answers 206
+fact	bins	XR03B XR06B	the USB files of that folder found by name (XR03B 2621641520 B, plain ETag e800cc0362c824e800628e435b7e596f)
+fact	zip	XGIMI_HORSEPOPULAR_XR03B_FULL_V1.6.3.zip 1913609321 b24a7fbb1c9371b1815ec61215cc5a8b	FULL OTA zip: name, size, plain ETag (md5)
+fact	build_utc	1792564953	post-timestamp = ro.build.date.utc
+fact	vendor_fingerprint	MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/xgimi10211438:user/test-keys	vendor/build.prop
+fact	gmpf_lib64	635b586c08c7716bc0a74a3d9aab0c775704e13e2d505e522c08c29934f37017	vendor/lib64/xgimi.hardware.gmpf@1.0.so
+fact	hal_table	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	tools/hal/hidl_stock.py of that library: IGmpf 702 methods = the Z9X v6.15.62 interface (0 renumbered), IGmpf2 352
+fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
+fact	keylayouts	22	vendor/usr/keylayout .kl files; all equal the Z9X v6.15.62 files but Vendor_000d_Product_3843.kl (as on the RS 20)
+fact	blobs	z9x-v61558-b	the nine files of release/ota/image/blobs_allow.txt byte for byte: system_ext libc2plugin_store and c2.info, system libcodec2_soft_common, the VNDK APEX libstagefright_foundation (32 and 64 bit), vendor audio_policy_configuration.xml = its from= source 19b9d27d
+fact	avb	vbmeta key sha1 f72bf65587c3, flags 0	avbtool info_image of vbmeta.img (the XGIMI RSA4096 key of the Z9X line)
+fact	super	4617928704 group_oem 4613734400	lpdump of the unit on it (report LR-UR3TVV): the Z9X layout; by-name partitions the Z9X ones (eMMC 128 GB, userdata larger)
+fact	fstab	f2fs /data and /metadata	vendor/etc/fstab.mt9952 sha256 077c66f315a1
+fact	code	G0070	xgimiconfig/G0070/system.ini and vendor/etc/xgimimodelname/G0070/build.prop of v1.6.3
+fact	product	Product_xwgnjy	system.ini ProductName, xgimimodelname ro.product.name Product_xwgnjy
+fact	show_name	T10	the unit's xgimi.bt.name (dump LR-UR3TVV getprop); system.ini DeviceShowName is the product id xwgnjy
+fact	update_bin	XGIMI_HORSEPOPULAR_XR03B.bin	system.ini UpdateBinName (the USB restore file of this code)
+fact	line	MTK9681/xuanwu-home-guonei LIBRA_JY origin/9681_TAG55_XWJY_OTA3_20251105	ro.vendor.xgimi.buildbrach of v1.6.3 (dump getprop), the CDN folder of the package
+fact	kernel	the Z9X kernel build (5.15.167 g6af14f615a75, Wed Aug 20 13:52:29 2025; the banner says CST where the Z9X's says HKT)	boot.img of v1.6.3: IKCONFIG f85b4516 and Module.symvers byte for byte the Z9X 6.15.62 ones (kscan.py), vendors/xgimi/image/kprofiles.tsv k167
+fact	feature_sha256	a1e0c6fb719f5524d16732d8370c00e9f0942d0f06e0678264ef5c7ae372c8cb	xgimiconfig/G0070/feature/feature.xml
+fact	tree	settings_tree_product_xwgnjy a1abacdcbc6d87fc0174b94dbcadf577ccd868ad8a9d6313de1bdfd18b77d8c7	newsettings 6.03.05.13 release_838_newsettings.apk 1b7fc44e45fe2451 raw resource (res/6q.json)
+node	picture.mode	ai teleplay movice_v3 gorgeous sport imax_enhanced hdr_vivid prof_color_accuracy picture_filmmaker_mode performance picture_dolby_bright picture_dolby_soft picture_dolby_curtain	the image_mode_3_state page of the tree (image_mode_ dropped)
+node	zoom	optics_zoom_and_tilt_shift digital_zoom_and_displacement	the zoom pages of the tree (Z9X: zoom_and_move)
+feature	dolby_vision_screen_version	2	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: -)
+feature	edid_2_version_val	1	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 1)
+feature	hgig_mode	1	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: -)
+feature	stepless_zooming	false	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: false)
+feature	support_Adaptived_AK	3	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 5)
+feature	support_ambient_light	false	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: false)
+feature	support_brightness_boost	0	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 2)
+feature	support_burnin_autofanspeed	1	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 0)
+feature	support_dolby_vision	true	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: -)
+feature	support_dts_vx_effect	true	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: true)
+feature	support_filmmaker	true	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: false)
+feature	support_imax	true	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: false)
+feature	support_pantilt_type	0	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 1)
+feature	support_smartcurtain_service	-	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: true)
+feature	obstacle_ak_image_type	-	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 1)
+feature	support_tilt_shift_curtain	1	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: -)
+feature	support_tiltshift_type	2	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 0)
+feature	support_wall_color_adjust	false	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: true)
+feature	support_zoom_and_displacement_type	-	feature.xml of G0070 (the Z9X G0082 of 6.15.58, dump LR-UN5T90: 1)
+diff	angle_monitor	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	auto_keystone	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	auto_keystone_shift_curtain	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	boot_focus	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	digital_zoom_and_displacement	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	displacement_autoKeystone_v5	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	displacement_focus	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	gyroscope_calibration	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	high_altitude_mode	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_3d_frame_packing	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_3_color_temp	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_gorgeous	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_imax_enhanced	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_movice_v3	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_set_dynamic_state	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_teleplay	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	image_mode_vibrant_correct	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	keystone_pattern_jy	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_mem_manager_small_title	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_mem_small_title_my	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory_common_back	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory_delete	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory_list	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory_list_item	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory_rename	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	lens_memory_save	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	optics_zoom_and_tilt_shift	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_dolby_curtain	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_dolby_curtain_gain	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_dolby_curtain_size	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_enhanced_hdr_mapping	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_filmmaker_mode	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_gamut_xw	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_hdr_curtain_gain	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_hdr_curtain_size	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	picture_hdr_enhancement	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	pjlink_port	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	pjlink_state	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	pjlink_switch	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_id_group	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_id_number	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_master_mode	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_response_all	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_response_group	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_state	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	serial_port_control_switch	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	signal_keep_3d_mode	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	signal_one_key_to_play	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	sound_mode_harman_caton_soundtrack	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	sound_strong_effect_native	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	voice_audio_spdif_arc	stock only	node of settings_tree_product_xwgnjy, not in settings_tree_product_dapeng (same APK)
+diff	auto_keystone_ak3_diana	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	brightness_adjustment_only_boost_back	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	cmiit_id	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	curtain_projection_self_adapt	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	focus_correction	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	image_dynamic_black_bit_enhancement	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	image_mode_3_color_temp_dapeng	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	image_mode_custom_hdr_mapping	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	image_mode_office_platform_9270	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	image_mode_prefect_120	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	image_mode_standard	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	keystone_non_inductive_real_time	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	picture_gamut_athenaultra	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	picture_screen_rotation	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	projection_area_self_adapt	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	smart_auto_focus	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	sound_mode_harman_caton_soundtrack_v5	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	sound_strong_effect	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	voice_audio_arc	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	wall_color_calibration	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+diff	zoom_and_move	Z9X only	node of settings_tree_product_dapeng, not in settings_tree_product_xwgnjy (same APK)
+gap	auto_keystone	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	auto_keystone_shift_curtain	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	boot_focus	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	digital_zoom_and_displacement	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	displacement_autoKeystone_v5	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	displacement_focus	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	gyroscope_calibration	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	high_altitude_mode	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	image_3d_frame_packing	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	image_mode_set_dynamic_state	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	image_mode_vibrant_correct	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	keystone_pattern_jy	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_mem_manager_small_title	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_mem_small_title_my	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory_common_back	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory_delete	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory_list	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory_list_item	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory_rename	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	lens_memory_save	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	picture_enhanced_hdr_mapping	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	picture_gamut_xw	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	picture_hdr_curtain_gain	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	picture_hdr_curtain_size	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	picture_hdr_enhancement	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	pjlink_port	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	pjlink_state	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	pjlink_switch	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_id_group	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_id_number	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_master_mode	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_response_all	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_response_group	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_state	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	serial_port_control_switch	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	signal_keep_3d_mode	not shown	stock row of the T10 tree, the Z9X app has no code for it
+gap	voice_audio_spdif_arc	not shown	stock row of the T10 tree, the Z9X app has no code for it

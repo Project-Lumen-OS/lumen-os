@@ -13,7 +13,7 @@
 #   VENDOR   default DUMP/vendor; EXTCSD the kernel's EXT_CSD text, default: written here with [179] = 0x08 (boot area 1,
 #            the area of the dump's running half a; no live X50 read exists, the HB read gave the format)
 #
-# The case of the owner's question (2026-11-15): XGIMI's own update left the other half on another version, so the two
+# The case of open question (2026-11-15): XGIMI's own update left the other half on another version, so the two
 # halves differ in the boot chain too (boot, dtbo, mboot, tvconfig, tvservice, bootdata) and not only in optee, owl,
 # satf, xgimiconfig, vbmeta_system. The script writes the old images over half b of a copy of the dump (as
 # update_engine does: the image bytes, the rest of the partition as it was), then:

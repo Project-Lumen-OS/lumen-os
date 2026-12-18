@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Gate mutants of lumen-menu: each mutant weakens the "absent feature = no row" rule, the
 profile checks or the window hosts (section 11); test/run.sh must turn red for every one. Each mutant runs in a
-scratch gsi/ of links to the repo's files (test/scratch.py), only the mutated file a copy, never in place; the
+scratch tree of links to the repo's files (test/scratch.py), only the mutated file a copy, never in place; the
 unmutated scratch tree must be green first.
 
 A mutant's path is relative to the module; ../../../devices/<codename>/menu.json names a model's profile, and the
@@ -22,7 +22,7 @@ G = os.path.dirname(os.path.dirname(os.path.dirname(MOD)))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 sys.path.insert(0, HERE)
 import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
-import scratch  # noqa: E402  (the scratch gsi/ of links the module's mutators share)
+import scratch  # noqa: E402  (the scratch tree of links the module's mutators share)
 SUITE = "apps/core/lumen-menu/test/run.sh"
 S = "src/org/lumen/menu/"
 MC = "src/org/lumen/projector/panel/MenuController.java"
@@ -48,14 +48,14 @@ MUTANTS = [
     ("optical: the row needs a connected device", "src/org/lumen/menu/sound/SoundOutputs.java", " && !OPTICAL.equals(k) && !listed.contains(k)) {", " && !listed.contains(k)) {"),
     ("optical: no format on the card", "src/org/lumen/menu/sound/SoundOutputs.java", " || OPTICAL.equals(now.kind)) ? format", ") ? format"),
     ("optical: unknown token", "src/org/lumen/menu/sound/SoundOutputs.java", "Arrays.asList(AUTO, SPEAKER, OPTICAL, ARC,", "Arrays.asList(AUTO, SPEAKER, ARC,"),
-    # ---- a power press during the start does nothing (BootKeys, report LR-P2ZK15)
+    # ---- a power press during the start does nothing (BootKeys, a user report)
     ("boot keys: the animation ignored", S + "BootKeys.java", '        if ("running".equals(bootanim)) return "boot animation running";\n', ""),
     ("boot keys: the start complete ignored", S + "BootKeys.java", '        if (!"1".equals(bootCompleted)) return "start not complete";\n', ""),
     ("boot keys: the user unlock ignored", S + "BootKeys.java", '        if (!userUnlocked) return "start not complete (user not unlocked)";\n', ""),
     ("boot keys: start complete read as 0", S + "BootKeys.java", '!"1".equals(bootCompleted)', '"0".equals(bootCompleted)'),
     ("boot keys: another start property", S + "BootKeys.java", '"sys.boot_completed";', '"dev.bootcomplete";'),
     ("boot keys: another animation property", S + "BootKeys.java", '"init.svc.bootanim";', '"service.bootanim.exit";'),
-    # ---- the power menu as stock (power-menu-1127): five items, the 15 s power off, the power key again powers off
+    # ---- the power menu as stock: five items, the 15 s power off, the power key again powers off
     # ---- the settings button's short press: the user's choice (General, GearKeyPrefs), quick menu by default
     ("gear: the choice ignored", MC, "        if (GearKeyPrefs.choice(app) == GearKeyChoice.PICTURE) togglePicture();",
      "        if (false) togglePicture();"),
@@ -73,7 +73,7 @@ MUTANTS = [
     ("gear: a broken token is taken", S + "GearKeyChoice.java", "if (c.token.equals(token)) return c;", "if (token != null) return c;"),
     ("gear: every model starts on Picture settings", "../../../devices/g0111/menu.json", '"keys": {"gear_short": "quick_menu"',
      '"keys": {"gear_short": "picture"'),
-    ("gear: TITAN starts on Picture settings again (owner 2026-12-03: the quick menu on every model)",
+    ("gear: TITAN starts on Picture settings again (2026-12-03: the quick menu on every model)",
      "../../../devices/h0063/menu.json", 'the TITAN family stays as stock"\n  }\n}',
      'the TITAN family stays as stock"\n  },\n  "keys": {"gear_short": "picture"}\n}'),
     ("gear: no row in General", "../../../devices/h0061/menu.json",
@@ -94,6 +94,49 @@ MUTANTS = [
     ("key back: unkey keeps the mark", S + "MenuRequest.java", "        String p = place.substring(KEY.length());", "        String p = place;"),
     ("key back: a place marked twice", S + "MenuRequest.java", "return place == null || byKey(place) ? place : KEY + place;",
      "return place == null ? place : KEY + place;"),
+    # the Lumen Store's pin places of a module row (MenuRequest.PIN_QUICK / PIN_KEYS, QuickPin): KeyEntryTest, QuickTest
+    ("pin: the quick menu place unread", S + "MenuRequest.java", "        return pinned(place, PIN_QUICK);", "        return null;"),
+    ("pin: the remote key place unread", S + "MenuRequest.java", "        return pinned(place, PIN_KEYS);", "        return null;"),
+    ("pin: half a row key taken", S + "MenuRequest.java", "return slash > 0 && slash < key.length() - 1 ? key : null;", "return key;"),
+    ("pin: the pins not addressed", S + "MenuRequest.java", "\n                || pinQuick(place) != null || pinKeys(place) != null);", ");"),
+    ("pin: a row page not addressed", S + "MenuRequest.java", " || place.startsWith(ROW_PAGE)\n", "\n"),
+    ("pin: the quick menu not stored", S + "quick/QuickPin.java", "r == EditResult.DONE ? ed.toStore(stored) : null", "null"),
+    ("pin: the stored menu replaced by the default", S + "quick/QuickPin.java", "QuickLayoutJson.reconcile(stored, cat, defaults);", "defaults;"),
+    # ---- a Store module's row beside the stock rows it names (Beside, 2026-12-15: FFTB, Dynamic laser, Lumen
+    # HDR back beside DBLE and HDR in the professional settings; BesideTest, QuickTest.beside, wiring in run.sh)
+    ("beside: a family page's short key not taken", S + "Beside.java",
+     "return dot > 0 && rowKey.indexOf('.') < 0 && rowKey.equals(anchor.substring(dot + 1));", "return false;"),
+    ("beside: a module row taken as an anchor", S + "Beside.java", " || rowKey.indexOf('/') >= 0) return false;", ") return false;"),
+    ("beside: the last anchor shown wins", S + "Beside.java", "for (String a : anchors) if (a != null && shown.test(a)) return a;",
+     "String last = null;\n        for (String a : anchors) if (a != null && shown.test(a)) last = a;\n        if (last != null) return last;"),
+    ("beside: the anchor's own lines not skipped", S + "Beside.java",
+     "        while (i < n && (owners.get(i) == null || (own != null && own.equals(owners.get(i))))) i++;   // its own lines\n", ""),
+    ("beside: a header taken as a line", S + "Beside.java", "(owners.get(i) == null || (own != null",
+     "(owners.get(i) == null || owners.get(i).startsWith(\"#\") || (own != null"),
+    ("beside: placed modules not in key order", S + "Beside.java", " && owners.get(i).compareTo(key) < 0) {", ") {"),
+    ("beside: another anchor's modules skipped", S + "Beside.java", "owners.get(i) != null && besides.contains(owners.get(i))",
+     "owners.get(i) != null && owners.get(i).indexOf('/') > 0"),
+    ("quick: add-ons never beside their anchor", QS + "QuickCatalog.java", "String anchor = Beside.pick(a.beside, own::contains);", "String anchor = null;"),
+    ("quick: an add-on as an anchor", QS + "QuickCatalog.java", "Set<String> own = new HashSet<>(out.keySet());", "Set<String> own = out.keySet();"),
+    ("quick: beside in arrival order", QS + "QuickCatalog.java", "\n                    && list.get(i).id.compareTo(a.id) < 0) i++;", ") i++;"),
+    ("quick: beside under the module's group", QS + "QuickCatalog.java", "new QuickItem(a.id, a.kind, at.group, at.section, a.beside)",
+     "new QuickItem(a.id, a.kind, a.group, at.section, a.beside)"),
+    ("beside wiring: extensions placed at the section's end only", MC, "            for (Placed x : e.getValue()) place(e.getKey(), x);",
+     "            for (Placed x : e.getValue()) place(e.getKey(), new Placed(x.x, Collections.emptyList()));"),
+    ("beside wiring: no row knows its page", MC, "        rowPages.putIfAbsent(row, p);", "        rowPages.remove(row);"),
+    ("beside wiring: a family page's rows never hear it show", MC,
+     "        if (p != null && hooked.add(p)) p.alsoOnShown(() -> extensionsShown(p, f.id));", "        hooked.add(p);"),
+    ("beside wiring: a section anchor's rows left to the page's end", MC, "            rec.ride(a.feature, at < 0 ? list.size() : at, views);",
+     "            a.page.rows().addAll(views);"),
+    ("beside wiring: a profile page's rows never hear it show", MC, "extensionsShown(p, page.id); });", "});"),
+    ("prokeys: the module rows' source replaced", "src/org/lumen/projector/panel/ProKeys.java", "        KeyActions.addMore(MORE);",
+     "        KeyActions.removeMore(\"mod:\");\n        KeyActions.addMore(MORE);"),
+    ("prokeys: a module row its module keeps off the keys offered", "src/org/lumen/projector/panel/ProKeys.java",
+     "keys.add(k != null && AddOnRows.isKey(k) && !AddOnRows.keysAllowed(k) ? null : k);", "keys.add(k);"),
+    ("prokeys: a module row offered under its own pro value", "src/org/lumen/projector/panel/ProKeys.java",
+     "return AddOnRows.isKey(key) ? AddOnRows.keyAction(key) : \"do:\" + PREFIX + key;", "return \"do:\" + PREFIX + key;"),
+    ("beside wiring: module rows keep no key", "../lumen-core/src/org/lumen/core/android/ModuleMenu.java",
+     "                if (v instanceof Row) ((Row) v).setKey(r.key(module.pkg));\n", ""),
     ("key back: the window ignores the key's page", "src/org/lumen/projector/panel/QpdPanel.java",
      "        if (keyEntry.backCloses(stack.size())) return false;     // a remote key's page: BACK closes, as stock\n", ""),
     ("key back: the menu drops the key's mark", MC, "        if (MenuRequest.byKey(section)) { showByKey(MenuRequest.unkey(section)); return; }\n", ""),
@@ -109,11 +152,13 @@ MUTANTS = [
     ("stock menu: stop keeps counting", "src/org/lumen/menu/PowerCountdown.java", "    public void stop() {\n        left = OFF;", "    public void stop() {\n        left = left;"),
     ("stock menu: leaving Power off keeps counting", "src/org/lumen/menu/PowerCountdown.java", "        if (onPowerOff || left == OFF) return false;\n        left = OFF;", "        if (onPowerOff || left == OFF) return false;"),
     ("stock menu: a move onto Power off stops the count", "src/org/lumen/menu/PowerCountdown.java", "if (onPowerOff || left == OFF) return false;", "if (left == OFF) return false;"),
-    ("stock menu: the power key again opens the menu", "src/org/lumen/menu/PowerKeyChoice.java", "return menuOpen ? PowerAction.POWER_OFF : shortPress();", "return shortPress();"),
+    ("stock menu: the power key again opens the menu", "src/org/lumen/menu/PowerKeyChoice.java", "return menuOpen ? PowerAction.MENU_SLEEP : shortPress();", "return shortPress();"),
+    ("stock menu: the power key again is the plain sleep, the menu stays open", "src/org/lumen/menu/PowerKeyChoice.java",
+     "return menuOpen ? PowerAction.MENU_SLEEP : shortPress();", "return menuOpen ? PowerAction.SLEEP : shortPress();"),
     ("stock menu: the press rule ignores the open menu", "src/org/lumen/menu/PowerPress.java", "choice().shortPress(menuOpen != null && menuOpen.getAsBoolean())", "choice().shortPress()"),
     ("stock menu: the hold powers off with the menu open", "src/org/lumen/menu/PowerPress.java", "            held = true;\n            return choice().hold();",
-     "            held = true;\n            return menuOpen != null && menuOpen.getAsBoolean() ? PowerAction.POWER_OFF : choice().hold();"),
-    # ---- the power menu's Power off is Android's shutdown on every family (Halt), never a sleep (LR-YVHNX4)
+     "            held = true;\n            return menuOpen != null && menuOpen.getAsBoolean() ? PowerAction.MENU_SLEEP : choice().hold();"),
+    # ---- the power menu's Power off is Android's shutdown on every family (Halt), never a sleep (a user report)
     ("halt: power off sleeps", "src/org/lumen/projector/panel/Halt.java", "        c.getSystemService(PowerManager.class).shutdown(false, PowerManager.SHUTDOWN_USER_REQUESTED, false);",
      "        c.getSystemService(PowerManager.class).goToSleep(0);"),
     ("halt: power off restarts", "src/org/lumen/projector/panel/Halt.java", ".shutdown(false, PowerManager.SHUTDOWN_USER_REQUESTED, false);", ".reboot(PowerManager.SHUTDOWN_USER_REQUESTED);"),
@@ -149,10 +194,10 @@ MUTANTS = [
      "{HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS,", "{HELP, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_REPORT,"),
     ("optb: Help not the last group", S + "MenuSpec.java",
      "                    {\"storage_updates\", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT},\n"
-     "                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_LICENCES,\n"
-     "                            FeatureId.SETTINGS_SYSTEM}}},",
-     "                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_LICENCES,\n"
-     "                            FeatureId.SETTINGS_SYSTEM},\n"
+     "                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,\n"
+     "                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM}}},",
+     "                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,\n"
+     "                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM},\n"
      "                    {\"storage_updates\", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT}}},"),
     ("optb: picture off back on General", S + "MenuSpec.java",
      "{LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE,", "{LANGUAGE_TIME, FeatureId.LAMP_OFF, FeatureId.SETTINGS_LANGUAGE,"),
@@ -163,10 +208,10 @@ MUTANTS = [
      "FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL, FeatureId.SETTINGS_UI_RESOLUTION},"),
     ("optb: interface resolution not in System", S + "MenuSpec.java",
      "{\"system\", FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_SYSTEM_INFO,", "{\"system\", FeatureId.DEV_SYSTEM_INFO,"),
-    ("optb: power-on source stays on Input source", S + "MenuSpec.java",
+    ("optb: HDMI options missing from Input source", S + "MenuSpec.java",
      "{null, FeatureId.SOURCE_LIST, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI}}},",
-     "{null, FeatureId.SOURCE_LIST, FeatureId.POWER_BOOT_SOURCE, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI}}},"),
-    # ---- stock General > Advanced settings > Power on and off (advanced-settings-1128): one shared page pair
+     "{null, FeatureId.SOURCE_LIST, FeatureId.SETTINGS_CEC}}},"),
+    # ---- stock General > Advanced settings > Power on and off: one shared page pair
     ("advanced: power on with mains back on the power group", S + "MenuSpec.java",
      "FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO},", "FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO, FeatureId.POWER_ON_AC},"),
     ("advanced: power-on music after power on with mains", S + "MenuSpec.java",
@@ -230,28 +275,61 @@ MUTANTS = [
     ("game: picture mode list reads the mode too", S + "PictureSettingsRule.java",
      "            return Boolean.TRUE.equals(gameOn.get()) ? NOTE_GAME : null;\n        }",
      "            if (pictureMode.get() != null) return Boolean.TRUE.equals(gameOn.get()) ? NOTE_GAME : null;\n        }"),
-    # game-free-1201: the option Allow picture mode in game mode (GamePictureOption, GamePictureFreePrefs; off = stock)
-    ("game free: the list always open", S + "PictureSettingsRule.java",
-     "if (GamePictureOption.on()) return null;", "if (true) return null;"),
-    ("game free: the option ignored", S + "PictureSettingsRule.java",
-     "            if (GamePictureOption.on()) return null;                   // the user's option: the list opens in game mode\n", ""),
-    ("game free: the option opens the delay rows too", S + "PictureSettingsRule.java",
-     "if (gameLatency(f) && Boolean.TRUE.equals(gameOn.get())) return NOTE_GAME;",
-     "if (gameLatency(f) && Boolean.TRUE.equals(gameOn.get()) && !GamePictureOption.on()) return NOTE_GAME;"),
-    ("game free: on before the app installs it", S + "GamePictureOption.java", "return s != null && s.getAsBoolean();",
-     "return s == null || s.getAsBoolean();"),
-    ("game free prefs: default on", "src/org/lumen/projector/panel/GamePictureFreePrefs.java",
-     "GamePictureOption.install(() -> p.getBoolean(KEY, false));", "GamePictureOption.install(() -> p.getBoolean(KEY, true));"),
-    ("game free prefs: shown on by default", "src/org/lumen/projector/panel/GamePictureFreePrefs.java",
-     "return prefs(c).getBoolean(KEY, false) ? \"on\" : \"off\";", "return prefs(c).getBoolean(KEY, true) ? \"on\" : \"off\";"),
-    ("game free prefs: any value stored", "src/org/lumen/projector/panel/GamePictureFreePrefs.java",
+    # the option Allow picture mode in game mode is gone, its old file goes at the app's start
+    ("game free gone: the old file kept", "src/org/lumen/projector/panel/GamePictureFreePrefs.java",
+     "createDeviceProtectedStorageContext().deleteSharedPreferences(PREFS);", "createDeviceProtectedStorageContext();"),
+    # Don't ask to reconnect the remote (settings.remote_quiet, 2026-12-15: on by default = stock)
+    ("remote quiet: shown off by default", MS, "RemotePairing.askToReconnect(c) ? OFF : ON;", "RemotePairing.askToReconnect(c) ? ON : OFF;"),
+    ("remote quiet: written the wrong way round", MS, "RemotePairing.setAskToReconnect(c, OFF.equals(value))",
+     "RemotePairing.setAskToReconnect(c, ON.equals(value))"),
+    ("remote quiet: written without read back", MS, "\n                    && org.lumen.remote.RemotePairing.askToReconnect(c) == OFF.equals(value);", ";"),
+    ("remote quiet: no module row", MS, "        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return true;", "        if (false) return true;"),
+    ("remote quiet: not in General", S + "MenuSpec.java", "FeatureId.SETTINGS_REMOTE_KEYS,\n                            FeatureId.SETTINGS_REMOTE_QUIET, ",
+     "FeatureId.SETTINGS_REMOTE_KEYS,\n                            "),
+    # Animation speed (approved 2026-12-15), the menu's row over lumen-system AnimationSpeed
+    ("anim speed: no module row", MS, "        if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;", "        if (false) return true;"),
+    ("anim speed: written without read back", MS, "return AnimationSpeed.set(c, value) && value.equals(AnimationSpeed.get(c));",
+     "return AnimationSpeed.set(c, value);"),
+    ("anim speed: read as the colour vision", MS, "if (f == FeatureId.SETTINGS_ANIM_SPEED) return AnimationSpeed.get(c);",
+     "if (f == FeatureId.SETTINGS_ANIM_SPEED) return ColourVision.get(c);"),
+    ("anim speed: not in General", S + "MenuSpec.java", "FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED},",
+     "FeatureId.SETTINGS_MENU_DENSITY},"),
+    ("anim speed: off labelled fast", "src/org/lumen/projector/panel/MenuLabels.java",
+     'case "settings.anim_speed|off": return R.string.lumen_m_panel_off;', 'case "settings.anim_speed|off": return R.string.lumen_m_signal_refresh_fast;'),
+    ("statistics: shared row missing", "../../../devices/_menu/base.menu.json", '    "settings.stats": {},\n', ''),
+    ("statistics: menu reads the wrong choice", MS, "StatisticsConsent.on(c) ? ON : OFF", "StatisticsConsent.on(c) ? OFF : ON"),
+    ("statistics: menu does not write", MS, "StatisticsConsent.set(c, ON.equals(value)) && ", ""),
+    # "No contact with Lumen servers" (2026-12-15), the menu's row over lumen-privacy NoContact
+    ("no contact: no module row", MS, "        if (f == FeatureId.SETTINGS_NO_CONTACT) return true;", "        if (false) return true;"),
+    ("no contact: written without read back", MS, "return NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);",
+     "return NoContact.set(c, ON.equals(value));"),
+    ("no contact: read inverted", MS, "if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? ON : OFF;",
+     "if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? OFF : ON;"),
+    ("no contact: not in Help", S + "MenuSpec.java", "FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,\n", "FeatureId.SETTINGS_STATS,\n"),
+    ("no contact: not a module setting", S + "MenuSpec.java", "            FeatureId.SETTINGS_NO_CONTACT));", "            FeatureId.SETTINGS_STATS));"),
+    # picture hud: Picture HUD (picture.hud, 2026-12-15: off by default, the professional settings of every model)
+    ("hud: no module row", MS, "        if (f == FeatureId.PICTURE_HUD) return true; ", "        if (false) return true; "),
+    ("hud: written without read back", MS, "return HudSwitch.set(c, value) && value.equals(HudSwitch.get(c));", "return HudSwitch.set(c, value);"),
+    ("hud: on by default", "src/org/lumen/projector/panel/HudSwitch.java", "return prefs(c).getBoolean(KEY, false);",
+     "return prefs(c).getBoolean(KEY, true);"),
+    ("hud: any value stored", "src/org/lumen/projector/panel/HudSwitch.java",
      "        if (!\"on\".equals(token) && !\"off\".equals(token)) return false;\n", ""),
-    ("game free: written without read back", MS,
-     "return GamePictureFreePrefs.set(c, value) && value.equals(GamePictureFreePrefs.get(c));", "return GamePictureFreePrefs.set(c, value);"),
-    ("game free: no row on the Game page", S + "MenuSpec.java", "\n                    FeatureId.GAME_PICTURE_FREE, FeatureId.GAME_NATIVE_FPS}}},",
-     "\n                    FeatureId.GAME_NATIVE_FPS}}},"),
-    ("game free: no module row", MS, "        if (f == FeatureId.GAME_PICTURE_FREE) return true;", "        if (false) return true;"),
-    ("game free: Play 6 offers it", "../../../devices/g0058/menu.json", "\"game.picture_free\": \"the Play 6 keeps", "\"game.picture_free_x\": \"the Play 6 keeps"),
+    ("hud: not in the picture settings", S + "MenuSpec.java", "FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,\n",
+     "FeatureId.PICTURE_SUPER_RES,\n"),
+    ("hud: not on the professional page", S + "PictureSettingsRule.java",
+     "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,\n", "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,\n"),
+    # a choice value outside its options names itself (the vendor's game picture, TITAN Noir Max "...")
+    ("unlisted: a raw token shown", S + "UnlistedValue.java", "&& !listed && labelled;", "&& !listed;"),
+    ("unlisted: the device placeholder loses", S + "UnlistedValue.java", "return devicePlaceholder == null && value", "return value"),
+    ("unlisted: the rule not used", MC, "r.setPlaceholder(UnlistedValue.showsLabel(ph, val, i >= 0, val != null && labelled(f, val)) ? optionLabel(f, val) : ph);",
+     "r.setPlaceholder(ph);"),
+    # a tile's OK in the window on screen does its job (TITAN Noir Max beta25: tiles dead until a restart)
+    ("tile gate: a lost window is not taken", S + "TileGate.java", "        if (cardElsewhere) return Act.ADOPT;\n", ""),
+    ("tile gate: an editor without its sheet keeps OK", S + "TileGate.java", "editorSeen ? Act.EDITOR : Act.END_EDITOR", "Act.EDITOR"),
+    ("tile gate: silent again", MC, "        TileGate.Act act = tileAct();\n        if (act == TileGate.Act.ADOPT) {",
+     "        if (panel == null || !panel.isShowing() || editing()) return;\n        TileGate.Act act = tileAct();\n        if (act == TileGate.Act.ADOPT) {"),
+    ("tile gate: the window on screen not taken", MC, "            panel = shown;\n            act = tileAct();", "            act = tileAct();"),
+    ("tile gate: the card's window not checked", MC, "        return q.holdsCard() ? q : null;", "        return q;"),
     ("game: picture mode list closes another row", S + "PictureSettingsRule.java", "return f == FeatureId.PICTURE_MODE;",
      "return f == FeatureId.PICTURE_MODE || f == FeatureId.PICTURE_ASPECT;"),
     # (no "a slider of a delay row" mutant: the only sliders with a parent are picture.pq's, no delay row has one)
@@ -287,6 +365,31 @@ MUTANTS = [
     ('inputs: the level choice copied as a value', S + "InputCopy.java", 'for (int g = 0; g < LEVELS.length; g++) for (int i = 1; i < LEVELS[g].length; i++)', 'for (int g = 0; g < LEVELS.length; g++) for (int i = 0; i < LEVELS[g].length; i++)'),
     ('inputs: the input on screen not marked as taken', S + "InputCopy.java", '                e.taken.put(h.input, e.ver);\n                e.undo = e.ver;', '                e.undo = e.ver;'),
     ('inputs: undo without a rule is hidden', MS, 'if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;', ''),
+    # Copy into Game (InputCopy.copyToGame, InputCopyTest 15)
+    ('inputs game: the delay rows and the dynamic black copied', S + "InputCopy.java",
+     '                vals.keySet().removeIf(k -> NOT_INTO_GAME.contains(FeatureId.of(k.split("@", 2)[0])));\n', ''),
+    ('inputs game: the dynamic black copied', S + "InputCopy.java",
+     'FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING',
+     'FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_BLACK_TUNING'),
+    ('inputs game: the delay rows copied', S + "InputCopy.java",
+     'EnumSet<FeatureId> s = EnumSet.copyOf(PictureSettingsRule.GAME_LATENCY);', 'EnumSet<FeatureId> s = EnumSet.noneOf(FeatureId.class);'),
+    ('inputs game: the game picture copied into itself', S + "InputCopy.java",
+     '            if (!canGame(h.st)) { end(done, Outcome.NONE, h, null, 0); return; }   // the game picture itself\n', ''),
+    ('inputs game: offered in the game picture', S + "InputCopy.java",
+     'return key(now) != null && !GAME.equals(now.get(FeatureId.PICTURE_MODE));', 'return key(now) != null;'),
+    ('inputs game: stored under the mode on screen', S + "InputCopy.java",
+     'String key = GAME + "|" + h.st.format().name();', 'String key = h.key;'),
+    ('inputs game: one key for every signal type', S + "InputCopy.java",
+     'String key = GAME + "|" + h.st.format().name();', 'String key = GAME + "|" + HdrFormat.SDR.name();'),
+    ('inputs game: the input on screen marked as taken', S + "InputCopy.java",
+     '                e.undo = e.ver;                              // no game picture has it yet, this input\'s neither\n',
+     '                e.undo = e.ver;\n                e.taken.put(h.input, e.ver);\n'),
+    ('inputs game: no undo', S + "InputCopy.java",
+     '                e.undo = e.ver;                              // no game picture has it yet, this input\'s neither\n', ''),
+    ('inputs game: a closed page still copies', S + "InputCopy.java",
+     '            if (lock != null) { end(done, Outcome.LOCKED, h, lock, 0); return; }   // AI, Performance: the stock note\n', ''),
+    ('inputs game: the row on the Z9X line', "../../../vendors/xgimi/lines/z9x/z9x.menu.json",
+     '    "picture.inputs.game": "the vendor keeps no user picture value of its game picture 4 on this line: settings_field_info of the stock picture databases of this line (v6.15.62, v1.6.52) names the picture fields (brightness, contrast, saturation, sharpness, colour temperature, MEMC, white balance, gamut, gamma, contrast rows, noise reduction) only for picture modes 7 1 0 9 29 21 22 23 and 2 26 27 (38 39 on v1.6.52), no row for mode 4; the lines with Copy into Game list mode 4 (the gmpf AIDL line, every MT9681 database). A copy into the game picture would have no place to stay (game-copy-all-1216 FINDINGS_RU)",\n', ''),
     ('inputs: the page off the base profile', "../../../devices/g0111/menu.json", '"picture.inputs.copy": {},', ''),
     ("custom: name limit 32", S + "CustomModes.java", "public static final int NAME_MAX = 24;", "public static final int NAME_MAX = 32;"),
     ("custom: other setting key", S + "CustomModes.java", "\"customize_data_key\"", "\"lumen_custom_modes\""),
@@ -308,7 +411,7 @@ MUTANTS = [
     ("module rows: key sounds left to the adapter", S + "MenuSpec.java",
      "FeatureId.SIGNAL_REFRESH, FeatureId.SOUND_KEY_TONE, FeatureId.SETTINGS_COLOUR_VISION,",
      "FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_COLOUR_VISION,"),
-    # ---- the Network popup and the hotspot (owner variant A, 2026-11-19)
+    # ---- the Network popup and the hotspot (variant A, 2026-11-19)
     ("hotspot: no line in the popup", S + "MenuSpec.java", "                    {LINE, FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME",
      "                    {null, FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME"),
     ("hotspot: name before the switch", S + "MenuSpec.java", "{LINE, FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME,",
@@ -334,7 +437,7 @@ MUTANTS = [
     ("hotspot: a refused text saved", "src/org/lumen/projector/panel/TextEditActivity.java", "        if (problem != 0) {", "        if (false) {"),
     ("module rows: the focus picture left to the adapter", S + "MenuSpec.java",
      "EnumSet.of(FeatureId.FOCUS_GUIDE));", "EnumSet.noneOf(FeatureId.class));"),
-    # ---- the step of the four-corner keystone screens (KeystoneStep, keystone-fine-1211: two stacked TITANs, AVS)
+    # ---- the step of the four-corner keystone screens (KeystoneStep, an earlier change: two stacked TITANs, AVS)
     ("keystone step: pixel step is 2", S + "KeystoneStep.java", "PIXEL = 1.0f;", "PIXEL = 2.0f;"),
     ("keystone step: stock x default", S + "KeystoneStep.java", "STOCK_X = 6.0f", "STOCK_X = 6.5f"),
     ("keystone step: stock y default", S + "KeystoneStep.java", "STOCK_Y = 3.375f", "STOCK_Y = 3.0f"),
@@ -342,15 +445,16 @@ MUTANTS = [
     ("keystone step: toggle never switches back", S + "KeystoneStep.java", "        pixel = !pixel;\n", "        pixel = true;\n"),
     ("keystone step: pixel steps keep the stock y", S + "KeystoneStep.java", "return pixel ? PIXEL : stockY;", "return stockY;"),
     ("keystone step: the feature y key read for x", S + "KeystoneStep.java", "value(featureXml, KEY_X, STOCK_X)", "value(featureXml, KEY_Y, STOCK_X)"),
-    ("keystone step: a commented line read", S + "KeystoneStep.java", ' || line.trim().startsWith("<!--")', ""),
+    ("keystone step: a commented line read", S + "StockFeature.java", ' || line.trim().startsWith("<!--")', ""),
+    ("stock feature: a line without its value ends the search", S + "StockFeature.java", "            if (v < 0) continue;\n", "            if (v < 0) return def;\n"),
     ("keystone step: a zero step taken", S + "KeystoneStep.java", "return f > 0f && !Float.isInfinite(f) ? f : def;", "return f;"),
-    ("keystone step: a bad number is a zero step", S + "KeystoneStep.java", "            } catch (NumberFormatException ex) {\n                return def;", "            } catch (NumberFormatException ex) {\n                return 0.5f;"),
-    ("keystone step: key matched without its closing quote", S + "KeystoneStep.java", 'String k = "key=\\"" + key + "\\"";', 'String k = "key=\\"" + key;'),
+    ("keystone step: a bad number is a zero step", S + "KeystoneStep.java", "        } catch (NumberFormatException ex) {\n            return def;", "        } catch (NumberFormatException ex) {\n            return 0.5f;"),
+    ("keystone step: key matched without its closing quote", S + "StockFeature.java", 'String k = "key=\\"" + key + "\\"";', 'String k = "key=\\"" + key;'),
     # ---- a stepped choice the device refused (ChoiceStep, HB output row 2026-11-14)
     ("choice step: a refused step stays", S + "ChoiceStep.java", "return answer == ResultKind.REFUSED || ", "return "),
     ("choice step: a failed step stays", S + "ChoiceStep.java", "|| answer == ResultKind.FAILED ", ""),
     ("choice step: a done step forgotten", S + "ChoiceStep.java", "return answer == ResultKind.REFUSED || ", "return answer == ResultKind.DONE || answer == ResultKind.REFUSED || "),
-    # ---- the iris moves once per sweep as stock (owner's RS30 Flagship 2026-12-06: Lumen clicked at every stop)
+    # ---- the iris moves once per sweep as stock (a test RS30 Flagship 2026-12-06: Lumen clicked at every stop)
     ("iris rest: the iris rests as any row", S + "ChoiceStep.java",
      "FeatureId.PICTURE_MODE == feature || FeatureId.PICTURE_IRIS == feature ? SLOW_COMMIT_MS", "FeatureId.PICTURE_MODE == feature ? SLOW_COMMIT_MS"),
     ("iris rest: the rest shorter than a calm press", S + "ChoiceStep.java", "SLOW_COMMIT_MS = 700;", "SLOW_COMMIT_MS = 400;"),
@@ -360,7 +464,7 @@ MUTANTS = [
      "        r.setCommitDelay(ChoiceStep.commitMs(f, r.commitDelay()));   // the iris: one move per sweep, as the page row\n", ""),
     ("iris rest: a read-back moves the slider before its commit", MC, "Math.max(SLIDER_GUARD_MS, r.commitDelay() + ANSWER_MS)",
      "SLIDER_GUARD_MS"),
-    # a list with no order of its own goes round, an ordered one stops (qmenu-wrap-1202, TITAN user; menu.json "ordered")
+    # a list with no order of its own goes round, an ordered one stops (TITAN user; menu.json "ordered")
     ("choice order: no list goes round", S + "ChoiceStep.java", "return wraps ? (n + count) % count : index;", "return index;"),
     ("choice order: every list goes round", S + "ChoiceStep.java", "return wraps ? (n + count) % count : index;",
      "return (n + count) % count;"),
@@ -794,7 +898,7 @@ MUTANTS = [
     ("picture settings: Russian off the stock", "res/values-ru/lumen_strings_lock.xml",
      ">Профессиональные настройки недоступны в режиме качества изображения ИИ<",
      ">Профессиональные настройки не поддерживаются в режиме ИИ<"),
-    # ---- a locked row never shows a value the device did not take (Slava's HB beta15, AI mode)
+    # ---- a locked row never shows a value the device did not take (a tester's HB beta15, AI mode)
     ("locked row: a choice row steps under the refusal", MC,
      "        if (step && (f instanceof SliderRow || f instanceof ChoiceRow)) {", "        if (step && f instanceof SliderRow) {"),
     ("locked row: a refused commit keeps the step", MC,
@@ -815,7 +919,7 @@ MUTANTS = [
      "            FeatureId.PICTURE_PRO, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA,",
      "            FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA,"),
     ("picture settings: reset not on image_mode_setting", S + "PictureSettingsRule.java",
-     "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_RESET,", "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,"),
+     "FeatureId.PICTURE_HUD,\n            FeatureId.PICTURE_RESET,", "FeatureId.PICTURE_HUD,"),
     ('picture settings: reset all on image_mode_setting', 'src/org/lumen/menu/PictureSettingsRule.java',
      ' FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE));',
      ' FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE, FeatureId.PICTURE_RESET_ALL));'),
@@ -824,8 +928,8 @@ MUTANTS = [
     ("picture settings: the basic AI and Performance texts swapped", S + "PictureSettingsRule.java",
      "new Page(NOTE_AI_BASIC, NOTE_PERFORMANCE_BASIC,", "new Page(NOTE_PERFORMANCE_BASIC, NOTE_AI_BASIC,"),
     ("picture settings: Ultra 120 off the professional page", S + "PictureSettingsRule.java",
-     "FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));",
-     "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));"),
+     "FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD));",
+     "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD));"),
     ("picture settings: reset of the basic page on the professional one", S + "PictureSettingsRule.java",
      "FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_RESET),\n            new Page(NOTE_AI, NOTE_PERFORMANCE, FeatureId.PICTURE_PRO,",
      "FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC),\n            new Page(NOTE_AI, NOTE_PERFORMANCE, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET,"),
@@ -876,7 +980,7 @@ MUTANTS = [
     ("screen return: an old waiting task kept", SR, "                    | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));",
      "                    | Intent.FLAG_ACTIVITY_NO_ANIMATION));"),
     ("screen return: the way back never runs", SR, "        if (r != null) new Handler(Looper.getMainLooper()).postDelayed(r, BACK_DELAY_MS);", ""),
-    ("screen return: Z9X Android settings on its own", "../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java",
+    ("screen return: Z9X Android settings on its own", "../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java",
      "                    return ScreenReturnActivity.androidSettings(app, back);",
      "                    app.startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); return true;"),
     ("screen return: X50 Android settings without the way back", "../../LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java",
@@ -891,7 +995,7 @@ MUTANTS = [
      "Intent.FLAG_ACTIVITY_CLEAR_TOP)), null);"),
     ("screen return: Play 6 drops its menu under the Android page", "../../LumenProjector/core/src/org/lumen/projector/panel/Play6Menu.java",
      "            sMenu.setScreenHold(back -> holdFor(app, back));", "            sMenu.setScreenHold(null);"),
-    ("screen return: the owner's hold never asked", MC, "            final Runnable back = held(screenBack(lastSectionOf(f)));",
+    ("screen return: the maintainer's hold never asked", MC, "            final Runnable back = held(screenBack(lastSectionOf(f)));",
      "            final Runnable back = screenBack(lastSectionOf(f));"),
     ("screen return: Play 6 Android settings without its hold", "../../../vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/panel/Play6Features.java",
      "ScreenReturnActivity.androidSettings(app, Play6Menu.holdFor(app, back))", "ScreenReturnActivity.androidSettings(app, back)"),
@@ -920,7 +1024,7 @@ MUTANTS = [
     ("iris light: slider drawn full", MC,
      "        if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, FeatureId.LAMP, st)));\n", ""),
     ("iris light: Boost shown over the held iris", MC, "boost = boostOn() && !held;", "boost = boostOn();"),
-    # iris-laser-2-1130: the Boost step never past a device top below the profile's top (f5.5 / f7 under the option)
+    # the Boost step never past a device top below the profile's top (f5.5 / f7 under the option)
     ("iris light: Boost asked past a device top", MC,
      "\n                    && IrisRule.boostPastEnd(state, lampMin(), lampMax())) {", ") {"),
     ("iris light: Boost past any top", S + "IrisRule.java", "        return lampTop(now, min, max) >= max;", "        return true;"),
@@ -1025,7 +1129,7 @@ MUTANTS = [
      'OWNER_ADDED = [(("athena35ultramax", "athena35profs", "athena35ultrafs"), "zoom.memory", "keystone.wall_color")]',
      'OWNER_ADDED = []'),
     ('keystone order: an owner row added to every tree', 'test/stock_order.py', '        if tree not in trees:\n            continue\n', ''),
-    # ---- ports-m1m5-1206: the screensaver's Show row (lumen-system ScreensaverShow / ScreensaverDreams), a module row
+    # ---- the screensaver's Show row (lumen-system ScreensaverShow / ScreensaverDreams), a module row
     ("screensaver show: offered without a dream", MS, "if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return !ScreensaverDreams.options(c).isEmpty();",
      "if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return true;"),
     ("screensaver show: never read", MS, "if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);", ""),
@@ -1048,7 +1152,7 @@ MUTANTS = [
     ("screensaver show: an ordered list", "../../../devices/g0111/menu.json",
      '    "settings.screensaver_show": {"options": ["sky", "gallery", "photos", "clock"], ',
      '    "settings.screensaver_show": {"options": ["sky", "gallery", "photos", "clock"], "ordered": true, '),
-    # ---- rs30-hidden-1204: the factory option of a choice (menu.json "stock", 2026-12-04)
+    # ---- the factory option of a choice (menu.json "stock", 2026-12-04)
     ("factory option: a value outside the options accepted", S + "MenuProfile.java",
      "                    && ((List<?>) par.get(\"options\")).contains(par.get(STOCK)))) {", "                    )) {"),
     ("factory option: allowed on a slider", S + "MenuProfile.java",
@@ -1059,7 +1163,7 @@ MUTANTS = [
     # (no snapshot mutant of the factory option: since the RS30 eye is the stock switch again no profile has one, the
     # MenuProfile and list-label mutants above and below keep the rule)
     # (no RS30 eye factory option mutants: the RS30 eye is the stock on/off switch of the base profile again,
-    # rs30-live-1207; the snapshots hold choice eye [off, on] on every RS30)
+    # an earlier change; the snapshots hold choice eye [off, on] on every RS30)
     ("keystone order: the RS30 Flagship lens memory row gone", "../../../devices/g0171/menu.json",
      '{"header": "smart", "rows": ["keystone.wall_color", "zoom.memory"]}', '{"header": "smart", "rows": ["keystone.wall_color"]}'),
     ("factory option: the list names nothing", MC,
@@ -1127,8 +1231,8 @@ MUTANTS = [
      '{"header": "projector_brightness", "rows": ["lamp", "picture.iris", "picture.iris_light"]}',
      '{"header": "projector_brightness", "rows": ["picture.iris", "picture.iris_light", "lamp"]}'),
     ("picture stock: TITAN tuning under clarity", "../../../devices/h0062/menu.json",
-     '"picture.dynamic_black", "picture.black_tuning", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]}',
-     '"picture.dynamic_black", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.black_tuning", "picture.noise", "picture.super_res"]}'),
+     '"picture.dynamic_black", "picture.black_tuning", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res", "picture.hud"]}',
+     '"picture.dynamic_black", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.black_tuning", "picture.noise", "picture.super_res", "picture.hud"]}'),
     # a row the RS30 tree lacks, added in the model's own layer (the family layers are shared with the X50 line)
     ("picture stock: RS30 gets the tuning", "../../../devices/g0155/menu.json",
      '    "network.hotspot": {"name": "Lumen RS30 Ultra Max Flagship", "iface": "ap0"}\n',
@@ -1217,7 +1321,7 @@ MUTANTS = [
      "if (body && !list && !QuickPacker.pack(next).fits()) {", "if (false) {"),
     ("move: trades places with a tile of another look", QS + "QuickEditor.java",
      "if (items.get(j).as == as) return j;", "return j;"),
-    # two wide tiles side by side (qmenu-wrap-1202, TITAN user): four units any mix, half the card each, UP / DOWN by place
+    # two wide tiles side by side (TITAN user): four units any mix, half the card each, UP / DOWN by place
     ("two wide: one wide tile per line again", QS + "QuickPacker.java",
      "return kind == LineKind.TILES && units() + (as == Presentation.WIDE ? 2 : 1) <= UNITS;",
      "return kind == LineKind.TILES && units() + (as == Presentation.WIDE ? 2 : 1) <= UNITS\n"
@@ -1267,7 +1371,7 @@ MUTANTS = [
      "\"red_gain\", \"green_gain\", \"blue_gain\", \"red_offset\"", "\"red_gain\", \"green_gain\", \"blue_gain\", \"red_gain\""),
     ("pro keys: Play 6 page never says read", "../../LumenProjector/core/src/org/lumen/projector/panel/Play6MenuPages.java",
      "        pro.valuesShown();", ""),
-    # ---- a Bluetooth pairing request never opens behind a panel of ours (BtPairStep + BtPairing, Slava Z9X HB beta38)
+    # ---- a Bluetooth pairing request never opens behind a panel of ours (BtPairStep + BtPairing, a tester Z9X HB beta38)
     ("bt pairing: the menu's page never taken", S + "BtPairStep.java",
      "        if (menuShown && plan(variant, key) != null) return Way.MENU;", "        if (false) return Way.MENU;"),
     ("bt pairing: nothing of ours shown still closes", S + "BtPairStep.java",
@@ -1370,7 +1474,7 @@ def chosen():
 
 
 def target(rel, old):
-    """The file a mutant edits, relative to gsi/ (a model's profile: the layer that holds the text), and None or why
+    """The file a mutant edits, relative to the source tree (a model's profile: the layer that holds the text), and None or why
     the text is not found exactly once there."""
     t = os.path.relpath(os.path.normpath(os.path.join(MOD, rel)), G)
     if menu_layers.is_profile(os.path.join(G, t)):

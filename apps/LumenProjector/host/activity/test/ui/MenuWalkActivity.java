@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Test harness of the X50 quick menu key walks (test/ui/eye_ui_test.py, dv_ui_test.py), built only into the test APK
- * by test/ui/build.sh, never into the image: the real MenuController with the real X50 adapter (X50Features) and the
+ * by test/ui/build.sh, never into the image: the real MenuController with the real X50 adapter (Mt9681Features) and the
  * real Android side (X50Menu.AndroidSide: the stock questions in the menu), over a vendor HAL faked with the stock eye
  * store (61 / 62 the switch, 126 / 127 the mode) and, with the hdr extra, the picture clients too: getHdrType (78)
  * answers it, the picture mode (33 / 34) and the Dolby Vision picture mode (74 / 75) are stores, the user mode calls
@@ -77,7 +77,7 @@ public class MenuWalkActivity extends Activity {
         ActivityPanelHost host = ActivityPanelHost.install(getApplicationContext(),
                 (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
         X50Menu.AndroidSide side = new X50Menu.AndroidSide(getApplicationContext());
-        X50Features f = new X50Features((Hal) fake, (HdmiHal) fake, null, picture ? (ProPictureHal) fake : null,
+        Mt9681Features f = new Mt9681Features((Hal) fake, (HdmiHal) fake, null, picture ? (ProPictureHal) fake : null,
                 picture ? (ColorHal) fake : null, null, null,
                 (k, val) -> PROPS.put(k, val), model == null ? "G0111" : model, "1.3.38",
                 Executors.newSingleThreadExecutor(), new Handler(Looper.getMainLooper())::post, side,

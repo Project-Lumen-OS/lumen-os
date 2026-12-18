@@ -27,7 +27,6 @@ import org.lumen.setup.ui.Pill;
 import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.ScrollBox;
 import org.lumen.setup.ui.Sheet;
-import org.lumen.setup.ui.SwitchView;
 import org.lumen.setup.ui.Ui;
 import org.lumen.ui.theme.Theme;
 
@@ -40,15 +39,12 @@ import java.util.TimeZone;
 /**
  * Done: "Lumen OS is ready", a summary (language, network, remote, Google,
  * time zone [Change], projector name [Change: the projector's own names / Projector / rooms / Other…],
- * home screen, the anonymous statistics switch of the updater) and [Start], which runs the finish. The projector's own names are XGIMI Z9X / Z9X unless
+ * home screen) and [Start], which runs the finish. The projector's own names are XGIMI Z9X / Z9X unless
  * the projector app names its device in the ping reply ("names", 1 to 4 clean names, the first one is
  * the default). Shows the "protected video components missing" line when sys.lumen.blobs is set and not
  * ok, and the offline hint when there was no internet.
  */
 public class DoneStep extends Step {
-    /** The statistics row on this page (off since 2026-11-05: the switch is in the projector settings). */
-    private static final boolean SHOW_STATS = false;
-
     public static final String ID = "done";
     /** The projector's own names when the bridge sends none (the first one is the default name). */
     private static final String[] DEFAULT_NAMES = {"XGIMI Z9X", "Z9X"};
@@ -131,23 +127,6 @@ public class DoneStep extends Step {
                 home.setFocusable(false);
             }
             list.addView(home, rowLp());
-        }
-
-        // anonymous statistics: the updater owns the switch (default on). Not shown here (2026-11-05): the only switch
-        // is in the projector settings, Diagnostics
-        Boolean stats = SHOW_STATS ? Sys.statsOn(host) : null;
-        if (stats != null) {
-            list.addView(Ui.separator(ctx()));
-            Row r = new Row(ctx(), s(R.string.done_stats)).subtitle(s(R.string.done_stats_short));
-            SwitchView sw = new SwitchView(ctx());
-            sw.setOn(stats, false);
-            r.end(sw, Ui.px(48), Ui.px(48));
-            r.setOnClickListener(x -> {
-                Boolean now = Sys.setStatsOn(host, !sw.isOn());
-                if (now != null) sw.setOn(now, true);
-            });
-            list.addView(r, rowLp());
-            Sys.statsSeen(host);
         }
 
         String blobs = Sys.prop("sys.lumen.blobs", "");

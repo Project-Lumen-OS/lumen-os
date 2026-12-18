@@ -42,7 +42,7 @@ for d in $DEVICES; do
     C="$W/tree/src/org/lumen/cec"
     if [ -f "$C/CecDriver.java" ]; then
         srcs="$srcs $C/CecDriver.java $C/CecRow.java $dsrc"
-        # the vendor wake flag rule CecSettings follows (cec-wakeflag-1129)
+        # the vendor wake flag rule CecSettings follows
         [ -f "$C/CecWakeFlag.java" ] && srcs="$srcs $C/CecWakeFlag.java"
         call="CecPage.build(app, host, $driver)"
     else

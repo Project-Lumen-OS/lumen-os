@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-signal host tests (docs/repo/TESTING.md): ./gradlew :lumen-signal:check  (test/run.sh calls the same)
-//   test             JUnit 5 + Truth: SignalTest, OkHoldTest, HdmiRxTest (test/java)
-//   robolectricTest  PanelMotion and HomeScreen on Android 14 without a device (test/robolectric)
+//   test             JUnit 5 + Truth: SignalTest, AppsCardTest, LocalVideoTest, OkHoldTest, HdmiRxTest (test/java)
+//   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric)
 //   scripts          check_signal.py, check_hdmirx.py, the HDMI receiver bridge on a fake root
 //   pitest           ./gradlew :lumen-signal:pitest (mutation score of the plain classes)
 plugins {
@@ -19,7 +19,7 @@ sourceSets.main {
         srcDirs(src, ui)
         include(listOf("SignalItem", "SignalValues", "SignalReader", "SignalBudget", "PanelMode", "PanelToggle", "Judder",
             "SignalFormat", "SignalText", "SignalSheet", "RowTone", "SignalItems", "SignalLook", "ReadSpeed", "SignalPlace",
-            "HdmiRxInfo", "InfoFrames", "PacketLayout", "FormatWatch", "SignalRefresh", "OkHold", "SteadyRate")
+            "HdmiRxInfo", "InfoFrames", "PacketLayout", "FormatWatch", "SignalRefresh", "OkHold", "SteadyRate", "LocalVideo")
             .map { "org/lumen/signal/$it.java" })
         include("org/lumen/ui/Palette.java", "org/lumen/ui/Grid.java", "org/lumen/ui/theme/Theme*.java",
             "org/lumen/ui/theme/TextStyle.java")
@@ -30,7 +30,8 @@ sourceSets.main {
 sourceSets.named("android") {
     java {
         srcDirs(src, ui)
-        include("org/lumen/signal/PanelMotion.java", "org/lumen/signal/HomeScreen.java", "org/lumen/ui/theme/Curves.java")
+        include("org/lumen/signal/PanelMotion.java", "org/lumen/signal/HomeScreen.java", "org/lumen/signal/PlaybackEvidence.java",
+            "org/lumen/ui/theme/Curves.java")
     }
 }
 

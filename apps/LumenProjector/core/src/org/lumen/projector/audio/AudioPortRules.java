@@ -16,4 +16,9 @@ final class AudioPortRules {
 
     /** The audio policy answers when the output list is not empty (the speaker is always listed then). */
     static boolean policyUp(int outputs) { return outputs > 0; }
+
+    /** The trial card: a trial (DSU) boot whose user audio files are not there, and the policy does not answer. */
+    static boolean trialNoSound(String gsidRunning, String blobs, boolean policyUp) {
+        return "1".equals(gsidRunning) && !"ok".equals(blobs) && !policyUp;
+    }
 }

@@ -52,8 +52,43 @@ public final class MenuRequest {
      * MenuController.show takes it off. A Home tile or an old screen's address is never marked.
      */
     public static final String KEY = "key:";
+    /**
+     * The Lumen Store's pin requests for a module's own menu row (2026-12-12: the user can pin a module's row to
+     * the quick menu or a favourite remote key; rows.tsv {@code pin ID quick keys}): {@link #PIN_QUICK} + PACKAGE/ID puts
+     * the row on the user's quick menu where the card has room and shows the card, {@link #PIN_KEYS} + PACKAGE/ID waits
+     * for the remote key that is to run it (Remote buttons). A projector app that predates them shows the card.
+     */
+    public static final String PIN_QUICK = "pin:quick:", PIN_KEYS = "pin:keys:";
 
     private MenuRequest() {}
+
+    /** The PACKAGE/ID of a {@link #PIN_QUICK} place, else null. */
+    public static String pinQuick(String place) {
+        return pinned(place, PIN_QUICK);
+    }
+
+    /** The PACKAGE/ID of a {@link #PIN_KEYS} place, else null. */
+    public static String pinKeys(String place) {
+        return pinned(place, PIN_KEYS);
+    }
+
+    /** A module row's key after {@code prefix}: PACKAGE/ID with both parts present, else null. */
+    private static String pinned(String place, String prefix) {
+        if (place == null || !place.startsWith(prefix)) return null;
+        String key = place.substring(prefix.length());
+        int slash = key.indexOf('/');
+        return slash > 0 && slash < key.length() - 1 ? key : null;
+    }
+
+    /**
+     * True for a place named by the menu's own address forms ({@link #PAGE}, {@link #ROW}, {@link #ROW_PAGE} and the
+     * Store's pin places): a receiver that maps Lumen Home's section names (the X50 family's HomePanel) passes these to
+     * the menu as they are.
+     */
+    public static boolean addressed(String place) {
+        return place != null && (place.startsWith(PAGE) || place.startsWith(ROW) || place.startsWith(ROW_PAGE)
+                || pinQuick(place) != null || pinKeys(place) != null);
+    }
 
     /** {@code place} as a remote key opened it; null (the card) stays null, a marked place stays as it is. */
     public static String key(String place) {

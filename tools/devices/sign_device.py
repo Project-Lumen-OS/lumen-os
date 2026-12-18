@@ -84,7 +84,7 @@ FIND_SEL = ("-name '*.apk' -o -name '*.apex' -o -name '*.capex' -o -name '*.xml'
             "-o -name '*.json' -o -name '*.txt' -o -name '*.conf' -o -name '*.cfg' -o -name '*.csv' -o -name '*.pem' "
             "-o -name '*.sh'")
 # the image $I read-only on $M of the build host, $S the prefix that reads it: a loop mount with sudo, or on a rootless
-# build host (no sudo, owner rule: xgimi-ryzen) a FUSE mount as the user (fuse2fs for ext4, erofsfuse for erofs, the
+# build host (no sudo, rule: build-host) a FUSE mount as the user (fuse2fs for ext4, erofsfuse for erofs, the
 # packages unpacked into ~/lumen-tools/sysroot as for tools/build/engine.py's rootless compose)
 MOUNT_RO = ("M=$(mktemp -d); if sudo -n true 2>/dev/null; then S=sudo; sudo mount -o loop,ro $I $M; "
             "trap 'cd /; sudo umount $M; rmdir $M' EXIT; else S=; R=${LUMEN_TOOLS:-$HOME/lumen-tools}/sysroot; "

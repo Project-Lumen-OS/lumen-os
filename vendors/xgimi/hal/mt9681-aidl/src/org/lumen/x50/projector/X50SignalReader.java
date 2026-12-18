@@ -38,7 +38,7 @@ public final class X50SignalReader implements SignalReader {
             SignalItem.HDR, SignalItem.CHIP_RATE, SignalItem.RANGE, SignalItem.ASPECT, SignalItem.EDID, SignalItem.ALLM, SignalItem.VRR,
             SignalItem.FREESYNC, SignalItem.IMAX, SignalItem.FILMMAKER, SignalItem.PORT_HW, SignalItem.DV_MODE,
             SignalItem.GAME, SignalItem.HGIG, SignalItem.TONE_MAP, SignalItem.TEMP_LIGHT, SignalItem.TEMP_SYSTEM,
-            SignalItem.PICTURE_MODE, SignalItem.MEMC));
+            SignalItem.PICTURE_MODE, SignalItem.MEMC, SignalItem.VIDEO, SignalItem.PANEL));
     /** getHdmiHwConfig fields: hwPortId, cecEnable, arcEnable, physicalAddr. */
     private static final int HW_CEC = 1, HW_ARC = 2, HW_ADDRESS = 3, HW_FIELDS = 4;
     /**
@@ -47,6 +47,8 @@ public final class X50SignalReader implements SignalReader {
      */
     private static final int OK = 0, WIDTH = 1, HEIGHT = 2, RATE = 3, FIELDS = 5;
     private static final int CENTI = 100;
+    /** whole Hz a panel timing can be (DisplayManager 57 verticalFreq): the 24p timings 119 and 120 up to a 240 Hz mode */
+    private static final int PANEL_HZ_MIN = 24, PANEL_HZ_MAX = 240;
 
     /**
      * The colour space line (GmTvManager 204) only where the running firmware has the call (org.lumen.hal.GmpfFirmware;
@@ -106,6 +108,21 @@ public final class X50SignalReader implements SignalReader {
                         break;
                     }
                     case HDR: v.hdrType = g.hdrType(); break;
+                    case VIDEO: {
+                        // Over the apps the frame rate field of 122 holds mHz (24000, 23976), over HDMI 1/100 Hz
+                        // (HDMI_INFO): never read as mHz with an input on screen. Whether it is a film's rate at all
+                        // is LocalVideo's decision (playback evidence, verified rates); a failed read stays 0.
+                        if (port >= 1) break;
+                        int[] s = g.videoInfo();
+                        if (s != null && s.length >= FIELDS && s[OK] == 1 && s[RATE] > 0) v.videoMilli = s[RATE];
+                        break;
+                    }
+                    case PANEL: {
+                        if (port >= 1) break;
+                        int hz = g.panelTimingHz();
+                        if (hz >= PANEL_HZ_MIN && hz <= PANEL_HZ_MAX) v.panelHz = hz;
+                        break;
+                    }
                     case CHIP_RATE: {
                         v.chipRateCenti = chipCenti(g);
                         // the chip's mHz / 1000, cut down (libxgimi DispDispatchV3 getDispOutputFps)
@@ -144,7 +161,9 @@ public final class X50SignalReader implements SignalReader {
                     case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g)); break;
                     case COLOR_SPACE:
                         if (port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3) {
-                            v.colorSpace = colorSpaceToken(g.hdmiColorSpace(port));
+                            int code = g.hdmiColorSpace(port);
+                            v.colorSpace = colorSpaceToken(code);
+                            v.colorSpaceCode = code;
                         }
                         break;
                     case GAME: {

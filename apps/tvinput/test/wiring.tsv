@@ -9,7 +9,7 @@ apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	String skip = commonSkipReas
 # no timer of its own: the open follows the port input (stock has no fixed wait)
 apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	!BootWindow.OPEN_BY_MS)
 apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	!this::bootCheck), BOOT_CHECK_DELAY_MS
-# Route: one routing call per session that becomes main (LR-5MVYWT: two <Set Stream Path> from one deviceSelect)
+# Route: one routing call per session that becomes main (a user report: two <Set Stream Path> from one deviceSelect)
 apps/tvinput/src/org/lumen/tvinput/HdmiSession.java	post("route", () -> CecHelper.route(c, dev, port));
 apps/tvinput/src/org/lumen/tvinput/HdmiSession.java	!post("deviceSelect"
 apps/tvinput/src/org/lumen/tvinput/CecHelper.java	if (Route.forMain(deviceId, on, direct) == Route.PORT) {
@@ -65,3 +65,16 @@ apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (am != null) am.registerA
 apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	if (type == AudioDeviceInfo.TYPE_HDMI_ARC || type == AudioDeviceInfo.TYPE_HDMI_EARC) {
 apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	                PortState.changed(mContext, "arc device " + what);
 apps/tvinput/src/org/lumen/tvinput/HdmiStateProvider.java	if (s.title != null) p.putString("title", s.title);
+
+# One power-on source: only the HDMI page writes, and the same store is read by the watcher's power-on path.
+apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java	HdmiPorts.setBootSource(app, port)
+apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java	prefs.getInt(HdmiPorts.BOOT_SOURCE, HdmiPorts.BOOT_HOME)
+apps/core/lumen-hdmiports/src/org/lumen/hdmiports/HdmiPorts.java	return ok(call(c, "set_hdmi_pref", BOOT_SOURCE, v));
+apps/tvinput/src/org/lumen/tvinput/HdmiStateProvider.java	b.putInt(BootSource.KEY, BootSource.get(getContext()));
+apps/tvinput/src/org/lumen/tvinput/HdmiStateProvider.java	BootSource.set(getContext(), extras.getInt("value", BootSource.HOME))
+apps/tvinput/src/org/lumen/tvinput/HdmiWatcher.java	int port = BootSource.get(mContext);
+apps/tvinput/src/org/lumen/tvinput/HdmiInputs.java	"legacy_boot_source", null, null);
+apps/LumenProjector/core/src/org/lumen/projector/power/StandbyStateProvider.java	METHOD_LEGACY_BOOT_SOURCE = "legacy_boot_source"
+apps/LumenProjector/core/src/org/lumen/projector/power/StandbyStateProvider.java	getContext().checkCallingPermission(PERMISSION)
+apps/LumenProjector/core/src/org/lumen/projector/power/StandbyStateProvider.java	.getInt("source", 0);
+apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java	!POWER_BOOT_SOURCE

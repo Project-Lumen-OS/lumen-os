@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">復原複製</string>
     <string name="lumen_m_inputs_undo_ask">每個訊號源將恢復複製前的 %1$s（%2$s）設定。是否繼續？</string>
     <string name="lumen_m_inputs_undone">已恢復先前的設定。</string>
+    <string name="lumen_m_inputs_game">複製到遊戲模式</string>
+    <string name="lumen_m_inputs_game_ask">%1$s（%2$s）的設定將套用到所有訊號源在此訊號類型下的遊戲畫面模式。每個訊號源下次執行遊戲模式時取得這些設定。會增加輸入延遲的設定和動態黑位保持遊戲模式中的值。是否繼續？</string>
+    <string name="lumen_m_inputs_game_done">已儲存。下次執行遊戲模式時遊戲模式將取得這些設定。</string>
 </resources>

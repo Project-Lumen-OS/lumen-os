@@ -82,7 +82,7 @@ final class Sequences {
      * setTiltShiftMove(13, 0f) (ProjectorFocusManager 88, the lens shift home): stock sends it when
      * getShiftProfessionalMode() reads 1 and otherwise when the unit is not commercial and support_tiltshift_type is
      * 1 / 2 / 3 (X50: 2, consumer), so on the X50 always; the professional-mode read changes nothing and is not sent.
-     * DisplayManager 11 and ProjectorFocusManager 88 are unbanned for LumenProjector only by the owner (2026-11-10,
+     * DisplayManager 11 and ProjectorFocusManager 88 are unbanned for LumenProjector only (2026-11-10,
      * devices/g0111/research/unbanned_lumenprojector.tsv). The return value is the switch back of the chip half.
      */
     static boolean keystoneReset(Hal h) throws Exception {
@@ -324,7 +324,7 @@ final class Sequences {
     static final long ANGLE_HEARTBEAT_MS = 5_000;
 
     /**
-     * The calls stock newsettings AngleMonitorDialog sends around its level angles (owner OK for t14), one watch per
+     * The calls stock newsettings AngleMonitorDialog sends around its level angles (approved for t14), one watch per
      * menu: {@link #start} when the angle rows come on screen = show(): getAccTriggerAK() (MotionDetectionManager 7)
      * and, when it reads on, temporarySwitchTrigger(2, false) (the move-triggered auto keystone paused), then
      * setMotionACalEnable(true); {@link #beat} every ANGLE_HEARTBEAT_MS = keepHeartBeat: setMotionACalEnable(true);
@@ -392,7 +392,7 @@ final class Sequences {
      * (image_mode_movice_v3), colour accuracy 29, bright 40 (image_mode_light_athena3), performance 5
      * (image_mode_performance, hide_lumens_performance=false). Stock asks first with its plain overheating warning
      * (PictureRepository.choiceImageModeWithWarning: G0155 feature.xml support_brightness_boost=0, so no Boost switch and
-     * no Boost held by the vendor), then sends the same setPictureMode as for any mode (X50Features.confirmFor). Left out
+     * no Boost held by the vendor), then sends the same setPictureMode as for any mode (Mt9681Features.confirmFor). Left out
      * as on the X50: HDR Vivid 26 and the two Dolby Vision modes.
      */
     static final int[] RS30_PICTURE_MODES = {10, 9, 2, 1, 29, 40, PERFORMANCE_MODE};
@@ -521,6 +521,19 @@ final class Sequences {
     static boolean dynamicBlackSet(Hal h, boolean on) throws Exception {
         h.dynamicBlackSet(on);
         return dynamicBlackOn(h.dynamicBlack());
+    }
+
+    /**
+     * The user's own write of the DBLE row (the picture settings row, the dynamic black page's switch, the old menu's
+     * row; the quick menu and the favourite keys write the same rows): stock's write and read back
+     * ({@link #dynamicBlackSet}), then DbleSwitch.user on the family's shared switch, so his on pauses Dynamic laser and
+     * his choice is the one given back. The vendor's own re-applies and Lumen's picture holds write DBLE without this.
+     * Returns the read-back state.
+     */
+    static boolean dynamicBlackUserSet(Hal h, boolean on) throws Exception {
+        boolean now = Sequences.dynamicBlackSet(h, on);           // the one 172 site outside the adapter
+        org.lumen.projector.dble.DbleSwitch.SHARED.user(now);
+        return now;
     }
 
     /**

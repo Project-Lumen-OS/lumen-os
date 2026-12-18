@@ -7,7 +7,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 
-import org.lumen.projector.hal.HbFeatures;
+import org.lumen.projector.hal.AidlFeatures;
 
 import java.util.ArrayList;
 
@@ -18,7 +18,7 @@ import java.util.ArrayList;
  * Contract:
  *  - call("caps") -> Bundle {unsupported: String[]}: the Lumen Home Projector tab tiles this projector does not
  *    offer, by tile intent of apps/home InputSource.tiles, for Home to hide them. A tile is listed when the
- *    quick panel would have no page for it: today "section:eye" (HbFeatures.F.EYE_PROTECTION is PENDING), and
+ *    quick panel would have no page for it: today "section:eye" (AidlFeatures.F.EYE_PROTECTION is PENDING), and
  *    "section:hdmi" while F.GAME_MODE is not ON (no Home tile names it yet; listed so a later Home hides it too).
  *  - call("battery") -> Bundle {present false, level -1, ...}: the HB has no internal battery.
  *  - Any other method or Uri: null. Nothing can be written.
@@ -40,8 +40,8 @@ public final class DeviceStateProvider extends ContentProvider {
     /** The Home tile intents without a quick panel page on this HB (from the feature table). */
     static String[] unsupportedHomeTiles() {
         ArrayList<String> out = new ArrayList<>();
-        if (!HbFeatures.on(HbFeatures.F.EYE_PROTECTION)) out.add("section:eye");
-        if (!HbFeatures.on(HbFeatures.F.GAME_MODE)) out.add("section:hdmi");
+        if (!AidlFeatures.on(AidlFeatures.F.EYE_PROTECTION)) out.add("section:eye");
+        if (!AidlFeatures.on(AidlFeatures.F.GAME_MODE)) out.add("section:hdmi");
         return out.toArray(new String[0]);
     }
 

@@ -1,0 +1,4 @@
+# Lumen OS g0092 certificates (public). SHA-256 of the DER certificate.
+platform      ea5d46bcdfe148fd253d22319769fcf5fe465f803a4a6300fa8ea5d97b73f849
+ota/ota       65bd7241cafbe663cc416f167bf571b46716caed74dfc3c5af2fea2f4eec1a9f
+ota/ota_next  74a33290fdbbb8399f365bc1fae56bedd7f5f866ba895379983952738b94e71b

@@ -24,8 +24,9 @@ final class AutoPolicy {
 
     private AutoPolicy() {}
 
-    static boolean allowed(boolean configured, boolean on, boolean setupDone) {
-        return configured && on && setupDone;
+    /** Automatic reports: an image with a server, the switch on, the first setup done and no "No contact". */
+    static boolean allowed(boolean configured, boolean on, boolean setupDone, boolean noContact) {
+        return configured && on && setupDone && !noContact;
     }
 
     /**

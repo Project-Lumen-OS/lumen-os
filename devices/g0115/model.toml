@@ -28,13 +28,17 @@ model = { fact = 'model' }
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of the XGIMI RS30 Ultra Max (G0115) are
-# published. Trial only, as every RS30: no update channel, no install for good; the release ships the trial image as
-# system_dsu.img, SHA256SUMS signed with this model's OTA key.
+# published. Install for good from Lumen OS Live and updates on the model's own channels (2026-12-16); the releases before
+# carry the trial image as system_dsu.img (images_before), SHA256SUMS signed with this model's OTA key.
 tag = { fact = 'slug', suffix = '-{version}' }
 # the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
 tags_before = 'g0115-{version}'
-image = 'system_dsu.img'
-certs = 'devices/g0115/certs/ota.x509.pem devices/g0115/certs/ota_next.x509.pem'
+image = 'lumen-os-rs30ultramax-{version}-nogms-system.img'
+# the releases before the updater (Lumen OS Live only) carry the trial image under this name
+images_before = 'system_dsu.img'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0115-beta.json'
+# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0115-nogms.json'
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0115
 # system.ini) in the folder of that build (sizes and md5 from the CDN, sha256 after a full download: the line's
 # research/stock_v*.tsv and the site's restore sums).
@@ -53,3 +57,31 @@ ambient_light = 'true'
 camera = 'CameraType 6, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[installer]
+# Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
+# profile is the codename (apps/live-installer Profile, Revisions)
+status = 'supported'
+profile = 'g0115'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0115-beta.json'
+beta_channel = 'g0115-beta'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/rs30ultramax-{version}/'
+beta_image = 'lumen-os-rs30ultramax-{version}-nogms-system.img'
+certs = 'devices/g0115/certs/ota.x509.pem devices/g0115/certs/ota_next.x509.pem'
+
+[ota]
+# the OTA data of the model (release/ota/ota_conf.py): the stock layout of its line (super group group_oem
+# 4613734400, Virtual A/B with lz4 compression: the official FULL OTAs and Lumen Installer reports), its RSA-4096
+# OTA key, the public-image rules of its line, the channel files on the fixed channel tag, the XGIMI set of
+# vendors/xgimi/modules/lumen-fwcopy (xgimiconfig copied last by the updater)
+wire_id = 'g0115'
+super_group = 'group_oem=4613734400'
+vabc = 'yes'
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+manifest_tag = 'x50'
+package_tag = 'rs30ultramax-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+last_copy = 'xgimiconfig'
+stage_channel = 'g0115-test'

@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">Надіслано %1$s з %2$s</string>
     <string name="lumen_report_code">Код звіту</string>
     <string name="lumen_report_inc_starts">Журнали останніх 5 запусків. Звіт важить до 25 МБ.</string>
+    <string name="lumen_report_err_no_contact">Увімкнено «Без зв’язку із серверами Lumen»: на наші сервери нічого не надсилається. Щоб надіслати звіт, вимкніть його в налаштуваннях.</string>
 </resources>

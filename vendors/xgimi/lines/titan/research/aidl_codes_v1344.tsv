@@ -1,7 +1,7 @@
 # aidl_codes_v1344.tsv: all transactions of the projector HAL xgimi.hardware.gmpf V1 on the TITAN Noir / Noir Pro / Noir
 # Max (H0061 / H0062 / H0063, mt9681) with XGIMI stock firmware v1.3.44 (official overseas FULL OTA
 # XGIMI_HORSEPOPULAR_XR03EOS_FULL_V1.3.44.zip of the build of 2026-12-04, 1926594539 B, md5 = ETag 4da4d1f2...,
-# the same object as XR04EOS and XR06EOS; xgimi-ryzen ~/devices/h0063_fw/v1344).
+# the same object as XR04EOS and XR06EOS; build-host ~/devices/h0063_fw/v1344).
 # Interface hash 5eae3414edfad2e275214353aac2a3de4093d9bd (v1.3.38: dda0c216..., v1.2.99: ad74d059...). 14 services,
 # 1262 rows (1202 methods, 12 callback, 48 meta). Made with the same generators as aidl_codes_v1338.tsv (ndk_codes.py on
 # vendor/lib/xgimi.hardware.gmpf-V1-ndk.so sha256 29044da3..., java_codes.py on system_ext/framework/com.xgimi.middle.jar

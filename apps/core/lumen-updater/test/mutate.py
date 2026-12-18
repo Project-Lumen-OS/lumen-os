@@ -52,7 +52,7 @@ T_CANCEL = ('d=$(mktemp -d) && \"${JAVA_HOME:+$JAVA_HOME/bin/}javac\" -nowarn -d
 
 # name, file, old, new, tests (any failing test kills it)
 MUTANTS = [
-    # reports-1207 (LR-A0NCGJ, LR-X7CYGC, LR-CQFCTV): Cancel during an install never waits for update_engine on the
+    # an earlier change (user reports): Cancel during an install never waits for update_engine on the
     # main thread, and the clean-up still reads the engine state only after the cancel returned
     ("cancel_inline", CORE + "CancelFlow.java", "        t.start();\n        return t;", "        t.run();\n        return t;",
      [T_CANCEL]),
@@ -71,7 +71,7 @@ MUTANTS = [
      "                final Thread engineCancel = null;", [T_CANCEL]),
     ("svc_cleanup_no_wait", CORE + "UpdateService.java", "                    CancelFlow.await(engineCancel);\n", "",
      [T_CANCEL]),
-    # xgcfg-1202 (2026-12-02): the vendor's read-write xgimiconfig is copied by the updater as the last step,
+    # an earlier change (2026-12-02): the vendor's read-write xgimiconfig is copied by the updater as the last step,
     # checked, under a full-screen notice and a hold of the remote for those seconds only, then the slot switch
     ("fin_no_hold", CORE + "Finish.java", "if (!p.set(HOLD, String.valueOf(start + WAIT_MS + HOLD_EXTRA_MS))) return Result.REFUSED;",
      "if (false) return Result.REFUSED;", [T_FIN]),
@@ -86,7 +86,7 @@ MUTANTS = [
     ("fin_no_resend", CORE + "Finish.java", "if (!started && !resent && waited >= RESEND_MS) {", "if (false) {", [T_FIN]),
     ("fin_never_times_out", CORE + "Finish.java", "if (waited >= WAIT_MS) return Result.TIMEOUT;", "if (waited >= WAIT_MS * 1000) return Result.TIMEOUT;", [T_FIN]),
     ("fin_needed_blank", CORE + "Finish.java", "return list != null && !list.trim().isEmpty();", "return list != null && !list.isEmpty();", [T_FIN]),
-    # Restart and reinstall (LiveNext, live-next-1213)
+    # Restart and reinstall (LiveNext)
     ("next_any_version", CORE + "LiveNext.java", "return version != null && version.length() <= 40 && OURS.matcher(version).matches();",
      "return version != null;", [T_NEXT]),
     ("next_long_version", CORE + "LiveNext.java", "version.length() <= 40 && ", "", [T_NEXT]),
@@ -289,12 +289,65 @@ MUTANTS = [
     ("newest_recheck_offline", CORE + "Newest.java", "if (!online) return false;", "if (false) return false;", [T_CORE]),
     ("keep_available", CORE + "Outcome.java", 'return "AVAILABLE".equals(before) || "DOWNLOADING".equals(before)',
      'return "DOWNLOADING".equals(before)', [T_CORE]),
-    ("fresh_query", CORE + "Http.java", "HttpURLConnection c = open(fresh(url));", "HttpURLConnection c = open(url);", [T_CORE]),
+    ("fresh_query", CORE + "Http.java", "ParallelDownload.request(OPENER, fresh(url), c -> {", "ParallelDownload.request(OPENER, url, c -> {", [T_CORE]),
     ("fresh_pragma", CORE + "Http.java", 'c.setRequestProperty("Pragma", "no-cache");', "", [T_CORE]),
+    # no context handed over = the switch cannot be read = on: nothing is connected (fail closed)
+    ("no_context_open", CORE + "Http.java", "if (net == null || !NoContact.allows(net, url))", "if (net != null && !NoContact.allows(net, url))", [T_CORE]),
+    ("no_context_opener", CORE + "Http.java", "return net == null || NoContact.on(net);", "return net != null && NoContact.on(net);", [T_CORE]),
     ("check_fresh", CORE + "Checker.java", "CheckResult r = Newest.check(st, urls, Http::fetchFresh,", "CheckResult r = Newest.check(st, urls, Http::fetch,",
      [T_CORE]),
     ("usb_kept", CORE + "Checker.java", "if (r.kept) return r;", "", [T_CORE]),
     ("svc_install_newest", CORE + "UpdateService.java", "                if (!newest()) return;\n", "", [T_CORE]),
+    # the user's word (2026-12-15): the install takes only the package he confirmed with its sha256 on screen
+    ("consent_any_package", CORE + "Newest.java",
+     "return confirmedSha != null && !confirmedSha.isEmpty() && confirmedSha.equalsIgnoreCase(offerSha);",
+     "return true;", [T_CORE]),
+    ("consent_empty_word", CORE + "Newest.java", "return confirmedSha != null && !confirmedSha.isEmpty() && ",
+     "return confirmedSha != null && ", [T_CORE]),
+    ("consent_case", CORE + "Newest.java", "confirmedSha.equalsIgnoreCase(offerSha);", "confirmedSha.equals(offerSha);",
+     [T_CORE]),
+    ("consent_not_checked", CORE + "UpdateService.java", "                if (!confirmedNow(st)) return;\n", "", [T_CORE]),
+    ("consent_not_recorded", CORE + "UpdaterActivity.java",
+     "Store.get(this).setConfirmedSha(shown != null ? shown.sha256 : \"\");", "", [T_CORE]),
+    ("consent_no_hash_shown", CORE + "UpdaterActivity.java", "body(getString(R.string.avail_sha256, p.sha256), Ui.DIM);",
+     "", [T_CORE]),
+    # the update modes (2026-12-16): Notify only by default, the row, the idle window, the hash
+    ("auto_default_download", CORE + "AutoMode.java", "static final int DEFAULT = NOTIFY;", "static final int DEFAULT = DOWNLOAD;", [T_CORE]),
+    ("auto_store_old_default", CORE + "Store.java", 'return p.getInt("auto", AutoMode.DEFAULT);',
+     'return p.getInt("auto", AUTO_DOWNLOAD);', [T_CORE]),
+    ("auto_cycle_offers_off", CORE + "AutoMode.java", "static final int[] CYCLE = {NOTIFY, DOWNLOAD, INSTALL};",
+     "static final int[] CYCLE = {OFF, NOTIFY, DOWNLOAD, INSTALL};", [T_CORE]),
+    ("auto_cycle_stuck", CORE + "AutoMode.java", "return CYCLE[(i + 1) % CYCLE.length];", "return CYCLE[i];", [T_CORE]),
+    ("auto_shown_forgets_off", CORE + "AutoMode.java", "return mode >= OFF && mode <= INSTALL ? mode : DEFAULT;",
+     "return mode > OFF && mode <= INSTALL ? mode : DEFAULT;", [T_CORE]),
+    ("auto_notify_downloads", CORE + "AutoMode.java", "return mode == DOWNLOAD || mode == INSTALL;", "return mode != OFF;", [T_CORE]),
+    ("auto_download_installs", CORE + "AutoMode.java", "return mode == INSTALL && !installsAfterRestart;",
+     "return mode >= DOWNLOAD && !installsAfterRestart;", [T_CORE]),
+    ("auto_recovery_installs", CORE + "AutoMode.java", "return mode == INSTALL && !installsAfterRestart;",
+     "return mode == INSTALL;", [T_CORE]),
+    ("auto_off_checks", CORE + "AutoMode.java", "return mode != OFF;", "return true;", [T_CORE]),
+    ("auto_idle_while_playing", CORE + "AutoMode.java", "home.equals(front) && !playing;", "home.equals(front);", [T_CORE]),
+    ("auto_idle_any_front", CORE + "AutoMode.java", "home.equals(front) && !playing;", "!playing;", [T_CORE]),
+    ("auto_idle_no_home", CORE + "AutoMode.java", "return home != null && !home.isEmpty() && home.equals(front)",
+     "return (home == null || home.equals(front))", [T_CORE]),
+    ("auto_job_not_idle", CORE + "IdleInstall.java", "                .setRequiresDeviceIdle(true)\n", "", [T_CORE]),
+    ("auto_job_any_state", CORE + "IdleInstall.java", "        if (s != UpdateState.DOWNLOADED) return true;\n", "", [T_CORE]),
+    ("auto_job_no_gate", CORE + "IdleInstall.java", "        if (!free(c)) return false;\n", "", [T_CORE]),
+    ("auto_job_any_mode", CORE + "IdleInstall.java",
+     "        if (!AutoMode.installsAlone(st.autoMode(), Ota.T.install.installsAfterRestart)) return true;\n", "", [T_CORE]),
+    ("auto_no_hash_logged", CORE + "IdleInstall.java", '" sha256 " + p.sha256);', '"");', [T_CORE]),
+    ("auto_no_hash_notified", CORE + "IdleInstall.java", "c.getString(R.string.avail_sha256, p.sha256));", "\"\");", [T_CORE]),
+    ("auto_ignores_music", CORE + "IdleInstall.java", "boolean playing = am != null && am.isMusicActive();",
+     "boolean playing = false;", [T_CORE]),
+    ("auto_screensaver_front", CORE + "IdleInstall.java", " && !DREAM.equals(i.topActivity.getClassName())) return i.topActivity;",
+     ") return i.topActivity;", [T_CORE]),
+    ("auto_check_never_schedules", CORE + "CheckJob.java",
+     "        if (AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart)) IdleInstall.schedule(this);\n", "", [T_CORE]),
+    ("auto_check_download_only", CORE + "CheckJob.java", "if (AutoMode.downloads(mode) && ", "if (mode == Store.AUTO_DOWNLOAD && ", [T_CORE]),
+    ("auto_finish_ungated", CORE + "UpdateService.java",
+     "        if (p != null && p.sha256.equalsIgnoreCase(st.autoSha()) && !IdleInstall.free(this)) return;\n", "", [T_CORE]),
+    ("auto_row_old_cycle", CORE + "UpdaterActivity.java", "st.setAutoMode(AutoMode.next(st.autoMode()));",
+     "st.setAutoMode((st.autoMode() + 1) % 3);", [T_CORE]),
     ("svc_dl_install_newest", CORE + "UpdateService.java", "if (download() && then) installNewest();",
      "if (download() && then) install();", [T_CORE]),
     ("svc_superseded", CORE + "UpdateService.java", "return jobs.stopRequested() || Newest.superseded(p.json, st); }",
@@ -340,7 +393,7 @@ MUTANTS = [
     ("delta_way_meta", CORE + "ViaUpdateEngine.java",
      "            if (Newest.deltaFailed(st, \"metadata signature\", UpdateState.AVAILABLE)) return;\n", "", [T_CORE]),
     ("delta_store_build", CORE + "Store.java", "!v.substring(0, bar).equals(Ota.buildId())", "false", [T_CORE]),
-    # update screens (update-ux-1130): one focus language (ButtonLook, UiLookTest), the screens' roles and first focus,
+    # update screens: one focus language (ButtonLook, UiLookTest), the screens' roles and first focus,
     # one body size, the notes list, the nudge to Lumen Home's update chip (the source checks of test/run.sh)
     ("look_primary_filled_at_rest", CORE + "ButtonLook.java", "return r == Role.PRIMARY ? FILL_NONE : FILL_PILL;",
      "return r == Role.PRIMARY ? FILL_FOCUS : FILL_PILL;", [T_CORE]),
@@ -386,7 +439,7 @@ MUTANTS = [
     ("chip_no_offer_nudge", CORE + "Store.java", "        Ota.announce(app, state());", "", [T_CORE]),
     ("chip_nudge_open", CORE + "Ota.java", "FLAG_RECEIVER_INCLUDE_BACKGROUND);\n            c.sendBroadcast(i, PERM_STATE);",
      "FLAG_RECEIVER_INCLUDE_BACKGROUND);\n            c.sendBroadcast(i);", [T_CORE]),
-    # updater-x50-1202 (Slava's X50, 2026-12-01): the end of an install (ApplyEnd: code 20 once = the same package
+    # an earlier change (a tester's X50, 2026-12-01): the end of an install (ApplyEnd: code 20 once = the same package
     # again), the install shown from its last check on (Shown, Store.installQueued), the reason of a full package
     ("applyend_no_retry", CORE + "ApplyEnd.java",
      "        if (code == CODE_SOURCE_CHANGED && failedBefore + 1 < TRIES) return Next.RETRY;\n", "", [T_CORE]),

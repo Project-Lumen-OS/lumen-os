@@ -59,6 +59,12 @@ enum ModelMenu {
             new String[]{"standard", "movie", "d65", "warm"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_ULTRA),
     /**
+     * RS30 Pro Highlight G0168: the RS30 Ultra menu above, the same build (its settings_tree_product_athena35pro is the
+     * athena35ultrahl tree but the colour temperature and three keystone node names), with the colour temperature row
+     * of the RS30 Ultra Max: image_mode_4_color_temp_athena35 names the vendor mode 17 balanced.
+     */
+    G0168(RS30_ULTRA, new String[]{"standard", "movie", "d65", "balanced"}, GmpfModel.G0168),
+    /**
      * RS30 old line (athena3pro, athena3promax, athena3ultra, athena3ultramax, newsettings 6.03.00.58 of v1.1.47): the
      * RS30 picture modes with the same vendor ids, 40 named office (image_mode_office_athena3: only a picture mode, none
      * of the office locks), the colour temperature of image_mode_4_color_temp_athena3 (17 named warm, as the G0170).
@@ -66,7 +72,7 @@ enum ModelMenu {
     RS30_OLD(new String[]{"ai", "sport", X50MenuTokens.PM_IMAX, "movie", "color_accuracy", "office", X50MenuTokens.PM_PERFORMANCE},
             Sequences.RS30_PICTURE_MODES, true, Family.with(FeatureId.ZOOM_MOVE),
             new String[]{"standard", "movie", "d65", "warm"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
-            X50ThreeD.FIVE, Family.NONE, GmpfModel.RS30_PRO, GmpfModel.RS30_PRO_MAX, GmpfModel.RS30_ULTRA_G0114, GmpfModel.RS30_ULTRA_MAX_G0115),
+            X50ThreeD.FIVE, Family.NONE, GmpfModel.byModel("G0125", "G0124", "G0114", "G0115")),
     /**
      * TITAN Noir (H0061), Pro (H0062) and Max (H0063): Sequences.TITAN_PICTURE_MODES (their trees dianahy, dianahypro
      * and dianahymax are byte-equal); the family picture rows of the X50 tree (dianahypro has the same image_mode_setting
@@ -111,7 +117,7 @@ enum ModelMenu {
      * The models whose stock motion compensation row offers the original frame (image_mode_motion_compensation_v4 of
      * the dianapro, dianamax, dianahy, dianahypro, dianahymax and athena35ultramax trees; menu.json picture.memc lists
      * original): the X50 Ultra, Ultra Max, the TITANs and the RS30 Ultra Max, on every firmware. The options Turn off
-     * Original frame rate in 3D and Allow original frame rate in game mode are theirs (X50Features.featuresOf); the
+     * Original frame rate in 3D and Allow original frame rate in game mode are theirs (Mt9681Features.featuresOf); the
      * unit's stock feature real_cinema_mode only picks the sequence (RealCinema.timingStep: off on the TITANs' v1.2.99,
      * so stock adds setOutputTiming(6) after toggleFDBoost(0, 1)).
      */
@@ -143,7 +149,7 @@ enum ModelMenu {
                 FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
                 FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL,
                 FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ASPECT, FeatureId.EYE_ELDER_COLOR,
-                // rs30-parity-picture2: the colour and screen pages (ColorHal; ~/lumen-build-tmp/rs30-parity/picture2/SPEC.md)
+                // rs30-parity-picture2: the colour and screen pages (ColorHal; the working notes)
                 FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
                 FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
                 FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET, FeatureId.PICTURE_WB11,
@@ -183,7 +189,7 @@ enum ModelMenu {
     private final String[] gamuts;
     /** picture.3d options of this model's stock image_3d_info_state, in tree order (X50ThreeD.options). */
     final List<String> threeD;
-    /** The family rows (X50Features.BASE) this model's stock has not or Lumen cannot drive on it. */
+    /** The family rows (Mt9681Features.BASE) this model's stock has not or Lumen cannot drive on it. */
     private final FeatureId[] absent;
 
     ModelMenu(String[] tokens, int[] ids, boolean dolbyModes, FeatureId[] extras, String[] colorTemps,
@@ -198,6 +204,14 @@ enum ModelMenu {
         this.gamuts = gamuts;
         this.threeD = threeD;
         this.absent = absent;
+    }
+
+    /**
+     * The menu of LIKE for MODELS but the colour temperature names of their own tree: one build, one vendor (the same
+     * picture modes, values and rows), another stock settings tree node for the same vendor values.
+     */
+    ModelMenu(ModelMenu like, String[] colorTemps, GmpfModel... models) {
+        this(like.tokens, like.ids, like.dolbyModes, like.extras, colorTemps, like.gamuts, like.threeD, like.absent, models);
     }
 
     static ModelMenu of(String bootModel) {
@@ -226,7 +240,7 @@ enum ModelMenu {
     /** This model's picture gamut tokens in its stock order, a copy. */
     String[] gamuts() { return gamuts.clone(); }
 
-    /** The family rows this model has not (X50Features takes them off), a list. */
+    /** The family rows this model has not (Mt9681Features takes them off), a list. */
     List<FeatureId> absent() { return Arrays.asList(absent.clone()); }
 
     /** This model's family rows and its own stock rows, a copy. */

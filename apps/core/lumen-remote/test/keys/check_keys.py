@@ -78,7 +78,7 @@ for r in keys:
         ok("%s %s: a fixed or system key is not offered" % (r["remote"], r["keycode"]),
            all(x["keycode"] != r["keycode"] or x["bind"] == "no" for x in keys))
 offered = sorted({r["keycode"] for r in keys if r["bind"] == "app"})
-ok("the owner's fixed keys are all in fixed_keys.tsv", {"DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "DPAD_CENTER",
+ok("the maintainer's fixed keys are all in fixed_keys.tsv", {"DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "DPAD_CENTER",
    "HOME", "BACK", "SETTINGS", "TV_MEDIA_CONTEXT_MENU", "SEARCH", "FOCUS", "TV_CONTENTS_MENU", "POWER", "STB_POWER",
    "VOLUME_UP", "VOLUME_DOWN", "VOLUME_MUTE"} <= {r["keycode"] for r in fixed})
 ok("keyboard rows offer only F1..F12 and launch keys", all(
@@ -132,7 +132,7 @@ def hb_manifest():
     pf = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(pf)
     return pf.apply(read("apps/LumenProjector/core/AndroidManifest.xml"),
-                    read("devices/g0130/app/LumenProjector.manifest.diff"))
+                    read("vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff"))
 
 
 def manifest(m):
@@ -181,7 +181,7 @@ for d in sorted(os.listdir(os.path.join(M, "res"))):
 ru = dict(STR.findall(read("apps/core/lumen-remote/res/values-ru/lumen_strings_keys.xml")))
 for k, v in (("title", "Кнопки пульта"), ("assign", "Назначить кнопку"), ("press", "Нажмите кнопку на пульте"),
              ("fixed", "Эту кнопку переназначить нельзя"), ("as_before", "Как было"), ("reset_all", "Сбросить все")):
-    ok("Russian %s is the owner's text '%s'" % (k, v), ru.get("lumen_remote_keys_" + k) == v)
+    ok("Russian %s is the maintainer's text '%s'" % (k, v), ru.get("lumen_remote_keys_" + k) == v)
 for k, v in (("youku", "Кнопка Youku"), ("tencent", "Кнопка Tencent Video"), ("iqiyi", "Кнопка iQIYI"),
              ("mango", "Кнопка Mango TV"), ("bilibili", "Кнопка bilibili")):
     ok("Russian name_%s says what is printed on the key: '%s'" % (k, v), ru.get("lumen_remote_keys_name_" + k) == v)

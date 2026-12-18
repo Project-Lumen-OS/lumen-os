@@ -3,7 +3,7 @@
 # The trial-run path of the one blobs reader release/ota/image/lumen_blobs.sh on the REAL stock dumps of every model, with
 # each model's real settings and allow-list: Z9X G0082 6.15.19 / 6.15.58 / 6.15.62, Z9X HB G0130 6.16.24 and G0148
 # 6.17.12, X50 Ultra G0111 1.2.64, RS30 Ultra Max G0155 1.1.42, TITAN Noir Pro H0062 1.2.99 and 1.2.54. Runs where
-# the dumps are (xgimi-builder ~/devices); nothing of a dump is ever copied out of that host or into the tree:
+# the dumps are (build-host ~/devices); nothing of a dump is ever copied out of that host or into the tree:
 #   sh tools/devices/test/blobs_stock_real_test.sh [DUMPS_DIR]      (default ~/devices; no dumps: skip, exit 0)
 # Every case gets a fake root (Z9X_ROOT) as a trial run on stock slot A sees it: dev/block/mapper/<partition>_a is a
 # pointer to the dump's partition folder, which this test's mount stub links read-only into the reader's mount point

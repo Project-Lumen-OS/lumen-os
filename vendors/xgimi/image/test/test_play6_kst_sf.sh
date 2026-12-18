@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the keystone SurfaceFlinger in every Play 6 image (devices/g0058/image/steps.tsv step 1d,
-# docs/play6/research/keystone_lag.md). The base build in /out predates lineage/patches/sf/0001 with stock sampling
+# the design notes). The base build in /out predates lineage/patches/sf/0001 with stock sampling
 # (GL_LINEAR on every layer, edge AA, 4x MSAA), so its own /system/bin/surfaceflinger warps the UI with nearest
 # sampling. The images after play6-1.0.7-kst1 lost the kst1 binary that fixed it. Checks:
 #   - build.conf pins SF_SHA (the binary) and SF_BASE_SHA (the base's own binary it replaces): 64 hex, different
@@ -72,6 +72,40 @@ check "the public-image check reads both pins from build.conf" \
   '[ "$(echo "$cp_out" | cut -d" " -f1-3)" = "system/bin/surfaceflinger $SF_SHA $SF_BASE_SHA" ]'
 check "the public-image check: pinned binary ok, the base's binary, another one and none fail" \
   '[ "$(echo "$cp_out" | cut -d" " -f4-)" = "True True True True" ]'
+
+# the absent rows of the public-image check on their own (the real rules of devices/g0058/image/public.tsv, the real
+# Run and op_absent of check_public.py; only the msg and absent rows run, so a refusal is that row's finding for that
+# exact path, never a signer or stock-scan finding): a valid image without any updater passes, and each updater folder
+# is refused alone under its own path: the retired Play6Updater, the shared LumenUpdater (this image has no updates)
+# and LumenBridgeUpdater
+gone_out=$(cd "$G/build-logic/image" && python3 -B -c '
+import check_public as c
+class Tree:
+    def __init__(self, paths):
+        self.p = set(paths)
+    def exists(self, path):
+        return any(q == path or q.startswith(path + "/") for q in self.p)
+def findings(paths):
+    r = c.Run("g0058")
+    r.rd, r.opened = Tree(paths), True
+    for n, row in r.rules:
+        if row[0] in ("msg", "absent"):
+            getattr(r, "op_" + row[0])(*row[1:])
+    return r.errors
+print("valid_image_no_updater", findings(["/system/app/LumenHome/LumenHome.apk", "/system/app/LumenProjector/LumenProjector.apk"]) == [])
+for name in ("Play6Updater", "LumenUpdater", "LumenBridgeUpdater"):
+    path = "/system/app/" + name
+    errs = findings(["/system/app/LumenHome/LumenHome.apk", path + "/" + name + ".apk"])
+    print("refused_" + name, len(errs) == 1 and errs[0].startswith(path + " is in the image"))
+' 2>&1)
+check "the public-image absent rows: four cases ran" \
+  '[ "$(echo "$gone_out" | grep -c -E "^(valid_image_no_updater|refused_[A-Za-z0-9]+) (True|False)$")" = 4 ]'
+check "the public-image check: an image without any updater passes the absent rows" \
+  'echo "$gone_out" | grep -qx "valid_image_no_updater True"'
+for u in Play6Updater LumenUpdater LumenBridgeUpdater; do
+  check "the public-image check refuses /system/app/$u alone, naming that path" \
+    'echo "$gone_out" | grep -qx "refused_$u True"'
+done
 
 # patch 0002: the stock sampling the pinned binary carries
 check "0002: 4x MSAA client target when the vendor keystone exists" \

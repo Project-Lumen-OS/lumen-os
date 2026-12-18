@@ -88,7 +88,8 @@ MUTANTS = [
     ("bind_gone_not_cleared", K + "KeyBind.java", "        binds.set(code, null);\n        KeyFilter.sync(c);\n", "        KeyFilter.sync(c);\n"),
     ("bind_bound_down_passes", K + "KeyBind.java", "return app != null || own;", "return own;"),
     # run-time actions of the projector app (lumen-menu ProKeys: one per professional settings row)
-    ("more_not_listed", K + "KeyActions.java", "                out.addAll(m.list(c));\n", ""),
+    ("more_not_listed", K + "KeyActions.java",
+     "                for (KeyApp a : m.list(c)) if (seen.add(a.pkg)) out.add(a);   // one row offered once (its first place)\n", ""),
     ("more_not_run", K + "KeyActions.java", "                m.run(c, value);\n", ""),
     ("more_not_kept", K + "KeyActions.java", "return index(value) >= 0 || moreOf(value) != null;", "return index(value) >= 0;"),
     ("more_any_prefix", K + "KeyActions.java", "value.startsWith(PREFIX + m.prefix())", "value.startsWith(PREFIX)"),
@@ -109,6 +110,20 @@ MUTANTS = [
     ("screen_fixed_accepted", K + "KeyScreen.java", "} else if (KeyRules.bindable(code)) {", "} else if (code > 0) {"),
     ("screen_as_before_keeps", K + "KeyScreen.java", "                env.bind(target, r.pkg);\n", "                if (r.pkg != null) env.bind(target, r.pkg);\n"),
     ("screen_from_key_stays", K + "KeyScreen.java", "if (fromKey) env.close(); else showList(target);", "showList(target);"),
+    # the Lumen Store's "To a remote key" (KeyScreen assign): waits at once, binds the captured key once, only an
+    # action this model offers
+    ("screen_assign_ignored", K + "KeyScreen.java", "            preset = assign;\n", ""),
+    # run-time sources (lumen-menu ProKeys and AddOnRows, 2026-12-15): none drops another, ranked, one value once
+    ("more_add_drops_others", K + "KeyActions.java", "        for (More x : MORE) if (x.prefix().equals(m.prefix())) MORE.remove(x);\n        MORE.add(m);",
+     "        MORE.clear();\n        MORE.add(m);"),
+    ("more_same_prefix_doubled", K + "KeyActions.java", "        for (More x : MORE) if (x.prefix().equals(m.prefix())) MORE.remove(x);\n        MORE.add(m);",
+     "        MORE.add(m);"),
+    ("more_rank_ignored", K + "KeyActions.java", "        out.sort(java.util.Comparator.comparingInt(More::rank));\n", ""),
+    ("more_offered_twice", K + "KeyActions.java", "if (seen.add(a.pkg)) out.add(a);", "out.add(a);"),
+    ("screen_assign_unchecked", K + "KeyScreen.java", "            if (!offered.pkg.equals(assign)) continue;\n", ""),
+    ("screen_assign_kept", K + "KeyScreen.java", "            preset = null;\n            note = KeyNote.SAVED;", "            note = KeyNote.SAVED;"),
+    ("screen_assign_back_kept", K + "KeyScreen.java", "            preset = null;\n            showList(0);", "            showList(0);"),
+    ("screen_assign_not_bound", K + "KeyScreen.java", "            env.bind(code, preset);\n", ""),
     ("screen_no_reset_all", K + "KeyScreen.java", "if (bound.length > 0) out.add(", "if (bound.length > 99) out.add("),
     ("view_focus_grey", K + "KeyBindView.java", "fill.setColor(focused ? FOCUS : ROW);", "fill.setColor(ROW);"),
     ("view_fixed_note_hidden", K + "KeyBindView.java", "if (screen.note() == KeyNote.FIXED) {", "if (screen.note() == KeyNote.SAVED) {"),

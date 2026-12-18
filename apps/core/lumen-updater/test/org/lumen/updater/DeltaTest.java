@@ -164,7 +164,7 @@ public final class DeltaTest {
     }
 
     /**
-     * The end of an install (ApplyEnd): code 20 says a partition the install copies changed under it (Slava's X50,
+     * The end of an install (ApplyEnd): code 20 says a partition the install copies changed under it (a tester's X50,
      * 2026-12-01: the vendor wrote xgimiconfig after an HDMI switch), so the same package goes once more before a
      * delta gives way to the full package or a full package shows its error.
      */

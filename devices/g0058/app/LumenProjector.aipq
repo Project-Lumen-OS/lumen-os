@@ -9,7 +9,6 @@ res/drawable/ic_eye_mask.xml
 # the core classes folded for the Play 6 (step 3b part 3): what differs per family is the play6-hidl Family (log tag and
 # thread prefix, the assistant's keystone and low power, the manual focus HAL checks and motor)
 src/org/lumen/projector/voice/AssistantHost.java
-src/org/lumen/projector/source/BootSource.java
 src/org/lumen/projector/ManualFocusWindow.java
 # the core classes folded for the Play 6 (step 3b part 4): what differs is the play6-hidl Family (the eye mask without
 # the vendor UI watchdog, the timer fade without the lamp step, the keys' power, focus, shortcut and screensaver

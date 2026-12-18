@@ -64,7 +64,7 @@ public final class LensMemoryActivity extends android.app.Activity {
     static final String STORE = "lumen_lens_memory";
 
     /**
-     * LensMemory's own copies of the stored positions and their option "restore without autofocus" (ux2-1213) in one
+     * LensMemory's own copies of the stored positions and their option "restore without autofocus" in one
      * preferences file of the app, the same for this page and the network API's recall (the menu's Android side). The
      * vendor's list stays the vendor's: only Lumen's values live here.
      */
@@ -90,9 +90,9 @@ public final class LensMemoryActivity extends android.app.Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         mem = mem(this);
-        // the model's menu layer names the row and its firmware has the calls (X50Features.featuresOf: LENS_MEMORY)
+        // the model's menu layer names the row and its firmware has the calls (Mt9681Features.featuresOf: LENS_MEMORY)
         if (!App.isX50() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
-                || !X50Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
+                || !Mt9681Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
                 || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
             finish();
@@ -189,7 +189,7 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     /**
      * OK on a stored position: the stock item menu, then Lumen's option of that position, "restore without autofocus"
-     * (ux2-1213, off = the stock recall; on = LensMemory's own restore of its copy, no autofocus).
+     * (off = the stock recall; on = LensMemory's own restore of its copy, no autofocus).
      */
     private void actions(LensMemory.Entry e) {
         final boolean noAf = mem.noAutofocus(e.id);

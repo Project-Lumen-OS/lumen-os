@@ -3287,6 +3287,14 @@ C hasDynamicContrast()() s2
   = true
 C hasDynamicContrast()() s3
   = true
+C hasKstPrepare()() s0
+  = true
+C hasKstPrepare()() s1
+  = true
+C hasKstPrepare()() s2
+  = true
+C hasKstPrepare()() s3
+  = true
 C hasLocalContrast()() s0
   = true
 C hasLocalContrast()() s1
@@ -14870,6 +14878,14 @@ C hasDynamicContrast()() s2
   = true
 C hasDynamicContrast()() s3
   = true
+C hasKstPrepare()() s0
+  = true
+C hasKstPrepare()() s1
+  = true
+C hasKstPrepare()() s2
+  = true
+C hasKstPrepare()() s3
+  = true
 C hasLocalContrast()() s0
   = true
 C hasLocalContrast()() s1
@@ -26352,6 +26368,14 @@ C hasDynamicContrast()() s1
 C hasDynamicContrast()() s2
   = true
 C hasDynamicContrast()() s3
+  = true
+C hasKstPrepare()() s0
+  = true
+C hasKstPrepare()() s1
+  = true
+C hasKstPrepare()() s2
+  = true
+C hasKstPrepare()() s3
   = true
 C hasLocalContrast()() s0
   = true

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""intellij_project.py: write an IntelliJ IDEA project for the gsi/ tree (local only, .idea/ is git-ignored).
+"""intellij_project.py: write an IntelliJ IDEA project for the source tree (local only, .idea/ is git-ignored).
 
-    python3 tools/dev/intellij_project.py        (run from anywhere; writes gsi/.idea, replacing it)
+    python3 tools/dev/intellij_project.py        (run from anywhere; writes .idea, replacing it)
 
 Then in IntelliJ: File > Open > the gsi folder. One module "gsi" shows the whole tree (build outputs, logs and
 third-party sources excluded); every app with Java sources (apps/<App>/src) is its own module with src as sources,
@@ -10,7 +10,7 @@ test as test sources, and the Android framework headers (apps/sdk/framework-full
 navigation and highlighting work. The shared modules apps/core/* are modules too and every
 module depends on them, the way the recipes assemble an app from its folder and those modules. Nothing is built
 by IntelliJ: the apps are built by apps/build_apk.sh and the per-app scripts. the HB app is apps/LumenProjector/core with the aidl-gmpf adapter and its manifest patch
-(devices/g0130/app/LumenProjector.layers).
+(vendors/xgimi/lines/hb/app/LumenProjector.layers).
 """
 import os
 import shutil

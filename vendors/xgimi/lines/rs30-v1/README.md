@@ -3,7 +3,7 @@
 One XGIMI build (`MTK9681/athenathirdultra`, job DOHKO, branch `MTK9681_YDN3_FACTORY_release_*`) serves the four
 models, the model chosen at boot from `ro.boot.xgimi.modelname`. Lumen OS reaches them only as a trial on their stock
 v1.1.47 or v1.2.27 (the two versions users run). Nothing was ever written to one of these units, and no dump of one
-exists: every fact comes from the official FULL OTAs, unpacked on xgimi-llm `~/devices/rs30old_fw/v1147` and `v1227`
+exists: every fact comes from the official FULL OTAs, unpacked on build-host `~/devices/rs30old_fw/v1147` and `v1227`
 (`research/stock_v1147.tsv`, `stock_v1227.tsv`). The G0170 proved this route: its trial built from the official zip
 was later byte-identical to a full dump of a unit.
 

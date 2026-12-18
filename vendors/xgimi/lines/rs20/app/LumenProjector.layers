@@ -1,13 +1,13 @@
 # Recipe of the projector app of every RS 20 model (family recipe, tools/devices/assemble_app.py): the Z9X app
 # (devices/g0082/app/LumenProjector.layers, the same modules in the same order) with the model's menu profile and
-# its firmware group's HIDL code classes: apps/LumenProjector/core is a base here, its HalCodes.java and Z9xCodes.java are
+# its firmware group's HIDL code classes: apps/LumenProjector/core is a base here, its HalCodes.java and OpCodes.java are
 # dropped and the generated ones of {device}/hal/app (vendors/xgimi/hal-tables/gmpf-hidl-<n>/hal, derived by method name,
 # vendors/xgimi/tools/hal/derive.py) are the top layer. The Z9X data the RS 20 vendor shares (signal, sensors, source, chip volume:
 # the same vendor line) is read from the Z9X folder. Below: the Z9X recipe's own description.
 # The shared projector menu
 # (apps/core/lumen-menu: quick panel D, game menu, their icons, strings, fonts and controller frames) with the Z9X
 # profile, the shared gmpf clients (vendors/xgimi/modules/lumen-gmpf), then the Z9X app (its screens, its HAL clients and its
-# menu adapters Z9xFeatures / Z9xGameIo).
+# menu adapters HidlFeatures / Z9xGameIo).
 app       LumenProjector
 file      apps/core/lumen-ui/share/tokens.xml res/values/z9x_tokens.xml
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
@@ -28,6 +28,8 @@ module    lumen-files-access
 # Settings > About: model code, XGIMI firmware, Back to the XGIMI system (apps/core/lumen-about, its QR code lumen-qr)
 module    lumen-qr
 module    lumen-about
+# the one request that follows a redirect by hand and asks the switch before every hop (the About catalog; apps/core/lumen-download)
+module    lumen-download
 # Parental controls page of the menu: the state of Lumen Home through its provider (apps/core/lumen-parental)
 module    lumen-parental
 # the remote pairing of every Lumen projector (apps/core/lumen-remote README: remote table, RemotePairing, prompt)
@@ -50,12 +52,17 @@ module    lumen-cec
 file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      devices/g0082/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
+# the unit's model code for the family adapter (core UnitModel reads the vendor's model_prop): the auto keystone
+# pattern of the unit's stock feature list (hidl-gmpf Family.akInstall: the RS 20 stock draws the board)
+file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf
 # the shared gmpf clients (GmpfBase / Gmpf2Base and their call layer) under the Z9X GmpfClient / Gmpf2Client
 module    lumen-gmpf
 # the shared media route rules (apps/core/lumen-audio: MediaPath, ArcAside)
 module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)
 module    lumen-stats
+# what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
+module    lumen-privacy
 module    lumen-control
 # the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API
 # itself is an app of its own now (apps/modules/netapi), reaching it through Core
@@ -65,15 +72,16 @@ file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lum
 module    lumen-module-api
 module    lumen-core
 # the XGIMI vendor layer of the one projector app: the gmpf value types, the HIDL
-# transport and the HIDL gmpf family adapter (clients, code tables, the menu adapter Z9xFeatures and its rows)
+# transport and the HIDL gmpf family adapter (clients, code tables, the menu adapter HidlFeatures and its rows)
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/hidl-gmpf
 base      apps/LumenProjector/core
 # what this model's stock has of the optional parts of the core (apps/LumenProjector/core.features)
-feature   quick-3d panel-rules kst-restore audio-ports render-parity install-test
+feature   quick-3d panel-rules kst-restore audio-ports render-parity install-test curtain-align
+feature   hdmi-core-caps boost-rules
 drop      src/org/lumen/projector/hal/HalCodes.java
-drop      src/org/lumen/projector/hal/Z9xCodes.java
+drop      src/org/lumen/projector/hal/OpCodes.java
 top       {device}/hal/app
 # the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
 skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java

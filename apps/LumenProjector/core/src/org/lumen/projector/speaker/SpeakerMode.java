@@ -578,8 +578,8 @@ public final class SpeakerMode extends Panel {
     }
 
     /**
-     * BACK ends the mode, except while the projector is closed: then only opening it ends the light (
-     * 2026-10-24: "while it is closed I must not be able to turn the light off, only change its modes").
+     * BACK ends the mode, except while the projector is closed: then only opening it ends the light
+     * (2026-10-24: "while it is closed I must not be able to turn the light off, only change its modes").
      */
     @Override
     protected boolean onBack() {

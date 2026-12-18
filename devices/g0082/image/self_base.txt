@@ -3,8 +3,7 @@
 # replaces with the user's own rebuilds (own: a regular 0644 system_lib_file member, as the base has it).
 new system/app/LumenProjector
 new system/app/LumenTvInput
-new system/app/LumenAirPlay
-new system/app/Z9xUpdater
+new system/app/LumenUpdater
 new system/priv-app/LumenHome
 new system/priv-app/LumenSetup
 new system/priv-app/LumenMiracast
@@ -19,9 +18,8 @@ new system/etc/permissions/privapp-permissions-z9xsetup.xml
 new system/etc/permissions/privapp-permissions-lumen-miracast.xml
 new system/product/etc/default-permissions/lumen-miracast.xml
 new system/product/etc/default-permissions/z9x-projector.xml
-new system/product/etc/default-permissions/z9x-airplay.xml
 new system/product/etc/default-permissions/z9x-home.xml
-new system/product/etc/default-permissions/z9x-updater.xml
+new system/product/etc/default-permissions/lumen-updater.xml
 new system/etc/init/z9x_features.rc
 new system/etc/init/lumen_always_on.rc
 new system/etc/init/lumen_first_boot.rc

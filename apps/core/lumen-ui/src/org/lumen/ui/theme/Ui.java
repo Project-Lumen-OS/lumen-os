@@ -66,7 +66,7 @@ public final class Ui {
      * A text view in a text role and colour: size in real px, Inter at the role's weight, the role's line height and
      * letter spacing. The size stays as designed whatever the user's text size: menus, cards and panels over the
      * picture, whose boxes are fixed. A full screen page of reading text takes {@link #textSp} (the one font scale
-     * rule rule 4).
+     * rule, DESIGN.md rule 4).
      */
     public static void text(TextView t, TextStyle s, @ThemeColor int color) {
         Context c = t.getContext();

@@ -7,7 +7,7 @@ import java.util.function.BiConsumer;
 
 /**
  * WakeReapply through its package (sh test/sound/run.sh): after a wake a sound setting of the built-in speaker is
- * written once, as stock restores once (LR-VRE2Z1 / LR-5MVYWT: SoundEq and AiSoundEngine had five timers each).
+ * written once, as stock restores once (user reports: SoundEq and AiSoundEngine had five timers each).
  */
 public final class WakeReapplyProbe {
     private WakeReapplyProbe() {}

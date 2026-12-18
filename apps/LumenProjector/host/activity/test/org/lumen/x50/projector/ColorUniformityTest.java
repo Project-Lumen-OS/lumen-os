@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 /**
  * x50-1338-menu2: the stock colour uniformity adjustment of the keystone page (ColorUniformity, ColorUniformityEditor,
  * the firmware row X50FirmwareRows / GmpfFirmware.COLOR_UNIFORMITY, the guard of every call in Gmpf). The reply words
- * below are the answers of a stock X50 Ultra on v1.3.38 (Slava's unit, 2026-11-21, read-only service call of 217, 218,
+ * below are the answers of a stock X50 Ultra on v1.3.38 (a tester's unit, 2026-11-21, read-only service call of 217, 218,
  * 220 and 207 over adb, the exception word dropped as AidlTransport reads it).
  */
 public final class ColorUniformityTest {
@@ -262,22 +262,22 @@ public final class ColorUniformityTest {
                 && f.on(GmpfHash.TITAN_V1299) && !f.on(GmpfHash.X50_V1254) && !f.on(GmpfHash.RS30) && !f.on(null));
         for (String m : new String[]{"G0111", "G0100"}) {
             for (String fw : new String[]{"v1.2.64", "v1.3.38", ""}) {
-                ok(m + " " + fw + " offers it", X50Features.featuresOf(m, fw).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
+                ok(m + " " + fw + " offers it", Mt9681Features.featuresOf(m, fw).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
             }
-            ok(m + " v1.2.54 does not (no 217..223)", !X50Features.featuresOf(m, GmpfHash.X50_V1254_FIRMWARE)
+            ok(m + " v1.2.54 does not (no 217..223)", !Mt9681Features.featuresOf(m, GmpfHash.X50_V1254_FIRMWARE)
                     .contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
         }
         for (String m : new String[]{"H0061", "H0062", "H0063"}) {
-            ok(m + " v1.2.99 offers it", X50Features.featuresOf(m, GmpfHash.TITAN_V1299_FIRMWARE).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
+            ok(m + " v1.2.99 offers it", Mt9681Features.featuresOf(m, GmpfHash.TITAN_V1299_FIRMWARE).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
         }
-        ok("the RS30 never", !X50Features.featuresOf("G0155", "v1.1.42").contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
+        ok("the RS30 never", !Mt9681Features.featuresOf("G0155", "v1.1.42").contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
                 && !GmpfFirmware.COLOR_UNIFORMITY.offered(GmpfModel.ruleOf("G0155"), "v1.1.42"));
         ok("it is a firmware row, not a dynamic black one", X50FirmwareRows.firmwareOf(FeatureId.KEYSTONE_COLOR_UNIFORMITY) == f
                 && !X50FirmwareRows.dynamicBlack(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
-        Set<FeatureId> noBlack = new java.util.LinkedHashSet<>(X50Features.featuresOf("G0111", "v1.3.38"));
+        Set<FeatureId> noBlack = new java.util.LinkedHashSet<>(Mt9681Features.featuresOf("G0111", "v1.3.38"));
         noBlack.remove(FeatureId.PICTURE_DYNAMIC_BLACK);
         ok("it does not need the dynamic black", X50FirmwareRows.offered(noBlack, "G0111", "v1.3.38").contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
-        ok("an opened screen of the X50 and TITAN models", Arrays.asList(X50Features.OPENED).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
+        ok("an opened screen of the X50 and TITAN models", Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
                 && ModelMenu.of("G0111").has(FeatureId.KEYSTONE_COLOR_UNIFORMITY) && ModelMenu.of("H0063").has(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
                 && !ModelMenu.of("G0155").has(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
     }

@@ -63,8 +63,8 @@
     <string name="store_note_installed">A linha apareceu logo após a instalação. Remover o módulo tira a linha e as configurações dele.</string>
     <string name="store_note_available">Após instalar, a linha aparece nesta página. Remover o módulo tira a linha e as configurações dele.</string>
     <string name="store_next_row">A linha aparece na página %1$s e funciona na hora.</string>
-    <string name="store_next_updates">A Store instala as versões novas sozinha na verificação diária.</string>
-    <string name="store_next_remove">Você pode remover o módulo a qualquer momento.</string>
+    <string name="store_next_updates">As versões novas esperam em Atualizações e só são instaladas quando você confirma.</string>
+    <string name="store_next_remove">Você pode remover aqui a qualquer momento.</string>
     <string name="store_step_of">etapa %1$d de %2$d</string>
     <string name="store_step_download">Download</string>
     <string name="store_step_downloaded">Baixado %1$s</string>

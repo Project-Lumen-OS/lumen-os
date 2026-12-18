@@ -16,12 +16,15 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Host checks of the sound output page (owner variant C, 2026-11-18): the rows of every model from its menu.json, the
+ * Host checks of the sound output page (variant C, 2026-11-18): the rows of every model from its menu.json, the
  * output the card names, the Auto row, offline paired Bluetooth devices, Speaker keeping HDMI ARC, the HB jack that is
  * chosen by hand. Then the wiring: the HB profile's jack matches HbWiredJack, Auto never takes an unsensed jack, the
  * menu draws the page from SoundOutputs. Argument: the gsi folder.
  */
 public final class SoundOutputsTest {
+    /** The models whose kernel reports no headphone plug (the MT9660 line): the jack row is manual. */
+    static final java.util.Set<String> JACK_MANUAL = new java.util.HashSet<>(Arrays.asList("g0130", "g0147"));
+
     private static final Check C = new Check("lumen-menu sound output page");
     private static final List<String> ALL = Arrays.asList("auto", "speaker", "arc", "wired", "bt", "usb");
 
@@ -156,7 +159,7 @@ public final class SoundOutputsTest {
             C.ok(d.getName() + ": the paired device offline only where Bluetooth is stock", model.contains("bt")
                     == (o.rows.size() > kinds.size()));
             C.ok(d.getName() + ": Auto and Speaker first", model.size() >= 2 && model.get(0).equals("auto") && model.get(1).equals("speaker"));
-            C.ok(d.getName() + ": the jack is manual only on the HB", p.jackSensed() == !"g0130".equals(d.getName()));
+            C.ok(d.getName() + ": the jack is manual only on the HB", p.jackSensed() == !JACK_MANUAL.contains(d.getName()));
         }
         int all = 0;
         for (File d : devs == null ? new File[0] : devs) if (new File(d, "menu.json").isFile()) all++;

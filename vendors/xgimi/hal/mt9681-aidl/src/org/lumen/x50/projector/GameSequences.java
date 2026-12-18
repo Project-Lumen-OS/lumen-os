@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import org.lumen.menu.GamePictureOption;
 import org.lumen.projector.game.GameHdr;
 import org.lumen.projector.game.GamePicture;
 
@@ -79,10 +78,21 @@ public final class GameSequences {
 
     private final Clock clock;
     private final Map<String, Integer> gate = new HashMap<>();
+    /** The gates of this boot: one per process (the persistent projector app), whoever asks first makes them. */
+    private static GameSequences sBoot;
 
     public GameSequences(Clock clock) {
         this.clock = clock;
         for (String g : GATED) gate.put(g, GATE_UNKNOWN);
+    }
+
+    /**
+     * The gates of this boot, shared by the game menu, the vendor events' re-send and the game picture style after a
+     * reset (core GamePicture.sendStyleWith, installed at app start): the first caller's clock makes them.
+     */
+    public static synchronized GameSequences boot(Clock clock) {
+        if (sBoot == null) sBoot = new GameSequences(clock);
+        return sBoot;
     }
 
     // ------------------------------------------------------------------ stock ranges
@@ -354,8 +364,8 @@ public final class GameSequences {
             case PIC: {
                 h.gamePictureSet(value, src);
                 int back = readBack(PIC, value, () -> h.gamePicture(src));
-                // a game picture the user chose: the game pictures lead again (core GamePicture, the option's pick goes)
-                if (back != NONE && plain(PIC, back) == value && GamePicture.busy()) GamePicture.drop(h.hdrType());
+                // the user picked a style: it leads again over the user's own values of the game picture (core GamePicture)
+                if (back != NONE && readInRange(PIC, back) && plain(PIC, back) == value) GamePicture.styled(src);
                 return back;
             }
             case DARK: {
@@ -450,19 +460,20 @@ public final class GameSequences {
 
     /**
      * Stock GameModeApi.afterGameModeApi: setVrr(getVrrState()) and setPictureMode(getPictureMode()) for the input on
-     * screen; here only for an item whose gate is open, each read back. The game picture is not sent while the user's
-     * own picture mode leads the game mode ({@link #pickLeads}): it would load the game picture over it.
+     * screen; here only for an item whose gate is open, each read back, and the game picture style only while it leads
+     * over the user's own values of the game picture (core GamePicture.styleMay: the style's table would undo them).
      */
     public void afterSpeed(GameHal h, int port) {
-        afterSpeed(h, port, pickLeads(h));
-    }
-
-    private void afterSpeed(GameHal h, int port, boolean pickLeads) {
         try {
             needSource(h, port);
         } catch (Throwable t) {
             return;
         }
+        resend(h, port, GamePicture.styleMay(port, h::hdrType));
+    }
+
+    /** The VRR and, with {@code style}, the game picture style sent again with the values their getters read. */
+    private void resend(GameHal h, int port, boolean style) {
         if (gate(VRR) == GATE_OPEN) {
             try {
                 int v = h.vrr(port);
@@ -474,7 +485,7 @@ public final class GameSequences {
                 }
             } catch (Throwable t) { noteNoAnswer(VRR); }
         }
-        if (gate(PIC) == GATE_OPEN && !pickLeads) {
+        if (gate(PIC) == GATE_OPEN && style) {
             try {
                 int v = h.gamePicture(port);
                 noteRead(PIC, v);
@@ -488,11 +499,36 @@ public final class GameSequences {
     }
 
     /**
+     * The stock afterGameModeApi calls again now, the game picture style among them (a reset of the picture mode in game
+     * mode: the vendor refuses its own picture reload there, "Independent Game mode should NOT use this API", so the
+     * hardware keeps the old values until the style's table goes out): only while 148 reads game mode on and TV 4 reads
+     * {@code port}, through the gates. Returns the log line.
+     */
+    public String styleAgain(GameHal h, int port) {
+        try {
+            int[] p = h.gameProp();
+            if (p == null || p.length < 1 || p[0] != 0) return "game mode off, no style sent";
+            needSource(h, port);
+            noteRead(PIC, h.gamePicture(port));
+        } catch (Throwable t) {
+            return "nothing sent: " + t.getMessage();
+        }
+        if (gate(PIC) != GATE_OPEN) return "nothing sent: the game picture getter is out of range";
+        resend(h, port, true);
+        try {
+            return "sent pic | game picture=" + h.gamePicture(port);
+        } catch (Throwable t) {
+            return "sent pic | read-back: " + t.getMessage();
+        }
+    }
+
+    /**
      * Lumen's game picture re-send (core AllmGame.reasserts: a vendor game mode event, a stable signal, an HDR type
      * change; and after a start): only while 148 reads game mode on and TV 4 reads {@code port}, one read of the VRR and
      * game picture getters (an item whose getter answers in range now opens, so this works before the game menu was
-     * opened this boot), then the stock afterGameModeApi calls ({@link #afterSpeed}). Returns the read-back line: what was
-     * sent, then 148, the picture mode and the game picture after the writes.
+     * opened this boot), then the stock afterGameModeApi calls ({@link #afterSpeed}); the style not over the user's own
+     * values of the game picture. Returns the read-back line: what was sent, then 148, the picture mode and the game
+     * picture after the writes.
      */
     public String reassert(GameHal h, int port) {
         try {
@@ -504,11 +540,11 @@ public final class GameSequences {
         }
         try { noteRead(VRR, h.vrr(port)); } catch (Throwable t) { noteNoAnswer(VRR); }
         try { noteRead(PIC, h.gamePicture(port)); } catch (Throwable t) { noteNoAnswer(PIC); }
-        boolean lead = pickLeads(h);
-        afterSpeed(h, port, lead);
+        boolean style = GamePicture.styleMay(port, h::hdrType);
+        resend(h, port, style);
         StringBuilder s = new StringBuilder("sent");
         if (gate(VRR) == GATE_OPEN) s.append(" vrr");
-        if (gate(PIC) == GATE_OPEN) s.append(lead ? " (the user's picture mode leads, no pic)" : " pic");
+        if (gate(PIC) == GATE_OPEN) s.append(style ? " pic" : " (the user's own values of the game picture lead, no pic)");
         try {
             s.append(" | 148=").append(java.util.Arrays.toString(h.gameProp())).append(" picture mode=")
                     .append(h.pictureMode()).append(" game picture=").append(h.gamePicture(port));
@@ -516,20 +552,6 @@ public final class GameSequences {
             s.append(" | read-back: ").append(t.getMessage());
         }
         return s.toString();
-    }
-
-    /**
-     * The option Allow picture mode in game mode with a pick for the HDR type on screen (core GamePicture): then the
-     * user's picture mode leads the game mode. Nothing read without a pick (78 only then).
-     */
-    static boolean pickLeads(GameHal h) {
-        boolean option = GamePictureOption.on();
-        if (!GamePicture.leads(option)) return false;
-        try {
-            return GamePicture.leads(option, h.hdrType());
-        } catch (Throwable t) {
-            return false;
-        }
     }
 
     // ------------------------------------------------------------------ the game mode's HDR pick (core GameHdr)

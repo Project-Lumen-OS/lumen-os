@@ -1,7 +1,7 @@
 # The RS30 recipe (RS30 Ultra Max g0155, RS30 Ultra g0170: one recipe, each model's files and identity as build.conf
 # vars PROPF, MPROPF, ALLOWF, PRODUCT, MODEL, KBOOT): steps of tools/build/engine.py, WHEN<TAB>OP<TAB>ARGS. Lumen OS Live
 # (trial) images: a test image tN for live checks, a public image for a release version x.y.z(-betaN).
-# Base: its own arm32 LineageOS 21 TV GSI built with uffd GC, AOSP test keys. The changes are the X50 test
+# Base: its own arm32 LineageOS 21 TV GSI built with uffd GC (BASE.md), AOSP test keys. The changes are the X50 test
 # image's pieces that apply to this vendor: every APEX uncompressed (no .capex left for apexd's first boot), the debloat
 # of debloat.txt (setup wizard, sample launcher, updater, emulator overlays), identity and model props (USB in host
 # mode and a TV, as stock), network adb in the test images, the vendor app folders hidden (XGIMI-key system apps abort PackageManager), the
@@ -11,16 +11,20 @@
 # fail-safe), LumenProjector (menu, remote), LumenPowerOverlay (power, gear and projector keys to their apps) and LumenTvInput
 # (org.lumen.tvinput, the HDMI inputs behind the input and game rows). Since t3 the shared apps of the other Lumen
 # images too: Lumen Home as the one HOME (the base launcher goes with debloat_launcher.txt), screen mirroring
-# (LumenMiracast, LumenWifiP2pOverlay), AirPlay (the released pin on the g0155 key), the Lumen boot animation and the
+# (LumenMiracast, LumenWifiP2pOverlay), the Lumen boot animation and the
 # sysconfig that lets every Lumen package run from the first boot. Since beta3 Lumen Setup runs the first start (as on
 # the X50, the HB and the Play 6) and TvProvision goes from the signed variants.
 # Flags: test (tN: network adb with no key prompt, lumen_netadb_logsize.rc and rs30_prop.txt, never released) or pub (a release
 # version: rs30_prop_pub.txt, no network adb, adb asks for the computer's key; network debugging is the user's switch,
-# as on the X50), unsigned (--unsigned: the same tree without the stage, a host build check only).
-*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	nui_fifo.rc	nui_fifo.sh	lumen_compat.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay-default-permissions.xml	bootanimation.zip	airplay_libs.py	first_start_prop.txt	vendor_log_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv	lumen_wbtable.rc	lumen_wbtable.sh
+# as on the X50), unsigned (--unsigned: the same tree without the stage, a host build check only), ota (derive of the
+# RS30 models, never MIRA or AURA: a signed public image with updates and the install for good, 2026-12-16; the
+# shared layers apps/live-installer/image/live_install.tsv and release/ota/image/update_client.tsv, the props of
+# release/ota/image/update_client_prop.txt).
+*	need	base.sha256	{PROPF}	{MPROPF}	{ALLOWF}	props.py	about_version.py	x50_kconfig.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	nui_fifo.rc	nui_fifo.sh	lumen_compat.rc	debloat.txt	x50_power_keys.py	rs30_menu_keys.py	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3839.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc	erofs_kcheck.py	lumen_checks.py	apkinfo.py	x50-projector.xml	debloat_launcher.txt	rs30-sysconfig.xml	sysconfig-nogms.xml	privapp-permissions-home.xml	home-default-permissions.xml	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	bootanimation.zip	first_start_prop.txt	vendor_log_prop.txt	first_start.py	privapp-permissions-setup.xml	bootanim_check.py	base_fixes.py	patches.tsv	lumen_wbtable.rc	lumen_wbtable.sh	verify.py	public_verify.tsv	app_aliases.tsv
+ota	need	update_client.tsv	live_install.tsv	update_client_prop.txt
 !unsigned	need	signed_stage/SHA256SUMS	signed_stage/apps/LumenEyeGuard.apk	signed_stage/apps/LumenProjector.apk	signed_stage/apps/LumenPowerOverlay.apk	signed_stage/apps/LumenTvInput.apk	signed_stage/apps/LumenKeyboard.apk	signed_stage/base_signed/base_signed.tsv
-!unsigned	need	signed_stage/apps/LumenSetup.apk	signed_stage/apps/LumenHome.apk	signed_stage/apps/LumenMiracast.apk	signed_stage/apps/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk	signed_stage/apps/LumenAirPlay.apk
-!unsigned	need	signed_stage/apps/LumenFiles.apk	signed_stage/apps/LumenStore.apk	signed_stage/apps/LumenModuleNetApi.apk
+!unsigned	need	signed_stage/apps/LumenSetup.apk	signed_stage/apps/LumenHome.apk	signed_stage/apps/LumenMiracast.apk	signed_stage/apps/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk
+!unsigned	need	signed_stage/apps/LumenFiles.apk	signed_stage/apps/LumenStore.apk
 !unsigned	sums	signed_stage
 *	out	fresh	mounts
 # the stock kernel of the dump has what the base needs: the userfaultfd GC and 32-bit compat
@@ -48,7 +52,13 @@
 !unsigned	keep_rules	debloat_launcher.txt	{sys}/framework/oat/arm/services.odex	product/priv-app/TvProvision
 !unsigned	remove	debloat_launcher.txt	{sys}
 !unsigned	rm	{sys}/product/priv-app/TvProvision
-*	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}	VENDOR={in}/vendor_log_prop.txt
+*	need	stats_apps_prop.txt
+!ota	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/stats_apps_prop.txt	STATSAPPS={stats_apps}
+# an image with updates: the update props after the model's (the wire id and channel of the model's descriptor)
+ota	run_root	props.py	apply	{in}/{PROPF}	{in}/{MPROPF}	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	NAME={NAME}	TAGP={TAGP}	CODENAME={codename}	MODEL={MODEL}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/update_client_prop.txt,{in}/stats_apps_prop.txt	OTADEV={OTADEV}	OTACH={ota_channel}	STATSAPPS={stats_apps}
+# the system_ext adb rows of the base: the release values in place of the GSI's (rs30_sysext_props.tsv)
+*	need	rs30_sysext_props.tsv
+*	run_root	props.py	write	{in}/rs30_sysext_props.tsv	root={in}	sys={sys}
 # the one first-start setting of every image (devices/_image/first_start_prop.txt): English over the vendor's Chinese,
 # no fixed time zone over its Asia/Shanghai
 *	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
@@ -60,6 +70,9 @@
 test	need	lumen_netadb_logsize.rc
 test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0	0	{LABEL}
 *	place	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc	0644	0	0	{LABEL}
+# the Network debugging switch (Lumen menu, NetworkAdb) keeps the user's choice across restarts, as on every family
+*	need	lumen_adb_net.rc
+*	place	lumen_adb_net.rc	{sys}/etc/init/lumen_adb_net.rc	0644	0	0	{LABEL}
 # Lumen's power-on sound: init copies the projector app's gate to persist.sys.bootanim.play_sound (lumen-audio BootSound)
 *	need	lumen_boot_sound.rc
 *	need	check_privapp.py	apkinfo.py
@@ -143,11 +156,15 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 *	line	lumen_nodes.rc	service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
 *	place	lumen_nodes.rc	{sys}/etc/init/lumen_nodes.rc	0644	0	0	{LABEL}
 *	place	lumen_nodes.sh	{sys}/etc/lumen/lumen_nodes.sh	0755	0	0	{LABEL}
+# the DeviceConfig values of every image: no absolute volume over HDMI-CEC, as stock (tools/build/build.py DEVICE_CONFIG)
+*	need	lumen_device_config.rc
+*	line	lumen_device_config.rc	    exec_background u:r:su:s0 root root -- /system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv false default
+*	place	lumen_device_config.rc	{sys}/etc/init/lumen_device_config.rc	0644	0	0	{LABEL}
 *	place	lumen_port_k192.ko	{sys}/etc/lumen/lumen_port_k192.ko	0644	0	0	{LABEL}
 # the Google sign-in helper of every image (tools/build/gmsprops.py, devices/_image/gmsprops): the 32-bit library and
 # init helper, its rc and data file, each build checked against its pin. It acts only while Google services are there
-# (sys.lumen.gapps, the one signal of every model's Google services add-on reader; this line has no Google services
-# way yet: no add-on reader, no install of them, so it stays idle until one sets it)
+# (sys.lumen.gapps, the one signal of every model's Google services add-on reader: in the images with the install for
+# good, flag ota, gapps_addon.tsv below; MIRA and AURA have no install for good, so no add-on and it stays idle)
 *	gmsprops	arm32	{sys}
 *	place	lumen_blobs.sh	{sys}/etc/lumen/lumen_blobs.sh	0755	0	0	{LABEL}
 *	place	blobs.conf	{sys}/etc/lumen/blobs.conf	0644	0	0	{LABEL}
@@ -217,10 +234,6 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 # languages and a language key) in LeanbackIME's place; the base's odex of the old APK goes
 !unsigned	rm	{sys}/product/app/LeanbackIME/oat
 !unsigned	place	signed_stage/apps/LumenKeyboard.apk	{sys}/product/app/LeanbackIME/LeanbackIME.apk	0644	0	0	{LABEL}
-# the video player of every model: Lumen Play (com.xgimiru.player) as its published APK with its own key, so its own
-# updates install over it, a plain system app with its libraries unpacked and its licence notice (DLNA renderer and
-# browser send from the first boot: tools/build/prebuilt.py, devices/_image/prebuilt.tsv, build.conf prebuilt=)
-!unsigned	prebuilt	LumenPlay	arm32	{sys}/app/LumenPlay
 # Lumen Setup (org.lumen.setup, apps/setup on the g0155 platform key): HOME 10 on fresh data, the remote, the
 # language, Wi-Fi, the time zone from the network and the picture through LumenProjector's setup bridge, then it marks
 # the device provisioned and disables itself (the X50 image has it from its Z9X base, the HB and the Play 6 build it)
@@ -231,12 +244,10 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 # Lumen Home, the one HOME, with its privileged and runtime permissions. Screen mirroring: a priv-app with two
 # privileged permissions and its runtime permissions granted by default, the Wi-Fi Direct device type television for
 # Windows as a static RRO; the receiver shows its tiles only where it found Wi-Fi Direct on the unit (the stock vendor
-# runs wpa_supplicant with p2p_supplicant.conf and its own Wi-Fi display HAL). AirPlay loads its armeabi-v7a library
-# straight from the APK, so the library must be stored and page-aligned there.
-!unsigned	mkdir	0755	{sys}/priv-app/LumenHome	{sys}/priv-app/LumenMiracast	{sys}/app/LumenAirPlay	{sys}/priv-app/LumenFiles	{sys}/priv-app/LumenStore	{sys}/app/LumenModuleNetApi
+# runs wpa_supplicant with p2p_supplicant.conf and its own Wi-Fi display HAL).
+!unsigned	mkdir	0755	{sys}/priv-app/LumenHome	{sys}/priv-app/LumenMiracast	{sys}/priv-app/LumenFiles	{sys}/priv-app/LumenStore
 !unsigned	label	{sys}/priv-app/LumenHome	{LABEL}
 !unsigned	label	{sys}/priv-app/LumenMiracast	{LABEL}
-!unsigned	label	{sys}/app/LumenAirPlay	{LABEL}
 !unsigned	place	signed_stage/apps/LumenHome.apk	{sys}/priv-app/LumenHome/LumenHome.apk	0644	0	0	{LABEL}
 # Files (apps/files, org.lumen.files): the file manager of every model in place of the stock one; a priv-app, so the
 # package installer takes its APKs as a trusted source (one confirm window), no privileged permission, no permissions file
@@ -245,9 +256,6 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 # Lumen Store (apps/store, org.lumen.store): the store of Lumen-signed modules, a priv-app (silent installs; its privileged permissions: the generated allow-list or privapp-permissions-store.xml)
 !unsigned	label	{sys}/priv-app/LumenStore	{LABEL}
 !unsigned	place	signed_stage/apps/LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk	0644	0	0	{LABEL}
-# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
-!unsigned	label	{sys}/app/LumenModuleNetApi	{LABEL}
-!unsigned	place	signed_stage/apps/LumenModuleNetApi.apk	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk	0644	0	0	{LABEL}
 !unsigned	place	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}
 !unsigned	place	home-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-home.xml	0644	0	0	{LABEL}
 !unsigned	place	signed_stage/apps/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
@@ -260,12 +268,16 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 # SystemUI with a right-to-left language (apps/overlays/systemui, static RRO, no dex): TvSystemUI's volume panel
 # gravity "end" became LEFT and its TV layout lacks the arrow it then rotates, so SystemUI died on every start
 !unsigned	place	signed_stage/apps/LumenSystemUIOverlay.apk	{sys}/product/overlay/LumenSystemUIOverlay.apk	0644	0	0	{LABEL}
-# AirPlay with the casting screen of this tree (screen casting on every model, 2026-11-21): built by build_apps.sh on
-# the g0155 key like the other Lumen apps, its native library from the released pin (apps/airplay/jni/LIBS.sha256)
-!unsigned	place	signed_stage/apps/LumenAirPlay.apk	{sys}/app/LumenAirPlay/LumenAirPlay.apk	0644	0	0	{LABEL}
-!unsigned	place	airplay-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-airplay.xml	0644	0	0	{LABEL}
-!unsigned	run	airplay_libs.py	{sys}/app/LumenAirPlay/LumenAirPlay.apk
-!unsigned	apk_roles	{sys}	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup	priv-app/LumenHome/LumenHome.apk:org.lumen.home:home	priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome	priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome	priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome	app/LumenAirPlay/LumenAirPlay.apk:org.lumen.airplay:nohome	priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome
+# the install for good and the update client of a model with updates (the shared layers, as the X50 family)
+ota	include	live_install.tsv
+ota	include	update_client.tsv
+# the Google services add-on reader of the install for good (the shared include, the 32-bit allow-list of the HB's
+# MindTheGapps arm ATV zip): the install from Lumen OS Live offers Google services on an image that carries it
+# (apps/live-installer Google.java); its targets as on the HB (gapps_targets.py: the overlaid trees are directories,
+# /product and /system_ext link into /system, no allow-listed path already in the image)
+ota	include	gapps_addon.tsv
+ota	run_root	gapps_targets.py	{root}	{in}/gapps_allow.txt
+!unsigned	apk_roles	{sys}	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup	priv-app/LumenHome/LumenHome.apk:org.lumen.home:home	priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome	priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome	priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome	priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome
 # the allow-list of this tree's own priv-apps, made from their manifests and the privileged permissions of the image's
 # framework-res (tools/build/check_privapp.py gen): a vendor that enforces privapp allow-lists
 # (ro.control_privapp_permissions=enforce, the JMGO KD11CN) stops the boot on any missing row, and the base's lists
@@ -298,6 +310,11 @@ test	place	lumen_netadb_logsize.rc	{sys}/etc/init/lumen_netadb_logsize.rc	0644	0
 !unsigned	same	{mn}/system/etc/permissions/privapp-permissions-lumen.xml	{t}/privapp-permissions-lumen.xml
 # the Lumen OS version row of Settings > About shows this release (devices/_image/checks/about_version.py)
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
+# the public safety of every image of the recipe (build-logic/image/verify.py with vendors/xgimi/lines/rs30/image/
+# public_verify.tsv, the rows the trial check verify.tsv includes too): no key material or adb key, no updater or
+# installer of another projector, the identity of this model only, the update client only with flag ota, and a public
+# image no shell for the LAN (no network adb file, ro.adb.secure=1 last, no adb port or remembered switch in any prop file)
+*	run_root	verify.py	{in}/public_verify.tsv	codename={codename}	v={v}	sys={mn}/system	flags={flags}	in={in}	>public_verify.log
 *	nofind	{mn}/system	*.capex
 *	gone	debloat.txt	{mn}/system
 !unsigned	gone	debloat_launcher.txt	{mn}/system
@@ -352,6 +369,25 @@ pub	noline	{mn}/system/product/etc/build.prop	^ro\.adb\.secure=(?!1$)
 pub	noline	{mn}/system/product/etc/build.prop	^(service|persist)\.adb\.tcp\.port=
 pub	noline	{mn}/system/product/etc/build.prop	^persist\.sys\.usb\.config=.*adb
 test	exists	{mn}/system/etc/init/lumen_netadb_logsize.rc
+# an image with updates carries the update client and the install for good with the staged bytes and the update props
+# of its model; any other image neither
+ota	same	{mn}/system/etc/init/lumen_ota.rc	lumen_ota.rc
+ota	same	{mn}/system/etc/init/update_verifier.rc	lumen_update_verifier.rc
+ota	same	{mn}/system/etc/lumen/lumen_ota.sh	lumen_ota.sh
+ota	same	{mn}/system/etc/lumen/ota_gate.conf	ota_gate.conf
+ota	same	{mn}/system/etc/security/otacerts.zip	otacerts.zip
+ota	same	{mn}/system/app/LumenUpdater/LumenUpdater.apk	{APKS}/LumenUpdater.apk
+ota	same	{mn}/system/product/etc/default-permissions/lumen-updater.xml	lumen-updater-default-permissions.xml
+ota	same	{mn}/system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	{APKS}/LumenDsuInstall.apk
+ota	same	{mn}/system/etc/init/lumen_dsu_install.rc	lumen_dsu_install.rc
+ota	same	{mn}/system/etc/lumen/lumen_dsu_install.sh	lumen_dsu_install.sh
+ota	line	{mn}/system/product/etc/build.prop	ro.lumen.dsu_install=1
+ota	line	{mn}/system/product/etc/build.prop	ro.lumen.ota.gate=1
+ota	line	{mn}/system/product/etc/build.prop	ro.lumen.ota.device={OTADEV}
+ota	line	{mn}/system/product/etc/build.prop	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{ota_channel}.json
+!ota	absent	{mn}/system/app/LumenUpdater
+!ota	absent	{mn}/system/priv-app/LumenDsuInstall
+!ota	absent	{mn}/system/etc/init/lumen_ota.rc
 *	same	{mn}/system/etc/lumen/x50_blobs_allow.txt	{ALLOWF}
 *	same	{mn}/system/etc/lumen/lumen_blobs.sh	lumen_blobs.sh
 *	same	{mn}/system/etc/lumen/blobs.conf	blobs.conf
@@ -369,6 +405,7 @@ test	exists	{mn}/system/etc/init/lumen_netadb_logsize.rc
 *	same	{mn}/system/etc/lumen/lumen_core_watch.sh	lumen_core_watch.sh
 *	same	{mn}/system/etc/init/lumen_nodes.rc	lumen_nodes.rc
 *	same	{mn}/system/etc/lumen/lumen_nodes.sh	lumen_nodes.sh
+*	same	{mn}/system/etc/init/lumen_device_config.rc	lumen_device_config.rc
 *	same	{mn}/system/etc/lumen/lumen_port_k192.ko	lumen_port_k192.ko
 !unsigned	same	{mn}/system/app/LumenEyeGuard/LumenEyeGuard.apk	signed_stage/apps/LumenEyeGuard.apk
 !unsigned	same	{mn}/system/priv-app/LumenProjector/LumenProjector.apk	signed_stage/apps/LumenProjector.apk
@@ -380,13 +417,10 @@ test	exists	{mn}/system/etc/init/lumen_netadb_logsize.rc
 !unsigned	same	{mn}/system/priv-app/LumenFiles/LumenFiles.apk	signed_stage/apps/LumenFiles.apk
 # Lumen Store (apps/store, org.lumen.store): the store of Lumen-signed modules, a priv-app (silent installs; its privileged permissions: the generated allow-list or privapp-permissions-store.xml)
 !unsigned	same	{mn}/system/priv-app/LumenStore/LumenStore.apk	signed_stage/apps/LumenStore.apk
-# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
-!unsigned	same	{mn}/system/app/LumenModuleNetApi/LumenModuleNetApi.apk	signed_stage/apps/LumenModuleNetApi.apk
 !unsigned	same	{mn}/system/priv-app/LumenMiracast/LumenMiracast.apk	signed_stage/apps/LumenMiracast.apk
 !unsigned	same	{mn}/system/product/overlay/LumenWifiP2pOverlay.apk	signed_stage/apps/LumenWifiP2pOverlay.apk
 !unsigned	same	{mn}/system/product/overlay/LumenPackageInstallerOverlay.apk	signed_stage/apps/LumenPackageInstallerOverlay.apk
 !unsigned	same	{mn}/system/product/overlay/LumenSystemUIOverlay.apk	signed_stage/apps/LumenSystemUIOverlay.apk
-!unsigned	same	{mn}/system/app/LumenAirPlay/LumenAirPlay.apk	signed_stage/apps/LumenAirPlay.apk
 !unsigned	same	{mn}/system/etc/permissions/privapp-permissions-lumen-miracast.xml	privapp-permissions-lumen-miracast.xml
 !unsigned	same	{mn}/system/product/etc/default-permissions/z9x-home.xml	home-default-permissions.xml
 *	umount	{mn}

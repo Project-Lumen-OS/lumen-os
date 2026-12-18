@@ -6,7 +6,7 @@ updates). Method as RS 20 and X50 (`docs/architecture/BASE_FROM_SOURCE.md` "Pari
 `tools/build/manifest.py` over both images mounted read-only, then every differing row explained here.
 
 The new image: G0130 `hb-1.0.10-beta49-release` (public kind, `--release`; a TEST build, never published, deleted after
-this check) composed rootless on xgimi-ryzen on 2026-12-08 from branch base-hb-1208 on the g0058 base c902900c
+this check) composed rootless on build-host on 2026-12-08 from on the g0058 base c902900c
 (`[base]` of `devices/g0058`, built from this tree on 2026-12-08, `eng.root.20261208.050545`), image sha256
 d212822dcfab22f6, 5868 entries. The stage: this tree's 17 apps on the HB platform key (`./gradlew apks -Pmodel=g0130
 -Plumen.keys=release`) and the base's platform set re-signed by `tools/devices/sign_device.py g0130` (base-import of the
@@ -60,5 +60,5 @@ allow-list in).
 
 ## Open
 
-- A live check on an HB unit (owner rule: betas ship without live checks): Bluetooth A2DP sound on headphones
+- A live check on an HB unit (rule: betas ship without live checks): Bluetooth A2DP sound on headphones
   (the SBC 44.1 kHz copy on the new base), HDMI ARC/eARC volume and standby (services.jar now from the base build).

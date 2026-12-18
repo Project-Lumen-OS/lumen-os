@@ -7,8 +7,8 @@ docs/architecture/OTA_CLIENT.md, section 4).
 
 Uses the GitHub CLI ($GH, else gh on PATH; logged in) on the repo of devices/<codename>/ota.conf. Exit 1 on any
 of these:
-  - the release marked Latest is a pre-release or a draft. Which model's release it is does not matter (owner
-    2026-12-10: every model has its own stable channel, none is special, and nothing new reads the flag; no tool
+  - the release marked Latest is a pre-release or a draft. Which model's release it is does not matter
+    (2026-12-10: every model has its own stable channel, none is special, and nothing new reads the flag; no tool
     moves it: publish.sh and kt promote send make_latest=false). Its one reader left is the Z9X images up to 1.0.7,
     which read releases/latest/download/update-public-nogms.json: when the Latest release carries that file (and
     its .sig), they must verify with installer/certs/ota.x509.pem and be the Z9X's (device z9x, channel

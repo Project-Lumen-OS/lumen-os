@@ -27,7 +27,7 @@ import java.util.List;
 import org.lumen.ui.theme.TextStyle;
 
 /**
- * The sound output page of every projector, owner variant C (2026-11-18, ~/lumen-build-tmp/sound-menu/png/C_*.png):
+ * The sound output page of every projector, variant C (2026-11-18, the working notes):
  * a sheet in the Lumen 2.0 look (light by default, dark by the one theme switch, colours only from lumen-ui Palette),
  * the crumb back to Sound, the title, the card "Sound is playing on", the rows and, at the bottom, the audio format.
  * The same view shows the format choice (the sheet's second page). It only draws and reports keys: what the rows mean

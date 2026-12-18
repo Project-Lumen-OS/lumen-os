@@ -123,7 +123,7 @@ MUTANTS = [
     ("driver: the wrong persist property", AD, "PROP_PERSIST = \"persist.xgimi.default.aipq\"", "PROP_PERSIST = \"persist.xgimi.aipq\""),
     ("driver: the wrong multi window property", AD, "PROP_MULTIWINDOW = \"sys.mw.enable\"", "PROP_MULTIWINDOW = \"sys.multiwindow\""),
     ("driver: no Youku broadcast", AD, "        f.addAction(ACTION_YOUKU_BLURAY);\n", ""),
-    # ofgame-1202: the option Allow original frame rate in game mode (GameOriginalFrame)
+    # the option Allow original frame rate in game mode (GameOriginalFrame)
     ("gof: on by default", GO, "    public boolean on() { return get(OPTION) == ON; }", "    public boolean on() { return get(OPTION) != 0; }"),
     ("gof: the option not read back", GO, "return store != null && store.put(key, v) && store.get(key, NONE) == v;", "return store != null && store.put(key, v);"),
     ("gof: the option off forgets what is owed", GO, "    public boolean option(boolean on) { return put(OPTION, on ? ON : 0); }", "    public boolean option(boolean on) { if (!on) put(DEBTS, 0); return put(OPTION, on ? ON : 0); }"),
@@ -182,7 +182,7 @@ MUTANTS = [
     ("frame stats: bars not capped", FS, "                top = Math.min(top, maxBar);                       // a dark picture under its bars is picture, not bar\n", ""),
     ("frame stats: no subtitle band", FS, "sceneBottom = bottom - (int) ((long) rows * Math.max(0, Math.min(500, subtitlePermille)) / 1000);", "sceneBottom = bottom;"),
     ("frame stats: bars in the scene", FS, "boolean content = stats && !allBars && y >= top && y <= bottom;", "boolean content = stats && !allBars && y <= bottom;"),
-    # dble-1213: the one pass of Lumen Core's capture thread (FrameStats.scan): the dynamic black's peak and white count,
+    # the one pass of Lumen Core's capture thread (FrameStats.scan): the dynamic black's peak and white count,
     # the lit pixels as VssWire counted them; DynamicLightRun.active (what the module holds for the rule follows the pause)
     ("frame stats: peak by luma", FS, "                int m = Math.max(r, Math.max(g, bl));", "                int m = (54 * r + 183 * g + 19 * bl) >> 8;"),
     ("frame stats: white counts warm lights", FS, "if (m >= WHITE_MIN && 10 * (r - bl) <= WHITE_WARM_TENTHS * r) white++;", "if (m >= WHITE_MIN) white++;"),
@@ -216,7 +216,7 @@ MUTANTS = [
     ("black frame: stop keeps it off", BF, "        if (!off) return Act.NONE;\n        off = false;\n        return Act.ON;\n    }\n\n    /** Whether", "        return Act.NONE;\n    }\n\n    /** Whether"),
     ("black frame: option not read back", BF, "return store != null && store.put(OPTION, v) && store.get(OPTION, -1) == v;", "return store != null && store.put(OPTION, v);"),
     ("black frame: tuning range ignored", BF, "if (n < range[i][0] || n > range[i][1])", "if (false)"),
-    ("black frame run: no mark before the light goes off", BR, "            owed.owe(true);\n            try {\n                light.off();", "            try {\n                light.off();"),
+    ("black frame run: no mark before the light goes off", BR, "        owed.owe(true);\n        try {\n            light.off();", "        try {\n            light.off();"),
     ("black frame run: user's light off ignored", BR, "            } else if (light.userOff()) {\n                rule.stop();", "            } else if (false) {\n                rule.stop();"),
     ("black frame run: relight under the user's off", BR, "            if (light.userOff()) {\n                owed.owe(false);\n                return;\n            }\n", ""),
     ("black frame run: first failure ends the session", BR, "if (++fails < t.errors) return t.frameMs;", "if (++fails < 1) return t.frameMs;"),
@@ -224,7 +224,7 @@ MUTANTS = [
     ("black frame run: session end leaves it off", BR, "        if (relight) release(\"session end\");", "        if (false) release(\"session end\");"),
     ("black frame run: restore does nothing", BR, "        if (owed.owed()) relight(\"restore\");", "        if (false) relight(\"restore\");"),
     ("black frame run: no boot restore", BR, "        else if (boot) relight(\"boot\");", ""),
-    ("black frame run: light off failure not given back", BR, "                rule.stop();\n                relight(\"light off failed\");", "                rule.stop();"),
+    ("black frame run: light off failure not given back", BR, "            rule.stop();\n            relight(\"light off failed\");", "            rule.stop();"),
     ("black frame run: watchdog never fires", BR, "        if (since <= t.staleMs) return t.staleMs - since + 1;", "        if (true) return t.staleMs - since + 1;"),
     ("black frame run: watchdog at twice stale_ms", BR, "        if (since <= t.staleMs) return", "        if (since <= 2L * t.staleMs) return"),
     ("black frame run: watchdog clock not moved by frames", BR, "        lastFrameAt = clock.now();\n        captured++;", "        captured++;"),
@@ -265,6 +265,21 @@ MUTANTS = [
     ("vss wire: rows past the first not read", VW, "            int row = y * pitch;", "            int row = 0;"),
     ("vss wire: no padding of the flat buffer", VW, "in.seek(start + ((len + 3) & ~3));", "in.seek(start + len);"),
     ("vss wire: capture ret read before its output info", VW, "int ret = in.pos() - start < size ? in.i32() : -1;", "int ret = 0;"),
+    # the fade (2026-12-15): dims before the off, the rise after the on, every way back gives a held dim back
+    ("black frame fade: no fade", BR, "            if (!fadeOut()) lightOff();", "            lightOff();"),
+    ("black frame fade: steps do not halve", BR, "fadeStep((level >= 0 ? level : fadeUser) / 2)", "fadeStep((level >= 0 ? level : fadeUser) / 3)"),
+    ("black frame fade: never off at its end", BR, "            lightOff();\n            return;\n        }\n        int n", "            return;\n        }\n        int n"),
+    ("black frame fade: steps not paced", BR, "        if (clock.now() < fadeAt) return;\n", ""),
+    ("black frame fade: a refused step taken", BR, "        if (!taken) return false;\n", ""),
+    ("black frame fade: on during a fade short of the off", BR, "                if (!neverOff) light.on();", "                light.on();"),
+    ("black frame fade: no rise", BR, "            if (\"picture\".equals(why) && level > 0 && t.steps(t.fadeInMs) > 0) {", "            if (false) {"),
+    ("black frame fade: the rise starts at the user's light", BR, "                fadeLow = level;", "                fadeLow = fadeUser;"),
+    ("black frame fade: the rise never ends", BR, "        giveBackDim();\n    }\n\n    /** Step {@code k}", "    }\n\n    /** Step {@code k}"),
+    ("black frame fade: a relight keeps the dim", BR, "            if (!fadingIn) giveBackDim();\n", ""),
+    ("black frame fade: a release keeps a rise's dim", BR, "            else giveBackDim();", ""),
+    ("black frame fade: the watchdog ignores a rise", BR, "        } else if (level >= 0) {\n            release(\"watchdog\");", "        } else if (false) {\n            release(\"watchdog\");"),
+    ("black frame fade: the user's off keeps the dim", BR, "                owed.owe(false);\n                giveBackDim();\n", "                owed.owe(false);\n"),
+    ("black frame fade: a step faster than Core's pace", BF, "{0, 1000}, {0, 1000}, {80, 500}};", "{0, 1000}, {0, 1000}, {1, 500}};"),
 ]
 
 

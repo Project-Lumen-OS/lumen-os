@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * Host test of BootKeys, run by test/run.sh: a power press during the start does nothing (stock drops every key while
  * the boot animation runs; Lumen waits for the start to complete: sys.boot_completed AND the user unlocked), any press
- * after it acts. Then the replays: LR-P2ZK15 (test/boot_press_lr_p2zk15.txt) and the two starts of LR-91FGEB
- * (test/boot_press_lr_91fgeb.txt), where the press that opened the power menu came after sys.boot_completed was set and
+ * after it acts. Then the replays: a user report (test/boot_press_menu.txt) and the two starts of a user report
+ * (test/boot_press_two_starts.txt), where the press that opened the power menu came after sys.boot_completed was set and
  * before Android posted BOOT_COMPLETED: it is refused now, a press one second after BOOT_COMPLETED is not.
  * Arg: the test directory.
  */
@@ -64,18 +64,18 @@ public final class BootKeysTest {
         check("sys.boot_completed".equals(BootKeys.BOOT_COMPLETED) && "init.svc.bootanim".equals(BootKeys.BOOTANIM),
                 "the two Android properties");
 
-        List<String> log = starts(a[0], "boot_press_lr_p2zk15.txt").get(0);
+        List<String> log = starts(a[0], "boot_press_menu.txt").get(0);
         long animEnd = at(log, "sf_stop_bootanim"), menu = at(log, "Z9xPowerMenu"), posted = at(log, "Posting BOOT_COMPLETED");
-        check(animEnd < menu && menu < posted, "LR-P2ZK15: the menu opened after the animation and before the start completed");
+        check(animEnd < menu && menu < posted, "LR-U73N0B: the menu opened after the animation and before the start completed");
         // that log has no boot phase lines: the worst case is sys.boot_completed already set at the animation end
-        check(refuseAt(menu, animEnd, animEnd, posted) != null, "LR-P2ZK15: the press that opened the power menu does nothing");
-        check(refuseAt(menu - 400, animEnd, animEnd, posted) != null, "LR-P2ZK15: that press going down up to 0.4 s earlier too");
-        check(refuseAt(posted + 1000, animEnd, animEnd, posted) == null, "LR-P2ZK15: a press 1 s after BOOT_COMPLETED acts");
+        check(refuseAt(menu, animEnd, animEnd, posted) != null, "LR-U73N0B: the press that opened the power menu does nothing");
+        check(refuseAt(menu - 400, animEnd, animEnd, posted) != null, "LR-U73N0B: that press going down up to 0.4 s earlier too");
+        check(refuseAt(posted + 1000, animEnd, animEnd, posted) == null, "LR-U73N0B: a press 1 s after BOOT_COMPLETED acts");
 
         int n = 0;
-        for (List<String> s : starts(a[0], "boot_press_lr_91fgeb.txt")) {
+        for (List<String> s : starts(a[0], "boot_press_two_starts.txt")) {
             n++;
-            String w = "LR-91FGEB start " + n + ": ";
+            String w = "LR-UC3J2R start " + n + ": ";
             long end = at(s, "sf_stop_bootanim"), prop = at(s, "OnBootPhase_1000"), m = at(s, "Z9xPowerMenu"),
                     post = at(s, "Posting BOOT_COMPLETED");
             check(end < prop && prop < m && m < post, w + "the menu opened after sys.boot_completed and before BOOT_COMPLETED");
@@ -85,7 +85,7 @@ public final class BootKeysTest {
             check(refuseAt(m - 400, end, prop, post) != null, w + "that press going down up to 0.4 s earlier too");
             check(refuseAt(post + 1000, end, prop, post) == null, w + "a press 1 s after BOOT_COMPLETED acts");
         }
-        check(n == 2, "LR-91FGEB: both starts replayed");
+        check(n == 2, "LR-UC3J2R: both starts replayed");
 
         System.out.println("BootKeysTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -393,7 +393,7 @@ public final class HomeModelTest {
     }
 
     static void focusMap() {
-        // the owner's page: hero buttons, dock of 6, the bottom line (2 chips, All apps, Settings)
+        // the maintainer's page: hero buttons, dock of 6, the bottom line (2 chips, All apps, Settings)
         FocusMap f = new FocusMap();
         f.setLayout(2, new FocusMap.Row[] { dock(6), bottom(2) });
         f.home();
@@ -520,7 +520,7 @@ public final class HomeModelTest {
         check(p.planned() && !p.plan.continueRow() && p.cont.size() == 2, "entered again: two cards go to the hero");
     }
 
-    /** The owner's screen: hero buttons, a dock of 6, the bottom line (2 chips, All apps, Settings), 6 tiles on Apps. */
+    /** The maintainer's screen: hero buttons, a dock of 6, the bottom line (2 chips, All apps, Settings), 6 tiles on Apps. */
     static final int[] SIZES = { 6, 2 + Vitrina.ROUNDS };
     static final int GRID = 6;
 
@@ -915,7 +915,7 @@ public final class HomeModelTest {
         eq(Vitrina.chips(5, 2), 3, "5 inputs, 2 ports: 3 chips");
         check(!Vitrina.moreChip(3, 2) && Vitrina.moreChip(4, 2), "two ports: the last chip lists them all from 4 inputs");
         eq(Vitrina.bottomCenters(2, 2).length, 5, "2 chips and 3 round buttons (All apps, Customize Home, Settings)");
-        // X50 family: three HDMI ports keep a chip each (Slava 2026-11-19: HDMI 3 missing from Home)
+        // X50 family: three HDMI ports keep a chip each (a tester 2026-11-19: HDMI 3 missing from Home)
         eq(Vitrina.chips(3, 3), 3, "three ports only: three chips of three columns");
         eq(Vitrina.chipW(3), Grid.CHIP_W, "three chips keep the grid width");
         eq(Vitrina.chips(4, 3), 4, "three ports and a USB drive: four chips, nothing hidden");

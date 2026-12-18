@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- v6.3 manual keystone (module panel: ManualKeystonePanel + its quick-panel tile). English base;
-     translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_kst.xml. Reasons are the
+     translations: apps/i18n/langs/<locale>.txt @projector/strings_kst.xml. Reasons are the
      description line of the Notify card (max 2 lines of about 30 characters). -->
 <resources>
     <string name="kst_hint_move">@string/lumen_arrows_move_the_corner_ok</string>

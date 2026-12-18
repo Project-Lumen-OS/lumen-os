@@ -18,6 +18,7 @@ import org.lumen.sensors.SensorItem;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.sensors.SensorReader;
 import org.lumen.sensors.SensorValues;
+import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalPanel;
 import org.lumen.signal.SignalReader;
@@ -41,7 +42,7 @@ final class ReadingCaps {
         LumenCore.capability(CoreProtocol.CAP_SENSORS, new Sensors());
     }
 
-    private static <T> T await(java.util.function.Consumer<java.util.function.Consumer<T>> read) throws InterruptedException {
+    static <T> T await(java.util.function.Consumer<java.util.function.Consumer<T>> read) throws InterruptedException {
         CountDownLatch done = new CountDownLatch(1);
         AtomicReference<T> out = new AtomicReference<>();
         new Handler(Looper.getMainLooper()).post(() -> read.accept(v -> {
@@ -52,9 +53,46 @@ final class ReadingCaps {
         return out.get();
     }
 
+    /** The receiver report (HdmiRxBridge) is asked again at most this often, and only when the signal changed. */
+    static final long RX_MS = 5000;
+
     static final class Signal implements CoreCalls.Capability {
         private Map<String, Object> last;
         private long at = -1;
+        /**
+         * The HDMI receiver's own report (lumen-signal HdmiRxInfo through the image's lumen_hdmirx bridge, where the
+         * image has it): asked in the background on a signal change only (the HB's read stalls the picture about 0.4 s),
+         * kept for the signal it was read on.
+         */
+        private volatile org.lumen.signal.HdmiRxInfo rx;
+        private volatile String rxFor = "", rxAsked = "";
+        private volatile long rxAt = -1;
+        private final java.util.concurrent.ExecutorService rxThread = java.util.concurrent.Executors.newSingleThreadExecutor(t -> {
+            Thread th = new Thread(t, "LumenCoreRx");
+            th.setDaemon(true);
+            return th;
+        });
+
+        /** The receiver's fields of this signal when read; a changed signal (HDMI only) asks the bridge once. */
+        private void receiver(Map<String, Object> m, String key, long now) {
+            org.lumen.signal.HdmiRxInfo x = rx;
+            if (x != null && key.equals(rxFor)) receiverFields(m, x);
+            if (m.get("port") instanceof Integer && (Integer) m.get("port") < 0) return;
+            if (key.equals(rxFor) || key.equals(rxAsked) || (rxAt >= 0 && now - rxAt < RX_MS)) return;
+            rxAsked = key;
+            rxAt = now;
+            rxThread.execute(() -> {
+                try {
+                    org.lumen.signal.HdmiRxInfo got = org.lumen.signal.HdmiRxBridge.readNow();
+                    if (got != null) {
+                        rx = got;
+                        rxFor = key;
+                    }
+                } catch (Exception e) {
+                    android.util.Log.w("LumenCore", "receiver report: " + e);
+                }
+            });
+        }
 
         @Override public String[] verbs() { return SignalPanel.reader() == null ? new String[0] : new String[] {"info"}; }
 
@@ -86,6 +124,9 @@ final class ReadingCaps {
                 m.put("height", v.height);
                 m.put("rate_centi", v.rateCenti);
                 if (v.hdrType != null) m.put("hdr_type", v.hdrType);
+                String hdr = v.hdrType == null ? null : SignalFormat.hdrKey(v.hdrType);
+                if (hdr != null) m.put("hdr", hdr);                 // the panel's token (hdr_sdr ...): the network API
+                OverlayCaps.signalRead(v.hdrType);              // the frames feed's transfer follows every read
                 if (v.interlaced != null) m.put("interlaced", v.interlaced);
                 if (v.dvi != null) m.put("dvi", v.dvi);
                 if (v.vrr != null) m.put("vrr", v.vrr);
@@ -96,11 +137,29 @@ final class ReadingCaps {
                 m.put("chip_width", v.chipWidth);
                 m.put("chip_height", v.chipHeight);
                 m.put("chip_rate_centi", v.chipRateCenti);
+                receiver(m, port + "|" + v.width + "x" + v.height + "@" + v.rateCenti + "|" + v.hdrType, now);
             }
             last = m;
             at = now;
             return m;
         }
+    }
+
+    /**
+     * The receiver's fields into a signal.info answer (Core API level 9, for the picture dashboards): format, depth,
+     * colorimetry, quant, eotf, master_max, master_min, max_cll, max_fall, each only when the report has it; a new
+     * signal asks the bridge once in the background (at most every RX_MS), so the fields come with a later answer.
+     */
+    private static void receiverFields(Map<String, Object> m, org.lumen.signal.HdmiRxInfo x) {
+        if (x.format != null) m.put("format", x.format);
+        if (x.depth > 0) m.put("depth", x.depth);
+        if (x.colorimetry != null) m.put("colorimetry", x.colorimetry);
+        if (x.quant != null) m.put("quant", x.quant);
+        if (x.eotf >= 0) m.put("eotf", x.eotf);
+        if (x.masterMax > 0) m.put("master_max", x.masterMax);
+        if (x.masterMin > 0) m.put("master_min", x.masterMin);
+        if (x.maxCll > 0) m.put("max_cll", x.maxCll);
+        if (x.maxFall > 0) m.put("max_fall", x.maxFall);
     }
 
     static final class Sensors implements CoreCalls.Capability {

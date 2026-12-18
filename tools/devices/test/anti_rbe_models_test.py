@@ -18,7 +18,7 @@ ST = "devices/_menu/stock_anti_rbe.tsv"
 FW = "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java"
 MUTANTS = [
     ("z9x_family_offers", "vendors/xgimi/lines/z9x/z9x.menu.json",
-     '    "picture.anti_rbe": "Z9xFeatures has no PICTURE_ANTI_RBE: not on this model\'s stock tree or hardware (kept off as before)",\n', ""),
+     '    "picture.anti_rbe": "HidlFeatures has no PICTURE_ANTI_RBE: not on this model\'s stock tree or hardware (kept off as before)",\n', ""),
     ("play6_offers", "devices/g0058/menu.json",
      '    "picture.anti_rbe": "Play6Features has no PICTURE_ANTI_RBE: not on this model\'s stock tree or hardware (kept off as before)",\n', ""),
     ("mira_offers", "vendors/xgimi/lines/mira/mira.menu.json", '    "picture.anti_rbe": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",\n', ""),

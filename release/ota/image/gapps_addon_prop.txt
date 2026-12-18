@@ -1,0 +1,1 @@
+ro.lumen.gms=0

@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * One projector family's XGIMI firmware facts, read from its stock dumps (xgimi-builder ~/devices in
+ * One projector family's XGIMI firmware facts, read from its stock dumps (build-host ~/devices, the design notes in
  * the README): the stock ro.product.ab_ota_partitions (product build.prop of the stock slot: the partitions XGIMI's own
  * update writes into the other half), the A/B pairs of /dev/block/by-name, and what this model keeps out of the copy
  * or out of Lumen's own update.
@@ -32,7 +32,7 @@ public final class FwModel {
      * copied by the install like the rest of the set, left out of the list a Lumen image gives update_engine: the
      * vendor keeps it mounted read-write and writes it on an input or picture change, so update_engine's copy (checked
      * against the checksum it read when the install began) failed with code 20 when the user switched an input during
-     * the install (Slava's X50, 2026-12-01). The updater copies it itself as the last step before the switch to the
+     * the install (a tester's X50, 2026-12-01). The updater copies it itself as the last step before the switch to the
      * new half, checked against the running half's content at that moment (lumen_ota.sh finish, 2026-12-02). An
      * image of the model carries the list as ro.lumen.ota.last_copy. Empty: update_engine copies the whole set
      */
@@ -89,16 +89,34 @@ public final class FwModel {
             + "rom_emmc_boot_a/_b of the G0111 dump (G0100, H0061, H0063: no dump, the writer's sha256 is checked on the unit)",
             list(""), list("xgimiconfig"), PostWrite.MT5877_FIRST_STAGE);
     /**
-     * Its stock writes the first stage the same way (postinst_mtk 288c51e8, the HB's code built again, and the area of the
-     * dump is its vendor file outside the mt5877 ranges), but the RS30 copies nothing: no first stage in its row.
+     * The RS30 lines (2026-12-16: install for good on every RS model). Its stock writes the first stage the same
+     * way (postinst_mtk 288c51e8, the HB's code built again, and the area of the dumps is the vendor file outside the
+     * mt5877 ranges); a unit whose writer has another sha256 (the old line's 1.1.47 vendor was not read) is refused by the
+     * plan, nothing written. The vendor keeps xgimiconfig mounted read-write as on the X50 family: the updater copies it last.
      */
-    public static final FwModel RS30 = new FwModel("rs30", list("G0155,G0170,G0171,G0169,G0114,G0115,G0124,G0125,G0104,G0109,G0110"), MT5877_STOCK, MT5877_PAIRS, list(""),
-            "the RS30 has no install and no updater (trial only): its second half is not a way back", "G0155 dump: "
-            + "getprop.txt, by-name.txt (G0170: its ab_ota_partitions in a Lumen Installer report)", list(""), list(""));
+    public static final FwModel RS30 = new FwModel("rs30", list("G0155,G0170,G0168,G0171,G0169,G0114,G0115,G0124,G0125"), MT5877_STOCK, MT5877_PAIRS, list(""),
+            null, "G0155 dump: getprop.txt, by-name.txt (G0170: its ab_ota_partitions in a Lumen Installer report; the old line: "
+            + "product build.prop of 1.1.47 and 1.2.27). First stage: postinst_mtk of G0155 1.1.42, G0171 1.1.66 (a unit, read live "
+            + "2026-12-16), 1.1.78, 1.2.11, G0168 and G0170 1.2.5, the old line's 1.2.27", list(""), list("xgimiconfig"), PostWrite.MT5877_ARM32_FIRST_STAGE);
+    /** The MIRA and AURA models on the RS30 recipe: Lumen OS Live only, no install opened for them. */
+    public static final FwModel MT5877_ARM32_LIVE_ONLY = new FwModel("mt5877-arm32-live", list("G0104,G0109,G0110"), MT5877_STOCK,
+            MT5877_PAIRS, list(""), "Lumen OS Live only on this model (no install and no updater): its second half is not a way back",
+            "MIRA 1.3.1 official FULL OTA (the RS30 recipe's layout)", list(""), list(""));
+    /**
+     * The HIDL models on the X50 base (the RS 20 line and the T10, 2026-12-16): the mt5877 layout of the Z9X
+     * product image, the X50 family's update rules (xgimiconfig last), first stage writer 303152c9.
+     */
+    public static final FwModel MT5877_HIDL = new FwModel("mt5877-hidl", list("G0063,G0067,G0077,G0078,G0079,G0086,G0087,G0088,G0089,G0070"),
+            MT5877_STOCK, MT5877_PAIRS, list(""), null, "T10 v1.6.3 official FULL OTA: product build.prop ro.product.ab_ota_partitions, "
+            + "the payload partitions; RS 20: the lpdump of a unit on v1.6.52 (the Z9X layout, super group group_oem 4613734400). "
+            + "First stage: postinst_mtk 303152c9 of RS 20 v1.6.52 and T10 v1.6.3 (the 1.6.50 and 1.6.55 vendors were not read: "
+            + "a unit with another writer is refused)", list(""), list("xgimiconfig"),
+            PostWrite.MT5877_FIRST_STAGE);
     public static final FwModel PLAY6 = new FwModel("play6", list("G0058"), list(""), list(""), list(""),
             "the Play 6 has one half only: there is nothing to copy", "G0058 stock: no A/B", list(""), list(""));
 
-    public static final List<FwModel> ALL = Collections.unmodifiableList(Arrays.asList(Z9X, HB, X50, RS30, PLAY6));
+    public static final List<FwModel> ALL = Collections.unmodifiableList(Arrays.asList(Z9X, HB, X50, RS30, MT5877_HIDL,
+            MT5877_ARM32_LIVE_ONLY, PLAY6));
 
     /** The row of a model code, null when unknown. */
     public static FwModel of(String code) {

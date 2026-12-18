@@ -4,7 +4,7 @@
 # Lumen Installer's root route needs it on every model), so only the file modes count: the config folder
 # /mnt/vendor/xgimiconfig/<model> and its dlp files are o+rx / o+r in every firmware tree, /vendor/etc/version.txt
 # too, and every property is readable. Columns 3 and 4 are what each image's own policy would hide if a firmware
-# ever boots enforcing (vendor and system CIL files and property_contexts of the dumps on xgimi-builder ~/devices,
+# ever boots enforcing (vendor and system CIL files and property_contexts of the dumps on build-host ~/devices,
 # 2026-11-18): /mnt/vendor/xgimiconfig is mnt_xgimiconfig_file, which only system domains may read, and
 # vendor.wlan.firmware.version is vendor_default_prop on the MT9681 images (HB's MediaTek policy gives apps every
 # mtk_core_property_type). G0100 and H0061, H0063 share the images of G0111 and H0062. G0058: no policy in the dumps

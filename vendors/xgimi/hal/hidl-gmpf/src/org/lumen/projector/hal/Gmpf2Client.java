@@ -39,7 +39,7 @@ public final class Gmpf2Client extends Gmpf2Base<Integer> {
     private static final int GAME_SOUND_OFF = 190, GAME_SOUND_STORY = 192;
 
     public Gmpf2Client() {
-        super(new HidlWire(IGMPF2, true), Z9xCodes.GMPF2, Z9xRules.RULES);
+        super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, Z9xRules.RULES);
     }
 
     // ------------------------------------------------------------------ keystone

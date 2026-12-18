@@ -54,7 +54,7 @@ MUTANTS = [
      "if (false) Log.i("),
     ("X50 family: the stock power off of a sleep sends the power key", V + "mt9681-aidl/src/org/lumen/x50/projector/X50Sleep.java",
      "                Halt.powerOff(c, why);", "                new android.app.Instrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_POWER);"),
-    # the stock menu (power-menu-1127)
+    # the stock menu
     ("round panel: any key stops the count", RT, "        int code = ev.getKeyCode();\n", "        int code = ev.getKeyCode();\n        if (ev.getAction() == KeyEvent.ACTION_DOWN) stopCountdown(KeyEvent.keyCodeToString(code));\n"),
     ("round panel: the focus leaving keeps the count", RT, '                if (countdown.focusChanged(has)) stopCountdown("the focus left Power off");\n', "                countdown.focusChanged(has);\n"),
     ("round panel: the count ignores the timer", RT, "countdown.start(first == power, timerRunning())", "countdown.start(first == power, false)"),
@@ -62,7 +62,12 @@ MUTANTS = [
     ("round panel: closing keeps the count", RT, '        stopCountdown("menu closed");\n', ""),
     ("round panel: the 15 s auto hide is back", RT, "AUTO_HIDE_MS = 20_000;", "AUTO_HIDE_MS = 15_000;"),
     ("Z9X menu: the count end sleeps", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java", "        dismiss();\n        Family.powerOff(c);", "        dismiss();\n        Family.powerSleepWithFade(c, \"end\");"),
-    ("Z9X menu: the power key again restarts", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java", "        m.dismiss();\n        Family.powerOff(m.shownIn);", "        m.dismiss();\n        Family.powerRestart(m.shownIn);"),
+    ("Z9X menu: the power key again powers off (LR-U0E4EF)", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java",
+     "        Family.powerSleepWithFade(m.shownIn, \"power menu sleep\");", "        Family.powerOff(m.shownIn);"),
+    ("round menu: the power key again powers off (LR-U0E4EF)", "apps/core/lumen-menu/src/org/lumen/projector/panel/PowerMenu.java",
+     "        closeThen(power::sleep);\n        return true;", "        closeThen(power::powerOff);\n        return true;"),
+    ("gmpf power key: the power key again never reaches the menu", P + "PowerKeyPress.java",
+     "!PowerMenu.sleepNow(\"power key \" + press + \" again\")", "!PowerMenu.isOpen()"),
     ("Z9X menu: no countdown tile", "apps/LumenProjector/core/src/org/lumen/projector/power/PowerMenu.java", "@Override protected RoundTile countdownTile() { return powerOffTile; }", "@Override protected RoundTile countdownTile() { return null; }"),
     # a power press during the start (BootKeys)
     ("Z9X HB: the start no longer refuses the press", P + "PowerKey.java",

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """hb_audio_mutate.py: mutation check of the HB slider flicker fix (panel/SlideCoalescer and its wiring in ProPicture /
-HbMenuFeatures / SlideMain) and the 3.5 mm output (HbAudioRules jack rules, HbOutputRows jack row, HbWiredJack
-over lumen-audio JackOutput, AudioOutputChoice.apply order, the HB family's audio device callback for the shared switch, HbFeatures WIRED_HEADPHONE; the
+AidlMenuFeatures / SlideMain) and the 3.5 mm output (HbAudioRules jack rules, HbOutputRows jack row, HbWiredJack
+over lumen-audio JackOutput, AudioOutputChoice.apply order, the HB family's audio device callback for the shared switch, AidlFeatures WIRED_HEADPHONE; the
 path switch and the chip levels are lumen-audio's, mutated by apps/core/lumen-audio/test/mutate.py). Each
 mutant breaks one rule in a scratch copy of the HB app as its recipe assembles it (apps/LumenProjector core and the
 aidl-gmpf family, at apps/LumenProjector of the copy); test/slider, test/audio and test/features must turn red,
@@ -12,11 +12,11 @@ import os, shutil, subprocess, sys, tempfile
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 P = "src/org/lumen/projector/panel/"
 A = "src/org/lumen/projector/audio/"
-SC, SM, PP, QP = P + "SlideCoalescer.java", P + "SlideMain.java", P + "ProPicture.java", P + "HbMenuFeatures.java"
+SC, SM, PP, QP = P + "SlideCoalescer.java", P + "SlideMain.java", P + "ProPicture.java", P + "AidlMenuFeatures.java"
 QP_HbPictureRows = 'src/org/lumen/projector/panel/HbPictureRows.java'
 AR, ROWS, OPT, AOC = A + "HbAudioRules.java", A + "HbOutputRows.java", A + "HbOutputOptions.java", A + "AudioOutputChoice.java"
 APR, JACK = A + "AudioPathReporter.java", A + "HbWiredJack.java"
-FEAT = "src/org/lumen/projector/hal/HbFeatures.java"
+FEAT = "src/org/lumen/projector/hal/AidlFeatures.java"
 FAM = "src/org/lumen/projector/Family.java"                 # the HB family adapter: its audio device callback
 BTRC = "../../devices/g0130/image/lumen_bt.rc"
 MUT = [
@@ -65,7 +65,7 @@ MUT = [
      "return offered() && JackOutput.keep(am, media, true, why);"),
     ("jack_settle_chosen", JACK, "if (offered()) JackOutput.settle(am, media, chosen == AudioOutputKind.WIRED, why);",
      "if (offered()) JackOutput.settle(am, media, true, why);"),
-    ("jack_ungated", JACK, "return HbFeatures.on(HbFeatures.F.WIRED_HEADPHONE);", "return true;"),
+    ("jack_ungated", JACK, "return AidlFeatures.on(AidlFeatures.F.WIRED_HEADPHONE);", "return true;"),
     ("feat_off", FEAT, "WIRED_HEADPHONE(State.ON, \"support_wired_headphone\", \"false\"),", "WIRED_HEADPHONE(State.OFF, \"support_wired_headphone\", \"false\"),"),
     ("feat_key", FEAT, "WIRED_HEADPHONE(State.ON, \"support_wired_headphone\", \"false\"),", "WIRED_HEADPHONE(State.ON, \"support_wired_headphones\", \"false\"),"),
 ]
@@ -84,7 +84,7 @@ def tree(dst):
     os.makedirs(os.path.join(dst, "devices/g0130/image"))
     shutil.copy(os.path.join(G, "devices/g0130/image/lumen_bt.rc"), os.path.join(dst, "devices/g0130/image/lumen_bt.rc"))
     # and the HB chip volume table and the recipe that ships it
-    for rel in ("devices/g0130/audio/chip_volume.tsv", "devices/g0130/app/LumenProjector.layers"):
+    for rel in ("vendors/xgimi/lines/hb/audio/chip_volume.tsv", "vendors/xgimi/lines/hb/app/LumenProjector.layers"):
         os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
         shutil.copy(os.path.join(G, rel), os.path.join(dst, rel))
 

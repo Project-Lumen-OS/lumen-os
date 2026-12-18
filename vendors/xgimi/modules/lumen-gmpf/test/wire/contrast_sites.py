@@ -82,9 +82,9 @@ DBLE3D = [
         'if (!now.on()) {                                            // the vendor ended it (signal, input, HDR)\n'
         '                ContrastHold.look(now, g, g2);',
         'else Hal.runDelayed((x, y) -> ContrastHold.look(ContrastHold.read3d(x), x, y), READBACK_DELAY_MS);']),
-    (X + 'hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java', [
+    (X + 'hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java', [
         'in.dbleOff3d = g2 != null && g2.hasDynamicBlack() ? ContrastHold.on3d() : null;']),
-    (X + 'hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java', [
+    (X + 'hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java', [
         'b.on(FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d)']),
 ]
 
@@ -113,9 +113,9 @@ FRAME3D = [
         'return PanelRules.nativeFpsOn(in) != RefusalReason.NONE;']),
     (X + 'hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java', [
         'if (!ContrastHold.optionFrame3d(on)) throw']),
-    (X + 'hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java', [
+    (X + 'hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java', [
         'in.fpsOff3d = g2 != null && g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null;']),
-    (X + 'hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java', [
+    (X + 'hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java', [
         'b.on(FeatureId.PICTURE_NATIVE_FPS_OFF_3D, in.fpsOff3d)']),
 ]
 

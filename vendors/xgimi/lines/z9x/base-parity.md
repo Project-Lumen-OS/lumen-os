@@ -6,7 +6,7 @@ proof per family"): `tools/build/manifest.py` over both images mounted read-only
 differing row explained here as intended or fixed.
 
 The new image: G0082 `z9x-1.1.0-beta49` (a TEST build: never published, deleted after this check) composed 2026-12-08
-on xgimi-ryzen by the rootless engine from branch base-z9x-1207 (recipe `devices/g0082/image/steps.tsv`, checks
+on build-host by the rootless engine from (recipe `devices/g0082/image/steps.tsv`, checks
 `devices/g0082/image/verify.tsv`) on the base `lineage/bases/arm64` 355de161 (source key 5dc2908b). The base was signed
 on the Mac with the Z9X release keys (`tools/sign/apex_sign.py` + `sign_tar.py`: 154 re-signed rows, the compressed
 APEXes kept as `.capex`), the apps with the release keys (15 this tree's build, 1 prebuilt). Image sha256
@@ -64,7 +64,7 @@ removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1,
 - `system/etc/empty_dir` (a 1.0.9 tar leftover), `privapp_whitelist_org.lineageos.{setupwizard,updater}.xml` (their apps
   are in `platform/image/arm64_debloat.txt`).
 
-## Fixed during this trial (branch base-z9x-1207)
+## Fixed during this trial
 
 - `verify.tsv` took the RS 20 trial rule (`line-bad`: no OTA prop), which refused the Z9X's own
   `ro.z9x.ota.manifest_url`: the public image's adb rule (`adb-public`) instead.
@@ -72,7 +72,7 @@ removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1,
   the APK): the recipe drops both folders as the 1.1.0 images do (`tools/base_patch/README.md`). The first trial image
   had them (+8 rows); this one has not.
 
-## Open before a Z9X beta from this recipe (a beta to stable is the owner's call, kt promote)
+## Open before a Z9X beta from this recipe (a beta to stable is the maintainer's call, kt promote)
 
 1. system_ext's adb rows: write `ro.adb.secure=1` and `persist.sys.usb.config=none` there too (z9x_prop.txt), so no
    partition carries an open default even though product's rows are in force (the same for RS 20, X50, KD11CN).

@@ -2,7 +2,7 @@
 # check, rule 1). The list only shrinks: a new copy is red, a row whose copies are gone is red until it is deleted. Each
 # row leaves when its class is one core class (one behaviour, the model as data) or one class per HAL family adapter.
 # Migration plan: the design notes. Columns: class, code paths (sorted), why it is still a copy.
-App	core host/activity vendors/xgimi/hal/play6-hidl	fork: direct boot split (HbFeatures.init and HalController first, startModules after unlock), no pre-1.0.8 imp; the Play 6 org.lumen.play6.App in play6-hidl is the process entry that starts the stock boot handshake (check K), its module start is the core feature play6-start (Play6App)
+App	core host/activity vendors/xgimi/hal/play6-hidl	fork: direct boot split (AidlFeatures.init and HalController first, startModules after unlock), no pre-1.0.8 imp; the Play 6 org.lumen.play6.App in play6-hidl is the process entry that starts the stock boot handshake (check K), its module start is the core feature play6-start (Play6App)
 AudioPath	vendors/xgimi/hal/gmpf vendors/xgimi/hal/mt9681-aidl	a class of the same name in each app, not yet one implementation
 BootReceiver	core host/activity vendors/xgimi/hal/play6-hidl	a class of the same name in each app, not yet one implementation; the Play 6 org.lumen.play6.BootReceiver in play6-hidl restarts the stock boot handshake (check K)
 Hal	core vendors/xgimi/hal/mt9681-aidl vendors/xgimi/hal/play6-hidl	Play 6 class of the same name (plan 2.4 not shared): facade on Play6Gmpf / Play6Gmpf2, start gate, p6-hal / p6

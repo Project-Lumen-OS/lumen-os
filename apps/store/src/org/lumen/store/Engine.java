@@ -15,6 +15,7 @@ import android.util.Log;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,9 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.BooleanSupplier;
 
 import org.lumen.moduleapi.CoreClient;
+import org.lumen.privacy.NoContact;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
 
@@ -77,6 +78,14 @@ final class Engine implements PassportView.Extras {
     private volatile List<Access.Offer> offers = Collections.emptyList();
     private volatile Map<String, String> installedNames = Collections.emptyMap();
     private volatile String deviceName = "", osVersion = "";
+    /**
+     * The unit's UnitId as Lumen Core answers it (key {@link #CORE_UNIT} of its info; apps/core/lumen-privacy UnitId, the
+     * privacy-safe value of the serial), the unit an entitlement names; "" while Core does not answer it, and then no
+     * entitlement holds on this unit (every entitled entry stays hidden).
+     */
+    private volatile String unitId = "";
+    /** The info key of the unit's UnitId (Lumen Core OP_INFO). */
+    static final String CORE_UNIT = "unit";
     private volatile boolean coreRows;
     /** Art pictures (catalog format 3) by sha256: fetched on their own thread so an APK download never holds them. */
     private final ExecutorService artWork = Executors.newSingleThreadExecutor(r -> new Thread(r, "store-art"));
@@ -85,8 +94,12 @@ final class Engine implements PassportView.Extras {
     private String moduleKey;
     private List<X509Certificate> certs = Collections.emptyList();
 
+    /** the app context the network gate reads the switch "No contact with Lumen servers" from (NoContact) */
+    private static volatile Context sNet;
+
     private Engine(Context app) {
         this.app = app;
+        sNet = app;
         this.prefs = app.getSharedPreferences("store", Context.MODE_PRIVATE);
         try (InputStream in = app.getAssets().open("lumen_store/module.x509.pem")) {
             X509Certificate c = CatalogSig.cert(read(in, 64 * 1024));
@@ -178,13 +191,14 @@ final class Engine implements PassportView.Extras {
 
     void install(Access.Offer o) { work.execute(() -> installNow(o)); }
 
-    /** A module that needs a newer Lumen Core (Access.State.NEEDS_CORE): the Core update the catalog offers first. */
-    void installCoreFor(Access.Offer needsCore) {
-        work.execute(() -> {
-            Access.Offer core = Access.coreFor(needsCore, offers);
-            if (core != null) installNow(core);
-            else Log.w(TAG, "no Core update for " + needsCore.module.pkg);
-        });
+    /**
+     * The offer whose page confirms what {@code pressed} asks for (Access.confirmPage): a module that needs a newer Lumen
+     * Core opens the Core's page, where the user confirms the Core update itself; null when the catalog has none.
+     */
+    Access.Offer confirmPage(Access.Offer pressed) {
+        Access.Offer o = Access.confirmPage(pressed, offers);
+        if (o == null && pressed != null) Log.w(TAG, "no Core update for " + pressed.module.pkg);
+        return o;
     }
 
     void remove(Access.Offer o) {
@@ -249,15 +263,17 @@ final class Engine implements PassportView.Extras {
         return out;
     }
 
-    /** The daily check (UpdateJob): what is automatic, unless something plays. True = it waited (run again later). */
-    boolean runAutomatic(BooleanSupplier playing) {
+    /**
+     * The daily check (UpdateJob): the catalog read again, nothing installed (2026-12-15, promised on AVS: no
+     * update of a module, an app or Lumen Core installs without the user's confirmation). What waits shows in the
+     * Updates tab and on each page, which names the version, what is new and the file's sha256 before its button
+     * (DetailView). Returns how many offers wait.
+     */
+    int checkDaily() {
         load();
-        for (Access.Offer o : offers) {
-            if (!o.automatic || o.build == null) continue;
-            if (playing.getAsBoolean()) return true;
-            installNow(o);
-        }
-        return false;
+        int n = Access.waiting(offers);
+        Log.i(TAG, "daily check: " + n + " waiting for the user's confirmation");
+        return n;
     }
 
     // ------------------------------------------------------------------ the catalog
@@ -267,11 +283,16 @@ final class Engine implements PassportView.Extras {
         unit = unit();
         about();
         // the facts the catalog rows are matched against, for a tester: adb logcat -d -s LumenStore
-        Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi);
+        Log.i(TAG, "unit: model " + unit.model + ", Lumen code " + unit.lumenCode + ", Core API " + unit.coreApi
+                + ", unit " + (unitId.isEmpty() ? "unknown" : unitId));
         String url = catalogUrl();
         Catalog fresh = null;
         boolean online = true, bad = false;
-        try {
+        if (NoContact.on(app)) {
+            // "No contact with Lumen servers" (lumen-privacy NoContact): the kept copy only, no request at all
+            online = false;
+            Log.i(TAG, "catalog: no contact with Lumen servers, the kept copy only");
+        } else try {
             byte[] json = fetch(url, 2 * 1024 * 1024);
             byte[] sig = fetch(url + ".sig", 4096);
             fresh = accept(json, sig, true);
@@ -352,12 +373,14 @@ final class Engine implements PassportView.Extras {
         boolean watch = new File(CoreUpdate.WATCH_SCRIPT).isFile();
         if (!refused.isEmpty()) Log.i(TAG, "Core versions rolled back here: " + refused + " (" + prop(CoreUpdate.PROP_ROLLBACK) + ")");
         Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
+        java.util.List<String> abis = java.util.Arrays.asList(android.os.Build.SUPPORTED_ABIS);   // a build's abis (format 4)
         if (!CoreClient.ok(b)) {
             Log.w(TAG, "Lumen Core: " + b.getString(CoreProtocol.KEY_ERROR));
-            return new Access.Unit("", 0, CoreProtocol.API, "", refused, watch);
+            return new Access.Unit("", 0, CoreProtocol.API, "", refused, watch, abis);
         }
         return new Access.Unit(b.getString(CoreProtocol.KEY_MODEL), b.getLong(CoreProtocol.KEY_LUMEN_CODE, 0),
-                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), b.getString(CoreProtocol.KEY_SERIAL_SHA256), refused, watch);
+                b.getInt(CoreProtocol.KEY_API, CoreProtocol.API), b.getString(CoreProtocol.KEY_SERIAL_SHA256), refused, watch, abis,
+                b.getString(CORE_UNIT));
     }
 
     /** A system property ("" when unreadable): the Store is platform-signed, android.os.SystemProperties is open to it. */
@@ -378,10 +401,12 @@ final class Engine implements PassportView.Extras {
         Bundle b = CoreClient.call(app, CoreProtocol.OP_INFO, null);
         if (!CoreClient.ok(b)) {
             coreRows = false;
+            unitId = "";
             return;
         }
         deviceName = nz(b.getString(CoreProtocol.KEY_NAME));
         osVersion = nz(b.getString(CoreProtocol.KEY_LUMEN));
+        unitId = nz(b.getString(CORE_UNIT));
         String[] caps = b.getStringArray(CoreProtocol.KEY_CAPABILITIES);
         coreRows = caps != null && java.util.Arrays.asList(caps).contains(CoreProtocol.CAP_ROWS);
     }
@@ -402,7 +427,7 @@ final class Engine implements PassportView.Extras {
             } catch (PackageManager.NameNotFoundException e) {
                 // not installed
             }
-            out.add(Access.decide(m, unit, in, moduleKey));
+            out.add(Access.decide(Entitlement.gate(m, entitlement(m) != null), unit, in, moduleKey));
         }
         installedNames = names;
         return Access.coreFirst(out, unit, stagedCore());
@@ -419,6 +444,67 @@ final class Engine implements PassportView.Extras {
         return out;
     }
 
+    // ------------------------------------------------------------------ entitlements
+    /** Where the unit keeps the entitlement tokens it holds: one file per entry, ID.token. */
+    private File entitlements() { return new File(app.getFilesDir(), "entitlements"); }
+
+    /** The token the unit keeps for entry {@code item}, as a list of none or one (an unreadable file counts as none). */
+    private List<String> tokens(String item) {
+        List<String> out = new ArrayList<>();
+        File f = new File(entitlements(), item + ".token");
+        if (!f.isFile()) return out;
+        try (InputStream in = new FileInputStream(f)) {
+            out.add(new String(read(in, Entitlement.MAX_TOKEN), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Log.w(TAG, "entitlement " + f.getName() + ": " + e);
+        }
+        return out;
+    }
+
+    /** The token that lets this unit have entitled entry {@code m} now, null when none does (or {@code m} is free). */
+    private String entitlement(Catalog.Module m) {
+        if (m.access != Catalog.Terms.ENTITLED) return null;
+        return Entitlement.best(tokens(m.id), m.id, unitId, unit.model, System.currentTimeMillis() / 1000, certs);
+    }
+
+    /**
+     * Keeps {@code token} when it is an entitlement for this unit that holds now (EntitleReceiver), unless the unit
+     * already keeps one for that entry that runs longer, and reads the offers again; anything else is refused and only
+     * logged. {@code done} runs on the worker when it is over.
+     */
+    void entitle(String token, Runnable done) {
+        work.execute(() -> {
+            try {
+                if (unit.model.isEmpty()) {                   // before the first catalog check: the unit's facts first
+                    unit = unit();
+                    about();
+                }
+                long now = System.currentTimeMillis() / 1000;
+                Entitlement e = Entitlement.read(token, certs);
+                if (!e.holds(e.item, unitId, unit.model, now)) {
+                    Log.w(TAG, "entitlement for " + e.item + " refused: not for this unit, or expired");
+                    return;
+                }
+                File f = new File(entitlements(), e.item + ".token");
+                List<String> both = tokens(e.item);
+                both.add(token);
+                String keep = Entitlement.best(both, e.item, unitId, unit.model, now, certs);
+                Files.createDirectories(f.getParentFile().toPath());
+                Files.write(f.toPath(), keep.getBytes(StandardCharsets.UTF_8));
+                Log.i(TAG, "entitlement for " + e.item + " kept, until " + e.expires);
+                Catalog c = catalog;
+                if (c != null) offers = decide(c);
+                changed();
+            } catch (Entitlement.Bad e) {
+                Log.w(TAG, "entitlement refused: " + e.getMessage());
+            } catch (IOException e) {
+                Log.w(TAG, "entitlement: " + e);
+            } finally {
+                done.run();
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ install
     private void installNow(Access.Offer o) {
         Catalog.Build b = o.build;
@@ -427,14 +513,25 @@ final class Engine implements PassportView.Extras {
         File apk = new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk");
         StoreView.Op.Why stage = StoreView.Op.Why.DOWNLOAD;     // where a failure stops (the page says why)
         try {
+            boolean entitled = o.module.access == Catalog.Terms.ENTITLED;
+            String token = entitled ? entitlement(o.module) : null;
+            if (entitled && token == null) {                    // held when offered, gone since (expired, removed)
+                stage = StoreView.Op.Why.CHECK;
+                throw new IOException("no entitlement for " + o.module.id + " on this unit");
+            }
             ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
             changed();
-            String sha = download(b.url, apk, b.size, pkg);
+            String sha = download(b.url, apk, b.size, pkg, token);
             stage = StoreView.Op.Why.CHECK;
             int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_PERMISSIONS;
             PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags);
             String why = Access.check(o.module, b, sha, apk.length(), pi == null ? null : pi.packageName,
                     pi == null ? -1 : pi.getLongVersionCode(), signers(pi));
+            if (why == null && entitled) {                      // GPL: an entitled APK never carries a kernel part
+                try (InputStream in = new FileInputStream(apk)) {
+                    why = Entitlement.apkProblem(o.module, in);
+                }
+            }
             boolean core = o.module.kind == Catalog.Kind.CORE;
             if (why == null && core) why = Access.checkCore(b, requested(pi), factoryPermissions(pkg));
             if (why != null) throw new IOException("check failed: " + why);
@@ -474,9 +571,12 @@ final class Engine implements PassportView.Extras {
         }
     }
 
-    /** Downloads at most {@code size} bytes to {@code to}; returns the sha256 of what arrived. */
-    private String download(String url, File to, long size, String pkg) throws IOException {
-        HttpURLConnection c = open(url);
+    /**
+     * Downloads at most {@code size} bytes to {@code to}; returns the sha256 of what arrived. {@code token}: the unit's
+     * entitlement for an entitled build (the endpoint serves it only against a token that holds), else null.
+     */
+    private String download(String url, File to, long size, String pkg, String token) throws IOException {
+        HttpURLConnection c = open(url, token, MAX_REDIRECTS);
         try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(to)) {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] buf = new byte[65536];
@@ -505,7 +605,7 @@ final class Engine implements PassportView.Extras {
     }
 
     private static byte[] fetch(String url, int max) throws IOException {
-        HttpURLConnection c = open(url);
+        HttpURLConnection c = open(url, null, 0);
         try (InputStream in = c.getInputStream()) {
             return read(in, max);
         } finally {
@@ -513,18 +613,42 @@ final class Engine implements PassportView.Extras {
         }
     }
 
-    private static HttpURLConnection open(String url) throws IOException {
+    /**
+     * How many https redirects an APK download follows: an app's file may live on its developer's release page (Lumen
+     * Play on GitHub releases answers with a redirect to its file host). The catalog and art never follow one, and the
+     * file still has to match the signed catalog's sha256, size, package, version and signer (Access.check).
+     */
+    static final int MAX_REDIRECTS = 5;
+
+    /**
+     * A GET of {@code url} that answered 200, after at most {@code redirects} https redirects; {@code token}: an
+     * entitlement sent in its header (Entitlement.HEADER) to {@code url} only, never on to where it redirects.
+     */
+    private static HttpURLConnection open(String url, String token, int redirects) throws IOException {
         if (!url.startsWith("https://")) throw new IOException("not https: " + url);
+        // the catalog, its pictures and every build: none while "No contact with Lumen servers" is on
+        Context net = sNet;
+        if (net == null || !NoContact.allows(net, url)) throw new IOException("no contact with Lumen servers: " + url);
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        if (token != null) c.setRequestProperty(Entitlement.HEADER, token);
         c.setConnectTimeout(15_000);
         c.setReadTimeout(30_000);
         c.setInstanceFollowRedirects(false);
         int code = c.getResponseCode();
+        String to = c.getHeaderField("Location");
+        if (redirects > 0 && redirect(code) && to != null) {
+            c.disconnect();
+            return open(new URL(new URL(url), to).toString(), null, redirects - 1);   // https only (checked above)
+        }
         if (code != 200) {
             c.disconnect();
             throw new IOException("HTTP " + code + " " + url);
         }
         return c;
+    }
+
+    private static boolean redirect(int code) {
+        return code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
     }
 
     private static byte[] read(InputStream in, int max) throws IOException {

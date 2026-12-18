@@ -1,5 +1,5 @@
 # The CEC history of dumpsys hdmi_control on a test Z9X G0082 (Lumen 1.1.0-beta2, PS5 on HDMI 1, logical 8),
-# 2026-11-26, PS5 rest mode at 11:32:33 (~/lumen-build-tmp/cec-standby-1126/live/hdmi_control.txt, history lines only).
+# 2026-11-26, PS5 rest mode at 11:32:33 (the working notes, history lines only).
     [S] time=2026-11-26 02:18:07 message=<Give Device Power Status> 08:8F (ACK)
     [R] time=2026-11-26 02:18:08 message=<Report Power Status> 80:90:01
     [S] time=2026-11-26 02:19:07 message=<Give Device Power Status> 08:8F (ACK)

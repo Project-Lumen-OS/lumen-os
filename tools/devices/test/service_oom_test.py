@@ -6,7 +6,7 @@ init starts a service at oom_score_adj -1000 unless its rc says otherwise (syste
 DEFAULT_OOM_SCORE_ADJUST = MIN_OOM_SCORE_ADJUST; init/service.cpp writes /proc/<pid>/oom_score_adj and registers the pid
 with lmkd only for a declared value, before the child execs, so every child inherits it). Nothing kills a -1000
 process: neither lmkd nor the kernel OOM killer. A Lumen helper that grows there makes the kernel kill persistent
-processes instead (LR-EHTESV, X50 Ultra Max beta21: the log keeper's awk held ~3 GB, the kernel killed Bluetooth and
+processes instead (a user report, X50 Ultra Max beta21: the log keeper's awk held ~3 GB, the kernel killed Bluetooth and
 the projector app, the system stalled 19 min).
 
 Read: every .rc that a model stages (tools/build/build.py stage_files of every devices/<c>/build.conf) and the sources of the
@@ -112,6 +112,9 @@ EXEC = {
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh load": "exec at post-fs-data: puts the carried XGIMI picture store "
         "in place once (well under 1 MiB) before the vendor opens it, init waits",
+    "/system/bin/sh /system/etc/lumen/lumen_carry.sh choice": "exec at post-fs-data: reads the statistics choice once "
+        "(one 64-byte block of misc, zeroed after a hit, and one small /metadata file), sets one persist prop; no wait "
+        "or loop, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh apply": "exec_background at boot completed: writes the carried "
         "Android settings once (settings put), then ends",
     "/system/bin/sh /system/etc/lumen/live_netadb.sh load": "exec at post-fs-data of Lumen OS Live with open adb: moves "
@@ -124,6 +127,8 @@ EXEC = {
     "/system/bin/sh /system/etc/lumen/lumen_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh": "exec at post-fs-data: binds the Google apps, init waits",
+    "/system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv false default":
+        "exec_background at boot completed: stores one DeviceConfig default (lumen_device_config.rc), then ends",
 }
 
 

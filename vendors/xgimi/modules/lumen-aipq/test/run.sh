@@ -78,7 +78,7 @@ else
 fi
 # the projector apps: the module in every recipe, the own writes handed over (the files exist in a full tree only)
 if [ -d "$G/devices/g0082" ]; then
-  for r in devices/g0082/app/LumenProjector devices/g0130/app/LumenProjector devices/g0058/app/LumenProjector \
+  for r in devices/g0082/app/LumenProjector vendors/xgimi/lines/hb/app/LumenProjector devices/g0058/app/LumenProjector \
       vendors/xgimi/platforms/mt9681/app/LumenProjector; do
     grep -q '^module *lumen-aipq$' "$G/$r.layers" || { echo "FAIL recipe $r.layers does not name lumen-aipq"; bad=1; }
   done

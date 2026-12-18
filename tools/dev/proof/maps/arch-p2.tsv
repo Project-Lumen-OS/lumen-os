@@ -1,8 +1,8 @@
-# arch-p2-1202 (architecture cleanup phase 2): docs and stock analysis out of the product folders, OLD<TAB>NEW
+# an earlier change (architecture cleanup phase 2): docs and stock analysis out of the product folders, OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). research/ and comms/ are private (never exported, never read by a build); the
 # notes of devices/<code>/research move, its tables (HAL code tables, allow lists, stock tables: data the registry,
 # the HAL checks and the tests read) stay until the model data move. docs/history/ holds plans and diaries that ran.
-gsi-research	research/gsi
+design-notes	research/gsi
 devices/USB_INSTALL_ANALYSIS.md	research/USB_INSTALL_ANALYSIS.md
 devices/g0130/AUTOTEST_hb-t4.md	research/devices/g0130/tests/AUTOTEST_hb-t4.md
 devices/g0130/RESULTS_hb-t6.md	research/devices/g0130/tests/RESULTS_hb-t6.md

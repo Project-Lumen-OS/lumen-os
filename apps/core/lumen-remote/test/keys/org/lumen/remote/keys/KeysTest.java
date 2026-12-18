@@ -64,8 +64,8 @@ public final class KeysTest {
                 SETTINGS, GEAR_HOLD, SEARCH, FOCUS, FOCUS_HOLD, KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_STB_POWER,
                 KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE};
         for (int c : owner) {
-            ok("owner's fixed key " + c + " is fixed in the table", KeyRules.fixed(c));
-            ok("owner's fixed key " + c + " is never offered", !KeyRules.bindable(c));
+            ok("the maintainer's fixed key " + c + " is fixed in the table", KeyRules.fixed(c));
+            ok("the maintainer's fixed key " + c + " is never offered", !KeyRules.bindable(c));
         }
         for (int c : new int[] {236, 235, TV_SATELLITE, TV_SATELLITE_BS, TV_SATELLITE_CS, AMBIENT, SHORTCUT, MACRO_1, 314, 315, MACRO_4}) {
             ok("remote shortcut key " + c + " may change", KeyRules.bindable(c));
@@ -376,7 +376,7 @@ public final class KeysTest {
 
     /** The 3D action: offered only where the device profile has picture.3d, sends the intent the 3D window answers. */
     /** A run-time action module of the projector app (lumen-menu ProKeys: the professional settings rows). */
-    static final class FakeMore implements KeyActions.More {
+    static class FakeMore implements KeyActions.More {
         final List<String> ran = new ArrayList<>();
         final List<String> keys = new ArrayList<>(Arrays.asList("picture.gamma", "picture.dynamic_contrast"));
 
@@ -402,7 +402,7 @@ public final class KeysTest {
         FakeContext c = apps(ctx(""));
         List<String> table = ids(KeyActions.available(c));
         FakeMore m = new FakeMore();
-        KeyActions.setMore(m);
+        KeyActions.addMore(m);
         try {
             List<String> all = ids(KeyActions.available(c));
             ok("run-time actions come after the table's, in their order", all.size() == table.size() + 2
@@ -422,10 +422,73 @@ public final class KeysTest {
             ok("run-time action key: the key keeps it", "do:pro:picture.dynamic_contrast".equals(KeyBinds.of(k).app(MACRO_2)));
             ok("a table action still runs as before", KeyActions.index("do:keystone") >= 0 && !KeyActions.known("do:other:x"));
         } finally {
-            KeyActions.setMore(null);
+            KeyActions.removeMore("pro:");
         }
         ok("no run-time module: only the table's actions", ids(KeyActions.available(c)).equals(table)
                 && !KeyActions.known("do:pro:picture.gamma") && KeyIcons.action("do:pro:picture.gamma") == 0);
+        twoSources(c, table);
+    }
+
+    /** The Store modules' rows (lumen-menu AddOnRows, prefix mod:, rank 1), as a fake. */
+    static final class FakeModules implements KeyActions.More {
+        final List<String> ran = new ArrayList<>();
+
+        @Override public String prefix() { return "mod:"; }
+
+        @Override public int rank() { return 1; }
+
+        @Override public List<KeyApp> list(android.content.Context c) {
+            // the first row also stands on the professional page (FakeMore lists it there too): offered once
+            return new ArrayList<>(Arrays.asList(new KeyApp("do:mod:org.lumen.module.b/black_frame", "Full frame to black"),
+                    new KeyApp("do:mod:org.lumen.module.d/dynamic_light", "Dynamic laser")));
+        }
+
+        @Override public String label(android.content.Context c, String value) { return value.substring(value.indexOf('/') + 1); }
+
+        @Override public String icon(String value) { return "tiles"; }
+
+        @Override public void run(android.content.Context c, String value) { ran.add(value); }
+    }
+
+    /**
+     * Two run-time sources, the professional page's rows and the Store modules' rows: neither takes the other off the
+     * list, in either order of registration (the MT9681 app registers the modules first: a tester could no longer give
+     * Full frame to black or Dynamic laser a remote button); the page's rows first (rank), one row offered once.
+     */
+    static void twoSources(FakeContext c, List<String> table) throws Exception {
+        for (boolean modulesFirst : new boolean[] {true, false}) {
+            FakeMore page = new FakeMore() {
+                @Override public List<KeyApp> list(android.content.Context x) {
+                    List<KeyApp> out = new ArrayList<>();
+                    for (String k : keys) out.add(new KeyApp(k.indexOf('/') > 0 ? "do:mod:" + k : "do:pro:" + k, k));
+                    return out;
+                }
+            };
+            page.keys.add("org.lumen.module.b/black_frame");
+            FakeModules mods = new FakeModules();
+            if (modulesFirst) { KeyActions.addMore(mods); KeyActions.addMore(page); }
+            else { KeyActions.addMore(page); KeyActions.addMore(mods); }
+            try {
+                List<String> all = ids(KeyActions.available(c));
+                List<String> extra = all.subList(table.size(), all.size());
+                ok("two sources (" + (modulesFirst ? "modules first" : "page first") + "): both stay, the page's rows first,"
+                        + " a module row on the page offered once there", extra.equals(Arrays.asList("do:pro:picture.gamma",
+                        "do:pro:picture.dynamic_contrast", "do:mod:org.lumen.module.b/black_frame",
+                        "do:mod:org.lumen.module.d/dynamic_light")));
+                ok("two sources: a module row's value runs through the modules' source", KeyActions.known("do:mod:org.lumen.module.d/dynamic_light")
+                        && KeyActions.run(c, "do:mod:org.lumen.module.d/dynamic_light")
+                        && mods.ran.equals(Arrays.asList("do:mod:org.lumen.module.d/dynamic_light")));
+                FakeModules again = new FakeModules();
+                KeyActions.addMore(again);                              // the same prefix again: replaced, not doubled
+                ok("two sources: a source of the same prefix replaces the old one", ids(KeyActions.available(c)).size() == all.size()
+                        && KeyActions.run(c, "do:mod:org.lumen.module.d/dynamic_light") && mods.ran.size() == 1
+                        && again.ran.equals(Arrays.asList("do:mod:org.lumen.module.d/dynamic_light")));
+            } finally {
+                KeyActions.removeMore("pro:");
+                KeyActions.removeMore("mod:");
+            }
+        }
+        ok("two sources gone: only the table's actions", ids(KeyActions.available(c)).equals(table));
     }
 
     static void threeD() throws Exception {
@@ -587,7 +650,7 @@ public final class KeysTest {
             s.onCaptured(code);
             ok("waiting: key " + code + " says it cannot change and the screen stays", s.mode() == KeyScreenMode.CAPTURE && s.note() == KeyNote.FIXED);
         }
-        ok("the fixed text is the owner's", "Эту кнопку переназначить нельзя".equals(e.text(KeyText.FIXED)));
+        ok("the fixed text is the maintainer's", "Эту кнопку переназначить нельзя".equals(e.text(KeyText.FIXED)));
         s.onCaptured(TV_SATELLITE_BS);
         ok("an app key opens its app list and stops waiting", s.mode() == KeyScreenMode.PICK && s.target() == TV_SATELLITE_BS
                 && e.captures.get(e.captures.size() - 1) == Boolean.FALSE && s.note() == KeyNote.NONE);
@@ -649,6 +712,36 @@ public final class KeysTest {
         ok("the list shows the action by name", labels(act).contains("Кнопка быстрого доступа 2") && "Трапеция".equals(act.rows().get(1).value));
         act.onKey(KeyEvent.KEYCODE_DPAD_CENTER);
         ok("its choice opens on the action", act.mode() == KeyScreenMode.PICK && act.focus() == 4 && act.rows().get(4).checked);
+
+        // the Lumen Store's "To a remote key" (lumen-menu MenuRequest.PIN_KEYS): the screen waits for the key at once
+        // and that key gets the module's action without the app list
+        Env p = new Env(apps(ctx("ru")));
+        KeyScreen pin = new KeyScreen(p, -1, "do:keystone");
+        ok("the Store's action: the screen waits for a key at once", pin.mode() == KeyScreenMode.CAPTURE);
+        pin.onCaptured(SETTINGS);
+        ok("the Store's action: a key that cannot change says so and the screen waits", pin.mode() == KeyScreenMode.CAPTURE
+                && pin.note() == KeyNote.FIXED && KeyBinds.of(p.c).bound().length == 0);
+        pin.onCaptured(MACRO_2);
+        ok("the Store's action: the pressed key gets it at once, saved, the list on that key",
+                "do:keystone".equals(KeyBinds.of(p.c).app(MACRO_2)) && pin.mode() == KeyScreenMode.LIST
+                        && pin.note() == KeyNote.SAVED && "Трапеция".equals(pin.rows().get(pin.focus()).value)
+                        && p.captures.get(p.captures.size() - 1) == Boolean.FALSE);
+        pin.onKey(KeyEvent.KEYCODE_DPAD_UP);
+        pin.onKey(KeyEvent.KEYCODE_DPAD_CENTER);
+        pin.onCaptured(TV_SATELLITE_BS);
+        ok("the Store's action is given once: the next assignment opens the app list", pin.mode() == KeyScreenMode.PICK
+                && KeyBinds.of(p.c).app(TV_SATELLITE_BS) == null);
+        Env pb = new Env(apps(ctx("ru")));
+        KeyScreen gone = new KeyScreen(pb, -1, "do:keystone");
+        gone.onCaptured(KeyEvent.KEYCODE_BACK);
+        ok("the Store's action: Back while waiting goes to the list, nothing saved", gone.mode() == KeyScreenMode.LIST
+                && KeyBinds.of(pb.c).bound().length == 0);
+        gone.onKey(KeyEvent.KEYCODE_DPAD_CENTER);
+        gone.onCaptured(MACRO_2);
+        ok("the Store's action: after Back the next assignment opens the app list", gone.mode() == KeyScreenMode.PICK
+                && KeyBinds.of(pb.c).bound().length == 0);
+        ok("an action this model does not offer: the list, no waiting",
+                new KeyScreen(new Env(apps(ctx("ru"))), -1, "do:mod:org.example/none").mode() == KeyScreenMode.LIST);
     }
 
     // ------------------------------------------------------------------ the remote's low battery report

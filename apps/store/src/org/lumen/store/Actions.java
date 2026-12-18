@@ -67,15 +67,36 @@ final class Actions {
 
     /** lumen-menu MenuRequest's places: a section's page, one row (the remote keys row, FeatureId.SETTINGS_REMOTE_KEYS). */
     static final String PAGE = "page:", ROW = "row:", REMOTE_KEYS = "settings.remote_keys";
+    /** lumen-menu MenuRequest's pin places of a module's row (PIN_QUICK, PIN_KEYS) + PACKAGE/ID. */
+    static final String PIN_QUICK = "pin:quick:", PIN_KEYS = "pin:keys:";
 
     /**
-     * The menu place an action of an installed module opens through the projector app's menu request: OPEN the page
-     * of its row's section, PIN_KEY the remote keys row (where a favourite key gets the row), PIN_QUICK the quick menu
-     * card (null: its pencil adds the row); null for a row without a section.
+     * The menu place a pin action of {@code pkg} (installed, with {@code rows}) opens through the projector app's menu
+     * request: PIN_QUICK puts its first row that allows the quick menu there (the projector app stores it and shows the
+     * card), PIN_KEY waits for the remote key that is to run its first row that allows a key (Remote buttons). Without
+     * such a row: the card (null) and the remote keys row, as before. Null for any other action.
      */
-    static String place(Action a, String section) {
-        if (a == Action.PIN_KEY) return ROW + REMOTE_KEYS;
-        if (a == Action.PIN_QUICK || section == null) return null;
-        return PAGE + section;
+    static String pin(Action a, String pkg, ModuleRows rows) {
+        if (a == Action.PIN_KEY) {
+            ModuleRows.Row r = pinnable(rows, ModuleRows.Pin.KEYS);
+            return r == null ? ROW + REMOTE_KEYS : PIN_KEYS + r.key(pkg);
+        }
+        if (a == Action.PIN_QUICK) {
+            ModuleRows.Row r = pinnable(rows, ModuleRows.Pin.QUICK);
+            return r == null ? null : PIN_QUICK + r.key(pkg);
+        }
+        return null;
+    }
+
+    /** The first of {@code rows} that may go to {@code place}, null when none. */
+    private static ModuleRows.Row pinnable(ModuleRows rows, ModuleRows.Pin place) {
+        if (rows == null) return null;
+        for (ModuleRows.Row r : rows.rows()) if (r.pinnable(place)) return r;
+        return null;
+    }
+
+    /** The menu place OPEN of an installed module opens: the page of its row's section, null for none. */
+    static String page(String section) {
+        return section == null ? null : PAGE + section;
     }
 }

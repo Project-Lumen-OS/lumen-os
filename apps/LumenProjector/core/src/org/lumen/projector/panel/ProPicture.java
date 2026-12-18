@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 import android.view.View;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
@@ -41,7 +42,7 @@ import java.util.Locale;
  *   Clarity:  Noise reduction
  *   Reset professional settings (IGmpf2 278 (0, 0, 2), the stock triple)
  * Where the family says so (Family.PRO_WB_PAGES and its labels; hb-t8b, the stock HB layout (newsettings settings_tree_product_dapengse.json :208-354, picture.json;
- * seen on the stock HB 2026-10-30): White balance is a page with the source / signal title
+ * seen on the stock HB by a tester 2026-10-30): White balance is a page with the source / signal title
  * (image_mode_two_title: "Онлайн/локальное видео" or HDMI n, then SDR / HDR10 / ...) and two rows that open their
  * own pages, "2-точечная коррекция баланса белого" (6 sliders + reset) and "11-точечная коррекция баланса белого"
  * ("Сегментация" 5%..100%, red / green / blue, reset); the resets are "Сбросить до значений по умолчанию"
@@ -222,7 +223,13 @@ final class ProPicture {
             final ColorSpace cs = CS_ORDER[i];
             final CharSequence title = row.getTitle();
             // the family's stock rules and notes around 112 (Z9X 1.0.8 PanelRules, HB Boost and ColorSpaceRule)
-            change("112 colour space " + cs, (g, g2) -> Family.proColorSpace(app, title, g, g2, cs, TAG));
+            final String token = ColorSpaceTokens.TOKENS.get(i);
+            change("112 colour space " + cs, (g, g2) -> {
+                Family.proColorSpace(app, title, g, g2, cs, TAG);
+                // the user's own pick is an event for Store modules like every menu row's (Auto colour space then leaves
+                // this picture mode alone), sent from here only: a module's write is panel.FamilyColorSpace's
+                FeatureWatch.changed(FeatureId.PICTURE_GAMUT, token);
+            });
         }).run()));
         colorSpace.setCommitDelay(CHOICE_COMMIT_MS);
         colorSpace.setWraps(true);                         // named spaces go round (menu.json picture.gamut)

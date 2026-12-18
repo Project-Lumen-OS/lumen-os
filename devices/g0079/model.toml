@@ -14,6 +14,10 @@ name = { fact = 'name' }
 models = 'G0079'
 app_prefix = 'Rs20PlusHb'
 installer_id = 'rs20plushb'
+# install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
+# (nogms stable, test beta) and the installer's beta file on the fixed channel tag of the MT9681 models
+ota_wire_id = 'rs20plushb'
+channel = 'rs20plushb-nogms rs20plushb-test rs20plushb-beta'
 
 [build]
 # Lumen OS build descriptor: XGIMI RS 20 Plus Highlight (G0079). Data only, read by tools/build/build.py; the RS 20 recipe
@@ -28,14 +32,50 @@ model = 'G0079'
 'var.FW' = 'v1652'
 'var.STOCK_MODEL_SHA' = '58f5a13ca9ebbdb426b6c2d16ca6d470d5735bc3a001207ef1413dc69adc614a'
 'var.PCERT' = '225c1c4870edbb689c8130756e5269ea78c77c47a1f1dcdc431aaabec852ca70'
+# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
+'ota_channel.pub' = 'rs20plushb-test'
+'var.OTADEV' = 'rs20plushb'
 
 [catalog]
-# Lumen Installer catalog data of the RS 20 Plus Highlight (G0079), tools/devices/installer_catalog.py: trial only
-# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# Lumen Installer catalog data of the RS 20 Plus Highlight (G0079), tools/devices/installer_catalog.py: install
+# for good and updates (vendors/xgimi/lines/rs20/stock.tsv scope, 2026-12-16; the releases before carry the trial
+# image as system_dsu.img, images_before), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
 # (devices/g0079/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.52/stock.tsv folder).
 tag = { fact = 'slug', suffix = '-{version}' }
-image = 'system_dsu.img'
-certs = 'devices/g0079/certs/ota.x509.pem devices/g0079/certs/ota_next.x509.pem'
+image = 'lumen-os-rs20plushighbrightness-{version}-nogms-system.img'
+# the releases before the updater (Lumen OS Live only) carry the trial image under this name
+images_before = 'system_dsu.img'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20plushb-beta.json'
+# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20plushb-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03A3.bin'
 restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A3.bin'
 restore_stock = 'G0079:v1.6.52>v1.6.52'
+
+[installer]
+# Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
+# profile is the codename (apps/live-installer Profile, Revisions)
+status = 'supported'
+profile = 'g0079'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20plushb-beta.json'
+beta_channel = 'rs20plushb-beta'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/rs20plushighbrightness-{version}/'
+beta_image = 'lumen-os-rs20plushighbrightness-{version}-nogms-system.img'
+certs = 'devices/g0079/certs/ota.x509.pem devices/g0079/certs/ota_next.x509.pem'
+
+[ota]
+# the OTA data of the model (release/ota/ota_conf.py): the stock layout of its line (super group group_oem
+# 4613734400, Virtual A/B with lz4 compression: the official FULL OTAs and Lumen Installer reports), its RSA-4096
+# OTA key, the public-image rules of its line, the channel files on the fixed channel tag, the XGIMI set of
+# vendors/xgimi/modules/lumen-fwcopy (xgimiconfig copied last by the updater)
+wire_id = 'rs20plushb'
+super_group = 'group_oem=4613734400'
+vabc = 'yes'
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+manifest_tag = 'x50'
+package_tag = 'rs20plushighbrightness-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+last_copy = 'xgimiconfig'
+stage_channel = 'rs20plushb-test'

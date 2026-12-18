@@ -27,6 +27,21 @@ mut() {
   if sh "$TEST" "$W/m.sh" >"$W/out" 2>&1; then FAIL=$((FAIL + 1)); echo "FAIL $name (test still green)"
   else PASS=$((PASS + 1)); echo "ok   $name"; fi
 }
+# the statistics choice (choice)
+mut choice_wrong_block 'CHOICE_BLOCK=768' 'CHOICE_BLOCK=769'
+mut choice_any_magic 'CHOICE_MAGIC=LUMEN-CHOICE-V1' 'CHOICE_MAGIC=LUMEN-CHOICE-V'
+mut choice_always_on '"$CHOICE_MAGIC
+stats=0") echo 0 ;;' '"$CHOICE_MAGIC
+stats=0") echo 1 ;;'
+mut choice_misc_in_live '[ "$(prop ro.gsid.image_running)" != 1 ] && [ -e "$MISC" ]' '[ -e "$MISC" ]'
+mut choice_not_cleared '[ -z "$v" ] || dd if=/dev/zero of="$MISC"' '[ -z "$v" ] || true dd if=/dev/zero of="$MISC"'
+mut choice_file_kept '    rm -f "$f"
+  fi
+  [ -n "$v" ]' '  fi
+  [ -n "$v" ]'
+mut choice_file_wins '    [ -n "$v" ] || v=$w' '    v=${w:-$v}'
+mut choice_no_prop '  setprop persist.lumen.choice.stats "$v"' '  :'
+mut choice_clears_any '    [ -z "$v" ] || dd' '    dd'
 mut wrong_db 'DB=xgimidisp.db' 'DB=xgimipq.db'
 mut no_wal 'FILES="$DB $DB-wal"' 'FILES="$DB"'
 mut shm_too 'FILES="$DB $DB-wal"' 'FILES="$DB $DB-wal $DB-shm"'

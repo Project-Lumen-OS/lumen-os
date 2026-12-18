@@ -105,7 +105,7 @@ final class PictureSequences {
 
     /**
      * Stock MOTION_COMPENSATION_ACTION_V4 for 4 once the mutex passed (newsettings PictureViewModel postArrowAbout, the
-     * same on v1.2.99 and v1.3.38; ~/lumen-build-tmp/of1299-1203/STOCK.md P3): toggleFDBoost(0, 1) first (the
+     * same on v1.2.99 and v1.3.38; the working notes P3): toggleFDBoost(0, 1) first (the
      * originalFrameMode mutex runs it at once on the caller's thread), then, only where the unit's original frame needs
      * the timing step (PictureHal.originalTimingStep: feature real_cinema_mode off, the TITAN v1.2.99),
      * setOutputTiming(6). No delay and no other call; on G0111, G0100, G0155 and the TITAN v1.3.38 (real_cinema_mode 1)

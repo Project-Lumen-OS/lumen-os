@@ -3,7 +3,7 @@
 """menu_mutate.py: gate mutants of the X50 port onto the shared menu (apps/core/lumen-menu). Each mutant edits one
 gate (light level, iris and dynamic black only where the model's stock has them, StockLight, no ambient light / laser current call, the boost setter only as the stock Boost step, eye protection
 only through the stock user-row calls, HDMI rows only on HDMI, ALLM only in Auto, the stock confirmations, profile =
-adapter) and must turn the fast suite red: X50FeaturesTest, ProPictureTest, ColorTest, check_aidl_hal on the
+adapter) and must turn the fast suite red: Mt9681FeaturesTest, ProPictureTest, ColorTest, check_aidl_hal on the
 LumenProjector sources and the lumen-menu snapshots of the MT9681 family profiles. Works on a scratch copy of the tree
 (scratch_tree.py), never in place.
   [MUT_SHARD=I/N] python3 apps/LumenProjector/host/activity/test/menu_mutate.py [NAME_PREFIX]
@@ -28,7 +28,7 @@ import scratch_tree  # noqa: E402
 
 APP = os.path.dirname(HERE)
 G = os.path.abspath(os.path.join(APP, "..", "..", "..", ".."))
-AD = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java"
+AD = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Mt9681Features.java"
 # the adapter's sections (composition): the tokens, keystone and angles, light and picture, HDMI, eye protection
 TOKENS = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50MenuTokens.java"
 MODELS = "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java"
@@ -46,6 +46,7 @@ P0100 = "devices/g0100/menu.json"
 P0062 = "devices/h0062/menu.json"
 P0063 = "devices/h0063/menu.json"
 PRO = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50ProPictureRows.java"
+COLSEQ = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/ColorSequences.java"
 SPEC = "apps/core/lumen-menu/src/org/lumen/menu/MenuSpec.java"
 
 # (name, file, old text, new text); a mutant over several files gives tuples of the three
@@ -70,6 +71,14 @@ MUTANTS = [
      'apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java',
      'RS30_SINGLE_IRIS(IRIS_ATHENA3, new int[]{5, 25, 40}, new FeatureId[]{FeatureId.LAMP, FeatureId.PICTURE_IRIS,',
      'RS30_SINGLE_IRIS(IRIS_ATHENA3, new int[]{5, 25, 40}, new FeatureId[]{FeatureId.PICTURE_IRIS,'),
+    ('G0168 names 17 warm', MODELS,
+     'new String[]{"standard", "movie", "d65", "balanced"}, GmpfModel.G0168),',
+     'new String[]{"standard", "movie", "d65", "warm"}, GmpfModel.G0168),'),
+    ('G0168 without the light rows of its build', STOCK,
+     '"G0114", "G0168")),', '"G0114")),'),
+    ('G0168 takes the colour temperature names of the row it copies', MODELS,
+     'this(like.tokens, like.ids, like.dolbyModes, like.extras, colorTemps,',
+     'this(like.tokens, like.ids, like.dolbyModes, like.extras, like.colorTemps,'),
     ("gamut written in the office mode", PIC,
      "                if (!PictureSequences.gamutAllowed(p.pictureMode())) return Result.refused(R_NOT_OFFICE, readNow());\n", ""),
     ("RS30 rows never read", AD, "        picture.readExtras(b);\n", ""),
@@ -152,7 +161,7 @@ MUTANTS = [
     ("no confirm before top speed", AD,
      "        if (FeatureId.GAME_SPEED == feature && SPEED_TOP.equals(value)) return \"speed_top_confirm\";", ""),
     ('eye protection written without the stock question',
-     'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java',
+     'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Mt9681Features.java',
      '                return ask == null ? setNow(feature, value) : Result.ask(question(ask), readNow());',
      '                return setNow(feature, value);'),
     ("the performance mode written without the stock question", AD,
@@ -178,9 +187,9 @@ MUTANTS = [
      "        for (int i = 0; i < ids.length; i++) if (ids[i] == id) return tokens[i];\n        return \"ai\";"),
     ("the RS30 takes the X50 picture modes", MODELS,
      "X50ThreeD.FIVE, Family.NONE, GmpfModel.rs30Flagship()),", "X50ThreeD.FIVE, Family.NONE),"),
-    # rs30-hidden-1204 (2026-12-04), ports-m1m5-1206: the eye switch or its modes and the lens memory row are
+    # an earlier change (2026-12-04), an earlier change: the eye switch or its modes and the lens memory row are
     # the menu layers' (eye options, zoom.memory), not the model table
-    # (no RS30 eye layer mutants: both RS30 lines take the base profile's stock on/off switch since rs30-live-1207, no
+    # (no RS30 eye layer mutants: both RS30 lines take the base profile's stock on/off switch since an earlier change, no
     # line layer names the eye row any more; the snapshots hold choice eye [off, on] on every RS30)
     ('eye/lens layer: the RS30 Flagships without the lens memory', 'vendors/xgimi/lines/rs30-flagship/rs30-flagship.menu.json',
      '{"header": "smart", "rows": ["keystone.wall_color", "zoom.memory"]}', '{"header": "smart", "rows": ["keystone.wall_color"]}'),
@@ -423,10 +432,25 @@ MUTANTS = [
      'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/ColorSequences.java',
      'return !dvShown(hdrType) && (on || contains(AUTO_SWITCH_MODES, pictureMode));',
      'return !dvShown(hdrType);'),
-    ('auto mode switch hidden while on in another mode',
-     'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/ColorSequences.java',
+    ('auto mode switch hidden while on in another mode', COLSEQ,
      'return !dvShown(hdrType) && (on || contains(AUTO_SWITCH_MODES, pictureMode));',
      'return !dvShown(hdrType) && contains(AUTO_SWITCH_MODES, pictureMode);'),
+    # after a reset (TITAN Noir Max beta25): the HDR screen metadata again, a colour page in game mode through its setters
+    ('HDR screen metadata not sent again after a reset', COLSEQ,
+     '        h.screenSet(now[0], now[1]);\n        return true;', '        return true;'),
+    ('HDR screen metadata sent again with a gain out of range', COLSEQ,
+     '        if (now == null || !gain(now[0]) || !contains(HDR_SIZES, now[1])) return false;\n        h.screenSet(now[0], now[1]);',
+     '        if (now == null || !contains(HDR_SIZES, now[1])) return false;\n        h.screenSet(now[0], now[1]);'),
+    ('2-point reset in game mode sends an out of range value', COLSEQ,
+     '                if (!inRange(v)) continue;\n                h.wb2Set(i, v);', '                h.wb2Set(i, v);'),
+    ('2-point reset in game mode sends nothing', COLSEQ, '                h.wb2Set(i, v);\n', ''),
+    ('11-point reset in game mode sends nothing', COLSEQ, '                h.wbPointSet(level, p[0], p[1], p[2]);\n', ''),
+    ('11-point reset in game mode sends a level out of range', COLSEQ,
+     '                if (p == null || p.length < 3 || !inRange(p[0]) || !inRange(p[1]) || !inRange(p[2])) continue;',
+     '                if (p == null || p.length < 3) continue;'),
+    ('colour correction reset in game mode sends nothing', COLSEQ, '                h.hsySet(type, b);\n', ''),
+    ('colour correction reset in game mode sends a byte out of range', COLSEQ,
+     '                for (byte x : b) ok &= inRange(x);\n', ''),
 ]
 
 LAYER = r'''set -u
@@ -523,7 +547,7 @@ def red_lines(log, n=2):
 
 def suite(baseline=False):
     """One run of the suite on the scratch tree G: 0 green, else the step that went red (1 the X50 compile, 2
-    X50FeaturesTest, 3 check_aidl_hal, 4 / 5 a menu snapshot invalid / changed, 6 ProPictureTest, 7 ColorTest, 8 the
+    Mt9681FeaturesTest, 3 check_aidl_hal, 4 / 5 a menu snapshot invalid / changed, 6 ProPictureTest, 7 ColorTest, 8 the
     menu view). The unmutated run (BASELINE) runs every step and keeps its compiles; a mutant's run stops at its first
     red step (the verdict is any red step) and reruns only the steps whose inputs it changed: the X50 compile when a
     file of the compile list changed, the menu compile when a lumen-menu source changed, a model's snapshot when its
@@ -615,7 +639,7 @@ def suite(baseline=False):
                 sys.stderr.write("".join(open(os.path.join(o, "javac.log")).readlines()[:3]))
                 return 1
         java = [os.path.join(JH, "bin", "java"), "-Dlumen.gsi=" + view, "-cp", cls]
-        for code, test, args, log in ((2, "X50FeaturesTest", [v, "."], "t.log"), (6, "ProPictureTest", [], "p.log"),
+        for code, test, args, log in ((2, "Mt9681FeaturesTest", [v, "."], "t.log"), (6, "ProPictureTest", [], "p.log"),
                                       (7, "ColorTest", [v], "c.log")):
             if rc != 0:
                 break

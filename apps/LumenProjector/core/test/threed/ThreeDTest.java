@@ -160,7 +160,7 @@ public final class ThreeDTest {
         String tile = read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/QpdTile.java"));
         check(tile.contains("CharSequence title = state != null && state.length() > 0 ? state : this.title;"),
                 "the small tile label: the 3D mode, else its title");
-        String rules = read(g.resolve("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java"));
+        String rules = read(g.resolve("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java"));
         check(rules.contains("ThreeDMode m3d = ThreeDMode.read(in.fmt3d, in.is3dTo2d);")
                 && rules.contains("if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);"), "Z9X reads 192 / 193");
         String rows = read(g.resolve("vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java"));
@@ -182,8 +182,8 @@ public final class ThreeDTest {
                 && "sound".equals(MenuRequest.place("org.lumen.projector.action.SHOW_PANEL", "sound")), "SHOW_PANEL as before");
         check(MenuRequest.ours(MenuRequest.QUICK_3D) && !MenuRequest.ours("org.lumen.projector.action.SHOW_PANEL")
                 && !MenuRequest.ours(null), "ours");
-        // the other stock custom-key functions (titan-user-1128): picture pro = the professional settings page (stock
-        // image/mode_setting, qmenu-fix-1130), brightness = the light bar, game mode = the game section, game menu =
+        // the other stock custom-key functions: picture pro = the professional settings page (stock
+        // image/mode_setting), brightness = the light bar, game mode = the game section, game menu =
         // GameMenu.onRequest, iris (1009) = the iris row; each a key place, all answered
         check(MenuRequest.key(MenuRequest.PRO_PAGE).equals(MenuRequest.place(MenuRequest.PICTURE_PRO, "sound"))
                 && !MenuRequest.unkey(MenuRequest.place(MenuRequest.PICTURE_PRO, null)).startsWith(MenuRequest.PAGE)

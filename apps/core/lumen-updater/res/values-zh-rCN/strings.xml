@@ -11,7 +11,9 @@
     <string name="row_auto">自动更新</string>
     <string name="auto_notify">仅通知我</string>
     <string name="auto_download">自动下载</string>
+    <string name="auto_install">自动安装</string>
     <string name="auto_hint">未经您同意，绝不会安装更新。</string>
+    <string name="auto_hint_install">仅在投影仪空闲时安装，播放影片、音乐或使用 HDMI 信号源时绝不安装。新版本在下次重启时启动。</string>
     <string name="row_beta">Beta 版更新</string>
     <string name="beta_on">开启</string>
     <string name="beta_hint">Beta 版更早推出，但测试较少。关闭后，当前版本会保留，直到有更新的正式版发布。</string>
@@ -111,6 +113,7 @@
     <string name="ch_updates">系统更新</string>
     <string name="n_available_body">打开即可下载并安装。</string>
     <string name="n_ready_title">重启以完成更新</string>
+    <string name="n_auto_title">正在自动安装 Lumen OS %1$s</string>
     <string name="blk_recovery">这台投影仪还不能通过网络安装更新:尚未完成一次性设置。请在电脑上用 lumen-install 更新。</string>
     <string name="blk_power">请连接电源适配器:更新需要几分钟。</string>
     <string name="consent_title_recovery">要安装更新吗?</string>

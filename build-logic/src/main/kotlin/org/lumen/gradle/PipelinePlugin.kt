@@ -84,7 +84,7 @@ class PipelinePlugin : Plugin<Project> {
         val allGuards = p.tasks.register("guards") {
             group = GROUP
             description = "the tree guards (one projector, theme, registry, the CI's suite picking, dead paths, updater " +
-                "targets, model names); " +
+                "targets, model names, network addresses, camera and microphone permissions); " +
                 "part of check"
             guards.forEach { dependsOn(it) }
             dependsOn(targets)
@@ -95,6 +95,12 @@ class PipelinePlugin : Plugin<Project> {
             // no model name in a name of a shared thing, the rest only in the shrink-only ledger (kt rename guard,
             // tools/rename/README.md "The guard")
             if (p.findProject(":kt") != null) dependsOn(":kt:guardModelNames")
+            // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
+            // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardNetEndpoints")
+            // no Lumen app asks for a camera or a microphone without a reviewed row (kt sensor-perms check,
+            // tools/privacy/sensor_permissions.tsv)
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardSensorPermissions")
         }
         p.tasks.named("check").configure { dependsOn(allGuards) }
         // the host-test lane: every module's check, pitest and pitCheck join it (HostTestPlugin, PitestPlugin)
@@ -167,7 +173,7 @@ class PipelinePlugin : Plugin<Project> {
             listOf("python3", "-B", "tools/release/gate.py", "pins") + gm + (if (full) listOf("--full") else emptyList()))
             .configure { this.model.set(model) }
 
-        // release: sign on the Mac, verify, stage a draft; publishing stays behind the owner's approval (PIPELINE.md)
+        // release: sign on the Mac, verify, stage a draft; publishing stays behind approval (PIPELINE.md)
         val kit = prop("kit")
         val stage = listOf("python3", "-B", "tools/gradle/stage_release.py", "--model", "{model}", "--version", version, "--kit", kit)
         task(p, "stageRelease", "verify one model's release kit and stage it: -Pmodel= -Pversion= -Pkit=DIR " +
@@ -182,7 +188,7 @@ class PipelinePlugin : Plugin<Project> {
             doFirst { if (!Host.isMac) throw GradleException("signRelease runs on the Mac only (the release keys never leave it)") }
         }
         task(p, "release", "sign the kit (Mac), verify it and stage it as a GitHub DRAFT release: -Pmodel= -Pversion= " +
-            "-Pkit=DIR; publishing needs the owner's approval of the public repository's release environment",
+            "-Pkit=DIR; publishing needs approval of the public repository's release environment",
             stage + "--draft").configure {
             this.model.set(model); needs(this, "version", version); needs(this, "kit", kit)
             dependsOn(sign)
@@ -238,6 +244,8 @@ class PipelinePlugin : Plugin<Project> {
             t.keysDir.set(pr.gradleProperty("lumen.keysDir"))
             t.skipMissingInputs.set(pr.gradleProperty("lumen.skipMissingInputs").map { it == "true" }.orElse(false))
             t.jobs.set(pr.gradleProperty("lumen.jobs").map { it.toInt() }.orElse(1))
+            t.tmdbKeyFile.set(pr.gradleProperty("lumen.tmdbKeyFile"))
+            t.noTmdbKey.set(pr.gradleProperty("lumen.noTmdbKey").map { it == "true" }.orElse(false))
         }
 
         private fun guard(p: Project, guards: MutableList<TaskProvider<LumenTask>>, name: String, script: String, vararg args: String) {
@@ -269,7 +277,7 @@ class AppPlugin : Plugin<Project> {
     override fun apply(p: Project) {
         p.pluginManager.apply(BasePlugin::class.java)
         val gsi = p.rootDir
-        // the folder relative to gsi/ (apps/home, support/apps/LumenInfo); the task takes an app of apps/ by its
+        // the folder relative to the source tree (apps/home, support/apps/LumenInfo); the task takes an app of apps/ by its
         // name below apps/, a developer app by its whole path
         val rel = gsi.toPath().relativize(p.projectDir.toPath()).toString().replace(File.separatorChar, '/')
         val folder = rel.replaceFirst(Regex("^apps/"), "")

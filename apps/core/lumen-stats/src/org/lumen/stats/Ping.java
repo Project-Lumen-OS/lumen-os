@@ -20,14 +20,21 @@ public final class Ping {
     /** Default of the statistics switch (the one place that sets it). */
     public static final boolean DEFAULT_ON = true;
     /**
-     * Tried in order until one answers 2xx: our server, then its old address behind Cloudflare, which forwards to it
-     * (kept as the second try for one release). Empty = no statistics server in this build: nothing is sent and
-     * every statistics switch is hidden ("never show what does not work").
+     * Tried in order until one answers 2xx: our server (lumen-privacy LumenServers.STATS, a name under lumen-os.net).
+     * Empty = no statistics server in this build: nothing is sent and every statistics switch is hidden ("never show
+     * what does not work").
      */
-    public static final String[] URLS = {"https://stats.lumen-os.net/lumen/v1/ping", "https://prompt.az/lumen/v1/ping"};
+    public static final String[] URLS = {org.lumen.privacy.LumenServers.STATS + "ping"};
     /** A failed send is tried again at the next trigger, but not sooner than this. */
     public static final long RETRY_MS = 5 * 60 * 1000L;
-    public static final int VERSION = 3;
+    /** 4: "unit" (lumen-privacy UnitId: 16 bits of scrypt of the serial) instead of the serial, and "event". */
+    public static final int VERSION = 4;
+    /**
+     * The two pings of the Lumen OS Live way (2026-12-15), each sent once and only while the statistics switch is
+     * on: the Live app on the XGIMI system when the user starts Lumen OS Live (before the restart into it), and Lumen
+     * OS Live when the user restarts after the permanent install was written. Nothing else is sent from a trial.
+     */
+    public static final String EVENT_LIVE_PREPARE = "live_prepare", EVENT_LIVE_INSTALL = "live_install";
 
     private static final Pattern PRERELEASE = Pattern.compile("-(beta|rc)[0-9]*$");
     private static final Pattern XYZ = Pattern.compile("([0-9]{1,3})\\.([0-9]{1,2})\\.([0-9]{1,2})(?:-(?:beta|rc)([0-9]{1,2}))?$");
@@ -35,11 +42,18 @@ public final class Ping {
     public static boolean configured() { return URLS.length > 0; }
 
     /**
-     * May statistics be sent at all: a server is configured, the switch is on, the first-run setup is finished and
-     * the host holds nothing back (the updater: the one-time notice after an update is due).
+     * May the daily ping be sent at all: a server is configured, the switch is on, the first-run setup is finished,
+     * the host holds nothing back (the updater: the one-time notice after an update is due), this is no Lumen OS Live
+     * trial (Live sends only its two event pings) and the switch "No contact with Lumen servers" is off.
      */
-    public static boolean allowed(boolean configured, boolean on, boolean setupDone, boolean hold) {
-        return configured && on && setupDone && !hold;
+    public static boolean allowed(boolean configured, boolean on, boolean setupDone, boolean hold, boolean trial,
+            boolean noContact) {
+        return configured && on && setupDone && !hold && !trial && !noContact;
+    }
+
+    /** May an event ping of the Live way be sent: a server, the switch of that screen on, no-contact off. */
+    public static boolean eventAllowed(boolean configured, boolean on, boolean noContact, String event) {
+        return configured && on && !noContact && (EVENT_LIVE_PREPARE.equals(event) || EVENT_LIVE_INSTALL.equals(event));
     }
 
     /**
@@ -84,14 +98,19 @@ public final class Ping {
         return new String[] {"", "0", ""};
     }
 
-    /** The JSON body, written by hand (no org.json: the host test runs it on a plain JVM). */
-    public static String body(String id, String serial, String model, String xgimiModel, String version,
-            int versionCode, String build, boolean trial, String prevVersion, int prevVersionCode, String method) {
-        return "{\"v\":" + VERSION + ",\"id\":" + str(id) + ",\"serial\":" + str(serial) + ",\"model\":"
-                + str(model) + ",\"xgimi_model\":" + str(xgimiModel) + ",\"version\":" + str(version)
+    /**
+     * The JSON body, written by hand (no org.json: the host test runs it on a plain JVM). unit: UnitId.of(serial),
+     * never the serial (a value of another shape is sent as ""); event: "" for the daily ping, else EVENT_*.
+     */
+    public static String body(String id, String unit, String model, String xgimiModel, String version,
+            int versionCode, String build, boolean trial, String prevVersion, int prevVersionCode, String method,
+            String event) {
+        return "{\"v\":" + VERSION + ",\"id\":" + str(id) + ",\"unit\":" + str(org.lumen.privacy.UnitId.valid(unit) ? unit : "")
+                + ",\"model\":" + str(model) + ",\"xgimi_model\":" + str(xgimiModel) + ",\"version\":" + str(version)
                 + ",\"version_code\":" + versionCode + ",\"build\":" + str(build) + ",\"channel\":"
                 + str(channel(version)) + ",\"trial\":" + trial + ",\"prev_version\":" + str(prevVersion)
-                + ",\"prev_version_code\":" + prevVersionCode + ",\"method\":" + str(method) + "}";
+                + ",\"prev_version_code\":" + prevVersionCode + ",\"method\":" + str(method) + ",\"event\":"
+                + str(event) + "}";
     }
 
     static String str(String s) {

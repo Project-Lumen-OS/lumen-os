@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">복사 취소</string>
     <string name="lumen_m_inputs_undo_ask">각 입력이 복사 전의 %1$s(%2$s) 설정으로 돌아갑니다. 계속할까요?</string>
     <string name="lumen_m_inputs_undone">이전 설정으로 돌아왔습니다.</string>
+    <string name="lumen_m_inputs_game">게임에 복사</string>
+    <string name="lumen_m_inputs_game_ask">%1$s(%2$s) 설정이 이 신호 유형의 모든 입력의 게임 화면 모드에 적용됩니다. 각 입력은 다음에 게임 모드가 실행될 때 설정을 받습니다. 입력 지연을 늘리는 설정과 다이내믹 블랙은 게임 모드 그대로 유지됩니다. 계속할까요?</string>
+    <string name="lumen_m_inputs_game_done">저장했습니다. 다음에 게임 모드가 실행될 때 게임이 이 설정을 받습니다.</string>
 </resources>

@@ -1,0 +1,10 @@
+# Waveform (apps/modules/waveform): the module's own rows on the Picture page (grammar: apps/core/lumen-module-api
+# ModuleRows). Waveform switches the card (a Lumen addition: off by default; the user may put it on the quick menu or a
+# favourite key); Core binds the module's run service while it is on and Android is awake. Waveform view: the luma
+# waveform or the RGB parade.
+row	picture	waveform	toggle	waveform_row
+default	waveform	off
+pin	waveform	quick	keys
+run	waveform
+row	picture	waveform_view	choice	waveform_view_row	luma=waveform_luma	parade=waveform_parade
+default	waveform_view	luma

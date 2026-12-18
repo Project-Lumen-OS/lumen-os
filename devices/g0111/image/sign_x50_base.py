@@ -10,7 +10,7 @@ moves the platform set to the g0111 platform key, so the X50 apps (built with th
 g0111) are platform apps of the X50 image and a Z9X-signed app is not.
 
   sign_x50_base.py import [TAR]   the APKs, APEXes and mac_permissions files of the Z9X 1.0.9 signed system tar
-                                  (default: gsi/build/lumen_v1-1.0.9/system_tv_lumen_v1_public_nogms_signed.tar, pinned
+                                  (default: build/lumen_v1-1.0.9/system_tv_lumen_v1_public_nogms_signed.tar, pinned
                                   sha256 below) -> build/g0111/base_platform; each file must equal the one in the
                                   pinned base image on the build host (sha256 listing of the mounted image)
   sign_x50_base.py apex-prepare   the APEXes whose payload holds an APK on the Z9X platform certificate
@@ -66,7 +66,7 @@ if C not in FAMILY:
 TAR_DEFAULT = os.path.join(os.path.dirname(G), "gsi", "build", "lumen_v1-1.0.9",
                            "system_tv_lumen_v1_public_nogms_signed.tar")
 # the Z9X 1.0.9 signed tar the published image lumen-os-1.0.9-nogms-system.img (base.sha256) was made from
-# (gsi/build/lumen_v1-1.0.9/outputs.sha256)
+# (build/lumen_v1-1.0.9/outputs.sha256)
 TAR_SHA256 = "48099c2b59511c9c63b6290718479c215887fb28b3629392ff0c2ca0bbb12117"
 BASE_REMOTE = "x50-out/base/z9x-1.0.9-anp-system.img"
 APEX_WORK_REMOTE = FAMILY[C]["remote_dir"] + "/apex_sign"   # the model's own work folder on its build host

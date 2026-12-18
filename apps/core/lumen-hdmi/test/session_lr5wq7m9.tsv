@@ -1,4 +1,4 @@
-# A recorded Z9X session (live log of 2026-11-16, lumen-build-tmp z9x-picture-parity/live/boot1): the
+# A recorded Z9X session (live log of 2026-11-16, the working notes z9x-picture-parity/live/boot1): the
 # vendor calls of the projector app's HAL thread with the time the vendor took for each (GM_DISP_HALTV CALLJUDGE
 # in / out using N ms, nested vendor calls left out) and the vendor TV events of type 0 (signal), 1 (hot plug) and 4.
 # ms from the first call. HdmiAudioReplayTest replays it.

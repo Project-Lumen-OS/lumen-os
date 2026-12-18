@@ -47,11 +47,33 @@ final class KeyScreen {
     private int target = -1;
     private List<KeyApp> apps = Collections.emptyList();
     private List<KeyRow> rows;
+    /** The action the next captured key gets at once (the Lumen Store's "To a remote key"), null for the app list. */
+    private String preset;
 
     KeyScreen(Env env, int pickCode) {
+        this(env, pickCode, null);
+    }
+
+    /**
+     * {@code assign}: a projector action of this model (a Store module's row, do:mod:PACKAGE/ID) that the next key the
+     * user presses runs, the screen waiting for it at once (the Store's "To a remote key", lumen-menu
+     * MenuRequest.PIN_KEYS); an action this model does not offer is ignored and the list shows.
+     */
+    KeyScreen(Env env, int pickCode, String assign) {
         this.env = env;
         this.fromKey = KeyRules.bindable(pickCode);
-        if (fromKey) pick(pickCode); else rows = listRows();
+        if (fromKey) {
+            pick(pickCode);
+            return;
+        }
+        rows = listRows();
+        if (assign == null) return;
+        for (KeyApp offered : env.actions()) {
+            if (!offered.pkg.equals(assign)) continue;
+            preset = assign;
+            mode = KeyScreenMode.CAPTURE;                       // KeyBindActivity.onResume starts the capture
+            return;
+        }
     }
 
     KeyScreenMode mode() {
@@ -101,12 +123,22 @@ final class KeyScreen {
         }
     }
 
-    /** Any key while waiting: Back leaves, a key the user may change opens its app list, any other says so. */
+    /**
+     * Any key while waiting: Back leaves, a key the user may change opens its app list (or, waiting for the Store's
+     * action, gets that action at once and the list shows it saved), any other says so.
+     */
     void onCaptured(int code) {
         if (mode != KeyScreenMode.CAPTURE) return;
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) {
             env.capture(false);
+            preset = null;
             showList(0);
+        } else if (KeyRules.bindable(code) && preset != null) {
+            env.capture(false);
+            env.bind(code, preset);
+            preset = null;
+            note = KeyNote.SAVED;
+            showList(code);
         } else if (KeyRules.bindable(code)) {
             env.capture(false);
             pick(code);

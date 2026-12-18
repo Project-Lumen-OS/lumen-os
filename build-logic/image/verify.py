@@ -845,18 +845,6 @@ class Verify:
             if want not in have:
                 self.bad.append(msg + want)
 
-    def op_line_bad(self, msg, *rels):
-        """no line of the RELs sets an OTA, network adb or test-adb prop (the trial rule); the neutral OTA boot gate
-        ro.lumen.ota.gate=0 (stock update_verifier behaviour, no updater) is no OTA prop"""
-        for rel in rels:
-            for ln in self.lines_of(rel) or []:
-                k = ln.split("=", 1)[0]
-                if ln == "ro.lumen.ota.gate=0":
-                    continue
-                if k.startswith("ro.lumen.ota.") or k in ("ro.lumen.ota.manifest_url", "persist.adb.tcp.port", "service.adb.tcp.port") \
-                        or ln in ("ro.adb.secure=0",) or ln.startswith("persist.sys.usb.config=") and "adb" in ln:
-                    self.bad.append(msg + ln)
-
     def op_adb_public(self, prop, sysprop):
         props, sysprops = self.props(prop, "first"), self.props(sysprop, "first")
         for k in ("service.adb.tcp.port", "persist.adb.tcp.port"):
@@ -1583,6 +1571,31 @@ class Verify:
                         except OSError:
                             pass
         self.chk(label, not hit)
+
+    def op_prop_files_none(self, label, namerx, keyrx):
+        """no file below the system root whose name fullmatches NAMERX (a prop file) sets a key that fullmatches KEYRX"""
+        hit = []
+        for d, _, files in os.walk(self.v["sys"]):
+            for f in files:
+                p = os.path.join(d, f)
+                if not re.fullmatch(namerx, f) or os.path.islink(p) or not os.path.isfile(p):
+                    continue
+                for ln in open(p, encoding="utf-8", errors="replace"):
+                    s = ln.strip()
+                    if "=" in s and not s.startswith("#") and re.fullmatch(keyrx, s.split("=", 1)[0].strip()):
+                        hit.append("%s: %s" % (os.path.relpath(p, self.v["sys"]), s))
+        for h in hit:
+            print("     " + h)
+        self.chk(label, not hit)
+
+    def op_no_app_dir(self, label, depth, table, own, *sources):
+        """no_dir of every APK name of the IN file TABLE (APK name<TAB>source folder, apps/app_dirs.tsv) whose source
+        is one of SOURCES, OWN aside"""
+        names = sorted({c[0] for c in (ln.rstrip("\n").split("\t") for ln in open(self.inp(table), encoding="utf-8")
+                                       if not ln.startswith("#")) if len(c) >= 2 and c[1] in sources and c[0] != own})
+        if not names:
+            self.die("%s names no app of %s" % (table, " ".join(sources)))
+        self.op_no_dir(label, depth, *names)
 
     def op_no_dir(self, label, depth, *names):
         """no folder named NAME within DEPTH levels below the system root (find -maxdepth DEPTH -type d)"""

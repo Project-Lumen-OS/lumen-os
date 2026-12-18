@@ -8,7 +8,8 @@ ro.lumen.device=goat_elegant
 # check that): in a trial run the blobs reader takes the codec and audio files from the stock slot only on one of them
 ro.lumen.models=G0130 G0148 G0118
 # adb without the key prompt (the HB vendor build.prop already has ro.adb.secure=0; kept here so the image does not
-# depend on it) and adb on TCP 5555 as stock runs it (getprop.txt service.adb.tcp.port=5555)
+# depend on it) and adb on TCP 5555 as stock runs it (getprop.txt service.adb.tcp.port=5555); test builds only: a
+# release drops both (props.tsv), network adb there is the Network debugging switch
 ro.adb.secure=0
 service.adb.tcp.port=5555
 # GPU driver name: the vendor ships only /vendor/lib/egl/libGLES_mali.so and sets no ro.hardware.egl; Android 14

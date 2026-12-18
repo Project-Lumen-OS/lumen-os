@@ -26,7 +26,7 @@ import java.util.Map;
 
 /**
  * "Send a problem report", the same screen on every projector (All settings > General > Send a problem report), in
- * the shared two-pane page (lumen-ui TwoPane, owner pick A 2026-11-26): on the left where the user is, what a report
+ * the shared two-pane page (lumen-ui TwoPane, pick A 2026-11-26): on the left where the user is, what a report
  * does and the last report's code, on the right the actions. Which screen, which actions and where the focus starts
  * is {@link ReportView} (focus starts on Send report). It follows the shared light / dark theme live (ThemeFade). The
  * job lives in the process, so HOME during a report does not lose the code.
@@ -180,8 +180,6 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
                 guideStart(crumb);
                 row(ReportView.Action.SEND, R.drawable.lumen_report_ic_send, R.string.lumen_report_send,
                         R.string.lumen_report_send_sub);
-                row(ReportView.Action.AUTO, R.drawable.lumen_report_ic_refresh, R.string.lumen_report_auto,
-                        R.string.lumen_report_auto_sub).withSwitch(ReportPrefs.autoOn(this));
                 row(ReportView.Action.DETAILS, R.drawable.lumen_report_ic_shield_check, R.string.lumen_report_what,
                         R.string.lumen_report_what_sub).withChevron(icon(R.drawable.lumen_report_ic_chevron));
                 row(ReportView.Action.CLOSE, R.drawable.lumen_report_ic_close, R.string.lumen_report_close, 0);
@@ -228,11 +226,6 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
             case SEND:
             case RETRY:
                 job.start(this);
-                break;
-            case AUTO:
-                boolean on = !ReportPrefs.autoOn(this);
-                ReportPrefs.setAutoOn(this, on);
-                r.setOn(on);
                 break;
             case DETAILS:
                 details = true;
@@ -286,6 +279,7 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
             case RATE_LIMITED: return R.string.lumen_report_err_rate;
             case REJECTED: return R.string.lumen_report_err_rejected;
             case COLLECT: return R.string.lumen_report_err_collect;
+            case NO_CONTACT: return R.string.lumen_report_err_no_contact;
             case SERVER:
             default: return R.string.lumen_report_err_server;
         }

@@ -6,7 +6,7 @@
 # probes with back-off, never the framework's 100 ms loop, the trial notice condition. The greps pin the wiring.
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-menu/test/<suite>)
-G=$(cd "$T/../../../../.." && pwd)                 # gsi/
+G=$(cd "$T/../../../../.." && pwd)                 # the source tree
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
 python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
@@ -22,16 +22,16 @@ SRC="$HERE/src/org/lumen/projector"
   "$T/AudioPortRulesProbe.java" "$T/EqWriteProbe.java" "$T/WakeReapplyProbe.java" "$T/SoundStateTest.java" "$T/RepaintGateTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.SoundStateTest
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.RepaintGateTest
-QPC="$SRC/panel/Z9xMenuRules.java"            # the Z9X rules of the shared menu (1.0.10 QuickPanelController rules)
+QPC="$SRC/panel/HidlMenuRules.java"            # the Z9X rules of the shared menu (1.0.10 QuickPanelController rules)
 EQP="$SRC/panel/Z9xMenuPages.java"
-ZF="$SRC/panel/Z9xSoundRows.java"                # the sound section of the Z9X adapter (Z9xFeatures)
+ZF="$SRC/panel/Z9xSoundRows.java"                # the sound section of the Z9X adapter (HidlFeatures)
 AP="$SRC/audio/AudioPorts.java"
 bad=0
 fail() { echo "FAIL $1"; bad=1; }
 has() { grep -qF -- "$2" "$1" || fail "$3"; }
 # ---- the Sound page reads SoundState (stock mapping), not the old path-gated SoundProfiles.fromState
 has "$QPC" 'int row = SoundState.enhancementRow(in.soundProcess, in.dtsOn);' "Sound enhancement row not from SoundState.enhancementRow"
-grep -q 'SoundProfiles.fromState(' "$QPC" "$ZF" "$SRC/panel/Z9xFeatures.java" && fail "the menu still maps DTS to Harman before the path is reported"
+grep -q 'SoundProfiles.fromState(' "$QPC" "$ZF" "$SRC/panel/HidlFeatures.java" && fail "the menu still maps DTS to Harman before the path is reported"
 has "$EQP" 'boolean amp = ok && SoundState.eqUsable(in.soundProcess, in.dtsOn);' "equalizer not from SoundState"
 has "$EQP" 'boolean dts = ok && SoundState.dtsStored(in.soundProcess, in.dtsOn);' "equalizer DTS value not from SoundState"
 has "$QPC" 'boolean dtsStored = SoundState.dtsStored(in.soundProcess, in.dtsOn);' "equalizer entry DTS value not from SoundState"
@@ -120,7 +120,7 @@ has "$P6EQ" 'for (long d : WakeReapply.screenOn(false)) Hal.runDelayed((g, g2) -
 has "$P6EQ" 'if (WakeReapply.retry(apply(app, g, false, "screen on" + (attempt > 0 ? " (retry, the HAL refused)" : "")), attempt))' "Play 6 EQ retry not from WakeReapply"
 grep -qxF 'src/org/lumen/projector/audio/WakeReapply.java' "$G/devices/g0058/app/LumenProjector.gmpf" || fail "the Play 6 recipe lacks WakeReapply"
 # ---- HB: the audio ports part of the core stays out of the HB app (its feature audio-ports, core.features)
-HB="$G/devices/g0130/app/LumenProjector.layers"
+HB=$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.layers)   # the line recipe of the model
 F="$G/apps/LumenProjector/core.features"
 for p in src/org/lumen/projector/audio/AudioPorts.java src/org/lumen/projector/audio/AudioPortRules.java \
          'res/values*/strings_trial.xml'; do

@@ -5,12 +5,12 @@
   the same key signs (the certificate is an asset of this app); no sideload, no USB, no other source. A platform-signed
   priv-app in every image (/system/priv-app/LumenStore): INSTALL_PACKAGES and DELETE_PACKAGES are privileged, so the
   image carries privapp-permissions-store.xml (generated from this manifest: check_privapp.py gen); the rest comes by
-  the platform signature. The package name of the earlier private store app is kept, so a copy of it updates in place.
+  the platform signature. The package name of the earlier Store app is kept, so a copy of it updates in place.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.store"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 
@@ -27,13 +27,14 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- the daily check after a restart -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- "is something playing" before an automatic update (signature|privileged: the platform signature) -->
-    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
     <!-- Lumen Core (apps/core/lumen-core): the unit's model, Lumen version and serial hash (signature) -->
     <uses-permission android:name="org.lumen.permission.CORE" />
     <!-- a Lumen Core update staged for the next restart: the projector app restarts instead of sleeping at the next
          turn-off where it has that path (its OtaStateReceiver, signature; Engine.staged) -->
     <uses-permission android:name="org.lumen.projector.permission.OTA_STATE" />
+    <!-- the projector app's menu request (signature, the platform key): a module's page opens its row's menu page and
+         pins its row to the quick menu or a remote key (Opener); without it the broadcast is dropped -->
+    <uses-permission android:name="org.lumen.projector.permission.SHOW_PANEL" />
 
     <application
         android:label="@string/store_title"
@@ -70,5 +71,16 @@
             android:name=".UpdateJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- an entitlement for this unit (EntitleReceiver): kept only when the Lumen module key signed it for this unit;
+             taken only from a sender holding INSTALL_PACKAGES (the shell, the image's privileged apps) -->
+        <receiver
+            android:name=".EntitleReceiver"
+            android:exported="true"
+            android:permission="android.permission.INSTALL_PACKAGES">
+            <intent-filter>
+                <action android:name="org.lumen.store.action.ENTITLE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

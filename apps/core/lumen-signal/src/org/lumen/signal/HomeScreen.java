@@ -18,15 +18,25 @@ import java.util.List;
 final class HomeScreen {
     private HomeScreen() {}
 
-    @SuppressWarnings("deprecation")
     static boolean inFront(Context c) {
-        if (c == null) return false;
+        ComponentName top = top(c);
+        if (top == null) return false;
         try {
-            List<ActivityManager.RunningTaskInfo> t = c.getSystemService(ActivityManager.class).getRunningTasks(1);
-            ComponentName top = t == null || t.isEmpty() ? null : t.get(0).topActivity;
-            return top != null && top.equals(home(c));
+            return top.equals(home(c));
         } catch (Throwable e) {
             return false;
+        }
+    }
+
+    /** The activity in front (the task list's top), null when the list cannot be read or is empty. */
+    @SuppressWarnings("deprecation")
+    static ComponentName top(Context c) {
+        if (c == null) return null;
+        try {
+            List<ActivityManager.RunningTaskInfo> t = c.getSystemService(ActivityManager.class).getRunningTasks(1);
+            return t == null || t.isEmpty() ? null : t.get(0).topActivity;
+        } catch (Throwable e) {
+            return null;
         }
     }
 

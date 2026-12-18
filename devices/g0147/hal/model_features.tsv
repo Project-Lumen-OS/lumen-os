@@ -1,0 +1,5 @@
+# The Z6X Pro G0147 model row of the HB line feature table (AidlFeatures.MODEL_SENSITIVE of aidl-gmpf hal/AidlFeatures;
+# the line recipe ships this file as assets/lumen_hal/model_features.tsv). model<TAB>features off (AidlFeatures.F names)
+# mengqinpro (official v3.2.1): support_brightness_boost=0 in feature.xml, no picture_anti_rbe node; its own colour
+# temperature list (16 Movie, 17 Balance) and user picture modes are rows of picture_modes.tsv
+G0147	BOOST ANTI_RBE

@@ -7,7 +7,7 @@ package org.lumen.tvinput;
  *
  * <p>AOSP 14 DeviceSelectActionFromTv (deviceSelect) sends {@code <Set Stream Path>} in start() and, when the TV or
  * the device is below CEC 2.0, once more in selectDevice() after the device reported power on: one call, two frames
- * (evleo790 LR-5MVYWT: one "deviceSelect(11) -> 0", vendor sends 18:23:35.548 and 18:23:36.836 to the Yandex Module
+ * (a tester's report: one "deviceSelect(11) -> 0", vendor sends 18:23:35.548 and 18:23:36.836 to the Yandex Module
  * on 2.0.0.0, CEC 1.4). RoutingControlAction (portSelect) sends {@code <Routing Change>} and after its 1 s wait ONE
  * {@code <Set Stream Path>}, and nothing at all when the port is the active one already; stock XRMService
  * SignalService routes with portSelect only. So a device that is on and sits directly on the port gets portSelect;

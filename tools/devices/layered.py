@@ -30,7 +30,7 @@ through lines() and put(), and every other reader uses them or this command line
     python3 layered.py --resolve ROOT NAME     the registry folder NAME means in the tree ROOT: NAME itself, or the model
                                                code devices/ALIASES.tsv gives an old registry name (horse_popular)
 
-An include is a path relative to the tree (gsi/); in a flat folder of staged inputs (<remote_dir>/in on the build host)
+An include is a path relative to the tree (the source tree); in a flat folder of staged inputs (<remote_dir>/in on the build host)
 it is the file of the same name next to FILE.
 
 Family files live in the vendor layer, one folder per family named by its axis:
@@ -514,6 +514,21 @@ def members(root, family):
         conf = os.path.join(root, "devices", c, "device.conf")
         if exists(conf) and any(os.path.relpath(f, root).startswith(want) for f in files(conf)[1:]):
             out.append(c)
+    return out
+
+
+def added_codes(root):
+    """{model code: codename} of the image descriptors that derive addcodes: their compose puts the model's own code
+    (var.ADD_CODE) on the model lists of the shared image scripts (the sub_file rows of their recipe), so the script
+    files themselves and every other image stay as they are. Tests of those lists read the codes from here."""
+    out = {}
+    for c in sorted(os.listdir(os.path.join(root, "devices"))):
+        p = os.path.join(root, "devices", c, "build.conf")
+        if not exists(p):
+            continue
+        e = effective(p)
+        if any(w.startswith("addcodes:") for w in e.get("derive", "").split()) and e.get("var.ADD_CODE"):
+            out[e["var.ADD_CODE"]] = c
     return out
 
 

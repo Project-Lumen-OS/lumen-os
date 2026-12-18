@@ -40,6 +40,8 @@ module    lumen-files-access
 # Settings > About: model code, XGIMI firmware, Back to the XGIMI system (apps/core/lumen-about, its QR code lumen-qr)
 module    lumen-qr
 module    lumen-about
+# the one request that follows a redirect by hand and asks the switch before every hop (the About catalog; apps/core/lumen-download)
+module    lumen-download
 # Parental controls page of the menu: the state of Lumen Home through its provider (apps/core/lumen-parental)
 module    lumen-parental
 # the remote pairing of every Lumen projector (apps/core/lumen-remote README: remote table, RemotePairing, prompt)
@@ -61,6 +63,8 @@ module    lumen-menu
 module    lumen-cec
 file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv
 module    lumen-stats
+# what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
+module    lumen-privacy
 # the shared media route rules (apps/core/lumen-audio: MediaPath, ArcAside)
 module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)

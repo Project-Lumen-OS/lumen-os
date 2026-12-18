@@ -62,6 +62,9 @@ audio_policy_configuration.xml
 out/
 build/
 **/build/
+# tools/build is the one image build's source (build.py, prebuilt.py, ...), no build output: the self-build and the
+# release gate (tools/sign/check_image.py imports prebuilt.py) run it from a clone
+!tools/build/
 # the javac system image apps/build_apk.sh makes once per JDK
 apps/sdk/system-modules-*/
 apps/out/

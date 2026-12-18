@@ -146,9 +146,9 @@ public final class CecRowsTest {
     /**
      * Stock (newsettings SignalRepository of dianapro, dianamax, athena35ultramax; XgimiService GimiCommonService):
      * the switch shows TV 53 only (isDeviceAutoStart) and nothing writes the framework halves outside the two setters,
-     * not at a start either. Slava's X50 (2026-11-26 13:52) showed TV 53 on with both framework halves 0: the same state
+     * not at a start either. a tester's X50 (2026-11-26 13:52) showed TV 53 on with both framework halves 0: the same state
      * a stock unit has out of the box. The old start sync rewrote tv_send_standby_on_sleep to 1 at every start, after
-     * the owner's one-time stock 0 (cec_defaults.tsv stock_again).
+     * the maintainer's one-time stock 0 (cec_defaults.tsv stock_again).
      */
     static void stockReadNoStartWrite() {
         Fake f = new Fake();
@@ -213,7 +213,7 @@ public final class CecRowsTest {
 
     static void profiles(File gsi) throws Exception {
         for (String c : DEVICES) {
-            MenuProfile p = X50FeaturesTest.profile(gsi, c);
+            MenuProfile p = Mt9681FeaturesTest.profile(gsi, c);
             ok(c + ": settings.cec listed", p.has(FeatureId.SETTINGS_CEC));
             String recipe = Check.recipe(gsi, c, "LumenProjector");
             ok(c + ": the recipe has the lumen-cec module", recipe.contains("\nmodule    lumen-cec\n"));

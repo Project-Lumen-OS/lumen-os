@@ -68,8 +68,8 @@ final class X50Power implements PowerMenu.Power {
             case SLEEP:
                 Standby.press("remote power key", null);
                 return;
-            case POWER_OFF:
-                if (sMenu == null || !sMenu.powerOffNow("remote power key again")) Log.i(App.TAG, "remote power key: menu gone");
+            case MENU_SLEEP:
+                if (sMenu == null || !sMenu.sleepNow("remote power key again")) Log.i(App.TAG, "remote power key: menu gone");
                 return;
             case RELIGHT:
                 Log.i(App.TAG, "remote power key: the light back (turn off screen ends)");

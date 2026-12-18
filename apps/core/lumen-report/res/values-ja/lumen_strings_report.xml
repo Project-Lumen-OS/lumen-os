@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">%2$s 中 %1$s 送信済み</string>
     <string name="lumen_report_code">レポートコード</string>
     <string name="lumen_report_inc_starts">直近 5 回の起動のログ。レポートは最大で約 25 MB です。</string>
+    <string name="lumen_report_err_no_contact">「Lumen サーバーと通信しない」がオンのため、サーバーには何も送信されません。レポートを送るには設定でオフにしてください。</string>
 </resources>

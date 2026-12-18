@@ -12,7 +12,7 @@ import org.lumen.projector.ui.Notify;
 
 /** HDMI colour range, HDMI mode (EDID) and aspect ratio: HDMI on screen only, checked right before the write. */
 final class HbHdmiRows extends HbRows {
-    HbHdmiRows(HbMenuFeatures menu) { super(menu); }
+    HbHdmiRows(AidlMenuFeatures menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {

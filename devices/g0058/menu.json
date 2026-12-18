@@ -3,13 +3,12 @@
   "device": "dragon_healthy",
   "model": "G0058",
   "adapter": "apps/LumenProjector/vendor/xgimi/play6-hidl/src/org/lumen/projector/panel/Play6Features.java",
-  "note": "XGIMI Play 6 (dragon_healthy, G0058): rows of the stock tree settings_tree_product_dayao (release_838_newsettings of v1.7.116), HIDL codes in research/play6/gmpf_codes_play6.tsv, facts in lumen-build-tmp/core-menu/PLAY6_FEATURES.md. No optical zoom, no Boost, no obstacle avoidance or curtain fit, no game menu (stock has only the game mode page), eye protection is one switch (more_eye) and only with the image's NUI reader (the adapter drops eye otherwise). The expert rows of the stock picture modes (noise reduction, white balance, gamma, local contrast, HDR, picture style, R/G/B light) are the device page picture.pro, the equalizer presets the device page sound.eq. Digital zoom and shift is zoom.digital (no optical claim), power saving lamp.eco (a General row as stock), the ambient speaker a device page (lumen-menu v3.1). Screen mirroring (Miracast, apps/LumenMiracast) is a tile as on the Z9X, built only where the receiver found Wi-Fi Direct on this unit (both Play 6 Wi-Fi chips, MediaTek MT7663 and AIC8800, have it in the vendor; the receiver decides at run time). Stock hint pictures: picture mode (with picture.mode), rear projection, game mode.",
+  "note": "XGIMI Play 6 (dragon_healthy, G0058): rows of the stock tree settings_tree_product_dayao (release_838_newsettings of v1.7.116), HIDL codes in research/play6/gmpf_codes_play6.tsv, facts in lumen-work/core-menu/PLAY6_FEATURES.md. No optical zoom, no Boost, no obstacle avoidance or curtain fit, no game menu (stock has only the game mode page), eye protection is one switch (more_eye) and only with the image's NUI reader (the adapter drops eye otherwise). The expert rows of the stock picture modes (noise reduction, white balance, gamma, local contrast, HDR, picture style, R/G/B light) are the device page picture.pro, the equalizer presets the device page sound.eq. Digital zoom and shift is zoom.digital (no optical claim), power saving lamp.eco (a General row as stock), the ambient speaker a device page (lumen-menu v3.1). Screen mirroring (Miracast, apps/LumenMiracast) is a tile as on the Z9X, built only where the receiver found Wi-Fi Direct on this unit (both Play 6 Wi-Fi chips, MediaTek MT7663 and AIC8800, have it in the vendor; the receiver decides at run time). Stock hint pictures: picture mode (with picture.mode), rear projection, game mode.",
   "features": {
     "focus.manual": {"chart": "off"},
     "picture.mode": {"options": ["ai", "movie", "sport", "tv", "custom", "office", "performance"]},
     "picture.color_temp": {"options": ["cool", "standard", "warm", "custom"]},
     "sound.output": {"options": ["auto", "speaker", "arc", "bt", "usb"]},
-    "power.boot_source": {"options": ["home", "hdmi"]},
     "zoom.digital": {},
     "lamp.eco": {},
     "settings.ambient_speaker": {}
@@ -41,12 +40,12 @@
     "picture.custom_delete": "Play6Features has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
     "picture.anti_rbe": "Play6Features has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
     "eye.elder_color": "Play6Features has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
-    "settings.colour_vision": "the G0058 stock tree has no colour vision row (module row, kept off as before): open for the owner",
-    "picture.inputs": "Picture on all inputs stays off on the Play 6: no stock picture database of this model was read, so a per-input copy cannot be proven (copy-inputs-1130 RESULT, owner 2026-11-30)",
+    "settings.colour_vision": "the G0058 stock tree has no colour vision row (module row, kept off as before): open for review",
+    "picture.inputs": "Picture on all inputs stays off on the Play 6: no stock picture database of this model was read, so a per-input copy cannot be proven (copy-inputs-1130 RESULT, 2026-11-30)",
     "picture.inputs.same": "a row of picture.inputs, off with its page",
     "picture.inputs.copy": "a row of picture.inputs, off with its page",
     "picture.inputs.undo": "a row of picture.inputs, off with its page",
-    "game.picture_free": "the Play 6 keeps the stock lock: its game mode IS the Game picture mode (IGmpf2 35(0) makes 666 read 4, Play6MenuGates.gamePicture) and its vendor has no game event Lumen re-sends on (AllmGame.reasserts), so a pick could not be kept or its latency proven (game-free-1201)"
+    "picture.inputs.game": "a row of picture.inputs, off with its page; besides, the stock picture values of this model exist only in Custom (stock dayao tree: brightness, contrast, saturation, sharpness IGmpf 688-695, colour temperature 685, dynamic contrast only while 666 reads 3; research/play6-notes/SETTINGS_PLAN.md picture rows), so its game picture 4 has no user value to copy into"
   },
   "hints": {"game.mode": "game_mode"},
   "keys": {"gear_long": "none"},

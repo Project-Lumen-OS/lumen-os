@@ -12,7 +12,7 @@ import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.hal.HbFeatures;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.ui.Notify;
 
 import java.util.function.Consumer;
@@ -21,7 +21,7 @@ import static org.lumen.projector.utils.HbHalReads.topSpeedGame;
 
 /** Keystone switches, Auto keystone / fit now and the stock keystone restore. */
 final class HbKeystoneRows extends HbRows {
-    HbKeystoneRows(HbMenuFeatures menu) { super(menu); }
+    HbKeystoneRows(AidlMenuFeatures menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
@@ -79,7 +79,7 @@ final class HbKeystoneRows extends HbRows {
         try {
             int mode = g.resetKeystoneStock();
             Log.i(TAG, "restore: 38(0) sent, 84 -> " + mode);
-            if (HbFeatures.on(HbFeatures.F.OPTICAL_ZOOM)) {
+            if (AidlFeatures.on(AidlFeatures.F.OPTICAL_ZOOM)) {
                 try { Log.i(TAG, "restore: 63(5,10) lens home -> " + g.zoomHome()); } catch (Throwable t) { Log.w(TAG, "63: " + t); }
             }
             org.lumen.projector.game.GameProfile.noteKeystoneFullFrame(app, "quick menu restore");

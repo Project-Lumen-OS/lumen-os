@@ -32,7 +32,7 @@ TOKENS = "tools/theme/tokens.json"
 # never gain a raw value. One rule per separately published app, removed when that app moves onto the theme.
 STRICT_EXEMPT = {
     "apps/installer/": "Lumen OS Live: a separate public app (own repo, export apps/installer/public/, its own "
-                            "TvFocus copy); it moves onto the theme with its next Live release (owner 2026-11-29)",
+                            "TvFocus copy); it moves onto the theme with its next Live release (2026-11-29)",
 }
 
 

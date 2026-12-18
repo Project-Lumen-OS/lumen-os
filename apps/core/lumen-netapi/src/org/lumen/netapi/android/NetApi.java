@@ -107,7 +107,7 @@ public final class NetApi {
         HttpServer s = new HttpServer(new Router(p, pairing(sApp), pages(sApp)), HttpServer.PORT, (what, t) -> Log.w(TAG, what, t));
         sServer = s;
         Thread t = new Thread(() -> {
-            if (s.start()) advertise(p.info());
+            if (s.start()) advertise(p.info(), pairing(sApp).id());
         }, "netapi-start");
         t.setDaemon(true);
         t.start();
@@ -131,8 +131,11 @@ public final class NetApi {
         if (s != null) Log.i(TAG, "network control off");
     }
 
-    /** mDNS / DNS-SD: _lumen._tcp on the API port, TXT api, model and name. */
-    private static synchronized void advertise(Map<String, String> info) {
+    /**
+     * mDNS / DNS-SD: _lumen._tcp on the API port, TXT api, id (Pairing.id: random, never from the hardware), model and
+     * name. Only while the server runs (the row on, the projector awake): nothing is advertised otherwise.
+     */
+    private static synchronized void advertise(Map<String, String> info, String id) {
         NsdManager nsd = sApp.getSystemService(NsdManager.class);
         if (nsd == null || sServer == null || sNsd != null) return;
         NsdServiceInfo si = new NsdServiceInfo();
@@ -141,6 +144,7 @@ public final class NetApi {
         si.setServiceType(SERVICE_TYPE);
         si.setPort(HttpServer.PORT);
         si.setAttribute("api", Integer.toString(Router.API));
+        si.setAttribute("id", id);
         si.setAttribute("model", info.get("model"));
         si.setAttribute("name", info.get("name"));
         NsdManager.RegistrationListener l = new NsdManager.RegistrationListener() {

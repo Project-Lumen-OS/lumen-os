@@ -19,4 +19,7 @@
     <string name="clipguard_hold">Выключать DBLE сразу после склейки в светлую сцену</string>
     <string name="clipguard_hold_frames">На кадров</string>
     <string name="clipguard_scene_help">Правила FenceMan с его домашнего кинотеатра на ПК. Проектор видит склейку только когда она уже на экране (заглянуть вперёд значит добавить задержку ввода), поэтому DBLE выключается через кадр-два после склейки: первый кадр ещё может обрезать блики, медленный подъём после него уже нет.</string>
+    <string name="clipguard_switch">Включить ClipGuard</string>
+    <string name="clipguard_needs">Включается с правилом бликов FenceMan и его значениями. Нужен включённый DBLE в настройках изображения; пока работает Dynamic laser, он держит DBLE, и ClipGuard ждёт.</string>
+    <string name="clipguard_advanced">Правила и значения</string>
 </resources>

@@ -158,7 +158,7 @@ public final class HdmiStateProvider extends ContentProvider {
     private boolean setHdmiPref(String key, Bundle extras) {
         if (extras == null || !extras.containsKey("value")) return false;
         if (BootSource.KEY.equals(key)) {
-            BootSource.set(getContext(), extras.getInt("value", BootSource.HOME));
+            if (!BootSource.set(getContext(), extras.getInt("value", BootSource.HOME))) return false;
             Log.i(TAG, "boot source = " + BootSource.get(getContext()) + " (menu)");
             return true;
         }

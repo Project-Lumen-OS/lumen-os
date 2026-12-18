@@ -55,8 +55,6 @@ enum MenuRow {
     SLEEP_TIMER(MenuSection.SYSTEM, RowKind.CHOICE, null),
     REMOTE(MenuSection.SYSTEM, RowKind.ACTION, null),
     PERMISSIONS(MenuSection.SYSTEM, RowKind.INFO, null),
-    // the anonymous statistics switch (apps/core/lumen-stats PrefsState: this app keeps it, the image has no updater)
-    STATS(MenuSection.SYSTEM, RowKind.SWITCH, null),
     ANDROID_SETTINGS(MenuSection.SYSTEM, RowKind.LINK, null);
 
     final MenuSection section;

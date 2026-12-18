@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 
 /**
  * The stock 3D of the X50 family (picture.3d of the shared menu: the 3D tile, its popup and the last Picture row) over
- * {@link ThreeDHal}. Plain Java, host-tested by X50FeaturesTest.
+ * {@link ThreeDHal}. Plain Java, host-tested by Mt9681FeaturesTest.
  *
  * Stock path (newsettings PictureRepository$setImage3D$1, the same bytecode in the X50 1.2.64, TITAN 1.2.99 and RS30
  * 1.1.42 builds; calls and evidence in devices/g0111/research/allowed_lumenprojector.tsv):
@@ -114,12 +114,12 @@ final class X50ThreeD {
 
     private final ThreeDHal hal;
     private final Executor halThread;
-    private final X50Features.Host host;
+    private final Mt9681Features.Host host;
     /** HAL thread: the 3D read once the watch saw it end (Turn off DBLE in 3D gives DBLE back then). */
     private final Consumer<ThreeDMode> ended;
     private boolean watching;   // HAL thread
 
-    X50ThreeD(ThreeDHal hal, Executor halThread, X50Features.Host host, Consumer<ThreeDMode> ended) {
+    X50ThreeD(ThreeDHal hal, Executor halThread, Mt9681Features.Host host, Consumer<ThreeDMode> ended) {
         this.hal = hal;
         this.halThread = halThread;
         this.host = host;

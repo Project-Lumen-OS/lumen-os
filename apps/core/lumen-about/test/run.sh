@@ -20,15 +20,19 @@ JSON=$G/apps/core/lumen-updater/test/parity/json
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_about.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 S=$HERE/src/org/lumen/about
-PURE="XgimiFacts LightEngine DlpParts FirmwareParts OfficialFile RestoreCatalog AboutRow AboutRows RowText UsageHours Guide WayBack"
+PURE="XgimiFacts LightEngine DlpParts FirmwareParts OfficialFile RestoreCatalog AboutRow AboutRows RowText UsageHours Guide WayBack CatalogHttp"
 set --
 for c in $PURE; do set -- "$@" "$S/$c.java"; done
 mkdir -p "$OUT/pure" "$OUT/android/org/lumen/projector"
 # a javac argument file, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
 find "$JSON" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/pure" @"$OUT/json.files" "$@" \
-  "$HERE/test/org/lumen/about/AboutTest.java"
+  "$G"/apps/core/lumen-download/src/org/lumen/download/*.java "$G"/apps/core/lumen-download/test/org/lumen/download/RedirectMock.java \
+  "$G"/apps/core/lumen-privacy/src/org/lumen/privacy/LumenServers.java \
+  "$HERE/test/org/lumen/about/AboutTest.java" "$HERE/test/org/lumen/about/CatalogHttpTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/pure" org.lumen.about.AboutTest "$HERE"
+# the catalog read: redirects by hand, the switch asked before every hop (the shared lumen-download request)
+"$JAVA_HOME/bin/java" -cp "$OUT/pure" org.lumen.about.CatalogHttpTest
 {
   echo "package org.lumen.projector;"
   echo "public final class R {"
@@ -38,7 +42,9 @@ find "$JSON" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
   echo "}"
 } > "$OUT/android/org/lumen/projector/R.java"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -source 17 -target 17 -d "$OUT/android" -cp "$HJ:$AJ" \
-  "$OUT/android/org/lumen/projector/R.java" "$S"/*.java "$G"/apps/core/lumen-qr/src/org/lumen/qr/*.java
+  "$OUT/android/org/lumen/projector/R.java" "$S"/*.java "$G"/apps/core/lumen-qr/src/org/lumen/qr/*.java \
+  "$G"/apps/core/lumen-download/src/org/lumen/download/*.java \
+  "$G"/apps/core/lumen-privacy/src/org/lumen/privacy/*.java
 echo "ok   android: $(ls "$S"/*.java | wc -l | tr -d ' ') module sources compile against android-34"
 python3 -B "$HERE/test/check_repo.py" "$G"
 python3 -B "$G/tools/i18n/ui_words.py" "$G"

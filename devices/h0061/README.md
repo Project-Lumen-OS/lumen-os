@@ -5,12 +5,12 @@ The smallest model of the overseas TITAN Noir line (XGIMI: TITAN Noir 4800 ISO l
 Noir Max 7000 with 50) on the very XGIMI build of the TITAN Noir Pro (devices/h0062) and Max (devices/h0063): the official
 overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry `xgimiconfig/H0061` and `xgimimodelname/H0061` next to H0062 and H0063,
 and the download server gives the XR06EOS file of V1.2.99 with the same size and ETag as XR03EOS and XR04EOS. Evidence and the
-config folder comparison: gsi-research/H0061_TITAN_NOIR.md.
+config folder comparison: the design notes.
 
 - State 2026-11-19: trial image only, no unit ever read. Own keys `~/.lumen-keys/h0061` (Mac only), public certificates in
   `certs/` (platform, OTA, APEX `certs/apex`).
-- Since titan-open-1129 (owner 2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
-  (gsi-research/H0063_FW_1.3.38.md), and the public image carries the shared updater as the X50 does: wire id `titannoir`,
+- Since an earlier change (2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
+  (the design notes), and the public image carries the shared updater as the X50 does: wire id `titannoir`,
   `ota.conf`, `image/otacerts.zip`, channel `update-titannoir-test.json` on the tag x50. The lines below on DRY rows and
   trial only describe the state before.
 - Image: the X50 family recipe (`build.conf`, steps `devices/g0111/image/steps.tsv`) with this model's identity

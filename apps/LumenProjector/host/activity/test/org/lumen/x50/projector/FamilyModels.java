@@ -11,8 +11,20 @@ import java.util.List;
  *  and each model's models= key. A test that checks every model takes its list here, so a new model is checked
  *  without editing a test (system property lumen.gsi of test/run.sh, else the working folder). */
 final class FamilyModels {
-    /** {codename, model code}, sorted by codename. */
-    static final String[][] PAIRS = load();
+    /** The checks a row of test/family_gaps.tsv may name; "adapter": every check, the adapter has no rows for the model. */
+    static final java.util.Set<String> CHECKS = java.util.Set.of("light", "system", "serial", "adapter");
+    /** {codename, model code} of every member of the registry, sorted by codename. */
+    private static final String[][] MEMBERS = load();
+    /** {codename, model code} of the members the adapter has a model row for (org.lumen.hal.GmpfModel), sorted by
+     *  codename: every model check runs on them. */
+    static final String[][] PAIRS = adapted(true);
+    /**
+     * {codename, model code} of the members it has no model row for yet (their stock read only from a Lumen Installer
+     * report, no image): each one an "adapter" row of test/family_gaps.tsv with the reason, a member without a model row
+     * and without that row (or a row naming a model that has one) fails the test run. Their own check (the feature
+     * test's unread) asserts that the app fails closed there and that the menu profile has no light row: never skipped.
+     */
+    static final String[][] UNREAD = adapted(false);
     static final String[] DEVICES = column(0);
     static final String[] MODELS = column(1);
 
@@ -25,12 +37,27 @@ final class FamilyModels {
         return java.util.Arrays.stream(PAIRS).filter(p -> !skip.contains(p[0])).toArray(String[][]::new);
     }
 
-    static final java.util.Set<String> CHECKS = java.util.Set.of("light", "system", "serial");
+    /** The members with (true) or without (false) a model row of the adapter, checked against the "adapter" rows. */
+    private static String[][] adapted(boolean row) {
+        java.util.Set<String> listed = gaps().getOrDefault("adapter", java.util.Set.of());
+        List<String[]> out = new ArrayList<>();
+        for (String[] p : MEMBERS) {
+            boolean has = false;
+            for (org.lumen.hal.GmpfModel g : org.lumen.hal.GmpfModel.values()) has |= g.codename.equals(p[0]) && g.model.equals(p[1]);
+            if (has == listed.contains(p[0])) {
+                throw new IllegalStateException(p[1] + (has ? ": an adapter row of test/family_gaps.tsv, but the adapter has its model row"
+                        : ": no model row of the adapter (org.lumen.hal.GmpfModel) and no adapter row with the reason in test/family_gaps.tsv"));
+            }
+            if (has == row) out.add(p);
+        }
+        return out.toArray(new String[0][]);
+    }
 
     private static java.util.Map<String, java.util.Set<String>> gaps() {
         File f = new File(System.getProperty("lumen.gsi", "."), "apps/LumenProjector/host/activity/test/family_gaps.tsv");
         java.util.Map<String, java.util.Set<String>> out = new java.util.HashMap<>();
-        java.util.Set<String> members = new java.util.HashSet<>(java.util.Arrays.asList(DEVICES));
+        java.util.Set<String> members = new java.util.HashSet<>();
+        for (String[] p : MEMBERS) members.add(p[0]);
         try {
             for (String line : java.nio.file.Files.readAllLines(f.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
                 if (line.isEmpty() || line.startsWith("#")) continue;

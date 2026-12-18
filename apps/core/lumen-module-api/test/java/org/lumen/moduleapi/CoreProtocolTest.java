@@ -22,7 +22,7 @@ public final class CoreProtocolTest {
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(7);                    // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod
+        assertThat(CoreProtocol.API).isEqualTo(12);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event (9: reserved for a later capability)
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");
@@ -31,6 +31,22 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.capabilityOf("light.dim")).isEqualTo(CoreProtocol.CAP_LIGHT);
         assertThat(CoreProtocol.PERMISSION).isEqualTo("org.lumen.permission.CORE");
         assertThat(CoreProtocol.ROWS_ASSET).isEqualTo("lumen_module/rows.tsv");
+        // level 9: the overlay modules (waveform, vectorscope, picture brightness) and the HUD fields name these
+        assertThat(CoreProtocol.CAP_FRAMES + "." + CoreProtocol.FRAMES_FEED).isEqualTo("frames.feed");
+        assertThat(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_SHOW).isEqualTo("overlay.show");
+        assertThat(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE).isEqualTo("overlay.hide");
+        assertThat(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_PUT).isEqualTo("hud.put");
+        assertThat(CoreProtocol.EV_HUD).isEqualTo("hud");
+        assertThat(CoreProtocol.KEY_HIDDEN_BY + "=" + CoreProtocol.HIDDEN_MENU + "|" + CoreProtocol.HIDDEN_SCREEN)
+                .isEqualTo("hidden_by=menu|screen");
+        assertThat(java.util.Arrays.asList(CoreProtocol.KEY_PLACE, CoreProtocol.PLACE_TR, CoreProtocol.PLACE_TL,
+                CoreProtocol.PLACE_BR, CoreProtocol.PLACE_BL, CoreProtocol.PLACE_BOTTOM, CoreProtocol.KEY_POINT, CoreProtocol.KEY_OSD))
+                .containsExactly("place", "tr", "tl", "br", "bl", "bottom", "point", "osd").inOrder();
+        assertThat(java.util.Arrays.asList(CoreProtocol.KEY_WANT, CoreProtocol.KEY_HIST, CoreProtocol.KEY_APL, CoreProtocol.KEY_P995,
+                CoreProtocol.KEY_LUMA, CoreProtocol.KEY_CB, CoreProtocol.KEY_CR, CoreProtocol.KEY_IMG, CoreProtocol.KEY_FIELDS))
+                .containsExactly("want", "hist", "apl", "p995", "luma", "cb", "cr", "img", "fields").inOrder();
+        assertThat(new int[] {CoreProtocol.FEED_MS, CoreProtocol.FEED_W, CoreProtocol.FEED_H, CoreProtocol.MAX_BYTES})
+                .isEqualTo(new int[] {250, 160, 90, 65536});
         // level 6: the 3D modules name these
         assertThat(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_SET).isEqualTo("stereo.set");
         assertThat(CoreProtocol.STEREO_RECEIVER).isEqualTo("receiver");
@@ -43,5 +59,32 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.KMOD_ASSET).isEqualTo("lumen_kmod/kmod.rows");
         assertThat(CoreProtocol.KMOD_NO_PROFILE).isEqualTo("no_profile");
         assertThat(CoreProtocol.KEY_PROFILE).isEqualTo("profile");
+        // level 8: the CEC tools and EDID info modules name these (EDID read only: no write verb exists)
+        assertThat(CoreProtocol.CAP_CEC + "." + CoreProtocol.CEC_SEND).isEqualTo("cec.send");
+        assertThat(CoreProtocol.CAP_CEC + "." + CoreProtocol.CEC_HISTORY).isEqualTo("cec.history");
+        assertThat(CoreProtocol.KEY_FRAME).isEqualTo("frame");
+        assertThat(CoreProtocol.CEC_UNSUPPORTED).isEqualTo("unsupported");
+        assertThat(CoreProtocol.CAP_EDID + "." + CoreProtocol.EDID_READ).isEqualTo("edid.read");
+        assertThat(CoreProtocol.KEY_DATA).isEqualTo("data");
+        // level 10: the Dolby Vision per input module names these
+        assertThat(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_SET).isEqualTo("hdmi_dv.set");
+        assertThat(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_INFO).isEqualTo("hdmi_dv.info");
+        assertThat(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_BACK).isEqualTo("hdmi_dv.back");
+        assertThat(CoreProtocol.KEY_OFF).isEqualTo("off");
+        assertThat(CoreProtocol.HDMI_DV_NO_DV).isEqualTo("no_dv");
+        // level 11: the Dolby Vision black level row of the same module names these
+        assertThat(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_SET).isEqualTo("dv_black.set");
+        assertThat(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_INFO).isEqualTo("dv_black.info");
+        assertThat(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_BACK).isEqualTo("dv_black.back");
+        assertThat(CoreProtocol.DV_BLACK_CORRECTED + " " + CoreProtocol.DV_BLACK_STOCK).isEqualTo("corrected stock");
+        assertThat(CoreProtocol.DV_BLACK_NO_FILES + " " + CoreProtocol.DV_BLACK_HAL).isEqualTo("no_files hal");
+        assertThat(CoreProtocol.KEY_TMIN + " " + CoreProtocol.KEY_FILES).isEqualTo("tmin files");
+        // level 12: the Auto colour space module names these
+        assertThat(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_INFO).isEqualTo("colorspace.info");
+        assertThat(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_SET).isEqualTo("colorspace.set");
+        assertThat(CoreProtocol.COLORSPACE_NOT_A_VALUE + " " + CoreProtocol.COLORSPACE_VENDOR).isEqualTo("value vendor");
+        assertThat(CoreProtocol.KEY_PRESENT + " " + CoreProtocol.KEY_HDR_TYPE + " " + CoreProtocol.KEY_LABEL + " "
+                + CoreProtocol.KEY_GAME + " " + CoreProtocol.KEY_MODE).isEqualTo("present hdr_type label game mode");
+        assertThat(CoreProtocol.EV_SIGNAL).isEqualTo("signal");
     }
 }

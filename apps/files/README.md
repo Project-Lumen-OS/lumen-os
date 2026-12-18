@@ -22,7 +22,7 @@ its history, and Home keeps no file code.
   Photos open in the built-in viewer. Anything else opens Files' own "Open with" list.
 - Open with: Files' own list in the side panel, never the system chooser. It was written because the IntentResolver
   sheet of Android 14 QPR3 took no focus from a remote; since the system fix (tools/base_patch `intentresolver_focus`)
-  the sheet works, and Files keeps its own list on purpose (owner 2026-12-02): it remembers a default per kind and
+  the sheet works, and Files keeps its own list on purpose (2026-12-02): it remembers a default per kind and
   type, which the system sheet does not. Every app that opens the type, Lumen Play first, the TV placeholder app
   (`com.android.tv.frameworkpackagestubs`, "None") left out like the system chooser leaves out lower priorities.
   Picking an app asks "Just once" (first, so OK twice opens it) or "Always" for videos, music, photos or that file
@@ -65,4 +65,4 @@ permissions file. On Z9X and Play 6 it is dexpreopted like Home.
   (`test/wiring.py`: manifest, installer hand-off, Lumen Play first, Home's link and hand-off, strings, icons, every
   image recipe).
 - `python3 test/mutate.py`: mutants of the rules and the wiring. Each one must turn the run red.
-- Renders: headless emulator on the build host only (`~/lumen-build-tmp/files-app/sheet.jpg`).
+- Renders: headless emulator on the build host only (the working notes).

@@ -6,7 +6,7 @@
 # only from GameMenu with the stock argument ranges and a read-back, controller frames, strings, licences, HB drops.
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-menu/test/<suite>)
-G=$(cd "$T/../../../../.." && pwd)                 # gsi/
+G=$(cd "$T/../../../../.." && pwd)                 # the source tree
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
 python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
@@ -198,7 +198,7 @@ has "$VIEW" 'if (sLoader == null) sLoader = SafeHandler.newThread("lumen-gm-fram
 has "$VIEW" 'String name = ctl.cecName != null ? ctl.cecName : "HDMI " + ctl.port;' "card name not the shown name"
 for f in apple windows laptop; do [ -f "$HERE/res/drawable/lumen_gm_ic_$f.xml" ] || fail "no gm_ic_$f icon"; done
 grep -q '<target' "$HERE/res/drawable/lumen_gm_ic_apple.xml" "$HERE/res/drawable/lumen_gm_ic_windows.xml" "$HERE/res/drawable/lumen_gm_ic_laptop.xml" \
-  && fail "computer icons are animated (owner: flat, no turntable)"
+  && fail "computer icons are animated (flat, no turntable)"
 grep -qF 'static final String[] FRAME_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};' "$SRC/panel/GmModel.java" \
   || fail "GmModel.FRAME_THEMES is not ps, xbox, switch, pad"
 [ "$(ls "$HERE/assets/gamemenu" | sort | tr '\n' ' ')" = "pad ps switch xbox " ] \

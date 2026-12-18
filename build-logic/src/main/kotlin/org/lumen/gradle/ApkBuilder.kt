@@ -63,7 +63,7 @@ import kotlin.system.exitProcess
  * call it (tools/release/gate.py, tools/release/z9x_gate.sh, test suites).
  */
 class ApkBuilder(
-    /** gsi/apps: the folder of apps/sdk and the app checks (check_global_keys.py, check_hal_callers.py). */
+    /** apps: the folder of apps/sdk and the app checks (check_global_keys.py, check_hal_callers.py). */
     private val apps: File,
     /** The settings above; normally System.getenv() plus the caller's own. */
     private val env: Map<String, String>,
@@ -175,7 +175,7 @@ class ApkBuilder(
         }
 
         // a framework RRO that replaces xml/global_keys: a typo there silently drops remote keys, so validate it like
-        // GlobalKeyManager would read it (gsi/apps/check_global_keys.py)
+        // GlobalKeyManager would read it (apps/check_global_keys.py)
         val globalKeys = File(app, "res/xml/global_keys.xml")
         val keysCheck = File(apps, "check_global_keys.py")
         if (globalKeys.isFile && keysCheck.isFile) {
@@ -185,7 +185,7 @@ class ApkBuilder(
         }
 
         // a lumen-menu profile names only ids of the module's FeatureId: an unknown one shows no menu on the device
-        // (gsi/apps/core/lumen-menu/tools/menu_ids.py)
+        // (apps/core/lumen-menu/tools/menu_ids.py)
         val menu = File(app, "assets/lumen_menu/menu.json")
         val featureId = File(app, "src/org/lumen/menu/FeatureId.java")
         if (menu.isFile && featureId.isFile) {
@@ -195,7 +195,7 @@ class ApkBuilder(
         }
 
         // org.lumen.projector: every HAL method that transacts must have a reviewed caller outside hal/ (no dead
-        // whitelist entries in the dex; gsi/apps/check_hal_callers.py)
+        // whitelist entries in the dex; apps/check_hal_callers.py)
         if (File(app, "src/org/lumen/projector/hal/GmpfClient.java").isFile) {
             val hc = File(apps, "check_hal_callers.py")
             if (!hc.isFile) die("missing $hc")

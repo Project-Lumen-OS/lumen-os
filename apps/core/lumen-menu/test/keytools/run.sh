@@ -7,7 +7,7 @@
 #     menu instead of the lens; the gear on the fine corner adjustment opened the quick menu.
 #     Key sounds (owner report 2026-11-28, clicks only on the sound output page): an OK of the panel clicks once, a key
 #     that moved the focus in our code plays its direction, a key left to Android's focus search adds nothing.
-#     LR-PVFCD0: the manual focus of the overlay host apps is a ToolWindow (an overlay window of the host): opening
+#     a user report: the manual focus of the overlay host apps is a ToolWindow (an overlay window of the host): opening
 #     it starts no activity, so the player in front is never paused; the menu steps aside and comes back as before.
 #  2. wiring.py: every projector app sends the gear through the rule and every tool screen and tool panel joins it.
 set -eu

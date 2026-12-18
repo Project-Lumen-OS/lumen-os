@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">Annuler la copie</string>
     <string name="lumen_m_inputs_undo_ask">Chaque entrée retrouve les réglages de %1$s (%2$s) qu’elle avait avant la copie. Continuer ?</string>
     <string name="lumen_m_inputs_undone">Les réglages précédents sont rétablis.</string>
+    <string name="lumen_m_inputs_game">Copier dans Jeu</string>
+    <string name="lumen_m_inputs_game_ask">Les réglages de %1$s (%2$s) passent dans le mode d’image Jeu de toutes les entrées pour ce type de signal. Chaque entrée les reprend la prochaine fois que le mode jeu y est actif. Les réglages qui ajoutent de la latence et le noir dynamique restent comme dans Jeu. Continuer ?</string>
+    <string name="lumen_m_inputs_game_done">Enregistré. Jeu reprend ces réglages au prochain mode jeu.</string>
 </resources>

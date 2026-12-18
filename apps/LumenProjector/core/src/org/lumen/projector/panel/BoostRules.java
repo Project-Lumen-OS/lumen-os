@@ -53,11 +53,31 @@ public final class BoostRules {
     }
 
     /**
+     * The Boost is the user's own: the lens mode read (152) is 1 on a model whose stock has the Boost step.
+     * {@code boostStep}: the model's stock has the step (support_brightness_boost 1 or 2, 0 = none). Without it the
+     * vendor itself keeps lens mode 1 as the NORMAL state of most picture modes, so a read of 1 is no Boost, and the
+     * stock rules that send 151(0) or refuse a row act on {@code getSupportBrightnessBoost() && isBoostMode()} only.
+     */
+    public static boolean userBoost(Boolean raw, boolean boostStep) {
+        return boostStep && Boolean.TRUE.equals(raw);
+    }
+
+    /**
      * Colour accuracy picture mode while Boost is on (hb-t7 rule, stock lumenLevelBoost): refused only when the Boost
      * is the user's own. A Boost that belongs to Performance / Office goes away with that mode (the pq database
      * settings_sto_mapping row 2), so it must not block leaving the mode; otherwise the user is trapped there.
      */
-    public static boolean blocksColorAccuracy(Boolean boost, Integer pictureModeWire) {
-        return Boolean.TRUE.equals(boost) && !lockedByPictureMode(pictureModeWire);
+    public static boolean blocksColorAccuracy(Boolean boost, Integer pictureModeWire, boolean boostStep) {
+        return userBoost(boost, boostStep) && !lockedByPictureMode(pictureModeWire);
+    }
+
+    /** Colour space choice (stock colorAdjustmentMutexBoost): refused only under the user's own Boost. */
+    public static boolean refusesColorSpace(Boolean boost, boolean boostStep) {
+        return userBoost(boost, boostStep);
+    }
+
+    /** A light level step: leaves Boost first with 151(0) only under the user's own Boost; stock sends no 151 otherwise. */
+    public static boolean lightStepLeavesBoost(Boolean boost, boolean boostStep) {
+        return userBoost(boost, boostStep);
     }
 }

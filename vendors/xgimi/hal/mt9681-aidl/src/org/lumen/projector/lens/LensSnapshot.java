@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * A stored lens position as Lumen keeps it beside the vendor's, for the per-position option "restore without autofocus"
- * (ux2-1213; AVS TITAN owners: the recall focuses even when only the shift changed). The vendor's recall
+ * (AVS TITAN owners: the recall focuses even when only the shift changed). The vendor's recall
  * (ProjectorFocusManager 107, libxgimi v1.3.44 NimbleOpt_Process::executeNimbleOpticalPos) always ends in an autofocus
  * (Request_Xlab_Trigger_AF = AF2_Process::startAutoFocusBlocking, no flag skips it), and the values it stored cannot be
  * read back (111 lists ids and names only). So Lumen reads the same values with the stock pages' own reads whenever a
@@ -16,6 +16,15 @@ import java.util.regex.Pattern;
  * keystone corners; no autofocus. A value the unit could not read (no iris, a failed read) is left as it is. The family
  * gives the lens through {@link Lens} (its HAL calls, the MT9681 adapter's LensMemory.lens); plain Java, host-tested
  * (test/GeometryTest, LensRecall).
+ *
+ * The zoom moves one step per vendor call (a user report: one setOpticalZoomStep(49) from 64 moved the
+ * lens to 63 and no further). libxgimi v1.3.44 Msrv_Zooming_Control::SetOpticalZoomStep sends ONE zoomControl(dir, 10,
+ * 1) toward the asked step whatever the distance, SetOpticalZoomLimitStep one zoomControl(8 | 9, 10, 1) and
+ * SetDigitalZoomStep one step of its direction; the stock zoom page (ZoomStateView, KeyStoneManager.zoomControl(0 | 1,
+ * 10)) asks for the current step +- 1 per press. So each zoom axis walks one step per call, as the page's presses do,
+ * each step read back before the next. The shift aims, the iris, the light and the corners are whole moves per call
+ * (the vendor's own recall sends each once). SetOpticalZoomStep refuses a step below the vendor's limit step while the
+ * lens is shifted past its border (isZoomOutShiftLimit), so a zoom that stopped there walks again after the shift.
  */
 public final class LensSnapshot {
     /** A value that was not read (a unit without an iris, a read that failed): restore leaves it. */
@@ -27,6 +36,13 @@ public final class LensSnapshot {
     /** One read of a moving motor every POLL_MS, at most WAIT_MS per motor (the vendor's waitTiltShiftStop(30000)). */
     public static final long POLL_MS = 200;
     public static final long WAIT_MS = 30_000;
+    /**
+     * A zoom step counts as lost when the reads do not show it within this (one step takes about 0.3 s with the
+     * vendor's focus tracking, a user report: 95 sent at 09:49:50.189, the motor stopped at .376, the call returned at .461).
+     */
+    public static final long STEP_WAIT_MS = 3_000;
+    /** No zoom walk is longer (the widest vendor range: optical 0..200). */
+    public static final int MAX_STEPS = 400;
     /** The text format of one position (the store), its first word. */
     public static final String FORMAT = "s1";
 
@@ -178,8 +194,10 @@ public final class LensSnapshot {
      * failed. True when every part that has a value went through (the vendor answered and the motors arrived).
      */
     public boolean restore(Lens h, Clock clock) throws InterruptedException {
-        boolean ok = zoom(h, clock);
-        ok &= shift(h, clock);
+        boolean zoomed = zoom(h, clock);
+        boolean ok = shift(h, clock);
+        if (!zoomed) zoomed = zoom(h, clock);                        // a step the shifted lens refused: again from here
+        ok &= zoomed;
         if (iris != NONE) {
             try {
                 if (h.irisLevel() != iris) h.irisLevelSet(iris);
@@ -203,32 +221,30 @@ public final class LensSnapshot {
     }
 
     /**
-     * The zoom page's own calls in its session (open, the moves, close): out of a limit zone first, the optical step,
-     * into the stored limit zone, the digital step; then the step reads until the optical step arrived.
+     * The three zoom axes of the stock dial: the limit zone (at optical 0), the optical and the digital steps (their
+     * places in the page's step read {mode, optical, digital}).
+     */
+    private static final int LIMIT = 0, OPTICAL = 1, DIGITAL = 2;
+
+    /**
+     * The zoom page's own calls in its session (open, the walks, close), along the stock dial as its presses go: the
+     * limit zone sits at optical 0 and the digital steps at the optical maximum, so the part the optical walk leaves
+     * goes first (the digital steps on the way down, the limit zone on the way up), then the optical walk, then the
+     * part it reaches. True when every walk arrived.
      */
     private boolean zoom(Lens h, Clock clock) throws InterruptedException {
         if (optical == NONE) return true;
         boolean ok = true;
         try {
             h.zoomStart();
-            int[] s = h.zoomStep();
-            int[] l = h.zoomLimitStep();
-            int curLim = l != null && l.length >= 2 ? l[1] : 0;
-            int want = limit == NONE ? 0 : limit;
-            if (curLim != 0 && curLim != want) ok &= h.zoomLimit(0) >= 0;
-            if (s == null || s.length < 3 || s[1] != optical) ok &= h.zoomOptical(optical) >= 0;
-            if (want != 0 && curLim != want) ok &= h.zoomLimit(want) >= 0;
-            if (digital != NONE && (s == null || s.length < 3 || s[2] != digital)) ok &= h.zoomDigital(digital) >= 0;
-            long end = clock.now() + WAIT_MS;
-            while (ok) {                                             // a refused step: no wait for a move that never comes
-                int[] now = h.zoomStep();
-                if (now != null && now.length >= 3 && now[1] == optical) break;
-                if (clock.now() >= end) {
-                    ok = false;
-                    break;
-                }
-                clock.sleep(POLL_MS);
-            }
+            int at = at(h, OPTICAL);
+            boolean down = at != NONE && optical < at;
+            int lim = limit == NONE ? 0 : limit;
+            if (down && digital != NONE) ok &= walk(h, clock, DIGITAL, digital);
+            if (!down) ok &= walk(h, clock, LIMIT, lim);
+            ok &= walk(h, clock, OPTICAL, optical);
+            if (down) ok &= walk(h, clock, LIMIT, lim);
+            if (!down && digital != NONE) ok &= walk(h, clock, DIGITAL, digital);
         } catch (InterruptedException e) {
             throw e;
         } catch (Exception e) {
@@ -241,6 +257,37 @@ public final class LensSnapshot {
             }
         }
         return ok;
+    }
+
+    /**
+     * One zoom axis to its stored step, one step per call (the vendor moves one whatever the distance), each step read
+     * back within {@link #STEP_WAIT_MS} before the next; a refused or lost step ends the walk. True when it stands there.
+     */
+    private static boolean walk(Lens h, Clock clock, int axis, int target) throws Exception {
+        int at = at(h, axis);
+        for (int n = 0; at != target; n++) {
+            if (at == NONE || n >= MAX_STEPS) return false;
+            int next = at + Integer.signum(target - at);
+            int r = axis == OPTICAL ? h.zoomOptical(next)
+                    : axis == DIGITAL ? h.zoomDigital(next) : h.zoomLimit(next);
+            if (r < 0) return false;                                 // refused: no wait for a move that never comes
+            long end = clock.now() + STEP_WAIT_MS;
+            while ((at = at(h, axis)) != next) {
+                if (clock.now() >= end) return false;
+                clock.sleep(POLL_MS);
+            }
+        }
+        return true;
+    }
+
+    /** Where one zoom axis stands (the page's reads); the limit zone of a unit that gives none is 0, a failed read NONE. */
+    private static int at(Lens h, int axis) throws Exception {
+        if (axis == LIMIT) {
+            int[] l = h.zoomLimitStep();
+            return l != null && l.length >= 2 ? l[1] : 0;
+        }
+        int[] s = h.zoomStep();
+        return s == null || s.length < 3 ? NONE : s[axis];
     }
 
     /**

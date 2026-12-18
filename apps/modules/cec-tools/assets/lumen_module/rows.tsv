@@ -1,0 +1,11 @@
+# CEC tools (apps/modules/cec-tools): its General row opens the module's short screen (status, the page's address,
+# code and QR code); its Web access row, off by default, serves the inspector on the LAN while it is on (run: Lumen
+# Core binds the module's service); its report row opens "Send EDID and CEC logs for analysis" (lumen-hdmi-report:
+# what is sent, then the user's press). Grammar: apps/core/lumen-module-api ModuleRows.
+row	general	cec_tools	screen	cec_tools_name	.CecScreen
+summary	cec_tools	cec_tools_note
+row	general	cec_tools_web	toggle	cec_tools_web
+summary	cec_tools_web	cec_tools_web_note
+default	cec_tools_web	off
+run	cec_tools_web
+row	general	cec_tools_report	screen	lumen_hdmi_report_title	.CecReportScreen

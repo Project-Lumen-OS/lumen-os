@@ -37,12 +37,6 @@ public final class BootReceiver extends BroadcastReceiver {
             Log.e("LumenProjector", "BootReceiver boot-dark", t);
         }
         try {
-            // Lumen OS 1.0.4: "Open at power-on" (checks after a few seconds that the projector stayed on)
-            org.lumen.projector.source.BootSource.onPowerOn(ctx, "boot");
-        } catch (Throwable t) {
-            Log.e("LumenProjector", "BootReceiver boot source", t);
-        }
-        try {
             org.lumen.projector.mem.MemoryGuard.onBoot(ctx, "boot completed");
         } catch (Throwable t) {
             Log.e("LumenProjector", "BootReceiver memory guard", t);

@@ -13,10 +13,10 @@ AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
 HJ=$G/apps/sdk/framework-full-headers.jar
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_updater_dl.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z9xUpdater --out "$OUT/app" --quiet
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app LumenUpdater --out "$OUT/app" --quiet
 # the assembled updater holds the module's copy: the test server comes from the module's own test folder
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" -cp "$HJ:$AJ" -sourcepath "$OUT/app/src" \
-  "$OUT/app/src/org/lumen/updater/PackageDownload.java" "$D/test/org/lumen/download/DownloadTest.java" \
+  "$OUT/app/src/org/lumen/updater/PackageDownload.java" "$D/test/org/lumen/download/DownloadTest.java" "$D/test/org/lumen/download/RedirectMock.java" \
   "$HERE/test/org/lumen/updater/PackageDownloadTest.java"
 # no Android classes at run time: the download is plain Java. Its files stay in the temp dir above.
 "$JAVA_HOME/bin/java" -Djava.io.tmpdir="$OUT" -cp "$OUT/c" org.lumen.updater.PackageDownloadTest

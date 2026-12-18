@@ -40,6 +40,7 @@ section picture
   choice picture.memc [off, low, medium, high] ordered
   toggle picture.ai_contrast
   toggle picture.super_res
+  toggle picture.hud
   toggle picture.ultra120
   screen picture.pro
   action picture.reset
@@ -68,7 +69,6 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
   choice game.allm [signal, device]
-  toggle game.picture_free
 section eye
   choice eye [off, on] ordered
 section network
@@ -97,9 +97,11 @@ section general
   choice eye [off, on] ordered
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
+  choice settings.anim_speed [normal, fast, off]
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys
+  toggle settings.remote_quiet
   choice settings.gear_key [quick_menu, picture]
   toggle voice.speak
   screen voice.key
@@ -117,6 +119,7 @@ section general
   -- help
   screen settings.report
   toggle settings.stats
+  toggle settings.no_contact
   screen settings.licences
   screen settings.system
 section developer
@@ -137,7 +140,6 @@ page picture.inputs
   action picture.inputs.copy
   action picture.inputs.undo
 page settings.power_on_off
-  choice power.boot_source [home, hdmi1, hdmi2]
   toggle power.on_music
   toggle power.on_ac
 page settings.advanced
@@ -163,6 +165,7 @@ popup picture (rows with a tile of their own left out)
   picture.memc
   picture.ai_contrast
   picture.super_res
+  picture.hud
   picture.ultra120
   picture.pro
   picture.reset

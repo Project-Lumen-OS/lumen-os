@@ -22,7 +22,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rbe_mode_walk as w  # noqa: E402  (the same adb, state and string helpers)
 
-ROW, FREE = "game.native_fps", "game.picture_free"
+ROW = "game.native_fps"
 
 
 def shot(path):
@@ -37,7 +37,7 @@ def main(out, absent):
     w.sh("am force-stop " + w.PKG)
     w.sh("input keyevent 3")
     time.sleep(1)
-    w.sh("am start -n %s/%s --es section row:%s --es echo %s=off,%s=off" % (w.PKG, w.ACT, FREE, ROW, FREE))
+    w.sh("am start -n %s/%s --es section row:%s --es echo %s=off" % (w.PKG, w.ACT, ROW, ROW))
     time.sleep(4)
     s = w.state()
     for _ in range(8):                       # a cold first start builds the menu and focuses a row later
@@ -57,14 +57,9 @@ def main(out, absent):
         return
     at = titles.index(label) if label in titles else -1
     w.check("the Game page lists the option with its label", at >= 0, titles)
-    free = w.title(s["all"].get(FREE, ""))
-    tf = titles.index(free) if free and free in titles else -1
-    w.check("the option stands right under Allow picture mode in game mode (" + free + ", only its note rows between)",
-            0 <= tf < at and all(t == "" and "TextRow" in r for t, r in zip(titles[tf + 1:at], rows[tf + 1:at])),
-            (free, titles))
     w.check("the option reads off (stock)", w.field(s["all"].get(ROW), "checked") == "false", s["all"].get(ROW))
     w.check("DOWN reaches the option", w.walk_to(label, 60), w.state()["focus"])
-    if out:                                  # the option focused, Allow picture mode in game mode above it
+    if out:                                  # the option focused
         shot(out)
     w.key("ok", 1.8)
     s = w.state()

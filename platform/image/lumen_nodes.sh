@@ -3,7 +3,7 @@
 # Lumen root node helper (platform/image; install as /system/etc/lumen/lumen_nodes.sh 0755, started by
 # /system/etc/init/lumen_nodes.rc; host test platform/image/test/nodes_test.sh, mutants nodes_mutate.sh).
 #
-# Owner 2026-12-13: after the next beta new features ship as a Lumen Core update plus Store modules, so the image keeps
+# Since 2026-12-13: after the next beta new features ship as a Lumen Core update plus Store modules, so the image keeps
 # GENERIC root verbs a future Core can use without a new image (the kernel module loader lumen_kmod is the other one):
 #   write PATH VALUE   one value into a kernel node (sysfs /sys/..., sysctl /proc/sys/...)
 #   prop NAME VALUE    one property of the Lumen namespaces (persist.lumen.*, sys.lumen.*, vendor.lumen.*)

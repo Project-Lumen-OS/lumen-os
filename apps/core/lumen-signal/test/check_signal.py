@@ -98,7 +98,7 @@ for c, _, rec in assemble_app.all_recipes(G):
     ok("%s: names lumen-ui (dependency)" % os.path.relpath(rec, G), re.search(r"^module\s+lumen-ui\s*$", r, re.M) is not None)
 
 #   every class of the apps that implements SignalReader is checked, and each is a *SignalReader.java file; how many
-#   the tree decides (the private tree: Z9X and HB, X50 family, Play 6; the public export has no X50 port yet)
+#   the tree decides (the source tree: Z9X and HB, X50 family, Play 6; the public export has no X50 port yet)
 IMPL = re.compile(r"\bclass\s+\w+[^{]*\bimplements\b[^{]*\bSignalReader\b")
 IFACE = "apps/core/lumen-signal/src/org/lumen/signal/SignalReader.java"
 APP_ROOTS = ("apps", "vendors", "support/apps")   # the product apps, the vendor layer, the developer apps (LumenInfo)
@@ -113,12 +113,18 @@ for p in readers:
     calls = re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
     ok("%s: no banned call" % os.path.relpath(p, G),
        not BANNED.search(calls) and not re.search(r"\b(194|275|252)\b", calls))
-# Slava's X50 Ultra with a signal generator (2026-12-01): its input read rounds to 0.1 Hz (23.976 Hz reads 24.0), its
+# a tester's X50 Ultra with a signal generator (2026-12-01): its input read rounds to 0.1 Hz (23.976 Hz reads 24.0), its
 # chip read (179, the receiver's mHz cut to whole Hz) says 23; the X50 family reader reads both at the same moment
-x50r = read(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java"))
+hal_reader = read(os.path.join(G, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java"))
 ok("X50 family reader: the input rate narrowed by the chip read of the same moment (SteadyRate.narrowed)",
-   "v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);" in x50r
-   and "v.rateCenti = s[RATE]" not in x50r)
+   "v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);" in hal_reader
+   and "v.rateCenti = s[RATE]" not in hal_reader)
+# the apps' video rate is mHz, the HDMI one 1/100 Hz (2026-12-18): the local reads never run with an input on screen
+ok("the MT9681 reader reads the local video and panel timing only over the apps (port < 1)",
+   re.search(r"case VIDEO: \{[^}]*?if \(port >= 1\) break;", hal_reader, re.S) is not None
+   and re.search(r"case PANEL: \{\s*if \(port >= 1\) break;", hal_reader) is not None)
+ok("the apps-only items are exactly the two local reads",
+   re.search(r"appsOnly\(\) \{ return this == VIDEO \|\| this == PANEL; \}", items_src) is not None)
 
 for b in bad:
     if "not plain" in b or "arguments" in b:
@@ -143,10 +149,10 @@ def body(text, start):
 hbc = open(os.path.join(G, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/GmpfClient.java"), encoding="utf-8").read()
 m = re.search(r"OutputTimingInfo getOutputTimingInfo\(\)[^{]*\{([^}]*)\}", hbc)
 hb_refuses = bool(m) and "NotOnHbException" in m.group(1)
-hbsig = open(os.path.join(G, "devices/g0130/signal.tsv"), encoding="utf-8").read()
+hbsig = open(os.path.join(G, "vendors/xgimi/lines/hb/signal.tsv"), encoding="utf-8").read()
 ok("HB signal.tsv has a chip row only when LumenProjector reads getOutputTimingInfo",
    bool(m) and (not hb_refuses or not re.search(r"^chip\t", hbsig, re.M)))
-ok("signal.tsv notes carry no unmeasured picture stall (owner 2026-11-18: UNVERIFIED)",
+ok("signal.tsv notes carry no unmeasured picture stall (2026-11-18: UNVERIFIED)",
    not any(re.search(r"stall the picture about", open(f, encoding="utf-8").read())
            for f in glob.glob(os.path.join(G, "devices", "*", "signal.tsv"))))
 
@@ -237,7 +243,7 @@ OVERLAY_WINDOWS = {
     "apps/LumenProjector/core/src/org/lumen/projector/ui/OverlayHost.java": "KeyHook.front(p, true);",
     "apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java": "if (focusable) KeyHook.front(host, true);",
     "apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java": "OverlayHost.passive(ctx,",
-    # another app: the Lumen Info overlay is a passive theme window (never a key), since theme-installers-1129
+    # another app: the Lumen Info overlay is a passive theme window (never a key), since an earlier change
     "support/apps/LumenInfo/src/org/lumen/info/OverlayService.java": "lp = Overlays.passive(this,",
     # the theme's overlay builder: passive windows (notice, signal and source cards) are never focusable, a panel
     # window (Overlays.panel) is a Lumen panel that reports itself in front when it takes the keys (PANEL_WINDOWS)
@@ -338,5 +344,23 @@ for loc in ("values", "values-ru"):
     hints = re.findall(r'name="lumen_signal_hint_(?:hold|more|gone)">([^<]*)<', x)
     ok("%s: card hint words, no symbol glyphs (icons draw the keys)" % loc,
        len(hints) == 3 and all(re.match(r"^[\w ]+$", h) for h in hints))
+# the apps card's three rates, each in its own unit and own words: the film's frames per second, Android's hertz and
+# the panel timing's hertz (a Russian card reads "кадр/с" for the film, "Гц" for the two screens, never one for the other)
+ru, en = texts["values-ru"], texts["values"]
+ok("values-ru: the Video row counts frames, the screen rows hertz",
+   ru["fps"] == "%1$s кадр/с" and ru["hz"] == "%1$s Гц" and "fps" in en["fps"] and "Hz" in en["hz"])
+ok("values-ru: Video, Android screen and Panel timing are three different words",
+   ru["r_video"] == "Видео" and ru["r_screen"] == "Экран Android" and ru["r_panel"] == "Тайминг панели"
+   and len({ru["r_video"], ru["r_screen"], ru["r_panel"]}) == 3)
+ok("values: Video, Android screen and Panel timing are three different words",
+   len({en["r_video"], en["r_screen"], en["r_panel"]}) == 3 and "Android" in en["r_screen"])
+# the evidence of the Video row: public APIs only, no vendor call and no audio-manager fallback
+ev = src("apps/core/lumen-signal/src/org/lumen/signal/PlaybackEvidence.java")
+code = re.sub(r"/\*.*?\*/|//[^\n]*", "", ev, flags=re.S)
+ok("PlaybackEvidence: the app in front's own playing session, never the audio manager's players",
+   "getActivePlaybackConfigurations" not in code and "AudioManager" not in code and "HomeScreen.top" in code
+   and "getActiveSessions" in code)
+ok("PlaybackEvidence: no hidden API, no reflection, no vendor call",
+   not re.search(r"getClientUid|getPlayerInterfaceId|forName|getDeclaredMethod|Gmpf|DisplayManager|HwBinder|android\.os\.ServiceManager", code))
 print(("ok   " if not bad else "FAIL ") + "check_signal: %d problem(s)" % len(bad))
 sys.exit(1 if bad else 0)

@@ -6,7 +6,7 @@
 # Image path /system/etc/lumen/x50_blobs_allow.txt (read by /system/etc/lumen/x50_blobs.sh); installer copy
 # installer/lib/x50/blobs_allow.txt (identical).
 #   - the nine codec / audio files of the Z9X set z9x-v61558-b: the X50 stock v1.2.64 copies have the very same
-#     sha256, so these lines are the Z9X lines unchanged;
+#     sha256 (the port notes), so these lines are the Z9X lines unchanged;
 #   - need=eye: the stock eye-protection drawer /system/bin/nativeui (it draws the person-shaped black mask of
 #     eye protection mode 0 when the vendor asks for it) and the one library it links that
 #     the Lumen system does not have. All or nothing: x50_blobs.sh binds and starts nativeui only when every
@@ -25,12 +25,12 @@
 #   alt=       <firmware>:<sha256>: the copy of another XGIMI stock firmware (ro.vendor.build.version.incremental),
 #              accepted as it is only while that firmware's vendor runs (the image's x50_blobs.sh, the in-trial
 #              installer, the computer installer); the need=eye files are all base copies or all that firmware's.
-#              v1.2.54: the nine codec / audio sources are byte-equal to v1.2.64,
+#              v1.2.54 (the firmware notes): the nine codec / audio sources are byte-equal to v1.2.64,
 #              only the eye-protection pair differs. v1.2.99 (the overseas TITAN Noir Pro / Max build, official FULL
-#              OTA): the same nine sources (the VNDK APEX byte-equal), its own pair.
-#              v1.3.38 (official FULL OTA of 2026-11-18, gsi-research/X50_FW_1.3.38.md): the same nine sources
+#              OTA, the firmware notes): the same nine sources (the VNDK APEX byte-equal), its own pair.
+#              v1.3.38 (official FULL OTA of 2026-11-18, the firmware notes): the same nine sources
 #              (the VNDK APEX byte-equal), its own pair.
-#              The TITAN overseas v1.3.38 (FULL OTA of 2026-11-16, gsi-research/H0063_FW_1.3.38.md): all eleven
+#              The TITAN overseas v1.3.38 (FULL OTA of 2026-11-16, the firmware notes): all eleven
 #              sources byte-equal to the X50 v1.3.38 ones, so its alt=v1.3.38 copies are these.
 #              The TITAN overseas v1.3.44 (FULL OTA of 2026-12-04 and a TITAN Noir Max dump on it,
 #              the design notes): the same nine sources (the VNDK APEX byte-equal), its own pair. The set

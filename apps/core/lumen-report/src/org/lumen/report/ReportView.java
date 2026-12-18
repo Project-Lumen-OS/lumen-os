@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * What the report screen shows for a job state (plain Java, host tested): the screen, its actions in order and the one
  * that has the focus when the screen appears, and where BACK goes. The look is ReportActivity's (lumen-ui TwoPane).
- *   START     Send report (focus), Send automatically (switch), What is in a report (opens DETAILS), Close
+ *   START     Send report (focus), What is in a report (opens DETAILS), Close
  *   DETAILS   what a report holds and what is never sent, Back (focus)
  *   PROGRESS  collecting / sending with a bar, Cancel (focus)
  *   DONE      the report code, Done (focus)
@@ -18,7 +18,7 @@ import java.util.List;
 final class ReportView {
     enum Screen { START, DETAILS, PROGRESS, DONE, QUEUED, FAILED }
 
-    enum Action { SEND, AUTO, DETAILS, CLOSE, BACK, CANCEL, DONE, RETRY }
+    enum Action { SEND, DETAILS, CLOSE, BACK, CANCEL, DONE, RETRY }
 
     /** What BACK does on a screen: leave the screen, go back to START, or stop the running report first. */
     enum Back { LEAVE, START, CANCEL }
@@ -48,7 +48,7 @@ final class ReportView {
             default:
                 return details
                         ? new ReportView(Screen.DETAILS, Action.BACK, Action.BACK)
-                        : new ReportView(Screen.START, Action.SEND, Action.SEND, Action.AUTO, Action.DETAILS, Action.CLOSE);
+                        : new ReportView(Screen.START, Action.SEND, Action.SEND, Action.DETAILS, Action.CLOSE);
         }
     }
 
@@ -86,7 +86,7 @@ final class ReportView {
     /**
      * The collecting steps of a report (ReportCollector) in their order. The image's log helper, the system log it
      * gave and the kept starts (the persistent log of the last starts, ~200 000 lines a start, each line scrubbed) are
-     * three steps: as one step 3 of 9 the bar stood still for about a minute (G0171 LR-AM0H92: "stuck at step 3",
+     * three steps: as one step 3 of 9 the bar stood still for about a minute (G0171 a user report: "stuck at step 3",
      * the report still went out).
      */
     static final int STEP_PERSONAL = 1, STEP_PROPS = 2, STEP_HELPER = 3, STEP_SYSTEM_LOG = 4, STEP_KEPT_STARTS = 5,

@@ -50,6 +50,7 @@ class OpenApiTest {
         )
         lens = Projector.LensMemory(listOf(Projector.LensSlot(1, "Sofa"), Projector.LensSlot(3, "Bed")), 3, false)
         motors = setOf(Projector.FOCUS, Projector.ZOOM, Projector.SHIFT)
+        sig = mapOf("port" to 1, "width" to 3840, "height" to 2160, "rate_centi" to 2398, "hdr" to "hdr_hdr10")
     }
     private val router = Router(projector, pairing) { name -> File(assets, name).takeIf { it.isFile }?.readText() }
 

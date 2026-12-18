@@ -8,7 +8,7 @@ import os, shutil, subprocess, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 P = "src/org/lumen/projector/panel/"
-BR, ZS, QP, OZ = P + "BoostRules.java", P + "ZoomScale.java", P + "HbMenuFeatures.java", P + "OpticalZoomPanel.java"
+BR, ZS, QP, OZ = P + "BoostRules.java", P + "ZoomScale.java", P + "AidlMenuFeatures.java", P + "OpticalZoomPanel.java"
 QP_HbKeystoneRows = 'src/org/lumen/projector/panel/HbKeystoneRows.java'
 QP_HbPictureRows = 'src/org/lumen/projector/panel/HbPictureRows.java'
 GT = P + "HbMenuGates.java"
@@ -21,11 +21,15 @@ MUT = [
     ("br_lock_on_enter", BR, "if (!wantOn && lockedByPictureMode(pictureMode))", "if (lockedByPictureMode(pictureMode))"),
     ("br_unreadable_done", BR, "return ret ? BoostOutcome.DONE : BoostOutcome.FAILED;", "return BoostOutcome.DONE;"),
     ("br_explain_without_boost", BR, "Boolean.TRUE.equals(boost) && lockedByPictureMode", "lockedByPictureMode"),
-    ("br_ca_always", BR, "Boolean.TRUE.equals(boost) && !lockedByPictureMode(pictureModeWire)", "Boolean.TRUE.equals(boost)"),
+    ("br_ca_always", BR, "userBoost(boost, boostStep) && !lockedByPictureMode(pictureModeWire)", "userBoost(boost, boostStep)"),
+    ("br_raw_without_step", BR, "return boostStep && Boolean.TRUE.equals(raw);", "return Boolean.TRUE.equals(raw);"),
+    ("br_switchable_raw", P + "FamilyColorSpace.java", "return Hal.readNow((g, g2) -> !boostRefused(g2));", "return Hal.readNow((g, g2) -> !g2.isBoost());"),
+    ("br_aidl_core_bypass", "src/org/lumen/projector/Family.java", 'if (FamilyColorSpace.boostRefused(g2)) return "rules_not_boost";', 'if (g2.isBoost()) return "rules_not_boost";'),
+    ("br_hidl_core_bypass", "@HIDL/src/org/lumen/projector/Family.java", "colorSpaceRefusal(pictureMode, () -> FamilyColorSpace.boostRefused(g2))", "colorSpaceRefusal(pictureMode, g2::isBoost)"),
     ("mf_leave_no_explain", QP_HbPictureRows, "        if (!on && BoostRules.onLeavePress(cur, pm) == BoostLeave.EXPLAIN_PICTURE_MODE) return boostLocked(pm);\n", ""),
     ("mf_setboost_boolean", QP_HbPictureRows, "BoostRules.judge(on, ret, lensAfter, pmAfter)", "BoostRules.judge(on, true, lensAfter, pmAfter)"),
     ("mf_setboost_throw_old", QP_HbPictureRows, "boolean ret = g2.setBoost(on);", "boolean ret = g2.setBoost(on); if (!ret) throw new IllegalStateException(\"151 returned false\");"),
-    ("mf_ca_raw_boost", QP_HbPictureRows, "BoostRules.blocksColorAccuracy(safeBoost(g2), raw)", "Boolean.TRUE.equals(safeBoost(g2))"),
+    ("mf_ca_raw_boost", QP_HbPictureRows, "BoostRules.blocksColorAccuracy(safeBoost(g2), raw, boostStep())", "Boolean.TRUE.equals(safeBoost(g2))"),
     ("mf_lock_no_mode", QP_HbPictureRows, "R.string.hb_boost_locked, mode", "R.string.hb_boost_locked"),
     ("mf_lamp_in_boost_kept", QP_HbPictureRows, "String r = setBoost(false, g, g2);", "String r = null;"),
     ("gt_zoom_ungated", GT, '{FeatureId.ZOOM, "OPTICAL_ZOOM"}', '{FeatureId.ZOOM, null}'),
@@ -61,7 +65,7 @@ def tree(dst):
     # StrNotice and its texts) and the HB HAL code live there
     for rel in ("apps/LumenProjector/core/src", "apps/LumenProjector/core/res", "apps/LumenProjector/core/test/beta6",
                 "apps/LumenProjector/core/test/power",
-                "vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf"):
+                "vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/hidl-gmpf", "vendors/xgimi/hal/gmpf"):
         shutil.copytree(os.path.join(G, rel), os.path.join(dst, rel), ignore=shutil.ignore_patterns("build"))
     # the strings files as the APK resolves them (tools/i18n/res_strings.py over the shared texts)
     shutil.copytree(os.path.join(G, "apps/core/lumen-common-strings/res"), os.path.join(dst, "apps/core/lumen-common-strings/res"))
@@ -78,6 +82,7 @@ SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf", "apps/Lume
 def path(root, rel):
     """A source of the HB app as its recipe layers it: the aidl-gmpf adapter, the core."""
     if rel.startswith("@Z9X/"): return os.path.join(root, "apps/LumenProjector/core", rel[5:])
+    if rel.startswith("@HIDL/"): return os.path.join(root, "vendors/xgimi/hal/hidl-gmpf", rel[6:])
     if rel.startswith("@CORE/"): return os.path.join(root, "apps/LumenProjector/core", rel[6:])
     for base in SRC_BASES:
         f = os.path.join(root, base, rel)
@@ -87,6 +92,10 @@ def path(root, rel):
 def run(root):
     r = subprocess.run(["sh", os.path.join(root, "apps/LumenProjector/core/test/beta6/run.sh")], capture_output=True, text=True,
                        env=dict(os.environ, LUMEN_GSI=root))
+    if r.returncode != 0:
+        return False
+    r = subprocess.run(["sh", os.path.join(root, "vendors/xgimi/hal/gmpf/test/colorfamily/run.sh")],
+                       capture_output=True, text=True, env=dict(os.environ, LUMEN_GSI=root))
     return r.returncode == 0
 
 only = os.environ.get("MUT_ONLY", "").split()

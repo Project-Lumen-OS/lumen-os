@@ -14,6 +14,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 
+import org.lumen.projector.ak.AkSteps;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
@@ -39,10 +40,8 @@ import org.lumen.ui.theme.Ui;
  */
 final class CurtainAlignOverlay {
     private static final String TAG = "LumenFitGuide";
-    /** The focusEvent 105 value that opens the window (stock AK2Window.MSG_AK_UI_CURTAIN_FIT_GUIDE). */
-    static final String VALUE = "AK_Curtain_Fit_Guide";
-    /** Stock lastKeyOnTime debounce. */
-    private static final long KEY_GAP_MS = 200;
+    /** The focusEvent 105 value that opens the window (ak/AkSteps.FIT_GUIDE, stock AK2Window.MSG_AK_UI_CURTAIN_FIT_GUIDE). */
+    private static final String VALUE = AkSteps.FIT_GUIDE;
 
     private static Card sCard;
     private static boolean sShown;
@@ -52,8 +51,22 @@ final class CurtainAlignOverlay {
 
     static boolean isShown() { return sShown; }
 
-    /** MAIN thread, from HalController.dispatchEvent: focusEvent 105 with {@link #VALUE}. */
-    static void show() {
+    /**
+     * MAIN thread, from HalController.dispatchEvent of each family with the window: shows it for the event that asks for
+     * it (ak/AkSteps.fitGuide). True when the event was the window's.
+     */
+    static boolean onFocusEvent(int type, String value) {
+        if (!AkSteps.fitGuide(type, value)) return false;
+        try {
+            show();
+        } catch (Throwable t) {
+            Log.w(TAG, "105 " + VALUE + ": " + t);
+        }
+        return true;
+    }
+
+    /** MAIN thread: focusEvent 105 with {@link #VALUE}. */
+    private static void show() {
         if (sShown) {
             Log.i(TAG, "105 " + VALUE + ": window already shown");
             return;
@@ -143,12 +156,11 @@ final class CurtainAlignOverlay {
             }
             if (e.getAction() != KeyEvent.ACTION_UP) return true;         // stock acts on key up only
             long now = SystemClock.elapsedRealtime();
-            boolean tooSoon = now - sLastKeyAt <= KEY_GAP_MS;
+            int act = AkSteps.fitKey(code == KeyEvent.KEYCODE_DPAD_CENTER, code == KeyEvent.KEYCODE_BACK, now - sLastKeyAt);
             sLastKeyAt = now;
-            if (tooSoon) return true;
-            if (code == KeyEvent.KEYCODE_DPAD_CENTER) {
+            if (act == AkSteps.FIT_CONTINUE) {
                 dismiss("OK", true);
-            } else if (code == KeyEvent.KEYCODE_BACK) {
+            } else if (act == AkSteps.FIT_CANCEL) {
                 dismiss("BACK", false);
             }
             return true;

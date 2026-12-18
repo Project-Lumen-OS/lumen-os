@@ -1,7 +1,7 @@
 # aidl_codes_v131.tsv: every transaction of the projector HAL xgimi.hardware.gmpf V1 on the MIRA line (MIRA 4K
 # G0109, MIRA 4K Pro G0110, AURA 3 Max G0104: one build), stock v1.3.1, from the official XGIMI_HORSEPOPULAR_XR03G_FULL_V1.3.1.zip
 # (MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.3.1_20260629-152744, md5 = ETag 56a863ad7c43839e20607b567274c45e; the three
-# models' files are one object), unpacked on xgimi-llm ~/devices/mira_fw/v131 with codes.sh. Interface hash
+# models' files are one object), unpacked on build-host ~/devices/mira_fw/v131 with codes.sh. Interface hash
 # 20a6fcc512dc6f26121c70204d9f90ea90988680 (GmpfHash.MIRA). 1164 rows.
 # service	code	method	signature	ndk_proxy_args	kind	source
 AudioCallback	1	audioEvent	void(int, String)	int, std::string const&	callback	ndk+java

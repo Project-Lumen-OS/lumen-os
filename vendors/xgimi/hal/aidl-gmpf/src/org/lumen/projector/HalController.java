@@ -14,7 +14,7 @@ import org.lumen.projector.hal.BootStage;
 import org.lumen.projector.hal.DeathListener;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.hal.HbFeatures;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.ReplyException;
 
 import java.io.FileInputStream;
@@ -625,14 +625,7 @@ final class HalController {
         }
         // Z9X HB hb-t7: the stock fit-to-screen hint window (SystemUI FocusUIV2 105 "AK_Curtain_Fit_Guide" ->
         // AuxiliaryCurtainAlignDialog); AkNotices does not know the value, so AkOverlay leaves it unhandled
-        if (type == 105 && CurtainAlignOverlay.VALUE.equals(value)) {
-            try {
-                CurtainAlignOverlay.show();
-            } catch (Throwable t) {
-                Log.w(TAG, "CurtainAlignOverlay.show: " + t);
-            }
-            handled = true;
-        }
+        if (CurtainAlignOverlay.onFocusEvent(type, value)) handled = true;
         for (Hal.FocusEventListener l : Hal.LISTENERS) {
             try { l.onFocusEvent(type, value); } catch (Throwable t) { Log.w(TAG, "focus listener: " + t); }
         }
@@ -749,7 +742,7 @@ final class HalController {
         if (!featureEnabled()) { Ui.featureOffNotice(app); return REQ_UNSUPPORTED; }
         // HB: the remote, voice and Setup paths reach here without a panel row; a feature that is not ON sends
         // nothing (fit needs CURTAIN_FIT for newAutoKst(11), approved 9.1: refused here, not after a motor stop)
-        if (!HbFeatures.on(fit ? HbFeatures.F.CURTAIN_FIT : HbFeatures.F.AUTO_KEYSTONE)) {
+        if (!AidlFeatures.on(fit ? AidlFeatures.F.CURTAIN_FIT : AidlFeatures.F.AUTO_KEYSTONE)) {
             Log.i(TAG, (fit ? "fit" : "keystone") + " request refused: feature not ON on the HB");
             return REQ_UNSUPPORTED;
         }
@@ -775,7 +768,7 @@ final class HalController {
      * keystone at a time, confirmed motor stop) and the CURTAIN_FIT feature gate. Any thread.
      */
     void requestCurtainAlign() {
-        if (!featureEnabled() || !HbFeatures.on(HbFeatures.F.CURTAIN_FIT)) {
+        if (!featureEnabled() || !AidlFeatures.on(AidlFeatures.F.CURTAIN_FIT)) {
             Log.i(TAG, "curtain align refused: feature not ON");
             return;
         }
@@ -890,9 +883,9 @@ final class HalController {
      */
     static boolean toggleOn(HalToggle t) {
         switch (t) {
-            case CURTAIN_FIT: return HbFeatures.on(HbFeatures.F.CURTAIN_FIT);
-            case OBSTACLE: return HbFeatures.on(HbFeatures.F.OBSTACLE_AVOID);
-            case MOVE_AK: return HbFeatures.on(HbFeatures.F.MOVE_AK);
+            case CURTAIN_FIT: return AidlFeatures.on(AidlFeatures.F.CURTAIN_FIT);
+            case OBSTACLE: return AidlFeatures.on(AidlFeatures.F.OBSTACLE_AVOID);
+            case MOVE_AK: return AidlFeatures.on(AidlFeatures.F.MOVE_AK);
             default: return true;
         }
     }

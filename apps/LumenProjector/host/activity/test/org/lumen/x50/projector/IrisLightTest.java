@@ -21,12 +21,12 @@ import java.util.Set;
 
 /**
  * The option "Allow lowering brightness at F5.5 and F7" (picture.iris_light, IrisLight; off = stock) on the X50 family
- * adapter, against a fake vendor that runs the aperture chain as Slava's X50 G0111 V1.3.38 did live on 2026-11-30:
+ * adapter, against a fake vendor that runs the aperture chain as a tester's X50 G0111 V1.3.38 did live on 2026-11-30:
  * f/5.5, f/7 and dynamic force the light level 10 without storing it (7 keeps reading the stored level), 6 stores and
  * applies a level at any iris, an open iris puts the stored level on, a picture mode reload runs the chain again.
  * Checks what the light really does (the fake's applied level), the calls, the stored values and the top level of
  * each narrow stop: never above the stock light (this unit's own laser tables, UnitLaserTables). The reader runs on
- * Slava's X50 Ultra tables as its vendor keeps them (fixtures/iris_light/g0111_slava: f/5.5 5, f/7 7 over its five
+ * a tester's X50 Ultra tables as its vendor keeps them (fixtures/iris_light/g0111_tester: f/5.5 5, f/7 7 over its five
  * zoom segments); the behaviour runs on a unit whose every zoom segment holds that unit's 1.2x tables (f/5.5 8, f/7 7,
  * the tables the live run of 2026-11-30 drove level by level).
  */
@@ -38,8 +38,8 @@ public final class IrisLightTest {
     static final String X50 = "G0111";
     private static final File TREE = new File(System.getProperty("lumen.gsi", "."));
     private static final File FIXTURES = new File(TREE, "apps/LumenProjector/host/activity/test/fixtures/iris_light");
-    /** Slava's X50 Ultra: the tables of both narrow stops in its five zoom segments, its aperture.ini (V1.3.38). */
-    static final File SLAVA = new File(FIXTURES, "g0111_slava");
+    /** a tester's X50 Ultra: the tables of both narrow stops in its five zoom segments, its aperture.ini (V1.3.38). */
+    static final File TESTER = new File(FIXTURES, "g0111_tester");
     /** The live run of 2026-11-30 on that unit: the level 1..10 entries the vendor drove at zoom segment 1.2x. */
     static final File LIVE = new File(FIXTURES, "live_g0111_1130.tsv");
 
@@ -47,14 +47,14 @@ public final class IrisLightTest {
         unitReader();
         unitRefusals();
         perMilleNames();
-        X50FeaturesTest.unitDir = SLAVA;
+        Mt9681FeaturesTest.unitDir = TESTER;
         for (String m : new String[]{"G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0115", "G0104", "G0170",
                 "G0114", "G0109"}) {
             offered(m);
         }
         caps();
-        X50FeaturesTest.unitDir = sameSegments();
-        notOffered("G0155", SLAVA);
+        Mt9681FeaturesTest.unitDir = sameSegments();
+        notOffered("G0155", TESTER);
         notOffered("H0063", tmp());
         notOffered(X50, tmp());
         stock(X50);
@@ -90,8 +90,8 @@ public final class IrisLightTest {
     }
 
     /** A rig on {@code m} with the vendor's aperture chain: iris f/4.0, stored and applied level 4. */
-    static X50FeaturesTest.Rig rig(String m) {
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro());
+    static Mt9681FeaturesTest.Rig rig(String m) {
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro());
         r.hal.irisChain = true;
         r.hal.iris = 40;
         r.hal.light = 4;
@@ -113,11 +113,11 @@ public final class IrisLightTest {
 
     /**
      * Offered exactly where the model's stock forces the 10 at both stops, the model reads its units' tables and this
-     * unit's tables read (Slava's here, for any model: the reader does not look at the model).
+     * unit's tables read (a tester's here, for any model: the reader does not look at the model).
      */
     static void offered(String m) {
         noStore();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m);
         StockLight l = StockLight.of(m);
         boolean want = StockIrisLight.has(m) && l != null && l.narrowIris();
         ok(m + ": the option row " + (want ? "is" : "is not") + " the model's", r.f.implemented()
@@ -137,18 +137,18 @@ public final class IrisLightTest {
     }
 
     /**
-     * The behaviour's unit: Slava's aperture.ini with his 1.2x tables (zoom segment 1200, the ones the live run drove)
+     * The behaviour's unit: a tester's aperture.ini with his 1.2x tables (zoom segment 1200, the ones the live run drove)
      * under every zoom segment's name, so its tops are those of that segment alone: f/5.5 8, f/7 7.
      */
     static File sameSegments() throws java.io.IOException {
-        File d = copy(SLAVA);
-        UnitLaserTables.Aperture ap = UnitLaserTables.Aperture.parse(new String(Files.readAllBytes(new File(SLAVA,
+        File d = copy(TESTER);
+        UnitLaserTables.Aperture ap = UnitLaserTables.Aperture.parse(new String(Files.readAllBytes(new File(TESTER,
                 UnitLaserTables.APERTURE).toPath()), java.nio.charset.StandardCharsets.UTF_8));
         for (int at : new int[]{3, 4}) {                                  // f/5.5 and f/7 in aperturePerMillCurve
             String from = null;
             for (UnitLaserTables.Aperture.Segment s : ap.segments) if (s.zoom == 1200) from = s.name(at);
             for (UnitLaserTables.Aperture.Segment s : ap.segments) {
-                Files.copy(new File(SLAVA, from).toPath(), new File(d, s.name(at)).toPath(),
+                Files.copy(new File(TESTER, from).toPath(), new File(d, s.name(at)).toPath(),
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
         }
@@ -156,14 +156,14 @@ public final class IrisLightTest {
     }
 
     /**
-     * The reader on Slava's X50 Ultra (the files as its vendor keeps them, V1.3.38): five zoom segments, three lumens
+     * The reader on a tester's X50 Ultra (the files as its vendor keeps them, V1.3.38): five zoom segments, three lumens
      * modes and three table types per stop; the tops over all of them f/5.5 5, f/7 7; per zoom segment the shape is the
      * unit's, not the model's (f/5.5 10, 10, 8, 5, 8 and f/7 7, 10, 7, 10, 8); the 1.2x tables hold, entry for entry,
      * every level the vendor drove in the live run of 2026-11-30.
      */
     static void unitReader() throws Exception {
-        UnitLaserTables u = UnitLaserTables.read(SLAVA);
-        ok("unit: Slava's X50 Ultra tables read", u != null);
+        UnitLaserTables u = UnitLaserTables.read(TESTER);
+        ok("unit: a tester's X50 Ultra tables read", u != null);
         if (u == null) return;
         ok("unit: 5 zoom segments x 3 lumens modes x 3 table types at each stop, modes 0 16 24 " + u.modes(),
                 u.at(IrisLight.F5_5).size() == 45 && u.at(IrisLight.F7).size() == 45
@@ -202,10 +202,10 @@ public final class IrisLightTest {
     private static final String LEVEL1 = "(\\},\\{\"luminance\":[^,]*,\"electric\":\\{\"s16R\":)";
 
     /**
-     * iris-flash-1206: a unit of the RS30 Flagship line names its tables by the stop's per mille
-     * (G0171 stock dump LR-3WT772: wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json, zoom segments 0 and 1.35 of its
+     * a unit of the RS30 Flagship line names its tables by the stop's per mille
+     * (G0171 a user report: wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json, zoom segments 0 and 1.35 of its
      * aperture.ini). The reader takes those where the step name is absent, from the same aperture.ini data (segments,
-     * per mille curve), never a model check; a missing segment still refuses. Here Slava's 1.2x tables stand in for the
+     * per mille curve), never a model check; a missing segment still refuses. Here a tester's 1.2x tables stand in for the
      * contents (f/5.5 8, f/7 7), with the G0171 aperture.ini curves.
      */
     static void perMilleNames() throws Exception {
@@ -219,8 +219,8 @@ public final class IrisLightTest {
                 + "apertureStepIris1CurveZoomSeg_2 =  {37,    13,     9,       8,      0};\n"
                 + "apertureStepIris2CurveZoomSeg_2 =  {0,     0,     18,      25,     45};\n";
         Files.write(new File(d, UnitLaserTables.APERTURE).toPath(), ini.getBytes("UTF-8"));
-        File f55 = new File(SLAVA, "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL4_iris2LvL25.json");
-        File f70 = new File(SLAVA, "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL0_iris2LvL27.json");
+        File f55 = new File(TESTER, "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL4_iris2LvL25.json");
+        File f70 = new File(TESTER, "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL0_iris2LvL27.json");
         for (String zoom : new String[]{"0", "1350"}) {
             Files.copy(f55.toPath(), new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL" + zoom + "_iris1LvL400.json").toPath());
             Files.copy(f70.toPath(), new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL" + zoom + "_iris1LvL200.json").toPath());
@@ -228,7 +228,7 @@ public final class IrisLightTest {
         Files.write(new File(d, UnitLaserTables.DONE).toPath(), new byte[0]);
         UnitLaserTables u = UnitLaserTables.read(d);
         ok("per mille names: read from the aperture.ini segments 0 and 1350", u != null
-                && u.at(IrisLight.F5_5).size() == 2 * UnitLaserTables.read(SLAVA).at(IrisLight.F5_5).size() / 5);
+                && u.at(IrisLight.F5_5).size() == 2 * UnitLaserTables.read(TESTER).at(IrisLight.F5_5).size() / 5);
         ok("per mille names: the tops of those tables (f/5.5 8, f/7 7)", u != null && IrisLight.cap(u.at(IrisLight.F5_5)) == 8
                 && IrisLight.cap(u.at(IrisLight.F7)) == 7);
         new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL1350_iris1LvL200.json").delete();
@@ -239,37 +239,37 @@ public final class IrisLightTest {
     static void unitRefusals() throws Exception {
         ok("refused: no folder, an empty folder", UnitLaserTables.read(null) == null
                 && UnitLaserTables.read(new File(tmp(), "none")) == null && UnitLaserTables.read(tmp()) == null);
-        File d = copy(SLAVA);
+        File d = copy(TESTER);
         new File(d, UnitLaserTables.DONE).delete();
         ok("refused: a copy without its done mark (the helper did not finish)", UnitLaserTables.read(d) == null);
-        d = copy(SLAVA);
+        d = copy(TESTER);
         new File(d, "wbElecsEN_LENS_THREE_SEG_iris0LvL1500_iris1LvL4_iris2LvL22.json").delete();
         ok("refused: one zoom segment's f/5.5 table missing", UnitLaserTables.read(d) == null);
-        d = copy(SLAVA);
+        d = copy(TESTER);
         new File(d, UnitLaserTables.APERTURE).delete();
         ok("refused: no aperture.ini", UnitLaserTables.read(d) == null);
-        d = copy(SLAVA);
+        d = copy(TESTER);
         Files.write(new File(d, UnitLaserTables.APERTURE).toPath(), "aperturePerMillCurve = {1000, 800, 600, 400, 200};\n"
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         ok("refused: an aperture.ini without zoom segments", UnitLaserTables.read(d) == null);
-        d = copy(SLAVA);
+        d = copy(TESTER);
         Files.write(new File(d, UnitLaserTables.APERTURE).toPath(), ("aperturePerMillCurve = {1000, 800, 600, 300, 100};\n"
                 + "apertureOnZoomRatio_1 = 0;\napertureStepIris1CurveZoomSeg_1 = {34, 14, 8, 4, 0};\n"
                 + "apertureStepIris2CurveZoomSeg_1 = {0, 17, 26, 39, 48};\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         ok("refused: a curve without the stops' per mille values (400, 200)", UnitLaserTables.read(d) == null);
-        d = copy(SLAVA);
+        d = copy(TESTER);
         for (File f : d.listFiles()) {                                    // the RS30 Ultra Max V1.1.42 names
             String n = f.getName();
             if (n.startsWith("wbElecs")) f.renameTo(new File(d, n.replaceAll("_iris1LvL0_iris2LvL[0-9]+", "_iris1LvL200")
                     .replaceAll("_iris1LvL4_iris2LvL[0-9]+", "_iris1LvL400")));
         }
-        // iris-flash-1206: the reader now takes the RS30 Flagship per mille names too (perMilleNames);
+        // the reader now takes the RS30 Flagship per mille names too (perMilleNames);
         // the option stays off on that line by its model data (StockIrisLight: G0155 / G0169 / G0171 not listed)
-        // until a live vendor log shows it drives these files. Slava's X50 renamed this way therefore reads.
+        // until a live vendor log shows it drives these files. a tester's X50 renamed this way therefore reads.
         ok("per mille names read; the RS30 Flagship models stay without the option (model data)",
                 UnitLaserTables.read(d) != null && !StockIrisLight.has("G0155") && !StockIrisLight.has("G0171")
                         && !StockIrisLight.has("G0169"));
-        d = copy(SLAVA);
+        d = copy(TESTER);
         Files.write(new File(d, UnitLaserTables.OTA).toPath(), "[{\"key\": \"EN_LENS_FIVE_SEG+EN_LUMENS_MOVIE\"}]"
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         ok("read: an OTA current for the FIVE_SEG lens only (TITAN Noir Max) does not touch the narrow stops",
@@ -278,7 +278,7 @@ public final class IrisLightTest {
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         ok("refused: an OTA current for the THREE_SEG lens (it would replace a table entry)", UnitLaserTables.read(d) == null);
         String f12 = "wbElecsEN_LENS_THREE_SEG_iris0LvL1200_iris1LvL0_iris2LvL27.json";
-        String json = new String(Files.readAllBytes(new File(SLAVA, f12).toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        String json = new String(Files.readAllBytes(new File(TESTER, f12).toPath()), java.nio.charset.StandardCharsets.UTF_8);
         String[][] bad = {
             {"a table of 10 entries", json.replaceFirst("\\[\\{\"luminance\":[^}]*\\}[^}]*\\},", "[")},
             {"a table of 12 entries", json.replaceFirst("\\[(\\{\"luminance\":[^}]*\\}[^}]*\\}),", "[$1,$1,")},
@@ -294,33 +294,33 @@ public final class IrisLightTest {
             {"another lumens mode set", json.replaceFirst("\"16\":", "\"17\":")},
         };
         for (String[] b : bad) {
-            d = copy(SLAVA);
+            d = copy(TESTER);
             Files.write(new File(d, f12).toPath(), b[1].getBytes(java.nio.charset.StandardCharsets.UTF_8));
             ok("refused: " + b[0], !b[1].equals(json) && UnitLaserTables.read(d) == null);
         }
-        d = copy(SLAVA);
+        d = copy(TESTER);
         char[] pad = new char[1 << 20];
         Arrays.fill(pad, ' ');
         Files.write(new File(d, f12).toPath(), (json + new String(pad)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         ok("refused: a table file above 1 MiB (still valid JSON)", UnitLaserTables.read(d) == null);
-        d = copy(SLAVA);                                                  // level 1 above the 10: the read is fine,
+        d = copy(TESTER);                                                  // level 1 above the 10: the read is fine,
         Files.write(new File(d, f12).toPath(), json.replaceFirst(LEVEL1 + "[0-9]+", "$1999")   // level 1 red 999 (its 10: 981)
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));             // but no level stays at or below it
         UnitLaserTables top0 = UnitLaserTables.read(d);
         ok("a table whose level 1 is above its 10: read, no top at f/7, the unit offers nothing", top0 != null
                 && IrisLight.cap(top0.at(IrisLight.F7)) == 0);
-        X50FeaturesTest.unitDir = d;
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(X50);
+        Mt9681FeaturesTest.unitDir = d;
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(X50);
         ok("a unit with no level at or below the stock light at f/7: no option row, no top", !r.f.implemented()
                 .contains(FeatureId.PICTURE_IRIS_LIGHT) && IrisLight.top(IrisLight.F5_5) == 0 && IrisLight.top(IrisLight.F7) == 0);
     }
 
     /**
-     * The cap rule on Slava's tables: the highest level whose red, green and blue are all at or below the level 10
+     * The cap rule on a tester's tables: the highest level whose red, green and blue are all at or below the level 10
      * entry of its table, every level under it too, in every table of the stop; synthetic shapes.
      */
     static void caps() {
-        UnitLaserTables u = UnitLaserTables.read(SLAVA);
+        UnitLaserTables u = UnitLaserTables.read(TESTER);
         List<int[][]> t55 = u.at(IrisLight.F5_5), t70 = u.at(IrisLight.F7);
         for (List<int[][]> ts : Arrays.asList(t55, t70)) {
             int c = IrisLight.cap(ts);
@@ -329,7 +329,7 @@ public final class IrisLightTest {
                 for (int lv = 1; lv <= c; lv++) for (int k = 0; k < 3; k++) under &= t[lv - 1][k] <= t[9][k];
                 for (int k = 0; k < 3; k++) above |= t[c][k] > t[9][k];
             }
-            ok("Slava's unit: every level 1.." + c + " at or below the stock 10 on R, G and B, level " + (c + 1)
+            ok("a tester's unit: every level 1.." + c + " at or below the stock 10 on R, G and B, level " + (c + 1)
                     + " above it in some table", under && above);
         }
         int[][] up = new int[10][3];
@@ -351,10 +351,10 @@ public final class IrisLightTest {
      */
     static void notOffered(String m, File unit) throws Exception {
         store();
-        File was = X50FeaturesTest.unitDir;
-        X50FeaturesTest.unitDir = unit;
-        X50FeaturesTest.Rig r = rig(m);
-        X50FeaturesTest.unitDir = was;
+        File was = Mt9681FeaturesTest.unitDir;
+        Mt9681FeaturesTest.unitDir = unit;
+        Mt9681FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.unitDir = was;
         r.hal.log.clear();
         ok(m + ": the option refused, nothing sent", r.set(FeatureId.PICTURE_IRIS_LIGHT, "on").kind == ResultKind.REFUSED
                 && !has(r.hal.log, "setDlpLumensLevel") && r.read().get(FeatureId.PICTURE_IRIS_LIGHT) == null);
@@ -367,7 +367,7 @@ public final class IrisLightTest {
     /** Option off (the default): the stock calls only, the light level refused at f/5.5, the vendor's 10 stays. */
     static void stock(String m) throws Exception {
         store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         ok(m + ": the option reads off by default", "off".equals(r.read().get(FeatureId.PICTURE_IRIS_LIGHT)));
         r.hal.log.clear();
         Result sent = r.set(FeatureId.PICTURE_IRIS, "f5_5");
@@ -393,7 +393,7 @@ public final class IrisLightTest {
     /** Option on: the narrow level sent after the vendor's 10, kept, the open level put back when the iris opens. */
     static void option(String m) throws Exception {
         Map<String, Integer> st = store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         r.hal.log.clear();
         ok(m + ": on: stored, read back on, nothing sent at f/4.0 without a narrow level", r.set(FeatureId.PICTURE_IRIS_LIGHT,
                 "on").kind == ResultKind.DONE && Integer.valueOf(1).equals(st.get(IrisLight.OPTION))
@@ -461,7 +461,7 @@ public final class IrisLightTest {
     /** Never above the stock light: the top of each stop on the row, a level above it lowered, a kept one too. */
     static void tops(String m) throws Exception {
         Map<String, Integer> st = store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
         r.set(FeatureId.PICTURE_IRIS, "f7");
         ok(m + ": top: f/7 offers 1..7", Integer.valueOf(7).equals(r.read().top(FeatureId.LAMP)) && IrisLight.top(IrisLight.F7) == 7);
@@ -508,7 +508,7 @@ public final class IrisLightTest {
      */
     static void modes(String m) throws Exception {
         Map<String, Integer> st = store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
         r.set(FeatureId.PICTURE_IRIS, "f7");
         r.set(FeatureId.LAMP, "5");
@@ -525,7 +525,7 @@ public final class IrisLightTest {
                 && StockIrisLight.lumensMode(m, 25) == 12 && StockIrisLight.lumensMode(m, 100) == -1
                 && StockIrisLight.lumensMode("G0155", 10) == -1);
         for (String titan : new String[]{"H0061", "H0062", "H0063"}) {
-            // TITAN Movie (29): its settings_default row has no value, the vendor uses lumens mode 16 there (LR-GB8CY4:
+            // TITAN Movie (29): its settings_default row has no value, the vendor uses lumens mode 16 there (a user report:
             // "GetDispLumensMode result=16" in picture mode 29 on a TITAN Noir), so the option frees the light in Movie
             ok(titan + ": Movie 29 is lumens mode 16 (tables on the unit), not held", StockIrisLight.lumensMode(titan, 29) == 16
                     && StockIrisLight.lumensMode(titan, 35) == 0 && StockIrisLight.lumensMode(titan, 2) == 16);
@@ -593,7 +593,7 @@ public final class IrisLightTest {
     /** The vendor's reloads: each trigger's checks send the narrow level again (no read shows the forced 10). */
     static void holds(String m) throws Exception {
         Map<String, Integer> st = store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
         r.set(FeatureId.PICTURE_IRIS, "f5_5");
         r.set(FeatureId.LAMP, "6");
@@ -652,7 +652,7 @@ public final class IrisLightTest {
     }
 
     /**
-     * iris-flash-1206 (X50 Ultra beta 27, Slava: flashes only when the level at F2..F4 is below 5 and F5.5 / F7 has
+     * an earlier change (X50 Ultra beta 27, a tester: flashes only when the level at F2..F4 is below 5 and F5.5 / F7 has
      * another level): opening the iris from f/5.5 with a narrow level above the open one must never run the light above
      * the open level at the open iris. The vendor puts its STORED level on when the iris opens, and that is the narrow
      * level the light row stored; so the open level goes to the store first (at the narrow stop), then the iris opens.
@@ -660,7 +660,7 @@ public final class IrisLightTest {
      */
     static void openOrder(String m) throws Exception {
         Map<String, Integer> st = store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
         r.set(FeatureId.LAMP, "3");                               // the open level, below the f/5.5 top
         r.set(FeatureId.PICTURE_IRIS, "f5_5");
@@ -714,7 +714,7 @@ public final class IrisLightTest {
      */
     static void staleGetter(String m) throws Exception {
         store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         List<Long> later = new ArrayList<>();
         PictureChecks.checks(later::add);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
@@ -759,7 +759,7 @@ public final class IrisLightTest {
     /** Off again: the open level back in the store and the iris sent again, so the vendor forces its 10 (stock). */
     static void off(String m) throws Exception {
         Map<String, Integer> st = store();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "on");
         r.set(FeatureId.PICTURE_IRIS, "f5_5");
         r.set(FeatureId.LAMP, "6");
@@ -797,7 +797,7 @@ public final class IrisLightTest {
     /** No store, a store that does not take a value, a store that keeps the option but no level. */
     static void edges(String m) throws Exception {
         noStore();
-        X50FeaturesTest.Rig r = rig(m);
+        Mt9681FeaturesTest.Rig r = rig(m);
         ok(m + ": no store: the option reads off and does not take a value", "off".equals(r.read().get(FeatureId.PICTURE_IRIS_LIGHT))
                 && r.set(FeatureId.PICTURE_IRIS_LIGHT, "on").kind != ResultKind.DONE);
         Map<String, Integer> m2 = new HashMap<>();

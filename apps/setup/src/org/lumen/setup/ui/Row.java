@@ -53,7 +53,7 @@ public class Row extends LinearLayout {
         addView(texts, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
     }
 
-    /** The short row of a summary (62 px size.list_row). */
+    /** The short row of a summary (62 px.3 size.list_row). */
     public Row compact() {
         setMinimumHeight(Ui.px(Theme.Size.LIST_ROW_H_SHORT));
         setPadding(Ui.px(Theme.Space.ROW_PAD_H_SETUP), Ui.px(Theme.Space.ROW_PAD_V_SETUP_COMPACT), Ui.px(Theme.Space.ROW_PAD_H_SETUP), Ui.px(Theme.Space.ROW_PAD_V_SETUP_COMPACT));

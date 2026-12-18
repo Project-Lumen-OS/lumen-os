@@ -55,33 +55,15 @@ def fetch(src, gh=False):
 
 
 def guide(c):
-    """the install guide page: the model's own update wire, its slug or a family folder, else the guide of a model
-    sharing its widest family (registry data only, docs/install/<page>/ must exist)"""
+    """Find the canonical guide by install method or HAL family, never by a release/model slug."""
     import layered
 
-    def has(p):
-        return p and os.path.isdir(os.path.join(G, "docs", "install", p))
-
-    def wire(x):
-        p = os.path.join(G, "devices", x, "ota.conf")
-        for line in naming.devices.layered.open_text(p) if naming.devices.layered.exists(p) else ():
-            if line.startswith("wire_id="):
-                return line.split("=", 1)[1].strip()
-    fam = [os.path.basename(os.path.dirname(f)) for f in naming_layers(c)[1:] if layered.family_of(os.path.relpath(f, G))]
-    for p in [wire(c), naming.tag_pattern(c).split("-{version}")[0]] + fam:
-        if has(p):
-            return p
-    for f in reversed(fam):
-        ws = sorted(w for w in (wire(x) for x in devices.load(G) if f in [os.path.basename(os.path.dirname(y))
-                                                                          for y in naming_layers(x)]) if has(w))
-        if ws:
-            return ws[0]
+    descriptor = layered.effective(os.path.join(G, "devices", c, "device.conf"))
+    family = (descriptor.get("hal_family") or "").removesuffix("-gmpf")
+    page = "computer-install" if descriptor.get("slots") == "single" else family
+    if page and all(os.path.isfile(os.path.join(G, "docs", "install", page, f"{lang}.md")) for lang in WORDS):
+        return page
     return None
-
-
-def naming_layers(c):
-    import layered
-    return layered.files(os.path.join(G, "devices", c, "device.conf"))
 
 
 def what_of(cms):

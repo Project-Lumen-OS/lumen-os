@@ -4,12 +4,12 @@ Model H0063 (`ro.boot.xgimi.modelname`), product Product_dianahymax, stock updat
 The overseas X50 Ultra Max (g0100) on the X50 firmware line: one XGIMI build carries every model of the line
 (`xgimiconfig/<model>` and `xgimimodelname/<model>` chosen at boot), the official overseas FULL OTAs XR03EOS V1.2.54 and
 V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super group and partition list
-(gsi-research/H0062_TITAN_NOIR.md). Its `HumanDetect.ini` is the G0100 file (detection process hd_server2).
+(the design notes). Its `HumanDetect.ini` is the G0100 file (detection process hd_server2).
 
 - State 2026-11-13: trial image built, not published, no unit ever read. Own keys `~/.lumen-keys/h0063` (Mac only), public
   certificates in `certs/` (platform, OTA, APEX `certs/apex`).
-- Since titan-open-1129 (owner 2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
-  (gsi-research/H0063_FW_1.3.38.md), and the public image carries the shared updater as the X50 does: wire id `titanmax`,
+- Since an earlier change (2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
+  (the design notes), and the public image carries the shared updater as the X50 does: wire id `titanmax`,
   `ota.conf`, `image/otacerts.zip`, channel `update-titanmax-test.json` on the tag x50. The lines below on DRY rows and
   trial only describe the state before.
 - Image: the X50 family recipe (`build.conf`, steps `devices/g0111/image/steps.tsv`) with this model's identity

@@ -3,7 +3,7 @@
  "info": {
   "title": "Lumen OS projector API",
   "version": "1",
-  "description": "Control a projector with Lumen OS over the home network: power, picture off, input, volume, remote keys, picture mode, light, iris, focus, lens and keystone, and any setting of its menu. HTTP and JSON on port 8070, answered only on the local network.\n\nTurn it on: All settings, General, Network control (beta). It is off by default. The line under the row shows the projector's address and the pairing code. Pair once (`POST /v1/pair`), then send the token with every call. Turning the row off stops the API and forgets every client.\n\nValues are the menu's own: what a model offers comes from its menu, so ask `/v1/capabilities`. Errors are `{\"error\":{\"code\":...,\"message\":...}}`.\n\nHome theater controllers (HTWebRemote, Home Assistant, Control4, Crestron, iRule, Roomie): pair once, put the token in the controller (HTWebRemote: `bearer:<token>` in the special data field), then each button is one POST of the tag Commands, with no body (`/v1/capabilities` lists this unit's commands). A controller that cannot send a header pairs with `link` and adds `?token=<token>` to the address.\n\nBrowsers: the page `http://<projector>:8070/docs` works in every browser. The Lumen site may call the projector too (it is the only origin the API allows), which works in Chrome and Edge after they ask for access to devices on the local network.",
+  "description": "Control a projector with Lumen OS over the home network: power, picture off, input, volume, remote keys, picture mode, light, iris, focus, lens and keystone, and any setting of its menu. HTTP and JSON on port 8070, answered only on the local network.\n\nTurn it on: All settings, General, Network control (beta). It is off by default. The line under the row shows the projector's address and the pairing code. Pair once (`POST /v1/pair`), then send the token with every call. Turning the row off stops the API and forgets every client.\n\nValues are the menu's own: what a model offers comes from its menu, so ask `/v1/capabilities`. Errors are `{\"error\":{\"code\":...,\"message\":...}}`.\n\nHome theater controllers (HTWebRemote, Home Assistant, Control4, Crestron, iRule, Roomie): pair once, put the token in the controller (HTWebRemote: `bearer:<token>` in the special data field), then each button is one POST of the tag Commands, with no body (`/v1/capabilities` lists this unit's commands). A controller that cannot send a header pairs with `link` and adds `?token=<token>` to the address.\n\nHome Assistant: the integration Lumen OS (HACS, https://github.com/Project-Lumen-OS/lumen-homeassistant) finds the projector by itself (mDNS `_lumen._tcp`, only while Network control is on) and pairs with the code on the screen. It turns the projector to standby, switches inputs, picture modes and light, moves the lens to a stored position and shows the signal. The projector cannot be turned on over the network: in standby it is asleep and off the network, so wake it with the remote, HDMI-CEC or a Home Assistant action of your own.\n\nBrowsers: the page `http://<projector>:8070/docs` works in every browser. The Lumen site may call the projector too (it is the only origin the API allows), which works in Chrome and Edge after they ask for access to devices on the local network.",
   "x-ru": {
    "title": "API проектора Lumen OS",
    "description": "Управление проектором с Lumen OS по домашней сети: питание, выключение картинки, источник, громкость, кнопки пульта, режим картинки, свет, диафрагма, фокус, объектив и трапеция, а также любая настройка его меню. HTTP и JSON на порту 8070, ответ только в локальной сети.\n\nКак включить: Все настройки, Общие, Управление по сети (бета). По умолчанию выключено. Под строкой написаны адрес проектора и код сопряжения. Один раз пройдите сопряжение (`POST /v1/pair`), затем передавайте токен в каждом вызове. Выключение строки останавливает API и забывает всех клиентов.\n\nЗначения те же, что в меню: что умеет модель, задаёт её меню, поэтому спросите `/v1/capabilities`. Ошибки приходят как `{\"error\":{\"code\":...,\"message\":...}}`.\n\nКонтроллеры домашнего кинотеатра (HTWebRemote, Home Assistant, Control4, Crestron, iRule, Roomie): один раз пройдите сопряжение, впишите токен в контроллер (HTWebRemote: `bearer:<токен>` в поле special data), дальше каждая кнопка это один POST из раздела Команды без тела (`/v1/capabilities` перечисляет команды этого проектора). Контроллер, который не умеет передавать заголовок, сопрягается с `link` и добавляет `?token=<токен>` к адресу.\n\nБраузеры: страница `http://<проектор>:8070/docs` работает в любом браузере. Сайт Lumen тоже может обращаться к проектору (это единственный источник, который API разрешает), это работает в Chrome и Edge после их запроса на доступ к устройствам в локальной сети."
@@ -263,10 +263,10 @@
      "connect"
     ],
     "summary": "Who is there",
-    "description": "Open, no token: the API version, the model code, the model name, the device name set on the projector and the Lumen OS version. A client checks it first to know it reached a Lumen projector.",
+    "description": "Open, no token: the API version, the model code, the model name, the device name set on the projector the Lumen OS version and this projector's API id. A client checks it first to know it reached a Lumen projector.",
     "x-ru": {
      "summary": "Кто отвечает",
-     "description": "Без токена: версия API, код модели, название модели, имя устройства, заданное на проекторе, и версия Lumen OS. Клиент спрашивает это первым, чтобы убедиться, что попал на проектор с Lumen OS."
+     "description": "Без токена: версия API, код модели, название модели, имя устройства, заданное на проекторе, версия Lumen OS и идентификатор API этого проектора. Клиент спрашивает это первым, чтобы убедиться, что попал на проектор с Lumen OS."
     },
     "responses": {
      "200": {
@@ -283,6 +283,7 @@
          "name": "X50 Ultra",
          "device": "Living room",
          "build": "1.0.10",
+         "id": "5f0c3e9a1b7d4c2e8a6f0b1d3c5e7a9f",
          "auth": "bearer",
          "pairing": "pin"
         }
@@ -617,6 +618,88 @@
      },
      "401": {
       "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/v1/status": {
+   "get": {
+    "tags": [
+     "state"
+    ],
+    "summary": "Quick status",
+    "description": "Power, picture off, the input on screen and the sound, without reading every setting from the device. Meant for clients that ask often (Home Assistant asks every few seconds). Fields the unit cannot tell now are left out.",
+    "x-ru": {
+     "summary": "Быстрое состояние",
+     "description": "Питание, выключенная картинка, текущий источник и звук без чтения всех настроек из устройства. Для клиентов, которые спрашивают часто (Home Assistant спрашивает каждые несколько секунд). Поля, которые проектор сейчас не может сообщить, пропускаются."
+    },
+    "responses": {
+     "200": {
+      "description": "The status.",
+      "x-ru": "Состояние.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Status"
+        },
+        "example": {
+         "power": "on",
+         "picture_mute": false,
+         "input": "hdmi1",
+         "volume": {
+          "volume": 8,
+          "max": 15,
+          "mute": false
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/v1/signal": {
+   "get": {
+    "tags": [
+     "state"
+    ],
+    "summary": "Signal on screen",
+    "description": "The input signal as the projector's signal panel reads it: resolution, refresh rate and the kind of picture (SDR, HDR10, Dolby Vision, HLG). The projector reads it at most once a second.",
+    "x-ru": {
+     "summary": "Сигнал на экране",
+     "description": "Входной сигнал так, как его читает панель сигнала проектора: разрешение, частота кадров и вид картинки (SDR, HDR10, Dolby Vision, HLG). Проектор читает его не чаще раза в секунду."
+    },
+    "responses": {
+     "200": {
+      "description": "The signal.",
+      "x-ru": "Сигнал.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Signal"
+        },
+        "example": {
+         "active": true,
+         "input": "hdmi1",
+         "width": 3840,
+         "height": 2160,
+         "refresh": 23.98,
+         "hdr": "hdr10",
+         "vrr": false,
+         "allm": false,
+         "range": "auto"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "501": {
+      "$ref": "#/components/responses/NotSupported"
      }
     }
    }
@@ -3535,6 +3618,7 @@
      "name",
      "device",
      "build",
+     "id",
      "auth",
      "pairing"
     ],
@@ -3562,6 +3646,12 @@
       "type": "string",
       "description": "Lumen OS version.",
       "x-ru": "Версия Lumen OS."
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "description": "This projector's API id: random, made once, never from the hardware. Kept when Network control is turned off, so a client finds the same projector again. Also in the mDNS record (TXT id).",
+      "x-ru": "Идентификатор API этого проектора: случайный, создаётся один раз, никогда не из железа. Сохраняется, когда управление по сети выключают, чтобы клиент снова нашёл тот же проектор. Есть и в записи mDNS (TXT id)."
      },
      "auth": {
       "type": "string",
@@ -4217,6 +4307,101 @@
      "moving": {
       "type": "boolean",
       "const": true
+     }
+    }
+   },
+   "Status": {
+    "type": "object",
+    "required": [
+     "power",
+     "volume"
+    ],
+    "properties": {
+     "power": {
+      "type": "string",
+      "enum": [
+       "on",
+       "standby"
+      ]
+     },
+     "picture_mute": {
+      "type": "boolean"
+     },
+     "input": {
+      "type": "string"
+     },
+     "volume": {
+      "$ref": "#/components/schemas/Volume"
+     }
+    }
+   },
+   "Signal": {
+    "type": "object",
+    "required": [
+     "active"
+    ],
+    "properties": {
+     "active": {
+      "type": "boolean",
+      "description": "An HDMI input shows a picture now.",
+      "x-ru": "Вход HDMI сейчас показывает картинку."
+     },
+     "input": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The input on screen (home, hdmi1 ...).",
+      "x-ru": "Текущий источник (home, hdmi1 ...)."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Width of the signal in pixels.",
+      "x-ru": "Ширина сигнала в пикселях."
+     },
+     "height": {
+      "type": "integer",
+      "description": "Height of the signal in pixels.",
+      "x-ru": "Высота сигнала в пикселях."
+     },
+     "refresh": {
+      "type": "number",
+      "description": "Refresh rate in Hz.",
+      "x-ru": "Частота кадров в Гц."
+     },
+     "hdr": {
+      "type": "string",
+      "enum": [
+       "sdr",
+       "hdr10",
+       "dolby",
+       "hlg",
+       "hdr10_plus",
+       "vivid",
+       "other"
+      ],
+      "description": "Kind of the picture: SDR, HDR10, Dolby Vision, HLG, HDR10+, HDR Vivid or another HDR.",
+      "x-ru": "Вид картинки: SDR, HDR10, Dolby Vision, HLG, HDR10+, HDR Vivid или другой HDR."
+     },
+     "interlaced": {
+      "type": "boolean",
+      "description": "Interlaced signal.",
+      "x-ru": "Чересстрочный сигнал."
+     },
+     "vrr": {
+      "type": "boolean",
+      "description": "Variable refresh rate on.",
+      "x-ru": "Переменная частота кадров включена."
+     },
+     "allm": {
+      "type": "boolean",
+      "description": "The source asks for the low latency mode.",
+      "x-ru": "Источник просит режим низкой задержки."
+     },
+     "range": {
+      "type": "string",
+      "description": "Colour range setting of the input (auto, full, limited).",
+      "x-ru": "Настройка цветового диапазона входа (auto, full, limited)."
      }
     }
    }

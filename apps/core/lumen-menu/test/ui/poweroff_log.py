@@ -3,7 +3,7 @@
 """What a power menu Power off did, from logcat lines (threadtime, any buffers): "off" when Android's shutdown ran
 (ShutdownThread), "called" when only the shared Halt line is there (the call was made, the system did not go down),
 "sleep" when the system power key put Android to sleep (an injected KEYCODE_POWER: intercept_power, powerPress,
-"Going to sleep due to power_button", the bug of report LR-YVHNX4), "none" otherwise. A sleep line wins.
+"Going to sleep due to power_button", the bug of a user report), "none" otherwise. A sleep line wins.
   python3 poweroff_log.py LOGCAT_FILE      (prints the verdict)"""
 import re
 import sys

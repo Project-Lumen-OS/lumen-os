@@ -32,7 +32,7 @@ MODELS = {
             ("devices/g0082/image/selfbuild.tsv", "system/product/etc/default-permissions/z9x-projector.xml",
              "platform/image/etc/projector-default-permissions.xml"),
             "signature"),
-    "hb": ("devices/g0130/app/LumenProjector.layers", "devices/g0130/app/LumenProjector.manifest.diff",
+    "hb": ("vendors/xgimi/lines/hb/app/LumenProjector.layers", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff",
            ["devices/g0130/image/steps.tsv"],
            ("devices/g0130/image/steps.tsv", "{sys}/etc/default-permissions/z9x-projector-default-permissions.xml",
             "platform/image/etc/projector-default-permissions.xml"),

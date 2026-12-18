@@ -1,4 +1,4 @@
-# vendors/xgimi/firmware/rs20-1.6.52/stock.tsv: the official RS 20 package v1.6.52 its models run (read on xgimi-llm ~/rs20-1124).
+# vendors/xgimi/firmware/rs20-1.6.52/stock.tsv: the official RS 20 package v1.6.52 its models run (read on build-host ~/rs20-1124).
 # Columns: kind, key, value, evidence.
 fact	firmware	v1.6.52	META-INF/com/android/metadata post-build MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/v1.6.52:user/test-keys
 fact	folder	release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502	product-library CDN, 1-byte range answers 206

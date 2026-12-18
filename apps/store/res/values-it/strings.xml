@@ -63,8 +63,8 @@
     <string name="store_note_installed">La riga è comparsa subito dopo l\'installazione. Rimuovendo il modulo spariscono la riga e le sue impostazioni.</string>
     <string name="store_note_available">Dopo l\'installazione la riga compare in questa pagina. Rimuovendo il modulo spariscono la riga e le sue impostazioni.</string>
     <string name="store_next_row">La riga compare nella pagina %1$s e funziona subito.</string>
-    <string name="store_next_updates">Le nuove versioni le installa lo Store da solo nel controllo giornaliero.</string>
-    <string name="store_next_remove">Puoi rimuovere il modulo in qualsiasi momento.</string>
+    <string name="store_next_updates">Le nuove versioni attendono in Aggiornamenti e si installano solo dopo la tua conferma.</string>
+    <string name="store_next_remove">Puoi rimuoverlo qui in qualsiasi momento.</string>
     <string name="store_step_of">passo %1$d di %2$d</string>
     <string name="store_step_download">Download</string>
     <string name="store_step_downloaded">Scaricati %1$s</string>

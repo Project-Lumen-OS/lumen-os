@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+# lumen_kexec: out-of-tree module for the XGIMI Play 6 stock kernel 4.19.116+ (build.sh runs it in lumen-kmod:clang11)
+obj-m := lumen_kexec.o
+lumen_kexec-y := lk_main.o lk_reloc.o lk_fdt.o lk_fdt_ro.o lk_fdt_rw.o lk_fdt_wip.o lk_fdt_strerror.o
+LIBFDT := -I$(srctree)/scripts/dtc/libfdt
+CFLAGS_lk_fdt.o := $(LIBFDT)
+CFLAGS_lk_fdt_ro.o := $(LIBFDT)
+CFLAGS_lk_fdt_rw.o := $(LIBFDT)
+CFLAGS_lk_fdt_wip.o := $(LIBFDT)
+CFLAGS_lk_fdt_strerror.o := $(LIBFDT)

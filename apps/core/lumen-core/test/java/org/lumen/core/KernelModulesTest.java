@@ -169,7 +169,7 @@ class KernelModulesTest {
 
     /**
      * A load holds the capability across the root loader's answer (up to 20 s): the limits every module's caps call reads
-     * and the log line never wait for it (MainThreadWaits; the pattern of LR-DSYG5C's ANR in hdmi_audio).
+     * and the log line never wait for it (MainThreadWaits; the pattern of a user report's ANR in hdmi_audio).
      */
     @Test void theLimitsAndTheLogNeverWaitForATransaction() throws Exception {
         unit.askInside = new java.util.concurrent.CountDownLatch(1);

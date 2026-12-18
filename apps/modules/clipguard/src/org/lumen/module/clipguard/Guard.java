@@ -22,6 +22,15 @@ final class Guard {
             for (Mode m : values()) if (m.token.equals(t)) return m;
             return OFF;
         }
+
+        /**
+         * The screen's one switch (1.4): on = the rule picked under Rules and values ({@code rule}; FenceMan's
+         * highlight rule when none was picked), with his default values; off = nothing runs.
+         */
+        static Mode switched(boolean on, Mode rule) {
+            if (!on) return OFF;
+            return rule == DARK ? DARK : CUT;
+        }
     }
 
     /** One frame Core captured: APL and peak 0..255, the near-white pixels of the area counted, its number and age. */

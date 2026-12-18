@@ -15,12 +15,12 @@ import static org.lumen.projector.utils.Z9xHalReads.hdmiNow;
 final class Z9xHdmiRows extends Z9xRows {
     static final Result HDMI_ONLY = Result.refusedWith(Note.of("panel_game_hdmi_only"), null);
 
-    Z9xHdmiRows(Z9xFeatures menu) { super(menu); }
+    Z9xHdmiRows(HidlFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         switch (f) {
             case HDMI_RANGE: {                                            // QPC:1126
-                int i = Z9xMenuRules.indexOf(Z9xMenuRules.RANGE, v);
+                int i = HidlMenuRules.indexOf(HidlMenuRules.RANGE, v);
                 if (i < 0) return false;
                 final HdmiRange r = HdmiRange.values()[i];
                 write("635 hdmi range " + r, (g, g2) -> {
@@ -40,7 +40,7 @@ final class Z9xHdmiRows extends Z9xRows {
                 return true;
             }
             case PICTURE_ASPECT: {                                        // QPC:1160
-                int w = Z9xMenuRules.wireOf(Z9xMenuRules.ASPECT, Z9xMenuRules.ASPECT_WIRE, v);
+                int w = HidlMenuRules.wireOf(HidlMenuRules.ASPECT, HidlMenuRules.ASPECT_WIRE, v);
                 AspectRatio a = null;
                 for (AspectRatio x : AspectRatio.values()) if (x.wire == w) a = x;
                 if (a == null) return false;

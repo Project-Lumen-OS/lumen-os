@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """One power off for every family: the power menu's Power off of each family reaches the shared Halt.powerOff (Android's
-shutdown, as Settings > Power off), never the system power key (the X50 family's sleep, report LR-YVHNX4), and the Sleep
+shutdown, as Settings > Power off), never the system power key (the X50 family's sleep, a user report), and the Sleep
 items stay sleeps. Source wiring only (the call itself: HaltTest; on an emulator: ui/power_walk.py POWER_OFF=1).
   python3 poweroff_wiring.py GSI_ROOT"""
 import os
@@ -63,8 +63,9 @@ check("X50 Standby: the sleep is the power key, none when the stock choice power
 xs = read(V + "mt9681-aidl/src/org/lumen/x50/projector/X50Sleep.java")
 check("X50 family: the stock power off of a sleep (power.SleepRule) is the shared Halt.powerOff",
       "                Halt.powerOff(c, why);" in xs and "KEYCODE_POWER" not in xs)
-# the stock menu (power-menu-1127): the items of PowerItem, the 15 s power off in the shared round panel, the power key
-# again powers off on every family
+# the stock menu: the items of PowerItem, the 15 s power off in the shared round panel; the power key
+# again is the menu's Sleep on every family (stock: the power key's standby; a power off would hold the HDMI-CEC wake
+# off until the next start, a user report)
 rt = read("apps/LumenProjector/core/src/org/lumen/projector/ui/RoundTilePanel.java")
 check("round panel: no key stops the 15 s power off (stock: UP, DOWN and the keys that keep the focus keep it)",
       "stopCountdown(KeyEvent" not in rt and rt.count("stopCountdown(") == 3)
@@ -78,19 +79,24 @@ check("round panel: closing the menu stops the count", '        stopCountdown("m
 check("round panel: the stock 20 s auto hide", "AUTO_HIDE_MS = 20_000;" in rt and "autoHideMs() { return AUTO_HIDE_MS; }" in rt)
 check("Z9X HB RS20 Play 6 menu: the shared item list, Power off the countdown tile",
       "for (PowerItem item : PowerItem.offered(" in common and "@Override protected RoundTile countdownTile() { return powerOffTile; }" in common)
-check("Z9X HB RS20 Play 6 menu: the count end and the power key again power off (Family.powerOff)",
-      "        dismiss();\n        Family.powerOff(c);" in common and "        m.dismiss();\n        Family.powerOff(m.shownIn);" in common)
+check("Z9X HB RS20 Play 6 menu: the count end powers off (Family.powerOff), the power key again is the Sleep tile's sleep",
+      "        dismiss();\n        Family.powerOff(c);" in common
+      and '        m.stopCountdown(why);\n        Family.powerSleepWithFade(m.shownIn, "power menu sleep");' in common
+      and 'return guarded(() -> Family.powerSleepWithFade(ctx, "power menu sleep"));' in common
+      and common.count("Family.powerOff(") == 2)
 check("Z9X HB RS20 Play 6 menu: Turn off screen is the lamp.off row's LampOffHal",
       "LampOffHal.get(ctx).run(r -> { })" in common)
 kp = read(P + "PowerKeyPress.java")
-check("gmpf and Play 6 power key: a short press with the menu open powers off",
+check("gmpf and Play 6 power key: a short press with the menu open is the menu's Sleep, no power off",
       "PowerKeyPrefs.choice(ctx).shortPress(PowerMenu.isOpen())" in kp
-      and 'a == PowerAction.POWER_OFF && !PowerMenu.powerOffNow("power key " + press + " again")' in kp)
-check("shared round power menu: the count end and the power key again power off",
+      and 'a == PowerAction.MENU_SLEEP && !PowerMenu.sleepNow("power key " + press + " again")' in kp
+      and "powerOff" not in kp and "Halt" not in kp)
+check("shared round power menu: the count end powers off, the power key again is its Sleep",
       "@Override protected void onCountdownEnd() { closeThen(power::powerOff); }" in menu
-      and "        closeThen(power::powerOff);\n        return true;" in menu)
-check("X50 family: the press rule knows the open menu, its POWER_OFF is the menu's power off",
-      "() -> sMenu != null && sMenu.isShowing());" in x and 'sMenu.powerOffNow("remote power key again")' in x)
+      and "        closeThen(power::sleep);\n        return true;" in menu and menu.count("closeThen(power::powerOff)") == 2)
+check("X50 family: the press rule knows the open menu, its MENU_SLEEP is the menu's Sleep",
+      "() -> sMenu != null && sMenu.isShowing());" in x and 'sMenu.sleepNow("remote power key again")' in x
+      and "case POWER_OFF" not in x)
 h = read("apps/core/lumen-menu/src/org/lumen/projector/panel/Halt.java")
 check("Halt: shutdown(false, SHUTDOWN_USER_REQUESTED, false) and reboot(SHUTDOWN_USER_REQUESTED)",
       ".shutdown(false, PowerManager.SHUTDOWN_USER_REQUESTED, false);" in h and ".reboot(PowerManager.SHUTDOWN_USER_REQUESTED);" in h)
@@ -109,7 +115,7 @@ check("X50 family power key: the start refuses the press before PowerPress sees 
       and "            if (boot != null) {" in kx and kx.index("                return;\n", kx.index(BOOTX)) < kx.index("sPress.on("))
 print("poweroff_wiring: " + ("all green" if not FAILS else "%d FAIL" % len(FAILS)))
 bp = read("apps/core/lumen-menu/src/org/lumen/projector/panel/BootPress.java")
-check("BootPress: the two start properties and the user unlock feed BootKeys (LR-91FGEB)",
+check("BootPress: the two start properties and the user unlock feed BootKeys (LR-UC3J2R)",
       'BootKeys.refuse(SystemProperties.get(BootKeys.BOOT_COMPLETED, ""), SystemProperties.get(BootKeys.BOOTANIM, ""),' in bp
       and "um != null && um.isUserUnlocked());" in bp)
 sys.exit(1 if FAILS else 0)

@@ -32,6 +32,7 @@ public final class ClipGuardTest {
         signal();
         busy();
         modelPerFrame();
+        oneSwitch();
         System.out.println("ClipGuardTest: " + ok + " ok, " + bad + " failed");
         if (bad > 0) System.exit(1);
     }
@@ -449,5 +450,12 @@ public final class ClipGuardTest {
         s.tick(Guard.Mode.CUT, 5);
         check("per frame model: the same frame again is not a new frame", !s.fresh());
     }
-}
 
+    /** 1.4: the screen's one switch: on = the picked rule (FenceMan's highlight rule when none), off = nothing runs. */
+    private static void oneSwitch() {
+        check("switch off: nothing runs", Guard.Mode.switched(false, Guard.Mode.DARK) == Guard.Mode.OFF);
+        check("switch on, nothing picked: the highlight rule", Guard.Mode.switched(true, Guard.Mode.OFF) == Guard.Mode.CUT);
+        check("switch on: the highlight rule kept", Guard.Mode.switched(true, Guard.Mode.CUT) == Guard.Mode.CUT);
+        check("switch on: the dark scene rule kept", Guard.Mode.switched(true, Guard.Mode.DARK) == Guard.Mode.DARK);
+    }
+}

@@ -22,3 +22,7 @@ blk_recovery
 consent_body_recovery
 ready_title_recovery
 ready_body_recovery
+#
+# 2026-12-16, the three update modes: the English label of the first one is his word, Notify only
+# (was Only tell me); the other languages keep their text.
+auto_notify

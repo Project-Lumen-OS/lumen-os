@@ -22,7 +22,7 @@ class ThroughCoreTest {
             override fun get(key: String): String? = m[key]
             override fun put(key: String, value: String) { m[key] = value }
         }
-        private val pairing = Pairing(store, SecureRandom(), { 0L })
+        private val pairing = Pairing(store.apply { m[Pairing.KEY_ID] = "00112233445566778899aabbccddeeff" }, SecureRandom(), { 0L })
         val router = Router(projector(p), pairing) { null }
         val token: String = pairing.pair(pairing.pin(), "test").token
 
@@ -50,7 +50,12 @@ class ThroughCoreTest {
     }
 
     private fun throughCore(p: FakeProjector): Projector {
-        val caps = linkedMapOf<String, CoreCalls.Capability>(CoreProtocol.CAP_CONTROL to ControlCap { p })
+        val signal = object : CoreCalls.Capability {          // lumen-core ReadingCaps.Signal: the reader's answer
+            override fun verbs() = arrayOf(CoreProjector.SIGNAL_INFO)
+            override fun call(verb: String, args: Map<String, Any>, client: Any): Map<String, Any>? =
+                if (verb == CoreProjector.SIGNAL_INFO) p.sig?.let { HashMap(it) } else null
+        }
+        val caps = linkedMapOf(CoreProtocol.CAP_CONTROL to ControlCap { p }, CoreProtocol.CAP_SIGNAL to signal)
         val core = CoreCalls({ p }, { "" }, { 0L }, caps)
         val app = CoreCalls.Caller(false, true, "netapi", 10123, Projector.MODULE)
         val port = CorePort { op, args -> bundled(core.call(app, op, bundled(args))) }
@@ -59,6 +64,7 @@ class ThroughCoreTest {
 
     private val requests = listOf(
         "GET /v1/info" to null, "GET /v1/capabilities" to null, "GET /v1/state" to null, "GET /v1/power" to null,
+        "GET /v1/status" to null, "GET /v1/signal" to null,
         "PUT /v1/power" to "{\"power\":\"standby\"}", "POST /v1/power/standby" to null, "GET /v1/input" to null,
         "PUT /v1/input" to "{\"input\":\"hdmi2\"}", "POST /v1/input/home" to null, "GET /v1/volume" to null,
         "PUT /v1/volume" to "{\"level\":7}", "POST /v1/volume/up" to null, "POST /v1/volume/mute" to null,
@@ -90,6 +96,12 @@ class ThroughCoreTest {
     }
 
     @Test fun everyOperationAnswersTheSameThroughCore() = compare {}
+
+    @Test fun theSignalAnswersTheSameThroughCore() {
+        compare { sig = mapOf("port" to 1, "width" to 3840, "height" to 2160, "rate_centi" to 2397, "hdr" to "hdr_dolby",
+            "hdr_type" to 2, "vrr" to false, "allm" to true, "range" to "limited", "interlaced" to false) }
+        compare { sig = mapOf("port" to 0, "width" to 0, "height" to 0) }
+    }
 
     @Test fun refusalsAndFailuresTooThroughCore() {
         compare { outcome = Projector.Outcome.refused("lumen_n_3d_on") }

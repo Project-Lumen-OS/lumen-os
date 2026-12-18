@@ -27,7 +27,7 @@ import org.lumen.moduleapi.CoreProtocol;
  * <p>Threads: any. The unit's reads and writes (the menu engine waits for its main thread) run one at a time under a
  * lock of their own, the receiver's reads (the image's receiver bridge: seconds) under another; this object's monitor
  * only guards the state for a moment, so {@link #changed}, {@link #clientGone} and a fresh info never wait for a vendor
- * or bridge call (the pattern of LR-DSYG5C's ANR in hdmi_audio). A gone holder's mode goes off on the worker given at
+ * or bridge call (the pattern of a user report's ANR in hdmi_audio). A gone holder's mode goes off on the worker given at
  * construction, never on the thread that reports it (Core's gone thread is the family's HAL thread).
  */
 public final class StereoCap implements CoreCalls.Capability {

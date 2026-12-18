@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 /**
  * settings.txt of a manual report: every setting an HDMI-CEC, ARC / eARC or sound problem depends on, in one place
- * (evleo790 LR-9MEQZP had no CEC setting at all: its log helper did not answer, so hdmi.txt had no dump either).
+ * (a tester's report had no CEC setting at all: its log helper did not answer, so hdmi.txt had no dump either).
  * <ul>
  *   <li>the rows of Settings.Global, Secure and System whose key names HDMI, CEC, ARC, eARC, sound or volume;</li>
  *   <li>the framework's HDMI-CEC settings (the "CEC settings:" block of dumpsys hdmi_control: every HdmiCecConfig

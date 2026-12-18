@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dvin_name">Осы кірістегі Dolby Vision</string>
+    <string name="dvin_on">Қосулы (Dolby Vision)</string>
+    <string name="dvin_off">Өшірулі (HDR10)</string>
+    <string name="dvin_note">Өшірулі: ойнатқыш Dolby Vision орнына HDR10 жібереді. Dolby Vision-дағы қара түс сұр көрінсе көмектеседі.</string>
+    <string name="dvin_none">Dolby Vision бар HDMI кірісі экранда тұрғанда жұмыс істейді.</string>
+    <string name="dvin_failed">Бұл кірісте Dolby Vision ауыстырылмады.</string>
+    <string name="dvb_name">Dolby Vision қара деңгейі (бета)</string>
+    <string name="dvb_corrected">Түзетілген (Lumen)</string>
+    <string name="dvb_stock">Зауыттық</string>
+    <string name="dvb_note">Түзетілген: Dolby Vision 0,1 орнына 0,005 нит қараны көздейді, қара қара болып қалады, көлеңкелерде бөлшектер көрінеді. Тек жадта.</string>
+    <string name="dvb_none">Dolby Vision осы проекторда кемінде бір рет ойнағаннан кейін жұмыс істейді.</string>
+    <string name="dvb_failed">Dolby Vision қара деңгейін өзгерту мүмкін болмады.</string>
+</resources>

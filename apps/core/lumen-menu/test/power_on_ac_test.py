@@ -57,7 +57,7 @@ for dev, app in (('g0130', 'HB'), ('g0111', 'X50 family')):
 p6 = read('devices/g0058/hal/codes.tsv')
 ok('Play 6 codes carry no power on mode call', 'PowerOnMode' not in p6)
 
-z9codes = read('vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java')
+z9codes = read('vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java')
 hbcodes = read('vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java')
 p6codes = read('vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/hal/Play6Codes.java')
 for op in ('GET_POWER_ON_MODE', 'SET_POWER_ON_MODE'):

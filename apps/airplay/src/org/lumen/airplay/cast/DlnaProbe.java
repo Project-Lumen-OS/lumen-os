@@ -6,14 +6,14 @@ package org.lumen.airplay.cast;
 
 /**
  * Lumen Play's DLNA renderer as this unit sees it: while DLNA is on, its HTTP server answers the device description on
- * a fixed port on every address (kino-player dlna/Renderer PORT). Plain Java (host tested): the request and the reading
+ * a fixed port on every address (Lumen Play's renderer PORT). Plain Java (host tested): the request and the reading
  * of the answer; the socket is the screen's. If another app holds the port, Lumen Play takes a free one and the card
  * reads it as off.
  */
 public final class DlnaProbe {
     private DlnaProbe() {}
 
-    /** kino-player dlna/Renderer PORT. */
+    /** The port of Lumen Play's DLNA renderer. */
     public static final int PORT = 49595;
     public static final String REQUEST = "GET /description.xml HTTP/1.0\r\nHost: 127.0.0.1:" + PORT + "\r\n\r\n";
     /** UPnP device type of a media renderer (any version). */

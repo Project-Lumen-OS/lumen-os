@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+# The build container of the Lumen kernel modules for the 4.19 stock kernel (Play 6 line: lumen_port k419, lumen_kexec):
+# clang 11 like the stock kernel's build (CONFIG_CC_IS_CLANG and its code paths). docker build -t lumen-kmod:clang11 -f
+# platform/kernel/tools/Dockerfile.clang11 platform/kernel/tools
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends clang-11 llvm-11 binutils-arm-linux-gnueabihf make bc flex bison libssl-dev libelf-dev python3 xz-utils ca-certificates gcc libc6-dev cpio kmod file patch && rm -rf /var/lib/apt/lists/*

@@ -6,7 +6,6 @@ import android.content.pm.PackageInfo;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import org.lumen.menu.GeneralChoices;
 import org.lumen.projector.battery.Battery;
 import org.lumen.projector.battery.BatteryNotices;
 import org.lumen.projector.diag.Probe;
@@ -18,7 +17,7 @@ import java.util.function.Consumer;
 
 /**
  * The Play 6 part of the shared settings rows: IGmpf 420 / 419 through its HIDL facade (the row hides when 420 does not
- * answer), the statistics switch this app keeps (lumen-stats PrefsState: the Play 6 image has no updater), and the
+ * answer), and the
  * diagnostics of test builds only (ro.lumen.version play6-t..., stock analysis 6.4): the start gate,
  * IGmpf / IGmpf2 and the guard, the hash chains, 588, 402, 438, the battery raw values, the vendor power listener,
  * standby, HDMI and the 404 feature list on p6-long. No interface resolution on the Play 6.
@@ -52,18 +51,6 @@ public final class Play6SettingsDevice implements SettingsRows.Device {
         }, cb::accept);
     }
 
-    @Override public String[] bootTokens() { return GeneralChoices.BOOT_ONE_HDMI.clone(); }
-
-    @Override public Boolean stats() {
-        return org.lumen.stats.Ping.configured() ? org.lumen.stats.PrefsState.get(app).on() : null;
-    }
-
-    @Override public Boolean setStats(boolean on) {
-        if (!org.lumen.stats.Ping.configured()) return null;
-        org.lumen.stats.PrefsState stats = org.lumen.stats.PrefsState.get(app);
-        stats.setOn(on);
-        return stats.on();
-    }
 
     @Override public boolean diagnostics() { return Device.isTestBuild(); }
 

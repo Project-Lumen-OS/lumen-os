@@ -36,13 +36,13 @@ switches at every start and at every HDMI-CEC switch change; the framework has n
 reaches the flag at the next start) and the X50 line (`Writer.PAGE`, TV 53 / 52 through `CecSequences.vendor`: its page
 writes the flag with the stock sequences, so only the power off holds it, keeping its value for the next start:
 `CecWakeFlag.holdOffKeeping` / `releaseKept`). Tests: `sh test/wakeflag/run.sh` (rule, rows, every start, hold, the X50 hold,
-the LR-ETTRBV replay, wiring), mutants `sh test/wakeflag/mutate.sh`; the X50 adapter in the X50 host suite
+the a user report replay, wiring), mutants `sh test/wakeflag/mutate.sh`; the X50 adapter in the X50 host suite
 (CecRowsTest).
 
 A projector app uses it with `module lumen-cec` in its recipe (after `module lumen-menu`) and returns
 `CecPage.build(app, host, driver)` for `settings.cec` from its menu pages.
 
-Defaults (stock on every model, owner 2026-11-15): one table for all images, `devices/_image/cec_defaults.tsv`, with
+Defaults (stock on every model, 2026-11-15): one table for all images, `devices/_image/cec_defaults.tsv`, with
 the stock evidence per model dump in `devices/_image/cec_stock.tsv`. No XGIMI stock sends `<Standby>` to the HDMI
 devices when the projector sleeps, none wakes on `<Image View On>` (Play 6, an Android 11 stock, does), CEC is on.
 

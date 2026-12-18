@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * SleepCec against two traces of the same room going to sleep with HDMI 2 on screen: the stock X50 on Slava's bus
+ * SleepCec against two traces of the same room going to sleep with HDMI 2 on screen: the stock X50 on a tester's bus
  * sniffer and Lumen beta14 live. The framework part of the sleep (HdmiCecLocalDeviceTv.disableDevice: ARC
  * termination while ARC is up, then onStandby: {@code <Standby>} with tv_send_standby_on_sleep) is AOSP, the same in
  * the stock services.jar; this test models it and checks the model on the Lumen trace first.
@@ -84,6 +84,15 @@ public final class SleepCecTest {
                 stock);
         eq("Lumen beta14 trace: no Active Source", List.of(ARC_END, ARC_ENDED, STANDBY), live);
         eq("the framework model gives the Lumen beta14 trace", live, framework(true, true));
+        // each history line's time (capability cec gives it to modules: the HDMI report's last 10 minutes)
+        CecLog.Entry r = CecLog.parse("    [R] time=2026-11-26 10:24:07 message=<Report Power Status> 80:90:01");
+        java.util.TimeZone utc = java.util.TimeZone.getTimeZone("UTC"), msk = java.util.TimeZone.getTimeZone("GMT+03:00");
+        eq("a message line's time", "2026-11-26 10:24:07", r.time);
+        eq("its epoch time in UTC", 1795688647000L, r.millis(utc));
+        eq("its epoch time in the projector's zone", 1795688647000L - 3 * 3600_000L, r.millis(msk));
+        CecLog.Entry h = CecLog.parse("[H] time=2026-11-26 11:49:54 hotplug port=2 connected=false");
+        eq("a 5 V line's time", "2026-11-26 11:49:54", h.time);
+        eq("a line without a whole time has none", -1L, CecLog.parse("[S] time=2026-11-26 10:2 message=<x> 08:8F").millis(utc));
         // the fix
         eq("HDMI on screen: the stock order", stock, lumen(true, true, true, true));
         eq("HDMI on screen, standby switch off: Active Source still first (stock goes Home on every sleep)",

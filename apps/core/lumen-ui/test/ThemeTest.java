@@ -154,7 +154,7 @@ public final class ThemeTest {
         check(ratio(p.ring, p.bg) >= 3.0, t + " Setup ring on the field >= 3");
     }
 
-    /** The owner's pick Песок (light-palette/palettes.json sand) and the deeper ring blue on it, the dark ring kept. */
+    /** The pick Песок (light-palette/palettes.json sand) and the deeper ring blue on it, the dark ring kept. */
     static void sand(Palette p) {
         int[] want = { 0xFFCFC4B0, 0xFFD8CEBB, 0xFFC5BAA6, 0xFFDBD2C2, 0xFFE4DDD0, 0xFFD6CDBD, 0xFFB8AD99, 0xFF211C13,
                 0xFF463F33, 0xFF544C3F, 0xFF2F62D0, 0xFF5E5545 };

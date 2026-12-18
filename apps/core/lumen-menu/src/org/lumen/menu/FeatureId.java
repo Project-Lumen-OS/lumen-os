@@ -67,6 +67,12 @@ public enum FeatureId {
     PICTURE_AI_CONTRAST("picture.ai_contrast", FeatureKind.TOGGLE),
     /** super resolution */
     PICTURE_SUPER_RES("picture.super_res", FeatureKind.TOGGLE),
+    /**
+     * "Picture HUD" (professional settings, 2026-12-15, a tester on beta25): Lumen Core's one line over the picture
+     * (signal type, APL and P99.5 of the one capture's feed, the light level, the Store modules' fields; Core API level
+     * 8), off by default on every model (HudSwitch); a module setting of every model.
+     */
+    PICTURE_HUD("picture.hud", FeatureKind.TOGGLE),
     /** 120 Hz output */
     PICTURE_ULTRA120("picture.ultra120", FeatureKind.TOGGLE),
     /** expert picture page */
@@ -143,7 +149,7 @@ public enum FeatureId {
     /** network settings */
     NETWORK("network", FeatureKind.TILE),
     /**
-     * The Network tile's popup (owner variant A, 2026-11-19), stock Settings > Network order: the Connection row (the
+     * The Network tile's popup (variant A, 2026-11-19), stock Settings > Network order: the Connection row (the
      * network the projector is on, Ethernet first, then Wi-Fi; opens Android's network page), a line, the stock Wireless
      * Hotspot rows. Module rows
      * (lumen-system Hotspot), every model whose stock tree has the hotspot names all five.
@@ -166,12 +172,7 @@ public enum FeatureId {
     /** ALLM handling; options */
     GAME_ALLM("game.allm", FeatureKind.CHOICE),
     /**
-     * Lumen option (AVS TITAN 2026-12-01, off = stock): the picture mode list opens while the game mode runs, the
-     * pick is the game mode's picture mode, the settings that add frames of delay stay off (GamePictureOption)
-     */
-    GAME_PICTURE_FREE("game.picture_free", FeatureKind.TOGGLE),
-    /**
-     * Lumen option (FS Home Theater, a TITAN Noir Max 2026-12-02; off = stock): the user's Original frame rate
+     * Lumen option (a tester, a TITAN Noir Max 2026-12-02; off = stock): the user's Original frame rate
      * (the output follows the source's frame rate, no frame blended or made up) stays on when the game mode starts, the
      * other motion levels stay off (org.lumen.aipq.GameOriginalFrame); where the model's motion row has the Original frame
      */
@@ -285,10 +286,14 @@ public enum FeatureId {
     MIRROR_DIAG("dev.mirror_diag", FeatureKind.SCREEN),
     /** "Remote buttons": give a remote key an app or an action (apps/core/lumen-remote keys, KeyBindActivity) */
     SETTINGS_REMOTE_KEYS("settings.remote_keys", FeatureKind.SCREEN),
+    /**
+     * "Don't ask to reconnect the remote" (2026-12-15, a projector powered by a smart plug): on = the remote-lost
+     * prompt never comes by itself, as stock (the default); off = lumen-remote asks when no remote came back after a
+     * wake or its bond went (RemotePairing.askToReconnect). A module setting, every model with the remote module.
+     */
+    SETTINGS_REMOTE_QUIET("settings.remote_quiet", FeatureKind.TOGGLE),
     /** the stock power-on melody (IGmpf 420 / 419 on Z9X, HB and Play 6), from the old Projector settings page */
     POWER_ON_MUSIC("power.on_music", FeatureKind.TOGGLE),
-    /** what opens at power-on: options home, hdmi (one input) or home, hdmi1, hdmi2 (source.BootSource) */
-    POWER_BOOT_SOURCE("power.boot_source", FeatureKind.CHOICE),
     /** the voice assistant's speech language (mic key), only where a speech recogniser exists; options system, ru, en ... */
     VOICE_LANGUAGE("voice.language", FeatureKind.CHOICE),
     /** the voice assistant speaks its answers */
@@ -510,6 +515,17 @@ public enum FeatureId {
     /** the menu's size (General, MenuLook: normal / compact, more rows on a page), a module setting of every model */
     SETTINGS_MENU_DENSITY("settings.menu_density", FeatureKind.CHOICE),
     /**
+     * "Animation speed" (General, approved 2026-12-15, TITAN Noir Max user): Android's three animation scales as one
+     * choice, normal / fast / off (lumen-system AnimationSpeed); a module setting of every model.
+     */
+    SETTINGS_ANIM_SPEED("settings.anim_speed", FeatureKind.CHOICE),
+    /**
+     * "No contact with Lumen servers" (General, Help; 2026-12-15, promised on AVS): one switch that stops every
+     * call to Lumen's servers (statistics, problem reports, the Store, update checks, the catalogs), off by default;
+     * lumen-privacy NoContact, Settings.Global lumen_no_contact. A module setting of every model.
+     */
+    SETTINGS_NO_CONTACT("settings.no_contact", FeatureKind.TOGGLE),
+    /**
      * what a short press of the remote power key does (General, PowerKeyChoice: power_menu / sleep, the hold does the
      * other one; the profile's keys.power_short is the default), a module setting of every model whose app has the key
      */
@@ -536,7 +552,7 @@ public enum FeatureId {
     /** Android's developer options page (For developers, System), every model */
     DEV_ANDROID("dev.android", FeatureKind.SCREEN),
     /**
-     * The picture settings of every input (TITAN owner wish 2026-11-30, an option, off = stock): stock keeps every
+     * The picture settings of every input (TITAN user wish 2026-11-30, an option, off = stock): stock keeps every
      * picture value per input, picture mode and signal type ({@link InputCopy}). A page of the menu's own rows.
      */
     PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE),
@@ -546,6 +562,12 @@ public enum FeatureId {
     PICTURE_INPUTS_COPY("picture.inputs.copy", FeatureKind.ACTION),
     /** Undo the last copy: every input gets back the values it had before it (shown only while there is one). */
     PICTURE_INPUTS_UNDO("picture.inputs.undo", FeatureKind.ACTION),
+    /**
+     * Copy into Game: the values of this picture mode and signal type go into the vendor's game picture of every input
+     * (the rows that add delay and the dynamic black left out), with a question and the same undo; where the adapter
+     * names the game picture while the game mode runs ({@link InputCopy#GAME}, the platform's menu layer).
+     */
+    PICTURE_INPUTS_GAME("picture.inputs.game", FeatureKind.ACTION),
     /** the brightness slider of {@link #PICTURE_PQ} */
     PQ_BRIGHTNESS(PICTURE_PQ, "brightness"),
     /** the contrast slider of {@link #PICTURE_PQ} */

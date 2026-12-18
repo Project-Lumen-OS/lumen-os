@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lumen-menu Lumen option "Picture HUD" (professional settings; 2026-12-15, a tester on beta25): Lumen
+     Core's one line over the picture (Core API level 9), off by default, HudSwitch. -->
+<resources>
+    <string name="lumen_m_picture_hud">Picture HUD</string>
+</resources>

@@ -7,6 +7,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.Family;
 import org.lumen.projector.display.ThreeD;
 import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.GmpfClient;
@@ -30,7 +31,7 @@ final class Z9xPictureRows extends Z9xRows {
     /** 662 frame rate (centi-Hz) from which the 120 Hz output is refused on HDMI. */
     private static final int ULTRA120_MAX_FPS_CENTI = 6200;
 
-    Z9xPictureRows(Z9xFeatures menu) { super(menu); }
+    Z9xPictureRows(HidlFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         final boolean on = "on".equals(v);
@@ -78,6 +79,7 @@ final class Z9xPictureRows extends Z9xRows {
                 }, cb);
                 return true;
             case BOOST:                                                   // QPC:1708
+                if (!Family.boostStep()) return false;
                 write("IGmpf2 52 boost " + on, (g, g2) -> {
                     if (on && threeD(g)) return Result.refusedWith(Note.of("panel_boost_3d"), null);   // stock: Boost blocked in 3D
                     if (!g2.setBoost(on)) throw new IllegalStateException("52 returned false");
@@ -86,19 +88,18 @@ final class Z9xPictureRows extends Z9xRows {
                 }, cb);
                 return true;
             case PICTURE_MODE: {                                          // QPC:1682
-                int w = Z9xMenuRules.pmWire(v);
+                int w = HidlMenuRules.pmWire(v);
                 PictureMode m = w < 0 ? null : PictureMode.fromWire(w);
                 if (m == null) return false;
                 write("667 picture mode " + m, (g, g2) -> {
                     if (!g.setPictureMode(m)) throw new IllegalStateException("667 returned false");
                     org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);
-                    org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);   // the option's pick of the game mode
                     return null;
                 }, cb);
                 return true;
             }
             case PICTURE_COLOR_TEMP: {                                    // QPC:1058
-                int i = Z9xMenuRules.indexOf(Z9xMenuRules.CT, v);
+                int i = HidlMenuRules.indexOf(HidlMenuRules.CT, v);
                 if (i < 0) return false;
                 final ColorTemp c = ColorTemp.values()[i];
                 write("174 color temp " + c, (g, g2) -> {
@@ -109,7 +110,7 @@ final class Z9xPictureRows extends Z9xRows {
                 return true;
             }
             case PICTURE_MEMC: {
-                int i = Z9xMenuRules.indexOf(Z9xMenuRules.MEMC, v);
+                int i = HidlMenuRules.indexOf(HidlMenuRules.MEMC, v);
                 if (i < 0) return false;
                 final MemcLevel l = MemcLevel.values()[i];
                 write("669 memc " + l, (g, g2) -> { g.setMemcLevel(l); return null; }, cb);
@@ -175,7 +176,7 @@ final class Z9xPictureRows extends Z9xRows {
             } catch (Throwable t) {
                 Log.d(TAG, "157: " + t);
             }
-            prefs.edit().putBoolean(Z9xFeatures.KEY_ULTRA_120, now).apply();
+            prefs.edit().putBoolean(HidlFeatures.KEY_ULTRA_120, now).apply();
             return null;
         }, cb);
     }

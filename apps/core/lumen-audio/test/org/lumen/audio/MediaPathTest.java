@@ -59,8 +59,8 @@ public final class MediaPathTest {
         C.ok("no format on the same path", !MediaPath.formatAgain(A, A));
         C.ok("no format at the first report of a boot", !MediaPath.formatAgain(MediaPath.NONE, A));
         C.ok("no format without a path", !MediaPath.formatAgain(A, MediaPath.NONE));
-        // LR-5MVYWT 18:23:40: switch start 0 -> 2 sent the format (.167), path 2 not confirmed yet at the ARC connect (.177)
-        C.ok("LR-5MVYWT: no second format at the ARC connect after the switch start", !MediaPath.formatOnArc(S, true));
+        // a user report 18:23:40: switch start 0 -> 2 sent the format (.167), path 2 not confirmed yet at the ARC connect (.177)
+        C.ok("LR-UGGP7P: no second format at the ARC connect after the switch start", !MediaPath.formatOnArc(S, true));
         C.ok("ARC connect before the switch start: the switch sends it", !MediaPath.formatOnArc(S, false));
         C.ok("ARC back while the media stays on ARC: format once", MediaPath.formatOnArc(A, false));
         C.ok("ARC connect, media on ARC, sent since ARC came: nothing", !MediaPath.formatOnArc(A, true));
@@ -186,7 +186,7 @@ public final class MediaPathTest {
         }
         String[] recipes = {
                 "devices/g0082/app/LumenProjector.layers",
-                "devices/g0130/app/LumenProjector.layers",
+                "vendors/xgimi/lines/hb/app/LumenProjector.layers",
                 "devices/g0058/app/LumenProjector.layers",
                 "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers",
         };

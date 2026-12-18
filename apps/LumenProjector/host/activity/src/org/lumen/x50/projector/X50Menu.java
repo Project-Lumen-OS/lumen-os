@@ -33,7 +33,7 @@ import java.util.concurrent.Executors;
 
 /**
  * The X50 side of the shared quick menu D (apps/core/lumen-menu): the core's
- * panel/ProjectorMenu owns the one MenuController (Family.menuFeatures / menuPages / menuHost name this class) with the X50 adapter (X50Features over Gmpf on its own HAL thread), the X50 pages inside the menu (X50MenuPages:
+ * panel/ProjectorMenu owns the one MenuController (Family.menuFeatures / menuPages / menuHost name this class) with the X50 adapter (Mt9681Features over Gmpf on its own HAL thread), the X50 pages inside the menu (X50MenuPages:
  * sleep timer, remote pairing) and the ACTIVITY host (ActivityPanelHost + org.lumen.projector.ui.PanelActivity: the
  * same views in a translucent activity of this app, never an overlay window: LumenEyeGuard's black cover stays the top
  * window). Keys, Lumen Home and the screens' BACK reach it through KeyReceiver.openMenu / KeyReceiver.gear, which open
@@ -48,7 +48,7 @@ public final class X50Menu {
     /** The menu's HAL thread (Gmpf refuses the main thread); one call at a time, in order. */
     private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-d"));
 
-    private static X50Features sFeatures;
+    private static Mt9681Features sFeatures;
 
     private X50Menu() {}
 
@@ -81,7 +81,7 @@ public final class X50Menu {
     public static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
         Gmpf g = new Gmpf();
         AndroidSide side = new AndroidSide(app);
-        X50Features f = new X50Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),
+        Mt9681Features f = new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),
                 SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, side,
                 MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
         sFeatures = f;
@@ -149,8 +149,8 @@ public final class X50Menu {
         ProjectorMenu.gearLong(c, fallback);
     }
 
-    /** The Android side of X50Features: screens, Android pages, the sound output path, the stock questions. */
-    static final class AndroidSide implements X50Features.Host {
+    /** The Android side of Mt9681Features: screens, Android pages, the sound output path, the stock questions. */
+    static final class AndroidSide implements Mt9681Features.Host {
         private final Context app;
         /** The menu of a walk that builds its own (test/ui); the app's menu is the core's ProjectorMenu. */
         MenuController menu;
@@ -159,7 +159,7 @@ public final class X50Menu {
             this.app = app;
         }
 
-        /** The lens memory's own copies and options in the app's preferences, shared with the list page (ux2-1213). */
+        /** The lens memory's own copies and options in the app's preferences, shared with the list page. */
         @Override public LensMemory.Store lensStore() {
             return LensMemoryActivity.store(app);
         }

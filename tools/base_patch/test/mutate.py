@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Mutants of the A2DP, About, focus, switch and chooser fixes, of base_patch.py and axml.py: each one must turn test/run.sh red (run.sh green first).
+"""Mutants of the A2DP, About, focus, switch, chooser and install icon fixes, of base_patch.py and axml.py: each one must turn test/run.sh red (run.sh green first).
   python3 tools/base_patch/test/mutate.py"""
 import os
 import shutil
@@ -14,6 +14,7 @@ FIX = "tools/base_patch/tvsettings_a2dp/BluetoothA2dpConnector.java"
 AB = "tools/base_patch/tvsettings_about/AboutFragment.java"
 FO = "tools/base_patch/tvsettings_focus/SettingsPreferenceFragment.java"
 CH = "tools/base_patch/intentresolver_focus/ResolverViewPager.java"
+PI = "tools/base_patch/packageinstaller_icon/AppSnippet.java"
 BP = "tools/base_patch/base_patch.py"
 AX = "tools/base_patch/axml.py"
 SW = "tools/base_patch/tvsettings_switch/RestrictedSwitchPreference.java"
@@ -108,6 +109,20 @@ MUTANTS = {
     "new_class_check_off": (BP, "    if old:\n        raise Stop", "    if False:\n        raise Stop"),
     "row_first_class_only": (BP, "    return [c.lstrip(\"+\") for c in cls.split(\",\")]", "    return [cls.split(\",\")[0].lstrip(\"+\")]"),
     # the chooser fix
+    # the install dialog icon fix
+    "icon_unsized_drawn_unsized": (PI, "        int origW = sized ? drawable.getIntrinsicWidth() : Math.max(1, iconSize);",
+                                   "        int origW = drawable.getIntrinsicWidth();"),
+    "icon_height_unchecked": (PI, "\n                && drawable.getIntrinsicHeight() > 0;", ";"),
+    "icon_null_unchecked": (PI, "final boolean sized = drawable != null && ", "final boolean sized = "),
+    "icon_square_not_kept": (PI, "        int origH = sized ? drawable.getIntrinsicHeight() : origW;",
+                             "        int origH = sized ? drawable.getIntrinsicHeight() : 1;"),
+    "icon_binder_limit_off": (PI, "        if (Math.max(origW, origH) > maxSide) {", "        if (false) {"),
+    "icon_thin_side_zero": (PI, "            h = Math.max(1, (int) (ratio * h));", "            h = (int) (ratio * h);"),
+    "icon_unsized_not_drawn": (PI, "            drawable.setBounds(0, 0, w, h);\n            drawable.draw(canvas);\n",
+                               "            drawable.setBounds(0, 0, w, h);\n"),
+    "icon_unsized_bounds_kept": (PI, "            drawable.setBounds(0, 0, w, h);\n", ""),
+    "icon_bounds_not_restored": (PI, "            drawable.setBounds(bounds);\n", ""),
+    "icon_sized_draws_filled": (PI, "        if (sized) {\n            drawable.draw(canvas);", "        if (false) {\n            drawable.draw(canvas);"),
     "chooser_page_kept_blocked": (CH, "            ((ViewGroup) child).setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);\n",
                                   ""),
     "chooser_page_after": (CH, "setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);",
@@ -146,7 +161,7 @@ MUTANTS = {
 
 def run(tree):
     p = subprocess.run(["sh", os.path.join(tree, "tools", "base_patch", "test", "run.sh")], stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, text=True, env=dict(os.environ, BASE_APK="", CHOOSER_APK=""))
+                       stderr=subprocess.STDOUT, text=True, env=dict(os.environ, BASE_APK="", CHOOSER_APK="", INSTALLER_APK=""))
     return p.returncode, p.stdout
 
 

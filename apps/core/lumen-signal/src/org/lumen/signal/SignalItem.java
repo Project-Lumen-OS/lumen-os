@@ -68,6 +68,17 @@ public enum SignalItem {
     HDMI_FORMAT("hdmi_format", false, ReadSpeed.CARD, true, true),
     /** Android display mode (Display.getMode): no vendor call */
     SCREEN("screen", false, ReadSpeed.CARD, false),
+    /**
+     * the frame rate of the film a projector app plays, in mHz (GmTvManager 122 getVideoInfo: over the apps the field
+     * holds mHz, over HDMI 1/100 Hz, see HDMI_INFO), read only over the apps, only where the model's signal.tsv lists
+     * it (a unit whose local rate was measured) and shown only with fresh playback evidence ({@link LocalVideo})
+     */
+    VIDEO("video", true, ReadSpeed.CARD, false),
+    /**
+     * the panel's own timing in whole Hz (DisplayManager 57 getOutputTimingInfo verticalFreq: 119 or 120 while a 24p
+     * film plays), read only over the apps, where the model's signal.tsv lists it
+     */
+    PANEL("panel", true, ReadSpeed.CARD, false),
     /** where media sound goes (AudioManager): no vendor call */
     AUDIO_OUT("audio_out", false, ReadSpeed.CARD, false),
     /** the sound format setting (Settings.Global encoded_surround_output): no vendor call */
@@ -94,6 +105,9 @@ public enum SignalItem {
 
     /** true = read for the small card too, false = only while the full panel is open */
     public boolean card() { return speed == ReadSpeed.CARD || speed == ReadSpeed.CARD_SLOW; }
+
+    /** true = read only while the projector's apps are on screen (never over an HDMI input, whose units differ) */
+    public boolean appsOnly() { return this == VIDEO || this == PANEL; }
 
     public static SignalItem of(String token) {
         for (SignalItem i : values()) if (i.token.equals(token)) return i;

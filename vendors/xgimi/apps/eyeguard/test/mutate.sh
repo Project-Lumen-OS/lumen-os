@@ -174,7 +174,7 @@ mut cause_33_unreadable $SV/Armed.java '" times in a row", BlankCause.NO_ANSWER)
             if (!seen'
 mut cause_detector_never $SV/Armed.java ' s after the vendor start)"), BlankCause.DETECTOR_MISSING);' ' s after the vendor start)"), BlankCause.DETECTOR_UNSTEADY);'
 mut cause_detector_unsteady $SV/Detector.java '? BlankCause.DETECTOR_RESTARTED : BlankCause.DETECTOR_UNSTEADY;' '? BlankCause.DETECTOR_RESTARTED : BlankCause.DETECTOR_MISSING;'
-# LR-EHTESV: one detector restart gets the calm card (the picture comes back by itself), a loop the restart card
+# a user report: one detector restart gets the calm card (the picture comes back by itself), a loop the restart card
 mut restart_always_loop $SV/Armed.java 'BlankCause c = det.notSteady(now, from);' 'BlankCause c = BlankCause.DETECTOR_UNSTEADY;'
 mut restart_always_calm $SV/Armed.java 'BlankCause c = det.notSteady(now, from);' 'BlankCause c = BlankCause.DETECTOR_RESTARTED;'
 mut restart_boot_exits_counted $SV/Detector.java 'if (steadySeen && since >= 0' 'if (since >= 0'

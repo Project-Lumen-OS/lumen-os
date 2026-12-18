@@ -1,7 +1,7 @@
 # Every RS30 family model (one list, the same LumenProjector calls on every RS30 stock), since the RS30 Ultra Max
 # (g0155, 2026-11-12): the X50 Ultra's per-app exceptions as they are, kept equal to
 # devices/g0111/research/unbanned_lumenprojector.tsv row for row (the same app and the same stock behaviour). This stock
-# sends the same calls with the same values (newsettings v1.1.42, decompiled on xgimi-builder
+# sends the same calls with the same values (newsettings v1.1.42, decompiled on build-host
 # ~/devices/g0155_mt9681/work/dec): KeyStoneManager 225 autoFocus((byte) 47) after a zoom, 261-327
 # setLowConfigureKeyStoneValue(50) and setTiltShiftMove(13, 0f) in the keystone reset; tree nodes reset_keystone,
 # zoom_and_optical_shift. Format and rules: the g0111 file. rs30-parity-projection: the lens memory rows 107-110; the

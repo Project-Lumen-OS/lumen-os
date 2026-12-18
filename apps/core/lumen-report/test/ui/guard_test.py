@@ -75,8 +75,9 @@ threading.Thread(target=fs.serve_forever, daemon=True).start()
 try:
     wait_port(fake)
     real = walk_guard.real_hosts()
-    ok({"stats.lumen-os.net", "<domain>"} <= real, "the real report hosts are read from ReportUrl.java: %s"
+    ok({"stats.lumen-os.net"} <= real, "the real report hosts are read from ReportUrl.java and LumenServers.java: %s"
        % " ".join(sorted(real)))
+    ok(all(h == "lumen-os.net" or h.endswith(".lumen-os.net") for h in real), "every real report host is a Lumen name")
     good = "https://10.0.2.2:%d/lumen/v1/report" % fake
     down = "https://10.0.2.2:%d/lumen/v1/report" % closed
     ok(walk_guard.check(good, good, "fake") is None, "the running fake server passes")

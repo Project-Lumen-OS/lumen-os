@@ -27,12 +27,16 @@ SettingsDump BootLogs ReportDirs"
 set --
 for c in $PURE; do set -- "$@" "$S/$c.java"; done
 mkdir -p "$OUT/pure" "$OUT/android/org/lumen/projector" "$OUT/android/org/lumen/icons"
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/pure" "$@" "$HERE/test/org/lumen/report/ReportTest.java"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/pure" "$@" "$G/apps/core/lumen-privacy/src/org/lumen/privacy/LumenServers.java" \
+  "$G/apps/core/lumen-privacy/src/org/lumen/privacy/OneConnection.java" \
+  "$HERE/test/org/lumen/report/ReportTest.java" "$HERE/test/org/lumen/report/NoContactNetTest.java"
 # a throwaway TLS key for the frozen-upload test (a local server that stops reading the body)
 "$JAVA_HOME/bin/keytool" -genkeypair -keyalg EC -groupname secp256r1 -alias t -dname CN=localhost \
   -ext SAN=dns:localhost,ip:127.0.0.1 -validity 2 -keystore "$OUT/tls.p12" -storetype PKCS12 \
   -storepass lumen-test -keypass lumen-test >/dev/null 2>&1
 "$JAVA_HOME/bin/java" -Dlumen.report.tls="$OUT/tls.p12" -cp "$OUT/pure" org.lumen.report.ReportTest
+# "No contact with Lumen servers" in every request and address of an upload, no hidden resend (local TLS receiver)
+"$JAVA_HOME/bin/java" -Dlumen.report.tls="$OUT/tls.p12" -cp "$OUT/pure" org.lumen.report.NoContactNetTest
 # the stub R: every string of the base file and every drawable of the module
 {
   echo "package org.lumen.projector;"
@@ -61,7 +65,7 @@ I=$G/apps/core/lumen-icons
 } > "$OUT/android/org/lumen/icons/R.java"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -source 17 -target 17 -d "$OUT/android" -cp "$HJ:$AJ" \
   "$OUT/android/org/lumen/projector/R.java" "$OUT/android/org/lumen/icons/R.java" "$S"/*.java "$I"/src/org/lumen/icons/*.java \
-  "$U"/*.java "$U"/page/*.java "$U"/theme/*.java
+  "$U"/*.java "$U"/page/*.java "$U"/theme/*.java "$G"/apps/core/lumen-privacy/src/org/lumen/privacy/*.java
 echo "ok   android: $(ls "$S"/*.java | wc -l | tr -d ' ') module sources compile against android-34"
 bash "$HERE/test/report_helper_test.sh"
 bash "$HERE/test/logkeep_test.sh"

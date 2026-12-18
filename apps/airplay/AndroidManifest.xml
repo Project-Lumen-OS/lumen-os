@@ -12,7 +12,7 @@
   the casting page of every model with AirPlay, screen mirroring (org.lumen.miracast, through its
   control provider) and DLNA (Lumen Play); it is the Home tile (LEANBACK_LAUNCHER, label Screen
   casting) and the target of org.lumen.cast.SCREEN (the menu's All settings row). It is also the
-  only settings page of AirPlay and Miracast (old-ui-1125: the AirPlay settings screen is gone, its
+  only settings page of AirPlay and Miracast (the AirPlay settings screen is gone, its
   addresses below now open the casting page; the Miracast settings address redirects here). It is reached through
   Settings > Apps > AirPlay > Open (TvSettings uses getLaunchIntentForPackage, which picks the
   MAIN + INFO activity; launchers do not list INFO), the service notification
@@ -57,6 +57,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- the casting screen turns Wi-Fi on for screen mirroring (Wi-Fi Direct) on a projector that runs on a cable
+         (CastRules.wifiForMirroring); Android lets a system app with it call setWifiEnabled -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

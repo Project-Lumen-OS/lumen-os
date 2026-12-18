@@ -1018,7 +1018,7 @@ public final class AirPlayService extends Service {
     /**
      * The screen mirroring receiver (org.lumen.miracast) stays visible to phones with Wi-Fi Direct peer discovery,
      * whose scans take the one Wi-Fi radio off the access point's channel every second or so: AirPlay packets then
-     * come in bursts with gaps of several hundred ms (owner's RS30 Pro Flagship, 2026-12-07: 66 scans in 81 s of
+     * come in bursts with gaps of several hundred ms (a test RS30 Pro Flagship, 2026-12-07: 66 scans in 81 s of
      * AirPlay audio). So discovery is held off while a session plays, as the stock firmware stops its mirroring service
      * while its AirPlay screen is in front. The hold is a lease (renewed every 30 s): a crash of this app leaves
      * the receiver visible again within 90 s. Without the receiver (no Wi-Fi Direct, other image) the call fails

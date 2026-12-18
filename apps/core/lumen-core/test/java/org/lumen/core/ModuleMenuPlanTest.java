@@ -120,4 +120,29 @@ public final class ModuleMenuPlanTest {
         assertThat(store.all("org.lumen.module.d")).isEmpty();
         assertThat(v.get("org.lumen.module.d", dl)).isEqualTo("balanced");           // a new install starts on again
     }
+
+    /**
+     * Rows go to the menu in groups by place (section and the stock rows they stand beside, ModuleRows places): rows
+     * that share a place stay together in the module's order, a row beside other stock rows is a group of its own,
+     * rows without places stay grouped by section as before.
+     */
+    @Test
+    public void rowsGroupedByPlace() throws Exception {
+        String rows = "row picture a toggle t\nrow picture b toggle t\nrow picture c toggle t\nrow sound d toggle t\nrow picture e toggle t\n";
+        String places = "beside a picture.dynamic_black\nbeside b picture.hdr\nbeside c picture.dynamic_black\n";
+        ModuleMenuPlan.Entry m = new ModuleMenuPlan.Entry("org.lumen.module.x", 1, ModuleRows.parse(rows, places));
+        Map<ModuleMenuPlan.Place, List<ModuleRows.Row>> g = ModuleMenuPlan.byPlace(m);
+        assertThat(g.keySet().stream().map(Object::toString).collect(java.util.stream.Collectors.toList())).containsExactly(
+                "picture beside [picture.dynamic_black]", "picture beside [picture.hdr]", "sound", "picture").inOrder();
+        List<String> ids = new java.util.ArrayList<>();
+        for (ModuleRows.Row r : g.values().iterator().next()) ids.add(r.id);
+        assertThat(ids).containsExactly("a", "c").inOrder();
+        ModuleMenuPlan.Place picture = null;
+        for (ModuleMenuPlan.Place p : g.keySet()) if (p.beside.isEmpty() && p.section.equals("picture")) picture = p;
+        assertThat(g.get(picture)).hasSize(1);
+        assertThat(g.get(picture).get(0).id).isEqualTo("e");
+        Map<ModuleMenuPlan.Place, List<ModuleRows.Row>> plain = ModuleMenuPlan.byPlace(e("org.lumen.module.y", 1, rows));
+        assertThat(plain).hasSize(2);                                    // no places: one group per section
+        assertThat(plain.values().iterator().next()).hasSize(4);
+    }
 }

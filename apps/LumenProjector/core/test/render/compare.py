@@ -6,7 +6,7 @@
    '^ <line> => <new> | <new>' new lines right after <line> (that place only: the same lines elsewhere stay compared);
    '<tab># reason' after each. A delta matches in every block, or only in the blocks of the scenarios it names in
    '[<scenario>,<scenario>] ' after the sign. Prints the remaining differences."""
-import re, sys
+import os, re, sys
 from difflib import SequenceMatcher
 
 def blocks(path):
@@ -20,7 +20,13 @@ def blocks(path):
 
 old, new = blocks(sys.argv[1]), blocks(sys.argv[2])
 gone, added, changed, moved, runs = {}, {}, {}, {}, {}
-for raw in open(sys.argv[3], encoding="utf-8").read().splitlines():
+# the decided deltas: deltas.txt and one file per change in deltas.d/ beside it (each branch adds its own file, so
+# two branches never edit the same lines; deltas.txt itself only takes rows a release folds in)
+_dd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])), "deltas.d")
+_lines = []
+for _f in [sys.argv[3]] + (sorted(os.path.join(_dd, n) for n in os.listdir(_dd) if n.endswith(".txt")) if os.path.isdir(_dd) else []):
+    _lines += open(_f, encoding="utf-8").read().splitlines()
+for raw in _lines:
     line = raw.split("\t#", 1)[0].rstrip()
     if not line or line.startswith("#"): continue
     sign, body = line[:2], line[2:]

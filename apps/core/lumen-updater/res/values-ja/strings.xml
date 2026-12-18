@@ -11,7 +11,9 @@
     <string name="row_auto">自動アップデート</string>
     <string name="auto_notify">通知のみ</string>
     <string name="auto_download">自動でダウンロード</string>
+    <string name="auto_install">自動でインストール</string>
     <string name="auto_hint">アップデートが同意なしにインストールされることはありません。</string>
+    <string name="auto_hint_install">プロジェクターがアイドル状態のときだけインストールし、映画、音楽、HDMI 入力の使用中には行いません。新しいバージョンは次回の再起動で起動します。</string>
     <string name="row_beta">ベータ版アップデート</string>
     <string name="beta_on">オン</string>
     <string name="beta_hint">ベータ版は早く届きますが、テストは少なめです。オフにすると、より新しい通常版が出るまで現在のバージョンのままになります。</string>
@@ -111,6 +113,7 @@
     <string name="ch_updates">システム アップデート</string>
     <string name="n_available_body">開いてダウンロードとインストールを行います。</string>
     <string name="n_ready_title">再起動してアップデートを完了</string>
+    <string name="n_auto_title">Lumen OS %1$s を自動でインストールしています</string>
     <string name="blk_recovery">このプロジェクターはまだインターネット経由でアップデートをインストールできません。1回限りの設定が済んでいません。パソコンから lumen-install でアップデートしてください。</string>
     <string name="blk_power">電源アダプターを接続してください。アップデートには数分かかります。</string>
     <string name="consent_title_recovery">アップデートをインストールしますか?</string>

@@ -7,7 +7,9 @@ import java.io.File;
 
 /**
  * Parity probe stand-in: the files folder is the probe's temp folder, getSystemService(PowerManager) gives the
- * probe's thermal state (null when THERMAL &lt; 0), the sticky battery broadcast is BATTERY (null = none).
+ * probe's thermal state (null when THERMAL &lt; 0), the sticky battery broadcast is BATTERY (null = none), and no
+ * content resolver (org.lumen.privacy.NoContact reads its setting through one; Http asks it only once the app set its
+ * context, which no probe does, and a setting it cannot read counts as No contact on).
  */
 public class Context {
     public static File DIR = new File(".");
@@ -17,6 +19,7 @@ public class Context {
     public Context createDeviceProtectedStorageContext() { return this; }
     public File getNoBackupFilesDir() { return DIR; }
     public File getFilesDir() { return DIR; }
+    public android.content.ContentResolver getContentResolver() { return null; }
 
     @SuppressWarnings("unchecked")
     public <T> T getSystemService(Class<T> c) {

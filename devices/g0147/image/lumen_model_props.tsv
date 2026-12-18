@@ -1,0 +1,9 @@
+# The stock model property file of the Z6X Pro G0147 image (tools/devices/model_props.py, lumen_model_props.rc): one
+# row per model code and vendor firmware whose file the stock dump has (DUMP = the image's own stock dump: the official
+# G0147 v3.2.1 FULL package unpacked on the build host, model.toml var.DUMP). Every line of the model rule (lines = rule).
+## The Z6X Pro G0147 image serves only G0147 on v3.2.1 (the one firmware of the official server). Among the lines:
+## vendor.mstar.hwc.framebuffer.format (vendor hwcomposer), ro.xgimi.mem.policy=1P5G (vendor init.fusion.rc memory
+## watermark of a 1.5 GB unit), persist.vendor.xgimi.hd_server (the human detection server of the eye protection),
+## ro.xgimi.default.aipq (the default AI scene).
+# model	firmware	prop file	stock sha256	dump	lines
+G0147	v3.2.1	lumen_model_prop_mengqinpro.txt	97f71f241c65bcddf5cf750fe4439f66aa4155bab0396488eee1465d971dc134	DUMP	rule

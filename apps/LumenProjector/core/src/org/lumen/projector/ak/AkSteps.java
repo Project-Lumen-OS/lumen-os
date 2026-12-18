@@ -23,7 +23,7 @@ package org.lumen.projector.ak;
  * 108 and the LCK values are steps of the board families' stock only ({@code boards}); for the lattice families they
  * stay NOT_OURS as before.
  */
-final class AkSteps {
+public final class AkSteps {
     static final int NOT_OURS = 0, RESULT = 1, HIDE = 2, CURTAIN = 3, PATTERN = 4, CORNERS = 5, FADE = 6, FADE_GONE = 7,
             END = 8, ZOOM = 9, WHITE = 10, DONE = 11, DETECT = 12;
     static final String UI_MODE = "AK_Ui_Mode", UI_MODE_30W = "AK_30w_Ui_Mode", LCK = "AK_Ui_LCK_P", DETECT_END = "_Detect";
@@ -79,6 +79,25 @@ final class AkSteps {
         return action >= CURTAIN && action <= DONE;
     }
 
+    /** The stock feature keys of the pattern choice (SystemUI FeatureUtils SUPPORT_ADAPTIVED_AK, FEATURE_AK4_IMAGE_TYPE). */
+    static final String KEY_ADAPTIVE_AK = "support_Adaptived_AK", KEY_AK4_IMAGE = "obstacle_ak_image_type";
+
+    /**
+     * The HalController families (Z9X, RS 20, Z9X HB): true when the unit's stock draws the board ({@link AkBoards#AK4}),
+     * false for the config.yaml lattice. Stock SystemUI release_838 of these firmwares (FeatureUtils static init,
+     * AK2Window.show 107 / 109, the same code on the Z9X, the RS 20 v1.6.52 and the Z9X HB): supportAk4 = the adaptive AK
+     * value (default "3") compares as a string to "4" or more (FeatureSupportUtils.A_AUTO_FOCUS_UI); then the AK4 image
+     * type (default "0"): "1" = ak4_30w, the config.yaml lattice (Z9X G0082: 5, 1), any other = ak4_bg, the board (RS 20
+     * G0063 .. G0089: 5 and no type; its vendor reference picture public/AK/2.png is the MT9681 one the board was
+     * measured on). "2" is the Z9X HB's ak4_30w_one_key (G0130: 5, 2) and no supportAk4 is ak2_two_bg: neither is
+     * measured, they keep the lattice. {@code adaptive} / {@code type}: the feature values, null when absent.
+     */
+    static boolean stockBoards(String adaptive, String type) {
+        String a = adaptive != null ? adaptive.trim() : "3";
+        String t = type != null ? type.trim() : "0";
+        return a.compareTo("4") >= 0 && !"1".equals(t) && !"2".equals(t);
+    }
+
     /**
      * The board a board family draws for {@code action} (stock FeatureUtils): short throw (the stock isShortFocus,
      * feature support_af_type 2, the same word as the short focus chart) 107 by value LCK1 .. LCK4 (another value keeps
@@ -94,5 +113,34 @@ final class AkSteps {
             return current != null ? current : AkBoards.LCK1;
         }
         return current != null ? current : AkBoards.LCK1;
+    }
+
+    // ------------------------------------------------------------------ the fit-to-screen hint window
+    /**
+     * The focusEvent 105 value of the stock fit-to-screen hint window (AK2Window.MSG_AK_UI_CURTAIN_FIT_GUIDE): with "Fit
+     * to screen" on, "Fit to screen now" (newAutoKst(11)) makes the vendor reset the keystone, send 105 with it and wait
+     * for newAutoKst(12). Stock SystemUI release_838 FocusUIV2 shows AuxiliaryCurtainAlignDialog for it (:552 in the
+     * HIDL firmwares, :584-588 in the AIDL ones); core CurtainAlignOverlay draws it here.
+     */
+    public static final String FIT_GUIDE = "AK_Curtain_Fit_Guide";
+    /** Stock AuxiliaryCurtainAlignDialog lastKeyOnTime: a key up this soon after the previous one is ignored. */
+    public static final long FIT_KEY_GAP_MS = 200;
+    /** {@link #fitKey}: the window stays; it closes with (0, false); it closes and the fit goes on with newAutoKst(12). */
+    public static final int FIT_STAY = 0, FIT_CANCEL = 1, FIT_CONTINUE = 2;
+
+    /** True when focusEvent ({@code type}, {@code value}) opens the fit-to-screen hint window. */
+    public static boolean fitGuide(int type, String value) {
+        return type == 105 && FIT_GUIDE.equals(value);
+    }
+
+    /**
+     * One key up on the hint window, {@code sinceLastUpMs} after the previous key up (stock
+     * AuxiliaryCurtainAlignDialog.onKeyUp :221-233): too soon is ignored; OK (DPAD_CENTER) closes the window and the fit
+     * goes on, BACK closes it; any other key leaves it up.
+     */
+    public static int fitKey(boolean ok, boolean back, long sinceLastUpMs) {
+        if (sinceLastUpMs <= FIT_KEY_GAP_MS) return FIT_STAY;
+        if (ok) return FIT_CONTINUE;
+        return back ? FIT_CANCEL : FIT_STAY;
     }
 }

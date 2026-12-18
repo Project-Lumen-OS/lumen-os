@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+  CEC tools (org.lumen.module.cectools, apps/modules/cec-tools): a Lumen Store TEST module (channel tester, not in the
+  public catalog) made from HDMI-CEC Inspector 2.1.0a by Avalones. Its General row opens a short screen for
+  the remote (HDMI-CEC on or off, the devices on the bus, the page's address, code and QR code); its Web access row,
+  off by default, serves the inspector on the LAN (port 8761, lumen-module-web: paired clients only). The page decodes
+  and builds CEC frames in the browser, reads the projector's CEC history and sends what the projector's framework can
+  send, all through Lumen Core's capability cec (Core API 8); the module never opens the CEC HAL.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.cectools"
+    android:versionCode="2"
+    android:versionName="0.2-test">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/cec_tools_name"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".CecScreen"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name=".CecReportScreen"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <service
+            android:name=".CecToolsService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

@@ -11,7 +11,7 @@ package org.lumen.home.proj;
  *    standby-state provider under the same signature permissions (it defines them there), so the actions, extras and
  *    permissions of ProjectorBridge stay as they are. A new model of the family needs no change here.
  *  - the RS30 images (ro.lumen.device=g0155 RS30 Ultra Max, g0170 RS30 Ultra, g0171 RS30 Pro Flagship, g0169 RS30 Ultra
- *    Flagship: their recipe
+ *    Flagship, g0168 RS30 Pro Highlight: their recipe
  *    on the bare Lineage base, no ro.lumen.image_family, the same LumenProjector app): org.lumen.x50.projector.
  *  - every other image (Z9X ro.lumen.image_family=z9x, the HB, the Play 6, an unset or unreadable value): org.lumen.projector,
  *    as before.
@@ -31,7 +31,7 @@ public final class ProjectorTarget {
     public static final String RS30_ULTRA_IMAGE = "g0170";
     /** ro.lumen.device of every RS30 family image (the same recipe, the X50 family app), the old line's models and the MIRA line too. */
     private static final java.util.Set<String> RS30_IMAGES = new java.util.HashSet<>(java.util.Arrays.asList(
-            RS30_IMAGE, RS30_ULTRA_IMAGE, "g0171", "g0169", "g0114", "g0115", "g0124", "g0125", "g0104", "g0109", "g0110"));
+            RS30_IMAGE, RS30_ULTRA_IMAGE, "g0168", "g0171", "g0169", "g0114", "g0115", "g0124", "g0125", "g0104", "g0109", "g0110"));
 
     /** The projector app for this image's ro.lumen.image_family and ro.lumen.device (exact values, surrounding blanks ignored). */
     public static String packageFor(String imageDevice, String lumenDevice) {

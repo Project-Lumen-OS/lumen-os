@@ -1,5 +1,5 @@
 # Deliberate copies of Z9X and HB files in the X50 Ultra (g0111) port, checked by tools/devices/check_forks.py
-#. One row per copy, tab-separated, paths relative to gsi/:
+#. One row per copy, tab-separated, paths relative to the source tree:
 #   X50 path <TAB> origin <TAB> sha256 of the origin at fork time <TAB> note
 # Files the X50 image takes from the Z9X image unchanged are not forks: they stay the base image's bytes
 # (devices/g0111/image/compose_x50.sh, the image check devices/g0111/image/verify.tsv).

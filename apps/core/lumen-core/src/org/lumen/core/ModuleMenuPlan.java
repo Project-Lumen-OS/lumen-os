@@ -126,10 +126,35 @@ public final class ModuleMenuPlan {
         return out;
     }
 
-    /** The rows of {@code e} grouped by section, sections in first-row order. */
-    public static Map<String, List<ModuleRows.Row>> bySection(Entry e) {
-        Map<String, List<ModuleRows.Row>> m = new LinkedHashMap<>();
-        for (ModuleRows.Row r : e.rows.rows()) m.computeIfAbsent(r.section, k -> new ArrayList<>()).add(r);
+    /** Where a group of a module's rows goes: their section and the menu rows they stand beside (ModuleRows places). */
+    public static final class Place {
+        public final String section;
+        public final List<String> beside;
+
+        Place(String section, List<String> beside) {
+            this.section = section;
+            this.beside = beside;
+        }
+
+        @Override public boolean equals(Object o) {
+            return o instanceof Place && ((Place) o).section.equals(section) && ((Place) o).beside.equals(beside);
+        }
+
+        @Override public int hashCode() { return section.hashCode() * 31 + beside.hashCode(); }
+
+        @Override public String toString() { return beside.isEmpty() ? section : section + " beside " + beside; }
+    }
+
+    /**
+     * The rows of {@code e} grouped by where they go (section and anchors), in first-row order: the menu registers each
+     * group once, so rows that share a place stay together in the module's order and rows beside different stock rows
+     * go to each one.
+     */
+    public static Map<Place, List<ModuleRows.Row>> byPlace(Entry e) {
+        Map<Place, List<ModuleRows.Row>> m = new LinkedHashMap<>();
+        for (ModuleRows.Row r : e.rows.rows()) {
+            m.computeIfAbsent(new Place(r.section, r.beside()), k -> new ArrayList<>()).add(r);
+        }
         return m;
     }
 }

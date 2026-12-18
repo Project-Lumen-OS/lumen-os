@@ -6,8 +6,7 @@ import android.content.SharedPreferences;
 
 /**
  * The statistics state of an app without an updater (the projector app of the Play 6, the X50 and the RS30) in its
- * own preferences file lumen_stats. Its settings show the switch (on, setOn); turning it off forgets the install id
- * and what was sent, so a later send starts as a new install.
+ * own preferences file lumen_stats. Consent belongs to the device, not this state.
  */
 public final class PrefsState implements StatsState {
     private static PrefsState sInstance;
@@ -19,15 +18,8 @@ public final class PrefsState implements StatsState {
 
     public static synchronized PrefsState get(Context c) {
         if (sInstance == null) sInstance = new PrefsState(c);
+        org.lumen.privacy.StatisticsConsent.resetDelivery(c, sInstance.p, "id", "day", "try", "vc", "version", "boot");
         return sInstance;
-    }
-
-    @Override public boolean on() { return p.getBoolean("on", Ping.DEFAULT_ON); }
-
-    public void setOn(boolean on) {
-        SharedPreferences.Editor e = p.edit().putBoolean("on", on);
-        if (!on) e.remove("id").remove("day").remove("try").remove("vc").remove("version").remove("boot");
-        e.apply();
     }
 
     @Override public synchronized String id() {

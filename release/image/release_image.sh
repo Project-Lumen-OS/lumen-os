@@ -4,7 +4,7 @@
 # image, the way tools/lumen_v1.sh finishes a Z9X release: only build.prop lines change, nothing else in the image.
 #
 #   release/image/release_image.sh IN.img VERSION OUT.img
-#     IN.img   play6/tN/system_play6_tN.img (the build the owner tested on the device)
+#     IN.img   play6/tN/system_play6_tN.img (the build the maintainer tested on the device)
 #     VERSION  x.y.z, the version the installer checks (installer/release.conf VERSION = ro.lumen.version), or
 #              x.y.z-<mark> for a pre-release (lower case letters and digits, e.g. 1.0.10-beta1): its
 #              ro.lumen.version_code is the one of x.y.z, so a pre-release never claims a later release's number
@@ -17,7 +17,7 @@
 #   system_ext/etc/build.prop  ro.adb.secure=0 -> 1, persist.sys.usb.config=adb -> none (the GSI default lines)
 #   product/etc/build.prop     drops the test line ro.adb.secure=0 (adb on Wi-Fi without authorisation), keeps
 #                              service.adb.tcp.port=5555 and adds ro.adb.secure=1 and persist.sys.usb.config=none
-#                              (owner decision D1: the Play 6 has no USB device mode, Wi-Fi is its only adb; adbd
+#                              (decision D1: the Play 6 has no USB device mode, Wi-Fi is its only adb; adbd
 #                              runs only while debugging is on, and every new computer is allowed on screen), sets
 #                              ro.lumen.version=VERSION, ro.lumen.version_code=major*10000+minor*100+patch and
 #                              ro.lumen.build_id=lumen-play6-VERSION-<UTC date of IN's build id>

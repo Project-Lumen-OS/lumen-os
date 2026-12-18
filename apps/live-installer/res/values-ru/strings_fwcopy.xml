@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- the one consent to the copy of the projector's own XGIMI files (apps/core/lumen-fwcopy, 2026-11-15) -->
+<resources>
+    <string name="fw_title">Разрешить копирование файлов XGIMI?</string>
+    <string name="fw_body">Для Lumen OS обе копии системных файлов XGIMI на проекторе должны совпадать, поэтому файлы, с которыми он работает сейчас, копируются поверх второй копии без изменений, как при обновлении XGIMI. Калибровка и настройки не меняются.</string>
+    <string name="fw_allow">Разрешить и продолжить</string>
+    <string name="fw_deny">Не сейчас</string>
+</resources>

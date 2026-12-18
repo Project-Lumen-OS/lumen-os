@@ -141,12 +141,12 @@ public final class X50LightTest {
                 && power.contains("sMenu = new PowerMenu(app, m, new X50Power(app));")
                 && power.contains("    @Override public void powerOff() {\n        halt(false);")
                 && power.contains("                else Halt.powerOff(app, \"power menu\");"));
-        ok("X50Power: the power menu's Power off never sends the power key (the system power key only sleeps, LR-YVHNX4), only its Sleep",
+        ok("X50Power: the power menu's Power off never sends the power key (the system power key only sleeps, LR-UTBG9B), only its Sleep",
                 power.indexOf("Standby.press(\"power menu") == power.lastIndexOf("Standby.press(\"power menu")
                 && power.contains("    @Override public void sleep() {\n        Standby.press(\"power menu sleep\", null);")
                 && !power.contains("KEYCODE_POWER") && !power.contains("Instrumentation"));
-        ok("X50Power: the power key again while the menu is open = the menu's power off (stock)",
-                power.contains("            case POWER_OFF:\n                if (sMenu == null || !sMenu.powerOffNow(\"remote power key again\"))"));
+        ok("X50Power: the power key again while the menu is open = the menu's Sleep (stock standby, LR-U0E4EF)",
+                power.contains("            case MENU_SLEEP:\n                if (sMenu == null || !sMenu.sleepNow(\"remote power key again\"))"));
         ok("X50Power: restart = Android's reboot through Halt, no vendor environment write",
                 power.contains("    @Override public void restart() {\n        halt(true);")
                 && power.contains("if (reboot) Halt.restart(app, \"power menu\");")

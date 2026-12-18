@@ -142,11 +142,32 @@ final class VssFrames implements FrameHub.Capture {
     @Override public int height() { return t.height; }
 
     @Override public FrameHub.Shot next(int bar, int subtitle, int black, int noiseMax, int allowance) throws Exception {
-        if (!session || map == null) return null;
-        int[] r = hal.vssCapture(handle, t.point, t.width, t.height, fds[0], size);
+        return next(bar, subtitle, black, noiseMax, allowance, FrameHub.FEED_NONE);
+    }
+
+    @Override public String refused() { return lastRet == VssWire.SECURE_VIDEO ? "secure" : "no_video"; }
+
+    /**
+     * The point of the analysis feed: VSS 8, the video before the OSD blend (stock vendor/bin/Cap of the TITAN / X50
+     * 1.3.38 dump: MI 7 VOP2 without the OSD; the VSS service maps 9 VIDEO_WITH_UI to MI 7 + OSD and 8 to MI 7 alone,
+     * an earlier change RE), so a waveform never measures Lumen's own card or a menu. The light modules keep the
+     * tuning's point ({@code t.point}, 9: the picture as shown, UI included). A unit that refuses 8 while 9 answers
+     * gives the feed at 9 (and says so: {@link #feedOsd}). Not live-checked yet: the first feed probe line proves it.
+     */
+    static final int FEED_POINT = 8;
+    private int feedPoint = FEED_POINT;
+
+    @Override public int feedPoint() { return feedPoint; }
+
+    @Override public boolean feedOsd() { return feedPoint != FEED_POINT; }
+
+    /** One capture at {@code point} into the map: its layout, null when the capture failed (lastRet says why). */
+    private VssWire.Layout grab(int point) throws Exception {
+        int[] r = hal.vssCapture(handle, point, t.width, t.height, fds[0], size);
         int ret = r == null ? -1 : r[0];
         if (ret != VssWire.OK) {
-            if (ret != lastRet) Log.i(TAG, "captureOneSync " + ret + (ret == VssWire.SECURE_VIDEO ? " (secure video)" : ""));
+            if (ret != lastRet) Log.i(TAG, "captureOneSync " + ret + (ret == VssWire.SECURE_VIDEO ? " (secure video)" : "")
+                    + " at point " + point);
             lastRet = ret;
             return null;
         }
@@ -157,18 +178,51 @@ final class VssFrames implements FrameHub.Capture {
             Log.i(TAG, "the capture names format " + named + ": read as " + l.name());
         }
         lastNamed = named;
-        int pitch = t.width * l.bpp;
         long now = android.os.SystemClock.uptimeMillis();
         if (probeAt < 0 || now - probeAt >= PROBE_MS) {
             probeAt = now;
-            Log.i(TAG, "capture probe: " + VssWire.probe(map, t.width, t.height, pitch, l, VssWire.REQUEST, named));
+            Log.i(TAG, "capture probe (point " + point + "): " + VssWire.probe(map, t.width, t.height, t.width * l.bpp, l,
+                    VssWire.REQUEST, named));
         }
-        if (l.format == VssWire.REQUEST) {                  // one pass: the stats and the lit pixels together
-            FrameStats s = FrameStats.scan(map, t.width, t.height, pitch, bar, subtitle, black, noiseMax, allowance);
-            return new FrameHub.Shot(bar >= 0 ? s : null, s.lit);
+        return l;
+    }
+
+    /**
+     * One step: the light modules' capture at the tuning's point (stats and lit pixels in one pass) when they asked
+     * or nothing else is asked, and with {@code feed} the analysis feed of Core API level 9 (org.lumen.core.FrameFeed)
+     * from a capture at {@link #FEED_POINT}; both only for the asked layout (R,G,B,A in memory, the one FrameStats reads).
+     */
+    @Override public FrameHub.Shot next(int bar, int subtitle, int black, int noiseMax, int allowance, int feed)
+            throws Exception {
+        if (!session || map == null) return null;
+        boolean light = bar >= 0 || black >= 0;
+        FrameStats s = null;
+        int lit = FrameStats.NO_LIT;
+        if (light || feed == FrameHub.FEED_NONE) {
+            VssWire.Layout l = grab(t.point);
+            if (l == null) return null;
+            int pitch = t.width * l.bpp;
+            if (l.format == VssWire.REQUEST) {              // one pass: the stats and the lit pixels together
+                s = FrameStats.scan(map, t.width, t.height, pitch, bar, subtitle, black, noiseMax, allowance);
+                lit = s.lit;
+            } else if (black >= 0) {
+                lit = VssWire.lit(map, t.width, t.height, pitch, l, black, noiseMax, allowance);
+            }
         }
-        return new FrameHub.Shot(null, black >= 0
-                ? VssWire.lit(map, t.width, t.height, pitch, l, black, noiseMax, allowance) : FrameStats.NO_LIT);
+        org.lumen.core.FrameFeed f = null;
+        if (feed != FrameHub.FEED_NONE) {
+            VssWire.Layout l = grab(feedPoint);
+            if (l == null && feedPoint != t.point && lastRet != VssWire.SECURE_VIDEO && grab(t.point) != null) {
+                Log.i(TAG, "point " + feedPoint + " refused while point " + t.point + " answers: the feed at " + t.point);
+                feedPoint = t.point;
+                l = grab(feedPoint);
+            }
+            if (l != null && l.format == VssWire.REQUEST) {
+                f = org.lumen.core.FrameFeed.reduce(0, map, t.width, t.height, t.width * l.bpp, feed == FrameHub.FEED_PLANES);
+            }
+            if (!light && f == null) return null;
+        }
+        return new FrameHub.Shot(bar >= 0 ? s : null, lit, f);
     }
 
     @Override public void close() {

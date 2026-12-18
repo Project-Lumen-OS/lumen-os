@@ -11,7 +11,7 @@ import android.util.Log;
 
 /**
  * A stand-in of org.lumen.tvinput's hdmi_state provider for emulator walks (test APK of test/ui/build_fake.sh, never
- * an image): three ports as on Slava's X50 (an eARC soundbar on HDMI 1, a CEC box on HDMI 2, HDMI 3 empty), the HDMI
+ * an image): three ports as on a tester's X50 (an eARC soundbar on HDMI 1, a CEC box on HDMI 2, HDMI 3 empty), the HDMI
  * options, and a change announcement on PORTS_URI for every FakePortsReceiver broadcast. Every call is logged
  * (tag FakePorts), so a walk can count who reads the ports and when.
  */

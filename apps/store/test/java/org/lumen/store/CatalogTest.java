@@ -93,6 +93,28 @@ public final class CatalogTest {
         bad(catalog(module("", build("")).replace("\"optional\"", "\"developer\"")));
     }
 
+    /** Format 4 names a tester's units by their UnitId (lumen-privacy UnitId), never by a hash of the serial. */
+    @Test
+    public void testerBuildsNameTheirUnitsByUnitId() throws Exception {
+        String v4 = ", \"min_os\": \"1.0.10-beta40\", \"min_os_code\": 140";
+        java.util.function.Function<String, String> tester = units -> StoreAppsTest.catalog(4,
+                module("", build(v4 + units)).replace("\"optional\"", "\"tester\""));
+        Catalog.Build b = ok(tester.apply(", \"units\": [\"7175\", \"0a1f\"]")).modules.get(0).builds.get(0);
+        assertThat(b.units).containsExactly("7175", "0a1f").inOrder();
+        assertThat(b.serials).isEmpty();
+        assertThat(ok(tester.apply(", \"serials\": [\"" + SERIAL + "\"]")).modules.get(0).builds.get(0).serials)
+                .containsExactly(SERIAL);                                                   // an older v4 file reads
+        assertThat(ok(StoreAppsTest.catalog(4, module("", build(v4)))).modules.get(0).builds.get(0).units).isEmpty();
+        for (String junk : new String[] {"[]", "[\"7175\", \"7175\"]", "[\"7175A\"]", "[\"717\"]", "[\"ABCD\"]", "[7175]",
+                "[\"" + SERIAL + "\"]", "[\"TESTSN000001\"]", "\"7175\""}) {
+            bad(tester.apply(", \"units\": " + junk));
+        }
+        bad(tester.apply(""));                                                              // nobody named
+        // formats 1 to 3 have no units: their Stores refuse the key, so those catalogs never carry it
+        bad(catalog(module("", build(", \"units\": [\"7175\"]"))));
+        bad(StoreAppsTest.catalog(3, module("", build(v4 + ", \"units\": [\"7175\"]"))));
+    }
+
     @Test
     public void levelTokens() {
         assertThat(Catalog.Level.REQUIRED.token()).isEqualTo("required");
@@ -134,7 +156,7 @@ public final class CatalogTest {
         bad(catalog(module("", b).replace("\"dynamic-light\"", "\"Dynamic\"")));
         bad(catalog(module("", b).replace("org.lumen.module.dynamiclight", "nodots")));
         bad(catalog(module("", b).replace("\"kind\": \"module\"", "\"kind\": \"plugin\"")));
-        bad(catalog(module("", b).replace("\"level\": \"optional\"", "\"level\": \"paid\"")));
+        bad(catalog(module("", b).replace("\"level\": \"optional\"", "\"level\": \"extra\"")));
         bad(catalog(module("", b).replace("{\"en\": \"Dynamic laser\", \"ru\": \"Динамический лазер\"}", "{\"ru\": \"Лазер\"}")));
         bad(catalog(module("", b).replace("\"Darker dark scenes\"", "\"\"")));
         bad(catalog(module("", "")));                                                   // a module without a build

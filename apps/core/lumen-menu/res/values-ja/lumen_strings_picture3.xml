@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">コピーを元に戻す</string>
     <string name="lumen_m_inputs_undo_ask">各入力はコピー前の %1$s（%2$s）の設定に戻ります。続行しますか？</string>
     <string name="lumen_m_inputs_undone">以前の設定に戻しました。</string>
+    <string name="lumen_m_inputs_game">ゲームにコピー</string>
+    <string name="lumen_m_inputs_game_ask">%1$s（%2$s）の設定を、この信号の種類のすべての入力のゲーム画質モードに適用します。各入力は、次にそこでゲームモードが動作したときに設定を受け取ります。入力遅延を増やす設定とダイナミックブラックはゲームのままです。続行しますか？</string>
+    <string name="lumen_m_inputs_game_done">保存しました。次にゲームモードが動作したときにゲームがこの設定を受け取ります。</string>
 </resources>

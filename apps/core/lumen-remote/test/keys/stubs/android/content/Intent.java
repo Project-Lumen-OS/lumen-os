@@ -23,6 +23,7 @@ public class Intent {
     public int flags;
     public final Set<String> categories = new LinkedHashSet<>();
     public final Map<String, Integer> ints = new HashMap<>();
+    public final Map<String, String> strings = new HashMap<>();
 
     public Intent() {}
 
@@ -38,8 +39,11 @@ public class Intent {
 
     public Intent putExtra(String k, int v) { ints.put(k, v); return this; }
     public Intent putExtra(String k, boolean v) { ints.put(k, v ? 1 : 0); return this; }
+    public Intent putExtra(String k, String v) { strings.put(k, v); return this; }
 
     public int getIntExtra(String k, int def) { return ints.getOrDefault(k, def); }
+
+    public String getStringExtra(String k) { return strings.get(k); }
 
     public String getAction() { return action; }
 }

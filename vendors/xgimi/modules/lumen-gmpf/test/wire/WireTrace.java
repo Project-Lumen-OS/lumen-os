@@ -444,7 +444,7 @@ public final class WireTrace {
 
     private static void features(boolean on) {
         try {
-            Class<?> f = Class.forName("org.lumen.projector.hal.HbFeatures");
+            Class<?> f = Class.forName("org.lumen.projector.hal.AidlFeatures");
             f.getDeclaredField("allOn").setBoolean(null, on);
         } catch (ClassNotFoundException e) {
             // no feature table on this projector

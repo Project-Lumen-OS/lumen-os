@@ -4,7 +4,7 @@
 # Also checks that the controller wires what the tests assume (tile order, Boost level, Boost gate).
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-menu/test/<suite>)
-G=$(cd "$T/../../../../.." && pwd)                 # gsi/
+G=$(cd "$T/../../../../.." && pwd)                 # the source tree
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
 python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
@@ -61,7 +61,7 @@ want 'if (!sliderBusy(r)) r.setValue(step);' "a choice slider shows the step of 
 want 'if (r.isRowEnabled()) r.setAlpha(LockedRow.alpha(LockedRow.locked(dev, profile, f, st)));' "a choice slider is dimmed while stock keeps its row closed"
 grep -qF 'int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);' "$HERE/src/org/lumen/projector/panel/QpdPanel.java" \
   || { echo "FAIL card: the grid move does not know the slider tiles, the menu's side or the places of the tiles"; bad=1; }
-# two wide tiles side by side (qmenu-wrap-1202): UP / DOWN in the editor's card go by place too
+# two wide tiles side by side: UP / DOWN in the editor's card go by place too
 grep -qF 'int[] to = QpdLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false, false, c::span);' "$HERE/src/org/lumen/projector/panel/QuickEditMode.java" \
   || { echo "FAIL editor: the card move does not know the places of the tiles"; bad=1; }
 grep -qF 'if (v != null) slots.put(v, new Rect(x, l.top, x + l.width(i), l.top + l.height));' "$HERE/src/org/lumen/projector/panel/QpdCard.java" \
@@ -184,7 +184,7 @@ grep -q 'QpdLayout.fill(lv, getMin(), getMax())' "$HERE/src/org/lumen/projector/
 grep -q 'float\[\] on = QpdLayout.fillSpan(s.getValue(), s.getMin(), s.getMax());' "$HERE/src/org/lumen/projector/panel/QpdRowFrame.java" \
   || { echo "FAIL slider: a page slider row does not draw a two-way fill from 0"; bad=1; }
 want '!boostOn() && state != null && state.on(FeatureId.BOOST) != null' "Boost step only where 51 reads"
-# tile order of the owner's layout (2026-11-13): round theme button (voice search until 2026-11-18) and gear, wide
+# tile order of the maintainer's layout (2026-11-13): round theme button (voice search until 2026-11-18) and gear, wide
 # autocorrect, picture, input, game, small keystone, zoom, sound, focus, bluetooth, network, projection (gives its place to screen mirroring), eye protection.
 # 2026-11-14 (a Z9X user): on a model with stock 3D the 3D tile takes the network place, network goes up as a round
 # button left of the theme button. 2026-11-18: the signal panel is a developer feature, no round button (its one

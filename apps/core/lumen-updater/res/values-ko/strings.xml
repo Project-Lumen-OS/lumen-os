@@ -11,7 +11,9 @@
     <string name="row_auto">자동 업데이트</string>
     <string name="auto_notify">알림만 받기</string>
     <string name="auto_download">자동으로 다운로드</string>
+    <string name="auto_install">자동으로 설치</string>
     <string name="auto_hint">동의 없이 업데이트가 설치되는 일은 없습니다.</string>
+    <string name="auto_hint_install">프로젝터가 유휴 상태일 때만 설치하며, 영화, 음악 또는 HDMI 입력 중에는 설치하지 않습니다. 새 버전은 다음 재시작 때 시작됩니다.</string>
     <string name="row_beta">베타 업데이트</string>
     <string name="beta_on">사용</string>
     <string name="beta_hint">베타 버전은 더 일찍 제공되지만 테스트가 덜 되어 있습니다. 끄면 더 새로운 정식 버전이 나올 때까지 현재 버전이 유지됩니다.</string>
@@ -111,6 +113,7 @@
     <string name="ch_updates">시스템 업데이트</string>
     <string name="n_available_body">열어서 다운로드하고 설치하세요.</string>
     <string name="n_ready_title">다시 시작하여 업데이트 완료</string>
+    <string name="n_auto_title">Lumen OS %1$s 자동 설치 중</string>
     <string name="blk_recovery">이 프로젝터는 아직 인터넷으로 업데이트를 설치할 수 없습니다. 한 번만 하는 설정이 되어 있지 않습니다. 컴퓨터에서 lumen-install로 업데이트하세요.</string>
     <string name="blk_power">전원 어댑터를 연결하세요. 업데이트는 몇 분 걸립니다.</string>
     <string name="consent_title_recovery">업데이트를 설치할까요?</string>

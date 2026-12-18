@@ -29,7 +29,7 @@ public final class UpdateTarget {
     /** ChannelRule.FIXED: the manifest without an https image URL, the stable file that has a beta channel and its
      *  beta URL (null = no beta channel), the file name of a URL that is no manifest name. */
     final String defaultManifest, stableFile, betaUrl, fallbackFile;
-    /** Install guide folder (lang.md#section is added); null = the image's ro.lumen.ota.guide or the device's. */
+    /** Install guide folder (lang.md#section is added); null = the image's ro.lumen.ota.guide or the install overview. */
     final String guide;
     final OtaDir dir;
     final InstallKind install;
@@ -82,10 +82,7 @@ public final class UpdateTarget {
         if (guide != null) return guide + lang + ".md#" + section;
         String g = Ota.prop("ro.lumen.ota.guide").trim();
         while (g.endsWith("/")) g = g.substring(0, g.length() - 1);
-        if (!g.startsWith("https://")) {
-            String d = device();
-            g = PROJECT_URL + "/blob/main/docs/install" + (d.matches("[a-z0-9_-]+") ? "/" + d : "");
-        }
+        if (!g.startsWith("https://")) g = PROJECT_URL + "/blob/main/docs/install";
         return g + "/" + lang + ".md#" + section;
     }
 

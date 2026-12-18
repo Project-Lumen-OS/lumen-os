@@ -18,7 +18,7 @@ import java.util.Set;
  * (apps/core/lumen-menu the design notes, profile devices/dragon_healthy/menu.json, facts
  * the design notes). No Android and no HAL here, so host tests (test/menu) check every
  * table and gate: the profile's option tokens to the Play 6 HIDL wire values (IGmpf / IGmpf2 by name, codes of
- * research/play6/gmpf_codes_play6.tsv), which values the menu may show in the current picture mode and input (the
+ * the design notes), which values the menu may show in the current picture mode and input (the
  * stock dayao tree rules the old Play 6 panel kept), and which screens a device screen returns to.
  *
  * Lumen rule on the Play 6: a row the current mode or input does not have is never shown (MenuState.hide, never a
@@ -199,8 +199,8 @@ public final class Play6MenuGates {
             FeatureId.GAME_MODE, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
             FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER,
             FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_SLEEP_TIMER,
-            FeatureId.POWER_BOOT_SOURCE, FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK,
-            FeatureId.VOICE_KEY, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,
+            FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK,
+            FeatureId.VOICE_KEY, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,
     };
 
     /**

@@ -8,4 +8,4 @@ include   apps/updater/app.modules
 file      apps/updater/AndroidManifest.xml AndroidManifest.xml
 gen       apps/updater/tools/UpdaterTarget.java apps/updater/target.spec src/org/lumen/updater/Target.java
 # the build version of this APK (its manifest has none)
-version   7 1.0.6
+version   8 1.0.7

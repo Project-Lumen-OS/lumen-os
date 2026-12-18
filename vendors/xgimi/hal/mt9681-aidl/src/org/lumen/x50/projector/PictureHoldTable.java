@@ -155,7 +155,23 @@ final class PictureHoldTable {
         return p == null ? PictureHold.SKIPPED : PictureHolds.frame3d().look(m == null ? null : m.on(), PictureSequences.frame3d(p));
     }
 
-    /** This model's table: one field per held setting whose row it offers. */
+    /**
+     * The picture is the vendor's while IMAX Enhanced is on (picture mode 2): stock libxgimi ImaxScene.switchDisplayImax
+     * saves the contrast enhance level, the light adaptation (AL) and the colour space mode, turns them off for the IMAX
+     * cube and puts the saved values back only when IMAX goes off; stock newsettings hides the contrast rows there
+     * (SettingMutexManager imaxRunning). A held value written back over IMAX (a picture mode event, the signal, the
+     * checks after a menu write) gave the IMAX picture the contrast processing it had turned off: colour blotches and
+     * banding until IMAX was turned off and on (beta34, X50 Ultra). The held values come back when IMAX goes off.
+     */
+    static PictureHold.Gate notImax(Hal h) {
+        int[] mode = {Integer.MIN_VALUE};                       // read once per table (one check)
+        return () -> {
+            if (mode[0] == Integer.MIN_VALUE) mode[0] = h.pictureMode();
+            return mode[0] != ProPictureSequences.MODE_IMAX;
+        };
+    }
+
+    /** This model's table: one field per held setting whose row it offers, none of them written over IMAX Enhanced. */
     static PictureHold.Field[] table(Hal h, PictureHal p, ProPictureHal pro, ThreeDHal td) {
         Set<FeatureId> rows = PictureHolds.rows();
         List<PictureHold.Field> t = new ArrayList<>();
@@ -165,6 +181,8 @@ final class PictureHoldTable {
         if (b != null) t.add(b);
         if (rows.contains(FeatureId.PICTURE_LOCAL_CONTRAST)) t.add(local(pro));
         if (rows.contains(FeatureId.PICTURE_DYNAMIC_CONTRAST)) t.add(dynamic(h, pro));
+        PictureHold.Gate imax = notImax(h);
+        for (int i = 0; i < t.size(); i++) t.set(i, t.get(i).and(imax));
         return t.toArray(new PictureHold.Field[0]);
     }
 }

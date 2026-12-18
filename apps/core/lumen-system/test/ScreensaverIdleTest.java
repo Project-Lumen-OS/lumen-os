@@ -39,7 +39,7 @@ public final class ScreensaverIdleTest {
         Settings.Secure.VALUES.put("sleep_timeout", 1_800_000);
         check(ScreensaverIdle.apply(c), "a short sleep time and the screensaver off: applied");
         check(v("sleep_timeout") == 1_800_000, "a shorter sleep time stays");
-        check(v("screensaver_enabled") == 1, "off becomes on (the owner's default, once: the caller's marker)");
+        check(v("screensaver_enabled") == 1, "off becomes on (default, once: the caller's marker)");
         Settings.Secure.FAIL = true;
         check(!ScreensaverIdle.apply(c), "a provider that refuses: false (tried again on the next start), no crash");
         Settings.Secure.FAIL = false;

@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">Kopieren rückgängig machen</string>
     <string name="lumen_m_inputs_undo_ask">Jeder Eingang erhält die Einstellungen von %1$s (%2$s) zurück, die er vor dem Kopieren hatte. Fortfahren?</string>
     <string name="lumen_m_inputs_undone">Die vorherigen Einstellungen sind zurück.</string>
+    <string name="lumen_m_inputs_game">In „Spiel“ kopieren</string>
+    <string name="lumen_m_inputs_game_ask">Die Einstellungen von %1$s (%2$s) gehen für diesen Signaltyp in den Bildmodus „Spiel“ aller Eingänge. Jeder Eingang übernimmt sie, wenn dort das nächste Mal der Spielmodus läuft. Einstellungen, die die Eingabeverzögerung erhöhen, und dynamisches Schwarz bleiben wie in „Spiel“. Fortfahren?</string>
+    <string name="lumen_m_inputs_game_done">Gespeichert. „Spiel“ übernimmt diese Einstellungen beim nächsten Spielmodus.</string>
 </resources>

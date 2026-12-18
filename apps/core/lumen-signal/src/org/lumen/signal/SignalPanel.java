@@ -53,6 +53,8 @@ public final class SignalPanel {
     private static String sDrawn;
     private static long sAndroidAt;
     private static boolean sReading;
+    /** counts the openings of the panel: an answer to a question of an older opening is dropped (a late read) */
+    private static int sSession;
     /** the HDMI receiver report (HDMI_FORMAT): when to ask, what may show; the model's HDMI input to MStar port map */
     private static final FormatWatch FORMAT = new FormatWatch();
     private static int[] sPorts = SignalItems.ports(null);
@@ -88,6 +90,20 @@ public final class SignalPanel {
 
     /** The family's reader this panel shows (Lumen Core's capability of the same values), null before install or none. */
     public static SignalReader reader() { return sReader; }
+
+    /**
+     * The MStar receiver port of HDMI input {@code input} (the model's hdmi_format row of signal.tsv: "ports=1:2,2:0"),
+     * -1 = unknown or the model has no receiver bridge.
+     */
+    public static int rxPort(int input) { return SignalItems.port(sPorts, input); }
+
+    private static volatile java.util.function.Supplier<String> sAutoSpace = () -> null;
+
+    /**
+     * Lumen Core hands over what Auto colour space stands for now (a menu token of the colour space row, null = nothing):
+     * the panel names it "BT.2020 (Auto)" in its Color space row, like Auto range. Read on the main thread at every draw.
+     */
+    public static void setAutoSpace(java.util.function.Supplier<String> s) { sAutoSpace = s == null ? () -> null : s; }
 
     /**
      * App start, once: the model's reader (null = no panel on this model) and the menu's words for the rows the panel
@@ -182,8 +198,22 @@ public final class SignalPanel {
         show(PanelMode.HIDDEN);
     }
 
+    /** The vendor's event types a Core event is made of: the signal report and the HDR type after the picture reload. */
+    public static final int EVENT_HDR = 13;
+
+    /** Hears every GmTvManager event of type 0 or 13 on the vendor's thread (Lumen Core's EV_SIGNAL); must only post. */
+    public interface EventListener { void onEvent(int type, String msg); }
+
+    private static final java.util.concurrent.CopyOnWriteArrayList<EventListener> LISTENERS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addEventListener(EventListener l) { LISTENERS.addIfAbsent(l); }
+
     /** A GmTvManager event (any thread): a stable new signal shows the card for 5 s when the user wants it. */
     public static void onTvEvent(int type, String msg) {
+        if ((type == EVENT_SIGNAL || type == EVENT_HDR) && msg != null) {
+            for (EventListener l : LISTENERS) l.onEvent(type, msg);
+        }
         if (type != EVENT_SIGNAL || msg == null || !msg.trim().startsWith(STABLE)) return;
         MAIN.post(() -> {
             Context c = sApp;
@@ -236,6 +266,7 @@ public final class SignalPanel {
             if (sOnOpen != null) sOnOpen.run();
             sValues = new SignalValues();
             sValues.port = sReader == null ? 0 : sReader.hdmiPort();
+            sSession++;
             sBudget.reset();
             FORMAT.reset();
             FORMAT.refresh(SignalRefresh.of(refresh(sApp)));
@@ -253,9 +284,12 @@ public final class SignalPanel {
             long now = SystemClock.uptimeMillis();
             int port = sReader.hdmiPort();
             if (port != sValues.port) {
-                sValues.port = port;
+                sValues.switchSource(port);          // the old source's rate, format and flags never show on the new one
                 sBudget.reset();
             }
+            // the video app in front plays now: the video rate counts only under this evidence (LocalVideo), asked
+            // every tick, bound to that one playback
+            if (sItems.contains(SignalItem.VIDEO)) sValues.playback(port == 0 ? PlaybackEvidence.current(sApp) : null, now);
             if (now - sAndroidAt >= SignalBudget.FAST_MS) {
                 sAndroidAt = now;
                 readAndroid(now);
@@ -265,12 +299,22 @@ public final class SignalPanel {
             if (!due.isEmpty()) {
                 sReading = true;
                 final List<SignalItem> asked = due;
+                final int askedPort = port, session = sSession;
+                final long askedAt = now;
                 sReader.read(asked, port, fresh -> {
                     sReading = false;
-                    if (fresh != null && TOGGLE.mode().visible()) {
+                    // an answer for another opening or another source is not for this screen (a late read must never
+                    // fill the new source's rows: over HDMI the rate is 1/100 Hz, over the apps mHz)
+                    if (session != sSession || !TOGGLE.mode().visible() || askedPort != sValues.port
+                            || askedPort != sReader.hdmiPort()) return;
+                    if (fresh == null) {
+                        sValues.failed(asked);
+                        draw(false);
+                    } else {
                         long at = SystemClock.uptimeMillis();
-                        sValues.merge(fresh, asked, at);
+                        sValues.merge(fresh, asked, at, askedAt);
                         if (sValues.ratePending()) sBudget.soon(SignalItem.HDMI_INFO, at, SteadyRate.CONFIRM_MS);
+                        if (sValues.videoPending()) sBudget.soon(SignalItem.VIDEO, at, SteadyRate.CONFIRM_MS);
                         draw(false);
                     }
                 });
@@ -301,10 +345,16 @@ public final class SignalPanel {
 
     private static void draw(boolean force) {
         PanelMode mode = TOGGLE.mode();
+        try {
+            sValues.autoColorSpace = sAutoSpace.get();
+        } catch (RuntimeException e) {
+            sValues.autoColorSpace = null;                     // Core's mark is never worth a failed draw
+        }
+        sValues.tick(SystemClock.uptimeMillis());     // a video rate or panel timing that is not fresh any more goes
         SignalSheet s = SignalSheet.build(sValues, sItems, words(sApp));
         boolean pinned = TOGGLE.pinned(), held = TOGGLE.held();
         String key = mode + "|" + popupOn(sApp) + "|" + pinned + held + "|" + s.port + s.big + s.chips + s.verdict + s.sound
-                + s.rows;
+                + s.cardRows + s.rows;
         if (!force && key.equals(sDrawn)) return;
         sDrawn = key;
         sWindow.show(mode, s, popupOn(sApp), pinned, held);

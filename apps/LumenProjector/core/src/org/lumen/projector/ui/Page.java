@@ -45,6 +45,13 @@ public class Page {
     /** Runs each time the page becomes visible (load values from the HAL here, async). */
     public Page setOnShown(Runnable r) { onShown = r; return this; }
 
+    /** Runs {@code r} too each time the page becomes visible, after what {@link #setOnShown} gave (rows other modules put here). */
+    public Page alsoOnShown(Runnable r) {
+        Runnable first = onShown;
+        onShown = first == null ? r : () -> { first.run(); r.run(); };
+        return this;
+    }
+
     /** Runs when the page is left (pop, push of a child, panel closed). */
     public Page setOnHidden(Runnable r) { onHidden = r; return this; }
 

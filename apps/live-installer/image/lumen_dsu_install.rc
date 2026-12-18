@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS: "Install Lumen OS on this projector" from a DSU try (image path /system/etc/init/lumen_dsu_install.rc;
+# script /system/etc/lumen/lumen_dsu_install.sh 0755; app /system/priv-app/LumenDsuInstall). Every trigger also
+# needs ro.gsid.image_running=1: on a normal boot of Lumen OS (installed in a slot) none of this can start.
+# The app (org.lumen.dsuinstall) sets sys.lumen.dsu.request; the script resets it and runs as root.
+on property:sys.lumen.dsu.request=check && property:ro.gsid.image_running=1
+    start lumen_dsu_check
+
+on property:sys.lumen.dsu.request=install && property:ro.gsid.image_running=1
+    start lumen_dsu_install
+
+on property:sys.lumen.dsu.request=reboot && property:ro.gsid.image_running=1
+    start lumen_dsu_reboot
+
+service lumen_dsu_check /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh check
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+service lumen_dsu_install /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh install
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+service lumen_dsu_reboot /system/bin/sh /system/etc/lumen/lumen_dsu_install.sh reboot
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled

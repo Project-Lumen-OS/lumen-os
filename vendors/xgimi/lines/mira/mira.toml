@@ -3,22 +3,35 @@
 extends = 'vendors/xgimi/lines/rs30'
 
 [device]
+# Lumen OS Live only (the owner opened the install for good on the RS models only, 2026-12-16): the RS30 line's
+# apps without the installer and the updater
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 # Lumen OS device registry, line file: MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) (vendors/xgimi/lines/mira/README.md). Data only, read by
 # tools/devices/devices.py through tools/devices/layered.py (devices/README.md). One XGIMI build serves every model of
 # the line (the model chosen at boot from ro.boot.xgimi.modelname): the models here differ only in their own files.
 # Facts from the official FULL OTAs, no dump: research/stock_v*.tsv. TRIAL ONLY, as every RS30: no computer
 # installer profile, no install for good, no OTA, no release channel.
-vendor_firmware = 'v1.3.1'
+# v1.4.3 (2026-12-15, the build of 2026-08-25 on the same branch MTK9681_BollywoodGN_Release_MP_20260417; XR06G = XR03G
+# = XR03F; official FULL OTA and two Lumen Installer dumps of a G0110 on it, user reports,
+# research/stock_v143.tsv, stock analysis): the v1.3.1 gmpf hash and its 1164 codes, the same settings
+# app, framework-res, model files, picture database, blobs sources, fstab, kernel build line (banner of v1.3.1)
+vendor_firmware = 'v1.3.1 v1.4.3'
 hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
 installer_id = '{codename}'
 
 [build]
+# Lumen OS Live only: no install for good, no updater (the RS30 line's apps without them, no update files, no flag ota)
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+update_files = ''
+derive = ''
+# the RS30 recipe names flag ota (the update client): never on for these models
+flags_off = 'ota'
 # Lumen OS build descriptor, line file: MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) on the RS30 recipe (devices/g0155/image/steps.tsv). Data only
 # (devices/README.md); {codename} is the including model's.
 remote_dir = '{codename}-out'
 # super group group_oem 4613734400 (the payload's dynamic partition metadata, every firmware of the line) minus the
-# largest kept vendor 1460457472, product 65830912 and system_ext 24207360 of v1.3.1
-budget = '3063238656'
+# largest kept vendor 1460465664 (v1.4.3; v1.3.1: 1460457472), product 65830912 and system_ext 24207360 (both firmwares)
+budget = '3063230464'
 blobs = 'vendors/xgimi/lines/mira/image/mira_blobs_allow.txt'
 'var.ALLOWF' = 'mira_blobs_allow.txt'
 'var.TAGP' = '{codename}'

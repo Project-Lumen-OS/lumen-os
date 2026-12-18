@@ -1,4 +1,4 @@
-# arch-4c-1203 (architecture cleanup 4c, the XGIMI vendor layer of the device data): the moves of the step, OLD<TAB>NEW
+# an earlier change (architecture cleanup 4c, the XGIMI vendor layer of the device data): the moves of the step, OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). The family folders of devices/_family mixed four axes; under vendors/xgimi/ each
 # folder names its axis: platforms/<soc> (the chip and BSP layer), lines/<line> (a product line), hal-tables/<lib> (one
 # vendor HAL library: its code tables and the menu layer of what it cannot serve), firmware/<pkg> (one official stock

@@ -101,6 +101,27 @@ public final class HdmiRxInfo {
         return port >= 0 && (format != null || depth > 0 || colorimetry != null || quant != null);
     }
 
+    /** The codes of {@link #colorSpaceLabel}: the vendor's getHdmiColorSpaceInfo numbering (stock OSD), -1 = no label. */
+    public static final int LABEL_BT2020 = 1, LABEL_P3 = 2, LABEL_BT709 = 3, LABEL_NONE = -1;
+
+    /**
+     * The colour space label of what the AVI InfoFrame says, in the vendor's numbering (GmTvManager 204
+     * getHdmiColorSpaceInfo, the stock signal OSD), for the models whose stock has no such call (Auto colour space):
+     * 1 BT.2020 (EC 5 or 6), 2 DCI-P3 (ACE, only when the dump carries PB14), 3 BT.709 (C = 2). -1 = no label: the
+     * source sent no data (C = 0: the colorimetry above is then only the format's default, never a label), or a
+     * colorimetry that is none of the three (BT.601, xvYCC, sYCC, opYCC, opRGB).
+     */
+    public int colorSpaceLabel() {
+        if (colorimetry == null || colorimetryDefault) return LABEL_NONE;
+        switch (colorimetry) {
+            case BT2020:
+            case BT2020_CL: return LABEL_BT2020;
+            case P3: return LABEL_P3;
+            case BT709: return LABEL_BT709;
+            default: return LABEL_NONE;
+        }
+    }
+
     /** True when this answer belongs to the signal {@code w} x {@code h} the vendor HAL reports (no stale or foreign data). */
     public boolean sameSize(int w, int h) {
         if (w <= 0 || h <= 0 || width <= 0 || height <= 0) return false;

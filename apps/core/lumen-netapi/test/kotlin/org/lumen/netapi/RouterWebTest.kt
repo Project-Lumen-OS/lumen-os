@@ -123,6 +123,7 @@ class RouterWebTest {
         assertThat(router.operations()).containsExactly(
             "GET /", "GET /docs", "GET /docs.css", "GET /docs.js", "GET /openapi.json",
             "GET /v1/info", "POST /v1/pair", "DELETE /v1/pair", "GET /v1/capabilities", "GET /v1/state",
+            "GET /v1/status", "GET /v1/signal",
             "GET /v1/power", "PUT /v1/power", "GET /v1/input", "PUT /v1/input", "GET /v1/volume", "PUT /v1/volume",
             "POST /v1/key", "GET /v1/settings", "GET /v1/picture/mute", "PUT /v1/picture/mute", "POST /v1/focus/auto",
             "GET /v1/picture/mode", "PUT /v1/picture/mode", "GET /v1/iris", "PUT /v1/iris", "GET /v1/light",

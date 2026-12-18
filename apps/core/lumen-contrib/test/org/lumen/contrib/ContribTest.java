@@ -99,10 +99,12 @@ public final class ContribTest {
     }
 
     static void body() {
-        String sh = ContribBody.serialHash(" SN1234567890X ");
-        check(sh.equals("320a843368f0d04e4589ee9157e6661b0508381b7558e6d7a9dc2414fe2504ca"), "serial hash vector");
-        throwsIae(() -> ContribBody.serialHash(" "), "empty serial");
-        throwsIae(() -> ContribBody.serialHash(null), "null serial");
+        // the key of a sender: of its random report install id, never of the serial (the report server makes the same,
+        // tools/stats/server/report_check.py spark_hash)
+        String sh = ContribBody.idHash(" 0123456789abcdef01234567 ");
+        check(sh.equals("a94c24fa2bfb18a5fc4df1fbbb7ff1e52ec09430f68fbc8c32892e4a541783b0"), "id hash vector");
+        throwsIae(() -> ContribBody.idHash(" "), "empty id");
+        throwsIae(() -> ContribBody.idHash(null), "null id");
         byte[] b = ContribBody.build(Kind.REPORT, "G0082", "V6.15.30", sh, "LR-AB12CD", 1800000000L, "0123456789abcdef");
         String want = "LUMEN-CONTRIB-V1\nkind=report\nmodel=G0082\nfw=V6.15.30\nsh=" + sh
                 + "\nref=LR-AB12CD\nt=1800000000\nn=0123456789abcdef\n";
@@ -167,11 +169,11 @@ public final class ContribTest {
         JdkSigner s = new JdkSigner();
         Contrib c = new Contrib("https://base.test", net, s);
         net.reply = new Reply(200, "{\"st\":\"claim\",\"code\":\"K7M2QX9P\",\"exp\":1802592000,\"w\":1,\"l\":\"https://t.me/Lumen_OS_Bot?start=f_K7M2QX9P\"}");
-        Claim cl = c.send(Kind.REPORT, "G0082", "V6.15.30", "SN1234567890X", "LR-AB12CD", 1800000000L);
+        Claim cl = c.send(Kind.REPORT, "G0082", "V6.15.30", "0123456789abcdef01234567", "LR-AB12CD", 1800000000L);
         check(net.urls.get(0).equals("https://base.test/v1/earn"), "earn url");
         String text = new String(net.body, StandardCharsets.US_ASCII);
-        check(text.startsWith("LUMEN-CONTRIB-V1\nkind=report\nmodel=G0082\nfw=V6.15.30\nsh=320a8433") && text.contains("\nt=1800000000\n")
-                && !text.contains("SN1234567890X"), "sent body, no serial");
+        check(text.startsWith("LUMEN-CONTRIB-V1\nkind=report\nmodel=G0082\nfw=V6.15.30\nsh=a94c24fa") && text.contains("\nt=1800000000\n")
+                && !text.contains("0123456789abcdef01234567"), "sent body, the id only as its hash");
         check(net.headers.get("Content-Type").equals("text/plain; charset=us-ascii"), "content type");
         byte[] key = Base64.getUrlDecoder().decode(net.headers.get("X-Lumen-Key"));
         byte[] sig = Base64.getUrlDecoder().decode(net.headers.get("X-Lumen-Sig"));
@@ -227,7 +229,7 @@ public final class ContribTest {
         if (out != null) {
             net.reply = new Reply(200, "{\"st\":\"none\",\"why\":\"pair_known\"}");
             long t = System.currentTimeMillis() / 1000;
-            c.send(Kind.REPORT, "G0082", "V6.15.30", "SN1234567890X", "LR-AB12CD", t);
+            c.send(Kind.REPORT, "G0082", "V6.15.30", "0123456789abcdef01234567", "LR-AB12CD", t);
             Files.write(Paths.get(out), (new String(net.body, StandardCharsets.US_ASCII).replace("\n", "\\n") + "\n"
                     + net.headers.get("X-Lumen-Key") + "\n" + net.headers.get("X-Lumen-Sig") + "\n").getBytes(StandardCharsets.US_ASCII));
         }
@@ -241,10 +243,10 @@ public final class ContribTest {
         JdkSigner s = new JdkSigner();
         Contrib c = new Contrib("https://base.test", net, s);
         net.reply = new Reply(200, HAVE);
-        Mine m = c.mine("G0130", "V6.17.12", "SN1234567890X", 1800000000L);
+        Mine m = c.mine("G0130", "V6.17.12", "0123456789abcdef01234567", 1800000000L);
         check(net.urls.get(0).equals("https://base.test/v1/mine"), "mine url");
         String text = new String(net.body, StandardCharsets.US_ASCII);
-        check(text.startsWith("LUMEN-CONTRIB-V1\nkind=mine\nmodel=G0130\nfw=V6.17.12\nsh=320a8433") && text.contains("\nref=\nt=1800000000\nn="),
+        check(text.startsWith("LUMEN-CONTRIB-V1\nkind=mine\nmodel=G0130\nfw=V6.17.12\nsh=a94c24fa") && text.contains("\nref=\nt=1800000000\nn="),
                 "mine body: " + text);
         Signature v = Signature.getInstance("SHA256withECDSA");
         v.initVerify(KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(Base64.getUrlDecoder().decode(net.headers.get("X-Lumen-Key")))));
@@ -283,7 +285,7 @@ public final class ContribTest {
         check(at.earned == 77L && at.code.equals("K7M2QX9P") && at.expires == 9L, "the time of an answer");
     }
 
-    /** Slava 2026-11-23: a second report from the same projector must not show another code. The base answers a repeat
+    /** a tester 2026-11-23: a second report from the same projector must not show another code. The base answers a repeat
      *  (another report id, a retry, a reinstalled app with a new key and nothing kept) with the same code. */
     static void oneCode() throws Exception {
         long now = 1800000100L;
@@ -294,12 +296,12 @@ public final class ContribTest {
             FakeNet net = new FakeNet();
             Contrib c = new Contrib("https://base.test", net, new JdkSigner());   // every other round: a reinstall, new key
             net.reply = new Reply(200, earn);
-            Claim cl = c.send(Kind.REPORT, "G0111", "v1.3.38", "SN1234567890X", "LR-B0000" + (i % 3), now + i).at(now + i);
+            Claim cl = c.send(Kind.REPORT, "G0111", "v1.3.38", "0123456789abcdef01234567", "LR-B0000" + (i % 3), now + i).at(now + i);
             String sh = new String(net.body, StandardCharsets.US_ASCII).split("\nsh=")[1].substring(0, 64);
-            check(sh.equals(ContribBody.serialHash(" SN1234567890X ")), "one projector, one serial hash " + i);
+            check(sh.equals(ContribBody.idHash(" 0123456789abcdef01234567 ")), "one sender, one key " + i);
             net.reply = new Reply(200, HAVE);
             List<Claim> kept = i % 2 == 0 ? new ArrayList<>() : new ArrayList<>(Arrays.asList(cl));
-            Shown s = Shown.decide(newFw, c.mine("G0111", "v1.3.38", "SN1234567890X", now + i), kept, true, "", now + i);
+            Shown s = Shown.decide(newFw, c.mine("G0111", "v1.3.38", "0123456789abcdef01234567", now + i), kept, true, "", now + i);
             check(s.card == Card.CODE && (seen == null || s.code.equals(seen)), "report " + i + ": the same code " + s.code);
             seen = s.code;
             check(Shown.decide(newFw, Mine.OFFLINE, kept, true, "", now + i).card == (kept.isEmpty() ? Card.NONE : Card.CODE),
@@ -308,7 +310,7 @@ public final class ContribTest {
         Mine taken = mineOf(HAVE.replace("\"t\":0", "\"t\":1"));
         Shown after = Shown.decide(newFw, taken, new ArrayList<>(), true, "sent_before", now);
         check(after.card == Card.TAKEN && after.code.equals(seen) && !after.reportFirst, "taken: already got a Spark");
-        check(!ContribBody.serialHash("SN1234567890X").equals(ContribBody.serialHash("SN1234567890Y")), "another projector, another hash");
+        check(!ContribBody.idHash("0123456789abcdef01234567").equals(ContribBody.idHash("0123456789abcdef01234568")), "another sender, another key");
     }
 
     static Mine mineOf(String json) {

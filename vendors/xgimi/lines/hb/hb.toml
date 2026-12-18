@@ -20,3 +20,92 @@ hal_transport = 'aidl'
 image_fs = 'erofs'
 slots = 'ab-virtual'
 fastboot_product = 'mt5873'
+# The keys of the line's one image recipe (the HAL family adapter and its checks, the install and OTA flow,
+# the apps of the image): every model of the line builds with them; a model file gives only its own
+# identity (codename, model codes, names, keys, OTA wire id and channels, installer profile).
+hal_family = 'aidl-gmpf'
+install_flow = 'ab-fastbootd'
+ota_engine = 'update_engine'
+prop_namespace = 'ro.lumen'
+forks = 'devices/g0130/forks.tsv'
+hal_check = 'aidl-table'
+hal_app = 'vendors/xgimi/hal/aidl-gmpf'
+hal_codes = 'devices/g0130/research/aidl_codes.tsv'
+# V6.17.12: XGIMI changed the frozen gmpf V1 in place (hash 715affd0, 40 methods more, FOCUS 102 changed): every call
+# the app sends must be the same row in both tables
+hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
+hal_banned = 'devices/g0130/research/banned.tsv'
+hal_allowed = 'devices/g0130/research/allowed.tsv'
+# the maintainer's per-app exception (2026-11-27): PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step only
+hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_lumenprojector.tsv'
+# t3 had BtPair (apps/Z9xBtPair, org.lumen.btpair); removed: the remote pairing is the lumen-remote module of LumenProjector
+# t5: LumenFrameworkOverlay (org.lumen.overlay.hb), the framework key RRO: remote keys to org.lumen.projector / org.lumen.tvinput
+# t11: LumenInfo (org.lumen.info, support/apps/LumenInfo): signal info screen and overlay, priv-app, sharedUserId system;
+#      its HAL calls are checked by its own host test (support/apps/LumenInfo/test, Hb.PLAN against research/allowed.tsv
+#      plus research/allowed_lumeninfo.tsv, the maintainer's extra read-only getters of 2026-11-01)
+# 2026-11-04 OTA: LumenUpdater (org.lumen.updater, the shared recipe vendors/xgimi/lines/hb/app/LumenUpdater.layers),
+#   /system/app/LumenUpdater, the HB platform key
+# 2026-11-04 1.0.8-beta3: LumenTvInput (org.lumen.tvinput, the recipe vendors/xgimi/lines/hb/app/LumenTvInput.layers on
+#   apps/tvinput: boot source choice on power-on and every wake, BACK to the CEC source), the HB platform key; the
+#   image puts it where the pinned LumenTvInput was (/system/app/LumenTvInput, same package, data kept)
+# 2026-11-04 1.0.8-beta5: LumenSetup built from apps/setup with the HB platform key (the statistics switch on its last
+#   page) in place of the pinned devices/g0082/pins copy; same package org.lumen.setup and versionCode 108
+# 1.0.10-beta1: LumenSetup (org.lumen.setup, the recipe vendors/xgimi/lines/hb/app/LumenSetup.layers on apps/setup: the
+#   DSU-try offer "Install Lumen OS on this projector") in place of the LumenSetup build, same image path and package
+#   (2026-11-18: the offer is shared by every model, LumenSetup is the plain shared app under its HB APK name);
+#   LumenDsuInstall (org.lumen.dsuinstall, apps/live-installer: the install from a DSU try into the inactive slot),
+#   /system/priv-app/LumenDsuInstall, the HB platform key
+apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+
+[build]
+# Lumen OS build descriptor of the HB line (MT9660 goat_elegant, tools/build/build.py, tools/build/README.md): the
+# one image recipe every model of the line builds with (base, apps, props, overlays, checks, steps, variants and
+# version rules). The recipe files are still those of the line's first image, devices/g0130/image; a model file
+# gives its identity (codename, model codes, keys, OTA channels, tag and names, the stock dumps its steps read) and
+# replaces a key here only where its image differs.
+# the base: the 32-bit arm LineageOS base this tree builds for the Play 6 and the HB (the [base] table of
+# devices/g0058/model.toml, the pin names it in its source line); on every build host the image
+# ~/lumen-base/arm32/system.img and the build output ~/lumen-base/arm32-out (soong/dexpreopt_arm, host tools)
+base = 'ext4 {env:LUMEN_BASE_ARM32|{home}/lumen-base/arm32}/system.img'
+base_pin = 'devices/g0130/image/base.sha256'
+apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+# apps that enter the image as their published APK with their own key (devices/_image/prebuilt.tsv)
+props = 'devices/g0130/image/props.tsv devices/g0130/image/hb_prop.txt devices/g0130/image/hb_lumen_prop.txt devices/g0130/image/hb_ota_props.txt apps/core/lumen-privacy/image/stats_apps_prop.txt'
+overlays = 'release/ota/image/lumen_compat.rc devices/g0130/image/lumen_netadb.rc devices/g0082/image/v1/lumen_adb_net.rc vendors/xgimi/image/diag/earlylog.rc vendors/xgimi/image/diag/earlylog.sh vendors/xgimi/image/diag/lumen_escape.rc vendors/xgimi/image/diag/lumen_escape.sh devices/g0130/image/privapp-permissions-lumenprojector.xml devices/g0130/image/lumen_audio.rc devices/g0130/image/hb_audio_policy_configuration.xml devices/g0130/image/lumen_vendor_services.rc vendors/xgimi/image/vendor_fast_connect.rc devices/{codename}/image/lumen_model_props.rc devices/{codename}/image/lumen_model_props.tsv devices/g0130/image/hb_model_prop_dapengse.txt devices/g0130/image/hb_model_prop_dapenghm.txt devices/g0130/image/hb_model_prop_dapengfhm.txt devices/g0130/image/lumen_media.rc devices/g0130/image/lumen_bt.rc devices/g0130/image/privapp-permissions-lumeninfo.xml vendors/xgimi/image/nui_fifo.rc vendors/xgimi/image/nui_fifo.sh platform/image/bootanimation.zip platform/image/etc/privapp-permissions-home.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/home-default-permissions.xml platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/privapp-permissions-store.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/sysconfig-nogms.xml vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl platform/image/etc/projector-default-permissions.xml vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc release/ota/image/lumen_gapps_addon.rc release/ota/image/lumen_gapps_addon.sh release/ota/image/lumen-gapps-addon-sysconfig.xml devices/g0130/image/gapps_allow.txt release/ota/image/lumen_blobs.rc release/ota/image/lumen_blobs.sh devices/g0130/image/blobs.conf devices/g0130/image/blobs_allow.txt release/ota/image/lumen_ota.sh release/ota/image/lumen_ota.rc release/ota/image/lumen_update_verifier.rc release/ota/image/lumen_ota_escape.sh devices/g0130/image/ota_gate.conf devices/g0130/image/otacerts.zip devices/g0130/image/bootctl.sha256 release/ota/image/lumen-updater-default-permissions.xml apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh devices/g0130/image/lumen_dsu_testadb.rc devices/_image/debloat_gsi_tv_arm.txt devices/_image/debloat_launcher.txt devices/g0130/image/debloat.txt apps/core/lumen-audio/image/lumen_boot_sound.rc vendors/xgimi/image/lumen_carry.rc vendors/xgimi/image/lumen_carry.sh platform/image/lumen_kmod.rc platform/image/lumen_kmod.sh vendors/xgimi/image/kprofiles.tsv vendors/xgimi/kernel/lumen_port/prebuilt/lumen_port_k189.ko'
+tools = 'devices/g0130/image/verify.tsv devices/_image/checks/about_version.py tools/devices/model_props.py devices/g0130/image/hb_audio_policy_check.py devices/g0130/image/hb_bt_sbc.py tools/build/check_privapp.py tools/lumen/apkinfo.py devices/g0130/image/checks/gapps_shape.py devices/g0130/image/checks/blobs_allow.py devices/g0130/image/checks/ota_props.py devices/g0130/image/checks/otacerts.py devices/g0130/image/checks/gapps_targets.py devices/g0130/image/checks/otacerts_base.py devices/g0130/image/checks/c2_vndk.sh devices/g0130/image/checks/bt_lib.sh devices/g0130/image/checks/adb_key.py'
+steps = 'devices/g0130/image/steps.tsv'
+host = 'build-host'
+host_inputs = 'bootctl'
+variants = 'adb:--usb-adb stick: diag:--diag release:--release otatest:--release,--ota-test dsutest:--release,--dsu-test'
+fs = 'erofs'
+pack = 'erofs -zlz4hc,9 --mount-point=/ --file-contexts={t}/file_contexts'
+pack_tool = '{home}/lumen-base/arm32-out/host/linux-x86/bin'
+version = 't1:t1 test:t[0-9].* pub:(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(-[A-Za-z0-9]+)?'
+options = '--usb-adb:usbadb --release:rel --diag:diagopt --ota-test:otatest --dsu-test:dsutest'
+# ota: the OTA client (updater, gate, bootctl, otacerts, OTA props) in every public image; install: the install for
+# good from Lumen OS Live (LumenDsuInstall, its rc and script, ro.lumen.dsu_install=1) in every Lumen image. A Lumen OS
+# Live only model of the line drops both in its own derive (devices/g0147/model.toml).
+derive = 'lumen:!t1 diag:diagopt|t1 info:!pub|otatest ota:pub install:lumen'
+# addcodes (off here): a model image of the line that puts its own code on the model lists of the shared image
+# scripts at compose (steps.tsv sub_file rows, var.ADD_CODE); such a model derives it in its own descriptor
+# liveonly (off here): every plan of a Lumen OS Live only model, one whose descriptor has neither an ota nor an install
+# rule (it derives liveonly:* and lists ota and install in its flags_off; tools/devices/test/live_only_test.py holds
+# the three together): its images of every kind, t1 included, carry no OTA certificates and verify.tsv bans every
+# OTA and install-for-good file and property in them
+flags_off = 'addcodes liveonly'
+refuse = 'pub,!rel:a version VARIANT is the public release: --release; otatest,!pub:--ota-test is for a version VARIANT (the OTA-capable public image); usbadb,rel:--usb-adb and --release do not go together; dsutest,!pub|dsutest,!rel|dsutest,otatest:--dsu-test is for a version VARIANT with --release (not --ota-test); diagopt,rel:a release image carries no boot logger (--diag); t1,rel:t1 is the bare first-boot image, never a release'
+tag_suffix = 'usbadb:-adb !usbadb,!rel:-stick rel:-release diagopt:-diag dsutest:-dsutest'
+'vcode.pub' = 'o1'
+vcode = 'test'
+build_id = '{env:BUILD_ID|{BID0}-{utcmin}}'
+budget = '2028357376'
+'var.DIAG.diag' = '1'
+'var.DIAG' = '0'
+# the prop files of props.tsv (staged by name from props=): the line block and the Lumen block of the model
+'var.PROPF' = 'hb_prop.txt'
+'var.LPROPF' = 'hb_lumen_prop.txt'
+'var.DEXP' = '{home}/lumen-base/arm32-out/soong/dexpreopt_arm'
+'var.SF_SHA' = 'b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f'
+'var.SF_GSI_SHA' = '1c11aeffe96d88f722a8a43acb3b03a17f511ee7c079baf9391eb84523f06f58'
+# no services.jar swap: the base builds the HDMI framework patches in (lineage/patches/hdmi)
+framework = ''

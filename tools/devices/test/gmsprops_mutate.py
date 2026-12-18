@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """gmsprops_mutate.py: every mutant of the Google sign-in helper's image step (tools/build/gmsprops.py, its engine ops,
 the build.py rule and staging, tools/patch_tar.py owners, the six recipes and the image checks) must turn
-tools/devices/test/gmsprops_image_test.sh red. Each mutant runs on a copy of tools/ and devices/; the tree is never
-edited.
+tools/devices/test/gmsprops_image_test.sh red. Each mutant edits its own copy of the input; the tree is never edited.
   python3 tools/devices/test/gmsprops_mutate.py [NAME...]      exit 0 = every mutant killed
 """
 import os
@@ -60,7 +59,7 @@ M = [  # (name, file, old, new)
     ("x50_no_step", X50, "!image\tgmsprops\tarm64\t{sys}\n", ""),
     ("rs30_wrong_abi", RS30, "*\tgmsprops\tarm32\t{sys}\n", "*\tgmsprops\tarm64\t{sys}\n"),
     ("play6_no_check", P6, "*\trun\tgmsprops.py\tcheck\t{in}\tarm32\t{sys}\t>gmsprops.log\n", ""),
-    ("z9x_no_check", Z9X, "*\trun\tgmsprops.py\tcheck\t{in}\tarm64\t--tar\t{tar}\t>gmsprops.log\n", ""),
+    ("z9x_no_check", Z9X, "*\trun_root\tgmsprops.py\tcheck\t{in}\tarm64\t{mn}/system\t>gmsprops.log\n", ""),
     ("rs20_stage_check_only", RS20, "*\trun_root\tgmsprops.py\tcheck\t{in}\tarm64\t{mn}/system\t>gmsprops.log\n", ""),
     ("hb_hand_row", HB, "lumen\tgmsprops\tarm32\t{sys}\n",
      "lumen\tgmsprops\tarm32\t{sys}\nlumen\tline\tgms_props.conf\tserial=2\n"),
@@ -73,18 +72,21 @@ M = [  # (name, file, old, new)
     ("rc_trigger_twice_ok", GM, "    if len(at) != 1 or ", "    if not at or "),
     ("signal_old_name", GM, 'SIGNAL = "sys.lumen.gapps"', 'SIGNAL = "sys.lumen.gapps_addon"'),
     ("reader_no_signal", "release/ota/image/lumen_gapps_addon.sh", '  setprop sys.lumen.gapps "$sv"\n', ""),
-    ("x50_keeps_base_reader", X50, "!image\tplace\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\t0755\t0\t0\t{LABEL}\n", ""),
-    ("x50_verify_base_reader", "devices/g0111/image/verify.tsv", "*\treplace\tsystem/etc/lumen/lumen_gapps_addon.sh\tlumen_gapps_addon.sh\n", ""),
+    ("x50_keeps_base_reader", X50, "!image\tinclude\tgapps_addon_script.tsv\n", ""),
+    ("x50_verify_base_reader", "devices/g0111/image/verify.tsv", "*\tadd\tsystem/etc/lumen/lumen_gapps_addon.sh\t",
+     "*\tadd\tsystem/etc/lumen/other_reader.sh\t"),
     ("titan_reader_not_staged", layered.vendor_path(G, "lines/titan/titan.build.conf"), " release/ota/image/lumen_gapps_addon.sh ", " "),
-    ("rs20_no_reader", RS20, "!image\tplace\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\t0755\t0\t0\t{LABEL}\n", ""),
+    ("rs20_no_reader", RS20, "!image\tinclude\tgapps_addon_script.tsv\n", ""),
     ("hb_no_reader", HB, "lumen\tinstall\t0755\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\n", ""),
     # the one way out (build.conf gmsprops_off=<a written reason>)
     ("optout_no_words", BU, "    if len(reason.split()) < GMSPROPS_OFF_WORDS:", "    if False:"),
     ("optout_with_step", BU, "    if places:\n        return", "    if False:\n        return"),
     ("optout_ignored", BU, "    elif gms and not any(gms) and not d.raw.get(GMSPROPS_OFF):", "    elif gms and not any(gms):"),
     ("optout_unchecked", BU, '    off = gmsprops_off_problem(d.raw.get(GMSPROPS_OFF, ""), any(gms))', "    off = None"),
-    ("optout_key_unknown", "tools/build/recipe.py", ' gmsprops_off").split()', '").split()'),
-    ("rs30_reader", RS30, "*\tgmsprops\tarm32\t{sys}\n", "*\tgmsprops\tarm32\t{sys}\n*\tplace\tlumen_gapps_addon.sh\t{sys}/etc/lumen/lumen_gapps_addon.sh\t0755\t0\t0\t{LABEL}\n"),
+    ("optout_key_unknown", "tools/build/recipe.py", " gmsprops_off update_files", " update_files"),
+    ("rs30_reader", RS30, "ota\tinclude\tgapps_addon.tsv\n", "*\tinclude\tgapps_addon.tsv\n"),
+    ("reader_marker_missing", "release/ota/image/gapps_addon.tsv",
+     "*\tappend\tgapps_addon_prop.txt\t{sys}/product/etc/build.prop\n", ""),
 ]
 
 
@@ -92,10 +94,13 @@ def one(m):
     name, rel, old, new = m
     w = tempfile.mkdtemp(prefix="gmspmut.")
     try:
-        for d in ("tools", "devices", "vendors"):
+        copied = {"tools", "devices", "vendors"}
+        if rel.startswith("release/ota/image/"):
+            copied.add("release")
+        for d in sorted(copied):
             shutil.copytree(os.path.join(G, d), os.path.join(w, d), ignore=shutil.ignore_patterns("__pycache__"))
         for d in os.listdir(G):                 # the rest read only, as it is
-            if d not in ("tools", "devices", "vendors", ".git"):
+            if d not in copied and d != ".git":
                 os.symlink(os.path.join(G, d), os.path.join(w, d))
         if old:
             p = os.path.join(w, rel)

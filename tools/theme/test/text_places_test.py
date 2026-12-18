@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The projector, installer and system places whose text kept its size when the text roles were unified (maintainer
-2026-11-29: one value per role where today's values were close). A place whose role is 30 % or more away from today's
+"""The projector, installer and system places whose text kept its size when the text roles were unified
+(2026-11-29: one value per role where today's values were close). A place whose role is 30 % or more away from today's
 size takes a role that fits its purpose and is within 30 %, or keeps today's value as a variant (tokens.json says so).
 Each row below names a place (a file and a fragment of its line) and the size it had before the unification; every
 Text style on that line must stay within 30 % of it. A second table pins the places whose text tells a state by its

@@ -40,7 +40,7 @@ open. Format of that file: '#' starts a comment line, empty lines allowed; each 
   note     free text without tabs (may be empty)
 Rows are only appended. The last row of a test decides, so a later fail closes the channels again.
 
-Version code (owner decision O1, 2026-11-04): x*1000000 + y*10000 + z*100 + n, y and z below 100, n = the beta
+Version code (decision O1, 2026-11-04): x*1000000 + y*10000 + z*100 + n, y and z below 100, n = the beta
 number (1..49), 50 + the rc number (rc1..rc48) or 99 for the final release: 1.0.8-beta1 = 1000801,
 1.0.8-rc1 = 1000851, 1.0.8 = 1000899.
 """
@@ -69,7 +69,7 @@ KEYS = ("wire_id", "super_group", "vabc", "sig_size", "scanner", "manifest_tag",
 OPTIONAL = ("stage_channel", "last_copy")
 LISTS = ("ab_ota_partitions", "last_copy")
 # never in ab_ota_partitions: the AVB root (an update never writes vbmeta) and the dynamic partitions (in super, not
-# copied as static ones). mboot is the model's data in vendors/xgimi/modules/lumen-fwcopy (owner 2026-11-15: the XGIMI set is
+# copied as static ones). mboot is the model's data in vendors/xgimi/modules/lumen-fwcopy (2026-11-15: the XGIMI set is
 # copied like XGIMI's own update; the HB keeps it out by decision O3), checked by device() through fwset.py
 NEVER_STATIC = ("vbmeta", "system", "vendor", "product", "system_ext", "odm", "vendor_dlkm", "odm_dlkm",
                 "system_dlkm", "super", "userdata", "metadata", "misc")
@@ -84,7 +84,7 @@ DPI_ON = ("virtual_ab=true\nvirtual_ab_compression=true\nvirtual_ab_compression_
 
 
 # the device tests that must pass before any channel other than stage_channel takes a manifest: T7 a real OTA a to b.
-# Until 2026-11-04 also T5 (the MBOOT fallback drill, R2) and T6 (the rollback drills, R1); the owner dropped those
+# Until 2026-11-04 also T5 (the MBOOT fallback drill, R2) and T6 (the rollback drills, R1); the user dropped those
 # drills on 2026-11-04 ("Собери уже релиз ... и выложи", after the real OTAs beta3 -> beta4 -> beta5 on the HB).
 PUBLIC_TESTS = ("T7",)
 RESULTS = "install/OTA_RESULTS.tsv"
@@ -363,7 +363,7 @@ def check_image(dev, img, dump=None, scan=True):
     if p.get("ro.lumen.ota.gate") != "1":
         errs.append("ro.lumen.ota.gate=%s, not 1 (no boot gate: never an OTA target)" % p.get("ro.lumen.ota.gate"))
     ab = [x for x in p.get("ro.product.ab_ota_partitions", "").split(",") if x]
-    # a published delta source (scan=False) built before its last copy left update_engine's list (updater-x50-1202)
+    # a published delta source (scan=False) built before its last copy left update_engine's list
     # still names it there: that build's own update_engine copies it, as for its full update; the delta is system only
     old_list = not scan and c.get("last_copy") and ab == c["ab_ota_partitions"] + c["last_copy"]
     if ab != c["ab_ota_partitions"] and not old_list:

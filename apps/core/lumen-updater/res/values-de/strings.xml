@@ -11,7 +11,9 @@
     <string name="row_auto">Automatische Updates</string>
     <string name="auto_notify">Nur benachrichtigen</string>
     <string name="auto_download">Automatisch herunterladen</string>
+    <string name="auto_install">Automatisch installieren</string>
     <string name="auto_hint">Updates werden nie ohne deine Zustimmung installiert.</string>
+    <string name="auto_hint_install">Installiert nur, wenn der Projektor ruht, nie während eines Films, Musik oder einer HDMI-Quelle. Die neue Version startet beim nächsten Neustart.</string>
     <string name="row_beta">Beta-Updates</string>
     <string name="beta_on">An</string>
     <string name="beta_hint">Betaversionen kommen früher, sind aber weniger getestet. Wenn du sie ausschaltest, bleibt deine Version, bis eine neuere reguläre Version erscheint.</string>
@@ -112,6 +114,7 @@
     <string name="ch_updates">Systemupdates</string>
     <string name="n_available_body">Öffnen, um herunterzuladen und zu installieren.</string>
     <string name="n_ready_title">Zum Abschließen des Updates neu starten</string>
+    <string name="n_auto_title">Lumen OS %1$s wird automatisch installiert</string>
     <string name="blk_recovery">Dieser Projektor kann noch keine Updates über das Internet installieren: die einmalige Einrichtung fehlt. Aktualisiere ihn vom Computer mit lumen-install.</string>
     <string name="blk_power">Schließe das Netzteil an: das Update dauert einige Minuten.</string>
     <string name="consent_title_recovery">Update installieren?</string>

@@ -13,6 +13,8 @@ mkdir -p "$W/apps/overlays" && cp -r "$G/apps/overlays/systemui" "$W/apps/overla
 O=apps/overlays/systemui
 V=$O/res/values/integers.xml M=$O/AndroidManifest.xml B=$O/res/values/config.xml
 L=$(cd "$G" && echo vendors/*/lines)   # the vendor's line layers (one vendor today)
+# the line descriptor of the one image of devices/g0130 (its apps list), found through that model
+LD=$(python3 -B "$G/tools/devices/layered.py" --files "$G/devices/g0130/device.conf" | sed -n 2p); LD=${LD#"$G"/}
 MUTANTS=(
   "end, the TvSystemUI value|$V|s/>21</>8388629</"
   "left|$V|s/>21</>19</"
@@ -24,7 +26,7 @@ MUTANTS=(
   "the volume panel blur back on|$B|s/>false</>true</"
   "no volume panel blur switch|$B|/config_volumeDialogUseBackgroundBlur/d"
   "X50 family apps=|$L/x50-ultra/x50-ultra.build.conf|s/ LumenSystemUIOverlay//"
-  "HB device.conf apps=|devices/g0130/device.conf|s/ LumenSystemUIOverlay//"
+  "HB device.conf apps=|$LD|s/ LumenSystemUIOverlay//"
   "X50 steps place|devices/g0111/image/steps.tsv|/place\tstage\/LumenSystemUIOverlay/d"
   "RS 20 steps place|$L/rs20/image/steps.tsv|/place\tstage\/LumenSystemUIOverlay/d"
   "RS30 steps place|devices/g0155/image/steps.tsv|/place\tsigned_stage\/apps\/LumenSystemUIOverlay/d"

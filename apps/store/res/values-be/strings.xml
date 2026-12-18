@@ -63,8 +63,8 @@
     <string name="store_note_installed">Радок з\'явіўся адразу пасля ўсталявання. Выдаленне прыбярэ і радок, і налады модуля.</string>
     <string name="store_note_available">Пасля ўсталявання радок з\'явіцца на гэтай старонцы. Выдаленне прыбярэ і радок, і налады модуля.</string>
     <string name="store_next_row">Радок з\'явіцца на старонцы «%1$s» і адразу запрацуе.</string>
-    <string name="store_next_updates">Новыя версіі Store ставіць сам падчас штодзённай праверкі.</string>
-    <string name="store_next_remove">Выдаліць модуль можна ў любы момант.</string>
+    <string name="store_next_updates">Новыя версіі чакаюць у Абнаўленнях і ставяцца толькі пасля вашага пацвярджэння.</string>
+    <string name="store_next_remove">Выдаліць можна тут у любы момант.</string>
     <string name="store_step_of">крок %1$d з %2$d</string>
     <string name="store_step_download">Загрузка</string>
     <string name="store_step_downloaded">Загружана %1$s</string>

@@ -15,8 +15,10 @@ catalogue
     settings.sleep_timer action wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
+    settings.anim_speed choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.remote_quiet toggle small/wide/round
     settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round
@@ -26,7 +28,6 @@ catalogue
     settings.parental action wide/small/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
-    power.boot_source choice wide/small/round
     power.on_music toggle small/wide/round
     power.on_ac toggle small/wide/round
     settings.storage action wide/small/round
@@ -34,6 +35,7 @@ catalogue
     settings.about action wide/small/round
     settings.report action wide/small/round
     settings.stats toggle small/wide/round
+    settings.no_contact toggle small/wide/round
     settings.licences action wide/small/round
     settings.system action wide/small/round
   keystone
@@ -63,9 +65,11 @@ catalogue
     picture.pq.contrast slider slider/wide/small/round
     picture.pq.saturation slider slider/wide/small/round
     picture.pq.sharpness slider slider/wide/small/round
+    picture.color_temp choice wide/small/round
     picture.memc choice wide/small/round
     picture.ai_contrast toggle small/wide/round
     picture.super_res toggle small/wide/round
+    picture.hud toggle small/wide/round
     picture.ultra120 toggle small/wide/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round

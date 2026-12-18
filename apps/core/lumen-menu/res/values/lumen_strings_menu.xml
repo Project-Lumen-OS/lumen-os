@@ -35,6 +35,7 @@
     <string name="lumen_m_panel_boost">@string/lumen_boost</string>
     <string name="lumen_m_panel_color_temp">@string/lumen_color_temperature</string>
     <string name="lumen_m_panel_ct_1">@string/lumen_color_temp_1</string>
+    <string name="lumen_m_panel_ct_2">@string/lumen_color_temp_2</string>
     <string name="lumen_m_panel_ct_d65" translatable="false">D65</string>
     <string name="lumen_m_panel_dts_vx" translatable="false">DTS Virtual:X</string>
     <string name="lumen_m_panel_eye">@string/lumen_eye_protection</string>

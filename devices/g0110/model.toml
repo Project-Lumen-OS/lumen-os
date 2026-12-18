@@ -39,8 +39,8 @@ certs = 'devices/g0110/certs/ota.x509.pem devices/g0110/certs/ota_next.x509.pem'
 # system.ini) in the folder of that build (sizes and md5 from the CDN, sha256 after a full download: the line's
 # research/stock_v*.tsv and the site's restore sums).
 restore_file = 'XGIMI_HORSEPOPULAR_XR06G.bin'
-restore_files = 'v1.3.1:2404520704:https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.3.1_20260629-152744/XGIMI_HORSEPOPULAR_XR06G.bin'
-restore_stock = 'G0110:v1.3.1>v1.3.1'
+restore_files = 'v1.3.1:2404520704:https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.3.1_20260629-152744/XGIMI_HORSEPOPULAR_XR06G.bin v1.4.3:2404520704:https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.4.3_20260825-142412/XGIMI_HORSEPOPULAR_XR06G.bin'
+restore_stock = 'G0110:v1.3.1>v1.3.1,v1.4.3>v1.4.3'
 
 [wallcolor]
 # devices/g0110/wallcolor.conf: the stock wall colour adaptation of G0110 (apps/core/lumen-wallcolor README.md), in the

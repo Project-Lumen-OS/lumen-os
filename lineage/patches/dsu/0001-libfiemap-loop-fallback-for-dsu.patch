@@ -1,0 +1,50 @@
+Lumen OS: loop-device fallback for DSU images in libfiemap (gsid), gated.
+
+XGIMI projectors mount /data straight on the eMMC block device: no metadata encryption, no device-mapper under
+/data. LineageOS 21 (android-14.0.0_r50 libfiemap) refuses to map any image there ("Cannot map image: /data must
+be mounted on top of device-mapper."), so gsi_tool install fails at "create userdata" on Lumen OS. android-14.0.0_r1
+and XGIMI's stock gsid still fall back to MapWithLoopDevice ("Created loop device ..."): DSU from the stock gsid was
+seen on a Z9X on 2026-11-08. This puts that fallback back, but only for images under /data/gsi/dsu/
+and only when the image sets ro.lumen.fiemap.loop_fallback=1. Every other user of libfiemap (OTA snapshot COW
+images under /data/gsi/ota, update_engine through gsid) keeps today's refusal, and first-stage init
+(__ANDROID_RAMDISK__) is not touched. Device-neutral; inert without the property.
+Base: LineageOS/android_system_core ec299bf6da55702b7b9675d60a0faf2815f0dc6d (lineage/manifests/lumen-lineage-21.xml),
+fs_mgr/libfiemap/image_manager.cpp sha256 f65f0abff114d9375a0073b2bec285ca241e09a3902f8ead32775126e346f026.
+
+--- a/system/core/fs_mgr/libfiemap/image_manager.cpp
++++ b/system/core/fs_mgr/libfiemap/image_manager.cpp
+@@ -522,6 +522,7 @@
+     }
+ 
+     auto image_header = GetImageHeaderPath(name);
++    bool mapped_with_loop = false;
+ 
+ #ifndef __ANDROID_RAMDISK__
+     // If there is a device-mapper node wrapping the block device, then we're
+@@ -549,12 +550,23 @@
+     }
+ 
+     if (!can_use_devicemapper) {
+-        LOG(ERROR) << "Cannot map image: /data must be mounted on top of device-mapper.";
+-        return false;
++        // Lumen OS: XGIMI projectors mount /data straight on the eMMC (no metadata encryption, no device-mapper).
++        // android-14.0.0_r1 still mapped such images with loop devices (and XGIMI's stock gsid does); restore that
++        // for DSU images only, and only on an image that asks for it. OTA snapshot images keep the refusal.
++        if (!IsSubdir(data_dir_, "/data/gsi/dsu/") ||
++            !android::base::GetBoolProperty("ro.lumen.fiemap.loop_fallback", false)) {
++            LOG(ERROR) << "Cannot map image: /data must be mounted on top of device-mapper.";
++            return false;
++        }
++        LOG(INFO) << "Mapping " << name << " with loop devices: /data is not on device-mapper";
++        if (!MapWithLoopDevice(name, timeout_ms, path)) {
++            return false;
++        }
++        mapped_with_loop = true;
+     }
+ #endif
+ 
+-    if (!MapWithDmLinear(*partition_opener_.get(), name, timeout_ms, path)) {
++    if (!mapped_with_loop && !MapWithDmLinear(*partition_opener_.get(), name, timeout_ms, path)) {
+         return false;
+     }
+ 

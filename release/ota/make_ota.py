@@ -41,7 +41,7 @@ v2, what the Android 14 snapuserd in XGIMI's ramdisk reads); --super-group NAME=
 group's maximum size from lpdump. The signature size is 512 (RSA-4096 'ota' key); --xor adds VABC XOR ops to a delta.
 Proprietary-blob gate (review 2026-10-07, fails closed): every --new / --old image is extracted (fsck.erofs
 --extract, read only) and scanned exactly like tools/sign/check_image.py (MTK_SHA over EVERY regular file, BLOB_PATHS
-must be 0-byte placeholders, NEVER_PUBLIC paths absent). An image that carries a MediaTek / XGIMI file is the owner's
+must be 0-byte placeholders, NEVER_PUBLIC paths absent). An image that carries a MediaTek / XGIMI file is the maintainer's
 PRIVATE image: refused unless --private is given; then every output is named lumen-os-<ver>-PRIVATE-... and ota.json
 carries "variant": "private", which make_manifest.py, verify_manifest.py, sign_payload.py (without --private) and
 check_release_assets.py refuse. Since 1.0.1 the release builds the clean image (today tools/build/build.py self g0082).
@@ -49,7 +49,7 @@ Editions (docs/NOGMS_PLAN.md section 7): a delta between images that differ in r
 name of ro.lumen.ota.manifest_url is refused. ota.json records "edition" (gms | nogms: ro.lumen.gms=0) and
 "manifest_file"; 'finish' writes lumen-edition=gms|nogms into META-INF/com/android/metadata, and a package name
 contains -nogms- if and only if the edition is nogms (default name lumen-os-<ver>-nogms-<type>-ota.zip).
---clean-delta (a delta between two private images, e.g. 1.0 -> 1.0.0 for the owner's projector): "variant":
+--clean-delta (a delta between two private images, e.g. 1.0 -> 1.0.0 for review's projector): "variant":
 "clean-delta", metadata lumen-variant=clean-delta, no PRIVATE in the name; signed and published only after
 delta_proof.py proved ON THE MAC that the payload carries no MediaTek / XGIMI byte (sign_payload.py --clean-delta,
 make_manifest.py --old-image, check_release_assets.py --clean-delta); it installs only on a system byte-identical to
@@ -293,8 +293,8 @@ def cmd_unsigned(a):
         if found:
             private = True
             if not a.private and not a.clean_delta:
-                die(f"{p} carries {len(found)} MediaTek / XGIMI file(s): the owner's PRIVATE image. A release "
-                    "payload needs a public image (tools/build/build.py self g0082); for the owner's own device "
+                die(f"{p} carries {len(found)} MediaTek / XGIMI file(s): the maintainer's PRIVATE image. A release "
+                    "payload needs a public image (tools/build/build.py self g0082); for review's own device "
                     "only, pass --private (outputs are then named ...-PRIVATE-...)")
     if a.clean_delta and (a.private or not a.old):
         die("--clean-delta needs --old and excludes --private")
@@ -385,7 +385,7 @@ def z9x_parser():
     u.add_argument("--threads", type=int, default=2, help="delta_generator threads (keep the laptop cool)")
     u.add_argument("--xor", action="store_true", help="VABC XOR ops for a delta (device supports it)")
     u.add_argument("--private", action="store_true",
-                   help="allow an image with MediaTek / XGIMI files (the owner's own device only; outputs named PRIVATE)")
+                   help="allow an image with MediaTek / XGIMI files (our own device only; outputs named PRIVATE)")
     u.add_argument("--clean-delta", action="store_true",
                    help="delta between two private images, publishable after delta_proof.py on the Mac")
     f = sp.add_parser("finish")

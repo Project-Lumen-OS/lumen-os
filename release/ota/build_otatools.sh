@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # build_otatools.sh: one-time build of the OTA host tools on a build host (NOT run in v1; run it
-# only when the first OTA is prepared, with the owner's OK, because it is a ~10-20 min build).
+# only when the first OTA is prepared, with approved, because it is a ~10-20 min build).
 #
 #   On a build host with the synced tree (build-logic/base/base.sh sync), in the lineage-builder container:
 #     docker run -d --name lumen-otatools -v "$LINEAGE:/src" -v "$PWD/release/ota/build_otatools.sh:/b.sh:ro" \

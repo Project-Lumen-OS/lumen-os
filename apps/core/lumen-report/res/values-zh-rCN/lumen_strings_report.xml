@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">已发送 %1$s，共 %2$s</string>
     <string name="lumen_report_code">报告代码</string>
     <string name="lumen_report_inc_starts">最近 5 次启动的日志。报告最大约 25 MB。</string>
+    <string name="lumen_report_err_no_contact">已开启“不连接 Lumen 服务器”，不会向我们的服务器发送任何内容。要发送报告，请在设置中将其关闭。</string>
 </resources>

@@ -14,7 +14,7 @@ if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
   JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)
 fi
 export JAVA_HOME
-# a host with a fast cache disk (xgimi-llm: /fast, NVMe) keeps Gradle's home and the scratch folders there
+# a host with a fast cache disk (build-host: /fast, NVMe) keeps Gradle's home and the scratch folders there
 if [ -z "${GRADLE_USER_HOME:-}" ] && [ -d /fast/cache/gradle ]; then export GRADLE_USER_HOME=/fast/cache/gradle; fi
 if [ -z "${TMPDIR:-}" ] && [ -d /fast/tmp ] && [ -w /fast/tmp ]; then export TMPDIR=/fast/tmp; fi
 # the local Maven mirror (settings.gradle.kts reads it first when it exists) is a cache: a file it lacks comes from

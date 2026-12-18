@@ -63,8 +63,8 @@
     <string name="store_note_installed">インストール直後にこの行が表示されました。モジュールを削除すると、この行と設定も消えます。</string>
     <string name="store_note_available">インストールするとこのページに行が表示されます。モジュールを削除すると、この行と設定も消えます。</string>
     <string name="store_next_row">行は「%1$s」ページに表示され、すぐに動作します。</string>
-    <string name="store_next_updates">新しいバージョンは Store が毎日の確認で自動的にインストールします。</string>
-    <string name="store_next_remove">モジュールはいつでも削除できます。</string>
+    <string name="store_next_updates">新しいバージョンはアップデートで待機し、確認したときだけインストールされます。</string>
+    <string name="store_next_remove">ここからいつでも削除できます。</string>
     <string name="store_step_of">ステップ %1$d / %2$d</string>
     <string name="store_step_download">ダウンロード</string>
     <string name="store_step_downloaded">%1$s をダウンロード済み</string>

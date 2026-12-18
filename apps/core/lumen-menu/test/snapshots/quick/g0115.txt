@@ -19,8 +19,10 @@ catalogue
     settings.colour_vision choice wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
+    settings.anim_speed choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.remote_quiet toggle small/wide/round
     settings.gear_key choice wide/small/round
     settings.casting action wide/small/round
     settings.parental action wide/small/round
@@ -32,6 +34,8 @@ catalogue
     settings.update action wide/small/round
     settings.about action wide/small/round
     settings.report action wide/small/round
+    settings.stats toggle small/wide/round
+    settings.no_contact toggle small/wide/round
     settings.licences action wide/small/round
     settings.system action wide/small/round
   keystone
@@ -108,11 +112,13 @@ catalogue
     picture.keep_contrast toggle small/wide/round
     picture.noise choice wide/small/round
     picture.super_res toggle small/wide/round
+    picture.hud toggle small/wide/round
     picture.reset action wide/small/round
     picture.inputs action wide/small/round
     picture.inputs.same toggle small/wide/round
     picture.inputs.copy action wide/small/round
     picture.inputs.undo action wide/small/round
+    picture.inputs.game action wide/small/round
     picture.custom_delete action wide/small/round
     picture.reset_all action wide/small/round
     picture.dble_off_3d toggle small/wide/round

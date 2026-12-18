@@ -1,0 +1,20 @@
+# The picture tables of this image's stock settings tree, read by the aidl-gmpf menu adapter (panel/PictureTables;
+# the HB line recipe ships it as assets/lumen_hal/picture_modes.tsv through {device}/hal/picture_modes.tsv). One row per
+# option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of G0147 v3.2.1 (newsettings 6.03.02.32 of the official FULL package), tree
+# settings_tree_product_mengqinpro; a picture mode's value is its node's "other" field (the value its
+# picture.image_mode.* action sends with TV 33), a base or colour temperature value a key of its node's "map"
+# (image_mode_custom_base_mengqinhl {9 sport, 28 dynamics, 1 movies}, image_mode_4_color_temp_mengqinpro {16
+# led_movie_mode, 17 led_balance_mode}). Value 1 is Movie on this tree (Standard on the G0130 tree): never the G0130 rows.
+# dynamics (the stock label of a vivid mode) is the menu token bright.
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	bright	28	image_mode_dynamics
+picture.mode	movie	1	image_mode_movice_v3
+picture.mode	hdr_vivid	26	image_mode_hdr_vivid
+picture.mode	performance	5	image_mode_performance
+picture.custom_base	sport	9	image_mode_custom_base_mengqinhl
+picture.custom_base	bright	28	image_mode_custom_base_mengqinhl
+picture.custom_base	movie	1	image_mode_custom_base_mengqinhl
+picture.color_temp	movie	16	image_mode_4_color_temp_mengqinpro
+picture.color_temp	balanced	17	image_mode_4_color_temp_mengqinpro

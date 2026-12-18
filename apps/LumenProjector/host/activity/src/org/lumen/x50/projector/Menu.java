@@ -376,7 +376,7 @@ final class Menu {
     }
 
     /**
-     * The stock question behind an X50Features confirmation text (string resource names): {title, message, OK}; the
+     * The stock question behind an Mt9681Features confirmation text (string resource names): {title, message, OK}; the
      * other button is "cancel". The same texts as the old menu's dialogs. Null for an unknown text (nothing asked,
      * nothing written).
      */

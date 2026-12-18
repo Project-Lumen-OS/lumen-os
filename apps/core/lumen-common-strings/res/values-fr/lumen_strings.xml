@@ -67,6 +67,7 @@
     <string name="lumen_color_range">Plage de couleurs</string>
     <string name="lumen_color_space">Espace colorimétrique</string>
     <string name="lumen_color_temp_1">Temp. couleur 1</string>
+    <string name="lumen_color_temp_2">Temp. couleur 2</string>
     <string name="lumen_color_temperature">Température de couleur</string>
     <string name="lumen_compatible_hdmi_1_4">Compatible (HDMI 1.4)</string>
     <string name="lumen_connect">Se connecter</string>

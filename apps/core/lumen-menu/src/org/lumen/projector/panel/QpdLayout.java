@@ -4,7 +4,7 @@ package org.lumen.projector.panel;
 import java.util.List;
 
 /**
- * Quick panel layout D (owner's choice 2026-11-11, prototype qp_design/proto_d3.py): the plain-Java part, so host
+ * Quick panel layout D (choice 2026-11-11, prototype qp_design/proto_d3.py): the plain-Java part, so host
  * tests can check it without Android. Sizes are design px of a 1920 x 1080 screen (Theme.px scales them).
  *
  * Grid: row 0 = the round buttons (the theme button, all settings), rows 1..n = the tile lines QuickPacker packed (a
@@ -157,7 +157,7 @@ final class QpdLayout {
     /**
      * The grid move with the cells' places on the card ({@code span}: key -> {left, right} design px, QpdCard.span):
      * UP / DOWN between two grid rows go to the cell under the middle of the focused one (QuickPacker.under: two wide
-     * tiles over a row of four squares, owner's TITAN user 2026-12-01); the header row and a cell without a place keep
+     * tiles over a row of four squares, a test TITAN user 2026-12-01); the header row and a cell without a place keep
      * the move by column.
      */
     static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,

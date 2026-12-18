@@ -10,7 +10,7 @@
     <string name="lumen_corner_tr">@string/lumen_top_right</string>
     <string name="lumen_corner_br">@string/lumen_bottom_right</string>
     <string name="lumen_corner_bl">@string/lumen_bottom_left</string>
-    <!-- keystone-fine-1211: the step of the arrows (org.lumen.menu.KeystoneStep) on every corner screen: this one
+    <!-- an earlier change: the step of the arrows (org.lumen.menu.KeystoneStep) on every corner screen: this one
          (hold OK) and the core corner cards (ManualKeystonePanel and its Play 6 copy: the held gear) -->
     <string name="lumen_corner_step_standard">Step: standard</string>
     <string name="lumen_corner_step_pixel">Step: 1 pixel</string>

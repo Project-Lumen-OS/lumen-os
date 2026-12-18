@@ -54,23 +54,14 @@ public final class KeystoneStep {
     }
 
     private static float value(String xml, String key, float def) {
-        if (xml == null) return def;
-        String k = "key=\"" + key + "\"";
-        for (String line : xml.split("\n")) {
-            int i = line.indexOf(k);
-            if (i < 0 || line.trim().startsWith("<!--")) continue;
-            int v = line.indexOf("value=\"", i);
-            if (v < 0) continue;
-            int e = line.indexOf('"', v + 7);
-            if (e < 0) continue;
-            try {
-                float f = Float.parseFloat(line.substring(v + 7, e).trim());
-                return f > 0f && !Float.isInfinite(f) ? f : def;
-            } catch (NumberFormatException ex) {
-                return def;
-            }
+        String s = StockFeature.value(xml, key, null);
+        if (s == null) return def;
+        try {
+            float f = Float.parseFloat(s.trim());
+            return f > 0f && !Float.isInfinite(f) ? f : def;
+        } catch (NumberFormatException ex) {
+            return def;
         }
-        return def;
     }
 
     /** The step of the next press on x, in corner units. */

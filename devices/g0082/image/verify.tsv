@@ -8,17 +8,20 @@
 *	include	arm64_layer_verify.tsv
 *	signed	stage/base_signed/base_signed.tsv	reps
 *	gone-oat
-*	free	system/build.prop	system/product/etc/build.prop	system/app/LumenPlay	system/etc/security/otacerts.zip
+*	free	system/build.prop	system/product/etc/build.prop	system/etc/security/otacerts.zip
 # the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
 # the recipe's check_privapp.py runs prove its rows)
 *	free	system/etc/permissions/privapp-permissions-lumen.xml
-*	banned	LumenUpdater	dsu_test	testadb	adb_keys	lumen_ota.
+*	banned	Z9xUpdater	dsu_test	testadb	adb_keys	lumen_ota.
+# The retired APK is banned; the shared update client must be present.
+*	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
+*	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
 *	add-gmsprops
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
 *	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.version={v}	ro.lumen.models={model}	ro.lumen.dsu_install=1	ro.lumen.variant=public	ro.lumen.gms=0	ro.lumen.keys=release	ro.lumen.image_family=z9x	ro.product.product.model={name}
 *	adb-public	system/product/etc/build.prop	system/build.prop
 # the O1 version code of the release (the updater's and the Store's compare; never 0 or missing)
 *	version-code	system/product/etc/build.prop	{v}
-*	run	quiet	props.py check: 	props.py	check	{in}/z9x_prop.txt	/dev/null	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	INCREMENTAL={incremental}	MANIFEST={manifest}	AB_OTA={ab_ota}	BUILDID={buildid}	VENDOR={in}/vendor_log_prop.txt
+*	run	quiet	props.py check: 	props.py	check	{in}/z9x_prop.txt	/dev/null	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	INCREMENTAL={incremental}	MANIFEST={manifest}	AB_OTA={ab_ota}	BUILDID={buildid}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/stats_apps_prop.txt	STATSAPPS={statsapps}
 *	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
 *	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	stage

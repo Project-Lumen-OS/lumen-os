@@ -7,10 +7,10 @@
 #   KEEP_OBJ=1 sh airplay/jni/build_native.sh # keep build/native/obj for a faster rebuild
 #
 # Inputs (read only):
-#   gsi/apps/third_party/UxPlay      FDH2/UxPlay master 3dbf7ce (GPL-3.0)
-#   gsi/apps/third_party/libplist    libplist 2.8.0 fe3dc34 (LGPL-2.1)
-#   gsi/apps/third_party/boringssl   BoringSSL 0.20260929.0 (Apache-2.0)
-#   gsi/apps/third_party/alac        macosforge/alac c38887c (Apache-2.0)
+#   apps/third_party/UxPlay      FDH2/UxPlay master 3dbf7ce (GPL-3.0)
+#   apps/third_party/libplist    libplist 2.8.0 fe3dc34 (LGPL-2.1)
+#   apps/third_party/boringssl   BoringSSL 0.20260929.0 (Apache-2.0)
+#   apps/third_party/alac        macosforge/alac c38887c (Apache-2.0)
 #   jni/patches/uxplay/*.patch       applied to a copy of UxPlay/lib  (patch -p1, no fuzz)
 #   jni/patches/alac/*.patch         applied to a copy of alac/codec  (patch -p1, no fuzz)
 #   jni/glue/                        our JNI glue (GPL-3.0)

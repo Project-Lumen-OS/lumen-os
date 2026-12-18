@@ -146,7 +146,7 @@ public final class AboutTest {
      * SysInfoRepository: getMachineUsageTime(1) minutes, getLightUsageInfo light_id 0 usage_time seconds, "%.1fh").
      */
     private static void hoursTests() {
-        // the answer of an X50 Ultra (devices/g0111/research/sensors_map.tsv) and of a used unit
+        // the answer of an X50 Ultra (the design notes) and of a used unit
         String x50 = "{\"current_light\":0,\"error_code\":0,\"light_list\":[{\"light_id\":0,\"usage_time\":0},"
                 + "{\"light_id\":1,\"usage_time\":0},{\"light_id\":2,\"usage_time\":0}]}";
         String used = "{\"current_light\":0,\"error_code\":0,\"light_list\":[{\"light_id\":1,\"usage_time\":7200},"
@@ -169,10 +169,27 @@ public final class AboutTest {
                         + "lumen_light_hours|Light source hours|1256.0h|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
                 "hours: minutes and seconds as hours with one decimal, after the versions, before Back");
-        eq(rowsText(AboutRows.of(f, new UsageHours(-1, 0), AboutTest::text)),
-                "lumen_model_code|Model code|H0062|false\nlumen_light_hours|Light source hours|0.0h|false\n"
+        String plain = "lumen_model_code|Model code|H0062|false\n"
+                + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n";
+        eq(rowsText(AboutRows.of(f, new UsageHours(-1, 0), AboutTest::text)), plain,
+                "hours: an unread value has no row, a counter at zero has none either");
+        // a user's report: both rows stuck at 0. Nothing feeds the vendor's minute counter on most models (a stock
+        // usage service runs only on the vendor's commercial models), and the vendor caps the light seconds to those
+        // minutes x 60 every 30 min: no row, as their stock About pages
+        eq(rowsText(AboutRows.of(f, new UsageHours(0, 0), AboutTest::text)), plain, "hours: both counters at zero, no rows");
+        eq(rowsText(AboutRows.of(f, new UsageHours(0, 1_800), AboutTest::text)), plain,
+                "hours: light seconds over an idle minute counter are dropped at the next cap, no row");
+        eq(rowsText(AboutRows.of(f, UsageHours.read(() -> 0,
+                        () -> "{\"error_code\":0,\"light_list\":[{\"light_id\":0,\"usage_time\":0}]}", s -> { }), AboutTest::text)),
+                plain, "hours: an idle unit's answer (minutes 0, every light 0) shows no hours");
+        eq(rowsText(AboutRows.of(f, new UsageHours(-1, 1_800), AboutTest::text)),
+                "lumen_model_code|Model code|H0062|false\nlumen_light_hours|Light source hours|0.5h|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
-                "hours: an unread value has no row, zero hours is a row");
+                "hours: no minute counter at all (RS 20 v1.6.52), the light row stands on its own");
+        eq(rowsText(AboutRows.of(f, new UsageHours(90, 0), AboutTest::text)),
+                "lumen_model_code|Model code|H0062|false\nlumen_projector_hours|Projector hours|1.5h|false\n"
+                        + "lumen_back_to_xgimi|Back to the XGIMI system|With the XGIMI recovery USB stick|true\n",
+                "hours: a running minute counter keeps its row without the light one");
         eq(rowsText(AboutRows.of(f, AboutTest::text)), rowsText(AboutRows.of(f, UsageHours.NONE, AboutTest::text)),
                 "hours: a family without the reads shows the page as before");
         java.util.Locale was = java.util.Locale.getDefault();

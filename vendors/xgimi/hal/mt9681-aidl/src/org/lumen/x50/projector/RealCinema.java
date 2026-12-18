@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * The stock feature real_cinema_mode of this unit: newsettings FeatureUtils.supportRealCinemaMode, the key of the boot
- * model's own feature.xml under {@value #CONFIG} (the folder X50SwitchScreen and HbFeatures read), on when its value is
+ * model's own feature.xml under {@value #CONFIG} (the folder X50SwitchScreen and AidlFeatures read), on when its value is
  * "1", off when the key is absent or the file cannot be read (stock's default "0").
  *
  * <p>The stock motion compensation row offers the original frame on every tree of the family that has it
@@ -38,7 +38,7 @@ final class RealCinema {
     /**
      * The capability "the original frame needs the timing step": the model's stock motion row has the original frame
      * (ModelMenu.originalFrame) and this unit's feature is off, so stock sends setOutputTiming(6) after toggleFDBoost(0,
-     * 1) (~/lumen-build-tmp/of1299-1203/STOCK.md P3). Gmpf sends DisplayManager 49 only where this is true. No vendor call.
+     * 1) (the working notes P3). Gmpf sends DisplayManager 49 only where this is true. No vendor call.
      */
     static boolean timingStep(String model) {
         return model != null && ModelMenu.of(model).originalFrame() && !on(model);

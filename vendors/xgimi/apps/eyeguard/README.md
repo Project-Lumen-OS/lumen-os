@@ -11,7 +11,7 @@ before the split (arch-cleanup 4e).
 X50 only. On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
 `/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
 the user's own projector (need=eye blobs, `devices/g0111/README.md`) and the image reports its state in
-`sys.lumen.nui`. The vendor never checks that the mask was drawn (`devices/g0111/research/NATIVEUI.md` section 5), so
+`sys.lumen.nui`. The vendor never checks that the mask was drawn (the design notes), so
 without the drawer eye follow masks nothing. This app is the fail-safe for that case.
 
 ## Eye-protection settings: only the projector menu writes them
@@ -20,7 +20,7 @@ This app sends no setter of the eye-protection settings; the switch and the mode
 (`apps/LumenProjector`: 61 `setHumanDetectOnOff` + `persist.sys.humandetect.enable` + 127 / 62 read back, 126 for the
 mode, exactly as stock newsettings MoreRepository / MoreViewModel; since t20 with argument ranges the transport
 enforces). The vendor keeps the stock eye-protection settings outside `/data`, in its Env store (xgimicri partition), which the
-stock system, a DSU trial and Lumen share (`gsi-research/X50_EYE_PERSIST.md`, libxgimi disassembly and xgimicri dumps):
+stock system, a DSU trial and Lumen share (the design notes, libxgimi disassembly and xgimicri dumps):
 61 `setHumanDetectOnOff` / 101 `setHumanDetectOnOffEx` write `HumanDetect_OnOff` (the stock switch "smart eye
 protection", 智能防射眼; off = the vendor never starts the detector `hd_server2`), 126 `setHumanDetectMode` writes
 `hd_cutout_mask_mod` (follow / safe mode). 66 `setHumanDetectScreenOnOff` is not stored, but it drives the vendor's
@@ -29,7 +29,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 
 ## What it does
 
-- The Lumen eye card on every RS30 (owner 2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
+- The Lumen eye card on every RS30 (2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
   G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
   stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
   its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`).
@@ -40,7 +40,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   app draws its mask on focusEvent 500 / 601; the X50 family app has no focus callback of its own (the one slot is the
   wall colour's), hence the prop.
 - Sends the stock boot handshake that every vendor human-detection path waits for (`Handshake`, ported from
-  `apps/HbBoot`; stock evidence `devices/g0111/research/HANDSHAKE.md`): SystemManager 32 `setBootAnimState(1)` while the
+  `apps/HbBoot`; stock evidence the design notes): SystemManager 32 `setBootAnimState(1)` while the
   boot animation runs, 36 `setSystemUIState(1)`, PowerManager 2 `goToBootCompleted(0)`, after the animation 32 `(2)`,
   after unlock 2 `(1)`; once per boot (boot_id), direct boot aware like stock SystemUI / XRMService.
 - Checks that human detection is armed (`Armed`): the handshake (`(2)` delivered at most 270 s after `xgimi_middle`
@@ -70,7 +70,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   restarted, did not confirm its start-up, the detection program did not start or keeps stopping) or BLANKED_MASK.
   One restart of the detection program (`hd_server2` lost its pid after a steady run, init brings it back) is not
   "keeps stopping": its own card says the program restarted and the picture comes back by itself in a few seconds,
-  no restart of the projector (LR-EHTESV). The restart card comes only for 3 stops within 10 min, or when the
+  no restart of the projector (a user report). The restart card comes only for 3 stops within 10 min, or when the
   program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
   told again with the new reason (`Detector.Track.notSteady`, `Guard`).
   The card has no button. The gear key over the cover opens LumenProjector's menu on its eye-protection row.

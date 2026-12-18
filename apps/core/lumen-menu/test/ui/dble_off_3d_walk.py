@@ -8,7 +8,7 @@ of test/ui/build.sh with MenuWalkActivity, never a projector), remote keys throu
 
 The stand-in adapter (MenuWalkActivity extra echo) answers the option as the family adapters do (a switch, off first,
 a write read back). Checks, on All settings > Picture: the option is listed with its label right under the 3D row,
-and right under it the note row with the app's text (the owner asked for it: which glasses it is for); it reads off
+and right under it the note row with the app's text (the requested for it: which glasses it is for); it reads off
 (stock); DOWN reaches it; OK turns it on, the focus stays on it; OK turns it off again, the focus stays; BACK closes the
 menu. The labels are the app's strings of the language set. One PASS/FAIL line per check, exit 1 on any failure.
 """

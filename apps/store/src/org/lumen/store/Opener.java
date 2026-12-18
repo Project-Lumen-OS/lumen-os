@@ -11,10 +11,12 @@ import java.util.List;
 import org.lumen.moduleapi.ModuleRows;
 
 /**
- * Where a module's page sends the user: the module's own screen or app, its row's page in the projector menu, the
- * quick menu (whose pencil places a row there) and the remote keys page of the menu. The menu's places go through the
- * projector app's menu request (org.lumen.projector.action.SHOW_PANEL, lumen-menu MenuRequest, signature permission),
- * so the Store never writes the menu's own settings; Lumen Core has no call for them.
+ * Where a module's page sends the user: the module's own screen or app, its row's page in the projector menu, and its
+ * row pinned to the quick menu (the projector app adds it where the card has room and shows the card) or to a remote
+ * key (Remote buttons waits for the key that is to run it). The menu's places go through the projector app's menu
+ * request (org.lumen.projector.action.SHOW_PANEL, lumen-menu MenuRequest, signature permission SHOW_PANEL that this
+ * platform-signed app holds: without it the broadcast never reached the projector app, so both pin buttons did
+ * nothing), so the Store never writes the menu's own settings itself; Lumen Core has no call for them.
  */
 final class Opener {
     static final String SHOW_PANEL = "org.lumen.projector.action.SHOW_PANEL";
@@ -36,7 +38,8 @@ final class Opener {
             }
         }
         ModuleRows.Row r = mp.row();
-        return menu(c, Actions.place(a, r == null ? null : r.section));
+        if (a == Actions.Action.OPEN) return menu(c, Actions.page(r == null ? null : r.section));
+        return menu(c, Actions.pin(a, mp.pkg(), mp.rows));
     }
 
     /** Asks the projector app to show a menu place. */

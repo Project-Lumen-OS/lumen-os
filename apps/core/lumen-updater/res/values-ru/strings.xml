@@ -11,7 +11,9 @@
     <string name="row_auto">Автообновление</string>
     <string name="auto_notify">Только сообщать</string>
     <string name="auto_download">Загружать автоматически</string>
+    <string name="auto_install">Устанавливать автоматически</string>
     <string name="auto_hint">Обновления никогда не устанавливаются без вашего согласия.</string>
+    <string name="auto_hint_install">Установка идёт только в простое, никогда во время фильма, музыки или HDMI. Новая версия запустится при следующем перезапуске.</string>
     <string name="row_beta">Бета-обновления</string>
     <string name="beta_on">Вкл</string>
     <string name="beta_hint">Бета-версии выходят раньше, но проверены меньше. Если их выключить, текущая версия останется, пока не выйдет более новая обычная версия.</string>
@@ -114,6 +116,7 @@
     <string name="ch_updates">Обновления системы</string>
     <string name="n_available_body">Откройте, чтобы загрузить и установить.</string>
     <string name="n_ready_title">Перезапустите, чтобы завершить обновление</string>
+    <string name="n_auto_title">Lumen OS %1$s устанавливается автоматически</string>
     <string name="blk_recovery">Этот проектор пока не может обновляться по воздуху: не выполнена разовая настройка. Обновите его с компьютера через lumen-install.</string>
     <string name="blk_power">Подключите блок питания: обновление займёт несколько минут.</string>
     <string name="consent_title_recovery">Установить обновление?</string>

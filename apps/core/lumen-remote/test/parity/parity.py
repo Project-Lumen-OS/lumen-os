@@ -56,6 +56,11 @@ LOST = {
     "S36": (["no XGIMI remote connected"], ["connected=true bonded=1", "connected=false bonded=1"]),
     "S37": (["no XGIMI remote connected"], ["connected=false bonded=1"]),
     "S38": (["no XGIMI remote bonded any more"], ["connected=false bonded=0"]),
+    # the user's settings as they ship (Don't ask to reconnect the remote on, 2026-12-15): stock never asks, a
+    # remote in pairing mode still pairs by itself; with the option off the 60 s rule asks as before
+    "S39": ([], ["connected=false bonded=1"]),
+    "S40": ([], ["connected=false bonded=0", "connected=true bonded=1"]),
+    "S41": (["no XGIMI remote connected"], ["connected=false bonded=1"]),
 }
 
 

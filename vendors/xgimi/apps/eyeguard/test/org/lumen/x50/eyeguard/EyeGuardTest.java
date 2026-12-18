@@ -650,7 +650,7 @@ public final class EyeGuardTest {
         ok("guard cause: Step.NONE has none", Guard.Step.NONE.cause == BlankCause.NONE);
     }
 
-    // ------------------------------------------------------------------ one detector restart vs a loop (LR-EHTESV:
+    // ------------------------------------------------------------------ one detector restart vs a loop (a user report:
     // one hd_server2 exit after a memory stall showed "keeps stopping ... Restart the projector" although the picture
     // came back by itself 12 s later)
     private static final String BT = "24858095826";
@@ -671,18 +671,18 @@ public final class EyeGuardTest {
     private static void detectorRestart() {
         ok("restart rule: 3 stops in 10 min, back within START_MS + STABLE_MS (42 s)", Detector.REPEAT_STOPS == 3
                 && Detector.REPEAT_WINDOW_MS == 600_000L && Detector.BACK_MS == 42_000L);
-        // LR-EHTESV: pid 3059 steady from the boot for hours, exits at 14360.93 s, init's new pid 26132 by the next look
+        // a user report: pid 3059 steady from the boot for hours, exits at 14360.93 s, init's new pid 26132 by the next look
         Detector.Track d = new Detector.Track();
         run(d, 20_000L, 60_000L, "3059");
         d.observe(14_360_000L, "running", "3059", BT);
         d.observe(14_361_000L, "running", "26132", BT);
         Armed a = det(d, 14_362_000L);
-        cause("LR-EHTESV: one restart, 2 s old", a, BlankCause.DETECTOR_RESTARTED);
-        ok("LR-EHTESV: the log names the stop count (" + a.why + ")", a.why.contains("1 stop(s) in 10 min")
+        cause("LR-U06VHG: one restart, 2 s old", a, BlankCause.DETECTOR_RESTARTED);
+        ok("LR-U06VHG: the log names the stop count (" + a.why + ")", a.why.contains("1 stop(s) in 10 min")
                 && a.why.contains("restarting"));
         Guard g = new Guard();
         Guard.Step st = g.tick(OKS, a, true, 14_362_000L);
-        ok("LR-EHTESV: the picture is covered at once (fail closed)", st.check && st.blank);
+        ok("LR-U06VHG: the picture is covered at once (fail closed)", st.check && st.blank);
         g.done(out(EnforceResult.SWITCHED), 14_362_100L);
         List<String> notes = new ArrayList<>();
         Guard.Step back = null;
@@ -693,9 +693,9 @@ public final class EyeGuardTest {
             if (y.check && y.restore) back = g.done(out(EnforceResult.SWITCHED), t + 100);
             else if (y.check) noted(notes, g.done(out(EnforceResult.ALREADY_SAFE), t + 100), t);
         }
-        ok("LR-EHTESV: one card, the calm one (" + notes + ")", notes.size() == 1
+        ok("LR-U06VHG: one card, the calm one (" + notes + ")", notes.size() == 1
                 && notes.get(0).startsWith("BLANKED:DETECTOR_RESTARTED@"));
-        ok("LR-EHTESV: the picture comes back by itself 12 s after the new pid", back != null && back.dismiss
+        ok("LR-U06VHG: the picture comes back by itself 12 s after the new pid", back != null && back.dismiss
                 && !g.blanked());
 
         // a second stop in the same incident is still one restart; the third within 10 min is a loop
@@ -1000,7 +1000,7 @@ public final class EyeGuardTest {
     }
 
     /**
-     * Slava's X50 beta6 / beta7 (2026-11-15): eye protection turned off from the quick menu or the full menu brought up
+     * a tester's X50 beta6 / beta7 (2026-11-15): eye protection turned off from the quick menu or the full menu brought up
      * a full-screen card "Eye protection / Off. The picture stays dark while it is off." that stayed behind every
      * menu until "Turn on" was pressed. Stock X50 (newsettings MoreRepository.setHumanDetectOnOff, sha a0e77bcc):
      * Turn off / Cancel dialog with the warning, then 61(false), no detection and the picture stays on. The whole

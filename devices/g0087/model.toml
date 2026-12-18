@@ -15,6 +15,10 @@ models = 'G0087'
 app_prefix = 'Rs20'
 vendor_firmware = 'v1.6.55'
 installer_id = 'rs20'
+# install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
+# (nogms stable, test beta) and the installer's beta file on the fixed channel tag of the MT9681 models
+ota_wire_id = 'rs20'
+channel = 'rs20-nogms rs20-test rs20-beta'
 
 [build]
 # Lumen OS build descriptor: XGIMI RS 20 (G0087). Data only, read by tools/build/build.py; the RS 20 recipe
@@ -29,14 +33,50 @@ model = 'G0087'
 'var.FW' = 'v1655'
 'var.STOCK_MODEL_SHA' = 'ee159c620381cc25806b6ae2b7b9cdae909fe74723bd8e761c5755b22c793db7'
 'var.PCERT' = '922027d0ad23d49df549537d4c0717a274365787a4a58cd01a0519010fb1ceab'
+# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
+'ota_channel.pub' = 'rs20-test'
+'var.OTADEV' = 'rs20'
 
 [catalog]
-# Lumen Installer catalog data of the RS 20 (G0087), tools/devices/installer_catalog.py: trial only
-# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# Lumen Installer catalog data of the RS 20 (G0087), tools/devices/installer_catalog.py: install
+# for good and updates (vendors/xgimi/lines/rs20/stock.tsv scope, 2026-12-16; the releases before carry the trial
+# image as system_dsu.img, images_before), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
 # (devices/g0087/stock.tsv update_bin, devices/_family/rs20-1655/stock.tsv folder).
 tag = { fact = 'slug', suffix = '-{version}' }
-image = 'system_dsu.img'
-certs = 'devices/g0087/certs/ota.x509.pem devices/g0087/certs/ota_next.x509.pem'
+image = 'lumen-os-rs20-{version}-nogms-system.img'
+# the releases before the updater (Lumen OS Live only) carry the trial image under this name
+images_before = 'system_dsu.img'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20-beta.json'
+# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03C.bin'
 restore_files = 'v1.6.55:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin'
 restore_stock = 'G0087:v1.6.55>v1.6.55'
+
+[installer]
+# Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
+# profile is the codename (apps/live-installer Profile, Revisions)
+status = 'supported'
+profile = 'g0087'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20-beta.json'
+beta_channel = 'rs20-beta'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/rs20-{version}/'
+beta_image = 'lumen-os-rs20-{version}-nogms-system.img'
+certs = 'devices/g0087/certs/ota.x509.pem devices/g0087/certs/ota_next.x509.pem'
+
+[ota]
+# the OTA data of the model (release/ota/ota_conf.py): the stock layout of its line (super group group_oem
+# 4613734400, Virtual A/B with lz4 compression: the official FULL OTAs and Lumen Installer reports), its RSA-4096
+# OTA key, the public-image rules of its line, the channel files on the fixed channel tag, the XGIMI set of
+# vendors/xgimi/modules/lumen-fwcopy (xgimiconfig copied last by the updater)
+wire_id = 'rs20'
+super_group = 'group_oem=4613734400'
+vabc = 'yes'
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+manifest_tag = 'x50'
+package_tag = 'rs20-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+last_copy = 'xgimiconfig'
+stage_channel = 'rs20-test'

@@ -8,7 +8,7 @@ on the XGIMI system gets the same key from the model's row of the signed catalog
 The unit cannot name its controller: dlp.ini DlpType is the vendor's driver (EN_DLP_TI8445 = 13 runs the DLPC8455 of
 the X50 Ultra and TITAN lines and the two DLPC8555 of the AURA 3), the DLP image names TI's DLPC84xx application, and
 the vendor never sends TI's Read Controller ID (40h) or Read DMD ID (41h): no getter, property, node or log line names
-the part on any family (stock libxgimi call sites, signal-dlpc-1130 the design notes). So the part is model data, the LAST
+the part on any family (stock libxgimi call sites, an earlier change the design notes). So the part is model data, the LAST
 fallback, set only from a published fact (the maker's DMD, the chip maker's datasheet pairing); the firmware comes from
 the chip itself (LightEngine.withChipVersions).
 

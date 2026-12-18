@@ -200,7 +200,8 @@ Share an image, the framework resolver) fails on the base (no app takes focus) a
 The same idea for the framework: `services_hdmi` is the HDMI service of LineageOS 21 with the patches of
 `lineage/patches/hdmi/` in name order: 0001 the stock XGIMI eARC link, 0002 the stock rule for which `<Standby>` puts the
 projector to sleep (any device's; `ro.lumen.cec.standby_rule=active_seen` on the Z9X image: the Z9X 6.15.62 rule), 0003
-no `<Set Audio Volume Level>` from the projector (as stock: absolute volume on ARC is adjust-only). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
+no `<Set Audio Volume Level>` from the projector (as stock; with the images' DeviceConfig flag of
+`platform/image/lumen_device_config.rc` the TV adopts no absolute volume on ARC at all). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
 in every build, and the jar is R8-shrunk), so `services.py build BASE` (builder-llm, docker) swaps the patched classes
 into the base jar instead and pins every result per base in `framework.tsv` (z9x: Z9X, X50 family, TITAN, RS 20;
 p6: HB, Play 6; rs30: RS30 lines, MIRA). Proofs in one run: the base build's own soong dexpreopt command
@@ -225,7 +226,7 @@ The arm64 images swap the base's Wi-Fi APEX for one with the patched `service-wi
 Its dexpreopt files must come along: odrefresh accepts system server artifacts on /system by their presence, and when
 one is missing odsign keeps `odsign.key.done` unset until odrefresh has compiled the jar, while init's post-fs-data
 waits for that key. On empty data (a fresh install, a new Lumen OS Live) early-boot, where the vendor loads
-`pwm-mt5896.ko`, then came after gmpf_main's 12 s wait for pwmchip8 and the Z9X restarted itself (z9x-installfail-1128).
+`pwm-mt5896.ko`, then came after gmpf_main's 12 s wait for pwmchip8 and the Z9X restarted itself.
 `wifi_dexpreopt.sh` is the base build's soong command for the jar (LineageOS 21 ninja, module service-wifi), run on
 builder-llm with the Z9X base build's host tools and boot image:
 
@@ -240,3 +241,19 @@ The image files: the patched jar 5be60c45 with the image's services.jar 0ece6e8a
 0003) give odex b2f10892 and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
 from `build/wifi_apex/arm64/` and pinned in build.conf (WIFI_ODEX_SHA, WIFI_VDEX_SHA). `build.py check` refuses any
 recipe that removes a file below framework/oat (`removes_dexpreopt`, replay: tools/devices/test/first_boot_oat_test.py).
+
+## packageinstaller_icon
+
+Installing an APK from Files stopped the package installer before its dialog (X50 Ultra 1.0.10-beta34 Live, a user report,
+twice): `PackageUtil$AppSnippet.getBitmapFromDrawable` (`PackageUtil.java:192`) threw `width and height must be > 0`.
+The LineageOS 21 PackageInstaller (frameworks/base/packages/PackageInstaller, built as `PackageInstaller_tv`) puts the
+app's icon into the dialog's parcel as a bitmap of the icon's intrinsic size; an icon without a size of its own (a
+colour, a shape or an inset drawable, a resource that did not load: -1 or 0), no icon, or a picture so long that a side
+rounds to 0 after the 250 px binder limit has no such bitmap. The fix (`packageinstaller_icon/AppSnippet.java`, only
+`PackageUtil$AppSnippet` and its CREATOR are swapped: the class is written as a top-level class under that binary name) draws such an icon into a
+square of the launcher icon size (its bounds put back after), keeps 1 pixel for a side that rounds to 0, and leaves
+every sized icon the LineageOS 21 way. The Parcel constructor is package-private in the fix, so CREATOR needs no
+synthetic accessor; the base's `PackageUtil$AppSnippet-IA` stays in the dex unused. `test/lineage21_icon/` holds the
+shipped class, `test/IconSnippetTest.java` runs both over icons of every size (`expected_icon_*.txt`). The base
+`PackageInstaller_tv.apk` is byte for byte the same in the arm64, arm32 (Play 6, HB) and g0155 (RS30, MIRA) bases
+(classes.dex `a6df5ce1...`), so one row covers every image.

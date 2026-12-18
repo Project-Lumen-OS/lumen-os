@@ -55,6 +55,18 @@ public final class AkStepsTest {
         }
         eq("107 unknown value", AkSteps.NOT_OURS, AkSteps.action(107, "AK_Tilt_Shift_Ui_Mode", true));
         eq("107 null value", AkSteps.NOT_OURS, AkSteps.action(107, null, true));
+        // ---- the pattern of the HalController families from the unit's feature list (stock SystemUI release_838
+        // FeatureUtils + AK2Window.show: supportAk4 = adaptive >= "4" as strings, then the AK4 image type)
+        eq("feature keys", "support_Adaptived_AK|obstacle_ak_image_type", AkSteps.KEY_ADAPTIVE_AK + "|" + AkSteps.KEY_AK4_IMAGE);
+        eq("RS 20 (5, no type): the board, ak4_bg", true, AkSteps.stockBoards("5", null));
+        eq("type 0: the board, ak4_bg", true, AkSteps.stockBoards("5", "0"));
+        eq("adaptive 4: the board", true, AkSteps.stockBoards("4", null));
+        eq("Z9X G0082 (5, 1): the lattice, ak4_30w", false, AkSteps.stockBoards("5", "1"));
+        eq("Z9X HB G0130 (5, 2): the lattice, ak4_30w_one_key is not measured", false, AkSteps.stockBoards("5", "2"));
+        eq("adaptive 3: no supportAk4, the lattice", false, AkSteps.stockBoards("3", null));
+        eq("no feature list: the lattice (stock default 3)", false, AkSteps.stockBoards(null, null));
+        eq("adaptive 0: the lattice", false, AkSteps.stockBoards("0", "0"));
+        eq("values are trimmed", false, AkSteps.stockBoards(" 5 ", " 1 "));
         // ---- the lattice families (HalController) keep their rules: no 108, no LCK values
         eq("lattice 108 not ours", AkSteps.NOT_OURS, AkSteps.action(108, ui, false));
         eq("lattice LCK not drawn", AkSteps.NOT_OURS, AkSteps.action(107, "AK_Ui_LCK_P1", false));
@@ -94,6 +106,23 @@ public final class AkStepsTest {
         eq("short 109 is LCK2", AkBoards.LCK2, AkSteps.board(AkSteps.CORNERS, "c", true, AkBoards.LCK4));
         eq("short 115 is the four-marker board", AkBoards.AK4, AkSteps.board(AkSteps.ZOOM, ui, true, AkBoards.LCK2));
         eq("108 gone after", 180L, AkSteps.GONE_AFTER_FADE_MS);
+
+        // ---- the fit-to-screen hint window (stock FocusUIV2 105 + AuxiliaryCurtainAlignDialog.onKeyUp :221-233)
+        eq("fit guide value", "AK_Curtain_Fit_Guide", AkSteps.FIT_GUIDE);
+        eq("105 fit guide opens the window", true, AkSteps.fitGuide(105, "AK_Curtain_Fit_Guide"));
+        eq("105 result notice does not", false, AkSteps.fitGuide(105, "AK_Success"));
+        eq("105 without a value does not", false, AkSteps.fitGuide(105, null));
+        eq("the guide value on 106 does not", false, AkSteps.fitGuide(106, "AK_Curtain_Fit_Guide"));
+        eq("the guide value on 120 does not", false, AkSteps.fitGuide(120, "AK_Curtain_Fit_Guide"));
+        eq("fit keys: three results", 3, new java.util.HashSet<>(List.of(AkSteps.FIT_STAY, AkSteps.FIT_CANCEL,
+                AkSteps.FIT_CONTINUE)).size());
+        eq("OK closes and continues with newAutoKst(12)", AkSteps.FIT_CONTINUE, AkSteps.fitKey(true, false, 5_000));
+        eq("BACK closes only", AkSteps.FIT_CANCEL, AkSteps.fitKey(false, true, 5_000));
+        eq("another key keeps the window", AkSteps.FIT_STAY, AkSteps.fitKey(false, false, 5_000));
+        eq("OK 200 ms after the last key up is ignored", AkSteps.FIT_STAY, AkSteps.fitKey(true, false, 200));
+        eq("BACK 200 ms after the last key up is ignored", AkSteps.FIT_STAY, AkSteps.fitKey(false, true, 200));
+        eq("OK 201 ms after the last key up counts", AkSteps.FIT_CONTINUE, AkSteps.fitKey(true, false, 201));
+        eq("BACK 201 ms after the last key up counts", AkSteps.FIT_CANCEL, AkSteps.fitKey(false, true, 201));
 
         int[] b = AkBoardsTest.run();
         passed += b[0];

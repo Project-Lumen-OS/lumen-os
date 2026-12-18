@@ -75,6 +75,7 @@ final class Looks {
 
     static String category(Context c, Catalog.Category k) {
         switch (k) {
+            case APPS: return c.getString(R.string.lumen_apps);      // the apps the Store installs (catalog format 4)
             case PICTURE: return c.getString(R.string.store_cat_picture);
             case SOUND: return c.getString(R.string.store_cat_sound);
             case STEREO: return c.getString(R.string.store_cat_3d);
@@ -96,6 +97,7 @@ final class Looks {
     /** The glyph of a category (its tile when the entry names none). */
     static int icon(Catalog.Category k) {
         switch (k) {
+            case APPS: return R.drawable.lumen_ic_apps;
             case PICTURE: return R.drawable.lumen_ic_picture_mode;
             case SOUND: return R.drawable.lumen_ic_sound_format;
             case STEREO: return R.drawable.lumen_ic_3d;

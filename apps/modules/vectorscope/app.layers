@@ -1,0 +1,9 @@
+# Recipe of the Lumen Store module Vectorscope (apps/modules/vectorscope): a chroma
+# vectorscope of the picture with Rec. 709 / Rec. 2020 targets and the skin tone line as a card of Lumen Core's overlay
+# host, from Core's analysis feed (Core API level 9). The scope math and the card are lumen-scopes (shared with Waveform and
+# Brightness meter); the protocol names come from lumen-module-api. Free, public source; signed by the Lumen module key.
+app       LumenModuleVectorscope
+module    lumen-module-api
+module    lumen-scopes
+top       apps/modules/vectorscope
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

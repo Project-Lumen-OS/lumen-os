@@ -94,6 +94,7 @@ public final class CoreCalls {
     private final Map<String, Capability> capabilities;
     private volatile java.util.function.LongSupplier eventSeq = () -> 0L;
     private volatile java.util.concurrent.Executor gone = Runnable::run;
+    private volatile Supplier<String> unit = () -> "", stock = () -> "";
 
     /**
      * @param projector    the menu engine of the projector app (null until the app built it)
@@ -111,6 +112,15 @@ public final class CoreCalls {
     /** Core's event sequence (CoreEvents.seq): every answer carries it, so a module polls events only when it moved. */
     public void eventSeq(java.util.function.LongSupplier seq) {
         if (seq != null) eventSeq = seq;
+    }
+
+    /**
+     * OP_INFO's unit (lumen-privacy UnitId of the serial, never the serial: the one value of it a module may hand to a
+     * Lumen server) and stock (the projector's own firmware version the image runs on); both "" when unknown.
+     */
+    public void unitFacts(Supplier<String> unit, Supplier<String> stock) {
+        if (unit != null) this.unit = unit;
+        if (stock != null) this.stock = stock;
     }
 
     public Map<String, Object> call(Caller who, String op, Map<String, Object> args) {
@@ -173,6 +183,9 @@ public final class CoreCalls {
         r.put(CoreProtocol.KEY_DEVICE, orEmpty(i.get("device")));
         r.put(CoreProtocol.KEY_LUMEN, orEmpty(i.get("build")));
         r.put(CoreProtocol.KEY_SERIAL_SHA256, orEmpty(serialSha256.get()));
+        String u = orEmpty(unit.get());
+        r.put(CoreProtocol.KEY_UNIT, u.matches("[0-9a-f]{4}") ? u : "");
+        r.put(CoreProtocol.KEY_STOCK, orEmpty(stock.get()));
         Long code = lumenCode.get();
         r.put(CoreProtocol.KEY_LUMEN_CODE, code == null ? 0L : code);
         r.put(CoreProtocol.KEY_CAPABILITIES, capabilityNames().toArray(new String[0]));

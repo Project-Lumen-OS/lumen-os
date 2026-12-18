@@ -1,0 +1,19 @@
+{
+  "name": "HDMI-CEC Inspector",
+  "short_name": "CEC Inspector",
+  "version": "2.1.0a",
+  "description": "Read and decode HDMI-CEC frames from a file, and build/send custom CEC messages.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -60,5 +60,11 @@ mut service_strength_once "$S/GuardService.java" "g.strength(core.dbleLevel());"
 mut service_polls "$S/GuardService.java" "if (!g.fresh()) Thread.sleep(FRAME_TICK_MS);" "Thread.sleep(FRAME_TICK_MS);"
 mut settings_no_scroll "$S/SettingsActivity.java" "setContentView(scroll);" "setContentView(col);"
 mut help_promises_picture "res/values/strings.xml" "does not change the picture" "fixes the picture"
+# 1.4: one switch to start, Advanced settings hidden, the switch off stops everything
+mut switch_off_runs "$S/Guard.java" "            if (!on) return OFF;" ""
+mut switch_dark_lost "$S/Guard.java" "            return rule == DARK ? DARK : CUT;" "            return CUT;"
+mut settings_advanced_shown "$S/SettingsActivity.java" "        adv.setVisibility(View.GONE);" ""
+mut switch_off_keeps_scene "$S/GuardService.java" "        if (!on) e.putBoolean(GATE, false).putBoolean(HOLD, false);" ""
+mut needs_unsaid "res/values/strings.xml" "It needs DBLE on" "It works"
 echo "clipguard mutate: $KILLED killed, $SURVIVED survived"
 [ "$SURVIVED" = 0 ]

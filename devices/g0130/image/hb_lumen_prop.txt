@@ -3,7 +3,7 @@
 # here replaces the value of an earlier partition (property_service "Overriding previous property"). compose_hb.sh
 # adds the version lines itself: ro.lumen.version=hb-VARIANT, ro.lumen.version_code, ro.lumen.build_id,
 # ro.build.display.id=Lumen OS hb-VARIANT (<build id>) and ro.lineage.display.version=hb-VARIANT (kmuradoff), the
-# About rows as the Z9X image writes them (tools/lumen_v1.sh); Z9xLineagePlatformOverlay gives their titles.
+# About rows as the Z9X image writes them (tools/lumen_v1.sh); LumenLineagePlatformOverlay gives their titles.
 # Comment lines are dropped when appended.
 #
 # identity, as the Play 6 image does it (overlay/play6/product_prop.txt): without a model the base shows its own
@@ -13,12 +13,8 @@ bluetooth.device.default_name=XGIMI Z9X HB
 # Bluetooth class of device of the Z9X and Play 6 images: Audio/Video, video display and loudspeaker (the base
 # product build.prop says 90,2,12, the goldfish emulator's smartphone value)
 bluetooth.device.class_of_device=44,4,60
-#
-# t3: the UI click volume follows the media volume (hb_audio.rc bind-mounts the HB copy of the vendor
-# audio_policy_engine_stream_volumes.xml with the 'system' group's SPEAKER and HEADSET refs on MM)
-ro.lumen.hb.clickcurve=1
 # Language, time zone and the language lists of the first start: devices/_image/first_start_prop.txt, the one
-# setting of every model, which the recipe appends after this file (owner 2026-11-13: English, not Russian).
+# setting of every model, which the recipe appends after this file (2026-11-13: English, not Russian).
 # t7: sleep = STR, as stock HB (research/woble_wake.md 3.3: stock POWER -> XgimiWindowManagerDomestic.reallyGoToSleep
 # -> PowerManager.goToSleep, ro.vendor.mstar.str.enable=user_mode, the projector suspends to RAM, it never shuts
 # down). t5b / t6 had the StrGate kill switch 0: lamp-only standby, then a real power-off after 30 min, so every wake
@@ -27,13 +23,13 @@ ro.lumen.hb.clickcurve=1
 # wake from power-off is proven (wake source 44 = bt-gpio), from STR it is the manual test of T7_NOTES.md. 1 = StrGate
 # default: lamp off, then Android sleep and STR at once; no power-off window. A USB host on the cable still blocks STR
 # (then lamp-only standby, CPU awake, no power-off), so the builder's adb cable keeps the HB reachable.
-persist.z9x.allow_str=1
+persist.lumen.allow_str=1
 # t7: no boot-dark power-off on the HB. StandbyController powers a projector off again when it rebooted by itself while
 # dark (a Z9X PM51 reset, boot_reason 0xF1 / 0xD1, wake source "(null)"); stock HB has no such path, and the hb-t6
 # boot after flashing (an ordinary reboot) already read 0xD1 and "(null)", so those Z9X markers do not mean a reset
 # here. An STR that ends in a reset boots normally, as stock.
-persist.z9x.bootdark=0
-# t7: the audio policy (hb_audio.rc binds the HB copy of the vendor audio_policy_configuration.xml without the
+persist.lumen.bootdark=0
+# t7: the audio policy (lumen_audio.rc binds the HB copy of the vendor audio_policy_configuration.xml without the
 # XGIMI-only AUDIO_DEVICE_OUT_USB_SUB port, so the framework parses it: Bluetooth, ARC / eARC, SPDIF, USB, remote mic)
 ro.lumen.hb.audiopolicy=1
 # t7: the stock value of the digital audio format marker (stock getprop: pcm, set at boot by XgimiService
@@ -41,7 +37,7 @@ ro.lumen.hb.audiopolicy=1
 # not in Lumen); the HAL mode itself follows setParameters("digital_output_format=..."), which Lumen's projector app
 # sends (T7_NOTES.md). Kept for getprop parity with stock.
 vendor.xgimi.system.audio.digital_output_format=pcm
-# t8: LE privacy off, the Z9X line (overlay/z9x_build_prop.txt line 5, also set at early-boot by overlay/v1/z9x_base.rc).
+# t8: LE privacy off, the Z9X line (overlay/z9x_build_prop.txt line 5, also set at early-boot by overlay/v1/lumen_always_on.rc).
 # hb-t7b log 2026-10-30 17:15 (~/hb_session/logs_rc_1715/btsnoop): after a reboot the stack sent 49 LE Extended Create
 # Connection (0x2043) to the bonded remote <mac> with own_address_type=1 (random, a private address), each
 # CONNECTION_FAILED_ESTABLISHMENT after about 330 ms; the XGIMI BLE remote only answers the HB's public address
@@ -51,9 +47,13 @@ vendor.xgimi.system.audio.digital_output_format=pcm
 # property with the AOSP default, privacy on); why the stock remote still reconnected is not traced.
 bluetooth.core.gap.le.privacy.enabled=false
 # t8d: Lumen OS without Google, the Z9X mark (tools/lumen_v1.sh GMS=0 writes the same line; a Google edition has none).
-# The unchanged Z9X Google services add-on reads it: /system/etc/z9x/z9x_gapps.sh acts only with ro.z9x.gms=0 (else
-# sys.z9x.gapps=skip), installer/lib/gapps_fill.sh refuses to fill without it (T8D_NOTES.md). No HB app reads it.
-ro.z9x.gms=0
-# t10: MediaTek's VNDK libstagefright_foundation.so over the GSI copy in /apex/com.android.vndk.v33/lib (hb_media.rc),
+# The unchanged Z9X Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
+# sys.lumen.gapps_addon=skip), installer/lib/gapps_fill.sh refuses to fill without it (T8D_NOTES.md). No HB app reads it.
+ro.lumen.gms=0
+# t10: MediaTek's VNDK libstagefright_foundation.so over the GSI copy in /apex/com.android.vndk.v33/lib (lumen_media.rc),
 # so the vendor codec2 plugin libcodec2.MTK.so loads: c2.mtk.* decoders and IInterTunnel (HDMI sideband)
 ro.lumen.hb.c2foundation=1
+# 1.0.10-beta1: "Install Lumen OS on this projector" from a DSU try (apps/LumenDsuInstall, lumen_dsu_install.rc):
+# its init triggers also need ro.gsid.image_running=1, so a normal boot never starts it; 0 here turns it off
+# (the Setup row and the Updater hand-over read it too)
+ro.lumen.dsu_install=1

@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 
 /** Eye protection (DISPLAY 61), senior colour (TV 179..182), Power On Auto Boot (FACTORY 36 / 37) and the home screen choice. */
 final class HbGeneralRows extends HbRows {
-    HbGeneralRows(HbMenuFeatures menu) { super(menu); }
+    HbGeneralRows(AidlMenuFeatures menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {

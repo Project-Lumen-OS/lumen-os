@@ -344,7 +344,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
 
     /** Parallel range connections over HTTPS, on background threads. */
     private static ParallelDownload downloader() {
-        return new ParallelDownload(Http::open, r -> new Thread(() -> {
+        return new ParallelDownload(Http.OPENER, r -> new Thread(() -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             r.run();
         }, "lumen-download"), ParallelDownload.Tuning.DEFAULT, m -> Log.i(Ota.TAG, m));
@@ -448,11 +448,26 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
         try {
             do {
                 if (!newest()) return;
+                if (!confirmedNow(st)) return;
                 install();
             } while (st.takeRetry() && !jobs.stopRequested());
         } finally {
             st.setInstallQueued(false);
         }
+    }
+
+    /**
+     * The install goes on only for the package the user confirmed on the update screen (Newest.confirmed): a newer build
+     * the last check found waits, downloaded, for his word with its own version, notes and sha256 (the notification
+     * opens that screen).
+     */
+    private boolean confirmedNow(Store st) {
+        UpdateManifest.Pkg p = pkg();
+        if (p != null && Newest.confirmed(st.confirmedSha(), p.sha256)) return true;
+        Log.i(Ota.TAG, "install: the newest package is not the one the user confirmed; it waits for his word");
+        st.setConfirmedSha("");
+        notifyResult(this, getString(R.string.avail_title, version()), getString(R.string.n_available_body));
+        return false;
     }
 
     private void install() {
@@ -576,8 +591,11 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
     public void finish() {
         Store st = Store.get(this);
         if (!st.finishDue() || st.state() != UpdateState.INSTALLING) return;
-        st.setFinishDue(false);                       // once: a second pass would copy into a switched slot
         UpdateManifest.Pkg p = pkg();
+        // an install Install automatically started: its full-screen seconds wait for the idle window too (the worker
+        // asks again every second, finishDue stays)
+        if (p != null && p.sha256.equalsIgnoreCase(st.autoSha()) && !IdleInstall.free(this)) return;
+        st.setFinishDue(false);                       // once: a second pass would copy into a switched slot
         File meta = p == null ? null : metaFile(this, p);
         notifyProgress(getString(R.string.fin_title), -1);
         FinishScreen screen = FinishScreen.show(this);

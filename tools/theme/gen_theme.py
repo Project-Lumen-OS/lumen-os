@@ -294,7 +294,7 @@ def is_exact(name, exact):
 
 def dim_variants(tok, key, cls):
     """[(NAME, ROLE, value, where, opts, exact)] of a kind's variants: a place whose value differs from its role
-    today (zero visual change proposes the role's value for it). The name starts with its role's; the value
+    today (zero visual change; the design notes propose the role's value for it). The name starts with its role's; the value
     differs from the role's unless the place is kept exact (a stock copy keeps its value when the role moves).
     Under --unify a variant takes its role's value, an exact place stays."""
     t = tok[key]
@@ -707,7 +707,7 @@ def pack(items, indent, width=118):
     return out
 
 
-# --------------------------------------------------------------------------------------------------- the design notes
+# --------------------------------------------------------------------------------------------------- DESIGN.md
 DESIGN_MD = "tools/theme/DESIGN.md"
 DESIGN_MARK = "<!-- tokens: written by tools/theme/gen_theme.py from tokens.json, everything below this line -->"
 
@@ -745,7 +745,7 @@ def _dim_table(tok, key, cls):
 
 
 def gen_design(tok, head):
-    """The token table of the design notes (every role, every palette field, the scale steps) under the head kept as is."""
+    """The token table of DESIGN.md (every role, every palette field, the scale steps) under the head kept as is."""
     if DESIGN_MARK not in head:
         raise TokenError("%s: the line %s is missing" % (DESIGN_MD, DESIGN_MARK))
     L = [head.split(DESIGN_MARK)[0] + DESIGN_MARK, ""]
@@ -774,8 +774,8 @@ def gen_design(tok, head):
           " height and letter spacing. Code takes a role; the steps below only build the roles. A variant"
           " (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start"
           " size, a size a user setting picks, or a place whose role is 30 %% or more from its size today and no role of"
-          " its purpose is near it (kept at that size until the owner picks a value); every other place takes its role"
-          " (owner, 2026-11-29)."
+          " its purpose is near it (kept at that size until the maintainer picks a value); every other place takes its role"
+          " (2026-11-29)."
           % ty["family"], ""]
     rows = []
     for name, role, st, doc in text_styles(tok):

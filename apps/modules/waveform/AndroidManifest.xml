@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Waveform (org.lumen.module.waveform, apps/modules/waveform): a luma waveform (or an RGB parade) of the picture on
+  screen as a Lumen Store module, free. Its rows on the Picture page (assets/lumen_module/rows.tsv): Waveform switches
+  it (off by default, may go on the quick menu or a remote key), Waveform view picks luma or the RGB parade. While it is
+  on and Android is awake Lumen Core binds this module's service, which reads Core's analysis feed (a 160 x 90 copy of
+  the frame capture) and hands Core's overlay host a card with the plot (Core API level 9, lumen-scopes). Core owns the
+  capture, the window, the pace and the kill switch; the module writes no picture, light or DBLE setting.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.waveform"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/waveform_row"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the row is on -->
+        <service
+            android:name=".WaveformService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

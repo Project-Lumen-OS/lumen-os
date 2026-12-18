@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """A fake report server for the emulator key walk (test/ui/report_walk.py), never a real one: https on PORT with a
 throwaway certificate for 10.0.2.2 (the host as the emulator sees it). Every POST is read to the end and answered
-after DELAY seconds by the mode in MODEFILE: "ok" -> 200 {"code":"LR-4AD5M6"}, "reject" -> 400 (the report is
+after DELAY seconds by the mode in MODEFILE: "ok" -> 200 {"code":"a user report"}, "reject" -> 400 (the report is
 refused: the screen shows why and Try again).
     python3 fake_server.py PORT CERT KEY MODEFILE [DELAY]"""
 import http.server
@@ -32,7 +32,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if mode == "reject":
             body, st = b'{"error":"refused"}', 400
         else:
-            body, st = json.dumps({"code": "LR-4AD5M6", "bytes": n}).encode(), 200
+            body, st = json.dumps({"code": "LR-U8SZC3", "bytes": n}).encode(), 200
         self.send_response(st)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

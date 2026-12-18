@@ -36,6 +36,18 @@ import java.util.Set;
  * lines name a row declared above them. Fail-closed like a menu profile: one bad line refuses the whole file
  * ({@link Bad}), so a module never shows half its rows. The format of Lumen 1.0.10 ({@code serves FEATURE}: a row of
  * the model's own menu) is gone: such a file is refused.
+ *
+ * <p>Where a row stands on its page is a second asset, {@link CoreProtocol#PLACES_ASSET} (2026-12-15, a tester
+ * on beta25: Full frame to black, Dynamic laser and Lumen HDR were easy to find beside the stock rows they work with):
+ *
+ * <pre>
+ * beside   ID  ANCHOR [ANCHOR ...]                              (the menu row keys the row stands right after, the
+ *                                                              first one this model shows wins: picture.dynamic_black)
+ * </pre>
+ *
+ * A second file because a Core that predates it refuses every directive it does not know, and a module whose rows file
+ * is refused shows no row and never runs: such a Core never opens this file and keeps the rows at their section's end.
+ * A bad places file costs only the places ({@link #placesError()}), never the rows.
  */
 public final class ModuleRows {
     /** More rows than this in one module is refused. */
@@ -61,6 +73,7 @@ public final class ModuleRows {
         private String summary, def;
         private final Set<Pin> pins = EnumSet.noneOf(Pin.class);
         private boolean run;
+        private List<String> beside = Collections.emptyList();
 
         Row(String section, String id, Kind kind, String title, Map<String, String> options, String target, int min, int max,
                 int step) {
@@ -88,6 +101,9 @@ public final class ModuleRows {
 
         /** True when the module runs while this row is on. */
         public boolean runs() { return run; }
+
+        /** The menu rows this row stands right after, the first one shown wins ({@code beside}); empty: its section's end. */
+        public List<String> beside() { return beside; }
 
         /** The value of a row nobody set: the declared default, else off, the first token, MIN; null for a screen. */
         public String byDefault() {
@@ -191,14 +207,22 @@ public final class ModuleRows {
     private static final String TOKEN = "[a-z0-9][a-z0-9_]{0,23}";
     private static final String CLASS = "\\.?[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*";
     private static final String INT = "-?[0-9]{1,6}";
+    /** A menu row key (lumen-menu FeatureId ids: picture.dynamic_black, sound.earc). */
+    private static final String ANCHOR = NAME + "(\\." + NAME + "){0,3}";
+    /** More anchors than this for one row is refused. */
+    public static final int MAX_ANCHORS = 4;
 
     private final List<Row> rows;
+    private String placesError;
 
     private ModuleRows(List<Row> rows) {
         this.rows = Collections.unmodifiableList(rows);
     }
 
     public List<Row> rows() { return rows; }
+
+    /** Why the places file was not taken (the rows then stand at their section's end), null when it was or there is none. */
+    public String placesError() { return placesError; }
 
     /** A module without rows (it declares none, or a bad file). */
     public static ModuleRows none() { return new ModuleRows(new ArrayList<>()); }
@@ -241,6 +265,49 @@ public final class ModuleRows {
             attribute(r, f, line);
         }
         return new ModuleRows(new ArrayList<>(rows.values()));
+    }
+
+    /**
+     * The rows file and the places file ({@link CoreProtocol#PLACES_ASSET}, null or empty: none): a bad rows file is
+     * refused as {@link #parse(String)}; a bad places file leaves every row without a place (at its section's end) and
+     * says why in {@link #placesError()}, so a wrong anchor never hides a row nor stops a module that runs.
+     */
+    public static ModuleRows parse(String text, String places) throws Bad {
+        ModuleRows r = parse(text);
+        if (places == null || places.trim().isEmpty()) return r;
+        try {
+            Map<Row, List<String>> at = places(r, places);
+            for (Map.Entry<Row, List<String>> e : at.entrySet()) e.getKey().beside = e.getValue();
+        } catch (Bad e) {
+            r.placesError = e.getMessage();
+        }
+        return r;
+    }
+
+    /** Each {@code beside} line of {@code text}: its row and anchors, in the file's order; fail-closed. */
+    private static Map<Row, List<String>> places(ModuleRows r, String text) throws Bad {
+        Map<Row, List<String>> out = new LinkedHashMap<>();
+        String[] lines = text.split("\n", -1);
+        for (int n = 0; n < lines.length; n++) {
+            String l = lines[n];
+            int hash = l.indexOf('#');
+            if (hash >= 0) l = l.substring(0, hash);
+            l = l.trim();
+            if (l.isEmpty()) continue;
+            String[] f = l.split("[ \t]+");
+            int line = n + 1;
+            if (!"beside".equals(f[0])) throw new Bad(line, "unknown directive " + f[0]);
+            if (f.length < 3 || f.length > 2 + MAX_ANCHORS) throw new Bad(line, "beside ID ANCHOR [ANCHOR ...] (1 to " + MAX_ANCHORS + ")");
+            Row row = r.row(f[1]);
+            if (row == null) throw new Bad(line, "beside names no row of the rows file: " + f[1]);
+            List<String> anchors = new ArrayList<>();
+            for (int i = 2; i < f.length; i++) {
+                if (!f[i].matches(ANCHOR) || anchors.contains(f[i])) throw new Bad(line, "anchor " + f[i]);
+                anchors.add(f[i]);
+            }
+            if (out.put(row, Collections.unmodifiableList(anchors)) != null) throw new Bad(line, "beside of " + row.id + " twice");
+        }
+        return out;
     }
 
     private static void attribute(Row r, String[] f, int line) throws Bad {

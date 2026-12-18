@@ -13,8 +13,8 @@ vendor or any XGIMI partition.
 | `update_verifier.rc` | `system/etc/init/update_verifier.rc` | 0644 | system_file | **replaces** the base member (same service name; stock behaviour on normal boots) |
 | `lumen_rescue.sh` | `system/etc/lumen/lumen_rescue.sh` | 0755 | system_file | boot rescue (1.0.1): 3 failed starts in a row -> fastbootd |
 | `lumen_rescue.rc` | `system/etc/init/lumen_rescue.rc` | 0644 | system_file | runs it (`exec` at `on init`, oneshot at boot_completed) |
-| `z9x-updater-default-permissions.xml` | `system/product/etc/default-permissions/z9x-updater.xml` | 0644 | system_file | POST_NOTIFICATIONS pre-grant |
-| `apps/Z9xUpdater` APK (`build_apk.sh`, VERSION_CODE=100 VERSION_NAME=1.0) | `system/app/Z9xUpdater/Z9xUpdater.apk` (dir 0755) | 0644 | system_file | updater; `/system/app`, NOT priv-app, platform-signed, not persistent |
+| `lumen-updater-default-permissions.xml` | `system/product/etc/default-permissions/lumen-updater.xml` | 0644 | system_file | POST_NOTIFICATIONS pre-grant |
+| `apps/LumenUpdater` APK (`build_apk.sh`, VERSION_CODE=100 VERSION_NAME=1.0) | `system/app/LumenUpdater/LumenUpdater.apk` (dir 0755) | 0644 | system_file | updater; `/system/app`, NOT priv-app, platform-signed, not persistent |
 
 `system/etc/lumen/` is a new directory (0755, system_file).
 
@@ -150,6 +150,17 @@ z9x.xml), the partition's `product`, `system_ext/priv-app`, `system_ext/etc/perm
 overlay fails: all are unmounted again. Finally `ro.com.google.gmsversion` (MindTheGapps' `gapps.rc` value; the
 add-on leaves that file out because init parses `/product/etc/init` before the mount). Result
 `sys.lumen.gapps_addon` = `ok` | `none` | `skip` | `off` | `bad:<why>`, `sys.lumen.gapps_addon.zip` = the zip's sha256.
+The one repair (boot run only, when every mount failed): the install from Lumen OS Live between the rename of the
+add-on's erofs volume name and the fix wrote the 17-byte `lumen_gapps_addon` into the 16-byte
+volume_name, so its last byte (0x6e) sits in feature_incompat and every stock kernel refuses the partition. When the
+first 4 KiB are exactly that writer's (`sbwhy`: nothing before the superblock, its fixed fields, no checksum or compat
+feature, the old name and 0x6e, the rest zero, its block count within the partition, the add-on's root inode), the
+20 bytes at 1088 become the fixed writer's (`lumen_gapps`, feature_incompat 0): read-write only around that one
+write (`conv=fsync`), read-only again, buffers flushed, read back, then the mount again. Once per unit: the marker
+`/metadata/lumen_gapps_addon/repair` = `try|done|fail <slot> <build> [why]` before the write and after the read-back;
+with it, never again. Anything else is refused without a write; the log line says `repair:refused <why>`,
+`repair:failed <why>` or `repair:done`. The heads it goes by: `tools/ota/test/gapps_heads` (`gapps.sh` repairs
+broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both to the writer and to the stock kernels).
 Bounded: one 2 s budget for the whole run (`bad:slow` when used up), the ext4 mount 2 s, each tree listing
 1 s: at most about 3 s while init waits (the PWM watchdog margin is ~7 s).
 Any failure: the system starts without Google services. The partition is not in /data (kept by factory
@@ -159,10 +170,12 @@ DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback)
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
 
 Gates: `lumen_v1.sh` preflight (`gapps_preflight`: the rc is the one exec, the script's only mounts, setprops
-and write, no unpacking, no read-write mount; the allow-list = the installer's copy and passes
+and writes, its one repair write bounded to those 20 bytes, no unpacking, no read-write mount; the allow-list = the
+installer's copy and passes
 `tools/ota/gapps_allow.py check`; the sysconfig layer = z9x-sysconfig.xml minus z9x-sysconfig-nogms.xml),
 `check_image.py --variant public` (`check_gapps_addon`: byte-identical, modes, labels, allow-list rules).
-Host tests: `sh tools/ota/test/gapps.sh`, `bash tools/ota/test/installer_gapps.sh`,
+Host tests: `sh tools/ota/test/gapps.sh` (suite gapps_addon, mutants `gapps_mutate.py`),
+`bash tools/ota/test/gapps_preflight.sh` (suite gapps_preflight), `bash tools/ota/test/installer_gapps.sh`,
 `bash tools/ota/test/public_members.sh`.
 
 ## 3. Properties and broadcasts the projector app may use

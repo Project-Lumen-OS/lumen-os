@@ -80,6 +80,11 @@ public final class VideoFormatRulesTest {
                 && Format.HLG.bit == 8 && Format.HDR10_PLUS.bit == 16 && Format.HDR_VIVID.bit == 32);
         ok("stock flag name", Format.HDR10_PLUS.key().equals("curtain_guide_shown_HDR10_PLUS"));
         ok("tip 10.5 s, badge 3 s", VideoFormatRules.TIP_MS == 10_500 && VideoFormatRules.BADGE_MS == 3_000);
+        // ---- the logo slot fits its name (TITAN beta25, X50 Ultra beta34: "Dolby Vision" over the capsule's border)
+        ok("logo: a short name keeps the stock slot", VideoFormatRules.logoWidth(120f, 246f, 64f) == 246);
+        ok("logo: a long name widens the slot by the round ends", VideoFormatRules.logoWidth(200f, 246f, 64f) == 264);
+        ok("logo: a name exactly at the straight part keeps it", VideoFormatRules.logoWidth(182f, 246f, 64f) == 246);
+        ok("logo: never narrower than its name plus a height", VideoFormatRules.logoWidth(400.2f, 246f, 64f) == 465);
 
         // ---- the screen tip: once per format, set when it shows
         FakeIo io = new FakeIo();

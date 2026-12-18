@@ -20,7 +20,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" "$HERE/test/KeystoneStepTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
   "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
-  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" \
+  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" "$HERE/test/UnlistedValueTest.java" "$HERE/test/TileGateTest.java" "$HERE/test/BesideTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
 # a red check: the summary says RED; with LUMEN_FAIL_FAST=1 (the mutators: test/mutate.py) the run ends at the first one
@@ -61,6 +61,31 @@ else echo "ok   menu_ids: a typo in a row of a stock sub page fails"; fi
 # capacity, every look of every item kind, moves
 if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" --update || red
 else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || red; fi
+# a Store module's row beside the stock rows it names (Beside, 2026-12-15): the rule, and where every module's
+# places put its rows on every model (test/snapshots/places/modules.txt, --update rewrites it: review the diff)
+if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" --update "$HERE/test/snapshots/places/modules.txt" || red
+else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" --check "$HERE/test/snapshots/places/modules.txt" || red; fi
+# ...and the menu runs it on every family: the anchors' pages, a family page's shown hook, a section anchor's ride, the
+# professional page's keys offering a module row under its one value, no source of remote actions dropping another,
+# module rows named by their key (lumen-core ModuleMenu)
+BMC="$HERE/src/org/lumen/projector/panel/MenuController.java" BPK="$HERE/src/org/lumen/projector/panel/ProKeys.java"
+for w in '            for (Placed x : e.getValue()) place(e.getKey(), x);' \
+         '        rowPages.putIfAbsent(row, p);                     // an anchor of rows other modules add (place)' \
+         '        if (p != null && hooked.add(p)) p.alsoOnShown(() -> extensionsShown(p, f.id));' \
+         '            rec.ride(a.feature, at < 0 ? list.size() : at, views);' \
+         '        p.setOnShown(() -> { refresh(); watchSignal(); extensionsShown(p, page.id); });'; do
+  grep -qxF -- "$w" "$BMC" || { echo "FAIL beside: MenuController lost: $w"; red; }
+done
+for w in '        KeyActions.addMore(MORE);' \
+         '            keys.add(k != null && AddOnRows.isKey(k) && !AddOnRows.keysAllowed(k) ? null : k);' \
+         '        return AddOnRows.isKey(key) ? AddOnRows.keyAction(key) : "do:" + PREFIX + key;'; do
+  grep -qxF -- "$w" "$BPK" || { echo "FAIL beside: ProKeys lost: $w"; red; }
+done
+if grep -q 'KeyActions\.removeMore\|KeyActions\.setMore' "$BPK" "$HERE/src/org/lumen/projector/panel/AddOnRows.java"; then
+  echo "FAIL beside: a source of remote actions drops another"; red
+fi
+grep -qxF '                if (v instanceof Row) ((Row) v).setKey(r.key(module.pkg));' \
+  "$G/apps/core/lumen-core/src/org/lumen/core/android/ModuleMenu.java" || { echo "FAIL beside: module rows carry no key"; red; }
 # the gear key: one shared press rule (GearPress); that every app runs it is checked by tools/devices/test/keylayout_gear_test.py
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || red   # with every profile: the settings button
 # BACK on a place a remote key opened closes the menu at once, as stock (KeyEntry, MenuRequest.KEY); the menu window and
@@ -86,20 +111,54 @@ for w in '        if (f == FeatureId.SETTINGS_GEAR_KEY) return true;            
 done
 grep -qF 'c -> c.token, MenuProfile::gearShortChoice, GearKeyChoice.QUICK_MENU);' \
   "$HERE/src/org/lumen/projector/panel/GearKeyPrefs.java" || { echo "FAIL gear: GearKeyPrefs does not start on the profile's choice"; red; }
-# the Lumen option Allow picture mode in game mode (game.picture_free): the menu's own row, off until the user turns it
-# on, the shared rule reads it (PictureSettingsRuleTest), the app hands it in at its start (GamePictureFreePrefs.install)
-for w in '        if (f == FeatureId.GAME_PICTURE_FREE) return true;             // GamePictureFreePrefs: where the profile names it' \
-         '        if (f == FeatureId.GAME_PICTURE_FREE) return GamePictureFreePrefs.get(c);' \
-         '            return GamePictureFreePrefs.set(c, value) && value.equals(GamePictureFreePrefs.get(c));'; do
-  grep -qxF -- "$w" "$GMS" || { echo "FAIL game picture option: ModuleScreens lost: $w"; red; }
+# the removed Lumen option Allow picture mode in game mode (game.picture_free): no row, its old file deleted at the
+# app's start (GamePictureFreePrefs.forget)
+grep -qF 'c.getApplicationContext().createDeviceProtectedStorageContext().deleteSharedPreferences(PREFS);' \
+  "$HERE/src/org/lumen/projector/panel/GamePictureFreePrefs.java" || { echo "FAIL game picture option: its old file is not deleted"; red; }
+! grep -qF 'picture_free' "$HERE/src/org/lumen/menu/FeatureId.java" || { echo "FAIL game picture option: the row is back"; red; }
+# Don't ask to reconnect the remote (settings.remote_quiet, 2026-12-15): the menu's own row on every model, on
+# until the user turns it off (lumen-remote RemotePairing.askToReconnect, unset = no prompt as stock; the prompt rule
+# itself is proven by lumen-remote's scenarios S39 to S41)
+for w in '        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return true;         // RemotePairing: every app with the remote module' \
+         '        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return org.lumen.remote.RemotePairing.askToReconnect(c) ? OFF : ON;' \
+         '            return org.lumen.remote.RemotePairing.setAskToReconnect(c, OFF.equals(value))' \
+         '                    && org.lumen.remote.RemotePairing.askToReconnect(c) == OFF.equals(value);'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL remote prompt option: ModuleScreens lost: $w"; red; }
 done
-for w in '        GamePictureOption.install(() -> p.getBoolean(KEY, false));' \
-         '        return prefs(c).getBoolean(KEY, false) ? "on" : "off";' \
+# Animation speed (settings.anim_speed, approved 2026-12-15): the menu's own row on every model over Android's three
+# animation scales (lumen-system AnimationSpeed, proven by its AnimationSpeedTest), written then read back
+for w in '        if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app' \
+         '        if (f == FeatureId.SETTINGS_ANIM_SPEED) return AnimationSpeed.get(c);' \
+         '            return AnimationSpeed.set(c, value) && value.equals(AnimationSpeed.get(c));'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL animation speed: ModuleScreens lost: $w"; red; }
+done
+# The one statistics row reads and writes device-wide consent, never a family adapter's store.
+for w in '        if (f == FeatureId.SETTINGS_STATS) return true;' \
+         '        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) ? ON : OFF;' \
+         '            return StatisticsConsent.set(c, ON.equals(value)) && StatisticsConsent.on(c) == ON.equals(value);'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL statistics consent: ModuleScreens lost: $w"; red; }
+done
+# No contact with Lumen servers (settings.no_contact, 2026-12-15, promised on AVS): the menu's own row on every
+# model over lumen-privacy NoContact (Settings.Global lumen_no_contact; its rule is proven by PrivacyTest), written then
+# read back; every Lumen client asks NoContact before it calls a Lumen server (docs/privacy/endpoints.tsv)
+for w in '        if (f == FeatureId.SETTINGS_NO_CONTACT) return true;           // NoContact: one Android setting, every app' \
+         '        if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? ON : OFF;' \
+         '            return NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL no contact: ModuleScreens lost: $w"; red; }
+done
+# Picture HUD (picture.hud, 2026-12-15): the menu's own row on every model in the professional settings, off until
+# the user turns it on (HudSwitch); Lumen Core reads it at its start and follows every write (LumenCore, OverlayCaps)
+for w in '        if (f == FeatureId.PICTURE_HUD) return true;                   // HudSwitch: the HUD of Lumen Core, every app' \
+         '        if (f == FeatureId.PICTURE_HUD) return HudSwitch.get(c);' \
+         '            return HudSwitch.set(c, value) && value.equals(HudSwitch.get(c));'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL picture HUD: ModuleScreens lost: $w"; red; }
+done
+for w in '        return prefs(c).getBoolean(KEY, false);' \
          '        if (!"on".equals(token) && !"off".equals(token)) return false;'; do
-  grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/GamePictureFreePrefs.java" \
-    || { echo "FAIL game picture option: GamePictureFreePrefs is not off by default or stores junk: $w"; red; }
+  grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/HudSwitch.java" \
+    || { echo "FAIL picture HUD: HudSwitch is not off by default or stores junk: $w"; red; }
 done
-# a Bluetooth pairing request while a panel of ours is on screen (Slava, Z9X HB beta38: Android's Pair / Cancel prompt
+# a Bluetooth pairing request while a panel of ours is on screen (a tester, Z9X HB beta38: Android's Pair / Cancel prompt
 # opened BEHIND the menu window): the menu's own page as stock's own window, a code to type in goes to Android's prompt
 # with our panel closed (BtPairStep; the pages of every variant: test/snapshots/bt/bt_pair.txt, --update rewrites it)
 if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BtPairStepTest "$HERE" --update || red
@@ -137,16 +196,22 @@ if grep -q 'abortBroadcast' "$HERE/src/org/lumen/projector/panel/BtPage.java"; t
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.FocusGuideTest "$G" || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChartTest "$G" || red
 python3 -B "$HERE/test/chart/chart_wiring.py" "$LAYERS_ROOT" > "$OUT/chart_wiring.txt" || { cat "$OUT/chart_wiring.txt"; red; }
-# the zoom and shift screen: the stock dial scale, the picture in the panel, the families' wiring (z9x-zoom-shift-1129)
+# the zoom and shift screen: the stock dial scale, the picture in the panel, the families' wiring
 sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoomstage.txt"; red; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.utils.MenuValuesTest || red
+# a choice value outside the options it lists names itself (the vendor's game picture, TITAN Noir Max beta25 "..."):
+# UnlistedValue, MenuController's placeholder of every choice row, ProBar reads the row
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.UnlistedValueTest "$HERE" || red
+# a tile's OK in the window on screen always does its job (TITAN Noir Max beta25: tiles dead until a restart):
+# TileGate, MenuController.onTile, QpdPanel; the host side is test/keytools (a waiting window tells its owner)
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TileGateTest "$HERE" || red
 # a stepped choice the device refused shows its value at once (ChoiceStep, HB output row 2026-11-14), a slider step too
 # (Z9X HB 2026-11-30: a refused sharpness stayed at 13 under the finger, then fell back to 50 when brightness moved;
 # emulator proof with remote keys on one model of every family: test/ui/run_pq.sh)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChoiceStepTest || red
 # the step of the four-corner keystone screens: stock per model, 1-pixel steps on demand (KeystoneStep)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.KeystoneStepTest || red
-# the iris moves once per sweep as stock (owner's RS30 Flagship 2026-12-06: a click per stop): the page row and the
+# the iris moves once per sweep as stock (a test RS30 Flagship 2026-12-06: a click per stop): the page row and the
 # quick menu's iris slider rest by ChoiceStep.commitMs, a slider keeps the read-back off until its own commit went
 MCF="$HERE/src/org/lumen/projector/panel/MenuController.java"
 grep -qxF '                cr.setCommitDelay(ChoiceStep.commitMs(f, CHOICE_COMMIT_MS));   // the iris: one move per sweep' "$MCF" \
@@ -281,7 +346,7 @@ grep -qxF '        if (r.isBlank()) return "";' "$HERE/src/org/lumen/projector/u
   || { echo "FAIL iris light rows: PageAccess.sliderLabel lost the blank value"; red; }
 grep -qxF '            if (s.isBlank()) return AdjustStrip.Item.slider(s.getTitle(), s.getMin(), s.getMax(), s.getMin(), true, "", false);' \
   "$HERE/src/org/lumen/projector/panel/AdjustMode.java" || { echo "FAIL iris light rows: the strip lost the blank value"; red; }
-# a locked row never shows a value the device did not take (Slava's HB, beta15, AI mode: the colour temperature row
+# a locked row never shows a value the device did not take (a tester's HB, beta15, AI mode: the colour temperature row
 # stepped Standard / Movie under the refusal): a slider or choice step asks the adapter BEFORE the row moves, a refusal
 # at the commit drops the step and the slider's touch at once
 for w in '        if (step && (f instanceof SliderRow || f instanceof ChoiceRow)) {' \
@@ -351,8 +416,8 @@ print(" ".join(out))
 PY
 ) || { echo "FAIL lamp.off models: $LAMP_OFF_MODELS"; red; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.SliderOffTest "$G" "$LAMP_OFF_MODELS" || red
-# the options Lumen adds (Full frame to black, Dynamic laser) ship off on every model (2026-12-10: «По дефолту
-# выкл»): a profile lists them only where the projector app is the MT9681 family build, whose adapter reads them from
+# the options Lumen adds (Full frame to black, Dynamic laser) ship off on every model (2026-12-10):
+# a profile lists them only where the projector app is the MT9681 family build, whose adapter reads them from
 # the picture store as off when nothing is stored and keeps the user's stored choice across app starts
 # (TitanUxTest blackFrame / dynamicLight on every MT9681 model, BlackFrameTest); every other family has no such row
 # and its adapter names neither option
@@ -400,7 +465,7 @@ lw '        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStar
   "the Boost question's keys: towards the end enters, towards the start leaves"
 lw '        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too' \
   "any other key drops the Boost question"
-# iris-laser-2-1130: a device top below the profile's top (f/5.5 and f/7 under Allow lowering brightness) is the stock
+# a device top below the profile's top (f/5.5 and f/7 under Allow lowering brightness) is the stock
 # light: the Boost step never follows it (IrisRule.boostPastEnd, IrisRuleTest)
 lw '                    && IrisRule.boostPastEnd(state, lampMin(), lampMax())) {' \
   "the Boost step only past the profile's own top, never past a device top"
@@ -582,7 +647,7 @@ for w in '        if (problem != 0) {' '            showProblem(problem);' '    
   grep -qxF -- "$w" "$TE" || { echo "FAIL hotspot: TextEditActivity lost: $w"; red; }
 done
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/LumenProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
+HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.manifest.diff)" > "$HBM/AndroidManifest.xml"
 P6M=$(mktemp -d); cp "$G/devices/g0058/app/LumenProjector.manifest.xml" "$P6M/AndroidManifest.xml"
 for m in "$G"/apps/LumenProjector/core "$HBM" "$P6M" "$G"/apps/LumenProjector/host/activity; do
   for w in TETHER_PRIVILEGED OVERRIDE_WIFI_CONFIG NETWORK_SETTINGS ACCESS_WIFI_STATE; do
@@ -626,8 +691,8 @@ grep -qF '@Override public boolean hasStaticLayers() { return layers != null; }'
   || { echo "FAIL hosts: the activity host claims layers over the game without the device's Layers, or the overlay host lost them"; red; }
 PM="$HERE/src/org/lumen/projector/panel/PowerMenu.java"
 # the power menu (PowerMenu): the stock items the profile offers, only through the menu's own host (a device's gate
-# holds for it too), Turn off screen the lamp.off row's own action; the round tiles of every power menu (
-# 2026-11-26: the short press opens the round menu as before, never the side list)
+# holds for it too), Turn off screen the lamp.off row's own action; the round tiles of every power menu
+# (2026-11-26: the short press opens the round menu as before, never the side list)
 if grep -qF '        panel = new Tiles(PowerItem.offered(menu::offers), false);' "$PM" && grep -qxF '        return menu.host().show(panel);' "$PM" \
   && grep -qF 'private final class Tiles extends RoundTilePanel {' "$PM" && [ -z "$(code 'new PagedPanel\(' "$PM")" ] \
   && [ -z "$(code 'OverlayHost|Notify\.|Ui\.toast|panel\.dismiss\(\)' "$PM")" ] \
@@ -648,7 +713,7 @@ if [ $cv = 0 ]; then
 else
   echo "FAIL colour vision: a filter token shows another filter's label or none"; red
 fi
-# the sound output page (owner variant C): rows per model, the card, Auto, offline Bluetooth, Speaker keeps ARC, the HB jack
+# the sound output page (variant C): rows per model, the card, Auto, offline Bluetooth, Speaker keeps ARC, the HB jack
 A="$G/apps/core/lumen-audio/src/org/lumen/audio"
 mkdir -p "$OUT/outputs"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" "$HERE"/src/org/lumen/menu/*.java \
@@ -683,7 +748,7 @@ if not look or not theme or float(look.group(1)) != float(theme.group(1)):
     sys.exit("FAIL menu look: MenuLook.COMPACT_SCALE %s is not the theme's Focus.COMPACT %s"
              % (look and look.group(1), theme and theme.group(1)))
 PY
-# the power menu's Power off of every family is Android's shutdown (Halt), never the power key's sleep (LR-YVHNX4)
+# the power menu's Power off of every family is Android's shutdown (Halt), never the power key's sleep (a user report)
 mkdir -p "$OUT/halt"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/halt" "$HERE/src/org/lumen/projector/panel/Halt.java" \
   "$HERE/test/halt/stubs/android/os/PowerManager.java" "$HERE/test/halt/stubs/android/content/Context.java" \

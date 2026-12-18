@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * str-gmpf-1127 (GitHub issue 5, HB G0148 V6.17.12, Lumen 1.0.10-beta22): only the first sleep after a cold boot reached
+ * an earlier change (GitHub issue 5, HB G0148 V6.17.12, Lumen 1.0.10-beta22): only the first sleep after a cold boot reached
  * STR, then gmpf_wake_lock stayed held by xgimi.hardware.gmpf-service and the fans kept running. Replay of the issue's
  * cycle over a fake vendor that behaves as the stock PowerManagerImpl (Ghidra on the HB gmpf-service 6.17.12:
  * goToSleep type 0 sets the standby stage, runs its shutdown step and calls release_wake_lock; type 1 is the power HAL's
@@ -135,7 +135,7 @@ public final class StrPrepareTest {
         ok("after a failed send: sent again", o.take(true, true, false));
         o.woke();
         ok("next sleep: sent", o.take(true, true, false));
-        // 4b. cec-fix-1127 (AUDIT R6): before a Lumen sleep, as stock xgimiPrepareSleep inside goToSleep
+        // 4b. an earlier change (AUDIT R6): before a Lumen sleep, as stock xgimiPrepareSleep inside goToSleep
         StrPrepare.Once b = new StrPrepare.Once();
         ok("before the sleep, STR blocked: nothing", !b.takeBefore(false, false));
         ok("before the sleep, our lamp-off running: nothing", !b.takeBefore(true, true));
@@ -196,7 +196,7 @@ public final class StrPrepareTest {
         ok("HB call carries the range 0,0", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/GmpfCall.java")
                 .contains("GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, \"goToSleep\", \"0,0\")"));
         ok("HB and Z9X maps name the call", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java").contains(".put(GO_TO_SLEEP, GmpfCall.GO_TO_SLEEP)")
-                && read(gsi, V + "hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java").contains(".put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)"));
+                && read(gsi, V + "hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java").contains(".put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)"));
         String unban = read(gsi, "devices/g0130/research/unbanned_lumenprojector.tsv");
         ok("HB exception: PowerManager 6 with 0,0 only", unban.contains("LumenProjector\tPowerManager\t6\tgoToSleep\targs:0,0\t"));
         String callers = read(gsi, "apps/check_hal_callers.py");

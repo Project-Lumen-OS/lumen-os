@@ -107,7 +107,7 @@ tools/build/README.md); the registry reads its host keys, the builder checks the
   remote_dir  the folder under the build host's home: inputs in <remote_dir>/in, outputs next to it
   variants    NAME:ARGS of each image variant (ARGS comma-separated, may be empty) (list)
   fs          the image's file system, must equal the device's image_fs
-  stage_dir   optional: a folder (relative to gsi/) of signed build outputs staged whole into <remote_dir>/in;
+  stage_dir   optional: a folder (relative to the source tree) of signed build outputs staged whole into <remote_dir>/in;
               signed on the Mac, never a key (build.py run refuses key-like files)
 """
 import os

@@ -125,7 +125,7 @@ public final class GalleryJob extends JobService {
         final SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         PhotoStore store = store(c);
-        GalleryRefresh g = new GalleryRefresh(new UrlHttp(), GalleryConfig.parse(asset(c)), store, new GalleryRefresh.Memory() {
+        GalleryRefresh g = new GalleryRefresh(new UrlHttp(u -> org.lumen.privacy.NoContact.allows(c, u)), GalleryConfig.parse(asset(c)), store, new GalleryRefresh.Memory() {
             @Override
             public long lastDone() {
                 return p.getLong(K_LAST, 0);

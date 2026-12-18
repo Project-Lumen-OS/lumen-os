@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="edid_info_name">Сведения EDID</string>
+    <string name="edid_info_note">Тестовый модуль. HDMI Edid Center Avalones: что входы HDMI сообщают источнику, на телефоне или компьютере. Только чтение.</string>
+    <string name="edid_info_web">Сведения EDID по сети</string>
+    <string name="edid_info_web_note">Выключено. Когда включено, откройте страницу на телефоне в той же сети: отсканируйте QR-код на экране сведений EDID.</string>
+    <string name="edid_info_files">EDID входов HDMI: файлов %1$d, только чтение</string>
+    <string name="edid_info_file">HDMI %1$d: %2$s, %3$d байт</string>
+    <string name="edid_info_no_core">В этой версии Lumen модули ещё не получают EDID входов: страница разбирает файлы, которые вы откроете. Обновите систему.</string>
+    <string name="edid_info_credits">HDMI Edid Center, автор Avalones. Разбор повторяет edid-decode (v4l-utils). Модуль Lumen OS: тестовая версия.</string>
+    <string name="web_off">Включите в меню «Сведения EDID по сети», чтобы открыть страницу на телефоне.</string>
+</resources>

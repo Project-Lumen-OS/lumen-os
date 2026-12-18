@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The vendor's own "turn on with an HDMI device" flag (org.lumen.cec.CecWakeFlag through CecSettings, every family):
-# the rule, the rows writing it, every start, the power-off hold, the replay of evleo790's LR-ETTRBV
-# "Alice, turn off" (and LR-9MEQZP), then the wiring of every family by its lines. sh test/wakeflag/run.sh
+# the rule, the rows writing it, every start, the power-off hold, the replay of a tester's report
+# "Alice, turn off" (and a user report), then the wiring of every family by its lines. sh test/wakeflag/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 M=$(cd "$HERE/../.." && pwd)
@@ -17,8 +17,8 @@ stubs=$(find "$P/stubs" -name '*.java' ! -path '*/stubs/policy/*' ! -path '*/stu
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" $stubs "$P/World.java" \
   "$M/src/org/lumen/cec/CecWakeFlag.java" "$M/src/org/lumen/cec/CecRow.java" \
   "$M/src/org/lumen/projector/cec/CecSettings.java" "$HERE/WakeFlagTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" parity.WakeFlagTest "$HERE/lr_ettrbv_standby.txt" \
-  "$G/apps/LumenProjector/core/test/cecwake/lr_9meqzp_wake.txt"
+"$JAVA_HOME/bin/java" -cp "$OUT" parity.WakeFlagTest "$HERE/report_standby.txt" \
+  "$G/apps/LumenProjector/core/test/cecwake/report_wake.txt"
 
 # the wiring, by its lines (the app classes need Android)
 fail=0

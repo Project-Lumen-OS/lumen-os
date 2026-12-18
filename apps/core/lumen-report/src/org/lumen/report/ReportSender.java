@@ -4,6 +4,9 @@ package org.lumen.report;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.privacy.NoContact;
+import org.lumen.privacy.StatisticsConsent;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -35,22 +38,34 @@ final class ReportSender {
         ReportQueue q = ReportPrefs.queue(c);
         List<String> urls = ReportConfig.urls();
         long now = System.currentTimeMillis();
+        // "No contact with Lumen servers": automatic reports are dropped unsent, a manual one waits until it is off. The
+        // switch is read again for every report (and by the upload for every address and every request): it may go on
+        // while the queue is being sent
+        java.util.function.BooleanSupplier nc = () -> NoContact.on(c);
         for (ReportQueue.Entry e : q.due(now)) {
-            if (urls.isEmpty() || (e.kind.automatic() && !ReportPrefs.autoOn(c))) {
+            boolean cut = nc.getAsBoolean();
+            if (urls.isEmpty() || (e.kind.automatic() && (cut || !StatisticsConsent.on(c)))) {
                 q.remove(e.id);
                 continue;
             }
+            if (cut) continue;
+            java.util.function.BooleanSupplier blocked = e.kind.automatic() ? () -> nc.getAsBoolean()
+                    || !StatisticsConsent.on(c) : nc;
             try {
                 String id = ReportPrefs.installId(c), version = ReportConfig.prop("ro.lumen.version");
                 String code = ReportUploader.big(e.zip)
-                        ? new ReportUploader().parts(urls, e.zip, id, version, model(), e.kind, (s, t) -> true)
-                        : ReportUploader.uploadAny(urls, u -> new ReportUploader().upload(u, e.zip, id, version, model(),
+                        ? new ReportUploader(blocked).parts(urls, e.zip, id, version, model(), e.kind, (s, t) -> true)
+                        : ReportUploader.uploadAny(urls, blocked, u -> new ReportUploader(blocked).upload(u, e.zip, id, version, model(),
                                 e.kind, (s, t) -> true));
                 ReportPrefs.setLast(c, e.kind, code, System.currentTimeMillis());
                 q.remove(e.id);
                 Log.i(TAG, e.kind.wire + " report sent: " + code);
             } catch (ReportUploader.UploadException x) {
                 Log.w(TAG, e.kind.wire + " report not sent (" + x.failure + "): " + x.getMessage());
+                if (x.failure == ReportFailure.NO_CONTACT) {   // the switch went on during the send: automatic dropped, manual kept
+                    if (e.kind.automatic()) q.remove(e.id);
+                    break;
+                }
                 try {
                     if (x.failure.retry()) q.failed(e, now);
                     else q.remove(e.id);

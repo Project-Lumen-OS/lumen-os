@@ -2,7 +2,7 @@
 
 A developer app for the Z9X HB: what the projector receives, plays and outputs (video, HDR, audio, the HDMI inputs
 with their built-in EDID, the device on the ARC / eARC port, system), as a TV screen and as an always-on-top overlay.
-Owner rule: never in a release image.
+Rule: never in a release image.
 
 ## Where it ships
 
@@ -24,7 +24,7 @@ platform key.
 ## Data and HAL
 
 It talks to the HB gmpf HAL only through the getters of its call plan (`core/Hb.java` PLAN): every row must be in
-`devices/g0130/research/allowed.tsv` or `allowed_lumeninfo.tsv` (read-only getters the owner allowed) and in the HB
+`devices/g0130/research/allowed.tsv` or `allowed_lumeninfo.tsv` (read-only getters the user allowed) and in the HB
 code table. The code constants `hal/HalCodes.java` are generated from `devices/g0130/hal/codes.tsv`
 (`vendors/xgimi/tools/hal/gen_codes.py`).
 

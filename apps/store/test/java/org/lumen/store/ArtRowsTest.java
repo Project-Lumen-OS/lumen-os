@@ -171,7 +171,7 @@ public final class ArtRowsTest {
     /** The art each Store module of the tree ships with (its folder's store/art.png, the source next to it as art.svg). */
     static final String[] TREE_ART = {"apps/airplay", "apps/modules/auto3d", "apps/modules/black-frame",
             "apps/modules/clipguard", "apps/modules/dynamic-light", "apps/modules/lumen-hdr", "apps/modules/mcpcm",
-            "apps/modules/modes3d", "apps/modules/netapi"};
+            "apps/modules/modes3d", "apps/modules/netapi", "apps/modules/soundinfo"};
 
     @Test
     public void everyModuleArtOfTheTreePassesTheStoreCheck() throws Exception {

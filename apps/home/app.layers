@@ -16,5 +16,10 @@ module    lumen-ui
 module    lumen-hdmiports
 # the parental controls of the models whose stock has the parent page (apps/core/lumen-parental)
 module    lumen-parental
+# the switch "No contact with Lumen servers" in front of the Gallery's address of our own (apps/core/lumen-privacy)
+module    lumen-privacy
+# the one request that follows a redirect by hand and asks that switch before every hop (the Gallery's photos, the art
+# of every card; apps/core/lumen-download)
+module    lumen-download
 top       apps/home
 skip      build/ test/ tools/ image/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers

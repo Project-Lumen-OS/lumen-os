@@ -15,8 +15,7 @@
 !image	mkdir	0755	{sys}/etc/xgimi	{sys}/etc/lumen	{sys}/etc/lumen/gapps	{sys}/etc/lumen/gapps/sysconfig	{sys}/product/usr/idc	{sys}/product/etc/default-permissions
 !image	label	{sys}/etc/xgimi	{LABEL}
 !image	label	{sys}/etc/lumen	{LABEL}
-!image	label	{sys}/etc/lumen/gapps	{LABEL}
-!image	label	{sys}/etc/lumen/gapps/sysconfig	{LABEL}
+!image	include	gapps_addon_labels.tsv
 !image	label	{sys}/product/usr/idc	{LABEL}
 !image	label	{sys}/product/etc/default-permissions	{LABEL}
 #
@@ -35,7 +34,7 @@
 !image	place	lumen_diag.rc	{sys}/etc/init/lumen_diag.rc	0644	0	0	{LABEL}
 !image	place	lumen_swappiness.rc	{sys}/etc/init/lumen_swappiness.rc	0644	0	0	{LABEL}
 !image	place	lumen_trapezoid.rc	{sys}/etc/init/lumen_trapezoid.rc	0644	0	0	{LABEL}
-!image	place	lumen_gapps_addon.rc	{sys}/etc/init/lumen_gapps_addon.rc	0644	0	0	{LABEL}
+!image	include	gapps_addon_init.tsv
 !image	place	lumen_bootinfo.sh	{sys}/etc/xgimi/lumen_bootinfo.sh	0755	0	0	{LABEL}
 !image	place	lumen_diag.sh	{sys}/etc/xgimi/lumen_diag.sh	0755	0	0	{LABEL}
 !image	place	lumen_uires.sh	{sys}/etc/lumen/lumen_uires.sh	0755	0	0	{LABEL}
@@ -43,14 +42,12 @@
 # it runs lumen_uires.sh at 'on fs' and sets the size once, the density being the one product value of every image
 !image	exists	{sys}/product/etc/init/init.lineage.atv.scaling.rc
 !image	place	init.lineage.atv.scaling.rc	{sys}/product/etc/init/init.lineage.atv.scaling.rc	0644	0	0	{LABEL}
-!image	place	gapps_allow.txt	{sys}/etc/lumen/gapps_allow.txt	0644	0	0	{LABEL}
-!image	place	lumen-gapps-addon-sysconfig.xml	{sys}/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0644	0	0	{LABEL}
+!image	include	gapps_addon_config.tsv
 #
 # the permissions of the Z9X family apps (Home, Setup, AirPlay)
 !image	place	privapp-permissions-home.xml	{sys}/etc/permissions/privapp-permissions-z9xhome.xml	0644	0	0	{LABEL}
 !image	place	privapp-permissions-setup.xml	{sys}/etc/permissions/privapp-permissions-z9xsetup.xml	0644	0	0	{LABEL}
 !image	place	home-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-home.xml	0644	0	0	{LABEL}
-!image	place	airplay-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-airplay.xml	0644	0	0	{LABEL}
 #
 # the XGIMI remotes and the generic layout of every XGIMI image (a model with its own remote places its layouts after
 # the layer: JMGO KD11CN, devices/kd11cn/image/model_steps.tsv)

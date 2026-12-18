@@ -60,6 +60,63 @@ ok("the snippet may not change its licence", L.problems("installer/lumen-install
 ok("an Apache id outside the snippet is a problem", L.problems("installer/lumen-install.sh",
                                                                snip.replace(L.OWN.encode(), b"Apache-2.0", 1)))
 ok("own research script is own", L.component("devices/g0130/research/gen/regen.sh", b"") == "own")
+# the Sound info files derived from Skrin (MIT) and the truehd crate (Apache-2.0), whole files: each is a derived component
+# and starts with ONE canonical header, byte for byte (derived_header: the SPDX id, then a copyright line per holder);
+# any other layout is red
+SI = "apps/modules/soundinfo/src/org/lumen/module/soundinfo/"
+for name, key in (("Room", "skrin"), ("Window", "skrin"), ("Eac3", "skrin"), ("Emdf", "skrin-truehd"),
+                  ("TrueHd", "skrin-truehd"), ("Oamd", "truehd")):
+    rel = SI + name + ".java"
+    path = os.path.join(GSI, rel)
+    if not os.path.isfile(path):
+        continue
+    src = open(path, "rb").read()
+    hdr = L.derived_header(key, "java")
+    body = src[len(hdr):]
+    ok(name + ": the whole file is the component " + key, L.component(rel, src) == key)
+    ok(name + ": it starts with the canonical header", src.startswith(hdr))
+    ok(name + ": canonical passes", L.problems(rel, src) == [])
+    ok(name + ": no snippet range", b"SPDX-Snippet" not in src)
+
+    def red(what, data):
+        ok(name + ": " + what + " is red", any("does not start with its header" in x for x in L.problems(rel, data)))
+    red("a /* */ block before it", b"/*\n * Skrin-derived, see NOTICE\n */\n" + src)
+    red("a blank line before it", b"\n" + src)
+    pk = body.index(b"package ")
+    nl = body.index(b"\n", pk) + 1
+    red("a banner, the package, then the header", b"// banner\n" + body[pk:nl] + hdr + body[nl:])
+    red("the header after the package and imports", body[pk:] + b"\n" + hdr)
+    red("the header in the class body", body.replace(b"{\n", b"{\n" + hdr, 1))
+    red("no header", body)
+    first = hdr.split(b"\n")[0]
+    red("the Lumen licence id", src.replace(first, b"// SPDX-License-Identifier: " + L.OWN.encode(), 1))
+    red("a wrong id", src.replace(first, b"// SPDX-License-Identifier: Zlib", 1))
+    red("the id after the copyright", b"\n".join(hdr.split(b"\n")[1:-1] + [first]) + b"\n" + body)
+    for ln in hdr.split(b"\n")[1:-1]:
+        red("a missing copyright line (" + ln.decode()[3:20] + ")", src.replace(ln + b"\n", b"", 1))
+        red("a changed copyright line (" + ln.decode()[3:20] + ")", src.replace(ln, ln + b" and others", 1))
+        red("a copyright line with another year (" + ln.decode()[3:20] + ")", src.replace(ln, ln.replace(b"2026", b"2025"), 1))
+    red("CRLF line ends", src.replace(b"\n", b"\r\n", 3))
+
+    def red_one(what, data):
+        ok(name + ": " + what + " is red", any("exactly one is allowed" in x for x in L.problems(rel, data)))
+    ok(name + ": the canonical file has exactly one SPDX-License-Identifier", src.count(b"SPDX-License-Identifier") == 1)
+    for label, line in (("the same id", b"SPDX-License-Identifier: " + hdr.split(b"SPDX-License-Identifier: ")[1].split(b"\n")[0]),
+                        ("another id", b"SPDX-License-Identifier: Zlib"),
+                        ("the Lumen id", b"SPDX-License-Identifier: " + L.OWN.encode()),
+                        ("no id after the token", b"SPDX-License-Identifier:")):
+        red_one("a second line after the header, " + label, hdr + b"// " + line + b"\n" + body)
+        red_one("a second line at the end, " + label, src + b"// " + line + b"\n")
+        red_one("a second line at the end without a newline, " + label, src.rstrip(b"\n") + b"\n// " + line)
+        red_one("a second line in a /* */ comment, " + label, src + b"/* " + line + b" */\n")
+        red_one("a second line in a # comment style, " + label, src + b"# " + line + b"\n")
+        red_one("a second one in a string of the body, " + label,
+                hdr + body.replace(b"{\n", b"{\n    String s = \"" + line + b"\";\n", 1))
+        red_one("a second one in a comment of the body, " + label, hdr + body.replace(b"{\n", b"{\n    // " + line + b"\n", 1))
+        red_one("a second one on the header line itself, " + label, src.replace(b"\n", b" " + line + b"\n", 1))
+    red_one("the token twice in the body", hdr + body.replace(b"{\n", b"{\n    // SPDX-License-Identifier SPDX-License-Identifier\n", 1))
+    ok(name + ": a path rule lost makes it an own file with another licence",
+       any("own file names another licence" in x for x in L.problems("apps/x/src/" + name + ".java", src)))
 ok("licences.py itself is own", L.component("release/ota/licences.py", open(L.__file__, "rb").read()) == "own")
 # generated files: one header rule for every generator (generated, current, unheaded)
 hd = "// SPDX-License-Identifier: " + L.OWN + "\n"

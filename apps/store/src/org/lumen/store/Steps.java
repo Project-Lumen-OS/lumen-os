@@ -15,6 +15,18 @@ final class Steps {
 
     static final int COUNT = Step.values().length;
 
+    /** The steps of an entry's install: a module's four, an app's three (it has no menu row: format 4 apps). */
+    static java.util.List<Step> of(boolean row) {
+        java.util.List<Step> out = new java.util.ArrayList<>(java.util.Arrays.asList(Step.values()));
+        if (!row) out.remove(Step.ROW);
+        return out;
+    }
+
+    /** How many steps {@link #of} gives ("step N of COUNT"). */
+    static int count(boolean row) {
+        return of(row).size();
+    }
+
     /** Where the bar is at the start of each step (the download takes most of the time). */
     private static final float[] AT = {0f, 0.55f, 0.6f, 0.9f};
     /** Where the bar stands while Android installs (it reports no progress). */

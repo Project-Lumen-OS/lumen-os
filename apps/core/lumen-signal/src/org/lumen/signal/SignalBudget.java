@@ -47,7 +47,7 @@ public final class SignalBudget {
         while (!spent.isEmpty() && now - spent.get(0) >= WINDOW_MS) spent.remove(0);
         List<SignalItem> ready = new ArrayList<>();
         for (SignalItem i : SignalItem.values()) {
-            if (!i.hal || !items.contains(i) || (i.hdmiOnly && !hdmi)) continue;
+            if (!i.hal || !items.contains(i) || (i.hdmiOnly && !hdmi) || (i.appsOnly() && hdmi)) continue;
             if (!i.card() && mode != PanelMode.DETAIL) continue;
             if (overdue(i, now) >= 0) ready.add(i);
         }

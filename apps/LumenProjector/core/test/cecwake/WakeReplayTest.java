@@ -15,12 +15,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Replays an HDMI-CEC wake of the Z9X HB with a soundbar on HDMI 1 (eARC) and a source on HDMI 2 (evleo790's Yandex
+ * Replays an HDMI-CEC wake of the Z9X HB with a soundbar on HDMI 1 (eARC) and a source on HDMI 2 (a tester's Yandex
  * module, 2026-11-26) against WakeRules, EarcRules, HdmiLink and the CEC defaults table, and compares it with stock.
  *
  * Evidence the model is built from:
  * <ul>
- *   <li>Stock timing: X50 stock sniffer power-on (~/lumen-build-tmp/x50-cec-live-1126/ref): TV Report Physical Address
+ *   <li>Stock timing: X50 stock sniffer power-on (the working notes): TV Report Physical Address
  *       11:46:57.060, Give System Audio Mode Status 11:47:09.552 (discovery done, 12.49 s), one Request Short Audio
  *       Descriptor <mac> at 11:47:10.370; no Request ARC Termination at the wake.</li>
  *   <li>AOSP (Lumen services.jar HdmiCecLocalDeviceTv.changeSystemAudioMode:386-392): an app's setSystemAudioMode while
@@ -33,7 +33,7 @@ import java.util.Map;
  * </ul>
  * Each EDID rewrite of the inputs is a chance for the source on HDMI 2 to see a hot plug (the picture drop); stock has
  * two at a wake (ARC on, one SAD answer). Args: the CEC defaults table (devices/_image/cec_defaults.tsv), the wake
- * lines of evleo790's LR-9MEQZP journal. Also the stock scenario table of the CEC power switches ({@link #stockTable}).
+ * lines of a tester's report journal. Also the stock scenario table of the CEC power switches ({@link #stockTable}).
  */
 public final class WakeReplayTest {
     private static int pass, fail;
@@ -261,7 +261,7 @@ public final class WakeReplayTest {
     }
 
     /**
-     * evleo790 LR-9MEQZP (HB beta27, 05:52-06:10 local): every CEC wake his Yandex module asked for came while the wake
+     * a tester's report (HB beta27, 05:52-06:10 local): every CEC wake his Yandex module asked for came while the wake
      * setting was off for the sleep (the removed per-sleep guard: CecPolicy.suspendOtp with the night guard's old
      * default 01:00-07:00), and the projector refused each &lt;Text View On&gt; with &lt;Feature Abort&gt; 0D:04. Now
      * the setting is switched off only by a real power off (test/cecwake/run.sh holds CecPolicy to that) and the
@@ -283,9 +283,9 @@ public final class WakeReplayTest {
             if (!wakeOff) unexplained++;
             if (WakeRules.wakeBlock(true, true) != null) refusedNow++;      // his switches: HDMI-CEC on, wake on
         }
-        eq("LR-9MEQZP: refused <Text View On> found in the journal", true, refusedOnUnit >= 13);
-        eq("LR-9MEQZP: every refusal came while the wake setting was off for the sleep", 0, unexplained);
-        eq("LR-9MEQZP: with his switches on, none is refused now (no hour rule)", 0, refusedNow);
+        eq("LR-UB3SQB: refused <Text View On> found in the journal", true, refusedOnUnit >= 13);
+        eq("LR-UB3SQB: every refusal came while the wake setting was off for the sleep", 0, unexplained);
+        eq("LR-UB3SQB: with his switches on, none is refused now (no hour rule)", 0, refusedNow);
     }
 
     static void eq(String what, Object want, Object got) {

@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">Wysłano %1$s z %2$s</string>
     <string name="lumen_report_code">Kod raportu</string>
     <string name="lumen_report_inc_starts">Logi z ostatnich 5 uruchomień. Raport ma do około 25 MB.</string>
+    <string name="lumen_report_err_no_contact">Włączono „Bez kontaktu z serwerami Lumen”: nic nie trafia na nasze serwery. Aby wysłać raport, wyłącz tę opcję w ustawieniach.</string>
 </resources>

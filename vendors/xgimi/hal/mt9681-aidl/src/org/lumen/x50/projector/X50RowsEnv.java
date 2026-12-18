@@ -26,7 +26,7 @@ final class X50RowsEnv {
     final Sequences.Props props;
     final String bootModel;
     final Executor halThread, main;
-    final X50Features.Host host;
+    final Mt9681Features.Host host;
     final Set<FeatureId> features;
     /** This model's stock menu: picture modes, colour rows, its own stock rows. */
     final ModelMenu menu;
@@ -38,14 +38,14 @@ final class X50RowsEnv {
     final Supplier<MenuState> now;
 
     X50RowsEnv(Hal hal, HdmiHal hdmi, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
-               Sequences.Props props, String bootModel, Executor halThread, Executor main, X50Features.Host host,
+               Sequences.Props props, String bootModel, Executor halThread, Executor main, Mt9681Features.Host host,
                Set<FeatureId> features, Supplier<MenuState> now) {
         this(hal, hdmi, picture, pro, color, threeD, sound, props, bootModel, halThread, main, host, features, now, null);
     }
 
     /** {@code eyeOptions}: the eye options of this model's menu profile (null: the switch). */
     X50RowsEnv(Hal hal, HdmiHal hdmi, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
-               Sequences.Props props, String bootModel, Executor halThread, Executor main, X50Features.Host host,
+               Sequences.Props props, String bootModel, Executor halThread, Executor main, Mt9681Features.Host host,
                Set<FeatureId> features, Supplier<MenuState> now, List<String> eyeOptions) {
         this.hal = hal;
         this.hdmi = hdmi;

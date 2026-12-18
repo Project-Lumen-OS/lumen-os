@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">تراجع عن النسخ</string>
     <string name="lumen_m_inputs_undo_ask">سيستعيد كل مدخل إعدادات %1$s (%2$s) التي كانت لديه قبل النسخ. هل تريد المتابعة؟</string>
     <string name="lumen_m_inputs_undone">عادت الإعدادات السابقة.</string>
+    <string name="lumen_m_inputs_game">نسخ إلى وضع اللعبة</string>
+    <string name="lumen_m_inputs_game_ask">ستنتقل إعدادات %1$s (%2$s) إلى وضع الصورة «لعبة» في كل المداخل لنوع الإشارة هذا. يأخذها كل مدخل في المرة القادمة التي يعمل فيها وضع اللعب عليه. تبقى الإعدادات التي تزيد تأخير الإدخال والأسود الديناميكي كما هي في «لعبة». هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_game_done">تم الحفظ. سيأخذ وضع «لعبة» هذه الإعدادات في المرة القادمة التي يعمل فيها وضع اللعب.</string>
 </resources>

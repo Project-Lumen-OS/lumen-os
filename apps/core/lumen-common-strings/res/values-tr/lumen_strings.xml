@@ -67,6 +67,7 @@
     <string name="lumen_color_range">Renk aralığı</string>
     <string name="lumen_color_space">Renk alanı</string>
     <string name="lumen_color_temp_1">Renk sıcaklığı 1</string>
+    <string name="lumen_color_temp_2">Renk sıcaklığı 2</string>
     <string name="lumen_color_temperature">Renk sıcaklığı</string>
     <string name="lumen_compatible_hdmi_1_4">Uyumlu (HDMI 1.4)</string>
     <string name="lumen_connect">Bağlan</string>

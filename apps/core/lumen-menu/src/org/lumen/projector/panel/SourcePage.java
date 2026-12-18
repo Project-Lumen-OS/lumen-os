@@ -139,7 +139,7 @@ final class SourcePage {
         }
 
         void show(HdmiPort p, boolean onScreen) {
-            state = HdmiPorts.words(getContext(), p.state);           // the one wording of a port state (hdmi-conn-1130)
+            state = HdmiPorts.words(getContext(), p.state);           // the one wording of a port state
             dot = p.state == HdmiPort.ON ? 1 : 0;                      // the signal dot: on / picture only
             setChecked(onScreen);
         }

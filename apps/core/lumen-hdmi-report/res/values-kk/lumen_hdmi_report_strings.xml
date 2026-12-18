@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">EDID және CEC журналын талдауға жіберу</string>
+    <string name="lumen_hdmi_report_intro">«Талдауға жіберу» батырмасын баспайынша, проектордан ештеңе шықпайды. Төменде жіберілетіннің бәрі, дәл кететін түрінде.</string>
+    <string name="lumen_hdmi_report_model">Модель: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">Lumen OS нұсқасы: %1$s</string>
+    <string name="lumen_hdmi_report_stock">Проектор микробағдарламасы: %1$s</string>
+    <string name="lumen_hdmi_report_unit">Құрылғы: %1$s (сериялық нөмірдің қайтымсыз хешінің 4 таңбасы, нөмірдің өзі ешқашан)</string>
+    <string name="lumen_hdmi_report_unknown">белгісіз</string>
+    <string name="lumen_hdmi_report_edid">HDMI %1$d кірісінің EDID-і (%2$s, %3$d байт), яғни бұл кіріс көзге не айтады:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: Lumen-нің бұл нұсқасы модульдерге кірістердің EDID-ін бермейді.</string>
+    <string name="lumen_hdmi_report_skipped">Жіберілмейді: толық EDID емес файлдар: %1$d.</string>
+    <string name="lumen_hdmi_report_devices">HDMI-CEC құрылғылары: %1$d</string>
+    <string name="lumen_hdmi_report_cec">Соңғы 10 минуттағы CEC хабарлары: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">Проектор сақтайтын CEC хабарлары (Lumen-нің бұл нұсқасы уақытты бермейді): %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">CEC журналы: бұл проектор модульдерге CEC тарихын бермейді.</string>
+    <string name="lumen_hdmi_report_note">Сіздің сипаттамаңыз: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">Не дұрыс емес? Міндетті емес, жазылғандай жіберіледі</string>
+    <string name="lumen_hdmi_report_never">Ешқашан жіберілмейді: сериялық нөмір, желі мекенжайлары, тіркелгілер, басқа журналдар.</string>
+    <string name="lumen_hdmi_report_send">Талдауға жіберу</string>
+    <string name="lumen_hdmi_report_sending">Талдауға жіберілуде…</string>
+    <string name="lumen_hdmi_report_no_contact">Қолжетімсіз: «Lumen серверлерімен байланыссыз» қосулы. Жіберу үшін оны параметрлерде өшіріңіз.</string>
+    <string name="lumen_hdmi_report_nothing">Жіберетін ештеңе жоқ: бұл проектор модульдерге EDID-ті де, CEC тарихын да бермейді.</string>
+    <string name="lumen_hdmi_report_sent">Жіберілді. Есеп коды: %1$s</string>
+    <string name="lumen_hdmi_report_status">Telegram-дағы күйі: QR кодты сканерлеңіз. Сілтемеде құпия кілт бар, сондықтан бұл есептің күйін тек сіз көресіз. Оны ешкімге бермеңіз.</string>
+    <string name="lumen_hdmi_report_failed">Жіберілмеді (%1$s). Кейінірек қайталаңыз.</string>
+    <string name="lumen_hdmi_report_gone">Бұл алдын ала қарау ескірді. Оны қайта ашыңыз.</string>
+</resources>

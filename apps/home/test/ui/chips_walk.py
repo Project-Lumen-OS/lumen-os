@@ -4,7 +4,7 @@
 apps/core/lumen-hdmiports/test/ui/build_fake.sh answers as org.lumen.tvinput's hdmi_state provider, Home builds its
 chips from it (InputSource: our ports from the provider alone) and dumps them (`lumen.chips` of dumpsys activity).
 
-Replays Slava's X50 Ultra beta24 of 2026-11-30 (an LG soundbar on eARC HDMI 1, the Box R 4K Plus asleep on HDMI 2, a
+Replays a tester's X50 Ultra beta24 of 2026-11-30 (an LG soundbar on eARC HDMI 1, the Box R 4K Plus asleep on HDMI 2, a
 CEC adapter that only listens on HDMI 3: Home said "Not connected" on HDMI 1 and 3, the HDMI page "Connected"), then
 the other states, in English, Russian and Arabic, with a screenshot of each language into OUT.
 
@@ -84,7 +84,7 @@ def home(locale):
 
 
 def x50():
-    """Slava's X50 ports at 19:31 as the HDMI app now reports them (PortRule names the eARC port after the bar)."""
+    """a tester's X50 ports at 19:31 as the HDMI app now reports them (PortRule names the eARC port after the bar)."""
     fake(1, "on", "LG WOWCAST")
     fake(2, "asleep", "Box R 4K Plus")
     fake(3, "on", "")

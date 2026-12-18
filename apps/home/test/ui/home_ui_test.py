@@ -545,7 +545,7 @@ def t_longpress():
 
 
 def t_update_chip():
-    """The update chip in the corner (update-ux-1130), shown only while the updater offers a version: UP from the top
+    """The update chip in the corner, shown only while the updater offers a version: UP from the top
     reaches it, a held OK opens its menu once (Open, Hide) and starts nothing, BACK closes the menu with the focus kept
     on the chip, DOWN leaves it, a short OK opens the update screen, Hide takes the chip away (the focus goes down).
     Without an offer (no updater, nothing found) only the absent chip is checked."""

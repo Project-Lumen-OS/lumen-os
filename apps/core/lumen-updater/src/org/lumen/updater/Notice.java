@@ -4,6 +4,8 @@ package org.lumen.updater;
 import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
+
+import org.lumen.privacy.StatisticsConsent;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -44,10 +46,10 @@ final class Notice {
             if (st.noticeDue()) st.setNoticeDue(false);
             return;
         }
-        if (NoticeRule.dueAtBoot(Stats.setupDone(c), st.statsSeen(), st.statsOn(), st.noticeVc(), vc)) st.setNoticeDue(true);
+        if (NoticeRule.dueAtBoot(Stats.setupDone(c), st.statsSeen(), StatisticsConsent.on(c), st.noticeVc(), vc)) st.setNoticeDue(true);
         st.setNoticeVc(vc);
         if (!st.noticeDue()) return;
-        if (st.statsSeen() || !st.statsOn()) {
+        if (st.statsSeen() || !StatisticsConsent.on(c)) {
             st.setNoticeDue(false);
             return;
         }
@@ -58,7 +60,7 @@ final class Notice {
     /** CheckJob: shows the notice when it may; true = look again later. */
     static boolean tryShow(Context c) {
         Store st = Store.get(c);
-        if (!st.noticeDue() || st.statsSeen() || !st.statsOn()) {
+        if (!st.noticeDue() || st.statsSeen() || !StatisticsConsent.on(c)) {
             st.setNoticeDue(false);
             return false;
         }

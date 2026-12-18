@@ -67,6 +67,7 @@
     <string name="lumen_color_range">Түс ауқымы</string>
     <string name="lumen_color_space">Түс кеңістігі</string>
     <string name="lumen_color_temp_1">Температура 1</string>
+    <string name="lumen_color_temp_2">Температура 2</string>
     <string name="lumen_color_temperature">Түс температурасы</string>
     <string name="lumen_compatible_hdmi_1_4">Үйлесімді (HDMI 1.4)</string>
     <string name="lumen_connect">Қосылу</string>

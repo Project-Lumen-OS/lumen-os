@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dvin_name">Dolby Vision на этом входе</string>
+    <string name="dvin_on">Вкл (Dolby Vision)</string>
+    <string name="dvin_off">Выкл (HDR10)</string>
+    <string name="dvin_note">Выкл: плеер отдаёт HDR10 вместо Dolby Vision. Помогает, если чёрный в Dolby Vision выглядит серым.</string>
+    <string name="dvin_none">Работает на входе HDMI с Dolby Vision, пока он на экране.</string>
+    <string name="dvin_failed">Не удалось переключить Dolby Vision на этом входе.</string>
+    <string name="dvb_name">Уровень чёрного Dolby Vision (бета)</string>
+    <string name="dvb_corrected">Исправленный (Lumen)</string>
+    <string name="dvb_stock">Стоковый</string>
+    <string name="dvb_note">Исправленный: Dolby Vision целится в чёрный 0,005 нит вместо 0,1, чёрный остаётся чёрным, в тенях видны детали. Только в памяти.</string>
+    <string name="dvb_none">Работает после того, как Dolby Vision хотя бы раз играл на этом проекторе.</string>
+    <string name="dvb_failed">Не удалось изменить уровень чёрного Dolby Vision.</string>
+</resources>

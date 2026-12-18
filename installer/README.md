@@ -2,8 +2,8 @@
 
 Installs Lumen OS from a computer on an XGIMI Play 6 (G0058, XGIMI firmware V1.7.116 or V1.8.127), the only
 projector that needs a computer. Follow its install guide, it has every step in order:
-[English](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/play6/en.md),
-[Русский](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/play6/ru.md).
+[English](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/computer-install/en.md),
+[Русский](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/computer-install/ru.md).
 
 Every other projector, the XGIMI Z9X included, installs only from the projector itself: Lumen OS Live downloads
 Lumen OS over the network. See the install guide:

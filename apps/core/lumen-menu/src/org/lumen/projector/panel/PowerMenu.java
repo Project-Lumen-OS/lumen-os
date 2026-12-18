@@ -26,7 +26,7 @@ import org.lumen.projector.ui.Theme;
  * (lamp.off, the device's sleep timer page, shown as a centred card; Back returns to the tiles); Sleep, Power off and
  * Restart are the device's {@link Power}. As stock, the focus starts on Power off (on the timer while one runs) and Power
  * off counts 15 s down and powers off unless the focus leaves it (ui.RoundTilePanel, lumen-menu PowerCountdown); the power
- * key again while the menu is open powers off at once ({@link #powerOffNow}). Main thread.
+ * key again while the menu is open is its Sleep at once ({@link #sleepNow}, stock: the power key's standby). Main thread.
  */
 public final class PowerMenu {
     /** The device side of the two items no menu feature has. */
@@ -65,12 +65,15 @@ public final class PowerMenu {
         return menu.host().show(panel);
     }
 
-    /** The power key again while the menu is open (stock PowerUI.dispatchAction): power off now; false when not open. */
-    public boolean powerOffNow(String why) {
+    /**
+     * The power key again while the menu is open (stock PowerUI.dispatchAction: the power key, the standby): the Sleep
+     * item now, never Power off (lumen-menu PowerKeyChoice.shortPress(boolean)); false when not open.
+     */
+    public boolean sleepNow(String why) {
         if (!isShowing()) return false;
-        Log.i(TAG, why + ": power off");
+        Log.i(TAG, why + ": sleep");
         panel.stopCountdown(why);
-        closeThen(power::powerOff);
+        closeThen(power::sleep);
         return true;
     }
 

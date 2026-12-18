@@ -5,15 +5,15 @@
 # power rc of the v1 set and the model props per vendor firmware. stage/base_signed = the base's APKs, APEXes and
 # mac_permissions on the Z9X release keys (Mac: tools/sign/apex_sign.py + sign_tar.py over the base), stage/otacerts.zip
 # = the release OTA certificates of that signing. Parity: vendors/xgimi/lines/z9x/base-parity.md.
-*	need	lumen_model_props.rc	lumen_model_props.tsv	z9x_model_prop_dapeng.txt	model_props.py	update_verifier.rc	lumen_rescue.rc	lumen_rescue.sh	lumen_power.rc	lumen_poweroff.rc	lumen_poweroff.sh	lumen_dsu_install.rc	lumen_dsu_install.sh	z9x-updater-default-permissions.xml	stage/Z9xUpdater.apk	stage/LumenDsuInstall.apk	stage/otacerts.zip
+*	need	lumen_model_props.rc	lumen_model_props.tsv	z9x_model_prop_dapeng.txt	model_props.py	update_verifier.rc	lumen_rescue.rc	lumen_rescue.sh	lumen_power.rc	lumen_poweroff.rc	lumen_poweroff.sh	lumen_dsu_install.rc	lumen_dsu_install.sh	lumen-updater-default-permissions.xml	stage/LumenUpdater.apk	stage/LumenDsuInstall.apk	stage/otacerts.zip
 *	sh_n	lumen_dsu_install.sh
 *	sh_n	lumen_rescue.sh
 *	sh_n	lumen_poweroff.sh
-*	need	base.sha256	arm64_debloat.txt	z9x_prop.txt	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	lumen_gapps_addon.sh	first_start_prop.txt	vendor_log_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	airplay_libs.py	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
+*	need	base.sha256	arm64_debloat.txt	z9x_prop.txt	platform.x509.pem	FINGERPRINTS.txt	props.py	about_version.py	verify.py	verify.tsv	erofs_kcheck.py	lumen_blobs.sh	lumen_blobs.rc	blobs.conf	first_boot.rc	always_on.rc	nui_fifo.sh	sysconfig-nogms.xml	lumen_gapps_addon.sh	first_start_prop.txt	vendor_log_prop.txt	first_start.py	bootanimation.zip	bootanim_check.py	privapp-permissions-lumen-miracast.xml	lumen-miracast-default-permissions.xml	lumen_boot_sound.rc	lumen_hdmirx.rc	lumen_hdmirx.sh	base_fixes.py	patches.tsv
 *	need	arm64_layer.tsv	arm64_layer_z9x.tsv	arm64_layer_verify.tsv	lumen_compat.rc	lumen_adb_net.rc	lumen_bootinfo.rc	lumen_diag.rc	lumen_swappiness.rc	lumen_trapezoid.rc	nui_fifo.rc	lumen_gapps_addon.rc	lumen_ota_v1.rc	lumen_bootinfo.sh	lumen_diag.sh	lumen_ota_v1.sh	lumen_uires.sh	init.lineage.atv.scaling.rc	blobs_allow.txt	gapps_allow.txt	lumen-gapps-addon-sysconfig.xml
-*	need	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	airplay-default-permissions.xml	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3839.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc
+*	need	privapp-permissions-home.xml	privapp-permissions-setup.xml	home-default-permissions.xml	projector-default-permissions.xml	Generic.kl	Vendor_0001_Product_0001.kl	Vendor_000d_Product_3839.kl	Vendor_9999_Product_0666.kl	Vendor_9999_Product_0777.kl	Vendor_000d_Product_3838.idc	Vendor_000d_Product_3839.idc	Vendor_000d_Product_3840.idc	Vendor_000d_Product_3841.idc	Vendor_000d_Product_3842.idc	Vendor_000d_Product_3843.idc	Vendor_1d5a_Product_c081.idc	Vendor_26e3_Product_af02.idc
 *	need	Vendor_000d_Product_3838.kl	Vendor_000d_Product_3840.kl	Vendor_000d_Product_3841.kl	Vendor_000d_Product_3842.kl	Vendor_000d_Product_3843.kl	Vendor_1d5a_Product_c081.kl	Vendor_26e3_Product_af02.kl	Vendor_3697_Product_0001.kl	Vendor_3697_Product_0002.kl
-*	need	stage/LumenProjector.apk	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenAirPlay.apk	stage/LumenFrameworkOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenTvSettingsOverlay.apk	stage/base_signed/base_signed.tsv	stage/LumenModuleNetApi.apk
+*	need	stage/LumenProjector.apk	stage/LumenHome.apk	stage/LumenSetup.apk	stage/LumenTvInput.apk	stage/LumenFrameworkOverlay.apk	stage/LumenMiracast.apk	stage/LumenWifiP2pOverlay.apk	stage/LumenKeyboard.apk	stage/LumenPackageInstallerOverlay.apk	stage/LumenSystemUIOverlay.apk	stage/LumenFiles.apk	stage/LumenStore.apk	stage/LumenLineagePlatformOverlay.apk	stage/LumenTvSettingsOverlay.apk	stage/base_signed/base_signed.tsv
 *	sh_n	nui_fifo.sh
 *	sh_n	lumen_hdmirx.sh
 *	line	lumen_hdmirx.rc	service lumen_hdmirx /system/bin/sh /system/etc/lumen/lumen_hdmirx.sh
@@ -29,24 +29,22 @@
 !image	place	stage/otacerts.zip	{sys}/etc/security/otacerts.zip	0644	0	0	{LABEL}
 !image	include	arm64_layer.tsv
 !image	include	arm64_layer_z9x.tsv
-!image	run_root	props.py	apply	{in}/z9x_prop.txt	/dev/null	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	INCREMENTAL={INCREMENTAL}	MANIFEST={MANIFEST}	AB_OTA={AB_OTA}	BUILDID={build_id}	VENDOR={in}/vendor_log_prop.txt
+*	need	stats_apps_prop.txt
+!image	run_root	props.py	apply	{in}/z9x_prop.txt	/dev/null	{sys}/build.prop	{sys}/product/etc/build.prop	{v}	{bid}	INCREMENTAL={INCREMENTAL}	MANIFEST={MANIFEST}	AB_OTA={AB_OTA}	BUILDID={build_id}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/stats_apps_prop.txt	STATSAPPS={stats_apps}
 !image	run_root	first_start.py	apply	{in}/first_start_prop.txt	{sys}
-!image	mkdir	0755	{sys}/app/LumenProjector	{sys}/app/LumenAirPlay	{sys}/app/LumenTvInput	{sys}/priv-app/LumenHome	{sys}/priv-app/LumenSetup	{sys}/app/Z9xUpdater	{sys}/priv-app/LumenDsuInstall
+!image	mkdir	0755	{sys}/app/LumenProjector	{sys}/app/LumenTvInput	{sys}/priv-app/LumenHome	{sys}/priv-app/LumenSetup	{sys}/app/LumenUpdater	{sys}/priv-app/LumenDsuInstall
 !image	label	{sys}/app/LumenProjector	{LABEL}
-!image	label	{sys}/app/LumenAirPlay	{LABEL}
 !image	label	{sys}/app/LumenTvInput	{LABEL}
 !image	label	{sys}/priv-app/LumenHome	{LABEL}
 !image	label	{sys}/priv-app/LumenSetup	{LABEL}
-!image	label	{sys}/app/Z9xUpdater	{LABEL}
+!image	label	{sys}/app/LumenUpdater	{LABEL}
 !image	label	{sys}/priv-app/LumenDsuInstall	{LABEL}
 !image	place	stage/LumenProjector.apk	{sys}/app/LumenProjector/LumenProjector.apk	0644	0	0	{LABEL}
-!image	place	stage/LumenAirPlay.apk	{sys}/app/LumenAirPlay/LumenAirPlay.apk	0644	0	0	{LABEL}
-!image	run	airplay_libs.py	{sys}/app/LumenAirPlay/LumenAirPlay.apk
 !image	place	stage/LumenTvInput.apk	{sys}/app/LumenTvInput/LumenTvInput.apk	0644	0	0	{LABEL}
 !image	place	stage/LumenHome.apk	{sys}/priv-app/LumenHome/LumenHome.apk	0644	0	0	{LABEL}
 !image	place	stage/LumenSetup.apk	{sys}/priv-app/LumenSetup/LumenSetup.apk	0644	0	0	{LABEL}
-!image	place	stage/Z9xUpdater.apk	{sys}/app/Z9xUpdater/Z9xUpdater.apk	0644	0	0	{LABEL}
-!image	place	z9x-updater-default-permissions.xml	{sys}/product/etc/default-permissions/z9x-updater.xml	0644	0	0	{LABEL}
+!image	place	stage/LumenUpdater.apk	{sys}/app/LumenUpdater/LumenUpdater.apk	0644	0	0	{LABEL}
+!image	place	lumen-updater-default-permissions.xml	{sys}/product/etc/default-permissions/lumen-updater.xml	0644	0	0	{LABEL}
 !image	place	stage/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0644	0	0	{LABEL}
 !image	mkdir	0755	{sys}/priv-app/LumenFiles
 !image	label	{sys}/priv-app/LumenFiles	{LABEL}
@@ -55,19 +53,17 @@
 !image	mkdir	0755	{sys}/priv-app/LumenStore
 !image	label	{sys}/priv-app/LumenStore	{LABEL}
 !image	place	stage/LumenStore.apk	{sys}/priv-app/LumenStore/LumenStore.apk	0644	0	0	{LABEL}
-# Network control (apps/modules/netapi, org.lumen.module.netapi): the network control API's app, preinstalled on every model like AirPlay; a plain app (no privileged permission), updated by the Store with this model's key
-!image	mkdir	0755	{sys}/app/LumenModuleNetApi
-!image	label	{sys}/app/LumenModuleNetApi	{LABEL}
-!image	place	stage/LumenModuleNetApi.apk	{sys}/app/LumenModuleNetApi/LumenModuleNetApi.apk	0644	0	0	{LABEL}
 !image	mkdir	0755	{sys}/priv-app/LumenMiracast
 !image	label	{sys}/priv-app/LumenMiracast	{LABEL}
 !image	place	stage/LumenMiracast.apk	{sys}/priv-app/LumenMiracast/LumenMiracast.apk	0644	0	0	{LABEL}
 !image	place	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml	0644	0	0	{LABEL}
 !image	place	lumen-miracast-default-permissions.xml	{sys}/product/etc/default-permissions/lumen-miracast.xml	0644	0	0	{LABEL}
 !image	rm	{sys}/product/app/LeanbackIME/oat
-# the base APKs tools/base_patch fixes (patches.tsv: IntentResolver, TvSettings): their base oat/ holds the unfixed dex's
-# checksum, ART would only fall back to the APK; the Z9X drops it as 1.1.0 did (tools/base_patch/README.md)
+# the base APKs tools/base_patch fixes (patches.tsv: IntentResolver, TvSettings, PackageInstaller_tv): their base oat/
+# holds the unfixed dex's checksum, ART would only fall back to the APK; the Z9X drops it as 1.1.0 did
+# (tools/base_patch/README.md)
 !image	rm	{sys}/priv-app/IntentResolver/oat
+!image	rm	{sys}/priv-app/PackageInstaller_tv/oat
 !image	rm	{sys}/system_ext/priv-app/TvSettingsTwoPanel/oat
 !image	place	stage/LumenKeyboard.apk	{sys}/product/app/LeanbackIME/LeanbackIME.apk	0644	0	0	{LABEL}
 !image	place	stage/LumenWifiP2pOverlay.apk	{sys}/product/overlay/LumenWifiP2pOverlay.apk	0644	0	0	{LABEL}
@@ -76,9 +72,8 @@
 !image	place	stage/LumenLineagePlatformOverlay.apk	{sys}/product/overlay/LumenLineagePlatformOverlay.apk	0644	0	0	{LABEL}
 !image	place	stage/LumenFrameworkOverlay.apk	{sys}/product/overlay/LumenFrameworkOverlay.apk	0644	0	0	{LABEL}
 !image	place	stage/LumenTvSettingsOverlay.apk	{sys}/product/overlay/LumenTvSettingsOverlay.apk	0644	0	0	{LABEL}
-!image	prebuilt	LumenPlay	arm64	{sys}/app/LumenPlay
 !image	place	nui_fifo.sh	{sys}/etc/xgimi/lumen_nui_fifo.sh	0755	0	0	{LABEL}
-!image	place	lumen_gapps_addon.sh	{sys}/etc/lumen/lumen_gapps_addon.sh	0755	0	0	{LABEL}
+!image	include	gapps_addon_script.tsv
 !image	place	lumen_blobs.sh	{sys}/etc/lumen/lumen_blobs.sh	0755	0	0	{LABEL}
 !image	place	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc	0644	0	0	{LABEL}
 !image	place	blobs.conf	{sys}/etc/lumen/blobs.conf	0644	0	0	{LABEL}
@@ -136,6 +131,10 @@
 *	line	lumen_nodes.rc	service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh
 !image	place	lumen_nodes.rc	{sys}/etc/init/lumen_nodes.rc	0644	0	0	{LABEL}
 !image	place	lumen_nodes.sh	{sys}/etc/lumen/lumen_nodes.sh	0755	0	0	{LABEL}
+# the DeviceConfig values of every image: no absolute volume over HDMI-CEC, as stock (tools/build/build.py DEVICE_CONFIG)
+*	need	lumen_device_config.rc
+*	line	lumen_device_config.rc	    exec_background u:r:su:s0 root root -- /system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv false default
+!image	place	lumen_device_config.rc	{sys}/etc/init/lumen_device_config.rc	0644	0	0	{LABEL}
 !image	place	lumen_port_k167.ko	{sys}/etc/lumen/lumen_port_k167.ko	0644	0	0	{LABEL}
 !image	gmsprops	arm64	{sys}
 !image	place	lumen_boot_sound.rc	{sys}/etc/init/lumen_boot_sound.rc	0644	0	0	{LABEL}
@@ -149,7 +148,7 @@
 !image	run_root	gmsprops.py	check	{in}	arm64	{sys}	>gmsprops_stage.log
 # every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
 !image	run_root	check_privapp.py	{sys}	>privapp_stage.log
-!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	model={MODEL}	name={NAME}	tagp={TAGP}	incremental={INCREMENTAL}	manifest={MANIFEST}	ab_ota={AB_OTA}	buildid={build_id}	>verify_stage.log
+!image	run_root	verify.py	{in}/verify.tsv	base={mb}	new={root}	in={in}	v={v}	bid={bid}	codename={codename}	model={MODEL}	name={NAME}	tagp={TAGP}	incremental={INCREMENTAL}	manifest={MANIFEST}	ab_ota={AB_OTA}	buildid={build_id}	statsapps={stats_apps}	>verify_stage.log
 !image	info	STAGE_INFO.txt	tag={tag}	bid={bid}	build_id={build_id}	codename={codename}	model={MODEL}	base_sha256={base_sha256}	base_build_id={BASE_BUILD_ID}
 !image	echo	stage: OK {t}/STAGE_INFO.txt
 stage	stop
@@ -163,7 +162,7 @@ stage	stop
 # every priv-app has an allow-list entry for every privileged permission it requests (tools/build/check_privapp.py)
 *	run_root	check_privapp.py	{mn}/system	>privapp.log
 *	run_root	about_version.py	check	{mn}/system/build.prop	{mn}/system/product/etc/build.prop	>about_version.log
-*	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	model={MODEL}	name={NAME}	tagp={TAGP}	incremental={INCREMENTAL}	manifest={MANIFEST}	ab_ota={AB_OTA}	buildid={build_id}	>verify.log
+*	run_root	verify.py	{in}/verify.tsv	base={mb}	new={mn}	in={in}	v={v}	bid={bid}	codename={codename}	model={MODEL}	name={NAME}	tagp={TAGP}	incremental={INCREMENTAL}	manifest={MANIFEST}	ab_ota={AB_OTA}	buildid={build_id}	statsapps={stats_apps}	>verify.log
 *	budget	2500000000
 *	sha256
 *	info	BUILD_INFO.txt	@file({t}/STAGE_INFO.txt)	image=system_{tag}.img	size={size}	sha256={sha256}	budget=2500000000	source_date_epoch={ts}	uuid={uuid}	mkfs={pack_tool}/mkfs.erofs -b4096 -zlz4hc -E noinline_data

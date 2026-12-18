@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_web_open">Откройте на телефоне или компьютере</string>
+    <string name="lumen_web_code">Код %1$s</string>
+    <string name="lumen_web_note">Код %1$s, %2$s</string>
+</resources>

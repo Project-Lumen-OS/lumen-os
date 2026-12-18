@@ -1,0 +1,9 @@
+sized 192x192: bitmap 192x192, drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 192
+sized 1024x512 (downscaled): bitmap 250x125, drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 192
+sized 4000x4000, launcher 100 (scaled to the launcher size): bitmap 100x100 (scaled), drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 100
+no size of its own (-1): threw IllegalArgumentException: width and height must be > 0
+size 0x0: threw IllegalArgumentException: width and height must be > 0
+width only: threw IllegalArgumentException: width and height must be > 0
+no size, launcher 400 (the binder limit): threw IllegalArgumentException: width and height must be > 0
+no icon: threw NullPointerException
+1000x1 (a side rounds to 0): threw IllegalArgumentException: width and height must be > 0

@@ -2,7 +2,7 @@
 package org.lumen.ui;
 
 /**
- * One colour set of the Lumen 2.0 look (Home, Setup, menus): the light set is the owner's pick Песок (Sand,
+ * One colour set of the Lumen 2.0 look (Home, Setup, menus): the light set is the pick Песок (Sand,
  * 2026-11-19, a warm field at L* 80, never white, because a projector throws a white field at full power), the dark
  * set is the design notes plus the dark quick menu of layout D. ARGB ints, plain Java, so code without
  * resources and host tests use the same values. Pick the set with {@link LumenTheme#palette}.

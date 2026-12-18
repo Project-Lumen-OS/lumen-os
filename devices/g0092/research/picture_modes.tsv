@@ -1,0 +1,20 @@
+# The picture modes of the Dangbei D7X Pro (G0092) stock settings tree, in stock order, with their vendor ids, held
+# against the G0082 table of the HIDL gmpf family (the menu rules' PM / PM_WIRE arrays). Source: the unit's own
+# newsettings 6.02.05.68_db (a user report, release_838_newsettings.slim.apk): the children of
+# image/image_mode_3_state of raw/settings_tree_product_mudanpro and each node's definition in res raw (*.json: "action",
+# "other" = the vendor id setPictureMode sends). Read on build-host with the working notes.
+# Columns: stock node, Lumen token (- = none), vendor id on G0092, the G0082 id of that token (- = no G0082 mode),
+# shown (yes = the G0092 profile offers it: the ids are equal, so the family's table sends the right mode), stock action
+node	token	g0092_id	g0082_id	shown	action
+image_mode_ai	ai	10	10	yes	picture.image_mode.ai
+image_mode_teleplay	standard	7	1	no	picture.image_mode.television (text image_set_mode_standard_text)
+image_mode_movice_v3	movie	1	-	no	picture.image_mode.movice_v3 (G0082: 1 is Standard)
+image_mode_gorgeous	gorgeous	0	-	no	picture.image_mode_gorgeous
+image_mode_sport	sport	9	9	yes	picture.image_mode.sport
+image_mode_hdr_vivid	hdr_vivid	26	26	yes	picture.image_mode.hdr_vivid
+image_mode_prof_color_accuracy	color_accuracy	29	29	yes	picture.image_mode.prof_color_accuracy
+image_mode_office_platform_9270	office	25	25	yes	picture.image_mode.office_v2
+image_mode_master_of_image_quality	-	37	-	no	picture.image_mode.image_quality_master (Dangbei picture master, own save and state pages)
+image_mode_performance	performance	5	5	yes	picture.image_mode_performance.action
+image_mode_picture_dolby_bright	-	0	-	no	picture.picture.dolby_bright (Dolby Vision mode, as on the Z9X tree)
+image_mode_picture_dolby_soft	-	1	-	no	picture.picture.picture_dolby_soft (Dolby Vision mode, as on the Z9X tree)

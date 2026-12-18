@@ -26,6 +26,8 @@ module    lumen-files-access
 # Settings > About: model code, XGIMI firmware, Back to the XGIMI system (apps/core/lumen-about, its QR code lumen-qr)
 module    lumen-qr
 module    lumen-about
+# the one request that follows a redirect by hand and asks the switch before every hop (the About catalog; apps/core/lumen-download)
+module    lumen-download
 # Parental controls page of the menu: the state of Lumen Home through its provider (apps/core/lumen-parental)
 module    lumen-parental
 # the remote pairing of every Lumen projector (apps/core/lumen-remote README: remote table, RemotePairing, prompt)
@@ -42,6 +44,8 @@ module    lumen-cec
 # the stock HDMI-CEC defaults of every model (devices/_image/cec_defaults.tsv) for lumen-cec CecDefaults
 file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv
 module    lumen-stats
+# what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
+module    lumen-privacy
 # the shared media route rules (apps/core/lumen-audio: MediaPath, ArcAside)
 module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)
@@ -61,6 +65,7 @@ base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProje
 feature   sleep-alarm
 # Lumen Core's hdmi_audio over the image's EDID bridge (lumen_edid of the vendor layer, shipped by the MT9681 recipes)
 feature   earc-pcm
+feature   hdmi-core-caps
 base      vendors/xgimi/hal/mt9681-aidl
 top       apps/LumenProjector/host/activity
 # the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core

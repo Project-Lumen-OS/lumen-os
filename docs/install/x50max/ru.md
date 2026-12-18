@@ -1,7 +1,9 @@
-# Lumen OS на XGIMI X50 Ultra Max
+# Инструкция переехала
 
-[English version](en.md)
+<a id="lumen-os-на-xgimi-x50-ultra-max"></a>
 
-У X50 Ultra Max общая страница с X50 Ultra: [Lumen OS на XGIMI X50 Ultra, X50 Ultra Max, RS30 Ultra Max и
-TITAN](../x50/ru.md). Если что-то пошло не так, см. там раздел
-[«Если что-то пошло не так»](../x50/ru.md#problems).
+[Открыть инструкцию](../mt9681-aidl/ru.md#lumen-os-на-xgimi-x50-ultra-x50-ultra-max-rs30-и-titan)
+
+<a name="problems"></a>
+
+[Если что-то пошло не так](../mt9681-aidl/ru.md#problems)

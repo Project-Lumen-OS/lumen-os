@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">Адпраўлена %1$s з %2$s</string>
     <string name="lumen_report_code">Код справаздачы</string>
     <string name="lumen_report_inc_starts">Журналы апошніх 5 запускаў. Справаздача важыць да 25 МБ.</string>
+    <string name="lumen_report_err_no_contact">Уключана «Без сувязі з серверамі Lumen»: на нашы серверы нічога не адпраўляецца. Каб адправіць справаздачу, выключыце яе ў наладах.</string>
 </resources>

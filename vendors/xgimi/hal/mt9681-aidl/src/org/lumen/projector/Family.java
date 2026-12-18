@@ -17,7 +17,7 @@ public final class Family {
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
     public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "lumen-earc";
     /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the owner decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
+     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
     public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** cec.EarcLink: one getEARCStatus read (TV 79) on "lumen-hal", its value to status there. */
@@ -65,7 +65,7 @@ public final class Family {
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
-     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
+     * stock services.jar, build-host ~/sleeprule-1206/pms): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
      * strMaxCount = SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :684, strSuspendCnt = 1 :685, ++ in
      * xgimiPrepareSleep :5193, getShutdownMode :5206 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by
      * goToSleep(100) :4995; the same getShutdownMode in TITAN H0062 v1.2.99, RS30 G0155 v1.1.42, G0169 v1.1.66, G0170
@@ -82,7 +82,7 @@ public final class Family {
         return new org.lumen.x50.projector.TimerHost();
     }
 
-    /** panel.ProjectorMenu: the X50 adapter (X50Features over Gmpf on the menu's HAL thread) with the host's Android side. */
+    /** panel.ProjectorMenu: the X50 adapter (Mt9681Features over Gmpf on the menu's HAL thread) with the host's Android side. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
         return org.lumen.x50.projector.X50Menu.newFeatures(app);
     }

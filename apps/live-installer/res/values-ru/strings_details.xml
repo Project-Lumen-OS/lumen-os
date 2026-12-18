@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The check details on screen in plain words (2026-11-13): one line per check of the engine (CheckText.key).
+  The engine's technical lines stay in the report saved for help, never on screen. test/strings_check.py checks
+  every locale.
+-->
+<resources>
+    <string name="det_model">Модель проектора: поддерживается</string>
+    <string name="det_revision">Версия прошивки XGIMI: поддерживается</string>
+    <string name="det_revision_info">Версия прошивки XGIMI: пока только проверка</string>
+    <string name="det_firmware">Прошивка XGIMI: от этого проектора</string>
+    <string name="det_firmware_warn">Прошивку XGIMI не удалось проверить полностью</string>
+    <string name="det_dsu">Lumen OS работает как Lumen OS Live</string>
+    <string name="det_dsu_warn">Lumen OS сейчас работает не как Lumen OS Live. Идёт только проверка.</string>
+    <string name="det_image">Эта Lumen OS сделана для этого проектора</string>
+    <string name="det_orange">Проектор принимает Lumen OS</string>
+    <string name="det_ab">Рядом с системой XGIMI есть свободное место для Lumen OS</string>
+    <string name="det_misc">Система XGIMI в прошлый раз запустилась нормально</string>
+    <string name="det_ota">Обновление XGIMI не ждёт установки</string>
+    <string name="det_ota_warn">Не удалось понять, ждёт ли обновление XGIMI</string>
+    <string name="det_ota_replaced">Есть недоделанное обновление XGIMI. Установка его заменит.</string>
+    <string name="det_leftover">Остатков старого обновления XGIMI нет</string>
+    <string name="det_leftover_info">Остатки старого обновления XGIMI уберутся при установке</string>
+    <string name="det_source">Lumen OS читается и проходит проверку</string>
+    <string name="det_super">Места на проекторе: хватает. Система XGIMI остаётся на своём месте.</string>
+    <string name="det_slots">Собственная прошивка проектора: готова к копированию</string>
+    <string name="det_slotset">Вторая копия прошивки XGIMI: более старая версия, Lumen OS может с неё запуститься</string>
+    <string name="det_vbmeta">Настройки запуска Lumen OS: готовы</string>
+    <string name="det_blobs">Звуковые и видеофайлы из системы XGIMI: готовы к копированию</string>
+    <string name="det_hal">Проектор отвечает так, как нужно Lumen OS</string>
+    <string name="det_gsi">Lumen OS Live отвечает</string>
+    <string name="det_gsi_warn">Lumen OS Live не ответила. Установка всё равно её уберёт.</string>
+    <string name="det_eye">Защита глаз: включена</string>
+    <string name="det_google_yes">Сервисы Google: да</string>
+    <string name="det_google_inside">Сервисы Google: уже есть в этой Lumen OS</string>
+    <string name="det_google_no">Сервисы Google: нет</string>
+    <string name="det_power">Не отключайте проектор от сети, пока Lumen OS не запустится</string>
+    <string name="det_stick">Держите рядом флешку восстановления XGIMI для этой модели</string>
+    <string name="det_erase">При следующем запуске с проектора всё сотрётся</string>
+    <string name="det_other">Остальные проверки: пройдены</string>
+    <string name="det_other_warn">Одна проверка дала неясный ответ. Установке это не мешает.</string>
+    <string name="det_saved">Полный отчёт для помощи сохранён на проекторе.</string>
+    <string name="det_stopped_at">Остановилось на шаге: %1$s</string>
+    <string name="det_help_code">Код для помощи: %1$s</string>
+</resources>

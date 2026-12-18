@@ -1,0 +1,22 @@
+# The stock sources of the X50 family (X50 Ultra, Ultra Max, TITAN Noir, Noir Pro, Noir Max), read by the stock-scan
+# row of image/public.tsv (build-logic/image/check_public.py stock_rows): one row per official FULL OTA zip whose files
+# no public image may carry, and one for every vendor_firmware of every model of this family with updates
+# (ota_conf=yes): a (model, version) without a row refuses every image of the rules file. A source's stock list is made
+# on a build host from the zip alone (its payload.bin unpacked with the full operations only, each one and each
+# partition image checked against its sha256, every erofs and ext4 file system of it read):
+#   python3 -B build-logic/image/check_public.py --make-stock ~/lumen-stock/<name>.stock --model CODE SOURCE_ZIP
+# and bound to its row: the scan refuses a list whose head is not this row's (source sha256, models, version, file
+# systems), whose hash count or body sha256 is not the row's, and a row without its count and list sha256.
+# The need row: the file systems every source must have (the scan reads stock bytes from each of them).
+# Columns (TAB): sha256 of the zip, kind (ota), the models it is the firmware of, their vendor_firmware version (the
+# registry, devices/<code>/model.toml), the file systems of its payload (payload order), the hash count and the body
+# sha256 of its list (what --make-stock prints), what it is. public_rules_test checks every row against the registry.
+need	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig
+e99227473218b8650b1d2074f68a8c2032bd69fbdf1aecc4d1e76a61956ad719	ota	g0100,g0111	v1.2.54	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	122108	bc38e38d89e733e9a4ee1234b59fd58a123296fc39f7f557ebabf18488a1d446	official FULL OTA XGIMI_HORSEPOPULAR_XR04E_FULL_V1.2.54.zip (X50 Ultra, md5 86d25f892af0db1ac461bf185ed6b502)
+a9fbd1894b20ab1cbf3694b184e6c8f8177c5725c09263939fa6f42353cf7c63	ota	g0100,g0111	v1.2.64	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	122122	d7fe4dffb4855ec1807b3d701071780046efd420b33fabb9f18c7d2595ceccb1	official FULL OTA XGIMI_HORSEPOPULAR_XR04E_FULL_V1.2.64.zip (X50 Ultra)
+1f8df80ea9dd266997434d1f58ff818a34f620e045ba9b4a1210fda935ef574b	ota	g0100,g0111	v1.2.66	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	122122	bfbd1390c05ad14a905cc6db282450d57d63a3e6e4231cb937eefe280d77f080	official FULL OTA XGIMI_HORSEPOPULAR_XR04E_FULL_V1.2.66.zip (X50 Ultra, XR04E = XR03E)
+530817acae91f312dcc482ec73e027fdfa11bacef62280fd6779f6214a745b13	ota	g0100,g0111	v1.3.38	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	115254	2d6b2c17dc940c1aa9b01ef9c0fff8898357108d8ef7d56cd108f1b0b4343235	official FULL OTA XGIMI_HORSEPOPULAR_XR04E_FULL_V1.3.38.zip (X50 Ultra)
+7a8dbb473abdd9ce54cb636324c1c9adb1729e81f68c3bc6236a81df6214c236	ota	h0061,h0062,h0063	v1.2.54	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	79087	1dc3f3cf4b3c8d013be5fc2f902f8ff34c0ad221f2ba984142cf5cddfd9b6b03	official FULL OTA XGIMI_HORSEPOPULAR_XR03EOS_FULL_V1.2.54.zip (TITAN)
+2923e5971fc5dcfed2006014ad6dff741669737051e6b8f2a36645613bd36216	ota	h0061,h0062,h0063	v1.2.99	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	79118	8ca0071988c058ee34e627487f9fed897cee265c447fef45aab31630b0196702	official FULL OTA of TITAN V1.2.99 (dianahy/MTK9681_DOHKO_1.2.99_20260907-104602)
+7f209d57efa67fa623bef60fe3773c68ba3084ce56ba353b504349da9c537f15	ota	h0061,h0062,h0063	v1.3.38	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	79103	6debd5bdf2657608f970510c1ecaff86024d1b5323553dbf1bad44ed3d822491	official FULL OTA XGIMI_HORSEPOPULAR_XR03EOS_FULL_V1.3.38.zip (TITAN: XR03EOS = XR04EOS = XR06EOS)
+cdb2bcead6822e6f36b0269a156d6cf0ff0099d8a6db7641efb6cd3d1d192281	ota	h0061,h0062,h0063	v1.3.44	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	79103	347ede87691dbc4b6e2d524b59b02d5fce086b9ee30540ba469ffe30bc910218	official FULL OTA XGIMI_HORSEPOPULAR_XR03EOS_FULL_V1.3.44.zip (TITAN: XR03EOS = XR04EOS = XR06EOS)

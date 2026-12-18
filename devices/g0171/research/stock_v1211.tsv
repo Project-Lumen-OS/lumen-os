@@ -1,12 +1,12 @@
 # The stock facts of the XGIMI RS30 Pro Flagship (G0171) behind its model data, read from the official v1.2.11 FULL OTA
 # (no dump of a unit yet): https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
-# MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip, unpacked on xgimi-llm
+# MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip, unpacked on build-host
 # ~/devices/g0171_fw/v1211 (unpack.sh + codes.sh); its metadata post-timestamp is the ro.build.date.utc of the unit in the
-# Lumen Installer report LR-5DVDA9 (apps/installer/test/fixtures/stock/G0171/getprop.txt). One XGIMI build for XR05C
+# a user report (apps/installer/test/fixtures/stock/G0171/getprop.txt). One XGIMI build for XR05C
 # (G0171), XR06C (G0157, G0169) and XR08C (G0155): the .bin and the FULL zip of the three names are one object each.
 # tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against these lines. Columns (tab separated):
 # kind, key, value, evidence.
-fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	getprop ro.build.fingerprint (report LR-5DVDA9; the FULL OTA post-build is the MediaTek one, below)
+fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	getprop ro.build.fingerprint (report LR-UBWTHB; the FULL OTA post-build is the MediaTek one, below)
 fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
 fact	build_utc	1794816898	post-timestamp = getprop ro.build.date.utc (Mon Nov 16 16:14:58 CST 2026)
 fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi11161614:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint = getprop
@@ -21,7 +21,7 @@ fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d18140
 fact	newsettings	6.03.06.03 497c931fc13842da18c53ac33dcb8886194e842b6083657cc8bb16f5dd32864f	system/priv-app/release_838_newsettings (the G0170 v1.2.5 and X50 v1.3.38 APK)
 fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (apps/core/lumen-control VcontrolModels G0171)
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions = getprop
-fact	slot	_b	getprop ro.boot.slot_suffix, ro.boot.dynamic_partitions true (report LR-5DVDA9)
+fact	slot	_b	getprop ro.boot.slot_suffix, ro.boot.dynamic_partitions true (report LR-UBWTHB)
 fact	verified_boot	orange	getprop ro.boot.verifiedbootstate (bootloader 01.01.261116)
 fact	remote_firmware	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version (the remote that was paired)
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes

@@ -356,6 +356,21 @@ final class HdmiInputs {
         }
     }
 
+    /** Old projector choice, or null until its signature-protected migration endpoint answers. */
+    static Integer projectorLegacyBootSource(Context c) {
+        final long caller = android.os.Binder.clearCallingIdentity();
+        try {
+            Bundle b = c.getContentResolver().call(Uri.parse("content://" + PROJECTOR_STANDBY_AUTHORITY),
+                    "legacy_boot_source", null, null);
+            return b == null || !b.containsKey("port") ? null : b.getInt("port");
+        } catch (RuntimeException e) {
+            // Some families and older projector builds have no legacy store to hand off.
+            return null;
+        } finally {
+            android.os.Binder.restoreCallingIdentity(caller);
+        }
+    }
+
     static final String PROJECTOR_CEC_WAKE_METHOD = "cec_wake";
 
     /**

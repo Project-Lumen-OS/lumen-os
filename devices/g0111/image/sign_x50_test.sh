@@ -3,7 +3,7 @@
 # sign_x50_test.sh: the signed SHA256SUMS of an X50 test image, made on the Mac (devices/g0111/README.md, "Signed
 # test image"). The image stays where the composer wrote it (image.conf host, ~/<remote_dir>/x50-tN-net/); the ota
 # key of the X50 never leaves the Mac and is never printed.
-#   bash devices/g0111/image/sign_x50_test.sh tN [LOCAL_DIR]        LOCAL_DIR default ~/lumen-build-tmp/x50/tN
+#   bash devices/g0111/image/sign_x50_test.sh tN [LOCAL_DIR]        LOCAL_DIR default the working notes
 # 1. BUILD_INFO.txt of the build host: the image file, its size and sha256 (compose_x50.sh step 11).
 # 2. LOCAL_DIR holds a copy of the image (fetched when missing or different: 32 MiB pieces over 8 ssh streams at a
 #    time, each piece retried, because the jump host limits every single stream to a few hundred KiB/s); its size
@@ -22,7 +22,7 @@ set -euo pipefail
 G=$(cd "$(dirname "$0")/../../.." && pwd)
 V=${1:?usage: sign_x50_test.sh tN [LOCAL_DIR]}
 case $V in t[0-9]|t[0-9][0-9]) ;; *) echo "sign_x50_test: VARIANT must be tN" >&2; exit 1 ;; esac
-L=${2:-$HOME/lumen-build-tmp/x50/$V}
+L=${2:-$HOME/lumen-work/x50/$V}
 die() { echo "sign_x50_test: $*" >&2; exit 1; }
 reg() { python3 -B "$G/tools/devices/devices.py" get g0111 "$1"; }
 img() { python3 -B "$G/tools/devices/devices.py" image g0111 "$1"; }

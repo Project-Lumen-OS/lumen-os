@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# devices/_image/bare_apps.tsv: the apps that left every image (2026-12-16: the system out of the box is bare like
+# stock; users install these from Lumen Store), read by tools/release/store_gate.py, which publish.sh runs before a
+# release: a release of a bare image goes out only while Lumen Store serves each of them for its model
+#   - in store/v3 as a preinstalled app (the Stores of the images that carry it in /system: a Store update lands in
+#     /data and survives the image that drops the system copy; a never-updated system copy goes with its data), when v3
+#     names the model at all;
+#   - in store/v4 as an app the Store installs (the Store of the bare image).
+# min_version_code: the oldest build the catalogs may offer, above the copy the last images carry (v3 must offer an
+# update, else no unit takes a Store copy).
+# id	package	min_version_code	what
+airplay	org.lumen.airplay	115	Lumen AirPlay 1.0.15 (the images up to the 1214 betas carry 114)
+netapi	org.lumen.module.netapi	2	Network control 1.1 (the images up to the 1214 betas carry 1)
+lumen-play	com.xgimiru.player	21	Lumen Play 2.0.3 (the images up to the 1214 betas carry 2.0.2, 20)

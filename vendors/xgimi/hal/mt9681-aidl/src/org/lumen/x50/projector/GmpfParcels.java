@@ -5,7 +5,7 @@ import org.lumen.hal.ParcelWords;
 
 /**
  * The int32 words of the gmpf calls that carry a parcelable, a byte array or a string, laid out as the stock AIDL Java
- * proxies write them (stable AIDL, VINTF parcelables; ~/lumen-build-tmp/rs30-parity/picture2/SPEC.md "Wire format"),
+ * proxies write them (stable AIDL, VINTF parcelables; the working notes "Wire format"),
  * and the words of their replies read back. Plain Java, host-tested byte for byte (ColorTest); Gmpf writes these words
  * with writeInt one at a time, so the bytes equal the stock ones (the parcel keeps int32 little endian, as it packs a
  * byte[]). An {@code in} parcelable is the non-null marker 1, then SIZE (counting itself) and the fields in declaration
@@ -82,12 +82,13 @@ final class GmpfParcels {
     /**
      * DisplayManager 116 setUserLumensModeAndLevel(mode, cfg) as the stock AIDL proxy writes it (IDisplayManager
      * transact 116, UserLumensLvlCfg_st / UserLevel_st / XGIMI_RGB_LED writeToParcel): {@code sys} -1 with {@code all}
-     * 0..1000 = the light at all/1000, or {@code sys} 0..10 = the user's level; the colour levels 0 (unused on these
-     * paths), bIgnoreWhiteBalance 0, bIgnoreLowPowerCfg 0, bSave 0 (runtime only), adjTime 0, reserved 0.
+     * 0..1000 = the light at all/1000, or {@code sys} 0..10 = the user's level; the 8 colour levels -1 (unset, as the
+     * vendor's own ReCoverLumensMode sends them: 0 is read as explicit levels and pins the light to the level 0 floor),
+     * bIgnoreWhiteBalance 0, bIgnoreLowPowerCfg 0, bSave 0 (runtime only), adjTime 0, reserved 0.
      */
     static int[] userLight(int mode, int sys, int all) {
         return new int[] {mode, NON_NULL, USER_LUMENS_CFG_SIZE, NON_NULL, USER_LEVEL_SIZE, sys, all, NON_NULL,
-                RGB_LED_SIZE, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+                RGB_LED_SIZE, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0};
     }
 
     /** A String argument (writeString: String16). */

@@ -36,12 +36,15 @@ budget = '2500000000'
 'var.STOCK_MODEL' = '{DUMP}/vendor/etc/xgimimodelname/{MODEL}/build.prop'
 'var.BOOT' = '{env:X50_BOOT|{home}/devices/g0111_mt9681/dump}'
 'var.BOOT_SHA' = 'bf169bef493291a8cada10fa688ff53a62b22043e7e82fcfba9c4db76fc7d2f5'
-'var.BASE_BUILD_ID' = 'lineage-21-gsi_tv_arm64-d4580686d956'
+'var.BASE_BUILD_ID' = 'lineage-21-gsi_tv_arm64-fc576e611345'
 # the Wi-Fi APEX fix and the services.jar fix are in the base build now (patch sets wifi and hdmi): nothing built on
 # the Mac is swapped in
 built = ''
 framework = ''
 'var.LIB' = 'u:object_r:system_lib_file:s0'
+# the folder of the APKs signed on the Mac (the shared layers release/ota/image/update_client.tsv and
+# apps/live-installer/image/live_install.tsv name the updater and the installer under it)
+'var.APKS' = 'stage'
 # the separator of dexpreopt file names (apex<AT>module<AT>javalib<AT>jar<AT>classes): check_publish.py reads a
 # literal one as an e-mail address
 'var.AT' = '@'

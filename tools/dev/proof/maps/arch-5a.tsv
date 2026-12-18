@@ -1,4 +1,4 @@
-# arch-5a-1203 (architecture cleanup 5a, overlay/ split by layer): the moves of the step, OLD<TAB>NEW
+# an earlier change (architecture cleanup 5a, overlay/ split by layer): the moves of the step, OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). Generic image files go to platform/image, the files that know the XGIMI vendor
 # (its paths, services, remotes) to vendors/xgimi/image, the files of one model to devices/<code>/image, the Z9X APK
 # pins to devices/g0082/pins. The shared z9x_* sources get a name by function; every install path in the image stays

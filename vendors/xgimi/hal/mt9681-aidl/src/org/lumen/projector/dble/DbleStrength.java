@@ -15,7 +15,7 @@ import org.lumen.about.XgimiFacts;
  * ("low" or "high", "" unknown), for Lumen Core's "frames.info" and "dble" answers (dble_level): ClipGuard's DBLE model
  * is measured for both (FenceMan: High gamma 2.15 / rise 1.3 s, Low gamma 1.08 / rise 2.6 s).
  *
- * <p>Stock, per family (xgimiconfig/MODEL/dlp/dynamicBlack.ini of each firmware, kit dble-1213 the design notes):
+ * <p>Stock, per family (xgimiconfig/MODEL/dlp/dynamicBlack.ini of each firmware the design notes):
  * <ul>
  * <li>X50 Ultra, Ultra Max, TITAN on v1.3.38 and v1.3.44: the user's level row (stock dynamic_black_level,
  *     PictureViewModel reads DisplayManager 175: 3 = high, anything else low; GmpfFirmware.DYNAMIC_BLACK_LEVEL), the ini

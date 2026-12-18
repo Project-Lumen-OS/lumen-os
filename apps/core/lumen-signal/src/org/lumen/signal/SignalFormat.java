@@ -11,7 +11,7 @@ public final class SignalFormat {
     static final int DV_BRIGHT = 0, DV_DARK = 1;
     /** Plausible temperatures in degrees C (a sensor that is not there answers 0). */
     static final int TEMP_MIN = 1, TEMP_MAX = 150;
-    /** "3840×2160 @ 23.976 Hz": the owner's format (2026-11-18), the size sign and the spaced at sign. */
+    /** "3840×2160 @ 23.976 Hz": the maintainer's format (2026-11-18), the size sign and the spaced at sign. */
     public static final String TIMES = "\u00d7", AT = " @ ";
 
     /** Aspect tokens: the signal's own (from its size) and the setting (vendor getAspectRatio values). */
@@ -51,8 +51,12 @@ public final class SignalFormat {
      * rates in full, whole rates stay whole.
      */
     public static String rate(int centi, char dec) {
-        if (centi <= 0) return "";
-        long m = milli(centi);
+        return centi <= 0 ? "" : rateMilli(milli(centi), dec);
+    }
+
+    /** 23976 -> "23.976", 24000 -> "24": a rate in mHz (a local video's frame rate), printed as {@link #rate}. */
+    public static String rateMilli(long m, char dec) {
+        if (m <= 0) return "";
         long whole = m / 1000, frac = m % 1000;
         if (frac == 0) return Long.toString(whole);
         String f = String.valueOf(1000 + frac).substring(1);
@@ -109,8 +113,8 @@ public final class SignalFormat {
 
     /**
      * The HDR kind the panel names: the vendor's read, except where the HDMI receiver's report of the signal on screen
-     * holds an HDR packet (CTA-861.3) whose EOTF names a kind the vendor did not: PQ is HDR10, HLG is HLG. On Slava's
-     * X50 (siggen-1201) the vendor's getHdrType, its display layer's HDR type (libporting PlatformPicture::getHdrType,
+     * holds an HDR packet (CTA-861.3) whose EOTF names a kind the vendor did not: PQ is HDR10, HLG is HLG. On a tester's
+     * X50 the vendor's getHdrType, its display layer's HDR type (libporting PlatformPicture::getHdrType,
      * MI_DISP attribute 0x303), read SDR for 10-bit RGB and YUV 4:4:4 HDR10 while the packet came in and the picture
      * took the PQ curve. A kind the vendor names stays (Dolby Vision, HDR10+, HDR Vivid, HLG): the packet cannot tell
      * those apart. {@code rx}: the report of the signal on screen, null when there is none.
@@ -221,7 +225,7 @@ public final class SignalFormat {
         }
     }
 
-    /** HdmiRxInfo colour format -> "RGB 4:4:4", "YUV 4:2:2" (the owner's words, 2026-11-18); null for unknown. */
+    /** HdmiRxInfo colour format -> "RGB 4:4:4", "YUV 4:2:2" (the chosen wording, 2026-11-18); null for unknown. */
     public static String colorFormat(String token) {
         if (token == null) return null;
         switch (token) {

@@ -1,16 +1,16 @@
 # Property edits of every RS30 family trial image (devices/g0155/image/steps.tsv, devices/g0111/image/x50_props.py; format
-# in devices/g0111/image/x50_prop.txt). Base: lineage_gsi_tv_arm eng.root.20261207.224753 (base.sha256). Every test
+# in devices/g0111/image/x50_prop.txt). Base: lineage_gsi_tv_arm eng.root.20261217.144017 (base.sha256). Every test
 # build has its own identity: Android re-runs the default permission grants and rescans packages only when the
 # fingerprint differs from the one stored in /data. One file for every model of the family: @NAME@, @TAGP@, @CODENAME@ and
 # @MODEL@ are the model's build.conf var.NAME, var.TAGP, codename and var.MODEL (the recipe passes them to x50_props.py).
 [system]
 ro.product.system.model=@NAME@
 ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@, test)
-ro.build.version.incremental=eng.root.20261207.224753.@TAGP@@V@.@BID@
+ro.build.version.incremental=eng.root.20261217.144017.@TAGP@@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261207.224753.@TAGP@@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261207.224753.@TAGP@@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261217.144017.@TAGP@@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261217.144017.@TAGP@@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 # test image: adb over the network with no key prompt (the USB port stays in host mode)
@@ -30,4 +30,4 @@ ro.build.characteristics=tv
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm-uffd-49069f9177e2
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm-uffd-f2de43e76437

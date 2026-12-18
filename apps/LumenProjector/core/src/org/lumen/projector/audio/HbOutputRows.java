@@ -50,7 +50,7 @@ public final class HbOutputRows {
         return kinds(connected, soundbarKnown, chosen, false);
     }
 
-    /** As above; wiredJack: the projector has a 3.5 mm jack the system cannot detect (HbFeatures WIRED_HEADPHONE). */
+    /** As above; wiredJack: the projector has a 3.5 mm jack the system cannot detect (AidlFeatures WIRED_HEADPHONE). */
     public static List<String> kinds(Collection<String> connected, boolean soundbarKnown, String chosen, boolean wiredJack) {
         List<String> out = new ArrayList<>();
         out.add(AUTO);

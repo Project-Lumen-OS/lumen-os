@@ -25,7 +25,7 @@ public final class KeyHook {
     /**
      * Settings.Secure flag, 1 while a hook is set (a developer card is on screen and a held OK opens its full panel):
      * Lumen Home reads it before its own long OK press (the tile menu), so the hold that opens the card does not also
-     * open Home's menu (Slava 2026-11-19: \"Customize home\" came up under the sensor card). Home keeps the same name.
+     * open Home's menu (a tester 2026-11-19: \"Customize home\" came up under the sensor card). Home keeps the same name.
      */
     public static final String OK_HOLD = "lumen_card_ok_hold";
 

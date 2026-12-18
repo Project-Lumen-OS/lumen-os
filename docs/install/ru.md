@@ -8,34 +8,35 @@ Lumen OS это Android TV 14 для проекторов XGIMI. Найдите 
 <!-- models:install:begin -->
 | Проектор | Код модели | Что можно | Инструкция |
 |---|---|---|---|
-| XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](z9x/ru.md) |
-| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](hb/ru.md) |
-| XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](hb/ru.md) |
-| XGIMI TITAN Noir | H0061 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](x50/ru.md) |
-| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](x50/ru.md) |
-| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](x50/ru.md) |
-| XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](x50/ru.md) |
-| XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](x50max/ru.md) |
-| XGIMI Play 6 | G0058 | Установка с компьютера | [инструкция](play6/ru.md) |
-| XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI MIRA 4K | G0109 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI MIRA 4K Pro | G0110 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS 20 | G0087 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Plus | G0063 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Plus Highlight | G0079 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Plus New | G0086 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Pro | G0088 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Pro Master | G0077 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Pro Max Highlight | G0089 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Ultra | G0067 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS 20 Ultra Master | G0078 | только Lumen OS Live, бета | [инструкция](z9x/ru.md) |
-| XGIMI RS30 Pro | G0125 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS30 Pro Flagship | G0171 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS30 Pro Max | G0124 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS30 Ultra | G0114 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS30 Ultra Highlight | G0170 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS30 Ultra Max | G0115 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
-| XGIMI RS30 Ultra Max Flagship | G0155 | только Lumen OS Live, бета | [инструкция](x50/ru.md) |
+| XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](hidl/ru.md) |
+| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](aidl/ru.md) |
+| XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](aidl/ru.md) |
+| XGIMI TITAN Noir | H0061 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI Play 6 | G0058 | Установка с компьютера | [инструкция](computer-install/ru.md) |
+| XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI MIRA 4K | G0109 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI MIRA 4K Pro | G0110 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS 20 | G0087 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Plus | G0063 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Plus Highlight | G0079 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Plus New | G0086 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Pro | G0088 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Pro Master | G0077 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Pro Max Highlight | G0089 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Ultra | G0067 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS 20 Ultra Master | G0078 | только Lumen OS Live, бета | [инструкция](hidl/ru.md) |
+| XGIMI RS30 Pro | G0125 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Pro Flagship | G0171 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Pro Max | G0124 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra | G0114 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Flagship | G0169 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Highlight | G0170 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Max | G0115 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Max Flagship | G0155 | только Lumen OS Live, бета | [инструкция](mt9681-aidl/ru.md) |
 <!-- models:end -->
 
 Код модели и прошивку XGIMI вашего проектора Lumen OS Live показывает вверху своего экрана, а справа в карточке
@@ -57,7 +58,7 @@ USB не нужны. Скачайте из [последнего выпуска 
 
 ## Play 6
 
-Только Play 6 ставится с компьютера, см. [страницу Play 6](play6/ru.md). Все остальные проекторы
+Только Play 6 ставится с компьютера, см. [страницу Play 6](computer-install/ru.md). Все остальные проекторы
 ставятся только с самого проектора, как описано выше.
 
 <a name="new-model"></a>
@@ -82,7 +83,7 @@ Lumen OS Live скажет об этом. Если модель известна
 ## Сервисы Google
 
 Lumen OS ставится без Google. При установке с проектора выберите **Да** в строке «Сервисы Google». На Play 6
-установщик добавляет их из вашего скачанного файла, см. [«Сервисы Google»](play6/ru.md#play6-google).
+установщик добавляет их из вашего скачанного файла, см. [«Сервисы Google»](computer-install/ru.md#google).
 Chromecast built-in не работает ни с Google, ни без него: Google даёт его только моделям, которые сам
 сертифицировал. AirPlay и DLNA работают.
 
@@ -92,15 +93,15 @@ Chromecast built-in не работает ни с Google, ни без него: 
 
 Lumen OS обновляется сама через интернет: Настройки > Настройки устройства > Об устройстве > Обновление Lumen
 OS. Приложения, настройки и файлы сохраняются. Play 6 пока не обновляется по Wi-Fi, см.
-[«Обновления»](play6/ru.md#updates) на его странице.
+[«Обновления»](computer-install/ru.md#updates) на его странице.
 
 <a name="problems"></a><a name="rescue"></a><a name="vbmeta"></a>
 
 ## Если что-то пошло не так
 
 - В Lumen OS Live перезапустите проектор. Он вернётся к системе XGIMI.
-- Что делать в каждом случае, написано на странице вашего проектора: [Z9X](z9x/ru.md#problems),
-  [Z9X HB](hb/ru.md#problems), [X50, RS30 и TITAN](x50/ru.md#problems), [Play 6](play6/ru.md#play6-problems).
+- Что делать в каждом случае, написано на странице вашего проектора: [Z9X](hidl/ru.md#problems),
+  [Z9X HB](aidl/ru.md#problems), [X50, RS30 и TITAN](mt9681-aidl/ru.md#problems), [Play 6](computer-install/ru.md#problems).
 - Спрашивайте в Telegram-канале [@projector_lumenos](https://t.me/projector_lumenos) или в
   [issues на GitHub](https://github.com/Project-Lumen-OS/lumen-os/issues). Напишите модель, прошивку XGIMI,
   версию Lumen OS и что вы делали. Что нам прислать, Lumen OS Live показывает в «О программе», «Подробности
@@ -114,8 +115,8 @@ OS. Приложения, настройки и файлы сохраняютс�
 - После установки систему XGIMI возвращает флешка восстановления XGIMI с официальным файлом XGIMI для вашей
   модели. Она стирает всё на проекторе. Имя файла для флешки Lumen OS показывает в Настройки > Настройки
   устройства > Об устройстве > Возврат к системе XGIMI.
-- Файлы и шаги: [Z9X](z9x/ru.md#stock), [Z9X HB](hb/ru.md#stock),
-  [X50 Ultra и X50 Ultra Max](x50/ru.md#stock), [Play 6](play6/ru.md#play6-stock).
+- Файлы и шаги: [Z9X](hidl/ru.md#stock), [Z9X HB](aidl/ru.md#stock),
+  [X50 Ultra и X50 Ultra Max](mt9681-aidl/ru.md#stock), [Play 6](computer-install/ru.md#stock).
 
 Lumen OS делается независимо. XGIMI, Google и LineageOS к ней отношения не имеют. Вы ставите её на свой страх и
 риск.

@@ -30,6 +30,23 @@ public final class TreeModulesTest {
         return out;
     }
 
+    /**
+     * The string names a module's APK holds in one values folder: its own res, and the res of every Lumen module its
+     * recipe layers in (app.layers `module NAME` = apps/core/NAME; lumen-hdmi-report brings its texts that way).
+     */
+    static List<String> names(File m, String values) throws Exception {
+        List<String> out = new ArrayList<>(names(new File(m, "res/" + values + "/strings.xml")));
+        File layers = new File(m, "app.layers");
+        if (!layers.isFile()) return out;
+        for (String line : read(layers).split("\n")) {
+            String[] f = line.trim().split("\\s+");
+            if (f.length < 2 || !f[0].equals("module")) continue;
+            File[] xs = new File(root(), "apps/core/" + f[1] + "/res/" + values).listFiles((d, n) -> n.endsWith(".xml"));
+            if (xs != null) for (File x : xs) out.addAll(names(x));
+        }
+        return out;
+    }
+
     @Test
     public void everyModuleIsWhole() throws Exception {
         File[] mods = new File(root(), "apps/modules").listFiles(File::isDirectory);
@@ -54,8 +71,8 @@ public final class TreeModulesTest {
                 assertThat(manifest).contains("android:name=\"" + CoreProtocol.PERMISSION + "\"");
                 continue;
             }
-            List<String> en = names(new File(m, "res/values/strings.xml"));
-            List<String> ru = names(new File(m, "res/values-ru/strings.xml"));
+            List<String> en = names(m, "values");
+            List<String> ru = names(m, "values-ru");
             assertThat(manifest).contains("android:name=\"" + CoreProtocol.PERMISSION + "\"");
             for (ModuleRows.Row row : r.rows()) {
                 assertThat(en).contains(row.title);

@@ -36,6 +36,7 @@ public final class LumenDynamicLightService extends ModuleService {
     private DynamicLight.Tuning tuning;
     private java.util.Timer dble;
     private CoreDynamicLight.DbleHold hold;
+    private volatile CoreDynamicLight.Light light;
 
     @Override protected String tag() { return TAG; }
 
@@ -46,7 +47,8 @@ public final class LumenDynamicLightService extends ModuleService {
         DynamicLight rule = new DynamicLight(tuning, null);
         DynamicLight.Preset p = CoreDynamicLight.preset(link, tuning, ROW);
         if (p != null) rule.preset(p);
-        run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, tuning), new CoreDynamicLight.Light(link),
+        light = new CoreDynamicLight.Light(link);
+        run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, tuning), light,
                 new CoreDynamicLight.Journal(), new BlackFrameRun.Clock() {
                     @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
 
@@ -83,6 +85,14 @@ public final class LumenDynamicLightService extends ModuleService {
             r.stop(true);                                      // the rule anew from the user's light
             r.start();
         }
+    }
+
+    /** The picture HUD's field: the dim the rule holds (DL 420/1000), DL USER, DL PAUSE (HDR, 3D, game, a DBLE on). */
+    @Override protected String[] hudFields() {
+        DynamicLightRun r = run;
+        CoreDynamicLight.Light l = light;
+        if (r == null || l == null || !r.running()) return null;
+        return new String[] {"dl=" + (r.active() ? l.hud() : "DL PAUSE")};
     }
 
     @Override protected void end() {

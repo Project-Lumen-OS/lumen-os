@@ -26,7 +26,7 @@
 #                     a reader-less fifo. It never reads; lumen_nui_fifo drains what queued meanwhile.
 # Nothing is drawn: the Projector app shows its own mask on focusEvent 500 and hides it on 601.
 # That holds only on the models listed below (Z9X G0082, Z9X HB G0130 / G0118 / G0148, Play 6 G0058, and since
-# 2026-12-07 every RS30 (G0155 / G0170 / G0171 / G0169, the old line G0114 / G0115 / G0124 / G0125: the vendor's multi-point
+# 2026-12-07 every RS30 (G0155 / G0170 / G0168 / G0171 / G0169, the old line G0114 / G0115 / G0124 / G0125: the vendor's multi-point
 # ToF, HumanDetect SOURCE_MODE 4), whose card LumenEyeGuard draws in the system language: this script sets
 # sys.lumen.eyecard 1 on the vendor's multi-ToF card command and 0 when the vendor takes it down). On any other
 # model (the X50 family draws its mask with the stock nativeui) the fifos are still held and drained, so the vendor
@@ -41,7 +41,7 @@ F=$D/nuififo
 R=$D/retnuififo
 umask 077
 case $(getprop ro.boot.xgimi.modelname) in
-  G0082|G0130|G0118|G0148|G0058|G0155|G0170|G0171|G0169|G0114|G0115|G0124|G0125) OWN=1 ;;
+  G0082|G0130|G0118|G0148|G0058|G0155|G0170|G0168|G0171|G0169|G0114|G0115|G0124|G0125) OWN=1 ;;
   *) OWN=0 ;;
 esac
 

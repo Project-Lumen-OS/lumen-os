@@ -11,7 +11,7 @@ import java.util.List;
  * rule for every family with a frame source and a light ({@link DynamicLightRun}); off (the default) = stock.
  *
  * <p>Levels here are per mille of the user's own light (1000 = the light he set). The family turns them into its light
- * scale and never goes under its floor ({@link Tuning#floor}, data; ebl-1207 EVIDENCE_RU: the stock dynamic black of the
+ * scale and never goes under its floor ({@link Tuning#floor}, data; the working notes: the stock dynamic black of the
  * MT9681 lines itself drives the lasers to 5 % of the light, so the floor is the unit's calibrated lowest step).
  *
  * <p>The steps: (1) the curve of the chosen {@link Preset} maps the scene to a level (the mean luma against the knee,
@@ -50,10 +50,10 @@ public final class DynamicLight {
             this.guard = Math.max(0, Math.min(FULL, guard));
         }
 
-        public static final Preset SUBTLE = new Preset("subtle", 550, 450, 60, 950);
-        public static final Preset BALANCED = new Preset("balanced", 300, 400, 80, 850);
-        public static final Preset AGGRESSIVE = new Preset("aggressive", 120, 350, 100, 750);
-        public static final Preset DEEP = new Preset("deep", 0, 300, 120, 650);
+        public static final Preset SUBTLE = new Preset("subtle", 450, 450, 80, 800);
+        public static final Preset BALANCED = new Preset("balanced", 200, 450, 100, 600);
+        public static final Preset AGGRESSIVE = new Preset("aggressive", 80, 400, 120, 450);
+        public static final Preset DEEP = new Preset("deep", 0, 350, 140, 350);
     }
 
     /**

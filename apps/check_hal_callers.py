@@ -10,7 +10,7 @@ comment block until a caller (and, where its arguments are UNVERIFIED, a device 
 A client of the shared gmpf call layer (it extends GmpfBase / Gmpf2Base, vendors/xgimi/modules/lumen-gmpf) is checked
 together with its shared body and GmpfCaller (taken from the app tree, else from vendors/xgimi/modules/lumen-gmpf/src):
 its transactions are wire.<call>(...) / hidl.send(...), each naming an operation as key(OP) (resolved through
-the device code table the client's constructor passes, e.g. Z9xCodes.GMPF) or a device code directly. A method
+the device code table the client's constructor passes, e.g. OpCodes.GMPF) or a device code directly. A method
 of that group transacts when it has such a call and names an operation that is a row of the device table, or a
 device code; an operation without a row is not on that projector (it throws, nothing is sent).
 
@@ -68,7 +68,7 @@ EXCEPTIONS = {
 # zoomReset, GmpfClient.zoomHome, Lumen OS 1.0.4), the limit count read (mode 12, steps 10: stock
 # ZoomStateView.getLimitStep, GmpfClient.getZoomLimitTotal, Lumen OS 1.0.8 zoom audit F1) and the two ratio reads of
 # the stock dial (modes 11 and 13, steps 10: ZoomStateView.getEndRation / getLimitEndRation on every open of the stock
-# zoom screen, GmpfClient.getZoomEndRatio / getZoomLimitRatio, z9x-zoom-shift-1129); every other mode stays a large /
+# zoom screen, GmpfClient.getZoomEndRatio / getZoomLimitRatio); every other mode stays a large /
 # factory move
 # 241 goToSleep: only (0, 0), stock PowerManagerService.xgimiPrepareSleep's vendor step once per STR sleep
 # (GmpfBase.strPrepareSleep, power/VendorSleep; GitHub issue 5: without it the vendor keeps gmpf_wake_lock after the
@@ -143,7 +143,7 @@ def shared_file(root, hal_dir, rel):
 
 
 def code_table(hal_dir, client_src):
-    """{OP: code expression} of the device table the client's constructor names (Z9xCodes.GMPF), {} if none."""
+    """{OP: code expression} of the device table the client's constructor names (OpCodes.GMPF), {} if none."""
     m = TABLE_REF.search(client_src)
     if not m:
         return {}

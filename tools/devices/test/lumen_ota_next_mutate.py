@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Mutants of 'lumen_ota.sh next' (Lumen OS Live's "Restart and reinstall with VERSION", live-next-1213): every one
+"""Mutants of 'lumen_ota.sh next' (Lumen OS Live's "Restart and reinstall with VERSION"): every one
 must turn tools/devices/test/lumen_ota_test.sh red (its cases live_next*, live_next_not_live). Each mutant runs on a
 scratch copy of release/ota/image (LUMEN_OTA_IMG), never the tree, with one shell (sh).
 

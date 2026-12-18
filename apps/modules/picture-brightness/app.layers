@@ -1,0 +1,10 @@
+# Recipe of the Lumen Store module Brightness meter (apps/modules/picture-brightness):
+# the frame's histogram on a log nits axis with the dynamic black's clip point, the frame's maximum, the signal, the
+# laser level and the dynamic black state as a card of Lumen Core's overlay host, from Core's analysis feed and reads
+# (Core API level 9). The scope math and the card are lumen-scopes (shared with Waveform and Vectorscope); the protocol names
+# come from lumen-module-api. Free, public source; signed by the Lumen module key.
+app       LumenModulePictureBrightness
+module    lumen-module-api
+module    lumen-scopes
+top       apps/modules/picture-brightness
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

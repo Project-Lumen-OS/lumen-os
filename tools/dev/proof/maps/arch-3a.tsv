@@ -1,4 +1,4 @@
-# arch-3a-1202 (architecture cleanup 3a, one framework RRO): the moves of the step, OLD<TAB>NEW
+# an earlier change (architecture cleanup 3a, one framework RRO): the moves of the step, OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). The four framework RRO folders are one shared folder apps/overlays/framework (the
 # power menu, the power off screen, the shared key routing: one file each, not a copy per app) and each model's data
 # devices/<model or family>/overlays/framework (manifest, config.xml, lumen_cec.xml; the X50 family's own key routing).

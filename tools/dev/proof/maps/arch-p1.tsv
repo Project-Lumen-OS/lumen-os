@@ -1,6 +1,6 @@
-# arch-p1-1202 (architecture cleanup phase 1): the moves of the step, OLD<TAB>NEW (tools/dev/proof/rename_paths.py).
+# an earlier change (architecture cleanup phase 1): the moves of the step, OLD<TAB>NEW (tools/dev/proof/rename_paths.py).
 # Removed files (no successor, or the successor named in the commit that removed them): git diff --diff-filter=D
-# --name-only BASE arch-p1-1202. Not a move: the HB stock-fact keys of devices/goat_elegant/device.conf (family,
+# --name-only BASE an earlier change. Not a move: the HB stock-fact keys of devices/goat_elegant/device.conf (family,
 # platform, hardware, abi, base_product, vendor_sdk, vendor_firmware, hal_transport, image_fs, slots,
 # fastboot_product) now live once in devices/_family/hb/hb.device.conf; devices/g0148 and devices/g0118 are new model
 # folders (model.conf). A branch that edits one of those keys edits the line file.

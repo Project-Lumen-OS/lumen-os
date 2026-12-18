@@ -14,8 +14,9 @@ import android.util.Log;
 import org.json.JSONException;
 
 /**
- * A check every 6 hours (any network), plus one 10 minutes after boot. Never installs: in "Download
- * automatically" mode it only downloads and then asks (decision 2026-10-06). Every check reads the
+ * A check every 6 hours (any network), plus one 10 minutes after boot. Never installs itself: Download
+ * automatically and Install automatically download, Install automatically then leaves the install to the idle
+ * window (IdleInstall, its job IdleInstall.JOB here); Notify only tells (AutoMode, 2026-12-16). Every check reads the
  * manifests fresh and moves the offer to the newest build (Newest), also before a paused download is resumed.
  * JOB_GATE (no network, any update mode): the boot gate's verdict a few minutes after an update's
  * first boot (BootReceiver.gateVerdict), asked again while the gate has not decided.
@@ -90,6 +91,18 @@ public final class CheckJob extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
+        if (params.getJobId() == IdleInstall.JOB) {   // Install automatically, in the idle window
+            new Thread(() -> {
+                boolean again = false;
+                try {
+                    again = !IdleInstall.run(this);
+                } catch (Throwable t) {
+                    Log.w(Ota.TAG, "idle install job", t);
+                }
+                jobFinished(params, again);
+            }, "update-idle-install").start();
+            return true;
+        }
         if (params.getJobId() == JOB_STATS) {
             Stats.maybeSend(this);   // own thread
             return false;
@@ -113,7 +126,7 @@ public final class CheckJob extends JobService {
             return false;
         }
         Store st = Store.get(this);
-        if (st.autoMode() == Store.AUTO_OFF) return false;
+        if (!AutoMode.checks(st.autoMode())) return false;
         new Thread(() -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             try {
@@ -130,7 +143,9 @@ public final class CheckJob extends JobService {
         // the check first, also for a paused download: a newer build replaces it before anything is resumed
         CheckResult r = Checker.check(this);
         UpdateState s = st.state();
-        if (st.autoMode() == Store.AUTO_DOWNLOAD && (s == UpdateState.AVAILABLE || s == UpdateState.PAUSED)) {
+        int mode = st.autoMode();
+        if (AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart)) IdleInstall.schedule(this);
+        if (AutoMode.downloads(mode) && (s == UpdateState.AVAILABLE || s == UpdateState.PAUSED)) {
             UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false);   // the newest offer, or the paused one resumed
         } else if (r.outcome == CheckOutcome.OFFER && s != UpdateState.DOWNLOADING) {
             UpdateService.notifyResult(this, getString(R.string.avail_title, r.manifest.version),

@@ -19,11 +19,11 @@ import java.util.Map;
  * <pre>
  *   default  SETTING  VALUE          the stock value of an HdmiCecConfig setting
  *   device   DEVICE  SETTING  VALUE  the stock value on one device where it differs
- *   owner    SETTING  VALUE          the owner's value on every image where it differs from stock
+ *   owner    SETTING  VALUE          the maintainer's value on every image where it differs from stock
  *   reset    DEVICE  SETTING         put the stock value back once on that device (the all-on step runs after it)
- *   stock_again  SETTING  0|1        1: the owner's value of SETTING goes back to stock: the image ships the stock
+ *   stock_again  SETTING  0|1        1: the maintainer's value of SETTING goes back to stock: the image ships the stock
  *                                    value, the all-on step leaves its row alone, and a unit whose user never switched
- *                                    that row gets the stock value once ({@link #stockAgainOnce}); 0: the owner's value
+ *                                    that row gets the stock value once ({@link #stockAgainOnce}); 0: the maintainer's value
  * </pre>
  * The decision 2026-11-26: every HDMI-CEC switch ON on every family; units of an older table get them ON once
  * ({@link #allOnOnce}), after that a user's choice is never touched again.
@@ -132,13 +132,13 @@ public final class CecDefaults {
         return v != null ? v : defaults.get(s);
     }
 
-    /** The value the image of a device ships: the owner's line, else the stock one. */
+    /** The value the image of a device ships: the maintainer's line, else the stock one. */
     public String value(String device, CecSetting s) {
         String v = stockAgain(s) ? null : owner.get(s);
         return v != null ? v : stock(device, s);
     }
 
-    /** The owner's value of s goes back to stock (a stock_again line with 1). */
+    /** The maintainer's value of s goes back to stock (a stock_again line with 1). */
     public boolean stockAgain(CecSetting s) {
         return Boolean.TRUE.equals(stockAgain.get(s));
     }
@@ -285,7 +285,7 @@ public final class CecDefaults {
             } else if (now) {
                 log.add(r + ": already on");
             } else if (u.set(r, true)) {
-                log.add(r + ": 0 -> 1 (owner default, once)");
+                log.add(r + ": 0 -> 1 (default, once)");
                 changed = true;
             } else {
                 log.add(r + ": refused, again at the next start");

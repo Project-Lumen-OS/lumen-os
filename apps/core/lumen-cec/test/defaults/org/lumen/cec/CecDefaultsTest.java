@@ -214,7 +214,7 @@ public final class CecDefaultsTest {
     /** R3: tv_send_standby_on_sleep back to stock behind ONE table line, on in the shipped table (2026-11-27). */
     private static void stockAgain(CecDefaults real) {
         CecSetting standby = CecSetting.TV_SEND_STANDBY_ON_SLEEP;
-        C.ok("shipped table: send standby back to stock 0 (stock_again 1, owner 2026-11-27)", real.stockAgain(standby)
+        C.ok("shipped table: send standby back to stock 0 (stock_again 1, 2026-11-27)", real.stockAgain(standby)
                 && "0".equals(real.value("goat_elegant", standby)) && "0".equals(real.value("horse_popular", standby))
                 && "0".equals(real.value("g0111", standby)) && !real.allOn().contains(CecRow.SEND_STANDBY)
                 && "1".equals(real.value("goat_elegant", CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY)));
@@ -224,9 +224,9 @@ public final class CecDefaultsTest {
         C.ok("parse: stock_again of a setting the page never writes is refused", refused(owner + "owner power_control_mode none\nstock_again power_control_mode 1\n"));
         CecDefaults off = CecDefaults.parse(owner + "stock_again tv_send_standby_on_sleep 0\n");
         CecDefaults on = CecDefaults.parse(owner + "stock_again tv_send_standby_on_sleep 1\n");
-        C.eq("flag 0: the image ships the owner's 1", "1", off.value("goat_elegant", standby));
+        C.eq("flag 0: the image ships the maintainer's 1", "1", off.value("goat_elegant", standby));
         C.eq("flag 1: the image ships stock 0", "0", on.value("goat_elegant", standby));
-        C.eq("flag 1: the wake stays the owner's", "1", on.value("goat_elegant", CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY));
+        C.eq("flag 1: the wake stays the maintainer's", "1", on.value("goat_elegant", CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY));
         C.ok("flag 1: the all-on step leaves SEND_STANDBY alone", !on.allOn().contains(CecRow.SEND_STANDBY)
                 && on.allOn().size() == CecDefaults.ALL_ON.size() - 1 && off.allOn().equals(CecDefaults.ALL_ON));
         Fake u = new Fake();

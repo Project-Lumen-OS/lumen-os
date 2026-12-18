@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">%1$s envoyés sur %2$s</string>
     <string name="lumen_report_code">Code du rapport</string>
     <string name="lumen_report_inc_starts">Journaux des 5 derniers démarrages. Un rapport fait au plus 25 Mo environ.</string>
+    <string name="lumen_report_err_no_contact">« Aucun contact avec les serveurs Lumen » est activé : rien n’est envoyé à nos serveurs. Désactivez-le dans les paramètres pour envoyer le rapport.</string>
 </resources>

@@ -1,15 +1,18 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# publish.sh CODENAME VERSION KIT [--dry-run] (the build host, builder-ryzen; the token comes from the Mac in process
-#   memory only: gh auth token | ssh xgimi-ryzen 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh g0111 1.0.10-beta13 <kit>')
+# publish.sh CODENAME VERSION KIT [--dry-run] (the build host, build-host; the token comes from the Mac in process
+#   memory only: gh auth token | ssh build-host 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh g0111 1.0.10-beta13 <kit>')
 # One model's beta, whatever the model: KIT holds the release files named by tools/release/model.py ASSETS (images may
 # be hard links into the build output) and, for a model with updates, KIT/channel/ with the two signed channel
 # manifests and KIT/notes.md. Steps, each resumable (a rerun keeps what is already uploaded with the right size):
-#   1. preflight: tools/release/verify.sh on KIT, the release marked Latest noted (whichever it is: no model's
+#   1. preflight: the source gate (source_gate.sh: the image names its public commit P, P is on the public main, nothing
+#      held back), tools/release/verify.sh on KIT, the release marked Latest noted (whichever it is: no model's
 #      release is pinned as Latest, nothing new reads the flag), the tag is free or our own pre-release, the live
 #      channel files saved in KIT/live_before, no channel file of KIT goes below its live version_code
-#      (channel_guard.py, again right before the channel upload), none of them the model's stable channel
-#   2. pre-release TAG (target main, make_latest=false, never draft, body notes.md), upload every asset
+#      (channel_guard.py, again right before the channel upload), none of them the model's stable channel, and
+#      Lumen Store serves the apps the image left out for the model (store_gate.py, devices/_image/bare_apps.tsv)
+#   2. pre-release TAG on the commit P (never main: the tag is the source the image was built from), make_latest=false,
+#      never draft, body notes.md; upload every asset and BUILD_INFO.txt (the public keys of the build's record)
 #   3. download back every asset from the plain public URL, sha256 equal, verify.sh on the downloads
 #   4. a model with updates: its beta channel files to MANIFEST_TAG, public bytes equal, signatures
 #   5. Latest unchanged; PUBLISHED <url> and VERIFY_GREEN
@@ -49,11 +52,22 @@ if [ $MODE = dry ] && [ "$st" != none ]; then
   log "$TAG is live ($st): the dry run checks the published files"
 else
   for a in $ASSETS; do [ -f "$K/$a" ] || die "no $K/$a"; done
+  g=$(bash "$H/source_gate.sh" "$K" 2>&1); echo "$g" >> "$R"
+  case $g in *SOURCE_GATE_OK*) SRC=${g##*SOURCE_GATE_OK }; log "ok source: the image names the public commit $SRC" ;;
+    *) die "source gate: $(echo "$g" | tail -1)" ;; esac
   bash "$H/verify.sh" "$C" "$V" "$K" >> "$R" 2>&1 || die "verify.sh on the kit (see $R)"
   log "ok kit: $(tail -1 "$R")"
 fi
 LATEST=$(latest) || die "the release marked Latest cannot be read"
 log "ok Latest is $LATEST (left as it is)"
+# a bare image (devices/_image/bare_apps.tsv: the apps that left the images) goes out only while Lumen Store serves
+# those apps for the model: store/v3 for the units that carry them in /system, store/v4 for the bare image's Store
+if [ $MODE = dry ] && [ "$st" != none ]; then
+  log "note: $TAG is live: the store gate is not asked again"
+else
+  python3 -B "$H/store_gate.py" "$C" >> "$R" 2>&1 || die "store_gate: Lumen Store does not serve the apps the image left out (see $R)"
+  log "ok $(grep STORE_GATE_OK "$R" | tail -1)"
+fi
 if [ "$KIND" = ota ]; then
   case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*) die "the kit's channels hold the stable channel $STABLE_CHANNEL: only kt promote writes it" ;; esac
   mkdir -p "$K/live_before"
@@ -77,9 +91,18 @@ if [ $MODE = real ]; then
   [ -f "$K/notes.md" ] || die "no notes.md"
   log "== release $TAG"
   if [ "$st" = none ]; then
-    gh api -X POST "repos/$REPO/releases" -f tag_name="$TAG" -f target_commitish=main -f name="$TITLE" \
+    gh api -X POST "repos/$REPO/releases" -f tag_name="$TAG" -f target_commitish="$SRC" -f name="$TITLE" \
       -F body=@"$K/notes.md" -F draft=false -F prerelease=true -f make_latest=false > "$K/created.json" 2>> "$R" || die "create $TAG"
   fi
+  # the tag is the source commit (a rerun on a release made before: its tag must already be on it)
+  tc=$(api "git/ref/tags/$TAG" 2> /dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["object"]["sha"])' 2> /dev/null)
+  [ "$tc" = "$SRC" ] || die "the tag $TAG is on ${tc:-nothing}, not on the source commit $SRC"
+  log "ok $TAG is on the source commit $SRC"
+  mkdir -p "$K/pub"; cp "$K/BUILD_INFO.public.txt" "$K/pub/BUILD_INFO.txt"
+  asset_ok "$TAG" BUILD_INFO.txt "$K/pub/BUILD_INFO.txt" || gh release upload "$TAG" "$K/pub/BUILD_INFO.txt" --repo "$REPO" \
+    --clobber >> "$R" 2>&1 || die "upload $TAG/BUILD_INFO.txt"
+  asset_ok "$TAG" BUILD_INFO.txt "$K/pub/BUILD_INFO.txt" || die "upload $TAG/BUILD_INFO.txt"
+  log "ok uploaded $TAG/BUILD_INFO.txt (source_commit $SRC)"
   for a in $ASSETS; do
     asset_ok "$TAG" "$a" "$K/$a" && { log "ok $TAG/$a already there"; continue; }
     ok=0; for i in 1 2 3 4; do gh release upload "$TAG" "$K/$a" --repo "$REPO" --clobber >> "$R" 2>&1 && asset_ok "$TAG" "$a" "$K/$a" && ok=1 && break; sleep 20; done

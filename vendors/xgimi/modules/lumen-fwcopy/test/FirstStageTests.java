@@ -49,19 +49,23 @@ final class FirstStageTests {
     }
 
     static void data() {
-        t("first stage data: the HB, Z9X and X50 rows list it with the writers read (d57af229, 303152c9), the RS30 and Play 6 none", () -> {
+        t("first stage data: the HB, Z9X, X50, RS30 and HIDL rows list it with the writers read (d57af229, 303152c9, 288c51e8), MIRA/AURA and Play 6 none", () -> {
             eq(FwModel.HB.postWrites, Collections.singletonList(PostWrite.HB_FIRST_STAGE), "HB");
             eq(FwModel.Z9X.postWrites, Collections.singletonList(PostWrite.MT5877_FIRST_STAGE), "Z9X");
             eq(FwModel.X50.postWrites, Collections.singletonList(PostWrite.MT5877_FIRST_STAGE), "X50 family");
-            check(FwModel.RS30.postWrites.isEmpty() && FwModel.PLAY6.postWrites.isEmpty(), "RS30 (no install) and Play 6 (no A/B): none");
+            eq(FwModel.MT5877_HIDL.postWrites, Collections.singletonList(PostWrite.MT5877_FIRST_STAGE), "RS 20 line and T10 (writer 303152c9)");
+            eq(FwModel.of("G0155").postWrites, Collections.singletonList(PostWrite.MT5877_ARM32_FIRST_STAGE), "RS30 lines (writer 288c51e8)");
+            check(FwModel.MT5877_ARM32_LIVE_ONLY.postWrites.isEmpty() && FwModel.PLAY6.postWrites.isEmpty(), "MIRA/AURA (no install) and Play 6 (no A/B): none");
             eq(PostWrite.HB_FIRST_STAGE.writerSha, "[d57af229c8a351b9f1613a5de5d6fdf64e266e75f56564908c859a74d67ed8ea]", "HB writer");
             eq(PostWrite.MT5877_FIRST_STAGE.writerSha, "[303152c9c20eedfbe65a6b5f93c2cc48ac382c0fd0aa75632e4efec6cdc6181c]", "mt5877 writer");
-            for (PostWrite w : new PostWrite[] {PostWrite.HB_FIRST_STAGE, PostWrite.MT5877_FIRST_STAGE}) {
+            eq(PostWrite.MT5877_ARM32_FIRST_STAGE.writerSha, "[288c51e8c784520a41c14c9c650b8d67da8672535541c7c2f1a5cf05ff6a2ced]", "mt5877 32-bit writer");
+            for (PostWrite w : new PostWrite[] {PostWrite.HB_FIRST_STAGE, PostWrite.MT5877_FIRST_STAGE, PostWrite.MT5877_ARM32_FIRST_STAGE}) {
                 eq(w.name + " " + w.file + " " + w.writer, "rom_emmc_boot /vendor/bin/rom_emmc_boot.bin /vendor/bin/postinst_mtk", "names");
                 eq(w.node("_a") + " " + w.node("_b") + " " + w.enable("_a") + " " + w.enable("_b") + " " + w.disk(), "mmcblk0boot0 mmcblk0boot1 1 2 mmcblk0", "areas");
             }
             eq(ranges(PostWrite.HB_FIRST_STAGE), "46000-46300 6cc00-6d000", "HB ranges (the DRAM table and the blob of the dumps)");
             eq(ranges(PostWrite.MT5877_FIRST_STAGE), "66c00-67000 9a400-9a800", "mt5877 ranges");
+            eq(ranges(PostWrite.MT5877_ARM32_FIRST_STAGE), "66c00-67000 9a400-9a800", "mt5877 ranges of the 32-bit writer (G0170, G0155 dumps)");
             check(PostWrite.HB_FIRST_STAGE.deviceWritten(0x46004) && PostWrite.HB_FIRST_STAGE.deviceWritten(0x6cfff) && !PostWrite.HB_FIRST_STAGE.deviceWritten(0x46300)
                     && !PostWrite.HB_FIRST_STAGE.deviceWritten(0x45fff), "range edges");
         });

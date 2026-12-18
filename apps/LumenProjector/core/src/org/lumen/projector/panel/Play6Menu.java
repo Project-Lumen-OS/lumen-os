@@ -19,7 +19,7 @@ import org.lumen.projector.ui.Panel;
 import java.util.Locale;
 
 /**
- * Play 6 (dragon_healthy): the owner of the shared projector menu (apps/core/lumen-menu sections
+ * Play 6 (dragon_healthy): the owner of the shared projector menu (apps/core/lumen-menu, the design notes sections
  * 8 and 10). One MenuController (quick panel D) with the Play 6 adapter (Play6Features) and pages (Play6MenuPages); no
  * game menu (the stock Play 6 has none: menu.json game_menu off, gear long = the fallback, Android TV settings).
  *

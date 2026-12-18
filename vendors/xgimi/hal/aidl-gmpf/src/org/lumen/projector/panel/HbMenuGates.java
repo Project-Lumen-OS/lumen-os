@@ -16,20 +16,22 @@ import java.util.function.Predicate;
  * Z9X HB (goat_elegant): the plain-Java half of the HB adapter of the shared menu (apps/core/lumen-menu
  * section 4), host tested by test/menu/run.sh. No Android class, no HAL call.
  *
- * (1) GATES: every feature id of devices/goat_elegant/menu.json and the HbFeatures switch that must be ON for it on THIS
- * unit (null = no switch: the stock HB has it on every model code). HbMenuFeatures.implemented() is this table read
- * against HbFeatures at run time, so one profile serves the dapengse and dapengfhm trees: dapengfhm (and an unknown model, and a model whose
- * feature.xml cannot be read) loses boost and picture.color_temp (HbFeatures.modelOff), a feature.xml key that says
+ * (1) GATES: every feature id of devices/goat_elegant/menu.json and the AidlFeatures switch that must be ON for it on THIS
+ * unit (null = no switch: the stock HB has it on every model code). AidlMenuFeatures.implemented() is this table read
+ * against AidlFeatures at run time, so one profile serves the dapengse and dapengfhm trees: dapengfhm (and an unknown model, and a model whose
+ * feature.xml cannot be read) loses boost and picture.color_temp (AidlFeatures.modelOff), a feature.xml key that says
  * off removes its rows. Lumen rule: hide, never a disabled row.
  *
- * (2) the option tokens of the profile and the HB wire value of each (stock dapengse tree order, the values the HB
- * vendor takes, GmpfClient enums): the menu only ever sees the tokens.
+ * (2) the option tokens of the profile and the HB wire value of each (the values the HB vendor takes, GmpfClient
+ * enums): the menu only ever sees the tokens. The picture mode, user mode base and colour temperature lists differ
+ * per stock tree: they are the model's data (PictureTables, devices/<code>/hal/picture_modes.tsv), the rest is
+ * the same on every model of the line.
  */
 public final class HbMenuGates {
     private HbMenuGates() {}
 
     /**
-     * {feature, HbFeatures.F name or null}. The order is the profile's; a row whose feature is in the profile's
+     * {feature, AidlFeatures.F name or null}. The order is the profile's; a row whose feature is in the profile's
      * "pending" list (picture.color_temp: the module has no labels for the HB tokens yet) is ready for the day it moves
      * into "features" and shows nothing meanwhile (the menu builds only profile features).
      */
@@ -86,16 +88,14 @@ public final class HbMenuGates {
             {FeatureId.SETTINGS_SLEEP_TIMER, null},
             {FeatureId.SETTINGS_LAUNCHER, null},
             {FeatureId.POWER_ON_AC, null},
-            {FeatureId.POWER_BOOT_SOURCE, null},
             {FeatureId.VOICE_LANGUAGE, null},
             {FeatureId.VOICE_SPEAK, null},
             {FeatureId.VOICE_KEY, null},
             {FeatureId.SETTINGS_UI_RESOLUTION, "UI_RESOLUTION"},
-            {FeatureId.SETTINGS_STATS, null},
             {FeatureId.SETTINGS_DIAGNOSTICS, null},
     };
 
-    /** Game menu items (profile game_menu.items) and their HbFeatures switch; sr and snd are not on the HB stock. */
+    /** Game menu items (profile game_menu.items) and their AidlFeatures switch; sr and snd are not on the HB stock. */
     static final String[][] GAME_GATES = {
             {"lat", "GAME_MODE"},
             {"vrr", "GAME_VRR"},
@@ -107,7 +107,7 @@ public final class HbMenuGates {
             {"fps", "GAME_FPS"},
     };
 
-    /** Feature ids the HB adapter implements right now: every GATES row whose switch is ON ({@code on} = HbFeatures.on). */
+    /** Feature ids the HB adapter implements right now: every GATES row whose switch is ON ({@code on} = AidlFeatures.on). */
     static Set<FeatureId> implemented(Predicate<String> on) {
         LinkedHashSet<FeatureId> out = new LinkedHashSet<>();
         for (Object[] g : GATES) if (g[1] == null || on.test((String) g[1])) out.add((FeatureId) g[0]);
@@ -129,6 +129,12 @@ public final class HbMenuGates {
         final FeatureId feature;
         final Map<String, Integer> wire;
 
+        /** A table of the model's data: its rows as PictureTables read them last. */
+        Table(FeatureId feature) {
+            this.feature = feature;
+            wire = PictureTables.view(feature);
+        }
+
         Table(FeatureId feature, Object... pairs) {
             this.feature = feature;
             LinkedHashMap<String, Integer> m = new LinkedHashMap<>();
@@ -149,13 +155,12 @@ public final class HbMenuGates {
         }
     }
 
-    /** TV 33 / 34 picture mode (PictureMode): stock image_mode_4_state order; no Office, no Dolby Vision. */
-    static final Table PICTURE_MODE = new Table(FeatureId.PICTURE_MODE,
-            "ai", 10, "standard", 1, "sport", 9, "color_accuracy", 29, "hdr_vivid", 26, "performance", 5);
-    /** TV 197 / 198 base of a user picture mode, the dapengse list (image_mode_custom_base_dapengse map 1 / 9 / 29). */
-    static final Table CUSTOM_BASE = new Table(FeatureId.PICTURE_CUSTOM_BASE, "standard", 1, "sport", 9, "color_accuracy", 29);
-    /** DISPLAY 4 / 5 lumens mode, the dapengse list (image_mode_4_color_temp_dapengse map 0 / 16). */
-    static final Table COLOR_TEMP = new Table(FeatureId.PICTURE_COLOR_TEMP, "standard", 0, "movie", 16);
+    /** TV 33 / 34 picture mode (PictureMode): the model's stock image_mode_4_state rows (PictureTables). */
+    static final Table PICTURE_MODE = new Table(FeatureId.PICTURE_MODE);
+    /** TV 197 / 198 base of a user picture mode: the model's image_mode_custom_base_* list (PictureTables). */
+    static final Table CUSTOM_BASE = new Table(FeatureId.PICTURE_CUSTOM_BASE);
+    /** DISPLAY 4 / 5 lumens mode: the model's image_mode_4_color_temp_* list (PictureTables). */
+    static final Table COLOR_TEMP = new Table(FeatureId.PICTURE_COLOR_TEMP);
     /** TV 31 / 32 MEMC. */
     static final Table MEMC = new Table(FeatureId.PICTURE_MEMC, "off", 0, "low", 1, "medium", 2, "high", 3);
     /** TV 35 / 36 aspect ratio of the quick menu (21:9 / 32:9 = 5 / 6 belong to the game menu only). */
@@ -205,7 +210,7 @@ public final class HbMenuGates {
 
     /**
      * The output row's options: the tokens of the rows the HB offers now (HbOutputOptions: connected outputs, the
-     * soundbar while known, Headphones, the stored choice), in that order, each once. 2026-11-14 (Slava): without them
+     * soundbar while known, Headphones, the stored choice), in that order, each once. 2026-11-14 (a tester): without them
      * the row listed every profile option, so it stepped onto Bluetooth with none connected, the HB refused it and the
      * row kept showing Bluetooth over the stored Headphones.
      */

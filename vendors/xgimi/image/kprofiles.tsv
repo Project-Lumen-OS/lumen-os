@@ -7,7 +7,7 @@
 # One built .ko per profile loads on every kernel row of its profile: the builds of a profile differ in git hash and
 # date, never in the exported symbols' CRCs, module_layout or struct module (offline proof per stock build: the boot
 # image of every official FULL package profiled, every built module checked against it before it is published).
-# A kernel that is not a row here loads nothing (Core answers no_profile). JMGO KD11CN has no row (owner's word first).
+# A kernel that is not a row here loads nothing (Core answers no_profile). JMGO KD11CN has no row (a decision first).
 # A new stock firmware with another kernel: profile its boot image, then a kernel row (a new profile only when its ABI
 # differs).
 
@@ -21,7 +21,11 @@ kernel	k192	Linux version 5.15.192-android14-11-g556dfa37d275-dirty (build-user@
 kernel	k192	Linux version 5.15.192-android14-11-g599750d3dcea-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 17:02:25 HKT 2026
 # X50 Ultra / Ultra Max v1.2.54 v1.2.64 v1.3.38, TITAN v1.2.54 v1.2.99 v1.3.38 v1.3.44
 kernel	k192	Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 CST 2026
-# MIRA / AURA v1.3.1
+# X50 Ultra / Ultra Max v1.2.66: another build of the same source and config (Module.symvers, IKCONFIG and the ramdisk
+# module byte-equal to v1.2.64's; the Image differs in its build-id note, the per-build signing certificate and the
+# time zone of its banner)
+kernel	k192	Linux version 5.15.192-android14-11-gc245c06d4331-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May 21 21:52:06 HKT 2026
+# MIRA / AURA v1.3.1 v1.4.3
 kernel	k192	Linux version 5.15.192-android14-11-gdf45e8a82082-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Mon May 25 14:53:49 CST 2026
 # RS30 G0155 v1.1.42, G0169 / G0171 v1.1.66 v1.1.78 v1.2.11
 kernel	k192	Linux version 5.15.192-android14-11-ge5fdb87d7fa5-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Tue Jun 16 15:08:50 CST 2026
@@ -31,6 +35,8 @@ profile	k167	arm64	1024	e86f8b4b
 hub	k167	1	lumen_port_k167.ko	ebae0a552244500a577bbb72545393a67b8ffa010600c0f2fb72fbe8d62f18ef
 # Z9X v6.15.19 v6.15.58 v6.15.62
 kernel	k167	Linux version 5.15.167-android14-11-g6af14f615a75-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Wed Aug 20 13:52:29 HKT 2025
+# T10 v1.6.3 (the Z9X build: IKCONFIG and Module.symvers byte for byte, its banner says CST where the Z9X's says HKT)
+kernel	k167	Linux version 5.15.167-android14-11-g6af14f615a75-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Wed Aug 20 13:52:29 CST 2025
 # RS 20 v1.6.50 v1.6.55
 kernel	k167	Linux version 5.15.167-android14-11-g98def842ce8c-dirty (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Wed Aug 20 19:25:40 HKT 2025
 # RS 20 v1.6.52

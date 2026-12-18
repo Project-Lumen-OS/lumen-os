@@ -1,6 +1,6 @@
 # Property edits of every RS 20 trial image (vendors/xgimi/lines/rs20/image/steps.tsv, build-logic/image/props.py;
 # format in its header). Base: the arm64 LineageOS base this tree builds (lineage/bases/arm64, pin base.sha256; its
-# build.prop stamps are eng.root.20261208.165621). One file for every model of the line: @NAME@, @TAGP@, @CODENAME@ and
+# build.prop stamps are eng.root.20261217.124938). One file for every model of the line: @NAME@, @TAGP@, @CODENAME@ and
 # @MODEL@ are the model's build.conf var.NAME, var.TAGP, codename and var.MODEL. Every build has its own identity:
 # Android re-runs the default permission grants and rescans packages only when the fingerprint differs from the one
 # stored in /data. The + rows are the Lumen rows the published Z9X 1.0.9 image brought along in its build.prop files
@@ -9,18 +9,16 @@
 [system]
 ro.product.system.model=@NAME@
 ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
-# Setup shows it; Lumen Setup is the only reader in the image
-+ro.lumen.version=@TAGP@-@V@
 # the remote's click curve and the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc)
 +ro.lumen.clickcurve=1
 +persist.lumen.firstrun=1
 # the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning (tools/selfbuild/make_base.sh)
 +debug.wm.disable_deprecated_abi_dialog=true
-ro.build.version.incremental=eng.root.20261208.165621.@TAGP@.@V@.@BID@
+ro.build.version.incremental=eng.root.20261217.124938.@TAGP@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261208.165621.@TAGP@.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261208.165621.@TAGP@.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261217.124938.@TAGP@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.@TAGP@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -54,18 +52,16 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.variant=public
 +ro.lumen.gms=0
 +ro.lumen.keys=release
-# trial only: no partition list, no manifest; the O1 version code of the release, which Lumen Core hands to the Store
-# (a module build needs min_os_code at most this: 0 would keep every module from the unit)
+# the release name the shared updater compares by its O1 code (Setup and Settings > About show it); the O1 version code,
+# which the updater and Lumen Core (the Store's min_os_code) read; the update props of every RS 20 image are
+# release/ota/image/update_client_prop.txt's (props.py MORE=)
++ro.lumen.version=@V@
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
 +ro.lumen.version_code=@VC@
-# the OTA boot gate behaves like stock update_verifier (no update can be pending without an updater)
-+ro.lumen.ota.gate=0
 # no rescue reboot to fastbootd (lumen_rescue.rc is not in the image)
 +ro.lumen.rescue=0
 +ro.lumen.device=@CODENAME@
 +ro.lumen.model=@MODEL@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
-# Lumen OS Live only: no install from the trial (the kill switch of apps/LumenDsuInstall, which this image does not carry)
-+ro.lumen.dsu_install=0
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345

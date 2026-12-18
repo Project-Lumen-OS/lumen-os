@@ -8,7 +8,7 @@ files on top", and this script writes the full tree into a scratch folder for th
   assemble_app.py [--root DIR] --device CODENAME --app NAME [same options]   (finds the device's recipe: recipes())
   assemble_app.py [--root DIR] --device CODENAME --app NAME --show   the recipe with {codename} and {device}/ resolved
   assemble_app.py [--root DIR] (RECIPE | --device CODENAME --app NAME) --modules   the folder of every module the
-                 recipe takes (includes read), one per line relative to gsi/: the list a test's scratch copy takes
+                 recipe takes (includes read), one per line relative to the source tree: the list a test's scratch copy takes
   assemble_app.py [--root DIR] --recipes CODENAME   APP<TAB>recipe path of every app recipe the device sees
   assemble_app.py [--root DIR] --device CODENAME --app NAME --version   "CODE NAME", the build version of the app
                  for the device (build_version()), or an empty line when it has none
@@ -23,23 +23,23 @@ files on top", and this script writes the full tree into a scratch folder for th
 
 Recipe (devices/<codename>/app/<App>.layers, or a family recipe vendors/<v>/<axis>/<f>/app/<App>.layers that serves every
 model including that family (devices/README.md); one directive per line, '#' starts a comment, paths relative to
-gsi/ unless said otherwise; in a family recipe {codename} is the model's codename and {device}/NAME is the model's
+the source tree unless said otherwise; in a family recipe {codename} is the model's codename and {device}/NAME is the model's
 devices/<c>/NAME, else the nearest family folder's NAME):
   app NAME              the app name (apps/NAME is normally the top layer)
   base DIR [LIST]       a base layer: every file of DIR, or only the paths named in LIST (one path relative to
                         DIR per line, '#' comments; apps/LumenProjector/core.shared has that format). Bases are
                         applied in order; two bases that both give one path are an error.
-  file SRC DEST         a base layer of one file: SRC (relative to gsi/) at DEST (relative to the app).
+  file SRC DEST         a base layer of one file: SRC (relative to the source tree) at DEST (relative to the app).
   menu SRC DEST         like file, with the effective menu profile of SRC (devices/<codename>/menu.json and the
                         layers it builds on, tools/devices/menu_layers.py) at DEST.
   gen PROGRAM DATA DEST a base layer of one file written from data: the single-file Java program PROGRAM (relative
-                        to gsi/, run as 'java PROGRAM DATA --root <gsi>' with the JDK of the APK build, JAVA_HOME or
+                        to the source tree, run as 'java PROGRAM DATA --root <gsi>' with the JDK of the APK build, JAVA_HOME or
                         PATH) prints the file DEST from the data file DATA; the source it makes is never kept in the
                         tree (rule 11). The updater's Target.java: apps/updater/README.md.
   drop PATTERN          remove base files: an exact path, a folder ending in '/', or an fnmatch pattern. Each
                         drop must remove at least one base file (a renamed Z9X file is noticed).
   module NAME|PATH      a shared source module (tools/arch/README.md): apps/core/NAME, else the vendor layer's
-                        vendors/<vendor>/modules/NAME (or PATH, relative to gsi/, when the word has a '/'; two
+                        vendors/<vendor>/modules/NAME (or PATH, relative to the source tree, when the word has a '/'; two
                         folders of one NAME are an error), a base layer read with its module.conf (name=, package=,
                         depends=). Modules are closed: see rules 5 to 8.
   top DIR               the device layer: its files win over the bases. Optional: a recipe whose model adds no
@@ -52,10 +52,10 @@ devices/<c>/NAME, else the nearest family folder's NAME):
                         top of a layer), a pattern with '/' (fnmatch on the path) or a file name pattern
                         (fnmatch on the last path element, at any depth).
   patch DIFF            a model's few changes to one shared file of the assembled bases, as a unified diff (relative
-                        to gsi/; its '+++ b/PATH' names the path in the app): applied after the bases and drops, every
+                        to the source tree; its '+++ b/PATH' names the path in the app): applied after the bases and drops, every
                         hunk exactly (rule 10). The HB manifest is the core manifest plus
-                        devices/g0130/app/LumenProjector.manifest.diff.
-  include FILE          the lines of a recipe fragment (relative to gsi/), read in place: the module set of the one
+                        the HB line's app/LumenProjector.manifest.diff.
+  include FILE          the lines of a recipe fragment (relative to the source tree), read in place: the module set of the one
                         projector app is apps/LumenProjector/app.modules; a fragment has no app, top, identical or
                         version line.
   version CODE NAME     the build version of the APK whose manifest has none (apps/build_apk.sh VERSION_CODE and
@@ -77,7 +77,9 @@ Rules (fail-closed, exit 1):
   5. a module's module.conf names the module (name= equals its folder name), its Java package (package=) and any
      further packages it adds classes to (packages=, space separated; lumen-menu adds to the projector app's panel
      and ui packages so the moved classes keep their package-private access); each
-     module it depends on (depends=) is named by a module line of the same recipe;
+     module it depends on (depends=) is named by a module line of the same recipe; consent=statistics marks a module
+     that sends under the shared statistics consent (lumen-stats, lumen-report): every app that takes it is one of the
+     image's ro.lumen.stats.apps (consent_package, tools/build/build.py stats_apps);
   6. a module file is never shadowed (a top file at a module path is an error: change the module, or keep the
      device code under another name) and never dropped;
   7. module Java sources live under src/<package path>/; module resources are prefixed: every file under res/
@@ -359,7 +361,7 @@ MODULE_ROOTS = ("apps/core", "vendors/*/modules")   # the module search path, in
 
 
 def module_dir(root, name, where):
-    """The folder of module NAME (relative to gsi/): apps/core/NAME, else vendors/<vendor>/modules/NAME; a name found
+    """The folder of module NAME (relative to the source tree): apps/core/NAME, else vendors/<vendor>/modules/NAME; a name found
     twice is an error; a name found nowhere is apps/core/NAME (its "no module folder" error)."""
     found = []
     for base in MODULE_ROOTS:
@@ -383,7 +385,7 @@ def module_conf(root, path, where):
         if not line or line.startswith("#"):
             continue
         k, eq, v = line.partition("=")
-        if not eq or k not in ("name", "package", "packages", "depends", "body"):
+        if not eq or k not in ("name", "package", "packages", "depends", "body", "consent"):
             raise RecipeError("%s/module.conf:%d: cannot read %r" % (path, n, line))
         out[k] = v.strip()
     if out.get("name") != os.path.basename(path):
@@ -392,6 +394,8 @@ def module_conf(root, path, where):
         raise RecipeError("%s/module.conf: package= is not a Java package" % path)
     if out.get("body", "no") not in ("yes", "no"):
         raise RecipeError("%s/module.conf: body= is yes or no" % path)
+    if out.get("consent", "no") not in ("statistics", "no"):
+        raise RecipeError("%s/module.conf: consent= is statistics or no" % path)
     return out
 
 
@@ -840,6 +844,30 @@ def manifest_path(root, codename, app):
         if kind == "file" and b == "AndroidManifest.xml":
             return a
     return None
+
+
+MANIFEST_PACKAGE = re.compile(r"<manifest\b[^>]*?\bpackage=\"([^\"]+)\"", re.S)
+
+
+def consent_package(root, codename, app):
+    """The package id of the device's APK APP when the app takes part in the shared statistics consent (one of the
+    modules its recipe takes says consent=statistics in its module.conf: the app sends a ping or automatic reports and
+    keeps an old opt-out of its own, lumen-privacy StatisticsConsent), else None. The package is the manifest's
+    (manifest_path). tools/build/build.py writes the image's ro.lumen.stats.apps from these."""
+    recipe = find_recipe(root, codename, app)
+    if not recipe:
+        return None
+    r = parse(root, recipe, codename, strict=False)
+    if not any(module_conf(root, a, where).get("consent") == "statistics"
+               for kind, a, _, where in r["bases"] if kind == "module"):
+        return None
+    m = manifest_path(root, codename, app)
+    if not m:
+        raise RecipeError("%s: app %s takes a consent=statistics module but has no manifest" % (codename, app))
+    pkg = MANIFEST_PACKAGE.search(re.sub(r"(?s)<!--.*?-->", "", open(os.path.join(root, m), encoding="utf-8").read()))
+    if not pkg:
+        raise RecipeError("%s: %s names no package" % (codename, m))
+    return pkg.group(1)
 
 
 def framework_overlay(root, codename, app):

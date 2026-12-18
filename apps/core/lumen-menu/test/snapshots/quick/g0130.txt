@@ -17,8 +17,10 @@ catalogue
     settings.colour_vision choice wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
+    settings.anim_speed choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.remote_quiet toggle small/wide/round
     settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round
@@ -28,7 +30,6 @@ catalogue
     settings.parental action wide/small/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
-    power.boot_source choice wide/small/round
     power.on_music toggle small/wide/round
     power.on_ac toggle small/wide/round
     settings.storage action wide/small/round
@@ -36,6 +37,7 @@ catalogue
     settings.about action wide/small/round
     settings.report action wide/small/round
     settings.stats toggle small/wide/round
+    settings.no_contact toggle small/wide/round
     settings.licences action wide/small/round
     settings.system action wide/small/round
   keystone
@@ -68,12 +70,14 @@ catalogue
     picture.pq.sharpness slider slider/wide/small/round
     picture.color_temp choice wide/small/round
     picture.memc choice wide/small/round
+    picture.hud toggle small/wide/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round
     picture.inputs action wide/small/round
     picture.inputs.same toggle small/wide/round
     picture.inputs.copy action wide/small/round
     picture.inputs.undo action wide/small/round
+    picture.inputs.game action wide/small/round
     picture.custom_delete action wide/small/round
     picture.reset_all action wide/small/round
     picture.anti_rbe toggle small/wide/round

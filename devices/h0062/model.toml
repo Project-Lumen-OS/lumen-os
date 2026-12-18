@@ -15,7 +15,7 @@ model = 'H0062'
 # OTAs XR03EOS V1.2.54 and V1.2.99 have the same kernel and kernel config, boot ramdisk, fstab, boot HAL, super group and
 # partition list as the G0111 1.2.64 dump. It reports ro.product.device horse_popular like the X50, this entry gives
 # the pair (horse_popular, H0062) its own name h0062, its own keys and its own image, so no tool takes it for an X50.
-# 2026-11-13: not built and not published yet. Since titan-open-1129 (2026-11-29, no unit read): the install from
+# 2026-11-13: not built and not published yet. Since an earlier change (2026-11-29, no unit read): the install from
 # the trial LIVE on v1.3.38 (apps/live-installer Revisions, DRY on v1.2.99 and v1.2.54) and OTA (ota.conf); no
 # computer installer profile. Light level, iris and DLP dynamic black as its stock tree has them (StockLight).
 codename = { fact = 'codename' }
@@ -32,12 +32,12 @@ installer_id = 'titanpro'
 # (devices/g0111/image/steps.tsv) with this model's identity: own keys, apps and platform set in stage_dir (built and
 # signed on the Mac: tools/devices/build_apps.sh h0062, X50_CODENAME=h0062 sign_x50_base.py all and build_home_x50.sh), its
 # public certificates (platform.x509.pem = var.PCERT, the APEX FINGERPRINTS.txt), the model props of the stock H0062
-# file. Release versions only (no test variant; updates since titan-open-1129). The kernel check reads the X50 family kernel of the G0111
+# file. Release versions only (no test variant; updates since an earlier change). The kernel check reads the X50 family kernel of the G0111
 # dump: the overseas OTAs V1.2.54 and V1.2.99 have the same kernel and the same 6056 config options
 #. Files are dated at the build id (epoch={bidepoch}, as the RS30).
 codename = { fact = 'codename' }
 model = { fact = 'model' }
-# the public image reads the updater's beta channel on the tag x50 (titan-open-1129; devices/h0062/ota.conf
+# the public image reads the updater's beta channel on the tag x50 (devices/h0062/ota.conf
 # stage_channel), as the X50 Ultra Max
 'ota_channel.pub' = 'titanpro-test'
 remote_dir = 'titanpro-out'
@@ -52,7 +52,7 @@ tag = 'titanpro-{v}-pub'
 # published. The builds themselves come from the releases (newest stable, newest beta). Data only.
 # Its model code H0062 is not a G and four digits: Lumen Installer 1.0.3 refuses the whole catalog.json for such a
 # code, so installer_catalog.py writes this entry into catalog-v2.json only (read by 1.0.4 and later). Since
-# titan-open-1129 the X50 way: installer.conf (the certificates, install on the LIVE rows: v1.3.38), the image of
+# an earlier change the X50 way: installer.conf (the certificates, install on the LIVE rows: v1.3.38), the image of
 # the updates release (lumen-os-titanpro-<version>-nogms-system.img, signed SHA256SUMS with this model's OTA key) and
 # the beta channel the updater reads names the same build.
 tag = 'titanpro-{version}'
@@ -70,7 +70,7 @@ leftovers_cleared_from = '1.0.10-beta15'
 # sha256 0863e149...42cea4fc, the same bytes under all three TITAN names). v1.2.54 has no file there.
 # v1.3.38: the overseas file of the build of 2026-11-16 (folder MTK9681_DOHKO_1.3.38_20261116-213152, 2734101008 B,
 # plain ETag 4921e560c39548b4982b72ae012ddfcc, the same object under all three TITAN names; its FULL OTA zip was
-# downloaded on xgimi-llm, md5 = ETag 453bfd0e..., gsi-research/H0063_FW_1.3.38.md).
+# downloaded on build-host, md5 = ETag 453bfd0e..., the design notes).
 # v1.3.44: the overseas file of the build of 2026-12-04 (folder MTK9681_DOHKO_1.3.44_20261204-162022, 2734101008 B,
 # plain ETag 8699e82aaab0ea7420188321df597e27, the same object under all three TITAN names, branch
 # MT9681_DIANA_OTA_20260422 as v1.3.38; FULL OTA 1926594539 B, md5 = ETag 4da4d1f2..., post-timestamp 1796373934 =
@@ -83,8 +83,8 @@ restore_stock = 'H0062:v1.2.99>v1.2.99,v1.3.38>v1.3.38,v1.3.44>v1.3.44'
 # Lumen Installer: this device in the signed list of projectors (tools/devices/installer_index.py, its docstring has
 # the keys). The installer app knows no model: the list built from this file, device.conf, the in-trial installer's
 # table (Revisions.java) and installer/lib/devices.conf says what it may do on each model code. Data only.
-# A beta channel only, as the X50 (titan-open-1129): the app reads it after the user chose Version: Beta. Install from
-# the trial on the LIVE rows of the in-trial table (2026-11-29: v1.3.38, gsi-research/H0063_FW_1.3.38.md).
+# A beta channel only, as the X50: the app reads it after the user chose Version: Beta. Install from
+# the trial on the LIVE rows of the in-trial table (2026-11-29: v1.3.38, the design notes).
 status = 'supported'
 profile = 'titanpro'
 beta_manifest = { fact = 'beta_manifest' }
@@ -96,12 +96,12 @@ certs = 'devices/h0062/certs/ota.x509.pem devices/h0062/certs/ota_next.x509.pem'
 
 [ota]
 # Lumen OS OTA data of the XGIMI TITAN Noir Pro (H0062), host side: read by release/ota/ota_conf.py (format and keys in
-# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since titan-open-1129 (maintainer
+# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since an earlier change (maintainer
 # 2026-11-29: the install opens on v1.3.38, rules.md 2.34): the X50 Ultra Max's data (devices/g0100/ota.conf: the overseas
-# v1.3.38 has the X50 v1.3.38 super, slots and partitions, gsi-research/H0063_FW_1.3.38.md) with its own wire id,
+# v1.3.38 has the X50 v1.3.38 super, slots and partitions, the design notes) with its own wire id,
 # channels and package tag.
 wire_id = 'titanpro'
-# the TITAN v1.3.38 FULL OTA (gsi-research/H0063_FW_1.3.38.md section 2): group_oem, maximum 4613734400 bytes
+# the TITAN v1.3.38 FULL OTA (the design notes section 2): group_oem, maximum 4613734400 bytes
 super_group = 'group_oem=4613734400'
 # Virtual A/B compression on in that OTA's vendor (lz4, COW version 2), as on the X50
 vabc = 'yes'
@@ -127,7 +127,7 @@ stage_channel = 'titanpro-test'
 # casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
 # The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
 # one shared feature set on EVERY model), so only real hardware differences live here.
-# Stock evidence: xgimi-builder:~/devices/h0062_mt9681/official/v1299/fs/vendor (v1.2.99). Same on every dump read: android.hardware.wifi.direct in
+# Stock evidence: build-host:~/devices/h0062_mt9681/official/v1299/fs/vendor (v1.2.99). Same on every dump read: android.hardware.wifi.direct in
 # vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
 # (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
 airplay = '1'

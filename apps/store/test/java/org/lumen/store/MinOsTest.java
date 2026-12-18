@@ -45,8 +45,9 @@ public final class MinOsTest {
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(oldKey, KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog2(build(5, "beta", 1001040)), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog2(build(5, "1.0", 0)), KEY));
-        // a format this Store does not know yet (format 3 added the kind core, CoreUpdateTest)
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog2(build(5, "1.0", 1)).replace("\"format\": 2", "\"format\": 4"), KEY));
+        // a format this Store does not know yet (format 3 added the kind core, CoreUpdateTest; format 4 the apps,
+        // StoreAppsTest, and access, EntitlementTest)
+        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog2(build(5, "1.0", 1)).replace("\"format\": 2", "\"format\": 5"), KEY));
     }
 
     @Test

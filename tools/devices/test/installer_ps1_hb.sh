@@ -20,7 +20,7 @@ G=$(cd "$HERE/../../.." && pwd)
 INST=$G/installer
 OTEST=$G/release/ota/test
 HB=$HERE/installer_hb.sh
-READER=$G/release/ota/image/z9x_blobs.sh
+READER=$G/release/ota/image/lumen_blobs.sh
 IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
 if command -v pwsh >/dev/null 2>&1; then RUN=local
 elif command -v docker >/dev/null 2>&1 && docker image inspect "$IMAGE" >/dev/null 2>&1; then RUN=docker
@@ -43,6 +43,8 @@ FW=$(conf "$ID" VENDOR_OK | awk '{print $1}'); TOK=$(conf "$ID" IMAGE_TOKEN); CE
 SL=$(conf "$ID" SLOTS | awk '{print $1}'); KEEP=$(conf "$ID" KEEP); WIPEP=$(conf "$ID" WIPE_PARTS)
 ALLOW=$(conf "$ID" BLOBS_ALLOW)
 LPROP=$(conf "$ID" LUMEN_PROP | awk '{print $1}'); LVAL=$(conf "$ID" LUMEN_PROP | awk '{print $2}')
+# the registry folder of that device value (an old registry name resolves through devices/ALIASES.tsv)
+LDIR=$(python3 -B "$G/tools/devices/layered.py" --resolve "$G" "$LVAL") || exit 1
 VPROP=$(conf "$ID" VERSION_PROP)
 case "$SL" in a) OSL=b ;; *) OSL=a ;; esac
 VER=9.9.9-test
@@ -57,6 +59,14 @@ for k in k o; do
     || { echo "openssl cannot make a test key"; exit 1; }
 done
 python3 "$OTEST/blobs_fixture.py" allow "$INST/$ALLOW" "$W/allow.txt" "$W/files" || exit 1
+python3 "$HERE/hb_blobs_froms.py" "$INST/$ALLOW" "$W/allow.txt" "$W/files" >/dev/null || exit 1
+# the model x firmware table of the profile (MODELS_OK), if it has one: its models, their firmware and products
+MODELS_OK=$(conf "$ID" MODELS_OK); PRODUCTS=$(conf "$ID" PRODUCT_NAMES); DEVICE=$(conf "$ID" DEVICE)
+MCONF=$(conf "$ID" MODEL_CONFIG); NOT_YET=$(conf "$ID" MODELS_NOT_YET)
+pair() { local e; for e in $1; do [ "${e%%:*}" = "$2" ] && { printf '%s' "${e#*:}"; return 0; }; done; return 1; }
+STOCK_PRODUCT=$(pair "$PRODUCTS" "$MODEL")
+fw_names() { printf '%s\n' "$1" | tr ',' ' ' | awk '{ for (i = 1; i <= NF; i++) s = s (i > 1 ? (i == NF ? " and " : ", ") : "") "V" substr($i, 2); print s }'; }
+if [ -n "$MODELS_OK" ]; then FWFOR="$MODEL is made for $(fw_names "$(pair "$MODELS_OK" "$MODEL")")"; else FWFOR="is made for V${FW#v}"; fi
 # the fake projector of installer_hb.sh: its adb, fastboot and dump.erofs, exactly as written there
 fake() { awk -v h="cat > \"\$W/bin/$1\" <<'EOF'" '$0 == h { on = 1; next } on && $0 == "EOF" { exit } on { print }' "$HB"; }
 for f in adb fastboot dump.erofs; do fake "$f" > "$W/bin/$f"; [ -s "$W/bin/$f" ] || { echo "no fake $f in $HB"; exit 1; }; done
@@ -72,6 +82,8 @@ fi
 
 PROPS_STOCK="ro.boot.xgimi.modelname=$MODEL
 ro.boot.hardware=$BOARD
+ro.product.device=${DEVICE:-none}
+ro.vendor.xgimi.product.name=${STOCK_PRODUCT:-none}
 ro.vendor.build.version.incremental=$FW
 ro.serialno=$SER
 ro.boot.slot_suffix=_$SL
@@ -82,7 +94,7 @@ sys.boot_completed=1"
 PROPS_LUMEN="$PROPS_STOCK
 $LPROP=$LVAL
 $VPROP=$VER
-sys.z9x.blobs=ok"
+sys.lumen.blobs=ok"
 
 mkimg() {  # file [magic]: a 1 MiB image with the erofs magic (or another file system's)
   dd if=/dev/zero of="$1" bs=4096 count=256 2>/dev/null
@@ -127,6 +139,18 @@ begin() {
     "system_$OSL 0" "vendor_$OSL 0" "product_$OSL 0" "system_ext_$OSL 0" > "$FB/parts"
   echo stock > "$FB/mode"; echo "$ADDR" > "$FB/addr"
   : > "$FB/connected"; : > "$FB/adb.log"; : > "$FB/fb.log"
+  # the stock per-model config folders (a stock config partition with one folder per model code)
+  for mce in $MODELS_OK $NOT_YET; do mkdir -p "$DEV$MCONF/${mce%%:*}"; echo "[${mce%%:*}]" > "$DEV$MCONF/${mce%%:*}/system.ini"; done
+}
+as_model() {  # model firmware: the projector is that model code on that stock firmware (its product, its policy original)
+  setp stock ro.boot.xgimi.modelname "$1"; setp lumen ro.boot.xgimi.modelname "$1"
+  setp stock ro.vendor.build.version.incremental "$2"; setp lumen ro.vendor.build.version.incremental "$2"
+  setp stock ro.vendor.xgimi.product.name "$(pair "$PRODUCTS" "$1")"; setp lumen ro.vendor.xgimi.product.name "$(pair "$PRODUCTS" "$1")"
+}
+stock_source() {  # n: every from= line of the projector's files is the original of its n-th from= (1 = the first)
+  awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 && / from=/ { print $2, $3 }' "$W/allow.txt" | while read -r rel src; do
+    if [ "$1" = 1 ]; then cp "$W/files/$rel.stock" "$DEV$src"; else cp "$W/files/$rel.stock$1" "$DEV$src"; fi
+  done
 }
 inst() {  # answers args... -> the ps1 copy; exit status in RC, output in $C/out
   local ans=$1; shift
@@ -153,7 +177,7 @@ setp() { sed -i.bak "s|^$2=.*|$2=$3|" "$FB/props.$1"; }
 adb_talked() { grep -qvx version "$FB/adb.log"; }   # anything but the version check of the Platform-Tools
 adb_writes() { grep -E ' (reboot|root|push|install|uninstall|am)( |$)| shell (echo|rm|setprop|svc) ' "$FB/adb.log" | tr '\n' ';'; }
 F="-s $SER"
-FLASH_FULL="$F getvar all;$F create-logical-partition z9x_blobs_$SL 4194304;$F flash z9x_blobs_$SL backup/$BLOBN;$F flash system_$SL inst/$IMGN;$F getvar partition-size:system_$SL;"
+FLASH_FULL="$F getvar all;$F create-logical-partition lumen_blobs_$SL 4194304;$F flash lumen_blobs_$SL backup/$BLOBN;$F flash system_$SL inst/$IMGN;$F getvar partition-size:system_$SL;"
 for p in $WIPEP; do FLASH_FULL="$FLASH_FULL$F format:ext4 $p;"; done
 FLASH_FULL="$FLASH_FULL$F reboot;"
 end() {
@@ -164,8 +188,9 @@ end() {
     fail "forbidden fastboot command: $(tr '\n' ';' < "$FB/fb.log")"
   fi
   grep -qE "_$COSL( |$)" "$FB/fb.log" && fail "a partition of the other slot: $(tr '\n' ';' < "$FB/fb.log")"
-  grep 'delete-logical-partition' "$FB/fb.log" | grep -vqx -- "-s $SER delete-logical-partition z9x_gapps_$CSL" && fail "a delete of another partition than z9x_gapps_$CSL"
-  local allowed="^(--version|devices|-s $SER (getvar all|getvar partition-size:system_$CSL|reboot|create-logical-partition z9x_blobs_$CSL 4194304|resize-logical-partition z9x_blobs_$CSL 4194304|flash z9x_blobs_$CSL [^ ]+|flash system_$CSL [^ ]+|create-logical-partition z9x_gapps_$CSL [0-9]+|resize-logical-partition z9x_gapps_$CSL [0-9]+|flash z9x_gapps_$CSL [^ ]+|delete-logical-partition z9x_gapps_$CSL|format:ext4 ($(echo $WIPEP | tr ' ' '|'))))$"
+  grep 'delete-logical-partition' "$FB/fb.log" | grep -vqxE -- "-s $SER delete-logical-partition (lumen_gapps_addon_$CSL|[a-z0-9_]+_$CSL-cow)" &&
+    fail "a delete of another partition than lumen_gapps_addon_$CSL or a *-cow leftover of slot $CSL"
+  local allowed="^(--version|devices|-s $SER (getvar all|getvar partition-size:system_$CSL|reboot|create-logical-partition lumen_blobs_$CSL 4194304|resize-logical-partition lumen_blobs_$CSL 4194304|flash lumen_blobs_$CSL [^ ]+|flash system_$CSL [^ ]+|create-logical-partition lumen_gapps_addon_$CSL [0-9]+|resize-logical-partition lumen_gapps_addon_$CSL [0-9]+|flash lumen_gapps_addon_$CSL [^ ]+|delete-logical-partition lumen_gapps_addon_$CSL|delete-logical-partition [a-z0-9_]+_$CSL-cow|format:ext4 ($(echo $WIPEP | tr ' ' '|'))))$"
   if grep -vqE "$allowed" "$FB/fb.log"; then fail "fastboot command not on the allowed list: $(grep -vE "$allowed" "$FB/fb.log" | head -3 | tr '\n' ';')"; fi
   grep -E '(^| )format' "$FB/fb.log" | grep -vqE ' format:ext4 ' && fail "a format without :ext4"
   case "$(adb_writes)" in ''|"-s $ADDR reboot fastboot;"|"$ADBW") ;; *) fail "adb wrote: $(adb_writes)" ;; esac
@@ -173,20 +198,20 @@ end() {
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $CASE"
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$C/out" | tail -14; fi
 }
-roundtrip() {  # the z9x_blobs partition the ps1 flashed (Write-Ustar), read by the real z9x_blobs.sh: every file bound
-  local R=$C/root T=$C/dt img=${1:-$FB/z9x_blobs_$CSL.img}
+roundtrip() {  # the lumen_blobs partition the ps1 flashed (Write-Ustar), read by the real lumen_blobs.sh: every file bound
+  local R=$C/root T=$C/dt img=${1:-$FB/lumen_blobs_$CSL.img}
   [ -f "$img" ] || { fail "no $img"; return; }
   [ "$(wc -c < "$img" | tr -d ' ')" = 4194304 ] || fail "blobs image is not 4 MiB"
-  mkdir -p "$R/system/etc/z9x" "$R/dev/block/mapper" "$R/mnt" "$T"
-  cp "$W/allow.txt" "$R/system/etc/z9x/blobs_allow.txt"; cp "$img" "$R/dev/block/mapper/z9x_blobs_$CSL"
-  cp "$G/devices/g0130/image/blobs.conf" "$R/system/etc/z9x/blobs.conf"   # the HB reader settings
+  mkdir -p "$R/system/etc/lumen" "$R/dev/block/mapper" "$R/mnt" "$T"
+  cp "$W/allow.txt" "$R/system/etc/lumen/blobs_allow.txt"; cp "$img" "$R/dev/block/mapper/lumen_blobs_$CSL"
+  cp "$G/devices/$LDIR/image/blobs.conf" "$R/system/etc/lumen/blobs.conf"   # the reader settings of this projector
   awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3 { t = "/system/" $2; for (i = 4; i <= NF; i++) if ($i ~ /^bind=/) t = substr($i, 6); print $1, t }' \
     "$W/allow.txt" > "$T/want"
   while read -r h t; do mkdir -p "$(dirname "$R$t")"; case "$t" in /system/*) : > "$R$t" ;; *) echo own > "$R$t" ;; esac; done < "$T/want"
   echo "ro.boot.slot_suffix=_$CSL" > "$T/props"; : > "$T/binds"
   env Z9X_ROOT="$R" Z9X_T="$T" PATH="$W/dbin:$PATH" sh "$READER" > "$T/out" 2>&1
-  [ ! -s "$T/out" ] || fail "z9x_blobs.sh output: $(cat "$T/out")"
-  grep -qx 'sys.z9x.blobs=ok' "$T/props" || fail "round trip: $(grep sys.z9x.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
+  [ ! -s "$T/out" ] || fail "lumen_blobs.sh output: $(cat "$T/out")"
+  grep -qx 'sys.lumen.blobs=ok' "$T/props" || fail "round trip: $(grep sys.lumen.blobs "$T/props") $(cat "$T/logcat" 2>/dev/null)"
   while read -r h t; do grep -qx "$h $R$t" "$T/binds" || fail "round trip: $t not bound with its file"; done < "$T/want"
 }
 NB=$(awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3' "$W/allow.txt" | wc -l | tr -d ' ')
@@ -203,7 +228,7 @@ on_slot() {  # slot: the projector runs from that slot (after a Lumen OS update)
 }
 snap_state() { sed "s/^(bootloader) snapshot-update-status:.*/(bootloader) snapshot-update-status:$1/" "$FB/vars" > "$FB/v.tmp"; mv "$FB/v.tmp" "$FB/vars"; }
 flash_full() {  # the fastboot commands of a whole 'flash' visit on the case's slot
-  local w="$F getvar all;$F create-logical-partition z9x_blobs_$CSL 4194304;$F flash z9x_blobs_$CSL backup/$BLOBN;$F flash system_$CSL inst/$IMGN;$F getvar partition-size:system_$CSL;" p
+  local w="$F getvar all;$F create-logical-partition lumen_blobs_$CSL 4194304;$F flash lumen_blobs_$CSL backup/$BLOBN;$F flash system_$CSL inst/$IMGN;$F getvar partition-size:system_$CSL;" p
   for p in $WIPEP; do w="$w$F format:ext4 $p;"; done
   printf '%s' "$w$F reboot;"
 }
@@ -251,8 +276,149 @@ end
 
 begin check_firmware_refused
 setp stock ro.vendor.build.version.incremental v0.0.1; inst '' -Ip "$ADDR" check
-expect_rc 1; expect_out "XGIMI firmware v0.0.1 is not supported: Lumen OS for the $NAME is made for V${FW#v} only"
+expect_rc 1; expect_out "XGIMI firmware v0.0.1 is not supported: Lumen OS for the $NAME $FWFOR only"
 end
+
+# ---------------------------------------------------------------- the model x firmware table (MODELS_OK)
+# the cases of installer_hb.sh: every model on each of its firmware passes check and blobs (that stock's own
+# originals), another model's firmware is a cross-flash, a MODELS_NOT_YET code is named as such (English and
+# Russian), the stock product name, ro.product.device and the model's xgimiconfig folder must be that model's
+if [ -n "$MODELS_OK" ]; then
+NB=$(awk '$1 !~ /^#/ && $1 !~ /^set=/ && NF >= 3' "$W/allow.txt" | wc -l | tr -d ' ')
+SET=$(sed -n 's/^set=//p' "$W/allow.txt")
+for ent in $MODELS_OK; do
+  m=${ent%%:*}; mfw=${ent#*:}
+  for f in $(printf '%s' "$mfw" | tr ',' ' '); do
+    k=$(conf "$ID" VENDOR_OK | tr ' ' '\n' | grep -nx "$f" | cut -d: -f1)
+    begin "rev_${m}_${f}_check_blobs"
+    as_model "$m" "$f"; dev_stock; stock_source "$k"; inst '' -Ip "$ADDR" check
+    expect_rc 0; expect_out "$NAME $SER ($ADDR), firmware $f, slot $SL, system: XGIMI stock"; expect_out "check passed"
+    inst '' -Ip "$ADDR" blobs
+    expect_rc 0; expect_out "$NB MediaTek / XGIMI files from your projector, set $SET"
+    end
+  done
+  for f in $(conf "$ID" VENDOR_OK); do
+    case ",$mfw," in *",$f,"*) continue ;; esac
+    begin "rev_${m}_${f}_cross_flash_refused"
+    as_model "$m" "$f"; inst '' -Ip "$ADDR" check
+    expect_rc 1; expect_out "XGIMI firmware $f is not the firmware of the $NAME model $m: Lumen OS for the $m is made for $(fw_names "$mfw") only"
+    expect_out "Restore the stock firmware of model $m"; expect_cmds ""
+    end
+  done
+done
+for m in $NOT_YET; do
+  begin "rev_${m}_not_yet_refused"
+  as_model "$m" "$FW"; inst '' -Ip "$ADDR" check
+  expect_rc 1; expect_out "the $NAME model $m is not supported yet: Lumen OS is made for the models"
+  end
+  begin "rev_${m}_not_yet_refused_ru"
+  as_model "$m" "$FW"; inst '' -Ip "$ADDR" -Lang ru check
+  expect_rc 1; expect_out "модель $NAME $m пока не поддерживается: Lumen OS сделана только для моделей"
+  end
+done
+M2=$(printf '%s\n' $MODELS_OK | sed -n '2s/:.*//p')
+begin rev_other_product_refused
+as_model "$M2" "$(pair "$MODELS_OK" "$M2" | cut -d, -f1)"; setp stock ro.vendor.xgimi.product.name "$STOCK_PRODUCT"
+inst '' -Ip "$ADDR" check
+expect_rc 1; expect_out "the $NAME model $M2 reports the stock product '$STOCK_PRODUCT', not $(pair "$PRODUCTS" "$M2")"
+expect_out "Restore the stock firmware of model $M2 from a USB stick first"
+end
+begin rev_no_model_config_refused
+as_model "$M2" "$(pair "$MODELS_OK" "$M2" | cut -d, -f1)"; rm -rf "$DEV$MCONF/$M2"; inst '' -Ip "$ADDR" check
+expect_rc 1; expect_out "has no settings of its model $M2 ($MCONF/$M2/system.ini is missing)"
+end
+begin rev_other_device_refused
+setp stock ro.product.device horse_popular; inst '' -Ip "$ADDR" check
+expect_rc 1; expect_out "this is not an $NAME: its stock reports the device 'horse_popular', not $DEVICE"
+end
+begin rev_no_product_name_warned
+setp stock ro.vendor.xgimi.product.name ""; inst '' -Ip "$ADDR" check
+expect_rc 0; expect_out "the projector reports no stock product name (ro.vendor.xgimi.product.name): not cross-checked with $STOCK_PRODUCT"
+end
+
+# ---------------------------------------------------------------- models in testing (MODELS_CHECK_ONLY)
+# the cases of installer_hb.sh: the models in testing of the on-projector installers' table (dsu_revisions.py, private
+# tree only; without it lib/devices.conf's own list) pass check and blobs and are told 'supported after a live test,
+# not yet'; flash and all stop with 'support is in testing' before anything is written (English and Russian); every
+# other model of MODELS_OK flashes on each of its firmware
+if [ -f "$HERE/dsu_revisions.py" ]; then
+  CHK=$(python3 "$HERE/dsu_revisions.py" "$ID" --check-only) || { echo "dsu_revisions.py $ID failed"; exit 1; }
+  DRYROWS=$(python3 "$HERE/dsu_revisions.py" "$ID") || { echo "dsu_revisions.py $ID failed"; exit 1; }
+else
+  CHK=$(conf "$ID" MODELS_CHECK_ONLY)
+  # the pattern opens with "(": macOS /bin/bash 3.2 ends a $(...) at a bare case pattern's ")"
+  DRYROWS=$(for e in $MODELS_OK; do case " $CHK " in (*" ${e%%:*} "*) for f in $(printf '%s' "${e#*:}" | tr ',' ' '); do
+    echo "dry ${e%%:*} $f"; done ;; esac; done)
+fi
+# no model in testing in that table (the maintainer opened the G0148 on 2026-11-11): the live gate keeps its cases with a
+# synthetic one, the second model of MODELS_OK written as MODELS_CHECK_ONLY into each case's own copy of
+# lib/devices.conf (syn_conf), so a gate removed from a write still turns this suite red; the flash cases below still
+# take every model of MODELS_OK from the real list (CHK)
+TCHK=$CHK; SYN=
+if [ -z "$CHK" ] && [ -n "$M2" ]; then
+  TCHK=$M2; SYN=1
+  DRYROWS="$DRYROWS
+dry $M2 $(pair "$MODELS_OK" "$M2" | cut -d, -f1)"
+fi
+syn_conf() { [ -z "$SYN" ] || echo "$ID.MODELS_CHECK_ONLY=$1" >> "$C/inst/lib/devices.conf"; }
+dry_fw() { printf '%s\n' "$DRYROWS" | awk -v m="$1" '$1 == "dry" && $2 == m { print $3; exit }'; }
+fw_idx() { conf "$ID" VENDOR_OK | tr ' ' '\n' | grep -nx "$1" | cut -d: -f1; }
+testing_said() {  # model [ru]: the STOP of a write
+  if [ "${2-}" = ru ]; then
+    expect_out "поддержка $1 в тестировании: Lumen OS ставится на $NAME $1 только после живого теста на этой модели, пока нет."
+    expect_out "Ничего не записано."
+  else
+    expect_out "$1 support is in testing: Lumen OS goes on the $NAME $1 only after a live test on that model, not yet."
+    expect_out "'check' and 'blobs' work for it. Nothing was written."
+  fi
+  expect_no_out "Type ERASE"; expect_cmds ""; [ -z "$(adb_writes)" ] || fail "adb wrote: $(adb_writes)"
+  [ "$(cat "$FB/mode")" != fastboot ] || fail "restarted into fastboot mode"
+}
+for m in $TCHK; do
+  f=$(dry_fw "$m"); k=$(fw_idx "$f")
+  [ -n "$f" ] && [ -n "$k" ] || { begin "testing_${m}_firmware"; fail "no DRY firmware of $m in VENDOR_OK ($f)"; end; continue; }
+  begin "testing_${m}_check_blobs"
+  syn_conf "$m"
+  as_model "$m" "$f"; dev_stock; stock_source "$k"; inst '' -Ip "$ADDR" check
+  expect_rc 0; expect_out "$NAME $SER ($ADDR), firmware $f, slot $SL, system: XGIMI stock"
+  expect_out "the $NAME model $m: supported after a live test, not yet ('flash' and 'gapps' refuse it until then)"
+  expect_out "check passed. Nothing was written"; [ -z "$(st step_check)" ] || fail "its check kept as a step done"
+  inst '' -Ip "$ADDR" blobs
+  expect_rc 0; expect_out "$NB MediaTek / XGIMI files from your projector, set $SET"; expect_cmds ""
+  end
+  begin "testing_${m}_flash_refused"
+  syn_conf "$m"
+  as_model "$m" "$f"; dev_stock; stock_source "$k"; inst '' -Ip "$ADDR" blobs; : > "$FB/adb.log"
+  inst 'ERASE\n\n' -Ip "$ADDR" flash
+  expect_rc 1; testing_said "$m"; [ -z "$(st step_flash)" ] && [ -z "$(st step_fastboot)" ] || fail "state"
+  end
+  begin "testing_${m}_flash_refused_ru"
+  syn_conf "$m"
+  as_model "$m" "$f"; dev_stock; stock_source "$k"; inst 'ERASE\n\n' -Ip "$ADDR" -Lang ru flash
+  expect_rc 1; testing_said "$m" ru
+  end
+  begin "testing_${m}_all_refused"
+  syn_conf "$m"
+  as_model "$m" "$f"; dev_stock; stock_source "$k"; inst 'no\nERASE\n\n' -Ip "$ADDR"
+  expect_rc 1; expect_out "check passed. Nothing was written"; testing_said "$m"
+  expect_no_out "Make a backup"; expect_no_out "ONE MANUAL STEP"
+  inst 'no\nERASE\n\n' -Ip "$ADDR"
+  expect_rc 1; expect_out "check passed. Nothing was written"; testing_said "$m"
+  end
+done
+for ent in $MODELS_OK; do
+  m=${ent%%:*}
+  case " $CHK " in *" $m "*) continue ;; esac
+  for f in $(printf '%s' "${ent#*:}" | tr ',' ' '); do
+    begin "rev_${m}_${f}_flash"
+    as_model "$m" "$f"; dev_stock; stock_source "$(fw_idx "$f")"; inst 'ERASE\n\n' -Ip "$ADDR" flash
+    expect_rc 0; expect_cmds "$FLASH_FULL"; expect_no_out "support is in testing"; expect_no_out "after a live test"
+    [ "$(st step_flash)" = done ] || fail "state"
+    roundtrip
+    end
+  done
+done
+fi
 
 begin check_slot_b
 # after a Lumen OS update the system runs from the other slot: every slot of SLOTS is one Lumen OS installs into
@@ -319,7 +485,7 @@ expect_rc 1; expect_out "is too big for the $NAME"
 end
 
 begin image_too_big_with_blobs_refused
-# with blobs the budget is SYSTEM_MAX less z9x_blobs (4 MiB) and SUPER_RESERVE: what the write's room check refuses
+# with blobs the budget is SYSTEM_MAX less lumen_blobs (4 MiB) and SUPER_RESERVE: what the write's room check refuses
 dd if=/dev/zero of="$C/inst/$IMGN" bs=4096 count=768 2>/dev/null
 printf '\342\341\365\340' | dd of="$C/inst/$IMGN" bs=1 seek=1024 conv=notrunc 2>/dev/null; sign "$C/inst" k
 res=$(conf "$ID" SUPER_RESERVE)
@@ -408,7 +574,7 @@ begin blobs_from_stock
 dev_stock; inst '' -Ip "$ADDR" blobs
 expect_rc 0; expect_out "$NB MediaTek / XGIMI files from your projector, set $SET -> $C/backup/$BLOBN"
 [ "$(st step_blobs)" = done ] && [ "$(st blobs_img)" = "$C/backup/$BLOBN" ] || fail "state"
-[ -f "$C/state/$ID/blobs/z9x_blobs.img" ] || fail "work dir"
+[ -f "$C/state/$ID/blobs/lumen_blobs.img" ] || fail "work dir"
 roundtrip "$C/backup/$BLOBN"
 end
 
@@ -489,10 +655,26 @@ expect_rc 1; expect_out "Nothing was done."; expect_no_out "continuing there"; e
 expect_cmds ""; [ "$(cat "$FB/mode")" = fastboot ] || fail "mode $(cat "$FB/mode")"
 end
 
-begin flash_cow_present
+begin flash_cow_leftover_cleared
+# a finished stock update left system_<slot>-cow (its partition there, snapshot-update-status none): deleted before the
+# first write, as libsnapshot does when the next update starts, 'getvar all' read again, and the visit goes on
 dev_stock; echo "system_${SL}-cow 1048576" >> "$FB/parts"; inst 'ERASE\n\n' -Ip "$ADDR" flash
-expect_rc 1; expect_out "fastboot mode check failed: *-cow partitions"; expect_cmds "$F getvar all;$F reboot;"
+expect_rc 0; expect_out "removing update leftover system_${SL}-cow"
+expect_cmds "$(printf '%s' "$FLASH_FULL" | sed "s|^$F getvar all;|$F getvar all;$F delete-logical-partition system_${SL}-cow;$F getvar all;|")"
+if grep -q -- '-cow ' "$FB/parts"; then fail "a *-cow left: $(tr '\n' ' ' < "$FB/parts")"; fi
 end
+
+cow_not_leftover() {  # case cow: a *-cow that is no leftover of the running slot: STOP, nothing deleted or written
+  begin "$1"
+  dev_stock; echo "$2 1048576" >> "$FB/parts"; inst 'ERASE\n\n' -Ip "$ADDR" flash
+  expect_rc 1; expect_out "fastboot mode check failed: $2 is not a leftover of a finished XGIMI update of slot $SL"
+  expect_out "Nothing was written. The projector starts its old system."
+  expect_cmds "$F getvar all;$F reboot;"
+  end
+}
+cow_not_leftover flash_cow_other_slot "system_${OSL}-cow"
+cow_not_leftover flash_cow_orphan "odm_${SL}-cow"
+cow_not_leftover flash_cow_capitals "System_${SL}-cow"
 
 begin flash_keep_missing
 dev_stock; k=$(echo "$KEEP" | awk '{print $NF}'); sed -i.bak "/^${k}_$SL /d" "$FB/parts"; inst 'ERASE\n\n' -Ip "$ADDR" flash
@@ -506,7 +688,7 @@ end
 
 begin flash_no_room
 dev_stock; sed -i.bak 's/partition-size:super:0xCE800000/partition-size:super:0x7E600000/' "$FB/vars"; inst 'ERASE\n\n' -Ip "$ADDR" flash
-expect_rc 1; expect_out "no room in super for z9x_blobs_$SL"; expect_cmds "$F getvar all;$F reboot;"
+expect_rc 1; expect_out "no room in super for lumen_blobs_$SL"; expect_cmds "$F getvar all;$F reboot;"
 end
 
 begin flash_cancelled
@@ -522,7 +704,7 @@ expect_rc 1; expect_out "adb reboot fastboot failed: the projector still runs it
 end
 
 begin flash_blobs_existing
-dev_stock; echo "z9x_blobs_$SL 4194304" >> "$FB/parts"; inst 'ERASE\n\n' -Ip "$ADDR" flash
+dev_stock; echo "lumen_blobs_$SL 4194304" >> "$FB/parts"; inst 'ERASE\n\n' -Ip "$ADDR" flash
 expect_rc 0
 expect_cmds "$(printf '%s' "$FLASH_FULL" | sed "s|create-logical-partition|resize-logical-partition|")"
 roundtrip
@@ -530,30 +712,30 @@ end
 
 begin flash_no_blobs
 inst 'ERASE\n\n' -Ip "$ADDR" -NoBlobs flash
-expect_rc 0; expect_no_out "z9x_blobs_$SL"
-expect_cmds "$(printf '%s' "$FLASH_FULL" | sed "s|$F create-logical-partition z9x_blobs_$SL 4194304;$F flash z9x_blobs_$SL backup/$BLOBN;||")"
+expect_rc 0; expect_no_out "lumen_blobs_$SL"
+expect_cmds "$(printf '%s' "$FLASH_FULL" | sed "s|$F create-logical-partition lumen_blobs_$SL 4194304;$F flash lumen_blobs_$SL backup/$BLOBN;||")"
 end
 
 begin flash_blobs_create_fails
 dev_stock; touch "$FB/create_fail"; inst 'ERASE\n\n' -Ip "$ADDR" flash
-expect_rc 1; expect_out "the partition z9x_blobs_$SL could not be made. Nothing was written."
-expect_cmds "$F getvar all;$F create-logical-partition z9x_blobs_$SL 4194304;$F reboot;"
+expect_rc 1; expect_out "the partition lumen_blobs_$SL could not be made. Nothing was written."
+expect_cmds "$F getvar all;$F create-logical-partition lumen_blobs_$SL 4194304;$F reboot;"
 end
 
 begin flash_blobs_write_fails
 dev_stock; touch "$FB/flash_fail_z9x_blobs_$SL"; inst 'ERASE\n\n' -Ip "$ADDR" flash
-expect_rc 1; expect_out "z9x_blobs_$SL was not written. System was not touched. Nothing was written."
-expect_cmds "$F getvar all;$F create-logical-partition z9x_blobs_$SL 4194304;$F flash z9x_blobs_$SL backup/$BLOBN;$F reboot;"
+expect_rc 1; expect_out "lumen_blobs_$SL was not written. System was not touched. Nothing was written."
+expect_cmds "$F getvar all;$F create-logical-partition lumen_blobs_$SL 4194304;$F flash lumen_blobs_$SL backup/$BLOBN;$F reboot;"
 end
 
 begin flash_system_fails_then_resumed
 dev_stock; touch "$FB/flash_fail_system_$SL"; inst 'ERASE\n\n' -Ip "$ADDR" flash
 expect_rc 1; expect_out "system was not written completely. The projector stays in fastboot mode"
-expect_cmds "$F getvar all;$F create-logical-partition z9x_blobs_$SL 4194304;$F flash z9x_blobs_$SL backup/$BLOBN;$F flash system_$SL inst/$IMGN;"
+expect_cmds "$F getvar all;$F create-logical-partition lumen_blobs_$SL 4194304;$F flash lumen_blobs_$SL backup/$BLOBN;$F flash system_$SL inst/$IMGN;"
 [ "$(cat "$FB/mode")" = fastboot ] && [ "$(st step_system)" = started ] || fail "not left in fastboot mode"
 rm -f "$FB/flash_fail_system_$SL"; : > "$FB/fb.log"; : > "$FB/adb.log"; inst 'ERASE\n' flash
 expect_rc 0; expect_out "the projector waits in fastboot mode on the cable: continuing there"
-expect_cmds "$(printf '%s' "$FLASH_FULL" | sed "s|$F create-logical-partition z9x_blobs_$SL 4194304;$F flash z9x_blobs_$SL backup/$BLOBN;||")"
+expect_cmds "$(printf '%s' "$FLASH_FULL" | sed "s|$F create-logical-partition lumen_blobs_$SL 4194304;$F flash lumen_blobs_$SL backup/$BLOBN;||")"
 ! adb_talked || fail "adb used: $(cat "$FB/adb.log")"
 roundtrip
 end
@@ -566,7 +748,7 @@ expect_cmds ""; [ "$(cat "$FB/mode")" = fastboot ] || fail "restarted"
 end
 
 begin flash_resumed_blobs_file_gone
-# z9x_blobs written in that visit: the resumed run does not need the blobs file again
+# lumen_blobs written in that visit: the resumed run does not need the blobs file again
 dev_stock; touch "$FB/flash_fail_system_$SL"; inst 'ERASE\n\n' -Ip "$ADDR" flash
 [ "$(st step_zblobs)" = done ] && [ "$(st step_system)" = started ] || fail "state after the first run"
 rm -f "$FB/flash_fail_system_$SL" "$C/backup/$BLOBN"; : > "$FB/fb.log"; inst 'ERASE\n' flash
@@ -595,7 +777,7 @@ expect_cmds "$F reboot;"; [ -z "$(st step_fastboot)" ] || fail "step_fastboot ke
 end
 
 begin flash_resumed_blobs_needed_no_blobs_named
-# system begun without z9x_blobs (-NoBlobs), the next run without -NoBlobs and without the file: -NoBlobs is the way out
+# system begun without lumen_blobs (-NoBlobs), the next run without -NoBlobs and without the file: -NoBlobs is the way out
 inst 'ERASE\n\n' -Ip "$ADDR" -NoBlobs flash
 touch "$FB/flash_fail_system_$SL"; : > "$FB/fb.log"
 sed -i.bak -e 's/^step_flash=.*/step_flash=/' -e 's/^step_wipe=.*/step_wipe=/' -e 's/^step_system=.*/step_system=started/' "$C/state/$ID/state"
@@ -653,7 +835,52 @@ lumen_update_refusal() {  # case status cow expected: Lumen OS runs, its update 
 }
 lumen_update_refusal flash_lumen_merging merging "" "an update is finishing (snapshot-update-status merging): start Lumen OS and wait 10 minutes"
 lumen_update_refusal flash_lumen_snapshotted snapshotted cow "an update is finishing (snapshot-update-status snapshotted): start Lumen OS and wait 10 minutes"
-lumen_update_refusal flash_lumen_cow none cow "*-cow partitions: an update is finishing. Start Lumen OS and wait 10 minutes"
+
+begin flash_lumen_cow_leftover_cleared
+# Lumen OS on the other slot after its own update, merged: the *-cow it left are deleted like stock's, the visit goes on
+dev_stock; echo lumen > "$FB/mode"; on_slot "$OSL"; echo "system_$OSL-cow 104857600" >> "$FB/parts"
+inst 'ERASE\n\n' -Ip "$ADDR" flash
+expect_rc 0; expect_out "removing update leftover system_$OSL-cow"
+expect_cmds "$(flash_full | sed "s|^$F getvar all;|$F getvar all;$F delete-logical-partition system_$OSL-cow;$F getvar all;|")"
+end
+
+begin flash_cow_update_in_mapper
+# before fastbootd adb showed a snapshot device of an update (system_<slot>-base): every *-cow kept, STOP before any
+# write although snapshot-update-status says none
+dev_stock; echo "system_${SL}-cow 1048576" >> "$FB/parts"; echo "system_${SL}-base" >> "$FB/mapper.stock"
+inst 'ERASE\n\n' -Ip "$ADDR" flash
+expect_rc 1; expect_out "fastboot mode check failed: an XGIMI update is staged or not finished (/dev/block/mapper/system_${SL}-base): let the projector start, turn automatic updates off, wait 10 minutes."
+expect_out "Nothing was written. The projector starts its old system."; expect_cmds "$F getvar all;$F reboot;"
+end
+
+begin flash_lumen_cow_update_root
+# Lumen OS with a root shell: libsnapshot's boot indicator in /metadata/ota keeps the *-cow it left, STOP, never the wipe
+dev_stock; echo lumen > "$FB/mode"; on_slot "$OSL"; echo "system_$OSL-cow 104857600" >> "$FB/parts"
+touch "$FB/rooted"; printf 'snapshot-boot\nstate\n' > "$FB/ota_ls"
+inst 'ERASE\n\n' -Ip "$ADDR" flash
+expect_rc 1; expect_out "fastboot mode check failed: an update is finishing (/metadata/ota/snapshot-boot): start Lumen OS and wait 10 minutes."
+expect_out "Nothing was written. The projector starts its old system."; expect_cmds "$F getvar all;$F reboot;"
+for p in $WIPEP; do [ ! -e "$FB/formatted_$p" ] || fail "$p formatted"; done
+end
+
+begin flash_lumen_cow_root_merged
+# Lumen OS with a root shell, its update merged (state 08 05, no boot indicator): the *-cow it left are deleted
+dev_stock; echo lumen > "$FB/mode"; on_slot "$OSL"; echo "system_$OSL-cow 104857600" >> "$FB/parts"
+touch "$FB/rooted"; printf 'state\n' > "$FB/ota_ls"; echo ' 08 05' > "$FB/ota_state"
+inst 'ERASE\n\n' -Ip "$ADDR" flash
+expect_rc 0; expect_out "removing update leftover system_$OSL-cow"
+expect_cmds "$(flash_full | sed "s|^$F getvar all;|$F getvar all;$F delete-logical-partition system_$OSL-cow;$F getvar all;|")"
+end
+
+begin flash_lumen_cow_not_leftover
+# Lumen OS runs, a *-cow of the slot it left: STOP with the cause (no wait helps), never the wipe
+dev_stock; echo lumen > "$FB/mode"; on_slot "$OSL"; echo "system_$SL-cow 104857600" >> "$FB/parts"
+inst 'ERASE\n\n' -Ip "$ADDR" flash
+expect_rc 1; expect_out "fastboot mode check failed: system_$SL-cow is not a leftover of a finished update of slot $OSL"
+expect_out "starting Lumen OS or waiting does not remove it"; expect_no_out "wait 10 minutes"
+expect_out "Nothing was written. The projector starts its old system."; expect_cmds "$F getvar all;$F reboot;"
+for p in $WIPEP; do [ ! -e "$FB/formatted_$p" ] || fail "$p formatted"; done
+end
 
 begin flash_resumed_merging_stays
 # system begun, then the next visit finds an update merging: it stops in fastboot mode, the wipe never runs
@@ -687,13 +914,13 @@ end
 # ---------------------------------------------------------------- verify
 begin verify_ok
 echo lumen > "$FB/mode"; inst '' -Ip "$ADDR" verify
-expect_rc 0; expect_out "Lumen OS $VER on the $NAME $SER"; expect_out "MediaTek / XGIMI files (z9x_blobs"; expect_out "verify passed"
+expect_rc 0; expect_out "Lumen OS $VER on the $NAME $SER"; expect_out "MediaTek / XGIMI files (lumen_blobs"; expect_out "verify passed"
 [ "$(st step_verify)" = done ] || fail "state"
 end
 
 begin verify_blobs_missing
-echo lumen > "$FB/mode"; setp lumen sys.z9x.blobs missing; inst '' -Ip "$ADDR" verify
-expect_rc 0; expect_out "sys.z9x.blobs=missing"; [ -z "$(st step_verify)" ] || fail "state"
+echo lumen > "$FB/mode"; setp lumen sys.lumen.blobs missing; inst '' -Ip "$ADDR" verify
+expect_rc 0; expect_out "sys.lumen.blobs=missing"; [ -z "$(st step_verify)" ] || fail "state"
 end
 
 begin verify_not_lumen
@@ -735,31 +962,31 @@ GREF=$(python3 -I "$HBG" image "$GZIP" --allow "$GFX/allow.txt" --mkfs "$HEU/mkf
   || { echo "hb_gapps_allow.py image failed"; exit 1; }
 GZSHA=$(echo "$GREF" | awk '{print $1}'); GSHA=$(echo "$GREF" | awk '{print $4}'); GSIZE=$(echo "$GREF" | awk '{print $5}')
 GNEED=$(( (GSIZE + 1048575) / 1048576 * 1048576 ))
-GIMG="state/gapps/z9x_gapps-$(printf '%s' "$GZSHA" | cut -c1-16).img"
+GIMG="state/gapps/lumen_gapps_addon-$(printf '%s' "$GZSHA" | cut -c1-16).img"
 gapps_case() {  # [stock]: the case's installer with the test add-on lists; Lumen OS of this projector without Google runs
   cp "$GFX/allow.txt" "$C/inst/$GALLOW"; printf '%s\n' "$GREF" > "$C/inst/$GIMAGES"
-  mkdir -p "$DEV/system/etc/z9x"
-  cp "$GFX/allow.txt" "$DEV/system/etc/z9x/gapps_allow.txt"; cp "$G/release/ota/image/z9x_gapps.sh" "$DEV/system/etc/z9x/z9x_gapps.sh"
-  printf '%s\n' ro.z9x.gms=0 sys.z9x.gapps=none ro.debuggable=1 >> "$FB/props.lumen"
+  mkdir -p "$DEV/system/etc/lumen"
+  cp "$GFX/allow.txt" "$DEV/system/etc/lumen/gapps_allow.txt"; cp "$G/release/ota/image/lumen_gapps_addon.sh" "$DEV/system/etc/lumen/lumen_gapps_addon.sh"
+  printf '%s\n' ro.lumen.gms=0 sys.lumen.gapps_addon=none ro.debuggable=1 >> "$FB/props.lumen"
   [ "${1-}" = stock ] || echo lumen > "$FB/mode"
 }
 gapps_visit() {  # [create|resize]: the fastboot commands of a whole 'gapps -Zip' visit on the case's slot
-  local w="$F getvar all;$F ${1:-create}-logical-partition z9x_gapps_$CSL $GNEED;$F flash z9x_gapps_$CSL $GIMG;" p
+  local w="$F getvar all;$F ${1:-create}-logical-partition lumen_gapps_addon_$CSL $GNEED;$F flash lumen_gapps_addon_$CSL $GIMG;" p
   for p in $WIPEP; do w="$w$F format:ext4 $p;"; done
   printf '%s' "$w$F reboot;"
 }
-gapps_flashed() { [ "$( (sha256sum "$FB/z9x_gapps_$CSL.img" 2>/dev/null || shasum -a 256 "$FB/z9x_gapps_$CSL.img") | cut -d' ' -f1)" = "$GSHA" ] || fail "z9x_gapps_$CSL is not the checked add-on image"; }
+gapps_flashed() { [ "$( (sha256sum "$FB/lumen_gapps_addon_$CSL.img" 2>/dev/null || shasum -a 256 "$FB/lumen_gapps_addon_$CSL.img") | cut -d' ' -f1)" = "$GSHA" ] || fail "lumen_gapps_addon_$CSL is not the checked add-on image"; }
 realimg() {  # the case's release image as a small real erofs: this projector's Lumen OS props and the image's add-on files
   local d=$C/sysimg
-  rm -rf "$d"; mkdir -p "$d/system/product/etc" "$d/system/etc/z9x"
+  rm -rf "$d"; mkdir -p "$d/system/product/etc" "$d/system/etc/lumen"
   printf '%s\n' "$LPROP=$LVAL" "$VPROP=$VER" ro.adb.secure=1 > "$d/system/product/etc/build.prop"
-  cp "$G/release/ota/image/z9x_gapps.sh" "$d/system/etc/z9x/z9x_gapps.sh"; cp "$GFX/allow.txt" "$d/system/etc/z9x/gapps_allow.txt"
-  [ "${1-}" = old ] && { sed -i.bak '/lumen-gapps-fs:/d' "$d/system/etc/z9x/z9x_gapps.sh"; rm -f "$d/system/etc/z9x/z9x_gapps.sh.bak"; }
+  cp "$G/release/ota/image/lumen_gapps_addon.sh" "$d/system/etc/lumen/lumen_gapps_addon.sh"; cp "$GFX/allow.txt" "$d/system/etc/lumen/gapps_allow.txt"
+  [ "${1-}" = old ] && { sed -i.bak '/lumen-gapps-fs:/d' "$d/system/etc/lumen/lumen_gapps_addon.sh"; rm -f "$d/system/etc/lumen/lumen_gapps_addon.sh.bak"; }
   rm -f "$C/inst/$IMGN"; "$HEU/mkfs.erofs" --quiet -b4096 -T1230768000 "$C/inst/$IMGN" "$d" >/dev/null 2>&1 || fail "mkfs.erofs of the test image"
   sign "$C/inst" k
 }
 onepass_full() {  # the fastboot commands of a whole -GappsZip install visit on the case's slot
-  local w="$F getvar all;$F create-logical-partition z9x_blobs_$CSL 4194304;$F flash z9x_blobs_$CSL backup/$BLOBN;$F flash system_$CSL inst/$IMGN;$F getvar partition-size:system_$CSL;$F getvar all;$F create-logical-partition z9x_gapps_$CSL $GNEED;$F flash z9x_gapps_$CSL $GIMG;" p
+  local w="$F getvar all;$F create-logical-partition lumen_blobs_$CSL 4194304;$F flash lumen_blobs_$CSL backup/$BLOBN;$F flash system_$CSL inst/$IMGN;$F getvar partition-size:system_$CSL;$F getvar all;$F create-logical-partition lumen_gapps_addon_$CSL $GNEED;$F flash lumen_gapps_addon_$CSL $GIMG;" p
   for p in $WIPEP; do w="$w$F format:ext4 $p;"; done
   printf '%s' "$w$F reboot;"
 }
@@ -767,7 +994,7 @@ onepass_full() {  # the fastboot commands of a whole -GappsZip install visit on 
 begin gapps_install
 gapps_case; inst 'no\nERASE\n\n' -Ip "$ADDR" -ErofsUtils "$EUD" -Zip "$GZIP" gapps
 expect_rc 0; expect_out "$GNAME, sha256"; expect_out "erofs-utils 1.9.4 (-ErofsUtils"; expect_out "files checked"
-expect_out "Adding Google services (slot $SL)"; expect_out "fastboot mode: $NAME $SER, slot $SL"; expect_out "z9x_gapps_$SL: $GNAME"
+expect_out "Adding Google services (slot $SL)"; expect_out "fastboot mode: $NAME $SER, slot $SL"; expect_out "lumen_gapps_addon_$SL: $GNAME"
 expect_out "with the Google sign-in step"; expect_cmds "$(gapps_visit)"; gapps_flashed
 for p in $WIPEP; do [ -e "$FB/formatted_$p" ] || fail "$p not formatted"; done
 [ "$(st gapps)" = "$GNAME" ] && [ "$(st step_gapps)" = done ] && [ -z "$(st gapps_fastboot)" ] || fail "state"
@@ -775,13 +1002,13 @@ grep -qE ' (push|root)( |$)' "$FB/adb.log" && fail "adb push or root used"
 end
 
 begin gapps_install_over_old
-gapps_case; echo "z9x_gapps_$SL 536870912" >> "$FB/parts"; setp lumen sys.z9x.gapps off
+gapps_case; echo "lumen_gapps_addon_$SL 536870912" >> "$FB/parts"; setp lumen sys.lumen.gapps_addon off
 inst 'no\nERASE\n\n' -Ip "$ADDR" -ErofsUtils "$EUD" -Zip "$GZIP" gapps
 expect_rc 0; expect_cmds "$(gapps_visit resize)"; gapps_flashed
 end
 
 begin gapps_install_same_on
-gapps_case; setp lumen sys.z9x.gapps ok; echo "sys.z9x.gapps.zip=$GZSHA" >> "$FB/props.lumen"
+gapps_case; setp lumen sys.lumen.gapps_addon ok; echo "sys.lumen.gapps_addon.zip=$GZSHA" >> "$FB/props.lumen"
 inst '' -Ip "$ADDR" -ErofsUtils "$EUD" -Zip "$GZIP" gapps
 expect_rc 0; expect_out "are already installed and on: nothing to do. Nothing was written."; expect_cmds ""
 end
@@ -792,7 +1019,7 @@ expect_rc 1; expect_out "is not the MindTheGapps file this installer accepts"; e
 end
 
 begin gapps_install_image_does_not_accept
-gapps_case; grep -v '^zip=' "$GFX/allow.txt" > "$DEV/system/etc/z9x/gapps_allow.txt"
+gapps_case; grep -v '^zip=' "$GFX/allow.txt" > "$DEV/system/etc/lumen/gapps_allow.txt"
 inst '' -Ip "$ADDR" -ErofsUtils "$EUD" -Zip "$GZIP" gapps
 expect_rc 1; expect_out "does not accept this file yet: update Lumen OS first"; expect_cmds ""
 end
@@ -807,7 +1034,7 @@ end
 begin gapps_install_flash_fails
 gapps_case; touch "$FB/flash_fail_z9x_gapps_$SL"; inst 'no\nERASE\n\n' -Ip "$ADDR" -ErofsUtils "$EUD" -Zip "$GZIP" gapps
 expect_rc 1; expect_out "could not be written and was removed again. Nothing else changed"
-expect_cmds "$F getvar all;$F create-logical-partition z9x_gapps_$SL $GNEED;$F flash z9x_gapps_$SL $GIMG;$F delete-logical-partition z9x_gapps_$SL;$F reboot;"
+expect_cmds "$F getvar all;$F create-logical-partition lumen_gapps_addon_$SL $GNEED;$F flash lumen_gapps_addon_$SL $GIMG;$F delete-logical-partition lumen_gapps_addon_$SL;$F reboot;"
 end
 
 begin gapps_install_wipe_fails_then_resumed
@@ -822,10 +1049,10 @@ expect_cmds "$(gapps_visit resize)"; gapps_flashed; ! adb_talked || fail "adb us
 end
 
 begin gapps_remove
-gapps_case; echo "z9x_gapps_$SL $GNEED" >> "$FB/parts"; setp lumen sys.z9x.gapps ok
+gapps_case; echo "lumen_gapps_addon_$SL $GNEED" >> "$FB/parts"; setp lumen sys.lumen.gapps_addon ok
 inst 'ERASE\n\n' -Ip "$ADDR" -Remove gapps
-expect_rc 0; expect_out "z9x_gapps_$SL deleted"
-w="$F getvar all;$F delete-logical-partition z9x_gapps_$SL;"; for p in $WIPEP; do w="$w$F format:ext4 $p;"; done
+expect_rc 0; expect_out "lumen_gapps_addon_$SL deleted"
+w="$F getvar all;$F delete-logical-partition lumen_gapps_addon_$SL;"; for p in $WIPEP; do w="$w$F format:ext4 $p;"; done
 expect_cmds "$w$F reboot;"
 end
 
@@ -834,8 +1061,23 @@ gapps_case; inst '' -Ip "$ADDR" gapps
 expect_rc 0; expect_out "no Google services added. To add them: lumen-install.cmd gapps -Zip FILE"
 end
 
+# a model in testing (installer_hb.sh): gapps -Zip and -Remove stop before anything is written
+for m in ${TCHK-}; do
+  begin "testing_${m}_gapps_install_refused"
+  syn_conf "$m"
+  gapps_case; as_model "$m" "$(dry_fw "$m")"; inst 'no\nERASE\n\n' -Ip "$ADDR" -ErofsUtils "$EUD" -Zip "$GZIP" gapps
+  expect_rc 1; testing_said "$m"
+  end
+  begin "testing_${m}_gapps_remove_refused"
+  syn_conf "$m"
+  gapps_case; as_model "$m" "$(dry_fw "$m")"; echo "lumen_gapps_addon_$SL $GNEED" >> "$FB/parts"; setp lumen sys.lumen.gapps_addon ok
+  inst 'ERASE\n\n' -Ip "$ADDR" -Remove gapps
+  expect_rc 1; testing_said "$m"
+  end
+done
+
 begin gapps_status_off_turned_on
-gapps_case; setp lumen sys.z9x.gapps off; ADBW="-s $ADDR root;-s $ADDR shell rm -rf /metadata/z9x_gapps;-s $ADDR reboot;"
+gapps_case; setp lumen sys.lumen.gapps_addon off; ADBW="-s $ADDR root;-s $ADDR shell rm -rf /metadata/lumen_gapps_addon;-s $ADDR reboot;"
 inst 'yes\n' -Ip "$ADDR" gapps
 expect_rc 0; expect_out "turned on. The projector restarts"; [ -e "$FB/gapps_on_again" ] && [ -e "$FB/rebooted" ] || fail "not turned on again"
 end
@@ -847,7 +1089,7 @@ expect_rc 0; expect_out "GSF ID: 3a1b2c3d4e5f6a7b"; expect_cmds ""
 end
 
 begin verify_gapps_on
-gapps_case; setp lumen sys.z9x.gapps ok; inst '' -Ip "$ADDR" verify
+gapps_case; setp lumen sys.lumen.gapps_addon ok; inst '' -Ip "$ADDR" verify
 expect_rc 0; expect_out "Google services added by you ('gapps'): on"; expect_out "verify passed"
 end
 
@@ -855,7 +1097,7 @@ begin onepass_full
 gapps_case stock; realimg; dev_stock; inst 'no\nERASE\n\n' -Ip "$ADDR" -ErofsUtils "$EUD" -GappsZip "$GZIP"
 expect_rc 0; expect_out "the image takes the Google services add-on as erofs"
 expect_out "With -GappsZip the same visit also writes the Google services from $GNAME into the partition"
-expect_out "z9x_gapps_$SL: $GNAME"; expect_out "with the Google sign-in step"; expect_out "register the GSF ID"
+expect_out "lumen_gapps_addon_$SL: $GNAME"; expect_out "with the Google sign-in step"; expect_out "register the GSF ID"
 expect_cmds "$(onepass_full)"; gapps_flashed; roundtrip
 [ "$(st step_flash)" = done ] && [ "$(st step_gapps_flash)" = done ] && [ "$(st gapps_plan)" = "$GZSHA" ] || fail "state"
 end
@@ -887,7 +1129,7 @@ end
 begin onepass_gapps_create_fails_without_google
 gapps_case stock; realimg; dev_stock; touch "$FB/create_fail_z9x_gapps_$SL"
 inst 'no\nERASE\n\n' -Ip "$ADDR" -ErofsUtils "$EUD" -GappsZip "$GZIP"
-expect_rc 0; expect_out "z9x_gapps_$SL could not be created: the install goes on without Google services"
+expect_rc 0; expect_out "lumen_gapps_addon_$SL could not be created: the install goes on without Google services"
 [ "$(st step_gapps_flash)" = skipped:create ] && [ -z "$(st gapps_plan)" ] || fail "state"
 end
 

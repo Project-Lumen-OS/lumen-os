@@ -43,6 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Focus events: the hwbinder callback (GmpfClient.FocusCallback) replies at once and posts the event
  * to the MAIN thread (dispatchEvent): AK events 105-118 and 120 go to AkOverlay.onFocusEvent first;
+ * 105 "AK_Curtain_Fit_Guide" opens the stock fit-to-screen hint window (core CurtainAlignOverlay);
  * then every Hal.FocusEventListener sees the event; unless AkOverlay handled it, the old handling
  * (AF toasts, motor-limit stop, curtain hint) runs on the "lumen-hal" thread.
  *
@@ -613,6 +614,11 @@ final class HalController {
                 Log.w(TAG, "AkOverlay.onFocusEvent(" + type + "): " + t);
             }
         }
+        // the stock fit-to-screen hint window: "Fit to screen now" (newAutoKst(11)) with fit on makes the vendor reset
+        // the keystone, send 105 "AK_Curtain_Fit_Guide" and wait for newAutoKst(12) (stock SystemUI release_838 of the
+        // RS 20 v1.6.52: FocusUIV2:552 -> AuxiliaryCurtainAlignDialog, OK = newAutoKst(12); the Z9X HB code). Without
+        // the window the fit waited forever (RS 20 Plus a user report: newAutoKst(11) -> 105 guide, nothing after)
+        if (CurtainAlignOverlay.onFocusEvent(type, value)) handled = true;
         for (Hal.FocusEventListener l : Hal.LISTENERS) {
             try { l.onFocusEvent(type, value); } catch (Throwable t) { Log.w(TAG, "focus listener: " + t); }
         }
@@ -750,6 +756,48 @@ final class HalController {
             return REQ_NOT_READY;
         }
         return REQ_OK;
+    }
+
+    /**
+     * "Continue" (OK) on the stock fit-to-screen hint window (core CurtainAlignOverlay): newAutoKst(12), as stock
+     * AuxiliaryCurtainAlignDialog.onKeyUp. Stock sends it at once; Lumen keeps its keystone interlock (one keystone at a
+     * time, confirmed motor stop). Any thread.
+     */
+    void requestCurtainAlign() {
+        if (!featureEnabled()) {
+            Log.i(TAG, "curtain align refused: feature not ON");
+            return;
+        }
+        if (!connected) { Ui.toast(app, R.string.toast_not_ready); return; }
+        if (!kstInFlight.compareAndSet(false, true)) {
+            Log.w(TAG, "curtain align: a keystone is still running");
+            Ui.toast(app, R.string.toast_kst_busy);
+            return;
+        }
+        if (!kst.post(this::runCurtainAlign)) kstInFlight.set(false);
+    }
+
+    /** kst thread: newAutoKst(12) after a confirmed motor stop. The caller claimed kstInFlight. */
+    private void runCurtainAlign() {
+        try {
+            if (!motor.stopAndWait(2_000) || !motor.isIdleConfirmed()) {
+                Log.w(TAG, "curtain align refused: motor stop not confirmed (" + motor.describe() + ")");
+                Ui.toast(app, R.string.toast_failed);
+                return;
+            }
+            try {
+                byte r = client.newAutoKst(AutoKstMode.CURTAIN_ALIGN);
+                Log.i(TAG, "newAutoKst(12) -> " + r);
+            } finally {
+                lastKstEndAt = SystemClock.elapsedRealtime();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "curtain align: " + t);
+            Ui.toast(app, R.string.toast_failed);
+        } finally {
+            kstInFlight.set(false);
+            try { org.lumen.projector.setup.SetupEvents.kst(app); } catch (Throwable ignored) { }
+        }
     }
 
     /**

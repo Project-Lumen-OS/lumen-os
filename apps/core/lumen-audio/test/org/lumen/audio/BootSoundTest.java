@@ -102,6 +102,19 @@ public final class BootSoundTest {
         C.ok("every model of the registry is checked (" + profiles.size() + ")", profiles.size() >= 26);
         for (String code : profiles) {
             C.ok(code + ": the profile has power.on_music", Check.read(new File(g, "devices/" + code + "/menu.json")).contains("\"power.on_music\""));
+            // a model without an image recipe (image none: Lumen OS Live only until a full dump) has no build descriptor
+            // and nothing to stage: its row waits for the image
+            if (("\n" + Check.descriptor(g, "devices/" + code + "/device.conf") + "\n").contains("\nimage=none\n")) {
+                boolean recipe;
+                try {
+                    Check.descriptor(g, "devices/" + code + "/build.conf");
+                    recipe = true;
+                } catch (IllegalStateException e) {
+                    recipe = false;
+                }
+                C.ok(code + ": image none, so no build descriptor and nothing staged", !recipe);
+                continue;
+            }
             String conf = "\n" + Check.descriptor(g, "devices/" + code + "/build.conf");
             C.ok(code + ": the image stages lumen_boot_sound.rc", conf.contains("apps/core/lumen-audio/image/lumen_boot_sound.rc"));
             String steps = conf.replaceAll("(?s).*\\nsteps=(\\S+).*", "$1");
@@ -136,7 +149,7 @@ public final class BootSoundTest {
                 callers.toString());
         C.ok("Z9X / HB / Play 6: the adapters no longer own the row", !rows.contains("case POWER_ON_MUSIC")
                 && !rows.contains("EnumSet.of(FeatureId.POWER_ON_MUSIC"));
-        for (String a : new String[] {"vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java",
+        for (String a : new String[] {"vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java",
                 "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbMenuGates.java",
                 "apps/LumenProjector/core/src/org/lumen/projector/panel/Play6MenuGates.java"}) {
             C.ok(a + " does not name the module row", !Check.read(new File(g, a)).contains("POWER_ON_MUSIC"));

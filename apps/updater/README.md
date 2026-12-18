@@ -1,10 +1,10 @@
 # apps/updater: the one updater app (org.lumen.updater, "Lumen OS update")
 
 Every model's updater is this app: the shared module `apps/core/lumen-updater` (the whole app: screens, checks,
-download, install, statistics) plus three pieces of model data. A model ships it under the APK name it already has
-on the projectors (`/system/app/<APK>/<APK>.apk`: `Z9xUpdater` on the Z9X, `Play6Updater` on the Play 6,
-`LumenUpdater` on the HB and the X50 family); `apps/app_dirs.tsv` maps the three names to this folder. The package,
-the install paths and the OTA wire ids never change.
+download, install, statistics) plus three pieces of model data. Every model ships it as one APK,
+`/system/app/LumenUpdater/LumenUpdater.apk` (the names the first builds had are rows of `apps/app_aliases.tsv`); the
+package `org.lumen.updater`, its signer and the OTA wire ids never change, so an installed unit keeps the app's data
+and grants across the update that moves the APK.
 
 ## What a model gives
 
@@ -12,12 +12,12 @@ the install paths and the OTA wire ids never change.
 |---|---|---|
 | manifest | `apps/updater/AndroidManifest.xml` (update_engine, A/B models) or the model's own file (`devices/g0058/apps/updater/AndroidManifest.xml`: system uid and RECOVERY for the Play 6's recovery install) | the `file ... AndroidManifest.xml` line of the recipe |
 | target spec | `apps/updater/target.spec` (every model whose image names its OTA facts in `ro.lumen.ota.*`) or `devices/<code>/apps/updater/target.spec` (Z9X, Play 6) | the facts of `Target.SPEC` (UpdateTarget): property prefix, wire id, version scheme, channel rule, manifest files, guide, download folder, install kind, install checks |
-| version | the recipe's `version CODE NAME` line | only for an APK whose manifest has no version (`LumenUpdater` 7 1.0.6) |
+| version | the recipe's `version CODE NAME` line | only for an APK whose manifest has no version (`LumenUpdater` 8 1.0.7) |
 
-The recipes (`devices/g0082/app/Z9xUpdater.layers`, `devices/g0058/app/Play6Updater.layers`, and
-`apps/updater/LumenUpdater.layers` with its byte copies in `devices/g0130/app/` and `vendors/<vendor>/lines/x50/app/`,
-decision O7) name `include apps/updater/app.modules` (the shared modules, `R_EXTRA_PACKAGES`, the skip list), their
-manifest and one `gen` line:
+The recipes (`apps/updater/LumenUpdater.layers` with its byte copies in the HB line's `app/` and
+`vendors/<vendor>/lines/x50/app/`, decision O7; the Z9X's and the Play 6's own `devices/<code>/app/LumenUpdater.layers`
+next to their target data) name `include apps/updater/app.modules` (the shared modules, `R_EXTRA_PACKAGES`, the skip
+list), their manifest and one `gen` line:
 
     gen       apps/updater/tools/UpdaterTarget.java <spec> src/org/lumen/updater/Target.java
 
@@ -61,10 +61,10 @@ against `ota.conf`, the recipe copies), `fixed` (the Z9X: the fixed channel tag 
 and `recovery` (the Play 6: its own channel, no beta). The shared code has its own suite
 (`apps/core/lumen-updater/test/run.sh`, with the facts of every recipe's target, `TargetFactsTest`) and mutants
 (`apps/core/lumen-updater/test/mutate.py`, also on the specs and on `tools/UpdaterTarget.java`). Suites
-`lumenupdater_ota`, `z9x_updater`, `play6_updater` of `tools/arch/suites.sh`.
+`lumenupdater_ota`, `updater_fixed`, `updater_recovery` of `tools/arch/suites.sh`.
 
 ## History
 
-`CHANGES.md` is the updater's changelog since 1.0 (published as `docs/dev/changes/Z9xUpdater.md`). Until 2026-12-02
-the three builds had their own folders (`apps/Z9xUpdater`, `apps/Play6Updater`, `apps/LumenUpdater`), each with a
-hand-written `Target.java`; the specs reproduce those files byte for byte.
+`CHANGES.md` is the updater's changelog since 1.0 (published under `docs/dev/changes/`). Until 2026-12-02 the three
+builds had their own folders, each with a hand-written `Target.java`; the specs reproduce those files byte for byte.
+Until 2026-12-11 they also had three APK names (`apps/app_aliases.tsv`).

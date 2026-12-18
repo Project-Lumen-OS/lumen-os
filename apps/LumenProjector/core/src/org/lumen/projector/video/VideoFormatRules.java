@@ -53,6 +53,16 @@ public final class VideoFormatRules {
 
     public enum Badge { DOLBY_VISION, DOLBY_AUDIO, DOLBY_ATMOS }
 
+    /**
+     * A logo slot's width in px: the stock slot ({@code minW}, VideoLogoWindow 246 design px), wider when its name and
+     * the capsule's round ends ({@code h}: a pill, half a height each side) need more. TITAN beta25 and X50 Ultra beta34
+     * users: "Dolby Vision" ran over the border of the capsule (its letters stood on the round ends). Any language, any
+     * screen scale: {@code textW} is the name as drawn.
+     */
+    public static int logoWidth(float textW, float minW, float h) {
+        return (int) Math.ceil(Math.max(minW, textW + h));
+    }
+
     /** The facts these rules read from the model's own stock feature file. */
     public static final class Model {
         private static final Pattern KEY = Pattern.compile("key=\"([a-z_0-9]+)\"\\s+value=\"([^\"]*)\"");

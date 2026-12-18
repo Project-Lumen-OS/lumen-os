@@ -40,7 +40,7 @@ SCRIPT=$SRC/lumen_uires.sh
 RC=$SRC/init.lineage.atv.scaling.rc
 PROPS=$SRC/product_prop.txt
 RESCUE=${RESCUE:-$GSI/tools/ota/image/lumen_rescue.sh}
-# REAL_SF=<file> picks the dump; default: the first logs/*/for_101/display_4k/sf.txt of the private tree
+# REAL_SF=<file> picks the dump; default: the first logs/*/for_101/display_4k/sf.txt of the source tree
 REAL_SF=${REAL_SF:-$(ls "$GSI"/logs/*/for_101/display_4k/sf.txt 2>/dev/null | head -n 1)}
 REAL_SF=${REAL_SF:-$GSI/logs/<device>/for_101/display_4k/sf.txt}
 STOCK_SF=$GSI/../z9x-firmware-dump/info/surfaceflinger.txt
@@ -480,7 +480,7 @@ case_rc() {
   eq "product_prop.txt props" "$(grep -v '^#' "$PROPS" | grep -c =)" 3
   end
 }
-case_table() {  # the owner's modes, 1080p = stock, OSD region = WM size = mode; the density is the image's one
+case_table() {  # the maintainer's modes, 1080p = stock, OSD region = WM size = mode; the density is the image's one
                 # stock value (240: 1280x720 dp at 1080p), not a mode value
   begin table
   eq "rows" "$(awk -v q="'" '/^MODES=/{ t = 1 } t { n++; if ($0 ~ q "$" && n > 1) exit } END { print n }' "$SCRIPT")" 3

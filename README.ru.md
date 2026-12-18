@@ -27,34 +27,35 @@ TITAN, MIRA и AURA, список ниже. Сайт и инструкция п�
 <!-- models:install:begin -->
 | Проектор | Код модели | Что можно | Инструкция |
 |---|---|---|---|
-| XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/hb/ru.md) |
-| XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/hb/ru.md) |
-| XGIMI TITAN Noir | H0061 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/x50max/ru.md) |
-| XGIMI Play 6 | G0058 | Установка с компьютера | [инструкция](docs/install/play6/ru.md) |
-| XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI MIRA 4K | G0109 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI MIRA 4K Pro | G0110 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS 20 | G0087 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Plus | G0063 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Plus Highlight | G0079 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Plus New | G0086 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Pro | G0088 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Pro Master | G0077 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Pro Max Highlight | G0089 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Ultra | G0067 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS 20 Ultra Master | G0078 | только Lumen OS Live, бета | [инструкция](docs/install/z9x/ru.md) |
-| XGIMI RS30 Pro | G0125 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS30 Pro Flagship | G0171 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS30 Pro Max | G0124 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS30 Ultra | G0114 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS30 Ultra Highlight | G0170 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS30 Ultra Max | G0115 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
-| XGIMI RS30 Ultra Max Flagship | G0155 | только Lumen OS Live, бета | [инструкция](docs/install/x50/ru.md) |
+| XGIMI Z9X | G0082 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/aidl/ru.md) |
+| XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Установить Lumen OS насовсем | [инструкция](docs/install/aidl/ru.md) |
+| XGIMI TITAN Noir | H0061 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI Play 6 | G0058 | Установка с компьютера | [инструкция](docs/install/computer-install/ru.md) |
+| XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI MIRA 4K | G0109 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI MIRA 4K Pro | G0110 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS 20 | G0087 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Plus | G0063 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Plus Highlight | G0079 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Plus New | G0086 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Pro | G0088 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Pro Master | G0077 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Pro Max Highlight | G0089 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Ultra | G0067 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS 20 Ultra Master | G0078 | только Lumen OS Live, бета | [инструкция](docs/install/hidl/ru.md) |
+| XGIMI RS30 Pro | G0125 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Pro Flagship | G0171 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Pro Max | G0124 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra | G0114 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Flagship | G0169 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Highlight | G0170 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Max | G0115 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
+| XGIMI RS30 Ultra Max Flagship | G0155 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
 <!-- models:end -->
 
 Lumen OS Live запускает Lumen OS с проектора и не трогает систему XGIMI. Установить Lumen OS насовсем значит заменить
@@ -71,7 +72,7 @@ Lumen OS Live запускает Lumen OS с проектора и не трог
 3. Подключите проектор к интернету, откройте приложение Lumen OS Live и запустите Lumen OS Live.
 4. Если понравилось, внутри Lumen OS Live откройте «Установить Lumen OS насовсем».
 
-Play 6 ставится с компьютера, см. [инструкцию для Play 6](docs/install/play6/ru.md).
+Play 6 ставится с компьютера, см. [инструкцию для Play 6](docs/install/computer-install/ru.md).
 
 ## Обновления и возврат
 

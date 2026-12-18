@@ -4,7 +4,7 @@
 # focus screen (test/ui/build.sh EXTRA_SRC + EXTRA_ACTIVITIES) and runs test/ui/focus_idle_walk.py (no idle close,
 # 2026-11-28: open at 31 s without keys, BACK closes). The X50 copy of the tree answers its model check as a
 # G0111 (TREE_PATCH, test APK only), since FocusActivity finishes off an X50. The manual focus of the Z9X, RS 20, HB
-# and Play 6 is no activity any more (ManualFocusWindow, an overlay window of the app, LR-PVFCD0): its no-idle-close
+# and Play 6 is no activity any more (ManualFocusWindow, an overlay window of the app, a user report): its no-idle-close
 # rule is proven on the host (test/keytools: KeyToolsTest advances 120 s with the tool window open, wiring.py NO_TIMER).
 #   sh apps/core/lumen-menu/test/ui/run_focus_idle.sh SERIAL [OUT]
 set -eu

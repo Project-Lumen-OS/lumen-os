@@ -23,7 +23,7 @@ import java.util.function.Predicate;
  * model / feature.xml-off gating, the game menu items, the option tokens of every table equal the profile's options,
  * the HB wire values (stock dapengse tree / allowed.tsv), the light range without the Boost step, and projection.
  *
- *   java -cp ... org.lumen.projector.panel.HbMenuGatesTest <devices/g0130/menu.json>
+ *   java -cp ... org.lumen.projector.panel.HbMenuGatesTest <devices/g0130/menu.json> <its picture_modes.tsv>
  */
 public final class HbMenuGatesTest {
     private static int pass, fail;
@@ -37,9 +37,9 @@ public final class HbMenuGatesTest {
         check(what + ": want " + want + ", got " + got, want == null ? got == null : want.equals(got));
     }
 
-    /** HbFeatures switches of a G0130 on 6.17.12 (every key the gates name ON). */
+    /** AidlFeatures switches of a G0130 on 6.17.12 (every key the gates name ON). */
     private static final Predicate<String> G0130 = f -> true;
-    /** G0148 / unknown model / unreadable feature.xml: HbFeatures.modelOff = BOOST and COLOR_TEMP off. */
+    /** G0148 / unknown model / unreadable feature.xml: AidlFeatures.modelOff = BOOST and COLOR_TEMP off. */
     /** The id texts of a set of features (the checks below name features by their id). */
     private static List<String> ids(java.util.Collection<FeatureId> fs) {
         List<String> out = new ArrayList<>();
@@ -48,7 +48,7 @@ public final class HbMenuGatesTest {
     }
 
     /** CHOICE rows of the shared settings rows (SettingsRows), checked against GeneralChoices instead of a gates table. */
-    private static final Set<FeatureId> GENERAL = new HashSet<>(Arrays.asList(FeatureId.POWER_BOOT_SOURCE, FeatureId.VOICE_LANGUAGE));
+    private static final Set<FeatureId> GENERAL = java.util.Collections.singleton(FeatureId.VOICE_LANGUAGE);
 
     private static final Predicate<String> G0148 = f -> !f.equals("BOOST") && !f.equals("COLOR_TEMP");
 
@@ -73,6 +73,8 @@ public final class HbMenuGatesTest {
     }
 
     public static void main(String[] a) throws Exception {
+        // the model's picture tables (PictureTables), read as the app reads its asset at start
+        PictureTables.load(new String(Files.readAllBytes(Paths.get(a[1])), StandardCharsets.UTF_8));
         String json = new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8);
         MenuProfile p = MenuProfile.parse(json);
         check("profile parses: " + p.problems(), p.ok());
@@ -160,10 +162,6 @@ public final class HbMenuGatesTest {
             eq("tokens of " + t.feature, p.options(t.feature), new ArrayList<>(t.wire.keySet()));
             for (String tok : t.wire.keySet()) eq("round trip " + t.feature + " " + tok, tok, t.token(t.wire(tok)));
         }
-        // source at power-on and speech language: the shared settings rows write them (SettingsRows over the Z9X and HB
-        // SettingsDevice: two HDMI inputs, the index is the stored BootSource value)
-        eq("source at power-on: the tokens SettingsDevice gives (GeneralChoices.BOOT_TWO_HDMI)",
-                Arrays.asList(GeneralChoices.BOOT_TWO_HDMI), p.options(FeatureId.POWER_BOOT_SOURCE));
         eq("speech language: the tokens VoiceSettings writes (GeneralChoices.VOICE)", Arrays.asList(GeneralChoices.VOICE),
                 p.options(FeatureId.VOICE_LANGUAGE));
         eq("senior colour: the shared rule's tokens (ElderColorRule)", java.util.Arrays.asList(org.lumen.menu.ElderColorRule.TOKENS),
@@ -192,7 +190,7 @@ public final class HbMenuGatesTest {
         eq("output bt kind", "BT", HbMenuGates.outputKind("bt"));
         eq("output kind back", "bt", HbMenuGates.outputToken("BT"));
         eq("output unknown", null, HbMenuGates.outputKind("hdmi"));
-        // 2026-11-14 (Slava): Headphones chosen, no Bluetooth output: the row must not offer Bluetooth (the HB refused
+        // 2026-11-14 (a tester): Headphones chosen, no Bluetooth output: the row must not offer Bluetooth (the HB refused
         // it and the row kept showing it); the options are the rows the HB offers, in their order, each once
         eq("output options: the offered rows only", Arrays.asList("auto", "speaker", "arc", "wired"),
                 HbMenuGates.outputTokens(Arrays.asList("AUTO", "SPEAKER", "ARC", "WIRED")));

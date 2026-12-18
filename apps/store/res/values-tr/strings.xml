@@ -63,8 +63,8 @@
     <string name="store_note_installed">Satır yüklemeden hemen sonra çıktı. Modülü kaldırmak satırı ve ayarlarını da kaldırır.</string>
     <string name="store_note_available">Yüklemeden sonra satır bu sayfada çıkar. Modülü kaldırmak satırı ve ayarlarını da kaldırır.</string>
     <string name="store_next_row">Satır %1$s sayfasında çıkar ve hemen çalışır.</string>
-    <string name="store_next_updates">Yeni sürümleri Store günlük denetiminde kendisi yükler.</string>
-    <string name="store_next_remove">Modülü istediğiniz zaman kaldırabilirsiniz.</string>
+    <string name="store_next_updates">Yeni sürümler Güncellemeler bölümünde bekler ve yalnızca siz onayladığınızda yüklenir.</string>
+    <string name="store_next_remove">Buradan istediğiniz zaman kaldırabilirsiniz.</string>
     <string name="store_step_of">adım %1$d / %2$d</string>
     <string name="store_step_download">İndirme</string>
     <string name="store_step_downloaded">%1$s indirildi</string>

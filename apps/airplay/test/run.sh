@@ -10,16 +10,17 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -Xlint:all -Werror -proc:none -d "$OUT" \
   "$HERE"/src/org/lumen/airplay/cast/*.java "$HERE"/test/org/lumen/airplay/cast/*.java
-# the shipping models: every model code (device.conf models=) of a device with an image recipe, from the registry
+# the shipping models with casting data: every model code (device.conf models=) of a device with an image recipe and a
+# cast.conf, from the registry (tools/devices/cast_models.py devices); a model without casting data (KD11CN) runs the
+# receivers on the defaults and has no row
 SHIPPING=$(python3 -B - "$HERE/../.." <<'PY'
 import os, sys
 sys.path.insert(0, os.path.join(sys.argv[1], "tools", "devices"))
-import devices
+import devices, cast_models
 out = []
-for c in sorted(os.listdir(os.path.join(sys.argv[1], "devices"))):
-    if devices.layered.exists(os.path.join(sys.argv[1], "devices", c, "build.conf")):
-        m = devices.get(sys.argv[1], c).get("models", "")
-        out += m.split() if isinstance(m, str) else list(m)
+for c in cast_models.devices(sys.argv[1]):
+    m = devices.get(sys.argv[1], c).get("models", "")
+    out += m.split() if isinstance(m, str) else list(m)
 print(" ".join(sorted(set(out))))
 PY
 )
@@ -32,6 +33,18 @@ grep -A12 'android:name=".CastActivity"' "$M" | grep -q 'android.intent.category
   || { echo "FAIL manifest: the casting screen has no Home tile (LEANBACK_LAUNCHER)"; bad=1; }
 grep -q 'uses-permission android:name="org.lumen.miracast.permission.CONTROL"' "$M" \
   || { echo "FAIL manifest: no Miracast control permission"; bad=1; }
+# screen mirroring on a cable: the open casting screen turns Wi-Fi on once per opening (CastRules.wifiForMirroring)
+CA="$HERE/src/org/lumen/airplay/CastActivity.java"
+grep -q 'uses-permission android:name="android.permission.CHANGE_WIFI_STATE"' "$M" \
+  || { echo "FAIL manifest: the casting screen cannot turn Wi-Fi on (CHANGE_WIFI_STATE)"; bad=1; }
+grep -A4 '            Player p = readPlayer();' "$CA" | grep -q '            mirroringWifi(k);' \
+  || { echo "FAIL casting screen: the screen mirroring Wi-Fi rule is not asked on each read"; bad=1; }
+grep -q 'if (!CastRules.wifiForMirroring(card, wm.isWifiEnabled(), wifiAsked)) return;' "$CA" \
+  && grep -A2 'if (!CastRules.wifiForMirroring(card, wm.isWifiEnabled(), wifiAsked)) return;' "$CA" | grep -q 'wifiAsked = true;' \
+  && grep -q 'boolean ok = wm.setWifiEnabled(true);' "$CA" \
+  || { echo "FAIL casting screen: Wi-Fi for screen mirroring not by the rule, not once, or never turned on"; bad=1; }
+grep -A3 'AirPlayService.addListener(this);' "$CA" | grep -q 'wifiAsked = false;' \
+  || { echo "FAIL casting screen: the once-per-opening mark is never reset"; bad=1; }
 grep -q 'CASTING_ACTION = "org.lumen.cast.SCREEN"' "$G/apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java" \
   || { echo "FAIL menu: the casting row opens another action"; bad=1; }
 grep -q '"org.lumen.airplay"' "$G/apps/home/src/org/lumen/home/model/AppOrder.java" \

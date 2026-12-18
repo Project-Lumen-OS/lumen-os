@@ -682,7 +682,7 @@ final class GmModel {
     static final String[] THEMES = {"default", "switch", "ps", "xbox", "mecha", "auto"};
     static final int THEME_DEFAULT = 0, THEME_SWITCH = 1, THEME_PS = 2, THEME_XBOX = 3, THEME_MECHA = 4, THEME_AUTO = 5;
     /**
-     * Themes with our own art. Default and Mecha wait for the owner's pick of their art (2026-11-28): hidden from the
+     * Themes with our own art. Default and Mecha wait for the pick of their art (2026-11-28): hidden from the
      * list until then, and a stored value of theirs shows the PLACEHOLDER picture below.
      */
     static final boolean[] THEME_DRAWN = {false, true, true, true, false, true};

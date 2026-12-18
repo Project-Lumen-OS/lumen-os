@@ -67,6 +67,7 @@
     <string name="lumen_color_range">색 범위</string>
     <string name="lumen_color_space">색 공간</string>
     <string name="lumen_color_temp_1">색온도 1</string>
+    <string name="lumen_color_temp_2">색온도 2</string>
     <string name="lumen_color_temperature">색온도</string>
     <string name="lumen_compatible_hdmi_1_4">호환 (HDMI 1.4)</string>
     <string name="lumen_connect">연결</string>

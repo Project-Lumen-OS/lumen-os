@@ -32,7 +32,7 @@ final class Detector {
     static final String IN_VENDOR = "detection runs inside xgimi_middle (no detector service on this model)";
     /**
      * One stop of a detector that had run steadily is a single vendor restart: init starts it again within its 5 s
-     * restart period and the cover lifts {@link #STABLE_MS} later (LR-EHTESV: one hd_server2 exit after a 19 min
+     * restart period and the cover lifts {@link #STABLE_MS} later (a user report: one hd_server2 exit after a 19 min
      * memory stall, picture back 12 s later). The card says the picture comes back by itself. This many stops within
      * {@link #REPEAT_WINDOW_MS} are a loop that does not end by itself: the card asks for a restart of the projector.
      */

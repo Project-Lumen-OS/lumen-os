@@ -72,9 +72,18 @@ final class StereoCaps {
     static final class MenuStereo implements StereoCap.Unit {
         private volatile List<String> modes;
 
+        /**
+         * The menu engine on the menu's thread (CoreHolder.engine, MenuThread): getting it builds the menu on its first
+         * use, and Core's capabilities are asked on binder threads (a module's first OP_CAPS lists the limits of this
+         * one). A menu that did not build is no engine now: the 3D row is not there yet, the next ask tries again.
+         */
         private static Projector engine() {
-            java.util.function.Supplier<Projector> p = CoreHolder.projector;
-            return p == null ? null : p.get();
+            try {
+                return CoreHolder.engine();
+            } catch (RuntimeException e) {
+                Log.w(TAG, "menu engine: " + e);
+                return null;
+            }
         }
 
         @Override public List<String> modes() {

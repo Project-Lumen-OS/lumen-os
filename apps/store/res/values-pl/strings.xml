@@ -63,8 +63,8 @@
     <string name="store_note_installed">Wiersz pojawił się zaraz po instalacji. Usunięcie modułu zabierze wiersz i jego ustawienia.</string>
     <string name="store_note_available">Po instalacji wiersz pojawi się na tej stronie. Usunięcie modułu zabierze wiersz i jego ustawienia.</string>
     <string name="store_next_row">Wiersz pojawi się na stronie %1$s i od razu zadziała.</string>
-    <string name="store_next_updates">Nowe wersje Store instaluje sam podczas codziennego sprawdzania.</string>
-    <string name="store_next_remove">Moduł można usunąć w każdej chwili.</string>
+    <string name="store_next_updates">Nowe wersje czekają w Aktualizacjach i instalują się dopiero po Twoim potwierdzeniu.</string>
+    <string name="store_next_remove">Możesz to usunąć tutaj w każdej chwili.</string>
     <string name="store_step_of">krok %1$d z %2$d</string>
     <string name="store_step_download">Pobieranie</string>
     <string name="store_step_downloaded">Pobrano %1$s</string>

@@ -11,7 +11,7 @@
                                            an annotated tag's tagger) must be a users.noreply.github.com
                                            identity or one listed as '!commit-identity' in the local
                                            patterns file; its message gets the personal-data checks
-    check_publish.py --write-key-hashes [KEYS_DIR]   owner's Mac only: write the sha256 of every
+    check_publish.py --write-key-hashes [KEYS_DIR]   maintainer's Mac only: write the sha256 of every
                                            release key file (default ~/.lumen-keys/*.pk8) and of its DER
                                            public key to ~/.config/lumen/key_hashes (local, never published)
 
@@ -21,7 +21,7 @@ Fails (exit 1) on any of:
   - a private key: '-----BEGIN ... PRIVATE KEY', any *.pk8/*.p12/*.jks/*.keystore, and a DER private
     key under ANY name (every blob < 16 KB that starts with a DER SEQUENCE is given to 'openssl pkey
     -inform DER'), and every blob whose sha256 (or whose private key's public key) is in the local,
-    unpublished ~/.config/lumen/key_hashes (the owner's release keys). The ONLY exception
+    unpublished ~/.config/lumen/key_hashes (the maintainer's release keys). The ONLY exception
     is a key whose public key is one of the PUBLISHED AOSP test keys (build/make/target/product/
     security; SHA-256 of the DER SubjectPublicKeyInfo in AOSP_TEST_PUBKEYS), wherever it sits: a
     release key copied anywhere (also apps/sdk/testkeys/) is blocked. Needs openssl, else blocked.
@@ -158,7 +158,7 @@ AOSP_TEST_PUBKEYS = {
 ALLOWED_BINARY = re.compile(r"(^|/)gradle-wrapper\.jar$")
 DER_KEY_MAX = 16 << 10
 KEY_HASHES_FILE = os.path.expanduser("~/.config/lumen/key_hashes")
-# sha256 of the owner's release key files and of their DER public keys (local list, never published)
+# sha256 of the maintainer's release key files and of their DER public keys (local list, never published)
 KEY_HASHES = set()
 if os.path.exists(KEY_HASHES_FILE):
     for _l in open(KEY_HASHES_FILE, "rb").read().decode("ascii", "replace").splitlines():
@@ -332,7 +332,7 @@ def check_commit(raw):
 
 
 def write_key_hashes(keys_dir):
-    """Owner's Mac: hashes of every release key file + its public key -> ~/.config/lumen/key_hashes."""
+    """Maintainer's Mac: hashes of every release key file + its public key -> ~/.config/lumen/key_hashes."""
     keys_dir = os.path.expanduser(keys_dir)
     lines = []
     for fn in sorted(os.listdir(keys_dir)):
@@ -350,7 +350,7 @@ def write_key_hashes(keys_dir):
     os.makedirs(os.path.dirname(KEY_HASHES_FILE), mode=0o700, exist_ok=True)
     tmp = KEY_HASHES_FILE + ".part"
     with open(tmp, "w") as f:
-        f.write("# check_publish.py --write-key-hashes: the owner's release keys (local, never publish)\n")
+        f.write("# check_publish.py --write-key-hashes: the maintainer's release keys (local, never publish)\n")
         f.write("\n".join(lines) + "\n")
     os.chmod(tmp, 0o600)
     os.replace(tmp, KEY_HASHES_FILE)

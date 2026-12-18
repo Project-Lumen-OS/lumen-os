@@ -33,10 +33,10 @@ final class Z9xGameRows extends Z9xRows {
     private volatile long pendingGameUntil, pendingSpeedUntil;
     private volatile GameModeOption pendingSpeed;
 
-    Z9xGameRows(Z9xFeatures menu) { super(menu); }
+    Z9xGameRows(HidlFeatures menu) { super(menu); }
 
     /** The read: a game mode or speed just set stays shown until the read agrees or the wait is over. */
-    void addPending(Z9xMenuRules.In in) {
+    void addPending(HidlMenuRules.In in) {
         long now = SystemClock.uptimeMillis();
         int pg = pendingGame;
         if (in.hdmiConfirmed() && in.gameMode55 != null) {
@@ -74,7 +74,7 @@ final class Z9xGameRows extends Z9xRows {
 
     /** QPC:1802 game mode: 0 off = 56(0) + 57(1); 1 on = 648(current) + 56(0) + 57(0); 2 auto = 56(1). */
     private void setGameMode(String v, Consumer<Result> cb) {
-        final int i = Z9xMenuRules.indexOf(Z9xMenuRules.GAME, v);
+        final int i = HidlMenuRules.indexOf(HidlMenuRules.GAME, v);
         if (i < 0) { cb.accept(Result.failed(null)); return; }
         write("game mode " + i, (g, g2) -> {
             if (i != 0) {                                                         // stock order: Dolby Vision, 3D, then HDMI
@@ -96,7 +96,7 @@ final class Z9xGameRows extends Z9xRows {
             }
             if (!ok) throw new IllegalStateException("56 / 57 returned false");
             GmpfGameType.userChose(g);                                // the user's choice: no move to Auto on this input
-            prefs.edit().putInt(Z9xFeatures.KEY_GAME_MODE, i).apply();
+            prefs.edit().putInt(HidlFeatures.KEY_GAME_MODE, i).apply();
             pendingGame = i;
             pendingGameUntil = SystemClock.uptimeMillis() + PENDING_SPEED_MS;
             return null;
@@ -108,9 +108,9 @@ final class Z9xGameRows extends Z9xRows {
      * speed, 207 once 647 reads it.
      */
     private void setGameSpeed(String v, boolean confirmed, Consumer<Result> cb) {
-        int w = Z9xMenuRules.wireOf(Z9xMenuRules.SPEED, Z9xMenuRules.SPEED_WIRE, v);
+        int w = HidlMenuRules.wireOf(HidlMenuRules.SPEED, HidlMenuRules.SPEED_WIRE, v);
         final GameModeOption o = w < 0 ? null : GameModeOption.fromWire(w);
-        Z9xMenuRules.In in = menu.last();
+        HidlMenuRules.In in = menu.last();
         if (o == null || in == null) { cb.accept(Result.done(null)); return; }
         if (confirmed || !o.isTopSpeed() || in.isTopSpeedGame()) {
             applyGameSpeed(o, cb);
@@ -123,8 +123,8 @@ final class Z9xGameRows extends Z9xRows {
     }
 
     private void applyGameSpeed(GameModeOption o, Consumer<Result> cb) {
-        Z9xMenuRules.In in = menu.last();
-        final boolean modeOn = in != null && Z9xMenuRules.shownGameMode(in) == 1;  // shown mode On (QPC:1870)
+        HidlMenuRules.In in = menu.last();
+        final boolean modeOn = in != null && HidlMenuRules.shownGameMode(in) == 1;  // shown mode On (QPC:1870)
         write("648 game option " + o, (g, g2) -> {
             if (!hdmiNow(app, g, "648")) return HDMI_ONLY;                       // 207 below would reset the normal picture
             boolean r = g.setGameModeOption(o);

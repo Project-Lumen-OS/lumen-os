@@ -1,0 +1,25 @@
+# vendors/xgimi/kernel/lumen_port/stock_inputs.sha256: the stock files a build of the Lumen kernel modules reads, by their
+# sha256 only (the files are XGIMI's and never part of this repository: they come from the stock firmware of your own
+# projector, its official FULL package or a dump of your unit). vendors/xgimi/kernel/tools/prep_kw.sh refuses any other.
+# TAB-separated: profile  item  sha256  what
+#   kernel         the raw kernel of the boot image (the stock folder name of builds.tsv ends in its first 8 hex digits)
+#   config         its embedded config (IKCONFIG), as kscan.py writes it
+#   Module.symvers its export table (__ksymtab/__kcrctab), as kscan.py writes it
+#   vendor/<ko>    a stock vendor module the profile's binding imports from (vendor partition, lib/modules)
+#   kheaders.ko    the stock kheaders module whose headers the 4.19 tree takes (vendor partition, lib/modules)
+k192	kernel	d59cf38beffb2cc9ce300b2c02758c04f67e842ef455a7fec2168e8fbff35e61	X50 Ultra (G0111) stock v1.2.64 boot image (5.15.192-android14-11-gc245c06d4331-dirty; the same kernel ABI as every k192 build of README.md)
+k192	config	51714ce69b398e418eacb59c48f4867dc957c9f764818d26557c7b98757c1062	its IKCONFIG
+k192	Module.symvers	69b8e309a62320e5615dd5f754e4317e5d4979e23c47d4b5dfa0e0bacac96bed	its export table
+k192	vendor/kdrv_xc.ko	7c9d72baa62ce2acd1606a8ae458d2575ca8de61a7a947fddd9b395fbbc41ca4	the same firmware's kdrv_xc.ko
+k192	vendor/mik.ko	c0c749296fa908b5372b0cbc0eab7437a41f75269facc6d2e06ead2140afbf4c	the same firmware's mik.ko
+k192	vendor/utpa2k.ko	c740df45521b0b3d4bb60de2182dca0fa2434520905be272e5a4303a42b03167	the same firmware's utpa2k.ko
+k167	kernel	8dd223eee716be4ff23b98d4b007cbcfc9814648202d5dfc3780b9335b9f1b2d	Z9X (G0082) stock v6.15.62 boot image (5.15.167-android14-11-g6af14f615a75-dirty)
+k167	config	f85b4516915dc924bd8ec9fcabb4f7dc808b5cc2efd6dc6744cf1c9ae31c75ea	its IKCONFIG
+k167	Module.symvers	c7bb705fc9b6dc1980dcc994f90869688683d59925f234c421929231bf1285aa	its export table
+k189	kernel	c558722df0f943d83a8ebfa04a0d09165d64959f8b13cd8f3fdb3dcc238b0ece	Z9X HB (G0130) stock boot image (5.15.189-android13-8-g3ee37286e47d-dirty)
+k189	config	54ebb4153d1a27b88d7e05ff5b251169172e3967656e939831282ec6b1a1f9a8	its IKCONFIG
+k189	Module.symvers	562b71dd5e465da800ccbf2dedb0752e0fa59fc2a89a74eccc58dc85daab2198	its export table
+k419	kernel	7ea0deacf4dd55deda62ea3004fb447f923db85cb96232679218338ed954aaa7	Play 6 (G0058) stock v1.8.127 boot image (4.19.116+; v1.7.116 has the same config and export CRCs)
+k419	config	911b422870aea22be394da69bbcac5d75ce0d8de4d335691b0302291be9b4090	its IKCONFIG (= v1.7.116's)
+k419	Module.symvers	cdb362c54cd61ed4427b941e9ed6ef98604a989fe9b26bf5e54f03eb0af7e796	its export table
+k419	kheaders.ko	b12e6072760985189810e28edd38ed0b76fe72854f814fc6b3062d868391a488	Play 6 stock v1.7.116 kheaders.ko

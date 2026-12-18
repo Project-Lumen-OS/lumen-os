@@ -59,7 +59,7 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    alone `Ui.size(c, role)`, a new text view `Ui.label(c, text, role, colour)`. The face is always Inter
    (`Theme.Type.FAMILY`) through `Inter.of`: no screen builds its own face (`ThemeApiTest`); its optical size follows
    the text size unless the role names one (`opsz`). `Inter.of` reports the weight, so a glyph Inter lacks (Arabic,
-   Chinese) falls back at the role's weight. Every place takes its role's value (owner 2026-11-29: one value
+   Chinese) falls back at the role's weight. Every place takes its role's value (2026-11-29: one value
    per text role). A text variant (`ROLE_PLACE`, its place and reason in tokens.json) exists only for a stock copy
    (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size (`Text.MENU_LABEL_GAME_FIT_MIN`,
    `MENU_LABEL_QUICK_TILE_MIN`), Home's small shelf hero, the Lumen Info overlay size setting; or a place whose
@@ -73,7 +73,7 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    sp only above 1.3). No screen keeps a clamp or a scale of its own. `ThemeApiTest` lists the sp screens.
 5. Motion: a duration is a `Theme.Motion` role or `MSxx` step, a curve is a `Curves` constant (one shared instance;
    never `new PathInterpolator`). When the user turned animations off (`Ui.reducedMotion(c)`), moves and scales become a
-   `Theme.Motion.REDUCED` fade. The owner's taste is calm: a plain cross-fade before any effect.
+   `Theme.Motion.REDUCED` fade. The maintainer's taste is calm: a plain cross-fade before any effect.
 6. Focus: a focused element grows by a `Theme.Focus` scale (`CARD` 1.06, `ROW` 1.02); popups start from
    `Theme.Focus.POPUP_FROM`.
 7. Windows: an overlay that never takes keys (notice card, signal and source cards, the menu's own overlays) is
@@ -197,7 +197,7 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 |---|---|---|
 | `WHITE` | #FFFFFFFF | White: text and glyphs on the filled focus, the QR card. |
 | `BLACK` | #FF000000 | Black: the video curtain, shadows (with an Alpha step). |
-| `LUMEN_BLUE` | #FF3B78E7 | The Lumen accent (owner decision D3): focus fill on the dark menu, progress, selection. |
+| `LUMEN_BLUE` | #FF3B78E7 | The Lumen accent (decision D3): focus fill on the dark menu, progress, selection. |
 | `LUMEN_BLUE_PRESSED` | #FF3062BD | The accent while pressed (0.82 of LUMEN_BLUE per channel). |
 | `QR_CARD` | #FFFFFFFF | The card under a QR code stays white in both themes: phone cameras read black on white best. |
 | `BOOST_A` | #FFFFE07A | Brightness Boost (stock yellow): bar start. |
@@ -570,7 +570,7 @@ Steps `A03` .. `A98`: 0, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.15, 0.16, 0.
 
 ### Theme.Text (text roles), Theme.Type and Theme.Weight (their steps)
 
-Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line height and letter spacing. Code takes a role; the steps below only build the roles. A variant (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size, a size a user setting picks, or a place whose role is 30 % or more from its size today and no role of its purpose is near it (kept at that size until the owner picks a value); every other place takes its role (owner, 2026-11-29).
+Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line height and letter spacing. Code takes a role; the steps below only build the roles. A variant (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size, a size a user setting picks, or a place whose role is 30 % or more from its size today and no role of its purpose is near it (kept at that size until the maintainer picks a value); every other place takes its role (2026-11-29).
 
 | text | variant of | size | weight | line | tracking | use |
 |---|---|---|---|---|---|---|
@@ -628,58 +628,58 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `BODY_INFO_OVERLAY` | `BODY` | 28 | 400 |  |  | OverlayView (medium; monospace values) |
 | `BODY_INFO_OVERLAY_LARGE` | `BODY` | 34 | 400 |  |  | OverlayView (large) |
 | `BODY_INFO_OVERLAY_SMALL` | `BODY` | 22 | 400 |  |  | OverlayView (small) |
-| `BODY_LIVE` | `BODY` | 38 | 400 | 1.18 |  | Look BODY (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `BODY_LIVE_LINE` | `BODY` | 36 | 400 | 1.18 |  | Look LINE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
+| `BODY_LIVE` | `BODY` | 38 | 400 | 1.18 |  | Look BODY (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `BODY_LIVE_LINE` | `BODY` | 36 | 400 | 1.18 |  | Look LINE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `BODY_MIRACAST_STATUS` | `BODY` | 40 | 400 |  |  | MirrorActivity:42 (kept at today's size: the mirroring screen's only line; the role's 24 would be 40 % smaller) |
 | `BODY_STRONG_LIVE_LINE` | `BODY_STRONG` | 36 | 500 | 1.18 |  | Look LINE_TITLE (Lumen OS Live (system face)); kept at today's size with the line it heads (BODY_LIVE_LINE 36): on BODY_STRONG 26 the bold title read smaller than its text |
-| `BODY_STRONG_VOICE` | `BODY_STRONG` | 40 | 500 |  |  | OrbView:104 (the reply); kept at today's size: its role is 30 % or more away (owner question) |
-| `BODY_UIRES` | `BODY` | 38 | 400 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (owner question) |
-| `BODY_UIRES_SMALL` | `BODY` | 36 | 400 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (owner question) |
-| `BODY_UPDATER` | `BODY` | 36 | 400 | 1.18 |  | Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away (owner question) |
+| `BODY_STRONG_VOICE` | `BODY_STRONG` | 40 | 500 |  |  | OrbView:104 (the reply); kept at today's size: its role is 30 % or more away (open question) |
+| `BODY_UIRES` | `BODY` | 38 | 400 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
+| `BODY_UIRES_SMALL` | `BODY` | 36 | 400 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
+| `BODY_UPDATER` | `BODY` | 36 | 400 | 1.18 |  | Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `BUTTON_CAST_PROMPT` | `BUTTON` | 32 | 500 |  |  | PromptOverlay BUTTON (kept at today's size: Allow / Decline under a 40 px title, read over a video; the role's 22 would be 31 % smaller) |
 | `BUTTON_HOME_SAFE` | `BUTTON` | 34 | 400 |  |  | SafeModeView (the system face) (kept at today's size: the safe mode list rows (840 x 88); the role's 22 would be 35 % smaller) |
-| `BUTTON_LIVE` | `BUTTON` | 38 | 500 |  |  | Look BUTTON_TEXT (TvFocus: system medium); kept at today's size: its role is 30 % or more away (owner question) |
-| `BUTTON_LIVE_INFO` | `BUTTON` | 40 | 700 | 1.18 |  | Look INFO (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `BUTTON_LIVE_PILL` | `BUTTON` | 34 | 500 | 1.18 |  | Look PILL (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `BUTTON_UIRES` | `BUTTON` | 38 | 500 |  |  | UiResPanel:394; kept at today's size: its role is 30 % or more away (owner question) |
-| `BUTTON_UPDATER` | `BUTTON` | 34 | 500 | 1.18 |  | Ui BUTTON (the updater (system face)); kept at today's size: its role is 30 % or more away (owner question) |
+| `BUTTON_LIVE` | `BUTTON` | 38 | 500 |  |  | Look BUTTON_TEXT (TvFocus: system medium); kept at today's size: its role is 30 % or more away (open question) |
+| `BUTTON_LIVE_INFO` | `BUTTON` | 40 | 700 | 1.18 |  | Look INFO (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `BUTTON_LIVE_PILL` | `BUTTON` | 34 | 500 | 1.18 |  | Look PILL (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `BUTTON_UIRES` | `BUTTON` | 38 | 500 |  |  | UiResPanel:394; kept at today's size: its role is 30 % or more away (open question) |
+| `BUTTON_UPDATER` | `BUTTON` | 34 | 500 | 1.18 |  | Ui BUTTON (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `CAPTION_AIRPLAY_TIME` | `CAPTION` | 32 | 400 |  |  | MirrorActivity TIME (kept at today's size: the now playing time, read across the room; the role's 20 would be 38 % smaller) |
-| `CAPTION_DREAM_AMPM` | `CAPTION` | 44 | 300 |  |  | ClockView:47; kept at today's size: its role is 30 % or more away (owner question) |
-| `CAPTION_DREAM_DATE` | `CAPTION` | 34 | 400 |  |  | ClockView:48 (letter spacing set on the paint); kept at today's size: its role is 30 % or more away (owner question) |
-| `CAPTION_LIVE` | `CAPTION` | 32 | 400 | 1.18 |  | Look SUB (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
+| `CAPTION_DREAM_AMPM` | `CAPTION` | 44 | 300 |  |  | ClockView:47; kept at today's size: its role is 30 % or more away (open question) |
+| `CAPTION_DREAM_DATE` | `CAPTION` | 34 | 400 |  |  | ClockView:48 (letter spacing set on the paint); kept at today's size: its role is 30 % or more away (open question) |
+| `CAPTION_LIVE` | `CAPTION` | 32 | 400 | 1.18 |  | Look SUB (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_AIRPLAY_PIN` | `DISPLAY` | 220 | 700 |  |  | MirrorActivity PIN_CODE (kept at today's size: the pairing code typed on the phone from the couch; the role's 44 would be 80 % smaller) |
 | `DISPLAY_CAST_PIN` | `DISPLAY` | 84 | 700 |  |  | PromptOverlay PIN (kept at today's size: the PIN typed on the phone; the role's 44 would be 48 % smaller) |
-| `DISPLAY_PANE_CODE` | `DISPLAY` | 92 | 600 |  | 0.01 em | PaneStyle:59; kept at today's size: its role is 30 % or more away (owner question) |
+| `DISPLAY_PANE_CODE` | `DISPLAY` | 92 | 600 |  | 0.01 em | PaneStyle:59; kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_SKY_CLOCK` | `DISPLAY` | 132 | 200 |  | -0.015 em | SkyDreamService:81 (kept at today's size: the screensaver's clock; the role's 44/650 would be 67 % smaller and bold) |
 | `HERO_SMALL` | `HERO` | 52 | 700 |  | -1.4 px | ShelfView:186 |
-| `LABEL_INFO_ACTION` | `LABEL` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_INFO_OVERLAY` | `LABEL` | 34 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_INFO_ROW` | `LABEL` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_INFO_SECTION` | `LABEL` | 36 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_LIVE_ITEM` | `LABEL` | 34 | 400 | 1.18 |  | Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle:45; kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_X50` | `LABEL` | 36 | 400 |  |  | MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_X50_FOCUSED` | `LABEL` | 36 | 700 |  |  | MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_X50_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_X50_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity, FocusActivity:154 (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_EYE_COVER` | `TITLE` | 44 | 500 |  |  | CoverActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel, ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows:72; kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `TITLE_X50_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `VALUE_INFO` | `VALUE` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (owner question) |
-| `VALUE_INFO_OVERLAY` | `VALUE` | 34 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (owner question) |
-| `VALUE_UIRES` | `VALUE` | 40 | 500 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (owner question) |
-| `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (owner question) |
+| `LABEL_INFO_ACTION` | `LABEL` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_INFO_OVERLAY` | `LABEL` | 34 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_INFO_ROW` | `LABEL` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_INFO_SECTION` | `LABEL` | 36 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_LIVE_ITEM` | `LABEL` | 34 | 400 | 1.18 |  | Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle:45; kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50` | `LABEL` | 36 | 400 |  |  | MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50_FOCUSED` | `LABEL` | 36 | 700 |  |  | MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity, FocusActivity:154 (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_EYE_COVER` | `TITLE` | 44 | 500 |  |  | CoverActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel, ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows:72; kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_X50_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `VALUE_INFO` | `VALUE` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `VALUE_INFO_OVERLAY` | `VALUE` | 34 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `VALUE_UIRES` | `VALUE` | 40 | 500 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
+| `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_UPDATER_PROGRESS` | `DISPLAY` | 80 | 300 | 1.05 |  | UpdaterActivity progress figure: the share done of a download or an install, read across the room beside the bytes and the time left |
-| `VALUE_X50_BIG` | `VALUE` | 60 | 700 |  |  | RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (owner question) |
-| `VALUE_X50_CHOICE` | `VALUE` | 36 | 400 |  |  | MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away (owner question) |
+| `VALUE_X50_BIG` | `VALUE` | 60 | 700 |  |  | RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `VALUE_X50_CHOICE` | `VALUE` | 36 | 400 |  |  | MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `KEYBOARD_ENTER` | `KEYBOARD` | 36 | 400 |  |  | xml the enter key's label |
 | `KEYBOARD_HINT` | `KEYBOARD` | 20 | 400 |  |  | xml the long press hint in a key's corner |
 | `KEYBOARD_LABEL` | `KEYBOARD` | 32 | 400 |  |  | xml a word on a key (mode change, the space bar's language) |
@@ -830,7 +830,7 @@ Steps `R<value>` (`R1_5` = 1.5): 1.5, 3, 4, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18,
 
 | role | value | use |
 |---|---|---|
-| `FOCUS_RING` | 3 | The focus ring of Home and the quick menu (owner 2026-11-19, both themes). |
+| `FOCUS_RING` | 3 | The focus ring of Home and the quick menu (2026-11-19, both themes). |
 | `FOCUS_RING_GAP` | 3 | The clear gap between the element and its focus ring. |
 | `RING` | 4 | The 2.0 card ring. |
 | `RING_GAP` | 4 | The gap of the 2.0 card ring. |
@@ -1473,9 +1473,9 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `REDUCED` | 120 | Every move and scale when animations are off: a fade. |
 | `SHOWCASE` | 260 | Home A Витрина: focus, lift and colour changes. |
 | `HERO_PAGE` | 8000 | A hero page stays this long (Baymard 5 to 7 s for a titled picture, NN/g 3 words a second). |
-| `HERO_FADE` | 800 | The hero page change: one cross fade of the picture (owner pick, ~800 ms ease in out). |
+| `HERO_FADE` | 800 | The hero page change: one cross fade of the picture (pick, ~800 ms ease in out). |
 | `PHOTO_SLOT` | 10000 | How long one photo of the Gallery and Photos screensavers stays on screen, drifting slowly (Ken Burns). |
-| `PHOTO_FADE` | 800 | The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (owner pick). |
+| `PHOTO_FADE` | 800 | The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (pick). |
 | `HERO_TEXT_OUT` | 220 | The shelf text going out within the hero fade. |
 | `HERO_TEXT_IN` | 480 | The shelf text coming in within the hero fade. |
 | `XGIMI_PANEL_ENTER` | 360 | The stock XGIMI panel coming in (VERIFIED newsettings). |

@@ -10,7 +10,7 @@ INPUT is a recovery image, read only: a private backup of the stock recovery par
 under logs/<device>_<serial>/), or a later dump of the live partition
 (adb exec-out 'dd if=/dev/block/by-name/recovery bs=1048576' > FILE: the whole 78,643,200-byte partition).
 Nothing here talks to a device or writes a partition (docs/play6/impl/ota-phase1.md has the owner-present
-steps; the coordinator flashes). Owner decision D1 (2026-10-13): write the recovery once, XGIMI's
+steps; the coordinator flashes). Decision D1 (2026-10-13): write the recovery once, XGIMI's
 certificate, recovery binary, kernel and fastbootd kept.
 
 patch

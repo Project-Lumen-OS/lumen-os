@@ -51,6 +51,10 @@
     <string name="lumen_signal_r_source">Source</string>
     <string name="lumen_signal_source_apps">projector apps</string>
     <string name="lumen_signal_r_screen">Android screen</string>
+    <string name="lumen_signal_r_video">Video</string>
+    <string name="lumen_signal_fps">%1$s fps</string>
+    <string name="lumen_signal_r_panel">Panel timing</string>
+    <string name="lumen_signal_unknown">unknown</string>
     <string name="lumen_signal_r_chip">Picture on the chip</string>
     <string name="lumen_signal_r_cadence">Frame rate</string>
     <string name="lumen_signal_cadence_smooth">no judder</string>
@@ -94,6 +98,8 @@
     <string name="lumen_signal_r_colorimetry">Color space</string>
     <string name="lumen_signal_color_default">by default</string>
     <string name="lumen_signal_color_projector">projector: %1$s</string>
+    <string name="lumen_signal_color_auto">%1$s (Auto)</string>
+    <string name="lumen_signal_color_source">source: %1$s</string>
     <string name="lumen_signal_r_depth">Color depth</string>
     <string name="lumen_signal_depth_bits">%1$s-bit</string>
     <string name="lumen_signal_range_auto_full">Auto (Full)</string>

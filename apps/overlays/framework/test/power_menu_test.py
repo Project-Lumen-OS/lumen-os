@@ -24,6 +24,9 @@ import tempfile
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
+# the line of the one image of devices/g0130 (its recipes, RRO data and build descriptor), found through that model
+LINE_BUILD = os.path.relpath(layered.files(os.path.join(G, "devices", "g0130", "build.conf"))[1], G)
+LINE_DIR = os.path.dirname(LINE_BUILD)
 RRO = "apps/overlays/framework"
 SHARED = ("res/values/lumen_power_menu.xml", "res/layout/shutdown_dialog.xml", "res/values/lumen_shutdown.xml")
 LIST = RRO + "/res/values/lumen_power_menu.xml"
@@ -155,8 +158,8 @@ def self_test():
             ("the X50 family's own copy of the list",
              lambda t: own(t, x50), x50 + ": a model's own copy"),
             ("the HB's own power off screen",
-             lambda t: own(t, "devices/g0130/overlays/framework/res/layout/shutdown_dialog.xml"),
-             "devices/g0130/overlays/framework/res/layout/shutdown_dialog.xml: a model's own copy"),
+             lambda t: own(t, LINE_DIR + "/overlays/framework/res/layout/shutdown_dialog.xml"),
+             LINE_DIR + "/overlays/framework/res/layout/shutdown_dialog.xml: a model's own copy"),
             ("a family list back in the Z9X config.xml",
              lambda t: edit(t, z9x, "<resources>",
                             '<resources><string-array name="config_globalActionsList"><item>power</item></string-array>'),
@@ -164,7 +167,7 @@ def self_test():
             ("a model without its framework RRO",
              lambda t: edit(t, layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "LumenPowerOverlay ", ""), "ships 0 framework RROs"),
             ("a model with two framework RROs",
-             lambda t: edit(t, "devices/g0130/build.conf", "LumenFrameworkOverlay ",
+             lambda t: edit(t, LINE_BUILD, "LumenFrameworkOverlay ",
                             "LumenFrameworkOverlay LumenFrameworkOverlay "), "ships 2 framework RROs"),
             ("the Play 6 RRO built from a folder of its own",
              lambda t: edit(t, "devices/g0058/app/LumenFrameworkOverlay.layers",

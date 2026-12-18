@@ -24,7 +24,7 @@ import java.util.Set;
  * below the level 10 entry on red, green and blue ({@link #cap}) in every table this unit's vendor may drive at that
  * stop: its own pre-generated tables of every zoom segment, lumens mode and table type, read at the app's start
  * ({@link UnitLaserTables}; they come from each unit's factory calibration, so the top differs per unit and per zoom:
- * Slava's X50 Ultra gives f/5.5 5, f/7 7 over all zoom segments). No readable tables: the option is not offered and the
+ * a tester's X50 Ultra gives f/5.5 5, f/7 7 over all zoom segments). No readable tables: the option is not offered and the
  * stock lock stays. A level kept above the top of the stop on screen (the other stop's top is higher, a level of an
  * older build) is lowered to it. Only in a picture mode whose lumens mode (the vendor's pick of the table:
  * StockIrisLight, the model's xgimipq.db) has tables on this unit ({@link #free}): in any other (performance, PC, office,
@@ -72,7 +72,7 @@ final class IrisLight {
     static void unitDir(File dir) { sUnitDir = dir; }
 
     /**
-     * This model (X50Features at its start; null: its stock has no option): the top level of each narrow stop from
+     * This model (Mt9681Features at its start; null: its stock has no option): the top level of each narrow stop from
      * this unit's own laser tables. False, with no top and no lumens mode, when they cannot be read or leave no level at
      * or below the stock light at a stop: the option is then not offered (the stock lock).
      */

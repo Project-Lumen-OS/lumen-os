@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  org.lumen.dsuinstall ("Install Lumen OS on this projector"): shown only while Lumen OS runs as a DSU try on the
+  stock system (ro.gsid.image_running=1). The UI only reads properties and the report file and sets
+  sys.lumen.dsu.google (the Google services choice) / sys.lumen.dsu.request / sys.lumen.dsu.confirm; its only own
+  files are the saved choice and, for Google services yes, the download of the MindTheGapps zip that the image's
+  gapps_allow.txt names (INTERNET; the root side checks it again); the work runs as root in the image's init service
+  lumen_dsu_install (image/lumen_dsu_install.rc + .sh), which starts org.lumen.dsuinstall.RootMain from this APK
+  under app_process. Platform-signed priv-app, no sharedUserId; forceQueryable so Setup and the Updater (the only
+  callers, both gated on ro.gsid.image_running=1) can find it without a <queries> entry. Images without such a hook
+  (the X50) get the home-screen entry .Offer: disabled here, switched on at boot by OfferReceiver only while
+  ro.gsid.image_running=1 and ro.lumen.dsu_install is not 0. See DESIGN.md.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.dsuinstall"
+    android:forceQueryable="true"
+    android:versionCode="1"
+    android:versionName="0.1">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- the Google services package (MindTheGapps, the official URL of the image's gapps_allow.txt), only when the
+         user chose yes; the root side checks the file again against the allow-list -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the serial, only to make the unit of the one statistics ping (lumen-privacy UnitId: 16 bits of scrypt, never
+         the serial itself); a platform-signed app holds it by its signature -->
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- supportsRtl false: the app speaks English and Russian only, so an Arabic, Hebrew or Persian system gets the
+         English screen as it is, not a mirrored layout around English text -->
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/icon_dsu"
+        android:allowBackup="false"
+        android:supportsRtl="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".InstallActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="org.lumen.dsuinstall.action.INSTALL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- the final install and its end (2026-11-11, WriteActivity): its own task, locked by the system as it starts
+             (lockTaskMode "always" is honoured for privileged apps only: /system/priv-app). Home, the recent apps
+             and every other app are refused while it is locked; the error screen ends the lock. Started only by
+             InstallActivity once the user confirmed the install. -->
+        <activity
+            android:name=".WriteActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.dsuinstall.write"
+            android:excludeFromRecents="true"
+            android:lockTaskMode="always"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection"
+            android:screenOrientation="landscape" />
+
+        <!-- About ("i"): version, projector, what happens, the way back, licenses, project page; read-only -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <!-- home-screen offer during a DSU try only (OfferReceiver enables it; off in the manifest) -->
+        <activity-alias
+            android:name=".Offer"
+            android:targetActivity=".InstallActivity"
+            android:label="@string/offer_title"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name=".OfferReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

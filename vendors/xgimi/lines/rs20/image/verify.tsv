@@ -7,31 +7,46 @@
 # the prop file and the model prop lines, then the one first-start setting: props.py check), system/app/<prebuilt> and
 # the emptied otacerts.zip. Removed: the paths of arm64_debloat.txt, the oat folders of the replaced apps, the base files
 # base_signed.tsv replaces. Signatures (rule S1): no file of base_signed.tsv keeps its base bytes (the Z9X platform
-# certificate). Never: an updater, the install-from-trial app, a test adb key or an OTA prop; the identity props name
-# this model. Owner, mode and label of a changed file at its base path stay the base's.
-*	need	base	new	in	v	bid	codename	model	name	tagp
+# certificate). Every image has the update client and the install for good (their files come from the inputs like any
+# other: release/ota/image/update_client.tsv, apps/live-installer/image/live_install.tsv), their props name this
+# model's wire id and channel; never the Z9X updater or gate, a test adb key; the identity props name this model. Owner, mode and label of a changed file at its base path stay the base's.
+*	need	base	new	in	v	bid	codename	model	name	tagp	flags
+# flag ota (the recipe's, derive of the descriptor): an image with updates and the install for good; the update props
+# and the update client files are its alone
+*	flag	ota	flags	(.*,)?ota(,.*)?
+ota	need	otadev	otach
 *	labels	text
 *	scan	system
 *	gone-list	arm64_debloat.txt	top
 *	include	arm64_layer_verify.tsv
 *	signed	stage/base_signed/base_signed.tsv	reps
 *	gone-oat
-*	free	system/build.prop	system/product/etc/build.prop	system/app/LumenPlay	system/etc/security/otacerts.zip
+*	free	system/build.prop	system/product/etc/build.prop	system/etc/security/otacerts.zip
 # the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
 # the recipe's check_privapp.py runs prove its rows)
 *	free	system/etc/permissions/privapp-permissions-lumen.xml
-*	banned	Z9xUpdater	LumenUpdater	LumenDsuInstall	dsu_test	testadb	adb_keys	lumen_dsu_install	lumen_ota.
+*	banned	Z9xUpdater	dsu_test	testadb	adb_keys	lumen_ota_v1
+# The retired APK is banned; the shared update client must be present.
+ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
+ota	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
 # the Google sign-in helper of every image (tools/build/gmsprops.py): each file of this userspace's layout is there,
 # from the inputs, with the owner of the Android build (the recipe's gmsprops.py check proves bytes, modes and labels)
 *	add-gmsprops
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
-*	size-max	system/etc/security/otacerts.zip	22	otacerts.zip is not empty
-*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.lumen.dsu_install=0	ro.product.product.model={name}
-*	line-in	system/build.prop	system prop missing: 	ro.lumen.version={tagp}-{v}
+*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.product.product.model={name}	ro.lumen.version={v}
+ota	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.dsu_install=1	ro.lumen.ota.gate=1	ro.lumen.ota.device={otadev}	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{otach}.json	ro.lumen.ota.last_copy=xgimiconfig
+# an image without updates names no update client and no install for good
+!ota	prop-prefix-none	system/product/etc/build.prop	last	ro.lumen.ota.	product build.prop: @0@ in an image without updates
+!ota	prop-none	system/product/etc/build.prop	last	product build.prop: @0@ in an image without the install for good	ro.lumen.dsu_install
+!ota	absent	the update client or the install for good in an image without updates: 	system/app/LumenUpdater	system/priv-app/LumenDsuInstall	system/etc/init/lumen_ota.rc	system/etc/lumen/lumen_ota.sh
 # the O1 version code of the release (the Store's min_os_code compare; never 0 or missing)
 *	version-code	system/product/etc/build.prop	{v}
-*	line-bad	prop not allowed: 	system/product/etc/build.prop	system/build.prop
-*	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt
+# a public image is no shell for the LAN (tools/devices/test/adb_release_guard.py on every plan): no adb port, no
+# ro.adb.secure=0, no test build name, no USB adb config; the update props above are this image's own
+*	adb-public	system/product/etc/build.prop	system/build.prop
+*	prop-is	system/product/etc/build.prop	last	persist.sys.usb.config	none	product build.prop: persist.sys.usb.config=@got@, not 'none' (no USB adb)
+ota	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/update_client_prop.txt,{in}/stats_apps_prop.txt	OTADEV={otadev}	OTACH={otach}	STATSAPPS={statsapps}
+!ota	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/stats_apps_prop.txt	STATSAPPS={statsapps}
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
 *	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
 # every APK of Lumen's own packages is this tree's build: byte for byte an APK of IN/stage or a prebuilt pin; a base

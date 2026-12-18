@@ -6,7 +6,7 @@ import org.lumen.core.LightGovernor;
 /**
  * The MT9681 family's light under Lumen Core (lumen-core LightGovernor): the stock
  * calls the family already makes, nothing new. Dim: DisplayManager 116 setUserLumensModeAndLevel with bSave 0 (runtime
- * only; X50DynamicLight.Light, ebl-1207 the design notes), the user's own level (DM 7) as the ceiling, back with the same
+ * only; X50DynamicLight.Light, an earlier change the design notes), the user's own level (DM 7) as the ceiling, back with the same
  * call at that level. Off and on: picture mute DisplayManager 27 setScreenOnOff (X50LampOff.blackFrameLight), never the
  * eye-protection blank, never while the user's own Turn off screen holds the light. Pause: HDR, 3D, game mode, the light
  * off, the vendor's own dynamic black on (X50DynamicLight.Light.paused).
@@ -22,7 +22,7 @@ final class X50CoreLight implements LightGovernor.Hal {
     }
 
     /**
-     * Core's limits on every MT9681 model (the design notes "Safety"): floor 0 = the unit's calibrated lowest step (the stock
+     * Core's limits on every MT9681 model: floor 0 = the unit's calibrated lowest step (the stock
      * dynamic black drives the lasers to 5 % and off, no harm found); one dim per 80 ms (a module's own pace is 100 ms,
      * each write is a DLPC current write over I2C); an off at least 40 ms after the last on (the black frame rule needs
      * 3 frames of 16 ms); a holder silent for 1.5 s gets its light back (the old watchdog); the user's light read every 2 s.

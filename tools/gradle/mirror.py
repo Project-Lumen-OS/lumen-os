@@ -130,7 +130,7 @@ def gradle_dist():
 
 
 def push(host):
-    """The mirror and the wrapper's distribution to HOST. A host with a fast cache disk (/fast/cache, xgimi-llm)
+    """The mirror and the wrapper's distribution to HOST. A host with a fast cache disk (/fast/cache, build-host)
     keeps them there (/fast/cache/lumen-maven with ~/lumen-maven pointing at it, /fast/cache/gradle = the Gradle home
     run_module.sh picks), else ~/lumen-maven and ~/.gradle."""
     m = mirror_dir()

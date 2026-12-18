@@ -11,6 +11,11 @@ public enum PowerAction {
     MENU,
     /** Sleep (a short press or the hold, {@link PowerKeyChoice}). */
     SLEEP,
-    /** Power off: a short press while the power menu is open (stock PowerUI.dispatchAction, {@link PowerKeyChoice}). */
-    POWER_OFF
+    /**
+     * The open power menu's Sleep: a short press while the menu is open ({@link PowerKeyChoice#shortPress(boolean)}).
+     * Never a power off: the remote power key only sleeps (rule), and Lumen's Power off holds the HDMI-CEC wake
+     * off until the next start, so a double press that powered off left the HDMI device unable to turn the projector on
+     * (a user report).
+     */
+    MENU_SLEEP
 }

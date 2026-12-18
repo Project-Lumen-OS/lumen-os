@@ -333,7 +333,9 @@ btn_check=Güncellemeleri kontrol et
 row_auto=Otomatik güncellemeler
 auto_notify=Yalnızca haber ver
 auto_download=Otomatik indir
+auto_install=Otomatik yükle
 auto_hint=Güncellemeler onayınız olmadan asla yüklenmez.
+auto_hint_install=Yalnızca projektör boştayken yüklenir; film, müzik veya HDMI kaynağı sırasında asla. Yeni sürüm bir sonraki yeniden başlatmada açılır.
 row_beta=Beta güncellemeleri
 beta_on=Açık
 beta_hint=Beta sürümleri daha erken gelir ancak daha az test edilmiştir. Kapatırsanız, daha yeni bir normal sürüm çıkana kadar mevcut sürümünüz kalır.
@@ -413,6 +415,7 @@ lic_disclaimer=Lumen OS bağımsız bir projedir; XGIMI, Google veya LineageOS i
 ch_updates=Sistem güncellemeleri
 n_available_body=İndirip yüklemek için açın.
 n_ready_title=Güncellemeyi bitirmek için yeniden başlatın
+n_auto_title=Lumen OS %1$s otomatik olarak yükleniyor
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s çalışıyor
@@ -751,6 +754,7 @@ lumen_color_optimization=Renk optimizasyonu
 lumen_color_range=Renk aralığı
 lumen_color_space=Renk alanı
 lumen_color_temp_1=Renk sıcaklığı 1
+lumen_color_temp_2=Renk sıcaklığı 2
 lumen_color_temperature=Renk sıcaklığı
 lumen_compatible_hdmi_1_4=Uyumlu (HDMI 1.4)
 lumen_connect=Bağlan
@@ -1277,8 +1281,8 @@ store_fact_signed=Lumen, doğrulandı
 store_note_installed=Satır yüklemeden hemen sonra çıktı. Modülü kaldırmak satırı ve ayarlarını da kaldırır.
 store_note_available=Yüklemeden sonra satır bu sayfada çıkar. Modülü kaldırmak satırı ve ayarlarını da kaldırır.
 store_next_row=Satır %1$s sayfasında çıkar ve hemen çalışır.
-store_next_updates=Yeni sürümleri Store günlük denetiminde kendisi yükler.
-store_next_remove=Modülü istediğiniz zaman kaldırabilirsiniz.
+store_next_updates=Yeni sürümler Güncellemeler bölümünde bekler ve yalnızca siz onayladığınızda yüklenir.
+store_next_remove=Buradan istediğiniz zaman kaldırabilirsiniz.
 store_step_of=adım %1$d / %2$d
 store_step_download=İndirme
 store_step_downloaded=%1$s indirildi
@@ -1296,3 +1300,54 @@ store_card_restart=Yeniden başlatınca
 video_tip_title=Perdeyi ayarlayın
 video_tip_desc=En iyi görüntü için perdenizin boyutunu ve kazancını girin
 video_tip_action=Perdeyi ayarlamak için OK tuşuna basın
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Çizgiler: 0, 50 ve 100 IRE
+lumen_scopes_lines_nits=Çizgiler: %1$s nit
+lumen_scopes_measured=Ölçülen: kare yakalamanın %1$d × %2$d kopyası
+lumen_scopes_secure=Korumalı video: ölçülecek bir şey yok
+lumen_scopes_no_video=Ölçülecek görüntü yok
+lumen_scopes_targets=Hedefler: %1$s, %%75 çubuklar
+lumen_scopes_skin=Noktalı çizgi: ten renkleri
+lumen_scopes_input=Giriş: %1$s
+lumen_scopes_output=Çıkış: %1$s
+lumen_scopes_frame=Kare maksimumu %1$s nit, APL %%%2$d
+lumen_scopes_light=Lazer %1$d/1000
+lumen_scopes_light_dble_off=Lazer %1$d/1000, DBLE kapalı
+lumen_scopes_light_dble_on=Lazer %1$d/1000, DBLE açık
+lumen_scopes_light_dble_high=Lazer %1$d/1000, DBLE açık, yüksek
+lumen_scopes_light_dble_low=Lazer %1$d/1000, DBLE açık, düşük
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d nit
+lumen_scopes_range_full=tam aralık
+lumen_scopes_range_limited=sınırlı aralık
+lumen_scopes_bits=%1$d bit
+lumen_scopes_scale_pq=Ölçek: PQ sinyali, tahmini
+lumen_scopes_scale_hlg=Ölçek: HLG sinyali, tepe %1$d nit
+lumen_scopes_scale_sdr=Ölçek: gama 2.4, tepe %1$d nit
+lumen_scopes_scale_screen=Ölçek: ekrandaki ışık, tepe %1$d nit
+lumen_scopes_mark_dble=DBLE kırpma
+lumen_scopes_mark_max=Kare maksimumu
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Dalga formu
+waveform_view_row=Dalga formu görünümü
+waveform_luma=Luma
+waveform_parade=RGB parade
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Vektörskop
+vectorscope_targets_row=Vektörskop hedefleri
+vectorscope_auto=Sinyale göre
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Parlaklık ölçer
+brightness_scale_row=Parlaklık ölçeği
+brightness_signal=Sinyal nitleri
+brightness_screen=Ekrandaki ışık
+brightness_peak_row=Ekran tepesi, nit

@@ -66,7 +66,7 @@ public final class TitanUxMenuTest {
         ok("unknown front = closed", !Rehost.keep(true, null, null, own, home) && !Rehost.keep(true, tv, null, own, home)
                 && !Rehost.keep(true, "", "", own, home));
         ok("the menu's own app in front at the show = closed", !Rehost.keep(true, own, own, own, home));
-        // G0171 live LR-AM0H92: the quick menu opened over Lumen Home came back after every HOME press
+        // G0171 live a user report: the quick menu opened over Lumen Home came back after every HOME press
         ok("opened over the home screen: HOME there keeps the launcher in front = closed",
                 !Rehost.keep(true, home, home, own, home));
         ok("an unknown home screen leaves the input rule as it was", Rehost.keep(true, tv, tv, own, null));
@@ -119,8 +119,12 @@ public final class TitanUxMenuTest {
         int manual = rows(ks).indexOf(FeatureId.KEYSTONE_MANUAL), af = rows(ks).indexOf(FeatureId.FOCUS_AF_NOW);
         ok(dev + ": right after manual keystone", p.has(FeatureId.KEYSTONE_MANUAL) ? manual >= 0 && af == manual + 1
                 : manual < 0 && af >= 0);   // a HAL without the manual keystone (RS 20 v1.6.52): the row is off
-        ok(dev + ": smart focus on the focus.settings sub page of that page (where its stock has it)", in(ks, FeatureId.FOCUS_SETTINGS)
-                && in(s.pages.get(FeatureId.FOCUS_SETTINGS), FeatureId.FOCUS_SMART) == p.has(FeatureId.FOCUS_SMART) && !in(ks, FeatureId.FOCUS_SMART));
+        // a stock focus page with neither smart focus nor the remote picture (the T10 tree) has no sub page to show
+        boolean sub = p.has(FeatureId.FOCUS_SMART) || p.has(FeatureId.FOCUS_GUIDE);
+        ok(dev + ": smart focus on the focus.settings sub page of that page (where its stock has it)",
+                (sub ? in(ks, FeatureId.FOCUS_SETTINGS) && in(s.pages.get(FeatureId.FOCUS_SETTINGS), FeatureId.FOCUS_SMART) == p.has(FeatureId.FOCUS_SMART)
+                        : !in(ks, FeatureId.FOCUS_SETTINGS) && !p.has(FeatureId.FOCUS_SETTINGS))
+                && !in(ks, FeatureId.FOCUS_SMART));
         ok(dev + ": All settings has no own Focus category any more", !s.allSettings.contains(MenuSpec.FOCUS)
                 && s.allSettings.contains(MenuSpec.KEYSTONE));
         ok(dev + ": the keystone popup leaves the focus rows to the Focus tile (each row once on the card)",

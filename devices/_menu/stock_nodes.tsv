@@ -10,6 +10,7 @@ picture.mode:hdr_vivid	image_mode_hdr_vivid	Z9X tree image_mode_3_state
 picture.mode:color_accuracy	image_mode_prof_color_accuracy	Z9X tree image_mode_3_state
 picture.mode:office	image_mode_office_platform_9270	Z9X tree image_mode_3_state
 picture.mode:performance	image_mode_performance	Z9X tree image_mode_3_state
-picture.color_temp	image_mode_3_color_temp_dapeng	Z9X tree image_mode_basic_setting (its own colour temperature list)
-zoom	zoom_and_move zoom_and_optical_shift	Z9X tree projection_screen (optical zoom and digital move), RS 20 trees zoom_and_optical_shift (optical zoom and lens shift)
+picture.color_temp	image_mode_3_color_temp_dapeng image_mode_3_color_temp	Z9X tree image_mode_basic_setting (its own colour temperature list), RS 20 and T10 trees image_mode_3_color_temp (16, 17 and 0)
+picture.color_temp:color_temp_2	image_mode_3_color_temp	RS 20 and T10 trees image_mode_basic_setting: 0 Colour temp 2 (not in the Z9X map)
+zoom	zoom_and_move zoom_and_optical_shift optics_zoom_and_tilt_shift	Z9X tree projection_screen (optical zoom and digital move), RS 20 trees zoom_and_optical_shift (optical zoom and lens shift), T10 tree optics_zoom_and_tilt_shift (optical zoom and lens shift)
 sound.enhancement:harman	sound_mode_harman_caton_soundtrack_v5 sound_mode_harman_caton_soundtrack	Z9X tree sound mode page

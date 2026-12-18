@@ -6,7 +6,7 @@ package org.lumen.ui;
  * resumed activity at the moment it posts it (NotificationManagerService "Blocking custom toast ... not in the
  * foreground", compat change 128611929); only a system caller (the system or phone uid) is let through. The projector
  * app of the gmpf models (org.lumen.projector on Z9X, HB, Play 6) is platform signed but not the system uid and posts
- * most notices from its overlay panels, with no activity of its own in front, so every such notice was lost (a test 
+ * most notices from its overlay panels, with no activity of its own in front, so every such notice was lost (a test
  * Z9X, wall colour 2026-11-29). The X50 family's app runs as the system uid and keeps the toast.
  *
  * <p>An app that may draw overlay windows shows the same card in an overlay window of its own instead

@@ -62,6 +62,10 @@ MUTANTS = {
     "pair_hid_identity": (S + "RemotePairing.java", "        if (!remoteInput(addr)) return false;\n", "        if (true) return false;\n"),
     "pair_hid_remember": (S + "RemotePairing.java", "tracked as a remote\");\n        rememberBonded(addr);\n", "tracked as a remote\");\n"),
     "pair_hid_address": (S + "RemotePairing.java", "if (addr.equalsIgnoreCase(a) && RemoteMatch.isRemoteHid(", "if (RemoteMatch.isRemoteHid("),
+    # the user's choice Don't ask to reconnect the remote (2026-12-15): on by default = no prompt, as stock
+    "ask_default_on": (S + "RemotePairing.java", "getBoolean(KEY_ASK_RECONNECT, false);", "getBoolean(KEY_ASK_RECONNECT, true);"),
+    "ask_ignored": (S + "RemotePairing.java", "        if (!askToReconnect(sApp)) {\n", "        if (false) {\n"),
+    "ask_always_quiet": (S + "RemotePairing.java", "        if (!askToReconnect(sApp)) {\n", "        if (true) {\n"),
 }
 
 

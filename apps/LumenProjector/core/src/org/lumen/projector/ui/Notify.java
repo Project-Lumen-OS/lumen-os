@@ -77,6 +77,11 @@ public final class Notify {
     private static CardView sCard;
     private static WindowManager.LayoutParams sLp;
     private static boolean sAdded;
+
+    /** A notice card is on screen (CoreOverlay: Core's overlays are not drawn meanwhile). Main thread. */
+    static boolean onScreen() {
+        return sAdded;
+    }
     /** Right inset of the card inside its window (px): margin + right-side panel width. */
     private static int sInset;
     private static final Runnable HIDE = Notify::slideOut;
@@ -166,6 +171,7 @@ public final class Notify {
         if (!sAdded) {
             if (!OverlayHost.get(app).addStatic(sCard, sLp)) throw new IllegalStateException("addStatic failed");
             sAdded = true;
+            OverlayHost.get(app).frontChanged();             // Core's overlays step aside for the notice
             sCard.setTranslationX(sLp.width);                 // card's left edge at the screen edge
         }
         sCard.animate().cancel();
@@ -226,6 +232,7 @@ public final class Notify {
                         if (cancelled) return;                 // a new message came in
                         OverlayHost.get(card.getContext()).removeStatic(card);
                         sAdded = false;
+                        OverlayHost.get(card.getContext()).frontChanged();
                     }
                 }).start();
     }

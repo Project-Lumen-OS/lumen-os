@@ -37,18 +37,18 @@ for D in "$@"; do
   python3 -B "$TREE/tools/devices/assemble_app.py" --root "$TREE" --device "$D" --app "$APP" --out "$T/tree" --quiet
   H=$T/tree/src/org/lumen/projector/hal
   mkdir -p "$T/stub/org/lumen/projector/hal"
-  find "$H" -name '*.java' ! -name HbFeatures.java > "$T/srcs"
+  find "$H" -name '*.java' ! -name AidlFeatures.java > "$T/srcs"
   # the shared gmpf call layer, and the lumen-hal transport where the recipe takes it (the HB: AidlWire)
   [ -d "$T/tree/src/org/lumen/hal" ] && find "$T/tree/src/org/lumen/hal" -name '*.java' >> "$T/srcs"
   # a core value type a family's hal type extends (the Play 6 Play6KstPoint: panel/Corners)
   [ -f "$T/tree/src/org/lumen/projector/panel/Corners.java" ] && echo "$T/tree/src/org/lumen/projector/panel/Corners.java" >> "$T/srcs"
-  if [ -f "$H/HbFeatures.java" ]; then
+  if [ -f "$H/AidlFeatures.java" ]; then
     # the real feature names, every one ON (allOn) or OFF; require() refuses as the real one does
-    NAMES=$(awk '/public enum F \{/{f=1;next} f&&/^    \}/{exit} f' "$H/HbFeatures.java" \
+    NAMES=$(awk '/public enum F \{/{f=1;next} f&&/^    \}/{exit} f' "$H/AidlFeatures.java" \
       | grep -oE '^        [A-Z][A-Z0-9_]*\(' | tr -d ' (' | paste -sd, -)
-    cat > "$T/stub/org/lumen/projector/hal/HbFeatures.java" <<EOF
+    cat > "$T/stub/org/lumen/projector/hal/AidlFeatures.java" <<EOF
 package org.lumen.projector.hal;
-public final class HbFeatures {
+public final class AidlFeatures {
     public enum State { ON, OFF, PENDING }
     public enum F { $NAMES }
     static boolean allOn = true;
@@ -60,7 +60,7 @@ public final class HbFeatures {
     }
 }
 EOF
-    echo "$T/stub/org/lumen/projector/hal/HbFeatures.java" >> "$T/srcs"
+    echo "$T/stub/org/lumen/projector/hal/AidlFeatures.java" >> "$T/srcs"
   fi
   find "$HERE/stubs" -name '*.java' >> "$T/srcs"
   echo "$HERE/$MAIN.java" >> "$T/srcs"

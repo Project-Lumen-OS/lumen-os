@@ -2,7 +2,7 @@
 package org.lumen.tvinput;
 
 /**
- * The one HDMI port state and name (PortRule) on the ports of Slava's units as they were read (2026-11-30, X50 Ultra
+ * The one HDMI port state and name (PortRule) on the ports of a tester's units as they were read (2026-11-30, X50 Ultra
  * beta24: an LG soundbar on eARC HDMI 1 named "LG WOWCAST", the Box R 4K Plus asleep on HDMI 2, a CEC adapter that only
  * listens on HDMI 3; Z9X HB beta34: "LG SOUND BAR" on ARC HDMI 1), plus the cases around them: connected is +5V, or a
  * CEC device on the port (a soundbar counts), or a picture.

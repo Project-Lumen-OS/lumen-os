@@ -150,7 +150,7 @@ public class ProKeysWalkActivity extends Activity {
         return new MenuController(app, dev, null, host);
     }
 
-    /** The look of the next bar (the owner's two variants): Settings.Global lumen_walk_look, BAR or PILL. */
+    /** The look of the next bar (the maintainer's two variants): Settings.Global lumen_walk_look, BAR or PILL. */
     private void look() {
         String look = Settings.Global.getString(getContentResolver(), "lumen_walk_look");
         if (look == null || look.isEmpty()) return;

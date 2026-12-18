@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
 # the registry devices that ship the stub (their model codes, the HB's G0118 among them)
-STUB_DEVICES = ("g0082", "g0130", "g0058", "g0155", "g0170", "g0171", "g0169", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07)
+# g0147: the line of the g0130, its image puts its code on the list at compose (derive addcodes, var.ADD_CODE)
+STUB_DEVICES = ("g0082", "g0130", "g0147", "g0058", "g0155", "g0170", "g0168", "g0171", "g0169", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07)
 
 
 def registry_models(codename):
@@ -35,7 +36,7 @@ def problems(text):
     m = re.search(r"case \$\(getprop ro\.boot\.xgimi\.modelname\) in\n\s*([A-Z0-9|]+)\) OWN=1 ;;\n\s*\*\) OWN=0 ;;", text)
     if not m:
         return ["no model switch: OWN=1 for a list of models, OWN=0 for every other"]
-    acked = set(m.group(1).split("|"))
+    acked = set(m.group(1).split("|")) | set(layered.added_codes(G))   # the codes an image adds at compose
     want = set().union(*(registry_models(c) for c in STUB_DEVICES))
     if acked != want:
         bad.append("acked models %s, the stub devices are %s" % (sorted(acked), sorted(want)))

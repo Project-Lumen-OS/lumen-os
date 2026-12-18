@@ -10,6 +10,8 @@
 #   '-t erofs -o OPTS DEV DIR' (lumen_gapps_addon.sh): the same copy, but only for a partition the test marked as erofs
 #     (the file DEV.fs says 'erofs'; an ext4 mount of such a partition fails, like the kernel's magic check);
 #     fails when $Z9X_T/mount_fail_erofs exists, and an erofs mount with context= when $Z9X_T/erofs_noctx exists.
+#     A partition with a head (the file DEV.head, its first 4 KiB) whose superblock names an incompat feature (at
+#     1104) fails like the stock kernels ("unidentified incompatible feature": no add-on of Lumen uses one).
 #     Records "DIR erofs DEV OPTS" in $Z9X_T/mounts.
 #   '-t overlay overlay -o OPTS DIR': records "DIR overlay - OPTS" in $Z9X_T/mounts; fails when the text of
 #     $Z9X_T/overlay_fail is the end of DIR.
@@ -22,6 +24,10 @@ case "$1 ${2-}" in
     [ -e "$Z9X_T/mount_fail_erofs" ] && { echo "mount: $5: Invalid argument" >&2; exit 1; }
     [ "$(cat "$5.fs" 2>/dev/null)" = erofs ] || { echo "mount: $5: wrong fs type" >&2; exit 1; }
     case "$4" in *context=*) [ -e "$Z9X_T/erofs_noctx" ] && { echo "mount: $5: Invalid argument" >&2; exit 1; } ;; esac
+    if [ -f "$5.head" ]; then
+      inc=$(dd if="$5.head" bs=1 skip=1104 count=4 2>/dev/null | od -An -v -tx1 | tr -d ' \n')
+      [ "$inc" = 00000000 ] || { echo "mount: $5: unidentified incompatible feature $inc" >&2; exit 1; }
+    fi
     [ "$3" = -o ] && [ -d "$5" ] && [ -d "$6" ] || { echo "mount: bad erofs mount: $*" >&2; exit 1; }
     cp -R "$5/." "$6/" || exit 1
     echo "$6 erofs $5 $4" >> "$Z9X_T/mounts"

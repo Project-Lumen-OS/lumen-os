@@ -7,11 +7,14 @@
 #   knee   the mean luma (per mille of 255) at and above which a scene gets the full light
 #   gamma  the curve's exponent x100 (above 100: darker scenes go down faster)
 #   guard  how much the bright end counts (per mille): a small white highlight keeps this share of the light
-preset	subtle	550	450	60	950
-preset	balanced	300	400	80	850
-preset	aggressive	120	350	100	750
+# Dynamic laser 2.2: the scene average leads and highlights count less than before (guard 950..650
+# was so high that most film scenes kept 75-90 % of the light, about what the stock DBLE already gives, users saw "no
+# difference"); every floor stays above the stock DBLE's own lowest step (5 % of the light).
+preset	subtle	450	450	80	800
+preset	balanced	200	450	100	600
+preset	aggressive	80	400	120	450
 # deep: down to the unit's calibrated lowest step (the stock dynamic black itself goes to 5 % of the light)
-preset	deep	0	300	120	650
+preset	deep	0	350	140	350
 # The safety floor of the family's light scale, per mille (0 = the calibrated level 0 of the unit, proven harmless).
 floor	0
 # Capture: one frame every frame_ms at capture point 9, scaled to width x height (shared with Full frame to black).

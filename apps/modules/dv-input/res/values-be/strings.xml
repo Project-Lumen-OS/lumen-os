@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dvin_name">Dolby Vision на гэтым уваходзе</string>
+    <string name="dvin_on">Укл. (Dolby Vision)</string>
+    <string name="dvin_off">Выкл. (HDR10)</string>
+    <string name="dvin_note">Выкл.: плэер адпраўляе HDR10 замест Dolby Vision. Дапамагае, калі чорны ў Dolby Vision выглядае шэрым.</string>
+    <string name="dvin_none">Працуе на ўваходзе HDMI з Dolby Vision, пакуль ён на экране.</string>
+    <string name="dvin_failed">Не ўдалося пераключыць Dolby Vision на гэтым уваходзе.</string>
+    <string name="dvb_name">Узровень чорнага Dolby Vision (бэта)</string>
+    <string name="dvb_corrected">Выпраўлены (Lumen)</string>
+    <string name="dvb_stock">Стокавы</string>
+    <string name="dvb_note">Выпраўлены: Dolby Vision цэліцца ў чорны 0,005 ніт замест 0,1, чорны застаецца чорным, у ценях бачныя дэталі. Толькі ў памяці.</string>
+    <string name="dvb_none">Працуе пасля таго, як Dolby Vision хоць раз прайграваўся на гэтым праектары.</string>
+    <string name="dvb_failed">Не атрымалася змяніць узровень чорнага Dolby Vision.</string>
+</resources>

@@ -81,10 +81,9 @@ members	tar_mkdir	system/etc/lumen	755
 !members	tar_add	system/etc/permissions/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml	644
 !members	tar_add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	644
 !members	tar_add	system/product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	644
-!members	tar_add	system/product/etc/default-permissions/z9x-airplay.xml	platform/image/etc/airplay-default-permissions.xml	644
 !members	tar_add	system/product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	644
 !members	tar_add	system/product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	644
-!members	tar_add	system/product/etc/default-permissions/z9x-updater.xml	{OTAIMG}/z9x-updater-default-permissions.xml	644
+!members	tar_add	system/product/etc/default-permissions/z9x-updater.xml	{OTAIMG}/lumen-updater-default-permissions.xml	644
 !members	tar_mkdir	system/etc/lumen	755
 !members	tar_add	system/etc/z9x/z9x_ota.sh	{OTAIMG}/lumen_ota_v1.sh	755
 !members	tar_add	system/etc/init/z9x_ota.rc	{OTAIMG}/lumen_ota_v1.rc	644
@@ -130,7 +129,9 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/lumen-gapps-a
 !members	sub_file	{t}/ota_props.txt	{t}/ota_props.txt	^ro\.lumen\.ota\.manifest_url=.*/update-stable\.json$	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json	1
 !members	line	{t}/ota_props.txt	ro.lumen.build_id={build_id}
 !members	line	{t}/ota_props.txt	ro.lumen.ota.manifest_url={MANIFEST_BASE}/update-{ota_channel}.json
-!members	join	{t}/product_tail.txt	devices/g0082/image/product_prop_v1.txt	vendors/xgimi/image/vendor_log_prop.txt	devices/g0082/image/lumen_uires/product_prop.txt	devices/g0082/image/self_ota_head.txt	{t}/ota_props.txt	devices/g0082/image/self_edition_props.txt	devices/_image/first_start_prop.txt
+# the apps the shared statistics switch waits for: the consent apps of the APK set this build installs,
+# derived by tools/build/build.py (self_stats_apps_of), last in the product tail
+!members	join	{t}/product_tail.txt	devices/g0082/image/product_prop_v1.txt	vendors/xgimi/image/vendor_log_prop.txt	devices/g0082/image/lumen_uires/product_prop.txt	devices/g0082/image/self_ota_head.txt	{t}/ota_props.txt	devices/g0082/image/self_edition_props.txt	devices/_image/first_start_prop.txt	text:ro.lumen.stats.apps={stats_apps}
 !members	tar_resub	system/build.prop	^# end of file$	@file(devices/g0082/image/build_prop_v1.txt)\n# end of file
 !members	tar_resub	system/product/etc/build.prop	^# end of file$	@file({t}/product_tail.txt)\n# end of file
 !members	tar_resub	system/product/etc/build.prop	^bluetooth\.device\.class_of_device=90,2,12$	bluetooth.device.class_of_device=44,4,60
@@ -164,6 +165,7 @@ self	tar_add	system/etc/z9x/gapps/sysconfig/z9x-gapps.xml	{OTAIMG}/lumen-gapps-a
 !members	spec	T	system/product/etc/build.prop	ro.surface_flinger.max_graphics_height=2160
 !members	set	UIRES_ALLOW	devices/g0082/image/lumen_uires/product_prop.txt	(?m)^(ro\.lumen\.uires\.allow=[01])$
 !members	spec	T	system/product/etc/build.prop	{UIRES_ALLOW}
+!members	spec	T	system/product/etc/build.prop	ro.lumen.stats.apps={stats_apps}
 !members	spec	X	system/product/etc/init/init.lineage.atv.scaling.rc	    setprop ro.config.size_override 1920,1080
 !members	spec	T	system/product/etc/build.prop	ro.product.product.model=XGIMI Z9X
 !members	spec	X	system/system_ext/etc/build.prop	ro.setupwizard.mode=DISABLED

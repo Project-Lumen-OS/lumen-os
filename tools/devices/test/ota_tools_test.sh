@@ -174,8 +174,8 @@ if kind == "hb":
                      ("release/ota/image/lumen_update_verifier.rc", "system/etc/init/update_verifier.rc"),
                      ("release/ota/image/lumen_ota_escape.sh", "system/etc/xgimi/lumen_escape.sh"),
                      ("devices/g0130/image/ota_gate.conf", "system/etc/lumen/ota_gate.conf"),
-                     ("release/ota/image/z9x-updater-default-permissions.xml",
-                      "system/etc/default-permissions/z9x-updater-default-permissions.xml"),
+                     ("release/ota/image/lumen-updater-default-permissions.xml",
+                      "system/etc/default-permissions/lumen-updater-default-permissions.xml"),
                      (OFX + "/bootctl", "system/bin/bootctl"),
                      (OFX + "/otacerts.zip", "system/etc/security/otacerts.zip"),
                      (OFX + "/LumenUpdater.apk", "system/app/LumenUpdater/LumenUpdater.apk"),
@@ -220,7 +220,7 @@ mkimg "$I/nogate/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nog
 mkimg "$I/abvb/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms abvb \
   ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,mboot,optee,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig
 mkimg "$I/pubch/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 public-nogms pubch
-# a release built before the last copy left update_engine's list (updater-x50-1202): xgimiconfig in the list, no
+# a release built before the last copy left update_engine's list: xgimiconfig in the list, no
 # ro.lumen.ota.last_copy; and one with another extra partition
 mkdir -p "$I/oldlast" "$I/oldmore"
 mkimg "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-nogms oldlast ro.lumen.ota.last_copy=- \
@@ -634,7 +634,7 @@ if want gate_; then
   refuse "ota_conf CODENAME exits non-zero on a bad results file" "expected 5" py "$OTA/ota_conf.py" --root "$R" $DEV
   gate 'T5 pass 2026-11-01 b1 x\nT6\tpass\t2026-11-01\tb1\t\nT7\tpass\t2026-11-01\tb1\t\n' "spaces instead of tabs, refused" "expected 5"
   R=$WORK/gate_t7; mktree "$R"; printf 'T7\tpass\t2026-11-04\tb4\ta to b\n' > "$R/devices/$DEV/install/OTA_RESULTS.tsv"
-  expect 0 "make_manifest: T7 alone (owner 2026-11-04: T5 / T6 dropped): hb-nogms taken" \
+  expect 0 "make_manifest: T7 alone (2026-11-04: T5 / T6 dropped): hb-nogms taken" \
     mm --root "$R" --image "$NEW" --full "$FZ" --changelog "$WORK/changelog.json" --channel hb-nogms --out "$WORK/g_t7"
   R=$WORK/gate_ok; mktree "$R"
   printf 'T5\tfail\t2026-11-01\tb1\tfirst try\nT5\tpass\t2026-11-02\tb2\t\nT6\tpass\t2026-11-02\tb2\t\nT7\tpass\t2026-11-03\tb2\ta to b\n' \

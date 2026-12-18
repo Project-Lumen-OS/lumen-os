@@ -49,7 +49,7 @@ public final class HdmiLinkTest {
         check(HdmiLink.afterEvent(3, 0, "status:on") == 3, "a status that does not parse keeps the status");
         check(HdmiLink.afterEvent(3, 0, null) == 3, "no message keeps the status");
 
-        // replay, the owner's PS5 on the Z9X (log 2026-11-16 12:47:18 to 12:50:01): the relink tick every 2 s, the
+        // replay, the maintainer's PS5 on the Z9X (log 2026-11-16 12:47:18 to 12:50:01): the relink tick every 2 s, the
         // vendor answers 3 every time; that build sent 82 reads and every other one held the vendor 0.3 to 0.6 s
         int known = HdmiLink.UNKNOWN, reads = 0;
         for (long t = 0; t <= 162_000; t += HdmiLinkTest.TICK_MS) {

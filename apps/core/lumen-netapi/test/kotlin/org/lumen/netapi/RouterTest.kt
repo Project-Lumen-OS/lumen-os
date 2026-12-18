@@ -37,7 +37,7 @@ class RouterTest {
         val r = call("GET", "/v1/info", auth = null)
         assertThat(r.status).isEqualTo(200)
         assertThat(r.body).isEqualTo("{\"api\":1,\"model\":\"M0001\",\"name\":\"Test projector\",\"device\":\"Living room\"," +
-            "\"build\":\"1.0.9\",\"auth\":\"bearer\",\"pairing\":\"pin\"}")
+            "\"build\":\"1.0.9\",\"id\":\"${pairing.id()}\",\"auth\":\"bearer\",\"pairing\":\"pin\"}")
         assertThat(call("POST", "/v1/info", auth = null).status).isEqualTo(405)
     }
 
@@ -142,7 +142,7 @@ class RouterTest {
         assertThat(r.body).contains("{\"id\":\"eye\",\"kind\":\"toggle\"}")
         assertThat(r.body).contains("\"keys\":[\"left\",\"right\",\"up\",\"down\",\"ok\",\"back\"")
         assertThat(r.body).contains("\"inputs\":[\"home\",\"hdmi1\",\"hdmi2\"]")
-        assertThat(router.endpoints()).containsExactly("info", "pair", "capabilities", "state", "power", "input", "volume",
+        assertThat(router.endpoints()).containsExactly("info", "pair", "capabilities", "state", "status", "power", "input", "volume",
             "key", "settings", "picture/mute", "focus/auto", "picture/mode", "iris", "light", "keystone/auto",
             "lens/zoom").inOrder()
         assertThat(call("POST", "/v1/capabilities").status).isEqualTo(405)

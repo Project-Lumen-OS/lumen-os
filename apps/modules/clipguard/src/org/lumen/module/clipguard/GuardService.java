@@ -23,6 +23,8 @@ import android.util.Log;
 public final class GuardService extends Service {
     private static final String TAG = "LumenClipGuard";
     static final String PREFS = "clipguard", MODE = "mode";
+    /** The rule picked under Rules and values (1.4), kept while the switch is off. */
+    static final String RULE = "rule";
     /** The scene rules' settings (SceneRules): both off by default. */
     static final String GATE = "gate", GATE_LEVEL = "gate_level", GATE_MEASURE = "gate_measure", HOLD = "hold",
             HOLD_FRAMES = "hold_frames";
@@ -59,6 +61,31 @@ public final class GuardService extends Service {
     }
 
     private static boolean wanted(Context c) { return mode(c) != Guard.Mode.OFF || scene(c).any(); }
+
+    /** Whether ClipGuard runs at all (the screen's switch): a rule or a scene rule on. */
+    static boolean on(Context c) { return wanted(c); }
+
+    /**
+     * The screen's switch: on = the picked rule (FenceMan's highlight rule by default) with the values as set; off =
+     * every rule off, the scene rules too, so one switch stops everything. The picked rule stays for the next on.
+     */
+    static void switchTo(Context c, boolean on) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        Guard.Mode rule = Guard.Mode.of(p.getString(RULE, mode(c).token));
+        android.content.SharedPreferences.Editor e = p.edit().putString(MODE, Guard.Mode.switched(on, rule).token);
+        if (!on) e.putBoolean(GATE, false).putBoolean(HOLD, false);
+        e.apply();
+        apply(c);
+    }
+
+    /** A rule picked under Rules and values: kept, and in force at once while the switch is on. */
+    static void rule(Context c, Guard.Mode rule) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        android.content.SharedPreferences.Editor e = p.edit().putString(RULE, rule.token);
+        if (mode(c) != Guard.Mode.OFF) e.putString(MODE, Guard.Mode.switched(true, rule).token);
+        e.apply();
+        apply(c);
+    }
 
     /** Start or stop the loop after a choice (from the screen or at boot). */
     static void apply(Context c) {

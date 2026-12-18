@@ -223,7 +223,7 @@ public final class ReportTest {
         Files.write(new File(d, "token").toPath(), "r-5\n".getBytes(StandardCharsets.UTF_8));
         check(RootLogs.fresh(d, "r-5"), "fresh: the files of this request");
 
-        // evleo790 LR-9MEQZP: no answer within 30 s; a manual report waits longer and takes a late answer's files
+        // a tester's report: no answer within 30 s; a manual report waits longer and takes a late answer's files
         check(RootLogs.timeout(true) >= 3 * RootLogs.timeout(false) && RootLogs.timeout(false) == RootLogs.TIMEOUT_MS,
                 "timeout: a manual report waits longer than an automatic one");
         p = new FakeProps();
@@ -311,7 +311,7 @@ public final class ReportTest {
                 if (slowMs > 0) try { Thread.sleep(slowMs); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
                 inFlight.decrementAndGet();
                 boolean query = "1".equals(h.getFirst("X-Lumen-Query"));
-                seen.add((query ? "q" : off + ":" + body.length) + ":" + h.getFirst("X-Lumen-Kind") + ":" + h.getFirst("X-Lumen-Serial")
+                seen.add((query ? "q" : off + ":" + body.length) + ":" + h.getFirst("X-Lumen-Kind") + ":" + h.getFirst("X-Lumen-Unit")
                         + ":" + h.getFirst("Connection") + ":" + h.getFirst("X-Lumen-Model"));
                 int code;
                 String ans;
@@ -364,7 +364,7 @@ public final class ReportTest {
             check(ReportUploader.big(rep) && !ReportUploader.big(zip), "parts: a zip over SINGLE_MAX is big, a small one not");
             String rid = ReportUploader.uploadId(rep);
             check(rid.matches("[0-9a-f]{32}") && rid.equals(ReportUploader.uploadId(rep)), "parts: the upload id comes from the zip (a retry resumes)");
-            String rc = new ReportUploader().parts(java.util.Arrays.asList(ps.url()), rep, "0123456789abcdef01234567", "1.1.0",
+            String rc = new ReportUploader(() -> false).parts(java.util.Arrays.asList(ps.url()), rep, "0123456789abcdef01234567", "1.1.0",
                     "g0082", ReportKind.MANUAL, (s, t) -> true, true);
             check("LR-PART01".equals(rc) && java.util.Arrays.equals(ps.data.get(rid), rd), "parts: a big manual report arrives whole: " + rc);
             boolean manualKind = false;
@@ -377,7 +377,7 @@ public final class ReportTest {
             ps.slowMs = 30;
             ps.fail503.add(3);
             ps.drop.add(6);
-            PartUpload u = new PartUpload("0123456789abcdef01234567", "6.17.12 (beta)", "g0111", "dump", "CZW1234567MK", true);
+            PartUpload u = new PartUpload("0123456789abcdef01234567", "6.17.12 (beta)", "g0111", "dump", "3751", true);
             u.retryDelayMs = 1;
             long[] last = {0};
             String up = PartUpload.newUploadId();
@@ -392,10 +392,10 @@ public final class ReportTest {
                 if (!f[0].equals("q")) {
                     int n = Integer.parseInt(f[1]);
                     if (n > PartUpload.PART) big++;
-                    heads &= f[2].equals("dump") && f[3].equals("CZW1234567MK") && f[4].equals("close") && f[5].equals("g0111");
+                    heads &= f[2].equals("dump") && f[3].equals("3751") && f[4].equals("close") && f[5].equals("g0111");
                 }
             }
-            check(big >= 1 && big <= PartUpload.LANES && heads, "parts: at most one large try per lane, then small parts; kind, serial, model and Connection: close on every part: " + big);
+            check(big >= 1 && big <= PartUpload.LANES && heads, "parts: at most one large try per lane, then small parts; kind, unit, model and Connection: close on every part: " + big);
             check(last[0] >= data.length - PartUpload.PART * (PartUpload.LANES_CHOKED + 1), "parts: progress near the end: " + last[0]);
             check(ps.maxInFlight.get() > PartUpload.LANES && ps.maxInFlight.get() <= PartUpload.LANES_CHOKED,
                     "parts: more lanes once the choke was found: " + ps.maxInFlight.get());
@@ -442,6 +442,35 @@ public final class ReportTest {
             } catch (CanceledException e) {
                 check(true, "parts: cancel stops");
             }
+            // "No contact with Lumen servers" turned on during an upload: post() asks the switch, the one place every request goes
+            // through (the state query, each part, each retry), so the server gets exactly the requests made before the switch
+            for (int allow = 0; allow <= 3; allow++) {
+                ps.seen.clear();
+                java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+                int n = allow;
+                PartUpload g = new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true, () -> asked.incrementAndGet() > n + 1);   // the first ask is uploadAny's check before the address
+                try {
+                    g.send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> true);
+                    check(false, "parts: the switch went on after " + allow + " requests, the upload goes on");
+                } catch (PartUpload.Failed e) {
+                    check(e.noContact && !e.retry, "parts: the switch after " + allow + " requests: noContact, not a failure to retry: " + e);
+                }
+                check(ps.seen.size() == allow, "parts: the switch went on after " + allow + " requests, the server got " + ps.seen.size() + ": " + ps.seen);
+            }
+            ps.seen.clear();
+            try {
+                new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true, () -> { throw new IllegalStateException("unreadable"); })
+                        .send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> true);
+                check(false, "parts: a switch that cannot be read counts as on");
+            } catch (PartUpload.Failed e) {
+                check(e.noContact && ps.seen.isEmpty(), "parts: a switch that cannot be read counts as on: " + ps.seen);
+            }
+            // only the unit (4 hex digits) ever goes in the header: a serial passed by mistake is dropped
+            for (String notUnit : new String[] {"CZW1234567MK", "bad serial!", "37512", "ZZZZ", null}) {
+                check(new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", notUnit, true).unit.isEmpty(),
+                        "parts: no X-Lumen-Unit for " + notUnit);
+            }
+            check(new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "c0de", true).unit.equals("c0de"), "parts: the unit");
             PartUpload bad = new PartUpload("0123456789abcdef01234567", "1", "G0111!", "dump", "bad serial!", false);
             try {
                 bad.send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> true);
@@ -454,9 +483,9 @@ public final class ReportTest {
                     && !PropFilter.denied("ro.build.fingerprint") && !PropFilter.denied("ro.vendor.xgimi.product.name"),
                     "PropFilter.denied: serial, address, ids out, build keys in");
             check(!ReportKind.DUMP.automatic() && ReportKind.of("dump") == ReportKind.DUMP, "kind dump: not automatic");
-            check(ReportUrl.choose("", "https://direct.example:8446/lumen/v1/report https://prompt.az/lumen/v1/report")
-                    .equals(java.util.Arrays.asList("https://direct.example:8446/lumen/v1/report", "https://prompt.az/lumen/v1/report")),
-                    "addresses: a direct one first, Cloudflare after it");
+            check(ReportUrl.choose("", "https://direct.example:8446/lumen/v1/report https://second.example/lumen/v1/report")
+                    .equals(java.util.Arrays.asList("https://direct.example:8446/lumen/v1/report", "https://second.example/lumen/v1/report")),
+                    "addresses: in the order given");
         } finally {
             PartUpload.partDeadlineMs = oldDeadline;
             ps.srv.stop(0);
@@ -697,10 +726,11 @@ public final class ReportTest {
     // ------------------------------------------------------------------ AutoPolicy
     private static void policy() {
         check(AutoPolicy.DEFAULT_ON, "automatic reports are on by default (like the statistics)");
-        check(AutoPolicy.allowed(true, true, true), "allowed");
-        check(!AutoPolicy.allowed(false, true, true), "image without a server: never");
-        check(!AutoPolicy.allowed(true, false, true), "switch off: never");
-        check(!AutoPolicy.allowed(true, true, false), "before the first-run setup ended: never");
+        check(AutoPolicy.allowed(true, true, true, false), "allowed");
+        check(!AutoPolicy.allowed(false, true, true, false), "image without a server: never");
+        check(!AutoPolicy.allowed(true, false, true, false), "switch off: never");
+        check(!AutoPolicy.allowed(true, true, false, false), "before the first-run setup ended: never");
+        check(!AutoPolicy.allowed(true, true, true, true), "No contact with Lumen servers: never");
         long now = 100L * 24 * 3600 * 1000;
         List<Incident> found = new ArrayList<>();
         found.add(new Incident("system_app_crash", now - 5000, ReportKind.CRASH, "org.lumen.home"));
@@ -1070,9 +1100,14 @@ public final class ReportTest {
     // ------------------------------------------------------------------ ReportUrl, ReportFailure
     private static void url() {
         check(ReportUrl.SERVER.equals("https://stats.lumen-os.net/lumen/v1/report"), "default address = our server");
-        check(ReportUrl.CLOUDFLARE.equals("https://prompt.az/lumen/v1/report"), "the old address behind Cloudflare");
-        check(ReportUrl.DEFAULTS.equals(Arrays.asList(ReportUrl.SERVER, ReportUrl.CLOUDFLARE)),
-                "our server first, the old address after it");
+        check(ReportUrl.SERVER.equals(org.lumen.privacy.LumenServers.STATS + "report"), "our server = LumenServers' name");
+        check(ReportUrl.DEFAULTS.equals(Arrays.asList(ReportUrl.SERVER)), "our server only, no other address");
+        // a catalog's list: only the names under a Lumen domain go on, in their order
+        check(ReportUrl.ours(Arrays.asList("https://old.example/lumen/v1/report", "https://stats.lumen-os.net/lumen/v1/report",
+                "https://b.lumen-os.net/lumen/v1/report")).equals(Arrays.asList("https://stats.lumen-os.net/lumen/v1/report",
+                "https://b.lumen-os.net/lumen/v1/report")), "ours: only Lumen names, in order");
+        check(ReportUrl.ours(Arrays.asList("https://old.example/lumen/v1/report")).isEmpty() && ReportUrl.ours(null).isEmpty(),
+                "ours: none of ours = empty (the app's default then)");
         check(ReportUrl.DEFAULTS.equals(ReportUrl.choose("", "")) && ReportUrl.DEFAULTS.equals(ReportUrl.choose(null, null)),
                 "no property = our server");
         check(ReportUrl.choose("", "off").isEmpty(), "image switch off");
@@ -1105,7 +1140,7 @@ public final class ReportTest {
         List<String> urls = new ArrayList<>();
         for (int i = 0; i < answers.length; i++) urls.add("https://" + (char) ('a' + i) + ".example/r");
         try {
-            return ReportUploader.uploadAny(urls, u -> {
+            return ReportUploader.uploadAny(urls, () -> false, u -> {
                 tried.add(u);
                 IOException e = answers[urls.indexOf(u)];
                 if (e != null) throw e;
@@ -1167,7 +1202,7 @@ public final class ReportTest {
             long t0 = System.nanoTime();
             String got;
             try {
-                got = new ReportUploader().upload("https://127.0.0.1:" + ss.getLocalPort() + "/lumen/v1/report", z,
+                got = new ReportUploader(() -> false).upload("https://127.0.0.1:" + ss.getLocalPort() + "/lumen/v1/report", z,
                         "0123456789abcdef01234567", "1.0", "g0111", ReportKind.CRASH, (s, n) -> true, 1500);
             } catch (ReportUploader.UploadException e) {
                 got = e.failure + ": " + e.getMessage();
@@ -1223,7 +1258,7 @@ public final class ReportTest {
             String[] got = {"still running"};
             Thread up = new Thread(() -> {
                 try {
-                    got[0] = new ReportUploader().upload("https://localhost:" + ss.getLocalPort() + "/lumen/v1/report",
+                    got[0] = new ReportUploader(() -> false).upload("https://localhost:" + ss.getLocalPort() + "/lumen/v1/report",
                             z, "0123456789abcdef01234567", "1.0", "g0111", ReportKind.CRASH, (s, n) -> {
                                 sent[0] = s;
                                 return true;
@@ -1401,7 +1436,7 @@ public final class ReportTest {
     // ------------------------------------------------------------------ ReportUploader
     private static void uploader() {
         check("LR-7K2Q".equals(ReportUploader.parseCode("{\"code\":\"LR-7K2Q\",\"expires\":\"2026-11-07T00:00:00Z\"}")), "code parsed");
-        check("LR-7K2Q9M".equals(ReportUploader.parseCode("{ \"code\" : \"LR-7K2Q9M\" }")), "6-char code parsed");
+        check("LR-UPRDT4".equals(ReportUploader.parseCode("{ \"code\" : \"LR-UPRDT4\" }")), "6-char code parsed");
         check(ReportUploader.parseCode("{\"error\":\"rate_limited\"}") == null, "no code in an error");
         check(ReportUploader.parseCode("{\"code\":\"<script>\"}") == null, "odd code refused");
         check(ReportUploader.parseCode(null) == null, "null body");
@@ -1504,7 +1539,7 @@ public final class ReportTest {
 
     /**
      * The CEC journal (CecJournal): the framework's [R]/[S] lines of the system log in order, the power polls of a
-     * soundbar counted so that a whole evening fits (evleo790 LR-VRE2Z1: the bar on 5 asked every 2 s, the dump kept
+     * soundbar counted so that a whole evening fits (a tester's report: the bar on 5 asked every 2 s, the dump kept
      * 4 minutes and lost the box's &lt;Active Source&gt; of 17:43:49), every other message whole.
      */
     private static void cecJournal() {
@@ -1569,7 +1604,7 @@ public final class ReportTest {
 
     /**
      * settings.txt (SettingsDump): the Settings rows about HDMI, CEC, ARC, eARC and sound, the CEC settings block of
-     * dumpsys hdmi_control and the app's own switches; evleo790 LR-9MEQZP had none of them.
+     * dumpsys hdmi_control and the app's own switches; a tester's report had none of them.
      */
     private static void settingsDump() {
         List<String[]> rows = new ArrayList<>();
@@ -1619,7 +1654,7 @@ public final class ReportTest {
         check(SettingsDump.prefs("a_cec.xml", "<map />").endsWith("(empty)\n") && SettingsDump.prefs("a_cec.xml", null)
                 .endsWith("(not readable)\n"), "settings: an empty or unreadable file is named");
 
-        // the journal drops HdmiCecConfig's read lines (LR-9MEQZP: most of its 725 lines), keeps a written value
+        // the journal drops HdmiCecConfig's read lines (a user report: most of its 725 lines), keeps a written value
         CecJournal j = new CecJournal();
         j.add("11-27 05:51:08.312  1000   922  1389 D HDMI    : Getting CEC setting value 'hdmi_cec_enabled'.");
         j.add("11-27 05:51:08.312  1000   922  1389 D HDMI    : Reading 'hdmi_cec_enabled' shared preference.");
@@ -1638,7 +1673,7 @@ public final class ReportTest {
         ReportView v = ReportView.of(ReportState.IDLE, false);
         check(v.screen == ReportView.Screen.START, "idle shows the start screen");
         check(v.focus == ReportView.Action.SEND, "the focus starts on Send report");
-        check(v.actions.equals(java.util.Arrays.asList(ReportView.Action.SEND, ReportView.Action.AUTO,
+        check(v.actions.equals(java.util.Arrays.asList(ReportView.Action.SEND,
                 ReportView.Action.DETAILS, ReportView.Action.CLOSE)), "start: send, automatic, what is in it, close");
         check(v.back() == ReportView.Back.LEAVE, "back on start leaves");
         ReportView d = ReportView.of(ReportState.IDLE, true);
@@ -1669,7 +1704,7 @@ public final class ReportTest {
         check(ReportView.progress(ReportState.UPLOADING, 0, 0, 500, 100) == 1f, "sent never beyond full");
         check(ReportView.progress(ReportState.DONE, 3, 9, 1, 1) == 0f, "no bar outside a running report");
         check(ReportView.step(0, 9) == 1 && ReportView.step(12, 9) == 9 && ReportView.step(3, 0) == 1, "shown step 1..n");
-        // G0171 LR-AM0H92 "stuck at step 3": the helper's wait, its system log and the kept starts are own steps
+        // G0171 a user report "stuck at step 3": the helper's wait, its system log and the kept starts are own steps
         check(ReportView.STEP_HELPER < ReportView.STEP_SYSTEM_LOG && ReportView.STEP_SYSTEM_LOG < ReportView.STEP_KEPT_STARTS
                 && ReportView.STEP_KEPT_STARTS < ReportView.STEP_KERNEL && ReportView.STEP_ZIP == ReportView.STEPS,
                 "the log helper, the system log and the kept starts are three steps, in order, the zip the last");

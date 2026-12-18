@@ -177,7 +177,7 @@ public final class KeyToolsTest {
     }
 
     /**
-     * Manual focus as the overlay host apps show it since LR-PVFCD0: the REAL ToolWindow base (an overlay window of the
+     * Manual focus as the overlay host apps show it since a user report: the REAL ToolWindow base (an overlay window of the
      * host, no activity), whose window records its keys; any other key than LEFT / RIGHT / OK closes it at its DOWN.
      */
     static final class FocusWin extends ToolWindow {
@@ -403,7 +403,7 @@ public final class KeyToolsTest {
 
     // ------------------------------------------------------------------ tool window (Z9X, RS 20, HB, Play 6 manual focus)
     /**
-     * LR-PVFCD0 (Z9X HB, DRM Play Lite restarted when manual focus closed): the manual focus of the overlay host apps is
+     * a user report (Z9X HB, DRM Play Lite restarted when manual focus closed): the manual focus of the overlay host apps is
      * an overlay window (ToolWindow), never an activity, so the player in front is never paused; opened from the remote
      * with the player alone and over the quick menu, which steps aside and comes back as with the tool activity.
      */
@@ -600,6 +600,40 @@ public final class KeyToolsTest {
         host.dismissAll();
     }
 
+    /**
+     * A panel that waits for its activity and never gets a window closes for its owner too (onDismissed). TITAN Noir
+     * Max user, beta25: the quick menu was closed while its window waited (and when the activity did not come); the
+     * menu never heard it, kept that window as its own and its tiles did nothing until a restart.
+     */
+    private static void waiting(Context app) {
+        ActivityPanelHost host = ActivityPanelHost.install(app, (c, t) -> { });
+        Looper.advance(10);
+        TestPanel menu = new TestPanel();
+        ok("waiting: no usable activity, the menu waits for one", host.show(menu) && menu.isShowing() && host.current() == menu);
+        host.dismiss(menu);
+        ok("waiting: closed while it waited, its owner hears the close once", !menu.isShowing() && menu.dismissed == 1
+                && host.current() == null);
+        Looper.advance(ActivityPanelHost.ATTACH_TIMEOUT_MS + 100);
+        ok("waiting: no second close after the timeout", menu.dismissed == 1);
+        TestPanel late = new TestPanel();
+        host.show(late);
+        Looper.advance(ActivityPanelHost.ATTACH_TIMEOUT_MS + 100);
+        ok("waiting: the activity never came, its owner hears the close", !late.isShowing() && late.dismissed == 1
+                && late.created == 0 && host.current() == null);
+        TestPanel first = new TestPanel(), second = new TestPanel();
+        host.show(first);
+        host.show(second);
+        ok("waiting: a newer show replaces the waiting one, which closes for its owner", first.dismissed == 1
+                && second.isShowing() && second.dismissed == 0 && host.current() == second);
+        host.dismissAll();
+        ok("waiting: dismissAll closes the waiting one for its owner", second.dismissed == 1 && host.current() == null);
+        TestPanel gone = new TestPanel();
+        host.show(gone);
+        gone.showing = false;                                   // already closed for its owner while it waited
+        host.dismissAll();
+        ok("waiting: a waiting window already closed is not closed twice", gone.dismissed == 0 && host.current() == null);
+    }
+
     public static void main(String[] a) {
         Context app = new Context();
         Screen scr = new Screen();
@@ -608,6 +642,7 @@ public final class KeyToolsTest {
         overlay(app, scr);
         toolWindow(app, scr);
         activity(app, scr);
+        waiting(app);
         sounds(app, scr);
         System.out.println(fails == 0 ? "keytools: " + checks + " checks, all green" : "keytools: " + fails + " of " + checks + " FAILED");
         if (fails != 0) System.exit(1);

@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Replays a recorded Z9X session (session_lr5wq7m9.tsv: the HAL thread's vendor calls with the time the vendor took for
  * each) in virtual time, with slow HAL calls injected next to the recorded ones (another module's read queued on the
- * same signal change), and measures how long the stock HDMI audio keys wait after the vendor event. Report LR-5WQ7M9:
+ * same signal change), and measures how long the stock HDMI audio keys wait after the vendor event. Report a user report:
  * a loud pop from the speaker when the PS5 picture drops. Stock XRMService sends the keys inside its GmTvManager
  * listener, so a signal key (lost, stable, event 4) goes out at the event with no HAL call ahead of it, a cable out
  * after its one getCurrentInputSource read, never later than one call, in the vendor's order, the delayed key 500 ms

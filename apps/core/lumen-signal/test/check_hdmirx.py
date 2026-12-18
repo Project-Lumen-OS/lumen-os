@@ -57,6 +57,9 @@ for _c, _d in _devices.load(G).items():
         want_models |= set(_d["models"])
 _m = [l for l in code if l.startswith('MODELS="')]
 have_models = set(_m[0].split("=", 1)[1].strip('"').split()) if len(_m) == 1 else None
+# plus the codes an image puts on the list itself at compose (derive addcodes, var.ADD_CODE: tools/devices/layered.py)
+if have_models is not None:
+    have_models |= set(_layered.added_codes(G))
 ok("script: MODELS = the registry models with hdmi_format and an image (%s)" % " ".join(sorted(want_models ^ (have_models or set()))),
    have_models == want_models)
 ok("script: token checked before use", code.index('case "$req" in \'\'|*[!0-9a-z-]*) exit 0 ;; esac') < 

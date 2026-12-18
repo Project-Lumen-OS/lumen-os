@@ -9,7 +9,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json] files=[update-public-nogms.json]
   accepts public-nogms=true public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=? code=0 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [empty beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json file=update-public-beta.json
   betaAvailable=true betaOn=true
@@ -26,7 +26,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json] files=[update-public-nogms.json]
   accepts public-nogms=true public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.10 code=10012 build=lumen-1.0.10-20261111bnp
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [z9x-stable beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json file=update-public-beta.json
   betaAvailable=true betaOn=true
@@ -43,7 +43,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json] files=[update-public-beta.json]
   accepts public-nogms=false public-beta=true public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.11-beta3 code=10013 build=lumen-1.0.11-beta3-20261113anp
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [z9x-beta-image beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json file=update-public-beta.json
   betaAvailable=false betaOn=false
@@ -60,7 +60,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json] files=[update-public-nogms.json]
   accepts public-nogms=true public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.9 code=10009 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [z9x-http beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json file=update-public-beta.json
   betaAvailable=true betaOn=true
@@ -77,7 +77,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json] files=[update-public.json]
   accepts public-nogms=false public-beta=false public=true stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.9 code=10011 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [z9x-public-gms beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public.json file=update-public.json
   betaAvailable=false betaOn=false
@@ -94,7 +94,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json] files=[update-hb-nogms.json]
   accepts public-nogms=false public-beta=false public=false stable=false hb-nogms=true hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.10-beta12 code=1001012 build=lumen-hb-1.0.10-beta12-202611131410
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [hb-stable beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json file=update-hb-nogms.json
   betaAvailable=false betaOn=false
@@ -111,7 +111,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-test.json?x=1] files=[update-hb-test.json]
   accepts public-nogms=false public-beta=false public=false stable=false hb-nogms=false hb-test=true play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.10-beta12 code=0 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [hb-test-image beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-test.json?x=1 url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-test.json?x=1 file=update-hb-test.json
   betaAvailable=false betaOn=false
@@ -128,7 +128,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json] files=[update-hb-nogms.json]
   accepts public-nogms=false public-beta=false public=false stable=false hb-nogms=true hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.10 code=10010 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [hb-no-device beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json file=update-hb-nogms.json
   betaAvailable=false betaOn=false
@@ -145,7 +145,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-other.json] files=[update-other.json]
   accepts public-nogms=false public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.10-rc2 code=0 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [hb-odd-device beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-other.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-other.json file=update-other.json
   betaAvailable=false betaOn=false
@@ -162,7 +162,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6.json] files=[update-play6.json]
   accepts public-nogms=false public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=true x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.10 code=10010 build=lumen-play6-1.0.10
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [play6 beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/play6/update-play6.json file=update-play6.json
   betaAvailable=false betaOn=false
@@ -179,7 +179,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json] files=[update-public-nogms.json]
   accepts public-nogms=true public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=1.0.9 code=10009 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [play6-no-url beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json file=update-public-beta.json
   betaAvailable=true betaOn=true
@@ -196,7 +196,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-nogms.json] files=[update-x50-nogms.json]
   accepts public-nogms=false public-beta=false public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=true ''=false update=false
   version=1.0.10-beta4 code=1001004 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [mixed beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-nogms.json file=update-x50-nogms.json
   betaAvailable=false betaOn=false
@@ -213,7 +213,7 @@ UE 012345678911 ERR 0,60,52,51,48
   read=[https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json, https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json] files=[update-public-nogms.json, update-public-beta.json]
   accepts public-nogms=true public-beta=true public=false stable=false hb-nogms=false hb-test=false play6=false x50-beta=false x50-nogms=false ''=false update=false
   version=x50-1.0.10-beta4 code=0 build=
-  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/ru.md#rescue
+  guides=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#vbmeta https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/en.md#rescue https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/ru.md#rescue
 [x50-beta4 beta=true]
   image=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-beta.json file=update-public-beta.json
   betaAvailable=true betaOn=true

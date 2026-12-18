@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the laser table copy (vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh) on a fake
-# root with Slava's X50 Ultra tables (test/fixtures/iris_light/g0111_slava), a stub getprop in PATH.
+# root with a tester's X50 Ultra tables (test/fixtures/iris_light/g0111_tester), a stub getprop in PATH.
 #   bash apps/LumenProjector/host/activity/test/wbtable_test.sh [--mutants]
 # Proves: only the THREE_SEG tables, the model's aperture.ini and its WbOtaElectric.json are copied, byte for byte, with
 # "done" last; the vendor files stay as they were; no "done" for a missing or odd model, no aperture.ini, no tables, a
@@ -12,7 +12,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../../.." && pwd)
 SCRIPT="${WBTABLE_SCRIPT:-$G/vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh}"
 RC="$G/vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc"
-UNIT="$HERE/test/fixtures/iris_light/g0111_slava"
+UNIT="$HERE/test/fixtures/iris_light/g0111_tester"
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_wbtable.XXXXXX") && [ -d "$W" ] || { echo "FAIL cannot create a temp dir" >&2; exit 2; }
 : "${W:?}"
 trap 'rm -rf "$W"' EXIT

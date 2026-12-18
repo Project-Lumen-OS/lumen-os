@@ -53,8 +53,8 @@ final class CecSequences {
 
     /**
      * The switch's state as stock shows it (SignalRepository.isDeviceAutoStart = TV 53 getCecWakeUpState); null = no
-     * answer. Stock never writes the framework halves outside the two setters, not at a start either (stamp-cec-1129:
-     * the old start sync rewrote tv_send_standby_on_sleep to 1 at every start after the owner's one-time stock 0).
+     * answer. Stock never writes the framework halves outside the two setters, not at a start either (an earlier change:
+     * the old start sync rewrote tv_send_standby_on_sleep to 1 at every start after the maintainer's one-time stock 0).
      */
     static Boolean wakeRead(CecHal h) {
         try {

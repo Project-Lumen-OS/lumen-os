@@ -10,14 +10,11 @@ import java.security.SecureRandom;
 
 /**
  * Report preferences (file lumen_report): the random install id of the reports (made on the first report, never
- * derived from a hardware id, not the statistics id), the last manual and the last automatic report code, the switch
- * of automatic reports (on by default), the log of sent automatic reports and the time of the last DropBox scan.
- * Turning the switch off forgets the automatic log and the install id.
+ * derived from a hardware id, not the statistics id), the last manual and automatic report codes, the log of sent automatic reports and the time of the last DropBox scan.
  */
 final class ReportPrefs {
     private static final String PREFS = "lumen_report";
     private static final String K_INSTALL_ID = "install_id";
-    private static final String K_AUTO = "auto";
     private static final String K_AUTO_LOG = "auto_log";
     private static final String K_SCAN = "scan_since";
     private static final String K_BOOT = "boot_handled";
@@ -25,7 +22,9 @@ final class ReportPrefs {
     private ReportPrefs() {}
 
     private static SharedPreferences prefs(Context c) {
-        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences p = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        org.lumen.privacy.StatisticsConsent.resetDelivery(c, p, K_AUTO_LOG, K_INSTALL_ID);
+        return p;
     }
 
     /** 24 lowercase hex characters (96 random bits); the server accepts [0-9a-f]{16,64}. */
@@ -40,16 +39,6 @@ final class ReportPrefs {
         id = sb.toString();
         p.edit().putString(K_INSTALL_ID, id).apply();
         return id;
-    }
-
-    static boolean autoOn(Context c) {
-        return prefs(c).getBoolean(K_AUTO, AutoPolicy.DEFAULT_ON);
-    }
-
-    static void setAutoOn(Context c, boolean on) {
-        SharedPreferences.Editor e = prefs(c).edit().putBoolean(K_AUTO, on);
-        if (!on) e.remove(K_AUTO_LOG).remove(K_INSTALL_ID);
-        e.apply();
     }
 
     /** The same first-run rule as the statistics (lumen-stats Device.setupDone). */

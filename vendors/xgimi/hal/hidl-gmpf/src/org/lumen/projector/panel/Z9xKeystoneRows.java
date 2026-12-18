@@ -16,7 +16,7 @@ import static org.lumen.projector.utils.KstFrames.isFullFrame;
 
 /** Keystone switches, Auto keystone / fit now and the stock keystone reset. */
 final class Z9xKeystoneRows extends Z9xRows {
-    Z9xKeystoneRows(Z9xFeatures menu) { super(menu); }
+    Z9xKeystoneRows(HidlFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         final boolean on = "on".equals(v);

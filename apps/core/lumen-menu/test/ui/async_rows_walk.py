@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Key walk of the menu's own row values after a device row changes (owner bug: after 'Open at power-on' changed, the
+"""Key walk of the menu's own row values after a device row changes (owner bug: after a device row changed, the
 'Sound at power-on' row below it showed the loading dots until General was opened again), on an emulator (test APK of
 test/ui/build.sh with MenuWalkActivity, never a projector), remote keys through adb.
 
     python3 async_rows_walk.py SERIAL PACKAGE FEATURE   (adb from $ADB; FEATURE = a device row of General, e.g.
-                                                         power.boot_source, power.on_ac on the X50 family)
+                                                         power.on_ac)
 
 The stand-in adapter answers FEATURE as a real adapter does (MenuWalkActivity extra echo): the write is stored and
 150 ms later the read-back of its device rows alone comes back (Result.done(read)). Every other value on screen comes

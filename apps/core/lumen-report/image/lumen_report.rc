@@ -25,7 +25,7 @@
 # oom_score_adjust 800: the keeper and its logcat, dmesg and awk children (they inherit it) are the first thing the
 # low-memory killer and the kernel OOM killer take, before any visible app, Home or a persistent process; init restarts
 # it and it resumes from its last kept line. Without the line init runs it at -1000, which nothing may kill: in
-# LR-EHTESV its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
+# a user report its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
 # tools/devices/test/service_oom_test.py checks this place of every service of every image.
 
 on early-init

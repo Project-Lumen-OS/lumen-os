@@ -27,7 +27,7 @@ final class HbGameRows extends HbRows {
     private volatile Integer pendingSpeed;
     private volatile long pendingSpeedUntil;
 
-    HbGameRows(HbMenuFeatures menu) { super(menu); }
+    HbGameRows(AidlMenuFeatures menu) { super(menu); }
 
     /** Main thread: the input's mode from 148 when it fits 77, else the last value set; a pending change shows meanwhile. */
     void read(MenuState.Builder b, Snapshot sn, boolean hdmi) {

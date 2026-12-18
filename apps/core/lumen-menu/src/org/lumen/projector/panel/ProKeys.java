@@ -105,13 +105,19 @@ final class ProKeys {
 
     /**
      * App start (every projector app): the professional settings rows become "Remote buttons" actions of this app, its
-     * menu answers them. Cheap: nothing is built until the list or a key needs the menu.
+     * menu answers them. Cheap: nothing is built until the list or a key needs the menu. One more source next to the
+     * others (KeyActions.addMore): the Store modules' rows (AddOnRows) stay offered whichever of the two the app's
+     * start registers first (the MT9681 app registered the modules first, and this one used to replace every source).
      */
     static void install(Context c, Menus m) {
         menus = m;
-        KeyActions.setMore(MORE);
+        app = c.getApplicationContext();
+        KeyActions.addMore(MORE);
         Log.i(TAG, "professional settings keys on");
     }
+
+    /** The app (install), for a module row's icon (AddOnRows.KEYS). */
+    private static volatile Context app;
 
     /** What a row of the page is to a key (ProKeyRule.kind): a switch, a slider or choice in place, a page, nothing. */
     static Kind kind(View v) {
@@ -119,7 +125,11 @@ final class ProKeys {
                 v instanceof NavRow && PageAccess.navChevron((NavRow) v));
     }
 
-    /** The rows of {@code page} a key can be given, in page order (every one, also those closed now). */
+    /**
+     * The rows of {@code page} a key can be given, in page order (every one, also those closed now): the stock rows,
+     * and the Store modules' rows standing there whose module allows a key (AddOnRows.keysAllowed), so a module's row
+     * beside a stock row is offered and pressed the same way.
+     */
     static List<Item> items(Page page) {
         List<Item> out = new ArrayList<>();
         if (page == null) return out;
@@ -127,7 +137,8 @@ final class ProKeys {
         List<String> keys = new ArrayList<>();
         List<Kind> kinds = new ArrayList<>();
         for (View v : rows) {
-            keys.add(v instanceof Row ? ((Row) v).key() : null);
+            String k = v instanceof Row ? ((Row) v).key() : null;
+            keys.add(k != null && AddOnRows.isKey(k) && !AddOnRows.keysAllowed(k) ? null : k);
             kinds.add(kind(v));
         }
         for (int i : ProKeyRule.offered(keys, kinds)) out.add(new Item(keys.get(i), ((Row) rows.get(i)).getTitle(), kinds.get(i), rows.get(i)));
@@ -216,6 +227,54 @@ final class ProKeys {
         return value != null && value.startsWith(p) ? value.substring(p.length()) : null;
     }
 
+    /**
+     * The value a key keeps for the page's row {@code key}: do:pro:KEY for a stock row, the Store module's own value
+     * do:mod:PACKAGE/ID for a module's row (AddOnRows: one value wherever the row stands, the Store's pin and the
+     * uninstall clean it), so the same row is never offered twice.
+     */
+    static String value(String key) {
+        return AddOnRows.isKey(key) ? AddOnRows.keyAction(key) : "do:" + PREFIX + key;
+    }
+
+    /** The page's item of row {@code key} in the menu of {@code c}, null when the page does not offer it. */
+    private static Item item(Context c, String key) {
+        MenuController m = c == null || key == null ? null : menuOf(c);
+        if (m == null) return null;
+        for (Item i : m.proKeys().items()) if (i.key.equals(key)) return i;
+        return null;
+    }
+
+    /** A Store module's row on the professional page: its label as a stock row's there, else null (AddOnRows.KEYS). */
+    static String label(Context c, String key) {
+        Item i = item(c, key);
+        return i == null ? null : c.getString(R.string.lumen_remote_keys_do_pro_row, i.title);
+    }
+
+    /** True when the professional page offers the module row {@code key} (its icon is the page's, AddOnRows.KEYS). */
+    static boolean offers(String key) {
+        return item(app, key) != null;
+    }
+
+    /** A key given a Store module's row on the professional page: pressed as a stock row there; false when it is not there. */
+    static boolean run(Context c, String key) {
+        if (item(c, key) == null) return false;
+        pressLater(c, key);
+        return true;
+    }
+
+    /** The key's press on the main thread, through the page's row ({@link #press}). */
+    private static void pressLater(Context c, String key) {
+        Context app = c.getApplicationContext();
+        new Handler(Looper.getMainLooper()).post(() -> {
+            try {
+                MenuController m = menuOf(app);
+                if (m != null) m.proKeys().press(key);
+            } catch (Throwable t) {
+                Log.e(TAG, "key " + key, t);
+            }
+        });
+    }
+
     /** The app's run-time actions of "Remote buttons": one per row of the professional settings page. */
     static final KeyActions.More MORE = new KeyActions.More() {
         @Override public String prefix() { return PREFIX; }
@@ -224,7 +283,7 @@ final class ProKeys {
             List<KeyApp> out = new ArrayList<>();
             MenuController m = menuOf(c);
             if (m == null) return out;
-            for (Item i : m.proKeys().items()) out.add(new KeyApp("do:" + PREFIX + i.key, label(c, i.title)));
+            for (Item i : m.proKeys().items()) out.add(new KeyApp(value(i.key), label(c, i.title)));
             return out;
         }
 
@@ -244,16 +303,7 @@ final class ProKeys {
 
         @Override public void run(Context c, String value) {
             String key = keyOf(value);
-            if (key == null) return;
-            Context app = c.getApplicationContext();
-            new Handler(Looper.getMainLooper()).post(() -> {
-                try {
-                    MenuController m = menuOf(app);
-                    if (m != null) m.proKeys().press(key);
-                } catch (Throwable t) {
-                    Log.e(TAG, "key " + key, t);
-                }
-            });
+            if (key != null) pressLater(c, key);
         }
     };
 }

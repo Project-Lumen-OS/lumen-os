@@ -11,7 +11,9 @@
     <string name="row_auto">Aggiornamenti automatici</string>
     <string name="auto_notify">Solo avvisami</string>
     <string name="auto_download">Scarica automaticamente</string>
+    <string name="auto_install">Installa automaticamente</string>
     <string name="auto_hint">Gli aggiornamenti non vengono mai installati senza il tuo consenso.</string>
+    <string name="auto_hint_install">Si installa solo quando il proiettore è inattivo, mai durante un film, la musica o una sorgente HDMI. La nuova versione parte al prossimo riavvio.</string>
     <string name="row_beta">Aggiornamenti beta</string>
     <string name="beta_on">Attivi</string>
     <string name="beta_hint">Le versioni beta arrivano prima, ma sono meno testate. Se le disattivi, la tua versione resta finché non esce una versione normale più recente.</string>
@@ -113,6 +115,7 @@
     <string name="ch_updates">Aggiornamenti di sistema</string>
     <string name="n_available_body">Apri per scaricare e installare.</string>
     <string name="n_ready_title">Riavvia per completare l’aggiornamento</string>
+    <string name="n_auto_title">Installazione automatica di Lumen OS %1$s</string>
     <string name="blk_recovery">Questo proiettore non può ancora installare aggiornamenti via Internet: manca la configurazione una tantum. Aggiornalo da un computer con lumen-install.</string>
     <string name="blk_power">Collega l\'alimentatore: l\'aggiornamento richiede alcuni minuti.</string>
     <string name="consent_title_recovery">Installare l\'aggiornamento?</string>

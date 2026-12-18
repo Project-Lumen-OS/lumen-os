@@ -38,8 +38,8 @@ public final class ChannelTest {
         // Preflight's guard: "update-" + channel + ".json" must be this file
         eq("guard nogms", true, ("update-" + "public-nogms" + ".json").equals(Ota.channelFile(b + "update-public-nogms.json")));
         eq("guard crossed", false, ("update-" + "public" + ".json").equals(Ota.channelFile(b + "update-public-nogms.json")));
-        // the Z9X guide links: docs/install/z9x/<lang>.md with the anchors <a name="vbmeta"> and <a name="rescue">
-        String g = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/z9x/";
+        // the Z9X guide links: docs/install/hidl/<lang>.md with the anchors <a name="vbmeta"> and <a name="rescue">
+        String g = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/hidl/";
         eq("guide vbmeta en", g + "en.md#vbmeta", Ota.GUIDE_VBMETA_EN);
         eq("guide vbmeta ru", g + "ru.md#vbmeta", Ota.GUIDE_VBMETA_RU);
         eq("guide rescue en", g + "en.md#rescue", Ota.GUIDE_RESCUE_EN);
@@ -50,7 +50,7 @@ public final class ChannelTest {
                 String md;
                 try {
                     md = new String(java.nio.file.Files.readAllBytes(
-                            java.nio.file.Paths.get(root, "docs/install/z9x", lang + ".md")), "UTF-8");
+                            java.nio.file.Paths.get(root, "docs/install/hidl", lang + ".md")), "UTF-8");
                 } catch (java.io.IOException e) {
                     md = "";
                 }

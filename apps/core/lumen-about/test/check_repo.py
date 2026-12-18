@@ -236,6 +236,16 @@ if not os.path.isfile(cert) or read(cert) != read(inst):
     fail("assets/lumen_about/index.x509.pem must be Lumen Installer's list certificate")
 if 'CERT_ASSET = "lumen_about/index.x509.pem"' not in read(os.path.join(S, "CatalogSource.java")):
     fail("CatalogSource: the certificate asset name changed")
+# the catalog is read through CatalogHttp (the shared request: redirects by hand), with the app's rule on EVERY hop:
+# https, and the switch "No contact with Lumen servers" (the host test runs CatalogHttp with its own rule)
+catalog_src = read(os.path.join(S, "CatalogSource.java"))
+if 'u -> "https".equals(u.getProtocol()) && org.lumen.privacy.NoContact.allows(c, u.toString())' not in catalog_src \
+        or "CatalogHttp.get(address, max, " not in catalog_src:
+    fail("CatalogSource must read through CatalogHttp with https and NoContact.allows on every hop")
+if "ParallelDownload.request(" not in read(os.path.join(S, "CatalogHttp.java")):
+    fail("CatalogHttp must go over ParallelDownload.request (no redirect of the JDK)")
+if "lumen-download" not in read(os.path.join(M, "module.conf")):
+    fail("module.conf: lumen-about depends on lumen-download (CatalogHttp)")
 engine = read(os.path.join(G, "apps/installer/src/org/lumen/installer/core/Engine.java"))
 addr = re.search(r'ADDRESS =\s*"([^"]+)"', read(os.path.join(S, "RestoreCatalog.java")))
 if not addr or "/releases/download/index/catalog-v2.json" not in addr.group(1) or \

@@ -177,8 +177,8 @@ def menu_rules():
     bpress(150)
     time.sleep(2.5)
     log = sh("logcat -d -v monotonic")
-    check("menu: the power key again powers off (Halt), no sleep", bool(re.search(r"again: power off", log))
-          and bool(HALT.search(log)) and not SLEEP_LOG.search(log), " | ".join(l for l in log.splitlines()
+    check("menu: the power key again is the Sleep item (no Halt: LR-U0E4EF)", bool(re.search(r"again: sleep", log))
+          and bool(SLEEP_LOG.search(log)) and not HALT.search(log), " | ".join(l for l in log.splitlines()
                                                                              if re.search("Halt|again|sleep|PowerMenu", l))[-400:])
     sh("am force-stop " + PKG)
     start()
@@ -258,7 +258,7 @@ def menu_rules():
 
 def power_off_tile():
     """POWER_OFF=1: the round power menu's Power off tile on the emulator really powers off (Android's ShutdownThread),
-    never the power key's sleep (LR-YVHNX4). The emulator goes down at the end: run it last, one model per boot."""
+    never the power key's sleep (a user report). The emulator goes down at the end: run it last, one model per boot."""
     import poweroff_log
     # the walk APK carries the public test platform key, not the emulator's: allow the hidden PowerManager.shutdown it
     # calls (a Lumen image's projector app is platform-signed), so the call reaches PowerManagerService

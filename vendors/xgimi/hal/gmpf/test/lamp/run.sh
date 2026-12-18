@@ -17,12 +17,14 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumenlamp.XXXXXX")
 : "${OUT:?}"
 trap 'rm -rf "$OUT"' EXIT
 # quoted: the checkout path may hold spaces
-{ for f in "$P/dream/DreamLamp.java" "$P/power/TimerLamp.java" "$P/power/LampRules.java" "$T/LampTest.java" "$T/DreamDrive.java"; do
+GF="$P/GmpfFeatureList.java"; [ -f "$GF" ] || GF="$T/../../src/org/lumen/projector/GmpfFeatureList.java"
+{ for f in "$GF" "$T/BoostStepTest.java" "$P/dream/DreamLamp.java" "$P/power/TimerLamp.java" "$P/power/LampRules.java" "$T/LampTest.java" "$T/DreamDrive.java"; do
     echo "\"$f\""
   done
   find "$T/shim" "$T/stubs" -name '*.java' | sed 's/.*/"&"/'
 } > "$OUT/files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" @"$OUT/files" || { echo "lamp: does not compile"; exit 3; }
+"$JAVA_HOME/bin/java" -cp "$OUT/c" org.lumen.projector.BoostStepTest || { echo "lamp: BoostStepTest red"; exit 1; }
 fail=0
 n=0
 "$JAVA_HOME/bin/java" -cp "$OUT/c" org.lumen.projector.power.LampTest > "$OUT/names"

@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 
 /** Smart autofocus and Autofocus now. */
 final class HbFocusRows extends HbRows {
-    HbFocusRows(HbMenuFeatures menu) { super(menu); }
+    HbFocusRows(AidlMenuFeatures menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {

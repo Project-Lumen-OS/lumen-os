@@ -33,6 +33,8 @@ public final class LumenCore {
     private static Supplier<MenuController> sMenu;
     /** The Store modules that run while their run row is on (every family). */
     private static volatile ModuleRuns sRuns;
+    /** The family's light under Core ({@link #light}), null on a family without one: the picture HUD reads it. */
+    private static volatile LightGovernor sLight;
 
     private LumenCore() {}
 
@@ -47,22 +49,32 @@ public final class LumenCore {
             CoreHolder.projector = projector;
             CoreHolder.serialSha256 = LumenCore::serialSha256;
             CoreHolder.lumenCode = () -> (long) Device.release().versionCode;
+            // OP_INFO unit: one scrypt run per process (about a second), made now off the main thread and kept
+            CoreHolder.unit = Device::unit;
+            CoreHolder.stock = LumenCore::stock;
+            Thread warm = new Thread(Device::unit, "lumen-core-unit");
+            warm.setDaemon(true);
+            warm.start();
             sMenu = builtMenu;
             CoreHolder.settings = new PrefsSettings(sApp);
             CoreHolder.calls();                                  // Core's own capabilities (session, settings, events)
             netApiHandover(sApp);                                // the network API's switch and clients, once
             ReadingCaps.install();                               // signal and sensors: the family's panel readers
+            OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the picture HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
                 if (org.lumen.menu.FeatureId.PICTURE_MODE.id.equals(id)) event(CoreProtocol.EV_PICTURE_MODE, value);
                 if (StereoCaps.FEATURE.equals(id)) StereoCaps.menuChanged(value);   // the user's 3D row
+                if (org.lumen.menu.FeatureId.PICTURE_HUD.id.equals(id)) OverlayCaps.hud("on".equals(value));   // HUD row
             });
             CoreHolder.rowsOf = ModuleMenu::rowsOf;
             CoreHolder.noteChanged = ModuleMenu::noteChanged;    // a running module's live line under its row
             CoreHolder.ROWS.onModuleWrite(ModuleMenu::changed);  // rows.set (level 6): the menu and the runs follow
             ModuleMenu.start(sApp, CoreHolder.ROWS, runs());   // the rows Store modules declare, their runs
             StereoCaps.install();                                // 3D: the family's own path, else the menu's 3D row
+            ColorSpaceCaps.install();                            // Auto colour space: the signal's label and the colour space row
             KernelModulesCaps.install(sApp);                     // Store modules' kernel modules (the image's loader)
+            CecCaps.install(sApp);                               // the HDMI-CEC bus, where the framework runs a CEC TV
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
             sApp.registerReceiver(new BroadcastReceiver() {
@@ -111,6 +123,7 @@ public final class LumenCore {
     public static LightGovernor light(LightGovernor.Hal hal, LightGovernor.Limits limits, LightGovernor.Journal journal) {
         LightGovernor g = new LightGovernor(hal, limits, journal, android.os.SystemClock::uptimeMillis, CoreHolder.EVENTS);
         CoreHolder.capability(CoreProtocol.CAP_LIGHT, g);
+        sLight = g;
         long every = Math.max(100L, limits.leaseMs / 4);
         new java.util.Timer("LumenCoreLight", true).schedule(new java.util.TimerTask() {
             @Override public void run() { g.tick(); }
@@ -118,6 +131,15 @@ public final class LumenCore {
         Thread.setDefaultUncaughtExceptionHandler(g.onCrash(Thread.getDefaultUncaughtExceptionHandler()));
         return g;
     }
+
+    /** The family's light under Core, null where the family has none (the picture HUD's light field). */
+    static LightGovernor lightGovernor() { return sLight; }
+
+    /**
+     * The signal's transfer for the frames feed of Core API level 9 ("sdr", "pq", "hlg", "" unknown): the family's
+     * capture asks it per feed answer; it comes from Core's last signal read, never a read on the caller's thread.
+     */
+    public static String transfer() { return OverlayCaps.transfer(); }
 
     /** An event for modules (CoreProtocol.EV_*): Android asleep or awake, a source change, a feature changed. */
     public static void event(String name, String value) {
@@ -184,6 +206,15 @@ public final class LumenCore {
         StereoCaps.family(unit);
     }
 
+    /**
+     * A family whose colour space is not a menu row (the Z9X and the HB: the professional picture page): its own control
+     * for the capability "colorspace" (Core API 12), before {@link #start}; every other family gets the menu's colour
+     * space row there. Offered only where the model's signal rows have the HDMI receiver bridge (its label of the source).
+     */
+    public static void colorSpace(org.lumen.core.ColorSpaceCap.Path path) {
+        ColorSpaceCaps.family(path);
+    }
+
     /** The menu built now, or null. */
     static MenuController builtMenu() {
         Supplier<MenuController> m = sMenu;
@@ -201,5 +232,15 @@ public final class LumenCore {
     static String serialSha256() {
         String s = Device.serial();
         return s.isEmpty() ? "" : Signers.sha256Hex(("lumen-store:" + s).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** The version of the projector's own firmware the image runs on (its vendor build), "" unknown. */
+    static String stock() {
+        try {
+            String v = android.os.SystemProperties.get("ro.vendor.build.version.incremental", "");
+            return v == null ? "" : v.trim();
+        } catch (Throwable t) {
+            return "";
+        }
     }
 }

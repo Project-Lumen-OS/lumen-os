@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # twin_build.sh: the storage twin of a Virtual A/B projector with Lumen OS installed, built from its stock dump on
 # the build host (docs/architecture/OTA_CLIENT.md step S12; the first one is the XGIMI Z9X HB:
-# devices/g0130/research/OTA_TWIN.md). No projector, no root, no git. Run on the build host from a copy of
+# the design notes). No projector, no root, no git. Run on the build host from a copy of
 # the tree:
 #   bash release/ota/twin/twin_build.sh --dump DIR --system IMG --blobs IMG --gapps IMG --out DIR
 #     --dump    the stock dump (super.img, misc.img, the static *_a.img / *_b.img and their *.sha256); only read
 #     --system  the Lumen release system image that slot a runs (erofs)
 #     --blobs   the lumen_blobs_a image; --gapps the lumen_gapps_addon_a image (any file system: update_engine never reads
-#               them, they only keep their extents, research/OTA_TWIN.md D3)
+#               them, they only keep their extents, the design notes)
 #     --out     the twin folder (made here; refused inside --dump)
 # It
 # 1. checks every dump file it reads against its .sha256 (before and after, so the dump is proven unchanged);

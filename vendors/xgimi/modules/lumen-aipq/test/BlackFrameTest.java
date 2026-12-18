@@ -51,6 +51,7 @@ public final class BlackFrameTest {
         readAs();
         probe();
         interruptedStop();
+        fade();
         C.done();
     }
 
@@ -162,9 +163,15 @@ public final class BlackFrameTest {
         bad.clear();
         BlackFrame.Tuning f = BlackFrame.Tuning.parse(Files.readAllLines(data.toPath()), bad);
         C.eq("data file: no problems", "[]", bad.toString());
-        C.eq("data file: video black, the owner's 3 frames", "video_black 3", f.level.name + " " + f.frames);
+        C.eq("data file: video black, the maintainer's 3 frames", "video_black 3", f.level.name + " " + f.frames);
         C.eq("data file: video with menus and subtitles, 640x360", "9 640 360", f.point + " " + f.width + " " + f.height);
         C.eq("data file: the watchdog at 1.5 s", 1500, f.staleMs);
+        C.eq("data file: the fade 300 ms out, 200 ms in, a step per 100 ms", "300 200 100",
+                f.fadeOutMs + " " + f.fadeInMs + " " + f.fadeStepMs);
+        List<String> fb = new ArrayList<>();
+        BlackFrame.Tuning g = BlackFrame.Tuning.parse(List.of("fade_step_ms 50", "fade_out_ms 2000", "fade_in_ms 0"), fb);
+        C.eq("a step faster than Core's pace or a fade past 1 s: the defaults; 0 = no rise", "100 300 0 2",
+                g.fadeStepMs + " " + g.fadeOutMs + " " + g.fadeInMs + " " + fb.size());
     }
 
     private static String level(BlackFrame.Level l) { return l.name + " " + l.black + " " + l.noiseMax + " " + l.noisePx; }
@@ -231,6 +238,19 @@ public final class BlackFrameTest {
         @Override public void on() { calls.add("light on"); }
 
         @Override public boolean userOff() { return userOff; }
+
+        /** The fade's light (-1 by default: no fade, the hard switch every other case here checks). */
+        int user = -1;
+        boolean dimRefused;
+
+        @Override public int fadeFrom() { return user; }
+
+        @Override public boolean dim(int permille) {
+            calls.add((dimRefused ? "dim refused " : "dim ") + permille);
+            return !dimRefused;
+        }
+
+        @Override public void back() { calls.add("back"); }
 
         @Override public boolean owed() { return owed; }
 
@@ -791,5 +811,101 @@ public final class BlackFrameTest {
         Thread.interrupted();
         C.eq("interrupted steps still switch", "[owe true, light off]", g.calls.toString());
         C.ok("interrupted steps: no timeout line " + lines, lines.stream().noneMatch(s -> s.contains("held past")));
+    }
+
+    /** Frames of a fading rig, one per call at the given times (the clock jumps to each). */
+    private static void at(Rig g, BlackFrameRun r, long[] times, int... lit) {
+        for (int i = 0; i < lit.length; i++) {
+            g.now = times[i];
+            g.frames(lit[i]);
+            r.step();
+        }
+    }
+
+    /**
+     * The fade (2026-12-15): 300 ms out in halving steps then the off, the light on at once at the first picture
+     * at the faded level and up in 200 ms to the user's light; a light that does not dim switches hard; every way the
+     * light comes back gives a held dim back.
+     */
+    private static void fade() {
+        BlackFrame.Tuning d = BlackFrame.Tuning.DEFAULT;
+        C.eq("default fade: 300 ms out, 200 ms in, a step per 100 ms", "300 200 100 3 2",
+                d.fadeOutMs + " " + d.fadeInMs + " " + d.fadeStepMs + " " + d.steps(d.fadeOutMs) + " " + d.steps(d.fadeInMs));
+        Rig g = new Rig();
+        g.user = 1000;
+        BlackFrameRun r = g.run();
+        at(g, r, new long[] {0, 16, 32, 48}, P, 0, 0, 0);
+        C.eq("3rd black: the fade starts, half the light", "[open, dim 500]", g.calls.toString());
+        at(g, r, new long[] {64, 100, 148, 200, 248}, 0, 0, 0, 0, 0);
+        C.eq("a step per 100 ms, halving", "[open, dim 500, dim 250, dim 125]", g.calls.toString());
+        at(g, r, new long[] {300, 348}, 0, 0);
+        C.eq("the fade's end: the light off, marked first", "[open, dim 500, dim 250, dim 125, owe true, light off]",
+                g.calls.toString());
+        g.calls.clear();
+        at(g, r, new long[] {400}, P);
+        C.eq("first picture: on at once (at the faded level)", "[light on, owe false]", g.calls.toString());
+        at(g, r, new long[] {450, 500, 550, 600, 616}, P, P, P, P, P);
+        C.eq("then up to the user's light in 200 ms (125 -> 354 -> his own)", "[light on, owe false, dim 354, back]",
+                g.calls.toString());
+
+        Rig a = new Rig();
+        a.user = 800;
+        BlackFrameRun ra = a.run();
+        at(a, ra, new long[] {0, 16, 32, 48, 148}, P, 0, 0, 0, 0);
+        at(a, ra, new long[] {160}, P);
+        at(a, ra, new long[] {260, 360}, P, P);
+        C.eq("a picture during the fade: never off, up again from where it was",
+                "[open, dim 400, dim 200, dim 400, back]", a.calls.toString());
+
+        Rig b = new Rig();
+        b.user = 1000;
+        b.dimRefused = true;
+        BlackFrameRun rb = b.run();
+        at(b, rb, new long[] {0, 16, 32, 48, 64}, P, 0, 0, 0, P);
+        C.eq("a dim not taken (Dynamic laser holds the light, Core's pace): the hard switch",
+                "[open, dim refused 500, owe true, light off, light on, owe false]", b.calls.toString());
+
+        Rig c = new Rig();
+        BlackFrameRun rc = c.run();
+        at(c, rc, new long[] {0, 16, 32, 48, 64}, P, 0, 0, 0, P);
+        C.eq("no fade now (HDR, 3D, game, the stock DBLE): the hard switch as before",
+                "[open, owe true, light off, light on, owe false]", c.calls.toString());
+
+        Rig n = new Rig();
+        n.user = 1000;
+        BlackFrameRun rn = new BlackFrameRun(new BlackFrame(BlackFrame.Tuning.parse(List.of("fade_out_ms 0"), null)),
+                n, n, n, n, n);
+        at(n, rn, new long[] {0, 16, 32, 48, 64}, P, 0, 0, 0, P);
+        C.eq("fade_out_ms 0: the hard switch", "[open, owe true, light off, light on, owe false]", n.calls.toString());
+
+        Rig o = new Rig();
+        o.user = 1000;
+        BlackFrameRun ro = o.run();
+        at(o, ro, new long[] {0, 16, 32, 48}, P, 0, 0, 0);
+        ro.stop(true);
+        C.eq("option off during the fade: the user's light back, nothing switched on", "[open, dim 500, back]",
+                o.calls.toString());
+
+        Rig s = new Rig();
+        s.user = 1000;
+        BlackFrameRun rs = s.run();
+        at(s, rs, new long[] {0, 16, 32, 48, 148, 248, 348, 448}, P, 0, 0, 0, 0, 0, 0, P);
+        s.calls.clear();
+        rs.release("source change");
+        C.eq("a source change during the rise: the user's light at once", "[back]", s.calls.toString());
+        s.calls.clear();
+        at(s, rs, new long[] {500, 516, 532, 548, 648, 748, 848, 948}, P, 0, 0, 0, 0, 0, 0, P);
+        s.calls.clear();
+        s.watchAt(rs, 948 + d.staleMs + 1);
+        C.eq("the watchdog during a rise whose frames stopped: the user's light back", "[back]", s.calls.toString());
+
+        Rig u = new Rig();
+        u.user = 1000;
+        BlackFrameRun ru = u.run();
+        at(u, ru, new long[] {0, 16, 32, 48}, P, 0, 0, 0);
+        u.userOff = true;
+        at(u, ru, new long[] {64}, 0);
+        C.eq("the user's own Turn off screen during the fade: his light back, nothing switched",
+                "[open, dim 500, back]", u.calls.toString());
     }
 }

@@ -474,7 +474,7 @@ final class QpdPanel extends PagedPanel {
         hideSheet();
         if (all != null) all.clear();
         if (held != null) { held.setHeld(false); held = null; }
-        if (card.getParent() == root) root.removeView(card);
+        if (card.getParent() == root && root != null) root.removeView(card);
         card.setVisibility(View.VISIBLE);
         card.setAlpha(1f);
         card.setTranslationX(0f);
@@ -613,6 +613,14 @@ final class QpdPanel extends PagedPanel {
     }
 
     boolean hasSide() { return side != null; }
+
+    /** The pencil editor's sheet is in this window on screen (not a sheet left in a window that went). */
+    boolean sideSeen() {
+        return side != null && root != null && side.getParent() == root && root.isAttachedToWindow();
+    }
+
+    /** This window holds the card (the quick menu's tiles are pressed in it). */
+    boolean holdsCard() { return root != null && card.getParent() == root; }
 
     /** This window's theme follower (null before the window exists): the theme button switches through it. */
     ThemeFade fade() { return fade; }

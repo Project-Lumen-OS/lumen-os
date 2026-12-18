@@ -1,20 +1,21 @@
 # Screen casting on every model
 
-Owner decision 2026-11-21: screen casting is one shared, free feature on every model (Z9X, Z9X HB, Play 6, X50 Ultra,
+Decision 2026-11-21: screen casting is one shared, free feature on every model (Z9X, Z9X HB, Play 6, X50 Ultra,
 X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model differences only as data.
 
 ## What ships
 
 | Part | Where | Models |
 |---|---|---|
-| AirPlay receiver with the casting screen (org.lumen.airplay, APK LumenAirPlay 1.0.11) | apps/airplay, recipe app.layers | all, built on each model's own key |
+| AirPlay receiver with the casting screen (org.lumen.airplay, APK LumenAirPlay 1.0.11) | apps/airplay, recipe app.layers | Lumen Store app (no image since an earlier change), built on each model's own key |
 | Screen mirroring sink (Miracast, org.lumen.miracast) | apps/miracast, priv-app | all (new on HB, X50, X50 Max, TITAN) |
 | Wi-Fi Direct device type TV (static RRO) | apps/overlays/wifip2p | all |
-| DLNA renderer | Lumen Play (com.xgimiru.player, prebuilt=LumenPlay) | all |
+| DLNA renderer | Lumen Play (com.xgimiru.player) | Lumen Store app (no image since an earlier change) |
 | Quick menu tile `mirroring`, All settings row `settings.casting` | devices/<c>/menu.json, lumen-menu | all |
 
 Model data: `devices/<c>/cast.conf` (`airplay=1`, `miracast=1`, `mirror_4k=0|1`). `tools/devices/cast_models.py check`
-enforces the rule (every recipe ships the three apps, the sink's permission files, Lumen Play, the two menu entries),
+enforces the rule (every recipe ships the sink and its Wi-Fi Direct overlay with the sink's permission files and no
+Store app, the two menu entries),
 `write` generates `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
 Only the Play 6 (1080p) has `mirror_4k=0`: the 4K (HEVC) mirroring option is hidden there.
 
@@ -22,13 +23,17 @@ The DLNA card shows Lumen Play's real state: the casting screen asks its rendere
 `127.0.0.1:49595` every 3 s (`cast/DlnaProbe`). Ready (with the renderer's own name) when it answers, off when Lumen
 Play is disabled or DLNA is switched off in its settings, needs Wi-Fi without a network, hidden without Lumen Play.
 
+2026-12-16: the image is bare like stock. The sink stays in every image (the stock screen mirroring's
+place; a priv-app, so no Store APK); Lumen AirPlay and Lumen Play come from Lumen Store (Apps). The All settings row
+Screen casting shows only once the casting screen resolves (`ModuleScreens`: Lumen AirPlay installed).
+
 ## Why the HB and the X50 family had no Miracast
 
 Not the hardware. Every stock dump probed (G0082, G0111 v1.2.64 and v1.3.38, G0130, G0148, G0155, H0062 v1.2.99)
 declares `android.hardware.wifi.direct` (vendor/etc/permissions/mtv_core_hardware.xml), starts the vendor
 wpa_supplicant with `p2p_supplicant.conf` (`driver_param=shared_interface=p2p0`, `p2p_go_intent=14`) and the stock
 receiver auto-accepts P2P invitations (`persist.xgimi.auto_accept_p2p_invite=true`). Probe:
-`~/lumen-build-tmp/casting/probe_dumps.sh`, output `stock_probe.txt`.
+the working notes, output `stock_probe.txt`.
 
 The reason was the recipes: the HB recipe never listed the sink, and the X50 family image is the Z9X 1.0.9 base whose
 system predates it (it carries only the old AirPlay 1.0.9 copy). The sink is Java only (WifiP2pManager, no vendor
@@ -70,4 +75,4 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 - `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring), `python3 apps/airplay/test/mutate.py`
 - `python3 tools/devices/test/cast_models_test.py` (the rule, red cases, the source zip)
 - lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
-- Renders (headless emulator, demo states): `~/lumen-build-tmp/casting/sheet.jpg`
+- Renders (headless emulator, demo states): the working notes

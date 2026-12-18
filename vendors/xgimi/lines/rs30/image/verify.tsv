@@ -9,9 +9,10 @@
 # (tree= the source tree, default HOME/lumen-src-rs30lines; tools= labels= the host's Android tools). What differs per
 # model (identity, product, gmpf hashes, menu profile) comes from the tree, never from this file: the debloat and prop
 # rules, the key layouts, every Lumen app present, signed by the model's platform key, the Google sign-in helper, the
-# menu profile the model's layers give, Lumen Home as the one HOME, screen mirroring, AirPlay, sysconfig, boot
-# animation, the first start, public safety (no key material, no adb keys, no updater or installer app, no other
-# projector's identity), adb (a test image tN: network adb with no key prompt; a public image x.y.z(-betaN): no network
+# menu profile the model's layers give, Lumen Home as the one HOME, screen mirroring, sysconfig, boot
+# animation, the first start, public safety (no key material, no adb keys, no other projector's identity; the updater
+# and the install for good only in the public image of a model with updates: its registry says ota_engine
+# update_engine, 2026-12-16 every RS model, never MIRA or AURA), adb (a test image tN: network adb with no key prompt; a public image x.y.z(-betaN): no network
 # adb file or port, ro.adb.secure=1 where init reads it last), the DSU copy and its hashtree.
 *	need	codename	v	home
 *	default	tree	{home}/lumen-src-rs30lines
@@ -32,6 +33,8 @@
 # a test image tN (network adb for live checks, never released) or the public image of a release version
 *	die-unless	v	t[0-9]|t[0-9][0-9]|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?	v= is a test image tN or a release version x.y.z(-betaN)
 *	flag	test	v	t[0-9]|t[0-9][0-9]
+# a public image of a model with updates (the RS30 models, not MIRA or AURA): the update client and the install for good
+!test	flag	ota	d_ota_engine	update_engine
 test	let	tag	{b_var_TAGP}-{v}-net
 !test	let	tag	{b_var_TAGP}-{v}-pub
 *	default	out	{home}/{b_remote_dir}
@@ -51,13 +54,7 @@ test	let	tag	{b_var_TAGP}-{v}-net
 # the frame capture's SELinux rules appended to the product policy (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil)
 *	has-line	product policy: frame capture rules @0@	product/etc/selinux/product_sepolicy.cil	(optional lumen_vss_capture	    (typeattributeset hal_mtkvsscapture_client (system_app))	    (allow hal_mtkvsscapture_server hal_graphics_allocator_server (fd (use)))
 *	no-line-re	no adb USB config in product	^persist\.sys\.usb\.config=adb	product/etc/build.prop
-# adb: init reads system, system_ext, the stock vendor (ro.adb.secure=0 on every firmware of this recipe), then product,
-# a later file wins; a public image is no shell for the LAN (tools/devices/test/adb_release_guard.py on every plan)
-!test	none-named	public: no network adb init file (*netadb*)	.	.*netadb.*
-!test	last-prop	public: adb asks for the key (ro.adb.secure=1 last in product, the file init reads last)	product/etc/build.prop	ro.adb.secure:1
-!test	no-line-re	public: no adb port (service/persist.adb.tcp.port) in product or system	^(service|persist)\.adb\.tcp\.port=	product/etc/build.prop	build.prop
-!test	no-line-re	public: no ro.adb.secure=0 in system or product	^ro\.adb\.secure=0$	product/etc/build.prop	build.prop
-!test	no-line-re	public: no test mark in ro.build.display.id	^ro\.build\.display\.id=.*, test\)	build.prop
+# adb and the rest of the public safety: the rows of public_verify.tsv (the recipe runs the same file on every compose)
 !test	has-line	public: ro.lumen.version is the release {v}	product/etc/build.prop	ro.lumen.version={v}
 # the O1 version code of the release (the Store's min_os_code compare; never 0 or missing)
 !test	version-code	system/product/etc/build.prop	{v}
@@ -86,20 +83,18 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	kl-flag	every STB_POWER key wakes	product/usr/keylayout	STB_POWER	WAKE
 *	kl-known	every key label is known to the framework	product/usr/keylayout	{labels}
 # every Lumen app of the image: present, one signer (the model's platform certificate of the tree), verified
-*	apk-cert	@0@: {codename} platform signer, verified	priv-app/LumenSetup/LumenSetup.apk app/LumenEyeGuard/LumenEyeGuard.apk priv-app/LumenProjector/LumenProjector.apk product/overlay/LumenPowerOverlay.apk app/LumenTvInput/LumenTvInput.apk priv-app/LumenHome/LumenHome.apk priv-app/LumenMiracast/LumenMiracast.apk product/overlay/LumenWifiP2pOverlay.apk app/LumenAirPlay/LumenAirPlay.apk	{tree}/devices/{codename}/certs/platform.x509.pem
+*	apk-cert	@0@: {codename} platform signer, verified	priv-app/LumenSetup/LumenSetup.apk app/LumenEyeGuard/LumenEyeGuard.apk priv-app/LumenProjector/LumenProjector.apk product/overlay/LumenPowerOverlay.apk app/LumenTvInput/LumenTvInput.apk priv-app/LumenHome/LumenHome.apk priv-app/LumenMiracast/LumenMiracast.apk product/overlay/LumenWifiP2pOverlay.apk	{tree}/devices/{codename}/certs/platform.x509.pem
 *	aapt	LumenSetup is org.lumen.setup	LumenSetup	packagename	\Aorg\.lumen\.setup\s*\Z
 *	aapt	LumenProjector is org.lumen.x50.projector	LumenProjector	packagename	\Aorg\.lumen\.x50\.projector\s*\Z
 *	aapt	LumenEyeGuard is org.lumen.x50.eyeguard	LumenEyeGuard	packagename	\Aorg\.lumen\.x50\.eyeguard\s*\Z
 *	aapt	LumenTvInput is org.lumen.tvinput	LumenTvInput	packagename	\Aorg\.lumen\.tvinput\s*\Z
 *	aapt	LumenHome is org.lumen.home	LumenHome	packagename	\Aorg\.lumen\.home\s*\Z
 *	aapt	LumenMiracast is org.lumen.miracast	LumenMiracast	packagename	\Aorg\.lumen\.miracast\s*\Z
-*	aapt	LumenAirPlay is org.lumen.airplay	LumenAirPlay	packagename	\Aorg\.lumen\.airplay\s*\Z
 *	aapt	LumenWifiP2pOverlay is org.lumen.overlay.wifip2p	LumenWifiP2pOverlay	packagename	\Aorg\.lumen\.overlay\.wifip2p\s*\Z
 *	aapt	LumenMiracast version 112 1.0.12	LumenMiracast	badging	versionCode=.112. versionName=.1.0.12.
 *	aapt	Lumen Home has a HOME filter	LumenHome	xmltree:AndroidManifest.xml	android\.intent\.category\.HOME
 *	aapt	Wi-Fi Direct overlay: static, on com.android.wifi.resources	LumenWifiP2pOverlay	xmltree:AndroidManifest.xml	com\.android\.wifi\.resources	isStatic\(0x[0-9a-f]+\)=(true|\(type 0x12\)0xffffffff)
 *	aapt	Wi-Fi Direct device type television (7-0050F204-1)	LumenWifiP2pOverlay	resources	config_wifi_p2p_device_type[^\n]*\n?[^\n]*7-0050F204-1
-*	ok-run	AirPlay armeabi-v7a library stored, page-aligned	python3	-B	{tree}/devices/_image/checks/airplay_libs.py	{apks}/LumenAirPlay.apk
 *	dex	Lumen Setup carries the first-start language (FirstLocale) and the remote step	LumenSetup	Lorg/lumen/setup/FirstLocale;	Lorg/lumen/setup/steps/RemoteStep;
 *	dex	LumenProjector carries the statistics client	LumenProjector	Lorg/lumen/stats/StatsClient;
 # the profile the APK ships is the model's effective one (its layers merged by menu_layers.py, never the raw layer file)
@@ -139,10 +134,10 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 *	global-keys	global key @0@ -> org.lumen.x50.projector	LumenPowerOverlay	org.lumen.x50.projector/.KeyReceiver	KEYCODE_STB_POWER	KEYCODE_TV_ZOOM_MODE	KEYCODE_TV_TIMER_PROGRAMMING	KEYCODE_TV_NUMBER_ENTRY	KEYCODE_SETTINGS
 *	global-keys	KEYCODE_STB_POWER not dispatched while asleep (it only wakes)	LumenPowerOverlay	-	!KEYCODE_STB_POWER
 # permissions, sysconfig, boot animation
-*	nonempty	present @0@	etc/permissions/privapp-permissions-z9xsetup.xml	etc/permissions/privapp-permissions-z9xhome.xml	etc/permissions/privapp-permissions-lumen-miracast.xml	product/etc/default-permissions/z9x-home.xml	product/etc/default-permissions/lumen-miracast.xml	product/etc/default-permissions/z9x-airplay.xml	product/etc/default-permissions/x50-projector.xml
+*	nonempty	present @0@	etc/permissions/privapp-permissions-z9xsetup.xml	etc/permissions/privapp-permissions-z9xhome.xml	etc/permissions/privapp-permissions-lumen-miracast.xml	product/etc/default-permissions/z9x-home.xml	product/etc/default-permissions/lumen-miracast.xml	product/etc/default-permissions/x50-projector.xml
 *	same	sysconfig z9x.xml = the tree's	etc/sysconfig/z9x.xml	{tree}/platform/image/etc/sysconfig-nogms.xml
 *	same	sysconfig rs30.xml = the tree's	etc/sysconfig/rs30.xml	{tree}/devices/g0155/image/rs30-sysconfig.xml
-*	sysconfig	@0@ starts not stopped	etc/sysconfig	org.lumen.setup	org.lumen.x50.projector	org.lumen.x50.eyeguard	org.lumen.home	org.lumen.miracast	org.lumen.airplay	org.lumen.tvinput
+*	sysconfig	@0@ starts not stopped	etc/sysconfig	org.lumen.setup	org.lumen.x50.projector	org.lumen.x50.eyeguard	org.lumen.home	org.lumen.miracast	org.lumen.tvinput
 *	same	Lumen boot animation (= the tree's)	product/media/bootanimation.zip	{tree}/platform/image/bootanimation.zip
 *	readlink	the dark boot animation link points at it	product/media/bootanimation-dark.zip	bootanimation.zip
 # HOME: besides Lumen Setup and Lumen Home only ManagedProvisioning (its HOME activity disabled in the manifest) and
@@ -160,13 +155,21 @@ test	last-prop	test: network adb port 5555 (product)	product/etc/build.prop	serv
 # the Google sign-in helper of every image (tools/build/gmsprops.py): the layout of this userspace (abi of device.conf)
 # with the bytes staged for the build (OUT/in), owners, modes and labels
 *	ok-run	the Google sign-in helper: gmsprops.py check ({d_abi}) over the image	python3	-I	{tree}/tools/build/gmsprops.py	check	{out}/in	{d_abi}	{sys}
-# public safety
-*	grep-none	no private key material in text files	BEGIN (RSA |EC |ENCRYPTED )?PRIVATE KEY	etc	product/etc	system_ext/etc
-*	none-named	no .pk8 / .key files	.	.*\.pk8|.*\.key
-*	none-named	no adb keys in the image	.	adb_keys.*
-*	no-dir	no @0@	4	Z9xUpdater	LumenUpdater	Play6Updater	LumenDsuInstall	LumenInstaller	LumenFlasher	GmsCore	Phonesky
-*	identity	identity only {codename} (no other ro.lumen.device)	ro.lumen.device	{codename}
-*	zip-word-none	no OTA certificate of a Lumen channel (no updater, trial only)	etc/security/otacerts.zip	lumen
+# public safety (public_verify.tsv, the same rows every compose of the recipe runs): no key material, no adb key, no
+# updater of another projector, the identity of this model only, adb of a public image
+ota	let	flags	ota
+!ota	let	flags	-
+*	default	in	{out}/in
+*	include	{tree}/vendors/xgimi/lines/rs30/image/public_verify.tsv
+ota	same	otacerts.zip: the model's OTA certificates (release/ota/make_otacerts.py)	etc/security/otacerts.zip	{tree}/devices/{codename}/image/otacerts.zip
+ota	same	the neutral boot gate (release/ota/image/lumen_ota.sh)	etc/lumen/lumen_ota.sh	{tree}/release/ota/image/lumen_ota.sh
+ota	same	the gate's data of the RS30 lines (the X50 family's: xgimi_middle)	etc/lumen/ota_gate.conf	{tree}/devices/g0111/image/ota_gate.conf
+ota	same	the install for good's root script	etc/lumen/lumen_dsu_install.sh	{tree}/apps/live-installer/image/lumen_dsu_install.sh
+ota	same	the Google services add-on reader's init file	etc/init/lumen_gapps_addon.rc	{tree}/release/ota/image/lumen_gapps_addon.rc
+ota	same	the Google services add-on reader	etc/lumen/lumen_gapps_addon.sh	{tree}/release/ota/image/lumen_gapps_addon.sh
+ota	same	the add-on allow-list of the 32-bit images	etc/lumen/gapps_allow.txt	{tree}/devices/g0130/image/gapps_allow.txt
+ota	same	the add-on's sysconfig layer	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	{tree}/release/ota/image/lumen-gapps-addon-sysconfig.xml
+ota	last-prop	updates: the install for good, the gate and the wire id of the model	product/etc/build.prop	ro.lumen.dsu_install:1	ro.lumen.ota.gate:1	ro.lumen.ota.device:{d_ota_wire_id}	ro.lumen.ota.last_copy:xgimiconfig
 *	umount
 *	echo	== DSU copy
 *	dsu	{img}	{dsu}

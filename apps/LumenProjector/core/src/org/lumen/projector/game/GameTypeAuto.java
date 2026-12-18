@@ -6,7 +6,7 @@ package org.lumen.projector.game;
  *
  * <h3>Why</h3> Lumen builds of the gmpf families (Z9X, RS 20, Z9X HB) before integ 8b0d93eac wrote setGameModeType(0)
  * Manual on every console session (GameProfile). The vendor keeps that type per input and answers getAllmEnableState
- * false whenever it is not Auto (HB LR-TR05V1, LR-03VRCJ: "gameType:0(not auto), return false"), so the ALLM switch did
+ * false whenever it is not Auto (HB user reports: "gameType:0(not auto), return false"), so the ALLM switch did
  * nothing on those inputs ever after. Lumen cannot tell such an input from one the user set to off or on, so every input
  * goes to Auto once and is never touched again: a choice the user makes later stays, across reboots and updates.
  *

@@ -33,12 +33,16 @@ public enum PowerKeyChoice {
     }
 
     /**
-     * What a short press does while the power menu is open or not: open, it powers off (stock com.xgimi.shutdown
-     * PowerUI.dispatchAction: the power key again while PowerDialog shows = PowerUtils.shutDown, the same code on every
-     * family), whatever the setting; the hold keeps its action.
+     * What a short press does while the power menu is open or not: open, it is the menu's Sleep, whatever the setting;
+     * the hold keeps its action. Stock com.xgimi.shutdown PowerUI.dispatchAction (G0130 release_838_shutdown
+     * PowerUI.java:63-77, stock analysis 3.3): the power key again while PowerDialog
+     * shows = PowerUtils.shutDown = shutDownsendKeyCode, the power key, i.e. the projector's standby, which is Lumen's
+     * Sleep item (PowerItem.SLEEP); Lumen's Power off item is the maintainer's real power off, which also holds the HDMI-CEC
+     * wake off until the next start (lumen-cec CecWakeFlag.holdOff). A double press that powered off left "Alice, turn
+     * on the projector" without effect until the remote started it (a user report, Z9X HB).
      */
     public PowerAction shortPress(boolean menuOpen) {
-        return menuOpen ? PowerAction.POWER_OFF : shortPress();
+        return menuOpen ? PowerAction.MENU_SLEEP : shortPress();
     }
 
     /** What holding the key does: the other action. */

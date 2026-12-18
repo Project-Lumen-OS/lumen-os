@@ -18,8 +18,14 @@ public enum GmpfFirmware {
     DYNAMIC_BLACK_LEVEL(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
     /** The subtitle masks at the top and the bottom of the screen and their reset (DisplayManager 233 / 234 / 235). */
     SUBTITLE_MASK(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
-    /** The colour space line of the signal panel (GmTvManager 204 getHdmiColorSpaceInfo). */
-    HDMI_COLOR_SPACE(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
+    /**
+     * The colour space line of the signal panel (GmTvManager 204 getHdmiColorSpaceInfo). The RS30 Flagship table
+     * (G0155 v1.1.42, G0169 and G0171 on v1.1.66, v1.1.78 and v1.2.11: one hash) has it, and the stock HDMI input
+     * activity (xhplayer InputActivity, the signal information dialog, every 4 s while it shows) reads it there, in
+     * every one of those firmwares (the evidence is the reason column of the row in
+     * devices/g0111/research/allowed_lumenprojector.tsv).
+     */
+    HDMI_COLOR_SPACE(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344, GmpfHash.V1_3A8AA5E6),
     /**
      * The colour uniformity adjustment of the keystone page (DisplayManager 217..223): the stock tree has it from
      * v1.3.38, the calls are in the X50 v1.2.64 table and the TITAN v1.2.99 one with the same codes and signatures

@@ -18,12 +18,19 @@ public final class QuickItem {
     public final String group;
     /** The All settings category whose page lists it (a row of a page counts for the page's category), or null. */
     public final String section;
+    /** A Store module's row: the menu rows it stands beside (ModuleRows places), first shown wins; else empty. */
+    public final List<String> beside;
 
     QuickItem(String id, ItemKind kind, String group, String section) {
+        this(id, kind, group, section, Collections.emptyList());
+    }
+
+    QuickItem(String id, ItemKind kind, String group, String section, List<String> beside) {
         this.id = id;
         this.kind = kind;
         this.group = group;
         this.section = section;
+        this.beside = beside == null ? Collections.emptyList() : beside;
     }
 
     /**
@@ -31,7 +38,12 @@ public final class QuickItem {
      * General), with the looks of its kind.
      */
     public static QuickItem addOn(String key, ItemKind kind, String section) {
-        return new QuickItem(key, kind, section, section);
+        return addOn(key, kind, section, Collections.emptyList());
+    }
+
+    /** The same, listed right after the first of the rows it stands beside that the catalogue has (QuickCatalog.of). */
+    public static QuickItem addOn(String key, ItemKind kind, String section, List<String> beside) {
+        return new QuickItem(key, kind, section, section, beside);
     }
 
     /** The looks of its kind; a developer tool never a circle of the open top row (2026-11-19). */

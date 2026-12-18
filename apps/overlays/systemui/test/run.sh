@@ -1,13 +1,13 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Checks of apps/overlays/systemui (run with bash, on xgimi-llm or wherever the SDK is):
+# Checks of apps/overlays/systemui (run with bash, on build-host or wherever the SDK is):
 #   1. wiring: every model with a build.conf ships it (build.conf apps=, device.conf apps= where a model lists apps,
 #      its steps file installs it into product/overlay, the HB and X50 tree verifiers allow the added file, the RS30
 #      steps compare it in the image, the Play 6 build script builds it and its tests list the output);
 #   2. the APK (built by apps/build_apk.sh with a throwaway key): a static overlay on com.android.systemui, no code,
 #      exactly two resources: integer/volume_dialog_gravity, whose side android.view.Gravity resolves to RIGHT for both
 #      layout directions (never LEFT: VolumeDialogImpl.initDialog rotates the expand arrow the TV layout lacks), and
-#      bool/config_volumeDialogUseBackgroundBlur false (LR-PVFCD0: the panel's blur region made SurfaceFlinger compose
+#      bool/config_volumeDialogUseBackgroundBlur false (a user report: the panel's blur region made SurfaceFlinger compose
 #      the app's video on the GPU while the panel was up, the picture blinked on every volume key);
 #   3. with SYSUI_APK=<the image's TvSystemUI.apk>: the target has both resources, and for a left-to-right language the
 #      overlay gravity lands on the same side as the target's own value (nothing changes for those users).

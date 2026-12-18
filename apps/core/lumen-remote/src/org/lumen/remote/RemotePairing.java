@@ -47,7 +47,7 @@ import java.util.Set;
  *
  * Auto-pairs the XGIMI BLE remote with an LE scan. The remote advertises LE
  * *limited* discoverable while in pairing mode (Back + Home held), so the stock Android TV
- * scanners (classic discovery) never list it. Port of gsi/apps/Z9xBtPair (org.lumen.btpair, proven
+ * scanners (classic discovery) never list it. Port of apps/Z9xBtPair (org.lumen.btpair, proven
  * on the device: unfiltered LE scan, name contains "XGIMI", connectable, createBond(TRANSPORT_LE),
  * confirm the pairing request) into the persistent app, so it also works during the first-run setup.
  *
@@ -122,7 +122,11 @@ import java.util.Set;
  *    Android. The scan policy above keeps the plain ACL test.
  *  - During the setup a remote in pairing mode is bonded in the RECOVER window too (the user is on
  *    the remote step); after the setup RECOVER stays "known addresses only".
- *  - Remote lost ({@link RemotePrompt}): after the setup, with the screen on, not in standby, and
+ *  - Remote lost ({@link RemotePrompt}): only when the user asked for it ({@link #askToReconnect}: Settings, Remote,
+ *    "Don't ask to reconnect the remote" turned off; 2026-12-15, a projector on a smart plug got the prompt at
+ *    every power-on with its remote asleep in a drawer, stock never shows one: its remote service only scans for a
+ *    remote in pairing mode while the screen is on, the pairing page is the bootwizard's). Then: after the setup, with
+ *    the screen on, not in standby, and
  *    only if this projector had an XGIMI remote before, a full-screen prompt asks to hold Back + Home
  *    when no XGIMI remote is bonded any more ({@value #UNBOND_GRACE_MS} ms after the bond went, or at
  *    a wake), or when none connected within {@value #LOST_AFTER_MS} ms of boot / SCREEN_ON (not after
@@ -185,6 +189,8 @@ public final class RemotePairing {
     private static final String KEY_LOST_SNOOZE = "lost_snooze_until";
     /** int: prompts dismissed by the user since a remote was last connected. */
     private static final String KEY_LOST_DISMISSALS = "lost_dismissals";
+    /** boolean: the remote-lost prompt may come by itself ({@link #askToReconnect}); unset = no, as stock. */
+    private static final String KEY_ASK_RECONNECT = "ask_reconnect";
 
     private static Context sApp;
     private static SafeHandler sH;
@@ -1053,6 +1059,13 @@ public final class RemotePairing {
     private static void lostCheck() {
         sH.removeCallbacks(LOST_CHECK);
         if (sPromptOpen || sLostDoneThisWake || !setupComplete() || !interactive()) return;
+        if (!askToReconnect(sApp)) {
+            // the stock rule (the default): a remote asleep after a power-on (a smart plug, the remote in a drawer) is
+            // no lost remote; it pairs again in its pairing mode (the windows above keep scanning) or by Pair remote
+            Log.i(TAG, "remote-lost prompt not asked (Don't ask to reconnect the remote): none this wake");
+            sLostDoneThisWake = true;
+            return;
+        }
         BluetoothAdapter a = adapter();
         if (a == null || !a.isEnabled()) return;
         SharedPreferences p = prefs();
@@ -1285,7 +1298,38 @@ public final class RemotePairing {
     }
 
     private static SharedPreferences prefs() {
-        return sApp.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return prefs(sApp);
+    }
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    // =================================================================== the user's choice: the prompt or not
+
+    /**
+     * True when the remote-lost prompt may come by itself: the user turned "Don't ask to reconnect the remote" off
+     * (Settings, Remote; lumen-menu settings.remote_quiet). Unset = false, the stock rule: the stock remote service
+     * (btservices BluRemConService) only scans for a remote in pairing mode while the screen is on and never asks, the
+     * pairing page is the bootwizard's (first setup). Any thread.
+     */
+    public static boolean askToReconnect(Context c) {
+        try {
+            return c != null && prefs(c.getApplicationContext()).getBoolean(KEY_ASK_RECONNECT, false);
+        } catch (Throwable t) {
+            Log.w(TAG, "prefs: " + t);
+            return false;
+        }
+    }
+
+    /** Stores the choice above (true = the prompt may come by itself); false when it was not stored. Any thread. */
+    public static boolean setAskToReconnect(Context c, boolean ask) {
+        try {
+            return prefs(c.getApplicationContext()).edit().putBoolean(KEY_ASK_RECONNECT, ask).commit();
+        } catch (Throwable t) {
+            Log.w(TAG, "prefs: " + t);
+            return false;
+        }
     }
 
     private static String ownName() {

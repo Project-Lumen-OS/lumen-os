@@ -124,6 +124,8 @@ public final class HdmiRxTest {
         HdmiRxInfo i = HdmiRxInfo.parse(text);
         assertWithMessage("HB capture parses").that(i != null).isTrue();
         if (i == null) return;
+        assertWithMessage("HB: the capture is BT.2020 HDR10 from a console: colour space label 1")
+                .that(i.colorSpaceLabel()).isEqualTo(1);
         assertWithMessage("HB: active port MStar 1 (Active HDMI Port 1, IP1 ucHDMIInfoSource 1)")
                 .that(i.port).isEqualTo(1);
         assertWithMessage("HB: the IP block's size is not the picture")
@@ -279,7 +281,7 @@ public final class HdmiRxTest {
     }
 
     /**
-     * Slava's X50 Ultra (beta24) with a PGenerator+ on HDMI 3, siggen-1201 (2026-12-01): the bridge's own answers for
+     * a tester's X50 Ultra (beta24) with a PGenerator+ on HDMI 3, an earlier change (2026-12-01): the bridge's own answers for
      * 1080p60 HDR10 (PQ, DCI-P3 mastering 1000 and 0.005 cd/m2, MaxCLL 1000, MaxFALL 400) sent as YUV 4:4:4 10 bit
      * and RGB 10 bit, where the vendor's getHdrType read 0 (its MI_DISP HDR type, libporting PlatformPicture::getHdrType)
      * while the packet came in and the picture took the PQ curve, as YUV 4:2:2 where it read 1, and RGB 10 bit SDR
@@ -440,7 +442,7 @@ public final class HdmiRxTest {
         assertWithMessage("FRL_12G_4L").that(fr.link + " " + fr.frlGbps + "x" + fr.frlLanes).isEqualTo("frl 12x4");
     }
 
-    /** The HB card: the owner's order with the HB receiver's values. */
+    /** The HB card: the maintainer's order with the HB receiver's values. */
     static void hbSheet(String capture) {
         SignalValues v = new SignalValues();
         v.port = 2; v.width = 3840; v.height = 2160; v.rateCenti = 6000; v.interlaced = false; v.dvi = false;
@@ -586,6 +588,83 @@ public final class HdmiRxTest {
         assertWithMessage("null").that(HdmiRxInfo.parse(null)).isEqualTo(null);
         String again = dump(1, "YUV422", "12bit", 0x20, 0xA8, 0, 97, 0) + dump(2, "RGB444", "8bit", 0, 0x28, 0x08, 97, 0);
         assertWithMessage("two dumps in the log: the last one counts").that(HdmiRxInfo.parse(again).port).isEqualTo(2);
+    }
+
+    @Test
+    void colorSpaceLabel() {
+        // the label Auto colour space takes from the receiver where the stock has no label call (Z9X, Z9X HB): the vendor's
+        // numbering (1 BT.2020, 2 DCI-P3, 3 BT.709, -1 none) of what the AVI InfoFrame says, never of a default
+        HdmiRxInfo bt2020 = HdmiRxInfo.parse(dump(2, "YUV422", "10bit", 0x20, 0xE8, 0x60, 0x61, 0x00));
+        assertWithMessage("C 3 EC 6: BT.2020 is label 1").that(bt2020.colorSpaceLabel()).isEqualTo(1);
+        HdmiRxInfo cl = HdmiRxInfo.parse(dump(2, "YUV422", "10bit", 0x20, 0xE8, 0x50, 0x61, 0x00));
+        assertWithMessage("C 3 EC 5: BT.2020 constant luminance is label 1").that(cl.colorSpaceLabel()).isEqualTo(1);
+        HdmiRxInfo y = HdmiRxInfo.parse(dump(1, null, null, 0x40, 0xA8, 0x00, 0x10, 0x40));
+        assertWithMessage("C 2: BT.709 is label 3").that(y.colorSpaceLabel()).isEqualTo(3);
+        HdmiRxInfo none = HdmiRxInfo.parse(dump(2, "RGB444", "8bit", 0, 0x28, 0x08, 97, 0));
+        assertWithMessage("C 0: no data, the 709 shown is the default, never a label")
+                .that(none.colorimetryDefault && none.colorSpaceLabel() == -1).isTrue();
+        HdmiRxInfo p3 = HdmiRxInfo.parse(dump(2, "RGB444", "8bit", 0, 0xE8, 0x70, 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00));
+        assertWithMessage("EC 7 with ACE 0: DCI-P3 is label 2").that(p3.colorSpaceLabel()).isEqualTo(2);
+        assertWithMessage("EC 7 without PB14: unknown, no label")
+                .that(HdmiRxInfo.parse(dump(2, "RGB444", "8bit", 0, 0xE8, 0x70, 97, 0)).colorSpaceLabel()).isEqualTo(-1);
+        assertWithMessage("C 1: an explicit BT.601 is no label")
+                .that(HdmiRxInfo.parse(dump(2, "YUV444", "8bit", 0x40, 0x68, 0x00, 17, 0)).colorSpaceLabel()).isEqualTo(-1);
+        assertWithMessage("C 3 EC 4: opRGB is no label")
+                .that(HdmiRxInfo.parse(dump(2, "RGB444", "8bit", 0, 0xE8, 0x40, 97, 0)).colorSpaceLabel()).isEqualTo(-1);
+        assertWithMessage("an empty report is no label").that(new HdmiRxInfo().colorSpaceLabel()).isEqualTo(-1);
+    }
+
+    @Test
+    void autoColorSpaceRow() {
+        // the panel names what the Auto colour space module stands for, like Auto range: "BT.2020 (Auto)"
+        Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.HDMI_FORMAT);
+        SignalValues v = new SignalValues();
+        v.port = 2; v.width = 3840; v.height = 2160; v.rateCenti = 6000; v.dvi = false; v.hdrType = 1;
+        v.rx = HdmiRxInfo.parse(dump(2, "YUV422", "10bit", 0x20, 0xE8, 0x60, 0x61, 0x00));
+        v.rx.width = 3840; v.rx.height = 2160;
+        SignalText.Words w = SignalTest.MENU;
+        String plain = SignalSheet.build(v, items, w).cardRows.toString();
+        assertWithMessage("no Auto: the receiver's BT.2020 as before: " + plain).that(plain.contains("r_colorimetry = BT.2020")
+                && !plain.contains("color_auto")).isTrue();
+        v.autoColorSpace = "bt2020";
+        String same = SignalSheet.build(v, items, w).cardRows.toString();
+        assertWithMessage("Auto stands for what the source says: \"BT.2020 (Auto)\", no source note: " + same)
+                .that(same.contains("r_colorimetry = color_auto|picture.gamut=bt2020") && !same.contains("color_source")).isTrue();
+        v.autoColorSpace = "bt709";
+        String other = SignalSheet.build(v, items, w).valueRows().toString();
+        assertWithMessage("Auto stands for another one than the source says: the source goes into the note: " + other)
+                .that(other.contains("r_colorimetry = color_auto|picture.gamut=bt709 (color_source|BT.2020)")).isTrue();
+        v.autoColorSpace = "adobe";
+        Set<SignalItem> plainItems = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR);
+        v.rx = null;
+        String alone = SignalSheet.build(v, plainItems, w).valueRows().toString();
+        assertWithMessage("no receiver and no vendor read: Auto names the row alone: " + alone)
+                .that(alone.contains("r_colorimetry = color_auto|picture.gamut=adobe") && !alone.contains("color_source")).isTrue();
+        v.autoColorSpace = null;
+        assertWithMessage("Auto cleared: no mark")
+                .that(SignalSheet.build(v, plainItems, w).valueRows().toString().contains("color_auto")).isFalse();
+        v.autoColorSpace = "bt2020";
+        v.hdrType = 1;
+        assertWithMessage("a model without the menu's colour space words shows nothing of Auto")
+                .that(SignalSheet.build(v, plainItems, SignalTest.WORDS).valueRows().toString().contains("color_auto")).isFalse();
+
+        // the source's note goes by what the source says, not by how the row spells it: BT.2020 constant luminance is
+        // the BT.2020 Auto stands for
+        v.rx = HdmiRxInfo.parse(dump(2, "YUV422", "10bit", 0x20, 0xE8, 0x50, 0x61, 0x00));
+        v.rx.width = 3840; v.rx.height = 2160;
+        String constLum = SignalSheet.build(v, items, w).valueRows().toString();
+        assertWithMessage("the source says BT.2020 CL, Auto stands for BT.2020: no source note: " + constLum)
+                .that(constLum.contains("r_colorimetry = color_auto|picture.gamut=bt2020") && !constLum.contains("color_source")).isTrue();
+        // a source that sent no colorimetry (the 709 shown is its default): the note keeps both words under Auto
+        v.rx = HdmiRxInfo.parse(dump(2, "RGB444", "8bit", 0, 0x28, 0x08, 97, 0));
+        v.rx.width = 3840; v.rx.height = 2160;
+        String noData = SignalSheet.build(v, items, w).valueRows().toString();
+        assertWithMessage("no data from the source: its default and Auto's own colour space both stay in the note: " + noData)
+                .that(noData.contains("color_auto|picture.gamut=bt2020 (color_source|BT.709, color_default)")).isTrue();
+        // an app's picture (no HDMI input on screen): the panel never says Auto
+        v.port = 0;
+        assertWithMessage("no HDMI input: Auto names nothing")
+                .that(SignalSheet.build(v, items, w).valueRows().toString().contains("color_auto")).isFalse();
     }
 
     static HdmiRxInfo info(int port, String format, int depth) {
@@ -769,7 +848,7 @@ public final class HdmiRxTest {
         v.rx = HdmiRxInfo.parse(capture);
         Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.RANGE, SignalItem.HDMI_FORMAT);
         SignalSheet s = SignalSheet.build(v, items, SignalTest.WORDS);
-        assertWithMessage("card: the owner's order with the receiver's values")
+        assertWithMessage("card: the maintainer's order with the receiver's values")
                 .that(s.cardRows.toString()).isEqualTo("[r_aspect = 16:9, r_color_format = RGB 4:4:4, "
                 + "r_range = range_auto_full, r_colorimetry = BT.709, r_depth = depth_bits|12, r_hdr = hdr_sdr]");
         String full = s.valueRows().toString();

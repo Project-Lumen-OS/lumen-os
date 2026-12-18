@@ -1,11 +1,11 @@
 {
   "include": "devices/_menu/base.menu.json",
-  "adapter": "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java",
+  "adapter": "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java",
   "features": {
     "picture.mode": {
+      "note": "the modes whose vendor id is the same on every stock tree of the HIDL family (AI 10, sport 9, HDR Vivid 26, colour accuracy 29, office 25, performance 5: Z9X dapeng, RS 20 athenaultra, Dangbei mudanpro); a model whose tree has more modes lists them itself with its own ids (devices/g0082: Standard 1)",
       "options": [
         "ai",
-        "standard",
         "sport",
         "hdr_vivid",
         "color_accuracy",
@@ -40,7 +40,7 @@
       ]
     },
     "picture.dble_off_3d": {
-      "note": "Lumen option Turn off DBLE in 3D, off = stock (stock 1.3.38 never touches DBLE in 3D): on, DBLE is switched off with the row's own setter while 3D for glasses is on and given back exactly (switch and level) on the key it was taken from when 3D ends; DLP-Link glasses lose their sync light when DBLE dims the lasers (org.lumen.aipq.ThreeDBlack, research ~/lumen-build-tmp/dble-3d-1130); the Z9X and RS 20 dynamic black has no stock level row, the switch alone is given back"
+      "note": "Lumen option Turn off DBLE in 3D, off = stock (stock 1.3.38 never touches DBLE in 3D): on, DBLE is switched off with the row's own setter while 3D for glasses is on and given back exactly (switch and level) on the key it was taken from when 3D ends; DLP-Link glasses lose their sync light when DBLE dims the lasers (org.lumen.aipq.ThreeDBlack, research ~/lumen-work/dble-3d-1130); the Z9X and RS 20 dynamic black has no stock level row, the switch alone is given back"
     },
     "picture.native_fps_off_3d": {
       "note": "Lumen option Turn off Original frame rate in 3D, off = stock (stock refuses 3D while the original frame rate, IGmpf2 283 / 284 getFDBoostStatus / toggleFDBoost, is on: SettingMutexManager native_display_not_support_3d, PanelRules.threeDOn NATIVE_FPS): on, a 3D pick switches it off with its row's own setter once every other stock refusal passed and gives it back with that setter when 3D ends, unless the user changed it or Ultra 120 Hz is on (org.lumen.aipq.ThreeDOriginalFrame); the gmpf families decide by the two calls (Gmpf2Base.hasNativeFrameRate)"
@@ -85,15 +85,16 @@
     "game.speed": "game.mode"
   },
   "off": {
+    "picture.inputs.game": "the vendor keeps no user picture value of its game picture 4 on this line: settings_field_info of the stock picture databases of this line (v6.15.62, v1.6.52) names the picture fields (brightness, contrast, saturation, sharpness, colour temperature, MEMC, white balance, gamut, gamma, contrast rows, noise reduction) only for picture modes 7 1 0 9 29 21 22 23 and 2 26 27 (38 39 on v1.6.52), no row for mode 4; the lines with Copy into Game list mode 4 (the gmpf AIDL line, every MT9681 database). A copy into the game picture would have no place to stay (game-copy-all-1216 FINDINGS_RU)",
     "focus.guide": "not on this model's stock tree (kept off as before)",
-    "picture.custom_new": "Z9xFeatures has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
-    "picture.custom_delete": "Z9xFeatures has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
-    "picture.anti_rbe": "Z9xFeatures has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
-    "eye.elder_color": "Z9xFeatures has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
-    "settings.colour_vision": "the G0082 stock tree has no colour vision row (module row, kept off as before): open for the owner",
-    "picture.dynamic_contrast": "Z9xFeatures has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
-    "settings.screensaver_now": "Z9X keeps the system screensaver (module row, kept off as before): open for the owner",
-    "settings.screensaver_delay": "Z9X keeps the system screensaver (module row, kept off as before): open for the owner",
+    "picture.custom_new": "HidlFeatures has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
+    "picture.custom_delete": "HidlFeatures has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
+    "picture.anti_rbe": "HidlFeatures has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
+    "eye.elder_color": "HidlFeatures has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
+    "settings.colour_vision": "the G0082 stock tree has no colour vision row (module row, kept off as before): open for review",
+    "picture.dynamic_contrast": "HidlFeatures has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
+    "settings.screensaver_now": "Z9X keeps the system screensaver (module row, kept off as before): open for review",
+    "settings.screensaver_delay": "Z9X keeps the system screensaver (module row, kept off as before): open for review",
     "settings.screensaver_show": "Z9X has the Show choice in its own screensaver section (core dream/DreamPanelRows, the same lumen-system ScreensaverShow list), kept off here so it is not shown twice"
   },
   "hints": {

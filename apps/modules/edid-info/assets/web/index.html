@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Author: HDMI Edid Center 2.1.0a by Avalones -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>HDMI Edid Center - HDMI/DP EDID editor</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230ea5e9'/%3E%3Ctext x='16' y='22' font-size='14' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%23001'%3EED%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <span class="logo">ED</span>
+    <div>
+      <h1>HDMI Edid Center</h1>
+      <p class="sub">Read · Decode · Edit · Write back — EDID 1.x / CTA-861 / DisplayID</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="chk-chip" class="chip" title="Checksum status">checksum: —</span>
+    <span id="dirty-chip" class="chip hidden" title="Unsaved changes">● edited</span>
+    <span id="app-version" class="chip ver" title="HDMI Edid Center version">v2.1.0a</span>
+  </div>
+</header>
+
+<nav id="filebar">
+  <div class="filebar-row">
+    <select id="file-select" class="hidden" title="EDID files in the server folder"></select>
+    <label class="btn" for="file-input" id="open-file-btn">Open file…</label>
+    <input type="file" id="file-input" accept=".bin,.edid,application/octet-stream" hidden>
+    <button class="btn" id="btn-folder" title="Pick a folder of EDID files (Chrome desktop)">Folder…</button>
+    <button class="btn" id="btn-save" title="Write the edited EDID back">💾 Save</button>
+    <button class="btn" id="btn-download" title="Download edited .bin">⬇ Download</button>
+    <button class="btn" id="btn-report" title="edid-decode-style text report of the current EDID">📄 Report</button>
+    <button class="btn ghost" id="btn-sample">Sample</button>
+    <button class="btn ghost" id="btn-fixchk" title="Recompute all block checksums">Fix checksums</button>
+  </div>
+  <div id="filemeta" class="filemeta"></div>
+</nav>
+
+<nav id="tabs">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="display">Display</button>
+  <button class="tab" data-tab="timings">Timings &amp; Descriptors</button>
+  <button class="tab" data-tab="cta">CTA Extension</button>
+  <button class="tab" data-tab="vendor">Vendor Specific</button>
+  <button class="tab" data-tab="ext">Extensions</button>
+  <button class="tab" data-tab="hex">Hex / Raw</button>
+</nav>
+
+<main>
+  <section id="tab-overview" class="tabpane active"></section>
+  <section id="tab-display" class="tabpane"></section>
+  <section id="tab-timings" class="tabpane"></section>
+  <section id="tab-cta" class="tabpane"></section>
+  <section id="tab-vendor" class="tabpane"></section>
+  <section id="tab-ext" class="tabpane"></section>
+  <section id="tab-hex" class="tabpane">
+    <div class="card">
+      <h2>Hex dump</h2>
+      <div id="hexdump" class="hexdump"></div>
+    </div>
+    <div class="card">
+      <h2>Raw edit (advanced)</h2>
+      <p class="hint">Paste or edit the full file as hex. Length must be a multiple of 128 bytes. Checksums are fixed automatically on apply.</p>
+      <textarea id="rawedit" spellcheck="false" rows="10"></textarea>
+      <div class="row">
+        <button class="btn" id="btn-rawapply">Apply raw hex</button>
+        <button class="btn ghost" id="btn-rawcopy">Copy from file</button>
+        <span id="rawstatus" class="hint"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="report-overlay" class="overlay hidden">
+  <div class="report-modal">
+    <div class="report-head">
+      <span id="report-title" class="report-title">edid-decode report</span>
+      <button class="btn ghost" id="btn-report-copy" title="Copy the report text">Copy</button>
+      <button class="btn ghost" id="btn-report-save" title="Save the report next to the EDID file">💾 Save</button>
+      <button class="btn ghost" id="btn-report-dl" title="Download the report as .txt">⬇ .txt</button>
+      <button class="btn" id="btn-report-close" title="Close">✕</button>
+    </div>
+    <pre id="report-text" class="report-pre" tabindex="0"></pre>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<footer id="foot">
+  HDMI Edid Center by Avalones. Decoding semantics transcribed from <a href="https://git.linuxtv.org/v4l-utils.git/" target="_blank" rel="noopener">edid-decode (v4l-utils)</a>.
+  On the projector: the Lumen OS module EDID info (test version, read only).
+</footer>
+
+<script src="js/data-tables.js"></script>
+<script src="js/edid.js"></script>
+<script src="js/edid-tables-gen.js"></script>
+<script src="js/edid-text.js"></script>
+<script src="js/lumen-pair.js"></script>
+<script src="js/lumen-report.js"></script>
+<script src="js/lumen-edid.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

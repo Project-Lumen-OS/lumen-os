@@ -17,7 +17,7 @@ hal_family = 'mt9681-aidl'
 image_fs = 'erofs'
 slots = 'ab-virtual'
 # the Z9X-like fastbootd flow (installer profile x50); fastbootd over USB is unverified on the X50 (its recovery
-# loads mtu3 with mtu3_dev_en=0): nothing is installed before the owner's OK
+# loads mtu3 with mtu3_dev_en=0): nothing is installed before approved
 install_flow = 'ab-fastbootd'
 prop_namespace = 'ro.lumen'
 # each model's own platform and OTA keys (tools/devices/gen_device_keys.sh <codename>, decision; public
@@ -37,7 +37,7 @@ forks = 'devices/g0111/forks.tsv'
 # on its sources and its dex and in the image by image/verify.tsv
 hal_check = 'aidl-table'
 hal_app = 'apps/eyeguard'
-# the X50 has the HB's AIDL codes at the same places (research/new_vs_hb.tsv: 40 more), so the HB's table of
+# the X50 has the HB's AIDL codes at the same places (the design notes: 40 more), so the HB's table of
 # banned and review calls holds here too; none of the eight allowed calls is in it
 hal_banned = 'devices/g0130/research/banned.tsv'
 hal_allowed = 'devices/g0111/research/allowed_x50eyeguard.tsv'
@@ -58,7 +58,6 @@ hal_unbanned = 'apps/LumenProjector/host/activity:devices/{codename}/research/un
 keys = '{codename}'
 ota_channel = 'none'
 # apps that enter the image as their published APK with their own key (devices/_image/prebuilt.tsv)
-prebuilt = 'LumenPlay'
 fs = 'erofs'
 pack = 'erofs -b4096 -zlz4hc -E noinline_data'
 'var.bid' = '{env:BUILD_ID|{utcmin}}'

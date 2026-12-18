@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Store's showcase (owner pick 2026-12-13, option A "Витрина"): the tabs (every entry, the updates, then each
+ * The Store's showcase (pick 2026-12-13, option A "Витрина"): the tabs (every entry, the updates, then each
  * category that has an entry), the cards of a tab in catalog order grouped by category, each with the state its card
  * shows. Plain Java, host tested; StoreActivity draws it. What is offered and what runs comes from {@link StoreView}.
  */

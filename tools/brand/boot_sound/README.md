@@ -1,7 +1,7 @@
 # Lumen power-on sound
 
 `apps/core/lumen-audio/assets/lumen_audio/poweron.wav` (one copy in the repository) is the sound every Lumen
-projector plays at power-on (owner pick B "shimmer fifth", 2026-11-19): a
+projector plays at power-on (pick B "shimmer fifth", 2026-11-19): a
 quick rising A major arpeggio that passes from left to right and settles on an open fifth over a warm bass.
 
 - Format: RIFF WAVE, PCM 16 bit, 48 kHz (the vendor audio HAL's own rate, no resampling), stereo, 3.0 s, 576044 bytes.

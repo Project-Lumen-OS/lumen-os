@@ -37,9 +37,28 @@ public final class Device {
     /** A DSU trial run of Lumen OS on the stock system (its own data, so its own install id). */
     public static boolean trial() { return "1".equals(prop("ro.gsid.image_running")); }
 
+    private static volatile String sUnit;
+
     /**
-     * The projector serial: Build.getSerial() (READ_PRIVILEGED_PHONE_STATE: the platform signature or the system uid),
-     * else ro.serialno (an app domain may not read it under an enforcing policy), else "".
+     * The unit of this projector (lumen-privacy UnitId: 16 bits of scrypt of the serial), the only value of the serial
+     * a ping carries; one scrypt run per process (about a second on a projector): call it off the main thread.
+     */
+    public static String unit() {
+        String u = sUnit;
+        if (u == null) sUnit = u = org.lumen.privacy.UnitId.of(serial());
+        return u;
+    }
+
+    /** The statistics default of this system while the user has not set the switch: the choice carried in from
+     *  Lumen OS Live (persist.lumen.choice.stats, vendors/xgimi/image/lumen_carry.sh choice), else Ping.DEFAULT_ON. */
+    public static boolean statsDefault() {
+        return org.lumen.privacy.Choice.statsDefault(prop(org.lumen.privacy.Choice.STATS_PROP), Ping.DEFAULT_ON);
+    }
+
+    /**
+     * The projector serial, read only to make the unit (never sent): Build.getSerial() (READ_PRIVILEGED_PHONE_STATE:
+     * the platform signature or the system uid), else ro.serialno (an app domain may not read it under an enforcing
+     * policy), else "".
      */
     @SuppressWarnings("MissingPermission")
     public static String serial() {

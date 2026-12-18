@@ -3,7 +3,7 @@
 English | [Русский](ru.md)
 
 How to use the projector on Lumen OS 1.0.5. How to install the system is in the
-[install guide](../install/z9x/en.md).
+[install guide](../install/hidl/en.md).
 
 ## Remote
 
@@ -22,6 +22,8 @@ How to use the projector on Lumen OS 1.0.5. How to install the system is in the
 Give the app keys any app in "Projector > Remote keys".
 
 ## Voice assistant
+
+The microphone is used only for voice, only when you press the voice button. Nothing listens in the background.
 
 Hold the mic button, speak, then let go. A dark capsule with a colour wave comes down from the top, with the words
 the projector heard under it. The projector understands by itself:

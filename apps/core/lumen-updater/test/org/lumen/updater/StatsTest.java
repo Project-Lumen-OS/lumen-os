@@ -21,7 +21,6 @@ public final class StatsTest {
         eq("default on", Ping.DEFAULT_ON, Stats.DEFAULT_ON);
         eq("the module's servers", true, Stats.URLS == Ping.URLS);
         eq("configured = a URL is set", Ping.URLS.length > 0, Stats.configured());
-        eq("no switch in the updater", false, Stats.SWITCH_IN_UPDATER);
         System.out.println(fails == 0 ? "StatsTest: all passed" : "StatsTest: " + fails + " failed");
         if (fails != 0) System.exit(1);
     }

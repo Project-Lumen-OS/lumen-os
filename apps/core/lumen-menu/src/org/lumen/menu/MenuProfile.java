@@ -485,7 +485,7 @@ public final class MenuProfile {
 
     public String model() { return model; }
 
-    /** The adapter's source file (relative to gsi/), read by the contract test. */
+    /** The adapter's source file (relative to the source tree), read by the contract test. */
     public String adapter() { return adapter; }
 
     /** THE gate: a feature exists in the menu only when this is true (never a disabled row). */

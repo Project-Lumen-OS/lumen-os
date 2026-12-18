@@ -12,8 +12,8 @@ OUT=${1:-$(mktemp -d)}; [ $# -gt 0 ] && shift
 ADB=${ADB:-adb}
 export ADB
 HERE=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- g0082:LumenProjector:power.boot_source g0130:LumenProjector:power.boot_source \
-  g0058:LumenProjector:power.boot_source g0086:LumenProjector:power.boot_source \
+[ $# -gt 0 ] || set -- g0082:LumenProjector:power.on_ac g0130:LumenProjector:power.on_ac \
+  g0086:LumenProjector:power.on_ac \
   g0111:LumenProjector:power.on_ac g0104:LumenProjector:power.on_ac
 "$ADB" -s "$SERIAL" shell settings put global verifier_verify_adb_installs 0 >/dev/null </dev/null
 "$ADB" -s "$SERIAL" shell settings put global package_verifier_enable 0 >/dev/null </dev/null

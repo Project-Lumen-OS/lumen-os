@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """adb_release_mutate.py: the mutants of tools/devices/test/adb_release_guard.py. Each one puts back a way a release
-image of some model becomes an adb shell for the LAN (the RS30 betas up to rs30-pub-1204 were the first) into a scratch
-copy of the tree; the guard must go red on every one and be green on the unmutated copy.
+image of some model becomes an adb shell for the LAN (the RS30 betas up to an earlier change were the first), starts with
+adb on or presets adb as root, into a scratch copy of the tree; the guard must go red on every one and be green on the
+unmutated copy.
 
     python3 -B tools/devices/test/adb_release_mutate.py [--root GSI]     exit 0 = every mutant killed
 """
@@ -23,6 +24,7 @@ import layered  # noqa: E402  # pyright: ignore[reportMissingImports]
 RS30 = layered.vendor_path(ROOT, "lines/rs30/rs30.toml")
 PUB = layered.vendor_path(ROOT, "lines/rs30/image/rs30_prop_pub.txt")
 MIRA = layered.vendor_path(ROOT, "lines/mira/mira.toml")
+ARM64 = layered.vendor_path(ROOT, "image/arm64_layer.tsv")
 STEPS = "devices/g0155/image/steps.tsv"
 KD = "devices/kd11cn/model.toml"
 EXC = "tools/devices/test/adb_release_exceptions.tsv"
@@ -42,15 +44,15 @@ MUTANTS = [
      "!image\tplace\tlumen_netadb_logsize.rc\t"),
     ("TITAN pub prop sets ro.adb.secure=0", "devices/h0061/image/h0061_prop_pub.txt", "[product]\n", "[product]\nro.adb.secure=0\n"),
     ("HB release keeps the test line ro.adb.secure=0", "devices/g0130/image/props.tsv",
-     "rel\trows\thb_prop.txt\t^(ro\\.adb\\.secure=0|", "rel\trows\thb_prop.txt\t^("),
+     "rel\trows\t{PROPF}\t^(ro\\.adb\\.secure=0|", "rel\trows\t{PROPF}\t^("),
     # Z9X on the arm64 source base: its z9x_prop.txt row is the product's last word over the GSI's system_ext value
     ("Z9X product prop ro.adb.secure=0", "devices/g0082/image/z9x_prop.txt", "\n+ro.adb.secure=1\n", "\n+ro.adb.secure=0\n"),
     ("Play 6 release keeps the test line ro.adb.secure=0", "devices/g0058/image/props.tsv",
-     "rel\trows\tproduct_prop.txt\t^ro\\.adb\\.secure=0$", "rel\trows\tproduct_prop.txt\t^none$"),
+     "rel\trows\tproduct_prop.txt\t^(ro\\.adb\\.secure=0|", "rel\trows\tproduct_prop.txt\t^(none|"),
     ("Play 6 release block without ro.adb.secure=1", "devices/g0058/image/props.tsv", "rel\tline\tro.adb.secure=1\n", ""),
     ("Play 6 recipe back to test images only", "devices/g0058/model.toml",
      " pub:[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'\n", "'\n"),
-    # the one open adb release (kd11cn 1.0.10-beta5, owner OK 2026-12-08): red without its exact recorded exception
+    # the one open adb release (kd11cn 1.0.10-beta5, approved 2026-12-08): red without its exact recorded exception
     ("kd11cn open adb release without its recorded exception", EXC, "\nkd11cn\t1.0.10-beta5\topenadb\t", "\n#kd11cn\t"),
     ("kd11cn open adb kind takes every 1.0.10 beta", KD, "openadb:1\\.0\\.10-beta5 ", "openadb:1\\.0\\.10-beta[0-9]+ "),
     ("kd11cn open adb exception recorded for another version", EXC, "\nkd11cn\t1.0.10-beta5\t", "\nkd11cn\t1.0.10-beta6\t"),
@@ -66,6 +68,47 @@ MUTANTS = [
     ("kd11cn open adb kind after pub (1.0.10-beta5 becomes pub with the open adb prop file)", KD,
      "version = 'openadb:1\\.0\\.10-beta5 test:t[0-9]|t[0-9][0-9] pub:", "version = 'test:t[0-9]|t[0-9][0-9] pub:",
      "'var.PROPF.pub' = 'kd11cn_prop_pub.txt'\n", "'var.PROPF.pub' = 'kd11cn_prop_netadb.txt'\n"),
+    # adb off at the first boot and never root by a prop (maintainer promise 2026-12-15: nothing listens by default)
+    ("HB release turns USB debugging on", "devices/g0130/image/props.tsv", "rel\tline\tpersist.sys.usb.config=none\n",
+     "rel\tline\tpersist.sys.usb.config=adb\n"),
+    ("X50 pub says nothing about USB debugging (the base's adb wins)", "devices/g0111/image/x50_prop_pub.txt",
+     "+persist.sys.usb.config=none\n", ""),
+    ("RS30 product line turns USB debugging on", STEPS, "/system/product/etc/build.prop\tpersist.sys.usb.config=mtp",
+     "/system/product/etc/build.prop\tpersist.sys.usb.config=mtp,adb"),
+    ("TITAN pub presets adb as root", "devices/h0061/image/h0061_prop_pub.txt", "[product]\n", "[product]\nservice.adb.root=1\n"),
+    ("Z9X product turns Rooted debugging on", "devices/g0082/image/z9x_prop.txt", "\n+ro.adb.secure=1\n",
+     "\n+ro.adb.secure=1\n+lineage.service.adb.root=1\n"),
+    ("Play 6 release keeps adb on the network for good", "devices/g0058/image/props.tsv", "rel\tline\tro.adb.secure=1\n",
+     "rel\tline\tro.adb.secure=1\nrel\tline\tpersist.adb.tcp.port=5555\n"),
+    ("kd11cn pub drops ro.secure", "devices/kd11cn/image/kd11cn_prop_pub.txt", "+ro.adb.secure=1\n",
+     "+ro.adb.secure=1\n+ro.secure=0\n"),
+    # network adb is the user's own switch (2026-12-16): no release presets the port, every family remembers it
+    ("HB release keeps the stock network adb port", "devices/g0130/image/props.tsv",
+     "|persist\\.logd\\.size=.*|service\\.adb\\.tcp\\.port=.*)$", "|persist\\.logd\\.size=.*)$"),
+    ("Play 6 release keeps the network adb port (old decision D1)", "devices/g0058/image/props.tsv",
+     "|service\\.adb\\.tcp\\.port=.*)$", ")$"),
+    ("X50 pub presets the network adb port", "devices/g0111/image/x50_prop_pub.txt",
+     "+persist.sys.usb.config=none\n", "+persist.sys.usb.config=none\n+service.adb.tcp.port=5555\n"),
+    ("RS30 product line presets the network adb port", STEPS,
+     "/system/product/etc/build.prop\tpersist.sys.usb.config=mtp",
+     "/system/product/etc/build.prop\tservice.adb.tcp.port=5555"),
+    # the memory of the switch preset on (lumen_adb_net.rc opens TCP 5555 at every boot with it)
+    ("RS30 pub presets the Network debugging switch on", PUB, "+ro.adb.secure=1\n",
+     "+ro.adb.secure=1\n+persist.lumen.adb_net=1\n"),
+    ("X50 pub presets the Network debugging switch on", "devices/g0111/image/x50_prop_pub.txt",
+     "+persist.sys.usb.config=none\n", "+persist.sys.usb.config=none\n+persist.lumen.adb_net=1\n"),
+    ("RS30 product line presets the Network debugging switch on", STEPS,
+     "*\tline\t{mn}/system/product/etc/build.prop\tpersist.sys.usb.config=mtp\n",
+     "*\tline\t{mn}/system/product/etc/build.prop\tpersist.sys.usb.config=mtp\n"
+     "*\tline\t{mn}/system/product/etc/build.prop\tpersist.lumen.adb_net=1\n"),
+    ("HB forgets the Network debugging switch at a restart", "devices/g0130/image/steps.tsv",
+     "lumen\tinstall\t0644\tlumen_adb_net.rc\t{sys}/etc/init/", "lumen\tinstall\t0644\tlumen_adb_net.rc\t{sys}/etc/lumen/"),
+    ("Play 6 forgets the Network debugging switch at a restart", "devices/g0058/image/steps.tsv",
+     "*\tinstall\t0644\tlumen_adb_net.rc\t{sys}/etc/init/", "*\tinstall\t0644\tlumen_adb_net.rc\t{sys}/etc/lumen/"),
+    ("RS30 recipe forgets the Network debugging switch at a restart", STEPS,
+     "*\tplace\tlumen_adb_net.rc\t", "test\tplace\tlumen_adb_net.rc\t"),
+    ("arm64 layer forgets the Network debugging switch at a restart", ARM64,
+     "!image\tplace\tlumen_adb_net.rc\t{sys}/etc/init/", "!image\tplace\tlumen_adb_net.rc\t{sys}/etc/lumen/"),
 ]
 
 

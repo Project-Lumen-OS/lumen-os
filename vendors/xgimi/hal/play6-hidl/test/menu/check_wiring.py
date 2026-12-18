@@ -248,22 +248,16 @@ ok("Home caps: the mirroring tile goes with the receiver's provider",
    and "resolveContentProvider(MIRRORING_AUTHORITY, 0) != null" in dv and 'HOME_TILE_MIRRORING = "miracast"' in dv
    and "Device.unsupportedHomeTiles(getContext())" in ds)
 
-# ---- the shared settings rows (All settings, General) write the source at power-on and the speech language: the
-# adapter hands them to SettingsRows before its own rows, over Play6SettingsDevice with the one HDMI input table
+# ---- the shared settings rows (All settings, General) write the speech language: the
+# adapter hands them to SettingsRows before its own rows, over Play6SettingsDevice
 p6f = read(src("panel/Play6Features.java"))
 p6set = body(p6f, "public void set(FeatureId feature, String value, Consumer<Result> cb)")
 ok("settings rows: Play6Features builds SettingsRows over Play6SettingsDevice",
    "rows = new SettingsRows(app, new org.lumen.projector.Play6SettingsDevice(app));" in p6f)
 ok("settings rows: set() hands them over before any p6-hal step", 0 <= p6set.find("if (rows.set(feature, value, this, cb)) return;")
    < p6set.find("Hal.isReady()"))
-ok("settings rows: the Play 6 boot tokens are GeneralChoices.BOOT_ONE_HDMI",
-   "@Override public String[] bootTokens() { return GeneralChoices.BOOT_ONE_HDMI.clone(); }" in read(src("Play6SettingsDevice.java")))
-ok("settings rows: the token index is the BootSource value (HOME 0, the one HDMI port 1: the core class since step 3b)",
-   "public static final int HOME = 0, HDMI1 = 1, HDMI2 = 2;" in read(os.path.join(GSI, "apps/LumenProjector/core/src/org/lumen/projector/source/BootSource.java")))
 sr = shared("src/org/lumen/projector/panel/SettingsRows.java")
 vs = shared("src/org/lumen/projector/voice/VoiceSettings.java")
-ok("settings rows: the source is stored by its token index", "int i = Arrays.asList(dev.bootTokens()).indexOf(v);" in sr
-   and "BootSource.set(app, i);" in sr and "b.put(FeatureId.POWER_BOOT_SOURCE, boot[src]);" in sr)
 ok("settings rows: the speech language goes through GeneralChoices", "Assistant.setLanguage(app, VoiceSettings.tagOf(v));" in sr
    and "return GeneralChoices.voiceTag(token);" in vs and "GeneralChoices.voiceToken(" in vs)
 

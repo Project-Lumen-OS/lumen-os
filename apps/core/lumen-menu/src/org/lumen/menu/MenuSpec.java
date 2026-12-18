@@ -30,7 +30,7 @@ public final class MenuSpec {
             GAME = "game", PROJECTION = "projection", EYE = "eye", GENERAL = "general", LAMP = "lamp",
             DEVELOPER = "developer";
     /**
-     * The Network tile's popup (owner variant A, 2026-11-19): a section with the tile's own id, so the tile and its
+     * The Network tile's popup (variant A, 2026-11-19): a section with the tile's own id, so the tile and its
      * round button open it like any popup. No section tile, no All settings category.
      */
     public static final String NETWORK = "network";
@@ -53,7 +53,7 @@ public final class MenuSpec {
     public static final String LINE = "line";
     /**
      * General's groups the code names: rows other modules add to General (the screensaver) go right after Display and
-     * menu and always above Help, so Send a problem report stays at the bottom (owner option B 2026-11-26).
+     * menu and always above Help, so Send a problem report stays at the bottom (option B 2026-11-26).
      */
     public static final String LANGUAGE_TIME = "language_time", DISPLAY_MENU = "display_menu", HELP = "help";
     /** The header id of the picture page's first group (stock image_title_v4, "Picture"). */
@@ -166,7 +166,7 @@ public final class MenuSpec {
                             FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
                             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING,
                             FeatureId.PICTURE_KEEP_CONTRAST,
-                            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
+                            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,
                             FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
                             FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
@@ -180,7 +180,7 @@ public final class MenuSpec {
                             FeatureId.SOUND_KEY_TONE}}},
             {PROJECTION, new Object[][]{{null, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR}}},
             {GAME, new Object[][]{{null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
-                    FeatureId.GAME_PICTURE_FREE, FeatureId.GAME_NATIVE_FPS}}},
+                    FeatureId.GAME_NATIVE_FPS}}},
             {EYE, new Object[][]{{null, FeatureId.EYE}}},
             {NETWORK, new Object[][]{                   // stock Settings > Network: Wi-Fi, a line, the hotspot rows
                     {null, FeatureId.NETWORK_WIFI},
@@ -190,23 +190,24 @@ public final class MenuSpec {
                     {null, FeatureId.SOURCE_LIST, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI}}},
             {BLUETOOTH, new Object[][]{{null, FeatureId.BLUETOOTH_ADD,     // stock root/bluetooth (BtPage adds the devices)
                     FeatureId.BLUETOOTH_ABS_VOLUME}}},                  // and its other group: absolute volume
-            // owner option B 2026-11-26: General grouped under headers, Send a problem report at its bottom under Help
+            // option B 2026-11-26: General grouped under headers, Send a problem report at its bottom under Help
             // (user reports are the main bug source), picture off only in the power menu and the quick menu
             {GENERAL, new Object[][]{
                     {LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.VOICE_LANGUAGE},
                     {"power", FeatureId.SETTINGS_POWER_KEY, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.LAMP_ECO},
                     {DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
-                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY},
+                            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED},
                     {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
-                            FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY},
+                            FeatureId.SETTINGS_REMOTE_QUIET, FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK,
+                            FeatureId.VOICE_KEY},
                     {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
                             FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL},
                     // stock small_title_more: Advanced settings (more_setting), its power on and off page behind it
                     {"more", FeatureId.SETTINGS_ADVANCED},
                     {"storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT},
-                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_LICENCES,
-                            FeatureId.SETTINGS_SYSTEM}}},
+                    {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
+                            FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM}}},
             // 2026-11-19: the developer tools are one page of their own, the last of All settings (as on Android),
             // never rows of General, a section tile or a round button; option B 2026-11-26: the technical rows of General
             // (interface resolution) and the Android developer screens in its System group
@@ -254,7 +255,7 @@ public final class MenuSpec {
             FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE,
             FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID,
             // the menu's own actions of the picture page of every input (InputCopy), as the hotspot's restore default
-            FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO));
+            FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME));
 
     /**
      * Settings of shared modules the menu reads and writes itself (ModuleScreens, no device adapter): a profile names
@@ -269,7 +270,9 @@ public final class MenuSpec {
             FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
             FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
-            FeatureId.PICTURE_INPUTS_SAME, FeatureId.GAME_PICTURE_FREE));
+            FeatureId.PICTURE_INPUTS_SAME, FeatureId.PICTURE_HUD, FeatureId.SETTINGS_REMOTE_QUIET,
+            FeatureId.SETTINGS_ANIM_SPEED, FeatureId.SETTINGS_STATS,
+            FeatureId.SETTINGS_NO_CONTACT));
 
     /**
      * Rows with no place in All settings that the quick menu editor still offers: picture off (option B 2026-11-26: it
@@ -316,7 +319,7 @@ public final class MenuSpec {
     }
 
     /**
-     * All settings, the category rail in this order: General first (owner option B 2026-11-26), then the stock 1.3.38
+     * All settings, the category rail in this order: General first (option B 2026-11-26), then the stock 1.3.38
      * rail (X50 live audit 2026-11-24): Picture correction (Keystone with focus and the projection rows where the
      * profile's stock order has them), Brightness and display (Picture), Network, Input source, Bluetooth and
      * accessories, Sound, then For developers last. A {@link #MOVABLE} section whose rows all stand on another page has
@@ -352,12 +355,13 @@ public final class MenuSpec {
                     FeatureId.PICTURE_DV_SCREEN_GAIN}}},
             {FeatureId.PICTURE_DB_PAGE, new Object[][]{{null, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
                     FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET}}},
-            // the picture values of every input (InputCopy, an option, off = stock): the switch, the copy, its undo
+            // the picture values of every input (InputCopy, an option, off = stock): the switch, the copy, its undo, the
+            // copy into the game picture
             {FeatureId.PICTURE_INPUTS, new Object[][]{{null, FeatureId.PICTURE_INPUTS_SAME, FeatureId.PICTURE_INPUTS_COPY,
-                    FeatureId.PICTURE_INPUTS_UNDO}}},
+                    FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME}}},
             // stock General > Advanced settings (more_setting) > Power on and off (boot_and_power_off_settings), in the
-            // stock order: signal_boot_source_info, voice_boot_music, power_on; then the advanced page itself
-            {FeatureId.SETTINGS_POWER_ON_OFF, new Object[][]{{null, FeatureId.POWER_BOOT_SOURCE, FeatureId.POWER_ON_MUSIC,
+            // stock power controls; the source at power-on is on the shared HDMI page
+            {FeatureId.SETTINGS_POWER_ON_OFF, new Object[][]{{null, FeatureId.POWER_ON_MUSIC,
                     FeatureId.POWER_ON_AC}}},
             {FeatureId.SETTINGS_ADVANCED, new Object[][]{{null, FeatureId.SETTINGS_POWER_ON_OFF,
                     FeatureId.SETTINGS_HIGH_ALTITUDE}}},
@@ -734,7 +738,7 @@ public final class MenuSpec {
     }
 
     /**
-     * The audio format row sits at the bottom of the sound output page (owner variant C, 2026-11-18) wherever the profile
+     * The audio format row sits at the bottom of the sound output page (variant C, 2026-11-18) wherever the profile
      * has that page; without it, it stays a row of the sound section.
      */
     public static boolean onOutputPage(FeatureId f, MenuProfile p) {

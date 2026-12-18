@@ -43,8 +43,9 @@ public final class ShelfCatalogTest {
         Catalog plain = Catalog.parse(catalog(3, module("", build(""))), KEY);
         assertThat(plain.modules.get(0).category).isEqualTo(Catalog.Category.OTHER);   // a module names none: Other
         assertThat(plain.modules.get(0).builds.get(0).changes("en")).isEmpty();
-        assertThat(Catalog.FORMAT).isEqualTo(3);
+        assertThat(Catalog.FORMAT).isEqualTo(4);
         for (Catalog.Category k : Catalog.Category.values()) {
+            if (k == Catalog.Category.APPS) continue;              // the Apps tab: format 4, apps only (StoreAppsTest)
             Catalog x = Catalog.parse(catalog(3, module(", \"category\": \"" + k.token() + "\"", build(""))), KEY);
             assertThat(x.modules.get(0).category).isEqualTo(k);
         }
@@ -90,7 +91,7 @@ public final class ShelfCatalogTest {
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module(", \"category\": 3", build(""))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module("", build(", \"changes\": {\"ru\": \"x\"}"))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(3, module("", build(", \"changes\": \"x\""))), KEY));
-        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(4, module("", build(""))), KEY));
+        assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(5, module("", build(""))), KEY));
         assertThrows(Catalog.Bad.class, () -> Catalog.parse(catalog(0, module("", build(""))), KEY));
         assertThrows(IllegalArgumentException.class, () -> Catalog.Category.parse("games"));
     }

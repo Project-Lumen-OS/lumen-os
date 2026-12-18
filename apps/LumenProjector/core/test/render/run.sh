@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Z9X render parity (core-menu): the Z9X on the shared menu against the Z9X 1.0.10 quick panel.
-#   NewWalk: the lumen-menu tables (MenuSpec, MenuProfile, MenuLabels) + Z9xMenuRules, resolved with the assembled app res/
+#   NewWalk: the lumen-menu tables (MenuSpec, MenuProfile, MenuLabels) + HidlMenuRules, resolved with the assembled app res/
 #   OldWalk: the 1.0.10 QuickPanelController build / apply / handler rules (transcribed, QPC:line) on the 1.0.10
 #            PanelRules, ColorTempRule, SoundState, Lamp3d and the 1.0.10 res/
 # Both print every tile, popup, page row, option, value and note per locale and scenario; the outputs must be equal
@@ -42,7 +42,7 @@ PROFILE=${RENDER_PROFILE:-$ROOT/devices/g0082/menu.json}
 N="$OUT/tree/src/org/lumen/projector/panel"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/nc" "$OUT/tree/src/org/lumen/menu"/*.java \
   "$OUT/tree/src/org/lumen/menu/utils/Texts.java" \
-  "$N/Z9xMenuRules.java" "$N/PanelRules.java" "$N/RefusalReason.java" "$N/ColorTempRule.java" "$N/SoundState.java" "$N/Lamp3d.java" \
+  "$N/HidlMenuRules.java" "$N/PanelRules.java" "$N/RefusalReason.java" "$N/ColorTempRule.java" "$N/SoundState.java" "$N/Lamp3d.java" \
   "$N/KstGameLock.java" "$T/WalkLib.java" "$T/NewWalk.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/nc" org.lumen.projector.panel.NewWalk "$PROFILE" \
   "$N/MenuLabels.java" "$OUT/tree/res" "$T/scenarios.json" "$T/probes.json" > "$OUT/new.txt"

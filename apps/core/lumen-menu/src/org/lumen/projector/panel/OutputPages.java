@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The sound output page and its audio format page (owner variant C, 2026-11-18) for every projector: the rows come
+ * The sound output page and its audio format page (variant C, 2026-11-18) for every projector: the rows come
  * from SoundOutputs over the device's read (sound.output value and options, sound.format) and lumen-audio OutputScan
  * (real names, paired Bluetooth devices, where media plays now); a choice goes through the menu's usual path
  * (MenuController.choose: refusals, questions, the device adapter's set), Connect is a normal Bluetooth connect of the

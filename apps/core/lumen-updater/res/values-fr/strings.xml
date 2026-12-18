@@ -11,7 +11,9 @@
     <string name="row_auto">Mises à jour automatiques</string>
     <string name="auto_notify">Me prévenir seulement</string>
     <string name="auto_download">Télécharger automatiquement</string>
+    <string name="auto_install">Installer automatiquement</string>
     <string name="auto_hint">Les mises à jour ne sont jamais installées sans votre accord.</string>
+    <string name="auto_hint_install">S’installe seulement quand le projecteur est inactif, jamais pendant un film, de la musique ou une source HDMI. La nouvelle version démarre au prochain redémarrage.</string>
     <string name="row_beta">Mises à jour bêta</string>
     <string name="beta_on">Activées</string>
     <string name="beta_hint">Les versions bêta arrivent plus tôt mais sont moins testées. Si vous les désactivez, votre version reste en place jusqu’à la sortie d’une version normale plus récente.</string>
@@ -113,6 +115,7 @@
     <string name="ch_updates">Mises à jour système</string>
     <string name="n_available_body">Ouvrez pour télécharger et installer.</string>
     <string name="n_ready_title">Redémarrez pour terminer la mise à jour</string>
+    <string name="n_auto_title">Installation automatique de Lumen OS %1$s</string>
     <string name="blk_recovery">Ce projecteur ne peut pas encore installer de mises à jour par Internet : la configuration unique manque. Mettez-le à jour depuis un ordinateur avec lumen-install.</string>
     <string name="blk_power">Branchez l\'adaptateur secteur : la mise à jour prend quelques minutes.</string>
     <string name="consent_title_recovery">Installer la mise à jour ?</string>

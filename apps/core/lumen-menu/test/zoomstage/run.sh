@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The zoom and shift screen (z9x-zoom-shift-1129), host only: ZoomStageTest (the dial scale of the stock
+# The zoom and shift screen, host only: ZoomStageTest (the dial scale of the stock
 # CompositeDialView, the picture in the panel and the four way check) and zoom_wiring.py (the families' flags, the
 # optical zoom panel on the shared ZoomStage with 118 / 186 / 141, the texts in every language).
 #   sh apps/core/lumen-menu/test/zoomstage/run.sh

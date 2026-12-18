@@ -119,7 +119,7 @@ abstract class SdkTask : DefaultTask() {
 }
 
 /**
- * publishCheck: nothing private leaves with the public tree. In the private tree: the committed HEAD exported as the
+ * publishCheck: nothing private leaves with the public tree. In the source tree: the committed HEAD exported as the
  * export would publish it (docs/repo/export_repo.py into a scratch folder, from a `git archive` of HEAD so untracked
  * files never count) and release/ota/check_publish.py over the result (keys, binaries, personal data). In the public
  * tree (no export machinery): check_publish.py and the licence check over the checkout. `export` (Mac only) writes
@@ -149,7 +149,7 @@ abstract class PublishTask : DefaultTask() {
         }
         val exporter = File(root, "docs/repo/export_repo.py")
         if (!exporter.isFile) {
-            if (target.isPresent) throw GradleException("export runs in the private tree only")
+            if (target.isPresent) throw GradleException("export runs in the source tree only")
             py("release/ota/check_publish.py", root.path)
             if (File(root, "release/ota/licences.py").isFile) py("release/ota/licences.py", "check", root.path)
             return

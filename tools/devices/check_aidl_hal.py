@@ -188,11 +188,21 @@ def spec_error(spec):
 
 def row_fw(r):
     """The fw:TABLE[,TABLE] column of an allow row (after args:, before the reason): the call exists only on the
-    firmwares of those code tables (basenames of --codes); the app's transport must hold it to them at run time."""
+    firmwares of those code tables (names of --codes, see table_names); the app's transport must hold it to them
+    at run time."""
     for c in r[4:-1]:
         if c.startswith("fw:"):
             return {t for t in c[len("fw:"):].split(",") if t}
     return None
+
+
+def table_names(path):
+    """The names a fw: column may call a code table by: its file name, and `<folder>/<file name>` where <folder> holds
+    the table's stock analysis folder (g0155/aidl_codes.tsv): two models' tables can share a file name (the RS30 Flagship's
+    aidl_codes.tsv and the X50 v1.2.64 one), and only the qualified name tells them apart."""
+    base = os.path.basename(path)
+    folder = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(path))))
+    return {base, folder + "/" + base}
 
 
 def row_args(r):
@@ -204,8 +214,8 @@ def tree_tables(codes_list):
     """Basenames of every HAL code table of the tree (devices/*/research/aidl_codes*.tsv) and of the --codes files: the
     names a fw: column may use."""
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    return ({os.path.basename(p) for p in glob.glob(os.path.join(root, "devices", "*", "research", "aidl_codes*.tsv"))}
-            | {os.path.basename(p) for p in codes_list})
+    return ({n for p in glob.glob(os.path.join(root, "devices", "*", "research", "aidl_codes*.tsv")) for n in table_names(p)}
+            | {n for p in codes_list for n in table_names(p)})
 
 
 def check_firmware_tables(errs, name, svc, code, method, allow_fw, codes_list, full, known_tables, codes):
@@ -213,7 +223,7 @@ def check_firmware_tables(errs, name, svc, code, method, allow_fw, codes_list, f
     # a fw: row (calls of only some firmwares): only the named tables of this model count, every one must have it
     fwn = allow_fw.get((svc, code, method))
 
-    tabs = [(pth, t) for pth, t in zip(codes_list, full) if fwn is None or os.path.basename(pth) in fwn]
+    tabs = [(pth, t) for pth, t in zip(codes_list, full) if fwn is None or table_names(pth) & fwn]
     if fwn is not None and fwn - known_tables:
         errs.append("rule 3: Call.%s: %s %d %s: fw: names %s, no code table of the tree has that name (the --codes "
                     "tables are %s)" % (name, svc, code, method, ",".join(sorted(fwn - known_tables)),

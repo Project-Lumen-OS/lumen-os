@@ -40,6 +40,9 @@ import static org.lumen.x50.projector.X50MenuTokens.IRIS_DIANA;
  *   have no such row.
  * The rules stock newsettings applies on every model (DisplayMutexManager.setDlpLumenLevel, SettingMutexManager.mutex:
  * the same code in all three builds) are IrisRule and Sequences.irisRefusal.
+ * Unread: a member of the family registry read only from a Lumen Installer report has no model row of the family table
+ * and no row here (its own pq database, which holds the f/2.0 picture modes, is listed there without its bytes): no
+ * light row on it, and its menu profile turns them off until a full dump (test/family_gaps.tsv, check adapter).
  */
 enum StockLight {
     /** X50 Ultra, Ultra Max and the TITAN Noir models: the diana iris, Boost, dynamic black and its level tuning. */
@@ -54,13 +57,17 @@ enum StockLight {
     RS30_IRIS(IRIS_ATHENA3_ULTRA_MAX, new int[]{5, 25, 40}, new FeatureId[]{FeatureId.LAMP, FeatureId.PICTURE_IRIS,
             FeatureId.PICTURE_DYNAMIC_BLACK}, GmpfModel.rs30Flagship(GmpfModel.RS30_ULTRA_MAX_G0115)),
     /**
-     * The single iris of picture_iris_ring_adjustment_athena3 (RS30 Ultra G0170 athena35ultrahl, the old line's Pro,
-     * Pro Max and Ultra athena3pro / athena3promax / athena3ultra): the same refusal in modes 5, 25 and 40 (xgimiconfig
-     * settings_interceptor), no Boost step in Lumen (G0170 feature.xml support_brightness_boost 0, the old line 2: open).
+     * The single iris of picture_iris_ring_adjustment_athena3 (RS30 Ultra G0170 athena35ultrahl and RS30 Pro Highlight
+     * G0168 athena35pro of the same build, the old line's Pro, Pro Max and Ultra athena3pro / athena3promax /
+     * athena3ultra): the same refusal in modes 5, 25 and 40 (pq settings_interceptor aperture_f_num / picmode, row 5 of
+     * the G0170 and the G0168 database), no Boost step in Lumen (G0170 and G0168 feature.xml support_brightness_boost
+     * 0, the old line 2: open). The G0168 database is its own file (sha256 ffaa1ff2): it lacks the G0170 row 7
+     * (picmode 5 / 25 / 40 refused while the iris is not f/2.0), a rule on the picture mode that Lumen reads on no
+     * model; its other rows that differ (lumens_mode 91 / 92 / 210, the lens_mode links) drive the vendor's own light
+     * mode, no Lumen row.
      */
     RS30_SINGLE_IRIS(IRIS_ATHENA3, new int[]{5, 25, 40}, new FeatureId[]{FeatureId.LAMP, FeatureId.PICTURE_IRIS,
-            FeatureId.PICTURE_DYNAMIC_BLACK}, GmpfModel.RS30_ULTRA, GmpfModel.RS30_PRO, GmpfModel.RS30_PRO_MAX,
-            GmpfModel.RS30_ULTRA_G0114),
+            FeatureId.PICTURE_DYNAMIC_BLACK}, GmpfModel.byModel("G0170", "G0125", "G0124", "G0114", "G0168")),
     /**
      * MIRA 4K and 4K Pro (bollywood, bollywoodpro v1.3.1): the light level, the dynamic black and its level tuning
      * (image_dynamic_black_bit_enhancement, image_mode_vibrant_correct), no iris node, no Boost (support_brightness_boost 0).

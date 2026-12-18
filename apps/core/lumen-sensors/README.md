@@ -2,7 +2,7 @@
 
 The developer overlays of every Lumen projector (Z9X, Z9X HB, Play 6, X50 Ultra, Ultra Max, RS30 Ultra Max, TITAN),
 built once on the signal panel's overlay look (apps/core/lumen-signal: SignalPlace, SignalLook, PanelToggle). It
-replaces the old separate LumenSensors app (owner 2026-11-19: an overlay only, no launcher app).
+replaces the old separate LumenSensors app (2026-11-19: an overlay only, no launcher app).
 
 ## Sensor card
 
@@ -28,7 +28,7 @@ replaces the old separate LumenSensors app (owner 2026-11-19: an overlay only, n
 - The DMD temperature is the vendor's own: `getTemperatureFromSensor(n)` returns entry n of the sensor list the vendor
   builds from `tempCtrlCfg/tempCtrlCfg_PID/tempctrl_pid.json` (libxgimi `Msrv_Temperature_Control_Pid::GetTemperatureFromSensor`),
   and entry 2 is `"DMD"` on every MT9681 model and the Z9X HB (live X50 G0111 2026-11-30: 36 C, the red laser 35 C).
-  The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C): `~/lumen-build-tmp/signal-dlpc-1130/PROOF.md`.
+  The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C): the working notes.
 - Never IGmpf 194, IGmpf 275 or IGmpf2 252 (check_sensors.py). Fans are not read: the shared gmpf clients have no fan
   getter (Z9X 435 / 437 would be a new client method with its wire golden).
 

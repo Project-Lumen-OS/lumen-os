@@ -4,10 +4,10 @@ are credited without a moderator). Every stored stock dump of Lumen Installer ("
 listing and three small members, never unpacked to disk: the stock files must be there (getprop, build info, the
 stock settings app as a real APK, or for a firmware the Installer's catalog knows the summary line saying the app was
 left out, settings_app_ok), the model and version inside must be the ones the upload claimed, the build must
-be a stock XGIMI user build and the serial inside must be the serial of the upload (a dump of Lumen Installer carries
-the serial taken out: then that serial must be nowhere in it, serial_matches). The verdict goes to the Sparks API
-signed with the key both servers share: {"r": report, "m": G-code, "fw": version, "sh": serial hash as Lumen
-Installer makes it, "ok": 0|1, "why": what failed, "t": time}. The Sparks side decides the rest (a new pair, the
+be a stock XGIMI user build and the serial inside must be taken out (serial_scrubbed: the Installer removes it from
+every line before the dump leaves the unit). The verdict goes to the Sparks API signed with the key both servers
+share: {"r": report, "m": G-code, "fw": version, "sh": the upload's Sparks key (spark_hash: of the Installer's random
+report install id, never of the serial), "ok": 0|1, "why": what failed, "t": time}. The Sparks side decides the rest (a new pair, the
 limits) and credits a passing report at once; a failing or missing verdict leaves the report to the moderator.
 Nothing here can refuse or slow an upload: the check runs after the zip is stored, in its own thread.
 """
@@ -32,14 +32,27 @@ MAX_TEXT = 4 * 1024 * 1024       # getprop or build info larger than this is not
 MIN_APK = 1024 * 1024            # the stock settings app, slimmed, is 15 to 25 MB
 TRIES = (0, 60, 600)             # seconds before each try to deliver a verdict
 SCRUBBED = "<serial>"            # what Lumen Installer leaves in a dump where the serial was (lumen-report Scrubber)
-SCRUB_MIN = 3                    # the Scrubber leaves values shorter than this (Scrubber.addLiteral)
+# properties that hold a serial on some stock (ro.vendor.xgimi.sn); every one must be taken out of a dump
+SERIAL_KEY = re.compile(r"(^|\.)(sn|serial|serialno)$")
+# the serial line of the build info (Build.SERIAL)
+SERIAL_LINE = re.compile(r"^SERIAL[ \t]+(\S+)", re.M)
 # the summary line of a dump whose stock settings app was left out on purpose (Engine.dumpCollect, Installer 1.0.10+)
 KNOWN_RE = re.compile(r"^settings app: [a-z][a-z0-9_]*(\.[a-z0-9_]+)+ \(([0-9]{1,12}) bytes, not sent: the catalog knows "
                       r"this firmware\)$", re.M)
 
 
+def spark_hash(install, serial=""):
+    """The projector's key on the Sparks board as its Lumen Installer sends it (lumen-contrib ContribBody.idHash):
+    SHA-256 of "LUMEN-SPARK-V1|" + the random report install id of the Installer, never a value of the serial. An
+    Installer before that sent its serial (X-Lumen-Serial) and the old form of the hash: its dump keeps the old form,
+    so its own Sparks still match; the serial itself is only hashed here, never kept."""
+    if serial:
+        return serial_hash(serial)
+    return hashlib.sha256(("LUMEN-SPARK-V1|" + (install or "")).encode()).hexdigest() if install else ""
+
+
 def serial_hash(serial):
-    """The serial hash exactly as Lumen Installer sends it (lumen-contrib ContribBody.serialHash)."""
+    """The old form an Installer before lumen-privacy sent (sha256 of LUMEN-SERIAL-V1| + serial)."""
     return hashlib.sha256(("LUMEN-SERIAL-V1|" + serial.strip()).encode()).hexdigest()
 
 
@@ -52,23 +65,16 @@ def props(text):
     return out
 
 
-def serial_matches(p, serial, texts):
-    """True when the dump is of the projector the upload names (serial = its X-Lumen-Serial). A serial in getprop
-    (ro.serialno, ro.boot.serialno) must be that serial. Lumen Installer takes the serial out of every line of the dump
-    before it leaves the unit (StockDump.scrubber: lumen-report Scrubber.addLiteral(serial, "serial") puts SCRUBBED in
-    its place), so a dump of the Installer shows only SCRUBBED there: then the upload's serial must be in none of the
-    texts, since the Installer removed exactly that serial everywhere; a serial still there is not the one it removed.
-    A serial shorter than the Scrubber's SCRUB_MIN is never removed as a value, so it cannot be shown either way."""
-    s = (serial or "").strip()
-    unit = [v.strip() for v in (p.get("ro.serialno", ""), p.get("ro.boot.serialno", "")) if v.strip()]
-    if not unit:
+def serial_scrubbed(p, texts):
+    """True when the dump holds no serial in clear: Lumen Installer takes the serial out of every line before the dump
+    leaves the unit (StockDump.scrubber: lumen-report Scrubber puts SCRUBBED in its place), so ro.serialno and
+    ro.boot.serialno are absent or SCRUBBED. A dump with a serial in clear was not made by the Installer's rules."""
+    def clear(v):
+        v = v.strip()
+        return bool(v) and v != SCRUBBED and v.lower() != "unknown"
+    if any(clear(v) for k, v in p.items() if SERIAL_KEY.search(k)):
         return False
-    raw = [v for v in unit if v != SCRUBBED]
-    if any(v != s for v in raw):
-        return False
-    if len(raw) == len(unit):
-        return True
-    return len(s) >= SCRUB_MIN and not any(s in t for t in texts)
+    return not any(clear(m.group(1)) for t in texts[1:] for m in SERIAL_LINE.finditer(t))
 
 
 def _text(z, name):
@@ -106,9 +112,9 @@ def settings_app_ok(z, apks, names):
     return m is not None and int(m.group(2)) >= MIN_APK
 
 
-def check(zip_path, model, version, serial):
+def check(zip_path, model, version):
     """-> (fails list, G-code read from the dump or "", version read from the dump or ""). model and version are what
-    the upload claimed (lower case header form), serial the upload's X-Lumen-Serial."""
+    the upload claimed (lower case header form)."""
     fails = []
     try:
         z = zipfile.ZipFile(zip_path)
@@ -143,8 +149,8 @@ def check(zip_path, model, version, serial):
             fails.append("not a user build")
         if any(k.startswith("ro.lumen.") for k in p):
             fails.append("Lumen OS, not stock")
-        if not serial_matches(p, serial, (gp_text, build)):
-            fails.append("serial differs")
+        if not serial_scrubbed(p, (gp_text, build)):
+            fails.append("serial not removed")
         device = [l.split(" ", 1)[1].strip() for l in build.splitlines() if l.startswith("DEVICE ")]
         if device != [p.get("ro.product.device", "")]:
             fails.append("build info differs")
@@ -155,17 +161,18 @@ def check(zip_path, model, version, serial):
     return fails, g if GCODE_RE.match(g) else "", inc.lower() if FW_RE.match(inc.lower()) else ""
 
 
-def verdict(code, zip_path, model, version, serial, now):
-    """The signed body for the Sparks API, or None when it could name no projector (no serial, no model)."""
-    if not serial:
+def verdict(code, zip_path, model, version, sh, now):
+    """The signed body for the Sparks API, or None when it could name no projector (no Sparks key, no model). sh: the
+    upload's key on the board (spark_hash)."""
+    if not sh:
         return None
-    fails, g, fw = check(zip_path, model, version, serial)
+    fails, g, fw = check(zip_path, model, version)
     g = g or model.upper()
     fw = fw or version.lower()
     if not GCODE_RE.match(g) or not FW_RE.match(fw):
         return None
     why = "; ".join(fails)[:200]
-    return json.dumps({"r": code, "m": g, "fw": fw, "sh": serial_hash(serial), "ok": int(not fails), "why": why,
+    return json.dumps({"r": code, "m": g, "fw": fw, "sh": sh, "ok": int(not fails), "why": why,
                        "t": int(now)}, sort_keys=True).encode()
 
 
@@ -205,11 +212,12 @@ class Sender:
         self.log("report check not delivered")
         return False
 
-    def send(self, code, zip_path, model, version, serial, now):
-        """Called by lumen_reports for every stored dump: checks and delivers in a thread of its own."""
+    def send(self, code, zip_path, model, version, sh, now):
+        """Called by lumen_reports for every stored dump (sh: its Sparks key, spark_hash): checks and delivers in a
+        thread of its own."""
         def run():
             try:
-                body = verdict(code, zip_path, model, version, serial, now)
+                body = verdict(code, zip_path, model, version, sh, now)
                 if body is not None:
                     self.deliver(body)
             except Exception as e:  # noqa: BLE001  a check never breaks the report server

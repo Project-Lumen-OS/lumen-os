@@ -94,7 +94,7 @@ public class MenuBuildActivity extends Activity {
                 checkShown(sec);
             }));
         }
-        // owner option B 2026-11-26: rows other modules add to General (the screensaver of the Z9X and the HB) stand
+        // option B 2026-11-26: rows other modules add to General (the screensaver of the Z9X and the HB) stand
         // right after Display and menu (before Remote and voice) and above Help, before and after the build
         if (spec.sections.containsKey(MenuSpec.GENERAL)) steps.add(() -> step("general: module rows above Help", () -> {
             menu.show(MenuSpec.GENERAL);

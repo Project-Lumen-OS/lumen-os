@@ -42,7 +42,8 @@
       ht: 'Home theater controllers', htIntro: 'Pair once above with the name of the controller and copy its token. Every button is then one POST with no body (the commands of this projector: /v1/capabilities, field commands). Replace YOUR_TOKEN with the token.',
       htHtwr: 'HTWebRemote: Configure Devices, a device of type httppost', htHtwrBtn: 'A button of that device (Remote Editor): Cmd is the path, Param stays empty',
       htHa: 'Home Assistant, configuration.yaml (rest_command, then call the action rest_command.projector_focus_far)',
-      htCurl: 'curl', htLink: 'A controller that cannot send a header: pair with the link box ticked, then the token goes into the address'
+      htCurl: 'curl', htLink: 'A controller that cannot send a header: pair with the link box ticked, then the token goes into the address',
+      htHaInt: 'Home Assistant, the integration Lumen OS (HACS custom repository): it finds the projector and asks for the code on the screen'
     },
     ru: {
       connect: 'Подключение', address: 'Адрес проектора', check: 'Проверить', checking: 'Проверяю...',
@@ -68,7 +69,8 @@
       ht: 'Контроллеры домашнего кинотеатра', htIntro: 'Один раз пройдите сопряжение выше с именем контроллера и скопируйте его токен. Дальше каждая кнопка это один POST без тела (команды этого проектора: /v1/capabilities, поле commands). Вместо YOUR_TOKEN подставьте токен.',
       htHtwr: 'HTWebRemote: Configure Devices, устройство типа httppost', htHtwrBtn: 'Кнопка этого устройства (Remote Editor): в Cmd путь, Param пустой',
       htHa: 'Home Assistant, configuration.yaml (rest_command, затем действие rest_command.projector_focus_far)',
-      htCurl: 'curl', htLink: 'Контроллер без заголовков: сопряжение с отмеченным токеном для ссылки, затем токен идёт в адрес'
+      htCurl: 'curl', htLink: 'Контроллер без заголовков: сопряжение с отмеченным токеном для ссылки, затем токен идёт в адрес',
+      htHaInt: 'Home Assistant, интеграция Lumen OS (свой репозиторий в HACS): она сама находит проектор и спрашивает код с экрана'
     }
   }[LANG];
 
@@ -250,6 +252,8 @@
     ex(T.htHtwr, 'Device type: httppost\nIP: ' + at + '\nSpecial data: bearer:YOUR_TOKEN');
     ex(T.htHtwrBtn, 'Cmd: /v1/focus/far?steps=2\nCmd: /v1/lens/zoom/bigger\nCmd: /v1/lens/memory/3/recall\n' +
       'Cmd: /v1/picture/mode/next\nCmd: /v1/input/hdmi1\nCmd: /v1/power/standby');
+    ex(T.htHaInt, 'HACS: Custom repositories: https://github.com/Project-Lumen-OS/lumen-homeassistant (Integration)\n' +
+      'Settings: Devices and services: Add integration: Lumen OS');
     ex(T.htHa, 'rest_command:\n  projector_focus_far:\n    url: "' + at + '/v1/focus/far?steps=2"\n    method: post\n' +
       '    headers:\n      Authorization: "Bearer YOUR_TOKEN"\n  projector_lens_memory:\n    url: "' + at +
       '/v1/lens/memory/{{ slot }}/recall"\n    method: post\n    headers:\n      Authorization: "Bearer YOUR_TOKEN"');

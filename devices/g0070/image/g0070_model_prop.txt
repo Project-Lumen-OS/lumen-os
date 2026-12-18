@@ -1,0 +1,26 @@
+# The model properties the stock XGIMI T10 system loads at every boot: the stock /system/bin/init (XGIMI build)
+# reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop, LineageOS init does not. The recipe
+# (vendors/xgimi/lines/rs20/image/steps.tsv) appends these lines to the image's product build.prop.
+# Rule (build-logic/image/props.py model_rule): every line of the stock G0070 file except the identity keys, persist.sys.* and
+# the first-start language keys. Stock file: vendor/etc/xgimimodelname/G0070/build.prop of V1.6.3 (official FULL OTA),
+# sha256 f66d11b2f3997c0e5239b81079eb261ca7849b6bc7466d99249a0c98e89f654c (props.py model checks it on the build host).
+ro.xgimi.product.name=Product_xwgnjy
+persist.vendor.xgimi.hd_server=2
+ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr
+persist.xgimi.wifidongle.check=enable
+vendor.xgimi.softap.sta.coexist=true
+vendor.xgimi.disable.subwoofer=1
+persist.xgimi.disable.usbwlspk_capture=1
+ro.xgimi.line.cast=0
+xgimi.image4k.support=1
+tv.series.model=Product_xwgnjy
+persist.xgimi.gmui.font.bold=Medium
+vendor.mstar.hwc.framebuffer.format=1
+persist.xgimi.external.usb_bus=/dev/bus/usb/002:/dev/bus/usb/003
+persist.vendor.xgimi.animation.style=black
+persist.xgimi.bootanimation.style=black
+persist.xgimi.vendor.bootwizard.theme=black
+ro.xgimi.default.aipq=film
+log.tag.ANNPreparedModelBase=S
+log.tag.ANNExecutor=S
+ro.product.unique=XGIMI+MT9681+M-UHD003F0003001F0017000100010037+xwgnjy+ProjectorUHD_3

@@ -24,7 +24,8 @@ Rules:
   restore   catalog.conf restore_file is the stock update_bin; every restore_files row is a vendor_firmware version of
             that file in the firmware folder; restore_stock maps each vendor_firmware to itself
   remotes   every vendor remote of the firmware has a vendors/xgimi/remotes/remotes.tsv row listing the code
-  scope     'trial': no updates, no channel, no installer.conf (nothing can install it)
+  scope     'trial': no updates, no channel, no installer.conf (nothing can install it); 'install': updates through
+            update_engine, its own channels, an installer.conf with status supported
   blocked   a table whose absent call the app names directly (derive.py '# blocked') has no image recipe (build.conf)
 Exit 0 green, 1 red (one FAIL line per finding).
 """
@@ -181,6 +182,11 @@ for c, d in sorted(devices.load_all(G).items()):
         ok("%s: trial only: no updates, no channel, no installer.conf" % c,
            dev.get("ota_engine") == "none" and dev.get("channel") == "none"
            and not layered.exists(os.path.join(G, "devices", c, "installer.conf")))
+    if fact.get("scope") == "install":
+        inst = conf(os.path.join(G, "devices", c, "installer.conf")) or {}
+        ok("%s: install: updates, its own channels, an installer.conf with status supported" % c,
+           dev.get("ota_engine") == "update_engine" and dev.get("channel") not in (None, "none")
+           and inst.get("status") == "supported")
 ok("stock facts read for %d models" % models, models > 0)
 print("stock_facts: %d failed" % len(bad))
 sys.exit(1 if bad else 0)

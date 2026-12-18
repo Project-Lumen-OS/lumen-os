@@ -108,9 +108,9 @@ final class X50NonGameClose {
         }
     }
 
-    /** The model's stock menu has the game mode row (X50Features, the family table). */
+    /** The model's stock menu has the game mode row (Mt9681Features, the family table). */
     static boolean offered() {
-        if (sOffered == null) sOffered = X50Features.featuresOf(App.bootModel()).contains(FeatureId.GAME_MODE);
+        if (sOffered == null) sOffered = Mt9681Features.featuresOf(App.bootModel()).contains(FeatureId.GAME_MODE);
         return sOffered;
     }
 }

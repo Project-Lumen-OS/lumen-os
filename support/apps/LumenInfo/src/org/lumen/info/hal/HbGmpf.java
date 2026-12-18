@@ -17,7 +17,7 @@ import org.lumen.info.core.HalStructs;
  * the stable AIDL services "xgimi.hardware.gmpf.I<Name>/default", laid out as the stock Java proxies do
  * (writeInterfaceToken + arguments -> transact -> readException + value), the same wire as LumenProjector's
  * AidlCaller. Allow list: only the members of {@link Call} can be sent; every one is a row of core.Hb.PLAN, which
- * the host test checks against devices/goat_elegant/research/allowed.tsv, aidl_codes.tsv and banned.tsv.
+ * the host test checks against the design notes, aidl_codes.tsv and banned.tsv.
  * All are getters. The getters added on
  * 2026-11-01 are rows of research/allowed_lumeninfo.tsv; arguments are limited to HDMI ports 1 / 2, the
  * HDMI ARC device id and the DISPLAY 103 ranges.

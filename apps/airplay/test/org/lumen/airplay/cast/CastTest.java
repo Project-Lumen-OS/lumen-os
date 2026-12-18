@@ -48,6 +48,15 @@ public final class CastTest {
         ok("miracast off by code", CastRules.miracast(true, true, true, "OFF", false) == CardState.OFF);
         ok("miracast unsupported", CastRules.miracast(true, true, true, "UNSUPPORTED", false) == CardState.ABSENT);
         ok("miracast no wifi", CastRules.miracast(true, true, true, "NO_WIFI", false) == CardState.NO_WIFI);
+        // Wi-Fi for screen mirroring on a cable (TITAN Noir Pro user, beta24: Starting until he turned Wi-Fi on)
+        ok("wifi: on a cable with Wi-Fi off the open screen turns it on",
+                CastRules.wifiForMirroring(CardState.NO_WIFI, false, false));
+        ok("wifi: a receiver still starting gets it too", CastRules.wifiForMirroring(CardState.STARTING, false, false));
+        ok("wifi: a receiver that did not answer gets it too", CastRules.wifiForMirroring(CardState.ERROR, false, false));
+        ok("wifi: already on, nothing to do", !CastRules.wifiForMirroring(CardState.STARTING, true, false));
+        ok("wifi: once per opening, the user may turn it off again", !CastRules.wifiForMirroring(CardState.NO_WIFI, false, true));
+        ok("wifi: screen mirroring switched off, Wi-Fi stays off", !CastRules.wifiForMirroring(CardState.OFF, false, false));
+        ok("wifi: no receiver on this unit, Wi-Fi stays off", !CastRules.wifiForMirroring(CardState.ABSENT, false, false));
         ok("miracast starting", CastRules.miracast(true, true, true, "STARTING", false) == CardState.STARTING);
         ok("miracast ready", CastRules.miracast(true, true, true, "READY", false) == CardState.READY);
         ok("miracast unknown code", CastRules.miracast(true, true, true, "WHAT", false) == CardState.ERROR);
@@ -57,7 +66,7 @@ public final class CastTest {
         ok("dlna app disabled", CastRules.dlna(true, false, true, true) == CardState.OFF);
         ok("dlna switched off in Lumen Play", CastRules.dlna(true, true, true, false) == CardState.OFF);
         ok("dlna without a network", CastRules.dlna(true, true, false, true) == CardState.NO_WIFI);
-        // the renderer's answer on this unit (kino-player dlna/HttpServer + Descriptions)
+        // the renderer's answer on this unit (Lumen Play's DLNA HTTP server and descriptions)
         String desc = "HTTP/1.1 200 OK\r\nServer: Android/14 UPnP/1.0 LumenPlay/2.0\r\nConnection: close\r\n\r\n"
                 + "<root><device><deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>"
                 + "<friendlyName>Lumen Play on Tom &amp; Ann's</friendlyName></device></root>";

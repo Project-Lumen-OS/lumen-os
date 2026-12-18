@@ -94,7 +94,7 @@ final class CecJournal {
     /**
      * HdmiCecConfig's debug lines of every setting read ("Getting CEC setting value 'x'." and "Reading 'x' shared
      * preference.", two per read, every 5 s on a Lumen unit) and the store line of a write: no CEC message, and in
-     * LR-9MEQZP they were most of the journal. The change itself ("Updating CEC setting 'x' to 'v'.") stays.
+     * a user report they were most of the journal. The change itself ("Updating CEC setting 'x' to 'v'.") stays.
      */
     static boolean noise(String text) {
         return text.startsWith("Getting CEC setting value ") || (text.startsWith("Reading '") && text.endsWith(" shared preference."))

@@ -3,27 +3,32 @@
 """Lumen OS usage statistics: the server end of the projector's daily ping (apps/core/lumen-stats, the one client of
 every model: the updater on the Z9X and the HB, the projector app on the Play 6, the X50 and the RS30).
 
-    POST /lumen/v1/ping    {"v":3,"id":"<uuid>","serial":..,"model":..,"xgimi_model":..,"version":..,
+    POST /lumen/v1/ping    {"v":4,"id":"<uuid>","unit":"<4 hex>","model":..,"xgimi_model":..,"version":..,
                            "version_code":..,"build":..,"channel":..,"trial":true|false,"prev_version":..,
-                           "prev_version_code":..,"method":..}  (v 1 and v 2 bodies are still taken) -> 204
+                           "prev_version_code":..,"method":..,"event":""|"live_prepare"|"live_install"} -> 204
+                           (v 1 to 3 bodies of older clients are still taken: their "serial" becomes the unit here,
+                           at once, and is never stored; docs/privacy/UNIT_ID.md)
     GET  /lumen/v1/stats   -> JSON aggregates (see Store.stats)
     POST /lumen/v1/report  a problem report zip -> 201 {"code": ...} (lumen_reports.py, stored in the state directory)
     POST /lumen/v1/report/part  the same zip in parts that pass the Russian choke on Cloudflare (lumen_reports.py);
                            a stored dump (kind dump, Lumen Installer's stock system info) is counted in the dumps
-                           table: one row per dump, the projector by the HMAC of its serial, kept DUMP_KEEP_DAYS
+                           table: one row per dump, the projector by the HMAC of its model and unit, kept DUMP_KEEP_DAYS
+    POST /lumen/v1/hdmi    an HDMI report (CEC tools and EDID info: "Send EDID and CEC logs for analysis"), gzip JSON
+                           -> 201 {"code": "LH-...", "token": ...} (lumen_hdmi.py, its own store in the state directory)
 
-Stored per install and UTC day: HMAC of the install id, HMAC of the serial (server secret; SERIAL_RAW keeps the
-serial itself), model (the Lumen codename of the device registry, from the model and the XGIMI model the client
-reports), XGIMI model, version, version code, build, channel (beta for a pre-release version, else stable, whatever
+Stored per install and UTC day: HMAC of the install id, HMAC of the XGIMI model and the unit (server secret; the
+unit is 16 bits of scrypt of the serial, made on the projector: lumen-privacy UnitId, unit_of here), model (the Lumen
+codename of the device registry, from the model and the XGIMI model the client reports), XGIMI model, version, version code, build, channel (beta for a pre-release version, else stable, whatever
 the client's beta switch says), kind (trial = a DSU trial run on the stock system, installed, or "" from clients
-before v 3) and country. Every count is of projectors (a serial; an install without one by its install id), never
-of install ids: a reset, a reinstall and every trial run make a new install id on the same projector. The country comes
+before v 3) and country. Every count is of projectors (model and unit; an install without a unit by its install
+id), never of install ids: a reset, a reinstall and every trial run make a new install id on the same projector. The country comes
 from the client address through an offline GeoIP database (DB-IP Lite Country, CC BY 4.0, "IP Geolocation by
 DB-IP", https://db-ip.com); no city is derived and the address itself is never stored, the rate limit per address
 lives in memory only and nginx logs nothing for /lumen/v1/. A version change reported by the client (prev_version_code) is also kept as
 an update event (from, to, method). Python 3 standard library, plus python3-maxminddb for the GeoIP lookup
 (without it the country stays empty). Runs on 127.0.0.1 behind nginx.
-Usage: lumen_stats.py [--db PATH] [--salt PATH] [--geoip PATH] [--port N] [--reports DIR]
+Usage: lumen_stats.py [--db PATH] [--salt PATH] [--geoip PATH] [--port N] [--reports DIR] [--hdmi DIR]
+                      [--hdmi-socket PATH]
 """
 import argparse
 import datetime
@@ -44,6 +49,11 @@ import lumen_reports  # noqa: E402
 import report_check  # noqa: E402
 
 try:
+    import lumen_hdmi  # noqa: E402
+except ImportError:      # an install whose deploy does not copy lumen_hdmi.py yet: no HDMI reports (404), the rest runs
+    lumen_hdmi = None
+
+try:
     import maxminddb
 except ImportError:      # the host test runs without it
     maxminddb = None
@@ -52,7 +62,9 @@ MAX_BODY = 2048
 RATE_MAX, RATE_WINDOW = 20, 3600          # pings per client address per hour
 KEEP_DAYS = 400                            # rows older than this are deleted
 STATS_CACHE_S = 60
-SERIAL_RAW = False                         # True stores the serial itself instead of its keyed hash
+# the unit of a projector (apps/core/lumen-privacy UnitId): lumen_reports.unit_of, the one copy of the server
+unit_of = lumen_reports.unit_of
+EVENTS = ("", "live_prepare", "live_install")
 # images without ro.lumen.device send ro.product.vendor.device (the Z9X up to 1.0.8)
 MODEL_ALIASES = {"mt5877": "horse_popular", "play6": "dragon_healthy"}
 # the device registry (devices/<codename>/device.conf: family = ro.product.device, models = ro.boot.xgimi.modelname,
@@ -69,6 +81,9 @@ FAMILIES = {
     },
     "g0067": {
         "G0067": "g0067"
+    },
+    "g0070": {
+        "G0070": "g0070"
     },
     "g0077": {
         "G0077": "g0077"
@@ -91,9 +106,13 @@ FAMILIES = {
     "g0089": {
         "G0089": "g0089"
     },
+    "g0092": {
+        "G0092": "g0092"
+    },
     "goat_elegant": {
         "G0118": "goat_elegant",
         "G0130": "goat_elegant",
+        "G0147": "g0147",
         "G0148": "goat_elegant"
     },
     "horse_popular": {
@@ -107,7 +126,9 @@ FAMILIES = {
         "G0115": "g0115",
         "G0124": "g0124",
         "G0125": "g0125",
+        "G0153": "g0153",
         "G0155": "g0155",
+        "G0168": "g0168",
         "G0169": "g0169",
         "G0170": "g0170",
         "G0171": "g0171",
@@ -123,6 +144,7 @@ NAMES = {
     "dragon_healthy": "XGIMI Play 6",
     "g0063": "XGIMI RS 20 Plus",
     "g0067": "XGIMI RS 20 Ultra",
+    "g0070": "XGIMI T10",
     "g0077": "XGIMI RS 20 Pro Master",
     "g0078": "XGIMI RS 20 Ultra Master",
     "g0079": "XGIMI RS 20 Plus Highlight",
@@ -130,6 +152,7 @@ NAMES = {
     "g0087": "XGIMI RS 20",
     "g0088": "XGIMI RS 20 Pro",
     "g0089": "XGIMI RS 20 Pro Max Highlight",
+    "g0092": "Dangbei D7X Pro",
     "g0100": "XGIMI X50 Ultra Max",
     "g0104": "XGIMI AURA 3 Max",
     "g0109": "XGIMI MIRA 4K",
@@ -139,7 +162,10 @@ NAMES = {
     "g0115": "XGIMI RS30 Ultra Max",
     "g0124": "XGIMI RS30 Pro Max",
     "g0125": "XGIMI RS30 Pro",
+    "g0147": "XGIMI Z6X Pro Flagship",
+    "g0153": "Dangbei S9 Ultra Max",
     "g0155": "XGIMI RS30 Ultra Max Flagship",
+    "g0168": "XGIMI RS30 Pro Highlight",
     "g0169": "XGIMI RS30 Ultra Flagship",
     "g0170": "XGIMI RS30 Ultra Highlight",
     "g0171": "XGIMI RS30 Pro Flagship",
@@ -155,6 +181,7 @@ LABELS = {
     "g0058": "XGIMI Play 6 (G0058)",
     "g0063": "XGIMI RS 20 Plus (G0063)",
     "g0067": "XGIMI RS 20 Ultra (G0067)",
+    "g0070": "XGIMI T10 (G0070)",
     "g0077": "XGIMI RS 20 Pro Master (G0077)",
     "g0078": "XGIMI RS 20 Ultra Master (G0078)",
     "g0079": "XGIMI RS 20 Plus Highlight (G0079)",
@@ -163,6 +190,7 @@ LABELS = {
     "g0087": "XGIMI RS 20 (G0087)",
     "g0088": "XGIMI RS 20 Pro (G0088)",
     "g0089": "XGIMI RS 20 Pro Max Highlight (G0089)",
+    "g0092": "Dangbei D7X Pro (G0092)",
     "g0100": "XGIMI X50 Ultra Max (G0100)",
     "g0104": "XGIMI AURA 3 Max (G0104)",
     "g0109": "XGIMI MIRA 4K (G0109)",
@@ -174,8 +202,11 @@ LABELS = {
     "g0124": "XGIMI RS30 Pro Max (G0124)",
     "g0125": "XGIMI RS30 Pro (G0125)",
     "g0130": "XGIMI Z9X HB (G0130)",
+    "g0147": "XGIMI Z6X Pro Flagship (G0147)",
     "g0148": "XGIMI Z9X HB (G0148)",
+    "g0153": "Dangbei S9 Ultra Max (G0153)",
     "g0155": "XGIMI RS30 Ultra Max Flagship (G0155)",
+    "g0168": "XGIMI RS30 Pro Highlight (G0168)",
     "g0169": "XGIMI RS30 Ultra Flagship (G0169)",
     "g0170": "XGIMI RS30 Ultra Highlight (G0170)",
     "g0171": "XGIMI RS30 Pro Flagship (G0171)",
@@ -190,7 +221,7 @@ LABELS = {
 CODENAMES = {c for m in FAMILIES.values() for c in m.values()}
 PRERELEASE_RE = re.compile(r"-(beta|rc)[0-9]*$")
 KINDS = ("", "trial", "installed")
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 DUMP_KEEP_DAYS = 730
 METHODS = ("", "first", "ota_full", "ota_delta", "ota", "usb", "installer")
 
@@ -218,6 +249,9 @@ CREATE TABLE IF NOT EXISTS updates2 (day TEXT NOT NULL, id_hash TEXT NOT NULL, s
   to_code INTEGER NOT NULL, method TEXT NOT NULL, PRIMARY KEY (id_hash, from_code, to_code));
 CREATE TABLE IF NOT EXISTS dumps (day TEXT NOT NULL, code TEXT NOT NULL PRIMARY KEY, serial_hash TEXT NOT NULL,
   model TEXT NOT NULL, version TEXT NOT NULL, bytes INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, id_hash TEXT NOT NULL, serial_hash TEXT NOT NULL,
+  model TEXT NOT NULL, xgimi_model TEXT NOT NULL, version TEXT NOT NULL, event TEXT NOT NULL, country TEXT NOT NULL,
+  PRIMARY KEY (day, id_hash, event));
 DROP TABLE IF EXISTS pings;
 DROP TABLE IF EXISTS updates;
 """
@@ -266,14 +300,25 @@ def _int(obj, key, default=0):
 
 
 def validate(obj):
-    """The ping as a dict of checked fields, or raise ValueError."""
-    if not isinstance(obj, dict) or obj.get("v") not in (1, 2, 3):
+    """The ping as a dict of checked fields, or raise ValueError. A serial of a client before v 4 becomes its unit
+    here and is dropped: no serial is kept anywhere, not even in memory after this call."""
+    if not isinstance(obj, dict) or obj.get("v") not in (1, 2, 3, 4):
         raise ValueError("v")
     p = {"id": _str(obj, "id", UUID_RE, None)}
     model = obj.get("model")
     if not isinstance(model, str):
         raise ValueError("model")
-    p["serial"] = _str(obj, "serial", SERIAL_RE)
+    if obj.get("v") == 4:
+        if "serial" in obj:
+            raise ValueError("serial")
+        p["unit"] = _str(obj, "unit", re.compile(r"^([0-9a-f]{4})?$"))
+        if obj.get("event", "") not in EVENTS:
+            raise ValueError("event")
+        p["event"] = obj.get("event", "")
+    else:
+        old = _str(obj, "serial", SERIAL_RE)
+        p["unit"], p["event"] = unit_of(old), ""
+        p["old_serial_hash"] = old          # turned into the old keyed hash by Store.add, then dropped
     p["xgimi_model"] = _str(obj, "xgimi_model", XMODEL_RE)
     model = codename(model, p["xgimi_model"])
     p["model"] = model if MODEL_RE.match(model) else "other"
@@ -365,7 +410,9 @@ class Store:
     def _migrate(self):
         """Schema 3 (2026-11-13): the kind column, and the rows of older clients corrected in place: channel from
         the version (they sent the beta switch), model as the registry codename (no row count changes). Schema 4
-        (2026-11-17): the dumps table (created by SCHEMA, nothing to move)."""
+        (2026-11-17): the dumps table (created by SCHEMA, nothing to move). Schema 5 (2026-12-16): the events table of the
+        two pings of Lumen OS Live (created by SCHEMA, nothing to move); the rows keyed by the old serial hash move to
+        the key of model and unit one projector at a time, at its next ping of an old client (Store.relink)."""
         if self.db.execute("PRAGMA user_version").fetchone()[0] >= SCHEMA_VERSION:
             return
         before = [self.db.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0] for t in ("pings2", "updates2")]
@@ -392,11 +439,36 @@ class Store:
             return ""
         return hmac.new(self.salt, (kind + ":" + value).encode(), hashlib.sha256).hexdigest()[:32]
 
+    def unit_hash(self, xgimi_model, unit):
+        """The stored key of a projector: HMAC of its XGIMI model and unit (every count is by model and unit)."""
+        return self.h("unit", (xgimi_model or "").upper() + ":" + unit) if unit else ""
+
+    def relink(self, old_serial, new_hash):
+        """A client before v 4 sent its serial: the rows of that projector under the old keyed hash of the serial move
+        to the new key (model + unit), so one projector stays one across the switch. The serial is only hashed here."""
+        old = self.h("serial", old_serial)
+        if not old or not new_hash:
+            return
+        for t in ("pings2", "updates2", "dumps", "events"):
+            self.db.execute("UPDATE OR REPLACE %s SET serial_hash = ? WHERE serial_hash = ?" % t, (new_hash, old))
+
     def add(self, p, country="", now=None):
         d = today(now).isoformat()
         ih = self.h("id", p["id"])
-        sh = p["serial"] if SERIAL_RAW else self.h("serial", p["serial"])
+        sh = self.unit_hash(p["xgimi_model"], p["unit"])
         with self.lock:
+            if p.get("old_serial_hash"):
+                self.relink(p.pop("old_serial_hash"), sh)
+            if p["event"]:
+                # a ping of the Lumen OS Live flow (the XGIMI side before Lumen OS Live starts, or Lumen OS Live when
+                # the permanent install is ready): counted apart, never as a projector running Lumen OS
+                self.db.execute("INSERT OR IGNORE INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                                (d, ih, sh, p["model"], p["xgimi_model"], p["version"], p["event"], country))
+                old = (today(now) - datetime.timedelta(days=KEEP_DAYS)).isoformat()
+                self.db.execute("DELETE FROM events WHERE day < ?", (old,))
+                self.db.commit()
+                self.cache = (0.0, b"")
+                return
             self.db.execute("INSERT OR REPLACE INTO pings2 (day, id_hash, serial_hash, model, xgimi_model, version, "
                             "version_code, build, channel, country, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                             (d, ih, sh, p["model"], p["xgimi_model"], p["version"], p["version_code"],
@@ -413,11 +485,12 @@ class Store:
             self.db.commit()
             self.cache = (0.0, b"")
 
-    def add_dump(self, meta, serial, now=None):
-        """A dump stored by lumen_reports (Reports.on_dump): its code, the projector by the serial HMAC (the ping's,
-        so a dump and a later Lumen install of one projector are one unit), the XGIMI model code and stock version."""
+    def add_dump(self, meta, unit, now=None):
+        """A dump stored by lumen_reports (Reports.on_dump): its code, the projector by the keyed hash of its XGIMI
+        model and unit (the ping's, so a dump and a later Lumen install of one projector are one unit), the XGIMI model
+        code and stock version."""
         d = today(now).isoformat()
-        sh = serial if SERIAL_RAW else self.h("serial", serial)
+        sh = self.unit_hash(meta["model"], unit)
         with self.lock:
             self.db.execute("INSERT OR IGNORE INTO dumps (day, code, serial_hash, model, version, bytes) VALUES (?, ?, ?, ?, ?, ?)",
                             (d, meta["code"], sh, meta["model"], meta["version"], int(meta.get("bytes") or 0)))
@@ -482,6 +555,10 @@ class Store:
             out["reinstalled"] = self.db.execute(
                 "SELECT COUNT(*) FROM (SELECT serial_hash FROM pings2 WHERE day >= ? AND serial_hash != '' "
                 "GROUP BY serial_hash HAVING COUNT(DISTINCT id_hash) > 1)", (since,)).fetchone()[0]
+            # the Lumen OS Live flow: projectors that started Lumen OS Live from the XGIMI side, and that got the
+            # permanent install ready in it, by day (each projector once a day)
+            out["live_daily"] = self._rows("SELECT day, event, COUNT(DISTINCT " + DEVICE + ") FROM events WHERE day >= ? "
+                                           "GROUP BY 1, 2 ORDER BY 1, 2", (since,), ("day", "event", "units"))
             # dumps of Lumen Installer (stock system info): each projector once, by model code and stock version
             dev = "COALESCE(NULLIF(serial_hash, ''), code)"
             tot = self.db.execute("SELECT COUNT(DISTINCT " + dev + "), COUNT(*), COALESCE(SUM(bytes), 0) FROM dumps").fetchone()
@@ -527,7 +604,7 @@ class RateLimit:
             return True
 
 
-def make_handler(store, limit, geo, reports=None):
+def make_handler(store, limit, geo, reports=None, hdmi=None):
     class H(BaseHTTPRequestHandler):
         server_version = "lumen-stats"
         sys_version = ""
@@ -562,7 +639,9 @@ def make_handler(store, limit, geo, reports=None):
 
         def do_POST(self):
             if self.path in ("/lumen/v1/report", "/lumen/v1/report/part") and reports is not None:
-                return self.report(self.path.endswith("/part"))
+                return self.report(reports.handle_part if self.path.endswith("/part") else reports.handle)
+            if self.path == "/lumen/v1/hdmi" and hdmi is not None:          # lumen_hdmi.py: an HDMI report
+                return self.report(hdmi.handle)
             if self.path != "/lumen/v1/ping":
                 return self.send(404)
             addr = self.client()
@@ -581,9 +660,9 @@ def make_handler(store, limit, geo, reports=None):
             store.add(p, geo.lookup(addr))
             self.send(204)
 
-        def report(self, part=False):
+        def report(self, handle):
             self.connection.settimeout(60)
-            code, body, extra = (reports.handle_part if part else reports.handle)(self.headers, self.rfile, self.client())
+            code, body, extra = handle(self.headers, self.rfile, self.client())
             data = json.dumps(body, separators=(",", ":")).encode() if body is not None else b""
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
@@ -617,6 +696,8 @@ def main():
     ap.add_argument("--geoip", default="/opt/lumen-stats/geo/dbip-country-lite.mmdb")
     ap.add_argument("--port", type=int, default=8095)
     ap.add_argument("--reports", default="", help="problem report store (default: <state>/reports)")
+    ap.add_argument("--hdmi", default="", help="HDMI report store (default: <state>/hdmi)")
+    ap.add_argument("--hdmi-socket", default="", help="the bot's local Unix socket for HDMI report status (default: none)")
     ap.add_argument("--check-key", default="", help="key shared with the Sparks API (default: <state>/spark-check.key; "
                     "absent: no dump checks are sent)")
     a = ap.parse_args()
@@ -626,7 +707,13 @@ def main():
     reports = lumen_reports.Reports(a.reports or os.path.join(state, "reports"), salt, on_dump=store.add_dump,
                                     on_check=checker.send if checker else None)
     reports.start_pruner()
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(store, RateLimit(), Geo(a.geoip), reports))
+    hdmi = None
+    if lumen_hdmi is not None:
+        hdmi = lumen_hdmi.HdmiReports(a.hdmi or os.path.join(state, "hdmi"), salt)
+        hdmi.start_pruner()
+        if a.hdmi_socket:
+            lumen_hdmi.serve_status(a.hdmi_socket, hdmi.store)
+    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(store, RateLimit(), Geo(a.geoip), reports, hdmi))
     srv.daemon_threads = True
     srv.serve_forever()
 

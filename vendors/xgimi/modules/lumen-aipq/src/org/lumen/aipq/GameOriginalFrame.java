@@ -6,7 +6,7 @@ package org.lumen.aipq;
  * the Original frame rate per picture key. Off (the default) = stock: game mode loads the vendor's game picture with its
  * own Original frame rate (off unless something wrote it there), and nothing is read or written here.
  *
- * <p>Stock (MT9681 libxgimi and xgimipq.db of v1.3.38, ~/lumen-build-tmp/ofgame-1202/RESULT.md): the Original frame
+ * <p>Stock (MT9681 libxgimi and xgimipq.db of v1.3.38, the working notes): the Original frame
  * rate is not a motion compensation of its own but the stored motion level 5 of the picture key on screen (window,
  * input, picture mode, video type; DispDispatchV4::isRealCinemaOn reads the key's memc == 5), which runs the
  * REAL_CINEMA output timing with the display's VRR (Msrv_Display_Control_V4::_SetRealCinemaMode): the output follows

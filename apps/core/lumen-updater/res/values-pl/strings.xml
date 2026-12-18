@@ -11,7 +11,9 @@
     <string name="row_auto">Automatyczne aktualizacje</string>
     <string name="auto_notify">Tylko powiadamiaj</string>
     <string name="auto_download">Pobieraj automatycznie</string>
+    <string name="auto_install">Instaluj automatycznie</string>
     <string name="auto_hint">Aktualizacje nigdy nie są instalowane bez Twojej zgody.</string>
+    <string name="auto_hint_install">Instaluje tylko, gdy projektor jest bezczynny, nigdy podczas filmu, muzyki ani źródła HDMI. Nowa wersja uruchomi się przy następnym restarcie.</string>
     <string name="row_beta">Aktualizacje beta</string>
     <string name="beta_on">Wł.</string>
     <string name="beta_hint">Wersje beta pojawiają się wcześniej, ale są mniej przetestowane. Po wyłączeniu obecna wersja zostaje, dopóki nie wyjdzie nowsza zwykła wersja.</string>
@@ -114,6 +116,7 @@
     <string name="ch_updates">Aktualizacje systemu</string>
     <string name="n_available_body">Otwórz, aby pobrać i zainstalować.</string>
     <string name="n_ready_title">Uruchom ponownie, aby dokończyć aktualizację</string>
+    <string name="n_auto_title">Automatyczna instalacja Lumen OS %1$s</string>
     <string name="blk_recovery">Ten projektor nie może jeszcze instalować aktualizacji przez Internet: brakuje jednorazowej konfiguracji. Zaktualizuj go z komputera za pomocą lumen-install.</string>
     <string name="blk_power">Podłącz zasilacz: aktualizacja potrwa kilka minut.</string>
     <string name="consent_title_recovery">Zainstalować aktualizację?</string>

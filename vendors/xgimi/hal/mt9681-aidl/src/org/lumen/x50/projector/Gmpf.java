@@ -208,7 +208,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.GET_LENS_DISP_MODE, null, Parcel::readInt);
     }
 
-    // ---------------------------------------------------------------- fftb-1207 the stock frame capture (CaptureHal)
+    // ---------------------------------------------------------------- an earlier change the stock frame capture (CaptureHal)
     @Override public int vssInit() throws RemoteException {
         return call(GmpfCall.VSS_INIT, null, Parcel::readInt);
     }
@@ -624,6 +624,18 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         int[] v = outputTiming();
         return new int[]{v[2], v[3]};
     }
+
+    /**
+     * DisplayManager 57 verticalFreq: the Hz the panel runs at now, 0 when the call says not ok (the signal panel's
+     * Panel timing line over the apps). The same call as {@link #userTiming}, read to the 7th field of the out
+     * parcelable: user_timing_idx, disp_width, disp_height, current timing index, its width and height, verticalFreq.
+     */
+    int panelTimingHz() throws RemoteException {
+        int[] t = outputTiming(TIMING_FIELDS);
+        return t[0] == 1 ? t[TIMING_FIELDS] : 0;
+    }
+
+    private static final int TIMING_FIELDS = 7;
 
     /** GmTvManager 204 getHdmiColorSpaceInfo(HDMI 1..3) (v1.3.38): the stock signal OSD colour space code. */
     int hdmiColorSpace(int port) throws RemoteException {
@@ -1744,9 +1756,18 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return new int[] {t[2], t[3]};
     }
 
-    /** the one 57 read: {boolean, user_timing_idx, disp_width, disp_height} */
+    /** the 57 read of {@link #userTiming} and {@link #dispSize}: {boolean, user_timing_idx, disp_width, disp_height} */
     private int[] outputTiming() throws RemoteException {
-        return call(GmpfCall.GET_OUTPUT_TIMING_INFO, null, p -> readInts(p, "getOutputTimingInfo", 3));
+        return outputTiming(3);
+    }
+
+    /**
+     * The one place that sends 57 (PictureHal and ThreeDHal share it through {@link #userTiming}; the signal panel's
+     * Panel timing line reads further, {@link #panelTimingHz}): {boolean, the first {@code ints} ints of the out parcelable}.
+     * A parcel shorter than {@code ints} fails that caller only, so the mutex read stays at 3.
+     */
+    private int[] outputTiming(int ints) throws RemoteException {
+        return call(GmpfCall.GET_OUTPUT_TIMING_INFO, null, p -> readInts(p, "getOutputTimingInfo", ints));
     }
 
     /**

@@ -4,13 +4,10 @@ package org.lumen.about;
 import android.content.Context;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.nio.file.Files;
 import java.security.GeneralSecurityException;
 import java.security.PublicKey;
@@ -25,7 +22,6 @@ public final class CatalogSource {
     static final String TAG = "LumenAbout";
     static final String CERT_ASSET = "lumen_about/index.x509.pem";
     private static final String DIR = "lumen_about", FILE = "catalog-v2.json", SIG = FILE + ".sig";
-    private static final int CONNECT_MS = 10_000, READ_MS = 15_000;
 
     private CatalogSource() {}
 
@@ -40,11 +36,13 @@ public final class CatalogSource {
         }
     }
 
-    /** a fresh copy from GitHub (kept when it is not older than the kept one), null when it cannot be read or verified */
+    /** a fresh copy from GitHub (kept when it is not older than the kept one), null when it cannot be read or verified
+     *  or when "No contact with Lumen servers" is on (lumen-privacy NoContact: no request at all) */
     public static RestoreCatalog fresh(Context c, RestoreCatalog kept) {
+        if (!org.lumen.privacy.NoContact.allows(c, RestoreCatalog.ADDRESS)) return null;
         try {
-            byte[] json = get(RestoreCatalog.ADDRESS, RestoreCatalog.MAX_BYTES);
-            byte[] sig = get(RestoreCatalog.ADDRESS + ".sig", RestoreCatalog.MAX_SIG);
+            byte[] json = get(c, RestoreCatalog.ADDRESS, RestoreCatalog.MAX_BYTES);
+            byte[] sig = get(c, RestoreCatalog.ADDRESS + ".sig", RestoreCatalog.MAX_SIG);
             RestoreCatalog got = RestoreCatalog.read(json, sig, key(c));
             if (!RestoreCatalog.replaces(got, kept)) return null;
             keep(c, json, sig);
@@ -80,25 +78,8 @@ public final class CatalogSource {
         if (!t.renameTo(f)) throw new IOException("rename " + t);
     }
 
-    private static byte[] get(String address, int max) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) URI.create(address).toURL().openConnection();
-        h.setConnectTimeout(CONNECT_MS);
-        h.setReadTimeout(READ_MS);
-        h.setInstanceFollowRedirects(true);
-        h.setRequestProperty("User-Agent", "lumen-about");
-        try {
-            if (h.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException(address + ": HTTP " + h.getResponseCode());
-            try (InputStream in = h.getInputStream()) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[16384];
-                for (int n; (n = in.read(buf)) > 0; ) {
-                    if (out.size() + n > max) throw new IOException(address + ": more than " + max + " bytes");
-                    out.write(buf, 0, n);
-                }
-                return out.toByteArray();
-            }
-        } finally {
-            h.disconnect();
-        }
+    /** the catalog and its signature: https only, and every address, a redirect's too, asked of the switch first */
+    private static byte[] get(Context c, String address, int max) throws IOException {
+        return CatalogHttp.get(address, max, u -> "https".equals(u.getProtocol()) && org.lumen.privacy.NoContact.allows(c, u.toString()));
     }
 }

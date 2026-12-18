@@ -13,7 +13,7 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
- * The picture values of every input (a TITAN owner on AVS, 2026-11-30: "copy calibration settings across all inputs
+ * The picture values of every input (a TITAN user on AVS, 2026-11-30: "copy calibration settings across all inputs
  * for the same picture mode"; rule 2.0: a user wish is an option, off = stock).
  *
  * <p>Stock keeps every picture value the user sets per input, picture mode and signal type: the vendor's user store
@@ -37,6 +37,14 @@ import java.util.function.Consumer;
  * before) and {@link #setSame} (Same settings on all inputs: a copy now, then every change of a copied value is
  * shared the same way). Plain Java on the main thread, the adapter answers there too. With no copy stored and the
  * switch off nothing reads or writes anything: stock.
+ *
+ * <p>A fourth, Copy into Game ({@link #copyToGame}, AVS TITAN 2026-12-15: the Filmmaker look in game mode): the
+ * vendor runs its low latency game processing only in its own game picture (libxgimi PQCfg game=1 of picture 4 only,
+ * libporting PlatformPicture::setPqMode m_bGameModeEnable), so another picture mode in game mode leaves it. The values
+ * of the mode on screen go into the game picture instead, for this signal type on every input, with the same setters
+ * as a press while that game picture is on screen (game mode on: the adapter names it {@link #GAME}). The rows that
+ * add frames of delay and the dynamic black (it dims the light source) are left out, the picture mode is never
+ * written, Undo copy gives every game picture back what it had.
  */
 public final class InputCopy {
 
@@ -108,6 +116,22 @@ public final class InputCopy {
             FeatureId.PICTURE_WB2_RESET, FeatureId.PICTURE_WB11_RESET, FeatureId.PICTURE_CC_RESET,
             FeatureId.PICTURE_DB_RESET));
 
+    /** The picture mode token of the vendor's game picture while the game mode runs (an adapter that names it there). */
+    public static final String GAME = "game";
+
+    /**
+     * The rows Copy into Game leaves out: the ones that add frames of delay (closed while the game mode runs,
+     * {@link PictureSettingsRule#GAME_LATENCY}) and the dynamic black, which dims the light source itself.
+     */
+    public static final Set<FeatureId> NOT_INTO_GAME;
+
+    static {
+        EnumSet<FeatureId> s = EnumSet.copyOf(PictureSettingsRule.GAME_LATENCY);
+        s.addAll(EnumSet.of(FeatureId.PICTURE_DB_SWITCH,
+                FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING));
+        NOT_INTO_GAME = Collections.unmodifiableSet(s);
+    }
+
     /** The text version of the store. */
     static final String VERSION = "inputs 1";
 
@@ -147,6 +171,11 @@ public final class InputCopy {
         return e != null && e.undo > 0;
     }
 
+    /** Copy into Game is offered: the mode and signal type on screen were read and the mode is not the game picture. */
+    public static boolean canGame(MenuState now) {
+        return key(now) != null && !GAME.equals(now.get(FeatureId.PICTURE_MODE));
+    }
+
     /** The key of a state: the picture mode token and the signal format, null when either was not read. */
     public static String key(MenuState st) {
         if (st == null) return null;
@@ -159,6 +188,13 @@ public final class InputCopy {
 
     /** Copy to all inputs: this input's values of the mode and signal type on screen go to every other input. */
     public void copy(Consumer<Done> done) { serial(() -> doCopy(false, done)); }
+
+    /**
+     * Copy into Game: the values of the mode and signal type on screen, without {@link #NOT_INTO_GAME}, become the game
+     * picture's for this signal type on every input; each game picture takes them the next time it is on screen
+     * ({@link #check}), Undo copy there gives it back what it had. Nothing is written now.
+     */
+    public void copyToGame(Consumer<Done> done) { serial(() -> doGame(done)); }
 
     /** Undo the last copy of the mode and signal type on screen; Same settings on all inputs goes off with it. */
     public void undo(Consumer<Done> done) { serial(() -> doUndo(done)); }
@@ -251,6 +287,28 @@ public final class InputCopy {
                 e.undo = e.ver;
                 stored().entries.put(h.key, e);
                 if (turnOn) stored().same = true;
+                save();
+                end(done, Outcome.DONE, h, null, vals.size());
+            });
+        });
+    }
+
+    private void doGame(Consumer<Done> done) {
+        readHere(h -> {
+            if (h == null) { end(done, Outcome.FAILED, null, null, 0); return; }
+            if (!canGame(h.st)) { end(done, Outcome.NONE, h, null, 0); return; }   // the game picture itself
+            ProjectorFeatures.Note lock = lockOf(h.st);
+            if (lock != null) { end(done, Outcome.LOCKED, h, lock, 0); return; }   // AI, Performance: the stock note
+            capture(h, vals -> {
+                vals.keySet().removeIf(k -> NOT_INTO_GAME.contains(FeatureId.of(k.split("@", 2)[0])));
+                if (vals.isEmpty()) { end(done, Outcome.FAILED, h, null, 0); return; }
+                String key = GAME + "|" + h.st.format().name();
+                Entry old = stored().entries.get(key);
+                Entry e = new Entry();
+                e.ver = (old == null ? 0 : old.ver) + 1;
+                for (Map.Entry<String, String> v : vals.entrySet()) e.put(v.getKey(), v.getValue());
+                e.undo = e.ver;                              // no game picture has it yet, this input's neither
+                stored().entries.put(key, e);
                 save();
                 end(done, Outcome.DONE, h, null, vals.size());
             });

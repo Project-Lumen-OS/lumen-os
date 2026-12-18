@@ -11,5 +11,7 @@ module    lumen-icons
 module    lumen-ui
 module    lumen-common-strings
 module    lumen-module-api
+# the switch "No contact with Lumen servers" in front of every catalog and build download (apps/core/lumen-privacy)
+module    lumen-privacy
 top       apps/store
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers

@@ -63,8 +63,8 @@
     <string name="store_note_installed">Рядок з\'явився одразу після встановлення. Видалення прибере і рядок, і налаштування модуля.</string>
     <string name="store_note_available">Після встановлення рядок з\'явиться на цій сторінці. Видалення прибере і рядок, і налаштування модуля.</string>
     <string name="store_next_row">Рядок з\'явиться на сторінці «%1$s» і одразу запрацює.</string>
-    <string name="store_next_updates">Нові версії Store встановлює сам під час щоденної перевірки.</string>
-    <string name="store_next_remove">Видалити модуль можна будь-коли.</string>
+    <string name="store_next_updates">Нові версії чекають в Оновленнях і встановлюються лише після вашого підтвердження.</string>
+    <string name="store_next_remove">Видалити можна тут будь-коли.</string>
     <string name="store_step_of">крок %1$d з %2$d</string>
     <string name="store_step_download">Завантаження</string>
     <string name="store_step_downloaded">Завантажено %1$s</string>

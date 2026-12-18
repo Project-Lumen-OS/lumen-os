@@ -12,6 +12,11 @@ public enum GmpfModel {
     X50_ULTRA_MAX("g0100", "G0100", GmpfHash.X50_RULE, "hd_server2"),
     RS30_ULTRA_MAX("g0155", "G0155", GmpfHash.RS30_RULE, ""),
     RS30_ULTRA("g0170", "G0170", GmpfHash.RS30_ULTRA_RULE, ""),
+    /**
+     * RS30 Pro Highlight G0168 (Product_athena35pro): the XGIMI build of the RS30 Ultra G0170 (v1.2.5, one vendor
+     * partition, one gmpf interface hash and code table; devices/g0168/README.md), so the G0170 hash rule.
+     */
+    G0168("g0168", "G0168", GmpfHash.RS30_ULTRA_RULE, ""),
     /** RS30 Pro Flagship G0171: its stock v1.2.11 has the G0155 v1.1.42 interface hash (devices/g0171/research/stock_v1211.tsv). */
     RS30_PRO_FLAGSHIP("g0171", "G0171", GmpfHash.RS30_RULE, ""),
     /** RS30 Ultra Flagship G0169: its stock v1.1.66 has the G0155 code table (0 rows differ; devices/g0169/README.md). */
@@ -87,6 +92,19 @@ public enum GmpfModel {
         GmpfModel[] all = java.util.Arrays.copyOf(line, line.length + more.length);
         System.arraycopy(more, 0, all, line.length, more.length);
         return all;
+    }
+
+    /**
+     * The rows of these models (ro.boot.xgimi.modelname codes), in the order given: a per-model table of an app names
+     * its models by code, as the registry does. A code no row has throws. A new array on every call.
+     */
+    public static GmpfModel[] byModel(String... models) {
+        GmpfModel[] out = new GmpfModel[models.length];
+        for (int i = 0; i < models.length; i++) {
+            for (GmpfModel g : values()) if (g.model.equals(models[i])) out[i] = g;
+            if (out[i] == null) throw new IllegalArgumentException("no family row for the model " + models[i]);
+        }
+        return out;
     }
 
     private static String trim(String s) {

@@ -46,7 +46,7 @@ public final class Rs30RowsTest {
         @Override public boolean fdBoostOn() { log.add("toggleFDBoost(0,1)"); fd = 1; return true; }
         /**
          * The unit's original frame needs the stock timing step (RealCinema.timingStep: real_cinema_mode off, the TITAN
-         * v1.2.99); X50FeaturesTest.Rig sets it from the unit's feature.xml as Gmpf does from the boot model.
+         * v1.2.99); Mt9681FeaturesTest.Rig sets it from the unit's feature.xml as Gmpf does from the boot model.
          */
         boolean timingStep;
         /** DisplayManager 49: the last timing set (-1 none); timingTakes false = the vendor refuses (IMAX, its VRR open) */

@@ -1,0 +1,76 @@
+{
+  "include": "vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json",
+  "device": "g0070",
+  "model": "G0070",
+  "note": "T10 (G0070, Product_xwgnjy): the RS 20 profile of the Z9X family with what the T10 stock tree settings_tree_product_xwgnjy has differently (devices/g0070/stock.tsv: newsettings 6.03.05.13 of the official v1.6.3 package, diff rows against settings_tree_product_dapeng of the same APK). Picture modes: no Standard and no Office mode (image_mode_standard and image_mode_office_platform_9270 are not in its image_mode_3_state). Rows off where the T10 tree has no node for them and its feature.xml agrees. Stock rows the Z9X app has no code for (lens shift and lens memory, PJLink, the serial port, the gyroscope calibration, high altitude) are not shown (stock.tsv gap rows).",
+  "features": {
+    "picture.mode": {
+      "options": [
+        "ai",
+        "sport",
+        "hdr_vivid",
+        "color_accuracy",
+        "performance"
+      ],
+      "support": {
+        "hdr_vivid": [
+          "hdr_vivid"
+        ],
+        "color_accuracy": [
+          "sdr",
+          "hdr",
+          "hdr10"
+        ]
+      }
+    },
+    "network.hotspot": {
+      "name": "Lumen T10",
+      "iface": "ap0"
+    }
+  },
+  "off": {
+    "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",
+    "picture.ultra120": "the T10 tree has no image_mode_prefect_120 node (devices/g0070/stock.tsv diff rows)",
+    "keystone.realtime": "the T10 tree has no keystone_non_inductive_real_time node (devices/g0070/stock.tsv diff rows)",
+    "keystone.fit_now": "the T10 stock has no screen fit: no projection_area_self_adapt or curtain_projection_self_adapt node, feature.xml without support_smartcurtain_service and obstacle_ak_image_type (its own auto_keystone_shift_curtain moves the lens, a stock.tsv gap)",
+    "keystone.obstacle": "the T10 tree has no projection_area_self_adapt node and feature.xml no obstacle_ak_image_type (devices/g0070/stock.tsv)",
+    "keystone.curtain": "the T10 tree has no curtain_projection_self_adapt node and feature.xml no support_smartcurtain_service (devices/g0070/stock.tsv)",
+    "keystone.rotation": "the T10 tree has no picture_screen_rotation node and feature.xml support_pantilt_type=0 (devices/g0070/stock.tsv)",
+    "focus.smart": "the T10 focus page has no smart_auto_focus node (its boot_focus and displacement_focus rows are stock.tsv gaps)",
+    "focus.settings": "its one row (smart focus) is off: the T10 focus page has no smart_auto_focus node"
+  },
+  "sections": {
+    "keystone": {
+      "stock": "settings_tree_product_xwgnjy projection_screen (G0070 V1.6.3, official FULL OTA), test/stock/projection_screen.json",
+      "groups": [
+        {
+          "rows": [
+            "keystone.ak_now",
+            "keystone.fit_now"
+          ]
+        },
+        {
+          "header": "auto_correction",
+          "rows": [
+            "keystone.on_power",
+            "keystone.on_move"
+          ]
+        },
+        {
+          "header": "line",
+          "rows": [
+            "keystone.manual",
+            "focus.af_now",
+            "focus.manual",
+            "zoom",
+            "zoom.digital",
+            "zoom.memory",
+            "keystone.restore",
+            "projection.mode",
+            "projection.rear"
+          ]
+        }
+      ]
+    }
+  }
+}

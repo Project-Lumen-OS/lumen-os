@@ -65,8 +65,8 @@ public final class X50GameIo implements GameMenu.Io {
         @Override public Boolean vrrTopSpeed() { return GameBridge.vrrTopSpeed(); }
     };
 
-    /** The gates of this boot (one per process: the persistent projector app). */
-    private static final GameSequences SEQ = new GameSequences(new GameSequences.Clock() {
+    /** The gates of this boot (one per process: the persistent projector app; GameSequences.boot). */
+    private static final GameSequences SEQ = GameSequences.boot(new GameSequences.Clock() {
         @Override public long now() { return SystemClock.uptimeMillis(); }
 
         @Override public void sleep(long ms) { SystemClock.sleep(ms); }

@@ -111,7 +111,21 @@ check image_lumen_model has "+ro.lumen.model=G0111"
 check image_z9x_device_not_z9x eval '[ -n "$(sed -n "s/^+ro\.lumen\.image_family=//p" "$XP")" ] && ! has "+ro.lumen.image_family=z9x"'
 check image_no_z9x_manifest eval '! grep -q "ro\.lumen\.ota\.manifest_url" "$XP"'
 check image_no_ab_ota_partitions eval '! grep -q "ro\.product\.ab_ota_partitions" "$XP"'
-check image_no_z9x_updater eval '! grep -qE "^[^#]*(Z9xUpdater|arm64_layer_z9x[.]tsv)" "$G/devices/g0111/image/steps.tsv" && grep -q "^\*.names.file.Z9xUpdater" "$G/devices/g0111/image/verify.tsv"'
+check image_no_z9x_updater eval '! grep -qE "^[^#]*(Z9xUpdater|arm64_layer_z9x[.]tsv)" "$G/devices/g0111/image/steps.tsv"'
+# the image check itself (build-logic/image/verify.py over the rows of the X50 recipe, image_updater_rows.py): the shared updater is in an image with updates, the retired one is refused
+check image_updater_rows_real_check python3 -B "$HERE/image_updater_rows.py" "$G" "$G/devices/g0111/image/verify.tsv" Z9xUpdater
+# the same real check on the RS 20 and Z9X recipes (a `banned` word is a part of any path): the shared updater is placed by
+# their steps, so only the retired Z9X updater is banned; every other ban word is also held against the paths the steps place
+LAYERS="vendors/xgimi/image/arm64_layer.tsv vendors/xgimi/image/arm64_layer_z9x.tsv"
+# the first recipe is found in the build descriptor of one of its models (g0063: the effective tools= and steps=), not by a folder name
+. "$G/tools/devices/descriptor.sh"
+fam() { desc_lines "$G/devices/g0063/build.conf" | sed -n "s/^$1=//p"; }
+FVER=$(for w in $(fam tools); do case $w in */verify.tsv) echo "$w" ;; esac; done)
+FDIR=${FVER%/verify.tsv}
+FSTEPS=$(fam steps)
+check image_updater_rows_recipe_found test -f "$G/$FDIR/verify.tsv" -a -f "$G/$FSTEPS"
+check image_updater_rows_real_check_g0063 python3 -B "$HERE/image_updater_rows.py" "$G" "$G/$FDIR/verify.tsv" Z9xUpdater $FSTEPS $LAYERS ota:release/ota/image/update_client.tsv ota:apps/live-installer/image/live_install.tsv
+check image_updater_rows_real_check_g0082 python3 -B "$HERE/image_updater_rows.py" "$G" "$G/devices/g0082/image/verify.tsv" Z9xUpdater devices/g0082/image/steps.tsv $LAYERS
 
 # ---------------------------------------------------------------- OTA (open since 2026-11-14, owner order)
 check ota_x50_registry test "$(reg g0111 ota_engine) $(reg g0111 ota_wire_id) $(reg g0111 ota_conf)" = "update_engine x50 yes"
@@ -132,7 +146,7 @@ check ota_pub_ab_partitions eval 'grep -qxF "+ro.product.ab_ota_partitions=boot,
 check ota_pub_last_copy_added eval 'grep -qxF "+ro.lumen.ota.last_copy=xgimiconfig" "$XU" && grep -qxF "+ro.lumen.ota.last_copy=xgimiconfig" "$XM"'
 check ota_pub_version_code eval 'grep -qxF "+ro.lumen.version_code=@VC@" "$XU" && grep -qxF "+ro.lumen.version=@V@" "$XU"'
 check ota_test_image_none eval '! grep "ro\.lumen\.ota\." "$XP" | grep -qvxF "+ro.lumen.ota.gate=0"'
-# the TITAN have updates since titan-open-1129 (their own wire ids), from their family file; the shared X50 recipe file
+# the TITAN have updates since an earlier change (their own wire ids), from their family file; the shared X50 recipe file
 # (also the RS 20's) and the platform file never derive the ota flag
 check ota_titan eval 'for c in h0061 h0062 h0063; do grep -qx "+ro.lumen.ota.gate=1" "$G/devices/$c/image/${c}_prop_pub.txt" && python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qE "^derive=ota:pub( |\$)" || exit 1; done; ! cat "$G/vendors/xgimi/lines/x50/x50.build.conf" "$G/vendors/xgimi/platforms/mt9681/mt9681.build.conf" | grep -q "^derive=.*ota"'
 check ota_gate_aidl grep -qx "hal=aidl" "$G/devices/g0111/image/ota_gate.conf"

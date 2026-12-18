@@ -25,17 +25,18 @@ public final class ShowcaseTest {
     static Catalog.Module mod(String id, String kind, String category, String name) throws Exception {
         String cat = category == null ? "" : ", \"category\": \"" + category + "\"";
         String pre = "app".equals(kind) ? ", \"preinstalled\": true" : "";
+        String signer = "app".equals(kind) ? CatalogTest.OTHER : KEY;          // an app is never signed by the module key
         String json = "{\"format\": 3, \"serial\": 5, \"modules\": [{\"id\": \"" + id + "\", \"package\": \"org.lumen.module." + id
                 + "\", \"kind\": \"" + kind + "\", \"level\": \"optional\"" + pre + ", \"name\": {\"en\": \"" + name + "\"}" + cat
                 + ", \"builds\": [{\"version_code\": 3, \"version_name\": \"1.2\", \"url\": \"https://api.lumen-os.net/a.apk\","
-                + " \"sha256\": \"" + CatalogTest.SHA + "\", \"size\": 59000, \"signer\": \"" + KEY + "\", \"models\": [\"*\"],"
+                + " \"sha256\": \"" + CatalogTest.SHA + "\", \"size\": 59000, \"signer\": \"" + signer + "\", \"models\": [\"*\"],"
                 + " \"min_os\": \"1.0.10-beta32\", \"min_os_code\": 132}]}]}";
         return Catalog.parse(json, KEY).modules.get(0);
     }
 
     static Access.Offer offer(Catalog.Module m, Access.State st, boolean removable, Access.Kept kept) {
         Catalog.Build b = st == Access.State.INSTALLED || st == Access.State.REFUSED || st == Access.State.HIDDEN ? null : m.builds.get(0);
-        return new Access.Offer(m, st, b, removable, false, kept);
+        return new Access.Offer(m, st, b, removable, kept);
     }
 
     static Access.Offer offer(String id, String category, Access.State st) throws Exception {
@@ -331,12 +332,25 @@ public final class ShowcaseTest {
     }
 
     @Test
-    public void menuPlacesOfTheButtons() {
-        assertThat(Actions.place(Actions.Action.OPEN, "picture")).isEqualTo("page:picture");
-        assertThat(Actions.place(Actions.Action.OPEN, null)).isNull();
-        assertThat(Actions.place(Actions.Action.PIN_KEY, "picture")).isEqualTo("row:settings.remote_keys");
-        assertThat(Actions.place(Actions.Action.PIN_KEY, null)).isEqualTo("row:settings.remote_keys");
-        assertThat(Actions.place(Actions.Action.PIN_QUICK, "sound")).isNull();
+    public void menuPlacesOfTheButtons() throws Exception {
+        assertThat(Actions.page("picture")).isEqualTo("page:picture");
+        assertThat(Actions.page(null)).isNull();
+        // the pin buttons name the module's row itself: the projector app adds it to the quick menu or waits for the key
+        ModuleRows dl = ModuleRows.parse("row\tpicture\tdynamic_light\tchoice\tlumen_m_dynamic_light\toff=a\tbalanced=b\n"
+                + "pin\tdynamic_light\tquick\tkeys\n");
+        assertThat(Actions.pin(Actions.Action.PIN_QUICK, "org.lumen.module.dynamiclight", dl))
+                .isEqualTo("pin:quick:org.lumen.module.dynamiclight/dynamic_light");
+        assertThat(Actions.pin(Actions.Action.PIN_KEY, "org.lumen.module.dynamiclight", dl))
+                .isEqualTo("pin:keys:org.lumen.module.dynamiclight/dynamic_light");
+        ModuleRows quickOnly = ModuleRows.parse("row\tpicture\tcg\tscreen\tclipguard_row\t.SettingsActivity\n"
+                + "row\tpicture\tcg2\ttoggle\tclipguard_row2\n" + "pin\tcg2\tquick\n");
+        assertThat(Actions.pin(Actions.Action.PIN_QUICK, "org.lumen.module.clipguard", quickOnly))
+                .isEqualTo("pin:quick:org.lumen.module.clipguard/cg2");
+        // no row allows the place: as before (the card, the remote keys row)
+        assertThat(Actions.pin(Actions.Action.PIN_KEY, "org.lumen.module.clipguard", quickOnly)).isEqualTo("row:settings.remote_keys");
+        assertThat(Actions.pin(Actions.Action.PIN_QUICK, "x", ModuleRows.none())).isNull();
+        assertThat(Actions.pin(Actions.Action.PIN_KEY, "x", null)).isEqualTo("row:settings.remote_keys");
+        assertThat(Actions.pin(Actions.Action.OPEN, "x", dl)).isNull();
     }
 
     @Test

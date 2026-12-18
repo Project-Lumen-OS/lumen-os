@@ -15,7 +15,7 @@ trusted (review 2026-10-07, no signing oracle). This script
   1. checks the image: the Z9X's --image is scanned on the Mac file by file (check_release_assets.scan_image:
      dump.erofs, MTK_SHA, NEVER_PUBLIC, non-empty BLOB_PATHS); --private is required if and only if that scan finds
      MediaTek / XGIMI content, and ota.json's variant must agree with the scan (a stale make_ota.py, a manual edit or
-     a compromised laptop cannot turn the owner's PRIVATE image into a payload valid for every Lumen device);
+     a compromised laptop cannot turn the maintainer's PRIVATE image into a payload valid for every Lumen device);
      --clean-delta needs a private --image, --old-image and delta_proof.py's proof that the payload carries no
      MediaTek / XGIMI byte. A --device model's --image (and --old-image) pass its public-image check here
      (ota_conf.check_image: the scanner of devices/<codename>/ota.conf, then the OTA props), and an ota.json of
@@ -235,7 +235,7 @@ def z9x_main(argv):
     ap.add_argument("dir")
     ap.add_argument("--image", required=True, help="the new system image as verified on the Mac (check_image.py)")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
-    ap.add_argument("--private", action="store_true", help="sign a PRIVATE package (owner's device only)")
+    ap.add_argument("--private", action="store_true", help="sign a PRIVATE package (the maintainer's device only)")
     ap.add_argument("--clean-delta", action="store_true",
                     help="private --image and --old-image, payload proven free of MediaTek / XGIMI bytes (delta_proof.py)")
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))

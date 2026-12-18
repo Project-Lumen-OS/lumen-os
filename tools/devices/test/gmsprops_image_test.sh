@@ -15,9 +15,11 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/gmsprops_test.XXXXXX") || exit 2
 trap 'rm -rf "$W"' EXIT
 python3 -B - "$G" "$W" <<'PY'
 import hashlib, io, os, re, shutil, struct, subprocess, sys, tarfile
+from pathlib import Path
 G, W = sys.argv[1], sys.argv[2]
-sys.path[:0] = [os.path.join(G, "tools", "build"), os.path.join(G, "tools", "devices")]
-import gmsprops, engine, build, layered
+sys.path[:0] = [os.path.join(G, "tools", "build"), os.path.join(G, "tools", "devices"),
+                os.path.join(G, "build-logic", "image"), os.path.join(G, "devices", "_image", "checks")]
+import gmsprops, engine, build, layered, props
 bad = 0
 
 
@@ -387,54 +389,163 @@ ok(set(families) == {"devices/g0082/image/steps.tsv", "devices/g0130/image/steps
                      "devices/g0155/image/steps.tsv", "vendors/xgimi/lines/rs20/image/steps.tsv"},
    "the six recipes (Z9X, HB, Play 6, X50 and TITAN, RS30 and MIRA, RS 20) are all checked")
 
-# ---- the Google services signal of every model. Each way Google services reach a projector ends in the add-on reader
-# of its image at every start: the Z9X, Z9X HB, X50 family, TITAN (and RS 20) run release/ota/image/lumen_gapps_addon.sh (the
-# add-on of the computer install, 'gapps --zip' and --gapps-zip, and of the install from Lumen OS Live), the Play 6 runs
-# devices/g0058/image/lumen_gapps.sh (its add-on partition). Both set the one signal sys.lumen.gapps (their round trips:
-# release/ota/test/gapps.sh, apps/live-installer/test/gapps_image_tests.sh, release/ota/test/installer_play6_gapps.sh),
-# and every model's rc applies the helper on it. The RS30 line (RS30, RS30 old, MIRA) has no Google services way yet.
-READERS = {"lumen_gapps_addon.sh": ("release/ota/image/lumen_gapps_addon.sh", "etc/lumen/lumen_gapps_addon.sh"),
-           "lumen_gapps.sh": ("devices/g0058/image/lumen_gapps.sh", "etc/xgimi/lumen_gapps.sh")}
-WANT = {"devices/g0082/image/steps.tsv": "lumen_gapps_addon.sh", "devices/g0130/image/steps.tsv": "lumen_gapps_addon.sh",
-        "devices/g0111/image/steps.tsv": "lumen_gapps_addon.sh", "vendors/xgimi/lines/rs20/image/steps.tsv": "lumen_gapps_addon.sh",
-        "devices/g0058/image/steps.tsv": "lumen_gapps.sh", "devices/g0155/image/steps.tsv": None}
-for r, (src, _) in sorted(READERS.items()):
-    text = open(os.path.join(G, src)).read()
+# ---- The image's actual reader, allow-list and prop inputs must agree with the installer's offer.
+READER, ALLOW = "/system/etc/lumen/lumen_gapps_addon.sh", "/system/etc/lumen/gapps_allow.txt"
+# The PC install's separate add-on is exercised by release/ota/test/installer_play6_gapps.sh.
+LEGACY_READER = "/system/etc/xgimi/lumen_gapps.sh"
+READERS = {READER: "release/ota/image/lumen_gapps_addon.sh",
+           LEGACY_READER: "devices/g0058/image/lumen_gapps.sh"}
+MARKER = "ro.lumen.gms"
+
+
+def marker(v, steps, names, work):
+    """Replay the marker from the real, selected prop inputs, without mounting each base."""
+    indir = work / "in"
+    indir.mkdir(parents=True)
+    for name, file in names.items():
+        (indir / name).symlink_to(Path(G, file))
+    sysd = work / "system"
+    product = sysd / "product/etc/build.prop"
+    ext = sysd / "system_ext/etc/build.prop"
+    for f in (product, ext):
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.touch()
+    ext.write_text("# GSI always disables adb authentication\nro.adb.secure=0\npersist.sys.usb.config=adb\n")
+    sysv = v.expand("{sys}")
+    values = {}
+    for _, op, a in steps:
+        if op in ("run", "run_root") and a[:2] == ["props.py", "apply"]:
+            version = a[6]
+            bid = "202612180000"
+            subs = dict(x.split("=", 1) for x in a[8:])
+            for k in ("MORE", "VENDOR"):
+                if k in subs:
+                    subs[k] = subs[k].replace(v.expand("{in}"), str(indir))
+            more, vendor = props.more_edits(subs), props.vendor_rows(subs)
+            edits = props.read_edits(indir / os.path.basename(a[2]), version, bid, subs)
+            props.add_more(edits, more, version, bid, subs)
+            edits["product"] += vendor
+            edits["product"] += [("add", MARKER, ln.partition("=")[2]) for ln in
+                                  props.read_model("/dev/null" if a[3] == "/dev/null" else indir / os.path.basename(a[3]))
+                                  if props.keyof(ln) == MARKER]
+            for section in edits:
+                for action, key, val in edits[section]:
+                    if key == MARKER:
+                        values[section] = "" if action == "del" else val
+        elif op in ("run", "run_root") and a[:2] == ["props.py", "write"]:
+            args = [x.replace(v.expand("{in}"), str(indir)).replace(sysv, str(sysd)) for x in a[2:]]
+            out = next((x for x in args if x.startswith("out=")), None)
+            block = product
+            if out:
+                block = work / "props-added.txt"
+                args[args.index(out)] = "out=" + str(block)
+            subprocess.run([sys.executable, "-B", str(indir / "props.py"), "write", *args],
+                           check=True, stdout=subprocess.DEVNULL)
+            for ln in block.read_text().splitlines():
+                if props.keyof(ln) == MARKER:
+                    values["product"] = ln.partition("=")[2]
+        elif op == "append" and a[1] == sysv + "/product/etc/build.prop" and a[0] in names:
+            for ln in (indir / a[0]).read_text().splitlines():
+                if props.keyof(ln) == MARKER:
+                    values["product"] = ln.partition("=")[2]
+    return values.get("product", values.get("system", ""))
+
+
+def reader_files(v, steps):
+    """Image paths -> staged names (the same file must be staged, placed and read)."""
+    sysv = v.expand("{sys}")
+    files = {}
+    for _, op, a in steps:
+        if op not in build.RC_PLACE:
+            continue
+        s, t = build.RC_PLACE[op]
+        dest = a[t]
+        if dest.startswith(sysv + "/"):
+            dest = "/system" + dest[len(sysv):]
+        elif dest.startswith("system/"):
+            dest = "/" + dest
+        if dest in (*READERS, ALLOW):
+            files[dest] = a[s]
+    return files
+
+
+for src in READERS.values():
+    text = Path(G, src).read_text()
     ok(re.search(r"^ *setprop %s " % re.escape(gmsprops.SIGNAL), text, re.M) is not None,
        "%s sets the shared signal %s" % (src, gmsprops.SIGNAL))
-ok(set(WANT) == set(families), "every recipe has its Google services reader named here")
-signal_models = []
+rows = []
 for c in sorted(models):
     d = build.descriptor(G, c)
-    want = WANT.get(d.raw["steps"], "?")
-    samples = d.raw.get("samples", "").split()
-    placed = set()
-    for name, args in build.variants(d):
-        try:
-            steps = build.plan_variant(d, samples[-1], args, G)[1]
-        except build.RecipeError:
-            continue
-        for _, op, a in steps:
-            if op in ("place", "install", "tar_add"):
-                placed |= {r for r, (_, dst) in READERS.items() if any(isinstance(x, str) and x.endswith(dst) for x in a)}
-    staged_readers = sorted(f for f in build.stage_files(G, d) if os.path.basename(f) in READERS)
-    if want is None:
-        ok(not placed and not staged_readers, "%s: no Google services way on its line, no add-on reader in its image" % c)
-    else:
-        ok(placed == {want} and staged_readers == [READERS[want][0]],
-           "%s: its image runs %s, the one reader that sets %s (placed %s, staged %s)"
-           % (c, READERS[want][0], gmsprops.SIGNAL, " ".join(sorted(placed)) or "nothing", " ".join(staged_readers) or "nothing"))
-        signal_models.append(c)
+    names = {os.path.basename(f): f for f in build.stage_files(G, d)}
+    observed = set()
+    for version in d.list("samples"):
+        for variant, args in build.variants(d):
+            try:
+                v, steps = build.plan_variant(d, version, args, G)
+            except build.RecipeError:
+                continue
+            ident = "%s.%s.%s" % (c, variant, version)
+            steps = build.plan_steps(G, names, v, steps)
+            placed = reader_files(v, steps)
+            for path, src in READERS.items():
+                if path in placed:
+                    observed.add(path)
+                    ok(names.get(placed[path]) == src, "%s: %s is the shared reader" % (ident, path))
+            # Image-only phases consume their stage variant, without placing the files again.
+            if "image" in v.flags:
+                continue
+            standard = READER in placed
+            if "gapps_addon.tsv" in names:
+                ok(standard == ("ota" in v.flags), "%s: the shared add-on layer is OTA-only" % ident)
+            allow = names.get(placed.get(ALLOW))
+            gms = marker(v, steps, names, Path(W, ident))
+            rows.append((ident, gms, "1" if standard else "0", str(Path(G, allow)) if allow else ""))
+    staged = {names.get(os.path.basename(src)) for src in READERS.values()} - {None}
+    ok(staged == {READERS[p] for p in observed}, "%s: every staged reader is used in an image" % c)
     rc = os.path.join(G, gmsprops.DATA, gmsprops.RC)
-    ok(rc in [os.path.join(G, f) for f in build.stage_files(G, d)] and gmsprops.rc_problems(rc) == [],
+    ok(names.get(gmsprops.RC) == os.path.join(gmsprops.DATA, gmsprops.RC) and gmsprops.rc_problems(rc) == [],
        "%s: its rc applies the helper on %s" % (c, gmsprops.SIGNAL))
-ok(len(signal_models) == 18, "%d models (Z9X, Z9X HB, Play 6, X50 Ultra and Ultra Max, three TITAN, nine RS 20, JMGO KD11CN) set the "
-   "shared signal from their image's reader" % len(signal_models))
-# the X50 family and TITAN are built on the Z9X 1.0.9 image, whose own reader copy says it only as sys.lumen.gapps_addon: the
-# image check holds the placed reader byte for byte (a replace row of the X50 recipe; RS 20's check is content-addressed)
-vx = open(os.path.join(G, "devices/g0111/image/verify.tsv")).read()
-ok(re.search(r'^\*\treplace\tsystem/etc/lumen/lumen_gapps_addon\.sh\tlumen_gapps_addon\.sh$', vx, re.M) is not None,
-   "the X50 verify.tsv: the image's lumen_gapps_addon.sh is the staged one, byte for byte (replace)")
+
+# Exercise Google.offer(), not a Python copy of its logic or a synthetic allow-list.
+java = Path(W, "OfferFromImage.java")
+java.write_text(r'''import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.lumen.dsuinstall.Google;
+import org.lumen.dsuinstall.GoogleKind;
+
+public class OfferFromImage {
+    public static void main(String[] args) throws Exception {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in))) {
+            for (String line; (line = in.readLine()) != null;) {
+                String[] row = line.split("\t", -1);
+                boolean reader = row[2].equals("1");
+                String allow = row[3].isEmpty() ? null : Files.readString(Path.of(row[3]));
+                Google.Offer offer = Google.offer(row[1], "", allow, reader);
+                GoogleKind want = reader ? GoogleKind.ADDON : GoogleKind.NONE;
+                System.out.printf("%s\t%s\t%s%n", row[0], offer.kind == want, offer.kind + ": " + offer.why);
+            }
+        }
+    }
+}
+''')
+src = [Path(G, p) for p in ("apps/live-installer/src", "apps/core/lumen-snapshot/src",
+                             "apps/core/lumen-download/src", "vendors/xgimi/modules/lumen-fwcopy/src")]
+jdk = Path(os.environ["JAVA_HOME"], "bin") if os.environ.get("JAVA_HOME") else Path("")
+subprocess.run([str(jdk / "javac"), "-d", W, "-sourcepath", os.pathsep.join(map(str, src)), str(java),
+                str(src[0] / "org/lumen/dsuinstall/Google.java")], check=True)
+run = subprocess.run([str(jdk / "java"), "-cp", W, "OfferFromImage"], text=True, check=True, capture_output=True,
+                     input="".join("\t".join(row) + "\n" for row in rows))
+results = [ln.split("\t", 2) for ln in run.stdout.splitlines()]
+ok({row[0] for row in rows} == {row[0] for row in results} and len(rows) == len(results),
+   "Google.offer checked %d image variants" % len(rows))
+for ident, matches, detail in results:
+    ok(matches == "true", "%s Google.offer: %s" % (ident, detail))
+# The content check for the shared reader must bind the image's bytes to its staged source.
+vx = build.recipe.read_steps(os.path.join(G, "devices/g0111/image/verify.tsv"))
+ok(any(op == "add" and a[:1] == [READER.lstrip("/")] and a[-1:] == [os.path.basename(READERS[READER])]
+       for _, _, op, a in vx), "the shared reader's image check uses the staged bytes")
 
 # ---- one source: no recipe or check names the helper's files by hand, the content checks take expected()
 for f in sorted(families):

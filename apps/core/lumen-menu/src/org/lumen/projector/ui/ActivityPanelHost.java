@@ -130,7 +130,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         if (p != null) {
             Log.w(TAG, "the menu activity did not start: " + p.getClass().getSimpleName() + " not shown");
             pending = null;
-            p.showing = false;
+            closedWaiting(p);
         }
     };
 
@@ -384,8 +384,21 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         Panel p = pending;
         pending = null;
         main.removeCallbacks(attachTimeout);
-        if (p != null) p.showing = false;
+        if (p != null) closedWaiting(p);
         finishIfIdle();
+    }
+
+    /**
+     * A panel that waited for its window (a new show, or one kept for Rehost) and will not get one closes as a shown
+     * one does: its owner hears it (onDismissed). TITAN Noir Max user, beta25: without it the quick menu kept a window
+     * that had gone as its own, with its editor and strip, and its tiles did nothing (lumen-menu TileGate).
+     */
+    private void closedWaiting(Panel p) {
+        boolean was = p.showing;
+        p.showing = false;
+        if (aside == p) aside = null;
+        if (!was) return;
+        try { p.onDismissed(); } catch (Throwable t) { Log.w(TAG, "onDismissed: " + t); }
     }
 
     private boolean mount(Panel p) {

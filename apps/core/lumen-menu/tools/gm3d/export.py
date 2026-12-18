@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Game menu 3D bake, step 1: export each controller scene from three.js (tools/gm3d/README.md).
 
-  python3 export.py --models ~/lumen-build-tmp/qp_design/models --three .../render/three_bundle.js \
-      --snap ~/lumen-build-tmp/gm3d/bin/gm3dsnap --out ~/lumen-build-tmp/gm3d/export [themes...]
+  python3 export.py --models MODELS_DIR --three .../render/three_bundle.js \
+      --snap GM3DSNAP --out OUT_DIR [themes...]
 
 Writes OUT/<theme>/{meta.json,part_NNN.bin,tex_NN.png} and OUT/env/{env.f32,env.json} (the room environment)."""
 import argparse, json, os, subprocess, sys

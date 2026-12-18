@@ -1,0 +1,332 @@
+# where each Store module row with places stands on each model (BesideTest; the
+# menu's own rule MenuController.place at run time also needs the adapter to show the row)
+g0058	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0058	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0058	auto3d/auto3d	the family's professional page beside the first of [3d] it shows, else the end of picture
+g0058	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)
+g0058	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0058	dv-input/dv_input	beside hdmi.edid (section picture)
+g0058	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0058	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)
+g0058	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0058	mcpcm/mcpcm	beside sound.earc (section sound)
+g0063	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0063	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0063	auto3d/auto3d	beside picture.3d (section picture)
+g0063	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0063	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0063	dv-input/dv_input	beside hdmi.edid (section picture)
+g0063	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0063	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0063	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0063	mcpcm/mcpcm	beside sound.earc (section sound)
+g0067	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0067	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0067	auto3d/auto3d	beside picture.3d (section picture)
+g0067	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0067	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0067	dv-input/dv_input	beside hdmi.edid (section picture)
+g0067	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0067	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0067	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0067	mcpcm/mcpcm	beside sound.earc (section sound)
+g0070	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0070	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0070	auto3d/auto3d	beside picture.3d (section picture)
+g0070	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0070	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0070	dv-input/dv_input	beside hdmi.edid (section picture)
+g0070	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0070	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0070	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0070	mcpcm/mcpcm	beside sound.earc (section sound)
+g0077	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0077	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0077	auto3d/auto3d	beside picture.3d (section picture)
+g0077	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0077	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0077	dv-input/dv_input	beside hdmi.edid (section picture)
+g0077	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0077	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0077	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0077	mcpcm/mcpcm	beside sound.earc (section sound)
+g0078	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0078	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0078	auto3d/auto3d	beside picture.3d (section picture)
+g0078	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0078	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0078	dv-input/dv_input	beside hdmi.edid (section picture)
+g0078	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0078	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0078	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0078	mcpcm/mcpcm	beside sound.earc (section sound)
+g0079	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0079	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0079	auto3d/auto3d	beside picture.3d (section picture)
+g0079	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0079	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0079	dv-input/dv_input	beside hdmi.edid (section picture)
+g0079	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0079	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0079	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0079	mcpcm/mcpcm	beside sound.earc (section sound)
+g0082	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0082	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0082	auto3d/auto3d	beside picture.3d (section picture)
+g0082	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0082	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0082	dv-input/dv_input	beside hdmi.edid (section picture)
+g0082	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0082	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0082	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0082	mcpcm/mcpcm	beside sound.earc (section sound)
+g0086	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0086	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0086	auto3d/auto3d	beside picture.3d (section picture)
+g0086	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0086	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0086	dv-input/dv_input	beside hdmi.edid (section picture)
+g0086	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0086	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0086	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0086	mcpcm/mcpcm	beside sound.earc (section sound)
+g0087	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0087	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0087	auto3d/auto3d	beside picture.3d (section picture)
+g0087	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0087	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0087	dv-input/dv_input	beside hdmi.edid (section picture)
+g0087	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0087	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0087	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0087	mcpcm/mcpcm	beside sound.earc (section sound)
+g0088	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0088	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0088	auto3d/auto3d	beside picture.3d (section picture)
+g0088	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0088	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0088	dv-input/dv_input	beside hdmi.edid (section picture)
+g0088	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0088	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0088	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0088	mcpcm/mcpcm	beside sound.earc (section sound)
+g0089	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0089	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0089	auto3d/auto3d	beside picture.3d (section picture)
+g0089	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0089	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0089	dv-input/dv_input	beside hdmi.edid (section picture)
+g0089	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0089	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0089	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0089	mcpcm/mcpcm	beside sound.earc (section sound)
+g0092	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0092	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0092	auto3d/auto3d	beside picture.3d (section picture)
+g0092	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0092	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0092	dv-input/dv_input	beside hdmi.edid (section picture)
+g0092	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0092	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0092	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0092	mcpcm/mcpcm	beside sound.earc (section sound)
+g0100	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0100	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0100	auto3d/auto3d	beside picture.3d (section picture)
+g0100	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+g0100	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+g0100	dv-input/dv_input	beside hdmi.edid (section picture)
+g0100	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0100	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+g0100	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0100	mcpcm/mcpcm	beside sound.earc (section sound)
+g0104	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0104	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0104	auto3d/auto3d	beside picture.3d (section picture)
+g0104	black-frame/black_frame	beside picture.dynamic_contrast (page picture.settings)
+g0104	clipguard/clipguard	the end of picture
+g0104	dv-input/dv_input	beside hdmi.edid (section picture)
+g0104	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0104	dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.settings)
+g0104	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0104	mcpcm/mcpcm	beside sound.earc (section sound)
+g0109	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0109	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0109	auto3d/auto3d	beside picture.3d (section picture)
+g0109	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+g0109	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+g0109	dv-input/dv_input	beside hdmi.edid (section picture)
+g0109	dv-input/dv_black	beside hdmi.edid (section picture)
+g0109	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+g0109	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0109	mcpcm/mcpcm	beside sound.earc (section sound)
+g0110	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0110	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0110	auto3d/auto3d	beside picture.3d (section picture)
+g0110	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+g0110	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+g0110	dv-input/dv_input	beside hdmi.edid (section picture)
+g0110	dv-input/dv_black	beside hdmi.edid (section picture)
+g0110	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+g0110	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0110	mcpcm/mcpcm	beside sound.earc (section sound)
+g0111	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0111	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0111	auto3d/auto3d	beside picture.3d (section picture)
+g0111	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+g0111	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+g0111	dv-input/dv_input	beside hdmi.edid (section picture)
+g0111	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0111	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+g0111	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0111	mcpcm/mcpcm	beside sound.earc (section sound)
+g0114	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0114	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0114	auto3d/auto3d	beside picture.3d (section picture)
+g0114	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0114	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0114	dv-input/dv_input	beside hdmi.edid (section picture)
+g0114	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0114	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0114	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0114	mcpcm/mcpcm	beside sound.earc (section sound)
+g0115	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0115	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0115	auto3d/auto3d	beside picture.3d (section picture)
+g0115	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0115	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0115	dv-input/dv_input	beside hdmi.edid (section picture)
+g0115	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0115	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0115	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0115	mcpcm/mcpcm	beside sound.earc (section sound)
+g0124	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0124	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0124	auto3d/auto3d	beside picture.3d (section picture)
+g0124	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0124	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0124	dv-input/dv_input	beside hdmi.edid (section picture)
+g0124	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0124	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0124	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0124	mcpcm/mcpcm	beside sound.earc (section sound)
+g0125	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0125	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0125	auto3d/auto3d	beside picture.3d (section picture)
+g0125	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0125	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0125	dv-input/dv_input	beside hdmi.edid (section picture)
+g0125	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0125	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0125	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0125	mcpcm/mcpcm	beside sound.earc (section sound)
+g0130	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0130	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0130	auto3d/auto3d	the family's professional page beside the first of [3d] it shows, else the end of picture
+g0130	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0130	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0130	dv-input/dv_input	beside hdmi.edid (section picture)
+g0130	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0130	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0130	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0130	mcpcm/mcpcm	beside sound.earc (section sound)
+g0147	auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0147	auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture
+g0147	auto3d/auto3d	the family's professional page beside the first of [3d] it shows, else the end of picture
+g0147	black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0147	clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture
+g0147	dv-input/dv_input	beside hdmi.edid (section picture)
+g0147	dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)
+g0147	dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture
+g0147	lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture
+g0147	mcpcm/mcpcm	beside sound.earc (section sound)
+g0153	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0153	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0153	auto3d/auto3d	beside picture.3d (section picture)
+g0153	black-frame/black_frame	beside picture.dynamic_contrast (page picture.settings)
+g0153	clipguard/clipguard	the end of picture
+g0153	dv-input/dv_input	beside hdmi.edid (section picture)
+g0153	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0153	dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.settings)
+g0153	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0153	mcpcm/mcpcm	beside sound.earc (section sound)
+g0155	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0155	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0155	auto3d/auto3d	beside picture.3d (section picture)
+g0155	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0155	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0155	dv-input/dv_input	beside hdmi.edid (section picture)
+g0155	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0155	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0155	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0155	mcpcm/mcpcm	beside sound.earc (section sound)
+g0168	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0168	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0168	auto3d/auto3d	beside picture.3d (section picture)
+g0168	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0168	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0168	dv-input/dv_input	beside hdmi.edid (section picture)
+g0168	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0168	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0168	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0168	mcpcm/mcpcm	beside sound.earc (section sound)
+g0169	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0169	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0169	auto3d/auto3d	beside picture.3d (section picture)
+g0169	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0169	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0169	dv-input/dv_input	beside hdmi.edid (section picture)
+g0169	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0169	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0169	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0169	mcpcm/mcpcm	beside sound.earc (section sound)
+g0170	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0170	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0170	auto3d/auto3d	beside picture.3d (section picture)
+g0170	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0170	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0170	dv-input/dv_input	beside hdmi.edid (section picture)
+g0170	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0170	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0170	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0170	mcpcm/mcpcm	beside sound.earc (section sound)
+g0171	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+g0171	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+g0171	auto3d/auto3d	beside picture.3d (section picture)
+g0171	black-frame/black_frame	beside picture.dynamic_black (page picture.settings)
+g0171	clipguard/clipguard	beside picture.dynamic_black (page picture.settings)
+g0171	dv-input/dv_input	beside hdmi.edid (section picture)
+g0171	dv-input/dv_black	beside picture.dv_screen (section picture)
+g0171	dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)
+g0171	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+g0171	mcpcm/mcpcm	beside sound.earc (section sound)
+h0061	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+h0061	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+h0061	auto3d/auto3d	beside picture.3d (section picture)
+h0061	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+h0061	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+h0061	dv-input/dv_input	beside hdmi.edid (section picture)
+h0061	dv-input/dv_black	beside picture.dv_screen (section picture)
+h0061	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+h0061	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+h0061	mcpcm/mcpcm	beside sound.earc (section sound)
+h0062	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+h0062	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+h0062	auto3d/auto3d	beside picture.3d (section picture)
+h0062	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+h0062	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+h0062	dv-input/dv_input	beside hdmi.edid (section picture)
+h0062	dv-input/dv_black	beside picture.dv_screen (section picture)
+h0062	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+h0062	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+h0062	mcpcm/mcpcm	beside sound.earc (section sound)
+h0063	auto-colorspace/autocs	beside picture.gamut (page picture.settings)
+h0063	auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)
+h0063	auto3d/auto3d	beside picture.3d (section picture)
+h0063	black-frame/black_frame	beside picture.black_tuning (page picture.settings)
+h0063	clipguard/clipguard	beside picture.black_tuning (page picture.settings)
+h0063	dv-input/dv_input	beside hdmi.edid (section picture)
+h0063	dv-input/dv_black	beside picture.dv_screen (section picture)
+h0063	dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)
+h0063	lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)
+h0063	mcpcm/mcpcm	beside sound.earc (section sound)

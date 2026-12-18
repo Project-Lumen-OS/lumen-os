@@ -333,7 +333,9 @@ btn_check=Nach Updates suchen
 row_auto=Automatische Updates
 auto_notify=Nur benachrichtigen
 auto_download=Automatisch herunterladen
+auto_install=Automatisch installieren
 auto_hint=Updates werden nie ohne deine Zustimmung installiert.
+auto_hint_install=Installiert nur, wenn der Projektor ruht, nie während eines Films, Musik oder einer HDMI-Quelle. Die neue Version startet beim nächsten Neustart.
 row_beta=Beta-Updates
 beta_on=An
 beta_hint=Betaversionen kommen früher, sind aber weniger getestet. Wenn du sie ausschaltest, bleibt deine Version, bis eine neuere reguläre Version erscheint.
@@ -413,6 +415,7 @@ lic_disclaimer=Lumen OS ist ein unabhängiges Projekt und steht in keiner Verbin
 ch_updates=Systemupdates
 n_available_body=Öffnen, um herunterzuladen und zu installieren.
 n_ready_title=Zum Abschließen des Updates neu starten
+n_auto_title=Lumen OS %1$s wird automatisch installiert
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s läuft
@@ -751,6 +754,7 @@ lumen_color_optimization=Farboptimierung
 lumen_color_range=Farbbereich
 lumen_color_space=Farbraum
 lumen_color_temp_1=Farbtemp. 1
+lumen_color_temp_2=Farbtemp. 2
 lumen_color_temperature=Farbtemperatur
 lumen_compatible_hdmi_1_4=Kompatibel (HDMI 1.4)
 lumen_connect=Verbinden
@@ -1277,8 +1281,8 @@ store_fact_signed=Lumen, geprüft
 store_note_installed=Die Zeile erschien direkt nach der Installation. Entfernen nimmt die Zeile und die Einstellungen des Moduls mit.
 store_note_available=Nach der Installation erscheint die Zeile auf dieser Seite. Entfernen nimmt die Zeile und die Einstellungen des Moduls mit.
 store_next_row=Die Zeile erscheint auf der Seite %1$s und wirkt sofort.
-store_next_updates=Neue Versionen installiert der Store bei seiner täglichen Prüfung selbst.
-store_next_remove=Das Modul lässt sich jederzeit entfernen.
+store_next_updates=Neue Versionen warten unter Updates und werden erst nach Bestätigung installiert.
+store_next_remove=Es lässt sich hier jederzeit entfernen.
 store_step_of=Schritt %1$d von %2$d
 store_step_download=Download
 store_step_downloaded=%1$s geladen
@@ -1296,3 +1300,54 @@ store_card_restart=Nach dem Neustart
 video_tip_title=Leinwand einstellen
 video_tip_desc=Gib Größe und Gain deiner Leinwand für das beste Bild an
 video_tip_action=Drücke OK, um die Leinwand einzustellen
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Linien: 0, 50 und 100 IRE
+lumen_scopes_lines_nits=Linien: %1$s Nits
+lumen_scopes_measured=Gemessen: %1$d × %2$d Kopie der Bilderfassung
+lumen_scopes_secure=Geschütztes Video: nichts zu messen
+lumen_scopes_no_video=Kein Bild zum Messen
+lumen_scopes_targets=Ziele: %1$s, Farbbalken 75 %%
+lumen_scopes_skin=Gepunktete Linie: Hauttöne
+lumen_scopes_input=Eingang: %1$s
+lumen_scopes_output=Ausgang: %1$s
+lumen_scopes_frame=Bildmaximum %1$s Nits, APL %2$d %%
+lumen_scopes_light=Laser %1$d/1000
+lumen_scopes_light_dble_off=Laser %1$d/1000, DBLE aus
+lumen_scopes_light_dble_on=Laser %1$d/1000, DBLE an
+lumen_scopes_light_dble_high=Laser %1$d/1000, DBLE an, hoch
+lumen_scopes_light_dble_low=Laser %1$d/1000, DBLE an, niedrig
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d Nits
+lumen_scopes_range_full=voller Bereich
+lumen_scopes_range_limited=begrenzter Bereich
+lumen_scopes_bits=%1$d Bit
+lumen_scopes_scale_pq=Skala: PQ-Signal, geschätzt
+lumen_scopes_scale_hlg=Skala: HLG-Signal, Spitze %1$d Nits
+lumen_scopes_scale_sdr=Skala: Gamma 2.4, Spitze %1$d Nits
+lumen_scopes_scale_screen=Skala: Licht auf der Leinwand, Spitze %1$d Nits
+lumen_scopes_mark_dble=DBLE-Clipping
+lumen_scopes_mark_max=Bildmaximum
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Waveform
+waveform_view_row=Waveform-Ansicht
+waveform_luma=Luma
+waveform_parade=RGB-Parade
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Vektorskop
+vectorscope_targets_row=Vektorskop-Ziele
+vectorscope_auto=Nach dem Signal
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Helligkeitsmesser
+brightness_scale_row=Helligkeitsskala
+brightness_signal=Signal-Nits
+brightness_screen=Licht auf der Leinwand
+brightness_peak_row=Spitze der Leinwand, Nits

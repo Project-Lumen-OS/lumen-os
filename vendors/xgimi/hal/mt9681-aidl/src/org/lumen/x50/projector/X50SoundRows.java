@@ -9,7 +9,7 @@ import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.x50.projector.X50MenuTokens.*;
 
-/** Sound mode, strong effect, volume balance and eARC (the key sound switch is the Android side's, X50Features.Host). */
+/** Sound mode, strong effect, volume balance and eARC (the key sound switch is the Android side's, Mt9681Features.Host). */
 final class X50SoundRows extends X50Rows {
     /** The stock sound page calls (Gmpf); null where the app has none: those rows read nothing and refuse writes. */
     private final SoundHal sound;

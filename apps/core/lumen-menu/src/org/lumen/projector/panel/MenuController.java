@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import android.view.View;
 
 import org.lumen.icons.IconText;
+import org.lumen.menu.Beside;
 import org.lumen.menu.ChoiceStep;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
@@ -29,7 +30,10 @@ import org.lumen.menu.ResultKind;
 import org.lumen.menu.SignalRule;
 import org.lumen.menu.SliderOff;
 import org.lumen.menu.ThreeDMode;
+import org.lumen.menu.TileGate;
+import org.lumen.menu.UnlistedValue;
 import org.lumen.menu.quick.Density;
+import org.lumen.menu.quick.EditResult;
 import org.lumen.menu.quick.FullLayout;
 import org.lumen.menu.quick.ItemKind;
 import org.lumen.menu.quick.Placement;
@@ -40,6 +44,7 @@ import org.lumen.menu.quick.QuickItem;
 import org.lumen.menu.quick.QuickLayout;
 import org.lumen.menu.quick.QuickLayoutJson;
 import org.lumen.menu.quick.QuickPacker;
+import org.lumen.menu.quick.QuickPin;
 import org.lumen.menu.quick.QuickStore;
 import org.lumen.menu.sound.OutputRefresh;
 import org.lumen.menu.utils.Texts;
@@ -154,13 +159,35 @@ public final class MenuController {
         default void onPageShown() {}
     }
 
-    private static final Map<String, List<Extension>> EXTENSIONS = new LinkedHashMap<>();
+    private static final Map<String, List<Placed>> EXTENSIONS = new LinkedHashMap<>();
+
+    /** Rows another module adds and the menu rows they stand beside (a Store module's places, empty: none). */
+    private static final class Placed {
+        final Extension x;
+        final List<String> beside;
+
+        Placed(Extension x, List<String> beside) {
+            this.x = x;
+            this.beside = beside;
+        }
+    }
 
     /** Registers rows for {@code section} (a MenuSpec section id) in every menu built from now on and in the shown one. */
     public static void addExtension(String section, Extension x, MenuController built) {
+        addExtension(section, Collections.emptyList(), x, built);
+    }
+
+    /**
+     * The same for rows that stand beside other rows (lumen-core ModuleMenu: a Store module's places, 2026-12-15):
+     * right after the first row of {@code beside} (menu row keys, {@link Beside#matches}) this menu shows, on that row's
+     * page (a page of the profile, a family's own professional page, a section); none shown: at the end of
+     * {@code section}.
+     */
+    public static void addExtension(String section, List<String> beside, Extension x, MenuController built) {
         if (section == null || x == null) return;
-        EXTENSIONS.computeIfAbsent(section, k -> new ArrayList<>()).add(x);
-        if (built != null) built.extensionAdded(section, x);
+        Placed p = new Placed(x, beside == null ? Collections.emptyList() : new ArrayList<>(beside));
+        EXTENSIONS.computeIfAbsent(section, k -> new ArrayList<>()).add(p);
+        if (built != null) built.extensionAdded(section, p);
     }
 
     private final Context app;
@@ -264,7 +291,7 @@ public final class MenuController {
     /** The panel of an item the user put on the card in a tile look (its row in a page of its own), by feature. */
     private final Map<FeatureId, Page> quickPages = new HashMap<>();
     /**
-     * All settings as the user arranged it (Slava 2026-11-22, FullLayout in Settings.Secure lumen_full_menu): the stock
+     * All settings as the user arranged it (a tester 2026-11-22, FullLayout in Settings.Secure lumen_full_menu): the stock
      * rows of each section page, the layout shown and its stored text (read again whenever All settings opens: Lumen
      * Home's settings backup may have restored it), the editor's row at the end of the General page and the editor.
      */
@@ -321,8 +348,8 @@ public final class MenuController {
         String last = prefs.getString(KEY_LAST_TILE, null);
         if ("manual_keystone".equals(last)) last = MenuSpec.KEYSTONE;           // the v6.3 tile is the Keystone tile now
         if (last != null) card.remember(last);
-        for (Map.Entry<String, Page> e : pages.entrySet()) {
-            for (Extension x : extensions(e.getKey())) addRows(e.getKey(), e.getValue(), x);
+        for (Map.Entry<String, List<Placed>> e : EXTENSIONS.entrySet()) {
+            for (Placed x : e.getValue()) place(e.getKey(), x);
         }
         for (String sec : spec.popups.keySet()) tilePopup(sec);
         new BtPairing(app, pairingHost()).listen();            // a pairing request never opens behind the menu
@@ -332,8 +359,8 @@ public final class MenuController {
 
     private static Set<FeatureId> set(FeatureId... s) { return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(s))); }
 
-    private static List<Extension> extensions(String section) {
-        List<Extension> l = EXTENSIONS.get(section);
+    private static List<Placed> extensions(String section) {
+        List<Placed> l = EXTENSIONS.get(section);
         return l == null ? Collections.emptyList() : l;
     }
 
@@ -466,13 +493,7 @@ public final class MenuController {
         live(sec);
         watchSignal();
         watchOutputs();
-        for (Extension x : extensions(sec)) {
-            try {
-                x.onPageShown();
-            } catch (Throwable t) {
-                Log.e(TAG, "extension onPageShown " + sec, t);
-            }
-        }
+        extensionsShown(pages.get(sec), sec);
     }
 
     /**
@@ -493,7 +514,7 @@ public final class MenuController {
             HeaderRow h = firstTitle(p);
             signalHeads.add(h != null ? h : formatHead(p));
         }
-        p.setOnShown(() -> { refresh(); watchSignal(); });
+        p.setOnShown(() -> { refresh(); watchSignal(); extensionsShown(p, page.id); });
         return p;
     }
 
@@ -520,16 +541,143 @@ public final class MenuController {
         }
     }
 
-    private void extensionAdded(String sec, Extension x) {
-        Page p = pages.get(sec);
-        if (p == null) {
-            Log.w(TAG, "extension for " + sec + " not shown: this profile has no such section");
-            return;
+    // ================================================================== rows other modules add, beside their anchors
+
+    /** The rows each extension placed on a page (each page shown tells them: values read, a removed module's rows hide). */
+    private final Map<Page, List<Extension>> placedOn = new java.util.IdentityHashMap<>();
+    /** The page each row of the profile was built on (addRow): where an anchor's page is. */
+    private final Map<View, Page> rowPages = new HashMap<>();
+    /** Per anchor row: the keys of the module rows standing beside it (their order, Beside.insertAt). */
+    private final Map<View, Set<String>> besides = new java.util.IdentityHashMap<>();
+    /** Device pages whose shown hook tells the rows placed on them (devicePage). */
+    private final Set<Page> hooked = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+    /** An anchor this menu shows: its row, its page and its feature (null on a family's own page). */
+    private static final class Anchor {
+        final FeatureId feature;
+        final View row;
+        final Page page;
+
+        Anchor(FeatureId feature, View row, Page page) {
+            this.feature = feature;
+            this.row = row;
+            this.page = page;
         }
-        addRows(sec, p, x);
-        arrange(sec);                                         // the user's order, the editor's row stays last
+    }
+
+    /**
+     * Adds {@code px}'s rows where they stand: right after the first of its anchors this menu shows (Beside), else at
+     * the end of {@code sec} (as every extension before places existed). The page they went on, null for none.
+     */
+    private Page place(String sec, Placed px) {
+        Anchor a = anchor(px.beside);
+        if (a == null) {
+            Page p = pages.get(sec);
+            if (p == null) {
+                Log.w(TAG, "extension for " + sec + " not shown: this profile has no such section");
+                return null;
+            }
+            addRows(sec, p, px.x);
+            placedOn.computeIfAbsent(p, k -> new ArrayList<>()).add(px.x);
+            return p;
+        }
+        Page scratch = new Page("");
+        addRows(sec, scratch, px.x);
+        List<View> views = new ArrayList<>(scratch.rows());
+        placedOn.computeIfAbsent(a.page, k -> new ArrayList<>()).add(px.x);
+        if (views.isEmpty()) return a.page;
+        String key = firstKey(views);
+        Set<String> beside = besides.computeIfAbsent(a.row, k -> new HashSet<>());
+        String home = sectionPageOf(a.page);
+        FullPageRows rec = home == null ? null : fullRows.get(home);
+        List<View> list = rec != null && a.feature != null ? rec.viewsOf(a.feature) : null;
+        if (list != null) {                               // a section page: they ride with the anchor (the user's order)
+            int at = Beside.insertAt(owners(list), list.indexOf(a.row), beside, key);
+            rec.ride(a.feature, at < 0 ? list.size() : at, views);
+        } else {
+            List<View> rows = a.page.rows();
+            int at = Beside.insertAt(owners(rows), rows.indexOf(a.row), beside, key);
+            rows.addAll(at < 0 ? rows.size() : at, views);
+        }
+        for (View v : views) if (v instanceof Row && ((Row) v).key() != null) beside.add(((Row) v).key());
+        Log.i(TAG, key + " beside " + keyOf(a.row));
+        return a.page;
+    }
+
+    /** The first of {@code beside} this menu shows a row for (Beside.pick), null for none. */
+    private Anchor anchor(List<String> beside) {
+        if (beside.isEmpty()) return null;
+        String k = Beside.pick(beside, b -> findAnchor(b) != null);
+        return k == null ? null : findAnchor(k);
+    }
+
+    /**
+     * The row of {@code key}: a row of the profile (its feature, on the page it was built on), else a row of a family's
+     * own professional page (built here when no profile row matched: the remote keys build it the same way).
+     */
+    private Anchor findAnchor(String key) {
+        FeatureId f = FeatureId.known(key);
+        View v = f == null ? null : rows.get(f);
+        Page p = v == null ? null : rowPages.get(v);
+        if (p != null) return new Anchor(f, v, p);
+        for (FeatureId pf : PRO_PAGES) {
+            if (rows.get(pf) == null || subPages.containsKey(pf)) continue;
+            Page dp = devicePage(pf);
+            if (dp == null) continue;
+            for (View r : dp.rows()) if (r instanceof Row && Beside.matches(((Row) r).key(), key)) return new Anchor(null, r, dp);
+        }
+        return null;
+    }
+
+    /** What each view of a page belongs to (Beside.insertAt): its feature or row key, a header, a row of its own, or the row above. */
+    private List<String> owners(List<View> views) {
+        List<String> out = new ArrayList<>();
+        for (View v : views) {
+            FeatureId f = featureOf.get(v);
+            if (f != null) out.add(f.id);
+            else if (v instanceof HeaderRow) out.add(Beside.HEADER);
+            else if (v instanceof Row) out.add(((Row) v).key() != null ? ((Row) v).key() : Beside.ROW);
+            else out.add(v instanceof TextRow ? null : Beside.ROW);
+        }
+        return out;
+    }
+
+    private String keyOf(View v) {
+        FeatureId f = featureOf.get(v);
+        return f != null ? f.id : v instanceof Row ? ((Row) v).key() : null;
+    }
+
+    private static String firstKey(List<View> views) {
+        for (View v : views) if (v instanceof Row && ((Row) v).key() != null) return ((Row) v).key();
+        return "";
+    }
+
+    /** The section whose full page {@code p} is, else null (a page of the profile or a family's own page). */
+    private String sectionPageOf(Page p) {
+        for (Map.Entry<String, Page> e : pages.entrySet()) if (e.getValue() == p) return e.getKey();
+        return null;
+    }
+
+    /** {@code p} shows: the rows other modules placed on it read their values (and hide when their module went). */
+    private void extensionsShown(Page p, String what) {
+        List<Extension> l = p == null ? null : placedOn.get(p);
+        if (l == null) return;
+        for (Extension x : new ArrayList<>(l)) {
+            try {
+                x.onPageShown();
+            } catch (Throwable t) {
+                Log.e(TAG, "extension onPageShown " + what, t);
+            }
+        }
+    }
+
+    private void extensionAdded(String sec, Placed px) {
+        Page p = place(sec, px);
+        if (p == null) return;
+        String home = sectionPageOf(p);
+        if (home != null) arrange(home);                     // the user's order, the editor's row stays last
         Page shown = panel != null && panel.isShowing() ? panel.currentPage() : null;
-        if (shown != null && (shown == p || shown == popups.get(sec))) panel.refreshPage();
+        if (shown != null && (shown == p || (home != null && shown == popups.get(home)))) panel.refreshPage();
     }
 
     /** A CHOICE whose options are exactly off, on (Z9X eye protection) is one switch, as stock. */
@@ -586,7 +734,7 @@ public final class MenuController {
                 row = p.add(new ToggleRow(app, title, (r, wanted) -> safe("toggle " + f, () -> onToggle(f, r, wanted))));
                 break;
             case CHOICE: {
-                if (FeatureId.SOUND_OUTPUT == f) {                 // its own page (owner variant C, OutputPages)
+                if (FeatureId.SOUND_OUTPUT == f) {                 // its own page (variant C, OutputPages)
                     if (outputs == null) outputs = outputPages();
                     row = p.add(new NavRow(app, title, () -> safe("output page", () -> outputs.open(state))));
                     break;
@@ -634,6 +782,7 @@ public final class MenuController {
                         SliderRow sr = p.add(new SliderRow(app, s(MenuLabels.pq(item)), mn, mx, slide(id)));
                         sr.setKey(id.id);
                         rows.put(id, sr);
+                        rowPages.put(sr, p);
                         featureOf.put(sr, id);
                     }
                     return;
@@ -668,6 +817,7 @@ public final class MenuController {
         }
         if (rows.containsKey(f)) twins.computeIfAbsent(f, k -> new ArrayList<>()).add(row);   // a moved row's second page
         else rows.put(f, row);
+        rowPages.putIfAbsent(row, p);                     // an anchor of rows other modules add (place)
         featureOf.put(row, f);
         if (row instanceof Row) ((Row) row).setKey(f.id);   // its name outside the menu (a remote key, ProKeys)
         int sum = MenuLabels.summary(f);
@@ -1312,6 +1462,21 @@ public final class MenuController {
         }
     }
 
+    /**
+     * The Lumen Store's "To the quick menu" (MenuRequest.PIN_QUICK): the module row joins the user's quick menu as the
+     * pencil adds it (QuickPin, where the card has room), the menu is stored and the card shows it; a full card says so
+     * (the pencil makes room), a row already there just shows the card. The store is read fresh, as every open does.
+     */
+    private void pinQuick(String key) {
+        QuickCatalog cat = QuickCatalog.of(spec, this::tilePresent, this::rowPresent, AddOnRows.quickItems());
+        QuickLayout defaults = QuickDefaults.of(spec, this::tilePresent);
+        QuickPin.Out out = QuickPin.add(cat, defaults, QuickLayoutJson.parse(quickStore.load()), key);
+        Log.i(TAG, "pin " + key + " to the quick menu: " + out.result);
+        if (out.store != null && !quickStore.save(QuickLayoutJson.write(out.store))) Log.w(TAG, "pin " + key + ": not stored");
+        show((String) null);
+        if (out.result == EditResult.FULL) host.toast(R.string.lumen_qe_full);
+    }
+
     /** The pencil: the editor beside the card (the card is its live preview). */
     private void openEditor() {
         if (panel == null || !panel.isShowing() || panel.isBar()) return;
@@ -1550,6 +1715,10 @@ public final class MenuController {
      * key opened (MenuRequest.KEY) opens the same way, and BACK on its page closes the menu ({@link #showByKey}).
      */
     public void show(String section) {
+        String pin = MenuRequest.pinQuick(section);
+        if (pin != null) { pinQuick(pin); return; }
+        pin = MenuRequest.pinKeys(section);
+        if (pin != null) { org.lumen.remote.keys.KeyBindActivity.assign(app, AddOnRows.keyAction(pin)); return; }
         if (MenuRequest.byKey(section)) { showByKey(MenuRequest.unkey(section)); return; }
         if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }
         if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }
@@ -1614,7 +1783,7 @@ public final class MenuController {
             if (refusedPage(sec)) return;
             Note n = dev.blocked(f, null, state);
             Page pro = n != null ? null : subPages.containsKey(f) ? subPages.get(f)
-                    : devicePages == null ? null : devicePages.page(f, this);
+                    : devicePage(f);
             if (pro != null) pro.setInitialFocus(-1);
             openSection(sec, row, pro);
             if (n != null) note(n, f);
@@ -1669,7 +1838,7 @@ public final class MenuController {
     private Page proPage() {
         for (FeatureId f : PRO_PAGES) {
             if (rows.get(f) == null || lastSectionOf(f) == null) continue;
-            Page p = subPages.containsKey(f) ? subPages.get(f) : devicePages == null ? null : devicePages.page(f, this);
+            Page p = subPages.containsKey(f) ? subPages.get(f) : devicePage(f);
             if (p != null) return p;
         }
         return null;
@@ -1711,7 +1880,7 @@ public final class MenuController {
         if (refusedPage(sec)) return;
         Note n = dev.blocked(f, null, state);
         Page above = n != null ? null : subPages.containsKey(f) ? subPages.get(f)
-                : devicePages == null ? null : devicePages.page(f, this);
+                : devicePage(f);
         if (above != null) above.setInitialFocus(-1);
         openSection(sec, row, above);
         if (n != null) note(n, f);
@@ -1871,9 +2040,37 @@ public final class MenuController {
         return MenuSpec.GENERAL.equals(section) ? "general" : section;
     }
 
+    /** The tile rule now (TileGate): the menu's window, the window on screen holding the card, the pencil editor. */
+    private TileGate.Act tileAct() {
+        QpdPanel shown = cardWindow();
+        return TileGate.of(panel != null && panel.isShowing(), shown != null && shown != panel, editing(),
+                panel != null && panel.sideSeen());
+    }
+
+    /** The host's window on screen when it is one of this menu's windows and holds the card, else null. */
+    private QpdPanel cardWindow() {
+        Panel cur = host.current();
+        if (!(cur instanceof QpdPanel) || !cur.isShowing()) return null;
+        QpdPanel q = (QpdPanel) cur;
+        return q.holdsCard() ? q : null;
+    }
+
     private void onTile(String id) {
-        if (panel == null || !panel.isShowing()) return;      // closed during the press
-        if (editing()) return;                                // the editor takes OK itself
+        TileGate.Act act = tileAct();
+        if (act == TileGate.Act.ADOPT) {                      // the press came from the window on screen: it is ours
+            QpdPanel shown = cardWindow();
+            Log.w(TAG, "tile " + id + ": the menu's window was out of step, the window on screen taken");
+            if (panel != null && panel != shown && editPanel == panel) endEditor();
+            panel = shown;
+            act = tileAct();
+        }
+        if (act == TileGate.Act.END_EDITOR) {
+            Log.w(TAG, "tile " + id + ": the pencil editor's sheet is gone, the editor ends");
+            endEditor();
+            act = tileAct();
+        }
+        if (act == TileGate.Act.CLOSED) { Log.i(TAG, "tile " + id + ": the menu closed during the press"); return; }
+        if (act != TileGate.Act.RUN) return;                  // the editor takes OK itself
         card.remember(id);
         if (MenuSpec.GENERAL.equals(id)) { openAll(null, null); return; }
         if (MenuSpec.THEME.equals(id)) { cycleTheme(); return; }
@@ -2115,7 +2312,15 @@ public final class MenuController {
         else screen(f);
     }
 
-    Page devicePage(FeatureId f) { return devicePages == null ? null : devicePages.page(f, this); }
+    /**
+     * A family's own page of {@code f} (MenuController.Pages), null for none. The first time the menu sees it, rows
+     * other modules placed on it (place) hear when it shows, as on the pages of the profile.
+     */
+    Page devicePage(FeatureId f) {
+        Page p = devicePages == null ? null : devicePages.page(f, this);
+        if (p != null && hooked.add(p)) p.alsoOnShown(() -> extensionsShown(p, f.id));
+        return p;
+    }
 
     /** False (and the "finish the setup first" note) while the first-run setup runs. */
     public boolean setupDone(String what) {
@@ -2444,7 +2649,7 @@ public final class MenuController {
     private void action(FeatureId f) {
         if (FeatureId.PICTURE_CUSTOM_NEW == f) { custom.create(); return; }
         if (FeatureId.PICTURE_CUSTOM_DELETE == f) { custom.delete(); return; }
-        if (FeatureId.PICTURE_INPUTS_COPY == f || FeatureId.PICTURE_INPUTS_UNDO == f) {
+        if (FeatureId.PICTURE_INPUTS_COPY == f || FeatureId.PICTURE_INPUTS_UNDO == f || FeatureId.PICTURE_INPUTS_GAME == f) {
             if (readyOrNote()) inputs.action(f);
             return;
         }
@@ -2483,7 +2688,7 @@ public final class MenuController {
         if (SETUP_GATED.contains(f) && !setupDone(f.id)) return;
         Note n = dev.blocked(f, null, state);
         if (n != null) { note(n, f); return; }
-        Page p = devicePages == null ? null : devicePages.page(f, this);
+        Page p = devicePage(f);
         if (p != null) {
             p.setInitialFocus(-1);
             push(p);
@@ -2837,8 +3042,16 @@ public final class MenuController {
         String val = st == null ? null : st.get(f);
         int i = val == null ? -1 : shown.indexOf(val);
         if (!stepping) r.setSelected(i);
-        r.setPlaceholder(st == null ? null : st.placeholder(f));
+        String ph = st == null ? null : st.placeholder(f);
+        r.setPlaceholder(UnlistedValue.showsLabel(ph, val, i >= 0, val != null && labelled(f, val)) ? optionLabel(f, val) : ph);
         r.setRowEnabled(usable && val != null);
+    }
+
+    /** The menu names {@code token} itself (a runtime label or a MenuLabels option), not as the raw token. */
+    private boolean labelled(FeatureId f, String token) {
+        if (state != null && state.label(f, token) != null) return true;
+        String as = state == null ? null : state.shownAs(f, token);
+        return (as != null && MenuLabels.option(f, as) != 0) || MenuLabels.option(f, token) != 0;
     }
 
     private static boolean hasRuntimeLabels(FeatureId f, List<String> opts, MenuState st) {

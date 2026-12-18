@@ -6,17 +6,11 @@ import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.Debug;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -163,55 +157,9 @@ public final class SourceFollow {
         return java.util.Arrays.copyOf(out, n);
     }
 
-    /** Worker: the text of dumpsys hdmi_control (DUMP), null when it fails or takes over 2 s. */
+    /** Worker: the text of dumpsys hdmi_control (DUMP), null when it fails or takes over 2 s (CecDump). */
     private static String hdmiDump() {
-        ParcelFileDescriptor[] pipe = null;
-        try {
-            pipe = ParcelFileDescriptor.createPipe();
-            final ParcelFileDescriptor write = pipe[1];
-            // the public dump call (no binder of our own): it blocks until the service wrote everything, so it runs on
-            // its own thread while this one reads, and the pipe closes behind it
-            Thread dump = new Thread(() -> {
-                try {
-                    Debug.dumpService("hdmi_control", write.getFileDescriptor(), new String[0]);
-                } finally {
-                    try {
-                        write.close();
-                    } catch (IOException ignored) {
-                    }
-                }
-            }, "lumen-hdmi-dump");
-            dump.setDaemon(true);
-            dump.start();
-            final ParcelFileDescriptor read = pipe[0];
-            Runnable stop = () -> {
-                try {
-                    read.close();
-                } catch (IOException ignored) {
-                }
-            };
-            sMain.postDelayed(stop, 2_000);
-            StringBuilder sb = new StringBuilder();
-            try (Reader r = new InputStreamReader(new ParcelFileDescriptor.AutoCloseInputStream(read),
-                    StandardCharsets.UTF_8)) {
-                char[] buf = new char[8192];
-                int n;
-                while ((n = r.read(buf)) > 0 && sb.length() < 512 * 1024) sb.append(buf, 0, n);
-            } finally {
-                sMain.removeCallbacks(stop);
-            }
-            return sb.toString();
-        } catch (Throwable t) {
-            Log.w(HdmiRelink.tag(), "follow dump: " + t);
-            return null;
-        } finally {
-            if (pipe != null) {
-                try {
-                    pipe[0].close();                                  // the write end is the dump thread's
-                } catch (IOException ignored) {
-                }
-            }
-        }
+        return CecDump.read();
     }
 
     /** Worker: the cached CEC power status of every source behind {@code port} (not us, no audio system). */

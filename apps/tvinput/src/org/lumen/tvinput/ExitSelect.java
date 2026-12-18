@@ -6,7 +6,7 @@ package org.lumen.tvinput;
  *
  * <p>Stock: every sleep goes Home first (XgimiWindowManagerDomestic.reallyGoToSleep: launchHome, then goToSleep), so
  * the HDMI picture leaves and the stock bus shows {@code <Active Source> 0F:82:00:00} 274 ms before the framework's
- * ARC termination and {@code <Standby>} (Slava's sniffer, lumen-hdmi test/cec_stock_x50_sleep.txt). A Lumen session
+ * ARC termination and {@code <Standby>} (a tester's sniffer, lumen-hdmi test/cec_stock_x50_sleep.txt). A Lumen session
  * ends at the sleep without a Home step (the display goes off under it): when Android is not interactive any more
  * the internal source is selected at once, before the framework's own standby frames (live X50: session released
  * 214 ms before its ARC termination). An exit while awake keeps the user's choice (off by default, 1 s later).

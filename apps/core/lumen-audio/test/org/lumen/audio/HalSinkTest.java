@@ -125,7 +125,7 @@ public final class HalSinkTest {
 
     private static void a2dp() {
         String ugreen = "AA:BB:CC:DD:5F:30", lg = "<mac>";
-        // Slava 2026-11-14: the stored LG SK8 was unpaired, the UGREEN is connected
+        // a tester 2026-11-14: the stored LG SK8 was unpaired, the UGREEN is connected
         C.eq("stale stored address: the connected device", ugreen, A2dpPick.device(lg, l(ugreen)));
         C.eq("stored device connected: it", lg, A2dpPick.device(lg, l(ugreen, lg)));
         C.eq("stored address in other case", lg, A2dpPick.device(lg.toLowerCase(), l(ugreen, lg)));

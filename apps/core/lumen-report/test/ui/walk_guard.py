@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """The fail-closed guard of the report screen key walk (report_walk.py): test reports go only to the fake server of
 fake_server.py, never to a real report server. Before every send the walk calls check() and stops on any reason:
-  - the address must be https on a local host (the host as the emulator sees it), never a host of ReportUrl.java;
+  - the address must be https on a local host (the host as the emulator sees it), never a host of ReportUrl.java or
+    of the Lumen servers it names (lumen-privacy LumenServers.java);
   - the emulator must read the address back from persist.lumen.report.url;
   - want="fake": the fake server itself answers its marker on that port of the host (a stale or foreign server on the
     port does not count); want="none": nothing listens there (the offline case must not reach any server).
@@ -15,14 +16,18 @@ import urllib.parse
 LOCAL = {"10.0.2.2": "127.0.0.1", "127.0.0.1": "127.0.0.1", "localhost": "127.0.0.1"}
 MARK_PATH = "/lumen/v1/fake-report-server"
 MARK = b"lumen-report-fake-server"
-URL_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "org", "lumen", "report",
-                       "ReportUrl.java")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+URL_SRC = (os.path.join(_HERE, "..", "..", "src", "org", "lumen", "report", "ReportUrl.java"),
+           os.path.join(_HERE, "..", "..", "..", "lumen-privacy", "src", "org", "lumen", "privacy", "LumenServers.java"))
 
 
 def real_hosts(src=URL_SRC):
-    """Every host of an https address in ReportUrl.java (the real servers)."""
-    text = open(src, encoding="utf-8").read()
-    return {urllib.parse.urlsplit(u).hostname for u in re.findall(r'"(https://[^"]+)"', text)}
+    """Every host of an https address in ReportUrl.java and LumenServers.java (the real servers)."""
+    out = set()
+    for path in ((src,) if isinstance(src, str) else src):
+        text = open(path, encoding="utf-8").read()
+        out |= {urllib.parse.urlsplit(u).hostname for u in re.findall(r'"(https://[^"]+)"', text)}
+    return out
 
 
 def answers(host, port, timeout=3.0):

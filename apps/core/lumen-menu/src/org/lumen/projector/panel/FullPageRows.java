@@ -80,6 +80,26 @@ final class FullPageRows {
         return null;
     }
 
+    /** The views row {@code f} has on the page now (its own row and lines, the rows riding with it), null when none. */
+    List<View> viewsOf(FeatureId f) {
+        for (Block b : blocks) if (b.views.containsKey(f)) return java.util.Collections.unmodifiableList(b.views.get(f));
+        return null;
+    }
+
+    /**
+     * Rows another module stands beside row {@code f} (MenuController.place, a Store module's places): they ride with
+     * it at {@code at} of its views, so the user's order moves them with it and never to the page's end.
+     */
+    void ride(FeatureId f, int at, List<View> views) {
+        for (Block b : blocks) {
+            List<View> own = b.views.get(f);
+            if (own == null) continue;
+            own.addAll(Math.max(1, Math.min(at, own.size())), views);
+            this.own.addAll(views);
+            return;
+        }
+    }
+
     private static CharSequence title(List<View> views) {
         for (View v : views) {
             if (!(v instanceof Row)) continue;

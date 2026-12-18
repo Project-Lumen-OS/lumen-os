@@ -20,8 +20,10 @@ catalogue
     settings.screensaver_show choice wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
+    settings.anim_speed choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.remote_quiet toggle small/wide/round
     settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round
@@ -32,13 +34,13 @@ catalogue
     settings.parental action wide/small/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
-    power.boot_source choice wide/small/round
     power.on_music toggle small/wide/round
     settings.storage action wide/small/round
     settings.update action wide/small/round
     settings.about action wide/small/round
     settings.report action wide/small/round
     settings.stats toggle small/wide/round
+    settings.no_contact toggle small/wide/round
     settings.licences action wide/small/round
     settings.system action wide/small/round
   keystone
@@ -67,6 +69,7 @@ catalogue
     picture.color_temp choice wide/small/round
     picture.memc choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
+    picture.hud toggle small/wide/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round
     hdmi.range choice wide/small/round

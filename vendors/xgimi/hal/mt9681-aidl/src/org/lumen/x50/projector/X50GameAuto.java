@@ -67,17 +67,16 @@ final class X50GameAuto {
             String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(App.bootModel()));   // GameOriginalFrame
             String hdr = X50GameIo.gates().hdrKeep(g2, src);                                // core GameHdr
             sEchoUntil = SystemClock.uptimeMillis() + AllmGame.ECHO_MS;
-            Log.i(TAG, "HDMI " + src + " game picture (" + why + "): " + r + "; picture mode: " + pic
+            Log.i(TAG, "HDMI " + src + " game picture (" + why + "): " + r + "; held levels: " + pic
                     + "; original frame: " + frame + "; HDR pick: " + hdr);
         }, AllmGame.AFTER_MS);
     }
 
-    /** lumen-hal: the user's picture mode of the game mode (core GamePicture), nothing read without a pick or a hold. */
+    /** lumen-hal: the latency levels the removed option held come back (core GamePicture), nothing read without one. */
     private static String pictureKeep(Gmpf g) {
         try {
             String model = App.bootModel();
-            return X50GamePicture.keep(X50GamePicture.vendor(g, g, g, g, ModelMenu.of(model), SystemClock::sleep,
-                    X50Features.featuresOf(model)));
+            return X50GamePicture.keep(X50GamePicture.vendor(g, g, g, g, Mt9681Features.featuresOf(model)));
         } catch (Throwable t) {
             return "nothing sent: " + t;
         }

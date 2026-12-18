@@ -1,15 +1,15 @@
 # lumen-fwcopy: the XGIMI firmware set and its copy
 
-Owner decision 2026-11-15: Lumen may copy the projector's own XGIMI files from the running half into the other half,
-unchanged, as XGIMI's own update and the Z9X updater do. Owner decision 2026-11-17: Lumen OS runs on exactly the
+Decision 2026-11-15: Lumen may copy the projector's own XGIMI files from the running half into the other half,
+unchanged, as XGIMI's own update and the Z9X updater do. Decision 2026-11-17: Lumen OS runs on exactly the
 firmware stock runs on, so the install copies the whole set of the running half on every model, the MBoot bootloader of
-the HB too (this lifts decision O3 for the install copy). Owner decision 2026-11-18: the first boot stage of the other
+the HB too (this lifts decision O3 for the install copy). Decision 2026-11-18: the first boot stage of the other
 half is written too, exactly the way XGIMI's own post-install step writes it, on every model whose stock does that
 (section "The first boot stage"). Source module, compiled into every caller:
 
 - `LumenDsuInstall` (the in-trial install): `Engine.check` plans the copy, `InstallActivity` asks the user, the
   install step `slots` runs it, the step before the switch reads both halves again (`verifyEqual`).
-- `lumen-updater` (the LumenUpdater, Z9xUpdater and Play6Updater recipes): `Preflight.partitions` accepts an update
+- `lumen-updater` (the LumenUpdater, LumenUpdater and LumenUpdater recipes): `Preflight.partitions` accepts an update
   only when the build's `ro.product.ab_ota_partitions` is exactly the model's update list (`FwSet.updateNames`: the
   set without the model's `installOnly`). The updater does not copy itself:
   update_engine copies that list from the running half (SOURCE_COPY with its own hash checks, the target half
@@ -36,7 +36,7 @@ A partition is copied only when all of these hold (`FwSet.of`):
 5. it is not `keepEqual` on the model (compared, never written, a difference refuses). No model has such a
    partition now: the HB mboot was one until 2026-11-17.
 
-`lastCopy` (the vendor's read-write `xgimiconfig` on the X50 family and the HB, owner 2026-12-02) changes nothing in the
+`lastCopy` (the vendor's read-write `xgimiconfig` on the X50 family and the HB, 2026-12-02) changes nothing in the
 install copy either. It takes the partition out of the list a Lumen image gives update_engine (update_engine checks its
 copy against the checksum it read when the install began, and the vendor writes `xgimiconfig` on every input or picture
 change, so an input switch during the install failed it with code 20) and names it in `ro.lumen.ota.last_copy`: the
@@ -48,29 +48,30 @@ separate `tools/ota/image/lumen_ota_v1.sh`.
 image gives update_engine, so Lumen's own update never writes a bootloader on the HB: the install has made both halves
 the same and an update has nothing to change there.
 
-| partition | Z9X G0082 | X50 family G0111 G0100 H0062 H0063 | HB G0130 G0118 G0148 | RS30 G0155 | Play 6 G0058 | why |
-|---|---|---|---|---|---|---|
-| boot | copy | copy | copy | never (model) | no A/B | kernel, in the stock list |
-| bootdata | copy | copy | copy | never | no A/B | XGIMI boot data (dtbo mapping, PM51 signature) |
-| dtbo | copy | copy | copy | never | no A/B | device tree overlays |
-| mboot | copy | copy | copy by the install, not in Lumen's own update | never | no A/B | MBoot bootloader, written by XGIMI's update |
-| optee | copy | copy | copy | never | no A/B | TEE |
-| owl | copy | copy | not on the model | never | no A/B | mt5877 only |
-| satf | copy | copy | not on the model | never | no A/B | mt5877 only |
-| armfw | not on the model | not on the model | copy | never | no A/B | HB only |
-| tvconfig | copy | copy | copy | never | no A/B | TV firmware data |
-| tvservice | copy | copy | copy | never | no A/B | TV service binaries |
-| vbmeta_system | copy | copy | copy | never | no A/B | chained descriptor, written by XGIMI's update |
-| xgimiconfig | copy | copy | copy | never | no A/B | XGIMI configuration |
-| vbmeta | never | never | never | never | - | the AVB root: the install writes its own copy, an update never |
-| system, system_ext, product, vendor | never | never | never | never | - | logical, in super |
-| rom_emmc_boot | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | never (model) | no A/B | the first boot stage in the eMMC boot areas: the running vendor's `rom_emmc_boot.bin`, never Lumen's own update (section below) |
-| misc, uenv, persist, xgimicri, xgimisps, xgimidatabase, project_id, tvcertificate, frp, metadata, userdata, cache, super | never | never | never | never | - | one copy for both halves: boot record, calibration, factory, user data |
+| partition | Z9X G0082 | X50 family G0111 G0100 H0062 H0063 | HB G0130 G0118 G0148 | RS30 G0155 G0170 G0168 G0171 G0169 G0114 G0115 G0124 G0125 | RS 20 line and T10 G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089 G0070 | Play 6 G0058 | why |
+|---|---|---|---|---|---|---|---|
+| boot | copy | copy | copy | copy | copy | no A/B | kernel, in the stock list |
+| bootdata | copy | copy | copy | copy | copy | no A/B | XGIMI boot data (dtbo mapping, PM51 signature) |
+| dtbo | copy | copy | copy | copy | copy | no A/B | device tree overlays |
+| mboot | copy | copy | copy by the install, not in Lumen's own update | copy | copy | no A/B | MBoot bootloader, written by XGIMI's update |
+| optee | copy | copy | copy | copy | copy | no A/B | TEE |
+| owl | copy | copy | not on the model | copy | copy | no A/B | mt5877 only |
+| satf | copy | copy | not on the model | copy | copy | no A/B | mt5877 only |
+| armfw | not on the model | not on the model | copy | not on the model | not on the model | no A/B | HB only |
+| tvconfig | copy | copy | copy | copy | copy | no A/B | TV firmware data |
+| tvservice | copy | copy | copy | copy | copy | no A/B | TV service binaries |
+| vbmeta_system | copy | copy | copy | copy | copy | no A/B | chained descriptor, written by XGIMI's update |
+| xgimiconfig | copy | copy | copy | copy | copy | no A/B | XGIMI configuration |
+| vbmeta | never | never | never | never | never | - | the AVB root: the install writes its own copy, an update never |
+| system, system_ext, product, vendor | never | never | never | never | never | - | logical, in super |
+| rom_emmc_boot | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | no A/B | the first boot stage in the eMMC boot areas: the running vendor's `rom_emmc_boot.bin`, never Lumen's own update (section below) |
+| misc, uenv, persist, xgimicri, xgimisps, xgimidatabase, project_id, tvcertificate, frp, metadata, userdata, cache, super | never | never | never | never | never | - | one copy for both halves: boot record, calibration, factory, user data |
 
-Evidence (xgimi-builder `~/devices`): G0082 6.15.62 `v61562` product build.prop and lumendump by-name; G0111 1.2.64
+Evidence (build-host `~/devices`): G0082 6.15.62 `v61562` product build.prop and lumendump by-name; G0111 1.2.64
 full dump 2026-11-08 (getprop, parts, by-name); G0130 6.16.24 and G0148 6.17.12 product build.prop and by-name;
-G0155 getprop and by-name; G0058 has no A/B. The RS30 copies nothing: it has no install and no updater, its second
-half is no way back.
+G0155 getprop and by-name; G0058 has no A/B. The RS30 lines (row `RS30`) and the HIDL models on the X50 base (RS 20
+line and T10, row `MT5877_HIDL`) copy like the X50 family since the owner opened the install on every RS model
+(2026-12-16); MIRA and AURA (row `MT5877_ARM32_LIVE_ONLY`) copy nothing: Lumen OS Live only.
 
 ### The other half holds another stock build
 
@@ -85,7 +86,7 @@ After XGIMI's own update the other half still holds the build before it. What th
 No family refuses because the halves differ. A refusal is left for a stock version the installer's `Revisions` table
 does not know, a missing half, halves of different size and a running half that starts with 4 KiB of zeros.
 
-### The first boot stage (`PostWrite`, owner 2026-11-18)
+### The first boot stage (`PostWrite`, 2026-11-18)
 
 `rom_emmc_boot_a` / `_b` are the two eMMC boot areas (`mmcblk0boot0` / `boot1`). They hold the first boot stage, the
 code that runs before MBoot. XGIMI's update writes it outside update_engine's list, from the post-install step of the
@@ -100,7 +101,8 @@ install does not either: it writes the first stage of the other half the same wa
 | HB G0130 G0118 G0148 | d57af229 (arm32, 6020 B), G0130 6.16.24 and G0148 6.17.12, disassembled | yes |
 | Z9X G0082 | 303152c9 (arm64, 134000 B), 6.15.19, 6.15.58, 6.15.62, disassembled: the multi-chip branch is not taken for these files (no `MOPF`) | yes |
 | X50 family G0111 G0100 H0062 H0063 | 303152c9, G0111 1.2.64 and H0062 1.2.54 / 1.2.99 (G0100, H0063: no dump, the sha256 is checked on the unit) | yes |
-| RS30 G0155 | 288c51e8 (arm32, 6024 B), the HB's code built again | no: the RS30 copies nothing (trial only) |
+| RS30 lines G0155 G0169 G0171 G0168 G0170 G0114 G0115 G0124 G0125 | 288c51e8 (arm32, 6024 B), the HB's code built again: G0155 1.1.42, G0171 1.1.66 / 1.1.78 / 1.2.11, G0168 / G0170 1.2.5, the old line's 1.2.27 (`PostWrite.MT5877_ARM32_FIRST_STAGE`, mt5877 ranges); the old line's 1.1.47 vendor was not read, a unit with another sha256 is refused | yes |
+| RS 20 line and T10 (`MT5877_HIDL`) | 303152c9: RS 20 v1.6.52, T10 v1.6.3 (the 1.6.50 and 1.6.55 vendors not read: a unit with another sha256 is refused) | yes |
 | Play 6 G0058 | no A/B | no |
 
 What the install writes and when (`FwCopy`, the HB rules in `PostWrite.HB_FIRST_STAGE`, the others in
@@ -161,7 +163,7 @@ record call, no journal. `RootMain fwcopy` (LumenDsuInstall) is that dry run on 
 - `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh DUMP OTA_IMG`: the module on real partition images (the G0111 1.2.64
   dump with XGIMI's 1.2.54 images written over half b), a power cut in the middle, the run again, a third run.
 - `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh SLOTSET`: the module on both real halves of an HB after its stock
-  update (xgimi-builder `~/hb-out/slotset`, the G0130 of 2026-11-17, every pair differs, with the EXT_CSD read on it and
+  update (build-host `~/hb-out/slotset`, the G0130 of 2026-11-17, every pair differs, with the EXT_CSD read on it and
   the official 6.17.12 `rom_emmc_boot.bin` and `postinst_mtk`): the plan is the ten partitions of the stock list and
   then the first stage, vbmeta left out, the dry run writes nothing, a power cut inside mboot, inside tvconfig, in the
   last partition and inside the first stage, the run again ends with the set equal and the other area holding the

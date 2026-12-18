@@ -14,7 +14,7 @@ import java.nio.file.Files;
  * DisplayManager 168 setScreenOnOffWithAction(on, 4) on the HAL thread, its timers on the same thread. On only where
  * the unit's own stock feature.xml says so, read as stock GmFeatureSupportUtils does: the model folder of
  * the boot model (App.bootModel) under {@value #CONFIG} (true on X50 Ultra, Ultra Max, TITAN and their variants; absent on
- * RS30 and MIRA; the same path as HbFeatures). An unreadable file keeps the rule off (the behaviour before it).
+ * RS30 and MIRA; the same path as AidlFeatures). An unreadable file keeps the rule off (the behaviour before it).
  * HdmiSource calls {@link #onSwitch} right before every TV 3, the GmTvManager event sink {@link #onTvEvent}.
  */
 final class X50SwitchScreen {

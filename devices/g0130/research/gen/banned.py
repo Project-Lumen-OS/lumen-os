@@ -4,7 +4,7 @@
 Builds banned.tsv: HB (G0130 AIDL V1) methods Lumen must never call, with the rule that bans each one.
 Reads the repo only:
   vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py  BAN list (Note A of the design notes), mapped by method name
-  apps/check_hal_callers.py       BANNED (Z9X), Z9X codes resolved to names via research/play6/z9x_gmpf_codes.txt
+  apps/check_hal_callers.py       BANNED (Z9X), Z9X codes resolved to names via the design notes
 plus HB rules written here (R-* below). A method can match several rules; all are listed.
 status BANNED    never call.
 status REVIEW    banned only by a Play 6 rule while the Z9X client calls it today; HB is a Z9X sibling
@@ -95,22 +95,22 @@ EXCEPTIONS = {
     # Design decision 2026-11-19: the stock wall colour adaptation on every model whose stock has it (Z9X IGmpf 99 / 100,
     # HB, X50 family). Both are the result bar's choices (libxgimi: select the effect after / before AC), not the factory
     # calibration (111 / 112 / 113 / 122 stay BANNED).
-    ('DisplayManager', 'setAutoColorCalibration'): 'owner decision 2026-11-19: wall colour adaptation as stock, use the matched colour (newsettings / SystemUI OverWindowV2 -> setAutoColorCalibration, libxgimi select the effect after AC); not the factory calibration',
-    ('DisplayManager', 'setAutoColorDefault'): 'owner decision 2026-11-19: wall colour adaptation as stock, use the original colour and the card reset (setAutoColorDefault, libxgimi select the effect before AC)',
+    ('DisplayManager', 'setAutoColorCalibration'): 'decision 2026-11-19: wall colour adaptation as stock, use the matched colour (newsettings / SystemUI OverWindowV2 -> setAutoColorCalibration, libxgimi select the effect after AC); not the factory calibration',
+    ('DisplayManager', 'setAutoColorDefault'): 'decision 2026-11-19: wall colour adaptation as stock, use the original colour and the card reset (setAutoColorDefault, libxgimi select the effect before AC)',
     # Design decision 2026-11-19: the stock Power On Auto Boot row (newsettings HideRepository.setElectrify) on every
     # model whose stock has it (Z9X IGmpf 543 / 544, HB, X50 family), never Play 6; written only on the user's flip.
-    ('GmFactoryManager', 'setPowerOnMode'): 'owner decision 2026-11-19: Power On Auto Boot row (stock HideRepository.setElectrify -> setPowerOnMode(on ? 1 : 0)) on Z9X (IGmpf 543), HB, X50, X50 Max, RS30, Titan, not Play 6; written only when the user flips the row, never at boot; the vendor stores factory_poweron_mode in the boot loader environment',
-    ('GmFactoryManager', 'getPowerOnMode'): 'owner decision 2026-11-19: read of the Power On Auto Boot row (stock getPowerOnMode() == 1, Z9X IGmpf 544)',
+    ('GmFactoryManager', 'setPowerOnMode'): 'decision 2026-11-19: Power On Auto Boot row (stock HideRepository.setElectrify -> setPowerOnMode(on ? 1 : 0)) on Z9X (IGmpf 543), HB, X50, X50 Max, RS30, Titan, not Play 6; written only when the user flips the row, never at boot; the vendor stores factory_poweron_mode in the boot loader environment',
+    ('GmFactoryManager', 'getPowerOnMode'): 'decision 2026-11-19: read of the Power On Auto Boot row (stock getPowerOnMode() == 1, Z9X IGmpf 544)',
     ('GmFactoryManager', 'getPowerOnAKFlag'): 'Lumen reads it on Z9X / Play 6 (IGmpf 553) for the boot auto keystone switch',
     ('GmFactoryManager', 'savePowerOnAKFlag'): 'Lumen writes it on Z9X / Play 6 (IGmpf 552) for the boot auto keystone switch; same boolean only',
-    # Design decision 2026-10-29 Values: stock G0130 callers in SystemUI_release_838 and
+    # Design decision 2026-10-29. Values: stock G0130 callers in SystemUI_release_838 and
     # release_838_newsettings (dexdump: 9 KeyStoneManager.autoKeystone / KeyStoneMutexManager, 10 KeyStoneWind,
     # 11 CurtainAdaptManager.autoKeystone), the Z9X AutoKstMode enum. GmpfClient refuses every other value.
-    ('ProjectorFocusManager', 'newAutoKst'): 'owner approved 2026-10-29 (PROJECTOR_DESIGN.md 9.1): Lumen calls it on '
+    ('ProjectorFocusManager', 'newAutoKst'): 'approved 2026-10-29 (PROJECTOR_DESIGN.md 9.1): Lumen calls it on '
         'the Z9X (IGmpf 272); allowed on HB only with mode 9, 10 or 11 (stock G0130 SystemUI / newsettings callers), '
-        'and 12 since hb-t7 (owner 2026-10-30, stock SystemUI AuxiliaryCurtainAlignDialog.onKeyUp OK -> newAutoKst(12)), '
+        'and 12 since hb-t7 (2026-10-30, stock SystemUI AuxiliaryCurtainAlignDialog.onKeyUp OK -> newAutoKst(12)), '
         'enforced in GmpfClient',
-    # hb-t5 (test of hb-t4, 2026-10-29: no optical zoom) zoom case. Values: stock G0130
+    # hb-t5 (test of hb-t4, 2026-10-29: no optical zoom).3 zoom case. Values: stock G0130
     # newsettings ZoomStateView.dispatchKeyEvent (true, 2) [classes3 22bdb0 +0x2b], ZoomStateView.release /
     # onZoomPageHide (false, 2) [22cc04 +0x78], via MiddleWareApi.notifyKeystone -> GmDisplayManager.setKstPrepare(ZI);
     # the Z9X IGmpf2 18 setKstPrepareForZoom value. Gmpf2Client sends type 2 only; type 0 and 1 stay refused.

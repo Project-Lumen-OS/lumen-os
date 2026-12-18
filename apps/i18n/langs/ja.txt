@@ -333,7 +333,9 @@ btn_check=アップデートを確認
 row_auto=自動アップデート
 auto_notify=通知のみ
 auto_download=自動でダウンロード
+auto_install=自動でインストール
 auto_hint=アップデートが同意なしにインストールされることはありません。
+auto_hint_install=プロジェクターがアイドル状態のときだけインストールし、映画、音楽、HDMI 入力の使用中には行いません。新しいバージョンは次回の再起動で起動します。
 row_beta=ベータ版アップデート
 beta_on=オン
 beta_hint=ベータ版は早く届きますが、テストは少なめです。オフにすると、より新しい通常版が出るまで現在のバージョンのままになります。
@@ -412,6 +414,7 @@ lic_disclaimer=Lumen OS は独立したプロジェクトであり、XGIMI、Goo
 ch_updates=システム アップデート
 n_available_body=開いてダウンロードとインストールを行います。
 n_ready_title=再起動してアップデートを完了
+n_auto_title=Lumen OS %1$s を自動でインストールしています
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s は動作しています
@@ -750,6 +753,7 @@ lumen_color_optimization=色の最適化
 lumen_color_range=色範囲
 lumen_color_space=色空間
 lumen_color_temp_1=色温度 1
+lumen_color_temp_2=色温度 2
 lumen_color_temperature=色温度
 lumen_compatible_hdmi_1_4=互換 (HDMI 1.4)
 lumen_connect=接続
@@ -1276,8 +1280,8 @@ store_fact_signed=Lumen、確認済み
 store_note_installed=インストール直後にこの行が表示されました。モジュールを削除すると、この行と設定も消えます。
 store_note_available=インストールするとこのページに行が表示されます。モジュールを削除すると、この行と設定も消えます。
 store_next_row=行は「%1$s」ページに表示され、すぐに動作します。
-store_next_updates=新しいバージョンは Store が毎日の確認で自動的にインストールします。
-store_next_remove=モジュールはいつでも削除できます。
+store_next_updates=新しいバージョンはアップデートで待機し、確認したときだけインストールされます。
+store_next_remove=ここからいつでも削除できます。
 store_step_of=ステップ %1$d / %2$d
 store_step_download=ダウンロード
 store_step_downloaded=%1$s をダウンロード済み
@@ -1295,3 +1299,54 @@ store_card_restart=再起動後に有効
 video_tip_title=スクリーンを調整
 video_tip_desc=最適な画質のために、スクリーンのサイズとゲインを設定してください
 video_tip_action=OKを押してスクリーンを設定
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=ライン：0、50、100 IRE
+lumen_scopes_lines_nits=ライン：%1$s nit
+lumen_scopes_measured=測定対象：フレームキャプチャの %1$d × %2$d コピー
+lumen_scopes_secure=保護された映像：測定できません
+lumen_scopes_no_video=測定する映像がありません
+lumen_scopes_targets=ターゲット：%1$s、75%% カラーバー
+lumen_scopes_skin=点線：肌色ライン
+lumen_scopes_input=入力：%1$s
+lumen_scopes_output=出力：%1$s
+lumen_scopes_frame=フレーム最大 %1$s nit、APL %2$d%%
+lumen_scopes_light=レーザー %1$d/1000
+lumen_scopes_light_dble_off=レーザー %1$d/1000、DBLE オフ
+lumen_scopes_light_dble_on=レーザー %1$d/1000、DBLE オン
+lumen_scopes_light_dble_high=レーザー %1$d/1000、DBLE オン、高
+lumen_scopes_light_dble_low=レーザー %1$d/1000、DBLE オン、低
+lumen_scopes_hdr_meta=MaxCLL %1$d、MaxFALL %2$d nit
+lumen_scopes_range_full=フルレンジ
+lumen_scopes_range_limited=リミテッドレンジ
+lumen_scopes_bits=%1$d ビット
+lumen_scopes_scale_pq=スケール：PQ 信号（推定）
+lumen_scopes_scale_hlg=スケール：HLG 信号、ピーク %1$d nit
+lumen_scopes_scale_sdr=スケール：ガンマ 2.4、ピーク %1$d nit
+lumen_scopes_scale_screen=スケール：スクリーン上の光、ピーク %1$d nit
+lumen_scopes_mark_dble=DBLE クリップ
+lumen_scopes_mark_max=フレーム最大
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=波形モニター
+waveform_view_row=波形モニターの表示
+waveform_luma=輝度
+waveform_parade=RGB パレード
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=ベクトルスコープ
+vectorscope_targets_row=ベクトルスコープのターゲット
+vectorscope_auto=信号に合わせる
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=輝度メーター
+brightness_scale_row=明るさのスケール
+brightness_signal=信号の nit
+brightness_screen=スクリーン上の光
+brightness_peak_row=スクリーンのピーク（nit）

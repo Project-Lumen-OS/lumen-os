@@ -19,7 +19,8 @@ import org.lumen.projector.R;
 
 /**
  * The page "Picture on every input" of the picture settings (rule 2.0: an option, off = stock): Same settings
- * on all inputs, Copy to all inputs and Undo copy, over {@link InputCopy} (plain Java, the device adapter's own
+ * on all inputs, Copy to all inputs, Undo copy and, where the profile has it, Copy into Game, over {@link InputCopy}
+ * (plain Java, the device adapter's own
  * setters). The copies live in the app's preferences; nothing stored and the switch off = stock, nothing is read.
  * The menu asks before each copy and before an undo; the vendor's input, signal and picture mode events let the input
  * on screen take what it still has to take ({@link #check}, ProjectorMenu.onTvEvent).
@@ -32,7 +33,7 @@ final class InputPictures {
 
     /** The rows of the page, all the menu's own (MenuSpec.MODULE_SCREENS and MODULE_SETTINGS). */
     static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_INPUTS_SAME,
-            FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO));
+            FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME));
 
     interface Host {
         void confirm(CharSequence title, CharSequence msg, CharSequence ok, Runnable onOk);
@@ -94,10 +95,11 @@ final class InputPictures {
         MenuState.Builder b = MenuState.builder();
         b.put(FeatureId.PICTURE_INPUTS_SAME, copy.same() ? ON : OFF);
         if (!copy.canUndo(st)) b.hide(FeatureId.PICTURE_INPUTS_UNDO);
+        if (!InputCopy.canGame(st)) b.hide(FeatureId.PICTURE_INPUTS_GAME);   // the game picture on screen
         return st.with(b.build());
     }
 
-    /** A press on Copy to all inputs or Undo copy. */
+    /** A press on Copy to all inputs, Undo copy or Copy into Game. */
     void action(FeatureId f) {
         CharSequence[] what = what();
         if (what == null) { host.toast(R.string.lumen_m_toast_not_ready); host.refresh(); return; }
@@ -107,6 +109,10 @@ final class InputPictures {
         } else if (f == FeatureId.PICTURE_INPUTS_UNDO) {
             host.confirm(host.text(R.string.lumen_m_inputs_undo), host.text(R.string.lumen_m_inputs_undo_ask, what[0], what[1]),
                     host.text(R.string.lumen_m_inputs_undo), () -> copy.undo(d -> done(f, d, R.string.lumen_m_inputs_undone)));
+        } else if (f == FeatureId.PICTURE_INPUTS_GAME) {
+            host.confirm(host.text(R.string.lumen_m_inputs_game), host.text(R.string.lumen_m_inputs_game_ask, what[0], what[1]),
+                    host.text(R.string.lumen_m_inputs_game),
+                    () -> copy.copyToGame(d -> done(f, d, R.string.lumen_m_inputs_game_done)));
         }
     }
 

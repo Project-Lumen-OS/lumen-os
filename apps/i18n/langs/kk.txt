@@ -333,7 +333,9 @@ btn_check=Жаңартуларды тексеру
 row_auto=Автожаңарту
 auto_notify=Тек хабарлау
 auto_download=Автоматты түрде жүктеу
+auto_install=Автоматты түрде орнату
 auto_hint=Жаңартулар сіздің келісіміңізсіз ешқашан орнатылмайды.
+auto_hint_install=Тек проектор бос тұрғанда орнатылады, фильм, музыка немесе HDMI кезінде ешқашан. Жаңа нұсқа келесі қайта іске қосқанда іске қосылады.
 row_beta=Бета жаңартулар
 beta_on=Қосулы
 beta_hint=Бета нұсқалар ертерек шығады, бірақ аз тексерілген. Оларды өшірсеңіз, жаңарақ қалыпты нұсқа шыққанша ағымдағы нұсқа сақталады.
@@ -413,6 +415,7 @@ lic_disclaimer=Lumen OS — XGIMI, Google не LineageOS компаниялар�
 ch_updates=Жүйе жаңартулары
 n_available_body=Жүктеп, орнату үшін ашыңыз.
 n_ready_title=Жаңартуды аяқтау үшін қайта іске қосыңыз
+n_auto_title=Lumen OS %1$s автоматты түрде орнатылуда
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s жұмыс істеп тұр
@@ -751,6 +754,7 @@ lumen_color_optimization=Түсті оңтайландыру
 lumen_color_range=Түс ауқымы
 lumen_color_space=Түс кеңістігі
 lumen_color_temp_1=Температура 1
+lumen_color_temp_2=Температура 2
 lumen_color_temperature=Түс температурасы
 lumen_compatible_hdmi_1_4=Үйлесімді (HDMI 1.4)
 lumen_connect=Қосылу
@@ -1277,8 +1281,8 @@ store_fact_signed=Lumen, тексерілген
 store_note_installed=Жол орнатудан кейін бірден пайда болды. Модульді жою жолды да, баптауларын да алып тастайды.
 store_note_available=Орнатқаннан кейін жол осы бетте пайда болады. Модульді жою жолды да, баптауларын да алып тастайды.
 store_next_row=Жол «%1$s» бетінде пайда болып, бірден жұмыс істейді.
-store_next_updates=Жаңа нұсқаларды Store күнделікті тексеруде өзі орнатады.
-store_next_remove=Модульді кез келген уақытта жоюға болады.
+store_next_updates=Жаңа нұсқалар Жаңартулар бөлімінде күтеді және тек сіз растағанда орнатылады.
+store_next_remove=Мұнда кез келген уақытта жоюға болады.
 store_step_of=%1$d/%2$d қадам
 store_step_download=Жүктеу
 store_step_downloaded=Жүктелді: %1$s
@@ -1296,3 +1300,54 @@ store_card_restart=Қайта қосқанда
 video_tip_title=Экранды баптаңыз
 video_tip_desc=Ең жақсы кескін үшін экранның өлшемі мен күшейтуін көрсетіңіз
 video_tip_action=Экранды баптау үшін OK түймесін басыңыз
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Сызықтар: 0, 50 және 100 IRE
+lumen_scopes_lines_nits=Сызықтар: %1$s нит
+lumen_scopes_measured=Өлшенді: кадр түсірілімінің %1$d × %2$d көшірмесі
+lumen_scopes_secure=Қорғалған бейне: өлшейтін ештеңе жоқ
+lumen_scopes_no_video=Өлшеуге сурет жоқ
+lumen_scopes_targets=Нысаналар: %1$s, 75 %% жолақтар
+lumen_scopes_skin=Нүктелі сызық: тері реңктері
+lumen_scopes_input=Кіріс: %1$s
+lumen_scopes_output=Шығыс: %1$s
+lumen_scopes_frame=Кадр максимумы %1$s нит, APL %2$d %%
+lumen_scopes_light=Лазер %1$d/1000
+lumen_scopes_light_dble_off=Лазер %1$d/1000, DBLE өшірулі
+lumen_scopes_light_dble_on=Лазер %1$d/1000, DBLE қосулы
+lumen_scopes_light_dble_high=Лазер %1$d/1000, DBLE қосулы, жоғары
+lumen_scopes_light_dble_low=Лазер %1$d/1000, DBLE қосулы, төмен
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d нит
+lumen_scopes_range_full=толық ауқым
+lumen_scopes_range_limited=шектеулі ауқым
+lumen_scopes_bits=%1$d бит
+lumen_scopes_scale_pq=Шкала: PQ сигналы, бағалау
+lumen_scopes_scale_hlg=Шкала: HLG сигналы, шың %1$d нит
+lumen_scopes_scale_sdr=Шкала: гамма 2.4, шың %1$d нит
+lumen_scopes_scale_screen=Шкала: экрандағы жарық, шың %1$d нит
+lumen_scopes_mark_dble=DBLE кесуі
+lumen_scopes_mark_max=Кадр максимумы
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Осциллограф
+waveform_view_row=Осциллограф түрі
+waveform_luma=Жарықтық
+waveform_parade=RGB парады
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Вектороскоп
+vectorscope_targets_row=Вектороскоп нысаналары
+vectorscope_auto=Сигнал бойынша
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Жарықтық өлшегіші
+brightness_scale_row=Жарықтық шкаласы
+brightness_signal=Сигнал ниттері
+brightness_screen=Экрандағы жарық
+brightness_peak_row=Экран шыңы, нит

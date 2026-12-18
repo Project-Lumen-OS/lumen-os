@@ -50,6 +50,8 @@ public final class CoreDynamicLight {
 
     public static final class Light implements DynamicLightRun.Light {
         private final ModuleLink link;
+        /** The level Core last dimmed to for the rule (per mille of the full scale), -1: the user's own light. */
+        private volatile int level = -1;
 
         public Light(ModuleLink link) { this.link = link; }
 
@@ -60,12 +62,20 @@ public final class CoreDynamicLight {
 
         @Override public void set(int permille) {
             Map<String, Object> r = link.call(CoreProtocol.CAP_LIGHT + ".dim", CoreProtocol.KEY_PERMILLE, permille);
+            if (CorePort.ok(r)) level = CorePort.i(r, CoreProtocol.KEY_PERMILLE, permille);
             if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_BUSY) || CorePort.b(r, CoreProtocol.KEY_LIMITED)) {
                 throw new IllegalStateException("Core did not dim to " + permille + ": " + r);
             }
         }
 
+        /** The picture HUD's text: "DL 420/1000" while the rule holds a dim, "DL USER" on the user's own light. */
+        public String hud() {
+            int l = level;
+            return l >= 0 ? "DL " + l + "/1000" : "DL USER";
+        }
+
         @Override public void restore() {
+            level = -1;
             Map<String, Object> r = link.call(CoreProtocol.CAP_LIGHT + ".back");
             if (!CorePort.ok(r)) throw new IllegalStateException("light back: " + r);
         }

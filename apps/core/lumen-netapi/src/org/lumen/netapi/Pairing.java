@@ -24,8 +24,8 @@ public final class Pairing {
     public static final int MAX_TRIES = 5;
     public static final long LOCK_MS = 60_000L;
     public static final int MAX_CLIENTS = 8;
-    static final int PIN_DIGITS = 6, TOKEN_BYTES = 32, MAX_NAME = 40;
-    static final String KEY_PIN = "pin", KEY_CLIENTS = "clients";
+    static final int PIN_DIGITS = 6, TOKEN_BYTES = 32, MAX_NAME = 40, ID_BYTES = 16;
+    static final String KEY_PIN = "pin", KEY_CLIENTS = "clients", KEY_ID = "id";
     /** The fourth field of a stored client whose token is also taken in the address. */
     static final String LINK = "link";
 
@@ -69,7 +69,24 @@ public final class Pairing {
         return p;
     }
 
-    /** API off: a new code, no client, no lock. */
+    /**
+     * This API's own name for discovery ({@code GET /v1/info} and the mDNS record): 32 hex digits made once from
+     * random bytes, never from the hardware (no serial or address leaves the projector through it). Kept when the API
+     * is turned off, so Home Assistant and other clients find the same projector again after a new pairing; clearing
+     * the app's data makes a new one.
+     */
+    public synchronized String id() {
+        String id = store.get(KEY_ID);
+        if (id != null && id.matches("[0-9a-f]{" + (2 * ID_BYTES) + "}")) return id;
+        byte[] raw = new byte[ID_BYTES];
+        random.nextBytes(raw);
+        StringBuilder b = new StringBuilder();
+        for (byte x : raw) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
+        store.put(KEY_ID, b.toString());
+        return b.toString();
+    }
+
+    /** API off: a new code, no client, no lock (the {@link #id} stays). */
     public synchronized void reset() {
         store.put(KEY_CLIENTS, "");
         newPin();

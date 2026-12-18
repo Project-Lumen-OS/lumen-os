@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Host checks of the X50 family's stock picture rows (rs30-parity-picture): the stock call sequences with their codes'
  * arguments (ProPictureSequences over ProPictureHal), the stock rules that refuse a row in a mode or for a content, and
- * the adapter rows on the RS30 and the X50 (X50Features with X50ProPictureRows), with a recording fake held to the
+ * the adapter rows on the RS30 and the X50 (Mt9681Features with X50ProPictureRows), with a recording fake held to the
  * argument ranges of the Gmpf Calls (devices/g0111/research/allowed_lumenprojector.tsv).
  *   java org.lumen.x50.projector.ProPictureTest
  */
@@ -133,6 +133,11 @@ public final class ProPictureTest {
                 && p.writes().isEmpty());
         ok("D65 24, balanced 17", "d65".equals(ProPictureSequences.colorTempSet(p, "d65", max)) && p.lightMode == 24
                 && "balanced".equals(ProPictureSequences.colorTempSet(p, "balanced", max)) && p.lightMode == 17);
+        ok("G0168 (athena35pro, the G0170 build) names 17 balanced as the G0155 tree, not warm as the G0170 tree",
+                Arrays.equals(ModelMenu.of("G0168").colorTemps(), max) && !Arrays.equals(ModelMenu.of("G0168").colorTemps(), ultra)
+                && Arrays.equals(ModelMenu.of("G0168").pictureModes(), ModelMenu.of("G0170").pictureModes())
+                && ModelMenu.of("G0168").threeD.equals(ModelMenu.of("G0170").threeD) && !ModelMenu.of("G0168").originalFrame()
+                && ModelMenu.of("G0168").gamuts().length == ModelMenu.of("G0170").gamuts().length);
         ok("the RS30 Ultra names the same vendor mode 17 warm (image_mode_4_color_temp_athena3)",
                 "warm".equals(ProPictureSequences.colorTempRead(p, ultra)) && "balanced".equals(ProPictureSequences.colorTempRead(p, max)));
         p.lightMode = 0;
@@ -145,7 +150,7 @@ public final class ProPictureTest {
                 && ProPictureSequences.colorTempAllowed(10));
         p.outOfRange = 0;
         int before = p.writes().size();
-        for (String[] c : new String[][]{{"warm", "G0155"}, {"balanced", "G0170"}, {"cool", "G0155"}}) {
+        for (String[] c : new String[][]{{"warm", "G0155"}, {"balanced", "G0170"}, {"warm", "G0168"}, {"cool", "G0155"}}) {
             boolean threw = false;
             try { ProPictureSequences.colorTempSet(p, c[0], ModelMenu.of(c[1]).colorTemps()); } catch (IllegalArgumentException e) { threw = true; }
             ok(c[1] + ": " + c[0] + " is not its own token, it throws before any call", threw && p.outOfRange == 0
@@ -244,12 +249,12 @@ public final class ProPictureTest {
     /** The adapter: the rows on the RS30 and the X50, their refusals and the reset question. */
     static void adapter() throws Exception {
         FakePro pro = new FakePro();
-        X50FeaturesTest.Rig rs30 = new X50FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), pro);
+        Mt9681FeaturesTest.Rig rs30 = new Mt9681FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), pro);
         for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA,
                 FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                 FeatureId.PICTURE_NOISE, FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL, FeatureId.EYE_ELDER_COLOR}) {
             ok("RS30 and X50 implement " + f, rs30.f.implemented().contains(f)
-                    && X50Features.featuresOf("G0111").contains(f) && X50Features.featuresOf("G0100").contains(f));
+                    && Mt9681Features.featuresOf("G0111").contains(f) && Mt9681Features.featuresOf("G0100").contains(f));
         }
         MenuState s = rs30.read();
         ok("RS30 read: every row, the gamma curves of SDR", "standard".equals(s.get(FeatureId.PICTURE_COLOR_TEMP))
@@ -260,7 +265,7 @@ public final class ProPictureTest {
         rs30.hal.picMode = 9;  // sport: the stock picture settings page opens (PictureSettingsRule), AI refuses it
         ok("RS30 balanced colour temperature", rs30.set(FeatureId.PICTURE_COLOR_TEMP, "balanced").kind == ResultKind.DONE
                 && pro.lightMode == 17);
-        X50FeaturesTest.Rig x50 = new X50FeaturesTest.Rig("G0111", null, new FakePro());
+        Mt9681FeaturesTest.Rig x50 = new Mt9681FeaturesTest.Rig("G0111", null, new FakePro());
         x50.hal.picMode = 9;
         boolean threw = false;
         try { x50.f.setNow(FeatureId.PICTURE_COLOR_TEMP, "balanced"); } catch (IllegalArgumentException e) { threw = true; }
@@ -288,7 +293,7 @@ public final class ProPictureTest {
         pro.log.clear();
         ok("reset this mode: 164 (0, 0, 1), (0, 0, 2)", rs30.run(FeatureId.PICTURE_RESET).kind == ResultKind.DONE
                 && pro.writes().equals(Arrays.asList("164 ResetPictureToDefault(0,0,1)", "164 ResetPictureToDefault(0,0,2)")));
-        X50FeaturesTest.Rig none = new X50FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), null);
+        Mt9681FeaturesTest.Rig none = new Mt9681FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), null);
         ok("no client: the rows read nothing and refuse", none.read().get(FeatureId.PICTURE_NOISE) == null
                 && none.set(FeatureId.PICTURE_NOISE, "low").kind == ResultKind.REFUSED);
         // HDR content: stock hides colour optimisation and local contrast (PictureFactory isPlayingHdr)
@@ -304,11 +309,11 @@ public final class ProPictureTest {
         pro.hdrType = 0;
         ok("SDR: both shown", !rs30.read().hiddenSet().contains(FeatureId.PICTURE_COLOR_OPT.id));
         // a row the profile does not list: never read, never written, even with the client and the model's stock row
-        java.util.Set<FeatureId> some = java.util.EnumSet.copyOf(X50Features.featuresOf("G0155"));
+        java.util.Set<FeatureId> some = java.util.EnumSet.copyOf(Mt9681Features.featuresOf("G0155"));
         some.remove(FeatureId.PICTURE_NOISE);
         FakePro lone = new FakePro();
         X50ProPictureRows rows = new X50ProPictureRows(new X50RowsEnv(rs30.hal, rs30.hdmi, null, lone, null, null, null,
-                (k, v) -> { }, "G0155", X50FeaturesTest.DIRECT, X50FeaturesTest.DIRECT, rs30.host, some,
+                (k, v) -> { }, "G0155", Mt9681FeaturesTest.DIRECT, Mt9681FeaturesTest.DIRECT, rs30.host, some,
                 () -> MenuState.builder().build()));
         MenuState.Builder b = MenuState.builder();
         rows.readRows(b);

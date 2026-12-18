@@ -1,0 +1,165 @@
+Lumen OS: keys of a keypad in the BTN_MOUSE scan code range (the serial key command of TV keypads).
+
+KeyboardInputMapper drops the scan codes 0x110..0x11f (BTN_MOUSE..BTN_JOYSTICK - 1) before the key layout is read.
+A TV keypad may report keys there: the vendor's serial "simulate key press" command (instruction 07 of the XGIMI
+RS-232 command set) writes EV_KEY 260 + its parameter into the keypad's event node "MTK TV KEYPAD" (3697:0002), so
+the parameters 0C..15 (Left, OK, Back, Settings, Home, volume up and down, focus, mute) arrive as 272..281, which
+Vendor_3697_Product_0002.kl maps. The vendor framework of those devices has no such filter. The mapper now also takes
+a code of that range when the device has no pointer (none of the CURSOR, TOUCH, TOUCH_MT and TOUCHPAD classes) and its
+key layout maps it to a key; mice, touch screens and touchpads keep the filter, and a device whose layout maps no code
+of the range sees no change. Tests: KeyboardInputMapperTest (the range on a device without a pointer, unmapped codes,
+the digitizer range) and KeyboardInputMapperPointerTest (each pointer class) in InputReader_test.cpp.
+
+--- a/frameworks/native/services/inputflinger/reader/mapper/KeyboardInputMapper.cpp
++++ b/frameworks/native/services/inputflinger/reader/mapper/KeyboardInputMapper.cpp
+@@ -75,6 +75,29 @@
+             scanCode >= BTN_WHEEL;
+ }
+ 
++// Lumen OS: a scan code of the BTN_MOUSE range (BTN_MOUSE..BTN_JOYSTICK - 1, 0x110..0x11f) is a key of a device
++// without a pointer when the device's key layout maps it. Some TV keypads report keys there: the key command of a
++// vendor serial control writes 260 + its parameter into the keypad's event node, so 272..281 carry Left, OK, Back,
++// Settings, Home, the volume keys, focus and mute, and the vendor framework reads them without a filter. A pointer
++// device (mouse, touch screen, touchpad) keeps the filter above, so its buttons never become key events, and a code of
++// the range that the layout does not map stays dropped.
++static bool isLayoutMappedButton(const InputDeviceContext& deviceContext, int32_t scanCode) {
++    if (scanCode < BTN_MOUSE || scanCode >= BTN_JOYSTICK) {
++        return false;
++    }
++    const ftl::Flags<InputDeviceClass> classes = deviceContext.getDeviceClasses();
++    if (classes.test(InputDeviceClass::CURSOR) || classes.test(InputDeviceClass::TOUCH) ||
++        classes.test(InputDeviceClass::TOUCH_MT) || classes.test(InputDeviceClass::TOUCHPAD)) {
++        return false;
++    }
++    int32_t keyCode = AKEYCODE_UNKNOWN;
++    int32_t metaState = 0;
++    uint32_t policyFlags = 0;
++    return deviceContext.mapKey(scanCode, /*usageCode=*/0, /*metaState=*/0, &keyCode, &metaState,
++                                &policyFlags) == OK &&
++            keyCode != AKEYCODE_UNKNOWN;
++}
++
+ static bool isMediaKey(int32_t keyCode) {
+     switch (keyCode) {
+         case AKEYCODE_MEDIA_PLAY:
+@@ -266,7 +289,7 @@
+         case EV_KEY: {
+             int32_t scanCode = rawEvent->code;
+ 
+-            if (isSupportedScanCode(scanCode)) {
++            if (isSupportedScanCode(scanCode) || isLayoutMappedButton(getDeviceContext(), scanCode)) {
+                 out += processKey(rawEvent->when, rawEvent->readTime, rawEvent->value != 0,
+                                   scanCode, mHidUsageAccumulator.consumeCurrentHidUsage());
+             }
+--- a/frameworks/native/services/inputflinger/tests/InputReader_test.cpp
++++ b/frameworks/native/services/inputflinger/tests/InputReader_test.cpp
+@@ -3633,6 +3633,109 @@
+     ASSERT_EQ(newDisplayId, args.displayId);
+ }
+ 
++// Lumen OS: a device without a pointer gets every scan code of the BTN_MOUSE range that its key layout maps as a key
++// (a TV keypad that reports keys there), down and up.
++TEST_F(KeyboardInputMapperTest, Process_LayoutMappedButtonRangeOnDeviceWithoutPointer) {
++    for (int32_t scanCode = BTN_MOUSE; scanCode < BTN_JOYSTICK; scanCode++) {
++        mFakeEventHub->addKey(EVENTHUB_ID, scanCode, 0, AKEYCODE_BUTTON_1 + (scanCode - BTN_MOUSE), 0);
++    }
++    KeyboardInputMapper& mapper =
++            constructAndAddMapper<KeyboardInputMapper>(AINPUT_SOURCE_KEYBOARD,
++                                                       AINPUT_KEYBOARD_TYPE_NON_ALPHABETIC);
++    NotifyKeyArgs args;
++    for (int32_t scanCode = BTN_MOUSE; scanCode < BTN_JOYSTICK; scanCode++) {
++        process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, scanCode, 1);
++        ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasCalled(&args));
++        ASSERT_EQ(AKEY_EVENT_ACTION_DOWN, args.action);
++        ASSERT_EQ(scanCode, args.scanCode);
++        ASSERT_EQ(AKEYCODE_BUTTON_1 + (scanCode - BTN_MOUSE), args.keyCode);
++        process(mapper, ARBITRARY_TIME + 1, READ_TIME, EV_KEY, scanCode, 0);
++        ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasCalled(&args));
++        ASSERT_EQ(AKEY_EVENT_ACTION_UP, args.action);
++        ASSERT_EQ(scanCode, args.scanCode);
++        ASSERT_EQ(AKEYCODE_BUTTON_1 + (scanCode - BTN_MOUSE), args.keyCode);
++    }
++}
++
++// Lumen OS: the keypad rows a vendor serial key command lands on (260 + 0x0c = 272 Left, 260 + 0x0d = 273 OK).
++TEST_F(KeyboardInputMapperTest, Process_KeypadDpadInButtonRange) {
++    mFakeEventHub->addKey(EVENTHUB_ID, 272, 0, AKEYCODE_DPAD_LEFT, 0);
++    mFakeEventHub->addKey(EVENTHUB_ID, 273, 0, AKEYCODE_DPAD_CENTER, 0);
++    KeyboardInputMapper& mapper =
++            constructAndAddMapper<KeyboardInputMapper>(AINPUT_SOURCE_KEYBOARD,
++                                                       AINPUT_KEYBOARD_TYPE_NON_ALPHABETIC);
++    NotifyKeyArgs args;
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, 272, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasCalled(&args));
++    ASSERT_EQ(AKEYCODE_DPAD_LEFT, args.keyCode);
++    ASSERT_EQ(AKEY_EVENT_ACTION_DOWN, args.action);
++    process(mapper, ARBITRARY_TIME + 1, READ_TIME, EV_KEY, 272, 0);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasCalled(&args));
++    ASSERT_EQ(AKEY_EVENT_ACTION_UP, args.action);
++    process(mapper, ARBITRARY_TIME + 2, READ_TIME, EV_KEY, 273, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasCalled(&args));
++    ASSERT_EQ(AKEYCODE_DPAD_CENTER, args.keyCode);
++    ASSERT_EQ(AKEY_EVENT_ACTION_DOWN, args.action);
++}
++
++// Lumen OS: a code of the BTN_MOUSE range that the layout does not map, or maps to no key, stays dropped.
++TEST_F(KeyboardInputMapperTest, Process_UnmappedButtonRangeIsDropped) {
++    mFakeEventHub->addKey(EVENTHUB_ID, BTN_LEFT, 0, AKEYCODE_DPAD_LEFT, 0);
++    mFakeEventHub->addKey(EVENTHUB_ID, BTN_SIDE, 0, AKEYCODE_UNKNOWN, 0);
++    KeyboardInputMapper& mapper =
++            constructAndAddMapper<KeyboardInputMapper>(AINPUT_SOURCE_KEYBOARD,
++                                                       AINPUT_KEYBOARD_TYPE_NON_ALPHABETIC);
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_RIGHT, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_SIDE, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_TASK, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++}
++
++// Lumen OS: only the BTN_MOUSE range opens: a mapped code of the digitizer range stays dropped on a device without a
++// pointer.
++TEST_F(KeyboardInputMapperTest, Process_MappedDigitizerRangeStaysDropped) {
++    mFakeEventHub->addKey(EVENTHUB_ID, BTN_TOOL_PEN, 0, AKEYCODE_BUTTON_1, 0);
++    mFakeEventHub->addKey(EVENTHUB_ID, BTN_TOUCH, 0, AKEYCODE_BUTTON_2, 0);
++    KeyboardInputMapper& mapper =
++            constructAndAddMapper<KeyboardInputMapper>(AINPUT_SOURCE_KEYBOARD,
++                                                       AINPUT_KEYBOARD_TYPE_NON_ALPHABETIC);
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_TOOL_PEN, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_TOUCH, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++}
++
++// Lumen OS: a pointer device keeps the filter: its buttons of the BTN_MOUSE range never become key events, even when a
++// key layout maps them; its keys below the range still do.
++class KeyboardInputMapperPointerTest : public InputMapperTest,
++                                       public testing::WithParamInterface<InputDeviceClass> {
++protected:
++    void SetUp() override { InputMapperTest::SetUp(ftl::Flags<InputDeviceClass>(GetParam())); }
++};
++
++TEST_P(KeyboardInputMapperPointerTest, Process_ButtonRangeOfPointerIsNoKey) {
++    mFakeEventHub->addKey(EVENTHUB_ID, BTN_LEFT, 0, AKEYCODE_DPAD_LEFT, 0);
++    mFakeEventHub->addKey(EVENTHUB_ID, BTN_RIGHT, 0, AKEYCODE_DPAD_CENTER, 0);
++    mFakeEventHub->addKey(EVENTHUB_ID, KEY_HOME, 0, AKEYCODE_HOME, 0);
++    KeyboardInputMapper& mapper =
++            constructAndAddMapper<KeyboardInputMapper>(AINPUT_SOURCE_KEYBOARD,
++                                                       AINPUT_KEYBOARD_TYPE_NON_ALPHABETIC);
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_LEFT, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, BTN_RIGHT, 1);
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasNotCalled());
++    process(mapper, ARBITRARY_TIME, READ_TIME, EV_KEY, KEY_HOME, 1);
++    NotifyKeyArgs args;
++    ASSERT_NO_FATAL_FAILURE(mFakeListener->assertNotifyKeyWasCalled(&args));
++    ASSERT_EQ(AKEYCODE_HOME, args.keyCode);
++}
++
++INSTANTIATE_TEST_SUITE_P(LumenPointerClasses, KeyboardInputMapperPointerTest,
++                         testing::Values(InputDeviceClass::CURSOR, InputDeviceClass::TOUCH,
++                                         InputDeviceClass::TOUCH_MT, InputDeviceClass::TOUCHPAD));
++
+ TEST_F(KeyboardInputMapperTest, GetKeyCodeState) {
+     KeyboardInputMapper& mapper =
+             constructAndAddMapper<KeyboardInputMapper>(AINPUT_SOURCE_KEYBOARD,

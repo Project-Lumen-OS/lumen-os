@@ -1,9 +1,9 @@
 # The stock facts of the XGIMI RS30 Pro Flagship (G0171) on its stock v1.1.78, the third firmware its data covers
 # (the recommended one: stock_v1211.tsv). Read from the Lumen Installer stock dump of a unit that took XGIMI's update
-# (report LR-3366S1, 2026-12-12: getprop, the kernel banner, the partition hashes) and from the official v1.1.78 FULL OTA
+# (a user report, 2026-12-12: getprop, the kernel banner, the partition hashes) and from the official v1.1.78 FULL OTA
 # of the same build: https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
 # MTK9681_DOHKO_1.1.78_20261104-153435/ (XGIMI_HORSEPOPULAR_XR05C.bin, XR06C and XR08C are one object, the three FULL zips
-# too), unpacked on xgimi-ryzen ~/devices/g0171_fw/v1178/new; its metadata post-timestamp is the ro.build.date.utc of the
+# too), unpacked on build-host ~/devices/g0171_fw/v1178/new; its metadata post-timestamp is the ro.build.date.utc of the
 # unit. The build of the v1.1.66 branch two weeks later (both older than v1.2.11, which is another branch). Against
 # v1.1.66 (~/devices/g0171_fw/v1166) every input of the trial image is the same: the gmpf interface hash and its 1228
 # codes (aidl_codes.tsv byte-equal), the vendor and system gmpf libraries, com.xgimi.middle.jar and the gmpf service, the
@@ -16,7 +16,7 @@
 # of G0171 (dlp/dispcomm.ini, whitebalance/whitebalance.ini, the new dlp2 folder), which run as the unit's own vendor
 # under stock and under Lumen OS Live alike. tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against
 # these lines. Columns (tab separated): kind, key, value, evidence.
-fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.78:user/test-keys	getprop ro.build.fingerprint (report LR-3366S1; the FULL OTA post-build is the MediaTek one, below)
+fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.78:user/test-keys	getprop ro.build.fingerprint (report LR-UFWMGW; the FULL OTA post-build is the MediaTek one, below)
 fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.78:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
 fact	build_utc	1793779091	post-timestamp = getprop ro.build.date.utc of the unit (Wed Nov 4 15:58:11 CST 2026)
 fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi11041558:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint = getprop

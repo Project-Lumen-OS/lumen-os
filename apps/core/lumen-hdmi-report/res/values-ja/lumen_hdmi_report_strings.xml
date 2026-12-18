@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">EDID と CEC ログを分析用に送信</string>
+    <string name="lumen_hdmi_report_intro">「分析用に送信」を押すまで、プロジェクターからは何も送信されません。以下が送信される内容のすべてで、実際に送られるとおりです。</string>
+    <string name="lumen_hdmi_report_model">モデル: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">Lumen OS バージョン: %1$s</string>
+    <string name="lumen_hdmi_report_stock">プロジェクターのファームウェア: %1$s</string>
+    <string name="lumen_hdmi_report_unit">ユニット: %1$s（シリアル番号の一方向ハッシュの 4 文字。番号そのものは送信しません）</string>
+    <string name="lumen_hdmi_report_unknown">不明</string>
+    <string name="lumen_hdmi_report_edid">HDMI %1$d の EDID（%2$s、%3$d バイト）、つまりこの入力がソースに伝える内容:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: この Lumen バージョンはモジュールに入力の EDID を渡しません。</string>
+    <string name="lumen_hdmi_report_skipped">送信しない: 完全な EDID ではないファイル %1$d 個。</string>
+    <string name="lumen_hdmi_report_devices">HDMI-CEC 上のデバイス: %1$d</string>
+    <string name="lumen_hdmi_report_cec">直近 10 分間の CEC メッセージ: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">プロジェクターが保持する CEC メッセージ（この Lumen バージョンは時刻を渡しません）: %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">CEC ログ: このプロジェクターはモジュールに CEC 履歴を渡しません。</string>
+    <string name="lumen_hdmi_report_note">説明: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">何が問題ですか？ 任意、書いたとおりに送信されます</string>
+    <string name="lumen_hdmi_report_never">送信しないもの: シリアル番号、ネットワークアドレス、アカウント、その他のログ。</string>
+    <string name="lumen_hdmi_report_send">分析用に送信</string>
+    <string name="lumen_hdmi_report_sending">分析用に送信中…</string>
+    <string name="lumen_hdmi_report_no_contact">使用不可: 「Lumen サーバーと通信しない」がオンです。送信するには設定でオフにしてください。</string>
+    <string name="lumen_hdmi_report_nothing">送信する内容がありません: このプロジェクターはモジュールに EDID も CEC 履歴も渡しません。</string>
+    <string name="lumen_hdmi_report_sent">送信しました。レポートコード: %1$s</string>
+    <string name="lumen_hdmi_report_status">Telegram で状態を確認: QR コードを読み取ってください。リンクには秘密のキーが含まれるため、このレポートの状態を見られるのはあなただけです。共有しないでください。</string>
+    <string name="lumen_hdmi_report_failed">送信できませんでした（%1$s）。後でもう一度お試しください。</string>
+    <string name="lumen_hdmi_report_gone">このプレビューは古くなっています。もう一度開いてください。</string>
+</resources>

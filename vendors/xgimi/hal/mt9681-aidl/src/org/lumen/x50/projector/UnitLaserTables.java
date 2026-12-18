@@ -200,8 +200,8 @@ final class UnitLaserTables {
             }
 
             /**
-             * iris-flash-1206: the name the RS30 Flagship line's units give the same table, keyed by the stop's per
-             * mille instead of its two iris steps (a G0155 unit, v1.1.42, and a G0171 unit's stock dump LR-3WT772,
+             * the name the RS30 Flagship line's units give the same table, keyed by the stop's per
+             * mille instead of its two iris steps (a G0155 unit, v1.1.42, and a G0171 unit's report,
              * v1.2.11: wbElecsEN_LENS_THREE_SEG_iris0LvL&lt;0|1350&gt;_iris1LvL&lt;1000..200|66&gt;.json,
              * zoom segments = aperture.ini apertureOnZoomRatio_1 / _2 = 0 / 1.35). Read only where the step name is
              * absent. Whether the vendor of that line really drives these files is NOT proven yet (no live

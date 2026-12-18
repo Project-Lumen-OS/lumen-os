@@ -5,15 +5,21 @@ channel of a version), `Models` the device registry table (`python3 tools/stats/
 `test/run.sh`), `Device` the reads of the running system (model from the registry by `ro.boot.xgimi.modelname`, the
 serial, a DSU trial run, version and build), `StatsClient.maybeSend` the send with a host's `StatsState`.
 
-Hosts:
-- the updater (`apps/updater`, the APKs Z9xUpdater, LumenUpdater and Play6Updater): `Stats` adapts its `Store` (the install
-  id and the switch stay where they were, so an update does not make a new install id) and holds the first send after
-  an update until the one-time notice was shown;
-- an app without an updater (LumenProjector, LumenProjector on the X50 Ultra, Ultra Max and RS30): `StatsJob.schedule`
-  at boot (a run 30 s to 15 min after boot and a daily run), `PrefsState` as storage, the switch in its settings
-  (`PrefsState.setOn`). The manifest declares `org.lumen.stats.StatsJob` (BIND_JOB_SERVICE) and INTERNET.
+The projector job and the updater both send through `StatsClient`, with separate delivery state but the same
+`StatisticsConsent` choice as automatic problem reports. The existing switch in All settings > General > Help writes
+`Settings.Global` through that accessor. A previous opt-out is carried forward; otherwise a new system starts with
+the choice made before install, or on when there is no such choice. The user's choice, each app's import of its own
+old opt-out and the migrated default are separate keys, so a late migration write never undoes a choice. Without a
+choice of the user, statistics and automatic reports are on only while every fact behind the default holds, read again
+at every send (a stored default alone is never consent): the image's list (`ro.lumen.stats.apps`, written by every
+image recipe from `apps/core/lumen-privacy/image/stats_apps_prop.txt` or a line's own file of that name, `build.py
+check` refuses an image without it) is fully a comma list of package ids, every listed app is installed and has
+imported its old opt-out, and no app found one. A missing, empty or malformed list, a listed app that is missing or has
+not checked yet, or a refusal anywhere means off; the wait
+ends as off after two boots or a day of uptime (details in `StatisticsConsent`). An opt-out also resets the delivery ids
+on the next use in each app, even if consent was restored in the meantime. The separate No contact switch still blocks all
+requests to Lumen servers. The updater still holds its first send until the one-time notice is answered.
 
-Privacy (README "Privacy"): a random install id (a new one after the switch was off or the app data was cleared), the
-serial (the server keeps a keyed hash), model, XGIMI model, version, version code, build, channel, trial or installed,
-and after an update the previous version and how it was installed. Nothing before the first-run setup ends, nothing
-while the switch is off. Tests: `sh apps/core/lumen-stats/test/run.sh`.
+The ping includes a random install id, model, build, version and update information. The unit bucket is derived by
+a slow KDF and truncated; the serial itself never leaves the device. Nothing is sent before setup or while off.
+Tests: `sh apps/core/lumen-stats/test/run.sh`.

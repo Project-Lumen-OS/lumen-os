@@ -32,7 +32,7 @@ done < "$T"
 rm -f "$T"
 [ "$n" -ge 8 ] || { echo "FAIL only $n projector recipes found"; bad=1; }
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$G/devices/g0130/app/LumenProjector.manifest.diff" > "$HBM/AndroidManifest.xml"
+HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.manifest.diff)" > "$HBM/AndroidManifest.xml"
 for m in LumenProjector/core LumenProjector LumenProjector/host/activity LumenProjector; do
   f="$G/apps/$m/AndroidManifest.xml"
   [ "$m" = LumenProjector ] && f=$HBM/AndroidManifest.xml

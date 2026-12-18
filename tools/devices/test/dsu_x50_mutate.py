@@ -23,6 +23,8 @@ M64 = 'row("x50max", "G0100", X50MAX, "1.2.64", G0100_LIVE ? RevisionVerdict.LIV
 M54 = 'row("x50max", "G0100", X50MAX, "1.2.54", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
 U1338 = 'row("x50", "G0111", X50, "1.3.38", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,'
 M1338 = 'row("x50max", "G0100", X50MAX, "1.3.38", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
+U1266 = 'row("x50", "G0111", X50, "1.2.66", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,'
+M1266 = 'row("x50max", "G0100", X50MAX, "1.2.66", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
 T99 = 'row("titanpro", "H0062", TITAN, "1.2.99", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,'
 T54 = 'row("titanpro", "H0062", TITAN, "1.2.54", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,'
 TANY = 'row("titanpro", "H0062", TITAN, ANY, RevisionVerdict.REFUSE, null, null,'
@@ -71,6 +73,13 @@ MUTANTS = [
     ("rev_m1338_gone", R, M1338, M1338.replace('"1.3.38"', '"1.3.39"')),
     ("rev_u1338_max_product", R, U1338, U1338.replace('"Product_dianapro"', '"Product_dianamax"')),
     ("rev_u1338_any_blobs_set", R, U1338, U1338.replace("X50_BLOBS_SET,", "null,")),
+    ("rev_u1266_dry", R, U1266, U1266.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_u1266_gone", R, U1266, U1266.replace('"1.2.66"', '"1.2.67"')),
+    ("rev_u1266_max_product", R, U1266, U1266.replace('"Product_dianapro"', '"Product_dianamax"')),
+    ("rev_u1266_any_blobs_set", R, U1266, U1266.replace("X50_BLOBS_SET,", "null,")),
+    ("rev_m1266_dry", R, M1266, M1266.replace("G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY", "RevisionVerdict.DRY")),
+    ("rev_m1266_gone", R, M1266, M1266.replace('"1.2.66"', '"1.2.67"')),
+    ("rev_m1266_ultra_product", R, M1266, M1266.replace('"Product_dianamax"', '"Product_dianapro"')),
     ("rev_tm1338_dry", R, M1338T, M1338T.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
     ("rev_tm1338_gone", R, M1338T, M1338T.replace('"1.3.38"', '"1.3.39"')),
     ("rev_tm1338_pro_product", R, M1338T, M1338T.replace('"Product_dianahymax"', '"Product_dianahypro"')),
@@ -100,8 +109,8 @@ MUTANTS = [
     ("prof_family_own_blobs", P, "X50.share, X50.drop, X50.blobsSize, X50.hal,", "X50.share, X50.drop, 4 << 20, X50.hal,"),
     ("prof_family_no_eye", P, "                X50.eyeSwitch, image);", "                false, image);"),
     ("prof_family_image_any", P, "if (!familyImage.equals(dev)) return", "if (false) return"),
-    ("prof_family_not_x50_build", P, 'if (!"x50".equals(d.prop("ro.lumen.image_family"))) return "the running image is not an X50 build',
-     'if (false) return "the running image is not an X50 build'),
+    ("prof_family_not_x50_build", P, 'if (imageFamily != null && !imageFamily.equals(d.prop("ro.lumen.image_family"))) return "the running image is not the build',
+     'if (false) return "the running image is not the build'),
     ("prof_max_image_none", P, '"XGIMI X50 Ultra Max", "g0100");', '"XGIMI X50 Ultra Max", null);'),
     ("prof_max_image_ultra", P, '"XGIMI X50 Ultra Max", "g0100");', '"XGIMI X50 Ultra Max", "g0111");'),
     ("prof_ultra_image_none", P, XP, XP.replace('"g0111");', "null);")),

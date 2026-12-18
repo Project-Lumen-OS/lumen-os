@@ -19,8 +19,11 @@ import java.util.concurrent.locks.ReentrantLock;
  * release. What this option left off is marked ({@link Owed}) before the light goes off, so an app that died
  * meanwhile ({@link #onCrash}, the next start's {@link #restore}) or a wake from sleep gives it back; the first start of
  * a boot with the option on lights it once ({@link #restore(boolean)}). The user's own Turn off screen wins: while it
- * holds the light off nothing here switches it. Plain Java: {@link #step} is the loop's body and {@link #watch} the
- * watchdog's, host tests drive both directly.
+ * holds the light off nothing here switches it. With a fade in the tuning ({@link BlackFrame.Tuning#fadeOutMs}) the
+ * light is dimmed in halving steps before it goes off and comes back at the first picture at once at that dimmed level,
+ * then rises to the user's own light; a light that does not dim now (another module's dim, HDR, 3D, game mode, the
+ * vendor's dynamic black) switches hard as before, and every way the light comes back also gives a held dim back.
+ * Plain Java: {@link #step} is the loop's body and {@link #watch} the watchdog's, host tests drive both directly.
  */
 public final class BlackFrameRun {
     /** The family's frame source. */
@@ -45,6 +48,18 @@ public final class BlackFrameRun {
 
         /** The user's Turn off screen holds the light off now: this option leaves the light alone. */
         boolean userOff();
+
+        /**
+         * A fade may start now: the user's own light on the full scale (per mille), negative when not (no dim on this
+         * light, the family keeps the light the user's: HDR, 3D, game mode, the vendor's dynamic black).
+         */
+        default int fadeFrom() throws Exception { return -1; }
+
+        /** One fade step: the light at {@code permille} of the full scale; false = not taken (another holder, the pace). */
+        default boolean dim(int permille) throws Exception { return false; }
+
+        /** The user's own light back after {@link #dim}. */
+        default void back() throws Exception { }
     }
 
     /** Whether this option left the light off, kept over an app restart within one boot. */
@@ -78,6 +93,15 @@ public final class BlackFrameRun {
     private boolean opened;
     private int fails;
     private long statsAt = -1, captured, black, offs;
+    /**
+     * The fade ({@link BlackFrame.Tuning#fadeOutMs}, under the light lock): the user's light it started from, the dim
+     * held now (per mille of the full scale, -1 = none: the user's own light), the level the light came back at, the
+     * direction (out: dims before the off; in: the rise after the on), its step and when the next one is due.
+     */
+    private int fadeUser = -1, fadeLow = -1, fadeStep;
+    private volatile int level = -1;
+    private boolean fadingOut, fadingIn;
+    private long fadeAt;
     /** When the last frame came (or the session opened): the watchdog's clock. */
     private volatile long lastFrameAt;
     private Thread thread, watcher, ending;
@@ -116,6 +140,7 @@ public final class BlackFrameRun {
         try {
             boolean wasOff = rule.stop() == BlackFrame.Act.ON;
             if (wasOff || owed.owed()) relight(why);
+            else giveBackDim();                        // a rise (or a fade short of the off): the user's light now
         } finally {
             if (locked) lightLock.unlock();
         }
@@ -219,6 +244,8 @@ public final class BlackFrameRun {
         if (rule.off() || owed.owed()) {
             log.log("black frame: no frame for " + since + " ms, the light back");
             release("watchdog");
+        } else if (level >= 0) {
+            release("watchdog");                       // a rise that stopped with its frames: the user's light
         }
         return t.staleMs;
     }
@@ -266,6 +293,7 @@ public final class BlackFrameRun {
             } else if (light.userOff()) {
                 rule.stop();                      // the user's own light off: not ours to give back
                 owed.owe(false);
+                giveBackDim();
             } else {
                 act(rule.frame(lit));
             }
@@ -287,35 +315,127 @@ public final class BlackFrameRun {
     /** Under the light lock. */
     private void act(BlackFrame.Act a) {
         if (a == BlackFrame.Act.OFF) {
-            owed.owe(true);
-            try {
-                light.off();
-                offs++;
-            } catch (Exception e) {
-                log.log("black frame: light off: " + e);
-                rule.stop();
-                relight("light off failed");
-            }
+            if (!fadeOut()) lightOff();
         } else if (a == BlackFrame.Act.ON) {
             relight("picture");
+        } else {
+            fadeTick();
+        }
+    }
+
+    /** Under the light lock: the light off now (the rule's off, or the end of its fade). */
+    private void lightOff() {
+        fadingOut = false;
+        owed.owe(true);
+        try {
+            light.off();
+            offs++;
+        } catch (Exception e) {
+            log.log("black frame: light off: " + e);
+            rule.stop();
+            relight("light off failed");
+        }
+    }
+
+    /**
+     * Under the light lock, the rule says off: with a fade ({@link BlackFrame.Tuning#fadeOutMs}, a light that dims and
+     * nothing that keeps it the user's) its first step now and true; the light goes off at the fade's end
+     * ({@link #fadeTick}). False = off at once (no fade, or the light does not dim now: the hard switch of before).
+     */
+    private boolean fadeOut() {
+        if (t.steps(t.fadeOutMs) == 0) return false;
+        if (level < 0) {
+            try {
+                fadeUser = light.fadeFrom();
+            } catch (Exception e) {
+                log.log("black frame: fade: " + e);
+                fadeUser = -1;
+            }
+            if (fadeUser <= 0) return false;
+        }
+        fadingIn = false;
+        fadingOut = true;
+        fadeStep = 0;
+        fadeAt = clock.now();
+        fadeTick();
+        return true;
+    }
+
+    /**
+     * Under the light lock, at every frame: the fade's next step when it is due. Out: each step halves the light, then
+     * the off (a step the light does not take: the off at once). In: from the level the light came back at up to the
+     * user's own light along an even ratio, the last step gives his light back (a step not taken: his light at once).
+     */
+    private void fadeTick() {
+        if (!fadingOut && !fadingIn) return;
+        if (clock.now() < fadeAt) return;
+        if (fadingOut) {
+            if (fadeStep < t.steps(t.fadeOutMs) && fadeStep((level >= 0 ? level : fadeUser) / 2)) return;
+            lightOff();
+            return;
+        }
+        int n = t.steps(t.fadeInMs);
+        if (fadeStep + 1 < n && fadeLow > 0 && fadeStep(rise(fadeStep + 1, n))) return;
+        giveBackDim();
+    }
+
+    /** Step {@code k} of {@code n} of the rise: from the level the light came back at to the user's, an even ratio. */
+    private int rise(int k, int n) {
+        return (int) Math.round(fadeLow * Math.pow((double) fadeUser / fadeLow, k / (double) n));
+    }
+
+    /** One fade step at {@code permille}: taken, the next one {@link BlackFrame.Tuning#fadeStepMs} later. */
+    private boolean fadeStep(int permille) {
+        boolean taken;
+        try {
+            taken = light.dim(permille);
+        } catch (Exception e) {
+            log.log("black frame: fade step: " + e);
+            taken = false;
+        }
+        if (!taken) return false;
+        level = permille;
+        fadeStep++;
+        fadeAt = clock.now() + t.fadeStepMs;
+        return true;
+    }
+
+    /** Under the light lock: the fade ends, the user's own light back when a dim of it is held. */
+    private void giveBackDim() {
+        fadingOut = fadingIn = false;
+        if (level < 0) return;
+        level = -1;
+        try {
+            light.back();
+        } catch (Exception e) {
+            log.log("black frame: light back: " + e);
         }
     }
 
     private void relight(String why) {
         boolean locked = lock();
+        boolean neverOff = fadingOut;                      // a fade short of the off: nothing to switch on
+        fadingOut = false;
         try {
             if (light.userOff()) {
                 owed.owe(false);
                 return;
             }
             try {
-                light.on();
+                if (!neverOff) light.on();
                 owed.owe(false);
                 if (!"picture".equals(why)) log.log("black frame: light on (" + why + ")");
             } catch (Exception e) {
                 log.log("black frame: light on (" + why + "): " + e);
             }
+            if ("picture".equals(why) && level > 0 && t.steps(t.fadeInMs) > 0) {
+                fadingIn = true;                           // the rise: on at the faded level, then up (fadeTick)
+                fadeLow = level;
+                fadeStep = 0;
+                fadeAt = clock.now() + t.fadeStepMs;
+            }
         } finally {
+            if (!fadingIn) giveBackDim();
             if (locked) lightLock.unlock();
         }
     }
@@ -348,6 +468,8 @@ public final class BlackFrameRun {
     private void end(boolean relight) {
         if (relight) release("session end");
         else rule.stop();
+        fadingOut = fadingIn = false;                  // a sleep: Core parks a held dim, the wake gives it back
+        level = -1;
         if (opened) {
             try {
                 frames.close();

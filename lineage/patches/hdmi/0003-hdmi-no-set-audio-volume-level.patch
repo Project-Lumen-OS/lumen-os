@@ -6,7 +6,7 @@ variable, HdmiControlService.checkAndUpdateAbsoluteVolumeBehavior stops at its c
 asks a soundbar about <Set Audio Volume Level> or sends it; no stock XGIMI app sets a device volume behaviour.
 LineageOS 21 keeps the AOSP list (HDMI ARC, eARC), so with a bar that does not refuse the 0x7F probe AOSP turns on
 absolute volume and its AbsoluteVolumeChangedListener sends <Set Audio Volume Level> with the index of every set volume
-call (voice assistant, the sleep timer giving the volume back, cmd media_session): Slava's LG WOWCAST on the X50
+call (voice assistant, the sleep timer giving the volume back, cmd media_session): a tester's LG WOWCAST on the X50
 (beta24, 2026-11-30) ignored 05:73:03 and 05:73:09, the projector then showed a level the bar did not have, and a bar
 that obeys would take a level that may be stale.
 
@@ -14,7 +14,7 @@ The TV marks the System Audio device as not supporting the message when the fram
 (querySetAudioVolumeLevelSupport) and when a <Report Features> named it supported (startNewAvbAudioStatusAction), and
 decides again. Absolute volume on the TV is then AOSP's adjust-only one: the volume keys still go to the bar as
 <User Control Pressed>, the bar's <Report Audio Status> still moves the index (HdmiControlService unchanged), no probe,
-no <Set Audio Volume Level>. Device-neutral, every family. Whether absolute volume stays at all is the owner's open
+no <Set Audio Volume Level>. Device-neutral, every family. Whether absolute volume stays at all is the maintainer's open
 choice (stock: none); this patch is the part both choices share.
 
 --- a/frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java

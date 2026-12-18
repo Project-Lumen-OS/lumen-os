@@ -12,8 +12,8 @@ import org.lumen.projector.panel.PowerKeyPrefs;
 /**
  * What a short press and the hold of the remote power key do where the key runs through PowerKey (gmpf) or
  * Play6PowerKey: one rule over the user's setting (General, "Short press of the power key", lumen-menu PowerKeyPrefs;
- * the stock power menu by default, the hold does the other action; a short press while the power menu is open powers
- * off, as stock). The X50 family reads the same setting through lumen-menu PowerPress. Both press machines call only
+ * the stock power menu by default, the hold does the other action; a short press while the power menu is open is its
+ * Sleep, as stock: the power key's standby, never a power off). The X50 family reads the same setting through lumen-menu PowerPress. Both press machines call only
  * {@link #shortPress} and {@link #hold}. Main thread.
  */
 final class PowerKeyPress {
@@ -34,7 +34,7 @@ final class PowerKeyPress {
     private static void run(Context ctx, PowerAction a, String press) {
         if (a == PowerAction.MENU) menu(ctx, press);
         else if (a == PowerAction.SLEEP) sleep(ctx, press);
-        else if (a == PowerAction.POWER_OFF && !PowerMenu.powerOffNow("power key " + press + " again")) {
+        else if (a == PowerAction.MENU_SLEEP && !PowerMenu.sleepNow("power key " + press + " again")) {
             Log.i(TAG, press + ": the power menu closed meanwhile");
         }
     }

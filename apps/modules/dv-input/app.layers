@@ -1,0 +1,8 @@
+# Recipe of the Lumen Store module Dolby Vision on this input (apps/modules/dv-input):
+# Dolby Vision on or off per HDMI input, as the module's own row in the HDMI part of the Picture page. It talks to
+# Lumen Core over the provider protocol of org.lumen.core (capabilities hdmi_dv, rows, settings, events; Core API 10);
+# its texts in every language from its own res. Signed by the Lumen module key.
+app       LumenModuleDvInput
+module    lumen-module-api
+top       apps/modules/dv-input
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

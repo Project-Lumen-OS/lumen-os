@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- lumen-module-web: the texts every module with a web page shows the same way (WebScreen, WebService) -->
+<resources>
+    <string name="lumen_web_open">Open on a phone or a computer</string>
+    <string name="lumen_web_code">Code %1$s</string>
+    <string name="lumen_web_note">Code %1$s, %2$s</string>
+</resources>

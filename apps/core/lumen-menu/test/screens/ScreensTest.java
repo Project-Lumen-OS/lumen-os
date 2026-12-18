@@ -226,7 +226,7 @@ public final class ScreensTest {
         check(inkIn(tl, 400, 906, 1520, 940), tag + ": the reset and back line under it");
         check(v.cornerName().equals(CTX.getString(R.string.lumen_corner_tl)), tag + ": corner name TL");
         png(tl, "corner_tl_" + tag);
-        // keystone-fine-1211: the step line under the circle hint (stock grey, 1 pixel in the accent) and hold OK named
+        // the step line under the circle hint (stock grey, 1 pixel in the accent) and hold OK named
         check(v.stepText().equals(CTX.getString(R.string.lumen_corner_step_standard)), tag + ": the page opens in the stock step");
         check(!accentIn(tl, 400, 200, 1520, 360), tag + ": the stock step line is not in the accent");
         check(inkIn(tl, 400, 818, 1520, 852), tag + ": the hold OK line over the move keys");

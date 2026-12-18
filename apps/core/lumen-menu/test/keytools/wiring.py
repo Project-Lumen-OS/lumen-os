@@ -7,7 +7,7 @@ KeyToolsTest proves the rule and the window hosts; this checks the device glue i
     long press and the remote's own gear hold (gearLong) run only then; the X50 never over the eye-protection cover;
   - the manual focus of the Z9X, RS 20, HB and Play 6 is a tool window (ToolWindow: an overlay window of the host, in
     front when it is added, gone when it closes), never an activity: a tool activity paused the player in front and DRM
-    Play Lite restarted its stream when manual focus closed (LR-PVFCD0); the overlay host closes it on HOME and sleep;
+    Play Lite restarted its stream when manual focus closed (a user report); the overlay host closes it on HOME and sleep;
   - the X50 manual focus, corner and lens screens are tool screens (ToolActivity: in front at onResume, gone at
     onPause) with their menu key; manual focus closes on it as on every other key;
   - every panel whose hint names Menu (fine corner adjustment, zoom card, Play 6 zoom and shift card) is a tool panel;
@@ -36,7 +36,7 @@ CHECKS = []
 CHECKS.append((Z + "KeyReceiver.java", "the gear asks the tool rule before the quick menu and the long action",
                [GEAR_SHORT, GEAR_LONG, "import org.lumen.menu.KeyTools;"], ["Play6ZoomShiftPanel.onMenuKey"]))
 # one ManualFocusWindow in the core for every gmpf family (HB since step 2c, Play 6 since step 3b); the Play 6 corner
-# card is the core feature Play6KeystonePanel (step 3b part 7). LR-PVFCD0: a window of the overlay host, no activity
+# card is the core feature Play6KeystonePanel (step 3b part 7). a user report: a window of the overlay host, no activity
 CHECKS.append((Z + "ManualFocusWindow.java", "manual focus is a tool window the gear closes, opened without an activity",
                [MF_TOOL, MF_MENU, MF_OPEN], ["startActivity(", "extends ToolActivity", "Intent"]))
 CHECKS += [
@@ -52,12 +52,12 @@ CHECKS += [
 ]
 # no manual focus activity is declared any more: every manifest the overlay host apps are built from
 for mf in ("apps/LumenProjector/core/AndroidManifest.xml", "devices/g0058/app/LumenProjector.manifest.xml",
-           "devices/g0130/app/LumenProjector.manifest.diff"):
+           "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff"):
     CHECKS.append((mf, "no manual focus activity (it pauses the player under it)", [], [".ManualFocus"]))
 for kst in ("panel/ManualKeystonePanel.java", "panel/Play6KeystonePanel.java"):
     CHECKS.append((Z + kst, "the fine corner adjustment is a tool panel (Menu: view)",
                    [TOOL_PANEL, "            case KeyEvent.KEYCODE_MENU:"], []))
-    # keystone-fine-1211: the held gear switches pixel steps (org.lumen.menu.KeystoneStep), every move takes the step
+    # the held gear switches pixel steps (org.lumen.menu.KeystoneStep), every move takes the step
     CHECKS.append((Z + kst, "the held gear switches 1-pixel steps, the arrows and the held-key lead take the step",
                    ["    protected void onMenuHeld() {\n        boolean on = step.toggle();\n",
                     "    private final KeystoneStep step = KeystoneStep.stock();\n",
@@ -151,7 +151,7 @@ def main(g):
         timers = [l.strip() for l in s.splitlines() if TIMER.search(l) and l.strip() not in allowed]
         if timers:
             bad += 1
-            print("FAIL %s: a timer in manual focus (no idle close, owner 2026-11-28): %s" % (f, timers))
+            print("FAIL %s: a timer in manual focus (no idle close, 2026-11-28): %s" % (f, timers))
         else:
             print("ok   %s: no timer closes manual focus" % os.path.basename(f))
     print("keytools wiring: %d checks, %s" % (len(CHECKS) + len(NO_TIMER), "all green" if not bad else "%d RED" % bad))

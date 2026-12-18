@@ -3,7 +3,7 @@
 """Key walk of the problem report screen on an EMULATOR (never a user's projector), with the test APK of
 test/ui/build.sh and the fake server of test/ui/fake_server.py (trusted by the test APK only). For each language and theme it opens the screen and
 ASSERTS by D-pad keys: the focus starts on Send report, the details page opens from its row and Back returns to that
-row, Send collects and uploads with a moving progress and Cancel focused, the code LR-4AD5M6 shows with Done focused,
+row, Send collects and uploads with a moving progress and Cancel focused, the code a user report shows with Done focused,
 Back returns to the start with the code as the last report, the switch flips with OK both ways, a refused report shows
 why with Try again focused, an unreachable server gives the offline (queued) screen, Back on the start leaves, and the
 page is drawn in the theme asked (field and pane pixels). One screenshot per state into OUT.
@@ -171,33 +171,20 @@ def walk(lang, theme):
     check(S["lumen_report_cancel"] in s[1], tag + ": sending shows progress with Cancel focused (focused: %r)" % s[1])
     check(S["lumen_report_collecting"] in s[3] or S["lumen_report_sending"] in s[3], tag + ": progress title")
     end = time.time() + 120
-    while time.time() < end and "LR-4AD5M6" not in s[3]:
+    while time.time() < end and "LR-U8SZC3" not in s[3]:
         time.sleep(0.5)
         s = state()
-    s = wait(lambda s: "LR-4AD5M6" in s[3] and S["lumen_report_done"] in s[1], 5, tag + ": the code with Done focused")
+    s = wait(lambda s: "LR-U8SZC3" in s[3] and S["lumen_report_done"] in s[1], 5, tag + ": the code with Done focused")
     check(S["lumen_report_code"] in s[3], tag + ": the code label")
     time.sleep(0.6)
     shot("done_" + tag)
     key("KEYCODE_BACK")
     s = wait(lambda s: S["lumen_report_send"] in s[1], 5, tag + ": BACK on the code returns to Send report")
-    check("LR-4AD5M6" in s[3] and S["lumen_report_last"] in s[3], tag + ": the start names the last report")
+    check("LR-U8SZC3" in s[3] and S["lumen_report_last"] in s[3], tag + ": the start names the last report")
     time.sleep(0.6)
     shot("start_" + tag)
-    key("KEYCODE_DPAD_DOWN")
-    s = wait(lambda s: S["lumen_report_auto"] in s[1], 5, tag + ": DOWN reaches Send automatically")
-    was = s[2]
-    check(was == "true", tag + ": automatic reports are on by default")
-    key("KEYCODE_DPAD_CENTER")
-    s = wait(lambda s: s[2] is not None and s[2] != was, 5, tag + ": OK turns the switch off")
-    check(S["lumen_report_auto"] in s[1], tag + ": the focus stays on the switch row")
-    time.sleep(0.4)
-    shot("auto_off_" + tag)
-    key("KEYCODE_DPAD_CENTER")
-    wait(lambda s: s[2] == was, 5, tag + ": OK turns it on again")
     url(GOOD)                                          # the fake server again before the refused send
     open(MODE, "w").write("reject")
-    key("KEYCODE_DPAD_UP")
-    wait(lambda s: S["lumen_report_send"] in s[1], 5, tag + ": UP back on Send report")
     key("KEYCODE_DPAD_CENTER")
     s = wait(lambda s: S["lumen_report_retry"] in s[1], 120, tag + ": a refused report shows Try again focused")
     check(S["lumen_report_failed_title"] in s[3] and S["lumen_report_err_rejected"] in s[3], tag + ": failed says why")

@@ -22,7 +22,7 @@ GPR = os.path.join(CORE, 'src/org/lumen/projector/game/GamePicture.java')
 X5GP = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50GamePicture.java')
 X5R = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50PictureRows.java')
 X5S = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/GameSequences.java')
-X5F = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java')
+X5F = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Mt9681Features.java')
 X5H = os.path.join(CORE, '../../../vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50HdmiRows.java')
 HBP = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java')
 Z9P = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java')
@@ -40,13 +40,79 @@ HBR = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/pro
 HFA = os.path.join(CORE, '../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java')
 AFA = os.path.join(CORE, '../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java')
 P6 = os.path.join(CORE, '../../../vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/game/GameMode.java')
+
+
+def holding(layer, marker):
+    """The file of an adapter layer that holds a line (found by what it holds, no model name spelled here)."""
+    root = os.path.join(CORE, '../../../vendors/xgimi/hal', layer, 'src')
+    for d, _, files in os.walk(root):
+        for f in sorted(files):
+            p = os.path.join(d, f)
+            if f.endswith('.java') and marker in open(p, encoding='utf-8').read():
+                return p
+    return os.path.join(root, 'no file holds ' + marker)
+
+
+# the gmpf AIDL line's menu adapter (Copy into Game: it names the game picture)
+AMF = holding('aidl-gmpf', 'static boolean userMode(Integer raw)')
+# the gmpf AIDL line's menu write and game menu (the user's own values of the game picture)
+HBMF = holding('aidl-gmpf', 'private static void gameValue(FeatureId feature, GmpfClient g, Gmpf2Client g2) {')
+HBG = holding('aidl-gmpf', 'after speed: 147(')
 MUTANTS = [
-    # ---- ux-1213: what the menu shows of a running game mode (GamePicture.shown)
-    ('shown: a stopped game mode names the game picture', GPR, '        if (!running) return Shown.AS_READ;\n', ''),
-    ('shown: a pick still names the game picture', GPR, '        if (!leads) return Shown.GAME_PICTURE;', '        if (leads || !leads) return Shown.GAME_PICTURE;'),
-    ('shown: low latency always left after a pick', GPR, 'return gameOnlyLowLatency ? Shown.LOW_LATENCY_LEFT : Shown.AS_READ;', 'return Shown.LOW_LATENCY_LEFT;'),
-    ('shown: low latency never left', GPR, 'return gameOnlyLowLatency ? Shown.LOW_LATENCY_LEFT : Shown.AS_READ;', 'return Shown.AS_READ;'),
-    ('the MT9681 game mode on keeps the pick', X5H, 'if (done && g != GAME_OFF_INDEX) dropPick();', 'if (done && g == GAME_OFF_INDEX) dropPick();'),
+    # ---- Copy into Game on the gmpf AIDL line (the shared rule names the game picture)
+    ('copy into game: the gmpf AIDL adapter names no game picture', AMF,
+     'b.put(FeatureId.PICTURE_MODE, GamePicture.modeToken(sn.pictureMode, own));', 'b.put(FeatureId.PICTURE_MODE, own);'),
+    ('copy into game: the game picture taken for a user mode', AMF,
+     ' && !GamePicture.isGame(raw) && PictureMode.fromWire(raw) == null;', ' && PictureMode.fromWire(raw) == null;'),
+    ('game picture rule: another mode id', GPR, 'public static final int MODE = 4;', 'public static final int MODE = 5;'),
+    ('game picture rule: nothing read is the game picture', GPR, 'return raw != null && raw == MODE;', 'return raw == null || raw == MODE;'),
+    ('game picture rule: a gmpf read keeps its own token', GPR, 'return isGame(raw) ? GAME_TOKEN : other;', 'return other;'),
+    ('game picture rule: every gmpf read named Game', GPR, 'return isGame(raw) ? GAME_TOKEN : other;', 'return GAME_TOKEN;'),
+    # ---- the game picture named while the game mode runs, the removed option's held levels back
+    ('game truth: the game picture not named', X5H, 'read(b, x -> x.put(FeatureId.PICTURE_MODE, GamePicture.GAME_TOKEN));', ''),
+    ('held levels: the old picks stay', GPR, '        if (any(s, PICK)) for (String k : s.keys()) if (k.startsWith(PICK)) s.put(k, NONE);\n', ''),
+    # the user's own values of the game picture lead over the game picture style (TITAN Noir Max beta25)
+    ('own values: the style goes over them', GPR, '        if (!ownOn(s, port)) return true;\n', '        if (!ownOn(s, port) || port > 0) return true;\n'),
+    ('own values: the HDR type read without a lead', GPR, '        if (!ownOn(s, port)) return true;\n',
+     '        if (!ownOn(s, port)) {\n            try { hdr.read(); } catch (Throwable t) { }\n            return true;\n        }\n'),
+    ('own values: one lead for every signal kind', GPR, '        return OWN + port + "_" + hdrType;', '        return OWN + port + "_";'),
+    ('own values: an unreadable HDR type sends the style', GPR,
+     '            return s.get(ownKey(port, hdr.read())) != 1;\n        } catch (Throwable t) {\n            return false;',
+     '            return s.get(ownKey(port, hdr.read())) != 1;\n        } catch (Throwable t) {\n            return true;'),
+    ('own values: a reset keeps the lead', GPR, 's.put(ownKey(port, hdrType), reset ? NONE : 1);', 's.put(ownKey(port, hdrType), 1);'),
+    ('own values: kept without an HDMI port', GPR, '        if (port < 1) return;\n        s.put(ownKey', '        s.put(ownKey'),
+    ('own values: a style picked keeps the lead', GPR, 'if (k.startsWith(OWN + port + "_")) s.put(k, NONE);', 'if (k.startsWith(OWN + port + "_")) s.put(k, 1);'),
+    ('own values: a style picked clears every port', GPR, 'if (k.startsWith(OWN + port + "_")) s.put(k, NONE);', 'if (k.startsWith(OWN)) s.put(k, NONE);'),
+    ('own values: the app store ignored', GPR, '        if (s != null) edited(s, port, hdrType, reset);', ''),
+    ('own values: the reset sends no style', GPR, '        s.send(port);\n', ''),
+    ('own values: the reset sends without a port', GPR, '        if (s == null || port < 1) return false;', '        if (s == null) return false;'),
+    ('own values: MT9681 never keeps them', X5A, 'org.lumen.projector.game.GamePicturePrefs.installOwn(ctx);', ''),
+    ('own values: the MT9681 write not marked', X5F, '                    gameValue(feature);\n', ''),
+    ('own values: the MT9681 re-send ignores them', X5S, 'boolean style = GamePicture.styleMay(port, h::hdrType);', 'boolean style = true;'),
+    ('own values: the MT9681 afterSpeed ignores them', X5S, 'resend(h, port, GamePicture.styleMay(port, h::hdrType));', 'resend(h, port, true);'),
+    ('own values: the MT9681 style pick keeps the lead', X5S, ') GamePicture.styled(src);', ') { }'),
+    ('own values: the MT9681 picture reset sends no style', X5P,
+     'if (ok) afterReset(port -> GamePicture.resetInGame(port, env.pro.hdrType()));', ''),
+    ('own values: HB never keeps them', AFA, 'org.lumen.projector.game.GamePicturePrefs.installOwn(c);', ''),
+    ('own values: the HB write not marked', HBMF, 'if (r == null) gameValue(feature, g, g2);', ''),
+    ('own values: the HB afterSpeed ignores them', HBG, 'if (!GamePicture.styleMay(port, g::getHdrType)) {', 'if (false) {'),
+    ('own values: the HB style pick keeps the lead', HBG, ') GamePicture.styled(port);', ') { }'),
+    ('held levels: reads without a hold', GPR, '        if (!any(s, HELD)) return "kept: nothing held";\n', ''),
+    ('held levels: written back while the game runs', GPR,
+     '        if (running(v.prop())) return "kept: game mode on, the held levels come back when it ends";\n', ''),
+    ('held levels: a refused write claimed', GPR, '            b.append(l.write(held) ? l.name() + " back to "', '            b.append(true ? l.name() + " back to "'),
+    ('held levels: another mode written', GPR, '            String key = heldKey(mode, hdr, l.name());', '            String key = heldKey(2, hdr, l.name());'),
+    ('MT9681 held levels: MEMC never back', X5GP, 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic));', ''),
+    ('MT9681 held levels: reads without a hold', X5GP, '        if (!GamePicture.busy()) return "kept: nothing held";\n', ''),
+    ('MT9681 held levels: the old option file kept', X5A, 'org.lumen.projector.panel.GamePictureFreePrefs.forget(ctx);', ''),
+    ('gmpf held levels: reads without a hold', GGP, '        if (!GamePicture.busy()) return "kept: nothing held";\n', ''),
+    ('gmpf held levels: never back', GGP, '        return GamePicture.restore(vendor(g, g2));', '        return "";'),
+    ('gmpf: the old option file kept', APP, 'try { org.lumen.projector.panel.GamePictureFreePrefs.forget(app); }', 'try { }'),
+    ('gmpf: HB picture mode open in game mode', HBP, 'if (gameModeOn(g, raw)) return "blocked_game";\n        if (m == PictureMode.COLOR_ACCURACY',
+     'if (m == PictureMode.COLOR_ACCURACY'),
+    ('gmpf: HB user picture mode open in game mode', HBP,
+     'if (raw != null && raw.equals(user)) return null;\n            if (gameModeOn(g, raw)) return "blocked_game";',
+     'if (raw != null && raw.equals(user)) return null;'),
     ('any type closes', NG, 'if (prop[1] != 1 || prop[0] != 0) return false;', 'if (prop[0] != 0) return false;'),
     ('the state is not tested', NG, 'if (prop[1] != 1 || prop[0] != 0) return false;', 'if (prop[1] != 1) return false;'),
     ('the switch is ignored (ALLM only)', NG, 'return allmSwitch ? !allm : !gameDevice;', 'return !allm;'),
@@ -97,7 +163,7 @@ MUTANTS = [
     ('MT9681: a stale re-send runs', X6, 'if (ask != sAsk) return;', ''),
     ('MT9681: the echo loops', X6, 'if (SystemClock.uptimeMillis() < sEchoUntil) return;', ''),
     ('MT9681: the sink does not feed the start', X5A, 'X50GameAuto.onTvEvent(type, msg);', ''),
-    # game-dtm-1130: the game mode's HDR pick (GameHdr)
+    # the game mode's HDR pick (GameHdr)
     ('HDR pick: kept outside game mode', GH, 'if (!valid(mode) || !running || hdrType != HDR10) return false;',
      'if (!valid(mode) || hdrType != HDR10) return false;'),
     ('HDR pick: kept with SDR', GH, 'if (!valid(mode) || !running || hdrType != HDR10) return false;',
@@ -148,40 +214,11 @@ MUTANTS = [
     ('MT9681 HDR pick: the row is not the pick', X5P, 'if (done) pickedInGame(type, want);', ''),
     ('MT9681 HDR pick: the keep over a pick', X5P, 'if (GameHdr.picked() || p == null', 'if (p == null'),
     ('MT9681 HDR pick: the recipe lacks it', X5C, 'src/org/lumen/projector/game/GameHdr.java\n', ''),
-    # game-free-1201: the picture mode in game mode with the option Allow picture mode in game mode (GamePicture)
-    ('picture in game: kept with the option off', GPR, '        if (!option) return "kept: option off";\n        if (!running(v.prop())) return "kept: game mode off";',
-     '        if (!running(v.prop())) return "kept: game mode off";'),
-    ('picture in game: kept outside game mode', GPR, '        if (!running(v.prop())) return "kept: game mode off";\n        int hdr = v.hdrType();',
-     '        int hdr = v.hdrType();'),
-    ('picture in game: the game picture is a pick', GPR, '        if (v.gamePicture(mode)) {', '        if (false) {'),
-    ('picture in game: one pick for every HDR type', GPR, '        return PICK + hdrType;', '        return PICK;'),
-    ('picture in game: reads without a pick', GPR, '        if (!any(s, PICK) && !any(s, HELD)) return "kept: nothing picked";\n', ''),
-    ('picture in game: the option off keeps the picks', GPR,
-     '        if (!option && any(s, PICK)) for (String k : s.keys()) if (k.startsWith(PICK)) s.put(k, NONE);\n', ''),
-    ('picture in game: no restore when game mode ends', GPR, '        if (!running(v.prop())) return "game mode off: " + restore(v, s);',
-     '        if (!running(v.prop())) return "game mode off";'),
-    ('picture in game: the pick re-applied with the option off', GPR,
-     '        if (!option) return "kept: option off, the held levels come back when game mode ends";\n', ''),
-    ('picture in game: the pick written although on screen', GPR, '        if (now != want) {', '        if (true) {'),
-    ('picture in game: a refused pick claimed', GPR, '            if (!v.write(want)) return "could not set mode "',
-     '            if (!v.write(want) && false) return "could not set mode "'),
-    ('picture in game: no latency off after the pick', GPR, '        return head + "; " + quiet(v, s, want, hdr);', '        return head;'),
-    ('picture in game: an off level held (ours)', GPR, '            if (now == NONE || now == l.off() || l.kept(now)) continue;', '            if (now == NONE || l.kept(now)) continue;'),
-    ('picture in game: the user level not held', GPR, '            s.put(heldKey(mode, hdr, l.name()), now);\n', ''),
-    ('picture in game: the latency not turned off', GPR,
-     '            b.append(l.write(l.off()) ? l.name() + " off (was " + now + ") "', '            b.append(false ? l.name() + " off (was " + now + ") "'),
+    # an earlier change (the option is gone since an earlier change): the held levels and the store
     ('picture in game: a moved level written back', GPR, '            if (l.read() != l.off()) {', '            if (false) {'),
     ('picture in game: the hold kept after the restore', GPR, '            s.put(key, NONE);\n            if (l.read()', '            if (l.read()'),
-    ('picture in game: leads without the option', GPR, '        return option && s.get(pickKey(hdrType)) != NONE;', '        return s.get(pickKey(hdrType)) != NONE;'),
     ('picture in game: busy ignores the store', GPR, '        return s != null && !s.keys().isEmpty();', '        return s != null;'),
-    ('MT9681 picture in game: the row does not hand the pick', X5R, 'if (done && GamePictureOption.on()) {', 'if (false) {'),
-    ('MT9681 picture in game: no latency off at the pick', X5GP, 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);', ''),
-    ('MT9681 picture in game: MEMC never off', X5GP, 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic, hdmi, pro));', ''),
-    # ofgame-1202: Allow original frame rate in game mode next to the picture in game
-    ('core picture in game: a kept level goes off', GPR, 'if (now == NONE || now == l.off() || l.kept(now)) continue;', 'if (now == NONE || now == l.off()) continue;'),
-    ('core picture in game: every level kept', GPR, '        default boolean kept(int level) { return false; }', '        default boolean kept(int level) { return true; }'),
-    ('MT9681 picture in game: the kept original frame goes off', X5GP, 'return level == PictureSequences.MEMC_ORIGINAL && X50GameFrame.keeps(hdmi, pro);', 'return false;'),
-    ('MT9681 picture in game: any level kept with the option', X5GP, 'return level == PictureSequences.MEMC_ORIGINAL && X50GameFrame.keeps(hdmi, pro);', 'return X50GameFrame.keeps(hdmi, pro);'),
+    # Allow original frame rate in game mode next to the picture in game
     ('MT9681 original frame in game: no look at the re-send', X6, 'String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(App.bootModel()));', 'String frame = "";'),
     ('MT9681 original frame in game: no look before its own start', X6, 'X50GameFrame.look(g, g, g, X50GameFrame.rows(App.bootModel()));              // the user\'s value first\n', ''),
     ('MT9681 original frame in game: no look before the game mode row', X5H, 'if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user\'s value first\n', ''),
@@ -189,32 +226,12 @@ MUTANTS = [
     ('MT9681 original frame in game: no log', X5A, 'X50GameFrame.log(s -> Log.i(TAG, s));', ''),
     ('MT9681 picture in game: noise reduction never off', X5GP,
      'if (pro != null && features.contains(FeatureId.PICTURE_NOISE)) latency.add(noise(pro));', ''),
-    ('MT9681 picture in game: the re-send without the model rows', X6, 'X50Features.featuresOf(model)));', 'java.util.Collections.emptySet()));'),
-    ('MT9681 picture in game: the old menu pick not kept', os.path.join(CORE, '../host/activity/src/org/lumen/x50/projector/MenuActivity.java'),
-     'if (now == id && GamePictureOption.on()) {', 'if (false) {'),
+    ('MT9681 picture in game: the re-send without the model rows', X6, 'Mt9681Features.featuresOf(model)));', 'java.util.Collections.emptySet()));'),
     ('MT9681 picture in game: not kept at the re-send', X6, 'String pic = pictureKeep(g2);', 'String pic = "";'),
-    ('MT9681 picture in game: the game picture sent over the pick', X5S, 'if (gate(PIC) == GATE_OPEN && !pickLeads) {',
-     'if (gate(PIC) == GATE_OPEN) {'),
-    ('MT9681 picture in game: the game menu picture keeps the pick', X5S,
-     'if (back != NONE && plain(PIC, back) == value && GamePicture.busy()) GamePicture.drop(h.hdrType());', ''),
     ('MT9681 picture in game: no store', X5A, 'org.lumen.projector.game.GamePicturePrefs.install(ctx);', ''),
-    ('B4 lag: never told', GPR, '        if (n != null) n.lag();\n', ''),
-    ('B4 lag: told on every family', GPR, '        if (!v.gameOnlyLowLatency()) return "picked mode " + mode + " for HDR type " + hdr;\n', ''),
-    ('B4 lag: told before the game picture check', GPR, '        if (v.gamePicture(mode)) {\n            drop(s, hdr);', '        if (sNotice != null) sNotice.lag();\n        if (v.gamePicture(mode)) {\n            drop(s, hdr);'),
-    ('B4 lag: MT9681 not game picture only', X5GP, '            @Override public boolean gameOnlyLowLatency() { return true; }\n', ''),
-    ('MT9681 picture in game: the option never reaches the rule', X5A, 'org.lumen.projector.panel.GamePictureFreePrefs.install(ctx);', ''),
     ('MT9681 picture in game: the recipe lacks it', X5C, 'src/org/lumen/projector/game/GamePicture.java\n', ''),
-    ('gmpf picture in game: the app never hands the option', APP,
-     'try { org.lumen.projector.panel.GamePictureFreePrefs.install(app); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }', ''),
-    ('gmpf picture in game: reads with the option off', GGP, 'if (!GamePictureOption.on() || !GamePicture.installed()) return;',
-     'if (!GamePicture.installed()) return;'),
-    ('gmpf picture in game: no latency off at the pick', GGP, 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);', ''),
     ('gmpf picture in game: the AI scenes are picks of their own', GGP, 'return m == null ? raw : m.wire;', 'return raw;'),
-    ('gmpf picture in game: HB keeps the lock with the option', HBP,
-     'return !org.lumen.menu.GamePictureOption.on() && gameModeOn(g, pictureMode);', 'return gameModeOn(g, pictureMode);'),
-    ('gmpf picture in game: HB row does not hand the pick', HBP, '        org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);   // the option', '        //'),
-    ('gmpf picture in game: Z9X row does not hand the pick', Z9P, 'org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);', ''),
-    # game-auto-migrate-1130: an old build's game mode Manual to Auto once per input (GameTypeAuto)
+    # an old build's game mode Manual to Auto once per input (GameTypeAuto)
     ('type move: runs twice (no flag check)', GT, '        if (!pending(s, port)) return "kept: moved before";\n', ''),
     ('type move: missing flag (the move not saved)', GT, '            s.save(port, true, 0);\n            return "auto: "',
      '            return "auto: "'),

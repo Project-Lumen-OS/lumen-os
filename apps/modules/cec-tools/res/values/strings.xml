@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="cec_tools_name">CEC tools</string>
+    <string name="cec_tools_note">Test module. HDMI-CEC Inspector by Avalones: decode, build and send CEC messages on a phone or a computer.</string>
+    <string name="cec_tools_web">CEC tools on the network</string>
+    <string name="cec_tools_web_note">Off. When on, open the page on a phone in the same network: scan the QR code on the CEC tools screen.</string>
+    <string name="cec_tools_on">HDMI-CEC is on.</string>
+    <string name="cec_tools_off">HDMI-CEC is off: turn it on in the HDMI settings to see devices and send messages.</string>
+    <string name="cec_tools_devices">Devices on HDMI: %1$d</string>
+    <string name="cec_tools_no_core">This Lumen version has no CEC access for modules yet: the page decodes logs only. Update the system.</string>
+    <string name="cec_tools_credits">HDMI-CEC Inspector by Avalones. Lumen OS module: test version.</string>
+    <string name="web_off">Turn on CEC tools on the network in the menu to open the page on a phone.</string>
+</resources>

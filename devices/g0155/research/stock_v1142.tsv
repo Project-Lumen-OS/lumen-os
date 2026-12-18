@@ -1,9 +1,9 @@
 # The stock facts of the XGIMI RS30 Ultra Max Flagship (G0155) on its own stock v1.1.42, the first firmware its data
 # covers (v1.1.66 and v1.1.78, the builds XGIMI's updater gives it later: stock_v1166.tsv, stock_v1178.tsv). Read from
-# the dump of a tester's unit (xgimi-ryzen ~/devices/g0155_mt9681: getprop, every partition) and from the official
+# the dump of a tester's unit (build-host ~/devices/g0155_mt9681: getprop, every partition) and from the official
 # v1.1.42 FULL OTA of the same build: https://product-library.static.xgimi.com/firmware/release/MTK9681/
 # athenathirtyfiveultramax/MTK9681_DOHKO_1.1.42_20261007-134216/XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.42.zip (md5 = its
-# plain ETag, its metadata post-timestamp is the unit's ro.build.date.utc), unpacked on xgimi-ryzen
+# plain ETag, its metadata post-timestamp is the unit's ro.build.date.utc), unpacked on build-host
 # ~/devices/g0155_fw/v1142/new: the dump and the OTA are the same file for file (system, vendor, product, system_ext,
 # tvconfig, tvservice, bootdata; xgimiconfig but one picture file the unit wrote, HDR_BIN/dolby_user_01.txt), the same
 # kernel and gmpf code table. tools/devices/test/stock_facts_gmpf.py holds the G0155 data files against these lines.

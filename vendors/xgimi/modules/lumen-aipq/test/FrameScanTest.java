@@ -187,7 +187,7 @@ public final class FrameScanTest {
 
     /**
      * The CPU of one 640x360 frame (the capture size of black_frame.tsv): the old two stats passes plus VssWire.lit's
-     * pass against the one pass. Printed for the kit (the design notes "Frames"); no timing assert.
+     * pass against the one pass. Printed for the record; no timing assert.
      */
     static void bench() {
         int w = 640, h = 360, n = 300;

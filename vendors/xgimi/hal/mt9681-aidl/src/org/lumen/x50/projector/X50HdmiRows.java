@@ -3,7 +3,6 @@ package org.lumen.x50.projector;
 
 import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.GamePictureOption;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -56,47 +55,16 @@ final class X50HdmiRows extends X50Rows {
         }
     }
 
-    /** The value of GAME_MODE in GAME_TOKENS that turns it off. */
-    private static final int GAME_OFF_INDEX = AudioRules.GAME_OFF;
-
     /** The last {@link #readRows} pass read a running game mode (148 state 0) on an HDMI input. */
     private boolean gameRunning;
 
     /**
-     * After every other row (the user mode's token included): what the vendor really runs while the game mode is on
-     * (core GamePicture.shown). Without a pick its game picture, whatever the picture getter answers; after a pick of
-     * another mode the vendor's game processing has left (this family keeps its low latency only in the game picture), so
-     * the game mode row reads off and On brings it back. Reads 78 only while a pick exists (GameSequences.pickLeads).
+     * After every other row (the user mode's token included): while the game mode runs the vendor runs its own game
+     * picture, whatever the picture getter answers (core GamePicture), so the picture mode row names it.
      */
     void readGameTruth(MenuState.Builder b) {
         if (!gameRunning) return;
-        read(b, x -> {
-            switch (GamePicture.shown(true, pickLeads(), true)) {
-                case GAME_PICTURE: x.put(FeatureId.PICTURE_MODE, GamePicture.GAME_TOKEN); break;
-                case LOW_LATENCY_LEFT: x.put(FeatureId.GAME_MODE, GAME_TOKENS[GAME_OFF_INDEX]); break;
-                default: break;
-            }
-        });
-    }
-
-    private boolean pickLeads() {
-        boolean option = GamePictureOption.on();
-        if (!GamePicture.leads(option) || env.pro == null) return false;
-        try {
-            return GamePicture.leads(option, env.pro.hdrType());
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    /** The game mode turned on (or Auto) by the user: the vendor's start loads its game picture, the pick goes. */
-    private void dropPick() {
-        if (!GamePicture.busy() || env.pro == null) return;
-        try {
-            GamePicture.drop(env.pro.hdrType());
-        } catch (Throwable t) {
-            // no HDR type: the pick stays, the next pick or game picture choice replaces it
-        }
+        read(b, x -> x.put(FeatureId.PICTURE_MODE, GamePicture.GAME_TOKEN));
     }
 
     @Override Result set(FeatureId feature, String value) throws Exception {
@@ -124,7 +92,6 @@ final class X50HdmiRows extends X50Rows {
                 if (g < 0) throw new IllegalArgumentException("game mode " + value);
                 if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user's value first
                 boolean done = HdmiSequences.gameModeSet(hdmi, g) == g;
-                if (done && g != GAME_OFF_INDEX) dropPick();
                 return check(done);
             }
             case GAME_NATIVE_FPS: {                                       // Lumen option, off = stock (GameOriginalFrame)
@@ -154,7 +121,7 @@ final class X50HdmiRows extends X50Rows {
         }
     }
 
-    /** The option Allow original frame rate in game mode: this unit's row (X50Features), the motion row's calls. */
+    /** The option Allow original frame rate in game mode: this unit's row (Mt9681Features), the motion row's calls. */
     private boolean frameGameRow() { return features.contains(FeatureId.GAME_NATIVE_FPS) && env.picture != null; }
 
     /** The picture.aspect token of a 36 value, null for a value the stock row does not offer. */

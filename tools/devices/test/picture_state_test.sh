@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # picture_state_test.sh: the read-only proof of tools/devices/diag/picture_state/PictureState.java.
-# Every row of its READS table must be a getter of the stock Z9X proxy table (research/play6/z9x_gmpf_codes.txt):
+# Every row of its READS table must be a getter of the stock Z9X proxy table (the design notes):
 # same interface, code and method name, a name that starts with get / is / Get, int32-only arguments in the same
 # number, and the reply the table reads. No row may carry a code of the never-send power list, the three rows the
 # project rules forbid on the Z9X must be gated, and the source must have exactly one transact call and no setter

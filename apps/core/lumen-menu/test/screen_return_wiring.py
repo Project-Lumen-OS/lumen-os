@@ -55,9 +55,9 @@ for line in ("            c.startActivity(new Intent(c, ScreenReturnActivity.cla
     check("ScreenReturnActivity: " + line.strip(), line in sr.splitlines())
 # the Android settings row of every family's adapter: the shared way back, never its own start
 ADAPTERS = ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java",
-            "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbMenuFeatures.java",
+            "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/AidlMenuFeatures.java",
             "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/panel/Play6Features.java",
-            "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java")
+            "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java")
 for a in ADAPTERS:
     if not os.path.isfile(os.path.join(G, a)):
         continue

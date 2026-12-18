@@ -40,6 +40,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.Display;
 
+import org.lumen.audio.CodecNames;
 import org.lumen.info.core.Edid;
 import org.lumen.info.core.Hb;
 import org.lumen.info.core.Parse;
@@ -641,14 +642,14 @@ public final class Collector {
     private static String encodingName(int f) {
         switch (f) {
             case AudioFormat.ENCODING_PCM_16BIT: case AudioFormat.ENCODING_PCM_FLOAT:
-            case AudioFormat.ENCODING_PCM_24BIT_PACKED: case AudioFormat.ENCODING_PCM_32BIT: return "PCM";
-            case AudioFormat.ENCODING_AC3: return "Dolby Digital";
-            case AudioFormat.ENCODING_E_AC3: return "Dolby Digital Plus";
+            case AudioFormat.ENCODING_PCM_24BIT_PACKED: case AudioFormat.ENCODING_PCM_32BIT: return CodecNames.PCM;
+            case AudioFormat.ENCODING_AC3: return CodecNames.DOLBY_DIGITAL;
+            case AudioFormat.ENCODING_E_AC3: return CodecNames.DOLBY_DIGITAL_PLUS;
             case AudioFormat.ENCODING_E_AC3_JOC: return "Dolby Atmos (DD+)";
-            case AudioFormat.ENCODING_DOLBY_TRUEHD: return "Dolby TrueHD";
+            case AudioFormat.ENCODING_DOLBY_TRUEHD: return CodecNames.DOLBY_TRUEHD;
             case AudioFormat.ENCODING_DOLBY_MAT: return "Dolby MAT";
-            case AudioFormat.ENCODING_DTS: return "DTS";
-            case AudioFormat.ENCODING_DTS_HD: return "DTS-HD";
+            case AudioFormat.ENCODING_DTS: return CodecNames.DTS;
+            case AudioFormat.ENCODING_DTS_HD: return CodecNames.DTS_HD;
             case AudioFormat.ENCODING_DTS_UHD_P1: return "DTS:X";
             case AudioFormat.ENCODING_AAC_LC: return "AAC";
             default: return null;

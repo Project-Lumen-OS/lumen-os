@@ -123,11 +123,8 @@ MUTANTS = [
      "Log.i(TAG, \"open \" + screen + \": the menu's screen mirroring popup, not a screen\");\n                return true;"),
     ("Home keeps the mirroring tile without Wi-Fi Direct", DV, "        if (!screenMirroring(c)) off.add(HOME_TILE_MIRRORING);\n", ""),
     ("Home caps without the receiver's provider", DV, "resolveContentProvider(MIRRORING_AUTHORITY, 0) != null", "true"),
-    # ---- the shared settings rows: source at power-on and speech language through SettingsRows
-    ("Play 6 boot tokens of two HDMI inputs", SD, "GeneralChoices.BOOT_ONE_HDMI.clone()", "GeneralChoices.BOOT_TWO_HDMI.clone()"),
+    # ---- the shared settings rows: speech language through SettingsRows
     ("settings rows never handed over", FT, "        if (rows.set(feature, value, this, cb)) return;\n", ""),
-    ("profile boot source the adapter cannot store", MJ, '"power.boot_source": {"options": ["home", "hdmi"]}',
-     '"power.boot_source": {"options": ["home", "hdmi2"]}'),
     ("profile speech language the rows cannot write", MJ, '"system", "ru", "en", "uk",', '"system", "ru", "en", "ua",'),
     # ---- the one rotation card: the Play 6 HAL steps and its key queue as family data
     ("Play 6 rotation one key at a time", "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/Family.java",
@@ -144,7 +141,7 @@ MUTANTS = [
 ]
 
 # what test/menu/run.sh reads: the core sources (the Play 6 core features Play6Menu, Play6MenuGates, Play6MenuPages,
-# QuickPanel, Device, KeyReceiver, BootSource), the adapter, the profile, the hal sources of the wire values
+# QuickPanel, Device, KeyReceiver), the adapter, the profile, the hal sources of the wire values
 COPY = ["tools/devices/menu_layers.py", "apps/LumenProjector/core/src", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java", "tools/devices/layered.py", "vendors/xgimi/hal/play6-hidl/test", "apps/LumenProjector/core/res",
         "apps/core/lumen-menu/src", "apps/core/lumen-menu/res", MJ, LY, "devices/g0058/forks.tsv",
         "apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java",

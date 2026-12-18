@@ -36,7 +36,7 @@ Every reader of a menu profile goes through this file:
 
 Python: menu_layers.effective(path) (dict), text(path), files(path), models(root), profile(root, codename),
 layer_with(path, text) (the layer of the chain that holds a text: test mutators).
-An include is a path relative to the tree (gsi/); in a flat folder of staged inputs it is the file of the same name
+An include is a path relative to the tree (the source tree); in a flat folder of staged inputs it is the file of the same name
 next to FILE (tools/devices/layered.py locate).
 """
 import hashlib

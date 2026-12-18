@@ -7,7 +7,7 @@ Live), trial only. Nothing has been written to any RS30 unit and no image has ru
 `ro.boot.xgimi.modelname` G0169, `ro.product.name` Product_athena35ultrafs (xgimiconfig `system.ini` UpdateBinName
 `XGIMI_HORSEPOPULAR_XR06C.bin`: RS30 Ultra Flagship), `ro.product.device` horse_popular, board mt9681, 32-bit
 userspace (armeabi-v7a only), dynamic partitions. First stock read: a Lumen Installer report of a unit on stock v1.1.66
-(LR-GTYYD3, built 2026-10-21 03:26:58 CST, kernel 5.15.192, security patch 2026-06-05). Not a revision of the RS30 Ultra
+(a user report, built 2026-10-21 03:26:58 CST, kernel 5.15.192, security patch 2026-06-05). Not a revision of the RS30 Ultra
 Max Flagship G0155 (athena35ultramax, XR08C): another model of the same build line. The image says
 `ro.lumen.device=g0169`, `ro.lumen.model=G0169`; its own keys live in `~/.lumen-keys/g0169` (Mac only).
 
@@ -16,11 +16,11 @@ The athenathirtyfiveultramax project on the XGIMI CDN builds XR05C (G0171), XR06
 one object per version (the model chosen at boot):
 - v1.1.66, folder `MTK9681_DOHKO_1.1.66_20261021-022104`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2360939264 B (ETag
   13f9c2c74b626ce4dbc090eb8db6bdc4, the XR05C and XR08C object), `XR06C_FULL_V1.1.66.zip` = `XR08C_FULL_V1.1.66.zip`
-  (one ETag 8b2f54859b897c283aaf8ddb7f50931a, md5 checked after download), unpacked on xgimi-llm
+  (one ETag 8b2f54859b897c283aaf8ddb7f50931a, md5 checked after download), unpacked on build-host
   `~/devices/g0169_mt9681/fw1166/u`;
 - v1.1.78, folder `MTK9681_DOHKO_1.1.78_20261104-153435`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2360873728 B (ETag
   9c641376ef8aea51c918299ed90d77b2, the XR05C and XR08C object), the next build of the v1.1.66 branch (the G0171's
-  `research/stock_v1178.tsv`, unpacked on xgimi-ryzen `~/devices/g0171_fw/v1178/new`): the files of the G0169 folder,
+  `research/stock_v1178.tsv`, unpacked on build-host `~/devices/g0171_fw/v1178/new`): the files of the G0169 folder,
   its model props, the settings app, the gmpf table and the blobs set are the v1.1.66 ones;
 - v1.2.11, folder `MTK9681_DOHKO_1.2.11_20261116-155115`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2441351936 B (ETag
   63b9ece7e05776f63d1f5e813581780e, the XR05C object of the G0171 entry). The recipe takes the stock kernel from its
@@ -47,7 +47,7 @@ them itself in stock and in Lumen OS Live alike. Its own: the model props, the h
 Needs a live check on a unit (not provable from the OTA): the remote, eye protection with the vendor's ToF detection,
 the iris, zoom, shift and pan-tilt rows, the wall colour camera.
 
-## The owner's unit (report LR-FMYNP6, 2026-12-12, stock v1.1.66)
+## A test unit (a user report, 2026-12-12, stock v1.1.66)
 A Lumen Installer stock dump with root (verdict NO_BUILD: the catalog row exists, no trial was published yet). The
 official v1.1.66 build: `ro.build.date.utc` 1792524418 = the FULL OTA post-timestamp, vendor fingerprint
 `xgimi10210326`, branch `MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020`, bootloader 01.01.261021, slot `_a`, the kernel of

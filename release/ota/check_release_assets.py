@@ -13,7 +13,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
     read with dump.erofs (read only; works on the Mac's case-insensitive file system) and hashed against
     tools/sign/check_image.py MTK_SHA, plus its NEVER_PUBLIC paths and BLOB_PATHS (must be 0-byte
     placeholders) -- the same rules as check_image.py --variant public;
-  * anything of the Google edition (owner decision 2026-10-09: only "Lumen OS без Google" is ever
+  * anything of the Google edition (decision 2026-10-09: only "Lumen OS без Google" is ever
     published, docs/NOGMS_PLAN.md): an image must be the no-Google edition by its name (-nogms-) AND its
     product build.prop (ro.lumen.gms=0, ro.lumen.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
     never releases/latest: tools/sign/check_image.py MANIFEST_BASE), carry no file
@@ -221,7 +221,7 @@ def image_edition(img, dump, errs):
                     "says the other")
         ok = False
     if not (by_name or by_prop):
-        errs.append(f"{n}: the Google edition is never published (owner decision 2026-10-09): only "
+        errs.append(f"{n}: the Google edition is never published (decision 2026-10-09): only "
                     "lumen-os-<ver>-nogms-system.img (the public no-Google image of tools/build/build.py self g0082)")
         ok = False
     url = p.get("ro.lumen.ota.manifest_url", "")
@@ -561,7 +561,7 @@ def main():
             errs.append(f"{p}: not a file")
             continue
         if "PRIVATE" in n.upper():
-            errs.append(f"{n}: PRIVATE asset (the owner's image / package with MediaTek / XGIMI files)")
+            errs.append(f"{n}: PRIVATE asset (the maintainer's image / package with MediaTek / XGIMI files)")
             continue
         low = n.lower()
         if re.fullmatch(r"update-.*\.json(\.sig)?", low) and n not in MANIFEST_OK:

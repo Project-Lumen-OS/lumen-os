@@ -60,7 +60,7 @@ public class RemoteArt extends FrameLayout {
         update();
     }
 
-    /** No remote found in time (the design notes "not found"): only the remote, dimmed, nothing lit. */
+    /** No remote found in time: only the remote, dimmed, nothing lit. */
     public void setLost(boolean lost) {
         if (mLost == lost) return;
         mLost = lost;

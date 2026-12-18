@@ -67,6 +67,7 @@
     <string name="lumen_color_range">Колірний діапазон</string>
     <string name="lumen_color_space">Колірний простір</string>
     <string name="lumen_color_temp_1">Температура 1</string>
+    <string name="lumen_color_temp_2">Температура 2</string>
     <string name="lumen_color_temperature">Колірна температура</string>
     <string name="lumen_compatible_hdmi_1_4">Сумісний (HDMI 1.4)</string>
     <string name="lumen_connect">Підключити</string>

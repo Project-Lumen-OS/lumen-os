@@ -35,6 +35,11 @@ final class ModulePackage {
         this.facts = pkgContext == null ? Actions.Facts.NONE : Actions.Facts.of(rows, launchable);
     }
 
+    /** The module's package name. */
+    String pkg() {
+        return pkg;
+    }
+
     /** The module of {@code card}: the installed package's rows, else its offered build's (no facts, no texts). */
     static ModulePackage of(Context c, Shelf.Card card) {
         return of(c, card.pkg(), ShowcaseView.installed(card), card.item.offer.build);

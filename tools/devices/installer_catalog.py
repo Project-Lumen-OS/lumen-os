@@ -120,11 +120,26 @@ KIND = "lumen-installer-catalog"
 REPO = "Project-Lumen-OS/lumen-os"
 RELEASES = "https://github.com/%s/releases" % REPO
 GUIDE = "https://github.com/%s/blob/main/docs/install/en.md" % REPO
-# the report addresses of the stock system info (Lumen Installer "Send info"), one per line, a direct one before the
-# Cloudflare one: the place of ro.lumen.report.url on the XGIMI system. No file or no line: no "reports" key, the app
-# sends to its default (Cloudflare, 12 KiB parts pass the Russian choke).
+# the report addresses of the stock system info (Lumen Installer "Send info"), one per line: the place of
+# ro.lumen.report.url on the XGIMI system. No file or no line: no "reports" key, the app sends to its default (our
+# server). A new list names only Lumen servers (ours_report_url: https, lumen-os.net or a name under it made of valid
+# DNS labels, no port but 443, no user part, the path /lumen/v1/report); a published catalog of before may hold another
+# address (REPORT_RE, `verify` reads it; the app takes only Lumen names from it). A catalog this script builds carries
+# only addresses ours_report_url takes (strict(..., ours=True)).
 REPORTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "installer_reports.txt")
 REPORT_RE = re.compile(r"^https://[A-Za-z0-9.-]{1,200}(:[0-9]{2,5})?/lumen/v1/report$")
+# one DNS label: 1 to 63 of a-z 0-9 and hyphen, never a hyphen first or last
+DNS_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+OURS_RE = re.compile(r"\Ahttps://(?:%s\.)*lumen-os\.net(?::443)?/lumen/v1/report\Z" % DNS_LABEL)
+
+
+def ours_report_url(u):
+    """a report address of ours: the whole text is https://, lumen-os.net or a chain of valid DNS labels under it (the
+    name at most 253 characters), port absent or 443, no user part, no query or fragment, the path /lumen/v1/report"""
+    if not isinstance(u, str) or not u.isascii() or OURS_RE.fullmatch(u) is None:
+        return False
+    host = u[len("https://"):].split("/", 1)[0].split(":", 1)[0]
+    return len(host) <= 253
 
 
 def report_urls(path=None):
@@ -138,15 +153,15 @@ def report_urls(path=None):
             u = line.split("#", 1)[0].strip()
             if not u:
                 continue
-            if not REPORT_RE.match(u) or u in out:
-                die("%s: bad or repeated address %r" % (path, u))
+            if not REPORT_RE.match(u) or not ours_report_url(u) or u in out:
+                die("%s: bad or repeated address, or not a name under lumen-os.net: %r" % (path, u))
             out.append(u)
     if len(out) > 4:
         die("%s: at most 4 addresses" % path)
     return out
 API = "https://api.github.com/repos/%s/releases?per_page=100&page=%d"
 VERSION = r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(?:-(?:beta|rc)[0-9]{1,2})?"
-CONF_KEYS = {"tag", "tags_before", "image", "certs", "stable_manifest", "beta_manifest", "leftovers_cleared_from", "restore_file",
+CONF_KEYS = {"tag", "tags_before", "image", "images_before", "certs", "stable_manifest", "beta_manifest", "leftovers_cleared_from", "restore_file",
              "restore_files", "restore_stock", "app_update"}
 # catalog.conf note.<lang> = TEXT (Catalog.java LANG, a text of at most 400 characters, English needed)
 NOTE_KEY = r"note\.([a-z]{2}(?:-r[A-Z]{2})?)"
@@ -894,8 +909,13 @@ def builds_of(d, conf, pems, rels, net):
         if r.get("draft") or not m:
             continue
         v = m.group(1)
-        name = conf["image"].replace("{version}", v)
         names = {a["name"]: a["size"] for a in r["assets"]}
+        # a release made before the model's image name changed carries an older name (images_before: the trial image
+        # system_dsu.img of the releases before the updater); such a build has no channel manifest
+        name = conf["image"].replace("{version}", v)
+        if name not in names:
+            name = next((o.replace("{version}", v) for o in conf.get("images_before", "").split()
+                         if o.replace("{version}", v) in names), name)
         if name not in names or "SHA256SUMS" not in names or "SHA256SUMS.sig" not in names:
             note("%s: release %s has no %s with SHA256SUMS(.sig), not a build" % (d["codename"], r["tag_name"], name))
             continue
@@ -911,7 +931,7 @@ def builds_of(d, conf, pems, rels, net):
             continue
         v, tag, name, size = newest[ch]
         allowed = None
-        if conf.get(ch + "_manifest"):
+        if conf.get(ch + "_manifest") and name == conf["image"].replace("{version}", v):
             man = manifest(net, conf[ch + "_manifest"], pems, d["codename"])
             if man.get("version") != v:
                 die("%s: the %s channel manifest names %s, the newest %s release is %s: publish or flip the channel first"
@@ -1179,8 +1199,10 @@ def live_route_ok(r):
             and ("trigger_prop" not in r or re.fullmatch(PROP, r["trigger_prop"]) is not None))
 
 
-def strict(c, v=1):
-    """the app's own rules (core/Catalog.java) for file version v, so a catalog the app would refuse is never signed"""
+def strict(c, v=1, ours=False):
+    """the app's own rules (core/Catalog.java) for file version v, so a catalog the app would refuse is never signed;
+    ours: a catalog this script builds, whose report addresses must all be ours (ours_report_url), never only the
+    looser REPORT_RE a published catalog of before may hold"""
     def need(ok, what):
         if not ok:
             raise ValueError(what)
@@ -1195,7 +1217,8 @@ def strict(c, v=1):
     https(c.get("guide"))
     if "reports" in c:
         need(isinstance(c["reports"], list) and 0 < len(c["reports"]) <= 4 and len(set(c["reports"])) == len(c["reports"])
-             and all(isinstance(u, str) and REPORT_RE.match(u) for u in c["reports"]), "reports")
+             and all(isinstance(u, str) and REPORT_RE.match(u) and (not ours or ours_report_url(u)) for u in c["reports"]),
+             "reports")
     for m in c.get("makers", []):
         need(isinstance(m, dict) and re.fullmatch(r"[^\x00-\x1f\x7f<>]{1,80}", m.get("maker", ""))
              and isinstance(m.get("model_props"), list) and 0 < len(m["model_props"]) <= 4
@@ -1305,7 +1328,7 @@ def main(argv):
                 outs[v] = Path(arg(args, k))
         for v in FILES:
             x = for_file(c, v)
-            strict(x, v)
+            strict(x, v, ours=True)
             if (v in outs or not outs and v == 1) and "--live" in args:
                 live_check(x, v, arg(args, "--live"))
             if v in outs:

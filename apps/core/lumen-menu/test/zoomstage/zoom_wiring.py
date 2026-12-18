@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Wiring of the zoom and shift screen (branch z9x-zoom-shift-1129), source
+"""Wiring of the zoom and shift screen, source
 level: the families' flags (the Z9X with the stock digital tail and the picture position, the HB size only), the
 optical zoom panel on the shared ZoomStage with the 118 digital steps, the 186 picture reads, the stock four way 141
 check and the dial's ratio reads (153(11,10) / (13,10)), the stage's pages, titles, arrows and one row of key hints,

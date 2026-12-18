@@ -27,7 +27,7 @@ final class RootLogs {
     static final String[] DUMPSYS = {"hdmi_control", "audio", "power"};
     /**
      * An automatic report waits this long for the helper, past it the report goes on with the app's own log. A full
-     * collection takes 1 to 5 s on an idle unit and far longer on a busy one (evleo790 LR-9MEQZP, HB low on memory: no
+     * collection takes 1 to 5 s on an idle unit and far longer on a busy one (a tester's report, HB low on memory: no
      * answer in 30 s, the report had no system log, kernel log or dumpsys).
      */
     static final long TIMEOUT_MS = 30_000;

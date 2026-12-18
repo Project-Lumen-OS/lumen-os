@@ -21,6 +21,8 @@ module    lumen-files-access
 # Settings > About: model code, firmware, back to the stock system (its QR code lumen-qr)
 module    lumen-qr
 module    lumen-about
+# the one request that follows a redirect by hand and asks the switch before every hop (the About catalog; apps/core/lumen-download)
+module    lumen-download
 # Parental controls page of the menu: the state of Lumen Home through its provider (apps/core/lumen-parental)
 module    lumen-parental
 # the remote pairing of every projector (lumen-remote README: remote table, RemotePairing, prompt)
@@ -36,6 +38,8 @@ module    lumen-source
 module    lumen-menu
 # the command core and the phone remote (lumen-control reads the device through lumen-stats), the media route rules
 module    lumen-stats
+# what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
+module    lumen-privacy
 module    lumen-audio
 module    lumen-control
 # the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API

@@ -1,0 +1,21 @@
+# The stock sources of the RS30 lines (RS30 old line, RS30 3.5 line, RS30 flagship), read by the stock-scan row of
+# image/public.tsv (build-logic/image/check_public.py stock_rows): one row per official FULL OTA zip whose files no
+# public image may carry, and one for every vendor_firmware of every model of these lines with updates (ota_conf=yes):
+# a (model, version) without a row refuses every image of the rules file. A source's stock list is made on a build host
+# from the zip alone (its payload.bin unpacked with the full operations only, each one and each partition image checked
+# against its sha256, every erofs and ext4 file system of it read):
+#   python3 -B build-logic/image/check_public.py --make-stock ~/lumen-stock/<name>.stock --model CODE SOURCE_ZIP
+# and bound to its row: the scan refuses a list whose head is not this row's (source sha256, models, version, file
+# systems), whose hash count or body sha256 is not the row's, and a row without its count and list sha256.
+# The need row: the file systems every source must have (the scan reads stock bytes from each of them).
+# Columns (TAB): sha256 of the zip, kind (ota), the models it is the firmware of, their vendor_firmware version (the
+# registry, devices/<code>/model.toml), the file systems of its payload (payload order), the hash count and the body
+# sha256 of its list (what --make-stock prints), what it is. public_rules_test checks every row against the registry.
+need	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig
+cfa9de79f3637bfa4ab90ade9cd592ebdd02e0425e951bc7d33326c95c61d628	ota	g0155	v1.1.42	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	114290	093687d141d6eb58485a7308e6d75031ac89506e8f72b9e1a7c653b8a997041a	official FULL OTA XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.42.zip (flagship)
+5430c0a34b400cdaa6147e3bcff96d5d85071180db05b576e98c52f767881ce8	ota	g0114,g0115,g0124,g0125	v1.1.47	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	121713	08d5d4c59a5318aa54b5d0ce399ae21a351464d6f7ff779db032ed7f93cf9e44	official FULL OTA XGIMI_HORSEPOPULAR_XR04C_FULL_V1.1.47.zip (athenathirdultra, md5 de791ec7cb63048f650dd6a29c2d1bbf)
+3c2334bce343bb6bcfa75503c30436d0baf66d43a4dc472a359dd68508a648b6	ota	g0155,g0169,g0171	v1.1.66	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	114446	3634f023b4b76c5198389af92f085b825c17898c13c51c80f1103852b875f62d	official FULL OTA XGIMI_HORSEPOPULAR_XR08C_FULL_V1.1.66.zip (flagship: one build for XR05C XR06C XR08C)
+a47214026a593359aae7856e765e11a6c28aa69faee58cc2b05add9790c3fadb	ota	g0155,g0169,g0171	v1.1.78	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	114447	cf19fa8019708b5be634d97638e7bc28efa8f5662610b809a1de9f83a05dd527	official FULL OTA XGIMI_HORSEPOPULAR_XR05C_FULL_V1.1.78.zip (flagship: one build for XR05C XR06C XR08C)
+5af5af4db3614063fc2831a6b0301f9af44f5bc711e027f5021c134602361b79	ota	g0169,g0171	v1.2.11	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	114532	862add0f14e19772783b42ea05c5f6b3e27b5d08cb7dae870924f89a47a30100	official FULL OTA XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip (flagship: one build for XR05C XR06C XR08C)
+318a1a8fe14a32d56e104488e520d9eafc3e031de1099242ca95ac289aef1dec	ota	g0114,g0115,g0124,g0125	v1.2.27	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	121803	13eda898b75da73125ecbefd1cae800847d6e0624e65d3104fabace36b6c6565	official FULL OTA XGIMI_HORSEPOPULAR_XR08C_FULL_V1.2.27.zip (athenathirdultra, md5 152a527974aa425a1101fe3e80e919f0)
+1205615706a20144dd05117e3c3f0d83264e1f2b63929a9705f0c32a04dae069	ota	g0168,g0170	v1.2.5	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	114874	eadb8e9fe47ffeece964ff4a3b006ccd3eb3235a1164136cbe842a2a99efff91	official FULL OTA XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip (RS30 3.5 line)

@@ -87,7 +87,7 @@ import org.lumen.ui.theme.Theme.Text;
  * org.lumen.menu.KeystoneStep in panel units: the stock one (x 6.0 / y 3.375 = stock user_manu_keystone_step_x/_y,
  * which stock KeyStoneManager adds straight to the 186 coordinates; no Z9X, RS 20 or Z9X HB feature list sets
  * another) or, while pixel steps are on, 1 panel pixel on both axes (185 takes whole pixels of 3840x2160: nothing
- * finer exists; keystone-fine-1211); the held gear switches pixel steps on and off, the card shows the step; kept as
+ * finer exists); the held gear switches pixel steps on and off, the card shows the step; kept as
  * floats, rounded on send), faster while held (x1, x2
  * after 4 repeats, x4 after 10, x8 after 20, x16 after 40); hold OK (0.8 s) = reset to the full picture, the stock
  * screen's corners-only reset 207(0) (no lens move, the zoom stays), 150 -> 185 only as the fallback (MENU only
@@ -122,7 +122,8 @@ import org.lumen.ui.theme.Theme.Text;
  *          mode when 150 accepts the full frame: moves are blocked until hold-OK applies it (150 ->
  *          185, then the 186 read-back below).
  *   first 185 of a session (move or reset): stock sends IGmpf2 18 setKstPrepare(true,0) first; ON
- *          again since 1.0.8 (kill switch persist.lumen.kst_prepare=0, see {@link #ensurePrepared}). The 185
+ *          again since 1.0.8 (kill switch persist.lumen.kst_prepare=0, see {@link #ensurePrepared}); never on a
+ *          HAL without the call (RS 20 v1.6.52), whose stock screen works without it. The 185
  *          result (success value UNVERIFIED, logged) is followed by up to 3
  *          186 read-backs 80 ms apart compared with what was sent (all logged). No match = "the
  *          projector did not apply the corner": the previous corners are restored when 150 accepts
@@ -385,8 +386,16 @@ public final class ManualKeystonePanel extends Panel {
         return false;
     }
 
-    /** HAL thread: 18(false,0); its marker is cleared on any reply (result logged, UNVERIFIED). */
+    /**
+     * HAL thread: 18(false,0); its marker is cleared on any reply (result logged, UNVERIFIED). A HAL without the call
+     * (hasKstPrepare false: the RS 20 v1.6.52 table) has nothing owed: the marker goes.
+     */
     private static boolean tryUnprepare(Context app, Gmpf2Client g2, String who) {
+        if (!g2.hasKstPrepare()) {                                      // no 18 in this HAL: nothing was or can be sent
+            markFlag(app, KEY_PREPARED, false);
+            Log.i(TAG, who + ": 18 setKstPrepare is not in this HAL: marker cleared");
+            return true;
+        }
         try {
             boolean r = g2.setKstPrepare(false);
             markFlag(app, KEY_PREPARED, false);
@@ -551,6 +560,12 @@ public final class ManualKeystonePanel extends Panel {
         }
         if (!SystemProperties.getBoolean("persist.lumen.kst_prepare", true)) {
             Log.i(TAG, "18 setKstPrepare not sent (HW warp only; persist.lumen.kst_prepare=0)");
+            return;
+        }
+        // The RS 20 v1.6.52 HAL has no setKstPrepare: its stock KeyStoneWind sends it inside simpleCatch, the call
+        // fails and the screen works on the HW warp (MiddleWareApi.notifyKeystone); so does this panel, sending nothing.
+        if (!g2.hasKstPrepare()) {
+            Log.i(TAG, "18 setKstPrepare is not in this HAL: HW warp only, as its stock");
             return;
         }
         prepared = true;
@@ -1080,7 +1095,7 @@ public final class ManualKeystonePanel extends Panel {
     @Override
     protected boolean takesMenuKey() { return true; }
 
-    /** The held gear: pixel steps on / off (keystone-fine-1211); a card that cannot move yet only keeps the choice. */
+    /** The held gear: pixel steps on / off; a card that cannot move yet only keeps the choice. */
     @Override
     protected void onMenuHeld() {
         boolean on = step.toggle();

@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import scratch  # noqa: E402
 
-# paths relative to gsi/: the menu lives in the module, the hooks in the device app the suite assembles (the Z9X)
+# paths relative to the source tree: the menu lives in the module, the hooks in the device app the suite assembles (the Z9X)
 M = 'apps/core/lumen-menu/'
 PJ = M + 'src/org/lumen/projector/'
 MOD = PJ + 'panel/GmModel.java'
@@ -20,15 +20,15 @@ ZJ = 'apps/LumenProjector/core/src/org/lumen/projector/'
 KEY = ZJ + 'KeyReceiver.java'
 G2 = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Gmpf2Client.java'
 B2 = 'vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/Gmpf2Base.java'   # the shared IGmpf2 body
-Z9F = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
+Z9F = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java'
 APPJ = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java'   # the gmpf families' module list (App asks Family.startModules)
 IO = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xGameIo.java'   # the Z9X side of the shared game menu: its reads, writes and read-backs
 RU = M + 'res/values-ru/lumen_strings_gm.xml'
 DE = M + 'res/values-de/lumen_strings_gm.xml'
-HB = 'devices/g0130/app/LumenProjector.layers'
+HB = 'vendors/xgimi/lines/hb/app/LumenProjector.layers'
 
 MUTANTS = [
-    # ---- game-theme-1128: the stock MENU_THEME row (Auto by default, kept per HDMI port, the picture changes at once)
+    # ---- the stock MENU_THEME row (Auto by default, kept per HDMI port, the picture changes at once)
     ('theme: Default offered without art', MOD, 'THEME_DRAWN = {false, true, true, true, false, true};', 'THEME_DRAWN = {true, true, true, true, false, true};'),
     ('theme: Mecha offered without art', MOD, 'THEME_DRAWN = {false, true, true, true, false, true};', 'THEME_DRAWN = {false, true, true, true, true, true};'),
     ('theme: offer list ignored', MOD, '        if (TH.equals(k)) return i >= 0 && i < THEMES.length && THEME_DRAWN[i];\n', ''),
@@ -50,7 +50,7 @@ MUTANTS = [
     ('theme: install keeps it in memory', GM, '            sThemes = prefThemes(c);\n', ''),
     ('theme: card kind from the picked theme', VIEW, 'GmModel.isConsole(ctl.autoTheme) ? ', 'GmModel.isConsole(ctl.theme) ? '),
     ('theme: no tile icon', VIEW, '            case "t:theme": return R.drawable.lumen_gm_ic_theme;\n', ''),
-    # ---- x50-game4-1128: the crosshair and frame counter under the open game menu (stock: under GameMenuActivity)
+    # ---- the crosshair and frame counter under the open game menu (stock: under GameMenuActivity)
     ('layers: crosshair over the open menu', MOD, 'return moving || (aimOn && !menu);', 'return moving || aimOn;'),
     ('layers: moved crosshair hidden', MOD, 'return moving || (aimOn && !menu);', 'return aimOn && !menu;'),
     ('layers: frame counter over the open menu', MOD, 'return fpsPos != 0 && !menu;', 'return fpsPos != 0;'),
@@ -58,7 +58,7 @@ MUTANTS = [
     ('layers: menu does not draw them', VIEW, '        if (ctl.overlays != null) ctl.overlays.drawUnderMenu(c);   // the game layers under the menu, as stock\n', ''),
     ('layers: layer ignores the menu', PJ + 'panel/GmOverlays.java', 'paint(c, GmModel.layerAim(menu, moving, aimOn()), GmModel.layerFps(menu, fpsPos()));', 'paint(c, GmModel.layerAim(false, moving, aimOn()), GmModel.layerFps(false, fpsPos()));'),
     ('layers: no menu redraw on a frame rate', PJ + 'panel/GmOverlays.java', '            GameMenu.redraw();\n', ''),
-    # ---- x50-game3-1128: layers over the game off under the device's cover (X50 eye guard)
+    # ---- layers over the game off under the device's cover (X50 eye guard)
     ('layers: an unknown cover shows them', 'apps/core/lumen-menu/src/org/lumen/projector/ui/LayerSet.java', 'return Boolean.FALSE.equals(coverUp);', 'return !Boolean.TRUE.equals(coverUp);'),
     ('layers: a cover check that throws shows them', 'apps/core/lumen-menu/src/org/lumen/projector/ui/LayerSet.java', '            up = null;\n', '            up = false;\n'),
     ('layers: kept on screen under the cover', 'apps/core/lumen-menu/src/org/lumen/projector/ui/LayerSet.java', '            } else if (!on && shown.remove(v)) {\n                drop(v);\n', '            } else if (!on && shown.contains(v)) {\n'),
@@ -66,7 +66,7 @@ MUTANTS = [
     ('layers: a refused add counted as shown', 'apps/core/lumen-menu/src/org/lumen/projector/ui/LayerSet.java', '                    windows.add(v, e.getValue());\n                    shown.add(v);\n', '                    shown.add(v);\n                    windows.add(v, e.getValue());\n'),
     ('layers: a removed layer comes back', 'apps/core/lumen-menu/src/org/lumen/projector/ui/LayerSet.java', '        layers.remove(v);\n        if (shown.remove(v)) drop(v);', '        if (shown.remove(v)) drop(v);'),
     ('layers: add does not check the cover', 'apps/core/lumen-menu/src/org/lumen/projector/ui/LayerSet.java', '        layers.put(v, lp);\n        sync();\n', '        layers.put(v, lp);\n'),
-    # ---- x50-game3-1128: the stock screen shift (SCREEN_OFFSET, ScreenOffsetDialog)
+    # ---- the stock screen shift (SCREEN_OFFSET, ScreenOffsetDialog)
     ('so: refusal dropped', MOD, 'if (SO.equals(k) && s.get(AR) < 2) return R_SO_RATIO;', ''),
     ('so: refused with 21:9 too', MOD, 's.get(AR) < 2) return R_SO_RATIO;', 's.get(AR) < 3) return R_SO_RATIO;'),
     ('so: shown without the aspect item', MOD, 'if (SO.equals(k) && !visible(AR)) return false;', ''),
@@ -237,13 +237,13 @@ MUTANTS = [
     ('a semicolon in German', DE, '<string name="lumen_gm_off">', '<string name="lumen_gm_off">Aus; '),
     ('a German string missing', DE, '<string name="lumen_gm_on">', '<string name="lumen_gm_on_x">'),
     # (the HB runs the shared game menu since core-menu: the old 'HB gets the game menu' recipe mutant is gone)
-    # ---- x50-game-1128: the stock HDR item only with an HDR10 signal (xhplayer MutexManager, toast hdr_settings_mutex)
+    # ---- the stock HDR item only with an HDR10 signal (xhplayer MutexManager, toast hdr_settings_mutex)
     ('HDR item open without HDR10', MOD, '        if (HDR.equals(k) && s.hdr != HDR_HDR10) return R_HDR_SIGNAL;\n', ''),
     ('HDR item open with any HDR', MOD, 'if (HDR.equals(k) && s.hdr != HDR_HDR10) return R_HDR_SIGNAL;',
      'if (HDR.equals(k) && s.hdr < 0) return R_HDR_SIGNAL;'),
     ('HDR rule refuses every item', MOD, 'if (HDR.equals(k) && s.hdr != HDR_HDR10) return R_HDR_SIGNAL;',
      'if (s.hdr != HDR_HDR10) return R_HDR_SIGNAL;'),
-    # ---- x50-game2-1128: the stock FreeSync item (MutexManager on picking it, HFR off refused while it is on) and the
+    # ---- the stock FreeSync item (MutexManager on picking it, HFR off refused while it is on) and the
     #      colour space list per model (COLOR_SPACE_V2 without Adobe RGB)
     ('FreeSync opens below top speed', MOD, '            if (vrrTopSpeed && s.get(LAT) != 1) return R_FS_SPEED;\n', ''),
     ('FreeSync opens with a wide format', MOD, '            if (s.get(AR) >= 2) return R_FS_WIDE;\n', ''),

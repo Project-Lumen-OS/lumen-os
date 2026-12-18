@@ -18,7 +18,7 @@ public final class PanelRulesTest {
 
     /** 2D, SDR, Standard, no game, HDMI, nothing else on. */
     private static In base() {
-        return new In().fmt(1).to2d(false).hdr(0).pic(1).game(false).opt(0).lumens(16).boost(false)
+        return new In().fmt(1).to2d(false).hdr(0).pic(1).game(false).opt(0).lumens(16)
                 .nativeFps(false).u120(false).video(true).hdmi(true).fps(6000);
     }
 
@@ -79,9 +79,6 @@ public final class PanelRulesTest {
         eq("aspect: 3D", RefusalReason.THREE_D, PanelRules.aspect(base().fmt(2), false));
 
         // ---- professional rows
-        eq("cs: free", RefusalReason.NONE, PanelRules.colorSpace(base()));
-        eq("cs: Office before Boost", RefusalReason.OFFICE, PanelRules.colorSpace(base().pic(25).boost(true)));
-        eq("cs: Boost", RefusalReason.BOOST, PanelRules.colorSpace(base().boost(true)));
         eq("db: Office 25", RefusalReason.OFFICE, PanelRules.dynamicBlack(base().pic(25)));
         eq("db: Office 6", RefusalReason.OFFICE, PanelRules.dynamicBlack(base().pic(6)));
         eq("db: Standard", RefusalReason.NONE, PanelRules.dynamicBlack(base()));

@@ -277,7 +277,7 @@ public final class KeyReceiver extends BroadcastReceiver {
      * The notice of an autofocus Lumen starts (the focus key, the menu row, the home panel tile). On the models whose
      * projector draws its own autofocus tips (stock Autofocus.ini noPicAFUIType 1: the X50 and TITAN lines, focus event
      * 336) the stock pill at once, which the projector's 336 then keep or take away (AfTipsOverlay): stock SystemUI shows
-     * nothing of its own there, and the short "Focusing..." card under the stock pill read as a second bar (Slava's X50,
+     * nothing of its own there, and the short "Focusing..." card under the stock pill read as a second bar (a tester's X50,
      * beta32). Every other model keeps the short notice; the projector shows its autofocus card on its own events.
      */
     static void focusNotice(Context c) {

@@ -65,7 +65,7 @@ public final class ChoiceStepTest {
     }
 
     /**
-     * The iris moves once per sweep, as stock (owner's RS30 Flagship 2026-12-06: Lumen's iris clicked, stock's moved
+     * The iris moves once per sweep, as stock (a test RS30 Flagship 2026-12-06: Lumen's iris clicked, stock's moved
      * smoothly). Stock sends one SetIrisLevel per pick; every Lumen step that rests its row's delay is sent, and the
      * vendor drives each one at the motor's full speed right away (setApertureMode 0 puts MotorRunPPS back, the move
      * does not wait), so a calm sweep F2 -> F7 started and stopped the motor at every stop.

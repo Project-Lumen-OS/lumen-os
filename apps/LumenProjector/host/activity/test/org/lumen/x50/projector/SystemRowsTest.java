@@ -39,7 +39,7 @@ public final class SystemRowsTest {
     }
 
     static void adapter(String model) {
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(model);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(model);
         ok(model + ": implements the temperature, colour vision is the shared menu's own row",
                 !r.f.implemented().contains(FeatureId.SETTINGS_COLOUR_VISION) && r.f.implemented().contains(FeatureId.SETTINGS_TEMPERATURE)
                         && org.lumen.menu.MenuSpec.module(FeatureId.SETTINGS_COLOUR_VISION));
@@ -58,7 +58,7 @@ public final class SystemRowsTest {
 
     /** High altitude mode: SystemManager 227 / 226 on the X50 Ultra and Ultra Max (their trees), none on the RS30. */
     static void highAltitude(String model) {
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(model);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(model);
         boolean stock = !FamilyModels.rs30(model);
         ok(model + ": high altitude only where the stock tree has it",
                 r.f.implemented().contains(FeatureId.SETTINGS_HIGH_ALTITUDE) == stock
@@ -105,7 +105,7 @@ public final class SystemRowsTest {
 
     static void profiles(File gsi) throws Exception {
         for (String c : SoundRowsTest.DEVICES) {
-            MenuProfile p = X50FeaturesTest.profile(gsi, c);
+            MenuProfile p = Mt9681FeaturesTest.profile(gsi, c);
             ok(c + ": colour vision = off + the stock filters", p.options(FeatureId.SETTINGS_COLOUR_VISION).equals(Arrays.asList(VISION)));
             ok(c + ": temperature listed", p.has(FeatureId.SETTINGS_TEMPERATURE));
         }

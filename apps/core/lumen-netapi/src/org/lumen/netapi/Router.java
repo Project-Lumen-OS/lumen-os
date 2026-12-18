@@ -21,7 +21,7 @@ import org.lumen.control.vcontrol.Json;
  * can be checked against it. Checks the token, the body and the value against what this unit offers, then asks the
  * {@link Projector}. Plain Java, any thread; the server calls it once per request.
  */
-public final class Router {
+public final class Router implements HttpServer.Handler {
     public static final int API = 1;
     static final String V = "/v1/";
     static final String ON = "on", OFF = "off", STANDBY = "standby", MUTE = "mute", UNMUTE = "unmute";
@@ -232,6 +232,8 @@ public final class Router {
         add("DELETE", V + "pair", false, always, (r, id) -> forget(r));
         add("GET", V + "capabilities", true, always, (r, id) -> ok(capabilities()));
         add("GET", V + "state", true, always, (r, id) -> ok(state()));
+        add("GET", V + "status", true, always, (r, id) -> ok(status()));
+        add("GET", V + "signal", true, () -> projector.signal() != null, (r, id) -> ok(signal()));
         add("GET", V + "power", true, always, (r, id) -> ok(new Json.Obj().put("power", power())));
         add("PUT", V + "power", true, always, (r, id) -> power(body(r)));
         add("GET", V + "input", true, always,
@@ -373,7 +375,7 @@ public final class Router {
     private Json.Obj info() {
         Json.Obj o = new Json.Obj().put("api", API);
         for (Map.Entry<String, String> e : projector.info().entrySet()) o.put(e.getKey(), e.getValue());
-        return o.put("auth", "bearer").put("pairing", "pin");
+        return o.put("id", pairing.id()).put("auth", "bearer").put("pairing", "pin");
     }
 
     private Http.Response pair(Map<String, Object> body) throws Http.Bad {
@@ -471,12 +473,53 @@ public final class Router {
     private String power() { return projector.awake() ? ON : STANDBY; }
 
     private Json.Obj state() {
+        return status().put("settings", settings());
+    }
+
+    /**
+     * The quick part of the state for a client that asks often (Home Assistant every few seconds): power, picture
+     * off, input and volume, each one cheap Core call; no device read of every menu setting (that is
+     * {@code GET /v1/state}, as the menu reads when it opens).
+     */
+    private Json.Obj status() {
         Json.Obj o = new Json.Obj().put("power", power());
         Boolean off = projector.pictureOff();
         if (off != null) o.put("picture_mute", off);
         o.put("input", projector.input());
-        o.put("volume", volumeObj());
-        return o.put("settings", settings());
+        return o.put("volume", volumeObj());
+    }
+
+    /** The prefix of lumen-signal's HDR tokens (hdr_sdr ...): the API names the kind without it (sdr, hdr10 ...). */
+    static final String HDR_PREFIX = "hdr_";
+
+    /**
+     * GET signal: the signal on screen as the projector's signal panel reads it: {@code active} (an HDMI input shows a
+     * picture), the input, the resolution, the refresh rate in Hz and the HDR kind; 501 where the unit has no signal
+     * reader.
+     */
+    private Json.Obj signal() throws Http.Bad {
+        Map<String, Object> s = projector.signal();
+        if (s == null) throw notSupported("the signal");
+        int port = num(s.get("port")), width = num(s.get("width")), height = num(s.get("height"));
+        Json.Obj o = new Json.Obj().put("active", port > 0 && width > 0 && height > 0).put("input", projector.input());
+        if (width > 0 && height > 0) o.put("width", width).put("height", height);
+        int rate = num(s.get("rate_centi"));
+        if (rate > 0) o.put("refresh", rate / 100.0);
+        Object hdr = s.get("hdr");
+        if (hdr instanceof String && ((String) hdr).startsWith(HDR_PREFIX)) o.put("hdr", ((String) hdr).substring(HDR_PREFIX.length()));
+        for (String k : new String[] {"interlaced", "vrr", "allm"}) if (s.get(k) instanceof Boolean) o.put(k, s.get(k));
+        if (s.get("range") instanceof String) o.put("range", s.get("range"));
+        return o;
+    }
+
+    /** A whole number of Core's answer (a Number or its text), 0 when absent or not a number. */
+    static int num(Object v) {
+        if (v instanceof Number) return ((Number) v).intValue();
+        try {
+            return v == null ? 0 : Integer.parseInt(v.toString().trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private Json.Obj settings() {
@@ -835,6 +878,8 @@ public final class Router {
     }
 
     static Http.Response ok(Json.Obj o) { return new Http.Response(200, o.toString()); }
+
+    @Override public Http.Response refuse(int status, String code, String message) { return error(status, code, message); }
 
     static Http.Response error(int status, String code, String message) {
         return new Http.Response(status, new Json.Obj().put("error", new Json.Obj().put("code", code).put("message", message)).toString());

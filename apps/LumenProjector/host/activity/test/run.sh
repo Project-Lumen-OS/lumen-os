@@ -6,7 +6,7 @@
 # merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread); then
 # tools/devices/check_aidl_hal.py on the sources and, with an APK (argument or
 # $APK), on its dex: the Call list must equal devices/g0111/research/allowed_lumenprojector.tsv and match the X50 code
-# table, none BANNED or REVIEW except the owner's per-app exceptions of devices/g0111/research/unbanned_lumenprojector.tsv
+# table, none BANNED or REVIEW except the maintainer's per-app exceptions of devices/g0111/research/unbanned_lumenprojector.tsv
 # (t20), each with the argument range the Call carries.
 #   sh test/run.sh [APK]
 set -eu
@@ -38,13 +38,13 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" @"$OUT/ma
 # Lumen Home's Projector tab requests (PanelReceiver -> HomePanel)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HomePanelTest
 # the shared menu (apps/core/lumen-menu): the X50 adapter against every X50 family devices/<c>/menu.json
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.X50FeaturesTest "$HERE" "$G"
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.Mt9681FeaturesTest "$HERE" "$G"
 # rs30-power: the stock light sequences of "Turn off screen" and the remote power key wiring (X50LightTest)
 mkdir -p "$OUT/light"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/light" "$S/LightHal.java" "$S/LightSequences.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50LightTest.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/light" org.lumen.x50.projector.X50LightTest "$HERE"
-# x50-str-1126: the vendor half of the stock sleep (xgimiPrepareSleep: goToSleep(0, 0), light off) and its wiring
+# the vendor half of the stock sleep (xgimiPrepareSleep: goToSleep(0, 0), light off) and its wiring
 mkdir -p "$OUT/sleep"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S/SleepHal.java" "$S/SleepSequences.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/power/StrPrepare.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50SleepTest.java"
@@ -60,7 +60,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.DynamicBlackTest "$G"
 # x50-1338-menu2: the colour uniformity adjustment (ColorUniformity, ColorUniformityEditor, its firmware row and guards)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ColorUniformityTest "$G"
-# imax-1211: IMAX Enhanced against the libxgimi model (33, event 18, 124), its own wire golden (RECORD=1 writes it)
+# IMAX Enhanced against the libxgimi model (33, event 18, 124), its own wire golden (RECORD=1 writes it)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/imax_halt.txt" -cp "$OUT" org.lumen.x50.projector.ImaxAnswerTest "$HERE"
 IGOLD=$HOST/test/golden/imax_answer_hal.txt
 if [ "${RECORD:-0}" = 1 ]; then
@@ -74,12 +74,16 @@ fi
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.CecRowsTest "$G"
 # rs232-parental: the stock serial port control page, its console events and the reports to the port (SerialTest)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.SerialTest "$G"
+# rs232-keys: the serial key command's parameters on the keypad layout and the base patch that lets 272..281 through
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.projector.serialkeys.SerialKeysTest "$G"
+# the stock UI refresh rate (120 Hz screens where the model's stock UI has them): the rule, the families, the wiring
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.projector.refresh.UiRateFamilyTest "$G" "$S/App.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.TitanUxTest
-# iris-laser-2-1130: the option "Allow lowering brightness at F5.5 and F7" against the vendor's aperture chain and laser
+# the option "Allow lowering brightness at F5.5 and F7" against the vendor's aperture chain and laser
 # tables (IrisLight)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.IrisLightTest
 # rs30-parity-projection: the corner and rotation window session, the stock game check, the rotation dial, the lens
-# memory list and the ArgSpec float range / string words (GeometryTest); ux2-1213: the lens memory's own restore without
+# memory list and the ArgSpec float range / string words (GeometryTest); an earlier change: the lens memory's own restore without
 # autofocus (LensSnapshot, the option per position) and the shift page's fine steps (GeometryTest.LensRecall)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.GeometryTest "$HERE"
 # rs30-parity-picture2: the colour and screen pages (white balance, colour correction, HDR / Dolby screen, style filter),
@@ -92,7 +96,7 @@ mkdir -p "$OUT/game"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/game" @"$OUT/game_stubs.txt" \
   "$S/HdmiHal.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" "$S/GameHal.java" "$S/PictureHal.java" "$S/GameSequences.java" "$S/Keep.java" "$S/PictureHolds.java" "$G/apps/core/lumen-light-rules/src/org/lumen/aipq/OptionStore.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureKind.java" "$HERE/src/org/lumen/projector/panel/X50GameIo.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/GamePictureOption.java" \
+  "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" \
   "$G/apps/core/lumen-menu/src/org/lumen/projector/panel/GmModel.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/projector/panel/X50GameTest.java" \
   "$HERE/test/org/lumen/x50/projector/PictureHoldsAccess.java"

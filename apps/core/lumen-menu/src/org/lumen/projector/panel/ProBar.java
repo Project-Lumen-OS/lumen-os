@@ -28,11 +28,11 @@ import org.lumen.ui.theme.Ui;
  * setting through its own menu row (the menu's setters, locks and notes, as the menu's picture adjustment strip,
  * AdjustMode), the bar goes 3 s after the last key; BACK, OK, UP and DOWN close it, and the keys belong to the film
  * again (ProKeyRule). Its window takes the keys only while it shows (the menu's host: an overlay on Z9X, HB, Play 6, the
- * menu activity on the X50 family). Two looks for the owner's choice ({@link Look}): the thin bar at the bottom centre
+ * menu activity on the X50 family). Two looks for the choice ({@link Look}): the thin bar at the bottom centre
  * (default) and the compact pill at the bottom start; the one he does not pick goes.
  */
 final class ProBar extends Panel {
-    /** The look shown (owner's choice pending: the other look is removed once he picks). */
+    /** The look shown (choice pending: the other look is removed once he picks). */
     static volatile Look look = Look.BAR;
 
     /** The two looks, design px at 1920 x 1080. */

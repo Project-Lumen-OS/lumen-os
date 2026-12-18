@@ -158,7 +158,8 @@
                   "header": "clarity",
                   "rows": [
                     "picture.noise",
-                    "picture.super_res"
+                    "picture.super_res",
+                    "picture.hud"
                   ]
                 },
                 {

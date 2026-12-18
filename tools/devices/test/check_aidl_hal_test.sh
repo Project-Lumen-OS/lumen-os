@@ -4,13 +4,13 @@
 #
 #   bash tools/devices/test/check_aidl_hal_test.sh
 #
-# The app named by hal_app of the Z9X HB (apps/LumenProjector, assembled from devices/g0130/app/LumenProjector.layers
+# The app named by hal_app of the Z9X HB (apps/LumenProjector, assembled from vendors/xgimi/lines/hb/app/LumenProjector.layers
 # when that recipe exists), checked with the registry's allowlist. The section header and the
 # "p2_" test names date from when a second app (apps/HbBoot, since removed) was tested as part 1.
 # The clean LumenProjector copy must pass ('OK: N calls on M interfaces', N and M counted from the registry's
 # allowed.tsv: the rows and their distinct interfaces, never a fixed number) and each broken copy must fail: a Call of
 # DataBaseManager 2 updateDbInt (BANNED), a Call of a REVIEW row (DisplayManager 56 generateLogoByTrapezoid, even with an
-# allowlist row; newAutoKst left REVIEW on 2026-10-29, 9.1), a wrong code (getBootAnimState 34), a second '.transact(' in GmpfClient.java, Parcel used in
+# allowlist row; newAutoKst left REVIEW on 2026-10-29, owner 9.1), a wrong code (getBootAnimState 34), a second '.transact(' in GmpfClient.java, Parcel used in
 # KstPoint.java, a raw integer transact code, a reflection bypass (Class.forName + getMethod + invoke on ServiceManager
 # outside the transport), an integer code passed to a typed helper of the gmpf transport (AidlWire), a Call that no allowlist row names (DisplayManager
 # 9 getDlpLumensComponent_RGB_Level; 10 isVideoPlaying is an HB row since x50-parity-core), an allowlist row that is no Call, and a run without --allowed (fail-closed: usage, exit 2).
@@ -99,7 +99,7 @@ build() { # build-dir: compile $W/app with the throwaway key into $W/app.apk
 # ------------------------------------------------------------------ part 2: the hal_app (the HB app, its recipe)
 APP=$HAL_APP
 # an app built from a recipe: the test runs on its assembled tree, as the build
-if [ -n "$(ls "$G"/devices/g0130/app/*.layers 2>/dev/null)" ]; then
+if [ -n "$(ls "$G"/vendors/xgimi/lines/hb/app/*.layers 2>/dev/null)" ]; then
   python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app LumenProjector --out "$W/hal_app" --quiet \
     || { echo "FAIL p2: the recipe of ${HAL_APP#$G/} does not assemble"; exit 1; }
   APP=$W/hal_app
@@ -313,7 +313,7 @@ sed 's/^\(DisplayManager\t233\t.*\)\tfw:aidl_codes_v1338\.tsv\t/\1\tfw:aidl_code
 x50 "$W/x50_fw1254.tsv"; result p4_named_table_without_row 1 $?
 reported p4_named_table_without_row "setDynamicBlackSubtitleRegion is not a row of aidl_codes_v1254.tsv"
 
-# fftb-1207: the menu's frame capture calls (MtkVssCapture) are rows of their own stock table (--codes-iface) alone: without
+# the menu's frame capture calls (MtkVssCapture) are rows of their own stock table (--codes-iface) alone: without
 # it they are no row of the gmpf table, a wrong method there is refused, and an own table may not name a gmpf service
 echo "part 5: LumenProjector calls of an interface beside gmpf"
 python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$X" --codes "$XR/aidl_codes.tsv" --codes "$XR/aidl_codes_v1254.tsv" \

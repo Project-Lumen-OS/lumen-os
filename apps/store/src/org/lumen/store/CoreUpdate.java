@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The rules of a Lumen Core update through the Store (2026-12-13 "Lumen Core
+ * The rules of a Lumen Core update through the Store (2026-12-13; the design notes "Lumen Core
  * updates"), plain Java: the Store on the unit and {@code kt store-catalog check} (this file is compiled into it) apply
  * the same ones.
  * <ul>

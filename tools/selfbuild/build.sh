@@ -196,7 +196,7 @@ cmd_apps() {
     [ -d "$TREE/apps/third_party/UxPlay/lib" ] || die "no apps/third_party/UxPlay: clone with --recurse-submodules (git submodule update --init)"
     ANDROID_NDK=$ANDROID_NDK sh "$TREE/apps/airplay/jni/build_native.sh"
   fi
-  for a in LumenProjector LumenTvInput LumenAirPlay LumenHome LumenSetup Z9xUpdater LumenFrameworkOverlay \
+  for a in LumenProjector LumenTvInput LumenHome LumenSetup LumenUpdater LumenFrameworkOverlay \
            LumenLineagePlatformOverlay LumenTvSettingsOverlay; do
     log "app $a"
     d=$(cd "$TREE" && python3 -B tools/devices/assemble_app.py --app-dir "$a")   # apps/app_dirs.tsv: renamed folders

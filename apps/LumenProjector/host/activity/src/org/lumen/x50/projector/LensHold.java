@@ -17,7 +17,7 @@ import org.lumen.menu.ShiftRange;
  * neither a repeat nor the UP comes within WATCHDOG_MS; a failed stop stays pending (moving() true) and is retried;
  * focus loss and closing stop a moving lens; a different direction while moving stops first. The vendor stops the
  * motor at the end of travel by itself (stock shows its callback as a toast; Lumen has no callback and shows none).
- * Fine steps (ux2-1213, off on every page open, the short gear switches them on the shift page): {@link #nudge}.
+ * Fine steps (off on every page open, the short gear switches them on the shift page): {@link #nudge}.
  */
 final class LensHold {
     /** No key repeat and no UP for this long while moving: stop (the first repeat comes after ~400-500 ms). */
@@ -25,7 +25,7 @@ final class LensHold {
     static final long STOP_RETRY_MS = 200;
     static final int STOP_RETRIES = 10;
     /**
-     * Fine steps (ux2-1213, the community's ask for finer shift): at most one fine press every FINE_GAP_MS (held keys
+     * Fine steps (the community's ask for finer shift): at most one fine press every FINE_GAP_MS (held keys
      * repeat; a counted move of 20 steps takes ~25 ms at 800 steps a second, the vendor refuses one while another
      * runs), and the stock setTiltShiftCompensation once the presses stopped for FINE_SETTLE_MS.
      */
@@ -98,7 +98,7 @@ final class LensHold {
     }
 
     /**
-     * One fine press (the shift page with fine steps on, ux2-1213): the put mode and the two position reads, then the
+     * One fine press (the shift page with fine steps on): the put mode and the two position reads, then the
      * counted twin of the held move, setTiltShiftMove(type + 17, SHIFT_FINE_STEPS): the motor runs exactly that many
      * steps and stops by itself. The counted move has no end check of its own (the vendor library runs the steps), so nothing goes
      * toward an end the range read shows spent (ShiftRange, the stock arrows' rule); a held move still running stops

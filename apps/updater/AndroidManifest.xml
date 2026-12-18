@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
   org.lumen.updater ("Lumen OS update") for Lumen OS 1.0 on the XGIMI Z9X.
-  Install: /system/app/Z9xUpdater/Z9xUpdater.apk (NOT priv-app), platform-signed, not persistent:
+  Install: /system/app/LumenUpdater/LumenUpdater.apk (NOT priv-app), platform-signed, not persistent:
   0 MB resident while idle (JobScheduler wakes it at most twice a day).
-  Build: VERSION_CODE=102 VERSION_NAME=1.0.1 sh ../build_apk.sh Z9xUpdater (Lumen OS 1.0.1; 1.0.0 was
+  Build: VERSION_CODE=102 VERSION_NAME=1.0.1 sh ../build_apk.sh LumenUpdater (Lumen OS 1.0.1; 1.0.0 was
   101 / 1.0.0, 1.0 was 100 / 1.0)
   Spec: the ota spec.
 
@@ -12,7 +12,7 @@
   notifications.
   Permissions (protection levels of Lineage 21 core/res): every non-normal one is "signature"
   (granted by the platform key) or appop-on-signature; no privileged permission, so no
-  privapp-permissions XML. POST_NOTIFICATIONS is pre-granted by default-permissions/z9x-updater.xml.
+  privapp-permissions XML. POST_NOTIFICATIONS is pre-granted by default-permissions/lumen-updater.xml.
   UpdateEngine is a @SystemApi binder service; platform-signed apps are exempt from hidden-API checks.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -33,6 +33,7 @@
          update_engine writes (signature permission defined by org.lumen.projector) -->
     <uses-permission android:name="org.lumen.projector.permission.OTA_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -65,8 +66,13 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- 1.0.1: About > Licences names Google's terms only where Google Play services are installed -->
+    <!-- the shared statistics switch (lumen-privacy StatisticsConsent) waits until every installed app of the image's
+         ro.lumen.stats.apps has imported its old opt-out: it looks up exactly those packages. org.lumen.projector needs
+         this entry; the projector app of the other images runs as android.uid.system, which package visibility never
+         hides (AppsFilterBase.shouldFilterApplication: a target app id below FIRST_APPLICATION_UID) -->
     <queries>
         <package android:name="com.google.android.gms" />
+        <package android:name="org.lumen.projector" />
     </queries>
 
     <application

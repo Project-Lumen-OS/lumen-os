@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">Отправить EDID и журнал CEC на анализ</string>
+    <string name="lumen_hdmi_report_intro">Ничего не уходит с проектора, пока вы не нажмёте «Отправить на анализ». Ниже всё, что отправляется, ровно в том виде, в каком уходит.</string>
+    <string name="lumen_hdmi_report_model">Модель: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">Версия Lumen OS: %1$s</string>
+    <string name="lumen_hdmi_report_stock">Прошивка проектора: %1$s</string>
+    <string name="lumen_hdmi_report_unit">Устройство: %1$s (4 знака необратимого хеша серийного номера, сам номер никогда)</string>
+    <string name="lumen_hdmi_report_unknown">неизвестно</string>
+    <string name="lumen_hdmi_report_edid">EDID входа HDMI %1$d (%2$s, %3$d байт), то есть что этот вход сообщает источнику:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: эта версия Lumen не даёт модулям EDID входов.</string>
+    <string name="lumen_hdmi_report_skipped">Не отправляется: файлов, которые не являются целым EDID: %1$d.</string>
+    <string name="lumen_hdmi_report_devices">Устройства в HDMI-CEC: %1$d</string>
+    <string name="lumen_hdmi_report_cec">Сообщения CEC за последние 10 минут: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">Сообщения CEC, которые хранит проектор (эта версия Lumen не даёт времени): %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">Журнал CEC: этот проектор не даёт модулям историю CEC.</string>
+    <string name="lumen_hdmi_report_note">Ваше описание: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">Что не так? Необязательно, отправляется как написано</string>
+    <string name="lumen_hdmi_report_never">Никогда не отправляется: серийный номер, сетевые адреса, учётные записи, другие журналы.</string>
+    <string name="lumen_hdmi_report_send">Отправить на анализ</string>
+    <string name="lumen_hdmi_report_sending">Отправляется на анализ…</string>
+    <string name="lumen_hdmi_report_no_contact">Недоступно: включено «Без связи с серверами Lumen». Чтобы отправить, выключите его в настройках.</string>
+    <string name="lumen_hdmi_report_nothing">Нечего отправить: этот проектор не даёт модулям ни EDID, ни историю CEC.</string>
+    <string name="lumen_hdmi_report_sent">Отправлено. Код отчёта: %1$s</string>
+    <string name="lumen_hdmi_report_status">Статус в Telegram: отсканируйте QR-код. В ссылке секретный ключ, поэтому статус этого отчёта видите только вы. Никому её не передавайте.</string>
+    <string name="lumen_hdmi_report_failed">Не отправлено (%1$s). Попробуйте позже.</string>
+    <string name="lumen_hdmi_report_gone">Этот просмотр устарел. Откройте его заново.</string>
+</resources>

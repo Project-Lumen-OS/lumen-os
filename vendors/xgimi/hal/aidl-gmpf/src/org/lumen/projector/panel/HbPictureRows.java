@@ -8,6 +8,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -19,18 +20,19 @@ import org.lumen.projector.ui.Notify;
 
 import java.util.function.Consumer;
 
-import static org.lumen.projector.panel.HbMenuFeatures.EXPLAINED;
+import static org.lumen.projector.panel.AidlMenuFeatures.EXPLAINED;
 import static org.lumen.projector.utils.HbHalReads.dynamicBlack;
 import static org.lumen.projector.utils.HbHalReads.safeBoost;
 
 /** Light level and Boost, picture mode and sliders, colour temperature, MEMC, picture resets. */
 final class HbPictureRows extends HbRows {
-    /** IGmpf 666 / TV 34 value of the vendor's own game picture mode (stock DisplayHelper.isGameModeBasic). */
-    private static final int PICTURE_MODE_GAME = 4;
     /** Picture slider range (stock 0..100). */
     private static final int PQ_MIN = 0, PQ_MAX = 100;
 
-    HbPictureRows(HbMenuFeatures menu) { super(menu); }
+    HbPictureRows(AidlMenuFeatures menu) { super(menu); }
+
+    /** This model's stock has the Boost step (feature.xml support_brightness_boost 1 / 2). */
+    private static boolean boostStep() { return org.lumen.projector.Family.boostStep(); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
@@ -38,8 +40,9 @@ final class HbPictureRows extends HbRows {
             case LAMP: {
                 int v = Integer.parseInt(value.trim());
                 if (!HbMenuGates.lampValue(v)) throw new IllegalArgumentException("lamp " + v);
-                if (Boolean.TRUE.equals(safeBoost(g2))) {
-                    // a light step in Boost leaves Boost first (BoostRules: never against a picture mode that holds it)
+                if (BoostRules.lightStepLeavesBoost(safeBoost(g2), boostStep())) {
+                    // a light step in the user's Boost leaves Boost first (BoostRules: never against a picture mode that
+                    // holds it); a model without the step (support_brightness_boost 0) never gets 151, as its stock
                     String r = setBoost(false, g, g2);
                     if (r != null) return r;
                 }
@@ -76,7 +79,7 @@ final class HbPictureRows extends HbRows {
             }
             case PICTURE_ANTI_RBE:                                              // stock dapengfhm picture_anti_rbe
                 g.setRainbowReductionStatus(on);                                // DISPLAY 205
-                if ((g.getRainbowReductionStatus() == HbMenuFeatures.ON) != on) throw new IllegalStateException("203 read back differs");
+                if ((g.getRainbowReductionStatus() == AidlMenuFeatures.ON) != on) throw new IllegalStateException("203 read back differs");
                 return null;
             default:
                 return OTHER;
@@ -96,7 +99,7 @@ final class HbPictureRows extends HbRows {
             case PICTURE_CUSTOM_NEW:                                            // stock picture_customize: create, select
                 write("TV 195 new user picture mode", cb, (g, g2) -> {
                     int id = g.createCustomPictureMode();                       // TV 195 (-1: from the mode in use)
-                    if (id < 0 || !HbMenuFeatures.userMode(id)) throw new IllegalStateException("195 returned " + id);
+                    if (id < 0 || !AidlMenuFeatures.userMode(id)) throw new IllegalStateException("195 returned " + id);
                     selectUserMode(id, g);
                     return null;
                 });
@@ -151,7 +154,7 @@ final class HbPictureRows extends HbRows {
     /** HAL thread: the user picture mode in use; the rows of one are shown only then. */
     private static int userModeNow(GmpfClient g) throws Exception {
         int mode = g.getPictureModeRaw();
-        if (!HbMenuFeatures.userMode(mode)) throw new IllegalStateException("picture mode " + mode + " is not a user mode");
+        if (!AidlMenuFeatures.userMode(mode)) throw new IllegalStateException("picture mode " + mode + " is not a user mode");
         return mode;
     }
 
@@ -172,12 +175,11 @@ final class HbPictureRows extends HbRows {
     private String setPictureMode(String value, GmpfClient g, Gmpf2Client g2) throws Exception {
         Integer user = CustomModes.value(value);
         if (user != null) {                                                     // stock picture_customize_<id>
-            if (!HbMenuFeatures.userMode(user)) throw new IllegalArgumentException("picture mode " + value);
+            if (!AidlMenuFeatures.userMode(user)) throw new IllegalArgumentException("picture mode " + value);
             Integer raw = g.getPictureModeRaw();
             if (raw != null && raw.equals(user)) return null;
-            if (gameModeLocked(g, raw)) return "blocked_game";
+            if (gameModeOn(g, raw)) return "blocked_game";
             selectUserMode(user, g);
-            org.lumen.projector.game.GmpfGamePicture.picked(g, g2, user);   // the option's pick of the game mode
             return null;
         }
         Integer w = HbMenuGates.PICTURE_MODE.wire(value);
@@ -185,22 +187,13 @@ final class HbPictureRows extends HbRows {
         PictureMode m = PictureMode.fromWire(w);
         Integer raw = g.getPictureModeRaw();
         if (raw != null && PictureMode.fromWire(raw) == m) return null;
-        if (gameModeLocked(g, raw)) return "blocked_game";
-        if (m == PictureMode.COLOR_ACCURACY && BoostRules.blocksColorAccuracy(safeBoost(g2), raw)) {
+        if (gameModeOn(g, raw)) return "blocked_game";
+        if (m == PictureMode.COLOR_ACCURACY && BoostRules.blocksColorAccuracy(safeBoost(g2), raw, boostStep())) {
             return "boost_blocks_change";
         }
         if (!g.setPictureMode(m)) throw new IllegalStateException("TV 33 false");
         org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);
-        org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);   // the option's pick of the game mode
         return null;
-    }
-
-    /**
-     * HAL thread: the picture mode stays as it is while the game mode runs (stock image_mode_mutex_game_run), unless the
-     * user allows it (option Allow picture mode in game mode, shared PictureSettingsRule).
-     */
-    private boolean gameModeLocked(GmpfClient g, Integer pictureMode) {
-        return !org.lumen.menu.GamePictureOption.on() && gameModeOn(g, pictureMode);
     }
 
     /** Picture sliders: the menu's slider commits the final value 200 ms after the last step; one write, read back. */
@@ -222,9 +215,12 @@ final class HbPictureRows extends HbRows {
         });
     }
 
-    /** HAL thread: game mode on for the picture rules (stock isGameModeBasic): picture mode 4, or 148 state on HDMI. */
+    /**
+     * HAL thread: game mode on for the picture rules (stock isGameModeBasic): the game picture (TV 34 reads
+     * GamePicture.MODE), or 148 state on HDMI.
+     */
     private boolean gameModeOn(GmpfClient g, Integer pictureMode) {
-        if (pictureMode != null && pictureMode == PICTURE_MODE_GAME) return true;
+        if (GamePicture.isGame(pictureMode)) return true;
         Snapshot sn = last();
         if (sn != null && sn.gameActive55 != null) return sn.gameActive55 && hdmiNow(g);
         return prefs.getInt(QuickPanel.KEY_GAME_MODE, -1) == 1 && hdmiNow(g);

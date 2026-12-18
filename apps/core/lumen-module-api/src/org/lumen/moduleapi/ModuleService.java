@@ -14,7 +14,8 @@ import android.util.Log;
  * the module opens its session with a Binder of this process (Core's kill switch watches it) and starts its algorithm
  * ({@link #begin}); Core's events reach {@link #onEvent} from one watcher thread; on destroy {@link #end} stops it and
  * the session closes (Core gives back anything still held). The module's algorithm talks to Core only through
- * {@link #link}.
+ * {@link #link}. A module with a state worth a glance gives the picture HUD its fields ({@link #hudFields}, Core API
+ * level 9): looked at on the watcher thread only while the user's HUD is on (HudFields).
  */
 public abstract class ModuleService extends Service {
     private static final long WATCH_MS = 200L;
@@ -23,6 +24,8 @@ public abstract class ModuleService extends Service {
     private volatile Thread watcher;
     /** The module's line to Core (session, events, every capability). */
     protected ModuleLink link;
+    private HudFields hud;
+    private long hudAt;
 
     /** The algorithm starts (the session is open). */
     protected abstract void begin() throws Exception;
@@ -32,6 +35,12 @@ public abstract class ModuleService extends Service {
 
     /** A Core event (CoreProtocol.EV_*), on the watcher thread. */
     protected void onEvent(String name, String value) {}
+
+    /**
+     * The module's fields on the picture HUD now ("KEY=TEXT", at most CoreProtocol.HUD_FIELDS, TEXT at most
+     * CoreProtocol.HUD_FIELD_CHARS), null: none. Asked on the watcher thread only while the user's HUD is on.
+     */
+    protected String[] hudFields() { return null; }
 
     protected String tag() { return "LumenModule"; }
 
@@ -44,6 +53,12 @@ public abstract class ModuleService extends Service {
         } catch (Exception e) {
             Log.w(tag(), "begin: " + e);
         }
+        hud = new HudFields(link, this::hudFields, android.os.SystemClock::uptimeMillis);
+        try {
+            hud.begin();
+        } catch (RuntimeException e) {
+            Log.w(tag(), "hud: " + e);
+        }
         Thread w = new Thread(this::watch, tag() + "-events");
         w.setDaemon(true);
         watcher = w;
@@ -55,9 +70,19 @@ public abstract class ModuleService extends Service {
             while (watcher == Thread.currentThread()) {
                 for (String[] e : link.events()) {
                     try {
+                        hud.event(e[0], e[1]);
                         onEvent(e[0], e[1]);
                     } catch (RuntimeException x) {
                         Log.w(tag(), "event " + e[0] + ": " + x);
+                    }
+                }
+                long now = android.os.SystemClock.uptimeMillis();
+                if (hud.on() && now - hudAt >= HudFields.PACE_MS) {      // the module's HUD fields, only while it shows
+                    hudAt = now;
+                    try {
+                        hud.step();
+                    } catch (RuntimeException x) {
+                        Log.w(tag(), "hud fields: " + x);
                     }
                 }
                 Thread.sleep(WATCH_MS);

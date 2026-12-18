@@ -3,7 +3,8 @@
 # wins too). tools/play6/compose.sh adds ro.lumen.version=play6-<VARIANT> after them.
 ro.lumen.device=play6
 # First-boot diagnostics: the Play 6 has no USB device mode under Android, so adb listens on Wi-Fi
-# (port 5555) without the key prompt. A release build must not have these two lines.
+# (port 5555) without the key prompt. A release build must not have these two lines (props.tsv drops them; there
+# the user turns on Network debugging next to debugging).
 ro.adb.secure=0
 service.adb.tcp.port=5555
 # GPU driver name (t5 USB log: surfaceflinger and zygote aborted 232 times with "couldn't find an OpenGL ES
@@ -25,7 +26,7 @@ bluetooth.device.class_of_device=44,4,60
 ro.build.characteristics=tv
 # First-boot language and time zone: devices/_image/first_start_prop.txt, the one setting of every model, appended
 # after these lines by the recipe (devices/dragon_healthy/image/steps.tsv). It replaced the Play 6 line of t19
-# (docs/play6/impl/setup-design.md section 8) and the vendor's Asia/Shanghai (owner 2026-11-13: no fixed zone).
+# (docs/play6/impl/setup-design.md section 8) and the vendor's Asia/Shanghai (2026-11-13: no fixed zone).
 
 # ---- performance (docs/play6/inventory/D_play6_performance.md 6.1, plan section 4 items 7 and 8). The vendor
 # build.prop already sets ro.config.low_ram=true, the dalvik heap (8m/192m/512m, 0.75, 512k/2m), dex2oat

@@ -31,7 +31,7 @@ public final class SerialTest {
     }
 
     static void rows(String model) {
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(model);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(model);
         boolean stock = !FamilyModels.rs30(model);
         ok(model + ": the serial page only where the stock tree has it", r.f.implemented().contains(FeatureId.SERIAL_SWITCH) == stock
                 && ModelMenu.of(model).has(FeatureId.SETTINGS_SERIAL) == stock);
@@ -115,7 +115,7 @@ public final class SerialTest {
 
     static void statics(File gsi) throws Exception {
         String json = new String(Files.readAllBytes(new File(gsi, "devices/g0111/menu.json").toPath()), StandardCharsets.UTF_8);
-        // the number list is "ordered" (menu.json, qmenu-wrap-1202): its arrows stop at 0 and 20
+        // the number list is "ordered" (menu.json): its arrows stop at 0 and 20
         ok("the X50 profile offers A..Z and 0..20", json.contains("\"serial.id_group\": {\"options\": [\"a\"")
                 && json.contains("\"serial.id_number\": {\"options\": [\"0\"")
                 && json.contains("\"19\", \"20\"], \"ordered\": true}"));

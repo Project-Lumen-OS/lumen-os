@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
+import org.lumen.menu.Beside;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuSpec;
@@ -8,9 +9,11 @@ import org.lumen.menu.MenuSpec;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -47,7 +50,9 @@ public final class QuickCatalog {
 
     /**
      * The same plus the rows Store modules declare and allow on the quick menu ({@code addOns}, lumen-menu AddOnRows):
-     * after the model's own, each under the category of its page when this menu has it, else under General.
+     * each right after the first row it stands beside (its places) that the catalogue has, under that row's category,
+     * as the menu shows it (2026-12-15); a row beside none of them after the model's own, under the category of its
+     * page when this menu has it, else under General. Rows beside one anchor stand in the order of their keys.
      */
     public static QuickCatalog of(MenuSpec spec, Predicate<String> usable, Predicate<String> rowUsable, List<QuickItem> addOns) {
         LinkedHashMap<String, ItemKind> kinds = new LinkedHashMap<>();
@@ -69,12 +74,29 @@ public final class QuickCatalog {
         }
         List<String> order = new ArrayList<>(spec.allSettings);
         for (String g : GROUPS) if (!order.contains(g)) order.add(g);
+        List<QuickItem> list = new ArrayList<>(out.values());
+        Set<String> own = new HashSet<>(out.keySet());
         for (QuickItem a : addOns) {
             if (out.containsKey(a.id)) continue;
-            String group = order.contains(a.group) ? a.group : MenuSpec.GENERAL;
-            out.put(a.id, new QuickItem(a.id, a.kind, group, spec.allSettings.contains(a.section) ? a.section : null));
+            String anchor = Beside.pick(a.beside, own::contains);
+            if (anchor == null) {
+                String group = order.contains(a.group) ? a.group : MenuSpec.GENERAL;
+                QuickItem it = new QuickItem(a.id, a.kind, group, spec.allSettings.contains(a.section) ? a.section : null);
+                out.put(a.id, it);
+                list.add(it);
+                continue;
+            }
+            QuickItem at = out.get(anchor);
+            QuickItem it = new QuickItem(a.id, a.kind, at.group, at.section, a.beside);
+            int i = list.indexOf(at) + 1;
+            while (i < list.size() && !own.contains(list.get(i).id) && anchor.equals(Beside.pick(list.get(i).beside, own::contains))
+                    && list.get(i).id.compareTo(a.id) < 0) i++;
+            list.add(i, it);
+            out.put(a.id, it);
         }
-        return new QuickCatalog(Collections.unmodifiableMap(out), Collections.unmodifiableList(order));
+        LinkedHashMap<String, QuickItem> ordered = new LinkedHashMap<>();
+        for (QuickItem i : list) ordered.put(i.id, i);
+        return new QuickCatalog(Collections.unmodifiableMap(ordered), Collections.unmodifiableList(order));
     }
 
     /** The card MenuSpec draws: its circles and then the pencil, its tiles (with a tile's stand-in), its sliders. */

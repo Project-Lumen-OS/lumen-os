@@ -99,9 +99,9 @@ public final class DynamicLightTest {
     static void curves() {
         DynamicLight.Preset deep = DynamicLight.Preset.DEEP, subtle = DynamicLight.Preset.SUBTLE;
         C.eq("curve: deep black scene at its floor 0", 0, DynamicLight.target(deep, FrameStats.flat(0, 10)));
-        C.eq("curve: subtle black scene at its floor", 550, DynamicLight.target(subtle, FrameStats.flat(0, 10)));
+        C.eq("curve: subtle black scene at its floor", 450, DynamicLight.target(subtle, FrameStats.flat(0, 10)));
         C.eq("curve: bright scene full", 1000, DynamicLight.target(deep, FrameStats.flat(200, 10)));
-        C.eq("curve: at the knee full", 1000, DynamicLight.target(deep, FrameStats.flat(77, 10)));
+        C.eq("curve: at the knee full", 1000, DynamicLight.target(deep, FrameStats.flat(90, 10)));
         int prev = -1;
         boolean mono = true;
         for (int l = 0; l <= 255; l += 5) {
@@ -118,9 +118,24 @@ public final class DynamicLightTest {
         h[31] = 10;
         FrameStats dark = new FrameStats(12, 255, 0, 9, h, 1000);
         C.eq("curve: a white highlight gets the guard's share through the curve",
-                (int) Math.round(1000 * Math.pow(0.65, 1.2)), DynamicLight.target(deep, dark));
+                (int) Math.round(1000 * Math.pow(0.35, 1.4)), DynamicLight.target(deep, dark));
         C.ok("curve: highlight guard lifts a dark scene", DynamicLight.target(deep, dark)
                 > DynamicLight.target(deep, FrameStats.flat(12, 10)));
+        // Dynamic laser 2.2: a night scene with a few bright lights (mean 30, the brightest 1 % at 160) dims clearly
+        // (before: 72 % of the light on Balanced, about the stock DBLE's own; now about half), a bright scene stays full
+        h = new int[FrameStats.BINS];
+        h[3] = 990;
+        h[20] = 10;
+        FrameStats night = new FrameStats(30, 160, 0, 9, h, 1000);
+        int balanced = DynamicLight.target(DynamicLight.Preset.BALANCED, night);
+        C.ok("curve: balanced dims a night scene with small highlights to about half (" + balanced + ")",
+                balanced >= 450 && balanced <= 560);
+        C.ok("curve: balanced keeps a bright scene near full", DynamicLight.target(DynamicLight.Preset.BALANCED,
+                FrameStats.flat(110, 10)) >= 950);
+        for (DynamicLight.Preset p : DynamicLight.Tuning.DEFAULT.presets) {
+            C.ok("curve: " + p.name + " never under the stock DBLE's lowest step on a white highlight (5 %)",
+                    DynamicLight.target(p, new FrameStats(5, 255, 0, 9, h, 1000)) >= 50);
+        }
     }
 
     static FrameStats shot(int luma) { return FrameStats.flat(luma, 10); }

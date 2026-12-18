@@ -5,16 +5,17 @@ import android.content.Context;
 import android.os.Process;
 import android.util.Log;
 
-import java.io.IOException;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
+import org.lumen.privacy.NoContact;
+import org.lumen.privacy.StatisticsConsent;
+
 import java.nio.charset.StandardCharsets;
 
 /**
  * The send of the statistics ping (README "Privacy", apps/core/lumen-stats/README.md): at most once per start, once a
- * day and right after an update, when the switch is on, the first-run setup is finished and the host holds nothing
- * back. One HTTPS POST on its own thread; never blocks, never throws, failures are only logged (tag LumenStats).
+ * day and right after an update, when the switch is on, the first-run setup is finished, the host holds nothing back,
+ * the system is no Lumen OS Live trial and "No contact with Lumen servers" is off; plus the event ping of Lumen OS
+ * Live (sendEvent). One HTTPS POST off the main thread; never throws, failures are only logged (tag LumenStats). The
+ * serial never goes out: only Device.unit() (lumen-privacy UnitId).
  */
 public final class StatsClient {
     private StatsClient() {}
@@ -25,7 +26,7 @@ public final class StatsClient {
     /** hold: the host's own rule against a send now (the updater: the one-time notice after an update is due). */
     public static void maybeSend(Context c, StatsState st, Release rel, boolean hold) {
         try {
-            if (!Ping.allowed(Ping.configured(), st.on(), Device.setupDone(c), hold)) return;
+            if (!Ping.allowed(Ping.configured(), StatisticsConsent.on(c), Device.setupDone(c), hold, Device.trial(), NoContact.on(c))) return;
             long now = System.currentTimeMillis();
             String today = Ping.day(now);
             int vc = rel.versionCode, boot = Device.bootCount(c), lastVc = st.sentVc();
@@ -33,20 +34,13 @@ public final class StatsClient {
                     Math.abs(now - st.lastTry()))) return;
             st.setTry(now);
             String[] u = Ping.update(lastVc, st.sentVersion(), vc, rel.build, st.methodBuild(), st.method());
-            byte[] body = Ping.body(st.id(), Device.serial(), Device.model(), Device.xgimiModel(), rel.version, vc,
-                    rel.build, Device.trial(), u[0], Integer.parseInt(u[1]), u[2]).getBytes(StandardCharsets.UTF_8);
+            String id = st.id();
             Thread t = new Thread(() -> {
                 Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-                for (String url : Ping.URLS) {
-                    try {
-                        post(url, body);
-                        st.setSent(today, vc, rel.version, boot);
-                        Log.i(TAG, "stats sent");
-                        return;
-                    } catch (Throwable e) {
-                        Log.i(TAG, "stats not sent: " + e);
-                    }
-                }
+                // the unit costs one scrypt run (about a second), so the body is made here, off the caller's thread
+                byte[] body = Ping.body(id, Device.unit(), Device.model(), Device.xgimiModel(), rel.version, vc,
+                        rel.build, false, u[0], Integer.parseInt(u[1]), u[2], "").getBytes(StandardCharsets.UTF_8);
+                if (send(c, body, () -> StatisticsConsent.on(c))) st.setSent(today, vc, rel.version, boot);
             }, "lumen-stats");
             t.setDaemon(true);
             t.start();
@@ -55,25 +49,27 @@ public final class StatsClient {
         }
     }
 
-    /** POST the JSON body, https only, no redirect followed; a non-2xx answer is an IOException. */
-    static void post(String url, byte[] json) throws IOException {
-        if (!url.startsWith("https://")) throw new IOException("not https: " + url);
-        HttpURLConnection c = (HttpURLConnection) URI.create(url).toURL().openConnection();
+    /**
+     * An event ping of the Live way (Ping.EVENT_LIVE_INSTALL from Lumen OS Live), sent on the caller's thread: the
+     * caller runs it off the main thread and waits for it before the restart. on = the statistics switch of the
+     * screen the user pressed. A fresh random id, nothing kept. True when a server took it.
+     */
+    public static boolean sendEvent(Context c, String event, Release rel, boolean on) {
         try {
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(TIMEOUT_MS);
-            c.setReadTimeout(TIMEOUT_MS);
-            c.setUseCaches(false);
-            c.setDoOutput(true);
-            c.setFixedLengthStreamingMode(json.length);
-            c.setRequestProperty("Content-Type", "application/json");
-            try (OutputStream out = c.getOutputStream()) {
-                out.write(json);
-            }
-            int code = c.getResponseCode();
-            if (code / 100 != 2) throw new IOException("HTTP " + code + " for " + url);
-        } finally {
-            c.disconnect();
+            if (!Ping.eventAllowed(Ping.configured(), on, NoContact.on(c), event)) return false;
+            byte[] body = Ping.body(Ping.newId(), Device.unit(), Device.model(), Device.xgimiModel(), rel.version,
+                    rel.versionCode, rel.build, Device.trial(), "", 0, "", event).getBytes(StandardCharsets.UTF_8);
+            return send(c, body, () -> on);
+        } catch (Throwable t) {
+            Log.i(TAG, "stats event: " + t);
+            return false;
         }
+    }
+
+    /** One body to the first server that takes it (Post.first); every address passes the no-contact switch first. */
+    private static boolean send(Context c, byte[] body, java.util.function.BooleanSupplier enabled) {
+        boolean sent = Post.first(Ping.URLS, body, TIMEOUT_MS, false, url -> enabled.getAsBoolean() && NoContact.allows(c, url));
+        Log.i(TAG, sent ? "stats sent" : "stats not sent");
+        return sent;
     }
 }

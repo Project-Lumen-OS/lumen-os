@@ -15,7 +15,7 @@ package org.lumen.hdmi;
  *   <li>the vendor pulls HPD low only when it writes another EDID (setEdidVersion to a different version, 500 ms by
  *       F_HDMI_SET_EDID_HPD_DELAY_COUNT = 5) and in its HDCP auto EDID for PS4 and Xbox One. No stock call pulses HPD
  *       by itself (PlatformInputSource::setHotPlug has no binder path, IHdmiConnection.setHpdSignal does nothing) and
- *       the source switch the stock player sends on every entry was already sent on each of the owner's five
+ *       the source switch the stock player sends on every entry was already sent on each of the maintainer's five
  *       re-entries without a picture.</li>
  * </ul>
  * So a source that stayed powered while the projector rebooted can keep a dead link until the cable is replugged.
@@ -58,7 +58,7 @@ public final class HdmiLink {
     /**
      * A getSignalStatus read is due: only while the picture is not known to be stable. The stock HDMI player
      * (xhplayer InputActivity, Z9X 6.15.62) asks once a second only while it has no signal and hears the loss from the
-     * vendor's signal event. A read during a stable picture is not free: with the owner's PS5 on the Z9X every other
+     * vendor's signal event. A read during a stable picture is not free: with the maintainer's PS5 on the Z9X every other
      * 2 s read held the vendor 0.3 to 0.6 s (getSignalStatus CALLJUDGE times, log 2026-11-16).
      */
     public static boolean readDue(int known) {

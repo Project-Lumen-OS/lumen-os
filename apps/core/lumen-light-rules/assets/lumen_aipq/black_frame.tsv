@@ -22,6 +22,13 @@ errors	5
 retry_ms	2000
 # Watchdog: no frame for this many ms while the light is off (a capture that hangs) gives the light back at once.
 stale_ms	1500
+# The fade (2026-12-15): fade_out_ms of dimming before the light goes off (each step halves the light), then the
+# off; at the first picture the light is on at once at that dimmed level and rises over fade_in_ms to the user's own
+# light; one step every fade_step_ms (Lumen Core lets a module dim at most once per 80 ms). 0 = the hard switch.
+# A light that does not dim now (Dynamic laser holds it, HDR, 3D, game mode, the stock DBLE on) switches hard.
+fade_out_ms	300
+fade_in_ms	200
+fade_step_ms	100
 # The stock capture service's capture point (CapturePoint.VIDEO_WITH_UI 9: the video and the menus and subtitles over
 # it, so an open menu counts as a picture) and the size it scales the frame to (format 6, R G B A in memory: what the
 # stock client asks for its RGBA8888, VssWire.REQUEST).

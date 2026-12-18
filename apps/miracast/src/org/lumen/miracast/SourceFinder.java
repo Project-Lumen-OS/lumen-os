@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Where is the source's RTSP server? A client of the group knows: the group owner's address. As the
+ * Where is the source's RTSP server? A client of the group knows: the group the maintainer's address. As the
  * group owner (the usual case here: the vendor supplicant sets p2p_go_intent=14) only the peer's MAC
  * is known, so, in this order:
  *   1. the tethering service's DHCP lease list for Wi-Fi Direct (TetheringManager clients; needs

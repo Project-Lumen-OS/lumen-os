@@ -11,7 +11,9 @@
     <string name="row_auto">التحديثات التلقائية</string>
     <string name="auto_notify">إعلامي فقط</string>
     <string name="auto_download">التنزيل تلقائيًا</string>
+    <string name="auto_install">التثبيت تلقائيًا</string>
     <string name="auto_hint">لا يتم تثبيت التحديثات أبدًا دون موافقتك.</string>
+    <string name="auto_hint_install">يتم التثبيت فقط عندما يكون جهاز العرض في وضع الخمول، ولا يتم أبدًا أثناء فيلم أو موسيقى أو مصدر HDMI. يبدأ الإصدار الجديد عند إعادة التشغيل التالية.</string>
     <string name="row_beta">التحديثات التجريبية</string>
     <string name="beta_on">مفعّلة</string>
     <string name="beta_hint">تصل الإصدارات التجريبية أبكر لكنها أقل اختبارًا. عند إيقافها يبقى إصدارك الحالي حتى يصدر إصدار عادي أحدث.</string>
@@ -116,6 +118,7 @@
     <string name="ch_updates">تحديثات النظام</string>
     <string name="n_available_body">افتح للتنزيل والتثبيت.</string>
     <string name="n_ready_title">أعِد التشغيل لإكمال التحديث</string>
+    <string name="n_auto_title">جارٍ تثبيت Lumen OS %1$s تلقائيًا</string>
     <string name="blk_recovery">لا يمكن لهذا الجهاز تثبيت التحديثات عبر الإنترنت بعد: الإعداد لمرة واحدة غير مكتمل. حدّثه من جهاز كمبيوتر باستخدام lumen-install.</string>
     <string name="blk_power">وصّل محوّل الطاقة: يستغرق التحديث بضع دقائق.</string>
     <string name="consent_title_recovery">هل تريد تثبيت التحديث؟</string>

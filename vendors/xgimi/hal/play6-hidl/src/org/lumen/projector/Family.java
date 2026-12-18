@@ -25,7 +25,7 @@ public final class Family {
     /** voice.AssistantHost: the weak GPU of the Play 6, the assistant runs without its heavy animations. */
     public static final boolean ASSIST_LOW_POWER = true;
     /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the owner decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
+     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
     public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** voice.AssistantHost: the keystone the assistant asks for (326 autoKst through the Hal facade). */
@@ -313,7 +313,7 @@ public final class Family {
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
-     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): Play 6 v1.8.127 (sha256 86fd9824) strMaxCount =
+     * stock services.jar, build-host ~/sleeprule-1206/pms): Play 6 v1.8.127 (sha256 86fd9824) strMaxCount =
      * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :571, strSuspendCnt = 1 :572, ++ in goToSleepInternal
      * :1292, getShutdownMode :4228 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :3628.
      * Every sleep reaches goToSleep(100): XgimiWindowManager.xgimiGotoSleep :366. No Play 6 model sets the property

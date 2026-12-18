@@ -33,7 +33,13 @@ import org.gradle.api.tasks.TaskAction
  *     apps/<dir>/BUILD_VERSION "CODE NAME" (tools/devices/assemble_app.py build_version);
  *  5. the APK step (ApkBuilder: aapt2, javac, d8, zipalign, apksigner, the port of apps/build_apk.sh), then the signer
  *     must be the expected certificate;
- *  6. every HAL app of an aidl-table model (hal_app, hal_more) passes tools/devices/check_hal.py --dex on its APK.
+ *  6. every HAL app of an aidl-table model (hal_app, hal_more) passes tools/devices/check_hal.py --dex on its APK;
+ *  7. the TMDB key (Lumen Home's posters, showcase and Continue art read the asset tmdb_key): the apps of
+ *     [TMDB_KEY_APPS] get it, on every model alike, from TMDB_KEY_FILE of the caller (set empty: no key), else
+ *     -Plumen.tmdbKeyFile=FILE, else ~/.lumen-keys/tmdb.txt; no other APK gets it, whatever the host's environment
+ *     holds. With the release keys an app of that list without a key is red (a Home that shows no posters on a
+ *     model is a release bug), unless -Plumen.noTmdbKey=true says it is a proof. A build host without the file takes
+ *     the key as a RAM file (TMDB_KEY_FILE), never a copy under the tree.
  *
  * Keys (-Plumen.keys):
  *  - `test` (default): the public test key apps/sdk/platform.pk8 (or KEY_PK8 / KEY_PEM from the environment); `apks`
@@ -95,6 +101,15 @@ abstract class ApkSetTask : DefaultTask() {
     @get:Input
     abstract val jobs: Property<Int>
 
+    /** A TMDB key file (-Plumen.tmdbKeyFile), taken when the environment has no TMDB_KEY_FILE. */
+    @get:Input
+    @get:Optional
+    abstract val tmdbKeyFile: Property<String>
+
+    /** -Plumen.noTmdbKey=true: a release build of an app that reads the TMDB key may go without it (a proof). */
+    @get:Input
+    abstract val noTmdbKey: Property<Boolean>
+
     init {
         outputs.upToDateWhen { false }
         apps.convention(emptyList())
@@ -102,6 +117,7 @@ abstract class ApkSetTask : DefaultTask() {
         keys.convention("test")
         skipMissingInputs.convention(false)
         jobs.convention(1)
+        noTmdbKey.convention(false)
     }
 
     @TaskAction
@@ -274,6 +290,16 @@ abstract class ApkSetTask : DefaultTask() {
         val stepEnv = HashMap(System.getenv())
         stepEnv.putAll(Host.toolEnv())
         stepEnv.putAll(env)
+        // the TMDB key goes to the apps that read it and to no other APK, on every model the same way
+        stepEnv.remove("TMDB_KEY_FILE")
+        if (d in TMDB_KEY_APPS) {
+            val kf = tmdbKeyPath(System.getenv(), tmdbKeyFile.orNull, System.getProperty("user.home"))
+            if (kf.isNotEmpty()) stepEnv["TMDB_KEY_FILE"] = kf
+            else if (keys.get() == "release" && !noTmdbKey.get()) {
+                return "RED" to "no TMDB key for $n: its posters stay off on this model (TMDB_KEY_FILE, -Plumen.tmdbKeyFile or " +
+                    "~/.lumen-keys/tmdb.txt; -Plumen.noTmdbKey=true for a proof without it)"
+            }
+        }
         val failed = PrintStream(FileOutputStream(log, true), true).use { ps ->
             try {
                 ApkBuilder(File(root, "apps"), stepEnv, ps).build(src, apk)
@@ -369,6 +395,21 @@ abstract class ApkSetTask : DefaultTask() {
     }
 
     companion object {
+        /** App folders whose APK reads the TMDB key asset (Lumen Home: apps/home, tmdb/TmdbKey). */
+        val TMDB_KEY_APPS = setOf("apps/home")
+
+        /**
+         * The TMDB key file of a build: TMDB_KEY_FILE of the caller (an empty value is "no key", how a keyless proof
+         * says so), else the Gradle property -Plumen.tmdbKeyFile, else ~/.lumen-keys/tmdb.txt when this host has it;
+         * "" = none.
+         */
+        fun tmdbKeyPath(env: Map<String, String>, prop: String?, home: String): String {
+            env["TMDB_KEY_FILE"]?.let { return it }
+            if (!prop.isNullOrEmpty()) return prop
+            val f = File(home, ".lumen-keys/tmdb.txt")
+            return if (f.canRead()) f.path else ""
+        }
+
         /** sha256 of a certificate's DER encoding (as `openssl x509 -outform DER | sha256sum`). */
         fun certSha(pem: File): String {
             val cert = pem.inputStream().use { CertificateFactory.getInstance("X.509").generateCertificate(it) }

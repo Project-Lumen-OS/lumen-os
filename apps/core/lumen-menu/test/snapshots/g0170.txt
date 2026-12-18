@@ -72,7 +72,6 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
-  toggle game.picture_free
 section eye
   choice eye [off, on] ordered
 section network
@@ -105,9 +104,11 @@ section general
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
+  choice settings.anim_speed [normal, fast, off]
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys
+  toggle settings.remote_quiet
   choice settings.gear_key [quick_menu, picture]
   -- apps_devices
   screen settings.casting
@@ -120,6 +121,8 @@ section general
   screen settings.about
   -- help
   screen settings.report
+  toggle settings.stats
+  toggle settings.no_contact
   screen settings.licences
   screen settings.system
 section developer
@@ -167,6 +170,7 @@ page picture.inputs
   toggle picture.inputs.same
   action picture.inputs.copy
   action picture.inputs.undo
+  action picture.inputs.game
 page settings.power_on_off
   toggle power.on_music
   toggle power.on_ac
@@ -199,6 +203,7 @@ page picture.settings
   -- clarity
   choice picture.noise [off, low, medium, high, auto] ordered
   toggle picture.super_res
+  toggle picture.hud
   -- image_more
   action picture.reset
   page picture.inputs

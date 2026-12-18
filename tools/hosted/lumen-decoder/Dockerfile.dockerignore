@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The build context is the repository root: send only what the image takes (BuildKit reads <Dockerfile>.dockerignore).
+*
+!tools/hosted/lumen-decoder/server.js
+!tools/hosted/lumen-decoder/worker.js
+!tools/hosted/lumen-decoder/lib/
+!tools/hosted/lumen-decoder/public/
+!apps/modules/edid-info/assets/web/js/
+!apps/modules/cec-tools/assets/web/js/

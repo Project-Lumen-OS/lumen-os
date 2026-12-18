@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">Desfazer cópia</string>
     <string name="lumen_m_inputs_undo_ask">Cada entrada recupera as configurações de %1$s (%2$s) que tinha antes da cópia. Continuar?</string>
     <string name="lumen_m_inputs_undone">As configurações anteriores voltaram.</string>
+    <string name="lumen_m_inputs_game">Copiar para Jogo</string>
+    <string name="lumen_m_inputs_game_ask">As configurações de %1$s (%2$s) vão para o modo de imagem Jogo de todas as entradas para este tipo de sinal. Cada entrada as recebe na próxima vez que o modo de jogo estiver ativo nela. As configurações que aumentam o atraso de entrada e o preto dinâmico ficam como em Jogo. Continuar?</string>
+    <string name="lumen_m_inputs_game_done">Salvo. Jogo recebe essas configurações na próxima vez que o modo de jogo estiver ativo.</string>
 </resources>

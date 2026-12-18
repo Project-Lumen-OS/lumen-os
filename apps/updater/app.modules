@@ -4,6 +4,8 @@
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
 module    lumen-stats
+# what of the projector may leave it (the unit, never the serial) and the switch "No contact with Lumen servers"
+module    lumen-privacy
 # the Lumen icon set (apps/core/lumen-icons, its R class named in R_EXTRA_PACKAGES below)
 module    lumen-icons
 # the one theme (apps/core/lumen-ui: Theme, Ui; the update screens' colours, sizes and text)

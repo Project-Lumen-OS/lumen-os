@@ -16,7 +16,7 @@ vendors/<v>/<axis>/<f>/hal/), tab separated, '#' comments:
   stock<TAB>IFACE<TAB>STOCK<TAB>PROXY       a stock table of this model (several per interface: every firmware the
                                             table serves; a method must have one code and one argument list in all)
   java<TAB>APP<TAB>PATH                     the generated HalCodes class of this table (as in codes.tsv)
-  map<TAB>SRC<TAB>DEST                      the shared GmpfCodes map SRC (Z9xCodes.java: GmpfOp -> HalCodes NAME) as DEST
+  map<TAB>SRC<TAB>DEST                      the shared GmpfCodes map SRC (OpCodes.java: GmpfOp -> HalCodes NAME) as DEST
                                             for this table: rows of methods the model lacks are left out
   menu<TAB>DEST<TAB>PARENT                  the menu layer DEST (tools/devices/menu_layers.py) on PARENT: every row of
                                             vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv that needs a method this table lacks is

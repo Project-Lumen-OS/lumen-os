@@ -1,5 +1,5 @@
 # The stock facts of the RS30 Ultra G0170 behind its model data, read from a full dump of a unit on stock v1.2.5
-# (LumenDump of 2026-11-21, xgimi-llm ~/devices/g0170_mt9681: info/ and work/fs/, analysis the design notes).
+# (LumenDump of 2026-11-21, build-host ~/devices/g0170_mt9681: info/ and work/fs/, analysis the design notes).
 # Every partition of the active slot _b equals the official v1.2.5 FULL OTA image byte for byte (boot, dtbo, vbmeta,
 # vbmeta_system, system, vendor, product, system_ext, tvconfig, tvservice, bootdata, mboot, owl, satf; AVB chain
 # verifies), the only change is a file the unit writes itself (xgimiconfig G0170/HDR_BIN/dolby_user_01.txt).
@@ -12,7 +12,7 @@ fact	vendor_sha256	cd733f4e77cbdba8eaf03ebde1184c05b3644f6000872150d270a01ded9fb
 fact	vbmeta_sha256	f969d8c53325853f53f15ddf34b815e22a0a2e5596a9bcf66be553f2bca72f07	vbmeta_b (first 8192 bytes, zero after) = vbmeta.img of the zip
 fact	gmpf_hash	09e5998d368df12cc6f1662b8a6f3d8a54a5775b	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (org.lumen.hal.GmpfHash RS30_ULTRA)
 fact	framework_res_sha256	09933d5da8437db123176d6f5d2b20f703ccf2d376b861e2a72d7484b48ef61a	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0170-v1.2.5)
-fact	newsettings	6.03.06.03 497c931fc13842da18c53ac33dcb8886194e842b6083657cc8bb16f5dd32864f	system/priv-app/release_838_newsettings, the same APK as the Installer report LR-HA22R1
+fact	newsettings	6.03.06.03 497c931fc13842da18c53ac33dcb8886194e842b6083657cc8bb16f5dd32864f	system/priv-app/release_838_newsettings, the same APK as the Installer report LR-USH0EA
 fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (apps/core/lumen-control VcontrolModels G0170)
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	getprop ro.product.ab_ota_partitions
 fact	slot	_b	getprop ro.boot.slot_suffix, super LP slot 1 with merged -cow partitions

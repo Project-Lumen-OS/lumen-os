@@ -15,7 +15,7 @@ It is HdmiConfig.TIMEOUT_MS, 2000 ms started before the request is sent: exactly
 javac drops the other branch). A longer value would start the wait when the request was really sent.
 
 The unpatched files are the LineageOS 21 sources of the shipped Lumen services.jar (same methods, references and
-strings per class: cec-fix-1127 fw_cmp.py). Device-neutral: without the setting nothing changes.
+strings per class: an earlier change fw_cmp.py). Device-neutral: without the setting nothing changes.
 
 diff -ruN a/frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java b/frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java
 --- a/frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java

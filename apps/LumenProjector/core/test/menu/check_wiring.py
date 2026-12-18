@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""HB menu wiring (source level): the HB adapter of the shared menu (panel/HbMenuFeatures) gates every entry with
-implemented() = HbMenuGates read against HbFeatures, refuses Boost without a vendor call where the picture mode holds
+"""HB menu wiring (source level): the HB adapter of the shared menu (panel/AidlMenuFeatures) gates every entry with
+implemented() = HbMenuGates read against AidlFeatures, refuses Boost without a vendor call where the picture mode holds
 it, never sends the Boost step as a light level, re-checks HDMI before the HDMI-only setters, gives only refusal notes
 that exist as strings; the game menu io (panel/HbGameIo) never writes super resolution or game sound and puts every
-gated item behind its HbFeatures key; HbMenu installs the game menu only with the profile and the unit; the keys, App,
+gated item behind its AidlFeatures key; HbMenu installs the game menu only with the profile and the unit; the keys, App,
 the recipe and the dropped HB menu code.  python3 test/menu/check_wiring.py <app root>"""
 import glob, os, re, sys
 
@@ -64,7 +64,7 @@ def read(p):
 
 
 # the adapter and its sections (panel/Hb*Rows) with their HAL reads, read as one text
-mf = "\n".join(read(f) for f in [src_of("org/lumen/projector/panel/HbMenuFeatures.java")] + sorted(src_glob("org/lumen/projector/panel/Hb*Rows.java"))
+mf = "\n".join(read(f) for f in [src_of("org/lumen/projector/panel/AidlMenuFeatures.java")] + sorted(src_glob("org/lumen/projector/panel/Hb*Rows.java"))
                + [src_of("org/lumen/projector/utils/HbHalReads.java")])
 gi = read(src_of("org/lumen/projector/panel/HbGameIo.java"))
 hm = read(src_of("org/lumen/projector/panel/ProjectorMenu.java"))     # the one menu owner (it replaced HbMenu)
@@ -76,7 +76,7 @@ ok("adapter present", bool(mf) and bool(gi) and bool(hm))
 
 # ---- gates at every entry
 imp = body(mf, "public Set<FeatureId> implemented()")
-ok("implemented() = HbMenuGates read against HbFeatures", "HbMenuGates.implemented(" in imp and "HbFeatures.on(" in imp)
+ok("implemented() = HbMenuGates read against AidlFeatures", "HbMenuGates.implemented(" in imp and "AidlFeatures.on(" in imp)
 # set(): a picture slider passes by its picture.pq row (ProjectorFeatures.offers): the gate on the item itself refused
 # every slider step unseen (Z9X HB G0130 2026-11-30, sharpness 13 then 50 after the brightness)
 for sig, guard in (("public void set(FeatureId feature, String value, Consumer<Result> cb)", "if (!ProjectorFeatures.offers(implemented(), feature))"),
@@ -86,7 +86,7 @@ for sig, guard in (("public void set(FeatureId feature, String value, Consumer<R
     dispatch = [i for i in (b.find("switch ("), b.find("for (HbRows s : sections)")) if i >= 0]   # the switch or the sections
     ok(sig.split("(")[0].split()[-1] + ": the gate comes first", b and dispatch and 0 <= b.find(guard) < min(dispatch))
 gm = body(mf, "public static Set<String> gameItems()")
-ok("gameItems() = HbMenuGates read against HbFeatures", "HbMenuGates.gameItems(" in gm and "HbFeatures.on(" in gm)
+ok("gameItems() = HbMenuGates read against AidlFeatures", "HbMenuGates.gameItems(" in gm and "AidlFeatures.on(" in gm)
 
 # ---- the stock picture settings page refusal: the shared rule with the raw reads of the last snapshot
 bk = body(mf, "public Note blocked(FeatureId feature, String value, MenuState now)")
@@ -114,10 +114,9 @@ ok("light: 1..10 only (never the Boost step)", "if (!HbMenuGates.lampValue(v)) t
 ok("light in Boost: leaves Boost first by the same rules", lamp.find("setBoost(false, g, g2)") >= 0
    and lamp.find("setBoost(false, g, g2)") < lamp.find("g.setLampLevel(v)"))
 pm = body(mf, "private String setPictureMode(String value, GmpfClient g, Gmpf2Client g2)")
-ok("colour accuracy: BoostRules", "BoostRules.blocksColorAccuracy(safeBoost(g2), raw)" in pm)
-ok("picture mode: refused in game mode (unless the user allows it: the option Allow picture mode in game mode)",
-   'if (gameModeLocked(g, raw)) return "blocked_game";' in pm
-   and 'return !org.lumen.menu.GamePictureOption.on() && gameModeOn(g, pictureMode);' in body(mf, "private boolean gameModeLocked(GmpfClient g, Integer pictureMode)"))
+ok("colour accuracy: BoostRules", "BoostRules.blocksColorAccuracy(safeBoost(g2), raw, boostStep())" in pm)
+ok("picture mode: refused in game mode, as stock (image_mode_mutex_game_run)",
+   'if (gameModeOn(g, raw)) return "blocked_game";' in pm and "GamePictureOption" not in mf)
 # the modes this content does not allow: greyed by the profile's stock support lists (SignalRule), from the content
 # kind the adapter reads (TV 78), never a rule of the adapter's own
 ok("picture mode: no content rule of the adapter's own", "offered(" not in mf and "getHdrType" not in pm)
@@ -169,7 +168,7 @@ ok("game io: sr / snd refused", 'throw new IllegalArgumentException("item " + ke
 for case, key in (("case GmModel.VRR:", "GAME_VRR"), ("case GmModel.PIC:", "GAME_PICTURE"), ("case GmModel.DARK:", "GAME_DARK_BOOST")):
     seg = ap_[ap_.find(case):]
     seg = seg[:seg.find("case GmModel.", 5) if seg.find("case GmModel.", 5) > 0 else len(seg)]
-    ok("game io: %s behind %s" % (case, key), "if (!HbFeatures.on(HbFeatures.F.%s)) throw" % key in seg)
+    ok("game io: %s behind %s" % (case, key), "if (!AidlFeatures.on(AidlFeatures.F.%s)) throw" % key in seg)
 ws = body(gi, "private int writeSpeed(")
 ok("game io: VRR off before leaving top speed", ws.find("g2.setVrr(false, port)") >= 0 and ws.find("g2.setVrr(false, port)") < ws.find("g.setGameModeOption(o)"))
 ok("game io: 38 only once 77 reads top speed", "if (o.isTopSpeed()) topSpeedKeystone(" in ws and "if (now == o) {" in ws)
@@ -179,7 +178,7 @@ ok("game io: running = 148 state 0", "p[0] == 0" in body(gi, "public void gameRu
 ins = body(hm, "public static void installGameMenu(Context c)")
 ok("game menu only with the profile and the unit", "p.gameMenu()" in ins and "Family.gameIo(c)" in ins
    and "GameMenu.install(c, io, Family.menuHost(c))" in ins
-   and "return org.lumen.projector.panel.HbMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);" in fam)
+   and "return org.lumen.projector.panel.AidlMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);" in fam)
 ok("gear long through the profile", "get(c).onGearLong(fallback)" in body(hm, "public static void gearLong("))
 ok("KeyReceiver: gear long = ProjectorMenu.gearLong (through the family)", "Family.gearLong(ctx," in kr
    and "org.lumen.projector.panel.ProjectorMenu.gearLong(ctx, fallback);" in fam)
@@ -203,37 +202,42 @@ for gone in ("game/GameBar.java", "game/FpsOverlay.java"):
     ok(gone + " removed", not os.path.exists(os.path.join(P, gone)))
 src_all = "".join(read(f) for f in [f for b in SRC_BASES for f in glob.glob(os.path.join(b, "src", "org", "lumen", "projector", "**", "*.java"), recursive=True)])
 ok("no GameBar reference left", "GameBar." not in src_all and "FpsOverlay." not in src_all)
-recipe = read(os.path.join(GSI, "devices/g0130/app/LumenProjector.layers"))
+recipe = read(os.path.join(GSI, "vendors/xgimi/lines/hb/app/LumenProjector.layers"))
 if recipe:
     ok("recipe: module lumen-menu", re.search(r"^module\s+lumen-menu$", recipe, re.M) is not None)
-    ok("recipe: the HB profile", re.search(r"^menu\s+devices/g0130/menu\.json assets/lumen_menu/menu\.json$", recipe, re.M) is not None)
+    ok("recipe: the HB profile", re.search(r"^menu\s+\{device\}/menu\.json assets/lumen_menu/menu\.json$", recipe, re.M) is not None)
+    ok("recipe: the model's picture tables",
+       re.search(r"^file\s+\{device\}/hal/picture_modes\.tsv assets/lumen_hal/picture_modes\.tsv$", recipe, re.M) is not None)
     ok("recipe: the one controller (no drop)", re.search(r"^drop\s+src/org/lumen/projector/panel/QuickPanelController\.java$", recipe, re.M) is None)
 forks = read(os.path.join(GSI, "devices/g0130/forks.tsv"))
 if forks:
     ok("forks: no QuickPanelController row", "apps/LumenProjector/src/org/lumen/projector/panel/QuickPanelController.java\t" not in forks)
 
+# the picture tables are model data, read at start by the adapter's model data reader (the file that reads MODEL_TABLE)
+readers = [f for f in src_glob("org/lumen/projector/hal/*.java") if "static final String MODEL_TABLE" in read(f)]
+ok("picture tables: read at start from the model's asset", len(readers) == 1
+   and "app.getAssets().open(PictureTables.ASSET)" in read(readers[0]) and "PictureTables.load(" in read(readers[0]))
+tables = [read(f) for f in src_glob("org/lumen/projector/panel/*.java") if "wire = PictureTables.view(feature);" in read(f)]
+ok("picture tables: no picture list in code", len(tables) == 1
+   and "static final Table PICTURE_MODE = new Table(FeatureId.PICTURE_MODE);" in tables[0])
+
 # the output row lists the rows the HB offers now (2026-11-14: a refused Bluetooth row stayed on screen)
-hbf = read(src_of("org/lumen/projector/panel/HbMenuFeatures.java"))
+hbf = read(src_of("org/lumen/projector/panel/AidlMenuFeatures.java"))
 outs = body(hbf, "private void outputs(MenuState.Builder b)")
 ok("output row: options from HbOutputOptions.rows", "for (AudioOutputChoice.Option o : HbOutputOptions.rows(app).options) kinds.add(o.kind.name());" in outs
    and "java.util.List<String> tokens = HbMenuGates.outputTokens(kinds);" in outs
    and "if (!tokens.isEmpty()) b.options(FeatureId.SOUND_OUTPUT, tokens);" in outs)
 ok("output row: the stored choice is the value", "b.put(FeatureId.SOUND_OUTPUT, HbMenuGates.outputToken(AudioOutputChoice.kind(app).name()));" in outs)
 
-# the shared settings rows (All settings, General) write the source at power-on and the speech language: the adapter
-# hands them to SettingsRows before its own rows, over the Z9X SettingsDevice (recipe base) with two HDMI inputs
+# the shared settings rows (All settings, General) write the speech language: the adapter
+# hands them to SettingsRows before its own rows, over the Z9X SettingsDevice (recipe base)
 def shared(rel, base):
     return read(os.path.join(HB, rel)) or read(os.path.join(GSI, base, rel))
 hbset = body(hbf, "public void set(FeatureId feature, String value, Consumer<Result> cb)")
-ok("settings rows: HbMenuFeatures builds SettingsRows over SettingsDevice",
+ok("settings rows: AidlMenuFeatures builds SettingsRows over SettingsDevice",
    "rows = new SettingsRows(app, new org.lumen.projector.SettingsDevice(app));" in hbf)
 ok("settings rows: set() hands them over before its own rows", 0 <= hbset.find("if (rows.set(feature, value, this, cb)) return;")
    < hbset.find("switch (feature)"))
-ok("settings rows: the HB boot tokens are GeneralChoices.BOOT_TWO_HDMI",
-   "@Override public String[] bootTokens() { return GeneralChoices.BOOT_TWO_HDMI.clone(); }"
-   in shared("src/org/lumen/projector/SettingsDevice.java", "apps/LumenProjector/core"))
-ok("settings rows: the token index is the BootSource value (HOME 0, HDMI1 1, HDMI2 2)",
-   "public static final int HOME = 0, HDMI1 = 1, HDMI2 = 2;" in shared("src/org/lumen/projector/source/BootSource.java", "apps/LumenProjector/core"))
 ok("settings rows: the speech language goes through GeneralChoices",
    "return GeneralChoices.voiceTag(token);" in shared("src/org/lumen/projector/voice/VoiceSettings.java", "apps/LumenProjector/core"))
 

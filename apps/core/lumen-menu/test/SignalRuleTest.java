@@ -109,7 +109,7 @@ public final class SignalRuleTest {
                 check(g.contains("dv_bright") && g.contains("dv_dark") && Collections.disjoint(g, set("sport", "standard", "movie")),
                         dev + " " + k.token + ": the Dolby Vision modes greyed, the normal ones open");
             }
-            // imax-1211: IMAX Enhanced per vendor getHdrType (stock getCurSourceType: only 1 is HDR10, 4 HLG and 5 HDR10+
+            // IMAX Enhanced per vendor getHdrType (stock getCurSourceType: only 1 is HDR10, 4 HLG and 5 HDR10+
             // are HDR; the vendor library's rule table settings_picmode_srcruler allows mode 2 only for hdr 1)
             if (p.options(FeatureId.PICTURE_MODE).contains("imax")) {
                 String m0 = p.options(FeatureId.PICTURE_MODE).get(1);

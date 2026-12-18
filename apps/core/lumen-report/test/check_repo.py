@@ -9,7 +9,7 @@
      collector and the watch need;
   4. every menu profile names settings.report, the menu opens it as a module screen (no adapter names it);
   5. consent wiring of the Android side: automatic reports go out only through AutoPolicy.allowed, the sender drops
-     automatic reports of a switch turned off, the switch row writes ReportPrefs.setAutoOn;
+     automatic reports of a switch turned off, the send consults shared consent;
   6. nothing of the old Z9X-only package org.lumen.projector.report is left;
   7. the unexpected-stop watch: the broadcasts it listens to, the standby contract of the projector apps that send
      STANDBY_CHANGED, the standby screen and HDMI viewer it names.
@@ -100,7 +100,9 @@ def manifest_of(a):
             m = re.search(r"^file\s+(\S+)\s+AndroidManifest\.xml\s*$", read(r), re.M)
             if m:
                 return read(os.path.join(G, m.group(1)))
-    diff = sorted(glob.glob(os.path.join(G, "devices", "*", "app", a + ".manifest.diff")))[0]
+    # the patch of the first line recipe that has one (the HB line), else of a model recipe
+    diff = (sorted(glob.glob(os.path.join(G, "vendors", "*", "*", "*", "app", a + ".manifest.diff")))
+            + sorted(glob.glob(os.path.join(G, "devices", "*", "app", a + ".manifest.diff"))))[0]
     return patch_file.apply(read(os.path.join(G, "apps/LumenProjector/core/AndroidManifest.xml")), read(diff))
 
 
@@ -148,18 +150,24 @@ print("ok   menu: %d profiles name settings.report, opened as a module screen" %
 
 S = os.path.join(M, "src/org/lumen/report")
 wiring = [
-    ("AutoReports.java", "boolean allowed = AutoPolicy.allowed(ReportConfig.enabled(), ReportPrefs.autoOn(c), ReportPrefs.setupDone(c));"),
+    ("AutoReports.java", "boolean allowed = AutoPolicy.allowed(ReportConfig.enabled(), StatisticsConsent.on(c), ReportPrefs.setupDone(c),\n                NoContact.on(c));"),
+    # "No contact with Lumen servers" (lumen-privacy NoContact): no upload of any kind while it is on
+    ("ReportJob.java", 'if (NoContact.on(app)) throw new ReportUploader.UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");'),
+    ("ReportSender.java", "boolean cut = nc.getAsBoolean();"),
+    ("ReportSender.java", "if (urls.isEmpty() || (e.kind.automatic() && (cut || !StatisticsConsent.on(c)))) {"),
+    ("ReportSender.java", "            if (cut) continue;\n"),
+    ("ReportSender.java", "java.util.function.BooleanSupplier blocked = e.kind.automatic() ? () -> nc.getAsBoolean()\n                    || !StatisticsConsent.on(c) : nc;"),
+    ("ReportActivity.java", "case NO_CONTACT: return R.string.lumen_report_err_no_contact;"),
     ("AutoReports.java", "List<Incident> found = AutoPolicy.dropBoxScan(allowed, since, now) ? find(c, since, now, boot) : new ArrayList<>();"),
     ("AutoReports.java", "AliveWatch.awaitCheck();"),
     ("AutoReports.java", "Incident stop = AliveWatch.takeStop(c);"),
     ("AutoReports.java", "if (AutoPolicy.withStop(allowed, stop)) found.add(stop);"),
     ("AutoReports.java", "List<Incident> pick = AutoPolicy.pick(found, ReportPrefs.autoLog(c), now);"),
     ("AutoReports.java", "ReportPrefs.setAutoLog(c, AutoPolicy.record(ReportPrefs.autoLog(c), pick, now));"),
-    ("ReportSender.java", "if (urls.isEmpty() || (e.kind.automatic() && !ReportPrefs.autoOn(c))) {"),
     ("ReportSender.java", "if (x.failure.retry()) q.failed(e, now);"),
-    ("ReportSender.java", ": ReportUploader.uploadAny(urls, u -> new ReportUploader().upload(u, e.zip, id, version, model(),"),
-    ("ReportSender.java", "? new ReportUploader().parts(urls, e.zip, id, version, model(), e.kind, (s, t) -> true)"),
-    ("ReportJob.java", "c = ReportUploader.uploadAny(urls, u -> {"),
+    ("ReportSender.java", ": ReportUploader.uploadAny(urls, blocked, u -> new ReportUploader(blocked).upload(u, e.zip, id, version, model(),"),
+    ("ReportSender.java", "? new ReportUploader(blocked).parts(urls, e.zip, id, version, model(), e.kind, (s, t) -> true)"),
+    ("ReportJob.java", "c = ReportUploader.uploadAny(urls, () -> NoContact.on(app), u -> {"),
     ("AutoReports.java", "for (File f : ReportDirs.deleteTree(d)) Log.w(TAG, \"cannot delete \" + f);"),
     ("ReportJob.java", "if (fs != null) for (File x : fs) if (!x.equals(keep)) AutoReports.deleteDir(x);   // boots/ too"),
     ("ReportJob.java", "c = one.parts(urls, up, ReportPrefs.installId(app), ReportConfig.prop(\"ro.lumen.version\"),"),
@@ -167,9 +175,7 @@ wiring = [
     ("ReportActivity.java", "item(R.drawable.lumen_report_ic_refresh, R.string.lumen_report_inc_starts, false);"),
     ("ReportService.java", "ReportBoot.listen(app);"),
     ("ReportBoot.java", "new IntentFilter(DropBoxManager.ACTION_DROPBOX_ENTRY_ADDED), Context.RECEIVER_NOT_EXPORTED);"),
-    ("ReportActivity.java", "ReportPrefs.setAutoOn(this, on);"),
-    ("ReportPrefs.java", "return prefs(c).getBoolean(K_AUTO, AutoPolicy.DEFAULT_ON);"),
-    ("ReportPrefs.java", "if (!on) e.remove(K_AUTO_LOG).remove(K_INSTALL_ID);"),
+    ("ReportPrefs.java", "org.lumen.privacy.StatisticsConsent.resetDelivery(c, p, K_AUTO_LOG, K_INSTALL_ID);"),
     ("ReportCollector.java", "LogcatFilter f = new LogcatFilter(imageAppIds, android.os.Process.myUid(), manual);"),
     ("ReportCollector.java", "if (!manual && !bootRecord && IncidentScan.of(tag, f[0], text, 0, now) == null) continue;"),
     ("ReportCollector.java", "boolean bootRecord = stop != null && IncidentScan.bootRecord(tag, f[0], bootStart);"),
@@ -201,13 +207,19 @@ wiring = [
     ("ReportCollector.java", 'String cec = dumps.get("hdmi_control"), audio = dumps.get("audio"), power = dumps.get("power");'),
     ("ReportCollector.java", 'parts.add(ReportZip.Part.text("power.txt", scrubber.scrubText(PowerDump.text(power))));'),
     ("ReportCollector.java", "for (String s : RootLogs.DUMPSYS) dumps.put(s, readText(new File(root, s + \".txt\"), HdmiDump.CAP * 4));"),
-    # the root helpers' own logs in every kind of report (LR-DSYG5C: "bind: failed" and nothing more)
+    # the root helpers' own logs in every kind of report (a user report: "bind: failed" and nothing more)
     ("ReportCollector.java", "        boolean root = rootLogs(since);\n        helperLogs();\n"),
     ("ReportCollector.java", 'static final String[][] HELPER_LOGS = {{"helpers/lumen_edid.txt", "/dev/lumen_edid/log.txt"}};'),
 ]
 for f, w in wiring:
     if w not in read(os.path.join(S, f)):
         fail("%s lost: %s" % (f, w))
+if "lumen-privacy" not in read(os.path.join(M, "module.conf")).split("depends=")[1].split("\n")[0].split():
+    fail("module.conf: depends lacks lumen-privacy")
+# the serial never leaves the unit: a dump names its projector by the unit only (lumen-privacy UnitId)
+for f in sorted(glob.glob(os.path.join(S, "*.java"))):
+    if "X-Lumen-Serial" in read(f):
+        fail("%s sends X-Lumen-Serial" % os.path.basename(f))
 print("ok   consent wiring: %d lines" % len(wiring))
 
 left = []
@@ -274,7 +286,7 @@ RC = read(os.path.join(S, "ReportCollector.java"))
 for w in ["boolean root = rootLogs(since);",
           "if (a == RootLogs.Answer.OK && RootLogs.fresh(root, token)) {",
           "        } finally {\n            RootLogs.ack(PROPS, token);\n        }",
-          # evleo790 LR-9MEQZP: a slow helper's late answer is still taken, a log cut by the time limit is kept
+          # a tester's report: a slow helper's late answer is still taken, a log cut by the time limit is kept
           "if (a == RootLogs.Answer.TIMEOUT && RootLogs.late(PROPS, root, token)) {",
           # three Z9X units, every report without the system log: a timeout names the helper's state and last answer
           'note("logs: " + RootLogs.waitState(PROPS.get(RootLogs.PROP_SVC), PROPS.get(RootLogs.PROP_DONE), token));',

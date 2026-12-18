@@ -31,7 +31,8 @@ import org.lumen.ui.theme.Theme.Motion;
  *
  * Stock (com.xgimi.shutdown PowerDialog, the same code on every family): the focus starts on Power off (on the timer
  * while one runs), Power off counts 15 s down and powers off unless the focus leaves it (ui.RoundTilePanel, lumen-menu
- * PowerCountdown); the power key again while the menu is open powers off at once ({@link #powerOffNow}).
+ * PowerCountdown); the power key again while the menu is open is its Sleep at once ({@link #sleepNow}: stock sends the
+ * power key, the standby; Lumen's Power off would also hold the HDMI-CEC wake off, a user report).
  *
  * v6.2b safety (a menu must never act unseen):
  *  - never shown while the wake / sleep curtain is up ({@link #show} refuses; PowerKey lifts the
@@ -57,7 +58,7 @@ public final class PowerMenu extends RoundTilePanel {
     private View timerCard;
     private RoundTile timerTile, powerOffTile;
     private boolean timerPage;
-    /** The app's context of the last show (the power key again powers off through it). */
+    /** The app's context of the last show (the power key again sleeps through it). */
     private Context shownIn;
 
     private static final String TAG = "LumenPowerMenu";
@@ -80,19 +81,21 @@ public final class PowerMenu extends RoundTilePanel {
         OverlayHost.get(ctx).show(sMenu);
     }
 
-    /** The menu is on screen (a short press of the power key then powers off, lumen-menu PowerKeyChoice). */
+    /** The menu is on screen (a short press of the power key then is its Sleep, lumen-menu PowerKeyChoice). */
     public static boolean isOpen() {
         return sMenu != null && sMenu.isShowing();
     }
 
-    /** The power key again while the menu is open (stock PowerUI.dispatchAction): power off now; false when not open. */
-    public static boolean powerOffNow(String why) {
+    /**
+     * The power key again while the menu is open (stock PowerUI.dispatchAction: the power key, the standby): the Sleep
+     * tile's sleep now, never Power off (lumen-menu PowerKeyChoice.shortPress(boolean)); false when not open.
+     */
+    public static boolean sleepNow(String why) {
         PowerMenu m = sMenu;
         if (m == null || !m.isShowing()) return false;
-        Log.i(TAG, why + ": power off");
+        Log.i(TAG, why + ": sleep");
         m.stopCountdown(why);
-        m.dismiss();
-        Family.powerOff(m.shownIn);
+        Family.powerSleepWithFade(m.shownIn, "power menu sleep");
         return true;
     }
 

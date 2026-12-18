@@ -818,7 +818,6 @@ public final class StandbyController {
         // Lumen OS 1.0.3: an HDMI source switch held during the standby (source.HdmiSource)
         try { org.lumen.projector.source.HdmiSource.onStandbyEnd(); } catch (Throwable t) { Log.w(TAG, "hdmi source: " + t); }
         // Lumen OS 1.0.4: "Open at power-on" (the chosen HDMI input, if any)
-        try { org.lumen.projector.source.BootSource.onPowerOn(sApp, "standby exit"); } catch (Throwable t) { Log.w(TAG, "boot source: " + t); }
     }
 
     // =================================================================== screen hooks (PowerPolicy)

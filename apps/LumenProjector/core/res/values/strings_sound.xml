@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- v6.3.1 sound enhancement (module panel: SoundProfiles, quick panel Sound page), v6.4 AI sound + equalizer. English base;
-     translations: gsi/apps/i18n/langs/<locale>.txt @projector/strings_sound.xml. -->
+     translations: apps/i18n/langs/<locale>.txt @projector/strings_sound.xml. -->
 <resources>
     <string name="sound_unknown_hint">The current sound enhancement is unknown. Choose a profile to apply it again.</string>
     <!-- %1$s = "DTS Virtual:X". Stored, but the vendor runs it on the built-in speaker only. -->

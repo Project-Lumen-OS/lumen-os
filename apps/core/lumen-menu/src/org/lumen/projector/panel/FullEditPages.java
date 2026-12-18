@@ -16,7 +16,7 @@ import org.lumen.projector.ui.ToggleRow;
 import java.util.List;
 
 /**
- * The editor of All settings (Slava 2026-11-22), the last row of the General page: a page per category with a switch per
+ * The editor of All settings (a tester 2026-11-22), the last row of the General page: a page per category with a switch per
  * row (OK shows or hides it), its Change the order page (OK takes a row, up and down move it inside its group, OK or
  * BACK puts it down) and Reset to default; the last row opens Lumen Home's backup of the menus and Home. Built from the
  * menu's own row types, so focus, keys and looks are the menu's. The editor row itself is not a feature row, so it can

@@ -6,7 +6,7 @@ import java.util.Locale;
 /**
  * A Bluetooth pairing request that comes while a panel of ours is on screen.
  *
- * <p>Why (Slava, Z9X HB beta38): pairing headphones from the menu's Add more devices page opened Android's Pair /
+ * <p>Why (a tester, Z9X HB beta38): pairing headphones from the menu's Add more devices page opened Android's Pair /
  * Cancel prompt (TvSettings BluetoothPairingDialog) BEHIND the menu window, which keeps the focus; three BACKs, and the
  * All settings window still covered the right third where the prompt's buttons are. The stock firmware answers the request in
  * its own window (newsettings BluPairRequestReceiver -> BluInputPairDialog / BluetoothDevicesPairDialog on the Z9X and

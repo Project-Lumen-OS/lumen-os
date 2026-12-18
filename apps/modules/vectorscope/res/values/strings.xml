@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vectorscope's own texts (its rows); every language from apps/i18n/langs (target vectorscope). The card's texts are
+     lumen-scopes'. -->
+<resources>
+    <string name="vectorscope_row">Vectorscope</string>
+    <string name="vectorscope_targets_row">Vectorscope targets</string>
+    <string name="vectorscope_auto">By the signal</string>
+    <string name="vectorscope_bt709">Rec. 709</string>
+    <string name="vectorscope_bt2020">Rec. 2020</string>
+</resources>

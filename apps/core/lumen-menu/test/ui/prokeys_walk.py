@@ -379,7 +379,7 @@ def main():
     sh("settings put global lumen_walk_hide ''")
     key("back", 0.8)
 
-    # ---- the owner's two looks, three languages
+    # ---- the maintainer's two looks, three languages
     if RENDERS:
         for look in ("BAR", "PILL"):
             for loc, tag in (("en-US", "en"), ("ru-RU", "ru"), ("ar", "ar")):

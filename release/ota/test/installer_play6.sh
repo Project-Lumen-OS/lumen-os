@@ -61,7 +61,7 @@ CONF=$INST/lib/devices.conf
 conf() { awk -v k="$1.$2" 'index($0, k "=") == 1 { print substr($0, length(k) + 2) }' "$CONF"; }
 NAME=$(conf play6 NAME); MODEL=$(conf play6 MODEL); BOARD=$(conf play6 BOARD); PRODUCT=$(conf play6 FB_PRODUCT)
 FW1=$(conf play6 VENDOR_OK | awk '{print $1}'); FW2=$(conf play6 VENDOR_OK | awk '{print $2}')
-# one supported firmware (owner, 2026-10-13: only the latest XGIMI firmware): the second slot of the tests is the same one
+# one supported firmware (2026-10-13: only the latest XGIMI firmware): the second slot of the tests is the same one
 FW2=${FW2:-$FW1}
 P6URL2=$(conf play6 RESTORE_URL | tr ' ' '\n' | awk -v v="V${FW2#v}:" 'index($0, v) == 1 { print substr($0, length(v) + 1) }')
 P6MD52=$(conf play6 RESTORE_MD5 | tr ' ' '\n' | awk -F: -v v="V${FW2#v}" '$2 == v { print $1 }')
@@ -1279,7 +1279,7 @@ expect_out "no saved progress"
 end
 
 begin two_unfinished_installs
-# only the owner's own builds (not bound to a download) let an unfinished install name the projector
+# only our own builds (not bound to a download) let an unfinished install name the projector
 mkdir -p "$C/state/play6"; printf '%s\n' "serial=ZF62TEST0001" step_check=done > "$C/state/state"
 printf '%s\n' "serial=$SER" step_check=done > "$C/state/play6/state"
 rm -f "$C/inst/release.conf"

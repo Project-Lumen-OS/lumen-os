@@ -17,7 +17,7 @@ import java.util.Collections;
 public final class NeutralTargetTest {
     private static int pass, fail;
     static final String R = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/";
-    static final String GUIDE = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/x50";
+    static final String GUIDE = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/mt9681-aidl";
     /** ro.product.ab_ota_partitions of the X50 images (devices/g0111/image/x50_prop_pub.txt) */
     /** the XGIMI set of the X50 family (vendors/xgimi/modules/lumen-fwcopy): the boot chain with the four of before */
     static final String X50_LIST = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system";

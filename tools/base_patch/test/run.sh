@@ -7,6 +7,7 @@
 #   BASE_APK=.../TvSettingsTwoPanel.apk sh ...       also builds the real patched dex and checks it against its pin
 #   CHOOSER_APK=.../IntentResolver.apk sh ...        the same for the chooser fix (needs BUILD_TOOLS or an SDK with
 #                                                    build-tools 36.0.0)
+#   INSTALLER_APK=.../PackageInstaller_tv.apk sh ... the same for the install dialog icon fix
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$T/.." && pwd)
@@ -107,6 +108,24 @@ for s in lineage21 fixed; do
     rc=1
   fi
 done
+# 1f. Install dialog icon: the LineageOS 21 PackageInstaller's app snippet (PackageUtil.AppSnippet) throws for an icon
+#     without a size of its own, no icon or a picture with a side that rounds to 0 (a user report, PackageUtil.java:192);
+#     the fix draws such an icon at the launcher icon size and leaves every sized icon as it was
+for s in lineage21 fixed; do
+  src="$P/packageinstaller_icon/AppSnippet.java"
+  [ "$s" = lineage21 ] && src="$T/lineage21_icon/AppSnippet.java"
+  mkdir -p "$OUT/icon_$s"
+  { find "$T/icon_stubs" -name '*.java'; echo "$src"; echo "$T/IconSnippetTest.java"; } |
+    sed 's/.*/"&"/' > "$OUT/icon_$s.list"
+  if "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/icon_$s/cls" @"$OUT/icon_$s.list" &&
+     "$JAVA" -cp "$OUT/icon_$s/cls" com.android.packageinstaller.IconSnippetTest > "$OUT/icon_$s.txt" &&
+     diff -u "$T/expected_icon_$s.txt" "$OUT/icon_$s.txt"; then
+    echo "PASS install icon $s ($(wc -l < "$OUT/icon_$s.txt" | tr -d ' ') icons)"
+  else
+    echo "FAIL install icon $s"
+    rc=1
+  fi
+done
 # 2. base_patch.py: zip swap, pins, the dexdump comparison, the chain of fixes of one file, the reference check
 python3 "$T/base_patch_test.py" || rc=1
 # 2b. the manifest additions of a fix (axml.py: tvsettings_access on test/axml/manifest.bin, both pins, the chain)
@@ -134,6 +153,15 @@ if [ -n "${CHOOSER_APK:-}" ]; then
     echo "PASS real dex build intentresolver_focus"
   else
     echo "FAIL real dex build intentresolver_focus"
+    rc=1
+  fi
+fi
+# 4c. the same for the install dialog icon (only with INSTALLER_APK, the base PackageInstaller_tv.apk)
+if [ -n "${INSTALLER_APK:-}" ]; then
+  if python3 "$P/base_patch.py" build packageinstaller_icon "$INSTALLER_APK" --out "$OUT/dex"; then
+    echo "PASS real dex build packageinstaller_icon"
+  else
+    echo "FAIL real dex build packageinstaller_icon"
     rc=1
   fi
 fi

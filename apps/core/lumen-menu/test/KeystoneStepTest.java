@@ -18,6 +18,7 @@ public final class KeystoneStepTest {
     public static void main(String[] a) {
         defaults();
         featureXml();
+        stockFeature();
         toggle();
         moves();
         System.out.println("KeystoneStepTest: " + passed + " passed, " + failed + " failed");
@@ -57,6 +58,25 @@ public final class KeystoneStepTest {
                         && KeystoneStep.of("<feature key=\"user_manu_keystone_step_y\" value=\"-3\" />\n").y() == 3.375f);
         ok("a key that only starts like ours is not ours",
                 KeystoneStep.of("<feature key=\"user_manu_keystone_step_x_old\" value=\"9.0\" />\n").x() == 6.0f);
+    }
+
+    /** StockFeature: one value of the unit's feature list, read as stock GmFeatureSupportUtils.getFeatureValue. */
+    static void stockFeature() {
+        // the RS 20 Plus feature.xml (G0063, stock v1.6.52): adaptive AK 5 and no AK4 image type
+        String adaptive5 = "<features>\n    <feature key=\"support_Adaptived_AK\" value=\"5\"/>\n</features>\n";
+        ok("a key's value as written", "5".equals(StockFeature.value(adaptive5, "support_Adaptived_AK", "3")));
+        ok("an absent key: the default", "0".equals(StockFeature.value(adaptive5, "obstacle_ak_image_type", "0")));
+        ok("an absent key with a null default: null", StockFeature.value(adaptive5, "obstacle_ak_image_type", null) == null);
+        ok("no list: the default", "3".equals(StockFeature.value(null, "support_Adaptived_AK", "3")));
+        ok("a line naming the key without a value does not end the search",
+                "2".equals(StockFeature.value("<feature key=\"obstacle_ak_image_type\"/>\n"
+                        + "<feature key=\"obstacle_ak_image_type\" value=\"2\"/>\n", "obstacle_ak_image_type", "0")));
+        ok("a commented line is not read", "0".equals(StockFeature.value(
+                "<!-- <feature key=\"obstacle_ak_image_type\" value=\"1\"/> -->\n", "obstacle_ak_image_type", "0")));
+        ok("the value is not trimmed (the callers parse it)",
+                " 5 ".equals(StockFeature.value("<feature key=\"support_Adaptived_AK\" value=\" 5 \"/>\n", "support_Adaptived_AK", "3")));
+        ok("a key that only starts like ours is not ours", "0".equals(StockFeature.value(
+                "<feature key=\"obstacle_ak_image_type_old\" value=\"1\"/>\n", "obstacle_ak_image_type", "0")));
     }
 
     static void toggle() {

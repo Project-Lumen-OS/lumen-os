@@ -63,7 +63,7 @@ def main():
     # every registry model with a build recipe, by the registry's own reader (no hand count: G0170 made it ten)
     import devices as registry
     built = sorted(c for c in registry.load(G) if layered.exists(os.path.join(G, "devices", c, "build.conf")))
-    ok("every shipping device ships the receivers", cast_models.image_models(G) == built and len(built) >= 10)
+    ok("every shipping device is checked", cast_models.image_models(G) == built and len(built) >= 10)
     # the table and the menu tile: every image model with casting data; one without it runs the receivers on the
     # table's defaults
     ok("the table's models are those with casting data", devs == [c for c in built if layered.exists(
@@ -76,12 +76,18 @@ def main():
         ("a model without AirPlay", "devices/h0063/cast.conf", "airplay=1", "airplay=0"),
         ("an unknown cast key", "devices/g0130/cast.conf", "mirror_4k=1", "mirror_4k=1\nhdcp=1"),
         ("a bad 4K flag", "devices/g0082/cast.conf", "mirror_4k=1", "mirror_4k=yes"),
-        ("an HB recipe without the sink", "devices/g0130/build.conf", " LumenMiracast ", " "),
-        ("a TITAN recipe without AirPlay", vp("lines/titan/titan.build.conf"), " LumenAirPlay ", " "),
+        ("an HB recipe without the sink", os.path.relpath(layered.files(os.path.join(G, "devices/g0130/build.conf"))[1], G),
+         " LumenMiracast ", " "),
+        ("a TITAN recipe with AirPlay (a Store app)", vp("lines/titan/titan.build.conf"), " LumenMiracast ",
+         " LumenMiracast LumenAirPlay "),
+        ("an HB recipe with the network API app",
+         os.path.relpath(layered.files(os.path.join(G, "devices/g0130/build.conf"))[1], G), " LumenMiracast ",
+         " LumenMiracast LumenModuleNetApi "),
         ("an X50 recipe without the P2P overlay", xu, " LumenWifiP2pOverlay ", " "),
         ("a recipe without the sink permissions", vp("lines/rs30/rs30.build.conf"),
          " platform/image/etc/privapp-permissions-lumen-miracast.xml", ""),
-        ("a model without Lumen Play (DLNA)", "devices/g0100/build.conf", "include=%s\n" % xu, "include=%s\nprebuilt=\n" % xu),
+        ("a model with Lumen Play in its image", "devices/g0100/build.conf", "include=%s\n" % xu,
+         "include=%s\nprebuilt=LumenPlay\n" % xu),
         ("a profile without the casting row", "devices/g0058/menu.json", '  "off": {\n', '  "off": {\n    "settings.casting": "mutant",\n'),
         ("a profile without the mirroring tile", "devices/h0062/menu.json", '"include": "%s",\n' % tm,
          '"include": "%s",\n  "off": {"mirroring": "mutant"},\n' % tm),

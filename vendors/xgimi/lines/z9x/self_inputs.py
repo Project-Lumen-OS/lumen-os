@@ -49,7 +49,6 @@ SRC = {
     "build_prop_v1.txt": "devices/g0082/image/build_prop_v1.txt",
     "product_prop_v1.txt": "devices/g0082/image/product_prop_v1.txt",
     "z9x-projector-default-permissions.xml": "platform/image/etc/projector-default-permissions.xml",
-    "z9x-airplay-default-permissions.xml": "platform/image/etc/airplay-default-permissions.xml",
     "z9x-home-default-permissions.xml": "platform/image/etc/home-default-permissions.xml",
     "lumen-miracast-default-permissions.xml": "platform/image/etc/lumen-miracast-default-permissions.xml",
     "privapp-permissions-z9xhome.xml": "platform/image/etc/privapp-permissions-home.xml",
@@ -76,7 +75,7 @@ KL = ["Vendor_0001_Product_0001", "Vendor_000d_Product_3838", "Vendor_000d_Produ
 IDC = ["Vendor_000d_Product_3838", "Vendor_000d_Product_3839", "Vendor_000d_Product_3840", "Vendor_000d_Product_3841",
        "Vendor_000d_Product_3842", "Vendor_000d_Product_3843", "Vendor_1d5a_Product_c081", "Vendor_26e3_Product_af02"]
 OTA = ["lumen_ota_v1.rc", "lumen_ota_v1.sh", "lumen_rescue.rc", "lumen_rescue.sh", "update_verifier.rc",
-       "z9x-updater-default-permissions.xml", "ota_props.txt", "lumen-gapps-addon-sysconfig.xml"]
+       "lumen-updater-default-permissions.xml", "ota_props.txt", "lumen-gapps-addon-sysconfig.xml"]
 # the MediaTek Codec2 libs a public image carries as 0-byte placeholders (their stock sha256: the blobs allow-list)
 C2LIBS = ["system_ext/lib/libc2plugin_store.so", "system_ext/lib64/libc2plugin_store.so",
           "system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so", "system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so",
@@ -252,7 +251,7 @@ def power_rc_check(path, sh_dirs):
 def check_init(root, otaimg, work):
     p = {n: os.path.join(root, s) for n, s in SRC.items()}
     for n in RCS + SCRIPTS + ["lumen_diag.rc", "z9x-sysconfig.xml", "build_prop_v1.txt", "product_prop_v1.txt",
-                              "z9x-projector-default-permissions.xml", "z9x-airplay-default-permissions.xml",
+                              "z9x-projector-default-permissions.xml",
                               "z9x-home-default-permissions.xml", "privapp-permissions-z9xhome.xml",
                               "privapp-permissions-z9xsetup.xml", "bootanimation.zip", "z9x-sysconfig-nogms.xml",
                               "privapp-permissions-lumen-miracast.xml", "lumen-miracast-default-permissions.xml"]:
@@ -651,7 +650,7 @@ def check_libs(v1):
 
 def check_xml(root, otaimg):
     p = {n: os.path.join(root, s) for n, s in SRC.items()}
-    otaperm = os.path.join(otaimg, "z9x-updater-default-permissions.xml")
+    otaperm = os.path.join(otaimg, "lumen-updater-default-permissions.xml")
     for n, f in sorted(p.items()):
         if f.endswith(".xml"):
             ET.parse(f)
@@ -694,14 +693,12 @@ def check_xml(root, otaimg):
                 for e in ET.parse(f).getroot().findall("exception")]
     if exc(p["z9x-home-default-permissions.xml"]) != [("org.lumen.home", ["android.permission.READ_TV_LISTINGS", "android.permission.RECORD_AUDIO"])]:
         err("home-default-permissions.xml: %s" % exc(p["z9x-home-default-permissions.xml"]))
-    if exc(p["z9x-airplay-default-permissions.xml"]) != [("org.lumen.airplay", ["android.permission.POST_NOTIFICATIONS"])]:
-        err("airplay-default-permissions.xml: %s" % exc(p["z9x-airplay-default-permissions.xml"]))
     if exc(p["lumen-miracast-default-permissions.xml"]) != [("org.lumen.miracast", ["android.permission.NEARBY_WIFI_DEVICES", "android.permission.POST_NOTIFICATIONS"])]:
         err("lumen-miracast-default-permissions.xml: %s" % exc(p["lumen-miracast-default-permissions.xml"]))
     if (exc(p["z9x-projector-default-permissions.xml"])[:1] or [(None,)])[0][0] != "org.lumen.projector":
         err("projector-default-permissions.xml: not org.lumen.projector")
     if [e.get("package") for e in ET.parse(otaperm).getroot().findall("exception")] != ["org.lumen.updater"]:
-        err("z9x-updater-default-permissions.xml: not org.lumen.updater")
+        err("lumen-updater-default-permissions.xml: not org.lumen.updater")
     for f, pkg in (("privapp-permissions-z9xhome.xml", "org.lumen.home"), ("privapp-permissions-z9xsetup.xml", "org.lumen.setup"),
                    ("privapp-permissions-lumen-miracast.xml", "org.lumen.miracast")):
         if [e.get("package") for e in ET.parse(p[f]).getroot().findall("privapp-permissions")] != [pkg]:

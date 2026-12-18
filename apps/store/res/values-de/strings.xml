@@ -63,8 +63,8 @@
     <string name="store_note_installed">Die Zeile erschien direkt nach der Installation. Entfernen nimmt die Zeile und die Einstellungen des Moduls mit.</string>
     <string name="store_note_available">Nach der Installation erscheint die Zeile auf dieser Seite. Entfernen nimmt die Zeile und die Einstellungen des Moduls mit.</string>
     <string name="store_next_row">Die Zeile erscheint auf der Seite %1$s und wirkt sofort.</string>
-    <string name="store_next_updates">Neue Versionen installiert der Store bei seiner täglichen Prüfung selbst.</string>
-    <string name="store_next_remove">Das Modul lässt sich jederzeit entfernen.</string>
+    <string name="store_next_updates">Neue Versionen warten unter Updates und werden erst nach Bestätigung installiert.</string>
+    <string name="store_next_remove">Es lässt sich hier jederzeit entfernen.</string>
     <string name="store_step_of">Schritt %1$d von %2$d</string>
     <string name="store_step_download">Download</string>
     <string name="store_step_downloaded">%1$s geladen</string>

@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Replay of evleo790 LR-5MVYWT (HB G0148 beta25, 2026-11-26 18:23:32: HDMI 2 opened from Home after the TV had taken
+ * Replay of a tester's report (HB G0148 beta25, 2026-11-26 18:23:32: HDMI 2 opened from Home after the TV had taken
  * the active source, Yandex Module la 0x0B, CEC 1.4, power on, 2.0.0.0 on port 2): the frames the framework sends for
  * the routing call Route picks, modelled on the LineageOS 21 services classes (DeviceSelectActionFromTv start /
  * selectDevice, HdmiCecLocalDeviceTv.doManualPortSwitching, RoutingControlAction.handleTimerEvent).
@@ -68,8 +68,8 @@ public final class RouteTest {
         ok("model reproduces the logged deviceSelect frames: " + logged,
                 logged.toString().equals("[86:20:00, 8F, 86:20:00]"));
         List<String> f = run(yandex, 2, 0x2000, 0);
-        ok("LR-5MVYWT 18:23:32: one <Set Stream Path> to 2.0.0.0: " + f, count(f, "86:20:00") == 1);
-        ok("LR-5MVYWT 18:23:32: the box is routed (Routing Change to 2.0.0.0): " + f, f.contains("80:00:00:20:00"));
+        ok("LR-UGGP7P 18:23:32: one <Set Stream Path> to 2.0.0.0: " + f, count(f, "86:20:00") == 1);
+        ok("LR-UGGP7P 18:23:32: the box is routed (Routing Change to 2.0.0.0): " + f, f.contains("80:00:00:20:00"));
         f = run(yandex, 2, 0x2000, 2);
         ok("box on, its port already active: no frame: " + f, f.isEmpty());
         f = run(new Dev(11, 5, STANDBY, 0x2000), 2, 0x2000, 0);

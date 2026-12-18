@@ -38,7 +38,7 @@ public final class Vitrina {
     /**
      * Input chips on the bottom line for {@code inputs} inputs of which {@code ports} are HDMI ports (they come first):
      * at most {@link Grid#MAX_CHIPS}, or four on a projector with three HDMI ports (X50 family), so every port keeps
-     * its own chip next to the chip that lists the rest (Slava 2026-11-19: no HDMI 3 on the X50).
+     * its own chip next to the chip that lists the rest (a tester 2026-11-19: no HDMI 3 on the X50).
      */
     public static int chips(int inputs, int ports) {
         return Math.max(0, Math.min(inputs, limit(ports)));

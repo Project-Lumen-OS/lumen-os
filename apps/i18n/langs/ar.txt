@@ -335,7 +335,9 @@ btn_check=البحث عن تحديثات
 row_auto=التحديثات التلقائية
 auto_notify=إعلامي فقط
 auto_download=التنزيل تلقائيًا
+auto_install=التثبيت تلقائيًا
 auto_hint=لا يتم تثبيت التحديثات أبدًا دون موافقتك.
+auto_hint_install=يتم التثبيت فقط عندما يكون جهاز العرض في وضع الخمول، ولا يتم أبدًا أثناء فيلم أو موسيقى أو مصدر HDMI. يبدأ الإصدار الجديد عند إعادة التشغيل التالية.
 row_beta=التحديثات التجريبية
 beta_on=مفعّلة
 beta_hint=تصل الإصدارات التجريبية أبكر لكنها أقل اختبارًا. عند إيقافها يبقى إصدارك الحالي حتى يصدر إصدار عادي أحدث.
@@ -419,6 +421,7 @@ lic_disclaimer=Lumen OS مشروع مستقل وليس تابعًا لشركة X
 ch_updates=تحديثات النظام
 n_available_body=افتح للتنزيل والتثبيت.
 n_ready_title=أعِد التشغيل لإكمال التحديث
+n_auto_title=جارٍ تثبيت Lumen OS %1$s تلقائيًا
 
 # Lumen OS 1.0
 done_unhealthy_title=يعمل Lumen OS %1$s
@@ -757,6 +760,7 @@ lumen_color_optimization=تحسين الألوان
 lumen_color_range=نطاق الألوان
 lumen_color_space=مساحة الألوان
 lumen_color_temp_1=درجة الحرارة 1
+lumen_color_temp_2=درجة الحرارة 2
 lumen_color_temperature=درجة حرارة اللون
 lumen_compatible_hdmi_1_4=متوافق (HDMI 1.4)
 lumen_connect=اتصال
@@ -1283,8 +1287,8 @@ store_fact_signed=Lumen، تم التحقق
 store_note_installed=ظهر السطر مباشرة بعد التثبيت. إزالة الوحدة تزيل السطر وإعداداتها.
 store_note_available=بعد التثبيت يظهر السطر في هذه الصفحة. إزالة الوحدة تزيل السطر وإعداداتها.
 store_next_row=يظهر السطر في صفحة %1$s ويعمل فورًا.
-store_next_updates=يثبّت Store الإصدارات الجديدة بنفسه أثناء فحصه اليومي.
-store_next_remove=يمكنك إزالة الوحدة في أي وقت.
+store_next_updates=تنتظر الإصدارات الجديدة في التحديثات ولا تُثبَّت إلا بعد تأكيدك.
+store_next_remove=يمكنك إزالته من هنا في أي وقت.
 store_step_of=الخطوة %1$d من %2$d
 store_step_download=التنزيل
 store_step_downloaded=تم تنزيل %1$s
@@ -1302,3 +1306,54 @@ store_card_restart=بعد إعادة التشغيل
 video_tip_title=ضبط الشاشة
 video_tip_desc=حدّد حجم الشاشة ومعامل الكسب للحصول على أفضل صورة
 video_tip_action=اضغط OK لضبط الشاشة
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=الخطوط: 0 و50 و100 IRE
+lumen_scopes_lines_nits=الخطوط: %1$s نت
+lumen_scopes_measured=المقيس: نسخة %1$d × %2$d من التقاط الإطار
+lumen_scopes_secure=فيديو محمي: لا شيء للقياس
+lumen_scopes_no_video=لا توجد صورة للقياس
+lumen_scopes_targets=الأهداف: %1$s، أشرطة 75 %%
+lumen_scopes_skin=الخط المنقط: درجات البشرة
+lumen_scopes_input=الدخل: %1$s
+lumen_scopes_output=الخرج: %1$s
+lumen_scopes_frame=أقصى الإطار %1$s نت، APL %2$d %%
+lumen_scopes_light=الليزر %1$d/1000
+lumen_scopes_light_dble_off=الليزر %1$d/1000، DBLE متوقف
+lumen_scopes_light_dble_on=الليزر %1$d/1000، DBLE يعمل
+lumen_scopes_light_dble_high=الليزر %1$d/1000، DBLE يعمل، مرتفع
+lumen_scopes_light_dble_low=الليزر %1$d/1000، DBLE يعمل، منخفض
+lumen_scopes_hdr_meta=MaxCLL %1$d، MaxFALL %2$d نت
+lumen_scopes_range_full=النطاق الكامل
+lumen_scopes_range_limited=النطاق المحدود
+lumen_scopes_bits=%1$d بت
+lumen_scopes_scale_pq=المقياس: إشارة PQ، تقدير
+lumen_scopes_scale_hlg=المقياس: إشارة HLG، الذروة %1$d نت
+lumen_scopes_scale_sdr=المقياس: غاما 2.4، الذروة %1$d نت
+lumen_scopes_scale_screen=المقياس: الضوء على الشاشة، الذروة %1$d نت
+lumen_scopes_mark_dble=قص DBLE
+lumen_scopes_mark_max=أقصى الإطار
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=شكل الموجة
+waveform_view_row=عرض شكل الموجة
+waveform_luma=السطوع
+waveform_parade=استعراض RGB
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=راسم المتجهات
+vectorscope_targets_row=أهداف راسم المتجهات
+vectorscope_auto=حسب الإشارة
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=مقياس السطوع
+brightness_scale_row=مقياس السطوع
+brightness_signal=نت الإشارة
+brightness_screen=الضوء على الشاشة
+brightness_peak_row=ذروة الشاشة، نت

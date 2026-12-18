@@ -3,7 +3,7 @@
 # (devices/g0155/image/steps.tsv) appends these lines to the image's product build.prop, so they are set from the first second of boot, as on stock.
 # Rule (x50_props.py model_rule, the X50's): every line of the stock G0169 file except the identity keys and
 # persist.sys.*. Stock file: vendor/etc/xgimimodelname/G0169/build.prop of v1.1.66 (official FULL OTA, the build of the
-# reporting unit LR-GTYYD3), sha256 b7f06f04d2e1355b29c564a3ec12c2e6cc00c2020f57a06b4e7df38381a0e127.
+# reporting unit), sha256 b7f06f04d2e1355b29c564a3ec12c2e6cc00c2020f57a06b4e7df38381a0e127.
 # Against the G0155 (RS30 Ultra Max Flagship) and the G0171 (RS30 Pro Flagship): the same lines but its own product name.
 ro.xgimi.product.name=Product_athena35ultrafs
 persist.vendor.xgimi.hd_server=2

@@ -30,6 +30,8 @@ def ping(iid=ID1, **kw):
          "version": "1.0.8-beta3", "version_code": 1000803, "build": "lumen-hb-1.0.8-beta3", "channel": "beta",
          "prev_version": "", "prev_version_code": 0, "method": ""}
     p.update(kw)
+    if p.get("serial") is None:
+        p.pop("serial", None)
     return p
 
 
@@ -64,11 +66,78 @@ class T(unittest.TestCase):
         self.assertEqual(ls.validate(ping(v=3, trial=False))["kind"], "installed")
         v1 = {"v": 1, "id": ID1, "model": "mt5877", "version": "1.0.8", "version_code": 10009, "build": "b",
               "channel": "stable"}
-        self.assertEqual(ls.validate(v1)["serial"], "")
+        self.assertEqual(ls.validate(v1)["unit"], "")
         for bad in (ping(id="x"), ping(v=4), ping(trial="yes"), ping(trial=1), ping(channel="dev"), ping(version="1.0 <b>"), ping(version_code="1"),
                     ping(version_code=True), ping(build="a b"), ping(serial="a/b"), ping(method="hack"), [], "x"):
             with self.assertRaises(ValueError):
                 ls.validate(bad)
+
+    def test_unit_is_the_projectors(self):
+        """The unit exactly as lumen-privacy UnitId makes it on the projector (the same vectors as PrivacyTest)."""
+        for serial, unit in (("TESTSN000001", "7175"), ("TESTSN000002", "74d7"), ("AB12S3456YCD", "3751"),
+                             (" ab12s3456ycd ", "3751")):
+            self.assertEqual(ls.unit_of(serial), unit, serial)
+        for none in ("", "  ", "unknown", "0123456789ABCDEF", "AAAAAAAA", "ABABAB"):
+            self.assertEqual(ls.unit_of(none), "", none)
+
+    def test_v4(self):
+        """v 4 (lumen-privacy): the unit instead of the serial, the Live flow event; a serial in a v 4 body is refused."""
+        p = ls.validate(ping(v=4, serial=None, unit="3751", trial=False))
+        self.assertEqual((p["unit"], p["event"], p["kind"]), ("3751", "", "installed"))
+        self.assertNotIn("old_serial_hash", p)
+        b = ping(v=4, unit="3751", event="live_prepare", trial=True)
+        del b["serial"]
+        self.assertEqual(ls.validate(b)["event"], "live_prepare")
+        self.assertEqual(ls.validate(dict(b, event="live_install"))["event"], "live_install")
+        self.assertEqual(ls.validate(dict(b, unit=""))["unit"], "")
+        for bad in (dict(b, serial=SERIAL), dict(b, unit="37512"), dict(b, unit="ZZZZ"), dict(b, unit="3751 "),
+                    dict(b, event="live"), dict(b, event=1)):
+            with self.assertRaises(ValueError):
+                ls.validate(bad)
+        # an old client: its serial becomes the unit at once, only the old keyed hash form goes on to the store
+        old = ls.validate(ping(v=3, serial="AB12S3456YCD", trial=False))
+        self.assertEqual((old["unit"], old["event"]), ("3751", ""))
+
+    def test_old_rows_follow_the_projector(self):
+        """Rows stored under the old keyed hash of a serial move to the key of model and unit at that projector's next
+        ping of an old client; a v 4 ping of it later is the same projector. The serial is stored nowhere."""
+        t = 1000 * DAY
+        s = self.store
+        s.db.execute("INSERT INTO pings2 VALUES (?, ?, ?, 'goat_elegant', 'G0130', '1.0.8', 1000899, 'b', 'stable', 'RU', '')",
+                     ("2026-11-20", s.h("id", ID1), s.h("serial", SERIAL)))
+        s.db.execute("INSERT INTO pings2 VALUES (?, ?, ?, 'goat_elegant', 'G0130', '1.0.8', 1000899, 'b', 'stable', 'RU', '')",
+                     ("2026-11-20", s.h("id", ID3), s.h("serial", "OTHER0000001")))
+        s.db.commit()
+        s.add(ls.validate(ping(ID1, v=3, trial=False)), "RU", now=t - DAY)
+        new = s.unit_hash("G0130", ls.unit_of(SERIAL))
+        keys = sorted(r[0] for r in s.db.execute("SELECT serial_hash FROM pings2"))
+        self.assertEqual(keys.count(new), 2)
+        self.assertIn(s.h("serial", "OTHER0000001"), keys)          # another projector keeps its old key until then
+        self.assertNotIn(s.h("serial", SERIAL), keys)
+        b = ping(ID2, v=4, unit=ls.unit_of(SERIAL), trial=False)
+        del b["serial"]
+        s.add(ls.validate(b), "RU", now=t)
+        self.assertEqual(json.loads(s.stats(now=t))["active"]["30"]["units"], 2)
+        self.assertNotIn(SERIAL.encode(), open(self.db, "rb").read())
+        # the same unit on another model is another projector
+        self.assertNotEqual(s.unit_hash("G0082", "3751"), s.unit_hash("G0130", "3751"))
+        self.assertEqual(s.unit_hash("g0130", "3751"), s.unit_hash("G0130", "3751"))
+        self.assertEqual(s.unit_hash("G0130", ""), "")
+
+    def test_live_events_apart(self):
+        """The two pings of the Lumen OS Live flow are counted apart, never as projectors running Lumen OS."""
+        t = 1000 * DAY
+        b = ping(ID1, v=4, unit="3751", event="live_prepare", trial=True, model="g0111", xgimi_model="G0111",
+                 version="x50-1.0.11", version_code=0)
+        del b["serial"]
+        self.store.add(ls.validate(b), "RU", now=t)
+        self.store.add(ls.validate(b), "RU", now=t)                                     # once a day
+        self.store.add(ls.validate(dict(b, id=ID2, event="live_install")), "RU", now=t)
+        st = json.loads(self.store.stats(now=t))
+        self.assertEqual(st["active"]["7"]["units"], 0)
+        self.assertEqual(st["new_daily"], [])
+        self.assertEqual([(r["event"], r["units"]) for r in st["live_daily"]], [("live_install", 1), ("live_prepare", 1)])
+        self.assertEqual(sqlite3.connect(self.db).execute("SELECT COUNT(*) FROM updates2").fetchone()[0], 0)
 
     def test_no_raw_identifiers_stored(self):
         self.store.add(ls.validate(ping(method="first")), "RU", now=1000 * DAY)
@@ -235,13 +304,14 @@ INSERT INTO updates2 VALUES ('2026-11-12', 'c', 's3', 'mt5877', '1.0.9', 10011, 
         self.assertNotIn(b"Omsk", open(db, "rb").read())
 
     def test_dumps_counter(self):
-        """Dumps of Lumen Installer: one projector once by its serial HMAC (the ping's), per model and stock version,
-        the serial never stored, unknown model codes kept as they come."""
+        """Dumps of Lumen Installer: one projector once by the keyed hash of model and unit (the ping's), per model and
+        stock version, the serial never stored, unknown model codes kept as they come."""
         now = 1_794_000_000
-        for code, serial, model, version in (("LR-AAAAAA", SERIAL, "g0111", "6.17.12"), ("LR-BBBBBB", SERIAL, "g0111", "6.17.12"),
-                                             ("LR-CCCCCC", "OTHER12345", "g0111", "6.18.1"), ("LR-DDDDDD", "", "x0999", "1.2.3")):
-            self.store.add_dump({"code": code, "model": model, "version": version, "bytes": 25_000_000}, serial, now)
-        self.store.add_dump({"code": "LR-AAAAAA", "model": "g0111", "version": "6.17.12"}, SERIAL, now)   # once per code
+        unit = ls.unit_of(SERIAL)
+        for code, u, model, version in (("LR-AAAAAA", unit, "g0111", "6.17.12"), ("LR-BBBBBB", unit, "g0111", "6.17.12"),
+                                        ("LR-CCCCCC", ls.unit_of("OTHER12345"), "g0111", "6.18.1"), ("LR-DDDDDD", "", "x0999", "1.2.3")):
+            self.store.add_dump({"code": code, "model": model, "version": version, "bytes": 25_000_000}, u, now)
+        self.store.add_dump({"code": "LR-AAAAAA", "model": "g0111", "version": "6.17.12"}, unit, now)   # once per code
         d = json.loads(self.store.stats(now=now))["dumps"]
         self.assertEqual((d["units"], d["sent"], d["mb"]), (3, 4, 100.0))
         self.assertEqual(d["by_model"], [{"model": "g0111", "units": 2, "sent": 3, "last": ls.today(now).isoformat(),
@@ -257,7 +327,7 @@ INSERT INTO updates2 VALUES ('2026-11-12', 'c', 's3', 'mt5877', '1.0.9', 10011, 
         self.assertIn(con.execute("SELECT serial_hash FROM pings2").fetchone()[0], sh)   # the same unit as its pings
         self.assertNotIn(SERIAL.encode(), open(self.db, "rb").read())
         # kept DUMP_KEEP_DAYS
-        self.store.add_dump({"code": "LR-EEEEEE", "model": "g0100", "version": "1"}, "NEW1234567", now + ls.DUMP_KEEP_DAYS * DAY + DAY)
+        self.store.add_dump({"code": "LR-EEEEEE", "model": "g0100", "version": "1"}, "0a1b", now + ls.DUMP_KEEP_DAYS * DAY + DAY)
         self.assertEqual(json.loads(self.store.stats(now=now + ls.DUMP_KEEP_DAYS * DAY + DAY))["dumps"]["sent"], 1)
         self.assertEqual(ls.xgimi_name("G0082"), "XGIMI Z9X")
         self.assertEqual(ls.xgimi_name("g0148"), "XGIMI Z9X HB")

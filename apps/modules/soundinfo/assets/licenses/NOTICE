@@ -1,0 +1,39 @@
+Sound info (apps/modules/soundinfo), a Lumen Store module.
+
+Lumen's own files: PolyForm Noncommercial 1.0.0 (SPDX header LicenseRef-PolyForm-Noncommercial-1.0.0).
+
+Parts ported from other projects keep their licences (each file's SPDX header names it):
+
+- Oamd.java (Apache License 2.0), and Emdf.java and TrueHd.java (MIT AND Apache-2.0, derived from this and from
+  Skrin below): the reading of Dolby TrueHD access units, Evolution frames and object audio metadata, ported to Java
+  from the truehd crate 0.7.3 (truehdd).
+  truehd
+  Copyright 2025-2026 Rainbaby
+  Project: https://github.com/truehdd/truehdd
+  Licence: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), the text is Apache-2.0.txt.
+
+- Room.java, Window.java, Eac3.java (MIT), and Emdf.java and TrueHd.java (MIT AND Apache-2.0, see above): derived
+  from Skrin, whole files, each with its SPDX header and the copyright line. Ported to Java from src/player/objectWindow.ts
+  (Room, Window), src-tauri/src/object_audio.rs (the bit stream walk of Eac3, the Atmos flag of TrueHd) and
+  src-tauri/src/sound_objects.rs (the frame-start rule of Eac3, the EMDF container search of Emdf, the timing of
+  TrueHd). Each file names what Lumen changed.
+  Skrin
+  Copyright (c) 2026 Basswaves
+  Project: https://github.com/basswaves/skrin
+  Licence: MIT License:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+  rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+  Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+  WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+  COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The formats are described in ETSI TS 102 366 (AC-3, E-AC-3, EMDF) and ETSI TS 103 420 (object audio metadata). No
+sound is decoded: Dolby, Dolby Atmos, Dolby TrueHD, Dolby Digital Plus, DTS and DTS:X are named only as formats.

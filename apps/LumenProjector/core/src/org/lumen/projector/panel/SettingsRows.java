@@ -11,34 +11,29 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
-import org.lumen.projector.source.BootSource;
 import org.lumen.projector.voice.Assistant;
 import org.lumen.projector.voice.Speaker;
 import org.lumen.projector.voice.VoiceKeyActivity;
 import org.lumen.projector.voice.VoiceSettings;
 import org.lumen.sensors.DiagPanel;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
  * The rows of the old Projector settings page that live in the shared menu now (All settings, General
- * 2026-11-19): the source at power-on, the voice assistant, the interface resolution, the statistics switch and
+ * 2026-11-19): the voice assistant, the interface resolution and
  * diagnostics. Pair remote and Remote buttons are module rows of lumen-menu (ModuleScreens) for every model. One class for the Z9X, HB and Play 6 adapters with the page's
  * behaviour; what differs per model is its {@link Device}. The power-on melody row is Lumen's own sound now (lumen-menu
  * module row, lumen-audio BootSound): here the unit's stock switch gives its first value and follows every change the
  * user makes, so the stock system obeys the same choice.
  */
 public final class SettingsRows {
-    public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.POWER_BOOT_SOURCE, FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
-            FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_DIAGNOSTICS));
+    public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
+            FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS));
     private static final String TAG = "SettingsRows", ON = "on";
-    private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "settings-rows"));
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** The per-model part. Callbacks run on the main thread. */
@@ -48,14 +43,6 @@ public final class SettingsRows {
 
         /** Writes the stock switch (419) and reads it back. */
         void setMusic(boolean on, Consumer<Boolean> cb);
-
-        /** The option token of each source.BootSource value on this model. */
-        String[] bootTokens();
-
-        /** The statistics switch, null = nobody owns it on this unit (no row). Any thread, may block. */
-        Boolean stats();
-
-        Boolean setStats(boolean on);
 
         /** True when this build shows diagnostics. */
         boolean diagnostics();
@@ -100,23 +87,16 @@ public final class SettingsRows {
         }
     }
 
-    /** {@code base} with these rows' values on top; the statistics hide when nothing answers. */
+    /** {@code base} with these rows' values on top. */
     public void read(MenuState base, Consumer<MenuState> cb) {
-        BG.execute(() -> {
-            Boolean stats = dev.stats();
-            MAIN.post(() -> cb.accept(merge(base, stats)));
-        });
+        MAIN.post(() -> cb.accept(merge(base)));
     }
 
-    private MenuState merge(MenuState base, Boolean stats) {
+    private MenuState merge(MenuState base) {
         MenuState.Builder b = MenuState.builder();
-        String[] boot = dev.bootTokens();
-        int src = BootSource.get(app);
-        if (src >= 0 && src < boot.length) b.put(FeatureId.POWER_BOOT_SOURCE, boot[src]);
         b.put(FeatureId.VOICE_LANGUAGE, VoiceSettings.languageToken(app));
         b.on(FeatureId.VOICE_SPEAK, Speaker.speakReplies(app));
         b.put(FeatureId.VOICE_KEY, VoiceSettings.keyValue(app));
-        b.on(FeatureId.SETTINGS_STATS, stats).hideIf(FeatureId.SETTINGS_STATS, stats == null);
         MenuState part = b.build();
         last = part;
         return base == null ? part : base.with(part);
@@ -132,13 +112,6 @@ public final class SettingsRows {
     public boolean set(FeatureId f, String v, ProjectorFeatures adapter, Consumer<ProjectorFeatures.Result> cb) {
         Runnable reread = () -> adapter.read(st -> cb.accept(ProjectorFeatures.Result.done(st)));
         switch (f) {
-            case POWER_BOOT_SOURCE: {
-                int i = Arrays.asList(dev.bootTokens()).indexOf(v);
-                if (i < 0) { cb.accept(ProjectorFeatures.Result.failed(null)); return true; }
-                BootSource.set(app, i);
-                reread.run();
-                return true;
-            }
             case VOICE_LANGUAGE:
                 Assistant.setLanguage(app, VoiceSettings.tagOf(v));
                 reread.run();
@@ -146,13 +119,6 @@ public final class SettingsRows {
             case VOICE_SPEAK:
                 Speaker.setSpeakReplies(app, ON.equals(v));
                 reread.run();
-                return true;
-            case SETTINGS_STATS:
-                BG.execute(() -> {
-                    Boolean now = dev.setStats(ON.equals(v));
-                    Log.i(TAG, "statistics -> " + now);
-                    MAIN.post(reread);
-                });
                 return true;
             default:
                 return false;

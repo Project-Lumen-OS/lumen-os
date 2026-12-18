@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The system_ext prop rows of every RS30 image (build-logic/image/props.py write, devices/g0155/image/steps.tsv). The
+# RS30 base's system_ext/etc/build.prop keeps the GSI's adb rows (ro.adb.secure=0, persist.sys.usb.config=adb). The
+# product file init reads last has the release values, so they were never in force; a public image still carries the
+# release values in every prop file (build-logic/image/check_public.py recipe-prop): adb asks for the key and the USB
+# port stays in host mode, as rs30_prop.txt and rs30_prop_pub.txt say for the product file.
+*	setline	{sys}/system_ext/etc/build.prop	^# GSI always disables adb authentication$	# Lumen OS: adb asks for authorization and the USB port stays in host mode, as on stock (the GSI turned both off here); the product build.prop says the same.	1
+*	setline	{sys}/system_ext/etc/build.prop	^ro\.adb\.secure=0$	ro.adb.secure=1	1
+*	setline	{sys}/system_ext/etc/build.prop	^persist\.sys\.usb\.config=adb$	persist.sys.usb.config=mtp	1
+*	forbid-in	^(ro\.adb\.secure=0|persist\.sys\.usb\.config=.*adb.*)$	system_ext: an adb row of the GSI is left	{sys}/system_ext/etc/build.prop
+*	print	props: system_ext adb rows = the release values (ro.adb.secure=1, persist.sys.usb.config=mtp)

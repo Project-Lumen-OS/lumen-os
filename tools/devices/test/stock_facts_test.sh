@@ -40,17 +40,18 @@ mk other_library "$H312/hal/codes.from" 'stock\tIGmpf2\tvendors/xgimi/hal-tables
 # a stock table edited by hand: two methods swap their codes
 mk table_edit vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv '_hidl_setGameModeType(' '_hidl_setGameModeTypeX('
 # the generated map keeps a call the HAL lacks
-mk map_keeps_absent "$H312/hal/app/src/org/lumen/projector/hal/Z9xCodes.java" '            .put(SET_LENS_DISP_MODE,' '            .put(SET_KST_PREPARE, HalCodes.GMPF2_SET_KST_PREPARE)\n            .put(SET_LENS_DISP_MODE,'
+mk map_keeps_absent "$H312/hal/app/src/org/lumen/projector/hal/OpCodes.java" '            .put(SET_LENS_DISP_MODE,' '            .put(SET_KST_PREPARE, HalCodes.GMPF2_SET_KST_PREPARE)\n            .put(SET_LENS_DISP_MODE,'
 # the shared client names an IGmpf2 code directly again (the 312 table cannot build it: '# blocked')
 mk client_direct_code vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Gmpf2Client.java 'key(SET_KST_PREPARE)' 'HalCodes.GMPF2_SET_KST_PREPARE'
 # the optional zoom limit calls gate the zoom row again (the 330 table would hide a zoom its HAL has)
-mk zoom_limit_needed vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv '\tsetKstPrepare setPushPullScreenState\t' '\tsetKstPrepare setPushPullScreenState GetCurrentZoomLimitStep\t'
-# a row the HAL cannot serve is shown (the generated layer lost its off row)
-mk manual_keystone_shown "$H312/gmpf-hidl-312.menu.json" '"off": {' '"offx": {'
+mk zoom_limit_needed vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv '\tsetPushPullScreenState\t' '\tsetPushPullScreenState GetCurrentZoomLimitStep\t'
+# a row the HAL serves is hidden (the generated layer holds an off row its needs and table do not give: the manual
+# keystone of the 312 table, which sends no setKstPrepare, as its stock)
+mk manual_keystone_hidden "$H312/gmpf-hidl-312.menu.json" 'serve, off."\n}' 'serve, off.",\n  "off": {\n    "keystone.manual": "no IGmpf2 setKstPrepare"\n  }\n}'
 # a picture mode the stock RS 20 has not
-mk standard_mode vendors/xgimi/lines/rs20/rs20.menu.json '"performance"\n' '"performance",\n        "standard"\n'
+mk standard_mode vendors/xgimi/lines/rs20/rs20.menu.json '"off": {' '"features": {"picture.mode": {"options": ["ai", "standard", "sport", "hdr_vivid", "color_accuracy", "office", "performance"]}},\n  "off": {'
 # the RS 20 zoom row without its stock node (zoom_and_optical_shift)
-mk zoom_node_lost devices/_menu/stock_nodes.tsv 'zoom\tzoom_and_move zoom_and_optical_shift\t' 'zoom\tzoom_and_move\t'
+mk zoom_node_lost devices/_menu/stock_nodes.tsv 'zoom\tzoom_and_move zoom_and_optical_shift optics_zoom_and_tilt_shift\t' 'zoom\tzoom_and_move\t'
 # a restore file of another model, of another version, or a sibling's stock
 mk restore_other_bin devices/g0088/catalog.conf 'restore_file=XGIMI_HORSEPOPULAR_XR04A.bin' 'restore_file=XGIMI_HORSEPOPULAR_XR07A.bin'
 mk restore_other_version devices/g0063/catalog.conf 'restore_files=v1.6.52:' 'restore_files=v1.6.50:'
@@ -58,7 +59,7 @@ mk restore_stock_newer devices/g0087/catalog.conf 'restore_stock=G0087:v1.6.55>v
 # a firmware the model's HAL table was not read from
 mk wrong_firmware vendors/xgimi/firmware/rs20-1.6.52/rs20-1.6.52.device.conf 'vendor_firmware=v1.6.52' 'vendor_firmware=v1.6.52 v1.6.55'
 # the stock remote of a model is lost from the remote table
-mk remote_lost vendors/xgimi/remotes/remotes.tsv 'hid_audio\tgatt_bas\txgimi\tG0058,G0063,G0067,G0077,G0078,G0079,G0082,G0086,G0087,G0088,' 'hid_audio\tgatt_bas\txgimi\tG0058,G0063,G0067,G0077,G0078,G0079,G0082,G0086,G0087,'
+mk remote_lost vendors/xgimi/remotes/remotes.tsv 'hid_audio\tgatt_bas\txgimi\tG0058,G0063,G0067,G0070,G0077,G0078,G0079,G0082,G0086,G0087,G0088,' 'hid_audio\tgatt_bas\txgimi\tG0058,G0063,G0067,G0070,G0077,G0078,G0079,G0082,G0086,G0087,'
 # a stock row neither shown nor listed as a gap
 mk gap_lost vendors/xgimi/lines/rs20/stock.tsv 'gap\tpicture_filmmaker_mode\t' 'gapx\tpicture_filmmaker_mode\t'
 # a trial-only model gets an update channel

@@ -48,23 +48,38 @@ public final class KeyActions {
 
         /** Runs one of its values (the key's short press). */
         void run(Context c, String value);
+
+        /** Where its actions come in the list: lower first (the professional page's rows 0, the Store modules' rows 1). */
+        default int rank() { return 0; }
     }
 
     private static final java.util.List<More> MORE = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private KeyActions() {}
 
-    /** The app's run-time actions (lumen-menu ProKeys.install), null = none: the only source from now on. */
-    public static void setMore(More m) {
-        MORE.clear();
-        if (m != null) MORE.add(m);
-    }
-
-    /** One more source of run-time actions (lumen-menu AddOnRows: the rows of Store modules); listed after the others. */
+    /**
+     * One more source of run-time actions (lumen-menu ProKeys: the professional page's rows; AddOnRows: the rows of Store
+     * modules), listed by {@link More#rank()} after the table's; a source of the same prefix is replaced. Never drops
+     * another source: the projector app of one family registered the modules' rows before the professional page's, and
+     * a "set" there took every Store module's row off the list (2026-12-15, a tester: Full frame to black and
+     * Dynamic laser could no longer go on a remote button).
+     */
     public static void addMore(More m) {
         if (m == null) return;
         for (More x : MORE) if (x.prefix().equals(m.prefix())) MORE.remove(x);
         MORE.add(m);
+    }
+
+    /** The sources in list order (rank, then the order they came in). */
+    static List<More> sources() {
+        List<More> out = new ArrayList<>(MORE);
+        out.sort(java.util.Comparator.comparingInt(More::rank));
+        return out;
+    }
+
+    /** Takes the source of {@code prefix} away (host tests). */
+    static void removeMore(String prefix) {
+        for (More x : MORE) if (x.prefix().equals(prefix)) MORE.remove(x);
     }
 
     /** The module that owns {@code value} (do:&lt;its prefix&gt;...), else null. */
@@ -105,14 +120,15 @@ public final class KeyActions {
         int hdmi = hdmiInputs(c);
         Set<String> features = KeyFeatures.of(c);
         List<KeyApp> out = new ArrayList<>();
+        Set<String> seen = new java.util.HashSet<>();
         for (int i = 0; i < KeyTable.ACTION_IDS.length; i++) {
             if (KeyTable.ACTION_HDMI[i] > hdmi) continue;
             if (KeyTable.ACTION_FEATURE[i] != null && !features.contains(KeyTable.ACTION_FEATURE[i])) continue;
             out.add(new KeyApp(PREFIX + KeyTable.ACTION_IDS[i], KeyNames.action(c, i)));
         }
-        for (More m : MORE) {
+        for (More m : sources()) {
             try {
-                out.addAll(m.list(c));
+                for (KeyApp a : m.list(c)) if (seen.add(a.pkg)) out.add(a);   // one row offered once (its first place)
             } catch (Throwable t) {
                 Log.w(KeyBinds.TAG, "run-time actions: " + t);
             }

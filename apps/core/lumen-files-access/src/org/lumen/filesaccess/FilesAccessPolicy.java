@@ -70,7 +70,7 @@ public final class FilesAccessPolicy {
 
     /** Trusted user apps: package name, SHA-256 of its release signing certificate (lower case hex). */
     static final String[][] TRUSTED = {
-        // Lumen Play, release key of github.com/kmuradoff/kino-player (the same pin as Lumen Store's catalog)
+        // Lumen Play, its own release key (the same pin as Lumen Store's catalog)
         {"com.xgimiru.player", "39ab3b9e6436929ef3663681a8e10e78b429cbac53e93bd9e904cb74be4772a0"},
     };
 

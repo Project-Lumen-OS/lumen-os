@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Game mode host checks: NonGameClose (stock's game mode close for a non game source under Auto), AllmGame (stock's
-# start from the ALLM events, the game picture re-send), GameHdr (the HDR pick in game), GamePicture (the picture mode in game with the option on), GameTypeAuto (an old build's
+# start from the ALLM events, the game picture re-send), GameHdr (the HDR pick in game), GamePicture (the held levels of the removed option come back), GameTypeAuto (an old build's
 # game mode Manual back to Auto once per input) and their wiring in GameProfile / X50NonGameClose / X50GameAuto. sh test/game/run.sh (from apps/LumenProjector/core); mutants: python3 test/game/mutate.py
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)

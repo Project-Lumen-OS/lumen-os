@@ -456,7 +456,7 @@ class CheckTest(unittest.TestCase):
 
 
 class DesignDocTest(unittest.TestCase):
-    """the design notes: its token table names every role of tokens.json and no role that is gone."""
+    """tools/theme/DESIGN.md: its token table names every role of tokens.json and no role that is gone."""
 
     def roles(self):
         t = tokens()

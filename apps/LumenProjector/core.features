@@ -25,6 +25,7 @@ install-test    test/install/
 # of the Home tile, the Home shortcut tile receiver, its menu pages, its stock labels
 curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
 output-options      src/org/lumen/projector/audio/HbOutputOptions.java src/org/lumen/projector/audio/HbOutputRows.java test/audio/
+# The stock Boost-step rule is shared by both gmpf adapters.
 boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/projector/panel/BoostLeave.java
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
 color-space-rule    src/org/lumen/projector/panel/ColorSpaceRule.java test/colorspace/
@@ -42,6 +43,9 @@ game-console        src/org/lumen/projector/game/GameConsole.java
 # Lumen Core's hdmi_audio over the image's EDID bridge (lumen_edid.rc / lumen_edid.sh of the vendor layer): only the families
 # whose image ships the bridge (the MT9681 recipes name the file in their core list)
 earc-pcm            src/org/lumen/projector/cec/EarcPcm.java
+# Lumen Core's HDMI reads (Core API 8): the CEC history of capability cec and capability edid (read only) over lumen-hdmi;
+# the families whose projector app has lumen-hdmi (the MT9681 families, the Z9X, the Z9X HB, the RS 20)
+hdmi-core-caps      src/org/lumen/projector/cec/HdmiCoreCaps.java
 # the Play 6 CEC wake: the framework's Turn on with an HDMI device ends the lamp-only standby (no STR, no PM51)
 cec-framework-wake  src/org/lumen/projector/cec/CecFrameworkWake.java
 # the Play 6 ambient light and magnetic lens mode pages, and the light level they dim (the family's Hal.lampLevel)

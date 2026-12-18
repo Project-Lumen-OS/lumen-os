@@ -87,7 +87,8 @@ public final class PictureSettingsRule {
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET,
-            FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_RESET,
+            FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,
+            FeatureId.PICTURE_RESET,
             FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
             FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
             FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET,
@@ -118,7 +119,7 @@ public final class PictureSettingsRule {
                     FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_GAMMA,
                     FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                     FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
-                    FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));
+                    FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD));
 
     /** One raw read of the adapter (a HAL call or its last snapshot); null = not read. */
     public interface Read<T, E extends Exception> {
@@ -145,9 +146,9 @@ public final class PictureSettingsRule {
      * (image_mode_mutex_close_game) when getGameModeProp reads state 0, in the X50 / TITAN / RS30 1.3.38, G0170, HB
      * G0148 / G0130, Z9X 6.15.62 and Play 6 newsettings. The vendor itself refuses only the game picture mode 4
      * (DispDispatchV4::_setPictureMode), so any other mode written in game mode loads that mode's own picture (its
-     * motion compensation too) under the running game mode: the menu is the only guard, as on stock. The Lumen option
-     * Allow picture mode in game mode ({@link GamePictureOption}, off = stock) opens it; the family's game driver then
-     * keeps the {@link #GAME_LATENCY} settings off (LumenProjector core game/GamePicture).
+     * motion compensation too) under the running game mode and leaves the game picture, the only picture that carries
+     * the vendor's low latency game processing on every line (LumenProjector core game/GamePicture): the menu is the
+     * only guard, as on stock.
      */
     public static boolean gamePictureMode(FeatureId f) {
         return f == FeatureId.PICTURE_MODE;
@@ -166,7 +167,6 @@ public final class PictureSettingsRule {
     public static <E extends Exception> String check(Layout layout, FeatureId f, Read<Boolean, E> gameOn,
             Read<Integer, E> pictureMode, Read<Integer, E> hdrType) throws E {
         if (gamePictureMode(f)) {
-            if (GamePictureOption.on()) return null;                   // the user's option: the list opens in game mode
             return Boolean.TRUE.equals(gameOn.get()) ? NOTE_GAME : null;
         }
         Page page = layout.pageOf(f);

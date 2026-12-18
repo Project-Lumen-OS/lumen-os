@@ -44,7 +44,7 @@ VENDOR = (IR, resume_key.SCANCODE)
 # family -> (descriptor whose recipe it is, base layouts, the recipe's edit, the framework RRO data with the POWER rule)
 FAM = {
     "z9x": ("devices/g0082/build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
-    "hb": ("devices/g0130/build.conf", V1, None, "devices/g0130/overlays/framework/res/values/config.xml"),
+    "hb": ("devices/g0130/build.conf", V1, None, "vendors/xgimi/lines/hb/overlays/framework/res/values/config.xml"),
     "rs20": ("vendors/xgimi/lines/rs20/rs20.build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
     "play6": ("devices/g0058/build.conf", V1, "resume_key", "devices/g0058/overlays/framework/res/values/config.xml"),
     # X50 / TITAN on the arm64 base this tree builds: the shared layouts (vendors/xgimi/image/arm64_layer.tsv), the 1.0.9

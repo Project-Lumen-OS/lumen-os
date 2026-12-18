@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dvin_name">Dolby Vision sur cette entrée</string>
+    <string name="dvin_on">Activé (Dolby Vision)</string>
+    <string name="dvin_off">Désactivé (HDR10)</string>
+    <string name="dvin_note">Désactivé : le lecteur envoie du HDR10 à la place. Utile si les noirs en Dolby Vision paraissent gris.</string>
+    <string name="dvin_none">Fonctionne sur une entrée HDMI avec Dolby Vision, quand elle est affichée.</string>
+    <string name="dvin_failed">Impossible de changer Dolby Vision sur cette entrée.</string>
+    <string name="dvb_name">Niveau de noir Dolby Vision (bêta)</string>
+    <string name="dvb_corrected">Corrigé (Lumen)</string>
+    <string name="dvb_stock">D’origine</string>
+    <string name="dvb_note">Corrigé : Dolby Vision vise un noir de 0,005 nit au lieu de 0,1, le noir reste noir et les ombres gardent leurs détails. En mémoire seulement.</string>
+    <string name="dvb_none">Fonctionne après une première lecture Dolby Vision sur ce projecteur.</string>
+    <string name="dvb_failed">Impossible de modifier le niveau de noir Dolby Vision.</string>
+</resources>

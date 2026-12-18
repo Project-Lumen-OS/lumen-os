@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">Cofnij kopiowanie</string>
     <string name="lumen_m_inputs_undo_ask">Każde wejście odzyska ustawienia %1$s (%2$s), które miało przed kopiowaniem. Kontynuować?</string>
     <string name="lumen_m_inputs_undone">Poprzednie ustawienia przywrócone.</string>
+    <string name="lumen_m_inputs_game">Kopiuj do trybu Gra</string>
+    <string name="lumen_m_inputs_game_ask">Ustawienia %1$s (%2$s) przejdą do trybu obrazu Gra na wszystkich wejściach dla tego typu sygnału. Każde wejście przejmie je, gdy następnym razem włączy się na nim tryb gry. Ustawienia zwiększające opóźnienie wejścia i dynamiczna czerń pozostaną jak w trybie Gra. Kontynuować?</string>
+    <string name="lumen_m_inputs_game_done">Zapisano. Tryb Gra przejmie te ustawienia przy następnym trybie gry.</string>
 </resources>

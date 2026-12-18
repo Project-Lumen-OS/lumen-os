@@ -38,6 +38,7 @@ import datetime
 import glob
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -410,11 +411,26 @@ def judge_path(root, spec, p):
 
 
 # The pin folder's pending.tsv: pin inputs that landed on main after the recorded green run, one row per landing and
-# app (APP or * for every pinned app, the branch, main's commit before the landing, what changed). The land job writes
-# the rows (tools/kt/kt pins-pending mark, tools/ci/land.sh), so a branch no longer carries a Mac-made pin record;
-# the next 'gate.py record' on the Mac records them all (each moved next.tsv row proven against the build of the oldest
-# row's commit) and empties the file; until then 'pins' is red and 'pending' refuses a release.
+# app (APP or * for every pinned app, the landed commit, main's commit before the landing, what changed). The land job
+# writes the rows (tools/kt/kt pins-pending mark, tools/ci/land.sh), so a branch no longer carries a Mac-made pin
+# record; the next 'gate.py record' on the Mac records them all (each moved next.tsv row proven against the build of
+# the oldest row's commit) and empties the file; until then 'pins' is red and 'pending' refuses a release
+#. A pin file names commits, never a branch: next.tsv is published, and a branch name is a word of
+# the private work.
 PENDING = "pending.tsv"
+COMMIT = re.compile(r"[0-9a-f]{7,40}")
+
+
+def landed_of(rows):
+    """the landings of pending ROWS for a next.tsv reason, in their order: the landed commit (12 characters), or for
+    a row an older mark wrote with a branch name, the landing after its base commit (never the name)"""
+    out = []
+    for w in rows:
+        c = w[1] if len(w) > 1 else ""
+        r = c[:12] if COMMIT.fullmatch(c) else "the landing after %s" % (w[2][:9] if len(w) > 2 else "an older main")
+        if r not in out:
+            out.append(r)
+    return out
 
 
 def pending_rows(root, folder):
@@ -563,7 +579,7 @@ class PinRun:
         """the names app N has in TREE, in the order its recipe (src_of) and folder (app_dir) are looked up: first each
         old name whose rename TREE does not have yet (its apps/app_aliases.tsv lacks that row: a tree from before the
         rename, or from between two renames), then N. A list in the tree is not enough: main 47fb2c4e8 had the rename
-        by function's rows but knew the projector app only as LumenProjector (wave-1211 made the five one LumenProjector),
+        by function's rows but knew the projector app only as LumenProjector (made the five one LumenProjector),
         and the new word was already the folder of the core there (apps/LumenProjector: no manifest, nothing built)"""
         have = set(alias_rows(tree))
         return [o for o in self.old_names(n) if (o, n) not in have] + [n]
@@ -615,7 +631,7 @@ class PinRun:
                 return ""
         if n in self.spec["native"]:
             # the app's folder at CM under its names there (names_at): a lookup by the name now gave no folder before
-            # the rename, the libs went nowhere and main's AirPlay built without lib/ (drain after wave-1210)
+            # the rename, the libs went nowhere and main's AirPlay built without lib/ (drain after an earlier change)
             ad = self.app_dir(d, n)
             if not ad:
                 self.bad("%s: no folder of the app in the tree of %s under its names (%s): its native libs have nowhere "
@@ -687,8 +703,8 @@ class PinRun:
         """a pending app whose HEAD build moved: its next.tsv row takes the new build when main's commit BASE (before
         the oldest pending landing, where the record was green) builds exactly the accepted one (the row's, else the
         pin) and the pin still rebuilds from the row's pin commit (a new row: BASE); the reason names the landed
-        branches and the zip entries that differ from the BASE build. BASE builds with main's libs there (a native app),
-        the pin with its own"""
+        commits (landed_of: never a branch) and the zip entries that differ from the BASE build. BASE builds with
+        main's libs there (a native app), the pin with its own"""
         got, have, want = sha_file(out), sha_file(os.path.join(self.root, self.folder, n + ".apk")), self.pin_of(n)
         nxt, ncm = self.next_of(n, 3), self.next_of(n, 2)
         at = self.at_commit(n, base, vc, vn, key, main=True)
@@ -708,10 +724,10 @@ class PinRun:
                                                                                     have))
             return
         ents = zip_diff(old, out)
-        branches = sorted({w[1] for w in self.pend if len(w) > 1 and w[0] in (n, "*")})
-        why = "%s (pending rows, landed on main after %s), recorded by gate.py record on main %s %s: the build moves " \
-              "from %s to %s, zip entries that differ from the %s build: %s" % (
-                  ", ".join(branches), base[:9], head(self.root), datetime.date.today().isoformat(), (nxt or have)[:8],
+        landed = landed_of([w for w in self.pend if w[:1] and w[0] in (n, "*")])
+        why = "landed %s (pending rows, landed on main after %s), recorded by gate.py record on main %s %s: the build " \
+              "moves from %s to %s, zip entries that differ from the %s build: %s" % (
+                  ", ".join(landed), base[:9], head(self.root), datetime.date.today().isoformat(), (nxt or have)[:8],
                   got[:8], base[:9], ", ".join(ents[:12]) + (" and %d more" % (len(ents) - 12) if len(ents) > 12 else ""))
         self.moves[n] = (pc, got, why)
         self.say("  %s %s/%s: HEAD builds %s, main %s builds the accepted %s: the next.tsv row moves (%s)" % (
@@ -725,9 +741,9 @@ class PinRun:
         if not pend:
             return "", set()
         if not self.rerecord:
-            self.bad("%d pending row(s) in %s/%s (%s): pin inputs landed after the recorded green run; the Mac "
+            self.bad("%d pending row(s) in %s/%s (landed %s): pin inputs landed after the recorded green run; the Mac "
                      "records them: tools/kt/kt pins-pending drain" % (len(pend), self.folder, PENDING, ", ".join(
-                         sorted({w[1] for w in pend if len(w) > 1}))))
+                         landed_of(pend))))
             return "", set()
         scope = {w[0] for w in pend}
         base = self.oldest([w[2] for w in pend if len(w) > 2])
@@ -821,7 +837,7 @@ class PinRun:
         else:
             self.say("no recorded green run (%s): every pinned APK is rebuilt" % self.record)
             if not self.do_record:
-                self.bad("nothing recorded yet: run --full --record (plan step 0, or after the owner's OK)")
+                self.bad("nothing recorded yet: run --full --record (plan step 0, or after approved)")
             self.full = True
         if self.full:
             rebuild = apks

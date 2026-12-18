@@ -67,6 +67,7 @@
     <string name="lumen_color_range">Farbbereich</string>
     <string name="lumen_color_space">Farbraum</string>
     <string name="lumen_color_temp_1">Farbtemp. 1</string>
+    <string name="lumen_color_temp_2">Farbtemp. 2</string>
     <string name="lumen_color_temperature">Farbtemperatur</string>
     <string name="lumen_compatible_hdmi_1_4">Kompatibel (HDMI 1.4)</string>
     <string name="lumen_connect">Verbinden</string>

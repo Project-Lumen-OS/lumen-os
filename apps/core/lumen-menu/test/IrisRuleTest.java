@@ -98,7 +98,7 @@ public final class IrisRuleTest {
         check(!LockedRow.locked(null, both, FeatureId.PICTURE_IRIS, held7) && !LockedRow.locked(null, both, FeatureId.PQ_BRIGHTNESS, held7),
                 "the iris row and the picture brightness stay open");
         check(!LockedRow.locked(null, lampOnly, FeatureId.LAMP, held7), "no iris row: the light row stays open");
-        // ---- iris-laser-2-1130: the option "Allow lowering brightness at F5.5 and F7" (picture.iris_light, off = stock)
+        // ---- the option "Allow lowering brightness at F5.5 and F7" (picture.iris_light, off = stock)
         // frees the light level at f/5.5 and f/7 only, up to the device's top there; the dynamic iris and the single
         // iris' f/5.0 keep holding it
         MenuProfile opt = parse("\"lamp\": {\"min\": 1, \"max\": 10}, "
@@ -219,7 +219,7 @@ public final class IrisRuleTest {
                     "<string name=\"lumen_m_iris\">" + w[1] + "</string>"), w[0] + ": the iris row is " + w[1]);
         }
         String def = read(mod.resolve("res/values/lumen_strings_v3.xml"));
-        // the owner's words for the option and its hint (2026-11-30: lower only)
+        // the chosen wording for the option and its hint (2026-11-30: lower only)
         String ru = read(mod.resolve("res/values-ru/lumen_strings_v3.xml"));
         check(def.contains("<string name=\"lumen_m_iris_light\">Allow lowering brightness at F5.5 and F7</string>")
                 && def.contains("<string name=\"lumen_m_iris_light_note\">Never above the stock light level</string>")

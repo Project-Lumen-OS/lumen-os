@@ -32,7 +32,7 @@ public final class Grid {
     /** Row title line, title to cards, between rows. */
     public static final int ROW_TITLE_H = 32, ROW_TITLE_GAP = 24, ROW_GAP = 48;
 
-    // ------------------------------------------------------------------ Home A "Витрина" (owner approved 2026-11-18)
+    // ------------------------------------------------------------------ Home A "Витрина" (approved 2026-11-18)
     // One screen, nothing scrolls: the art fills it, the shelf (title, season line, progress, buttons) sits bottom
     // left over the art, one dock of app tiles under it, the input chips and two round buttons on the bottom line.
     /**

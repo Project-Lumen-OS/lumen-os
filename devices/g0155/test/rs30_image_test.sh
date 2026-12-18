@@ -86,10 +86,9 @@ EOF2
   done
   grep -qxF "!unsigned	place	privapp-permissions-lumen-miracast.xml	{sys}/etc/permissions/privapp-permissions-lumen-miracast.xml	0644	0	0	{LABEL}" "$S" \
     || echo "cast: the receiver's privileged permissions are not installed"
-  # AirPlay: the released pin re-signed on the g0155 key (sign.conf pinned), its v7a library checked
-  grep -q '^apps=.* LumenAirPlay ' "$B" || echo "airplay: not built for g0155"
-  grep -qxF "!unsigned	place	signed_stage/apps/LumenAirPlay.apk	{sys}/app/LumenAirPlay/LumenAirPlay.apk	0644	0	0	{LABEL}" "$S" || echo "airplay: not installed"
-  grep -qxF "!unsigned	run	airplay_libs.py	{sys}/app/LumenAirPlay/LumenAirPlay.apk" "$S" || echo "airplay: its armeabi-v7a library is not checked"
+  # the bare image (2026-12-16): AirPlay, Lumen Play and the network API app come from the Store, never the image
+  ! grep -q '^apps=.* LumenAirPlay ' "$B" || echo "store apps: AirPlay is in the recipe"
+  ! grep -q 'LumenAirPlay\|LumenModuleNetApi\|LumenPlay' "$S" || echo "store apps: a step installs a Store app"
   # sysconfig: no Lumen package starts stopped (the base sets config_stopSystemPackagesByDefault)
   for f in "sysconfig-nogms.xml	{sys}/etc/sysconfig/z9x.xml" "rs30-sysconfig.xml	{sys}/etc/sysconfig/rs30.xml"; do
     IFS='	' read -r a p <<EOF2
@@ -112,8 +111,6 @@ own = running("devices/g0155/image/rs30-sysconfig.xml") | running("platform/imag
 for app in ("LumenProjector", "LumenEyeGuard", "LumenSetup", "LumenHome", "LumenMiracast", "LumenTvInput"):
     if pkg(app) not in own:
         print("sysconfig: %s (%s) starts stopped" % (pkg(app), app))
-if "org.lumen.airplay" not in own:
-    print("sysconfig: org.lumen.airplay starts stopped")
 PY
   grep -qx '+persist.sys.usb.config=mtp' "$P" || echo "usb: persist.sys.usb.config is not mtp"
   grep -q 'usb.config=adb' "$P" && echo "usb: adb in the USB config"
@@ -304,8 +301,8 @@ mut home_unchecked "home: Lumen Home is not checked" "$S" $'!unsigned\tsame\t{mn
 mut miracast_not_app "cast/home: LumenMiracast" vendors/xgimi/lines/rs30/rs30.device.conf ' LumenMiracast LumenWifiP2pOverlay' ' LumenWifiP2pOverlay'
 mut p2p_not_placed "cast: the Wi-Fi Direct overlay is not installed" "$S" $'signed_stage/apps/LumenWifiP2pOverlay.apk\t{sys}/product/overlay/LumenWifiP2pOverlay.apk' $'signed_stage/apps/LumenWifiP2pOverlay.apk\t{sys}/app/LumenWifiP2pOverlay.apk'
 mut miracast_privapp "cast: the receiver's privileged" "$S" $'privapp-permissions-lumen-miracast.xml\t{sys}/etc/permissions/' $'privapp-permissions-lumen-miracast.xml\t{sys}/etc/sysconfig/'
-mut airplay_unbuilt "airplay: not built" vendors/xgimi/lines/rs30/rs30.build.conf ' LumenAirPlay ' ' '
-mut airplay_libs "airplay: its armeabi-v7a" "$S" $'!unsigned\trun\tairplay_libs.py\t{sys}/app/LumenAirPlay/LumenAirPlay.apk\n' ''
+mut airplay_built "store apps: AirPlay is in the recipe" vendors/xgimi/lines/rs30/rs30.build.conf ' LumenMiracast ' ' LumenMiracast LumenAirPlay '
+mut play_placed "store apps: a step installs" "$S" $'!unsigned\tapk_roles\t' $'!unsigned\tprebuilt\tLumenPlay\tarm32\t{sys}/app/LumenPlay\n!unsigned\tapk_roles\t'
 mut sysconfig_unplaced "sysconfig: rs30-sysconfig.xml" "$S" $'*\tplace\trs30-sysconfig.xml\t' $'*\tplace\tother.xml\t'
 mut projector_stopped "sysconfig: org.lumen.x50.projector" devices/g0155/image/rs30-sysconfig.xml '<initial-package-state package="org.lumen.x50.projector" stopped="false" />' ''
 mut setup_not_app "setup: LumenSetup is not a g0155 app" vendors/xgimi/lines/rs30/rs30.device.conf ' LumenSetup LumenHome' ' LumenHome'

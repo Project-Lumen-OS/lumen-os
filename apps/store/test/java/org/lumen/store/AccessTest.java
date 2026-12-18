@@ -50,6 +50,36 @@ public final class AccessTest {
         assertThat(Access.visible(named, new Access.Unit("g0111", 150, 1, KEY))).isFalse();     // another unit
     }
 
+    /** A unit by its UnitId (catalog format 4 units, lumen-privacy UnitId), never by its serial in a new catalog. */
+    static Access.Unit unit(String model, String serialSha, String unitId) {
+        return new Access.Unit(model, 150, 1, serialSha, null, false, null, unitId);
+    }
+
+    @Test
+    public void visibleByUnitId() throws Exception {
+        Catalog.Build named = Catalog.parse(StoreAppsTest.catalog(4, CatalogTest.module("", b(3, ", \"min_os\": \"1.0.10-beta40\","
+                + " \"min_os_code\": 140, \"units\": [\"7175\", \"74d7\"]")).replace("\"optional\"", "\"tester\"")), KEY)
+                .modules.get(0).builds.get(0);
+        assertThat(named.units).containsExactly("7175", "74d7").inOrder();
+        assertThat(Access.visible(named, unit("g0111", "", "7175"))).isTrue();
+        assertThat(Access.visible(named, unit("g0111", "", "74d7"))).isTrue();
+        assertThat(Access.visible(named, unit("g0111", "", "3751"))).isFalse();                 // another unit
+        assertThat(Access.visible(named, unit("g0111", "", ""))).isFalse();                     // Core named none
+        assertThat(Access.visible(named, unit("g0111", SERIAL, ""))).isFalse();                 // a serial hash is no UnitId
+        assertThat(Access.visible(named, unit("g0114", "", "7175"))).isFalse();                 // still the build's models
+        // an older catalog's serial hashes stay readable: such a build still shows to the unit it names
+        Catalog.Build old = module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"]")).builds.get(0);
+        assertThat(Access.visible(old, unit("g0111", SERIAL, "7175"))).isTrue();
+        assertThat(Access.visible(old, unit("g0111", "", "7175"))).isFalse();
+        // a build that names nobody shows to every unit of its models
+        Catalog.Build all = module("optional", b(3, "")).builds.get(0);
+        assertThat(Access.visible(all, unit("g0111", "", ""))).isTrue();
+        assertThat(Access.needsCore(module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"], \"min_core\": 5")),
+                unit("g0111", SERIAL, ""))).isNotNull();
+        assertThat(Access.needsCore(module("tester", b(3, ", \"serials\": [\"" + SERIAL + "\"], \"min_core\": 5")),
+                unit("g0111", "", "7175"))).isNull();
+    }
+
     @Test
     public void picksTheNewestVisible() throws Exception {
         Catalog.Module m = module("optional", b(3, ""), b(5, ", \"min_core\": 2"), b(4, ""), b(9, "").replace("\"g0111\"", "\"g0114\""));
@@ -72,10 +102,8 @@ public final class AccessTest {
         Access.Offer install = Access.decide(m, X50, Access.ABSENT, KEY);
         assertThat(install.state).isEqualTo(Access.State.INSTALL);
         assertThat(install.build.versionCode).isEqualTo(4);
-        assertThat(install.automatic).isFalse();
         Access.Offer update = Access.decide(m, X50, new Access.Installed(true, 3, set(KEY), false), KEY);
         assertThat(update.state).isEqualTo(Access.State.UPDATE);
-        assertThat(update.automatic).isTrue();
         assertThat(update.removable).isTrue();
         Access.Offer same = Access.decide(m, X50, new Access.Installed(true, 4, set(KEY.toUpperCase()), false), KEY);
         assertThat(same.state).isEqualTo(Access.State.INSTALLED);
@@ -90,10 +118,43 @@ public final class AccessTest {
         assertThat(gone.removable).isTrue();
     }
 
+    /** 2026-12-15: nothing installs without the user; the daily job only counts what waits for a confirmation. */
+    @Test
+    public void updatesWaitForTheUsersConfirmation() throws Exception {
+        Catalog.Module m = module("optional", b(4, ""));
+        Catalog.Module req = module("required", b(4, ""));
+        Access.Offer install = Access.decide(m, X50, Access.ABSENT, KEY);
+        Access.Offer update = Access.decide(m, X50, new Access.Installed(true, 3, set(KEY), false), KEY);
+        Access.Offer missing = Access.decide(req, X50, Access.ABSENT, KEY);
+        Access.Offer same = Access.decide(m, X50, new Access.Installed(true, 4, set(KEY), false), KEY);
+        Access.Offer hidden = Access.decide(m, Z9X, Access.ABSENT, KEY);
+        Access.Offer foreign = Access.decide(m, X50, new Access.Installed(true, 1, set(OTHER), false), KEY);
+        assertThat(Access.waiting(Arrays.asList(install, update, missing, same, hidden, foreign))).isEqualTo(3);
+        assertThat(Access.waiting(Arrays.asList(same, hidden, foreign))).isEqualTo(0);
+        assertThat(Access.waiting(Collections.emptyList())).isEqualTo(0);
+        assertThat(Access.waiting(Collections.singletonList(update))).isEqualTo(1);
+        // a module's own page confirms its own build
+        assertThat(Access.confirmPage(update, Collections.singletonList(update))).isSameInstanceAs(update);
+        assertThat(Access.confirmPage(null, Collections.singletonList(update))).isNull();
+    }
+
+    /** The sha256 on a page: eight groups of eight, the whole hash, lower case. */
+    @Test
+    public void theConfirmLineShowsTheWholeHash() throws Exception {
+        Catalog.Build b = module("optional", b(3, "")).builds.get(0);
+        String line = Access.confirmLine(b);
+        assertThat(line.replace("\u2009", "")).isEqualTo(b.sha256);
+        assertThat(line.split("\u2009")).hasLength(8);
+        assertThat(line).hasLength(64 + 7);                                        // no separator at either end
+        for (String g : line.split("\u2009")) assertThat(g).hasLength(8);
+        assertThat(line).isEqualTo(line.toLowerCase(java.util.Locale.ROOT));
+        assertThat(Access.confirmLine(null)).isEmpty();
+    }
+
     @Test
     public void requiredAndPreinstalledAreNeverRemovable() throws Exception {
         Catalog.Module req = module("required", b(4, ""));
-        assertThat(Access.decide(req, X50, Access.ABSENT, KEY).automatic).isTrue();
+        assertThat(Access.decide(req, X50, Access.ABSENT, KEY).state).isEqualTo(Access.State.INSTALL);  // offered, never by itself
         assertThat(Access.decide(req, X50, new Access.Installed(true, 4, set(KEY), false), KEY).removable).isFalse();
         Catalog.Module opt = module("optional", b(4, ""));
         assertThat(Access.decide(opt, X50, new Access.Installed(true, 4, set(KEY), true), KEY).removable).isFalse();
@@ -199,5 +260,10 @@ public final class AccessTest {
         assertThat(new Access.Unit(null, 0, 1, null).model).isEmpty();
         assertThat(new Access.Unit("g0111", 0, 1, SERIAL.toUpperCase()).serialSha256).isEqualTo(SERIAL);
         assertThat(new Access.Unit("g0111", -5, 1, "").lumenCode).isEqualTo(0);
+        assertThat(new Access.Unit("g0111", 0, 1, "").unitId).isEmpty();
+        assertThat(unit("g0111", "", "0a1f").unitId).isEqualTo("0a1f");
+        for (String junk : new String[] {null, "", "0A1F", "0a1", "0a1f0", "XG0111ABCDEF", SERIAL}) {
+            assertThat(unit("g0111", "", junk).unitId).isEmpty();                              // never anything but a UnitId
+        }
     }
 }

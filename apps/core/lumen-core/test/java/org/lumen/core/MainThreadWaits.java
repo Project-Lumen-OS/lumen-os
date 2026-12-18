@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * StrictMode for Core's monitors on the host: while one thread sits inside a slow unit call (a bridge's sleep-poll, a
  * capture, a HAL call that hangs), every action the main thread or a HAL thread may take must return at once and never
- * wait for a lock that thread holds. LR-DSYG5C: the main thread waited in HdmiAudioCap.clientGone for the capability's
+ * wait for a lock that thread holds. a user report: the main thread waited in HdmiAudioCap.clientGone for the capability's
  * monitor while a binder thread held it across 16 s of EDID bridge waits; Android killed the projector app (ANR) and
  * every module with it.
  *

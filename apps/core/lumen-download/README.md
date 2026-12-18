@@ -11,6 +11,17 @@ code, so every app that downloads a big file from GitHub releases uses this one 
 Each app names the module in its recipe (`module lumen-download`) and passes its own `ParallelDownload.Opener`
 (its HTTPS-only `Http` with its User-Agent). Checking the finished file stays with the app.
 
+Every redirect is followed here, by hand, in `ParallelDownload.request` (the one request of the size probe, each range,
+a small file, the About catalog, Home's photos): `request` turns the JDK's automatic redirects off on every connection
+whatever the opener asked for, at most five hops, and each next address goes through `Opener.allowed` and then
+`Opener.open` before any connection is made to it,
+so what the opener refuses (a "no contact" switch that went on, another scheme or host) is never contacted. A header
+that is a credential goes in the `first` argument of the longer `request`: it is sent to the first address only, never to a
+hop. The same
+`Opener.allowed` is asked before EVERY connection `request` opens, the first address, each range and each retry
+included (`Refused` ends the download at once instead of retrying), so a switch turned on after the size probe
+resolved the CDN link stops the ranges too.
+
 ## How it works
 
 Providers in Russia shape GitHub per connection (a Z9X on 5 GHz Wi-Fi, 2026-11-19: the one-connection download ran at

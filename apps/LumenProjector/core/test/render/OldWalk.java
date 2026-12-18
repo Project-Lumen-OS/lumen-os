@@ -138,7 +138,7 @@ public final class OldWalk {
         PanelRules.In in = new PanelRules.In();
         if (sn == null) return in;
         in.pic666 = sn.pictureMode; in.hdr620 = sn.hdr; in.fmt192 = sn.fmt3d; in.to2d193 = sn.is3dTo2d;
-        in.lumens175 = sn.lumensMode; in.opt647 = sn.gameOption; in.game55 = sn.gameActive55; in.boost51 = sn.boost;
+        in.lumens175 = sn.lumensMode; in.opt647 = sn.gameOption; in.game55 = sn.gameActive55;
         in.nativeFps283 = sn.nativeFps; in.ultra120 = sn.ultra120; in.hdmi = sn.hdmiConfirmed(); in.hdmiFpsCenti = sn.hdmiFpsCenti;
         return in;
     }

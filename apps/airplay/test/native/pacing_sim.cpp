@@ -9,7 +9,7 @@
  *               every 12th one (a larger P-frame) in 30-45 ms, 3 % (motion, keyframes) in 50-90 ms
  *               (decoder ~70 % busy): 1.0.12 ~5 % late, the pacer at most 1 %.
  *   mac4kheavy  the same with every 8th frame larger and 5 % slow ones (~80 % busy): 1.0.12 shows
- *               the owner's 10-30 %, the pacer at most 3 % and a quarter of that.
+ *               the maintainer's 10-30 %, the pacer at most 3 % and a quarter of that.
  *   steady      1080p at 60 fps, 5-8 ms a frame: nothing late either way.
  *   static      one frame every 500 ms (a still screen): nothing late, the pacer feeds 60 ms ahead.
  *   stall       a 200 ms Wi-Fi stall, then the held frames arrive in a burst with ~80 ms left:
@@ -49,7 +49,7 @@ constexpr size_t kInputSlots = 4;          /* decoder input buffers */
 struct Frame { int64_t arrive, target, service; };
 struct Result { int frames = 0, late = 0; size_t maxWaiting = 0; int64_t leadMin = 0, leadMax = 0; };
 
-/* lead rule: returns the feed time of a frame given the time the worker looks at it */
+/* rule: returns the feed time of a frame given the time the worker looks at it */
 using LeadFn = std::function<int64_t(int64_t target, int64_t now)>;
 
 Result run(const std::vector<Frame> &fr, bool old) {
@@ -156,7 +156,7 @@ int main(int argc, char **argv) {
     const auto noDelay = [](int, int64_t) { return (int64_t) 3 * kMs; };
 
     /* mac4k: decoder ~70 % busy (old rule ~5 % late, pacer <= 1 %); mac4kheavy: ~80 % busy, the
-       owner's 10-30 % with the old rule, the pacer at most a quarter of that and <= 3 % */
+       the maintainer's 10-30 % with the old rule, the pacer at most a quarter of that and <= 3 % */
     const auto mac = [](const char *sc, int spikePct, int everyN, int oldMinPct, int newMaxPct) {
         const auto svc = [spikePct, everyN](int i, std::mt19937 &rng) {
             const int roll = std::uniform_int_distribution<int>(0, 99)(rng);

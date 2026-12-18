@@ -228,7 +228,7 @@ final class StereoCapTest {
         assertThat(c.limits()).doesNotContainKey("receiver_ms");
     }
 
-    /** The pattern of LR-DSYG5C's ANR (hdmi_audio): nothing the main or a HAL thread calls waits for a receiver read. */
+    /** The pattern of a user report's ANR (hdmi_audio): nothing the main or a HAL thread calls waits for a receiver read. */
     @Test void nothingWaitsForAReceiverRead() throws Exception {
         rx.readInside = new CountDownLatch(1);
         rx.readRelease = new CountDownLatch(1);

@@ -1,0 +1,11 @@
+# EDID info (apps/modules/edid-info): its General row opens the module's short screen (the inputs' EDID, the page's
+# address, code and QR code); its Web access row, off by default, serves the decoder on the LAN while it is on (run:
+# Lumen Core binds the module's service); its report row opens "Send EDID and CEC logs for analysis"
+# (lumen-hdmi-report: what is sent, then the user's press). Grammar: apps/core/lumen-module-api ModuleRows.
+row	general	edid_info	screen	edid_info_name	.EdidScreen
+summary	edid_info	edid_info_note
+row	general	edid_info_web	toggle	edid_info_web
+summary	edid_info_web	edid_info_web_note
+default	edid_info_web	off
+run	edid_info_web
+row	general	edid_info_report	screen	lumen_hdmi_report_title	.EdidReportScreen

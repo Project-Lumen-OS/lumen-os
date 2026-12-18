@@ -12,10 +12,11 @@ import org.lumen.moduleapi.Signers;
 
 /**
  * Who asks the catalog and what each module is on this unit (plain Java): the unit's facts from Lumen Core (its
- * codename, Lumen version code, Core API, serial hash), the build of a module the unit may see ({@link #pick}), and
+ * codename, Lumen version code, Core API, UnitId, serial hash), the build of a module the unit may see ({@link #pick}), and
  * what the Store offers for it ({@link #decide}): install, update, installed, refused (a package of that name signed by
- * someone else) or nothing. The Store never installs an app it does not find preinstalled, and never removes a
- * required module or one that came with the image.
+ * someone else) or nothing. The Store installs a module or an app of catalog format 4 the image does not carry (Lumen
+ * AirPlay, Lumen Play), never a preinstalled app that is absent, and never removes a required entry or a copy that came
+ * with the image (an older image that still carries such an app gets its updates).
  */
 public final class Access {
     private Access() {}
@@ -23,12 +24,22 @@ public final class Access {
     /** The unit's facts (lumen-module-api CoreProtocol info). */
     public static final class Unit {
         public final String model, serialSha256;
+        /**
+         * The unit's UnitId as Lumen Core answers it (lumen-privacy UnitId: 4 hex digits; info key "unit"), what a build's
+         * {@code units} name; "" while Core does not answer it.
+         */
+        public final String unitId;
         public final long lumenCode;
         public final int coreApi;
         /** Core versions the image's watchdog rolled back on this unit (CoreUpdate.PROP_REFUSED): never offered again. */
         public final Set<Long> refusedCore;
         /** The image carries the Core watchdog (CoreUpdate.WATCH_SCRIPT): without it no Core update is offered. */
         public final boolean coreWatch;
+        /**
+         * The ABIs the unit runs, best first (android.os.Build.SUPPORTED_ABIS): a build that names its ABIs (catalog
+         * format 4) shows only where one of them runs. Empty = not known (every build fits).
+         */
+        public final List<String> abis;
 
         /**
          * {@code model}: the unit's Lumen codename, as the catalog names models (g0111, kd11cn). Lower case here: a
@@ -39,13 +50,25 @@ public final class Access {
         }
 
         public Unit(String model, long lumenCode, int coreApi, String serialSha256, Set<Long> refusedCore, boolean coreWatch) {
+            this(model, lumenCode, coreApi, serialSha256, refusedCore, coreWatch, null);
+        }
+
+        public Unit(String model, long lumenCode, int coreApi, String serialSha256, Set<Long> refusedCore, boolean coreWatch,
+                List<String> abis) {
+            this(model, lumenCode, coreApi, serialSha256, refusedCore, coreWatch, abis, "");
+        }
+
+        public Unit(String model, long lumenCode, int coreApi, String serialSha256, Set<Long> refusedCore, boolean coreWatch,
+                List<String> abis, String unitId) {
             this.model = model == null ? "" : model.trim().toLowerCase(Locale.ROOT);
             this.lumenCode = Math.max(0, lumenCode);
             this.coreApi = coreApi;
             String s = Signers.normalize(serialSha256);
             this.serialSha256 = s == null ? "" : s;
+            this.unitId = unitId != null && unitId.matches(Catalog.UNIT_ID) ? unitId : "";
             this.refusedCore = refusedCore == null ? Collections.emptySet() : Collections.unmodifiableSet(new java.util.TreeSet<>(refusedCore));
             this.coreWatch = coreWatch;
+            this.abis = abis == null ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(abis));
         }
     }
 
@@ -75,21 +98,53 @@ public final class Access {
         return u.coreApi >= b.minCore && fitsButCore(b, u);
     }
 
-    /** The build is for this unit but for its Lumen OS and its Core API (model, newest Lumen, the named units). */
+    /** The build is for this unit but for its Lumen OS and its Core API (model, ABI, newest Lumen, the named units). */
     private static boolean fitsButCore(Catalog.Build b, Unit u) {
         if (!b.models.contains("*") && !b.models.contains(u.model)) return false;
+        if (!runs(b, u)) return false;
         if (b.maxLumen > 0 && u.lumenCode > b.maxLumen) return false;
-        return b.serials.isEmpty() || (!u.serialSha256.isEmpty() && b.serials.contains(u.serialSha256));
+        return named(b, u);
     }
 
-    /** The newest build of {@code m} this unit may see, or null (a Core build: never one the watchdog rolled back here). */
+    /**
+     * The build names no unit, or names this one: by its UnitId ({@code units}), or in an older catalog by its serial
+     * hash ({@code serials}, read only).
+     */
+    static boolean named(Catalog.Build b, Unit u) {
+        if (b.units.isEmpty() && b.serials.isEmpty()) return true;
+        return (!u.unitId.isEmpty() && b.units.contains(u.unitId))
+                || (!u.serialSha256.isEmpty() && b.serials.contains(u.serialSha256));
+    }
+
+    /**
+     * The unit runs the build's native code (catalog format 4 {@code abis}): one of its ABIs is the unit's. A build
+     * without ABIs, or a unit whose ABIs are not known, fits.
+     */
+    static boolean runs(Catalog.Build b, Unit u) {
+        if (b.abis.isEmpty() || u.abis.isEmpty()) return true;
+        for (String a : u.abis) if (b.abis.contains(a)) return true;
+        return false;
+    }
+
+    /**
+     * The newest build of {@code m} this unit may see, or null (a Core build: never one the watchdog rolled back here).
+     * Two builds of one version (one per ABI, format 4): the one for the unit's best ABI.
+     */
     public static Catalog.Build pick(Catalog.Module m, Unit u) {
         Catalog.Build best = null;
         for (Catalog.Build b : m.builds) {
             if (m.kind == Catalog.Kind.CORE && (!u.coreWatch || u.refusedCore.contains(b.versionCode))) continue;
-            if (visible(b, u) && (best == null || b.versionCode > best.versionCode)) best = b;
+            if (!visible(b, u)) continue;
+            if (best == null || b.versionCode > best.versionCode
+                    || (b.versionCode == best.versionCode && abiRank(b, u) < abiRank(best, u))) best = b;
         }
         return best;
+    }
+
+    /** Where the build's best ABI stands in the unit's list (0 = its first); a build without ABIs ranks last. */
+    static int abiRank(Catalog.Build b, Unit u) {
+        for (int i = 0; i < u.abis.size(); i++) if (b.abis.contains(u.abis.get(i))) return i;
+        return u.abis.size();
     }
 
     /**
@@ -145,23 +200,60 @@ public final class Access {
         public final Catalog.Build build;
         /** Installed and not required, not part of the image: the user may remove it. */
         public final boolean removable;
-        /** The Store does it on its own (a required module missing, an update of an installed one). */
-        public final boolean automatic;
         /** Installed, ours and not removable: why ({@link Kept#NONE} otherwise). */
         public final Kept kept;
 
-        Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, boolean automatic) {
-            this(module, state, build, removable, automatic, Kept.NONE);
+        Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable) {
+            this(module, state, build, removable, Kept.NONE);
         }
 
-        Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, boolean automatic, Kept kept) {
+        Offer(Catalog.Module module, State state, Catalog.Build build, boolean removable, Kept kept) {
             this.module = module;
             this.state = state;
             this.build = build;
             this.removable = removable;
-            this.automatic = automatic;
             this.kept = kept == null ? Kept.NONE : kept;
         }
+    }
+
+    /**
+     * The offers the user may confirm now (2026-12-15, promised on AVS: no update installs without the user's
+     * confirmation): INSTALL and UPDATE, a Core update included. The daily job only reads the catalog and counts these;
+     * each one installs when the user presses Install or Update on its page, which shows the version, what is new and
+     * the file's sha256 first ({@link #confirmLine}). A staged Core update (RESTART) waits for the restart, not for a
+     * confirmation.
+     */
+    public static int waiting(List<Offer> offers) {
+        int n = 0;
+        for (Offer o : offers) if ((o.state == State.INSTALL || o.state == State.UPDATE) && o.build != null) n++;
+        return n;
+    }
+
+    /**
+     * The page whose button installs what {@code pressed} asks for: its own page, or for a module that waits for a newer
+     * Lumen Core (NEEDS_CORE) the Core's page, so the user confirms the Core update with the Core's version, notes and
+     * sha256 in front of him (never an install of another entry from a module's page). Null when the catalog offers no
+     * such Core update.
+     */
+    public static Offer confirmPage(Offer pressed, List<Offer> offers) {
+        if (pressed == null) return null;
+        if (pressed.state != State.NEEDS_CORE) return pressed;
+        return coreFor(pressed, offers);
+    }
+
+    /**
+     * The sha256 of a build as its page shows it: eight groups of eight hex digits, so the user can compare it with the
+     * published file's line by eye (a thin space between groups lets a narrow column wrap at a group). "" for no build.
+     */
+    public static String confirmLine(Catalog.Build b) {
+        if (b == null || b.sha256 == null) return "";
+        String h = b.sha256.toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < h.length(); i += 8) {
+            if (i > 0) sb.append('\u2009');
+            sb.append(h, i, Math.min(h.length(), i + 8));
+        }
+        return sb.toString();
     }
 
     public static Offer decide(Catalog.Module m, Unit u, Installed in, String moduleKey) {
@@ -169,34 +261,37 @@ public final class Access {
         Catalog.Build b = pick(m, u);
         String key = Signers.normalize(moduleKey);
         if (!in.present) {
-            if (b == null && m.kind == Catalog.Kind.MODULE) {
+            // a module or an app the Store installs (format 4) is offered; a preinstalled app absent is never installed
+            if (!m.installable()) return new Offer(m, State.HIDDEN, null, false);
+            if (b == null) {
                 Catalog.Build old = needsOs(m, u);
-                if (old != null) return new Offer(m, State.NEEDS_OS, old, false, false);
+                return old != null ? new Offer(m, State.NEEDS_OS, old, false) : new Offer(m, State.HIDDEN, null, false);
             }
-            if (b == null || m.kind == Catalog.Kind.APP) return new Offer(m, State.HIDDEN, null, false, false);
-            return new Offer(m, State.INSTALL, b, false, m.level == Catalog.Level.REQUIRED);
+            return new Offer(m, State.INSTALL, b, false);
         }
         boolean ours = m.kind == Catalog.Kind.MODULE ? key != null && in.signers.contains(key)
                 : b == null || in.signers.contains(b.signer);
-        if (!ours) return new Offer(m, State.REFUSED, null, false, false);
-        boolean removable = m.kind == Catalog.Kind.MODULE && !in.system && m.level != Catalog.Level.REQUIRED;
+        if (!ours) return new Offer(m, State.REFUSED, null, false);
+        // the user removes what the Store installed (never a copy of the image, never what the catalog requires here)
+        boolean removable = m.installable() && !in.system && m.level != Catalog.Level.REQUIRED;
         Kept kept = removable ? Kept.NONE : kept(m, in);
-        if (b != null && b.versionCode > in.versionCode) return new Offer(m, State.UPDATE, b, removable, true, kept);
-        return new Offer(m, State.INSTALLED, null, removable, false, kept);
+        if (b != null && b.versionCode > in.versionCode) return new Offer(m, State.UPDATE, b, removable, kept);
+        return new Offer(m, State.INSTALLED, null, removable, kept);
     }
 
     /**
      * Lumen Core (kind core): only ever an update of the image's own Core app, in place, by the same signer. Absent, or
      * present but not a system app (not the image's), it is never touched; an update needs the image's watchdog and is
-     * never a version the watchdog rolled back on this unit ({@link #pick}); it is automatic (Core is required).
+     * never a version the watchdog rolled back on this unit ({@link #pick}); like every update it installs only when the
+     * user confirms it on the Core's page ({@link #waiting}), and the watchdog still rolls back an unhealthy one.
      */
     static Offer decideCore(Catalog.Module m, Unit u, Installed in) {
-        if (!in.present) return new Offer(m, State.HIDDEN, null, false, false);
-        if (!in.system) return new Offer(m, State.REFUSED, null, false, false);
+        if (!in.present) return new Offer(m, State.HIDDEN, null, false);
+        if (!in.system) return new Offer(m, State.REFUSED, null, false);
         Catalog.Build b = pick(m, u);
-        if (b != null && !in.signers.contains(b.signer)) return new Offer(m, State.REFUSED, null, false, false);
-        if (b != null && b.versionCode > in.versionCode) return new Offer(m, State.UPDATE, b, false, true, Kept.BUILT_IN);
-        return new Offer(m, State.INSTALLED, null, false, false, Kept.BUILT_IN);
+        if (b != null && !in.signers.contains(b.signer)) return new Offer(m, State.REFUSED, null, false);
+        if (b != null && b.versionCode > in.versionCode) return new Offer(m, State.UPDATE, b, false, Kept.BUILT_IN);
+        return new Offer(m, State.INSTALLED, null, false, Kept.BUILT_IN);
     }
 
     /**
@@ -212,7 +307,7 @@ public final class Access {
             if (o.module.kind == Catalog.Kind.CORE && o.state == State.UPDATE) {
                 Long waiting = staged == null ? null : staged.get(o.module.pkg);
                 if (waiting != null && waiting >= o.build.versionCode) {
-                    o = new Offer(o.module, State.RESTART, o.build, false, false, Kept.BUILT_IN);
+                    o = new Offer(o.module, State.RESTART, o.build, false, Kept.BUILT_IN);
                 } else if (core == null || o.build.coreApi > core.build.coreApi) {
                     core = o;
                 }
@@ -221,9 +316,9 @@ public final class Access {
         }
         for (int i = 0; i < out.size(); i++) {
             Offer o = out.get(i);
-            if (o.module.kind != Catalog.Kind.MODULE || o.state != State.HIDDEN || core == null) continue;
+            if (!o.module.installable() || o.state != State.HIDDEN || core == null) continue;
             Catalog.Build need = needsCore(o.module, u);
-            if (need != null && core.build.coreApi >= need.minCore) out.set(i, new Offer(o.module, State.NEEDS_CORE, need, false, false));
+            if (need != null && core.build.coreApi >= need.minCore) out.set(i, new Offer(o.module, State.NEEDS_CORE, need, false));
         }
         return out;
     }
@@ -253,7 +348,8 @@ public final class Access {
     static Kept kept(Catalog.Module m, Installed in) {
         if (m.pkg.startsWith(ADD_ON)) return m.kind == Catalog.Kind.MODULE && !in.system && m.level == Catalog.Level.REQUIRED
                 ? Kept.REQUIRED : Kept.NONE;
-        return m.kind == Catalog.Kind.APP || in.system ? Kept.BUILT_IN : Kept.NONE;
+        if (m.installable() && !in.system) return m.level == Catalog.Level.REQUIRED ? Kept.REQUIRED : Kept.NONE;
+        return Kept.BUILT_IN;                  // a preinstalled app, or a copy an image carries (in.system)
     }
 
     /**

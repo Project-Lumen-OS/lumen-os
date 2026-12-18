@@ -15,7 +15,7 @@ interface DimHal {
     int lightMode() throws Exception;
 
     /**
-     * DisplayManager 116 setUserLumensModeAndLevel(mode, {sys, all, colour 0, white balance and low power kept,
+     * DisplayManager 116 setUserLumensModeAndLevel(mode, {sys, all, colour levels -1, white balance and low power kept,
      * bSave 0}): {@code sys} -1 with {@code all} 0..1000, or {@code sys} 0..10 with {@code all} 0 (the user's level).
      */
     boolean userLight(int mode, int sys, int all) throws Exception;

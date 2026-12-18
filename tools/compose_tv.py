@@ -8,7 +8,7 @@ Usage: compose_tv.py base.tar out.tar gapps_system_dir overlay_dir
 - gapps_system_dir is the zip's 'system' folder: product/ -> system/product,
   system_ext/ -> system/system_ext, system/ -> system/ (addon.d is skipped),
   exactly where MindTheGapps' installer copies them on a GSI without product partitions.
-- overlay_dir is gsi/overlay: the TV fixes (vendor app hiding, audio policy, keylayouts).
+- overlay_dir is overlay: the TV fixes (vendor app hiding, audio policy, keylayouts).
 Every added entry is root:root, system_file, fixed mtime, like the installer's set_con.
 Entries of the base that get replaced or removed are skipped, so the tar has no duplicates.
 """

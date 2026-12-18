@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lumen-menu Lumen option "Don't ask to reconnect the remote" (General, Remote and voice; on by default =
+     stock: no remote-lost prompt by itself, lumen-remote RemotePairing.askToReconnect). 2026-12-15. -->
+<resources>
+    <string name="lumen_m_remote_quiet">Don\'t ask to reconnect the remote</string>
+</resources>

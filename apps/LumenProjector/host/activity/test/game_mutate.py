@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """game_mutate.py: mutants of the X50 side of the shared game menu (core-menu-x50game). Each mutant changes one place of
 the game path (Gmpf game Calls, the allow list, GameSequences, X50GameIo, the X50 profiles); the X50 suite
-(test/run.sh: ProjectorTest, HdmiAudioTest, X50FeaturesTest, X50GameTest, check_aidl_hal on the sources) must turn red
+(test/run.sh: ProjectorTest, HdmiAudioTest, Mt9681FeaturesTest, X50GameTest, check_aidl_hal on the sources) must turn red
 on every one. Groups: an unlisted vendor code called, an ambient light / laser / lumens call, the gate (read first,
 read back, closed for the boot), the stock order of the speed switch, the argument ranges, the profiles.
   [MUT_SHARD=I/N] python3 apps/LumenProjector/host/activity/test/game_mutate.py [NAME_PREFIX]
@@ -53,11 +53,11 @@ def add_call(line, row):
 
 
 MUTANTS = [
-    # ---- x50-game3-1128: the X50 layers over the game follow the eye-guard cover
+    # ---- the X50 layers over the game follow the eye-guard cover
     ("layers: an unknown front task counts as no cover", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java", "return top == null ? null : EYE_GUARD.equals(top);", "return top == null ? false : EYE_GUARD.equals(top);"),
     ("layers: the X50 host without the cover rule", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java", "        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> eyeCoverUp(KeyReceiver.topPackage(app))));\n", "        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> false));\n"),
     ("layers: another package taken for the cover", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java", "static final String EYE_GUARD = \"org.lumen.x50.eyeguard\";", "static final String EYE_GUARD = \"org.lumen.x50.eyeguard.cover\";"),
-    # ---- x50-game3-1128: the stock screen shift (SCREEN_OFFSET, ScreenOffsetDialog)
+    # ---- the stock screen shift (SCREEN_OFFSET, ScreenOffsetDialog)
     ("shift without the 21:9 / 32:9 check", SEQ, "if (ar != AR_21_9 && ar != AR_32_9) throw new Refused", "if (ar < 0) throw new Refused"),
     ("shift without the aspect gate", SEQ, 'if (gate(AR) != GATE_OPEN) throw new Refused("aspect ratio not proven this boot");', ""),
     ("shift move without the panel range", SEQ, "if (top < 0 || top > panel - a[3]) throw", "if (top < 0) throw"),
@@ -131,7 +131,21 @@ MUTANTS = [
     ("re-send without the getter reads (menu gates only)", SEQ,
      "        try { noteRead(VRR, h.vrr(port)); } catch (Throwable t) { noteNoAnswer(VRR); }\n"
      "        try { noteRead(PIC, h.gamePicture(port)); } catch (Throwable t) { noteNoAnswer(PIC); }\n", ""),
-    ("re-send skips the stock calls", SEQ, "        afterSpeed(h, port, lead);\n        StringBuilder s", "        StringBuilder s"),
+    ("re-send skips the stock calls", SEQ, "        resend(h, port, style);\n        StringBuilder s", "        StringBuilder s"),
+    # ---- the user's own values of the game picture (core GamePicture): no style over them, a pick or reset leads again
+    ("re-send sends the style over the user's own values", SEQ, "        boolean style = GamePicture.styleMay(port, h::hdrType);",
+     "        boolean style = true;"),
+    ("afterSpeed sends the style over the user's own values", SEQ, "resend(h, port, GamePicture.styleMay(port, h::hdrType));",
+     "resend(h, port, true);"),
+    ("a style picked keeps the user's lead", SEQ, ") GamePicture.styled(src);", ") { }"),
+    ("styleAgain sends nothing", SEQ, "        resend(h, port, true);\n        try {\n            return \"sent pic",
+     "        try {\n            return \"sent pic"),
+    ("styleAgain with the game mode off", SEQ,
+     '            if (p == null || p.length < 1 || p[0] != 0) return "game mode off, no style sent";\n            needSource(h, port);\n            noteRead(PIC',
+     '            needSource(h, port);\n            noteRead(PIC'),
+    ("styleAgain without the port check", SEQ, "            needSource(h, port);\n            noteRead(PIC", "            noteRead(PIC"),
+    ("the gates of this boot made anew for each caller", SEQ,
+     "        if (sBoot == null) sBoot = new GameSequences(clock);\n        return sBoot;", "        return new GameSequences(clock);"),
     # ---- speed: stock GameModeApi order
     ("top speed: the keystone reset after 76", SEQ,
      "        if (topNew && !topNow) reset.reset();\n        h.gameOptionSet(want);",
@@ -171,13 +185,13 @@ MUTANTS = [
     ("aspect ratio sent on the X50", IO, "            case GmModel.SND:\n",
      "            case GmModel.AR:\n                raw = seq.write(h, GameSequences.PIC, value, port);\n                break;\n            case GmModel.SND:\n"),
     # ---- profiles
-    # (the game items live in the family layer since shared-menu-1124: a model mutant adds its own game_menu keys)
+    # (the game items live in the family layer since an earlier change: a model mutant adds its own game_menu keys)
     ("aspect ratio in the Ultra's game items", P0111, '  "model": "G0111",\n',
      '  "model": "G0111",\n  "game_menu": {"items": ["lat", "vrr", "hfr", "pic", "dark", "sr", "ar", "snd", "aim", "fps"]},\n'),
     ("the Ultra Max game items differ from the Ultra's", P0100, '  "model": "G0100",\n',
      '  "model": "G0100",\n  "game_menu": {"items": ["lat", "vrr", "hfr", "pic", "dark", "snd", "aim", "fps"]},\n'),
     ("game menu off on the Ultra", P0111, '  "model": "G0111",\n', '  "model": "G0111",\n  "game_menu": {"enabled": false},\n'),
-    # ---- x50-game-1128: the stock HDR item (off / tone mapping / HGiG) and the game speed row only in On
+    # ---- the stock HDR item (off / tone mapping / HGiG) and the game speed row only in On
     ("HDR item written without the HDR10 check", SEQ,
      '                if (t != HDR_TYPE_HDR10) throw new Refused("hdr: TV 78 reads " + t + ", not HDR10");\n', ""),
     ("HDR item taken with any HDR type", SEQ, "if (t != HDR_TYPE_HDR10) throw", "if (t < 0) throw"),
@@ -199,7 +213,7 @@ MUTANTS = [
     ("HDR mode reply HGiG counts as out of range", SEQ, "case HDR: return raw >= HDR_OFF && raw <= HDR_HGIG;",
      "case HDR: return raw >= HDR_OFF && raw <= HDR_MAPPING;"),
     ("HGiG write without its allow-list row (TV 191)", ALLOW, "GmTvManager\t191\tsetHGiGMode\t", "GmTvManager\t1191\tsetHGiGMode\t"),
-    # ---- x50-game2-1128: the stock colour space (COLOR_SPACE_V2) and FreeSync (AMD_FREE_SYNC_PREMIUM) items
+    # ---- the stock colour space (COLOR_SPACE_V2) and FreeSync (AMD_FREE_SYNC_PREMIUM) items
     ("FreeSync write without its allow-list row (TV 172)", ALLOW, "GmTvManager\t172\tsetAmdFreeSyncState\t", "GmTvManager\t1172\tsetAmdFreeSyncState\t"),
     ("FreeSync not read back", SEQ, "return readBack(FS, value, () -> h.freeSync() ? 1 : 0);", "return readBack(FS, value, () -> value);"),
     ("FreeSync sent inverted", SEQ, "h.freeSyncSet(value == 1);", "h.freeSyncSet(value == 0);"),

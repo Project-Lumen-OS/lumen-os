@@ -213,7 +213,6 @@ public final class Play6App {
         step("AiScenePolicy.install", () -> AiScenePolicy.install(app));
         step("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app)));
         step("MemoryGuard.onBoot", () -> MemoryGuard.onBoot(app, "start gate"));
-        step("BootSource.onPowerOn", () -> org.lumen.projector.source.BootSource.onPowerOn(app, "boot"));
         // the SetupBridge answers remote_state from RemotePairing only once it is installed here, in gate order
         step("RemotePairing.install", () -> Ui.main().post(() -> {
             RemotePairing.install(app, new org.lumen.projector.remote.ProjectorRemoteHost());

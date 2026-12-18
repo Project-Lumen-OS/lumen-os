@@ -63,7 +63,7 @@ public final class SignalSheet {
     public String sound;
     public final List<Row> rows = new ArrayList<>();
     /**
-     * The small card's lines under the input line, in the owner's order (2026-11-18): aspect, colour format and chroma,
+     * The small card's lines under the input line, in the maintainer's order (2026-11-18): aspect, colour format and chroma,
      * range, colorimetry, bit depth, HDR kind, then the picture mode (last, as on the stock RS30 card). A line this model
      * cannot read is not there (colour format, colorimetry and bit depth only where the image has the HDMI receiver
      * bridge, HDMI_FORMAT).
@@ -89,10 +89,13 @@ public final class SignalSheet {
             s.big = inputMode;
         } else if (hdmi && items.contains(SignalItem.HDMI_INFO)) {
             s.big = w.get(SignalText.NO_SIGNAL);
-        } else if (!hdmi && items.contains(SignalItem.SCREEN) && v.screenWidth > 0) {
-            s.big = SignalFormat.mode(SignalFormat.size(v.screenWidth, v.screenHeight),
-                    v.screenRateCenti > 0 ? w.get(SignalText.HZ, SignalFormat.rate(v.screenRateCenti, dec)) : null);
         }
+        // Over the apps the card has no big mode line: Android's display mode (60 Hz) is the screen's, not the film's, so
+        // it is a row of its own beside the video rate and the panel timing (below), never the signal itself.
+        String screen = !hdmi && items.contains(SignalItem.SCREEN) && v.screenWidth > 0
+                ? SignalFormat.mode(SignalFormat.size(v.screenWidth, v.screenHeight),
+                        v.screenRateCenti > 0 ? w.get(SignalText.HZ, SignalFormat.rate(v.screenRateCenti, dec)) : null)
+                : null;
         // the receiver's own report: only for the signal on screen now (FormatWatch drops old or foreign answers,
         // the size must match too), else its rows are not there
         HdmiRxInfo rx = input && items.contains(SignalItem.HDMI_FORMAT) && v.rx != null && v.rx.sameSize(v.width, v.height)
@@ -146,8 +149,19 @@ public final class SignalSheet {
             String seen = w.get(SignalText.COLOR_PROJECTOR, vendorSpace);
             spaceNote = spaceNote == null ? seen : spaceNote + ", " + seen;
         }
+        // Auto colour space (a Store module) stands for a colour space now: "BT.2020 (Auto)", like Auto range; what the
+        // source says stays as a note when it is another one
+        String autoSpace = hdmi && v.autoColorSpace != null ? w.menuOption(MENU_GAMUT, v.autoColorSpace) : null;
+        if (autoSpace != null) {
+            if (space != null && !autoSpace.equals(space)
+                    && !(rx != null && SignalFormat.sameSpace(rx.colorimetry, v.autoColorSpace))) {
+                String src = w.get(SignalText.COLOR_SOURCE, space);
+                spaceNote = spaceNote == null ? src : src + ", " + spaceNote;
+            }
+            space = w.get(SignalText.COLOR_AUTO, autoSpace);
+        }
         String depth = rx == null || rx.depth <= 0 ? null : w.get(SignalText.DEPTH_BITS, rx.depth);
-        // the owner's order (2026-11-18): aspect, colour format and chroma, range, colorimetry, bit depth, HDR kind
+        // the maintainer's order (2026-11-18): aspect, colour format and chroma, range, colorimetry, bit depth, HDR kind
         if (aspect != null) s.cardRows.add(aspect);
         if (format != null) s.cardRows.add(row(w, SignalText.R_COLOR_FORMAT, format, null, RowTone.PLAIN));
         if (range != null) s.cardRows.add(row(w, SignalText.R_RANGE, w.get(range), null, RowTone.PLAIN));
@@ -162,6 +176,20 @@ public final class SignalSheet {
             picture = new Row(false, picture.key, picture.label, picture.value, w.get(SignalText.R_GAME_MODE), picture.tone);
         }
         Row memc = menuRow(w, items, SignalItem.MEMC, MENU_MEMC, v.memc);
+        // Over the apps, three different rates, each on its own labelled row (2026-12-18): the video (only where the
+        // model reads it, and "unknown" until it is trustworthy: LocalVideo), Android's screen, the panel's own timing
+        Row videoRow = hdmi || !items.contains(SignalItem.VIDEO) ? null
+                : row(w, SignalText.R_VIDEO, v.videoMilli > 0
+                        ? w.get(SignalText.FPS, SignalFormat.rateMilli(v.videoMilli, dec)) : w.get(SignalText.UNKNOWN),
+                        null, RowTone.PLAIN);
+        Row screenRow = screen == null ? null : row(w, SignalText.R_SCREEN, screen, null, RowTone.PLAIN);
+        Row panelRow = hdmi || !items.contains(SignalItem.PANEL) ? null
+                : row(w, SignalText.R_PANEL, v.panelHz > 0
+                        ? w.get(SignalText.HZ, SignalFormat.rate(v.panelHz * 100, dec)) : w.get(SignalText.UNKNOWN),
+                        null, RowTone.PLAIN);
+        if (videoRow != null) s.cardRows.add(videoRow);
+        if (screenRow != null) s.cardRows.add(screenRow);
+        if (panelRow != null) s.cardRows.add(panelRow);
         if (picture != null) s.cardRows.add(picture);
 
         // ---- the full panel
@@ -210,14 +238,15 @@ public final class SignalSheet {
             onOff(in, w, SignalText.R_FREESYNC, freesync);
         } else {
             in.add(row(w, SignalText.R_SOURCE, w.get(SignalText.SOURCE_APPS), null, RowTone.PLAIN));
-            if (s.big != null && items.contains(SignalItem.SCREEN)) {
-                in.add(row(w, SignalText.R_SCREEN, s.big, null, RowTone.PLAIN));
-            }
+            if (videoRow != null) in.add(videoRow);
+            if (screenRow != null) in.add(screenRow);
         }
         List<Row> proj = new ArrayList<>();
         if (picture != null) proj.add(picture);
         if (memc != null) proj.add(memc);
-        if (chip) {
+        if (panelRow != null) {
+            proj.add(panelRow);                       // the model's own panel timing replaces the chip read over the apps
+        } else if (chip) {
             String rate = w.get(SignalText.HZ, SignalFormat.rate(v.chipRateCenti, dec));
             String size = v.chipWidth > 0 && v.chipHeight > 0 ? SignalFormat.size(v.chipWidth, v.chipHeight) : null;
             proj.add(row(w, SignalText.R_CHIP, size == null ? rate : SignalFormat.mode(size, rate), null, RowTone.PLAIN));

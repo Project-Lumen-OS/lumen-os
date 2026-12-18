@@ -39,7 +39,7 @@ public final class UpdaterActivity extends Activity {
     private LinearLayout left, right;
     private String renderedKey = "";
     private Ui.ProgressLine progress;
-    private View betaRow, statsRow, wantFocus;
+    private View betaRow, wantFocus;
     private TextView progressText, etaText, figure;
     private LinearLayout root;
     private ThemeFade theme;
@@ -202,8 +202,13 @@ public final class UpdaterActivity extends Activity {
         });
     }
 
-    /** "Download and install" / "Install now": preflight first, then the one-time consent. */
+    /**
+     * "Download and install" / "Install now": the user's word for the package this screen shows (its version, notes and
+     * sha256; UpdateService installs nothing else, Newest.confirmed), preflight first, then the one-time consent.
+     */
     private void install() {
+        UpdateManifest.Pkg shown = pkg();
+        Store.get(this).setConfirmedSha(shown != null ? shown.sha256 : "");
         bg(() -> {
             Store st = Store.get(this);
             UpdateState before = st.state();
@@ -313,7 +318,7 @@ public final class UpdaterActivity extends Activity {
         Store st = Store.get(this);
         UpdateState s = st.state();
         String key = screen + "|" + s + "|" + Shown.preparing(s, st.installQueued()) + "|" + st.errorRes() + "|"
-                + st.errorArg() + "|" + st.lastResult() + "|" + st.autoMode() + "|" + Ota.betaOn() + "|" + st.statsOn()
+                + st.errorArg() + "|" + st.lastResult() + "|" + st.autoMode() + "|" + Ota.betaOn()
                 + "|" + working + "|" + nextFailed + "|" + Locale.getDefault();
         if (key.equals(renderedKey)) {
             updateDynamic(st);
@@ -322,7 +327,6 @@ public final class UpdaterActivity extends Activity {
         renderedKey = key;
         // a toggle keeps the focus on its row, also when the next rebuild comes before the posted requestFocus
         boolean betaFocus = betaRow != null && (betaRow.hasFocus() || wantFocus == betaRow);
-        boolean statsFocus = statsRow != null && (statsRow.hasFocus() || wantFocus == statsRow);
         left.removeAllViews();
         progress = null;
         progressText = null;
@@ -337,7 +341,6 @@ public final class UpdaterActivity extends Activity {
         renderSide(st);
         updateDynamic(st);
         if (betaFocus && betaRow != null) focus = betaRow;
-        if (statsFocus && statsRow != null) focus = statsRow;
         View f = wantFocus = focus;
         if (f != null) f.post(() -> {
             f.requestFocus();
@@ -454,6 +457,8 @@ public final class UpdaterActivity extends Activity {
                             && DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())) {
                         body(getString(R.string.avail_full_after_delta), Ui.DIM);
                     }
+                    // the file's sha256 before the button (2026-12-15: version, what is new and the hash first)
+                    body(getString(R.string.avail_sha256, p.sha256), Ui.DIM);
                 }
                 if (s == UpdateState.PAUSED) {
                     addProgress(true);
@@ -767,11 +772,14 @@ public final class UpdaterActivity extends Activity {
     private void renderSide(Store st) {
         right.removeAllViews();
         LinearLayout set = Ui.card(this);
-        int[] autoNames = {R.string.auto_off, R.string.auto_notify, R.string.auto_download};
-        int mode = Math.max(0, Math.min(2, st.autoMode()));
+        // Notify only, Download automatically, Install automatically (2026-12-16); Off only as an old saved choice
+        int[] autoNames = {R.string.auto_off, R.string.auto_notify, R.string.auto_download, R.string.auto_install};
+        int mode = AutoMode.shown(st.autoMode());
         set.addView(Ui.row(this, getString(R.string.row_auto), getString(autoNames[mode]), v -> {
-            st.setAutoMode((st.autoMode() + 1) % 3);
-            if (st.autoMode() != Store.AUTO_OFF) CheckJob.schedule(this);
+            st.setAutoMode(AutoMode.next(st.autoMode()));
+            if (AutoMode.checks(st.autoMode())) CheckJob.schedule(this);
+            if (AutoMode.installsAlone(st.autoMode(), Ota.T.install.installsAfterRestart)) IdleInstall.schedule(this);
+            else IdleInstall.cancel(this);
         }, true), Ui.match());
         // only an edition with a beta channel shows the switch, only while it is on or a beta is published, and
         // not while an update is under way
@@ -782,21 +790,14 @@ public final class UpdaterActivity extends Activity {
                     getString(Ota.betaOn() ? R.string.beta_on : R.string.beta_off), v -> toggleBeta());
             set.addView(betaRow, Ui.match());
         }
-        // stacked: the long title would push the value out of the row; no row without a statistics server. Not shown
-        // (2026-11-05): the only statistics switch is in the projector settings, Diagnostics
-        if (Stats.configured() && Stats.SWITCH_IN_UPDATER) {
-            statsRow = Ui.row(this, getString(R.string.row_stats),
-                    getString(st.statsOn() ? R.string.beta_on : R.string.beta_off), v -> st.setStatsOn(!st.statsOn()), true);
-            set.addView(statsRow, Ui.match());
-        } else {
-            statsRow = null;
-        }
         set.addView(Ui.row(this, getString(R.string.row_usb), "", v -> checkUsb()), Ui.match());
         int p = Ui.px(this, Space.PAGE_PAD_H_UPDATER_SIDE);
         boolean stats = Stats.configured();
-        int[] hints = beta ? (stats ? new int[] {R.string.auto_hint, R.string.beta_hint, R.string.stats_hint}
-                        : new int[] {R.string.auto_hint, R.string.beta_hint})
-                : (stats ? new int[] {R.string.auto_hint, R.string.stats_hint} : new int[] {R.string.auto_hint});
+        int autoHint = AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart) ? R.string.auto_hint_install
+                : R.string.auto_hint;
+        int[] hints = beta ? (stats ? new int[] {autoHint, R.string.beta_hint, R.string.stats_hint}
+                        : new int[] {autoHint, R.string.beta_hint})
+                : (stats ? new int[] {autoHint, R.string.stats_hint} : new int[] {autoHint});
         for (int i = 0; i < hints.length; i++) {
             TextView hint = Ui.text(this, getString(hints[i]), Ui.HINT, Ui.QUIET);
             hint.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_SIDE), p, Ui.px(this, i == hints.length - 1 ? Space.ROW_PAD_V : Space.ROW_PAD_V_UPDATER_SIDE));

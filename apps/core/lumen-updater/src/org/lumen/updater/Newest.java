@@ -304,6 +304,18 @@ final class Newest {
     }
 
     /**
+     * The user's word binds an install to the package he saw (2026-12-15, promised on AVS: an update installs only
+     * after the user confirmed it with its version, what is new and its sha256 in front of him). The install goes on only
+     * while the newest downloaded package is that one; a newer build the last check found (beforeInstall), or the full
+     * package after a failed delta, waits downloaded for a new confirmation on the update screen.
+     * @param confirmedSha the sha256 of the package the update screen showed when the user pressed Install
+     * @param offerSha     the sha256 of the package about to be installed
+     */
+    static boolean confirmed(String confirmedSha, String offerSha) {
+        return confirmedSha != null && !confirmedSha.isEmpty() && confirmedSha.equalsIgnoreCase(offerSha);
+    }
+
+    /**
      * When a running download checks the manifests again: as it starts (a resumed or long waiting download may be of
      * an old build), every EVERY_MS and once the network is back after a gap.
      */

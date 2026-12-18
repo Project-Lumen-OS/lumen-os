@@ -22,7 +22,11 @@ public final class ReportBoot extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent i) {
-        if (i == null || !ReportConfig.enabled()) return;
+        if (i == null) return;
+        // Import this app's old opt-out at every boot, also when reports are off: the shared switch stays off
+        // until every installed app has done it.
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) org.lumen.privacy.StatisticsConsent.on(c);
+        if (!ReportConfig.enabled()) return;
         if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) {
             AliveWatch.start(c);
             listen(c);

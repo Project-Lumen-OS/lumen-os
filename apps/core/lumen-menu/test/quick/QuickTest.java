@@ -587,6 +587,61 @@ public final class QuickTest {
         ok("add-on: removed from the stored menu on uninstall", !cleaned.has(key) && cleaned.items.size() == d.items.size() - 1);
         ok("add-on: the stored menu round-trips without it", !QuickLayoutJson.parse(QuickLayoutJson.write(cleaned)).has(key));
         ok("add-on: another module's items stay", stored.without("org.lumen.module.other/") == stored);
+
+        // the Lumen Store's "To the quick menu" (lumen-menu MenuRequest.PIN_QUICK): the row joins the menu the user sees
+        // as the pencil adds it, the menu to store keeps his own; a row there already, or gone, stores nothing
+        QuickPin.Out fresh = QuickPin.add(with, d, null, key);
+        if (fresh.result == EditResult.DONE) {
+            ok("pin: the default menu takes the row and is stored with it, every default item kept", fresh.store != null
+                    && fresh.store.has(key) && QuickLayoutJson.reconcile(fresh.store, with, d).has(key)
+                    && fresh.store.items.size() == d.items.size() + 1 && fresh.store.items.containsAll(d.items));
+        } else {
+            ok("pin: a full default card stores nothing (" + fresh.result + ")", fresh.result == EditResult.FULL && fresh.store == null);
+        }
+        QuickPin.Out mine = QuickPin.add(with, d, cleaned, key);
+        ok("pin: his own menu takes the row in the free place, his items kept", mine.result == EditResult.DONE
+                && mine.store.has(key) && mine.store.items.containsAll(cleaned.items)
+                && QuickLayoutJson.parse(QuickLayoutJson.write(mine.store)).has(key));
+        QuickPin.Out again = QuickPin.add(with, d, stored, key);
+        ok("pin: a row already on the menu stores nothing", again.result == EditResult.SAME && again.store == null);
+        QuickPin.Out gone = QuickPin.add(without, d, null, key);
+        ok("pin: a row the catalogue lacks (no quick place, module gone) stores nothing",
+                gone.result == EditResult.UNKNOWN && gone.store == null);
+        beside(spec);
+    }
+
+    /**
+     * Add-ons with places (ModuleRows places, 2026-12-15): listed right after the first anchor this catalogue has,
+     * under its group, several beside one anchor in key order whatever order they come in; an anchor the model lacks
+     * falls to the next one, none at all: after the model's own as before; never beside another add-on.
+     */
+    static void beside(MenuSpec spec) {
+        String dbl = spec.profile.has(FeatureId.PICTURE_DYNAMIC_BLACK) ? "picture.dynamic_black" : null;
+        String anchor = null;
+        QuickCatalog bare = QuickCatalog.of(spec, ALL, ALL);
+        for (String a : new String[] {dbl, "picture.dynamic_contrast", "picture.gamma", "picture.mode"}) {
+            if (a != null && bare.has(a)) { anchor = a; break; }
+        }
+        if (anchor == null) { ok("beside: no picture row in this catalogue to stand beside", true); return; }
+        List<String> anchors = java.util.Arrays.asList("picture.no_such_row", anchor);
+        QuickItem b = QuickItem.addOn("org.lumen.module.blackframe/black_frame", ItemKind.TOGGLE, MenuSpec.GENERAL, anchors);
+        QuickItem d = QuickItem.addOn("org.lumen.module.dynamiclight/dynamic_light", ItemKind.CHOICE, MenuSpec.GENERAL, anchors);
+        QuickItem plain = QuickItem.addOn("org.lumen.module.a/x", ItemKind.TOGGLE, MenuSpec.PICTURE);
+        QuickItem lost = QuickItem.addOn("org.lumen.module.c/y", ItemKind.TOGGLE, MenuSpec.PICTURE,
+                java.util.Arrays.asList("picture.no_such_row", "org.lumen.module.blackframe/black_frame"));
+        for (List<QuickItem> in : java.util.Arrays.asList(java.util.Arrays.asList(d, plain, b, lost), java.util.Arrays.asList(lost, b, d, plain))) {
+            QuickCatalog c = QuickCatalog.of(spec, ALL, ALL, in);
+            List<String> ids = c.ids();
+            int at = ids.indexOf(anchor);
+            ok("beside " + anchor + ": right after it, in key order", at >= 0
+                    && ids.subList(at + 1, at + 3).equals(java.util.Arrays.asList(b.id, d.id)));
+            ok("beside: under the anchor's group, whatever the module said", c.get(b.id).group.equals(bare.get(anchor).group)
+                    && c.get(d.id).group.equals(bare.get(anchor).group));
+            ok("beside: an add-on without places after the model's own, under its page", ids.indexOf(plain.id) > ids.indexOf(d.id)
+                    && MenuSpec.PICTURE.equals(c.get(plain.id).group));
+            ok("beside: never beside another add-on (an anchor the model lacks falls to the end)",
+                    ids.indexOf(lost.id) > ids.indexOf(d.id) && ids.size() == bare.ids().size() + 4);
+        }
     }
 
     static void catalogue(MenuSpec z9x, MenuSpec x50) {

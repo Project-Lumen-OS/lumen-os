@@ -14,11 +14,13 @@ import org.lumen.hdmi.HdmiRelink;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen Core's hdmi_audio on a family whose image ships the EDID bridge (lumen_edid.rc / lumen_edid.sh of the vendor layer):
- * the capability (lumen-core HdmiAudioCap, the rules and the safety) over this projector's eARC link (EarcLink), the
- * bridge (EdidBridge) and the relink (HdmiRelink: the input on screen reads its EDID again). A watcher every
- * {@value #WATCH_MS} ms tells the capability when eARC goes (the copies go at once) and which input is on screen once it
- * stayed there {@value #SETTLE_MS} ms (a due reload). At install, binds an earlier run of the app left are taken away.
+ * Lumen Core's hdmi_audio and hdmi_dv on a family whose image ships the EDID bridge (lumen_edid.rc / lumen_edid.sh of
+ * the vendor layer): the capabilities (lumen-core HdmiAudioCap, the one owner of the EDID copy set with its PCM and
+ * Dolby Vision layers, the rules and the safety) over this projector's eARC link (EarcLink), the bridge (EdidBridge)
+ * and the relink (HdmiRelink: the input on screen reads its EDID again). A watcher every
+ * {@value #WATCH_MS} ms tells the capability when eARC goes (the PCM copies go at once) and which input is on screen
+ * once it stayed there {@value #SETTLE_MS} ms (a due reload). At install, binds an earlier run of the app left are taken
+ * away, then the stock files are read once (which inputs carry Dolby Vision).
  * Today: the MT9681 families (X50 Ultra, Ultra Max, TITAN, RS30, MIRA, AURA: X50 App).
  */
 public final class EarcPcm {
@@ -27,6 +29,11 @@ public final class EarcPcm {
     private static HdmiAudioCap sCap;
 
     private EarcPcm() {}
+
+    /** The EDID copy set's owner once installed (dv_black's EDID floor, DvBlackFamily), null before. */
+    public static synchronized HdmiAudioCap cap() {
+        return sCap;
+    }
 
     /** App.onCreate: {@code route} = the family's sound path for received PCM (Core's limits "route"). */
     public static synchronized void install(String route) {
@@ -56,9 +63,13 @@ public final class EarcPcm {
         }, h::post);
         sCap = cap;
         org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_HDMI_AUDIO, cap);
+        // Dolby Vision off per input (Core API 10): the second layer of the same copy set, no verb where no input's
+        // stock files carry the Dolby block (the read below tells it)
+        org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_HDMI_DV, cap.dolby());
         h.post(() -> {
             try {
                 if (EdidBridge.unbind()) cap.leftover(1, 2, 3, 4);
+                cap.learn();
             } catch (Throwable x) {
                 Log.w(TAG, "leftover binds: " + x);
             }

@@ -14,6 +14,7 @@ import android.view.KeyEvent;
 
 import org.lumen.menu.GearPress;
 import org.lumen.menu.KeyTools;
+import org.lumen.menu.MenuRequest;
 import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
@@ -24,7 +25,9 @@ import org.lumen.projector.ui.OverlayHost;
  * may deliver to non-exported receivers). Every DOWN, every repeated DOWN (from 400 ms, every 50 ms)
  * and the UP arrive separately; an UP may carry FLAG_CANCELED (remote disconnected while held).
  * Runs on the main thread: cheap work only, never a HAL call here (HalController/MotorController
- * post to their own threads).
+ * post to their own threads). What differs per HAL family is its Family: the power key (PowerUi on the gmpf
+ * families, PowerKey's Android sleep on the Play 6), the focus motor and its refusal notice, the install guard,
+ * the shortcut key (the Play 6 ambient speaker), the gear long press and the screensaver switch.
  *
  * Setup gate: while the first-run setup is not complete (Secure user_setup_complete and
  * tv_user_setup_complete both 1), keys that would open an app or a screensaver over SetupWraith
@@ -38,14 +41,20 @@ import org.lumen.projector.ui.OverlayHost;
  * ignored except the motor-stop path. A first DOWN of any key except Ambient ends a running
  * screensaver first (Ui.wakeFromDream), because global keys never reach the dream window.
  *
+ * Lumen OS installer (2026-11-11): while its final install writes (sys.InstallGuard), every global key is ignored
+ * right after the motor stop, also the power key; only a raised eye-protection mask still takes the gear.
+ *
  * v6.1 (v6.1 design):
- *  - Gear (KEYCODE_SETTINGS): UP without a long press -> QuickPanel.toggle (also during setup: the
- *    panel only changes projector settings); held (first repeated DOWN, ~400 ms+) -> the game menu while
+ *  - Gear (KEYCODE_SETTINGS, and the stock gear KEYCODE_MOVE_HOME of any input device as stock's key table does,
+ *    GearEvent): UP without a long press -> QuickPanel.gearShort: the quick menu or Picture settings,
+ *    as the user picked (General, Short press of the settings button; also during setup: the panel only changes
+ *    projector settings); held (first repeated DOWN, ~400 ms+) -> the game menu while
  *    game mode runs on HDMI (panel.GameMenu, 2026-11-11), else close panels and open Android TV Settings
  *    (after setup only, like LineageParts KeyHandler did).
  *    Never acts on a key that began while the screen was off (EXTRA_BEGAN_FROM_NON_INTERACTIVE).
  *  - Source (KEYCODE_TV_INPUT): first DOWN -> lumen-source SourceKey (after setup), as stock.
- *  - KEYSTONE/LENS (KEYCODE_TV_NETWORK): UP -> QuickPanel.show(projection section).
+ *  - KEYSTONE/LENS (KEYCODE_TV_NETWORK): UP -> QuickPanel.show(projection section) as a remote key's place
+ *    (MenuRequest.key: BACK on that page closes the menu at once, as stock).
  *
  * Lumen OS 1.0 (Google Assistant removed): the mic key (KEYCODE_SEARCH) opens Lumen Home
  * search. DOWN (after setup, display on): VOICE_SEARCH with held=true (push-to-talk); UP: MIC_UP.
@@ -53,7 +62,7 @@ import org.lumen.projector.ui.OverlayHost;
  * would be lost); in lamp standby PowerUi does the same.
  */
 public final class KeyReceiver extends BroadcastReceiver {
-    private static final String TAG = "Z9xKeys";
+    private static final String TAG = Family.TAG_PREFIX + "Keys";
     /** GlobalKeyIntent's extra (Lineage services/.../policy/GlobalKeyIntent.java:29-30, literal key). */
     private static final String EXTRA_BEGAN_FROM_NON_INTERACTIVE = "EXTRA_BEGAN_FROM_NON_INTERACTIVE";
 
@@ -83,13 +92,31 @@ public final class KeyReceiver extends BroadcastReceiver {
         final boolean upOk = up && !ev.isCanceled();
         final int code = ev.getKeyCode();
 
+        // the remote's low battery report (lumen-remote LowBattery), not a key: dropped before every other rule, as
+        // the stock window manager consumes it (no motor stop, no fade abort, no screensaver wake, no Remote buttons key)
+        int battery = org.lumen.remote.keys.LowBattery.take(code == KeyEvent.KEYCODE_TV_DATA_SERVICE, up,
+                SystemClock.uptimeMillis());
+        if (battery != org.lumen.remote.keys.LowBattery.NOT_IT) {
+            if (battery == org.lumen.remote.keys.LowBattery.NOTICE) Log.i(TAG, "remote low battery report: dropped (as stock)");
+            return;
+        }
+
         if (firstDown && code != Z9xKeys.FOCUS_STEP_LEFT && code != Z9xKeys.FOCUS_STEP_RIGHT) {
-            HalController.get(ctx).motor().stop();                   // posts; sends 2 only if moving
+            Family.motorStop(ctx);                                   // posts; sends 2 only if moving
+        }
+
+        // Lumen OS installer, final install (2026-11-11, sys.InstallGuard): its screen is locked by the system, but
+        // global keys skip it, so every one is ignored here until the install ends: no panel, game menu, source
+        // chooser, assistant, screensaver, app or power action opens over the progress or stops it. Only a raised
+        // eye-protection mask still gives the picture back (gear); it never leaves the installer.
+        if (Family.installing()) {
+            if (!Family.eyeKey(ev) && firstDown) Log.i(TAG, "installing Lumen OS: key " + code + " ignored");
+            return;
         }
 
         // the stock "Turn off screen" (lamp.off, org.lumen.menu.LampOff): while the light is off the power key gives it
         // back and does nothing else (no sleep, no power menu), the focus keys are eaten, any other key goes on
-        if (org.lumen.projector.power.LampOffHal.get(ctx).eats(Z9xKeys.lampOffKey(code), down, ev.getRepeatCount(),
+        if (Family.lampOff(ctx).eats(Z9xKeys.lampOffKey(code), down, ev.getRepeatCount(),
                 ev.getDownTime())) return;
 
         // ===== v6.2 module "power" BEGIN =====
@@ -97,14 +124,16 @@ public final class KeyReceiver extends BroadcastReceiver {
         // sleep) / long press (power menu); handled before the AK gate and before wakeFromDream (a
         // short press sleeps also during AK or a screensaver). For any other key's first DOWN it
         // aborts a running sleep-timer fade and lifts a wake curtain; the key then goes on as usual.
-        if (org.lumen.projector.power.PowerUi.onGlobalKey(ctx, intent, ev)) return;
+        // Z9X HB beta6: the power menu opening while deep sleep is blocked says why (StrNotice, no vendor call)
+        Family.strNoticeKey(ctx, ev);
+        if (Family.powerKey(ctx, intent, ev)) return;
         // ===== v6.2 module "power" END =====
 
         // ===== v6.2b module "eye" =====
         // While the eye-protection mask is up (focusEvent 500 / 503) the gear key gives the picture
         // back (held: also turns eye protection off) and every other global key is eaten, so no
         // panel, app or screensaver opens behind the mask. The power key above still works.
-        if (org.lumen.projector.eye.EyeGuard.onGlobalKey(ev)) return;
+        if (Family.eyeKey(ev)) return;
 
         // While the auto keystone overlay is up (our AK or one the vendor started itself: power-on
         // AK, curtain / obstacle trigger) every key is ignored except the motor-stop path above and
@@ -112,7 +141,7 @@ public final class KeyReceiver extends BroadcastReceiver {
         // or 307(44) would interrupt it, and no panel / card may be photographed with the pattern.
         if (org.lumen.projector.ak.AkOverlay.isActive()) {
             if (up && (code == Z9xKeys.FOCUS_STEP_LEFT || code == Z9xKeys.FOCUS_STEP_RIGHT)) {
-                HalController.get(ctx).motor().stop();
+                Family.motorStop(ctx);
             }
             if (firstDown) Log.i(TAG, "AK overlay active: key " + code + " ignored");
             return;
@@ -132,29 +161,31 @@ public final class KeyReceiver extends BroadcastReceiver {
             return;
         }
         if (code == Z9xKeys.AUTOFOCUS) {
-            if (upOk) HalController.get(ctx).requestAutofocus();     // 1 s debounce inside
+            if (upOk) Family.requestAutofocus(ctx);                  // 1 s debounce inside
             return;
         }
         if (code == Z9xKeys.MANUAL_FOCUS) {
-            if (firstDown) ManualFocusActivity.open(ctx);
+            if (firstDown) Family.openManualFocus(ctx);
             return;
         }
         if (code == Z9xKeys.FOCUS_STEP_LEFT || code == Z9xKeys.FOCUS_STEP_RIGHT) {
-            MotorController motor = HalController.get(ctx).motor();
             if (up) {                                                // ANY UP, also canceled -> stop
-                motor.stop();
+                Family.motorStop(ctx);
                 return;
             }
             if (!down || !fromXgimi(ev)) return;
-            if (!HalController.featureEnabled()) {
-                if (firstDown) Ui.featureOffNotice(ctx);
-                return;
-            }
-            if (firstDown) motor.start(code == Z9xKeys.FOCUS_STEP_LEFT ? 1 : 0);   // stock LEFT 1, RIGHT 0
-            else motor.feed();                                       // repeats feed the 700 ms watchdog
+            if (Family.focusStepRefused(ctx, firstDown)) return;     // feature off / start gate closed: its notice
+            // stock LEFT 1, RIGHT 0; the first press starts the move, repeats feed the 700 ms watchdog
+            Family.focusStep(ctx, code == Z9xKeys.FOCUS_STEP_LEFT ? 1 : 0, firstDown);
             return;
         }
         if (code == Z9xKeys.AMBIENT) {
+            // the family's own use of the remote's shortcut key sent as the Ambient code (Play 6: scancode 184, the
+            // ambient speaker, then the next colour)
+            if (Family.isShortcutKey(ev)) {
+                if (upOk && setupDone(ctx, "shortcut")) Family.shortcutKey(ctx);
+                return;
+            }
             if (upOk && setupDone(ctx, "ambient")) startAmbient(ctx);
             return;
         }
@@ -172,7 +203,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             return;
         }
         if (code == Z9xKeys.PROJECTOR_PANEL) {
-            if (upOk) QuickPanel.show(ctx, QuickPanel.SECTION_PROJECTION);
+            if (upOk) QuickPanel.show(ctx, MenuRequest.key(QuickPanel.SECTION_PROJECTION));
             return;
         }
         for (int i = 0; i < Z9xKeys.APP_SLOTS.length; i++) {
@@ -185,7 +216,8 @@ public final class KeyReceiver extends BroadcastReceiver {
 
     /**
      * Gear (org.lumen.menu.GearPress): DOWN(repeat 0) arms; the first repeated DOWN of the same press = long press;
-     * UP without a long press = short press (quick panel). A canceled UP does nothing. While a Lumen tool is on screen
+     * UP without a long press = short press (QuickPanel.gearShort: the quick menu or Picture settings, the user's
+     * choice). A canceled UP does nothing. While a Lumen tool is on screen
      * (manual focus, the fine corner adjustment, the zoom card: org.lumen.menu.KeyTools) both presses are its menu key.
      */
     private static void handleGear(Context ctx, Intent intent, KeyEvent ev) {
@@ -196,7 +228,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             return;
         }
         if (action == KeyEvent.ACTION_UP && GEAR.up(ev.getDownTime(), ev.isCanceled()) && !KeyTools.menuKey(false)) {
-            QuickPanel.toggle(ctx);                                  // no tool on screen took the menu key
+            QuickPanel.gearShort(ctx);                               // no tool on screen took the menu key
         }
     }
 
@@ -207,7 +239,7 @@ public final class KeyReceiver extends BroadcastReceiver {
      */
     private static void gearLong(Context ctx) {
         if (KeyTools.menuKey(true)) return;                          // a tool on screen took the menu key
-        org.lumen.projector.panel.GameMenu.onGearLong(ctx, () -> {
+        Family.gearLong(ctx, () -> {
             OverlayHost.get(ctx).dismissAll(false);
             if (setupDone(ctx, "gear long press")) openTvSettings(ctx);
         });
@@ -260,7 +292,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             if (asleep || intent.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false)) {
                 if (asleep) {
                     try {
-                        pm.wakeUp(SystemClock.uptimeMillis(), PowerManager.WAKE_REASON_WAKE_KEY, "z9x:mic");
+                        pm.wakeUp(SystemClock.uptimeMillis(), PowerManager.WAKE_REASON_WAKE_KEY, Family.THREAD_PREFIX + ":mic");
                     } catch (Throwable t) {
                         Log.w(TAG, "wakeUp: " + t);
                     }
@@ -292,7 +324,7 @@ public final class KeyReceiver extends BroadcastReceiver {
     static void startAmbient(Context ctx) {
         // v6.5: the user's switch (IdleOwner); Android's screensaver_enabled stays 1 and "off" makes
         // the blank standby dream active, which must not start from this key
-        if (!org.lumen.projector.dream.DreamSettings.isEnabled(ctx)) {
+        if (!Family.dreamEnabled(ctx)) {
             Log.i(TAG, "screensaver disabled: ambient key ignored");
             return;
         }

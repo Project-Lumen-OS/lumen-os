@@ -63,8 +63,8 @@
     <string name="store_note_installed">安装后这一行立即出现。删除模块会同时移除这一行和模块的设置。</string>
     <string name="store_note_available">安装后这一行会出现在此页面。删除模块会同时移除这一行和模块的设置。</string>
     <string name="store_next_row">这一行会出现在“%1$s”页面并立即生效。</string>
-    <string name="store_next_updates">Store 会在每日检查时自动安装新版本。</string>
-    <string name="store_next_remove">你可以随时删除该模块。</string>
+    <string name="store_next_updates">新版本在更新中等待，只有在你确认后才会安装。</string>
+    <string name="store_next_remove">你可以随时在这里删除。</string>
     <string name="store_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="store_step_download">下载</string>
     <string name="store_step_downloaded">已下载 %1$s</string>

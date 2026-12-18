@@ -1,0 +1,15 @@
+# The Lumen kernel hub lumen_port.ko per kernel profile of vendors/xgimi/image/kprofiles.tsv: how each prebuilt is
+# built (build.sh). TAB-separated:
+#   profile  arch  container  clang  tree  stock  release  shim_skip  bindings
+# container: the build host's docker image (lineage = the LineageOS build image, lumen-kmod:clang11 = the 4.19 recipe);
+# clang: the folder of the LineageOS 21 prebuilts clang (lineage21/prebuilts/clang/host/linux-x86), '-' = the image's;
+# tree: the kernel tree in the build work folder KW (ACK of the stock sublevel with the shim of the stock config, or
+# kernel.org 4.19.116 + the stock kheaders for 4.19); stock: the stock build in KW/prof/ whose IKCONFIG (config) and
+# exported symbol CRCs (Module.symvers) the build uses (every build of a profile has the same CRCs, module_layout and
+# struct module: the gate record proves it per build); release: the vermagic release (only the part after it is
+# compared under MODVERSIONS); shim_skip: stock options the shim must not select; bindings: the binding objects of
+# this folder built into the hub (LP_BINDINGS of the Kbuild), '-' none (lp_bind_none.c: kernel imports only).
+k192	arm64	lineage	clang-r487747c	ack192	5.15.192-android14-11-gc245c06d4331-dirty_d59cf38b	5.15.192-android14-11-gc245c06d4331-dirty	-	bind_mt9681.o bind_mt9681_pq.o
+k167	arm64	lineage	clang-r487747c	ack167	5.15.167-android14-11-g6af14f615a75-dirty_8dd223ee	5.15.167-android14-11-g6af14f615a75-dirty	-	-
+k189	arm	lineage	clang-r450784e	ack189	5.15.189-android13-8-g3ee37286e47d-dirty_c558722d	5.15.189-android13-8-g3ee37286e47d-dirty	SET_FS	-
+k419	arm	lumen-kmod:clang11	-	p6tree/linux-4.19.116	4.19.116+_7ea0deac	4.19.116+	-	-

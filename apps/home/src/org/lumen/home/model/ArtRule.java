@@ -2,7 +2,7 @@
 package org.lumen.home.model;
 
 /**
- * Which art the Витрина shows for a card (Home A, the art rule the owner approved on 2026-11-18). Pure.
+ * Which art the Витрина shows for a card (Home A, the art rule approved on 2026-11-18). Pure.
  *
  * <p>Candidates come in the card's own order: the art its app publishes first (Lumen Play: the show's TMDB backdrop),
  * then its other art (the TMDB episode still, else Lumen Play's 640x360 frame grab). Sizes are the art's real pixels.

@@ -7,6 +7,9 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.privacy.NoContact;
+import org.lumen.privacy.StatisticsConsent;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +44,8 @@ final class AutoReports {
         int boot = bootCount(c);
         // taken on every scan, also while not allowed: turning the switch on later never sends it
         Incident stop = AliveWatch.takeStop(c);
-        boolean allowed = AutoPolicy.allowed(ReportConfig.enabled(), ReportPrefs.autoOn(c), ReportPrefs.setupDone(c));
+        boolean allowed = AutoPolicy.allowed(ReportConfig.enabled(), StatisticsConsent.on(c), ReportPrefs.setupDone(c),
+                NoContact.on(c));
         List<Incident> found = AutoPolicy.dropBoxScan(allowed, since, now) ? find(c, since, now, boot) : new ArrayList<>();
         if (AutoPolicy.withStop(allowed, stop)) found.add(stop);
         // also while not allowed: turning the switch on later never sends what happened before

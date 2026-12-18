@@ -18,7 +18,7 @@ Checks (every failure is listed, exit 1 if any):
             effective ro.adb.secure=1 and persist.sys.usb.config without adb (USB debugging off after a
             wipe, RSA prompt when the user turns it on); no pm.boot.disable_package_cache;
             with --base: ro.build.fingerprint / ro.product.* / ro.build.version.* identical to the base
-  updater   system/app/Z9xUpdater/Z9xUpdater.apk present, signed with the release platform key,
+  updater   system/app/LumenUpdater/LumenUpdater.apk present, signed with the release platform key,
             sysconfig initial-package-state org.lumen.updater stopped="false"
   ota       (unless --no-ota-plumbing) the OTA init files of release/ota/image are in the tar, byte-identical
   uires     (1.0.1) lumen_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
@@ -145,7 +145,7 @@ DROPPED_USE = re.compile(r"/system/etc/xgimi/(libstagefright_foundation(64)?\.so
 # in init's load order (system, system_ext, [vendor, odm], product): a later file wins, as on the device
 PROP_FILES = ["system/build.prop", "system/system_ext/etc/build.prop", "system/product/etc/build.prop"]
 SYSCONFIG = "system/etc/sysconfig/z9x.xml"
-UPDATER = "system/app/Z9xUpdater/Z9xUpdater.apk"
+UPDATER = "system/app/LumenUpdater/LumenUpdater.apk"
 # release/ota/image/<file> -> image path (release/ota/image/README.md)
 OTA_FILES = {
     "lumen_ota_v1.rc": "system/etc/init/lumen_ota_v1.rc",
@@ -662,7 +662,7 @@ def main():
         errs += check_gapps_addon(sha, data, meta)
     else:
         for n, what in sorted(found.items()):
-            notes.append(f"private image carries MTK {what} at {n} (owner's own image only; never publish)")
+            notes.append(f"private image carries MTK {what} at {n} (our own image only; never publish)")
         for n in sha:
             if re.match(NEVER_PUBLIC[0], n):
                 notes.append(f"{n}: never loaded (PLAN X6); drop it from the image")

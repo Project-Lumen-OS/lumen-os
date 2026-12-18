@@ -67,6 +67,7 @@
     <string name="lumen_color_range">نطاق الألوان</string>
     <string name="lumen_color_space">مساحة الألوان</string>
     <string name="lumen_color_temp_1">درجة الحرارة 1</string>
+    <string name="lumen_color_temp_2">درجة الحرارة 2</string>
     <string name="lumen_color_temperature">درجة حرارة اللون</string>
     <string name="lumen_compatible_hdmi_1_4">متوافق (HDMI 1.4)</string>
     <string name="lumen_connect">اتصال</string>

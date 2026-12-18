@@ -40,6 +40,28 @@ public final class Settings {
         }
     }
 
+    public static final class Global {
+        public static final Map<String, Float> FLOATS = new HashMap<>();
+        public static boolean FAIL;
+        /** a provider that takes writes but answers false */
+        public static boolean REFUSE;
+
+        private Global() { }
+
+        public static float getFloat(ContentResolver cr, String key, float def) {
+            if (FAIL) throw new SecurityException("refused");
+            Float v = FLOATS.get(key);
+            return v == null ? def : v;
+        }
+
+        public static boolean putFloat(ContentResolver cr, String key, float value) {
+            if (FAIL) throw new SecurityException("refused");
+            if (REFUSE) return false;
+            FLOATS.put(key, value);
+            return true;
+        }
+    }
+
     public static final class System {
         public static final String SCREEN_OFF_TIMEOUT = "screen_off_timeout";
         public static final Map<String, Long> VALUES = new HashMap<>();

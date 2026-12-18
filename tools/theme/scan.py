@@ -524,7 +524,7 @@ def theme_api(root):
 # ---------------------------------------------------------------------------------------------------------- steps
 # A numbered scale step names a value, not a use: code outside the theme takes a role (Theme.Text.X, Theme.Space.ROW_GAP,
 # Theme.Radius.CARD, Theme.Alpha.SCRIM) or a variant of one, never a step. One pattern per migrated kind; a kind
-# joins once its call sites take roles (the design notes rule 1). The white / black alpha ladder steps count as alpha.
+# joins once its call sites take roles (DESIGN.md rule 1). The white / black alpha ladder steps count as alpha.
 _Q = r"(?<![\w.])(?:org\.lumen\.ui\.theme\.)?(?:Theme\.)?"
 STEP_KINDS = (
     ("text", re.compile(r"(?<![\w.])(?:Theme\.)?(?:Type\.(?:T|L|TRACK)\d[\d_]*|Weight\.[A-Z][A-Z0-9_]*)\b")),

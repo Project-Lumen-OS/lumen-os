@@ -58,9 +58,10 @@ public final class VendorAudioEventsTest {
                 base.contains("key(has(SET_AUDIO_CALLBACK) ? SET_AUDIO_CALLBACK : SET_AUDIO_LISTENER)"));
         C.ok("HB maps the op", file(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java")
                 .contains(".put(SET_AUDIO_CALLBACK, GmpfCall.SET_AUDIO_CALLBACK)"));
-        for (String z : new String[] {"vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java",
-                "vendors/xgimi/hal-tables/gmpf-hidl-312/hal/app/src/org/lumen/projector/hal/Z9xCodes.java",
-                "vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/Z9xCodes.java"}) {
+        for (String z : new String[] {"vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java",
+                "vendors/xgimi/hal-tables/gmpf-hidl-312/hal/app/src/org/lumen/projector/hal/OpCodes.java",
+                "vendors/xgimi/hal-tables/gmpf-hidl-330/hal/app/src/org/lumen/projector/hal/OpCodes.java",
+                "vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/OpCodes.java"}) {
             C.ok(z + " maps IGmpf 67", file(g, z).contains(".put(SET_AUDIO_LISTENER, HalCodes.GMPF_SET_AUDIO_LISTENER)"));
         }
         C.ok("Z9X code 67 (BpHwGmpf)", file(g, "devices/g0082/hal/codes.tsv")

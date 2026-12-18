@@ -24,7 +24,7 @@ patches:
   patches/uxplay/z9x-0009-httpd-accept-errors-keepalive.patch  sha256 16448a2c4aea2c34a85d731711c63ee4caab71e1814af51c6b59dcc73e037ce4
   patches/uxplay/z9x-0010-audio-resend-wait-bound.patch  sha256 bed2113324562d1609468d8691481e196c101426ad11d1de5f5b7ba143dd2948
   patches/uxplay/z9x-0011-audio-resend-deadline.patch  sha256 7e44ee2430336f31c7c289d46bd5731f95f27225a9d8700abcb81a8c5b6b60e2
-  patches/uxplay/z9x-0101-boringssl-base64.patch  sha256 4d39002288b2abc706474f2163427dc6e3490e337f373cff0cd7807a52825960
+  patches/uxplay/z9x-0101-boringssl-base64.patch  sha256 574807bcb7254d43ce792827b64cefe69e35fdec59dadec1ce75c4c4bcb0de40
 
 downloads (official sources, recorded at download time):
   https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20260929.0

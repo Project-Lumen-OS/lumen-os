@@ -7,7 +7,7 @@ import java.util.function.IntFunction;
 
 /**
  * Home's input chips from the one port state, as the HDMI app reports it (lumen-hdmiports HdmiPort), down to the
- * chip's two lines. Slava's X50 Ultra beta24 on 2026-11-30: an eARC LG soundbar on HDMI 1, the Box R 4K Plus asleep on
+ * chip's two lines. a tester's X50 Ultra beta24 on 2026-11-30: an eARC LG soundbar on HDMI 1, the Box R 4K Plus asleep on
  * HDMI 2, a CEC adapter that only listens on HDMI 3. Home said "Not connected" on HDMI 1 and HDMI 3 while the HDMI page
  * said "Connected": the chip's line worded a port state with the framework's input state words. Only an empty port
  * says "Not connected", and every line is the one wording of HdmiPort (here its text keys).

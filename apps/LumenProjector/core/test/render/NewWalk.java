@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Render walk of the Z9X on the SHARED menu (lumen-menu MenuSpec / MenuProfile / MenuLabels tables + Z9xMenuRules):
+ * Render walk of the Z9X on the SHARED menu (lumen-menu MenuSpec / MenuProfile / MenuLabels tables + HidlMenuRules):
  * every tile, popup, page row, option, value and note text, per locale and scenario, in the format of OldWalk.
  * Mirrors MenuController's build and apply rules (which rows exist, their kind, labels, visibility, enabled).
  * java NewWalk PROFILE MENULABELS_JAVA RES_DIR SCENARIOS PROBES
@@ -66,18 +66,18 @@ public final class NewWalk {
             java.util.EnumSet.of(FeatureId.PROJECTION_MODE, FeatureId.PICTURE_ANTI_RBE_MODE);
 
     static Map<String, Object> env;
-    static Z9xMenuRules.In in;
+    static HidlMenuRules.In in;
     static MenuState st;
 
     static boolean has(FeatureId f) {
         if (!prof.has(f)) return false;
         if (FeatureId.SETTINGS_LAUNCHER == f) return Boolean.TRUE.equals(env.get("launcher"));
-        return Z9xFeatures_FEATURES_contains(f);
+        return HidlFeatures_FEATURES_contains(f);
     }
 
     static java.util.Set<FeatureId> implemented;
 
-    static boolean Z9xFeatures_FEATURES_contains(FeatureId f) { return implemented.contains(f); }
+    static boolean HidlFeatures_FEATURES_contains(FeatureId f) { return implemented.contains(f); }
 
     static boolean switchChoice(FeatureId f) {
         return f.kind == FeatureKind.CHOICE && prof.options(f).equals(Arrays.asList("off", "on"));
@@ -123,7 +123,7 @@ public final class NewWalk {
             for (FeatureId f : present) row(out, f);
             above.addAll(present);
         }
-        if (MenuSpec.GENERAL.equals(sec)) out.add(new WalkLib.Row("text", s(Z9xMenuRules.FOOTER_GENERAL)));
+        if (MenuSpec.GENERAL.equals(sec)) out.add(new WalkLib.Row("text", s(HidlMenuRules.FOOTER_GENERAL)));
         return out;
     }
 
@@ -303,7 +303,7 @@ public final class NewWalk {
         prof = MenuProfile.parse(new String(Files.readAllBytes(new File(a[0]).toPath()), StandardCharsets.UTF_8));
         if (!prof.ok()) throw new IllegalStateException("profile: " + prof.problems());
         spec = MenuSpec.of(prof);
-        implemented = Z9xFeatures_FEATURES();
+        implemented = HidlFeatures_FEATURES();
         parseLabels(new String(Files.readAllBytes(new File(a[1]).toPath()), StandardCharsets.UTF_8));
         res = new WalkLib.Res(new File(a[2]));
         @SuppressWarnings("unchecked") List<Object> scen = (List<Object>) MenuJson.parse(new String(Files.readAllBytes(new File(a[3]).toPath()), StandardCharsets.UTF_8));
@@ -316,7 +316,7 @@ public final class NewWalk {
                 @SuppressWarnings("unchecked") Map<String, Object> e = (Map<String, Object>) sc.get("env");
                 env = e;
                 in = toIn(sc.get("in"));
-                st = Z9xMenuRules.state(in, (name, args) -> res.get(name, args));
+                st = HidlMenuRules.state(in, (name, args) -> res.get(name, args));
                 out.append("### ").append(loc).append(' ').append(sc.get("name")).append('\n');
                 walk(out);
                 for (Object po : probes) {
@@ -325,11 +325,11 @@ public final class NewWalk {
                     FeatureId id = FeatureId.of(f);
                     boolean present = id == null ? spec.hasSection(f) : has(id.parent != null ? id.parent : id);
                     if (!present) continue;
-                    Note n = id != null ? Z9xMenuRules.blocked(id, v, in) : MenuSpec.GAME.equals(f) ? Z9xMenuRules.gamePage(in) : null;
+                    Note n = id != null ? HidlMenuRules.blocked(id, v, in) : MenuSpec.GAME.equals(f) ? HidlMenuRules.gamePage(in) : null;
                     String line;
                     if (n != null) line = noteText(n, f);
                     else {
-                        Confirm c = id == null ? null : Z9xMenuRules.confirm(id, v, in);
+                        Confirm c = id == null ? null : HidlMenuRules.confirm(id, v, in);
                         line = c == null ? "go" : "confirm " + s(c.title) + " | " + s(c.message) + " | " + s(c.ok);
                     }
                     out.append("probe ").append(f).append('=').append(v).append(": ").append(line).append('\n');
@@ -339,7 +339,7 @@ public final class NewWalk {
         System.out.print(out);
     }
 
-    static java.util.Set<FeatureId> Z9xFeatures_FEATURES() { return prof.features(); }
+    static java.util.Set<FeatureId> HidlFeatures_FEATURES() { return prof.features(); }
 
     static void walk(StringBuilder out) {
         out.append("card\n");
@@ -368,13 +368,13 @@ public final class NewWalk {
     /** Scenario values only the 1.0.10 walk reads: the Z9X-only autofocus rows the owner removed (rules 2.31, 2026-11-13). */
     static final java.util.Set<String> DROPPED = new java.util.HashSet<>(Arrays.asList("moveAf", "powerOnAf"));
 
-    static Z9xMenuRules.In toIn(Object o) throws Exception {
+    static HidlMenuRules.In toIn(Object o) throws Exception {
         if (o == null) return null;
         @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-        Z9xMenuRules.In in = new Z9xMenuRules.In();
+        HidlMenuRules.In in = new HidlMenuRules.In();
         for (Map.Entry<String, Object> e : m.entrySet()) {
             if (DROPPED.contains(e.getKey())) continue;
-            Field f = Z9xMenuRules.In.class.getDeclaredField(e.getKey());
+            Field f = HidlMenuRules.In.class.getDeclaredField(e.getKey());
             f.setAccessible(true);
             Object v = e.getValue();
             Class<?> t = f.getType();

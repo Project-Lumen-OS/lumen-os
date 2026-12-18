@@ -25,7 +25,7 @@ public final class StoreViewTest {
     static Access.Offer offer(String id, Access.State st, boolean removable) throws Exception {
         Catalog.Module m = mod(id, "optional");
         Catalog.Build b = st == Access.State.INSTALL || st == Access.State.UPDATE ? m.builds.get(0) : null;
-        return new Access.Offer(m, st, b, removable, false);
+        return new Access.Offer(m, st, b, removable);
     }
 
     static final Map<String, StoreView.Op> NONE = Collections.emptyMap();

@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.hal.ArgSpec;
 import org.lumen.projector.game.GameHdr;
+import org.lumen.projector.game.GamePicture;
 import org.lumen.testkit.Check;
 import org.lumen.x50.projector.GameHal;
 import org.lumen.x50.projector.GameSequences;
@@ -252,55 +253,99 @@ public final class X50GameTest {
         ok("re-send, a game picture getter out of range: 147 not sent, VRR still (" + r + ")",
                 !h.sent("setGamePictureMode") && h.sent("setVRRModeEnable") && r.startsWith("sent vrr |"));
 
-        // the option Allow picture mode in game mode with a pick for the HDR type on screen (core GamePicture): the game
-        // picture is not sent over the user's picture mode; VRR still is
-        PicPrefs pics = new PicPrefs();
-        org.lumen.projector.game.GamePicture.install(pics);
-        org.lumen.menu.GamePictureOption.install(() -> true);
-        try {
-            pics.put(org.lumen.projector.game.GamePicture.pickKey(1), 2);
-            h = new Fake();
-            h.prop = new int[] {0, 1, 0};
-            h.hdrType = 1;
-            h.vrr = 1;
-            h.pic = 2;
-            r = new GameSequences(new Clock()).reassert(h, 1);
-            ok("re-send with the user's picture mode leading: no 147, VRR sent (" + r + ")", !h.sent("setGamePictureMode")
-                    && h.sent("setVRRModeEnable") && r.contains("the user's picture mode leads"));
-            h = new Fake();
-            h.prop = new int[] {0, 1, 0};
-            h.hdrType = 0;                  // SDR: the HDR10 pick does not lead
-            h.vrr = 1;
-            h.pic = 2;
-            r = new GameSequences(new Clock()).reassert(h, 1);
-            ok("re-send with a pick of another HDR type: 147 sent as stock (" + r + ")", h.sent("setGamePictureMode[2, 1]"));
-            // a game picture the user chooses in the game menu: the game pictures lead again
-            h = new Fake();
-            h.prop = new int[] {0, 1, 0};
-            h.hdrType = 1;
-            h.pic = 2;
-            GameSequences g = new GameSequences(new Clock());
-            g.read(h, 1);
-            g.write(h, GameSequences.PIC, 3, 1);
-            ok("the game menu's game picture drops the pick", pics.get(org.lumen.projector.game.GamePicture.pickKey(1))
-                    == org.lumen.projector.game.GamePicture.NONE);
-        } finally {
-            org.lumen.menu.GamePictureOption.install(null);
-            org.lumen.projector.game.GamePicture.install(null);
-        }
+        ownValues();
     }
 
-    /** The app's preferences of core GamePicture on the host. */
-    static final class PicPrefs implements org.lumen.projector.game.GamePicture.Store {
-        final java.util.Map<String, Integer> v = new java.util.HashMap<>();
+    /** The app's store of the user's own values of the game picture on the host (core GamePicture.Store). */
+    static final class Own implements GamePicture.Store {
+        final Map<String, Integer> v = new HashMap<>();
 
-        @Override public int get(String key) { Integer i = v.get(key); return i == null ? org.lumen.projector.game.GamePicture.NONE : i; }
-        @Override public void put(String key, int value) {
-            if (value == org.lumen.projector.game.GamePicture.NONE) v.remove(key);
-            else v.put(key, value);
-        }
+        @Override public int get(String key) { Integer i = v.get(key); return i == null ? GamePicture.NONE : i; }
+        @Override public void put(String key, int value) { if (value == GamePicture.NONE) v.remove(key); else v.put(key, value); }
         @Override public java.util.Set<String> keys() { return new java.util.HashSet<>(v.keySet()); }
     }
+
+    /**
+     * TITAN Noir Max beta25: green gain 18 set in the game picture, Home and back, then Lumen's re-send sent the game
+     * picture style (147) and its table went over the value. With the user's own values kept for the port and signal
+     * kind: the re-send and afterSpeed send VRR only, no 147; a style picked in the game menu gives the lead back; a
+     * reset of the picture mode sends the style now (styleAgain).
+     */
+    static void ownValues() throws Exception {
+        Own own = new Own();
+        GamePicture.installOwn(own);
+        try {
+            Fake h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.hdrType = 1;
+            h.vrr = 1;
+            h.pic = 2;
+            h.pictureMode = 4;
+            GameSequences seq = new GameSequences(new Clock());
+            String r = seq.reassert(h, 1);
+            ok("own values: none kept, the re-send sends 147 and reads no HDR type for it (" + r + ")",
+                    h.sent("setGamePictureMode") && r.startsWith("sent vrr pic") && h.index("getHdrType[]") < 0);
+
+            GamePicture.edited(1, 1, false);                    // green gain written in the game picture, HDR10, HDMI 1
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.hdrType = 1;
+            h.vrr = 1;
+            h.pic = 2;
+            r = seq.reassert(h, 1);
+            ok("own values kept: the re-send sends VRR, no 147 over them (" + r + ")",
+                    !h.sent("setGamePictureMode") && h.sent("setVRRModeEnable")
+                            && r.startsWith("sent vrr (the user's own values of the game picture lead, no pic)"));
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.hdrType = 1;
+            seq.afterSpeed(h, 1);
+            ok("own values kept: afterSpeed sends VRR, no 147", !h.sent("setGamePictureMode") && h.sent("setVRRModeEnable"));
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.hdrType = 0;                                      // SDR: the user wrote nothing there
+            h.pic = 2;
+            r = seq.reassert(h, 1);
+            ok("own values of HDR10 only: an SDR signal gets the style (" + r + ")", h.sent("setGamePictureMode[2, 1]"));
+
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.hdrType = 1;
+            h.pic = 2;
+            seq.read(h, 1);
+            int back = seq.write(h, GameSequences.PIC, 3, 1);
+            ok("a style picked in the game menu is sent and gives the lead back (" + back + ")",
+                    back == 3 && GamePicture.styleMay(1, () -> 1) && own.v.isEmpty());
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.hdrType = 1;
+            h.pic = 3;
+            r = seq.reassert(h, 1);
+            ok("after the pick the re-send sends the style again (" + r + ")", h.sent("setGamePictureMode[3, 1]"));
+
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.pic = 3;
+            r = seq.styleAgain(h, 1);
+            ok("styleAgain (a reset in game mode): 148 first, then 147 with the style 148 reads (" + r + ")",
+                    h.index("getGameModeProp[]") == 0 && h.sent("setGamePictureMode[3, 1]") && r.startsWith("sent pic"));
+            h = new Fake();
+            h.prop = new int[] {1, 1, 0};
+            r = seq.styleAgain(h, 1);
+            ok("styleAgain with the game mode off: nothing sent (" + r + ")", !h.anySetter() && r.startsWith("game mode off"));
+            h = new Fake();
+            h.prop = new int[] {0, 1, 0};
+            h.source = 2;
+            r = seq.styleAgain(h, 1);
+            ok("styleAgain with another input on screen: nothing sent (" + r + ")", !h.anySetter() && r.startsWith("nothing sent"));
+        } finally {
+            GamePicture.installOwn(null);
+        }
+        GameSequences boot = GameSequences.boot(new Clock());
+        ok("the gates of this boot: one, whoever asks first (the game menu, the re-send, the style after a reset)",
+                boot != null && boot == GameSequences.boot(new Clock()));
+    }
+
 
     // ================================================================== the game mode's HDR pick (core GameHdr)
     /** The app's preference on the host. */
@@ -1089,8 +1134,9 @@ public final class X50GameTest {
                 && seqCode.contains("int back = readBack(PIC, value, () -> h.gamePicture(src));") && seqCode.contains("return back;"));
         ok("GameSequences sends 102 and 172 once each, in write()", Check.count(seqCode, "h.gamutSet(") == 1
                 && Check.count(seqCode, "h.freeSyncSet(") == 1);
-        ok("afterSpeed only for open gates, the game picture not while the user's picture mode leads",
-                seqCode.contains("if (gate(VRR) == GATE_OPEN) {") && seqCode.contains("if (gate(PIC) == GATE_OPEN && !pickLeads) {"));
+        ok("afterSpeed only for open gates, the game picture style not over the user's own values",
+                seqCode.contains("if (gate(VRR) == GATE_OPEN) {") && seqCode.contains("if (gate(PIC) == GATE_OPEN && style) {")
+                && seqCode.contains("resend(h, port, GamePicture.styleMay(port, h::hdrType));"));
         ok("top speed resets the keystone before 76", seqCode.indexOf("if (topNew && !topNow) reset.reset();")
                 < seqCode.indexOf("h.gameOptionSet(want);") && seqCode.indexOf("if (topNew && !topNow) reset.reset();") > 0);
 

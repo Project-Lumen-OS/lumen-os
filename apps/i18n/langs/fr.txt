@@ -333,7 +333,9 @@ btn_check=Rechercher des mises à jour
 row_auto=Mises à jour automatiques
 auto_notify=Me prévenir seulement
 auto_download=Télécharger automatiquement
+auto_install=Installer automatiquement
 auto_hint=Les mises à jour ne sont jamais installées sans votre accord.
+auto_hint_install=S’installe seulement quand le projecteur est inactif, jamais pendant un film, de la musique ou une source HDMI. La nouvelle version démarre au prochain redémarrage.
 row_beta=Mises à jour bêta
 beta_on=Activées
 beta_hint=Les versions bêta arrivent plus tôt mais sont moins testées. Si vous les désactivez, votre version reste en place jusqu’à la sortie d’une version normale plus récente.
@@ -414,6 +416,7 @@ lic_disclaimer=Lumen OS est un projet indépendant, sans lien avec XGIMI, Google
 ch_updates=Mises à jour système
 n_available_body=Ouvrez pour télécharger et installer.
 n_ready_title=Redémarrez pour terminer la mise à jour
+n_auto_title=Installation automatique de Lumen OS %1$s
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s fonctionne
@@ -752,6 +755,7 @@ lumen_color_optimization=Optimisation des couleurs
 lumen_color_range=Plage de couleurs
 lumen_color_space=Espace colorimétrique
 lumen_color_temp_1=Temp. couleur 1
+lumen_color_temp_2=Temp. couleur 2
 lumen_color_temperature=Température de couleur
 lumen_compatible_hdmi_1_4=Compatible (HDMI 1.4)
 lumen_connect=Se connecter
@@ -1278,8 +1282,8 @@ store_fact_signed=Lumen, vérifiée
 store_note_installed=La ligne est apparue juste après l'installation. La suppression retire la ligne et les réglages du module.
 store_note_available=Après l'installation, la ligne apparaît sur cette page. La suppression retire la ligne et les réglages du module.
 store_next_row=La ligne apparaît sur la page %1$s et fonctionne aussitôt.
-store_next_updates=Le Store installe lui-même les nouvelles versions lors de sa vérification quotidienne.
-store_next_remove=Vous pouvez supprimer le module à tout moment.
+store_next_updates=Les nouvelles versions attendent dans Mises à jour et ne s’installent qu’après votre confirmation.
+store_next_remove=Vous pouvez le supprimer ici à tout moment.
 store_step_of=étape %1$d sur %2$d
 store_step_download=Téléchargement
 store_step_downloaded=%1$s téléchargés
@@ -1297,3 +1301,54 @@ store_card_restart=Au redémarrage
 video_tip_title=Régler l'écran
 video_tip_desc=Indiquez la taille et le gain de votre écran pour une image optimale
 video_tip_action=Appuyez sur OK pour régler l'écran
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Lignes : 0, 50 et 100 IRE
+lumen_scopes_lines_nits=Lignes : %1$s nits
+lumen_scopes_measured=Mesuré : copie %1$d × %2$d de la capture d’image
+lumen_scopes_secure=Vidéo protégée : rien à mesurer
+lumen_scopes_no_video=Aucune image à mesurer
+lumen_scopes_targets=Cibles : %1$s, barres à 75 %%
+lumen_scopes_skin=Ligne pointillée : tons chair
+lumen_scopes_input=Entrée : %1$s
+lumen_scopes_output=Sortie : %1$s
+lumen_scopes_frame=Max de l’image %1$s nits, APL %2$d %%
+lumen_scopes_light=Laser %1$d/1000
+lumen_scopes_light_dble_off=Laser %1$d/1000, DBLE désactivé
+lumen_scopes_light_dble_on=Laser %1$d/1000, DBLE activé
+lumen_scopes_light_dble_high=Laser %1$d/1000, DBLE activé, élevé
+lumen_scopes_light_dble_low=Laser %1$d/1000, DBLE activé, faible
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d nits
+lumen_scopes_range_full=plage complète
+lumen_scopes_range_limited=plage limitée
+lumen_scopes_bits=%1$d bits
+lumen_scopes_scale_pq=Échelle : signal PQ, estimation
+lumen_scopes_scale_hlg=Échelle : signal HLG, crête %1$d nits
+lumen_scopes_scale_sdr=Échelle : gamma 2.4, crête %1$d nits
+lumen_scopes_scale_screen=Échelle : lumière à l’écran, crête %1$d nits
+lumen_scopes_mark_dble=Écrêtage DBLE
+lumen_scopes_mark_max=Max de l’image
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Forme d’onde
+waveform_view_row=Vue de la forme d’onde
+waveform_luma=Luma
+waveform_parade=Parade RVB
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Vectorscope
+vectorscope_targets_row=Cibles du vectorscope
+vectorscope_auto=Selon le signal
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Mesure de luminosité
+brightness_scale_row=Échelle de luminosité
+brightness_signal=Nits du signal
+brightness_screen=Lumière à l’écran
+brightness_peak_row=Crête de l’écran, nits

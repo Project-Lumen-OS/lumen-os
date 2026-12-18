@@ -11,7 +11,9 @@
     <string name="row_auto">Otomatik güncellemeler</string>
     <string name="auto_notify">Yalnızca haber ver</string>
     <string name="auto_download">Otomatik indir</string>
+    <string name="auto_install">Otomatik yükle</string>
     <string name="auto_hint">Güncellemeler onayınız olmadan asla yüklenmez.</string>
+    <string name="auto_hint_install">Yalnızca projektör boştayken yüklenir; film, müzik veya HDMI kaynağı sırasında asla. Yeni sürüm bir sonraki yeniden başlatmada açılır.</string>
     <string name="row_beta">Beta güncellemeleri</string>
     <string name="beta_on">Açık</string>
     <string name="beta_hint">Beta sürümleri daha erken gelir ancak daha az test edilmiştir. Kapatırsanız, daha yeni bir normal sürüm çıkana kadar mevcut sürümünüz kalır.</string>
@@ -112,6 +114,7 @@
     <string name="ch_updates">Sistem güncellemeleri</string>
     <string name="n_available_body">İndirip yüklemek için açın.</string>
     <string name="n_ready_title">Güncellemeyi bitirmek için yeniden başlatın</string>
+    <string name="n_auto_title">Lumen OS %1$s otomatik olarak yükleniyor</string>
     <string name="blk_recovery">Bu projektör henüz internet üzerinden güncelleme yükleyemiyor: tek seferlik kurulum eksik. Bir bilgisayardan lumen-install ile güncelleyin.</string>
     <string name="blk_power">Güç adaptörünü takın: güncelleme birkaç dakika sürer.</string>
     <string name="consent_title_recovery">Güncelleme yüklensin mi?</string>

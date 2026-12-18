@@ -18,6 +18,11 @@ JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexe
 export JAVA_HOME
 # HbMenuGates: the assembled tree, else the HB family adapter of the one projector app
 GATES=$HERE/src/org/lumen/projector/panel/HbMenuGates.java
+TABLES=$HERE/src/org/lumen/projector/panel/PictureTables.java
+[ -f "$TABLES" ] || TABLES=$GSI/vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/PictureTables.java
+# the model's picture tables: the assembled tree's asset, else the image model's data file
+PICTURES=$HERE/assets/lumen_hal/picture_modes.tsv
+[ -f "$PICTURES" ] || PICTURES=$GSI/devices/g0130/hal/picture_modes.tsv
 [ -f "$GATES" ] || GATES=$GSI/vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbMenuGates.java
 MENU=$HERE/src/org/lumen/menu
 [ -d "$MENU" ] || MENU=$GSI/apps/core/lumen-menu/src/org/lumen/menu
@@ -28,7 +33,8 @@ trap 'rm -rf "$OUT"' EXIT
 GSI=$(python3 -B "$GSI/tools/devices/menu_layers.py" --view "$GSI" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
 PROFILE=$GSI/devices/g0130/menu.json
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$MENU"/*.java \
-  "$GATES" "$T/HbMenuGatesTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.HbMenuGatesTest "$PROFILE"
+  "$GATES" "$TABLES" "$T/HbMenuGatesTest.java" "$T/PictureTablesTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.PictureTablesTest "$PICTURES"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.HbMenuGatesTest "$PROFILE" "$PICTURES"
 LUMEN_GSI=$GSI python3 "$T/check_wiring.py" "$HERE"
 echo "menu: all passed"

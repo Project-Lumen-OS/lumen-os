@@ -83,7 +83,7 @@ MUTANTS = [
     ("the 2D labels swapped", P + "MenuLabels.java", 'case "picture.3d|tb_2d": return R.string.lumen_m_3d_tb_2d;',
      'case "picture.3d|tb_2d": return R.string.lumen_m_3d_sbs_2d;'),
     # ---- the Z9X adapter
-    ("Z9X never reads 3D", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java", "if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);", ""),
+    ("Z9X never reads 3D", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java", "if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);", ""),
     ("Z9X reads at once (inside the black frame)", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
      "}, ThreeD.READBACK_DELAY_MS, in -> {\n", "}, 0, in -> {\n"),
     ("no watch for the end of the video", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java",
@@ -96,7 +96,7 @@ MUTANTS = [
      "        if (Family.HAS_3D && FeatureId.PICTURE_3D.id.equals(section)) return section;     // the 3D popup (MenuRequest.QUICK_3D)\n", ""),
     ("the Z9X receiver does not take the 3D key", "apps/LumenProjector/core/AndroidManifest.xml",
      '                <action android:name="org.lumen.projector.action.QUICK_3D" />\n', ""),
-    # ---- the professional settings and iris key actions (qmenu-fix-1130)
+    # ---- the professional settings and iris key actions
     ("the Professional settings action opens the whole picture page again", M + "MenuRequest.java",
      "        if (PICTURE_PRO.equals(action)) return key(PRO_PAGE);\n", "        if (PICTURE_PRO.equals(action)) return key(PAGE + MenuSpec.PICTURE);\n"),
     ("the iris action opens the card", M + "MenuRequest.java",

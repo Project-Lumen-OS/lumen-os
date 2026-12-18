@@ -8,10 +8,11 @@ tree and writes the model table the casting screen reads.
   cast_models.py [--root DIR] table     print the table
 
 The rule, for every device with an image recipe (devices/<c>/build.conf):
-  - the recipe's apps= ship the AirPlay receiver with the casting screen (LumenAirPlay), the Miracast sink
-    (LumenMiracast) and its Wi-Fi Direct TV device type (LumenWifiP2pOverlay);
+  - the recipe's apps= ship the Miracast sink (LumenMiracast, the stock screen mirroring's place: a priv-app, so it
+    cannot come from the Store) and its Wi-Fi Direct TV device type (LumenWifiP2pOverlay);
   - the recipe's overlays= carry the sink's privileged and default permission files;
-  - the recipe's prebuilt= carries Lumen Play, the DLNA renderer the casting screen explains;
+  - neither apps= nor prebuilt= ships a Store app (2026-12-16: the image is bare like stock, the user installs
+    Lumen AirPlay with the casting screen, Lumen Play with its DLNA renderer and the network API app from the Store);
 and for every device with casting data (the table is keyed on the vendor's model code prop, the tile is in its menu):
   - devices/<c>/cast.conf says airplay=1 and miracast=1 and mirror_4k=0|1 (no other key);
   - the menu profile (devices/<c>/menu.json) names the quick menu tile "mirroring" and the All settings row
@@ -27,7 +28,9 @@ import menu_layers  # noqa: E402
 
 
 KEYS = ("airplay", "miracast", "mirror_4k")
-APPS = ("LumenAirPlay", "LumenMiracast", "LumenWifiP2pOverlay")
+APPS = ("LumenMiracast", "LumenWifiP2pOverlay")
+# the apps the Store installs (catalog format 4): never in an image
+STORE_APPS = ("LumenAirPlay", "LumenModuleNetApi", "LumenPlay")
 OVERLAYS = ("platform/image/etc/privapp-permissions-lumen-miracast.xml", "platform/image/etc/lumen-miracast-default-permissions.xml")
 FEATURES = ("mirroring", "settings.casting")
 TABLE = "apps/airplay/assets/cast/models.tsv"
@@ -89,10 +92,11 @@ def problems(root):
         for a in APPS:
             if a not in apps:
                 bad.append("%s: build.conf apps= lacks %s" % (c, a))
-        # DLNA: Lumen Play is the renderer of every image (its published APK, devices/_image/prebuilt.tsv); the casting
-        # screen explains it, so a model without it would show a card for a receiver it lacks
-        if "LumenPlay" not in bc.get("prebuilt", "").split():
-            bad.append("%s: build.conf prebuilt= lacks LumenPlay (the DLNA renderer of the casting screen)" % c)
+        # the bare image: AirPlay, Lumen Play (DLNA, Send) and the network API app come from the Store; the casting
+        # screen shows the receivers a unit has
+        for a in STORE_APPS:
+            if a in apps or a in bc.get("prebuilt", "").split():
+                bad.append("%s: build.conf ships %s, an app the Store installs (the image is bare)" % (c, a))
         ov = bc.get("overlays", "").split()
         for o in OVERLAYS:
             if o not in ov:

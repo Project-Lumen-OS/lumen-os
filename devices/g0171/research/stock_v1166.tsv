@@ -3,7 +3,7 @@
 # getprop, sha256sum of the stock files, /proc/config.gz) and from the official v1.1.66 FULL OTA of the same build:
 # https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
 # MTK9681_DOHKO_1.1.66_20261021-022104/ (XGIMI_HORSEPOPULAR_XR05C.bin, XR06C and XR08C are one object, the FULL zip of
-# XR05C and XR08C too), unpacked on xgimi-llm ~/devices/g0169_mt9681/fw1166/u; its metadata post-timestamp is the
+# XR05C and XR08C too), unpacked on build-host ~/devices/g0169_mt9681/fw1166/u; its metadata post-timestamp is the
 # ro.build.date.utc of the unit. Against v1.2.11 (~/devices/g0171_fw/v1211) every input of the trial image is the same:
 # the gmpf interface hash and its 1228 codes, the vendor and system gmpf libraries and com.xgimi.middle.jar, the seven
 # files of the blobs set g0171-v1211-a (sha256 also read on the unit), the vendor sepolicy and VINTF files, the kernel
@@ -14,7 +14,7 @@
 # MDLA kernel modules, the vendor apps), which run as the unit's own vendor under stock and under Lumen OS Live alike.
 # tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against these lines. Columns (tab separated):
 # kind, key, value, evidence.
-fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	getprop ro.build.fingerprint (the owner's unit; the FULL OTA post-build is the MediaTek one, below)
+fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	getprop ro.build.fingerprint (a test unit; the FULL OTA post-build is the MediaTek one, below)
 fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
 fact	build_utc	1792524418	post-timestamp = getprop ro.build.date.utc of the unit (Wed Oct 21 03:26:58 CST 2026)
 fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi10210326:user/test-keys	vendor/build.prop ro.vendor.build.fingerprint = getprop

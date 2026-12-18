@@ -76,10 +76,9 @@ def certs_in(d):
 APKS = [
     ('LumenProjector', 'org.lumen.projector', 'system/app/LumenProjector', 'app'),
     ('LumenTvInput', 'org.lumen.tvinput', 'system/app/LumenTvInput', 'pinned'),
-    ('LumenAirPlay', 'org.lumen.airplay', 'system/app/LumenAirPlay', 'pinned'),
     ('LumenHome', 'org.lumen.home', 'system/priv-app/LumenHome', 'app'),
     ('LumenSetup', 'org.lumen.setup', 'system/priv-app/LumenSetup', 'app'),
-    ('Z9xUpdater', 'org.lumen.updater', 'system/app/Z9xUpdater', 'app'),
+    ('LumenUpdater', 'org.lumen.updater', 'system/app/LumenUpdater', 'app'),
     # screen mirroring receiver (Miracast sink, apps/miracast): priv-app for its two signature|privileged
     # Wi-Fi Direct / background-start permissions (platform/image/etc/privapp-permissions-lumen-miracast.xml)
     ('LumenMiracast', 'org.lumen.miracast', 'system/priv-app/LumenMiracast', 'app'),
@@ -91,7 +90,6 @@ APKS = [
 # sign stage). An apps_v1/PINS.sha256 line for the name overrides the pin (a rebuilt APK).
 PINNED = {
     'LumenTvInput': 'f277d1dff699214fddbf914bcbc97b0a40f43077626a160bc5052c878bdaabbf',
-    'LumenAirPlay': '82c646a478ffbd7fb245d1e36134188c91f7e7d50c2ab7cbf355703e7065a0ab',
     'LumenTvSettingsOverlay': None,   # v6.1 build, content-checked below instead of a pin
 }
 RRO = {  # package -> (target, priority, isStatic)
@@ -112,12 +110,12 @@ VERSION_NAME = '1.0.10'  # Lumen OS 1.0.10 (1.0.9 had '1.0.9', 1.0.8 had '1.0.8'
 # docs/selfbuild) builds every APK from source, so there VERSION_NAME is accepted for them too.
 # 1.0.9: the three RROs have no source change since z9x-1.0.8 (LumenLineagePlatformOverlay: only its README.txt, not
 # in the APK) and keep their 1.0.8 files. 1.0.8 kept none (the rename gave every APK a new package).
-# 1.0.10: LumenProjector is built for it (VERSION_CODE=110 VERSION_NAME=1.0.10); LumenSetup and Z9xUpdater keep their
-# z9x-1.0.9 files (Z9xUpdater: only the repo name of its fallback URL changed, GitHub redirects the old one),
+# 1.0.10: LumenProjector is built for it (VERSION_CODE=110 VERSION_NAME=1.0.10); LumenSetup and LumenUpdater keep their
+# z9x-1.0.9 files (LumenUpdater: only the repo name of its fallback URL changed, GitHub redirects the old one),
 # LumenMiracast keeps the 1.0.9 / 109 build pinned for screen mirroring (z9x-az2); LumenHome (install lock) is
 # built for 1.0.10 (manifest 110 / 1.0.10).
 KEPT_VERSION = {'LumenFrameworkOverlay': '1.0.8', 'LumenLineagePlatformOverlay': '1.0.8',
-                'LumenSetup': '1.0.9', 'Z9xUpdater': '1.0.9', 'LumenMiracast': '1.0.9'}
+                'LumenSetup': '1.0.9', 'LumenUpdater': '1.0.9', 'LumenMiracast': '1.0.9'}
 
 
 def cmd_apks(apps, testcerts, releasecerts, plan_out):

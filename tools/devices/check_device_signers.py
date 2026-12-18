@@ -41,6 +41,9 @@ import zipfile
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
+# rule 5 (S1): the Lumen package prefixes, signed by the device's platform certificate only. One literal tuple: the
+# public image scanner reads it from here (build-logic/image/check_public.py apk-allow, S1)
+LUMEN_PREFIXES = ("org.lumen.", "org.z9x.")
 sys.path.insert(0, os.path.join(G, "tools", "sign"))
 sys.path.insert(0, os.path.join(G, "tools", "play6"))
 sys.path.insert(0, HERE)
@@ -119,7 +122,7 @@ class Checker:
             return [f"{name} ({pkg or '?'}): {error}"], [], ""
         if not signers:
             return [f"{name} ({pkg}): no signer certificate"], [], ""
-        lumen = pkg.startswith(("org.lumen.", "org.z9x."))
+        lumen = pkg.startswith(LUMEN_PREFIXES)
         bad, notes = [], []
         for d, role in [(d, "signer") for d, _ in signers] + [(d, "lineage certificate") for d in lineage]:
             if d in self.foreign:

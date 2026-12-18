@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 
 import org.json.JSONException;
+import org.lumen.privacy.StatisticsConsent;
 
 /**
  * content://org.lumen.updater, call("state") -> Bundle for the Lumen Home "Update ready" badge (C17)
@@ -15,8 +16,8 @@ import org.json.JSONException;
  * (signature). Keys: state (idle|checking|available|downloading|paused|downloaded|installing|ready|
  * error), busy (boolean), ready (boolean), available (boolean), version (offered version or ""),
  * current (running Lumen OS version), progress (0..1 of the current phase).
- * The anonymous statistics switch (Stats; its one owner is this app): call("stats") -> {on, available}, and
- * call("stats_set", "1" | "0") -> the same after the change. The setup wizard and the projector settings use it;
+ * Compatibility calls for older projector settings: call("stats") -> {on, available}, and
+ * call("stats_set", "1" | "0") -> the same after writing the shared setting;
  * the setup's Done page also calls "stats_seen" (no one-time notice after a later update, Notice).
  */
 public final class StateProvider extends ContentProvider {
@@ -28,10 +29,10 @@ public final class StateProvider extends ContentProvider {
         getContext().enforceCallingOrSelfPermission(Ota.PERM_STATE, "OTA state");
         Store st = Store.get(getContext());
         if ("stats".equals(method) || "stats_set".equals(method) || "stats_seen".equals(method)) {
-            if ("stats_set".equals(method) && ("1".equals(arg) || "0".equals(arg))) st.setStatsOn("1".equals(arg));
+            if ("stats_set".equals(method) && ("1".equals(arg) || "0".equals(arg))) StatisticsConsent.set(getContext(), "1".equals(arg));
             if ("stats_seen".equals(method)) st.setStatsSeen(true);
             Bundle b = new Bundle();
-            b.putBoolean("on", st.statsOn());
+            b.putBoolean("on", StatisticsConsent.on(getContext()));
             // false: no statistics server in this build; Setup and the projector settings then show no switch
             b.putBoolean("available", Stats.configured());
             return b;

@@ -32,13 +32,25 @@ BOOST_TREES = {"dianapro", "dianamax", "dianahy", "dianahypro", "dianahymax"}
 NODES = {
     # the image page
     "projector_brightness_title": (HEADER, "projector_brightness"),
-    "env_adapt_settings_kirin": (ELSEWHERE, "no Lumen row (the ambient light adaptation stays out, owner decision)"),
+    "env_adapt_settings_kirin": (ELSEWHERE, "no Lumen row (the ambient light adaptation stays out, decision)"),
     "brightness_adjustment": (ROW, ["lamp"]),                     # the BrightnessCell slider; Boost = its step 11
     "picture_iris_ring_adjustment_diana": (ROW, ["picture.iris"]),
     "picture_iris_ring_adjustment_athena3ultramax": (ROW, ["picture.iris"]),
     "picture_iris_ring_adjustment_athena3": (ROW, ["picture.iris"]),          # the single iris (RS30 Ultra G0170)
     "picture_iris_ring_adjustment": (ROW, ["picture.iris"]),                # AURA 3 Max (oscar)
     "image_title_v4": (HEADER, "image"),
+    # the Dangbei tree optimusprime (G0153): each _db node names the stock action of the base tree node it stands for
+    # (res raw node definitions of the unit's newsettings 6.04.01.38_db, devices/g0153/menu.json note)
+    "image_subtitle": (ELSEWHERE, "the section's own title"),
+    "setting_common_line": (ELSEWHERE, "a divider line of the Dangbei tree: the groups follow the titles"),
+    "picture_iris_ring_adjustment_db": (ROW, ["picture.iris"]),           # f/2.0 to f/7.0, no dynamic step
+    "image_mode_state_master_of_image_quality": (ELSEWHERE, "no Lumen row: Dangbei's picture master state"),
+    "image_mode_save_master_of_image_quality": (ELSEWHERE, "no Lumen row: Dangbei's picture master save"),
+    "picture_filming_color_correction_switch": (ELSEWHERE, "no Lumen row: Dangbei's film colour correction switch (open)"),
+    "image_mode_custom_base_dapao": (ROW, ["picture.custom_base"]),      # the athena3 map: sport 9, movie 1, accuracy 29
+    "image_mode_4_color_temp_db_optimusprime": (ROW, ["picture.color_temp"]),   # the athena35 map
+    "image_ai_contrast_db": (ROW, ["picture.ai_contrast"]),              # action picture.image_ai_contrast
+    "picture_super_resolution_switch_db": (ROW, ["picture.super_res"]),  # action picture.super_resolution_switch
     "image_mode_4_state": (ROW, ["picture.mode", "picture.custom_new"]),   # the list ends with the "Custom" entry
     "image_mode_setting": (PAGE, "picture.settings"),
     "reset_image_mode_all_setting": (ROW, ["picture.reset_all"]),
@@ -106,18 +118,20 @@ NODES = {
 #  - picture.native_fps_off_3d: the Lumen option Turn off Original frame rate in 3D (off = stock), right under the DBLE
 #    option (under the 3D row where the tree has no DBLE), on a profile that lists it: the tree alone does not tell (the
 #    option is Lumen's, on the models whose motion compensation offers the original frame); which model offers it is the
-#    adapter's (X50Features.withFrameOff3d, X50FeaturesTest)
+#    adapter's (Mt9681Features.withFrameOff3d, Mt9681FeaturesTest)
 #  - picture.anti_rbe_off_3d: the Lumen option Turn off rainbow reduction in 3D (off = stock), right under the other 3D
 #    options (the 3D row, Turn off DBLE in 3D, Turn off Original frame rate in 3D, whichever the profile has), on a
 #    profile that lists it (the models with the 3D row and the rainbow reduction row: PictureHolds.withOption,
 #    devices/_menu/stock_anti_rbe.tsv)
 #  - picture.iris_light: the Lumen option Allow lowering brightness at F5.5 and F7 (off = stock), right under the iris
+#  - picture.hud: the Lumen option Picture HUD (off = stock, Lumen Core's line over the picture), at the end of the
+#    clarity rows of the picture settings page (after noise reduction and super resolution, whichever the tree has)
 LUMEN_AFTER = [("picture.dv_screen", "picture.mode"), ("picture.inputs", "picture.reset"),
                ("picture.keep_contrast", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
                                           "picture.db_page", "picture.dynamic_black", "picture.black_tuning")),
                ("picture.dble_off_3d", "picture.3d"), ("picture.native_fps_off_3d", ("picture.3d", "picture.dble_off_3d")),
                ("picture.anti_rbe_off_3d", ("picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d")),
-               ("picture.iris_light", "picture.iris")]
+               ("picture.iris_light", "picture.iris"), ("picture.hud", ("picture.noise", "picture.super_res"))]
 DBLE_ROWS = {"picture.db_page", "picture.dynamic_black"}
 # the Lumen rows placed only on a profile that lists them (derive_groups listed=)
 LISTED_ONLY = {"picture.native_fps_off_3d", "picture.anti_rbe_off_3d"}

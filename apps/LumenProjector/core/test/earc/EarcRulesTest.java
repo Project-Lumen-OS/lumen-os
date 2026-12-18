@@ -24,7 +24,7 @@ public final class EarcRulesTest {
         eq("plain ARC, never ours", none, EarcRules.step(1, false, true));
         eq("eARC pending (2), nothing listed", none, EarcRules.step(2, false, false));
         eq("read failed (-1)", none, EarcRules.step(-1, false, false));
-        // ---- 2026-11-26 (x50-cec-live-1126): Slava's X50 going to sleep with the LG bar on eARC. 14:10:04.879 the
+        // ---- 2026-11-26: a tester's X50 going to sleep with the LG bar on eARC. 14:10:04.879 the
         // framework ends ARC for its standby (output removed), the link still reads 3: stock adds nothing (its
         // framework keeps the output while eARC), Lumen connected one at 04.943 and the vendor switched to ARC again
         eq("asleep, eARC linked, framework removed the output: nothing", none, EarcRules.step(3, true, false, false));
@@ -34,7 +34,7 @@ public final class EarcRulesTest {
         eq("awake, eARC linked, nothing listed: connect", con, EarcRules.step(3, false, false, true));
         eq("awake, ours removed by <Terminate ARC>: connect", con, EarcRules.step(3, true, false, true));
         eq("awake, link ended, ours: removed", dis, EarcRules.step(1, true, true, true));
-        // ---- cec-fix-1127: the vendor's event 11 instead of a poll; no ARC restart; System Audio keeps CEC ARC's output
+        // ---- the vendor's event 11 instead of a poll; no ARC restart; System Audio keeps CEC ARC's output
         eq("event: linked", 3, EarcRules.eventStatus(11, "eARCstate:1"));
         eq("event: ended", 0, EarcRules.eventStatus(11, "eARCstate:0"));
         eq("event: other type", -1, EarcRules.eventStatus(5, "eARCstate:1"));

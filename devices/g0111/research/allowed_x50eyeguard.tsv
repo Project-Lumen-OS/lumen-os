@@ -7,7 +7,7 @@
 # human-detection path waits for SystemManager 32 setBootAnimState(2), so the app sends the stock handshake (32 with 1
 # and 2, 36 with 1, PowerManager 2 with 0 and 1, each value a constant of one Gmpf method). These are per-boot runtime
 # signals, the same the stock system sends on every boot.
-# 2026-11-08 owner rule: the app never changes the user's eye-protection settings. The vendor stores them outside
+# 2026-11-08 rule: the app never changes the user's eye-protection settings. The vendor stores them outside
 # /data, in its Env store (xgimicri partition), shared by the stock system, a DSU trial and Lumen
 # (libxgimi disassembly): 61 setHumanDetectOnOff and 101 setHumanDetectOnOffEx write
 # HumanDetect_OnOff (the stock switch "smart eye protection"), 126 setHumanDetectMode writes hd_cutout_mask_mod (the

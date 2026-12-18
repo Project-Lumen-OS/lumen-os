@@ -76,7 +76,7 @@ final class PictureHolds {
 
     static boolean on() { return sHold.on(); }
 
-    /** The rows this model offers (X50Features at its start): which settings the table holds, the dynamic black level. */
+    /** The rows this model offers (Mt9681Features at its start): which settings the table holds, the dynamic black level. */
     static void offer(Set<FeatureId> rows) {
         sRows = rows.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(EnumSet.copyOf(rows));
     }
@@ -125,7 +125,7 @@ final class PictureHolds {
         return (oldAi || oldBlack) && !newSet;
     }
 
-    /** The rows this model offers (X50Features at its start), the table's source. */
+    /** The rows this model offers (Mt9681Features at its start), the table's source. */
     static Set<FeatureId> rows() { return sRows; }
 
     static PictureHold.Field ai(PictureHold.Read hdr, PictureHold.Read read, PictureHold.Write write) {

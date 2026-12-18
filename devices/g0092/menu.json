@@ -1,0 +1,23 @@
+{
+  "include": "vendors/xgimi/lines/z9x/z9x.menu.json",
+  "device": "g0092",
+  "model": "G0092",
+  "note": "Dangbei D7X Pro (G0092, Product_mudanpro): an XGIMI build of the Z9X platform under the Dangbei brand, its own stock settings tree (newsettings 6.02.05.68_db of its stock v6.9.25, settings_tree_product_mudanpro, read from the Lumen Installer report LR-UW7YQJ). Against the Z9X tree dapeng of the same APK the Dangbei nodes with the suffix _db name the very same stock actions (res raw node definitions: manual_keystone_db keystone.keystone.settings.manual_keystone, keystone_non_inductive_real_time_db keystone.non.inductive.realtime, projection_area_self_adapt_db and curtain_projection_self_adapt_db the self adaption actions, smart_auto_focus_db focus.focus.settings.smart.auto.focus, image_ai_contrast_db picture.image_ai_contrast, picture_super_resolution_switch_db picture.super_resolution_switch; auto_keystone the action of auto_keystone_ak3; image_mode_3_color_temp_mdpro the dapeng map 16 D65, 17 colour temperature 1), so they are the Z9X rows. Picture modes: its own id table (devices/g0092/research/picture_modes.tsv): AI 10, sport 9, HDR Vivid 26, colour accuracy 29, office 25 and performance 5 are the Z9X ids and show; its Standard is the teleplay mode 7, Movie 1, Gorgeous 0 and the Dangbei picture master 37 (Z9X: 1 is Standard), so they stay out until the HIDL family writes a raw mode id per model (the vendor would get the Z9X Standard id for Standard). Projection mode and rear projection stay out: stock opens Dangbei's own screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB starts com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), whose vendor calls are in that app, not in the report. Stock rows Lumen has no row for: Dolby Atmos levels (sound_atmos), DTS dynamic range (sound_dts_drc), dust cleaning (more_clear_dust).",
+  "features": {
+    "network.hotspot": {"name": "Lumen D7X Pro", "iface": "ap0"}
+  },
+  "off": {
+    "projection.mode": "stock opens Dangbei's own projection screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), its vendor calls are not in the Lumen Installer report: open until a full dump has the app",
+    "projection.rear": "stock opens Dangbei's own projection screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), its vendor calls are not in the Lumen Installer report: open until a full dump has the app"
+  },
+  "sections": {
+    "keystone": {
+      "stock": "settings_tree_product_mudanpro projection_screen (G0092 V6.9.25, Lumen Installer report LR-UW7YQJ), test/stock/projection_screen.json",
+      "groups": [
+        {"rows": ["keystone.ak_now", "keystone.fit_now", "keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart"]}]}, "keystone.realtime"]},
+        {"header": "auto_correction", "rows": ["keystone.on_power", "keystone.obstacle", "keystone.curtain"]},
+        {"header": "line", "rows": ["zoom", "keystone.rotation", "keystone.wall_color", "keystone.restore"]}
+      ]
+    }
+  }
+}

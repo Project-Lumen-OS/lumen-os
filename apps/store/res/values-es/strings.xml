@@ -63,8 +63,8 @@
     <string name="store_note_installed">La fila apareció justo después de instalar. Al quitar el módulo se van la fila y sus ajustes.</string>
     <string name="store_note_available">Tras instalar, la fila aparece en esta página. Al quitar el módulo se van la fila y sus ajustes.</string>
     <string name="store_next_row">La fila aparece en la página %1$s y funciona al momento.</string>
-    <string name="store_next_updates">El Store instala solo las versiones nuevas en su revisión diaria.</string>
-    <string name="store_next_remove">Puedes quitar el módulo en cualquier momento.</string>
+    <string name="store_next_updates">Las versiones nuevas esperan en Actualizaciones y solo se instalan cuando las confirmas.</string>
+    <string name="store_next_remove">Puedes quitarlo aquí en cualquier momento.</string>
     <string name="store_step_of">paso %1$d de %2$d</string>
     <string name="store_step_download">Descarga</string>
     <string name="store_step_downloaded">Descargado %1$s</string>

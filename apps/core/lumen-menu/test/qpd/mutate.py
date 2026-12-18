@@ -25,7 +25,7 @@ STY = PJ + 'panel/QpdStyle.java'
 QES = PJ + 'panel/QuickEditSheet.java'
 OUT = PJ + 'panel/OutputSheet.java'
 ROW = 'apps/LumenProjector/core/src/org/lumen/projector/ui/Row.java'
-Z9XF = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java'
+Z9XF = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java'
 
 MUTANTS = [
     ('section popup keeps the rows of the card tiles', CTL, '        for (String sec : spec.popups.keySet()) tilePopup(sec);\n', ''),
@@ -52,7 +52,7 @@ MUTANTS = [
     ('pane keys mirrored on the left side', SRC, '        if (!right) return dir;\n', ''),
     ('pane keys turn UP into LEFT', SRC, 'return dir == LEFT ? RIGHT : dir == RIGHT ? LEFT : dir;', 'return dir == LEFT ? RIGHT : LEFT;'),
     ('card move ignores the side', PAN, 'host::hasPopup, card::isSlider, right, card::span);', 'host::hasPopup, card::isSlider, false, card::span);'),
-    # two wide tiles side by side (qmenu-wrap-1202): UP / DOWN by place, the card draws the packer's widths
+    # two wide tiles side by side: UP / DOWN by place, the card draws the packer's widths
     ('card move by column again', PAN, 'host::hasPopup, card::isSlider, right, card::span);', 'host::hasPopup, card::isSlider, right);'),
     ('editor card move by column again', PJ + 'panel/QuickEditMode.java', 'k -> false, k -> false, false, c::span);', 'k -> false, k -> false);'),
     ('UP between tile rows by column', SRC, ': column(row.get(c), up, c, span);', ': Math.min(c, up.size() - 1);'),
@@ -318,7 +318,7 @@ MUTANTS = [
     ('All settings follows the popup', CTL, '    private void openAll(String category, View focusRow) {\n        popupUntouched = false;\n',
      '    private void openAll(String category, View focusRow) {\n'),
     ('refreshPage loses the focus row', PAN, 'focusIndex >= 0 ? focusIndex : focusedIndex()', 'focusIndex'),
-    # advanced-settings-1128: BACK into a page keeps the row it was left on (no row to keep: nothing set)
+    # BACK into a page keeps the row it was left on (no row to keep: nothing set)
     ('BACK into a page resets its row', PAN, 'if (f >= 0) PageAccess.setFocusIndex(stack.peek(), f);',
      'PageAccess.setFocusIndex(stack.peek(), f);'),
     # a small tile's label: smaller down to 11 px, else full size and running, never an ellipsis

@@ -11,7 +11,9 @@
     <string name="row_auto">Автожаңарту</string>
     <string name="auto_notify">Тек хабарлау</string>
     <string name="auto_download">Автоматты түрде жүктеу</string>
+    <string name="auto_install">Автоматты түрде орнату</string>
     <string name="auto_hint">Жаңартулар сіздің келісіміңізсіз ешқашан орнатылмайды.</string>
+    <string name="auto_hint_install">Тек проектор бос тұрғанда орнатылады, фильм, музыка немесе HDMI кезінде ешқашан. Жаңа нұсқа келесі қайта іске қосқанда іске қосылады.</string>
     <string name="row_beta">Бета жаңартулар</string>
     <string name="beta_on">Қосулы</string>
     <string name="beta_hint">Бета нұсқалар ертерек шығады, бірақ аз тексерілген. Оларды өшірсеңіз, жаңарақ қалыпты нұсқа шыққанша ағымдағы нұсқа сақталады.</string>
@@ -112,6 +114,7 @@
     <string name="ch_updates">Жүйе жаңартулары</string>
     <string name="n_available_body">Жүктеп, орнату үшін ашыңыз.</string>
     <string name="n_ready_title">Жаңартуды аяқтау үшін қайта іске қосыңыз</string>
+    <string name="n_auto_title">Lumen OS %1$s автоматты түрде орнатылуда</string>
     <string name="blk_recovery">Бұл проектор әзірге интернет арқылы жаңартыла алмайды: бір реттік баптау жасалмаған. Оны компьютерден lumen-install арқылы жаңартыңыз.</string>
     <string name="blk_power">Қуат адаптерін қосыңыз: жаңарту бірнеше минутқа созылады.</string>
     <string name="consent_title_recovery">Жаңартуды орнату керек пе?</string>

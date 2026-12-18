@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""gen_lineage_rro.py: generate gsi/apps/overlays/lineage-platform (static RRO on lineageos.platform,
+"""gen_lineage_rro.py: generate apps/overlays/lineage-platform (static RRO on lineageos.platform,
 plan C8: the speed and brand RROs merged into one) from the target APK of the base image.
 
   gen_lineage_rro.py AAPT2 org.lineageos.platform-res.apk APP_DIR

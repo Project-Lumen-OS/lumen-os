@@ -15,9 +15,11 @@
     <string name="btn_check">Check for updates</string>
     <string name="row_auto">Automatic updates</string>
     <string name="auto_off">@string/lumen_off_2</string>
-    <string name="auto_notify">Only tell me</string>
+    <string name="auto_notify">Notify only</string>
     <string name="auto_download">Download automatically</string>
+    <string name="auto_install">Install automatically</string>
     <string name="auto_hint">Updates are never installed without your OK.</string>
+    <string name="auto_hint_install">Installs only while the projector is idle, never during a film, music or an HDMI source. The new version starts at the next restart.</string>
     <!-- beta channel (only an edition that has one shows the switch) -->
     <string name="row_beta">Beta updates</string>
     <string name="beta_on">On</string>
@@ -38,6 +40,8 @@
     <string name="avail_title">Lumen OS %1$s is available</string>
     <string name="avail_size_full">Full update · %1$s</string>
     <string name="avail_size_delta">Update · %1$s</string>
+    <!-- the package's sha256 on the offer screen, before Install (the same in every language) -->
+    <string name="avail_sha256" translatable="false">SHA-256: %1$s</string>
     <string name="avail_full_after_delta">The small update could not be installed on this projector. This one contains the whole system.</string>
     <string name="avail_whats_new">What’s new</string>
     <string name="btn_download_install">Download and install</string>
@@ -160,6 +164,7 @@
     <string name="ch_updates">System updates</string>
     <string name="n_available_body">Open to download and install.</string>
     <string name="n_ready_title">Restart to finish the update</string>
+    <string name="n_auto_title">Installing Lumen OS %1$s automatically</string>
     <!-- Play 6 (recovery install) -->
     <string name="blk_recovery">This projector cannot install updates over the air yet: the one-time setup is missing. Update it from a computer with lumen-install.</string>
     <string name="blk_power">Connect the power adapter: the update takes a few minutes.</string>

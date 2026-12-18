@@ -21,7 +21,7 @@ import org.lumen.moduleapi.ModuleLink;
  * The contract of Lumen Core API level 2 as a module sees it through ModuleLink:
  * the level and the capability query of this unit, the session whose death token is the kill switch, the module's own
  * settings with their limits, events (each answer carries the newest number), the served row's value, and that a level
- * 1 module still works. The reference table the design notes is generated from the same calls
+ * 1 module still works. The reference table the design notes are generated from the same calls
  * and checked here (-Dlumen.update=true rewrites it).
  */
 public final class CoreApiTest {
@@ -91,9 +91,9 @@ public final class CoreApiTest {
 
     ModuleLink link(CoreCalls.Caller who) { return new ModuleLink((op, a) -> core.call(who, op, a)); }
 
-    @Test void levelSevenAndTheOldestLevelStillAnswered() {
+    @Test void levelTwelveAndTheOldestLevelStillAnswered() {
         Map<String, Object> r = link(A).call(CoreProtocol.OP_INFO);
-        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(7);
+        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(12);
         assertThat(r.get(CoreProtocol.KEY_API_MIN)).isEqualTo(1);
         assertThat(CoreProtocol.API_MIN).isAtMost(CoreProtocol.API);
         assertThat((String[]) r.get(CoreProtocol.KEY_CAPABILITIES)).asList()

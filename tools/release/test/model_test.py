@@ -30,6 +30,8 @@ class Facts(unittest.TestCase):
                 continue
             if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
                 continue   # no catalog, no release (naming.py): Lumen OS Live test images only (devices/kd11cn)
+            if d.get("image") == "none":
+                continue   # no image recipe yet (no build.conf): nothing to release
             f = model.facts(c, "1.0.10-beta3")
             self.assertEqual(f["KIND"], {"update_engine": "ota", "none": "trial", "recovery-block": "computer"}[d["ota_engine"]], c)
             self.assertTrue(os.path.isfile(f["CERT"]), c)

@@ -1,6 +1,6 @@
 /*
  * The text dialogs of the casting screen: the fixed code (a text field) and the licence texts. The choice rows (code
- * mode, quality, delay) are rows of the casting screen itself (old-ui-1125), the old AirPlay settings screen is gone.
+ * mode, quality, delay) are rows of the casting screen itself, the old AirPlay settings screen is gone.
  *
  * Copyright (C) 2026 Z9X project
  * SPDX-License-Identifier: GPL-3.0-or-later

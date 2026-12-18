@@ -25,9 +25,9 @@ import java.util.regex.Pattern;
 
 /**
  * Host checks of the X50 family's colour and screen pages and the original frame (rs30-parity-picture2): the parcel
- * words byte for byte against the stock layouts (~/lumen-build-tmp/rs30-parity/picture2/SPEC.md, GmpfParcels), every
+ * words byte for byte against the stock layouts (the working notes, GmpfParcels), every
  * encoder held to its Call's argument range in GmpfCall, the stock sequences over ColorHal with a recording fake held
- * to the same ranges, and the adapter rows on the RS30 and the X50 (X50Features with X50ColorRows).
+ * to the same ranges, and the adapter rows on the RS30 and the X50 (Mt9681Features with X50ColorRows).
  *   java org.lumen.x50.projector.ColorTest APP_DIR
  */
 public final class ColorTest {
@@ -53,6 +53,12 @@ public final class ColorTest {
     static String zeros(int words) {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < words; i++) s.append(" 00000000");
+        return s.toString();
+    }
+
+    static String minus(int words) {
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < words; i++) s.append(" ffffffff");
         return s.toString();
     }
 
@@ -213,7 +219,7 @@ public final class ColorTest {
         for (String model : new String[] {"G0111", "G0100", "G0155", "G0170", "H0061", "H0062", "H0063"}) {
             FakeColor c = new FakeColor();
             ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-            X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(model, new Rs30RowsTest.FakePicture(), pro, c, "", ColorTest::withUserModes);
+            Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(model, new Rs30RowsTest.FakePicture(), pro, c, "", ColorTest::withUserModes);
             ModelMenu mm = ModelMenu.of(model);
             String normal = mm.pictureTokens().get(1);
             ok(model + ": the Dolby Vision modes are in this model's picture mode list", mm.dolbyModes);
@@ -242,7 +248,7 @@ public final class ColorTest {
             c.log.clear();
             Result n = r.set(FeatureId.PICTURE_MODE, normal);
             ok(model + ": a normal mode is refused while Dolby Vision plays, nothing sent", n.kind == ResultKind.REFUSED
-                    && !X50FeaturesTest.any(r.hal.log, "setPictureMode") && c.writes().isEmpty());
+                    && !Mt9681FeaturesTest.any(r.hal.log, "setPictureMode") && c.writes().isEmpty());
             c.dvMode = 2;
             ok(model + ": a Dolby Vision mode outside the stock list shows no value", r.read().get(FeatureId.PICTURE_MODE) == null);
             c.dvMode = 0;
@@ -269,7 +275,7 @@ public final class ColorTest {
                     org.lumen.menu.CustomModes.token(101).equals(s.get(FeatureId.PICTURE_MODE)) && !s.hidden(FeatureId.PICTURE_CUSTOM_NEW));
             r.clear();
             ok(model + ": on SDR a normal mode is sent", r.set(FeatureId.PICTURE_MODE, normal).kind == ResultKind.DONE
-                    && X50FeaturesTest.any(r.hal.log, "setPictureMode"));
+                    && Mt9681FeaturesTest.any(r.hal.log, "setPictureMode"));
         }
         ok("the picture.mode tokens of the Dolby Vision modes at their stock other values",
                 "dv_bright".equals(ColorSequences.dvPictureToken(0)) && "dv_dark".equals(ColorSequences.dvPictureToken(1))
@@ -319,11 +325,19 @@ public final class ColorTest {
         ok("185: the parcelable is 88 bytes after the marker, SIZE counts itself", (meta.length - 1) * 4 == GmpfParcels.SCREEN_META_SIZE);
         // DisplayManager 116 (Dynamic laser): mode, then UserLumensLvlCfg_st as the stock AIDL
         // proxy writes it: marker, SIZE 80, [marker, SIZE 52, sys, all, [marker, SIZE 36, 8 colour levels]], bIgnoreWB,
-        // bIgnoreLowPower, bSave, adjTime, reserved
+        // bIgnoreLowPower, bSave, adjTime, reserved. The 8 colour levels are -1 (unset) as the vendor's own
+        // ReCoverLumensMode sends them: 0 is read as explicit levels and pins the light to the level 0 floor.
         int[] dim = GmpfParcels.userLight(16, -1, 250);
-        ok("116: 22 words, mode 16, sizes 80 / 52 / 36, sys -1, 250/1000, colour 0, every flag 0 (bSave 0)",
+        ok("116: 22 words, mode 16, sizes 80 / 52 / 36, sys -1, 250/1000, 8 colour levels -1, every flag 0 (bSave 0)",
                 dim.length == 22 && hex(dim).equals("10000000 01000000 50000000 01000000 34000000 ffffffff fa000000 01000000"
-                        + " 24000000" + zeros(13)));
+                        + " 24000000" + minus(8) + zeros(5)));
+        ok("116: back at the user level 7 carries the same -1 colour levels",
+                hex(GmpfParcels.userLight(0, 7, 0)).equals("00000000 01000000 50000000 01000000 34000000 07000000"
+                        + " 00000000 01000000 24000000" + minus(8) + zeros(5)));
+        int[] zeroColour = GmpfParcels.userLight(16, -1, 250);
+        for (int i = 9; i < 17; i++) zeroColour[i] = 0;
+        ok("116: colour levels 0 (the explicit-level parcel) are not an allowed word",
+                !allowed("SET_USER_LUMENS_MODE_AND_LEVEL", zeroColour));
         ok("116: the cfg parcelable is 80 bytes after its marker", (dim.length - 2) * 4 == GmpfParcels.USER_LUMENS_CFG_SIZE);
         ok("116: the user level parcelable is 52 bytes after its marker", (dim.length - 4 - 5) * 4 == GmpfParcels.USER_LEVEL_SIZE);
         ok("116: dimmed and back at level 7 are allowed words", allowed("SET_USER_LUMENS_MODE_AND_LEVEL", dim)
@@ -386,6 +400,10 @@ public final class ColorTest {
             ok("154: the original cube of " + model, allowed("SET_CUSTOMIZED_3D_LUT", GmpfParcels.string(ColorSequences.lutOriginal(model))));
         }
         ok("154: one path per family model, no other", SPECS.get("SET_CUSTOMIZED_3D_LUT").split(";", -1).length == FamilyModels.MODELS.length);
+        // a member the adapter has no model row for yet (FamilyModels.UNREAD): no image, so no cube path
+        for (String[] c : FamilyModels.UNREAD) {
+            ok("154 refused: the cube of " + c[1] + ", no model row", !allowed("SET_CUSTOMIZED_3D_LUT", GmpfParcels.string(ColorSequences.lutOriginal(c[1]))));
+        }
         ok("154 refused: a model outside the family, stock's fallback model, a downloaded filter, another file",
                 !allowed("SET_CUSTOMIZED_3D_LUT", GmpfParcels.string(ColorSequences.lutOriginal("G0082")))
                         && !allowed("SET_CUSTOMIZED_3D_LUT", GmpfParcels.string(ColorSequences.lutOriginal("G0078")))
@@ -451,6 +469,22 @@ public final class ColorTest {
         ok("Dolby gain step: the size shown, or 100 when none (stock), then 77", ColorSequences.dvGainSet(c, 7) == 7
                 && c.log.equals(Arrays.asList("76 getDolbyVisionTmaxSize()", "73 setDolbyVisionTmax(7,100)", "77 getDolbyVisionTmaxGain()")));
         c.log.clear();
+        c.dvSize = 88;
+        ok("dv_black rebuild: 73 with the gain and size shown, as the stock DV screen page sends it",
+                ColorSequences.dvRebuild(c) && c.log.equals(Arrays.asList("77 getDolbyVisionTmaxGain()",
+                        "76 getDolbyVisionTmaxSize()", "73 setDolbyVisionTmax(7,88)")));
+        c.log.clear();
+        c.dvGain = 0;
+        c.dvSize = 0;
+        ok("dv_black rebuild: no gain or size shown, the stock 10 and 100",
+                ColorSequences.dvRebuild(c) && c.log.contains("73 setDolbyVisionTmax(10,100)"));
+        int[] told = {0};
+        ColorSequences.afterDvSet = () -> told[0]++;
+        ColorSequences.dvSizeSet(c, 88);
+        ColorSequences.dvGainSet(c, 7);
+        ColorSequences.afterDvSet = null;
+        ok("dv_black is told after every DV size and gain step the menu sends", told[0] == 2);
+        c.log.clear();
         ok("auto switch: 162 then 163", ColorSequences.autoSwitchSet(c, true) && c.log.equals(Arrays.asList(
                 "162 toggleAutoMode(0,true)", "163 getExtDecInfo(function&auto_switcher)")));
         ok("auto switch row: only in IMAX Enhanced, HDR Vivid and Filmmaker as the stock support list, else only while on"
@@ -471,19 +505,82 @@ public final class ColorTest {
                 && !ColorSequences.hdrPageShown(0) && !ColorSequences.hdrPageShown(2) && !ColorSequences.hdrPageShown(-1));
         ok("IMAX Enhanced: three sizes, no gain, no style filter", ColorSequences.hdrSizes(2).length == 3
                 && !ColorSequences.hdrGainAllowed(2) && ColorSequences.hdrGainAllowed(10) && !ColorSequences.filterAllowed(2));
+        resetFollowUps(c);
         ok("no call outside the allow list ranges", c.outOfRange == 0);
+    }
+
+    /**
+     * TITAN Noir Max beta25 (vendor 1.3.44): a white balance reset in HDR10 left HDR10 without its screen metadata while
+     * 186 still read the user's 80 / 2.0, and in game mode the colour reset stored the defaults but the vendor refused its
+     * picture reload. screenAgain: 186 then 185 with what it read; reapply: each value of the page through its setter.
+     */
+    static void resetFollowUps(FakeColor c) throws Exception {
+        c.filled = true;
+        c.gain = 20;
+        c.size = 80;
+        c.log.clear();
+        ok("after a reset in HDR: 186, then 185 with the gain and size it read", ColorSequences.screenAgain(c)
+                && c.log.equals(Arrays.asList("186 GetScreenMetaData()", "185 SetScreenMetaData(20,80)")));
+        c.gain = 0;
+        c.log.clear();
+        ok("after a reset in HDR: a gain out of range sends nothing", !ColorSequences.screenAgain(c) && c.writes().isEmpty());
+        c.gain = 10;
+        c.size = 85;
+        c.log.clear();
+        ok("after a reset in HDR: a size off the list sends nothing", !ColorSequences.screenAgain(c) && c.writes().isEmpty());
+        c.filled = false;
+        c.log.clear();
+        ok("after a reset in HDR: no answer sends nothing", !ColorSequences.screenAgain(c) && c.writes().isEmpty());
+        c.filled = true;
+
+        int[] wb = {50, 48, 52, 50, 50, 101};
+        System.arraycopy(wb, 0, c.wb2, 0, 6);
+        c.log.clear();
+        ok("2-point reset in game mode: each in-range gain and offset read, then set again (out of range not sent)",
+                ColorSequences.reapply(c, ColorSequences.RESET_WB2) == 5
+                        && c.log.contains("17 set(0,50)") && c.log.contains("19 set(0,48)") && c.log.contains("21 set(0,52)")
+                        && !c.log.contains("27 set(0,101)") && c.log.indexOf("18 get(0)") < c.log.indexOf("17 set(0,50)"));
+        c.wb2[5] = 50;
+        c.points.put(30, new int[] {40, 41, 42});
+        c.points.put(90, new int[] {40, 141, 42});
+        c.log.clear();
+        ok("11-point reset in game mode: every grey level read and set again (a level out of range not sent)",
+                ColorSequences.reapply(c, ColorSequences.RESET_WB11) == ColorSequences.WB_LEVELS.length - 1
+                        && c.log.contains("165 setOneOfMultiPointWB(30,{30,40,41,42})")
+                        && c.log.stream().noneMatch(l -> l.startsWith("165 setOneOfMultiPointWB(90,")));
+        c.points.put(90, new int[] {50, 50, 50});
+        c.hsy[1][2] = (byte) 120;
+        c.hsy[2][0] = (byte) 33;
+        c.log.clear();
+        ok("colour correction reset in game mode: each HSY array read and set again whole (out of range not sent)",
+                ColorSequences.reapply(c, ColorSequences.RESET_CC) == 2
+                        && c.log.contains("117 setHsyColorModel(0,2,[33, 50, 50, 50, 50, 50, 50])")
+                        && c.log.stream().noneMatch(l -> l.startsWith("117 setHsyColorModel(0,1,")));
+        c.hsy[1][2] = (byte) 50;
+        c.filled = false;
+        c.log.clear();
+        ok("colour reset in game mode: pages that read nothing send nothing", ColorSequences.reapply(c, ColorSequences.RESET_WB11) == 0
+                && ColorSequences.reapply(c, ColorSequences.RESET_CC) == 0 && c.writes().isEmpty());
+        c.filled = true;
+        boolean thrown = false;
+        try {
+            ColorSequences.reapply(c, 0x10000);
+        } catch (IllegalArgumentException e) {
+            thrown = true;
+        }
+        ok("colour reset in game mode: another class is refused", thrown);
     }
 
     static void adapter() throws Exception {
         FakeColor c = new FakeColor();
-        X50FeaturesTest.Rig rs30 = new X50FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro(), c);
+        Mt9681FeaturesTest.Rig rs30 = new Mt9681FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro(), c);
         rs30.hal.picMode = 9;  // sport: the stock picture settings page opens (PictureSettingsRule), AI refuses its pages
         for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_BLUE_OFFSET,
                 FeatureId.PICTURE_WB11_LEVEL, FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_HDR,
                 FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN_SIZE, FeatureId.PICTURE_AUTO_SWITCH,
                 FeatureId.PICTURE_STYLE_FILTER}) {
-            ok("RS30 and X50 implement " + f, rs30.f.implemented().contains(f) && X50Features.featuresOf("G0111").contains(f)
-                    && X50Features.featuresOf("G0100").contains(f));
+            ok("RS30 and X50 implement " + f, rs30.f.implemented().contains(f) && Mt9681Features.featuresOf("G0111").contains(f)
+                    && Mt9681Features.featuresOf("G0100").contains(f));
         }
         c.wb2[0] = 47;
         c.points.put(5, new int[] {44, 45, 46});
@@ -580,20 +677,20 @@ public final class ColorTest {
                 && c.writes().equals(Arrays.asList("162 toggleAutoMode(0,true)")));
         rs30.hal.picMode = 9;
         FakeColor xc = new FakeColor();
-        X50FeaturesTest.Rig x50 = new X50FeaturesTest.Rig("G0111", null, new ProPictureTest.FakePro(), xc);
+        Mt9681FeaturesTest.Rig x50 = new Mt9681FeaturesTest.Rig("G0111", null, new ProPictureTest.FakePro(), xc);
         x50.hal.picMode = 9;
         ok("X50: the same pages", x50.set(FeatureId.PICTURE_WB2_RED_GAIN, "51").kind == ResultKind.DONE
                 && xc.writes().equals(Arrays.asList("17 set(0,51)")));
-        X50FeaturesTest.Rig none = new X50FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro());
+        Mt9681FeaturesTest.Rig none = new Mt9681FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro());
         none.hal.picMode = 9;
         ok("no client: the rows read nothing and refuse", none.read().get(FeatureId.PICTURE_WB2_RED_GAIN) == null
                 && none.set(FeatureId.PICTURE_WB2_RED_GAIN, "50").kind == ResultKind.REFUSED
                 && none.run(FeatureId.PICTURE_CC_RESET).kind == ResultKind.REFUSED);
-        java.util.Set<FeatureId> some = java.util.EnumSet.copyOf(X50Features.featuresOf("G0155"));
+        java.util.Set<FeatureId> some = java.util.EnumSet.copyOf(Mt9681Features.featuresOf("G0155"));
         some.remove(FeatureId.PICTURE_WB2_GREEN_GAIN);
         FakeColor lone = new FakeColor();
         X50ColorRows rows = new X50ColorRows(new X50RowsEnv(rs30.hal, rs30.hdmi, null, null, lone, null, null, (k, v) -> { }, "G0155",
-                X50FeaturesTest.DIRECT, X50FeaturesTest.DIRECT, rs30.host, some, () -> MenuState.builder().build()));
+                Mt9681FeaturesTest.DIRECT, Mt9681FeaturesTest.DIRECT, rs30.host, some, () -> MenuState.builder().build()));
         MenuState.Builder b = MenuState.builder();
         rows.readRows(b);
         r = rows.set(FeatureId.PICTURE_WB2_GREEN_GAIN, "50");
@@ -629,7 +726,7 @@ public final class ColorTest {
         FakeColor c = new FakeColor();
         c.hdrType = 1;                                                    // HDR10: the HDR enhancement page shows
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), pro, c);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig("G0155", new Rs30RowsTest.FakePicture(), pro, c);
         r.hdmi.prop = new int[] {1, 1, 1};
         int[] modes = {10, 5, 9};
         String[] why = {PictureSettingsRule.NOTE_AI, PictureSettingsRule.NOTE_PERFORMANCE, PictureSettingsRule.NOTE_GAME};
@@ -695,7 +792,7 @@ public final class ColorTest {
 
     static void originalFrame() throws Exception {
         Rs30RowsTest.FakePicture p = new Rs30RowsTest.FakePicture();
-        X50FeaturesTest.Rig rs30 = new X50FeaturesTest.Rig("G0155", p);
+        Mt9681FeaturesTest.Rig rs30 = new Mt9681FeaturesTest.Rig("G0155", p);
         rs30.hal.picMode = 9;  // sport: the stock picture settings page opens (PictureSettingsRule), AI refuses motion compensation
         p.fd = 1;
         ok("FD boost on reads the original frame", "original".equals(rs30.read().get(FeatureId.PICTURE_MEMC)));
@@ -726,7 +823,7 @@ public final class ColorTest {
         // the X50 Ultra and Ultra Max: the same row, the same mutex (feature real_cinema_mode 1, no setOutputTiming)
         for (String model : new String[] {"G0111", "G0100"}) {
             Rs30RowsTest.FakePicture xp = new Rs30RowsTest.FakePicture();
-            X50FeaturesTest.Rig x50 = new X50FeaturesTest.Rig(model, xp);
+            Mt9681FeaturesTest.Rig x50 = new Mt9681FeaturesTest.Rig(model, xp);
             x50.hal.picMode = 9;
             xp.fd = 1;
             ok(model + ": FD boost on reads the original frame", "original".equals(x50.read().get(FeatureId.PICTURE_MEMC)));

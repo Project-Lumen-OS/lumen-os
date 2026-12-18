@@ -2,13 +2,10 @@
 package org.lumen.stats;
 
 /**
- * Where a host keeps its statistics state: the switch, the random install id and what the last successful send
+ * Where a host keeps its statistics state: the random install id and what the last successful send
  * reported. The updater keeps it in its Store (Stats), an app without an updater in PrefsState.
  */
 public interface StatsState {
-    /** The statistics switch. */
-    boolean on();
-
     /** The random install id, made on first use (Ping.newId). */
     String id();
 

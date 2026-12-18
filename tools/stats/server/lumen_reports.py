@@ -65,12 +65,15 @@ import threading
 import time
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import report_check  # noqa: E402
+
 MAX_BYTES = 5 * 1024 * 1024
 # a problem report in parts: the classic report (at most MAX_BYTES) plus the kept log of the last starts (gzipped
 # streams the projector chose, about 15 MB, BootLogs.Caps of apps/core/lumen-report; room for later growth)
 REPORT_PARTS_MAX_BYTES = 64 * 1024 * 1024
 KEEP_DAYS = 30
-STORE_MAX_BYTES = 8 * 1024 ** 3                      # gorodok: 98 GB disk, 82 GB free (2026-11-28)
+STORE_MAX_BYTES = 8 * 1024 ** 3                      # lumen-server: 98 GB disk, 82 GB free (2026-11-28)
 RATE_HOUR, RATE_DAY = 6, 20
 INSTALL_DAY = 10
 GLOBAL_DAY = 300
@@ -98,6 +101,19 @@ PART_SLOTS, PART_WAIT = 12, 5                        # parts handled at once (a 
 UPLOAD_RE = re.compile(r"^[0-9a-f]{32}$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 SERIAL_RE = re.compile(r"^[A-Za-z0-9._\-]{1,40}$")
+# the unit of a projector (apps/core/lumen-privacy UnitId): scrypt of the trimmed upper-case serial, 16 bits
+UNIT_SALT, UNIT_N, UNIT_R, UNIT_P, UNIT_HEX = b"LUMEN-UNIT-V1", 1 << 15, 8, 1, 4
+UNIT_RE = re.compile(r"^[0-9a-f]{4}$")
+
+
+def unit_of(serial):
+    """The unit of a serial exactly as lumen-privacy UnitId.of makes it on the projector: 4 hex digits of scrypt
+    (RFC 7914, N 2^15, r 8, p 1, salt LUMEN-UNIT-V1) of the trimmed upper-case serial; "" for no real serial."""
+    s = (serial or "").strip().upper()
+    if not s or s in ("UNKNOWN", "0123456789ABCDEF") or len(set(s)) < 3:
+        return ""
+    d = hashlib.scrypt(s.encode(), salt=UNIT_SALT, n=UNIT_N, r=UNIT_R, p=UNIT_P, maxmem=64 << 20, dklen=32)
+    return d.hex()[:UNIT_HEX]
 TEST_KIND = "test"
 CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"   # Crockford: no I, L, O, U
 CODE_LEN = 6
@@ -151,9 +167,17 @@ def check_headers(h, part=False):
     kind = (h.get("X-Lumen-Kind") or "manual").strip()
     if kind not in KINDS and kind != TEST_KIND:
         return 400, "header X-Lumen-Kind"
+    # the projector of a dump: X-Lumen-Unit (lumen-privacy UnitId, 4 hex); an Installer before it sent its serial in
+    # X-Lumen-Serial: that becomes the unit here at once (lumen_stats.unit_of) and the Sparks hash of the old form,
+    # never stored
+    unit = (h.get("X-Lumen-Unit") or "").strip()
+    if unit and (kind != DUMP_KIND or not UNIT_RE.match(unit)):
+        return 400, "header X-Lumen-Unit"
     serial = (h.get("X-Lumen-Serial") or "").strip()
     if serial and (kind != DUMP_KIND or not SERIAL_RE.match(serial)):
         return 400, "header X-Lumen-Serial"
+    if serial and not unit:
+        unit = unit_of(serial)
     query = part and (h.get("X-Lumen-Query") or "").strip() == "1"
     length = h.get("Content-Length")
     if length is None:
@@ -166,8 +190,8 @@ def check_headers(h, part=False):
         return 400, "empty" if n == 0 else "bad length"
     if n > (PART_MAX if part else MAX_BYTES):
         return 413, "too big"
-    f = {"install": install, "version": version, "model": model, "kind": kind, "length": n, "serial": serial,
-         "query": query}
+    f = {"install": install, "version": version, "model": model, "kind": kind, "length": n, "unit": unit,
+         "spark": report_check.spark_hash(install, serial), "query": query}
     if part:
         upload, sha = (h.get("X-Lumen-Upload") or "").strip(), (h.get("X-Lumen-Sha256") or "").strip()
         if not UPLOAD_RE.match(upload):
@@ -417,9 +441,9 @@ class Reports:
         self.store = Store(root, salt)
         self.limits = Limits()
         self.salt = salt
-        # on_dump(meta, serial, now): a stored dump for the statistics counter (lumen_stats.Store.add_dump)
+        # on_dump(meta, unit, now): a stored dump for the statistics counter (lumen_stats.Store.add_dump)
         self.on_dump = on_dump
-        # on_check(code, zip path, model, version, serial, now): a stored dump for the Sparks check (report_check.Sender)
+        # on_check(code, zip path, model, version, spark hash, now): a stored dump for the Sparks check (report_check.Sender)
         self.on_check = on_check
         self.parts = threading.Lock()
         self.slots = threading.BoundedSemaphore(PART_SLOTS)
@@ -429,12 +453,12 @@ class Reports:
         """A dump goes to the counter and to the Sparks check too; their failure never loses the stored zip."""
         if f["kind"] == DUMP_KIND and self.on_dump is not None:
             try:
-                self.on_dump(meta, f["serial"], now)
+                self.on_dump(meta, f["unit"], now)
             except Exception as e:      # noqa: BLE001  the zip is kept, the counter misses one
                 print("dump counter: %s" % e, file=sys.stderr)
         if f["kind"] == DUMP_KIND and self.on_check is not None:
             try:
-                self.on_check(meta["code"], self.store.find(meta["code"]), meta["model"], meta["version"], f["serial"], now)
+                self.on_check(meta["code"], self.store.find(meta["code"]), meta["model"], meta["version"], f["spark"], now)
             except Exception as e:      # noqa: BLE001  the zip is kept, the report waits for the moderator
                 print("dump check: %s" % e, file=sys.stderr)
 
@@ -555,11 +579,11 @@ class Reports:
         tmp = os.path.join(self.store.root, "tmp")
         data, mp = os.path.join(tmp, "part-%s.bin" % key), os.path.join(tmp, "part-%s.json" % key)
         dp = os.path.join(tmp, "done-%s.json" % key)
-        # what must stay the same over the parts, as keyed hashes: no install id or serial in clear on disk
+        # what must stay the same over the parts, as keyed hashes: no install id or unit in clear on disk
         same = {k: f[k] for k in ("version", "model", "kind", "total", "sha256")}
         same.update(install=self.store.install_hash(f["install"]),
-                    serial=hmac.new(self.salt, b"report-serial:" + f["serial"].encode(), hashlib.sha256).hexdigest()[:32]
-                    if f["serial"] else "")
+                    unit=hmac.new(self.salt, b"report-unit:" + f["unit"].encode(), hashlib.sha256).hexdigest()[:32]
+                    if f["unit"] else "")
         finished = None
         try:
             with self.parts:

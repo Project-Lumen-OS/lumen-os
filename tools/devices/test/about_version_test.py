@@ -131,7 +131,7 @@ try:
     for rel in ("devices/g0082/image/props.tsv", "devices/g0130/image/props.tsv"):
         s = open(os.path.join(G, rel)).read()
         ok("uses_about_version_" + rel.split("/")[1], "\tabout\t" in s and "(kmuradoff)" not in s, rel)
-    for rel in ("vendors/xgimi/lines/x50/x50.build.conf", "vendors/xgimi/lines/rs30/rs30.build.conf", "devices/g0130/build.conf"):
+    for rel in ("vendors/xgimi/lines/x50/x50.build.conf", "vendors/xgimi/lines/rs30/rs30.build.conf", "vendors/xgimi/lines/hb/hb.build.conf"):
         ok("stages_about_version_" + rel.split("/")[-1], "devices/_image/checks/about_version.py" in layered.read_text(os.path.join(G, rel)))
     for rel in ("devices/g0111/image/steps.tsv", "devices/g0155/image/steps.tsv"):
         ok("image_check_step_" + rel.split("/")[1], re.search(r"^\*\trun_root\tabout_version\.py\tcheck\t\{mn\}/system/build\.prop\t", open(os.path.join(G, rel)).read(), re.M) is not None)

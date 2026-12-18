@@ -60,5 +60,21 @@ mut refusal_unlogged 'refuse() {
 mut stderr_unlogged 'exec 2>> "$LOG"' ':'
 mut log_world_readable 'chmod 0640 "$LOG"' 'chmod 0644 "$LOG"'
 mut log_uncut '[ "$(wc -c < "$LOG")" -gt "$LOG_MAX" ]' 'false'
+# the Dolby Vision layer: only its files' Tmin lines, in range, read-only after a seal, the vendor's paths only
+mut dv_tmin_gate 'dv_tmin_only "$DVM/$name" "$f" || refuse' 'true || refuse'
+mut dv_other_line 'case "$a" in "Tmin = "[0-9].[0-9][0-9][0-9][0-9]) ;; *) r=1; break ;; esac' ':'
+mut dv_tmin_lo 'DV_TMIN_LO=1' 'DV_TMIN_LO=0'
+mut dv_tmin_hi 'DV_TMIN_HI=9999' 'DV_TMIN_HI=49'
+mut dv_no_seal_ro 'mount -o remount,ro "$DVM" || dv_fail' ': || dv_fail'
+mut dv_open_rw 'mount -o remount,rw "$DVM" || dv_fail "read-write remount of $DVM failed"
+        answer' ':
+        answer'
+mut dv_bind_ro 'mount -o bind "$DVM/$name" "$t"' 'mount -o bind,ro "$DVM/$name" "$t"'
+mut dv_stock_while_up 'if dv_up; then
+        n=$(ls "$DV/stock"' 'if false; then
+        n=$(ls "$DV/stock"'
+mut dv_open_needs_stock '[ -s "$DV/files.txt" ] && [ -n "$(ls "$DV/stock" 2>/dev/null)" ] || refuse' 'true || refuse'
+mut dv_path_gate 'case "$p" in /mnt/vendor/xgimiconfig/"$model"/HDR_BIN/dolby_user_0[1-9].txt) ;; *) continue ;; esac' ':'
+mut dv_top_readable 'chmod 0640 "$DV/top/$name"' 'chmod 0644 "$DV/top/$name"'
 echo "edid_bridge_mutate: $PASS killed, $FAIL not killed or broken"
 [ "$FAIL" -eq 0 ]

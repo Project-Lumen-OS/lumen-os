@@ -19,7 +19,7 @@ import org.lumen.ui.theme.Theme;
  * (KeyStoneArrowBt: a 40 px dot, the arrows 48 px at 44 px from it) where only the chosen corner is in the accent colour
  * and shows the arrows of the directions the projector still accepts (stock arrow probes), and the keys at the bottom.
  * Under the circle hint the step the arrows take (org.lumen.menu.KeystoneStep): "Step: standard" (stock) or, in the
- * accent colour, "Step: 1 pixel"; the keys name hold OK, which switches it (keystone-fine-1211).
+ * accent colour, "Step: 1 pixel"; the keys name hold OK, which switches it.
  * Our own drawing, no stock asset. The window is composed before the projector warps the picture, so the frame and the
  * marks move with the corners on the wall, as on stock. State only: the caller reads the projector and calls
  * {@link #show}.

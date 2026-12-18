@@ -40,7 +40,6 @@
 *	add	system/etc/permissions/privapp-permissions-z9xhome.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-home.xml
 *	add	system/etc/permissions/privapp-permissions-z9xsetup.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-setup.xml
 *	add	system/product/etc/default-permissions/z9x-home.xml	0:0	644	u:object_r:system_file:s0	home-default-permissions.xml
-*	add	system/product/etc/default-permissions/z9x-airplay.xml	0:0	644	u:object_r:system_file:s0	airplay-default-permissions.xml
 *	add	system/product/usr/keylayout/Generic.kl	0:0	644	u:object_r:system_file:s0	Generic.kl
 *	add	system/product/usr/keylayout/Vendor_0001_Product_0001.kl	0:0	644	u:object_r:system_file:s0	Vendor_0001_Product_0001.kl
 *	add	system/product/usr/keylayout/Vendor_000d_Product_3839.kl	0:0	644	u:object_r:system_file:s0	Vendor_000d_Product_3839.kl

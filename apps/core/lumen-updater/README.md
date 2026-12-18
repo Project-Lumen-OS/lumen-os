@@ -26,7 +26,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | `versions` | `VersionScheme.LEGACY` (x*10000+y*100+z) or `O1` (x*1000000+y*10000+z*100+n, betas and rcs below the final) |
 | `channels` | `ChannelRule.FIXED` (image URL else a default, one fixed beta file beside one stable file) or `PAIR` (the image's own URL, update-&lt;device&gt;-nogms / -test pair beside it) |
 | `defaultManifest`, `beta`, `fallbackFile` | the FIXED rule's data |
-| `guide` | install guide folder; null = the image's `ro.lumen.ota.guide` or `docs/install/<device>` |
+| `guide` | install guide folder; null = the image's `ro.lumen.ota.guide` or the install overview (`docs/install/`) |
 | `dir` | `OtaDir.APP_DATA` (device-protected, update_engine reads the metadata by path) or `CACHE` (/cache/lumen_ota for the recovery) |
 | `install` | `InstallKind.UPDATE_ENGINE` (the other slot) or `RECOVERY` (whole package after a restart) |
 | `checks` / `checksFrom` | `InstallChecks`: the ordered checks before an install, fixed or named by an image property |
@@ -50,7 +50,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | target spec | devices/g0082/apps/updater/target.spec | apps/updater/target.spec (neutral) | devices/g0058/apps/updater/target.spec | apps/updater/target.spec (neutral) |
 | manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid, RECOVERY) | apps/updater |
 | props | ro.lumen | ro.lumen | ro.lumen | ro.lumen |
-| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063): the registry installer_id |
+| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063), and since an earlier change every RS model (RS30, RS 20, T10: devices/<code>/model.toml [ota] wire_id): the registry installer_id |
 | versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
 | channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | FIXED: play6/update-play6.json, no beta | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
 | install | UPDATE_ENGINE | UPDATE_ENGINE | RECOVERY | UPDATE_ENGINE |
@@ -58,7 +58,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | DSU hand-over | no | yes | no | yes |
 | OTA certificate | ~/.lumen-keys ota (otacerts.zip) | goat_elegant ota | Play 6 ota | devices/<codename>/certs/ota.x509.pem (g0111: CN Lumen OS g0111 OTA, RSA-4096; g0100 its own) |
 | signing | Z9X platform key | HB platform key | Play 6 platform key | the model's platform key |
-| snapshots (STORAGE) | not checked (Z9X_GATE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax |
+| snapshots (STORAGE) | not checked (Z9X_GATE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax and the 19 RS ids |
 
 ## Which channel, which update
 
@@ -99,7 +99,32 @@ screen only call it.
   download, offline and online, a stale cached copy then the fresh one, a json ahead of its .sig, a 404, a build at the
   Install press, the installed build, a lower stable channel, beta off and a beta15 download left over after the unit was updated another way.
 
-## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since titan-open-1129 on the three TITAN)
+## Update modes (AutoMode, IdleInstall)
+
+The row "Automatic updates" (2026-12-16) cycles Notify only, Download automatically and Install automatically
+(`AutoMode.CYCLE`). Notify only is the default (`AutoMode.DEFAULT`): a unit that never chose follows it, so an update
+from a build whose default was Download automatically lands on Notify only; a saved choice stays, also the Off of
+earlier builds (shown as Off, no check by itself, the next press goes to Notify only).
+
+- Notify only: the check job tells about a newer build (notification), nothing downloads by itself.
+- Download automatically: the check job downloads the newest build; the install waits for the user's Install on the
+  offer screen, which shows the version, the notes and the sha256 (`Newest.confirmed`).
+- Install automatically: as Download automatically, then `IdleInstall` installs the downloaded, verified package only
+  in the idle window: a JobScheduler job with `setRequiresDeviceIdle` (the screen off or the screensaver for a while,
+  the window background dexopt uses), and then only when the launcher is the activity in front (under the
+  screensaver) and nothing plays (`AutoMode.idleFree`, a whitelist: never during a film, music, a game or an HDMI
+  source). Stock installs its downloaded update at power off and holds its notices while a film plays. The package's
+  sha256 goes into the log line `auto install (Install automatically, idle window): Lumen OS <version> sha256 <hash>`
+  and into the notification, and becomes the confirmed package of that install; a newer build found by the install's
+  last check waits for the next idle window. Only update_engine installs alone (the other slot, in the background; the
+  new version starts at the user's next restart, the updater never restarts by itself); a recovery install restarts at
+  once and always waits for the user (`AutoMode.installsAlone`). The last copy of such an install (`Finish`, seconds of
+  a full-screen notice) waits for the same window.
+
+Host test `test/org/lumen/updater/AutoModeTest.java`, wiring lines in `test/run.sh`, mutants `auto_*` in
+`test/mutate.py`.
+
+## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
 
 The X50 updater is the neutral recipe (one family recipe vendors/xgimi/lines/x50/app/LumenUpdater.layers, a byte copy of
 apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and devices/<codename>/ota.conf
@@ -113,7 +138,7 @@ Z9X gate, and reads update-<wire id>-test.json (beta images; never the installer
 update goes through update_engine into the other slot, which on an installed X50 is the stock slot a: the first
 update replaces the stock system there, the XGIMI USB stick is the way back. LumenDsuInstall gives the stock vbmeta flags 3 after the switch on every
 model (every image of the family carries the updater) so that first update boots. A TITAN installed from a build before
-titan-open-1129 has no updater in its image, so it is not offered newer builds.
+an earlier change has no updater in its image, so it is not offered newer builds.
 
 The X50 vendor declares compressed snapshots (ro.virtual_ab.compression.enabled, userspace snapshots, io_uring, xor)
 and its boot ramdisk starts snapuserd, so its payloads are VABC lz4. update_engine of the running Lumen wrote such a
@@ -122,10 +147,10 @@ booted and the merge ended (MergeCompleted in 20 s, no COW in /data). 1.0.10-bet
 check, which refuses compression: their cloud and USB stick installs stop at "compression on". A unit on them takes
 the fixed updater as an update of the system app (adb install), then updates over the cloud. The updater's
 versionCode (the version line of apps/updater/LumenUpdater.layers, until 2026-12-02 apps/LumenUpdater/BUILD_VERSION) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
-of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas and is 7 since the TITAN wire ids: raise it with every later change of the updater, or a copy installed
+of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas, 7 since the TITAN wire ids and is 8 since the RS wire ids (RS30, RS 20, T10): raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 
-## The last copy (Finish, owner 2026-12-02)
+## The last copy (Finish, 2026-12-02)
 
 An image whose `ro.lumen.ota.last_copy` names partitions (the X50 family and the HB: `xgimiconfig`, the vendor's
 read-write config, vendors/xgimi/modules/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The

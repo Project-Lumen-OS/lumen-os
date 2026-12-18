@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS: the DeviceConfig values of every image (install as /system/etc/init/lumen_device_config.rc; every image
+# places it, tools/build/build.py DEVICE_CONFIG; host test platform/image/test/device_config_test.sh). Each line stores
+# its value as the default of the key (`device_config put NAMESPACE KEY VALUE default`) at every boot, once the settings
+# service is up. The settings store keeps it, so at the next start system_server reads it before any service acts on
+# it, and a DeviceConfig reset keeps it as the default.
+#
+#   hdmi_control enable_numeric_soundbar_volume_ui_on_tv false
+#       No absolute volume behaviour over HDMI-CEC (AVB): the projector never tracks or sets the soundbar's level, as
+#       stock (2026-12-15; the stock frameworks have no full volume devices, so their HDMI-CEC service never
+#       starts it: lineage/patches/hdmi/README.md). LineageOS 21's HdmiControlService starts it in
+#       checkAndUpdateAbsoluteVolumeBehavior only through startNewAvbAudioStatusAction or the <Set Audio Volume Level>
+#       query, and lineage/patches/hdmi/0003 (in every base) turns both into "the soundbar does not support
+#       <Set Audio Volume Level>", where only this flag would still start the adjust-only kind. Off, the service
+#       switches to full volume behaviour and stays there. The volume keys still go to the soundbar as
+#       <User Control Pressed> / <User Control Released> (AudioService.adjustStreamVolume: a TV with System Audio on
+#       and an output that is not absolute), its <Report Audio Status> only reaches displayOsd, no
+#       <Set Audio Volume Level> goes out, no volume panel shows at a wake, and the race of the HDMI thread and the
+#       audio handler over the ARC output's volume behaviour (a system_server crash) has nothing to race. The service
+#       reads the flag at its start and on every change, so on the first boot after an update this line also ends an
+#       absolute volume the boot had started.
+# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_carry, lumen_gmsprops); the images run
+# permissive.
+
+on property:sys.boot_completed=1
+    exec_background u:r:su:s0 root root -- /system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv false default

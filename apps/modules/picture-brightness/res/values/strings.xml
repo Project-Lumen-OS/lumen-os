@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brightness meter's own texts (its rows); every language from apps/i18n/langs (target brightness). The card's
+     texts are lumen-scopes'. -->
+<resources>
+    <string name="brightness_row">Brightness meter</string>
+    <string name="brightness_scale_row">Brightness scale</string>
+    <string name="brightness_signal">Signal nits</string>
+    <string name="brightness_screen">Light on screen</string>
+    <string name="brightness_peak_row">Screen peak, nits</string>
+</resources>

@@ -322,7 +322,7 @@ interface Hal {
     int SHIFT_RIGHT = 4;
     int SHIFT_STOP = 5;
     /**
-     * The counted twin of a held move (ux2-1213, libxgimi v1.3.44 TiltShiftControl::setTiltShiftMove): type + 17 runs
+     * The counted twin of a held move (libxgimi v1.3.44 TiltShiftControl::setTiltShiftMove): type + 17 runs
      * the same axis the same way (18 up, 19 down, 20 left, 21 right; device commands 6 / 7 of the held 1 / 2) for
      * exactly the float's number of motor steps, then the motor stops by itself. No stock app sends it; the stock
      * shortest move is a held press (~0.15 s at 800 steps a second, tiltshift.ini MotorRunPPS: ~120 steps).

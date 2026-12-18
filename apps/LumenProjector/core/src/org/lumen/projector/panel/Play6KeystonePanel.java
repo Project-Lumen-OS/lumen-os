@@ -66,7 +66,7 @@ import org.lumen.ui.theme.Theme.Text;
  * x4 after 10, x8 after 20, x16 after 40) but never more than LEAD steps ahead of what the projector shows.
  * Keys: OK = next corner (TL -> TR -> BR -> BL); D-pad = move the corner; MENU = view; the held gear = pixel steps on
  * / off (org.lumen.menu.KeystoneStep: 1 panel pixel of 1920x1080 on both axes instead of the stock step; 185 takes
- * whole pixels, nothing finer exists; keystone-fine-1211; the card shows the step, a new card starts in the stock
+ * whole pixels, nothing finer exists; the card shows the step, a new card starts in the stock
  * one); BACK = save and exit (back to the quick panel when opened from it). Auto-hide, HOME and screen off also save.
  *
  * Owed calls survive a process death: the markers {@link #KEY_PAUSED} (573(2,true) owed) and {@link
@@ -853,7 +853,7 @@ public final class Play6KeystonePanel extends Panel {
     @Override
     protected boolean takesMenuKey() { return true; }
 
-    /** The held gear: pixel steps on / off (keystone-fine-1211). */
+    /** The held gear: pixel steps on / off. */
     @Override
     protected void onMenuHeld() {
         boolean on = step.toggle();

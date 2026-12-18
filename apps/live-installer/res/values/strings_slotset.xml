@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chk_slotset">The projector keeps a second copy of its own XGIMI firmware, and Lumen OS cannot start from that copy. Nothing changed. Update the projector with an official XGIMI firmware file from a USB stick. After that, start Lumen OS Live again from the Lumen OS Live app and install. You can also install Lumen OS from a computer. The guide on the project page shows how.</string>
+</resources>

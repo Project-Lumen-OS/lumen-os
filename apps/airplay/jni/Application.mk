@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Z9xAirPlay native build (ndk-build, NDK r29). Run through jni/build_native.sh, which
-# passes Z9X_ROOT (a space-free symlink to gsi/apps) and Z9X_BUILD (patched source copies).
+# passes Z9X_ROOT (a space-free symlink to apps) and Z9X_BUILD (patched source copies).
 
 APP_ABI := arm64-v8a armeabi-v7a
 APP_PLATFORM := android-34

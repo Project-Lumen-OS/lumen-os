@@ -4,7 +4,7 @@ package org.lumen.projector.panel;
 import org.lumen.projector.hal.PictureMode;
 
 /**
- * The HB menu's tokens (HbMenuGates, as HbMenuFeatures maps its read) for the signal panel's picture mode and motion
+ * The HB menu's tokens (HbMenuGates, as AidlMenuFeatures maps its read) for the signal panel's picture mode and motion
  * smoothing rows. A user picture mode has no fixed name, so its row stays hidden.
  */
 public final class HbSignalTokens implements SignalMenuTokens {

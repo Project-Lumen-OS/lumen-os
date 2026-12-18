@@ -50,7 +50,7 @@ MUTANTS = [
     ("X50 lens: no frame", X50 + "LensActivity.java", "new EdgeFrameView(this, EdgeFrame.GUIDES)", "new EdgeFrameView(this, null)"),
     ("X50 move: guides", X50 + "MoveActivity.java", "EdgeFrame.FRAME)", "EdgeFrame.GUIDES)"),
     ("X50 rotate: no frame", X50 + "RotateActivity.java", "new EdgeFrameView(this, EdgeFrame.FRAME)", "new EdgeFrameView(this, null)"),
-    # the geometry screens' test chart (zoom-pattern-1128)
+    # the geometry screens' test chart
     ("chart shown at open", MP + "EdgeFrameView.java", "private boolean chartShown;", "private boolean chartShown = true;"),
     ("chart never drawn", MP + "EdgeFrameView.java", "        if (chartShown) chart.draw(c, (int) w, (int) h);\n", ""),
     ("chart not the model's", MP + "EdgeFrameView.java", "FocusChart.geometry(MenuController.profile(getContext()))", "FocusChart.FULL"),

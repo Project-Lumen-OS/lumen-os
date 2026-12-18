@@ -26,7 +26,7 @@ public final class SignalValues {
     /** The read steps of our vendors in 1/100 Hz: the MI_EXTIN input timing (0.1 Hz) and a whole Hz chip rate. */
     public static final int STEP_TENTH_HZ = 10, STEP_WHOLE_HZ = 100;
     public boolean vrrMoving;
-    private final SteadyRate steady = new SteadyRate();
+    private SteadyRate steady = new SteadyRate();
     public Boolean interlaced, dvi;
     /** vendor getHdrType: 0 SDR, 1 HDR10, 2 Dolby Vision, 4 HLG, 5 HDR10+, 6 HDR Vivid */
     public Integer hdrType;
@@ -49,10 +49,29 @@ public final class SignalValues {
     public String pictureMode, memc;
     /** the menu's colour space option token of the stock OSD's colour space read (COLOR_SPACE, "picture.gamut") */
     public String colorSpace;
+    /** the vendor's raw colour space code behind {@link #colorSpace} (1 BT.2020, 2 DCI-P3, 3 BT.709, 4 native, 7 Adobe RGB, -1 no label), null = unread */
+    public Integer colorSpaceCode;
+    /**
+     * the colour space Auto colour space stands for now (Lumen Core's colorspace capability: the Store module's pick,
+     * a menu option token of "picture.gamut"), null = Auto does not steer it; the panel names it "BT.2020 (Auto)"
+     */
+    public String autoColorSpace;
     /** degrees C (TEMP_LIGHT, TEMP_SYSTEM) */
     public Integer tempLight, tempSystem;
     /** Android display mode (SCREEN) */
     public int screenWidth, screenHeight, screenRateCenti;
+    /**
+     * The frame rate of the film a projector app plays, mHz (VIDEO), and the panel's own timing, whole Hz (PANEL). A
+     * reader sets what it read (0 = failed or not ok); after {@link #tick} the fields hold what may be shown (0 =
+     * unknown): the video rate only under fresh playback evidence ({@link LocalVideo}), the panel timing only while
+     * its last read is fresh. Never filled from Android's display mode and never over HDMI.
+     */
+    public int videoMilli, panelHz;
+    private final LocalVideo local = new LocalVideo();
+    private int panelRaw;
+    private long panelAt;
+    /** A panel timing read older than this is gone (the card reads every 2 s). */
+    static final long PANEL_MS = 5_000L;
     /** media sound output (AUDIO_OUT): SignalFormat.OUT_*; sound format setting (SOUND_FORMAT): SignalFormat.FMT_* */
     public String audioOut, soundFormat;
     /** the HDMI receiver's own report (HDMI_FORMAT), null = hide its rows (FormatWatch never leaves an old one here) */
@@ -69,6 +88,14 @@ public final class SignalValues {
 
     /** Takes every field {@code fresh} read (items), keeps the rest. */
     public void merge(SignalValues fresh, Iterable<SignalItem> items, long now) {
+        merge(fresh, items, now, now);
+    }
+
+    /**
+     * Takes every field {@code fresh} read (items), keeps the rest. {@code askedAt}: when the read was asked, so a
+     * video rate is taken only under playback evidence that was there before the question.
+     */
+    public void merge(SignalValues fresh, Iterable<SignalItem> items, long now, long askedAt) {
         for (SignalItem i : items) {
             readAt.put(i, now);
             switch (i) {
@@ -105,17 +132,73 @@ public final class SignalValues {
                 case TEMP_SYSTEM: tempSystem = fresh.tempSystem; break;
                 case PICTURE_MODE: pictureMode = fresh.pictureMode; break;
                 case MEMC: memc = fresh.memc; break;
-                case COLOR_SPACE: colorSpace = fresh.colorSpace; break;
+                case COLOR_SPACE: colorSpace = fresh.colorSpace; colorSpaceCode = fresh.colorSpaceCode; break;
                 case SCREEN:
                     screenWidth = fresh.screenWidth; screenHeight = fresh.screenHeight;
                     screenRateCenti = fresh.screenRateCenti;
                     break;
+                case VIDEO: local.read(fresh.videoMilli, askedAt, now); break;
+                case PANEL: panelRaw = fresh.panelHz; panelAt = now; break;
                 case AUDIO_OUT: audioOut = fresh.audioOut; break;
                 case SOUND_FORMAT: soundFormat = fresh.soundFormat; break;
                 case HDMI_FORMAT: rx = fresh.rx; break;
                 default: break;
             }
         }
+    }
+
+    /** An app plays now or not (the Android side asks every tick while the apps are on screen). */
+    public void playback(boolean playing, long now) { local.playback(playing, now); }
+
+    /** The playback that plays now ({@code PlaybackEvidence.current}), null = none: another one starts a new run. */
+    public void playback(String id, long now) { local.playback(id, now); }
+
+    /** The fields to show at {@code now}: a video rate or panel timing that is not fresh any more reads 0 (unknown). */
+    public void tick(long now) {
+        videoMilli = local.value(now);
+        panelHz = panelRaw > 0 && now - panelAt <= PANEL_MS ? panelRaw : 0;
+    }
+
+    /** A video rate waits for its confirming read: ask again soon. */
+    public boolean videoPending() { return local.pending(); }
+
+    /** A whole read of {@code items} failed (no answer): what they would have told is not known any more. */
+    public void failed(Iterable<SignalItem> items) {
+        for (SignalItem i : items) {
+            if (i == SignalItem.VIDEO) {
+                local.failed();
+                videoMilli = 0;
+            } else if (i == SignalItem.PANEL) {
+                panelRaw = panelHz = 0;
+            }
+        }
+    }
+
+    /**
+     * The source on screen changed (another HDMI input, or the apps and an input): everything the old source told
+     * about its signal goes, so a new source never shows the old one's rate, format or flags for the moment before
+     * its own read. Settings of the projector (range, aspect, game mode, temperatures, the menu's picture reads) and
+     * the Android items stay.
+     */
+    public void switchSource(int newPort) {
+        port = newPort;
+        width = height = rateCenti = measuredCenti = rateStepCenti = 0;
+        steady = new SteadyRate();
+        vrrMoving = false;
+        interlaced = dvi = null;
+        hdrType = null;
+        chipWidth = chipHeight = chipRateCenti = chipStepCenti = 0;
+        edid = null;
+        allm = vrr = freesync = imax = filmmaker = null;
+        cec = arc = null;
+        physicalAddress = 0;
+        dvMode = null;
+        colorSpace = null;
+        colorSpaceCode = null;
+        rx = null;
+        local.reset();
+        videoMilli = 0;
+        panelRaw = panelHz = 0;
     }
 
     /** True when the signal the user sees changed: size, rate, HDR kind (a new film, a new console mode). */

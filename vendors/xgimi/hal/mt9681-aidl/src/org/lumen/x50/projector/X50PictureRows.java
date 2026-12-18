@@ -3,7 +3,6 @@ package org.lumen.x50.projector;
 
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.GamePictureOption;
 import org.lumen.menu.IrisRule;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -64,7 +63,7 @@ final class X50PictureRows extends X50Rows {
 
     /**
      * The option "Allow lowering brightness at F5.5 and F7" (IrisLight): with the light level and the iris of this
-     * model's stock, where X50Features offers it (an iris with f/5.5 and f/7 and a laser table read at both).
+     * model's stock, where Mt9681Features offers it (an iris with f/5.5 and f/7 and a laser table read at both).
      */
     boolean irisLight() { return features.contains(FeatureId.PICTURE_IRIS_LIGHT) && lamp() && iris(); }
 
@@ -73,7 +72,7 @@ final class X50PictureRows extends X50Rows {
 
     private boolean boost() { return env.light != null && env.light.boost; }
 
-    /** 3D: in this model's features (its stock tree has it, X50Features.featuresOf). */
+    /** 3D: in this model's features (its stock tree has it, Mt9681Features.featuresOf). */
     boolean threeD() { return features.contains(FeatureId.PICTURE_3D) && env.threeD != null; }
 
     private List<String> options3d() { return X50ThreeD.options(env.bootModel); }
@@ -100,10 +99,10 @@ final class X50PictureRows extends X50Rows {
      */
     private boolean originalFrame() { return env.menu.originalFrame(); }
 
-    /** The option Turn off Original frame rate in 3D: this model's row (X50Features.featuresOf), the motion row's calls. */
+    /** The option Turn off Original frame rate in 3D: this model's row (Mt9681Features.featuresOf), the motion row's calls. */
     private boolean frameOff3dRow() { return features.contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D) && env.picture != null; }
 
-    /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, X50Features.featuresOf). */
+    /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, Mt9681Features.featuresOf). */
     private boolean dbleOff3dRow() { return features.contains(FeatureId.PICTURE_DBLE_OFF_3D) && env.pro != null; }
 
     /** The option Turn off rainbow reduction in 3D: this model's row (the 3D row and the rainbow reduction row, PictureHolds). */
@@ -451,11 +450,6 @@ final class X50PictureRows extends X50Rows {
                 if (id < 0) throw new IllegalArgumentException("picture mode " + value);
                 if (dolbyPlays()) return Result.refused(R_UNAVAILABLE, readNow());   // stock: closed with Dolby Vision
                 boolean done = Sequences.pictureModeChoose(hal, env.menu, id, host::pause) == id;
-                // the Lumen option Allow picture mode in game mode: the pick of the game mode, latency settings off
-                if (done && GamePictureOption.on()) {
-                    X50GamePicture.picked(X50GamePicture.vendor(hal, env.hdmi, env.picture, env.pro, env.menu, host::pause,
-                            features), id);
-                }
                 return check(done);
             }
             case PICTURE_DYNAMIC_CONTRAST: {
@@ -486,7 +480,7 @@ final class X50PictureRows extends X50Rows {
                 boolean want = onOff(value);
                 int mode = hal.pictureMode();
                 if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(Menu.dynamicBlackBlockedKey(mode), readNow());
-                boolean done = Sequences.dynamicBlackSet(hal, want) == want;
+                boolean done = Sequences.dynamicBlackUserSet(hal, want) == want;
                 if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));
                 return check(done);
             }

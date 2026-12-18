@@ -145,11 +145,9 @@ final class KernelModulesCaps {
             try {
                 PackageManager pm = app.getPackageManager();
                 PackageInfo pi = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES);
-                boolean system = pi.applicationInfo != null
-                        && (pi.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
                 Set<String> moduleCerts = CoreGuard.moduleCerts(app);
                 Set<String> imageCerts = Signers.set(CoreGuard.digests(app, app.getPackageName()));
-                return ModuleTrust.module(pkg, CoreGuard.digests(pi.signingInfo), system, moduleCerts, imageCerts);
+                return ModuleTrust.module(pkg, CoreGuard.digests(pi.signingInfo), moduleCerts, imageCerts);
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
                 return false;
             }

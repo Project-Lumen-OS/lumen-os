@@ -76,6 +76,23 @@ public final class KeyEntryTest {
         check("picture".equals(MenuRequest.place(MenuRequest.SHOW_PANEL, "picture")), "a Home tile keeps its section");
         check(MenuRequest.place(MenuRequest.SHOW_PANEL, "") == null && MenuRequest.place(MenuRequest.SHOW_PANEL, null) == null,
                 "an empty section is the card");
+        // the Lumen Store's pin places for a module's own row: carried as the request's section, never a key's place
+        String quick = MenuRequest.PIN_QUICK + "org.lumen.module.dynamiclight/dynamic_light";
+        String keys = MenuRequest.PIN_KEYS + "org.lumen.module.dynamiclight/dynamic_light";
+        check("org.lumen.module.dynamiclight/dynamic_light".equals(MenuRequest.pinQuick(quick)) && MenuRequest.pinKeys(quick) == null,
+                "pin: the quick menu place names the module row");
+        check("org.lumen.module.dynamiclight/dynamic_light".equals(MenuRequest.pinKeys(keys)) && MenuRequest.pinQuick(keys) == null,
+                "pin: the remote key place names the module row");
+        check(MenuRequest.pinQuick(MenuRequest.PIN_QUICK) == null && MenuRequest.pinQuick(MenuRequest.PIN_QUICK + "pkg") == null
+                && MenuRequest.pinQuick(MenuRequest.PIN_QUICK + "pkg/") == null && MenuRequest.pinQuick(MenuRequest.PIN_QUICK + "/id") == null
+                && MenuRequest.pinKeys(null) == null && MenuRequest.pinQuick("picture") == null,
+                "pin: only PACKAGE/ID with both parts is a module row");
+        check(quick.equals(MenuRequest.place(MenuRequest.SHOW_PANEL, quick)) && !MenuRequest.byKey(MenuRequest.place(MenuRequest.SHOW_PANEL, keys)),
+                "pin: the request's section passes as it is, never a key's place");
+        check(MenuRequest.addressed(quick) && MenuRequest.addressed(keys) && MenuRequest.addressed(MenuRequest.PAGE + "picture")
+                && MenuRequest.addressed(MenuRequest.ROW + "settings.remote_keys") && MenuRequest.addressed(MenuRequest.ROW_PAGE + "x")
+                && !MenuRequest.addressed("picture") && !MenuRequest.addressed(null) && !MenuRequest.addressed(MenuRequest.PIN_KEYS),
+                "addressed: the menu's own address forms and the pin places, never a Home section name");
 
         System.out.println("KeyEntryTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

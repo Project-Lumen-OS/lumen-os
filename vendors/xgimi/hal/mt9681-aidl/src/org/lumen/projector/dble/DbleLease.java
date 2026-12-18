@@ -14,7 +14,7 @@ import java.util.function.LongSupplier;
  *
  * <p>Priority: a module that drives the laser itself and cannot work under the vendor's dynamic black (Dynamic laser)
  * asks as the owner ({@code dble.off owner=1}): while an owner holds, every other client's off answers busy and holds
- * nothing (DBLE is off for the owner anyway; its back can never end the owner's hold), and an owner that comes takes the
+ * nothing (DBLE is off for review anyway; its back can never end the maintainer's hold), and an owner that comes takes the
  * lease over the switchers holding it (ClipGuard), who learn busy at their next call. One owner at a time, the first.
  *
  * <p>The vendor calls (the family's {@link DbleSwitch}: off with its mark, back) go to the HAL thread in the order the

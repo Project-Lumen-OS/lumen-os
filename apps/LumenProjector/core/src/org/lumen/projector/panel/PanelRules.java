@@ -6,7 +6,7 @@ package org.lumen.projector.panel;
  * node, read from the dexdump because jadx did not decompile it, plus common.json rule lists; Z9X G0082 feature.xml:
  * support_Trapezoid_3D=0, display_gamemode_version=3, display_picture_mode_version=2). Each rule returns the FIRST
  * reason in the stock order, or {@link RefusalReason#NONE}. Raw vendor values, tested exactly as stock tests them. The
- * picture settings pages (basic and professional) follow the shared lumen-menu PictureSettingsRule (Z9xMenuRules).
+ * picture settings pages (basic and professional) follow the shared lumen-menu PictureSettingsRule (the Z9X adapter's stock rules).
  * A value that could not be read never refuses. Plain Java, no Android, no HAL: the
  * callers read the values (Snapshot on the main thread, or fresh reads on the HAL thread), this class only decides.
  * sh test/rules/run.sh
@@ -27,7 +27,7 @@ public final class PanelRules {
     /** One set of raw reads; null = not read / failed. */
     public static final class In {
         public Integer pic666, hdr620, fmt192, lumens175, opt647, hdmiFpsCenti;
-        public Boolean game55, to2d193, boost51, nativeFps283, ultra120, videoPlaying;
+        public Boolean game55, to2d193, nativeFps283, ultra120, videoPlaying;
         public boolean hdmi;
 
         public In pic(Integer v) { pic666 = v; return this; }
@@ -37,7 +37,6 @@ public final class PanelRules {
         public In lumens(Integer v) { lumens175 = v; return this; }
         public In opt(Integer v) { opt647 = v; return this; }
         public In game(Boolean v) { game55 = v; return this; }
-        public In boost(Boolean v) { boost51 = v; return this; }
         public In nativeFps(Boolean v) { nativeFps283 = v; return this; }
         public In u120(Boolean v) { ultra120 = v; return this; }
         public In video(Boolean v) { videoPlaying = v; return this; }
@@ -116,13 +115,6 @@ public final class PanelRules {
     public static RefusalReason aspect(In in, boolean gameOn) {
         if (gameOn) return RefusalReason.GAME;
         if (is3d(in)) return RefusalReason.THREE_D;
-        return RefusalReason.NONE;
-    }
-
-    /** Colour space (picture_gamut_athenaultra): Office (666 == 25), then Boost (IGmpf2 51). */
-    public static RefusalReason colorSpace(In in) {
-        if (is(in.pic666, PIC_OFFICE)) return RefusalReason.OFFICE;
-        if (Boolean.TRUE.equals(in.boost51)) return RefusalReason.BOOST;
         return RefusalReason.NONE;
     }
 

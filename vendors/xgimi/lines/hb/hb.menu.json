@@ -1,0 +1,12 @@
+{
+  "include": "devices/_menu/base.menu.json",
+  "note": "The HB line (MT9660 goat_elegant, the aidl-gmpf HAL family): what every model of the line shows the same way, from the stock trees dapengse / dapenghm / dapengfhm (G0130, G0148, G0118) and mengqinpro (G0147): picture aspect, sound modes and outputs, game speed, the game menu and the eye key. Each model gives its own tree's rows.",
+  "features": {
+    "picture.aspect": {"options": ["auto", "r16_9", "r4_3", "original"]},
+    "sound.mode": {"options": ["ai", "music", "movie", "karaoke", "sports"]},
+    "sound.output": {"options": ["auto", "speaker", "arc", "wired", "bt", "usb"], "jack": "manual"},
+    "game.speed": {"options": ["basic_hfr", "top_speed_hfr"], "ordered": true}
+  },
+  "keys": {"eye_gear_short": "restore_off"},
+  "game_menu": {"items": ["lat", "vrr", "hfr", "pic", "dark", "ar", "aim", "fps"]}
+}

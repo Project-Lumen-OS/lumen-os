@@ -61,7 +61,7 @@ public final class SupportRowsTest {
             check(code + ": other model", Support.match(t, Support.parse(X50.replace("G0111", code))).verdict
                     == Support.Verdict.MODEL);
         }
-        // a TITAN Noir Max under Lumen OS on the stock v1.3.44 vendor (the uname of report LR-MXYJYJ, the driver modules
+        // a TITAN Noir Max under Lumen OS on the stock v1.3.44 vendor (the uname of a user report, the driver modules
         // of the v1.3.44 FULL OTA)
         String stock1344 = "model=H0063\nlumen=\nkrel=5.15.192-android14-11-gc245c06d4331-dirty\nmdis=0\n"
                 + "drv_kdrv_xc=7c9d72baa62ce2acd1606a8ae458d2575ca8de61a7a947fddd9b395fbbc41ca4\n"

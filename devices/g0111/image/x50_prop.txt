@@ -16,11 +16,11 @@ ro.build.display.id=Lumen OS x50-@V@ (AP2A.240905.003, @BID@, test)
 # t12 (t11 review P0.1b): every test build has its own identity. Android re-runs the default permission grants and
 # rescans packages only when the build fingerprint differs from the one stored in /data (a reused DSU /data with the
 # previous tN's fingerprint never granted the new package). ro.build.fingerprint is derived by init from these.
-ro.build.version.incremental=eng.root.20261208.165621.x50@V@.@BID@
+ro.build.version.incremental=eng.root.20261217.124938.x50@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261208.165621.x50@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261208.165621.x50@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261217.124938.x50@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.x50@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -46,8 +46,8 @@ ro.product.product.model=XGIMI X50 Ultra
 +ro.lumen.model=G0111
 +ro.lumen.models=G0111
 +ro.lumen.family=horse_popular
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
-# install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The owner switch for a real X50 write,
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
+# install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The maintainer switch for a real X50 write,
 # ro.lumen.dsu_install.stock_write, is never set by the image (verify_tree_x50.py refuses it)
 +ro.lumen.dsu_install=1
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,

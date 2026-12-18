@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dvin_name">此输入的杜比视界</string>
+    <string name="dvin_on">开（Dolby Vision）</string>
+    <string name="dvin_off">关（HDR10）</string>
+    <string name="dvin_note">关：播放器改为发送 HDR10。适用于杜比视界画面中黑色发灰的情况。</string>
+    <string name="dvin_none">仅在屏幕上显示支持杜比视界的 HDMI 输入时可用。</string>
+    <string name="dvin_failed">无法切换此输入的杜比视界。</string>
+    <string name="dvb_name">Dolby Vision 黑色电平（测试版）</string>
+    <string name="dvb_corrected">校正（Lumen）</string>
+    <string name="dvb_stock">原厂</string>
+    <string name="dvb_note">校正：Dolby Vision 以 0.005 尼特而非 0.1 尼特为黑位目标，黑色保持纯黑，暗部细节得以保留。仅保存在内存中。</string>
+    <string name="dvb_none">在这台投影仪上播放过一次 Dolby Vision 后可用。</string>
+    <string name="dvb_failed">无法更改 Dolby Vision 黑色电平。</string>
+</resources>

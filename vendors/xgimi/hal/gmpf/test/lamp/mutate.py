@@ -20,7 +20,7 @@ D = P + 'dream/DreamLamp.java'
 T = P + 'power/TimerLamp.java'
 
 MUTANTS = [
-    # name, file (relative to gsi/), old (once in the file), new
+    # name, file (relative to the source tree), old (once in the file), new
     ('the dim level itself is not ours', R, 'return level >= 1 && level <= dimLevel;',
      'return level >= 1 && level < dimLevel;'),
     ('a level raised during the screensaver is overwritten', R, 'return level >= 1 && level <= dimLevel;',

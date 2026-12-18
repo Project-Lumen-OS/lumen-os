@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">撤销复制</string>
     <string name="lumen_m_inputs_undo_ask">每个信号源将恢复复制前的 %1$s（%2$s）设置。是否继续？</string>
     <string name="lumen_m_inputs_undone">已恢复之前的设置。</string>
+    <string name="lumen_m_inputs_game">复制到游戏模式</string>
+    <string name="lumen_m_inputs_game_ask">%1$s（%2$s）的设置将应用到所有信号源在此信号类型下的游戏画面模式。每个信号源下次运行游戏模式时获取这些设置。会增加输入延迟的设置和动态黑位保持游戏模式中的值。是否继续？</string>
+    <string name="lumen_m_inputs_game_done">已保存。下次运行游戏模式时游戏模式将获取这些设置。</string>
 </resources>

@@ -1,4 +1,4 @@
-# arch-4ab-1203 (architecture cleanup 4b, the vendor layer: the XGIMI modules): the moves of the step, OLD<TAB>NEW
+# an earlier change (architecture cleanup 4b, the vendor layer: the XGIMI modules): the moves of the step, OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). The four shared source modules that only speak to XGIMI's vendor services (the gmpf
 # client and call layer, the raw Binder transport of XGIMI's AIDL services, the copy of the XGIMI firmware set, the
 # stock AI picture quality) leave the vendor-neutral apps/core for vendors/xgimi/modules. Their names and module.conf

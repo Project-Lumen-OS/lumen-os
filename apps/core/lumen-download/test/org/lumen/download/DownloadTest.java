@@ -455,6 +455,34 @@ public final class DownloadTest {
         s.stop();
     }
 
+    /**
+     * The switch "no contact" goes on after the size probe resolved the CDN link and before the download: not one range
+     * request may reach the CDN (an opener like the updater's, whose own open() does not read the switch).
+     */
+    static void switchAfterProbe() throws Exception {
+        byte[] d = random(2 << 20, 14);
+        Server s = new Server(d);
+        java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
+        ParallelDownload.Opener plain = opener();
+        ParallelDownload.Opener o = new ParallelDownload.Opener() {
+            @Override public HttpURLConnection open(String url) throws IOException { return plain.open(url); }
+
+            @Override public boolean allowed(URL u) { return !off.get() && plain.allowed(u); }
+        };
+        File f = fresh("switch.zip");
+        try {
+            new ParallelDownload(o, r -> new Thread(r, "dl-test"), FAST, m -> {
+                if (m.startsWith("download: ranges")) off.set(true);     // logged after the probe, before the first range
+            }).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
+            ok("switch after the probe: refused", false);
+        } catch (IOException e) {
+            ok("switch after the probe: refused (" + e.getMessage() + ")", true);
+        }
+        ok("switch after the probe: range requests " + s.ranges.get(),
+                s.ranges.get() == 0 && !f.exists());
+        s.stop();
+    }
+
     static void noRange() throws Exception {
         byte[] d = random(3 << 20, 4);
         Server s = new Server(d);
@@ -476,6 +504,187 @@ public final class DownloadTest {
         ok("Range lost on the redirect: content", same(f, d));
         ok("Range lost on the redirect: the CDN link asked directly, ranges used", !s.rangeStarts.isEmpty());
         s.stop();
+    }
+
+    /** answers 3xx to `to` (no Location when empty) or, with no `to`, 200; counts its requests and notes the Range */
+    static final class Hop {
+        final HttpServer http;
+        final AtomicInteger hits = new AtomicInteger();
+        volatile String to, range;
+        volatile int code = 302;
+        volatile Runnable before;
+
+        Hop() throws IOException {
+            http = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            http.createContext("/", ex -> {
+                hits.incrementAndGet();
+                range = ex.getRequestHeaders().getFirst("Range");
+                ex.getRequestBody().readAllBytes();
+                Runnable b = before;
+                if (b != null) b.run();
+                String t = to;
+                if (t != null && ex.getRequestURI().getPath().equals("/f")) {
+                    if (!t.isEmpty()) ex.getResponseHeaders().add("Location", t);
+                    ex.sendResponseHeaders(code, -1);
+                } else {
+                    byte[] body = "hello".getBytes();
+                    ex.sendResponseHeaders(200, body.length);
+                    ex.getResponseBody().write(body);
+                }
+                ex.close();
+            });
+            http.start();
+        }
+
+        int port() { return http.getAddress().getPort(); }
+
+        String url() { return "http://127.0.0.1:" + port() + "/f"; }
+
+        void reset() { hits.set(0); range = null; before = null; to = null; code = 302; }
+    }
+
+    /** an opener that turned the automatic redirects off, as the installer's: only http://127.0.0.1, nothing while off */
+    static ParallelDownload.Opener byHand(java.util.concurrent.atomic.AtomicBoolean off) {
+        return new ParallelDownload.Opener() {
+            @Override
+            public HttpURLConnection open(String url) throws IOException {
+                if (off.get()) throw new IOException("switch on");
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(2000);
+                c.setReadTimeout(2000);
+                c.setUseCaches(false);
+                return c;
+            }
+
+            @Override
+            public boolean allowed(URL u) { return !off.get() && "http".equals(u.getProtocol()) && "127.0.0.1".equals(u.getHost()); }
+        };
+    }
+
+    static void redirectsByHand() throws Exception {
+        Hop a = new Hop(), b = new Hop();
+        java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
+        ParallelDownload.Opener o = byHand(off);
+        try {
+            for (int code : new int[] { 301, 302, 303, 307, 308 }) {
+                a.reset(); b.reset();
+                a.code = code;
+                a.to = b.url();
+                java.util.Set<HttpURLConnection> track = java.util.concurrent.ConcurrentHashMap.newKeySet();
+                HttpURLConnection c = ParallelDownload.request(o, a.url(), x -> x.setRequestProperty("Range", "bytes=0-0"), track);
+                ok("by hand " + code + ": ends at the target", c.getResponseCode() == 200 && c.getURL().toString().equals(b.url())
+                        && a.hits.get() == 1 && b.hits.get() == 1);
+                ok("by hand " + code + ": the headers go on to the target", "bytes=0-0".equals(b.range));
+                ok("by hand " + code + ": only the final connection is tracked", track.size() == 1 && track.contains(c));
+                c.disconnect();
+            }
+            // the switch goes on while the first answer is on its way: the second server is never asked
+            a.reset(); b.reset();
+            a.to = b.url();
+            a.before = () -> off.set(true);
+            java.util.Set<HttpURLConnection> track = java.util.concurrent.ConcurrentHashMap.newKeySet();
+            try {
+                ParallelDownload.request(o, a.url(), x -> { }, track);
+                ok("switch on before the redirect: refused", false);
+            } catch (IOException e) {
+                ok("switch on before the redirect: refused", true);
+            }
+            ok("switch on before the redirect: the second server got " + b.hits.get() + " requests", b.hits.get() == 0 && a.hits.get() == 1);
+            ok("switch on before the redirect: no connection left tracked", track.isEmpty());
+            off.set(false);
+            // another host, another scheme: refused before any connection
+            for (String to : new String[] { "http://localhost:" + b.port() + "/f", "file:///etc/hostname", "https://127.0.0.1:" + b.port() + "/f" }) {
+                a.reset(); b.reset();
+                a.to = to;
+                try {
+                    ParallelDownload.request(o, a.url(), x -> { }, null);
+                    ok("redirect to " + to + ": refused", false);
+                } catch (IOException e) {
+                    ok("redirect to " + to + ": refused", true);
+                }
+                ok("redirect to " + to + ": the target got " + b.hits.get() + " requests", b.hits.get() == 0 && a.hits.get() == 1);
+            }
+            // a loop ends after MAX_HOPS redirects
+            a.reset();
+            a.to = a.url();
+            try {
+                ParallelDownload.request(o, a.url(), x -> { }, null);
+                ok("loop: refused", false);
+            } catch (IOException e) {
+                ok("loop: refused (" + e.getMessage() + ")", String.valueOf(e.getMessage()).startsWith("too many redirects"));
+            }
+            ok("loop: " + a.hits.get() + " requests", a.hits.get() == ParallelDownload.MAX_HOPS + 1);
+            // a relative address is read against the address that answered
+            a.reset();
+            a.to = "/g";
+            HttpURLConnection rel = ParallelDownload.request(o, a.url(), x -> { }, null);
+            ok("relative redirect: ends on the same server", rel.getResponseCode() == 200 && rel.getURL().getPath().equals("/g") && a.hits.get() == 2);
+            rel.disconnect();
+            // a redirect with no address is the answer itself; an opener that asks for automatic redirects gets none
+            a.reset(); b.reset();
+            a.to = "";
+            HttpURLConnection c = ParallelDownload.request(o, a.url(), x -> { }, null);
+            ok("no Location: the answer is returned", c.getResponseCode() == 302);
+            c.disconnect();
+            a.reset(); b.reset();
+            a.to = b.url();
+            c = ParallelDownload.request(opener(), a.url(), x -> { }, null);
+            ok("an opener that asks for automatic redirects: followed by hand all the same",
+                    c.getResponseCode() == 200 && a.hits.get() == 1 && b.hits.get() == 1);
+            c.disconnect();
+            // ... and the hop is judged: a host that opener refuses is never connected
+            a.reset(); b.reset();
+            a.to = "http://localhost:" + b.port() + "/f";
+            try {
+                ParallelDownload.request(opener(), a.url(), x -> { }, null);
+                ok("an opener that asks for automatic redirects: a refused host is not followed", false);
+            } catch (IOException e) {
+                ok("an opener that asks for automatic redirects: a refused host is not followed", true);
+            }
+            ok("an opener that asks for automatic redirects: the refused host got " + b.hits.get() + " requests", b.hits.get() == 0);
+        } finally {
+            a.http.stop(0);
+            b.http.stop(0);
+        }
+    }
+
+    /** a header given as `first` goes to the first address only; the switch going on stops the hop (the shared test double) */
+    static void redirectGate() throws Exception {
+        java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
+        ParallelDownload.Opener o = new ParallelDownload.Opener() {
+            @Override public HttpURLConnection open(String url) throws IOException {
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(2000);
+                c.setReadTimeout(2000);
+                return c;
+            }
+
+            @Override public boolean allowed(URL u) { return !(off.get() && u.getHost().endsWith("lumen-os.net")); }
+        };
+        try (RedirectMock m = new RedirectMock()) {
+            m.location = m.url("/ok");
+            HttpURLConnection c = ParallelDownload.request(o, m.url("/r"), x -> x.setRequestProperty("X-Plain", "1"),
+                    x -> x.setRequestProperty("X-Key", "secret"), null);
+            ok("first: the redirect is followed", c.getResponseCode() == 200 && m.hits() == 2);
+            c.disconnect();
+            java.util.List<String> got = m.requests();
+            ok("first: the credential went to the first address", got.get(0).contains("X-Key: secret"));
+            ok("first: the credential did not follow the redirect", !got.get(1).contains("X-Key"));
+            ok("first: the plain header goes on", got.get(1).contains("X-Plain: 1"));
+            // the switch goes on while the first answer is on its way: the next address is never connected
+            m.reset();
+            m.location = "http://stats.lumen-os.net/lumen/v1/x";
+            m.beforeAnswer = () -> off.set(true);
+            try {
+                ParallelDownload.request(o, m.url("/r"), x -> { }, null);
+                ok("gate: the hop to a Lumen server is refused", false);
+            } catch (ParallelDownload.Refused e) {
+                ok("gate: the hop to a Lumen server is refused", true);
+            }
+            ok("gate: connections to the second host: " + m.proxied(), m.proxied() == 0 && m.hits() == 1);
+            off.set(false);
+        }
     }
 
     static void weakEtag() throws Exception {
@@ -605,8 +814,11 @@ public final class DownloadTest {
             resume();
             expiredLink();
             refusedAtStart();
+            switchAfterProbe();
             noRange();
             rangeLostOnRedirect();
+            redirectsByHand();
+            redirectGate();
             weakEtag();
             cutConnections();
             changedOnServer();

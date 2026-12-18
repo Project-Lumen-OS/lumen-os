@@ -2,7 +2,7 @@
 package org.lumen.home.model;
 
 /**
- * The texts of a "Continue watching" item (owner complaint: "Продолжить" four times, a cut
+ * The texts of a "Continue watching" item (user complaint: "Продолжить" four times, a cut
  * series synopsis): the title once, a season and episode line only for series, one time-left line, the episode's own
  * description. Pure: the words come through {@link Words}, so host tests run without resources.
  */

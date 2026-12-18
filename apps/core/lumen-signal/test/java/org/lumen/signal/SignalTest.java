@@ -47,7 +47,7 @@ public final class SignalTest {
         assertWithMessage("rate leading zero").that(SignalFormat.rate(2305, '.')).isEqualTo("23.05");
         assertWithMessage("rate none").that(SignalFormat.rate(0, '.')).isEqualTo("");
         assertWithMessage("size").that(SignalFormat.size(3840, 2160)).isEqualTo("3840\u00d72160");
-        assertWithMessage("mode: the owner's format, never glued")
+        assertWithMessage("mode: the maintainer's format, never glued")
                 .that(SignalFormat.mode(SignalFormat.size(1920, 1080), "60 Hz")).isEqualTo("1920\u00d71080 @ 60 Hz");
         assertWithMessage("mode without a rate")
                 .that(SignalFormat.mode("1920\u00d71080", null)).isEqualTo("1920\u00d71080");
@@ -255,6 +255,7 @@ public final class SignalTest {
                     .that(worst <= SignalBudget.MAX_PER_SECOND).isTrue();
             for (SignalItem i : all) {
                 if (!i.card() && m != PanelMode.DETAIL) continue;
+                if (i.appsOnly()) continue;               // read over the apps only (LocalVideoTest)
                 assertWithMessage(m + ": " + i + " read").that(count.getOrDefault(i, 0) > 0).isTrue();
             }
         }
@@ -314,11 +315,11 @@ public final class SignalTest {
         assertWithMessage("smooth verdict").that(s.judder).isEqualTo(Judder.SMOOTH);
         assertWithMessage("verdict text").that(s.verdict).isEqualTo("verdict_smooth");
         assertWithMessage("sound").that(s.sound).isEqualTo("sound_line|out_earc");
-        assertWithMessage("card rows in the owner's order")
+        assertWithMessage("card rows in the maintainer's order")
                 .that(s.cardRows.toString())
                 .isEqualTo("[r_aspect = 16:9 (aspect_setting|aspect_auto), r_range = range_auto, "
                 + "r_hdr = hdr_dolby]");
-        assertWithMessage("full panel rows (the owner's order: aspect, range, HDR, then the rest)")
+        assertWithMessage("full panel rows (the maintainer's order: aspect, range, HDR, then the rest)")
                 .that(keys(s).toString()).isEqualTo("[r_input, r_link, r_aspect, r_range, r_hdr, "
                 + "r_imax, r_filmmaker, r_edid, r_port, r_allm, r_vrr, "
                 + "r_freesync, r_chip, r_cadence, r_game_mode, r_hgig, r_tone_map, r_dv_mode, r_temp_light, r_temp_system, "
@@ -382,15 +383,16 @@ public final class SignalTest {
         v.port = 0;
         s = SignalSheet.build(v, allItems(), WORDS);
         assertWithMessage("apps port").that(s.port).isEqualTo("port_apps");
-        assertWithMessage("apps big = Android screen, the live bug '1920x108060' cannot come back")
-                .that(s.big).isEqualTo("1920\u00d71080 @ hz|60");
+        assertWithMessage("apps: no big mode line, Android's screen is a labelled row (the live bug '1920x108060' cannot come back)")
+                .that(s.big).isNull();
         assertWithMessage("apps rows")
                 .that(keys(s).toString())
-                .isEqualTo("[r_source, r_screen, r_chip, r_game_mode, r_hgig, r_tone_map, r_temp_light, r_temp_system, r_out, "
-                + "r_sound_format]");
+                .isEqualTo("[r_source, r_video, r_screen, r_panel, r_game_mode, r_hgig, r_tone_map, r_temp_light, r_temp_system, "
+                + "r_out, r_sound_format]");
         assertWithMessage("apps: no HDMI chips").that(s.chips.size()).isEqualTo(0);
         assertWithMessage("apps: no verdict").that(s.verdict).isEqualTo(null);
-        assertWithMessage("apps: no card lines").that(s.cardRows.size()).isEqualTo(0);
+        assertWithMessage("apps: the card's three rates, none of them invented")
+                .that(s.cardRows.toString()).isEqualTo("[r_video = unknown, r_screen = 1920\u00d71080 @ hz|60, r_panel = unknown]");
     }
 
     /** Each item off: exactly its rows go, the rest stays (the model hides what it cannot read). */
@@ -418,6 +420,8 @@ public final class SignalTest {
         own.put(SignalItem.SOUND_FORMAT, List.of("r_sound_format"));
         own.put(SignalItem.GAME, List.of("r_game_mode"));
         own.put(SignalItem.SCREEN, List.of());
+        own.put(SignalItem.VIDEO, List.of());       // over the apps only (LocalVideoTest)
+        own.put(SignalItem.PANEL, List.of());
         own.put(SignalItem.AUDIO_OUT, List.of("r_out"));
         own.put(SignalItem.HDMI_FORMAT, List.of());   // no receiver report in full(): its rows are in HdmiRxTest
         own.put(SignalItem.PICTURE_MODE, List.of());  // WORDS has no menu words: those rows are in menuRows()
@@ -596,7 +600,8 @@ public final class SignalTest {
         v.port = 0;
         s = SignalSheet.build(v, allItems(), MENU);
         assertWithMessage("over apps too: the card line and both rows")
-                .that(s.cardRows.toString()).isEqualTo("[M:picture.mode = picture.mode=ai]");
+                .that(s.cardRows.toString()).isEqualTo("[r_video = unknown, r_screen = 1920\u00d71080 @ hz|60, r_panel = unknown, "
+                + "M:picture.mode = picture.mode=ai]");
         assertWithMessage("apps: both rows in the projector section")
                 .that(keys(s).contains("picture_mode") && keys(s).contains("memc")).isTrue();
         assertWithMessage("picture mode on the card, MEMC only in the full panel")
@@ -779,7 +784,7 @@ public final class SignalTest {
     }
 
     /**
-     * The X50 family's two rate reads (Slava's X50 Ultra beta24 with a PGenerator+ on HDMI 3, 2026-12-01, siggen-1201
+     * The X50 family's two rate reads (a tester's X50 Ultra beta24 with a PGenerator+ on HDMI 3, 2026-12-01
      * fps_b24 and log_2398): getVideoInfo rounds to 0.1 Hz, getDispOutputFps is the receiver's mHz cut to whole Hz.
      * {source, input read, chip read, the rate the card shows}.
      */

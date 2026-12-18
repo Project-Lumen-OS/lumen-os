@@ -53,7 +53,7 @@ final class Zoom {
      * The optical step when this screen opened (stock ZoomStateView.isOpticalCurStep, taken once per window in
      * onAttachedToWindow); -1 = not read yet. A reopen within the screen (MENU reset, the page switch) keeps it, the
      * screen's close forgets it: LensActivity keeps one Zoom for the process, and a kept value made every later screen
-     * start an autofocus once any screen had moved the lens (Slava's X50, beta32).
+     * start an autofocus once any screen had moved the lens (a tester's X50, beta32).
      */
     private int entryOpt = -1;
     private float startRatio = 1f, endRatio = 1.25f;

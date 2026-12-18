@@ -19,7 +19,7 @@ G=$(cd "$(dirname "$0")/../../.." && pwd)
 R=$G/devices/g0111/research
 B=$G/devices/g0130/research/banned.tsv
 MOD=$G/vendors/xgimi/modules/lumen-hal
-# fftb-1207: MediaTek's frame capture beside gmpf has its own stock table (check_aidl_hal.py --codes-iface)
+# MediaTek's frame capture beside gmpf has its own stock table (check_aidl_hal.py --codes-iface)
 VSS=$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv
 W=$(mktemp -d "${TMPDIR:-/tmp}/unban_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
@@ -129,7 +129,7 @@ sub "$W/allowed.tsv" $'setScreenRotation\tboolean(int, float)\targs:5..6,f:0.5..
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_reversed_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: bad float range"
 menu; sub "$W/LumenProjector/$GM" '"setScreenRotation", "5..6,f:0.5..90")' '"setScreenRotation", "5..6,f:-0..90")'
 sub "$W/allowed.tsv" $'setScreenRotation\tboolean(int, float)\targs:5..6,f:0.5..90\t' $'setScreenRotation\tboolean(int, float)\targs:5..6,f:-0..90\t'
-# ux2-1213: a lower bound below zero is compared by value (ArgSpec), but -0.0 as the lower bound stays malformed
+# a lower bound below zero is compared by value (ArgSpec), but -0.0 as the lower bound stays malformed
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_minus_zero_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: bad"
 menu; sub "$W/LumenProjector/$GM" '"setScreenRotation", "5..6,f:0.5..90")' '"setScreenRotation", "5..6,f:0.5..180")'
 chk "$W/LumenProjector" "$W/allowed.tsv" "$UN"; RC=$?; expect float_range_differs_refused 1 "rule 8: Call.SET_SCREEN_ROTATION: args '5..6,f:0.5..180', the allowed.tsv row has '5..6,f:0.5..90'"
@@ -169,16 +169,24 @@ unbanned = lambda c: reg[c]["hal_unbanned"].split(":", 1)[1].replace("{codename}
 for c in X50[1:]:
     if rows(unbanned(c)) != rows("devices/g0111/research/unbanned_lumenprojector.tsv"):
         bad.append("the %s exceptions (%s) are not the g0111 rows" % (c, unbanned(c)))
-# the one other list: the Z9X HB's vendor sleep step (2026-11-27, str-gmpf-1127: PowerManager 6 goToSleep(0, 0)),
-# for its projector app only
-HB = ("g0130", "vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_lumenprojector.tsv")
+# the one other list: the Z9X HB's vendor sleep step (2026-11-27, an earlier change: PowerManager 6 goToSleep(0, 0)),
+# for its projector app only; every model of the line of the g0130 (the family folder its descriptor includes: the
+# same projector app, gmpf HAL and stock xgimiPrepareSleep) names it in its own folder, row for row the g0130 list
+fam = next(f for f in (layered.family_of(os.path.relpath(p, G)) for p in
+                       layered.files(os.path.join(G, "devices", "g0130", "device.conf"))[1:]) if f)
+LINE_MODELS = tuple(sorted(layered.members(G, fam), key=lambda c: c != "g0130"))   # g0130 first: the reference rows
+SLEEP_APP = "vendors/xgimi/hal/aidl-gmpf"
+sleep_entry = lambda c: "%s:devices/%s/research/unbanned_lumenprojector.tsv" % (SLEEP_APP, c)
+for c in LINE_MODELS[1:]:
+    if reg[c].get("hal_unbanned") != sleep_entry(c) or rows(unbanned(c)) != rows(unbanned("g0130")):
+        bad.append("the %s exceptions (%s) are not the g0130 rows in its own folder" % (c, reg[c].get("hal_unbanned")))
 for c, v in sorted(reg.items()):
-    if c not in X50 and v.get("hal_unbanned") and (c, v["hal_unbanned"]) != HB:
+    if c not in X50 and v.get("hal_unbanned") and not (c in LINE_MODELS and v["hal_unbanned"] == sleep_entry(c)):
         bad.append("%s has hal_unbanned %s" % (c, v["hal_unbanned"]))
     if c not in X50 and v.get("hal_check") == "aidl-table":
         for app, _ in check_hal.entries(v):
             if "--unbanned" in check_hal.command(G, v, app=os.path.join(G, app), app_rel=app) \
-                    and (c, app) != (HB[0], HB[1].split(":")[0]):
+                    and not (c in LINE_MODELS and app == SLEEP_APP):
                 bad.append("%s %s gets --unbanned" % (c, app))
 # devices.py: a copy of the registry with a wrong entry must not load
 t = tempfile.mkdtemp()

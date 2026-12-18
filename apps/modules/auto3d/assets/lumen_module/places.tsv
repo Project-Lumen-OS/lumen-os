@@ -1,0 +1,3 @@
+# Where the Auto 3D row stands (grammar: apps/core/lumen-module-api ModuleRows places): beside the stock 3D row of the
+# Picture page; a model without it: at the end of the Picture page. A Lumen Core that predates places ignores this file.
+beside	auto3d	picture.3d

@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 /** Sound mode, eARC, sound output (with CEC System Audio) and format. */
 final class HbSoundRows extends HbRows {
-    HbSoundRows(HbMenuFeatures menu) { super(menu); }
+    HbSoundRows(AidlMenuFeatures menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {

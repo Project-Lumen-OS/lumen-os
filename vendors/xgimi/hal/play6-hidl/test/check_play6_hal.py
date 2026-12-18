@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """check_play6_hal.py: the HAL check of design notes (Notes A, B, C). The HAL guard of the Play 6
 projector app: only the Play 6 gmpf clients talk to the vendor HAL, every code they can send is a reviewed Play 6
-code (research/play6/gmpf_codes_play6.tsv, by name), nothing banned (Note A) is reachable, and the special values
+code (the design notes, by name), nothing banned (Note A) is reachable, and the special values
 of Note C can only leave from the members allowed to send them.
 
   check_play6_hal.py [APP_DIR]        APP_DIR: an assembled Play 6 projector tree; without it (or given the layer
@@ -51,7 +51,7 @@ Rules:
  8. The vendor code tables (stock analysis). Gmpf2Vendor holds exactly ACCEPTED, each hash
     equal to its IGmpf2 row of stock analysis; V1_7_116 has no table (its numbers are the HalCodes
     constants); every V1_1_67 row {HalCodes.GMPF2_X, N} names the same method as N in
-    research/play6/vendor_v1167/gmpf_codes_play6.tsv, and every GMPF2 constant without a row names a method
+    the design notes, and every GMPF2 constant without a row names a method
     v1.1.67 does not have. IGmpf has no map: its v1.1.67 table equals v1.7.116, and the Note A methods absent on
     v1.7.116 are absent on v1.1.67 too.
 Exit 0 = H green, 1 = red (every finding is printed), 2 = usage or a broken input file.
@@ -131,7 +131,7 @@ BAN = [
     ("BpHwGmpf2", 39, "correctKeystone", "Z9X IGmpf2 61, banned entirely on the Play 6"),
     # banned until their own review
     ("BpHwGmpf", 181, "correctKeystone", "until its own review"),
-    ("BpHwGmpf", 158, "generateLogoByTrapezoid", "owner decision O4"),
+    ("BpHwGmpf", 158, "generateLogoByTrapezoid", "decision O4"),
     ("BpHwGmpf", 114, "uiHeartBeatDo", "vendor UI watchdog, until its own review"),
     ("BpHwGmpf", 115, "uiHeartBeatSet", "vendor UI watchdog, until its own review"),
     # Play 6 rules
@@ -202,7 +202,10 @@ VALUE_RULES = {
     ("BpHwGmpf", 148): dict(name="setHumanDetectScreenOnOff", args=["true"], nui=True,
                             senders={"restoreEyeProtectionScreen": None}),
     ("BpHwGmpf", 152): dict(name="setHumanDetectOnOff", args=[B], nui=True, senders={"setEyeProtection": None}),
-    ("BpHwGmpf", 573): dict(name="temporarySwitchTrigger", args=[{2}, B], senders={"setRealtimeAkTemporarily": None}),
+    # 573 index 0 (resetRealtimeAkTemporary) ends the fit-to-screen hint window of the families that have one; this
+    # stock has no fit to screen (support_Adaptived_AK=0, 272 newAutoKst banned above): (2, bool) only, as KeyStoneWind
+    ("BpHwGmpf", 573): dict(name="temporarySwitchTrigger", args=[{2}, B], senders={"setRealtimeAkTemporarily": None},
+                            forbidden={"resetRealtimeAkTemporary"}),
     ("BpHwGmpf", 176): dict(name="setDlpLumensLevel", args=[U(1, 10)], senders={"setLampLevel": None}),
     ("BpHwGmpf", 172): dict(name="setProjectorPutMode", args=[U(0, 3)], senders={"setPutMode": None}),
     ("BpHwGmpf", 61): dict(name="setSoundeffect", args=[{3, 2, 1, 4, 12, 20}], senders={"setSoundEffect": None}),

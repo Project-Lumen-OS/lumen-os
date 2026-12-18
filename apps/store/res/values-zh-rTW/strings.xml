@@ -63,8 +63,8 @@
     <string name="store_note_installed">安裝後這一列立即出現。刪除模組會同時移除這一列和模組的設定。</string>
     <string name="store_note_available">安裝後這一列會出現在此頁面。刪除模組會同時移除這一列和模組的設定。</string>
     <string name="store_next_row">這一列會出現在「%1$s」頁面並立即生效。</string>
-    <string name="store_next_updates">Store 會在每日檢查時自動安裝新版本。</string>
-    <string name="store_next_remove">你可以隨時刪除此模組。</string>
+    <string name="store_next_updates">新版本會在更新中等待，只有在你確認後才會安裝。</string>
+    <string name="store_next_remove">你可以隨時在這裡刪除。</string>
     <string name="store_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="store_step_download">下載</string>
     <string name="store_step_downloaded">已下載 %1$s</string>

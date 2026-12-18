@@ -8,7 +8,7 @@ For every model with a build descriptor (devices/<c>/build.conf: its [build] tab
 it extends, tools/devices/layered.py), every release version its version= takes (a kind
 whose pattern takes x.y.z or x.y.z-betaN: the kind a published beta is built from) and every variant that resolves for
 it, the planned steps (tools/build/build.py plan) must give an image that:
-  1. EXISTS: a model whose descriptor knows only a test kind (tN) ships its test image as the beta; up to rs30-pub-1204
+  1. EXISTS: a model whose descriptor knows only a test kind (tN) ships its test image as the beta; up to an earlier change
      the RS30 recipe (G0155, G0170, G0171, RS30 old line, MIRA, AURA 3) did, with network adb open (a release made by a
      converter of the test image names it in CONVERTERS, with the line the converter must write);
   2. places no network adb init file (lumen_netadb_logsize.rc, lumen_netadb.rc: any file named *netadb*);
@@ -16,11 +16,28 @@ it, the planned steps (tools/build/build.py plan) must give an image that:
      Every stock vendor/build.prop of these firmware lines sets ro.adb.secure=0 and the GSI base's system_ext says 0 too;
      init (Android 14 PropertyLoadBootDefaults) reads system, system_ext, vendor, odm and product in that order and a
      later file wins, so a 1 in /system/build.prop alone loses to the vendor. The product value comes from the plan's
-     prop edits (build-logic/image/props.py apply: [product]; props.py write: the block appended to the product file;
+     prop edits (build-logic/image/props.py apply: [product], with its MORE= files; props.py write: the block appended to the product file;
      else the descriptor's props= files), or from its base when the plan proves the base is a Lumen image (a base_line
      or base_prefix step naming a Lumen build: the Z9X 1.0.9 image, whose product file the Z9X self-build checks for
      ro.adb.secure=1, devices/g0082/image/selfbuild.tsv) when the plan says nothing. A product value other than 1
      that the plan's edits write is reported once, as that edit (the one problem a recorded exception may excuse).
+  4. starts with adb off (maintainer promise 2026-12-15: nothing listens on the network by default, adb off on every family):
+     the product file says persist.sys.usb.config without adb (none, mtp), read the same way as 3 plus the plan's own
+     line steps into the product file (the RS30 recipe's persist.sys.usb.config=mtp), because the GSI base's system_ext
+     says persist.sys.usb.config=adb;
+  5. never presets adb as root or adb on the network for good: no service.adb.root=1, lineage.service.adb.root=1 or
+     persist.lineage.service.adb.root=1 (LineageOS keeps adb root behind Developer options, Rooted debugging, off),
+     no ro.secure=0, no persist.adb.tcp.port. Every image is userdebug (ro.debuggable=1), so these props are all that
+     stands between a fresh unit and a root shell;
+  6. presets no network adb (2026-12-16: USB debugging opens USB adb only, network adb is its own switch, off by
+     default, on every family, as Android's Wireless debugging): service.adb.tcp.port in the product file and the
+     plan's prop edits is absent, -1 or 0. Stock HB, Play 6 and Z9X open TCP 5555 together with debugging (stock
+     system_ext props, which a Lumen image replaces); the approved this difference from stock;
+  7. carries the memory of that switch: some variant of the release places lumen_adb_net.rc in /system/etc/init (the
+     Network debugging row of the Lumen menu, apps/core/lumen-system NetworkAdb, sets the non-persistent port; the rc
+     keeps the user's choice across restarts), so the switch behaves the same on every family; and never presets that
+     memory: persist.lumen.adb_net in the product file and the plan's prop edits is absent or off (a 1 makes the rc open
+     TCP 5555 at every boot, the user never turned it on).
 The steps of a file the plan includes (include model_steps.tsv: a model's own rows) count as the plan's own.
 One release may carry open adb (1 and 3 fail) only by a row of adb_release_exceptions.tsv next to this file (the
 maintainer's OK for that one release): its model, version and descriptor kind, and that kind's pattern takes exactly that
@@ -41,10 +58,50 @@ CONVERTERS = {}
 PLACE_OPS = {"place": (0, 1), "install": (1, 2), "tar_add": (1, 0), "append": (0, 1), "copy_dir": (0, 1)}
 NETADB = re.compile(r"netadb", re.I)
 KEY = "ro.adb.secure"
+USB = "persist.sys.usb.config"
 LUMEN_BASE = re.compile(r"(=lumen-|Lumen OS )")
 EXCEPTIONS = os.path.join("tools", "devices", "test", "adb_release_exceptions.tsv")
 # the problems a recorded exception excuses: open adb itself, nothing else
-OPEN_ADB = re.compile(r"^places a network adb file: |sets %s=0$" % re.escape(KEY))
+OPEN_ADB = re.compile(r"^places a network adb file: |sets (%s=0|%s=\S*adb\S*|service\.adb\.root=1|persist\.adb\.tcp\.port=\S+|"
+                      r"service\.adb\.tcp\.port=\S+)$"
+                      % (re.escape(KEY), re.escape(USB)))
+
+
+def is_one(v):
+    return v == "1"
+
+
+def no_adb(v):
+    return "adb" not in v.split(",")
+
+
+def not_on(v):
+    return v not in ("1", "true")
+
+
+def never(v):
+    return False
+
+
+def no_port(v):
+    """service.adb.tcp.port: absent (""), -1 or 0 is no network adb; a port number opens TCP with debugging on"""
+    return v.strip() in ("", "-1", "0")
+
+
+# key, the values a release may hold, whether the product file must say it (else the base's or the vendor's wins)
+RULES = (
+    (KEY, is_one, True),
+    (USB, no_adb, True),
+    ("service.adb.root", not_on, False),
+    ("lineage.service.adb.root", not_on, False),
+    ("persist.lineage.service.adb.root", not_on, False),
+    ("ro.secure", is_one, False),
+    ("persist.adb.tcp.port", never, False),
+    ("service.adb.tcp.port", no_port, False),
+    ("persist.lumen.adb_net", not_on, False),
+)
+# the memory of the Network debugging switch (rule 7): the rc every release image places in /system/etc/init
+ADB_NET_RC = "lumen_adb_net.rc"
 
 
 def load(root):
@@ -116,6 +173,18 @@ def placed_netadb(steps):
     return hits
 
 
+def places_adb_net_rc(steps):
+    """some place-like step puts lumen_adb_net.rc (by its source name) into an etc/init folder"""
+    for _, op, a in steps:
+        if op in PLACE_OPS:
+            s, t = PLACE_OPS[op]
+            src = os.path.basename(a[s]) if s < len(a) else ""
+            dst = a[t] if t < len(a) else ""
+            if src == ADB_NET_RC and "/etc/init/" in dst:
+                return True
+    return False
+
+
 def prop_lines(path):
     for raw in open(path, encoding="utf-8"):
         line = raw.strip()
@@ -128,10 +197,11 @@ def kv(line):
     return (k, v) if eq else (None, None)
 
 
-def apply_rule(props, files, a):
-    """props.py apply EDITS MODEL ... V BID [K=V...]: (product value or None, [problems])"""
+def apply_rule(props, files, a, key=KEY, ok=is_one):
+    """props.py apply EDITS MODEL ... V BID [K=V...]: (product value of KEY or None, [problems])"""
     a, subs = props.split_subs(["apply"] + list(a))
     subs.pop("MARK", None)
+    more = props.more_edits(subs)
     ed, mo, v = a[1], a[2], a[5]
     ep, mp = files.get(os.path.basename(ed)), files.get(os.path.basename(mo))
     bad = []
@@ -141,40 +211,56 @@ def apply_rule(props, files, a):
         e = props.read_edits(ep, v, "202601010000", subs)
     except SystemExit:
         return None, ["props.py cannot read %s" % os.path.basename(ed)]
+    # MORE=: the edits a recipe adds after the model's file (the update props of an image with updates), read the same way
+    for m in more:
+        mf = files.get(os.path.basename(m))
+        if not mf or not os.path.isfile(mf):
+            return None, ["prop edits %s (MORE=) are not staged" % os.path.basename(m)]
+        try:
+            me = props.read_edits(mf, v, "202601010000", subs, main=False)
+        except SystemExit:
+            return None, ["props.py cannot read %s" % os.path.basename(m)]
+        for sec in ("system", "product"):
+            e[sec] += me[sec]
     prod = None
     for sec in ("system", "product"):
         for op, k, val in e[sec]:
-            if k == KEY and op != "del" and val != "1":
-                bad.append("%s [%s] sets %s=%s" % (os.path.basename(ep), sec, KEY, val))
-            if k == KEY and sec == "product":
+            if k == key and op != "del" and not ok(val):
+                bad.append("%s [%s] sets %s=%s" % (os.path.basename(ep), sec, key, val))
+            if k == key and sec == "product":
                 prod = None if op == "del" else val
-    sys_only = [op for op, k, _ in e["system"] if k == KEY and op != "del"]
+    sys_only = [op for op, k, _ in e["system"] if k == key and op != "del"]
     if sys_only and prod is None:
-        bad.append("%s sets %s only in [system]: the stock vendor's %s=0 wins over it (product is read last)"
-                   % (os.path.basename(ep), KEY, KEY))
+        bad.append("%s sets %s only in [system]: the stock vendor's %s wins over it (product is read last)"
+                   % (os.path.basename(ep), key, "%s=0" % key if key == KEY else "or the base's value"))
     if mp and os.path.isfile(mp):   # the model's stock props, appended to the product file
         for line in prop_lines(mp):
             k, val = kv(line)
-            if k == KEY:
+            if k == key:
                 prod = val
-                if val != "1":
-                    bad.append("%s sets %s=%s" % (os.path.basename(mp), KEY, val))
+                if not ok(val):
+                    bad.append("%s sets %s=%s" % (os.path.basename(mp), key, val))
     return prod, bad
 
 
-def write_rule(recipe, files, a, flags):
+def write_rule(recipe, files, a, flags, key=KEY, ok=is_one):
     """props.py write RECIPE ...: the block of the rows that hold for FLAGS (line, rows, text, textstrip)"""
     rp = files.get(os.path.basename(a[0]))
     if not rp:
         return None, ["props recipe %s is not staged" % os.path.basename(a[0])]
     block = []
+    # the KEY=VALUE arguments of the props.py write step fill the recipe's {KEY} placeholders, as props.py expands
+    # them (a recipe row may name its file through one: the HB line's {PROPF}); an unknown one stays as it is and
+    # finds no staged file
+    vals = dict(x.split("=", 1) for x in a[1:] if "=" in x)
+    fill = lambda s: re.sub(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", lambda m: vals.get(m.group(1), m.group(0)), s)
     for _, when, op, args in recipe.read_steps(rp):
         if not recipe.holds(when, flags):
             continue
         if op == "line" and args:
-            block.append(args[0])
+            block.append(fill(args[0]))
         elif op in ("rows", "text", "textstrip") and args:
-            src = files.get(os.path.basename(args[0]))
+            src = files.get(os.path.basename(fill(args[0])))
             if not src:
                 return None, ["%s names %s, which is not staged" % (os.path.basename(rp), args[0])]
             drop = re.compile(args[1]) if op == "rows" and len(args) > 1 else None
@@ -182,14 +268,14 @@ def write_rule(recipe, files, a, flags):
     prod, bad = None, []
     for line in block:
         k, val = kv(line)
-        if k == KEY:
+        if k == key:
             prod = val
-            if val != "1":
-                bad.append("%s (flags %s) writes %s=%s" % (os.path.basename(rp), ",".join(sorted(flags)), KEY, val))
+            if not ok(val):
+                bad.append("%s (flags %s) writes %s=%s" % (os.path.basename(rp), ",".join(sorted(flags)), key, val))
     return prod, bad
 
 
-def conf_rule(root, d):
+def conf_rule(root, d, key=KEY, ok=is_one):
     """no prop step in the plan: the descriptor's props= files are its prop sources"""
     prod, bad = None, []
     for f in d.list("props"):
@@ -199,11 +285,24 @@ def conf_rule(root, d):
             continue
         for line in prop_lines(p):
             k, val = kv(line)
-            if k == KEY:
-                if val != "1":
-                    bad.append("%s sets %s=%s" % (f, KEY, val))
+            if k == key:
+                if not ok(val):
+                    bad.append("%s sets %s=%s" % (f, key, val))
                 elif "product" in os.path.basename(f):
                     prod = val
+    return prod, bad
+
+
+def line_rule(steps, key, ok):
+    """the plan's own line steps into the product build.prop (the RS30 recipe's persist.sys.usb.config=mtp)"""
+    prod, bad = None, []
+    for n, op, a in steps:
+        if op == "line" and len(a) > 1 and a[0].endswith("/product/etc/build.prop"):
+            k, val = kv(a[1])
+            if k == key:
+                prod = val
+                if not ok(val):
+                    bad.append("step %d line into the product build.prop sets %s=%s" % (n, key, val))
     return prod, bad
 
 
@@ -215,36 +314,55 @@ def lumen_base(steps):
     return any(op in ("base_line", "base_prefix") and len(a) > 1 and LUMEN_BASE.search(a[1]) for _, op, a in steps)
 
 
-def check_plan(mods, root, d, files, v, steps, others_write):
+def product_value(mods, root, d, files, v, steps, ps, key, ok):
+    """(the product file's value of KEY by the plan or None, the problems of its sources, where it was read)"""
     build, props, recipe = mods
+    prod, why, src = None, [], "props= files"
+    if not ps:
+        prod, why = conf_rule(root, d, key, ok)
+    for op, a in ps:
+        if a[1] == "apply":
+            p, w = apply_rule(props, files, a[2:], key, ok)
+        else:
+            p, w = write_rule(recipe, files, a[2:], v.flags, key, ok)
+        prod, why = (p if p is not None else prod), why + w
+        src = "props.py %s %s" % (a[1], os.path.basename(a[2]))
+    if key == KEY:   # rule 3 reads the prop sources only, as it always did
+        return prod, why, src
+    p, w = line_rule(steps, key, ok)
+    if p is not None:
+        prod, src = p, "a line step"
+    return prod, why + w, src
+
+
+def check_plan(mods, root, d, files, v, steps, others_write):
     bad = ["places a network adb file: %s" % h for h in placed_netadb(steps)]
     ps = prop_steps(steps)
     if not ps and others_write:
         return bad, "props written by another variant"
-    prod, why, src = None, [], "props= files"
-    if not ps:
-        prod, why = conf_rule(root, d)
-    for op, a in ps:
-        if a[1] == "apply":
-            p, w = apply_rule(props, files, a[2:])
+    notes = []
+    for key, ok, required in RULES:
+        prod, why, src = product_value(mods, root, d, files, v, steps, ps, key, ok)
+        bad += why
+        if not required:
+            continue
+        if prod is not None and ok(prod):
+            notes.append("%s: product %s=%s" % (src, key, prod))
+        elif prod is not None:
+            # the plan's own prop edits set another value: the rule that read it reported it ("sets ro.adb.secure=V"),
+            # which only a recorded exception excuses (open adb itself), never a Lumen base
+            notes.append("%s: product %s=%s" % (src, key, prod))
+        elif lumen_base(steps):
+            notes.append("%s: product %s from the Lumen base" % (src, key))
+        elif key == KEY:
+            bad.append("the product build.prop does not say %s=1 (%s; the base is no Lumen image), so the stock vendor's "
+                       "%s=0 wins" % (KEY, src, KEY))
+            notes.append(src)
         else:
-            p, w = write_rule(recipe, files, a[2:], v.flags)
-        prod, why = (p if p is not None else prod), why + w
-        src = "props.py %s %s" % (a[1], os.path.basename(a[2]))
-    bad += why
-    if prod == "1":
-        note = "%s: product %s=1" % (src, KEY)
-    elif prod is not None:
-        # the plan's own prop edits set another value: the rule that read it reported it ("sets ro.adb.secure=V"),
-        # which only a recorded exception excuses (open adb itself), never a Lumen base
-        note = "%s: product %s=%s" % (src, KEY, prod)
-    elif lumen_base(steps):
-        note = "%s: product %s from the Lumen base" % (src, KEY)
-    else:
-        bad.append("the product build.prop does not say %s=1 (%s; the base is no Lumen image), so the stock vendor's "
-                   "%s=0 wins" % (KEY, src, KEY))
-        note = src
-    return bad, note
+            bad.append("the product build.prop does not turn adb off with %s (%s; the base is no Lumen image), so the "
+                       "base's %s=adb wins and the first boot starts adbd" % (key, src, key))
+            notes.append(src)
+    return bad, ", ".join(notes)
 
 
 def main(argv):
@@ -293,6 +411,9 @@ def main(argv):
                 planned.append((name, v, with_includes(recipe, files, steps, v.flags)))
             if not planned:
                 red.append("%s %s (%s): no variant resolves" % (c, ver, kind))
+            elif not any(places_adb_net_rc(s) for _, _, s in planned):
+                red.append("%s %s (%s): no variant places %s in /system/etc/init: the Network debugging switch would "
+                           "forget the user's choice at every restart" % (c, ver, kind, ADB_NET_RC))
             writes = any(prop_steps(s) for _, _, s in planned)
             for name, v, steps in planned:
                 plans += 1
@@ -303,7 +424,7 @@ def main(argv):
                     opened = [b for b in bad if OPEN_ADB.search(b)]
                     bad = [b for b in bad if not OPEN_ADB.search(b)]
                     if opened and not a.quiet:
-                        print("ok   %s %s %s (%s): OPEN adb by the recorded exception (owner OK %s, %s): %s"
+                        print("ok   %s %s %s (%s): OPEN adb by the recorded exception (approved %s, %s): %s"
                               % (c, ver, name, kind, ex[3], ex[2], "; ".join(opened)))
                 for b in bad:
                     red.append("%s %s %s: %s" % (c, ver, name, b))

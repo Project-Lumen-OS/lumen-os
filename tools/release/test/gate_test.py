@@ -14,6 +14,7 @@ per mutant; gate.py check must name exactly the expected models:
 and a recorded, unchanged tree is green for every model (records are made in the scratch tree: ignored inputs
 differ between checkouts).
 """
+import glob
 import os
 import re
 import shutil
@@ -171,7 +172,7 @@ def libs_cases():
         ok(seen == [b"mainlib", b"pinlib"] and (a, b) == (h(b"mainlib"), h(b"pinlib")) and p.red == 0,
            "at_commit: the tree of a commit builds with main's libs or the pin's", str(seen))
         # a commit from before the rename by function (no apps/app_aliases.tsv row in its tree) has the app's folder
-        # under its old name only: the libs go there (the drain of wave-1210 built main's AirPlay without lib/)
+        # under its old name only: the libs go there (the drain of an earlier change built main's AirPlay without lib/)
         open(os.path.join(repo, "tools/devices/assemble_app.py"), "w").write(
             'import sys\nn = sys.argv[sys.argv.index("--app-dir") + 1]\nprint("apps/air" if n == "OldAir" else "apps/" + n)\n')
         open(os.path.join(repo, "apps/app_aliases.tsv"), "w").write("# aliases\nOldAir\tNewAir\n")   # HEAD's list
@@ -239,10 +240,10 @@ def alias_cases():
         for d in (new, head):
             open(os.path.join(d, "apps/app_aliases.tsv"), "w").write(
                 "# aliases\nOldSetup\tNewSetup\nOtherSetup\tNewSetup\nOldProj\tNewProj\nOtherProj\tNewProj\n")
-        # a tree from between two renames (main before wave-1211: the rename by function had written the list, then
+        # a tree from between two renames (main before an earlier change: the rename by function had written the list, then
         # the five projector apps became one LumenProjector): the apps of the first rename (NewSetup: Lumen Home,
         # Setup, AirPlay, TV input, the overlays) under the names now, an app of the second (NewProj) under its old
-        # name, an app that kept its name (KeptUpd: Z9xUpdater, Play6Updater) as is; the new word is already a folder
+        # name, an app that kept its name (KeptUpd: LumenUpdater, LumenUpdater) as is; the new word is already a folder
         # there (apps/LumenProjector held the core) and an old recipe of a renamed app may linger
         mid = os.path.join(t, "mid")
         os.makedirs(os.path.join(mid, "tools/devices"))
@@ -295,7 +296,10 @@ def pending_cases():
     proof, a new row, the red cases, and the order of the rows' commits; in process, builds stubbed (no SDK, fast)"""
     import zipfile
     sys.path.insert(0, os.path.join(G, "tools", "release"))
+    sys.path.insert(0, os.path.join(G, "docs", "repo"))
     import gate as g
+    import comment_scrub as cs   # BRANCH_RX: the branch shape the public export knows
+    L1 = "a1b2c3d4e5f6" * 3 + "a1b2"   # a landed commit (40 hex)
     with tempfile.TemporaryDirectory(prefix="gate_pending_") as t:
         # the guard: a scratch registry with the pins.tsv row of a made-up model
         os.makedirs(os.path.join(t, "devices/_baseline/gate"))
@@ -345,7 +349,9 @@ def pending_cases():
             p = g.PinRun.__new__(g.PinRun)
             p.root, p.c, p.folder, p.w, p.red, p.moves = t, "m1", folder, w, 0, {}
             p.spec = {"native": ["CastApp"]}
-            p.pend = [["HomeApp", "one", "B0"], ["*", "two", "B1"]]
+            # a row names its landed commit; the second one an older mark wrote with the branch name, which no reason
+            # ever takes (a pin file names commits, never a branch)
+            p.pend = [["HomeApp", L1, "B0"], ["*", "osd-fix-1215", "B1"]]
             p.log = open(os.path.join(w, "log"), "w")
             del calls[:]
             del libs[:]
@@ -365,19 +371,22 @@ def pending_cases():
         p.move("SetupApp", "9", "1.0", "", "", head_setup, "B0")
         ok(p.red == 0 and set(p.moves) == {"HomeApp", "SetupApp"}, "drain: both moved builds proven", open(
             os.path.join(w, "log")).read())
-        ok(p.moves["HomeApp"][:2] == ("PINC", sha(head_home)) and "one, two (pending rows, landed on main after B0)"
-           in p.moves["HomeApp"][2] and "differ from the B0 build: classes.dex" in p.moves["HomeApp"][2],
-           "drain: an existing row keeps its pin commit, names the branches and the zip entries", str(p.moves))
-        ok(p.moves["SetupApp"][:2] == ("B0", sha(head_setup)) and p.moves["SetupApp"][2].startswith("two (") and
-           "classes.dex, resources.arsc, new.xml" in p.moves["SetupApp"][2], "drain: a new row's pin commit is the base, "
-           "only the * row's branch", str(p.moves))
+        ok(p.moves["HomeApp"][:2] == ("PINC", sha(head_home)) and "landed %s, the landing after B1 (pending rows, "
+           "landed on main after B0)" % L1[:12] in p.moves["HomeApp"][2] and "differ from the B0 build: classes.dex" in
+           p.moves["HomeApp"][2], "drain: an existing row keeps its pin commit, names the landed commits and the zip "
+           "entries", str(p.moves))
+        ok(p.moves["SetupApp"][:2] == ("B0", sha(head_setup)) and p.moves["SetupApp"][2].startswith(
+            "landed the landing after B1 (") and "classes.dex, resources.arsc, new.xml" in p.moves["SetupApp"][2],
+           "drain: a new row's pin commit is the base, only the * row's landing", str(p.moves))
         ok(("SetupApp", "B0", "") in calls and len([c for c in calls if c[0] == "SetupApp"]) == 1,
            "drain: the base build of a new row with the same key proves the pin once", str(calls))
         p.write_next(nx)
         rows = [ln.split("\t") for ln in open(nx).read().splitlines()]
         ok(rows[0] == ["# next"] and rows[1][:3] == ["HomeApp", "PINC", sha(head_home)] and
-           rows[1][3].startswith("older reasons; one, two") and rows[2][:3] == ["SetupApp", "B0", sha(head_setup)],
+           rows[1][3].startswith("older reasons; landed " + L1[:12]) and rows[2][:3] == ["SetupApp", "B0", sha(head_setup)],
            "write_next: the row moved in place, the new row last", open(nx).read())
+        ok(not cs.BRANCH_RX.search(open(nx).read()) and "osd-fix" not in open(nx).read(),
+           "write_next: no branch name reaches next.tsv, not even from a row an older mark wrote", open(nx).read())
         open(nx, "w").write("# next\nHomeApp\tPINC\t%s\tolder reasons\n" % sha(base_home))
         # red: the base does not build the accepted next-release APK; the pin does not rebuild from its commit
         p = run({("HomeApp", "B0"): head_setup, ("HomeApp", "PINC"): pin_home})
@@ -443,7 +452,7 @@ def pending_cases():
         ok(got == (cm[1], {"HomeApp", "*"}) and p.red == 0 and p.moves == {} and [w[1] for w in p.pend] == [
             "one", "two"], "take_pending: the re-record takes every row from the oldest row's commit", str(got))
         # a green re-record: next.tsv rows written into the record, pending.tsv keeps its comments only
-        p.root, p.moves = t, {"HomeApp": ("PINC", sha(head_home), "one (pending rows)")}
+        p.root, p.moves = t, {"HomeApp": ("PINC", sha(head_home), "landed %s (pending rows)" % L1[:12])}
         now = {}
         p.record_pending([["HomeApp", "one", "B0"]], now)
         ok(open(pend).read() == "# app, branch, base, what\n", "record_pending: pending.tsv emptied, its comment kept",
@@ -453,6 +462,14 @@ def pending_cases():
         ok(g.zip_diff(base_home, base_home) == [] and g.zip_diff(head_setup, pin_setup) == ["classes.dex",
                                                                                               "resources.arsc", "new.xml"],
            "zip_diff: equal APKs differ in nothing, a removed entry is named")
+        ok(g.landed_of([["A", L1, "B0"], ["*", L1, "B0"], ["B", "pins-g0082-1216-0631", "c0ffee1234"], ["C", "x"]]) ==
+           [L1[:12], "the landing after c0ffee123", "the landing after an older main"],
+           "landed_of: each landed commit once, a row with a branch name by its base only", str(g.landed_of([])))
+    # the pin files of this tree name no branch (next.tsv is published; the export's scrub leaves data as it is):
+    # no token of the branch shape of the export scrub in any line of a pin folder's next.tsv
+    for f in sorted(glob.glob(os.path.join(G, "devices", "*", "pins", "next.tsv"))):
+        hits = [(n, m.group(0)) for n, ln in enumerate(open(f, encoding="utf-8"), 1) for m in cs.BRANCH_RX.finditer(ln)]
+        ok(not hits, "%s names commits, no branch" % os.path.relpath(f, G), str(hits[:12]))
 
 
 def main():
@@ -475,7 +492,7 @@ def main():
     cases = [
         ("a core file", "apps/LumenProjector/core/src/org/lumen/projector/AfAfter.java", lambda s: s + "\n",
          lambda c: core_models <= c and not (c & x50)),
-        ("an X50 projector file", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Features.java", lambda s: s + "\n",
+        ("an X50 projector file", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Mt9681Features.java", lambda s: s + "\n",
          lambda c: c == x50),
         ("one model's menu layer", "devices/h0062/menu.json", lambda s: s.replace('"note": "', '"note": "x', 1),
          lambda c: c == {"h0062"}),

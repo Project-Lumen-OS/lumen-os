@@ -677,7 +677,7 @@ final class ReportCollector {
     /**
      * The own logs of the image's root helpers that keep one (report name, path; a tmpfs file readable by the app's
      * group), in every kind of report where the image has them: the EDID bridge of Core's hdmi_audio (lumen_edid.sh of
-     * the vendor layer: every refusal and failure with its reason; LR-DSYG5C said only "bind: failed").
+     * the vendor layer: every refusal and failure with its reason; a user report said only "bind: failed").
      */
     static final String[][] HELPER_LOGS = {{"helpers/lumen_edid.txt", "/dev/lumen_edid/log.txt"}};
 

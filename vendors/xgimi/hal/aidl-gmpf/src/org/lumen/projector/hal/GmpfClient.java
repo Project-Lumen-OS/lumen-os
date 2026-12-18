@@ -6,7 +6,7 @@ import android.os.RemoteException;
 /**
  * GmpfClient of the Z9X HB (goat_elegant): the shared IGmpf client (GmpfBase) over the stable AIDL services of the
  * HB vendor (xgimi.hardware.gmpf V1, AidlWire), with the allow-list Calls of HbCodes and the HB rules (HbRules:
- * the feature table HbFeatures, NotOnHbException for what the HB does not have), and the HB calls of its own: the
+ * the feature table AidlFeatures, NotOnHbException for what the HB does not have), and the HB calls of its own: the
  * handshake connect, the boot animation row A, newAutoKst with the stock modes, the 81-point keystone parcelable, the
  * temporary switch reset, the stock HB keystone reset and the HDMI parcelable (5, 9).
  * Every argument is fixed or range-checked before anything is sent; REVIEW rows of banned.tsv stay refused.
@@ -16,8 +16,6 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
     public static final String IPROJECTOR_FOCUS_CALLBACK = "xgimi.hardware.gmpf.IProjectorFocusCallback";
 
     private static final int BOOT_ANIM_STATE_RUNNING = 1;    // libbootanimation "set boot anim running to gmpf!"
-    /** AuxiliaryCurtainAlignDialog.RESET_TEMPORARY_SWITCH_AK = 0 (stock HB SystemUI, sent as (0, false) on dismiss). */
-    private static final int RESET_TEMPORARY_SWITCH_AK = 0;
     /**
      * The only newAutoKst modes on the HB (allowed.tsv ProjectorFocusManager 53, 9.1): 9 newsettings autoKeystone,
      * 10 KeyStoneWind, 11 the curtain re-fit, 12 the stock curtain align hint window (2026-10-30, hb-t7).
@@ -61,8 +59,8 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
      */
     public byte newAutoKst(AutoKstMode m) throws RemoteException {
         final int mode = checkedAutoKstMode(m);
-        HbFeatures.require(mode == NEW_AUTO_KST_CURTAIN || mode == NEW_AUTO_KST_CURTAIN_ALIGN
-                        ? HbFeatures.F.CURTAIN_FIT : HbFeatures.F.AUTO_KEYSTONE,
+        AidlFeatures.require(mode == NEW_AUTO_KST_CURTAIN || mode == NEW_AUTO_KST_CURTAIN_ALIGN
+                        ? AidlFeatures.F.CURTAIN_FIT : AidlFeatures.F.AUTO_KEYSTONE,
                 "newAutoKst(" + mode + ")");
         return wire.i32RetI8(GmpfCall.NEW_AUTO_KST, mode);
     }
@@ -79,7 +77,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
      * reply is not an 81-point KstPoint or a corner is outside the 3840x2160 panel.
      */
     public KstPoint getKeystonePoints() throws RemoteException {
-        HbFeatures.require(HbFeatures.F.MANUAL_KEYSTONE, "getCorrectKeystoneFullPiont");
+        AidlFeatures.require(AidlFeatures.F.MANUAL_KEYSTONE, "getCorrectKeystoneFullPiont");
         final byte mode = (byte) KstPoint.MODE_FOUR_POINT;
         try {
             return aidl.send(GmpfCall.GET_CORRECT_KEYSTONE_FULL_PIONT, o -> o.i8(mode), r -> r.object(KstPoint::readFrom));
@@ -90,24 +88,16 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
 
     /** DISPLAY 64 checkTrapezoidCoordinate(KstPoint) -> true when the vendor accepts the corners. */
     public boolean checkKeystonePoints(KstPoint p) throws RemoteException {
-        HbFeatures.require(HbFeatures.F.MANUAL_KEYSTONE, "checkTrapezoidCoordinate");
+        AidlFeatures.require(AidlFeatures.F.MANUAL_KEYSTONE, "checkTrapezoidCoordinate");
         return aidl.send(GmpfCall.CHECK_TRAPEZOID_COORDINATE, o -> o.object(p::writeTo), AidlWire.RET_BOOL);
     }
 
     /** DISPLAY 15 setCorrectKeystoneFullPiont(mode 0, KstPoint) -> 1 for true, 0 for false (callers only log it). */
     public int applyKeystonePoints(KstPoint p) throws RemoteException {
-        HbFeatures.require(HbFeatures.F.MANUAL_KEYSTONE, "setCorrectKeystoneFullPiont");
+        AidlFeatures.require(AidlFeatures.F.MANUAL_KEYSTONE, "setCorrectKeystoneFullPiont");
         final byte mode = (byte) KstPoint.MODE_FOUR_POINT;
         return aidl.send(GmpfCall.SET_CORRECT_KEYSTONE_FULL_PIONT, o -> { o.i8(mode); o.object(p::writeTo); },
                 AidlWire.RET_BOOL) ? 1 : 0;
-    }
-
-    /**
-     * MOTION 15 temporarySwitchTrigger(0, false): ends the temporary switch, exactly as stock HB SystemUI
-     * AuxiliaryCurtainAlignDialog.dismiss. hb-t7, only from CurtainAlignOverlay after its show sent (2, false).
-     */
-    public boolean resetRealtimeAkTemporary() throws RemoteException {
-        return wire.i32BoolRetBool(GmpfCall.TEMPORARY_SWITCH_TRIGGER, RESET_TEMPORARY_SWITCH_AK, false);
     }
 
     /**
@@ -116,7 +106,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
      * mode. HAL thread.
      */
     public int resetKeystoneStock() throws RemoteException {
-        HbFeatures.require(HbFeatures.F.KEYSTONE_RESET, "resetKeystoneStock");
+        AidlFeatures.require(AidlFeatures.F.KEYSTONE_RESET, "resetKeystoneStock");
         GameModeOption cur = getGameModeOption();
         if (cur != null && cur.isTopSpeed()) {
             throw new IllegalStateException("keystone reset refused in top-speed game mode (" + cur + ")");

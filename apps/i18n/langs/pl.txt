@@ -333,7 +333,9 @@ btn_check=Sprawdź aktualizacje
 row_auto=Automatyczne aktualizacje
 auto_notify=Tylko powiadamiaj
 auto_download=Pobieraj automatycznie
+auto_install=Instaluj automatycznie
 auto_hint=Aktualizacje nigdy nie są instalowane bez Twojej zgody.
+auto_hint_install=Instaluje tylko, gdy projektor jest bezczynny, nigdy podczas filmu, muzyki ani źródła HDMI. Nowa wersja uruchomi się przy następnym restarcie.
 row_beta=Aktualizacje beta
 beta_on=Wł.
 beta_hint=Wersje beta pojawiają się wcześniej, ale są mniej przetestowane. Po wyłączeniu obecna wersja zostaje, dopóki nie wyjdzie nowsza zwykła wersja.
@@ -415,6 +417,7 @@ lic_disclaimer=Lumen OS to niezależny projekt, niepowiązany z XGIMI, Google an
 ch_updates=Aktualizacje systemu
 n_available_body=Otwórz, aby pobrać i zainstalować.
 n_ready_title=Uruchom ponownie, aby dokończyć aktualizację
+n_auto_title=Automatyczna instalacja Lumen OS %1$s
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s działa
@@ -753,6 +756,7 @@ lumen_color_optimization=Optymalizacja kolorów
 lumen_color_range=Zakres kolorów
 lumen_color_space=Przestrzeń barw
 lumen_color_temp_1=Temperatura 1
+lumen_color_temp_2=Temperatura 2
 lumen_color_temperature=Temperatura barwowa
 lumen_compatible_hdmi_1_4=Zgodny (HDMI 1.4)
 lumen_connect=Połącz
@@ -1279,8 +1283,8 @@ store_fact_signed=Lumen, sprawdzony
 store_note_installed=Wiersz pojawił się zaraz po instalacji. Usunięcie modułu zabierze wiersz i jego ustawienia.
 store_note_available=Po instalacji wiersz pojawi się na tej stronie. Usunięcie modułu zabierze wiersz i jego ustawienia.
 store_next_row=Wiersz pojawi się na stronie %1$s i od razu zadziała.
-store_next_updates=Nowe wersje Store instaluje sam podczas codziennego sprawdzania.
-store_next_remove=Moduł można usunąć w każdej chwili.
+store_next_updates=Nowe wersje czekają w Aktualizacjach i instalują się dopiero po Twoim potwierdzeniu.
+store_next_remove=Możesz to usunąć tutaj w każdej chwili.
 store_step_of=krok %1$d z %2$d
 store_step_download=Pobieranie
 store_step_downloaded=Pobrano %1$s
@@ -1298,3 +1302,54 @@ store_card_restart=Po restarcie
 video_tip_title=Dostosuj ekran
 video_tip_desc=Podaj rozmiar i wzmocnienie ekranu, aby uzyskać najlepszy obraz
 video_tip_action=Naciśnij OK, aby ustawić ekran
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=Linie: 0, 50 i 100 IRE
+lumen_scopes_lines_nits=Linie: %1$s nitów
+lumen_scopes_measured=Zmierzono: kopia %1$d × %2$d przechwyconej klatki
+lumen_scopes_secure=Chronione wideo: nie ma czego mierzyć
+lumen_scopes_no_video=Brak obrazu do pomiaru
+lumen_scopes_targets=Cele: %1$s, paski 75 %%
+lumen_scopes_skin=Linia kropkowana: odcienie skóry
+lumen_scopes_input=Wejście: %1$s
+lumen_scopes_output=Wyjście: %1$s
+lumen_scopes_frame=Maksimum klatki %1$s nitów, APL %2$d %%
+lumen_scopes_light=Laser %1$d/1000
+lumen_scopes_light_dble_off=Laser %1$d/1000, DBLE wył.
+lumen_scopes_light_dble_on=Laser %1$d/1000, DBLE wł.
+lumen_scopes_light_dble_high=Laser %1$d/1000, DBLE wł., wysoki
+lumen_scopes_light_dble_low=Laser %1$d/1000, DBLE wł., niski
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d nitów
+lumen_scopes_range_full=pełny zakres
+lumen_scopes_range_limited=ograniczony zakres
+lumen_scopes_bits=%1$d bitów
+lumen_scopes_scale_pq=Skala: sygnał PQ, szacunek
+lumen_scopes_scale_hlg=Skala: sygnał HLG, szczyt %1$d nitów
+lumen_scopes_scale_sdr=Skala: gamma 2.4, szczyt %1$d nitów
+lumen_scopes_scale_screen=Skala: światło na ekranie, szczyt %1$d nitów
+lumen_scopes_mark_dble=Obcięcie DBLE
+lumen_scopes_mark_max=Maksimum klatki
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=Oscylogram
+waveform_view_row=Widok oscylogramu
+waveform_luma=Luma
+waveform_parade=Parada RGB
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=Wektoroskop
+vectorscope_targets_row=Cele wektoroskopu
+vectorscope_auto=Według sygnału
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=Miernik jasności
+brightness_scale_row=Skala jasności
+brightness_signal=Nity sygnału
+brightness_screen=Światło na ekranie
+brightness_peak_row=Szczyt ekranu, nity

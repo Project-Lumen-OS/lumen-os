@@ -9,7 +9,7 @@ package org.lumen.menu;
  * Lumen holds the key until Android has finished the start: {@link #BOOT_COMPLETED} 1 AND the user unlocked. Android sets
  * {@code sys.boot_completed} in ActivityManagerService.finishBooting right after boot phase 1000, while the user unlock
  * and "Posting BOOT_COMPLETED" (UserController) follow 1 to 2 s later: the press that opened the power menu on testers'
- * HBs came exactly in that gap (LR-P2ZK15; LR-91FGEB at every start of the report, the BT remote's power press delivered
+ * HBs came exactly in that gap (a user report; a user report at every start of the report, the BT remote's power press delivered
  * right after the remote reconnected), and the menu's 15 s count then powered the projector off by itself. A press that
  * went down during the start does nothing, held or not; the next press acts. Plain Java: the callers read the two
  * system properties and UserManager.isUserUnlocked.

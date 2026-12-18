@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core.android;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -9,6 +12,7 @@ import java.util.function.Supplier;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
 import org.lumen.core.CoreSessions;
+import org.lumen.core.MenuThread;
 import org.lumen.core.ModuleSettings;
 import org.lumen.netapi.Projector;
 
@@ -23,6 +27,8 @@ final class CoreHolder {
     static volatile Supplier<Projector> projector;
     static volatile Supplier<String> serialSha256 = () -> "";
     static volatile Supplier<Long> lumenCode = () -> 0L;
+    /** OP_INFO's unit and stock (LumenCore.start), "" before. */
+    static volatile Supplier<String> unit = () -> "", stock = () -> "";
     /** The trusted module certificate digests; null = the projector's knownCerts resource (CoreGuard.moduleCerts). */
     static volatile java.util.Set<String> moduleCerts;
     static final Map<String, CoreCalls.Capability> CAPABILITIES = Collections.synchronizedMap(new LinkedHashMap<>());
@@ -47,14 +53,25 @@ final class CoreHolder {
         CAPABILITIES.put(name, c);
     }
 
+    /** The menu's thread (Android's main thread): the binder threads of the door reach the menu engine there. */
+    static final MenuThread MENU = new MenuThread(new Handler(Looper.getMainLooper())::post,
+            () -> Looper.myLooper() == Looper.getMainLooper(), MenuThread.WAIT_MS);
+
+    /**
+     * The menu engine LumenCore.start hands over, null before: got on the menu's thread, since getting it builds the
+     * menu on its first use and the menu is the main thread's alone (MenuThread, a user report).
+     */
+    static Projector engine() {
+        Supplier<Projector> p = projector;
+        return p == null ? null : MENU.get(p);
+    }
+
     static synchronized CoreCalls calls() {
         if (calls == null) {
-            calls = new CoreCalls(() -> {
-                Supplier<Projector> p = projector;
-                return p == null ? null : p.get();
-            }, () -> serialSha256.get(), () -> lumenCode.get(), CAPABILITIES);
+            calls = new CoreCalls(CoreHolder::engine, () -> serialSha256.get(), () -> lumenCode.get(), CAPABILITIES);
             CoreCalls c = calls;
             c.eventSeq(EVENTS::seq);
+            c.unitFacts(() -> unit.get(), () -> stock.get());
             c.goneThread(GONE);
             // Core's own capabilities, the same on every model
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_EVENTS, EVENTS);
@@ -62,10 +79,7 @@ final class CoreHolder {
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_ROWS, ROWS);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, new CoreSessions(new CoreDeaths(), c::clientGone));
             // level 5: the remote's requests for the image's own apps (the network API app), the menu engine's
-            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_CONTROL, new org.lumen.core.ControlCap(() -> {
-                Supplier<Projector> p = projector;
-                return p == null ? null : p.get();
-            }));
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_CONTROL, new org.lumen.core.ControlCap(CoreHolder::engine));
         }
         return calls;
     }

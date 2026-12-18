@@ -334,7 +334,9 @@ btn_check=检查更新
 row_auto=自动更新
 auto_notify=仅通知我
 auto_download=自动下载
+auto_install=自动安装
 auto_hint=未经您同意，绝不会安装更新。
+auto_hint_install=仅在投影仪空闲时安装，播放影片、音乐或使用 HDMI 信号源时绝不安装。新版本在下次重启时启动。
 row_beta=Beta 版更新
 beta_on=开启
 beta_hint=Beta 版更早推出，但测试较少。关闭后，当前版本会保留，直到有更新的正式版发布。
@@ -413,6 +415,7 @@ lic_disclaimer=Lumen OS 是一个独立项目，与 XGIMI、Google 或 LineageOS
 ch_updates=系统更新
 n_available_body=打开即可下载并安装。
 n_ready_title=重启以完成更新
+n_auto_title=正在自动安装 Lumen OS %1$s
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s 正在运行
@@ -751,6 +754,7 @@ lumen_color_optimization=色彩优化
 lumen_color_range=色彩范围
 lumen_color_space=色彩空间
 lumen_color_temp_1=色温 1
+lumen_color_temp_2=色温 2
 lumen_color_temperature=色温
 lumen_compatible_hdmi_1_4=兼容模式 (HDMI 1.4)
 lumen_connect=连接
@@ -1277,8 +1281,8 @@ store_fact_signed=Lumen，已验证
 store_note_installed=安装后这一行立即出现。删除模块会同时移除这一行和模块的设置。
 store_note_available=安装后这一行会出现在此页面。删除模块会同时移除这一行和模块的设置。
 store_next_row=这一行会出现在“%1$s”页面并立即生效。
-store_next_updates=Store 会在每日检查时自动安装新版本。
-store_next_remove=你可以随时删除该模块。
+store_next_updates=新版本在更新中等待，只有在你确认后才会安装。
+store_next_remove=你可以随时在这里删除。
 store_step_of=第 %1$d 步，共 %2$d 步
 store_step_download=下载
 store_step_downloaded=已下载 %1$s
@@ -1296,3 +1300,54 @@ store_card_restart=重启后生效
 video_tip_title=调整幕布
 video_tip_desc=设置幕布尺寸和增益，获得最佳画面
 video_tip_action=按 OK 设置幕布
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=参考线：0、50 和 100 IRE
+lumen_scopes_lines_nits=参考线：%1$s 尼特
+lumen_scopes_measured=测量对象：帧捕获的 %1$d × %2$d 副本
+lumen_scopes_secure=受保护的视频：无法测量
+lumen_scopes_no_video=没有可测量的画面
+lumen_scopes_targets=目标：%1$s，75%% 彩条
+lumen_scopes_skin=虚线：肤色线
+lumen_scopes_input=输入：%1$s
+lumen_scopes_output=输出：%1$s
+lumen_scopes_frame=帧最大值 %1$s 尼特，APL %2$d%%
+lumen_scopes_light=激光 %1$d/1000
+lumen_scopes_light_dble_off=激光 %1$d/1000，DBLE 关
+lumen_scopes_light_dble_on=激光 %1$d/1000，DBLE 开
+lumen_scopes_light_dble_high=激光 %1$d/1000，DBLE 开，高
+lumen_scopes_light_dble_low=激光 %1$d/1000，DBLE 开，低
+lumen_scopes_hdr_meta=MaxCLL %1$d，MaxFALL %2$d 尼特
+lumen_scopes_range_full=全范围
+lumen_scopes_range_limited=有限范围
+lumen_scopes_bits=%1$d 位
+lumen_scopes_scale_pq=刻度：PQ 信号，估算
+lumen_scopes_scale_hlg=刻度：HLG 信号，峰值 %1$d 尼特
+lumen_scopes_scale_sdr=刻度：伽马 2.4，峰值 %1$d 尼特
+lumen_scopes_scale_screen=刻度：屏幕上的光，峰值 %1$d 尼特
+lumen_scopes_mark_dble=DBLE 截断
+lumen_scopes_mark_max=帧最大值
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=波形图
+waveform_view_row=波形图视图
+waveform_luma=亮度
+waveform_parade=RGB 分量
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=矢量示波器
+vectorscope_targets_row=矢量示波器目标
+vectorscope_auto=根据信号
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=亮度计
+brightness_scale_row=亮度刻度
+brightness_signal=信号尼特
+brightness_screen=屏幕上的光
+brightness_peak_row=屏幕峰值（尼特）

@@ -24,6 +24,9 @@ public final class BootReceiver extends BroadcastReceiver {
         PendingResult pr = goAsync();
         new Thread(() -> {
             try {
+                // import this app's old statistics opt-out at every boot (the shared switch stays off until every
+                // installed app has done it; lumen-privacy StatisticsConsent)
+                org.lumen.privacy.StatisticsConsent.on(c);
                 evaluate(c);
                 CheckJob.schedule(c);
                 Notice.onBoot(c);

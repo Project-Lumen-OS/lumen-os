@@ -13,7 +13,8 @@
     <string name="lumen_m_hdr_image_more">More</string>
     <string name="lumen_m_picture_settings">Professional settings</string>
     <string name="lumen_m_black_tuning">Dynamic black level tuning</string>
-    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions; Copy into Game where the
+         platform has it (InputCopy.copyToGame) -->
     <string name="lumen_m_inputs">Picture on every input</string>
     <string name="lumen_m_inputs_same">Same settings on all inputs</string>
     <string name="lumen_m_inputs_same_ask">The settings of %1$s (%2$s) on this input go to every other input now, and every later change is shared too. Continue?</string>
@@ -23,4 +24,7 @@
     <string name="lumen_m_inputs_undo">Undo copy</string>
     <string name="lumen_m_inputs_undo_ask">Every input gets back the settings of %1$s (%2$s) it had before the copy. Continue?</string>
     <string name="lumen_m_inputs_undone">The previous settings are back.</string>
+    <string name="lumen_m_inputs_game">Copy into Game</string>
+    <string name="lumen_m_inputs_game_ask">The settings of %1$s (%2$s) go into the Game picture mode of every input for this signal type. Each input takes them the next time game mode runs there. Settings that add input lag and dynamic black stay as they are in Game. Continue?</string>
+    <string name="lumen_m_inputs_game_done">Saved. Game takes these settings the next time game mode runs.</string>
 </resources>

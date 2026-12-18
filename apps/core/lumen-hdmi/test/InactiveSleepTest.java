@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * InactiveSleep (the rule behind Family.INACTIVE_SOURCE_SLEEP, off on every family) on the owner's two live PS5
+ * InactiveSleep (the rule behind Family.INACTIVE_SOURCE_SLEEP, off on every family) on the maintainer's two live PS5
  * histories (test/cec_ps5_rest.txt, cec_ps5_off.txt: the PS5, logical 8 behind HDMI 1, sends {@code <Inactive
  * Source>} and never comes back) in virtual time: the history as dumpsys shows it at each read, one read every
  * InactiveSleep.READ_MS. Negative cases add lines to the history (a key, the PS5 back, another device).

@@ -58,5 +58,10 @@ mut card_page "$CARDS" '(f == Format.DOLBY_VISION ? "picture.dv_screen" : "pictu
 mut card_back "$CARDS" 'if (k == KeyEvent.KEYCODE_BACK) {' 'if (k == KeyEvent.KEYCODE_MENU) {'
 mut card_passive "$CARDS" 'OverlayHost.passive(app' 'OverlayHost.params(app'
 mut flag_kept "$FMT" 'prefs.edit().putBoolean(f.key(), true).apply();' ''
+mut logo_fixed_width "$RULES" 'return (int) Math.ceil(Math.max(minW, textW + h));' 'return (int) Math.ceil(minW);'
+mut logo_no_ends "$RULES" 'Math.max(minW, textW + h)' 'Math.max(minW, textW)'
+mut logo_not_wired "$CARDS" 'slot.width = VideoFormatRules.logoWidth(' 'slot.width = VideoFormatRules.logoWidth(0f * '
+mut logo_two_lines "$CARDS" '        t.setSingleLine(true);
+' ''
 echo "video mutants: $killed/$total killed"
 [ $bad = 0 ] && [ $killed = $total ] || exit 1

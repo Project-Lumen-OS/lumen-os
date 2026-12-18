@@ -275,7 +275,7 @@ public final class Assistant {
         i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !sOnline);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
         // push-to-talk: the key decides when the turn ends (micUp -> stopListening), not silence. Google's on-device
-        // recogniser closed the mic 0.3 s after opening it with EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS=300 (a test 
+        // recogniser closed the mic 0.3 s after opening it with EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS=300 (a test
         // Z9X, 2026-10-22), so no minimum length is passed, and silence may last as long as a held key
         int silence = sTap ? 1_500 : 15_000;      // a tap ends on silence, a held key on release
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silence);

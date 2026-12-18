@@ -20,6 +20,8 @@ import java.util.List;
  */
 public final class KeyBindActivity extends Activity implements KeyScreen.Env {
     static final String EXTRA_CODE = "org.lumen.remote.keys.CODE";
+    /** A projector action the next key the user presses gets at once (KeyScreen's assign). */
+    static final String EXTRA_ASSIGN = "org.lumen.remote.keys.ASSIGN";
     private static final long NOTE_MS = 2000;
 
     private KeyBinds binds;
@@ -32,14 +34,25 @@ public final class KeyBindActivity extends Activity implements KeyScreen.Env {
         start(c, -1);
     }
 
+    /**
+     * The Lumen Store's "To a remote key" for a module's row (lumen-menu MenuRequest.PIN_KEYS): the screen waits for
+     * the key at once, that key gets {@code action} (do:mod:PACKAGE/ID) and the list shows it saved.
+     */
+    public static void assign(Context c, String action) {
+        startWith(c, new Intent(c, KeyBindActivity.class).putExtra(EXTRA_ASSIGN, action));
+    }
+
     /** The app list of one key (the key was held, or an unbound custom key was pressed). */
     static void pick(Context c, int code) {
         start(c, code);
     }
 
     private static void start(Context c, int code) {
-        Intent i = new Intent(c, KeyBindActivity.class).putExtra(EXTRA_CODE, code)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startWith(c, new Intent(c, KeyBindActivity.class).putExtra(EXTRA_CODE, code));
+    }
+
+    private static void startWith(Context c, Intent i) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         try {
             c.startActivity(i);
         } catch (Throwable t) {
@@ -61,7 +74,8 @@ public final class KeyBindActivity extends Activity implements KeyScreen.Env {
     }
 
     private void show(Intent intent) {
-        screen = new KeyScreen(this, intent == null ? -1 : intent.getIntExtra(EXTRA_CODE, -1));
+        screen = new KeyScreen(this, intent == null ? -1 : intent.getIntExtra(EXTRA_CODE, -1),
+                intent == null ? null : intent.getStringExtra(EXTRA_ASSIGN));
         view = new KeyBindView(this, screen, this);
         setContentView(view);
     }

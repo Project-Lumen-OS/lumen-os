@@ -7,7 +7,7 @@ the current published X50 beta: `x50-1.0.10-beta29` (G0111, public image with up
 read-only, then every differing row explained here as intended or fixed.
 
 The new image: G0111 `x50-1.0.10-beta30` (public kind with updates; a TEST build, never published) built 2026-12-07 on
-xgimi-ryzen from branch base-x50-1207 on the base 355de161 (`lineage/bases/arm64`, source key 5dc2908b), image sha256
+build-host from on the base 355de161 (`lineage/bases/arm64`, source key 5dc2908b), image sha256
 d9e7a3fa6376d05d, 6448 entries; `verify.py` OK on the staged tree and on the image (own APKs: 16 this tree's build,
 1 prebuilt, 0 kept base copies; platform set g0111, 50 signed files, 0 on the Z9X platform key; the two HAL apps with
 their exact calls).
@@ -45,7 +45,7 @@ comment text. Intended (one remote layout set for every XGIMI image); not tried 
 
 - `LumenBridge{AirPlay,Home,Setup,TvInput}` with their oat folders (24 rows): the 1.0.8 data bridges, read by nothing
   (the Z9X 1.1.0 drops them; `lumen_checks.py` refuses them), `Z9xDeviceConfigOverlay.apk` and `Z9xFrameworkKeysOverlay.apk`
-  (main's remove.txt already took them out after beta29: rro-src-1207; their values are framework defaults /
+  (main's remove.txt already took them out after beta29: an earlier change; their values are framework defaults /
   X50PowerOverlay), `system/etc/empty_dir` (a 1.0.9 tar leftover), the LineageOS setup wizard's and updater's privapp
   lists (their apps were gone in beta29; `arm64_debloat.txt` removes list and app together).
 - `z9x_audio.rc` + `etc/xgimi/audio_policy_engine_stream_volumes.xml`: the 1.0.9 click-volume copy, a copy of the Z9X
@@ -87,14 +87,14 @@ holds each to its value instead: they only set how many cores compile apps.
 ## TITAN and the other models
 
 Same recipe and layer; their prop files got the same rows (props.py apply OK on the base build.props for every one).
-TITAN Noir Pro (H0062) `titanpro-1.0.10-beta22` (TEST build, never published) built 2026-12-07 on xgimi-ryzen from the
+TITAN Noir Pro (H0062) `titanpro-1.0.10-beta22` (TEST build, never published) built 2026-12-07 on build-host from the
 same tree on the same base, image sha256 9784ea83598357b9, 6448 entries, `verify.py` OK on the staged tree and on the
 image. Against the published `titanpro-1.0.10-beta21`: 5587 same, 860 changed content, 0 changed mode, owner, label or
 type, 1 added and 33 removed, the added and removed rows the same list as X50's above, and
 the build.prop keys that differ are the X50 rows one for one (the identity stamps of the new base and build). Between
 the two new images (G0111 and H0062) 55 rows differ, all of them the model's own signing (the platform set, the Lumen
 apps, `otacerts.zip`, `plat_mac_permissions.xml`) and the model rows of the two build.prop files, as between beta29 and
-beta21 (61 rows). Nothing was tested on a unit (owner rule): the first OTA from beta29 or beta21 to an image on this
+beta21 (61 rows). Nothing was tested on a unit (rule): the first OTA from beta29 or beta21 to an image on this
 base replaces many files (the LineageOS part is a new build).
 
 ## The base with the bt, settings and adb sets (2026-12-08)

@@ -52,7 +52,6 @@ apps/LumenProjector/core/src/org/lumen/projector/power/PowerPolicy.java	1
 apps/LumenProjector/core/src/org/lumen/projector/power/PowerUi.java	3
 apps/LumenProjector/core/src/org/lumen/projector/power/TimerLamp.java	7
 apps/LumenProjector/core/src/org/lumen/projector/setup/SetupBridgeProvider.java	2
-apps/LumenProjector/core/src/org/lumen/projector/source/BootSource.java	1
 apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java	9
 apps/LumenProjector/core/src/org/lumen/projector/source/HdmiSource.java	14
 apps/LumenProjector/core/src/org/lumen/projector/utils/KstFrames.java	1
@@ -74,14 +73,14 @@ apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensMemoryActivity
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensOpen.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MenuActivity.java	2
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	20
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	19
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MoveActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/PictureItem.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/RotateActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50SetupBridge.java	3
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SleepNotice.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Standby.java	1
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java	26
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/StockLight.java	22
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMask.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMaskActivity.java	4
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java	4

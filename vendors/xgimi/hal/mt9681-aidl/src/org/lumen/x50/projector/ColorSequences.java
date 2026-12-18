@@ -148,6 +148,59 @@ final class ColorSequences {
         return back == null ? -1 : back[0];
     }
 
+    /**
+     * After a picture reset with the HDR screen page on screen: 186, then 185 with the gain and size it read (the
+     * vendor's reset re-applies the screen metadata per HDR type and leaves HDR10 with none; TITAN Noir Max beta25 log
+     * "Cleared HDR panel nits for type 1", while 186 still reads the user's values). False when nothing was sent.
+     */
+    static boolean screenAgain(ColorHal h) throws Exception {
+        int[] now = h.screen();
+        if (now == null || !gain(now[0]) || !contains(HDR_SIZES, now[1])) return false;
+        h.screenSet(now[0], now[1]);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ a colour page reset in game mode
+
+    /**
+     * After a colour page reset in game mode: the vendor stored the page's defaults but refused its own picture reload
+     * ("Independent Game mode should NOT use this API", TITAN Noir Max beta25 log), so each value of the page goes out
+     * again through its own setter with what its getter reads (those setters work in game mode): the 2-point gains and
+     * offsets (15 / 16 each), the 11 grey levels (166 then 165), the three HSY arrays (118 then 117). A value out of
+     * range is not sent. Returns the number of setters sent.
+     */
+    static int reapply(ColorHal h, int paramClass) throws Exception {
+        int n = 0;
+        if (paramClass == RESET_WB2) {
+            for (int i = 0; i < WB2_ROWS.length; i++) {
+                int v = h.wb2(i);
+                if (!inRange(v)) continue;
+                h.wb2Set(i, v);
+                n++;
+            }
+        } else if (paramClass == RESET_WB11) {
+            for (int level : WB_LEVELS) {
+                int[] p = h.wbPoint(level);
+                if (p == null || p.length < 3 || !inRange(p[0]) || !inRange(p[1]) || !inRange(p[2])) continue;
+                h.wbPointSet(level, p[0], p[1], p[2]);
+                n++;
+            }
+        } else if (paramClass == RESET_CC) {
+            for (int type = 0; type < CC_ROWS.length; type++) {
+                byte[] b = h.hsy(type);
+                if (b == null || b.length != CC_COLORS.length) continue;
+                boolean ok = true;
+                for (byte x : b) ok &= inRange(x);
+                if (!ok) continue;
+                h.hsySet(type, b);
+                n++;
+            }
+        } else {
+            throw new IllegalArgumentException("colour reset " + paramClass);
+        }
+        return n;
+    }
+
     // ------------------------------------------------------------------ Dolby Vision screen (picture_dolby_curtain)
 
     /**
@@ -195,6 +248,7 @@ final class ColorSequences {
         if (!contains(DV_SIZES, size)) throw new IllegalArgumentException("Dolby Vision size " + size);
         int g = h.dvGain();
         h.dvSet(gain(g) ? g : GAIN_DEFAULT, size);
+        afterDv();
         return h.dvSize();
     }
 
@@ -203,7 +257,29 @@ final class ColorSequences {
         if (!gain(gain)) throw new IllegalArgumentException("Dolby Vision gain " + gain);
         int s = h.dvSize();
         h.dvSet(gain, contains(DV_SIZES, s) ? s : DV_SIZE_DEFAULT);
+        afterDv();
         return h.dvGain();
+    }
+
+    /**
+     * Lumen Core's dv_black (org.lumen.projector.dv.DvBlackFamily): told after every DV screen size or gain the menu
+     * sends, so the RAM layer over the vendor's DV user files takes the new size (null: no dv_black on this unit).
+     */
+    static volatile Runnable afterDvSet;
+
+    private static void afterDv() {
+        Runnable r = afterDvSet;
+        if (r != null) r.run();
+    }
+
+    /**
+     * dv_black's vendor rebuild: the stock DV screen size call (TV 73) with the current gain (77) and size (76), as the
+     * stock DV screen page sends it: the vendor writes its table into the user files and regenerates its DM target.
+     * The caller hands the HAL (the app's vendor transport), so this file stays free of the transport class.
+     */
+    static boolean dvRebuild(ColorHal h) throws Exception {
+        int gain = h.dvGain(), size = h.dvSize();
+        return h.dvSet(gain(gain) ? gain : GAIN_DEFAULT, contains(DV_SIZES, size) ? size : DV_SIZE_DEFAULT);
     }
 
     // ------------------------------------------------------------------ auto mode switch, style filter

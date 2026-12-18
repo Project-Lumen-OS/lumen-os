@@ -41,6 +41,18 @@ public final class CoreProjector implements Projector {
         return call(CoreProtocol.CAP_CONTROL + CoreProtocol.CAPABILITY_SEPARATOR + verb, a);
     }
 
+    /** Core's capability signal (lumen-core ReadingCaps, verb info); null when the unit has no reader. */
+    @Override public Map<String, Object> signal() {
+        Map<String, Object> r = call(CoreProtocol.CAP_SIGNAL + CoreProtocol.CAPABILITY_SEPARATOR + SIGNAL_INFO, null);
+        if (!CorePort.ok(r)) return null;
+        Map<String, Object> out = new LinkedHashMap<>(r);
+        out.remove(CoreProtocol.KEY_OK);
+        return out;
+    }
+
+    /** The verb of Core's signal capability. */
+    static final String SIGNAL_INFO = "info";
+
     @Override public Map<String, String> info() {
         Map<String, Object> r = call(CoreProtocol.OP_INFO, null);
         Map<String, String> m = new LinkedHashMap<>();

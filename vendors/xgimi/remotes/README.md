@@ -1,6 +1,6 @@
 # Remote table
 
-`remotes.tsv` lists every XGIMI remote and remote-like input device found in the stock dumps on xgimi-builder
+`remotes.tsv` lists every XGIMI remote and remote-like input device found in the stock dumps on build-host
 (`~/devices/<model>/...`, read only). The columns are described in the file header. `tools/remotes/gen_catalog.py`
 turns it into `apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java`; `tools/remotes/check_images.py`
 checks that every image installs a Lumen key layout for each row with `lumen_kl=1`.
@@ -18,7 +18,7 @@ Key names (`keys.tsv` `name`) say what is printed on the key. App keys: the logo
 `XrmDoAction` by `persist.xgimi.rc.version` (the remote's own version): default (B992C) VIDEO0 Youku, VIDEO1 Tencent
 Video, VIDEO2 iQIYI, VIDEO3 Mango TV, VIDEO4 bilibili, B992B VIDEO2 bilibili and VIDEO3 Mango TV, B995C VIDEO3
 bilibili (`sys_quick_app_config.json` of every dump: the same five apps, no Netflix or YouTube key on any XGIMI
-remote here). The owner's Z9X remote sends 230 (a Chinese "TV" logo) and 134 (bilibili), the default map. Function
+remote here). A test Z9X remote sends 230 (a Chinese "TV" logo) and 134 (bilibili), the default map. Function
 keys: `services.jar` `XgimiWindowManager` names 2116 `remote_screen_saver_button` and 2117 `remote_diy_button`,
 newsettings `bluetooth_rc_custom_key_text` "Shortcut Key", `bluetooth_rc_custom_key1_text` to `4` "Shortcut Keys
 1" to "4" (SystemUI 848 `res/raw/shortcut_professional_remote_config.json`: remote B975D_CY03 keys 2320 to 2323,
@@ -59,7 +59,7 @@ side.
   files and is listed with it.
 - Voice: `vendor/etc/remote.txt` (HID audio report of the XGIMI remotes) on G0082, G0111, G0148 (same file), G0130
   (its own).
-- Live: the X50 at Slava's (Lumen x50-1.0.10-beta4): `XGIMI RC` bonded, input device 000d:3840 with the Lumen
+- Live: the X50 at a tester's (Lumen x50-1.0.10-beta4): `XGIMI RC` bonded, input device 000d:3840 with the Lumen
   `/system/product/usr/keylayout/Vendor_000d_Product_3840.kl`.
 
 ## IR (what a foreign remote's IR keys can and cannot do)

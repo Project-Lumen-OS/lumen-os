@@ -257,6 +257,48 @@ world
 mkdir -p "$T/w/meta/lumen_carry"
 check load_empty_folder '[ "$(live load)" = "result none no_copy" ] && [ ! -e "$T/w/meta/lumen_carry" ]'
 
+# ---- choice: the statistics choice for the system that starts now (lumen-privacy Choice)
+# a misc of 64 KiB with a choice block at 48 KiB: the text, NUL padded to 64 bytes
+misc() {  # value [garbage]
+  dd if=/dev/zero of="$T/w/misc" bs=1024 count=64 2>/dev/null
+  [ -z "$1" ] && return 0
+  { printf 'LUMEN-CHOICE-V1\nstats=%s\n%s' "$1" "${2:-}"; dd if=/dev/zero bs=1 count=40 2>/dev/null; } | dd of="$T/w/misc" bs=1 seek=49152 count=64 conv=notrunc 2>/dev/null
+  printf 'BCB' | dd of="$T/w/misc" bs=1 seek=0 conv=notrunc 2>/dev/null
+  printf 'VAB' | dd of="$T/w/misc" bs=1 seek=32768 conv=notrunc 2>/dev/null
+}
+block() { dd if="$T/w/misc" bs=64 skip=768 count=1 2>/dev/null | od -An -v -c | tr -d ' \n'; }
+zero_block() { [ "$(dd if="$T/w/misc" bs=64 skip=768 count=1 2>/dev/null | od -An -v -tx1 | tr -d ' \n')" = "$(printf '%0128d' 0)" ]; }
+others_kept() { [ "$(dd if="$T/w/misc" bs=1 count=3 2>/dev/null)" = BCB ] && [ "$(dd if="$T/w/misc" bs=1 skip=32768 count=3 2>/dev/null)" = VAB ]; }
+inst() { export LC_DATA=$T/w/live LC_MISC=$T/w/misc LCT_SETTINGS=$T/w/set_live; sh "$SCRIPT" choice >"$T/w/out" 2>&1; tail -n 1 "$T/w/out"; }
+for v in 0 1; do
+  world; misc "$v"
+  check "choice_misc_$v" '[ "$(inst)" = "result chosen '$v'" ] && grep -qx "persist.lumen.choice.stats='$v'" "$T/w/setprop" && zero_block && others_kept'
+  check "choice_misc_once_$v" '[ "$(inst)" = "result none" ] && [ "$(wc -l <"$T/w/setprop")" -eq 1 ]'
+done
+# the installed system: misc wins over a file Lumen OS Live left, and the file is removed
+world; misc 0; printf 'LUMEN-CHOICE-V1\nstats=1\n' >"$T/w/meta/lumen_choice"
+check choice_misc_wins '[ "$(inst)" = "result chosen 0" ] && [ ! -e "$T/w/meta/lumen_choice" ] && zero_block'
+# no block in misc: the file
+world; misc ""; printf 'LUMEN-CHOICE-V1\nstats=0\n' >"$T/w/meta/lumen_choice"
+check choice_file_installed '[ "$(inst)" = "result chosen 0" ] && [ ! -e "$T/w/meta/lumen_choice" ] && grep -qx "persist.lumen.choice.stats=0" "$T/w/setprop"'
+# Lumen OS Live: only the file of the XGIMI side, misc is never read nor written
+for v in 0 1; do
+  world; misc 1; printf 'ro.gsid.image_running=1\n' >>"$T/w/props"; printf 'LUMEN-CHOICE-V1\nstats=%s\n' "$v" >"$T/w/meta/lumen_choice"
+  cp "$T/w/misc" "$T/w/misc0"
+  check "choice_live_$v" '[ "$(inst)" = "result chosen '$v'" ] && [ ! -e "$T/w/meta/lumen_choice" ] && same "$T/w/misc" "$T/w/misc0" && grep -qx "persist.lumen.choice.stats='$v'" "$T/w/setprop"'
+done
+world; misc 1; printf 'ro.gsid.image_running=1\n' >>"$T/w/props"; cp "$T/w/misc" "$T/w/misc0"
+check choice_live_no_file '[ "$(inst)" = "result none" ] && same "$T/w/misc" "$T/w/misc0" && [ ! -s "$T/w/setprop" ]'
+# anything else is no choice: a foreign block stays as it is, a foreign file goes
+world; misc 2; cp "$T/w/misc" "$T/w/misc0"
+check choice_bad_value '[ "$(inst)" = "result none" ] && same "$T/w/misc" "$T/w/misc0" && [ ! -s "$T/w/setprop" ]'
+world; misc 0 "x"; cp "$T/w/misc" "$T/w/misc0"
+check choice_trailing_bytes '[ "$(inst)" = "result none" ] && same "$T/w/misc" "$T/w/misc0"'
+world; misc ""; printf 'LUMEN-CHOICE-V2\nstats=0\n' >"$T/w/meta/lumen_choice"
+check choice_bad_magic '[ "$(inst)" = "result none" ] && [ ! -e "$T/w/meta/lumen_choice" ] && [ ! -s "$T/w/setprop" ]'
+world; export LC_MISC=$T/w/none
+check choice_nothing '[ "$(export LC_DATA=$T/w/live; sh "$SCRIPT" choice 2>&1 | tail -n 1)" = "result none" ]'
+
 check usage '! sh "$SCRIPT" >/dev/null 2>&1 && ! sh "$SCRIPT" wipe >/dev/null 2>&1'
 
 echo "lumen_carry: $PASS passed, $FAIL failed"

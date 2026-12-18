@@ -12,6 +12,7 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.SoundProcess;
+import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.panel.RuleNotes;
@@ -35,7 +36,7 @@ public final class Family {
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
-     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): Z9X v6.15.58 (sha256 15e96508) strMaxCount =
+     * stock services.jar, build-host ~/sleeprule-1206/pms): Z9X v6.15.58 (sha256 15e96508) strMaxCount =
      * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :680, strSuspendCnt = 1 :681, ++ in xgimiPrepareSleep
      * :5106, getShutdownMode :5119 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :4908;
      * RS 20 v1.6.52 (XR03A FULL zip, sha256 af8d3da2) the same at :680, :681, :5098, :5111, :4900. Every sleep reaches
@@ -56,7 +57,7 @@ public final class Family {
     /** dream.DreamSettings: the stock default of "Start after" is Never (the untouched Lumen default becomes it once). */
     public static final boolean DREAM_DEFAULT_NEVER = false;
     /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the owner decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
+     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
     public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** ManualFocusWindow: the Z9X stock systemui FocusAdjust.java:586-603: a mouse wheel moves the lens for 200 ms per notch. */
@@ -167,12 +168,12 @@ public final class Family {
 
     /** panel.ProjectorMenu: the shared menu's adapter of this family. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return new org.lumen.projector.panel.Z9xFeatures(app);
+        return new org.lumen.projector.panel.HidlFeatures(app);
     }
 
     /** panel.ProjectorMenu: the family's own pages of the shared menu. */
     public static org.lumen.projector.panel.Z9xMenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return new org.lumen.projector.panel.Z9xMenuPages(app, (org.lumen.projector.panel.Z9xFeatures) f);
+        return new org.lumen.projector.panel.Z9xMenuPages(app, (org.lumen.projector.panel.HidlFeatures) f);
     }
 
     /** panel.ProjectorMenu: the menu's windows in the menu's own overlay host. */
@@ -197,8 +198,12 @@ public final class Family {
 
     /** App: the process is not direct boot aware (it starts after the unlock): the modules start in onCreate. */
     public static final boolean DIRECT_BOOT = false;
-    /** App.onCreate, before HalController (the unit's model code from the core, unused here): the family's tables (nothing on this family). */
+    /** The unit's model code (core UnitModel, through this recipe's vendor.conf asset), "" when unknown. */
+    private static volatile String sModel = "";
+
+    /** App.onCreate, before HalController: the unit's model code from the core (the auto keystone pattern reads its feature list). */
     public static void init(Context app, String model) {
+        sModel = model == null ? "" : model;
     }
 
     /** App.startModules: the family's own CEC modules (none on this family). */
@@ -251,8 +256,8 @@ public final class Family {
     }
 
     /**
-     * App start: what the game mode keeps after the vendor's start (GmpfGameKeep): the user's picture mode with the option
-     * Allow picture mode in game mode (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
+     * App start: what the game mode keeps after the vendor's start (GmpfGameKeep): the latency levels the removed option
+     * Allow picture mode in game mode held (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
      */
     public static void installGameKeeps(Context c) {
         org.lumen.projector.game.GmpfGameKeep.install(c);
@@ -325,10 +330,8 @@ public final class Family {
      */
     public static void proColorSpace(Context app, CharSequence title, GmpfClient g, Gmpf2Client g2,
                                      org.lumen.projector.hal.ColorSpace cs, String tag) throws Exception {
-        PanelRules.In in = new PanelRules.In();
-        in.pic666 = opt("666", g::getPictureModeRaw, tag);
-        in.boost51 = opt("g2 51", g2::isBoost, tag);
-        RefusalReason w = PanelRules.colorSpace(in);
+        RefusalReason w = colorSpaceRefusal(opt("666", g::getPictureModeRaw, tag),
+                () -> opt("g2 51", () -> FamilyColorSpace.boostRefused(g2), tag));
         if (w != RefusalReason.NONE) {
             Log.i(tag, "112 refused: " + w);
             RuleNotes.show(app, title, w, true);
@@ -339,6 +342,33 @@ public final class Family {
         // on screen is the one the user's option Same contrast and DBLE everywhere holds now
         org.lumen.projector.picture.ContrastHold.mutex(g, g2);
     }
+
+    /**
+     * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the
+     * stock refusal's reason: the Office mode, then the shared Boost mutex.
+     */
+    public static String proColorSpaceRefusal(GmpfClient g, Gmpf2Client g2, int pictureMode) throws Exception {
+        RefusalReason w = colorSpaceRefusal(pictureMode, () -> FamilyColorSpace.boostRefused(g2));
+        return w == RefusalReason.NONE ? null : "rules_" + w.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static RefusalReason colorSpaceRefusal(Integer pictureMode, Read<Boolean> boost) throws Exception {
+        if (pictureMode != null && pictureMode == PanelRules.PIC_OFFICE) return RefusalReason.OFFICE;
+        return Boolean.TRUE.equals(boost.get()) ? RefusalReason.BOOST : RefusalReason.NONE;
+    }
+
+    /** The light slider and the colour space mutex share the stock Boost-step capability. */
+    public static boolean boostStep() {
+        return GmpfFeatureList.boostStepForModel(sModel);
+    }
+
+    /** panel.FamilyColorSpace after 112: the vendor's DB_OFF:switchCS, the dynamic black the user's option holds. */
+    public static void afterColorSpace(GmpfClient g, Gmpf2Client g2) throws Exception {
+        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
+    }
+
+    /** panel.FamilyColorSpace: the receiver's dump takes about 0.3 s here (Z9X capture): the module's two reads 500 ms apart are two. */
+    public static final long COLOR_SPACE_RECEIVER_MS = 400;
 
     /** panel.ProPicture, HAL thread: 2026-11-04 (stock image_dynamic_black_bit_enhancement): refused in Office (666 6 or 25). */
     public static boolean proDynamicBlackRefused(Context app, CharSequence title, GmpfClient g, String tag) {
@@ -489,7 +519,7 @@ public final class Family {
         org.lumen.projector.audio.AudioOutputChoice.resendFormat(why);
     }
 
-    // ---- the log tags and thread names of the core classes that name their family (BootSource, ManualFocusWindow)
+    // ---- the log tags and thread names of the core classes that name their family (ManualFocusWindow)
     /** The prefix of the core classes' log tags on this family. */
     public static final String TAG_PREFIX = "Lumen";
     /** The prefix of the core classes' thread names and preference files on this family. */
@@ -663,9 +693,13 @@ public final class Family {
         return org.lumen.projector.cec.EarcLink.linked();
     }
 
-    /** The auto-keystone overlay (ak/AkOverlay): this family's stock draws the AK screens, ak/AkScreen. */
+    /**
+     * The auto-keystone overlay (ak/AkOverlay): this family's stock draws the AK screens, ak/AkScreen, in the pattern the
+     * unit's feature list picks (ControllerAkHost.forFeatures: the Z9X the config.yaml lattice, the RS 20 the board).
+     */
     public static void akInstall(Context ctx) {
-        org.lumen.projector.ak.AkScreen.install(ctx, new org.lumen.projector.ak.ControllerAkHost());
+        org.lumen.projector.ak.AkScreen.install(ctx,
+                org.lumen.projector.ak.ControllerAkHost.forFeatures(GmpfFeatureList.read(sModel)));
     }
 
     public static void akLocaleChanged() {

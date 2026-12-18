@@ -8,7 +8,7 @@ import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
 
 /**
- * The HB rules of the shared gmpf calls: every gate is a row of the feature table (HbFeatures, off wins), a call the
+ * The HB rules of the shared gmpf calls: every gate is a row of the feature table (AidlFeatures, off wins), a call the
  * HB does not have throws NotOnHbException, the two stock dapengse EDID values, and an optical
  * zoom step only after a limit position read of 0 (hb-t6).
  */
@@ -19,7 +19,7 @@ final class HbRules implements GmpfRules {
     private HbRules() {}
 
     @Override public void require(GmpfGate gate, String what) throws RemoteException {
-        HbFeatures.require(feature(gate), what);
+        AidlFeatures.require(feature(gate), what);
     }
 
     @Override public RemoteException absent(GmpfOp op) { return new NotOnHbException(op.method()); }
@@ -28,18 +28,18 @@ final class HbRules implements GmpfRules {
 
     @Override public boolean stepNeedsLimitRead() { return true; }
 
-    private static HbFeatures.F feature(GmpfGate gate) {
+    private static AidlFeatures.F feature(GmpfGate gate) {
         switch (gate) {
-            case AUTO_KEYSTONE: return HbFeatures.F.AUTO_KEYSTONE;
-            case CURTAIN_FIT: return HbFeatures.F.CURTAIN_FIT;
-            case OBSTACLE_AVOID: return HbFeatures.F.OBSTACLE_AVOID;
-            case MOTION: return HbFeatures.F.MOTION;
-            case ZOOM_SHIFT: return HbFeatures.F.ZOOM_SHIFT;
-            case OPTICAL_ZOOM: return HbFeatures.F.OPTICAL_ZOOM;
-            case OFFICE_MODE: return HbFeatures.F.OFFICE_MODE;
-            case COLOR_TEMP: return HbFeatures.F.COLOR_TEMP;
-            case BOOST: return HbFeatures.F.BOOST;
-            case ROTATION: return HbFeatures.F.ROTATION;
+            case AUTO_KEYSTONE: return AidlFeatures.F.AUTO_KEYSTONE;
+            case CURTAIN_FIT: return AidlFeatures.F.CURTAIN_FIT;
+            case OBSTACLE_AVOID: return AidlFeatures.F.OBSTACLE_AVOID;
+            case MOTION: return AidlFeatures.F.MOTION;
+            case ZOOM_SHIFT: return AidlFeatures.F.ZOOM_SHIFT;
+            case OPTICAL_ZOOM: return AidlFeatures.F.OPTICAL_ZOOM;
+            case OFFICE_MODE: return AidlFeatures.F.OFFICE_MODE;
+            case COLOR_TEMP: return AidlFeatures.F.COLOR_TEMP;
+            case BOOST: return AidlFeatures.F.BOOST;
+            case ROTATION: return AidlFeatures.F.ROTATION;
             default: throw new IllegalArgumentException("no HB feature for " + gate);
         }
     }

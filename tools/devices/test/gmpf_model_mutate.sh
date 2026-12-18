@@ -28,6 +28,8 @@ setup() {
   # build outputs; one cp into a fresh folder (a cp -R into an existing t/vendors would nest it as t/vendors/vendors)
   cp -R "$G/vendors" "$W/t/vendors"
   find "$W/t/vendors" -type d -name build -prune -exec rm -rf {} +
+  # the tree the base pin of every line points into (SerialKeysTest reads lineage/bases/*/base.sha256 and its table)
+  ln -s "$G/lineage" "$W/t/lineage"
   ln -s "$G/tools" "$W/t/tools"
 }
 suites() {

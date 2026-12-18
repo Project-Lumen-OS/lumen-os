@@ -22,9 +22,18 @@ public final class CoreProtocol {
      * (a module's own menu rows). Level 5: {@link #CAP_CONTROL} (the remote's and Lumen Home's requests for the image's
      * own apps: the network API app). Level 6: {@link #CAP_STEREO} (the projector's 3D mode and the HDMI receiver's 3D
      * facts) and {@link #ROWS_SET} (a module writes one of its own rows). Level 7: {@link #CAP_KMOD} (a module's own
-     * kernel modules into the stock kernel through the image's root loader).
+     * kernel modules into the stock kernel through the image's root loader). Level 8: {@link #CAP_CEC} (the HDMI-CEC
+     * bus as the framework sees it) and {@link #CAP_EDID} (the EDID files of the HDMI inputs, read only). Level 10:
+     * {@link #CAP_HDMI_DV} (Dolby Vision off per HDMI input, in the same EDID copies as hdmi_audio). Level 9
+     * (2026-12-15, kept free for the HUD while levels 10 to 12 landed): one analysis feed of the one capture for every
+     * overlay ({@link #FRAMES_FEED}), one overlay host drawing modules' declarative cards ({@link #CAP_OVERLAY}) and the
+     * fields modules give the picture HUD ({@link #CAP_HUD}); the door's typed Bundle takes byte[] (at most
+     * {@link #MAX_BYTES}). A Core lists in {@link #OP_CAPS} only what it has.
+     * Level 11: {@link #CAP_DV_BLACK} (the black floor of the Dolby Vision display target, from RAM).
+     * Level 12: {@link #CAP_COLOR_SPACE} (the HDMI signal's colour space label and the projector's colour space row, for
+     * the Auto colour space module) and {@link #EV_SIGNAL} posted for the vendor's signal and HDR type events.
      */
-    public static final int API = 7;
+    public static final int API = 12;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -188,6 +197,76 @@ public final class CoreProtocol {
      * kernel loads nothing), {@link #KEY_HUB_API} (the image's hub API major for it, 0 none).
      */
     public static final String CAP_KMOD = "kmod";
+
+    // ---- level 9: the analysis feed, the overlay host, the picture HUD
+    /**
+     * frames.feed (level 9): the ONE capture reduced once per {@link #KEY_FEED_MS} for every subscriber: asks
+     * {@link #KEY_WANT} ({@link #FEED_STATS}, {@link #FEED_LUMA}, {@link #FEED_CHROMA}), {@link #KEY_AFTER},
+     * {@link #KEY_WAIT_MS}; answers {@link #KEY_SEQ}, {@link #KEY_HIST} (int[256] Y' codes), {@link #KEY_MAX},
+     * {@link #KEY_PEAK} (the brightest channel of the brightest 0.05 %, as frames.stats), {@link #KEY_APL} (per mille
+     * of 255), {@link #KEY_P995}, {@link #KEY_TRANSFER}, {@link #KEY_POINT} / {@link #KEY_OSD} (the capture point: VSS 8,
+     * before the OSD), the thumbnail {@link #KEY_LUMA} ({@link #KEY_FW} x {@link #KEY_FH}) and {@link #KEY_CB} /
+     * {@link #KEY_CR} (half size); none came: {@link #KEY_REFUSED} = {@link #WHY_SECURE} | {@link #WHY_NO_VIDEO}.
+     * Never a full frame. MT9681 only (the one family with a frame capture).
+     */
+    public static final String FRAMES_FEED = "feed";
+    /** frames.feed: how long a call may wait for a feed frame newer than {@link #KEY_AFTER} (default 300, at most 600). */
+    public static final String KEY_WAIT_MS = "wait_ms";
+    public static final int FEED_WAIT_MS = 300, FEED_WAIT_MAX_MS = 600;
+    public static final String KEY_WANT = "want", FEED_STATS = "stats", FEED_LUMA = "luma", FEED_CHROMA = "chroma";
+    public static final String KEY_APL = "apl", KEY_P995 = "p995",
+            KEY_LUMA = "luma", KEY_CB = "cb", KEY_CR = "cr", KEY_FW = "fw", KEY_FH = "fh", KEY_FEED_MS = "feed_ms",
+            KEY_TRANSFER = "transfer";
+    /** {@link #KEY_TRANSFER} values: the signal's transfer, so a module maps codes to nits (unknown: ""). */
+    public static final String TRANSFER_SDR = "sdr", TRANSFER_PQ = "pq", TRANSFER_HLG = "hlg";
+    /** The feed's default pace (4 a second) and thumbnail size (the luma plane; chroma planes are half each way). */
+    public static final int FEED_MS = 250, FEED_W = 160, FEED_H = 90;
+    /** A byte[] value larger than this is refused by the door (level 9: the feed's planes, a card's image). */
+    public static final int MAX_BYTES = 64 * 1024;
+    /**
+     * overlay.info / show / hide (level 9): Core's one overlay window draws a module's declarative card (never a window
+     * of the module): {@link #SLOT_PANEL} one card at a time (the newest show of a module whose row is on), hidden while
+     * any Lumen panel, menu, tool screen or notice is up and at screen off, removed with the module (kill switch).
+     */
+    public static final String CAP_OVERLAY = "overlay";
+    public static final String OVERLAY_INFO = "info", OVERLAY_SHOW = "show", OVERLAY_HIDE = "hide";
+    public static final String SLOT_LINE = "line", SLOT_PANEL = "panel";
+    /** Card keys: title, text lines, an alpha8 image with its ink, bars with markers, a polyline, a grid. */
+    public static final String KEY_TITLE = "title", KEY_TEXT = "text", KEY_IMG = "img",
+            KEY_IMG_W = "img_w", KEY_IMG_H = "img_h", KEY_IMG_INK = "img_ink", KEY_BARS = "bars", KEY_BARS_MAX = "bars_max",
+            KEY_MARKS = "marks", KEY_MARK_LABELS = "mark_labels", KEY_CURVE = "curve", KEY_GRID = "grid",
+            KEY_SHOWN = "shown", KEY_HIDDEN_BY = "hidden_by", KEY_MAX_W = "max_w", KEY_MAX_H = "max_h",
+            KEY_RATE_MS = "rate_ms";
+    /**
+     * A card's place ({@link #KEY_PLACE}): a corner (top right by default) or a full-width strip at the bottom edge;
+     * an unknown value is the default.
+     */
+    public static final String KEY_PLACE = "place", PLACE_TR = "tr", PLACE_TL = "tl", PLACE_BR = "br", PLACE_BL = "bl",
+            PLACE_BOTTOM = "bottom";
+    /** frames.feed: the capture point of the feed's frames and whether Lumen's own UI is blended into them. */
+    public static final String KEY_POINT = "point", KEY_OSD = "osd";
+    /** {@link #KEY_HIDDEN_BY} values: a Lumen panel, menu, tool screen or notice is up; the screen is off or dreams. */
+    public static final String HIDDEN_MENU = "menu", HIDDEN_SCREEN = "screen";
+    /** Grids Core draws under a card's image. */
+    public static final String GRID_NONE = "none", GRID_IRE = "ire", GRID_VECTOR = "vector";
+    /** Inks (theme roles) of a card's image. */
+    public static final String INK_ACCENT = "accent", INK_ON_SURFACE = "on_surface", INK_WARNING = "warning", INK_MUTED = "muted";
+    /** Card limits: text lines and their length, the image, bars, markers, curve points, the update pace. */
+    public static final int CARD_LINES = 6, CARD_LINE_CHARS = 48, CARD_TITLE_CHARS = 32, CARD_IMG = 256, CARD_BARS = 256,
+            CARD_MARKS = 4, CARD_CURVE_POINTS = 512, CARD_RATE_MS = 250, CARD_MAX_W_DP = 480, CARD_MAX_H_DP = 270;
+    /** Why a card or a feed call was not taken (with {@link #KEY_REASON}). */
+    public static final String WHY_REPLACED = "replaced", WHY_HIDDEN = "hidden", WHY_SECURE = "secure",
+            WHY_NO_VIDEO = "no_video", WHY_SIZE = "size", WHY_RATE = "rate", WHY_ROW_OFF = "row_off",
+            WHY_NO_SESSION = "no_session";
+    /**
+     * hud.info / put (level 9): the picture HUD is Core's (off by default); a module gives it up to {@link #HUD_FIELDS}
+     * fields {@link #KEY_FIELDS} "KEY=TEXT" (TEXT at most {@link #HUD_FIELD_CHARS} chars), kept {@link #HUD_TTL_MS}
+     * after its last put; {@link #KEY_ON} says whether the HUD shows, every change is an event {@link #EV_HUD}.
+     */
+    public static final String CAP_HUD = "hud";
+    public static final String HUD_INFO = "info", HUD_PUT = "put", KEY_FIELDS = "fields", EV_HUD = "hud";
+    public static final int HUD_FIELDS = 4, HUD_FIELD_CHARS = 24;
+    public static final long HUD_TTL_MS = 2000L;
     /** kmod.info: {@link #KEY_PROFILE}, {@link #KEY_NAMES} (the caller's kernel modules for this kernel),
      *  {@link #KEY_STATES} (loaded, off, failed, blocked), {@link #KEY_REASONS} (per module, "" none), {@link #KEY_ON}
      *  (Core loads them after every boot), {@link #KEY_REASON} when this unit loads nothing. */
@@ -216,6 +295,125 @@ public final class CoreProtocol {
             KMOD_VENDOR_IMPORT = "vendor_import", KMOD_NAMESPACE = "namespace", KMOD_API = "api",
             KMOD_NO_HUB = "no_hub", KMOD_BLOCKED = "blocked";
 
+    /**
+     * cec.VERB (level 8): the projector's HDMI-CEC bus as the Android framework sees it (the projector is the TV of the
+     * bus), for the CEC tools module (apps/modules/cec-tools): {@link #CEC_INFO} ... {@link #CEC_SEND}. Core reads the
+     * framework's own message history (the last messages it sent and received) only when a module asks, at most once
+     * per the limit history_ms, and sends only what the framework itself can send (a vendor command, standby of a
+     * device, selecting a device, a remote key to the active source); any other message is refused with
+     * {@link #KEY_REASON} {@link #CEC_UNSUPPORTED}. Present where the framework runs a CEC TV (caps says so).
+     */
+    public static final String CAP_CEC = "cec";
+    /** cec.info: {@link #KEY_ON} (HDMI-CEC on), {@link #KEY_PHYSICAL} (the projector's own physical address, -1
+     *  unknown) and {@link #KEY_OPTIONS} (the opcodes cec.send takes, two hex digits each). */
+    public static final String CEC_INFO = "info";
+    /** cec.devices: the framework's list of the bus, parallel arrays {@link #KEY_LOGICAL}, {@link #KEY_PHYSICALS},
+     *  {@link #KEY_PORTS}, {@link #KEY_TYPES}, {@link #KEY_VENDORS}, {@link #KEY_POWERS}, {@link #KEY_NAMES}. */
+    public static final String CEC_DEVICES = "devices";
+    /** cec.history: {@link #KEY_DIRS} (R received, S sent, H a 5 V change of a port) and {@link #KEY_FRAMES} (the bytes
+     *  as "80:9D:10:00", for H "port=1 connected=true"), oldest first; {@link #KEY_TIMES} (a Core that has it: when,
+     *  in epoch milliseconds as text, "" unknown); {@link #KEY_LIMITED} when asked again within history_ms (the
+     *  answer is then the last read). */
+    public static final String CEC_HISTORY = "history";
+    /** cec.send {@link #KEY_FRAME} (int[]: header, opcode, operands): {@link #KEY_VALUE} names what the framework sent
+     *  (vendor_command, standby, select, key, released); else {@link #KEY_REFUSED} with
+     *  {@link #KEY_REASON}. */
+    public static final String CEC_SEND = "send";
+    /** cec refusals (KEY_REASON): HDMI-CEC off, a message the framework cannot send, not a frame, a broadcast, no such
+     *  device on the bus, a key for a device that is not the active source, faster than send_ms, the history not
+     *  readable, the framework said no. */
+    public static final String CEC_OFF = "cec_off", CEC_UNSUPPORTED = "unsupported", CEC_BAD_FRAME = "frame",
+            CEC_BROADCAST = "broadcast", CEC_NO_DEVICE = "no_device", CEC_NOT_ACTIVE = "not_active_source",
+            CEC_LIMITED = "limited", CEC_NO_HISTORY = "no_history", CEC_FAILED = "failed";
+
+    /**
+     * edid.VERB (level 8): the EDID files the projector's HDMI inputs offer (the vendor's own files, read through the
+     * image's EDID bridge), READ ONLY: {@link #EDID_INFO} and {@link #EDID_READ}. No verb writes an EDID: Lumen's only
+     * EDID writes are the bound copies of hdmi_audio and hdmi_dv (a few audio bytes, one Dolby byte, and the checksum).
+     * Present where the image ships the bridge.
+     */
+    public static final String CAP_EDID = "edid";
+    /** edid.info: {@link #KEY_NAMES} (edid*_PORT.bin), {@link #KEY_PORTS} (the input of each), {@link #KEY_SIZES}. */
+    public static final String EDID_INFO = "info";
+    /** edid.read: what info says plus {@link #KEY_DATA} (each file's bytes as lower-case hex). */
+    public static final String EDID_READ = "read";
+
+    /**
+     * hdmi_dv.VERB (level 10): Dolby Vision off per HDMI input. The inputs' EDID copies are hdmi_audio's (one copy set
+     * per unit): on an input whose Dolby Vision is off, the stock files that carry the Dolby block (Vendor-Specific
+     * Video Data Block, OUI 00-D0-46) are bound with the OUI's first byte 0x00 and the checksum fixed, so the source
+     * sends HDR10 there; nothing else changes. Core reloads the input on screen (its stock HPD path), the others when
+     * they come on screen; the holder's stop, death or removal gives the stock block back. Present where the image
+     * ships the EDID bridge; no verb when no input's stock files carry the block.
+     */
+    public static final String CAP_HDMI_DV = "hdmi_dv";
+    /** hdmi_dv.info: {@link #KEY_PORTS} (inputs with the Dolby block), {@link #KEY_OFF} (inputs off now), {@link
+     *  #KEY_PORT} (the input on screen, 0 none), {@link #KEY_HELD}, {@link #KEY_BUSY}. */
+    public static final String HDMI_DV_INFO = "info";
+    /** hdmi_dv.set {@link #KEY_OFF} (int[]): the whole list of inputs whose Dolby Vision is off (empty: all on); else
+     *  {@link #KEY_REFUSED} with {@link #KEY_REASON} (busy, no_dv, ports, edid, bridge). */
+    public static final String HDMI_DV_SET = "set";
+    /** hdmi_dv.back: the caller's Dolby Vision off goes (every input offers Dolby Vision again). */
+    public static final String HDMI_DV_BACK = "back";
+    /** hdmi_dv refusal (KEY_REASON): an input whose stock files carry no Dolby block. */
+    public static final String HDMI_DV_NO_DV = "no_dv";
+
+    /**
+     * dv_black.VERB (level 11): the black floor (Tmin) of the Dolby Vision display target. The projector's DM aims at
+     * the target the vendor's DV config parser builds from its factory cfg and the user file it writes itself; Core puts
+     * one RAM layer over those user files (the image's EDID bridge, dv verbs) whose Tmin lines say {@link #KEY_TMIN}
+     * (corrected) or the stock value, the rest of each file byte for byte as the vendor wrote it (its screen size), has
+     * the vendor rebuild (its own DV screen size call with the current size and gain), and gives the inputs' EDID Dolby
+     * block the matching Target Min PQ (low latency players). Nothing is written to a vendor partition; the layer lives
+     * until the next restart (stock: the stock floor in the layer, gone at the restart). The holder's stop, death or
+     * removal gives the stock floor back. Present where the image's bridge has the dv verbs and the unit has the files.
+     */
+    public static final String CAP_DV_BLACK = "dv_black";
+    /** dv_black.info: {@link #KEY_VALUE} (corrected or stock, in effect now), {@link #KEY_TMIN} (the corrected floor,
+     *  nit), {@link #KEY_FILES} (the unit's DV user files), {@link #KEY_HELD}, {@link #KEY_BUSY}. */
+    public static final String DV_BLACK_INFO = "info";
+    /** dv_black.set {@link #KEY_VALUE} = {@link #DV_BLACK_CORRECTED} or {@link #DV_BLACK_STOCK}; else {@link
+     *  #KEY_REFUSED} with {@link #KEY_REASON} (busy, value, no_files, bridge, file, hal). */
+    public static final String DV_BLACK_SET = "set";
+    /** dv_black.back: the caller's corrected floor goes (the stock floor in the layer). */
+    public static final String DV_BLACK_BACK = "back";
+    /** dv_black values. */
+    public static final String DV_BLACK_CORRECTED = "corrected", DV_BLACK_STOCK = "stock";
+    /** dv_black refusals (KEY_REASON): the unit holds no DV user file yet (Dolby Vision never played); the vendor did
+     *  not rebuild its target (the layer holds the floor for its next rebuild). */
+    public static final String DV_BLACK_NO_FILES = "no_files", DV_BLACK_HAL = "hal";
+
+    /**
+     * colorspace.VERB (level 12): the colour space of the picture the HDMI input shows, for the Auto colour space
+     * module (apps/modules/auto-colorspace). Core owns the vendor calls: the reads are the signal panel's own (the HDR
+     * type, the colour space the source labels in its AVI InfoFrame as the vendor reads it), the write is the menu's
+     * colour space row with every stock refusal and its read-back (office mode, Boost, game locks). No call of
+     * its own; present only where the unit has both halves on its stock (the row, and the label read on this
+     * firmware). Verbs {@link #COLORSPACE_INFO} and {@link #COLORSPACE_SET}.
+     */
+    public static final String CAP_COLOR_SPACE = "colorspace";
+    /**
+     * colorspace.info: one fresh read, at most once per the limit min_ms: {@link #KEY_PORT} (the HDMI input on screen,
+     * 0 none), {@link #KEY_PRESENT} (the input shows a signal with a size), {@link #KEY_HDR_TYPE} (the vendor's HDR type
+     * read now, absent when unread), {@link #KEY_LABEL} (the vendor's colour space code: 1 BT.2020, 2 DCI-P3, 3 BT.709,
+     * -1 no label or a colorimetry the vendor does not map; absent when unread), {@link #KEY_GAME} (the game picture is
+     * on), {@link #KEY_OPTIONS} (the row's tokens); with {@link #KEY_VALUE} asked ({@link #KEY_ON} true): the row's
+     * value now (the slot on screen), {@link #KEY_MODE} (the picture mode token) and {@link #KEY_SWITCHABLE} (false when
+     * the vendor does not switch the colour space in the lens mode on now: the 5-segment Boost mode, dispcomm.ini
+     * LensDispSupportColorSpace; absent when the unit does not tell).
+     */
+    public static final String COLORSPACE_INFO = "info";
+    /** colorspace.set {@link #KEY_VALUE} (a token of the row): written as the menu row writes it; refused with
+     *  {@link #KEY_REFUSED} and {@link #KEY_REASON} (the menu's stock refusal, or {@link #COLORSPACE_VENDOR}). */
+    public static final String COLORSPACE_SET = "set";
+    /**
+     * colorspace.auto {@link #KEY_VALUE} (a token of the row, absent or empty = none): the module tells Core what Auto
+     * stands for now, so the signal panel names the colour space "BT.2020 (Auto)" (like Auto range); Core keeps it
+     * until the module clears it, calls again or goes away, and shows it only when it is a token of the row.
+     */
+    public static final String COLORSPACE_AUTO = "auto";
+    public static final String COLORSPACE_NOT_A_VALUE = "value", COLORSPACE_VENDOR = "vendor";
+
     // ---- event names (events.poll)
     /** Android went to sleep ("off") or woke ("on"). */
     public static final String EV_SCREEN = "screen";
@@ -225,7 +423,11 @@ public final class CoreProtocol {
     public static final String EV_FEATURE = "feature";
     /** The picture mode changed: value = the mode token. */
     public static final String EV_PICTURE_MODE = "picture_mode";
-    /** The signal changed (format, HDR, refresh): value = a short description. */
+    /**
+     * The vendor reported a signal change (level 12): value = "TYPE:TEXT" of its GmTvManager event, only types 0 (the
+     * signal report, "status:N") and 13 (the HDR type, "Hdrtype:N", sent after the vendor's picture reload; the number
+     * can be wrong, a module reads the HDR type itself).
+     */
     public static final String EV_SIGNAL = "signal";
     /** Core took the light back from its holders (value = why). */
     public static final String EV_LIGHT_BACK = "light_back";
@@ -242,6 +444,10 @@ public final class CoreProtocol {
     public static final String KEY_REASON = "reason";
     public static final String KEY_ID = "id";
     public static final String KEY_VALUE = "value";
+    /** dv_black: the corrected black floor of the Dolby Vision target in nit (String, four decimals: "0.0050"). */
+    public static final String KEY_TMIN = "tmin";
+    /** dv_black: how many Dolby Vision user files the unit holds (Integer). */
+    public static final String KEY_FILES = "files";
     /** OP_READ without an id: parallel arrays of ids and values. */
     public static final String KEY_IDS = "ids";
     public static final String KEY_VALUES = "values";
@@ -260,6 +466,13 @@ public final class CoreProtocol {
     /** OP_INFO: the Lumen version code of the image (ro.lumen.version_code), the catalog's min/max_lumen_code. */
     public static final String KEY_LUMEN_CODE = "lumen_code";
     public static final String KEY_SERIAL_SHA256 = "serial_sha256";
+    /**
+     * OP_INFO (a Core that has it; absent on older ones): the unit, the one value of the serial a Lumen server may get
+     * (lumen-privacy UnitId: 4 hex digits of a slow hash, "" when the unit reports no real serial).
+     */
+    public static final String KEY_UNIT = "unit";
+    /** OP_INFO (a Core that has it): the version of the projector's own firmware the image runs on, "" unknown. */
+    public static final String KEY_STOCK = "stock";
     public static final String KEY_CAPABILITIES = "capabilities";
     /** OP_INFO: the oldest Core level still answered. */
     public static final String KEY_API_MIN = "api_min";
@@ -363,6 +576,34 @@ public final class CoreProtocol {
     public static final String KEY_HUB_API = "hub_api";
     public static final String KEY_STATES = "states";
     public static final String KEY_REASONS = "reasons";
+    /** cec.send: the message's bytes (int[]); cec.history: the messages ("80:9D:10:00") and their directions. */
+    public static final String KEY_FRAME = "frame";
+    public static final String KEY_FRAMES = "frames";
+    public static final String KEY_DIRS = "dirs";
+    /** cec.history: when each message was, epoch milliseconds as text ("" when the history does not say). */
+    public static final String KEY_TIMES = "times";
+    /** cec.info: the projector's own physical address; cec.devices: each device's logical and physical address, its
+     *  primary device type, vendor ID and power status (the framework's values, -1 unknown). */
+    public static final String KEY_PHYSICAL = "physical";
+    public static final String KEY_LOGICAL = "logical";
+    public static final String KEY_PHYSICALS = "physicals";
+    public static final String KEY_TYPES = "types";
+    public static final String KEY_VENDORS = "vendors";
+    public static final String KEY_POWERS = "powers";
+    /** edid: each file's size in bytes and its bytes as hex. */
+    public static final String KEY_SIZES = "sizes";
+    public static final String KEY_DATA = "data";
+    /** hdmi_dv: the HDMI inputs whose Dolby Vision is off (int[]). */
+    public static final String KEY_OFF = "off";
+    /** colorspace.info: the input shows a signal (Boolean), the vendor's HDR type and colour space label (Integer), the
+     *  game picture is on (Boolean), the picture mode token (String). */
+    public static final String KEY_PRESENT = "present";
+    public static final String KEY_HDR_TYPE = "hdr_type";
+    public static final String KEY_LABEL = "label";
+    public static final String KEY_GAME = "game";
+    public static final String KEY_MODE = "mode";
+    /** colorspace.info: the vendor switches the colour space in the lens mode now (Boolean), absent = not told. */
+    public static final String KEY_SWITCHABLE = "switchable";
 
     // ---- errors (KEY_ERROR)
     /** The caller is not signed by a key the Core trusts for this operation. */
@@ -380,6 +621,11 @@ public final class CoreProtocol {
     // ---- the module side
     /** A module's menu rows, an asset of its APK (ModuleRows grammar). */
     public static final String ROWS_ASSET = "lumen_module/rows.tsv";
+    /**
+     * Where a module's rows stand (ModuleRows places: {@code beside ID ANCHOR ...}), an asset of its APK next to the rows:
+     * a Core that predates it never reads it and keeps the rows at their section's end.
+     */
+    public static final String PLACES_ASSET = "lumen_module/places.tsv";
     /** A module's kernel modules, an asset of its APK (lumen-core KmodRows grammar), the .ko files next to it. */
     public static final String KMOD_ASSET = "lumen_kmod/kmod.rows";
     /** The key of a row's value in the module's settings store in Core (settings.get "row.ID" reads it too). */

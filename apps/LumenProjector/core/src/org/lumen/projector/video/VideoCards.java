@@ -177,7 +177,14 @@ final class VideoCards {
         }
         boolean video = b == Badge.DOLBY_VISION;
         TextView t = video ? sVideo : sAudio;
-        t.setText(name(app, b));
+        String name = name(app, b);
+        t.setText(name);
+        t.setSingleLine(true);
+        // the name on the capsule's straight part, never over its round ends (VideoFormatRules.logoWidth)
+        ViewGroup.LayoutParams slot = t.getLayoutParams();
+        slot.width = VideoFormatRules.logoWidth(t.getPaint().measureText(name), Ui.pxf(app, Theme.VIDEO_LOGO_W),
+                Ui.pxf(app, Theme.VIDEO_LOGO_H));
+        t.setLayoutParams(slot);
         t.setVisibility(View.VISIBLE);
         Runnable off = video ? VIDEO_OFF : AUDIO_OFF;
         MAIN.removeCallbacks(off);

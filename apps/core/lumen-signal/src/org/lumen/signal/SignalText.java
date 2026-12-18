@@ -21,6 +21,7 @@ public final class SignalText {
             R_PORT = "r_port", PORT_ADDRESS = "port_address", PORT_CEC = "port_cec", PORT_ARC = "port_arc", PORT_PLAIN = "port_plain",
             R_ALLM = "r_allm", R_VRR = "r_vrr", R_FREESYNC = "r_freesync", YES = "yes", NO = "no",
             R_SOURCE = "r_source", SOURCE_APPS = "source_apps", R_SCREEN = "r_screen",
+            R_VIDEO = "r_video", FPS = "fps", R_PANEL = "r_panel", UNKNOWN = "unknown",
             R_CHIP = "r_chip", R_CADENCE = "r_cadence", CADENCE_SMOOTH = "cadence_smooth", CADENCE_JUDDER = "cadence_judder",
             VERDICT_SMOOTH = "verdict_smooth", VERDICT_JUDDER = "verdict_judder", R_GAME_MODE = "r_game_mode",
             R_HGIG = "r_hgig", R_TONE_MAP = "r_tone_map", R_DV_MODE = "r_dv_mode", DV_BRIGHT = "dv_bright",
@@ -32,7 +33,7 @@ public final class SignalText {
             POPUP_ROW = "popup_row", HINT_HOLD = "hint_hold", HINT_FOLD = "hint_fold", HINT_HIDE = "hint_hide",
             HINT_CLOSE = "hint_close", HINT_MORE = "hint_more", HINT_GONE = "hint_gone",
             R_COLOR_FORMAT = "r_color_format", R_COLORIMETRY = "r_colorimetry", COLOR_DEFAULT = "color_default",
-            COLOR_PROJECTOR = "color_projector",
+            COLOR_PROJECTOR = "color_projector", COLOR_AUTO = "color_auto", COLOR_SOURCE = "color_source",
             R_DEPTH = "r_depth", DEPTH_BITS = "depth_bits", RANGE_AUTO_FULL = "range_auto_full",
             RANGE_AUTO_LIMITED = "range_auto_limited",
             R_DEVICE = "r_device", KIND_STB = "kind_stb", KIND_DVD = "kind_dvd", KIND_GAME = "kind_game",
@@ -48,11 +49,11 @@ public final class SignalText {
             ASPECT_ORIGINAL, R_RANGE, RANGE_AUTO, RANGE_FULL,
             RANGE_LIMITED, R_EDID, EDID_14, EDID_20, EDID_21, EDID_AUTO, R_PORT, PORT_ADDRESS, PORT_CEC, PORT_ARC, PORT_PLAIN, R_ALLM,
             R_VRR, R_FREESYNC, YES, NO, R_SOURCE, SOURCE_APPS, R_SCREEN, R_CHIP, R_CADENCE, CADENCE_SMOOTH, CADENCE_JUDDER,
-            VERDICT_SMOOTH, VERDICT_JUDDER, R_GAME_MODE, R_HGIG, R_TONE_MAP, R_DV_MODE, DV_BRIGHT, DV_DARK, R_TEMP_LIGHT,
+            R_VIDEO, FPS, R_PANEL, UNKNOWN, VERDICT_SMOOTH, VERDICT_JUDDER, R_GAME_MODE, R_HGIG, R_TONE_MAP, R_DV_MODE, DV_BRIGHT, DV_DARK, R_TEMP_LIGHT,
             R_TEMP_SYSTEM, DEGREES, ON, OFF, R_OUT, OUT_SPEAKER, OUT_ARC, OUT_EARC, OUT_BT, OUT_USB, OUT_WIRED, OUT_HDMI,
             OUT_OTHER, R_SOUND_FORMAT, FMT_AUTO, FMT_PCM, FMT_PASS, FMT_MANUAL, SOUND_LINE, POPUP_ROW, HINT_HOLD,
             HINT_FOLD, HINT_HIDE, HINT_CLOSE, HINT_MORE, HINT_GONE, R_COLOR_FORMAT, R_COLORIMETRY, COLOR_DEFAULT,
-            COLOR_PROJECTOR, R_DEPTH, DEPTH_BITS, RANGE_AUTO_FULL, RANGE_AUTO_LIMITED, R_DEVICE, KIND_STB, KIND_DVD, KIND_GAME, KIND_PC, KIND_BLURAY, KIND_PLAYER, LINK_FRL,
+            COLOR_PROJECTOR, COLOR_AUTO, COLOR_SOURCE, R_DEPTH, DEPTH_BITS, RANGE_AUTO_FULL, RANGE_AUTO_LIMITED, R_DEVICE, KIND_STB, KIND_DVD, KIND_GAME, KIND_PC, KIND_BLURAY, KIND_PLAYER, LINK_FRL,
             LINK_TMDS, LINK_TMDS20, R_MASTERING, NITS, MASTER_MIN, R_LIGHT, LIGHT_BOTH, LIGHT_CLL, LIGHT_FALL};
 
     /** The texts of the current language. */

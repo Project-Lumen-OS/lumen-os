@@ -156,6 +156,7 @@ src/org/lumen/projector/ui/TextRow.java
 src/org/lumen/projector/ui/ToggleRow.java
 src/org/lumen/projector/ui/DialogPanel.java
 src/org/lumen/projector/ui/Notify.java
+src/org/lumen/projector/ui/CoreOverlay.java
 src/org/lumen/projector/ui/NotifyRequestReceiver.java
 src/org/lumen/projector/panel/Tile.java
 src/org/lumen/projector/panel/TileGrid.java

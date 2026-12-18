@@ -50,7 +50,7 @@ public final class SoundStateTest {
         eq(SoundState.DTS_VX, 5, "DTS Virtual:X wire");
     }
 
-    /** The owner's trial: DTS chosen while the output path is never reported (no audio). */
+    /** The maintainer's trial: DTS chosen while the output path is never reported (no audio). */
     static void ownerCase() {
         int row = SoundState.enhancementRow(5, false);
         eq(row, SoundState.ROW_DTS, "DTS stored, path not reported: the row still says DTS (was Harman)");

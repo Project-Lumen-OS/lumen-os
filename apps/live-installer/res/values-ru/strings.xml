@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Установить Lumen OS насовсем</string>
+    <string name="offer_title">Установить Lumen OS насовсем</string>
+    <string name="offer_sub">Сейчас работает Lumen OS Live. Lumen OS можно установить насовсем, без компьютера. Система XGIMI останется на проекторе.</string>
+    <string name="offer_short">Это Lumen OS Live. Установить насовсем можно без компьютера.</string>
+
+    <!-- welcome -->
+    <string name="intro">Вы сейчас в Lumen OS Live. Система XGIMI на месте и не изменилась. Здесь можно установить Lumen OS насовсем. Это займёт около 10 минут.</string>
+    <string name="google_title">Сервисы Google</string>
+    <string name="google_sub_on">Play Маркет, YouTube и ваш аккаунт Google. Займёт ещё около 400 МБ.</string>
+    <string name="google_sub_off">Без приложений и аккаунта Google. Это можно поменять здесь до установки.</string>
+    <string name="google_yes">Да</string>
+    <string name="google_no">Нет</string>
+    <string name="google_fixed_on">В этой версии Lumen OS сервисы Google уже есть.</string>
+    <string name="google_fixed_off">В эту версию Lumen OS нельзя добавить сервисы Google.</string>
+    <string name="btn_continue">Продолжить</string>
+    <string name="btn_not_now">Не сейчас</string>
+    <string name="not_dsu">Этот экран работает только в Lumen OS Live. Здесь Lumen OS уже установлена.</string>
+
+    <!-- Google download -->
+    <string name="dl_title">Загружаем сервисы Google</string>
+    <string name="dl_body">Lumen OS скачивает сервисы Google с их официальной страницы. На проекторе пока ничего не меняется.</string>
+    <string name="dl_progress">%1$s из %2$s МБ</string>
+    <string name="dl_failed">Загрузка остановилась. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="dl_bad">Скачанный файл повреждён. Он удалён. Попробуйте ещё раз.</string>
+    <string name="btn_retry">Попробовать ещё раз</string>
+    <string name="btn_back">Назад</string>
+
+    <!-- check -->
+    <string name="btn_check">Проверить</string>
+    <string name="checking">Проверяем проектор. Пока ничего не меняется.</string>
+    <string name="ready_title">Всё готово</string>
+    <string name="ready_body">Проектор готов к установке Lumen OS.</string>
+    <string name="ready_google_on">Сервисы Google: да</string>
+    <string name="ready_google_off">Сервисы Google: нет</string>
+    <string name="what_1">Всё на проекторе сотрётся один раз. Приложения, аккаунты, настройки и файлы удалятся.</string>
+    <string name="what_2">Система XGIMI останется на своём месте. Если Lumen OS вдруг не запустится, проектор сам вернётся к ней.</string>
+    <string name="what_3">Не выключайте проектор из розетки, пока не запустится Lumen OS. Держите рядом флешку восстановления XGIMI для этой модели.</string>
+    <string name="what_dark">Во время установки проектор несколько раз перезапустится и может на несколько минут погаснуть и затихнуть. Не выключайте его.</string>
+    <string name="blocked_title">Сейчас Lumen OS установить нельзя</string>
+    <string name="blocked_body">Ничего не изменилось.</string>
+    <string name="btn_details">Подробнее</string>
+    <string name="btn_hide_details">Скрыть подробности</string>
+    <string name="plan_only">Этот проектор можно проверить, но установка на него пока закрыта.</string>
+    <string name="gate_dry">Модель %1$s с прошивкой XGIMI %2$s пока не допущена к установке. Проверку запустить можно. Сначала обновите систему XGIMI до %3$s, потом снова запустите Lumen OS Live.</string>
+    <string name="gate_trial">На модели %1$s пока работает только Lumen OS Live. Установка насовсем на этой модели пока закрыта.</string>
+    <string name="gate_refuse">Модель %1$s с прошивкой XGIMI %2$s не поддерживается.</string>
+    <string name="stock_unknown">неизвестной версии</string>
+
+    <!-- reasons of a failed check, by check id (InstallActivity.reason) -->
+    <string name="chk_model">Эта модель проектора не поддерживается.</string>
+    <string name="chk_revision">Этот проектор с такой прошивкой XGIMI пока не поддерживается.</string>
+    <string name="chk_product">Прошивка XGIMI на этом проекторе от другой модели. Сначала верните его родную прошивку XGIMI.</string>
+    <string name="chk_config">Прошивка XGIMI на этом проекторе от другой модели. Сначала верните его родную прошивку XGIMI.</string>
+    <string name="chk_switch">В этой версии Lumen OS установка выключена.</string>
+    <string name="chk_dsu">Lumen OS сейчас работает не как Lumen OS Live.</string>
+    <string name="chk_image">Эта Lumen OS сделана для другого проектора.</string>
+    <string name="chk_orange">Этот проектор заблокирован. Lumen OS на него не установить.</string>
+    <string name="chk_ab">Память этого проектора устроена не так, как нужно Lumen OS.</string>
+    <string name="chk_misc">Система XGIMI не закончила свой прошлый запуск. Запустите систему XGIMI один раз и попробуйте снова.</string>
+    <string name="chk_ota">Система XGIMI ещё заканчивает своё обновление. Перезапустите проектор, он вернётся в систему XGIMI. Оставьте его включённым минут на 20. Потом откройте приложение Lumen OS Live, нажмите «Запустить Lumen OS Live снова» и установите Lumen OS.</string>
+    <string name="chk_leftover">Прошлое обновление XGIMI оставило в памяти проектора свои служебные файлы. Обычно Lumen OS сама убирает их при установке, но здесь с ними что-то необычно, поэтому Lumen OS их не трогает. Их убирает возврат системы XGIMI флешкой восстановления. Сразу после этого снова запустите Lumen OS Live и установите Lumen OS. Как сделать флешку, написано в инструкции на странице проекта.</string>
+    <string name="chk_super">Память проектора устроена так, как Lumen OS пока не знает. Ничего не изменено. Сразу отправьте отчёт о проблеме, по нему мы увидим, как она устроена: Все настройки, Общие, Отправить отчёт о проблеме.</string>
+    <string name="chk_super_room">Lumen OS не помещается в свободную часть памяти проектора. Место занято чем-то другим. Ничего не изменено. Сразу отправьте отчёт о проблеме, по нему мы увидим, что его занимает: Все настройки, Общие, Отправить отчёт о проблеме.</string>
+    <string name="chk_stock">Система XGIMI не нашлась там, где должна быть.</string>
+    <string name="chk_source">Не удалось прочитать работающую Lumen OS.</string>
+    <string name="chk_slots">Родная прошивка проектора в двух местах различается. Lumen OS её не трогает.</string>
+    <string name="chk_channel">Эту версию Lumen OS нельзя установить на этот проектор. Возьмите новую версию Lumen OS для этой модели.</string>
+    <string name="chk_vbmeta">Не удалось прочитать настройки запуска системы XGIMI.</string>
+    <string name="chk_blobs">Не нашлись некоторые файлы звука и видео этого проектора.</string>
+    <string name="chk_hal">Проектор ответил не так, как нужно Lumen OS.</string>
+    <string name="chk_eye">Сначала включите защиту глаз. Нажмите кнопку с шестерёнкой, выберите «Защита глаз» и нажмите OK. Подойдёт любой режим.</string>
+    <string name="chk_internal">Во время проверки случилось что-то неожиданное.</string>
+    <string name="chk_other">Проверка нашла проблему.</string>
+    <string name="chk_google">Не удалось подготовить сервисы Google.</string>
+    <string name="chk_google_missing">Сервисы Google ещё не скачаны.</string>
+    <string name="chk_google_bad">Скачанные сервисы Google повреждены. Скачайте их ещё раз.</string>
+    <string name="chk_google_channel">Эта версия Lumen OS не сможет сохранить сервисы Google при обновлениях.</string>
+
+    <!-- confirm and install -->
+    <string name="btn_install">Установить</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="btn_close">Закрыть</string>
+    <string name="confirm_title">Стереть всё и установить?</string>
+    <string name="confirm_body">При следующем запуске проектор сотрёт всё, что на нём есть. Приложения, аккаунты, настройки и файлы удалятся. Затем запустится Lumen OS. Система XGIMI останется на своём месте. Не выключайте проектор и не вынимайте вилку из розетки. Держите рядом флешку восстановления XGIMI для этой модели.</string>
+    <string name="confirm_yes">Стереть и установить</string>
+    <string name="installing">Устанавливаем Lumen OS</string>
+    <string name="installing_body">Пожалуйста, не выключайте проектор. Это займёт около 10 минут.</string>
+    <string name="step_check">Проверяем ещё раз</string>
+    <string name="step_verify">Проверяем Lumen OS</string>
+    <string name="step_unbootable">Готовим свободное место</string>
+    <string name="step_backup">Сохраняем страховочную копию</string>
+    <string name="step_slots">Копируем родную прошивку проектора</string>
+    <string name="step_vbmeta">Разрешаем запуск Lumen OS</string>
+    <string name="step_system">Записываем Lumen OS</string>
+    <string name="step_blobs">Копируем файлы звука и видео этого проектора</string>
+    <string name="step_google">Добавляем сервисы Google</string>
+    <string name="step_table">Запоминаем, где лежит Lumen OS</string>
+    <string name="step_wipe">Готовим чистый запуск</string>
+    <string name="step_activate">Выбираем Lumen OS для следующего запуска</string>
+    <string name="step_dsu">Убираем Lumen OS Live</string>
+    <string name="done_title">Lumen OS установлена</string>
+    <string name="done_body">Нажмите «Перезапустить». Проектор один раз очистит память, это займёт несколько минут. Потом запустится Lumen OS и её настройка. Если Lumen OS не запустится, проектор сам вернётся к системе XGIMI после нескольких попыток. Если картинки нет больше 15 минут, выдерните вилку из розетки, вставьте её снова и включите проектор коротким нажатием.</string>
+    <string name="btn_restart">Перезапустить</string>
+    <string name="failed_title">Установка остановилась</string>
+    <string name="failed_safe">Система XGIMI не изменилась и запускается как обычно. Можно попробовать ещё раз.</string>
+    <string name="failed_unsafe">Что-то пошло не так после переключения на Lumen OS. Пока не перезапускайте проектор. Сфотографируйте этот экран с кодом для помощи и попросите помощи. Флешка восстановления XGIMI для этой модели может вернуть систему XGIMI.</string>
+
+    <!-- About -->
+    <string name="about_title">О программе</string>
+    <string name="about_unknown">неизвестно</string>
+    <string name="about_device_title">Этот проектор</string>
+    <string name="about_version">Lumen OS %1$s</string>
+    <string name="about_device">Проектор: %1$s (%2$s)</string>
+    <string name="about_stock">Прошивка XGIMI: %1$s</string>
+    <string name="about_what_title">Что произойдёт</string>
+    <string name="about_what_1">Lumen OS запишется рядом с системой XGIMI. Сама система XGIMI не меняется.</string>
+    <string name="about_what_2">Всё на проекторе сотрётся один раз. Приложения, аккаунты, настройки и файлы удалятся.</string>
+    <string name="about_what_3">Если Lumen OS не сможет запуститься, проектор сам вернётся к системе XGIMI.</string>
+    <string name="about_back_title">Как вернуться назад</string>
+    <string name="about_back_1">В Lumen OS Live просто перезапустите проектор. Он вернётся к системе XGIMI.</string>
+    <string name="about_back_2">Флешка восстановления XGIMI для этой модели возвращает систему XGIMI. Как это сделать, написано в инструкции на странице проекта.</string>
+    <string name="about_lic_title">Лицензии</string>
+    <string name="about_lic_lumen">Lumen OS и это приложение: PolyForm Noncommercial License 1.0.0.</string>
+    <string name="about_lic_aosp">Android (AOSP) и LineageOS: Apache License 2.0 и другие открытые лицензии.</string>
+    <string name="about_lic_google">Сервисы Google берутся из проекта MindTheGapps. Они принадлежат Google, для них действуют условия Google.</string>
+    <string name="about_project_title">Страница проекта</string>
+    <string name="about_project_1">github.com/Project-Lumen-OS/lumen-os</string>
+    <string name="about_project_2">Новости и помощь: t.me/projector_lumenos</string>
+    <string name="stats_title">Отправлять анонимную статистику</string>
+    <string name="stats_sub_on">Модель, версия Lumen OS и код из 4 знаков, сделанный из серийного номера: обратно в номер он не превращается. Один раз, при перезапуске после установки.</string>
+    <string name="stats_sub_off">Ничего не отправляется, и после установки тоже. Это можно изменить здесь до установки.</string>
+</resources>

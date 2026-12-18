@@ -92,7 +92,7 @@ fam = first(os.path.join(HB, "../../../vendors/xgimi/hal/aidl-gmpf/src/org/lumen
 
 # ---- rows
 ok("panel rows ask for the jack row", "HbOutputRows.kinds(connected, known, chosen, HbWiredJack.offered())" in opt)
-ok("jack row behind HbFeatures WIRED_HEADPHONE", "HbFeatures.on(HbFeatures.F.WIRED_HEADPHONE)" in body(jack, "static boolean offered()"))
+ok("jack row behind AidlFeatures WIRED_HEADPHONE", "AidlFeatures.on(AidlFeatures.F.WIRED_HEADPHONE)" in body(jack, "static boolean offered()"))
 
 # ---- AudioOutputChoice.apply: the jack kept first (connected for good, role), then the device; Auto from AutoOutput
 ap = body(aoc, "private static void apply(String why)")
@@ -132,15 +132,15 @@ ps = core("PathSwitch.java")
 ok("the shared switch ends every path with its level stored first",
    0 <= body(ps, "private static void sink(int path, String why)").find("StockVolume.store(path")
    < body(ps, "private static void sink(int path, String why)").find("HalSink.end(am, ticket, path, path, why)"))
-TB = os.path.join(HB, "../../devices/g0130/audio/chip_volume.tsv")
+TB = os.path.join(HB, "../../vendors/xgimi/lines/hb/audio/chip_volume.tsv")
 if not os.path.exists(TB):                    # the assembled tree of build.sh
-    TB = os.path.join(os.environ["LUMEN_GSI"], "devices/g0130/audio/chip_volume.tsv")
+    TB = os.path.join(os.environ["LUMEN_GSI"], "vendors/xgimi/lines/hb/audio/chip_volume.tsv")
 tb = open(TB, encoding="utf-8").read()
 ok("HB table: the jack types on headphone_volume, path 4",
    re.search(r"^out\s+3\s+headphone_volume\s+-\s+4", tb, re.M) and re.search(r"^out\s+4\s+headphone_volume\s+-\s+4", tb, re.M))
-ok("HB recipe ships its table", "file      devices/g0130/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv" in
-   open(os.path.join(HB, "../../devices/g0130/app/LumenProjector.layers"), encoding="utf-8").read()
-   if os.path.exists(os.path.join(HB, "../../devices/g0130/app/LumenProjector.layers")) else True)
+ok("HB recipe ships its table", "file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv" in
+   open(os.path.join(HB, "../../vendors/xgimi/lines/hb/app/LumenProjector.layers"), encoding="utf-8").read()
+   if os.path.exists(os.path.join(HB, "../../vendors/xgimi/lines/hb/app/LumenProjector.layers")) else True)
 RC = os.path.join(HB, "../../devices/g0130/image/lumen_bt.rc")
 if not os.path.exists(RC):                    # the assembled tree of build.sh
     RC = os.path.join(os.environ["LUMEN_GSI"], "devices/g0130/image/lumen_bt.rc")

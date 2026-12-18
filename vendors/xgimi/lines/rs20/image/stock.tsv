@@ -1,0 +1,18 @@
+# The stock sources of the RS 20 line and the T10, read by the stock-scan row of image/public.tsv
+# (build-logic/image/check_public.py stock_rows): one row per official FULL OTA zip whose files no public image may
+# carry, and one for every vendor_firmware of every model of this line with updates (ota_conf=yes): a (model, version)
+# without a row refuses every image of the rules file. A source's stock list is made on a build host from the zip
+# alone (its payload.bin unpacked with the full operations only, each one and each partition image checked against its
+# sha256, every erofs and ext4 file system of it read):
+#   python3 -B build-logic/image/check_public.py --make-stock ~/lumen-stock/<name>.stock --model CODE SOURCE_ZIP
+# and bound to its row: the scan refuses a list whose head is not this row's (source sha256, models, version, file
+# systems), whose hash count or body sha256 is not the row's, and a row without its count and list sha256.
+# The need row: the file systems every source must have (the scan reads stock bytes from each of them).
+# Columns (TAB): sha256 of the zip, kind (ota), the models it is the firmware of, their vendor_firmware version (the
+# registry, devices/<code>/model.toml), the file systems of its payload (payload order), the hash count and the body
+# sha256 of its list (what --make-stock prints), what it is. public_rules_test checks every row against the registry.
+need	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig
+013a718ff33c030d83f10c43d411a00a0d6b33b060a1e447baea6cca788d9d7e	ota	g0070	v1.6.3	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	113954	2899c06cfaf05cad1318c56d5287b11081a67c6f75978280c4ba25a4b14c8227	official FULL OTA XGIMI_HORSEPOPULAR_XR03B_FULL_V1.6.3.zip (T10)
+28fe10d5b37a4f5540095f39b2c0eddd9dacc768319b85f48d7a2caf2a4a7a08	ota	g0086,g0088,g0089	v1.6.50	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	120741	a2eff545d45d193fc39b6fd1e1a49392ac14d33418267e4f2077481b7424d8c6	official FULL OTA XGIMI_HORSEPOPULAR_XR04A_FULL_V1.6.50.zip (athenaultra, md5 a8538db6ae30acd2ac60de954c083343)
+618ec8c0f37b6c88cd7ee15a23011b19c228f9ab654ee567d4c6b172eb48081d	ota	g0063,g0067,g0077,g0078,g0079	v1.6.52	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	120251	59d0244a2a7227074dbac8c689321a23426b4ef10e273bb05cc21e836423361e	official RS 20 FULL OTA V1.6.52 (XR03A XR03A3 XR07A XR08A XR09A)
+83b54f9b959a36545f15d1dd3e7ae5595637a1a29f2afb6f6c6ccc09b0aa6183	ota	g0087	v1.6.55	bootdata,product,system,system_ext,tvconfig,tvservice,vendor,xgimiconfig	120742	72a060b40302d1bd2d7bdd072a170b6d298a8145d76c25ea04751fd96eddc72e	official FULL OTA XGIMI_HORSEPOPULAR_XR03C_FULL_V1.6.55.zip (athenaultra, md5 39d947ca7aaccf7cb8771df4c29040ef)

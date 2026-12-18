@@ -2,7 +2,7 @@
 # Lumen root node helper (platform/image; install as /system/etc/init/lumen_nodes.rc, script
 # /system/etc/lumen/lumen_nodes.sh 0755; host test platform/image/test/nodes_test.sh). In every image.
 #
-# A generic root verb for features that ship as a Lumen Core update from the Store (owner 2026-12-13): Lumen Core
+# A generic root verb for features that ship as a Lumen Core update from the Store (2026-12-13): Lumen Core
 # writes files/lumen_nodes/req in its own data folder and sets sys.lumen.nodes.req to its token; this root oneshot
 # writes the kernel nodes (/sys, /proc/sys) and sets the Lumen properties (persist.lumen.*, sys.lumen.*,
 # vendor.lumen.*) that the installed Core APK declares in assets/lumen_core/root_nodes.tsv, inside the image's fence

@@ -29,6 +29,20 @@ public final class DynamicBlackTest {
 
     static void ok(String what, boolean v) { CHECK.ok(what, v); }
 
+    /** How many distinct hash strings declared in GmpfHash does the row offer (a hash declared twice counts once per name). */
+    static int declaredHashesOn(GmpfFirmware f) {
+        int n = 0;
+        for (java.lang.reflect.Field d : GmpfHash.class.getFields()) {
+            try {
+                if (d.getType() == String.class && java.lang.reflect.Modifier.isStatic(d.getModifiers())
+                        && f.on((String) d.get(null))) n++;
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return n;
+    }
+
     public static void main(String[] a) throws Exception {
         File gsi = new File(a[0]);
         firmware();
@@ -51,21 +65,43 @@ public final class DynamicBlackTest {
                 GmpfFirmware.HDMI_COLOR_SPACE}) {
             ok(f + ": offered on X50 v1.3.38 only", f.offered(x50, V1338) && f.offered(x50, " v1.3.38 ") && !f.offered(x50, V1264)
                     && !f.offered(x50, "") && !f.offered(x50, "v1.2.54") && !f.offered(x50, "v1.3.39"));
-            ok(f + ": never on the TITAN v1.2.99, the RS30 or an unknown model",
-                    !f.offered(GmpfModel.ruleOf("H0062"), GmpfHash.TITAN_V1299_FIRMWARE) && !f.offered(GmpfModel.ruleOf("G0155"), "v1.1.42")
+            ok(f + ": never on the TITAN v1.2.99 or an unknown model",
+                    !f.offered(GmpfModel.ruleOf("H0062"), GmpfHash.TITAN_V1299_FIRMWARE)
                             && !f.offered(GmpfModel.ruleOf("G0082"), V1338) && !f.offered(null, V1338));
+            // the RS30 Flagship hash only for the colour space line: the stock HDMI input activity reads it there
+            // (xhplayer InputActivity, every 4 s while the signal information dialog shows), no stock reads the others
+            ok(f + ": on the RS30 Flagship line only when stock reads it",
+                    f.offered(GmpfModel.ruleOf("G0155"), "v1.1.42") == (f == GmpfFirmware.HDMI_COLOR_SPACE));
             ok(f + ": on the TITAN overseas v1.3.38 (the X50 v1.3.38 gmpf), only there",
                     f.offered(GmpfModel.ruleOf("H0061"), V1338) && f.offered(GmpfModel.ruleOf("H0062"), V1338)
                             && f.offered(GmpfModel.ruleOf("H0063"), V1338) && !f.offered(GmpfModel.ruleOf("H0063"), V1264)
                             && !f.offered(GmpfModel.ruleOf("H0063"), ""));
             ok(f + ": the guard's hash check", f.on(GmpfHash.X50_V1338) && !f.on(GmpfHash.X50) && !f.on(GmpfHash.TITAN_V1299)
-                    && !f.on(GmpfHash.RS30) && !f.on(null) && f.on(GmpfHash.TITAN_V1344));
+                    && f.on(GmpfHash.RS30) == (f == GmpfFirmware.HDMI_COLOR_SPACE)
+                    && f.on(GmpfHash.V1_3A8AA5E6) == (f == GmpfFirmware.HDMI_COLOR_SPACE) && !f.on(null) && f.on(GmpfHash.TITAN_V1344));
+            // no other hash of the table is on any of these rows: the v1.3.38 pair (the X50, the TITAN v1.3.44), and for the
+            // colour space line the one more hash too (counted over every hash GmpfHash declares, none named here)
+            ok(f + ": exactly its hashes, no other one of GmpfHash", declaredHashesOn(f) == (f == GmpfFirmware.HDMI_COLOR_SPACE ? 4 : 2));
             // the TITAN overseas v1.3.44 (stock analysis): its own hash, the v1.3.38 table plus appended
             // methods and the v1.3.38 settings trees, so the same rows; never on the X50 (no X50 v1.3.44 read)
             ok(f + ": on the TITAN overseas v1.3.44 (its own hash), not on the X50 or the TITAN v1.3.38 with that hash",
                     f.offered(GmpfModel.ruleOf("H0061"), V1344) && f.offered(GmpfModel.ruleOf("H0062"), V1344)
                             && f.offered(GmpfModel.ruleOf("H0063"), V1344) && !f.offered(x50, V1344)
-                            && !f.offered(GmpfModel.ruleOf("G0100"), V1344) && !f.offered(GmpfModel.ruleOf("G0155"), V1344));
+                            && !f.offered(GmpfModel.ruleOf("G0100"), V1344)
+                            && f.offered(GmpfModel.ruleOf("G0155"), V1344) == (f == GmpfFirmware.HDMI_COLOR_SPACE));
+        }
+        // the colour space line on the RS30 Flagship line: one hash for G0155, G0169 and G0171 on every firmware read
+        // (v1.1.42, v1.1.66, v1.1.78, v1.2.11); not on any RS30 line or model with another table (no 204 or no stock reader)
+        for (String m : new String[]{"G0155", "G0169", "G0171"}) {
+            for (String fw : new String[]{"v1.1.42", "v1.1.66", "v1.1.78", "v1.2.11"}) {
+                ok(m + " " + fw + ": the colour space line is offered", GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(m), fw));
+            }
+        }
+        for (String m : new String[]{"G0170", "G0114", "G0115", "G0124", "G0125", "G0109", "G0110", "G0104", "G0058", "G0082", "G0130",
+                "G0118", "G0148"}) {
+            ok(m + ": no colour space line (its table has no 204, or no stock reader was read)",
+                    !GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(m), "v1.1.78")
+                            && !GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(m), "v1.2.5"));
         }
         for (String m : new String[]{"H0061", "H0062", "H0063"}) {
             HashRule t = GmpfModel.ruleOf(m);
@@ -80,7 +116,7 @@ public final class DynamicBlackTest {
 
     static void features() {
         for (String m : new String[]{"G0111", "G0100"}) {
-            Set<FeatureId> on = X50Features.featuresOf(m, V1338), old = X50Features.featuresOf(m, V1264), none = X50Features.featuresOf(m);
+            Set<FeatureId> on = Mt9681Features.featuresOf(m, V1338), old = Mt9681Features.featuresOf(m, V1264), none = Mt9681Features.featuresOf(m);
             for (FeatureId f : ROWS) {
                 ok(m + " v1.3.38 has " + f.id, on.contains(f));
                 ok(m + " v1.2.64 and an unknown firmware have no " + f.id, !old.contains(f) && !none.contains(f));
@@ -95,7 +131,7 @@ public final class DynamicBlackTest {
         }
         for (String m : new String[]{"G0155", "H0061", "H0062", "H0063", "G0082"}) {
             for (String fw : new String[]{m.startsWith("H") ? V1264 : V1338, GmpfHash.TITAN_V1299_FIRMWARE, ""}) {
-                Set<FeatureId> s = X50Features.featuresOf(m, fw);
+                Set<FeatureId> s = Mt9681Features.featuresOf(m, fw);
                 ok(m + " " + fw + ": no v1.3.38 rows", Arrays.stream(ROWS).noneMatch(s::contains));
             }
         }
@@ -103,16 +139,16 @@ public final class DynamicBlackTest {
         // dynamic black setting page, so a TITAN with the stock dynamic black gets the page as the X50 does; v1.3.44 has
         // the same trees and a gmpf table that keeps every v1.3.38 call: the same rows
         for (String m : new String[]{"H0061", "H0062", "H0063"}) {
-            ok(m + " v1.3.44: the rows of v1.3.38", X50Features.featuresOf(m, V1344).equals(X50Features.featuresOf(m, V1338)));
+            ok(m + " v1.3.44: the rows of v1.3.38", Mt9681Features.featuresOf(m, V1344).equals(Mt9681Features.featuresOf(m, V1338)));
         }
         for (String m : new String[]{"H0061", "H0062", "H0063"}) {
-            Set<FeatureId> on = X50Features.featuresOf(m, V1338), old = X50Features.featuresOf(m, GmpfHash.TITAN_V1299_FIRMWARE);
+            Set<FeatureId> on = Mt9681Features.featuresOf(m, V1338), old = Mt9681Features.featuresOf(m, GmpfHash.TITAN_V1299_FIRMWARE);
             boolean black = old.contains(FeatureId.PICTURE_DYNAMIC_BLACK);
             ok(m + " v1.3.38: the page exactly where its stock has the dynamic black",
                     black ? Arrays.stream(ROWS).allMatch(on::contains) && !on.contains(FeatureId.PICTURE_DYNAMIC_BLACK)
                             : Arrays.stream(ROWS).noneMatch(on::contains));
         }
-        java.util.Set<FeatureId> all = new java.util.LinkedHashSet<>(X50Features.featuresOf("G0111", V1264));
+        java.util.Set<FeatureId> all = new java.util.LinkedHashSet<>(Mt9681Features.featuresOf("G0111", V1264));
         all.addAll(Arrays.asList(ROWS));
         java.util.Set<FeatureId> noBlack = new java.util.LinkedHashSet<>(all);
         noBlack.remove(FeatureId.PICTURE_DYNAMIC_BLACK);
@@ -126,8 +162,8 @@ public final class DynamicBlackTest {
                 ModelMenu.of("H0062").has(FeatureId.PICTURE_DB_PAGE) && !ModelMenu.of("G0155").has(FeatureId.PICTURE_DB_PAGE));
         ok("the page's rows are firmware rows", Arrays.stream(ROWS).allMatch(f -> X50FirmwareRows.firmwareOf(f) != null)
                 && X50FirmwareRows.firmwareOf(FeatureId.PICTURE_DYNAMIC_BLACK) == null);
-        ok("the editor rows are opened screens", Arrays.asList(X50Features.OPENED).contains(FeatureId.PICTURE_DB_SUBTITLE_TOP)
-                && Arrays.asList(X50Features.OPENED).contains(FeatureId.PICTURE_DB_SUBTITLE_BOTTOM));
+        ok("the editor rows are opened screens", Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.PICTURE_DB_SUBTITLE_TOP)
+                && Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.PICTURE_DB_SUBTITLE_BOTTOM));
     }
 
     private static Set<FeatureId> sub(Set<FeatureId> s) {
@@ -137,7 +173,7 @@ public final class DynamicBlackTest {
     }
 
     static void rows(String m) {
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, null, null, null, V1338);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, null, null, null, V1338);
         r.hal.picMode = 10;
         ok(m + ": AI refuses the page like the whole picture settings page (stock image_mode_setting)",
                 r.set(FeatureId.PICTURE_DB_LEVEL, "high").kind != ResultKind.DONE
@@ -189,7 +225,7 @@ public final class DynamicBlackTest {
             ok(m + ": open " + f.id + " on v1.3.38 = the host's mask editor", r.f.open(f, () -> { }) && r.host.log.contains("open " + f));
         }
 
-        X50FeaturesTest.Rig old = new X50FeaturesTest.Rig(m, null, null, null, V1264);
+        Mt9681FeaturesTest.Rig old = new Mt9681FeaturesTest.Rig(m, null, null, null, V1264);
         old.hal.black = 1;
         MenuState o = old.read();
         ok(m + " v1.2.64: no page rows read, no 175", o.get(FeatureId.PICTURE_DB_LEVEL) == null && o.get(FeatureId.PICTURE_DB_SWITCH) == null
@@ -202,7 +238,7 @@ public final class DynamicBlackTest {
     }
 
     /** One dynamic black state on v1.3.38: the page's switch, 174 read live, the tuning row following the same read. */
-    static void oneState(String m, X50FeaturesTest.Rig r) {
+    static void oneState(String m, Mt9681FeaturesTest.Rig r) {
         r.hal.black = 1;
         r.hal.tuning = 0.005;
         r.clear();
@@ -319,8 +355,14 @@ public final class DynamicBlackTest {
         for (String row : new String[]{"DisplayManager\t173\t", "DisplayManager\t175\t", "DisplayManager\t233\t",
                 "DisplayManager\t234\t", "DisplayManager\t235\t", "GmTvManager\t204\t"}) {
             String line = Arrays.stream(allowed.split("\n")).filter(l -> l.startsWith(row)).findFirst().orElse("");
-            ok(row.trim() + ": a v1.3.38 only row of the allow list", line.contains("\tfw:aidl_codes_v1338.tsv\t"));
+            ok(row.trim() + ": a v1.3.38 only row of the allow list", line.contains("\tfw:aidl_codes_v1338.tsv\t")
+                    || row.startsWith("GmTvManager\t204") && line.contains("\tfw:aidl_codes_v1338.tsv,g0155/aidl_codes.tsv\t"));
         }
+        // 204 is also on the RS30 Flagship line (G0155, G0169, G0171: one hash): its row names that table as well, and only
+        // that one besides the v1.3.38 table (no other RS30 table, no older X50 one)
+        ok("GmTvManager 204: the allow row names the v1.3.38 table and the RS30 Flagship's, nothing else",
+                Arrays.stream(allowed.split("\n")).anyMatch(l -> l.startsWith("GmTvManager\t204\t")
+                        && l.contains("\tfw:aidl_codes_v1338.tsv,g0155/aidl_codes.tsv\t")));
         String reader = read(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java");
         ok("the signal reader offers the colour space only on its firmware", reader.contains("GmpfFirmware.HDMI_COLOR_SPACE.offered(")
                 && reader.contains("case COLOR_SPACE:"));

@@ -80,8 +80,8 @@ final class GmpfModules {
         // ===== v6.2 module "game": HDMI console recognition + auto game profile (no HAL call here) =====
         // the automatic console profile writes game settings by itself, so it starts only where the family's game mode
         // is on (Z9X HB: its GAME_MODE feature, since 2026-11-04, stock HB wires checked)
-        // the option Allow picture mode in game mode (lumen-menu GamePictureFreePrefs): the shared rule reads it from here
-        try { org.lumen.projector.panel.GamePictureFreePrefs.install(app); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }
+        // the removed option Allow picture mode in game mode (lumen-menu GamePictureFreePrefs): its old file goes
+        try { org.lumen.projector.panel.GamePictureFreePrefs.forget(app); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }
         if (Family.gameMode()) {
             // an old build's game mode Manual back to Auto once per HDMI input (core GameTypeAuto), where the family's Lumen
             // wrote Manual on console sessions; the console profile and the non game check run it, so it comes first
@@ -89,8 +89,8 @@ final class GmpfModules {
                 try { Family.installGameTypeOnce(app); } catch (Throwable t) { Log.e(TAG, "game type once", t); }
             }
             try { org.lumen.projector.game.GameProfile.install(app); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }
-            // what the game mode keeps after the vendor's start: the user's picture mode with the option Allow picture mode
-            // in game mode (core GamePicture) and the tone mapping the user set in a game (core GameHdr)
+            // what the game mode keeps after the vendor's start: the latency levels the removed option Allow picture mode
+            // in game mode held (core GamePicture) and the tone mapping the user set in a game (core GameHdr)
             try { Family.installGameKeeps(app); } catch (Throwable t) { Log.e(TAG, "game keeps", t); }
             // the shared game menu (apps/core/lumen-menu) with the family's io, when the profile and app unit have it
             try { org.lumen.projector.panel.ProjectorMenu.installGameMenu(app); } catch (Throwable t) { Log.e(TAG, "GameMenu.install", t); }
@@ -112,6 +112,11 @@ final class GmpfModules {
             org.lumen.hdmi.HdmiRelink.install(app, new org.lumen.projector.source.GmpfRelinkHost());
             AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiRelink::onTvEvent);   // signal reads only without a stable picture
         } catch (Throwable t) { Log.e(TAG, "HdmiRelink.install", t); }
+        // Core API 12 (apps/LumenProjector/core panel.FamilyColorSpace): the professional picture page's colour space for
+        // Lumen Core's capability colorspace (the Auto colour space module), before LumenCore.start
+        try { org.lumen.projector.panel.FamilyColorSpace.install(); } catch (Throwable t) { Log.e(TAG, "FamilyColorSpace.install", t); }
+        // Core API 8 (apps/LumenProjector/core HdmiCoreCaps): the CEC history of capability cec, the inputs' EDID read only
+        try { org.lumen.projector.cec.HdmiCoreCaps.install(); } catch (Throwable t) { Log.e(TAG, "HdmiCoreCaps.install", t); }
         // the stock HDMI audio keys (every family's XRMService): their own thread, the input source read there
         try {
             org.lumen.hdmi.HdmiAudio.install(app, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
@@ -119,7 +124,7 @@ final class GmpfModules {
         } catch (Throwable t) { Log.e(TAG, "HdmiAudio.install", t); }
         // the stock video format behaviour (core video/VideoFormat): on these families the Dolby logos of the stock HDMI
         // player only; their stock system UI has no screen tip and the Z9X, the Z9X HB and the Play 6 no Dolby Vision
-        // (the RS 20 Dolby Vision start and screen page: kit dv-tips-1211 RESUME, not yet). Its own thread: the reads are
+        // (the RS 20 Dolby Vision start and screen page: RESUME, not yet). Its own thread: the reads are
         // Hal.readNow on the caller's thread, as the HDMI audio keys
         try {
             java.util.concurrent.Executor lane = java.util.concurrent.Executors.newSingleThreadExecutor(
@@ -193,6 +198,5 @@ final class GmpfModules {
         try { org.lumen.projector.audio.VendorSoundWatch.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOn: " + t); }
         try { org.lumen.projector.source.HdmiSource.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "HdmiSource.onScreenOn: " + t); }
         try { AiScenePolicy.reassert("screen on"); } catch (Throwable t) { Log.w(TAG, "AiScenePolicy: " + t); }
-        try { org.lumen.projector.source.BootSource.onPowerOn(c, "screen on"); } catch (Throwable t) { Log.w(TAG, "BootSource: " + t); }
     }
 }

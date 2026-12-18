@@ -1,0 +1,11 @@
+# Sound info (apps/modules/soundinfo): its rows on the Sound page (grammar: apps/core/lumen-module-api ModuleRows).
+# The switch is off by default (a Lumen addition); while it is on and Android is awake, Lumen Core binds the module's
+# run service, which shows its card over the film through Core's overlay host. The second row opens the module's
+# screen: file access and the Kodi setting it needs. The user may put the switch on the quick menu or a favourite key.
+row	sound	soundinfo	toggle	soundinfo_name
+summary	soundinfo	soundinfo_summary
+default	soundinfo	off
+pin	soundinfo	quick	keys
+run	soundinfo
+row	sound	soundinfo_access	screen	soundinfo_access	.SettingsActivity
+summary	soundinfo_access	soundinfo_access_summary

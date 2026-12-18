@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# mic_uses.tsv: every call in the Lumen apps' code that opens a microphone or reads audio, with when it listens and
+# the maintainer's word (2026-12-16: the microphone only for voice, only when you press the voice button).
+# `kt sensor-perms check` (./gradlew guards) is red on a call without a row and on a row whose call is gone; the
+# kinds: speech (a speech recogniser's startListening), record (AudioRecord, MediaRecorder), visualizer, hotword.
+# Columns (TAB): path, kind, when it listens, owner state
+apps/LumenProjector/core/src/org/lumen/projector/ambient/AmbientLight.java	visualizer	no microphone: a Visualizer on session 0 reads the sound the projector itself plays (the output mix), only while the Ambient light page (Play 6) is open, music plays and the effect pulses with it; it stops with the page	approved 2026-12-16: no microphone (the projector's own output, only while its page is open)
+apps/LumenProjector/core/src/org/lumen/projector/voice/Assistant.java	speech	only while the remote's voice (mic) key is pressed: KeyReceiver -> Assistant.micDown starts the device's speech recogniser, the key's release (micUp) or a short silence after a tap ends it	approved 2026-12-16: only for voice, only when you press the voice button
+apps/home/src/org/lumen/home/search/VoiceInput.java	speech	only in Search, when the user presses the remote's voice key or OK on the on-screen mic button (SearchActivity.startVoice); push-to-talk, the release ends it	approved 2026-12-16: only for voice, only when you press the voice button
+apps/keyboard/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java	speech	only when the user presses the keyboard's voice key (KEYCODE_VOICE or the mic button, startVoiceRecording)	approved 2026-12-16: only for voice, only when you press the voice button

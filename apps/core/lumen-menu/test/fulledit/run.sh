@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# All settings editor wiring (Slava 2026-11-22, FullLayout + FullPageRows + FullEditPages): the pages are laid out for
+# All settings editor wiring (a tester 2026-11-22, FullLayout + FullPageRows + FullEditPages): the pages are laid out for
 # the stored layout when built and whenever All settings opens, the editor's row stays last and is never a feature row,
 # its keys come before the panel's, the backup row opens Lumen Home's backup page, every language has the strings.
 # sh apps/core/lumen-menu/test/fulledit/run.sh
@@ -28,7 +28,8 @@ ok("rec.rows(block, f, new ArrayList<>(p.rows().subList(before, p.rows().size())
 ok("FullPageRows.Block block = rec.block(hr, MenuSpec.DISPLAY_MENU.equals(g.header));" in build and "rec.head(top);" in build, "groups and the note line are recorded")
 ok("        fullEditRow = fullEditRow();\n        loadFull(true);\n    }" in ctl, "the constructor lays the pages out for the stored layout")
 ok("        loadFull(false);" in body(ctl, "    private void openAll(String category, View focusRow) {"), "All settings reads the stored layout again when it opens")
-ok("arrange(sec);" in body(ctl, "    private void extensionAdded(String sec, Extension x) {"), "rows of other modules keep the user's order and the editor's row last")
+ok("if (home != null) arrange(home);" in body(ctl, "    private void extensionAdded(String sec, Placed px) {"),
+   "rows of other modules keep the user's order and the editor's row last (on the section page they were placed on)")
 ok("MenuSpec.GENERAL.equals(sec) ? fullEditRow : null" in ctl, "the editor's row is laid out last on the General page")
 ok("fullEdit.onKey(ev, panel.currentPage())" in body(ctl, "    private boolean onKey(KeyEvent ev) {"), "a taken row takes the keys before the panel")
 ok("tilePopup(sec);" in body(ctl, "    private void arrange(String sec) {") and "refreshGamePopup();" in body(ctl, "    private void arrange(String sec) {"), "the tile and game popups follow the page")

@@ -1,4 +1,4 @@
-# arch-4d-1203 (architecture cleanup 4d, the XGIMI vendor tools): the moves of the step, OLD<TAB>NEW
+# an earlier change (architecture cleanup 4d, the XGIMI vendor tools): the moves of the step, OLD<TAB>NEW
 # (tools/dev/proof/rename_paths.py). The HAL code table tools (method-name tables, stock extraction, the code checks),
 # the vendor stock extractor and the Play 6 HIDL provenance hash are XGIMI tools: vendors/xgimi/tools. The two Play 6
 # HAL guards, their tree helper and the handshake baseline they pin test the Play 6 HIDL adapter: its test folder

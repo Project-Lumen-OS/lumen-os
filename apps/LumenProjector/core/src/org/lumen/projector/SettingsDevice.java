@@ -4,16 +4,14 @@ package org.lumen.projector;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 
-import org.lumen.menu.GeneralChoices;
 import org.lumen.projector.display.UiResolution;
 import org.lumen.projector.panel.SettingsRows;
-import org.lumen.projector.sys.UpdaterStats;
 
 import java.util.function.Consumer;
 
 /**
  * The Z9X and (through the recipe) Z9X HB part of the shared settings rows: IGmpf 420 / 419 through the app's gmpf
- * client, the statistics switch the updater owns (UpdaterStats), HalController's diagnostics, the interface
+ * client, HalController's diagnostics, the interface
  * resolution chooser. The HB gates the resolution row by its feature table (HbMenuGates).
  */
 public final class SettingsDevice implements SettingsRows.Device {
@@ -42,11 +40,6 @@ public final class SettingsDevice implements SettingsRows.Device {
         }, cb::accept);
     }
 
-    @Override public String[] bootTokens() { return GeneralChoices.BOOT_TWO_HDMI.clone(); }
-
-    @Override public Boolean stats() { return UpdaterStats.get(app); }
-
-    @Override public Boolean setStats(boolean on) { return UpdaterStats.set(app, on); }
 
     @Override public boolean diagnostics() { return true; }
 

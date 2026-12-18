@@ -16,11 +16,11 @@ ro.build.display.id=Lumen OS titanmax-@V@ (AP2A.240905.003, @BID@)
 # t12 (t11 review P0.1b): every test build has its own identity. Android re-runs the default permission grants and
 # rescans packages only when the build fingerprint differs from the one stored in /data (a reused DSU /data with the
 # previous tN's fingerprint never granted the new package). ro.build.fingerprint is derived by init from these.
-ro.build.version.incremental=eng.root.20261208.165621.titanmax.@V@.@BID@
+ro.build.version.incremental=eng.root.20261217.124938.titanmax.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261208.165621.titanmax.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261208.165621.titanmax.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261217.124938.titanmax.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.titanmax.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -50,8 +50,8 @@ ro.product.product.model=XGIMI TITAN Noir Max
 +ro.lumen.model=H0063
 +ro.lumen.models=H0063
 +ro.lumen.family=horse_popular
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
-# install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The owner switch for a real X50 write,
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
+# install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The maintainer switch for a real X50 write,
 # ro.lumen.dsu_install.stock_write, is never set by the image (verify_tree_x50.py refuses it)
 +ro.lumen.dsu_install=1
 # updates (titan-open-1129, rules.md 2.34): the shared updater org.lumen.updater (apps/core/lumen-updater) reads these.

@@ -9,7 +9,7 @@ differences as data:
 | clients | app `hal/GmpfClient`, `hal/Gmpf2Client` (Play 6: `Play6Gmpf`, `Play6Gmpf2`) | the public API the app calls; extend the shared bodies and add the device's own calls (keystone point structs, HDMI and output timing structs, the boot and connect handshake, the game menu names) |
 | shared bodies | `org.lumen.projector.hal.GmpfBase`, `Gmpf2Base` | every call both projectors make: argument checks, gates, read budgets, reply checks |
 | call layer | `org.lumen.hal.gmpf` | `GmpfOp` (every operation, by stock method), `GmpfCodes` (a device's code table), `GmpfWire` (the transport contract), `GmpfRules` / `GmpfGate` (the device rules), `ZoomGuard` |
-| device data | app `hal/Z9xCodes`, `Z9xRules`, `HidlWire` / `HbCodes`, `HbRules`, `AidlWire` / `Play6Codes`, `Play6Rules`, `Play6Gmpf2Wire`, `Gmpf2Vendor` | the code of each operation (generated `HalCodes` / allow-list `GmpfCall`), the feature gates, the wire layout; the Play 6 IGmpf2 guard and the code table of each accepted vendor build |
+| device data | app `hal/OpCodes`, `Z9xRules`, `HidlWire` / `HbCodes`, `HbRules`, `AidlWire` / `Play6Codes`, `Play6Rules`, `Play6Gmpf2Wire`, `Gmpf2Vendor` | the code of each operation (generated `HalCodes` / allow-list `GmpfCall`), the feature gates, the wire layout; the Play 6 IGmpf2 guard and the code table of each accepted vendor build |
 
 An operation without a row in the device table is not on that projector: the call throws (`GmpfRules.absent`) and
 nothing is sent. Value types the callers see (`HdmiSignal`, `OutputTimingInfo`, `ReplyException`,

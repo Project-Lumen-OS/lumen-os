@@ -56,9 +56,7 @@ final class ModuleScan {
         List<PackageInfo> all = pm.getInstalledPackages(PackageManager.GET_SIGNING_CERTIFICATES);
         for (PackageInfo pi : all) {
             if (pi.packageName.equals(c.getPackageName())) continue;
-            boolean system = pi.applicationInfo != null
-                    && (pi.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
-            if (!ModuleTrust.module(pi.packageName, CoreGuard.digests(pi.signingInfo), system, moduleCerts, imageCerts)) {
+            if (!ModuleTrust.module(pi.packageName, CoreGuard.digests(pi.signingInfo), moduleCerts, imageCerts)) {
                 continue;
             }
             Module m = module(c, pi);
@@ -73,24 +71,35 @@ final class ModuleScan {
      * (it is still an installed module: its settings stay, it is not "removed").
      */
     static Module module(Context c, PackageInfo pi) {
-        String text;
+        String text, places = null;
         try {
             Context mc = c.createPackageContext(pi.packageName, 0);
             try (InputStream in = mc.getAssets().open(CoreProtocol.ROWS_ASSET)) {
                 text = read(in);
             }
+            places = places(mc);
         } catch (IOException | PackageManager.NameNotFoundException | RuntimeException e) {
             text = "";                                                // a module without menu rows
         }
         ModuleRows rows;
         try {
             if (text == null) throw new ModuleRows.Bad(0, "larger than " + MAX_ROWS_BYTES + " bytes");
-            rows = ModuleRows.parse(text);
+            rows = ModuleRows.parse(text, places);
+            if (rows.placesError() != null) Log.w(TAG, pi.packageName + ": places not taken, rows at their section's end, " + rows.placesError());
         } catch (ModuleRows.Bad e) {
             Log.w(TAG, pi.packageName + ": rows not shown, " + e.getMessage());
             rows = ModuleRows.none();
         }
         return new Module(pi.packageName, pi.getLongVersionCode(), rows);
+    }
+
+    /** The module's places asset (CoreProtocol.PLACES_ASSET), null when it has none or it is too large. */
+    private static String places(Context mc) {
+        try (InputStream in = mc.getAssets().open(CoreProtocol.PLACES_ASSET)) {
+            return read(in);
+        } catch (IOException | RuntimeException e) {
+            return null;                                              // no places: the rows stand at their section's end
+        }
     }
 
     private static String read(InputStream in) throws IOException {

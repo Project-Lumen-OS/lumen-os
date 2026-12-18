@@ -3,7 +3,7 @@
 # Power off on an EMULATOR (never a user's projector): per model a fresh emulator boot ($EMU_UP), the power walk APK of
 # the model (test/ui/build.sh, WALK=PowerWalkActivity, as run_power.sh), then power_walk.py POWER_OFF=1: the virtual
 # power key opens the round power menu, RIGHT to Power off, OK, and Android's shutdown must run (ShutdownThread, never
-# the power key's sleep of report LR-YVHNX4). The emulator powers off, so one boot per model; $EMU_DOWN cleans up.
+# the power key's sleep of a user report). The emulator powers off, so one boot per model; $EMU_DOWN cleans up.
 # The kept log lines of each model: OUT/<device>/poweroff.log (the replay fixtures testdata/emu_*_poweroff.txt).
 #   EMU_UP='sh emu.sh up po 5640' EMU_DOWN='sh emu.sh down po 5640' sh run_power_off.sh SERIAL [OUT] [DEVICE:APP ...]
 set -eu

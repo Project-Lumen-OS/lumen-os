@@ -29,7 +29,9 @@
 #       context=system_file, erofs without it (the image carries the same label on every inode), then ext4
 #       with context=system_file (every file labelled system_file as MindTheGapps' own installer does);
 #       nosuid, nodev; exec stays allowed: APKs keep native code that is mapped straight from the APK. The
-#       kernel refuses the wrong type at once by its magic number, so the extra tries cost nothing;
+#       kernel refuses the wrong type at once by its magic number, so the extra tries cost nothing. When every
+#       try fails, the one repair (sbfix below) may rewrite 20 bytes of the add-on's own erofs superblock, once
+#       per unit, and the mount is tried again;
 #    4. checked against /system/etc/lumen/gapps_allow.txt: MANIFEST names one allow-listed zip and its file
 #       lines are exactly that zip's lines; each file is there, a regular file of its size (metadata only:
 #       hashing ~450 MB would take seconds while init waits; the installer hashed each one); nothing else is
@@ -43,8 +45,8 @@
 #    6. ro.com.google.gmsversion from the zip's allow-list line (MindTheGapps' gapps.rc sets it at 'on init',
 #       but init parses /product/etc/init long before this mount, so the add-on does not carry that file).
 #   check: steps 3 and 4 only, at /mnt/lumen_gapps_addon_check, on a running system (the installer, adb root, right
-#       after filling the partition): prints 'ok: ...' (exit 0) or the problem (exit 1); no property, no
-#       overlay, no marker, the block device's read-only flag untouched.
+#       after filling the partition): prints 'ok: ...' (exit 0) or the problem (exit 1); no repair, no property,
+#       no overlay, no marker, the block device's read-only flag untouched.
 # Result: sys.lumen.gapps_addon = ok | none | skip | off | bad:<why> (allow, config, mkdir, mount, manifest, zip,
 # path, missing, size, entry, overlay, slow), sys.lumen.gapps_addon.zip = the zip's sha256, sys.lumen.gapps_addon.fs =
 # erofs | ext4 (with ok). The installers and the install from Lumen OS Live read these names.
@@ -59,8 +61,9 @@
 # partition. The installer's 'gapps' removes the directory with the marker, and the log with it.
 # The installer reads the next line from the image (dump.erofs) before it builds an erofs add-on: keep it.
 # lumen-gapps-fs: erofs ext4
-# Any failure: the system starts without Google services, never a boot loop. Never writes a partition; the
-# only files it writes are the marker and the log (after the budget's last check, about 3 short processes).
+# Any failure: the system starts without Google services, never a boot loop. Writes a partition only in the one
+# repair (20 bytes of the add-on's own superblock, an exact match first, read back); the only files it writes are
+# the marker, the log (after the budget's last check, about 3 short processes) and the repair's marker FIX.
 # Bounded (init waits for this exec and the vendor PWM watchdog reboots
 # when early-boot is late, margin ~7 s): it reads only the partition's metadata (about 60 entries, one stat
 # per listed file), the overlay mounts only look up directories: about 60 short processes, roughly 0.2 s.
@@ -75,6 +78,7 @@ ALLOW=$R/system/etc/lumen/gapps_allow.txt
 CFG=$R/system/etc/lumen/gapps/sysconfig
 OFF=$R/metadata/lumen_gapps_addon/off
 LOG=$R/metadata/lumen_gapps_addon/log.txt
+FIX=$R/metadata/lumen_gapps_addon/repair
 LOGON=                 # set once a boot run found the partition: its result goes into LOG
 CTX=u:object_r:system_file:s0
 BUDGET=200             # centiseconds for the whole boot run (see above)
@@ -196,11 +200,79 @@ mkdir -p "$M" || fail bad:mkdir "$M"
 if [ "$MODE" = boot ]; then blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"; fi
 budget mount
 MOUNTED=1
-# erofs (the one-pass install), then ext4 (the 'gapps' fill and every partition made before erofs)
-if timeout 2 mount -t erofs -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=erofs
-elif timeout 2 mount -t erofs -o ro,nosuid,nodev "$dev" "$M" 2>/dev/null; then fs=erofs
-elif timeout 2 mount -t ext4 -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=ext4
-else fail bad:mount "$dev"; fi
+# mnt: erofs (the one-pass install and the install from Lumen OS Live), then ext4 (the 'gapps' fill and every partition
+# made before erofs); 0 = mounted, fs says which
+mnt() {
+  if timeout 2 mount -t erofs -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=erofs
+  elif timeout 2 mount -t erofs -o ro,nosuid,nodev "$dev" "$M" 2>/dev/null; then fs=erofs
+  elif timeout 2 mount -t ext4 -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=ext4
+  else return 1; fi
+}
+# The one repair (header, step 3). The install from Lumen OS Live built the add-on between the rename of its erofs
+# volume name to the 17-byte lumen_gapps_addon and the fix: the name ran over the
+# 16-byte volume_name into feature_incompat (0x6e), which every stock kernel refuses ("unidentified incompatible
+# feature"): bad:mount at every start, although every file is right, and an update keeps the partition as it is.
+# Only when the partition's first 4 KiB are exactly what that writer wrote (sbwhy: nothing before the superblock,
+# the writer's fixed fields, checksum and compat features 0 (no superblock checksum to keep), the old name and 0x6e,
+# the rest zero, its block count within the partition, the root inode with the add-on's label), the 20 bytes at 1088
+# become what the fixed writer writes there: the head is then byte for byte the fixed writer's
+# (test/gapps_heads, which the writer's own host test reads as the kernels do). Once per unit: the marker
+# FIX is written before the write (try) and after the read-back (done, or fail), and with it the damage is never
+# written again. Never in 'check'. Anything else: no write, bad:mount as before, the reason in the log line
+# (repair:refused <why>). No record of the image's sha256 is kept on the unit (the install from Lumen OS Live checks
+# it only while it writes the partition), so nothing else has to learn the new bytes.
+Z8=00000000
+GSB_OLD=6c756d656e5f67617070735f6164646f6e000000   # volume_name lumen_gapps_addo, feature_incompat 0x6e
+GSB_NEW=6c756d656e5f6761707073000000000000000000   # volume_name lumen_gapps and 5 NULs, feature_incompat 0
+# the root inode (nid 36, 84 bytes): compact, flat, 11 xattr slots, a directory 0755, link count and size and data
+# block free, inode 1, uid and gid 0, one inline xattr security.selinux = u:object_r:system_file:s0
+GSB_ROOT=00000b00ed41????????????$Z8????????01000000$Z8$Z8$Z8$Z8${Z8}07061a0073656c696e7578753a6f626a6563745f723a73797374656d5f66696c653a733000000000
+hd=$dev; if [ -n "$R" ] && [ -d "$dev" ]; then hd=$dev.head; fi   # the host test's partition: a directory and its head
+# hx OFFSET COUNT: COUNT bytes of the partition from OFFSET, as hex
+hx() { dd if="$hd" bs=1 skip="$1" count="$2" 2>/dev/null | od -An -v -tx1 | tr -d ' \n'; }
+# sbwhy VOL: one word for what in the first 4 KiB of the partition differs from the add-on of that writer with the 20
+# bytes VOL at 1088; nothing when they are exactly that
+sbwhy() {
+  [ -z "$(hx 0 1024 | tr -d 0)" ] || { echo boot-area; return; }
+  s=$(hx 1024 128)
+  p=e2e1f5e0;                          case "$s" in $p*) ;; *) echo magic; return ;; esac
+  p=$p$Z8$Z8;                          case "$s" in $p*) ;; *) echo checksum; return ;; esac
+  p=${p}0c002400;                      case "$s" in $p*) ;; *) echo layout; return ;; esac
+  p=$p????000000000000;                case "$s" in $p*) ;; *) echo inodes; return ;; esac
+  p=${p}80075c4900000000$Z8;           case "$s" in $p*) ;; *) echo time; return ;; esac
+  p=$p????????$Z8$Z8$Z8$Z8$Z8$Z8;      case "$s" in $p*) ;; *) echo uuid; return ;; esac
+  p=$p$1;                              case "$s" in $p*) ;; *) echo mark; return ;; esac
+  p=$p$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8; case "$s" in $p) ;; *) echo tail; return ;; esac
+  case "$(hx 1152 84)" in $GSB_ROOT) ;; *) echo root; return ;; esac
+  b=$(dd if="$hd" bs=1 skip=1060 count=4 2>/dev/null | od -An -tu4 | tr -d ' \n')
+  n=$(blockdev --getsz "$dev" 2>/dev/null)
+  case "$b.$n" in *[!0-9.]*|.*|*.) echo size; return ;; esac
+  [ "$b" -ge 2 ] && [ $((b * 8)) -le "$n" ] || echo size
+}
+REP=                   # what the repair did, for the result's log line
+sbfix() {
+  [ "$MODE" = boot ] || return 1
+  budget repair
+  why=$(sbwhy "$GSB_OLD")
+  if [ -z "$why" ] && [ -e "$FIX" ]; then fw=; read -r fw _ 2>/dev/null < "$FIX"; why="tried-before:${fw:-?}"; fi
+  [ -z "$why" ] || { REP="repair:refused $why"; say "$REP"; return 1; }
+  blockdev --setrw "$dev" 2>/dev/null || { REP="repair:refused read-only"; say "$REP"; return 1; }
+  mkdir -p "${FIX%/*}" 2>/dev/null
+  echo "try $cur $bid" 2>/dev/null > "$FIX" || {
+    blockdev --setro "$dev" 2>/dev/null; REP="repair:refused marker"; say "$REP"; return 1; }
+  printf 'lumen_gapps\000\000\000\000\000\000\000\000\000' | dd of="$hd" bs=1 seek=1088 count=20 conv=notrunc,fsync 2>/dev/null
+  wr=$?
+  blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"
+  blockdev --flushbufs "$dev" 2>/dev/null
+  if [ "$wr" = 0 ]; then why=$(sbwhy "$GSB_NEW"); else why=write; fi
+  if [ -n "$why" ]; then
+    echo "fail $cur $bid $why" 2>/dev/null > "$FIX"
+    REP="repair:failed $why"; say "$REP"; return 1
+  fi
+  echo "done $cur $bid" 2>/dev/null > "$FIX"
+  REP=repair:done; say "repair:done: $dev (the erofs volume name over feature_incompat, now as the fixed writer writes it)"
+}
+mnt || { sbfix && mnt; } || fail bad:mount "$dev${REP:+ ($REP)}"
 
 mf=$M/MANIFEST
 [ -f "$mf" ] && [ ! -L "$mf" ] || fail bad:manifest "no MANIFEST"
@@ -268,6 +340,6 @@ if [ -n "$gv" ]; then setprop ro.com.google.gmsversion "$gv" 2>/dev/null || say 
 setprop sys.lumen.gapps_addon.zip "$z"
 setprop sys.lumen.gapps_addon.fs "$fs"
 result ok
-say "ok: $n files of $zn (gmsversion $gv, $fs)"
-glog "ok: $n files ($fs)"
+say "ok: $n files of $zn (gmsversion $gv, $fs${REP:+, $REP})"
+glog "ok: $n files ($fs${REP:+, $REP})"
 exit 0

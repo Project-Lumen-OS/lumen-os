@@ -15,8 +15,10 @@ catalogue
     settings.sleep_timer action wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
+    settings.anim_speed choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
+    settings.remote_quiet toggle small/wide/round
     settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round
@@ -26,7 +28,6 @@ catalogue
     settings.parental action wide/small/round
     settings.advanced action wide/small/round
     settings.power_on_off action wide/small/round
-    power.boot_source choice wide/small/round
     power.on_music toggle small/wide/round
     power.on_ac toggle small/wide/round
     settings.storage action wide/small/round
@@ -34,16 +35,19 @@ catalogue
     settings.about action wide/small/round
     settings.report action wide/small/round
     settings.stats toggle small/wide/round
+    settings.no_contact toggle small/wide/round
     settings.licences action wide/small/round
     settings.system action wide/small/round
   keystone
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
+    zoom action wide/small/round
     keystone.realtime toggle small/wide/round
     keystone.fit_now action wide/small/round
     keystone.on_power toggle small/wide/round
     keystone.obstacle toggle small/wide/round
     keystone.curtain toggle small/wide/round
+    keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
     focus.settings action wide/small/round
@@ -61,9 +65,11 @@ catalogue
     picture.pq.contrast slider slider/wide/small/round
     picture.pq.saturation slider slider/wide/small/round
     picture.pq.sharpness slider slider/wide/small/round
+    picture.color_temp choice wide/small/round
     picture.memc choice wide/small/round
     picture.ai_contrast toggle small/wide/round
     picture.super_res toggle small/wide/round
+    picture.hud toggle small/wide/round
     picture.ultra120 toggle small/wide/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round
@@ -120,11 +126,11 @@ catalogue
     projection section wide/small/round
   game
     game section wide/small/round
-default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, sound small, picture wide, focus small, bluetooth small, input wide, picture.3d small, mirroring small, game wide, eye small, lamp slider]
+default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom small, picture wide, sound small, focus small, input wide, bluetooth small, picture.3d small, game wide, mirroring small, eye small, lamp slider]
 top [network round, theme round, edit round, general round]
-148+120 tiles [keystone.ak_now wide, keystone small, sound small]
-284+120 tiles [picture wide, focus small, bluetooth small]
-420+120 tiles [input wide, picture.3d small, mirroring small]
-556+120 tiles [game wide, eye small]
+148+120 tiles [keystone.ak_now wide, keystone small, zoom small]
+284+120 tiles [picture wide, sound small, focus small]
+420+120 tiles [input wide, bluetooth small, picture.3d small]
+556+120 tiles [game wide, mirroring small, eye small]
 698+96 slider [lamp slider]
 height 836

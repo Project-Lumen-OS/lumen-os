@@ -235,26 +235,12 @@ public final class PictureSettingsRuleTest {
         for (FeatureId f : FeatureId.values()) {
             if (f != pm) check(!PictureSettingsRule.gamePictureMode(f), f + " is not the picture mode list");
         }
-        // the Lumen option Allow picture mode in game mode (AVS TITAN owner): the list opens in game mode, the rows that
-        // add frames of delay stay closed, off again = stock
-        GamePictureOption.install(() -> true);
-        try {
-            for (int m : new int[]{1, 2, 4, 5, 9, 10, 16, 29}) {
-                for (int hdr : new int[]{0, 1, 2, 6}) {
-                    eq(null, note(l, pm, true, m, hdr), "option on, game on: picture mode " + m + " content " + hdr + " opens");
-                }
+        // the removed option Allow picture mode in game mode: the list stays closed in game mode in every mode and content
+        for (int m : new int[]{1, 2, 4, 5, 9, 10, 16, 29}) {
+            for (int hdr : new int[]{0, 1, 2, 6}) {
+                eq(g, note(l, pm, true, m, hdr), "game on: picture mode " + m + " content " + hdr + " stays closed");
             }
-            for (FeatureId f : PictureSettingsRule.GAME_LATENCY) {
-                if (PictureSettingsRule.onPage(l, f)) eq(g, note(l, f, true, 2, 1), "option on, game on: " + f + " stays closed");
-            }
-        } finally {
-            GamePictureOption.install(null);
         }
-        check(!GamePictureOption.on(), "no option installed: off");
-        eq(g, note(l, pm, true, 2, 1), "option gone: the list is closed again in game mode");
-        GamePictureOption.install(() -> false);
-        eq(g, note(l, pm, true, 2, 1), "option off: the list is closed in game mode");
-        GamePictureOption.install(null);
     }
 
     /**
@@ -303,7 +289,8 @@ public final class PictureSettingsRuleTest {
                 "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.aspect", "picture.reset_all"));
         java.util.Set<String> z9xBasic = new java.util.HashSet<>(java.util.Arrays.asList("picture.pq", "picture.color_temp",
                 "picture.memc", "picture.reset", "picture.auto_switch"));
-        for (String in : new String[]{"picture.inputs", "picture.inputs.same", "picture.inputs.copy", "picture.inputs.undo"}) {
+        for (String in : new String[]{"picture.inputs", "picture.inputs.same", "picture.inputs.copy", "picture.inputs.undo",
+                "picture.inputs.game"}) {
             x50Off.add(in);
             hbOff.add(in);
             z9xOff.add(in);

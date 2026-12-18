@@ -26,7 +26,7 @@ import java.util.Set;
  */
 public final class FwSet {
     /**
-     * Never copied, whatever a model's data says (owner rules): the AVB root (the installer writes its own copy with
+     * Never copied, whatever a model's data says (rules): the AVB root (the installer writes its own copy with
      * verification off, an update never writes it), the whole eMMC and its boot areas by their kernel names, the boot
      * environment, calibration, factory and per-unit data (one copy shared by both halves), the boot request and the
      * partitions of user data. The first boot stage (rom_emmc_boot) is no longer here (2026-11-18): it is written

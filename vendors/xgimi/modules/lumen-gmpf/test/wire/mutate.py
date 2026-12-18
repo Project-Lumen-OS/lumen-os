@@ -22,7 +22,7 @@ PM = 'vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/picture/ContrastModes
 
 MUTANTS = [
     # name, device, file, old, new
-    ('Z9X code row of another method', Z, 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java', '.put(GET_BRIGHTNESS, HalCodes.GMPF_GET_BRIGHTNESS)',
+    ('Z9X code row of another method', Z, 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java', '.put(GET_BRIGHTNESS, HalCodes.GMPF_GET_BRIGHTNESS)',
      '.put(GET_BRIGHTNESS, HalCodes.GMPF_SET_BRIGHTNESS)'),
     ('HB code row of another method', H, HH + 'HbCodes.java', '.put(GET_BRIGHTNESS, GmpfCall.GET_BRIGHTNESS)',
      '.put(GET_BRIGHTNESS, GmpfCall.SET_BRIGHTNESS)'),
@@ -42,7 +42,7 @@ MUTANTS = [
     ('About light hours read as an int on the HB', H, HH + 'AidlWire.java',
      '@Override public String retString(GmpfCall k) throws RemoteException { return proxyCall(k, null, In::str); }',
      '@Override public String retString(GmpfCall k) throws RemoteException { return String.valueOf(proxyCall(k, null, RET_I32)); }'),
-    ('About light hours on the Z9X from IGmpf', Z, 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/Z9xCodes.java',
+    ('About light hours on the Z9X from IGmpf', Z, 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java',
      '.put(GET_LIGHT_USAGE_INFO, HalCodes.GMPF2_GET_LIGHT_USAGE_INFO)', '.put(GET_LIGHT_USAGE_INFO, HalCodes.GMPF2_GET_LENS_DISP_MODE)'),
     ('Turn off screen on the HB another code', H, HH + 'HbCodes.java',
      '.put(SET_SCREEN_ON_OFF_WITH_ACTION, GmpfCall.SET_SCREEN_ON_OFF_WITH_ACTION)',
@@ -156,11 +156,21 @@ MUTANTS = [
      '        else if (sFrame.owes()) lookFrame(read3d(g), g, g2);\n', ''),
     ('of: the capability without the setter', H, BASE2, 'public boolean hasNativeFrameRate() { return has(GET_FD_BOOST_STATUS) && has(TOGGLE_FD_BOOST); }',
      'public boolean hasNativeFrameRate() { return true; }'),
+    # fit to screen: OK on the hint window = newAutoKst(12), its close = temporarySwitchTrigger(0, false); the manual
+    # keystone prepare is sent where the table has it
+    ('fit-to-screen OK with another newAutoKst mode', Z, 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/AutoKstMode.java',
+     'CURTAIN_ALIGN(12)', 'CURTAIN_ALIGN(11)'),
+    ('aidl fit-to-screen OK with another newAutoKst mode', H, HH + 'AutoKstMode.java', 'CURTAIN_ALIGN(12)', 'CURTAIN_ALIGN(11)'),
+    ('fit-to-screen window closed with another switch', Z, BASE, 'RESET_TEMPORARY_SWITCH_AK = 0;', 'RESET_TEMPORARY_SWITCH_AK = 2;'),
+    ('fit-to-screen window close turns the switch on', H, BASE, 'RESET_TEMPORARY_SWITCH_AK, false);',
+     'RESET_TEMPORARY_SWITCH_AK, true);'),
+    ('keystone prepare taken as absent where the table has it', Z, BASE2,
+     'public boolean hasKstPrepare() { return has(SET_KST_PREPARE); }', 'public boolean hasKstPrepare() { return false; }'),
 ]
 
 
 def tree(tmp, rel):
-    """gsi/ as symlinks (apps, vendors, devices and tools as directories of file links), the mutated file a copy."""
+    """the source tree as symlinks (apps, vendors, devices and tools as directories of file links), the mutated file a copy."""
     root = os.path.join(tmp, 'gsi')
     os.makedirs(root)
     for e in os.listdir(G):

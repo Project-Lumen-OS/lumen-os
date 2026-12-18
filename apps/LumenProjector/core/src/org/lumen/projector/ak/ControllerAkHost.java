@@ -4,17 +4,39 @@ package org.lumen.projector.ak;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.menu.StockFeature;
 import org.lumen.projector.Hal;
 import org.lumen.projector.power.StandbyController;
 
 /**
  * The HalController apps' side of the auto keystone screen (Z9X, HB, RS 20): the ack on HalController's own AK thread
- * (Hal.runAk, the vendor call 146), the lamp-only standby of StandbyController, and the config.yaml lattice as the
- * pattern.
- * Installed by the family's Family.akInstall.
+ * (Hal.runAk, the vendor call 146), the lamp-only standby of StandbyController, and the pattern the unit's stock draws:
+ * the config.yaml lattice, or the four-marker board where the unit's feature list says so ({@link #forFeatures}, the
+ * RS 20). Installed by the family's Family.akInstall.
  */
 public final class ControllerAkHost implements AkHost {
     private static final String TAG = "LumenAk";
+
+    private final boolean boards;
+
+    /** {@code boards}: the unit's stock draws the board ({@link AkBoards}) and has the 108 step; false: the lattice. */
+    public ControllerAkHost(boolean boards) {
+        this.boards = boards;
+    }
+
+    /**
+     * The host of a unit whose stock feature list is {@code featureXml} (its feature.xml text; null = not readable: the
+     * lattice, as before), with the stock pattern rule ({@link AkSteps#stockBoards}).
+     */
+    public static ControllerAkHost forFeatures(String featureXml) {
+        String adaptive = StockFeature.value(featureXml, AkSteps.KEY_ADAPTIVE_AK, null);
+        String type = StockFeature.value(featureXml, AkSteps.KEY_AK4_IMAGE, null);
+        boolean b = AkSteps.stockBoards(adaptive, type);
+        Log.i(TAG, "pattern: " + (b ? "the four-marker board" : "the config.yaml lattice") + " (feature list "
+                + (featureXml == null ? "not readable" : AkSteps.KEY_ADAPTIVE_AK + "=" + adaptive + ", "
+                + AkSteps.KEY_AK4_IMAGE + "=" + type) + ")");
+        return new ControllerAkHost(b);
+    }
 
     @Override public boolean ack(int type) {
         long t0 = SystemClock.elapsedRealtime();
@@ -26,5 +48,5 @@ public final class ControllerAkHost implements AkHost {
 
     @Override public boolean standby() { return StandbyController.isActive(); }
 
-    @Override public boolean boards() { return false; }
+    @Override public boolean boards() { return boards; }
 }

@@ -169,8 +169,7 @@ public final class Play6MenuGatesTest {
             case SOUND_OUTPUT: return Play6MenuGates.outputKind(token) != null;
             case PROJECTION_MODE: return "auto".equals(token) || Play6MenuGates.putModeFor(token, 0) >= 0;
             case EYE: return "on".equals(token) || "off".equals(token);
-            // the shared settings rows (SettingsRows over Play6SettingsDevice, check_wiring.py): one HDMI input
-            case POWER_BOOT_SOURCE: return Arrays.asList(GeneralChoices.BOOT_ONE_HDMI).contains(token);
+            // the shared settings rows (SettingsRows over Play6SettingsDevice, check_wiring.py)
             case VOICE_LANGUAGE: return Arrays.asList(GeneralChoices.VOICE).contains(token);
             default: return false;
         }

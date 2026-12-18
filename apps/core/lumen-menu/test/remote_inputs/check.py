@@ -29,7 +29,7 @@ body = mr[start:mr.find("\n    }\n", start)] if start >= 0 else ""
 check("MenuRemote.inputs: home first", "out.add(HOME);" in body)
 check("MenuRemote.inputs: every port of the TV input list as hdmiN (SourceKey.ports)",
       "for (int p : SourceKey.ports(app)) out.add(HDMI + p);" in body)
-check("MenuRemote.inputs: not the power-on source options", "POWER_BOOT_SOURCE" not in body)
+check("MenuRemote.inputs: not the power-on source options", "HdmiPorts.BOOT_SOURCE" not in body)
 check("MenuRemote.input(id): an hdmiN id opens port N through SourceKey.openPort",
       "Integer.parseInt(input.substring(HDMI.length()))" in mr and "SourceKey.openPort(app, port, WHY)" in mr)
 key = read("apps", "core", "lumen-source", "src", "org", "lumen", "source", "SourceKey.java")

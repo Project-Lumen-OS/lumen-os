@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The check details on screen in plain words (2026-11-13): one line per check of the engine (CheckText.key).
+  The engine's technical lines stay in the report saved for help, never on screen. test/strings_check.py checks
+  every locale.
+-->
+<resources>
+    <string name="det_model">Projector model: supported</string>
+    <string name="det_revision">XGIMI firmware version: supported</string>
+    <string name="det_revision_info">XGIMI firmware version: check only for now</string>
+    <string name="det_firmware">XGIMI firmware: made for this projector</string>
+    <string name="det_firmware_warn">XGIMI firmware: could not be fully checked</string>
+    <string name="det_dsu">Lumen OS is running as Lumen OS Live</string>
+    <string name="det_dsu_warn">Lumen OS is not running as Lumen OS Live. Only the check runs.</string>
+    <string name="det_image">This Lumen OS is made for this projector</string>
+    <string name="det_orange">The projector accepts Lumen OS</string>
+    <string name="det_ab">There is a free place for Lumen OS next to the XGIMI system</string>
+    <string name="det_misc">The XGIMI system started properly last time</string>
+    <string name="det_ota">No XGIMI update is waiting</string>
+    <string name="det_ota_warn">Could not tell if an XGIMI update is waiting</string>
+    <string name="det_ota_replaced">An unfinished XGIMI update is waiting. Installing replaces it.</string>
+    <string name="det_leftover">No leftovers of an old XGIMI update</string>
+    <string name="det_leftover_info">Leftovers of an old XGIMI update are cleared during the install</string>
+    <string name="det_source">Lumen OS can be read and checked</string>
+    <string name="det_super">Room on the projector: enough. Your XGIMI system stays in its place.</string>
+    <string name="det_slots">The projector\'s own firmware: ready to copy</string>
+    <string name="det_slotset">The second copy of the XGIMI firmware: an older version, Lumen OS can start from it</string>
+    <string name="det_vbmeta">Start settings for Lumen OS: ready</string>
+    <string name="det_blobs">Sound and video files from the XGIMI system: ready to copy</string>
+    <string name="det_hal">The projector answers the way Lumen OS needs</string>
+    <string name="det_gsi">Lumen OS Live answers</string>
+    <string name="det_gsi_warn">Lumen OS Live did not answer. Installing removes it anyway.</string>
+    <string name="det_eye">Eye protection: on</string>
+    <string name="det_google_yes">Google services: yes</string>
+    <string name="det_google_inside">Google services: already inside this Lumen OS</string>
+    <string name="det_google_no">Google services: no</string>
+    <string name="det_power">Keep the projector plugged in until Lumen OS has started</string>
+    <string name="det_stick">Keep the XGIMI recovery USB stick for this model nearby</string>
+    <string name="det_erase">Everything on the projector is erased at the next start</string>
+    <string name="det_other">Other checks: done</string>
+    <string name="det_other_warn">One check gave an unclear answer. It does not stop the install.</string>
+    <string name="det_saved">A full report for help is saved on the projector.</string>
+    <string name="det_stopped_at">It stopped at: %1$s</string>
+    <string name="det_help_code">Help code: %1$s</string>
+</resources>

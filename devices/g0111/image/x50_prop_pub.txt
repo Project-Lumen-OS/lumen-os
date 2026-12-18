@@ -16,11 +16,11 @@ ro.build.display.id=Lumen OS x50-@V@ (AP2A.240905.003, @BID@)
 # t12 (t11 review P0.1b): every test build has its own identity. Android re-runs the default permission grants and
 # rescans packages only when the build fingerprint differs from the one stored in /data (a reused DSU /data with the
 # previous tN's fingerprint never granted the new package). ro.build.fingerprint is derived by init from these.
-ro.build.version.incremental=eng.root.20261208.165621.x50.@V@.@BID@
+ro.build.version.incremental=eng.root.20261217.124938.x50.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261208.165621.x50.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261208.165621.x50.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261217.124938.x50.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.x50.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -31,7 +31,7 @@ ro.product.product.model=XGIMI X50 Ultra
 +bluetooth.device.default_name=XGIMI X50 Ultra
 # the release name the shared updater compares by its O1 code (ro.lumen.version_code below); Setup shows ro.lumen.version
 +ro.lumen.version=@V@
-# updates (owner 2026-11-14): update_engine copies these static partitions from the running slot into the other one
+# updates (2026-11-14): update_engine copies these static partitions from the running slot into the other one
 # (the XGIMI set of apps/core/lumen-fwcopy without its last copy = devices/g0111/ota.conf ab_ota_partitions, never vbmeta); the
 # Z9X manifest and device id gone, no Z9X build id or version code
 +ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system
@@ -49,11 +49,11 @@ ro.product.product.model=XGIMI X50 Ultra
 +ro.lumen.model=G0111
 +ro.lumen.models=G0111
 +ro.lumen.family=horse_popular
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-d4580686d956
-# install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The owner switch for a real X50 write,
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
+# install from a DSU try (apps/LumenDsuInstall, t8): on; 0 is the kill switch. The maintainer switch for a real X50 write,
 # ro.lumen.dsu_install.stock_write, is never set by the image (verify_tree_x50.py refuses it)
 +ro.lumen.dsu_install=1
-# updates (owner 2026-11-14, rules.md 2.34): the shared updater org.lumen.updater (apps/core/lumen-updater) reads these.
+# updates (2026-11-14, rules.md 2.34): the shared updater org.lumen.updater (apps/core/lumen-updater) reads these.
 # The O1 version code of this release, the neutral boot gate on, the wire id (the manifest's device and the payload's
 # pre-device), the beta channel of the updater's pair on the tag x50 (update-x50-test.json; never the installer's
 # update-x50-beta.json, never releases/latest)

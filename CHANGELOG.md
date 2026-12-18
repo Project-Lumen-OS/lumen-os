@@ -8,7 +8,7 @@
 - XGIMI Z9X: в разделе «Откат на сток» добавлены официальные файлы V6.15.62 (`.bin` для флешки и полный
   пакет обновления): проектор, который пришёл с V6.15.62, возвращается на V6.15.62, остальные на V6.15.19.
 - Инструкция по установке разделена: у Z9X и у Play 6 теперь свои страницы,
-  [для Z9X](docs/install/z9x/ru.md) и [для Play 6](docs/install/play6/ru.md). Обе начинаются с трёх
+  [для Z9X](docs/install/hidl/ru.md) и [для Play 6](docs/install/computer-install/ru.md). Обе начинаются с трёх
   вариантов установки. Старые ссылки ведут на страницу со ссылками на обе инструкции.
 - Lumen OS и сервисы Google одной командой, на обоих проекторах: `--gapps-zip ФАЙЛ` (на Windows
   `-GappsZip ФАЙЛ`) ставит систему и сервисы Google из вашего файла MindTheGapps за один запуск, а данные
@@ -17,7 +17,7 @@
 ## XGIMI Play 6, 1.0.10, ноябрь 2026
 
 Ставится с компьютера: [релиз](https://github.com/Project-Lumen-OS/lumen-os/releases/tag/play6-1.0.10) и
-[инструкция](docs/install/play6/ru.md). С Lumen OS 1.0.7 или бета-версии `--keep-data flash` сохраняет данные.
+[инструкция](docs/install/computer-install/ru.md). С Lumen OS 1.0.7 или бета-версии `--keep-data flash` сохраняет данные.
 
 - Новое быстрое меню на шестерёнке, то же, что на Z9X: изображение, звук, фокус и трапеция, проекция, защита
   глаз, входы и настройки в одном месте. В нём только то, что есть на Play 6.
@@ -243,7 +243,7 @@ HDMI:
   прочитать целиком.
 - Chromecast built-in убран: Google не выдаёт ключи устройства для несертифицированных проекторов, поэтому
   проектор появлялся в списке, но не подключался. Что использовать вместо него: раздел
-  [«Chromecast»](docs/install/z9x/ru.md#chromecast).
+  [«Chromecast»](docs/install/hidl/ru.md#chromecast).
 
 ## 1.0.4, октябрь 2026
 
@@ -284,7 +284,7 @@ HDMI:
 ## XGIMI Play 6, бета 1, октябрь 2026
 
 Первая бета Lumen OS для XGIMI Play 6 (G0058) с прошивкой XGIMI V1.7.116. Релиз с тегом `play6-beta1`
-помечен как Pre-release, инструкция в разделе [«XGIMI Play 6»](docs/install/play6/ru.md). Это бета: ставьте,
+помечен как Pre-release, инструкция в разделе [«XGIMI Play 6»](docs/install/computer-install/ru.md). Это бета: ставьте,
 если готовы тестировать и писать о проблемах.
 
 - Установка с компьютера по Wi-Fi. Кабель USB A–A нужен только для записи системы. Установка стирает все
@@ -382,7 +382,7 @@ Newest first. Versions 1.0.x are for the XGIMI Z9X; the XGIMI Play 6 has its own
 - XGIMI Z9X: "Back to stock" now lists the official V6.15.62 files (the `.bin` for the stick and the full
   update package): a projector that came with V6.15.62 goes back to V6.15.62, the others to V6.15.19.
 - The install guide is split: the Z9X and the Play 6 each have their own page,
-  [for the Z9X](docs/install/z9x/en.md) and [for the Play 6](docs/install/play6/en.md). Both start with the
+  [for the Z9X](docs/install/hidl/en.md) and [for the Play 6](docs/install/computer-install/en.md). Both start with the
   three ways to install. Old links lead to a page that links both guides.
 - Lumen OS and Google services in one command, on both projectors: `--gapps-zip FILE` (on Windows
   `-GappsZip FILE`) installs the system and Google services from your own MindTheGapps download in one run,
@@ -391,7 +391,7 @@ Newest first. Versions 1.0.x are for the XGIMI Z9X; the XGIMI Play 6 has its own
 ## XGIMI Play 6, 1.0.10, November 2026
 
 Installed with a computer: [release](https://github.com/Project-Lumen-OS/lumen-os/releases/tag/play6-1.0.10) and
-[guide](docs/install/play6/en.md). From Lumen OS 1.0.7 or a beta, `--keep-data flash` keeps your data.
+[guide](docs/install/computer-install/en.md). From Lumen OS 1.0.7 or a beta, `--keep-data flash` keeps your data.
 
 - New quick menu on the gear key, the same as on the Z9X: picture, sound, focus and keystone, projection, eye
   protection, inputs and settings in one place. It shows only what the Play 6 has.
@@ -613,7 +613,7 @@ The update comes over Wi-Fi: Settings > Device Preferences > About > Lumen OS up
   Wi-Fi.
 - Long names in the projector settings and the quick panel scroll while focused, so they can be read in full.
 - Chromecast built-in is gone: Google gives no device keys to uncertified projectors, so the projector showed up
-  in the list but never connected. What to use instead: [Chromecast](docs/install/z9x/en.md#chromecast).
+  in the list but never connected. What to use instead: [Chromecast](docs/install/hidl/en.md#chromecast).
 
 ## 1.0.4, October 2026
 
@@ -654,7 +654,7 @@ Fixes:
 ## XGIMI Play 6, beta 1, October 2026
 
 The first beta of Lumen OS for the XGIMI Play 6 (G0058) on XGIMI firmware V1.7.116. The release has the tag
-`play6-beta1` and is marked Pre-release; the guide is the [XGIMI Play 6](docs/install/play6/en.md) part of the
+`play6-beta1` and is marked Pre-release; the guide is the [XGIMI Play 6](docs/install/computer-install/en.md) part of the
 install guide. This is a beta: install it if you are ready to test and report back.
 
 - Installs from a computer over Wi-Fi. The USB A-to-A cable is needed only to write the system. The install
@@ -709,7 +709,7 @@ Fixes for 1.0.1. On 1.0.1 the update comes over Wi-Fi: Settings > Device Prefere
 
 ## 1.0.1, October 2026
 
-The first release of the edition without Google that any Z9X owner can install: the system image and
+The first release of the edition without Google that any Z9X user can install: the system image and
 the installer for a computer.
 
 - Edition without Google: the image has no Google apps. The installer takes the codec and audio files

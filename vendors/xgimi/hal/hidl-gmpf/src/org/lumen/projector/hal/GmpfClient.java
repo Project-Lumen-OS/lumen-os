@@ -9,7 +9,7 @@ import android.os.RemoteException;
 /**
  * GmpfClient of the Z9X: the shared IGmpf client (GmpfBase) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf/default   (vendor service "gmpfHw", domain hal_gmpf_xgimi)
- * with the codes of devices/horse_popular/hal/codes.tsv (Z9xCodes) and the Z9X calls of its own: the keystone point
+ * with the codes of devices/horse_popular/hal/codes.tsv (OpCodes) and the Z9X calls of its own: the keystone point
  * structs, the stock keystone reset with correctKeystone(50), newAutoKst, the HDMI and output timing structs.
  * IGmpf2 is a separate interface with its own codes: see Gmpf2Client.
  *
@@ -37,7 +37,7 @@ public final class GmpfClient extends GmpfBase<Integer> {
     }
 
     private GmpfClient(HidlWire hidl, FocusEventSink sink) {
-        super(hidl, Z9xCodes.GMPF, Z9xRules.RULES);
+        super(hidl, OpCodes.GMPF, Z9xRules.RULES);
         this.hidl = hidl;
         HidlFocusCallback.attach(sink);
     }
@@ -48,7 +48,7 @@ public final class GmpfClient extends GmpfBase<Integer> {
     }
 
     // ------------------------------------------------------------------ keystone
-    /** 272 newAutoKst(9 / 10 / 11). May block: keystone thread only. */
+    /** 272 newAutoKst(9 / 10 / 11 / 12). May block: keystone thread only. */
     public byte newAutoKst(AutoKstMode m) throws RemoteException {
         return wire.i32RetI8(HalCodes.GMPF_NEW_AUTO_KST, m.wire);
     }

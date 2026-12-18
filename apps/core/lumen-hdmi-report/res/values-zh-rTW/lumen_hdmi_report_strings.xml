@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">傳送 EDID 和 CEC 記錄以供分析</string>
+    <string name="lumen_hdmi_report_intro">在你按下「傳送以供分析」之前，不會有任何內容離開投影機。以下是將要傳送的全部內容，與實際傳送的完全一致。</string>
+    <string name="lumen_hdmi_report_model">型號：%1$s</string>
+    <string name="lumen_hdmi_report_lumen">Lumen OS 版本：%1$s</string>
+    <string name="lumen_hdmi_report_stock">投影機韌體：%1$s</string>
+    <string name="lumen_hdmi_report_unit">裝置識別：%1$s（序號單向雜湊的 4 個字元，絕不傳送序號本身）</string>
+    <string name="lumen_hdmi_report_unknown">未知</string>
+    <string name="lumen_hdmi_report_edid">HDMI %1$d 的 EDID（%2$s，%3$d 位元組），即此輸入告訴訊號源的內容：</string>
+    <string name="lumen_hdmi_report_no_edid">EDID：此 Lumen 版本不向模組提供輸入的 EDID。</string>
+    <string name="lumen_hdmi_report_skipped">不傳送：%1$d 個不是完整 EDID 的檔案。</string>
+    <string name="lumen_hdmi_report_devices">HDMI-CEC 上的裝置：%1$d</string>
+    <string name="lumen_hdmi_report_cec">最近 10 分鐘的 CEC 訊息：%1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">投影機保存的 CEC 訊息（此 Lumen 版本不提供時間）：%1$d</string>
+    <string name="lumen_hdmi_report_no_cec">CEC 記錄：此投影機不向模組提供 CEC 歷史。</string>
+    <string name="lumen_hdmi_report_note">你的描述：%1$s</string>
+    <string name="lumen_hdmi_report_note_hint">出了什麼問題？選填，依你寫的原樣傳送</string>
+    <string name="lumen_hdmi_report_never">絕不傳送：序號、網路位址、帳戶、其他記錄。</string>
+    <string name="lumen_hdmi_report_send">傳送以供分析</string>
+    <string name="lumen_hdmi_report_sending">正在傳送以供分析…</string>
+    <string name="lumen_hdmi_report_no_contact">無法使用：已開啟「不連線 Lumen 伺服器」。若要傳送，請在設定中將其關閉。</string>
+    <string name="lumen_hdmi_report_nothing">沒有可傳送的內容：此投影機既不向模組提供 EDID，也不提供 CEC 歷史。</string>
+    <string name="lumen_hdmi_report_sent">已傳送。報告代碼：%1$s</string>
+    <string name="lumen_hdmi_report_status">在 Telegram 中查看狀態：掃描 QR 碼。連結中含有金鑰，因此只有你能看到此報告的狀態。請勿分享。</string>
+    <string name="lumen_hdmi_report_failed">未傳送（%1$s）。請稍後再試。</string>
+    <string name="lumen_hdmi_report_gone">此預覽已過期。請重新開啟。</string>
+</resources>

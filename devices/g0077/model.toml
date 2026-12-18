@@ -14,6 +14,10 @@ name = { fact = 'name' }
 models = 'G0077'
 app_prefix = 'Rs20ProMaster'
 installer_id = 'rs20promaster'
+# install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
+# (nogms stable, test beta) and the installer's beta file on the fixed channel tag of the MT9681 models
+ota_wire_id = 'rs20promaster'
+channel = 'rs20promaster-nogms rs20promaster-test rs20promaster-beta'
 
 [build]
 # Lumen OS build descriptor: XGIMI RS 20 Pro Master (G0077). Data only, read by tools/build/build.py; the RS 20 recipe
@@ -28,14 +32,50 @@ model = 'G0077'
 'var.FW' = 'v1652'
 'var.STOCK_MODEL_SHA' = '96cd948193b5e08e7cca19ccc92d2b1a4f9bb199c556ff78c6c3d1b66691ac73'
 'var.PCERT' = '921ac19965a0e3879b890a7f16deb653e2ac7fe27b7f8bcecad6a4547f4928e2'
+# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
+'ota_channel.pub' = 'rs20promaster-test'
+'var.OTADEV' = 'rs20promaster'
 
 [catalog]
-# Lumen Installer catalog data of the RS 20 Pro Master (G0077), tools/devices/installer_catalog.py: trial only
-# (vendors/xgimi/lines/rs20/stock.tsv scope), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
+# Lumen Installer catalog data of the RS 20 Pro Master (G0077), tools/devices/installer_catalog.py: install
+# for good and updates (vendors/xgimi/lines/rs20/stock.tsv scope, 2026-12-16; the releases before carry the trial
+# image as system_dsu.img, images_before), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
 # (devices/g0077/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.52/stock.tsv folder).
 tag = { fact = 'slug', suffix = '-{version}' }
-image = 'system_dsu.img'
-certs = 'devices/g0077/certs/ota.x509.pem devices/g0077/certs/ota_next.x509.pem'
+image = 'lumen-os-rs20promaster-{version}-nogms-system.img'
+# the releases before the updater (Lumen OS Live only) carry the trial image under this name
+images_before = 'system_dsu.img'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20promaster-beta.json'
+# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20promaster-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR07A.bin'
 restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR07A.bin'
 restore_stock = 'G0077:v1.6.52>v1.6.52'
+
+[installer]
+# Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
+# profile is the codename (apps/live-installer Profile, Revisions)
+status = 'supported'
+profile = 'g0077'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20promaster-beta.json'
+beta_channel = 'rs20promaster-beta'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/rs20promaster-{version}/'
+beta_image = 'lumen-os-rs20promaster-{version}-nogms-system.img'
+certs = 'devices/g0077/certs/ota.x509.pem devices/g0077/certs/ota_next.x509.pem'
+
+[ota]
+# the OTA data of the model (release/ota/ota_conf.py): the stock layout of its line (super group group_oem
+# 4613734400, Virtual A/B with lz4 compression: the official FULL OTAs and Lumen Installer reports), its RSA-4096
+# OTA key, the public-image rules of its line, the channel files on the fixed channel tag, the XGIMI set of
+# vendors/xgimi/modules/lumen-fwcopy (xgimiconfig copied last by the updater)
+wire_id = 'rs20promaster'
+super_group = 'group_oem=4613734400'
+vabc = 'yes'
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+manifest_tag = 'x50'
+package_tag = 'rs20promaster-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+last_copy = 'xgimiconfig'
+stage_channel = 'rs20promaster-test'

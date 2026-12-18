@@ -8,7 +8,7 @@
 
 Writes DIR/update-play6.json and DIR/update-play6.json.sig: RSA PKCS#1 v1.5 SHA-256 over the exact JSON bytes
 with ~/.lumen-keys/play6/ota/ota.pk8 (the key whose certificate is in the image's otacerts.zip and in the
-patched recovery). The updater Play6Updater (Checker, Trust) verifies the signature first, then UpdateManifest reads
+patched recovery). The updater LumenUpdater (Checker, Trust) verifies the signature first, then UpdateManifest reads
 it: schema 1, device play6, channel play6, one full package (url, size, sha256). The package itself must be
 signed by sign_ota.py with the same key (checked here). Release layout: a fixed GitHub release tag (default
 "play6", never "latest") whose assets are this manifest, its .sig and the package.

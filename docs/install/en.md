@@ -8,34 +8,35 @@ every step, Google services, updates, what to do if something goes wrong and the
 <!-- models:install:begin -->
 | Projector | Model code | What you can do | Guide |
 |---|---|---|---|
-| XGIMI Z9X | G0082 | Lumen OS Live, Install Lumen OS permanently | [guide](z9x/en.md) |
-| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Install Lumen OS permanently | [guide](hb/en.md) |
-| XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Install Lumen OS permanently | [guide](hb/en.md) |
-| XGIMI TITAN Noir | H0061 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](x50/en.md) |
-| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](x50/en.md) |
-| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](x50/en.md) |
-| XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](x50/en.md) |
-| XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](x50max/en.md) |
-| XGIMI Play 6 | G0058 | Install with a computer | [guide](play6/en.md) |
-| XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI MIRA 4K | G0109 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI MIRA 4K Pro | G0110 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS 20 | G0087 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Plus | G0063 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Plus Highlight | G0079 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Plus New | G0086 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Pro | G0088 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Pro Master | G0077 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Pro Max Highlight | G0089 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Ultra | G0067 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS 20 Ultra Master | G0078 | Lumen OS Live only, beta | [guide](z9x/en.md) |
-| XGIMI RS30 Pro | G0125 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS30 Pro Flagship | G0171 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS30 Pro Max | G0124 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS30 Ultra | G0114 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS30 Ultra Highlight | G0170 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS30 Ultra Max | G0115 | Lumen OS Live only, beta | [guide](x50/en.md) |
-| XGIMI RS30 Ultra Max Flagship | G0155 | Lumen OS Live only, beta | [guide](x50/en.md) |
+| XGIMI Z9X | G0082 | Lumen OS Live, Install Lumen OS permanently | [guide](hidl/en.md) |
+| XGIMI Z9X Flagship | G0118 | Lumen OS Live, Install Lumen OS permanently | [guide](aidl/en.md) |
+| XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Install Lumen OS permanently | [guide](aidl/en.md) |
+| XGIMI TITAN Noir | H0061 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI Play 6 | G0058 | Install with a computer | [guide](computer-install/en.md) |
+| XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI MIRA 4K | G0109 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI MIRA 4K Pro | G0110 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS 20 | G0087 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Plus | G0063 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Plus Highlight | G0079 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Plus New | G0086 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Pro | G0088 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Pro Master | G0077 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Pro Max Highlight | G0089 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Ultra | G0067 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS 20 Ultra Master | G0078 | Lumen OS Live only, beta | [guide](hidl/en.md) |
+| XGIMI RS30 Pro | G0125 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Pro Flagship | G0171 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Pro Max | G0124 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra | G0114 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra Flagship | G0169 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra Highlight | G0170 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra Max | G0115 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
+| XGIMI RS30 Ultra Max Flagship | G0155 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
 <!-- models:end -->
 
 Lumen OS Live shows the model code and the XGIMI firmware of your projector at the top of its screen, and on the
@@ -57,7 +58,7 @@ erases everything on the projector once. The steps are on your projector's page.
 
 ## Play 6
 
-Only the Play 6 installs with a computer, see the [Play 6 page](play6/en.md). Every other projector
+Only the Play 6 installs with a computer, see the [Play 6 page](computer-install/en.md). Every other projector
 installs only from the projector itself, as above.
 
 <a name="new-model"></a>
@@ -82,7 +83,7 @@ When we need the whole firmware of your projector, we tell you how to copy it.
 ## Google services
 
 Lumen OS comes without Google. When you install from the projector, choose **Yes** at Google services. On the
-Play 6 the installer adds them from your own download, see [Google services](play6/en.md#play6-google).
+Play 6 the installer adds them from your own download, see [Google services](computer-install/en.md#google).
 Chromecast built-in does not work, with or without Google: Google gives it only to the models it has
 certified. AirPlay and DLNA work.
 
@@ -91,7 +92,7 @@ certified. AirPlay and DLNA work.
 ## Updates
 
 Lumen OS updates itself over the internet: Settings > Device Preferences > About > Lumen OS update. Your apps,
-settings and files stay. The Play 6 does not update over Wi-Fi yet, see [Updates](play6/en.md#updates) on its
+settings and files stay. The Play 6 does not update over Wi-Fi yet, see [Updates](computer-install/en.md#updates) on its
 page.
 
 <a name="problems"></a><a name="rescue"></a><a name="vbmeta"></a>
@@ -99,8 +100,8 @@ page.
 ## Something went wrong
 
 - In Lumen OS Live, restart the projector. It goes back to the XGIMI system.
-- What to do in each case is on your projector's page: [Z9X](z9x/en.md#problems),
-  [Z9X HB](hb/en.md#problems), [X50, RS30 and TITAN](x50/en.md#problems), [Play 6](play6/en.md#play6-problems).
+- What to do in each case is on your projector's page: [Z9X](hidl/en.md#problems),
+  [Z9X HB](aidl/en.md#problems), [X50, RS30 and TITAN](mt9681-aidl/en.md#problems), [Play 6](computer-install/en.md#problems).
 - Ask in the Telegram channel [@projector_lumenos](https://t.me/projector_lumenos) or in
   [GitHub issues](https://github.com/Project-Lumen-OS/lumen-os/issues). Say your model, the XGIMI firmware,
   the Lumen OS version and what you did. Lumen OS Live shows the details for us under About, Details for help.
@@ -113,8 +114,8 @@ page.
 - After an install, the XGIMI recovery USB stick with the official XGIMI file for your model brings the XGIMI
   system back. It erases everything on the projector. Lumen OS shows the file name for the stick in
   Settings > Device Preferences > About > Back to the XGIMI system.
-- The files and the steps: [Z9X](z9x/en.md#stock), [Z9X HB](hb/en.md#stock),
-  [X50 Ultra and X50 Ultra Max](x50/en.md#stock), [Play 6](play6/en.md#play6-stock).
+- The files and the steps: [Z9X](hidl/en.md#stock), [Z9X HB](aidl/en.md#stock),
+  [X50 Ultra and X50 Ultra Max](mt9681-aidl/en.md#stock), [Play 6](computer-install/en.md#stock).
 
 Lumen OS is an independent project. XGIMI, Google and LineageOS have nothing to do with it. You install it at
 your own risk.

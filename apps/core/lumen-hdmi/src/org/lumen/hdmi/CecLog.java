@@ -20,8 +20,14 @@ public final class CecLog {
         /** 5 V event: the port and whether a device is plugged in now. */
         public final int port;
         public final boolean connected;
+        /** The line's {@code time=} as the framework prints it ("2026-11-26 11:32:34", local time), "" without one. */
+        public final String time;
 
         Entry(char dir, int initiator, int destination, int opcode, int[] params, int port, boolean connected) {
+            this(dir, initiator, destination, opcode, params, port, connected, "");
+        }
+
+        Entry(char dir, int initiator, int destination, int opcode, int[] params, int port, boolean connected, String time) {
             this.dir = dir;
             this.initiator = initiator;
             this.destination = destination;
@@ -29,6 +35,20 @@ public final class CecLog {
             this.params = params;
             this.port = port;
             this.connected = connected;
+            this.time = time == null ? "" : time;
+        }
+
+        /** {@link #time} in epoch milliseconds in the time zone {@code zone} (the projector's own), -1 without one. */
+        public long millis(java.util.TimeZone zone) {
+            if (!time.matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}")) return -1;
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
+            f.setLenient(false);
+            f.setTimeZone(zone);
+            try {
+                return f.parse(time).getTime();
+            } catch (java.text.ParseException e) {
+                return -1;
+            }
         }
     }
 
@@ -47,13 +67,14 @@ public final class CecLog {
         String l = line.trim();
         if (l.length() < 4 || l.charAt(0) != '[' || l.charAt(2) != ']' || !l.startsWith(" time=", 3)) return null;
         char dir = l.charAt(1);
+        String time = l.length() >= 28 ? l.substring(9, 28) : "";      // "time=" + yyyy-MM-dd HH:mm:ss
         if (dir == 'H') {
             int p = l.indexOf("hotplug port=");
             int c = l.indexOf(" connected=");
             if (p < 0 || c < p) return null;
             try {
                 int port = Integer.parseInt(l.substring(p + 13, c));
-                return new Entry(dir, -1, -1, -1, new int[0], port, l.startsWith("true", c + 11));
+                return new Entry(dir, -1, -1, -1, new int[0], port, l.startsWith("true", c + 11), time);
             } catch (NumberFormatException e) {
                 return null;
             }
@@ -74,7 +95,7 @@ public final class CecLog {
         }
         int[] params = new int[Math.max(0, v.length - 2)];
         System.arraycopy(v, Math.min(2, v.length), params, 0, params.length);
-        return new Entry(dir, v[0] >> 4, v[0] & 0xF, v.length > 1 ? v[1] : -1, params, -1, false);
+        return new Entry(dir, v[0] >> 4, v[0] & 0xF, v.length > 1 ? v[1] : -1, params, -1, false, time);
     }
 
     /** A new viewing: the next read is the baseline again. */

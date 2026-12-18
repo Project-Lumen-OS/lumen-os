@@ -3,7 +3,7 @@
 # Lumen Core watchdog (platform/image; install as /system/etc/lumen/lumen_core_watch.sh 0755, started by
 # /system/etc/init/lumen_core_watch.rc; host test platform/image/test/core_watch_test.sh, mutants core_watch_mutate.sh).
 #
-# Owner 2026-12-13: Lumen Core updates through the Lumen Store with an automatic rollback. The Store stages a Core
+# Since 2026-12-13: Lumen Core updates through the Lumen Store with an automatic rollback. The Store stages a Core
 # update (a persistent system app: Android takes it only as a staged install, applied at the next restart). After every
 # boot this root oneshot watches the Core of the image when the running copy is an update (its code under /data):
 #   - Core reports healthy: LumenCore.start sets sys.lumen.core.health to "PACKAGE VERSION_CODE" when its start went

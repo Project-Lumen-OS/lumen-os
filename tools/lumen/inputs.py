@@ -123,10 +123,70 @@ def check_nogms(path, static_list):
 
 
 # ------------------------------------------------------------------------------- the public image (blobs)
+# The one write of lumen_gapps_addon.sh on a block device (its header, step 3, sbfix): the 20 bytes at 1088 of its own
+# add-on partition (erofs volume_name and feature_incompat), from the exact head the install from Lumen OS Live wrote
+# between the rename of the volume name and the fix (GSB_OLD: lumen_gapps_addo + 0x6e) to the fixed writer's bytes
+# (GSB_NEW: lumen_gapps, feature_incompat 0), once (the marker FIX first), read back. These lines are the only ones
+# allowed to set the device read-write and to write it; check_gapps refuses every other.
+GAPPS_REPAIR_WRITE = ("printf 'lumen_gapps\\000\\000\\000\\000\\000\\000\\000\\000\\000' | "
+                      "dd of=\"$hd\" bs=1 seek=1088 count=20 conv=notrunc,fsync 2>/dev/null")
+GAPPS_REPAIR_RW = 'blockdev --setrw "$dev" 2>/dev/null || { REP="repair:refused read-only"; say "$REP"; return 1; }'
+GAPPS_REPAIR_HD = 'hd=$dev; if [ -n "$R" ] && [ -d "$dev" ]; then hd=$dev.head; fi'
+GAPPS_REPAIR_OLD = (b"lumen_gapps_addon" + b"\0" * 3).hex()     # the 17-byte name copied over feature_incompat
+GAPPS_REPAIR_NEW = (b"lumen_gapps" + b"\0" * 9).hex()            # what the fixed writer writes there
+# sbfix, in this order (a line starting with each)
+GAPPS_REPAIR_STEPS = ['[ "$MODE" = boot ] || return 1', "budget repair", 'why=$(sbwhy "$GSB_OLD")',
+                      'if [ -z "$why" ] && [ -e "$FIX" ]; then', '[ -z "$why" ] || {', GAPPS_REPAIR_RW,
+                      'echo "try $cur $bid" 2>/dev/null > "$FIX" || {', GAPPS_REPAIR_WRITE, "wr=$?",
+                      'blockdev --setro "$dev" 2>/dev/null', 'blockdev --flushbufs "$dev" 2>/dev/null',
+                      'if [ "$wr" = 0 ]; then why=$(sbwhy "$GSB_NEW"); else why=write; fi', 'if [ -n "$why" ]; then',
+                      'echo "fail $cur $bid $why" 2>/dev/null > "$FIX"', 'echo "done $cur $bid" 2>/dev/null > "$FIX"']
+GAPPS_REPAIR_CALL = 'mnt || { sbfix && mnt; } || fail bad:mount "$dev${REP:+ ($REP)}"'
+# every mv / cp / rm / ln / dd / tee of lumen_gapps_addon.sh: the log's move, the repair's two reads of its partition
+# head and its one write
+GAPPS_OPS = ['mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null', 'dd if="$hd" bs=1 skip="$1" count="$2" 2>/dev/null ',
+             'dd if="$hd" bs=1 skip=1060 count=4 2>/dev/null ', GAPPS_REPAIR_WRITE.split(" | ", 1)[1]]
+
+
+def check_gapps_repair(c, t):
+    """lumen_gapps_addon.sh: its one repair write is exactly that (GAPPS_REPAIR_*); returns its two lines (stripped)."""
+    s = [re.sub(r"\s+#.*$", "", l).strip() for l in c]
+    if [l for l in s if "of=" in l] != [GAPPS_REPAIR_WRITE] or [l for l in s if "setrw" in l] != [GAPPS_REPAIR_RW]:
+        err("lumen_gapps_addon.sh: the only block-device write is the repair's 20 bytes at 1088 (%s), the only "
+            "read-write switch the repair's (%s)" % (GAPPS_REPAIR_WRITE, GAPPS_REPAIR_RW))
+    if [l for l in s if l.startswith("hd=")] != [GAPPS_REPAIR_HD]:
+        err("lumen_gapps_addon.sh: the repair writes only its own partition (%s)" % GAPPS_REPAIR_HD)
+    for k, v in (("GSB_OLD", GAPPS_REPAIR_OLD), ("GSB_NEW", GAPPS_REPAIR_NEW)):
+        if re.findall(r"(?m)^%s=(\S*)" % k, t) != [v]:
+            err("lumen_gapps_addon.sh: %s must be %s" % (k, v))
+    if "FIX=$R/metadata/lumen_gapps_addon/repair" not in t.split("\n"):
+        err("lumen_gapps_addon.sh: the repair's marker FIX stays in /metadata/lumen_gapps_addon")
+    if [l for l in s if re.search(r"(^|[^a-z_])sbfix([^a-z_(]|$)", l)] != [GAPPS_REPAIR_CALL]:
+        err("lumen_gapps_addon.sh: the repair runs only when every mount failed (%s)" % GAPPS_REPAIR_CALL)
+    body = []
+    if "sbfix() {" in s:
+        for l in s[s.index("sbfix() {") + 1:]:
+            if l == "}":
+                break
+            body.append(l)
+    # each step on a later line than the one before it, the first one first
+    at, ok = -1, bool(body) and body[0].startswith(GAPPS_REPAIR_STEPS[0])
+    for p in GAPPS_REPAIR_STEPS:
+        if not ok:
+            break
+        at = next((i for i in range(at + 1, len(body)) if body[i].startswith(p)), -1)
+        ok = at >= 0
+    if not ok:
+        err("lumen_gapps_addon.sh: the repair (sbfix) must run only at boot, within the budget, on an exact match, with "
+            "no marker yet, read-write just around its one write, the marker before it, then read back")
+    return {GAPPS_REPAIR_WRITE, GAPPS_REPAIR_RW}
+
+
 def check_gapps(otaimg, root):
     """The boot side of the Google services add-on (release/ota/image, section 2b of its notes): lumen_gapps_addon.sh runs while
     init waits and in front of PackageManager, so it may only read its partition (read-only, bounded), overlay it
-    read-only, set its properties and write its one marker and its log; it never unpacks anything at boot."""
+    read-only, set its properties and write its marker, its log and its one repair (check_gapps_repair); it never
+    unpacks anything at boot."""
     f = {n: os.path.join(otaimg, n) for n in ("lumen_gapps_addon.sh", "lumen_gapps_addon.rc", "gapps_allow.txt", "lumen-gapps-addon-sysconfig.xml")}
     if not all(need(p) for p in f.values()):
         return
@@ -136,8 +196,10 @@ def check_gapps(otaimg, root):
     if nocomment(f["lumen_gapps_addon.rc"]) != "on post-fs-data\n exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh":
         err("lumen_gapps_addon.rc: expected only the post-fs-data exec of /system/etc/lumen/lumen_gapps_addon.sh")
     c = code(sh)
+    t = read(sh)
+    repair = check_gapps_repair(c, t)
     if any(re.search(r"of=|setrw|mke2fs|make_f2fs|unzip|tar |lpdump|sys\.powerctl|setprop persist\.|(^|[^a-z])reboot|/data/|rw,|,rw|remount", l)
-           for l in c):
+           for l in c if re.sub(r"\s+#.*$", "", l).strip() not in repair):
         err("lumen_gapps_addon.sh: block-device write / read-write mount / unpacking / lpdump / reboot / persist prop / /data (never allowed)")
     um = set()
     for l in c:
@@ -169,13 +231,13 @@ def check_gapps(otaimg, root):
         for m in re.finditer(r"[^2>]>>?[\s]*([^ &|;)>]+)", l):
             if "/dev/null" not in m.group(0):
                 w.add(m.group(1))
-    if w != {'"$LOG"', '"$OFF"'}:
-        err("lumen_gapps_addon.sh: it may write only its marker $OFF and its log $LOG (got: %s)" % " ".join(sorted(w)))
+    if w != {'"$LOG"', '"$OFF"', '"$FIX"'}:
+        err("lumen_gapps_addon.sh: it may write only its marker $OFF, its log $LOG and the repair's marker $FIX (got: %s)" % " ".join(sorted(w)))
     ops = [re.sub(r"^[^a-z]", "", m.group(0)) for l in c for m in re.finditer(r"(^|[^A-Za-z0-9_.-])(mv|cp|rm|ln|dd|tee) [^;&|)]*", l)]
     if "OFF=$R/metadata/lumen_gapps_addon/off" not in t.split("\n") or "LOG=$R/metadata/lumen_gapps_addon/log.txt" not in t.split("\n") \
-            or ops != ['mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null']:
-        err("lumen_gapps_addon.sh: OFF and LOG must stay in /metadata/lumen_gapps_addon, and the only mv / cp / rm / ln / dd / tee is the "
-            "log's move to log.old")
+            or sorted(ops) != sorted(GAPPS_OPS):
+        err("lumen_gapps_addon.sh: OFF and LOG must stay in /metadata/lumen_gapps_addon, and the only mv / cp / rm / ln / dd / tee are the "
+            "log's move to log.old, the repair's reads of its partition and its one write (got: %s)" % ops)
     ga = os.path.join(os.path.dirname(otaimg), "gapps_allow.py")
     if root:
         inst = os.path.join(root, "installer", "lib", "gapps_allow.txt")

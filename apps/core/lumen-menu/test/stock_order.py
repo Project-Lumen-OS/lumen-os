@@ -28,6 +28,7 @@ NODES = {
     "auto_keystone_ak3": (ROW, ["keystone.ak_now"]),
     "auto_keystone_ak3_diana": (ROW, ["keystone.ak_now"]),
     "auxiliary_curtain_alignment": (ELSEWHERE, "no Lumen row: the MIRA line's auxiliary curtain alignment (open)"),
+    "camera_curtain_alignment": (ELSEWHERE, "no Lumen row: the mengqinpro tree's curtain alignment by the camera (open)"),
     "flat_wall_adapt": (ELSEWHERE, "no Lumen row: the MIRA line's flat wall adaptation (open)"),
     "boot_autoKeystone_v5": (ROW, ["keystone.on_power"]),
     "displacement_autoKeystone_v5": (ROW, ["keystone.on_move"]),
@@ -39,6 +40,10 @@ NODES = {
     "zoom_and_move": (ROW, ["zoom"]),
     "zoom_and_optical_shift": (ROW, ["zoom"]),
     "zoom_and_displacement": (ROW, ["zoom.digital"]),
+    "optics_zoom_and_tilt_shift": (ROW, ["zoom"]),                  # the T10 tree: optical zoom and lens shift
+    "digital_zoom_and_displacement": (ROW, ["zoom.digital"]),
+    "auto_keystone_shift_curtain": (ELSEWHERE, "no Lumen row: the T10 line's curtain alignment by lens shift (open)"),
+    "keystone_pattern_jy": (ELSEWHERE, "no Lumen row: the T10 line's keystone test pattern (open)"),
     "move_only": (ROW, ["zoom.move"]),
     "picture_screen_rotation": (ROW, ["keystone.rotation"]),
     "lens_memory": (ROW, ["zoom.memory"]),                       # a stock sub page, one Lumen screen
@@ -57,6 +62,23 @@ NODES = {
     "wall_color_calibration": (ROW, ["keystone.wall_color"]),        # lumen-wallcolor, 2026-11-19
     "color_uniformity_adjustment": (ROW, ["keystone.color_uniformity"]),   # x50-1338-menu2 (firmware row)
     "setting_common_back": (ELSEWHERE, "the back key"),
+    # the Dangbei trees (mudanpro, optimusprime): each _db node names the stock action of the base tree node it stands for
+    # (res raw node definitions of the unit's own newsettings, devices/g0092 and devices/g0153 menu.json notes)
+    "projection_screen_subtitle": (HEADER, None),               # the section's own title, as small_title_keystone
+    "auto_focus": (ELSEWHERE, "the Focus section (the Dangbei trees list it on the page itself)"),
+    "manual_focus": (ELSEWHERE, "the Focus section (the Dangbei trees list it on the page itself)"),
+    "smart_auto_focus_db": (ELSEWHERE, "the Focus section (action focus.focus.settings.smart.auto.focus)"),
+    "auto_keystone_ak3_db": (ROW, ["keystone.ak_now"]),
+    "manual_keystone_db": (ROW, ["keystone.manual"]),
+    "keystone_non_inductive_real_time_db": (ROW, ["keystone.realtime"]),
+    "projection_area_self_adapt_db": (ROW, ["keystone.obstacle"]),
+    "curtain_projection_self_adapt_db": (ROW, ["keystone.curtain"]),
+    "correcting_setting_v5_db": (SUBPAGE, "auto_correction"),
+    "projection_settings_db": (ELSEWHERE, "no Lumen row yet: the Dangbei trees' projection settings start Dangbei's own screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna), whose vendor calls are not in a Lumen Installer report (open)"),
+    "optics_zoom_and_zoom": (ELSEWHERE, "no Lumen row yet: SystemUI's optics and digital zoom window (newsettings "
+                           "openOpticsZoomAndMove), its vendor calls are not in a Lumen Installer report (open)"),
+    "optics_move": (ELSEWHERE, "no Lumen row yet: SystemUI's lens shift window (openOpticsMove), not in a report (open)"),
+    "digital_move": (ELSEWHERE, "no Lumen row yet: SystemUI's digital move window (openDigitalMove), not in a report (open)"),
 }
 # inside a sub page shown in place: its back row, lines and small titles are not drawn (it is one group)
 IN_SUBPAGE_SKIP = {"setting_common_back", "setting_common_line", "picture_adjustment_enhancement_title"}

@@ -474,8 +474,10 @@ WAY_BACK = {
     "G0130": {"v6.16.24": ("v6.16.24", 2160464496), "v6.17.12": ("v6.17.12", 2178814576)},
     "G0148": {"v6.17.12": ("v6.17.12", 2178814576)},
     "G0058": {"v1.7.116": ("v1.7.116", 2051543712), "v1.8.127": ("v1.8.127", 2115834528)},
-    "G0111": {"v1.2.64": ("v1.2.64", 2693993312), "v1.2.54": ("v1.2.54", 2693731168), "v1.3.38": ("v1.3.38", 2867991104)},
-    "G0100": {"v1.2.54": ("v1.2.54", 2693731168), "v1.2.64": ("v1.2.64", 2693993312), "v1.3.38": ("v1.3.38", 2867991104)},
+    "G0111": {"v1.2.64": ("v1.2.64", 2693993312), "v1.2.54": ("v1.2.54", 2693731168), "v1.3.38": ("v1.3.38", 2867991104),
+              "v1.2.66": ("v1.2.66", 2694058848)},
+    "G0100": {"v1.2.54": ("v1.2.54", 2693731168), "v1.2.64": ("v1.2.64", 2693993312), "v1.3.38": ("v1.3.38", 2867991104),
+              "v1.2.66": ("v1.2.66", 2694058848)},
     "H0061": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
     "H0062": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
     "H0063": {"v1.2.99": ("v1.2.99", 2519405360), "v1.3.38": ("v1.3.38", 2734101008), "v1.3.44": ("v1.3.44", 2734101008)},
@@ -499,12 +501,13 @@ def restore_cases(c):
           "way back: every file on XGIMI's release server under the stick name")
     check(all("restore" in e for e in c["models"]),
           "way back: every model of the catalog has its official file (the RS30 Ultra Max Flagship since its v1.1.42 one)")
-    # the same files as the guides and the computer installer
-    docs = {m: (G / "docs/install" / g / "en.md").read_text(encoding="utf-8")
-            for m, g in (("G0082", "z9x"), ("G0130", "hb"), ("G0148", "hb"), ("G0058", "play6"))}
+    # Read the guides the computer installer links, not its profile IDs as directory names.
+    conf = (G / "installer/lib/devices.conf").read_text(encoding="utf-8")
+    guide_paths = dict(line.split(".GUIDE=", 1) for line in conf.splitlines() if not line.startswith("#") and ".GUIDE=" in line)
+    docs = {m: (G / "docs/install" / guide_paths[profile] / "en.md").read_text(encoding="utf-8")
+            for m, profile in (("G0082", "z9x"), ("G0130", "hb"), ("G0148", "hb"), ("G0058", "play6"))}
     check(all(f["url"] in docs[e["model"]] for e in c["models"] if e["model"] in docs for f in e["restore"]["files"]),
           "way back: every official address of the Z9X, HB and Play 6 is the one their guide links")
-    conf = (G / "installer/lib/devices.conf").read_text(encoding="utf-8")
     play6 = next(e for e in c["models"] if e["model"] == "G0058")["restore"]
     check("play6.RESTORE_BIN=" + play6["file"] in conf and all(
         "%s:%s" % (f["version"].upper(), f["url"]) in conf for f in play6["files"]),
@@ -1034,12 +1037,62 @@ def main():
     check(h48["refused"][0]["version"] == "v6.16.24" and "6.17.12" in h48["refused"][0]["message"]["en"] and h48["config_check"],
           "G0148 on 6.16.24 refused with its text")
     _, rs = builds(c, "G0155")
-    check(rs["board"] == "mt9681" and rs["platform"] == "mt5877" and rs["product"] is None and len(rs["certs"]) == 2,
-          "G0155 entry: board, platform, its own two certificates")
+    # since 2026-12-16 the RS models install for good: the product of the in-trial table rows (Revisions.java)
+    check(rs["board"] == "mt9681" and rs["platform"] == "mt5877" and rs["product"] == "Product_athena35ultramax"
+          and len(rs["certs"]) == 2, "G0155 entry: board, platform, the product of its in-trial rows, its own two certificates")
     check(json.loads(ic.dump(c)) == c and ic.dump(build_from(FIX)) == ic.dump(c), "the build is stable (same snapshot, same bytes)")
-    want = ["https://stats.lumen-os.net/lumen/v1/report", "https://prompt.az/lumen/v1/report"]
+    want = ["https://stats.lumen-os.net/lumen/v1/report"]
     check(ic.report_urls() == want and c.get("reports") == want,
-          "report addresses: our server straight first, the old Cloudflare address after it: %s" % c.get("reports"))
+          "report addresses: our server only, a name under lumen-os.net: %s" % c.get("reports"))
+    with tempfile.TemporaryDirectory() as t:
+        def listed(*lines):
+            p = Path(t) / "reports.txt"
+            p.write_text("# a comment\n" + "\n".join(lines) + "\n")
+            return str(p)
+        check(ic.report_urls(listed("https://b.lumen-os.net/lumen/v1/report", "https://stats.lumen-os.net/lumen/v1/report"))
+              == ["https://b.lumen-os.net/lumen/v1/report", "https://stats.lumen-os.net/lumen/v1/report"],
+              "report addresses: names under lumen-os.net, in their order")
+        for bad in ("https://old.example/lumen/v1/report", "https://lumen-os.net.old.example/lumen/v1/report",
+                    "https://evil-lumen-os.net/lumen/v1/report", "http://stats.lumen-os.net/lumen/v1/report"):
+            check(dies(lambda: ic.report_urls(listed(bad)), "not a name under lumen-os.net"),
+                  "report addresses: a new list refuses %s" % bad)
+        # strict: https only, lumen-os.net or valid DNS labels under it, port absent or 443, no user part, the one path
+        l63 = "a" * 63
+        for good in ("https://lumen-os.net/lumen/v1/report", "https://stats.lumen-os.net:443/lumen/v1/report",
+                     "https://a-b.c1.lumen-os.net/lumen/v1/report", "https://%s.lumen-os.net/lumen/v1/report" % l63,
+                     "https://0.lumen-os.net/lumen/v1/report"):
+            check(ic.ours_report_url(good) and ic.report_urls(listed(good)) == [good], "report addresses: taken %s" % good)
+        for bad in ("https://foo-.lumen-os.net/lumen/v1/report", "https://-foo.lumen-os.net/lumen/v1/report",
+                    "https://a.-b.lumen-os.net/lumen/v1/report", "https://a..lumen-os.net/lumen/v1/report",
+                    "https://.lumen-os.net/lumen/v1/report", "https://%s.lumen-os.net/lumen/v1/report" % (l63 + "a"),
+                    "https://stats.lumen-os.net:99999/lumen/v1/report", "https://stats.lumen-os.net:8446/lumen/v1/report",
+                    "https://stats.lumen-os.net:0/lumen/v1/report", "https://stats.lumen-os.net:0443/lumen/v1/report",
+                    "https://stats.lumen-os.net:/lumen/v1/report",
+                    "http://stats.lumen-os.net/lumen/v1/report", "HTTPS://stats.lumen-os.net/lumen/v1/report",
+                    "https://<email>/lumen/v1/report", "https://u:<email>/lumen/v1/report",
+                    "https://<email>/lumen/v1/report",
+                    "https://evil.example#@stats.lumen-os.net/lumen/v1/report",
+                    "https://stats.lumen-os.net", "https://stats.lumen-os.net/", "https://stats.lumen-os.net/lumen/v1/report/",
+                    "https://stats.lumen-os.net/lumen/v1/report?x=1", "https://stats.lumen-os.net/lumen/v1/report#x",
+                    "https://stats.lumen-os.net/lumen/v1/report\n", "https://STATS.lumen-os.net/lumen/v1/report",
+                    "https://stats.lumen-os.net./lumen/v1/report", "https://stats.lumen-os.net\\@evil.example/lumen/v1/report",
+                    "https://st\u0430ts.lumen-os.net/lumen/v1/report", "https://lumen-os.net.evil.example/lumen/v1/report",
+                    "https://xlumen-os.net/lumen/v1/report", " https://stats.lumen-os.net/lumen/v1/report", "", None, 7):
+            check(not ic.ours_report_url(bad), "report addresses: ours_report_url takes %r" % (bad,))
+            if isinstance(bad, str) and bad == bad.strip() and bad and "\n" not in bad and "#" not in bad:
+                check(dies(lambda: ic.report_urls(listed(bad)), "not a name under lumen-os.net"),
+                      "report addresses: a new list refuses %s" % bad)
+        # a catalog this script builds carries only our addresses; `verify` still reads one published before
+        c3 = ic.for_file(c, 3)
+        ic.strict(dict(c3, reports=["https://old.example:8446/lumen/v1/report"]), 3)
+        for bad in ("https://old.example:8446/lumen/v1/report", "https://foo-.lumen-os.net/lumen/v1/report",
+                    "https://stats.lumen-os.net:8446/lumen/v1/report"):
+            try:
+                ic.strict(dict(c3, reports=[bad]), 3, ours=True)
+                check(False, "strict(ours=True) signs a catalog with %s" % bad)
+            except ValueError:
+                pass
+        ic.strict(dict(c3, reports=["https://stats.lumen-os.net/lumen/v1/report"]), 3, ours=True)
     restore_cases(c)
     dlp_cases(c)
 

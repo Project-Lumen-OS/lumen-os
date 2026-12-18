@@ -5,7 +5,7 @@ One row per HAL method name that Lumen's Z9X client or Play 6 client sends today
 device and the HB (G0130, AIDL V1) service and code found by name (case-insensitive).
   Z9X:    apps/LumenProjector/core/.../hal/GmpfClient.java (IGmpf) and Gmpf2Client.java (IGmpf2). A constant
           counts only if it is the code argument of a call*( site; its name comes from
-          research/play6/z9x_gmpf_codes.txt (the Z9X HIDL proxy disassembly).
+          the design notes (the Z9X HIDL proxy disassembly).
   Play 6: apps/LumenProjector/.../hal/Play6Gmpf.java and Play6Gmpf2.java, `// tsv:<method>` constants
           (the comment is enforced by vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py).
 Methods with no HB match are MISSING; REPLACEMENTS_TSV (method, replacement, note) gives the HB method to use.

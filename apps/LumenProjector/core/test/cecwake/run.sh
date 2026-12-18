@@ -16,8 +16,8 @@ C=$HERE/src/org/lumen/projector/cec
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$C/WakeRules.java" "$C/EarcRules.java" "$C/EarcStep.java" \
   "$G/apps/core/lumen-cec/src/org/lumen/cec/CecWakeFlag.java" \
   "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiLink.java" "$HERE/test/cecwake/WakeReplayTest.java"
-# the second argument: the wake lines of evleo790's LR-9MEQZP journal
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.cec.WakeReplayTest "$TABLE" "$HERE/test/cecwake/lr_9meqzp_wake.txt"
+# the second argument: the wake lines of a tester's report journal
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.cec.WakeReplayTest "$TABLE" "$HERE/test/cecwake/report_wake.txt"
 
 # CecPolicy needs Android, so its use of the rules is checked by its lines
 fail=0
@@ -42,7 +42,7 @@ need "$P" 'return WakeRules.wakeBlock(CecSettings.masterOn(sApp), CecSettings.wa
   'if (WakeRules.wokeByHdmi(suspended, source)) {' \
   'return SystemClock.elapsedRealtime() - SystemClock.uptimeMillis();'
 # the framework OTP wake is switched off only by a real power off (Q13) and back at the start (a per-sleep switch-off
-# refused every wake of LR-9MEQZP)
+# refused every wake of a user report)
 [ "$(grep -c 'CecSettings.setWake(sApp, false)' "$P")" -eq 1 ] || { echo "FAIL CecPolicy: the wake switch is turned off outside the power off"; fail=1; }
 need "$P" 'restoreOtp("start");'
 # gone for good (stock has none of them): the per-sleep arm and its init properties, the root wake reason helper, the

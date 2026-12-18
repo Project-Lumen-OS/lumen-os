@@ -11,6 +11,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.privacy.NoContact;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -154,6 +156,7 @@ final class ReportJob {
             final File done = z;
             post(r, () -> { zip = done; state = ReportState.UPLOADING; total = done.length(); notifyListeners(); });
             if (r.canceled) throw new CanceledException();
+            if (NoContact.on(app)) throw new ReportUploader.UploadException(ReportFailure.NO_CONTACT, "no contact with Lumen servers");
             if (!online(app)) throw new ReportUploader.UploadException(ReportFailure.NO_NETWORK, "offline");
             final File up = z;
             final long[] lastPost = {0};
@@ -168,14 +171,14 @@ final class ReportJob {
             String c;
             if (ReportUploader.big(up)) {
                 // a report with the kept starts: in parts, resumable (a failed try goes to the queue and goes on there)
-                ReportUploader one = new ReportUploader();
+                ReportUploader one = new ReportUploader(() -> NoContact.on(app));
                 r.uploader = one;
                 if (r.canceled) throw new CanceledException();
                 c = one.parts(urls, up, ReportPrefs.installId(app), ReportConfig.prop("ro.lumen.version"),
                         ReportSender.model(), ReportKind.MANUAL, shown);
             } else {
-                c = ReportUploader.uploadAny(urls, u -> {
-                    ReportUploader one = new ReportUploader();
+                c = ReportUploader.uploadAny(urls, () -> NoContact.on(app), u -> {
+                    ReportUploader one = new ReportUploader(() -> NoContact.on(app));
                     r.uploader = one;
                     if (r.canceled) throw new CanceledException();     // cancel() may have missed the uploader
                     return one.upload(u, up, ReportPrefs.installId(app), ReportConfig.prop("ro.lumen.version"),

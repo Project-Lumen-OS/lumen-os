@@ -1,0 +1,15 @@
+# Dolby Vision on this input (apps/modules/dv-input, grammar: apps/core/lumen-module-api ModuleRows): one row in the
+# HDMI part of the Picture page for the HDMI input on screen, remembered per input. A choice whose tokens are never
+# "off", so Core keeps the module running while it is installed and Android is awake (the run follows the input on
+# screen and holds every input's choice); dv = the stock EDID, hdr10 = the input's EDID without the Dolby block.
+row	picture	dv_input	choice	dvin_name	dv=dvin_on	hdr10=dvin_off
+summary	dv_input	dvin_note
+default	dv_input	dv
+pin	dv_input	quick	keys
+run	dv_input
+# Dolby Vision black level (Core API 11, dv_black): the black floor of the projector's own Dolby Vision target, Stock
+# (the vendor's 0.1 nit) or Corrected (Lumen, 0.005 nit), from a RAM layer that a restart drops. Beta: Stock by default
+# until a live test on a TITAN or an X50 Ultra decides.
+row	picture	dv_black	choice	dvb_name	stock=dvb_stock	corrected=dvb_corrected
+summary	dv_black	dvb_note
+default	dv_black	stock

@@ -31,12 +31,15 @@ class Naming(unittest.TestCase):
         self.assertEqual(naming.title("g0130", "1.0.10-beta24"),
                          "Lumen OS 1.0.10-beta24 \u00b7 Z9X HB (G0130, G0148), Z9X Flagship (G0118)")
         self.assertEqual(naming.title("g0058", "1.0.10"), "Lumen OS 1.0.10 \u00b7 Play 6 (G0058)")
-        # the TITAN have the install and updates since titan-open-1129: no Live mark any more
+        # the TITAN have the install and updates since an earlier change: no Live mark any more
         self.assertEqual(naming.title("h0063", "1.0.10-beta16"),
                          "Lumen OS 1.0.10-beta16 \u00b7 TITAN Noir Max (H0063)")
-        # the code in the registry name is not repeated
-        self.assertEqual(naming.title("g0114", "1.0.10-beta1"),
-                         "Lumen OS 1.0.10-beta1 \u00b7 RS30 Ultra (G0114) \u00b7 Live")
+        # the code in the registry name is not repeated; the RS have the install and updates since an earlier change
+        self.assertEqual(naming.title("g0114", "1.0.10-beta1"), "Lumen OS 1.0.10-beta1 \u00b7 RS30 Ultra (G0114)")
+        self.assertEqual(naming.title("g0070", "1.0.10-beta1"), "Lumen OS 1.0.10-beta1 \u00b7 T10 (G0070)")
+        # MIRA and AURA stay Lumen OS Live only
+        self.assertEqual(naming.title("g0104", "1.0.10-beta1"),
+                         "Lumen OS 1.0.10-beta1 \u00b7 AURA 3 Max (G0104) \u00b7 Live")
         self.assertEqual(naming.channel_title(["g0111", "g0100"]),
                          "Lumen OS updates \u00b7 X50 Ultra (G0111), X50 Ultra Max (G0100)")
 
@@ -79,7 +82,7 @@ class Naming(unittest.TestCase):
 
 
 class Registry(unittest.TestCase):
-    """The one registry of what users see (2026-12-08: «G0115, что за модель такая?»): every model has a name
+    """The one registry of what users see (2026-12-08): every model has a name
     (the maker first, no CJK, no code) and a slug for its release tags (never a bare model code); a value two kinds of a
     model.toml use is one [facts] key; every consumer shows the name with the code, never the code alone."""
     CJK = re.compile("[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]")
@@ -93,7 +96,7 @@ class Registry(unittest.TestCase):
         for c in self.models():
             d = naming.devices.get(G, c)
             codes = [m.lower() for m in d["models"]]
-            self.assertTrue(re.fullmatch(r"(XGIMI|JMGO) [A-Za-z0-9 ]+", d["name"]), (c, d["name"]))
+            self.assertTrue(re.fullmatch(r"(XGIMI|JMGO|Dangbei) [A-Za-z0-9 ]+", d["name"]), (c, d["name"]))
             self.assertIsNone(self.CJK.search(d["name"]), c)
             self.assertFalse(any(m in d["name"].lower().split() for m in codes), (c, "a code is no name"))
             slug = naming.slug_of(c)
@@ -119,7 +122,9 @@ class Registry(unittest.TestCase):
                 self.assertEqual(facts["slug"], naming.slug_of(c), c)
             if "name" in facts:
                 self.assertEqual(facts["name"], d["name"], c)
-            bconf = naming.devices.layered.effective(os.path.join(G, "devices", c, "build.conf"))
+            bpath = os.path.join(G, "devices", c, "build.conf")
+            # image = 'none': no image recipe yet, so no image name or tag to hold to the registry
+            bconf = naming.devices.layered.effective(bpath) if naming.devices.layered.exists(bpath) else {}
             if "var.NAME" in bconf:
                 self.assertEqual(bconf["var.NAME"], d["name"], (c, "the image's name is the registry's"))
             if "var.TAGP" in bconf:
@@ -145,7 +150,7 @@ class Registry(unittest.TestCase):
             d = naming.devices.get(G, c)
             for k in [naming.devices.layered.old_name(G, c)] + [m.lower() for m in d["models"]]:
                 self.assertIn(k, labels, c)
-                self.assertRegex(labels[k], r"^(XGIMI|JMGO) .+ \([A-Z0-9, ]+\)$", k)
+                self.assertRegex(labels[k], r"^(XGIMI|JMGO|Dangbei) .+ \([A-Z0-9, ]+\)$", k)
         # the stats server and the download counter carry the generated blocks of this registry
         for path, block in ((gen_models.SERVER, gen_models.server_block()), (gen_models.DOWNLOADS, gen_models.downloads_block())):
             with open(path, encoding="utf-8") as f:
@@ -166,8 +171,9 @@ class Table(unittest.TestCase):
         self.assertEqual((rs["g0058"]["stable"], rs["g0058"]["beta"]), ("1.0.10", None))
         self.assertEqual([rs[c]["what"] for c in ("g0082", "g0058", "h0063")],
                          ["install", "computer", "live"])
-        self.assertEqual(rs["h0063"]["guide"], "x50")
-        self.assertEqual(rs["g0082"]["guide"], "z9x")
+        self.assertEqual(rs["h0063"]["guide"], "mt9681-aidl")
+        self.assertEqual(rs["g0082"]["guide"], "hidl")
+        self.assertEqual(rs["g0058"]["guide"], "computer-install")
 
     def test_own_names_and_codes_in_the_catalog(self):
         rels = self.REL + [rel("z9x-hb-1.0.10-beta40")]
@@ -180,6 +186,19 @@ class Table(unittest.TestCase):
         self.assertEqual([(r["name"], r["codes"], r["what"]) for r in rs],
                          [("XGIMI Z9X Flagship", "G0118", "install"), ("XGIMI Z9X HB", "G0130, G0148", "install")])
 
+    def test_published_flagship_uses_the_shared_guide_in_all_tables(self):
+        cat = {"models": [model("G0169"), model("G0100", install=True)]}
+        versions = [rel(naming.tag(c, "1.0.10-beta2")) for c in ("g0169", "g0100")]
+        rs = models_table.rows(cat, versions)
+        self.assertEqual({r["guide"] for r in rs}, {"mt9681-aidl"})
+        for f in models_table.FILES:
+            _, rendered = models_table.render(os.path.join(G, f), rs)
+            row, = [line for line in rendered.splitlines() if "| G0169 |" in line]
+            self.assertIn("RS30 Ultra Flagship", row)
+            if not f.startswith("apps/installer/"):
+                lang = "ru" if f.endswith("ru.md") else "en"
+                self.assertIn(f"mt9681-aidl/{lang}.md", row)
+
     def test_tables_follow_the_wording_rules(self):
         rs = models_table.rows(self.CAT, self.REL)
         for kind in ("install", "installer"):
@@ -189,7 +208,7 @@ class Table(unittest.TestCase):
                     self.assertNotIn(bad, t, (kind, lang))
         en = models_table.table("install", "en", rs, "docs/install/")
         self.assertIn("Install Lumen OS permanently", en)
-        self.assertIn("| XGIMI TITAN Noir Max | H0063 | Lumen OS Live only, beta | [guide](docs/install/x50/en.md) |", en)
+        self.assertIn("| XGIMI TITAN Noir Max | H0063 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |", en)
         self.assertIn("\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c Lumen OS "
                       "\u043d\u0430\u0441\u043e\u0432\u0441\u0435\u043c", models_table.table("install", "ru", rs, ""))
 

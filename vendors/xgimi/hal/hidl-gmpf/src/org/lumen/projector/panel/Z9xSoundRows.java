@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 /** Sound enhancement, sound mode, volume leveling, eARC, sound output and format. */
 final class Z9xSoundRows extends Z9xRows {
-    Z9xSoundRows(Z9xFeatures menu) { super(menu); }
+    Z9xSoundRows(HidlFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         final boolean on = "on".equals(v);
@@ -49,7 +49,7 @@ final class Z9xSoundRows extends Z9xRows {
                 setOutput(v, cb);
                 return true;
             case SOUND_FORMAT: {                                          // QPC:1244
-                int i = Z9xMenuRules.indexOf(Z9xMenuRules.FORMAT, v);
+                int i = HidlMenuRules.indexOf(HidlMenuRules.FORMAT, v);
                 DigitalOutputFormat[] all = DigitalOutputFormat.values();
                 if (i < 0 || i >= all.length) return false;
                 AudioOutputChoice.chooseFormat(app, all[i]);
@@ -63,7 +63,7 @@ final class Z9xSoundRows extends Z9xRows {
 
     /** QPC:1179 sound enhancement: SoundProfiles.apply and the stock note of what happened. */
     private void setSoundProfile(String v, Consumer<Result> cb) {
-        int i = Z9xMenuRules.indexOf(Z9xMenuRules.ENH, v);
+        int i = HidlMenuRules.indexOf(HidlMenuRules.ENH, v);
         if (i < 0 || i >= SoundProfiles.ORDER.length) { cb.accept(Result.failed(null)); return; }
         final SoundProfile prof = SoundProfiles.ORDER[i];
         final String label = text(i == 0 ? "panel_harman" : "panel_dts_vx");
@@ -79,7 +79,7 @@ final class Z9xSoundRows extends Z9xRows {
 
     /** QPC:1386 sound mode: AI follows the foreground app, the others are the amp tables; the curve is rewritten. */
     private void setSoundMode(String v, Consumer<Result> cb) {
-        int w = Z9xMenuRules.soundWire(v);
+        int w = HidlMenuRules.soundWire(v);
         final SoundEffect e = w < 0 ? null : SoundEffect.fromWire(w);
         if (e == null) { cb.accept(Result.failed(null)); return; }
         final String title = text("panel_sound_mode");
@@ -93,15 +93,15 @@ final class Z9xSoundRows extends Z9xRows {
             SoundProfiles.rememberMode(app, e);
             SoundEq.afterUserModeChange(g, "61(" + e.wire + ")");
             String label = e == SoundEffect.AI
-                    ? text("sound_ai_sub", text(Z9xMenuRules.soundLabelRes(AiSoundEngine.shownSubMode() == null ? 1
-                    : AiSoundEngine.shownSubMode().wire))) : text(Z9xMenuRules.soundLabelRes(e.wire));
+                    ? text("sound_ai_sub", text(HidlMenuRules.soundLabelRes(AiSoundEngine.shownSubMode() == null ? 1
+                    : AiSoundEngine.shownSubMode().wire))) : text(HidlMenuRules.soundLabelRes(e.wire));
             return Result.done(null, Note.text(title + ": " + label, false));
         }, cb);
     }
 
     /** QPC:1230 sound output: the option of the list that was shown, a preferred device of the media strategy. */
     private void setOutput(String token, Consumer<Result> cb) {
-        Z9xMenuRules.In in = menu.last();
+        HidlMenuRules.In in = menu.last();
         List<AudioOutputChoice.Option> o = menu.outOptions();
         int i = in == null ? -1 : in.outTokens.indexOf(token);
         if (o == null || i < 0 || i >= o.size()) { cb.accept(Result.done(null)); return; }

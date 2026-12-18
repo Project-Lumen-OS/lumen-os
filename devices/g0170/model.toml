@@ -30,6 +30,12 @@ vendor_firmware = 'v1.2.5'
 app_prefix = 'Rs30Ultra'
 installer_id = 'rs30ultra'
 hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
+# install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
+# (nogms stable, test beta) and the installer's beta file on the fixed channel tag of the MT9681 models
+ota_engine = 'update_engine'
+ota_conf = 'yes'
+ota_wire_id = 'rs30ultra'
+channel = 'rs30ultra-nogms rs30ultra-test rs30ultra-beta'
 
 [build]
 # Lumen OS build descriptor: XGIMI RS30 Ultra (g0170, G0170). Data only, read by tools/build/build.py
@@ -48,7 +54,7 @@ remote_dir = 'rs30ultra-out'
 # super group group_oem 4613734400 (the v1.2.5 FULL OTA payload's dynamic partition metadata) minus the kept vendor
 # 1485750272, product 65830912 and system_ext 24252416 of v1.2.5
 budget = '3037900800'
-# the full dump of a unit on stock v1.2.5 (xgimi-llm ~/devices/g0170_mt9681/dump, LumenDump of 2026-11-21): its
+# the full dump of a unit on stock v1.2.5 (build-host ~/devices/g0170_mt9681/dump, LumenDump of 2026-11-21): its
 # active slot equals the official v1.2.5 FULL OTA byte for byte (devices/g0170/research/stock_v125.tsv)
 'var.DUMP' = '{env:G0170_DUMP|{home}/devices/g0170_mt9681/dump}'
 # the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
@@ -59,17 +65,24 @@ budget = '3037900800'
 'var.ALLOWF' = 'g0170_blobs_allow.txt'
 # the stock kernel: var.KBOOT of the RS30 family, the boot partition of this dump (the same bytes as boot.img of
 # XGIMI_HORSEPOPULAR_XR07C_FULL_V1.2.5.zip, sha256 647af2bd...23cc)
+# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
+'ota_channel.pub' = 'rs30ultra-test'
+'var.OTADEV' = 'rs30ultra'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
 # published. The builds themselves come from the releases (newest stable, newest beta). Data only.
-# Trial only, as the RS30 Ultra Max G0155: no update channel, no install for good; the release ships the trial image as
-# system_dsu.img (what trial.sh checks), SHA256SUMS signed with this model's OTA key.
+# Install for good from Lumen OS Live and updates on the model's own channels (2026-12-16); the releases before
+# carry the trial image as system_dsu.img (images_before), SHA256SUMS signed with this model's OTA key.
 tag = { fact = 'slug', suffix = '-{version}' }
 # the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
 tags_before = 'rs30ultra-{version}'
-image = 'system_dsu.img'
-certs = 'devices/g0170/certs/ota.x509.pem devices/g0170/certs/ota_next.x509.pem'
+image = 'lumen-os-rs30ultrahighlight-{version}-nogms-system.img'
+# the releases before the updater (Lumen OS Live only) carry the trial image under this name
+images_before = 'system_dsu.img'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs30ultra-beta.json'
+# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs30ultra-nogms.json'
 # The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the
 # model's UpdateBinName (xgimiconfig G0170 system.ini XR07C) in the folder of that build (the RS30 3.5 line build sits
 # in the athenathirtyfivepro project; built 2026-11-12 17:38:12 CST, the unit's ro.build.date; the same object as XR04C2).
@@ -88,3 +101,31 @@ ambient_light = 'true'
 camera = 'CameraType 6, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[installer]
+# Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
+# profile is the codename (apps/live-installer Profile, Revisions)
+status = 'supported'
+profile = 'g0170'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs30ultra-beta.json'
+beta_channel = 'rs30ultra-beta'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/rs30ultrahighlight-{version}/'
+beta_image = 'lumen-os-rs30ultrahighlight-{version}-nogms-system.img'
+certs = 'devices/g0170/certs/ota.x509.pem devices/g0170/certs/ota_next.x509.pem'
+
+[ota]
+# the OTA data of the model (release/ota/ota_conf.py): the stock layout of its line (super group group_oem
+# 4613734400, Virtual A/B with lz4 compression: the official FULL OTAs and Lumen Installer reports), its RSA-4096
+# OTA key, the public-image rules of its line, the channel files on the fixed channel tag, the XGIMI set of
+# vendors/xgimi/modules/lumen-fwcopy (xgimiconfig copied last by the updater)
+wire_id = 'rs30ultra'
+super_group = 'group_oem=4613734400'
+vabc = 'yes'
+sig_size = '512'
+scanner = 'build-logic/image/check_public.py'
+manifest_tag = 'x50'
+package_tag = 'rs30ultrahighlight-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+last_copy = 'xgimiconfig'
+stage_channel = 'rs30ultra-test'

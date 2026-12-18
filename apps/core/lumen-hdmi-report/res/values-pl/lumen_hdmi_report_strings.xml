@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">Wyślij EDID i dziennik CEC do analizy</string>
+    <string name="lumen_hdmi_report_intro">Nic nie opuszcza projektora, dopóki nie naciśniesz „Wyślij do analizy”. Poniżej jest wszystko, co zostanie wysłane, dokładnie w takiej postaci.</string>
+    <string name="lumen_hdmi_report_model">Model: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">Wersja Lumen OS: %1$s</string>
+    <string name="lumen_hdmi_report_stock">Oprogramowanie projektora: %1$s</string>
+    <string name="lumen_hdmi_report_unit">Urządzenie: %1$s (4 znaki jednokierunkowego skrótu numeru seryjnego, nigdy sam numer)</string>
+    <string name="lumen_hdmi_report_unknown">nieznane</string>
+    <string name="lumen_hdmi_report_edid">EDID wejścia HDMI %1$d (%2$s, %3$d bajtów), czyli co to wejście przekazuje źródłu:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: ta wersja Lumen nie udostępnia modułom EDID wejść.</string>
+    <string name="lumen_hdmi_report_skipped">Nie wysłano: %1$d plików, które nie są pełnym EDID.</string>
+    <string name="lumen_hdmi_report_devices">Urządzenia w HDMI-CEC: %1$d</string>
+    <string name="lumen_hdmi_report_cec">Komunikaty CEC z ostatnich 10 minut: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">Komunikaty CEC przechowywane przez projektor (ta wersja Lumen nie podaje czasu): %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">Dziennik CEC: ten projektor nie udostępnia modułom historii CEC.</string>
+    <string name="lumen_hdmi_report_note">Twój opis: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">Co nie działa? Opcjonalnie, wysyłane tak, jak napiszesz</string>
+    <string name="lumen_hdmi_report_never">Nigdy nie wysyłane: numer seryjny, adresy sieciowe, konta, inne dzienniki.</string>
+    <string name="lumen_hdmi_report_send">Wyślij do analizy</string>
+    <string name="lumen_hdmi_report_sending">Wysyłanie do analizy…</string>
+    <string name="lumen_hdmi_report_no_contact">Niedostępne: włączono „Bez kontaktu z serwerami Lumen”. Aby wysłać, wyłącz tę opcję w ustawieniach.</string>
+    <string name="lumen_hdmi_report_nothing">Nie ma czego wysłać: ten projektor nie udostępnia modułom ani EDID, ani historii CEC.</string>
+    <string name="lumen_hdmi_report_sent">Wysłano. Kod raportu: %1$s</string>
+    <string name="lumen_hdmi_report_status">Status w Telegramie: zeskanuj kod QR. Link zawiera tajny klucz, więc tylko Ty widzisz status tego raportu. Nie udostępniaj go.</string>
+    <string name="lumen_hdmi_report_failed">Nie wysłano (%1$s). Spróbuj później.</string>
+    <string name="lumen_hdmi_report_gone">Ten podgląd jest zbyt stary. Otwórz go ponownie.</string>
+</resources>

@@ -50,7 +50,9 @@ The media route rules of every Lumen projector (Z9X, Z9X HB, Play 6, X50 Ultra, 
   `bluetooth_volume` with `;device=` on the Android 14 stocks, `usb_volume`, `xgimi_pcm_volume`), and its vendor path;
   `fixed` rows (stock fixed volume devices), `levels after-end` (the Play 6 HAL keeps no level per sink). HDMI ARC /
   eARC keep AOSP's full volume behaviour: the sound is the stock one (mixer at 0 dB, no chip key, the soundbar's own
-  volume), and AOSP 14 forwards the volume keys to a CEC soundbar only for a full volume device.
+  volume); the volume keys go to a CEC soundbar from AudioService.adjustStreamVolume (a TV with System Audio on and an
+  output that is not absolute), and no image lets HDMI-CEC turn ARC into absolute volume (2026-12-15, as stock:
+  `platform/image/lumen_device_config.rc`, `lineage/patches/hdmi/README.md`).
 - `PathSwitch` (Android) with the per-model `VendorAudio` adapter (`VendorOutput`, `VendorCall`): the one vendor audio
   path switch (stock libxgimiaudiopolicy threadInit): on a change `switch_start=P`, 59(100) and the digital format at
   once, 59(P) after `MediaPath.switchDelayMs`, then `switch_end=P` for every path with that path's levels stored first

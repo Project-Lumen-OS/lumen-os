@@ -451,6 +451,48 @@ public final class Scenarios {
         });
     }
 
+    /**
+     * The remote-lost prompt with the user's settings as they ship ("Don't ask to reconnect the remote" on, the stock
+     * rule; 2026-12-15): every scenario above runs with the prompt asked for (the option off), these without.
+     */
+    static final java.util.Set<String> STOCK_DEFAULT = new java.util.HashSet<>(java.util.Arrays.asList("S39", "S40", "S41"));
+
+    /** A projector powered by a smart plug: cold boot, the bonded remote asleep in a drawer, nobody presses a key. */
+    static {
+        sc("S39", "smart plug power-on, default settings: the bonded remote sleeps, no remote-lost prompt (stock)", s -> {
+            World.setupDone(true);
+            hadRemote();
+            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            s.start();
+            World.run(75_000);
+            checkpoint(s, "75s");
+        });
+        sc("S40", "default settings: the only remote's bond is removed, no remote-lost prompt (stock); a remote held in"
+                + " pairing mode still pairs by itself", s -> {
+            World.setupDone(true);
+            hadRemote();
+            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, true);
+            s.start();
+            World.run(10_000);
+            r.sleeping = true;
+            World.removeBond(World.device(r.addr));
+            World.run(20_000);
+            checkpoint(s, "30s");
+            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841), true);
+            World.run(20_000);
+            checkpoint(s, "50s");
+        });
+        sc("S41", "smart plug power-on with the prompt asked for (the option off): it shows after 60 s", s -> {
+            World.setupDone(true);
+            hadRemote();
+            World.prefs("lumen_remote").edit().putBoolean("ask_reconnect", true).apply();
+            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            s.start();
+            World.run(75_000);
+            checkpoint(s, "75s");
+        });
+    }
+
     public static void main(String[] a) throws Exception {
         File subject = new File(a[0]);
         String only = a.length > 1 ? a[1] : null;
@@ -458,6 +500,8 @@ public final class Scenarios {
             if (only != null && !only.equals(sc.id)) continue;
             World.reset();
             Hooks.setupEvents = 0;
+            // the scenarios recorded before the option: the prompt asked for (Don't ask to reconnect the remote off)
+            if (!STOCK_DEFAULT.contains(sc.id)) World.prefs("lumen_remote").edit().putBoolean("ask_reconnect", true).apply();
             ClassLoader cl = new URLClassLoader(new URL[] {subject.toURI().toURL()}, Scenarios.class.getClassLoader());
             Subject s = (Subject) cl.loadClass("lumen.subject.Impl").getDeclaredConstructor().newInstance();
             System.out.println("== " + sc.id + " " + sc.what);

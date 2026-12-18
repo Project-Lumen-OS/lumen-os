@@ -289,7 +289,7 @@ class HdmiAudioCapTest {
     }
 
     /**
-     * LR-DSYG5C: a binder thread held the capability's monitor across the bridge's bind (sleep-poll, 8 s) and unbind
+     * a user report: a binder thread held the capability's monitor across the bridge's bind (sleep-poll, 8 s) and unbind
      * (8 s more) while the main thread waited for it in clientGone: ANR. While a bind sits in the bridge, the kill
      * switch, info, another pcm and the log readers answer at once (MainThreadWaits), and the gone module's copies go on
      * the worker right after its bind.

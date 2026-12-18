@@ -10,7 +10,8 @@ import android.util.Log;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.hal.HbFeatures;
+import org.lumen.projector.hal.AidlFeatures;
+import org.lumen.projector.panel.FamilyColorSpace;
 
 /**
  * What the AIDL gmpf family (the Z9X HB, its three model codes) answers where the one projector core asks its family
@@ -32,7 +33,7 @@ public final class Family {
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
-     * stock services.jar, xgimi-llm ~/sleeprule-1206/pms): G0130 v6.16.24 (sha256 81bc5e76) strMaxCount =
+     * stock services.jar, build-host ~/sleeprule-1206/pms): G0130 v6.16.24 (sha256 81bc5e76) strMaxCount =
      * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :659, strSuspendCnt = 1 :660, ++ in xgimiPrepareSleep
      * :4947, getShutdownMode :4961 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :4061;
      * G0148 v6.17.12 (sha256 4c3255e8) the same at :658, :659, :4936, :4950, :4050. Every sleep reaches goToSleep(100):
@@ -59,7 +60,7 @@ public final class Family {
     /** dream.DreamSettings: the stock default is Never (def_screen_off_timeout 2147483647), applied once. */
     public static final boolean DREAM_DEFAULT_NEVER = true;
     /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the owner decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
+     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
     public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** ManualFocusWindow: not ported to the HB (its stock wheel path is not read yet). */
@@ -71,11 +72,11 @@ public final class Family {
     /**
      * audio.SoundEq, HAL thread: the sound mode (62) whose curve Lumen applies, or {@link #EQ_VENDOR}. The HB has no
      * Harman / DTS:X process (26 / 43 are not sent there): the feature
-     * gate HbFeatures.F.EQUALIZER decides, PENDING until a device check of the HB speaker path turns it ON.
+     * gate AidlFeatures.F.EQUALIZER decides, PENDING until a device check of the HB speaker path turns it ON.
      */
     public static int eqMode(GmpfClient g, String why, String tag) {
-        if (!HbFeatures.on(HbFeatures.F.EQUALIZER)) {
-            Log.i(tag, why + ": equalizer is " + HbFeatures.state(HbFeatures.F.EQUALIZER) + " on the HB, nothing sent");
+        if (!AidlFeatures.on(AidlFeatures.F.EQUALIZER)) {
+            Log.i(tag, why + ": equalizer is " + AidlFeatures.state(AidlFeatures.F.EQUALIZER) + " on the HB, nothing sent");
             return EQ_VENDOR;
         }
         int mode = -1;
@@ -98,10 +99,10 @@ public final class Family {
         switch (what) {
             case "kst_fit":
             case "curtain_fit_state":
-            case "CURTAIN_FIT": return HbFeatures.on(HbFeatures.F.CURTAIN_FIT);
-            case "kst_manual": return HbFeatures.on(HbFeatures.F.MANUAL_KEYSTONE);
-            case "OBSTACLE": return HbFeatures.on(HbFeatures.F.OBSTACLE_AVOID);
-            case "MOVE_AK": return HbFeatures.on(HbFeatures.F.MOVE_AK);
+            case "CURTAIN_FIT": return AidlFeatures.on(AidlFeatures.F.CURTAIN_FIT);
+            case "kst_manual": return AidlFeatures.on(AidlFeatures.F.MANUAL_KEYSTONE);
+            case "OBSTACLE": return AidlFeatures.on(AidlFeatures.F.OBSTACLE_AVOID);
+            case "MOVE_AK": return AidlFeatures.on(AidlFeatures.F.MOVE_AK);
             default: return true;
         }
     }
@@ -147,14 +148,14 @@ public final class Family {
      * resetKeystoneStock itself (it throws: nothing else runs).
      */
     public static String kstStockReset(GmpfClient g, String tag) throws android.os.RemoteException {
-        if (!HbFeatures.on(HbFeatures.F.KEYSTONE_RESET)) return null;
+        if (!AidlFeatures.on(AidlFeatures.F.KEYSTONE_RESET)) return null;
         int mode = g.resetKeystoneStock();                    // 38(0), 84, 85(0,0) only if 84 returned 6
         return "38(0) sent, 84 -> " + mode;
     }
 
     /** panel.ProjectorMenu: the shared menu's adapter of this family. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return new org.lumen.projector.panel.HbMenuFeatures(app);
+        return new org.lumen.projector.panel.AidlMenuFeatures(app);
     }
 
     /** panel.ProjectorMenu: the family's own pages of the shared menu. */
@@ -170,9 +171,9 @@ public final class Family {
     /** panel.ProjectorMenu: the owner builds a new menu on a locale change itself (QuickPanelController, ProjectorMenu.reset). */
     public static final boolean MENU_LOCALE_REBUILD = false;
 
-    /** panel.ProjectorMenu: the game menu io, only when this unit has game items (HbFeatures GAME_MODE + GAME_BAR). */
+    /** panel.ProjectorMenu: the game menu io, only when this unit has game items (AidlFeatures GAME_MODE + GAME_BAR). */
     public static org.lumen.projector.panel.HbGameIo gameIo(Context c) {
-        return org.lumen.projector.panel.HbMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
+        return org.lumen.projector.panel.AidlMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
     }
 
     /** panel.QuickPanelController: no 3D on the stock (support_3D=0): a 3D popup request opens the card. */
@@ -184,9 +185,13 @@ public final class Family {
 
     /** App: direct boot aware, the modules start once the user is unlocked. */
     public static final boolean DIRECT_BOOT = true;
-    /** App.onCreate, before HalController: the feature table (HbFeatures) of the unit's model code (UnitModel). */
+    /** The unit's model code (core UnitModel), "" when unknown. */
+    private static volatile String sModel = "";
+
+    /** App.onCreate, before HalController: the feature table (AidlFeatures) of the unit's model code (UnitModel). */
     public static void init(Context app, String model) {
-        HbFeatures.init(app, model);
+        AidlFeatures.init(app, model);
+        sModel = model == null ? "" : model;
     }
 
     /** App.startModules: CEC volume control / System Audio follow the sound output choice (start, choice, listener). */
@@ -194,7 +199,7 @@ public final class Family {
         org.lumen.projector.cec.HbSystemAudio.install(app);
     }
 
-    /** App screen receiver: nothing at SCREEN_ON on this family (no CEC call in the wake window, cec-fix-1127). */
+    /** App screen receiver: nothing at SCREEN_ON on this family (no CEC call in the wake window). */
     public static void onScreenOn() {
     }
 
@@ -215,15 +220,15 @@ public final class Family {
         org.lumen.projector.source.HbAreaReset.onPlayerStart(app, g);
     }
 
-    /** App: the console profile writes game settings by itself: only with HbFeatures.F.GAME_MODE ON. */
+    /** App: the console profile writes game settings by itself: only with AidlFeatures.F.GAME_MODE ON. */
     public static boolean gameMode() {
-        return HbFeatures.on(HbFeatures.F.GAME_MODE);
+        return AidlFeatures.on(AidlFeatures.F.GAME_MODE);
     }
 
     /**
      * App (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
-     * Manual (DISPLAY 147(0)) on every console session, and the vendor ignores ALLM on a Manual input (LR-TR05V1,
-     * LR-03VRCJ: "gameType:0(not auto), return false"); each HDMI input goes back to Auto, the stock default, once (core
+     * Manual (DISPLAY 147(0)) on every console session, and the vendor ignores ALLM on a Manual input (a user report,
+     * a user report: "gameType:0(not auto), return false"); each HDMI input goes back to Auto, the stock default, once (core
      * game/GameTypeAuto, 2026-11-30).
      */
     public static final boolean GAME_TYPE_AUTO_ONCE = true;
@@ -242,11 +247,14 @@ public final class Family {
     }
 
     /**
-     * App start: what the game mode keeps after the vendor's start (GmpfGameKeep): the user's picture mode with the option
-     * Allow picture mode in game mode (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
+     * App start: what the game mode keeps after the vendor's start (GmpfGameKeep): the latency levels the removed option
+     * Allow picture mode in game mode held (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
      */
     public static void installGameKeeps(Context c) {
         org.lumen.projector.game.GmpfGameKeep.install(c);
+        // this line keeps user values of the game picture (picture 4 in its field rules): once the user wrote one in game
+        // mode, the game picture style is not sent over it (core GamePicture, the game menu's re-send after a speed change)
+        org.lumen.projector.game.GamePicturePrefs.installOwn(c);
         AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
@@ -260,13 +268,13 @@ public final class Family {
         return new org.lumen.projector.panel.HbSignalTokens();
     }
 
-    /** App: the interface resolution row only with HbFeatures.F.UI_RESOLUTION ON (PENDING). */
+    /** App: the interface resolution row only with AidlFeatures.F.UI_RESOLUTION ON (PENDING). */
     public static boolean uiResolution() {
-        return HbFeatures.on(HbFeatures.F.UI_RESOLUTION);
+        return AidlFeatures.on(AidlFeatures.F.UI_RESOLUTION);
     }
 
     // ---- panel.ProPicture: the stock HB professional settings (hb-t8b, newsettings settings_tree_product_dapengse.json
-    // :208-354, picture.json; seen on the stock HB 2026-10-30)
+    // :208-354, picture.json; seen on the stock HB by a tester 2026-10-30)
     /** White balance opens the 2-point and 11-point pages under the source title, each page with its reset row. */
     public static final boolean PRO_WB_PAGES = true;
     /** The IGmpf2 278 parts of the reset rows of the 2-point, 11-point and colour correction pages (stock
@@ -290,9 +298,9 @@ public final class Family {
     public static final int[] PRO_LEVELS = {R.string.pro_off_hb, R.string.pro_weak_hb, R.string.pro_medium_hb,
             R.string.pro_strong_hb, R.string.pro_auto_hb};
 
-    /** panel.ProPicture: original frame rate is not in the HB tree (HbFeatures). */
+    /** panel.ProPicture: original frame rate is not in the HB tree (AidlFeatures). */
     public static boolean proNativeFps() {
-        return HbFeatures.on(HbFeatures.F.NATIVE_FRAME_RATE);
+        return AidlFeatures.on(AidlFeatures.F.NATIVE_FRAME_RATE);
     }
 
     /** panel.ProPicture: hb-t6, hidden in the AI picture modes the vendor refuses 112 in (ColorSpaceRule). */
@@ -320,13 +328,14 @@ public final class Family {
      * panel.ProPicture, HAL thread, a colour space choice. hb-t7 (Z9X 1.0.8 parity brightness item 10): stock
      * DisplayHelper.mutexColorAdjustmentBoost (newsettings Mutex_release_838): Boost keeps its colour space unless
      * feature support_boost_color_space says otherwise; the G0130 feature.xml has no such key (default "0" = mutex)
-     * and dispcomm.ini LensDispSupportColorSpace = {1, 0}. After 112 the HDR note when the read-back disagrees
+     * and dispcomm.ini LensDispSupportColorSpace = {1, 0}. Only the Boost step is a Boost: a model without it
+     * (support_brightness_boost 0, support_colorspace_boost true) holds lens mode 1 as its normal state, nothing refused. After 112 the HDR note when the read-back disagrees
      * (ColorSpaceRule), and stock re-reads dynamic black (PictureViewModel :4623 refreshBlackEnhance): SystemUI shows
      * "Colour space disables dynamic black enhancement" for the vendor's DB_OFF:switchCS (DynamicBlackToastHelper).
      */
     public static void proColorSpace(Context app, CharSequence title, GmpfClient g, Gmpf2Client g2,
                                      org.lumen.projector.hal.ColorSpace cs, String tag) throws Exception {
-        if (g2.isBoost()) {
+        if (FamilyColorSpace.boostRefused(g2)) {
             Log.i(tag, "112 refused: Boost is on");
             org.lumen.projector.ui.Notify.show(app, title, app.getString(R.string.boost_blocks_change));
             return;
@@ -350,6 +359,35 @@ public final class Family {
             org.lumen.projector.ui.Notify.show(app, app.getString(R.string.pro_dynamic_black_off_hb,
                     app.getString(R.string.pro_color_space)));
         }
+    }
+
+    /**
+     * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the
+     * stock refusal's reason: the user's own Boost keeps its colour space, only where the model has the Boost step
+     * (boostStep, BoostRules.refusesColorSpace; dispcomm.ini LensDispSupportColorSpace {1, 0}), and the AI picture modes
+     * the vendor refuses 112 in (ColorSpaceRule).
+     */
+    public static String proColorSpaceRefusal(GmpfClient g, Gmpf2Client g2, int pictureMode) throws Exception {
+        if (!org.lumen.projector.panel.ColorSpaceRule.shown(pictureMode, 0)) return "rules_ai_mode";
+        if (FamilyColorSpace.boostRefused(g2)) return "rules_not_boost";
+        return null;
+    }
+
+    /** panel.FamilyColorSpace after 112: the vendor's DB_OFF:switchCS, the dynamic black the user's option holds. */
+    public static void afterColorSpace(GmpfClient g, Gmpf2Client g2) throws Exception {
+        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
+    }
+
+    /** panel.FamilyColorSpace: the receiver's dump takes about 1.7 s here and holds the picture lock (HB capture). */
+    public static final long COLOR_SPACE_RECEIVER_MS = 2_000;
+
+    /**
+     * The picture rows and panel.ProPicture: this model's stock has the Boost step of the light slider (feature.xml
+     * support_brightness_boost 1 / 2, one list per model code). Without it the vendor holds lens mode 1 as the normal
+     * state of most picture modes: no Boost refusal and no 151(0) on a light step, as stock.
+     */
+    public static boolean boostStep() {
+        return GmpfFeatureList.boostStepForModel(sModel);
     }
 
     /** panel.ProPicture: the HB stock refuses no dynamic black change (nothing read). */
@@ -455,7 +493,7 @@ public final class Family {
         org.lumen.projector.audio.AudioOutputChoice.resendFormat(why);
     }
 
-    // ---- the log tags and thread names of the core classes that name their family (BootSource, ManualFocusWindow)
+    // ---- the log tags and thread names of the core classes that name their family (ManualFocusWindow)
     /** The prefix of the core classes' log tags on this family. */
     public static final String TAG_PREFIX = "Lumen";
     /** The prefix of the core classes' thread names and preference files on this family. */
@@ -635,9 +673,13 @@ public final class Family {
         return org.lumen.projector.cec.EarcLink.linked();
     }
 
-    /** The auto-keystone overlay (ak/AkOverlay): this family's stock draws the AK screens, ak/AkScreen. */
+    /**
+     * The auto-keystone overlay (ak/AkOverlay): this family's stock draws the AK screens, ak/AkScreen, in the pattern the
+     * unit's feature list picks (ControllerAkHost.forFeatures; the G0130 list keeps the config.yaml lattice).
+     */
     public static void akInstall(Context ctx) {
-        org.lumen.projector.ak.AkScreen.install(ctx, new org.lumen.projector.ak.ControllerAkHost());
+        org.lumen.projector.ak.AkScreen.install(ctx, org.lumen.projector.ak.ControllerAkHost.forFeatures(
+                GmpfFeatureList.read(sModel)));
     }
 
     public static void akLocaleChanged() {

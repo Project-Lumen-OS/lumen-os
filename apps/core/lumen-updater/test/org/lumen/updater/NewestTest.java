@@ -314,8 +314,21 @@ public final class NewestTest {
         }
     }
 
+    /** The user's word binds the install to the package he saw (Newest.confirmed, 2026-12-15). */
+    static void confirmRule() {
+        String a = "ab".repeat(32), b = "cd".repeat(32);
+        eq("confirm: the package the screen showed", true, Newest.confirmed(a, a));
+        eq("confirm: the same hash in upper case", true, Newest.confirmed(a.toUpperCase(java.util.Locale.ROOT), a));
+        eq("confirm: a newer package found since", false, Newest.confirmed(a, b));
+        eq("confirm: nothing confirmed", false, Newest.confirmed("", a));
+        eq("confirm: no word stored", false, Newest.confirmed(null, a));
+        eq("confirm: no package", false, Newest.confirmed(a, null));
+        eq("confirm: an empty word for an empty package", false, Newest.confirmed("", ""));
+    }
+
     public static void main(String[] a) {
         try {
+            confirmRule();
             scenario(a[0], a[1].toCharArray());
         } catch (Throwable t) {
             t.printStackTrace(System.out);
@@ -337,6 +350,8 @@ public final class NewestTest {
         SSLContext ctx = SSLContext.getInstance("TLS");
         ctx.init(kmf.getKeyManagers(), null, null);
         srv = new Server(ctx, (PrivateKey) k.getKey(alias, pw));
+        Http.sNet = new android.content.Context();           // the context the Store hands over: the switch is read through it
+        android.provider.Settings.Global.VALUE = 0;           // switch off (a context that is not there refuses every request)
         verifier = (j, s) -> Trust.verify(j, s, List.of(cert));
         Newest.pairPauseMs = 20;
         urls = new String[] {srv.base() + STABLE, srv.base() + BETA};

@@ -201,9 +201,23 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     public boolean getSmartAutofocus() throws RemoteException { return wire.retBool(key(GET_POWER_ON_AF_USE_DISTANCE)); }
     public boolean setSmartAutofocus(boolean on) throws RemoteException { return wire.boolRetBool(key(SET_POWER_ON_AF_USE_DISTANCE), on); }
 
-    /** setKstPrepare(enter, 2) around an optical zoom session, as stock ZoomStateView. Caller: panel.OpticalZoomPanel. */
+    /**
+     * The HAL has setKstPrepare. The RS 20 v1.6.52 library (IGmpf2 of 312 methods) lacks it: its stock screens send it
+     * through MiddleWareApi.notifyKeystone inside simpleCatch, so the call fails there and the manual keystone and zoom
+     * screens work on without it (newsettings KeyStoneWind:996 / :1120, ZoomStateView:562 / :1208).
+     */
+    public boolean hasKstPrepare() { return has(SET_KST_PREPARE); }
+
+    /**
+     * setKstPrepare(enter, 2) around an optical zoom session, as stock ZoomStateView. Caller: panel.OpticalZoomPanel. On a
+     * HAL without the call ({@link #hasKstPrepare}) nothing is sent and the session goes on, as on its stock: false.
+     */
     public boolean setKstPrepareForZoom(boolean enter) throws RemoteException {
         gate(GmpfGate.OPTICAL_ZOOM, "setKstPrepare(" + enter + ", 2)");
+        if (!hasKstPrepare()) {                     // not in this firmware's HAL: its stock goes on without the call
+            ZoomGuard.prepare(enter);
+            return false;
+        }
         K k = key(SET_KST_PREPARE);
         if (!enter) ZoomGuard.prepare(false);
         boolean r = wire.boolI32RetBool(k, enter, KST_PREPARE_ZOOM);

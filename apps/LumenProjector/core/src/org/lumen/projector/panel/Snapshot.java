@@ -54,7 +54,7 @@ final class Snapshot {
     Boolean powerOnAc;
     /** System temperature, deg C (Z9X IGmpf 438, HB TemperatureManager 6): the General row; null = read failed. */
     Integer temperature;
-    /** HB only, set by HbMenuFeatures where its gate is on: senior colour token (TV 179 / 181), rainbow reduction (DM 203). */
+    /** HB only, set by AidlMenuFeatures where its gate is on: senior colour token (TV 179 / 181), rainbow reduction (DM 203). */
     String elderColor;
     Boolean antiRbe;
     /** IGmpf 157: Ultra 120 Hz on (user timing 4); null = read failed. */

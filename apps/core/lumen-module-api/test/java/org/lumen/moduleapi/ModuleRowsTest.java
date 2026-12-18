@@ -120,4 +120,48 @@ public final class ModuleRowsTest {
         for (int i = 0; i <= ModuleRows.MAX_ROWS; i++) many.append("row picture r").append(i).append(" toggle t\n");
         assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse(many.toString()));
     }
+
+    /** Places (assets/lumen_module/places.tsv): each row's anchors in the file's order, rows without a line have none. */
+    @Test
+    public void placesGiveEachRowItsAnchors() throws Exception {
+        ModuleRows r = ModuleRows.parse(GOOD, "# where the rows stand\n"
+                + "beside\tflag\tpicture.black_tuning\tpicture.dynamic_black\n"
+                + "beside  about  settings.about   # a screen too\n");
+        assertThat(r.placesError()).isNull();
+        assertThat(r.row("flag").beside()).containsExactly("picture.black_tuning", "picture.dynamic_black").inOrder();
+        assertThat(r.row("about").beside()).containsExactly("settings.about");
+        assertThat(r.row("preset").beside()).isEmpty();
+        assertThat(r.row("level").beside()).isEmpty();
+        assertThat(ModuleRows.parse(GOOD, null).row("flag").beside()).isEmpty();
+        assertThat(ModuleRows.parse(GOOD, " \n# nothing\n").placesError()).isNull();
+        assertThat(ModuleRows.parse(GOOD).row("flag").beside()).isEmpty();
+    }
+
+    /**
+     * A bad places file costs only the places: every row stays (at its section's end), the module still runs, and the
+     * reason is kept for the log; a bad rows file is refused as without places.
+     */
+    @Test
+    public void aBadPlacesFileKeepsEveryRowWithoutPlaces() throws Exception {
+        String[] bad = {
+            "beside flag\n",                                                 // no anchor
+            "beside nope picture.hdr\n",                                     // no such row
+            "beside flag Picture.hdr\n",                                     // not a menu row key
+            "beside flag picture..hdr\n",
+            "beside flag picture.hdr picture.hdr\n",                         // an anchor twice
+            "beside flag a b c d e\n",                                       // more than MAX_ANCHORS
+            "beside flag picture.hdr\nbeside flag picture.3d\n",             // a row twice
+            "near flag picture.hdr\n",                                       // unknown directive
+            "beside flag picture.hdr\nbogus\n",                              // one bad line refuses every place
+        };
+        for (String b : bad) {
+            ModuleRows r = ModuleRows.parse(GOOD, b);
+            assertThat(r.placesError()).isNotNull();
+            assertThat(r.rows()).hasSize(4);
+            assertThat(r.runs()).isTrue();
+            for (ModuleRows.Row row : r.rows()) assertThat(row.beside()).isEmpty();
+        }
+        assertThat(ModuleRows.parse(GOOD, "beside flag a b c d\n").row("flag").beside()).hasSize(ModuleRows.MAX_ANCHORS);
+        assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse("bogus\n", "beside flag picture.hdr\n"));
+    }
 }

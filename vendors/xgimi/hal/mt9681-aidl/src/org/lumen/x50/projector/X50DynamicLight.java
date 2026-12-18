@@ -10,13 +10,14 @@ import java.util.function.BooleanSupplier;
 /**
  * The X50 family side of Dynamic laser (beta), a Lumen Store module
  * (org.lumen.module.dynamiclight, 2026-12-12: installed from the Store, its own row, installed = on): the light
- * ({@link Light}, DisplayManager 116 setUserLumensModeAndLevel with bSave 0, runtime only, ebl-1207 the design notes; the
+ * ({@link Light}, DisplayManager 116 setUserLumensModeAndLevel with bSave 0, runtime only, an earlier change the design notes; the
  * user's own level, DM 7, as the full light, back with the same call at that level) that Lumen Core's LightGovernor
  * holds for the module, and the vendor's dynamic black off at runtime with its RAM mark ({@link #dbleOff},
  * {@link #dbleBack}, the family's {@link DbleSwitch}: the dble lease the module holds while its rule is active, this
- * family's module capabilities). HDR, 3D, game mode, the light off and a DBLE someone turned on against the lease pause
- * the rule (and a paused rule gives its DBLE hold back: the user's DBLE works in HDR). No row and no stored choice here:
- * the module declares its row.
+ * family's module capabilities). HDR, 3D, game mode, the light off and a DBLE the user turned on against the lease pause
+ * the rule (and a paused rule gives its DBLE hold back: the user's DBLE works in HDR); a DBLE the vendor re-applied by
+ * itself under the lease (a signal or picture mode change) goes off again and the rule goes on. No row and no stored
+ * choice here: the module declares its row.
  */
 final class X50DynamicLight {
     private X50DynamicLight() {}
@@ -26,12 +27,15 @@ final class X50DynamicLight {
     }
 
     /** The family's DBLE switch under the lease: the HAL's dynamic black, the app's mark. */
-    private static final DbleSwitch DBLE = new DbleSwitch();
+    private static final DbleSwitch DBLE = DbleSwitch.SHARED;
+    /** The HAL thread: a DBLE the vendor re-applied under a hold goes off again there (DbleSwitch.retake). */
+    private static volatile Executor hal = Runnable::run;
 
     /** App start: the HAL and the mark; a DBLE an earlier run left off comes back (the module takes it again). */
-    static void install(DimHal dim, Mark dble, Executor hal) {
+    static void install(DimHal dim, Mark dble, Executor halThread) {
         DBLE.install(dim == null ? null : vendor(dim), dble);
-        hal.execute(X50DynamicLight::dbleBack);
+        hal = halThread;
+        halThread.execute(X50DynamicLight::dbleBack);
     }
 
     /** The vendor's dynamic black of the HAL (Sequences.dynamicBlackOn reads it as stock does). */
@@ -87,7 +91,9 @@ final class X50DynamicLight {
                 if (blackFrameOff.getAsBoolean() || !h.screenOn()) return true;      // Full frame to black has priority
                 if (h.hdrType() != 0 || h.format3d() != 0) return true;
                 if (HdmiSequences.gameOn(h.gameProp())) return true;
-                return DBLE.turnedOn(dble);                                           // someone turned DBLE on again
+                DbleSwitch.Check d = DBLE.check(dble);
+                if (d == DbleSwitch.Check.RESTORED) hal.execute(DBLE::retake);       // the vendor re-applied it: off again
+                return d == DbleSwitch.Check.PAUSE;                                   // the user turned DBLE on
             } catch (Exception e) {
                 return true;                                                          // cannot tell: stock light
             }

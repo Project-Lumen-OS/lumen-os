@@ -23,4 +23,7 @@
     <string name="lumen_m_inputs_undo">Kopyalamayı geri al</string>
     <string name="lumen_m_inputs_undo_ask">Her giriş kopyalamadan önceki %1$s (%2$s) ayarlarını geri alır. Devam edilsin mi?</string>
     <string name="lumen_m_inputs_undone">Önceki ayarlar geri geldi.</string>
+    <string name="lumen_m_inputs_game">Oyun moduna kopyala</string>
+    <string name="lumen_m_inputs_game_ask">%1$s (%2$s) ayarları bu sinyal türü için tüm girişlerin Oyun görüntü moduna geçer. Her giriş, oyun modu orada bir sonraki kez çalıştığında onları alır. Giriş gecikmesini artıran ayarlar ve dinamik siyah Oyun modundaki gibi kalır. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_game_done">Kaydedildi. Oyun modu bu ayarları oyun modu bir sonraki çalıştığında alır.</string>
 </resources>

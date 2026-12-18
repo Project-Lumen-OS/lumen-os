@@ -40,7 +40,7 @@ final class KeyBindView extends View {
     static final int WARN = Theme.Color.BOOST_TEXT, GOOD = Theme.Color.GOOD_1X;
     /**
      * The focused row and its text and icons: the focused panel row of every Lumen menu on this dark page (white text
-     * on the Lumen blue read as white on light cyan on a projector wall, Slava 2026-11-19).
+     * on the Lumen blue read as white on light cyan on a projector wall, a tester 2026-11-19).
      */
     static final int FOCUS = DARK.pfocus, ON_FOCUS = DARK.onPfocus;
     /** The tile behind an action's icon: on a plain row, on the focused row. */

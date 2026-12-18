@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.game;
 
-import android.util.Log;
-
-import org.lumen.menu.GamePictureOption;
-import org.lumen.projector.AiScenePolicy;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.MemcLevel;
@@ -15,20 +11,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The gmpf driver of core {@link GamePicture} (Z9X, RS 20, Z9X HB): the user's picture mode in game mode when the option
- * Allow picture mode in game mode is on. Calls: getGameModeProp (IGmpf2 55, HB DISPLAY 148), getHdrType (620, HB TV 78),
- * the picture mode (667 / 668, HB TV 33 / 34, as the menu's picture mode row writes it, then AiScenePolicy.afterOwnWrite),
- * motion compensation (669 / 670, HB TV 31 / 32) and noise reduction (HB TV 29 / 30, the 3DNR pair of the professional
- * page), each only where its getter answers in range on this unit (the setting exists). Ultra 120 Hz (Z9X) is an output
- * timing Lumen keeps in its own preference, not a value of a picture mode, so a picture mode change does not turn it on.
- * Two entries: {@link #picked} after the menu's picture mode write (HbPictureRows, Z9xPictureRows), {@link #keep} at the
- * re-send moments ({@link GmpfGameKeep}). HAL thread only.
+ * The gmpf driver of core {@link GamePicture} (Z9X, RS 20, HB): the user's own motion compensation and noise reduction
+ * levels that the removed option Allow picture mode in game mode held come back when the game mode reads off. Calls:
+ * getGameModeProp (IGmpf2 55, HB DISPLAY 148), getHdrType (620, HB TV 78), the picture mode (668, HB TV 34), motion
+ * compensation (669 / 670, HB TV 31 / 32) and noise reduction (HB TV 29 / 30, the 3DNR pair of the professional page),
+ * each only where its getter answers in range on this unit (the setting exists). One entry: {@link #keep} at the re-send
+ * moments ({@link GmpfGameKeep}), only while something is held. HAL thread only.
  */
 public final class GmpfGamePicture {
-    private static final String TAG = "LumenGamePicture";
-    /** The vendor's game picture mode (getPictureMode reads 4 while its game mode runs: stock isGameModeBasic). */
-    static final int GAME_PICTURE = 4;
-
     private GmpfGamePicture() {}
 
     /** The AI scenes 10..17 read as the AI mode (PictureMode.fromWire), so a scene change is no picture mode change. */
@@ -62,13 +52,6 @@ public final class GmpfGamePicture {
             @Override public int[] prop() throws Exception { return g2.getGameModeProp(); }
             @Override public int hdrType() throws Exception { return g.getHdrType(); }
             @Override public int mode() throws Exception { return plain(g.getPictureModeRaw()); }
-            @Override public boolean write(int mode) throws Exception {
-                PictureMode m = PictureMode.fromWire(mode);
-                if (m == null || !g.setPictureMode(m)) return false;                  // a user mode is not written back
-                AiScenePolicy.afterOwnWrite(g, m.wire);
-                return plain(g.getPictureModeRaw()) == m.wire;
-            }
-            @Override public boolean gamePicture(int mode) { return mode == GAME_PICTURE; }
             @Override public List<GamePicture.Latency> latency() { return latency; }
         };
     }
@@ -91,21 +74,9 @@ public final class GmpfGamePicture {
         }
     }
 
-    /**
-     * HAL thread, after the menu's picture mode write returned true: with the option on and game mode running the mode is
-     * the game mode's pick, and the settings that add frames of delay go off at once. Nothing read with the option off.
-     */
-    public static void picked(GmpfClient g, Gmpf2Client g2, int wire) throws Exception {
-        if (!GamePictureOption.on() || !GamePicture.installed()) return;
-        GamePicture.Vendor v = vendor(g, g2);
-        String r = GamePicture.chose(v, true, plain(wire));
-        if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);
-        Log.i(TAG, "picture mode in game: " + r);
-    }
-
-    /** HAL thread, a re-send moment: the pick back where the vendor's game picture replaced it, then latency off. */
+    /** HAL thread, a re-send moment: the held levels back once the game mode reads off. Nothing read without a hold. */
     static String keep(GmpfClient g, Gmpf2Client g2) throws Exception {
-        if (!GamePicture.busy()) return "kept: nothing picked";
-        return GamePicture.apply(vendor(g, g2), GamePictureOption.on());
+        if (!GamePicture.busy()) return "kept: nothing held";
+        return GamePicture.restore(vendor(g, g2));
     }
 }

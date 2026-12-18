@@ -1,0 +1,3 @@
+# the line tests of the HB line (tools/arch/suites.sh line_tests): the Lumen OS Live only rules and the codes an image of
+# the line puts on the shared script lists, read from the registry
+tools/devices/test/live_only_test.py

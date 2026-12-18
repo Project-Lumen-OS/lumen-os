@@ -44,4 +44,5 @@
     <string name="lumen_report_bytes">已傳送 %1$s，共 %2$s</string>
     <string name="lumen_report_code">報告代碼</string>
     <string name="lumen_report_inc_starts">最近 5 次啟動的記錄。報告最大約 25 MB。</string>
+    <string name="lumen_report_err_no_contact">已開啟「不連線 Lumen 伺服器」，不會向我們的伺服器傳送任何內容。若要傳送報告，請在設定中將其關閉。</string>
 </resources>

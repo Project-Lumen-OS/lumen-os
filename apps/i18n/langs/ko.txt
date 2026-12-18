@@ -333,7 +333,9 @@ btn_check=업데이트 확인
 row_auto=자동 업데이트
 auto_notify=알림만 받기
 auto_download=자동으로 다운로드
+auto_install=자동으로 설치
 auto_hint=동의 없이 업데이트가 설치되는 일은 없습니다.
+auto_hint_install=프로젝터가 유휴 상태일 때만 설치하며, 영화, 음악 또는 HDMI 입력 중에는 설치하지 않습니다. 새 버전은 다음 재시작 때 시작됩니다.
 row_beta=베타 업데이트
 beta_on=사용
 beta_hint=베타 버전은 더 일찍 제공되지만 테스트가 덜 되어 있습니다. 끄면 더 새로운 정식 버전이 나올 때까지 현재 버전이 유지됩니다.
@@ -412,6 +414,7 @@ lic_disclaimer=Lumen OS는 독립 프로젝트이며 XGIMI, Google 또는 Lineag
 ch_updates=시스템 업데이트
 n_available_body=열어서 다운로드하고 설치하세요.
 n_ready_title=다시 시작하여 업데이트 완료
+n_auto_title=Lumen OS %1$s 자동 설치 중
 
 # Lumen OS 1.0
 done_unhealthy_title=Lumen OS %1$s 실행 중
@@ -750,6 +753,7 @@ lumen_color_optimization=색상 최적화
 lumen_color_range=색 범위
 lumen_color_space=색 공간
 lumen_color_temp_1=색온도 1
+lumen_color_temp_2=색온도 2
 lumen_color_temperature=색온도
 lumen_compatible_hdmi_1_4=호환 (HDMI 1.4)
 lumen_connect=연결
@@ -1276,8 +1280,8 @@ store_fact_signed=Lumen, 확인됨
 store_note_installed=설치 직후 이 행이 나타났습니다. 모듈을 삭제하면 행과 설정도 함께 사라집니다.
 store_note_available=설치하면 이 페이지에 행이 나타납니다. 모듈을 삭제하면 행과 설정도 함께 사라집니다.
 store_next_row=행이 %1$s 페이지에 나타나고 바로 작동합니다.
-store_next_updates=새 버전은 Store가 매일 확인할 때 자동으로 설치합니다.
-store_next_remove=모듈은 언제든지 삭제할 수 있습니다.
+store_next_updates=새 버전은 업데이트에서 기다리며 확인할 때만 설치됩니다.
+store_next_remove=여기서 언제든지 삭제할 수 있습니다.
 store_step_of=%2$d단계 중 %1$d단계
 store_step_download=다운로드
 store_step_downloaded=%1$s 다운로드됨
@@ -1295,3 +1299,54 @@ store_card_restart=다시 시작하면 적용
 video_tip_title=스크린 조정
 video_tip_desc=최상의 화질을 위해 스크린 크기와 게인을 설정하세요
 video_tip_action=OK를 눌러 스크린 설정
+
+# Lumen OS 1.0
+@scopes/strings_scopes.xml
+lumen_scopes_lines_ire=기준선: 0, 50, 100 IRE
+lumen_scopes_lines_nits=기준선: %1$s니트
+lumen_scopes_measured=측정 대상: 프레임 캡처의 %1$d × %2$d 사본
+lumen_scopes_secure=보호된 영상: 측정할 수 없음
+lumen_scopes_no_video=측정할 화면 없음
+lumen_scopes_targets=목표: %1$s, 75%% 컬러 바
+lumen_scopes_skin=점선: 피부톤
+lumen_scopes_input=입력: %1$s
+lumen_scopes_output=출력: %1$s
+lumen_scopes_frame=프레임 최대 %1$s니트, APL %2$d%%
+lumen_scopes_light=레이저 %1$d/1000
+lumen_scopes_light_dble_off=레이저 %1$d/1000, DBLE 끔
+lumen_scopes_light_dble_on=레이저 %1$d/1000, DBLE 켬
+lumen_scopes_light_dble_high=레이저 %1$d/1000, DBLE 켬, 높음
+lumen_scopes_light_dble_low=레이저 %1$d/1000, DBLE 켬, 낮음
+lumen_scopes_hdr_meta=MaxCLL %1$d, MaxFALL %2$d니트
+lumen_scopes_range_full=전체 범위
+lumen_scopes_range_limited=제한 범위
+lumen_scopes_bits=%1$d비트
+lumen_scopes_scale_pq=눈금: PQ 신호, 추정치
+lumen_scopes_scale_hlg=눈금: HLG 신호, 피크 %1$d니트
+lumen_scopes_scale_sdr=눈금: 감마 2.4, 피크 %1$d니트
+lumen_scopes_scale_screen=눈금: 화면의 빛, 피크 %1$d니트
+lumen_scopes_mark_dble=DBLE 클립
+lumen_scopes_mark_max=프레임 최대
+
+# Lumen OS 1.0
+@waveform/strings.xml
+waveform_row=파형
+waveform_view_row=파형 보기
+waveform_luma=휘도
+waveform_parade=RGB 퍼레이드
+
+# Lumen OS 1.0
+@vectorscope/strings.xml
+vectorscope_row=벡터스코프
+vectorscope_targets_row=벡터스코프 목표
+vectorscope_auto=신호에 따라
+vectorscope_bt709=Rec. 709
+vectorscope_bt2020=Rec. 2020
+
+# Lumen OS 1.0
+@brightness/strings.xml
+brightness_row=밝기 측정기
+brightness_scale_row=밝기 눈금
+brightness_signal=신호 니트
+brightness_screen=화면의 빛
+brightness_peak_row=화면 피크(니트)

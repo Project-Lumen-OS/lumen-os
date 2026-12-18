@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * EdidBridge (the app's side of the image's root EDID bridge, lumen_edid.sh) in virtual time against the android stubs
  * of test/bridge: an image without the bridge is never asked and never waited for, a bridge init never started is
- * given up after START_MS (LR-DSYG5C: the projector app's binder thread slept the full 8 s twice while it held Core's
+ * given up after START_MS (a user report: the projector app's binder thread slept the full 8 s twice while it held Core's
  * hdmi_audio, and the main thread waited for it), a started bridge gets TIMEOUT_MS, the bridge's log line counts as
  * started when init's state cannot be read, the main thread is refused at once, and the answers decode as before.
  *   sh apps/core/lumen-hdmi/test/run.sh

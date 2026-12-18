@@ -4,7 +4,7 @@
 # umount / chcon / chown are shims that log, the vendor's tv folder holds EDID-sized files (one a link into G0000 as
 # on the HB). Checks: the model gate, the stock copy (names, sizes, never while bound), the gate of a bind (stock name,
 # stock size, at most 5 bytes, none in the base block, at most 32 files, nothing mounted when refused), the binds on the
-# real paths from a read-only tmpfs that holds 32 copies at any page size (an X50 Ultra's 25 files: LR-DSYG5C), unbind
+# real paths from a read-only tmpfs that holds 32 copies at any page size (an X50 Ultra's 25 files: a user report), unbind
 # ("was"), bad requests unanswered, a request that comes while the script runs served before it exits, and the bridge's
 # own log (every refusal and failure with its reason and the failing command's words, capped, readable by the app's
 # group).   sh vendors/xgimi/image/test/edid_bridge_test.sh
@@ -42,7 +42,12 @@ fi
 if [ -f "$W/fail_bind" ]; then
   case "\$*" in "-o bind,ro "*/edid21_2.bin) echo "mount: '\$3'->'\$4': Permission denied" >&2; exit 1 ;; esac
 fi
-case "\$*" in "-t tmpfs "*) mkdir -p "\$6"; echo "lumen_edid \$6 tmpfs rw 0 0" >> "$R/proc/mounts" ;; esac
+case "\$*" in "-t tmpfs "*) mkdir -p "\$6"; echo "\$5 \$6 tmpfs rw 0 0" >> "$R/proc/mounts" ;; esac
+# a remount changes the tmpfs's mode in the mount table (dvstate reads it)
+case "\$2" in
+  remount,ro) sed "s# \$3 tmpfs rw # \$3 tmpfs ro #" "$R/proc/mounts" > "$R/proc/mounts.new"; mv "$R/proc/mounts.new" "$R/proc/mounts" ;;
+  remount,rw) sed "s# \$3 tmpfs ro # \$3 tmpfs rw #" "$R/proc/mounts" > "$R/proc/mounts.new"; mv "$R/proc/mounts.new" "$R/proc/mounts" ;;
+esac
 exit 0
 EOF
 cat > "$B/umount" <<EOF
@@ -194,7 +199,7 @@ check "after unbind stock is copied again" '[ "$(run stock-g1)" = "stock-g1 ok 3
 rm -rf "$TV"
 check "no tv folder: none" '[ "$(run stock-g2)" = "stock-g2 none" ]'
 
-# a big unit's folder: 8 EDID files per input of three, and edid21_4 (25 files, as on the units of LR-DSYG5C)
+# a big unit's folder: 8 EDID files per input of three, and edid21_4 (25 files, as on the units of a user report)
 TV=$R/mnt/vendor/xgimiconfig/G0111/tv
 mkdir -p "$TV"
 edid "$W/e256" 256
@@ -231,6 +236,121 @@ check "32 copies are bound" '[ "$(run bind-n3)" = "bind-n3 ok 32" ] && [ "$(run 
 awk 'BEGIN { for (i = 0; i < 800; i++) print "12-13 05:00:00 old-" i ": a line of an earlier request" }' >> "$BLOG"
 check "the log is cut to its newer half past 32 KiB" '[ "$(wc -c < "$BLOG")" -gt 32768 ] && [ "$(run unbind-p1)" = "unbind-p1 ok" ] \
   && [ "$(wc -c < "$BLOG")" -le 16600 ] && grep -q "unbind-p1: answer ok$" "$BLOG" && ! grep -q "old-1: " "$BLOG"'
+
+# ---- the Dolby Vision target files (dv verbs): a TITAN's HDR.ini names three user files, the vendor wrote two of them
+check "dv: a model without the HDR.ini: none" '[ "$(run dvstock-v0)" = "dvstock-v0 none" ]'
+DM=H0063
+printf "$DM" > "$W/props/ro.boot.xgimi.modelname"
+VX=$R/mnt/vendor/xgimiconfig/$DM
+mkdir -p "$VX/HDR" "$VX/HDR_BIN"
+cat > "$VX/HDR/HDR.ini" <<EOF
+[dolby_level]
+dolby_3d_lut0 = "/mnt/vendor/xgimiconfig/$DM/HDR_BIN/dolby_01.bin"
+dolby_factory = "/mnt/vendor/xgimiconfig/$DM/HDR_BIN/dolby_factory_01.cfg"
+dolby_user = "/mnt/vendor/xgimiconfig/$DM/HDR_BIN/dolby_user_01.txt"
+fluorescence_dolby_user = "/mnt/vendor/xgimiconfig/$DM/HDR_BIN/dolby_user_02.txt"
+five_dolby_user = "/mnt/vendor/xgimiconfig/$DM/HDR_BIN/dolby_user_03.txt"
+other_dolby_user = "/data/dolby_user_04.txt"
+EOF
+mkdir -p "$R/data"
+echo "a user file outside the vendor folder" > "$R/data/dolby_user_04.txt"
+dvuser() {   # dvuser FILE TMAX TMIN: a user file the way the vendor writes it
+  : > "$1"
+  for s in "[Global]" "[PictureMode = 0]" "[PictureMode = 1]" "[PictureMode = 2]"; do
+    printf '%s\nTmax = %s\nTmin = %s\nTgamma = 2.200\nTPrimaries = 0.72240 0.27510 0.12610 0.81400 0.13870 0.03770 0.31270 0.32900\n\n' "$s" "$2" "$3" >> "$1"
+  done
+}
+dvuser "$VX/HDR_BIN/dolby_user_01.txt" 307.5000 0.1000
+dvuser "$VX/HDR_BIN/dolby_user_02.txt" 380.7000 0.1000
+echo factory > "$VX/HDR_BIN/dolby_factory_01.cfg"
+cp "$VX/HDR_BIN/dolby_user_01.txt" "$W/real01"
+cp "$VX/HDR_BIN/dolby_user_02.txt" "$W/real02"
+DVD=$R/dev/lumen_edid/dv
+DVM=$R/mnt/lumen_dv
+DN=$DVD/new
+mkdir -p "$VX/tv"                                   # the EDID folder of this model (an EDID unbind below)
+check "dv: no layer, dvstate says 0" '[ "$(run dvstate-v1)" = "dvstate-v1 ok 0" ]'
+check "dv: dvsnap without a layer is refused" '[ "$(run dvsnap-v2)" = "dvsnap-v2 refused" ]'
+: > "$LOG"
+check "dv: dvopen before dvstock is refused, nothing mounted" '[ "$(run dvopen-v3)" = "dvopen-v3 refused" ] && nomount'
+check "dv: dvstock copies the two user files that exist, nothing else" '[ "$(run dvstock-v4)" = "dvstock-v4 ok 2" ] \
+  && [ "$(ls "$DVD/stock" | tr "\n" " ")" = "dolby_user_01.txt dolby_user_02.txt " ] \
+  && cmp -s "$DVD/stock/dolby_user_01.txt" "$W/real01" && [ "$(ls -l "$DVD/stock/dolby_user_02.txt" | cut -c1-10)" = "-rw-r-----" ]'
+: > "$W/fail_tmpfs"
+: > "$LOG"
+check "dv: a tmpfs that cannot be mounted: failed, no layer" '[ "$(run dvopen-v5)" = "dvopen-v5 failed" ] && [ ! -s "$DVD/layer.txt" ] \
+  && ! grep -q "^mount -o bind" "$LOG" && [ "$(run dvstate-v6)" = "dvstate-v6 ok 0" ]'
+rm -f "$W/fail_tmpfs"
+: > "$LOG"
+check "dv: dvopen puts ONE writable tmpfs over both files, plain binds" '[ "$(run dvopen-v7)" = "dvopen-v7 ok 2" ] \
+  && grep -qx "mount -t tmpfs -o mode=0755,size=512k,nr_inodes=16 lumen_dv $DVM" "$LOG" \
+  && grep -qx "mount -o bind $DVM/dolby_user_01.txt $(readlink -f "$VX/HDR_BIN/dolby_user_01.txt")" "$LOG" \
+  && [ "$(grep -c "^mount -o bind" "$LOG")" -eq 2 ] && ! grep -q "remount,ro" "$LOG" \
+  && cmp -s "$DVM/dolby_user_02.txt" "$W/real02" && [ "$(wc -l < "$DVD/layer.txt")" -eq 2 ] \
+  && [ "$(run dvstate-v8)" = "dvstate-v8 ok 2 rw" ]'
+dvuser "$DVM/dolby_user_01.txt" 169.2000 0.1000     # the vendor writes another DV screen size into the layer
+check "dv: dvsnap copies what the layer holds now, for the app group only" '[ "$(run dvsnap-v9)" = "dvsnap-v9 ok 2" ] \
+  && cmp -s "$DVD/top/dolby_user_01.txt" "$DVM/dolby_user_01.txt" && [ "$(ls -l "$DVD/top/dolby_user_01.txt" | cut -c1-10)" = "-rw-r-----" ]'
+sealed() {   # sealed FILE TMAX TMIN
+  dvuser "$W/want" "$2" "$3"
+  cmp -s "$1" "$W/want"
+}
+seal_try() {   # seal_try REQ: the answer of dvseal with what is in new/, the layer unchanged when refused
+  cp "$DVM/dolby_user_01.txt" "$W/before01"
+  : > "$LOG"
+  a=$(run "$1")
+  [ "$a" = "$1 refused" ] && cmp -s "$DVM/dolby_user_01.txt" "$W/before01" && ! grep -q "remount" "$LOG"
+}
+rm -f "$DN"/*
+dvuser "$DN/dolby_user_01.txt" 999.0000 0.0050
+check "dv: a seal that changes Tmax is refused, the layer unchanged" 'seal_try dvseal-w1'
+dvuser "$DN/dolby_user_01.txt" 169.2000 0.0000
+check "dv: a Tmin of 0 is refused" 'seal_try dvseal-w2'
+dvuser "$DN/dolby_user_01.txt" 169.2000 1.0000
+check "dv: a Tmin of 1 nit is refused" 'seal_try dvseal-w3'
+dvuser "$DN/dolby_user_01.txt" 169.2000 0.005
+check "dv: another length is refused" 'seal_try dvseal-w4'
+dvuser "$DN/dolby_user_01.txt" 169.2000 0.0050
+printf 'x' | dd of="$DN/dolby_user_01.txt" bs=1 seek=$(($(wc -c < "$DN/dolby_user_01.txt") - 1)) count=1 conv=notrunc 2>/dev/null
+check "dv: a copy without the final newline is refused" 'seal_try dvseal-w5'
+rm -f "$DN"/*
+dvuser "$DVM/dolby_user_02.txt" 1.0000 0.1000      # a line of the Tmin shape that is not a Tmin line
+sed 's/^Tmax = 1.0000$/Tmin = 0.0050/' "$DVM/dolby_user_02.txt" > "$DN/dolby_user_02.txt"
+check "dv: another line turned into a Tmin line is refused" 'seal_try dvseal-w5b'
+cp "$W/real02" "$DVM/dolby_user_02.txt"
+rm -f "$DN"/*
+dvuser "$DN/dolby_user_03.txt" 169.2000 0.0050
+check "dv: a user file the layer does not hold is refused" 'seal_try dvseal-w6 && grep -q "not under the layer: dolby_user_03.txt" "$BLOG"'
+rm -f "$DN"/*
+cp "$VX/HDR_BIN/dolby_factory_01.cfg" "$DN/dolby_factory_01.cfg"
+check "dv: a name that is not a user file is refused" 'seal_try dvseal-w7'
+rm -f "$DN"/*
+check "dv: an empty inbox is refused" 'seal_try dvseal-w8'
+dvuser "$DN/dolby_user_01.txt" 169.2000 0.0050
+dvuser "$DN/dolby_user_02.txt" 380.7000 0.0050
+: > "$LOG"
+check "dv: the seal writes the copies into the layer and makes it read-only" '[ "$(run dvseal-w9)" = "dvseal-w9 ok 2" ] \
+  && sealed "$DVM/dolby_user_01.txt" 169.2000 0.0050 && sealed "$DVM/dolby_user_02.txt" 380.7000 0.0050 \
+  && [ "$(grep -n "remount,rw $DVM" "$LOG" | cut -d: -f1)" -lt "$(grep -n "remount,ro $DVM" "$LOG" | cut -d: -f1)" ] \
+  && [ "$(run dvstate-w10)" = "dvstate-w10 ok 2 ro" ]'
+dvuser "$DN/dolby_user_01.txt" 169.2000 0.1000
+dvuser "$DN/dolby_user_02.txt" 380.7000 0.1000
+check "dv: the stock floor goes back the same way" '[ "$(run dvseal-w11)" = "dvseal-w11 ok 2" ] && sealed "$DVM/dolby_user_02.txt" 380.7000 0.1000'
+: > "$LOG"
+check "dv: a second dvopen keeps the layer and makes it writable again" '[ "$(run dvopen-w12)" = "dvopen-w12 ok 2" ] \
+  && grep -qx "mount -o remount,rw $DVM" "$LOG" && ! grep -q "tmpfs\|bind" "$LOG" && [ "$(run dvstate-w13)" = "dvstate-w13 ok 2 rw" ]'
+dvuser "$VX/HDR_BIN/dolby_user_01.txt" 100.0000 0.2000
+check "dv: dvstock while the layer is up keeps the copies of before it" '[ "$(run dvstock-w14)" = "dvstock-w14 ok 2" ] \
+  && cmp -s "$DVD/stock/dolby_user_01.txt" "$W/real01"'
+cp "$W/real01" "$VX/HDR_BIN/dolby_user_01.txt"
+: > "$LOG"
+check "dv: an EDID unbind leaves the Dolby Vision layer alone" '[ "$(run unbind-w15)" = "unbind-w15 ok" ] && ! grep -q "lumen_dv" "$LOG" \
+  && grep -q " $DVM tmpfs" "$R/proc/mounts"'
+check "dv: the real vendor files were never written" 'cmp -s "$VX/HDR_BIN/dolby_user_01.txt" "$W/real01" && cmp -s "$VX/HDR_BIN/dolby_user_02.txt" "$W/real02"'
+check "dv: the script never writes a real Dolby Vision path, never unbinds the layer" '! grep -nE "^[^#]*> *\"?\\\$t\"?( |$)" "$SCRIPT" \
+  && ! grep -nE "^[^#]*umount[^#]*(DVLIST|dolby)" "$SCRIPT"'
+printf 'G0082' > "$W/props/ro.boot.xgimi.modelname"
+check "dv: another model is refused" '[ "$(run dvstock-w16)" = "dvstock-w16 refused" ]'
 
 check "rc: root oneshot on the request prop after boot, the inbox for the system uid" 'grep -qx "service lumen_edid /system/bin/sh /system/etc/lumen/lumen_edid.sh" "$RC" \
   && grep -qx "on property:sys.lumen.edid.req=\* && property:sys.boot_completed=1" "$RC" \

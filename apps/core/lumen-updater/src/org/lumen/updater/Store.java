@@ -2,6 +2,8 @@
 package org.lumen.updater;
 
 import android.content.Context;
+
+import org.lumen.privacy.StatisticsConsent;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,7 +23,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * in this process.
  */
 public final class Store implements Newest.Offers {
-    public static final int AUTO_OFF = 0, AUTO_NOTIFY = 1, AUTO_DOWNLOAD = 2;
+    /** The update modes (AutoMode: Notify only by default, Off only as a choice saved by an earlier build). */
+    public static final int AUTO_OFF = AutoMode.OFF, AUTO_NOTIFY = AutoMode.NOTIFY, AUTO_DOWNLOAD = AutoMode.DOWNLOAD,
+            AUTO_INSTALL = AutoMode.INSTALL;
 
     private static Store sInstance;
     private static final CopyOnWriteArrayList<Runnable> sListeners = new CopyOnWriteArrayList<>();
@@ -33,10 +37,12 @@ public final class Store implements Newest.Offers {
     private Store(Context c) {
         app = c.getApplicationContext();
         p = app.createDeviceProtectedStorageContext().getSharedPreferences("ota", Context.MODE_PRIVATE);
+        StatisticsConsent.on(app);   // import an old opt-out before the updater sends
         Ota.setBeta(beta());
     }
 
     public static synchronized Store get(Context c) {
+        if (Http.sNet == null) Http.sNet = c.getApplicationContext();
         if (sInstance == null) sInstance = new Store(c);
         return sInstance;
     }
@@ -191,8 +197,18 @@ public final class Store implements Newest.Offers {
     public long lastCheck() { return p.getLong("last_check", 0); }
     public void setLastCheck(long t) { p.edit().putLong("last_check", t).apply(); changed(); }
 
+    // ---- the user's word
+    /** The sha256 of the package the user confirmed on the update screen (Newest.confirmed); "" = none. */
+    public String confirmedSha() { return p.getString("confirmed_sha", ""); }
+    public void setConfirmedSha(String sha) { p.edit().putString("confirmed_sha", sha == null ? "" : sha).apply(); }
+
+    /** The sha256 of the package Install automatically started in the idle window (IdleInstall); "" = none. */
+    public String autoSha() { return p.getString("auto_sha", ""); }
+    public void setAutoSha(String sha) { p.edit().putString("auto_sha", sha == null ? "" : sha).apply(); }
+
     // ---- settings
-    public int autoMode() { return p.getInt("auto", AUTO_DOWNLOAD); }
+    /** The user's mode, else the default (2026-12-16: Notify only; the old default was never saved). */
+    public int autoMode() { return p.getInt("auto", AutoMode.DEFAULT); }
     public void setAutoMode(int m) { p.edit().putInt("auto", m).apply(); changed(); }
 
     /** "Beta updates": true on, false off, null never chosen (the build type decides, Ota.betaOn). */
@@ -210,17 +226,6 @@ public final class Store implements Newest.Offers {
         if (on != betaPublished()) { p.edit().putBoolean("beta_published", on).apply(); changed(); }
     }
 
-    /** "Send anonymous statistics" (Stats); default Stats.DEFAULT_ON. */
-    public boolean statsOn() { return p.getBoolean("stats", Stats.DEFAULT_ON); }
-
-    /** Off forgets the install id and the last send: turning it on again starts as a new install. */
-    public void setStatsOn(boolean on) {
-        SharedPreferences.Editor e = p.edit().putBoolean("stats", on);
-        if (!on) e.remove("stats_id").remove("stats_day").remove("stats_try").remove("stats_vc").remove("stats_version");
-        e.apply();
-        changed();
-    }
-
     /**
      * This install saw the statistics choice: the first setup's Done page (StateProvider "stats_seen") or the
      * one-time notice after an update (Notice). Not cleared by the switch.
@@ -235,6 +240,10 @@ public final class Store implements Newest.Offers {
     public void setNoticeDue(boolean b) { p.edit().putBoolean("notice_due", b).apply(); }
 
     /** The random install id of Stats, made on first use. */
+    void resetStatsDelivery() {
+        StatisticsConsent.resetDelivery(app, p, "stats_id", "stats_day", "stats_try", "stats_vc", "stats_version", "stats_boot");
+    }
+
     public synchronized String statsId() {
         String id = p.getString("stats_id", "");
         if (id.isEmpty()) {

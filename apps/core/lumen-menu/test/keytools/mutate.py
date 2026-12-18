@@ -83,7 +83,7 @@ for kst, name in (("panel/ManualKeystonePanel.java", "Z9X"), ("panel/Play6Keysto
     MUTANTS += [
         (name + ": the fine corner adjustment is no tool panel", Z + kst, wiring.TOOL_PANEL,
          "    protected boolean takesMenuKey() { return false; }"),
-        # keystone-fine-1211: the held gear switches 1-pixel steps (org.lumen.menu.KeystoneStep)
+        # the held gear switches 1-pixel steps (org.lumen.menu.KeystoneStep)
         (name + ": the held gear does not switch pixel steps", Z + kst,
          "    protected void onMenuHeld() {\n        boolean on = step.toggle();\n", "    protected void onMenuHeld() {\n        boolean on = false;\n"),
         (name + ": the arrows move by the stock step only", Z + kst,
@@ -107,7 +107,7 @@ MUTANTS += [
     ("a tool panel's held gear is a short MENU press", PN, "        if (!held) {\n            long t = SystemClock.uptimeMillis();",
      "        if (true) {\n            long t = SystemClock.uptimeMillis();"),
 ]
-# manual focus is one core class for every family since step 3b part 3 (the Play 6 copy is gone); LR-PVFCD0: an overlay
+# manual focus is one core class for every family since step 3b part 3 (the Play 6 copy is gone); a user report: an overlay
 # window of the host (ToolWindow), never an activity that pauses the player in front
 TW, MF = wiring.TW, Z + "ManualFocusWindow.java"
 MUTANTS += [
@@ -184,6 +184,11 @@ MUTANTS += [
      "    void gearShort() { ProjectorMenu.get(app).onGearShort(); }", "    void gearShort() { ProjectorMenu.get(app).toggle(); }"),
     ("gear: the Play 6 menu toggles the card", Z + "panel/Play6Menu.java", "        get(c).onGearShort();", "        get(c).toggle();"),
     ("gear: the X50 menu toggles the card", X + "X50Menu.java", "        get(c).onGearShort();", "        get(c).toggle();"),
+    # ---- a waiting window that closes tells its owner (TITAN Noir Max beta25: tiles dead until restart)
+    ("a dropped waiting window never tells its owner", AH, "        if (p != null) closedWaiting(p);\n        finishIfIdle();",
+     "        if (p != null) p.showing = false;\n        finishIfIdle();"),
+    ("the attach timeout never tells the owner", AH, "            pending = null;\n            closedWaiting(p);", "            pending = null;\n            p.showing = false;"),
+    ("a waiting window tells its owner twice", AH, "        if (!was) return;\n", ""),
 ]
 
 

@@ -55,3 +55,8 @@ mkdir -p "$OUT/vae"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/vae" "$S/VendorAudioEvents.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$HERE/test/org/lumen/audio/VendorAudioEventsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/vae" org.lumen.audio.VendorAudioEventsTest "$G"
+# the format names LumenInfo and the Sound info module share
+mkdir -p "$OUT/names"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/names" "$S/CodecNames.java" \
+  "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$HERE/test/org/lumen/audio/CodecNamesTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/names" org.lumen.audio.CodecNamesTest

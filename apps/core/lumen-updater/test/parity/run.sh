@@ -32,9 +32,9 @@ find "$HERE/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.files"
 
 fail=0
 # RECIPES: "<codename> <app> <golden name>"; a model added later gets its own golden from its first run (--record)
-RECIPES=${PARITY_RECIPES:-"g0082 Z9xUpdater z9x
+RECIPES=${PARITY_RECIPES:-"g0082 LumenUpdater z9x
 g0130 LumenUpdater hb
-g0058 Play6Updater play6"}
+g0058 LumenUpdater play6"}
 echo "$RECIPES" | while read -r dev app name; do
   [ -n "$dev" ] || continue
   T=$OUT/$name
@@ -69,7 +69,7 @@ for l in sys.stdin.read().split("\n"):
         print(l)
 ' "$HERE/rewritten.txt" "$T/static.txt")
   # the shared icon set (apps/core/lumen-icons) and the brand mark (apps/core/lumen-ui/share/brand, the update screens' brand line
-  # since update-ux-1130) join every updater: their drawables and tints are additions, any other new resource is
+  # since an earlier change) join every updater: their drawables and tints are additions, any other new resource is
   # still a change of the face
   added=$(LC_ALL=C comm -13 "$HERE/golden/$name.static" "$T/static.txt" | grep -v '^value ' \
     | grep -Ev '^res (drawable/lumen_ic_[a-z0-9_]+|drawable/lumen_mark_mono|color/lumen_icon_tint(_on)?)\.xml ' || true)

@@ -2,7 +2,7 @@
 
 The TV look of every Lumen app that is not frozen: `org.lumen.ui.TvFocus` (D-pad focus of buttons, dark dialogs,
 own toast view, focusable panels, unclip of a scaled button) and `org.lumen.ui.Tokens` (the colours; accent #3B78E7,
-owner decision D3).
+decision D3).
 
 Notices (`TvFocus.toast`): the system shows an app's own toast view only while the app has a resumed activity, or for
 the system uid. The X50 family's app is the system uid and keeps the toast. The gmpf projector app (org.lumen.projector
@@ -20,12 +20,12 @@ Users: LumenInstaller, LumenDsuInstall (apps/<App>/app.layers), LumenEyeGuard, L
 (devices/g0111/app/*.layers). The Z9X, HB and Play 6 projector apps take it with lumen-menu, whose sound output page
 (2026-11-18) is drawn in the 2.0 palette.
 Lumen Setup (org.lumen.setup, every Setup recipe: horse_popular, g0155, goat_elegant) uses the 2.0 look since
-2026-11-18 at the owner's request (Setup 2.0, same tokens as Home 2.0): its arch baseline rows change on purpose.
+2026-11-18 at the maintainer's request (Setup 2.0, same tokens as Home 2.0): its arch baseline rows change on purpose.
 
-## Lumen 2.0 look (FINAL_A.md, owner 2026-11-18)
+## Lumen 2.0 look (FINAL_A.md, 2026-11-18)
 
 One token set for Home, Setup and the menus: `Palette` (two colour sets, `LumenTheme.LIGHT` the default, the warm
-Sand set Песок the owner picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`, the same numbers as `lumen_light_*` / `lumen_dark_*` in `apps/core/lumen-ui/share/tokens.xml`), `Tokens`
+Sand set Песок the maintainer picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`, the same numbers as `lumen_light_*` / `lumen_dark_*` in `apps/core/lumen-ui/share/tokens.xml`), `Tokens`
 (type, radii, spacing, focus scales, motion times), `Motion` (curves, the system "remove animations" switch).
 
 The theme switch is ONE mechanism for every app: `LumenTheme` stores the choice in Settings.Secure `lumen_ui_theme`
@@ -52,7 +52,7 @@ ThemeFadeTest: the cross fade rules and the wiring of every follower).
 
 ## Two-pane page (org.lumen.ui.page)
 
-The settings page shape of Lumen (Android TV settings, owner pick 2026-11-26 for the problem report): `TwoPane` is the
+The settings page shape of Lumen (Android TV settings, pick 2026-11-26 for the problem report): `TwoPane` is the
 guide on the left (path, title, explanation, one fact, a privacy line) and the pane on the right with `PaneRow`s
 (icon, title, second line, a switch or a chevron; focused = the palette's filled pill, 1.03, lifted), list pages
 (`section`, `item`), a `PaneProgress` (title, a gliding bar that keeps a slow pulse, step line) and a `code` box.

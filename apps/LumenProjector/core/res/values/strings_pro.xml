@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lumen OS 1.0.4: Picture > Professional settings of the quick panel (panel.ProPicture), the stock Z9X image
-     mode 3.0 professional settings. English base; translations: gsi/apps/i18n/langs/<locale>.txt
+     mode 3.0 professional settings. English base; translations: apps/i18n/langs/<locale>.txt
      @projector/strings_pro.xml. -->
 <resources>
     <string name="pro_title">@string/lumen_professional_settings</string>

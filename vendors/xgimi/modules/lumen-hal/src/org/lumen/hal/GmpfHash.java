@@ -34,6 +34,8 @@ public final class GmpfHash {
     public static final String TITAN_V1344_FIRMWARE = "v1.3.44";
     /** RS30 Ultra Max G0155, v1.1.42: the X50's 1199 codes unchanged plus 29 new ones */
     public static final String RS30 = "3a8aa5e6c42eb994e5922a154ac5a0bae146628f";
+    /** The same hash by its own value, for the rows that name no model (GmpfFirmware.HDMI_COLOR_SPACE). */
+    public static final String V1_3A8AA5E6 = "3a8aa5e6c42eb994e5922a154ac5a0bae146628f";
     /**
      * RS30 Ultra G0170, v1.2.5 (devices/g0170/research/aidl_codes_v125.tsv): an older table, the X50 v1.2.64 one
      * without 47 rows at the ends of five services, and its ProjectorFocusManager 107 is getUitiltShiftSwithStatus (112

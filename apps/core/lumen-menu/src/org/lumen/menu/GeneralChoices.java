@@ -2,18 +2,11 @@
 package org.lumen.menu;
 
 /**
- * The option tokens of the two General choices the shared settings rows write on the Z9X, Z9X HB and Play 6
- * (apps/LumenProjector/core panel/SettingsRows): the source at power-on and the speech language of the voice assistant.
+ * The speech language tokens the shared settings rows write for the voice assistant.
  * Plain Java in the module, so each adapter suite checks its profile against the tokens the app really writes.
  */
 public final class GeneralChoices {
     private GeneralChoices() {}
-
-    /** power.boot_source with two HDMI inputs (Z9X, Z9X HB): the index is the stored BootSource value, HOME 0, HDMI1 1, HDMI2 2. */
-    public static final String[] BOOT_TWO_HDMI = {"home", "hdmi1", "hdmi2"};
-
-    /** power.boot_source with the one HDMI input of the Play 6: the index is the stored BootSource value, HOME 0, HDMI 1. */
-    public static final String[] BOOT_ONE_HDMI = {"home", "hdmi"};
 
     /** voice.language tokens, the first one is the system language. */
     public static final String[] VOICE = {"system", "ru", "en", "uk", "kk", "de", "fr", "es", "it", "pt", "pl", "tr",

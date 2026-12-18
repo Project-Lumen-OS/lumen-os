@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 
 /** Eye protection (152), Power On Auto Boot (543 / 544) and the home screen choice. */
 final class Z9xGeneralRows extends Z9xRows {
-    Z9xGeneralRows(Z9xFeatures menu) { super(menu); }
+    Z9xGeneralRows(HidlFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         switch (f) {

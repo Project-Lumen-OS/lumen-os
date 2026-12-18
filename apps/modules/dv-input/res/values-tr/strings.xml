@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dvin_name">Bu girişte Dolby Vision</string>
+    <string name="dvin_on">Açık (Dolby Vision)</string>
+    <string name="dvin_off">Kapalı (HDR10)</string>
+    <string name="dvin_note">Kapalı: oynatıcı bunun yerine HDR10 gönderir. Dolby Vision\'da siyahlar gri görünüyorsa işe yarar.</string>
+    <string name="dvin_none">Dolby Vision destekli bir HDMI girişi ekrandayken çalışır.</string>
+    <string name="dvin_failed">Bu girişte Dolby Vision değiştirilemedi.</string>
+    <string name="dvb_name">Dolby Vision siyah seviyesi (beta)</string>
+    <string name="dvb_corrected">Düzeltilmiş (Lumen)</string>
+    <string name="dvb_stock">Fabrika</string>
+    <string name="dvb_note">Düzeltilmiş: Dolby Vision 0,1 yerine 0,005 nit siyahı hedefler, siyah siyah kalır ve gölgeler ayrıntısını korur. Yalnızca bellekte.</string>
+    <string name="dvb_none">Dolby Vision bu projektörde bir kez oynatıldıktan sonra çalışır.</string>
+    <string name="dvb_failed">Dolby Vision siyah seviyesi değiştirilemedi.</string>
+</resources>

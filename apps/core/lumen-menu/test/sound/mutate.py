@@ -13,7 +13,7 @@ import scratch  # noqa: E402
 Z9X = 'apps/LumenProjector/core/'
 PJ = Z9X + 'src/org/lumen/projector/'
 SS = 'apps/core/lumen-menu/src/org/lumen/projector/panel/SoundState.java'
-RULES = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java'
+RULES = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java'
 PAGES = 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuPages.java'
 PORT_RULES = PJ + 'audio/AudioPortRules.java'
 AP = PJ + 'audio/AudioPorts.java'
@@ -21,7 +21,7 @@ APR = PJ + 'audio/AudioPathReporter.java'
 APPJ = PJ + 'App.java'
 GMOD = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java'   # the gmpf families' module list
 DE = Z9X + 'res/values-de/strings_trial.xml'
-HB = 'devices/g0130/app/LumenProjector.layers'
+HB = 'vendors/xgimi/lines/hb/app/LumenProjector.layers'
 MC = 'apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java'
 GATE = 'apps/core/lumen-menu/src/org/lumen/projector/panel/RepaintGate.java'
 SEQ = PJ + 'audio/SoundEq.java'
@@ -69,7 +69,7 @@ MUTANTS = [
     ('trial notice every boot', AP, '            if (p.getBoolean(key, false)) return;\n', ''),
     ('trial notice over the setup wizard', AP, '                if (!setupDone()) {', '                if (false) {'),
     ('a German trial string missing', DE, '<string name="trial_no_sound_text">', '<string name="trial_no_sound_textx">'),
-    ('HB gets the gate', HB, 'patch     devices/g0130/app/LumenProjector.manifest.diff\n', 'feature   audio-ports\npatch     devices/g0130/app/LumenProjector.manifest.diff\n'),
+    ('HB gets the gate', HB, 'patch     vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff\n', 'feature   audio-ports\npatch     vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff\n'),
     # ---- the equalizer page read loop and the lost preset step (owner 1.1.0-beta2)
     ('refresh reads during a repaint', MC, '        if (repaint.quiet()) return;', '        if (false) return;'),
     ('refreshPage(Page) outside the gate', MC, 'repaint.repaint(() -> p.refreshPage());', 'p.refreshPage();'),

@@ -43,7 +43,7 @@ public final class SteadyRate {
     /**
      * A rounded input read ({@code step}) narrowed by a chip read cut down to {@code chipStep} at the same moment, all
      * in 1/100 Hz. The X50 family rounds the input to 0.1 Hz, so 23.976 and 29.97 Hz read 24.0 and 30.0 like 24 and 30
-     * Hz, while its chip read, the receiver's mHz cut to whole Hz, says 23 and 29 (Slava's X50 Ultra with a signal
+     * Hz, while its chip read, the receiver's mHz cut to whole Hz, says 23 and 29 (a tester's X50 Ultra with a signal
      * generator, 2026-12-01). Where the read leaves two table rates and a whole multiple of only one fits the chip read,
      * that one; else the read as it is (a chip at another rate fits neither, a read of 60.0 leaves 60 alone).
      */

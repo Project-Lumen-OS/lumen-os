@@ -1,0 +1,32 @@
+{
+  "include": "vendors/xgimi/lines/rs30/rs30.menu.json",
+  "device": "g0168",
+  "model": "G0168",
+  "note": "RS30 Pro 高亮版 (G0168, Product_athena35pro): its own stock settings tree (newsettings 6.03.06.03 of its stock v1.2.5, settings_tree_product_athena35pro, read from the Lumen Installer report LR-UVPX3C) is the G0170 tree athena35ultrahl node for node but four nodes: the colour temperature image_mode_4_color_temp_athena35 (standard / movie / D65 / balanced: the same vendor values 0, 16, 24, 17 as the G0170, 17 named balanced as on the G0155) and the keystone nodes auto_keystone_ak3, projection_area_self_adapt and curtain_projection_self_adapt without _diana (the same Lumen rows, test/stock_order.py). Its build is the G0170's (v1.2.5, one vendor, one feature.xml row set Lumen reads), so this profile is the G0170 one (devices/g0170/menu.json: the single iris, motion compensation without the original frame, the rs30 line rows) with the balanced colour temperature (ModelMenu.G0168).",
+  "features": {
+    "network.hotspot": {
+      "name": "Lumen RS30 Pro Highlight",
+      "iface": "ap0"
+    },
+    "picture.color_temp": {
+      "options": [
+        "standard",
+        "movie",
+        "d65",
+        "balanced"
+      ],
+      "note": "its own stock node image_mode_4_color_temp_athena35 (settings_tree_product_athena35pro of G0168 v1.2.5): the G0155 node in the G0170 build, the vendor mode 17 named balanced (ModelMenu.G0168); the rs30 line keeps the platform list (warm, the G0170 node image_mode_4_color_temp_athena3)"
+    }
+  },
+  "off": {
+    "picture.iris_light": "the single iris: its narrow stop is f/5.0 (settings_t_chain aperture_f_num 50 -> lumens_level 10), not the option's f/5.5 / f/7 (devices/_menu/stock_iris_light.tsv)"
+  },
+  "sections": {
+    "keystone": {
+      "stock": "settings_tree_product_athena35pro projection_screen (G0168 V1.2.5, newsettings 6.03.06.03), test/stock/projection_screen.json"
+    },
+    "picture": {
+      "stock": "settings_tree_product_athena35pro image (G0168 V1.2.5, newsettings 6.03.06.03), test/stock/picture_image.json"
+    }
+  }
+}

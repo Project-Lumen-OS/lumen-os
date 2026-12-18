@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
  *       not touch it, and stock's power off (PowerManagerService getShutdownMode 1: shutdownOrRebootInternal) has no
  *       CEC step: with the flag on a powered-off unit keeps the CEC wake armed.</li>
  * </ul>
- * Args: the LR-ETTRBV replay lines (lr_ettrbv_standby.txt), the LR-9MEQZP CEC journal (cecwake/lr_9meqzp_wake.txt).
+ * Args: the a user report replay lines (report_standby.txt), the a user report CEC journal (cecwake/report_wake.txt).
  */
 public final class WakeFlagTest {
     private static int pass, fail;
@@ -266,7 +266,7 @@ public final class WakeFlagTest {
     }
 
     static void startHoldRelease() {
-        // evleo790: CEC on, wake on (owner default), the vendor flag off (beta31 never wrote it)
+        // a tester: CEC on, wake on (default), the vendor flag off (beta31 never wrote it)
         Context c = world(1, 1, false);
         eq("first start: done", true, CecSettings.startVendorWake(c, "start"));
         eq("first start: the flag gets the rows' value", Boolean.TRUE, World.hal.get("getCecWakeUpState"));
@@ -334,7 +334,7 @@ public final class WakeFlagTest {
         return c;
     }
 
-    // ------------------------------------------------------------------ replay of LR-ETTRBV and LR-9MEQZP
+    // ------------------------------------------------------------------ replay of user reports
 
     static final Pattern RX = Pattern.compile("^(\\S+ \\S+) .*CEC_HAL : gmtv callback: RX_CEC_MSG, info is size:\\d+,"
             + "initiator:(\\d+),destination:(\\d+),opcode:(\\d+)");
@@ -390,13 +390,13 @@ public final class WakeFlagTest {
         eq("replay, row off: the Standby is dropped, as on stock", 0, gotOff);
 
         if (journal != null) {
-            // LR-9MEQZP (beta27, 11-27): the framework got the module's Standby, so the gate was open then (the flag
+            // a user report (beta27, 11-27): the framework got the module's Standby, so the gate was open then (the flag
             // was on), and the projector slept: the same frame, the flag the only difference
             int seen = 0;
             for (String l : Files.readAllLines(Paths.get(journal), StandardCharsets.UTF_8)) {
                 if (l.contains("[R]:<Standby> B0:36")) seen++;
             }
-            eq("LR-9MEQZP: the framework got <Standby> B0:36 while the flag was on", true, seen > 0);
+            eq("LR-UB3SQB: the framework got <Standby> B0:36 while the flag was on", true, seen > 0);
         }
     }
 

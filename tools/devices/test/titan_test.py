@@ -5,7 +5,7 @@ the design notes).
 
 Per model: the registry entry, its own identity apart from the X50 Ultra / Ultra Max, the other TITAN and the Z9X, the
 in-trial installer's rows (check and dry run; LIVE on v1.3.38, 2026-11-29, and on v1.3.44), the updates of the X50 family recipe
-(titan-open-1129: wire id = installer id, ota.conf, otacerts.zip, the prop file's update lines), the X50 family table and its hash rule, the menu
+(wire id = installer id, ota.conf, otacerts.zip, the prop file's update lines), the X50 family table and its hash rule, the menu
 profile (the stock dianahypro / dianahymax tree: the X50 Ultra's rows on the Pro, the Ultra Max's on the Max, the
 TITAN picture modes on both, the rainbow reduction mode of the stock mode page), the v1.2.99 code table, the model
 properties, the build descriptor of the X50 family recipe, and the installer list and catalog the X50 way (beta-1129b, the first TITAN releases with updates): installer.conf
@@ -110,7 +110,7 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
 
 def revisions_cases(c, mc, iid, prod, *_):
     rows = dsu_revisions.rows(iid)
-    # 2026-11-29: the three TITAN install on v1.3.38 (gsi-research/H0063_FW_1.3.38.md, sections 1 to 6)
+    # 2026-11-29: the three TITAN install on v1.3.38 (the design notes, sections 1 to 6)
     # v1.3.44 (the design notes: the official FULL OTA and a rooted dump of a TITAN Noir Max on it)
     check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("live", mc, "v1.3.38"), ("live", mc, "v1.3.44"), ("refuse", mc, None)],
           "%s in-trial rows: DRY on v1.2.99 and v1.2.54, LIVE on v1.3.38 and v1.3.44, every other version refused: %s" % (mc, rows))
@@ -152,7 +152,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     D = G / "devices" / c
     m = menu_layers.effective(str(D / "menu.json"))
     mx = menu_layers.effective(str(G / "devices" / twin / "menu.json"))
-    check(m["device"] == c and m["model"] == mc and m["adapter"] == mx["adapter"], "menu profile of %s / %s, X50Features" % (c, mc))
+    check(m["device"] == c and m["model"] == mc and m["adapter"] == mx["adapter"], "menu profile of %s / %s, Mt9681Features" % (c, mc))
     pm = m["features"]["picture.mode"]
     check(pm["options"] == TITAN_MODES + list(TITAN_DV), "%s: picture modes of the stock TITAN tree" % c)
     sup = pm.get("support", {})
@@ -162,14 +162,14 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     a, b = dict(m["features"]), dict(mx["features"])
     a.pop("picture.mode")
     b.pop("picture.mode")
-    # motion compensation with the original frame as on the twin, on every TITAN firmware (of1299-1203): the stock
+    # motion compensation with the original frame as on the twin, on every TITAN firmware: the stock
     # dianahy* trees list it on v1.2.54, v1.2.99 and v1.3.38; where feature.xml lacks real_cinema_mode (v1.2.54, v1.2.99)
     # stock sends setOutputTiming(6) after toggleFDBoost(0, 1), and so does LumenProjector (RealCinema.timingStep)
     want = b.pop("picture.memc", None)
     check(want is not None and "original" in want.get("options", []) and a.pop("picture.memc", None) == want,
           "%s: motion compensation as on %s, with the original frame" % (c, twin))
     # the stock TITAN trees (dianahypro, dianahymax) have no parental page, the X50 ones do (rs232-parental,
-    # X50FeaturesTest holds the same rule); they have no screensaver rows either, but TITAN gets them with Show (Gallery
+    # Mt9681FeaturesTest holds the same rule); they have no screensaver rows either, but TITAN gets them with Show (Gallery
     # and Photos) as on its X50 twin (2026-12-07: Gallery and Photos on every model)
     for k in ("settings.parental",):
         check(k in b and k not in a, "%s: no %s, as the stock TITAN tree (%s has it)" % (c, k, twin))
@@ -235,7 +235,7 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
                  # the arm64 base built from source has none of these keys, so every line adds (+) (x50_props.py)
                  "+ro.lumen.ota.last_copy=xgimiconfig"):
         check(need in pub, "%s prop file: %s" % (c, need))
-    # the updates of the X50 family recipe (titan-open-1129): the build derives the ota flag for the public image, the
+    # the updates of the X50 family recipe: the build derives the ota flag for the public image, the
     # OTA data names this model's wire id, channels and package tag, otacerts.zip is the model's own two certificates
     import ota_conf
     oc = ota_conf.device(str(G), c)["ota"]

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * BtPairStep: a Bluetooth pairing request that comes while a Lumen panel is on screen (Slava, Z9X HB beta38: pairing
+ * BtPairStep: a Bluetooth pairing request that comes while a Lumen panel is on screen (a tester, Z9X HB beta38: pairing
  * headphones from the menu's Add more devices page opened Android's Pair / Cancel prompt BEHIND the menu window). The
  * menu answers it on its own page as the stock firmware answers it in its own window, what each variant shows and sends is the
  * base's prompt (TvSettings BluetoothPairingDialog), a code to type in goes to Android's prompt with our panel closed.

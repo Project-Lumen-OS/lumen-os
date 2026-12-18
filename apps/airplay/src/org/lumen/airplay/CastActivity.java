@@ -30,6 +30,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -73,7 +74,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
     /** The Miracast sink's control provider (apps/miracast StateProvider), signature permission CONTROL. */
     static final String MIRACAST = "org.lumen.miracast";
     private static final Uri MIRACAST_URI = Uri.parse("content://" + MIRACAST);
-    /** Lumen Play, the DLNA renderer of every model (kino-player, com.xgimiru.player). */
+    /** Lumen Play, the DLNA renderer of every model (com.xgimiru.player). */
     static final String PLAYER = "com.xgimiru.player";
     /** The renderer answers its description at once on the unit itself; a silent port reads as off after this. */
     private static final int PROBE_MS = 700;
@@ -97,6 +98,8 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
     }
 
     private Sink sink = new Sink();
+    /** This opening of the screen already turned Wi-Fi on for screen mirroring (reset in onResume). */
+    private volatile boolean wifiAsked;
 
     /** What Lumen Play's renderer showed last (read on the worker). */
     private static final class Player {
@@ -151,6 +154,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         pal = LumenTheme.palette(this);
         if (prefs.getBoolean(Prefs.ENABLED, Prefs.DEF_ENABLED)) AirPlayService.reload(this);
         AirPlayService.addListener(this);
+        wifiAsked = false;
         build();
         readSink();
         // the old Miracast address asks for the name field (Home's rename): open it at once, once
@@ -240,6 +244,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         worker.post(() -> {
             Sink k = query("state", null);
             Player p = readPlayer();
+            mirroringWifi(k);
             main.post(() -> {
                 sink = k;
                 player = p;
@@ -247,6 +252,25 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
             });
         });
         main.postDelayed(this::readSink, REREAD_MS);
+    }
+
+    /**
+     * Screen mirroring needs the Wi-Fi radio (Wi-Fi Direct) even on a cable: the open screen turns Wi-Fi on once per
+     * opening while the receiver is switched on (CastRules.wifiForMirroring; worker thread only).
+     */
+    @SuppressWarnings("deprecation")   // setWifiEnabled: allowed for a system app with CHANGE_WIFI_STATE
+    private void mirroringWifi(Sink k) {
+        try {
+            WifiManager wm = getSystemService(WifiManager.class);
+            if (wm == null) return;
+            CardState card = CastRules.miracast(k.present, k.answered, k.enabled, k.code, k.mirroring);
+            if (!CastRules.wifiForMirroring(card, wm.isWifiEnabled(), wifiAsked)) return;
+            wifiAsked = true;
+            boolean ok = wm.setWifiEnabled(true);
+            Log.i(TAG, "screen mirroring needs Wi-Fi (" + card + "): turned on" + (ok ? "" : ", refused"));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "screen mirroring Wi-Fi: " + e);
+        }
     }
 
     /** A call to the sink's control provider (worker thread only); a sink that is not there reads as absent. */

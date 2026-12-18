@@ -28,6 +28,8 @@ TOKEN = {
     "image_mode_picture_dolby_soft": "dv_dark", "image_mode_movice_v3": "movie", "image_mode_light_athena3": "bright",
     "image_mode_standard_hw": "standard", "image_mode_movie_oversea_xw": "movie", "image_mode_cinema": "cinema",
     "image_mode_cinema_bollywood": "cinema", "image_mode_gorgeous": "gorgeous", "image_mode_keep_eye": "eye_care",
+    # the Dangbei tree optimusprime: the same actions and ids as image_mode_movice_v3 (1) and image_mode_light_athena3 (40)
+    "image_mode_movice_v3_db": "movie", "image_mode_brights_db": "bright",
 }
 # stock nodes that are no Lumen picture mode, every tree
 NOT_PORTED = {
@@ -35,6 +37,7 @@ NOT_PORTED = {
     "picture_dolby_curtain": "the Dolby Vision screen row, picture.dv_screen, not a mode",
     "image_mode_brights_xw": "not in the v1.3.1 oscar build the AURA 3 Max runs",
     "image_mode_picture_dolby_gamming": "not in the v1.3.1 oscar build the AURA 3 Max runs",
+    "image_mode_master_of_image_quality": "Dangbei's picture master (id 37, its own save and state pages): no Lumen row",
 }
 # modes a model's Lumen list leaves out on purpose
 LEFT_OUT = {

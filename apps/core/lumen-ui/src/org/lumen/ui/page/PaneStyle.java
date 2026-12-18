@@ -13,7 +13,7 @@ import org.lumen.ui.theme.TextStyle;
 
 /**
  * The measures of the two-pane page ({@link TwoPane}): design px of the 1920x1080 interface, taken from the approved
- * mock (report screen option A, owner pick 2026-11-26). Type, spacing, radii, shadow and focus come from the theme
+ * mock (report screen option A, pick 2026-11-26). Type, spacing, radii, shadow and focus come from the theme
  * ({@link Theme}); colours from the shared {@link org.lumen.ui.Palette}; what is left here is the page's own geometry.
  */
 public final class PaneStyle {

@@ -27,9 +27,6 @@ public final class GeneralChoicesTest {
         check(GeneralChoices.voiceTag("xx").isEmpty() && GeneralChoices.voiceTag(null).isEmpty(), "unknown token = system language");
         check(GeneralChoices.voiceToken("xx-XX").equals("system") && GeneralChoices.voiceToken(null).equals("system"),
                 "unknown stored language reads as system");
-        check(Arrays.asList(GeneralChoices.BOOT_TWO_HDMI).equals(Arrays.asList("home", "hdmi1", "hdmi2")),
-                "two HDMI inputs: Home 0, HDMI 1 1, HDMI 2 2");
-        check(Arrays.asList(GeneralChoices.BOOT_ONE_HDMI).equals(Arrays.asList("home", "hdmi")), "one HDMI input: Home 0, HDMI 1");
         System.out.println("GeneralChoicesTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

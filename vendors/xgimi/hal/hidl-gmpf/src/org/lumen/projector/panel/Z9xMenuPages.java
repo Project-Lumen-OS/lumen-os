@@ -34,7 +34,7 @@ public final class Z9xMenuPages implements MenuController.Pages {
 
     private final Context app;
     private final SharedPreferences prefs;
-    private final Z9xFeatures dev;
+    private final HidlFeatures dev;
     private MenuController menu;
     private ProPicture pro;
     private Page cec;
@@ -47,7 +47,7 @@ public final class Z9xMenuPages implements MenuController.Pages {
     private int eqMode = -1;
     private long eqLimitNoteAt;
 
-    public Z9xMenuPages(Context c, Z9xFeatures dev) {
+    public Z9xMenuPages(Context c, HidlFeatures dev) {
         app = c.getApplicationContext();
         prefs = app.getSharedPreferences(QuickPanel.PREFS, Context.MODE_PRIVATE);
         this.dev = dev;
@@ -95,7 +95,7 @@ public final class Z9xMenuPages implements MenuController.Pages {
 
     // ================================================================== equalizer (v6.4, not in stock; QPC:1264)
     /** The preset label of the current sound mode's equalizer when it is usable (AMP mode, a valid mode), else null. */
-    static String eqPresetLabel(Context app, Z9xMenuRules.In in) {
+    static String eqPresetLabel(Context app, HidlMenuRules.In in) {
         if (in == null || in.soundEffect == null || !SoundEq.validMode(in.soundEffect)) return null;
         if (!SoundState.eqUsable(in.soundProcess, in.dtsOn)) return null;
         int p = SoundEq.load(app, in.soundEffect).preset;
@@ -171,7 +171,7 @@ public final class Z9xMenuPages implements MenuController.Pages {
     }
 
     /** Main thread, after every read (QPC:1330 applyEq): the rows for the current sound mode and process. */
-    private void applyEq(Z9xMenuRules.In in) {
+    private void applyEq(HidlMenuRules.In in) {
         if (eqPage == null) return;
         boolean ok = in != null;
         int mode = ok && in.soundEffect != null && SoundEq.validMode(in.soundEffect) ? in.soundEffect : -1;
@@ -192,8 +192,8 @@ public final class Z9xMenuPages implements MenuController.Pages {
         else if (dts) hint = named("eq_dts_note");
         else if (!amp) hint = named("sound_unknown_hint");
         else if (mode < 0) hint = named("eq_no_mode");
-        else if (in.soundPathActive && in.soundPath != Z9xMenuRules.SPEAKER_PATH) hint = named("eq_speaker_only");
-        else hint = dev.text("eq_hint_mode", named(Z9xMenuRules.soundLabelRes(mode)));
+        else if (in.soundPathActive && in.soundPath != HidlMenuRules.SPEAKER_PATH) hint = named("eq_speaker_only");
+        else hint = dev.text("eq_hint_mode", named(HidlMenuRules.soundLabelRes(mode)));
         eqHint.setText(hint);
         if (menu != null) menu.refreshPage(eqPage);
     }

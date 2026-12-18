@@ -102,6 +102,11 @@ public final class App extends Application implements org.lumen.about.AboutHost 
             Log.e(TAG, "HdmiRelink.install", t);
         }
         try {
+            org.lumen.projector.cec.HdmiCoreCaps.install();   // Core API 8: the CEC history and the inputs' EDID, read only
+        } catch (Throwable t) {
+            Log.e(TAG, "HdmiCoreCaps.install", t);
+        }
+        try {
             org.lumen.hdmi.HdmiAudio.install(this, X50RelinkHost.audioSource());   // the stock HDMI audio keys
         } catch (Throwable t) {
             Log.e(TAG, "HdmiAudio.install", t);
@@ -112,10 +117,28 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
         // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
         org.lumen.core.android.LumenCore.start(this, () -> X50Menu.get(this).remote(), org.lumen.projector.panel.ProjectorMenu::built);
+        try {
+            // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock
+            // UI is a 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)
+            org.lumen.projector.refresh.UiRateFamily.install(this, getPackageName(), Menu.EYEGUARD_PKG);
+        } catch (Throwable t) {
+            Log.e(TAG, "UiRateFamily.install", t);
+        }
         EarcLink.install(this);
         // Lumen Core's hdmi_audio: multichannel PCM in the inputs' EDID while eARC is up (a Store module asks it; the
         // image's EDID bridge lumen_edid binds the copies), the received PCM takes the vendor's own sound path
         org.lumen.projector.cec.EarcPcm.install("dsp");
+        // Lumen Core's dv_black (Core API 11): the corrected Dolby Vision black floor from a RAM layer over the vendor's
+        // DV user files (the same bridge's dv verbs), and the matching floor in the inputs' EDID copies
+        org.lumen.projector.dv.DvBlackFamily.install(this, new org.lumen.projector.dv.DvBlackFamily.Vendor() {
+            @Override public boolean screenPage() {
+                return ModelMenu.of(bootModel()).has(org.lumen.menu.FeatureId.PICTURE_DV_SCREEN);
+            }
+
+            @Override public boolean rebuild() throws Exception { return ColorSequences.dvRebuild(hal()); }
+
+            @Override public void onScreen(Runnable r) { ColorSequences.afterDvSet = r; }
+        });
         // the stock order of a sleep Lumen starts: the vendor's sleep step before the power key (the stock prepare)
         org.lumen.hdmi.SleepSource.setVendorPrepare(X50Sleep::beforeSleep);
         try {
@@ -171,8 +194,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
      * are Lumen Store modules whose algorithms run in their own processes; Core holds the family's light
      * (X50CoreLight: DM 116 runtime dim, picture mute off and on) with its limits, the RAM marks of what a module left
      * off or dimmed (a restart of this app gives it back; a reboot brings the stored light back by itself) and the kill
-     * switch, and the one frame capture (X50ModuleCaps over VssFrames). The modules declare their own rows (
-     * 2026-12-12: installed = on); Core binds a module while its run row is on and Android is awake (ModuleRuns) and
+     * switch, and the one frame capture (X50ModuleCaps over VssFrames). The modules declare their own rows
+     * (2026-12-12: installed = on); Core binds a module while its run row is on and Android is awake (ModuleRuns) and
      * gives it this family's light; Dynamic laser holds the vendor's dynamic black off through the dble lease.
      */
     private void installLight() {
@@ -199,7 +222,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         FrameHub frames = new FrameHub(new VssFrames(capture), clock, FrameHub.thread(), FrameHub.WAIT_MS);
         DbleLease lease = new DbleLease(X50ModuleCaps.vendorDble(), X50Menu.halThread(), clock);
         DbleStrength strength = new DbleStrength(hal::dynamicBlackLevel, () -> DbleStrength.vendorIni(bootModel()), clock);
-        X50ModuleCaps caps = new X50ModuleCaps(frames, lease, clock, light::renew, off::userOff, strength);
+        X50ModuleCaps caps = new X50ModuleCaps(frames, lease, clock, light::renew, off::userOff, strength,
+                org.lumen.core.android.LumenCore::transfer);    // the feed's transfer: Core's last signal read
         org.lumen.core.android.LumenCore.capability(org.lumen.moduleapi.CoreProtocol.CAP_FRAMES, new org.lumen.core.CoreCalls.Capability() {
             @Override public java.util.Map<String, Object> call(String verb, java.util.Map<String, Object> args, Object client)
                     throws Exception {

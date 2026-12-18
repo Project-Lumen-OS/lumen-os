@@ -1,7 +1,7 @@
 # lumen-source
 
-The Source key of every Lumen projector, built once (owner 2026-11-18: "just show that the source switched,
-automatically"). Stock behaviour per model with evidence: `gsi-research/SOURCE_KEY_STOCK.md`.
+The Source key of every Lumen projector, built once (2026-11-18: "just show that the source switched,
+automatically"). Stock behaviour per model with evidence: the design notes.
 
 - `SourceKey.onKey(context, event)`: the key receivers call it for `KEYCODE_TV_INPUT`; it acts on the first DOWN
   (stock: `pressBehaver 0`, no long press action). `SourceKey.press(context, why)`: the same step for the Source

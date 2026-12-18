@@ -112,7 +112,7 @@ public final class SoundRowsTest {
     }
 
     static void adapter(String model) {
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(model);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(model);
         for (FeatureId f : new FeatureId[]{FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_LEVELING}) {
             ok(model + ": implements " + f, r.f.implemented().contains(f));
         }
@@ -130,7 +130,7 @@ public final class SoundRowsTest {
                 && "harman".equals(x.after.get(FeatureId.SOUND_ENHANCEMENT)));
         r.clear();
         ok(model + ": unknown strong effect fails, nothing sent", r.set(FeatureId.SOUND_ENHANCEMENT, "dolby").kind == ResultKind.FAILED
-                && !X50FeaturesTest.any(r.sound.log, "set"));
+                && !Mt9681FeaturesTest.any(r.sound.log, "set"));
         r.clear();
         x = r.set(FeatureId.SOUND_LEVELING, "off");
         ok(model + ": volume balance off = 24(false), read back", x.kind == ResultKind.DONE
@@ -141,17 +141,17 @@ public final class SoundRowsTest {
         r.sound.takes = true;
         r.clear();
         ok(model + ": HDMI settings = the shared menu's module page (HdmiPage), not the adapter's",
-                !Arrays.asList(X50Features.BASE).contains(FeatureId.SETTINGS_HDMI)
-                        && !Arrays.asList(X50Features.OPENED).contains(FeatureId.SETTINGS_HDMI)
+                !Arrays.asList(Mt9681Features.BASE).contains(FeatureId.SETTINGS_HDMI)
+                        && !Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.SETTINGS_HDMI)
                         && org.lumen.menu.MenuSpec.module(FeatureId.SETTINGS_HDMI));
     }
 
     static void noClient() {
         ProjectorTest.Fake hal = new ProjectorTest.Fake();
         hal.menu = ModelMenu.of("G0155");
-        X50FeaturesTest.Host host = new X50FeaturesTest.Host();
-        X50Features f = new X50Features(hal, new HdmiAudioTest.Fake(), (k, v) -> { }, "G0155", X50FeaturesTest.DIRECT,
-                X50FeaturesTest.DIRECT, host);
+        Mt9681FeaturesTest.Host host = new Mt9681FeaturesTest.Host();
+        Mt9681Features f = new Mt9681Features(hal, new HdmiAudioTest.Fake(), (k, v) -> { }, "G0155", Mt9681FeaturesTest.DIRECT,
+                Mt9681FeaturesTest.DIRECT, host);
         Result[] r = new Result[1];
         f.set(FeatureId.SOUND_ENHANCEMENT, "dts_vx", x -> r[0] = x);
         ok("no sound client: strong effect refused", r[0].kind == ResultKind.REFUSED);
@@ -182,7 +182,7 @@ public final class SoundRowsTest {
 
     static void profiles(File gsi) throws Exception {
         for (String c : DEVICES) {
-            MenuProfile p = X50FeaturesTest.profile(gsi, c);
+            MenuProfile p = Mt9681FeaturesTest.profile(gsi, c);
             ok(c + ": sound.enhancement = the stock strong effect choices",
                     p.options(FeatureId.SOUND_ENHANCEMENT).equals(Arrays.asList(X50MenuTokens.ENHANCEMENT_TOKENS)));
             ok(c + ": volume balance and key sounds listed", p.has(FeatureId.SOUND_LEVELING) && p.has(FeatureId.SOUND_KEY_TONE));

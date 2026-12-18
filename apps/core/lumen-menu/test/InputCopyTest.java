@@ -37,7 +37,7 @@ public final class InputCopyTest {
             + "\"picture.wb11.red\": {\"min\": 0, \"max\": 100}, \"picture.wb11.green\": {\"min\": 0, \"max\": 100},"
             + "\"picture.cc.color\": {\"options\": [\"red\", \"skin\"]},"
             + "\"picture.cc.hue\": {\"min\": 0, \"max\": 100},"
-            + "\"picture.noise\": {\"options\": [\"off\", \"low\"]},"
+            + "\"picture.noise\": {\"options\": [\"off\", \"low\"]}, \"picture.dynamic_black\": {},"
             + "\"lamp\": {\"min\": 0, \"max\": 100},"
             + "\"picture.ultra120\": {},"
             + "\"picture.inputs\": {}, \"picture.inputs.same\": {}, \"picture.inputs.copy\": {}, \"picture.inputs.undo\": {}"
@@ -403,6 +403,74 @@ public final class InputCopyTest {
         d.hidden.add(FeatureId.PICTURE_NOISE);
         c.copy(x -> last = x);
         ok("a row the page hides now is not copied", last.outcome == InputCopy.Outcome.DONE && !m.text.contains("picture.noise"));
+
+        // 15. Copy into Game: the values of a mode go into the game picture of every input for its signal
+        //     type, the rows that add delay and the dynamic black left out; the picture mode itself is never written
+        d = new Fake();
+        m = new Mem();
+        c = new InputCopy(d, p, m);
+        d.format = HdrFormat.HDR10;
+        Map<String, String> film = d.of(1, "movie", HdrFormat.HDR10);
+        film.put(FeatureId.PQ_BRIGHTNESS.id, "44");
+        film.put(FeatureId.PICTURE_COLOR_TEMP.id, "warm");
+        film.put(FeatureId.PICTURE_MEMC.id, "high");
+        film.put(FeatureId.PICTURE_NOISE.id, "low");
+        film.put(FeatureId.PICTURE_DYNAMIC_BLACK.id, "on");
+        film.put(FeatureId.PICTURE_WB11_RED.id + "@50", "41");
+        Map<String, String> filmBefore = new LinkedHashMap<>(film);
+        ok("game copy: offered outside the game picture", InputCopy.canGame(d.state()));
+        ok("game copy: not offered before the signal type is read", !InputCopy.canGame(null));
+        c.copyToGame(x -> last = x);
+        ok("game copy: DONE (" + last + ")", last.outcome == InputCopy.Outcome.DONE && last.written > 0);
+        ok("game copy: stored for the game picture of HDR10", m.text.contains("entry\tgame|HDR10\t")
+                && !m.text.contains("entry\tmovie|"));
+        ok("game copy: no row that adds delay, no dynamic black", !m.text.contains("picture.memc")
+                && !m.text.contains("picture.noise") && !m.text.contains("picture.dynamic_black"));
+        ok("game copy: the mode it came from unchanged, no picture mode written",
+                filmBefore.equals(d.of(1, "movie", HdrFormat.HDR10)) && d.writes.stream().noneMatch(w -> w.contains("picture.mode=")));
+        ok("game copy: no undo outside the game picture", !c.canUndo(d.state()));
+        d.writes.clear();
+        c.check(x -> last = x);
+        ok("game copy: the mode it came from takes nothing", last.outcome == InputCopy.Outcome.NONE && d.writes.isEmpty());
+        d.format = HdrFormat.SDR;
+        d.mode = "game";                                     // the game mode runs on input 1 with an SDR signal
+        c.check(x -> last = x);
+        ok("game copy: the SDR game picture untouched", last.outcome == InputCopy.Outcome.NONE
+                && "50".equals(d.of(1, "game", HdrFormat.SDR).get(FeatureId.PQ_BRIGHTNESS.id)));
+        d.format = HdrFormat.HDR10;                          // and with HDR10
+        ok("game copy: not offered in the game picture", !InputCopy.canGame(d.state()));
+        c.check(x -> last = x);
+        Map<String, String> g1 = d.of(1, "game", HdrFormat.HDR10);
+        ok("game copy: input 1's game picture took it (" + last + ")", last.outcome == InputCopy.Outcome.DONE
+                && "44".equals(g1.get(FeatureId.PQ_BRIGHTNESS.id)) && "warm".equals(g1.get(FeatureId.PICTURE_COLOR_TEMP.id))
+                && "41".equals(g1.get(FeatureId.PICTURE_WB11_RED.id + "@50")));
+        ok("game copy: the game picture keeps its delay rows and dynamic black", "low".equals(g1.get(FeatureId.PICTURE_MEMC.id))
+                && "off".equals(g1.get(FeatureId.PICTURE_NOISE.id)) && !g1.containsKey(FeatureId.PICTURE_DYNAMIC_BLACK.id));
+        ok("game copy: the picture mode never written", d.writes.stream().noneMatch(w -> w.contains("picture.mode=")));
+        d.writes.clear();
+        c.check(x -> last = x);
+        ok("game copy: taken once", last.outcome == InputCopy.Outcome.NONE && d.writes.isEmpty());
+        String kept = m.text;
+        c.copyToGame(x -> last = x);
+        ok("game copy: none from the game picture itself", last.outcome == InputCopy.Outcome.NONE && d.writes.isEmpty()
+                && kept.equals(m.text));
+        d.input = 2;
+        c.check(x -> last = x);
+        ok("game copy: input 2's game picture takes it", "44".equals(d.of(2, "game", HdrFormat.HDR10).get(FeatureId.PQ_BRIGHTNESS.id)));
+        ok("game copy: undo offered in the game picture", c.canUndo(d.state()));
+        c.undo(x -> last = x);
+        ok("game copy: undo gives input 2's game picture back", last.outcome == InputCopy.Outcome.DONE
+                && "50".equals(d.of(2, "game", HdrFormat.HDR10).get(FeatureId.PQ_BRIGHTNESS.id)));
+        d.input = 1;
+        c.check(x -> last = x);
+        ok("game copy: and input 1's when it shows the game picture",
+                "50".equals(d.of(1, "game", HdrFormat.HDR10).get(FeatureId.PQ_BRIGHTNESS.id)));
+        d = new Fake();
+        m = new Mem();
+        c = new InputCopy(d, p, m);
+        d.locked = true;
+        c.copyToGame(x -> last = x);
+        ok("game copy: a closed page gives the stock note", last.outcome == InputCopy.Outcome.LOCKED && m.text.isEmpty());
 
         System.out.println("InputCopyTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

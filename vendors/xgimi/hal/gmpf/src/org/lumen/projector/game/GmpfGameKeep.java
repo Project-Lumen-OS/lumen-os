@@ -10,10 +10,10 @@ import org.lumen.projector.Hal;
 /**
  * What the gmpf families (Z9X, RS 20, Z9X HB) keep for the game mode after the vendor's own start, at the re-send
  * moments of {@link AllmGame#reasserts} (the vendor's game mode event, a stable signal, an HDR type change), 200 ms
- * later: first the user's picture mode when the option Allow picture mode in game mode is on (core {@link GamePicture},
- * {@link GmpfGamePicture}: the pick back, then motion compensation and noise reduction off, or the held levels back when
- * game mode has ended), then the HDR pick (core {@link GameHdr}, {@link GmpfGameHdr}: a picture mode change loads that
- * mode's tone mapping). Nothing is read before the user picked something. The family adapter installs it
+ * later: first the motion compensation and noise reduction levels the removed option Allow picture mode in game mode
+ * held (core {@link GamePicture}, {@link GmpfGamePicture}: back once the game mode has ended), then the HDR pick (core
+ * {@link GameHdr}, {@link GmpfGameHdr}: a picture mode change loads that mode's tone mapping). Nothing is read while
+ * nothing is held or picked. The family adapter installs it
  * (Family.installGameKeeps) and feeds the GmTvManager events.
  */
 public final class GmpfGameKeep {

@@ -69,7 +69,7 @@
 # 'fastboot -w' or 'fastboot erase' (proven boot hang on this projector).
 #
 # XGIMI Play 6 (its model code, firmware versions and image name are in lib/devices.conf, guide:
-# docs/install/play6/<language>.md). The computer talks to stock Android over Wi-Fi (network
+# docs/install/computer-install/<language>.md). The computer talks to stock Android over Wi-Fi (network
 # debugging on). Fastboot mode is reached over a USB A-to-A cable in the projector's one USB port, plugged
 # in only for the write. Commands:
 #   (none)     check, backup (asked), flash, then the first start. Continues where it stopped

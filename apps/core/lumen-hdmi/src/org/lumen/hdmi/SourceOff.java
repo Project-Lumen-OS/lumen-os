@@ -4,7 +4,7 @@ package org.lumen.hdmi;
 /**
  * The HDMI source being watched turned off: the projector follows it (SourceFollow runs it, plain Java).
  *
- * <p>A source that turns off with its own button rarely says {@code <Standby>} (0x36): the owner's PS5, in rest mode
+ * <p>A source that turns off with its own button rarely says {@code <Standby>} (0x36): the maintainer's PS5, in rest mode
  * and powered off, sends {@code <Menu Status>} deactivated and {@code <Inactive Source>} (0x9D) only (live traces in
  * test/source_off_traces.tsv). Android 14's TV takes no action on that {@code <Inactive Source>} while the source's
  * port is the one shown (HdmiCecLocalDeviceTv.handleInactiveSource returns when the previous port is that port), and
@@ -23,7 +23,7 @@ public final class SourceOff {
     /** One read of the cache every 5 s while a port is shown (the cache itself changes at most once a minute). */
     public static final long READ_MS = 5_000;
     /**
-     * The first read of a viewing waits this long (cec-fix-1127): a viewing that starts with a wake shares its first
+     * The first read of a viewing waits this long: a viewing that starts with a wake shares its first
      * seconds with the framework's CEC re-init (ARC, System Audio, discovery), and the cached power status of a source
      * is the one from before the sleep for up to a minute anyway, so a read there could only cost the CEC thread time.
      */

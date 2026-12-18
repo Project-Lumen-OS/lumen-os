@@ -81,11 +81,25 @@ public final class BlackFrame {
         public final int staleMs;
         /** The frame source's capture point and the size it scales the frame to. */
         public final int point, width, height;
+        /**
+         * The fade (2026-12-15, testers: the hard cut to black and back was too abrupt): {@link #fadeOutMs} of
+         * dimming before the light goes off (each step halves the light), {@link #fadeInMs} of rising after it comes
+         * back at the first picture (on at once at the dimmed level, then up to the user's light), one step every
+         * {@link #fadeStepMs} (Lumen Core lets a module dim at most once per 80 ms). 0 = the hard switch of before.
+         */
+        public final int fadeOutMs, fadeInMs, fadeStepMs;
 
-        public static final Tuning DEFAULT = new Tuning(Level.VIDEO_BLACK, 3, 16, 5, 2000, 1500, 9, 640, 360);
+        public static final Tuning DEFAULT = new Tuning(Level.VIDEO_BLACK, 3, 16, 5, 2000, 1500, 9, 640, 360,
+                300, 200, 100);
 
+        /** A tuning without a fade (the hard switch). */
         public Tuning(Level level, int frames, int frameMs, int errors, int retryMs, int staleMs, int point, int width,
                 int height) {
+            this(level, frames, frameMs, errors, retryMs, staleMs, point, width, height, 0, 0, 100);
+        }
+
+        public Tuning(Level level, int frames, int frameMs, int errors, int retryMs, int staleMs, int point, int width,
+                int height, int fadeOutMs, int fadeInMs, int fadeStepMs) {
             this.level = level;
             this.frames = frames;
             this.frameMs = frameMs;
@@ -95,7 +109,13 @@ public final class BlackFrame {
             this.point = point;
             this.width = width;
             this.height = height;
+            this.fadeOutMs = Math.max(0, fadeOutMs);
+            this.fadeInMs = Math.max(0, fadeInMs);
+            this.fadeStepMs = Math.max(1, fadeStepMs);
         }
+
+        /** Fade steps of {@code ms} (0 = no fade). */
+        public int steps(int ms) { return ms <= 0 ? 0 : Math.max(1, ms / fadeStepMs); }
 
         /** The noise pixels a black frame may have at this capture size. */
         public int allowance() { return level.allowance(width, height); }
@@ -103,9 +123,12 @@ public final class BlackFrame {
         /** The tuning of a data file's rows; problems (unknown keys, bad values) go to {@code problems} when given. */
         public static Tuning parse(Iterable<String> rows, List<String> problems) {
             Tuning d = DEFAULT;
-            int[] v = {d.frames, d.frameMs, d.errors, d.retryMs, d.staleMs, d.point, d.width, d.height};
-            String[] keys = {"frames", "frame_ms", "errors", "retry_ms", "stale_ms", "point", "width", "height"};
-            int[][] range = {{1, 30}, {0, 1000}, {1, 100}, {100, 60000}, {200, 10000}, {0, 9}, {64, 3840}, {36, 2160}};
+            int[] v = {d.frames, d.frameMs, d.errors, d.retryMs, d.staleMs, d.point, d.width, d.height, d.fadeOutMs,
+                    d.fadeInMs, d.fadeStepMs};
+            String[] keys = {"frames", "frame_ms", "errors", "retry_ms", "stale_ms", "point", "width", "height",
+                    "fade_out_ms", "fade_in_ms", "fade_step_ms"};
+            int[][] range = {{1, 30}, {0, 1000}, {1, 100}, {100, 60000}, {200, 10000}, {0, 9}, {64, 3840}, {36, 2160},
+                    {0, 1000}, {0, 1000}, {80, 500}};
             List<String> bad = problems == null ? new ArrayList<>() : problems;
             List<Level> levels = new ArrayList<>(List.of(Level.VIDEO_BLACK, Level.BALANCED, Level.STRICT));
             String preset = null;
@@ -145,7 +168,7 @@ public final class BlackFrame {
                 if (found == null) bad.add("black_frame.tsv: no level named " + preset);
                 else chosen = found;
             }
-            return new Tuning(chosen, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
+            return new Tuning(chosen, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]);
         }
 
         /** One "level name black noise_max noise_px" row, null when it is wrong (named in {@code bad}). */
@@ -174,8 +197,8 @@ public final class BlackFrame {
     }
 
     /**
-     * The option as the family's store keeps it (null: reads off, takes nothing). Off by default (2026-12-10: «По
-     * дефолту выкл»): nothing stored reads off, as on a new install. The only writer is the menu row ({@link #set}), so
+     * The option as the family's store keeps it (null: reads off, takes nothing). Off by default (2026-12-10):
+     * nothing stored reads off, as on a new install. The only writer is the menu row ({@link #set}), so
      * a stored value is always the user's own choice and nothing here ever changes it at an app start.
      */
     public static final class Option {
@@ -236,6 +259,12 @@ public final class BlackFrame {
         off = true;
         return Act.OFF;
     }
+
+    /**
+     * The rule's state for the picture HUD: "DARK" (it holds the light off), "ARM" (a picture was seen: a run of black
+     * frames turns the light off), "IDLE" (no picture yet in this session).
+     */
+    public synchronized String hudState() { return off ? "DARK" : armed ? "ARM" : "IDLE"; }
 
     /** The session ends (the option off, a sleep, a failure, a source change): the light back when this rule had it off. */
     public synchronized Act stop() {

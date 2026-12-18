@@ -30,7 +30,7 @@
 #
 # Env: BUILDER (user@host of the build laptop) and SSH_KEY (its ssh key), from the environment or
 #      from ~/.config/lumen/builder.env (BUILDER=... SSH_KEY=...; personal, never in the repo),
-#      KEYS_DIR (default ~/.lumen-keys), OUT (default gsi/build/lumen/<ver>), VARIANT (private|public),
+#      KEYS_DIR (default ~/.lumen-keys), OUT (default build/lumen/<ver>), VARIANT (private|public),
 #      MKFS_ON (mac|laptop), BASE_TAR (optional: compat-prop comparison against this tar)
 # Laptop use is light: one rsync read (nice/ionice), the APEX steps (nice 10 / ionice idle, ~3 min),
 # plus one mkfs only with MKFS_ON=laptop.

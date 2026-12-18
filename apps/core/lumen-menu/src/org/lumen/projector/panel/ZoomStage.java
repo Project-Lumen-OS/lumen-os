@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Ui;
  *   \"Digital zoom\", or \"Digital shift\" on the Position page); the quiet line also carries a short note (an end, a
  *   refusal, wait) while there is one,
  *   one row of key hints 72 px up (GuideZoomMoveView: a round key cap and a short word each).
- * The owner's keys stay (OK = test chart, hold OK = Size / Position, MENU = zoom reset); the screen only draws them.
+ * The maintainer's keys stay (OK = test chart, hold OK = Size / Position, MENU = zoom reset); the screen only draws them.
  * Without a Position page (no shift on that HAL) the tabs and the hold OK hint are left out and Size is the only page.
  * Right to left (Arabic): the tabs and the hint row follow the reading order; the dial, the pad and the edge arrows
  * stay as they are, because they stand for the remote's LEFT / RIGHT / UP / DOWN, which do not swap.
@@ -241,7 +241,7 @@ public final class ZoomStage extends FrameLayout {
     }
 
     /**
-     * The key row (the owner's keys): hold OK to the other page (where there is one), the arrows (zoom on Size, move
+     * The key row (the maintainer's keys): hold OK to the other page (where there is one), the arrows (zoom on Size, move
      * on Position), OK the test chart, MENU the reset.
      */
     private void showGuide() {

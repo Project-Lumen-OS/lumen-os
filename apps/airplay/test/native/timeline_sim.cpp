@@ -21,12 +21,12 @@
  *               nothing is lost or late.
  *   rs30arrival the same with the play time = arrival + 290 ms, what the receiver did while UxPlay's
  *               NTP client never published the sender's clock (lumen-0012): underruns every second,
- *               the owner's 9-17 underruns and 0.9-1.8 s of skipped sound per 5 s.
+ *               the maintainer's 9-17 underruns and 0.9-1.8 s of skipped sound per 5 s.
  *
  * Build: test/native/run.sh (c++17); test/native/mutate.sh breaks the timeline rules one by one
  * and expects this simulation to fail. -DOLD_TIMELINE='"<file>"' builds the same scenarios
  * against a copy of the 1.0.11 PcmTimeline (writer API write(pcm, frames, T, lost, extra)): the
- * jitter scenario then shows the owner's numbers (concealed 2.1-2.8 s and 8-11 realigns per
+ * jitter scenario then shows the maintainer's numbers (concealed 2.1-2.8 s and 8-11 realigns per
  * 5 s with no packet lost).
  * Copyright (C) 2026 Z9X project
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -248,7 +248,7 @@ int main(int argc, char **argv) {
         const std::string n = sc.name;
         if (sc.arrival) {
             /* the failure the sender clock removes: the sound breaks up every few seconds */
-            expect(t.underruns >= 10, sc.name, "underruns " + std::to_string(t.underruns) + ", want the owner's >= 10");
+            expect(t.underruns >= 10, sc.name, "underruns " + std::to_string(t.underruns) + ", want the maintainer's >= 10");
             continue;
         }
         expect(t.realigns == 0, sc.name, "realigns " + std::to_string(t.realigns));

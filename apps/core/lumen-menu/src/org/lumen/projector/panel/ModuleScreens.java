@@ -15,6 +15,9 @@ import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.report.ReportScreen;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
+import org.lumen.privacy.NoContact;
+import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.AnimationSpeed;
 import org.lumen.system.BtAbsVolume;
 import org.lumen.system.ColourVision;
 import org.lumen.system.DeviceFacts;
@@ -100,12 +103,17 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return true;
         if (f == FeatureId.SETTINGS_POWER_KEY) return true;            // PowerKeyPrefs: the app has the power key
         if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear
-        if (f == FeatureId.GAME_PICTURE_FREE) return true;             // GamePictureFreePrefs: where the profile names it
         if (f == FeatureId.POWER_ON_MUSIC) return true;                // BootSound: every image ships the sound and its rc
         if (f == FeatureId.SETTINGS_REMOTE || f == FeatureId.SETTINGS_REMOTE_KEYS) return true;
+        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return true;         // RemotePairing: every app with the remote module
+        if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app
+        if (f == FeatureId.SETTINGS_STATS) return true;
+        if (f == FeatureId.SETTINGS_NO_CONTACT) return true;           // NoContact: one Android setting, every app
+        if (f == FeatureId.PICTURE_HUD) return true;                   // HudSwitch: the HUD of Lumen Core, every app
         if (MenuSpec.MODULE_PAGES.contains(f)) return true;           // the page row shows when a row of it is there
         if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;   // InputPictures, the
         if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;           // menu's own rows (Undo hides itself with no copy)
+        if (f == FeatureId.PICTURE_INPUTS_GAME) return true;           // hides itself in the game picture
         if (MenuSpec.MODULE_INFO.contains(f)) return true;
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.available(c);
         if (f == FeatureId.MIRROR_DIAG) return MirrorDiagPage.available(c);
@@ -193,12 +201,16 @@ final class ModuleScreens {
         if (f == FeatureId.SOUND_KEY_TONE) return KeyTone.on(c) ? ON : OFF;
         if (f == FeatureId.POWER_ON_MUSIC) return BootSound.on() ? ON : OFF;
         if (f == FeatureId.SETTINGS_COLOUR_VISION) return ColourVision.get(c);
+        if (f == FeatureId.SETTINGS_ANIM_SPEED) return AnimationSpeed.get(c);
+        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) ? ON : OFF;
+        if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? ON : OFF;
         if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);
         if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
-        if (f == FeatureId.GAME_PICTURE_FREE) return GamePictureFreePrefs.get(c);
+        if (f == FeatureId.PICTURE_HUD) return HudSwitch.get(c);
+        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return org.lumen.remote.RemotePairing.askToReconnect(c) ? OFF : ON;
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
         if (f == FeatureId.SOUND_VOLUME) {
@@ -223,6 +235,15 @@ final class ModuleScreens {
         else if (f == FeatureId.SETTINGS_COLOUR_VISION) {          // Android's colour correction, then the read
             return ColourVision.set(c, value) && value.equals(ColourVision.get(c));
         }
+        else if (f == FeatureId.SETTINGS_STATS) {
+            return StatisticsConsent.set(c, ON.equals(value)) && StatisticsConsent.on(c) == ON.equals(value);
+        }
+        else if (f == FeatureId.SETTINGS_NO_CONTACT) {             // Settings.Global lumen_no_contact, then the read
+            return NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);
+        }
+        else if (f == FeatureId.SETTINGS_ANIM_SPEED) {             // Android's three animation scales, then the read
+            return AnimationSpeed.set(c, value) && value.equals(AnimationSpeed.get(c));
+        }
         else if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) {      // Android's idle time, then the read
             return ScreensaverDelay.set(c, value);
         }
@@ -238,8 +259,13 @@ final class ModuleScreens {
         else if (f == FeatureId.SETTINGS_GEAR_KEY) {               // the settings button's short press, read back
             return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));
         }
-        else if (f == FeatureId.GAME_PICTURE_FREE) {               // the picture mode in game mode, read back
-            return GamePictureFreePrefs.set(c, value) && value.equals(GamePictureFreePrefs.get(c));
+        else if (f == FeatureId.PICTURE_HUD) {                     // Lumen Core's picture HUD, read back (Core follows)
+            return HudSwitch.set(c, value) && value.equals(HudSwitch.get(c));
+        }
+        else if (f == FeatureId.SETTINGS_REMOTE_QUIET) {           // lumen-remote's prompt by itself or not, read back
+            if (!ON.equals(value) && !OFF.equals(value)) return false;
+            return org.lumen.remote.RemotePairing.setAskToReconnect(c, OFF.equals(value))
+                    && org.lumen.remote.RemotePairing.askToReconnect(c) == OFF.equals(value);
         }
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
         else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume

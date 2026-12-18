@@ -177,7 +177,6 @@ public final class LampStandby {
         try { SleepTimer.restoreVolumeIfNeeded(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
         try { org.lumen.projector.source.HdmiSource.onStandbyEnd(); } catch (Throwable t) { Log.w(TAG, "hdmi: " + t); }
         // stock parity 2026-10-21: "Open at power-on" (the HDMI input, if chosen)
-        try { org.lumen.projector.source.BootSource.onPowerOn(app, "standby exit"); } catch (Throwable t) { Log.w(TAG, "boot source: " + t); }
         broadcast(app, false);
     }
 

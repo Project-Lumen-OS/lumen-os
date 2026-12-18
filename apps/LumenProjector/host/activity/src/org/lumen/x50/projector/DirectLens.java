@@ -10,8 +10,8 @@ import org.lumen.menu.ProjectorFeatures;
  * The network API's zoom and lens shift steps of the MT9681 family (ProjectorFeatures.LensSteps, apps/core/lumen-menu
  * the design notes): the zoom and lens shift screen's own engines, run as that screen runs them for a few presses
  * and BACK, with no window (plain Java, host-tested; LensActivity runs it on the screen's thread "lumen-lens", so a screen
- * opened meanwhile waits for it). 2026-12-11: «стоит апишку открыть для разных функций в Люмене который будет уже
- * дергать там внутрянку», a direct command where stock moves these motors only inside its screen.
+ * opened meanwhile waits for it). 2026-12-11,
+ * a direct command where stock moves these motors only inside its screen.
  *
  * <p>Zoom: LensOpen.open (147(1), 104, 112(false), zoomStart(0) and the dial reads), Zoom.step per press at most one
  * every Zoom.DEBOUNCE_MS (setKstPrepare(true, 2) at the first), then the screen's close: Zoom.close (47 after an optical

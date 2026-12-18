@@ -36,8 +36,8 @@
  *       derived from the stored choice every time.</li>
  *   <li>Applied on a choice, once 10 s after the start, and when anyone changes volume control (the framework's
  *       listener; the setting is persistent and AOSP never changes it by itself). Not at SCREEN_ON, not on an ARC
- *       output change and no second start check (cec-fix-1127): those reads and writes landed in the wake window
- *       where the framework re-initiates ARC (LR-9MEQZP 05:54:10.47, inside the 5 s CEC stall), and they could
+ *       output change and no second start check: those reads and writes landed in the wake window
+ *       where the framework re-initiates ARC (a user report 05:54:10.47, inside the 5 s CEC stall), and they could
  *       not find anything the listener had not seen.</li>
  * </ul>
  *

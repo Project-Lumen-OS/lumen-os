@@ -54,7 +54,7 @@ public final class CecStockDefaults {
         stockAgainOnce(c, table, device);
     }
 
-    /** The owner's all-ON step (CecDefaults.allOnOnce), once per unit, flag {@value #K_ALL_ON}. Never throws. */
+    /** The maintainer's all-ON step (CecDefaults.allOnOnce), once per unit, flag {@value #K_ALL_ON}. Never throws. */
     static void allOnOnce(Context c, CecDefaults table) {
         try {
             List<String> log = new ArrayList<>();

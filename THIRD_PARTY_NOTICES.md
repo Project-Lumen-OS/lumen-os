@@ -1,9 +1,10 @@
 # Third-party notices
 
 Lumen OS is the work of Kamal Muradov, licensed under the PolyForm Noncommercial License 1.0.0 (LICENSE), except the parts below.
-They were written by other people and keep their own licences: nothing here relicenses them. A file that
-mixes upstream code with our changes stays under the upstream licence. release/ota/licences.py finds these
-files and checks that none of them carries the Lumen licence.
+The work of Lumen project contributors (its own section) is part of the project under that licence.
+The other parts were written by other people and keep their own licences: nothing here relicenses them. A
+file that mixes upstream code with our changes stays under the upstream licence. release/ota/licences.py
+finds these files and checks that none of them carries the Lumen licence.
 
 ## Android Open Source Project and LineageOS
 
@@ -11,7 +12,7 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (508):
+- Files (512):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (263)
@@ -21,23 +22,25 @@ files and checks that none of them carries the Lumen licence.
   - `devices/g0058/image/` (1)
   - `devices/g0058/overlays/` (4)
   - `devices/g0111/test/` (16)
-  - `devices/g0130/overlays/` (3)
   - `devices/kd11cn/image/` (21)
   - `devices/kd11cn/overlays/` (1)
   - `lineage/patches/adb/` (1)
   - `lineage/patches/bt/` (2)
   - `lineage/patches/bt-sbc48k/` (2)
   - `lineage/patches/codec2/` (1)
+  - `lineage/patches/dsu/` (1)
   - `lineage/patches/hdmi/` (3)
   - `lineage/patches/input/` (1)
+  - `lineage/patches/inputreader/` (1)
   - `lineage/patches/kernel-compat/` (1)
   - `lineage/patches/settings/` (2)
   - `lineage/patches/sf/` (1)
   - `lineage/patches/tvinput/` (1)
   - `lineage/patches/wifi/` (1)
   - `tools/base_patch/intentresolver_focus/` (1)
+  - `tools/base_patch/packageinstaller_icon/` (1)
   - `tools/base_patch/services_hdmi/` (2)
-  - `tools/base_patch/test/` (25)
+  - `tools/base_patch/test/` (26)
   - `tools/base_patch/tvsettings_a2dp/` (2)
   - `tools/base_patch/tvsettings_about/` (29)
   - `tools/base_patch/tvsettings_access/` (23)
@@ -46,7 +49,7 @@ files and checks that none of them carries the Lumen licence.
   - `tools/sign/testcerts/` (9)
   - `tools/sign/third_party/` (2)
   - `vendors/xgimi/image/` (14)
-  - `vendors/xgimi/lines/` (4)
+  - `vendors/xgimi/lines/` (7)
   - `vendors/xgimi/platforms/` (4)
 
 ## Material Symbols (google/material-design-icons)
@@ -103,13 +106,13 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: android-airplay-server by jqssun; UxPlay; and the authors listed in apps/airplay/NOTICE
 - Source: https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay
 - What: the whole app adapts GPL code, so all of it stays under the GPL
-- Files (108):
+- Files (109):
   - `apps/airplay/` (6)
   - `apps/airplay/assets/` (12)
   - `apps/airplay/jni/` (34)
   - `apps/airplay/res/` (22)
   - `apps/airplay/src/` (20)
-  - `apps/airplay/store/` (2)
+  - `apps/airplay/store/` (3)
   - `apps/airplay/test/` (11)
   - `apps/airplay/tools/` (1)
 
@@ -119,8 +122,8 @@ files and checks that none of them carries the Lumen licence.
 - Copyright: ClipGuard by FenceMan (AVS Forum); ported to Lumen OS with his permission
 - Source: https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player
 - What: the module ports the DBLE model of ClipGuard, so all of it stays under the GPL
-- Files (20):
-  - `apps/modules/clipguard/` (20)
+- Files (22):
+  - `apps/modules/clipguard/` (22)
 
 ## Lumen HDR kernel module
 
@@ -132,14 +135,63 @@ files and checks that none of them carries the Lumen licence.
   - `tools/kt/src/` (5)
   - `vendors/xgimi/modules/` (29)
 
+## Lumen kernel modules
+
+- Licence: GPL-2.0-only (platform/kernel/lumen_port/LICENSE)
+- Copyright: Copyright (c) 2026 Kamal Muradov
+- Source: this repository: platform/kernel, vendors/<vendor>/kernel and the hub's build tools tools/kt/src/main/kotlin/org/lumen/kt/kmod/{Ko,Symvers}.kt
+- What: the Lumen kernel hub lumen_port with its vendor bindings, lumen_kexec of the Play 6 line and the scripts that build them: GPL-2.0 like the kernel they are loaded into; Linux code they carry (relocate_kernel.S, libfdt) keeps its upstream licence
+- Files (50):
+  - `platform/kernel/lumen_port/` (13)
+  - `platform/kernel/tools/` (5)
+  - `tools/kt/src/` (2)
+  - `vendors/xgimi/kernel/` (30)
+
+## edid-decode (v4l-utils), ported to JavaScript
+
+- Licence: MIT (apps/modules/edid-info/assets/licenses/edid-decode.txt)
+- Copyright: Copyright 2006-2012 Red Hat, Inc.; Copyright 2018-2024 Cisco Systems, Inc. and/or its affiliates; JavaScript port by Avalones (HDMI Edid Center)
+- Source: https://git.linuxtv.org/v4l-utils.git/tree/utils/edid-decode
+- What: the EDID decoder of the EDID info module (and of the hosted Lumen decoder): its tables and report are ported from edid-decode, so these files keep edid-decode's MIT licence
+- Files (5):
+  - `apps/modules/edid-info/` (5)
+
+## truehd crate (truehdd), ported to Java
+
+- Licence: Apache-2.0 (apps/modules/soundinfo/assets/licenses/Apache-2.0.txt)
+- Copyright: Copyright 2025-2026 Rainbaby
+- Source: https://github.com/truehdd/truehdd
+- What: the Dolby TrueHD access unit, Evolution frame and object audio metadata readers of the Sound info module, ported from the truehd crate 0.7.3: these files keep its Apache-2.0 licence
+- Files (2):
+  - `apps/modules/soundinfo/` (2)
+
+## Skrin, ported to Java
+
+- Licence: MIT (apps/modules/soundinfo/assets/licenses/NOTICE)
+- Copyright: Copyright (c) 2026 Basswaves
+- Source: https://github.com/basswaves/skrin
+- What: the room drawing, the window of a track read ahead and the E-AC-3 bit stream walk of the Sound info module (Room, Window, Eac3), derived from Skrin: whole files, they keep its MIT licence
+- Files (3):
+  - `apps/modules/soundinfo/` (3)
+
+## Skrin and the truehd crate (truehdd), ported to Java
+
+- Licence: MIT AND Apache-2.0 (apps/modules/soundinfo/assets/licenses/NOTICE)
+- Copyright: Copyright (c) 2026 Basswaves; Copyright 2025-2026 Rainbaby
+- Source: https://github.com/basswaves/skrin; https://github.com/truehdd/truehdd
+- What: the EMDF container search and the TrueHD access unit walk of the Sound info module (Emdf, TrueHd), derived from both: whole files, each work keeps its licence
+- Files (2):
+  - `apps/modules/soundinfo/` (2)
+
 ## Values read from XGIMI stock firmware
 
 - Licence: NOASSERTION
 - Copyright: XGIMI
 - Source: stock firmware of the projectors
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
-- Files (79):
+- Files (82):
   - `apps/core/lumen-about/` (36)
+  - `devices/g0092/research/` (1)
   - `devices/g0100/research/` (1)
   - `devices/g0104/research/` (1)
   - `devices/g0109/research/` (1)
@@ -150,7 +202,9 @@ files and checks that none of them carries the Lumen licence.
   - `devices/g0124/research/` (1)
   - `devices/g0125/research/` (1)
   - `devices/g0130/research/` (8)
+  - `devices/g0147/research/` (1)
   - `devices/g0155/research/` (5)
+  - `devices/g0168/research/` (1)
   - `devices/g0170/research/` (2)
   - `devices/g0171/research/` (3)
   - `devices/h0061/research/` (1)
@@ -158,6 +212,21 @@ files and checks that none of them carries the Lumen licence.
   - `devices/h0063/research/` (1)
   - `support/apps/LumenInfo/` (4)
   - `vendors/xgimi/hal/` (2)
+
+## Lumen project contributors
+
+Their work is part of Lumen OS and under the licence of this repository (LICENSE), like the own code.
+The copyright line of each contributor is kept here.
+
+### Avalones
+
+- Contribution: HDMI-CEC Inspector 2.1.0a and HDMI Edid Center 2.1.0a
+- Licence: LicenseRef-PolyForm-Noncommercial-1.0.0 (LICENSE)
+- Copyright: Copyright (c) 2026 Avalones
+- What: the web pages of the CEC tools and EDID info modules (their own parts; the EDID decoder ported from edid-decode keeps its MIT licence, above)
+- Files (8):
+  - `apps/modules/cec-tools/` (5)
+  - `apps/modules/edid-info/` (3)
 
 ## Inside own files
 
@@ -168,7 +237,7 @@ files and checks that none of them carries the Lumen licence.
 
 - Android Open Source Project and LineageOS 21: Apache-2.0 and the licences listed in the image's /system/etc/NOTICE.xml.gz.
 - Git submodules under apps/third_party, each with its own licence: UxPlay (GPL-3.0), android-airplay-server (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0, ISC, OpenSSL).
-- Lumen Play (prebuilt app, devices/_image/prebuilt/LumenPlay.NOTICE.txt): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
+- Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
 - Prata and Onest fonts (SIL Open Font License 1.1), downloaded at build time into Lumen Home.
 - erofs-utils (GPL-2.0-or-later, liberofs Apache-2.0), built by release/ota/build_erofs_utils.sh for the PC installer. Android Platform-Tools are downloaded from Google by the installer.
 - Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE).

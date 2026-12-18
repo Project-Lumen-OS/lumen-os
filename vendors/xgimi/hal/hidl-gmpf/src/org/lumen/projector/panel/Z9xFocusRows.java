@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 /** Smart autofocus, autofocus after moving and at power on, Autofocus now. */
 final class Z9xFocusRows extends Z9xRows {
-    Z9xFocusRows(Z9xFeatures menu) { super(menu); }
+    Z9xFocusRows(HidlFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         final boolean on = "on".equals(v);

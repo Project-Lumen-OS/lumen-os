@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """mutate_sheet.py: mutants of the signal panel's one Color space row (TITAN report 2026-11-30: "Color space" stood
 twice, the receiver's AVI colorimetry and the stock OSD's vendor read of the same colorimetry), of its HDMI mode on
-an FRL link (a TITAN Noir Max user, 2026-11-30: FRL 10 Gbit/s x 4 read "HDMI 2.0") and of its HDR kind (Slava's X50
+an FRL link (a TITAN Noir Max user, 2026-11-30: FRL 10 Gbit/s x 4 read "HDMI 2.0") and of its HDR kind (a tester's X50
 with a signal generator, 2026-12-01: 10-bit RGB and YUV 4:4:4 HDR10 read SDR, 23.976 and 29.97 Hz read 24 and 30 Hz).
 Each mutant puts one rule back the old or a wrong way in a scratch copy (the scratch tree of mutate_keys.py), runs
 test/run.sh on it and must turn it red. Run: python3 test/mutate_sheet.py
@@ -18,6 +18,7 @@ import mutate_keys  # noqa: E402  (scratch tree and suite run)
 SHEET = mutate_keys.SIG + "SignalSheet.java"
 FMT = mutate_keys.SIG + "SignalFormat.java"
 RATE = mutate_keys.SIG + "SteadyRate.java"
+INFO = mutate_keys.SIG + "HdmiRxInfo.java"
 X50 = "vendors/xgimi/hal/mt9681-aidl"
 X50R = X50 + "/src/org/lumen/x50/projector/X50SignalReader.java"
 # the reader's mutant edits a copy, never the linked real tree
@@ -64,7 +65,7 @@ MUTANTS = [
     ("HDMI mode over apps", SHEET,
      "hdmi && (items.contains(SignalItem.EDID) || HdmiRxInfo.LINK_FRL.equals(link))",
      "(items.contains(SignalItem.EDID) || HdmiRxInfo.LINK_FRL.equals(link))"),
-    # the HDR kind from the receiver's HDR packet where the vendor says SDR (Slava's X50 with a signal generator,
+    # the HDR kind from the receiver's HDR packet where the vendor says SDR (a tester's X50 with a signal generator,
     # 2026-12-01: 10-bit RGB and YUV 4:4:4 HDR10 read SDR on the card while the packet came in)
     ("the vendor's SDR wins over a PQ packet (the reported bug)", FMT,
      "        if (rx.eotf == InfoFrames.EOTF_PQ) return HDR_HDR10;", "        if (false) return HDR_HDR10;"),
@@ -102,6 +103,23 @@ MUTANTS = [
     ("the X50 family reader keeps the rounded read", X50R,
      "v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);",
      "v.rateCenti = s[RATE];"),
+    # Auto colour space (a Store module): the row names what Auto stands for, "BT.2020 (Auto)"
+    ("Auto names nothing", SHEET, "            space = w.get(SignalText.COLOR_AUTO, autoSpace);\n", ""),
+    ("Auto on an app's picture", SHEET, "String autoSpace = hdmi && v.autoColorSpace != null", "String autoSpace = v.autoColorSpace != null"),
+    ("the source's own word lost", SHEET, "                spaceNote = spaceNote == null ? src : src + \", \" + spaceNote;\n",
+     "                spaceNote = spaceNote;\n"),
+    ("a source note also when it agrees", SHEET, "                    && !(rx != null && SignalFormat.sameSpace(rx.colorimetry, v.autoColorSpace))) {",
+     "                    ) {"),
+    ("the default note lost under Auto", SHEET, "                spaceNote = spaceNote == null ? src : src + \", \" + spaceNote;\n",
+     "                spaceNote = src;\n"),
+    # the receiver's label of the source for the families without the vendor's call (HdmiRxInfo.colorSpaceLabel)
+    ("a default 709 is a label", INFO, "        if (colorimetry == null || colorimetryDefault) return LABEL_NONE;\n",
+     "        if (colorimetry == null) return LABEL_NONE;\n"),
+    ("BT.2020 CL is no label", INFO, "            case BT2020_CL: return LABEL_BT2020;\n", ""),
+    ("DCI-P3 is no label", INFO, "            case P3: return LABEL_P3;\n", ""),
+    ("BT.709 is no label", INFO, "            case BT709: return LABEL_BT709;\n", ""),
+    ("BT.601 is a BT.709 label", INFO, "            case BT709: return LABEL_BT709;\n", "            case BT601:\n            case BT709: return LABEL_BT709;\n"),
+    ("opRGB is a BT.709 label", INFO, "            case BT709: return LABEL_BT709;\n", "            case OPRGB:\n            case BT709: return LABEL_BT709;\n"),
 ]
 
 

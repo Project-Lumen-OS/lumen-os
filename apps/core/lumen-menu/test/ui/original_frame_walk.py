@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Key walk of the Original frame of motion compensation on a TITAN (picture.memc, the X50 family adapter's
 X50PictureRows.original) on an EMULATOR (test APK of test/ui/build.sh with MenuWalkActivity, never a projector), remote
-keys through adb. of1299-1203: the TITAN v1.2.99 offers the Original frame too, with the stock timing step after it.
+keys through adb. an earlier change: the TITAN v1.2.99 offers the Original frame too, with the stock timing step after it.
 
     python3 original_frame_walk.py SERIAL PACKAGE TREE [--firmware v1.3.38|v1.2.99] [--refused imax|video] [--shot FILE]
                                                         (adb from $ADB; TREE: the assembled app of build.sh)

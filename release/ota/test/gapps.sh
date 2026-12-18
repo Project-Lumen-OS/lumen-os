@@ -88,6 +88,56 @@ expect_nothing_mounted() {
 }
 mf() { echo "$R/dev/block/mapper/lumen_gapps_addon_b/MANIFEST"; }
 part() { echo "$R/dev/block/mapper/lumen_gapps_addon_b"; }
+# The repair cases: the partition's first 4 KiB as the test's file DEV.head, from the heads of test/gapps_heads
+# (broken.hex: what the install from Lumen OS Live wrote between the rename of the add-on's erofs volume name and the
+# fix; fixed.hex: what its writer writes now; the writer's own host test holds both to the writer and to the stock
+# kernels), DEV.sectors its size for blockdev --getsz (the add-on of the heads has 16 blocks)
+HEADS=$HERE/gapps_heads
+python3 - "$HEADS" "$WORK" <<'PY' || exit 1
+import sys
+for n in ("broken", "fixed"):
+    d = "".join(l.strip() for l in open(sys.argv[1] + "/" + n + ".hex") if not l.startswith("#"))
+    open(sys.argv[2] + "/" + n + ".head", "wb").write(bytes.fromhex(d))
+PY
+# poke FILE OFFSET HEX: those bytes at OFFSET of FILE
+poke() { python3 -c 'import sys; f = open(sys.argv[1], "r+b"); f.seek(int(sys.argv[2])); f.write(bytes.fromhex(sys.argv[3]))' "$@"; }
+# spy_dd [fail|wrong]: every dd of the case goes to $T/dd.log, and at a write (of=) the repair marker as it is then to
+# $T/marker.at_write; fail = a write fails and writes nothing (it reads its stdin first, as a dd whose write
+# fails does: a dd gone before the script's printf wrote into the pipe made dash's printf print "I/O error" wherever
+# SIGPIPE is ignored, as in the CI lanes), wrong = a write puts other bytes than it was given (the read-back has to
+# see it)
+spy_dd() {
+  real=$(command -v dd)
+  cat > "$T/bin/dd" <<EOF
+#!/bin/sh
+echo "dd \$*" >> "$T/dd.log"
+case " \$* " in *" of="*)
+  cat "$R/metadata/lumen_gapps_addon/repair" > "$T/marker.at_write" 2>/dev/null
+  case "${1-}" in fail) case " \$* " in *" if="*) ;; *) cat > /dev/null ;; esac; exit 1 ;; wrong) tr '\000' '\001' | "$real" "\$@"; exit \$? ;; esac ;;
+esac
+exec "$real" "\$@"
+EOF
+  chmod 755 "$T/bin/dd"; : > "$T/dd.log"
+}
+# rbegin NAME [HEAD]: an erofs partition whose head is HEAD (default broken), 128 sectors, dd spied
+rbegin() {
+  begin "$1"; rmdir "$(part)/lost+found"; echo erofs > "$(part).fs"; cp "$WORK/${2:-broken}.head" "$(part).head"
+  echo 128 > "$(part).sectors"; spy_dd
+}
+writes() { grep -c ' of=' "$T/dd.log" | tr -d ' '; }
+# refused WHY [setrw]: the run of a repair case that must not write: bad:mount with the reason, the head and the repair
+# marker as before, nothing set read-write (setrw: one try to, which failed)
+refused() {
+  cp "$(part).head" "$T/head.before"; mk=$(cat "$R/metadata/lumen_gapps_addon/repair" 2>/dev/null); run
+  expect_prop sys.lumen.gapps_addon bad:mount; expect_nothing_mounted
+  expect_log "repair:refused $1"
+  grep -q ": bad:mount: $(part) (repair:refused $1) (" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+    || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
+  cmp -s "$(part).head" "$T/head.before" || fail "the head was written"
+  [ "$(writes)" = 0 ] || fail "dd wrote: $(cat "$T/dd.log")"
+  [ "$(grep -c -- --setrw "$T/blockdev.log")" = "$([ -n "${2-}" ] && echo 1 || echo 0)" ] || fail "set read-write: $(cat "$T/blockdev.log")"
+  [ "$(cat "$R/metadata/lumen_gapps_addon/repair" 2>/dev/null)" = "$mk" ] || fail "repair marker: $(cat "$R/metadata/lumen_gapps_addon/repair")"
+}
 # shared_signal: every sys.lumen.gapps_addon result of the case's runs comes right after the shared signal sys.lumen.gapps in
 # the same words (ok = mounted:<overlays>, skip = builtin, anything else as is); prints what is wrong, else nothing
 shared_signal() {
@@ -161,6 +211,116 @@ cases() {
     # neither erofs nor ext4 mounts: bad:mount, nothing else
     begin bad_mount_erofs_refused; echo erofs > "$(part).fs"; touch "$T/mount_fail_erofs"; run
     expect_prop sys.lumen.gapps_addon bad:mount; expect_nothing_mounted
+    end
+  fi
+  # The one repair (lumen_gapps_addon.sh sbfix): the add-on of the install from Lumen OS Live between the rename of its
+  # erofs volume name and the fix, refused by the kernels (the mount stub reads the head's feature_incompat like them)
+  if want repair_broken_head; then
+    # the real head of that writer: repaired once into the fixed writer's head, then mounted and checked as always
+    rbegin repair_broken_head; run
+    expect_prop sys.lumen.gapps_addon ok; expect_prop sys.lumen.gapps_addon.fs erofs; expect_prop sys.lumen.gapps mounted:6
+    cmp -s "$(part).head" "$WORK/fixed.head" || fail "the head after the repair is not fixed.hex"
+    expect_log "repair:done: $(part)"
+    expect_log "ok: $NFILES files of MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip (gmsversion 14_test, erofs, repair:done)"
+    grep -q ": ok: $NFILES files (erofs, repair:done) (" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+      || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
+    [ "$(cat "$R/metadata/lumen_gapps_addon/repair" 2>/dev/null)" = "done _b $BID" ] || fail "marker: $(cat "$R/metadata/lumen_gapps_addon/repair" 2>&1)"
+    [ "$(cat "$T/marker.at_write" 2>/dev/null)" = "try _b $BID" ] || fail "marker at the write: $(cat "$T/marker.at_write" 2>&1)"
+    [ "$(grep ' of=' "$T/dd.log")" = "dd of=$(part).head bs=1 seek=1088 count=20 conv=notrunc,fsync" ] || fail "writes: $(cat "$T/dd.log")"
+    [ "$(grep -E -- '--set|--flush' "$T/blockdev.log" | tr '\n' ' ')" = \
+      "blockdev --setro $(part) blockdev --setrw $(part) blockdev --setro $(part) blockdev --flushbufs $(part) " ] \
+      || fail "read-only flag around the write: $(cat "$T/blockdev.log")"
+    # the next start: the fixed head mounts at the first try, the repair neither looks nor writes
+    : > "$T/blockdev.log"; : > "$T/mount.log"; : > "$T/mounts"; : > "$T/logcat"; : > "$T/dd.log"
+    printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"; run
+    expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays on the next start"
+    [ "$(writes)" = 0 ] && ! grep -q -e --setrw -e --getsz "$T/blockdev.log" || fail "repaired again: $(cat "$T/blockdev.log" "$T/dd.log")"
+    [ "$(grep -c '^mount -t erofs' "$T/mount.log")" = 1 ] || fail "mount tries: $(cat "$T/mount.log")"
+    [ "$(cat "$R/metadata/lumen_gapps_addon/repair")" = "done _b $BID" ] || fail "the marker changed"
+    cmp -s "$(part).head" "$WORK/fixed.head" || fail "the head changed on the next start"
+    end
+  fi
+  if want repair_fixed_head; then
+    # an add-on of the fixed writer: mounted at once, the repair never looks
+    rbegin repair_fixed_head fixed; run
+    expect_prop sys.lumen.gapps_addon ok; cmp -s "$(part).head" "$WORK/fixed.head" || fail "the head was written"
+    [ "$(writes)" = 0 ] && ! grep -q -e --setrw -e --getsz "$T/blockdev.log" || fail "the repair ran"
+    ! grep -q 'repair:' "$T/logcat" || fail "the repair looked: $(cat "$T/logcat")"
+    [ ! -e "$R/metadata/lumen_gapps_addon/repair" ] || fail "repair marker written"
+    end
+  fi
+  if want repair_check_never; then
+    # 'check' (the installers, on a running system) never repairs and never writes
+    rbegin repair_check_never; KEEP_OUT=1; run check
+    [ "$RC" = 1 ] && [ "$(cat "$T/out")" = "bad:mount: $(part)" ] || fail "check: $RC $(cat "$T/out")"
+    cmp -s "$(part).head" "$WORK/broken.head" || fail "check wrote the head"
+    [ ! -s "$T/blockdev.log" ] && [ "$(writes)" = 0 ] && [ ! -e "$R/metadata/lumen_gapps_addon" ] || fail "check wrote"
+    end
+  fi
+  # anything but that writer's exact head: no write, no marker, bad:mount with the reason in the log line
+  if want repair_refused_mark; then rbegin repair_refused_mark; poke "$(part).head" 1103 58; refused mark; end; fi
+  if want repair_refused_incompat; then rbegin repair_refused_incompat; poke "$(part).head" 1104 6f; refused mark; end; fi
+  if want repair_refused_magic; then rbegin repair_refused_magic; poke "$(part).head" 1024 00000000; refused magic; end; fi
+  if want repair_refused_checksum; then
+    # a superblock checksum (feature_compat SB_CHKSUM, as mkfs.erofs writes): never that writer's
+    rbegin repair_refused_checksum; poke "$(part).head" 1028 deadbeef01000000; refused checksum; end
+  fi
+  if want repair_refused_layout; then rbegin repair_refused_layout; poke "$(part).head" 1036 09; refused layout; end; fi
+  if want repair_refused_inodes; then rbegin repair_refused_inodes; poke "$(part).head" 1042 01; refused inodes; end; fi
+  if want repair_refused_time; then rbegin repair_refused_time; poke "$(part).head" 1048 00; refused time; end; fi
+  if want repair_refused_uuid; then rbegin repair_refused_uuid; poke "$(part).head" 1072 01; refused uuid; end; fi
+  if want repair_refused_tail; then rbegin repair_refused_tail; poke "$(part).head" 1110 01; refused tail; end; fi
+  if want repair_refused_boot_area; then rbegin repair_refused_boot_area; poke "$(part).head" 0 eb; refused boot-area; end; fi
+  if want repair_refused_root; then
+    # the root inode's label (u:object_r:... from 1207) is not the add-on's
+    rbegin repair_refused_root; poke "$(part).head" 1207 76; refused root; end
+  fi
+  if want repair_refused_size; then
+    # 16 blocks (128 sectors) do not fit a partition of 120 sectors
+    rbegin repair_refused_size; echo 120 > "$(part).sectors"; refused size; end
+  fi
+  if want repair_refused_no_size; then rbegin repair_refused_no_size; rm -f "$(part).sectors"; refused size; end; fi
+  if want repair_refused_read_only; then
+    # the block device stays read-only: nothing written, no marker (a later start may try again)
+    rbegin repair_refused_read_only; touch "$(part).setrw_fail"; refused read-only setrw; end
+  fi
+  if want repair_refused_tried; then
+    # an earlier start tried once already: never again
+    rbegin repair_refused_tried; mkdir -p "$R/metadata/lumen_gapps_addon"; echo "fail _b $BID write" > "$R/metadata/lumen_gapps_addon/repair"
+    refused tried-before:fail; end
+  fi
+  if want repair_failed_write; then
+    # the write fails: bad:mount, the marker says so, read-only again; the next start does not try again
+    rbegin repair_failed_write; spy_dd fail; run
+    expect_prop sys.lumen.gapps_addon bad:mount; expect_nothing_mounted; expect_log "repair:failed write"
+    [ "$(cat "$R/metadata/lumen_gapps_addon/repair" 2>/dev/null)" = "fail _b $BID write" ] || fail "marker: $(cat "$R/metadata/lumen_gapps_addon/repair" 2>&1)"
+    [ "$(grep -e --setro -e --setrw "$T/blockdev.log" | tail -n 1)" = "blockdev --setro $(part)" ] || fail "not read-only again: $(cat "$T/blockdev.log")"
+    : > "$T/blockdev.log"; : > "$T/logcat"; : > "$T/mounts"; spy_dd
+    printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"; refused tried-before:fail
+    end
+  fi
+  if want repair_failed_readback; then
+    # the device keeps other bytes than were written: the read-back sees it, bad:mount, the marker says so
+    rbegin repair_failed_readback; spy_dd wrong; run
+    expect_prop sys.lumen.gapps_addon bad:mount; expect_nothing_mounted; expect_log "repair:failed mark"
+    [ "$(cat "$R/metadata/lumen_gapps_addon/repair" 2>/dev/null)" = "fail _b $BID mark" ] || fail "marker: $(cat "$R/metadata/lumen_gapps_addon/repair" 2>&1)"
+    [ "$(writes)" = 1 ] || fail "writes: $(cat "$T/dd.log")"
+    end
+  fi
+  if want repair_marker_unwritable; then
+    # /metadata cannot take the marker: no write (the one-time rule could not hold), read-only again
+    rbegin repair_marker_unwritable; mkdir -p "$R/metadata/lumen_gapps_addon"; chmod 0555 "$R/metadata/lumen_gapps_addon"; run
+    chmod 0755 "$R/metadata/lumen_gapps_addon"
+    expect_prop sys.lumen.gapps_addon bad:mount; expect_log "repair:refused marker"
+    cmp -s "$(part).head" "$WORK/broken.head" && [ "$(writes)" = 0 ] || fail "written without the marker"
+    [ "$(grep -e --setro -e --setrw "$T/blockdev.log" | tail -n 1)" = "blockdev --setro $(part)" ] || fail "not read-only again: $(cat "$T/blockdev.log")"
+    end
+  fi
+  if want repair_over_budget; then
+    # the mount tries used the boot run's time budget up: bad:slow before the repair reads anything
+    rbegin repair_over_budget; slow mount 100 erofs; run
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 2000 ms, at repair"
+    cmp -s "$(part).head" "$WORK/broken.head" && [ "$(writes)" = 0 ] || fail "written over the budget"
     end
   fi
   if want check_ok_erofs; then
@@ -340,7 +500,7 @@ cases() {
   if want log_bad; then
     begin log_bad; : > "$T/mount_fail_ext4"; run
     expect_prop sys.lumen.gapps_addon bad:mount
-    grep -q ": bad:mount: $(part) ([0-9]* ms)$" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
+    grep -q ": bad:mount: $(part) (repair:refused magic) ([0-9]* ms)$" "$R/metadata/lumen_gapps_addon/log.txt" 2>/dev/null \
       || fail "log: $(cat "$R/metadata/lumen_gapps_addon/log.txt" 2>&1)"
     end
   fi

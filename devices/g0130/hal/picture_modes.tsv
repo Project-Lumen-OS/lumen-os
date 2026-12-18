@@ -1,0 +1,20 @@
+# The picture tables of this image's stock settings tree, read by the aidl-gmpf menu adapter (panel/PictureTables;
+# the HB line recipe ships it as assets/lumen_hal/picture_modes.tsv through {device}/hal/picture_modes.tsv). One row per
+# option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of G0130 V6.16.24 (newsettings 6.03.01.11), tree settings_tree_product_dapengse; a
+# picture mode's value is its node's "other" field (the value its picture.image_mode.* action sends with TV 33), a base
+# or colour temperature value a key of its node's "map". G0148 and G0118 run the same image; the G0148 tree's own colour
+# list (image_mode_4_color_temp_dapengfhm, 16 / 17) stays hidden there (model_features.tsv COLOR_TEMP).
+# A model of the line with another tree gives its own file (devices/<code>/hal/picture_modes.tsv): never another
+# tree's values, the vendor keeps what it is sent in the user's stock settings.
+picture.mode	ai	10	image_mode_ai
+picture.mode	standard	1	image_mode_standard
+picture.mode	sport	9	image_mode_sport
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	hdr_vivid	26	image_mode_hdr_vivid
+picture.mode	performance	5	image_mode_performance
+picture.custom_base	standard	1	image_mode_custom_base_dapengse
+picture.custom_base	sport	9	image_mode_custom_base_dapengse
+picture.custom_base	color_accuracy	29	image_mode_custom_base_dapengse
+picture.color_temp	standard	0	image_mode_4_color_temp_dapengse
+picture.color_temp	movie	16	image_mode_4_color_temp_dapengse

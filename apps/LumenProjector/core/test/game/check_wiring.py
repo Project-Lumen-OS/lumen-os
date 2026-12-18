@@ -46,7 +46,7 @@ MISSING_GMPF = []
 NEED_GMPF = [
     (layer_file('gmpf', 'GmpfModules.java'), [
         ('the app installs the game keeps (the family adapter)', 'try { Family.installGameKeeps(app); }'),
-        ('the app hands the option to the shared rule', 'try { org.lumen.projector.panel.GamePictureFreePrefs.install(app); }'),
+        ('the app deletes the removed option\'s file', 'try { org.lumen.projector.panel.GamePictureFreePrefs.forget(app); }'),
     ]),
     (layer_file('hidl-gmpf', 'Family.java'), [
         ('Z9X / RS 20: the stores of the picks', 'org.lumen.projector.game.GmpfGameKeep.install(c);'),
@@ -71,12 +71,8 @@ NEED_GMPF = [
         ('both stores', 'GamePicturePrefs.install(c);'),
     ]),
     (layer_file('gmpf', 'game', 'GmpfGamePicture.java'), [
-        ('nothing read with the option off', 'if (!GamePictureOption.on() || !GamePicture.installed()) return;'),
-        ('a pick turns the latency settings off at once', 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);'),
-        ('nothing read without a pick or a hold', 'if (!GamePicture.busy()) return "kept: nothing picked";'),
-        ('the vendor\'s game picture is no pick', '@Override public boolean gamePicture(int mode) { return mode == GAME_PICTURE; }'),
-        ('the mode written as the row writes it', 'if (m == null || !g.setPictureMode(m)) return false;'),
-        ('the AI scene policy knows our write', 'AiScenePolicy.afterOwnWrite(g, m.wire);'),
+        ('nothing read without a hold', 'if (!GamePicture.busy()) return "kept: nothing held";'),
+        ('the held levels come back through the shared rule', 'return GamePicture.restore(vendor(g, g2));'),
         ('an AI scene is the AI mode', 'return m == null ? raw : m.wire;'),
         ('a setting the unit lacks is left alone', 'return v >= 0 && v < count ? v : GamePicture.NONE;'),
     ]),
@@ -113,7 +109,7 @@ NEED_X50 = [
         ('TV 131 of that port', '@Override public boolean allm(int port) throws Exception { return g.allmStatus(port); }'),
         ('the close is DM 146(1)', '@Override public boolean close() throws Exception { return g.gameStateSet(false); }'),
         ('the game device is a console behind the port', 'return l == null ? null : ConsoleMatcher.console(l, port);'),
-        ('only where the stock menu has game mode', 'X50Features.featuresOf(App.bootModel()).contains(FeatureId.GAME_MODE)'),
+        ('only where the stock menu has game mode', 'Mt9681Features.featuresOf(App.bootModel()).contains(FeatureId.GAME_MODE)'),
     ]),
     (os.path.join(X50, 'X50AiPq.java'), [
         ('the event sink feeds it', 'X50NonGameClose.onTvEvent(type, msg);'),
@@ -239,14 +235,14 @@ for path, lines in NEED_TYPE:
         if line not in text:
             bad += 1
             print('MISSING (game type) ' + what + ': ' + line)
-# the picture mode rows of the gmpf families hand the user's write to the game mode's picture mode (GmpfGamePicture)
+# the picture mode rows of the gmpf families stay closed in game mode, as stock (the option Allow picture mode in game
+# mode is gone: the vendor's game processing lives only in its game picture)
 NEED_TYPE_PIC = [
     (fam('aidl-gmpf', 'panel', 'HbPictureRows.java'), [
-        ('HB: the picture mode follows the option in game mode', 'return !org.lumen.menu.GamePictureOption.on() && gameModeOn(g, pictureMode);'),
-        ('HB: the row\'s write is the pick', 'org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);'),
-    ]),
-    (fam('hidl-gmpf', 'panel', 'Z9xPictureRows.java'), [
-        ('Z9X / RS 20: the row\'s write is the pick', 'org.lumen.projector.game.GmpfGamePicture.picked(g, g2, m.wire);'),
+        ('HB: the picture mode stays as it is in game mode',
+         'if (gameModeOn(g, raw)) return "blocked_game";\n        if (m == PictureMode.COLOR_ACCURACY'),
+        ('HB: a user picture mode stays as it is in game mode',
+         'if (raw != null && raw.equals(user)) return null;\n            if (gameModeOn(g, raw)) return "blocked_game";'),
     ]),
 ]
 for path, lines in NEED_TYPE_PIC:
@@ -260,6 +256,37 @@ for path, lines in NEED_TYPE_PIC:
         if line not in text:
             bad += 1
             print('MISSING (game picture) ' + what + ': ' + line)
+# Copy into Game on the gmpf AIDL line (its vendor store keeps user values of picture 4): the adapter names the vendor's
+# game picture by the shared rule and never takes it for a user mode. The adapter file is found by what it holds: in the
+# repository in its layer, in an app tree among the tree's sources (a tree of another family has no such file).
+def holding(root, marker):
+    for d, _, files in os.walk(root):
+        for f in sorted(files):
+            p = os.path.join(d, f)
+            if f.endswith('.java') and marker in open(p, encoding='utf-8').read():
+                return p
+    return None
+
+
+AIDL_ROOT = (os.path.join(CORE, '..', '..', '..', 'vendors', 'xgimi', 'hal', 'aidl-gmpf', 'src') if IN_REPO
+             else os.path.join(CORE, 'src'))
+AIDL_MENU = holding(AIDL_ROOT, 'static boolean userMode(Integer raw)')
+MT_ROOT = os.path.join(CORE, '..', '..', '..', 'vendors', 'xgimi', 'hal', 'mt9681-aidl', 'src')
+NEED_AIDL_GAME = [
+    ('the adapter names the game picture (Copy into Game keys its values by it)',
+     'b.put(FeatureId.PICTURE_MODE, GamePicture.modeToken(sn.pictureMode, own));'),
+    ('the game picture is no user mode', 'return raw != null && raw >= 0 && !GamePicture.isGame(raw) && PictureMode.fromWire(raw) == null;'),
+]
+if AIDL_MENU is None:
+    if IN_REPO:
+        bad += 1
+        print('MISSING (copy into game) the gmpf AIDL menu adapter under ' + AIDL_ROOT)
+else:
+    text = open(AIDL_MENU, encoding='utf-8').read()
+    for what, line in NEED_AIDL_GAME:
+        if line not in text:
+            bad += 1
+            print('MISSING (copy into game) ' + what + ': ' + line)
 # the gmpf families' module list (ONE_PROJECTOR step 5: App asks Family.startModules, the gmpf families run GmpfModules)
 APP_SRC = open(layer_file('gmpf', 'GmpfModules.java'), encoding='utf-8').read() if os.path.isfile(layer_file('gmpf', 'GmpfModules.java')) else None
 if APP_SRC is not None and not 0 <= APP_SRC.find('Family.installGameTypeOnce(app)') < APP_SRC.find('GameProfile.install(app)'):
@@ -295,60 +322,79 @@ for what, line in NEED:
     if line not in src:
         bad += 1
         print('MISSING ' + what + ': ' + line)
-# the picture mode of the game mode with the option Allow picture mode in game mode (core GamePicture, X50GamePicture)
+# the game picture while the game mode runs and the latency levels the removed option Allow picture mode in game mode
+# held (core GamePicture, X50GamePicture)
 NEED_X50 += [
-    (os.path.join(X50, 'X50PictureRows.java'), [
-        ('the menu\'s write is the pick, only with the option on',
-         'if (done && GamePictureOption.on()) {\n                    X50GamePicture.picked(X50GamePicture.vendor(hal, env.hdmi, env.picture, env.pro, env.menu, host::pause,\n                            features), id);'),
-    ]),
     (os.path.join(X50, 'X50GamePicture.java'), [
-        ('the MT9681 low latency lives only in the game picture (B4, TITAN beta22 log)',
-         '@Override public boolean gameOnlyLowLatency() { return true; }'),
-        ('a pick turns the latency settings off at once', 'if (r.startsWith("picked")) r += "; " + GamePicture.apply(v, true);'),
-        ('nothing read with the option off', 'if (!GamePictureOption.on()) return "kept: option off";'),
-        ('nothing read without a pick or a hold', 'if (!GamePicture.busy()) return "kept: nothing picked";'),
-        ('the vendor\'s game picture is no pick', '@Override public boolean gamePicture(int mode) { return mode == GAME_PICTURE; }'),
-        ('MEMC only where the model has the row', 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic, hdmi, pro));'),
-        ('the original frame the option keeps stays (Allow original frame rate in game mode)',
-         'return level == PictureSequences.MEMC_ORIGINAL && X50GameFrame.keeps(hdmi, pro);'),
+        ('nothing read without a hold', 'if (!GamePicture.busy()) return "kept: nothing held";'),
+        ('the held levels come back through the shared rule', 'String r = GamePicture.restore(v);'),
+        ('MEMC only where the model has the row', 'if (pic != null && features.contains(FeatureId.PICTURE_MEMC)) latency.add(memc(pic));'),
         ('noise reduction only where the model has the row', 'if (pro != null && features.contains(FeatureId.PICTURE_NOISE)) latency.add(noise(pro));'),
-        ('the mode written as the menu writes it', 'return Sequences.pictureModeChoose(hal, menu, mode, pause) == mode;'),
     ]),
     (os.path.join(X50, 'X50GameAuto.java'), [
-        ('the pick after the game picture re-send, before the HDR pick',
+        ('the held levels after the game picture re-send, before the HDR pick',
          'String r = X50GameIo.gates().reassert(g2, src);\n            String pic = pictureKeep(g2);                                                   // core GamePicture\n            String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(App.bootModel()));   // GameOriginalFrame\n            String hdr = X50GameIo.gates().hdrKeep(g2, src);'),
         ('the user\'s original frame noted before an ALLM start of its own',
          'X50GameFrame.look(g, g, g, X50GameFrame.rows(App.bootModel()));              // the user\'s value first\n                // gmuiapi DisplayManager.setGameModeOption: 76, then setGameModeState(0) (game mode separated version)\n                return g.gameOptionSet(option) & g.gameStateSet(true);'),
+        ('the re-send knows the model\'s rows without the menu', 'Mt9681Features.featuresOf(model)));'),
     ]),
     (os.path.join(X50, 'X50HdmiRows.java'), [
         ('the user\'s original frame noted before the game mode row\'s write',
          'if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user\'s value first\n                boolean done = HdmiSequences.gameModeSet(hdmi, g) == g;'),
-        ('the game mode turned on drops the pick (GamePicture.shown: the vendor\'s game picture again)',
-         'if (done && g != GAME_OFF_INDEX) dropPick();'),
+        ('the picture mode row names the vendor\'s game picture while the game mode runs',
+         'read(b, x -> x.put(FeatureId.PICTURE_MODE, GamePicture.GAME_TOKEN));'),
         ('the option row looks at once', 'if (done) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // game mode on now: kept or given back'),
     ]),
     (os.path.join(X50, 'X50AiPq.java'), [
         ('the original frame driver logs', 'X50GameFrame.log(s -> Log.i(TAG, s));'),
+        ('the removed option\'s file goes', 'org.lumen.projector.panel.GamePictureFreePrefs.forget(ctx);'),
+        ('the held levels live in the app\'s preferences', 'org.lumen.projector.game.GamePicturePrefs.install(ctx);'),
+        ('the user\'s own values of the game picture: their lead lives in the app\'s preferences',
+         'org.lumen.projector.game.GamePicturePrefs.installOwn(ctx);'),
+        ('a reset in game mode sends the style through the game menu\'s gates of this boot',
+         'final GameSequences gates = GameSequences.boot(new GameSequences.Clock() {'),
+        ('... the style itself', '" game picture style after a reset: " + gates.styleAgain(g, port))));'),
     ]),
     (os.path.join(X50, 'GameSequences.java'), [
-        ('no game picture re-send while the pick leads', 'if (gate(PIC) == GATE_OPEN && !pickLeads) {'),
-        ('a game picture from the game menu drops the pick',
-         'if (back != NONE && plain(PIC, back) == value && GamePicture.busy()) GamePicture.drop(h.hdrType());'),
-        ('no read without a pick', 'if (!GamePicture.leads(option)) return false;'),
+        ('the game picture is re-sent after a speed change, as stock, not over the user\'s own values',
+         'if (gate(PIC) == GATE_OPEN && style) {'),
+        ('afterSpeed asks the shared rule', 'resend(h, port, GamePicture.styleMay(port, h::hdrType));'),
+        ('the re-send asks the shared rule', 'boolean style = GamePicture.styleMay(port, h::hdrType);'),
+        ('a style picked in the game menu leads again', 'GamePicture.styled(src);'),
     ]),
-    (os.path.join(X50, 'X50GameAuto.java'), [
-        ('the re-send knows the model\'s rows without the menu', 'X50Features.featuresOf(model)));'),
+    # the user's own values of the game picture lead over the game picture style once written (core GamePicture); the
+    # adapter files are found by what they hold (no model name spelled here)
+    (holding(MT_ROOT, 'private void gameValue(FeatureId feature) {') or os.devnull, [
+        ('a picture page write in game mode is the user\'s own value', 'gameValue(feature);'),
+        ('only while the game mode runs, on the input and signal kind on screen',
+         'GamePicture.edited(hdmi.currentInputSource(), pro == null ? -1 : pro.hdrType(), false);'),
     ]),
-    (os.path.join(HOST, 'MenuActivity.java'), [
-        ('the old menu\'s pick is the game mode\'s pick too', 'if (now == id && GamePictureOption.on()) {'),
+    (holding(MT_ROOT, 'ProPictureSequences.resetAll(env.pro)') or os.devnull, [
+        ('a picture mode reset in game mode gives the lead back and sends the style',
+         'if (ok) afterReset(port -> GamePicture.resetInGame(port, env.pro.hdrType()));'),
     ]),
-    (os.path.join(X50, 'X50AiPq.java'), [
-        ('the option reaches the shared rule', 'org.lumen.projector.panel.GamePictureFreePrefs.install(ctx);'),
-        ('the picks live in the app\'s preferences',
-         'org.lumen.projector.game.GamePicturePrefs.install(ctx);'),
+    (holding(MT_ROOT, 'private int[] blackNow() {') or os.devnull, [
+        ('a colour page reset in game mode sends the page\'s values again',
+         'afterReset(port -> ColorSequences.reapply(env.color, param));'),
+        ('a colour page reset keeps the dynamic black', 'blackBack(black);'),
+    ]),
+    (holding(MT_ROOT, 'boolean afterReset(GameRun inGame) {') or os.devnull, [
+        ('the HDR screen metadata goes out again after a reset', 'ColorSequences.screenAgain(c);'),
+    ]),
+    (os.path.join(ROOT, 'vendors', 'xgimi', 'hal', 'aidl-gmpf', 'src', 'org', 'lumen', 'projector', 'Family.java'), [
+        ('the gmpf AIDL line keeps the lead', 'org.lumen.projector.game.GamePicturePrefs.installOwn(c);'),
+    ]),
+    (holding(AIDL_ROOT, 'private static void gameValue(FeatureId feature, GmpfClient g, Gmpf2Client g2) {') or os.devnull, [
+        ('a picture page write in game mode is the user\'s own value', 'if (r == null) gameValue(feature, g, g2);'),
+        ('only while the game mode runs', 'if (!GamePicture.running(g2.getGameModeProp())) return;'),
+        ('on the input and signal kind on screen', 'GamePicture.edited(g.getCurrentInputSource(), g.getHdrType(), false);'),
+    ]),
+    (holding(AIDL_ROOT, 'after speed: 147(') or os.devnull, [
+        ('afterSpeed sends no style over the user\'s own values', 'if (!GamePicture.styleMay(port, g::getHdrType)) {'),
+        ('a style picked in the game menu leads again', 'GamePicture.styled(port);'),
     ]),
     (os.path.join(ROOT, 'vendors', 'xgimi', 'platforms', 'mt9681', 'app', 'LumenProjector.core'), [
-        ('the X50 recipe takes the picture mode rule', 'src/org/lumen/projector/game/GamePicture.java'),
+        ('the X50 recipe takes the game picture rule', 'src/org/lumen/projector/game/GamePicture.java'),
         ('and its store', 'src/org/lumen/projector/game/GamePicturePrefs.java'),
     ]),
 ]

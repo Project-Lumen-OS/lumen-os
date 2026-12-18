@@ -31,6 +31,7 @@ public final class TitanUxTest {
     public static void main(String[] a) throws Exception {
         keep();
         moduleCaps();
+        moduleFeed();
         for (String m : new String[]{"H0062", "H0063", "G0111", "G0100", "G0155"}) {
             antiRbe(m);
             sharpness(m);
@@ -65,7 +66,6 @@ public final class TitanUxTest {
             frameGame(m, "v1.3.38");
             frameGame(m, "v1.2.99");
         }
-        frameGameLatency();
         frameGameRows();
         ok("PictureHolds.SDR / HDR10 are the 78 values of ProPictureSequences", PictureHolds.SDR == ProPictureSequences.HDR_SDR
                 && PictureHolds.HDR10 == ProPictureSequences.HDR_HDR10);
@@ -163,7 +163,7 @@ public final class TitanUxTest {
     }
 
     /** A picture mode of the model whose picture settings page is open with HDR10: not AI 10, not IMAX 2. */
-    static int pageMode(X50FeaturesTest.Rig r) {
+    static int pageMode(Mt9681FeaturesTest.Rig r) {
         for (int mode : r.hal.menu.pictureModes()) if (mode != 10 && mode != ProPictureSequences.MODE_IMAX) return mode;
         return r.hal.menu.pictureModes()[0];
     }
@@ -180,7 +180,7 @@ public final class TitanUxTest {
     }
 
     /** One check of every held setting of the rig's model, as X50AiPq runs it on the HAL thread after a trigger. */
-    static int checkAll(X50FeaturesTest.Rig r, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro) {
+    static int checkAll(Mt9681FeaturesTest.Rig r, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro) {
         return PictureHolds.hold().checkAll(PictureHoldTable.table(r.hal, pic, pro, r.td));
     }
 
@@ -195,7 +195,7 @@ public final class TitanUxTest {
         java.util.Map<String, Integer> store = keepStore();
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, pro, null, firmware);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, pro, null, firmware);
         String at = m + (firmware.isEmpty() ? "" : " " + firmware) + ": ";
         FeatureId row = FeatureId.PICTURE_KEEP_CONTRAST;
         Set<FeatureId> impl = r.f.implemented();
@@ -275,6 +275,30 @@ public final class TitanUxTest {
         ok(at + "a reload check with everything as held: nothing written", checkAll(r, pic, pro) == org.lumen.aipq.PictureHold.SAME
                 && !has(pic.log, "toggleAIContrast") && !has(pro.log, "setUcdLevel") && !has(r.hal.log, "setDynamicBlack")
                 && !has(r.hal.log, "setTvDynamicContrastEnable"));
+        // IMAX Enhanced (picture mode 2 on HDR10): the vendor turned the contrast processing off for the IMAX cube; a
+        // reload check leaves it so (stock hides these rows there), the held values come back once IMAX is off
+        int before = r.hal.picMode;
+        r.hal.picMode = ProPictureSequences.MODE_IMAX;
+        pro.hdrType = 1;
+        pic.ai = 1;
+        pro.ucd = 0;
+        r.hal.dynContrast = false;
+        r.hal.black = 0;
+        pic.log.clear();
+        pro.log.clear();
+        r.hal.log.clear();
+        ok(at + "IMAX Enhanced: a reload check writes none of the held settings over the IMAX picture",
+                checkAll(r, pic, pro) == org.lumen.aipq.PictureHold.SKIPPED && !has(pic.log, "toggleAIContrast")
+                && !has(pro.log, "setUcdLevel") && !has(r.hal.log, "setDynamicBlack") && !has(r.hal.log, "setTvDynamicContrastEnable"));
+        r.hal.picMode = before;
+        pic.log.clear();
+        pro.log.clear();
+        r.hal.log.clear();
+        res = checkAll(r, pic, pro);
+        ok(at + "IMAX off: the next check puts the held values back", res == org.lumen.aipq.PictureHold.WRITTEN
+                && (!local || pro.ucd == 2) && (!dyn || r.hal.dynContrast) && (!black || r.hal.black == 1));
+        pro.hdrType = 0;
+        checkAll(r, pic, pro);
         // the last change on a setting's own row is the value held everywhere
         if (local) {
             ok(at + "the user's local contrast change is held", r.set(FeatureId.PICTURE_LOCAL_CONTRAST, "high").kind == ResultKind.DONE
@@ -441,7 +465,7 @@ public final class TitanUxTest {
     }
 
     /** A picture mode of the model the dynamic black row writes in (not AI 10, not IMAX, not a refused one). */
-    static int blackMode(X50FeaturesTest.Rig r) {
+    static int blackMode(Mt9681FeaturesTest.Rig r) {
         for (int mode : r.hal.menu.pictureModes()) {
             if (mode != 10 && mode != ProPictureSequences.MODE_IMAX && Sequences.dynamicBlackAllowed(mode)) return mode;
         }
@@ -449,7 +473,7 @@ public final class TitanUxTest {
     }
 
     /** Runs the rig's timers (the 3D read-back, the watch, its read after Off) until none is left, at most n rounds. */
-    static void drain(X50FeaturesTest.Rig r, int n) {
+    static void drain(Mt9681FeaturesTest.Rig r, int n) {
         for (int i = 0; i < n && !r.host.timers.isEmpty(); i++) r.host.tick();
     }
 
@@ -465,7 +489,7 @@ public final class TitanUxTest {
         java.util.Map<String, Integer> store = keepStore();
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, pro, null, firmware);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, pro, null, firmware);
         String at = m + (firmware.isEmpty() ? "" : " " + firmware) + ", DBLE in 3D: ";
         FeatureId row = FeatureId.PICTURE_DBLE_OFF_3D;
         Set<FeatureId> impl = r.f.implemented();
@@ -636,7 +660,7 @@ public final class TitanUxTest {
         java.util.Map<String, Integer> store = keepStore();
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, pro);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, pro);
         String at = m + ", rainbow reduction in 3D: ";
         FeatureId row = FeatureId.PICTURE_ANTI_RBE_OFF_3D;
         Set<FeatureId> impl = r.f.implemented();
@@ -815,7 +839,7 @@ public final class TitanUxTest {
     }
 
     /**
-     * Turn off rainbow reduction in 3D where the model offers the row but the adapter has no picture client (X50Features
+     * Turn off rainbow reduction in 3D where the model offers the row but the adapter has no picture client (Mt9681Features
      * takes null where there is none): the row reads nothing and the option is refused, nothing stored
      * (X50PictureRows.rbeOff3dRow guards the write as it guards the read).
      */
@@ -825,9 +849,117 @@ public final class TitanUxTest {
      * and white count, lit pixels); every module counts each frame once (a frame newer than its last); the capture
      * closes with its last client; DBLE is held per module (DbleLease): back only when the last holder lets go, an
      * (Dynamic laser) makes the others busy; the DBLE strength comes from the firmware's level row or the vendor's ini
-     * (DbleStrength); the vendor's DBLE switched with its mark (DbleSwitch), and a DBLE turned on against a hold pauses
-     * Dynamic laser (no fight), a DBLE on because nobody holds it does not.
+     * (DbleStrength); the vendor's DBLE switched with its mark (DbleSwitch), a DBLE the user turned on against a hold
+     * pauses Dynamic laser (no fight), one the vendor re-applied under a hold goes off again, one nobody holds is free.
      */
+    /**
+     * The analysis feed of Core API level 9 on the same capture (frames.feed: the picture HUD, the overlay modules): a
+     * feed client alone runs the capture at the feed's pace (250 ms) and gets the numbers of a real reduction
+     * (FrameFeed over the captured pixels), the thumbnails only when it asks; a stats client next to it makes the pace
+     * the film's again and the feed rides on its frames at most every 250 ms; a capture with no frame answers why
+     * (protected video), with the last number; the transfer comes from Core's signal read.
+     */
+    static void moduleFeed() throws Exception {
+        long[] now = {0};
+        java.util.List<String> log = new java.util.ArrayList<>();
+        boolean[] secure = {false};
+        java.nio.ByteBuffer px = java.nio.ByteBuffer.allocate(320 * 180 * 4);
+        for (int i = 0; i < 320 * 180; i++) {                    // a grey 128 frame with one white quarter
+            int v = i % 320 < 160 && i / 320 < 90 ? 255 : 128;
+            px.put(i * 4, (byte) v).put(i * 4 + 1, (byte) v).put(i * 4 + 2, (byte) v).put(i * 4 + 3, (byte) 255);
+        }
+        FrameHub.Capture capture = new FrameHub.Capture() {
+            @Override public boolean open() { return true; }
+
+            @Override public FrameHub.Shot next(int bar, int sub, int black, int noise, int allow) {
+                return next(bar, sub, black, noise, allow, FrameHub.FEED_NONE);
+            }
+
+            @Override public FrameHub.Shot next(int bar, int sub, int black, int noise, int allow, int feed) {
+                log.add("capture " + bar + " feed " + feed);
+                if (secure[0]) return null;
+                return new FrameHub.Shot(bar >= 0 ? org.lumen.aipq.FrameStats.flat(250, 10) : null, 0, feed == FrameHub.FEED_NONE
+                        ? null : org.lumen.core.FrameFeed.reduce(0, px, 320, 180, 320 * 4, feed == FrameHub.FEED_PLANES));
+            }
+
+            @Override public String refused() { return secure[0] ? "secure" : "no_video"; }
+
+            @Override public int feedPoint() { return 8; }
+
+            @Override public void close() {}
+
+            @Override public int width() { return 320; }
+
+            @Override public int height() { return 180; }
+        };
+        FrameHub hub = new FrameHub(capture, () -> now[0], new FrameHub.Runner() {
+            @Override public void start(Runnable loop) {}
+
+            @Override public void sleep(long ms) {}
+        }, 0L);
+        DbleLease lease = new DbleLease(new DbleLease.Dble() {
+            @Override public void off() {}
+
+            @Override public void back() {}
+        }, Runnable::run, () -> now[0]);
+        var c = new X50ModuleCaps(hub, lease, () -> now[0], o -> { }, () -> false, () -> "low", () -> "pq");
+        ok("feed: a verb of frames with its pace and thumbnail size in the limits",
+                java.util.Arrays.asList(c.frameVerbs()).contains("feed") && "250".equals(c.frameLimits().get("feed_ms"))
+                        && "160".equals(c.frameLimits().get("feed_w")) && "90".equals(c.frameLimits().get("feed_h")));
+        java.util.Map<String, Object> none = c.frames("feed", java.util.Map.of("wait_ms", 0), "hud");
+        ok("feed: no frame yet: no stats, the last number 0, why, the pace and the transfer",
+                !none.containsKey("hist") && Long.valueOf(0).equals(none.get("seq")) && "no_video".equals(none.get("refused"))
+                        && Integer.valueOf(250).equals(none.get("feed_ms")) && "pq".equals(none.get("transfer"))
+                        && Integer.valueOf(8).equals(none.get("point")) && Boolean.FALSE.equals(none.get("osd"))
+                        && "8".equals(c.frameLimits().get("feed_point")));
+        ok("feed: a feed client alone runs the capture at the feed's pace", hub.pace() == FrameHub.FEED_MS);
+        hub.step();
+        java.util.Map<String, Object> f = c.frames("feed", java.util.Map.of("wait_ms", 0), "hud");
+        int[] hist = (int[]) f.get("hist");
+        ok("feed: the numbers of the one capture (no FrameStats pass, no thumbnails unasked)",
+                log.equals(java.util.List.of("capture -1 feed 1")) && Long.valueOf(1).equals(f.get("seq"))
+                        && hist != null && hist.length == 256 && hist[255] == 160 * 90 && hist[128] == 320 * 180 - 160 * 90
+                        && Integer.valueOf(255).equals(f.get("max")) && Integer.valueOf(255).equals(f.get("p995"))
+                        && Integer.valueOf(255).equals(f.get("peak")) && Integer.valueOf(626).equals(f.get("apl"))
+                        && Integer.valueOf(320 * 180).equals(f.get("pixels")) && "low".equals(f.get("dble_level"))
+                        && !f.containsKey("luma") && !f.containsKey("cb"));
+        ok("feed: the same feed frame is not answered twice", !c.frames("feed", java.util.Map.of("wait_ms", 0), "hud").containsKey("hist"));
+        log.clear();
+        now[0] = 250;
+        c.frames("feed", java.util.Map.of("want", new String[] {"luma", "chroma"}, "after", 1L, "wait_ms", 0), "scope");
+        hub.step();
+        java.util.Map<String, Object> p = c.frames("feed", java.util.Map.of("want", new String[] {"luma", "chroma"}, "after", 1L, "wait_ms", 0), "scope");
+        byte[] luma = (byte[]) p.get("luma");
+        ok("feed: the thumbnails when asked (160 x 90 luma, 80 x 45 Cb/Cr, grey = neutral)",
+                log.equals(java.util.List.of("capture -1 feed 2")) && luma != null && luma.length == 160 * 90
+                        && (luma[0] & 0xff) == 255 && (luma[160 * 90 - 1] & 0xff) == 128 && ((byte[]) p.get("cb")).length == 80 * 45
+                        && (((byte[]) p.get("cr"))[80 * 45 - 1] & 0xff) == 128 && Integer.valueOf(160).equals(p.get("fw")));
+        log.clear();
+        c.frames("stats", null, "dl");
+        ok("feed: a stats client makes the pace the film's again", hub.pace() == FrameHub.PACE_MS);
+        now[0] = 300;
+        hub.step();
+        now[0] = 340;
+        hub.step();
+        now[0] = 500;
+        hub.step();
+        ok("feed: on the stats client's frames the feed comes at most every 250 ms",
+                log.equals(java.util.List.of("capture 24 feed 0", "capture 24 feed 0", "capture 24 feed 2")));
+        c.frames("close", null, "dl");
+        c.frames("close", null, "scope");
+        ok("feed: the stats client gone, the feed's pace again", hub.pace() == FrameHub.FEED_MS);
+        ok("feed: the client that waited gets the newest feed frame (the thumbnails of another client's ask too)",
+                Long.valueOf(5).equals(c.frames("feed", java.util.Map.of("wait_ms", 0), "hud").get("seq")));
+        secure[0] = true;
+        now[0] = 800;
+        hub.step();
+        java.util.Map<String, Object> s = c.frames("feed", java.util.Map.of("wait_ms", 0), "hud");
+        ok("feed: protected video: no frame, why, the last number stays",
+                "secure".equals(s.get("refused")) && Long.valueOf(5).equals(s.get("seq")) && !s.containsKey("hist"));
+        c.frames("close", null, "hud");
+        ok("feed: the last client gone, the capture ends", !hub.step() && hub.clients() == 0);
+    }
+
     static void moduleCaps() throws Exception {
         long[] now = {0};
         java.util.List<String> log = new java.util.ArrayList<>();
@@ -863,7 +995,7 @@ public final class TitanUxTest {
             @Override public void back() { log.add("dble back"); }
         }, halQ::add, () -> now[0]);
         String[] level = {"high"};
-        X50ModuleCaps c = new X50ModuleCaps(hub, lease, () -> now[0], renewed::add, () -> false, () -> level[0]);
+        var c = new X50ModuleCaps(hub, lease, () -> now[0], renewed::add, () -> false, () -> level[0], () -> "");
         java.util.Map<String, Object> none = c.frames("level", null, "clipguard");
         ok("module caps: the first call starts the one capture thread and waits for its frame (none yet: -1)",
                 started.size() == 1 && Integer.valueOf(-1).equals(none.get("level")) && !none.containsKey("seq"));
@@ -932,7 +1064,7 @@ public final class TitanUxTest {
         c.tick();
         ok("module caps: a client silent over 3 s is dropped, the capture ends", !hub.step() && hub.clients() == 0);
 
-        // DBLE: one hold per module, back with the last, the owner's priority
+        // DBLE: one hold per module, back with the last, the maintainer's priority
         log.clear();
         now[0] = 10_000;
         java.util.Map<String, Object> d = c.dble("off", null, "clipguard");
@@ -958,7 +1090,7 @@ public final class TitanUxTest {
         ok("dble: Dynamic laser holds DBLE as its owner: ClipGuard's off is busy and holds nothing",
                 Boolean.FALSE.equals(own.get("busy")) && Boolean.TRUE.equals(cg.get("busy")) && !lease.holds("clipguard"));
         c.dble("back", null, "clipguard");
-        ok("dble: ClipGuard's back cannot end the owner's hold", c.held() && halQ.size() == 1);
+        ok("dble: ClipGuard's back cannot end the maintainer's hold", c.held() && halQ.size() == 1);
         halQ.clear();
         c.dble("back", null, "dynamic laser");
         ok("dble: the owner pauses (HDR): DBLE back at once", !c.held() && halQ.size() == 1);
@@ -1026,13 +1158,15 @@ public final class TitanUxTest {
                 && DbleStrength.vendorIni(null, p -> "ini") == null);
 
         // the vendor's DBLE switch under the lease: the mark first, back as it was; Dynamic laser's pause on DBLE only
-        // against a hold (no fight), never for a DBLE nobody holds
+        // when the USER turned it on against a hold (no fight), never for a DBLE nobody holds, and a DBLE the vendor
+        // re-applied by itself under a hold (a signal or picture mode change) is taken off again, no pause
         int[] black = {1};
         String[] mk = {""};
+        int[] sets = {0};
         DbleSwitch.Vendor vendor = new DbleSwitch.Vendor() {
             @Override public boolean on() { return black[0] == 1; }
 
-            @Override public void set(boolean on) { black[0] = on ? 1 : 0; }
+            @Override public void set(boolean on) { black[0] = on ? 1 : 0; sets[0]++; }
         };
         DbleSwitch.Mark mark = new DbleSwitch.Mark() {
             @Override public String get() { return mk[0]; }
@@ -1043,35 +1177,78 @@ public final class TitanUxTest {
         sw.off();
         ok("switch: nothing installed (no DBLE row): off and back do nothing", black[0] == 1 && mk[0].isEmpty());
         sw.install(vendor, mark);
-        ok("pause: DBLE on because nobody holds it (the rule paused for HDR gave it back): no pause", !sw.turnedOn(vendor));
+        ok("pause: DBLE on because nobody holds it (the rule paused for HDR gave it back): no pause",
+                sw.check(vendor) == DbleSwitch.Check.FREE);
         sw.off();
         ok("switch: off marks the user's DBLE first (on), then takes it off", black[0] == 0 && "1".equals(mk[0]));
-        ok("pause: held off by the lease, still off: no pause", !sw.turnedOn(vendor));
+        ok("pause: held off by the lease, still off: no pause", sw.check(vendor) == DbleSwitch.Check.FREE);
         sw.off();
         ok("switch: a second off keeps the first mark (the user's)", black[0] == 0 && "1".equals(mk[0]));
         sw.back();
         ok("switch: back puts the user's DBLE back as it was and clears the mark", black[0] == 1 && mk[0].isEmpty());
+
+        // the latch of beta34 (Dynamic laser 'does nothing'): the vendor re-applies the stored DBLE at a signal change
+        mk[0] = "0";
         sw.off();
-        black[0] = 1;                                                 // the user turns DBLE on against the hold
-        ok("pause: turned on against the hold (the user, a picture mode): pause", sw.turnedOn(vendor));
+        black[0] = 1;                                                 // the vendor's own re-apply, not the user
+        ok("pause: DBLE re-applied by the vendor under the hold: no pause, it is to be taken off again",
+                sw.check(vendor) == DbleSwitch.Check.RESTORED);
+        sw.retake();
+        ok("switch: the re-applied DBLE goes off again and the mark now says on (the vendor's state of this picture)",
+                black[0] == 0 && "1".equals(mk[0]));
+        ok("pause: after the re-take the rule goes on", sw.check(vendor) == DbleSwitch.Check.FREE);
+        for (int i = 0; i < 3; i++) {                                 // every later signal change: the same, never a pause
+            black[0] = 1;
+            ok("pause: signal change " + (i + 2) + ": re-applied DBLE is no pause", sw.check(vendor) == DbleSwitch.Check.RESTORED);
+            sw.retake();
+        }
+        ok("switch: every re-apply taken off again", black[0] == 0);
         sw.back();
-        ok("pause: the hold ended, DBLE still on: the pause stays (no fight)", sw.turnedOn(vendor) && mk[0].isEmpty());
+        ok("switch: the end gives back the vendor's DBLE of the picture", black[0] == 1 && mk[0].isEmpty());
+
+        // the user's own write of the DBLE row against the hold: a pause (no fight) for as long as he keeps it on
+        sw.off();
+        black[0] = 1;
+        sw.user(true);
+        ok("pause: the user turned DBLE on against the hold: pause, and his on is what is given back",
+                sw.check(vendor) == DbleSwitch.Check.PAUSE && "1".equals(mk[0]));
+        int before = sets[0];
+        sw.retake();
+        ok("switch: his DBLE is never taken off again", black[0] == 1 && sets[0] == before);
+        sw.back();
+        ok("pause: the hold ended, DBLE still on: the pause stays (no fight)", sw.check(vendor) == DbleSwitch.Check.PAUSE
+                && mk[0].isEmpty());
+        ok("pause: his DBLE re-applied by the vendor at a signal change: still his pause", sw.check(true) == DbleSwitch.Check.PAUSE);
         black[0] = 0;
-        ok("pause: DBLE off again with nobody holding it: the rule may act", !sw.turnedOn(vendor) && !sw.turnedOn(true));
+        ok("pause: DBLE off again with nobody holding it: the rule may act", sw.check(vendor) == DbleSwitch.Check.FREE
+                && sw.check(true) == DbleSwitch.Check.FREE);
+        black[0] = 1;                                            // DBLE on in the picture: the hold takes it off
+        sw.off();
+        sw.user(false);
+        ok("switch: the user turned DBLE off under the hold: off is what is given back, no pause",
+                "0".equals(mk[0]) && black[0] == 0 && sw.check(vendor) == DbleSwitch.Check.FREE);
         sw.back();
-        ok("switch: a back with no mark changes nothing", black[0] == 0 && mk[0].isEmpty());
+        ok("switch: back of his off leaves it off", black[0] == 0 && mk[0].isEmpty());
+        sw.user(true);
+        ok("pause: an on with nobody holding DBLE is no pause (the rule takes it off when it acts)",
+                sw.check(true) == DbleSwitch.Check.FREE && mk[0].isEmpty());
+        sw.back();
+        ok("switch: a back with no mark changes nothing", mk[0].isEmpty());
+        black[0] = 0;
         sw.off();
         ok("switch: the user's DBLE was off: marked off, nothing switched", black[0] == 0 && "0".equals(mk[0]));
         sw.back();
         ok("switch: back of a DBLE that was off leaves it off", black[0] == 0 && mk[0].isEmpty());
+        sw.retake();
+        ok("switch: no hold, nothing re-taken", black[0] == 0 && mk[0].isEmpty());
         mk[0] = "1";
-        sw.turnedOn(true);
+        sw.user(true);
         sw.install(vendor, new DbleSwitch.Mark() {
             @Override public String get() { return ""; }
 
             @Override public void set(String v) {}
         });
-        ok("pause: an app start forgets it", !sw.turnedOn(true));
+        ok("pause: an app start forgets it", sw.check(true) == DbleSwitch.Check.FREE);
         ok("module caps: the frames limits name the pace and no raw frame", "640".equals(c.frameLimits().get("width"))
                 && "never".equals(c.frameLimits().get("raw")) && "pace".equals(c.frameLimits().get("rate"))
                 && "40".equals(c.frameLimits().get("pace_ms")));
@@ -1086,7 +1263,7 @@ public final class TitanUxTest {
 
     static void rbeOff3dNoPicture(String m) throws Exception {
         java.util.Map<String, Integer> store = keepStore();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, null, new ProPictureTest.FakePro());
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, null, new ProPictureTest.FakePro());
         FeatureId row = FeatureId.PICTURE_ANTI_RBE_OFF_3D;
         String at = m + ", rainbow reduction in 3D without the picture client: ";
         ok(at + "the model offers the row", r.f.implemented().contains(row));
@@ -1109,16 +1286,16 @@ public final class TitanUxTest {
         frameOff3d(m, "");
     }
 
-    /** The option row needs the 3D row and the motion row of the model (X50Features.withFrameOff3d). */
+    /** The option row needs the 3D row and the motion row of the model (Mt9681Features.withFrameOff3d). */
     static void frameRowNeeds3d() {
-        java.util.Set<FeatureId> rows = new java.util.LinkedHashSet<>(X50Features.featuresOf("G0111"));
-        ok("G0111: the option row with the 3D and motion rows", X50Features.withFrameOff3d(rows, "G0111")
+        java.util.Set<FeatureId> rows = new java.util.LinkedHashSet<>(Mt9681Features.featuresOf("G0111"));
+        ok("G0111: the option row with the 3D and motion rows", Mt9681Features.withFrameOff3d(rows, "G0111")
                 .contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D));
         for (FeatureId gone : new FeatureId[]{FeatureId.PICTURE_3D, FeatureId.PICTURE_MEMC}) {
             java.util.Set<FeatureId> less = new java.util.LinkedHashSet<>(rows);
             less.remove(FeatureId.PICTURE_NATIVE_FPS_OFF_3D);
             less.remove(gone);
-            ok("G0111 without " + gone + ": no option row", !X50Features.withFrameOff3d(less, "G0111")
+            ok("G0111 without " + gone + ": no option row", !Mt9681Features.withFrameOff3d(less, "G0111")
                     .contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D));
         }
     }
@@ -1146,7 +1323,7 @@ public final class TitanUxTest {
      * TITAN: the original frame on both stock firmwares, its sequence by the unit's stock feature real_cinema_mode
      * (RealCinema.timingStep). On v1.3.38 (its feature.xml has the key; the stock TITAN newsettings sends toggleFDBoost(0,
      * 1) behind the originalFrameMode mutex, as the X50) 160(0, 1) alone and the whole option as on the X50 (frameOff3d).
-     * On v1.2.99 (no such key; stock PictureViewModel postArrowAbout, ~/lumen-build-tmp/of1299-1203/STOCK.md P3): the
+     * On v1.2.99 (no such key; stock PictureViewModel postArrowAbout, the stock study of v1.2.99, P3): the
      * mutex (Ultra 120 Hz, 3D) first, then 160(0, 1), then DisplayManager 49 setOutputTiming(6); the row is the original
      * frame whatever the timing step answers, a refused one shows the stock toast (getImaxType 0: the IMAX note, else the
      * video note), the other levels send no timing (stock gives none back), and the option rows are there too.
@@ -1154,7 +1331,7 @@ public final class TitanUxTest {
     static void titanOriginalFrame(String m) throws Exception {
         FeatureId row = FeatureId.PICTURE_NATIVE_FPS_OFF_3D, memc = FeatureId.PICTURE_MEMC;
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "v1.3.38");
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "v1.3.38");
         openMode(r);
         String at = m + " v1.3.38, original frame: ";
         org.lumen.menu.MenuState st = r.read();
@@ -1168,7 +1345,7 @@ public final class TitanUxTest {
         frameOff3d(m, "v1.3.38");
 
         pic = new Rs30RowsTest.FakePicture();
-        r = new X50FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "v1.2.99");
+        r = new Mt9681FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "v1.2.99");
         openMode(r);
         at = m + " v1.2.99, original frame: ";
         st = r.read();
@@ -1233,10 +1410,10 @@ public final class TitanUxTest {
                 && pic.log.indexOf("toggleFDBoost(0,0)") < pic.log.indexOf("setMemcLevel(0,3)") && !has(pic.log, "setOutputTiming"));
         ok(at + "no call outside the allow list ranges", pic.outOfRange == 0);
         frameOff3d(m, "v1.2.99");
-        X50FeaturesTest.realCinema = false;                                 // a v1.3.38 unit whose file cannot be read
+        Mt9681FeaturesTest.realCinema = false;                                 // a v1.3.38 unit whose file cannot be read
         pic = new Rs30RowsTest.FakePicture();
-        r = new X50FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "v1.3.38");
-        X50FeaturesTest.realCinema = null;
+        r = new Mt9681FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "v1.3.38");
+        Mt9681FeaturesTest.realCinema = null;
         openMode(r);
         pic.log.clear();
         ok(m + ", no feature.xml: the original frame with the timing step (stock's default 0) and the option row",
@@ -1253,10 +1430,10 @@ public final class TitanUxTest {
     static void noOriginalFrame(String m) throws Exception {
         FeatureId memc = FeatureId.PICTURE_MEMC;
         for (boolean feature : new boolean[]{false, true}) {
-            X50FeaturesTest.realCinema = feature;
+            Mt9681FeaturesTest.realCinema = feature;
             Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
-            X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "");
-            X50FeaturesTest.realCinema = null;
+            Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, new ProPictureTest.FakePro(), null, "");
+            Mt9681FeaturesTest.realCinema = null;
             openMode(r);
             String at = m + ", real_cinema_mode " + (feature ? "1" : "absent") + ": ";
             if (!r.f.implemented().contains(memc)) {
@@ -1273,7 +1450,7 @@ public final class TitanUxTest {
     }
 
     /** The rig's picture mode: the first of the model whose picture settings page is open (not AI, not Performance). */
-    static void openMode(X50FeaturesTest.Rig r) {
+    static void openMode(Mt9681FeaturesTest.Rig r) {
         for (int id : r.hal.menu.pictureModes()) {
             if (id != PictureSettingsRule.MODE_AI && id != PictureSettingsRule.MODE_PERFORMANCE) { r.hal.picMode = id; break; }
         }
@@ -1284,7 +1461,7 @@ public final class TitanUxTest {
         java.util.Map<String, Integer> store = keepStore();
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, pro, null, firmware);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, pro, null, firmware);
         r.td.defaultTiming = () -> pic.fd == 0;                             // the original frame runs REAL_CINEMA
         openMode(r);
         String at = m + (firmware.isEmpty() ? "" : " " + firmware) + ", original frame in 3D: ";
@@ -1385,7 +1562,7 @@ public final class TitanUxTest {
         r.td.hdr = 1;
         r.clear();
         pic.log.clear();
-        X50FeaturesTest.Set3d hdr = r.set3d("sbs");
+        Mt9681FeaturesTest.Set3d hdr = r.set3d("sbs");
         ok(at + "HDR: the stock refusal, the original frame left on", hdr.now != null && hdr.now.kind == ResultKind.REFUSED
                 && pic.fd == 1 && !has(pic.log, "toggleFDBoost") && !frame.owes());
         r.td.hdr = 0;
@@ -1399,7 +1576,7 @@ public final class TitanUxTest {
         pic.fdStuck = true;
         r.clear();
         pic.log.clear();
-        X50FeaturesTest.Set3d stuck = r.set3d("sbs");
+        Mt9681FeaturesTest.Set3d stuck = r.set3d("sbs");
         Result stuckAnswer = stuck.now != null ? stuck.now : stuck.later;
         ok(at + "the off of the original frame not taken: FAILED, no 3D call, nothing owed", stuckAnswer != null
                 && stuckAnswer.kind == ResultKind.FAILED && !has(r.td.log, "enable3D") && pic.fd == 1 && !frame.owes());
@@ -1438,7 +1615,7 @@ public final class TitanUxTest {
     static final class GameKeys {
         int userFd, userMemc, gameFd, gameMemc;
 
-        GameKeys(X50FeaturesTest.Rig r, Rs30RowsTest.FakePicture pic) {
+        GameKeys(Mt9681FeaturesTest.Rig r, Rs30RowsTest.FakePicture pic) {
             r.hdmi.onGameState = () -> {
                 boolean starts = r.hdmi.prop[0] != 0;                        // 146(0) while game mode is off
                 if (starts) {
@@ -1470,7 +1647,7 @@ public final class TitanUxTest {
         java.util.Map<String, Integer> store = keepStore();
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig(m, pic, pro, null, firmware);
+        Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m, pic, pro, null, firmware);
         openMode(r);
         String at = m + (firmware.isEmpty() ? "" : " " + firmware) + ", original frame in game mode: ";
         FeatureId row = FeatureId.GAME_NATIVE_FPS;
@@ -1606,72 +1783,23 @@ public final class TitanUxTest {
     }
 
     /**
-     * Allow picture mode in game mode next to it (core GamePicture, X50GamePicture): a pick in game mode turns the
-     * settings that add frames of delay off, but the original frame the option keeps is no motion compensation and stays.
-     */
-    static void frameGameLatency() throws Exception {
-        java.util.Map<String, Integer> store = keepStore();
-        Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
-        ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = new X50FeaturesTest.Rig("G0111", pic, pro, null, "");
-        X50FeaturesTest.PicStore picks = new X50FeaturesTest.PicStore();
-        org.lumen.projector.game.GamePicture.install(picks);
-        org.lumen.menu.GamePictureOption.install(() -> true);
-        try {
-            org.lumen.aipq.GameOriginalFrame e = PictureHolds.frameGame();
-            r.hdmi.source = 2;
-            pro.hdrType = 0;
-            r.hal.picMode = 9;
-            pic.fd = 1;
-            r.hdmi.prop = new int[]{1, 0, r.hdmi.option};
-            r.set(FeatureId.GAME_NATIVE_FPS, "on");
-            Set<FeatureId> impl = r.f.implemented();
-            X50GameFrame.look(r.hdmi, pro, pic, impl);                       // the user's original frame noted
-            r.hdmi.prop = new int[]{0, 0, r.hdmi.option};                    // game mode on, the user's mode picked
-            r.hal.picMode = 4;
-            pic.log.clear();
-            Result x = r.set(FeatureId.PICTURE_MODE, "sport");
-            ok("picture mode in game mode with the original frame kept: the pick sent", x.kind == ResultKind.DONE);
-            ok("  the original frame stays (no 160(0, 0))", pic.fd == 1 && !has(pic.log, "toggleFDBoost(0,0)"));
-            ok("  nothing held for it", picks.get(org.lumen.projector.game.GamePicture.heldKey(9, 0, "memc"))
-                    == org.lumen.projector.game.GamePicture.NONE && e.keeps(org.lumen.aipq.GameOriginalFrame.where(2, 0)));
-            pic.fd = 0;
-            pic.memc = 2;                                                    // a motion level in the picked mode
-            r.hal.picMode = 4;
-            pic.log.clear();
-            r.set(FeatureId.PICTURE_MODE, "sport");
-            ok("  a motion level still goes off", pic.memc == 0 && has(pic.log, "setMemcLevel(0,0)"));
-            r.set(FeatureId.GAME_NATIVE_FPS, "off");
-            pic.fd = 1;
-            r.hal.picMode = 4;
-            pic.log.clear();
-            r.set(FeatureId.PICTURE_MODE, "sport");
-            ok("option off: the original frame goes off like any motion level", pic.fd == 0 && has(pic.log, "toggleFDBoost(0,0)"));
-        } finally {
-            org.lumen.menu.GamePictureOption.install(null);
-            org.lumen.projector.game.GamePicture.install(null);
-            PictureHolds.use(null);
-        }
-    }
-
-    /**
-     * Where the option row stands (X50Features.withFrameGame): only with the game mode row and the motion row next to the
+     * Where the option row stands (Mt9681Features.withFrameGame): only with the game mode row and the motion row next to the
      * original frame of the model; and on a unit whose motion client is missing the row refuses the option and stores
      * nothing (X50HdmiRows: its write needs the motion row's calls).
      */
     static void frameGameRows() throws Exception {
         Set<FeatureId> both = java.util.EnumSet.of(FeatureId.GAME_MODE, FeatureId.PICTURE_MEMC);
         ok("original frame in game mode: the row with game mode and the motion row",
-                X50Features.withFrameGame(both, "G0111").contains(FeatureId.GAME_NATIVE_FPS));
+                Mt9681Features.withFrameGame(both, "G0111").contains(FeatureId.GAME_NATIVE_FPS));
         ok("original frame in game mode: no game mode row, no option",
-                !X50Features.withFrameGame(java.util.EnumSet.of(FeatureId.PICTURE_MEMC), "G0111").contains(FeatureId.GAME_NATIVE_FPS));
+                !Mt9681Features.withFrameGame(java.util.EnumSet.of(FeatureId.PICTURE_MEMC), "G0111").contains(FeatureId.GAME_NATIVE_FPS));
         ok("original frame in game mode: no motion row, no option",
-                !X50Features.withFrameGame(java.util.EnumSet.of(FeatureId.GAME_MODE), "G0111").contains(FeatureId.GAME_NATIVE_FPS));
+                !Mt9681Features.withFrameGame(java.util.EnumSet.of(FeatureId.GAME_MODE), "G0111").contains(FeatureId.GAME_NATIVE_FPS));
         ok("original frame in game mode: no original frame in the model's motion row, no option",
-                !X50Features.withFrameGame(both, "G0170").contains(FeatureId.GAME_NATIVE_FPS));
+                !Mt9681Features.withFrameGame(both, "G0170").contains(FeatureId.GAME_NATIVE_FPS));
         java.util.Map<String, Integer> store = keepStore();
         try {
-            X50FeaturesTest.Rig r = new X50FeaturesTest.Rig("G0111", null, new ProPictureTest.FakePro(), null, "");
+            Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig("G0111", null, new ProPictureTest.FakePro(), null, "");
             ok("original frame in game mode, no motion client: the row is the model's",
                     r.f.implemented().contains(FeatureId.GAME_NATIVE_FPS));
             ok("original frame in game mode, no motion client: the option refused, nothing stored, nothing read",
@@ -1682,8 +1810,8 @@ public final class TitanUxTest {
         }
     }
 
-    static X50FeaturesTest.Rig rig(String model, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro) {
-        return new X50FeaturesTest.Rig(model, pic, pro);
+    static Mt9681FeaturesTest.Rig rig(String model, Rs30RowsTest.FakePicture pic, ProPictureTest.FakePro pro) {
+        return new Mt9681FeaturesTest.Rig(model, pic, pro);
     }
 
     static boolean has(List<String> log, String s) {
@@ -1694,7 +1822,7 @@ public final class TitanUxTest {
     static void antiRbe(String m) {
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = rig(m, pic, pro);
+        Mt9681FeaturesTest.Rig r = rig(m, pic, pro);
         if (!r.f.implemented().contains(FeatureId.PICTURE_ANTI_RBE)) {
             ok(m + ": no anti rainbow row, nothing to keep", true);
             return;
@@ -1733,11 +1861,11 @@ public final class TitanUxTest {
     static void antiRbeMode(String m) {
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = rig(m, pic, pro);
+        Mt9681FeaturesTest.Rig r = rig(m, pic, pro);
         FeatureId f = FeatureId.PICTURE_ANTI_RBE_MODE;
         boolean titan = m.startsWith("H006");
         ok(m + ": the rainbow reduction mode row " + (titan ? "is" : "is not") + " the model's", r.f.implemented().contains(f) == titan
-                && X50Features.featuresOf(m).contains(f) == titan);
+                && Mt9681Features.featuresOf(m).contains(f) == titan);
         r.hal.picMode = r.hal.menu.pictureModes()[0];
         pic.rbe = 0;
         pic.rbeMode = PictureHal.RBE_ENHANCED;
@@ -1752,7 +1880,7 @@ public final class TitanUxTest {
         ok(m + ": the mode is a firmware row of the switch's table (GmpfFirmware.RAINBOW_REDUCTION: 203 to 206)",
                 X50FirmwareRows.firmwareOf(f) == org.lumen.hal.GmpfFirmware.RAINBOW_REDUCTION
                 && X50FirmwareRows.firmwareOf(FeatureId.PICTURE_ANTI_RBE) == org.lumen.hal.GmpfFirmware.RAINBOW_REDUCTION
-                && X50Features.featuresOf(m, "v1.3.38").contains(f) && X50Features.featuresOf(m, "").contains(f));
+                && Mt9681Features.featuresOf(m, "v1.3.38").contains(f) && Mt9681Features.featuresOf(m, "").contains(f));
         ok(m + ": rainbow reduction off: the mode row hidden, 204 not read", s.hidden(f) && s.get(f) == null
                 && !has(pic.log, "getRainbowReductionLevel"));
         Result x = r.set(f, "standard");
@@ -1799,7 +1927,7 @@ public final class TitanUxTest {
     static void sharpness(String m) {
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = rig(m, pic, pro);
+        Mt9681FeaturesTest.Rig r = rig(m, pic, pro);
         int[] ids = r.hal.menu.pictureModes();
         List<String> tokens = r.hal.menu.pictureTokens();
         int from = -1, to = -1;
@@ -1828,7 +1956,7 @@ public final class TitanUxTest {
     static void toneMapping(String m) {
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = rig(m, pic, pro);
+        Mt9681FeaturesTest.Rig r = rig(m, pic, pro);
         if (!r.f.implemented().contains(FeatureId.PICTURE_HDR_MAPPING)) {
             ok(m + ": no tone mapping row, nothing to keep", true);
             return;
@@ -1862,7 +1990,7 @@ public final class TitanUxTest {
      * is the pick (148 read after it), outside game mode it is not; with a pick the game mode switch runs alone (the
      * pick comes back at the re-send after the vendor's game mode event, X50GameAuto), without one the TITAN keep stays.
      */
-    static void gamePick(String m, X50FeaturesTest.Rig r, ProPictureTest.FakePro pro) {
+    static void gamePick(String m, Mt9681FeaturesTest.Rig r, ProPictureTest.FakePro pro) {
         Pick store = new Pick();
         GameHdr.install(store);
         try {
@@ -1904,7 +2032,7 @@ public final class TitanUxTest {
     static void gameOpen() {
         Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
         ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
-        X50FeaturesTest.Rig r = rig("H0062", pic, pro);
+        Mt9681FeaturesTest.Rig r = rig("H0062", pic, pro);
         r.hal.picMode = r.hal.menu.pictureModes()[0];
         r.hdmi.prop = new int[]{0, 0, r.hdmi.option};             // game mode on
         r.read();

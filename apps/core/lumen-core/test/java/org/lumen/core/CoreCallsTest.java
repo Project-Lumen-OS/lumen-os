@@ -150,6 +150,19 @@ public final class CoreCallsTest {
     }
 
     @Test
+    public void infoGivesTheUnitNeverTheSerialAndTheStockVersion() {
+        Map<String, Object> r = core.call(MODULE, CoreProtocol.OP_INFO, args());
+        assertThat(r.get(CoreProtocol.KEY_UNIT)).isEqualTo("");                       // none handed over yet
+        assertThat(r.get(CoreProtocol.KEY_STOCK)).isEqualTo("");
+        core.unitFacts(() -> "0a1f", () -> "v1.2.64");
+        r = core.call(MODULE, CoreProtocol.OP_INFO, args());
+        assertThat(r.get(CoreProtocol.KEY_UNIT)).isEqualTo("0a1f");
+        assertThat(r.get(CoreProtocol.KEY_STOCK)).isEqualTo("v1.2.64");
+        core.unitFacts(() -> "XG0111ABCDEF", null);                                    // never anything but a unit
+        assertThat(core.call(MODULE, CoreProtocol.OP_INFO, args()).get(CoreProtocol.KEY_UNIT)).isEqualTo("");
+    }
+
+    @Test
     public void featuresAsParallelArrays() {
         Map<String, Object> r = core.call(MODULE, CoreProtocol.OP_FEATURES, args());
         ok(r);

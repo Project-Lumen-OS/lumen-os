@@ -13,7 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Host tests of the menu gate, run by test/run.sh with the gsi/ root and every
+ * Host tests of the menu gate, run by test/run.sh with the source root and every
  * devices/&lt;c&gt;/menu.json: (1) each profile is valid; (2) its adapter names every feature of the profile; (3) for
  * EVERY feature of EVERY profile, the profile without it has no tile, row, hint or category of it, and the rest
  * of the menu stays as it was (no re-layout); (4) broken profiles show no menu at all; (5) the card reaches every
@@ -80,6 +80,12 @@ public final class MenuSpecTest {
             check(dev.equals(p.device()) || p.device().equals(oldName.get(dev)), dev + ": device is " + p.device());
             if (!p.ok()) continue;
             every.add(p);
+            check(!json.contains("\"power.boot_source\""), dev + ": no duplicate power-on source on the power page");
+            if (dev.equals("g0082") || dev.equals("g0130")) {
+                check(p.has(FeatureId.SETTINGS_HDMI), dev + ": shared HDMI page carries the power-on source");
+                check(MenuSpec.of(p).rowsOf(MenuSpec.SOURCE).contains(FeatureId.SETTINGS_HDMI),
+                        dev + ": HDMI page is reachable under Input source");
+            }
             // (2) the adapter implements every feature it declares
             Path ad = adapterSource(root, p.adapter());
             if (!Files.isRegularFile(ad)) {
@@ -147,9 +153,11 @@ public final class MenuSpecTest {
                     FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID}) {
                 if (p.has(d)) devRows.add(d);
             }
-            // owner option B 2026-11-26: General is the first page of All settings, Send a problem report opens its last
+            // option B 2026-11-26: General is the first page of All settings, Send a problem report opens its last
             // group (Help), picture off has no row there but stays in the quick menu editor
             check(MenuSpec.GENERAL.equals(dm.allSettings.get(0)), dev + ": General is not the first page " + dm.allSettings);
+            check(java.util.Collections.frequency(dm.rowsOf(MenuSpec.GENERAL), FeatureId.SETTINGS_STATS) == 1,
+                    dev + ": expected one shared statistics row in General");
             List<MenuSpec.Group> gen = dm.sections.get(MenuSpec.GENERAL);
             MenuSpec.Group help = gen == null ? null : gen.get(gen.size() - 1);
             check(!p.has(FeatureId.SETTINGS_REPORT) || help != null && MenuSpec.HELP.equals(help.header)
@@ -248,20 +256,27 @@ public final class MenuSpecTest {
                 }
                 check(cardIds(m2).equals(wantCard), dev + " -" + id + ": the card changed beyond it: "
                         + cardIds(m1) + " -> " + cardIds(m2));
+                // Empty parent pages also disappear, including ancestors of the removed leaf.
+                java.util.Set<FeatureId> removed = java.util.EnumSet.of(id);
+                boolean grew;
+                do {
+                    grew = false;
+                    for (FeatureId page : m1.pages.keySet()) {
+                        if (removed.containsAll(m1.pageRowsOf(page))) grew |= removed.add(page);
+                    }
+                } while (grew);
                 for (String sec : m1.sections.keySet()) {
                     List<FeatureId> want = new ArrayList<>(m1.rowsOf(sec));
-                    want.remove(id);
-                    want.removeIf(pg -> java.util.Collections.singletonList(id).equals(m1.pageRowsOf(pg)));   // a page emptied by it goes
+                    want.removeAll(removed);
                     check(want.equals(m2.rowsOf(sec)), dev + " -" + id + ": section " + sec + " changed beyond it");
                     List<FeatureId> wantPopup = new ArrayList<>(m1.popupRowsOf(sec));
-                    wantPopup.remove(id);
-                    wantPopup.removeIf(pg -> java.util.Collections.singletonList(id).equals(m1.pageRowsOf(pg)));
+                    wantPopup.removeAll(removed);
                     check(wantPopup.equals(m2.popupRowsOf(sec)), dev + " -" + id + ": popup " + sec + " changed beyond it");
                 }
-                // the pages of the menu's own rows: the same rows in the same order, minus it
+                // The pages of the menu's own rows: the same rows in the same order, minus removed rows.
                 for (FeatureId pg : m1.pages.keySet()) {
                     List<FeatureId> want = new ArrayList<>(m1.pageRowsOf(pg));
-                    want.remove(id);
+                    want.removeAll(removed);
                     check(want.equals(m2.pageRowsOf(pg)), dev + " -" + id + ": page " + pg + " changed beyond it");
                 }
                 check(m2.boostLevel() == (FeatureId.BOOST == id ? -1 : m1.boostLevel()), dev + " -" + id + ": Boost moved");
@@ -514,7 +529,7 @@ public final class MenuSpecTest {
             if (has) check(p.options(FeatureId.SETTINGS_SCREENSAVER_DELAY).equals(java.util.Arrays.asList("never", "m1", "m5", "m10", "m30", "m60")),
                     d[0] + ": the stock start after list");
             check(p.features().contains(FeatureId.SETTINGS_TEMPERATURE), d[0] + ": the system temperature row (sys_tempe, every tree)");
-            // ports-m1m5-1206: the Show row (Lumen OS 1.1 Gallery and Photos) with the screensaver rows; the Z9X and HB
+            // the Show row (Lumen OS 1.1 Gallery and Photos) with the screensaver rows; the Z9X and HB
             // have it in their own screensaver section (core dream/DreamPanelRows)
             check(p.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW) == has, d[0] + ": the Show row with the screensaver rows");
             if (has) check(p.options(FeatureId.SETTINGS_SCREENSAVER_SHOW).equals(java.util.Arrays.asList("sky", "gallery", "photos", "clock"))
@@ -664,7 +679,7 @@ public final class MenuSpecTest {
     }
 
     /**
-     * The Network popup (owner variant A, 2026-11-19): Wi-Fi, a line, the four stock hotspot rows, opened by the
+     * The Network popup (variant A, 2026-11-19): Wi-Fi, a line, the four stock hotspot rows, opened by the
      * network tile and its round button; a profile names all five rows or none, with the network tile, and
      * network.hotspot carries the default name and the vendor AP interface. Play 6 has none until a live check.
      */

@@ -36,7 +36,7 @@ clean (public) image go only into a channel whose name starts with "public"; cle
 into another one (update-stable.json). Editions (docs/NOGMS_PLAN.md section 7): the --channel must be exactly the one
 the image reads, basename(ro.lumen.ota.manifest_url of --image, and of --old-image) == update-<channel>.json
 (public-nogms: Lumen OS without Google, the only edition that is published; public: the Google edition's public image,
-never published; stable: the owner's private image), and every package's lumen-edition (make_ota.py) must be the
+never published; stable: the maintainer's private image), and every package's lumen-edition (make_ota.py) must be the
 image's edition. Beta channel (the updater's "Beta updates" switch): public-beta is the no-Google edition's beta,
 update-public-beta.json beside update-public-nogms.json on the channel tag z9x (never releases/latest). Its packages
 come from a no-Google image (one that reads update-public-nogms.json) and their URLs point at the version's own
@@ -374,7 +374,7 @@ def z9x_main(argv):
     variant = bind_to_clean_image(a.image, ([a.full] if a.full else []) + [d.split("=", 1)[0] for d in a.delta],
                                   a.old_image, bool(a.full))
     # docs/ota.md "Variants": public images read update-public.json (tools/lumen_v1.sh VARIANT=public sets
-    # ro.lumen.ota.manifest_url), the owner's private images update-stable.json: a manifest never offers one
+    # ro.lumen.ota.manifest_url), the maintainer's private images update-stable.json: a manifest never offers one
     # variant's packages to the other (a public full package would leave a private projector without its
     # lumen_blobs partition: no sound, no secure video)
     if (variant == "public") != a.channel.startswith("public"):

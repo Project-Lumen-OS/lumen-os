@@ -42,7 +42,7 @@ import org.lumen.ui.theme.Theme;
 public class RemoteStep extends Step {
     public static final String ID = "remote";
     private static final long POLL_MS = 1000;
-    /** HID vendor ids of the XGIMI BLE remotes (gsi/overlay keylayouts: 000d_38xx, 1d5a_c081, 26e3_af02). */
+    /** HID vendor ids of the XGIMI BLE remotes (overlay keylayouts: 000d_38xx, 1d5a_c081, 26e3_af02). */
     private static final int[] REMOTE_VENDOR_IDS = {0x000d, 0x1d5a, 0x26e3};
 
     private RemoteArt mArt;
@@ -52,7 +52,7 @@ public class RemoteStep extends Step {
     private Pill mSkip;
     private Pill mOther;
     private Pill mRetry;
-    /** Holds the focus without a mark while the step waits for OK on the remote (the design notes "found"). */
+    /** Holds the focus without a mark while the step waits for OK on the remote. */
     private LinearLayout mCol;
     private boolean mShownOk;
     private boolean mVisible;
@@ -288,7 +288,7 @@ public class RemoteStep extends Step {
                 L.i("remote: not found in " + RemoteSearch.TIMEOUT_MS / 1000 + " s");
                 break;
             case FOUND:
-                // the design notes "found": the check, "Found remote XGIMI RC" in the success colour, the lit OK key
+                // the design notes: the check, "Found remote XGIMI RC" in the success colour, the lit OK key
                 status(Icon.DONE, Ui.OK, s(R.string.remote_found, mSearch.name()), s(R.string.remote_press_ok));
                 break;
             case WAKE:

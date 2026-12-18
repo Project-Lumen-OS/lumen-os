@@ -177,7 +177,13 @@ final class X50ColorRows extends X50Rows {
         }
     }
 
-    /** The three resets (stock Reset to defaults, no question): 164 with the page's class, then the page as it opens. */
+    /**
+     * The three resets (stock Reset to defaults, no question): 164 with the page's class, then the page as it opens.
+     * The vendor's colour reset also resets the dynamic black (libxgimi resetDynamicBlackToDefault: switch off, level
+     * low; TITAN Noir Max beta25 log), which is no row of these pages: the user's switch and level go back after it. In
+     * game mode the page's values go out again through their setters (ColorSequences.reapply); with the HDR screen page
+     * on screen its metadata goes out again (afterReset).
+     */
     Result run(FeatureId action) throws Exception {
         int param;
         if (FeatureId.PICTURE_WB2_RESET == action) param = ColorSequences.RESET_WB2;
@@ -185,10 +191,40 @@ final class X50ColorRows extends X50Rows {
         else if (FeatureId.PICTURE_CC_RESET == action) param = ColorSequences.RESET_CC;
         else return null;
         if (!has(action)) return Result.refused(R_UNAVAILABLE, readNow());
+        int[] black = blackNow();
         boolean ok = env.color.colorReset(param);
+        if (ok) {
+            blackBack(black);
+            afterReset(port -> ColorSequences.reapply(env.color, param));
+        }
         if (FeatureId.PICTURE_WB11_RESET == action) level = ColorSequences.WB_LEVELS[0];
         if (FeatureId.PICTURE_CC_RESET == action) color = 0;
         return check(ok);
+    }
+
+    /** The dynamic black switch (172) and level (175) before a colour reset, null on a model without its row or unread. */
+    private int[] blackNow() {
+        boolean sw = features.contains(FeatureId.PICTURE_DB_SWITCH) || features.contains(FeatureId.PICTURE_DYNAMIC_BLACK);
+        if (!sw) return null;
+        try {
+            int on = hal.dynamicBlack();
+            int lv = features.contains(FeatureId.PICTURE_DB_LEVEL) ? hal.dynamicBlackLevel() : Integer.MIN_VALUE;
+            return new int[] {on, lv};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The user's dynamic black switch and level back where the colour reset changed them (the stock setters). */
+    private void blackBack(int[] before) {
+        if (before == null) return;
+        try {
+            boolean was = Sequences.dynamicBlackOn(before[0]);
+            if (Sequences.dynamicBlackOn(hal.dynamicBlack()) != was) Sequences.dynamicBlackUserSet(hal, was);
+            if (before[1] != Integer.MIN_VALUE && hal.dynamicBlackLevel() != before[1]) hal.dynamicBlackLevelSet(before[1]);
+        } catch (Exception e) {
+            // the dynamic black rows read what the vendor has
+        }
     }
 
     private static int rowOf(FeatureId[] rows, FeatureId f) {

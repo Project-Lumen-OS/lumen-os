@@ -11,7 +11,7 @@ import java.util.function.Supplier;
  * more; held {@link #HOLD_MS} -> {@link PowerKeyChoice#hold}, once, while the key is still down; released before that
  * -> {@link PowerKeyChoice#shortPress} (2026-11-26: the user's setting, stock power menu by default; the choice is
  * read at each press, so a change in the menu counts from the next press); while the power menu is open that short
- * press powers off (stock, {@link PowerKeyChoice#shortPress(boolean)}). A canceled UP, a repeat or an UP of a press
+ * press is the menu's Sleep (stock, {@link PowerKeyChoice#shortPress(boolean)}). A canceled UP, a repeat or an UP of a press
  * that began elsewhere do nothing; every UP ends the armed press (as {@link GearPress}).
  *
  * <p>The wake (stock XgimiWindowManager: mSystemActive false from the sleep until checkWakeUpStatus reads the light on,

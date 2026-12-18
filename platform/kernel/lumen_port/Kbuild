@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+# The Lumen kernel hub lumen_port.ko (README.md). LP_BINDINGS = the binding objects of the profile's build (sources
+# copied next to these by the vendor build, vendors/<vendor>/kernel/lumen_port/build.sh); none: lp_bind_none.o.
+obj-m := lumen_port.o
+lumen_port-y := lumen_port_main.o lumen_port_core.o
+ifeq ($(LP_BINDINGS),)
+lumen_port-y += lp_bind_none.o
+else
+lumen_port-y += $(LP_BINDINGS)
+endif

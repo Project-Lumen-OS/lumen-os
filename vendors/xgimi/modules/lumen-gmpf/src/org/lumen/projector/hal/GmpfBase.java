@@ -65,6 +65,8 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     private static final int SYSTEM_UI_STATE_READY = 1;        // stock SystemUI systemUIServicesCompleted
     private static final int BOOT_ANIM_STATE_FINISHED = 2;     // stock bootanimation exit
     private static final int TEMPORARY_SWITCH_AK = 2;          // stock KeyStoneManager TEMPORARY_SWITCH_AK
+    /** AuxiliaryCurtainAlignDialog.RESET_TEMPORARY_SWITCH_AK = 0 (stock SystemUI, sent as (0, false) on dismiss). */
+    private static final int RESET_TEMPORARY_SWITCH_AK = 0;
     /** AK overlay steps acknowledged with uiAkDisplay (110 is never acked). */
     private static final int[] AK_ACK_TYPES = {106, 107, 109, 113, 114, 115, 116, 118};
     /** getCurrentKeystoneMode value after which stock setIChipReset sends switchKeystoneMode(0, 0). */
@@ -243,6 +245,15 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     /** temporarySwitchTrigger(2, enable): pause / resume real-time AK around the keystone, zoom and rotation screens. */
     public boolean setRealtimeAkTemporarily(boolean enable) throws RemoteException {
         return wire.i32BoolRetBool(key(TEMPORARY_SWITCH_TRIGGER), TEMPORARY_SWITCH_AK, enable);
+    }
+
+    /**
+     * temporarySwitchTrigger(0, false): ends the temporary switch, exactly as stock SystemUI
+     * AuxiliaryCurtainAlignDialog.dismiss (the Z9X HB, the RS 20 v1.6.52). Only from core CurtainAlignOverlay after
+     * its show sent (2, false).
+     */
+    public boolean resetRealtimeAkTemporary() throws RemoteException {
+        return wire.i32BoolRetBool(key(TEMPORARY_SWITCH_TRIGGER), RESET_TEMPORARY_SWITCH_AK, false);
     }
 
     /** correctKeystoneReset(0) with the rest of stock setIChipReset, ONLY in HDMI game top-speed mode (refused otherwise). */

@@ -90,7 +90,9 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 mkko "$R/system/etc/lumen/lumen_port_k192.ko" lumen_port
 HUB_SHA=$(sha "$R/system/etc/lumen/lumen_port_k192.ko")
 { grep -v "^hub${TAB}" "$PROFILES_SRC"; printf 'hub\tk192\t1\tlumen_port_k192.ko\t%s\n' "$HUB_SHA"; } > "$R/system/etc/lumen/kprofiles.tsv"
-K192_BANNER=$(grep "^kernel${TAB}k192${TAB}" "$PROFILES_SRC" | grep gc245c06d4331 | cut -f3)
+# one banner per line: the release gc245c06d4331 has two builds with their own rows (time zone CST, and HKT of v1.2.66)
+K192_BANNER=$(grep "^kernel${TAB}k192${TAB}" "$PROFILES_SRC" | grep gc245c06d4331 | grep " CST " | head -n 1 | cut -f3)
+K192_HKT=$(grep "^kernel${TAB}k192${TAB}" "$PROFILES_SRC" | grep gc245c06d4331 | grep " HKT " | head -n 1 | cut -f3)
 K167_BANNER=$(grep "^kernel${TAB}k167${TAB}" "$PROFILES_SRC" | head -n 1 | cut -f3)
 printf '%s\n' "$K192_BANNER" > "$R/proc/version"
 echo 0 > "$R/proc/sys/kernel/modules_disabled"
@@ -169,6 +171,11 @@ check "a profile without a hub refuses a hub line" '[ "$(PROF=k167 ask load "$LO
 printf '%s\n' "$K192_BANNER" > "$R/proc/version"
 echo 1 > "$R/proc/sys/kernel/modules_disabled"
 check "kernel.modules_disabled refuses" '[ "$(ask load "$LOAD" "$CL")" = "refused modules_disabled" ] && [ "$(ins)" -eq 0 ]'
+# the other build of the same release (its own row, banner HKT): a k192 kernel too, the request goes on to the next check
+printf '%s\n' "$K192_HKT" > "$R/proc/version"
+check "a second build of a k192 release with its own row is k192" '[ -n "$K192_HKT" ] && [ "$K192_HKT" != "$K192_BANNER" ] \
+  && [ "$(ask load "$LOAD" "$CL")" = "refused modules_disabled" ] && [ "$(ins)" -eq 0 ]'
+printf '%s\n' "$K192_BANNER" > "$R/proc/version"
 echo 0 > "$R/proc/sys/kernel/modules_disabled"
 echo "tampered" >> "$D/$CLIENT_SHA.ko"
 check "a copy whose sha256 is not the asked one is refused" '[ "$(ask load "$LOAD" "$CL")" = "refused sha" ] && [ "$(ins)" -eq 0 ] \

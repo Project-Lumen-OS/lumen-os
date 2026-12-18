@@ -98,7 +98,7 @@ public final class SoundbarModeTest {
         C.ok("X50 23:17: the BT input clears the flag", !sq80.flag && !sq80.onArc);
         sq80.choose("ARC");
         C.ok("X50 23:17: Soundbar asks, the soundbar answers on", sq80.flag && sq80.onArc);
-        // HB 2026-11-15 (Slava, Kodi playing): Speaker, then the soundbar. Up to beta15 Speaker ended ARC and the soundbar
+        // HB 2026-11-15 (a tester, Kodi playing): Speaker, then the soundbar. Up to beta15 Speaker ended ARC and the soundbar
         // choice initiated it again under a running stream: the SK8 stayed silent until the stream restarted. Stock and
         // now: Speaker keeps ARC, the soundbar choice only asks (no new ARC initiation), Auto asks nothing.
         Bar k = new Bar();

@@ -46,7 +46,7 @@ chip get asked: TI's controllers answer `Read Controller ID` (40h) and `Read DMD
 library of every family (X50/TITAN, RS30, MIRA, Z9X, HB) never sends them; its only ID read is the DLPC343x `D4h` that
 picks DLPC3439 or DLPC3440 for older DlpType values, there is no DLP kernel driver, property or node, and the only way
 to send an arbitrary command is the vendor's debug command (`dlpDebug`), which Lumen never calls
-(`~/lumen-build-tmp/signal-dlpc-1130/PROOF.md`, call sites of every stock `libxgimi.so`). So the part comes, as the
+(the working notes, call sites of every stock `libxgimi.so`). So the part comes, as the
 LAST fallback, from a published fact of the model, the registry key `dlp_controller` (`devices/<c>/device.conf` or its
 family file, the evidence in its comment, `2 x` for two chips). It reaches the code only as data, the code names no
 model: `tools/devices/dlp_parts.py write` turns the keys into the module's table `assets/lumen_about/dlp_parts.tsv`
@@ -107,7 +107,9 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   unit's own config names and when its version is not older than the unit's firmware: the stick may refuse a file
   older than the projector's firmware (XGIMI's anti-rollback). The generator keeps the same rule: each stock goes back
   with its own version, with a newer official one only when its own has no file, never with an older one. The last verified copy is kept in the app's files (offline), a newer one is read when the
-  screen opens; an older one never replaces it.
+  screen opens; an older one never replaces it. The read (`CatalogHttp`) goes over the one request of
+  `apps/core/lumen-download` (`ParallelDownload.request`): GitHub's redirect is followed by hand, and the switch "No
+  contact with Lumen servers" is asked before every connection, the first address and each hop.
 
 | model | stock -> official file (catalog.conf) |
 |---|---|

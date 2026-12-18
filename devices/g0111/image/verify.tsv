@@ -10,7 +10,7 @@
 #   added     the rows below and those of the XGIMI arm64 layer (vendors/xgimi/image/arm64_layer_verify.tsv: uid:gid,
 #             mode, label, the IN file each copies), the platform APKs the debloat removes after signing (gone-ok),
 #             the boot logger (x50_diag.py) and the power key layouts
-#             (x50_power_keys.py) as the layer's files with the X50 edit, the tree's Home, TV input, Setup, AirPlay,
+#             (x50_power_keys.py) as the layer's files with the X50 edit, the tree's Home, TV input, Setup,
 #             LineageOS platform RRO and (XGIMI models) TvSettings RRO, the prebuilt apps, the Google sign-in helper
 # Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
 # (a release version: its O1 version code), of an image with updates (the manifest on the tag x50), ART properties
@@ -80,10 +80,10 @@ xgimi	add	system/product/usr/keylayout/Vendor_000d_Product_3843.kl	0:0	644	u:obj
 *	signed	stage/base_signed/base_signed.tsv	strict
 # the update client: the default permission file of org.lumen.updater with the shared updater, the neutral gate's
 # update_verifier.rc over LineageOS's
-ota	add	system/product/etc/default-permissions/z9x-updater.xml	0:0	644	u:object_r:system_file:s0	z9x-updater-default-permissions.xml
+ota	add	system/product/etc/default-permissions/lumen-updater.xml	0:0	644	u:object_r:system_file:s0	lumen-updater-default-permissions.xml
 ota	change	system/etc/init/update_verifier.rc
 *	must-sign	system/framework/framework-res.apk	system/etc/selinux/plat_mac_permissions.xml	system/apex/com.android.permission.apex
-# this tree's Home, TV input, Setup, AirPlay and LineageOS platform RRO, built and signed with the model's platform key
+# this tree's Home, TV input, Setup and LineageOS platform RRO, built and signed with the model's platform key
 # on the Mac (the base has no Lumen app), and the keyboard in LeanbackIME's place (its base oat folder goes); the apk
 # rows below check each
 *	add	system/priv-app/LumenHome	0:0	755	u:object_r:system_file:s0	/
@@ -92,8 +92,6 @@ ota	change	system/etc/init/update_verifier.rc
 *	add	system/priv-app/LumenSetup/LumenSetup.apk	0:0	644	u:object_r:system_file:s0	stage/LumenSetup.apk
 *	add	system/app/LumenTvInput	0:0	755	u:object_r:system_file:s0	/
 *	add	system/app/LumenTvInput/LumenTvInput.apk	0:0	644	u:object_r:system_file:s0	stage/LumenTvInput.apk
-*	add	system/app/LumenAirPlay	0:0	755	u:object_r:system_file:s0	/
-*	add	system/app/LumenAirPlay/LumenAirPlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenAirPlay.apk
 *	add	system/product/overlay/LumenLineagePlatformOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenLineagePlatformOverlay.apk
 *	change	system/product/app/LeanbackIME/LeanbackIME.apk
 *	unsign	system/product/app/LeanbackIME/LeanbackIME.apk
@@ -125,10 +123,8 @@ xgimi	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	stage/LumenDsuInstall.apk
 *	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
-*	add	system/app/LumenModuleNetApi	0:0	755	u:object_r:system_file:s0	/
 *	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFiles.apk
 *	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	stage/LumenStore.apk
-*	add	system/app/LumenModuleNetApi/LumenModuleNetApi.apk	0:0	644	u:object_r:system_file:s0	stage/LumenModuleNetApi.apk
 xgimi	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 xgimi	add	system/etc/lumen/lumen_dsu_install.sh	0:0	755	u:object_r:system_file:s0	lumen_dsu_install.sh
@@ -148,6 +144,7 @@ xgimi	add	system/etc/lumen/lumen_wbtable.sh	0:0	755	u:object_r:system_file:s0	lu
 *	add	system/etc/lumen/lumen_core_watch.sh	0:0	755	u:object_r:system_file:s0	lumen_core_watch.sh
 *	add	system/etc/init/lumen_nodes.rc	0:0	644	u:object_r:system_file:s0	lumen_nodes.rc
 *	add	system/etc/lumen/lumen_nodes.sh	0:0	755	u:object_r:system_file:s0	lumen_nodes.sh
+*	add	system/etc/init/lumen_device_config.rc	0:0	644	u:object_r:system_file:s0	lumen_device_config.rc
 *	add	system/etc/lumen/legacy_names.tsv	0:0	644	u:object_r:system_file:s0	lumen_legacy_names.tsv
 xgimi	add	system/etc/init/lumen_kmod.rc	0:0	644	u:object_r:system_file:s0	lumen_kmod.rc
 xgimi	add	system/etc/lumen/lumen_kmod.sh	0:0	755	u:object_r:system_file:s0	lumen_kmod.sh
@@ -208,11 +205,11 @@ netadb	section-note	log buffers via logcat -G at boot completed (logd system/bin
 # the projector menu's default permissions (the remote pairing): its own package, BLUETOOTH_SCAN and _CONNECT only
 xgimi	findall	system/product/etc/default-permissions/x50-projector.xml	package="([^"]+)"	ordered	org.lumen.x50.projector	system/product/etc/default-permissions/x50-projector.xml: not exactly BLUETOOTH_SCAN + BLUETOOTH_CONNECT for org.lumen.x50.projector
 xgimi	findall	system/product/etc/default-permissions/x50-projector.xml	<permission name="([^"]+)"	sorted	android.permission.BLUETOOTH_CONNECT,android.permission.BLUETOOTH_SCAN	system/product/etc/default-permissions/x50-projector.xml: not exactly BLUETOOTH_SCAN + BLUETOOTH_CONNECT for org.lumen.x50.projector
-*	bytes-re-absent	system/build.prop	^ro\.lumen\.dsu_install\.stock_write=	system/build.prop sets the owner switch ro.lumen.dsu_install.stock_write (only the owner sets it, on the unit)
-*	bytes-re-absent	system/product/etc/build.prop	^ro\.lumen\.dsu_install\.stock_write=	system/product/etc/build.prop sets the owner switch ro.lumen.dsu_install.stock_write (only the owner sets it, on the unit)
+*	bytes-re-absent	system/build.prop	^ro\.lumen\.dsu_install\.stock_write=	system/build.prop sets the maintainer switch ro.lumen.dsu_install.stock_write (only the maintainer sets it, on the unit)
+*	bytes-re-absent	system/product/etc/build.prop	^ro\.lumen\.dsu_install\.stock_write=	system/product/etc/build.prop sets the maintainer switch ro.lumen.dsu_install.stock_write (only the maintainer sets it, on the unit)
 # the two build.prop files: exactly the edits
-xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/vendor_log_prop.txt
-!xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/{vpropf}
+xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/vendor_log_prop.txt	MORE={in}/stats_apps_prop.txt	STATSAPPS={statsapps}
+!xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	VENDOR={in}/{vpropf}	MORE={in}/stats_apps_prop.txt	STATSAPPS={statsapps}
 # the vendor prop rows of a model outside the XGIMI layer (var.VPROPF, e.g. platform/image/composer3_prefreeze_prop.txt)
 !xgimi	vendor-props	product build.prop: vendor prop rows not in force: @0@	system/product/etc/build.prop	{in}/{vpropf}
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
@@ -285,11 +282,7 @@ xgimi	blob-scan
 *	apk-signer	pcert
 *	apk-dex	classes.dex	@0@ does not name org.lumen.x50.projector (not the device-aware Home)	org.lumen.x50.projector
 *	apk-note	Home system/priv-app/LumenHome/LumenHome.apk sha256 @sha@ on the {codename} key, oat removed
-*	apk	system/app/LumenAirPlay/LumenAirPlay.apk	stage/LumenAirPlay.apk	tools/devices/build_apps.sh, apps/airplay/app.layers
 *	apk-signer	pcert
-*	apk-dex	all	@0@ has no casting screen (CastActivity): not the AirPlay receiver of this tree	Lorg/lumen/airplay/CastActivity;
-*	apk-libs	/libz9xairplay.so	@0@ carries no libz9xairplay.so (apps/airplay/tools/libs_from_pin.sh before the build)
-*	apk-note	AirPlay system/app/LumenAirPlay/LumenAirPlay.apk sha256 @sha@ on the {codename} key, @libs@ native libraries, oat removed
 *	apk	system/product/app/LeanbackIME/LeanbackIME.apk	stage/LumenKeyboard.apk	tools/devices/build_apps.sh
 *	apk	system/priv-app/LumenSetup/LumenSetup.apk	stage/LumenSetup.apk	tools/devices/build_apps.sh, apps/setup/app.layers
 *	apk-signer	pcert
@@ -326,6 +319,8 @@ xgimi	check	x50_perm_pkgs	problems	new	base
 xgimi	hal-app	HAL_APP	hal_apps.json	the one HAL app
 xgimi	hal-app	MENU_APP	hal_apps.json	the menu HAL app
 xgimi	hal-scan	gmpf	xgimi\.hardware\.gmpf\.I[A-Z]	Lxgimi/hardware/gmpf/I[A-Z]	xgimi\.hardware\.gmpf@
+# the Z9X updater is retired by name: an X50 image takes the shared updater only through the ota rows above (its folder and APK
+# are LumenUpdater), so the old updater name is banned here, by prefix, and never the shared one (tools/rename/names.tsv keeps it)
 *	names	file	Z9xUpdater	a Z9X updater file is in the image: @0@
 # the human-shape mask is drawn by the stock nativeui: no reader may answer the vendor's native-UI fifo without drawing
 # (the X50 hardware safety rules), so only the blobs reader and lumen_nui.rc (checked byte for byte) name it

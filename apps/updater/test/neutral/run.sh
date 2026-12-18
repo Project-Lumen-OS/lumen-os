@@ -4,9 +4,11 @@
 # hand: sh apps/updater/test/neutral/run.sh (the tree is assembled first, into a temp dir, from the first model copy
 # of apps/updater/LumenUpdater.layers).
 #   1. recipe copies: every devices/*/app/LumenUpdater.layers and vendors/*/*/*/app/LumenUpdater.layers is a byte
-#      copy of apps/updater/LumenUpdater.layers
-#   2. the Target's compressed-snapshot wire ids equal devices/*/ota.conf vabc=yes of the models with this recipe
-#      (NeutralTargetTest compares);
+#      copy of apps/updater/LumenUpdater.layers, but for a model with its own target data
+#      (devices/<code>/apps/updater/target.spec: the Z9X and the Play 6, tested by test/fixed and test/recovery)
+#   2. the Target's compressed-snapshot wire ids equal devices/*/ota.conf vabc=yes of the models with the neutral
+#      target that build the app with this recipe (its registry apps; a model of a line folder without updates sees
+#      the recipe but never builds it: MIRA and AURA under the RS30 line) (NeutralTargetTest compares);
 #   3. ChannelTest, PreflightHbTest, PreflightGateTest and BetaTest on the assembled neutral updater (Ota and
 #      Preflight with the SystemProperties stand-in of apps/core/lumen-updater/test/stubs; the gate probe with a fake
 #      gate; the Beta updates switch and no downgrade). The shared code (strings, Outcome, worker, parity) has its
@@ -24,6 +26,8 @@ trap 'rm -rf "$OUT"' EXIT
 n=0
 for r in "$G"/devices/*/app/LumenUpdater.layers "$G"/vendors/*/*/*/app/LumenUpdater.layers; do
   [ -f "$r" ] || continue
+  own=${r%/app/LumenUpdater.layers}/apps/updater/target.spec
+  [ -f "$own" ] && continue
   if ! cmp -s "$G/apps/updater/LumenUpdater.layers" "$r"; then
     echo "FAIL ${r#"$G"/} is not a byte copy of apps/updater/LumenUpdater.layers"
     exit 1
@@ -37,10 +41,12 @@ echo "recipe copies: $n identical to apps/updater/LumenUpdater.layers"
 VABC=$(python3 -B -c 'import glob, os, sys
 sys.path.insert(0, os.path.join(sys.argv[1], "release/ota"))
 sys.path.insert(0, os.path.join(sys.argv[1], "tools/devices"))
-import ota_conf, assemble_app
+import ota_conf, assemble_app, devices
+reg = devices.load(sys.argv[1])
 ids = []
 for d, app, r in assemble_app.all_recipes(sys.argv[1]):
-    if app != "LumenUpdater":
+    if app != "LumenUpdater" or app not in reg[d].get("apps", ()) \
+            or os.path.isfile(os.path.join(sys.argv[1], "devices", d, "apps/updater/target.spec")):
         continue
     c = ota_conf.parse(os.path.join(sys.argv[1], "devices", d, "ota.conf"))
     if c["vabc"] == "yes":

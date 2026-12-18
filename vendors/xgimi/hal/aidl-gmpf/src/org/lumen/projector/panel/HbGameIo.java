@@ -9,11 +9,12 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.hal.AspectRatio;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.hal.HbFeatures;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.HdmiSignal;
 import org.lumen.projector.ui.Notify;
 
@@ -82,17 +83,17 @@ public final class HbGameIo implements GameMenu.Io {
         try { s.ar = g.getAspectRatioRaw(); } catch (Throwable t) { Log.d(TAG, "36: " + t); }
         if (port == 1 || port == 2) {
             try { s.allm = g2.getAllmStatus(port); } catch (Throwable t) { Log.d(TAG, "131: " + t); }
-            if (HbFeatures.on(HbFeatures.F.GAME_VRR)) {
+            if (AidlFeatures.on(AidlFeatures.F.GAME_VRR)) {
                 try { s.vrr = g2.getVrr(port) ? 1 : 0; } catch (Throwable t) { Log.d(TAG, "146: " + t); }
             }
-            if (HbFeatures.on(HbFeatures.F.GAME_PICTURE) || HbFeatures.on(HbFeatures.F.GAME_DARK_BOOST)) {
+            if (AidlFeatures.on(AidlFeatures.F.GAME_PICTURE) || AidlFeatures.on(AidlFeatures.F.GAME_DARK_BOOST)) {
                 try { s.pic = g2.getGamePicture(port); } catch (Throwable t) { Log.d(TAG, "148 picture: " + t); }
             }
             int pic = s.pic == null ? GmModel.BAD : GmModel.plain(GmModel.PIC, s.pic);
-            if (pic != GmModel.BAD && HbFeatures.on(HbFeatures.F.GAME_DARK_BOOST)) {
+            if (pic != GmModel.BAD && AidlFeatures.on(AidlFeatures.F.GAME_DARK_BOOST)) {
                 try { s.dark = g2.getDarkBoost(pic, port) ? 1 : 0; } catch (Throwable t) { Log.d(TAG, "150: " + t); }
             }
-            if (!HbFeatures.on(HbFeatures.F.GAME_PICTURE)) s.pic = null;     // read only for the dark scenes call
+            if (!AidlFeatures.on(AidlFeatures.F.GAME_PICTURE)) s.pic = null;     // read only for the dark scenes call
         }
         return s;
     }
@@ -108,7 +109,7 @@ public final class HbGameIo implements GameMenu.Io {
         onPort(g, port);
         GameModeOption o = GameModeOption.fromWire(value);
         if (o == null) throw new IllegalArgumentException("option " + value);
-        if (!o.isTopSpeed() && HbFeatures.on(HbFeatures.F.GAME_VRR)) {
+        if (!o.isTopSpeed() && AidlFeatures.on(AidlFeatures.F.GAME_VRR)) {
             try {
                 if (g2.getVrr(port)) Log.i(TAG, "145(0) before leaving top speed -> " + g2.setVrr(false, port));
             } catch (Throwable t) { Log.w(TAG, "145 before 76: " + t); }
@@ -128,14 +129,22 @@ public final class HbGameIo implements GameMenu.Io {
         return now == null ? GmModel.BAD : now.wire;
     }
 
-    /** Stock afterGameModeApi: 200 ms after a speed change, VRR and the game picture of the input are sent again. */
+    /**
+     * Stock afterGameModeApi: 200 ms after a speed change, VRR and the game picture of the input are sent again; the
+     * game picture style only while it leads over the user's own values of the game picture (core GamePicture: the
+     * style writes its own table over the values of picture 4, which this line keeps).
+     */
     private void afterSpeed(int port) {
         Hal.runDelayed((g, g2) -> {
-            if (HbFeatures.on(HbFeatures.F.GAME_VRR)) {
+            if (AidlFeatures.on(AidlFeatures.F.GAME_VRR)) {
                 boolean v = g2.getVrr(port);
                 Log.i(TAG, "after speed: 145(" + v + ") -> " + g2.setVrr(v, port));
             }
-            if (HbFeatures.on(HbFeatures.F.GAME_PICTURE)) {
+            if (AidlFeatures.on(AidlFeatures.F.GAME_PICTURE)) {
+                if (!GamePicture.styleMay(port, g::getHdrType)) {
+                    Log.i(TAG, "after speed: the user's own values of the game picture lead, no 147");
+                    return;
+                }
                 int p = g2.getGamePicture(port);
                 Log.i(TAG, "after speed: 147(" + p + ") -> " + g2.setGamePicture(p, port));
             }
@@ -173,21 +182,23 @@ public final class HbGameIo implements GameMenu.Io {
                 return back;
             }
             case GmModel.VRR: {
-                if (!HbFeatures.on(HbFeatures.F.GAME_VRR)) throw new IllegalStateException("GAME_VRR off");
+                if (!AidlFeatures.on(AidlFeatures.F.GAME_VRR)) throw new IllegalStateException("GAME_VRR off");
                 int r = g2.setVrr(value == 1, port);
                 int back = poll(() -> g2.getVrr(port) ? 1 : 0, GmModel.VRR, value);
                 Log.i(TAG, "145(" + value + ", " + port + ") -> " + r + ", 146 reads " + back);
                 return back;
             }
             case GmModel.PIC: {
-                if (!HbFeatures.on(HbFeatures.F.GAME_PICTURE)) throw new IllegalStateException("GAME_PICTURE off");
+                if (!AidlFeatures.on(AidlFeatures.F.GAME_PICTURE)) throw new IllegalStateException("GAME_PICTURE off");
                 int r = g2.setGamePicture(value, port);
                 int back = poll(() -> g2.getGamePicture(port), GmModel.PIC, value);
                 Log.i(TAG, "147(" + value + ", " + port + ") -> " + r + ", 148 reads " + back);
+                // the user picked a style: it leads again over the user's own values of the game picture (core GamePicture)
+                if (back != GmModel.BAD && GmModel.plain(GmModel.PIC, back) == value) GamePicture.styled(port);
                 return back;
             }
             case GmModel.DARK: {
-                if (!HbFeatures.on(HbFeatures.F.GAME_DARK_BOOST)) throw new IllegalStateException("GAME_DARK_BOOST off");
+                if (!AidlFeatures.on(AidlFeatures.F.GAME_DARK_BOOST)) throw new IllegalStateException("GAME_DARK_BOOST off");
                 int pic = now == null || now.pic == null ? GmModel.BAD : GmModel.plain(GmModel.PIC, now.pic);
                 if (pic == GmModel.BAD) pic = GmModel.plain(GmModel.PIC, g2.getGamePicture(port));
                 if (pic == GmModel.BAD) throw new IllegalStateException("game picture unknown");
@@ -230,7 +241,7 @@ public final class HbGameIo implements GameMenu.Io {
     @Override public void fps(Consumer<Integer> cb) {
         final int port = GameProfile.activePort();
         Hal.query((g, g2) -> {
-            if ((port == 1 || port == 2) && HbFeatures.on(HbFeatures.F.GAME_VRR) && g2.getVrr(port)) {
+            if ((port == 1 || port == 2) && AidlFeatures.on(AidlFeatures.F.GAME_VRR) && g2.getVrr(port)) {
                 int f = g2.getOutputFps();                                  // 179 while VRR runs (stock)
                 return f > 0 ? f : -1;
             }

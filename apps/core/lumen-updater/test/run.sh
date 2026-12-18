@@ -28,6 +28,9 @@ TS=$HERE/test/org/lumen/updater
 "$JAVA_HOME/bin/java" -cp "$OUT/o" org.lumen.updater.OutcomeTest
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/notice" "$S/NoticeRule.java" "$TS/NoticeTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/notice" org.lumen.updater.NoticeTest
+# the update modes (2026-12-16): Notify only by default, a saved choice stays, the idle window's whitelist
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/auto" "$S/AutoMode.java" "$TS/AutoModeTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/auto" org.lumen.updater.AutoModeTest
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/jobs" "$S/ServiceJob.java" "$S/JobRunner.java" \
   "$TS/JobRunnerTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/jobs" org.lumen.updater.JobRunnerTest
@@ -205,39 +208,57 @@ python3 -B "$G/tools/i18n/test/ui_words_test.py" "$G"
 find "$HERE/test/parity/json" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/json" @"$OUT/json.files"
 
-# the model table (README.md): the facts of each recipe's Target
+# the model table (README.md): the facts of each model's Target, by the model code (every model's build has one APK
+# name, the model's data makes the difference)
 D=https://github.com/Project-Lumen-OS/lumen-os/releases/download/
 GD=https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/
+# the neutral updater's compressed-snapshot wire ids: those of every model that builds it with vabc=yes in its OTA data
+# (the X50 family and, since an earlier change, the 19 RS models: RS30, RS 20, T10); the X50 family's five are pinned
+VABC_IDS=$(python3 -B -c 'import os, sys
+sys.path.insert(0, os.path.join(sys.argv[1], "release", "ota"))
+sys.path.insert(0, os.path.join(sys.argv[1], "tools", "devices"))
+import ota_conf, devices
+reg, ids = devices.load(sys.argv[1]), []
+for c, d in sorted(reg.items()):
+    if "LumenUpdater" in d.get("apps", ()) and d.get("ota_conf") == "yes":
+        o = ota_conf.parse(os.path.join(sys.argv[1], "devices", c, "ota.conf"))
+        if o["vabc"] == "yes":
+            ids.append(o["wire_id"])
+print(",".join(sorted(ids)))' "$G")
+for id in titanmax titannoir titanpro x50 x50max; do
+  case ",$VABC_IDS," in *",$id,"*) ;; *) echo "FAIL the X50 family wire id $id has no compressed snapshots"; exit 1 ;; esac
+done
+[ "$(echo "$VABC_IDS" | tr ',' '\n' | grep -c .)" = 24 ] || { echo "FAIL compressed-snapshot wire ids: want 24 (5 X50 family + 19 RS), got $VABC_IDS"; exit 1; }
 facts() {
   case $1 in
-    Z9xUpdater) echo "props=ro.lumen device=z9x versions=LEGACY channels=FIXED default=${D}z9x/update-public-nogms.json" \
-      "beta=${D}z9x/update-public-beta.json guide=${GD}z9x/ dir=APP_DATA install=UPDATE_ENGINE checks=Z9X_GATE" \
+    g0082) echo "props=ro.lumen device=z9x versions=LEGACY channels=FIXED default=${D}z9x/update-public-nogms.json" \
+      "beta=${D}z9x/update-public-beta.json guide=${GD}hidl/ dir=APP_DATA install=UPDATE_ENGINE checks=Z9X_GATE" \
       "dsu=false hide=false vabc=" ;;
-    LumenUpdater) echo "props=ro.lumen device=prop:ro.lumen.ota.device versions=O1 channels=PAIR default= beta=null" \
+    g0130) echo "props=ro.lumen device=prop:ro.lumen.ota.device versions=O1 channels=PAIR default= beta=null" \
       "guide=null dir=APP_DATA install=UPDATE_ENGINE checks=prop:ro.lumen.ota.boot_gate:LUMEN_GATE dsu=true" \
-      "hide=true vabc=titanmax,titannoir,titanpro,x50,x50max" ;;
-    Play6Updater) echo "props=ro.lumen device=play6 versions=LEGACY channels=FIXED default=${D}play6/update-play6.json" \
+      "hide=true vabc=$VABC_IDS" ;;
+    g0058) echo "props=ro.lumen device=play6 versions=LEGACY channels=FIXED default=${D}play6/update-play6.json" \
       "beta=null guide=${GD} dir=CACHE install=RECOVERY checks=RECOVERY dsu=false hide=false vabc=" ;;
   esac
 }
 
-for spec in "g0082 Z9xUpdater" "g0130 LumenUpdater" "g0058 Play6Updater"; do
+for spec in "g0082 LumenUpdater" "g0130 LumenUpdater" "g0058 LumenUpdater"; do
   set -- $spec
-  A=$OUT/$2
+  A=$OUT/$1
   python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$1" --app "$2" --out "$A" --quiet
-  mkdir -p "$OUT/stats-$2"
-  "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/stats-$2" -cp "$HJ:$AJ" -sourcepath "$A/src" \
+  mkdir -p "$OUT/stats-$1"
+  "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/stats-$1" -cp "$HJ:$AJ" -sourcepath "$A/src" \
     "$A/src/org/lumen/updater/Stats.java" "$TS/StatsTest.java"
-  "$JAVA_HOME/bin/java" -cp "$OUT/stats-$2:$AJ:$HJ" org.lumen.updater.StatsTest
-  mkdir -p "$OUT/kind-$2"
-  "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/kind-$2" -cp "$OUT/json:$HJ:$AJ" -sourcepath "$A/src" \
+  "$JAVA_HOME/bin/java" -cp "$OUT/stats-$1:$AJ:$HJ" org.lumen.updater.StatsTest
+  mkdir -p "$OUT/kind-$1"
+  "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/kind-$1" -cp "$OUT/json:$HJ:$AJ" -sourcepath "$A/src" \
     "$TS/KindTest.java"
-  "$JAVA_HOME/bin/java" -cp "$OUT/kind-$2:$OUT/json:$AJ:$HJ" org.lumen.updater.KindTest
-  mkdir -p "$OUT/facts-$2"
-  "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/facts-$2" -cp "$HJ:$AJ" -sourcepath "$A/src" \
+  "$JAVA_HOME/bin/java" -cp "$OUT/kind-$1:$OUT/json:$AJ:$HJ" org.lumen.updater.KindTest
+  mkdir -p "$OUT/facts-$1"
+  "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/facts-$1" -cp "$HJ:$AJ" -sourcepath "$A/src" \
     "$TS/TargetFactsTest.java"
   # shellcheck disable=SC2046
-  "$JAVA_HOME/bin/java" -cp "$OUT/facts-$2:$AJ:$HJ" org.lumen.updater.TargetFactsTest $(facts "$2")
+  "$JAVA_HOME/bin/java" -cp "$OUT/facts-$1:$AJ:$HJ" org.lumen.updater.TargetFactsTest $(facts "$1")
 done
 
 # the one UpdateService goes through JobRunner, and each way drops a second install its own way (the Z9X and the HB:
@@ -266,11 +287,16 @@ mkdir -p "$N"
   -validity 2 -storetype PKCS12 -keystore "$N/ks.p12" -storepass lumentest -keypass lumentest -noprompt 2>/dev/null
 find "$HERE/test/parity/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$N/stubs" -cp "$HJ:$AJ" @"$OUT/stubs.files"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z9xUpdater --out "$N/app" --quiet
+python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app LumenUpdater --out "$N/app" --quiet
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$N/c" -cp "$N/stubs:$OUT/json:$HJ:$AJ" \
   -sourcepath "$N/app/src" "$TS/NewestTest.java"
 "$JAVA_HOME/bin/java" -Djava.io.tmpdir="$N" -Djavax.net.ssl.trustStore="$N/ks.p12" -Djavax.net.ssl.trustStorePassword=lumentest \
   -Djavax.net.ssl.trustStoreType=PKCS12 -cp "$N/c:$N/stubs:$OUT/json:$AJ:$HJ" org.lumen.updater.NewestTest "$N/ks.p12" lumentest
+# the requests of the updater under "No contact with Lumen servers": redirects by hand, every hop checked, no hidden resend
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$N/h" -cp "$N/stubs:$OUT/json:$HJ:$AJ" \
+  -sourcepath "$N/app/src" "$TS/HttpHopsTest.java"
+"$JAVA_HOME/bin/java" -Djava.io.tmpdir="$N" -Djavax.net.ssl.trustStore="$N/ks.p12" -Djavax.net.ssl.trustStorePassword=lumentest \
+  -Djavax.net.ssl.trustStoreType=PKCS12 -cp "$N/h:$N/stubs:$OUT/json:$AJ:$HJ" org.lumen.updater.HttpHopsTest "$N/ks.p12" lumentest
 # the last step of an install on an image with a last copy (Finish): the request, the answer, the hold of the remote
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/finish" "$S/Finish.java" "$TS/FinishTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/finish" org.lumen.updater.FinishTest
@@ -284,6 +310,39 @@ python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app Z
 want() {  # FILE TEXT
   grep -qF "$2" "$S/$1" || { echo "FAIL $1: missing: $2"; exit 1; }
 }
+# the user's word (2026-12-15): the install takes only the package the update screen showed with its sha256
+want UpdateService.java '                if (!confirmedNow(st)) return;'
+want UpdateService.java 'if (p != null && Newest.confirmed(st.confirmedSha(), p.sha256)) return true;'
+want UpdaterActivity.java 'Store.get(this).setConfirmedSha(shown != null ? shown.sha256 : "");'
+# the update modes (2026-12-16): the default, the row, what the check job does, the idle install and its hash
+want Store.java 'public int autoMode() { return p.getInt("auto", AutoMode.DEFAULT); }'
+want UpdaterActivity.java 'st.setAutoMode(AutoMode.next(st.autoMode()));'
+want UpdaterActivity.java 'int mode = AutoMode.shown(st.autoMode());'
+want UpdaterActivity.java 'int[] autoNames = {R.string.auto_off, R.string.auto_notify, R.string.auto_download, R.string.auto_install};'
+want UpdaterActivity.java 'int autoHint = AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart) ? R.string.auto_hint_install'
+want CheckJob.java 'if (!AutoMode.checks(st.autoMode())) return false;'
+want CheckJob.java 'if (AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart)) IdleInstall.schedule(this);'
+want CheckJob.java 'if (AutoMode.downloads(mode) && (s == UpdateState.AVAILABLE || s == UpdateState.PAUSED)) {'
+want CheckJob.java 'if (params.getJobId() == IdleInstall.JOB) {'
+want CheckJob.java 'again = !IdleInstall.run(this);'
+want IdleInstall.java '.setRequiresDeviceIdle(true)'
+want IdleInstall.java 'if (!AutoMode.installsAlone(st.autoMode(), Ota.T.install.installsAfterRestart)) return true;'
+want IdleInstall.java 'if (s != UpdateState.DOWNLOADED) return true;'
+want IdleInstall.java 'if (!free(c)) return false;'
+want IdleInstall.java 'Log.i(Ota.TAG, "auto install (Install automatically, idle window): Lumen OS " + m.version + " sha256 " + p.sha256);'
+want IdleInstall.java 'st.setConfirmedSha(p.sha256);'
+want IdleInstall.java 'c.getString(R.string.avail_sha256, p.sha256));'
+want IdleInstall.java 'UpdateService.start(c, UpdateService.ACTION_INSTALL, false);'
+want IdleInstall.java 'boolean playing = am != null && am.isMusicActive();'
+want IdleInstall.java 'boolean ok = AutoMode.idleFree(h, f, playing);'
+want IdleInstall.java 'if (i.topActivity != null && !DREAM.equals(i.topActivity.getClassName())) return i.topActivity;'
+want UpdateService.java 'if (p != null && p.sha256.equalsIgnoreCase(st.autoSha()) && !IdleInstall.free(this)) return;'
+if grep -n 'pm.reboot\|\.reboot(' "$S/IdleInstall.java" "$S/CheckJob.java"; then
+  echo "FAIL the automatic install restarts the projector by itself (the new version starts at the user's restart)"; exit 1
+fi
+sed -n '/public void finish() {/,/^    }$/p' "$S/UpdateService.java" | grep -m2 -E 'IdleInstall.free|setFinishDue\(false\)' | head -1 \
+  | grep -q IdleInstall.free || { echo "FAIL finish: the idle gate must come before the last copy is taken"; exit 1; }
+want UpdaterActivity.java 'body(getString(R.string.avail_sha256, p.sha256), Ui.DIM);'
 # a delta gives way to the full package on every failure path (DeltaRule, Newest.deltaFailed)
 want Newest.java 'UpdateManifest.Pkg p = DeltaRule.choose(m, Ota.buildId(), running, usb, o.refusedDeltas());'
 want UpdateService.java 'if (Newest.deltaFailed(st, "metadata sha256", UpdateState.DOWNLOADING)) return false;'
@@ -396,7 +455,7 @@ want CheckJob.java 'if (periodic == null || periodic.getIntervalMillis() != CHEC
 want UpdaterActivity.java '} else if (s != UpdateState.READY && s != UpdateState.CHECKING && !Shown.preparing(s, st.installQueued())'
 want Store.java 'public final class Store implements Newest.Offers {'
 # the projector's HTTP stack (OkHttp) adds no cache header of its own: the manifest request carries them itself
-want Http.java 'HttpURLConnection c = open(fresh(url));'
+want Http.java 'ParallelDownload.request(OPENER, fresh(url), c -> {'
 want Http.java 'c.setIfModifiedSince(0);'
 want Http.java 'c.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");'
 want Http.java 'c.setRequestProperty("Pragma", "no-cache");'

@@ -165,11 +165,19 @@ class X50Tag(unittest.TestCase):
     def test_hb(self):
         self.assertIsNone(cr.installer_channel(self.devs["g0130"]))
         self.assertEqual(cr.installer_channel(self.devs["g0111"]), "x50-beta")
-        # every other model on the x50 tag: the Ultra Max and the three TITAN models (the same projectors, overseas)
-        self.assertEqual(sorted(cr.siblings(self.devs["g0111"])),
-                         ["titanmax-beta", "titanmax-nogms", "titanmax-test", "titannoir-beta", "titannoir-nogms",
-                          "titannoir-test", "titanpro-beta", "titanpro-nogms", "titanpro-test",
-                          "x50max-beta", "x50max-nogms", "x50max-test"])
+        # every other model on the x50 tag: the Ultra Max and the three TITAN models (the same projectors, overseas),
+        # and since 2026-12-16 every RS model (their channel files on the same fixed tag), each with its three channels
+        sib = cr.siblings(self.devs["g0111"])
+        self.assertLessEqual({"titanmax-beta", "titanmax-nogms", "titanmax-test", "titannoir-beta", "titannoir-nogms",
+                              "titannoir-test", "titanpro-beta", "titanpro-nogms", "titanpro-test",
+                              "x50max-beta", "x50max-nogms", "x50max-test"}, set(sib))
+        reg = ota_conf.devices.load(G)
+        rs = {c for c, d in reg.items() if d["ota_engine"] == "update_engine" and d.get("ota_conf") == "yes"
+              and c not in ("g0111", "g0100", "h0061", "h0062", "h0063", "g0130")}
+        self.assertEqual(len(rs), 19, sorted(rs))
+        self.assertEqual(sorted(sib), sorted(ch for c in rs | {"g0100", "h0061", "h0062", "h0063"}
+                                             for ch in reg[c]["channel"]))
+        self.assertNotIn("x50-test", sib)
         self.assertEqual(cr.siblings(self.devs["g0130"]), {})
 
 

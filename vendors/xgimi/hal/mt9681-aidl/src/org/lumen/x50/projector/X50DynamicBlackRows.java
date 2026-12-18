@@ -14,7 +14,7 @@ import static org.lumen.x50.projector.X50MenuTokens.R_UNAVAILABLE;
 /**
  * The dynamic black page of XGIMI v1.3.38 (newsettings picture.dynamic_black.*, gsi-stock analysis), on
  * the models whose stock tree has it and only on a firmware whose gmpf hash has its calls (X50FirmwareRows,
- * X50Features.featuresOf, Gmpf.firmwareGuard refuses the calls everywhere else). Stock: the switch is the dynamic
+ * Mt9681Features.featuresOf, Gmpf.firmwareGuard refuses the calls everywhere else). Stock: the switch is the dynamic
  * black type (172 / 174, the picture settings row's setting and refusals), the level arrows send 173 with 1 low or
  * 3 high (175 reads 3 as high, anything else as low), the reset clears both subtitle masks (235) and reads the page
  * again, the two subtitle rows (the mask editor, SubtitleMaskActivity) and the reset are greyed while the switch
@@ -56,7 +56,7 @@ final class X50DynamicBlackRows extends X50Rows {
                 boolean want = onOff(value);
                 int mode = hal.pictureMode();
                 if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(Menu.dynamicBlackBlockedKey(mode), readNow());
-                boolean done = Sequences.dynamicBlackSet(hal, want) == want;
+                boolean done = Sequences.dynamicBlackUserSet(hal, want) == want;
                 if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));   // the held value of the user's option
                 return check(done);
             }

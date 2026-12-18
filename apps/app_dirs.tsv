@@ -9,20 +9,18 @@
 # names its layers (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).
 LumenHome	apps/home
 LumenSetup	apps/setup
-# the HB build of the same app keeps its own APK name (devices/g0130/app/LumenSetup.layers, no HB layer since 2026-11-18)
+# the HB build of the same app keeps its own APK name (vendors/xgimi/lines/hb/app/LumenSetup.layers, no HB layer since 2026-11-18)
 # the HDMI input app of every model (2026-12-02: one folder by function; the HB and X50 builds keep their APK
-# names, their model data and versions are in their recipes devices/g0130/app/LumenTvInput.layers and
+# names, their model data and versions are in their recipes vendors/xgimi/lines/hb/app/LumenTvInput.layers and
 # vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers)
 LumenTvInput	apps/tvinput
 LumenAirPlay	apps/airplay
 LumenProjector	apps/LumenProjector/core
 LumenProjector	apps/LumenProjector/host/activity
 LumenProjector	vendors/xgimi/hal/aidl-gmpf
-# the one updater app (arch-cleanup 3c): every model's build of org.lumen.updater, the APK name stays the file on the
-# projectors (/system/app/Z9xUpdater, /system/app/LumenUpdater, /system/app/Play6Updater); the Z9X row first
-Z9xUpdater	apps/updater
+# the one updater app (arch-cleanup 3c): every model's build of org.lumen.updater, one APK name on every projector
+# (/system/app/LumenUpdater/LumenUpdater.apk), the model's data in its recipe
 LumenUpdater	apps/updater
-Play6Updater	apps/updater
 # the in-trial installer (decision 2026-12-02: the folder says what it is; package org.lumen.dsuinstall and
 # /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk unchanged, so installed apps keep updating)
 LumenDsuInstall	apps/live-installer

@@ -50,6 +50,15 @@ MUTANTS = [
     ("connected not good", "CastRules.java", "return s == CardState.READY || s == CardState.CONNECTED;",
      "return s == CardState.READY;"),
     ("mirroring rows always", "CastRules.java", "return miracast != CardState.ABSENT;", "return true;"),
+    # the open casting screen turns Wi-Fi on for screen mirroring on a cable (once per opening)
+    ("wifi turned on again and again", "CastRules.java", "if (wifiOn || askedThisOpen) return false;", "if (wifiOn) return false;"),
+    ("wifi turned on while already on", "CastRules.java", "if (wifiOn || askedThisOpen) return false;", "if (askedThisOpen) return false;"),
+    ("wifi turned on for a switched off receiver", "CastRules.java",
+     "return miracast != CardState.OFF && miracast != CardState.ABSENT;", "return miracast != CardState.ABSENT;"),
+    ("wifi turned on without a receiver", "CastRules.java",
+     "return miracast != CardState.OFF && miracast != CardState.ABSENT;", "return miracast != CardState.OFF;"),
+    ("wifi only for the no wifi card", "CastRules.java",
+     "return miracast != CardState.OFF && miracast != CardState.ABSENT;", "return miracast == CardState.NO_WIFI;"),
     ("all off ignores the sink", "CastRules.java",
      "return airplay == CardState.OFF && (miracast == CardState.OFF || miracast == CardState.ABSENT);",
      "return airplay == CardState.OFF;"),
@@ -81,15 +90,15 @@ def run(tree):
 
 
 def shipping():
-    """The shipping model codes, as test/run.sh passes them: every model of a device with an image recipe."""
+    """The shipping model codes, as test/run.sh passes them: every model of a device with an image recipe and casting
+    data (cast_models.devices)."""
     g = os.path.normpath(os.path.join(HERE, "..", ".."))
     sys.path.insert(0, os.path.join(g, "tools", "devices"))
-    import devices
+    import devices, cast_models
     out = []
-    for c in sorted(os.listdir(os.path.join(g, "devices"))):
-        if devices.layered.exists(os.path.join(g, "devices", c, "build.conf")):
-            m = devices.get(g, c).get("models", "")
-            out += m.split() if isinstance(m, str) else list(m)
+    for c in cast_models.devices(g):
+        m = devices.get(g, c).get("models", "")
+        out += m.split() if isinstance(m, str) else list(m)
     return " ".join(sorted(set(out)))
 
 

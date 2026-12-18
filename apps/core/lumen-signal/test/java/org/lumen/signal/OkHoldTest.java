@@ -250,7 +250,7 @@ public final class OkHoldTest {
                 .isTrue();
         assertWithMessage("route: nothing on screen")
                 .that(OkHold.shown(PanelMode.HIDDEN, true, false) == NONE).isTrue();
-        // the owner's case: full panel open, the gear key's quick menu over it, OK on the gear
+        // the maintainer's case: full panel open, the gear key's quick menu over it, OK on the gear
         OkHold h = new OkHold();
         OkHold.Shown menu = OkHold.shown(PanelMode.DETAIL, false, true);
         List<OkHold.Act> acts = new ArrayList<>();

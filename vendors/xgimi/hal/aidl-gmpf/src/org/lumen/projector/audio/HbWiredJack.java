@@ -26,7 +26,7 @@ import android.media.AudioManager;
 import android.media.audiopolicy.AudioProductStrategy;
 
 import org.lumen.audio.JackOutput;
-import org.lumen.projector.hal.HbFeatures;
+import org.lumen.projector.hal.AidlFeatures;
 
 public final class HbWiredJack {
     /** The HB kernel senses no plug: the wired output is never an Auto candidate (AutoOutput). */
@@ -37,7 +37,7 @@ public final class HbWiredJack {
     /** The projector has the jack: the row is always listed (stock getSupportWiredHeadphone). */
     static boolean offered() {
         try {
-            return HbFeatures.on(HbFeatures.F.WIRED_HEADPHONE);
+            return AidlFeatures.on(AidlFeatures.F.WIRED_HEADPHONE);
         } catch (Throwable t) {
             return false;
         }

@@ -13,7 +13,8 @@ ota_next.x509.pem, byte copies, STORED, mode 0644, a fixed time (2009-01-01, as 
 make_otacerts), so the same certificates always give the same bytes. Refused: a missing or unreadable
 certificate, a key that is not RSA-4096, ota equal to ota_next, either equal to the device's platform certificate,
 or to any certificate of another key set in the tree (tools/sign/release_certs: the Z9X; tools/sign/testcerts:
-AOSP test; tools/play6/certs; installer/certs outside installer/certs/<installer_id>; apps/sdk; every other
+AOSP test; tools/play6/certs; installer/certs outside installer/certs/<installer_id> and installer/certs/<slug> (the
+catalog tag's prefix: the folder tools/devices/gen_device_keys.sh made when the installer id was still the slug); apps/sdk; every other
 devices/*/certs), and an ota certificate whose SHA-256 is not in devices/<codename>/certs/FINGERPRINTS.txt.
 --check compares an existing zip with what --out would write (exit 1 on any difference).
 """
@@ -47,16 +48,28 @@ def bits(pem):
     return int(m.group(1)) if m and "rsaEncryption" in r.stdout else 0
 
 
+def own_folders(dev):
+    """the device's own folders under installer/certs: its installer id, and the slug of its catalog tag
+    (<slug>-{version}) when that differs (a model whose installer id became its codename keeps the slug folder)"""
+    out = [dev["installer_id"]]
+    cat = os.path.join(dev["root"], "devices", dev["codename"], "catalog.conf")
+    if ota_conf.devices.layered.exists(cat):
+        tag = ota_conf.devices.layered.effective(cat).get("tag", "")
+        if tag.endswith("-{version}") and tag[:-len("-{version}")] not in out:
+            out.append(tag[:-len("-{version}")])
+    return out
+
+
 def foreign(dev):
     """{sha256 of DER: path} of every certificate in the tree that belongs to another key set."""
     root, own = dev["root"], os.path.join(dev["root"], "devices", dev["codename"], "certs")
-    mine_inst = os.path.join(root, "installer", "certs", dev["installer_id"])
+    mine = [os.path.join(root, "installer", "certs", n) for n in own_folders(dev)]
     pats = ["tools/sign/release_certs/**/*.pem", "tools/sign/testcerts/**/*.pem", "tools/play6/certs/**/*.pem",
             "installer/certs/**/*.pem", "apps/sdk/*.pem", "devices/*/certs/**/*.pem"]
     out = {}
     for p in pats:
         for f in glob.glob(os.path.join(root, p), recursive=True):
-            if f.startswith(own + os.sep) or f.startswith(mine_inst + os.sep):
+            if f.startswith(own + os.sep) or any(f.startswith(m + os.sep) for m in mine):
                 continue
             try:
                 out.setdefault(hashlib.sha256(ota_conf.pem_der(f)).hexdigest(), os.path.relpath(f, root))

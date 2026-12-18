@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The keys HbFeatures reads, with the values of the stock G0130 feature.xml
+<!-- The keys AidlFeatures reads, with the values of the stock G0130 feature.xml
      (live/mnt/vendor/xgimiconfig/G0130/feature/feature.xml on the build server). -->
 <features>
         <feature key="support_kst_adjust_type" value="2"/>

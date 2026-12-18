@@ -13,7 +13,10 @@ Edits of a base image's two build.prop files (the images composed on another mod
                   models names the model so); MARK= is the comment line above the MODEL lines, else the staged
                   descriptor's var.PROPMARK (build.conf next to this file); VENDOR= names the vendor's prop rows
                   (vendors/<vendor>/image/vendor_log_prop.txt): each KEY=VALUE row is one more product edit
-                  +KEY=VALUE, after the edits of EDITS (the same rows a props.tsv recipe takes with its rows op)
+                  +KEY=VALUE, after the edits of EDITS (the same rows a props.tsv recipe takes with its rows op);
+                  MORE=FILE[,FILE...] names more edit files in the EDITS format, applied after EDITS (a capability's own
+                  edits for a recipe whose models differ in it: release/ota/image/update_client_prop.txt of an image
+                  with updates); they never set the release name, the About row or the source commit
   props.py model  MODEL STOCK_MODEL_PROP    MODEL is exactly the rule's subset of the stock file (the dump)
 EDITS: KEY=VALUE edits under [system] / [product] (+KEY=VALUE adds a key the base lacks, -KEY drops one), with @V@,
 @BID@, @VC@ (the O1 version code of a release V), @UTC@ / @DATE@ (the build id's minute) and @KEY@ of the words.
@@ -108,7 +111,9 @@ def version_code(v):
     return int(x) * 1000000 + int(y) * 10000 + int(z) * 100 + k
 
 
-def read_edits(path, v, bid, subs=None):
+def read_edits(path, v, bid, subs=None, main=True):
+    """the edits of PATH by section; main=False: a MORE= file (no About row, no source commit row: the release name
+    and the build id are the model's prop file's)"""
     out = {"system": [], "product": []}
     sec = None
     for n, raw in enumerate(open(path, encoding="utf-8"), 1):
@@ -137,8 +142,75 @@ def read_edits(path, v, bid, subs=None):
         if not KEY.match(k) or (op == "del") == bool(eq):
             die("%s:%d: bad edit %r" % (path, n, raw.rstrip()))
         out[sec].append((op, k, val))
+    if not main:
+        import about_version
+        own = (about_version.KEY, about_version.VERSION_KEY, SOURCE_COMMIT_KEY, BUILD_ID_KEY)
+        for _, k, _ in out["system"] + out["product"]:
+            if k in own:
+                die("%s sets %s: only the model's prop file does" % (path, k))
+        return out
     about_row(out, path)
+    source_commit_row(out, path)
     return out
+
+
+def more_edits(subs):
+    """MORE=FILE[,FILE...] (popped from the words): the edit files applied after EDITS"""
+    return [p for p in subs.pop("MORE", "").split(",") if p]
+
+
+def add_more(e, paths, v, bid, subs):
+    for p in paths:
+        m = read_edits(p, v, bid, subs, main=False)
+        for sec in ("system", "product"):
+            e[sec] += m[sec]
+
+
+# the public commit an image is built from (2026-12-16: every image names it, the release is tagged on it)
+SOURCE_COMMIT_KEY = "ro.lumen.source_commit"
+BUILD_ID_KEY = "ro.lumen.build_id"
+
+
+def source_commit():
+    """LUMEN_SOURCE_COMMIT: the commit of the public repository a release build is made from (the export of its source,
+    tools/release/README.md "Source"); None in a developer build. Anything but a full commit id stops the build."""
+    p = os.environ.get("LUMEN_SOURCE_COMMIT", "")
+    if not p:
+        return None
+    if not re.fullmatch(r"[0-9a-f]{40}", p):
+        die("LUMEN_SOURCE_COMMIT=%r is not a full commit id" % p)
+    return p
+
+
+def source_commit_row(edits, path):
+    """ro.lumen.source_commit right after the edit that writes ro.lumen.build_id, in the same file; never from a prop
+    file (only the release build's LUMEN_SOURCE_COMMIT names it)"""
+    if any(k == SOURCE_COMMIT_KEY for s in edits.values() for _, k, _ in s):
+        die("%s sets %s: only LUMEN_SOURCE_COMMIT of a release build does" % (path, SOURCE_COMMIT_KEY))
+    p = source_commit()
+    if p is None:
+        return
+    for s in edits.values():
+        for i, (op, k, _) in enumerate(s):
+            if k == BUILD_ID_KEY and op != "del":
+                s.insert(i + 1, ("add", SOURCE_COMMIT_KEY, p))
+                return
+
+
+def source_commit_lines(text):
+    """A props block with ro.lumen.source_commit after its ro.lumen.build_id line (LUMEN_SOURCE_COMMIT set), else as
+    it is; a block that names it already stops the build"""
+    lines = text.split("\n")
+    if any(l.startswith(SOURCE_COMMIT_KEY + "=") for l in lines):
+        die("a props block sets %s: only LUMEN_SOURCE_COMMIT of a release build does" % SOURCE_COMMIT_KEY)
+    p = source_commit()
+    if p is None:
+        return text
+    at = [i for i, l in enumerate(lines) if l.startswith(BUILD_ID_KEY + "=")]
+    if not at:
+        return text
+    lines.insert(at[0] + 1, "%s=%s" % (SOURCE_COMMIT_KEY, p))
+    return "\n".join(lines)
 
 
 def about_row(edits, path):
@@ -411,7 +483,7 @@ class Recipe:
 
     def op_emit(self, mode, path, base=None, start=None, end=None):
         path = self.expand(path)
-        text = "".join(self.buf)
+        text = source_commit_lines("".join(self.buf))
         self.vals["nkv"] = str(sum("=" in l for l in text.split("\n")[:-1]))
         if mode == "retail":
             s = open(self.expand(base)).read()
@@ -471,7 +543,9 @@ def main(a):
         _, ed, mo, sp, pp, v, bid = a
         mark = model_mark(subs)
         ven = vendor_rows(subs)
+        more = more_edits(subs)
         e = read_edits(ed, v, bid, subs)
+        add_more(e, more, v, bid, subs)
         e["product"] += ven
         m = read_model(mo)
         for path, sec, mod in ((sp, "system", None), (pp, "product", m)):
@@ -486,7 +560,9 @@ def main(a):
         _, ed, mo, bs, bp, ns, np_, v, bid = a[:9]
         mark = model_mark(subs)
         ven = vendor_rows(subs)
+        more = more_edits(subs)
         e = read_edits(ed, v, bid, subs)
+        add_more(e, more, v, bid, subs)
         e["product"] += ven
         m = read_model(mo)
         bad = 0

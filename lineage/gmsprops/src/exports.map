@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
+/* liblumen_gmsprops.so exports exactly the three bionic property readers it answers for (build.sh checks it). */
+{
+  global:
+    __system_property_read_callback;
+    __system_property_get;
+    __system_property_read;
+  local:
+    *;
+};

@@ -334,7 +334,8 @@ def check(root, write=False):
     errs += table.errs + stock_.errs
     # the table (an asset of every projector app) names a device as the apps shipped it: the old registry name
     known = {devices.layered.old_name(root, c): d for c, d in devices.load(root).items()
-             if not devices.layered.flag_off(os.path.join(root, "devices", c, "build.conf"), "xgimi")}
+             if devices.layered.exists(os.path.join(root, "devices", c, "build.conf"))
+             and not devices.layered.flag_off(os.path.join(root, "devices", c, "build.conf"), "xgimi")}
     for dev, _s in table.resets:
         if dev not in known:
             errs.append("%s: reset on %s: no such supported device" % (TABLE, dev))

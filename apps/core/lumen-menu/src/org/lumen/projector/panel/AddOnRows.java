@@ -34,13 +34,20 @@ public final class AddOnRows {
         public final String key, section;
         public final ItemKind kind;
         public final boolean quick, keys;
+        /** The menu rows it stands beside (ModuleRows places), empty: its section's end. */
+        public final List<String> beside;
 
         public Item(String key, ItemKind kind, String section, boolean quick, boolean keys) {
+            this(key, kind, section, quick, keys, Collections.emptyList());
+        }
+
+        public Item(String key, ItemKind kind, String section, boolean quick, boolean keys, List<String> beside) {
             this.key = key;
             this.kind = kind;
             this.section = section;
             this.quick = quick;
             this.keys = keys;
+            this.beside = beside == null ? Collections.emptyList() : beside;
         }
     }
 
@@ -79,13 +86,24 @@ public final class AddOnRows {
         return key != null && key.indexOf('/') > 0;
     }
 
-    /** The rows the quick menu editor offers, as items of its catalogue. */
+    /** The rows the quick menu editor offers, as items of its catalogue (beside their anchors where the menu has them). */
     static List<QuickItem> quickItems() {
         Source s = source;
         if (s == null) return Collections.emptyList();
         List<QuickItem> out = new ArrayList<>();
-        for (Item i : s.items()) if (i.quick) out.add(QuickItem.addOn(i.key, i.kind, i.section));
+        for (Item i : s.items()) if (i.quick) out.add(QuickItem.addOn(i.key, i.kind, i.section, i.beside));
         return out;
+    }
+
+    /**
+     * True when the module row {@code key} may go on a favourite key of the remote (its module allows it: {@code pin
+     * keys}): the professional page offers its module rows only then (ProKeys), as this source does.
+     */
+    static boolean keysAllowed(String key) {
+        Source s = source;
+        if (s == null || key == null) return false;
+        for (Item i : s.items()) if (i.keys && key.equals(i.key)) return true;
+        return false;
     }
 
     static CharSequence title(String key) {
@@ -121,9 +139,21 @@ public final class AddOnRows {
         }
     }
 
-    /** The favourite keys' actions of module rows: do:mod:PACKAGE/ID. */
+    /** The favourite key value of a module row PACKAGE/ID (Remote buttons runs it through {@link #KEYS}). */
+    static String keyAction(String key) {
+        return KeyActions.PREFIX + KEY_PREFIX + key;
+    }
+
+    /**
+     * The favourite keys' actions of module rows: do:mod:PACKAGE/ID, one value wherever the row stands (the Store's "To
+     * a remote key", uninstall's {@link #forget}). A row on the professional page is listed there among the stock rows
+     * and a press acts as theirs (ProKeys: a switch flips, a choice or a slider gets the small bar); a row elsewhere is
+     * listed after them and a press flips or steps it round. Listed after the professional page's rows (rank 1).
+     */
     static final KeyActions.More KEYS = new KeyActions.More() {
         @Override public String prefix() { return KEY_PREFIX; }
+
+        @Override public int rank() { return 1; }
 
         @Override public List<KeyApp> list(Context c) {
             Source s = source;
@@ -131,23 +161,30 @@ public final class AddOnRows {
             if (s == null) return out;
             for (Item i : s.items()) {
                 if (!i.keys) continue;
-                CharSequence t = s.title(i.key);
-                if (t != null) out.add(new KeyApp(KeyActions.PREFIX + KEY_PREFIX + i.key, t.toString()));
+                String t = label(c, keyAction(i.key));
+                if (t != null) out.add(new KeyApp(keyAction(i.key), t));
             }
             return out;
         }
 
         @Override public String label(Context c, String value) {
             Source s = source;
-            CharSequence t = s == null ? null : s.title(keyOf(value));
+            String key = keyOf(value);
+            String pro = key == null ? null : ProKeys.label(c, key);
+            if (pro != null) return pro;                      // the professional page's form, as a stock row's
+            CharSequence t = s == null ? null : s.title(key);
             return t == null ? null : t.toString();
         }
 
-        @Override public String icon(String value) { return "tiles"; }   // every module row: one icon
+        @Override public String icon(String value) {
+            return ProKeys.offers(keyOf(value)) ? "palette" : "tiles";   // on the professional page: its icon
+        }
 
         @Override public void run(Context c, String value) {
             Source s = source;
-            if (s == null || !s.press(c, keyOf(value))) throw new IllegalStateException("no such row now: " + value);
+            String key = keyOf(value);
+            if (ProKeys.run(c, key)) return;                  // on the professional page: the stock rows' way
+            if (s == null || !s.press(c, key)) throw new IllegalStateException("no such row now: " + value);
         }
     };
 

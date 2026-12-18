@@ -16,7 +16,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * PackageInstaller sessions of Lumen Store (from the earlier private store app): one verified APK per session, silent
+ * PackageInstaller sessions of Lumen Store (from the earlier Store app): one verified APK per session, silent
  * (INSTALL_PACKAGES, privapp-permissions-store.xml), the result back through InstallReceiver. Removal the same way
  * (DELETE_PACKAGES).
  */

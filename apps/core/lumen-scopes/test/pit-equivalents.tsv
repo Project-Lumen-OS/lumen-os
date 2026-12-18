@@ -1,0 +1,25 @@
+# PIT mutants of lumen-scopes that no test can kill: the mutated code gives the same result for every input the code
+# can get. One row per mutant: class, method, line, bytecode index and description as
+# build/gradle/lumen-scopes/reports/pitest/mutations.xml names them, then the proof.
+# python3 tools/gradle/pit_report.py MUTATIONS_XML --equivalents test/pit-equivalents.tsv --check: every survivor must
+# be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
+class	method	line	index	description	reason
+ScopeLoop	event	92	32	changed conditional boundary	eq == 0 cannot happen once the value starts with PACKAGE/: a package name has no '=', so the first '=' lies after the prefix and eq > 0
+Brightness	bar	31	6	changed conditional boundary	at nits == LOW (0.1) both return bar 0: log10(0.1) as a double is -1 or one ulp from it, so (log10 + 1) * 20 floors to 0 or -1, clamped to 0
+Brightness	lines	95	177	changed conditional boundary	the lines' priorities are distinct constants, one line each (the frame line is the refusal or the stats, never both), so two entries never tie
+Waveform	luma	70	90	Replaced integer subtraction with addition	the grid line then ends at p.w + 1 instead of p.w - 1: its only extra dot (x = p.w, the dots step by 2 from 0) lies outside the plot and dot() drops it
+Waveform	parade	92	178	changed conditional boundary	k <= 3 draws a fourth panel's lines from x = 3 * (pw + GAP) = 252, past the plot's width 3 * pw + 2 * GAP = 248: dot() drops every one
+Vectorscope	graticule	87	54	Replaced integer addition with subtraction	d runs over -2..2, so c - d visits the same five pixels as c + d
+Vectorscope	graticule	88	64	Replaced integer addition with subtraction	d runs over -2..2, so c - d visits the same five pixels as c + d
+Vectorscope	of	59	166	changed conditional boundary	y == 0 needs Cr above 0.525; the BT.709 view's Cr is at most 127/255 (y >= 4), the BT.2020 view's Cr2020 = 1.00264 Cr + 0.0115 Cb at most 0.5051 (y >= 3)
+Vectorscope	of	59	169	changed conditional boundary	x == SIZE needs Cb of 0.533 or more; the BT.709 view's Cb is at most 127/255 (x <= 123), the BT.2020 view's Cb2020 = 0.9953 Cb - 0.0512 Cr at most 0.5214 (x <= 126)
+Vectorscope	of	59	172	changed conditional boundary	y == SIZE needs Cr of -0.533 or less; the BT.709 view's Cr is at least -128/255 (y <= 124), the BT.2020 view's Cr2020 at least -0.5091 (y <= 125)
+Plot	box	40	16	Replaced integer addition with subtraction	d runs over -r..r, so cx - d visits the same pixels as cx + d
+Plot	box	41	27	Replaced integer addition with subtraction	d runs over -r..r, so cx - d visits the same pixels as cx + d
+Plot	box	42	41	Replaced integer addition with subtraction	d runs over -r..r, so cy - d visits the same pixels as cy + d
+Plot	box	43	52	Replaced integer addition with subtraction	d runs over -r..r, so cy - d visits the same pixels as cy + d
+Plot	raise	136	10	changed conditional boundary	a pixel already equal to a (so a <= 255) is written min(255, a) = a again: no change
+Plot	trace	65	72	changed conditional boundary	a pixel already equal to a is written a again: no change
+Transfer	clamp	54	14	changed conditional boundary	at e == 1 both return 1
+Transfer$Hlg	nits	85	11	changed conditional boundary	every caller passes code / 255 (Scale's table), never exactly 0.5; and at 0.5 both branches give 1/12 (the HLG inverse OETF is continuous at its knee: exp(ln 4a) + 1 - 4a = 1)
+Transfer$Hlg	signal	91	23	changed conditional boundary	at scene == 1/12 both branches give 0.5 (a ln(1 - b) + c = a ln 4a + 0.5 - a ln 4a); no card calls HLG's signal (its lines are IRE)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Targeted mutants of the Z9X rows of the shared picture settings rule (Z9xMenuRules over lumen-menu
+"""Targeted mutants of the Z9X rows of the shared picture settings rule (HidlMenuRules over lumen-menu
 PictureSettingsRule): each mutant must turn sh apps/LumenProjector/core/test/rules/run.sh red. Works on a scratch copy.
 
   python3 apps/LumenProjector/core/test/rules/picture_mutate.py
@@ -8,7 +8,7 @@ PictureSettingsRule): each mutant must turn sh apps/LumenProjector/core/test/rul
 import os, shutil, subprocess, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", ".."))
-R = "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xMenuRules.java"
+R = "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java"
 CALL = "PictureSettingsRule.blocked(PICTURE_PAGES, f, in.gameActive55, in.pictureMode, in.hdr)"
 MUTANTS = [
     ("the Z9X tree as one page", R, "PICTURE_PAGES = PictureSettingsRule.BASIC_AND_PRO;", "PICTURE_PAGES = PictureSettingsRule.ONE_PAGE;"),
@@ -34,8 +34,8 @@ MUTANTS = [
      "    static Note locked(FeatureId f, In in) {\n        return null;"),
     ("the closed look of the professional page only", R, "    static Note locked(FeatureId f, In in) {\n        return in == null ? null : pictureSettings(f, in);",
      "    static Note locked(FeatureId f, In in) {\n        return in == null ? null : pictureSettings(FeatureId.PICTURE_PRO, in);"),
-    ("the adapter draws nothing closed", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xFeatures.java",
-     "{ return Z9xMenuRules.locked(f, last); }", "{ return null; }"),
+    ("the adapter draws nothing closed", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java",
+     "{ return HidlMenuRules.locked(f, last); }", "{ return null; }"),
     ("Ultra 120 free", R, "                if (in == null) return null;\n                Note n = pictureSettings(f, in);\n                if (n != null || !\"on\".equals(value)) return n;",
      "                if (in == null) return null;\n                Note n = null;\n                if (n != null || !\"on\".equals(value)) return n;"),
 ]

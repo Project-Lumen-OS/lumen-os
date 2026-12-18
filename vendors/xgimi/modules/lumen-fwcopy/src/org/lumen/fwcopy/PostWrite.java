@@ -91,4 +91,15 @@ public final class PostWrite {
     static final PostWrite MT5877_FIRST_STAGE = new PostWrite(FIRST_STAGE, FILE, WRITER,
             FwModel.list("303152c9c20eedfbe65a6b5f93c2cc48ac382c0fd0aa75632e4efec6cdc6181c"), "mmcblk0boot0", "mmcblk0boot1",
             new long[] {0x66c00, 0x67000}, new long[] {0x9a400, 0x9a800});
+
+    /**
+     * The mt5877 line with a 32-bit vendor (the RS30 lines). postinst_mtk 288c51e8 (6024 B, arm32) of G0155 1.1.42, G0171
+     * 1.1.66 (read on a unit), 1.1.78 and 1.2.11, G0168 / G0170 1.2.5: the HB's code built again (the whole file at 0 when
+     * the header is no package, running a writes mmcblk0boot1, running b mmcblk0boot0, force_ro 0 around one write;
+     * disassembled as the HB's). Areas = the mt5877 ranges:
+     * the G0170 dump's rom_emmc_boot_b differs from its vendor file only inside them (620 bytes), the G0155 1.1.42 dump too.
+     */
+    static final PostWrite MT5877_ARM32_FIRST_STAGE = new PostWrite(FIRST_STAGE, FILE, WRITER,
+            FwModel.list("288c51e8c784520a41c14c9c650b8d67da8672535541c7c2f1a5cf05ff6a2ced"), "mmcblk0boot0", "mmcblk0boot1",
+            new long[] {0x66c00, 0x67000}, new long[] {0x9a400, 0x9a800});
 }

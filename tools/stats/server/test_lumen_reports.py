@@ -103,21 +103,40 @@ class T(unittest.TestCase):
         return zip_bytes({"summary.txt": "Lumen Installer system info\n",
                           "noise.bin": bytes(rnd.getrandbits(8) for _ in range(40000))})
 
-    def test_dump_kind_and_serial(self):
+    def test_unit_of(self):
+        """The unit of a serial exactly as lumen-privacy UnitId makes it (the vectors of PrivacyTest)."""
+        for serial, unit in (("TESTSN000001", "7175"), ("TESTSN000002", "74d7"), ("AB12S3456YCD", "3751"),
+                             (" ab12s3456ycd\n", "3751")):
+            self.assertEqual(lr.unit_of(serial), unit, serial)
+        for none in ("", " ", "unknown", "Unknown", "0123456789ABCDEF", "AAAAAAAAAA", "ABABABAB", None):
+            self.assertEqual(lr.unit_of(none), "", none)
+        self.assertEqual(lr.unit_of("ABC"), lr.unit_of("abc"))
+
+    def test_dump_kind_and_unit(self):
+        """A dump names its projector by the unit (X-Lumen-Unit, lumen-privacy UnitId); an Installer before it sent
+        the serial (X-Lumen-Serial): that becomes the unit here at once and is stored nowhere."""
         got = []
-        self.r.on_dump = lambda meta, serial, now: got.append((meta["code"], meta["kind"], meta["model"], serial))
+        self.r.on_dump = lambda meta, unit, now: got.append((meta["code"], meta["kind"], meta["model"], unit))
         body = zip_bytes()
         code, ans, _ = self.post(body, X_Lumen_Kind="dump", X_Lumen_Model="g0111", X_Lumen_Version="6.17.12",
-                                 X_Lumen_Serial="CZW1234567MK")
+                                 X_Lumen_Unit="3751")
         self.assertEqual(code, 201)
-        self.assertEqual(got, [(ans["code"], "dump", "g0111", "CZW1234567MK")])
+        self.assertEqual(got, [(ans["code"], "dump", "g0111", "3751")])
+        code, ans, _ = self.post(body, X_Lumen_Kind="dump", X_Lumen_Model="g0111", X_Lumen_Version="6.17.12",
+                                 X_Lumen_Serial="AB12S3456YCD")
+        self.assertEqual(got[-1], (ans["code"], "dump", "g0111", "3751"))
         meta = open(self.r.store.find(ans["code"])[:-4] + ".json").read()
-        self.assertNotIn("CZW1234567MK", meta)                              # the serial is never stored here
+        self.assertNotIn("AB12S3456YCD", meta)                              # the serial is never stored here
+        self.assertNotIn("3751", meta)
         self.assertEqual(self.post(body, X_Lumen_Serial="CZW1234567MK")[0], 400)  # a serial only with a dump
+        self.assertEqual(self.post(body, X_Lumen_Unit="3751")[0], 400)            # a unit only with a dump
         self.assertEqual(self.post(body, X_Lumen_Kind="dump", X_Lumen_Serial="bad serial!")[0], 400)
+        for bad in ("375", "37512", "ZZZZ", "3751 x"):
+            self.assertEqual(self.post(body, X_Lumen_Kind="dump", X_Lumen_Unit=bad)[0], 400, bad)
+        self.assertEqual(len(got), 2)
         self.assertEqual(self.post(body, X_Lumen_Kind="crash")[0], 201)
-        self.assertEqual(len(got), 1)                                       # only dumps are counted
-        self.r.on_dump = lambda meta, serial, now: 1 / 0
+        self.assertEqual(len(got), 2)                                       # only dumps are counted
+        self.r.on_dump = lambda meta, unit, now: 1 / 0
         self.assertEqual(self.post(body, X_Lumen_Kind="dump")[0], 201)       # a counter failure keeps the dump
 
     def test_parts(self):
@@ -293,25 +312,25 @@ class T(unittest.TestCase):
     def test_upload_bound_to_install(self):
         """the upload id alone opens nothing: another install id with it is a separate upload, never this one"""
         data, step = self.big_zip(), 12 * 1024
-        self.assertEqual(self.part(data, 0, step, upload="5" * 32, X_Lumen_Kind="dump", X_Lumen_Serial="CZW1234567MK")[0], 202)
+        self.assertEqual(self.part(data, 0, step, upload="5" * 32, X_Lumen_Kind="dump", X_Lumen_Unit="c0de")[0], 202)
         other = "%024x" % 77
         self.assertEqual(self.query(data, upload="5" * 32, X_Lumen_Install=other, X_Lumen_Kind="dump",
-                                    X_Lumen_Serial="CZW1234567MK")[:2], (404, {"error": "no upload"}))
+                                    X_Lumen_Unit="c0de")[:2], (404, {"error": "no upload"}))
         # a stranger's part with the same upload id lands in an upload of its own, the maintainer's bytes stay
         self.assertEqual(self.part(b"\0" * len(data), step, step, addr="203.0.113.66", upload="5" * 32,
                                    X_Lumen_Install=other, X_Lumen_Sha256=lr.hashlib.sha256(data).hexdigest(),
                                    X_Lumen_Kind="dump")[:2], (202, {"have": 0, "got": step}))
-        self.assertEqual(self.query(data, upload="5" * 32, X_Lumen_Kind="dump", X_Lumen_Serial="CZW1234567MK")[:2],
+        self.assertEqual(self.query(data, upload="5" * 32, X_Lumen_Kind="dump", X_Lumen_Unit="c0de")[:2],
                          (202, {"have": step, "got": step}))
-        # no install id and no serial in clear in the open upload's files
+        # no install id and no unit in clear in the open upload's files
         tmp = os.path.join(self.root, "tmp")
         text = "".join(open(os.path.join(tmp, n), errors="replace").read() for n in os.listdir(tmp) if n.endswith(".json"))
         self.assertTrue(text)
         self.assertNotIn(INSTALL, text)
-        self.assertNotIn("CZW1234567MK", text)
+        self.assertNotIn('"c0de"', text)
         self.assertNotIn("5" * 32, " ".join(os.listdir(tmp)))
         for o in range(step, len(data), step):
-            code, ans, _ = self.part(data, o, step, upload="5" * 32, X_Lumen_Kind="dump", X_Lumen_Serial="CZW1234567MK")
+            code, ans, _ = self.part(data, o, step, upload="5" * 32, X_Lumen_Kind="dump", X_Lumen_Unit="c0de")
         self.assertEqual(code, 201)
         self.assertEqual(open(self.r.store.find(ans["code"]), "rb").read(), data)
         # the finished upload's code goes only to its own install id

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * speaker allocation FL/FR, HDMI and HDMI Forum VSDBs, colorimetry, HDR static metadata, DTDs), checked by an
  * independent walk of the CTA block written here (not EdidAudio's own parser). The real stock files are checked too
  * when LUMEN_EDID_STOCK_DIR names a folder of them (vendor files never enter the tree: run on a build host with a
- * stock copy, the kit records the output).
+ * stock copy, the run prints the result).
  */
 class EdidAudioTest {
     /** A stock-like input EDID: 256 bytes, CTA rev 3, the audio block at its usual place. */

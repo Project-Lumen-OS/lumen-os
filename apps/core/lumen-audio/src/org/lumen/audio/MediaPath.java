@@ -57,7 +57,7 @@ public final class MediaPath {
     /**
      * The digital output format at an ARC connect (the HAL may have reset it): only while the media already plays on
      * ARC (confirmed path) and nothing sent it since ARC came; otherwise the switch start to ARC sends it (stock).
-     * evleo790 LR-5MVYWT 18:23:40: the switch start 0 -> 2 sent pcm at .167, the ARC connect sent it again at .177.
+     * a tester's report 18:23:40: the switch start 0 -> 2 sent pcm at .167, the ARC connect sent it again at .177.
      */
     public static boolean formatOnArc(int confirmed, boolean sentSinceArc) {
         return confirmed == ARC && !sentSinceArc;

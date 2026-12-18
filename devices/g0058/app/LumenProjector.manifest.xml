@@ -169,6 +169,10 @@
 
     <!-- Package visibility for the remote app keys (launch + app picker), as the Z9X app. -->
     <queries>
+        <!-- the shared statistics switch (lumen-privacy StatisticsConsent) waits for the updater's own check -->
+        <package android:name="org.lumen.updater" />
+    </queries>
+    <queries>
         <!-- the one HDMI port state (lumen-hdmiports: the menu's HDMI page, the Source key) of org.lumen.tvinput -->
         <provider android:authorities="org.lumen.tvinput.hdmistate" />
         <!-- the menu's Parental controls page: Lumen Home's parental state (ModuleScreens, ParentalPage) -->

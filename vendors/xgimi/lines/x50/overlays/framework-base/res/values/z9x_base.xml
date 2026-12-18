@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The framework values the X50 Ultra, Ultra Max and TITAN images had from their Z9X 1.0.9 image base: its framework
      RRO org.lumen.overlay.framework 1.0.8 (priority 2000, under LumenPowerOverlay's 2100) set them and
-     LumenPowerOverlay did not. Since rro-src-1207 that base copy leaves these images and LumenPowerOverlay carries the
+     LumenPowerOverlay did not. Since an earlier change that base copy leaves these images and LumenPowerOverlay carries the
      same values (the line's recipe vendors/xgimi/lines/x50/app/LumenPowerOverlay.layers takes this folder as a base), so
      the values in force on a unit stay what they were. In /system/product/overlay no other RRO on "android" sits
      between the two priorities (TvFrameworkOverlay 0, the Lineage product RRO 1), so the move changes no lookup.

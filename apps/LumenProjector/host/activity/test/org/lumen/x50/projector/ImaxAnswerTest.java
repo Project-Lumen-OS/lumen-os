@@ -12,7 +12,7 @@ import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
 /**
- * IMAX Enhanced on the MT9681 families against a model of the vendor's TV library (X50 1.3.38, Ghidra, imax-1211
+ * IMAX Enhanced on the MT9681 families against a model of the vendor's TV library (X50 1.3.38, Ghidra
  * the design notes): 33(0, 2) on HDR10 content only arms ImaxScene; its thread sends TV event 18 IMAX_LOGO_OFF about 0.7 s
  * later and sets mode 2 only after the answer 124 switchDisplayImax(true) (stock SystemUI IMaxHelper.handleEvent).
  * Leaving IMAX, the thread closes it after 200 ms and restores the asked mode. The trace of every call is the wire

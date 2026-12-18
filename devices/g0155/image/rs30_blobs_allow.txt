@@ -6,7 +6,7 @@
 # Image path /system/etc/lumen/x50_blobs_allow.txt (read by /system/etc/lumen/x50_blobs.sh, the X50 reader).
 #   - the X50 set (installer/lib/x50/blobs_allow.txt) for a 32-bit-only userspace: no lib64 line. libcodec2_soft_common,
 #     the VNDK libstagefright_foundation and the audio policy source have the X50's sha256; the two system_ext MTK
-#     libraries and the eye-protection pair are this firmware's own (stock v1.1.42, gsi-research/RS30_ANALYSIS.md 7.2);
+#     libraries and the eye-protection pair are this firmware's own (stock v1.1.42, the firmware notes 7.2);
 #   - need=eye: the stock eye-protection drawer /system/bin/nativeui and the gmpf NDK library it links. All or nothing.
 # Line format and options: installer/lib/x50/blobs_allow.txt.
 set=rs30-v1142-a

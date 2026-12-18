@@ -26,7 +26,20 @@ HG = 'apps/core/lumen-menu/src/org/lumen/projector/panel/HdmiPage.java'
 PRU = 'apps/tvinput/src/org/lumen/tvinput/PortRule.java'
 PSt = 'apps/tvinput/src/org/lumen/tvinput/PortState.java'
 
+BS = 'apps/tvinput/src/org/lumen/tvinput/BootSource.java'
+LEGACY = 'apps/LumenProjector/core/src/org/lumen/projector/power/StandbyStateProvider.java'
+ROWS = 'apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java'
+
 MUTANTS = [
+    ('boot source: forget the legacy store', BS, 'old = HdmiInputs.projectorLegacyBootSource(c);', 'old = null;'),
+    ('boot source: old port always overwrites the HDMI choice', BS, 'v == HOME && (old == 1 || old == 2)', '(old == 1 || old == 2)'),
+    ('boot source: import on every read', BS, 'if (!p.getBoolean(PROJECTOR_IMPORTED, false)) old =', 'if (true) old ='),
+    ('boot source: the migration overrides a concurrent menu write', BS,
+     'if (old != null && !p.getBoolean(PROJECTOR_IMPORTED, false))', 'if (old != null)'),
+    ('boot source: a menu choice does not prevent import', BS,
+     'Math.max(HOME, value)).putBoolean(PROJECTOR_IMPORTED, true).apply();', 'Math.max(HOME, value)).apply();'),
+    ('boot source: legacy method name differs between apps', LEGACY,
+     'METHOD_LEGACY_BOOT_SOURCE = "legacy_boot_source"', 'METHOD_LEGACY_BOOT_SOURCE = "boot_source_old"'),
     ('back: the option is ignored (Back always leaves)', BK, 'return seen && !canceled && backLeaves;', 'return seen && !canceled;'),
     ('back: a lone UP leaves again', BK, 'boolean seen = downTime >= 0 && eventDownTime == downTime;', 'boolean seen = true;'),
     ('back: a cancelled UP leaves', BK, 'return seen && !canceled && backLeaves;', 'return seen && backLeaves;'),
@@ -74,7 +87,7 @@ MUTANTS = [
     ('focus: the viewer never asks', P, 'Safe.run(TAG, "onResume", () -> focus(mFocus.onResume()));', 'Safe.run(TAG, "onResume", () -> { });'),
     ('focus: the viewer never gives it back', P, 'Safe.run(TAG, "onStop", () -> focus(mFocus.onStop()));', 'Safe.run(TAG, "onStop", () -> { });'),
     ('focus: abandon becomes a second request', P, ': am.abandonAudioFocusRequest(mFocusRequest);', ': am.requestAudioFocus(mFocusRequest);'),
-    ('route: deviceSelect for every child input again (LR-5MVYWT two Set Stream Path)', R,
+    ('route: deviceSelect for every child input again (LR-UGGP7P two Set Stream Path)', R,
      'if (deviceId < 0 || on && direct) return PORT;', 'if (deviceId < 0) return PORT;'),
     ('route: portSelect for a box in standby', R, 'if (deviceId < 0 || on && direct) return PORT;', 'if (deviceId < 0 || direct) return PORT;'),
     ('route: portSelect for a box behind a switch', R, 'if (deviceId < 0 || on && direct) return PORT;', 'if (deviceId < 0 || on) return PORT;'),
@@ -141,7 +154,7 @@ MUTANTS = [
 
 def main():
     k = sys.argv[sys.argv.index('-k') + 1] if '-k' in sys.argv else None
-    files = sorted({m[1] for m in MUTANTS} | {'apps/tvinput/test', 'apps/tvinput/src'})
+    files = sorted({m[1] for m in MUTANTS} | {'apps/tvinput/test', 'apps/tvinput/src', ROWS})
     alive = []
     n = 0
     for name, f, old, new in MUTANTS:

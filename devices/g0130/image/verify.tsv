@@ -17,12 +17,19 @@
 *	flag	diag	tag	(.*-)?diag(-.*)?|[^-]*-t1(-.*)?
 *	flag	stick	tag	(.*-)?stick(-.*)?
 *	flag	release	tag	(.*-)?release(-.*)?
-*	flag	public	tag	hb-\d+\.\d+\.\d+(-[A-Za-z0-9]+)?-release
+*	flag	public	tag	[a-z0-9]+-\d+\.\d+\.\d+(-[A-Za-z0-9]+)?-release
+# the recipe's own flags (steps.tsv flags=): ota = the OTA client (an image with updates), install = the install
+# for good from Lumen OS Live; a Lumen OS Live only model of the line (Z6X Pro G0147) has neither
+*	flag	ota	flags	(.*,)?ota(,.*)?
+*	flag	install	flags	(.*,)?install(,.*)?
+# liveonly: every image of a Lumen OS Live only model, of every kind (t1 included: its check gets flags= too)
+*	flag	liveonly	flags	(.*,)?liveonly(,.*)?
 *	flag	in	in	.+
 # LumenInfo (t11) is in the test images, not in the public image that reads update-hb-nogms.json (decided 2026-11-04):
 # decided from the new image's own manifest URL
 *	flag-prop	nogms	system/product/etc/build.prop	ro.lumen.ota.manifest_url	.*/update-hb-nogms\.json
 *	flag-all	noinfo	public	nogms
+*	flag-all	noinfo	public	!ota
 *	labels	text
 *	scan	.
 *	gone-area	system/	-system/framework/	-system/bin/
@@ -68,9 +75,6 @@ in	add	system/etc/default-permissions/z9x-projector-default-permissions.xml	0:0	
 in	add	system/app/LumenTvInput/LumenTvInput.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenTvInput.apk
 # keyboard-langs: Lumen Keyboard (apps/keyboard, the LeanbackIME package) in LeanbackIME's place
 in	add	system/product/app/LeanbackIME/LeanbackIME.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenKeyboard.apk
-# the AirPlay receiver (built from this tree with the casting screen on the HB key) and its default permissions
-in	add	system/app/LumenAirPlay/LumenAirPlay.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenAirPlay.apk
-in	add	system/etc/default-permissions/z9x-airplay-default-permissions.xml	0:0	644	u:object_r:system_file:s0	airplay-default-permissions.xml
 # screen casting on every model (2026-11-21): the Miracast sink, its permission files, the Wi-Fi Direct device type TV
 in	add	system/priv-app/LumenMiracast/LumenMiracast.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenMiracast.apk
 in	add	system/etc/permissions/privapp-permissions-lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumen-miracast.xml
@@ -89,7 +93,7 @@ in	add	system/etc/init/lumen_audio.rc	0:0	644	u:object_r:system_file:s0	lumen_au
 in,!public	add	system/etc/xgimi/hb_audio_policy_configuration.xml	0:0	644	u:object_r:system_file:s0	hb_audio_policy_configuration.xml
 # t8c: smart_ak_server / infoDisp_server stopped when init marks them restarting
 in	add	system/etc/init/lumen_vendor_services.rc	0:0	644	u:object_r:system_file:s0	lumen_vendor_services.rc
-# hb-bt-1207: the vendor fast_connect once more after boot (USB persist of the G0148 AIC8800 combo)
+# the vendor fast_connect once more after boot (USB persist of the G0148 AIC8800 combo)
 in	add	system/etc/init/vendor_fast_connect.rc	0:0	644	u:object_r:system_file:s0	vendor_fast_connect.rc
 # the stock model properties, one block per model and firmware (tools/devices/model_props.py)
 in	add	system/etc/init/lumen_model_props.rc	0:0	644	u:object_r:system_file:s0	lumen_model_props.rc
@@ -109,15 +113,15 @@ in,!public	add	system/etc/init/lumen_media.rc	0:0	644	u:object_r:system_file:s0	
 in	add	system/etc/init/lumen_bt.rc	0:0	644	u:object_r:system_file:s0	lumen_bt.rc
 # 1.0.10-beta1: the install from a DSU try (apps/live-installer); Files; the HDMI receiver bridge; the report helper;
 # the power-on sound gate
-in	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenDsuInstall.apk
+in,install	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenDsuInstall.apk
 in	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenFiles.apk
 in	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenStore.apk
-in	add	system/app/LumenModuleNetApi/LumenModuleNetApi.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenModuleNetApi.apk
-in	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
-in	add	system/etc/lumen/lumen_dsu_install.sh	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.sh
+in,install	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
+in,install	add	system/etc/lumen/lumen_dsu_install.sh	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.sh
 in	add	system/etc/init/lumen_hdmirx.rc	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.rc
 in	add	system/etc/lumen/lumen_hdmirx.sh	0:0	644	u:object_r:system_file:s0	lumen_hdmirx.sh
 in	add	system/etc/init/lumen_carry.rc	0:0	644	u:object_r:system_file:s0	lumen_carry.rc
+in	add	system/etc/init/lumen_adb_net.rc	0:0	644	u:object_r:system_file:s0	lumen_adb_net.rc
 in	add	system/etc/lumen/lumen_carry.sh	0:0	644	u:object_r:system_file:s0	lumen_carry.sh
 in	add	system/etc/init/lumen_report.rc	0:0	644	u:object_r:system_file:s0	lumen_report.rc
 in	add	system/etc/lumen/lumen_report.sh	0:0	644	u:object_r:system_file:s0	lumen_report.sh
@@ -127,6 +131,7 @@ in	add	system/etc/init/lumen_core_watch.rc	0:0	644	u:object_r:system_file:s0	lum
 in	add	system/etc/lumen/lumen_core_watch.sh	0:0	644	u:object_r:system_file:s0	lumen_core_watch.sh
 in	add	system/etc/init/lumen_nodes.rc	0:0	644	u:object_r:system_file:s0	lumen_nodes.rc
 in	add	system/etc/lumen/lumen_nodes.sh	0:0	644	u:object_r:system_file:s0	lumen_nodes.sh
+in	add	system/etc/init/lumen_device_config.rc	0:0	644	u:object_r:system_file:s0	lumen_device_config.rc
 in	add	system/etc/lumen/legacy_names.tsv	0:0	644	u:object_r:system_file:s0	lumen_legacy_names.tsv
 in	add	system/etc/init/lumen_kmod.rc	0:0	644	u:object_r:system_file:s0	lumen_kmod.rc
 in	add	system/etc/lumen/lumen_kmod.sh	0:0	644	u:object_r:system_file:s0	lumen_kmod.sh
@@ -141,11 +146,11 @@ in,public	add	system/etc/init/lumen_blobs.rc	0:0	644	u:object_r:system_file:s0	l
 in,public	add	system/etc/lumen/lumen_blobs.sh	0:0	644	u:object_r:system_file:s0	lumen_blobs.sh
 in,public	add	system/etc/lumen/blobs.conf	0:0	644	u:object_r:system_file:s0	blobs.conf
 in,public	add	system/etc/lumen/blobs_allow.txt	0:0	644	u:object_r:system_file:s0	blobs_allow.txt
-in,public	add	system/etc/lumen/lumen_ota.sh	0:0	644	u:object_r:system_file:s0	lumen_ota.sh
-in,public	add	system/etc/lumen/ota_gate.conf	0:0	644	u:object_r:system_file:s0	ota_gate.conf
-in,public	add	system/etc/init/lumen_ota.rc	0:0	644	u:object_r:system_file:s0	lumen_ota.rc
-in,public	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenUpdater.apk
-in,public	add	system/etc/default-permissions/z9x-updater-default-permissions.xml	0:0	644	u:object_r:system_file:s0	z9x-updater-default-permissions.xml
+in,public,ota	add	system/etc/lumen/lumen_ota.sh	0:0	644	u:object_r:system_file:s0	lumen_ota.sh
+in,public,ota	add	system/etc/lumen/ota_gate.conf	0:0	644	u:object_r:system_file:s0	ota_gate.conf
+in,public,ota	add	system/etc/init/lumen_ota.rc	0:0	644	u:object_r:system_file:s0	lumen_ota.rc
+in,public,ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenUpdater.apk
+in,public,ota	add	system/etc/default-permissions/lumen-updater-default-permissions.xml	0:0	644	u:object_r:system_file:s0	lumen-updater-default-permissions.xml
 # t11: LumenInfo (signal info screen and overlay), priv-app with its list (test images only)
 in,!noinfo	add	system/priv-app/LumenInfo/LumenInfo.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenInfo.apk
 in,!noinfo	add	system/etc/permissions/privapp-permissions-lumeninfo.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumeninfo.xml
@@ -155,24 +160,22 @@ in	add	system/priv-app/LumenHome	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenSetup	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenProjector	0:0	755	u:object_r:system_file:s0	/
 in	add	system/app/LumenTvInput	0:0	755	u:object_r:system_file:s0	/
-in	add	system/app/LumenAirPlay	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/lumen/gapps	0:0	755	u:object_r:system_file:s0	/
 in	add	system/etc/lumen/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
-in	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
+in,install	add	system/priv-app/LumenDsuInstall	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenMiracast	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenFiles	0:0	755	u:object_r:system_file:s0	/
 in	add	system/priv-app/LumenStore	0:0	755	u:object_r:system_file:s0	/
-in	add	system/app/LumenModuleNetApi	0:0	755	u:object_r:system_file:s0	/
 in,!noinfo	add	system/priv-app/LumenInfo	0:0	755	u:object_r:system_file:s0	/
-in,public	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
+in,public,ota	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
 # /system/bin/bootctl of the OTA client: root:shell 0755, the sha256 of IN/bootctl.sha256
-in,public	add	system/bin/bootctl	0:2000	755	u:object_r:system_file:s0	=@bootctl.sha256
+in,public,ota	add	system/bin/bootctl	0:2000	755	u:object_r:system_file:s0	=@bootctl.sha256
 # the public image replaces base files with the gate's update_verifier.rc and otacerts.zip, and the escape script
 # with the fork lumen_ota_escape.sh
-in,public	replace	system/etc/init/update_verifier.rc	lumen_update_verifier.rc
-in,public	replace	system/etc/security/otacerts.zip	otacerts.zip
-in,public	add	system/etc/xgimi/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	lumen_ota_escape.sh
+in,public,ota	replace	system/etc/init/update_verifier.rc	lumen_update_verifier.rc
+in,public,ota	replace	system/etc/security/otacerts.zip	otacerts.zip
+in,public,ota	add	system/etc/xgimi/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	lumen_ota_escape.sh
 # Bluetooth (lumen_bt.rc): the base's libbluetooth_jni.so with SBC fed at 44.1 kHz (hb_bt_sbc.py OUT_SHA); t10 (test
 # images): MediaTek's VNDK libstagefright_foundation.so, the pinned stock copy
 in	add	system/lib/hb_bt	0:0	755	u:object_r:system_lib_file:s0	/
@@ -199,9 +202,9 @@ in,mediarc,prodprop	section-note	c2: lumen_media.rc binds system/lib/hb_vndk33/l
 # 1.0.10-beta1: the DSU install acts only during a DSU try: every trigger names ro.gsid.image_running=1, its services
 # are disabled oneshots, the image says ro.lumen.dsu_install=1 (0 is the kill switch)
 in,prodprop	section
-in,prodprop	rc-on	system/etc/init/lumen_dsu_install.rc	all	property:ro.gsid.image_running=1	lumen_dsu_install.rc: a trigger without property:ro.gsid.image_running=1: 
-in,prodprop	rc-services	system/etc/init/lumen_dsu_install.rc	3	lumen_dsu_install.rc: want 3 disabled oneshot services, got 	count:    disabled=3	count:    oneshot=3
-in,prodprop	prop-lines	system/product/etc/build.prop	ro.lumen.dsu_install	1	product build.prop: ro.lumen.dsu_install lines @got@, want exactly ro.lumen.dsu_install=1
+in,prodprop,install	rc-on	system/etc/init/lumen_dsu_install.rc	all	property:ro.gsid.image_running=1	lumen_dsu_install.rc: a trigger without property:ro.gsid.image_running=1: 
+in,prodprop,install	rc-services	system/etc/init/lumen_dsu_install.rc	3	lumen_dsu_install.rc: want 3 disabled oneshot services, got 	count:    disabled=3	count:    oneshot=3
+in,prodprop,install	prop-lines	system/product/etc/build.prop	ro.lumen.dsu_install	1	product build.prop: ro.lumen.dsu_install lines @got@, want exactly ro.lumen.dsu_install=1
 in,prodprop	section-note	dsu install: all triggers on ro.gsid.image_running=1, 3 disabled oneshots, ro.lumen.dsu_install=1
 # adb keys: only a DSU test image carries one, the build host's public key, used during a DSU try only
 *	adb-keys	dsutest	system/etc/init/lumen_dsu_testadb.rc	system/etc/lumen/dsu_test_adb_keys
@@ -213,13 +216,12 @@ dsutest,testrc,testkey	note	DSU TEST image: network adb with the build host's ke
 # release: adb secured and the USB port a host port (the last line of a key wins, the product build.prop is read last)
 release	prop-is	system/product/etc/build.prop	last	ro.adb.secure	1	release: product build.prop ro.adb.secure=@got@, must be 1
 release	prop-is	system/product/etc/build.prop	last	persist.sys.usb.config	none	release: product build.prop persist.sys.usb.config=@got@, must be none
-release	prop-is	system/product/etc/build.prop	last	service.adb.tcp.port	5555	release: product build.prop service.adb.tcp.port=@got@, must be 5555
-release	prop-none	system/product/etc/build.prop	last	release: product build.prop still has the test line @0@	ro.logd.auditd	persist.logd.size	persist.adb.tcp.port
+release	prop-none	system/product/etc/build.prop	last	release: product build.prop still has the test line @0@	ro.logd.auditd	persist.logd.size	persist.adb.tcp.port	service.adb.tcp.port
 release	absent	release: @0@ is in the image	system/etc/init/lumen_netadb.rc	system/etc/init/lumen_earlylog.rc
-release	note	release: ro.adb.secure=1, persist.sys.usb.config=none, no lumen_netadb.rc, no boot logger
+release	note	release: ro.adb.secure=1, persist.sys.usb.config=none, no preset network adb port, no lumen_netadb.rc, no boot logger
 public,!in	fail	public release: verified without IN
 public	prop-none	system/product/etc/build.prop	last	public release: product build.prop has the gate @0@ of a file it does not ship	ro.lumen.hb.c2foundation	ro.lumen.hb.audiopolicy
-public	let-re	ver	tag	hb-(.*)-release
+public	let-re	ver	tag	[a-z0-9]+-(.*)-release
 public	prop-is	system/product/etc/build.prop	last	ro.lumen.version	{ver}	public release: ro.lumen.version=@got@, must be {ver}
 public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/lumen_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh
 # the files of the blob set (blobs_allow.txt): never in a public image, by sha256 over every file
@@ -230,10 +232,21 @@ public	blob-scan	empty
 public	note	public: ro.lumen.version={ver}, no gate props, no hb_vndk33 / lumen_media.rc / audio policy, blobs reader and allow-list in; {hashed} files hashed
 # the OTA client: the props of hb_ota_props.txt (devices/g0130/ota.conf), the manifest on the tag z9x-hb,
 # the O1 version code of the version, otacerts.zip = the two HB certificates
-public	prop-is	system/product/etc/build.prop	last	ro.product.ab_ota_partitions	armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system	public release: product build.prop ro.product.ab_ota_partitions=@got@, must be armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system
-public	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.last_copy	xgimiconfig	public release: product build.prop ro.lumen.ota.last_copy=@got@, must be xgimiconfig
-public	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.gate	1	public release: product build.prop ro.lumen.ota.gate=@got@, must be 1
-public	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.device	hb	public release: product build.prop ro.lumen.ota.device=@got@, must be hb
-public	prop-re	system/product/etc/build.prop	last	ro.lumen.ota.manifest_url	https://github\.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-(nogms|test)\.json	public release: ro.lumen.ota.manifest_url=@got@, not update-hb-nogms.json or update-hb-test.json on the tag z9x-hb
+public,ota	prop-is	system/product/etc/build.prop	last	ro.product.ab_ota_partitions	armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system	public release: product build.prop ro.product.ab_ota_partitions=@got@, must be armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system
+public,ota	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.last_copy	xgimiconfig	public release: product build.prop ro.lumen.ota.last_copy=@got@, must be xgimiconfig
+public,ota	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.gate	1	public release: product build.prop ro.lumen.ota.gate=@got@, must be 1
+public,ota	prop-is	system/product/etc/build.prop	last	ro.lumen.ota.device	hb	public release: product build.prop ro.lumen.ota.device=@got@, must be hb
+public,ota	prop-re	system/product/etc/build.prop	last	ro.lumen.ota.manifest_url	https://github\.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-(nogms|test)\.json	public release: ro.lumen.ota.manifest_url=@got@, not update-hb-nogms.json or update-hb-test.json on the tag z9x-hb
 public	version-code	system/product/etc/build.prop	{ver}
-public	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	public release: otacerts.zip holds @got@, must be ota.x509.pem and ota_next.x509.pem
+public,ota	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	public release: otacerts.zip holds @got@, must be ota.x509.pem and ota_next.x509.pem
+# a Lumen OS Live only image (no flag ota, no flag install): no updater, no OTA gate, no install for good
+public,!ota	absent	Lumen OS Live only image: @0@ is in the image	system/app/LumenUpdater	system/bin/bootctl	system/etc/lumen/lumen_ota.sh	system/etc/lumen/ota_gate.conf	system/etc/init/lumen_ota.rc
+in,!install	absent	no install for good: @0@ is in the image	system/priv-app/LumenDsuInstall	system/etc/init/lumen_dsu_install.rc	system/etc/lumen/lumen_dsu_install.sh
+public,!ota	prop-none	system/product/etc/build.prop	last	Lumen OS Live only image: product build.prop has @0@	ro.lumen.ota.gate	ro.lumen.ota.manifest_url	ro.lumen.ota.device
+in,!install	prop-none	system/product/etc/build.prop	last	no install for good: product build.prop has @0@	ro.lumen.dsu_install
+# every image of a Lumen OS Live only model (liveonly), of every kind: no OTA certificates, no OTA client, no install
+# for good, no OTA or install property at all
+liveonly	absent	Lumen OS Live only image: @0@ is in the image	system/etc/security/otacerts.zip	system/app/LumenUpdater	system/bin/bootctl	system/etc/lumen/lumen_ota.sh	system/etc/lumen/ota_gate.conf	system/etc/init/lumen_ota.rc	system/priv-app/LumenDsuInstall	system/etc/init/lumen_dsu_install.rc	system/etc/lumen/lumen_dsu_install.sh
+liveonly	prop-prefix-none	system/product/etc/build.prop	last	ro.lumen.ota.	Lumen OS Live only image: product build.prop has @0@
+liveonly	prop-prefix-none	system/build.prop	last	ro.lumen.ota.	Lumen OS Live only image: system build.prop has @0@
+liveonly	prop-none	system/product/etc/build.prop	last	Lumen OS Live only image: product build.prop has @0@	ro.lumen.dsu_install

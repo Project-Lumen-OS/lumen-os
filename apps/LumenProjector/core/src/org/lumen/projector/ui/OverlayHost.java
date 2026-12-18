@@ -66,6 +66,8 @@ public final class OverlayHost implements KeyTools.Host {
     private int asideFlags;
     /** The tool window on screen (ToolWindow: the manual focus), null when none. */
     private ToolWindow tool;
+    /** Who follows what is in front of the picture ({@link #watchFront}). */
+    private final ArrayList<Runnable> fronts = new ArrayList<>();
     private final Runnable autoHide = () -> {
         Panel p = current;
         if (p != null) {
@@ -186,6 +188,7 @@ public final class OverlayHost implements KeyTools.Host {
             p.showSerial++;
             p.showing = true;
             current = p;
+            frontChanged();                           // the overlays of Core go before the panel is drawn
             wm.addView(root, lp);
             // a panel with the keys counts as in front before its window has the focus (no overlay takes them meanwhile)
             if ((lp.flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0) KeyHook.front(p, true);
@@ -226,6 +229,7 @@ public final class OverlayHost implements KeyTools.Host {
         if (current == p) {
             current = null;
             main.removeCallbacks(autoHide);
+            frontChanged();
         }
         final View root = p.root;
         final int serial = p.showSerial;
@@ -322,11 +326,14 @@ public final class OverlayHost implements KeyTools.Host {
         if (tool != null && tool != t) tool.close();
         try {
             lp.setTitle("Lumen" + t.getClass().getSimpleName());
-            wm.addView(root, lp);
             tool = t;
+            frontChanged();
+            wm.addView(root, lp);
             return true;
         } catch (Throwable e) {
             Log.e(TAG, "cannot show " + t.getClass().getSimpleName(), e);
+            tool = tool == t ? null : tool;           // the refused window is no tool on screen
+            frontChanged();
             return false;
         }
     }
@@ -337,7 +344,9 @@ public final class OverlayHost implements KeyTools.Host {
      * thread.
      */
     void removeTool(ToolWindow t, View root) {
+        boolean front = tool == t;
         if (tool == t) tool = null;
+        if (front) frontChanged();
         main.post(() -> {
             try {
                 if (root.getParent() != null || root.isAttachedToWindow()) wm.removeViewImmediate(root);
@@ -351,6 +360,31 @@ public final class OverlayHost implements KeyTools.Host {
 
     /** The tool window on screen, null when none. */
     public ToolWindow tool() { return tool; }
+
+    // ================================================================== what is in front (CoreOverlay)
+    /**
+     * A panel (also one aside for a tool screen) or a tool screen is in front of the picture: Core's overlays (the
+     * modules' cards, the picture HUD) are not drawn meanwhile, so no menu screenshot ever shows them. Main thread.
+     */
+    public boolean covered() {
+        return current != null || tool != null;
+    }
+
+    /** {@code r} runs on the main thread whenever {@link #covered} or a notice card may have changed. */
+    public void watchFront(Runnable r) {
+        fronts.add(r);
+    }
+
+    /** A panel, a tool screen or a notice card came or went (Notify calls it too). Main thread. */
+    void frontChanged() {
+        for (Runnable r : new ArrayList<>(fronts)) {
+            try {
+                r.run();
+            } catch (Throwable e) {
+                Log.w(TAG, "front: " + e);
+            }
+        }
+    }
 
     private void closeTool() {
         ToolWindow t = tool;

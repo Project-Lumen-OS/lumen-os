@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="cec_tools_name">Инструменты CEC</string>
+    <string name="cec_tools_note">Тестовый модуль. HDMI-CEC Inspector Avalones: разбор, сборка и отправка сообщений CEC с телефона или компьютера.</string>
+    <string name="cec_tools_web">Инструменты CEC по сети</string>
+    <string name="cec_tools_web_note">Выключено. Когда включено, откройте страницу на телефоне в той же сети: отсканируйте QR-код на экране инструментов CEC.</string>
+    <string name="cec_tools_on">HDMI-CEC включён.</string>
+    <string name="cec_tools_off">HDMI-CEC выключен: включите его в настройках HDMI, чтобы видеть устройства и отправлять сообщения.</string>
+    <string name="cec_tools_devices">Устройств на HDMI: %1$d</string>
+    <string name="cec_tools_no_core">В этой версии Lumen у модулей ещё нет доступа к CEC: страница только разбирает логи. Обновите систему.</string>
+    <string name="cec_tools_credits">HDMI-CEC Inspector, автор Avalones. Модуль Lumen OS: тестовая версия.</string>
+    <string name="web_off">Включите в меню «Инструменты CEC по сети», чтобы открыть страницу на телефоне.</string>
+</resources>

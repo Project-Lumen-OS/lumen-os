@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="lumen_hdmi_report_title">EDID ve CEC kayıtlarını analiz için gönder</string>
+    <string name="lumen_hdmi_report_intro">“Analiz için gönder”e basana kadar projektörden hiçbir şey çıkmaz. Aşağıda gönderilen her şey, gittiği haliyle yer alır.</string>
+    <string name="lumen_hdmi_report_model">Model: %1$s</string>
+    <string name="lumen_hdmi_report_lumen">Lumen OS sürümü: %1$s</string>
+    <string name="lumen_hdmi_report_stock">Projektör yazılımı: %1$s</string>
+    <string name="lumen_hdmi_report_unit">Cihaz: %1$s (seri numarasının tek yönlü özetinin 4 karakteri, numaranın kendisi asla)</string>
+    <string name="lumen_hdmi_report_unknown">bilinmiyor</string>
+    <string name="lumen_hdmi_report_edid">HDMI %1$d EDID’si (%2$s, %3$d bayt), yani bu girişin kaynağa bildirdiği:</string>
+    <string name="lumen_hdmi_report_no_edid">EDID: Bu Lumen sürümü modüllere girişlerin EDID’sini vermiyor.</string>
+    <string name="lumen_hdmi_report_skipped">Gönderilmez: tam EDID olmayan %1$d dosya.</string>
+    <string name="lumen_hdmi_report_devices">HDMI-CEC cihazları: %1$d</string>
+    <string name="lumen_hdmi_report_cec">Son 10 dakikanın CEC mesajları: %1$d</string>
+    <string name="lumen_hdmi_report_cec_untimed">Projektörün sakladığı CEC mesajları (bu Lumen sürümü zaman vermiyor): %1$d</string>
+    <string name="lumen_hdmi_report_no_cec">CEC kaydı: Bu projektör modüllere CEC geçmişini vermiyor.</string>
+    <string name="lumen_hdmi_report_note">Açıklamanız: %1$s</string>
+    <string name="lumen_hdmi_report_note_hint">Sorun ne? İsteğe bağlı, yazdığınız gibi gönderilir</string>
+    <string name="lumen_hdmi_report_never">Asla gönderilmez: seri numarası, ağ adresleri, hesaplar, diğer kayıtlar.</string>
+    <string name="lumen_hdmi_report_send">Analiz için gönder</string>
+    <string name="lumen_hdmi_report_sending">Analiz için gönderiliyor…</string>
+    <string name="lumen_hdmi_report_no_contact">Kullanılamaz: “Lumen sunucularıyla bağlantı yok” açık. Göndermek için ayarlardan kapatın.</string>
+    <string name="lumen_hdmi_report_nothing">Gönderilecek bir şey yok: Bu projektör modüllere ne EDID ne de CEC geçmişi veriyor.</string>
+    <string name="lumen_hdmi_report_sent">Gönderildi. Rapor kodu: %1$s</string>
+    <string name="lumen_hdmi_report_status">Telegram’da durum: QR kodunu tarayın. Bağlantıda gizli bir anahtar var, bu yüzden bu raporun durumunu yalnızca siz görürsünüz. Kimseyle paylaşmayın.</string>
+    <string name="lumen_hdmi_report_failed">Gönderilmedi (%1$s). Daha sonra tekrar deneyin.</string>
+    <string name="lumen_hdmi_report_gone">Bu önizleme çok eski. Yeniden açın.</string>
+</resources>

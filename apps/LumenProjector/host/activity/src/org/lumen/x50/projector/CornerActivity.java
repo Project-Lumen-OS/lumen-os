@@ -34,7 +34,7 @@ import org.lumen.ui.TvFocus;
  * vendor still accepts, the stock arrow probes Sequences.cornerCanMove); DPAD moves it
  * one step (Sequences.cornerMove: 16 read, move, 15 apply, 64 check), OK (released) goes to the next corner, BACK
  * closes (back into the menu when it was opened from there, EXTRA_FROM_MENU).
- * The step (org.lumen.menu.KeystoneStep, keystone-fine-1211): the stock one of the unit's feature.xml (6.0 / 3.375
+ * The step (org.lumen.menu.KeystoneStep): the stock one of the unit's feature.xml (6.0 / 3.375
  * unless the model sets user_manu_keystone_step_x / _y: the MIRA 4K y 3.0), or 1 whole output pixel on both axes while
  * pixel steps are on: hold OK switches them on and off (the held gear is the stock reset), the page shows which step
  * the arrows take. The page always opens in the stock step.

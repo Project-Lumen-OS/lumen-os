@@ -5,6 +5,7 @@
 %1$d min	apps/home:dur_min apps/core/lumen-common-strings:lumen_1_d_min apps/core/lumen-parental:lumen_lp_minutes	translations differ: ar ja zh-rCN zh-rTW
 %1$d min left	apps/home:left_min apps/LumenProjector/host/activity:sleep_left	translations differ: ar fr pl
 %1$s free of %2$s	apps/files:files_free_of support/apps/LumenInfo:v_mem	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:v_mem(1)
+%1$s kHz	apps/modules/soundinfo:si_khz support/apps/LumenInfo:v_sad_khz	in an app with English and Russian only: apps/modules/soundinfo support/apps/LumenInfo; not in all 17 locales: apps/modules/soundinfo:si_khz(1) support/apps/LumenInfo:v_sad_khz(1)
 %1$s left	apps/home:meta_left apps/LumenProjector/core:power_timer_left	translations differ: ar be de es fr it pl pt pt-rBR ru uk zh-rCN zh-rTW
 %1$s °C	apps/core/lumen-sensors:lumen_sensors_degrees apps/core/lumen-signal:lumen_signal_degrees	not in all 17 locales: apps/core/lumen-sensors:lumen_sensors_degrees(1) apps/core/lumen-signal:lumen_signal_degrees(1)
 AI picture	apps/core/lumen-common-strings:lumen_ai_picture apps/core/lumen-common-strings:lumen_ai_picture_2	translations differ: ar
@@ -168,6 +169,7 @@ Screen mirroring	apps/miracast:app_name apps/core/lumen-common-strings:lumen_scr
 Search	apps/files:files_search apps/home:hero_find apps/home:search apps/keyboard:label_search_key	not in all 17 locales: apps/keyboard:label_search_key(14); translations differ: be de kk pt pt-rBR ru uk
 Select	apps/files:files_select apps/core/lumen-menu:lumen_qe_select	translations differ: ar es fr it pl pt pt-rBR zh-rTW
 Send	apps/installer:btn_send apps/keyboard:label_send_key	in an app with English and Russian only: apps/installer; not in all 17 locales: apps/installer:btn_send(1) apps/keyboard:label_send_key(14)
+Send anonymous statistics	apps/core/lumen-common-strings:lumen_send_anonymous_statistics apps/installer:stats_toggle apps/live-installer:stats_title	in an app with English and Russian only: apps/core/lumen-common-strings apps/installer apps/live-installer; not in all 17 locales: apps/installer:stats_toggle(1) apps/live-installer:stats_title(1)
 Sensors	apps/core/lumen-common-strings:lumen_sensors apps/core/lumen-sensors:lumen_sensors_title	not in all 17 locales: apps/core/lumen-sensors:lumen_sensors_title(1)
 Showing the screen of %1$s	apps/miracast:notif_in_use apps/miracast:status_in_use	same translations
 Signal	apps/core/lumen-common-strings:lumen_signal apps/core/lumen-signal:lumen_signal_title	not in all 17 locales: apps/core/lumen-signal:lumen_signal_title(1)
@@ -193,7 +195,7 @@ Turn off	apps/LumenProjector/core:p6_batt_turn_off apps/core/lumen-common-string
 Turn on	apps/LumenProjector/core:p6_eco_turn_on apps/core/lumen-common-strings:lumen_turn_on apps/core/lumen-common-strings:lumen_turn_on_2	translations differ: ar pt pt-rBR
 Type a name	apps/home:folder_own_name apps/LumenProjector/host/activity:lm_name_empty	pt and pt-rBR differ; translations differ: be de es fr ja kk ko pt pt-rBR ru tr uk zh-rCN zh-rTW
 USB drive	apps/home:bk_usb apps/home:usb_drive	translations differ: ar de it ja kk pl
-Video	apps/files:kind_video apps/home:folder_video support/apps/LumenInfo:sec_video	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:sec_video(1); translations differ: pl
+Video	apps/core/lumen-signal:lumen_signal_r_video apps/files:kind_video apps/home:folder_video support/apps/LumenInfo:sec_video	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: apps/core/lumen-signal:lumen_signal_r_video(1) support/apps/LumenInfo:sec_video(1); translations differ: pl
 What happens	apps/installer:about_what_title apps/live-installer:about_what_title	in an app with English and Russian only: apps/installer apps/live-installer; not in all 17 locales: apps/installer:about_what_title(1) apps/live-installer:about_what_title(1)
 Wi-Fi	apps/core/lumen-about:lumen_about_wifi apps/core/lumen-menu:lumen_m_hotspot_wifi	in an app with English and Russian only: apps/core/lumen-about; translations differ: zh-rCN
 Yellow	apps/LumenProjector/core:p6_amb_c_yellow apps/core/lumen-common-strings:lumen_yellow	translations differ: ja zh-rCN zh-rTW
@@ -210,5 +212,5 @@ not connected	support/apps/LumenInfo:v_not_connected apps/tvinput:state_disconne
 off	support/apps/LumenInfo:off apps/core/lumen-signal:lumen_signal_off	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:off(1) apps/core/lumen-signal:lumen_signal_off(1)
 on	support/apps/LumenInfo:on apps/core/lumen-cec:lumen_cec_state_on apps/core/lumen-signal:lumen_signal_on	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:on(1) apps/core/lumen-signal:lumen_signal_on(1)
 standby	apps/core/lumen-cec:lumen_cec_state_standby apps/tvinput:state_standby	translations differ: ar be fr it kk ru tr uk
-unknown	support/apps/LumenInfo:unknown apps/installer:about_unknown apps/live-installer:about_unknown	in an app with English and Russian only: support/apps/LumenInfo apps/installer apps/live-installer; not in all 17 locales: support/apps/LumenInfo:unknown(1) apps/installer:about_unknown(1) apps/live-installer:about_unknown(1)
+unknown	apps/core/lumen-signal:lumen_signal_unknown support/apps/LumenInfo:unknown apps/installer:about_unknown apps/live-installer:about_unknown	in an app with English and Russian only: support/apps/LumenInfo apps/installer apps/live-installer; not in all 17 locales: apps/core/lumen-signal:lumen_signal_unknown(1) support/apps/LumenInfo:unknown(1) apps/installer:about_unknown(1) apps/live-installer:about_unknown(1)
 yes	support/apps/LumenInfo:yes apps/core/lumen-signal:lumen_signal_yes	in an app with English and Russian only: support/apps/LumenInfo; not in all 17 locales: support/apps/LumenInfo:yes(1) apps/core/lumen-signal:lumen_signal_yes(1)

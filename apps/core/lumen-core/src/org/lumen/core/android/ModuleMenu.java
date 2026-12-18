@@ -32,6 +32,7 @@ import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
+import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
@@ -173,8 +174,9 @@ final class ModuleMenu {
         MAIN.post(() -> {
             MenuController built = LumenCore.builtMenu();
             for (ModuleMenuPlan.Entry e : r.added) {
-                for (Map.Entry<String, List<ModuleRows.Row>> s : ModuleMenuPlan.bySection(e).entrySet()) {
-                    MenuController.addExtension(s.getKey(), new Rows(e, s.getValue()), built);
+                // each group of rows beside the stock rows it names (ModuleRows places), else at its section's end
+                for (Map.Entry<ModuleMenuPlan.Place, List<ModuleRows.Row>> s : ModuleMenuPlan.byPlace(e).entrySet()) {
+                    MenuController.addExtension(s.getKey().section, s.getKey().beside, new Rows(e, s.getValue()), built);
                 }
                 Log.i(TAG, "module rows of " + e.build);
             }
@@ -192,7 +194,7 @@ final class ModuleMenu {
             for (ModuleMenuPlan.Entry e : sPlan.entries()) {
                 for (ModuleRows.Row r : e.rows.rows()) {
                     boolean quick = r.pinnable(ModuleRows.Pin.QUICK), keys = r.pinnable(ModuleRows.Pin.KEYS);
-                    if (quick || keys) out.add(new AddOnRows.Item(r.key(e.pkg), kind(r), r.section, quick, keys));
+                    if (quick || keys) out.add(new AddOnRows.Item(r.key(e.pkg), kind(r), r.section, quick, keys, r.beside()));
                 }
             }
             return out;
@@ -277,6 +279,9 @@ final class ModuleMenu {
                 if (title == null) return;                         // gone before the menu was built
                 View v = row(page, title, r);
                 if (v == null) continue;
+                // its name outside the menu, as a stock row's: the anchor rule and the professional page's remote keys
+                // (lumen-menu Beside, ProKeys) know a module's row by it, a favourite key keeps do:mod:PACKAGE/ID
+                if (v instanceof Row) ((Row) v).setKey(r.key(module.pkg));
                 views.add(v);
                 BUILT.put(r.key(module.pkg), v);
                 CharSequence summary = r.summary() == null ? null : text(app, module.pkg, r.summary());

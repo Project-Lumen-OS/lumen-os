@@ -10,7 +10,7 @@ import org.lumen.projector.hal.PutMode;
 
 /** Projection mode (Auto, table, ceiling) and rear projection. */
 final class HbProjectionRows extends HbRows {
-    HbProjectionRows(HbMenuFeatures menu) { super(menu); }
+    HbProjectionRows(AidlMenuFeatures menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {

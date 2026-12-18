@@ -18,7 +18,7 @@
 # come only from lib/devices.conf. A Z9X install refuses an image named for another projector and a download
 # meant for another projector, and points a known other projector to its own way of installing.
 # Part 3, device separation: Z9X runs replayed with an unfinished XGIMI Play 6 install saved on the computer (the
-# owner's case, both projectors) must match the same golden files byte for byte.
+# the maintainer's case, both projectors) must match the same golden files byte for byte.
 # Part 4, the installer's own Platform-Tools: every case of parts 1 and 3 runs with a checked
 # tools/platform-tools (the fakes, with the marker a download leaves) and decoy adb/fastboot first on PATH that
 # must never run; every adb call must reach the installer's own server port 5038, also when the environment

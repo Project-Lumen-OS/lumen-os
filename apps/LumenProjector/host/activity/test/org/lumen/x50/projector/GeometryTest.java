@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Host checks of rs30-parity-projection: the stock window session of the corner and rotation pages (GeometrySession),
  * the stock game check, the picture rotation dial (ScreenRotation), the lens memory list (LensMemory) and the two new
- * ArgSpec words (a float range, a string), with recording fakes held to the allow list ranges; ux2-1213's lens memory
+ * ArgSpec words (a float range, a string), with recording fakes held to the allow list ranges; an earlier change's lens memory
  * restore without autofocus and fine lens shift steps (LensRecall). Argument: the app folder as run.sh lays it.
  */
 public final class GeometryTest {
@@ -340,20 +340,20 @@ public final class GeometryTest {
         ok("game: option 0 with the game picture is allowed", !GeometrySession.gameFast(g));
         g.option = 4;
         ok("game: option 4 is not top speed", !GeometrySession.gameFast(g));
-        ok("X50Features: the five refused entries", X50Features.GAME_FAST_REFUSED.size() == 5
-                && X50Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.KEYSTONE_AK_NOW)
-                && X50Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.KEYSTONE_MANUAL)
-                && X50Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.ZOOM)
-                && X50Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.ZOOM_MOVE)
-                && X50Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION));
+        ok("Mt9681Features: the five refused entries", Mt9681Features.GAME_FAST_REFUSED.size() == 5
+                && Mt9681Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.KEYSTONE_AK_NOW)
+                && Mt9681Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.KEYSTONE_MANUAL)
+                && Mt9681Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.ZOOM)
+                && Mt9681Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.ZOOM_MOVE)
+                && Mt9681Features.GAME_FAST_REFUSED.contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION));
         // the stock toast per entry (common.json gameModeFast: autoKeystone, manualKeystone, pictureZoom and
         // zoomDisplacement, screenRotation), none for an entry that is not refused
-        ok("toast: auto keystone", "game_fast_ak".equals(X50Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_AK_NOW)));
-        ok("toast: manual keystone", "game_fast_keystone".equals(X50Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_MANUAL)));
-        ok("toast: zoom", "game_fast_zoom".equals(X50Features.gameFastText(org.lumen.menu.FeatureId.ZOOM)));
-        ok("toast: shift", "game_fast_zoom".equals(X50Features.gameFastText(org.lumen.menu.FeatureId.ZOOM_MOVE)));
-        ok("toast: rotation", "game_fast_rotation".equals(X50Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)));
-        ok("toast: none for the keystone reset", X50Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_RESTORE) == null);
+        ok("toast: auto keystone", "game_fast_ak".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_AK_NOW)));
+        ok("toast: manual keystone", "game_fast_keystone".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_MANUAL)));
+        ok("toast: zoom", "game_fast_zoom".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.ZOOM)));
+        ok("toast: shift", "game_fast_zoom".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.ZOOM_MOVE)));
+        ok("toast: rotation", "game_fast_rotation".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)));
+        ok("toast: none for the keystone reset", Mt9681Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_RESTORE) == null);
     }
 
     // ------------------------------------------------------------------ RotateWind
@@ -519,7 +519,7 @@ public final class GeometryTest {
     }
 
     /**
-     * netapi-lens-1211: the move to a stored position by id (the network API without the page) is the 107 of OK on its
+     * the move to a stored position by id (the network API without the page) is the 107 of OK on its
      * row and nothing else, and one move runs at a time, the page's and the API's, whatever object sends them.
      */
     static void recall() throws Exception {
@@ -593,7 +593,7 @@ public final class GeometryTest {
         ok("ArgSpec float range: outside", !ArgSpec.matches(rot, words(5, 0.25f)) && !ArgSpec.matches(rot, words(5, 90.5f))
                 && !ArgSpec.matches(rot, words(5, -1f)) && !ArgSpec.matches(rot, words(5, 0f)) && !ArgSpec.matches(rot, words(7, 1f))
                 && !ArgSpec.matches(rot, words(5, Float.NaN)) && !ArgSpec.matches(rot, words(5)));
-        // ux2-1213: a lower bound below zero is compared by value (the lens memory restore's hall aims), not by bits
+        // a lower bound below zero is compared by value (the lens memory restore's hall aims), not by bits
         ok("ArgSpec float range: reversed, -0.0 as the lower end or empty ends are malformed; below zero by value",
                 ArgSpec.error("f:-1..2") == null && ArgSpec.matches("f:-1..2", words(-0.5f)) && !ArgSpec.matches("f:-1..2", words(-1.5f))
                 && ArgSpec.error("f:2..1") != null && ArgSpec.error("f:-0.0..1") != null && ArgSpec.error("f:..1") != null
@@ -641,10 +641,10 @@ public final class GeometryTest {
         return new int[] {(int) b, (int) (b >>> 32)};
     }
 
-    // ------------------------------------------------------------------ ux2-1213: lens memory restore, fine shift steps
+    // ------------------------------------------------------------------ lens memory restore, fine shift steps
 
     /**
-     * ux2-1213 (AVS TITAN owners: the lens memory recall focuses even when only the shift changed; DeusJon and Slava:
+     * an earlier change (AVS TITAN owners: the lens memory recall focuses even when only the shift changed; DeusJon and a tester:
      * finer lens shift). The lens memory's own restore without autofocus (LensSnapshot over ProjectorTest's fake
      * vendor, the per-position option of LensMemory, its store) and the shift page's fine presses (LensHold.nudge /
      * settle): every call in order, held to the vendor HAL's argument ranges, the stock recall (107) untouched while the
@@ -669,6 +669,7 @@ public final class GeometryTest {
             snapshot();
             option();
             restore();
+            walks();
             fine();
             wiring(app);
         }
@@ -792,8 +793,11 @@ public final class GeometryTest {
             v.log.clear();
             eq("recall: with the option the own restore", LensMemory.Recall.DONE, m.recall(3));
             ok("recall: ... no 107, so no vendor autofocus", v.log.isEmpty() && !f.log.contains("autoFocus(47)"));
+            // the vendor moves one zoom step per call, so the zoom walks 2 -> 6 a step a call, each read back
             List<String> want = new ArrayList<>(Arrays.asList("zoomStart(0)", "getCurrentZoomStep2()", "GetCurrentZoomLimitStep()",
-                    "setOpticalZoomStep(6)", "setDigitalZoomStep(1)", "getCurrentZoomStep2()", "zoomFinish(0)",
+                    "getCurrentZoomStep2()", "setOpticalZoomStep(3)", "getCurrentZoomStep2()", "setOpticalZoomStep(4)",
+                    "getCurrentZoomStep2()", "setOpticalZoomStep(5)", "getCurrentZoomStep2()", "setOpticalZoomStep(6)",
+                    "getCurrentZoomStep2()", "getCurrentZoomStep2()", "setDigitalZoomStep(1)", "getCurrentZoomStep2()", "zoomFinish(0)",
                     "getTiltShiftCurPositionInfo()", "setTiltShiftMove(9,-300.0)", "setTiltShiftMove(10,1200.0)",
                     "getTiltShiftCurPositionInfo()", "getTiltShiftCurPositionInfo()", "getTiltShiftCurPositionInfo()",
                     "GetIrisLevel()", "SetIrisLevel(40)", "getDlpLumensLevel()", "setDlpLumensLevel(5)",
@@ -805,7 +809,7 @@ public final class GeometryTest {
             f.log.clear();
             eq("recall: again where it stands: done", LensMemory.Recall.DONE, m.recall(3));
             eq("recall: ... only the reads, no move", Arrays.asList("zoomStart(0)", "getCurrentZoomStep2()", "GetCurrentZoomLimitStep()",
-                    "getCurrentZoomStep2()", "zoomFinish(0)", "getTiltShiftCurPositionInfo()", "GetIrisLevel()", "getDlpLumensLevel()",
+                    "getCurrentZoomStep2()", "getCurrentZoomStep2()", "zoomFinish(0)", "getTiltShiftCurPositionInfo()", "GetIrisLevel()", "getDlpLumensLevel()",
                     "getCorrectKeystoneFullPiont(0)"), f.log);
             // an aim the vendor refuses: REFUSED at once, the rest still restored, no wait
             f.hallH = 0;
@@ -850,6 +854,72 @@ public final class GeometryTest {
             v.log.clear();
             eq("recall: a copy Lumen cannot read: the stock 107", LensMemory.Recall.DONE, m.recall(3));
             ok("recall: ... the one 107", v.log.equals(List.of("107(3)")));
+        }
+
+        // ------------------------------------------------------------------ the zoom walks a step a call
+
+        /** A position restored straight (no LensMemory around it): zoom, halls, nothing else. */
+        static boolean back(ProjectorTest.Fake f, Clock clock, int opt, int dig, int lim, int hallH, int hallV) throws Exception {
+            f.log.clear();
+            return new LensSnapshot(opt, dig, lim, hallH, hallV, LensSnapshot.NONE, LensSnapshot.NONE, null)
+                    .restore(LensMemory.lens(f), clock);
+        }
+
+        static int count(List<String> log, String call) {
+            int n = 0;
+            for (String c : log) if (c.equals(call)) n++;
+            return n;
+        }
+
+        /**
+         * a user report (TITAN Noir Pro beta25): the recall sent one setOpticalZoomStep(49) from 64, the vendor moved one step
+         * and the page waited 30 s. Over the fake vendor that moves one step per call (as libxgimi does): every zoom axis
+         * walks to its stored step along the stock dial, a refused step stops its walk at once, a step that never shows
+         * ends after STEP_WAIT_MS, and a zoom the shifted lens refused walks again after the shift.
+         */
+        static void walks() throws Exception {
+            ProjectorTest.Fake f = new ProjectorTest.Fake();
+            Clock clock = new Clock();
+            f.opt = 10;
+            f.dig = 3;
+            ok("walk: the whole way down in one recall (optical 10 -> 0, the limit zone -2)", back(f, clock, 0, 0, -2, 0, 0)
+                    && f.opt == 0 && f.dig == 0 && f.lim == -2);
+            ok("walk: ... the digital steps first (they sit at the optical maximum), one a call",
+                    f.log.indexOf("setDigitalZoomStep(2)") >= 0 && f.log.indexOf("setDigitalZoomStep(0)") < f.log.indexOf("setOpticalZoomStep(9)")
+                    && count(f.log, "setDigitalZoomStep(1)") == 1);
+            ok("walk: ... then every optical step once, then the limit zone a step a call",
+                    count(f.log, "setOpticalZoomStep(5)") == 1 && count(f.log, "setOpticalZoomStep(0)") == 1
+                    && f.log.indexOf("setOpticalZoomStep(0)") < f.log.indexOf("SetOpticalZoomLimitStep(-1)")
+                    && f.log.indexOf("SetOpticalZoomLimitStep(-1)") < f.log.indexOf("SetOpticalZoomLimitStep(-2)"));
+            ok("walk: ... no sleep: every step stood at its first read", clock.sleeps == 0);
+            ok("walk: the whole way up (out of the limit zone first, then optical, then digital)", back(f, clock, 10, 4, 0, 0, 0)
+                    && f.opt == 10 && f.dig == 4 && f.lim == 0 && count(f.log, "SetOpticalZoomLimitStep(0)") == 1
+                    && f.log.indexOf("SetOpticalZoomLimitStep(0)") < f.log.indexOf("setOpticalZoomStep(1)")
+                    && f.log.indexOf("setOpticalZoomStep(10)") < f.log.indexOf("setDigitalZoomStep(1)"));
+            // the vendor refuses a step below 3 while the lens is shifted: the zoom stops there, the shift goes, the zoom again
+            f.dig = 0;
+            f.opt = 5;
+            f.hallH = 900;
+            f.shiftLimitStep = 3;
+            ok("walk: a zoom the shifted lens refused walks again after the shift", back(f, clock, 1, 0, 0, 0, 0) && f.opt == 1
+                    && f.hallH == 0);
+            ok("walk: ... the refused step sent once, no wait for it, then 2 and 1 after the aim", count(f.log, "setOpticalZoomStep(2)") == 2
+                    && f.log.lastIndexOf("setOpticalZoomStep(2)") > f.log.indexOf("setTiltShiftMove(9,0.0)")
+                    && f.log.indexOf("setOpticalZoomStep(1)") > f.log.indexOf("setTiltShiftMove(9,0.0)"));
+            f.shiftLimitStep = 0;
+            // a motor that answers and stays: each zoom pass gives up after STEP_WAIT_MS, one call of that step each
+            f.zoomStuck = true;
+            clock.t = 0;
+            clock.sleeps = 0;
+            ok("walk: a zoom step that never shows is a failed recall", !back(f, clock, 4, 0, 0, 0, 0) && f.opt == 1);
+            ok("walk: ... one 95 per pass, given up after STEP_WAIT_MS each", count(f.log, "setOpticalZoomStep(2)") == 2
+                    && clock.t >= 2 * LensSnapshot.STEP_WAIT_MS && clock.t < 2 * (LensSnapshot.STEP_WAIT_MS + 2 * LensSnapshot.POLL_MS));
+            f.zoomStuck = false;
+            // a step the vendor refuses outright (past its range): REFUSED at once, the rest still restored
+            clock.t = 0;
+            ok("walk: a refused step is no wait", !back(f, clock, 12, 0, 0, 0, 0) && f.opt == 10 && clock.t == 0
+                    && count(f.log, "setOpticalZoomStep(11)") == 2);
+            ok("walk: never more than MAX_STEPS calls", LensSnapshot.MAX_STEPS >= 2 * Zoom.MAX_OPTICAL);
         }
 
         // ------------------------------------------------------------------ the shift page's fine presses

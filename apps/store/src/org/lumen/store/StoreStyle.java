@@ -12,8 +12,8 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The measures of the Store's showcase (owner pick 2026-12-13, option A "Витрина",
- * ~/lumen-build-tmp/store-design-1213/A_*.png): design px of the 1920x1080 interface, everything inside the 5 % safe
+ * The measures of the Store's showcase (pick 2026-12-13, option A "Витрина",
+ * the working notes): design px of the 1920x1080 interface, everything inside the 5 % safe
  * area. Type, spacing, radii, strokes and elevation are theme roles ({@link Theme}); colours come from the palette;
  * what is left here is the screen's own geometry (positions and box sizes).
  */

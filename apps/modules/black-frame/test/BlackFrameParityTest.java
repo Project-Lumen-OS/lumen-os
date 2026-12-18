@@ -92,7 +92,9 @@ public final class BlackFrameParityTest {
     }
 
     public static void main(String[] a) throws Exception {
-        BlackFrame.Tuning t = BlackFrame.Tuning.DEFAULT;
+        // the parity of the move into the module: the hard switch the projector app had (the fade, which only the
+        // module has, is checked on Core below)
+        BlackFrame.Tuning t = BlackFrame.Tuning.parse(List.of("fade_out_ms 0", "fade_in_ms 0"), null);
         List<Integer> scene = scene(t);
 
         // before: the projector app's wiring, the family light called directly
@@ -195,8 +197,78 @@ public final class BlackFrameParityTest {
         int m = hal.calls.size();
         ok("the user's own Turn off screen: Core switches nothing", link.call("light.off").get(CoreProtocol.KEY_USER_OFF)
                 .equals(true) && hal.calls.size() == m);
+        fadeOnCore();
         System.out.println("black frame module parity: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
+    }
+
+    /**
+     * The fade (2026-12-15) as the module runs it on Lumen Core: the user's light read through Core, the dims
+     * under Core's pace and floor, the off at the fade's end, the light on at the first picture and the user's own
+     * light given back by Core's "back". Another module holding a dim (Dynamic laser): the hard switch. A pause of the
+     * family (HDR, 3D, game, the stock DBLE): the hard switch.
+     */
+    static void fadeOnCore() {
+        for (String c : new String[] {"free", "busy", "paused"}) {
+            Hal hal = new Hal();
+            Clock clock = new Clock();
+            boolean paused = c.equals("paused");
+            LightGovernor.Hal family = new LightGovernor.Hal() {
+                @Override public int user() { return hal.user(); }
+
+                @Override public void dim(int p) { hal.dim(p); }
+
+                @Override public void back() { hal.back(); }
+
+                @Override public void off() { hal.off(); }
+
+                @Override public void on() { hal.on(); }
+
+                @Override public boolean userOff() { return false; }
+
+                @Override public boolean paused() { return paused; }
+            };
+            LightGovernor gov = new LightGovernor(family, new LightGovernor.Limits(0, 1000, 80, 40, 1500, 2000),
+                    new Marks(), clock::now, new CoreEvents());
+            int P = BlackFrame.PICTURE;
+            List<Integer> scene = List.of(P, 0, 0, 0, 0, 0, 0, 0, P, P, P, P);
+            int[] at = {0};
+            Map<String, CoreCalls.Capability> caps = new LinkedHashMap<>();
+            caps.put(CoreProtocol.CAP_LIGHT, gov);
+            caps.put(CoreProtocol.CAP_FRAMES, (verb, args, client) -> {
+                Map<String, Object> r = new HashMap<>();
+                if ("info".equals(verb) || "close".equals(verb)) return r;
+                if (!"lit".equals(verb)) return null;
+                gov.renew(client);
+                r.put(CoreProtocol.KEY_LIT, scene.get(Math.min(at[0]++, scene.size() - 1)));
+                r.put(CoreProtocol.KEY_USER_OFF, false);
+                return r;
+            });
+            CoreCalls core = new CoreCalls(() -> null, () -> "", () -> 0L, caps);
+            CoreCalls.Caller module = new CoreCalls.Caller(true, false, "uid:10090 blackframe", 10090,
+                    "org.lumen.module.blackframe");
+            ModuleLink link = new ModuleLink((op, args) -> core.call(module, op, args));
+            if (c.equals("busy")) {                         // Dynamic laser holds a dim
+                CoreCalls.Caller dl = new CoreCalls.Caller(true, false, "uid:10091 dynamiclight", 10091,
+                        "org.lumen.module.dynamiclight");
+                Map<String, Object> d = new HashMap<>();
+                d.put(CoreProtocol.KEY_PERMILLE, 700);
+                core.call(dl, "light.dim", d);
+                clock.now += 100;
+            }
+            hal.calls.clear();
+            BlackFrame.Tuning t = BlackFrame.Tuning.DEFAULT;
+            CoreBlackFrame.Frames frames = new CoreBlackFrame.Frames(link, t);
+            BlackFrameRun run = new BlackFrameRun(new BlackFrame(t), frames, new CoreBlackFrame.Light(link, frames),
+                    new CoreBlackFrame.Owed(), clock, line -> { });
+            while (at[0] < scene.size()) {
+                run.step();
+                clock.now += 100;                          // a frame per 100 ms: one fade step per frame
+            }
+            String want = c.equals("free") ? "[user, dim 500, dim 250, dim 125, off, on, dim 354, back]"
+                    : c.equals("busy") ? "[user, off, on]" : "[off, on]";
+            ok("fade on Core (" + c + "): " + hal.calls, hal.calls.toString().equals(want));
+        }
     }
 
     static int count(List<String> l, String s) {

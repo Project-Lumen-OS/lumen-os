@@ -12,7 +12,7 @@ if [ -f "$(dirname "$0")/../../../core.features" ]; then
   rc=0; LUMEN_GSI=$G sh "$A/test/$(basename "$(dirname "$0")")/run.sh" || rc=$?; rm -rf "$A"; exit $rc
 fi
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-# the gsi/ tree: LUMEN_GSI when set (the test runs from the assembled tree of the recipe, outside apps/), else the
+# the source tree: LUMEN_GSI when set (the test runs from the assembled tree of the recipe, outside apps/), else the
 # folder two levels up
 GSI=${LUMEN_GSI:-$(cd "$HERE/../.." && pwd)}
 T=$HERE/test/power
@@ -29,13 +29,13 @@ trap 'rm -rf "$OUT"' EXIT
   "$T/stubs/android/os/SystemProperties.java" "$T/stubs/android/os/SystemClock.java" \
   "$T/stubs/android/util/Log.java" "$T/StrGateTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.power.StrGateTest "$GSI/devices/g0130/image/hb_lumen_prop.txt"
-# str-gmpf-1127 (GitHub issue 5): the stock STR prepare of the gmpf families, the issue's replay and the wiring
+# an earlier change (GitHub issue 5): the stock STR prepare of the gmpf families, the issue's replay and the wiring
 SP=$HERE/src/org/lumen/projector/power/StrPrepare.java
 [ -f "$SP" ] || SP=$GSI/apps/LumenProjector/core/src/org/lumen/projector/power/StrPrepare.java
 mkdir -p "$OUT/sp"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sp" "$SP" "$T/StrPrepareTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/sp" org.lumen.projector.power.StrPrepareTest "$GSI"
-# sleeprule-1206: the stock sleep or power off of every family (power/SleepRule, getShutdownMode), each family's facts
+# the stock sleep or power off of every family (power/SleepRule, getShutdownMode), each family's facts
 # (Family.sleepRule) through the same boot, and the wiring of every host that asks it
 SR=$HERE/src/org/lumen/projector/power/SleepRule.java
 [ -f "$SR" ] || SR=$GSI/apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java

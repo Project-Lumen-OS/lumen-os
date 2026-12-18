@@ -11,7 +11,7 @@ import org.lumen.ui.ThemeFade;
 import org.lumen.ui.TvFocus;
 
 /**
- * Lumen Store's screen, option A "Витрина" (owner pick 2026-12-13): the showcase (ShowcaseView: tabs, the card grid,
+ * Lumen Store's screen, option A "Витрина" (pick 2026-12-13): the showcase (ShowcaseView: tabs, the card grid,
  * the passport of the focused card) and a module's page (DetailView: its buttons or its install steps, what it does,
  * its menu row, what is new). What each shows is Shelf, Actions and Steps over the Engine's offers; BACK on a page
  * returns to the showcase on the same card.
@@ -103,15 +103,21 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         }
     }
 
+    /** A button of a page (DetailView): INSTALL and UPDATE install the build that page shows, nothing else installs. */
     private void act(Actions.Action a, Shelf.Card card) {
         Access.Offer o = card.item.offer;
         switch (a) {
             case INSTALL: case UPDATE:
                 engine.install(o);
                 return;
-            case UPDATE_CORE:                                 // the module needs a newer Lumen Core: that comes first
-                engine.installCoreFor(o);
+            case UPDATE_CORE: {                               // the module needs a newer Lumen Core: the Core's own page,
+                Access.Offer core = engine.confirmPage(o);    // where the user confirms the Core update with its version,
+                if (core != null) {                           // notes and sha256 in front of him
+                    open = core.module.pkg;
+                    render();
+                }
                 return;
+            }
             case REMOVE:
                 engine.remove(o);
                 return;

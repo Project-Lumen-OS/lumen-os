@@ -67,6 +67,7 @@
     <string name="lumen_color_range">Цветовой диапазон</string>
     <string name="lumen_color_space">Цветовое пространство</string>
     <string name="lumen_color_temp_1">Температура 1</string>
+    <string name="lumen_color_temp_2">Температура 2</string>
     <string name="lumen_color_temperature">Цветовая температура</string>
     <string name="lumen_compatible_hdmi_1_4">Совместимый (HDMI 1.4)</string>
     <string name="lumen_connect">Подключить</string>

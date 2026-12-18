@@ -12,7 +12,7 @@ import android.util.Log;
  * XRMService does inside its GmTvManager listener on every family (AudioSystem.setParameters right in onTvEvent, the
  * delayed key 500 ms later). The keys have their own thread "lumen-hdmi-audio": one event after the other in the
  * vendor's order, never behind the model's HAL thread. A signal key needs no HAL call, a cable out reads
- * getCurrentInputSource there with the model's reader that works off its HAL thread. Report LR-5WQ7M9 (Z9X, PS5): the
+ * getCurrentInputSource there with the model's reader that works off its HAL thread. Report a user report (Z9X, PS5): the
  * mute of a lost signal waited behind 0.3 to 0.6 s HAL reads. A projector app installs it and hands it every
  * GmTvManager event. Without an install the events are dropped.
  */

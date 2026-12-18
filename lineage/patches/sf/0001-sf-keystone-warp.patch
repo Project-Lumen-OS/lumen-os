@@ -5,12 +5,12 @@ vendor.mstar.trapezoid.trigger.osd.offset; the vendor HWC then asks for a refres
 SurfaceFlinger warped the client target with them (GLESTrapezoidalRenderEngine). This patch adds the
 corner quad to DisplaySettings (so the client composition cache misses on a change), fills it for physical
 displays in CompositionEngine Display, and applies a 4-point perspective transform in SkiaRenderEngine.
-Quality as stock (2026-10-29, owner's tester saw stair-steps): the stock GLESTrapezoidalRenderEngine
+Quality as stock (2026-10-29, the maintainer's tester saw stair-steps): the stock GLESTrapezoidalRenderEngine
 sampled every layer with GL_LINEAR and drew into a 4x MSAA target; here every buffer layer is sampled
 linear while the keystone is on, rectangular layers get edge anti-aliasing, and the client target is
 rendered with 4x MSAA like stock (AutoBackendTexture, GL_EXT_multisampled_render_to_texture on the
 Mali-G52, falls back to no MSAA if the driver refuses).
-Research: docs/play6/research/keystone_stock.md. Applied by the base builds whose [base] patches name sf
+Research: the design notes. Applied by the base builds whose [base] patches name sf
 (build-logic/base/overlay.sh): the Play 6 and the RS30 base.
 
 diff -ruN a/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h b/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h

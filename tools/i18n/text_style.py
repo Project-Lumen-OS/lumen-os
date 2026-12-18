@@ -38,22 +38,18 @@ BRITISH = {
     "amongst": "among", "defence": "defense", "judgement": "judgment", "ageing": "aging", "artefact": "artifact",
     "calibre": "caliber", "travelled": "traveled", "modelled": "modeled", "humour": "humor", "honour": "honor",
 }
-# names and their own capitals: products, brands, trademarks, the keys of the remote, the menu's named modes
-NAMES = {
-    "Lumen", "OS", "Home", "Play", "Google", "Android", "TV", "Gemini", "Alice", "Yandex", "YouTube", "Apple", "iPhone",
-    "iPad", "Mac", "Windows", "Linux", "Miracast", "AirPlay", "DLNA", "Wi-Fi", "Bluetooth", "XGIMI", "Mate", "Dolby",
-    "Vision", "Atmos", "Audio", "DTS", "IMAX", "HDR10+", "ISF", "Filmmaker", "AMD", "FreeSync",
-    "Netflix", "Tencent", "Latin", "Personal", "Inter", "Onest", "Material", "Symbols", "Apache", "License", "SIL", "Open", "Font",
-    "GitHub", "Telegram", "Spark", "Sparks", "Boost", "Turbo", "Office", "Performance", "Flat", "Ultra", "Hz",
-    "Back", "OK", "Home", "Menu", "Accounts", "Paste", "Continue", "Install", "Download", "Downloads",
-    "Keystone", "Auto", "Full", "Limited", "Gbit", "MaxCLL", "MaxFALL", "PJLink", "DLP-Link", "Signal", "Info",
-    "Customize", "Store", "Files", "Installer", "Keyboard", "Setup", "Lab", "Win", "K", "NAS", "RS-232",
-    "Max", "Pro", "Noir", "Titan", "TITAN", "Z9X", "X50", "RS30", "Play6", "HB", "ALLM", "VRR", "FRL", "LFE",
-    "Harman", "Kardon", "Bilibili", "Kinopoisk", "Lampa", "Wink", "Okko", "Ivi", "VK", "Rutube", "Prime", "Video",
-    "Disney", "Plus", "Kodi", "Plex", "Twitch", "Spotify", "MX", "VLC", "Projectivy", "Sony", "PlayStation", "Xbox",
-    "Nintendo", "Switch", "PS5", "PS4", "Chromecast", "Fire", "Stick", "Apple TV", "Roku", "Steam", "Deck",
-    "Unsplash", "Wikimedia", "AVS",   # AVS Forum: the forum of the ClipGuard credit (apps/modules/clipguard)
-}
+# names and their own capitals: products, brands, trademarks, the keys of the remote, the menu's named modes. A data
+# file of one name per line (tools/i18n/names.txt, merge=union): every branch that adds a name used to append it to the
+# same last line of a set here, and two such branches conflicted at landing (and main's ClipGuard)
+def _names(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "names.txt")):
+    with open(path, encoding="utf-8") as f:
+        return {w for w in (l.split("\t#", 1)[0].strip() for l in f) if w and not w.startswith("#")}
+
+
+NAMES = _names()
+# the vendor and model words stay here, not in the data file (a generic file may not name a vendor or a model:
+# tools/arch/layers.py L1; this file's KNOWN row holds them)
+NAMES |= {"XGIMI", "Titan", "TITAN", "Noir", "Z9X", "X50", "RS30", "Play6", "HB"}
 ABBREVIATIONS = {
     "3D", "2D", "4K", "8K", "HDMI", "HDR", "HDR10", "HLG", "SDR", "ARC", "EARC", "CEC", "USB", "LED", "DLP", "AI", "PQ",
     "MEMC", "RGB", "RGBW", "IR", "IP", "ID", "PIN", "QR", "OTA", "LAN", "WAN", "DNS", "SSID", "WPA", "WPA2", "WPA3",
@@ -72,10 +68,14 @@ ABBREVIATIONS |= {"HEVC", "AVC", "AOSP", "DRM", "TMDB", "PDIF", "DVI", "SIDEBAND
                   "SSL", "MIT", "BSD", "DMD"}
 # DBLE: dynamic black level enhancement, the maintainer's short name in the option Same contrast & DBLE everywhere (2026-11-30)
 ABBREVIATIONS |= {"DBLE"}
+# HUD: heads-up display, the row Picture HUD of Lumen Core's line over the picture (2026-12-15, a tester's word)
+ABBREVIATIONS |= {"HUD"}
+# IRE, APL: the video level units of the scope cards (lumen-scopes: waveform lines in IRE, the average picture level)
+ABBREVIATIONS |= {"IRE", "APL"}
 # texts that may keep their wording for now, each with the reason
 EXEMPT = {
     ("apps/overlays/lineage-platform/res/values/strings.xml", "lineageos_system_label"):
-        "an overlay the Z9X image pins as a prebuilt: it changes with the next Z9X pin (owner OK), not here",
+        "an overlay the Z9X image pins as a prebuilt: it changes with the next Z9X pin (approved), not here",
 }
 LABEL_WORDS = 7
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9+'’-]*")
@@ -149,17 +149,17 @@ SUBTITLES = {
     "lamp": "the keys to Boost (a hidden gesture is taught on the element itself)",
     "boost": "the stock Boost text of the model (boost.summary)",
     "signal.refresh": "the plain warning of a polling row that can cost frames (developer tools rule)",
-    "picture.keep_contrast": "the owner's own text of the option Same contrast and DBLE everywhere (2026-11-30: one value "
+    "picture.keep_contrast": "our own text of the option Same contrast and DBLE everywhere (2026-11-30: one value "
                              "everywhere, SDR and HDR, every picture mode and input)",
-    "picture.dble_off_3d": "the hint the owner asked for under the option Turn off DBLE in 3D (2026-11-30): which glasses it "
+    "picture.dble_off_3d": "the hint the requested for under the option Turn off DBLE in 3D (2026-11-30): which glasses it "
                            "is for",
-    "picture.iris_light": "the owner's hint of the option Allow lowering brightness at F5.5 and F7 (2026-11-30: lower "
+    "picture.iris_light": "the maintainer's hint of the option Allow lowering brightness at F5.5 and F7 (2026-11-30: lower "
                           "only, never above the stock light level)",
 }
 TIP_TEXTS = {
     "focus_guide_front": "how to hold the remote for the focus (a key hint)",
     "focus_guide_side": "how to hold the remote for the focus (a key hint)",
-    "black_frame": "the info panel of Full frame to black (beta) the owner asked for (2026-12-07: own option, info panel"
+    "black_frame": "the info panel of Full frame to black (beta) the requested for (2026-12-07: own option, info panel"
                    " with an illustration)",
     "dynamic_light": "the hint card of Dynamic laser (beta), the picture option next to Full frame to black with the same"
                      " kind of info panel (2026-12-07: software dynamic laser, presets)",

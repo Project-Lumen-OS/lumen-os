@@ -4,7 +4,7 @@
 11-point white balance, colour correction) writes through its own SlideCoalescer (SlideMain.of), on every step, with no
 direct change() per commit and no page re-read while a slide is in flight (4PDA report 2026-11-10: flicker on a fast
 slide). The quick menu's brightness / contrast / saturation / sharpness are the shared menu's sliders now: SliderRow
-commits once, 200 ms after the last step, with the final value only, and the HB adapter (panel/HbMenuFeatures) writes
+commits once, 200 ms after the last step, with the final value only, and the HB adapter (panel/AidlMenuFeatures) writes
 that one value, range checked, then reads back."""
 import glob, os, re, sys
 
@@ -58,7 +58,7 @@ def body(src, sig):
 
 
 pp = open(os.path.join(P, "ProPicture.java"), encoding="utf-8").read()
-qp = open(src_of("org/lumen/projector/panel/HbPictureRows.java"), encoding="utf-8").read()     # the picture section of HbMenuFeatures
+qp = open(src_of("org/lumen/projector/panel/HbPictureRows.java"), encoding="utf-8").read()     # the picture section of AidlMenuFeatures
 sm = open(os.path.join(P, "SlideMain.java"), encoding="utf-8").read()
 
 # ---- ProPicture
@@ -83,7 +83,7 @@ ok("ProPicture.refresh forgets the written values on a read", "c.forget()" in rf
 sg = body(pp, "private boolean sliding()")
 ok("ProPicture.sliding asks every coalescer", "for (SlideCoalescer c : slides) if (c.busy()) return true;" in sg)
 
-# ---- quick menu sliders (HbMenuFeatures.setPq): one write per committed value, range checked, one item each
+# ---- quick menu sliders (AidlMenuFeatures.setPq): one write per committed value, range checked, one item each
 pq = body(qp, "void setPq(String item, String value, Consumer<Result> cb)")
 ok("quick menu pq: range 0..100 checked before a write", "if (v < PQ_MIN || v > PQ_MAX) { refuse(cb, null); return; }" in pq
    and pq.find("v > PQ_MAX") < pq.find("write("))

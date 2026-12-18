@@ -19,7 +19,7 @@ on early-boot
     # Play 6 only: both A2DP roles at once (headphones as A2DP source and a phone playing to the projector as A2DP
     # sink), as stock Android 11 ran them, is OFF since Lumen OS 1.0.6. Android 14 runs both only with its
     # src_sink_coexist switch, and then the legacy AVRCP controller (btif_rc) takes the AVRCP channel a speaker opens
-    # ("bta_av_rc_ctrl_cback: not cback legacy cback, and close the handle"): the owner's Yandex Station Street
+    # ("bta_av_rc_ctrl_cback: not cback legacy cback, and close the handle"): a test Yandex Station Street
     # (BlueZ) played its "disconnected" sound a second after every connect and stopped the sound, while Android still
     # showed it connected (2026-10-24, logcat). With the source role alone AVRCP stays up and absolute volume works.
     # The speaker mode switches the role itself (the triggers at the end of this file, speaker/BtRole). Opt in to

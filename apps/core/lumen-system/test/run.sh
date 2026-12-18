@@ -4,6 +4,7 @@
 #  1. SystemIntentTest: the ways of every SettingsPage in order, each chain ends on the settings root;
 #  2. SystemPages.open walks the chain: a missing or refusing way goes on, true only when a way started;
 #  3. ColourVisionTest: the stock colour vision tokens on Android's daltonizer settings (map-backed stub);
+#     AnimationSpeedTest: the General row Animation speed on Android's three animation scales (map-backed stub);
 #     ScreensaverDelayTest, ScreensaverShowTest: the screensaver's start after and Show rows (map-backed stubs);
 #     ScreensaverIdleTest: the idle time starts the screensaver on an app without an idle owner (MT9681);
 #  4. no Android settings action outside SystemIntent in the apps that use the module;
@@ -25,6 +26,14 @@ mkdir -p "$OUT/cv"
   "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
   "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/ColourVisionTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/cv" org.lumen.system.ColourVisionTest || bad=1
+# the General row Animation speed (AnimationSpeed): one choice over Android's three animation scales (map-backed stub)
+mkdir -p "$OUT/as"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/as" "$HERE/src/org/lumen/system/AnimationSpeed.java" \
+  "$HERE/test/stubs/android/content/Context.java" \
+  "$HERE/test/stubs/android/content/pm/PackageManager.java" "$HERE/test/stubs/android/content/pm/ServiceInfo.java" \
+  "$HERE/test/stubs/android/content/ComponentName.java" "$HERE/test/stubs/android/app/DreamManager.java" "$HERE/test/stubs/android/content/ContentResolver.java" \
+  "$HERE/test/stubs/android/provider/Settings.java" "$HERE/test/stubs/android/util/Log.java" "$HERE/test/AnimationSpeedTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/as" org.lumen.system.AnimationSpeedTest || bad=1
 mkdir -p "$OUT/sd"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sd" "$HERE/src/org/lumen/system/ScreensaverDelay.java" \
   "$HERE/test/stubs/android/content/Context.java" \

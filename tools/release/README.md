@@ -3,13 +3,13 @@
 A beta of any model is the same pipeline; what differs is data, read from the registry (`devices/README.md`) by
 `model.py`: the tag prefix, the asset names, trial or updates, the channel files, the key folder, the certificate and a
 sibling model's certificate that must refuse. No script here names a model, and no release gets a copied kit any more
-(the `~/lumen-build-tmp/<kit>` copies of x50beta*, rs30pub*, g0170 and the X50 / TITAN payload, manifest and kit
+(the per-release kit copies of x50beta*, rs30pub*, g0170 and the X50 / TITAN payload, manifest and kit
 scripts of beta-1201b are replaced by this folder; a kit folder now holds only that release's files and logs). No
 script here calls a path that is not in the tree: `tools/arch/dead_paths.sh` (a guard of every CI lane) fails on such a
 caller.
 
-The build host is the `host` of the model's build table (`devices/<code>/model.toml` or its family file: builder-ryzen,
-`xgimi-ryzen`, for every model but the Z9X since 2026-12-06; `IMAGE_HOST` overrides it for one run). builder-ryzen has
+The build host is the `host` of the model's build table (`devices/<code>/model.toml` or its family file: build-host,
+`build-host`, for every model but the Z9X since 2026-12-06; `IMAGE_HOST` overrides it for one run). build-host has
 no sudo: the compose runs rootless there (tools/build/README.md "Rootless"), with the sudo path's bytes on the same
 host. Across hosts an erofs image can still differ in the numbers of its shared xattrs (mkfs.erofs 1.7.1 numbers them
 in the order the host's file system lists a folder; owners, modes, labels and contents are the same), so a byte
@@ -22,15 +22,17 @@ compare of two builds runs both on one host.
 | tables | Mac | `python3 tools/release/models_table.py` after every release or catalog change: the supported projectors tables of the README sources, the install overview and the Installer README, from the live catalog and release list (`--check` only reports) |
 | apps + platform set | Mac | `./gradlew apks -Pmodel=CODE -Plumen.keys=release -Plumen.apksOut=build/CODE/stage` (+ the base's signing: `tools/devices/sign_device.py CODE base-import <base export>` then `all` for the models whose non-platform APKs keep the base build's keys; the Z9X, every APK on its release keys: `tools/sign/apex_sign.py run <base export tar> <apex dir>`, `tools/sign/sign_tar.py <tar> <signed tar> --apex-dir <apex dir>`, then `sign_tar.py --base-signed build/g0082/stage --base-dir <base export> <signed tar>`) |
 | stage + compose | Mac, build host | `python3 tools/build/build.py files CODENAME` lists every staged input (family files included); `build.py compose VERSION --stage-only`, then `--image-only` on the build host |
-| digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `sign_payload.py --check-only` recomputes `payload.hash` / `metadata.hash` without a key; the Mac signs them with `sign.sh CODENAME VERSION DIR --digests` |
+| digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `sign_payload.py --check-only` recomputes `payload.hash` / `metadata.hash` without a key; the Mac signs them with `sign.sh CODENAME VERSION DIR --digests`. The device's scanner (`build-logic/image/check_public.py`, run first) reads the bound lists of the build host's `~/lumen-stock` (or `$LUMEN_STOCK`): the base list of the recipe's base pin (`--make-base`) and a stock list of every source of the family's `image/stock.tsv` (`--make-stock`); without them every RS and X50 image is refused, so make them once per host (seconds; commands in the scanner's header) |
 | finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel unsigned (`make_manifest.py --unsigned`) |
 | kit | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json`: hard links, SHA256SUMS, notes, one file per channel of `CHANNEL_LIST` (an installer file in the shape of the live one) |
 | delta | build host, Mac | `python3 tools/release/delta.py` (below): the update from the build the channel names now, beside the full package |
 | sign | Mac | `./gradlew signRelease -Pmodel=CODE -Pversion=V -Pkit=KIT` (`tools/release/sign.sh`; `./gradlew release` = sign + verify + a GitHub draft): SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the Mac |
 | verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, payload |
-| publish | build host | `gh auth token \| ssh xgimi-ryzen 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh CODENAME VERSION KIT'`: pre-release (make_latest=false), upload, download back + verify, the beta channel files (never the stable one), Latest unchanged; `--dry-run` first (no token) |
-| stable | Mac | only after the owner's word for this model and build: `tools/kt/kt promote plan CODENAME TAG`, then `tools/kt/kt promote run CODENAME TAG --owner-ok "<his words>"` (below, "Stable") |
+| source | build host | BEFORE the images are built: the export of the image's source commit to the public repository gives commit P (`docs/repo/README.md` "Source commit"); every build of the wave runs with `LUMEN_SOURCE_COMMIT=P` (props.py writes `ro.lumen.source_commit=P` next to `ro.lumen.build_id`, the build's BUILD_INFO.txt gets `source_commit=P`); `bash tools/release/source_gate.sh KIT` (publish.sh runs it first): P on the public main, nothing held back, the public BUILD_INFO.txt (test `tools/devices/test/source_commit_test.sh`) |
+| publish | build host | `gh auth token \| ssh build-host 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh CODENAME VERSION KIT'`: the source gate, pre-release on the source commit P (make_latest=false), upload with BUILD_INFO.txt, download back + verify, the beta channel files (never the stable one), Latest unchanged; `--dry-run` first (no token) |
+| stable | Mac | only after the chosen wording for this model and build: `tools/kt/kt promote plan CODENAME TAG`, then `tools/kt/kt promote run CODENAME TAG --approved "<his words>"` (below, "Stable") |
 | channel guard | any | `python3 tools/release/channel_guard.py NEW.json... --live-dir DIR` or `--live-base URL`: a channel file never goes below its live version_code (publish.sh runs it in the preflight and right before the channel upload; test `test/channel_guard_test.py`) |
+| store gate | build host | `python3 tools/release/store_gate.py CODENAME` (publish.sh runs it in its preflight): a bare image goes out only while Lumen Store serves every app of `devices/_image/bare_apps.tsv` for the model, in `store/v3` as a preinstalled app where v3 names the model (the units that carry it in /system take a Store copy first) and in `store/v4` as an app the Store installs, each at least its `min_version_code`, both catalogs signed by the module key; prepare and deploy those entries before the release |
 | catalog | Mac + build host | `tools/devices/installer_catalog.py` with `--out-dir --live` from a tree that holds every live row's data, signed on the Mac, verified on the build host |
 | prune | Mac | after a wave: `python3 tools/release/prune.py --refs <public repo> <site>/content --exclude '*/test/*' '*/releases.json' '*/catalog-v2.json' '*/restore.json'` prints what the retention rule keeps and deletes (a dry run); archive the DELETE set (every file + the release JSON, INDEX.tsv with size and sha256), then `prune.py apply --archive INDEX.tsv` with the same arguments, then `prune.py check` (test `test/prune_test.py`) |
 
@@ -58,14 +60,14 @@ model byte for byte.
 
 Proof of this kit against what the copied kits published (2026-11-21): `test/sign_proof.sh` (Mac) re-signs the live
 SHA256SUMS and channel manifests of X50 Ultra beta12, Ultra Max beta12, TITAN Noir beta4, Noir Pro beta5, Noir Max
-beta5 and RS30 Ultra beta1 byte for byte (10 of 10 signatures), and `publish.sh --dry-run` on xgimi-llm downloaded
+beta5 and RS30 Ultra beta1 byte for byte (10 of 10 signatures), and `publish.sh --dry-run` on build-host downloaded
 back and verified the live TITAN Noir Max beta5, RS30 Ultra beta1 and X50 Ultra beta12 (sums, signatures with the
 sibling refusing, trial.sh, both channel manifests; the payload signature check runs where `delta_generator` is on
 PATH, llm has none).
 
 ## Stable
 
-Every model has its own stable channel beside its beta (owner 2026-12-10: no model is the only one with a stable,
+Every model has its own stable channel beside its beta (2026-12-10: no model is the only one with a stable,
 and moving a build from beta to stable is his call, for any model). A model with updates: its updater's stable file
 on its channel tag (`model.py` STABLE_CHANNEL / STABLE_FILES, from the catalog's `stable_manifest`; Z9X
 `update-public-nogms.json` on `z9x`, HB `update-hb-nogms.json` on `z9x-hb`, X50 line `update-<wire>-nogms.json` on
@@ -73,11 +75,11 @@ on its channel tag (`model.py` STABLE_CHANNEL / STABLE_FILES, from the catalog's
 (`installer_catalog.py`), the models table and the site. `publish.sh` never writes a stable channel (it refuses a kit
 that holds one) and never moves Latest.
 
-`tools/kt/kt promote` turns a published beta into the model's stable, run by the lead on the Mac after the owner's
+`tools/kt/kt promote` turns a published beta into the model's stable, run by the lead on the Mac after the maintainer's
 word, never by CI or a kit:
 
     tools/kt/kt promote plan CODENAME TAG                         the checks and what would change, nothing written
-    tools/kt/kt promote run CODENAME TAG --owner-ok "<his words>"  the stable file, the release flag, a record
+    tools/kt/kt promote run CODENAME TAG --approved "<his words>"  the stable file, the release flag, a record
 
 For a model with updates it writes the stable file from the manifest the beta updater channel offers for TAG (only
 `channel` changes), signed with the model's OTA key and verified with its certificate; it refuses a build the beta

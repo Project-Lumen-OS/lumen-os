@@ -13,7 +13,7 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_download.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 # no Android at all: the module must compile with the JDK alone
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" "$HERE"/src/org/lumen/download/*.java \
-  "$HERE/test/org/lumen/download/DownloadTest.java"
+  "$HERE/test/org/lumen/download/DownloadTest.java" "$HERE/test/org/lumen/download/RedirectMock.java"
 if grep -n '^import android\.\|org\.lumen\.updater\|org\.lumen\.installer' "$HERE"/src/org/lumen/download/*.java; then
   echo "FAIL the shared download names an app or Android"; exit 1
 fi

@@ -80,7 +80,7 @@ public final class LensActivity extends ToolActivity {
     private static final Runnable RETRY = LensActivity::stopNow;
 
     private boolean fromMenu, shiftPage, closed;
-    /** Fine steps of the shift page (ux2-1213): the short gear switches them; every screen opens without. */
+    /** Fine steps of the shift page: the short gear switches them; every screen opens without. */
     private boolean fine;
     private long lastZoomKey, lastFineKey;
     private TextView tabSize, tabShift, status, hint;
@@ -169,7 +169,7 @@ public final class LensActivity extends ToolActivity {
     @Override public void onMenuKey(boolean held) {
         if (closed) return;
         if (!held) {
-            // ux2-1213: a short gear on the shift page switches fine steps (stock has none; off on every open)
+            // a short gear on the shift page switches fine steps (stock has none; off on every open)
             if (shiftPage) {
                 fine = !fine;
                 Log.i(App.TAG, "lens shift: fine steps " + (fine ? "on" : "off"));
@@ -448,7 +448,7 @@ public final class LensActivity extends ToolActivity {
         tabShift.setAlpha(shiftPage ? 1f : Theme.Alpha.DIM);
         hint.setText(shiftPage ? R.string.zs_hint_shift : R.string.zs_hint_size);
         range.setVisibility(shiftPage ? android.view.View.VISIBLE : android.view.View.GONE);
-        // the shift page names its fine steps (ux2-1213): the gear hint, in the accent colour while they are on
+        // the shift page names its fine steps: the gear hint, in the accent colour while they are on
         status.setTextColor(shiftPage && fine ? MenuActivity.ACCENT : Theme.Color.WHITE);
         if (shiftPage) status.setText(fine ? R.string.zs_fine_on : R.string.zs_fine_hint);
     }
