@@ -16,10 +16,10 @@ import dsu_z9x_mutate  # noqa: E402  (the runner: scratch copy, javac, DsuTests,
 
 S = "src/org/lumen/dsuinstall/"
 R, P, E = S + "Revisions.java", S + "Profile.java", S + "Engine.java"
-U64 = 'row("x50", "G0111", X50, "1.2.64", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,'
+U64 = 'row("x50", "G0111", X50, "1.2.64", RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,'
 U54 = 'row("x50", "G0111", X50, "1.2.54", RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,'
 UANY = 'row("x50", "G0111", X50, ANY, RevisionVerdict.REFUSE, null, null,'
-M64 = 'row("x50max", "G0100", X50MAX, "1.2.64", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
+M64 = 'row("x50max", "G0100", X50MAX, "1.2.64", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
 M54 = 'row("x50max", "G0100", X50MAX, "1.2.54", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
 U1338 = 'row("x50", "G0111", X50, "1.3.38", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,'
 M1338 = 'row("x50max", "G0100", X50MAX, "1.3.38", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,'
@@ -46,7 +46,7 @@ N1344T = 'row("titannoir", "H0061", TITAN_NOIR, "1.3.44", RevisionVerdict.LIVE, 
 MUTANTS = [
     # ---- the table: which stock may write
     ("rev_u54_live", R, U54, U54.replace("RevisionVerdict.DRY", "RevisionVerdict.LIVE")),
-    ("rev_u64_dry", R, U64, U64.replace("RevisionVerdict.LIVE", "RevisionVerdict.DRY")),
+    ("rev_u64_live", R, U64, U64.replace("RevisionVerdict.DRY", "RevisionVerdict.LIVE")),
     ("rev_u_any_dry", R, UANY, 'row("x50", "G0111", X50, ANY, RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,'),
     ("rev_u64_no_product", R, U64, U64.replace('"Product_dianapro"', "null")),
     ("rev_u64_any_blobs_set", R, U64, U64.replace("X50_BLOBS_SET,", "null,")),
@@ -54,7 +54,7 @@ MUTANTS = [
     ("rev_m54_live", R, M54, M54.replace("RevisionVerdict.DRY", "RevisionVerdict.LIVE")),
     ("rev_m64_ultra_product", R, M64, M64.replace('"Product_dianamax"', '"Product_dianapro"')),
     ("rev_g0100_switch_off", R, "public static final boolean G0100_LIVE = true;", "public static final boolean G0100_LIVE = false;"),
-    ("rev_m64_dry", R, M64, M64.replace("G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY", "RevisionVerdict.DRY")),
+    ("rev_m64_live", R, M64, M64.replace("RevisionVerdict.DRY", "RevisionVerdict.LIVE")),
     ("rev_live_versions_any_model", R, "if (r.model.equals(model) && r.verdict == RevisionVerdict.LIVE) out.add(r.version);",
      "if (r.verdict == RevisionVerdict.LIVE) out.add(r.version);"),
     ("rev_t99_live", R, T99, T99.replace("RevisionVerdict.DRY", "RevisionVerdict.LIVE")),

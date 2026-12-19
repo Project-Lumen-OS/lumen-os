@@ -12,7 +12,7 @@ Mac only) CERT (its public OTA certificate: the first of the Installer's certs, 
 a computer release the first of its catalog certs) SIBLING_CERT
 (the OTA certificate of another model of its family: a signature that verifies with it is a wrong-key build) REPO TAG
 (and TITLE, both from naming.py) ASSETS (the release assets in upload order) IMAGE (the image asset, the catalog's
-image name), for KIND=computer INSTALLER (the installer zip of the image, release/ota/pack_installer.sh) and OTA_KEY
+image name), for KIND=ota FULL (the full package: named by the wire id with an ota table, by the image without one), for KIND=computer INSTALLER (the installer zip of the image, release/ota/pack_installer.sh) and OTA_KEY
 (the key that signs SHA256SUMS), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
 rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key on the Mac)
 WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
@@ -102,9 +102,15 @@ def facts(codename, version=None):
         out["TITLE"] = naming.title(codename, version)
         if kind == "ota":
             out["IMAGE"] = out.pop("IMAGE_PATTERN").replace("{version}", version)
-            base = out["IMAGE"][:-len("-system.img")]
-            out["ASSETS"] = " ".join(("SHA256SUMS", "SHA256SUMS.sig", base + "-full-payload_metadata.bin",
-                                      base + "-full-ota.zip", out["IMAGE"]))
+            if out["OTA_CONF"] == "yes":
+                # the file make_ota.py --device finish writes: named by the wire id, which is the image's slug only
+                # for some models (the checks of make_manifest.py and verify_manifest.py take the wire id too)
+                import make_ota
+                out["FULL"] = make_ota.device_package_name({"device": out["WIRE"], "version": version, "type": "full"})
+            else:   # without an ota table ota.sh names the package itself, after the image
+                out["FULL"] = out["IMAGE"][:-len("-system.img")] + "-full-ota.zip"
+            out["ASSETS"] = " ".join(("SHA256SUMS", "SHA256SUMS.sig", out["FULL"][:-len("-ota.zip")] + "-payload_metadata.bin",
+                                      out["FULL"], out["IMAGE"]))
             out["VCODE"] = str(version_code(version))
         elif kind == "computer":
             out["IMAGE"] = img = out.pop("IMAGE_PATTERN").replace("{version}", version)

@@ -46,7 +46,7 @@ if [ "$KIND" = computer ]; then
   else bad "no $INSTALLER or $IMAGE"; fi
 fi
 if [ "$KIND" = ota ]; then
-  zip=${IMAGE%-system.img}-full-ota.zip
+  zip=$FULL
   for cs in $CHANNEL_LIST; do
     ch=${cs%%:*}; shape=${cs#*:}; f=$CH/update-$ch.json
     [ -f "$f" ] || { bad "no $f"; continue; }

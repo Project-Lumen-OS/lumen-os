@@ -9,12 +9,14 @@
 #      held back), tools/release/verify.sh on KIT, the release marked Latest noted (whichever it is: no model's
 #      release is pinned as Latest, nothing new reads the flag), the tag is free or our own pre-release, the live
 #      channel files saved in KIT/live_before, no channel file of KIT goes below its live version_code
-#      (channel_guard.py, again right before the channel upload), none of them the model's stable channel, and
+#      (channel_guard.py, again right before the channel upload: nor another live trial_only; only an exact 404 of the
+#      default URL, no redirect, is "not live yet", every other answer stops), none of them the model's stable channel, and
 #      Lumen Store serves the apps the image left out for the model (store_gate.py, devices/_image/bare_apps.tsv)
 #   2. pre-release TAG on the commit P (never main: the tag is the source the image was built from), make_latest=false,
 #      never draft, body notes.md; upload every asset and BUILD_INFO.txt (the public keys of the build's record)
 #   3. download back every asset from the plain public URL, sha256 equal, verify.sh on the downloads
-#   4. a model with updates: its beta channel files to MANIFEST_TAG, public bytes equal, signatures
+#   4. a model with updates: its beta channel files to MANIFEST_TAG (a file that was not live goes up create-only, a
+#      live one replaces the live file; both by channel_guard.py --put), public bytes equal, signatures
 #   5. Latest unchanged; PUBLISHED <url> and VERIFY_GREEN
 # A beta never touches a stable channel: the model's stable file (model.py STABLE_FILES) changes only through
 # `tools/kt/kt promote`, which the lead runs after the maintainer's word (tools/release/README.md "Stable").
@@ -71,18 +73,14 @@ fi
 if [ "$KIND" = ota ]; then
   case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*) die "the kit's channels hold the stable channel $STABLE_CHANNEL: only kt promote writes it" ;; esac
   mkdir -p "$K/live_before"
-  for f in $CHANNELS; do
-    # a channel file that answers 404 twice is not live yet: the model's first release with updates
-    c1=$(curl -sL -m 60 -o /dev/null -w '%{http_code}' "$B/$MANIFEST_TAG/$f?t=$RANDOM$RANDOM"); sleep 5
-    c2=$(curl -sL -m 60 -o /dev/null -w '%{http_code}' "$B/$MANIFEST_TAG/$f?t=$RANDOM$RANDOM")
-    if [ "$c1$c2" = 404404 ]; then log "note: $MANIFEST_TAG/$f is not live yet (first release of this channel)"; continue; fi
-    fetch "$B/$MANIFEST_TAG/$f" "$K/live_before/$f" || die "live $MANIFEST_TAG/$f"
-  done
-  log "ok live $MANIFEST_TAG channel files saved in live_before (the rollback)"
   if [ -d "$K/channel" ]; then
-    python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do case $f in *.json) echo "$K/channel/$f" ;; esac; done) \
-      --live-dir "$K/live_before" >> "$R" 2>&1 || die "channel_guard: a channel would go below its live version_code (see $R)"
-    log "ok no channel goes back (channel_guard)"
+    # channel_guard.py judges the live state of every channel file, the same way each time: only an exact 404 of the
+    # default URL with no redirect is "not live yet" (the model's first release of that channel), a redirect that
+    # ends in a 404 or any other error stops here; the live files that exist are saved in live_before (the rollback)
+    python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do echo "$K/channel/$f"; done) \
+      --live-base "$B/$MANIFEST_TAG" --save-live "$K/live_before" >> "$R" 2>&1 \
+      || die "channel_guard refuses a channel file or cannot read the live state: below its live version_code, another live trial_only, or no exact 404 / readable live file (see $R)"
+    log "ok live $MANIFEST_TAG channel files saved in live_before (the rollback), no channel goes back (channel_guard)"
   fi
 fi
 case "$st" in none) log "ok $TAG has no release yet" ;; "True False") log "note: $TAG is a pre-release already" ;; *) die "$TAG exists: $st" ;; esac
@@ -121,13 +119,12 @@ done
 if [ "$KIND" = ota ]; then
   if [ $MODE = real ]; then
     log "== $MANIFEST_TAG: the channel files"
-    # the channels again right before the upload: another publish may have moved them since the preflight
-    python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do case $f in *.json) echo "$K/channel/$f" ;; esac; done) \
-      --live-base "$B/$MANIFEST_TAG" >> "$R" 2>&1 || die "channel_guard: a channel would go below its live version_code (see $R)"
-    for f in $CHANNELS; do
-      ok=0; for i in 1 2 3 4; do gh release upload "$MANIFEST_TAG" "$K/channel/$f" --repo "$REPO" --clobber >> "$R" 2>&1 && asset_ok "$MANIFEST_TAG" "$f" "$K/channel/$f" && ok=1 && break; sleep 15; done
-      [ $ok = 1 ] || die "upload $MANIFEST_TAG/$f (rollback: gh release upload $MANIFEST_TAG $K/live_before/* --clobber)"
-    done
+    # the channels again right before the upload (another publish may have moved them since the preflight), and the
+    # upload by the guard itself: a file that was not live (exact 404) goes up create-only, so a file that appears
+    # after this check is not replaced; a live one (version and trial_only just checked) replaces the live file
+    python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do echo "$K/channel/$f"; done) \
+      --live-base "$B/$MANIFEST_TAG" --put "$REPO" "$MANIFEST_TAG" >> "$R" 2>&1 \
+      || die "channel_guard: a channel file is refused, unreadable or appeared meanwhile (see $R; rollback of what went up: gh release upload $MANIFEST_TAG $K/live_before/* --clobber)"
   fi
   for f in $CHANNELS; do
     ok=0; for i in $(seq 1 40); do curl -sfL -m 60 -o "$DL/channel/$f" "$B/$MANIFEST_TAG/$f?t=$i$RANDOM" \

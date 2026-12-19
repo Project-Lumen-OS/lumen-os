@@ -473,7 +473,7 @@ public final class DsuTests {
             for (String m : new String[] {"G0104", "G0109", "G0110"}) check(Profile.of(m) == null && Profile.refusal(m) != null, "Lumen OS Live only " + m);
             check(Profile.of("G0058") == null && Profile.refusal("G0058") != null, "Play 6");
         });
-        t("profiles: every RS model has its own profile and LIVE rows on its stock versions (2026-12-16)", () -> {
+        t("profiles: every RS model has its own profile and at least one stock version open for installation", () -> {
             eq(Profile.HIDL_IMAGES.size(), 10, "the nine RS 20 codes and the T10");
             eq(Profile.ARM32_IMAGES.size(), 9, "the nine RS30 codes");
             for (Profile p : Profile.HIDL_IMAGES) {
@@ -493,8 +493,14 @@ public final class DsuTests {
                 check(!Revisions.live(p.id).isEmpty(), p.model + " has LIVE rows");
                 eq(Revisions.lookup(p.id, p.model, "9.9.9").verdict, RevisionVerdict.REFUSE, p.model + " other versions refused");
             }
-            eq(Revisions.live("g0171").toString(), "[G0171 1.2.11, G0171 1.1.78, G0171 1.1.66]", "G0171 LIVE rows");
-            eq(Revisions.live("g0155").toString(), "[G0155 1.1.42, G0155 1.1.78, G0155 1.1.66]", "G0155 LIVE rows");
+            eq(Revisions.live("g0171").toString(), "[G0171 1.2.11]", "G0171 LIVE rows");
+            eq(Revisions.live("g0155").toString(), "[G0155 1.1.78, G0155 1.1.66]", "G0155 LIVE rows");
+            eq(Revisions.live("g0169").toString(), "[G0169 1.2.11, G0169 1.1.78]", "G0169 LIVE rows");
+            eq(Revisions.lookup("g0171", "G0171", "v1.1.78").verdict, RevisionVerdict.DRY, "G0171 earlier build");
+            eq(Revisions.lookup("g0171", "G0171", "v1.1.66").verdict, RevisionVerdict.DRY, "G0171 first build");
+            eq(Revisions.lookup("g0169", "G0169", "v1.1.66").verdict, RevisionVerdict.DRY, "G0169 earlier build");
+            eq(Revisions.lookup("g0155", "G0155", "v1.1.42").verdict, RevisionVerdict.DRY, "G0155 earlier build");
+            eq(Revisions.lookup("g0155", "G0155", "v1.2.11").verdict, RevisionVerdict.REFUSE, "G0155 has no 1.2.11");
             eq(Revisions.live("g0114").toString(), "[G0114 1.2.27, G0114 1.1.47]", "G0114 LIVE rows");
             eq(Revisions.live("g0170").toString(), "[G0170 1.2.5]", "G0170 LIVE rows");
             eq(Revisions.live("g0063").toString(), "[G0063 1.6.52]", "G0063 LIVE rows");

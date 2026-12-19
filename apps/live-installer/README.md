@@ -2,11 +2,10 @@
 
 "Install Lumen OS on this projector" while Lumen OS runs as a DSU try on the stock system: writes it into the
 inactive A/B slot without a computer, keeps the stock slot as the fallback. Design, flow, per-model data, proven vs
-unproven and the first HB test: [DESIGN.md](DESIGN.md). Live writes on their own only on the Z9X HB G0130 on stock
-6.16.24 (the HB model codes G0130 / G0118 / G0148 x stock versions are a table, `Revisions.java`, DESIGN.md 4.2); the
-X50 Ultra (G0111) writes on stock 1.2.64 since 2026-11-13, the Ultra Max (G0100) stays trial only until a real
-Ultra Max dump is checked (`Revisions.G0100_LIVE`; 1.2.54 check and dry run only, DESIGN.md 4.1,
-the design notes).
+unproven and the first HB test: [DESIGN.md](DESIGN.md).
+The [revision table](src/org/lumen/dsuinstall/Revisions.java) controls permanent installation by model and exact
+stock firmware. The installer catalog reads the same rows. `LIVE` allows installation after the checks pass,
+`DRY` allows trial and checks only, and `REFUSE` rejects the version. A new stock release needs an explicit row.
 
 - Build: `sh apps/live-installer/build.sh` -> `build/LumenDsuInstall.apk` (app + root engine).
 - Tests: `sh apps/live-installer/test/run.sh` (with `LF_REAL_SUPER_HEADS="hb:... x50:..."` for the real stock heads).

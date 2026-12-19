@@ -33,16 +33,8 @@ import java.util.regex.Pattern;
  * <p>The Z9X (G0082) is gated the same way since 2026-11-11 (decision: a real install on his unit on stock
  * 6.15.58): LIVE on 6.15.58 and 6.15.62, DRY on 6.15.19, every other version refused.
  *
- * <p>The X50 Ultra (G0111) and the X50 Ultra Max (G0100), one XGIMI firmware build for both, are gated the same way
- * since 2026-11-13 ("do everything so it can be installed"; every precondition and the write plan in
- * gsi-stock analysis): the G0111 LIVE on 1.2.64 (the full dump of a G0111 on 1.2.64 and the official
- * XR04E V1.2.64 restore file), DRY on 1.2.54 (no unit on 1.2.54 was ever read) and on 1.3.38 (2026-11-20: the official
- * FULL OTA checked file by file against 1.2.64, gsi-stock analysis, no unit read), every other version refused. The
- * G0100 has the same rows behind {@link #G0100_LIVE}, on since 2026-11-24 (install for good on the Ultra Max too).
- * 1.2.66 (the build of 2026-07-03, XR04E = XR03E: one object for both): LIVE as 1.2.64, held file by file against the
- * full 1.2.64 dump the 1.2.64 rows rest on (stock analysis): the same super layout and partition sizes,
- * fstab, boot HAL, first stage writer, dtb, xgimiconfig, system and system_ext files (all eleven blobs sources), gmpf
- * library and code table; a Lumen Installer dump of a G0111 on it (a user report) shows the unit side.
+ * <p>X50 Ultra and Ultra Max allow installation on 1.2.66 and 1.3.38. The 1.2.64 dump remains
+ * the reference for the shared layout and blobs. Both 1.2.64 and 1.2.54 allow trials only.
  *
  * <p>The XGIMI TITAN Noir (H0061), Pro (H0062) and Max (H0063), the overseas TITAN Noir line, have DRY rows (1.2.99
  * and 1.2.54, the two overseas FULL OTAs checked in gsi-stock analysis, one build for both models; 1.3.38,
@@ -122,8 +114,8 @@ public final class Revisions {
      * alt= copies of the 1.2.54, the overseas 1.2.99 and the 1.3.38 eye-protection pairs
      */
     public static final String X50_BLOBS_SET = "x50-v1264-c";
-    /** the note of every LIVE row of an RS model (2026-12-16) */
-    private static final String OWN_LIVE = "install for good opened on every RS model (2026-12-16): the official stock build its image is made for";
+    private static final String OWN_LIVE = "install allowed on this model and stock version";
+    private static final String TRIAL = "trial and dry run only on this earlier stock version";
     /** the note of every RS model's other versions; the caller closes the list of versions with ")" */
     private static final String OWN_REFUSE = "this stock firmware of the model is not supported (only ";
     private static final String HIDL_WHY = " (Profile.hidlImage: the Z9X layout and first stage writer 303152c9, RS 20 v1.6.52 and T10 v1.6.3 vendors)";
@@ -135,7 +127,7 @@ public final class Revisions {
      * opens, the Ultra Max stays trial only until a real Ultra Max dump is checked. The engine path is the X50 one (the
      * Ultra Max runs the X50 Ultra firmware build byte for byte, XR03E.bin = XR04E.bin), so true is the whole change once
      * that dump is in. false = check and dry run only on the G0100. The host test pins the value.
-     * 2026-11-24: true (install allowed on the X50 Ultra Max), the G0100 installs on 1.2.64, 1.2.66 and 1.3.38 as the G0111.
+     * 2026-11-24: true (install allowed on the X50 Ultra Max), the G0100 installs on 1.2.66 and 1.3.38 as the G0111.
      */
     public static final boolean G0100_LIVE = true;
     /** the build fingerprint of a Z9X stock boot and dtbo image (AVB footer property), around its build stamp */
@@ -242,21 +234,20 @@ public final class Revisions {
             // (= XR03E, header V_1.2.64 = the unit's upgrade_pkg_version). 1.2.54: the official FULL OTA only (the same
             // kernel, boot ramdisk, first stage and vendor init, gsi-stock analysis), no unit ever read.
             // Product names: xgimiconfig/<model>/system.ini ProductName (vendor libporting sets the property from it).
-            row("x50", "G0111", X50, "1.2.64", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,
-                    "the full dump of a G0111 on 1.2.64 and the XR04E V1.2.64 restore file" + X50_WHY),
+            row("x50", "G0111", X50, "1.2.64", RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,
+                    TRIAL + X50_WHY),
             row("x50", "G0111", X50, "1.2.54", RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,
-                    "check and dry run only: no X50 on 1.2.54 was read yet; the XGIMI update to 1.2.64 opens the install" + X50_WHY),
+                    TRIAL + X50_WHY),
             row("x50", "G0111", X50, "1.3.38", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,
                     "a G0111 on 1.3.38 read live in two trials (2026-11-21) and the official FULL OTA checked file by file" + X50_1338_WHY),
             row("x50", "G0111", X50, "1.2.66", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,
                     "the official FULL OTA checked file by file against the 1.2.64 dump and a G0111 on it: the 1.2.64 layout, boot chain and blobs sources" + FW1266_WHY),
             row("x50", "G0111", X50, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the X50 Ultra is not supported (only 1.2.64, 1.2.66 and 1.3.38; 1.2.54 dry run)" + X50_WHY),
-            row("x50max", "G0100", X50MAX, "1.2.64", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
-                    G0100_LIVE ? "the X50 Ultra firmware build byte for byte, every layout fact read live (2026-11-13)" + X50_WHY
-                            : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)" + X50_WHY),
+                    "this stock firmware of the X50 Ultra is not supported (only 1.2.66 and 1.3.38; 1.2.54 and 1.2.64 dry run)" + X50_WHY),
+            row("x50max", "G0100", X50MAX, "1.2.64", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
+                    TRIAL + X50_WHY),
             row("x50max", "G0100", X50MAX, "1.2.54", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
-                    "check and dry run only: no X50 on 1.2.54 was read yet; the XGIMI update to 1.2.64 opens the install" + X50_WHY),
+                    TRIAL + X50_WHY),
             row("x50max", "G0100", X50MAX, "1.3.38", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
                     G0100_LIVE ? "the X50 Ultra firmware build byte for byte, a G0111 on 1.3.38 read live (2026-11-21)" + X50_1338_WHY
                             : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)" + X50_1338_WHY),
@@ -264,7 +255,7 @@ public final class Revisions {
                     G0100_LIVE ? "the X50 Ultra firmware build byte for byte (XR03E = XR04E), checked file by file against the 1.2.64 dump" + FW1266_WHY
                             : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)" + FW1266_WHY),
             row("x50max", "G0100", X50MAX, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the X50 Ultra Max is not supported (only 1.2.64, 1.2.66 and 1.3.38; 1.2.54 dry run)" + X50_WHY),
+                    "this stock firmware of the X50 Ultra Max is not supported (only 1.2.66 and 1.3.38; 1.2.54 and 1.2.64 dry run)" + X50_WHY),
             // the XGIMI TITAN Noir Pro (H0062, Product_dianahypro), the overseas X50 Ultra on the same firmware line: the
             // official overseas FULL OTAs V1.2.54 and V1.2.99 checked file by file against the G0111 dump (gsi-stock analysis
             // the design notes: kernel and kernel config, boot ramdisk, fstab, boot HAL, super group, codec files equal;
@@ -309,12 +300,7 @@ public final class Revisions {
                             TITAN_1344_WHY),
             row("titannoir", "H0061", TITAN_NOIR, ANY, RevisionVerdict.REFUSE, null, null,
                     "this stock firmware of the TITAN Noir is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)" + TITAN_NOIR_WHY),
-            // 2026-12-16 ("allow installation on ALL RS models, we have enough information"): every RS model LIVE on
-            // each stock version its image takes (devices/<code>/model.toml vendor_firmware, the restore file of each
-            // version on XGIMI's server), every other version refused. One profile per model (Profile.HIDL_IMAGES,
-            // Profile.ARM32_IMAGES), the profile id its codename. Products: the stock facts of each model (system.ini
-            // ProductName; G0171 read live 2026-12-16). Each image carries the allow-list made for its own stock (blobs set
-            // any: the list's sha256 rows refuse every other file).
+            // RS30 uses explicit stock revisions. A new vendor build must be checked before enabling writes.
             row("g0063", "G0063", "XGIMI RS 20 Plus", "1.6.52", RevisionVerdict.LIVE, "Product_athena", null, OWN_LIVE + HIDL_WHY),
             row("g0063", "G0063", "XGIMI RS 20 Plus", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.6.52)" + HIDL_WHY),
             row("g0067", "G0067", "XGIMI RS 20 Ultra", "1.6.52", RevisionVerdict.LIVE, "Product_athenaultra", null, OWN_LIVE + HIDL_WHY),
@@ -335,17 +321,17 @@ public final class Revisions {
             row("g0089", "G0089", "XGIMI RS 20 Pro Max Highlight", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.6.50)" + HIDL_WHY),
             row("g0070", "G0070", "XGIMI T10", "1.6.3", RevisionVerdict.LIVE, "Product_xwgnjy", null, OWN_LIVE + HIDL_WHY),
             row("g0070", "G0070", "XGIMI T10", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.6.3)" + HIDL_WHY),
-            row("g0155", "G0155", "XGIMI RS30 Ultra Max Flagship", "1.1.42", RevisionVerdict.LIVE, "Product_athena35ultramax", null, OWN_LIVE + ARM32_WHY),
+            row("g0155", "G0155", "XGIMI RS30 Ultra Max Flagship", "1.1.42", RevisionVerdict.DRY, "Product_athena35ultramax", null, TRIAL + ARM32_WHY),
             row("g0155", "G0155", "XGIMI RS30 Ultra Max Flagship", "1.1.78", RevisionVerdict.LIVE, "Product_athena35ultramax", null, OWN_LIVE + ARM32_WHY),
             row("g0155", "G0155", "XGIMI RS30 Ultra Max Flagship", "1.1.66", RevisionVerdict.LIVE, "Product_athena35ultramax", null, OWN_LIVE + ARM32_WHY),
             row("g0155", "G0155", "XGIMI RS30 Ultra Max Flagship", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.1.42, 1.1.78, 1.1.66)" + ARM32_WHY),
             row("g0169", "G0169", "XGIMI RS30 Ultra Flagship", "1.2.11", RevisionVerdict.LIVE, "Product_athena35ultrafs", null, OWN_LIVE + ARM32_WHY),
             row("g0169", "G0169", "XGIMI RS30 Ultra Flagship", "1.1.78", RevisionVerdict.LIVE, "Product_athena35ultrafs", null, OWN_LIVE + ARM32_WHY),
-            row("g0169", "G0169", "XGIMI RS30 Ultra Flagship", "1.1.66", RevisionVerdict.LIVE, "Product_athena35ultrafs", null, OWN_LIVE + ARM32_WHY),
+            row("g0169", "G0169", "XGIMI RS30 Ultra Flagship", "1.1.66", RevisionVerdict.DRY, "Product_athena35ultrafs", null, TRIAL + ARM32_WHY),
             row("g0169", "G0169", "XGIMI RS30 Ultra Flagship", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.2.11, 1.1.78, 1.1.66)" + ARM32_WHY),
             row("g0171", "G0171", "XGIMI RS30 Pro Flagship", "1.2.11", RevisionVerdict.LIVE, "Product_athena35profs", null, OWN_LIVE + ARM32_WHY),
-            row("g0171", "G0171", "XGIMI RS30 Pro Flagship", "1.1.78", RevisionVerdict.LIVE, "Product_athena35profs", null, OWN_LIVE + ARM32_WHY),
-            row("g0171", "G0171", "XGIMI RS30 Pro Flagship", "1.1.66", RevisionVerdict.LIVE, "Product_athena35profs", null, OWN_LIVE + ARM32_WHY),
+            row("g0171", "G0171", "XGIMI RS30 Pro Flagship", "1.1.78", RevisionVerdict.DRY, "Product_athena35profs", null, TRIAL + ARM32_WHY),
+            row("g0171", "G0171", "XGIMI RS30 Pro Flagship", "1.1.66", RevisionVerdict.DRY, "Product_athena35profs", null, TRIAL + ARM32_WHY),
             row("g0171", "G0171", "XGIMI RS30 Pro Flagship", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.2.11, 1.1.78, 1.1.66)" + ARM32_WHY),
             row("g0168", "G0168", "XGIMI RS30 Pro Highlight", "1.2.5", RevisionVerdict.LIVE, "Product_athena35pro", null, OWN_LIVE + ARM32_WHY),
             row("g0168", "G0168", "XGIMI RS30 Pro Highlight", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.2.5)" + ARM32_WHY),

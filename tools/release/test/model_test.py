@@ -16,10 +16,63 @@ import delta  # noqa: E402
 
 G = model.G
 devices = model.devices
+WIRE = model.facts("g0087", "1.0.10-beta16")["WIRE"]   # the published id of G0087, from its registry row
 
 
 def text(name):
     return open(os.path.join(R, name), encoding="utf-8").read()
+
+
+def beta_json_rig(case, routes):
+    """beta_json of ota.sh (the real function: its heredoc python) against a local server whose routes are
+    {path: (status, headers, body)} (any other path 404). Returns (base URL, tmp dir, run) with
+    run(live, given, name) = (the process, the file it was to write); given is the GIVEN argument ota.sh passes
+    when LIVE_BETA is set."""
+    import http.server
+    import json
+    import subprocess
+    import tempfile
+    import threading
+
+    class Server(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            code, head, body = routes.get(self.path, (404, {}, b""))
+            self.send_response(code)
+            for k, v in head.items():
+                self.send_header(k, v)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    case.addCleanup(srv.server_close)
+    case.addCleanup(srv.shutdown)
+    fn = subprocess.run(["sed", "-n", "/^beta_json() {/,/^}$/p", os.path.join(R, "ota.sh")], capture_output=True,
+                        text=True, check=True).stdout
+    case.assertIn("<<'PY'", fn)
+    tmp = tempfile.TemporaryDirectory()
+    case.addCleanup(tmp.cleanup)
+    t = tmp.name
+    ota, cl = os.path.join(t, "ota.json"), os.path.join(t, "changelog.json")
+    json.dump({"timestamp": 1797198180, "build_id": "lumen-rs20-1.0.10-beta16-1"}, open(ota, "w"))
+    json.dump({"en": "a", "ru": "b"}, open(cl, "w"))
+
+    def run(live, given, name):
+        out = os.path.join(t, name)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        r = subprocess.run(["bash", "-c", fn + '\nbeta_json "$@"', "x", out, ota, cl, live, WIRE, WIRE + "-beta",
+                            "1.0.10-beta16", "1001016", "G0087", "img", "a" * 64, "4096", "https://x/img", "v1.6.52",
+                            "z9x-v61558-b", given], cwd=G, capture_output=True, text=True)
+        return r, out
+    return "http://127.0.0.1:%d" % srv.server_address[1], t, run
+
+
+LIVE = {"device": WIRE, "channel": WIRE + "-beta", "model": "G0087", "version_code": 1001015, "trial_only": True,
+        "requires": {"blobs_set": ["x"]}}
 
 
 class Facts(unittest.TestCase):
@@ -129,6 +182,108 @@ class Facts(unittest.TestCase):
             self.assertEqual((f["WIRE"], f["MANIFEST_TAG"], f["OTA_CONF"]), (w, "x50", "yes"))
             self.assertEqual(f["IMAGE"], "lumen-os-%s-1.0.10-beta29-nogms-system.img" % w)
             self.assertEqual(os.path.relpath(f["CERT"], G), "devices/%s/certs/ota.x509.pem" % c)
+
+    def test_full_package_is_the_one_make_ota_writes(self):
+        """The full package of a model with an ota table is named by its wire id (make_ota.py --device finish, the
+        checks of make_manifest.py and verify_manifest.py), not by its image: the two agree only where the wire id is
+        the slug (a model whose wire id is shorter has image lumen-os-<slug>-... and package lumen-os-<wire id>-...).
+        model.py ASSETS, ota.sh and verify.sh must name the file finish wrote, for every such model."""
+        import make_ota
+        v, bad, n = "1.0.10-beta16", [], 0
+        for c, d in sorted(devices.load(G).items()):
+            if d.get("ota_engine") != "update_engine":
+                continue
+            if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
+                continue
+            f = model.facts(c, v)
+            if f["OTA_CONF"] != "yes":
+                continue
+            n += 1
+            pkg = make_ota.device_package_name({"device": f["WIRE"], "version": v, "type": "full"})
+            want = ["SHA256SUMS", "SHA256SUMS.sig", pkg[:-len("-ota.zip")] + "-payload_metadata.bin", pkg, f["IMAGE"]]
+            if f["ASSETS"].split() != want:
+                bad.append("%s: ASSETS %s, finish writes %s" % (c, f["ASSETS"].split()[3], pkg))
+        self.assertGreaterEqual(n, 7)
+        self.assertEqual(bad, [])
+        for name in ("ota.sh", "verify.sh"):
+            self.assertNotIn("${IMAGE%-system.img}", text(name), name + " names the package from the image")
+
+    def test_first_installer_channel_file(self):
+        """ota.sh kit writes the Installer's beta channel file of a model whose line has none yet (its first release
+        with updates, the betas before were Lumen OS Live only) from the registry and the image: no live file to copy
+        from. Only a 404 of the default URL itself means that; a LIVE_BETA that is not there stays an error, and a
+        LIVE_BETA may be a plain file (the file the message asks for), whose trial_only is kept as before."""
+        import json
+        base, t, run = beta_json_rig(self, {})
+        seed = os.path.join(t, "seed.json")
+        json.dump(LIVE, open(seed, "w"))
+        url = base + "/update-rs20-beta.json"
+        r, out = run(url, "", "first.json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        m = json.load(open(out))
+        self.assertEqual((m["device"], m["channel"], m["model"], m["version"], m["version_code"], m["packages"]),
+                         (WIRE, WIRE + "-beta", "G0087", "1.0.10-beta16", 1001016, []))
+        # the registry opens the install from the trial for G0087 (Lumen OS Live install for good, 2026-12-16)
+        self.assertIs(m["trial_only"], False)
+        self.assertEqual(m["requires"], {"vendor_incremental": ["v1.6.52"], "min_version_code": 0,
+                                         "blobs_set": ["z9x-v61558-b"]})
+        r, _ = run(url, "explicit", "given.json")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no live", r.stderr + r.stdout)
+        r, _ = run(os.path.join(t, "typo.json"), "explicit", "typo.json")
+        self.assertNotEqual(r.returncode, 0)
+        r, out = run(seed, "explicit", "seeded.json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIs(json.load(open(out))["trial_only"], True)
+
+    def test_first_installer_channel_file_not_after_a_redirect(self):
+        """A 404 that comes after a redirect is not the 404 of the default URL: no first file (the previous file's
+        checks and its trial_only are skipped by it). A redirect to the live file itself, what GitHub answers for a file
+        that exists, is followed as before."""
+        import json
+        gone = (302, {"Location": "/gone.json"}, b"")
+        live = (302, {"Location": "/live.json"}, b"")
+        base, t, run = beta_json_rig(self, {"/a.json": gone, "/b.json": live, "/live.json": (200, {}, json.dumps(LIVE).encode())})
+        r, out = run(base + "/a.json", "", "redirect404.json")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("redirect", r.stderr + r.stdout)
+        self.assertFalse(os.path.exists(out))
+        r, out = run(base + "/b.json", "", "redirect200.json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIs(json.load(open(out))["trial_only"], True)
+        self.assertIn("kept from the live file", r.stdout)
+
+    def test_first_channel_file_has_no_marker(self):
+        """The kit writes no marker beside its channel files: whether a channel file may go up is decided by the live
+        state alone (channel_guard.py), not by how the kit made the file. A first file (no live file when it was made)
+        and a file made from a live file or a LIVE_BETA seed leave the same kit."""
+        import json
+        base, t, run = beta_json_rig(self, {"/live.json": (200, {}, json.dumps(LIVE).encode())})
+        seed = os.path.join(t, "seed.json")
+        json.dump(LIVE, open(seed, "w"))
+        for live, given, n in ((base + "/update-rs20-beta.json", "", "kitfirst"), (base + "/live.json", "", "kitlive"),
+                               (seed, "explicit", "kitseed")):
+            r, out = run(live, given, n + "/channel/update-rs20-beta.json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(os.listdir(os.path.dirname(out)), ["update-rs20-beta.json"], live)
+        self.assertNotIn("first_channel_files", text("ota.sh"))
+
+    def test_beta_json_rejects_a_live_file_that_is_not_an_object(self):
+        """A live file or LIVE_BETA seed whose JSON is null (or a list, a number, a string) is no channel file: an
+        error, never the first-file path, and nothing is written."""
+        import json
+        base, t, run = beta_json_rig(self, {"/null.json": (200, {}, b"null")})
+        cases = []
+        for i, body in enumerate(("null", "[]", "3", '"x"')):
+            f = os.path.join(t, "seed%d.json" % i)
+            open(f, "w").write(body)
+            cases.append((f, "explicit", "seed%d.out" % i))
+        cases.append((base + "/null.json", "", "response.out"))
+        for live, given, name in cases:
+            r, out = run(live, given, name)
+            self.assertNotEqual(r.returncode, 0, live + "\n" + r.stdout)
+            self.assertIn("not a JSON object", r.stderr + r.stdout, live)
+            self.assertFalse(os.path.exists(out), live)
 
     def test_stable_channel_of_every_model(self):
         """Every model with updates has its own stable channel beside its beta (2026-12-10: no model is the only

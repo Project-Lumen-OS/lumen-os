@@ -62,7 +62,7 @@ final class X50Tests {
         return s;
     }
 
-    static Scenario x50(String n) throws Exception { return at(n, "G0111", "1.2.64"); }
+    static Scenario x50(String n) throws Exception { return at(n, "G0111", "1.2.66"); }
 
     /**
      * The maintainer switch of beta1..beta3 (a root-only property and a plan file with the plan id): gone from the engine;
@@ -163,24 +163,24 @@ final class X50Tests {
 
     static void all() throws Exception {
         // ------------------------------------------------------------------------------- the table and the profiles
-        t("x50: the table: G0111 and G0100 LIVE on 1.2.64, 1.3.38 and 1.2.66, both DRY on 1.2.54, every other version refused", () -> {
-            eq(Revisions.live("x50").toString(), "[G0111 1.2.64, G0111 1.3.38, G0111 1.2.66]",
+        t("x50: the table: G0111 and G0100 LIVE on 1.3.38 and 1.2.66, both DRY on 1.2.54 and 1.2.64, every other version refused", () -> {
+            eq(Revisions.live("x50").toString(), "[G0111 1.3.38, G0111 1.2.66]",
                     "X50 Ultra LIVE rows (2026-11-13, 1.3.38 after the live trials 2026-11-21, 1.2.66: the 1.2.64 dump's inputs)");
-            eq(Revisions.live("x50max").toString(), "[G0100 1.2.64, G0100 1.3.38, G0100 1.2.66]", "X50 Ultra Max LIVE rows (2026-11-24)");
+            eq(Revisions.live("x50max").toString(), "[G0100 1.3.38, G0100 1.2.66]", "X50 Ultra Max LIVE rows (2026-11-24)");
             check(Revisions.G0100_LIVE, "G0100_LIVE is on (2026-11-24: install on the Ultra Max)");
-            eq(Revisions.liveVersions("G0111").toString(), "[1.2.64, 1.3.38, 1.2.66]", "versions that install on the G0111");
-            eq(Revisions.liveVersions("G0100").toString(), "[1.2.64, 1.3.38, 1.2.66]", "versions that install on the G0100");
+            eq(Revisions.liveVersions("G0111").toString(), "[1.3.38, 1.2.66]", "versions that install on the G0111");
+            eq(Revisions.liveVersions("G0100").toString(), "[1.3.38, 1.2.66]", "versions that install on the G0100");
             eq(Revisions.models("x50").toString(), "[G0111]", "X50 Ultra codes");
             eq(Revisions.models("x50max").toString(), "[G0100]", "X50 Ultra Max codes");
             for (String[] pm : new String[][] {{"x50", "G0111", "Product_dianapro", "LIVE"}, {"x50max", "G0100", "Product_dianamax", "LIVE"}}) {
                 eq(Revisions.lookup(pm[0], pm[1], "1.2.54").verdict, RevisionVerdict.DRY, pm[1] + " 1.2.54 check and dry run");
-                eq(Revisions.lookup(pm[0], pm[1], "1.3.38").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.3.38 as 1.2.64");
+                eq(Revisions.lookup(pm[0], pm[1], "1.3.38").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.3.38");
                 // stock 1.2.66 (stock analysis): the 1.2.64 inputs, one object for both models
-                eq(Revisions.lookup(pm[0], pm[1], "1.2.66").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.2.66 as 1.2.64");
+                eq(Revisions.lookup(pm[0], pm[1], "1.2.66").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.2.66");
                 eq(Revisions.lookup(pm[0], pm[1], "1.2.66").product, pm[2], pm[1] + " 1.2.66 stock product");
                 for (String v : new String[] {"1.2.70", "1.2.53", "1.2.65", "1.2.67", "1.2.660", "1.3.37", "1.3.380", "6.15.58", ""})
                     eq(Revisions.lookup(pm[0], pm[1], v).verdict, RevisionVerdict.REFUSE, pm[1] + " version '" + v + "'");
-                eq(Revisions.lookup(pm[0], pm[1], "1.2.64").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.2.64");
+                eq(Revisions.lookup(pm[0], pm[1], "1.2.64").verdict, RevisionVerdict.DRY, pm[1] + " 1.2.64");
                 for (Revisions.Row r : Revisions.TABLE) {
                     if (!r.profile.equals(pm[0])) continue;
                     check(r.model.equals(pm[1]) && r.note.contains("X50_INSTALL_OPEN.md") && r.label.startsWith("XGIMI X50 Ultra"), "row text " + r);
@@ -227,15 +227,15 @@ final class X50Tests {
 
         // ------------------------------------------------------------------------------- check, dry run, install
         for (String m : new String[] {"G0111", "G0100"}) {
-            boolean live = true;   // G0111 and G0100 (Revisions.G0100_LIVE, 2026-11-24): LIVE rows on 1.2.64
-            t("x50: check on the fake " + m + " 1.2.64: ready, " + (live ? "live" : "check only") + ", plan id, vbmeta_a only after the switch; the check writes nothing", () -> {
-                Scenario s = at("x50check" + m, m, "1.2.64");
+            boolean live = true;   // G0111 and G0100 (Revisions.G0100_LIVE, 2026-11-24): LIVE rows on 1.2.66
+            t("x50: check on the fake " + m + " 1.2.66: ready, " + (live ? "live" : "check only") + ", plan id, vbmeta_a only after the switch; the check writes nothing", () -> {
+                Scenario s = at("x50check" + m, m, "1.2.66");
                 Map<String, String> before = s.snapshot();
                 byte[] sup = s.superBytes();
                 String id = checkOk(s);
                 eq(id.length(), 64, "plan id");
                 eq(s.d.prop("sys.lumen.dsu.model"), m, "model");
-                eq(s.d.prop("sys.lumen.dsu.stock"), "1.2.64", "stock");
+                eq(s.d.prop("sys.lumen.dsu.stock"), "1.2.66", "stock");
                 eq(s.d.prop("sys.lumen.dsu.gate"), live ? "live" : "dry", "gate");
                 eq(s.d.prop("sys.lumen.dsu.live"), live ? "1" : "0", "live");
                 Engine.Plan p = plan(s);
@@ -256,7 +256,7 @@ final class X50Tests {
                 check(s.d.events.stream().noneMatch(e -> e.startsWith("write-open") || e.startsWith("hal") || e.contains(" rw")), "write in check " + s.d.events);
             });
             t("x50: dry run on the " + m + ": nothing written; WOULD lines name only slot b, super, misc, the stock vbmeta and the boot HAL", () -> {
-                Scenario s = at("x50dry" + m, m, "1.2.64");
+                Scenario s = at("x50dry" + m, m, "1.2.66");
                 String id = checkOk(s);
                 Map<String, String> before = s.snapshot();
                 byte[] sup = s.superBytes();
@@ -283,7 +283,7 @@ final class X50Tests {
                 for (String x : targets) check(!x.endsWith("_a") || x.equals("vbmeta_a"), "a write on the stock slot: " + x);
             });
             if (live)
-                t("x50: real install on the fake " + m + " 1.2.64, Google services no: only the planned writes, the stock slot byte for byte", () -> install(at("x50real" + m, m, "1.2.64"), false));
+                t("x50: real install on the fake " + m + " 1.2.66, Google services no: only the planned writes, the stock slot byte for byte", () -> install(at("x50real" + m, m, "1.2.66"), false));
         }
         t("x50: real install on the fake G0100 1.3.38 (2026-11-24, the Ultra Max open): only the planned writes, the stock slot byte for byte", () ->
                 install(at("x50real1338G0100", "G0100", "1.3.38"), false));
@@ -294,7 +294,7 @@ final class X50Tests {
             Engine.Plan p = install(s, true);
             check(p.google.on && p.gappsFile != null, "google on");
         });
-        t("x50: an old maintainer switch (property + plan file) changes nothing: 1.2.64 installs as without it, 1.2.54 stays closed", () -> {
+        t("x50: an old maintainer switch (property + plan file) changes nothing: 1.2.66 installs as without it, 1.2.54 stays closed", () -> {
             Scenario s = x50("x50oldsw");
             String id = checkOk(s);
             oldSwitch(s, id);
@@ -310,7 +310,7 @@ final class X50Tests {
         });
 
         // ------------------------------------------------------------------------------- refusals, nothing written
-        for (String[] mv : new String[][] {{"G0111", "1.2.54"}, {"G0100", "1.2.54"}}) {
+        for (String[] mv : new String[][] {{"G0111", "1.2.54"}, {"G0100", "1.2.54"}, {"G0111", "1.2.64"}, {"G0100", "1.2.64"}}) {
             String m = mv[0], fw = mv[1];
             t("x50: " + m + " on stock " + fw + ": check and dry run; a real install is refused with nothing written", () -> {
                 Scenario s = at("x50v" + fw.replace(".", "") + m, m, fw);

@@ -8,8 +8,10 @@ It never publishes: no pre-release, no channel file, no Latest, no catalog row g
   1. the model's facts (tools/release/model.py: tag, title, repository, assets, channel files);
   2. every asset of the kit present; tools/release/verify.sh on the kit (sums, signatures with the sibling refusing,
      trial.sh, both channel manifests): must end VERIFY_OK;
-  3. a model with updates: tools/release/channel_guard.py on the kit's channel files against the live ones (a channel
-     never goes below its live version_code);
+  3. a model with updates: tools/release/channel_guard.py on the kit's channel files against the live ones, the live
+     state alone deciding (nothing of the kit is read): only an exact 404 of the URL without a redirect is "not live
+     yet"; a live file needs a higher version_code (or the very same file) and its trial_only. The publish workflow
+     (the publish workflow) asks the guard the same again and uploads with it (create-only when not live);
   4. KIT/staged.json: tag, title, repository, every asset with size and sha256, the channel files, the source commit;
   5. --draft: a DRAFT GitHub release of the tag (target main, never Latest) holding the assets and notes.md: hidden
      from the public, from the API without a token and from every updater (they read the channel tags only), and no

@@ -21,8 +21,9 @@
 #       SHA256SUMS (the image line), notes.md and one file per channel of CHANNEL_LIST in KIT/channel/: an updater
 #       channel from finish (with the delta entry of tools/release/delta.py when there is one), an installer channel
 #       in the shape of its live file (the image, requires from the registry and the image, trial_only and a blobs set
-#       the image does not list kept from the live file). Next: the Mac signs KIT's small files (sign.sh), then
-#       verify.sh and publish.sh here.
+#       the image does not list kept from the live file; a model without a live file yet, its first release with
+#       updates, gets trial_only from the registry and needs the image's own blobs set; LIVE_BETA = a seed file or URL
+#       instead of the live file). Next: the Mac signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
 # A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
 #       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh on the Mac.
@@ -41,23 +42,55 @@ case $CMD:$KIND in
   *:ota|kit:computer|installer:computer) ;;
   *) die "$C has no update_engine updates (KIND=$KIND)" ;;
 esac
-FULL=${IMAGE%-system.img}-full-ota.zip
 sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 cd "$G" || die "no tree $G"
 
-beta_json() {  # OUT OTA_JSON CHANGELOG LIVE WIRE CHANNEL V VCODE MODEL NAME SHA SIZE URL VF BS: an Installer channel file
+beta_json() {  # OUT OTA_JSON CHANGELOG LIVE WIRE CHANNEL V VCODE MODEL NAME SHA SIZE URL VF BS GIVEN: an Installer channel file
   python3 -B - "$@" <<'PY'
-import json, sys, time, urllib.request
-out, ota, cl, live, wire, chan, v, vc, model, name, sha, size, url, vf, bs = sys.argv[1:16]
+import json, sys, time, urllib.error, urllib.request
+out, ota, cl, live, wire, chan, v, vc, model, name, sha, size, url, vf, bs, given = (sys.argv[1:] + [""])[:16]
 info = json.load(open(ota, encoding="utf-8"))
 text = json.load(open(cl, encoding="utf-8"))
 assert set(text) >= {"en", "ru"}, "the changelog needs en and ru"
+hops = []   # the redirects a request followed: GitHub redirects a file that exists, a 404 after one is not the file's own
+
+
+class Hop(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        hops.append(newurl)
+        return urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
+
+
+old, first = None, False
 try:
-    old = json.load(urllib.request.urlopen(live, timeout=60))
-except Exception as e:  # a model's first release with updates has no live beta file yet
+    old = json.load(urllib.request.build_opener(Hop).open(live, timeout=60) if "://" in live else open(live, encoding="utf-8"))
+except urllib.error.HTTPError as e:
+    # a model's first release with updates has no live beta file yet: that is a 404 of the default URL itself (as in
+    # channel_guard.py): not after a redirect, never a LIVE_BETA the caller gave, never another error
+    if e.code == 404 and not given and not hops and e.geturl() == live:
+        first = True
+    else:
+        sys.exit("no live %s (%s%s): give LIVE_BETA=<file or URL of the previous beta channel file>"
+                 % (live, e, ", after a redirect to " + hops[-1] if hops else ""))
+except Exception as e:
     sys.exit("no live %s (%s): give LIVE_BETA=<file or URL of the previous beta channel file>" % (live, e))
-assert old["device"] == wire and old["channel"] == chan and old["model"] == model, old
-assert int(vc) > old["version_code"], "version_code %s is not above the live %s" % (vc, old["version_code"])
+if not first and not isinstance(old, dict):
+    sys.exit("live %s is not a JSON object (%s): give LIVE_BETA=<file or URL of the previous beta channel file>"
+             % (live, type(old).__name__))
+if first:
+    # the first channel file of this model, nothing to keep: trial_only = the install from the trial is open nowhere
+    # for the model (the registry and the in-trial installer's table, as the Installer's own list says it)
+    sys.path.insert(0, "tools/devices")
+    import installer_index
+    ent = [e for e in installer_index.build(serial=1)["models"] if e["model"] == model and e["status"] == "supported"]
+    if len(ent) != 1:
+        sys.exit("no live %s and no supported Installer entry for %s: give LIVE_BETA=<file or URL of a beta channel file>" % (live, model))
+    if not bs.split():
+        sys.exit("no live %s and the image lists no blobs set: give LIVE_BETA=<file or URL of a beta channel file>" % live)
+    old = {"version_code": 0, "trial_only": not any(i["install"] for i in ent[0]["stock"]), "requires": {"blobs_set": []}}
+else:
+    assert old["device"] == wire and old["channel"] == chan and old["model"] == model, old
+    assert int(vc) > old["version_code"], "version_code %s is not above the live %s" % (vc, old["version_code"])
 m = {"schema": 1, "device": wire, "channel": chan, "published_utc": int(time.time()), "version": v,
      "version_code": int(vc), "build_utc": info["timestamp"], "build_id": info["build_id"],
      # the blobs set the in-trial installer binds: the image's own list, else (an image without a blobs reader list,
@@ -68,7 +101,8 @@ m = {"schema": 1, "device": wire, "channel": chan, "published_utc": int(time.tim
      "image": {"name": name, "size": int(size), "sha256": sha, "url": url},
      "changelog": {"en": text["en"], "ru": text["ru"]}, "packages": []}
 open(out, "w", encoding="utf-8").write(json.dumps(m, indent=2, ensure_ascii=False) + "\n")
-print(chan + " channel file: trial_only %s kept from the live file, requires %s" % (m["trial_only"], m["requires"]))
+print(chan + " channel file: trial_only %s %s, requires %s"
+      % (m["trial_only"], "from the registry (the first channel file of the model)" if first else "kept from the live file", m["requires"]))
 PY
 }
 
@@ -191,7 +225,7 @@ kit)
     VF=$(python3 -B tools/devices/devices.py get "$C" vendor_firmware) || die "vendor_firmware of $C"
     BS=$(cd release/ota && python3 -B -c "import make_manifest, sys; print(' '.join(make_manifest.blobs_sets(sys.argv[1])))" "$IMG") || die "blobs set of the image"
     ISHA=$(sha "$IMG"); ISIZE=$(wc -c < "$IMG" | tr -d ' '); IURL=https://github.com/$REPO/releases/download/$TAG/$IMAGE
-    beta_json "$K/channel/update-$CH.json" "$OUT/ota.json" "$CL" "$LIVE" "$WIRE" "$CH" "$V" "$VCODE" "$MODEL" "$IMAGE" "$ISHA" "$ISIZE" "$IURL" "$VF" "$BS" || die "the Installer channel file $CH"
+    beta_json "$K/channel/update-$CH.json" "$OUT/ota.json" "$CL" "$LIVE" "$WIRE" "$CH" "$V" "$VCODE" "$MODEL" "$IMAGE" "$ISHA" "$ISIZE" "$IURL" "$VF" "$BS" "${LIVE_BETA:+given}" || die "the Installer channel file $CH"
   done
   # shellcheck disable=SC2086
   python3 -B release/ota/check_publish.py --files "$K/notes.md" "$K/SHA256SUMS" $CF > "$K.check_publish.log" 2>&1 \

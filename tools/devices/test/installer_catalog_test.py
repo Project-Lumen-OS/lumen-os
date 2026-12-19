@@ -1016,7 +1016,27 @@ def app_update_cases(c, t):
               "a real X50 LumenUpdater: package, version code %r, the X50 platform certificate" % f["versionCode"])
 
 
+def stock_install_cases():
+    import installer_index
+    rows = {e["model"]: e["stock"] for e in installer_index.build(serial=1)["models"] if e["status"] == "supported"}
+    for models, allowed, trial in (
+        ("G0100 G0111", "v1.2.66 v1.3.38", "v1.2.54 v1.2.64"),
+        ("H0061 H0062 H0063", "v1.3.38 v1.3.44", "v1.2.54 v1.2.99"),
+        ("G0114 G0115 G0124 G0125", "v1.1.47 v1.2.27", ""),
+        ("G0155", "v1.1.66 v1.1.78", "v1.1.42"),
+        ("G0168 G0170", "v1.2.5", ""),
+        ("G0169", "v1.1.78 v1.2.11", "v1.1.66"),
+        ("G0171", "v1.2.11", "v1.1.66 v1.1.78"),
+    ):
+        for model in models.split():
+            stock = rows[model]
+            check(all(r["trial"] for r in stock) and sorted(r["version"] for r in stock if r["install"]) == allowed.split()
+                  and sorted(r["version"] for r in stock if not r["install"]) == trial.split(),
+                  "%s: permanent installation on %s, trial only on %s" % (model, allowed, trial or "none"))
+
+
 def main():
+    stock_install_cases()
     rels = json.loads((FIX / "releases.json").read_text())
     c = build_from(FIX)
     c1 = ic.for_file(c, 1)

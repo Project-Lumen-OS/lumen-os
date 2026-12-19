@@ -12,12 +12,8 @@ import java.util.List;
  *
  * <p>Every profile writes for real only on a LIVE row of {@link Revisions} (model code x stock version): HB G0130
  * on 6.16.24 / 6.17.12 and G0148 on 6.17.12, Z9X G0082 on 6.15.58 / 6.15.62 (decision 2026-11-11, his unit),
- * X50 Ultra G0111 on 1.2.64 (2026-11-13, gsi-stock analysis; the Ultra Max G0100 behind
- * Revisions.G0100_LIVE, on since 2026-11-24: 1.2.64, 1.2.66 and 1.3.38 as the G0111). DRY rows plan and
- * dry-run, every other stock version is refused. The TITAN Noir H0061, Pro H0062 and Max H0063 have DRY rows and are
- * LIVE on 1.3.38 (2026-11-29). Every RS model (the RS 20 recipe's HIDL models with the T10, the RS30 recipe's
- * 32-bit models) has its own profile and LIVE rows on its known stock versions (2026-12-16). MIRA, AURA and the
- * Play 6 are refused with the reason.
+ * X50 Ultra and Ultra Max on 1.2.66 / 1.3.38, TITAN Noir models on 1.3.38 / 1.3.44.
+ * RS models have separate profiles. DRY permits checks and dry runs only.
  */
 public final class Profile {
     public final String id, model, name;
