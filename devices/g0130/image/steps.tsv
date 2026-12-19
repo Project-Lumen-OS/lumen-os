@@ -27,6 +27,7 @@ lumen	line	lumen_media.rc	on post-fs-data && property:ro.lumen.hb.c2foundation=1
 lumen	line	{LPROPF}	ro.lumen.hb.c2foundation=1
 # the install from a DSU try: every trigger needs ro.gsid.image_running=1, the props carry ro.lumen.dsu_install=1
 lumen,install	dsu_rc	lumen_dsu_install.rc
+lumen,install	need	privapp-permissions-lumendsuinstall.xml
 lumen,install	line	{LPROPF}	ro.lumen.dsu_install=1
 lumen,install	sh_n	lumen_dsu_install.sh
 # the public release: the one blobs reader of every model (tools/ota/image/lumen_blobs.sh) with the HB's settings
@@ -136,6 +137,7 @@ lumen	install	0644	privapp-permissions-setup.xml	{sys}/etc/permissions/privapp-p
 lumen	install	0644	signed_stage/apps/LumenProjector.apk	{sys}/priv-app/LumenProjector/LumenProjector.apk
 lumen	install	0644	privapp-permissions-lumenprojector.xml	{sys}/etc/permissions/privapp-permissions-lumenprojector.xml
 lumen,install	install	0644	signed_stage/apps/LumenDsuInstall.apk	{sys}/priv-app/LumenDsuInstall/LumenDsuInstall.apk
+lumen,install	install	0644	privapp-permissions-lumendsuinstall.xml	{sys}/etc/permissions/privapp-permissions-lumendsuinstall.xml
 lumen,install	install	0644	lumen_dsu_install.rc	{sys}/etc/init/lumen_dsu_install.rc
 lumen,install	install	0755	lumen_dsu_install.sh	{sys}/etc/lumen/lumen_dsu_install.sh
 lumen,info	install	0644	signed_stage/apps/LumenInfo.apk	{sys}/priv-app/LumenInfo/LumenInfo.apk

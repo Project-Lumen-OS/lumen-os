@@ -22,8 +22,9 @@
 #       channel from finish (with the delta entry of tools/release/delta.py when there is one), an installer channel
 #       in the shape of its live file (the image, requires from the registry and the image, trial_only and a blobs set
 #       the image does not list kept from the live file; a model without a live file yet, its first release with
-#       updates, gets trial_only from the registry and needs the image's own blobs set; LIVE_BETA = a seed file or URL
-#       instead of the live file). Next: the Mac signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
+#       updates, gets trial_only from the registry and needs the image's own blobs set, blobs_allow.txt or the list the
+#       repo's recipe installs under the name its blobs.conf gives (the image's files byte for byte); LIVE_BETA = a
+#       seed file or URL instead of the live file). Next: the Mac signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
 # A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
 #       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh on the Mac.
@@ -45,10 +46,10 @@ esac
 sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 cd "$G" || die "no tree $G"
 
-beta_json() {  # OUT OTA_JSON CHANGELOG LIVE WIRE CHANNEL V VCODE MODEL NAME SHA SIZE URL VF BS GIVEN: an Installer channel file
+beta_json() {  # OUT OTA_JSON CHANGELOG LIVE WIRE CHANNEL V VCODE MODEL NAME SHA SIZE URL VF BS GIVEN IMAGE_FILE CODENAME: an Installer channel file
   python3 -B - "$@" <<'PY'
 import json, sys, time, urllib.error, urllib.request
-out, ota, cl, live, wire, chan, v, vc, model, name, sha, size, url, vf, bs, given = (sys.argv[1:] + [""])[:16]
+out, ota, cl, live, wire, chan, v, vc, model, name, sha, size, url, vf, bs, given, img, cn = (sys.argv[1:] + ["", "", ""])[:18]
 info = json.load(open(ota, encoding="utf-8"))
 text = json.load(open(cl, encoding="utf-8"))
 assert set(text) >= {"en", "ru"}, "the changelog needs en and ru"
@@ -80,11 +81,29 @@ if not first and not isinstance(old, dict):
 if first:
     # the first channel file of this model, nothing to keep: trial_only = the install from the trial is open nowhere
     # for the model (the registry and the in-trial installer's table, as the Installer's own list says it)
+    # Without the local Installer index we cannot determine trial_only. Do not look up an
+    # unrelated installed module or infer eligibility from the image.
+    import os
+    if not os.path.isfile("tools/devices/installer_index.py"):
+        sys.exit("no live %s and no local Installer index for %s: give LIVE_BETA=<file or URL of a beta channel file>"
+                 % (live, model))
     sys.path.insert(0, "tools/devices")
     import installer_index
     ent = [e for e in installer_index.build(serial=1)["models"] if e["model"] == model and e["status"] == "supported"]
     if len(ent) != 1:
         sys.exit("no live %s and no supported Installer entry for %s: give LIVE_BETA=<file or URL of a beta channel file>" % (live, model))
+    # an image whose line keeps its allow list under the name its blobs.conf gives lists its set there: taken only when
+    # the image carries, byte for byte, the files the repo's own recipe for the model installs (nothing of the image is
+    # parsed or run). Looked up here only, on the first file of a model (the exact 404, no LIVE_BETA): a model with a
+    # live file or a seed never reads it
+    if not bs.split():
+        sys.path.insert(0, "release/ota")
+        try:
+            import make_manifest
+            bs = " ".join(make_manifest.named_blobs_sets(img, cn))
+        except Exception as e:
+            sys.exit("no live %s and the image lists no blobs set (and is not the image of the repo's recipe for %s: %s): "
+                     "give LIVE_BETA=<file or URL of a beta channel file>" % (live, cn, e))
     if not bs.split():
         sys.exit("no live %s and the image lists no blobs set: give LIVE_BETA=<file or URL of a beta channel file>" % live)
     old = {"version_code": 0, "trial_only": not any(i["install"] for i in ent[0]["stock"]), "requires": {"blobs_set": []}}
@@ -225,7 +244,7 @@ kit)
     VF=$(python3 -B tools/devices/devices.py get "$C" vendor_firmware) || die "vendor_firmware of $C"
     BS=$(cd release/ota && python3 -B -c "import make_manifest, sys; print(' '.join(make_manifest.blobs_sets(sys.argv[1])))" "$IMG") || die "blobs set of the image"
     ISHA=$(sha "$IMG"); ISIZE=$(wc -c < "$IMG" | tr -d ' '); IURL=https://github.com/$REPO/releases/download/$TAG/$IMAGE
-    beta_json "$K/channel/update-$CH.json" "$OUT/ota.json" "$CL" "$LIVE" "$WIRE" "$CH" "$V" "$VCODE" "$MODEL" "$IMAGE" "$ISHA" "$ISIZE" "$IURL" "$VF" "$BS" "${LIVE_BETA:+given}" || die "the Installer channel file $CH"
+    beta_json "$K/channel/update-$CH.json" "$OUT/ota.json" "$CL" "$LIVE" "$WIRE" "$CH" "$V" "$VCODE" "$MODEL" "$IMAGE" "$ISHA" "$ISIZE" "$IURL" "$VF" "$BS" "${LIVE_BETA:+given}" "$IMG" "$C" || die "the Installer channel file $CH"
   done
   # shellcheck disable=SC2086
   python3 -B release/ota/check_publish.py --files "$K/notes.md" "$K/SHA256SUMS" $CF > "$K.check_publish.log" 2>&1 \

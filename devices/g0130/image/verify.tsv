@@ -114,6 +114,7 @@ in	add	system/etc/init/lumen_bt.rc	0:0	644	u:object_r:system_file:s0	lumen_bt.rc
 # 1.0.10-beta1: the install from a DSU try (apps/live-installer); Files; the HDMI receiver bridge; the report helper;
 # the power-on sound gate
 in,install	add	system/priv-app/LumenDsuInstall/LumenDsuInstall.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenDsuInstall.apk
+in,install	add	system/etc/permissions/privapp-permissions-lumendsuinstall.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-lumendsuinstall.xml
 in	add	system/priv-app/LumenFiles/LumenFiles.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenFiles.apk
 in	add	system/priv-app/LumenStore/LumenStore.apk	0:0	644	u:object_r:system_file:s0	signed_stage/apps/LumenStore.apk
 in,install	add	system/etc/init/lumen_dsu_install.rc	0:0	644	u:object_r:system_file:s0	lumen_dsu_install.rc
@@ -241,12 +242,12 @@ public	version-code	system/product/etc/build.prop	{ver}
 public,ota	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	public release: otacerts.zip holds @got@, must be ota.x509.pem and ota_next.x509.pem
 # a Lumen OS Live only image (no flag ota, no flag install): no updater, no OTA gate, no install for good
 public,!ota	absent	Lumen OS Live only image: @0@ is in the image	system/app/LumenUpdater	system/bin/bootctl	system/etc/lumen/lumen_ota.sh	system/etc/lumen/ota_gate.conf	system/etc/init/lumen_ota.rc
-in,!install	absent	no install for good: @0@ is in the image	system/priv-app/LumenDsuInstall	system/etc/init/lumen_dsu_install.rc	system/etc/lumen/lumen_dsu_install.sh
+in,!install	absent	no install for good: @0@ is in the image	system/priv-app/LumenDsuInstall	system/etc/permissions/privapp-permissions-lumendsuinstall.xml	system/etc/init/lumen_dsu_install.rc	system/etc/lumen/lumen_dsu_install.sh
 public,!ota	prop-none	system/product/etc/build.prop	last	Lumen OS Live only image: product build.prop has @0@	ro.lumen.ota.gate	ro.lumen.ota.manifest_url	ro.lumen.ota.device
 in,!install	prop-none	system/product/etc/build.prop	last	no install for good: product build.prop has @0@	ro.lumen.dsu_install
 # every image of a Lumen OS Live only model (liveonly), of every kind: no OTA certificates, no OTA client, no install
 # for good, no OTA or install property at all
-liveonly	absent	Lumen OS Live only image: @0@ is in the image	system/etc/security/otacerts.zip	system/app/LumenUpdater	system/bin/bootctl	system/etc/lumen/lumen_ota.sh	system/etc/lumen/ota_gate.conf	system/etc/init/lumen_ota.rc	system/priv-app/LumenDsuInstall	system/etc/init/lumen_dsu_install.rc	system/etc/lumen/lumen_dsu_install.sh
+liveonly	absent	Lumen OS Live only image: @0@ is in the image	system/etc/security/otacerts.zip	system/app/LumenUpdater	system/bin/bootctl	system/etc/lumen/lumen_ota.sh	system/etc/lumen/ota_gate.conf	system/etc/init/lumen_ota.rc	system/priv-app/LumenDsuInstall	system/etc/permissions/privapp-permissions-lumendsuinstall.xml	system/etc/init/lumen_dsu_install.rc	system/etc/lumen/lumen_dsu_install.sh
 liveonly	prop-prefix-none	system/product/etc/build.prop	last	ro.lumen.ota.	Lumen OS Live only image: product build.prop has @0@
 liveonly	prop-prefix-none	system/build.prop	last	ro.lumen.ota.	Lumen OS Live only image: system build.prop has @0@
 liveonly	prop-none	system/product/etc/build.prop	last	Lumen OS Live only image: product build.prop has @0@	ro.lumen.dsu_install

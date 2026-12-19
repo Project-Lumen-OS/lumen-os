@@ -6,7 +6,7 @@
 #   1. every variant plan of every descriptor runs check_privapp.py's check on its tree, image or tar (build.py
 #      has_privapp_check; a plan without it is refused), and every recipe that composes on a base with this tree's
 #      priv-apps makes their list with check_privapp.py gen;
-#   2. the check and gen on scratch trees and a tar: tiny manifests linked by aapt2 (privapp/*.xml -> *.bin): the
+#   2. the check and gen on scratch trees and a tar: binary manifests from privapp/*.xml: the
 #      privileged flag and signatureOrSystem count, signature and normal do not, uses-permission-sdk-23 counts, a list
 #      counts only in its own partition (etc/permissions and etc/sysconfig), deny-permission counts and gen keeps it,
 #      gen lists only the stage's apps, refuses one outside the system partition and a stage with none of them;
@@ -24,6 +24,10 @@ TOOL = os.path.join(G, "tools", "build", "check_privapp.py")
 sys.path[:0] = [os.path.join(G, "tools", "build")]
 import build
 bad = []
+# The export installs the public workflow instead of the private suite runner. Missing inputs
+# must never switch a source checkout to the export contract.
+PUBLIC = (os.path.isfile(os.path.join(G, ".github", "workflows", "host-tests.yml")) and
+          not os.path.isfile(os.path.join(G, "tools", "arch", "suites.sh")))
 
 
 def ok(name, cond, detail=""):
@@ -58,6 +62,47 @@ for c in devs:
                                                       for _, op, a in steps))
     ok("planned_%s" % c, plans > 0)
 
+# ---- 1b. a recipe that lists its priv-apps by hand (no gen step: the HB line) has an entry for every priv-app of this
+# tree that asks for READ_PRIVILEGED_PHONE_STATE (signature|privileged: the statistics unit reads the serial).
+# The HB projector uses the system uid and its manifest patch removes the request. Check unpatched manifests here.
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import xml.etree.ElementTree as ET
+import assemble_app
+SERIAL = "android.permission.READ_PRIVILEGED_PHONE_STATE"
+A_NAME = "{http://schemas.android.com/apk/res/android}name"
+seen = set()
+for c in devs:
+    d = build.descriptor(G, c)
+    overlay = {os.path.basename(p): p.replace("{codename}", c) for p in d.raw.get("overlays", "").split()}
+    for name, args in build.variants(d):
+        for s in d.raw.get("samples", "").split():
+            try:
+                v, steps = build.plan_variant(d, s, args, G)
+            except build.RecipeError:
+                continue
+            if any(op == "run" and a[:2] == ["check_privapp.py", "gen"] for _, op, a in steps):
+                continue
+            entries = {}      # package -> permissions of the lists this plan installs
+            for _, op, a in steps:
+                if op == "install" and len(a) == 3 and "/etc/permissions/" in a[2] and a[1] in overlay:
+                    for pp in ET.parse(os.path.join(G, overlay[a[1]])).getroot().iter("privapp-permissions"):
+                        entries.setdefault(pp.get("package"), set()).update(p.get("name") for p in pp)
+            for _, op, a in steps:
+                if not (op == "install" and len(a) == 3 and "/priv-app/" in a[2] and a[1].startswith("signed_stage/apps/")):
+                    continue
+                app = os.path.basename(a[1])[:-len(".apk")]
+                rec = assemble_app.find_recipe(G, c, app)
+                m = assemble_app.manifest_path(G, c, app)
+                if not rec or not m or assemble_app.parse(G, rec, c, strict=False)["patches"]:
+                    continue
+                root = ET.parse(os.path.join(G, m)).getroot()
+                if SERIAL in {e.get(A_NAME) for e in root.iter("uses-permission")}:
+                    seen.add((c, app))
+                    ok("hand_list_%s_%s_%s_%s" % (c, name, s, app), SERIAL in entries.get(root.get("package"), set()),
+                       "%s (%s) asks for %s: no privapp-permissions entry in the lists the plan installs" % (
+                           app, root.get("package"), SERIAL))
+ok("hand_list_reads_the_installer_of_g0130", ("g0130", "LumenDsuInstall") in seen, sorted(seen))
+
 
 def rule_cases(mod):
     gen_only = [(1, "run", ["check_privapp.py", "gen", "{sys}", "{in}/stage", "x.xml"])]
@@ -74,11 +119,65 @@ ok("rule_cases", not f, f)
 
 
 # ---- 2. the check and gen
+# Build binary XML in memory from the four small manifests. The exported tests need neither
+# aapt2 nor a precompiled APK. Compare the same fields against aapt2 in the source checkout.
+sys.path[:0] = [os.path.join(G, "tools", "base_patch"), os.path.join(G, "tools", "lumen")]
+import axml
+import apkinfo
+import struct
+
+
+def binary_manifest(path):
+    levels = {"normal": 0, "signature": 2, "signatureOrSystem": 3,
+              "signature|privileged": 18, "signature|privileged|development": 50}
+    strings = []
+
+    def index(s):
+        if s not in strings:
+            strings.append(s)
+        return strings.index(s)
+
+    def element(node):
+        tag = index(node.tag)
+        attrs = bytearray()
+        for key, value in node.items():
+            ns = index(axml.ANDROID_NS) if key.startswith("{" + axml.ANDROID_NS + "}") else axml.NONE
+            name = key.split("}")[-1]
+            if name == "protectionLevel":
+                raw, kind, data = axml.NONE, 0x11, levels[value]  # TYPE_INT_HEX
+            else:
+                raw, kind, data = index(value), axml.T_STRING, index(value)
+            attrs += struct.pack("<IIIHBBI", ns, index(name), raw, 8, 0, kind, data)
+        start = struct.pack("<HHIII", axml.XML_START_EL, 16, 36 + len(attrs), 1, axml.NONE)
+        start += struct.pack("<IIHHHHHH", axml.NONE, tag, 20, 20, len(node.attrib), 0, 0, 0)
+        end = struct.pack("<HHIIIII", axml.XML_END_EL, 16, 24, 1, axml.NONE, axml.NONE, tag)
+        return start + attrs + b"".join(element(child) for child in node) + end
+
+    nodes = element(ET.parse(path).getroot())
+    body = axml._write_pool(strings, 0) + nodes
+    return struct.pack("<HHI", axml.RES_XML, 8, 8 + len(body)) + body
+
+
+def fields(data):
+    return [(depth, tag, {k: v for k, v in attrs.items() if k in ("package", "name", "protectionLevel")})
+            for depth, tag, attrs in apkinfo.parse_axml(data)]
+
+
+manifests = {}
+for name in ("framework", "app", "base", "product"):
+    data = binary_manifest(os.path.join(FIX, name + ".xml"))
+    if not PUBLIC:
+        with open(os.path.join(FIX, name + ".bin"), "rb") as f:
+            linked = f.read()
+        ok("manifest_matches_aapt2_" + name, fields(data) == fields(linked))
+        data = linked
+    manifests[name] = data
+
+
 def apk(path, name, extra=b""):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with zipfile.ZipFile(path, "w") as z:      # fixed times: the same APK has the same bytes in every tree
-        z.writestr(zipfile.ZipInfo("AndroidManifest.xml", (2009, 1, 1, 0, 0, 0)),
-                   open(os.path.join(FIX, name + ".bin"), "rb").read())
+        z.writestr(zipfile.ZipInfo("AndroidManifest.xml", (2009, 1, 1, 0, 0, 0)), manifests[name])
         z.writestr(zipfile.ZipInfo("classes.dex", (2009, 1, 1, 0, 0, 0)), b"dex\n" + extra)
 
 

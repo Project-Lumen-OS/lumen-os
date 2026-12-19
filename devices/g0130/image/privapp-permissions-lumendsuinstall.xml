@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen OS on the Z9X HB: /system/etc/permissions/privapp-permissions-lumendsuinstall.xml (0644, root:root, system_file).
+     org.lumen.dsuinstall (apps/live-installer, the install for good from Lumen OS Live) lives in
+     /system/priv-app/LumenDsuInstall, signed with the goat_elegant platform key, no sharedUserId: unlike the HB
+     projector (the system uid, which needs no grant) it holds READ_PRIVILEGED_PHONE_STATE only through this entry.
+     The app reads Build.getSerial only to make the unit of its one statistics ping (lumen-privacy UnitId: 16 bits of
+     scrypt, never the serial itself); without the grant the unit would be empty. Every permission it requests that
+     framework-res defines with the privileged flag must be listed for ro.control_privapp_permissions=enforce
+     (tools/build/check_privapp.py). Installed with the app (the flag install of the HB line). -->
+<permissions>
+    <privapp-permissions package="org.lumen.dsuinstall">
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+    </privapp-permissions>
+</permissions>

@@ -67,8 +67,13 @@ def family(codename):
         return {"conf": True, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py", "--device", codename],
                 "cert": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
                 "key": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}
+    # The export maps the release certificates to keys/public. Select by checkout layout,
+    # never by certificate availability: a missing certificate must not change the trust source.
+    exported = (os.path.isfile(os.path.join(G, ".github", "workflows", "host-tests.yml")) and
+                not os.path.isfile(os.path.join(G, "tools", "arch", "suites.sh")))
+    certs = os.path.join(G, "keys", "public") if exported else os.path.join(G, "tools", "sign", "release_certs")
     return {"conf": False, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py"],
-            "cert": os.path.join(G, "tools", "sign", "release_certs", "ota.x509.pem"),
+            "cert": os.path.join(certs, "ota.x509.pem"),
             "key": os.path.expanduser("~/.lumen-keys/ota.pk8")}
 
 

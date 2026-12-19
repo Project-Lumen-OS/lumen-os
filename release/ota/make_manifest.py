@@ -452,7 +452,91 @@ def device_package(dev, zpath, kind, base_url, version, image_sha, from_id=None)
     return package(zpath, kind, base_url, from_id, check)
 
 
+# The allow list of a first Installer channel file, for an image that lists no blobs_allow.txt (the line keeps its list
+# under the name its blobs.conf gives): nothing is parsed or run from the image. The set is taken only when the image
+# carries, byte for byte, the files the repo's own recipe for the device installs (blobs.conf, the allow list at the
+# name that blobs.conf gives, lumen_blobs.sh), as regular files; the name and the set come from the repo's files.
+# That the device accepts that blobs.conf is proven in the unit test (model_test.py), which runs the checked-in
+# lumen_blobs.sh settings check over every blobs.conf CHECKED_IN_CONFS lists; the recipe's conf must be one of them.
+NAMED_ALLOW = re.compile(r"(?!\.)[a-z0-9_.]*_allow\.txt")
+READER = "release/ota/image/lumen_blobs.sh"
+
+
+class NamedListError(Exception):
+    pass
+
+
+def checked_in_confs(root=G):
+    """The blobs.conf files of the tree (repo paths): the ones the unit test proves the device's reader accepts."""
+    import glob
+    pats = ("devices/*/image/blobs.conf", "vendors/**/image/blobs.conf", "release/ota/image/blobs.conf")
+    return sorted({os.path.relpath(p, root) for x in pats for p in glob.glob(os.path.join(root, x), recursive=True)})
+
+
+def recipe_blobs(codename, root=G):
+    """(blobs.conf, allow list, reader) repo paths of the files the build recipe of CODENAME installs into the image."""
+    for p in (os.path.join(root, "tools", "devices"), os.path.join(root, "tools", "build")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import build
+    d = build.descriptor(root, codename)
+    staged = [os.path.normpath(f) for f in build.stage_files(root, d)]
+    conf = _one("blobs.conf", [f for f in staged if os.path.basename(f) == "blobs.conf"])
+    reader = _one("lumen_blobs.sh", [f for f in staged if os.path.basename(f) == "lumen_blobs.sh"])
+    lists = _one("allow list (blobs=)", [os.path.normpath(f) for f in d.list("blobs")])
+    return conf, lists, reader
+
+
+def _one(what, xs):
+    if len(set(xs)) != 1:
+        raise NamedListError("the recipe installs %d %s, not one" % (len(set(xs)), what))
+    return xs[0]
+
+
+def conf_allow_name(conf, what="blobs.conf"):
+    """The allow list name of a blobs.conf of the repo (bytes): its one allow= line, a name the device's reader accepts
+    (the host test runs the reader's own settings check over every checked-in blobs.conf and compares)."""
+    try:
+        names = [x[len("allow="):] for x in conf.decode("utf-8").split("\n") if x.startswith("allow=")]
+    except UnicodeDecodeError:
+        names = []
+    if len(names) != 1 or not NAMED_ALLOW.fullmatch(names[0]):
+        raise NamedListError("%s gives no single allow list name" % what)
+    return names[0]
+
+
+def named_blobs_sets(img, codename, root=G):
+    """The set= lines of the allow list the repo's recipe for CODENAME installs, for an image that carries exactly the
+    files of that recipe (blobs.conf, the allow list at the name blobs.conf gives, lumen_blobs.sh: regular files, same
+    sha256). Anything else raises NamedListError with the reason."""
+    try:
+        conf, allow, reader = recipe_blobs(codename, root)
+        if conf not in checked_in_confs(root):
+            raise NamedListError("the recipe's %s is not one of the checked-in blobs.conf files the host test proves" % conf)
+        if reader != READER:
+            raise NamedListError("the recipe's reader is %s, not %s" % (reader, READER))
+        repo = {p: open(os.path.join(root, p), "rb").read() for p in (conf, allow, reader)}
+        name = conf_allow_name(repo[conf], conf)
+        for path, ipath in ((conf, "blobs.conf"), (allow, name), (reader, "lumen_blobs.sh")):
+            ipath = "/system/etc/lumen/" + ipath
+            k, why = ota_conf.kind_info(img, ipath)
+            if k != "file":
+                raise NamedListError("the image's %s is not a regular file%s" % (ipath, " (%s)" % why if why else ""))
+            got = ota_conf.cat(img, ipath)
+            if got is None or hashlib.sha256(got).digest() != hashlib.sha256(repo[path]).digest():
+                raise NamedListError("the image's %s differs from the recipe's %s" % (ipath, path))
+        sets = [x.split("=", 1)[1].strip() for x in repo[allow].decode("utf-8", "replace").splitlines() if x.startswith("set=")]
+        if not sets:
+            raise NamedListError("%s lists no set=" % allow)
+        return sets
+    except NamedListError:
+        raise
+    except Exception as e:
+        raise NamedListError("%s: %s" % (type(e).__name__, e))
+
+
 def blobs_sets(img):
+    """The set= lines of the image's /system/etc/lumen/blobs_allow.txt."""
     b = ota_conf.cat(img, "/system/etc/lumen/blobs_allow.txt")
     if b is None:
         return []

@@ -306,6 +306,125 @@ def cat(img, path, dump=None):
     return r.stdout
 
 
+# The inode type of `dump.erofs --path=P IMG`. Nothing is searched: the answer must be exactly the six lines that
+# erofs-utils v1.9.1 (dump/main.c erofsdump_show_fileinfo, stdout) prints for an inode, each line matched whole against
+# the grammar of its printf format, and only then the type field is read. The fields, with the source format they come
+# from (U64 = PRIu64 digits, no sign, no leading zero, below 2**64; U32 = %u the same below 2**32):
+#   Path : <P>                                       "Path : %s\n"  (erofs_get_pathname: must equal the path asked)
+#   Size: U64  On-disk size: U64  <type>             "Size: %" PRIu64 "  On-disk size: %" PRIu64 "  %s\n", the type
+#                                                    one of the 8 of file_category_types[erofs_mode_to_ftype()]
+#   NID: U64   Links: U32   Layout: [0-4]   Compression ratio: R%
+#                                                    "NID: %" PRIu64 "   " "Links: %u   " "Layout: %d   Compression
+#                                                    ratio: %.2f%%\n"; the layout is the datalayout, 0..4
+#                                                    (EROFS_INODE_FLAT_PLAIN .. EROFS_INODE_CHUNK_BASED, any other one
+#                                                    makes the tool fail before it prints); R is the value the tool
+#                                                    computes, (double)(100 * size) / (double)i_size, as %.2f ("nan",
+#                                                    "-nan" for 0/0, "inf" for x/0), checked against Size and On-disk size
+#   Inode size: (32|64)   Xattr size: U32            "Inode size: %d   " "Xattr size: %u\n"; the size of a compact or
+#                                                    of an extended inode
+#   Uid: U32   Gid: U32  Access: 0OOO/rwxrwxrwx      "Uid: %u   Gid: %u  " "Access: %04o/%s\n"; i_mode & 0777, and the
+#                                                    9 characters of "rwxrwxrwx" with a '-' for each bit that is 0:
+#                                                    they must be those of the octal number
+#   Timestamp: T.NNNNNNNNN                           "Timestamp: %s.%09d\n"; T is strftime "%Y-%m-%d %H:%M:%S" of
+#                                                    localtime(i_mtime) or, where localtime fails, "%lld" of (s64)i_mtime
+#                                                    (17..19 digits); the nanoseconds are %09d, taken here only as 9
+#                                                    digits (a u32 outside 0..999999999 can come only from a corrupt inode)
+# `dump.erofs --version` must print, on stdout, exactly one line equal to one of DUMP_VERSIONS (the banner of
+# erofsdump_print_version: "dump.erofs (erofs-utils) %s\n") and nothing on stderr; it is asked before every answer.
+DUMP_VERSIONS = ("dump.erofs (erofs-utils) 1.9", "dump.erofs (erofs-utils) 1.9.1")
+INODE_TYPES = {"regular file": "file", "directory": "dir", "symlink file": "link", "unknown type": "other",
+               "char dev": "other", "block dev": "other", "FIFO file": "other", "SOCK file": "other"}
+_U64 = r"(0|[1-9][0-9]{0,19})"
+_U32 = r"(0|[1-9][0-9]{0,9})"
+_LOCALTIME = (r"[0-9]{4,10}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01]) (?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)"
+              r"|-?[1-9][0-9]{16,18}")
+_INODE_LINES = (
+    re.compile(r"Size: %s  On-disk size: %s  (.*)" % (_U64, _U64)),
+    re.compile(r"NID: %s   Links: %s   Layout: ([0-4])   Compression ratio: (nan|-nan|inf|(?:0|[1-9][0-9]*)\.[0-9]{2})%%" % (_U64, _U32)),
+    re.compile(r"Inode size: (32|64)   Xattr size: %s" % _U32),
+    re.compile(r"Uid: %s   Gid: %s  Access: (0[0-7]{3})/([r-][w-][x-][r-][w-][x-][r-][w-][x-])" % (_U32, _U32)),
+    re.compile(r"Timestamp: (%s)\.([0-9]{9})" % _LOCALTIME))
+
+
+def _inode_fields(lines):
+    """The type token of the five inode lines when every field is in its grammar and the derived ones agree, else
+    (None, why)."""
+    m = [rx.fullmatch(x) for rx, x in zip(_INODE_LINES, lines)]
+    if not all(m):
+        return None, "line %d is not the printed form of the inode layout" % (m.index(None) + 2)
+    size, disk, tok = int(m[0].group(1)), int(m[0].group(2)), m[0].group(3)
+    if size >= 1 << 64 or disk >= 1 << 64 or int(m[1].group(1)) >= 1 << 64 or int(m[1].group(2)) >= 1 << 32:
+        return None, "a number out of its C type"
+    if int(m[2].group(2)) >= 1 << 32 or int(m[3].group(1)) >= 1 << 32 or int(m[3].group(2)) >= 1 << 32:
+        return None, "a number out of its C type"
+    ts = m[4].group(1)
+    if re.fullmatch(r"-?[0-9]+", ts):
+        if not -(1 << 63) <= int(ts) < 1 << 63:
+            return None, "the timestamp is out of its C type"
+    else:
+        y, mo, d = int(ts[:ts.index("-")]), int(ts[ts.index("-") + 1:][:2]), int(ts[ts.index("-") + 4:][:2])
+        if d > [31, 29 if y % 4 == 0 and (y % 100 != 0 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1]:
+            return None, "the timestamp names a day the month does not have"
+    num = (100 * disk) % (1 << 64)
+    want = ("nan", "-nan") if size == 0 and num == 0 else ("inf",) if size == 0 else ("%.2f" % (float(num) / float(size)),)
+    if m[1].group(4) not in want:
+        return None, "the compression ratio is not the one of the sizes"
+    mode = int(m[3].group(3), 8)
+    if m[3].group(4) != "".join(c if mode >> (8 - i) & 1 else "-" for i, c in enumerate("rwxrwxrwx")):
+        return None, "the access string is not the one of the access number"
+    if tok not in INODE_TYPES:
+        return None, "unknown inode type %r" % tok
+    return tok, ""
+
+
+def dump_banner(dump):
+    """(ok, shown): ok when `dump --version` printed on stdout exactly one line of DUMP_VERSIONS and nothing on stderr;
+    shown is what it printed, for the stop message. Asked every time, never cached."""
+    try:
+        r = subprocess.run([dump, "--version"], capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, "cannot run: %s" % e
+    out = r.stdout.decode("utf-8", "replace")
+    return r.returncode == 0 and r.stderr == b"" and out in [v + "\n" for v in DUMP_VERSIONS], \
+        "stdout %r stderr %r rc %d" % (out, r.stderr.decode("utf-8", "replace"), r.returncode)
+
+
+def kind_info(img, path, dump=None):
+    """(type, why) of a path of an erofs image (dump.erofs --path, read only): type is "file" (regular), "link"
+    (symlink), "dir", "other" or None when the path is not there; why says what made it "other" (else ""). dump.erofs
+    --cat answers a symlink with its target, so a reader that wants a file asks for this first. The formatter must
+    print the banner of DUMP_VERSIONS (asked right before, every time); the answer must be exactly the six lines above,
+    the first being "Path : " + path as asked (a path with a newline is refused), with a trailing newline and nothing
+    on stderr: anything else is "other". Only the type field of the second line is read, never searched."""
+    dump = dump or tool("dump.erofs")
+    ok, shown = dump_banner(dump)
+    if not ok:
+        return "other", "dump.erofs --version printed %s, not exactly one line of: %s" % (shown, ", ".join(DUMP_VERSIONS))
+    if "\n" in path:
+        return "other", "a path with a newline"
+    r = subprocess.run([dump, "--path=" + path, img], capture_output=True)
+    t = r.stdout.decode("utf-8", "replace")
+    # not there: the tool failed, printed nothing, or printed only its "<E> ..." error lines (dump.erofs 1.9 exits 0)
+    if r.returncode or all(x == "" or x.startswith("<E> ") for x in t.split("\n")):
+        return None, ""
+    if r.stderr:
+        return "other", "dump.erofs printed on stderr: %r" % r.stderr.decode("utf-8", "replace")[:200]
+    lines = t.split("\n")
+    if len(lines) != 7 or lines[6] != "":
+        return "other", "the answer is not exactly six lines"
+    if lines[0] != "Path : " + path:
+        return "other", "the answer names %r, not the path asked" % lines[0][len("Path : "):]
+    tok, why = _inode_fields(lines[1:6])
+    if tok is None:
+        return "other", why
+    return INODE_TYPES[tok], ""
+
+
+def kind(img, path, dump=None):
+    """kind_info without the reason."""
+    return kind_info(img, path, dump)[0]
+
+
 def published(dev, img, sums):
     """img is the system image a release published: sums (its SHA256SUMS) is signed with this device's OTA key
     (sums + ".sig") and lists img's sha256. An older release was built from an older tree, so this tree's scanner may
