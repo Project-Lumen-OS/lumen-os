@@ -58,7 +58,7 @@ class InputListsTest {
         val programs = HostProgram.read(File(repository, HostProgram.FILE))
         val container = File(repository, "tools/container/Dockerfile").readText()
         val installed = Regex("\\b([a-z0-9][a-z0-9.+-]*)=(\\S+)").findAll(container.substringAfter("apt-get install")).map { it.groupValues[1] to it.groupValues[2] }.toMap()
-        assertEquals(programs.filter { it.use != "base" }.associate { it.pkg to it.version }, installed - setOf("openjdk-21-jdk-headless", "ca-certificates"))
+        assertEquals(programs.filter { "base" !in it.use }.associate { it.pkg to it.version }, installed - setOf("openjdk-21-jdk-headless", "ca-certificates"))
         val pins = File(repository, "image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs").walk().filter { it.isFile }.joinToString("") { it.readText() }
         assertEquals(emptyList<String>(), programs.filter { it.sha256 != null && it.sha256 !in pins }.map { it.path })
     }
@@ -66,7 +66,7 @@ class InputListsTest {
     @Test
     fun `doctor names what is missing, what is another version and what is right`() {
         val file = dir.put("bin/tool", "a program").apply { setExecutable(true) }
-        fun program(path: String, sha256: String?) = Doctor.program(HostProgram(path, "tools", "1.0", sha256, "image", "a test"), listOf(File(dir, "bin"))) { "0.9" }
+        fun program(path: String, sha256: String?) = Doctor.program(HostProgram(path, "tools", "1.0", sha256, setOf("image"), "a test"), listOf(File(dir, "bin"))) { "0.9" }
         assertEquals(Health.OK, program("$file", InputStore.sha256(file)).health)
         assertEquals(Health.OK, program("/nowhere/tool", null).health)
         program("$file", "0".repeat(64)).run { assertEquals(Health.WARN to true, health to ("here it is 0.9" in what)) }
@@ -88,6 +88,29 @@ class InputListsTest {
         assertEquals(File("/given"), AndroidSdk.place("/given", { "/home" }, dir))
         assertEquals(File("/home"), AndroidSdk.place(null, { "/home" }, dir))
         assertEquals(File(dir, "android-sdk"), AndroidSdk.place(null, { null }, dir))
+    }
+
+    @Test
+    fun `doctor names the NDK and the sources that LumenAirPlay lacks`() {
+        val sdk = AndroidSdk(repository)
+        val own = File(dir, sdk.ndk.home)
+        fun ask(place: File = own) = Doctor.airPlay(sdk, place, dir)
+        ask().run {
+            assertEquals(listOf(Health.MISS, Health.MISS), map { it.health })
+            assertTrue("there is none in $own" in this[0].what && "sdk -PwithNdk=true" in this[0].help!!)
+            assertTrue("apps/third_party/UxPlay" in this[1].help!!)
+        }
+        val older = dir.put("older/source.properties", "Pkg.Desc = Android NDK\nPkg.Revision = 27.2.1\n").parentFile
+        // The variable of a computer names an older one. It counts until ./gradlew sdk has brought the right one.
+        fun place() = AndroidSdk.ndkPlace(null, { name -> older.path.takeIf { name == "ANDROID_NDK_HOME" } }, own)
+        assertTrue("is 27.2.1" in ask(place())[0].what)
+        dir.put("${sdk.ndk.home}/source.properties", "Pkg.Revision = ${sdk.ndk.version}\n")
+        for (name in Doctor.SUBMODULES) dir.put("apps/third_party/$name/a file", "")
+        assertEquals(own, place())
+        assertEquals(older, AndroidSdk.ndkPlace(older, { null }, own))
+        assertEquals(listOf(Health.OK, Health.OK), ask(place()).map { it.health })
+        val task = File(repository, "image-plan/gradle/apps.gradle.kts").readLines().single { "parts.set(" in it }
+        assertEquals(Doctor.SUBMODULES.toSet(), Regex("\"(\\w+)/").findAll(task).map { it.groupValues[1] }.toSet())
     }
 
     @Test

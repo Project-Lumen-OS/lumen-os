@@ -6,10 +6,10 @@ import org.gradle.api.GradleException
 
 /**
  * A program or library of the host, a row of `tools/container/programs.tsv`. One with a [sha256] decides bytes of an image,
- * and the pinned file is the one in [version] of the Ubuntu package [pkg]. [use] is one of `image`, `inputs`, `sdk`,
- * `check`, `tests` and `base`.
+ * and the pinned file is the one in [version] of the Ubuntu package [pkg]. [use] has one or more of `image`, `inputs`, `sdk`,
+ * `check`, `airplay`, `tests` and `base`.
  */
-class HostProgram(val path: String, val pkg: String, val version: String, val sha256: String?, val use: String, val purpose: String) {
+class HostProgram(val path: String, val pkg: String, val version: String, val sha256: String?, val use: Set<String>, val purpose: String) {
     companion object {
         const val FILE = "tools/container/programs.tsv"
         private val COLUMNS = listOf("path", "package", "version", "sha256", "use", "purpose")
@@ -17,7 +17,7 @@ class HostProgram(val path: String, val pkg: String, val version: String, val sh
         fun read(file: File): List<HostProgram> {
             val lines = file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
             if (lines.firstOrNull() != COLUMNS || lines.any { it.size != COLUMNS.size }) throw GradleException("${file.name} is not a table of ${COLUMNS.joinToString(" ")}")
-            return lines.drop(1).map { (path, pkg, version, sha256, use, purpose) -> HostProgram(path, pkg, version, sha256.takeIf { it != "-" }, use, purpose) }
+            return lines.drop(1).map { (path, pkg, version, sha256, use, purpose) -> HostProgram(path, pkg, version, sha256.takeIf { it != "-" }, use.split(',').toSet(), purpose) }
         }
 
         private operator fun List<String>.component6() = this[5]
@@ -37,6 +37,10 @@ object Doctor {
     const val IMAGE_GIB = 14L
     const val BASE_GIB = 400L
     private const val MEMORY_GIB = 8L
+
+    /** The submodules that nativeAirPlay compiles. The fifth one is only there to be read. */
+    val SUBMODULES = listOf("UxPlay", "libplist", "boringssl", "alac")
+    private const val SUBMODULE_HOME = "apps/third_party"
 
     fun system(os: String, arch: String): Finding =
         if (os == "Linux" && arch == "amd64") Finding(Health.OK, "Linux amd64")
@@ -78,6 +82,19 @@ object Doctor {
     fun sdk(sdk: AndroidSdk, dir: File): List<Finding> = sdk.lacks(dir).let { lacks ->
         if (lacks.isEmpty()) listOf(Finding(Health.OK, "Android SDK in $dir"))
         else listOf(Finding(Health.MISS, "Android SDK in $dir: ${lacks.joinToString(", ")}", "./gradlew sdk, after you have read ${AndroidSdk.LICENCE_PAGE}"))
+    }
+
+    /** What only LumenAirPlay of the Store needs: the NDK in [place], and the sources of others below [root]. */
+    fun airPlay(sdk: AndroidSdk, place: File, root: File): List<Finding> {
+        val (wanted, found) = sdk.ndk.version to AndroidSdk.ndkVersion(place)
+        val empty = SUBMODULES.map { "$SUBMODULE_HOME/$it" }.filter { File(root, it).list().isNullOrEmpty() }
+        return listOf(
+            if (found == wanted) Finding(Health.OK, "Android NDK $wanted in $place")
+            else Finding(Health.MISS, if (found == null) "Android NDK $wanted, there is none in $place" else "Android NDK $wanted, the one in $place is $found",
+                "./gradlew sdk -PwithNdk=true, ${InputStore.mib(sdk.ndk.fingerprint.size)} to download"),
+            if (empty.isEmpty()) Finding(Health.OK, "the submodules ${SUBMODULES.joinToString(", ")}")
+            else Finding(Health.MISS, "the sources of others in ${empty.joinToString(", ")}", "git submodule update --init --depth 1 ${empty.joinToString(" ")}"),
+        )
     }
 
     fun inputs(lock: InputLock, store: InputStore): Finding {

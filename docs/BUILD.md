@@ -26,6 +26,19 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner sign --key $KEYS/platform.pk8 --cert 
 
 An emulator of Android TV 14 takes such a package. A projector with Lumen OS does not: its apps have the key of their release.
 
+### LumenAirPlay
+
+The AirPlay receiver comes from the Store, no image has it. It is the one app with code for the processor, so it needs the NDK and the sources of four other projects, which are submodules here:
+
+```sh
+git submodule update --init --depth 1 apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
+./gradlew sdk -PwithNdk=true                          # the licence of Google: ENVIRONMENT.md#the-android-sdk
+./gradlew fetchInputs -Pinputs=framework-headers      # the one file of inputs.lock that an app needs
+./gradlew app -Papp=LumenAirPlay
+```
+
+The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew doctor` says what of this is missing. `./gradlew storeApps` makes it together with the modules of the Store, `./gradlew :image-plan:storeModules` makes the modules alone, without the NDK.
+
 ## Images
 
 ```sh

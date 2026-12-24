@@ -1,8 +1,8 @@
 # The programs and libraries of the computer that the build starts, for ./gradlew doctor and for the Dockerfile beside this
 # file, which installs exactly these versions of Ubuntu 26.04. Where a SHA-256 stands, the file decides bytes of an image: a
 # checking build takes another one, a release does not.
-# use: image, inputs (fetchInputs), sdk (./gradlew sdk), check (./gradlew check), tests (./gradlew hostSuites, docs/TESTING.md), base (only a base
-# of your own, not in the container)
+# use: image, inputs (fetchInputs), sdk (./gradlew sdk), check (./gradlew check), airplay (only LumenAirPlay of the Store), tests (./gradlew
+# hostSuites, docs/TESTING.md), base (only a base of your own, not in the container). More than one have commas between them.
 path	package	version	sha256	use	purpose
 /usr/bin/mkfs.erofs	erofs-utils	1.9.1-1	d770f4cf4d3579da63584972ee1ad6b8da0c008947874dc469ebb1ef6648867d	image	packs an image
 /usr/bin/fsck.erofs	erofs-utils	1.9.1-1	8bc2596495e8d832cd94008aed4b301b1ec3fe512e430b39e608d5122a609d20	image	checks a packed image
@@ -21,7 +21,7 @@ path	package	version	sha256	use	purpose
 /usr/bin/curl	curl	8.18.0-1ubuntu2.9	-	tests	gets one file of Android for the test of a patch
 /usr/bin/fakeroot	fakeroot	1.37.2-1	-	tests	owners and modes of files without the rights of root
 /usr/bin/gawk	gawk	1:5.3.2-1ubuntu1.1	-	tests	an awk that hands on each line at once, as the one of a projector does
-/usr/bin/patch	patch	2.8-2ubuntu0.26.04.2	-	tests	applies a patch of Android
+/usr/bin/patch	patch	2.8-2ubuntu0.26.04.2	-	airplay,tests	changes a copy of the sources of others
 /usr/bin/zip	zip	3.0-15ubuntu3.1	-	tests	packs a neutral package
 /usr/lib/x86_64-linux-gnu/libfreetype.so.6	libfreetype6	2.14.2+dfsg-1ubuntu0.2	-	tests	draws text for Java
 /usr/lib/x86_64-linux-gnu/libfontconfig.so.1	libfontconfig1	2.17.1-3ubuntu1	-	tests	finds fonts for Java
