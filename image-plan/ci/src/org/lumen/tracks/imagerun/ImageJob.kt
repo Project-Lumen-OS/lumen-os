@@ -22,6 +22,9 @@ private const val SIGNED = "imagesigned-v1"
 private const val RELEASED = "imagereleased-v1"
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"
+/** What makes the parts that all images share, and what makes one image. Full names: Gradle searches `:apps` in the root alone. The case calls compares them with the tasks that there are. */
+internal val SHARED_CALL = listOf(":fetchInputs", ":image-plan:apps")
+internal const val IMAGE_CALL = ":image-plan:image"
 /** Where the task `apps` leaves the packages of all models, below image-plan. */
 internal const val APPS = "build/apps/packages"
 /** The end of every stage that nobody has connected. It is a refusal and no success, so nothing behind it runs. */
@@ -187,7 +190,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val images = planned.plan.images
         room(sharedHolder, images.first().pair.run { PoolPair(model, stock) }, "what ${images.size} images share", SHARED_DEMAND)
         Files.createDirectories(work)
-        Files.write(work.resolve("shared.args"), if (directory == null) listOf(":fetchInputs", ":apps") else listOf(NOTHING))
+        Files.write(work.resolve("shared.args"), if (directory == null) SHARED_CALL else listOf(NOTHING))
         say("IMAGE SHARED images=${images.size}")
     }
 
@@ -211,7 +214,8 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private fun inputs() {
         room(holder, PoolPair(image.pair.model, image.pair.stock), image.pair.name, IMAGE_DEMAND)
         Files.createDirectories(work)
-        val call = directory?.let { standInImage(planned, image, it, common) } ?: checkoutImage(planned, image, common)
+        // The checkout of a rehearsal has no Git that could say from when its commit is.
+        val call = directory?.let { standInImage(planned, image, it, common) } ?: (checkoutImage(planned, image, common) + if (inputs.rehearsal) listOf("-PbuildId=200001010000") else emptyList())
         Files.writeString(work.resolve("began"), "${Instant.now().epochSecond}")
         Files.write(work.resolve("image.args"), call)
         say("IMAGE INPUTS ${image.pair.name} equal to the common part, room on ${runner.id}, ${call[0]}")

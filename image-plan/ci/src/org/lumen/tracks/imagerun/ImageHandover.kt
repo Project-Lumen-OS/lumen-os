@@ -77,7 +77,7 @@ private fun requireMade(image: PlannedImage, seen: Map<String, String?>, who: St
 internal fun checkoutImage(planned: Planned, image: PlannedImage, common: Path): List<String> {
     readCommon(planned, image.abi, common)
     val version = image.made.getValue("version")
-    return listOf(":image", "-Pmodel=${image.pair.model}", "-Pstock=${image.pair.stock}") + if (Row.localVersion(version)) emptyList() else listOf("-PimageVersion=$version")
+    return listOf(IMAGE_CALL, "-Pmodel=${image.pair.model}", "-Pstock=${image.pair.stock}") + if (Row.localVersion(version)) emptyList() else listOf("-PimageVersion=$version")
 }
 
 /** Compares the neutral [inputs] of a rehearsal for [image] with the common part, as every computer does with its packages, and gives the call of the stand-in. */
@@ -188,7 +188,7 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
     val said = summary(place.resolve(SUMMARY))
     need(said.one(Row.IMAGE) == listOf(sha, size), "the record names another image than its answer")
     requireAnswer(image, said, planned.plan.run.revision)
-    need(table.one("made-by") == if (planned.plan.rehearsal) "STAND-IN" else "image", "made in another way than the plan asks for")
+    need(table.one("made-by").let { it == "image" || it == "STAND-IN" && planned.plan.rehearsal }, "made in another way than the plan asks for")
     val made = table.all("made-on", 7).single().let { MadeOn(it[0], it[1].toInt(), it[2].toLong(), TaskCounts(it[3].toInt(), it[4].toInt(), it[5].toInt()), it[6]) }
     return ReadResult(listOf(image.pair.name, sha, size), said.one(Row.BASE)!!.single(), made)
 }
@@ -252,7 +252,7 @@ internal fun publicText(text: String): String = text.replace(Regex("\\br_[0-9]+\
 /** For people: one row for each pair, and what was left out with its reason. An [open] one says nothing about the computers. */
 internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): String = buildString {
     val done = checked?.images.orEmpty().associateBy { it[0] }
-    appendLine("### Lumen images: ${plan.kind.name.lowercase()}${if (plan.rehearsal) " (rehearsal, no real image)" else ""}")
+    appendLine("### Lumen images: ${plan.kind.name.lowercase()}${if (plan.rehearsal) " (rehearsal)" else ""}")
     if (checked != null) appendLine("${done.size} of ${plan.images.size} built from `${plan.run.revision}`, ${plan.left.size} left out\n")
     // What a pair may become is said before the build, and behind it only where somebody goes on from here to a release.
     val may = checked == null || plan.kind != Kind.CHECK

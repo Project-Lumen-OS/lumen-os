@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
         val inputs = if (real == "yes") null else LocalRunner.neutralInputs(Files.createDirectory(root.resolve("inputs")), NEUTRAL_PAIRS)
         // One Gradle home for all hosts, as the hosts of one computer have. What the computer gives beside it goes on to the jobs.
         val shared = mapOf("LUMEN_GRADLE_USER_HOME" to "${Files.createDirectory(root.resolve("gradle-home"))}", "LUMEN_OFFLINE" to "yes") +
-            System.getenv().filterKeys { it in setOf("LUMEN_GRADLE_USER_HOME", "LUMEN_BUILD_CACHE", "LUMEN_SHARED_CACHE", "LUMEN_OFFLINE", "LUMEN_WORKERS", "LUMEN_IMAGE_POOL") }
+            System.getenv().filterKeys { it in setOf("LUMEN_GRADLE_USER_HOME", "LUMEN_BUILD_CACHE", "LUMEN_SHARED_CACHE", "LUMEN_OFFLINE", "LUMEN_WORKERS", "LUMEN_IMAGE_POOL", "LUMEN_CACHE", "ANDROID_HOME") }
         val fields = FlatJson(form).parse().mapValues { "${it.value}" }
         val local = LocalRunner(Path.of(source).toRealPath(), root, Path.of(gradle), inputs, 1, shared, ::println)
         val runs = mutableListOf(local.start(LocalStart(fields, 1), revision))

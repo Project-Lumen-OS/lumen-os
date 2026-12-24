@@ -186,6 +186,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 val name = (step["name"] ?: step["uses"]) as String
                 try {
                     if (!Expression.holds(step["if"] as? String, seen(failed == null))) continue
+                    if ("${step["uses"]}".startsWith("actions/cache@")) continue // the container of a runner of GitHub, see hosted.sh
                     val with = (step["with"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
                     val uses = step["uses"] as? String
                     when {
@@ -208,7 +209,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                         step["run"] != null -> {
                             val said = temp.resolve("said-${steps.size}-${step["id"] ?: "step"}")
                             val own = (step["env"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
-                            bash(Expression.fill(step["run"] as String, seen(true)), checkout, common + own + listOfNotNull(inputs?.let { "LUMEN_IMAGE_INPUTS" to "$it" }, if (button) null else "LUMEN_IMAGE_STORE" to "$store") +
+                            bash(Expression.fill(step["run"] as String, seen(true)), checkout, common + own + listOfNotNull(inputs?.let { "LUMEN_IMAGE_INPUTS" to "$it" } ?: ("LUMEN_IMAGE_REHEARSAL" to "yes"), if (button) null else "LUMEN_IMAGE_STORE" to "$store") +
                                 mapOf("GITHUB_RUN_ID" to github.get("run_id").asString, "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "$attempt", "LUMEN_REVISION" to revision, "GITHUB_REF" to "refs/heads/main",
                                     "GITHUB_OUTPUT" to "$said", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp", "LUMEN_IMAGE_STATE" to "$state",
                                     "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1", "LUMEN_GRADLE_HOME" to "$gradle") + later + extra, job.minutes)
@@ -276,6 +277,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         val exit = process.waitFor()
         reader.join()
         Runtime.getRuntime().removeShutdownHook(guard)
+        if (exit != 0) note("  the whole answer of this step is in ${Files.write(file.resolveSibling("${file.fileName}.log"), told)}")
         need(exit == 0, "exit $exit, ${(told.lastOrNull { "BLOCKED" in it } ?: told.firstOrNull { it.startsWith("Exception in ") })?.trim()?.take(400) ?: told.takeLast(3).joinToString(" / ").take(400)}")
     }
 
