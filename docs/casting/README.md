@@ -44,11 +44,11 @@ the probe's evidence still shows a clean screen.
 
 ## AirPlay: version, iOS, decoders
 
-- Native: UxPlay 1.74 at 3dbf7cee (jni/BUILDINFO.txt) with our 6 patches. That commit already contains the upstream
+- Native: UxPlay 1.74 at 3dbf7cee (apps/airplay/NOTICE) with our 6 patches. That commit already contains the upstream
   security fixes of 2026-08 and 2026-09 (NAL length bound, AES-CTR re-key reset, memcpy/strstr fixes) and the
   TEARDOWN 110 fix for iOS 27 beta. Upstream master has 36 newer commits (to 48f5ce47, 2026-11-17): memory leak fixes,
   SRP6a PIN pairing leak and a pairing fix for a dropped leading zero, NTP fixes, FairPlay v2 (macOS Music). Worth a
-  native rebuild (jni/build_native.sh, NDK r29) after the live checks below, with a new LIBS.sha256 and pin.
+  native rebuild (jni/build_native.sh, NDK r29) after the live checks below.
 - iOS 17, 18 and 26: mirroring, video URL (YouTube, Safari) and audio go through the same UxPlay protocol code the Z9X
   1.0.10 release ships, live-checked only on the Z9X so far. Each model needs the live list below with one device per
   iOS line the testers have. Code on screen (PIN) uses the SRP6a pairing path: test it explicitly.

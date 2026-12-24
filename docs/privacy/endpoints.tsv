@@ -66,19 +66,16 @@ sketchfab.com	-	ref	third	none	credits of 3D models	never contacted	apps/core/lu
 www.blender.org	-	ref	third	none	credits of 3D models	never contacted	apps/core/lumen-menu GmLicences
 polyformproject.org	-	ref	third	none	the licence link of the network API's documentation	never contacted	apps/core/lumen-netapi assets
 scripts.sil.org	-	ref	third	none	the font licence (OFL)	never contacted	apps/core/lumen-menu assets/fonts
-android.googlesource.com	-	ref	third	none	source links in build notes and kernel module gate records	never contacted	apps/airplay/jni/BUILDINFO.txt, vendors/xgimi kernel gate records
-code.videolan.org	-	ref	third	none	source links in the player's notices	never contacted	devices/_image/prebuilt/LumenPlay.NOTICE.txt
-git.ffmpeg.org	-	ref	third	none	source links in the player's notices	never contacted	devices/_image/prebuilt/LumenPlay.NOTICE.txt
+android.googlesource.com	-	ref	third	none	source links in build notes and kernel module gate records	never contacted	vendors/xgimi kernel gate records
 git.linuxtv.org	-	ref	third	none	the source and licence links of edid-decode (v4l-utils), which the EDID decoder is ported from: on the EDID info page, in its licence text and source notes	never contacted by a projector (the user's own browser opens the link)	apps/modules/edid-info assets/web, assets/licenses
 www.cec-o-matic.com	-	ref	third	none	the credit link of the CEC tools page (its message catalog follows CEC-O-MATIC)	never contacted by a projector (the user's own browser opens the link)	apps/modules/cec-tools assets/web
 # Build hosts only
 boringssl.googlesource.com	-	build	third	none	AirPlay's native build: the BoringSSL source	nothing from a projector	apps/airplay/jni/build_native.sh
 codeload.github.com	-	build	third	none	AirPlay's native build: the UxPlay sources	nothing from a projector	apps/airplay/jni/build_native.sh
-raw.githubusercontent.com	-	build	third	none	Lumen Installer's build: the Onest font	nothing from a projector	apps/installer/build.sh
 cdn.kernel.org	-	build	third	none	the build of the Lumen kernel modules: the Linux 4.19.116 source, checked against its sha256	nothing from a projector	vendors/xgimi/kernel/tools/prep_kw.sh
 # The projector itself
 127.0.0.1	-	local	user	none	the host tests' local servers (allowed only in test builds of the engines, never in an app)	nothing leaves the computer	apps/installer, apps/core/lumen-report, apps/core/lumen-stats Post, apps/live-installer Fetch
-# Local network sockets (defaults: docs/architecture/NETWORK_LISTENERS.md)
+# Local network sockets
 -	tcp 8070 and mDNS _lumen._tcp	listen	lumen	Settings > Network control (off by default)	the network control API (Home Assistant, kt netapi)	answers paired clients only; the mDNS record carries a random API id, never a hardware id	apps/core/lumen-netapi
 -	AirPlay receiver ports and mDNS _airplay._tcp, _raop._tcp	listen	lumen	the AirPlay app (preinstalled; its own switch)	AirPlay from phones and computers on the same network	the projector's name and a device id made from Android's per-install id (ANDROID_ID hashed; never the MAC or the serial) in mDNS	apps/airplay
 -	UDP discovery and TCP commands of the stock phone remote	listen	lumen	the phone remote (as the XGIMI system; NETWORK_LISTENERS.md)	the XGIMI phone app as a remote	answers senders of the local network only	apps/core/lumen-control vcontrol

@@ -1,0 +1,105 @@
+# Tests
+
+Everything here runs on a computer, without a projector and, but for the suites of the kind `device`, without an emulator.
+
+| command | what it runs |
+|---|---|
+| `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Python 3, Git and, for the first run, the network |
+| `./gradlew hostSuites` | the tests that are scripts, but for the long ones |
+| `./gradlew checkAll` | all of it, with the mutation tests, the long suites and the checks of image-plan that need inputs |
+
+On 14 cores `check` takes two minutes the first time and one minute when nothing has changed, `hostSuites` five, `hostTests` four.
+The mutation tests of the scripts and the simulations take much longer.
+
+What this computer lacks for a test is named at the end with the way to get it, and that test is left out. The container has
+everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
+
+## Modules with JUnit
+
+| what | where |
+|---|---|
+| JUnit 5 and Truth, for plain classes | `<module>/test/java` |
+| Robolectric, for classes of Android (Android 14, no device) | `<module>/test/robolectric` |
+| survivors of the mutation test that no test can kill, each with its proof | `<module>/test/pit-equivalents.tsv` |
+
+```sh
+./gradlew :lumen-signal:check          # the tests of one module
+./gradlew :lumen-signal:test --tests '*SignalTest'     # one class of them
+./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
+./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
+./gradlew hostTests                    # all three for every module
+```
+
+A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `apps/<app>/test`,
+`vendors/<vendor>/modules/<module>/test`) with the plugins `lumen.host-test`, `lumen.pitest` and, for classes of Android,
+`lumen.robolectric`. Its project is named after the folder of the module.
+
+## Android classes without an Android SDK
+
+`lumen.robolectric` compiles the Android classes of a module against Robolectric's `android-all` jar. Two things of the
+`lumen` block help with a class that is not alone (`apps/core/lumen-menu/test/build.gradle.kts` tests the whole menu):
+
+- `lumen.androidClasses(sources, "org/lumen/…/Engine.java")` names the classes under test and the source folders; the
+  compiler takes the other classes they need from there, the same files the app is built from. `lumen.classes("main", …)`
+  does the same for plain classes.
+- `lumen.resourceNames("org.lumen.store", res…)` makes the class `R` out of the names in the `res` folders. No resource
+  stands behind an id, because that takes `aapt2` of the SDK: `NamedResources` (`apps/core/lumen-testkit/robolectric`)
+  answers with the name of the text and with an empty picture. A test names it in
+  `@Config(shadows = NamedResources.class)` and calls `NamedResources.use(R.class)` before each test. A test that opens a
+  window adds `NoVirtualDevices.class`.
+
+A test stands in only for what is outside of the app: the device, a server, Android's answer to an install. It never holds
+a copy of the app's code.
+
+## Tests that are scripts
+
+`tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, and the command. Each is a task:
+
+```sh
+./gradlew suite-projector-core-afcard  # one suite
+./gradlew mutantSuites                 # those that break the code on purpose and ask whether the tests see it
+./gradlew simulations                  # whole installations and updates on made-up partitions
+```
+
+A suite runs from the root of the tree with a temporary folder and an empty home of its own. The folder is below `TMPDIR` or `/tmp`,
+and the simulations write some GB there. Its whole answer is in
+`build/gradle/suites/log/<name>.log`. Exit 0 is good, 77 means that something is missing (the last line says what), anything
+else is an error. Suites start compilers and builds of their own, so only half as many run at a time as Gradle has workers.
+`--max-workers=4` makes it fewer. A new test script needs its row, or `./gradlew check` refuses the tree. Suites of the kind `outdated` do not
+fit the tree of today and wait for somebody who repairs or removes them.
+
+A new test for plain Java or Kotlin should be a JUnit test of a module. `tools/gradle/legacy2junit.py` turns a harness with a
+`main()` into a JUnit class, and `tools/gradle/assert_parity.py` proves that no assertion was lost on the way.
+
+## The checks of image-plan
+
+They ask the tables of all models, the rules of an image and the programs that build it, with small neutral files. `check`
+has all of them that need nothing from outside. Lines that begin with `FAILED`, `REFUSED` or `BLOCKED` in a green build are planted
+faults: the suite asks whether each of them is found.
+
+```sh
+./gradlew :image-plan:check                            # all of these
+./gradlew :image-plan:matrixCheck                      # the tables of every model and stock, some seconds
+./gradlew :image-plan:layerPlanTest                    # one suite
+./gradlew :image-plan:matrixTest -PmatrixCase=<case>   # one case of a suite
+```
+
+The suites and their cases are listed in `image-plan/ci/suite-cases.tsv`. A case that is gone without a change of that list is a
+failure. `:image-plan:checkAll` runs the ones that need an input too, and ends with a line for each that it could not run, with
+the property that would give it the input. One of them is `-PtestLibraries=<directory>` with `junit-4.13.2.jar` and
+`hamcrest-core-1.3.jar` from Maven Central. How to add a suite is in
+[ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md#adding-a-suite).
+
+## Libraries
+
+They come from Maven Central, androidx.test from the Maven repository of Google, and one plugin from the plugin portal of
+Gradle. Every file is checked against `gradle/verification-metadata.xml`, and the Gradle distribution against
+`gradle/wrapper/gradle-wrapper.properties`. Versions are in `gradle/libs.versions.toml`. After a change renew the digests with
+`./gradlew --write-verification-metadata sha256 check pitest` and look at the difference. Without network see
+[ENVIRONMENT.md](ENVIRONMENT.md#without-network).
+
+## On GitHub
+
+[check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
+checks of image-plan that need no input, and `hostTests`, on runners of GitHub ([CI.md](CI.md)). The reports of the tests are
+attached to the run.

@@ -58,7 +58,7 @@ Lumen OS и стоковой прошивки, юнит, EDID каждого в�
 
 Lumen открывает порт в вашей сети только для функции, которой он нужен, и только пока она включена: сетевое управление
 (для Home Assistant, выключено, пока вы его не включите), приёмники AirPlay и Miracast. Значения по умолчанию для
-каждой: `docs/architecture/NETWORK_LISTENERS.md`.
+каждой: [endpoints.tsv](endpoints.tsv), раздел "Local network sockets".
 
 ## Ваш выбор
 

@@ -1,0 +1,54 @@
+# How to change something
+
+Bugs and wishes go to the [issues](https://github.com/Project-Lumen-OS/lumen-os/issues), questions to [Discord](https://discord.gg/9sTYayZhs4). For a larger change open an issue first, so that nobody works in vain.
+
+1. Fork the repository and make a branch from `main`.
+2. Prepare the computer: `./gradlew doctor` says what it lacks ([docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)). For the checks a JDK 21, Git and Python 3 are enough. [docs/STRUCTURE.md](docs/STRUCTURE.md) shows where things are.
+3. Change it, with a test ([docs/TESTING.md](docs/TESTING.md)). A repaired bug gets a test that fails without the repair.
+4. Run `./gradlew check`. It takes one or two minutes on a fast computer.
+5. Send a pull request.
+
+## The pull request
+
+One change for one reason. Write what is different for the user or the developer, how you have tested it, and on which projector if you have one. Say it too if you could not test something. A screenshot helps for everything that can be seen.
+
+GitHub asks every pull request the same as your `./gradlew check`, and the mutation tests of the modules ([docs/CI.md](docs/CI.md)). It has no access to a key, to our computers or to a release. What it asks:
+
+| check | what for |
+|---|---|
+| guards of the tree | one theme, one menu, no model name in shared code, every network address listed in `docs/privacy/endpoints.tsv`, no new permission for a camera or a microphone without its row |
+| tables of the models | every model can still be planned. A changed plan in `image-plan/layer/plans` shows the reviewer which image gets what |
+| private words | no key, password, private address or home directory in a file |
+| host tests | the tests, and whether they notice code that is broken on purpose |
+
+A change of the content of an image is not merged before somebody has seen it on a projector.
+
+## Commits
+
+Plain English, one line that says what changes, and below it why, if that is not clear by itself. Small commits, each of which passes the checks. Sign them with your own name and an address that may be public: GitHub gives everybody a `users.noreply.github.com` address.
+
+A guard on your computer looks at each push for keys, firmware and private data before it leaves:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+It takes only a `users.noreply.github.com` address as the author of a commit.
+
+## Texts
+
+Users read every text on a television, in English, Russian and other languages. Write short and plain words. English is in `res/values`, Russian in `res/values-ru`, and both have the same keys. A text of the manufacturer is never copied. If you do not know a language, leave its text out, and the English one is shown.
+
+## What never goes into the repository
+
+* A key, a password or a token. One that was in a commit is no longer secret: replace it, it is not enough to delete it.
+* Firmware of a manufacturer or a file out of it: apps, libraries, pictures, texts. Names, sizes and SHA-256 are fine.
+* Built things: images, packages, libraries. What the build needs from outside is listed in `inputs.lock` with its address and licence.
+* Private data: serial numbers, addresses of computers and networks, logs of a user, home directories.
+* Files over 5 MB.
+
+## Licence
+
+The code of Lumen OS is under the [PolyForm Noncommercial License 1.0.0](LICENSE). Your contribution becomes a part of the project under this licence, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) keeps your copyright line in its section of the contributors.
+
+Code of somebody else keeps its own licence. Say in the pull request where it is from. After such a file has come, `python3 -B release/ota/licences.py root . --kind lumen-os` writes the notices anew, and `python3 -B release/ota/licences.py check .` finds a file with a wrong header.

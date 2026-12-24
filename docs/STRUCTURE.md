@@ -1,0 +1,52 @@
+# The map of the repository
+
+| folder | what is in it |
+|---|---|
+| `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `keyboard`, `live-installer`, and `LumenProjector`, which has the quick menu and all settings of the projector |
+| `apps/core/` | modules that several apps share, such as `lumen-ui` (look and theme), `lumen-menu`, `lumen-hdmi`, `lumen-signal`. Each has its texts, its resources and its tests beside its code |
+| `apps/modules/` | add-ons of the Lumen Store. No image has them |
+| `apps/overlays/` | resource overlays for Android itself |
+| `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware), `lines` and `platforms` (what the models of one family share), `modules`, `remotes`, `kernel`, `image` |
+| `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates. A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
+| `platform/` | files and kernel modules for every image, whoever made the projector |
+| `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases |
+| `image-plan/` | the build of packages and images: `registry.toml` lists the models, `layer/` says what an image has beside its base and its packages, `src/` is the program |
+| `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
+| `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
+| `installer/` | the installer for a computer. Only the Play 6 needs it |
+| `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
+| `support/` | tools for developers, never in a released image |
+| `tools/` | generators and checks. `tools/container` is the environment of the build, `tools/suites.tsv` the list of all tests that are scripts |
+| `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
+
+In the root: `inputs.lock` lists the files that Git cannot hold, `android-sdk.lock` and `android-tools.lock` the parts of the Android SDK, `gradle/libs.versions.toml` the libraries of the tests.
+
+## Families
+
+A model takes everything from its families and says only what is different. `extends` in `devices/<model>/model.toml` names the nearest family:
+
+```
+devices/g0111/model.toml  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  ->  vendors/xgimi/platforms/mt9681  ->  vendors/xgimi
+```
+
+For the images the same thing stands in `image-plan/registry.toml`, where `parent` names the layer above.
+
+Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives. `./gradlew guards` refuses the name of a model in shared code.
+
+## From a source file to an image
+
+**A file of an app**, for example `apps/home/src/org/lumen/home/HomeActivity.java`:
+
+1. The recipe `apps/home/app.layers` says which folders and modules make up the app. A model or a family can have a recipe of its own ([README-apps.md](../image-plan/README-apps.md)).
+2. `assembleApps` puts the source tree together: `image-plan/build/app-sources/trees/Home`. The list beside it says of every file where it came from.
+3. `apps` compiles the tree to a package.
+4. `image-plan/registry.toml` says which models have the app, and `image-plan/app-operations.tsv` where in the system it goes.
+5. `image` puts the packages and the layer on the Android base and packs all of it.
+
+**A file of the system**, for example `platform/image/lumen_kmod.rc`:
+
+1. A row in `image-plan/layer/recipes/<recipe>.tsv`, or in `parts/` for several recipes, gives its place, owner, mode and label.
+2. `image-plan/layer/plans/<model>.tsv` has the same row for every model that gets the file. This is the text that a reviewer reads ([FORMAT.md](../image-plan/layer/FORMAT.md)).
+3. `image` puts it into the system.
+
+[BUILD.md](BUILD.md) has the commands, [ADD_A_MODEL.md](ADD_A_MODEL.md) goes this way for a new projector.

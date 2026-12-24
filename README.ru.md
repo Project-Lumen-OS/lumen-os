@@ -81,6 +81,27 @@ Lumen OS обновляется сама. Программа обновлени�
 После установки насовсем пункт Настройки > Настройки устройства > Об устройстве > Возврат к системе XGIMI назовёт нужный
 файл, а на странице [Вернуть систему XGIMI](https://lumen-os.net/restore/) есть шаги для каждой модели.
 
+## Для разработчиков
+
+Всё собирается из этого репозитория и открытых файлов, на любом компьютере с Linux и Docker или с JDK 21 и несколькими
+программами. От клона до образа системы X50 Ultra:
+
+```sh
+git clone https://github.com/Project-Lumen-OS/lumen-os.git && cd lumen-os
+docker build -t lumen-build tools/container && mkdir -p ~/.cache/lumen
+lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOME/.cache/lumen:/cache" lumen-build ./gradlew "$@"; }
+lumen doctor                   # чего ещё не хватает и где это взять (Android SDK спросит вашего согласия)
+lumen image -Pmodel=g0111      # image-plan/build/images/g0111-<версия стока>/system.img
+```
+
+Образ не подписан: его можно изучать, но не установить.
+
+Подробные инструкции на английском:
+
+- [Что нужно для сборки](docs/ENVIRONMENT.md), [приложения и образы](docs/BUILD.md), [если что-то не работает](docs/TROUBLESHOOTING.md)
+- [Где что лежит](docs/STRUCTURE.md), [как внести изменение](CONTRIBUTING.md), [тесты](docs/TESTING.md)
+- [Добавить проектор](docs/ADD_A_MODEL.md), [база Android](docs/BASE.md), [от образа к выпуску](docs/RELEASE.md)
+
 ## Ссылки
 
 - Сайт: [lumen-os.net](https://lumen-os.net/)

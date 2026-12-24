@@ -59,7 +59,7 @@ These are not our servers, so "No contact with Lumen servers" does not cover the
 
 Lumen opens a port on your network only for a feature that needs one and only while it is on: network control (for
 Home Assistant, off until you turn it on), the AirPlay and Miracast receivers. The defaults of each are listed in
-`docs/architecture/NETWORK_LISTENERS.md`.
+[endpoints.tsv](endpoints.tsv), under "Local network sockets".
 
 ## Your choice
 

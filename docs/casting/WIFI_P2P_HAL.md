@@ -43,7 +43,7 @@ lineage/patches/wifi/check.sh` (applies to the pinned source).
   (Z9X 1.0.9 arm64 and the 32-bit HB/Play 6 base) carry.
 - The APEX: the base's original `com.android.wifi.capex` (sha256 80a4410e..., from the Z9X 1.0.9 base tar) through
   `tools/sign/apex_sign.py run ... --swap system/apex/com.android.wifi.capex:javalib/service-wifi.jar=JAR@d7118f07...`:
-  the same re-signing as every Z9X APEX (Lumen `com.android.wifi` keys, keys stay on the Mac, payload rebuilt with
+  the same re-signing as every Z9X APEX (Lumen `com.android.wifi` keys, payload rebuilt with
   apexer on the build host, compressed again). Without `--swap` that run reproduces the shipped 1.0.9 capex byte for byte
   (eea71051..., 2026-11-23).
 - The image: the capex replaces `system/apex/com.android.wifi.capex` (owner, mode, label as the base's) and the jar's
@@ -72,6 +72,4 @@ needs a person at the unit (TEST_PLAN_RU.md).
 - X50 image check: the published X50 Ultra 1.0.10-beta13 image with only the recipe's edit (the capex replaced, the
   two dexpreopt files gone) passes the new `verify_tree_x50.py` (removed 61, changed 66), the unedited image is
   refused by it (the base capex, the oat files still there) and passes the old one.
-- Recipes: `build.py check` 0 errors for horse_popular, g0111, g0100, h0061, h0062, h0063 (and the untouched g0155,
-  g0170, goat_elegant, dragon_healthy), `build.py plan` places the capex and removes the two oat files in each.
 - RS30 (G0155, G0170): not shipped, its 32-bit base needs its own capex.
