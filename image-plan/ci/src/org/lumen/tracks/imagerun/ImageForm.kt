@@ -78,8 +78,6 @@ internal data class ImageForm(val choice: Choice, val stock: String, val kind: K
         val defaults = linkedMapOf("target" to Choice.NOTHING, "models" to "", "stock" to ALL, "kind" to "check", "delivery" to "as_allowed", "version" to "auto", "revision" to "main", "repeat" to "")
         val ways = linkedMapOf("as_allowed" to null, "computer" to Way.INSTALL, "live" to Way.LIVE, "ota" to Way.OTA)
         /** What Git may be asked for: a branch, a tag or a commit. The job plan asks whether it is on main. */
-        /** Where a run by hand builds. Behind that word nobody asks for it any more. */
-        private const val WHERE = "where"
         private val REVISION = Regex("[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
 
         /** [unfinished] are the images that the run of this number has planned and not made. */
@@ -87,7 +85,7 @@ internal data class ImageForm(val choice: Choice, val stock: String, val kind: K
             need(raw.length in 2..2048, "the form is empty or too long")
             // A field that is there twice is refused by the reader, whatever its values are.
             val given = try { FlatJson(raw).parse() } catch (_: RuntimeException) { refuse("the form is not one flat object with each field once") }
-            need((defaults.keys + WHERE).containsAll(given.keys), "the form has other fields than ${defaults.keys.joinToString(" ")}")
+            need(defaults.keys.containsAll(given.keys), "the form has other fields than ${defaults.keys.joinToString(" ")}")
             fun text(name: String) = (given[name] ?: defaults.getValue(name)) as? String ?: refuse("$name is not a text")
             need(REVISION.matches(text("revision")) && ".." !in text("revision"), "revision is main, a tag or a commit")
             val repeat = text("repeat").let { if (it.isEmpty()) null else it.toLongOrNull()?.takeIf { run -> run > 0 } ?: refuse("repeat is the number in the address of an earlier run") }
@@ -97,14 +95,6 @@ internal data class ImageForm(val choice: Choice, val stock: String, val kind: K
                 "stable" -> Kind.STABLE
                 "live" -> refuse("Lumen Live is a way to deliver, not a kind: choose beta or stable, and delivery live")
                 else -> refuse("kind is check, beta or stable")
-            }
-            when (given[WHERE]) {
-                null, "lumen" -> Unit
-                "github" -> {
-                    need(kind == Kind.CHECK, "runners of GitHub make only a check, choose where = lumen for a ${kind.name.lowercase()}")
-                    need(text("revision") == "main", "on runners of GitHub the branch of the button is built, leave revision on main")
-                }
-                else -> refuse("where is github or lumen")
             }
             val delivery = text("delivery").let { need(it in ways, "delivery is ${ways.keys.joinToString(", ")}"); ways[it] }
             val version = text("version").let { if (it == "auto") null else StableVersion.parse(it) ?: refuse("version is auto or three numbers such as 1.0.10") }
@@ -120,7 +110,7 @@ internal data class ImageForm(val choice: Choice, val stock: String, val kind: K
          * The form [raw], which [read] has taken, as one line for the form of the private repository. A word of the list goes into the text field: GitHub refuses
          * a word that the list over there does not have yet, such as that of a new model. [commit] is the one that somebody approves, whatever main is later.
          */
-        fun handOn(raw: String, commit: String): String = (defaults + FlatJson(raw).parse().filterKeys { it != WHERE } + ("revision" to commit)).let { form ->
+        fun handOn(raw: String, commit: String): String = (defaults + FlatJson(raw).parse() + ("revision" to commit)).let { form ->
             Gson().toJson(if (form["target"] == Choice.NOTHING) form else form + mapOf("target" to Choice.NOTHING, "models" to form["target"]))
         }
 

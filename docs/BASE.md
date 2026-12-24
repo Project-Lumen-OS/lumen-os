@@ -8,7 +8,7 @@ Every image stands on a system image of LineageOS 21 (Android 14) with a few pat
 | `arm32` | Play 6 (G0058), Z9X HB (G0130), G0147 | `[base]` in `devices/g0058/model.toml` |
 | `g0155` | RS 30 and MIRA | `[base]` in `devices/g0155/model.toml` |
 
-You do not have to build them: `./gradlew fetchInputs` brings the recorded ones ([ENVIRONMENT.md](ENVIRONMENT.md)). Build one if you want to change Android itself.
+The project does not give these three images out. Whoever wants to build an image of Lumen OS builds a base first, from the public sources and the patches here. For the packages alone no base is needed.
 
 A build of Android never gives the same bytes twice. A base of your own is therefore another base than the recorded one, even from the same sources.
 

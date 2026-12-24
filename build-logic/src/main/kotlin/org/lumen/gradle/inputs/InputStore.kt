@@ -52,16 +52,23 @@ class InputStore(val dir: File, private val offer: File? = null, private val off
                     null
                 } catch (e: IOException) {
                     "${file.name}: ${e.message ?: e}\n    ${file.purpose}\n    file ${file.file}, ${file.packed.size} bytes, SHA-256 ${file.packed.sha256}\n" +
-                        "    from ${file.address}"
+                        "    " + (file.address?.let { "from $it" } ?: OWN)
                 }
             }
         }
         if (lacks.isNotEmpty()) {
-            throw GradleException("${lacks.size} of ${files.size} inputs are missing.\n" + lacks.joinToString("\n") { "  $it" } +
+            val byHand = files.any { it.address != null && state(it, quick = true) != InputState.THERE }
+            throw GradleException("${lacks.size} of ${files.size} inputs are missing.\n" + lacks.joinToString("\n") { "  $it" } + if (!byHand) "" else
                 "\nDownload them by hand if the build cannot, put them into one directory under these names and give it as " +
                 "-PlumenInputs=<directory> (docs/ENVIRONMENT.md).")
         }
     }
+
+    /** Whether [file] is here or can come: from its address, or out of the directory of the person. */
+    fun reachable(file: InputFile): Boolean = file.address != null || state(file, quick = true) == InputState.THERE || offer != null && given(offer, file).any { it.isFile }
+
+    /** The names under which [file] may lie in [offer]: packed, or its content. */
+    private fun given(offer: File, file: InputFile) = listOfNotNull(file.file, file.packed.sha256, file.content?.sha256).map { File(offer, it) }
 
     private fun bring(file: InputFile) {
         val place = place(file)
@@ -85,6 +92,7 @@ class InputStore(val dir: File, private val offer: File? = null, private val off
                 else -> throw NotAvailable("not in $offer")
             }
         } else {
+            if (file.address == null) throw NotAvailable("not in $dir, and the project does not give this file out")
             if (offline) throw NotAvailable("not in $dir, and this build is offline")
             say("downloading ${file.name}, ${mib(file.packed.size)}")
             download.fetch(file.address, part, file.packed)
@@ -152,6 +160,9 @@ class InputStore(val dir: File, private val offer: File? = null, private val off
     }
 
     companion object {
+        /** What helps somebody who lacks a file without an address. */
+        const val OWN = "build a base of your own: docs/BASE.md, and image-plan/SELFBUILD.md for an image on it. The packages need none"
+
         /** Everything that the build keeps between its runs on this computer: $LUMEN_CACHE, or ~/.cache/lumen. */
         fun cache(environment: String?, home: String): File = if (environment.isNullOrBlank()) File(home, ".cache/lumen") else File(environment)
 

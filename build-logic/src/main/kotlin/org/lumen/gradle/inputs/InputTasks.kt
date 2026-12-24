@@ -54,11 +54,14 @@ abstract class FetchInputsTask : StoreTask() {
 
     @TaskAction
     fun fetch() {
-        val (files, store) = lock().select(names.get()) to store()
+        val store = store()
+        // Somebody who names nothing gets everything that is given out. What a task or a person names has to come.
+        val (files, own) = lock().select(names.get()).partition { names.get().isNotEmpty() || store.reachable(it) }
         ready.get().delete() // whatever comes now, the answer of an earlier build does not outlive it
         store.fetch(files)
         ready.get().apply { parentFile.mkdirs() }.writeText("name\tpath\n" + files.joinToString("") { "${it.name}\t${store.place(it)}\n" })
         logger.lifecycle("Complete in ${store.dir}: ${files.joinToString(", ") { it.name }}. The paths are in ${ready.get()}")
+        if (own.isNotEmpty()) logger.lifecycle("Not here, and the project does not give them out: ${own.joinToString(", ") { it.name }}.\nThe packages need none of them. For an image ${InputStore.OWN.substringBefore(". ")}.")
     }
 }
 
@@ -67,7 +70,7 @@ abstract class InputsTask : StoreTask() {
     @TaskAction
     fun show() {
         val (files, store) = lock().files to store()
-        val rows = files.map { listOf(store.state(it).name.lowercase(), it.name, InputStore.mib(it.packed.size), it.licence, it.purpose) }
+        val rows = files.map { listOf(store.state(it).name.lowercase(), it.name, if (it.address == null) "not given out" else InputStore.mib(it.packed.size), it.licence, it.purpose) }
         val table = listOf(listOf("state", "name", "download", "licence", "what for")) + rows
         val widths = List(4) { column -> table.maxOf { it[column].length } }
         logger.quiet(table.joinToString("\n") { row -> row.mapIndexed { i, cell -> if (i < 4) cell.padEnd(widths[i]) else cell }.joinToString("  ") })
@@ -149,7 +152,8 @@ abstract class DoctorTask : StoreTask() {
         logger.quiet((ask { BASE in it } + Doctor.disk("the Android sources and their build", cache.get(), Doctor.BASE_GIB)).joinToString("\n"))
         val lacks = findings.count { it.health == Health.MISS || release.get() && it.health == Health.WARN }
         if (lacks > 0) throw GradleException("${if (lacks == 1) "One thing is" else "$lacks things are"} missing${if (release.get()) " for a release" else ""}, see above. ./gradlew check needs only the JDK, git and python3.")
-        logger.quiet("\nEverything is there for the packages and the images.")
+        val base = lock().files.all { it.address != null || store().state(it, quick = true) == InputState.THERE }
+        logger.quiet(if (base) "\nEverything is there for the packages and the images." else "\nEverything is there for the packages. An image needs a base of your own.")
     }
 
     /** The version of an Ubuntu package, null on a system without dpkg. */

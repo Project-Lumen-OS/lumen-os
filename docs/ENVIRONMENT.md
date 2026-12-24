@@ -31,17 +31,17 @@ The programs that pack an image decide its bytes. With another version of them y
 
 ## The files
 
-Some files are too large for Git or come out of an Android build. They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose.
+Some files are too large for Git or come out of an Android build. They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose. Those without an address are the three Android bases and the compiler of one of them: **the project does not give them out**. The packages need none of them, an image needs [a base of your own](#the-android-base).
 
 ```sh
 ./gradlew inputs          # which of them are here
-./gradlew fetchInputs     # download what is missing, 1.6 GB in all
-./gradlew fetchInputs -Pinputs=base-arm64,framework-headers     # only these
+./gradlew fetchInputs     # download everything that is given out, 19 MB
+./gradlew fetchInputs -Pinputs=framework-headers     # only this one
 ```
 
 A download that broke off goes on where it stopped. A file is used only if its size and SHA-256 are right.
 
-They are kept in `~/.cache/lumen/inputs`, each under its SHA-256, the bases unpacked. The variable `LUMEN_CACHE` names another place instead of `~/.cache/lumen`. After `fetchInputs` the table `build/gradle/inputs/fetchInputs.tsv` has the complete path of every file.
+They are kept in `~/.cache/lumen/inputs`, each under its SHA-256. The variable `LUMEN_CACHE` names another place instead of `~/.cache/lumen`. After `fetchInputs` the table `build/gradle/inputs/fetchInputs.tsv` has the complete path of every file.
 
 ## Without network
 
@@ -88,4 +88,4 @@ An NDK that you have already is taken from the directory `ndk/29.0.14206865` of 
 
 ## The Android base
 
-An image is an Android base with our packages and settings on top. The three bases that we use are in `inputs.lock`. How to build one of your own is in [BASE.md](BASE.md).
+An image is an Android base with our packages and settings on top. We do not give our three bases out. Everything that they were made from is public, so you can build one: Docker, 400 GB of disk and some hours, see [BASE.md](BASE.md). [SELFBUILD.md](../image-plan/SELFBUILD.md) says how an image gets on it, and which one cannot.

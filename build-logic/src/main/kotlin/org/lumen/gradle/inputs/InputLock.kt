@@ -10,7 +10,7 @@ data class Fingerprint(val size: Long, val sha256: String)
 /**
  * One row of `inputs.lock`: a file that the build needs and Git cannot hold.
  * [packed] is the file as it is offered under [address]. A row with [content] is packed with zstd, and only what is in it
- * is used. [name] is how tasks, tables and people call it.
+ * is used. [name] is how tasks, tables and people call it. Without an [address] the project does not give the file out.
  */
 data class InputFile(
     val name: String,
@@ -18,7 +18,7 @@ data class InputFile(
     val packed: Fingerprint,
     val content: Fingerprint?,
     val licence: String,
-    val address: String,
+    val address: String?,
     val purpose: String,
 ) {
     /** What the build reads, and with its SHA-256 the name of the file in the store. */
@@ -66,7 +66,7 @@ class InputLock(val files: List<InputFile>) {
                 val whole = row["content-size"] == "-" && row["content-sha256"] == "-"
                 InputFile(cell("name", NAME), cell("file", FILE_NAME), fingerprint("size", "sha256"),
                     if (whole) null else fingerprint("content-size", "content-sha256"),
-                    row.getValue("licence"), cell("address", ADDRESS), row.getValue("purpose"))
+                    row.getValue("licence"), if (row["address"] == "-") null else cell("address", ADDRESS), row.getValue("purpose"))
             }
             for ((what, of) in listOf<Pair<String, (InputFile) -> String>>("name" to { it.name }, "file" to { it.file },
                 "content" to { it.used.sha256 })) {

@@ -1,5 +1,5 @@
 name: Lumen images
-# It belongs into .github/workflows on main of a private repository that has the runners. The button image with where = lumen in the public repository starts it, and
+# It belongs into .github/workflows on main of a private repository that has the runners. The button image in the public repository starts it, and
 # it is a button of its own too. The jobs, the tables and every check are in the public repository, on its main. `./gradlew :image-plan:imageForms -PimageForms=DIRECTORY -PimageFormsWrite=true` writes this file there again when a model has come in.
 run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }} ${{ inputs.stock }}
 "on":

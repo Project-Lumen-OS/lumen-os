@@ -3,21 +3,17 @@
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
 | [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants |
-| [image](../.github/workflows/image.yml) | a person with write access, here or in his fork, or a private repository by a call | runners of GitHub, the computers of the project, or your own | builds images: plan, common part, one job for each image, report |
+| [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, one job for each image, report |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computers of the project | sign, release, ota, live-catalogue, each behind an approval of the owner. **Nothing is connected yet**, every stage ends with that refusal |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computers of the project | one stage of a release, after it has asked GitHub about the approval itself |
 
 Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, without a cache that `main` would read. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
 
-## Build an image in your fork
-
-Actions, image, Run workflow, `where` = `github`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`), `stock` one exact version or `all`. The report names what was refused and why. The images are the artifacts `bytes-<model>-<stock>` for 7 days, unsigned and with the version 0.0.0.
-
-A runner of GitHub has 4 cores, 16 GB of memory and promises 14 GB of disk. One image alone wants 14 GB, so [hosted.sh](../image-plan/ci/hosted.sh) first takes away the SDKs that nobody needs here. One image fits on a runner at a time, four run beside each other. All supported images in one start are possible but slow, use computers of your own for that.
-
 ## On the computers of the project
 
-The same button with `where` = `lumen`, only in `Project-Lumen-OS/lumen-os` and only from `main`. The job `ask` checks the form on a runner of GitHub and names the commit. Then GitHub asks the owner for his approval in the environment `lumen-build`: the title of the run has every field, the job `lumen` the full commit, and exactly this commit is built, wherever `main` is by then. The job `lumen` starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there. A beta or a stable is built only this way.
+Actions, image, Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`), `stock` one exact version or `all`. The job `ask` checks the form on a runner of GitHub and names the commit. Then GitHub asks the owner for his approval in the environment `lumen-build`: the title of the run has every field, the job `lumen` the full commit, and exactly this commit is built, wherever `main` is by then. The job `lumen` starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there.
+
+**No image is made on a runner of GitHub**, and none is an artifact here: whatever a run of a public repository leaves can be downloaded by everybody, and an image has the whole Android base in it. The bases are not public ([BASE.md](BASE.md)). The finished images stay on the computers of the project, a report has only their SHA-256.
 
 What the owner sets up once:
 
@@ -26,14 +22,15 @@ What the owner sets up once:
 | environments of this repository | `lumen-build`, and for the stages of a release `lumen-sign`, `lumen-release`, `lumen-ota`, `lumen-live-catalogue`: the owner as required reviewer, only the branch `main`, administrators may not bypass |
 | secret `LUMEN_INFRA_TOKEN` | in `lumen-build`, and later in the environment of each stage that is connected. Never a secret of the whole repository. A fine-grained token of the owner for `lumen-infra` alone, with **Actions: read and write** and nothing else, for 90 days |
 
-Without the secret the job says so in one line and starts nothing. `where` = `github` and the forms of the private repository work without it. Without a reviewer GitHub would let everybody with write access through, so the job also asks whether somebody has approved it, and else does not start anything.
+Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it. Without a reviewer GitHub would let everybody with write access through, so the job also asks whether somebody has approved it, and else does not start anything.
 
 ## With computers of your own
 
 You need a **private** repository of the same owner as your fork or this repository, because GitHub gives the runners of a form to a called workflow only then.
 
 1. `./gradlew :image-plan:imageForms -PimageForms=<repository>/.github/workflows -PimageFormsWrite=true` writes the two forms there, and the list of the models into `image.yml` here. Change `Project-Lumen-OS/lumen-os` in them to your fork, and the label if yours has another name. Without the second property the task only compares, and the words of the list come from [registry.toml](../image-plan/registry.toml). A form that is behind does no harm: the field `models` takes every word, and the plan refuses what the sources do not have.
-2. Give your runners the label `lumen-infra`, and one of them `lumen-infra-common`: it runs the job `common`, which alone may write into the shared cache. If other people may start builds too, give that runner an account of its own. The runners need these variables:
+2. Bring the Android bases to your runners. This repository does not give them out. Either every runner has them in its `LUMEN_CACHE` already, or your private repository has them in a release `build-inputs-1`, under the names of `inputs.lock`: [bases.sh](../image-plan/ci/bases.sh) takes them from there with the token of the run. An image on a base that you have built yourself is made with `./gradlew image -Pbase=…` ([SELFBUILD.md](../image-plan/SELFBUILD.md)), the workflow does not do that.
+3. Give your runners the label `lumen-infra`, and one of them `lumen-infra-common`: it runs the job `common`, which alone may write into the shared cache. If other people may start builds too, give that runner an account of its own. The runners need these variables:
 
 | variable | |
 |---|---|
@@ -43,7 +40,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960). One for all computers |
 | `LUMEN_IMAGE_POOL` | a directory with one table for each computer, `runner seen slots memory-mib disk-mib free-disk-mib bases`, not older than 15 minutes. The plan counts the free places in it. Without it the computer of the plan is the only one |
 | `LUMEN_IMAGE_RELEASES` | the list of the known releases, needed for a beta or a stable: `tag model stock kind version code state` |
-| `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold |
+| `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
 | `LUMEN_BUILD_CACHE`, `LUMEN_SHARED_CACHE` | results of tasks on this computer, and for all of them, see [CACHE.md](../image-plan/CACHE.md) |
 | `LUMEN_SEED` | a directory with the downloads of Gradle. `common` writes it, and every job begins with them in an empty Gradle home. A stage of a release never takes it |
 | `LUMEN_GRADLE_HOME`, `LUMEN_WORKERS` | an unpacked Gradle in the place of the wrapper, tasks at a time (2) |
@@ -63,7 +60,7 @@ The form has these fields:
 
 ## What the jobs do
 
-`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache. On GitHub it also builds the container of [tools/container](../tools/container) and hands it on, which takes 18 minutes and is kept until its definition changes. `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
+`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache. Before that `common` and `image` bring the bases that their runner lacks out of the private repository. `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
 

@@ -6,7 +6,7 @@
 ./gradlew images -Pmodels=g0111,g0063 --continue
 ```
 
-That is all. The build fetches the inputs of [inputs.lock](../inputs.lock), makes the packages that this model has, puts both and the system layer on the Android base and packs
+That is all on a computer that has the Android bases. The project does not give them out, so everybody else builds one and adds `-Pbase=<dir>` ([SELFBUILD.md](SELFBUILD.md)). The build fetches the inputs of [inputs.lock](../inputs.lock), makes the packages that this model has, puts both and the system layer on the Android base and packs
 `image-plan/build/images/<model>-<stock>/system.img`. The first time needs Linux, the programs that `./gradlew doctor` names, some gigabytes to download and 14 GB of free disk
 (see [ENVIRONMENT.md](../docs/ENVIRONMENT.md)). The image is **unsigned**: it cannot be installed, and nothing here is a permission to publish it.
 

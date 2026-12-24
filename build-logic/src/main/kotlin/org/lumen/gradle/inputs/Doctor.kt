@@ -97,10 +97,19 @@ object Doctor {
         )
     }
 
-    fun inputs(lock: InputLock, store: InputStore): Finding {
-        val lacks = lock.files.filter { store.state(it, quick = true) != InputState.THERE }
-        return if (lacks.isEmpty()) Finding(Health.OK, "${lock.files.size} inputs in ${store.dir}")
-        else Finding(Health.MISS, "${lacks.size} of ${lock.files.size} inputs are not in ${store.dir}: ${lacks.joinToString(", ") { it.name }}",
+    /** A file that the project does not give out is missing on most computers, and no fault of theirs: it is a warning, and an error only for a release. */
+    fun inputs(lock: InputLock, store: InputStore): List<Finding> {
+        val (offered, own) = lock.files.partition { it.address != null }
+        val lacks = own.filter { store.state(it, quick = true) != InputState.THERE }
+        return listOf(offered(offered, store)) + if (own.isEmpty()) emptyList() else listOf(
+            if (lacks.isEmpty()) Finding(Health.OK, "${own.size} files of the recorded bases in ${store.dir}")
+            else Finding(Health.WARN, "the project does not give out ${lacks.joinToString(", ") { it.name }}", InputStore.OWN))
+    }
+
+    private fun offered(files: List<InputFile>, store: InputStore): Finding {
+        val lacks = files.filter { store.state(it, quick = true) != InputState.THERE }
+        return if (lacks.isEmpty()) Finding(Health.OK, "${files.size} inputs in ${store.dir}")
+        else Finding(Health.MISS, "${lacks.size} of ${files.size} inputs are not in ${store.dir}: ${lacks.joinToString(", ") { it.name }}",
             "./gradlew fetchInputs, ${InputStore.mib(lacks.sumOf { it.packed.size })} to download")
     }
 }

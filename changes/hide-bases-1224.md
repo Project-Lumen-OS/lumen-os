@@ -1,0 +1,1 @@
+- The Android bases and the images of checking builds are not public any more. `inputs.lock` names the bases without an address, and no workflow makes an image on a runner of GitHub. The packages can be built by everybody as before. For an image build a base first: `docs/BASE.md`.
