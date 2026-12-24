@@ -320,7 +320,7 @@ projector-core-voice	test	-	apps/LumenProjector/core/test/voice/run.sh
 projector-host-activity	test	-	apps/LumenProjector/host/activity/test/run.sh
 projector-host-activity-game-mutate	mutants	-	apps/LumenProjector/host/activity/test/game_mutate.py
 projector-host-activity-menu-mutate	mutants	-	apps/LumenProjector/host/activity/test/menu_mutate.py
-projector-host-activity-mutate	mutants	-	apps/LumenProjector/host/activity/test/mutate.sh
+projector-host-activity-mutate	mutants	room:3	apps/LumenProjector/host/activity/test/mutate.sh
 projector-host-activity-ui	device	-	apps/LumenProjector/host/activity/test/ui/run.sh
 projector-host-activity-ui-allsettings-ui	part	-	apps/LumenProjector/host/activity/test/ui/allsettings_ui_test.py
 projector-host-activity-ui-bt-ui	part	-	apps/LumenProjector/host/activity/test/ui/bt_ui_test.py

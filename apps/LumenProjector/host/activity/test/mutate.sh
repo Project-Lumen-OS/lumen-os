@@ -11,6 +11,7 @@ G=$(cd "$HERE/../../../.." && pwd)
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50proj_mut.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
 export LUMEN_JAVAC_CACHE="${LUMEN_JAVAC_CACHE:-$W/javac}"   # run.sh compiles again only what a mutant touches
+ulimit -f 200000   # 100 to 200 MB a file: a mutant that never ends writes its calls until the heap of its test is full
 if [ -z "${MUT_SHARD:-}${MUT_ONLY:-}" ] && [ "${MUT_JOBS:=4}" -gt 1 ]; then
   i=0; parts=
   while [ $i -lt "$MUT_JOBS" ]; do
