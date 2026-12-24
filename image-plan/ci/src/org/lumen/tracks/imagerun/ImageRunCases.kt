@@ -962,8 +962,8 @@ private fun workflowFile() {
     same(image.jobs.associate { it.name to it.condition }.filterKeys { it in listOf("ask", "plan") }, mapOf("ask" to "\${{ !inputs.form }}", "plan" to "inputs.form"))
     val handed = image.jobs.flatMap { it.steps }.filter { "${it["uses"]}".startsWith("actions/upload-artifact@") }.map { "${(it["with"] as Map<*, *>)["path"]}" }
     check(handed.all { it.startsWith("image-plan/build/image-run/") } && listOf(".img", "github-hosted", "actions/cache").none { it in workflowText }) { "an image or a base could go to GitHub: $handed" }
-    // The bases come from the repository that has started the run, and only into the jobs that need them.
-    same(image.jobs.filter { job -> job.steps.any { "bases.sh" in "${it["run"]}" } }.map { it.name }, listOf("common", "image"))
+    // The base of an image comes from the repository that has started the run, into the one job that needs it.
+    same(image.jobs.filter { job -> job.steps.any { "bases.sh" in "${it["run"]}" } }.map { it.name }, listOf("image"))
     same(image.jobs.map { it.runsOn }.toSet(), setOf("ubuntu-26.04", on("runner"), on("common_runner")))
     // One job alone writes what the others trust, and it has a runner and an account for itself.
     same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to image.jobs.filter { job -> job.steps.any { "LUMEN_SHARED_CACHE_PUSH" in "$it" || "seed.sh keep" in "$it" } }.map { it.name }, listOf("common") to listOf("common"))

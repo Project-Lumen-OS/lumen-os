@@ -37,7 +37,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `JAVA_HOME` | JDK 21, needed |
 | `LUMEN_IMAGE_RUNNER` | `r_1`, `r_2` and so on, one name for each computer, needed |
 | `LUMEN_IMAGE_STATE` | a directory of this computer where running images hold their place, needed |
-| `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960). One for all computers |
+| `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960). One for all computers. Without it an image is made, compared and thrown away |
 | `LUMEN_IMAGE_POOL` | a directory with one table for each computer, `runner seen slots memory-mib disk-mib free-disk-mib bases`, not older than 15 minutes. The plan counts the free places in it. Without it the computer of the plan is the only one |
 | `LUMEN_IMAGE_RELEASES` | the list of the known releases, needed for a beta or a stable: `tag model stock kind version code state` |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
@@ -55,12 +55,12 @@ The form has these fields:
 | `kind` | `check` is built and goes nowhere. `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
 | `delivery` | for a beta or a stable: `as_allowed`, `computer`, `live` or `ota`. Lumen Live is a way of delivery and no kind |
 | `version` | `auto`. A stable needs its number, and three numbers raise that of a beta |
-| `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs |
+| `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already |
 | `repeat` | the number of an earlier run: only the images that it did not finish |
 
 ## What the jobs do
 
-`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache. Before that `common` and `image` bring the bases that their runner lacks out of the private repository. `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
+`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache.  `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, brings the base of the model out of the private repository if the store of the runner lacks it, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
 

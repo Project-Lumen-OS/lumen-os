@@ -1,6 +1,6 @@
 # Apps and images
 
-The computer has to be ready: `./gradlew doctor` ends with `Everything is there for the packages and the images` ([ENVIRONMENT.md](ENVIRONMENT.md)). `./gradlew tasks --group lumen` lists the commands.
+The computer has to be ready: `./gradlew doctor` ends with `Everything is there for the packages`, and where the Android bases are, `for the packages and the images` ([ENVIRONMENT.md](ENVIRONMENT.md)). `./gradlew tasks --group lumen` lists the commands.
 
 ## Apps
 

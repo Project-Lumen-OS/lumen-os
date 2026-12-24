@@ -7,7 +7,7 @@
 ```
 
 That is all on a computer that has the Android bases. The project does not give them out, so everybody else builds one and adds `-Pbase=<dir>` ([SELFBUILD.md](SELFBUILD.md)). The build fetches the inputs of [inputs.lock](../inputs.lock), makes the packages that this model has, puts both and the system layer on the Android base and packs
-`image-plan/build/images/<model>-<stock>/system.img`. The first time needs Linux, the programs that `./gradlew doctor` names, some gigabytes to download and 14 GB of free disk
+`image-plan/build/images/<model>-<stock>/system.img`. The first time needs Linux, the programs that `./gradlew doctor` names, and 14 GB of free disk
 (see [ENVIRONMENT.md](../docs/ENVIRONMENT.md)). The image is **unsigned**: it cannot be installed, and nothing here is a permission to publish it.
 
 | property | meaning |
@@ -61,7 +61,7 @@ The state is `checking`: the paths were looked at, and nobody has tried this ima
 Every row says `checking` today.
 
 The review is about the image without its version, its build id and its commit, which only stand in the property files. So one row is good for every version, and it can be a part of the commit that is released. It is also about the
-base as its Android build made it, so it stays good when a base is published again with other files blanked.
+recorded base as its Android build made it, so nobody can make a row on a base of his own.
 
 ```sh
 ./gradlew matrixStage -Pmodels=g0111,g0063    # the finished tree without an image, some seconds for each pair, all of them without a word
@@ -117,7 +117,7 @@ Tests that are scripts ask about recipes and menus with [tools/apps/app](../tool
 The records of a base are compared with the image that is read, node by node, without mounting it. Its content has to agree with the list of files that the Android build wrote (`BUILD_STAGE`). The list of the base `g0155` is lost and was made again
 from the directory of the same build. That is a `RESTORED_STAGE`, which `restored-bases.tsv` accepts for exactly this image, and every answer says so. A base of your own is `SELF_BUILD`. An inventory that was only read out of the image itself is never taken.
 
-`blanked.tsv` names files whose content is zeros in the published image of a base, because they have no licence of their own to be published. Every recipe takes them away, and an image that would still have one is refused.
+`blanked.tsv` names files whose content is zeros in the image of a base that is read, because they have no licence of their own to be given to anybody. Every recipe takes them away, and an image that would still have one is refused.
 
 `./gradlew :image-plan:baseRecords -PbaseName=arm64 -PbaseBuild=<directory of the build>` makes the records from a finished Android build. It holds every column against a record of the build, and packs the staged tree a
 second time with the tools of that build, because Android keeps no list of owners, labels and capabilities. Only times may differ.

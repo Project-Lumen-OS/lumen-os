@@ -190,7 +190,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                     val uses = step["uses"] as? String
                     when {
                         // These ask git or GitHub, and here is neither.
-                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the bases of the project") -> Unit
+                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project") -> Unit
                         name == "Name the commit" -> steps[step["id"] as String] = mapOf("revision" to revision)
                         name == "Ask the public repository about the approval" -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}"
                         name == "Find what the stages before have left" -> steps[step["id"] as String] = Approval.before(stage!!.stage).associate { before ->

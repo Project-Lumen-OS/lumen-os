@@ -4,7 +4,7 @@
 
 | stage | what it does | state |
 |---|---|---|
-| image | the packages, the system layer and the base become one image, and the checks ask it ([BUILD.md](BUILD.md)) | works, for everybody |
+| image | the packages, the system layer and the base become one image, and the checks ask it ([BUILD.md](BUILD.md)) | works. Our bases are not public, everybody else needs one of his own |
 | review | a person looks at every path that the image changes. A release differs in nothing from what was reviewed | works |
 | sign | packages, APEX modules and the image get the keys of their model | not in Gradle yet, `tools/sign` and `tools/devices/sign_device.py` |
 | release | the files, the sums and the notes on GitHub | not in Gradle yet, `tools/release` |
