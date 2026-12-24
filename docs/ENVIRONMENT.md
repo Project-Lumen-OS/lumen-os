@@ -77,7 +77,14 @@ Platform 34, the build tools 36.0.0 and the NDK r27c, in the versions of `androi
 The container does not see an SDK of your computer. Give it one with `-v <directory>:/sdk:ro` in the command of Docker and `-PandroidSdk=/sdk` behind the task, or let `sdk` fetch one into `/cache`.
 
 The NDK r27c compiles the [sign-in helper](../lineage/gmsprops/README.md) of the images, no package needs it. One that you have elsewhere: `-PimageNdk=<directory>`.
-`-PwithNdk=true` adds the NDK r29, which only LumenAirPlay of the Store needs.
+
+`-PwithNdk=true` adds the NDK r29. Only [LumenAirPlay of the Store](BUILD.md#lumenairplay) needs it. It is 750 MB to download and 2.4 GB on the disk, and the same licence is for it:
+
+```sh
+./gradlew sdk -PwithNdk=true -PacceptAndroidSdkLicence=android-sdk-license
+```
+
+An NDK that you have already is taken from the directory `ndk/29.0.14206865` of your SDK, from `-PandroidNdk=<directory>` or from `ANDROID_NDK_HOME`. It has to be this version.
 
 ## The Android base
 

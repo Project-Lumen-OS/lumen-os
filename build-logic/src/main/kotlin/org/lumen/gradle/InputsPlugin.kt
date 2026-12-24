@@ -27,7 +27,7 @@ import org.lumen.gradle.inputs.StoreTask
  *   ./gradlew doctor                                 what this computer lacks and how to get it
  *   ./gradlew inputs                                 the files of inputs.lock: there, missing or wrong
  *   ./gradlew fetchInputs [-PlumenInputs=DIR] [-Pinputs=NAME,NAME]   brings them into the store
- *   ./gradlew sdk -PacceptAndroidSdkLicence=...      the parts of the Android SDK, from Google
+ *   ./gradlew sdk -PacceptAndroidSdkLicence=... [-PwithNdk=true]   the parts of the Android SDK, from Google
  *   ./gradlew otaCerts                               otacerts.zip of every model, from the certificates in the repository
  *   ./gradlew basePlan | baseSources | buildBase -Pbase=arm64   a base of your own from the Android sources
  */
@@ -63,6 +63,7 @@ class InputsPlugin : Plugin<Project> {
         p.tasks.register("doctor", DoctorTask::class.java) {
             description = "what this computer lacks for the build, and how to get it. With -Prelease=true also what only a release refuses"
             sdk.set(sdkPlace)
+            ndk.set(directory("androidNdk"))
             release.set(given.gradleProperty("release").map { it == "true" }.orElse(false))
         }
         p.tasks.register("otaCerts", OtaCertsTask::class.java) {

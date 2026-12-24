@@ -97,12 +97,12 @@ abstract class SdkTask : StoreTask() {
         val licences = missing.map { it.licence }.distinct()
         if (missing.isNotEmpty() && licences != listOf(accepted.orNull)) {
             throw GradleException("Google gives out the Android SDK only to somebody who has accepted its licence. Read\n  ${AndroidSdk.LICENCE_PAGE}\n" +
-                "and if you accept it, start again with\n  ./gradlew sdk -P${AndroidSdk.PROPERTY}=${licences.joinToString(",")}\n" +
+                "and if you accept it, start again with\n  ./gradlew sdk ${if (withNdk.get()) "-PwithNdk=true " else ""}-P${AndroidSdk.PROPERTY}=${licences.joinToString(",")}\n" +
                 "That downloads ${missing.joinToString(", ") { it.file }} from Google, ${InputStore.mib(missing.sumOf { it.fingerprint.size })}, and unpacks them in $dir.")
         }
         val store = store()
         for (archive in missing) {
-            val file = InputFile("sdk", archive.file, archive.fingerprint, null, archive.licence, archive.address, "Android SDK ${archive.version}")
+            val file = InputFile(archive.file, archive.file, archive.fingerprint, null, archive.licence, archive.address, "Android SDK ${archive.version}")
             store.fetch(listOf(file))
             parts.install(archive, store.place(file), dir)
             store.place(file).delete() // unpacked, and nothing else reads it
@@ -121,6 +121,10 @@ abstract class DoctorTask : StoreTask() {
     @get:Internal
     abstract val sdk: Property<File>
 
+    /** -PandroidNdk. */
+    @get:Internal
+    abstract val ndk: Property<File>
+
     /** -Prelease=true: what a release refuses is missing and no warning. */
     @get:Input
     abstract val release: Property<Boolean>
@@ -128,18 +132,21 @@ abstract class DoctorTask : StoreTask() {
     @TaskAction
     fun look() {
         val path = System.getenv("PATH").orEmpty().split(File.pathSeparator).filter { it.isNotEmpty() }.map(::File)
-        val programs = HostProgram.read(File(root.get(), HostProgram.FILE)).groupBy { it.use.takeIf { use -> use == BASE || use == TESTS } }
-        fun ask(use: String?) = programs[use].orEmpty().map { Doctor.program(it, path, ::installed) }
+        val programs = HostProgram.read(File(root.get(), HostProgram.FILE))
+        fun ask(which: (Set<String>) -> Boolean) = programs.filter { which(it.use) }.map { Doctor.program(it, path, ::installed) }
+        val parts = AndroidSdk(root.get())
         val memory = (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).totalMemorySize
         val findings = listOf(Doctor.system(System.getProperty("os.name"), System.getProperty("os.arch")),
             Doctor.jdk(Runtime.version(), File(System.getProperty("java.home"))), Doctor.memory(memory),
             Doctor.disk("an image", root.get(), Doctor.IMAGE_GIB)) +
-            ask(null) + Doctor.sdk(AndroidSdk(root.get()), sdk.get()) + Doctor.inputs(lock(), store())
+            ask { (it - APART).isNotEmpty() } + Doctor.sdk(parts, sdk.get()) + Doctor.inputs(lock(), store())
         logger.quiet(findings.joinToString("\n"))
+        logger.quiet("\nOnly for LumenAirPlay of the Store, ./gradlew app -Papp=LumenAirPlay (docs/BUILD.md):")
+        logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(ndk.orNull, System::getenv, File(sdk.get(), parts.ndk.home)), root.get()) + ask { AIRPLAY in it }).joinToString("\n"))
         logger.quiet("\nOnly for the tests that are scripts, ./gradlew hostSuites (docs/TESTING.md):")
-        logger.quiet(ask(TESTS).joinToString("\n"))
+        logger.quiet(ask { TESTS in it }.joinToString("\n"))
         logger.quiet("\nOnly for a base of your own from the Android sources (docs/BASE.md):")
-        logger.quiet((ask(BASE) + Doctor.disk("the Android sources and their build", cache.get(), Doctor.BASE_GIB)).joinToString("\n"))
+        logger.quiet((ask { BASE in it } + Doctor.disk("the Android sources and their build", cache.get(), Doctor.BASE_GIB)).joinToString("\n"))
         val lacks = findings.count { it.health == Health.MISS || release.get() && it.health == Health.WARN }
         if (lacks > 0) throw GradleException("${if (lacks == 1) "One thing is" else "$lacks things are"} missing${if (release.get()) " for a release" else ""}, see above. ./gradlew check needs only the JDK, git and python3.")
         logger.quiet("\nEverything is there for the packages and the images.")
@@ -157,6 +164,10 @@ abstract class DoctorTask : StoreTask() {
     private companion object {
         const val BASE = "base"
         const val TESTS = "tests"
+        const val AIRPLAY = "airplay"
+
+        /** What the packages and the images do without. */
+        val APART = setOf(BASE, TESTS, AIRPLAY)
     }
 }
 

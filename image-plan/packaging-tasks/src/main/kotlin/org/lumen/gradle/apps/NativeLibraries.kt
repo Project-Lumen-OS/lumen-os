@@ -83,7 +83,7 @@ abstract class NativeLibraries : DefaultTask() {
         val place = ndk.get().asFile
         val found = place.resolve("source.properties").takeIf(File::isFile)?.readLines()?.firstOrNull { it.startsWith("Pkg.Revision") }?.substringAfter('=')?.trim()
         return listOfNotNull(
-            if (empty.isEmpty()) null else "the submodules ${empty.joinToString(", ")} are empty. This brings them: git submodule update --init " + empty.joinToString(" ") { "${root.parentFile.name}/${root.name}/$it" },
+            if (empty.isEmpty()) null else "the submodules ${empty.joinToString(", ")} are empty. This brings them: git submodule update --init --depth 1 " + empty.joinToString(" ") { "${root.parentFile.name}/${root.name}/$it" },
             if (found == revision.get()) null else (if (found == null) "there is no NDK in $place" else "the NDK in $place is $found") + ". It takes ${revision.get()}, the one of android-sdk.lock: " +
                 "./gradlew sdk -PwithNdk=true fetches it, and -PandroidNdk=<directory> names another place")
     }

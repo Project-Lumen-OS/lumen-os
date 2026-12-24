@@ -106,7 +106,7 @@ Nobody has to write down what is in a package. Its task holds it to its sources:
 
 **What an app may send to a projector** is asked twice, before a package is made and in its finished classes (`tools/apps/rules.py`). An app talks to the vendor interface only as the tables of the model allow: every call has been reviewed for this firmware, and no banned one can be sent. A model that names such an app has to have it, so the question cannot get lost. The same task refuses a menu with a row that nobody has and a list of global keys that Android would not read.
 
-LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: `git submodule update --init` for the four sources of others and `./gradlew sdk -PwithNdk=true` come first, and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
+LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: the submodules with the four sources of others and `./gradlew sdk -PwithNdk=true` come first ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)), and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
 Tests that are scripts ask about recipes and menus with [tools/apps/app](../tools/apps/app), the program behind `assembleApps`. A test that needs an app of its own on an emulator makes it with `tools/apps/test_package.sh`.
 

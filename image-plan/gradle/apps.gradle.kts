@@ -104,7 +104,9 @@ val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
     parts.set(listOf("UxPlay/lib", "alac/codec", "boringssl/crypto", "boringssl/gen", "boringssl/include", "boringssl/third_party/fiat", "libplist/include", "libplist/libcnary", "libplist/src"))
     val version = ndkOf("r29")
     revision.set(version)
-    ndk.set(named("androidNdk") ?: variable("ANDROID_NDK_HOME") ?: variable("ANDROID_NDK_ROOT") ?: sdkPlace().resolve("ndk/$version"))
+    // The variables come last: they often name an older one, and ./gradlew sdk could not help then. doctor has the same rule.
+    val own = sdkPlace().resolve("ndk/$version")
+    ndk.set(named("androidNdk") ?: own.takeIf { it.isDirectory } ?: variable("ANDROID_NDK_HOME") ?: variable("ANDROID_NDK_ROOT") ?: own)
     jobs.set(gradle.startParameter.maxWorkerCount)
     destination.set(out.map { it.dir("native/AirPlay") })
 }
