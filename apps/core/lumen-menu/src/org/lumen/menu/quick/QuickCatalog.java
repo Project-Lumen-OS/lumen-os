@@ -4,6 +4,7 @@ package org.lumen.menu.quick;
 import org.lumen.menu.Beside;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
+import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 
 import java.util.ArrayList;
@@ -19,14 +20,19 @@ import java.util.function.Predicate;
 /**
  * What the pencil editor offers on this projector, from one place (2026-11-24: every setting of the model's full
  * menu can be put into the quick menu): the card MenuSpec draws (layout D: its circles with the pencil, its tiles, its
- * sliders), the volume every model has, then every row of the model's full menu that has a quick look
- * ({@link #fullMenu}). No list per model and no second list of tiles: a model differs only by its profile and by the
+ * sliders) with the whole Picture page beside the Picture tile, the volume every model has, then every row of the
+ * model's full menu that has a quick look ({@link #fullMenu}). No list per model and no second list of tiles: a model differs only by its profile and by the
  * runtime checks {@code usable} (the mirroring receiver installed, a feature usable now) and {@code rowUsable} (the
  * full menu built that row).
  */
 public final class QuickCatalog {
     /** The pencil: opens the editor, pinned like All settings. */
     public static final String EDIT = "edit";
+    /**
+     * The whole Picture page as a tile of its own: "Picture settings", the last row of the list of picture modes that the
+     * Picture tile opens. The address of that page (MenuRequest.PAGE), no row of the full menu.
+     */
+    public static final String PICTURE_PAGE = MenuRequest.PAGE + MenuSpec.PICTURE;
     /** Groups of card items that are no All settings category (their rows sit on another page), after the categories. */
     public static final List<String> GROUPS = Collections.unmodifiableList(Arrays.asList(MenuSpec.PICTURE, MenuSpec.SOUND,
             MenuSpec.KEYSTONE, MenuSpec.FOCUS, MenuSpec.PROJECTION, MenuSpec.GAME, MenuSpec.GENERAL));
@@ -59,6 +65,9 @@ public final class QuickCatalog {
         for (String id : cardIds(spec)) {
             ItemKind k = kindOf(spec, id);
             if (k == ItemKind.PINNED || k == ItemKind.THEME || usable.test(id)) kinds.putIfAbsent(id, k);
+            if (MenuSpec.PICTURE.equals(id) && kinds.containsKey(id) && listsModes(spec, usable)) {
+                kinds.putIfAbsent(PICTURE_PAGE, ItemKind.SECTION);
+            }
         }
         for (FeatureId f : MenuSpec.EVERY_MODEL) if (usable.test(f.id)) kinds.putIfAbsent(f.id, kindOf(spec, f.id));
         for (FeatureId f : MenuSpec.QUICK_ONLY) {
@@ -97,6 +106,11 @@ public final class QuickCatalog {
         LinkedHashMap<String, QuickItem> ordered = new LinkedHashMap<>();
         for (QuickItem i : list) ordered.put(i.id, i);
         return new QuickCatalog(Collections.unmodifiableMap(ordered), Collections.unmodifiableList(order));
+    }
+
+    /** The Picture tile opens the list of picture modes: without a picture mode it opens the whole page itself. */
+    private static boolean listsModes(MenuSpec spec, Predicate<String> usable) {
+        return spec.profile.has(FeatureId.PICTURE_MODE) && usable.test(FeatureId.PICTURE_MODE.id);
     }
 
     /** The card MenuSpec draws: its circles and then the pencil, its tiles (with a tile's stand-in), its sliders. */
@@ -154,13 +168,14 @@ public final class QuickCatalog {
     }
 
     /**
-     * The group of an item that is no full menu row: the volume under Sound, the light level under Picture, a section
+     * The group of an item that is no full menu row: the volume under Sound, the light level and the whole Picture page
+     * under Picture, a section
      * whose page is a category under that category, else its section's group, everything else under General.
      */
     static String groupOf(MenuSpec spec, String id) {
         FeatureId f = FeatureId.of(id);
         if (f == FeatureId.SOUND_VOLUME) return MenuSpec.SOUND;
-        if (f == FeatureId.LAMP) return MenuSpec.PICTURE;
+        if (f == FeatureId.LAMP || PICTURE_PAGE.equals(id)) return MenuSpec.PICTURE;
         if (spec.allSettings.contains(id) || f == null && GROUPS.contains(id)) return id;
         String s = f == null ? null : MenuSpec.sectionOf(f.row());
         return s != null && (GROUPS.contains(s) || spec.allSettings.contains(s)) ? s : MenuSpec.GENERAL;

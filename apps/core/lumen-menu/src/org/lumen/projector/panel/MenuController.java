@@ -1249,6 +1249,7 @@ public final class MenuController {
     /** The name of a quick menu item (the pencil, a picture slider, a tile, a row, a section). */
     private CharSequence quickTitle(String id) {
         if (QuickCatalog.EDIT.equals(id)) return s(R.string.lumen_qe_edit);
+        if (QuickCatalog.PICTURE_PAGE.equals(id)) return s(R.string.lumen_qpd_picture_more);
         if (AddOnRows.isKey(id)) return AddOnRows.title(id);                 // a Store module's row: its own text
         FeatureId f = FeatureId.of(id);
         if (f != null && f.parent == FeatureId.PICTURE_PQ) {             // mock: "Яркость картинки", not the light's "Яркость"
@@ -1896,6 +1897,7 @@ public final class MenuController {
 
     private Page popupPage(String key) {
         if (key == null) return null;
+        if (QuickCatalog.PICTURE_PAGE.equals(key)) return pages.get(MenuSpec.PICTURE);
         if (FeatureId.INPUT.id.equals(key)) return sources().page;
         if (FeatureId.MIRRORING.id.equals(key)) return mirror == null ? null : mirror.page;
         if (MenuSpec.LAMP.equals(key) || MenuSpec.allSettingsOnly(key)) return null;
@@ -2119,7 +2121,8 @@ public final class MenuController {
     /** The tile's popup beside it (RIGHT on the last tile of a row, a tile's OK, eye protection's held OK). */
     private void openPopup(String id) {
         if (panel == null || !panel.isShowing()) return;
-        if (spec.hasSection(id) && refusedPage(id)) return;
+        String sec = QuickCatalog.PICTURE_PAGE.equals(id) ? MenuSpec.PICTURE : id;
+        if (spec.hasSection(sec) && refusedPage(sec)) return;
         Page p = popupPage(id);
         if (p == null) return;
         card.remember(id);
@@ -3233,6 +3236,9 @@ public final class MenuController {
         @Override public View tipForRow(View row) { return tips.get(row); }
         @Override public String anchorFor(Page sectionPage) {
             String q = quickKeyOf(sectionPage);
+            if (q == null && QuickCatalog.PICTURE_PAGE.equals(card.lastKey()) && sectionPage == pages.get(MenuSpec.PICTURE)) {
+                return QuickCatalog.PICTURE_PAGE;             // opened by its own tile, not from the Picture tile's list
+            }
             return q != null ? q : sectionOf(sectionPage);
         }
         @Override public int iconFor(Page p) {

@@ -351,7 +351,7 @@ final class MenuLabels {
             case "keystone.ak_now": return R.drawable.lumen_qpd_ic_ak;
             case "mirroring": return R.drawable.lumen_qpd_ic_mirror;
             case "network": return R.drawable.lumen_qpd_ic_wifi;
-            case "picture": return R.drawable.lumen_qpd_ic_pic;
+            case "picture": case "page:picture": return R.drawable.lumen_qpd_ic_pic;
             case "picture.3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.dble_off_3d": return R.drawable.lumen_qpd_ic_3d;
             case "picture.native_fps_off_3d": return R.drawable.lumen_qpd_ic_3d;

@@ -58,6 +58,7 @@ catalogue
     projection.rear toggle small/wide/round
   picture
     picture section wide/small/round
+    page:picture section wide/small/round
     picture.3d choice wide/small/round
     lamp slider slider/wide/small/round
     picture.mode choice wide/small/round

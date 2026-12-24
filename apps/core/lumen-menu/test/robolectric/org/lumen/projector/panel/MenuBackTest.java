@@ -6,8 +6,10 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -204,6 +206,38 @@ public final class MenuBackTest {
         assertThat(where()).isEqualTo("popup 2");
         press(BACK);
         assertThat(where()).isEqualTo("card");
+    }
+
+    /**
+     * The tile Picture settings, which the user put into the quick menu, opens the whole Picture page beside it, and BACK
+     * goes back to that tile. The Picture tile next to it still opens the list of picture modes.
+     */
+    @Test
+    public void theTileOfThePicturePageOpensItAndTakesTheFocusBack() {
+        Settings.Secure.putString(app.getContentResolver(), "lumen_quick_menu", "{\"v\": 1, \"density\": \"tiles\", \"items\": ["
+                + "{\"id\": \"edit\", \"as\": \"round\"}, {\"id\": \"general\", \"as\": \"round\"}, {\"id\": \"picture\", \"as\": \"wide\"},"
+                + " {\"id\": \"page:picture\", \"as\": \"wide\"}], \"seen\": []}");
+        menu.show((String) null);
+        idle(1_000);
+        for (String[] tile : new String[][] {{"page:picture", "ChoiceRow"}, {"picture", "CheckRow"}}) {
+            assertThat(tile(panel().rootView(), tile[0]).requestFocus()).isTrue();
+            press(OK);
+            assertThat(where()).isEqualTo("popup 2");
+            View first = panel().currentPage().rows().stream().filter(v -> v instanceof Row).findFirst().get();
+            assertThat(first.getClass().getSimpleName()).isEqualTo(tile[1]);
+            press(BACK);
+            assertThat(where()).isEqualTo("card");
+            assertThat(((QpdTile) panel().rootView().findFocus()).key).isEqualTo(tile[0]);
+        }
+    }
+
+    private static QpdTile tile(View v, String key) {
+        if (v instanceof QpdTile && key.equals(((QpdTile) v).key)) return (QpdTile) v;
+        for (int i = 0; v instanceof ViewGroup && i < ((ViewGroup) v).getChildCount(); i++) {
+            QpdTile t = tile(((ViewGroup) v).getChildAt(i), key);
+            if (t != null) return t;
+        }
+        return null;
     }
 
     /** The next press of a key opens a page of its own again. */
