@@ -3,6 +3,8 @@
 # profile, the shared gmpf clients (vendors/xgimi/modules/lumen-gmpf), then the Z9X app (its screens, its HAL clients and its
 # menu adapters HidlFeatures / Z9xGameIo).
 app       LumenProjector
+# above the released 110 (image-plan/published/codes.tsv)
+version   111 1.0.11
 file      apps/core/lumen-ui/share/tokens.xml res/values/z9x_tokens.xml
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings

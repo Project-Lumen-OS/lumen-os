@@ -5,5 +5,7 @@
 app       LumenTvInput
 include   apps/tvinput/app.modules
 top       apps/tvinput
+# Above every number that this package went out with (image-plan/published/codes.tsv): Android refuses a lower one.
+version   112 1.0.9
 # never part of an app tree: build output, APKs, notes, the recipes
 skip      build/ test/ *.apk CHANGES*.md README*.md .DS_Store BUILD_VERSION app.layers app.modules

@@ -20,7 +20,7 @@ Projector	g0058	org.lumen.projector	600019	play6-t19	play6-1.0.10	source	-
 Projector	hb	org.lumen.projector	1	1.0	z9x-hb-1.0.10-beta40	image	-
 Projector	kd11cn	org.lumen.projector	1	1.0	jmgo-kd11cn-1.0.10-beta5	source	-
 Projector	rs20	org.lumen.projector	1	1.0	rs20-1.0.10-beta16	image	-
-Projector	z9x	org.lumen.projector	110	1.0.10	z9x-1.1.0-beta19	image	1
+Projector	z9x	org.lumen.projector	110	1.0.10	z9x-1.1.0-beta19	image	-
 Setup	*	org.lumen.setup	109	1.0.9	x50-1.0.10-beta35	image	-
 Store	*	org.lumen.store	2	1.1	x50-1.0.10-beta35	image	-
 Store	hb	org.lumen.store	1	1.0	z9x-hb-1.0.10-beta40	image	-
@@ -29,14 +29,14 @@ Store	rs30-flagship	org.lumen.store	1	1.0	rs30ultramaxflagship-1.0.10-beta22	ima
 Store	rs30-v1	org.lumen.store	1	1.0	rs30promax-1.0.10-beta9	image	-
 SystemUIOverlay	*	org.lumen.overlay.systemui	111	1.0.11	x50-1.0.10-beta35	image	-
 TvInput	*	org.lumen.tvinput	109	1.0.8	x50-1.0.10-beta35	image	-
-TvInput	g0058	org.lumen.tvinput	108	1.0.8	play6-1.0.10	image	1
+TvInput	g0058	org.lumen.tvinput	108	1.0.8	play6-1.0.10	image	-
 TvInput	hb	org.lumen.tvinput	111	1.0.8	z9x-hb-1.0.10-beta40	image	-
 TvInput	kd11cn	org.lumen.tvinput	1	1.0	jmgo-kd11cn-1.0.10-beta5	image	-
 TvInput	rs20	org.lumen.tvinput	1	1.0	rs20-1.0.10-beta16	image	-
-TvInput	z9x	org.lumen.tvinput	108	1.0.8	z9x-1.1.0-beta19	image	1
+TvInput	z9x	org.lumen.tvinput	108	1.0.8	z9x-1.1.0-beta19	image	-
 TvSettingsOverlay	*	org.lumen.overlay.tvsettings.hdr	62	6.2	x50-1.0.10-beta35	image	-
 TvSettingsOverlay	g0058	org.lumen.overlay.tvsettings.play6	106	1.0.6	play6-1.0.10	image	-
 Updater	*	org.lumen.updater	8	1.0.7	x50-1.0.10-beta35	image	-
 Updater	hb	org.lumen.updater	7	1.0.6	z9x-hb-1.0.10-beta40	image	-
-Updater	z9x	org.lumen.updater	109	1.0.9	z9x-1.1.0-beta19	image	1
+Updater	z9x	org.lumen.updater	109	1.0.9	z9x-1.1.0-beta19	image	-
 WifiP2pOverlay	*	org.lumen.overlay.wifip2p	111	1.0.11	x50-1.0.10-beta35	image	-
