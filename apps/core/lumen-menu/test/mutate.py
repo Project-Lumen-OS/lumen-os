@@ -306,7 +306,7 @@ MUTANTS = [
      'case "settings.anim_speed|off": return R.string.lumen_m_panel_off;', 'case "settings.anim_speed|off": return R.string.lumen_m_signal_refresh_fast;'),
     ("statistics: shared row missing", "../../../devices/_menu/base.menu.json", '    "settings.stats": {},\n', ''),
     ("statistics: menu reads the wrong choice", MS, "StatisticsConsent.on(c) || OlderImage.updaterOn() ? ON : OFF", "StatisticsConsent.on(c) || OlderImage.updaterOn() ? OFF : ON"),
-    ("statistics: menu does not write", MS, "if (!StatisticsConsent.set(c, ON.equals(value))) return false;", ""),
+    ("statistics: menu does not write", MS, "OlderImage.choose(c, ON.equals(value)) && ", ""),
     # "No contact with Lumen servers" (2026-12-15), the menu's row over lumen-privacy NoContact
     ("no contact: no module row", MS, "        if (f == FeatureId.SETTINGS_NO_CONTACT) return !OlderImage.here();", "        if (false) return true;"),
     ("no contact: written without read back", MS, "NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);",

@@ -246,9 +246,8 @@ final class ModuleScreens {
             return ColourVision.set(c, value) && value.equals(ColourVision.get(c));
         }
         else if (f == FeatureId.SETTINGS_STATS) {
-            if (!StatisticsConsent.set(c, ON.equals(value))) return false;
-            OlderImage.tell(ON.equals(value));                     // after the store: the updater of an older image has its own switch
-            return StatisticsConsent.on(c) == ON.equals(value);
+            // the common choice, and in an older image the updater's own switch with it
+            return OlderImage.choose(c, ON.equals(value)) && StatisticsConsent.on(c) == ON.equals(value);
         }
         else if (f == FeatureId.SETTINGS_NO_CONTACT) {             // Settings.Global lumen_no_contact, then the read
             return !OlderImage.here() && NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);

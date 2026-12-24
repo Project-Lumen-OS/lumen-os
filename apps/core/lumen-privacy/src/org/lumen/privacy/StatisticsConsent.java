@@ -153,6 +153,39 @@ public final class StatisticsConsent {
         Settings.Global.putString(c.getContentResolver(), CHECKED + c.getPackageName(), "0:" + id);
     }
 
+    /** Whether the user has refused as far as this app can tell: his choice, a refusal that was found, or an old switch of this app. */
+    public static boolean refused(Context c) {
+        try {
+            String explicit = get(c, SETTING);
+            return explicit != null ? !isOn(explicit) : get(c, REFUSED) != null || legacy(c) < 0;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The watchdog has taken this Core out of an older image, and with it the data of the app. The Core that comes back
+     * knows only its own switches and takes a missing one for a yes, so a refusal is written there again. A stored yes
+     * goes: whatever the user chooses in that Core is newer, and nobody there writes it into the common setting.
+     */
+    public static void leave(Context c, boolean refused) {
+        if (refused) {
+            for (String[] at : new String[][] {{"lumen_stats", "on"}, {"lumen_report", "auto"}}) {
+                try {
+                    c.getSharedPreferences(at[0], Context.MODE_PRIVATE).edit().putBoolean(at[1], false).commit();
+                } catch (RuntimeException ignored) {
+                    // the other one, and the restart that follows, must not suffer
+                }
+            }
+        }
+        try {
+            String explicit = get(c, SETTING);
+            if (explicit != null && isOn(explicit)) Settings.Global.putString(c.getContentResolver(), SETTING, null);
+        } catch (RuntimeException ignored) {
+            // as above
+        }
+    }
+
     /** The user's own choice, null when there is none. */
     public static Boolean chosen(Context c) {
         try {

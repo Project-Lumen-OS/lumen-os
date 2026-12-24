@@ -9,10 +9,12 @@ public interface SharedPreferences {
     Editor edit();
 
     interface Editor {
+        Editor putBoolean(String key, boolean value);
         Editor putString(String key, String value);
         Editor putLong(String key, long value);
         Editor putInt(String key, int value);
         Editor remove(String key);
         void apply();
+        boolean commit();
     }
 }
