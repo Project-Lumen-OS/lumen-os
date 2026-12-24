@@ -37,7 +37,8 @@ final class Looks {
             case UPDATE: return c.getString(R.string.store_state_update, card.item.version);
             case NEEDS_OS: return c.getString(R.string.store_state_needs_os, card.item.version);
             case NEEDS_CORE: return c.getString(R.string.store_state_needs_core);
-            case RESTART: return c.getString(R.string.store_state_restart);
+            case RESTART: return Restart.live() ? c.getString(R.string.store_state_restart_live, c.getString(R.string.lumen_restart_now))
+                    : c.getString(R.string.store_state_restart);
             case REFUSED: return c.getString(R.string.store_state_refused);
             default: return state(c, card);
         }

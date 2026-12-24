@@ -63,7 +63,7 @@ final class PassportView extends LinearLayout {
         ((LayoutParams) names.getLayoutParams()).weight = 1f;
         addView(head, new LayoutParams(Widgets.MATCH, Widgets.WRAP));
 
-        LinearLayout meta = Widgets.state(c, pal, card, true);
+        LinearLayout meta = Widgets.state(c, pal, card, card.state != Shelf.State.RESTART);     // which button restarts is said beside it, on the page
         String facts = facts(c, card);
         if (!facts.isEmpty()) {
             TextView f = StoreStyle.text(c, StoreStyle.META, pal.text3);

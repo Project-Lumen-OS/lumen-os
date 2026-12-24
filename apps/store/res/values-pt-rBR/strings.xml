@@ -13,6 +13,8 @@
     <string name="store_state_needs_os">Requer o Lumen OS %1$s ou mais recente</string>
     <string name="store_state_needs_core">Precisa de um Lumen Core mais recente, que é atualizado primeiro</string>
     <string name="store_state_restart">Pronto, vale após o próximo reinício</string>
+    <string name="store_state_restart_live">Pronto. Pressione aqui “%1$s”: qualquer outro reinício descarta a atualização</string>
+    <string name="store_restarting">Reiniciando…</string>
     <string name="store_state_downloading">A transferir, %1$d%%</string>
     <string name="store_state_installing">A instalar…</string>
     <string name="store_state_removing">A remover…</string>

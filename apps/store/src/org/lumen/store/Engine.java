@@ -236,25 +236,33 @@ final class Engine implements PassportView.Extras {
         Log.i(TAG, "Core " + pkg + " " + vc + " staged: it takes effect at the next restart");
         try {
             // for this one package, and without a permission for the receiver: Core defines OTA_STATE and does not hold it, so Android dropped the request
-            app.sendBroadcast(new android.content.Intent(OTA_STATE).setPackage(pkg).putExtra(REBOOT_WHEN_OFF, true));
+            app.sendBroadcast(new android.content.Intent(OTA_STATE).setPackage(pkg).putExtra(REBOOT_WHEN_OFF, whenOff(Restart.live())));
         } catch (RuntimeException e) {
             Log.w(TAG, "restart when turned off: " + e);
         }
     }
 
+    /**
+     * Whether the next turn-off may be a restart. Not in Lumen OS Live: there it would end Live and drop the update, so an earlier request is taken
+     * back, and only the button of the page restarts (Restart).
+     */
+    static boolean whenOff(boolean live) { return !live; }
+
     /** The projector app's update hook (org.lumen.projector power.OtaStateReceiver). */
     static final String OTA_STATE = "org.lumen.projector.action.OTA_STATE";
     static final String REBOOT_WHEN_OFF = "reboot_when_off";
 
-    /** Core updates waiting for the restart: version by package, only while Android still holds a ready staged session. */
+    /**
+     * Core updates waiting for the restart: version by package, only while Android still holds a ready staged session. 0 for one whose version is not
+     * known here, because its result came while the Store itself was replaced.
+     */
     private Map<String, Long> stagedCore() {
         Map<String, Long> out = new HashMap<>();
         try {
             for (android.content.pm.PackageInstaller.SessionInfo s : app.getPackageManager().getPackageInstaller().getStagedSessions()) {
                 String pkg = s.getAppPackageName();
                 if (pkg == null || !s.isStagedSessionReady() || s.isStagedSessionApplied() || s.isStagedSessionFailed()) continue;
-                long vc = prefs.getLong("staged." + pkg, 0);
-                if (vc > 0) out.put(pkg, vc);
+                out.put(pkg, prefs.getLong("staged." + pkg, 0));
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "staged sessions: " + e);

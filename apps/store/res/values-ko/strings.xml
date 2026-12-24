@@ -13,6 +13,8 @@
     <string name="store_state_needs_os">Lumen OS %1$s 이상이 필요합니다</string>
     <string name="store_state_needs_core">더 새로운 Lumen Core가 필요하며 먼저 업데이트됩니다</string>
     <string name="store_state_restart">준비됨, 다음 재시작 후 적용됩니다</string>
+    <string name="store_state_restart_live">준비됨. 여기서 ‘%1$s’ 버튼을 누르세요. 다른 방법으로 재시작하면 업데이트가 취소됩니다</string>
+    <string name="store_restarting">다시 시작하는 중…</string>
     <string name="store_state_downloading">다운로드 중, %1$d%%</string>
     <string name="store_state_installing">설치 중…</string>
     <string name="store_state_removing">제거 중…</string>
