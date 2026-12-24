@@ -236,12 +236,6 @@ jobs:
         with:
           name: plan
           path: ${{ runner.temp }}/handover/plan
-      # The bases are in a release of the private repository, which the token of this run may read. Only what this runner lacks comes from there.
-      - name: Get the bases of the project
-        shell: bash
-        env:
-          TOKEN: ${{ github.token }}
-        run: ./image-plan/ci/bases.sh
       - name: Ask for room and say what is shared
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:imageShared -PimageRoomMinutes=10
@@ -303,14 +297,16 @@ jobs:
         with:
           name: common
           path: ${{ runner.temp }}/handover/common
-      - name: Get the bases of the project
-        shell: bash
-        env:
-          TOKEN: ${{ github.token }}
-        run: ./image-plan/ci/bases.sh
       - name: Compare the inputs of this runner and ask for room
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimagePair=$PAIR" -PimageRoomMinutes=30
+      # The base is in a release of the private repository, which the token of this run may read. Only what this runner lacks comes from there. An older commit of
+      # main has no such script and can be built where its base is in the store already.
+      - name: Get the base of the project
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: if test -f image-plan/ci/bases.sh; then ./image-plan/ci/bases.sh "$PAIR"; else echo "this commit is older than the script, its base has to be in the store"; fi
       - name: Make the image
         shell: bash
         run: ./image-plan/ci/step.sh @image-plan/build/image-run/image.args

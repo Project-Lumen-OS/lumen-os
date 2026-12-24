@@ -230,7 +230,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val kept = store?.put(left.resolve(IMAGE_FILE), seen, planned.plan.kind, name)
         need(kept != false || planned.plan.kind == Kind.CHECK, "the store has no room for the image of a release")
         val seconds = Files.readString(work.resolve("began")).toLong().let { Instant.now().epochSecond - it }
-        val facts = MadeOn(runner.id, run.attempt, seconds, TaskCounts.read(env["LUMEN_TASK_COUNTS"]), when (kept) { null -> "artifact"; true -> "store"; false -> "not kept" })
+        val facts = MadeOn(runner.id, run.attempt, seconds, TaskCounts.read(env["LUMEN_TASK_COUNTS"]), when (kept) { null, false -> "not kept"; true -> "store" })
         val table = takeResult(planned, image, inputs.rehearsal, common, left, facts, work.resolve("image-$name"))
         say("IMAGE BUILT $name ${table.all("image", 2).single().joinToString(" ")} by ${table.one("made-by")} on ${runner.id} in $seconds s, ${facts.tasks}, ${facts.kept}")
     }

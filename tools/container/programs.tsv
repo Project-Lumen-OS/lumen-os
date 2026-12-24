@@ -11,7 +11,7 @@ path	package	version	sha256	use	purpose
 /usr/sbin/debugfs	e2fsprogs	1.47.2-3ubuntu4	864e1d7b445e7b5bfc831da78330dbcafc590fa82b89ea9de60b7527f989954f	image	sets owners and labels in an ext4 image
 /usr/sbin/e2fsck	e2fsprogs	1.47.2-3ubuntu4	2e51f521c676729920eaba694933d9d4048645f1a5789556fd0027e62d11ecc8	image	checks an ext4 image
 /usr/lib/x86_64-linux-gnu/libext2fs.so.2	libext2fs2t64	1.47.2-3ubuntu4	2207429cf209fa895c8cd604a2737862b61442e290f0b2a451f25c42e8c6a070	image	does the work of the three programs for ext4
-/usr/bin/zstd	zstd	1.5.7+dfsg-3ubuntu0.1	-	inputs	unpacks the downloaded bases
+/usr/bin/zstd	zstd	1.5.7+dfsg-3ubuntu0.1	-	inputs	unpacks the Android bases
 /usr/bin/unzip	unzip	6.0-29ubuntu1	-	sdk	unpacks the Android SDK
 /usr/bin/git	git	1:2.53.0-1ubuntu1.2	-	check	reads the repository
 /usr/bin/python3	python3	3.14.3-0ubuntu2	-	check	runs the checks of the tree that are written in Python

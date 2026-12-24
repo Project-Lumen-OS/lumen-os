@@ -8,7 +8,6 @@
 #   LUMEN_SEED              a directory with the downloads of Gradle for an empty home, see seed.sh
 #   LUMEN_BUILD_CACHE       a directory where this computer keeps the results of tasks
 #   LUMEN_SHARED_CACHE      the same for all computers. Only a step with LUMEN_SHARED_CACHE_PUSH=yes writes there
-#   LUMEN_CONTAINER         a container image with the pinned programs, in which Gradle runs
 #   LUMEN_WORKERS           how many tasks at a time, 2 without it
 #   LUMEN_OFFLINE=yes       no network and no shared cache
 # A stage of a release gets none of the kept things, see below.
@@ -25,7 +24,7 @@ if [[ $1 == @* ]]; then mapfile -t call < "${1#@}"; else call=("$@"); fi
 if [[ ${call[0]} == :image-plan:imageStage ]]; then
   # What other jobs have written would run here with the rights of this stage: an unpacked Gradle, which the wrapper does not compare again, or a compiled class.
   # So Gradle comes from its address and is compared with distributionSha256Sum, the libraries are compared one by one, and everything is compiled anew.
-  unset LUMEN_SEED LUMEN_SHARED_CACHE LUMEN_SHARED_CACHE_PUSH LUMEN_BUILD_CACHE LUMEN_GRADLE_USER_HOME LUMEN_CONTAINER
+  unset LUMEN_SEED LUMEN_SHARED_CACHE LUMEN_SHARED_CACHE_PUSH LUMEN_BUILD_CACHE LUMEN_GRADLE_USER_HOME
   if [[ -n ${GITHUB_ACTIONS:-} ]]; then unset LUMEN_GRADLE_HOME; fi
   GRADLE_USER_HOME=$(mktemp -d "$RUNNER_TEMP/stage-gradle-XXXXXX")
 fi
@@ -38,11 +37,4 @@ if [[ ${LUMEN_OFFLINE:-} == yes ]]; then options+=(--offline); fi
 options+=(--init-script image-plan/ci/shared.init.gradle.kts)
 gradle="${LUMEN_GRADLE_HOME:+$LUMEN_GRADLE_HOME/bin/gradle}"
 start=("${gradle:-./gradlew}" "${options[@]}" "${call[@]}")
-if [[ -n ${LUMEN_CONTAINER:-} ]]; then
-  # The names alone: docker takes the values from here, so nothing of them stands in a list of processes.
-  give=(-e HOME -e GRADLE_USER_HOME -e LANG -e LC_ALL -e TZ -e RUNNER_TEMP)
-  while read -r name; do give+=(-e "$name"); done < <(compgen -e | grep -E '^(LUMEN_|GITHUB_)')
-  [[ -z ${ANDROID_HOME:-} ]] || give+=(-e ANDROID_HOME --volume "$ANDROID_HOME:$ANDROID_HOME:ro")
-  exec docker run --rm --init --user "$(id -u):$(id -g)" --volume "$PWD:$PWD" --volume "$RUNNER_TEMP:$RUNNER_TEMP" --workdir "$PWD" "${give[@]}" "$LUMEN_CONTAINER" "${start[@]}"
-fi
 exec "${start[@]}"

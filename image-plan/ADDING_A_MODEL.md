@@ -23,7 +23,7 @@ The other two are the recipes `z9x` and `play6`, which have one model each: thei
 | `devices/NEW/image/` | the files that only this model has, see the next table |
 
 The apps of the model come from the recipes, see [README-apps.md](README-apps.md). `devices/NEW` has its folder with `model.toml` and `menu.json`, and its Projector needs a row in `apps/packages.tsv`: `Projector-NEW LumenProjector NEW`.
-Every other app needs one only if the model has another build of it than all models before. `assembleApps` says so, with the files that differ. A new base needs a row in `layer/bases.tsv`, its files in `inputs.lock` and its records in `bases/`.
+Every other app needs one only if the model has another build of it than all models before. `assembleApps` says so, with the files that differ. A new base needs a row in `layer/bases.tsv`, its records in `bases/`, and its files in `inputs.lock` with `-` as address and in the release `build-inputs-1` of the private repository, where the runners take them from.
 With the tables done the image can be made. For a release it needs [a review](#the-review-of-a-pair) too.
 
 ### The words and files of each recipe
@@ -66,6 +66,8 @@ Compare it with the plan of the model that it is like: `diff layer/plans/LIKE.ts
 (`layer/questions.tsv`) and what is left for it (`layer/left.tsv`) come along. Only a flag that no other model of the recipe has can need rows of its own there.
 
 ## The review of a pair
+
+The rows of `reviews.tsv` are about the recorded bases, which only the project has. Everybody else leaves this part to us.
 
 ```sh
 ./gradlew matrixStage -Pmodels=NEW,LIKE

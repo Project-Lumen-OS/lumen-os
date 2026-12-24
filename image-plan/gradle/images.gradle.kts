@@ -91,7 +91,9 @@ val imageWrong: String? get() = if (imageAsked == null) "BLOCKED: say which imag
 fun imageInputs(models: Collection<String>, own: Boolean): List<String> = models.flatMap { model ->
     val plan = imageTable("layer/plans/$model.tsv")
     val base = LocalImage.baseOf(imageTable("layer/models.tsv"), model)
-    Regex("(?<=[\\t,])inputs/([a-z0-9-]+)").findAll(plan).map { it.groupValues[1] } + (if (own) emptyList() else listOf("base-$base", "base-$base-files")) + if (Regex("(?<=[\\t,])made/$base/").containsMatchIn(plan)) listOf("compiler-$base") else emptyList()
+    val compiled = Regex("(?<=[\\t,])made/$base/").containsMatchIn(plan)
+    check(!own || !compiled) { "BLOCKED: $model cannot stand on a base of your own, its layer has code that is compiled for the boot classes of the recorded one (image-plan/SELFBUILD.md)" }
+    Regex("(?<=[\\t,])inputs/([a-z0-9-]+)").findAll(plan).map { it.groupValues[1] } + (if (own) emptyList() else listOf("base-$base", "base-$base-files")) + if (compiled) listOf("compiler-$base") else emptyList()
 }.distinct().sorted()
 val imageModels: List<String> by lazy { (imageAsked?.getOrThrow()?.pairs ?: ImageSelection(imageTable("registry.toml")).every()).map { it.model }.distinct() }
 /** Every pair that is meant, with commas, for the tasks that look at many of them without an image: matrixStage and reviewDraft. */

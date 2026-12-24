@@ -1,6 +1,6 @@
 # Add a projector
 
-A new model is data as long as its parts are known here: chip, hardware interface, file system. Then nobody writes code, and the first image is an evening of work. This guide goes the whole way with an example, an invented sister of the RS 20 Plus (`g0063`) with the code `G0990`. It was built in this way up to its first image.
+A new model is data as long as its parts are known here: chip, hardware interface, file system. Then nobody writes code, and the tables are an evening of work. This guide goes the whole way with an example, an invented sister of the RS 20 Plus (`g0063`) with the code `G0990`. It was built in this way up to its first image.
 
 What you may do with the image is another question. It is not signed and has the version 0.0.0 ([RELEASE.md](RELEASE.md)).
 
@@ -113,6 +113,8 @@ A changed plan of another model is a mistake in one of the rows. Now everything 
 It names every row that is missing or wrong with its table and line. [ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md#if-something-is-missing) explains the messages.
 
 ## 5. The first image
+
+An image stands on an Android base that the project does not give out ([BASE.md](BASE.md)). **Without it you are done with step 4**: open the pull request, and we make the image and its row in `reviews.tsv`. If you have built a base of your own, add `-Pbase=<directory>` to the first two commands and look at the result, but do not copy `reviews.tsv`: its rows are about our base.
 
 ```sh
 ./gradlew image -Pmodel=g0990
