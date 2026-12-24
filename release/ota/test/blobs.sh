@@ -268,6 +268,23 @@ PY
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - allowlist"; else FAIL=$((FAIL + 1)); echo "FAIL - allowlist"; fi
 fi
 
+# what the reader mounts, by its text: with a fake root it makes no tmpfs, so no case sees the size or the options of one
+if [ -z "$ONLY" ] || [ "$ONLY" = mounts ]; then
+  CASE=mounts; SHN=-; CFAIL=0
+  python3 - "$IMG/lumen_blobs.sh" <<'PY' || fail "the mounts of lumen_blobs.sh"
+import re, sys
+code = [l for l in open(sys.argv[1], encoding="utf-8").read().splitlines() if not l.lstrip().startswith("#")]
+found = {re.sub(r" *2>/dev/null.*", "", m).rstrip() for l in code for m in re.findall(r"(?<![\w.$-])mount +-[^;&|)]*", l)}
+want = {'mount --bind "$f" "$R$dst"', 'mount --bind "$f" "$dst"', "mount -o remount,ro $M",
+        'mount -t erofs -o "$_o" "$1" "$2"', 'mount -t ext4 -o "$_o,noload" "$1" "$2"',
+        'mount -t tmpfs -o mode=0700,uid=0,gid=0,size=64m,nosuid,nodev,noexec tmpfs "$_s"',
+        "mount -t tmpfs -o mode=0750,uid=0,gid=0,size=$TMPFS,nosuid,nodev tmpfs $M"}
+assert found == want, sorted(found ^ want)
+assert any(re.fullmatch(r'\[ -n "\$R" \] \|\| mount -t tmpfs .*\|\| fail bad:tmpfs', l) for l in code), "the reader goes on without its tmpfs"
+PY
+  if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - mounts"; else FAIL=$((FAIL + 1)); echo "FAIL - mounts"; fi
+fi
+
 for SH in ${BLOBS_SHELLS:-sh dash ksh bash mksh}; do
   command -v $SH >/dev/null 2>&1 || continue
   SHN=$SH

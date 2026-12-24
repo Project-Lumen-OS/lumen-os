@@ -95,8 +95,8 @@ MUTANTS = [
     ("home: HomeScreen ignores an alias target", SIG + "HomeScreen.java",
      "ri.activityInfo.targetActivity != null ? ri.activityInfo.targetActivity : ri.activityInfo.name",
      "ri.activityInfo.name"),
-    ("home: HomeScreen any task is home", SIG + "HomeScreen.java", "return top != null && top.equals(home(c));",
-     "return top != null;"),
+    ("home: HomeScreen any task is home", SIG + "HomeScreen.java", "return top.equals(home(c));",
+     "return true;"),
     # 2026-11-29, the HDMI plug tip of the input app takes the keys as stock HDMITipWindowManager, nothing more
     ("plug tip over open Lumen panels", TIP, "        hideMenus();\n        mTip.show(", "        mTip.show("),
     ("plug tip closes the panels after it shows", TIP,
