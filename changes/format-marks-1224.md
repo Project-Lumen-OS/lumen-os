@@ -1,0 +1,1 @@
+- Dolby Vision, Dolby Audio and Dolby Atmos marks on every projector except Play 6 and KD11CN: the name stands in the middle of its mark. Before, it began at the edge and its first letter ran over the border. Checked by tests that draw every mark and the card "Adjust the screen" in all languages at 1080p and 4K, not yet on a projector.

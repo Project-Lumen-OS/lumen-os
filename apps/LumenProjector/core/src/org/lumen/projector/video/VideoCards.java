@@ -145,6 +145,8 @@ final class VideoCards {
 
     private static TextView slot(Context c) {
         TextView t = text(c, "", Theme.VIDEO_LOGO_TEXT, Theme.TEXT);
+        // the alignment of text() leads over the gravity: with it the name began on the round end of the capsule
+        t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         t.setGravity(Gravity.CENTER);
         t.setBackground(capsule(c));
         t.setLayoutParams(new LinearLayout.LayoutParams(Ui.px(c, Theme.VIDEO_LOGO_W), Ui.px(c, Theme.VIDEO_LOGO_H)));
