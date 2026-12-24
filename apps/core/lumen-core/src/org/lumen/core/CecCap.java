@@ -13,7 +13,7 @@ import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * Lumen Core's capability "cec" (Core API 8): the projector's HDMI-CEC bus as the Android framework sees it, for the
- * CEC tools module (apps/modules/cec-tools). The projector is the TV of the bus; Android's HdmiControlService owns the
+ * CEC tools module (cec-tools of lumen-modules). The projector is the TV of the bus; Android's HdmiControlService owns the
  * vendor CEC HAL and nothing else may be a second client of it, so Core only asks the framework:
  * <ul>
  *   <li>{@code info}: HDMI-CEC on, the projector's own physical address, the opcodes {@code send} takes;</li>

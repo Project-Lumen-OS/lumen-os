@@ -1,8 +1,7 @@
 # Third-party notices
 
 Lumen OS is the work of Kamal Muradov, licensed under the PolyForm Noncommercial License 1.0.0 (LICENSE), except the parts below.
-The work of Lumen project contributors (its own section) is part of the project under that licence.
-The other parts were written by other people and keep their own licences: nothing here relicenses them. A
+They were written by other people and keep their own licences: nothing here relicenses them. A
 file that mixes upstream code with our changes stays under the upstream licence. release/ota/licences.py
 finds these files and checks that none of them carries the Lumen licence.
 
@@ -128,15 +127,6 @@ finds these files and checks that none of them carries the Lumen licence.
   - `apps/airplay/store/` (3)
   - `apps/airplay/test/` (11)
 
-## ClipGuard for Lumen OS (Store module)
-
-- Licence: GPL-3.0-only (apps/modules/clipguard/LICENSE, apps/modules/clipguard/NOTICE)
-- Copyright: ClipGuard by FenceMan (AVS Forum); ported to Lumen OS with his permission
-- Source: https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player
-- What: the module ports the DBLE model of ClipGuard, so all of it stays under the GPL
-- Files (22):
-  - `apps/modules/clipguard/` (22)
-
 ## Lumen HDR kernel module
 
 - Licence: GPL-2.0-only (vendors/xgimi/modules/lumen-hdr-mt9681/kernel/LICENSE)
@@ -158,42 +148,6 @@ finds these files and checks that none of them carries the Lumen licence.
   - `platform/kernel/tools/` (5)
   - `tools/kt/src/` (2)
   - `vendors/xgimi/kernel/` (30)
-
-## edid-decode (v4l-utils), ported to JavaScript
-
-- Licence: MIT (apps/modules/edid-info/assets/licenses/edid-decode.txt)
-- Copyright: Copyright 2006-2012 Red Hat, Inc.; Copyright 2018-2024 Cisco Systems, Inc. and/or its affiliates; JavaScript port by Avalones (HDMI Edid Center)
-- Source: https://git.linuxtv.org/v4l-utils.git/tree/utils/edid-decode
-- What: the EDID decoder of the EDID info module (and of the hosted Lumen decoder): its tables and report are ported from edid-decode, so these files keep edid-decode's MIT licence
-- Files (5):
-  - `apps/modules/edid-info/` (5)
-
-## truehd crate (truehdd), ported to Java
-
-- Licence: Apache-2.0 (apps/modules/soundinfo/assets/licenses/Apache-2.0.txt)
-- Copyright: Copyright 2025-2026 Rainbaby
-- Source: https://github.com/truehdd/truehdd
-- What: the Dolby TrueHD access unit, Evolution frame and object audio metadata readers of the Sound info module, ported from the truehd crate 0.7.3: these files keep its Apache-2.0 licence
-- Files (2):
-  - `apps/modules/soundinfo/` (2)
-
-## Skrin, ported to Java
-
-- Licence: MIT (apps/modules/soundinfo/assets/licenses/NOTICE)
-- Copyright: Copyright (c) 2026 Basswaves
-- Source: https://github.com/basswaves/skrin
-- What: the room drawing, the window of a track read ahead and the E-AC-3 bit stream walk of the Sound info module (Room, Window, Eac3), derived from Skrin: whole files, they keep its MIT licence
-- Files (3):
-  - `apps/modules/soundinfo/` (3)
-
-## Skrin and the truehd crate (truehdd), ported to Java
-
-- Licence: MIT AND Apache-2.0 (apps/modules/soundinfo/assets/licenses/NOTICE)
-- Copyright: Copyright (c) 2026 Basswaves; Copyright 2025-2026 Rainbaby
-- Source: https://github.com/basswaves/skrin; https://github.com/truehdd/truehdd
-- What: the EMDF container search and the TrueHD access unit walk of the Sound info module (Emdf, TrueHd), derived from both: whole files, each work keeps its licence
-- Files (2):
-  - `apps/modules/soundinfo/` (2)
 
 ## Values read from XGIMI stock firmware
 
@@ -226,21 +180,6 @@ finds these files and checks that none of them carries the Lumen licence.
   - `support/apps/LumenInfo/` (4)
   - `vendors/xgimi/hal/` (2)
   - `vendors/xgimi/lines/` (9)
-
-## Lumen project contributors
-
-Their work is part of Lumen OS and under the licence of this repository (LICENSE), like the own code.
-The copyright line of each contributor is kept here.
-
-### Avalones
-
-- Contribution: HDMI-CEC Inspector 2.1.0a and HDMI Edid Center 2.1.0a
-- Licence: LicenseRef-PolyForm-Noncommercial-1.0.0 (LICENSE)
-- Copyright: Copyright (c) 2026 Avalones
-- What: the web pages of the CEC tools and EDID info modules (their own parts; the EDID decoder ported from edid-decode keeps its MIT licence, above)
-- Files (8):
-  - `apps/modules/cec-tools/` (5)
-  - `apps/modules/edid-info/` (3)
 
 ## Inside own files
 

@@ -31,7 +31,8 @@ import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/ap
 KEYS = ("airplay", "miracast", "mirror_4k")
 APPS = ("LumenMiracast", "LumenWifiP2pOverlay")
 # the apps the Store installs (catalog format 4): never in an image
-STORE_APPS = ("LumenAirPlay", "LumenModuleNetApi", "LumenPlay")
+STORE_APPS = ("LumenAirPlay", "LumenPlay")
+STORE_MODULE = "LumenModule"   # how the name of every module of the Store begins (the repository lumen-modules)
 OVERLAYS = ("platform/image/etc/privapp-permissions-lumen-miracast.xml", "platform/image/etc/lumen-miracast-default-permissions.xml")
 FEATURES = ("mirroring", "settings.casting")
 TABLE = "apps/airplay/assets/cast/models.tsv"
@@ -95,10 +96,10 @@ def problems(root):
         for a in APPS:
             if a not in apps:
                 bad.append("%s: build.conf apps= lacks %s" % (c, a))
-        # the bare image: AirPlay, Lumen Play (DLNA, Send) and the network API app come from the Store; the casting
+        # the bare image: AirPlay, Lumen Play (DLNA, Send) and the modules come from the Store; the casting
         # screen shows the receivers a unit has
-        for a in STORE_APPS:
-            if a in apps:
+        for a in apps:
+            if a in STORE_APPS or a.startswith(STORE_MODULE):
                 bad.append("%s: build.conf ships %s, an app the Store installs (the image is bare)" % (c, a))
         ov = image_plan.plan(c, root).sources()
         for o in OVERLAYS:

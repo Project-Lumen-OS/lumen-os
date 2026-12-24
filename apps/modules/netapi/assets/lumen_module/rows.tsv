@@ -1,7 +1,0 @@
-# Network control (apps/modules/netapi): the app's own row on the General page (grammar: apps/core/lumen-module-api
-# ModuleRows). Off by default as before (2026-12-07); while it is on and the projector is awake Lumen Core binds
-# the app's service, which serves the network control API; turning it off forgets every paired client.
-row	general	network_control	toggle	lumen_m_netapi
-summary	network_control	lumen_m_netapi_info
-default	network_control	off
-run	network_control

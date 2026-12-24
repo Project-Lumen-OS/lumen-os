@@ -4,7 +4,6 @@
 |---|---|
 | `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `keyboard`, `live-installer`, and `LumenProjector`, which has the quick menu and all settings of the projector |
 | `apps/core/` | modules that several apps share, such as `lumen-ui` (look and theme), `lumen-menu`, `lumen-hdmi`, `lumen-signal`. Each has its texts, its resources and its tests beside its code |
-| `apps/modules/` | add-ons of the Lumen Store. No image has them |
 | `apps/overlays/` | resource overlays for Android itself |
 | `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware), `lines` and `platforms` (what the models of one family share), `modules`, `remotes`, `kernel`, `image` |
 | `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates. A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
@@ -32,6 +31,12 @@ devices/g0111/model.toml  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/l
 For the images the same thing stands in `image-plan/registry.toml`, where `parent` names the layer above.
 
 Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives. `./gradlew guards` refuses the name of a model in shared code.
+
+## The modules of the Store
+
+A module adds something to the menu, such as Dynamic laser or CEC tools. The modules are not here but in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules), and nothing here knows their names. An image has Lumen Store and Lumen Core. Everything else comes through the Store, and a new version of a module, or of Lumen Core itself, needs no new image.
+
+What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules that `MIRROR.tsv` of lumen-modules names. It has a copy of them at one commit. A change goes one way: it is merged here, then `./gradlew syncSdk` in lumen-modules takes it over. Once a week lumen-modules builds and tests all modules with the newest state of this repository, so a change that breaks a published one is seen.
 
 ## From a source file to an image
 

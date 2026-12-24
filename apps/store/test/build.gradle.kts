@@ -52,10 +52,8 @@ tasks.test {
         "platform/image/lumen_core_watch.sh", "platform/image/lumen_core_watch.rc",
         "apps/core/lumen-core/src/org/lumen/core/CoreHealth.java", "platform/image/etc/sysconfig-nogms.xml",
         "apps/store/AndroidManifest.xml", "apps/store/assets/lumen_store/catalog_url.txt",
-        // ArtRowsTest: the art every Store module of the tree ships with, against the Store's own check
-        *listOf("apps/airplay", "apps/modules/auto3d", "apps/modules/black-frame", "apps/modules/clipguard",
-            "apps/modules/dynamic-light", "apps/modules/lumen-hdr", "apps/modules/mcpcm", "apps/modules/modes3d",
-            "apps/modules/netapi", "apps/modules/soundinfo").flatMap { listOf("$it/store/art.png", "$it/store/art.svg") }.toTypedArray())
+        // ArtRowsTest: the picture of the app of the Store that is in this tree, against the Store's own check
+        "apps/airplay/store/art.png", "apps/airplay/store/art.svg")
 }
 
 pitest {

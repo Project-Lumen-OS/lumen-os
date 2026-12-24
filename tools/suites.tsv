@@ -122,7 +122,6 @@ home-ui-home-ui	part	-	apps/home/test/ui/home_ui_test.py
 home-watch	test	-	apps/home/test/watch/run.sh
 home-weather	test	-	apps/home/test/weather/run.sh
 home-weather-mutate	mutants	-	apps/home/test/weather/mutate.py
-hosted-lumen-decoder	test	-	tools/hosted/lumen-decoder/test/run.sh
 i18n-one-source	test	-	tools/i18n/share.py check
 i18n-share	test	-	tools/i18n/test/share_test.py
 i18n-tables	test	-	apps/i18n/gen.py --check-only
@@ -241,15 +240,6 @@ miracast-mutate-capability	mutants	-	apps/miracast/test/mutate_capability.py
 miracast-mutate-control	mutants	-	apps/miracast/test/mutate_control.py
 miracast-mutate-fix	mutants	-	apps/miracast/test/mutate_fix.py
 miracast-mutate-health	mutants	-	apps/miracast/test/mutate_health.py
-modules-auto3d	test	-	apps/modules/auto3d/test/run.sh
-modules-black-frame	test	-	apps/modules/black-frame/test/run.sh
-modules-cec-tools	test	-	apps/modules/cec-tools/test/run.sh
-modules-clipguard	test	-	apps/modules/clipguard/test/run.sh
-modules-clipguard-mutate	mutants	-	apps/modules/clipguard/test/mutate.sh
-modules-dv-input	test	-	apps/modules/dv-input/test/run.sh
-modules-dv-input-mutate	mutants	-	apps/modules/dv-input/test/mutate.sh
-modules-dynamic-light	test	-	apps/modules/dynamic-light/test/run.sh
-modules-edid-info	test	-	apps/modules/edid-info/test/run.sh
 modules-lumen-aipq	test	-	vendors/xgimi/modules/lumen-aipq/test/run.sh
 modules-lumen-aipq-mutate	mutants	-	vendors/xgimi/modules/lumen-aipq/test/mutate.py
 modules-lumen-fwcopy	test	-	vendors/xgimi/modules/lumen-fwcopy/test/run.sh
@@ -258,16 +248,10 @@ modules-lumen-gmpf-wire	test	-	vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh
 modules-lumen-gmpf-wire-mutate	mutants	-	vendors/xgimi/modules/lumen-gmpf/test/wire/mutate.py
 modules-lumen-hal	test	-	vendors/xgimi/modules/lumen-hal/test/run.sh
 modules-lumen-hal-mutate	mutants	-	vendors/xgimi/modules/lumen-hal/test/mutate.sh
-modules-lumen-hdr	test	-	apps/modules/lumen-hdr/test/run.sh
-modules-lumen-hdr-mt9681	test	file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko	vendors/xgimi/modules/lumen-hdr-mt9681/test/run.sh
 modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
 modules-lumen-hdr-mt9681-kernel-host	test	python:imageio_ffmpeg	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/host_test.py
-modules-lumen-hdr-mutate	mutants	-	apps/modules/lumen-hdr/test/mutate.sh
-modules-modes3d	test	-	apps/modules/modes3d/test/run.sh
-modules-soundinfo	test	-	apps/modules/soundinfo/test/run.sh
-modules-soundinfo-mutate	mutants	-	apps/modules/soundinfo/test/mutate.sh
 nogms-check	test	-	release/ota/test/nogms_check.py
 nogms-ota	test	-	release/ota/test/nogms_ota.py
 overlays-framework-power-menu	test	-	apps/overlays/framework/test/power_menu_test.py

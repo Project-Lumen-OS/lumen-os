@@ -114,7 +114,7 @@ public final class CoreProtocol {
     /**
      * control.VERB (level 5): what the remote and Lumen Home ask of the projector besides the menu's rows, for the
      * image's own apps only (signed by this image's platform key; a module-key caller is denied): the network API app
-     * (apps/modules/netapi) answers its HTTP clients with these and the menu operations. Verbs {@link #CONTROL_KEY} ...
+     * (netapi of lumen-modules) answers its HTTP clients with these and the menu operations. Verbs {@link #CONTROL_KEY} ...
      * {@link #CONTROL_LENS_RECALL}; a verb that moves or switches answers like OP_SET (ok, or refused with
      * {@link #KEY_REASON}, timeout, not_ready, failed). No HAL call of its own: the menu engine's (lumen-menu MenuRemote).
      */
@@ -297,7 +297,7 @@ public final class CoreProtocol {
 
     /**
      * cec.VERB (level 8): the projector's HDMI-CEC bus as the Android framework sees it (the projector is the TV of the
-     * bus), for the CEC tools module (apps/modules/cec-tools): {@link #CEC_INFO} ... {@link #CEC_SEND}. Core reads the
+     * bus), for the CEC tools module (cec-tools of lumen-modules): {@link #CEC_INFO} ... {@link #CEC_SEND}. Core reads the
      * framework's own message history (the last messages it sent and received) only when a module asks, at most once
      * per the limit history_ms, and sends only what the framework itself can send (a vendor command, standby of a
      * device, selecting a device, a remote key to the active source); any other message is refused with
@@ -385,7 +385,7 @@ public final class CoreProtocol {
 
     /**
      * colorspace.VERB (level 12): the colour space of the picture the HDMI input shows, for the Auto colour space
-     * module (apps/modules/auto-colorspace). Core owns the vendor calls: the reads are the signal panel's own (the HDR
+     * module (auto-colorspace of lumen-modules). Core owns the vendor calls: the reads are the signal panel's own (the HDR
      * type, the colour space the source labels in its AVI InfoFrame as the vendor reads it), the write is the menu's
      * colour space row with every stock refusal and its read-back (office mode, Boost, game locks). No call of
      * its own; present only where the unit has both halves on its stock (the row, and the label read on this

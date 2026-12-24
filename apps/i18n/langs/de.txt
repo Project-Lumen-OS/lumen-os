@@ -1330,24 +1330,3 @@ lumen_scopes_mark_dble=DBLE-Clipping
 lumen_scopes_mark_max=Bildmaximum
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=Waveform
-waveform_view_row=Waveform-Ansicht
-waveform_luma=Luma
-waveform_parade=RGB-Parade
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=Vektorskop
-vectorscope_targets_row=Vektorskop-Ziele
-vectorscope_auto=Nach dem Signal
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=Helligkeitsmesser
-brightness_scale_row=Helligkeitsskala
-brightness_signal=Signal-Nits
-brightness_screen=Licht auf der Leinwand
-brightness_peak_row=Spitze der Leinwand, Nits

@@ -1,5 +1,0 @@
-# Where the Lumen HDR row stands (grammar: apps/core/lumen-module-api ModuleRows places; 2026-12-15, a tester:
-# the row belongs beside the stock HDR row in the professional settings). Right after the first of these rows the
-# model shows: the HDR page, HDR tone mapping; none: at the end of the Picture page. A Lumen Core that predates places
-# ignores this file.
-beside	lumen_hdr	picture.hdr	picture.hdr_mapping

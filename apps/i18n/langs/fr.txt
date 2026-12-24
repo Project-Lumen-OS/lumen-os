@@ -1331,24 +1331,3 @@ lumen_scopes_mark_dble=Écrêtage DBLE
 lumen_scopes_mark_max=Max de l’image
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=Forme d’onde
-waveform_view_row=Vue de la forme d’onde
-waveform_luma=Luma
-waveform_parade=Parade RVB
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=Vectorscope
-vectorscope_targets_row=Cibles du vectorscope
-vectorscope_auto=Selon le signal
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=Mesure de luminosité
-brightness_scale_row=Échelle de luminosité
-brightness_signal=Nits du signal
-brightness_screen=Lumière à l’écran
-brightness_peak_row=Crête de l’écran, nits

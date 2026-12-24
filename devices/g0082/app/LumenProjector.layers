@@ -61,7 +61,7 @@ module    lumen-stats
 module    lumen-privacy
 module    lumen-control
 # the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API
-# itself is an app of its own now (apps/modules/netapi), reaching it through Core
+# itself is an app of its own now (netapi of lumen-modules), reaching it through Core
 file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lumen/netapi/Projector.java
 # Lumen Core: the door of Lumen Store modules (apps/core/lumen-core) and the
 # module API it shares with the Store and the modules

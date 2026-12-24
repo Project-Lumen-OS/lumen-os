@@ -15,7 +15,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.CorePort;
 
 /**
- * The projector as the network API app sees it (apps/modules/netapi): every {@link Projector} call is one Lumen Core
+ * The projector as the network API app sees it (netapi of lumen-modules): every {@link Projector} call is one Lumen Core
  * operation (lumen-module-api CoreProtocol), answered in the projector app by the same menu engine the API used when it
  * ran there (lumen-menu MenuRemote): the menu's features, reads, writes, actions and screens (info, features, read,
  * set, run, open) and the remote's requests (capability control, API level 5). A Core that is not there or not ready

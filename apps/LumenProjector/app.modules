@@ -9,7 +9,7 @@ module    lumen-wallcolor
 module    lumen-aipq
 module    lumen-light-rules
 # the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
-# (apps/modules/black-frame, apps/modules/dynamic-light: their recipes take these files); the projector keeps the rules'
+# (black-frame and dynamic-light of lumen-modules: their recipes take these files); the projector keeps the rules'
 # rows, choices and tuning
 skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 # the Lumen icon set: row marks, key hints, its R class named in R_EXTRA_PACKAGES
@@ -43,7 +43,7 @@ module    lumen-privacy
 module    lumen-audio
 module    lumen-control
 # the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API
-# itself is an app of its own now (apps/modules/netapi), reaching it through Core
+# itself is an app of its own now (netapi of lumen-modules), reaching it through Core
 file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lumen/netapi/Projector.java
 # Lumen Core: the door of Lumen Store modules (apps/core/lumen-core) and the
 # module API it shares with the Store and the modules

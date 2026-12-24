@@ -148,11 +148,7 @@ fun index(name: String, what: String, place: Provider<Directory>, rows: List<Pac
 }
 val (ofImages, ofStore) = table.rows.partition { it.inImages }
 index("apps", "Make every package of the images, unsigned, in build/apps/packages with the list apps.tsv. An image takes this directory.", packages, ofImages)
-index("storeApps", "Make the apps of the Store that no image has, unsigned, in build/apps/store with the list apps.tsv. LumenAirPlay among them needs the NDK and the submodules.", storePackages, ofStore)
-tasks.register("storeModules") {
-    description = "Make the modules of the Store, the part of storeApps that needs no NDK."
-    dependsOn(ofStore.filter { it.app != AIR_PLAY }.map(made::getValue))
-}
+index("storeApps", "Make the apps of the Store that no image has, unsigned, in build/apps/store with the list apps.tsv. That is LumenAirPlay, which needs the NDK and the submodules.", storePackages, ofStore)
 tasks.register<ShowPackages>("app") {
     group = "lumen"
     dependsOn(dexRules)

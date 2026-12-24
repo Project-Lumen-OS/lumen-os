@@ -18,11 +18,11 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 
 /**
- * The contract of Lumen Core API level 2 as a module sees it through ModuleLink:
+ * The contract of Lumen Core API level 2 (docs/architecture/LUMEN_CORE_API.md) as a module sees it through ModuleLink:
  * the level and the capability query of this unit, the session whose death token is the kill switch, the module's own
  * settings with their limits, events (each answer carries the newest number), the served row's value, and that a level
- * 1 module still works. The reference table the design notes are generated from the same calls
- * and checked here (-Dlumen.update=true rewrites it).
+ * 1 module still works. The reference table docs/architecture/LUMEN_CORE_API_REF.md is generated from the same calls
+ * and checked here.
  */
 public final class CoreApiTest {
     static final CoreCalls.Caller A = new CoreCalls.Caller(true, false, "uid:10077 a", 10077, "org.lumen.module.a");
@@ -260,14 +260,11 @@ public final class CoreApiTest {
     }
 
     /**
-     * The generated reference of the protocol matches this Core. The two API documents are not in this repository, so this
-     * runs only for somebody who has them at their place in the tree.
+     * The generated reference of the protocol (docs/architecture/LUMEN_CORE_API_REF.md) matches this Core.
      */
     @Test void referenceIsCurrent() throws Exception {
         java.nio.file.Path gsi = java.nio.file.Paths.get(System.getProperty("lumen.gsi"));
         java.nio.file.Path ref = gsi.resolve("docs/architecture/LUMEN_CORE_API_REF.md");
-        org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.exists(gsi.resolve("docs/architecture/LUMEN_CORE_API.md")),
-                "the documents of the internal API are not here");
         String want = CoreApiReference.render(core.call(A, CoreProtocol.OP_CAPS, new HashMap<>()));
         java.nio.file.Path fresh = java.nio.file.Files.createTempFile("LUMEN_CORE_API_REF", ".md");
         java.nio.file.Files.writeString(fresh, want);

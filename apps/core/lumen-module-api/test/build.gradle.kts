@@ -22,6 +22,3 @@ sourceSets.main {
 pitest {
     targetClasses = setOf("org.lumen.moduleapi.*")
 }
-
-// TreeModulesTest reads the Store modules of the tree (apps/modules/<id>: rows, strings, manifest)
-tasks.test { lumen.readsTree(this, "apps/modules") }

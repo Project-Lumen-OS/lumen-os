@@ -1,7 +1,7 @@
 # lumen-scopes
 
-The picture scopes of three free Lumen Store modules: **Waveform** (`apps/modules/waveform`), **Vectorscope**
-(`apps/modules/vectorscope`) and **Brightness meter** (`apps/modules/picture-brightness`). Each module reads Lumen
+The picture scopes of three free Lumen Store modules: **Waveform** (`waveform`), **Vectorscope**
+(`vectorscope`) and **Brightness meter** (`picture-brightness`), all in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules). Each module reads Lumen
 Core's one analysis feed and hands Core's one overlay host a declarative card (Core API level 9). Core owns the capture, the window, the pace, the hide rule and the
 kill switch; a module never opens a capture or a window and never writes a picture, light or DBLE setting.
 

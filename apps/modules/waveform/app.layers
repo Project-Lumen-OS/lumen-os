@@ -1,9 +1,0 @@
-# Recipe of the Lumen Store module Waveform (apps/modules/waveform): a luma waveform
-# or RGB parade of the picture as a card of Lumen Core's overlay host, from Core's analysis feed (Core API level 9). The scope
-# math and the card are lumen-scopes (shared with Vectorscope and Brightness meter); the protocol names come from
-# lumen-module-api. Free, public source; signed by the Lumen module key.
-app       LumenModuleWaveform
-module    lumen-module-api
-module    lumen-scopes
-top       apps/modules/waveform
-skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

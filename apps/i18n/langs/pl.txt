@@ -1332,24 +1332,3 @@ lumen_scopes_mark_dble=Obcięcie DBLE
 lumen_scopes_mark_max=Maksimum klatki
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=Oscylogram
-waveform_view_row=Widok oscylogramu
-waveform_luma=Luma
-waveform_parade=Parada RGB
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=Wektoroskop
-vectorscope_targets_row=Cele wektoroskopu
-vectorscope_auto=Według sygnału
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=Miernik jasności
-brightness_scale_row=Skala jasności
-brightness_signal=Nity sygnału
-brightness_screen=Światło na ekranie
-brightness_peak_row=Szczyt ekranu, nity

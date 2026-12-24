@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<!-- Auto 3D (auto3d of lumen-modules, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
 <resources>
     <string name="lumen_auto3d_row">Otomatik 3D</string>
     <string name="lumen_auto3d_summary">HDMI kaynağı 3D gönderdiğinde 3D açılır, göndermeyi bıraktığında kapanır. Kendi seçtiğiniz 3D modu asla değişmez.</string>
