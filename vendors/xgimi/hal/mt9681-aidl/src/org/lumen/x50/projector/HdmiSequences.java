@@ -184,6 +184,14 @@ final class HdmiSequences {
         return prop != null && prop.length > 0 && prop[0] == PictureSettingsRule.GAME_STATE_ON;
     }
 
+    /**
+     * The game mode is on and an HDMI input is on screen (148, then 4). It can be switched only there, so a state that the
+     * vendor would keep beyond the input must not close the picture rows: nothing could open them again.
+     */
+    static boolean gameHere(HdmiHal h) throws Exception {
+        return gameOn(h.gameProp()) && AudioRules.isHdmi(h.currentInputSource());
+    }
+
     /** 36: the aspect ratio value, one of the four HdmiHal.ASPECT_ values or what the vendor answers. */
     static int aspectRead(HdmiHal h) throws Exception {
         return h.aspect();

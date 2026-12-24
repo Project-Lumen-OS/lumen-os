@@ -20,6 +20,7 @@ final class X50HdmiRows extends X50Rows {
     X50HdmiRows(X50RowsEnv env) { super(env); }
 
     void readRows(MenuState.Builder b) {
+        gameRunning = false;                                             // of an earlier read: the input may be gone since then
         if (frameGameRow()) b.on(FeatureId.GAME_NATIVE_FPS, PictureHolds.frameGame().on());
         boolean onHdmi = false;
         try {

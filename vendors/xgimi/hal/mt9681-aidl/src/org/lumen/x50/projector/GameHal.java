@@ -51,6 +51,12 @@ public interface GameHal {
     /** GmTvManager 147 setGamePictureMode(mode 0..4, src). */
     int gamePictureSet(int mode, int source) throws Exception;
 
+    /** GmTvManager 114 getTvDynamicContrastEnable: the user's switch as the vendor keeps it, whatever the hardware does. */
+    boolean dynamicContrast() throws Exception;
+
+    /** GmTvManager 113 setTvDynamicContrastEnable(on). */
+    boolean dynamicContrastSet(boolean on) throws Exception;
+
     /** GmTvManager 150 getDarkBoostState(game picture, src). */
     boolean darkBoost(int picture, int source) throws Exception;
 

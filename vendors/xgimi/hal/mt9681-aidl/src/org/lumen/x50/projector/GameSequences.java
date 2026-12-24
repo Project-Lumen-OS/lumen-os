@@ -363,6 +363,7 @@ public final class GameSequences {
                 return readBack(VRR, value, () -> h.vrr(src));
             case PIC: {
                 h.gamePictureSet(value, src);
+                contrastAsSet(h);
                 int back = readBack(PIC, value, () -> h.gamePicture(src));
                 // the user picked a style: it leads again over the user's own values of the game picture (core GamePicture)
                 if (back != NONE && readInRange(PIC, back) && plain(PIC, back) == value) GamePicture.styled(src);
@@ -492,9 +493,24 @@ public final class GameSequences {
                 if (readInRange(PIC, v)) {
                     final int want = plain(PIC, v);
                     h.gamePictureSet(want, port);
+                    contrastAsSet(h);
                     readBack(PIC, want, () -> h.gamePicture(port));
                 }
             } catch (Throwable t) { noteNoAnswer(PIC); }
+        }
+    }
+
+    /**
+     * The user's dynamic contrast switch sent again as it reads, after a game picture style. The vendor's table of the styles has a
+     * dynamic contrast of its own (level 2 in every one) and puts it on without asking the switch, which the menu goes on showing as
+     * off (TITAN 1.3.38: Msrv_Tv_Control::setGamePictureMode calls setDlcLevel; a picture mode does ask it). The style itself is
+     * sent all the same when this fails.
+     */
+    private static void contrastAsSet(GameHal h) {
+        try {
+            h.dynamicContrastSet(h.dynamicContrast());
+        } catch (Throwable t) {
+            // the contrast stays as the style has left it
         }
     }
 

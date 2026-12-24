@@ -57,8 +57,22 @@ public final class PictureSettingsRule {
     /** The stock picture settings pages of one settings tree (a row sits on one page at most). */
     public static final class Layout {
         final Page[] pages;
+        /** {@link #withGamePicture}. */
+        final boolean gamePicture;
 
-        Layout(Page... pages) { this.pages = pages; }
+        Layout(Page... pages) { this(false, pages); }
+
+        private Layout(boolean gamePicture, Page... pages) {
+            this.gamePicture = gamePicture;
+            this.pages = pages;
+        }
+
+        /**
+         * The same pages on a family whose vendor runs its own Game picture while the game mode is on, whatever the picture
+         * mode getter still answers: AI or Performance, chosen before the game, lock no row there. Stock never gets so far,
+         * its page is closed in game mode; Lumen opens it, and then the refusal named a picture that is not on screen.
+         */
+        public Layout withGamePicture() { return new Layout(true, pages); }
 
         /** The page that holds {@code f} (a slider by its picture.pq row), or null. */
         Page pageOf(FeatureId f) {
@@ -171,9 +185,11 @@ public final class PictureSettingsRule {
         }
         Page page = layout.pageOf(f);
         if (page == null) return null;
-        if (gameLatency(f) && Boolean.TRUE.equals(gameOn.get())) return NOTE_GAME;
+        boolean latency = gameLatency(f);
+        if (latency && Boolean.TRUE.equals(gameOn.get())) return NOTE_GAME;
         Integer mode = pictureMode.get();
         if (mode == null || mode != MODE_AI && mode != MODE_PERFORMANCE) return null;
+        if (layout.gamePicture && !latency && Boolean.TRUE.equals(gameOn.get())) return null;     // a row with delay has asked already
         Integer hdr = hdrType.get();
         if (hdr != null && hdr == HDR_DOLBY_VISION) return null;
         return mode == MODE_AI ? page.ai : page.performance;

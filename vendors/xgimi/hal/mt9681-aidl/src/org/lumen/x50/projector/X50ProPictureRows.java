@@ -159,9 +159,10 @@ final class X50ProPictureRows extends X50Rows {
 
     /**
      * The X50 family settings trees (dianapro, dianamax, dianahy, athena35ultramax): one image_mode_setting page, the
-     * same bytecode in the X50 v1.2.64, the RS30 v1.1.42 and the Titan v1.2.99 newsettings.
+     * same bytecode in the X50 v1.2.64, the RS30 v1.1.42 and the Titan v1.2.99 newsettings. The vendor runs its own Game
+     * picture in game mode.
      */
-    static final PictureSettingsRule.Layout PICTURE_PAGES = PictureSettingsRule.ONE_PAGE;
+    static final PictureSettingsRule.Layout PICTURE_PAGES = PictureSettingsRule.ONE_PAGE.withGamePicture();
 
     /**
      * The stock rule of the picture settings page (shared PictureSettingsRule) before a write of one of its rows, read
@@ -169,7 +170,7 @@ final class X50ProPictureRows extends X50Rows {
      * unless Dolby Vision plays (34, then 78 only in those modes). Null when {@code f} is not on the page or it opens.
      */
     Result pageRule(FeatureId f) throws Exception {
-        String why = PictureSettingsRule.check(PICTURE_PAGES, f, () -> HdmiSequences.gameOn(hdmi.gameProp()),
+        String why = PictureSettingsRule.check(PICTURE_PAGES, f, () -> HdmiSequences.gameHere(hdmi),
                 hal::pictureMode, () -> env.pro == null ? null : env.pro.hdrType());
         return why == null ? null : Result.refused(why, readNow());
     }
@@ -177,7 +178,7 @@ final class X50ProPictureRows extends X50Rows {
     /** The same three reads with every state read (148, then 34, then 78 only in AI or Performance), null when one fails. */
     PictureSettingsRule.Reads readPage() {
         try {
-            return PictureSettingsRule.Reads.read(() -> HdmiSequences.gameOn(hdmi.gameProp()), hal::pictureMode,
+            return PictureSettingsRule.Reads.read(() -> HdmiSequences.gameHere(hdmi), hal::pictureMode,
                     () -> env.pro == null ? null : env.pro.hdrType());
         } catch (Exception e) {
             return null;
