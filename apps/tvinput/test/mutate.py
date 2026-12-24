@@ -154,7 +154,10 @@ MUTANTS = [
 
 def main():
     k = sys.argv[sys.argv.index('-k') + 1] if '-k' in sys.argv else None
-    files = sorted({m[1] for m in MUTANTS} | {'apps/tvinput/test', 'apps/tvinput/src', ROWS})
+    with open(os.path.join(HERE, 'wiring.tsv'), encoding='utf-8') as f:      # the files whose lines run.sh asks for
+        wired = {line.split('\t')[0] for line in f if line.strip() and not line.startswith('#')}
+    files = {m[1] for m in MUTANTS} | {'apps/tvinput/test', 'apps/tvinput/src', ROWS} | wired
+    files = sorted(f for f in files if not f.startswith(('apps/tvinput/test/', 'apps/tvinput/src/')))
     alive = []
     n = 0
     for name, f, old, new in [('no mutant', ROWS, '', '')] + MUTANTS:
