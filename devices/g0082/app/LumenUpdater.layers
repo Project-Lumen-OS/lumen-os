@@ -2,6 +2,8 @@
 # the one updater app apps/updater (README.md) with the update_engine manifest and the
 # Z9X's own target, devices/g0082/apps/updater/target.spec.
 app       LumenUpdater
+# above the released 109 (image-plan/published/codes.tsv)
+version   110 1.0.10
 include   apps/updater/app.modules
 file      apps/updater/AndroidManifest.xml AndroidManifest.xml
 gen       updater-target devices/g0082/apps/updater/target.spec src/org/lumen/updater/Target.java

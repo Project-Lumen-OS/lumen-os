@@ -593,9 +593,11 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         check(sick { it }.isEmpty())
         // A package that has fallen behind the published one.
         cell("Miracast\t*\t", "code", "113").let { check(it[0] == "CODE" && "LumenMiracast has the version code 112, and 113 went out" in it[4] && it[1].split(',').run { MODEL in this && "g0082" !in this && "g0058" !in this }) { "$it" } }
-        // The falls of the Z9X, without their row for the owner, with one about another code, and a row that waits for nothing.
-        cell("TvInput\tz9x\t", "waits", "-").let { check(it[0] == "CODE" && it[1] == "g0082" && "code 1, and 108 went out" in it[4]) { "$it" } }
-        cell("TvInput\tz9x\t", "waits", "2").let { check(it[0] == "CODE" && it[1] == "g0082") { "$it" } }
+        // A fall of one model: its row may state it for the owner, and one about another code does not count. A row that waits for nothing is a problem too.
+        fun fall(waits: String) = sick { all -> all.map { row -> if (row.startsWith("TvInput\tz9x\t")) row.split('\t').toMutableList().also {
+            it[PublishedCodes.header.indexOf("code")] = "113"; it[PublishedCodes.header.indexOf("waits")] = waits }.joinToString("\t") else row } }
+        check(fall("108").isEmpty()) { "${fall("108")}" }
+        for (waits in listOf("-", "2")) fall(waits).single().let { check(it[0] == "CODE" && it[1] == "g0082" && "code 108, and 113 went out" in it[4]) { "$it" }; named++ }
         cell("Home\t*\t", "waits", "109").let { check(it[0] == "CODE" && "nothing waits" in it[4]) { "$it" } }
         cell("Files\t*\t", "package", "org.lumen.other").let { check(it[0] == "CODE" && "is the package org.lumen.files" in it[4]) { "$it" } }
         cell("Home\t*\t", "code", "x").let { check(it[0] == "ROW" && "no version code" in it[4]) { "$it" } }
