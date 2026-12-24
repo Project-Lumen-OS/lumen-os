@@ -1,0 +1,2 @@
+- X50 family (X50 Ultra, TITAN, RS30, MIRA, AURA, on the MT9681 platform): Dynamic laser dims the light again. The call that sets the light level now leaves the eight colour levels unset (-1) as the stock does, where it sent 0 and the projector held the lowest laser current whatever level was asked, so Dynamic laser, and the return to your own light level, did not work.
+- Checked by tests, not yet on a projector.

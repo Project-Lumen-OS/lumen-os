@@ -1,0 +1,2 @@
+- Keep automatic and manual colour space available when the stock firmware has no Boost step.
+- Keep one power-on source setting on the HDMI page and import the old Projector settings choice once.

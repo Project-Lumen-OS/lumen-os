@@ -1,0 +1,3 @@
+- Z9X HB (G0130, G0118, G0148): where the stock has no Boost step (G0148 and G0118 of V6.17.12, support_brightness_boost 0) the vendor keeps its own lens mode 1 as the normal state, so Lumen no longer reads it as your Boost: Colour accuracy and the colour space can be chosen, and a brightness step no longer sends the Boost-off call. Models with the Boost step keep the stock refusals.
+- Z9X and RS 20: the colour space refusal under Boost applies only to models whose stock has the Boost step (the T10 has none).
+- Checked by tests, not yet on a projector.

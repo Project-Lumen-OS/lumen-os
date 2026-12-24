@@ -1,0 +1,1 @@
+- RS 30 line (every model with the install for good from Lumen OS Live): the install can now add Google services, the same add-on as on the other models (the image carries the add-on reader and its 32-bit allow-list). MIRA and AURA stay Lumen OS Live only, so without it. Checked by tests, not yet on a projector.
