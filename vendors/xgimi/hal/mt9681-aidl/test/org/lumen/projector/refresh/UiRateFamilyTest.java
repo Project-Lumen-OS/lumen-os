@@ -202,6 +202,9 @@ public final class UiRateFamilyTest {
         ok("a found 120 without a note is a leftover, everything else is given back as it was",
                 UiRefresh.before(120f) == 0f && UiRefresh.before(0f) == 0f && UiRefresh.before(60f) == 60f
                         && drv.contains("putFloat(BEFORE, UiRefresh.before(now))"));
+        ok("a leftover goes also when nobody wants a raise",
+                drv.contains("if (UiRefresh.before(now) != now) put(c.getContentResolver(), UiRefresh.before(now));")
+                        && !drv.contains("} else if (raised) {"));
         String fam = read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/refresh/UiRateFamily.java"));
         int older = fam.indexOf("if (org.lumen.privacy.OlderImage.here()) {");
         ok("an older image gets no raise: a rollback there would leave it", older > 0

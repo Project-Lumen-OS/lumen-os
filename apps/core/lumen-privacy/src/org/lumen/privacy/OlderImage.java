@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.privacy;
 
+import android.content.Context;
 import android.os.SystemProperties;
 
 import java.util.function.Consumer;
@@ -71,8 +72,51 @@ public final class OlderImage {
         return Step.NOTHING;
     }
 
+    // ---- the user's press and the worker that talks to the updater. The lock is held for a write of the choice, never for
+    // a call into the updater, so the main thread does not wait for another app.
+    private static final Object CHOICE = new Object();
+    private static final String PREFS = "lumen_older_image", YES = "yes_on_its_way";
+    private static int sPress;
+
+    /** The switch of the menu: stores the choice and passes it on. False when the setting did not take it. */
+    public static boolean choose(Context c, boolean on) {
+        synchronized (CHOICE) {
+            sPress++;
+            if (here()) c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(YES, on && sUpdater != Updater.NONE).commit();
+            if (!StatisticsConsent.set(c, on)) return false;
+        }
+        tell(on);
+        return true;
+    }
+
+    /** The number of the last press. Take it before the updater is asked. */
+    public static int press() {
+        synchronized (CHOICE) {
+            return sPress;
+        }
+    }
+
+    /** A yes that the updater has not confirmed, also one from before the last start of this app. */
+    public static boolean yesOnItsWay(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(YES, false);
+    }
+
+    /** The updater has answered to press number {@code press}. A later one is still on its way. */
+    public static void arrived(Context c, int press) {
+        synchronized (CHOICE) {
+            if (press == sPress && yesOnItsWay(c)) c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(YES).commit();
+        }
+    }
+
+    /** The updater was switched off elsewhere: that is stored, unless the user has pressed since number {@code press}. */
+    public static boolean storeOff(Context c, int press) {
+        synchronized (CHOICE) {
+            return press == sPress && Boolean.TRUE.equals(StatisticsConsent.chosen(c)) && StatisticsConsent.set(c, false);
+        }
+    }
+
     /** The user's choice for the updater as well. It counts from now on, and its answer corrects it. */
-    public static void tell(boolean on) {
+    static void tell(boolean on) {
         if (!here() || sUpdater == Updater.NONE) return;
         Consumer<Boolean> tell = sTell;
         if (tell == null) return;

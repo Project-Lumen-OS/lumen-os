@@ -77,7 +77,7 @@ mut ui_target_wide_tolerance "$UR/UiRefresh.java" "TOLERANCE = 0.5f;" "TOLERANCE
 mut ui_no_mode_still_asks "$UR/UiRefresh.java" "return target(modes, current) == null ? 0 : RATE;" "return RATE;"
 mut ui_package_prefix "$UR/UiRefresh.java" "return screens.contains(top.substring(0, i + 1)) || screens.contains(top);" "return screens.contains(top.substring(0, i)) || screens.contains(top);"
 mut ui_driver_flag_unchecked "$UR/android/UiRefreshDriver.java" "if (!UiRefresh.offered(flag)) {" "if (false) {"
-mut ui_driver_no_marker "$UR/android/UiRefreshDriver.java" "            if (!raised) p.edit().putBoolean(RAISED, true).putFloat(BEFORE, now).commit();" ""
+mut ui_driver_no_marker "$UR/android/UiRefreshDriver.java" "            if (!raised) p.edit().putBoolean(RAISED, true).putFloat(BEFORE, UiRefresh.before(now)).commit();" ""
 mut ui_driver_no_start_giveback "$UR/android/UiRefreshDriver.java" "            giveBack(app);        // a raise of an earlier run on a unit whose stock flag is gone" ""
 mut ui_family_flag_name "$PD/refresh/UiRateFamily.java" 'PROP_FLAG = "vendor.xgimi.display.hfr.enable"' 'PROP_FLAG = "vendor.xgimi.display.hfr.enabled"'
 mut ui_family_timing_name "$PD/refresh/UiRateFamily.java" 'real_timing_refresh_rate' 'real_timing'

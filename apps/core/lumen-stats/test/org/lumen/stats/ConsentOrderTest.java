@@ -422,7 +422,7 @@ public final class ConsentOrderTest {
                 c.preferences.put("lumen_report/auto", false);
                 eq(what + "an old opt-out of Lumen Core counts", false, StatisticsConsent.on(c));
                 told.clear();
-                OlderImage.tell(false);
+                OlderImage.choose(app(CORE), false);
                 eq(what + "off reaches the updater", u == OlderImage.Updater.NONE ? "[]" : "[false]", told);
                 eq(what + "and the switch follows at once", false, OlderImage.updaterOn());
             }
@@ -430,13 +430,13 @@ public final class ConsentOrderTest {
         // the updater's answer corrects what was only told
         image(null, UPDATER, CORE);
         OlderImage.updater(OlderImage.Updater.ON);
-        OlderImage.tell(false);
+        OlderImage.choose(app(CORE), false);
         OlderImage.updater(OlderImage.Updater.ON);
         eq("older image: an updater that did not take the off still shows", true, OlderImage.updaterOn());
         // an image with the list: nothing of this
         list(UPDATER, CORE);
         told.clear();
-        OlderImage.tell(true);
+        OlderImage.choose(app(CORE), true);
         eq("newer image: nothing is told", "[]", told);
         eq("newer image: the updater's own switch is not asked", false, OlderImage.updaterOn());
         eq("newer image: a list that cannot be read is no older image", false, malformed());
@@ -447,6 +447,58 @@ public final class ConsentOrderTest {
         OlderImage.updater(null);
         steps();
         returned();
+        presses();
+        left();
+    }
+
+    /** A press while the worker waits for the updater's answer, in both directions. */
+    private static void presses() {
+        image(null, UPDATER, CORE);
+        Context c = app(CORE);
+        OlderImage.updater(OlderImage.Updater.OFF);
+        OlderImage.choose(c, false);
+        int asked = OlderImage.press();
+        OlderImage.choose(c, true);
+        eq("a yes during the question is not overwritten", false, OlderImage.storeOff(c, asked));
+        eq("the yes stands", true, StatisticsConsent.chosen(c));
+        OlderImage.arrived(c, asked);
+        eq("the answer to the earlier press does not confirm it", true, OlderImage.yesOnItsWay(c));
+        OlderImage.arrived(c, OlderImage.press());
+        eq("its own answer does", false, OlderImage.yesOnItsWay(c));
+        eq("switched off elsewhere later: stored", true, OlderImage.storeOff(c, OlderImage.press()));
+        eq("and off", false, StatisticsConsent.chosen(c));
+        eq("a no is not stored twice", false, OlderImage.storeOff(c, OlderImage.press()));
+        OlderImage.choose(c, true);
+        OlderImage.choose(c, false);
+        eq("a no leaves no yes on its way", false, OlderImage.yesOnItsWay(c));
+        OlderImage.updater(OlderImage.Updater.NONE);
+        OlderImage.choose(c, true);
+        eq("without an updater nothing is on its way", false, OlderImage.yesOnItsWay(c));
+    }
+
+    /** What a Core that is taken out of an older image leaves for the old one, whose missing switches mean yes. */
+    private static void left() {
+        for (String how : new String[] {"chosen", "found", "old switch"}) {
+            image(null, CORE);
+            Context c = app(CORE);
+            if (how.equals("chosen")) StatisticsConsent.set(c, false);
+            if (how.equals("found")) Settings.Global.VALUES.put("lumen_statistics_refused", "0:x");
+            if (how.equals("old switch")) c.preferences.put("lumen_stats/on", false);
+            eq("left, " + how + ": a refusal", true, StatisticsConsent.refused(c));
+            Context wiped = app(CORE);
+            StatisticsConsent.leave(wiped, true);
+            eq("left, " + how + ": no ping", false, wiped.preferences.get("lumen_stats/on"));
+            eq("left, " + how + ": no automatic report", false, wiped.preferences.get("lumen_report/auto"));
+            if (how.equals("chosen")) eq("left: the no stays", false, StatisticsConsent.chosen(wiped));
+        }
+        image(null, CORE);
+        Context c = app(CORE);
+        eq("left: nothing refused", false, StatisticsConsent.refused(c));
+        StatisticsConsent.set(c, true);
+        eq("left: a yes is no refusal", false, StatisticsConsent.refused(c));
+        StatisticsConsent.leave(c, false);
+        eq("left: a yes goes", null, StatisticsConsent.chosen(c));
+        eq("left: and no switch is written", null, c.preferences.get("lumen_stats/on"));
     }
 
     /** What is left to do after each answer of the updater of an older image. */

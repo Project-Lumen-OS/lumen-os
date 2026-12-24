@@ -46,15 +46,18 @@ public class Context {
             public int getInt(String key, int def) { return (int) (long) numbers.getOrDefault(file + "/" + key, (long) def); }
             public Editor edit() {
                 return new Editor() {
+                    public Editor putBoolean(String key, boolean value) { preferences.put(file + "/" + key, value); return this; }
                     public Editor putString(String key, String value) { delivery.put(file + "/" + key, value); return this; }
                     public Editor putLong(String key, long value) { numbers.put(file + "/" + key, value); return this; }
                     public Editor putInt(String key, int value) { numbers.put(file + "/" + key, (long) value); return this; }
                     public Editor remove(String key) {
+                        preferences.remove(file + "/" + key);
                         delivery.remove(file + "/" + key);
                         numbers.remove(file + "/" + key);
                         return this;
                     }
                     public void apply() {}
+                    public boolean commit() { return true; }
                 };
             }
         };
