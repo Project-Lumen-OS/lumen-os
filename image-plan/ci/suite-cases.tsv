@@ -343,6 +343,7 @@ imageRunTest	token
 imageRunTest	store
 imageRunTest	hosts
 imageRunTest	workflow-file
+imageRunTest	calls
 imageRunTest	graph-check
 imageRunTest	graph-checkout
 imageRunTest	graph-repeat

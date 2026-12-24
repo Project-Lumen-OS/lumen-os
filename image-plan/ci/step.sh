@@ -31,7 +31,7 @@ if [[ ${call[0]} == :image-plan:imageStage ]]; then
 fi
 mkdir -p -- "$HOME" "$GRADLE_USER_HOME"
 ./image-plan/ci/seed.sh give
-[[ ${call[0]} =~ ^:(image-plan:[A-Za-z]+|fetchInputs|apps|image|doctor)$ ]] || { printf 'BLOCKED: not a task of the workflows\n' >&2; exit 2; }
+[[ ${call[0]} =~ ^:(image-plan:[A-Za-z]+|fetchInputs|doctor)$ ]] || { printf 'BLOCKED: not a task of the workflows\n' >&2; exit 2; }
 options=(--no-daemon --no-configuration-cache --console=plain "--max-workers=${LUMEN_WORKERS:-2}")
 if [[ -n ${LUMEN_BUILD_CACHE:-}${LUMEN_SHARED_CACHE:-} ]]; then options+=(--build-cache); else options+=(--no-build-cache); fi
 if [[ ${LUMEN_OFFLINE:-} == yes ]]; then options+=(--offline); fi

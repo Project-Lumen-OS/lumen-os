@@ -44,7 +44,8 @@ val imageCheckout: File = rootDir
 
 lateinit var imageTest: TaskProvider<WorkerExec>
 imageTest = imageTask("imageRunTest", "Refuse wrong forms and spoiled results, and run image.yml and stage.yml with neutral files (-PimageRunCase=id,id).", "ImageRunCases") {
-    listOf(imageCheckout, imageTest.get().fresh(), imageClasspath.asPath, providers.gradleProperty("imageRunCase").getOrElse("all"))
+    listOf(imageCheckout, imageTest.get().fresh(), imageClasspath.asPath, providers.gradleProperty("imageRunCase").getOrElse("all"),
+        (rootProject.tasks.names.map { ":$it" } + tasks.names.map { "$path:$it" }).joinToString(","))
 }
 
 // GitHub takes the words of a list only as text. This compares them with the registry, in image.yml of this checkout and, with a directory, in the forms of the

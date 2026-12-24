@@ -35,6 +35,7 @@ import org.lumen.tracks.releasepick.hasTrial
 private lateinit var source: Path
 private lateinit var work: Path
 private lateinit var classpath: String
+private lateinit var tasks: Set<String>
 private val module get() = source.resolve("image-plan")
 private val planner by lazy { Planner.load(module.resolve("registry.toml")) }
 private val registry get() = planner.registry
@@ -658,7 +659,7 @@ private fun room() {
     host.free = free(20_000, 7_000)
     host.job("imageShared")
     val lease = host.state.resolve("room/77.shared.tsv")
-    check(Files.exists(lease) && Files.readAllLines(host.root.resolve("work/shared.args")) == listOf(":fetchInputs", ":apps"))
+    check(Files.exists(lease) && Files.readAllLines(host.root.resolve("work/shared.args")) == SHARED_CALL)
     host.job("imageSharedBack")
     check(Files.notExists(lease)) { "the room of the packages stays taken" }
     check(Duration.ofMinutes(100) == HostRoom.HOLD)
@@ -798,7 +799,7 @@ private fun handover() {
         makeCommon(planned, "arm64", null, packages, root.resolve("common.tsv"))
         checkoutImage(planned, planned.plan.images.single(), root.resolve("common.tsv"))
     }
-    same(calls, listOf(emptyList(), listOf("-PimageVersion=1.0.10-beta4")).map { listOf(":image", "-Pmodel=g0111", "-Pstock=v1.3.38") + it })
+    same(calls, listOf(emptyList(), listOf("-PimageVersion=1.0.10-beta4")).map { listOf(IMAGE_CALL, "-Pmodel=g0111", "-Pstock=v1.3.38") + it })
     val script = Files.readString(module.resolve("gradle/images.gradle.kts"))
     for (name in calls.last().drop(1).map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
     for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }
@@ -887,6 +888,17 @@ private fun realAnswers() {
     refused("the answer has a row twice: restored-by-decision") { taken("answer-twice", pair, base, answer + "restored-by-decision|10-OTHER\n") }
     refused("the answer names a version of a release without its decision") { taken("answer-undecided", pair, base, answer.replace("release-candidate|neutral\n", "")) }
     refused("the answer has a row that nobody knows") { taken("answer-unknown", pair, base, answer + "restored-note|neutral\n") }
+}
+
+/** Every task that a job starts is one of this build, under the name with which the job starts it. A rehearsal with neutral files would not see that: it starts no Gradle. */
+private fun calls() {
+    val named = Regex("step\\.sh (:[\\w:-]+)").findAll(workflowText + stageText + releaseText).map { it.groupValues[1] }.toSet()
+    check(named.size > 5)
+    val unknown = named + SHARED_CALL + IMAGE_CALL - tasks
+    check(unknown.isEmpty()) { "no task of this build: $unknown" }
+    // And step.sh lets them through.
+    val open = Regex("=~ (\\S+) ]]").find(Files.readString(module.resolve("ci/step.sh")))!!.groupValues[1].toRegex()
+    check((named + SHARED_CALL + IMAGE_CALL).all(open::matches)) { "step.sh refuses a task of the workflows" }
 }
 
 /** What the files have to be, and what a later change must not lose unseen. */
@@ -1608,14 +1620,15 @@ private fun graphSpoiled() {
 }
 
 private val cases: Map<String, () -> Unit> = linkedMapOf("form" to ::formIsOne, "form-refusals" to ::formRefuses, "answers" to ::answers, "live-starts" to ::liveStarts, "channels" to ::channels,
-    "numbers" to ::numbers, "queue" to ::queue, "catalog" to ::catalog, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
+    "numbers" to ::numbers, "queue" to ::queue, "catalog" to ::catalog, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
     "graph-release" to ::graphRelease, "graph-overlap" to ::graphOverlap, "graph-raised" to ::graphRaised, "graph-spoiled" to ::graphSpoiled)
 
-/** CHECKOUT WORK CLASSPATH and the cases to run, or all. */
+/** CHECKOUT WORK CLASSPATH, the cases to run or all, and the tasks of this build. */
 fun main(args: Array<String>) {
     source = Path.of(args[0]).toRealPath()
     work = Path.of(args[1]).toRealPath()
     classpath = args[2]
+    tasks = args[4].split(',').toSet()
     val asked = if (args[3] == "all") cases.keys else args[3].split(',').toSet()
     require(asked.isNotEmpty() && cases.keys.containsAll(asked)) { "BLOCKED: unknown case, there are ${cases.keys}" }
     for ((name, case) in cases.filterKeys(asked::contains)) {
