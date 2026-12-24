@@ -180,7 +180,7 @@ wiring = [
     ("ReportCollector.java", 'parts.add(ReportZip.Part.text("unexpected_stop.txt", scrubber.scrubText(stop.detail)));'),
     ("ReportCollector.java", "if (!PropFilter.keep(line)) continue;"),
     ("ReportCollector.java", "long max = manual ? ReportConfig.MAX_ZIP_BYTES : ReportConfig.AUTO_MAX_ZIP_BYTES;"),
-    ("ReportConfig.java", "return ReportUrl.choose(prop(PROP_URL_DEBUG), prop(PROP_URL));"),
+    ("ReportConfig.java", "return ReportUrl.choose(org.lumen.privacy.OlderImage.reports(prop(PROP_URL_DEBUG)), prop(PROP_URL));"),
     ("ReportJob.java", "if (z != null && f.retry() && queue(app, z)) {"),
     ("ReportBoot.java", "AliveWatch.start(c);"),
     ("ReportService.java", "AliveWatch.start(app);"),
