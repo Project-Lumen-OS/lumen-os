@@ -168,7 +168,7 @@ MUTANTS = [
     ("dynamic light: up and down swapped", DL, "(locked > level ? t.upMs : t.downMs)", "(locked > level ? t.downMs : t.upMs)"),
     ("dynamic light: jump at the first frame", DL, "long dt = lastAt < 0 ? 0 : Math.max(0, now - lastAt);", "long dt = lastAt < 0 ? 100000 : Math.max(0, now - lastAt);"),
     ("dynamic light: reset keeps the level", DL, "        level = FULL;\n        lastAt = -1;\n    }\n\n    private boolean outside", "        lastAt = -1;\n    }\n\n    private boolean outside"),
-    ("dynamic light: default deep floor 100", DL, "new Preset(\"deep\", 0, 300, 120, 650)", "new Preset(\"deep\", 100, 300, 120, 650)"),
+    ("dynamic light: default deep floor 100", DL, "new Preset(\"deep\", 0, 350, 140, 350)", "new Preset(\"deep\", 100, 350, 140, 350)"),
     ("dynamic light run: floor not applied", DR, "int want = Math.max(t.floor, (int) ((long) u * rel / DynamicLight.FULL));", "int want = (int) ((long) u * rel / DynamicLight.FULL);"),
     ("dynamic light run: above the user's light", DR, "        if (want > u) want = u;\n", ""),
     ("dynamic light run: journal after the write", DR, "                if (want < u) journal.owe(true);\n                light.set(want);", "                light.set(want);\n                if (want < u) journal.owe(true);"),

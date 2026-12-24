@@ -72,7 +72,7 @@ MUTANTS = [
     ("never_recovery", P, '"vendor_boot", "recovery", "mmcblk0boot0",', '"vendor_boot", "mmcblk0boot0",'),
     # ---- the write guard
     ("guard_never_off", E, 'if (Profile.NEVER_WRITE.contains(base) || base.startsWith("mmcblk"))', 'if (false)'),
-    ("guard_misc_any", E, 'if (name.equals("misc")) return off == 0 && len <= Misc.BCB_SIZE ? null :', 'if (name.equals("misc")) return true ? null :'),
+    ("guard_misc_any", E, 'return off == 0 && len <= Misc.BCB_SIZE || off == Choice.MISC_OFFSET && len == Choice.MISC_SIZE ? null', 'return true ? null'),
     ("guard_super_any_offset", E, 'if (off != p.lp.primaryOffset && off != p.lp.backupOffset) return', 'if (false) return',
      "second layer: the write must still start at one of Lp.slotOffsets(t), which are exactly these two offsets"),
     ("guard_super_any_length", E, 'if (len > p.lp.metadataMaxSize) return', 'if (false) return',

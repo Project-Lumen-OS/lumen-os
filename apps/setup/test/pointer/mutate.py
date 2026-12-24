@@ -43,6 +43,7 @@ def tree(tmp):
     shutil.copytree(os.path.join(ROOT, 'vendors'), os.path.join(root, 'vendors'))
     shutil.copytree(os.path.join(ROOT, 'tools', 'devices'), os.path.join(root, 'tools', 'devices'),
                     ignore=shutil.ignore_patterns('__pycache__', 'test'))
+    shutil.copytree(os.path.join(ROOT, 'tools', 'apps'), os.path.join(root, 'tools', 'apps'), ignore=shutil.ignore_patterns('__pycache__', 'test'))
     for a in os.listdir(os.path.join(ROOT, 'apps')):
         f = os.path.join(ROOT, 'apps', a, 'app.layers')
         if os.path.isfile(f):

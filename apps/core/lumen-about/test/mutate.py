@@ -17,8 +17,8 @@ F, RC, WB, GD, AR, AP, CS, LE = (SRC + n + ".java" for n in
 DP, UF, UH = SRC + "DlpParts.java", SRC + "UnitFacts.java", SRC + "UsageHours.java"
 TSV = "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv"
 RU = "apps/core/lumen-about/res/values-ru/lumen_strings_about.xml"
-COPY = ("apps/core", "apps/sdk", 
-        "apps/app_dirs.tsv",
+COPY = ("apps/core", "apps/sdk",
+        "apps/app_dirs.tsv", "tools/apps",
         "tools/devices", "apps/LumenProjector",   # check_repo assembles the HB manifest (core + patch)
         "devices", "vendors", "tools/base_patch", "tools/i18n",
         "tools/sign/sign_play6.py", "tools/sign/sign_tar.py")
