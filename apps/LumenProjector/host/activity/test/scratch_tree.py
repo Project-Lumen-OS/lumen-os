@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""scratch_tree.py: the scratch tree of the X50 menu and game mutators (menu_mutate.py, game_mutate.py).
+"""scratch_tree.py: the scratch tree of the X50 mutators (mutate.sh, menu_mutate.py, game_mutate.py).
 
-apps/, vendors/, devices/ and tools/ are hard links of the checkout's files (tracked and untracked, not the ignored ones), every
-other top-level entry is a symlink. A mutant replaces a file through write(), which breaks the link first, so the
-checkout is never written: the CI runs these mutators next to the others on one checkout (tools/ci/mutants.tsv), and
-one of them editing the profiles in place turned the suites of the others red."""
+apps/, vendors/, devices/ and tools/, or the folders that the mutator names, are hard links of the checkout's files (tracked and
+untracked, not the ignored ones), every other top-level entry is a symlink. A mutant replaces a file through write(), which
+breaks the link first and refuses a file behind a symlink, so the checkout is never written: other suites read it at the same
+time, and one mutator that edited the profiles in place turned them red."""
 import os
 import shutil
 import subprocess
@@ -14,13 +14,13 @@ import tempfile
 WALK = ("apps", "vendors", "devices", "tools")
 
 
-def make(g):
+def make(g, walk=WALK):
     """A scratch copy of the tree G under TMPDIR; returns its root (remove it with drop())."""
-    root = tempfile.mkdtemp(prefix="x50mut.")
+    root = os.path.realpath(tempfile.mkdtemp(prefix="x50mut."))
     for e in os.listdir(g):
-        if e != ".git" and e not in WALK:
+        if e != ".git" and e not in walk:
             os.symlink(os.path.join(g, e), os.path.join(root, e))
-    out = subprocess.run(["git", "-C", g, "ls-files", "-z", "-co", "--exclude-standard", "--"] + list(WALK),
+    out = subprocess.run(["git", "-C", g, "ls-files", "-z", "-co", "--exclude-standard", "--"] + list(walk),
                          capture_output=True, check=True).stdout.decode()
     for f in out.split("\0"):
         s = os.path.join(g, f)
@@ -39,7 +39,9 @@ def make(g):
 
 
 def write(path, text):
-    """Replace the file at PATH by TEXT as a new file (never through a hard link into the checkout)."""
+    """Replace the file at PATH by TEXT as a new file (never through a link into the checkout)."""
+    if os.path.realpath(path) != os.path.normpath(path):
+        raise ValueError("%s is behind a link to the checkout: name its folder in make()" % path)
     mode = os.stat(path).st_mode
     os.remove(path)
     with open(path, "w", encoding="utf-8") as fh:
