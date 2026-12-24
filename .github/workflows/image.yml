@@ -186,8 +186,17 @@ jobs:
         with:
           run-id: ${{ fromJSON(env.LUMEN_IMAGE_FORM).repeat }}
           github-token: ${{ github.token }}
-          pattern: "{plan,results}"
-          path: ${{ runner.temp }}/handover/former
+          name: plan
+          path: ${{ runner.temp }}/handover/former/plan
+      # A pattern, because a run that ended early has left none.
+      - name: Get the results of the earlier run
+        if: fromJSON(env.LUMEN_IMAGE_FORM).repeat
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ fromJSON(env.LUMEN_IMAGE_FORM).repeat }}
+          github-token: ${{ github.token }}
+          pattern: results
+          path: ${{ runner.temp }}/handover/former/results
       - name: Ask the tables of every model
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:matrixCheck

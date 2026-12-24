@@ -196,11 +196,18 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
 /** Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. */
 internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table)
 
+/** Where the result of each image lies. GitHub unpacks several artifacts into folders with their names, but a single one into [results] itself. */
+private fun placesOf(results: Path): Map<String, Path> = when {
+    !Files.isDirectory(results, NOFOLLOW_LINKS) -> emptyMap()
+    Files.isRegularFile(results.resolve("result.tsv"), NOFOLLOW_LINKS) -> mapOf("image-${Table.read(RESULT, results.resolve("result.tsv")).one("pair")}" to results)
+    else -> Files.list(results).use { it.toList() }.associateBy { "${it.fileName}" }
+}
+
 internal fun checkResults(planned: Planned, commons: Path, results: Path): Checked {
     val plan = planned.plan
     val expected = plan.images.associateBy { "image-${it.pair.name}" }
-    val present = if (Files.isDirectory(results, NOFOLLOW_LINKS)) Files.list(results).use { all -> all.map { "${it.fileName}" }.toList() }.toSet() else emptySet()
-    need((present - expected.keys).isEmpty(), "a result that the plan does not have")
+    val present = placesOf(results)
+    need((present.keys - expected.keys).isEmpty(), "a result that the plan does not have")
     val shared = plan.abis.associateWith { abi ->
         runCatching { commons.resolve("common-$abi.tsv").let { readCommon(planned, abi, it); look(it).sha256 } }
     }
@@ -213,7 +220,7 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path): Check
             place !in present -> Outcome(Status.BLOCKED, listOf("no result from the image job"))
             common == null -> Outcome(Status.BLOCKED, listOf("no common part to compare with"))
             else -> try {
-                val read = readResult(planned, image, common, results.resolve(place))
+                val read = readResult(planned, image, common, present.getValue(place))
                 need(bases.getOrPut(image.base) { read.base } == read.base, "made on another base ${image.base} than the images before it")
                 images += read.image
                 made[image.pair.name] = read.made
