@@ -6,8 +6,8 @@ import java.util.regex.Pattern;
 
 /**
  * What stock does when a video format starts, as plain rules over the vendor's TV events (no Android, no HAL here: the
- * family answers {@link Io} on its HAL thread, {@link VideoFormat} draws). Evidence, stock system UI and HDMI player
- * decompiled (RS30 Ultra Max SystemUI_release_848, X50 / Z9X HB / Z9X SystemUI_release_838, release_838_xhplayer):
+ * family answers {@link Io} on its HAL thread, {@link VideoFormat} draws). Evidence: the stock system UI and HDMI player
+ * (RS30 Ultra Max SystemUI_release_848, X50 / Z9X HB / Z9X SystemUI_release_838, release_838_xhplayer):
  * <ul>
  * <li>Screen tip (VideoCurtainGuideHelper.handleEvent): the model's capacity_hdr_screen bit of the format, the format
  * from event 13 "Hdrtype:2/4/5/6" (Dolby Vision, HLG, HDR10+, HDR Vivid) or event 5 "picturemode:2" (IMAX Enhanced),

@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Host check of the auto keystone screen's event rules ({@link AkSteps}) against the stock screen (SystemUI release_838
- * FocusUIV2 + AK2Window of the MT9681 firmwares, jadx; the lattice families keep their rules), and of the boards
+ * FocusUIV2 + AK2Window of the MT9681 firmwares; the lattice families keep their rules), and of the boards
  * ({@link AkBoards}) against the measured stock drawables. sh test/ak/run.sh
  */
 public final class AkStepsTest {

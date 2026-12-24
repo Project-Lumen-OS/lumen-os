@@ -3,7 +3,7 @@
 # every Call of Gmpf.java is a row and every row a Call) and mirrored in devices/g0111/image/hal_apps.json MENU_APP.
 # Codes: found BY METHOD NAME in devices/g0111/research/aidl_codes.tsv (X50 hash 715affd0...), never copied from the Z9X
 # (test/run.sh checks every row against that table; all of them also have the same code on the HB table, which is why
-# the HB's banned.tsv applies). Stock evidence: the decompiled X50 stock apps
+# the HB's banned.tsv applies). Stock evidence: the X50 stock apps
 # (newsettings and SystemUI of release 838), call sites in
 # the design notes. t12 adds the stock eye-protection switch / mode (61, 126: user rows only,
 # newsettings MoreRepository / MoreViewModel), projection mode (2 / 3 + MotionDetection 8, SystemManager 140), the
@@ -27,7 +27,7 @@
 -	0x00FFFFFF	getInterfaceVersion	int()	meta: version guard before the first call on an interface (must be 1)
 -	0x00FFFFFE	getInterfaceHash	String()	meta: hash guard (must be 715affd032170b4d256c28c9bbc3c6cbaf5de492)
 DisplayManager	38	correctKeystoneReset	void(byte)	(0) only: keystone reset, stock gmuiapi V3DisplayManager.setIChipReset() (newsettings KeyStoneManager.setCorrectKeystoneReset / resetKeyStone, SystemUI FineTuneAutoKeyWind:283 correctKeystoneReset(0); t19 also right after 76 to top speed: PictureViewModel.switchGameModeSpeed setIChipReset); HB allowed 38 same caller
-DisplayManager	68	uiAkDisplay	void(int)	args:106..109;113..116;118	the auto keystone screen's ack of each step it drew (core AkScreen through X50AkHost, Sequences.akShown; event rules ak/AkSteps): stock SystemUI AK2Window.uiDisplay = GmDisplayManager.uiAkDisplay(type), SystemUI_release_838 of the RS30 Ultra Max v1.2.27 and MIRA v1.3.1 (one APK, jadx): 106 at the end of the curtain, 107 once the board is drawn, 108 at the end of its fade, 109 at the end of the corner slide, 113 at the end of the fade, 114 at once, 115 once the zoom board is drawn, 116 at the end of the white fade, 118 at the start of the done animation; never 110 (dismiss) or 105 (result notice); the vendor AK (libxgimi AK_Process::uiAkDisplayMode) waits for each before its camera shot, without them every step times out and the auto keystone ends uncorrected (RS30 Ultra Max tester 2026-12-09); code 68 on every MT9681 table (X50 v1.2.54 / v1.3.38, RS30 v1.1.47 / v1.2.27, MIRA v1.3.1); a UI status only: no factory or calibration call, moves no motor
+DisplayManager	68	uiAkDisplay	void(int)	args:106..109;113..116;118	the auto keystone screen's ack of each step it drew (core AkScreen through X50AkHost, Sequences.akShown; event rules ak/AkSteps): stock SystemUI AK2Window.uiDisplay = GmDisplayManager.uiAkDisplay(type), SystemUI_release_838 of the RS30 Ultra Max v1.2.27 and MIRA v1.3.1 (one APK): 106 at the end of the curtain, 107 once the board is drawn, 108 at the end of its fade, 109 at the end of the corner slide, 113 at the end of the fade, 114 at once, 115 once the zoom board is drawn, 116 at the end of the white fade, 118 at the start of the done animation; never 110 (dismiss) or 105 (result notice); the vendor AK (libxgimi AK_Process::uiAkDisplayMode) waits for each before its camera shot, without them every step times out and the auto keystone ends uncorrected (RS30 Ultra Max tester 2026-12-09); code 68 on every MT9681 table (X50 v1.2.54 / v1.3.38, RS30 v1.1.47 / v1.2.27, MIRA v1.3.1); a UI status only: no factory or calibration call, moves no motor
 DisplayManager	84	getCurrentKeystoneMode	int()	read only inside the reset: stock V3DisplayManager.setIChipReset reads it after 38(0)
 DisplayManager	85	switchKeystoneMode	boolean(int, int)	(0, 0) only and only when 84 read 6 in the same reset (stock V3DisplayManager.setIChipReset:190); Sequences.keystoneReset
 DisplayManager	37	getDlpImageVersion	String()	args:-	read only: the light engine line, the FPGA firmware of Settings > About (lumen-about AboutHost, stock minitvfactory takes it from the same getter)
@@ -161,7 +161,7 @@ ProjectorFocusManager	112	getUitiltShiftSwithStatus	void(boolean)	args:0..1	fw:a
 ProjectorFocusManager	107	getUitiltShiftSwithStatus	void(boolean)	args:0..1	fw:aidl_codes_v125.tsv	the same page flag on the RS30 Ultra v1.2.5, whose table has it at 107 (no lens memory before it): Gmpf.shiftPage sends it only on that hash (GmpfFirmware.SHIFT_PAGE_107)
 SystemManager	147	setPushPullScreenState	boolean(int)	args:0..1	(1) when the screen opens (ZoomMoveWind.showZoomAndOpticalShift), (0) when it closes (hideKstWind)
 # core-menu-x50game: the shared game menu's X50 adapter (vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/panel/X50GameIo.java over
-# org.lumen.x50.projector.GameSequences / GameHal). Every call proven from the stock X50 game menu (xhplayer of release 838, decompiled;
+# org.lumen.x50.projector.GameSequences / GameHal). Every call proven from the stock X50 game menu (xhplayer of release 838;
 # codes = com.xgimi.middle.jar Stub TRANSACTION_* = the
 # X50 table by method name): file and line per call in the design notes. "src" = stock TV.inputToInt HDMI1..3 -> 1..3.
 # None was ever sent by Lumen on an X50: GameSequences sends a setter only after its getter answered in range this boot
@@ -226,7 +226,7 @@ GmTvManager	181	getElderColorLevel	int()	args:-	read of the senior colour streng
 GmTvManager	182	setElderColorLevel	boolean(int)	args:0..2	senior colour strength (ElderlyColorDialog levelMap 0 weak, 1 medium, 2 strong), sent while the switch is on
 # x50-parity-gaps: the HDMI aspect ratio row (node image_ratio_info of the signal page in the dianapro, dianamax, dianahy and
 # athena35ultramax trees): newsettings PictureRepository.setImageRatio -> GmDisplayManager.setVideoRatioCommon ->
-# XgimiService GimiVideoService / MtkVideo.setZoomMode -> GmTvManager.setAspectRatio (X50 XgimiService decompile, MtkVideo:77)
+# XgimiService GimiVideoService / MtkVideo.setZoomMode -> GmTvManager.setAspectRatio (X50 XgimiService)
 GmTvManager	35	setAspectRatio	boolean(int)	args:0..2;4..6	HDMI aspect ratio: the GMPF2 values of GmDisplayManager.getVideoRatioFromCommonVal for the four stock options (auto 3 -> 2, 4:3 2 -> 0, 16:9 1 -> 1, original size 5 -> 4); only when 36 reads another value (setImageRatio skips an equal one), on an HDMI input, never in the game picture mode 4 or while a game runs (checkImageRatioMutex); the game menu's aspect item (stock xhplayer PICTURE_ASPECT_RATIO, setVideoRatioCommon on GMPF2: auto 3 -> 2, 16:9 1 -> 1, 21:9 6 -> 5, 32:9 7 -> 6)
 GmTvManager	36	getAspectRatio	int()	args:-	read of the aspect ratio row (GmDisplayManager.getVideoRatioCommon -> MtkVideo.getVideoArcType -> getAspectRatio), before and after every set
 GmTvManager	17	setColorTempRedGain	boolean(int, int)	args:0,0..100	2-point white balance red gain (node image_2_point_white_balance, type 54 row 0..100): XgimiService MtkVideo.setWbRedGain / setColorTempRedGain(0, v), each step then the getter
@@ -268,7 +268,7 @@ GmTvManager	200	GetIrisLevel	int()	args:-	read: stock MiddleWareApi.getIrisRingV
 # quick-3d-x50: the stock 3D of the X50 family, the shared menu's picture.3d (X50ThreeD over ThreeDHal). Stock path, the
 # same bytecode on the X50 newsettings 1.2.64, TITAN 1.2.99 and (but for the Off exemption, X50ThreeD) RS30 1.1.42:
 # PictureRepository$setImage3D$1 (refusal order), PictureManager.set3dMode / get3dMode, GmDisplayManager wrappers,
-# gmuiapi V3DisplayManager (decompiled). Formats = the stock tree nodes' "other" values (image_3d_close
+# gmuiapi V3DisplayManager. Formats = the stock tree nodes' "other" values (image_3d_close
 # 1, lr 2, tb 3, frame_packing 4, lrTo2d 2, tbTo2d 3). Not here: 26 isPlayingHDRVideo (BANNED P6-NoteA): the HDR rule
 # reads TV 78 getHdrType (SDR = 0) as the Z9X adapter does; 195 / 196 / 197 3D save (stock never calls them).
 DisplayManager	22	enable3D	boolean(byte)	args:1..4	stock PictureManager.set3dMode -> GmDisplayManager.set2dTo3dFormat -> V3DisplayManager.enable3D((byte) format): off 1, side by side 2, top and bottom 3, frame packing 4 (X50 and TITAN trees only); only after the stock refusal list passed and 10 still reads true

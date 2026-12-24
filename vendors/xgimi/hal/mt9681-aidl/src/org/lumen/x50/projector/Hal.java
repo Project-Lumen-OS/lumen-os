@@ -24,7 +24,7 @@ interface Hal {
     /** ProjectorFocusManager 8 sendFocusStatus(44): stock SystemUI FocusUIV2.autoFocus (MusicPlayerManager 44). */
     int FOCUS_STATUS_REMOTE_AF = 44;
     /**
-     * ProjectorFocusManager 8 sendFocusStatus of the autofocus card (stock SystemUI AutoMaticFA, VERIFIED in jadx of the
+     * ProjectorFocusManager 8 sendFocusStatus of the autofocus card (stock SystemUI AutoMaticFA, the
      * RS30 Ultra Max v1.2.27 SystemUI): 4 once the card view is laid out (AF_UI_OPEN, the vendor's camera passes wait
      * about 3 s for it: libxgimi "wait ui open time out"), 5 then 3 when a card that sent 4 goes, 3 alone when the user
      * stops the autofocus on the card.

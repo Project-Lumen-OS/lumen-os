@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * AiPq against a recording vendor: every case is a path of stock XRMService AIPQ.java (decompiled from the Z9X, HB, X50,
+ * AiPq against a recording vendor: every case is a path of stock XRMService AIPQ (the Z9X, HB, X50,
  * RS30, Titan and Play 6 firmware, the same logic everywhere) with the vendor writes stock would make.
  */
 public final class AiPqTest {

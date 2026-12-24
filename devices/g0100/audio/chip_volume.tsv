@@ -1,5 +1,5 @@
 # X50 Ultra Max G0100 chip volume table (apps/core/lumen-audio ChipTable). The X50 Ultra G0111 rows: one LumenProjector
-# app and one stock AudioService family (G0100 services.jar not decompiled separately).
+# app and one stock AudioService family.
 # kind  type  key               device  path
 out     2     spk_volume        -       0     # builtin speaker, DEVICE_OUT_SPEAKER 0x2
 out     3     headphone_volume  -       4     # wired headset 0x4

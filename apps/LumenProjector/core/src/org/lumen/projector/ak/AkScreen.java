@@ -43,8 +43,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * MODULE "ak": the full-screen auto-keystone overlay (stock spec 1.1, the stock SystemUI
- * AK2Window + AkAnimView protocol, VERIFIED in sysui_jadx focus/AK2Window.java, AkAnimView.java,
- * FocusUIV2.java:541-601) and the event-105 result notices (stock spec 2.6, {@link AkNotices}).
+ * AK2Window + AkAnimView protocol)
+ * and the event-105 result notices (stock spec 2.6, {@link AkNotices}).
  *
  * The vendor AK state machine (libxgimi AK_Process::uiAkDisplayMode @0x6ae8a0) sends a focusEvent
  * per step and then waits up to 5 s for IGmpf 146 uiAkDisplay(type). Each ack here is sent on the

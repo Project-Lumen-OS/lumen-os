@@ -24,8 +24,8 @@ import org.lumen.ui.theme.Ui;
  * Z9X HB hb-t7 (2026-10-30): the stock "fit to screen" hint window.
  *
  * With "Fit to screen" on, the first "Fit to screen now" (newAutoKst(11)) makes the HB vendor reset the keystone to
- * the full frame, send focusEvent 105 "AK_Curtain_Fit_Guide" and wait. Stock HB SystemUI (release_838, jadx):
- * FocusUIV2.onProjectorFocusEventCall (FocusUIV2.java:584-588) shows AuxiliaryCurtainAlignDialog, a full-screen white
+ * the full frame, send focusEvent 105 "AK_Curtain_Fit_Guide" and wait. Stock HB SystemUI:
+ * FocusUIV2.onProjectorFocusEventCall shows AuxiliaryCurtainAlignDialog, a full-screen white
  * window: title auxiliary_curtain_alignment ("Learn Screen Alignment"), text auxiliary_curtain_alignment_desc ("Move
  * the projector so the projection image exceeds the four edges of the screen") and at the bottom "After adjustment,
  * press [OK] Continue" (btn1, OK icon, btn2). AuxiliaryCurtainAlignDialog.java:

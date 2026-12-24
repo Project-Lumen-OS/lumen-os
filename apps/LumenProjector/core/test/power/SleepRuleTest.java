@@ -160,7 +160,7 @@ public final class SleepRuleTest {
         SleepRule.woke();
 
         // ---- every family adapter's stock facts (vendors/<vendor>/hal/<family>/.../Family.sleepRule), through the same
-        // boot; the value in the code is the one its stock evidence quotes (the jadx line of getShutdownMode's limit)
+        // boot; the value in the code is the one its stock evidence quotes (the line of getShutdownMode's limit)
         Pattern p = Pattern.compile("public static org\\.lumen\\.projector\\.power\\.SleepRule\\.Stock sleepRule\\(\\) \\{\\s*"
                 + "return (null|new org\\.lumen\\.projector\\.power\\.SleepRule\\.Stock\\(\"([^\"]+)\", (\\d+)\\));");
         int families = 0, withRule = 0;

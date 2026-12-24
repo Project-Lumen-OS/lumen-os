@@ -35,7 +35,7 @@ public final class Family {
     }
 
     /**
-     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
+     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (the
      * stock services.jar): Z9X v6.15.58 (sha256 15e96508) strMaxCount =
      * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :680, strSuspendCnt = 1 :681, ++ in xgimiPrepareSleep
      * :5106, getShutdownMode :5119 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :4908;

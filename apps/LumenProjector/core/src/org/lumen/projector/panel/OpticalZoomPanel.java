@@ -51,8 +51,8 @@ import org.lumen.projector.ui.Panel;
  * refuse a 14 or 119 that is not the neighbour of a fresh read (GmpfClient.checkZoomLimitStep / setOpticalZoomStep).
  * Session: IGmpf2 18(true, 2) + 121 zoomStart(0) on open, 120 zoomFinish(0) + 18(false, 2) on close.
  * Autofocus on close (2026-10-31, stock-verified): only when the OPTICAL step (116) read at close differs from the
- * one read at open, as stock ZoomStateView.release / isZoomFocus (Z9X jadx ZoomStateView.java:1228-1236, the same in
- * HB newsettings :1389-1418): isOpticalCurStep is 116 taken in initZoom (:466), compared with a fresh 116 on close,
+ * one read at open, as stock ZoomStateView.release / isZoomFocus (the Z9X, the same in
+ * HB newsettings): isOpticalCurStep is 116 taken in initZoom, compared with a fresh 116 on close,
  * and when they differ zoom_direct_trigger_af (default true) starts the autofocus at once; there is no user switch.
  * The limit position (IGmpf2 13) does not count: Size 1 <-> 2 of 14 leaves 116 at 0, so no AF (stock). A MENU reset
  * that brings the lens back to the same 116 starts no AF either (the old resetMoved flag is gone). If either 116 read
