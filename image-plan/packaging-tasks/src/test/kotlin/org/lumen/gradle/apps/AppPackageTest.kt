@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.gradle.apps
+
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import org.lumen.tracks.gateproof.GateReceipt
+
+// The table of the packages, the sources of one and the questions to a finished one. Small neutral files, no Android SDK and no build.
+
+private lateinit var scratch: File
+private var serial = 0
+
+private fun fresh() = scratch.resolve("${serial++}").fresh()
+private fun refused(reason: String, action: () -> Unit) = runCatching(action).exceptionOrNull().let { check(it?.message == reason) { "expected: $reason\ngot: $it" } }
+private fun same(found: List<String>, vararg wanted: String) = check(found == wanted.asList()) { "expected ${wanted.asList()}\ngot $found" }
+
+private const val REGISTRY = "[layer_a]\nprojector = 'one'\n\n[layer_b]\nparent = 'layer_a'\n\n[model_m1]\nparent = 'layer_b'\n\n[model_m2]\nparent = 'layer_a'\n\n[model_m3]\nprojector = 'two'\n\n[model_m4]\nbrand = 'x'\n"
+private const val ROWS = "key\tapp\tmodel\nHome\tLumenHome\tm1\nUp\tLumenUp\tm1\nUpOld\tLumenUp\tm2\nProjector-m1\tLumenProjector\tm1\nProjector-m2\tLumenProjector\tm2\nProjector-m3\tLumenProjector\tm3\n"
+
+private val plain = mapOf("AndroidManifest.xml" to "<manifest/>", "src/a/B.java" to "b", "src/a/A.java" to "a", "res/values/s.xml" to "s", "assets/x/one.tsv" to "1", "assets/f.ttf" to "font")
+private fun tree(vararg change: Pair<String, String?>) = fresh().also { root ->
+    for ((name, text) in plain + change) if (text != null) root.resolve(name).run { parentFile.mkdirs(); writeText(text) }
+}
+
+/** As aapt2 writes a package: the sizes stand in front of the bytes, and nothing lies between two entries. */
+private fun linked(entries: List<Pair<String, String>>): File = fresh().resolve("linked.apk").also { file -> writeZip(file, entries.map { (name, text) -> name to text.encodeToByteArray() }) }
+private val sound = listOf("AndroidManifest.xml" to "m", "res/values/s.xml" to "s", "assets/x/one.tsv" to "1", "assets/f.ttf" to "font", "resources.arsc" to "r")
+private fun packed(entries: List<Pair<String, String>> = sound, dex: String = "dex") = linked(entries).also { it.writeBytes(ApkArchive(it.readBytes()).with(listOf("classes.dex" to dex.encodeToByteArray()))) }
+private fun faults(apk: File, own: Set<String> = emptySet(), code: Boolean = true) = PackageCheck.entries(apk, AppTree("Home", tree()).assets, own, code)
+
+private const val PLAIN_ARCHIVE = "no plain archive: a signature, a comment or something between its entries"
+private const val BADGING = "package: name='org.lumen.home' versionCode='110' versionName='1.0.10' compileSdkVersion='34'\nminSdkVersion:'34'\ntargetSdkVersion:'34'\n"
+private const val A = "        A: http://schemas.android.com/apk/res/android"
+private const val OVERLAY = "    E: overlay (line=3)\n$A:targetPackage(0x01010021)=\"android\"\n$A:isStatic(0x01010560)=true\n    E: application (line=5)\n$A:hasCode(0x0101000c)=false\n"
+
+/** The headers of a small library for the processor of [name], with one segment of code and a dynamic table, and with a [change]. */
+private fun library(name: String, change: java.nio.ByteBuffer.() -> Unit = {}): ByteArray {
+    val wide = name.startsWith("arm64")
+    val data = java.nio.ByteBuffer.allocate(256).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+    data.putInt(0, 0x464c457f).put(4, if (wide) 2 else 1).put(5, 1).putShort(16, 3).putShort(18, if (wide) 183 else 40)
+    val (first, step) = if (wide) 64 to 56 else 52 to 32
+    if (wide) data.putLong(32, 64).putShort(54, 56).putShort(56, 2) else data.putInt(28, 52).putShort(42, 32).putShort(44, 2)
+    for ((index, kind) in listOf(1, 2).withIndex()) {
+        val at = first + index * step
+        data.putInt(at, kind)
+        if (wide) data.putInt(at + 4, 5).putLong(at + 32, 200).putLong(at + 48, 16384) else data.putInt(at + 24, 5).putInt(at + 16, 200).putInt(at + 28, 16384)
+    }
+    return data.apply(change).array()
+}
+
+/** As zipalign -P 16 does: every library at the start of a page, or [gap] bytes behind it. */
+private fun pages(apk: ByteArray, gap: Int): ByteArray {
+    val from = java.nio.ByteBuffer.wrap(apk).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+    val end = apk.size - 22
+    val out = java.io.ByteArrayOutputStream()
+    val directory = apk.copyOfRange(from.getInt(end + 16), end)
+    val central = java.nio.ByteBuffer.wrap(directory).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+    var at = 0
+    while (at < directory.size) {
+        val local = central.getInt(at + 42)
+        val head = 30 + from.getShort(local + 26)
+        val isLibrary = String(apk, local + 30, head - 30).startsWith("lib/")
+        val extra = if (isLibrary) Math.floorMod(gap - out.size() - head, 16384) else 0
+        central.putInt(at + 42, out.size())
+        out.write(apk, local, 28)
+        out.write(extra and 255); out.write(extra shr 8)
+        out.write(apk, local + 30, head - 30)
+        out.write(ByteArray(extra))
+        out.write(apk, local + head, from.getInt(local + 18))
+        at += 46 + central.getShort(at + 28)
+    }
+    val tail = java.nio.ByteBuffer.wrap(apk.copyOfRange(end, apk.size)).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(16, out.size()).array()
+    return out.toByteArray() + directory + tail
+}
+
+private val cases = linkedMapOf<String, () -> Unit>(
+    "table" to {
+        val table = PackageTable(ROWS, REGISTRY)
+        // The nearest layer above a model names its build of the Projector. Every other package has its own code.
+        same(table.rows.map { "${it.key} ${it.code}" }, "Home Home", "Up Up", "UpOld UpOld", "Projector-m1 Projector-one", "Projector-m2 Projector-one", "Projector-m3 Projector-two")
+        same(table.asked("LumenUp, Home").map { it.key }, "Home", "Up", "UpOld")
+        same(table.asked("UpOld").map { it.key }, "UpOld")
+        val end = ". The apps are LumenHome, LumenProjector, LumenUp. One of several packages of an app has its own key in apps/packages.tsv."
+        refused("There is no app LumenHom$end") { table.asked("LumenHom,Up") }
+        refused("Name an app with -Papp=$end") { table.asked(" ,") }
+        refused("apps/packages.tsv:1: the columns are key, app and model") { PackageTable(ROWS.replace("model\n", "line\n"), REGISTRY) }
+        refused("apps/packages.tsv:3: a row is a key, an app and a model") { PackageTable(ROWS.replace("Up\tLumenUp\tm1", "Up\tLumenUp"), REGISTRY) }
+        refused("apps/packages.tsv:4: the key Up is there twice") { PackageTable(ROWS.replace("UpOld", "Up"), REGISTRY) }
+        refused("apps/packages.tsv:7: registry.toml names no projector for m4") { PackageTable(ROWS.replace("m3", "m4"), REGISTRY) }
+    },
+    // Whatever would be missing in the package without a word is refused, and so are sources that are not there.
+    "sources" to {
+        val sources = AppTree("Home", tree("BUILD_VERSION" to "7 0.7\n", "R_EXTRA_PACKAGES" to "org.lumen.icons # shared\n\n", "test/T.kt" to "t", "README.md" to "r", "core.tsv" to "t", "image/x.xml" to "i"))
+        same(sources.sources.map { it.name }, "A.java", "B.java")
+        same(sources.assets.map { it.first }, "f.ttf", "x/one.tsv")
+        check(sources.version == "7" to "0.7" && sources.resourcePackages == listOf("org.lumen.icons") && AppTree("Home", tree()).version == "1" to "1.0")
+        same(sources.code().keys.toList(), "AndroidManifest.xml", "R_EXTRA_PACKAGES", "res/values/s.xml", "src/a/A.java", "src/a/B.java")
+        val parts = "would not get into the package. It is made of AndroidManifest.xml, R_EXTRA_PACKAGES, BUILD_VERSION, res, assets, src, stub, and in src are only Java sources"
+        refused("Home: lib $parts") { AppTree("Home", tree("lib/arm64-v8a/x.so" to "x")) }
+        refused("Home: sound.wav, src/a/C.kt $parts") { AppTree("Home", tree("sound.wav" to "x", "src/a/C.kt" to "x")) }
+        refused("Home: BUILD_VERSION is a number and a name") { AppTree("Home", tree("BUILD_VERSION" to "0.7")) }
+        val empty = fresh()
+        refused("Home: no sources in $empty, where assembleApps puts them. With -Papp only the named ones are there") { AppTree("Home", empty) }
+    },
+    // A work directory can have a link to the sources in it.
+    "emptied" to {
+        val (kept, work) = fresh() to fresh()
+        kept.resolve("source").writeText("s")
+        java.nio.file.Files.createSymbolicLink(work.resolve("link").toPath(), kept.toPath())
+        work.resolve("deep/er").run { mkdirs(); resolve("x").writeText("x") }
+        check(work.fresh().list()!!.isEmpty() && kept.resolve("source").readText() == "s")
+        work.erase()
+        work.erase()
+        check(!work.exists() && kept.list()!!.toList() == listOf("source"))
+    },
+    "shared code" to {
+        val (mine, theirs) = listOf(tree("assets/x/one.tsv" to "2"), tree()).map { AppTree("Home", it).code() }
+        same(PackageCheck.shared(mine, theirs))
+        val other = AppTree("Home", tree("src/a/A.java" to "other", "res/values/more.xml" to "m", "src/a/B.java" to null)).code()
+        same(PackageCheck.shared(other, theirs), "res/values/more.xml", "src/a/A.java", "src/a/B.java")
+    },
+    // The classes stand last and uncompressed, and the entries of aapt2 keep their bytes.
+    "archive" to {
+        val apk = packed()
+        same(ApkArchive(apk.readBytes()).names, *sound.map { it.first }.toTypedArray(), "classes.dex")
+        ZipFile(apk).use { zip -> check(zip.entries().toList().all { it.method == ZipEntry.STORED } && zip.getInputStream(zip.getEntry("classes.dex")).readBytes().decodeToString() == "dex") }
+        val bytes = apk.readBytes()
+        check(bytes.contentEquals(packed().readBytes()))
+        val directory = bytes.size - 22 - java.nio.ByteBuffer.wrap(bytes, bytes.size - 10, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt()
+        // A signature of Android lies between the last entry and the directory, whose place is then another one.
+        val signed = (bytes.take(directory) + "APK Sig Block 42".encodeToByteArray().toList() + bytes.drop(directory)).toByteArray()
+        java.nio.ByteBuffer.wrap(signed).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(signed.size - 6, directory + 16)
+        for (wrong in listOf(signed, bytes + 0, byteArrayOf(0) + bytes, bytes.copyOf(40), ByteArray(0))) refused(PLAIN_ARCHIVE) { ApkArchive(wrong) }
+    },
+    "entries" to {
+        same(faults(packed()))
+        same(faults(linked(sound), code = false))
+        same(faults(packed(sound - ("assets/x/one.tsv" to "1"))), "it lacks assets/x/one.tsv")
+        same(faults(packed(sound + ("assets/none.tsv" to "0") + ("META-INF/CERT.RSA" to "c") + ("lib/arm64-v8a/x.so" to "x"))), "it has the foreign META-INF/CERT.RSA, assets/none.tsv, lib/arm64-v8a/x.so")
+        same(faults(packed(sound.map { if (it.first == "assets/x/one.tsv") it.first to "2" else it })), "it has other bytes in assets/x/one.tsv")
+        same(faults(linked(sound)), "it lacks classes.dex")
+        same(faults(packed(), code = false), "it has the foreign classes.dex")
+        // The key of the film database is in a package only if the build has put it there.
+        same(faults(packed(sound + ("assets/tmdb_key" to "k"))), "it has the foreign assets/tmdb_key")
+        same(faults(packed(sound + ("assets/tmdb_key" to "k")), own = setOf(PackageCheck.TMDB)))
+        same(faults(packed(), own = setOf(PackageCheck.TMDB)), "it lacks assets/tmdb_key")
+    },
+    // Android loads a library out of the package. So it lies there as it is, at the start of a page, for each processor and with its own headers.
+    "libraries" to {
+        val names = listOf("arm64-v8a/libx.so", "armeabi-v7a/libx.so")
+        val files = names.associateWith { name -> fresh().resolve("x").apply { writeBytes(library(name)) } }
+        same(NativeLibrary.incomplete(names))
+        same(NativeLibrary.incomplete(names.take(1)), "armeabi-v7a/libx.so is missing")
+        same(NativeLibrary.incomplete(emptyList()), "there is no library")
+        for (name in names) {
+            fun fault(change: java.nio.ByteBuffer.() -> Unit) = NativeLibrary.fault(name, library(name, change))
+            val wide = name == names[0]
+            val first = if (wide) 64 else 52
+            check(fault {} == null) { "$name: ${fault {}}" }
+            check(NativeLibrary.fault(name, ByteArray(100)) == "it is no shared library" && fault { putShort(16, 2) } == "it is no shared library")
+            check(fault { putShort(18, 62) } == "it is for another processor")
+            check(NativeLibrary.fault(if (wide) names[1] else names[0], library(name)) == "it is for another processor")
+            check(fault { if (wide) putLong(first + 48, 4096) else putInt(first + 28, 4096) } == "a segment is not aligned to 16 KB")
+            check(fault { if (wide) putLong(first + 16, 4096) else putInt(first + 8, 4096) } == "a segment is not aligned to 16 KB")
+            check(fault { if (wide) putLong(first + 32, 9999) else putInt(first + 16, 9999) } == "a segment ends behind the file")
+            check(fault { putInt(first, 3) } == "it is a program")
+            check(fault { putInt(first + if (wide) 4 else 24, 4) } == "it has no code or no dynamic table")
+            check(fault { putShort(if (wide) 56 else 44, 500) } == "its table of segments is broken")
+        }
+        check(NativeLibrary.fault("x86_64/libx.so", library(names[0])) == "no projector has this processor" && NativeLibrary.fault("arm64-v8a/x.txt", library(names[0])) == "it is no library")
+        val inside = files.mapKeys { "lib/${it.key}" }
+        val content = inside.map { it.key to it.value.readBytes() }
+        fun placed(gap: Int, entries: List<Pair<String, ByteArray>> = content) = linked(sound).also { it.writeBytes(pages(ApkArchive(it.readBytes()).with(entries + ("classes.dex" to "dex".encodeToByteArray())), gap)) }
+        fun ask(apk: File) = PackageCheck.entries(apk, AppTree("AirPlay", tree()).assets, emptySet(), true, inside)
+        same(ask(placed(0)))
+        same(ask(placed(4)), "it has not at an address of 16 KB lib/arm64-v8a/libx.so, lib/armeabi-v7a/libx.so")
+        same(ask(placed(0, content.take(1))), "it lacks lib/armeabi-v7a/libx.so")
+        same(ask(placed(0, content.map { it.first to byteArrayOf(1) })), "it has other bytes in lib/arm64-v8a/libx.so, lib/armeabi-v7a/libx.so")
+        // Nobody has declared them for another package.
+        same(faults(placed(0)), "it has the foreign lib/arm64-v8a/libx.so, lib/armeabi-v7a/libx.so")
+        val twice = "libraries, and the manifest does not say extractNativeLibs=false, so Android would keep a second copy of each"
+        same(PackageCheck.manifest(BADGING, "    E: application (line=5)\n", true, true).second, twice)
+        same(PackageCheck.manifest(BADGING, "    E: application (line=5)\n$A:extractNativeLibs(0x010104ea)=false\n", true, true).second)
+    },
+    // What the sources say and what aapt2 reads out of the package have to be the same.
+    "index" to {
+        val sources = "key\tapp\tpackage\tcode\tversion\tmodels\nHome\tLumenHome\torg.lumen.home\t110\t1.0.10\tg1,g2\nM\tLumenM\torg.lumen.m\t1\t1.0\t-\n"
+        fun fact(key: String, code: Int) = "$key\tLumen$key\torg.lumen.${key.lowercase()}\t$code\t${if (code == 1) "1.0" else "1.0.10"}\t7\tsum\t-\n"
+        check(AppsTable.joined(sources, listOf(fact("Home", 110), fact("M", 1))) == listOf("Home LumenHome org.lumen.home 110 1.0.10 g1,g2 7 sum -", "M LumenM org.lumen.m 1 1.0 - 7 sum -").map { it.split(' ') })
+        check(AppsTable.HEAD.size == 9)
+        // An image takes the packages of its own models. An app that no image has belongs to none.
+        val more = sources + "Up\tLumenUp\torg.lumen.up\t1\t1.0\tg2\n"
+        check(listOf(setOf("g1"), setOf("g2"), setOf("g1", "g2"), setOf("g"), setOf("-x")).map { packagesOf(more, it) } == listOf(setOf("Home"), setOf("Home", "Up"), setOf("Home", "Up"), emptySet(), emptySet()))
+        refused("Home: the package is org.lumen.home 111 1.0.10, and its sources say org.lumen.home 110 1.0.10") { AppsTable.joined(sources, listOf(fact("Home", 111))) }
+        refused("Up: assembleApps does not know this package") { AppsTable.joined(sources, listOf(fact("Up", 1))) }
+    },
+    "manifest" to {
+        fun ask(badging: String = BADGING, manifest: String = "    E: application (line=5)\n", code: Boolean = true) = PackageCheck.manifest(badging, manifest, code)
+        check(ask() == PackageFacts("org.lumen.home", 110, "1.0.10") to emptyList<String>()) { ask() }
+        same(ask(manifest = OVERLAY, code = false).second)
+        same(ask(manifest = OVERLAY).second, "an overlay with classes")
+        same(ask(manifest = OVERLAY.replace("isStatic(0x01010560)=true", "isStatic(0x01010560)=false"), code = false).second, "an overlay that is not static, which Android would leave switched off")
+        same(ask(code = false).second, "no Java sources, and the manifest does not say hasCode=false")
+        same(ask(BADGING.replace("targetSdkVersion:'34'", "targetSdkVersion:'33'")).second, "targetSdkVersion is not 34")
+        same(ask(BADGING.replace("minSdkVersion:'34'\n", "")).second, "minSdkVersion is not 34")
+        same(ask(BADGING.replace("110", "")).second, "no package name with a version: package: name='org.lumen.home' versionCode='' versionName='1.0.10' compileSdkVersion='34'")
+    },
+)
+
+/** Arguments: an empty directory, then "all" or case names. */
+fun main(args: Array<String>) {
+    scratch = File(args[0]).canonicalFile
+    val asked = args.drop(1)
+    val names = if (asked == listOf("all")) cases.keys else asked.toSet()
+    require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
+    for (name in names) {
+        println("RUN $name")
+        cases.getValue(name)()
+    }
+    println("APP PACKAGES ${names.size}/${cases.size}")
+    GateReceipt.asked()?.write(cases.keys, names)
+}
