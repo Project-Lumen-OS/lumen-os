@@ -131,6 +131,8 @@ val dexRules = tasks.register<AppRules>("dexRules") {
     keys.set(rows.map { all -> all.map { it.key } })
     packages.from(rows.map { all -> all.map { row -> made.getValue(row).flatMap { it.apk } } })
     packageDirectory.set(imagePackages)
+    // The directory has all of them, so none is written while this task reads there, also when only one app is asked for.
+    mustRunAfter(table.rows.filter { it.inImages }.map(made::getValue))
     onlyIf("no package of an image is asked for") { !(it as AppRules).packages.isEmpty }
     sdk.set(androidPlatform.flatMap { it.sdk })
     answer.set(out.map { it.file("dex-rules.txt") })
