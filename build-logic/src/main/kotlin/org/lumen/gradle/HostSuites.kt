@@ -383,6 +383,7 @@ object HostSuites {
             usesService(room)
             if (p.findProject(":kt") != null) dependsOn(":kt:installDist")
             dependsOn(AppsProgram.tasks(p))
+            mustRunAfter(p.tasks.named { it in setOf("fetchInputs", "sdk") }) // the same build may only be bringing what a suite needs
         }
         fun all(task: String, kind: String, what: String) = p.tasks.register(task, SuiteSummary::class.java) {
             group = "verification"

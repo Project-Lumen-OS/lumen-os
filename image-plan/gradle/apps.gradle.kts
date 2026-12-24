@@ -45,6 +45,8 @@ val androidPlatform = tasks.register<AndroidPlatform>("androidPlatform") {
     headers.from(named("frameworkHeaders") ?: stored("framework-headers.jar"))
     hiddenApi.set(layout.projectDirectory.file("apps/hidden-api.txt"))
     destination.set(out.map { it.dir("platform") })
+    // The same build may only be bringing what this one reads.
+    mustRunAfter(rootProject.tasks.named { it in setOf("fetchInputs", "fetchImageInputs", "sdk") })
 }
 // What the sources of an app have to keep before a package is made of them. The questions about the calls to the vendor interfaces protect the projectors.
 fun AppRules.asks(what: String) {
