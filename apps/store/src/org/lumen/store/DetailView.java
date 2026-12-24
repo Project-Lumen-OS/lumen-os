@@ -150,6 +150,7 @@ final class DetailView extends FrameLayout {
         switch (a) {
             case INSTALL: return R.drawable.lumen_ic_install;
             case UPDATE: case UPDATE_CORE: return R.drawable.lumen_ic_upgrade;
+            case RESTART: return R.drawable.lumen_ic_refresh;
             case OPEN: return R.drawable.lumen_ic_picture_mode;
             case PIN_QUICK: return R.drawable.lumen_ic_pin;
             case PIN_KEY: return R.drawable.lumen_ic_remote;
@@ -165,6 +166,7 @@ final class DetailView extends FrameLayout {
             case UPDATE: return again ? c.getString(R.string.store_action_retry)
                     : c.getString(R.string.store_state_update, card.item.offer.build.versionName);
             case UPDATE_CORE: return c.getString(R.string.store_action_update_core);
+            case RESTART: return c.getString(R.string.lumen_restart_now);
             case OPEN: return c.getString(R.string.store_action_open);
             case PIN_QUICK: return c.getString(R.string.store_pin_quick);
             case PIN_KEY: return c.getString(R.string.store_pin_keys);

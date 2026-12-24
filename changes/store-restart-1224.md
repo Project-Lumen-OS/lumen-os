@@ -1,0 +1,1 @@
+- Lumen Store: the page of Lumen Core has a Restart button once its update is ready. In Lumen OS Live the button brings the projector straight back into Lumen OS Live, and the update is taken. A restart by any other way ends Lumen OS Live and drops the update, then the Store offers it again.

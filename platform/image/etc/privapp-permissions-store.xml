@@ -10,5 +10,8 @@
         <permission name="android.permission.INSTALL_PACKAGES" />
         <!-- removal of a module the user takes off -->
         <permission name="android.permission.DELETE_PACKAGES" />
+        <!-- the restart for a staged update of Lumen Core, in Lumen OS Live with one more start of it before -->
+        <permission name="android.permission.REBOOT" />
+        <permission name="android.permission.MANAGE_DYNAMIC_SYSTEM" />
     </privapp-permissions>
 </permissions>
