@@ -17,7 +17,7 @@ import java.math.RoundingMode
  *   kt lumen-hdr meta-test LH_HOST GOLDEN [--write-golden]   the highlight options of the engine (exit 1 when RED)
  *
  * GPL-2.0 like the module: these files are the scripts that control the module's build, so they are published with
- * its source (docs/repo/publish_audit.py) and need nothing else of tools/kt. Without the tree's launcher:
+ * its source and need nothing else of tools/kt. Without the tree's launcher:
  *   kotlinc tools/kt/src/main/kotlin/org/lumen/kt/hdr -include-runtime -d lumen-hdr.jar   (the folder: its .kt files)
  *   java -cp lumen-hdr.jar org.lumen.kt.hdr.LumenHdrKt tables lumen_hdr_tables.h
  */

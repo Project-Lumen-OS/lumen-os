@@ -10,7 +10,7 @@
 #     removed at the end, as the old javac runs did; the build cache (~/.gradle/caches/build-cache-1) still serves
 #     what the mutant did not change.
 # The Gradle daemon goes after 10 idle minutes. Last line "ok   MODULE: all green" or "FAIL MODULE"
-# (tools/arch/suites.sh reads it), exit 0 green, 1 red.
+# (the runner of the suites reads it), exit 0 green, 1 red.
 set -eu
 G=$(cd "$(dirname "$0")/../.." && pwd -P)
 M=${1:?usage: run_module.sh MODULE [gradle args]}

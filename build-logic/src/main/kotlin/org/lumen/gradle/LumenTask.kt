@@ -18,7 +18,7 @@ import org.gradle.api.tasks.TaskAction
 /**
  * A pipeline step that runs one of the existing engines (a Python or shell script of the tree) unchanged, from the gsi
  * tree, with every line of its output shown: the Gradle task is the entry point, the script stays the implementation
- * until a port pays off (docs/repo/PIPELINE.md). In the command, `{model}` becomes the registry folder of `-Pmodel=`
+ * until a port pays off. In the command, `{model}` becomes the registry folder of `-Pmodel=`
  * (ModelRegistry) and `{code}` the model code as given; a step that names either refuses to run without -Pmodel.
  * Never up to date: each run is the engine's own run (the engines keep their own caches).
  */
@@ -145,7 +145,7 @@ object Descriptor {
  * The model registry as the pipeline tasks read it: `-Pmodel=` takes a model code (g0082, G0130) and resolves to the
  * registry folder under devices/ that serves it (devices/README.md). A folder's own name works too, and so does an old
  * name listed in devices/ALIASES.tsv (old name, model code). Every other fact of a model stays with the scripts that
- * already read the registry (tools/devices/devices.py, build.py, model.py).
+ * already read the registry (tools/devices/devices.py, model.py).
  */
 class ModelRegistry(gsi: File) {
     private val folderOf = TreeMap<String, String>()

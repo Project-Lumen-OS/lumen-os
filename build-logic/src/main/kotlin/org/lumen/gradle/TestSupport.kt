@@ -92,7 +92,7 @@ abstract class WriteClasspath : DefaultTask() {
 }
 
 /**
- * The old harnesses' report lines for the kits that read them (tools/arch/suites.sh takes a suite's last line, the
+ * The old harnesses' report lines for the kits that read them (the runner of the suites takes a suite's last line, the
  * mutators the FAIL lines): `FAIL Class.method: message` per failed test, then one line per test task,
  * `ok   :module:test 52 tests` or `FAIL :module:test 1 of 52 tests failed`.
  */

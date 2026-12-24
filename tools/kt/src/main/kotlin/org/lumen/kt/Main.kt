@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.kt
+
+import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
+import java.io.PrintStream
+import kotlin.system.exitProcess
+import org.lumen.kt.hdr.LumenHdr
+import org.lumen.kt.kmod.Kmod
+import org.lumen.kt.netapi.NetApiClient
+import org.lumen.kt.privacy.NetEndpoints
+import org.lumen.kt.privacy.SensorPermissions
+
+/**
+ * kt: the Kotlin command line of the repository's own tools (tools/kt), started by tools/kt/kt.
+ *
+ *   kt netapi HOST[:PORT] COMMAND ...   a client of the network control API of a projector
+ *   kt net-endpoints [--root DIR] (check | list)   every network address of Lumen code is a row of the published list
+ *                                                   docs/privacy/endpoints.tsv (purpose, payload, switch)
+ *   kt sensor-perms [--root DIR] (check | list)   no Lumen app asks for a camera or a microphone unless a reviewed
+ *                                                   row of tools/privacy/sensor_permissions.tsv names it
+ *   kt kmod (accept | record | record-client | symvers | gate) ...   Lumen kernel modules against every stock kernel
+ *                                                   that they load into (platform/kernel/lumen_port/README.md)
+ *   kt lumen-hdr (tables | symvers | verify-ko | meta-test) ...   the build and the checks of the Lumen HDR kernel module
+ *
+ * The tree is --root, else -Dlumen.root (the launcher's own checkout), else the current folder. Exit 0 = done,
+ * 1 = the command's own red result or an error, 2 = a usage error.
+ */
+fun main(args: Array<String>) {
+    val out = PrintStream(FileOutputStream(FileDescriptor.out), false, Charsets.UTF_8)
+    val err = PrintStream(FileOutputStream(FileDescriptor.err), true, Charsets.UTF_8)
+    val rc = Kt.run(args.toList(), Io(out, err))
+    out.flush()
+    err.flush()
+    exitProcess(rc)
+}
+
+/** The two output streams of a command (tests hand in their own). */
+class Io(val out: PrintStream, val err: PrintStream)
+
+/** A wrong command line: the usage text and the reason, exit 2. */
+class UsageError(val usage: String, message: String) : Exception(message)
+
+/** A failure a command cannot go on after (a git or python call that failed, a missing file): exit 1. */
+class ToolError(message: String) : Exception(message)
+
+object Kt {
+    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | kmod | lumen-hdr) [ARGS]"
+
+    /** The tree a command works on when no --root is given. */
+    fun defaultRoot(): File = File(System.getProperty("lumen.root") ?: ".")
+
+    fun run(args: List<String>, io: Io): Int = try {
+        when (args.firstOrNull()) {
+            "netapi" -> NetApiClient.main(args.drop(1), io)
+            "lumen-hdr" -> LumenHdr.run(args.drop(1), io.out, io.err)
+            "kmod" -> Kmod.main(args.drop(1), io)
+            "sensor-perms" -> SensorPermissions.main(args.drop(1), io)
+            "net-endpoints" -> NetEndpoints.main(args.drop(1), io)
+            else -> throw UsageError(USAGE, "unknown command ${args.firstOrNull() ?: "(none)"}")
+        }
+    } catch (e: UsageError) {
+        io.err.println(e.usage)
+        io.err.println("kt: error: ${e.message}")
+        2
+    } catch (e: ToolError) {
+        io.err.println("kt: ERROR ${e.message}")
+        1
+    }
+}

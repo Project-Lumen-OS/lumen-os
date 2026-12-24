@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""mirror.py: the local Maven mirror of the host test build ("The local Maven mirror").
+"""mirror.py: a directory with the libraries of the host tests, for a computer without network.
 
-Every artifact the build may download is listed with its sha256 in gradle/verification-metadata.xml (Gradle
-dependency verification, strict: a file with another checksum stops the build). The mirror is a plain Maven folder
-(~/lumen-maven, or $LUMEN_MAVEN) holding exactly those files; settings.gradle.kts puts it before every remote
-repository when it exists, so a host with a full mirror never downloads a test library. It is a cache only: a file
-it lacks comes from Maven Central, checked the same way (LUMEN_OFFLINE=1 makes run.sh and ci.sh run --offline).
+Every file that the build may download is listed with its sha256 in gradle/verification-metadata.xml, and Gradle refuses any
+other one. LUMEN_MAVEN names a plain Maven directory with exactly those files. ./gradlew -Plumen.maven=DIR reads it before
+every remote repository (settings.gradle.kts), and a file that it lacks comes from Maven Central, checked in the same way.
 
-  python3 tools/gradle/mirror.py update        on a host with internet (the Mac): refresh the verification metadata
-                                               (./gradlew --write-verification-metadata sha256 help), resolve every
-                                               configuration, then fill the mirror from Gradle's cache
-  python3 tools/gradle/mirror.py fill          fill the mirror from Gradle's cache (no network), checksums checked
-  python3 tools/gradle/mirror.py check [DIR]   every listed artifact is in the mirror with its checksum (exit 1 if not)
-  python3 tools/gradle/mirror.py push HOST     rsync the mirror and the wrapper's Gradle distribution to HOST (ssh)
-After a version change in gradle/libs.versions.toml: update, commit gradle/verification-metadata.xml, push to each
-builder.
+  LUMEN_MAVEN=DIR python3 tools/gradle/mirror.py update   with network: renew the verification metadata, resolve every
+                                                          configuration, then fill the directory
+  LUMEN_MAVEN=DIR python3 tools/gradle/mirror.py fill     fill the directory from the cache of Gradle, without network
+  python3 tools/gradle/mirror.py check DIR                every listed file is there with its digest, or exit 1
 """
 import glob
 import hashlib
@@ -34,7 +28,10 @@ CACHE = os.path.join(os.environ.get("GRADLE_USER_HOME", os.path.expanduser("~/.g
 
 
 def mirror_dir():
-    return os.environ.get("LUMEN_MAVEN", os.path.expanduser("~/lumen-maven"))
+    d = os.environ.get("LUMEN_MAVEN")
+    if not d:
+        sys.exit("mirror.py: LUMEN_MAVEN=DIR says where the files go")
+    return d
 
 
 def artifacts():
@@ -118,37 +115,6 @@ def check(m=None):
     return 1 if bad else 0
 
 
-def gradle_dist():
-    """The wrapper's unpacked distribution folder (~/.gradle/wrapper/dists/gradle-X-bin/<hash>)."""
-    props = open(os.path.join(G, "gradle/wrapper/gradle-wrapper.properties"), encoding="utf-8").read()
-    url = next(l.split("=", 1)[1] for l in props.splitlines() if l.startswith("distributionUrl")).replace("\\:", ":")
-    base = os.path.basename(url)[:-4]
-    home = os.environ.get("GRADLE_USER_HOME", os.path.expanduser("~/.gradle"))
-    dirs = [d for d in glob.glob(os.path.join(home, "wrapper/dists", base, "*")) if os.path.isfile(
-        os.path.join(d, base + ".zip.ok"))]
-    return base, (dirs[0] if dirs else None)
-
-
-def push(host):
-    """The mirror and the wrapper's distribution to HOST. A host with a fast cache disk (/fast/cache, build-host)
-    keeps them there (/fast/cache/lumen-maven with ~/lumen-maven pointing at it, /fast/cache/gradle = the Gradle home
-    run_module.sh picks), else ~/lumen-maven and ~/.gradle."""
-    m = mirror_dir()
-    if check(m):
-        return 1
-    fast = subprocess.run(["ssh", host, "test -d /fast/cache && test -w /fast/cache"]).returncode == 0
-    maven, home = ("/fast/cache/lumen-maven", "/fast/cache/gradle") if fast else ("lumen-maven", ".gradle")
-    link = "; [ -e lumen-maven ] || ln -s %s lumen-maven" % maven if fast else ""
-    subprocess.run(["ssh", host, "mkdir -p %s %s/wrapper/dists%s" % (maven, home, link)], check=True)
-    subprocess.run(["rsync", "-a", "--delete", m.rstrip("/") + "/", "%s:%s/" % (host, maven)], check=True)
-    base, dist = gradle_dist()
-    if dist:
-        subprocess.run(["ssh", host, "mkdir -p %s/wrapper/dists/%s" % (home, base)], check=True)
-        subprocess.run(["rsync", "-a", dist, "%s:%s/wrapper/dists/%s/" % (host, home, base)], check=True)
-    print("pushed to %s: %s and the Gradle distribution %s in %s" % (host, maven, base, home))
-    return 0
-
-
 def update():
     env = dict(os.environ)
     r = subprocess.run([os.path.join(G, "gradlew"), "-p", G, "--console=plain", "-q", "--write-verification-metadata",
@@ -157,11 +123,9 @@ def update():
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("update", "fill", "check", "push"):
+    if len(argv) < 2 or argv[1] not in ("update", "fill", "check"):
         print(__doc__)
         return 2
-    if argv[1] == "push":
-        return push(argv[2])
     if argv[1] == "check":
         return check(argv[2] if len(argv) > 2 else None)
     return {"update": update, "fill": fill}[argv[1]]()

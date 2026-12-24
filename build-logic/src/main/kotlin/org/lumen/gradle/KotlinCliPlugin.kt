@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /**
- * lumen.kotlin-cli: the Kotlin command line of our own tools (tools/kt, docs/repo/KOTLIN.md), the home of the Python
+ * lumen.kotlin-cli: the Kotlin command line of our own tools (tools/kt), the home of the Python
  * tools phase 9 ports that shell scripts and CI call (build tooling becomes tasks of this plugin build instead).
  *  - Kotlin of the Gradle's embedded version (the compiler build-logic already uses), JVM 17 bytecode, warnings are
  *    errors; an application (`./gradlew :kt:installDist`, launcher tools/kt/kt);

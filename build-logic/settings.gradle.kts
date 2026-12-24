@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// build-logic (Kotlin): the plugins of the Lumen OS Gradle build, docs/repo/PIPELINE.md and docs/repo/TESTING.md.
+// The plugins of the root build, in Kotlin.
 dependencyResolutionManagement {
-    // as the root settings: the local Maven mirror first when the host has one (a cache), then the plugin portal
-    // (gradle-pitest-plugin is only there) and Maven Central, every file checked by gradle/verification-metadata.xml
-    val mirror = File(providers.gradleProperty("lumen.maven").orElse(providers.environmentVariable("LUMEN_MAVEN"))
-        .getOrElse(System.getProperty("user.home") + "/lumen-maven"))
+    // as in the settings of the root: the plugin portal (gradle-pitest-plugin is only there) and Maven Central
+    val mirror = providers.gradleProperty("lumen.maven").orElse(providers.environmentVariable("LUMEN_MAVEN")).orNull?.let(::File)
     repositories {
-        if (mirror.isDirectory) {
+        if (mirror != null) {
             maven {
                 name = "lumenMirror"
                 url = mirror.toURI()
@@ -15,6 +13,7 @@ dependencyResolutionManagement {
                 metadataSources { gradleMetadata(); mavenPom() }
             }
         }
+        maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
         gradlePluginPortal()
         mavenCentral()
     }

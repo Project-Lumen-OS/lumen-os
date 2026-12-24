@@ -24,7 +24,7 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.gradle.process.CommandLineArgumentProvider
 
 /**
- * lumen.host-test: one module's host tests (docs/repo/TESTING.md).
+ * lumen.host-test: one module's host tests (docs/TESTING.md).
  *  - the project folder is the module's test/ folder; JUnit 5 tests live in test/java (package folders), the classes
  *    under test are picked from the module's src/ (and the shared modules it compiles with) by the module's build
  *    script, the same files and classpath its old run.sh compiled;
@@ -79,7 +79,7 @@ class HostTestPlugin : Plugin<Project> {
          * and PIT tasks, a script check with an output folder), one line each (project folder, path). The build cache
          * and the up-to-date check serve such a task by these inputs only, so a process working in the project folder
          * (a test JVM, a script check) must open no other file of the tree: kt suite-cache trace-check --gradle holds
-         * a trace of them against this list (docs/repo/CI.md "Result cache").
+         * a trace of them against this list.
          */
         fun testInputs(p: Project) {
             p.tasks.register("testInputs") {
@@ -136,7 +136,7 @@ open class LumenExtension(private val project: Project) {
 
     /**
      * Another module by name (lumen-ui), for the shared files a module's tests compile with: apps/core/NAME, else the
-     * vendor layer's vendors/<vendor>/modules/NAME (the module search path of tools/devices/assemble_app.py).
+     * vendor layer's vendors/<vendor>/modules/NAME (the places where a recipe looks for a module).
      */
     fun core(name: String): File {
         val own = File(gsi, "apps/core/$name")
@@ -155,6 +155,8 @@ open class LumenExtension(private val project: Project) {
             description = "script check: " + commandLine.contentToString()
             workingDir = gsi
             commandLine(*commandLine)
+            dependsOn(AppsProgram.TASK)
+            environment(AppsProgram.VARIABLE, AppsProgram.classPath(project))
         }
         project.tasks.named("check").configure { dependsOn(t) }
         return t
@@ -186,10 +188,39 @@ open class LumenExtension(private val project: Project) {
         for (r in reads) arg.reads.from(File(gsi, r))
         test.jvmArgumentProviders.add(arg)
     }
+
+    /**
+     * The classes under test of source set [set] by their files, for a class that needs many others: javac takes those
+     * out of the source folders [sources] by itself, the same files that the app is built from.
+     */
+    fun classes(set: String, sources: List<File>, vararg files: String) {
+        val own = project.extensions.getByType(SourceSetContainer::class.java).getByName(set)
+        own.java { srcDirs(sources); include(*files) }
+        project.tasks.named(own.compileJavaTaskName, JavaCompile::class.java).configure {
+            options.sourcepath = (options.sourcepath ?: project.files()).plus(project.files(sources))
+        }
+    }
+
+    /** The same for the classes that need Android (lumen.robolectric). */
+    fun androidClasses(sources: List<File>, vararg files: String) = classes("android", sources, *files)
+
+    /**
+     * An R class of package [pkg] with the names of the [res] folders for [androidClasses], and NamedResources of
+     * lumen-testkit for the Robolectric tests, which answers for its ids.
+     */
+    fun resourceNames(pkg: String, vararg res: File) {
+        val names = project.tasks.named("resourceNames", ResourceNames::class.java)
+        names.configure { packages.add(pkg); folders.from(*res) }
+        project.tasks.named("compileAndroidJava", JavaCompile::class.java).configure {
+            options.sourcepath = (options.sourcepath ?: project.files()).plus(project.files(names))
+        }
+        project.extensions.getByType(SourceSetContainer::class.java).getByName("robolectricTest")
+            .java.srcDir(core("lumen-testkit").resolve("robolectric"))
+    }
 }
 
 /**
- * lumen.pitest: mutation testing of a module's main classes by its JUnit 5 tests (PIT, docs/repo/TESTING.md). The
+ * lumen.pitest: mutation testing of a module's main classes by its JUnit 5 tests (PIT, docs/TESTING.md). The
  * module names its target classes (`pitest { targetClasses = setOf("org.lumen.signal.*") }`); everything else is the
  * same for every module: PIT's default mutators, XML + HTML reports in build/.../reports/pitest, line coverage, no
  * timestamped folders, and the test JVM's -D files (lumen.fileProperty, lumen.readsTree) given to PIT's test JVMs too.
@@ -208,7 +239,9 @@ class PitestPlugin : Plugin<Project> {
         pit.outputFormats.set(setOf("XML", "HTML"))
         pit.timestampedReports.set(false)
         pit.exportLineCoverage.set(true)
-        pit.threads.set(maxOf(1, Runtime.getRuntime().availableProcessors() / 2))
+        // one module at a time, and it takes half of the workers of the build
+        pit.threads.set(maxOf(1, p.gradle.startParameter.maxWorkerCount / 2))
+        val alone = HostRoom.forMutants(p)
         pit.verbose.set(false)
         // explicit heaps for PIT's own JVMs (without one a JVM takes a quarter of the memory it sees, 8 GiB under a
         // 32 GiB job cap): the test JVMs run the module's tests like the test task's 512 MB workers
@@ -224,6 +257,7 @@ class PitestPlugin : Plugin<Project> {
                 .flatMap { it.asArguments() }
         })
         p.tasks.withType(PitestTask::class.java).configureEach {
+            usesService(alone)
             for (c in test(p).jvmArgumentProviders) {
                 when (c) {
                     is FileArg -> inputs.files(c.files).withPathSensitivity(PathSensitivity.RELATIVE)
@@ -251,7 +285,7 @@ class PitestPlugin : Plugin<Project> {
 }
 
 /**
- * lumen.robolectric: Android classes of a module tested on the host, no device or emulator (docs/repo/TESTING.md).
+ * lumen.robolectric: Android classes of a module tested on the host, no device or emulator (docs/TESTING.md).
  *  - source set `android`: the module's classes that need the Android SDK, picked by the module's build script
  *    (`sourceSets.android { java { srcDir(...); include(...) } }`), compiled with the plain `main` classes against
  *    Robolectric's android-all jar of Android 14 (SDK 34, not instrumented): one Maven Central artifact checked by
@@ -260,6 +294,7 @@ class PitestPlugin : Plugin<Project> {
  *  - source set `robolectricTest` in test/robolectric: JUnit 4 tests run by Robolectric's runner on the JUnit Platform
  *    (vintage engine), Truth for the checks, Android 14 from the same android-all jar, which Robolectric takes from
  *    Gradle's cache (robolectric.offline: it never downloads by itself);
+ *  - `lumen.androidClasses` and `lumen.resourceNames` for a class that needs many others or the app's resources;
  *  - task `robolectricTest`, part of check. PIT never runs these (PIT mutates the plain classes only).
  */
 class RobolectricPlugin : Plugin<Project> {
@@ -276,6 +311,10 @@ class RobolectricPlugin : Plugin<Project> {
         val rt = ss.create("robolectricTest") {
             java.setSrcDirs(listOf("robolectric"))
             resources.setSrcDirs(emptyList<Any>())
+        }
+        p.tasks.register("resourceNames", ResourceNames::class.java) {
+            description = "the R classes of the module's Android classes, names only (LumenExtension.resourceNames)"
+            output.set(p.layout.buildDirectory.dir("generated/resourceNames"))
         }
         val d = p.dependencies
         val androidAll = p.configurations.create("robolectricAndroidAll") {

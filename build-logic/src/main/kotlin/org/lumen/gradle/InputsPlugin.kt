@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.gradle
+
+import java.io.File
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.lumen.gradle.base.BasePatchesTask
+import org.lumen.gradle.base.BasePlanTask
+import org.lumen.gradle.base.BaseSourcesTask
+import org.lumen.gradle.base.BaseTask
+import org.lumen.gradle.base.BuildBaseTask
+import org.lumen.gradle.base.FrameworkHeadersTask
+import org.lumen.gradle.inputs.AndroidSdk
+import org.lumen.gradle.inputs.DoctorTask
+import org.lumen.gradle.inputs.FetchInputsTask
+import org.lumen.gradle.inputs.InputStore
+import org.lumen.gradle.inputs.InputsTask
+import org.lumen.gradle.inputs.OtaCertsTask
+import org.lumen.gradle.inputs.SdkTask
+import org.lumen.gradle.inputs.StoreTask
+
+/**
+ * `lumen.inputs` (the root build): everything that the build needs from outside of the repository, and a look at the
+ * computer (docs/ENVIRONMENT.md, docs/BASE.md).
+ *
+ *   ./gradlew doctor                                 what this computer lacks and how to get it
+ *   ./gradlew inputs                                 the files of inputs.lock: there, missing or wrong
+ *   ./gradlew fetchInputs [-PlumenInputs=DIR] [-Pinputs=NAME,NAME]   brings them into the store
+ *   ./gradlew sdk -PacceptAndroidSdkLicence=...      the parts of the Android SDK, from Google
+ *   ./gradlew otaCerts                               otacerts.zip of every model, from the certificates in the repository
+ *   ./gradlew basePlan | baseSources | buildBase -Pbase=arm64   a base of your own from the Android sources
+ */
+class InputsPlugin : Plugin<Project> {
+    override fun apply(p: Project) {
+        if (p != p.rootProject) throw GradleException("lumen.inputs belongs to the root project")
+        val root = p.rootDir
+        val given = p.providers
+        fun directory(name: String) = given.gradleProperty(name).filter { it.isNotBlank() }.map { root.resolve(it) }
+        val kept = InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home"))
+        val out = File(given.gradleProperty("lumen.out").getOrElse(File(root, "build/gradle").path))
+        val sdkPlace = AndroidSdk.place(given.gradleProperty("androidSdk").orNull, System::getenv, kept)
+
+        p.tasks.withType(StoreTask::class.java).configureEach {
+            group = PipelinePlugin.GROUP
+            this.root.set(root)
+            cache.set(kept)
+            offer.set(directory("lumenInputs"))
+            offline.set(p.gradle.startParameter.isOffline)
+        }
+        p.tasks.withType(FetchInputsTask::class.java).configureEach { ready.set(File(out, "inputs/$name.tsv")) }
+        p.tasks.register("fetchInputs", FetchInputsTask::class.java) {
+            description = "bring the files of inputs.lock into the store, all or -Pinputs=<name>,<name>: from the network, or from -PlumenInputs=<directory>"
+            names.set(given.gradleProperty("inputs").map { text -> text.split(',').filter { it.isNotBlank() } }.orElse(emptyList()))
+        }
+        p.tasks.register("inputs", InputsTask::class.java) { description = "the files of inputs.lock on this computer: there, missing or wrong" }
+        p.tasks.register("sdk", SdkTask::class.java) {
+            description = "the parts of the Android SDK in android-sdk.lock, from Google, after you have accepted its licence with -P${AndroidSdk.PROPERTY}"
+            sdk.set(sdkPlace)
+            accepted.set(given.gradleProperty(AndroidSdk.PROPERTY))
+            withNdk.set(given.gradleProperty("withNdk").map { it == "true" }.orElse(false))
+        }
+        p.tasks.register("doctor", DoctorTask::class.java) {
+            description = "what this computer lacks for the build, and how to get it. With -Prelease=true also what only a release refuses"
+            sdk.set(sdkPlace)
+            release.set(given.gradleProperty("release").map { it == "true" }.orElse(false))
+        }
+        p.tasks.register("otaCerts", OtaCertsTask::class.java) {
+            group = PipelinePlugin.GROUP
+            description = "otacerts.zip of every model, from the public certificates in the repository"
+            this.root.set(root)
+            sources.from(p.fileTree(root) { include("devices/*/model.toml", "devices/*/certs/*.x509.pem", "installer/certs/**/*.x509.pem", "keys/public/*.x509.pem") })
+            this.out.set(File(out, "otacerts"))
+        }
+
+        p.tasks.withType(BaseTask::class.java).configureEach {
+            group = BASE_GROUP
+            this.root.set(root)
+            cache.set(kept)
+            base.set(given.gradleProperty("base"))
+            part.set(given.gradleProperty("basePart").orElse("system"))
+            targets.set(given.gradleProperty("baseTargets"))
+            recipe.set(given.gradleProperty("baseRecipe").orElse("recorded"))
+            sources.set(directory("baseSources").orElse(File(kept, "base/sources")))
+            this.out.set(directory("baseOut"))
+            jobs.set(given.gradleProperty("baseJobs"))
+            memory.set(given.gradleProperty("baseMemory"))
+            nice.set(given.gradleProperty("baseNice"))
+            ccache.set(given.gradleProperty("baseCcache"))
+            ccacheProgram.set(given.gradleProperty("baseCcacheProgram"))
+            floorMb.set(given.gradleProperty("baseFloorMb").map { it.toLong() }.orElse(6144L))
+        }
+        p.tasks.register("basePlan", BasePlanTask::class.java) { description = "what buildBase would do for -Pbase=<name>: product, variables, targets, patches, container" }
+        p.tasks.register("baseSources", BaseSourcesTask::class.java) { description = "get the pinned Android sources into -PbaseSources=<directory>, about 200 GB" }
+        p.tasks.register("basePatches", BasePatchesTask::class.java) { description = "lay the patches of -Pbase=<name> over the sources in -PbaseSources, without a build" }
+        p.tasks.register("buildBase", BuildBaseTask::class.java) { description = "build -Pbase=<name> from the sources in -PbaseSources in a container, hours. The result is in -PbaseOut" }
+        p.tasks.register("frameworkHeaders", FrameworkHeadersTask::class.java) {
+            group = BASE_GROUP
+            description = "copy the API of the system for the compiler out of the finished Android build in -PbaseOut"
+            this.root.set(root)
+            build.set(directory("baseOut"))
+            this.out.set(File(out, "framework-headers"))
+        }
+    }
+
+    private companion object {
+        const val BASE_GROUP = "lumen base"
+    }
+}

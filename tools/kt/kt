@@ -1,0 +1,56 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# kt COMMAND [ARGS]: the Kotlin command line of the repository's own tools (tools/kt).
+#   kt netapi ...        a client of the network control API of a projector
+#   kt net-endpoints ... every network address of Lumen code is a row of docs/privacy/endpoints.tsv
+#   kt sensor-perms ...  no Lumen app asks for a camera or a microphone without its reviewed row
+#   kt kmod ...          Lumen kernel modules against the stock kernels that they load into
+#   kt lumen-hdr ...     the build and the checks of the Lumen HDR kernel module
+# The program is built by ./gradlew :kt:installDist when one of its sources (or the build files it depends on) is
+# newer than the last build (one build at a time, Gradle's output on stderr); it then runs on the JDK that
+# tools/gradle/env.sh finds (JAVA_HOME; else java on PATH). With TMPDIR set, every JVM keeps its temp files there.
+set -eu
+if [ -n "${LUMEN_KT_LIB:-}" ] && [ -d "$LUMEN_KT_LIB" ]; then   # a suite that Gradle started: the program is built already
+  exec "$JAVA_HOME/bin/java" "-Djava.io.tmpdir=${TMPDIR:-/tmp}" -Dlumen.root="$(cd "$(dirname "$0")/../.." && pwd)" -cp "$LUMEN_KT_LIB/*" org.lumen.kt.MainKt "$@"
+fi
+H=$(cd "$(dirname "$0")" && pwd)
+G=$(cd "$H/../.." && pwd)
+D=$G/build/gradle/kt
+STAMP=$D/kt.stamp
+. "$G/tools/gradle/env.sh"
+J=${JAVA_HOME:-}
+stale() {
+  [ ! -f "$STAMP" ] || [ ! -d "$D/install/kt/lib" ] || [ -n "$(find "$H/src" "$H/build.gradle.kts" "$G/build-logic/src" \
+    "$G/build-logic/build.gradle.kts" "$G/settings.gradle.kts" "$G/gradle/libs.versions.toml" -newer "$STAMP" -print \
+    2>/dev/null | head -n 1)" ]
+}
+if stale; then
+  L=$D.lock
+  mkdir -p "$(dirname "$D")"
+  n=0
+  until mkdir "$L" 2>/dev/null; do
+    n=$((n + 1))
+    [ $n -lt 900 ] || { echo "kt: $L is held for 15 minutes (a killed build? remove it)" >&2; exit 1; }
+    sleep 1
+  done
+  trap 'rmdir "$L" 2>/dev/null || true' EXIT
+  if stale; then
+    mkdir -p "$D"
+    : > "$D/kt.stamp.new"
+    JA=$(sed -n 's/^org.gradle.jvmargs=//p' "$G/gradle.properties" 2>/dev/null || true)
+    if [ -n "${TMPDIR:-}" ]; then
+      (cd "$G" && ./gradlew -q --console=plain --no-daemon $OFF "-Dorg.gradle.jvmargs=$JA -Djava.io.tmpdir=$TMPDIR" :kt:installDist) >&2
+    else
+      (cd "$G" && ./gradlew -q --console=plain --no-daemon $OFF :kt:installDist) >&2
+    fi || { rm -f "$D/kt.stamp.new"; echo "kt: ./gradlew :kt:installDist failed" >&2; exit 1; }
+    mv "$D/kt.stamp.new" "$STAMP"
+  fi
+  rmdir "$L" 2>/dev/null || true
+  trap - EXIT
+fi
+JAVA=java
+[ -n "$J" ] && [ -x "$J/bin/java" ] && JAVA=$J/bin/java
+if [ -n "${TMPDIR:-}" ]; then
+  exec "$JAVA" "-Djava.io.tmpdir=$TMPDIR" -Dlumen.root="$G" -cp "$D/install/kt/lib/*" org.lumen.kt.MainKt "$@"
+fi
+exec "$JAVA" -Dlumen.root="$G" -cp "$D/install/kt/lib/*" org.lumen.kt.MainKt "$@"

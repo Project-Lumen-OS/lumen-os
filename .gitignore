@@ -1,5 +1,4 @@
-# Lumen OS .gitignore (copied to the repo root as .gitignore). Defence in depth: the pre-push hook
-# runs release/ota/check_publish.py on content, not only on names.
+# Defence in depth: the pre-push hook of .githooks runs release/ota/check_publish.py on content, not only on names.
 
 # ---- keys: NEVER. Private keys never enter this repository.
 *.pk8
@@ -23,6 +22,9 @@
 # public key is the published AOSP one, never by path
 !apps/sdk/testkeys/platform.pk8
 .lumen-keys/
+# the access keys of other services that an app may carry: apps/home reads them, a build without them works too
+tmdb_key
+unsplash.conf
 
 # ---- proprietary vendor files: NEVER
 **/c2store/
@@ -45,6 +47,8 @@ audio_policy_configuration.xml
 *.tar
 *.tgz
 *.zip
+# the boot animation, our own work and small
+!/platform/image/bootanimation.zip
 *.apk
 *.apex
 *.capex
@@ -54,24 +58,31 @@ audio_policy_configuration.xml
 *.oat
 *.art
 *.jar
-# the Gradle wrapper of the host test build (docs/testing.md): ./gradlew needs it, its distribution is pinned
+# the Gradle wrapper of the host test build (docs/TESTING.md): ./gradlew needs it, its distribution is pinned
 # by sha256 in gradle/wrapper/gradle-wrapper.properties
 !gradle/wrapper/gradle-wrapper.jar
 *.bin
+# the kernel hub modules, an input that ./gradlew fetchInputs brings
+vendors/xgimi/kernel/lumen_port/prebuilt/*.ko
 *.sig
+# small made-up files that the tests read, and the start animation (own work, tools/brand)
+!apps/LumenProjector/core/test/render/ref-1.0.10.tgz
+!tools/devices/test/privapp/*.bin
+!tools/devices/test/fixtures/ota_route/odd_size.bin
+!tools/base_patch/test/axml/manifest.bin
+!platform/image/bootanimation.zip
 out/
 build/
 **/build/
-# tools/build is the one image build's source (build.py, prebuilt.py, ...), no build output: the self-build and the
-# release gate (tools/sign/check_image.py imports prebuilt.py) run it from a clone
-!tools/build/
-# the javac system image apps/build_apk.sh makes once per JDK
+# the javac system image that a former build made
 apps/sdk/system-modules-*/
 apps/out/
 overlay/apps_v*/
 __pycache__/
 *.pyc
 .gradle/
+# Kotlin writes here while it compiles the plugins. A checkout that shows it would count as changed
+.kotlin/
 node_modules/
 
 # ---- personal / local
@@ -87,3 +98,5 @@ installer/tools/
 *.swp
 .idea/
 .vscode/
+# names that one maintainer keeps out of this repository (image-plan/ci/src/org/lumen/ci/PrivateWords.kt)
+image-plan/ci/private-names.txt

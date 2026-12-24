@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// The root of the Gradle build (docs/repo/PIPELINE.md): the pipeline entry tasks of group lumen
-// (./gradlew tasks --group lumen) and the tree guards that run with ./gradlew check.
+// The commands of the repository (./gradlew tasks --group lumen) and the guards of the tree that run with ./gradlew check.
 plugins {
     id("lumen.pipeline")
+    id("lumen.inputs")
 }
 
-// the folder project :apps holds no task of its own: its outputs (none) stay out of the source tree
-project(":apps") {
-    layout.buildDirectory = rootDir.resolve("build/gradle/apps-gradle/root")
+// the checks of build-logic itself (build-logic/src/test)
+tasks.named("check") { dependsOn(gradle.includedBuild("build-logic").task(":test")) }
+
+// the images (image-plan/gradle/images.gradle.kts): only the inputs that the asked ones need
+tasks.register<org.lumen.gradle.inputs.FetchInputsTask>("fetchImageInputs") {
+    description = "bring the files of inputs.lock that the images of -Pmodel, -Pmodels, -Pfamily, -Pbrand or -Pall need into the store"
+    @Suppress("UNCHECKED_CAST")
+    names.set(provider { (project(":image-plan").extra["imageInputs"] as Provider<List<String>>).get() })
 }
-// the same for the folder project of the developer apps (support/apps, settings.gradle.kts)
-findProject(":support")?.let { it.layout.buildDirectory = rootDir.resolve("build/gradle/apps-gradle/support-root") }
-// and of the Lumen Store modules (apps/modules)
-findProject(":modules")?.let { it.layout.buildDirectory = rootDir.resolve("build/gradle/apps-gradle/modules-root") }

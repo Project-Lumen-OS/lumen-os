@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// build-logic: the Gradle plugins of Lumen OS, in Kotlin (docs/repo/PIPELINE.md, docs/repo/TESTING.md):
+// build-logic: the Gradle plugins of Lumen OS, in Kotlin (docs/TESTING.md):
 //   lumen.host-test, lumen.pitest, lumen.robolectric  the host tests of a module (test/build.gradle.kts)
 //   lumen.pipeline                                   the root build: every task of group lumen
-//   lumen.app                                        one project per app folder (:apps:<Folder>, :support:<Folder>)
-//   lumen.kotlin-cli                                 the Kotlin command line of our tools (tools/kt, docs/repo/KOTLIN.md)
-// and the APK step (ApkBuilder.kt) that apps/build_apk.sh launches for the scripts that still call it.
+//   lumen.inputs                                     files from outside, doctor, SDK, own base (docs/ENVIRONMENT.md)
+//   lumen.kotlin-cli                                 the Kotlin command line of our tools (tools/kt)
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -19,21 +18,21 @@ dependencies {
     implementation(libs.pitest.gradle.plugin)
     // lumen.kotlin-cli applies the Kotlin plugin of this Gradle's embedded Kotlin (the one kotlin-dsl builds with)
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$embeddedKotlinVersion")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-// apkBuilder: the classpath of the APK step for its launcher apps/build_apk.sh (build-logic's jar and the Kotlin
-// runtime, one line); the launcher runs ./gradlew :build-logic:apkBuilder when a build-logic source is newer
-tasks.register("apkBuilder") {
-    description = "the classpath file of the APK step's launcher apps/build_apk.sh"
-    val jar = tasks.jar.flatMap { it.archiveFile }
-    val out = layout.buildDirectory.file("apk-builder.classpath")
-    inputs.files(jar)
-    outputs.file(out)
-    doLast {
-        // the Kotlin runtime the plugins run on: the stdlib jar of this Gradle's embedded Kotlin
-        val stdlib = File(KotlinVersion::class.java.protectionDomain.codeSource.location.toURI())
-        out.get().asFile.writeText(listOf(jar.get().asFile, stdlib).joinToString(File.pathSeparator) { it.absolutePath } + "\n")
-    }
+// The checks of the tasks themselves, a part of ./gradlew check of the whole build. They read the lists of the repository too.
+tasks.test {
+    useJUnitPlatform()
+    val root = rootDir.parentFile
+    systemProperty("repository", root.path)
+    inputs.files(listOf("inputs.lock", "android-sdk.lock", "android-tools.lock", "image-plan/layer/bases.tsv").map(root::resolve),
+        fileTree(root.resolve("lineage")), fileTree(root.resolve("tools/container")), root.resolve("platform/kernel/tools/Dockerfile.clang11"),
+        fileTree(root.resolve("image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs")),
+        fileTree(root) { include("devices/*/model.toml", "devices/*/certs/*.x509.pem", "installer/certs/**/*.x509.pem", "keys/public/*.x509.pem") })
+        .withPropertyName("repositoryFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 java {
@@ -66,9 +65,9 @@ gradlePlugin {
             id = "lumen.pipeline"
             implementationClass = "org.lumen.gradle.PipelinePlugin"
         }
-        create("app") {
-            id = "lumen.app"
-            implementationClass = "org.lumen.gradle.AppPlugin"
+        create("inputs") {
+            id = "lumen.inputs"
+            implementationClass = "org.lumen.gradle.InputsPlugin"
         }
         create("kotlinCli") {
             id = "lumen.kotlin-cli"
