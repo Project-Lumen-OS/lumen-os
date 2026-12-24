@@ -9,7 +9,7 @@
 | `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware), `lines` and `platforms` (what the models of one family share), `modules`, `remotes`, `kernel`, `image` |
 | `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates. A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
 | `platform/` | files and kernel modules for every image, whoever made the projector |
-| `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases |
+| `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases. In `gmsprops` the Google sign-in helper of the images |
 | `image-plan/` | the build of packages and images: `registry.toml` lists the models, `layer/` says what an image has beside its base and its packages, `src/` is the program |
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |

@@ -66,6 +66,7 @@ appPackageTest	emptied
 appPackageTest	shared code
 appPackageTest	archive
 appPackageTest	entries
+appPackageTest	sign-in helper
 appPackageTest	libraries
 appPackageTest	index
 appPackageTest	manifest

@@ -146,6 +146,26 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(faults(packed(sound + ("assets/tmdb_key" to "k")), own = setOf(PackageCheck.TMDB)))
         same(faults(packed(), own = setOf(PackageCheck.TMDB)), "it lacks assets/tmdb_key")
     },
+    // Every image has these four files, so none of them may be another one than the recorded.
+    "sign-in helper" to {
+        val made = GmsFiles.NAMES.associateWith { it.encodeToByteArray() }
+        val table = made.map { (name, bytes) -> "${GmsFiles.sha256(bytes)}  $name\n" }
+        val want = GmsFiles.digests(table.joinToString(""))
+        same(GmsFiles.NAMES, "liblumen_gmsprops-arm.so", "lumen_gmsprops-arm", "liblumen_gmsprops-arm64.so", "lumen_gmsprops-arm64")
+        same(GmsFiles.faults(want, made))
+        for (name in GmsFiles.NAMES) {
+            same(GmsFiles.faults(want, made - name), "$name is missing")
+            same(GmsFiles.faults(want, made + (name to byteArrayOf(1))), "$name has the SHA-256 ${GmsFiles.sha256(byteArrayOf(1))}, recorded is ${want[name]}")
+        }
+        same(GmsFiles.faults(want, made + ("lumen_gmsprops-x86" to byteArrayOf(1))), "lumen_gmsprops-x86 is not asked for")
+        refused("the digests are about ${GmsFiles.NAMES.drop(1)} and not about ${GmsFiles.NAMES}") { GmsFiles.digests(table.drop(1).joinToString("")) }
+        refused("the digests are about ${GmsFiles.NAMES + GmsFiles.NAMES.last()} and not about ${GmsFiles.NAMES}") { GmsFiles.digests((table + table.last()).joinToString("")) }
+        refused("no row of a digest: 12  lumen_gmsprops-arm") { GmsFiles.digests("12  lumen_gmsprops-arm\n") }
+        same(GmsFiles.exports("00001 T __system_property_read\n00002 W __system_property_get\n00003 B table\n         U dlsym\n"), "__system_property_get", "__system_property_read")
+        val source = File("/x/src")
+        check(GmsFiles.call(source, "t", true, File("/o")).run { "-shared" in this && "-pie" !in this && takeLast(2) == listOf("/x/src/gmsprops_conf.c", "/x/src/gmsprops_hook.c") })
+        check(GmsFiles.call(source, "t", false, File("/o")).run { "-pie" in this && "-shared" !in this && last() == "/x/src/gmsprops_init.c" })
+    },
     // Android loads a library out of the package. So it lies there as it is, at the start of a page, for each processor and with its own headers.
     "libraries" to {
         val names = listOf("arm64-v8a/libx.so", "armeabi-v7a/libx.so")
