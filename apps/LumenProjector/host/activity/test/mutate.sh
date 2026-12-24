@@ -1910,10 +1910,16 @@ mut mc_lit_no_renew "$PA/X50ModuleCaps.java" "                r.put(\"user_off\"
                     renew.accept(client);" "                r.put(\"user_off\", userOff.getAsBoolean());
                 if (f != null) {
                     frameKeys(r, f);"
-mut fh_frame_twice "$PD/frames/FrameHub.java" "        if (f.seq <= (after >= 0 ? after : c.seen.get())) return false;" "        if (after >= 0 && f.seq <= after) return false;"
-mut fh_after_ignored "$PD/frames/FrameHub.java" "(after >= 0 ? after : c.seen.get())" "c.seen.get()"
+mut fh_frame_twice "$PD/frames/FrameHub.java" "        if (f.seq <= (after >= 0 ? after : seen.get())) return false;" "        if (after >= 0 && f.seq <= after) return false;"
+mut fh_after_ignored "$PD/frames/FrameHub.java" "(after >= 0 ? after : seen.get())" "seen.get()"
+mut fh_feed_only_in_the_latest_frame "$PD/frames/FrameHub.java" "            if (ff != null) latestFeed = f;" "            latestFeed = ff != null ? f : null;"
+mut fh_feed_one_seen_for_both "$PD/frames/FrameHub.java" "if (c != null && take(ofFeed ? c.seenFeed : c.seen, f, after, wanted)) return f;" "if (c != null && take(c.seen, f, after, wanted)) return f;"
+mut fh_feed_kept_for_later "$PD/frames/FrameHub.java" "        if (feed == FEED_NONE) latestFeed = null;" "        if (false) latestFeed = null;"
+mut fh_feed_late_is_refused "$PD/frames/FrameHub.java" "return latestFeed != null && !feedFailed ? \"\" : capture.refused();" "return capture.refused();"
+mut fh_feed_failure_unseen "$PD/frames/FrameHub.java" "        if (fd != FEED_NONE) feedFailed = shot == null || shot.feed == null;" ""
+mut fh_feed_number_of_any_frame "$PA/X50ModuleCaps.java" "after(args) >= 0 ? after(args) : hub.feedSeen(client)" "hub.latest() == null ? 0L : hub.latest().seq"
 mut fh_after_arg_lost "$PA/X50ModuleCaps.java" "        Object v = args == null ? null : args.get(\"after\");" "        Object v = null;"
-mut fh_seen_not_kept "$PD/frames/FrameHub.java" "        c.seen.accumulateAndGet(f.seq, Math::max);" ""
+mut fh_seen_not_kept "$PD/frames/FrameHub.java" "        seen.accumulateAndGet(f.seq, Math::max);" ""
 mut fh_lit_level_ignored "$PD/frames/FrameHub.java" "f -> f.lit != FrameStats.NO_LIT && f.litAsk == ask" "f -> f.lit != FrameStats.NO_LIT"
 mut fh_close_with_clients_left "$PD/frames/FrameHub.java" "            if (clients.isEmpty()) {
                 running = false;" "            if (true) {

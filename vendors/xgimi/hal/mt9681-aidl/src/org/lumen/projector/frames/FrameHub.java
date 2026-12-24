@@ -24,7 +24,9 @@ import org.lumen.core.FrameFeed;
  * <p>The analysis feed (Core API level 9, {@code frames.feed}: the picture HUD and the overlay modules) rides on the same
  * capture: a frame carries a {@link FrameFeed} at most every {@link #FEED_MS}, reduced once for every feed client; while
  * only feed clients hold a lease the loop captures at that pace instead of {@link #PACE_MS}, so the feed never opens a
- * capture of its own and never makes the capture faster.
+ * capture of its own and never makes the capture faster. The latest frame with a feed is kept beside the latest frame:
+ * while a light module runs, five of six frames carry none, and a client that looks four times a second must not have to
+ * hit the sixth one (its numbers were gone for seconds).
  *
  * <p>Before: each module's call captured under one monitor of the module capabilities (captureOneSync plus a full stats
  * pass per call, two passes for the lit and the stats), ClipGuard polled every 16 ms, and a DBLE switch waited behind a
@@ -135,7 +137,8 @@ public final class FrameHub {
 
     private static final class Client {
         volatile long at;
-        final AtomicLong seen = new AtomicLong();
+        /** The last frame this client got, and the last feed frame: a client of both misses neither. */
+        final AtomicLong seen = new AtomicLong(), seenFeed = new AtomicLong();
         volatile boolean stats, lit, feed, planes;
     }
 
@@ -145,7 +148,9 @@ public final class FrameHub {
     private final long waitMs;
     private final Object lock = new Object();
     private final Map<Object, Client> clients = new ConcurrentHashMap<>();
-    private volatile Frame latest;
+    private volatile Frame latest, latestFeed;
+    /** The last capture that was to bring a feed brought none (protected video, no video, no session). */
+    private volatile boolean feedFailed;
     private volatile int bar = -1, sub, black = -1, noiseMax, allow, feed = FEED_NONE;
     /** Whether a stats or lit client holds a lease (the capture runs at {@link #PACE_MS}, else at {@link #FEED_MS}). */
     private volatile boolean fast;
@@ -180,6 +185,12 @@ public final class FrameHub {
     /** The latest frame, null before the first one. */
     public Frame latest() { return latest; }
 
+    /** The number of the last feed frame that {@code client} got, 0 before its first one. */
+    public long feedSeen(Object client) {
+        Client c = clients.get(client);
+        return c == null ? 0 : c.seenFeed.get();
+    }
+
     /**
      * A frame with stats for {@code client} (bar luma and subtitle band of FrameStats): the first frame newer than
      * {@code after} (the module's own last number; negative: the last frame this client got) that carries stats; null
@@ -193,7 +204,7 @@ public final class FrameHub {
             bar = Math.max(0, barLuma);
             sub = subtitle;
         }
-        return await(client, after, f -> f.stats != null);
+        return await(client, after, false, f -> f.stats != null, waitMs);
     }
 
     /** A frame with the lit count at this level for {@code client}: as {@link #stats}. */
@@ -207,13 +218,13 @@ public final class FrameHub {
             noiseMax = noise;
             allow = allowance;
         }
-        return await(client, after, f -> f.lit != FrameStats.NO_LIT && f.litAsk == ask);
+        return await(client, after, false, f -> f.lit != FrameStats.NO_LIT && f.litAsk == ask, waitMs);
     }
 
     /**
      * A frame with the analysis feed for {@code client} ({@code planes}: with the luma and chroma thumbnails): the first
      * feed frame newer than {@code after} (negative: the last one this client got), waited for at most {@code waitMs}
-     * (capped at {@link #FEED_WAIT_MAX_MS}); null when none came (no capture, protected video: {@link #refused}).
+     * (capped at {@link #FEED_WAIT_MAX_MS}); null when none came (no newer one yet, or none at all: {@link #refused}).
      */
     public Frame feed(Object client, boolean planes, long after, long waitMs) throws InterruptedException {
         synchronized (lock) {
@@ -222,12 +233,15 @@ public final class FrameHub {
             c.planes = planes;
             asks();
         }
-        return await(client, after, f -> f.feed != null && (!planes || f.feed.luma != null),
+        return await(client, after, true, f -> !planes || f.feed.luma != null,
                 Math.max(0, Math.min(waitMs, FEED_WAIT_MAX_MS)));
     }
 
-    /** Why the capture gives no frame now ("secure", "no_video"; Capture.refused). */
-    public String refused() { return capture.refused(); }
+    /**
+     * Why the capture gives no feed frame now ("secure", "no_video"; Capture.refused), "" while it gives them and the
+     * next one is only not due yet.
+     */
+    public String refused() { return latestFeed != null && !feedFailed ? "" : capture.refused(); }
 
     /** The feed's capture point and whether the UI is in its frames (Capture.feedPoint, feedOsd). */
     public int feedPoint() { return capture.feedPoint(); }
@@ -250,24 +264,21 @@ public final class FrameHub {
     }
 
     /**
-     * The first frame newer than {@code after} (or the client's last) that {@code wanted} accepts: read without a lock
-     * when it is already there, else waited for at most the hub's wait.
+     * The first frame newer than {@code after} (or the client's last) that {@code wanted} accepts, {@code ofFeed}: among
+     * those that carry the feed. Read without a lock when it is already there, else waited for at most {@code wait}.
      */
-    private Frame await(Object client, long after, Predicate<Frame> wanted) throws InterruptedException {
-        return await(client, after, wanted, waitMs);
-    }
-
-    private Frame await(Object client, long after, Predicate<Frame> wanted, long wait) throws InterruptedException {
+    private Frame await(Object client, long after, boolean ofFeed, Predicate<Frame> wanted, long wait)
+            throws InterruptedException {
         Client c = clients.get(client);
-        Frame f = latest;
-        if (c != null && take(c, f, after, wanted)) return f;           // lock-free: a newer frame is already there
+        Frame f = ofFeed ? latestFeed : latest;
+        if (c != null && take(ofFeed ? c.seenFeed : c.seen, f, after, wanted)) return f;   // lock-free: already there
         long deadline = clock.getAsLong() + wait;
         synchronized (lock) {
             while (true) {
                 c = clients.get(client);
-                f = latest;
+                f = ofFeed ? latestFeed : latest;
                 if (c == null) return null;                                // closed meanwhile
-                if (take(c, f, after, wanted)) return f;
+                if (take(ofFeed ? c.seenFeed : c.seen, f, after, wanted)) return f;
                 long left = deadline - clock.getAsLong();
                 if (left <= 0) return null;
                 lock.wait(left);
@@ -275,11 +286,11 @@ public final class FrameHub {
         }
     }
 
-    /** {@code f} is one {@code wanted} newer than {@code after} or, without one, than the client's last frame. */
-    private static boolean take(Client c, Frame f, long after, Predicate<Frame> wanted) {
+    /** {@code f} is one {@code wanted} newer than {@code after} or, without one, than the client's last ({@code seen}). */
+    private static boolean take(AtomicLong seen, Frame f, long after, Predicate<Frame> wanted) {
         if (f == null || !wanted.test(f)) return false;
-        if (f.seq <= (after >= 0 ? after : c.seen.get())) return false;
-        c.seen.accumulateAndGet(f.seq, Math::max);
+        if (f.seq <= (after >= 0 ? after : seen.get())) return false;
+        seen.accumulateAndGet(f.seq, Math::max);
         return true;
     }
 
@@ -308,6 +319,7 @@ public final class FrameHub {
         fast = clients.values().stream().anyMatch(c -> c.stats || c.lit);
         feed = clients.values().stream().anyMatch(c -> c.feed && c.planes) ? FEED_PLANES
                 : clients.values().stream().anyMatch(c -> c.feed) ? FEED_NUMBERS : FEED_NONE;
+        if (feed == FEED_NONE) latestFeed = null;               // the next feed client starts with a frame of its own time
     }
 
     /** The loop's pace now: {@link #PACE_MS} with a stats or lit client, else the feed's {@link #FEED_MS}. */
@@ -354,6 +366,7 @@ public final class FrameHub {
                 ok = false;
             }
             if (!ok) {
+                feedFailed = true;
                 retryAt = t0 + RETRY_MS;
                 return true;
             }
@@ -368,6 +381,7 @@ public final class FrameHub {
         } catch (Exception e) {
             shot = null;
         }
+        if (fd != FEED_NONE) feedFailed = shot == null || shot.feed == null;
         if (shot == null) return true;
         long t1 = clock.getAsLong();
         FrameFeed ff = fd != FEED_NONE ? shot.feed : null;
@@ -376,6 +390,7 @@ public final class FrameHub {
                 k >= 0 ? shot.lit : FrameStats.NO_LIT, litAsk(k, n, a), ff);
         synchronized (lock) {
             latest = f;
+            if (ff != null) latestFeed = f;
             lock.notifyAll();
         }
         return true;

@@ -154,8 +154,8 @@ final class X50ModuleCaps {
 
     /**
      * frames.feed: {@code want} (String[]: "stats", "luma", "chroma"; the stats always come), {@code after},
-     * {@code wait_ms} (default 300, at most 600). Every answer: seq (the last feed frame when none came), feed_ms,
-     * transfer; none came: refused = "secure" | "no_video".
+     * {@code wait_ms} (default 300, at most 600). Every answer: seq (the module's own last when none came), feed_ms,
+     * transfer; the capture gives none: refused = "secure" | "no_video" (absent: the next one is only not there yet).
      */
     private Map<String, Object> feed(Map<String, Object> args, Object client) throws InterruptedException {
         Object w = args == null ? null : args.get("want");
@@ -168,9 +168,9 @@ final class X50ModuleCaps {
         r.put("point", hub.feedPoint());                     // the capture point of these frames (VSS 8: before the OSD)
         r.put("osd", hub.feedOsd());                         // true: Lumen's own UI is blended into them
         if (f == null) {
-            FrameHub.Frame last = hub.latest();
-            r.put("seq", last == null ? 0L : last.seq);
-            r.put("refused", hub.refused());
+            r.put("seq", after(args) >= 0 ? after(args) : hub.feedSeen(client));
+            String why = hub.refused();
+            if (!why.isEmpty()) r.put("refused", why);
             return r;
         }
         org.lumen.core.FrameFeed d = f.feed;

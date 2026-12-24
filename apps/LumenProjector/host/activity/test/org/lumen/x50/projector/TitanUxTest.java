@@ -971,6 +971,9 @@ public final class TitanUxTest {
         log.clear();
         now[0] = 250;
         c.frames("feed", java.util.Map.of("want", new String[] {"luma", "chroma"}, "after", 1L, "wait_ms", 0), "scope");
+        java.util.Map<String, Object> bare = c.frames("feed", java.util.Map.of("want", new String[] {"luma"}, "wait_ms", 0), "scope");
+        ok("feed: a frame without the thumbnails is no frame for whoever asked for them, and not counted as one",
+                !bare.containsKey("hist") && Long.valueOf(0).equals(bare.get("seq")));
         hub.step();
         java.util.Map<String, Object> p = c.frames("feed", java.util.Map.of("want", new String[] {"luma", "chroma"}, "after", 1L, "wait_ms", 0), "scope");
         byte[] luma = (byte[]) p.get("luma");
@@ -989,6 +992,7 @@ public final class TitanUxTest {
         hub.step();
         ok("feed: on the stats client's frames the feed comes at most every 250 ms",
                 log.equals(java.util.List.of("capture 24 feed 0", "capture 24 feed 0", "capture 24 feed 2")));
+        feedBesideALightModule();
         c.frames("close", null, "dl");
         c.frames("close", null, "scope");
         ok("feed: the stats client gone, the feed's pace again", hub.pace() == FrameHub.FEED_MS);
@@ -1000,8 +1004,85 @@ public final class TitanUxTest {
         java.util.Map<String, Object> s = c.frames("feed", java.util.Map.of("wait_ms", 0), "hud");
         ok("feed: protected video: no frame, why, the last number stays",
                 "secure".equals(s.get("refused")) && Long.valueOf(5).equals(s.get("seq")) && !s.containsKey("hist"));
+        secure[0] = false;
+        now[0] = 1050;
+        hub.step();
+        ok("feed: the picture is back: its next frame", Long.valueOf(6).equals(c.frames("feed", java.util.Map.of("wait_ms", 0), "hud").get("seq")));
+        java.util.Map<String, Object> early = c.frames("feed", java.util.Map.of("wait_ms", 0), "hud");
+        ok("feed: the next frame is only not due yet: the last number and no refusal (a card must not say no video)",
+                Long.valueOf(6).equals(early.get("seq")) && !early.containsKey("hist") && !early.containsKey("refused"));
+        c.frames("stats", null, "hud");
+        now[0] = 1300;
+        hub.step();
+        ok("feed: a module that takes the stats and the feed gets the same frame from both",
+                c.frames("stats", null, "hud").containsKey("mean")
+                        && c.frames("feed", java.util.Map.of("wait_ms", 0), "hud").containsKey("hist"));
+        now[0] = 1340;
+        hub.step();
+        ok("feed: a frame without the feed is none of its numbers",
+                hub.latest().seq == 8 && Long.valueOf(7).equals(c.frames("feed", java.util.Map.of("wait_ms", 0), "hud").get("seq")));
         c.frames("close", null, "hud");
         ok("feed: the last client gone, the capture ends", !hub.step() && hub.clients() == 0);
+        java.util.Map<String, Object> later = c.frames("feed", java.util.Map.of("wait_ms", 0), "new");
+        ok("feed: whoever comes later does not get the picture of long ago", !later.containsKey("hist") && later.containsKey("refused"));
+    }
+
+    /**
+     * A user's report (Picture HUD, beta26): the average picture level shows for two or three seconds and then goes. A light
+     * module (Dynamic laser, Turn off light on black frames, ClipGuard) takes a frame every 40 ms, only one in six
+     * carries the feed, and a client that looks every 250 ms found that one only while the two clocks happened to
+     * agree. Two minutes of both: whoever looks at least four times a second never misses the feed for a second.
+     */
+    static void feedBesideALightModule() throws Exception {
+        for (int captureMs : new int[] {8, 15, 38, 50}) {
+            long[] now = {0};
+            java.nio.ByteBuffer px = java.nio.ByteBuffer.allocate(16 * 9 * 4);
+            FrameHub hub = new FrameHub(new FrameHub.Capture() {
+                @Override public boolean open() { return true; }
+
+                @Override public FrameHub.Shot next(int bar, int sub, int black, int noise, int allow) {
+                    return next(bar, sub, black, noise, allow, FrameHub.FEED_NONE);
+                }
+
+                @Override public FrameHub.Shot next(int bar, int sub, int black, int noise, int allow, int feed) {
+                    now[0] += captureMs + (feed == FrameHub.FEED_NONE ? 0 : captureMs);
+                    return new FrameHub.Shot(org.lumen.aipq.FrameStats.flat(100, 10), 0, feed == FrameHub.FEED_NONE ? null
+                            : org.lumen.core.FrameFeed.reduce(0, px, 16, 9, 16 * 4, false));
+                }
+
+                @Override public void close() {}
+
+                @Override public int width() { return 16; }
+
+                @Override public int height() { return 9; }
+            }, () -> now[0], new FrameHub.Runner() {
+                @Override public void start(Runnable loop) {}
+
+                @Override public void sleep(long ms) {}
+            }, 0L);
+            long look = 0, seq = -1, got = 0, longest = 0;
+            hub.stats("dynamic laser", 24, 120, -1);
+            while (now[0] < 120_000) {
+                long t0 = now[0];
+                hub.stats("dynamic laser", 24, 120, -1);
+                hub.step();
+                long end = Math.max(now[0], t0 + hub.pace());        // the loop sleeps the rest of its pace
+                while (look <= end) {
+                    if (look >= now[0]) now[0] = look;
+                    FrameHub.Frame f = hub.feed("hud", false, seq, 0);
+                    if (f != null) {
+                        seq = f.seq;
+                        longest = Math.max(longest, look - got);
+                        got = look;
+                    }
+                    look += 252;                                     // a 250 ms timer and its own work
+                }
+                now[0] = end;
+            }
+            longest = Math.max(longest, look - got);
+            ok("feed beside a light module (capture " + captureMs + " ms): the numbers keep coming, longest gap " + longest + " ms",
+                    longest < 1000);
+        }
     }
 
     static void moduleCaps() throws Exception {
