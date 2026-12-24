@@ -66,7 +66,7 @@ MUTANTS = [
     ("side panel: its fade out not marked", QP, "        popupLeaving = true;\n", "", "titan_3d"),
     # TITAN Noir Max user (beta19): BACK after a remote key's page went to the card first (stock: closes at once)
     ("key back: BACK on the key's page goes up a level", QP,
-     "        if (keyEntry.backCloses(stack.size())) return false;     // a remote key's page: BACK closes, as stock\n", "",
+     "        if (keyEntry.backCloses(stack.size(), inList)) return false;     // a remote key's page: BACK closes, as stock\n", "",
      "titan_keyback"),
     ("key back: the key's page never named", MC, "        if (opens != before && ours() && !panel.isBar()) panel.keyOpened();",
      "        if (false) panel.keyOpened();", "titan_keyback"),

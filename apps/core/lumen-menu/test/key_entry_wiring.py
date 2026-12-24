@@ -43,7 +43,10 @@ has(M + "QpdPanel.java", "the window keeps the key's page", [
     "        Page top = stack.pop();\n        keyEntry.popped(stack.size());\n",
     "        while (stack.size() > 1) PageAccess.hidden(stack.pop());\n        keyEntry.popped(stack.size());\n",
     "        if (side != null && host.onSideBack()) return true;\n"
-    "        if (keyEntry.backCloses(stack.size())) return false;     // a remote key's page: BACK closes, as stock\n"])
+    "        boolean inList = isAllMode() && root != null && all.inList(root.findFocus());\n"
+    "        if (keyEntry.backCloses(stack.size(), inList)) return false;     // a remote key's page: BACK closes, as stock\n",
+    "        while (stack.size() > 1) PageAccess.hidden(stack.pop());\n        keyEntry.popped(stack.size());                           // on the card",
+    "        keyEntry.entered();                                      // BACK leads from this list to the rail again\n"])
 has(M + "MenuController.java", "the key's mark comes off, the key's page is named after the open", [
     "        if (MenuRequest.byKey(section)) { showByKey(MenuRequest.unkey(section)); return; }\n",
     "    private void showByKey(String place) {\n        int before = opens;\n        show(place);\n        keyOpened(before);\n    }\n",

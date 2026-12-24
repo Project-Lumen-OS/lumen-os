@@ -49,6 +49,22 @@ public final class KeyEntryTest {
         e.opened(0);
         check(!e.backCloses(0) && !e.backCloses(1), "depth 0 (no window) is no entry");
 
+        // All settings opened by the settings button on Picture (depth 2, the focus in the list): one BACK closes, from the
+        // list and, after LEFT, from the rail
+        e.opened(2);
+        check(e.backCloses(2, true) && e.backCloses(2, false), "All settings by a key: BACK closes from its list and from the rail");
+        // the user goes from the rail into a list (another category or the same one): BACK leads to the rail, then closes
+        e.entered();
+        check(!e.backCloses(2, true), "a list the user went into from the rail: BACK goes up to the rail");
+        check(e.backCloses(2, false), "the next BACK, on the rail, closes the menu");
+        check(!e.backCloses(3, true) && !e.backCloses(3, false), "a page opened from that list: BACK goes back to the list");
+        e.opened(2);
+        check(e.backCloses(2, true), "the next press of a key opens its page anew: BACK closes");
+        e.entered();
+        e.popped(1);
+        check(!e.backCloses(2, true) && !e.backCloses(2, false), "LEFT from the rail to the card: the rule is gone everywhere");
+        e.clear();
+
         // MenuRequest.KEY: the place a remote key opened, carried through every family's receiver to the menu
         check(MenuRequest.key(null) == null, "a key that opens the card stays the card (null)");
         check(MenuRequest.key("picture").equals(MenuRequest.KEY + "picture"), "key(place) marks the place");
