@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0
 # Host test of the MT9681 picture binding of the Lumen kernel hub (vendors/xgimi/kernel/lumen_port: bind_mt9681.c and
 # bind_mt9681_pq.c built with LP_HOST next to the hub's registry and chain, platform/kernel/lumen_port, against
-# stand-ins of the stock display drivers: test/host_mt9681.c), suite lumen_port_bind of tools/arch/suites.sh. CC
+# stand-ins of the stock display drivers: test/host_mt9681.c), suite lumen_port_bind of tools/suites.tsv. CC
 # (default cc); LP_BIND (default the tree's bind_mt9681.c: the mutation check hands in an edited copy).
 #   sh vendors/xgimi/kernel/lumen_port/test/run.sh
 set -eu

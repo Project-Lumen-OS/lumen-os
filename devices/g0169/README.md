@@ -9,18 +9,17 @@ Live), trial only. Nothing has been written to any RS30 unit and no image has ru
 userspace (armeabi-v7a only), dynamic partitions. First stock read: a Lumen Installer report of a unit on stock v1.1.66
 (a user report, built 2026-10-21 03:26:58 CST, kernel 5.15.192, security patch 2026-06-05). Not a revision of the RS30 Ultra
 Max Flagship G0155 (athena35ultramax, XR08C): another model of the same build line. The image says
-`ro.lumen.device=g0169`, `ro.lumen.model=G0169`; its own keys live in `~/.lumen-keys/g0169` (Mac only).
+`ro.lumen.device=g0169`, `ro.lumen.model=G0169`; its own keys live in `{keys}/g0169`.
 
 ## Stock: one build for the Flagship models
 The athenathirtyfiveultramax project on the XGIMI CDN builds XR05C (G0171), XR06C (G0157, G0169) and XR08C (G0155) as
 one object per version (the model chosen at boot):
 - v1.1.66, folder `MTK9681_DOHKO_1.1.66_20261021-022104`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2360939264 B (ETag
   13f9c2c74b626ce4dbc090eb8db6bdc4, the XR05C and XR08C object), `XR06C_FULL_V1.1.66.zip` = `XR08C_FULL_V1.1.66.zip`
-  (one ETag 8b2f54859b897c283aaf8ddb7f50931a, md5 checked after download), unpacked on build-host
-  `~/devices/g0169_mt9681/fw1166/u`;
+  (one ETag 8b2f54859b897c283aaf8ddb7f50931a, md5 checked after download);
 - v1.1.78, folder `MTK9681_DOHKO_1.1.78_20261104-153435`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2360873728 B (ETag
   9c641376ef8aea51c918299ed90d77b2, the XR05C and XR08C object), the next build of the v1.1.66 branch (the G0171's
-  `research/stock_v1178.tsv`, unpacked on build-host `~/devices/g0171_fw/v1178/new`): the files of the G0169 folder,
+  `research/stock_v1178.tsv`, unpacked): the files of the G0169 folder,
   its model props, the settings app, the gmpf table and the blobs set are the v1.1.66 ones;
 - v1.2.11, folder `MTK9681_DOHKO_1.2.11_20261116-155115`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2441351936 B (ETag
   63b9ece7e05776f63d1f5e813581780e, the XR05C object of the G0171 entry). The recipe takes the stock kernel from its
@@ -28,7 +27,7 @@ one object per version (the model chosen at boot):
 
 ## What it shares with the G0155 and the G0171
 The G0155's data with its own identity, through the Flagship line file `vendors/xgimi/lines/rs30-flagship` (on the RS30
-family): the same arm32 LineageOS base (`devices/g0155/image/BASE.md`), the same recipe (`devices/g0155/image/steps.tsv`,
+family): the same arm32 LineageOS base (`devices/g0155/image/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as `model.toml` vars), the same X50 family apps. Read from v1.1.66:
 - settings tree `settings_tree_product_athena35ultrafs` = the `athena35ultramax` file (the line README);
 - gmpf code table = `devices/g0155/research/aidl_codes.tsv` (0 rows differ), interface hash of the build GmpfHash.RS30;

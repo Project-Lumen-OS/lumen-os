@@ -4,7 +4,7 @@
 # module; the Z9X, every RS 20 and the three HB): the token table (plain Java: ColorSpaceTokens) against the vendor's
 # numbering and the menu's gamut tokens, and the wiring (the control writes through the family's refusal rules and reads
 # the page's own calls, the family hands it to Core, no toast). In the repository it reads both families' Family.java and
-# the core's ProPicture, in an assembled app (tools/devices/test_build.sh) the app's own.
+# the core's ProPicture, in an assembled app the app's own.
 #   sh vendors/xgimi/hal/gmpf/test/colorfamily/run.sh
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)

@@ -65,7 +65,7 @@ public final class Family {
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
-     * stock services.jar, build-host ~/sleeprule-1206/pms): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
+     * stock services.jar): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
      * strMaxCount = SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :684, strSuspendCnt = 1 :685, ++ in
      * xgimiPrepareSleep :5193, getShutdownMode :5206 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by
      * goToSleep(100) :4995; the same getShutdownMode in TITAN H0062 v1.2.99, RS30 G0155 v1.1.42, G0169 v1.1.66, G0170

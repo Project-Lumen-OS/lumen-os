@@ -34,7 +34,7 @@ for D in "$@"; do
     *) echo "wire: unknown codename $D" >&2; exit 2 ;;
   esac
   T=$W/$D
-  python3 -B "$TREE/tools/devices/assemble_app.py" --root "$TREE" --device "$D" --app "$APP" --out "$T/tree" --quiet
+  sh "$TREE/tools/apps/app" --root "$TREE" tree "$D" "$APP" "$T/tree"
   H=$T/tree/src/org/lumen/projector/hal
   mkdir -p "$T/stub/org/lumen/projector/hal"
   find "$H" -name '*.java' ! -name AidlFeatures.java > "$T/srcs"

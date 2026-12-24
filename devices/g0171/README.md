@@ -9,21 +9,21 @@ only. Nothing has been written to any RS30 unit and no image has run on a G0171 
 (armeabi-v7a only), VNDK 34, slot `_b`, dynamic partitions. First stock read: a Lumen Installer report of a unit on
 stock v1.2.11 (a user report, built 2026-11-16 16:14:58 CST, branch MT9681_YND3.5_4K120HZ_MP_Release_20260903, remote
 B872C, `apps/installer/test/fixtures/stock/G0171`). The image says `ro.lumen.device=g0171`,
-`ro.lumen.model=G0171`; its own keys live in `~/.lumen-keys/g0171` (Mac only).
+`ro.lumen.model=G0171`; its own keys live in `{keys}/g0171`.
 
 ## Stock: the official v1.2.11 FULL OTA
 `firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/` on the XGIMI CDN (found by a
 1-byte probe scan, 23.7 min before the build): `XGIMI_HORSEPOPULAR_XR05C.bin` 2441351936 B (md5 = ETag
 63b9ece7e05776f63d1f5e813581780e) and `XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip` 1818586010 B (md5 = ETag
 bc51d09645ec211e590552d9934c896d). XR06C (G0157, G0169) and XR08C (G0155) in that folder are the same objects: one
-build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. Unpacked on
-build-host `~/devices/g0171_fw/v1211` (img/, fs/, codes/); the recipe takes the stock kernel (Linux
+build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. The
+recipe takes the stock kernel (Linux
 5.15.192-android14-11, arm64 kernel under the 32-bit userspace) from its boot.img (`build.conf` var.DUMP, var.KBOOT). Facts: `research/stock_v1211.tsv`, held against the data by
 `tools/devices/test/stock_facts_gmpf.py`.
 
 ## What it shares with the G0155
 The G0155's data with its own identity, through the Flagship line file `vendors/xgimi/lines/rs30-flagship` (on the RS30
-family): the same arm32 LineageOS base (`devices/g0155/image/BASE.md`), the same recipe (`devices/g0155/image/steps.tsv`,
+family): the same arm32 LineageOS base (`devices/g0155/image/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as `build.conf` vars), the same X50 family apps. Read from v1.2.11:
 - settings tree `settings_tree_product_athena35profs` = `athena35ultramax` node for node (383 nodes, same order);
 - gmpf interface hash 3a8aa5e6 = GmpfHash.RS30, the code table row for row the G0155 v1.1.42 one
@@ -40,8 +40,7 @@ wall colour conf (model line), the keys and the catalog row.
 ## Stock v1.1.66 (a test unit)
 The maintainer's G0171 runs stock v1.1.66 (built 2026-10-21 03:26:58 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020,
 slot `_a`), the official build of folder `MTK9681_DOHKO_1.1.66_20261021-022104` (XR05C.bin 2360939264 B, ETag
-13f9c2c74b626ce4dbc090eb8db6bdc4, one object with XR06C and XR08C; FULL zip unpacked on build-host
-`~/devices/g0169_mt9681/fw1166/u`). Lumen OS Live runs on the unit's own stock vendor and kernel, so v1.1.66 was held
+13f9c2c74b626ce4dbc090eb8db6bdc4, one object with XR06C and XR08C). Lumen OS Live runs on the unit's own stock vendor and kernel, so v1.1.66 was held
 against v1.2.11 input by input (`research/stock_v1166.tsv`, read on the unit over adb and from the OTA): the gmpf
 interface hash and its 1228 codes, the gmpf libraries, the blobs set, the vendor sepolicy and VINTF, the kernel config
 (one kernel build), the model files, the hardware ini files and the settings tree are the same. The differences are vendor
@@ -54,8 +53,8 @@ Units on v1.1.66 got v1.1.78 from XGIMI's updater (a Lumen Installer stock dump,
 2026-11-04 15:58:11 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020, slot `_a`, bootloader 01.01.261104). The
 official build sits in folder `MTK9681_DOHKO_1.1.78_20261104-153435` (23.6 min before the build; XR05C.bin 2360873728 B,
 ETag 9c641376ef8aea51c918299ed90d77b2, one object with XR06C and XR08C; FULL zip 1734301468 B, md5 = ETag
-98d4ccac75f1d277aadab7e3997b1865, its post-timestamp is the unit's `ro.build.date.utc`), unpacked on build-host
-`~/devices/g0171_fw/v1178/new`. Against v1.1.66 every input of the trial image is the same again
+98d4ccac75f1d277aadab7e3997b1865, its post-timestamp is the unit's `ro.build.date.utc`).
+Against v1.1.66 every input of the trial image is the same again
 (`research/stock_v1178.tsv`): gmpf hash and its 1228 codes, gmpf libraries and service, blobs set, vendor init, policy and
 VINTF, the kernel build, the model files, xgimipq.db and the settings app (the v1.1.66 APK). What changed are vendor
 internals: libxgimi.so (a projection mode refresh before the light comes on at boot, the support of a second LED driver

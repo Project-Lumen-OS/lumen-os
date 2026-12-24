@@ -1,7 +1,7 @@
 # aidl_codes_vss_v1.tsv: every transaction of MediaTek's frame capture service vendor.mediatek.tv.mtkvsscapture.IMtkVssCapture
 # (stable AIDL V1, instance /default, init service tv-mtkvsscapture-hal-1-0), from its stock Java client
-# /vendor/framework/com.mediatek.VSSCapture.jar (IMtkVssCapture$Stub TRANSACTION_* constants and $Stub$Proxy; jadx on
-# builder-llm). Interface hash 54aac0d19bbd5023d286347396c1febb6b404864 in vendor/lib/vendor.mediatek.tv.mtkvsscapture-V1-ndk.so
+# /vendor/framework/com.mediatek.VSSCapture.jar (IMtkVssCapture$Stub TRANSACTION_* constants and $Stub$Proxy).
+# Interface hash 54aac0d19bbd5023d286347396c1febb6b404864 in vendor/lib/vendor.mediatek.tv.mtkvsscapture-V1-ndk.so
 # of every MT9681 stock checked (X50 and TITAN v1.3.38, RS30 v1.2.27, G0169 / G0170 v1.1.66, G0171 v1.2.11, MIRA v1.3.1)
 # and in the Z9X stock vendor.mediatek.tv.mtkvsscapture-V1-service. Not gmpf: one table for every firmware with that
 # hash; the app guards the interface by that hash (GmpfIface.MTK_VSS) and check_aidl_hal.py reads it with --codes-iface.

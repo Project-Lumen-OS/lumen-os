@@ -29,9 +29,6 @@ ota	need	otadev	otach
 # The retired APK is banned; the shared update client must be present.
 ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
 ota	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
-# the Google sign-in helper of every image (tools/build/gmsprops.py): each file of this userspace's layout is there,
-# from the inputs, with the owner of the Android build (the recipe's gmsprops.py check proves bytes, modes and labels)
-*	add-gmsprops
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
 *	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.product.product.model={name}	ro.lumen.version={v}
 ota	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.dsu_install=1	ro.lumen.ota.gate=1	ro.lumen.ota.device={otadev}	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{otach}.json	ro.lumen.ota.last_copy=xgimiconfig

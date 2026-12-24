@@ -9,7 +9,7 @@ import org.lumen.hal.GmpfModel;
  * behind the eye-follow mask is the vendor service hd_server2 (init.xgimi.gmpf.rc: class main, disabled, started by
  * the vendor; persist.vendor.xgimi.hd_server=2). Stock v1.2.64 and the t5 / t6 trials start it 9 to 11 s after
  * xgimi_middle (ro.boottime.hd_server2); init restarts it every 5 s while it exits early in the boot. In the t7 trial
- * it never started, and the old rule still said ARMED (gsi-stock analysis B1).
+ * it never started, and the old rule still said ARMED (stock analysis B1).
  *
  * <p>What an app can read without root: init.svc.hd_server2 (running / restarting / stopped), its pid
  * init.svc_debug_pid.hd_server2 and the time of its first start ro.boottime.hd_server2 (the X50 runs permissive, as

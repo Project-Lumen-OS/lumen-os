@@ -72,7 +72,7 @@ public final class Gmpf2Client extends Gmpf2Base<Integer> {
     public int setOpticalZoomLimitStep(int step) throws RemoteException { return writeZoomLimitStep(step); }
 
     // ------------------------------------------------------------------ v6.2 game module, Lumen game menu (2026-11-11)
-    // The stock Z9X game menu (vendor xhplayer, gsi-stock analysis) sends these with exactly the
+    // The stock Z9X game menu (vendor xhplayer, stock analysis) sends these with exactly the
     // arguments allowed by Gmpf2Base. Caller: panel.GameMenu through Z9xGameIo (apps/core/lumen-menu/test/gamemenu
     // counts it), and only while game mode runs on that HDMI input. Every write there is read back with the getter here.
 

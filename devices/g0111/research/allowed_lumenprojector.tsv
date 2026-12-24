@@ -3,8 +3,8 @@
 # every Call of Gmpf.java is a row and every row a Call) and mirrored in devices/g0111/image/hal_apps.json MENU_APP.
 # Codes: found BY METHOD NAME in devices/g0111/research/aidl_codes.tsv (X50 hash 715affd0...), never copied from the Z9X
 # (test/run.sh checks every row against that table; all of them also have the same code on the HB table, which is why
-# the HB's banned.tsv applies). Stock evidence: the X50 stock apps decompiled on build-host
-# (~/devices/g0111_mt9681/work/dec/{release_838_newsettings,SystemUI_release_838}), call sites in
+# the HB's banned.tsv applies). Stock evidence: the decompiled X50 stock apps
+# (newsettings and SystemUI of release 838), call sites in
 # the design notes. t12 adds the stock eye-protection switch / mode (61, 126: user rows only,
 # newsettings MoreRepository / MoreViewModel), projection mode (2 / 3 + MotionDetection 8, SystemManager 140), the
 # four-corner keystone (15 / 16 / 64), picture items (GmTvManager 5..12, the XgimiService MtkVideo path) and sound mode
@@ -127,7 +127,7 @@ GmTvManager	114	getTvDynamicContrastEnable	boolean(int)	(0): PictureViewModel re
 # same text as the Call in Gmpf.java (check_aidl_hal rule 8); the shared transport refuses any other argument before the
 # transact. DisplayManager 11, ProjectorFocusManager 88 and 3 are BANNED rows of banned.tsv, unbanned for this app only
 # (devices/g0111/research/unbanned_lumenprojector.tsv, device.conf hal_unbanned). Stock evidence: newsettings
-# (~/devices/g0111_mt9681/work/dec/release_838_newsettings) com/xgimi/keystone/KeyStoneManager.java 166-226 / 286-334,
+# com/xgimi/keystone/KeyStoneManager.java 166-226 / 286-334,
 # keystone/view/zoommove/{ZoomMoveWind,view/ZoomMoveView,zoom/ZoomStateView,zoom/ZoomUtils,displacement/DisplacementView,
 # displacement/TiltShiftLensViewModel}.java, middleware/MiddleWareApi.java 110-122 / 201-215, core/CoreFactory.java
 # openZoomAndDisplacementWind, brightness/BrightnessRepository.java setLedLight; X50 feature.xml support_tiltshift_type 2,
@@ -137,7 +137,7 @@ DisplayManager	63	zoomControl	int(int, int)	args:5,10;11,10;12,10;13,10;18,1	(5,
 ProjectorFocusManager	88	setTiltShiftMove	boolean(int, float)	args:1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20	the lens shift page (TiltShiftLensViewModel.setShiftAdjust: 1..4 on the key DOWN by put mode, 5 the stop on the key UP; LensHold with the watchdog) and (13, 0f) the shift home of the keystone reset (KeyStoneManager.resetKeyStone / resetOpticalMove, support_tiltshift_type 2); unbanned for this app (2026-11-10); ux2-1213: 18..21 with 20 the shift page's fine press (the counted twin of 1..4: libxgimi TiltShiftControl device commands 6 / 7 run exactly that many motor steps) and 9 / 10 with a hall value the lens memory restore without autofocus (EN_TILTSHIFT_MOVE_HOR_AIM / VER_AIM, the moves of the vendor's own recall NimbleOpt_Process::runToNimbleOpticalPosByMemory)
 DisplayManager	6	setDlpLumensLevel	void(byte)	args:1..11	the light source level (tree image > brightness_adjustment, itemListMin 1, itemListMax 10): BrightnessRepository.setLedLight -> BrightnessManager.setLedLight 200 ms after the last key (jobDelay); never while 152 reads the boost; 11 only as the Boost step, 200 ms after 151(1) (BrightnessCell.startBoostMode setLedLevel(11)), on a model whose stock has the Boost (StockLight, Gmpf.boostGuard)
 DisplayManager	7	getDlpLumensLevel	byte()	args:-	read of the light source level (BrightnessManager.getLedLevel when the boost is off)
-DisplayManager	116	setUserLumensModeAndLevel	boolean(int, UserLumensLvlCfg_st)	args:0..31,1,80,1,52,-1,0..1000,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0;0..31,1,80,1,52,0..10,0,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0	Dynamic laser (beta) (docs/architecture/EBL.md, ebl-1207 EVIDENCE_RU.md): the light at n/1000 or back at the user's level, bSave 0 = runtime only (Msrv_Display_Control_V4::_SetUserLumensModeAndLevel skips every database branch), white balance and low power kept; the vendor itself calls this path (energy saving, auto light control)
+DisplayManager	116	setUserLumensModeAndLevel	boolean(int, UserLumensLvlCfg_st)	args:0..31,1,80,1,52,-1,0..1000,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0;0..31,1,80,1,52,0..10,0,1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0	Dynamic laser (beta) (ebl-1207 EVIDENCE_RU.md): the light at n/1000 or back at the user's level, bSave 0 = runtime only (Msrv_Display_Control_V4::_SetUserLumensModeAndLevel skips every database branch), white balance and low power kept; the vendor itself calls this path (energy saving, auto light control)
 DisplayManager	152	getLensDispMode	int()	args:-	read only: 1 = brightness boost on (BrightnessManager.isBoostMode, support_brightness_boost 2), read back after the Boost switch 151 below; also the colour gamut rule on the X50 Ultra and Ultra Max (SettingMutexManager picture_gamut_diana: refused under Boost, support_colorspace_boost absent)
 DisplayManager	151	setLensDispMode	boolean(int)	args:0..1	the stock Boost switch of the light slider (support_brightness_boost 2: no dialog, two presses): BrightnessCell.startBoostMode setLensDispMode(1) at the second RIGHT past 10, exitBoostMode setLensDispMode(0) at the second LEFT on Boost, each followed 200 ms later by 6 (11 / 10); refused in 3D and, switching on, during an IMAX video; only on the X50 and TITAN models (StockLight, Gmpf.boostGuard), not on the RS30 (support_brightness_boost 0); not a BANNED row of banned.tsv, no name rule of gen/banned.py matches
 GmTvManager	127	isImaxVideoPlaying	boolean()	args:-	read only: the IMAX refusal of the stock Boost (BrightnessCell.startBoostMode: GmDisplayManager.isImaxVideoPlaying = GmTvManager 127, toast imax_enhanced_dont_support), behind the Boost guard
@@ -161,8 +161,8 @@ ProjectorFocusManager	112	getUitiltShiftSwithStatus	void(boolean)	args:0..1	fw:a
 ProjectorFocusManager	107	getUitiltShiftSwithStatus	void(boolean)	args:0..1	fw:aidl_codes_v125.tsv	the same page flag on the RS30 Ultra v1.2.5, whose table has it at 107 (no lens memory before it): Gmpf.shiftPage sends it only on that hash (GmpfFirmware.SHIFT_PAGE_107)
 SystemManager	147	setPushPullScreenState	boolean(int)	args:0..1	(1) when the screen opens (ZoomMoveWind.showZoomAndOpticalShift), (0) when it closes (hideKstWind)
 # core-menu-x50game: the shared game menu's X50 adapter (vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/panel/X50GameIo.java over
-# org.lumen.x50.projector.GameSequences / GameHal). Every call proven from the stock X50 game menu (xhplayer, decompiled on
-# build-host ~/devices/g0111_mt9681/work/dec/release_838_xhplayer; codes = com.xgimi.middle.jar Stub TRANSACTION_* = the
+# org.lumen.x50.projector.GameSequences / GameHal). Every call proven from the stock X50 game menu (xhplayer of release 838, decompiled;
+# codes = com.xgimi.middle.jar Stub TRANSACTION_* = the
 # X50 table by method name): file and line per call in the design notes. "src" = stock TV.inputToInt HDMI1..3 -> 1..3.
 # None was ever sent by Lumen on an X50: GameSequences sends a setter only after its getter answered in range this boot
 # and reads every write back (a disagreeing read-back closes the item for the boot). Not here: aspect ratio (XgimiService
@@ -187,7 +187,7 @@ DisplayManager	67	getHumanDetectScreenOnOff	boolean()	args:-	read only, inside t
 DisplayManager	66	setHumanDetectScreenOnOff	boolean(boolean)	args:1	(true) only, only inside the relight when 67 read false (stock kPPowerPress setHumanDetectScreenOnOff(true)); never false: the vendor eye cover is not this app's
 # rs30-menu: the RS30 Ultra Max's own picture rows, screen displacement and pan-tilt head (apps/LumenProjector, only where
 # ModelMenu names the feature: the RS30, G0155; Gmpf refuses them on any other model before any transact). Stock RS30
-# newsettings v1.1.42 (build-host ~/devices/g0155_mt9681/work/dec/release_838_newsettings): picture/PictureViewModel
+# newsettings v1.1.42: picture/PictureViewModel
 # postAction, picture/PictureRepository, picture/utils/PictureUtils.getMfcLevel, device/GmDisplayManager, XgimiService
 # MtkVideo.setMfcLevel / getMfcLevel (GmTvManager setMemcLevel(0, l) / getMemcLevel(0)), keystone/view/zoommove/
 # displacement/PtzViewModel (move_only page); G0155 feature.xml support_pantilt_type 1, support_zoom_and_displacement_type 2.
@@ -196,7 +196,7 @@ GmTvManager	32	getMemcLevel	int(int)	args:0	read (0): PictureUtils.getMfcLevel w
 GmTvManager	153	getHdmiHwConfig	stHdmiHwCfg(int)	args:1..3	read (src) only by shape (no set counterpart): the signal panel's port row (CEC, ARC, physical address), the HB LumenInfo reads the same call
 GmTvManager	160	toggleFDBoost	boolean(int, int)	args:0,0..1	(0, 0) right before every motion compensation level 0..3 as stock (PictureViewModel: toggleFDBoost(0, 0) then setMfcLevel); (0, 1) for the original frame (level 4) once its stock mutex passed (DisplayMutexManager originalFrameMode: not with Ultra 120 Hz, not in 3D)
 GmTvManager	161	getFDBoostStatus	int(int)	args:0	read (0): PictureUtils.getMfcLevel shows original (4) while it reads on; the menu then marks no level
-DisplayManager	49	setOutputTiming	boolean(int)	args:6	the original frame's stock timing step (TITAN v1.2.99, feature real_cinema_mode absent: newsettings PictureViewModel postArrowAbout, after 160(0, 1) the originalFrameMode mutex ran, ioAsync setOutputTiming(6), 6 = the stock Ultra 120 Hz switch's off; ~/lumen-work/of1299-1203/STOCK.md P3), the value 6 only, behind Gmpf.timingGuard (RealCinema.timingStep of the boot model: never on the X50s, the RS30 Ultra Max or the TITAN v1.3.38)
+DisplayManager	49	setOutputTiming	boolean(int)	args:6	the original frame's stock timing step (TITAN v1.2.99, feature real_cinema_mode absent: newsettings PictureViewModel postArrowAbout, after 160(0, 1) the originalFrameMode mutex ran, ioAsync setOutputTiming(6), 6 = the stock Ultra 120 Hz switch's off.md P3), the value 6 only, behind Gmpf.timingGuard (RealCinema.timingStep of the boot model: never on the X50s, the RS30 Ultra Max or the TITAN v1.3.38)
 GmTvManager	132	getImaxType	int()	args:-	read only, after a refused timing step of the original frame: the stock toast's choice (getImaxType 0: video_not_imax, else video_not_120), behind Gmpf.timingGuard
 GmTvManager	156	toggleAIContrast	boolean(int, int)	args:0,0..1	AI contrast switch (node image_ai_contrast): PictureViewModel PICTURE_IMAGE_AI_CONTRAST toggleAIContrast(0, on ? 1 : 0)
 GmTvManager	157	getAIContrastStatus	int(int)	args:0	read (0): on only when 1, after every set (PictureViewModel getAiContrast)
@@ -268,8 +268,7 @@ GmTvManager	200	GetIrisLevel	int()	args:-	read: stock MiddleWareApi.getIrisRingV
 # quick-3d-x50: the stock 3D of the X50 family, the shared menu's picture.3d (X50ThreeD over ThreeDHal). Stock path, the
 # same bytecode on the X50 newsettings 1.2.64, TITAN 1.2.99 and (but for the Off exemption, X50ThreeD) RS30 1.1.42:
 # PictureRepository$setImage3D$1 (refusal order), PictureManager.set3dMode / get3dMode, GmDisplayManager wrappers,
-# gmuiapi V3DisplayManager (decompiled on build-host ~/devices/g0111_mt9681/work/dec/release_838_newsettings and the
-# jadx fallback bodies in ~/q3d_x50/{x50fb,titanfb,rs30fb}). Formats = the stock tree nodes' "other" values (image_3d_close
+# gmuiapi V3DisplayManager (decompiled). Formats = the stock tree nodes' "other" values (image_3d_close
 # 1, lr 2, tb 3, frame_packing 4, lrTo2d 2, tbTo2d 3). Not here: 26 isPlayingHDRVideo (BANNED P6-NoteA): the HDR rule
 # reads TV 78 getHdrType (SDR = 0) as the Z9X adapter does; 195 / 196 / 197 3D save (stock never calls them).
 DisplayManager	22	enable3D	boolean(byte)	args:1..4	stock PictureManager.set3dMode -> GmDisplayManager.set2dTo3dFormat -> V3DisplayManager.enable3D((byte) format): off 1, side by side 2, top and bottom 3, frame packing 4 (X50 and TITAN trees only); only after the stock refusal list passed and 10 still reads true

@@ -12,8 +12,8 @@ beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/
 # tools/devices/devices.py reads it (format and keys in its header).
 # Its firmware is built from the same XGIMI product image as the Z9X, so it reports ro.product.device
 # horse_popular; devices/g0082 is the Z9X. This entry gives the pair (horse_popular, G0111) its own
-# name g0111, so no tool takes it for the Z9X. Facts: the stock dump on build-host (~/devices/g0111_mt9681,
-# info/getprop.txt: ro.boot.hardware mt9681, ro.board.platform mt5877, ro.vndk.version 34, vendor v1.2.64).
+# name g0111, so no tool takes it for the Z9X. Facts from getprop of the stock system
+# (ro.boot.hardware mt9681, ro.board.platform mt5877, ro.vndk.version 34, vendor v1.2.64).
 # 2026-11-07: supported for TEST images only (devices/g0111/image, x50-tN). Own keys (keys_dir, certs/) and the
 # installer profile x50 (installer/lib/devices.conf, FAMILY=z9x) exist; no OTA, no release channel yet
 # (README.md "Keys", "Installer profile").
@@ -28,34 +28,10 @@ channel = 'x50-nogms x50-test x50-beta'
 installer_id = 'x50'
 
 [build]
-# Lumen OS build descriptor: XGIMI X50 Ultra (g0111). Data only, read by tools/build/build.py (tools/build/README.md).
-# Base: the published Z9X 1.0.9 image in ~/<remote_dir>/base (pinned in base.sha256; Lumen's own image, no XGIMI
-# file). stage_dir: the X50's own APKs and platform set, built and signed with its keys on the Mac
-# (tools/devices/build_apps.sh g0111 build/g0111/stage; never a key). The steps (devices/g0111/image/steps.tsv) are
-# shared with the X50 Ultra Max (g0100). Variants are the two halves of a build:
-#   stage  the staged tree ~/<remote_dir>/TAG/root, checked against the base (verify_stage.log)
-#   image  the erofs image of that tree, fsck, the kernel rule check, the mounted image checked again
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = { fact = 'model' }
-# the public image reads the updater's beta channel on the tag x50 (2026-11-14; devices/g0111/ota.conf
-# stage_channel), a test image has no updater
-'ota_channel.pub' = 'x50-test'
-props = 'devices/g0111/image/x50_prop.txt devices/g0111/image/x50_model_prop.txt devices/g0111/image/x50_prop_pub.txt apps/core/lumen-privacy/image/stats_apps_prop.txt'
-overlays = 'devices/g0111/certs/platform.x509.pem devices/g0111/certs/apex/FINGERPRINTS.txt devices/g0111/image/x50max_prop_pub.txt devices/g0111/image/x50max_model_prop.txt devices/g0111/image/lumen_netadb_logsize.rc release/ota/image/lumen_blobs.sh release/ota/image/lumen_blobs.rc release/ota/image/lumen_gapps_addon.sh devices/g0111/image/blobs.conf devices/g0111/image/x50_blobs_allow.txt devices/g0111/image/lumen_nui.rc apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh release/ota/image/update_client.tsv apps/live-installer/image/live_install.tsv apps/LumenProjector/host/activity/image/x50-projector.xml vendors/xgimi/image/first_boot.rc release/ota/image/lumen_ota.sh release/ota/image/lumen_ota.rc release/ota/image/lumen_update_verifier.rc devices/g0111/image/ota_gate.conf devices/g0111/image/otacerts.zip release/ota/image/lumen-updater-default-permissions.xml apps/core/lumen-audio/image/lumen_boot_sound.rc apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh vendors/xgimi/image/lumen_edid.rc vendors/xgimi/image/lumen_edid.sh vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil platform/image/bootanimation.zip platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/lumen-cast-sysconfig.xml vendors/xgimi/image/lumen_carry.rc vendors/xgimi/image/lumen_carry.sh platform/image/arm64_debloat.txt release/ota/image/blobs_allow.txt vendors/xgimi/image/always_on.rc platform/image/etc/sysconfig-nogms.xml vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl vendors/xgimi/image/arm64_layer.tsv release/ota/image/gapps_addon_labels.tsv release/ota/image/gapps_addon_init.tsv release/ota/image/gapps_addon_script.tsv release/ota/image/gapps_addon_config.tsv vendors/xgimi/image/arm64_layer_verify.tsv release/ota/image/lumen_compat.rc devices/g0082/image/v1/lumen_adb_net.rc devices/g0082/image/v1/lumen_bootinfo.rc devices/g0082/image/v1/lumen_diag.rc devices/g0082/image/v1/lumen_swappiness.rc devices/g0082/image/v1/lumen_trapezoid.rc release/ota/image/lumen_gapps_addon.rc devices/g0082/image/v1/lumen_bootinfo.sh devices/g0082/image/v1/lumen_diag.sh devices/g0082/image/lumen_uires/lumen_uires.sh devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc release/ota/image/gapps_allow.txt release/ota/image/lumen-gapps-addon-sysconfig.xml platform/image/etc/privapp-permissions-home.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/home-default-permissions.xml vendors/xgimi/image/keylayout/Generic.kl vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl vendors/xgimi/image/idc/Vendor_000d_Product_3838.idc vendors/xgimi/image/idc/Vendor_000d_Product_3839.idc vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc vendors/xgimi/image/idc/Vendor_000d_Product_3842.idc vendors/xgimi/image/idc/Vendor_000d_Product_3843.idc vendors/xgimi/image/idc/Vendor_1d5a_Product_c081.idc vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc platform/image/lumen_kmod.rc platform/image/lumen_kmod.sh vendors/xgimi/image/kprofiles.tsv vendors/xgimi/kernel/lumen_port/prebuilt/lumen_port_k192.ko'
 remote_dir = 'x50-out'
-version = 'test:t[0-9]|t[0-9][0-9] pub:[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'
-samples = 't20 1.0.10-beta3'
-'tag.test' = 'x50-{v}-net'
 tag = 'x50-{v}-pub'
-'var.PREFIX' = 'x50'
-'var.PCERT' = '3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2'
-'var.MODEL' = 'G0111'
-'var.public.pub' = '1'
-'var.public' = '0'
-'var.PROPF.pub' = 'x50_prop_pub.txt'
-'var.PROPF' = 'x50_prop.txt'
-'var.MPROPF' = 'x50_model_prop.txt'
-'var.STOCK_MODEL_SHA' = '16d66b7c2b99831c29c006d1cb6a04f0af555502a98fa40bacafc65ac3ff1525'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -64,7 +40,7 @@ tag = 'x50-{version}'
 image = 'lumen-os-x50-{version}-nogms-system.img'
 beta_manifest = { fact = 'beta_manifest' }
 # the model's own stable channel (2026-12-10: every model has one): the updater's stable file of its pair,
-# written only by tools/kt/kt promote after the maintainer's word; read by the catalog once a stable release exists
+# a person writes it, once a build is approved for everybody; read by the catalog once a stable release exists
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-nogms.json'
 # The way back (Settings > About > Back to the XGIMI system, apps/core/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
@@ -94,8 +70,8 @@ certs = 'devices/g0111/certs/ota.x509.pem devices/g0111/certs/ota_next.x509.pem'
 
 [ota]
 # Lumen OS OTA data of the XGIMI X50 Ultra (G0111), host side: read by release/ota/ota_conf.py (format and keys in
-# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since 2026-11-14 (maintainer
-# order): the registry says ota_engine=update_engine and the public image carries the updater
+# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since 2026-11-14:
+# the registry says ota_engine=update_engine and the public image carries the updater
 # (apps/core/lumen-updater/README.md, "X50 family"); the X50 Ultra Max (devices/g0100/ota.conf) is the same data with
 # its own wire id.
 wire_id = 'x50'
@@ -105,7 +81,6 @@ super_group = 'group_oem=4613734400'
 vabc = 'yes'
 # devices/g0111/certs/ota.x509.pem: RSA-4096
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 # the X50 family's fixed tag: the installer's update-<id>-beta.json, and the updater's update-<id>-test.json (beta)
 # and update-<id>-nogms.json (stable) beside it, never the same file
 manifest_tag = 'x50'
@@ -116,8 +91,8 @@ repo = 'Project-Lumen-OS/lumen-os'
 # product, system_ext are dynamic and shared by both slots, not copied; ota_conf.py checks the list against the module)
 ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
 # the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
-# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy, owner
-# 2026-12-02), the image names it in ro.lumen.ota.last_copy
+# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy),
+# the image names it in ro.lumen.ota.last_copy
 last_copy = 'xgimiconfig'
 stage_channel = 'x50-test'
 
@@ -126,7 +101,7 @@ stage_channel = 'x50-test'
 # casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
 # The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
 # one shared feature set on EVERY model), so only real hardware differences live here.
-# Stock evidence: build-host:~/devices/g0111_mt9681/work/fs/vendor (v1.2.64) and build-host:~/x50fw1338/new/fs/vendor (v1.3.38). Same on every dump read: android.hardware.wifi.direct in
+# From the vendor partitions of the stock v1.2.64 and v1.3.38. Same on every dump read: android.hardware.wifi.direct in
 # vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
 # (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
 airplay = '1'

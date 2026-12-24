@@ -30,7 +30,7 @@ import org.lumen.menu.FeatureId;
  * t12: the stock eye-protection switch and mode are here, sent ONLY from the user's menu rows and exactly as stock
  * newsettings sends them (MoreRepository.setHumandetect: 61 setHumanDetectOnOff(z), then the property
  * persist.sys.humandetect.enable; MoreViewModel ACTION_EYE_PROJECT_FOLLOW / _BE_AT_EASE: 126 setHumanDetectMode(0 | 1)).
- * Never here (X50 rules, gsi-stock analysis and the lumen-os skill): 101 setHumanDetectOnOffEx (not the
+ * Never here (X50 rules, stock analysis and the lumen-os skill): 101 setHumanDetectOnOffEx (not the
  * newsettings path), 66 setHumanDetectScreenOnOff with false (the vendor's eye cover; LumenEyeGuard owns the blank), the heartbeat
  * (99 / 100), the laser current, the ambient light switch and getter (59 / 60) and every factory call except the
  * power-on auto keystone switch (GmFactoryManager 45 / 46, EXCEPTION rows of banned.tsv). t20 (decision
@@ -45,7 +45,7 @@ import org.lumen.menu.FeatureId;
  * (MotionDetectionManager 24) and switches the move-triggered auto keystone off while it is open; neither is sent here.
  *
  * core-menu-x50game: the stock X50 game menu's calls (GameHal: GmTvManager 120 / 121 / 122 / 145..150, GmAudioManager
- * 75 / 76, DisplayManager 179; xhplayer call sites in devices/g0111/stock analysis), each with its argument
+ * 75 / 76, DisplayManager 179; xhplayer call sites in stock analysis), each with its argument
  * range, sent only through GameSequences (gate per item: getter in range first, every write read back).
  *
  * rs30-power: the light of the shared "Turn off screen" and of the power key that gives it back ({@link LightHal}, the

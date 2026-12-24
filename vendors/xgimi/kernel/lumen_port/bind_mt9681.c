@@ -89,7 +89,7 @@ static_assert(offsetof(struct mi_hdr_meta, max_cll) == 0x30);
 static_assert(offsetof(struct mi_hdr_meta, max_fall) == 0x34);
 static_assert(LP_PQ_POINTS == 256 && LP_PQ_MAX_BINS >= 32);
 
-/* the proven VR layout (X50 Ultra v1.3.38 live dumps, the Z9X read the same; an earlier change the design notes) */
+/* the proven VR layout (X50 Ultra v1.3.38 live dumps, the Z9X read the same; the design notes) */
 #define VR_TMO_MODE		0x2a1	/* TMO (ip 11) customer mode byte, bit 0x02 */
 #define VR_TMO_BIT		0x02
 #define VR_TMO_DESC		0x2e0	/* TMO block descriptor: u32 VR offset + u16 size, all zero = not provisioned */

@@ -5,7 +5,7 @@
  "profile": "k192",
  "api": 1,
  "source": {
-  "digest": "66c965fae27c21fe03ab3a746bd3a84178c56bba460690c79717f106ff5d3c48",
+  "digest": "f2949798b282cced7f98b41f24f0de747666d906c92afea19dd1d9afba43af8c",
   "files": {
    "builds.tsv:k192": "8c5826e5decf4bd9657adf4a7062e72b2261bc2cec701cd0f3329530baff3b69",
    "platform/kernel/lumen_port/Kbuild": "c210cced9227ddb71b577023a946edb61804b0007861cf664c5f611cba191a35",
@@ -15,10 +15,10 @@
    "platform/kernel/lumen_port/lumen_port_core.c": "6b70768eda161f79840e32bc08e85122dba6e20ebb0ea39b3a7a6f078bc9a95e",
    "platform/kernel/lumen_port/lumen_port_core.h": "5fac48cac8a353ed19be67ad50f10b6c41db118f879b3b7b494a382af057126b",
    "platform/kernel/lumen_port/lumen_port_main.c": "f8bf1bb0f4d0ba83089586be77418494141c6bc82b8157c5398ca9fd7dcb3f89",
-   "vendors/xgimi/kernel/lumen_port/bind_mt9681.c": "e314fa49c9ea440fc6e46e7f231e73c0861ea49762c5684a52b2d2741b15d9a4",
+   "vendors/xgimi/kernel/lumen_port/bind_mt9681.c": "d0ba3f18c3878fb913c0f41b367b31750cba467f4186c42ff22d820ca13aeacd",
    "vendors/xgimi/kernel/lumen_port/bind_mt9681_os.h": "651ac7a83c44bb78f8d31c96a85d6ca8f02b523a1439b795c9d46e3890c9edf7",
-   "vendors/xgimi/kernel/lumen_port/bind_mt9681_pq.c": "dd94569986e04f52c4656d6f4695150a1f0530bf61ce9f2bf2f8e26a769e0a11",
-   "vendors/xgimi/kernel/lumen_port/bind_mt9681_pq.h": "3727de04e3fac1a8d5adda9e02b75338689f5aea73fe88d979527ef83a5579de"
+   "vendors/xgimi/kernel/lumen_port/bind_mt9681_pq.c": "06095a7f34191688c7679a43b5a7133502de38d23d2675959beaaf364acfba9f",
+   "vendors/xgimi/kernel/lumen_port/bind_mt9681_pq.h": "148a196a09d93115e6460e3991ef3652446cfdd6330bf135c5ef5dac1b3a6f4e"
   }
  },
  "build": {

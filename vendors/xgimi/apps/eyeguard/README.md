@@ -98,10 +98,9 @@ dialogs), never as a side effect of a safety action.
 
     sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]   # host tests (Device, NuiState, Armed, StockSwitch, Handshake, Enforce, Guard, CoverCard, statics) + HAL check
     sh vendors/xgimi/apps/eyeguard/test/mutate.sh      # mutations of handshake, armed check, switch, cover, restore, call table: each must turn run.sh red
-    ./gradlew apk -Pmodel=g0111 -Papp=LumenEyeGuard      # the test-key APK of the recipe (both halves and the modules)
+    ./gradlew app -Papp=LumenEyeGuard      # the package of the recipe (both halves and the modules), not signed
 
-The test-key build is for checks only. For an image it is built by `./gradlew apks -Pmodel=g0111 -Plumen.keys=release
--Plumen.apksOut=build/g0111/stage` with the X50's own platform key (`~/.lumen-keys/g0111`, Mac only) and installed as
+It is not signed. A release signs it with the key of the model by `tools/sign/sign_apps.py` with the X50's own platform key (`{keys}/g0111`) and installed as
 `/system/app/LumenEyeGuard/LumenEyeGuard.apk` (persistent needs the system partition), allowed in
 `devices/g0111/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
 calls). In the X50 test image since t3; the cover since t9.

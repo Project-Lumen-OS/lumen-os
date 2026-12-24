@@ -13,7 +13,7 @@ public final class GmpfHash {
     public static final String X50_V1254_FIRMWARE = "v1.2.54";
     /**
      * X50 Ultra and Ultra Max, stock v1.3.38: the v1.2.64 table (all 1199 rows the same) plus 53 appended methods,
-     * devices/g0111/research/aidl_codes_v1338.tsv (gsi-stock analysis)
+     * devices/g0111/research/aidl_codes_v1338.tsv (stock analysis)
      */
     public static final String X50_V1338 = "dda0c216eced6e8f14cbda50c8d2156a5de168f5";
     public static final String X50_V1338_FIRMWARE = "v1.3.38";
@@ -71,7 +71,7 @@ public final class GmpfHash {
     /**
      * The TITAN line (H0061, H0062, H0063: one overseas XGIMI build, the model chosen at boot): the X50 v1.2.64 hash, the
      * X50 v1.2.54 hash on v1.2.54, the v1.2.99 hash on v1.2.99, and on the overseas v1.3.38 (dianahy build of
-     * 2026-11-16, gsi-stock analysis) the X50 v1.3.38 hash: its gmpf ndk library, com.xgimi.middle.jar
+     * 2026-11-16, stock analysis) the X50 v1.3.38 hash: its gmpf ndk library, com.xgimi.middle.jar
      * and code table are byte-equal to the X50 v1.3.38 ones (devices/g0111/research/aidl_codes_v1338.tsv); on the overseas
      * v1.3.44 (build of 2026-12-04) its own hash, the v1.3.38 table plus 10 appended methods.
      */

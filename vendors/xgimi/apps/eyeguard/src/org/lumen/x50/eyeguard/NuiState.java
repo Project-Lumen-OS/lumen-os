@@ -5,7 +5,7 @@ package org.lumen.x50.eyeguard;
  * State of the stock eye-protection drawer /system/bin/nativeui on the Lumen X50 image (pure, host-tested).
  *
  * Inputs, all system properties:
- *  - sys.lumen.nui, set once per boot by tools/ota/image/lumen_blobs.sh (post-fs-data) and lumen_nui.rc:
+ *  - sys.lumen.nui, set once per boot by release/ota/image/lumen_blobs.sh (post-fs-data) and lumen_nui.rc:
  *    "ok" (both need=eye files verified and bound: the service may start), "missing" / "missing:PATH" (no blobs
  *    partition, or a file not there), "bad:WHY" (a file or the partition failed a check), "target:", "noplaceholder:",
  *    "option:", "mount:" (the bind could not be set up), and "down" (lumen_nui.rc: init.svc.nativeui went stopped);
@@ -13,7 +13,7 @@ package org.lumen.x50.eyeguard;
  *  - sys.boot_completed: before it, "ok" with the service not yet running is the normal start-up order
  *    (class main starts nativeui on nonencrypted), so it waits; after it, that is a failure.
  * Eye follow (vendor mode 0) has a drawn mask only in {@link NuiKind#OK}. Every other value, also one this code does not
- * know, means the vendor's mask command draws nothing (libxgimi never falls back, devices/g0111/stock analysis
+ * know, means the vendor's mask command draws nothing (libxgimi never falls back, stock analysis
  * section 5): fail closed.
  */
 final class NuiState {

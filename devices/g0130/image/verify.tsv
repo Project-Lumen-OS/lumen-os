@@ -184,10 +184,9 @@ in	add	system/lib/hb_bt/libbluetooth_jni.so	0:0	644	u:object_r:system_lib_file:s
 in,!public	add	system/lib/hb_vndk33	0:0	755	u:object_r:system_lib_file:s0	/
 in,!public	add	system/lib/hb_vndk33/libstagefright_foundation.so	0:0	644	u:object_r:system_lib_file:s0	=b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f
 in	replace	system/product/media/bootanimation.zip	bootanimation.zip
-# the prebuilt apps, the Google sign-in helper, the platform set (sign_device.py); the services.jar of the base is its
+# the prebuilt apps, the platform set (sign_device.py); the services.jar of the base is its
 # own build with the HDMI framework patches (no swap)
 in	add-prebuilt
-in	add-gmsprops
 in	signed	signed_stage/base_signed/base_signed.tsv	plain
 *	diff	gone-ok	summary=base entries %(base)d, new entries %(new)d; removed %(removed)d (%(capex)d .capex), added %(added)d; common %(common)d, %(identical)d identical
 # every APK of Lumen's own packages is this tree's build: byte for byte an APK of IN/signed_stage/apps or a prebuilt pin

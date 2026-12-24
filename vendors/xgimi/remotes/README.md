@@ -1,7 +1,7 @@
 # Remote table
 
-`remotes.tsv` lists every XGIMI remote and remote-like input device found in the stock dumps on build-host
-(`~/devices/<model>/...`, read only). The columns are described in the file header. `tools/remotes/gen_catalog.py`
+`remotes.tsv` lists every XGIMI remote and remote-like input device found in the stock dumps.
+The columns are described in the file header. `tools/remotes/gen_catalog.py`
 turns it into `apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java`; `tools/remotes/check_images.py`
 checks that every image installs a Lumen key layout for each row with `lumen_kl=1`.
 

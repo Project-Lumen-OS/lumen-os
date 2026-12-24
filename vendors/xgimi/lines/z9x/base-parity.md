@@ -1,14 +1,13 @@
 # Z9X on the arm64 base of this tree: parity proof (stage 10, trial)
 
 Against the current published Z9X beta: `z9x-1.1.0-beta18` (G0082, `lumen-os-1.1.0-beta18-nogms-system.img`, built on
-the published 1.0.9 signed tar by the old tar recipe). Method as RS 20 (`docs/architecture/BASE_FROM_SOURCE.md` "Parity
-proof per family"): `tools/build/manifest.py` over both images mounted read-only (erofsfuse as the user), every
+the published 1.0.9 signed tar by the old tar recipe). Method as RS 20: `tools/build/manifest.py` over both images mounted read-only (erofsfuse as the user), every
 differing row explained here as intended or fixed.
 
 The new image: G0082 `z9x-1.1.0-beta49` (a TEST build: never published, deleted after this check) composed 2026-12-08
-on build-host by the rootless engine from (recipe `devices/g0082/image/steps.tsv`, checks
+by the rootless engine (recipe `image-plan/layer/recipes/z9x.tsv`, checks
 `devices/g0082/image/verify.tsv`) on the base `lineage/bases/arm64` 355de161 (source key 5dc2908b). The base was signed
-on the Mac with the Z9X release keys (`tools/sign/apex_sign.py` + `sign_tar.py`: 154 re-signed rows, the compressed
+with the Z9X release keys (`tools/sign/apex_sign.py` + `sign_tar.py`: 154 re-signed rows, the compressed
 APEXes kept as `.capex`), the apps with the release keys (15 this tree's build, 1 prebuilt). Image sha256
 15976135deffccc0, 6441 entries. `verify.py` OK on the staged tree and on the image (base 6479 entries, new 6391,
 removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1, kept base copies 0).
@@ -58,7 +57,7 @@ removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1,
 ## Removed (43)
 
 - The `oat/arm64` odex and vdex of ten apps (Z9xAirPlay, Z9xProjector, Z9xTvInput, Z9xUpdater, LumenDsuInstall,
-  LumenFiles, LumenMiracast, Z9xHome, Z9xSetup, and LumenKeyboard in the LeanbackIME folder): the old Mac release
+  LumenFiles, LumenMiracast, Z9xHome, Z9xSetup, and LumenKeyboard in the LeanbackIME folder): the old release
   flow dexpreopted the apps; the source-base recipe ships them without odex like every other model, so ART compiles them
   in the background after the first start (that start is slower once).
 - `system/etc/empty_dir` (a 1.0.9 tar leftover), `privapp_whitelist_org.lineageos.{setupwizard,updater}.xml` (their apps
@@ -77,14 +76,9 @@ removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1,
 1. system_ext's adb rows: write `ro.adb.secure=1` and `persist.sys.usb.config=none` there too (z9x_prop.txt), so no
    partition carries an open default even though product's rows are in force (the same for RS 20, X50, KD11CN).
 2. `ro.product.system_ext.model`: beta18 wrote XGIMI Z9X (z9x_props.py); keep it unless a check shows no reader.
-3. App odex: keep the Mac dexpreopt of the Z9X apps (first start speed) or ship them as the other models do.
+3. App odex: keep the dexpreopt of the Z9X apps (first start speed) or ship them as the other models do.
 4. OTA continuity from 1.0.10 / 1.1.0-beta18: the incremental moves to eng.root.20261207.100552.lumen10, the
    fingerprint to the new base; the first OTA is a full payload (most files change).
-5. Landing: gate.py Z9X pins (apps list + Z9xLineagePlatformOverlay + Z9xTvSettingsHdrOverlay, the recipe's inputs ->
-   pending rows -> `kt pins-pending drain`), tests that read the old tar recipe, the release kit flow (the kit's
-   z9x_base_signed.py into the tree), the old unread files (build_prop_v1.txt, product_prop_v1.txt, selfbuild.tsv)
-   removed with their recorded inputs pushed to the CI store first (`docs/repo/CI.md`), the ledger row of the Z9X tar.
-
 ## The base with the bt, settings and adb sets (2026-12-08)
 
 `lineage/bases/arm64` also takes `lineage/patches/bt` (the every-model Bluetooth fixes), `settings` and `adb`; the base

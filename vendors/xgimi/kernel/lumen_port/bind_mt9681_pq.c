@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * TMO customer mode of the stock PQ, in memory only (see bind_mt9681_pq.h and the an earlier change the design notes).
+ * TMO customer mode of the stock PQ, in memory only (see bind_mt9681_pq.h and the design notes).
  * Every access goes through exported, CRC-checked calls of the stock drivers:
  * kdrv_xc.ko KDrv_XC_VR_ReadByte/WriteByte (bounds-checked VR bytes) and utpa2k.ko
  * MApi_XC_HDR_Control (the CFD update mik.ko itself sends after a customer block write).

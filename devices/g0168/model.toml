@@ -40,36 +40,11 @@ ota_wire_id = 'g0168'
 channel = 'g0168-nogms g0168-test g0168-beta'
 
 [build]
-# Lumen OS build descriptor: XGIMI RS30 Pro Highlight (g0168, G0168). Data only, read by tools/build/build.py
-# (tools/build/README.md); steps devices/g0155/image/steps.tsv, the RS30 recipe of the G0155 with this model's files and
-# identity (the vars below). Trial images only (rs30prohighlight-tN-net).
-# Base: the RS30 base of the G0155 (its own arm32 LineageOS 21 lineage_gsi_tv_arm built with uffd GC on builder-llm,
-# the design notes), pinned in devices/g0155/image/base.sha256, AOSP test keys. stage_dir: the Mac's sign
-# output (tools/devices/sign_device.py g0168 all: the base's platform set on the g0168 platform key and the registry
-# apps built by build_apps.sh g0168), never a key. Variants: net = the trial image (needs the stage), unsigned = the
-# same tree without the stage (base test keys, no Lumen app: a build check of the host side, never for a unit). The
-# apps are the G0155 ones: Lumen Home, Lumen Setup, screen mirroring, AirPlay, keyboard, files and Lumen Play.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = { fact = 'model' }
-blobs = 'devices/g0168/image/g0168_blobs_allow.txt'
 remote_dir = 'rs30prohighlight-out'
-# super group group_oem 4613734400 (the v1.2.5 FULL OTA payload's dynamic partition metadata) minus the kept vendor
-# 1485750272, product 65830912 and system_ext 24252416 of v1.2.5
-budget = '3037900800'
-# the G0170's build: the full dump of a G0170 unit on stock v1.2.5 (build-host ~/devices/g0170_mt9681/dump, LumenDump of 2026-11-21): its
-# active slot equals the official v1.2.5 FULL OTA byte for byte (devices/g0170/research/stock_v125.tsv)
-'var.DUMP' = '{env:G0170_DUMP|{home}/devices/g0170_mt9681/dump}'
-# the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
 'var.TAGP' = { fact = 'slug' }
 'var.NAME' = { fact = 'name' }
-'var.MODEL' = 'G0168'
-'var.PRODUCT' = 'Product_athena35pro'
-'var.ALLOWF' = 'g0168_blobs_allow.txt'
-# the stock kernel: var.KBOOT of the RS30 family, the boot partition of this dump (the same bytes as boot.img of
-# XGIMI_HORSEPOPULAR_XR07C_FULL_V1.2.5.zip, sha256 647af2bd...23cc)
-# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
-'ota_channel.pub' = 'g0168-test'
-'var.OTADEV' = 'g0168'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -81,7 +56,7 @@ image = 'lumen-os-rs30prohighlight-{version}-nogms-system.img'
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
 images_before = 'system_dsu.img'
 beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0168-beta.json'
-# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+# the model's own stable channel: a person writes it, once this build is approved for everybody
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0168-nogms.json'
 # The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the
 # model's UpdateBinName (xgimiconfig G0168 system.ini XR04C2) in the folder of that build (the RS30 3.5 line build sits
@@ -122,7 +97,6 @@ wire_id = 'g0168'
 super_group = 'group_oem=4613734400'
 vabc = 'yes'
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 manifest_tag = 'x50'
 package_tag = 'rs30prohighlight-{version}'
 repo = 'Project-Lumen-OS/lumen-os'

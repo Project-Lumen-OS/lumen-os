@@ -5,7 +5,7 @@
  *
  * Sources: the stock switches /mnt/vendor/xgimiconfig/<model>/feature/feature.xml (the model code of this unit, from
  * the core's UnitModel: one stock build serves G0118, G0130 and G0148, each with its own folder), the stock
- * settings tree settings_tree_product_dapengse.json, devices/g0130/stock analysis, and the S0 values in
+ * settings tree settings_tree_product_dapengse.json, stock analysis, and the S0 values in
  * stock analysis States:
  *   ON       present and proven: rows built.
  *   OFF      absent on the HB: rows never built, the HAL methods send nothing (NotOnHbException).
@@ -16,7 +16,7 @@
  * At start init() reads the feature.xml of this unit's model once when it is readable and logs every key that
  * disagrees with the table; a key that says "off" where the table says ON or PENDING turns that feature OFF for the
  * process. On top of the file, MODEL_SENSITIVE lists the features whose stock rows differ between the HB model codes
- * (gsi-stock analysis): the menu was ported from the G0130 (dapengse) tree only, so
+ * (stock analysis): the menu was ported from the G0130 (dapengse) tree only, so
  * G0148 (dapengfhm: support_brightness_boost=0, support_custom_picture_mode=false, colour temperature list 16 / 17
  * instead of 0 / 16) hides them until its own menu is ported, and so does any model code this table does not know
  * or a feature.xml that cannot be read (fail toward hiding). Everything else keeps the table. Which model codes the

@@ -11,7 +11,7 @@
 #             mode, label, the IN file each copies), the platform APKs the debloat removes after signing (gone-ok),
 #             the boot logger (x50_diag.py) and the power key layouts
 #             (x50_power_keys.py) as the layer's files with the X50 edit, the tree's Home, TV input, Setup,
-#             LineageOS platform RRO and (XGIMI models) TvSettings RRO, the prebuilt apps, the Google sign-in helper
+#             LineageOS platform RRO and (XGIMI models) TvSettings RRO, the prebuilt apps
 # Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
 # (a release version: its O1 version code), of an image with updates (the manifest on the tag x50), ART properties
 # and the boot image GC,
@@ -175,7 +175,6 @@ xgimi	text-has	system/product/etc/selinux/product_sepolicy.cil	system/product/et
 # the model's own rows (devices/<c>/image/model_verify.tsv): every file its model_steps.tsv places, its blobs
 !xgimi	include	model_verify.tsv
 *	add-prebuilt
-*	add-gmsprops
 *	diff	types	nobase	differ	signed-base	gone-ok	summary=base %(base)d entries, new %(new)d; removed %(removed)d, changed %(changed)d, added %(listed)d, identical %(identical)d
 # install from a DSU try: every trigger needs ro.gsid.image_running=1, three disabled services run only the root script
 *	flag-file	dsurc	system/etc/init/lumen_dsu_install.rc
@@ -243,8 +242,8 @@ ota	note	updates on: wire id {prefix}, version code {vc}
 !ota	prop-prefix-none	system/product/etc/build.prop	first	ro.lumen.ota.	an image without updates has @0@
 !ota	absent	an image without updates has @0@	system/app/LumenUpdater/LumenUpdater.apk
 *	prop-starts	system/product/etc/build.prop	first	ro.lumen.build_id	lumen-{prefix}-{v}-	ro.lumen.build_id @got@ is not a lumen-{prefix}-{v} build id
-ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{v}	ro.lumen.version @got@ is not {v}
-!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{prefix}-{v}	ro.lumen.version @got@ is not {prefix}-{v}
+xgimi,ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{v}	ro.lumen.version @got@ is not {v}
+xgimi,!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{prefix}-{v}	ro.lumen.version @got@ is not {prefix}-{v}
 # the public variant: adb only as the 1.0.9 image had it (the product prop file's rows), never open on the network
 public,!openadb	adb-public	system/product/etc/build.prop	system/build.prop
 public,!openadb	names	end	adb_keys|/lumen_netadb_logsize.rc	public image carries adb keys or lumen_netadb_logsize.rc

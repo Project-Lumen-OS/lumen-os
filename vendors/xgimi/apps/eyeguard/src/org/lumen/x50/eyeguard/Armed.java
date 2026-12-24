@@ -4,7 +4,7 @@ package org.lumen.x50.eyeguard;
 /**
  * Is the vendor's human detection armed (pure, host-tested)? nativeui running is not enough: every HumDet path of the
  * X50 libxgimi first waits in HumDet_Process::hdWaitForSystemBootComplete for getBootAnimState() == 2, 3000 x 100 ms,
- * and gives up for the boot after that ("Boot Wait Too Long!!", gsi-stock analysis B1). The wait starts in
+ * and gives up for the boot after that ("Boot Wait Too Long!!", stock analysis B1). The wait starts in
  * the vendor service xgimi_middle, so detection is armed only when
  *  - 32 setBootAnimState(2) reached the service ({@link Handshake.Status#stoppedAt}) at most {@link #WINDOW_MS} after
  *    xgimi_middle started (ro.boottime.xgimi_middle; the vendor wait is at least 300 s from a later point, the 30 s

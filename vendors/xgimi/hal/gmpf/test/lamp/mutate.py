@@ -76,7 +76,7 @@ MUTANTS = [
      ''),
 ]
 
-COPY = [R, D, T, TEST]
+COPY = ['vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfFeatureList.java', R, D, T, TEST]
 
 
 def one(m):

@@ -28,24 +28,10 @@ channel = 'titanpro-nogms titanpro-test titanpro-beta'
 installer_id = 'titanpro'
 
 [build]
-# Lumen OS build descriptor: XGIMI TITAN Noir Pro (h0062). Data only, read by tools/build/build.py. The X50 family recipe
-# (devices/g0111/image/steps.tsv) with this model's identity: own keys, apps and platform set in stage_dir (built and
-# signed on the Mac: tools/devices/build_apps.sh h0062, X50_CODENAME=h0062 sign_x50_base.py all and build_home_x50.sh), its
-# public certificates (platform.x509.pem = var.PCERT, the APEX FINGERPRINTS.txt), the model props of the stock H0062
-# file. Release versions only (no test variant; updates since an earlier change). The kernel check reads the X50 family kernel of the G0111
-# dump: the overseas OTAs V1.2.54 and V1.2.99 have the same kernel and the same 6056 config options
-#. Files are dated at the build id (epoch={bidepoch}, as the RS30).
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = { fact = 'model' }
-# the public image reads the updater's beta channel on the tag x50 (devices/h0062/ota.conf
-# stage_channel), as the X50 Ultra Max
-'ota_channel.pub' = 'titanpro-test'
 remote_dir = 'titanpro-out'
 tag = 'titanpro-{v}-pub'
-'var.PREFIX' = 'titanpro'
-'var.MODEL' = 'H0062'
-'var.PCERT' = '7102d62c299d30c8aef1f4cd403bd89622ee94e854b320058cf4eb4ccb8efdbf'
-'var.STOCK_MODEL_SHA' = 'a75145a19fb35f7133ecbbbc66946b973577c95ca2a896d39a778c84344f9daf'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -59,7 +45,7 @@ tag = 'titanpro-{version}'
 image = 'lumen-os-titanpro-{version}-nogms-system.img'
 beta_manifest = { fact = 'beta_manifest' }
 # the model's own stable channel (2026-12-10: every model has one): the updater's stable file of its pair,
-# written only by tools/kt/kt promote after the maintainer's word; read by the catalog once a stable release exists
+# a person writes it, once a build is approved for everybody; read by the catalog once a stable release exists
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titanpro-nogms.json'
 # Every TITAN build with the install open (1.0.10-beta15 on) clears what a finished XGIMI update left in super, as
 # Android does (LumenDsuInstall Snapshots.clearable). TITAN units reach V1.3.38 by an XGIMI update, so the app on
@@ -69,8 +55,8 @@ leftovers_cleared_from = '1.0.10-beta15'
 # of this model on XGIMI's firmware server, downloaded in full 2026-11-21 (md5 = ETag c7f8f1a7200860b63aa7c61131bc4207,
 # sha256 0863e149...42cea4fc, the same bytes under all three TITAN names). v1.2.54 has no file there.
 # v1.3.38: the overseas file of the build of 2026-11-16 (folder MTK9681_DOHKO_1.3.38_20261116-213152, 2734101008 B,
-# plain ETag 4921e560c39548b4982b72ae012ddfcc, the same object under all three TITAN names; its FULL OTA zip was
-# downloaded on build-host, md5 = ETag 453bfd0e..., the design notes).
+# plain ETag 4921e560c39548b4982b72ae012ddfcc, the same object under all three TITAN names; the md5 of its
+# FULL OTA zip is the ETag 453bfd0e...).
 # v1.3.44: the overseas file of the build of 2026-12-04 (folder MTK9681_DOHKO_1.3.44_20261204-162022, 2734101008 B,
 # plain ETag 8699e82aaab0ea7420188321df597e27, the same object under all three TITAN names, branch
 # MT9681_DIANA_OTA_20260422 as v1.3.38; FULL OTA 1926594539 B, md5 = ETag 4da4d1f2..., post-timestamp 1796373934 =
@@ -96,8 +82,8 @@ certs = 'devices/h0062/certs/ota.x509.pem devices/h0062/certs/ota_next.x509.pem'
 
 [ota]
 # Lumen OS OTA data of the XGIMI TITAN Noir Pro (H0062), host side: read by release/ota/ota_conf.py (format and keys in
-# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since an earlier change (maintainer
-# 2026-11-29: the install opens on v1.3.38, rules.md 2.34): the X50 Ultra Max's data (devices/g0100/ota.conf: the overseas
+# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since 2026-11-29,
+# when the install for good was opened on v1.3.38: the X50 Ultra Max's data (devices/g0100/ota.conf: the overseas
 # v1.3.38 has the X50 v1.3.38 super, slots and partitions, the design notes) with its own wire id,
 # channels and package tag.
 wire_id = 'titanpro'
@@ -107,7 +93,6 @@ super_group = 'group_oem=4613734400'
 vabc = 'yes'
 # devices/h0062/certs/ota.x509.pem: RSA-4096
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 # the X50 family's fixed tag: the installer's update-<id>-beta.json, and the updater's update-<id>-test.json (beta)
 # and update-<id>-nogms.json (stable) beside it, never the same file
 manifest_tag = 'x50'
@@ -117,8 +102,8 @@ repo = 'Project-Lumen-OS/lumen-os'
 # unchanged from the running slot by update_engine and by the in-trial install; ota_conf.py checks the list)
 ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
 # the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
-# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy, owner
-# 2026-12-02), the image names it in ro.lumen.ota.last_copy
+# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy),
+# the image names it in ro.lumen.ota.last_copy
 last_copy = 'xgimiconfig'
 stage_channel = 'titanpro-test'
 
@@ -127,7 +112,7 @@ stage_channel = 'titanpro-test'
 # casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
 # The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
 # one shared feature set on EVERY model), so only real hardware differences live here.
-# Stock evidence: build-host:~/devices/h0062_mt9681/official/v1299/fs/vendor (v1.2.99). Same on every dump read: android.hardware.wifi.direct in
+# From the vendor partition of the stock v1.2.99. Same on every dump read: android.hardware.wifi.direct in
 # vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
 # (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
 airplay = '1'

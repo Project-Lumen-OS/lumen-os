@@ -16,9 +16,13 @@
 # The retired APK is banned; the shared update client must be present.
 *	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
 *	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
-*	add-gmsprops
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
-*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.version={v}	ro.lumen.models={model}	ro.lumen.dsu_install=1	ro.lumen.variant=public	ro.lumen.gms=0	ro.lumen.keys=release	ro.lumen.image_family=z9x	ro.product.product.model={name}
+*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.models={model}	ro.lumen.dsu_install=1	ro.lumen.variant=public	ro.lumen.gms=0	ro.lumen.keys=release	ro.lumen.image_family=z9x	ro.product.product.model={name}
+# init reads the product file last and its line would win, so the release name is asked in the system file, into which
+# z9x_prop.txt writes it, and in no other one
+*	prop-lines	system/build.prop	ro.lumen.version	{v}	system build.prop has @got@, not once ro.lumen.version={v}
+*	prop-none	system/system_ext/etc/build.prop	last	system_ext build.prop has @0@, which belongs into the system file	ro.lumen.version
+*	prop-none	system/product/etc/build.prop	last	product build.prop has @0@, which belongs into the system file	ro.lumen.version
 *	adb-public	system/product/etc/build.prop	system/build.prop
 # the O1 version code of the release (the updater's and the Store's compare; never 0 or missing)
 *	version-code	system/product/etc/build.prop	{v}

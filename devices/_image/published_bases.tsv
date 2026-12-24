@@ -1,6 +1,0 @@
-# The base pins that are not yet a build of this tree (a published Lumen image, or a base build kept as a file without
-# its source key): the design notes. One row per pin: the pin path a model's base_pin= names
-# (none:CODE for a model without a pin)<TAB>what that base is and who builds on it. The list only shrinks (tools/kt/kt
-# base-origin check, part of ./gradlew guards): a family that moves to a base of lineage/bases removes its row in the
-# same commit; a new row is a design error. A new model of a family still listed here needs no row.
-none:g0058	the Play 6 base build of 2026-10-24 kept as a folder, no pin: Play 6

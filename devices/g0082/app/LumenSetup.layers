@@ -1,4 +1,4 @@
-# Recipe of the Z9X first-run app (org.lumen.setup), read by tools/devices/assemble_app.py: the shared lumen-system
+# Recipe of the Z9X first-run app (org.lumen.setup): the shared lumen-system
 # module (the Android settings screens: the remote step's "other remote" opens Remotes & Accessories through it) plus
 # the app. The module is closed: no file of apps/setup may shadow it.
 app       LumenSetup

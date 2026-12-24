@@ -21,7 +21,7 @@ import org.lumen.hal.GmpfModel;
  * user's eye-protection switch, 33 boot-animation state.
  *
  * Never sent, because the vendor stores them outside /data (the Env store in the xgimicri partition, shared by the stock
- * system, a DSU trial and Lumen; gsi-stock analysis): 61 setHumanDetectOnOff / 101 setHumanDetectOnOffEx
+ * system, a DSU trial and Lumen; stock analysis): 61 setHumanDetectOnOff / 101 setHumanDetectOnOffEx
  * (key HumanDetect_OnOff, the stock switch "smart eye protection"), 126 setHumanDetectMode (key hd_cutout_mask_mod, the
  * stock follow / safe mode choice). 66 setHumanDetectScreenOnOff is not stored, but it drives the vendor's own
  * eye-protection cover (light flag 0x400 and the 503 / 603 events the stock UI reacts to), so it is not sent either:

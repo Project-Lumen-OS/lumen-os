@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- X50 (g0111) global keys: replaces the Z9X base's file as a whole (org.lumen.x50.overlay.power, priority 2100).
      The X50 image has no org.lumen.projector, so every key the Z9X file sent there did nothing
-     (gsi-stock analysis B15). Read by GlobalKeyManager.loadGlobalKeys (Lineage 21): root
+     (stock analysis B15). Read by GlobalKeyManager.loadGlobalKeys (Lineage 21): root
      <global_keys version="1">, attributes keyCode / component / dispatchWhenNonInteractive.
      Changes against the Z9X file:
        - KEYCODE_STB_POWER (rs30-power): the XGIMI BT remotes' own power keys (stock KPPOWER 113, SECONDARY_POWER 185;
-         devices/g0111/image/x50_power_keys.py REMOTE) go to org.lumen.x50.projector/.KeyReceiver: the stock
+         LayerEditKeys.kt of image-plan REMOTE) go to org.lumen.x50.projector/.KeyReceiver: the stock
          kPPowerPress rule (lumen-menu PowerPress: short = power menu, held = standby, with the light off = the light
          back). As the Z9X: NO dispatchWhenNonInteractive, so with the screen off the WAKE press only wakes the
          projector (the framework swallows it). IR, keypad and the other remotes stay KEYCODE_POWER, which the framework
@@ -16,7 +16,7 @@
          (apps/core/lumen-source: straight to the next input with a small card, as stock).
      t12: every projector key goes to org.lumen.x50.projector/.KeyReceiver (apps/LumenProjector KeyReceiver says what
      each one does: voice search, auto / manual focus, focus steps, keystone, Ambient = screen saver, app slots = the
-     app list), plus the stock keys the base layouts dropped (devices/g0111/image/x50_power_keys.py ADD: sound mode
+     app list), plus the stock keys the base layouts dropped (LayerEditKeys.kt of image-plan ADD: sound mode
      TV_AUDIO_DESCRIPTION, remote low battery TV_DATA_SERVICE). None names org.lumen.projector any more; a focus step
      still never reaches the app in front as a media key.
      t14: KEYCODE_TV_MEDIA_CONTEXT_MENU = stock MENU of the X50 remotes (BT 127, IR / keypad 139: the gear held; the
@@ -70,7 +70,7 @@
     <!-- rs30-power: the remote power key (stock kPPowerPress), to the X50 app; asleep it only wakes (no
          dispatchWhenNonInteractive, as the Z9X) -->
     <key keyCode="KEYCODE_STB_POWER" component="org.lumen.x50.projector/.KeyReceiver" />
-    <!-- rs30-menu: the RS30 remote's picture keys (devices/g0155/image/rs30_menu_keys.py: B870C 000d:3840 scancodes 172
+    <!-- rs30-menu: the RS30 remote's picture keys (LayerEditMenuKeys.kt of image-plan: B870C 000d:3840 scancodes 172
          PICTURE_MODE, 217 PRO_SETTING, 234 BRIGHTNESS), keycodes no key layout of the X50 or RS30 image sends otherwise,
          so nothing changes on the X50: the picture mode popup, the whole picture page, the light level bar -->
     <key keyCode="KEYCODE_TV_ZOOM_MODE" component="org.lumen.x50.projector/.KeyReceiver" />

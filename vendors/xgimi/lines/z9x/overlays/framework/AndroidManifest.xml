@@ -3,7 +3,7 @@
      to our apps) and res/values/config.xml (power key: short press nothing (v6.5; was sleep), long press power menu
      with "restart" only).
      Install: /system/product/overlay/LumenFrameworkOverlay.apk (0644). Signed with the image's
-     platform key by apps/build_apk.sh.
+     platform key by ./gradlew app.
      /system/product/overlay has no config.xml, so static overlays on "android" are ordered by
      priority (OverlayConfig.sStaticOverlayComparator). Live v6.2 device (`cmd overlay list android`):
      com.android.tv.overlay.framework, android.auto_generated_rro_product__, then this one (2000)
@@ -24,7 +24,7 @@
      1.0.1): + config_maxUiWidth 3840 over TvFrameworkOverlay's 1920, which capped the 4K UI at
      1920x1080 in WindowManager (see res/values/config.xml).
      Lumen OS 1.0.2 (versionCode 103): version only.
-     No code, no permissions, no sharedUserId. min/target SDK 34 come from build_apk.sh. -->
+     No code, no permissions, no sharedUserId. The build gives min and target SDK 34. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.overlay.framework"
     android:versionCode="108"

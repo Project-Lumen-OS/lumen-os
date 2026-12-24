@@ -16,9 +16,9 @@ W=$(mktemp -d) || exit 1
 trap 'rm -rf "$W"' EXIT
 PASS=0
 FAIL=0
-# the shared modules as the app's recipe takes them (assemble_app.py --modules): a module the app starts to use reaches
+# the shared modules as the app's recipe takes them (tools/apps/app modules): a module the app starts to use reaches
 # the copy without an edit here
-MODS=$(python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app LumenEyeGuard --modules) \
+MODS=$(sh "$G/tools/apps/app" --root "$G" modules g0111 LumenEyeGuard) \
   && [ -n "$MODS" ] || { echo "FAIL no module list from the LumenEyeGuard recipe"; exit 1; }
 setup() {
   rm -rf "$W/t"; mkdir -p "$W/t/apps" "$W/t/devices/g0111" "$W/t/devices/g0130/research"
@@ -210,7 +210,7 @@ mut watch_cause_dropped $SV/Watch.java 'Notice.show(app, n, why, cause)' 'Notice
 mut dialog_cause_dropped $SG/NoticeActivity.java 'Notice.text(this, n, k, c)' 'Notice.text(this, n, k, BlankCause.NONE)'
 mut string_reason_missing apps/eyeguard/res/values-de/strings.xml '    <string name="eye_reason_late">der Projektor hat zu lange zum Starten gebraucht</string>
 ' ''
-# no eye-protection setter in the guard: the projector menu's rows own them (gsi-stock analysis)
+# no eye-protection setter in the guard: the projector menu's rows own them (stock analysis)
 mut gmpf_calls_66 $SV/GmpfCall.java 'GET_HUMAN_DETECT_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_HUMAN_DETECT_ON_OFF, "getHumanDetectOnOff"),' 'GET_HUMAN_DETECT_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_HUMAN_DETECT_ON_OFF, "getHumanDetectOnOff"),
     SET_HUMAN_DETECT_SCREEN_ON_OFF(GmpfIface.DISPLAY, 66, "setHumanDetectScreenOnOff"),'
 mut gmpf_calls_66_with_row $SV/GmpfCall.java 'GET_HUMAN_DETECT_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_HUMAN_DETECT_ON_OFF, "getHumanDetectOnOff"),' 'GET_HUMAN_DETECT_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_HUMAN_DETECT_ON_OFF, "getHumanDetectOnOff"),
@@ -291,9 +291,9 @@ mut halog_no_pace vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java 
 mut t15_unclip_dropped $U/TvFocus.java '        scale(b, b.isFocused());
         unclip(b);' '        scale(b, b.isFocused());'
 mut t15_unclip_padding $U/TvFocus.java '                g.setClipToPadding(false);' ''
-# beta2 (gsi-stock analysis): the v1.2.54 hash only on v1.2.54, through the shared rule
+# beta2 (stock analysis): the v1.2.54 hash only on v1.2.54, through the shared rule
 mut rule_v1254_dropped vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);' 'X50_RULE = new HashRule(X50, X50_V1338_FIRMWARE, X50_V1338);'
-# stock v1.3.38 (gsi-stock analysis): its hash only on v1.3.38, through the same rule
+# stock v1.3.38 (stock analysis): its hash only on v1.3.38, through the same rule
 mut rule_v1338_dropped vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);' 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254);'
 mut rule_v1338_other_fw vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java 'X50_V1338_FIRMWARE = "v1.3.38";' 'X50_V1338_FIRMWARE = "v1.2.64";'
 mut rule_v1254_other_fw vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java 'X50_V1254_FIRMWARE = "v1.2.54";' 'X50_V1254_FIRMWARE = "v1.2.64";'

@@ -1,5 +1,5 @@
 # vendors/xgimi/image/test/fast_connect_stock.tsv: stock facts behind vendors/xgimi/image/vendor_fast_connect.rc
-# (read from the stock G0148 v6.17.12 and G0130 v6.16.24 file systems on build-host ~/devices/g0148_mt9660 and
+# (read from the stock G0148 v6.17.12 and G0130 v6.16.24 file systems and
 # g0130_mt9660, and from Lumen OS HB problem reports; facts only, no vendor file). Columns: key<TAB>value<TAB>source.
 service	fast_connect	G0148 vendor/etc/init/hw/init.common.rc:159 "service fast_connect /vendor/bin/fast_connect", class main, oneshot, user wifi
 driver_loader	wlan_dongle_detect	G0148 vendor/etc/init/init.insmod.rc:276, class main, oneshot: insmods the dongle modules listed in /vendor/lib/firmware/dongle.cfg

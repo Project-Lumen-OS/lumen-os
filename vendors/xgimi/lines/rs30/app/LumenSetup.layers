@@ -1,4 +1,4 @@
-# Recipe of Lumen Setup (org.lumen.setup) on the RS30, read by tools/devices/assemble_app.py: the shared lumen-system
+# Recipe of Lumen Setup (org.lumen.setup) on the RS30: the shared lumen-system
 # module (the remote step's "other remote" opens Remotes & Accessories through it) plus the app, as the Z9X builds it
 # (devices/g0082/app/LumenSetup.layers). The module is closed: no file of apps/setup may shadow it.
 app       LumenSetup

@@ -8,8 +8,8 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 ## Sources
 - The official FULL package `MTK9660_AOSP/mengqin-hl/MTK9660_AOSP_GEMINI_3.2.1_20260827-180426/
   XGIMI_GOATELEGANT_XP05A3_FULL_V3.2.1.zip` (1586889682 B, md5 507844baa442b9c612f365fe5bf4c37e, sha256
-  f3b278ec486599a602c4ce8d88f99216f1d94cd1797b9539e902d95526c06c99), unpacked on the HB compose host
-  `~/devices/g0147_mt9660/fw_v3.2.1/x` (img, fs per partition, lists, meta). The image recipe reads its fs (`var.DUMP`).
+  f3b278ec486599a602c4ce8d88f99216f1d94cd1797b9539e902d95526c06c99).
+  The image recipe reads its unpacked partitions (`var.DUMP`).
 - a user report (a G0147 unit on stock v3.2.1): getprop (slot _a, verifiedbootstate orange,
   `persist.xgimi.rc.version` B940D_CY06_CY_V1.0.3), `/proc/meminfo` MemTotal 1406936 kB, MemAvailable 492868 kB on
   stock.
@@ -25,12 +25,12 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 | audio policy, VNDK libstagefright_foundation | d4783b3e (= G0130 v6.16.24), b029d806 (= `var.SF_SHA`) | the blob set hb-v61624-a serves the trial run as it is |
 
 ## Its own data (devices/g0147)
-- `model.toml`: identity, keys (`~/.lumen-keys/g0147`, generated on the Mac only), `install_flow` live, `ota_engine`
+- `model.toml`: identity, keys (`{keys}/g0147`, generated only where the keys are), `install_flow` live, `ota_engine`
   none (release kind trial: `system_dsu.img` + `trial.sh`), the Lumen OS Live catalog row; `[build]` = the line
   recipe without the flags ota and install (`flags_off`, and `liveonly` derived for every plan, t1 included): no
   LumenUpdater, gate, bootctl, OTA props, no LumenDsuInstall and no `ro.lumen.dsu_install`, and the base's
   otacerts.zip (the AOSP test key) removed; verify.tsv refuses an image of such a model, of any kind, that carries any
-  of them or any ro.lumen.ota.* property (tools/devices/test/live_only_test.py proves each check red on a made-up image
+  of them or any ro.lumen.ota.* property (tools/devices/test/image_plan_test.py proves each check red on a made-up image
   that has it, in all 9 plans).
 - `image/z6xpro_prop.txt`, `image/z6xpro_lumen_prop.txt`: the line's prop blocks with this model's identity
   (`ro.lumen.models=G0147`: the blobs reader of a trial run reads the stock slot only on the codes of the image).

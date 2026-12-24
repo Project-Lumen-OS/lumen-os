@@ -6,7 +6,7 @@
  * Wire (stock IDisplayType$KstPoint.writeToParcel @054514 / readFromParcel @0543fc of com.xgimi.middle.jar, read
  * through AidlWire): stable parcelable frame { byte kstMode (writeByte), PointCoordinate[] pointData
  * (writeTypedArray) }, PointCoordinate = frame { int S16X, int S16Y }.
- * Array length and order (S0, devices/goat_elegant/stock analysis (a)): the stock wrapper
+ * Array length and order (S0, stock analysis (a)): the stock wrapper
  * com.xgimi.middle.DisplayManagerWrapper builds 81 elements, index r * 9 + c of the Z9X 9x9 grid
  * (correctKeystone @02fd6c, checkTrapezoidCoordinate @02d334, getCorrectKeystone @02ff74), the same
  * KeyStoneFullCoordinates grid the Z9X stock sends; correctKeystone sends setCorrectKeystoneFullPiont(kstMode, kst).

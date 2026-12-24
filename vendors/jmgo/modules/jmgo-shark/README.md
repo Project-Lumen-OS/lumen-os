@@ -24,4 +24,4 @@ Host tests: `bash vendors/jmgo/modules/jmgo-shark/test/run.sh` (= `./gradlew :jm
 
 Where it runs: the KD11CN image has no projector app of Lumen yet (`devices/kd11cn/model.toml` `apps`); the host that
 calls `DlpPower` before Android sleeps and after it wakes comes with the JMGO family adapter of the one projector app
-(`docs/architecture/ADD_A_PROJECTOR.md` B, C).
+(`image-plan/ADDING_A_MODEL.md`).

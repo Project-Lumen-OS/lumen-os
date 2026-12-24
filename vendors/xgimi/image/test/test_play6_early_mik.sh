@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of devices/g0058/image/lumen_early_mik.rc (every Play 6 image, docs/play6/FIRST_BOOT_CUTOFF.md 2.1):
+# Host test of devices/g0058/image/lumen_early_mik.rc (every Play 6 image):
 #   - rc syntax: comments, one 'on' block, 4-space commands, only insmod of /vendor/lib/modules/*.ko and two
 #     'write /proc/boottime' marks, no service, no exec, no setprop, no other trigger
 #   - the trigger is late-fs AND ro.boot.xgimi.modelname=G0058 (no other projector runs it)
@@ -39,15 +39,8 @@ mods=$(echo "$cmds" | sed -n 's#^insmod /vendor/lib/modules/\(.*\)\.ko$#\1#p' | 
 check "module list equals the pinned vendor order" '[ "$mods" = "$PINNED" ]'
 check "no module twice" '[ -z "$(echo "$mods" | tr " " "\n" | sort | uniq -d)" ]'
 
-# the recipe: one need and one install in every variant
-P6PLAN() { python3 -B "$G/tools/build/build.py" plan g0058 t41 "$@" 2>&1; }
-for o in none --diag --ota --gms --no-dexpreopt --usb-adb; do
-  if [ "$o" = none ]; then plan=$(P6PLAN); else plan=$(P6PLAN "$o"); fi
-  ni=$(printf '%s\n' "$plan" | grep -c -E ' install 0644 lumen_early_mik\.rc [^ ]*/system/etc/init/lumen_early_mik\.rc$')
-  nn=$(printf '%s\n' "$plan" | grep -E '^ *[0-9]+ need ' | grep -c -E ' lumen_early_mik\.rc( |$)')
-  check "recipe installs it once in variant t41 $o" '[ "$ni" = 1 ] && [ "$nn" = 1 ]'
-done
-check "no diag-only line for it in the steps" '! grep -E "^diag[[:space:]]" "$G/devices/g0058/image/steps.tsv" | grep -q play6_early_mik'
+PLAN=$G/image-plan/layer/plans/g0058.tsv
+check "the image has it once" '[ "$(grep -c -P "^file\t-\tetc/init/lumen_early_mik\.rc\tdevices/g0058/image/lumen_early_mik\.rc\t-\t0644\t" "$PLAN")" = 1 ]'
 
 # the watchdog boot path of every firmware we accept
 STOCK=$G/vendors/xgimi/image/test/early_mik_stock.tsv

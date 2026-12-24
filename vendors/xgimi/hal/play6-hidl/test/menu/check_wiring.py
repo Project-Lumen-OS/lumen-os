@@ -12,7 +12,8 @@ import glob, json, os, re, sys
 APP = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GSI = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(APP, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(GSI, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 P = os.path.join(APP, "src/org/lumen/projector")
 # the Play 6 family adapter: in the repository its files sit there, in the assembled tree under P
 A6 = os.path.join(GSI, "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector")
@@ -173,7 +174,7 @@ def shared(rel):
     return read(os.path.join(APP, rel)) or read(os.path.join(GSI, "apps/LumenProjector/core", rel))
 if "new SettingsRows(" in mf:
     mp += shared("src/org/lumen/projector/panel/SettingsRows.java")
-prof = menu_layers.effective(os.path.join(GSI, "devices/g0058/menu.json")) if os.path.exists(os.path.join(GSI, "devices/g0058/menu.json")) \
+prof = lumen_apps.menu(os.path.join(GSI, "devices/g0058/menu.json")) if os.path.exists(os.path.join(GSI, "devices/g0058/menu.json")) \
     else json.load(open(os.path.join(APP, "assets/lumen_menu/menu.json")))
 FID = "src/org/lumen/menu/FeatureId.java"
 consts = dict(re.findall(r'^    ([A-Z0-9_]+)\("([a-z0-9_.]+)", FeatureKind', read(os.path.join(GSI, "apps/core/lumen-menu", FID))

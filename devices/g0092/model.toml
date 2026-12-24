@@ -35,8 +35,8 @@ install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'
 channel = 'none'
-# its own platform and OTA keys (tools/devices/gen_device_keys.sh g0092, on the Mac only), never the Z9X release set
-keys_dir = '~/.lumen-keys/g0092'
+# its own platform and OTA keys (tools/devices/gen_device_keys.sh g0092, only where the keys are), never the Z9X release set
+keys_dir = '{keys}/g0092'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
 image = 'none'

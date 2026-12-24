@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
 /**
  * The X50 family side of Dynamic laser (beta), a Lumen Store module
  * (org.lumen.module.dynamiclight, 2026-12-12: installed from the Store, its own row, installed = on): the light
- * ({@link Light}, DisplayManager 116 setUserLumensModeAndLevel with bSave 0, runtime only, an earlier change the design notes; the
+ * ({@link Light}, DisplayManager 116 setUserLumensModeAndLevel with bSave 0, runtime only, the design notes; the
  * user's own level, DM 7, as the full light, back with the same call at that level) that Lumen Core's LightGovernor
  * holds for the module, and the vendor's dynamic black off at runtime with its RAM mark ({@link #dbleOff},
  * {@link #dbleBack}, the family's {@link DbleSwitch}: the dble lease the module holds while its rule is active, this

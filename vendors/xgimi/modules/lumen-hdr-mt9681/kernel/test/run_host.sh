@@ -4,7 +4,7 @@
 # module builds, runs the meta test (highlight options and the original-engine digests), both with the module's build
 # tools `kt lumen-hdr` (tools/kt/src/main/kotlin/org/lumen/kt/hdr: the tree's tools/kt/kt, else a kotlinc build of
 # those files alone), then host_test.py on the test clip and the stock HDR.ini. Exit 77 (a SKIP for
-# tools/arch/suites.sh) with the reason when this host lacks an input of the second part: a python with numpy +
+# tools/suites.tsv) with the reason when this host lacks an input of the second part: a python with numpy +
 # imageio_ffmpeg (LH_PY, default python3), the clip (LH_CLIP, test/make_clip.py makes one) or the stock ini (LH_INI).
 #   LH_PY=... LH_CLIP=... LH_INI=... sh kernel/test/run_host.sh (in the module folder)
 set -eu

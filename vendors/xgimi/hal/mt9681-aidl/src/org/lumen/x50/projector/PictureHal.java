@@ -4,7 +4,7 @@ package org.lumen.x50.projector;
 /**
  * The X50 family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (stock
  * newsettings PictureViewModel / PictureRepository / PictureUtils of the X50 v1.2.64 and the RS30 v1.1.42,
- * devices/g0155/stock analysis): one method per vendor call, the values and their order are
+ * stock analysis): one method per vendor call, the values and their order are
  * PictureSequences'. Gmpf sends them only where ModelMenu names the row (ModelMenu.extras) and refuses them elsewhere.
  */
 interface PictureHal {

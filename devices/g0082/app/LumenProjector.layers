@@ -1,4 +1,4 @@
-# Recipe of the Z9X projector app (1.1 line), read by tools/devices/assemble_app.py: the shared projector menu
+# Recipe of the Z9X projector app (1.1 line): the shared projector menu
 # (apps/core/lumen-menu: quick panel D, game menu, their icons, strings, fonts and controller frames) with the Z9X
 # profile, the shared gmpf clients (vendors/xgimi/modules/lumen-gmpf), then the Z9X app (its screens, its HAL clients and its
 # menu adapters HidlFeatures / Z9xGameIo).

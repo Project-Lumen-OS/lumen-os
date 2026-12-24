@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * X50 ONLY: the stock X50 game menu sequences (xhplayer, devices/g0111/stock analysis) for the shared game
+ * X50 ONLY: the stock X50 game menu sequences (xhplayer, stock analysis) for the shared game
  * menu (apps/core/lumen-menu GameMenu.Io, adapter org.lumen.projector.panel.X50GameIo). Plain Java, host-tested by
  * test/GameTest. lumen-hal thread only (Gmpf refuses the main thread).
  *

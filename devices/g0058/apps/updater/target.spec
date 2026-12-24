@@ -1,6 +1,6 @@
 # The UpdateTarget of the Play 6 (G0058): what the one updater app apps/updater is built with for this model
 # (apps/updater/README.md, format and words). devices/g0058/app/LumenUpdater.layers writes the app's
-# src/org/lumen/updater/Target.java from it (gen apps/updater/tools/UpdaterTarget.java); its manifest is
+# src/org/lumen/updater/Target.java from it (gen updater-target); its manifest is
 # AndroidManifest.xml beside this file (system uid and RECOVERY for /cache and the BCB). Data only.
 doc The Play 6 (G0058) facts of the shared updater (apps/core/lumen-updater, UpdateTarget): the ro.lumen.*
 doc properties, wire id play6, the play6 channel (no beta channel), the general install guide, a whole recovery

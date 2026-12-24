@@ -7,7 +7,7 @@ package org.lumen.x50.projector;
  * the same calls), each one ProjectorFocusManager call that Gmpf sends only on a gmpf hash whose firmware has it
  * (GmpfFirmware.LENS_MEMORY). 107-110 are BANNED rows of the design notes
  * (R-nimble), unbanned for this app only with their argument ranges (devices/g0111/research/unbanned_lumenprojector.tsv,
- * gsi-stock analysis: the vendor keeps the positions in two keys of its own Env store and moves the
+ * stock analysis: the vendor keeps the positions in two keys of its own Env store and moves the
  * lens with its own motor control, no calibration and no partition is written). Plain Java so LensMemory is host-tested.
  */
 interface LensMemoryHal {

@@ -1,4 +1,4 @@
-# Recipe of the X50 HDMI input app (org.lumen.tvinput, APK name LumenTvInput), read by tools/devices/assemble_app.py:
+# Recipe of the X50 HDMI input app (org.lumen.tvinput, APK name LumenTvInput):
 # the one HDMI input app (apps/tvinput, the sources the Z9X image pins) with the X50 family's build version and no
 # data of its own: its source picker is gone, the Source key card of the projector app (lumen-source) lists the
 # inputs on every model. The Z9X and HB images keep their pinned / own LumenTvInput / LumenTvInput APKs.

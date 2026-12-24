@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * One projector family's XGIMI firmware facts, read from its stock dumps (build-host ~/devices, the design notes in
+ * One projector family's XGIMI firmware facts, read from its stock dumps (the design notes in
  * the README): the stock ro.product.ab_ota_partitions (product build.prop of the stock slot: the partitions XGIMI's own
  * update writes into the other half), the A/B pairs of /dev/block/by-name, and what this model keeps out of the copy
  * or out of Lumen's own update.

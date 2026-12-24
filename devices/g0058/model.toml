@@ -27,7 +27,7 @@ install_flow = 'play6-wifi'
 ota_engine = 'recovery-block'
 ota_wire_id = 'play6'
 prop_namespace = 'ro.lumen'
-keys_dir = '~/.lumen-keys/play6'
+keys_dir = '{keys}/play6'
 certs = 'tools/play6/certs'
 app_prefix = 'Play6'
 channel = 'play6'
@@ -40,72 +40,14 @@ hal_codes = 'research/play6/gmpf_codes_play6.tsv'
 hal_banned = 'none'
 
 [build]
-# Lumen OS build descriptor: XGIMI Play 6 (dragon_healthy, G0058). Data only, read by tools/build/build.py
-# (tools/build/README.md); steps devices/g0058/image/steps.tsv, run as root in the lineage-builder container
-# of the build host (runner) over the base build in /out (base_export.sh id must equal the Mac's base_id.txt).
-# built: outputs of tools/build/build_test.sh steps 1-5 on the Mac (APKs on the Play 6 keys, sign_play6.py base and
-# pinned), staged flat into ~/<remote_dir>/in next to the repository files; never a key. Also the keystone
-# SurfaceFlinger build/play6/sf/surfaceflinger (build-logic/base/base.sh build g0058 lib over this base, pinned by SF_SHA below).
-# The screen mirroring receiver (LumenMiracast, Java only) and its Wi-Fi Direct TV overlay are built from source
-# with the Play 6 key, so is AirPlay with the casting screen since 2026-11-21 (its armeabi-v7a library from the pin).
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = 'G0058'
-keys = 'play6'
-ota_channel = 'none'
-base = 'dir {BASE}'
 base_pin = 'none'
 apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
-# apps that enter the image as their published APK with their own key (devices/_image/prebuilt.tsv)
-props = 'devices/g0058/image/props.tsv devices/g0058/image/product_prop.txt apps/core/lumen-privacy/image/stats_apps_prop.txt'
-overlays = 'devices/g0082/image/v1/lumen_adb_net.rc platform/image/etc/privapp-permissions-home.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/privapp-permissions-store.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/etc/home-default-permissions.xml platform/image/etc/projector-default-permissions.xml platform/image/etc/sysconfig-nogms.xml platform/image/bootanimation.zip vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl devices/g0058/image/lumen_compat_lens.rc devices/g0058/image/lumen_bt_roles.rc devices/g0058/image/lumen_perf.rc devices/g0058/image/lumen_gapps.rc devices/g0058/image/lumen_gapps.sh vendors/xgimi/image/nui_fifo.rc vendors/xgimi/image/nui_fifo.sh devices/g0058/image/lumen_recovery.rc devices/g0058/image/lumen_recovery.sh vendors/xgimi/image/diag/earlylog.rc vendors/xgimi/image/diag/earlylog.sh devices/g0058/image/earlylog_usb.sh vendors/xgimi/image/diag/lumen_escape.rc vendors/xgimi/image/diag/lumen_escape.sh devices/g0058/image/lumen_boottiming.rc devices/g0058/image/lumen_boottiming.sh devices/g0058/image/lumen_early_mik.rc devices/_image/debloat_gsi_tv_arm.txt devices/_image/debloat_launcher.txt devices/g0058/image/debloat.txt apps/core/lumen-audio/image/lumen_boot_sound.rc platform/image/lumen_kmod.rc platform/image/lumen_kmod.sh vendors/xgimi/image/kprofiles.tsv vendors/xgimi/kernel/lumen_port/prebuilt/lumen_port_k419.ko'
-tools = 'tools/lumen/dexpreopt.sh tools/build/check_privapp.py tools/build/base_export.sh tools/lumen/lumen_checks.py tools/lumen/apkinfo.py devices/g0058/image/gms_install.py devices/g0058/image/ota_certs.py devices/_image/resume_key.py'
-built = 'build/play6/LumenFrameworkOverlay.apk build/play6/LumenTvSettingsOverlay.apk build/play6/LumenProjector.apk build/play6/signed/LumenHome.apk build/play6/signed/LumenTvInput.apk build/play6/signed/LumenLineagePlatformOverlay.apk build/play6/signed/LumenSetup.apk build/play6/LumenUpdater.apk build/play6/LumenMiracast.apk build/play6/LumenWifiP2pOverlay.apk build/play6/LumenPackageInstallerOverlay.apk build/play6/LumenSystemUIOverlay.apk build/play6/lumen_play6_ota.x509 base_id.txt base_signed gms build/play6/sf/surfaceflinger build/play6/LumenKeyboard.apk build/play6/LumenFiles.apk build/play6/LumenStore.apk'
-steps = 'devices/g0058/image/steps.tsv'
-# the build host (since 2026-12-07; the retired ProBook was builder.env): its docker group runs the lineage-builder
-# container, ~/lineage holds the prebuilts build_image reads, the base build is the copy ~/lumen-builder-backup/play6-out
 host = 'build-host'
 remote_dir = 'play6-work'
 runner = 'docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v {home}/lineage:/src:ro -v {home}/lumen-builder-backup/play6-out:/out:ro -v {home}/play6-work:/work lineage-builder'
-runner_out = '/work'
-# release: the public image of a version (x.y.z, x.y.z-betaN), what release/image/release_image.sh made of a tested tN
-# image for play6-1.0.10-beta1 .. beta4 and 1.0.10 (props.tsv flag rel: adb needs authorisation, USB debugging off, adb
-# stays on Wi-Fi port 5555 by design decision: the Play 6 has no USB device mode; version, version code and build id
-# of the release)
-variants = 'test: release:--release'
-fs = 'ext4'
-pack = 'build_image {IMAGE_INFO} /src'
-pack_tool = '/out/host/linux-x86/bin'
-version = 'test:t[0-9].* pub:[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'
-options = '--diag:diag --usb-adb:usbadb --no-dexpreopt:nodex --exp:expall --exp=:exp --gms:gms --ota:ota --release:rel'
-refuse = 'pub,!rel:a version VARIANT is the public release: --release; test,rel:--release takes a version, not tN; usbadb,rel:--usb-adb and --release do not go together; diag,rel:a release image carries no boot logger (--diag); gms,rel:the Google test edition is never a release; ota,rel:the Play 6 release has no updater (--ota); exp,rel|expall,rel:a release carries no experiment (--exp); nodex,rel:a release is dexpreopted'
-samples = 't40 1.0.10-beta5'
 tag = '{v}'
-tag_suffix = 'gms:_gms'
-vcode = 'test'
-'vcode.pub' = 'xyz'
-'vname.gms' = 'play6-{v}-gms'
-'vname.pub' = '{v}'
-vname = 'play6-{v}'
-'build_id.pub' = '{env:BUILD_ID|lumen-play6-{v}-{utcday}}'
-build_id = '{env:BUILD_ID|{vname}-{utcmin}}'
-'var.root' = '{t}'
-'var.sys' = '{t}/system'
-'var.img' = '{t}/system_play6_{tag}.img'
-'var.OUTDIR' = '/out/target/product/generic'
-'var.BASE' = '{OUTDIR}/system'
-'var.DEXP' = '/out/soong/dexpreopt_arm'
-'var.IMAGE_INFO' = '{OUTDIR}/obj/PACKAGING/systemimage_intermediates/system_image_info.txt'
-# The keystone SurfaceFlinger (steps.tsv 1d). SF_BASE_SHA: the base build's own
-# /system/bin/surfaceflinger (built 2026-10-24, before lineage/patches/sf/0001 got stock sampling in lumen-os
-# d0ba63d), the only base the binary is swapped into. SF_SHA: the binary the lib build ([base]) made over that base
-# with that 0002 (the 1.0.7-kst1 one: GL_LINEAR on every layer, edge AA, 4x MSAA, like stock GLESTrapezoidalRenderEngine).
-# A new base build carries the patch itself: then drop step 1d and both pins, do not re-pin to the base's binary.
-'var.SF_BASE_SHA' = 'f51b92de1d9996d8ee03fae651b71a3cd7283c6028770dccf4d60615e8720b49'
-'var.SF_SHA' = '7c2cd71bcc7a23adda8b10818cc4f62045b4c90b7d9ec7ca49e56b4c7a921f3b'
-'var.EXPS.exp' = '{exp}'
-'var.EXPS.expall' = '1,2,3,5'
-'var.EXPS' = '-'
-# the base's services.jar fix (tools/base_patch/framework.tsv)
 framework = 'p6'
 
 [catalog]
@@ -141,9 +83,8 @@ miracast = '1'
 mirror_4k = '0'
 
 [base]
-# The LineageOS 21 base build of this model: build-logic/base/base.sh (keys and their types: TYPES['base'] of
-# tools/devices/layered.py), from the pinned tree of lineage/manifests/lumen-lineage-21.xml; patches names folders of
-# lineage/patches, laid over the read-only tree by build-logic/base/overlay.sh.
+# The LineageOS 21 base of this model: docs/BASE.md. The sources are those of lineage/manifests/lumen-lineage-21.xml, and
+# patches names folders of lineage/patches in the order in which they are laid over them.
 # The Play 6 base (the HB builds on it too). Its kernel 4.19 has no userfaultfd, so concurrent copying GC: with the
 # GSI default (uffd GC) the dexpreopted boot image is unusable there and odrefresh recompiled it at every boot. The
 # lib build gives the keystone SurfaceFlinger swapped into an existing image (SF_SHA of [build]).

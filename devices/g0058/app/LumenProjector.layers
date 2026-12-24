@@ -1,9 +1,9 @@
-# Recipe of the Play 6 projector app, read by tools/devices/assemble_app.py.
+# Recipe of the Play 6 projector app.
 # The shared files of apps/LumenProjector/core (its FILES list), the HIDL transport (the file
 # vendors/xgimi/hal/hidl/src/org/lumen/projector/hal/HidlCaller.java), the shared gmpf layers, the Play 6 HAL family adapter play6-hidl (with the Play 6 menu suite),
 # the core by its list and features (the texts and icons of the Play 6 pages: core feature texts-play6),
 # the modules and this model's data, the Play 6 manifest. No legacy layer: apps/LumenProjector is gone (step 3b).
-# Forks of core files keep a row in tools/play6/forks.tsv. tools/play6/build_play6.sh builds the assembled tree.
+# Forks of core files keep a row in tools/play6/forks.tsv. `./gradlew apps` builds the assembled tree.
 
 app       LumenProjector
 base      apps/LumenProjector/core apps/LumenProjector/core.shared

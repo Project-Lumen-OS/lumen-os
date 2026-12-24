@@ -159,7 +159,7 @@ GmTvManager	181	getElderColorLevel	getElderColorLevel [-]; senior colour row, st
 GmTvManager	182	setElderColorLevel	setElderColorLevel [-]; senior colour row, 0..2 only while the switch is on (stock ElderlyColorDialog)
 GmTvManager	191	setHGiGMode	setHgig [-]; game bar HDR settings with 174, only while 78 reads HDR10, stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) OtherViewModel.setHdrMode
 GmTvManager	192	getHGiGMode	getHgig [-]; stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) OtherViewModel.getCurrentHdrMode
-MotionDetectionManager	2	getMotionDetection	getMotionDetection [Z9X IGmpf 584]; fit to my screen size (docs/fit_screen/DESIGN.md 9.3), read only, FIT_SCREEN gate, at most 20 per minute 80 ms apart (GmpfClient), 5 per fit; stock newsettings MotionDetectionManagerWrapper.getMotionDetection:41 (IMotionDetectionManager proxy readTypedObject MsensorDataStruct)
+MotionDetectionManager	2	getMotionDetection	getMotionDetection [Z9X IGmpf 584]; fit to my screen size, read only, FIT_SCREEN gate, at most 20 per minute 80 ms apart (GmpfClient), 5 per fit; stock newsettings MotionDetectionManagerWrapper.getMotionDetection:41 (IMotionDetectionManager proxy readTypedObject MsensorDataStruct)
 MotionDetectionManager	4	setAngTriggerAF	setMoveAf [Z9X IGmpf 587]
 MotionDetectionManager	5	getAngTriggerAF	getMoveAf [Z9X IGmpf 588]
 MotionDetectionManager	6	setAccTriggerAK	setMoveAk [Z9X IGmpf 585]
@@ -179,7 +179,7 @@ ProjectorFocusManager	33	setProjScreenAdp	setObstacleAvoid [Z9X IGmpf 292]
 ProjectorFocusManager	34	getProjScreenAdp	getObstacleAvoid [Z9X IGmpf 291]
 ProjectorFocusManager	35	setProjCurtainAdp	setCurtainFit [Z9X IGmpf 290]
 ProjectorFocusManager	36	getProjCurtainAdp	getCurtainFit [Z9X IGmpf 289]
-ProjectorFocusManager	46	getTofDistance	getTofDistance [Z9X IGmpf 279]; fit to my screen size (docs/fit_screen/DESIGN.md 9.3), read only, FIT_SCREEN gate, at least 1 s apart and at most 6 per minute (GmpfClient), 3 per fit (FitRun); stock newsettings CalibrationTofDialog.java:424, CalibrationCurtainDialog.java:1197, HallCalibrationDistanceDialog.java:239 via ProjectorFocusManagerWrapper:238
+ProjectorFocusManager	46	getTofDistance	getTofDistance [Z9X IGmpf 279]; fit to my screen size, read only, FIT_SCREEN gate, at least 1 s apart and at most 6 per minute (GmpfClient), 3 per fit (FitRun); stock newsettings CalibrationTofDialog.java:424, CalibrationCurtainDialog.java:1197, HallCalibrationDistanceDialog.java:239 via ProjectorFocusManagerWrapper:238
 ProjectorFocusManager	53	newAutoKst	newAutoKst [Z9X IGmpf 272]; EXCEPTION row of banned.tsv (2026-10-29, 9.1); mode 9 / 10 / 11 only, as the stock G0130 callers (SystemUI CurtainAdaptManager 11, newsettings KeyStoneManager 9, KeyStoneWind 10); hb-t7: also 12, approved 2026-10-30, the "Continue" (OK) of the fit-to-screen hint window, stock HB SystemUI_release_838 com/xgimi/systemui/focus/keystonewind/AuxiliaryCurtainAlignDialog.kt (jadx AuxiliaryCurtainAlignDialog.java:228-230 onKeyUp keyCode 23 -> dismiss(), GmDisplayManager.newAutoKst(12)), shown by FocusUIV2.onProjectorFocusEventCall on focusEvent 105 "AK_Curtain_Fit_Guide" (FocusUIV2.java:584-588)
 ProjectorFocusManager	85	setPowerOnAFUseDistance	setSmartAutofocus [Z9X IGmpf2 91]
 ProjectorFocusManager	86	getPowerOnAFUseDistance	getSmartAutofocus [Z9X IGmpf2 90]

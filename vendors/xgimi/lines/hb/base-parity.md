@@ -1,12 +1,12 @@
 # HB line on the g0058 arm base of this tree: parity proof (stage 10)
 
-The HB recipe (`devices/g0130/image/steps.tsv`) builds the one image of the Z9X HB line: G0130, G0148 and G0118
+The HB recipe (`image-plan/layer/recipes/hb.tsv`) builds the one image of the Z9X HB line: G0130, G0148 and G0118
 (`vendors/xgimi/lines/hb/hb.toml`). Against the current published HB beta: `hb-1.0.10-beta37` (public image with
-updates). Method as RS 20 and X50 (`docs/architecture/BASE_FROM_SOURCE.md` "Parity proof per family"):
+updates). Method as RS 20 and X50:
 `tools/build/manifest.py` over both images mounted read-only, then every differing row explained here.
 
 The new image: G0130 `hb-1.0.10-beta49-release` (public kind, `--release`; a TEST build, never published, deleted after
-this check) composed rootless on build-host on 2026-12-08 from on the g0058 base c902900c
+this check) composed rootless on 2026-12-08 on the g0058 base c902900c
 (`[base]` of `devices/g0058`, built from this tree on 2026-12-08, `eng.root.20261208.050545`), image sha256
 d212822dcfab22f6, 5868 entries. The stage: this tree's 17 apps on the HB platform key (`./gradlew apks -Pmodel=g0130
 -Plumen.keys=release`) and the base's platform set re-signed by `tools/devices/sign_device.py g0130` (base-import of the

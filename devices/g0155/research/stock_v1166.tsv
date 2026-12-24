@@ -1,9 +1,9 @@
 # The stock facts of the XGIMI RS30 Ultra Max Flagship (G0155) on stock v1.1.66, a build XGIMI's updater gives it after
 # its own v1.1.42 (stock_v1142.tsv). No G0155 unit was read on it: the official v1.1.66 FULL OTA
 # https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/
-# MTK9681_DOHKO_1.1.66_20261021-022104/ is one object for XR08C (G0155), XR05C (G0171) and XR06C (G0169), unpacked on
-# build-host ~/devices/g0169_mt9681/fw1166/u; units of the other two models run it (devices/g0171/research/stock_v1166.tsv,
-# the maintainer's G0169 a user report). Against v1.1.42 every input of the trial image is the same: the gmpf interface hash
+# MTK9681_DOHKO_1.1.66_20261021-022104/ is one object for XR08C (G0155), XR05C (G0171) and XR06C (G0169).
+# Units of the other two models run it (devices/g0171/research/stock_v1166.tsv,
+# a user report of a G0169). Against v1.1.42 every input of the trial image is the same: the gmpf interface hash
 # and its 1228 codes, the vendor and system gmpf libraries and com.xgimi.middle.jar, the files of the blobs set, the
 # vendor init, sepolicy and VINTF files, the kernel (one build, the same config; the Image differs in its build-id note
 # and the per-build module signing certificate), framework-res, vcontrol, the remote list and key layout, the power HAL

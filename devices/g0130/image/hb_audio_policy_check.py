@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS on the XGIMI Z9X HB (goat_elegant, G0130), test builds from t7 on: the audio policy gate of compose_hb.sh
-#. Read only. Usage:
+# Lumen OS on the XGIMI Z9X HB (goat_elegant, G0130), test builds from t7 on: the audio policy gate of the image.
+# Read only. Usage:
 #   python3 -I hb_audio_policy_check.py VENDOR_ETC STAGED_XML
-# VENDOR_ETC is the extracted stock HB /vendor/etc (the builder's ~/devices/g0130_mt9660/work/fs/vendor/etc),
+# VENDOR_ETC is the extracted stock HB /vendor/etc,
 # STAGED_XML the file lumen_audio.rc binds over /vendor/etc/audio_policy_configuration.xml.
 #
 # 1. VENDOR_ETC/audio_policy_configuration.xml is the pinned HB vendor file (sha256 below).

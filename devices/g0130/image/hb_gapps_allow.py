@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""hb_gapps_allow.py: tools/ota/gapps_allow.py for the XGIMI Z9X HB (goat_elegant, 32-bit userspace).
+"""hb_gapps_allow.py: release/ota/gapps_allow.py for the XGIMI Z9X HB (goat_elegant, 32-bit userspace).
 
     python3 -I hb_gapps_allow.py gen ZIP --url URL       the block of one MindTheGapps arm ATV zip
     python3 -I hb_gapps_allow.py check ALLOW [ZIP...]    the Z9X format and rules, for arm zips
 
 The HB list is devices/g0130/image/gapps_allow.txt (image path /system/etc/lumen/gapps_allow.txt, the
-same path and format as the Z9X list, read by the unchanged tools/ota/image/lumen_gapps_addon.sh and
-installer/lib/gapps_fill.sh). Every rule is the Z9X one (tools/ota/gapps_allow.py: the members the no-Google
+same path and format as the Z9X list, read by the unchanged release/ota/image/lumen_gapps_addon.sh and
+installer/lib/gapps_fill.sh). Every rule is the Z9X one (release/ota/gapps_allow.py: the members the no-Google
 edition leaves out, tools/lumen/nogms_remove.txt; the five overlaid trees; part= by the same formula, at least
 512 MiB; never remove a published block). The only difference: the zip name says 'arm' (32-bit), not 'arm64',
-so the zip= line pattern is widened HERE, in this process only. tools/ota/gapps_allow.py itself is a Z9X input
+so the zip= line pattern is widened HERE, in this process only. release/ota/gapps_allow.py itself is a Z9X input
 (devices/_baseline/mac/z9x_inputs.ok) and stays byte for byte as it is.
 """
 import os

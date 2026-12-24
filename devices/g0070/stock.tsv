@@ -1,6 +1,6 @@
 # devices/g0070/stock.tsv: the stock facts of the T10 (G0070) behind its model data, read from the official package of its
-# stock v1.6.3 (MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404, the FULL OTA unpacked on build-host
-# ~/devices/g0070_mt9952/fw_v1.6.3/new) and a unit's Lumen Installer dump of the same build (a user report: its boot and
+# stock v1.6.3 (MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404, the FULL OTA unpacked)
+# and a unit's Lumen Installer dump of the same build (a user report: its boot and
 # bootdata of slot a are the package's images). The package's own facts first (one model runs it in Lumen, so they live
 # here and not in a firmware folder), then the model's. tools/devices/test/stock_facts.py holds the model's data (registry,
 # HAL table, menu, restore rows, remotes) against these lines. Columns: kind, key, value, evidence.

@@ -1,5 +1,5 @@
 # The JMGO KD11CN manifest: the core manifest (apps/LumenProjector/core/AndroidManifest.xml) with the changes of the
-# JMGO HIDL family, the patch line of devices/kd11cn/app/LumenProjector.layers (assemble_app.py rule 10):
+# JMGO HIDL family, the patch line of devices/kd11cn/app/LumenProjector.layers (image-plan/README-apps.md):
 # sharedUserId android.uid.system (stock's caller of the shark HAL, com.jmgo.hippo, is a system uid app, so the vendor
 # policy is written for that domain), and no component whose class is not in this app yet (the core classes still
 # bound to XGIMI's HAL: manual focus, standby, recents, setup bridge, panel requests, OTA state, boot receiver, the
@@ -9,7 +9,7 @@
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
 @@ -15,7 +15,8 @@
-   (V61_IMAGE_PLAN.md) and self-granted at runtime as a fallback (GRANT_RUNTIME_PERMISSIONS).
+   (v6.1 design) and self-granted at runtime as a fallback (GRANT_RUNTIME_PERMISSIONS).
  -->
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 -    package="org.lumen.projector">
@@ -37,7 +37,7 @@
 -            android:resizeableActivity="true"
 -            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection" />
  
-         <!-- Lumen OS 1.0: Recent apps on long-press HOME (speed spec 6, PLAN C21). The ASSIST target of the
+         <!-- Lumen OS 1.0: Recent apps on long-press HOME (speed spec 6). The ASSIST target of the
               ASSISTANT role (invocation_type 5 = long-press HOME shows Recents; any other assist forwards
               to Lumen Home search). Translucent (the app just left stays visible for its thumbnail), own
               task, never in recents, no history, no relaunch on config changes. -->

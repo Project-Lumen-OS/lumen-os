@@ -2,7 +2,7 @@
 # against the G0082 table of the HIDL gmpf family (the menu rules' PM / PM_WIRE arrays). Source: the unit's own
 # newsettings 6.02.05.68_db (a user report, release_838_newsettings.slim.apk): the children of
 # image/image_mode_3_state of raw/settings_tree_product_mudanpro and each node's definition in res raw (*.json: "action",
-# "other" = the vendor id setPictureMode sends). Read on build-host with the working notes.
+# "other" = the vendor id setPictureMode sends).
 # Columns: stock node, Lumen token (- = none), vendor id on G0092, the G0082 id of that token (- = no G0082 mode),
 # shown (yes = the G0092 profile offers it: the ids are equal, so the family's table sends the right mode), stock action
 node	token	g0092_id	g0082_id	shown	action

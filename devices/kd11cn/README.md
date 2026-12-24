@@ -1,6 +1,6 @@
 # JMGO KD11CN (N5S Ultra Max): Lumen OS Live test images
 
-The first projector of another vendor (docs/architecture/ADD_A_PROJECTOR.md section C): vendor `vendors/jmgo`
+The first projector of another vendor (image-plan/ADDING_A_MODEL.md): vendor `vendors/jmgo`
 (vendor.conf and the dump reader `tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
 `model.toml`), this model
 as data. Private TEST images only (`kd11cn-tN`, Lumen OS Live): no install, no OTA, no release, no installer row.
@@ -22,9 +22,9 @@ as data. Private TEST images only (`kd11cn-tN`, Lumen OS Live): no install, no O
 
 ## What the image is
 
-The shared MT9681 recipe (`devices/g0111/image/steps.tsv`) without the capabilities `xgimi` and `apps`
+The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the capabilities `xgimi` and `apps`
 (`flags_off`): the Z9X 1.0.9 base with its platform set on this model's key and its own apps, the shared image parts
-(Wi-Fi Direct APEX, boot animation, first start settings, Lumen Play, the Google sign-in helper, the blobs reader)
+(Wi-Fi Direct APEX, boot animation, first start settings, Lumen Play, the blobs reader)
 and this model's rows (`image/model_steps.tsv`, `image/model_verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`) and the stock key layouts without JMGO's own key
 labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts`).

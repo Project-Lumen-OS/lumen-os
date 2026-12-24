@@ -76,10 +76,10 @@ enum GmpfCall implements AidlTransport.Method {
     SET_GAME_MODE_STATE(GmpfIface.DISPLAY, HalCodes.DM_SET_GAME_MODE_STATE, "setGameModeState"),
     SET_GAME_MODE_TYPE(GmpfIface.DISPLAY, HalCodes.DM_SET_GAME_MODE_TYPE, "setGameModeType"),
     GET_GAME_MODE_PROP(GmpfIface.DISPLAY, HalCodes.DM_GET_GAME_MODE_PROP, "getGameModeProp"),
-    // t14 picture page (gsi-stock analysis) and the level-angle heartbeat of AngleMonitorDialog
+    // t14 picture page (stock analysis) and the level-angle heartbeat of AngleMonitorDialog
     SET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_TYPE, "setDynamicBlackType"),
     GET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_TYPE, "getDynamicBlackType"),
-    // x50-1338-menu: the dynamic black page of XGIMI v1.3.38 (gsi-stock analysis), each behind
+    // x50-1338-menu: the dynamic black page of XGIMI v1.3.38 (stock analysis), each behind
     // Gmpf.firmwareGuard (org.lumen.hal.GmpfFirmware): the level low 1 / high 3, the subtitle masks (region 0 top,
     // 1 bottom, two points in 1920 x 1080: the typed array words N 2, then per point 1, size 12, x, y) and their reset
     SET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_LEVEL, "setDynamicBlackLevel", "1|3"),
@@ -166,7 +166,7 @@ enum GmpfCall implements AidlTransport.Method {
     GET_UITILT_SHIFT_SWITH_STATUS_V125(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS_V125, "getUitiltShiftSwithStatus", "0..1"),
     SET_PUSH_PULL_SCREEN_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_STATE, "setPushPullScreenState", "0..1"),
     // core-menu-x50game: the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell, GameHal), each
-    // with its argument range; stock call sites in devices/g0111/stock analysis Gated in
+    // with its argument range; stock call sites in stock analysis Gated in
     // GameSequences: no setter before its getter answered in range this boot, every write read back.
     SET_VRR_MODE_ENABLE(GmpfIface.TV, HalCodes.TV_SET_VRR_MODE_ENABLE, "setVRRModeEnable", "0..1,1..3"),
     GET_VRR_ENABLE_STATE(GmpfIface.TV, HalCodes.TV_GET_VRR_ENABLE_STATE, "getVRREnableState", "1..3"),
@@ -212,7 +212,7 @@ enum GmpfCall implements AidlTransport.Method {
     GET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_LEVEL, "getRainbowReductionLevel", "-"),
     SWITCH_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_SWITCH_DISP_COLOR_SPACE, "switchDispColorSpace", "1..4;7"),
     GET_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_GET_DISP_COLOR_SPACE, "getDispColorSpace", "0..3,0..41"),
-    // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; gsi-stock analysis)
+    // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; stock analysis)
     SET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_MODE, "setDlpLumensMode", "0;16..17;24"),
     GET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_MODE, "getDlpLumensMode", "-"),
     // the Dolby Vision start of the stock system UI (core video/VideoFormatRules, VideoFormatAdapter)

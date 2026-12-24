@@ -9,17 +9,17 @@ Live), trial only. Nothing has been written to any RS30 unit and no image has ru
 read: five Lumen Installer reports of two units on stock v1.2.5 (a user report 2026-12-01 to a user report 2026-12-15: built
 2026-11-12 17:38:12 CST, branch MT9681_YDN3.5_2-3Q_MP_20260729, kernel 5.15.192 g556dfa37d275, remote
 B872C_CY07_CY_V1.0.5). The image says `ro.lumen.device=g0168`, `ro.lumen.model=G0168`; its own keys live in
-`~/.lumen-keys/g0168` (Mac only), the certificates in `certs/` and `installer/certs/rs30prohighlight/`.
+`{keys}/g0168`, the certificates in `certs/` and `installer/certs/rs30prohighlight/`.
 
 ## The G0170 build
 G0168 runs the XGIMI build of the RS30 Ultra 高亮版 G0170, not a build of its own: the same build.date.utc, vendor
 fingerprint (xgimi11121735), kernel and interface hash. Its official file XR04C2.bin is the XR07C object of the same
 folder (`MTK9681/athenathirtyfivepro/MTK9681_DOHKO_1.2.5_20261112-171555`, one ETag), and its FULL OTA
-`XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip` (sha256 1205615706a20144dd05117e3c3f0d83264e1f2b63929a9705f0c32a04dae069,
-read on build-host `~/devices/g0168_mt9681/fw_v1.2.5`) has the G0170 images: boot 647af2bd, vendor cd733f4e, the gmpf
+`XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip` (sha256 1205615706a20144dd05117e3c3f0d83264e1f2b63929a9705f0c32a04dae069)
+has the G0170 images: boot 647af2bd, vendor cd733f4e, the gmpf
 library hash 09e5998d with the G0170 code table (`devices/g0170/research/aidl_codes_v125.tsv`, 0 rows differ), the
 newsettings APK 6.03.06.03 (497c931f). So this model is the G0170's data with its own identity: the RS30 recipe
-(`devices/g0155/image/steps.tsv`), the stock kernel of the G0170 dump (`var.DUMP`), the X50 family apps under its own
+(`image-plan/layer/recipes/rs30.tsv`), the stock kernel of the G0170 dump (`var.DUMP`), the X50 family apps under its own
 recipes, the gmpf hash rule of the G0170 (`GmpfModel.G0168`).
 
 ## Its own data

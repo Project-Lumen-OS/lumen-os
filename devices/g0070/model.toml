@@ -23,23 +23,10 @@ ota_wire_id = 't10'
 channel = 't10-nogms t10-test t10-beta'
 
 [build]
-# Lumen OS build descriptor: XGIMI T10 (G0070). Data only, read by tools/build/build.py; the RS 20 recipe of the Z9X
-# family (vendors/xgimi/lines/rs20/rs20.toml, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = 'G0070'
 'var.NAME' = { fact = 'name' }
-'var.MODEL' = 'G0070'
 'var.TAGP' = { fact = 'slug' }
-'var.PREFIX' = 't10'
-# the stock firmware of this model (devices/g0070/stock.tsv) and its model prop file: the official package unpacked on
-# the build host (build-host ~/devices/g0070_mt9952/fw_v1.6.3/new, devices/g0070/stock.tsv)
-'var.FW' = 'v163'
-'var.STOCK_MODEL' = '{env:T10_STOCK|{home}/devices/g0070_mt9952/fw_v1.6.3/new}/fs/vendor/etc/xgimimodelname/{MODEL}/build.prop'
-'var.STOCK_MODEL_SHA' = 'f66d11b2f3997c0e5239b81079eb261ca7849b6bc7466d99249a0c98e89f654c'
-'var.PCERT' = '1ff1cd7874cca76d6dd1f9092194450ee7d49f80d23e4e61da942f5b12dedd26'
-# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
-'ota_channel.pub' = 't10-test'
-'var.OTADEV' = 't10'
 
 [catalog]
 # Lumen Installer catalog data of the T10 (G0070), tools/devices/installer_catalog.py: install
@@ -51,7 +38,7 @@ image = 'lumen-os-t10-{version}-nogms-system.img'
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
 images_before = 'system_dsu.img'
 beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-t10-beta.json'
-# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+# the model's own stable channel: a person writes it, once this build is approved for everybody
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-t10-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03B.bin'
 restore_files = 'v1.6.3:2621641520:https://product-library.static.xgimi.com/firmware/release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404/XGIMI_HORSEPOPULAR_XR03B.bin'
@@ -77,7 +64,6 @@ wire_id = 't10'
 super_group = 'group_oem=4613734400'
 vabc = 'yes'
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 manifest_tag = 'x50'
 package_tag = 't10-{version}'
 repo = 'Project-Lumen-OS/lumen-os'

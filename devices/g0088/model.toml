@@ -20,21 +20,10 @@ ota_wire_id = 'rs20pro'
 channel = 'rs20pro-nogms rs20pro-test rs20pro-beta'
 
 [build]
-# Lumen OS build descriptor: XGIMI RS 20 Pro (G0088). Data only, read by tools/build/build.py; the RS 20 recipe
-# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = 'G0088'
 'var.NAME' = { fact = 'name' }
-'var.MODEL' = 'G0088'
 'var.TAGP' = { fact = 'slug' }
-'var.PREFIX' = 'rs20pro'
-# the stock firmware of this model (devices/g0088/stock.tsv) and its model prop file
-'var.FW' = 'v1650'
-'var.STOCK_MODEL_SHA' = '140920a3d00bffd9ad1fcc99ec08b986250c29de43b9bb6ed31f7cffea1aedd0'
-'var.PCERT' = 'b2686ac347290513cdd5eeedecce597b070ba13265fc44f97b2e237c3503b8c8'
-# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
-'ota_channel.pub' = 'rs20pro-test'
-'var.OTADEV' = 'rs20pro'
 
 [catalog]
 # Lumen Installer catalog data of the RS 20 Pro (G0088), tools/devices/installer_catalog.py: install
@@ -46,7 +35,7 @@ image = 'lumen-os-rs20pro-{version}-nogms-system.img'
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
 images_before = 'system_dsu.img'
 beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20pro-beta.json'
-# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+# the model's own stable channel: a person writes it, once this build is approved for everybody
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20pro-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR04A.bin'
 restore_files = 'v1.6.50:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR04A.bin'
@@ -72,7 +61,6 @@ wire_id = 'rs20pro'
 super_group = 'group_oem=4613734400'
 vabc = 'yes'
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 manifest_tag = 'x50'
 package_tag = 'rs20pro-{version}'
 repo = 'Project-Lumen-OS/lumen-os'

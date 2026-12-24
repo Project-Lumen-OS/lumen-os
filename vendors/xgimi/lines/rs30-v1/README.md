@@ -3,7 +3,7 @@
 One XGIMI build (`MTK9681/athenathirdultra`, job DOHKO, branch `MTK9681_YDN3_FACTORY_release_*`) serves the four
 models, the model chosen at boot from `ro.boot.xgimi.modelname`. Lumen OS reaches them only as a trial on their stock
 v1.1.47 or v1.2.27 (the two versions users run). Nothing was ever written to one of these units, and no dump of one
-exists: every fact comes from the official FULL OTAs, unpacked on build-host `~/devices/rs30old_fw/v1147` and `v1227`
+exists: every fact comes from the official FULL OTAs, unpacked and `v1227`
 (`research/stock_v1147.tsv`, `stock_v1227.tsv`). The G0170 proved this route: its trial built from the official zip
 was later byte-identical to a full dump of a unit.
 
@@ -16,7 +16,7 @@ was later byte-identical to a full dump of a unit.
 
 The four files of one version are one object on the CDN (equal plain ETag and size), each model keeps its own name.
 
-What the line shares with the RS30 family: the arm32 base and recipe of the G0155 (`devices/g0155/image/steps.tsv`),
+What the line shares with the RS30 family: the arm32 base and recipe of the G0155 (`image-plan/layer/recipes/rs30.tsv`),
 the kernel line (5.15.192, userfaultfd), the boot HAL, fstab and the VNDK. Its gmpf interface is the RS30 Ultra v1.2.5
 table (`research/aidl_codes_v*.tsv`, `GmpfHash.RS30_OLD_RULE`): the shift flag at ProjectorFocusManager 107, no lens
 memory, no isKeystoneAdjusted. Its own data: this line's menu layer (`rs30old.menu.json`), the blob allow list of both

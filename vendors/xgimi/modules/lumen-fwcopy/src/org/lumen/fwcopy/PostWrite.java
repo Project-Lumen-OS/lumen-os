@@ -12,7 +12,7 @@ import java.util.List;
  * postinst_mtk reads /postinstall/bin/rom_emmc_boot.bin (the file inside the new vendor) and, when it is no
  * multi-chip package, writes the whole file at offset 0 of the half being installed (running a: mmcblk0boot1, running
  * b: mmcblk0boot0), force_ro set to 0 before and back to 1 after; the boot HAL's setActiveBootSlot then enables that
- * area in EXT_CSD[179]. Proven by disassembly of every writer listed in {@link #writerSha} (gsi-stock analysis).
+ * area in EXT_CSD[179]. Proven by disassembly of every writer listed in {@link #writerSha} (stock analysis).
  *
  * The install copy writes the same bytes the same way: the running half's own vendor file, the area of the other
  * half, force_ro cleared only around the write. Data only: a model lists it when its stock does the same.

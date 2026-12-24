@@ -8,7 +8,7 @@ temperature tables) and calibration files: the design notes.
 
 - Image: the X50 recipe `devices/g0111/image/compose_x50.sh` with `X50_CODENAME=g0100` (identity `ro.lumen.device=g0100`,
   `ro.lumen.model=G0100`, the stock G0100 model properties), every APK and the platform set signed with the g0100 keys
-  on the Mac (`~/.lumen-keys/g0100`, public certificates in `certs/`).
+  (`{keys}/g0100`, public certificates in `certs/`).
 - Trial only (2026-11-11, kept for beta4 on 2026-11-13): the trial starts, the install from the trial gets the
   check and the dry run only (apps/live-installer `Revisions.G0100_LIVE = false`) until a dump of a real Ultra Max
   has been checked. The engine path is the X50 Ultra one (the design notes). The computer installer

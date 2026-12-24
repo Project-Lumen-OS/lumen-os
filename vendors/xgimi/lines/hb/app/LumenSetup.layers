@@ -1,4 +1,4 @@
-# Recipe of the Z9X HB first-run app (org.lumen.setup), read by tools/devices/assemble_app.py: the shared lumen-system
+# Recipe of the Z9X HB first-run app (org.lumen.setup): the shared lumen-system
 # module plus the shared app, as on the Z9X (devices/g0082/app/LumenSetup.layers). Built under the APK name
 # LumenSetup that the HB image installs at /system/priv-app/LumenSetup/LumenSetup.apk (apps/app_dirs.tsv: source folder
 # apps/setup). The HB layer apps/LumenSetup is gone since 2026-11-18: its install offer is shared (InstallOffer).

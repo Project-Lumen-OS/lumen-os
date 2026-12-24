@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
 G = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(APP, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 A = "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/panel/"
 CP = "apps/LumenProjector/core/src/org/lumen/projector/panel/"
 GT = CP + "Play6MenuGates.java"
@@ -142,7 +143,7 @@ MUTANTS = [
 
 # what test/menu/run.sh reads: the core sources (the Play 6 core features Play6Menu, Play6MenuGates, Play6MenuPages,
 # QuickPanel, Device, KeyReceiver), the adapter, the profile, the hal sources of the wire values
-COPY = ["tools/devices/menu_layers.py", "apps/LumenProjector/core/src", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java", "tools/devices/layered.py", "vendors/xgimi/hal/play6-hidl/test", "apps/LumenProjector/core/res",
+COPY = ["tools/apps", "apps/LumenProjector/core/src", "vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/Family.java", "tools/devices/layered.py", "vendors/xgimi/hal/play6-hidl/test", "apps/LumenProjector/core/res",
         "apps/core/lumen-menu/src", "apps/core/lumen-menu/res", MJ, LY, "devices/g0058/forks.tsv",
         "apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java",
         "apps/LumenProjector/core/src/org/lumen/projector/voice/VoiceSettings.java",
@@ -159,7 +160,7 @@ def main():
             s, d = os.path.join(G, c), os.path.join(root, c)
             os.makedirs(os.path.dirname(d), exist_ok=True)
             (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, d)
-        menu_layers.copy_profile(os.path.join(G, MJ), os.path.join(root, MJ))   # flat: its layers are not copied
+        lumen_apps.copy_menu(os.path.join(G, MJ), os.path.join(root, MJ))   # flat: its layers are not copied
         run = ["sh", os.path.join(root, "vendors/xgimi/hal/play6-hidl/test/menu/run.sh")]
         env = dict(os.environ, LUMEN_GSI=root)
         base = subprocess.run(run, capture_output=True, text=True, env=env)

@@ -158,10 +158,18 @@ public final class UiRateFamilyTest {
         }
         ok("the model files with the flag: the RS30 Flagship line only (G0155, G0169, G0171): " + models,
                 models.equals(new TreeSet<>(Arrays.asList("g0155", "g0169", "g0171"))));
-        // the stock getprop dumps of the installer's fixtures: the flag and the vendor's timing on the flagship only
-        Set<String> dumps = new TreeSet<>(), timing = new TreeSet<>();
+        String fam = read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/refresh/UiRateFamily.java"));
+        ok("the family names the stock's two properties", fam.contains("PROP_FLAG = \"" + FLAG + "\"")
+                && fam.contains("PROP_TIMING = \"" + TIMING + "\""));
+        // the stock getprop dumps of the separate Lumen Installer, where they are beside this tree: the flag and the
+        // vendor's timing on the flagship only
         File[] fixtures = new File(gsi, "apps/installer/test/fixtures/stock").listFiles();
-        for (File d : fixtures == null ? new File[0] : fixtures) {
+        if (fixtures == null) {
+            System.out.println("skip the stock dumps: apps/installer is not in this tree");
+            return;
+        }
+        Set<String> dumps = new TreeSet<>(), timing = new TreeSet<>();
+        for (File d : fixtures) {
             File p = new File(d, "getprop.txt");
             if (!p.isFile()) continue;
             String t = read(p);
@@ -172,9 +180,6 @@ public final class UiRateFamilyTest {
                 dumps.equals(Collections.singleton("G0171")));
         ok("the stock dump with the vendor timing at 120: G0171 " + timing, timing.equals(Collections.singleton("G0171")));
         ok("every stock dump that has the flag has the timing too", timing.containsAll(dumps));
-        String fam = read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/refresh/UiRateFamily.java"));
-        ok("the family names the stock's two properties", fam.contains("PROP_FLAG = \"" + FLAG + "\"")
-                && fam.contains("PROP_TIMING = \"" + TIMING + "\""));
     }
 
     /** The app asks only through the family, and the driver asks only where the flag is on, in the one setting. */

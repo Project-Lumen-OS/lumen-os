@@ -12,7 +12,7 @@ import static org.lumen.x50.projector.X50MenuTokens.R_DB_OFF;
 import static org.lumen.x50.projector.X50MenuTokens.R_UNAVAILABLE;
 
 /**
- * The dynamic black page of XGIMI v1.3.38 (newsettings picture.dynamic_black.*, gsi-stock analysis), on
+ * The dynamic black page of XGIMI v1.3.38 (newsettings picture.dynamic_black.*, stock analysis), on
  * the models whose stock tree has it and only on a firmware whose gmpf hash has its calls (X50FirmwareRows,
  * Mt9681Features.featuresOf, Gmpf.firmwareGuard refuses the calls everywhere else). Stock: the switch is the dynamic
  * black type (172 / 174, the picture settings row's setting and refusals), the level arrows send 173 with 1 low or

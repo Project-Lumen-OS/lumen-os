@@ -8,7 +8,7 @@ extends = 'vendors/xgimi/platforms/mt9681'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 
 [device]
-# Lumen OS device registry, family file: the two RS30 models on the RS30 recipe (devices/g0155/image/steps.tsv: RS30
+# Lumen OS device registry, family file: the two RS30 models on the RS30 recipe (image-plan/layer/recipes/rs30.tsv: RS30
 # Ultra Max G0155, RS30 Ultra G0170). Data only, read by tools/devices/devices.py through tools/devices/layered.py
 # (devices/README.md). A model file names its family file on its first key line (include=) and holds only its own
 # keys; {codename} is the including model's.
@@ -25,64 +25,20 @@ channel = 'none'
 apps = { fact = 'apps' }
 
 [build]
-# Lumen OS build descriptor, family file: the two RS30 models on the RS30 recipe (devices/g0155/image/steps.tsv: RS30
-# Ultra Max G0155, RS30 Ultra G0170 and the models of the rs30old and mira line files). Data only, read by tools/build/build.py through tools/devices/layered.py
-# (devices/README.md). A model file names its family file on its first key line (include=) and holds only its own
-# keys; {codename} is the including model's.
-# one prop file for every model (its name, tag prefix, codename and model filled from var.NAME, var.TAGP, codename and
-# var.MODEL by the recipe) and the model's stock model props; the stock blob allow list of the model's firmware line is
-# blobs= with var.ALLOWF in the model or line file
-props = 'vendors/xgimi/lines/rs30/image/rs30_prop.txt vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt devices/{codename}/image/{codename}_model_prop.txt apps/core/lumen-privacy/image/stats_apps_prop.txt'
-overlays = 'vendors/xgimi/lines/rs30/image/rs30_sysext_props.tsv devices/g0082/image/v1/lumen_adb_net.rc devices/g0155/image/debloat.txt devices/_image/debloat_launcher.txt devices/g0155/image/rs30-sysconfig.xml platform/image/etc/sysconfig-nogms.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/privapp-permissions-home.xml platform/image/etc/home-default-permissions.xml platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml platform/image/bootanimation.zip vendors/xgimi/image/keylayout/Generic.kl vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl vendors/xgimi/image/idc/Vendor_000d_Product_3838.idc vendors/xgimi/image/idc/Vendor_000d_Product_3839.idc vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc vendors/xgimi/image/idc/Vendor_000d_Product_3842.idc vendors/xgimi/image/idc/Vendor_000d_Product_3843.idc vendors/xgimi/image/idc/Vendor_1d5a_Product_c081.idc vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc devices/g0111/image/lumen_netadb_logsize.rc release/ota/image/lumen_blobs.sh release/ota/image/lumen_blobs.rc devices/g0111/image/blobs.conf release/ota/image/lumen_compat.rc apps/LumenProjector/host/activity/image/x50-projector.xml apps/core/lumen-audio/image/lumen_boot_sound.rc apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh vendors/xgimi/image/lumen_edid.rc vendors/xgimi/image/lumen_edid.sh vendors/xgimi/image/lumen_carry.rc vendors/xgimi/image/lumen_carry.sh vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil vendors/xgimi/image/nui_fifo.rc vendors/xgimi/image/nui_fifo.sh platform/image/lumen_kmod.rc platform/image/lumen_kmod.sh vendors/xgimi/image/kprofiles.tsv vendors/xgimi/kernel/lumen_port/prebuilt/lumen_port_k192.ko'
-# the install for good and the update client of the RS30 models (flag ota): the shared layers, the model's
-# otacerts.zip and the X50 family's gate data (xgimi_middle and the AIDL boot HAL vendor.boot-default: the vendor init
-# of G0155 1.1.42, G0171 1.1.78 and 1.2.11, G0168 1.2.5; running in the getprop of G0170, G0171 1.2.11 and the old
-# line's G0125 1.2.27, apps/installer/test/fixtures/stock); the MIRA and AURA line sets it empty
-update_files = 'apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh apps/live-installer/image/live_install.tsv release/ota/image/update_client.tsv vendors/xgimi/image/update_client_prop.txt release/ota/image/lumen_ota.sh release/ota/image/lumen_ota.rc release/ota/image/lumen_update_verifier.rc devices/g0111/image/ota_gate.conf devices/{codename}/image/otacerts.zip release/ota/image/lumen-updater-default-permissions.xml release/ota/image/gapps_addon.tsv release/ota/image/gapps_addon_prop.txt release/ota/image/gapps_addon_labels.tsv release/ota/image/gapps_addon_init.tsv release/ota/image/gapps_addon_script.tsv release/ota/image/gapps_addon_config.tsv release/ota/image/lumen_gapps_addon.rc release/ota/image/lumen_gapps_addon.sh devices/g0130/image/gapps_allow.txt release/ota/image/lumen-gapps-addon-sysconfig.xml devices/g0130/image/checks/gapps_targets.py'
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 tag = '{TAGP}-{v}'
-build_id = 'lumen-{TAGP}-{v}-{bid}'
-uuid = 'lumen-{TAGP}:{tag}:{bid}:{base_sha256}'
-# a release version (pub) takes the public prop file: no network adb, adb asks for the computer's key (as the X50
-# family's x50_prop_pub.txt); a test image tN keeps network adb for live checks and is never released
-'var.PROPF.pub' = 'rs30_prop_pub.txt'
-'var.PROPF' = 'rs30_prop.txt'
-'var.MPROPF' = '{codename}_model_prop.txt'
-# the base: the RS30 arm LineageOS base this tree builds (the [base] table of devices/g0155/model.toml, pin with its
-# source line); on build-host the image ~/lumen-base/g0155/system.img and the build output ~/lumen-base/g0155-out
-base = 'ext4 {env:LUMEN_BASE_G0155|{home}/lumen-base/g0155}/system.img'
 base_pin = 'devices/g0155/image/base.sha256'
 apps = { fact = 'apps' }
-tools = 'devices/_image/checks/about_version.py devices/g0111/image/x50_kconfig.py devices/g0111/image/x50_power_keys.py devices/g0155/image/rs30_menu_keys.py tools/erofs_kcheck.py tools/lumen/lumen_checks.py tools/lumen/apkinfo.py tools/brand/bootanim_check.py tools/build/check_privapp.py vendors/xgimi/lines/rs30/image/public_verify.tsv apps/app_aliases.tsv'
-steps = 'devices/g0155/image/steps.tsv'
 host = 'build-host'
 stage_dir = 'build/{codename}/signed_stage'
-variants = 'net: unsigned:--unsigned'
-pack_tool = '{home}/lumen-base/g0155-out/host/linux-x86/bin'
-version = 'test:t[0-9]|t[0-9][0-9] pub:[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?'
-options = '--unsigned:unsigned'
-samples = 't2 1.0.10-beta1'
-# every file of the image dated at the build id (ro.build.date is the same minute), as the t1 / t2 composer did: a
-# fixed old date would give two different trial images the same file times (PackageManager's parse cache goes by them)
-epoch = '{bidepoch}'
-tag_suffix = 'test,!unsigned:-net pub,!unsigned:-pub unsigned:-unsigned'
-'var.LIB' = 'u:object_r:system_lib_file:s0'
-# the stock kernel the base needs (userfaultfd GC, 32-bit compat): the boot partition of the model's dump (var.DUMP)
-'var.KBOOT' = '{DUMP}/boot_b.img.gz'
-# the base's services.jar fix (tools/base_patch/framework.tsv)
-# no services.jar swap: the base builds the HDMI framework patches in (lineage/patches/hdmi)
 framework = ''
-# the folder of the APKs signed on the Mac (the shared layers name the updater and the installer under it)
-'var.APKS' = 'signed_stage/apps'
-# flag ota (steps.tsv): every signed public image of an RS30 model carries the install for good and the updater with its
-# beta channel (2026-12-16); the MIRA and AURA line turns it off (Lumen OS Live only)
-derive = 'ota:pub,!unsigned'
 
 [cast]
 # Screen casting on every RS30 family model: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
 # casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
 # The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
 # one shared feature set on EVERY model), so only real hardware differences live here.
-# Stock evidence: the official v1.2.5 FULL OTA (build-host ~/g0170fw/u/fs/vendor), the vendor of the G0155 3.5 line. As on every dump read: android.hardware.wifi.direct in
+# Stock evidence: the official v1.2.5 FULL OTA, the vendor of the G0155 3.5 line. As on every dump read: android.hardware.wifi.direct in
 # vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
 # (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
 airplay = '1'

@@ -13,7 +13,7 @@
      (remote keys to org.lumen.projector and org.lumen.tvinput, the Lumen shutdown screen).
      Priority 2001: ordered after TvFrameworkOverlay (0) and the Lineage product RRO, so these values win.
      Install: /system/product/overlay/LumenFrameworkOverlay.apk (0644), Play 6 platform key via
-     tools/play6/build_play6.sh (rule S1). No code, no permissions. -->
+     `./gradlew apps` (rule S1). No code, no permissions. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.overlay.play6"
     android:versionCode="1"

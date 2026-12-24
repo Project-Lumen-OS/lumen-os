@@ -8,13 +8,13 @@ written to any RS30 unit.
 Z9X, the X50 and the RS30 Ultra Max G0155), board mt5877 / mt9681, 32-bit userspace (armeabi-v7a only), VNDK 34. First
 stock read: a Lumen Installer report of a unit on stock v1.2.5 (built 2026-11-12 17:38:12 CST, branch
 MT9681_YDN3.5_2-3Q_MP_20260729, kernel 5.15.192, remote B872C). The image says `ro.lumen.device=g0170`,
-`ro.lumen.model=G0170`; its own keys live in `~/.lumen-keys/g0170` (Mac only). Analysis:
+`ro.lumen.model=G0170`; its own keys live in `{keys}/g0170`. Analysis:
 the design notes.
 
 ## What it shares with the G0155
 The XGIMI build of the RS30 3.5 line serves G0155, G0157 and G0167 to G0171 (one xgimiconfig, the model chosen at boot).
 So this model is the G0155's data with its own identity: the same arm32 LineageOS base (`devices/g0155/image/BASE.md`),
-the same recipe (`devices/g0155/image/steps.tsv`, this model's files and identity as `build.conf` vars), the same X50
+the same recipe (`image-plan/layer/recipes/rs30.tsv`, this model's files and identity as `build.conf` vars), the same X50
 family apps under its own recipes (`app/`). Its own data: `menu.json` from its stock tree
 (settings_tree_product_athena35ultrahl: the G0155 tree but the single iris f/2.0, f/3.5, f/5.0, dynamic, motion
 compensation without the original frame, colour temperature warm for vendor mode 17), the gmpf interface hash of its
@@ -22,7 +22,7 @@ stock v1.2.5 (`research/aidl_codes.tsv`), its model props (`image/g0170_model_pr
 (`image/g0170_blobs_allow.txt`).
 
 ## Full dump (2026-11-21)
-A LumenDump of a unit on stock v1.2.5 (build-host `~/devices/g0170_mt9681`: `dump/` as uploaded, `info/` the checks,
+A LumenDump of a unit on stock v1.2.5 (`dump/` as uploaded, `info/` the checks,
 `work/fs/` the trees). Every partition of its active slot _b equals the official v1.2.5 FULL OTA byte for byte (boot,
 dtbo, vbmeta, vbmeta_system, system, vendor, product, system_ext, tvconfig, tvservice, bootdata, mboot, owl, satf,
 the AVB chain verifies); the only difference is a file the unit writes itself in xgimiconfig (its Dolby Vision user

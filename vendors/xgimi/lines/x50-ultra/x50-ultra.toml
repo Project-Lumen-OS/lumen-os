@@ -7,10 +7,10 @@ extends = 'vendors/xgimi/lines/x50'
 # and OTA. Data only, read by tools/devices/devices.py through tools/devices/layered.py (devices/README.md). A model
 # file names its family file on its first key line (include=) and holds only its own keys; {codename} is the including
 # model's.
-# v1.2.54 (2026-11-11, gsi-stock analysis): the same kernel, boot ramdisk, gsid and vendor init as
+# v1.2.54 (2026-11-11, stock analysis): the same kernel, boot ramdisk, gsid and vendor init as
 # v1.2.64; its gmpf hash ecadd76e (the v1.2.64 table without DisplayManager 217..223) and its own eye-protection
 # pair are accepted only on that firmware (HashRule, alt= lines of the blobs allow-list)
-# v1.3.38 (2026-11-20, gsi-stock analysis): the same kernel build and config, boot ramdisk first stage,
+# v1.3.38 (2026-11-20, stock analysis): the same kernel build and config, boot ramdisk first stage,
 # fstab, gsid, vendor init and VINTF as v1.2.64; its gmpf hash dda0c216 (the v1.2.64 table plus 53 appended
 # methods) and its own eye-protection pair are accepted only on that firmware
 # v1.2.66 (2026-12-15, the build of 2026-07-03 on branch MT9681_DIANA_MP_TEMP_20260703, XR04E = XR03E: one object;
@@ -19,7 +19,7 @@ extends = 'vendors/xgimi/lines/x50'
 # xgimiconfig, fstab, boot HAL, first stage writer, super layout and blobs sources as v1.2.64; its kernel is another
 # build of the same source and config (banner HKT, vendors/xgimi/image/kprofiles.tsv)
 vendor_firmware = 'v1.2.64 v1.2.54 v1.3.38 v1.2.66'
-# 2026-11-14 (owner order, rules.md 2.34): X50 updates open. The public image carries the shared updater
+# X50 updates are open since 2026-11-14. The public image carries the shared updater
 # (vendors/xgimi/lines/x50/app/LumenUpdater.layers, /system/app/LumenUpdater), the g0111 OTA certificates in otacerts.zip and the
 # neutral boot gate (release/ota/image); update_engine writes the other slot, which on an installed X50 is the
 # stock slot a (LumenDsuInstall opens the stock vbmeta after the switch). Data of the OTA tools: devices/g0111/ota.conf
@@ -48,14 +48,6 @@ apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome
 dlp_controller = 'TI DLPC8455'
 
 [build]
-# Lumen OS build descriptor, family file: the X50 Ultra (G0111) and Ultra Max (G0100), the published line with
-# installs and OTA. Data only, read by tools/build/build.py through tools/devices/layered.py (devices/README.md). A
-# model file names its family file on its first key line (include=) and holds only its own keys; {codename} is the
-# including model's.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 host = 'build-host'
-# flag ota (steps.tsv): the update client goes into every public image of this model
-# the capability of the shared MT9681 recipe (devices/g0111/image/steps.tsv header): the XGIMI layer, in every kind
-# (Lumen's own apps are no capability: every image of the recipe takes this tree's build)
-derive = 'ota:pub xgimi:test|pub'
-epoch = '1230768000'

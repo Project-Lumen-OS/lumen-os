@@ -33,7 +33,7 @@ models = 'G0153'
 vendor_firmware = 'v6.9.26'
 app_prefix = 'G0153'
 installer_id = 'dangbeis9ultramax'
-# Lumen OS Live only (the maintainer opened the install for good on the XGIMI RS models only, 2026-12-16): the RS30
+# Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16): the RS30
 # line's apps without the installer and the updater
 apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 install_flow = 'live'

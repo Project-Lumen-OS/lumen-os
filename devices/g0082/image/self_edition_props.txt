@@ -1,4 +1,0 @@
-# ---- public image (tools/lumen_v1.sh VARIANT=public, release/ota/image/HANDOFF.md section 2)
-ro.lumen.variant=public
-# ---- no-Google edition (tools/lumen_v1.sh GMS=0)
-ro.lumen.gms=0

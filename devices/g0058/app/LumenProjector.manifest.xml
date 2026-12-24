@@ -5,7 +5,7 @@
   pinned Lumen Home and TvInput (re-signed with the Play 6 platform key) work unchanged; built from
   apps/LumenProjector only, installed at /system/app/LumenProjector/LumenProjector.apk on the Play 6 image
   only (NOT priv-app), platform-signed with the Play 6 key (rule S1: never a certificate a Z9X image
-  trusts; tools/play6/build_play6.sh), no sharedUserId. versionCode 600000 + N is a readable marker only,
+  trusts; `./gradlew apps`), no sharedUserId. versionCode 600000 + N is a readable marker only,
   never a guard (t12 = 600012).
 
   Process start: org.lumen.play6.App (persistent + directBootAware, the process starts at systemReady)

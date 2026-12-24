@@ -1,5 +1,4 @@
-# The stock HDMI-CEC defaults behind devices/_image/cec_defaults.tsv, read from the stock dumps on build-host
-# (~/devices/<model>_<chip>/.../system/framework/framework-res.apk, Play 6 ~/p6v18127/off18127) with
+# The stock HDMI-CEC defaults behind devices/_image/cec_defaults.tsv, read from the stock dumps with
 # `tools/devices/cec_defaults.py stock APK...`. tools/devices/cec_defaults.py check holds every column and every set
 # line against the table: a model whose stock differs needs a device line there.
 #
@@ -59,8 +58,8 @@ config_cecTvSendStandbyOnSleepEnabled_default                   true   false  fa
 config_cecTvWakeOnOneTouchPlayDisabled_default                  false  true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
 config_cecTvWakeOnOneTouchPlayEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
 # query_sad_*: which codecs RequestSadAction asks the soundbar for (2026-11-26, read with `cec_defaults.py stock`
-# from the framework-res.apk of each dump on build-host / build-host). Every stock asks only AC-3, DTS, E-AC-3 and
-# TrueHD/MAT (one <Request Short Audio Descriptor>, the X50 stock sniffer trace <mac>); LineageOS asks all
+# from the framework-res.apk of each dump). Every stock asks only AC-3, DTS, E-AC-3 and
+# TrueHD/MAT (one <Request Short Audio Descriptor>); LineageOS asks all
 # fifteen in four messages. 'unread' = no copy of that stock file was left on the hosts (its OTA was unpacked and
 # deleted before these rows existed): no evidence either way, the check skips it.
 config_cecQuerySadLpcmDisabled_default                         false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true

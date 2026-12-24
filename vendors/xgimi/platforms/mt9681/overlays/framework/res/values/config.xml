@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- X50 power key (org.lumen.x50.overlay.power, static RRO on "android", priority 2100 over the Z9X base's 2000).
      The X50 image maps the IR, keypad and other user power keys back to KEYCODE_POWER WAKE
-     (devices/g0111/image/x50_power_keys.py), as stock does; the XGIMI BT remotes' own power keys are KEYCODE_STB_POWER
+     (LayerEditKeys.kt of image-plan), as stock does; the XGIMI BT remotes' own power keys are KEYCODE_STB_POWER
      for org.lumen.x50.projector (global_keys.xml, rs30-power), whose standby presses this POWER key. Stock X50 v1.2.64 (services.jar PhoneWindowManager.powerPress, config 10 = XGIMI suspend ->
      XgimiWindowManagerDomestic.reallyGoToSleep -> XgimiWindowManager.xgimiGotoSleep): a short press shows the
      shutdown animation and calls PowerManager.goToSleep(uptime, 100, GO_TO_SLEEP_FLAG_NO_DOZE); no projector HAL

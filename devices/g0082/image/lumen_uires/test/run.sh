@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test harness for the Lumen OS UI resolution (overlay/v1/lumen_uires: lumen_uires.sh and the
-# init.lineage.atv.scaling.rc that replaces LineageOS's). POSIX sh, runs on the Mac:
+# init.lineage.atv.scaling.rc that replaces LineageOS's). POSIX sh:
 #   sh overlay/v1/lumen_uires/test/run.sh           every case, the script under 'sh'
 #   SH=dash sh overlay/v1/lumen_uires/test/run.sh   the script under another shell (dash: strict POSIX;
 #                                                 SH=ksh: ksh93, a relative of the device's mksh, builtin
@@ -17,7 +17,7 @@
 # bind that inherits the tmpfs's ro / rw; mountinfo lines in the Z9X's shape. The vendor path reads as the
 # bound file, the original is kept; a start (and the end of every case) undoes every mount, like a restart.
 # A start is simulated in init's order:
-#   'on init'      lumen_rescue.sh count (the real L-OTA script, tools/ota/image, when it is in the tree;
+#   'on init'      lumen_rescue.sh count (the real L-OTA script, release/ota/image, when it is in the tree;
 #                  else its counter is simulated)
 #   'on fs'        lumen_uires.sh fs, then the rc's own 'on fs' setprops, read from the rc and expanded like
 #                  init expands ${name:-default}
@@ -39,7 +39,7 @@ GSI=$(cd "$SRC/../../../.." && pwd)
 SCRIPT=$SRC/lumen_uires.sh
 RC=$SRC/init.lineage.atv.scaling.rc
 PROPS=$SRC/product_prop.txt
-RESCUE=${RESCUE:-$GSI/tools/ota/image/lumen_rescue.sh}
+RESCUE=${RESCUE:-$GSI/release/ota/image/lumen_rescue.sh}
 # REAL_SF=<file> picks the dump; default: the first logs/*/for_101/display_4k/sf.txt of the source tree
 REAL_SF=${REAL_SF:-$(ls "$GSI"/logs/*/for_101/display_4k/sf.txt 2>/dev/null | head -n 1)}
 REAL_SF=${REAL_SF:-$GSI/logs/<device>/for_101/display_4k/sf.txt}
@@ -443,7 +443,7 @@ case_syntax() {
   # the tmpfs holds the copy and its round-trip check: room for two files of INI_MAX
   rs=$(sed -n 's/^RAM_SIZE=\([0-9]*\)k .*/\1/p' "$SCRIPT"); im=$(sed -n 's/^INI_MAX=\([0-9]*\) .*/\1/p' "$SCRIPT")
   [ -n "$rs" ] && [ -n "$im" ] && [ $((rs * 1024)) -ge $((2 * im)) ] || fail "RAM_SIZE ${rs-?}k: no room for 2 x INI_MAX (${im-?})"
-  # a carriage return made by printf: $'\r' is not POSIX (dash, the laptop's sh, reads it as "$\r")
+  # a carriage return made by printf: $'\r' is not POSIX (dash, the build computer's sh, reads it as "$\r")
   cr=$(printf '\r')
   if grep -n "$cr" "$SCRIPT" "$RC" "$PROPS" >/dev/null 2>&1; then fail "CRLF"; fi
   end
@@ -761,7 +761,7 @@ case_osd_unexpected_format() {   # not exactly one decimal osdWidth and osdHeigh
   boot; expect_mode 1080; expect_why "2160 needs OSD 3840x2160: panel ini: not one numeric osdWidth/osdHeight (1/0)"; complete
   end
 }
-case_osd_nul_byte() {   # a NUL byte. The device's awk (one-true-awk, like the Mac's) cannot carry it: the copy
+case_osd_nul_byte() {   # a NUL byte. The device's awk (one-true-awk, like the one of macOS) cannot carry it: the copy
                         # check sees it, 1080p. An awk that carries it (mawk / gawk on the Linux build host)
                         # makes a byte-exact copy, checked like any other (expect_osd: cmp -l, only the values)
   begin osd_nul_byte

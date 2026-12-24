@@ -10,9 +10,8 @@ page), so no install, no OTA and no way-back row; Lumen OS Live runs from memory
 Product_mudanpro, `ro.product.device` horse_popular, board mt9952 (MT9681 family chip, platform mt5877), arm64
 userspace, VNDK 34, virtual A/B (slot _b on the unit read), `persist.vendor.brand.simple=10` (Dangbei brand on an
 XGIMI build). Stock v6.9.25 (built 2025-12-22, user/test-keys, security patch 2025-07-05), branch
-`MTK9681_Dapeng_PVT_20250930`. First read: two Lumen Installer reports of one unit (a user report 1.0.13, a user report), root
-through the stock debugserver (`vendors/xgimi/live.conf`, root=service). Its own keys: `~/.lumen-keys/g0092` (Mac
-only), certificates in `certs/`.
+`MTK9681_Dapeng_PVT_20250930`. First read: two Lumen Installer reports of one unit (1.0.13), root
+through the stock debugserver (`vendors/xgimi/live.conf`, root=service). Its own keys: `{keys}/g0092`, certificates in `certs/`.
 
 ## What it shares with the Z9X G0082
 An XGIMI build of the Z9X platform: the same kernel build (`/proc/version` byte-equal to the Z9X v6.15.58 one), its 145
@@ -46,4 +45,4 @@ The Lumen Installer report has no file hashes: the blobs list (`installer/lib/bl
 HIDL gmpf libraries the HAL check reads, the key layout files and framework-res (CEC table) need the sha256 of the
 unit's own files. One read-only sha256 list of the stock partitions (or one full LumenDump) settles them: equal to the
 Z9X files = the Z9X recipe as it is; any other file = that file from a full dump. Kit:
-the working notes (Mac).
+the working notes (signing computer).

@@ -22,7 +22,7 @@ name = 'XGIMI Z9X HB'
 models = 'G0130 G0148 G0118'
 model_names = 'G0118:XGIMI Z9X Flagship'
 ota_wire_id = 'hb'
-keys_dir = '~/.lumen-keys/goat_elegant'
+keys_dir = '{keys}/goat_elegant'
 app_prefix = 'Hb'
 # 2026-11-04 OTA: update_engine with the OTA tools of release/ota and
 #   the data of devices/g0130/ota.conf (ota_conf=yes); hb-nogms is the public channel, hb-test the staging one
@@ -32,35 +32,11 @@ ota_conf = 'yes'
 installer_id = 'hb'
 
 [build]
-# Lumen OS build descriptor: XGIMI Z9X HB (goat_elegant, G0130, G0148 and G0118: one image). Data only, read by
-# tools/build/build.py (tools/build/README.md) on top of the line recipe (vendors/xgimi/lines/hb/hb.toml [build]:
-# apps, props, overlays, checks, steps devices/g0130/image/steps.tsv, variants); here the identity of this image
-# (codename, model codes, keys, OTA channels, tag and names, the stock dumps its steps read). stage_dir: the signed
-# outputs of tools/devices/sign_device.py goat_elegant (APKs, APEXes, mac_permissions; never a key). The pinned 32-bit
-# bootctl is ~/<remote_dir>/in/bootctl on the host (image/build_bootctl.sh puts it there); the Google sign-in helper
-# of every image comes from tools/build/build.py (tools/build/gmsprops.py).
-# Variants: adb, stick and diag are the test builds of a tN VERSION; release with tN is the secured test image, with
-# a version (x.y.z[-betaN|-rcN]) the public release; otatest reads update-hb-test.json; dsutest is the DSU TEST image.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = 'G0130 G0148 G0118'
-keys = 'goat_elegant'
-'ota_channel.otatest' = 'hb-test'
-'ota_channel.pub' = 'hb-nogms'
-ota_channel = 'none'
 remote_dir = 'hb-out'
 stage_dir = 'build/goat_elegant/signed_stage'
-samples = 't1 t20 1.0.10-beta10'
 tag = 'hb-{v}'
-'vname.pub' = '{v}'
-vname = 'hb-{v}'
-uuid = 'lumen-hb:{tag}:{base_sha256}'
-'var.BID0.pub' = 'lumen-hb-{v}'
-'var.BID0' = 'hb-{v}'
-# the image's own stock dump (steps.tsv {DUMP}: audio policy, the VNDK codec library, the model props)
-'var.DUMP' = '{V130}'
-'var.V130' = '{home}/devices/g0130_mt9660/work/fs'
-'var.V148' = '{home}/devices/g0148_mt9660/work/fs'
-'var.SF_STOCK' = '{DUMP}/system/system/apex/com.android.vndk.current/lib/libstagefright_foundation.so'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -110,15 +86,14 @@ super_group = 'group_oem=3460300800'
 # vendor/build.prop ro.virtual_ab.compression.enabled=false: legacy (uncompressed) Virtual A/B snapshots
 vabc = 'no'
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 manifest_tag = 'z9x-hb'
 package_tag = 'z9x-hb-{version}'
 repo = 'Project-Lumen-OS/lumen-os'
 # design decision (2026-11-04): mboot_a == mboot_b in the dump, so no mboot; vbmeta is never written by an update
 ab_ota_partitions = 'armfw boot bootdata dtbo optee tvconfig tvservice vbmeta_system'
 # the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
-# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy, owner
-# 2026-12-02), the image names it in ro.lumen.ota.last_copy
+# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy),
+# the image names it in ro.lumen.ota.last_copy
 last_copy = 'xgimiconfig'
 stage_channel = 'hb-test'
 
@@ -127,7 +102,7 @@ stage_channel = 'hb-test'
 # casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
 # The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
 # one shared feature set on EVERY model), so only real hardware differences live here.
-# Stock evidence: build-host:~/devices/g0130_mt9660/work/fs/vendor and g0148_mt9660/work/fs/vendor (G0148 also carries the AIC8800 Wi-Fi driver). Same on every dump read: android.hardware.wifi.direct in
+# From the stock vendor partitions of a G0130 and a G0148 (G0148 also carries the AIC8800 Wi-Fi driver). Same on every dump read: android.hardware.wifi.direct in
 # vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
 # (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
 airplay = '1'

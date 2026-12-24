@@ -13,7 +13,6 @@
 # args (stock wire layout W= / R= or AIDL signature), kind (get / set / call / meta), apps, source (evidence)
 java	LumenProjector	vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HalCodes.java
 java	LumenEyeGuard	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/HalCodes.java
-java	LumenInstaller	apps/installer/src/org/lumen/installer/HalCodes.java
 # the X50 rows are proven against the v1.3.38 table: it holds every v1.2.64 row unchanged (code, method, signature) and
 # 53 appended ones, which firmware may receive a call is each app's check (tools/devices/check_aidl_hal.py, one --codes per
 # firmware, fw: rows for the calls of only some firmwares, org.lumen.hal.GmpfFirmware at run time)

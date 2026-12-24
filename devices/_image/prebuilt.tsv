@@ -1,4 +1,0 @@
-# Apps that enter an image as their published, already signed APK (tools/build/prebuilt.py). The images of this
-# repository carry none: the table has no rows, so a recipe or a step that names a prebuilt app stops at its check
-# and in the build (no row for the name). One row per ABI, columns:
-# name	abi	package	version	file	size	sha256	signer	url	notice

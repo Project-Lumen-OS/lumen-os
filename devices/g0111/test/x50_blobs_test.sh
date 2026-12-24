@@ -3,7 +3,7 @@
 # Host tests of the one blobs reader release/ota/image/lumen_blobs.sh with the X50 family's data (devices/g0111/image/
 # blobs.conf and x50_blobs_allow.txt: the user's own codec / audio files
 # and the stock eye-protection drawer nativeui from lumen_blobs<slot> at post-fs-data), of lumen_nui.rc and
-# x50_blobs.rc, and of the format of x50_blobs_allow.txt. POSIX sh, on the Mac, no projector:
+# x50_blobs.rc, and of the format of x50_blobs_allow.txt. POSIX sh, no projector:
 #   sh devices/g0111/test/x50_blobs_test.sh          every case under sh, dash and ksh (the ones installed)
 #   sh devices/g0111/test/x50_blobs_test.sh eye_     only the cases whose name starts with this
 # Every case gets a fake root (Z9X_ROOT): system/etc/lumen/x50_blobs_allow.txt is a TEST allow-list with the real

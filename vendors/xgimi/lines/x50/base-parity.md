@@ -1,13 +1,13 @@
 # X50 family on the arm64 base of this tree: parity proof (stage 10)
 
-The X50 recipe (`devices/g0111/image/steps.tsv`) serves X50 Ultra (G0111), X50 Ultra Max (G0100), TITAN Noir, Noir Pro and
-Noir Max (H0061-H0063) and, without its XGIMI capability, JMGO KD11CN (`docs/architecture/base-parity/kd11cn.md`). Against
-the current published X50 beta: `x50-1.0.10-beta29` (G0111, public image with updates). Method as RS 20
-(`docs/architecture/BASE_FROM_SOURCE.md` "Parity proof per family"): `tools/build/manifest.py` over both images mounted
+The X50 recipe (`image-plan/layer/recipes/x50.tsv`) serves X50 Ultra (G0111), X50 Ultra Max (G0100), TITAN Noir, Noir Pro and
+Noir Max (H0061-H0063) and, without its XGIMI capability, JMGO KD11CN. Against
+the current published X50 beta: `x50-1.0.10-beta29` (G0111, public image with updates). Method as RS 20:
+`tools/build/manifest.py` over both images mounted
 read-only, then every differing row explained here as intended or fixed.
 
 The new image: G0111 `x50-1.0.10-beta30` (public kind with updates; a TEST build, never published) built 2026-12-07 on
-build-host from on the base 355de161 (`lineage/bases/arm64`, source key 5dc2908b), image sha256
+the base 355de161 (`lineage/bases/arm64`, source key 5dc2908b), image sha256
 d9e7a3fa6376d05d, 6448 entries; `verify.py` OK on the staged tree and on the image (own APKs: 16 this tree's build,
 1 prebuilt, 0 kept base copies; platform set g0111, 50 signed files, 0 on the Z9X platform key; the two HAL apps with
 their exact calls).
@@ -24,8 +24,8 @@ their exact calls).
 
 Changed content: the LineageOS build of 2026-12-07 instead of 2026-10-03 (640 .so, 38 APKs incl. the platform set,
 odex/vdex/art, 19 APEX + 16 CAPEX, SELinux and vintf files), this tree's builds of the Lumen apps (the APKs of beta29 came
-from the tree of 2026-12-06), and the Lumen files of the XGIMI arm64 layer (`vendors/xgimi/image/arm64_layer.tsv`, the
-same files and verdicts as `docs/architecture/base-parity/rs20.md`): `xgimi_compat.rc`, `z9x_{adb_net,bootinfo,diag,speed,trapezoid,gapps}.rc`,
+from the tree of 2026-12-06), and the Lumen files of the XGIMI arm64 layer (`image-plan/layer/parts/arm64_layer.tsv`, the
+same files and verdicts as on the RS 20): `xgimi_compat.rc`, `z9x_{adb_net,bootinfo,diag,speed,trapezoid,gapps}.rc`,
 `z9x_bootinfo.sh`, `gapps_allow.txt` (+ the SPDX line only), `z9x_diag.sh` (the tree file + SPDX, then the X50 edit:
 `x50_diag` check OK), `z9x_uires.sh` (the Z9X 1.1.0 script, lane off), `privapp-permissions-z9xhome.xml` (the list Home
 really holds; no effect, Home is platform-signed), `z9x-home.xml` (comment), `z9x_base.rc` (`vendors/xgimi/image/always_on.rc`:
@@ -55,7 +55,7 @@ comment text. Intended (one remote layout set for every XGIMI image); not tried 
   (key clicks at low volume may sound louder than on beta29), not tried on a unit.
 - `z9x_power_cec.rc` + `etc/xgimi/z9x_power_wake.sh`: the Z9X CEC wake reason helper; only the Z9X projector app's
   `cec/CecPolicy` reads it and X50Projector has none (`tools/devices/test/wake_helper_test.py`), so on the X50 it never
-  ran. It moved to `vendors/xgimi/image/arm64_layer_z9x.tsv` with the other Z9X HIDL line files the X50 family must not
+  ran. It moved to `image-plan/layer/recipes/z9x.tsv` with the other Z9X HIDL line files the X50 family must not
   have (the ACK-only native UI fifo reader, the Z9X OTA gate, the Z9X blobs list, the Z9X projector permissions), each
   guarded by an `absent` row of `verify.tsv`. Since 2026-12-11 no image has it (the vendor's own `setCecWakeUp` and
   `getWakeUpSource` do its work, as on stock; `absent` row of `arm64_layer_verify.tsv`).
@@ -75,7 +75,7 @@ holds each to its value instead: they only set how many cores compile apps.
 
 ## Swaps that are base patch sets now, signing
 
-- services.jar (stock eARC link) and the Wi-Fi APEX with its odex/vdex: beta29 swapped Mac-built copies in
+- services.jar (stock eARC link) and the Wi-Fi APEX with its odex/vdex: beta29 swapped copies in
   (`framework = 'z9x'`, `built=`); the base builds the patch sets `hdmi` and `wifi` itself.
 - Platform set: re-signed on the model's key by `tools/devices/sign_device.py` (one `lineage/bases/arm64/image/sign.conf`
   for every family on this base) instead of `sign_x50_base.py`; the platform APKs the debloat then removes are allowed
@@ -87,7 +87,7 @@ holds each to its value instead: they only set how many cores compile apps.
 ## TITAN and the other models
 
 Same recipe and layer; their prop files got the same rows (props.py apply OK on the base build.props for every one).
-TITAN Noir Pro (H0062) `titanpro-1.0.10-beta22` (TEST build, never published) built 2026-12-07 on build-host from the
+TITAN Noir Pro (H0062) `titanpro-1.0.10-beta22` (TEST build, never published) built 2026-12-07 from the
 same tree on the same base, image sha256 9784ea83598357b9, 6448 entries, `verify.py` OK on the staged tree and on the
 image. Against the published `titanpro-1.0.10-beta21`: 5587 same, 860 changed content, 0 changed mode, owner, label or
 type, 1 added and 33 removed, the added and removed rows the same list as X50's above, and

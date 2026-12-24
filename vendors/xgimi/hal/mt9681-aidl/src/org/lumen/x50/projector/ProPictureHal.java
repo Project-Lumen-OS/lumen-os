@@ -5,7 +5,7 @@ import org.lumen.menu.ElderColorRule;
 
 /**
  * The X50 family's stock picture rows beyond the light level and the picture sliders (newsettings v1.1.42
- * PictureViewModel / PictureRepository / BrightnessRepository / MoreManager, gsi-stock analysis): one
+ * PictureViewModel / PictureRepository / BrightnessRepository / MoreManager, stock analysis): one
  * method per vendor call, the values and their order are ProPictureSequences'. Gmpf sends them only where ModelMenu
  * names the row and refuses them elsewhere. Every GmTvManager call here takes the window 0 first, as stock sends it.
  */

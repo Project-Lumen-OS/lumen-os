@@ -38,33 +38,11 @@ ota_wire_id = 'g0169'
 channel = 'g0169-nogms g0169-test g0169-beta'
 
 [build]
-# Lumen OS build descriptor: XGIMI RS30 Ultra Flagship (g0169, G0169). Data only, read by tools/build/build.py
-# (tools/build/README.md); steps devices/g0155/image/steps.tsv, the RS30 recipe with this model's files and identity
-# (the vars below). Trial images only (rs30ultraflagship-tN-net, released as rs30ultraflagship-<version>).
-# Base: the RS30 base of the G0155, pinned in devices/g0155/image/base.sha256, AOSP test
-# keys. stage_dir: the Mac's sign output (tools/devices/sign_device.py g0169 all: the base's platform set on the g0169
-# platform key and the registry apps built for g0169), never a key. Variants: net = the trial image (needs the stage),
-# unsigned = the same tree without the stage (a build check of the host side, never for a unit).
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = { fact = 'model' }
-blobs = 'devices/g0169/image/g0169_blobs_allow.txt'
 remote_dir = 'rs30ultraflagship-out'
-# super group group_oem 4613734400 (the v1.2.11 FULL OTA payload's dynamic partition metadata, one object with the
-# G0171's) minus the kept vendor 1487421440, product 65830912 and system_ext 24244224 of v1.2.11
-budget = '3036237824'
-# the official v1.2.11 FULL OTA of the athenathirtyfiveultramax build (one object for XR05C, XR06C, XR08C): its boot.img
-'var.DUMP' = '{env:G0169_FW|{home}/devices/g0169_fw/v1211}'
-# the stock kernel: the official boot.img of the v1.2.11 FULL OTA (sha256 b71d4bb4...6497, the G0171's)
-'var.KBOOT' = '{DUMP}/img/boot.img'
-# the model's own files and identity in the shared RS30 recipe (devices/g0155/image/steps.tsv)
 'var.TAGP' = { fact = 'slug' }
 'var.NAME' = { fact = 'name' }
-'var.MODEL' = 'G0169'
-'var.PRODUCT' = 'Product_athena35ultrafs'
-'var.ALLOWF' = 'g0169_blobs_allow.txt'
-# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
-'ota_channel.pub' = 'g0169-test'
-'var.OTADEV' = 'g0169'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -77,7 +55,7 @@ image = 'lumen-os-rs30ultraflagship-{version}-nogms-system.img'
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
 images_before = 'system_dsu.img'
 beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0169-beta.json'
-# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+# the model's own stable channel: a person writes it, once this build is approved for everybody
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-g0169-nogms.json'
 # The way back (Settings > About > Back to the XGIMI system): each stock version goes back with its own official XGIMI
 # file, the model's UpdateBinName (xgimiconfig G0169 system.ini: XGIMI_HORSEPOPULAR_XR06C.bin) in the folder of that
@@ -122,7 +100,6 @@ wire_id = 'g0169'
 super_group = 'group_oem=4613734400'
 vabc = 'yes'
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 manifest_tag = 'x50'
 package_tag = 'rs30ultraflagship-{version}'
 repo = 'Project-Lumen-OS/lumen-os'

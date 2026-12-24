@@ -17,14 +17,10 @@ models = 'G0110'
 app_prefix = 'G0110'
 
 [build]
-# Lumen OS build descriptor: XGIMI MIRA 4K Pro (G0110). Data only, read by tools/build/build.py; the RS30 recipe
-# (devices/g0155/image/steps.tsv) with this model's identity. Trial images only.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = { fact = 'model' }
 'var.NAME' = { fact = 'name' }
 'var.TAGP' = { fact = 'slug' }
-'var.MODEL' = 'G0110'
-'var.PRODUCT' = 'Product_bollywoodpro'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of the XGIMI MIRA 4K Pro are

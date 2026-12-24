@@ -1,7 +1,7 @@
 # aidl_codes_v1147.tsv: every transaction of the projector HAL xgimi.hardware.gmpf V1 on the RS30 old line (RS30 Pro
 # G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115: one build), stock v1.1.47, from the official XGIMI_HORSEPOPULAR_XR04C_FULL_V1.1.47.zip
 # (MTK9681/athenathirdultra/MTK9681_DOHKO_1.1.47_20260524-180039, md5 = ETag de791ec7cb63048f650dd6a29c2d1bbf; the four boards' files are one object),
-# unpacked on build-host ~/rs30lines/fw/v1147 with ~/x50fw1338/gen/codes.sh. Interface hash 850a1b32c89dc7a084b5513b54d0883a2d1e7107
+# unpacked. Interface hash 850a1b32c89dc7a084b5513b54d0883a2d1e7107
 # (GmpfHash.RS30_OLD_V1147). 1147 rows.
 # service	code	method	signature	ndk_proxy_args	kind	source
 AudioCallback	1	audioEvent	void(int, String)	int, std::string const&	callback	ndk+java

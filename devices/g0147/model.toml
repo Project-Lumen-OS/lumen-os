@@ -18,7 +18,7 @@ apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenTvInput LumenSetup L
 # same xgimi.hardware.gmpf-V1-ndk.so bytes), kernel 5.15.189 build g3ee37286e47d = the k189 row of
 # vendors/xgimi/image/kprofiles.tsv (the HB v6.16.24 banner byte for byte). Stock: the official FULL package
 # MTK9660_AOSP/mengqin-hl/MTK9660_AOSP_GEMINI_3.2.1_20260827-180426/XGIMI_GOATELEGANT_XP05A3_FULL_V3.2.1.zip (md5
-# 507844baa442b9c612f365fe5bf4c37e), unpacked on build-host ~/devices/g0147_mt9660/fw_v3.2.1/x. Its own settings tree
+# 507844baa442b9c612f365fe5bf4c37e), unpacked. Its own settings tree
 # (settings_tree_product_mengqinpro, newsettings 6.03.02.32) and 1.34 GiB RAM (MemTotal 1406936 kB; the HB has 1.9 GB).
 # LUMEN OS LIVE ONLY (2026-12-18): a Lumen OS Live start from the stock system, back to stock at the next
 # restart; no install for good, no OTA, no release channel, nothing written to the stock partitions. Its image is the
@@ -34,50 +34,21 @@ install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'
 channel = 'none'
-# its own platform and OTA keys (tools/devices/gen_device_keys.sh g0147, on the Mac only), never the HB release set
-keys_dir = '~/.lumen-keys/g0147'
+# its own platform and OTA keys (tools/devices/gen_device_keys.sh g0147, only where the keys are), never the HB release set
+keys_dir = '{keys}/g0147'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
-# the maintainer's per-app exception of the HB line (PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step), this
+# the per-app exception of the HB line (PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step), this
 # model's own list (devices.py validate: one list per device)
 hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0147/research/unbanned_lumenprojector.tsv'
 
 [build]
-# Lumen OS build descriptor: XGIMI Z6X Pro Flagship (G0147), the HB line recipe (vendors/xgimi/lines/hb/hb.toml
-# [build], steps devices/g0130/image/steps.tsv) with this model's identity, its stock dump and prop files, and without
-# the OTA client and the install for good (Lumen OS Live only). Composed on the host that holds the G0147 dump
-# (build-host ~/devices/g0147_mt9660/fw_v3.2.1/x/fs) and the G0148 dump (the blobs allow-list check).
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = 'G0147'
-keys = 'g0147'
 apps = { fact = 'apps' }
-# no ota (updater, gate, bootctl, otacerts, OTA props) and no install (LumenDsuInstall, ro.lumen.dsu_install)
-# addcodes: its code joins the model lists of the shared image scripts at compose (steps.tsv, var.ADD_CODE)
-# liveonly:* (every plan, t1 included): the line's rows for a model without ota and install (vendors/xgimi/lines/hb/hb.toml)
-derive = 'lumen:!t1 diag:diagopt|t1 info:!pub|otatest addcodes:lumen liveonly:*'
-'var.ADD_CODE' = 'G0147'
-flags_off = 'ota install'
-variants = 'adb:--usb-adb stick: diag:--diag release:--release dsutest:--release,--dsu-test'
-# the line's refusals, and no OTA test image: this model has no OTA client (it would carry the release tag)
-refuse = 'pub,!rel:a version VARIANT is the public release: --release; otatest,!pub:--ota-test is for a version VARIANT (the OTA-capable public image); usbadb,rel:--usb-adb and --release do not go together; dsutest,!pub|dsutest,!rel|dsutest,otatest:--dsu-test is for a version VARIANT with --release (not --ota-test); diagopt,rel:a release image carries no boot logger (--diag); t1,rel:t1 is the bare first-boot image, never a release; otatest:a Lumen OS Live only model has no OTA client, so no --ota-test'
-props = 'devices/g0130/image/props.tsv devices/g0147/image/z6xpro_prop.txt devices/g0147/image/z6xpro_lumen_prop.txt devices/g0147/image/lumen_model_prop_mengqinpro.txt apps/core/lumen-privacy/image/stats_apps_prop.txt'
-'var.PROPF' = 'z6xpro_prop.txt'
-'var.LPROPF' = 'z6xpro_lumen_prop.txt'
-ota_channel = 'none'
 remote_dir = 'g0147-out'
 stage_dir = 'build/g0147/signed_stage'
-samples = 't1 t20 1.0.10-beta1'
 tag = 'z6xproflagship-{v}'
-'vname.pub' = '{v}'
-vname = 'z6xproflagship-{v}'
-uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
-'var.BID0.pub' = 'lumen-z6xproflagship-{v}'
-'var.BID0' = 'z6xproflagship-{v}'
-# the image's own stock dump (audio policy, the VNDK codec library, the model props) and the G0148 dump the blobs
-# allow-list check reads with it
-'var.DUMP' = '{home}/devices/g0147_mt9660/fw_v3.2.1/x/fs'
-'var.V148' = '{home}/devices/g0148_mt9660/work/fs'
-'var.SF_STOCK' = '{DUMP}/system/system/apex/com.android.vndk.current/lib/libstagefright_foundation.so'
 
 [catalog]
 # Lumen OS Live catalog row (tools/devices/installer_catalog.py), from the first published Live build of this model.

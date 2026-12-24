@@ -24,7 +24,7 @@ is refused at its load (-ENOENT, the loader rolls back).
 | k167 (arm64 5.15.167) | Z9X, RS 20, T10 | 7: Z9X 6.15.19 .58 .62, RS 20 1.6.50 1.6.52 1.6.55, T10 1.6.3 |
 | k189 (arm32 5.15.189) | Z9X HB | 2: 6.16.24, 6.17.12 |
 | k419 (arm32 4.19.116) | Play 6 | 2: 1.7.116, 1.8.127 |
-JMGO KD11CN (k192 ABI) has no kernel row and gets no hub (the chosen wording first).
+JMGO KD11CN (k192 ABI) has no kernel row and gets no hub (that is a decision of its own).
 
 ## Rebuild and record (a Linux build host with docker)
 1. `bash vendors/xgimi/kernel/lumen_port/build.sh PROFILE OUT` (prints `BUILD_OK PROFILE SHA256`), copy

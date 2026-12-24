@@ -31,6 +31,7 @@ BT=$G/vendors/xgimi/kernel/lumen_port/builds.tsv
 PINS=$G/vendors/xgimi/kernel/lumen_port/stock_inputs.sha256
 # the Android common kernel tag of each 5.15 tree (the stock kernel's sublevel)
 ACK_TAGS="ack192=android14-5.15-2025-10_r1 ack167=android14-5.15-2024-11_r1 ack189=android13-5.15-2025-09_r1"
+ACK_COMMITS="f81cc694a5dbfe5b72a1631a3a68b6287b7e3f87 08f9380c9c2052ac78217fbb5bad1649af5c6e98 1c3825f8ac0ae8910e4e2368c0e901619de00fde"
 LINUX_URL=https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.19.116.tar.xz
 LINUX_SHA=8ee65d23ec23abb4ae195ff354a15da7d6d20ed6dcecc40db02bd06b076b7b64
 TCL_REPO=https://github.com/TCLOpenSource/mt9221.git
@@ -56,6 +57,7 @@ ack)
   tag=$(for t in $ACK_TAGS; do [ "${t%%=*}" = "$TREE" ] && echo "${t#*=}"; done)
   [ -n "$tag" ] || die "$P: tree $TREE is not an Android common kernel (k419: p6tree)"
   [ -f "$KW/$TREE/Makefile" ] || git clone -q --depth 1 -b "$tag" https://android.googlesource.com/kernel/common "$KW/$TREE"
+  case " $ACK_COMMITS " in *" $(git -C "$KW/$TREE" rev-parse HEAD) "*) ;; *) die "$TREE: $tag is not one of the pinned commits" ;; esac
   mkdir -p "$KW/tools"; cp "$PT/shim.py" "$KW/tools/shim.py"   # build.sh runs /k/tools/shim.py in its container
   echo "ACK_OK $P $TREE $tag $(git -C "$KW/$TREE" rev-parse HEAD)"
   ;;

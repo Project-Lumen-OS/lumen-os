@@ -12,7 +12,7 @@
      res/values/config.xml: the Z9X KEYCODE_POWER items (short press nothing, long press power menu, power and
      restart); every user power key of this image is KEYCODE_STB_POWER, which global_keys.xml routes. Priority 2001: ordered after TvFrameworkOverlay (0) and the Lineage product RRO, so its
      global_keys.xml wins as a whole. Install: /system/product/overlay/LumenFrameworkOverlay.apk (0644), built and
-     signed with the goat_elegant platform key by tools/devices/build_apps.sh (device.conf apps). No code,
+     signed with the goat_elegant platform key by ./gradlew apps (device.conf apps). No code,
      no permissions. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.overlay.hb"

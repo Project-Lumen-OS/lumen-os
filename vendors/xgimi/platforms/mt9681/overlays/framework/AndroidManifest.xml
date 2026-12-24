@@ -7,9 +7,9 @@
      the base ones).
      Install: /system/product/overlay/LumenPowerOverlay.apk (root 0644 system_file) by devices/g0111/image/compose_x50.sh
      and devices/g0155/image/compose_rs30.sh.
-     Signed with the device's platform key (tools/devices/build_apps.sh CODENAME); a preinstalled overlay on the product
+     Signed with the device's platform key (./gradlew apps); a preinstalled overlay on the product
      partition passes the overlayable policy of framework-res (no <overlayable> for these resources).
-     No code, no permissions, no sharedUserId. min/target SDK 34 come from build_apk.sh. -->
+     No code, no permissions, no sharedUserId. The build gives min and target SDK 34. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.x50.overlay.power"
     android:versionCode="1"

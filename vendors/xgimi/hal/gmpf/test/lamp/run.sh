@@ -3,7 +3,7 @@
 # The screensaver light (core dream/DreamLamp) and the sleep-timer fade (core power/TimerLamp) of the gmpf families
 # (Z9X and every RS 20: hidl-gmpf, the three HB: aidl-gmpf) and their way back (core power/LampRules): scenarios over a
 # fake gmpf client in virtual time (shim/: the rules of the core Hal), one JVM per scenario so the static state is
-# fresh. In the repository it reads the core classes, in an assembled app (tools/devices/test_build.sh) the app's own.
+# fresh. In the repository it reads the core classes, in an assembled app the app's own.
 #   sh vendors/xgimi/hal/gmpf/test/lamp/run.sh [-k substring]
 # LAMP_FAIL_FAST=1 stops at the first red scenario (the mutants of mutate.py). Exit 3: it does not compile.
 set -eu

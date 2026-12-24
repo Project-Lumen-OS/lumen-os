@@ -420,7 +420,7 @@ final class Sequences {
      * sport 9, Filmmaker 27, IMAX Enhanced 2, ISF day 38, ISF night 39, performance 5 (image_mode_performance, behind the stock
      * overheating warning as on the RS30; the stock dialog's Boost switch is not ported, the X50 family has no Boost
      * step). Left out as on the X50: the two Dolby Vision modes (Dolby pictures only, ModelMenu.dolbyModes). The tree has no AI, soft, colour accuracy, office or HDR Vivid mode
-     * (gsi-stock analysis).
+     * (stock analysis).
      */
     static final int[] TITAN_PICTURE_MODES = {35, 29, 9, 27, 2, 38, 39, PERFORMANCE_MODE};
 

@@ -1,5 +1,5 @@
 # The core files of the one projector app on the JMGO HIDL family (KD11CN), the base list of
-# devices/kd11cn/app/LumenProjector.layers (assemble_app.py base DIR LIST):
+# devices/kd11cn/app/LumenProjector.layers (image-plan/README-apps.md):
 # the classes whose closure names no vendor, so they compile with the JMGO layer alone (the process entry App, the
 # remote keys, the menu owner and its overlays, the provider and receivers the manifest keeps), every resource of the
 # core, its manifest (patched by LumenProjector.manifest.diff) and R_EXTRA_PACKAGES. A core class joins this list

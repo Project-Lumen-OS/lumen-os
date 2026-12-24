@@ -1,14 +1,14 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of vendors/xgimi/image/vendor_fast_connect.rc (the stock USB fast connect of the Wi-Fi and Bluetooth dongle
-# once more after the boot) and of its staging in the HB recipe. Stock facts: fast_connect_stock.tsv next to this file.
+# once more after the boot) and of its place in the HB image. Stock facts: fast_connect_stock.tsv next to this file.
 # A small model of init runs the boot as the HB logs show it (fast_connect, then the firmware load that plugs the
 # dongle in again as a new USB device, then boot completed) and checks which USB device ends with persist 1.
-#   sh vendors/xgimi/image/test/vendor_fast_connect_test.sh [RC [STEPS]]   (mutants: vendor_fast_connect_mutate.sh)
+#   sh vendors/xgimi/image/test/vendor_fast_connect_test.sh [RC [PLAN]]   (mutants: vendor_fast_connect_mutate.sh)
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
 RC=${1:-$G/vendors/xgimi/image/vendor_fast_connect.rc}
-STEPS=${2:-$G/devices/g0130/image/steps.tsv}
+PLAN=${2:-$G/image-plan/layer/plans/g0130.tsv}
 FACTS=$G/vendors/xgimi/image/test/fast_connect_stock.tsv
 PASS=0
 FAIL=0
@@ -60,10 +60,7 @@ check "a hub keeps its own persist" "printf '%s\n' $usb | grep -qx '1-2:05e3:061
 check "nothing before the boot completed" "[ -z \"\$(init_prop sys.boot_completed=0)\" ]"
 
 # ---- staging in the HB recipe (the image of G0130, G0118 and G0148)
-check "HB recipe needs the rc" "grep -qx 'lumen	need	vendor_fast_connect.rc' '$STEPS'"
-check "HB recipe guards the start line" "grep -qx 'lumen	line	vendor_fast_connect.rc	    start fast_connect' '$STEPS'"
-check "HB recipe installs it as a system init file" \
-  "grep -qx 'lumen	install	0644	vendor_fast_connect.rc	{sys}/etc/init/vendor_fast_connect.rc' '$STEPS'"
+check "the HB image has the rc" "[ \$(grep -c -P '^file\t-\tetc/init/vendor_fast_connect\.rc\tvendors/xgimi/image/vendor_fast_connect\.rc\t-\t0644\t' '$PLAN') -eq 1 ]"
 check "the rc exists where the recipes find vendor files" "[ -f '$G/vendors/xgimi/image/vendor_fast_connect.rc' ]"
 
 echo "vendor_fast_connect: $PASS passed, $FAIL failed"

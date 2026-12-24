@@ -4,7 +4,7 @@ package org.lumen.hal;
 /**
  * Stock rows that only some XGIMI firmwares of a model line have: each names the gmpf V1 interface hashes whose
  * firmware offers it (the stock settings tree of that firmware shows the row and its code table has the calls,
- * gsi-stock analysis). Two checks use it: the menu offers the row only where the running firmware's hash
+ * stock analysis). Two checks use it: the menu offers the row only where the running firmware's hash
  * ({@link HashRule#hashOn}) is listed, and the app's transport sends a call of the row only after the guard accepted
  * a listed hash for its interface, so a v1.3.38 call never reaches a v1.2.64 vendor. The TITAN v1.3.44 table is the
  * v1.3.38 one plus appended methods (vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv) and its settings trees are

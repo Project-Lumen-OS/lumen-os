@@ -235,7 +235,7 @@ interface Hal {
     /** MotionDetectionManager 15 temporarySwitchTrigger(MOVE_AK_TRIGGER, on): only Sequences.AngleWatch sends it. */
     boolean moveAkTriggerSet(boolean on) throws Exception;
 
-    // ---- picture page (gsi-stock analysis; newsettings PictureViewModel / PictureRepository)
+    // ---- picture page (stock analysis; newsettings PictureViewModel / PictureRepository)
 
     /** The dynamic black page's levels (stock dynamic_black_level map 1 low, 3 high, XGIMI v1.3.38). */
     int DYNAMIC_BLACK_LOW = 1, DYNAMIC_BLACK_HIGH = 3;

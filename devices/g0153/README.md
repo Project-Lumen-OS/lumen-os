@@ -11,7 +11,7 @@ Product_optimusprime, `ro.product.device` horse_popular, board mt9681, 32-bit us
 A/B (slot _a on the unit read), `persist.vendor.brand.simple=10` (Dangbei brand on an XGIMI build). Stock v6.9.26
 (built 2026-10-26, user/test-keys, security patch 2026-06-05), branch `MT9681_OptimusPrime_MP_20261009`. First read:
 two Lumen Installer reports of one unit (a user report 1.0.14, a user report), root through the stock debugserver
-(`vendors/xgimi/live.conf`, root=service). Its own keys: `~/.lumen-keys/g0153` (Mac only), certificates in `certs/`.
+(`vendors/xgimi/live.conf`, root=service). Its own keys: `{keys}/g0153`, certificates in `certs/`.
 
 ## What it shares with the RS30 Pro Flagship G0171
 An XGIMI build of the RS30 3.5 Flagship platform: the G0171 kernel build, its modules, VINTF, init and the AIDL gmpf
@@ -55,4 +55,4 @@ libcodec2_soft_common, the VNDK APEX libstagefright_foundation, the audio policy
 the gmpf interface hash (GmpfModel), the key layout files, framework-res (CEC table) and `xgimipq.db` (iris light) need
 the unit's own files or their sha256. One read-only sha256 list of the stock partitions (or one full LumenDump)
 settles them: equal to the G0171 files = the RS30 recipe as for the G0169; any other file = that file from a full dump.
-Kit: the working notes (Mac).
+Kit: the working notes (signing computer).

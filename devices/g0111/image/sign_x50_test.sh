@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# sign_x50_test.sh: the signed SHA256SUMS of an X50 test image, made on the Mac (devices/g0111/README.md, "Signed
+# sign_x50_test.sh: the signed SHA256SUMS of an X50 test image, made on the signing computer (devices/g0111/README.md, "Signed
 # test image"). The image stays where the composer wrote it (image.conf host, ~/<remote_dir>/x50-tN-net/); the ota
-# key of the X50 never leaves the Mac and is never printed.
+# key of the X50 never leaves the signing computer and is never printed.
 #   bash devices/g0111/image/sign_x50_test.sh tN [LOCAL_DIR]        LOCAL_DIR default the working notes
 # 1. BUILD_INFO.txt of the build host: the image file, its size and sha256 (compose_x50.sh step 11).
 # 2. LOCAL_DIR holds a copy of the image (fetched when missing or different: 32 MiB pieces over 8 ssh streams at a
@@ -14,7 +14,7 @@
 #    by its signature and its build.prop. The image is linked under that name next to the list.
 # 4. SHA256SUMS.sig: RSA PKCS#1 v1.5 SHA-256 with <keys_dir>/ota/ota.pk8 (as the Z9X and HB releases), whose
 #    public key must be devices/g0111/certs/ota.x509.pem's (= installer/certs/x50/ota.x509.pem); verified with that
-#    certificate, and refused by the Z9X release certificate (tools/sign/release_certs/ota.x509.pem).
+#    certificate, and refused by the Z9X release certificate (keys/public/ota.x509.pem).
 # 5. SHA256SUMS and SHA256SUMS.sig go to the build host next to the image (sha256 compared after the copy), where the
 #    image is hard-linked under the signed name and sha256sum -c checks the list.
 # Exit 0 = signed and copied.
@@ -33,8 +33,8 @@ NAME=lumen-os-x50-$V-test-system.img
 KD=$(reg keys_dir); case $KD in "~/"*) KD=$HOME/${KD#\~/} ;; esac
 KEY=$KD/ota/ota.pk8
 CERT=$G/devices/g0111/certs/ota.x509.pem
-Z9X_CERT=$G/tools/sign/release_certs/ota.x509.pem
-[ -f "$KEY" ] || die "no X50 ota key $KEY (tools/devices/gen_device_keys.sh g0111, owner, on the Mac)"
+Z9X_CERT=$G/keys/public/ota.x509.pem
+[ -f "$KEY" ] || die "no X50 ota key $KEY (tools/devices/gen_device_keys.sh g0111, owner, on the signing computer)"
 retry() { local i; for i in 1 2 3 4 5 6; do "$@" && return 0; sleep 10; done; return 1; }
 
 # 1. what the composer wrote
@@ -43,7 +43,7 @@ f=$(sed -n 's/^image=//p' <<< "$INFO"); size=$(sed -n 's/^size=//p' <<< "$INFO")
 [ "$f" = "system_$TAG.img" ] && [ -n "$size" ] && [[ $want =~ ^[0-9a-f]{64}$ ]] || die "no finished image in ~/$RT (BUILD_INFO.txt: '$f' '$size' '$want')"
 echo "sign_x50_test: $SRV:$RT/$f $size bytes sha256 $want"
 
-# 2. the copy on the Mac
+# 2. the copy on the signing computer
 mkdir -p "$L"
 if [ ! -f "$L/$f" ] || [ "$(stat -f %z "$L/$f")" != "$size" ] || [ "$(sha "$L/$f")" != "$want" ]; then
   echo "sign_x50_test: fetching the image to $L (8 streams)"

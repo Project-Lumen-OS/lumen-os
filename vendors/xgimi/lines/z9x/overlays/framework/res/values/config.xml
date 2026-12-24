@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Z9X v6.1 / v6.2 power-key configuration (org.lumen.overlay.framework, static RRO on "android",
      priority 2000, so these values win over TvFrameworkOverlay (0) and the Lineage product RRO (1)).
-     Names, types and values checked in the Lineage 21 source (~/lineage on the build laptop):
+     Names, types and values checked in the Lineage 21 source (~/lineage on the build computer):
        frameworks/base/core/res/res/values/config.xml:1150 config_longPressOnPowerBehavior (integer)
        frameworks/base/core/res/res/values/config.xml:3641 config_globalActionsList (string-array,
          translatable="false"); symbols.xml:453 / 1268.

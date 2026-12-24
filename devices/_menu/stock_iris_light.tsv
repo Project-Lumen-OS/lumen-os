@@ -27,7 +27,7 @@ G0155	RS30 Ultra Max V1.1.42	yes	none	xgimiconfig partition of the stock FULL OT
 G0170	RS30 Ultra V1.2.5	no	none	xgimiconfig partition of the stock FULL OTA (single iris: f/5.0)
 G0168	RS30 Pro Highlight V1.2.5	no	none	xgimiconfig partition of the official v1.2.5 FULL OTA XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip (sha256 12056157): G0168/pq/xgimipq.db is its own file (sha256 ffaa1ff2), single iris (f/5.0: settings_t_chain row 22 aperture_f_num 50 -> lumens_level 10, no 55 / 70 row)
 G0169	RS30 Ultra Flagship V1.1.66	yes	none	xgimiconfig partition of the official v1.1.66 FULL OTA XGIMI_HORSEPOPULAR_XR06C_FULL_V1.1.66.zip (xgimiconfig partition, sha256 = its payload hash 01a78529): G0169/pq/xgimipq.db is a link to the G0155 database (settings_t_chain rows 22 / 23); no unit's laser tables read yet
-G0171	RS30 Pro Flagship V1.2.11	yes	pending	xgimiconfig partition of the official v1.2.11 FULL OTA (settings_t_chain rows 22 / 23 = the G0155 ones); offered once a test unit tables are recorded (read-only adb, ~/lumen-work/menu-1207/IRIS_TABLE_RU.md: a fixture g0171_<unit> with done + the lumens modes of its picture modes in stock_lumens_mode.tsv)
+G0171	RS30 Pro Flagship V1.2.11	yes	pending	xgimiconfig partition of the official v1.2.11 FULL OTA (settings_t_chain rows 22 / 23 = the G0155 ones); offered once a test unit tables are recorded (read-only adb.md: a fixture g0171_<unit> with done + the lumens modes of its picture modes in stock_lumens_mode.tsv)
 G0153	Dangbei S9 Ultra Max V6.9.26	unread	none	Lumen Installer report LR-UF81FW (no xgimipq.db in it: its G0153/pq folder is read with a full dump; the G0171 iris, aperture.ini apertureType 3)
 G0114	unread	no	none	own firmware not read (single iris: f/5.0)
 G0115	unread	unread	none	own firmware not read

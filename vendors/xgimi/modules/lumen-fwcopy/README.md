@@ -42,7 +42,7 @@ copy against the checksum it read when the install began, and the vendor writes 
 change, so an input switch during the install failed it with code 20) and names it in `ro.lumen.ota.last_copy`: the
 updater copies it itself as the last step before the slot switch, checked against the running half at that moment
 (`FwSet.lastNames`, `lumen_ota.sh finish`, `apps/core/lumen-updater` Finish). The Z9X row has none yet: its gate is the
-separate `tools/ota/image/lumen_ota_v1.sh`.
+separate `release/ota/image/lumen_ota_v1.sh`.
 
 `installOnly` (the HB mboot) changes nothing in the install copy. It only takes the partition out of the list a Lumen
 image gives update_engine, so Lumen's own update never writes a bootloader on the HB: the install has made both halves
@@ -67,7 +67,7 @@ the same and an update has nothing to change there.
 | rom_emmc_boot | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | written by the install, last, the stock way | no A/B | the first boot stage in the eMMC boot areas: the running vendor's `rom_emmc_boot.bin`, never Lumen's own update (section below) |
 | misc, uenv, persist, xgimicri, xgimisps, xgimidatabase, project_id, tvcertificate, frp, metadata, userdata, cache, super | never | never | never | never | never | - | one copy for both halves: boot record, calibration, factory, user data |
 
-Evidence (build-host `~/devices`): G0082 6.15.62 `v61562` product build.prop and lumendump by-name; G0111 1.2.64
+Evidence: G0082 6.15.62 `v61562` product build.prop and lumendump by-name; G0111 1.2.64
 full dump 2026-11-08 (getprop, parts, by-name); G0130 6.16.24 and G0148 6.17.12 product build.prop and by-name;
 G0155 getprop and by-name; G0058 has no A/B. The RS30 lines (row `RS30`) and the HIDL models on the X50 base (RS 20
 line and T10, row `MT5877_HIDL`) copy like the X50 family since the owner opened the install on every RS model
@@ -163,7 +163,7 @@ record call, no journal. `RootMain fwcopy` (LumenDsuInstall) is that dry run on 
 - `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh DUMP OTA_IMG`: the module on real partition images (the G0111 1.2.64
   dump with XGIMI's 1.2.54 images written over half b), a power cut in the middle, the run again, a third run.
 - `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh SLOTSET`: the module on both real halves of an HB after its stock
-  update (build-host `~/hb-out/slotset`, the G0130 of 2026-11-17, every pair differs, with the EXT_CSD read on it and
+  update (the G0130 of 2026-11-17, every pair differs, with the EXT_CSD read on it and
   the official 6.17.12 `rom_emmc_boot.bin` and `postinst_mtk`): the plan is the ten partitions of the stock list and
   then the first stage, vbmeta left out, the dry run writes nothing, a power cut inside mboot, inside tvconfig, in the
   last partition and inside the first stage, the run again ends with the set equal and the other area holding the

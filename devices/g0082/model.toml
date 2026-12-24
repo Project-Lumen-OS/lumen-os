@@ -27,91 +27,18 @@ installer_id = 'z9x'
 apps = { fact = 'apps' }
 
 [build]
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 include = 'vendors/xgimi/lines/x50/x50.build.conf'   # builds on another family than extends (as RS 20)
-# Lumen OS build descriptor: XGIMI Z9X (horse_popular, G0082). Data only, read by tools/build/build.py
-# (tools/build/README.md); steps devices/g0082/image/steps.tsv. Built on build-host like every model
-# (2026-12-08): the arm64 LineageOS base this tree builds (lineage/bases/arm64, pin base.sha256) with the shared
-# arm64 layer, rootless. stage_dir is the Mac signing step: the apps on the Z9X release keys (~/.lumen-keys, read in
-# place) and stage/base_signed, the base's APKs, APEXes and mac_permissions on the same keys (tools/sign/apex_sign.py +
-# sign_tar.py over the base), stage/otacerts.zip the release OTA certificates. A beta (x.y.z-betaN) is the same
-# recipe: tag z9x-x.y.z-betaN, the version code of x.y.z, its manifest only on the beta channel.
 codename = { fact = 'codename' }
-model = { fact = 'model' }
-ota_channel = 'public-nogms'
-keys = '~/.lumen-keys'
 'var.NAME' = { fact = 'name' }
-'var.MODEL' = 'G0082'
 'var.TAGP' = { fact = 'slug' }
-'var.PROPMARK' = '# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock model props: lumen_model_props.rc at early-init)'
 apps = { fact = 'apps' }
-props = 'devices/g0082/image/z9x_prop.txt apps/core/lumen-privacy/image/stats_apps_prop.txt'
-overlays = 'tools/sign/release_certs/platform.x509.pem tools/sign/release_certs/FINGERPRINTS.txt platform/image/arm64_debloat.txt release/ota/image/lumen_blobs.sh release/ota/image/lumen_blobs.rc release/ota/image/blobs.conf vendors/xgimi/image/first_boot.rc vendors/xgimi/image/always_on.rc vendors/xgimi/image/nui_fifo.sh platform/image/etc/sysconfig-nogms.xml release/ota/image/lumen_gapps_addon.sh apps/core/lumen-audio/image/lumen_boot_sound.rc apps/core/lumen-signal/image/lumen_hdmirx.rc apps/core/lumen-signal/image/lumen_hdmirx.sh platform/image/bootanimation.zip platform/image/etc/privapp-permissions-lumen-miracast.xml platform/image/etc/lumen-miracast-default-permissions.xml vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3842.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3843.kl vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl vendors/xgimi/image/keylayout/Vendor_26e3_Product_af02.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl vendors/xgimi/image/lumen_carry.rc vendors/xgimi/image/lumen_carry.sh vendors/xgimi/image/arm64_layer.tsv release/ota/image/gapps_addon_labels.tsv release/ota/image/gapps_addon_init.tsv release/ota/image/gapps_addon_script.tsv release/ota/image/gapps_addon_config.tsv vendors/xgimi/image/arm64_layer_z9x.tsv vendors/xgimi/image/arm64_layer_verify.tsv release/ota/image/lumen_compat.rc devices/g0082/image/v1/lumen_adb_net.rc devices/g0082/image/v1/lumen_bootinfo.rc devices/g0082/image/v1/lumen_diag.rc devices/g0082/image/v1/lumen_swappiness.rc devices/g0082/image/v1/lumen_trapezoid.rc vendors/xgimi/image/nui_fifo.rc release/ota/image/lumen_gapps_addon.rc release/ota/image/lumen_ota_v1.rc devices/g0082/image/v1/lumen_bootinfo.sh devices/g0082/image/v1/lumen_diag.sh release/ota/image/lumen_ota_v1.sh devices/g0082/image/lumen_uires/lumen_uires.sh devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc release/ota/image/blobs_allow.txt release/ota/image/gapps_allow.txt release/ota/image/lumen-gapps-addon-sysconfig.xml platform/image/etc/privapp-permissions-home.xml platform/image/etc/privapp-permissions-setup.xml platform/image/etc/home-default-permissions.xml platform/image/etc/projector-default-permissions.xml vendors/xgimi/image/keylayout/Generic.kl vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl vendors/xgimi/image/idc/Vendor_000d_Product_3838.idc vendors/xgimi/image/idc/Vendor_000d_Product_3839.idc vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc vendors/xgimi/image/idc/Vendor_000d_Product_3842.idc vendors/xgimi/image/idc/Vendor_000d_Product_3843.idc vendors/xgimi/image/idc/Vendor_1d5a_Product_c081.idc vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc devices/g0082/image/lumen_model_props.rc devices/g0082/image/lumen_model_props.tsv devices/g0082/image/z9x_model_prop_dapeng.txt release/ota/image/update_verifier.rc release/ota/image/lumen_rescue.rc release/ota/image/lumen_rescue.sh devices/g0082/image/v1/lumen_power.rc devices/g0082/image/v1/lumen_poweroff.rc devices/g0082/image/v1/lumen_poweroff.sh apps/live-installer/image/lumen_dsu_install.rc apps/live-installer/image/lumen_dsu_install.sh release/ota/image/lumen-updater-default-permissions.xml platform/image/lumen_kmod.rc platform/image/lumen_kmod.sh vendors/xgimi/image/kprofiles.tsv vendors/xgimi/kernel/lumen_port/prebuilt/lumen_port_k167.ko'
-tools = 'devices/g0082/image/verify.tsv devices/_image/checks/about_version.py tools/erofs_kcheck.py tools/brand/bootanim_check.py tools/lumen/apkinfo.py tools/devices/model_props.py tools/build/check_privapp.py'
-steps = 'devices/g0082/image/steps.tsv'
 host = 'build-host'
 remote_dir = 'g0082-out'
-# apps that enter the image as their published APK with their own key (devices/_image/prebuilt.tsv)
-version = 'pub:[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2} beta:[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}-beta[1-9][0-9]?'
-samples = '1.0.10 1.0.11-beta1'
-# the Z9X release of the tar patch recipe and of the self-build: model data, read by both
-release = '1.0.10'
 tag = 'z9x-{v}'
-vcode = 'z9x'
-vname = '{v}'
-build_id = '{env:BUILD_ID|lumen-{v}-{utcmin}np}'
-'var.REPO' = '{env:LUMEN_REPO|{home}/XGIMI PLAY 6/gsi}'
-# the certificates check_image.py reads (sign_tar.py --verify needs no private key): a build host without ~/.lumen-keys
-# points Z9X_CERTS_DIR at a mode-700 copy of tools/sign/release_certs
-'var.CERTS' = '{env:Z9X_CERTS_DIR|{home}/.lumen-keys}'
-'var.BASE_TAR' = '{env:Z9X_BASE_TAR|{home}/XGIMI PLAY 6/gsi/build/lumen_v1-1.0.9/system_tv_lumen_v1_public_nogms_signed.tar}'
-'var.tar' = '{t}/system_tv_lumen_v1_public_nogms_signed.tar'
-'var.img' = '{t}/lumen-os-{v}-nogms-system.img'
-# the update channel tag of the Z9X: every edition's manifest is update-<ota_channel>.json there
 'var.MANIFEST_BASE' = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x'
-'var.MANIFEST' = '{MANIFEST_BASE}/update-public-nogms.json'
-# the partitions an OTA of the Z9X updates (ro.product.ab_ota_partitions of release/ota/image/ota_props.txt): never
-# vbmeta, system or vendor
 'var.AB_OTA' = 'boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig'
-# system's super group without slot suffix and its maximum size in bytes (lpdump of the stock super: group_oem_a /
-# group_oem_b, 4613734400 each): the full update of tools/release/ota.sh (make_ota.py --super-group)
 'var.SUPER_GROUP' = 'group_oem=4613734400'
-'var.INCREMENTAL' = 'eng.root.20261217.124938.lumen10'
-# the stock Z9X dumps on the Mac that hold vendor/etc/xgimimodelname/G0082/build.prop, one per vendor firmware of
-# lumen_model_props.tsv (model_props.py check proves the prop file against each pinned stock file before the rc is added)
-'var.Z19' = '{env:Z9X_STOCK_V61519|{home}/XGIMI PLAY 6/z9x-firmware-dump/v61519/files19}'
-'var.Z58' = '{env:Z9X_STOCK_V61558|{home}/XGIMI PLAY 6/z9x-firmware-dump/analysis}'
-'var.Z62' = '{env:Z9X_STOCK_V61562|{home}/XGIMI PLAY 6/z9x-firmware-dump/v61562}'
-# The self-build (tools/selfbuild/build.sh image: build.py self g0082 in the tree, on Linux): option self, the image
-# from the user's own base tar (BASE, tools/selfbuild/make_base.sh) and keys (KEYS_DIR, the certificates in
-# LUMEN_RELEASE_CERTS), signed and packed there with the host tools of the user's LineageOS tree (LINEAGE). Option
-# members: the host test of release/ota/test/public_members.sh (the public and no-Google members on a test base).
-options = '--stage-only:stage --image-only:image self:self members:members'
-refuse = 'stage,image:--stage-only and --image-only do not go together;members,!self: members is a test of the self-build (self members)'
-'steps.self' = 'devices/g0082/image/selfbuild.tsv'
-'base.self' = 'tar {BASE}'
-'tag.self' = 'self'
-'build_id.self' = 'lumen-{v}-{DATE}{SUFFIX}'
-'epoch.self' = '{env:MTIME_EPOCH|{bidepoch}}'
-'pack_tool.self' = '{LINEAGE}/out/host/linux-x86/bin'
-'pack_runner.self' = ''
-'var.BASE.self' = '{env:BASE|}'
-'var.KEYS.self' = '{env:KEYS_DIR|}'
-'var.RELCERTS.self' = '{env:LUMEN_RELEASE_CERTS|}'
-'var.LINEAGE.self' = '{env:LINEAGE|{home}/lineage}'
-'var.DEXOUT.self' = '{LINEAGE}/out/soong/dexpreopt_arm64'
-'var.JDK.self' = '{env:JAVA_HOME|{LINEAGE}/prebuilts/jdk/jdk21/linux-x86}'
-'var.DUMP.self' = '{env:DUMP|dump.erofs}'
-'var.APPS.self' = '{env:APPS|{in}/devices/g0082/pins}'
-# the rebuilt libraries (c2vndk, syslib) and the image files of release/ota (a test points both at its copies)
-'var.V1.self' = '{env:V1|{in}/devices/g0082/image/v1}'
-'var.OTAIMG.self' = '{env:OTAIMG|{in}/release/ota/image}'
-'var.DATE.self' = '{env:BUILD_DATE|{utcday}}'
-'var.SUFFIX.self' = '{env:BUILD_ID_SUFFIX|snp}'
-'var.INCSFX.self' = 'lumen10'
-'var.LIBLABEL.self' = 'u:object_r:system_lib_file:s0'
-'var.UNSIGNED.self' = '{t}/system_tv_lumen_v1_public_nogms_unsigned.tar'
-'var.img.self' = '{t}/system_tv_lumen_v1_public_nogms.img'
-'var.RELDIR.self' = '{env:RELDIR|{t}/release}'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -140,14 +67,14 @@ stable_manifest = { fact = 'stable_manifest' }
 stable_channel = 'public-nogms'
 stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-{version}/'
 stable_image = 'lumen-os-{version}-nogms-system.img'
-certs = 'installer/certs/ota.x509.pem tools/sign/release_certs/ota_next.x509.pem'
+certs = 'installer/certs/ota.x509.pem keys/public/ota_next.x509.pem'
 
 [cast]
 # Screen casting on the Z9X G0082: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
 # casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
 # The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
 # one shared feature set on EVERY model), so only real hardware differences live here.
-# Stock evidence: build-host:~/devices/g0082_mt9952/v61562/fs/vendor_a. Same on every dump read: android.hardware.wifi.direct in
+# From the vendor partition of the stock v6.15.62. Same on every dump read: android.hardware.wifi.direct in
 # vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
 # (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
 airplay = '1'
@@ -168,11 +95,8 @@ camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480 (camera.ini GX-VGA-A291),
 hal = 'IGmpf2 53 setAEOnOff, IGmpf 106 startAutoColor, IGmpf 99 setAutoColorCalibration, IGmpf 100 setAutoColorDefault; events IGmpf 306 focus listener, type 11001'
 
 [base]
-# The LineageOS 21 base build of this model: build-logic/base/base.sh (keys and their types: TYPES['base'] of
-# tools/devices/layered.py), from the pinned tree of lineage/manifests/lumen-lineage-21.xml; patches names folders of
-# lineage/patches, laid over the read-only tree by build-logic/base/overlay.sh.
-# The base system_tv_v4.tar (tools/selfbuild/make_base.sh) came from the system build: the tree as synced, its own
-# out/. The image swaps in libandroid_servers of the lib build (devices/g0082/image/selfbuild.tsv, the syslib slot).
+# The LineageOS 21 base of this model: docs/BASE.md. The sources are those of lineage/manifests/lumen-lineage-21.xml, and
+# patches names folders of lineage/patches in the order in which they are laid over them.
 product = 'gsi_tv_arm64'
 targets = 'systemimage'
 patches = ''

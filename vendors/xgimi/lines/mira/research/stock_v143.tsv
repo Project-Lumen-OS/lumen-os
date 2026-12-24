@@ -2,8 +2,8 @@
 # read from the official FULL OTA of folder MTK9681_OSCAR_1.4.3_20260825-142412 of the bollywoodproguonei project
 # (https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.4.3_20260825-142412/,
 # XGIMI_HORSEPOPULAR_XR06G.bin = XR03G.bin, plain ETag 48837c13b8eb22875c9d4a69b512c1d8, and XR03F.bin of the same size;
-# the XR06G, XR03G and XR03F FULL zips are the same bytes, sha256 922cfcf4...), unpacked on build-host
-# ~/devices/g0110_mt9681/fw_v1.4.3/new (unpack.sh + codes.sh), and from two Lumen Installer dumps of a G0110 on it
+# the XR06G, XR03G and XR03F FULL zips are the same bytes, sha256 922cfcf4...), unpacked
+#, and from two Lumen Installer dumps of a G0110 on it
 # (user reports, 2026-11-27: getprop and the kernel banner). The next build of the v1.3.1 branch.
 # Against v1.3.1 every input of the trial image is the same: the gmpf interface hash and its 1164 codes
 # (aidl_codes_v131.tsv byte-equal), the gmpf libraries and middle jar, the settings app, framework-res, vcontrol, the
@@ -32,7 +32,7 @@ fact	vcontrol	v2.5.4.8 20500408	vendor/priv-app/vcontrol_release838 (the v1.3.1 
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (the v1.3.1 file, sha256 36f52f69)
 fact	kl_3840_sha256	3ba67e814863727b51ef6ce04c0cc99c60a0a20a3753a919443d14d304773e4d	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (the v1.3.1 file)
-fact	power_hal	befdb23d	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.3.1 file, devices/_image/resume_key.py)
+fact	power_hal	befdb23d	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.3.1 file, tools/devices/test/resume_key_test.py)
 fact	blob_nativeui	c9755f628cea7c3b435ef1af3fadcb71f49df6c245568b5647fb2f0b5c2c5448	system/bin/nativeui (image/mira_blobs_allow.txt, the v1.3.1 file)
 fact	blob_gmpf_ndk	d3938119d84da9e880692daf463e904745aef6b39b5fa70d238f40e68c0e0d78	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/mira_blobs_allow.txt, the v1.3.1 file)
 fact	slot	_b	getprop ro.boot.slot_suffix of the unit, ro.boot.verifiedbootstate orange, bootloader 01.01.260825

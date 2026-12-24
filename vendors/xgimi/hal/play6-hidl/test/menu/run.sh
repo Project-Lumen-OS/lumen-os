@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Play 6 menu checks (the shared projector menu on the Play 6, apps/core/lumen-menu the design notes): Play6MenuGates
+# Play 6 menu checks (the shared projector menu on the Play 6, apps/core/lumen-menu): Play6MenuGates
 # against the real profile devices/g0058/menu.json read by the module's parser and the wire values of the
 # Play 6 HAL clients (Play6Gmpf, the shared GmpfBase, the value enums) and game/GameMode, then the wiring of the
 # adapter, the owner, the keys and the recipe.
@@ -33,7 +33,7 @@ GM=$(src game/GameMode.java)
 HAL=$(hal Play6Gmpf):$(hal GmpfBase):$(hal PictureMode):$(hal AspectRatio):$(hal HdmiRange):$(hal SoundEffect)
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-GSI=$(python3 -B "$GSI/tools/devices/menu_layers.py" --view "$GSI" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$GSI/tools/apps/app" --root "$GSI" menu-view "$OUT/menu_view"; GSI=$OUT/menu_view   # the tree with the finished menu of each model
 PROFILE=$GSI/devices/g0058/menu.json
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$MENU"/*.java \
   "$(core panel/Play6MenuGates.java)" "$T/Play6MenuGatesTest.java"

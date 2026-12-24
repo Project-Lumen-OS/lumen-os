@@ -1,5 +1,5 @@
 # The stock facts of the RS30 Pro Highlight G0168 behind its model data, read from its official v1.2.5 FULL OTA
-# XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip (md5 = its ETag, build-host ~/devices/g0168_mt9681/fw_v1.2.5: payload
+# XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip (md5 = its ETag.5: payload
 # images in new/img, file trees in new/fs) and a user report of a unit on stock v1.2.5 (getprop).
 # The build is the G0170 one (devices/g0170/research/stock_v125.tsv): the same fingerprint but the product name, the
 # same boot, vendor and vbmeta images, gmpf hash and framework-res. tools/devices/test/stock_facts_gmpf.py holds the

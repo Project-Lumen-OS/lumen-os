@@ -1,5 +1,5 @@
 # Lumen OS g0070 APEX keys (public). Per module: SHA-256 of the container certificate (DER) and of the
-# payload public key (AVB format = the apex_pubkey entry). Private keys: ~/.lumen-keys/g0070/apex (Mac only).
+# payload public key (AVB format = the apex_pubkey entry). Private keys: {keys}/g0070/apex.
 com.android.configinfrastructure         container e4496916795de7bd8eca3fa3701299f1cf3365f5e909f6c30a5f7aadfdfa3aaf  payload 54d694d31132455e33aa04479bcbb64379a3080d3db0b04f01448765c6f59caf
 com.android.devicelock                   container 05b77277b228e3670113012dcd8a32d34b6d0dd58051d89ce9282ebb016b8028  payload 6f0708d1829345badd6b0b76b4ac45102c4f2510a902f7d1b45459ef1da6d4d1
 com.android.ondevicepersonalization      container af216a13b67df1cf6a78e490b99448d31d988a67aa6bc0222610c955955388b9  payload 82156db9329c29c62b882fa2a4c8b6aae08e2bdec19eece997c68d343a63966a

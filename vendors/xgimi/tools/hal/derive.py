@@ -18,7 +18,7 @@ vendors/<v>/<axis>/<f>/hal/), tab separated, '#' comments:
   java<TAB>APP<TAB>PATH                     the generated HalCodes class of this table (as in codes.tsv)
   map<TAB>SRC<TAB>DEST                      the shared GmpfCodes map SRC (OpCodes.java: GmpfOp -> HalCodes NAME) as DEST
                                             for this table: rows of methods the model lacks are left out
-  menu<TAB>DEST<TAB>PARENT                  the menu layer DEST (tools/devices/menu_layers.py) on PARENT: every row of
+  menu<TAB>DEST<TAB>PARENT                  the menu layer DEST (tools/apps/app menu) on PARENT: every row of
                                             vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv that needs a method this table lacks is
                                             off there with the reason, unless PARENT's effective profile has it off
                                             already (so a capability the HAL lacks is never shown, with no hand edit)
@@ -255,9 +255,9 @@ def menu_layer(root, parent, absent, rel_spec):
     """The generated menu layer: the needs rows whose methods the table lacks, off, unless the parent has them off."""
     import json
     import sys
-    sys.path.insert(0, os.path.join(root, "tools", "devices"))
-    import menu_layers  # noqa: E402
-    eff = menu_layers.effective(os.path.join(root, parent))
+    sys.path.insert(0, os.path.join(root, "tools", "apps"))
+    import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
+    eff = lumen_apps.menu(os.path.join(root, parent))
     shown = set(eff.get("features", {}))
     off = {}
     for row, iface, methods, ev in needs(root):

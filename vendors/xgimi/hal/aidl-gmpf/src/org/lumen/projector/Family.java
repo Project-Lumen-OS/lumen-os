@@ -33,7 +33,7 @@ public final class Family {
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
-     * stock services.jar, build-host ~/sleeprule-1206/pms): G0130 v6.16.24 (sha256 81bc5e76) strMaxCount =
+     * stock services.jar): G0130 v6.16.24 (sha256 81bc5e76) strMaxCount =
      * SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :659, strSuspendCnt = 1 :660, ++ in xgimiPrepareSleep
      * :4947, getShutdownMode :4961 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by goToSleep(100) :4061;
      * G0148 v6.17.12 (sha256 4c3255e8) the same at :658, :659, :4936, :4950, :4050. Every sleep reaches goToSleep(100):

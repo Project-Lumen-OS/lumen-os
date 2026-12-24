@@ -2,8 +2,7 @@
 # weeks later that XGIMI's updater gives it (stock_v1142.tsv: its own build, stock_v1166.tsv). No G0155 unit was read on
 # it: the official v1.1.78 FULL OTA https://product-library.static.xgimi.com/firmware/release/MTK9681/
 # athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/ is one object for XR08C (G0155), XR05C (G0171) and
-# XR06C (G0169), unpacked on build-host ~/devices/g0171_fw/v1178/new (devices/g0171/research/stock_v1178.tsv, report
-# a user report of a G0171 on it). Against v1.1.42 (build-host ~/g0155-fw-1212/v1142/out/diff_v1178) every input of the
+# XR06C (G0169), unpacked (devices/g0171/research/stock_v1178.tsv). Against v1.1.42 every input of the
 # trial image is the same, as on v1.1.66; against v1.1.66 only vendor internals changed (libxgimi.so, the PMU firmware,
 # the first stage, mboot, optee, owl, the Mali, Wi-Fi, MDLA and local dimming modules). The G0155 files of xgimiconfig
 # are the v1.1.66 ones. Columns (tab separated): kind, key, value, evidence.

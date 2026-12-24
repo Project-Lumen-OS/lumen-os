@@ -1771,7 +1771,7 @@ public final class EyeGuardTest {
                 && tport.contains("if (Looper.getMainLooper().isCurrentThread()) throw") && tport.contains("ServiceManager.checkService(instance)")
                 && !tport.contains("getService(") && tport.contains("if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {")
                 && tport.contains("st.refused = true;"));
-        // stock v1.2.54 (gsi-stock analysis): its hash is accepted only on that firmware (HashRule)
+        // stock v1.2.54 (stock analysis): its hash is accepted only on that firmware (HashRule)
         ok("GmpfHash: the v1.2.54 hash only through the firmware-bound X50 rule",
                 hashes.contains("X50_V1254 = \"ecadd76e79d0cdf0ad9fd7237cba71c772d83729\";")
                 && hashes.contains("X50_V1254_FIRMWARE = \"v1.2.54\";")
@@ -1781,7 +1781,7 @@ public final class EyeGuardTest {
                 && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,"));
         String codes54 = read(new File(devices, "g0111/research/aidl_codes_v1254.tsv"));
         ok("aidl_codes_v1254: the v1.2.54 hash", codes54.contains("Interface hash ecadd76e79d0cdf0ad9fd7237cba71c772d83729"));
-        // stock v1.3.38 (gsi-stock analysis): the v1.2.64 table plus 53 appended methods, its hash only on that firmware
+        // stock v1.3.38 (stock analysis): the v1.2.64 table plus 53 appended methods, its hash only on that firmware
         ok("GmpfHash: the v1.3.38 hash only through the firmware-bound X50 and TITAN rules (the overseas v1.3.38 has the X50 gmpf)",
                 hashes.contains("X50_V1338 = \"dda0c216eced6e8f14cbda50c8d2156a5de168f5\";")
                 && hashes.contains("X50_V1338_FIRMWARE = \"v1.3.38\";")

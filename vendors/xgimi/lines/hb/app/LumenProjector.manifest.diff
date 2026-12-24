@@ -1,5 +1,5 @@
 # The Z9X HB manifest: the core manifest (apps/LumenProjector/core/AndroidManifest.xml) with the HB changes of
-# the design notes (7.2, 10.2), the patch line of the HB recipe (assemble_app.py rule 10):
+# its line, the patch line of the HB recipe (image-plan/README-apps.md):
 # sharedUserId android.uid.system (the stock vendor policy grants binder call on aidl_gmpf_xgimi to system_app only),
 # a direct boot aware application whose components but BootReceiver are not, the HB home tile receiver and the device
 # state provider, no 3D key action, no statistics switch or mirroring tile grant (the system uid needs none). A core
@@ -14,23 +14,23 @@
 -  property names keep the internal z9x prefix in v1).
 -  Install: /system/app/LumenProjector/LumenProjector.apk (NOT priv-app), platform-signed, no sharedUserId.
 +  org.lumen.projector ("Projector") of Lumen OS for the XGIMI Z9X HB (goat_elegant): the Z9X manifest
-+  (apps/LumenProjector/core) with the HB changes of devices/g0130/PROJECTOR_DESIGN.md (D5, 7.2, 10.2):
++  (apps/LumenProjector/core) with the changes of the HB:
 +  - android:sharedUserId="android.uid.system" (SELinux domain system_app): the stock vendor policy grants
-+    binder call on aidl_gmpf_xgimi to system_app only (research/handshake.md 7). Install:
-+    /system/priv-app/LumenProjector/LumenProjector.apk with its privapp permissions file (compose_hb.sh), signed with
++    binder call on aidl_gmpf_xgimi to system_app only. Install:
++    /system/priv-app/LumenProjector/LumenProjector.apk with its privapp permissions file, signed with
 +    the goat_elegant platform key;
 +  - the application is direct boot aware (the vendor handshake runs before unlock, as HbBoot did); every
 +    component says directBootAware="false" except BootReceiver (LOCKED_BOOT_COMPLETED and BOOT_COMPLETED);
 +  - no problem reports (Z9X only);
-+  - the OTA state receiver power.OtaStateReceiver (docs/architecture/OTA_CLIENT.md step S5) is back for the
++  - the OTA state receiver power.OtaStateReceiver is back for the
 +    updater LumenUpdater, guarded by the signature permission OTA_STATE as on the Z9X; not direct boot aware
 +    (the updater runs only after unlock).
 +  Z9X notes kept below.
-   versionCode/versionName come from build_apk.sh (Lumen OS 1.0: VERSION_CODE=100 VERSION_NAME=1.0;
+   versionCode/versionName come from the recipe or BUILD_VERSION (Lumen OS 1.0: VERSION_CODE=100 VERSION_NAME=1.0;
    Lumen OS 1.0.0: VERSION_CODE=101 VERSION_NAME=1.0.0; Lumen OS 1.0.1: VERSION_CODE=102 VERSION_NAME=1.0.1;
    Lumen OS 1.0.2: VERSION_CODE=103 VERSION_NAME=1.0.2; Lumen OS 1.0.3: VERSION_CODE=104 VERSION_NAME=1.0.3).
 @@ -15,7 +25,8 @@
-   (V61_IMAGE_PLAN.md) and self-granted at runtime as a fallback (GRANT_RUNTIME_PERMISSIONS).
+   (v6.1 design) and self-granted at runtime as a fallback (GRANT_RUNTIME_PERMISSIONS).
  -->
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 -    package="org.lumen.projector">
@@ -57,7 +57,7 @@
           org.lumen.tvinput tells game.HdmiEventReceiver when an HDMI session starts/stops (signature).
 @@ -53,7 +71,7 @@
  
-     <!-- ===== Lumen OS 1.0 (PLAN C1, C5, C16) BEGIN: own signature permissions =====
+     <!-- ===== Lumen OS 1.0 BEGIN: own signature permissions =====
           SET_LAUNCHER: Lumen Home's Customize asks home.LauncherSwitcher to switch the home screen.
 -         SHOW_PANEL: Lumen Home's projector shortcut tiles (home.PanelRequestReceiver).
 +         SHOW_PANEL: Lumen Home's projector shortcut tiles (home.HbPanelRequestReceiver on the HB).
@@ -163,7 +163,7 @@
                  <action android:name="org.lumen.projector.action.GAME_MENU" />
              </intent-filter>
          </receiver>
-+        <!-- HB OTA (OTA_CLIENT.md S5): org.lumen.updater (LumenUpdater, Ota.setBusy) reports busy / restart when
++        <!-- HB OTA: org.lumen.updater (LumenUpdater, Ota.setBusy) reports busy / restart when
 +             turned off; StrGate keeps the SoC out of STR while busy. -->
          <receiver
              android:name=".power.OtaStateReceiver"

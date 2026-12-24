@@ -21,21 +21,10 @@ ota_wire_id = 'rs20'
 channel = 'rs20-nogms rs20-test rs20-beta'
 
 [build]
-# Lumen OS build descriptor: XGIMI RS 20 (G0087). Data only, read by tools/build/build.py; the RS 20 recipe
-# (vendors/xgimi/lines/rs20/rs20.build.conf, steps vendors/xgimi/lines/rs20/image/steps.tsv). Trial images only.
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-model = 'G0087'
 'var.NAME' = { fact = 'name' }
-'var.MODEL' = 'G0087'
 'var.TAGP' = { fact = 'slug' }
-'var.PREFIX' = 'rs20'
-# the stock firmware of this model (devices/g0087/stock.tsv) and its model prop file
-'var.FW' = 'v1655'
-'var.STOCK_MODEL_SHA' = 'ee159c620381cc25806b6ae2b7b9cdae909fe74723bd8e761c5755b22c793db7'
-'var.PCERT' = '922027d0ad23d49df549537d4c0717a274365787a4a58cd01a0519010fb1ceab'
-# the public image reads the updater's beta channel ([ota] stage_channel); a test image has no updater
-'ota_channel.pub' = 'rs20-test'
-'var.OTADEV' = 'rs20'
 
 [catalog]
 # Lumen Installer catalog data of the RS 20 (G0087), tools/devices/installer_catalog.py: install
@@ -47,7 +36,7 @@ image = 'lumen-os-rs20-{version}-nogms-system.img'
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
 images_before = 'system_dsu.img'
 beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20-beta.json'
-# the model's own stable channel: written only by tools/kt/kt promote after the maintainer's word
+# the model's own stable channel: a person writes it, once this build is approved for everybody
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR03C.bin'
 restore_files = 'v1.6.55:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin'
@@ -73,7 +62,6 @@ wire_id = 'rs20'
 super_group = 'group_oem=4613734400'
 vabc = 'yes'
 sig_size = '512'
-scanner = 'build-logic/image/check_public.py'
 manifest_tag = 'x50'
 package_tag = 'rs20-{version}'
 repo = 'Project-Lumen-OS/lumen-os'

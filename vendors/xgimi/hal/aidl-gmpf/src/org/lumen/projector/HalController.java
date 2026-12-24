@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Hal.FocusEventListener sees the event; unless AkOverlay handled it, the old handling (AF toasts,
  * motor-limit stop, curtain hint) runs on the "lumen-hal" thread. The event ids are the Z9X ones (same libxgimi).
  *
- * Boot handshake (HbBoot order, devices/goat_elegant/stock analysis), once per process, from the start of
+ * Boot handshake (HbBoot order, stock analysis), once per process, from the start of
  * the persistent direct boot aware process (before unlock):
  *   connect SYSTEM, POWER, FOCUS (checkService every 500 ms, at most 120 s), version guard of each
  *   -> if manual_moving flag: manualFocus(2)

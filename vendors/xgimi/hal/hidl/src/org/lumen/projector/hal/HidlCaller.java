@@ -3,7 +3,7 @@
  * HidlCaller: the single transact path to XGIMI's vendor HAL (xgimi.hardware.gmpf@1.0), shared by every
  * Lumen device app, each with its own typed clients (LumenProjector: GmpfClient = IGmpf, Gmpf2Client = IGmpf2).
  * SINGLE SOURCE: the XGIMI HIDL layer apps/LumenProjector/vendor/xgimi/hidl, which the recipes of the HIDL
- * models take as a base (tools/devices/assemble_app.py); no app keeps a copy.
+ * models take as a base (image-plan/README-apps.md); no app keeps a copy.
  * The method codes are NOT here: each device app keeps its own typed client with that device's code table.
  *
  * Wire rules (stock analysis decisions[0], re-verified from the vendor proxy library
@@ -11,7 +11,7 @@
  *  - every method is two-way: transact(code, req, reply, 0); never FLAG_ONEWAY;
  *  - request = writeInterfaceToken(descriptor) + arguments;
  *  - reply   = int32 Status (verifySuccess) + return value (if any);
- *  - u8 / i8 / bool are one byte (writeInt8 / readInt8 / writeBool / readBool), laptop
+ *  - u8 / i8 / bool are one byte (writeInt8 / readInt8 / writeBool / readBool), build computer
  *    ~/lineage/system/libhwbinder/Parcel.cpp:509-517, 539-542;
  *  - a HIDL struct without embedded pointers travels as one writeBuffer / readBuffer of exactly
  *    sizeof(struct); HwParcel.readBuffer(n) throws NoSuchElementException when the size differs

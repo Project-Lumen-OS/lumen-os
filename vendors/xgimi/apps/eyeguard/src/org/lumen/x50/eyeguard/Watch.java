@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
  * ({@link Cover}), which ends ({@link Enforce#restore}) once detection is armed again with the drawer running (after
  * the switch is turned on: hd_server2 started by the vendor and steady for Detector.STABLE_MS), or once the user
  * switched protection off (stock: no detection and the picture stays on). No vendor setting is written here
- * (gsi-stock analysis).
+ * (stock analysis).
  */
 final class Watch {
     private static final String TAG = "LumenEye";

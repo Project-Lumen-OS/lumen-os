@@ -7,7 +7,7 @@
  * virtual register (VR) memory. While the TMO bit is clear, or the descriptor is empty, the driver
  * refuses every customer TMO write (mik.ko MI_DISP_SetAttr 0x307). The module sets them only while
  * it drives the curve and on leave puts bit, descriptor and block bytes back as read, with the stock
- * CFD update in between so the CFD TMO type follows. Evidence: the an earlier change the design notes.
+ * CFD update in between so the CFD TMO type follows. Evidence: the design notes.
  */
 #ifndef BIND_MT9681_PQ_H
 #define BIND_MT9681_PQ_H

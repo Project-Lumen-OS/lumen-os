@@ -13,7 +13,7 @@
 #   WORK     scratch dir (default $TMPDIR/fwsim_hb), about 1.4 GB, removed at the end
 #   RUNNING  the half stock runs from (default _b), MODEL the model code (default G0130)
 #   VENDOR   the running half's vendor tree, for bin/rom_emmc_boot.bin and bin/postinst_mtk (default the G0148 6.17.12
-#            tree on build-host: its two files are the official 6.17.12 ones, 7e6fcd96 and d57af229)
+#            tree: its two files are the official 6.17.12 ones, 7e6fcd96 and d57af229)
 #   EXTCSD   default SLOTSET/last/ext_csd.txt
 #
 # Rules of 2026-11-17 and 2026-11-18: Lumen OS runs on exactly the firmware stock runs on, so the install

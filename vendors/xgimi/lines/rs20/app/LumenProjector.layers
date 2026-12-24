@@ -1,4 +1,4 @@
-# Recipe of the projector app of every RS 20 model (family recipe, tools/devices/assemble_app.py): the Z9X app
+# Recipe of the projector app of every RS 20 model (family recipe, image-plan/README-apps.md): the Z9X app
 # (devices/g0082/app/LumenProjector.layers, the same modules in the same order) with the model's menu profile and
 # its firmware group's HIDL code classes: apps/LumenProjector/core is a base here, its HalCodes.java and OpCodes.java are
 # dropped and the generated ones of {device}/hal/app (vendors/xgimi/hal-tables/gmpf-hidl-<n>/hal, derived by method name,

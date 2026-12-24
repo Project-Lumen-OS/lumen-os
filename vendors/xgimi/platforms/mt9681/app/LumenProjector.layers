@@ -1,4 +1,4 @@
-# Recipe of LumenProjector (the X50 projector menu), read by tools/devices/assemble_app.py and tools/devices/build_apps.sh: the
+# Recipe of LumenProjector (the X50 projector menu): the
 # shared lumen-ui module (TvFocus, Tokens), lumen-menu (the shared projector menu) with this model's
 # profile as assets/lumen_menu/menu.json, plus the one projector app: the MT9681 HAL adapter and the activity host
 #. The module is closed: no file of the host or the adapter may shadow it.

@@ -1,5 +1,5 @@
 # The stock facts of the RS30 Ultra G0170 behind its model data, read from a full dump of a unit on stock v1.2.5
-# (LumenDump of 2026-11-21, build-host ~/devices/g0170_mt9681: info/ and work/fs/, analysis the design notes).
+# (2026-11-21).
 # Every partition of the active slot _b equals the official v1.2.5 FULL OTA image byte for byte (boot, dtbo, vbmeta,
 # vbmeta_system, system, vendor, product, system_ext, tvconfig, tvservice, bootdata, mboot, owl, satf; AVB chain
 # verifies), the only change is a file the unit writes itself (xgimiconfig G0170/HDR_BIN/dolby_user_01.txt).
