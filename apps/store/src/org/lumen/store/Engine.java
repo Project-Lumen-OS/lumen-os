@@ -235,8 +235,8 @@ final class Engine implements PassportView.Extras {
         prefs.edit().putLong("staged." + pkg, vc).remove("staging." + pkg).apply();
         Log.i(TAG, "Core " + pkg + " " + vc + " staged: it takes effect at the next restart");
         try {
-            app.sendBroadcast(new android.content.Intent(OTA_STATE).setPackage(pkg).putExtra(REBOOT_WHEN_OFF, true),
-                    OTA_STATE_PERMISSION);
+            // for this one package, and without a permission for the receiver: Core defines OTA_STATE and does not hold it, so Android dropped the request
+            app.sendBroadcast(new android.content.Intent(OTA_STATE).setPackage(pkg).putExtra(REBOOT_WHEN_OFF, true));
         } catch (RuntimeException e) {
             Log.w(TAG, "restart when turned off: " + e);
         }
@@ -244,7 +244,6 @@ final class Engine implements PassportView.Extras {
 
     /** The projector app's update hook (org.lumen.projector power.OtaStateReceiver). */
     static final String OTA_STATE = "org.lumen.projector.action.OTA_STATE";
-    static final String OTA_STATE_PERMISSION = "org.lumen.projector.permission.OTA_STATE";
     static final String REBOOT_WHEN_OFF = "reboot_when_off";
 
     /** Core updates waiting for the restart: version by package, only while Android still holds a ready staged session. */

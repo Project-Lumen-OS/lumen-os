@@ -411,6 +411,20 @@ public class OverlayLevel9Test {
         assertThat(s.all(HudHandover.MODULE)).containsExactly("row.picture_hud", "off");   // a later choice stays
     }
 
+    // ---- CoreHealth
+
+    @Test
+    public void aSettledCoreClearsOnlyItsOwnBoots() {
+        String line = CoreHealth.line("org.lumen.projector", 12);
+        assertThat(line).isEqualTo("org.lumen.projector 12");
+        assertThat(CoreHealth.counts("org.lumen.projector 12 3", line)).isTrue();
+        assertThat(CoreHealth.counts("org.lumen.projector 123 3", line)).isFalse();
+        assertThat(CoreHealth.counts("org.lumen.x50.projector 12 3", line)).isFalse();
+        assertThat(CoreHealth.counts("", line)).isFalse();
+        assertThat(CoreHealth.counts(null, line)).isFalse();
+        assertThat(CoreHealth.counts(" 3", CoreHealth.line("org.lumen.projector", 0))).isFalse();
+    }
+
     // ---- OverlayCap
 
     static final class Drawn implements OverlayCap.Sink {
