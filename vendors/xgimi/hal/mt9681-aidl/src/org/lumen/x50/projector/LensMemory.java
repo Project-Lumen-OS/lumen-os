@@ -5,6 +5,7 @@ import org.lumen.menu.MenuJson;
 import org.lumen.projector.lens.LensSnapshot;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +37,11 @@ final class LensMemory {
     /** The answer of a save or a rename. */
     enum Save { DONE, EMPTY_NAME, TAKEN_NAME, FULL, REFUSED }
 
-    /** The answer of a move to a stored position. */
-    enum Recall { DONE, BUSY, REFUSED }
+    /**
+     * The answer of a move to a stored position. WITH_AUTOFOCUS: the position stands, but its option "restore without
+     * autofocus" was on and the vendor's own recall had to bring it, which ends in an autofocus.
+     */
+    enum Recall { DONE, WITH_AUTOFOCUS, BUSY, REFUSED }
 
     /** The answer of the per-position option "restore without autofocus". */
     enum Option { DONE, NOT_KEPT }
@@ -67,6 +71,8 @@ final class LensMemory {
     }
 
     static final String SNAP = "snap.", NO_AF = "noaf.";
+    /** A corner counts as put back within this many pixels: half of the stock keystone step to the side. */
+    static final int CORNER_NEAR = 3;
 
     static final String RENAME_ONLY = "rename_only", UPDATE_ALL = "update_all";
 
@@ -134,33 +140,45 @@ final class LensMemory {
             @Override public void lightLevelSet(int level) throws Exception { h.lightLevelSet(level); }
 
             /** The keystone grid's four corners (Keystone.CORNER order), in the four-point mode only. */
-            @Override public int[] corners() throws Exception {
-                Keystone.Grid g = h.keystoneGet();
-                if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return null;
-                int[] c = new int[8];
-                for (int i = 0; i < 4; i++) {
-                    c[2 * i] = g.x[Keystone.CORNER[i]];
-                    c[2 * i + 1] = g.y[Keystone.CORNER[i]];
-                }
-                return c;
-            }
+            @Override public int[] corners() throws Exception { return cornersOf(h.keystoneGet()); }
 
-            /** The corners into the grid the unit has now, checked as the corner page checks; none sent if they stand. */
+            /**
+             * The corners into the grid the unit has now, checked as the corner page checks; none sent if they stand. The
+             * answer of 15 says nothing: the vendor's 0 for "done" arrives as false (its own recall takes 0 as done, the
+             * corner page does not look at it), so the grid is read again.
+             */
             @Override public boolean cornersBack(int[] c) throws Exception {
                 Keystone.Grid g = h.keystoneGet();
                 if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return false;
+                if (Arrays.equals(c, cornersOf(g))) return true;
                 Keystone.Grid n = g.copy();
-                boolean same = true;
                 for (int i = 0; i < 4; i++) {
-                    int k = Keystone.CORNER[i];
-                    same &= n.x[k] == c[2 * i] && n.y[k] == c[2 * i + 1];
-                    n.x[k] = c[2 * i];
-                    n.y[k] = c[2 * i + 1];
+                    n.x[Keystone.CORNER[i]] = c[2 * i];
+                    n.y[Keystone.CORNER[i]] = c[2 * i + 1];
                 }
-                if (same) return true;
-                return h.keystoneCheck(n) && h.keystoneApply(n);
+                if (!h.keystoneCheck(n)) return false;
+                h.keystoneApply(n);
+                return stand(c, cornersOf(h.keystoneGet()));
             }
         };
+    }
+
+    /** x, y of the four corners of a grid (Keystone.CORNER order), null when it is not in the four-point mode. */
+    private static int[] cornersOf(Keystone.Grid g) {
+        if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return null;
+        int[] c = new int[8];
+        for (int i = 0; i < 4; i++) {
+            c[2 * i] = g.x[Keystone.CORNER[i]];
+            c[2 * i + 1] = g.y[Keystone.CORNER[i]];
+        }
+        return c;
+    }
+
+    /** The corners read back after a write are the ones asked for, give or take the vendor's rounding. */
+    private static boolean stand(int[] want, int[] now) {
+        if (now == null) return false;
+        for (int i = 0; i < want.length; i++) if (Math.abs(want[i] - now[i]) > CORNER_NEAR) return false;
+        return true;
     }
 
     /** The tests' clock of the waits for the motors. */
@@ -232,14 +250,30 @@ final class LensMemory {
         store.put(SNAP + id, s == null ? null : s.encode());
     }
 
-    /** Lumen keeps its own copy of this position (saved on this page since an earlier change). */
-    boolean kept(int id) {
-        return lens != null && LensSnapshot.decode(store.get(SNAP + id)) != null;
+    /** Lumen's own copy of this position, null: none, or one without the zoom or the lens shift (LensSnapshot.whole). */
+    private LensSnapshot copy(int id) {
+        LensSnapshot s = lens == null ? null : LensSnapshot.decode(store.get(SNAP + id));
+        return s != null && s.whole() ? s : null;
     }
 
-    /** The option "restore without autofocus" of this position: off unless the user turned it on (stock recall). */
-    boolean noAutofocus(int id) {
+    /** Lumen keeps its own whole copy of this position (saved on this page since an earlier change). */
+    boolean kept(int id) {
+        return copy(id) != null;
+    }
+
+    /** The user turned "restore without autofocus" on for this position (off by default: the stock recall). */
+    private boolean wanted(int id) {
         return "1".equals(store.get(NO_AF + id));
+    }
+
+    /** The option of this position as it works: on, and Lumen has the copy that it needs. */
+    boolean noAutofocus(int id) {
+        return wanted(id) && kept(id);
+    }
+
+    /** The values behind the option, for the log: what the copy knows ("-" = that value could not be read at the save). */
+    String copyText(int id) {
+        return store.get(SNAP + id);
     }
 
     /** Turns the option on or off; on needs Lumen's own copy (NOT_KEPT: save the position here again first). */
@@ -249,23 +283,25 @@ final class LensMemory {
         return Option.DONE;
     }
 
-    /** OK on a position: the vendor moves the lens there (107); false, nothing sent, while another move runs. */
-    boolean apply(Entry e) throws Exception {
-        return recall(e.id) == Recall.DONE;
-    }
-
     /**
      * The move to the stored position {@code id}: the 107 of OK on its row and nothing else, or, with the position's
-     * option "restore without autofocus" on and Lumen's copy of it, Lumen's own restore (LensSnapshot: the vendor's
-     * order without the autofocus). DONE when the vendor answered true (every part went through), REFUSED otherwise,
-     * BUSY (nothing sent) while another move runs.
+     * option "restore without autofocus" on and Lumen's whole copy of it, Lumen's own restore (LensSnapshot: the vendor's
+     * order without the autofocus). DONE when every part went through, REFUSED otherwise, BUSY (nothing sent) while
+     * another move runs. With the option on, a position without a whole copy and a restore whose zoom or shift did not
+     * arrive are brought by the 107 too (WITH_AUTOFOCUS), so the picture is never left half way.
      */
     Recall recall(int id) throws Exception {
         if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;
         try {
-            LensSnapshot own = lens != null && noAutofocus(id) ? LensSnapshot.decode(store.get(SNAP + id)) : null;
-            if (own != null) return own.restore(lens, clock) ? Recall.DONE : Recall.REFUSED;
-            return h.lensApply(id) ? Recall.DONE : Recall.REFUSED;
+            boolean own = wanted(id);
+            LensSnapshot copy = own ? copy(id) : null;
+            if (copy != null) {
+                LensSnapshot.Outcome o = copy.restore(lens, clock);
+                if (o == LensSnapshot.Outcome.DONE) return Recall.DONE;
+                if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;
+            }
+            if (!h.lensApply(id)) return Recall.REFUSED;
+            return own ? Recall.WITH_AUTOFOCUS : Recall.DONE;
         } finally {
             MOVING.set(false);
         }

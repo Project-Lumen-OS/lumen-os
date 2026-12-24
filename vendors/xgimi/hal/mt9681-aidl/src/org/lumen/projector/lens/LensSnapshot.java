@@ -13,9 +13,13 @@ import java.util.regex.Pattern;
  * read back (111 lists ids and names only). So Lumen reads the same values with the stock pages' own reads whenever a
  * position is saved on the page, and puts them back in the vendor's order (runToNimbleOpticalPosByMemory): the zoom, the
  * lens shift (9 then 10 to the stored hall values, then the wait for the stop), the iris, the light level, the four
- * keystone corners; no autofocus. A value the unit could not read (no iris, a failed read) is left as it is. The family
- * gives the lens through {@link Lens} (its HAL calls, the MT9681 adapter's LensMemory.lens); plain Java, host-tested
- * (test/GeometryTest, LensRecall).
+ * keystone corners; no autofocus. An iris, light level or corners the unit could not read are left as they are; a copy
+ * without the zoom or the shift is not {@link #whole} and moves nothing, for a picture put back in part is worse than one
+ * more autofocus. The family gives the lens through {@link Lens} (its HAL calls, the MT9681 adapter's LensMemory.lens);
+ * plain Java, host-tested (test/GeometryTest, LensRecall).
+ *
+ * The vendor's own recall zooms in one smooth run, but it leaves the focus where it is, so the picture is sharp only
+ * after its autofocus. The steps of the zoom page take the focus along, so the restore without autofocus uses them.
  *
  * The zoom moves one step per vendor call (a user report: one setOpticalZoomStep(49) from 64 moved the
  * lens to 63 and no further). libxgimi v1.3.44 Msrv_Zooming_Control::SetOpticalZoomStep sends ONE zoomControl(dir, 10,
@@ -37,6 +41,12 @@ public final class LensSnapshot {
     public static final long POLL_MS = 200;
     public static final long WAIT_MS = 30_000;
     /**
+     * A lens shift that stands for this long short of its aim does not arrive any more (it runs 200 steps a second at its
+     * slowest, about 40 hall units); standing = within {@link #HALL_STILL} units, wider than the readings jitter.
+     */
+    public static final long STILL_MS = 3_000;
+    public static final int HALL_STILL = 5;
+    /**
      * A zoom step counts as lost when the reads do not show it within this (one step takes about 0.3 s with the
      * vendor's focus tracking, a user report: 95 sent at 09:49:50.189, the motor stopped at .376, the call returned at .461).
      */
@@ -51,6 +61,12 @@ public final class LensSnapshot {
 
     /** The two axes of the lens shift. */
     public enum Axis { H, V }
+
+    /**
+     * What a restore reached: everything stands; the zoom or the shift is not at the position (the iris, the light and the
+     * corners were not touched then); the lens stands, but the iris, the light level or the corners were not taken.
+     */
+    public enum Outcome { DONE, LENS_AWAY, PICTURE_AWAY }
 
     /** The lens of one unit: the stock pages' reads and moves, each a vendor call of the family (its HAL thread). */
     public interface Lens {
@@ -109,6 +125,11 @@ public final class LensSnapshot {
         this.iris = iris;
         this.light = light;
         this.corners = corners == null || corners.length != 8 ? null : corners.clone();
+    }
+
+    /** The copy knows where the zoom and both shift axes stood: without one of them the picture would come back in part. */
+    public boolean whole() {
+        return optical != NONE && hallH != NONE && hallV != NONE;
     }
 
     /** The sleeps of the waits (a real sleep on the device, a clock in the tests). */
@@ -190,14 +211,17 @@ public final class LensSnapshot {
     // ------------------------------------------------------------------ restore (OK on a position, the API's recall)
 
     /**
-     * Puts the position back without an autofocus, in the vendor's order; every part runs even when an earlier one
-     * failed. True when every part that has a value went through (the vendor answered and the motors arrived).
+     * Puts the position back without an autofocus, in the vendor's order: the zoom and the shift, each also when the other
+     * failed, then, with the lens at its place, the iris, the light and the corners. The caller has the vendor's own
+     * recall for a lens that is not there: it moves the lens and brings the rest too.
      */
-    public boolean restore(Lens h, Clock clock) throws InterruptedException {
+    public Outcome restore(Lens h, Clock clock) throws InterruptedException {
+        if (!whole()) return Outcome.LENS_AWAY;
         boolean zoomed = zoom(h, clock);
-        boolean ok = shift(h, clock);
+        boolean shifted = shift(h, clock);
         if (!zoomed) zoomed = zoom(h, clock);                        // a step the shifted lens refused: again from here
-        ok &= zoomed;
+        if (!zoomed || !shifted) return Outcome.LENS_AWAY;
+        boolean ok = true;
         if (iris != NONE) {
             try {
                 if (h.irisLevel() != iris) h.irisLevelSet(iris);
@@ -217,7 +241,7 @@ public final class LensSnapshot {
             }
         }
         if (corners != null) ok &= corners(h);
-        return ok;
+        return ok ? Outcome.DONE : Outcome.PICTURE_AWAY;
     }
 
     /**
@@ -233,7 +257,6 @@ public final class LensSnapshot {
      * part it reaches. True when every walk arrived.
      */
     private boolean zoom(Lens h, Clock clock) throws InterruptedException {
-        if (optical == NONE) return true;
         boolean ok = true;
         try {
             h.zoomStart();
@@ -292,10 +315,9 @@ public final class LensSnapshot {
 
     /**
      * H then V to the stored halls (the vendor's own recall moves, no compensation after: the stored corners follow),
-     * then the hall reads until both arrived.
+     * then the hall reads until both arrived, the lens stands short of them, or WAIT_MS is over.
      */
     private boolean shift(Lens h, Clock clock) throws InterruptedException {
-        if (hallH == NONE || hallV == NONE) return true;
         boolean ok = true;
         try {
             int[] at = halls(h.shiftHalls());
@@ -304,11 +326,15 @@ public final class LensSnapshot {
             if (!moveH && !moveV) return true;
             if (moveH) ok &= h.shiftAim(Axis.H, hallH);
             if (moveV) ok &= h.shiftAim(Axis.V, hallV);
-            long end = clock.now() + WAIT_MS;
+            long end = clock.now() + WAIT_MS, still = clock.now() + STILL_MS;
             while (ok) {                                             // a refused aim: no wait for a move that never comes
                 int[] now = halls(h.shiftHalls());
                 if (now != null && Math.abs(now[0] - hallH) <= HALL_NEAR && Math.abs(now[1] - hallV) <= HALL_NEAR) break;
-                if (clock.now() >= end) {
+                if (now != null && (at == null || Math.abs(now[0] - at[0]) > HALL_STILL || Math.abs(now[1] - at[1]) > HALL_STILL)) {
+                    at = now;                                        // on its way
+                    still = clock.now() + STILL_MS;
+                }
+                if (clock.now() >= Math.min(end, still)) {
                     ok = false;
                     break;
                 }

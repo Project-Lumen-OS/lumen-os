@@ -234,9 +234,14 @@ public final class ProjectorTest {
         }
         @Override public boolean keystoneApply(Keystone.Grid g) {
             log.add("setCorrectKeystoneFullPiont(0)");
-            grid = g.copy();
-            return true;
+            if (cornersTake) grid = g.copy();
+            return false;
         }
+        /**
+         * 15 answers false for corners it took: the vendor's 0 for done arrives as the boolean. cornersTake false: the
+         * corners stay as they were, with the same answer.
+         */
+        boolean cornersTake = true;
         @Override public float[] attitude() { log.add("getMotionAttitude()"); return attitude == null ? null : attitude.clone(); }
         @Override public int pictureGet(PictureItem p) { log.add("get" + p); return pic.getOrDefault(p, 50); }
         @Override public boolean pictureSet(PictureItem p, int v) {
@@ -321,6 +326,8 @@ public final class ProjectorTest {
          */
         int shiftLimitStep = 0;
         boolean zoomStuck = false;
+        /** the vendor moves the keystone corners along with every optical step */
+        boolean zoomMovesCorners = false;
         /** 63(11, 10) the end ratio and 63(18, 1) the start ratio, as the vendor answers them. */
         int endRead = 125, startRead = 100;
         boolean shiftFailStop = false, shiftFailMove = false;
@@ -335,6 +342,7 @@ public final class ProjectorTest {
             if (s > optMax || lim != 0) return -1;
             if (s < opt && s < shiftLimitStep && (hallH != 0 || hallV != 0)) return -1;   // isZoomOutShiftLimit
             if (!zoomStuck) opt += Integer.signum(s - opt);
+            if (zoomMovesCorners) grid.x[0]++;
             return 0;
         }
         @Override public int zoomDigital(int s) {
@@ -375,9 +383,23 @@ public final class ProjectorTest {
         int hallH = 0, hallV = 0;
         /** The vendor takes an aim (false: answers false and the lens stays). */
         boolean aimTakes = true;
+        /** 96 gives no hall values. */
+        boolean noHalls = false;
         /** 96 reads that still show the old halls after an aim (the lens on its way), then the aims arrive. */
         int hallLag = 0;
+        /**
+         * How far each axis runs from one 96 read to the next (0: the aims arrive at once after the lag), and how far short
+         * of its aim the lens stops (the vendor ends a run at 10 units, or at the hard end of the travel).
+         */
+        int hallPace = 0, hallShort = 0;
         private int lagLeft, aimH = Integer.MIN_VALUE, aimV = Integer.MIN_VALUE;
+
+        /** One axis on its way to {@code aim}. */
+        private int run(int hall, int aim) {
+            if (aim == Integer.MIN_VALUE) return hall;
+            int far = aim - hall, left = Math.max(0, Math.abs(far) - hallShort);
+            return hall + Integer.signum(far) * (hallPace == 0 ? left : Math.min(hallPace, left));
+        }
         @Override public boolean shiftSteps(int type, int steps) {
             if (type < 18 || type > 21 || steps != 20) throw new IllegalArgumentException("setTiltShiftMove " + type + "," + steps);
             log.add("setTiltShiftMove(" + type + "," + (float) steps + ")");
@@ -396,10 +418,12 @@ public final class ProjectorTest {
             log.add("getTiltShiftCurPositionInfo()");
             if (lagLeft > 0) lagLeft--;
             else {
-                if (aimH != Integer.MIN_VALUE) hallH = aimH;
-                if (aimV != Integer.MIN_VALUE) hallV = aimV;
-                aimH = aimV = Integer.MIN_VALUE;
+                hallH = run(hallH, aimH);
+                hallV = run(hallV, aimV);
+                if (hallH == aimH) aimH = Integer.MIN_VALUE;
+                if (hallV == aimV) aimV = Integer.MIN_VALUE;
             }
+            if (noHalls) return "";
             return "Hor hall " + hallH + ", step 3600; ver hall " + hallV + ", step 850";
         }
         @Override public boolean shiftKstAlgInfo() {
