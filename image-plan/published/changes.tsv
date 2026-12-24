@@ -1,0 +1,62 @@
+kind	models	path	entry	instead	decision
+gone-entry	*	**	META-INF/MANIFEST.MF	-	The signature of the published package. The signing step writes one again
+gone-entry	*	**	META-INF/*.SF	-	The signature of the published package. The signing step writes one again
+gone-entry	*	**	META-INF/*.RSA	-	The signature of the published package. The signing step writes one again
+gone-entry	*	**	META-INF/*.EC	-	The signature of the published package. The signing step writes one again
+base-entry	*	**	META-INF/MANIFEST.MF	-	The signature of the published package. The signing step writes one again
+new-entry	*	**	META-INF/MANIFEST.MF	-	The signature of the base, which the signing step replaces
+new-entry	*	**	META-INF/*.SF	-	The signature of the base, which the signing step replaces
+new-entry	*	**	META-INF/*.RSA	-	The signature of the base, which the signing step replaces
+base-entry	*	system/apex/*.apex	apex_payload.img	-	The signing step signs the file system of an APEX too. This list does not say what is in it
+other-content	*	**.apk	-	-	The same entries. Only the signature behind them or their places in the file are other ones
+other-content	*	system/etc/selinux/plat_mac_permissions.xml	-	-	The certificates of the packages, which the signing step writes
+gone-path	*	system/apex/*.apex	-	system/apex/{1}.capex	The signing step unpacks a compressed APEX to sign it
+new-path	*	system/apex/*.capex	-	-	Compressed as in the base until the signing step unpacks it
+other-line	*	**	ro.build.date	-	The number and the time of a build belong to its image
+other-line	*	**	ro.build.date.utc	-	The number and the time of a build belong to its image
+other-line	*	**	ro.build.description	-	The number and the time of a build belong to its image
+other-line	*	**	ro.build.display.id	-	The number and the time of a build belong to its image
+other-line	*	**	ro.build.host	-	The number and the time of a build belong to its image
+other-line	*	**	ro.build.version.incremental	-	The number and the time of a build belong to its image
+other-line	*	**	ro.*.build.date	-	The number and the time of a build belong to its image
+other-line	*	**	ro.*.build.date.utc	-	The number and the time of a build belong to its image
+other-line	*	**	ro.*.build.fingerprint	-	The number and the time of a build belong to its image
+other-line	*	**	ro.*.build.version.incremental	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lineage.display.version	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lineage.version	-	The number and the time of a build belong to its image
+other-line	*	**	ro.modversion	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lumen.base_build_id	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lumen.build_id	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lumen.source_commit	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lumen.version	-	The number and the time of a build belong to its image
+other-line	*	**	ro.lumen.version_code	-	The number and the time of a build belong to its image
+other-link	*	**	attributes	-	A link can have the mode 0777 or 0755. Linux does not look at it
+gone-entry	*	system/product/media/bootanimation.zip	**	-	Another boot animation
+base-entry	*	system/product/media/bootanimation.zip	**	-	Another boot animation
+new-entry	*	system/product/media/bootanimation.zip	**	-	Another boot animation
+gone-entry	*	system/priv-app/LumenHome/LumenHome.apk	assets/tmdb_key	-	A value that a build of your own has not
+gone-path	*	system/app/LumenPlay/**	-	-	The system has no app of its own for this. It comes from Lumen Store
+gone-path	*	system/app/LumenAirPlay/**	-	-	The system has no app of its own for this. It comes from Lumen Store
+gone-path	*	system/app/Z9xAirPlay/**	-	-	The system has no app of its own for this. It comes from Lumen Store
+gone-path	*	system/app/LumenModuleNetApi/**	-	-	The system has no app of its own for this. It comes from Lumen Store
+gone-path	*	system/product/etc/default-permissions/z9x-airplay.xml	-	-	The system has no app of its own for this. It comes from Lumen Store
+gone-path	*	system/etc/default-permissions/z9x-airplay-default-permissions.xml	-	-	The system has no app of its own for this. It comes from Lumen Store
+gone-entry	rs30,rs30-flagship,rs30-v1	system/etc/security/otacerts.zip	**	-	These models take updates, so these are the certificates of the updates
+gone-path	z9x,g0058,kd11cn	system/priv-app/Z9xHome/Z9xHome.apk	-	system/priv-app/LumenHome/LumenHome.apk	Named after what it does and no longer after a model
+gone-path	z9x,g0058,kd11cn	system/priv-app/Z9xSetup/Z9xSetup.apk	-	system/priv-app/LumenSetup/LumenSetup.apk	Named after what it does and no longer after a model
+gone-path	z9x,g0058,kd11cn	system/app/Z9xTvInput/Z9xTvInput.apk	-	system/app/LumenTvInput/LumenTvInput.apk	Named after what it does and no longer after a model
+gone-path	z9x,g0058,kd11cn	system/app/Z9xUpdater/Z9xUpdater.apk	-	system/app/LumenUpdater/LumenUpdater.apk	Named after what it does and no longer after a model
+gone-path	z9x	system/app/Z9xProjector/Z9xProjector.apk	-	system/app/LumenProjector/LumenProjector.apk	Named after what it does and no longer after a model
+gone-path	g0058	system/app/Play6Projector/Play6Projector.apk	-	system/app/LumenProjector/LumenProjector.apk	Named after what it does and no longer after a model
+gone-path	kd11cn	system/priv-app/JmgoProjector/JmgoProjector.apk	-	system/priv-app/LumenProjector/LumenProjector.apk	Named after what it does and no longer after a model
+gone-path	z9x	system/product/overlay/Z9xFrameworkKeysOverlay.apk	-	system/product/overlay/LumenFrameworkOverlay.apk	Named after what it does and no longer after a model
+gone-path	g0058	system/product/overlay/Play6FrameworkOverlay.apk	-	system/product/overlay/LumenFrameworkOverlay.apk	Named after what it does and no longer after a model
+gone-path	kd11cn	system/product/overlay/JmgoFrameworkOverlay.apk	-	system/product/overlay/LumenFrameworkOverlay.apk	Named after what it does and no longer after a model
+gone-path	z9x	system/product/overlay/Z9xTvSettingsHdrOverlay.apk	-	system/product/overlay/LumenTvSettingsOverlay.apk	Named after what it does and no longer after a model
+gone-path	g0058	system/product/overlay/Play6TvSettingsOverlay.apk	-	system/product/overlay/LumenTvSettingsOverlay.apk	Named after what it does and no longer after a model
+gone-path	z9x,g0058,kd11cn	system/product/overlay/Z9xLineagePlatformOverlay.apk	-	system/product/overlay/LumenLineagePlatformOverlay.apk	Named after what it does and no longer after a model
+gone-path	z9x,g0058,kd11cn	system/etc/init/z9x_*	-	system/etc/init/lumen_{1}	Named after what it does and no longer after a model
+gone-path	z9x,g0058,kd11cn	system/etc/xgimi/z9x_*	-	system/etc/xgimi/lumen_{1}	Named after what it does and no longer after a model
+gone-path	z9x,kd11cn	system/etc/z9x/z9x_*	-	system/etc/lumen/lumen_{1}	Named after what it does and no longer after a model
+gone-path	z9x,kd11cn	system/etc/z9x/**	-	system/etc/lumen/{1}	Named after what it does and no longer after a model
+gone-line	hb,g0058,kd11cn	system/product/etc/build.prop	service.adb.tcp.port	-	The port of adb does not open together with the switch for it any more

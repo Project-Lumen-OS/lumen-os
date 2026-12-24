@@ -1,0 +1,154 @@
+# The tables of the system layer, format 2
+
+A layer is what an image has beside its base and its packages: files, removals, edits. The logic is in
+`src/packaging/kotlin/org/lumen/imageplan/systemlayer` and exists once. What differs between recipes and models is data and stands here.
+A table names a file by its path in the checkout: `platform/image/lumen_kmod.rc`. Two first directories are none of the checkout. `made/` is what the build makes before
+the image: `made/devices/<model>/image/otacerts.zip` and `made/arm32/<App>.odex` and `.vdex`. `inputs/<name>` is a file that Git cannot hold, by its name in `inputs.lock`.
+No table has the digest of a file, so a changed file needs no second change here. The image names the digest of the plan with all of them, in the row `layer`.
+
+| file | rows |
+| --- | --- |
+| `models.tsv` | `model key value`, one fact in a row |
+| `bases.tsv` | `base image source product published`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv` |
+| `base-fixes.tsv` | `path sha256 fixes`: a package of the bases as it is without these fixes. No image with the version of a release may still have it. A base or a row that brings the repaired one makes the row idle, and then it can go |
+| `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
+| `parts/<part>.tsv` | the same for rows that an `include` row names. What several recipes have in common stands here once |
+| `questions.tsv` | `question recipe when times`, which questions a recipe has to ask |
+| `left.tsv` | `recipe when state what`, what no image of a recipe has or was asked, one sentence for each fact |
+| `plans/<model>.tsv` | what the tables give for this model, as a person reviewed it |
+
+All of them are UTF-8 with tabs, a kind and a version in line 1 (`layer-recipe 2`), then a head, then the names of the columns. `-` is an
+empty cell. `LayerTables.audit()` refuses a file that is no known table, a table, input or row that no model uses, a word in a row of a model that this model
+does not take (one that came along with `like` may stay idle), and a flag that no condition of any table or text asks for.
+
+## models.tsv
+
+`like` (first row of a model: every fact of an earlier model, own rows replace it, own `flag` rows replace all of its flags. The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`), `recipe`,
+`base` (a row of `bases.tsv`), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
+above the properties of the model), `uuid` (a text with words, from which the UUID follows. For a model with ext4 the UUID itself, with
+`word.hash_seed` and `word.reserve` beside it, the free bytes. The image is compared with these three), `tag` (its {tag}, of the public variant), `epoch`, `budget`, `labels` (`contexts` if
+the labels, modes and owners follow from the file contexts and the rules of Android and not from the recipe. The table has what came out:
+0755 0 2000 for a file in `bin/` of the system, product or system_ext directory, 0644 0 0 for any other one, 0755 0 0 for a directory, 0751 0 2000 for one of `bin/`, and every label).
+
+`uuid`, `tag`, `epoch` and `budget` are about the image and not about a row. The time and the UUID of an image are worked out from them and from its version, build id and base (`LocalImage.kt`).
+The packer refuses an image over the budget. Whether they are the right ones is for the person who reviews the plan: they are its first lines.
+
+A cell can hold `{NAME}`, also as a part of a path: `made/devices/{codename}/image/otacerts.zip`. `{codename}` is the model, `{v}` and `{bid}` are the version
+and the build id of the image. A word can hold other words. One is for what differs between models of a recipe:
+a value, or a file of their own in the place of another one (`{OTA_GATE}`, `{GAPPS_ALLOW}`).
+
+Every word stands once in `LayerTerm`, with its spelling in the tables, in an image check (`statsapps` for `{stats_apps}`) and in the edits of a property
+file (`@STATSAPPS@`), and with the place that its value comes from. A name that is not there is refused. What a word stands for is said in `LayerWords`:
+a new one does not compile without it.
+
+## Texts with words
+
+Some files are texts with words and operations of their own: `check` (an image check or a list that it includes), `public` (the rows about a public image), `block` (the recipe of a block of properties) and `edits`
+(edits of a property file). The build reads out of the file itself which words it takes from its row, which operations it has, which other files it names and under which flags, and compares that with what the editor of
+the row hands on. So a wrong word, operation or file name is known for every model before anything of a base is read (`LayerContract`, asked by `matrixCheck` too). It also refuses a check that looks for `ro.lumen.version` in another
+file than the recipe of the model writes, and a row that nobody could answer: with another number of arguments, a program or a way that nobody knows, or a flag that no row before it makes.
+Such a file can include one other check (`+` in front of its name). It takes the flags and the words that the check around it has made by then, keeps its own for itself, and includes no other one.
+
+## recipes and parts
+
+Head: `type <SELinux type>` for each type that a file gets and that no label of the base has. Columns:
+
+    when operation by path source value mode uid gid label
+
+`when` is the condition (`*`, `flag`, `!flag`, `,` and, `|` or). `path` is below the
+system directory, `.` is this directory. `value` is a text for the row, in `"` if it begins or ends with a blank or a `"`.
+
+| operation | cells |
+| --- | --- |
+| `include` | source = the name of a part: `arm64_layer` is `parts/arm64_layer.tsv` |
+| `directory` | path mode uid gid, label or `-`. `/name` is a directory beside the system directory |
+| `label` | path label |
+| `file`, `empty` | path mode uid gid label, source for `file`. by = `over` for a file in the place of one from an earlier row |
+| `remove` | path, or source = a list with path `-` (from the root of the partition) or `.` |
+| `append` | path source |
+| `edit` | by = an editor, the rest as the editor needs it |
+| `check` | the same for an editor that only asks |
+| `present` `absent` `is-directory` | path. `absent` and `no-line` may have `*` in it |
+| `line` `line-start` `no-line` | path, value = the line, its beginning, a regular expression |
+| `link` `only` `no-name` | path, value = the target, the names with blanks, a pattern with `*` |
+| `same` | path source |
+| `gone` | source = a list, path as in `remove` |
+
+In the rows from `present` on `by` says which tree is meant: `-` as the rows before left it, `base`, or `final`, the finished one with the
+packages in it. A row that changes something never comes after a `final` one. `directory` and `label` rows of one path become one row.
+A package has no row here, it is in the application plan. Neither has the directory that it has for itself: `PackDirectories` in `PackLayer.kt` says its mode, owner and label once for every image,
+and nothing else can. The rows work in their order: what a later one asks or changes is the tree as the earlier ones left it. Two equal `check` rows
+with no change between them are a mistake, unless `questions.tsv` wants so many.
+
+The property files: `props-edits` for the system file and for the product file, `props-model` (left out if the model has
+no file for it), `props-vendor`, `props-more` for each further file, `props-word` with value `NAME={NAME}` for each other word. `STATSAPPS` are the packages of the Projector and the Updater, if the image has them.
+
+The privileged apps: `edit priv-apps` makes the list and asks at once whether every app has its answers, so nothing may come after it. A recipe that
+places more behind its list has `edit priv-list` there and `check priv-answers` with path `.` after its last change. A recipe with lists of its own has only the check.
+
+## questions.tsv
+
+A question is the word of an editor that only asks, and a recipe can lose one unseen: whoever takes the row out of the recipe writes a new plan too. So this table says a second time
+who has to ask what: `times` is how many rows of the plan ask the question for a model of the `recipe` for which `when` holds. Several rows about one question that hold for a model
+add up. `LayerContract` counts for every model, in `matrixCheck` and in each build, and refuses a question that is missing, one too many and one that the table does not know of the recipe.
+
+## left.tsv
+
+What an image of a recipe does not have, or what nobody has asked it, and what must not be forgotten before a release. One sentence for each fact, which ends with a dot.
+What a table of its own says is named there and not repeated here. `stage.tsv` and `summary.tsv` count the facts of the model by their state, in the rows `layer-key-rows` to `layer-open-rows`.
+
+| state | what is left |
+| --- | --- |
+| `key` | what needs the platform key: signatures, and questions about them |
+| `stock-data` | a comparison with files of a device or of its stock firmware, which the build does not have |
+| `input-missing` | what needs a file that nobody recorded |
+| `in-part` | the other half of something that a row of the recipe does |
+| `open` | anything else that nobody does yet |
+
+Whoever does one of these things takes the row away in the same change.
+
+## plans/
+
+`plans/<model>.tsv` is the plan of a model as the tables give it: every word resolved, the facts of the model as its head, then one line for each row in the order in which they work. It is
+the review: a build and `matrixCheck` compare it with the tables and stop with `REVIEWED`, the file, the line and both texts of the first difference. So a row that is lost, new or another one
+shows in a commit as a line, for every model that has it. It names a file by its path and says nothing about the content: a changed file changes no plan. The digest of
+the plan with the content of every file is in the row `layer` of `stage.tsv` and `summary.tsv`.
+
+    ./gradlew :image-plan:layerReport
+    cp image-plan/build/layer/plans/*.tsv image-plan/layer/plans/
+    git diff image-plan/layer/plans
+
+Look at the difference before you commit it: nothing but what you wanted may have changed, and only for the models that you meant. That is the second edit on purpose.
+
+## A new file in the system, step by step
+
+1. The file itself, where it belongs in the checkout: `platform/image` if it is for every projector, `vendors/<vendor>/image` or `devices/<model>/image` otherwise. One that Git cannot hold gets a row in `inputs.lock`.
+2. One row in the recipe, or in a part if several recipes get the file: `*  file  -  etc/lumen/new.conf  platform/image/new.conf  -  0644  0  0  u:object_r:system_file:s0`, with tabs.
+   Its directory has to be in the base or needs a `directory` row before it. A label with a type that the base does not have needs a `type` line in the head.
+3. `layerReport`, then the copy of the plans as above. The new line has to stand in the plan of every model that you meant and in no other one.
+4. `matrixCheck`, which needs nothing from outside, and `matrixStage`, which works out the finished trees.
+5. `reviewDraft`, a look at `differences.tsv` of each pair that gets the file, and the copy of `reviews.tsv`, see [how a review works](../README.md#how-a-review-works).
+
+A file that goes, or gets another place, mode or label, takes the same steps. A file with another content alone needs only the last one.
+
+## A new editor
+
+A pure function in a file of its own in `src/main/kotlin/org/lumen/imageplan/systemlayer`, bytes in, bytes out, `layerRefuse` for what does not
+fit, and one line at the marked place in `LayerEditors.kt`:
+
+    LayerEditor("menu-keys") { call -> layouts(call, LayerEditMenuKeys::apply) },
+
+`LayerCall` gives the function its inputs, the tree as the
+rows before left it and the packages, and no word of the model. It returns only what changes, each path the one of the row or below it. `baseNode` and `baseBytes` have what the base has there. A big
+content is a `LayerContent` that writes it, so it is not kept in memory. `placed` is for a new file with the owner, mode and
+label of the row, `asks` for a `check`, which needs its rows in `questions.tsv` too, `many` if a plan can have it more than once.
+
+If the first input is a text with words, `hands` says which kind and which terms it gets: those that it always gets, and how the text of the row names further ones.
+Only the function of such an editor gets words, as its second argument: `given.names` goes to whoever reads the text, and `given.flags` are the flags of the model. It cannot ask for a word. What it needs for itself is `wanted` of the hands, a text
+like `{prefix}-{v}`, which it gets filled as `given.wanted`, and `LayerContract` asks every row for the words in it. `layerPlanTest` calls each of these editors with a neutral row and the flags of every public image. A new one has to bring its row (`calls` in `LayerContractCases.kt`). `files` has the files of the tree that the function reads beside the one of the row,
+`base = true` for one that has to be as the base has it. Both are asked without a tree.
+A new operation of a check is a value of `LayerQuestion`, and the compiler names the place in `LayerEditImage` that has to answer it. `adb-keys`, `blob-scan` and `own-apks` look at the whole
+partition, also where the row `scan` of the check names the system directory alone. The other ones look below the system directory.
+
+An editor can also place a file that a pinned program made before, as `compiled` does with the code of a package. Then the file has a path below `made/`,
+and the editor asks whether it belongs there. The directory of a package comes with the package, so a row can place something in it.

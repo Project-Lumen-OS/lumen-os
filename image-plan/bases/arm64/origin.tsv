@@ -1,0 +1,9 @@
+name	sha256	proves
+BUILD_STAGE	-	-
+build-list	963776f59b8298f9a3d1a31eb217330f29c348af799fabfdf3a786ec0c2e0b98	installed-files.json: size and SHA-256 of every file and the target of every link below the system directory, written by the build before it packed the image
+build/ninja-rows.tsv	50e045b15e9e2cc044f7d8bfb1c6e668bed379076eb0bb731f41c0a85670d04b	rows of .ninja_log: the list and the image come from one run, the list first
+derived/blocks.txt	a4bb9322823a0451936391c5f31e0f4b0ddef6f393b448ce3e881424a07c1009	the second packing and the image differ only in times and in the footer behind the file system
+derived/inventory.py	f1587c5a8c21916ab259ca09f0e88518a98dbc87fdf3423adaedf75a06598b02	modes, owners, labels and capabilities of all nodes: the staged tree of the build, packed again with the tools of the same build
+file/init.environ.rc	79278514acf84322062369aad0272b4e64063b29bd8a9c2367354eb9cedff1e3	a file beside the system directory, as installed-files-root.json has it
+inventory	a1775979aa511522c6e6fc22c52ff3c824819f184098d518bded4fa55c3a9f0d	inventory.tsv, whose columns were compared with the records below
+sources	24c1210e90c50cab0ea7597d1dab78e55138b495d78ed59b5b7f0ee799f2241b	the 14 source parts of the build

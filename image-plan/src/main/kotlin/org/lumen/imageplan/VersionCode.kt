@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan
+
+enum class Mark { BETA, RC }
+
+/** The version of a release: three numbers, and a mark with its number if something comes before the release itself. */
+data class ReleaseVersion(val major: Int, val minor: Int, val patch: Int, val mark: Mark?, val number: Int) {
+    companion object {
+        private val form = Regex("([0-9]{1,3})[.]([0-9]{1,2})[.]([0-9]{1,2})(?:-(beta|rc)([1-9][0-9]?))?")
+
+        /** Null for anything else, such as a local build with a word behind its version. */
+        fun read(text: String): ReleaseVersion? = form.matchEntire(text)?.destructured?.let { (major, minor, patch, mark, number) ->
+            ReleaseVersion(major.toInt(), minor.toInt(), patch.toInt(), mark.ifEmpty { null }?.let { Mark.valueOf(it.uppercase()) }, number.ifEmpty { "0" }.toInt())
+        }
+    }
+}
+
+/**
+ * How a version becomes the number that an installed system compares. registry.toml names the rule of a recipe, and a model whose
+ * releases began with other numbers. Null where a rule has no number for a version: a beta goes to 49 and a candidate to 48.
+ */
+enum class VersionCode {
+    /** A beta before a candidate before the release itself. */
+    ORDERED,
+    /** The same for every image that is made now. The releases of this model up to 1.0.11-beta1 went out [before] with smaller numbers. */
+    ORDERED_LATE,
+    /** The mark does not count, a beta has the number of its release. So no release can follow another mark of the same version. */
+    UNMARKED;
+
+    /** What an image of [version] that is made now has inside. A release has the number of its image. */
+    fun inside(version: ReleaseVersion): Int? = if (this == UNMARKED) plain(version) else ordered(version)
+
+    /** The smaller number that [version] went out with, before images had the one of today. Null for every other version. */
+    fun before(version: ReleaseVersion): Int? = if (this != ORDERED_LATE) null else plain(version).let { old ->
+        if (version == ReleaseVersion(1, 0, 11, Mark.BETA, 1)) 10013
+        else if (old >= 10011) null
+        else old + if (old >= 10008) 2 else 1
+    }
+
+    private fun plain(version: ReleaseVersion) = version.major * 10_000 + version.minor * 100 + version.patch
+
+    private fun ordered(version: ReleaseVersion): Int? = when (version.mark) {
+        null -> 99
+        Mark.BETA -> version.number.takeIf { it <= 49 }
+        Mark.RC -> version.number.takeIf { it <= 48 }?.plus(50)
+    }?.let { last -> version.major * 1_000_000 + version.minor * 10_000 + version.patch * 100 + last }
+}

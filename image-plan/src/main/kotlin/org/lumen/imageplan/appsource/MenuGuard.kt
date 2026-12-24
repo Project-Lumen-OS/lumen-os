@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan.appsource
+
+import org.lumen.imageplan.Json
+
+/**
+ * Keeps the one menu of all models from growing copies. ProjectorMenu merges the layers of one model and refuses a layer that repeats what it
+ * inherits. This looks at the layers of all models together, and at the Java sources of the menu and of the vendor interfaces.
+ */
+internal class MenuGuard(private val checkout: Checkout, private val folders: ModelFolders) {
+    private class Layer(val name: String, val of: Map<String, Json>) {
+        val below: String? = (of["include"] as? Json.Text)?.of
+        fun table(key: String): Map<String, Json> = (of[key] as? Json.Table)?.of.orEmpty()
+        fun rows(key: String): List<String> = (of[key] as? Json.Row)?.of.orEmpty().filterIsInstance<Json.Text>().map { it.of }
+    }
+
+    private val layers = sortedMapOf<String, Layer>()
+
+    private fun layer(name: String): Layer = layers.getOrPut(name) {
+        val table = atLine(name) { Json.parse(checkout.bytes(name)) } as? Json.Table ?: refuse("$name: no table")
+        Layer(name, table.of)
+    }
+
+    /** The layers of a model from the widest to its own one. */
+    private fun chain(own: String): List<Layer> {
+        val chain = mutableListOf(layer(own))
+        while (true) chain += layer(chain.last().below ?: return chain.reversed()).also { if (it in chain) refuse("${it.name}: include cycle") }
+    }
+
+    fun problems(): List<String> {
+        val problems = mutableListOf<String>()
+        val chains = checkout.entries("devices").filter { folders.isModel(it) && checkout.isFile("devices/$it/menu.json") }.associateWith { chain("devices/$it/menu.json") }
+        for ((model, chain) in chains) {
+            if (chain.first().name != BASE) problems += "devices/$model/menu.json: the menu of a model begins at $BASE, this one at ${chain.first().name}"
+            val family = folders.of(model).drop(1)
+            for (layer in chain.drop(1).dropLast(1)) if (layer.name.substringBeforeLast('/') !in family) problems += "devices/$model/menu.json: builds on ${layer.name}, and that is no family of the model"
+        }
+        problems += wrongPlaces(chains.values) + copies() + handled()
+        return problems
+    }
+
+    /** A row that every model shows belongs into the widest layer. A model without it says so with `off`. */
+    private fun wrongPlaces(chains: Collection<List<Layer>>): List<String> {
+        val shared = sharedRows() - layer(BASE).rows("model_rows").toSet()
+        return layers.values.filter { it.name != BASE }.flatMap { layer ->
+            val inherited = mutableSetOf<String>()
+            for (wider in chains.first { layer in it }.takeWhile { it != layer }) inherited += wider.table("features").keys - wider.table("off").keys
+            (layer.table("features").keys.filter { it in shared } - inherited).map { "${layer.name}: adds $it, a row of all models. It belongs into $BASE" }
+        }
+    }
+
+    /** Two layers on the same one that say the same. */
+    private fun copies(): List<String> {
+        val said = layers.values.flatMap { layer ->
+            val single = listOf("features", "hints", "keys", "game_menu").flatMap { key -> layer.table(key).filterValues { it != Json.Word("null") }.map { (name, value) -> "$key.$name" to value } }
+            val orders = layer.table("sections").mapNotNull { (name, section) -> (section as? Json.Table)?.of?.get("groups")?.let { "sections.$name.groups" to it } }
+            (single + orders).map { (what, value) -> Triple(layer.below, what, value) to layer.name }
+        }
+        return said.groupBy({ it.first }) { it.second }.filterValues { it.size > 1 }.map { (what, names) -> "${names.joinToString(" and ")} say the same about ${what.second}. Move it into a layer below both" }
+    }
+
+    /** The rows of the shared sections and of the modules, by the sources of the menu. */
+    private fun sharedRows(): Set<String> {
+        val menu = checkout.text(SPEC)
+        val ids = Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+\\)").findAll(checkout.text(IDS)).associate { it.groupValues[1] to it.groupValues[2] }
+        val rows = sections.flatMap { constants(menu, "{$it, new Object[][]{", "}}}") } + moduleRows(menu)
+        return rows.map { ids[it] ?: refuse("$IDS: no row $it, which $SPEC has") }.toSet()
+    }
+
+    private fun moduleRows(menu: String): Set<String> = sets.flatMap { constants(menu, " $it = ", ";") }.toSet()
+
+    private fun constants(text: String, from: String, to: String): List<String> {
+        val start = text.indexOf(from)
+        val end = text.indexOf(to, maxOf(start, 0))
+        if (start < 0 || end < 0) refuse("$SPEC: no part \"$from\"")
+        return Regex("FeatureId\\.([A-Z0-9_]+)").findAll(text.substring(start, end)).map { it.groupValues[1] }.toList()
+    }
+
+    /** A vendor interface that handles a row of a module itself. */
+    private fun handled(): List<String> {
+        val rows = Regex("FeatureId\\.(${moduleRows(checkout.text(SPEC)).joinToString("|")})\\b|case (${moduleRows(checkout.text(SPEC)).joinToString("|")}):")
+        return (listOf("apps/LumenProjector") + checkout.entries("vendors").map { "vendors/$it/hal" }).filter(checkout::isFolder).flatMap { checkout.files(it).values }.filter { it.endsWith(".java") && "/src/" in it }.flatMap { file ->
+            val text = checkout.text(file)
+            if ("org.lumen.menu.FeatureId" !in text && "package org.lumen.menu" !in text) emptyList()
+            else rows.findAll(text).map { found -> found.groupValues.drop(1).first { it.isNotEmpty() } }.distinct().map { "$file: handles the row $it, which belongs to a module" }.toList()
+        }
+    }
+
+    companion object {
+        const val BASE = "devices/_menu/base.menu.json"
+        const val SPEC = "apps/core/lumen-menu/src/org/lumen/menu/MenuSpec.java"
+        const val IDS = "apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java"
+        private val sections = listOf("GENERAL", "DEVELOPER", "NETWORK", "SOURCE", "BLUETOOTH")
+        private val sets = listOf("MODULE_SCREENS", "MODULE_SETTINGS", "HOTSPOT_ROWS", "MODULE_INFO", "MODULE_PAGES")
+    }
+}

@@ -1,0 +1,4 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0

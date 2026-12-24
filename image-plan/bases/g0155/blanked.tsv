@@ -1,0 +1,7 @@
+path	reason
+system/product/priv-app/TVLauncherNoGMS/TVLauncherNoGMS.apk	a prebuilt package without a licence of its own, so its content is not published. No image has it
+system/product/priv-app/TVLauncherNoGMS/oat/arm/TVLauncherNoGMS.odex	the compiled code of a package that is not published. No image has it
+system/product/priv-app/TVLauncherNoGMS/oat/arm/TVLauncherNoGMS.vdex	the compiled code of a package that is not published. No image has it
+system/product/priv-app/TVRecommendationsNoGMS/TVRecommendationsNoGMS.apk	a prebuilt package without a licence of its own, so its content is not published. No image has it
+system/product/priv-app/TVRecommendationsNoGMS/oat/arm/TVRecommendationsNoGMS.odex	the compiled code of a package that is not published. No image has it
+system/product/priv-app/TVRecommendationsNoGMS/oat/arm/TVRecommendationsNoGMS.vdex	the compiled code of a package that is not published. No image has it

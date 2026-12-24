@@ -1,0 +1,96 @@
+# How an app is put together
+
+The sources of an app are not in one folder. Apps share modules, a vendor adds its interface, a model adds its data. A **recipe** says which files make up an app, and the task `assembleApps` puts them together:
+
+```sh
+./gradlew :image-plan:assembleApps                                # everything that an image needs
+./gradlew :image-plan:assembleApps -Papp=LumenHome                # all packages of one app
+./gradlew :image-plan:assembleApps -Papp=Home,Projector-g0111     # single packages
+```
+
+It needs the checkout and nothing else: no Android SDK, no network. The result is in `image-plan/build/app-sources`:
+
+| path | what |
+| --- | --- |
+| `trees/<key>/` | the sources of one package: `AndroidManifest.xml`, `res/`, `assets/`, `src/`, `R_EXTRA_PACKAGES`, `lib/` or `stub/` where an app has them, and `BUILD_VERSION` if its recipe gives a version |
+| `reports/lists/<tree>.tsv` | every file of a tree with its size, its SHA-256 and **where it comes from** |
+| `reports/models.tsv` | which package each model gets of each app |
+| `reports/trees.tsv` | every tree with its recipe, its version and its models |
+
+The task runs again only if a file below `apps`, `devices`, `vendors`, `support/apps` or `keys/public`, or a table of the models, has changed. A recipe reaches no other file.
+
+## Where a recipe is
+
+The apps of a model are in `registry.toml`. For each of them the first recipe counts that is found in
+
+1. `devices/<model>/app/<App>.layers`,
+2. the same below the families of the model, the nearest one first: `vendors/<vendor>/<axis>/<family>/app/<App>.layers`. The chain is the key `extends` in their TOML files, `devices/<model>/model.toml` and `<family>/<family>.toml`,
+3. `app.layers` beside the sources of the app, which is the same for all models.
+
+`apps/packages.tsv` has the key of every package with the app and one model that stands for all that get it, or `-` for an app that no image has. Most models share a package. A model whose recipe gives a tree that is the same as no package is refused, with the files that differ: its app then needs a key of its own.
+
+## The words of a recipe
+
+One word with its arguments on a line. `#` begins a note. Names are relative to the root of the checkout, and names in the app are relative to its tree.
+
+| line | meaning |
+| --- | --- |
+| `app NAME` | the name of the package, once |
+| `base DIR [LIST]` | every file of the folder, or only those that the file LIST names |
+| `module NAME` | a shared module of `apps/core` or `vendors/*/modules`, or one by its path |
+| `file SRC DEST` | one file. `wallcolor.conf` may be a table of the TOML file beside it |
+| `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
+| `gen PROGRAM DATA DEST` | a generated source. There is one generator: `Target.java` of the updater, from its `target.spec` |
+| `feature NAME...` | take these optional parts. `<DIR>.features` beside a folder says which files belong to which part, and without its line a part stays out |
+| `skip PATTERN...` | never take these files from any folder |
+| `drop PATTERN` | take these files of the lines above away again |
+| `patch DIFF` | change one file by a unified diff, which has to fit exactly |
+| `top DIR` | a last folder, whose files win over all others |
+| `include FILE` | the lines of a fragment, for what several recipes share |
+| `version CODE NAME` | the build version, if the manifest has none. Else the file `BUILD_VERSION` beside `app.layers` counts |
+| `identical allow` | `top` may have files that are the same as those below. Only for a move |
+
+A pattern is a folder that ends in `/`, a name, or one with `*` and `?`. A pattern of `skip` without a slash means the last word of a name, in any folder. In the recipe of a family `{device}/NAME` is the file NAME of the nearest folder of the model that has it, and `{codename}` is the name of the model.
+
+The order is always the same: all lines that give files, then `drop`, then `patch`, then `top`. Tests, notes and other files outside of `res/`, `assets/`, `src/` and the rest of the table above are never a part of a package.
+
+## What is refused
+
+Each message names the file and the line. Everything that is wrong in one app is named at once.
+
+* A file that two lines give, a file or folder that is not there, a `drop`, a feature or a row of a list that means nothing.
+* A file of `top` that stands in front of another one. If that is meant, write it into the table of the deliberate copies of the model (`forks` in its TOML file): the copy, its origin, the SHA-256 of the origin and why. When the origin changes later, the task says so. With its property `strict`, which is for releases, it stops.
+* A patch that does not fit any more, because the shared file has changed. Look at the change, then make the diff again.
+* A file of a module that somebody drops, patches away or stands in front of. A module is taken as a whole.
+* A layer of a menu that repeats what it inherits, or two layers that say the same.
+
+## To do
+
+**Add a file to an app.** Put it into the folder of the app, `apps/home/src/...` or `apps/home/res/...`. That is all. If the file is for one model only, put it into the folder that its recipe names with `top` or `{device}/`.
+
+**Use a module in an app.** Add `module lumen-qr` to its recipe, or to the fragment that the recipe includes. If the module needs others (`depends` in its `module.conf`), the message names them. If its resources are used in Java, add its package to `R_EXTRA_PACKAGES` of the app.
+
+**Make a module.** A folder `apps/core/<name>` with `module.conf`:
+
+```
+name=lumen-qr
+package=org.lumen.qr
+depends=lumen-ui
+```
+
+`src/` has only classes of that package (`packages=` names more of them). Every resource, and every file below `res/` that is not in `values`, begins with `lumen_`, so that no two modules meet. `README*.md`, `test/`, `tools/`, `image/`, `share/` and tables outside of `assets/` stay out of the apps.
+
+**Add an app.** Its folder with `AndroidManifest.xml` and `app.layers`:
+
+```
+app       LumenClock
+module    lumen-ui
+top       apps/clock
+skip      test/ README*.md app.layers
+```
+
+`-Papp=LumenClock` works at once. For the images add it to `buildApps` in `registry.toml` and give it a key in `apps/packages.tsv`.
+
+**Let one model have another build.** Give it a recipe of its own in `devices/<model>/app/`, or data in its folder where the shared recipe says `{device}/`. Then give the package a key.
+
+The rules are in `src/main/kotlin/org/lumen/imageplan/appsource`, and `appSourceTest` has a small case for each of them.

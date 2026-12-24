@@ -1,0 +1,9 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	directory	-	etc/lumen/gapps	-	-	0755	0	0	-
+*	directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	-
+*	include	-	-	gapps_addon_labels	-	-	-	-	-
+*	include	-	-	gapps_addon_init	-	-	-	-	-
+*	include	-	-	gapps_addon_script	-	-	-	-	-
+*	include	-	-	gapps_addon_config	-	-	-	-	-
+*	append	-	product/etc/build.prop	release/ota/image/gapps_addon_prop.txt	-	-	-	-	-

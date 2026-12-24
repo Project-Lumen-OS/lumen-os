@@ -1,0 +1,34 @@
+layer-left	2
+recipe	when	state	what
+x50	*	key	The files of the base with the platform certificate (framework-res.apk, plat_mac_permissions.xml, the permission module) are not signed with the key of the model.
+x50	*	key	The packages of base-fixes.tsv lack the fixes that this table names, and with the changed code each of them needs the platform key.
+x50	xgimi	key	LumenEyeGuard is not asked for the certificate of the model and for the interfaces of the hardware list hal_apps.json.
+x50	xgimi	stock-data	The properties of the model are not compared with those of the device.
+x50	xgimi	stock-data	The kernel of the device is not asked for CONFIG_USERFAULTFD, which the system needs.
+x50	*	in-part	The check of the image does not ask which certificate each package has.
+x50	xgimi	in-part	The check of the image does not ask which calls of the vendor interface the packages of hal_apps.json make.
+z9x	*	key	The files of the base with the platform certificate (framework-res.apk, plat_mac_permissions.xml, the permission module) are not signed with the key of the model.
+z9x	*	key	The packages of base-fixes.tsv lack the fixes that this table names, and with the changed code each of them needs the platform key.
+z9x	*	in-part	The table lumen_model_props.tsv is compared with its init file and not with the properties of the devices.
+z9x	*	in-part	The check of the image does not ask whether a package still has the platform certificate of the base.
+rs20	*	key	The files of the base with the platform certificate (framework-res.apk, plat_mac_permissions.xml, the permission module) are not signed with the key of the model.
+rs20	*	key	The packages of base-fixes.tsv lack the fixes that this table names, and with the changed code each of them needs the platform key.
+rs20	*	stock-data	The properties of the model are not compared with those of the device.
+rs20	*	in-part	The check of the image does not ask whether a package still has the platform certificate of the base.
+rs30	*	key	The files of the base with the platform certificate (framework-res.apk, plat_mac_permissions.xml, the permission module) are not signed with the key of the model.
+rs30	*	key	The packages of base-fixes.tsv lack the fixes that this table names, and with the changed code each of them needs the platform key.
+rs30	*	key	The own packages are not signed, so nobody compares them with a list of the signed ones.
+rs30	*	stock-data	The kernel of the device is not asked for CONFIG_USERFAULTFD and CONFIG_COMPAT, which the system needs.
+hb	*	key	The files of the base with the platform certificate (framework-res.apk, plat_mac_permissions.xml, the permission module) are not signed with the key of the model.
+hb	*	key	The packages of base-fixes.tsv lack the fixes that this table names, and with the changed code each of them needs the platform key.
+hb	*	key	The own packages are not signed, so nobody compares them with a list of the signed ones.
+hb	*	stock-data	The audio policy hb_audio_policy_configuration.xml is not compared with the one of the device.
+hb	*	stock-data	The list blobs_allow.txt is not compared with the files of the two devices that it is about.
+hb	*	stock-data	The stock library libstagefright_foundation.so, which lies over the one of the base on the device, is not held to its known build.
+hb	*	input-missing	The boot files in framework/arm are not compared with those of the Android build of the base, which nobody recorded.
+hb	*	in-part	The table lumen_model_props.tsv is compared with its init file and not with the properties of the devices.
+hb	*	in-part	The library libstagefright_foundation.so of the base is the known one, and nobody asks whether the stock one has every name that the system needs of it.
+hb	*	in-part	The check of the image does not ask whether every file of base_signed.tsv is the signed one.
+play6	*	key	The files of the base with the platform certificate (framework-res.apk, plat_mac_permissions.xml) are not signed with the key of the model.
+play6	*	key	The packages of base-fixes.tsv lack the fixes that this table names, and with the changed code each of them needs the platform key.
+play6	*	input-missing	The base is not compared with base_id.txt, which the signing of the base wrote. The records of a pair name the base.

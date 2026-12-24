@@ -1,0 +1,4 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	file	-	etc/lumen/gapps_allow.txt	{GAPPS_ALLOW}	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0

@@ -1,0 +1,25 @@
+name	sha256	proves
+RESTORED_STAGE	-	BASE-G0155
+again/dexpreopt.tsv	556a78bad2ca81dde4ed7f1fe13a6d28555b33d8f2cd97e845a856993259d6ac	253 files of compiled code, made again with the commands, tools and inputs of the run, equal to the image
+again/props.txt	7a383ce19b5460098f00d781c7e9604e2ffca4d387a922cfc02217817efa2252	two build.prop, made again with the number, date, host and uffd_gc of the run, equal to the image
+again/remade.txt	8adc54c072c9e7c1045386fed0dff00d102c97c83e055ee13b83cf57fc0fdd0a	three profiles and linker.config.pb, made again from inputs of the run, equal to the image and to what a later build wrote
+again/system_image_info.txt	237959b2a8ce90d5e4fc9c146d684c7390232d251728752fb16dbded2b057cd2	made later by the command in the log of the run with its fingerprint, from which the UUID of the image follows, no record of the run
+derived/licence.txt	70dbd5fe73f6f169bdb37c3d68f845468c4f9229f5fb388aa7ca7157e82b98e1	the licence texts depend on the .git links of the source tree, which the source key does not name
+derived/nodes.tsv	4e806d6892fe9dfb36af048a8fe563ab6208537e364ac7000ffe48a11952c1ca	the ground of every node, in more words than grounds.tsv has
+derived/provenance.tsv	0de878c1b153ebfbc9bead7eaba70464a751f95eaa7cd99be4464224777f21b3	which record stands behind which column
+derived/run-records.tsv	6c4859693493148ce7e267ed813ad874e0f9ce891ea6ba500a7fda2c65b968be	which records of the run are kept
+file/init.environ.rc	79278514acf84322062369aad0272b4e64063b29bd8a9c2367354eb9cedff1e3	a file beside the system directory, as installed-files-root.json has it
+grounds.tsv	16652d579b030bad69e4d9dbba6b5215d5ed4d166d47f5b010f75d07b1f5b1dd	the ground of every node
+inventory	7acabca6697bbc3bc0609d4f048fb2d65929c54eca32c3d6a15c3d9bb290f0f1	inventory.tsv, whose columns were compared with the records below
+missing/installed-files.json	-	the list that the run wrote before it packed, written over by a later build in the same directory
+missing/system_image_info.txt	-	the orders that the run wrote for its packer, written over by the same later build
+restored-list	14c079eaa155f8e10ea226a3f5a20dd87f0475c22c6fde432cf985b7fb8d5f9a	made later from the restored tree with the program of the build, no record of the run
+run-names.txt	269471b5df22797b85e9696282f6392d99a2d798292326a801b3941e488b6621	file_list.txt of the run: the names of all files and links below the system directory, written before it packed
+run/BASE_INFO.txt	cdd12459dff03452460a253649bcbcb19e8f2510cfd63fb080054e0c9c9bb6de	the image and its source key, written before the second run
+run/installed-files-root.json	b7850fcc4c49653b920d41e0d76e1e031477bf6930c23e4ad5fc6785439a71f5	the files and links beside it, written by the run
+run/ninja-rows.tsv	e76f2e095dbb25136eb2c8641d82e4bcb329e7a1d28c3693bad9ebd2d9ded1a7	rows of the run; installed-files.json itself is lost
+run/packer-command.txt	b8be3448208d6ae3d369fff44d7a824952382bd34d9725714b3f455378062102	the command of the run that wrote the orders of the packer, system_image_info.txt itself is lost
+run/run.tsv	73925f3b6dc79cbfab6e8f720be20c3cf858772e692759c1580ab5e6bf899496	begin, host and uffd_gc of the run
+second-packing	1ad20f77476417540fd9cb288a1100d12bd719c8e23a9340d6d38b4fd19da457	the restored tree packed again with the tools of the build
+second-packing-compared	26ed63c3b075d8c08fef3c4a9721f7cb13f5232aa01b26fbc5fed02f2d0ab789	every different byte of the second packing: 21288, all of them times, and the tail
+sources	7f9e9b227a3ab1fe9b93186c577dd6d9bc23d110495d4d88a9047f7443c33073	the 17 source parts of the build

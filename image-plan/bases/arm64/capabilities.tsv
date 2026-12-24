@@ -1,0 +1,3 @@
+path	permitted	source
+system/bin/run-as	0xc0	CAP_SETGID and CAP_SETUID, the same in the image and in its second packing
+system/bin/simpleperf_app_runner	0xc0	CAP_SETGID and CAP_SETUID, the same in the image and in its second packing

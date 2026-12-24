@@ -1,0 +1,7 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+!image	file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
+!image,!ota	file	-	etc/init/lumen_ota_v1.rc	release/ota/image/lumen_ota_v1.rc	-	0644	0	0	u:object_r:system_file:s0
+!image,!ota	file	-	etc/lumen/lumen_ota_v1.sh	release/ota/image/lumen_ota_v1.sh	-	0755	0	0	u:object_r:system_file:s0
+!image	file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+!image	file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
