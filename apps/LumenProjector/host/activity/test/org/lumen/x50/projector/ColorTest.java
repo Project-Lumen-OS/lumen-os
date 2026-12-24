@@ -77,6 +77,8 @@ public final class ColorTest {
         final byte[][] hsy = new byte[3][7];
         int hdrType = 0, gain = 10, size = 100, dvGain = 10, dvSize = 100, dvMode = 0, auto = 0, outOfRange;
         boolean dvStuck;
+        /** what the vendor's reset of a colour page changes beside that page */
+        Runnable onReset;
         String lut = "/mnt/vendor/xgimiconfig/G0155/HDR/3dlut0.cube";
         /** false: the vendor reads nothing back (166, 118, 186 not filled) */
         boolean filled = true;
@@ -122,6 +124,7 @@ public final class ColorTest {
         @Override public boolean colorReset(int paramClass) {
             range(allowed("RESET_PICTURE_TO_DEFAULT", new int[] {0, 0, paramClass}), "164 " + paramClass);
             log.add("164 ResetPictureToDefault(0,0," + paramClass + ")");
+            if (onReset != null) onReset.run();
             return true;
         }
         @Override public int hdrType() { log.add("78 getHdrType()"); return hdrType; }
@@ -190,6 +193,7 @@ public final class ColorTest {
         ranges();
         sequences();
         adapter();
+        resetsBesideTheirPage();
         dolbyPictureModes();
         picturePage();
         originalFrame();
@@ -569,6 +573,58 @@ public final class ColorTest {
             thrown = true;
         }
         ok("colour reset in game mode: another class is refused", thrown);
+    }
+
+    /**
+     * The resets of the white balance, the 11 point white balance and the colour correction, as every row, tile, key and
+     * network command runs them, over a vendor that also switches the dynamic black off, puts its level to low and leaves
+     * HDR10 without screen metadata. The user's dynamic black and its level are back after each of them, in SDR, in HDR10
+     * and in game mode, and the metadata goes out again in HDR. The two resets of the picture mode send it again too, but
+     * leave the dynamic black at its default, as stock: it is a value of the picture mode.
+     */
+    static void resetsBesideTheirPage() throws Exception {
+        FeatureId[] pages = {FeatureId.PICTURE_WB2_RESET, FeatureId.PICTURE_WB11_RESET, FeatureId.PICTURE_CC_RESET};
+        FeatureId[] modes = {FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL};
+        for (String[] unit : new String[][] {{"H0063", "v1.3.44"}, {"H0062", "v1.2.99"}, {"G0111", ""}, {"G0155", ""}, {"G0109", ""}}) {
+            FakeColor c = new FakeColor();
+            ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
+            Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(unit[0], new Rs30RowsTest.FakePicture(), pro, c, unit[1]);
+            boolean level = r.f.implemented().contains(FeatureId.PICTURE_DB_LEVEL);
+            boolean black = level || r.f.implemented().contains(FeatureId.PICTURE_DYNAMIC_BLACK);
+            r.hal.picMode = 9;                                           // sport: its picture settings page opens
+            c.onReset = () -> {
+                r.hal.black = 0;
+                r.hal.dbLevel = Hal.DYNAMIC_BLACK_LOW;
+            };
+            c.gain = 20;
+            c.size = 80;
+            for (String when : level ? new String[] {"SDR", "HDR10", "HDR10 in game mode"} : new String[] {"HDR10 in game mode"}) {
+                c.hdrType = pro.hdrType = when.equals("SDR") ? 0 : 1;
+                r.hdmi.prop = new int[] {when.endsWith("game mode") ? 0 : 1, 0, 1};
+                String at = unit[0] + " " + unit[1] + " " + when + ": ";
+                for (FeatureId f : pages) {
+                    r.hal.black = 1;
+                    r.hal.dbLevel = Hal.DYNAMIC_BLACK_HIGH;
+                    c.log.clear();
+                    boolean done = r.run(f).kind == ResultKind.DONE;
+                    if (black) ok(at + f.id + ": the dynamic black is on again" + (level ? ", its level high" : ""), done
+                            && r.hal.black == 1 && (!level || r.hal.dbLevel == Hal.DYNAMIC_BLACK_HIGH));
+                    ok(at + f.id + ": the HDR screen size and gain " + (when.equals("SDR") ? "not sent" : "sent after the reset"), done
+                            && c.log.contains("185 SetScreenMetaData(20,80)") != when.equals("SDR"));
+                    if (!level) continue;
+                    r.hal.black = 0;
+                    r.hal.log.clear();
+                    r.run(f);
+                    ok(at + f.id + ": a dynamic black that was off stays off, nothing sent", r.hal.black == 0
+                            && r.hal.log.stream().noneMatch(l -> l.startsWith("setDynamicBlackType")));
+                }
+                for (FeatureId f : modes) {
+                    c.log.clear();
+                    ok(at + f.id + ": the HDR screen size and gain " + (when.equals("SDR") ? "not sent" : "sent again"),
+                            r.run(f).kind == ResultKind.DONE && c.log.contains("185 SetScreenMetaData(20,80)") != when.equals("SDR"));
+                }
+            }
+        }
     }
 
     static void adapter() throws Exception {
