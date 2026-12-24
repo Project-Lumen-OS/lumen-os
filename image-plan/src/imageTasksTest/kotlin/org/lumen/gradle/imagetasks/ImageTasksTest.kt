@@ -1,0 +1,182 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.gradle.imagetasks
+
+import java.nio.file.Files
+import java.nio.file.Path
+import org.gradle.testkit.runner.GradleRunner
+import org.gradle.testkit.runner.TaskOutcome
+import org.gradle.testkit.runner.UnexpectedBuildResultException
+import org.lumen.tracks.gateproof.GateReceipt
+
+// The tasks of images.gradle.kts as that script connects them, in whole nested builds of a NeutralCheckout with the pinned programs. packInputsTest and paxProfileTest hold the classes
+// behind them and cannot notice a fault in the script: what runs again and what does not, what a refused image leaves, and whether a step can be left out.
+private const val BUILD_ID = "202612170949"
+private val PAIRS = NeutralCheckout.PAIRS
+private val steps = listOf("Need", "Stage", "Archive", "Plan", "Verify", "Pack", "Check")
+
+private class Build(val ok: Boolean, val output: String, val tasks: Map<String, TaskOutcome>) {
+    fun ran(task: String) = tasks[task] == TaskOutcome.SUCCESS
+    fun requireOk() = check(ok) { output }
+    /** Only [task] failed, and for this [reason]. */
+    fun requireFailure(task: String, reason: String) {
+        val failed = tasks.filterValues { it == TaskOutcome.FAILED }.keys
+        check(!ok && failed == setOf(task) && reason in output) { "expected $task to fail with '$reason', failed: $failed\n$output" }
+        println("  REFUSED $task: $reason")
+    }
+}
+
+private class Lab(source: Path, private val scratch: Path, private val distribution: Path, classes: String, libraries: String, types: Path) {
+    private val home = Files.createDirectory(scratch.resolve("testkit"))
+    private val logs = Files.createDirectory(scratch.resolve("logs"))
+    private var builds = 0
+    val checkout = NeutralCheckout(source, Files.createDirectory(scratch.resolve("checkout")), classes, libraries, types)
+    private val images = checkout.module.resolve("build/images")
+
+    init { Files.writeString(home.resolve("gradle.properties"), "org.gradle.jvmargs=-Xmx1g -XX:ActiveProcessorCount=2 -Duser.home=${System.getProperty("user.home")}\n") }
+
+    /** One build. The packages and the build id are given, unless [change] has another value for them or, with null, none. */
+    fun build(vararg arguments: String, change: Map<String, String?> = emptyMap()): Build {
+        val given = mapOf("lumenApps" to "${checkout.packages}", "buildId" to BUILD_ID) + change
+        val all = listOf("--offline", "--no-build-cache", "--no-configuration-cache", "--max-workers=1", "--console=plain", "--no-watch-fs") +
+            given.filterValues { it != null }.map { (name, value) -> "-P$name=$value" } + arguments.map { if (it.startsWith("-")) it else ":image-plan:$it" }
+        val result = try {
+            GradleRunner.create().withProjectDir(checkout.root.toFile()).withGradleInstallation(distribution.toFile()).withTestKitDir(home.toFile()).withArguments(all).run()
+        } catch (error: UnexpectedBuildResultException) { error.buildResult }
+        val ok = "BUILD SUCCESSFUL" in result.output
+        check(ok != "BUILD FAILED" in result.output) { "no outcome:\n${result.output}" }
+        Files.writeString(logs.resolve("%02d.log".format(builds++)), "${all.joinToString(" ")}\n\n${result.output}")
+        return Build(ok, result.output, result.tasks.associate { it.path.removePrefix(":image-plan:") to it.outcome })
+    }
+    fun both(vararg more: String, change: Map<String, String?> = emptyMap()) = build("images", "-Pmodels=g0111,g0058", *more, change = change)
+
+    fun file(pair: String, name: String): Path = images.resolve("$pair/$name")
+    fun rows(pair: String, name: String) = Files.readAllLines(file(pair, name)).map { it.split('\t') }
+    /** Everything about one finished image agrees, and nothing but the image and its answers is left. Gives its digest. */
+    fun requireImage(pair: String): String {
+        val names = Files.list(images.resolve(pair)).use { all -> all.map { "${it.fileName}" }.toList() }.toSet()
+        check(names == setOf("system.img", "summary.tsv", "stage.tsv", "differences.tsv", "inputs.tsv")) { "$names" }
+        val sha256 = digest(file(pair, "system.img"))
+        val summary = rows(pair, "summary.tsv")
+        fun one(word: String) = summary.single { it[0] == word }.drop(1)
+        check(one("pair") == listOf(pair) && one("image") == listOf(sha256, "${Files.size(file(pair, "system.img"))}") && one("base") == listOf(digest(checkout.image)) && one("stage") == listOf(digest(file(pair, "stage.tsv"))) &&
+            one("authorization") == listOf("NOT_GRANTED") && one("review").first() == "none" && one("epoch") == listOf("1797500940") && one("budget") == listOf(NeutralCheckout.BUDGET)) { "$summary" }
+        check(summary.filter { it[0] == "package" }.map { it[2] to it[3] } == checkout.taken.getValue(pair).map { it to digest(checkout.packages.resolve("$it.apk")) }) { "$summary" }
+        if (pair == PAIRS[1]) check(one("container") == listOf("ext4") && one("uuid") == listOf(NeutralCheckout.UUID) && one("hash-seed") == listOf(NeutralCheckout.SEED) && one("reserve") == listOf(NeutralCheckout.RESERVE)) { "$summary" }
+        else check(one("container") == listOf("erofs") && one("uuid-source") == listOf("neutral:neutral-0.0.0:$BUILD_ID:${digest(checkout.image)}") && one("compressed").single().toInt() > 0) { "$summary" }
+        check(Files.notExists(images.resolve("work/$pair"))) { "the trees between the steps are left" }
+        return sha256
+    }
+    /** Nobody can take what is there for an image of [pair]. */
+    fun requireNone(pair: String) = check(Files.notExists(images.resolve(pair)) && Files.notExists(images.resolve("work/$pair"))) { "$pair: something is left" }
+}
+
+private val cases = linkedMapOf<String, Lab.() -> String>(
+    // Both containers in one build, then what a later build does again: nothing, the images that a changed file goes into, and no other one.
+    "again" to {
+        both().run {
+            requireOk()
+            for (pair in PAIRS) check(steps.all { ran("image$it-$pair") } && ran("image-$pair") && "IMAGE $pair is made, because it is not there" in output && "nobody has reviewed this pair" in output) { output }
+            check(ran("imageBase-neutral") && "IMAGES 2 of 2" in output) { output }
+        }
+        val first = PAIRS.map(::requireImage)
+        both().run {
+            requireOk()
+            for (pair in PAIRS) check(steps.none { it != "Need" && ran("image$it-$pair") } && "IMAGE $pair is unchanged" in output) { "$tasks\n$output" }
+        }
+        check(PAIRS.map(::requireImage) == first)
+        // A package of one of them, a file of the layer that both have, then the same bytes as in the beginning.
+        val (own, other) = PAIRS.map { checkout.taken.getValue(it) }.let { (one, two) -> one.first { it !in two } to PAIRS[1] }
+        checkout.pack(own, "second")
+        both().run { requireOk(); check(ran("imageStage-${PAIRS[0]}") && !ran("imageStage-$other") && "IMAGE $other is unchanged" in output && "is made, because ${checkout.packages.resolve("$own.apk")} is another one" in output) { output } }
+        val second = PAIRS.map(::requireImage)
+        check(second[0] != first[0] && second[1] == first[1])
+        checkout.place("neutral/conf.txt", "another line of a layer\n")
+        both().requireOk()
+        check(PAIRS.map(::requireImage).zip(second).all { (now, before) -> now != before })
+        checkout.pack(own, "first")
+        checkout.place("neutral/conf.txt", "neutral line of a layer\n")
+        both().requireOk()
+        check(PAIRS.map(::requireImage) == first) { "the same files give another image" }
+        // An image that somebody changed in its place is made again.
+        Files.write(file(other, "system.img"), byteArrayOf(1))
+        both().run { requireOk(); check(ran("imageStage-$other") && !ran("imageStage-${PAIRS[0]}")) { output } }
+        check(PAIRS.map(::requireImage) == first)
+        "images=${first.map { it.take(12) }}"
+    },
+    // Whatever stops an image behind the packing, neither it nor the one before it is left. With --continue the other one is made, and the last lines name both.
+    "refused" to {
+        for (pair in PAIRS) {
+            val other = PAIRS.single { it != pair }
+            for ((wrong, task, reason) in listOf(Triple("image-before-check", "imageCheck", "finished with non-zero exit value 1"), Triple("image-after-check", "image", "BLOCKED: the image is no longer the one that was compared"),
+                Triple("time-limit", "imageCheck", "Timeout has been exceeded"), Triple("stage-text", "image", "BLOCKED: stage.tsv is not the one that the stage of this build wrote"))) {
+                if (pair == PAIRS[1] && wrong == "time-limit") continue // one line for both containers
+                checkout.place("neutral/conf.txt", "a line for $wrong of $pair\n")
+                both("--continue", change = mapOf("neutralWrong" to wrong, "neutralPair" to pair)).run {
+                    requireFailure("$task-$pair", reason)
+                    check("IMAGES 1 of 2" in output && "missing: $pair." in output) { output }
+                }
+                requireNone(pair)
+                requireImage(other)
+            }
+        }
+        "named"
+    },
+    // A step that somebody leaves out is missed by name, and there is no image.
+    "excluded" to {
+        val pair = PAIRS[0]
+        for ((step, task, reason) in listOf(Triple("imageNeed", "image", "BLOCKED: :image-plan:imageNeed-$pair did not run in this build"), Triple("imagePlan", "packwirePrepare_image", null), Triple("imageVerify", "imagePack", null),
+            Triple("imageCheck", "image", "BLOCKED: :image-plan:imageCheck-$pair did not run in this build"))) {
+            checkout.place("neutral/conf.txt", "a line without $step\n")
+            val build = build("image", "-Pmodel=g0111", "-x", "$step-$pair")
+            check(!build.ok && build.tasks.filterValues { it == TaskOutcome.FAILED }.keys.single().startsWith(task) && (reason == null || reason in build.output)) { "$step\n${build.output}" }
+            println("  REFUSED without $step: ${build.tasks.filterValues { it == TaskOutcome.FAILED }.keys}")
+            requireNone(pair)
+        }
+        "named"
+    },
+    // Without a directory of somebody the packages come from this build, and only those that the asked models have.
+    "packages" to {
+        for ((words, pairs) in listOf("-Pmodel=g0111" to PAIRS.take(1), "-Pmodels=g0111,g0058" to PAIRS, "-Pmodel=g0058" to PAIRS.drop(1))) {
+            build("imageOrder", words, change = mapOf("lumenApps" to null)).run { requireOk(); check(ran("imagePackages")) { output } }
+            val there = checkout.module.resolve("build/images/apps").let { all -> Files.list(all).use { files -> files.map { "${it.fileName}" to digest(it) }.toList() }.toMap() }
+            val wanted = checkout.packagesOf(pairs.map { it.substringBefore('-') })
+            check(there.keys == wanted.map { "$it.apk" }.toSet() + "apps.tsv" && wanted.containsAll(pairs.flatMap { checkout.taken.getValue(it) }) && wanted.all { there["$it.apk"] == digest(checkout.packages.resolve("$it.apk")) }) { "$words more=${there.keys - wanted.map { "$it.apk" }} less=${wanted.map { "$it.apk" } - there.keys}" }
+            check(Files.readAllLines(checkout.module.resolve("build/images/apps/apps.tsv")).drop(1).map { it.substringBefore('\t') } == wanted)
+        }
+        "named"
+    },
+    // What is wrong with the request itself, or with this computer, is said before anything is staged.
+    "words" to {
+        fun refused(task: String, reason: String, vararg words: String, change: Map<String, String?> = emptyMap()) = build(*words, change = change).run { requireFailure(task, reason); check(tasks.keys.none { it.startsWith("imageStage") && ran(it) }) { output } }
+        refused("imageRefused", "BLOCKED: say which image: -Pmodel=g0111", "image")
+        refused("imageRefused", "BLOCKED: image makes one image and needs -Pmodel", "image", "-Pmodels=g0111,g0058")
+        refused("imageRefused", "BLOCKED: the registry has no model g9999", "image", "-Pmodel=g9999")
+        refused("imageRefused", "BLOCKED: g0111 has no stock v9.9.9", "image", "-Pmodel=g0111", "-Pstock=v9.9.9")
+        refused("imageRefused", "BLOCKED: g0153 is on hold", "images", "-Pmodels=g0111,g0153")
+        refused("imageRefused", "BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout", "image", "-Pmodel=g0111", change = mapOf("buildId" to null))
+        refused("imageOrder", "BLOCKED: there is no apps.tsv in", "image", "-Pmodel=g0111", change = mapOf("lumenApps" to "${checkout.root}"))
+        build("image", "-Pmodel=g0111", change = mapOf("neutralLacks" to "base-neutral-files")).requireFailure("imageStage-${PAIRS[0]}", "MISSING the input base-neutral-files of inputs.lock, see ./gradlew fetchInputs")
+        refused("imageNeed-${PAIRS[0]}", "BLOCKED: this computer cannot pack the image. It has 100 MiB of free disk", "image", "-Pmodel=g0111", change = mapOf("neutralFreeMib" to "100"))
+        // A release needs more than a checking build, and the stage says what.
+        build("image", "-Pmodel=g0111", "-PimageVersion=1.0.12").run { requireFailure("imageStage-${PAIRS[0]}", "RELEASE 1.0.12 for ${PAIRS[0]}: ") }
+        requireNone(PAIRS[0])
+        "named"
+    },
+)
+
+/** Arguments: the checkout, a private scratch directory, the Gradle distribution, the classes and the libraries of the programs, the JAR of the task types, "all" or a comma-separated list of cases. */
+fun main(args: Array<String>) {
+    require(args.size == 7)
+    val names = if (args[6] == "all") cases.keys.toList() else args[6].split(',')
+    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the image tasks" }
+    val lab = Lab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath(), Path.of(args[2]), args[3], args[4], Path.of(args[5]))
+    // One failed case must not hide what the others found.
+    val (failed, passed) = names.partition { name ->
+        val result = runCatching { cases.getValue(name)(lab) }
+        println("IMAGE TASKS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "ImageTasksTest" in it.className }.take(3).map { it.lineNumber }}" }}")
+        result.isFailure
+    }
+    check(failed.isEmpty()) { "IMAGE TASKS failed=$failed" }
+    println("IMAGE TASKS cases=${names.size} neutral base, packages and layer, no real image, NOT_GRANTED")
+    GateReceipt.asked()?.write(cases.keys, passed)
+}

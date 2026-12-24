@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan.appsource
+
+import java.nio.file.Files
+import java.nio.file.Path
+import org.lumen.imageplan.PackageIdentity
+import org.lumen.imageplan.digest
+import org.lumen.tracks.gateproof.GateReceipt
+
+// A checkout of a few small files for every case. No file of a real app and no model.
+
+private const val RECIPE = "apps/small/app.layers"
+private const val HEAD = "app Small\nbase apps/small\n"
+private const val CLASS = "package org.lumen.x;"
+private const val KEYS = "apps/packages.tsv"
+private const val MANIFEST = "AndroidManifest.xml"
+/** For the cases that go as far as the name and the version of a package. */
+private val named = "apps/small/$MANIFEST" to "<manifest package=\"org.lumen.small\"/>"
+
+private val places = listOf("apps", "devices", "support/apps", "vendors")
+private val plain = mapOf(
+    RECIPE to HEAD, "apps/small/$MANIFEST" to "<manifest/>\none\ntwo\n", "apps/small/README.md" to "notes", "apps/small/src/a/A.java" to "a", "apps/small/src/a/B.java" to "b",
+    "apps/core/lumen-x/module.conf" to "# shared\nname=lumen-x\npackage=org.lumen.x\n", "apps/core/lumen-x/src/org/lumen/x/X.java" to CLASS,
+    "apps/core/lumen-x/res/values/strings.xml" to "<resources><string name=\"lumen_ok\">OK</string></resources>", "apps/core/lumen-x/assets/x/parts.tsv" to "1", "apps/core/lumen-x/known.tsv" to "2",
+    "apps/core/lumen-x/test/T.java" to "t",
+    "devices/n1/model.toml" to "extends = 'vendors/v/lines/near'\n[facts]\nk = 'one'\n[device]\ncodename = 'n1'\nforks = 'devices/n1/forks.tsv'\n[ota]\nwire_id = { fact = 'k', suffix = '-x' }\nvabc = 'yes'\n",
+    "devices/n2/model.toml" to "extends = 'vendors/v/lines/near'\n[device]\ncodename = 'n2'\n", "devices/n3/model.toml" to "[device]\ncodename = 'n3'\n",
+    "vendors/v/lines/near/near.toml" to "extends = 'vendors/v/platforms/bare'\n[device]\nforks = 'none'\n",
+    "vendors/v/platforms/bare/bare.toml" to "extends = 'vendors/v'\n[build]\na = 'b'\n",
+    "vendors/v/v.toml" to "[device]\nabi = 'x'\n[wallcolor]\n# why\n\nwhite = '1 2'   # said beside it\nred = '3'\n\n[cast]\nname = 'z'\n",
+)
+
+private class SourceLab(val scratch: Path) {
+    fun root(change: Map<String, String?>): Path = Files.createTempDirectory(scratch, "checkout-").toRealPath().also { root ->
+        for ((name, text) in plain + change) if (text != null) root.resolve(name).let { file ->
+            Files.createDirectories(file.parent)
+            Files.writeString(file, text)
+        }
+    }
+
+    fun checkout(vararg change: Pair<String, String?>) = Checkout(root(change.toMap()), places, listOf("apps/sdk"))
+
+    fun tree(checkout: Checkout, path: String = RECIPE, model: String? = null, strict: Boolean = false): SourceTree =
+        ModelFolders(checkout).let { folders -> Assembler(checkout, folders).assemble(Recipes(checkout, folders).read(path, model), model, strict) }
+
+    /** The tree of the small app with [lines] at the end of its recipe. */
+    fun small(lines: String, vararg change: Pair<String, String?>, model: String? = null, strict: Boolean = false) = tree(checkout(RECIPE to HEAD + lines, *change), model = model, strict = strict)
+
+    fun refused(vararg problems: String, action: () -> Unit) {
+        val wrong = runCatching(action).exceptionOrNull() as? SourcesRefused
+        check(wrong?.problems == problems.asList()) { "expected ${problems.asList()}, got ${wrong?.problems}" }
+    }
+}
+
+private val SourceTree.names get() = files.keys.toList()
+private fun SourceTree.text(name: String) = files.getValue(name).bytes.decodeToString()
+
+private const val A = "src/a/A.java"
+private const val B = "src/a/B.java"
+private const val AT = "$RECIPE:3"
+private const val X = "apps/core/lumen-x"
+
+private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
+    "base and list" to {
+        // Neither the recipe nor a note is a part of a package.
+        check(small("").names == listOf(MANIFEST, A, B))
+        val made = small("base apps/more apps/more.list # some\nfile apps/other/c.txt assets/c.txt\n", "apps/more/src/m/M.java" to "m", "apps/more/src/m/N.java" to "n", "apps/more.list" to "# these\nsrc/m/M.java\n", "apps/other/c.txt" to "c")
+        check(made.names == listOf(MANIFEST, "assets/c.txt", A, B, "src/m/M.java") && made.files.getValue("assets/c.txt").origin == "apps/other/c.txt" && made.text("assets/c.txt") == "c")
+        refused("$AT: $A is given twice, from apps/small/$A and apps/other/c.txt") { small("file apps/other/c.txt $A\n", "apps/other/c.txt" to "c") }
+        refused("$AT: no folder apps/none", "$RECIPE:4: no file apps/none.txt", "apps/more.list:1: apps/small has no file src/Z.java") {
+            tree(checkout(RECIPE to "app Small\nbase apps/small\nbase apps/none\nfile apps/none.txt assets/n\nbase apps/small apps/more.list\n", "apps/more.list" to "src/Z.java\n"))
+        }
+        refused("$RECIPE: the app has no $MANIFEST") { small("drop $MANIFEST\n") }
+    },
+    "words" to {
+        for (line in listOf("frob x", "base", "file a", "skip", "feature Bad", "identical maybe", "version 1.2 12", "version 1 1\nversion 2 2", "app Other")) line.lines().let { lines ->
+            refused("$RECIPE:${2 + lines.size}: cannot read \"${lines.last()}\"") { small("$line\n") }
+        }
+        refused("$RECIPE: no line app") { tree(checkout(RECIPE to "base apps/small\n")) }
+        refused("$RECIPE: no base, no module and no file") { tree(checkout(RECIPE to "app Small\n")) }
+        refused("$AT: ../x is no plain name in an app") { small("file apps/small/README.md ../x\n") }
+    },
+    "include" to {
+        check(small("include apps/part\n", "apps/part" to "module lumen-x\nskip X.java\n").names == listOf(MANIFEST, "assets/x/parts.tsv", "res/values/strings.xml", A, B))
+        refused("apps/part:2: a fragment says nothing about version") { small("include apps/part\n", "apps/part" to "\nversion 1 1.0\n") }
+        refused("apps/part:1: a circle through $RECIPE") { small("include apps/part\n", "apps/part" to "include $RECIPE\n") }
+        refused("$AT: no file apps/none") { small("include apps/none\n") }
+    },
+    "skip" to {
+        check(small("skip B.java\n").names == listOf(MANIFEST, A) && small("skip src/*/A.java\n").names == listOf(MANIFEST, B) && small("skip src/\n").names == listOf(MANIFEST) && small("skip ?.java\n").names == listOf(MANIFEST))
+        check(small("skip a/\n").names.size == 3) { "a folder is meant from the top" }
+    },
+    "drop" to {
+        check(small("drop $B\n").names == listOf(MANIFEST, A) && small("drop src/*B.java\n").names == listOf(MANIFEST, A) && small("drop src/\n").names == listOf(MANIFEST))
+        refused("$AT: there is no src/C.java to drop") { small("drop src/C.java\n") }
+        refused("$RECIPE:4: src/org/lumen/x/X.java belongs to the module $X, and a module is taken as a whole") { small("module lumen-x\ndrop src/org/\n") }
+    },
+    "module" to {
+        check(small("module lumen-x\n").names == listOf(MANIFEST, "assets/x/parts.tsv", "res/values/strings.xml", A, B, "src/org/lumen/x/X.java"))
+        val vendor = arrayOf("vendors/v/modules/lumen-y/module.conf" to "name=lumen-y\npackage=org.lumen.y\ndepends=lumen-x\n", "vendors/v/modules/lumen-y/src/org/lumen/y/Y.java" to "y")
+        check("src/org/lumen/y/Y.java" in small("module lumen-x\nmodule lumen-y\n", *vendor).names && small("module $X\n").names.size == 6)
+        refused("$AT: the module lumen-y needs lumen-x, which this recipe does not name") { small("module lumen-y\n", *vendor) }
+        refused("$AT: no module lumen-z in apps/core or vendors/*/modules") { small("module lumen-z\n") }
+        refused("$AT: the module lumen-x is there more than once, in $X and vendors/v/modules/lumen-x") { small("module lumen-x\n", "vendors/v/modules/lumen-x/module.conf" to "") }
+        refused("$AT: the module $X has no module.conf") { small("module lumen-x\n", "$X/module.conf" to null) }
+        refused("$AT: $X/module.conf:2: cannot read \"colour=red\"") { small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\ncolour=red\n") }
+        refused("$AT: $X/module.conf: the name is lumen-z, and the folder is lumen-x") { small("module lumen-x\n", "$X/module.conf" to "name=lumen-z\npackage=org.lumen.x\n") }
+        refused("$X/res/drawable/icon.xml: its name does not begin with lumen_", "$X/res/values/strings.xml: the resource ok does not begin with lumen_",
+            "$X/src/org/lumen/x/deep/D.java: not in a package of the module: src/org/lumen/x/", "$X/stray.txt: a module has its files in src/, res/ and assets/") {
+            small("module lumen-x\n", "$X/res/values/strings.xml" to "<string name=\"ok\"/>", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d", "$X/stray.txt" to "s")
+        }
+        val own = small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npackages=org.lumen.x.deep\nbody=yes\n", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d")
+        check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
+    },
+    "feature" to {
+        val table = "apps/small.features" to "b-part $B\n"
+        check(small("", table).names == listOf(MANIFEST, A) && small("feature b-part\n", table).names == listOf(MANIFEST, A, B))
+        refused("$RECIPE: no table of its folders has the feature c-part") { small("feature c-part\n", table) }
+        refused("$RECIPE:4: $B belongs to a feature. Leave out its line feature instead") { small("feature b-part\ndrop $B\n", table) }
+        refused("apps/small.features:2: apps/small has no file src/Z.java") { small("", "apps/small.features" to "b-part $B\nz src/Z.java\n") }
+        refused("apps/small.features: $B belongs to b-part and c-part, one is allowed") { small("feature b-part\n", "apps/small.features" to "b-part $B\nc-part src/*B.java\n") }
+        refused("apps/l: names $B of the feature b-part, which the recipe does not name") { tree(checkout(RECIPE to "app Small\nbase apps/small apps/l\n", "apps/l" to "$MANIFEST\n$B\n", table)) }
+    },
+    "patch" to {
+        fun diff(line: String) = "apps/m.diff" to "--- a/$MANIFEST\n+++ b/$MANIFEST\n@@ -1,3 +1,4 @@\n <manifest/>\n-$line\n+uno\n+due\n two\n"
+        val made = small("patch apps/m.diff\n", diff("one"))
+        check(made.text(MANIFEST) == "<manifest/>\nuno\ndue\ntwo\n" && made.files.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/m.diff")
+        refused("$AT: apps/m.diff: does not fit at line 2. The shared file has changed: look at it, then make the diff again") { small("patch apps/m.diff\n", diff("eins")) }
+        refused("$AT: apps/m.diff changes none.xml, which no part gives") { small("patch apps/m.diff\n", "apps/m.diff" to "+++ b/none.xml\n") }
+        refused("apps/top/$MANIFEST stands in front of a file that a patch changes. Put the change into the patch") { small("patch apps/m.diff\ntop apps/top\n", diff("one"), "apps/top/$MANIFEST" to "x") }
+    },
+    "top" to {
+        check(small("top apps/top\n", "apps/top/src/t/T.java" to "t").names == listOf(MANIFEST, A, B, "src/t/T.java"))
+        val (own, base) = "apps/top/$A" to "apps/small/$A"
+        fun forks(origin: String, sum: String) = "devices/n1/forks.tsv" to "# copies\n$own\t$origin\t$sum\twhy\n"
+        fun top(text: String, vararg more: Pair<String, String>, model: String? = "n1", strict: Boolean = false) = small("top apps/top\n", own to text, *more, model = model, strict = strict)
+        check(top("other", forks(base, digest("a"))).let { it.text(A) == "other" && it.notes.isEmpty() })
+        refused("$own stands in front of $base, and devices/n1/forks.tsv says nothing about it") { top("other", "devices/n1/forks.tsv" to "") }
+        refused("$own stands in front of $base, and the model, which has no table forks, says nothing about it") { top("other", model = "n2") }
+        refused("devices/n1/forks.tsv:2: $own is a copy of apps/small/$B, and it stands in front of $base") { top("other", forks("apps/small/$B", digest("a"))) }
+        val note = "devices/n1/forks.tsv:2: $base has changed since $own was copied from it. Look at the change, take what belongs there too, then write its new SHA-256 ${digest("a")}"
+        check(top("other", forks(base, digest("before"))).notes == listOf(note))
+        refused(note) { top("other", forks(base, digest("before")), strict = true) }
+        refused("$own is the same as $base. Delete it") { top("a", forks(base, digest("a"))) }
+        check(small("top apps/top\nidentical allow\n", own to "a").names.size == 3)
+        refused("apps/top/src/org/lumen/x/X.java stands in front of a file of the module $X. Change the module, or give this file another name") { small("module lumen-x\ntop apps/top\n", "apps/top/src/org/lumen/x/X.java" to "mine") }
+    },
+    "places" to {
+        val only = "an app is made of files below ${places.joinToString(" ")} only, not below apps/sdk"
+        refused("$AT: tools/x.txt: $only") { small("file tools/x.txt assets/x\n", "tools/x.txt" to "x") }
+        refused("$AT: apps/sdk/x.txt: $only") { small("file apps/sdk/x.txt assets/x\n", "apps/sdk/x.txt" to "x") }
+        refused("$AT: apps/../tools/x.txt: no plain name below the checkout") { small("file apps/../tools/x.txt assets/x\n") }
+        check(small("", "apps/small/build/src/Old.java" to "o", "apps/small/res/build/x.xml" to "o").names.size == 3)
+        val root = root(emptyMap())
+        Files.createSymbolicLink(root.resolve("apps/small/src/L.java"), root.resolve("apps/small/$A"))
+        refused("$RECIPE:2: apps/small/src/L.java: a link") { tree(Checkout(root, places)) }
+    },
+    "model" to {
+        val lines = "file {device}/d.txt assets/d\nfile {device}/wallcolor.conf assets/w\n"
+        val files = arrayOf("vendors/v/lines/near/d.txt" to "line", "devices/n2/d.txt" to "own")
+        val made = small(lines, *files, model = "n1")
+        check(made.text("assets/d") == "line" && small(lines, *files, model = "n2").text("assets/d") == "own")
+        check(made.text("assets/w") == "# why\n\nwhite=1 2\nred=3\n" && made.files.getValue("assets/w").origin == "vendors/v/wallcolor.conf") { made.text("assets/w") }
+        check(small("file devices/{codename}/d.txt assets/d\n", *files, model = "n2").text("assets/d") == "own")
+        refused("$AT: no d.txt in devices/n3") { small(lines, model = "n3") }
+        refused("$AT: {device}/d.txt needs a model, and this app is made for none") { small(lines) }
+        refused("devices/n1/model.toml: extends vendors/none, which has no none.toml") { small(lines, "devices/n1/model.toml" to "extends = 'vendors/none'\n[device]\ncodename = 'n1'\n", model = "n1") }
+    },
+    "generator" to {
+        val spec = "apps/target.spec" to "doc About <it>\nprops ro.x\ncompressed_snapshots ota.conf\n"
+        val made = small("gen updater-target apps/target.spec src/T.java\n", spec).text("src/T.java")
+        check(" * About &lt;it&gt;\n" in made && ".props(\"ro.x\")\n" in made && ".compressedSnapshots(\"one-x\")\n" in made) { made }
+        refused("$AT: no generator apps/G.java. There is updater-target") { small("gen apps/G.java apps/target.spec src/T.java\n", spec) }
+    },
+    "packages" to {
+        val layers = arrayOf(named, "vendors/v/lines/near/app/Small.layers" to "app Small\nbase apps/small\nversion 7 0.7\n", "apps/more/app.layers" to "app More\nbase apps/small\nfile {device}/d.txt assets/d\n",
+            "apps/idle/app.layers" to "app Idle\nbase apps/small\n", "apps/sdk/app.layers" to "app Small", "vendors/v/lines/near/d.txt" to "line", "devices/n2/d.txt" to "own", "devices/n3/d.txt" to "own", "apps/small/BUILD_VERSION" to "3 0.3\n",
+            KEYS to "key\tapp\tmodel\nM\tMore\tn1\nOwn\tMore\tn3\nS\tSmall\tn2\nSOwn\tSmall\tn3\n")
+        val all = listOf("n1", "n2", "n3").associateWith { listOf("Small", "More") }
+        fun catalog(vararg change: Pair<String, String?>, images: Map<String, List<String>> = all) = checkout(*layers, *change).let { AppCatalog(it, ModelFolders(it), images, KEYS) }
+        val trees = catalog().trees.map { "${it.name} ${it.key} ${it.models.joinToString(",")} ${it.version?.code}" }
+        check(trees == listOf("Idle Idle  null", "M M n1 null", "More-n2 null n2 null", "Own Own n3 null", "S S n1,n2 7", "SOwn SOwn n3 3")) { trees }
+        fun chosen(vararg names: String) = catalog().select(names.toSet()).map { it.name }
+        check(chosen() == listOf("M", "More-n2", "Own", "S", "SOwn") && chosen("Idle", "Small") == listOf("Idle", "S", "SOwn") && chosen("Own") == listOf("Own"))
+        refused("no app Smal. There are: Idle, M, Own, S, SOwn") { chosen("Smal") }
+        refused("None of devices/n1 has no recipe. An app needs app.layers beside its sources, see image-plan/README-apps.md") { catalog(images = all + ("n1" to listOf("Small", "More", "None"))) }
+        refused("apps/idle/app.layers and apps/small/app.layers both make Small") { catalog("apps/idle/app.layers" to HEAD) }
+        refused("apps/small/BUILD_VERSION: one line with a number and a name is needed") { catalog("apps/small/BUILD_VERSION" to "3\n") }
+        refused("$KEYS:3: no image of n3 needs Idle", "$KEYS:4: S is the same package as T") { catalog(KEYS to "key\tapp\tmodel\nS\tSmall\tn1\nI\tIdle\tn3\nT\tSmall\tn2\n") }
+        // An app that no image has is made if the table names it, and only then without a word.
+        val rows = "key\tapp\tmodel\nM\tMore\tn1\nOwn\tMore\tn3\nS\tSmall\tn2\nSOwn\tSmall\tn3\n"
+        check(catalog(KEYS to rows + "I\tIdle\t-\n").run { select(emptySet()).map { it.name } == listOf("Idle", "M", "More-n2", "Own", "S", "SOwn") && select(setOf("I")).single().let { it.key == "I" && it.models.isEmpty() } })
+        refused("$KEYS:6: the images need Small, so a model has to stand for it", "$KEYS:7: None has no app.layers of its own") { catalog(KEYS to rows + "X\tSmall\t-\nN\tNone\t-\n") }
+        // n2 has no key of its own and gets the package with the same files. If there is none, somebody has to say what it gets.
+        fun made(vararg change: Pair<String, String?>): Path = checkout(*layers, *change).let { checkout ->
+            val out = Files.createTempDirectory(scratch, "out-")
+            AppSources.plan(checkout, all, KEYS, emptySet(), out)
+            for (tree in Files.readAllLines(out.resolve("trees.tsv")).drop(1)) AppSources.tree(checkout, tree.substringBefore('\t'), false, out.resolve("made"), out)
+            AppSources.join(out.resolve("made"), out)
+            out
+        }
+        val out = made()
+        check(Files.readString(out.resolve("models.tsv")) == "model\tapp\tkey\nn1\tMore\tM\nn1\tSmall\tS\nn2\tMore\tOwn\nn2\tSmall\tS\nn3\tMore\tOwn\nn3\tSmall\tSOwn\n")
+        check(Files.list(out.resolve("made")).use { made -> made.map { "${it.fileName}" }.sorted().toList() } == listOf("M", "Own", "S", "SOwn"))
+        check(Files.readString(out.resolve("packages.tsv")) == "key\tapp\tpackage\tcode\tversion\tmodels\nM\tMore\torg.lumen.small\t1\t1.0\tn1\nOwn\tMore\torg.lumen.small\t1\t1.0\tn2,n3\n" +
+            "S\tSmall\torg.lumen.small\t7\t0.7\tn1,n2\nSOwn\tSmall\torg.lumen.small\t3\t0.3\tn3\n")
+        check(Files.readString(out.resolve("made/S/BUILD_VERSION")) == "7 0.7\n" && Files.notExists(out.resolve("made/M/BUILD_VERSION")))
+        refused("apps/more/app.layers: More of n2 is the same as no package; M has another assets/d; Own has another assets/d. Give it a key") { made("devices/n2/d.txt" to "third") }
+    },
+    "menu of all models" to {
+        fun menu(change: Map<String, String> = emptyMap(), java: String = "") = checkout(*(mapOf(
+            MenuGuard.BASE to """{"model_rows": ["net.own"], "features": {"gen.a": {}, "pic.a": {}}}""", MenuGuard.IDS to "  GEN_A(\"gen.a\", FeatureKind.PAGE),\n  NET_OWN(\"net.own\", FeatureKind.PAGE),\n  MOD(\"mod.a\", FeatureKind.PAGE),\n",
+            MenuGuard.SPEC to listOf("GENERAL", "DEVELOPER", "SOURCE", "BLUETOOTH").joinToString("") { "{$it, new Object[][]{{FeatureId.GEN_A}}}\n" } + "{NETWORK, new Object[][]{{FeatureId.NET_OWN}}}\n" +
+                listOf("MODULE_SCREENS", "MODULE_SETTINGS", "HOTSPOT_ROWS", "MODULE_INFO", "MODULE_PAGES").joinToString("") { " $it = FeatureId.MOD;\n" },
+            "vendors/v/lines/near/near.menu.json" to """{"include": "${MenuGuard.BASE}", "features": {"net.own": {}}}""", "vendors/v/hal/one/src/H.java" to "import org.lumen.menu.FeatureId;\n$java",
+            "devices/n1/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json", "features": {"pic.b": {"n": 1}}}""", "devices/n2/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json"}""",
+        ) + change).toList().toTypedArray()).let { MenuGuard(it, ModelFolders(it)).problems() }
+        check(menu().isEmpty()) { menu() }
+        fun own(model: String, text: String, below: String = "vendors/v/lines/near/near.menu.json") = "devices/$model/menu.json" to """{"include": "$below", $text}"""
+        for ((made, problem) in listOf(
+            menu(mapOf("devices/n1/menu.json" to """{"features": {}}""")) to "devices/n1/menu.json: the menu of a model begins at ${MenuGuard.BASE}, this one at devices/n1/menu.json",
+            menu(mapOf(own("n3", """"note": "x""""))) to "devices/n3/menu.json: builds on vendors/v/lines/near/near.menu.json, and that is no family of the model",
+            menu(mapOf(own("n2", """"features": {"mod.a": {}}"""))) to "devices/n2/menu.json: adds mod.a, a row of all models. It belongs into ${MenuGuard.BASE}",
+            menu(mapOf(own("n2", """"features": {"pic.b": {"n": 1}}"""))) to "devices/n1/menu.json and devices/n2/menu.json say the same about features.pic.b. Move it into a layer below both",
+            menu(java = "case MOD: return;") to "vendors/v/hal/one/src/H.java: handles the row MOD, which belongs to a module",
+        )) check(made == listOf(problem)) { "expected $problem, got $made" }
+        refused("$AT: devices/n1/menu.json is one layer of a menu. Take it with the word menu") { small("file {device}/menu.json assets/m.json\n", "devices/n1/menu.json" to "{}", model = "n1") }
+    },
+    "merged menu" to { mergedMenu() },
+    "refused menu" to { refusedMenus() },
+    // The version of the manifest counts, then the one of the recipe, and without both it is version 1.
+    "name and version" to {
+        fun identity(text: String, given: Pair<String, String>? = null) = PackageManifest.identity("S", Files.createTempFile(scratch, "manifest-", ".xml").also { Files.writeString(it, text) }, given)
+        fun manifest(own: String) = "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"org.lumen.small\" $own/>"
+        val own = "android:versionCode=\"7\" android:versionName=\"0.7\""
+        check(identity(manifest(own), "3" to "0.3") == PackageIdentity("org.lumen.small", 7, "0.7") && identity(manifest(""), "3" to "0.3") == PackageIdentity("org.lumen.small", 3, "0.3"))
+        check(identity(manifest("")) == PackageIdentity("org.lumen.small", 1, "1.0"))
+        refused("S: versionCode @integer/code is no number") { identity(manifest("android:versionCode=\"@integer/code\"")) }
+        refused("S: its manifest names no package") { identity(manifest("").replace("org.lumen.small", "")) }
+    },
+    "same bytes anywhere" to {
+        fun made(): Map<String, String> = checkout(named, RECIPE to HEAD + "module lumen-x\n", KEYS to "key\tapp\tmodel\nS\tSmall\tn1\n").let { checkout ->
+            val out = Files.createTempDirectory(Files.createTempDirectory(scratch, "place-"), "out-")
+            AppSources.plan(checkout, mapOf("n1" to listOf("Small")), KEYS, emptySet(), out)
+            AppSources.tree(checkout, "S", true, out.resolve("made"), out)
+            AppSources.join(out.resolve("made"), out)
+            Files.walk(out).use { all -> all.filter(Files::isRegularFile).toList().associate { "${out.relativize(it)}" to Files.readString(it) } }
+        }
+        val first = made()
+        check(first == made() && first.keys.containsAll(listOf("models.tsv", "lists/S.tsv", "made/S/$A")) && "$A\t1\t${digest("a")}\tapps/small/$A\n" in first.getValue("lists/S.tsv"))
+        check(first.getValue("trees.tsv") == "tree\tkey\tapp\tversionCode\tversionName\tmodels\trecipe\nS\tS\tSmall\t-\t-\tn1\t$RECIPE\n")
+    },
+)
+
+/** Arguments: private scratch directory and the names of the cases, or all. */
+fun main(args: Array<String>) {
+    require(args.size == 2)
+    val lab = SourceLab(Path.of(args[0]).toRealPath())
+    val asked = if (args[1] == "all") cases.keys else args[1].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
+    val passed = mutableListOf<String>()
+    for ((name, case) in cases) if (name in asked) {
+        try { lab.case() } catch (wrong: Exception) { throw IllegalStateException("$name: ${wrong.message}", wrong) }
+        passed += name
+    }
+    println("APP SOURCES cases=${passed.size} neutral files, no app and no package")
+    GateReceipt.asked()?.write(cases.keys, passed)
+}

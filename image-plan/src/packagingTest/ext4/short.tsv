@@ -1,0 +1,10 @@
+ext4-census	1
+origin	READ_FROM_IMAGE
+image	eb6b4f07eb4827dc6bda29b7ebb29ff5b7ad9ec763ea0f171d13d45ae654d9cb	262144
+filesystem	ext4	00000000-0000-4000-8000-000000000001	262144
+node	.	directory	0755	0	0	u:object_r:neutral_root:s0	none	2	-	-	-
+node	link	symlink	0777	0	0	u:object_r:neutral_file:s0	none	12	1	5	->small
+node	long	regular	0644	0	0	u:object_r:neutral_file:s0	none	13	1	4294967301	f3a29b1f150967d0190bdb5d68c1ce6091d0f6f4455dac7c1b2c19adadb6520a
+node	lost+found	directory	0700	0	0	u:object_r:neutral_root:s0	none	11	-	-	-
+node	small	regular	0644	0	0	u:object_r:neutral_file:s0	0x1000:0100000200100000000000000000000000000000	14	1	5	81db8ebbbbc69c6c6ad4a6aa92b76e0c08af547da236b9e2c9dbe1d8285a8130
+end	5

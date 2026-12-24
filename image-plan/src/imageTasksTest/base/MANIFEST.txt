@@ -1,0 +1,46 @@
+# The neutral base of ImageTasksTest: a small ext4 image with its system directory below the root. Every byte is made up here.
+# base.tsv says what is in it, one row for each node: the content of a file is its text, repeated as often as count says, and
+# the text of a link is its target. The suite writes its records from these rows and never from the image.
+# The text \n is a line end: neutral_contexts is a list of file contexts that gives each node its label.
+# These are the exact commands. To repeat them: sh MANIFEST.txt, in a new empty directory with base.tsv. The last step compares.
+# Tools: mke2fs, debugfs and e2fsck 1.47.2 (1-Jan-2025) of Debian, GNU coreutils, awk, gzip. The suite starts none of them.
+#   e42e49656dfc308efeed86f9bfad7746fc22ad1d4a3b0d508b5dba7a4b9a904f  /usr/sbin/mke2fs
+#   864e1d7b445e7b5bfc831da78330dbcafc590fa82b89ea9de60b7527f989954f  /usr/sbin/debugfs
+#   2e51f521c676729920eaba694933d9d4048645f1a5789556fd0027e62d11ecc8  /usr/sbin/e2fsck
+set -eu
+umask 022
+export SOURCE_DATE_EPOCH=946684800 E2FSPROGS_FAKE_TIME=946684800 E2FSCK_TIME=946684800 LC_ALL=C TZ=UTC DEBUGFS_PAGER=cat PATH=/usr/sbin:/usr/bin:/bin
+printf '[defaults]\nbase_features = none\n[fs_types]\next4 = {\nfeatures = none\n}\nfloppy = {\nblocksize = 4096\n}\nsmall = {\nblocksize = 4096\n}\n' > conf
+export MKE2FS_CONFIG="$PWD/conf"
+tab=$(printf '\t')
+le32() { printf "\\$(printf %03o $(($1 & 255)))\\$(printf %03o $(($1 >> 8 & 255)))\\$(printf %03o $(($1 >> 16 & 255)))\\$(printf %03o $(($1 >> 24 & 255)))"; }
+
+mkdir t attr; : > commands; n=0
+tail -n +2 base.tsv > rows
+while IFS="$tab" read -r path type mode uid gid label mask text count; do
+    n=$((n + 1)); at="\"/${path#.}\""
+    case $type in
+        d) bits=040000; mkdir -p "t/$path";;
+        f) bits=0100000; awk -v t="$text" -v n="$count" 'BEGIN { for (i = 0; i < n; i++) printf "%s", t }' > "t/$path";;
+        l) bits=0120000; ln -s "$text" "t/$path";;
+    esac
+    printf 'sif %s mode 0%o\nsif %s uid %s\nsif %s gid %s\n' "$at" $((bits | 0$mode)) "$at" "$uid" "$at" "$gid" >> commands
+    printf 'u:object_r:%s:s0\0' "$label" > "attr/$n.label"
+    printf 'ea_set -f attr/%s.label %s security.selinux\n' "$n" "$at" >> commands
+    if [ "$mask" != 0x0 ]; then
+        { le32 0x02000001; le32 $((mask & 0xffffffff)); le32 0; le32 $((mask >> 32)); le32 0; } > "attr/$n.cap"
+        printf 'ea_set -f attr/%s.cap %s security.capability\n' "$n" "$at" >> commands
+    fi
+done < rows
+rmdir t/lost+found  # mke2fs makes its own
+mke2fs -q -t ext4 -O none,ext_attr,dir_index,filetype,extent,sparse_super,large_file,huge_file,dir_nlink,uninit_bg,extra_isize -b 4096 -I 256 -N 160 -m 0 \
+    -L neutral -U 00000000-0000-4000-8000-00000000000a \
+    -E hash_seed=00000000-0000-4000-8000-00000000000b,lazy_itable_init=0,root_owner=0:0 -d t base.img 2M
+debugfs -w -f commands base.img > log 2>&1
+if grep -v -e '^debugfs' -e '^Allocated' log; then echo "debugfs has something to say"; exit 1; fi
+e2fsck -fn base.img > log 2>&1 || { cat log; exit 1; }
+gzip -9n < base.img > base.img.gz
+sha256sum -c << END
+e07cbb0b76f3fa2eff58212df37e0e597802fa0f7dec7bf389271ad036d9844e  base.img
+6c97b7926db03b743bd7a71223796213f122976c4bd4f5e87a37397a0a68bcd3  base.tsv
+END

@@ -1,0 +1,107 @@
+path	type	mode	uid	gid	label	permitted	text	count
+.	d	0755	0	2000	neutral_root	0x0	-	-
+bin	l	0777	0	0	neutral_root	0x0	/system/bin	-
+d	l	0777	0	0	neutral_root	0x0	/sys/kernel/debug	-
+data	d	0771	1000	1000	neutral_mount	0x0	-	-
+dev	d	0755	0	0	neutral_mount	0x0	-	-
+etc	l	0777	0	0	neutral_root	0x0	/system/etc	-
+init	l	0777	0	0	neutral_root	0x0	/system/bin/init	-
+init.neutral.rc	f	0750	0	2000	neutral_root	0x0	neutral init.neutral.rc, 	20
+lost+found	d	0700	0	0	neutral_root	0x0	-	-
+mnt	d	0755	0	1000	neutral_mount	0x0	-	-
+proc	d	0755	0	0	neutral_mount	0x0	-	-
+product	l	0777	0	0	neutral_root	0x0	/system/product	-
+sdcard	l	0777	0	0	neutral_root	0x0	/storage/self/primary	-
+system	d	0755	0	0	system_file	0x0	-	-
+system/app	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral0	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral0/Neutral0.apk	f	0644	0	0	system_file	0x0	neutral Neutral0.apk, 	3
+system/app/Neutral0/lib	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral0/lib/arm64	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral0/lib/arm64/libneutral.so	l	0777	0	0	system_file	0x0	/system/lib64/libneutral0.so	-
+system/app/Neutral2	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral2/Neutral2.apk	f	0644	0	0	system_file	0x0	neutral Neutral2.apk, 	1403
+system/app/Neutral2/lib	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral2/lib/arm64	d	0755	0	0	system_file	0x0	-	-
+system/app/Neutral2/lib/arm64/libneutral.so	l	0777	0	0	system_file	0x0	/system/lib64/libneutral0.so	-
+system/bin	d	0751	0	2000	system_file	0x0	-	-
+system/bin/[	f	0755	0	2000	system_file	0x0	neutral [, 	5
+system/bin/applet0	l	0777	0	2000	system_file	0x0	toybox	-
+system/bin/applet1	l	0777	0	2000	system_file	0x0	toybox	-
+system/bin/applet2	l	0777	0	2000	system_file	0x0	toybox	-
+system/bin/applet3	l	0777	0	2000	system_file	0x0	toybox	-
+system/bin/applet4	l	0777	0	2000	system_file	0x0	toybox	-
+system/bin/init	f	0750	0	2000	neutral_init_exec	0x0	neutral init, 	1
+system/bin/ping	f	0755	0	2000	neutral_capable_exec	0xc0	neutral ping, 	600
+system/bin/runner	f	0750	0	2000	neutral_capable_exec	0x400	neutral runner, 	2
+system/bin/tool0	f	0755	0	2000	neutral_exec0	0x0	neutral tool0, 	1
+system/bin/tool1	f	0750	0	2000	neutral_exec1	0x0	neutral tool1, 	111
+system/bin/tool2	f	0755	0	2000	neutral_exec2	0x0	neutral tool2, 	221
+system/bin/tool3	f	0750	0	2000	neutral_exec0	0x0	neutral tool3, 	331
+system/bin/tool4	f	0755	0	2000	neutral_exec1	0x0	neutral tool4, 	441
+system/bin/toybox	f	0755	0	2000	neutral_toolbox_exec	0x0	neutral toybox, 	1500
+system/etc	d	0755	0	0	system_file	0x0	-	-
+system/etc/closed	l	0777	0	0	system_file	0x0	/proc/tty/driver	-
+system/etc/empty	d	0700	1000	1000	neutral_data	0x0	-	-
+system/etc/file0.conf	f	0640	1000	1000	system_file	0x0	neutral file0.conf, 	0
+system/etc/file1.conf	f	0644	0	0	neutral_conf	0x0	neutral file1.conf, 	7
+system/etc/file2.conf	f	0644	0	0	neutral_conf	0x0	neutral file2.conf, 	14
+system/etc/file3.conf	f	0644	0	0	system_file	0x0	neutral file3.conf, 	21
+system/etc/file4.conf	f	0640	1000	1004	neutral_conf	0x0	neutral file4.conf, 	28
+system/etc/file5.conf	f	0644	0	0	neutral_conf	0x0	neutral file5.conf, 	35
+system/etc/file6.conf	f	0644	0	0	system_file	0x0	neutral file6.conf, 	42
+system/etc/file7.conf	f	0644	0	0	neutral_conf	0x0	neutral file7.conf, 	49
+system/etc/file8.conf	f	0640	1000	1008	neutral_conf	0x0	neutral file8.conf, 	56
+system/etc/file9.conf	f	0644	0	0	system_file	0x0	neutral file9.conf, 	63
+system/etc/long	l	0777	0	0	system_file	0x0	../../../../../../../../../../../../../../../../../../../../nowhere/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx	-
+system/etc/mounts	l	0777	0	0	system_file	0x0	/proc/mounts	-
+system/etc/proc	l	0777	0	0	system_file	0x0	/proc/self	-
+system/etc/self	l	0777	0	0	system_file	0x0	.	-
+system/etc/selinux	d	0755	0	0	system_file	0x0	-	-
+system/etc/selinux/neutral_contexts	f	0644	0	0	system_file	0x0	/(.*)? u:object_r:neutral_root:s0\n/(data|dev|mnt|proc|vendor) u:object_r:neutral_mount:s0\n/system(/.*)? u:object_r:system_file:s0\n/system/bin/init u:object_r:neutral_init_exec:s0\n/system/bin/(ping|runner) u:object_r:neutral_capable_exec:s0\n/system/bin/tool[03] u:object_r:neutral_exec0:s0\n/system/bin/tool[14] u:object_r:neutral_exec1:s0\n/system/bin/tool2 u:object_r:neutral_exec2:s0\n/system/bin/toybox u:object_r:neutral_toolbox_exec:s0\n/system/etc/empty u:object_r:neutral_data:s0\n/system/etc/file[124578][.]conf u:object_r:neutral_conf:s0\n/system/lib64/.* u:object_r:neutral_lib:s0\n	1
+system/etc/size0	f	0644	0	0	system_file	0x0	n	0
+system/etc/size1	f	0644	0	0	system_file	0x0	n	1
+system/etc/size4095	f	0644	0	0	system_file	0x0	n	4095
+system/etc/size4096	f	0644	0	0	system_file	0x0	n	4096
+system/etc/size4097	f	0644	0	0	system_file	0x0	n	4097
+system/etc/size65536	f	0644	0	0	system_file	0x0	n	65536
+system/etc/size8192	f	0644	0	0	system_file	0x0	n	8192
+system/etc/size8193	f	0644	0	0	system_file	0x0	n	8193
+system/etc/up	l	0777	0	0	system_file	0x0	../..	-
+system/fonts	d	0755	0	0	system_file	0x0	-	-
+system/fonts/Neutral0-A+b_c,d@e.ttf	f	0644	0	0	system_file	0x0	neutral Neutral0-A+b_c,d@e.ttf, 	300
+system/fonts/Neutral1-A+b_c,d@e.ttf	f	0644	0	0	system_file	0x0	neutral Neutral1-A+b_c,d@e.ttf, 	301
+system/framework	d	0755	0	0	system_file	0x0	-	-
+system/framework/neutral0.jar	f	0644	0	0	system_file	0x0	neutral neutral0.jar, 	90
+system/framework/neutral1.jar	f	0644	0	0	system_file	0x0	neutral neutral1.jar, 	990
+system/lib64	d	0755	0	0	system_file	0x0	-	-
+system/lib64/libneutral0.so	f	0644	0	0	neutral_lib	0x0	neutral libneutral0.so, 	1
+system/lib64/libneutral1.so	f	0644	0	0	neutral_lib	0x0	neutral libneutral1.so, 	401
+system/lib64/libneutral2.so	f	0644	0	0	neutral_lib	0x0	neutral libneutral2.so, 	1601
+system/lib64/libneutral3.so	f	0644	0	0	neutral_lib	0x0	neutral libneutral3.so, 	3601
+system/lib64/libneutral4.so	f	0644	0	0	neutral_lib	0x0	neutral libneutral4.so, 	6401
+system/lib64/libneutral5.so	f	0644	0	0	neutral_lib	0x0	neutral libneutral5.so, 	10001
+system/priv-app	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral1	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral1/Neutral1.apk	f	0644	0	0	system_file	0x0	neutral Neutral1.apk, 	703
+system/priv-app/Neutral1/lib	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral1/lib/arm64	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral1/lib/arm64/libneutral.so	l	0777	0	0	system_file	0x0	/system/lib64/libneutral0.so	-
+system/priv-app/Neutral3	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral3/Neutral3.apk	f	0644	0	0	system_file	0x0	neutral Neutral3.apk, 	2103
+system/priv-app/Neutral3/lib	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral3/lib/arm64	d	0755	0	0	system_file	0x0	-	-
+system/priv-app/Neutral3/lib/arm64/libneutral.so	l	0777	0	0	system_file	0x0	/system/lib64/libneutral0.so	-
+system/product	d	0755	0	0	system_file	0x0	-	-
+system/product/app	d	0755	0	0	system_file	0x0	-	-
+system/product/app/LeanbackIME	d	0755	0	0	system_file	0x0	-	-
+system/product/app/LeanbackIME/LeanbackIME.apk	f	0644	0	0	system_file	0x0	replaced by an app, 	9
+system/usr	d	0755	0	0	system_file	0x0	-	-
+system/usr/share	d	0755	0	0	system_file	0x0	-	-
+system/usr/share/group0	d	0755	0	0	system_file	0x0	-	-
+system/usr/share/group0/a_file_with_a_name_of_some_length_0.txt	f	0644	0	0	system_file	0x0	neutral a_file_with_a_name_of_some_length_0.txt, 	0
+system/usr/share/group0/a_file_with_a_name_of_some_length_1.txt	f	0644	0	0	system_file	0x0	neutral a_file_with_a_name_of_some_length_1.txt, 	41
+system/usr/share/group0/a_file_with_a_name_of_some_length_2.txt	f	0644	0	0	system_file	0x0	neutral a_file_with_a_name_of_some_length_2.txt, 	82
+system/usr/share/group0/a_file_with_a_name_of_some_length_3.txt	f	0644	0	0	system_file	0x0	neutral a_file_with_a_name_of_some_length_3.txt, 	123
+system/usr/share/group0/a_file_with_a_name_of_some_length_4.txt	f	0644	0	0	system_file	0x0	neutral a_file_with_a_name_of_some_length_4.txt, 	164
+vendor	d	0755	0	2000	neutral_mount	0x0	-	-
