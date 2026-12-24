@@ -26,5 +26,14 @@ before=$(free)
 # The NDKs, the .NET SDKs, Swift, Haskell, CodeQL and the browsers. The Android SDK stays: its licence was accepted by GitHub, and the build compares its files.
 sudo rm -rf /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/cmake /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /opt/google /opt/microsoft /usr/local/share/powershell /usr/local/share/chromium
 echo "free disk: $before MiB before, $(free) MiB now, 14336 MiB needed for one image"
-docker build --quiet --tag lumen-build tools/container
+# The archive of Ubuntu with the packages of one day is slow, and this takes a quarter of an hour. So `common` does it once, and only when the definition has
+# changed (the step with actions/cache). The other jobs of the run get the finished container in the artifact `kept`.
+container=$RUNNER_TEMP/kept/container/lumen-build.tar.zst
+if [[ -f $container ]]; then
+  zstd --decompress --stdout "$container" | docker load --quiet
+else
+  docker build --quiet --tag lumen-build tools/container
+  mkdir -p "${container%/*}"
+  docker save lumen-build | zstd -T0 --quiet -o "$container"
+fi
 echo "LUMEN_CONTAINER=lumen-build" >> "$GITHUB_ENV"

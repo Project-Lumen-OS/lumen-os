@@ -235,6 +235,12 @@ jobs:
           fetch-depth: 1
           submodules: false
           lfs: false
+      # The container with the programs, for as long as its definition stays the same. Only a run on main can leave one for main.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: runner.environment == 'github-hosted'
+        with:
+          path: ${{ runner.temp }}/kept/container
+          key: container-${{ hashFiles('tools/container/**') }}
       - name: Get a runner of GitHub ready
         if: runner.environment == 'github-hosted'
         shell: bash
@@ -273,6 +279,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           overwrite: true
+          compression-level: 0
       - name: Give the room back
         if: always()
         shell: bash
@@ -305,6 +312,11 @@ jobs:
           fetch-depth: 1
           submodules: false
           lfs: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: runner.environment == 'github-hosted'
+        with:
+          name: kept
+          path: ${{ runner.temp }}/kept
       - name: Get a runner of GitHub ready
         if: runner.environment == 'github-hosted'
         shell: bash
@@ -317,11 +329,6 @@ jobs:
         with:
           name: common
           path: ${{ runner.temp }}/handover/common
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: runner.environment == 'github-hosted'
-        with:
-          name: kept
-          path: ${{ runner.temp }}/kept
       - name: Compare the inputs of this runner and ask for room
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimagePair=$PAIR" -PimageRoomMinutes=30
