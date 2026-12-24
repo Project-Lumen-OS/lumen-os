@@ -1,0 +1,8 @@
+# The recorded Android bases, whose images are in inputs.lock (docs/BASE.md). recorded-key is the source key in the records of
+# a base (image-plan/layer/bases.tsv), key the one of its recipe in this repository. The two differ because remarks above the
+# changes in some patches were written again after the build. The changes themselves are the same. A recipe whose key is
+# another one than here no longer describes the recorded base: ./gradlew check names it.
+base	recipe	recorded-key	key
+arm64	lineage/bases/arm64	fc576e611345ba524c9f3a7034825c93cd14339a739e68d2771dbac0ffbfa53f	31497484d093c858d8c5380151aa66c0070124fd0a9c04199bb28e72e6278625
+arm32	devices/g0058	a95fda3e55023f74e602f5c45c5a93955b3f23d04cbf2df441e8ffb2a0e0636d	806464589fcafd79d654f519fa2f204ba752fced88036557f5bdaafe93daf59f
+g0155	devices/g0155	f2de43e764373a81baa8c072031446fed529d2c2434ea4f56d1aff75f2c517c7	b853be4f16fa011be0218c8f949f0a95e0840dfef4a4ca1e4d0b5e72f714e61e

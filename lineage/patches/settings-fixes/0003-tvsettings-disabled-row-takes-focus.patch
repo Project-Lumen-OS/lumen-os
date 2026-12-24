@@ -1,0 +1,32 @@
+Lumen OS: a settings list whose first row is disabled no longer stops the remote.
+
+In the special app access lists (Notification access, Install unknown apps, Usage access and others) nothing took focus
+when the first row was disabled ("Required by system", an app that cannot change, "No apps"): only BACK worked. androidx
+disables the whole row view of a disabled preference, and a disabled view takes no focus. The row view of a disabled
+selectable row is enabled again after the bind: the row stays grey and OK does nothing on it, but the remote can land on
+it and move on. Every model.
+
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/SettingsPreferenceFragment.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/SettingsPreferenceFragment.java
+index 7375913..f7c35b4 100644
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/SettingsPreferenceFragment.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/SettingsPreferenceFragment.java
+@@ -214,6 +214,19 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
+                 vh.itemView.setFocusableInTouchMode(true);
+                 return vh;
+             }
++
++            // Lumen OS: a disabled row (an app "Required by system", one that cannot change, the "No apps" row)
++            // stays grey and OK does nothing on it (Preference.performClick skips a disabled preference), but the
++            // remote can land on it. androidx disables the whole row view of a disabled preference and a disabled
++            // view takes no focus: with such a row first, the list took no focus at all and only BACK worked.
++            @Override
++            public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
++                super.onBindViewHolder(holder, position);
++                Preference pref = getItem(position);
++                if (pref != null && pref.isSelectable() && !pref.isEnabled()) {
++                    holder.itemView.setEnabled(true);
++                }
++            }
+         };
+     }
+ 

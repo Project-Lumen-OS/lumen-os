@@ -1,0 +1,18 @@
+# The next base: what -PbaseRecipe=next takes besides a recipe (docs/BASE.md). patches come after those of the recipe, container
+# is the definition of the container for its build.
+#
+# The recorded bases (recorded.tsv) were built before these sets existed and their images are pinned, so the sets stand here
+# and not in the recipes: in a recipe they would change its key, and it would no longer describe the recorded base.
+# When a new base is recorded, its sets move into the recipes and this list is empty again.
+#
+#   settings-fixes    TvSettings: a speaker that is connected already counts as paired, the rows of the projector in About,
+#                     the remote on a disabled first row, the pages for accessibility and battery, switches that show their state
+#   intentresolver    the remote reaches the apps in "Open with" and "Share"
+#   packageinstaller  the install dialog opens for an app whose icon has no size
+#
+# container: Dockerfile takes Ubuntu, its packages and the program repo as they are on the day. Its digest is in the keys of the
+# recorded bases, so it stays as it is, and the definition with fixed versions waits here for the next base.
+
+[next]
+patches = 'settings-fixes intentresolver packageinstaller'
+container = 'lineage/Dockerfile.next'

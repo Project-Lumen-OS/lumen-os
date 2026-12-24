@@ -19,7 +19,7 @@
 #       audio handler over the ARC output's volume behaviour (a system_server crash) has nothing to race. The service
 #       reads the flag at its start and on every change, so on the first boot after an update this line also ends an
 #       absolute volume the boot had started.
-# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_carry, lumen_gmsprops); the images run
+# Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_carry, lumen_kmod); the images run
 # permissive.
 
 on property:sys.boot_completed=1

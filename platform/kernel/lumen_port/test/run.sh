@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0
 # Host test of the Lumen kernel hub's registry and chain (platform/kernel/lumen_port: lumen_port_core.c with LP_HOST,
-# test/host_chain.c), suite lumen_port of tools/arch/suites.sh. CC (default cc), LP_CORE (default the tree's
+# test/host_chain.c), suite lumen_port of tools/suites.tsv. CC (default cc), LP_CORE (default the tree's
 # lumen_port_core.c; the mutation check hands in an edited copy).   sh platform/kernel/lumen_port/test/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)

@@ -1,0 +1,329 @@
+Lumen OS: apps that open the Accessibility or battery optimisation settings land on that page.
+
+They landed on the Settings root (the Network page first) instead, or nothing opened. Apps written for Android TV 9 and
+10 open the page by its old name system.AccessibilityActivity, which is now an alias of AccessibilitySettingsActivity.
+ACTION_ACCESSIBILITY_DETAILS_SETTINGS had no handler; it now opens the page of the service it names. The two battery
+optimisation actions went to EmptyStubActivity, which closed at once; it passes them on to the new HighPowerActivity
+(not exported): the Energy optimization page, or the switch of the one app that asks (HighPowerApp). The other stub
+actions stay as they were. Every model.
+
+diff --git a/packages/apps/TvSettings/Settings/AndroidManifest.xml b/packages/apps/TvSettings/Settings/AndroidManifest.xml
+index e8e582a..9c81703 100644
+--- a/packages/apps/TvSettings/Settings/AndroidManifest.xml
++++ b/packages/apps/TvSettings/Settings/AndroidManifest.xml
+@@ -366,6 +366,15 @@
+             </intent-filter>
+         </activity>
+ 
++        <!-- Lumen OS: the Energy optimization page for the battery optimisation intents, which EmptyStubActivity
++             below takes and passes on -->
++        <activity
++            android:name=".device.apps.specialaccess.HighPowerActivity"
++            android:excludeFromRecents="true"
++            android:exported="false"
++            android:taskAffinity=""
++            android:theme="@style/TvSettingsActivityTheme"/>
++
+         <activity
+             android:name=".device.apps.specialaccess.PictureInPictureActivity"
+             android:excludeFromRecents="true"
+@@ -1192,8 +1201,22 @@
+                 <action android:name="android.settings.ACCESSIBILITY_SETTINGS" />
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
++            <!-- Lumen OS: one service's page (Intent.EXTRA_COMPONENT_NAME) -->
++            <intent-filter android:priority="1" >
++                <action android:name="android.settings.ACCESSIBILITY_DETAILS_SETTINGS" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
+         </activity>
+ 
++        <!-- Lumen OS: the name of this page in Android TV 9 and 10, which apps still open by component -->
++        <activity-alias
++            android:name=".system.AccessibilityActivity"
++            android:targetActivity=".oemlink.AccessibilitySettingsActivity"
++            android:configChanges="keyboard|keyboardHidden|navigation"
++            android:excludeFromRecents="true"
++            android:exported="true"
++            android:theme="@style/TvSettingsActivityTheme"/>
++
+         <activity
+             android:name=".accessibility.AccessibilityColorCorrectionActivity"
+             android:configChanges="keyboard|keyboardHidden|navigation"
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/EmptyStubActivity.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/EmptyStubActivity.java
+index 6ce3915..c708b1f 100644
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/EmptyStubActivity.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/EmptyStubActivity.java
+@@ -17,14 +17,33 @@
+ package com.android.tv.settings;
+ 
+ import android.annotation.Nullable;
++import android.content.Intent;
+ import android.os.Bundle;
++import android.provider.Settings;
++import android.util.Log;
+ 
+ import androidx.fragment.app.FragmentActivity;
+ 
++import com.android.tv.settings.device.apps.specialaccess.HighPowerActivity;
++
+ public class EmptyStubActivity extends FragmentActivity {
+     @Override
+     protected void onCreate(@Nullable Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
++        // Lumen OS: the battery optimisation intents of Android 14 (an app asking to run in the background without
++        // limits, or the list of those apps) open the Energy optimization page that TvSettings already has
++        // (Apps > Special app access), instead of nothing: this stub took them and closed at once, and apps fell back
++        // to the Settings root (user report 2026-12-01, "opens the Network page"). The other stub actions stay a no-op.
++        Intent in = getIntent();
++        String action = in == null ? null : in.getAction();
++        if (Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS.equals(action)
++                || Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.equals(action)) {
++            try {
++                startActivity(HighPowerActivity.forRequest(this, in));
++            } catch (RuntimeException e) {
++                Log.w("EmptyStubActivity", "energy optimization page: " + e);
++            }
++        }
+         finish();
+     }
+ }
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/HighPowerActivity.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/HighPowerActivity.java
+new file mode 100644
+index 0000000..2077b1f
+--- /dev/null
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/HighPowerActivity.java
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
++package com.android.tv.settings.device.apps.specialaccess;
++
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.PackageManager;
++import android.net.Uri;
++import android.os.Bundle;
++import android.provider.Settings;
++
++import androidx.fragment.app.Fragment;
++
++import com.android.tv.settings.TvSettingsActivity;
++import com.android.tv.settings.overlay.FlavorUtils;
++
++/**
++ * Lumen OS: the Energy optimization page (Apps > Special app access) opened by an app's battery optimisation intent
++ * (EmptyStubActivity passes it on, this activity is not exported). ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS with
++ * package:NAME of an installed app that asks for it (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS in its manifest, as Android
++ * requires) shows that one app's switch ({@link HighPowerApp}); everything else shows the whole list ({@link HighPower}).
++ */
++public class HighPowerActivity extends TvSettingsActivity {
++    static final String EXTRA_PACKAGE = "lumen_package";
++
++    /** The intent that opens this page for an app's battery optimisation request {@code in} (its action and data). */
++    public static Intent forRequest(Context c, Intent in) {
++        Intent out = new Intent(c, HighPowerActivity.class);
++        String pkg = requested(c, in);
++        if (pkg != null) out.putExtra(EXTRA_PACKAGE, pkg);
++        return out;
++    }
++
++    /** The package a REQUEST_IGNORE_BATTERY_OPTIMIZATIONS intent names, when it is installed and asks for it; else null. */
++    static String requested(Context c, Intent in) {
++        if (in == null || !Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.equals(in.getAction())) return null;
++        Uri d = in.getData();
++        String pkg = d != null && "package".equals(d.getScheme()) ? d.getSchemeSpecificPart() : null;
++        if (pkg == null || pkg.isEmpty()) return null;
++        try {
++            if (c.getPackageManager().checkPermission(android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
++                    != PackageManager.PERMISSION_GRANTED) {
++                return null;
++            }
++            c.getPackageManager().getApplicationInfo(pkg, 0);
++            return pkg;
++        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
++            return null;
++        }
++    }
++
++    @Override
++    protected Fragment createSettingsFragment() {
++        String pkg = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_PACKAGE);
++        Bundle args = null;
++        String page = HighPower.class.getName();
++        if (pkg != null) {
++            args = new Bundle();
++            args.putString(HighPowerApp.ARG_PACKAGE, pkg);
++            page = HighPowerApp.class.getName();
++        }
++        return FlavorUtils.getFeatureFactory(this).getSettingsFragmentProvider().newSettingsFragment(page, args);
++    }
++}
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/HighPowerApp.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/HighPowerApp.java
+new file mode 100644
+index 0000000..09a5d4b
+--- /dev/null
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/HighPowerApp.java
+@@ -0,0 +1,88 @@
++// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
++package com.android.tv.settings.device.apps.specialaccess;
++
++import android.content.Context;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.os.Bundle;
++
++import androidx.annotation.Keep;
++import androidx.preference.PreferenceScreen;
++
++import com.android.settingslib.fuelgauge.PowerAllowlistBackend;
++import com.android.tv.settings.R;
++import com.android.tv.settings.SettingsPreferenceFragment;
++import com.android.tv.settings.widget.SwitchWithSoundPreference;
++
++/**
++ * Lumen OS: the Energy optimization switch of one app, the page an app's ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
++ * opens ({@link HighPowerActivity}). The same switch, texts and allowlist calls as that app's row in
++ * {@link HighPower}: on = Android optimises the app's energy use, off = the app may run in the background without
++ * limits (the device idle allowlist); an app the system itself allowlists shows its row grey.
++ */
++@Keep
++public class HighPowerApp extends SettingsPreferenceFragment {
++    static final String ARG_PACKAGE = "lumen_package";
++
++    private PowerAllowlistBackend mBackend;
++    private SwitchWithSoundPreference mRow;
++    private String mPackage;
++    private int mUid = -1;
++
++    @Override
++    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
++        final Context themed = getPreferenceManager().getContext();
++        final PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(themed);
++        screen.setTitle(R.string.high_power_apps);
++        mBackend = PowerAllowlistBackend.getInstance(getContext());
++        mPackage = getArguments() == null ? null : getArguments().getString(ARG_PACKAGE);
++        mRow = new SwitchWithSoundPreference(themed);
++        mRow.setKey(mPackage);
++        mRow.setTitle(mPackage);
++        final PackageManager pm = getContext().getPackageManager();
++        try {
++            ApplicationInfo ai = pm.getApplicationInfo(mPackage, 0);
++            mUid = ai.uid;
++            mRow.setTitle(ai.loadLabel(pm));
++            mRow.setIcon(ai.loadIcon(pm));
++        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
++            mRow.setEnabled(false);
++        }
++        mRow.setOnPreferenceChangeListener((pref, value) -> {
++            if ((Boolean) value) {
++                mBackend.removeApp(mPackage);
++            } else {
++                mBackend.addApp(mPackage);
++            }
++            update();
++            return true;
++        });
++        screen.addPreference(mRow);
++        setPreferenceScreen(screen);
++        update();
++    }
++
++    @Override
++    public void onResume() {
++        super.onResume();
++        mBackend.refreshList();
++        update();
++    }
++
++    private void update() {
++        if (mPackage == null || mUid < 0) {
++            mRow.setSummary(R.string.high_power_system);
++            return;
++        }
++        if (mBackend.isSysAllowlisted(mPackage)) {
++            mRow.setChecked(false);
++            mRow.setEnabled(false);
++            mRow.setSummary(R.string.high_power_system);
++            return;
++        }
++        final boolean allowlisted = mBackend.isAllowlisted(mPackage, mUid);
++        mRow.setEnabled(true);
++        mRow.setChecked(!allowlisted);
++        mRow.setSummary(allowlisted ? R.string.high_power_on : R.string.high_power_off);
++    }
++}
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/oemlink/AccessibilitySettingsActivity.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/oemlink/AccessibilitySettingsActivity.java
+index 567de88..63f477e 100644
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/oemlink/AccessibilitySettingsActivity.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/oemlink/AccessibilitySettingsActivity.java
+@@ -16,18 +16,71 @@
+ 
+ package com.android.tv.settings.oemlink;
+ 
++import android.accessibilityservice.AccessibilityServiceInfo;
++import android.content.ComponentName;
++import android.content.Intent;
++import android.content.pm.ServiceInfo;
++import android.os.Bundle;
++import android.view.accessibility.AccessibilityManager;
++
+ import androidx.fragment.app.Fragment;
+ 
+ import com.android.tv.settings.TvSettingsActivity;
+ import com.android.tv.settings.accessibility.AccessibilityFragment;
++import com.android.tv.settings.accessibility.AccessibilityServiceFragment;
++
++import java.util.List;
+ 
+ /** An OEM hook for starting accessibility settings directly. */
+ public class AccessibilitySettingsActivity extends TvSettingsActivity {
++    /** Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS (Android 12): one service's page, Intent.EXTRA_COMPONENT_NAME. */
++    static final String ACTION_DETAILS = "android.settings.ACCESSIBILITY_DETAILS_SETTINGS";
+ 
+     @Override
+     protected Fragment createSettingsFragment() {
++        // Lumen OS: an app opening its own service's page (ACTION_ACCESSIBILITY_DETAILS_SETTINGS) gets that page, the
++        // switch and the service's settings, as AccessibilityServiceActivity builds it; anything else (and a service
++        // that is not installed) the Accessibility page. TvSettings had no page for that action, so apps fell back to
++        // the Settings root (user report 2026-12-01). The old TvSettings name system.AccessibilityActivity, which apps
++        // written for Android TV 9 and 10 open by component (TorrServe), is an alias of this activity (AndroidManifest.xml).
++        AccessibilityServiceInfo service = requested(getIntent());
++        if (service != null && service.getResolveInfo() != null && service.getResolveInfo().serviceInfo != null) {
++            ServiceInfo si = service.getResolveInfo().serviceInfo;
++            Bundle args = new Bundle();
++            AccessibilityServiceFragment.prepareArgs(args, si.packageName, si.name, service.getSettingsActivityName(),
++                    service.getResolveInfo().loadLabel(getPackageManager()).toString());
++            return com.android.tv.settings.overlay.FlavorUtils.getFeatureFactory(this).getSettingsFragmentProvider()
++                    .newSettingsFragment(AccessibilityServiceFragment.class.getName(), args);
++        }
+         return com.android.tv.settings.overlay.FlavorUtils.getFeatureFactory(
+                 this).getSettingsFragmentProvider()
+                 .newSettingsFragment(AccessibilityFragment.class.getName(), null);
+     }
++
++    /** The installed accessibility service an ACTION_ACCESSIBILITY_DETAILS_SETTINGS intent names, else null. */
++    private AccessibilityServiceInfo requested(Intent in) {
++        if (in == null || !ACTION_DETAILS.equals(in.getAction())) return null;
++        // Android's contract is the flattened name as a string (Settings reads getStringExtra); a ComponentName
++        // parcelable is taken too
++        ComponentName cn;
++        try {
++            String flat = in.getStringExtra(Intent.EXTRA_COMPONENT_NAME);
++            cn = flat != null ? ComponentName.unflattenFromString(flat)
++                    : in.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName.class);
++        } catch (RuntimeException e) {
++            return null;
++        }
++        if (cn == null) return null;
++        AccessibilityManager am = getSystemService(AccessibilityManager.class);
++        List<AccessibilityServiceInfo> installed = am == null ? null : am.getInstalledAccessibilityServiceList();
++        if (installed == null) return null;
++        for (AccessibilityServiceInfo info : installed) {
++            if (info.getResolveInfo() != null && info.getResolveInfo().serviceInfo != null
++                    && cn.equals(new ComponentName(info.getResolveInfo().serviceInfo.packageName,
++                            info.getResolveInfo().serviceInfo.name))) {
++                return info;
++            }
++        }
++        return null;
++    }
+ }

@@ -1,0 +1,109 @@
+Lumen OS: the switches of an accessibility service, Install unknown apps and OEM unlocking show their setting.
+
+The switch stayed drawn off although the setting was on. These rows are SettingsLib's RestrictedSwitchPreference, a
+SwitchPreferenceCompat, which draws only the view of androidx's switchWidget, while the leanback row of TvSettings
+carries its switch as android:id/switch_widget. TvSettings now uses its own subclass, which draws that switch from the
+preference. SettingsLib stays as it is: SystemUI, the setup wizard, the updater and LineageParts build it in too. Every
+model.
+
+diff --git a/packages/apps/TvSettings/Settings/res/xml/development_prefs.xml b/packages/apps/TvSettings/Settings/res/xml/development_prefs.xml
+index b26acb5..b2698e8 100644
+--- a/packages/apps/TvSettings/Settings/res/xml/development_prefs.xml
++++ b/packages/apps/TvSettings/Settings/res/xml/development_prefs.xml
+@@ -57,7 +57,7 @@
+         android:entries="@array/bt_hci_snoop_log_entries"
+         android:entryValues="@array/bt_hci_snoop_log_values" />
+ 
+-    <com.android.settingslib.RestrictedSwitchPreference
++    <com.android.tv.settings.widget.TvRestrictedSwitchPreference
+         android:key="oem_unlock_enable"
+         android:title="@string/oem_unlock_enable"
+         android:summary="@string/oem_unlock_enable_summary"
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accessibility/AccessibilityServiceFragment.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accessibility/AccessibilityServiceFragment.java
+index 6062e69..35fe0b7 100644
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accessibility/AccessibilityServiceFragment.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/accessibility/AccessibilityServiceFragment.java
+@@ -35,6 +35,7 @@ import com.android.settingslib.RestrictedSwitchPreference;
+ import com.android.settingslib.accessibility.AccessibilityUtils;
+ import com.android.tv.settings.R;
+ import com.android.tv.settings.SettingsPreferenceFragment;
++import com.android.tv.settings.widget.TvRestrictedSwitchPreference;
+ 
+ import java.util.List;
+ import java.util.Set;
+@@ -74,7 +75,7 @@ public class AccessibilityServiceFragment extends SettingsPreferenceFragment imp
+                 getPreferenceManager().createPreferenceScreen(themedContext);
+         screen.setTitle(getArguments().getString(ARG_LABEL));
+ 
+-        mEnablePref = new RestrictedSwitchPreference(themedContext);
++        mEnablePref = new TvRestrictedSwitchPreference(themedContext);
+         mEnablePref.setTitle(R.string.system_accessibility_status);
+         mEnablePref.setFragment(AccessibilityServiceConfirmationFragment.class.getName());
+         screen.addPreference(mEnablePref);
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/ExternalSources.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/ExternalSources.java
+index 68a775a..1c798e0 100644
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/ExternalSources.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/device/apps/specialaccess/ExternalSources.java
+@@ -33,6 +33,7 @@ import com.android.settingslib.RestrictedLockUtilsInternal;
+ import com.android.settingslib.RestrictedSwitchPreference;
+ import com.android.settingslib.applications.ApplicationsState;
+ import com.android.tv.settings.R;
++import com.android.tv.settings.widget.TvRestrictedSwitchPreference;
+ 
+ /**
+  * Fragment for controlling if apps can install other apps
+@@ -65,7 +66,7 @@ public class ExternalSources extends ManageAppOp {
+     @NonNull
+     @Override
+     public Preference createAppPreference() {
+-        return new RestrictedSwitchPreference(getPreferenceManager().getContext());
++        return new TvRestrictedSwitchPreference(getPreferenceManager().getContext());
+     }
+ 
+     @NonNull
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/widget/TvRestrictedSwitchPreference.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/widget/TvRestrictedSwitchPreference.java
+new file mode 100644
+index 0000000..c228e98
+--- /dev/null
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/widget/TvRestrictedSwitchPreference.java
+@@ -0,0 +1,40 @@
++// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
++package com.android.tv.settings.widget;
++
++import android.content.Context;
++import android.util.AttributeSet;
++import android.view.View;
++import android.widget.Checkable;
++
++import androidx.preference.PreferenceViewHolder;
++
++import com.android.settingslib.RestrictedSwitchPreference;
++
++/**
++ * Lumen OS: SettingsLib's RestrictedSwitchPreference with its switch drawn on the TV. Every switch row of TvSettings
++ * carries its switch as android:id/switch_widget (the leanback row layout), and SwitchPreferenceCompat, which
++ * RestrictedSwitchPreference became in Android 14, draws only androidx's switchWidget: the switch stayed drawn off
++ * whatever the setting. A subclass and not a change of SettingsLib, which other apps of the system build in too.
++ */
++public class TvRestrictedSwitchPreference extends RestrictedSwitchPreference {
++    public TvRestrictedSwitchPreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++    }
++
++    public TvRestrictedSwitchPreference(Context context) {
++        super(context);
++    }
++
++    @Override
++    public void onBindViewHolder(PreferenceViewHolder holder) {
++        super.onBindViewHolder(holder);
++        // drawn from the preference like SwitchPreference does; a row that has androidx's switch keeps what
++        // SwitchPreferenceCompat drew
++        final View androidSwitch = holder.findViewById(android.R.id.switch_widget);
++        if (holder.findViewById(androidx.preference.R.id.switchWidget) == null
++                && androidSwitch instanceof Checkable) {
++            ((Checkable) androidSwitch).setChecked(isChecked());
++            androidSwitch.getRootView().setFilterTouchesWhenObscured(true);
++        }
++    }
++}

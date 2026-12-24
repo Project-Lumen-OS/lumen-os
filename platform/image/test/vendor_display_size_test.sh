@@ -6,8 +6,8 @@
 # early-fs, fs, post-fs, late-fs, 'on <trigger> && property:K=V' (V '*' = any value), setprop with ${K} and ${K:-D}
 # (a missing ${K} fails the command, as in init), and the base's 'exec ... lumen_uires.sh fs', which publishes the
 # 1080p row on every image (kill switch ro.lumen.uires.allow=0: lumen_uires.sh 'fs'). The rc files of a model: the base
-# rc (devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc) plus every .rc its model_steps.tsv places under
-# {sys}/etc/init, found by name in the overlays of its model.toml.
+# rc (devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc) plus every .rc that the plan of its image
+# (image-plan/layer/plans) places in etc/init.
 #   sh platform/image/test/vendor_display_size_test.sh [ROOT]
 # Cases: KD11CN with its stock vendor value (3840x2160, /vendor/build.prop:196 of 1.1.52.6) keeps it; the same image
 # with a vendor that sets 1920x1080 or nothing gets 1920x1080 (the base's value); a model without the rc (g0111) keeps
@@ -23,11 +23,8 @@ BASE_RC=$G/devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc
 
 # rcs CODE ROOT: the rc files of the model's image as "PARTITION PATH" lines in init's parse order
 rcs() {
-  steps=$2/devices/$1/image/model_steps.tsv
-  [ -f "$steps" ] || steps=/dev/null
-  awk -F'\t' '$2 == "place" && $4 ~ /^\{sys\}\/etc\/init\/[^\/]+\.rc$/ { print $3 }' "$steps" | sort | while read -r f; do
-    p=$(tr "' " '\n\n' < "$2/devices/$1/model.toml" | grep -E "(^|/)$f\$" | head -1)
-    [ -n "$p" ] && [ -f "$2/$p" ] && echo "system $2/$p"
+  awk -F'\t' '$1 == "file" && $3 ~ /^etc\/init\/[^\/]+\.rc$/ { print $3 "\t" $4 }' "$2/image-plan/layer/plans/$1.tsv" | sort | while read -r _ f; do
+    [ -f "$2/$f" ] && echo "system $2/$f"
   done
   echo "product $BASE_RC"
 }
@@ -108,18 +105,16 @@ cases "$G" || { echo "vendor_display_size: $PASS passed, $FAIL failed"; exit 1; 
 # mutants: a copy of the files they change in a tree of links, each must make cases() red
 M=$T/m
 mutant() {  # NAME FILE SED-EXPRESSION
-  rm -rf "$M"; mkdir -p "$M/devices" "$M/platform/image" "$M/devices/kd11cn/image"
-  for e in "$G"/devices/*; do b=${e##*/}; [ "$b" = kd11cn ] || ln -s "$e" "$M/devices/$b"; done
-  for e in "$G"/devices/kd11cn/*; do b=${e##*/}; [ "$b" = image ] || ln -s "$e" "$M/devices/kd11cn/$b"; done
-  for e in "$G"/devices/kd11cn/image/*; do ln -s "$e" "$M/devices/kd11cn/image/${e##*/}"; done
+  rm -rf "$M"; mkdir -p "$M/platform/image" "$M/image-plan/layer/plans"
   for e in "$G"/platform/image/*; do ln -s "$e" "$M/platform/image/${e##*/}"; done
-  ln -s "$G/vendors" "$M/vendors"
+  for e in "$G"/image-plan/layer/plans/*; do ln -s "$e" "$M/image-plan/layer/plans/${e##*/}"; done
+  for e in apps devices release vendors; do ln -s "$G/$e" "$M/$e"; done
   rm -f "$M/$2"; sed -e "$3" "$G/$2" > "$M/$2"
   if cmp -s "$G/$2" "$M/$2"; then FAIL=$((FAIL + 1)); echo "FAIL mutant '$1' changes nothing (stale pattern)"; return; fi
   if (cases "$M" >/dev/null); then FAIL=$((FAIL + 1)); echo "FAIL mutant '$1' survives"; else PASS=$((PASS + 1)); fi
 }
 R=platform/image/vendor_display_size.rc
-S=devices/kd11cn/image/model_steps.tsv
+S=image-plan/layer/plans/kd11cn.tsv
 mutant "no capture at 'on init'" $R '/^on init$/,/^$/{/setprop/d;}'
 mutant "captured after the base rc set it (post-fs)" $R 's/^on init$/on late-fs/'
 mutant "restored before the base rc ('early-fs')" $R 's/^on post-fs && /on early-fs \&\& /'
@@ -128,6 +123,6 @@ mutant "restored too late ('boot')" $R 's/^on post-fs && /on boot \&\& /'
 mutant "trigger that never fires" $R 's/display_size=\*/display_size=1/'
 mutant "a fixed value instead of the vendor's" $R 's/\${ro.lumen.vendor.display_size}/1920x1080/'
 mutant "the model does not place the rc" $S '/vendor_display_size\.rc/d'
-mutant "placed outside /system/etc/init" $S 's#{sys}/etc/init/vendor_display_size\.rc#{sys}/etc/lumen/vendor_display_size.rc#'
+mutant "placed outside /system/etc/init" $S 's#etc/init/vendor_display_size\.rc#etc/lumen/vendor_display_size.rc#'
 echo "vendor_display_size: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

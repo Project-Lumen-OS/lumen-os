@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the saved state move of the round 2 rename (platform/image/lumen_migrate.sh, lumen_migrate.rc, the
-# table platform/image/lumen_legacy_names.tsv; tools/rename/README.md "Compatibility"). POSIX sh, any host:
+# table platform/image/lumen_legacy_names.tsv). POSIX sh, any host:
 #   sh platform/image/test/migrate_test.sh
 # Each case: a fake root (LUMEN_ROOT: data/, metadata/) and stub getprop / setprop / log on PATH over a props file,
 # the script run as init runs it, then the saved state checked:
@@ -12,8 +12,8 @@
 #   3. the one-time reset markers stay where they are (lumen_first_boot.rc keeps the old one for a rollback);
 #   4. once per build: a second run with the same build id changes nothing, a new build id runs again;
 #   5. no table: nothing happens, no output;
-#   6. every migrate prop and path row of names.tsv is in the table the images carry (kt rename compat --write ran),
-#      every image recipe places the three files (build.py MIGRATE), lumen_first_boot.rc makes the new reset markers
+#   6. every migrate prop and path row of names.tsv is in the table the images carry,
+#      lumen_first_boot.rc makes the new reset markers
 #      through the old ones and the boot rescue and the interface resolution lane move their own early state.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -138,21 +138,11 @@ eq persist.lumen.migrated "$(prop persist.lumen.migrated)" ""
 end
 
 begin tree_wiring
-# every migrate prop/path row of names.tsv is in the table (kt rename compat --write ran after the last row)
+# every migrate prop/path row of names.tsv is in the table
 awk -F'\t' '$1 == "compat" && $5 == "migrate" { print $2 "\t" $3 "\t" $4 }' "$G/tools/rename/names.tsv" | sort > "$T/want"
 awk -F'\t' '$4 == "migrate" { print $1 "\t" $2 "\t" $3 }' "$TABLE" | sort > "$T/have"
 comm -23 "$T/want" "$T/have" > "$T/missing"
-[ ! -s "$T/missing" ] || fail "names.tsv migrate rows not in the table (run kt rename compat --write): $(head -3 "$T/missing" | tr '\n' ' ')"
-# every image recipe: a model's own steps (devices/<code>/image/steps.tsv) and a line's (vendors/<vendor>/lines/<line>)
-n=0
-for f in "$G"/devices/*/image/steps.tsv "$G"/vendors/*/lines/*/image/steps.tsv; do
-  [ -f "$f" ] || continue
-  n=$((n + 1))
-  for x in etc/init/lumen_migrate.rc etc/lumen/lumen_migrate.sh etc/lumen/legacy_names.tsv; do
-    grep -q "{sys}/$x" "$f" || fail "${f#$G/} places no $x"
-  done
-done
-[ "$n" -ge 6 ] || fail "only $n image recipes found"
+[ ! -s "$T/missing" ] || fail "names.tsv migrate rows not in the table: $(head -3 "$T/missing" | tr '\n' ' ')"
 FB=
 for f in "$G"/vendors/*/image/first_boot.rc; do [ -f "$f" ] && FB=$f; done
 [ -n "$FB" ] || fail "no first_boot.rc of a vendor layer"

@@ -1,7 +1,7 @@
 # lineage/bases/arm64/arm64.toml: the one arm64 LineageOS 21 TV base of every arm64 model (Z9X, X50, TITAN, RS 20, JMGO
-# KD11CN), built by build-logic/base/base.sh from the pinned tree of lineage/manifests/lumen-lineage-21.xml with the patch
-# sets below laid over it (build-logic/base/overlay.sh). Keys and their types: TYPES['base'] of tools/devices/layered.py.
-# A model's base pin names this folder and the source key of its build (kt base-origin, docs/architecture/BASE_FROM_SOURCE.md).
+# KD11CN), built from the pinned sources of lineage/manifests/lumen-lineage-21.xml with the patch sets
+# below laid over them: docs/BASE.md.
+# A model's base pin names this folder and the source key of its build (lineage/bases/recorded.tsv).
 #   tvinput  the TV input JNI deadlock fix (the Z9X image swapped in a lib build of libandroid_servers with it)
 #   codec2   the Codec2 store's IGBA id on the MediaTek HIDL Codec2 HAL (the Z9X image swapped in a rebuilt
 #            libcodec2_vndk with it; the RS30 base builds it in)

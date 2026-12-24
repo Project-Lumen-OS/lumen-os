@@ -19,8 +19,7 @@
 #      source line (kt base-origin) lists hdmi in its patches, or (an old base, build.conf framework=) the image takes
 #      the services.jar fix of tools/base_patch (framework.tsv rows of that base, built from every lineage/patches/hdmi
 #      patch); a model with neither is red;
-#   4. every image recipe checks the rc's line and places it at /system/etc/init/lumen_device_config.rc
-#      (tools/build/build.py DEVICE_CONFIG checks each device's variants).
+#   (that every image has the rc is asked by tools/devices/test/image_plan_test.py)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=${DEVICE_CONFIG_ROOT:-$(cd "$HERE/../../.." && pwd)}
@@ -143,20 +142,6 @@ for c in codes:
                        if "=" in l).get("patches", "").split()
     ok("%s: the base table of %s carries the hdmi patch set (%s)" % (c, d, " ".join(patches)), "hdmi" in patches)
 ok("models with an image checked (%d)" % models, models >= 20)
-
-# 4. every image recipe checks and places the rc
-recipes = sorted(os.path.relpath(os.path.join(d, f), G) for top in ("devices", "vendors")
-                 for d, _, fs in os.walk(os.path.join(G, top)) for f in fs
-                 if f == "steps.tsv" and os.path.basename(d) == "image")
-ok("image recipes found (%d)" % len(recipes), len(recipes) >= 6)
-for r in recipes:
-    rows = [l.split("\t") for l in read(r).split("\n") if l and not l.startswith("#")]
-    placed = any(len(f) >= 4 and ((f[1] == "install" and f[3:5] == ["lumen_device_config.rc", DEST]) or
-                                  (f[1] == "place" and f[2:4] == ["lumen_device_config.rc", DEST]))
-                 for f in rows)
-    checked = any(len(f) == 4 and f[1] == "line" and f[2] == "lumen_device_config.rc" and f[3] == LINE for f in rows)
-    ok("%s: places lumen_device_config.rc at %s" % (r, DEST), placed)
-    ok("%s: checks the rc's line" % r, checked)
 
 for f in fails:
     print("FAIL " + f)

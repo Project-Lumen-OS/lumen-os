@@ -1,0 +1,68 @@
+Lumen OS: the package installer opens for an app whose icon has no size.
+
+Installing such an APK stopped the package installer before its dialog ("width and height must be > 0" in
+PackageUtil.AppSnippet): the icon goes into the parcel as a bitmap of its own size, and a colour, a shape, an inset
+drawable or an icon that did not load has none. Such an icon, or no icon at all, is drawn at the launcher icon size, and
+a picture so long that a side rounds to 0 keeps 1 pixel there. An icon with a size is unchanged. Every model.
+
+diff --git a/frameworks/base/packages/PackageInstaller/src/com/android/packageinstaller/PackageUtil.java b/frameworks/base/packages/PackageInstaller/src/com/android/packageinstaller/PackageUtil.java
+index bbb25bb..9b06f41 100644
+--- a/frameworks/base/packages/PackageInstaller/src/com/android/packageinstaller/PackageUtil.java
++++ b/frameworks/base/packages/PackageInstaller/src/com/android/packageinstaller/PackageUtil.java
+@@ -31,6 +31,7 @@ import android.content.pm.ProviderInfo;
+ import android.content.res.Resources;
+ import android.graphics.Bitmap;
+ import android.graphics.Canvas;
++import android.graphics.Rect;
+ import android.graphics.drawable.BitmapDrawable;
+ import android.graphics.drawable.Drawable;
+ import android.os.Bundle;
+@@ -171,19 +172,25 @@ public class PackageUtil {
+         }
+ 
+         private Bitmap getBitmapFromDrawable(Drawable drawable) {
+-            int origW = drawable.getIntrinsicWidth();
+-            int origH = drawable.getIntrinsicHeight();
+-
++            // Lumen OS: an app icon without a size of its own (getIntrinsicWidth / getIntrinsicHeight -1 or 0: a
++            // colour, a shape or an inset drawable, a resource that did not load) or no icon at all stopped the
++            // installer before its dialog (Bitmap.createBitmap: width and height must be > 0). Such an icon is
++            // drawn into a square of the launcher icon size, and a picture so long that one side rounds to 0 keeps
++            // 1 pixel there. An icon with a size goes the LineageOS 21 way unchanged.
++            final boolean sized = drawable != null && drawable.getIntrinsicWidth() > 0
++                    && drawable.getIntrinsicHeight() > 0;
+             // resulting bitmap will be transferred over binder, which limits safe transcation size
+             // to a few hundred KiB
+             final int maxSide = 250; // 250 KB at 4 bytes per pixel
++            int origW = sized ? drawable.getIntrinsicWidth() : Math.max(1, iconSize);
++            int origH = sized ? drawable.getIntrinsicHeight() : origW;
+ 
+             int w = origW;
+             int h = origH;
+             if (Math.max(origW, origH) > maxSide) {
+                 double ratio = Math.min((double) maxSide / origW, (double) maxSide / origH);
+-                w = (int) (ratio * w);
+-                h = (int) (ratio * h);
++                w = Math.max(1, (int) (ratio * w));
++                h = Math.max(1, (int) (ratio * h));
+                 Log.d("AppSnippet", "getBitmapFromDrawable: downscaling, " +
+                         "origW " + origW + " origH " + origH + " scaleRatio " + ratio + " label " +
+                         label);
+@@ -193,8 +200,15 @@ public class PackageUtil {
+             // Associate it with a canvas. This canvas will draw the icon on the bitmap
+             final Canvas canvas = new Canvas(bmp);
+             // Draw the drawable in the canvas. The canvas will ultimately paint the drawable in the
+-            // bitmap held within
+-            drawable.draw(canvas);
++            // bitmap held within; one without a size of its own fills the square, its bounds put back after
++            if (sized) {
++                drawable.draw(canvas);
++            } else if (drawable != null) {
++                final Rect bounds = drawable.copyBounds();
++                drawable.setBounds(0, 0, w, h);
++                drawable.draw(canvas);
++                drawable.setBounds(bounds);
++            }
+ 
+             // Scale it down if the icon is too large
+             if ((bmp.getWidth() > iconSize * 2) || (bmp.getHeight() > iconSize * 2)) {

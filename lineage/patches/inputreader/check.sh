@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The input reader patches apply to the pinned frameworks/native revision exactly, as build-logic/base/overlay.sh lays
+# The input reader patches apply to the pinned frameworks/native revision exactly, as ./gradlew basePatches lays
 # them (in name order, no fuzz, never reversed):
 #   sh lineage/patches/inputreader/check.sh                  the touched files of the pinned revision, fetched read-only
-#   LINEAGE=TREE sh lineage/patches/inputreader/check.sh     the touched files of a synced tree (base.sh sync)
+#   LINEAGE=TREE sh lineage/patches/inputreader/check.sh     the touched files of a synced tree (./gradlew baseSources)
 # exit 0 = every patch applies
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)

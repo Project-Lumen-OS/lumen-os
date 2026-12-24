@@ -66,20 +66,11 @@ for f in $(cd "$G" && grep -l -E '^source ' lineage/bases/*/base.sha256 devices/
   line=$(grep -E '^source ' "$G/$f")
   mut "base pin without its source line: $f" "$f" "$line" "$(printf '%s' "$line" | sed 's/^source /origin /')"
 done
-# every image recipe, each without its place row, then without its line check
-for f in $(cd "$G" && ls devices/*/image/steps.tsv vendors/*/lines/*/image/steps.tsv 2>/dev/null); do
-  row=$(grep -E "	(install|place)	(0644	)?lumen_device_config.rc	" "$G/$f")
-  mut "recipe does not place the rc: $f" "$f" "$row
-" ""
-  row=$(grep -E "	line	lumen_device_config.rc	" "$G/$f")
-  mut "recipe does not check the rc's line: $f" "$f" "$row
-" ""
-done
 # the one place: a second image file naming the key turns the test red by its one-place check (not by another one); a
 # test table is not an image file. Made on the copy, in places found by content (the first line's image folder, the
 # first model recipe)
 V=$(cd "$G" && ls -d vendors/*/lines/*/image 2>/dev/null | head -1)
-R=$(cd "$G" && ls devices/*/image/steps.tsv 2>/dev/null | head -1)
+R=$(cd "$G" && ls devices/*/image/verify.tsv 2>/dev/null | head -1)
 PUT="/system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv true default"
 # name file text [green]: TEXT added at the end of FILE on the copy (a new file when there is none); red by the
 # one-place check, or green with "green"

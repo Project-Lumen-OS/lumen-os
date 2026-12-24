@@ -1,0 +1,127 @@
+Lumen OS: Settings > System > About shows the projector's own rows right after Model.
+
+A user could not see the projector's model code and XGIMI firmware version in Settings, nor how to go back to the XGIMI
+system. AboutFragment asks the provider org.lumen.about of the projector app for these rows and puts them after Model.
+Only a system app may give them, a row opens only an activity of that app, and without the provider or when it fails
+the page is the LineageOS one. Every model.
+
+diff --git a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/about/AboutFragment.java b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/about/AboutFragment.java
+index 2207468..4045de2 100644
+--- a/packages/apps/TvSettings/Settings/src/com/android/tv/settings/about/AboutFragment.java
++++ b/packages/apps/TvSettings/Settings/src/com/android/tv/settings/about/AboutFragment.java
+@@ -27,6 +27,8 @@ import android.content.BroadcastReceiver;
+ import android.content.Context;
+ import android.content.Intent;
+ import android.content.IntentFilter;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.ProviderInfo;
+ import android.content.pm.ResolveInfo;
+ import android.icu.text.MessageFormat;
+ import android.os.Build;
+@@ -48,6 +50,7 @@ import androidx.annotation.Keep;
+ import androidx.annotation.Nullable;
+ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+ import androidx.preference.Preference;
++import androidx.preference.PreferenceGroup;
+ import androidx.preference.PreferenceScreen;
+ 
+ import com.android.settingslib.DeviceInfoUtils;
+@@ -66,13 +69,19 @@ import com.android.tv.settings.name.DeviceManager;
+ import com.android.tv.settings.overlay.FlavorUtils;
+ import com.android.tv.twopanelsettings.slices.CustomContentDescriptionPreference;
+ 
++import java.util.ArrayList;
+ import java.util.HashMap;
++import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
+ import java.util.stream.Collectors;
+ 
+ /**
+  * The "About" screen in TV settings.
++ *
++ * Lumen OS: one addition at the end of onCreatePreferences, the rows of the projector app's About provider
++ * (Model code, XGIMI firmware, Back to the XGIMI system) right after Model. Without that provider the page is the
++ * LineageOS one.
+  */
+ @Keep
+ public class AboutFragment extends SettingsPreferenceFragment {
+@@ -104,6 +113,9 @@ public class AboutFragment extends SettingsPreferenceFragment {
+     private static final String PROPERTY_LINEAGE_VERSION = "ro.lineage.display.version";
+     private static final String KEY_BUILD_DATE = "build_date";
+     private static final String PROPERTY_BUILD_DATE = "ro.build.date";
++    // Lumen OS: the About provider of the projector app
++    static final String LUMEN_ABOUT = "org.lumen.about";
++    static final String LUMEN_ROWS = "rows";
+ 
+     static final int TAPS_TO_BE_A_DEVELOPER = 7;
+ 
+@@ -283,6 +295,9 @@ public class AboutFragment extends SettingsPreferenceFragment {
+         PreferenceUtils.resolveSystemActivityOrRemove(getActivity(), screen, regulatoryPref, 0);
+ 
+         updateTutorials();
++
++        LumenRows.insert(screen, findPreference(KEY_DEVICE_MODEL),
++                LumenRows.of(getPreferenceManager().getContext()));
+     }
+ 
+     private void removePreference(@Nullable Preference preference) {
+@@ -492,4 +507,58 @@ public class AboutFragment extends SettingsPreferenceFragment {
+     protected int getPageId() {
+         return TvSettingsEnums.SYSTEM_ABOUT;
+     }
++
++    /**
++     * Lumen OS: the rows of the About provider org.lumen.about. Only a system app may give them, a row opens only an
++     * activity of that app, and a row key starts with "lumen_". Any failure leaves the page as it is.
++     */
++    static final class LumenRows {
++        private LumenRows() {}
++
++        static List<Preference> of(Context c) {
++            final List<Preference> out = new ArrayList<>();
++            final ProviderInfo pi = c.getPackageManager().resolveContentProvider(LUMEN_ABOUT, 0);
++            if (pi == null || pi.applicationInfo == null
++                    || (pi.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
++                return out;
++            }
++            final ArrayList<Bundle> rows;
++            try {
++                final Bundle answer = c.getContentResolver().call(LUMEN_ABOUT, LUMEN_ROWS, null, null);
++                rows = answer == null ? null : answer.getParcelableArrayList(LUMEN_ROWS, Bundle.class);
++            } catch (RuntimeException e) {
++                Log.w(TAG, "Lumen OS About rows: " + e);
++                return out;
++            }
++            if (rows == null) return out;
++            for (Bundle r : rows) {
++                final String key = r.getString("key");
++                final String title = r.getString("title");
++                if (key == null || !key.startsWith("lumen_") || TextUtils.isEmpty(title)) continue;
++                final Preference p = new Preference(c);
++                p.setKey(key);
++                p.setTitle(title);
++                p.setSummary(r.getString("summary"));
++                p.setPersistent(false);
++                final String screen = r.getString("screen");
++                if (!TextUtils.isEmpty(screen)) p.setIntent(new Intent().setClassName(pi.packageName, screen));
++                out.add(p);
++            }
++            return out;
++        }
++
++        /** rows right after the preference after, in their order; the rows that follow it move down */
++        static void insert(PreferenceGroup screen, Preference after, List<Preference> rows) {
++            if (after == null || rows.isEmpty()) return;
++            int order = after.getOrder();
++            for (int i = 0; i < screen.getPreferenceCount(); i++) {
++                final Preference p = screen.getPreference(i);
++                if (p.getOrder() > order) p.setOrder(p.getOrder() + rows.size());
++            }
++            for (Preference p : rows) {
++                p.setOrder(++order);
++                screen.addPreference(p);
++            }
++        }
++    }
+ }
