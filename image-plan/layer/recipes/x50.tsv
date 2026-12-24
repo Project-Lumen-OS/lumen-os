@@ -23,6 +23,7 @@ xgimi,!image	edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/imag
 xgimi,!image	file	-	etc/init/lumen_nui.rc	devices/g0111/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	include	-	-	gapps_addon_script	-	-	-	-	-
+!image	include	-	-	gmsprops_arm64	-	-	-	-	-
 !image	file	-	etc/lumen/blobs.conf	{BLOBS_CONF}	-	0644	0	0	u:object_r:system_file:s0
 xgimi,!image	file	-	etc/lumen/x50_blobs_allow.txt	devices/g0111/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 xgimi,!image	empty	-	bin/nativeui	-	-	0755	0	2000	u:object_r:nativeui_main_exec:s0

@@ -3,6 +3,16 @@
 Сверху новые версии. Версии 1.0.x выходят для XGIMI Z9X, у XGIMI Play 6 свои записи с пометкой Play 6.
 [English below](#english).
 
+## Сервисы Google, ещё не в релизе
+
+- Z9X HB и другие проекторы, куда Lumen OS поставили из Lumen OS Live с ответом «Да» на сервисы Google: после
+  установки Google Play не появлялся ([#14](https://github.com/Project-Lumen-OS/lumen-os/issues/14),
+  [#15](https://github.com/Project-Lumen-OS/lumen-os/issues/15)). Имя раздела Google
+  было на один символ длиннее, чем можно, и портило его заголовок. Новая версия пишет раздел правильно, а уже
+  испорченный чинит сама при запуске, без сброса.
+- Помощник входа в Google снова есть в каждой прошивке и собирается вместе с ней. Он работает, только если сервисы
+  Google установлены. Что именно он меняет: [lineage/gmsprops](lineage/gmsprops/README.md).
+
 ## Установщик и инструкции, ещё не в релизе
 
 - XGIMI Z9X: в разделе «Откат на сток» добавлены официальные файлы V6.15.62 (`.bin` для флешки и полный
@@ -376,6 +386,16 @@ HDMI, заставка, 3D и оптический зум. На 1.0.2 обнов
 <a name="english"></a>
 
 Newest first. Versions 1.0.x are for the XGIMI Z9X; the XGIMI Play 6 has its own entries marked Play 6.
+
+## Google services, not released yet
+
+- Z9X HB and other projectors where Lumen OS was installed from Lumen OS Live with Google services = Yes: Google Play
+  never appeared ([#14](https://github.com/Project-Lumen-OS/lumen-os/issues/14),
+  [#15](https://github.com/Project-Lumen-OS/lumen-os/issues/15)). The name of the Google partition was one
+  character too long and damaged its header. The new version writes the partition right, and repairs a damaged one at
+  its start, without a reset.
+- The Google sign-in helper is in every image again and is built with it. It works only where Google services are
+  installed. What it changes: [lineage/gmsprops](lineage/gmsprops/README.md).
 
 ## Installer and guides, not released yet
 

@@ -23,7 +23,7 @@ private const val RELEASED = "imagereleased-v1"
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"
 /** What makes the parts that all images share, and what makes one image. Full names: Gradle searches `:apps` in the root alone. The case calls compares them with the tasks that there are. */
-internal val SHARED_CALL = listOf(":fetchInputs", ":image-plan:apps")
+internal val SHARED_CALL = listOf(":fetchInputs", ":image-plan:apps", ":image-plan:gmsProps")
 internal const val IMAGE_CALL = ":image-plan:image"
 /** Where the task `apps` leaves the packages of all models, below image-plan. */
 internal const val APPS = "build/apps/packages"

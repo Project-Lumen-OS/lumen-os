@@ -51,8 +51,8 @@ internal class LayerFiles(checkout: Path, private val made: List<Path> = emptyLi
         const val FETCHED = "inputs/"
         private const val LOCK = "inputs.lock"
         /** No file of a layer is longer. */ const val MAX = 8 shl 20
-        /** What the build makes: the certificates for the updates of a model, and the code of a package for the base of the ARM32 models. */
-        private val madeNames = Regex("devices/[a-z0-9]+/image/otacerts\\.zip|arm32/[A-Za-z0-9]+\\.(odex|vdex)")
+        /** What the build makes: the certificates for the updates of a model, the code of a package for the base of the ARM32 models, and the sign-in helper for both processors. */
+        private val madeNames = Regex("devices/[a-z0-9]+/image/otacerts\\.zip|arm32/[A-Za-z0-9]+\\.(odex|vdex)|gmsprops/(liblumen_gmsprops-(arm|arm64)\\.so|lumen_gmsprops-(arm|arm64))")
 
         /** The checkout around [layer], the directory with the tables of its module. */
         fun around(layer: Path) = LayerFiles(layer.resolve("../.."))

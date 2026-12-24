@@ -118,6 +118,7 @@ ota	edit	props-word	product/etc/build.prop	-	OTACH={ota_channel}	-	-	-	-
 ota	include	-	-	live_install	-	-	-	-	-
 ota	include	-	-	update_client	-	-	-	-	-
 ota	include	-	-	gapps_addon	-	-	-	-	-
+*	include	-	-	gmsprops_arm32	-	-	-	-	-
 ota	check	add-on	.	{GAPPS_ALLOW}	-	-	-	-	-
 !unsigned	check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome	-	-	-	-
 !unsigned	edit	priv-list	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
