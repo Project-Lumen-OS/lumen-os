@@ -28,7 +28,10 @@ final class OlderUpdater {
     private OlderUpdater() {}
 
     static void start(Context app) {
-        if (!OlderImage.here()) return;
+        if (!OlderImage.here()) {
+            OlderImage.remind(false);
+            return;
+        }
         HandlerThread thread = new HandlerThread("lumen-older-updater");
         thread.start();
         sWorker = new Handler(thread.getLooper());

@@ -14,4 +14,8 @@ public final class SystemProperties {
         String v = VALUES.get(key);
         return v == null ? def : v;
     }
+
+    public static void set(String key, String value) {
+        VALUES.put(key, value);
+    }
 }

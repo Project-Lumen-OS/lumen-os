@@ -373,6 +373,9 @@ public final class CoreUpdateTest {
         assertThat(sh).contains("MAX_RESTARTS=3");
         assertThat(sh).contains("[ \"$starts\" -gt $((MAX_RESTARTS + 1)) ]");
         assertThat(health).contains("STARTS = 4");
+        // the reason is written before the uninstall begins, the verdict after it
+        assertThat(sh.indexOf("setprop persist.lumen.core.rollback \"$1 $2 $3\"")).isLessThan(sh.indexOf("pm uninstall-system-updates \"$1\""));
+        assertThat(sh.indexOf("pm uninstall-system-updates \"$1\"")).isLessThan(sh.indexOf("setprop sys.lumen.core.watch \"rolled-back"));
         // the image lets the Store stage (Android refuses a staged session of an installer not listed)
         assertThat(read("platform/image/etc/sysconfig-nogms.xml")).contains("<whitelisted-staged-installer package=\"org.lumen.store\" />");
         assertThat(read("apps/store/AndroidManifest.xml")).contains("android.permission.INSTALL_PACKAGES");

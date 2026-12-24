@@ -90,12 +90,21 @@ public final class CoreHealth {
     }
 
     /**
-     * Whether start number {@code start} of this boot must do nothing but wait for the watchdog. It has come up more
-     * often than a good Core does, so it would only fail again, and somebody has to be alive when the watchdog has
-     * taken the update away.
+     * Whether start number {@code start} must do nothing but wait for the watchdog. It has come up more often than a good
+     * Core does, so it would only fail again, and somebody has to be alive when the watchdog has taken the update away.
+     * Only where a watchdog is at it, or will be once the unit is up ({@code booted}): an image without one would never
+     * give a verdict.
      */
-    public static boolean quiet(int start, String watch, String line) {
-        return start > STARTS && !judged(watch, line);
+    public static boolean quiet(int start, String watch, String line, boolean booted) {
+        return start > STARTS && (("watching " + line).equals(watch) || !booted && (watch == null || watch.isEmpty()));
+    }
+
+    /** Where the watchdog writes "PACKAGE VERSION_CODE REASON" before it takes a Core away. */
+    public static final String PROP_ROLLBACK = "persist.lumen.core.rollback";
+
+    /** The watchdog is just taking this Core away. The verdict comes when Android is through with it. */
+    public static boolean condemned(String rollback, String line) {
+        return names(rollback, "", line);
     }
 
     private static boolean names(String value, String before, String line) {

@@ -442,11 +442,16 @@ public class OverlayLevel9Test {
         for (String none : new String[] {null, "", "org.lumen.projector 123 3", "org.lumen.projector 12 x", "org.lumen.projector 12 -4"}) {
             assertThat(CoreHealth.starts(none, line)).isEqualTo(0);
         }
-        assertThat(CoreHealth.quiet(4, "watching " + line, line)).isFalse();
-        assertThat(CoreHealth.quiet(5, "watching " + line, line)).isTrue();
-        assertThat(CoreHealth.quiet(5, "", line)).isTrue();              // it crashes before the watchdog has begun
-        assertThat(CoreHealth.quiet(5, "good " + line, line)).isFalse();   // much later in a good boot
-        assertThat(CoreHealth.quiet(9, "failed " + line + " crash-loop", line)).isFalse();
+        assertThat(CoreHealth.quiet(4, "watching " + line, line, true)).isFalse();
+        assertThat(CoreHealth.quiet(5, "watching " + line, line, true)).isTrue();
+        assertThat(CoreHealth.quiet(5, "", line, false)).isTrue();         // it crashes before the watchdog has begun
+        assertThat(CoreHealth.quiet(50, "", line, true)).isFalse();        // an image without a watchdog
+        assertThat(CoreHealth.quiet(50, "image", line, true)).isFalse();
+        assertThat(CoreHealth.quiet(5, "watching " + line + "3", line, true)).isFalse();
+        assertThat(CoreHealth.quiet(5, "good " + line, line, true)).isFalse();   // much later in a good boot
+        assertThat(CoreHealth.quiet(9, "failed " + line + " crash-loop", line, true)).isFalse();
+        assertThat(CoreHealth.condemned(line + " crash-loop", line)).isTrue();
+        for (String no : new String[] {null, "", line, line + "3 crash-loop", "org.lumen.x50.projector 12 no-health"}) assertThat(CoreHealth.condemned(no, line)).isFalse();
     }
 
     /** Android's own services restart in a long uptime, and the watchdog runs again and counts from nothing. */
@@ -457,7 +462,7 @@ public class OverlayLevel9Test {
             // one start that the watchdog sees, one crash in its window, the verdict (Core sets its count to 0), one start after it
             for (String said : new String[] {watching, watching, good}) {
                 int start = CoreHealth.start(count, said, line);
-                assertThat(CoreHealth.quiet(start, said, line)).isFalse();
+                assertThat(CoreHealth.quiet(start, said, line, true)).isFalse();
                 count = line + " " + start;
                 if (said.equals(good)) count = line + " 0";
             }
@@ -496,7 +501,7 @@ public class OverlayLevel9Test {
                     if (pid == 0 && t >= dead + 300) {                 // Android starts it again
                         pid = ++start;
                         born = t;
-                        quiet = CoreHealth.quiet(start, t < boot ? "" : "watching " + line, line);
+                        quiet = CoreHealth.quiet(start, t < boot ? "" : "watching " + line, line, t >= boot);
                     }
                     if (pid != 0 && t - born >= (quiet ? 10_000 : crash)) {
                         pid = 0;
@@ -508,8 +513,8 @@ public class OverlayLevel9Test {
                     }
                 }
                 assertThat(takenAt).isAtLeast(0);
-                // the uninstall takes up to three seconds; the process that is there must outlive it
-                met = pid != 0 && quiet && born + 10_000 > takenAt + 3_000;
+                // the reason stands there before the uninstall begins, and a quiet process does not end while it does
+                met = pid != 0 && quiet;
                 assertThat(met).isTrue();
             }
         }

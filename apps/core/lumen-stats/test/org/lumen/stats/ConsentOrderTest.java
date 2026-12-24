@@ -491,6 +491,23 @@ public final class ConsentOrderTest {
             eq("left, " + how + ": no automatic report", false, wiped.preferences.get("lumen_report/auto"));
             if (how.equals("chosen")) eq("left: the no stays", false, StatisticsConsent.chosen(wiped));
         }
+        // the word for the old Core: there while the refusal holds, never over an address for tests, gone in a newer image
+        String word = "persist.lumen.report.url";
+        image(null, CORE);
+        OlderImage.remind(true);
+        eq("the old Core gets no address", false, String.valueOf(SystemProperties.VALUES.get(word)).startsWith("https://"));
+        eq("this Core reads nothing in it", "", OlderImage.reports(SystemProperties.VALUES.get(word)));
+        OlderImage.remind(false);
+        eq("a yes takes it away", "", SystemProperties.VALUES.get(word));
+        SystemProperties.VALUES.put(word, "https://test.example/report");
+        OlderImage.remind(true);
+        OlderImage.remind(false);
+        eq("an address for tests stays", "https://test.example/report", OlderImage.reports(SystemProperties.VALUES.get(word)));
+        SystemProperties.VALUES.put(word, "");
+        OlderImage.remind(true);
+        list(CORE);
+        OlderImage.remind(true);
+        eq("a newer image has its own choice", "", SystemProperties.VALUES.get(word));
         image(null, CORE);
         Context c = app(CORE);
         eq("left: nothing refused", false, StatisticsConsent.refused(c));
