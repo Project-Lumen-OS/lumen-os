@@ -56,7 +56,8 @@ import org.w3c.dom.NodeList;
 
 /**
  * The cards of a video format start as they are drawn (VideoCards, with Inter and the app's own texts): in every
- * language, on the 1080p and on the 4K interface, no letter leaves its card.
+ * language, on the 1080p and on the 4K interface, no letter leaves its card, every mark goes by itself after its three
+ * seconds, and HDR10+ gets its own screen tip when it follows HDR10.
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -162,6 +163,12 @@ public final class VideoCardsTest {
         return out;
     }
 
+    private static List<String> marks() {
+        List<String> out = new ArrayList<>();
+        for (TextView t : shown(window(MARKS))) out.add(t.getText().toString());
+        return out;
+    }
+
     /** The letters of {@code card} stay on its fill, are not cut, and the card is on the screen. */
     private static void fits(String what, View card, Rect ink) {
         int w = card.getWidth(), h = card.getHeight();
@@ -239,5 +246,67 @@ public final class VideoCardsTest {
                 fits("screen tip (" + language + ", " + screen + ")", card, new Rect());
             }
         }
+    }
+
+    @Test
+    public void everyMarkGoesByItself() throws Exception {
+        for (Badge b : Badge.values()) {
+            app = start(SCREENS[0], "");
+            VideoCards.badge(app, b);
+            idle(VideoFormatRules.BADGE_MS - 100);
+            assertThat(marks()).hasSize(1);
+            idle(200);
+            assertWithMessage(b + " after its time").that(window(MARKS)).isNull();
+        }
+    }
+
+    /** The sound of a film is recognised after its picture: each mark has its own three seconds. */
+    @Test
+    public void aSecondMarkDoesNotHoldTheFirst() throws Exception {
+        app = start(SCREENS[0], "");
+        VideoCards.badge(app, Badge.DOLBY_VISION);
+        idle(2_000);
+        VideoCards.badge(app, Badge.DOLBY_ATMOS);
+        idle(500);
+        assertThat(marks()).containsExactly("Dolby Vision", "Dolby Atmos").inOrder();
+        idle(1_000);
+        assertThat(marks()).containsExactly("Dolby Atmos");
+        idle(2_000);
+        assertThat(window(MARKS)).isNull();
+    }
+
+    /** What the vendor sends for a film whose HDR10+ data comes a moment after its HDR10 picture. */
+    @Test
+    public void hdr10PlusAfterHdr10HasItsOwnTip() throws Exception {
+        app = start(SCREENS[0], "");
+        int[] hdrType = {1};
+        VideoFormat.install(app, VideoFormatRules.Model.parse("<feature key=\"display_picture_mode_version\" value=\"3\"/>"
+                + "<feature key=\"support_dolby_vision\" value=\"true\"/><feature key=\"capacity_hdr_screen\" value=\"63\"/>"),
+                Runnable::run, new VideoFormat.Hal() {
+                    @Override public int hdrType() { return hdrType[0]; }
+                    @Override public int dolbyDefaultMode() { return 0; }
+                    @Override public void setDolbyDefaultMode(int mode) { throw new AssertionError("no Dolby Vision here"); }
+                    @Override public int audioOutput() { return 0; }
+                    @Override public int soundProcessType() { return 0; }
+                });
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:1");
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24");
+        idle(1_000);
+        View first = window(TIP);
+        assertThat(shown(first)).hasSize(3);
+        hdrType[0] = 5;
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:5");
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24");
+        idle(100);
+        assertThat(window(TIP)).isNotNull();
+        assertThat(window(TIP)).isNotSameInstanceAs(first);
+        idle(VideoFormatRules.TIP_MS - 200);
+        assertThat(window(TIP)).isNotNull();                                         // its whole time, not the rest of HDR10's
+        idle(200);
+        assertThat(window(TIP)).isNull();
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:0");
+        VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:5");
+        idle(100);
+        assertThat(window(TIP)).isNull();                                            // once for good, as stock
     }
 }
