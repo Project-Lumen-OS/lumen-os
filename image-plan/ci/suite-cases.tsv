@@ -1,0 +1,859 @@
+suite	case
+apkdeltaTest	exact
+apkdeltaTest	foreign-sha
+apkdeltaTest	foreign-size
+apkdeltaTest	swapped-apps
+apkdeltaTest	duplicate
+apkdeltaTest	other-layout
+apkdeltaTest	unaudited-delta
+apkdeltaTest	missing-change
+apkdeltaTest	contract
+apkdeltaTest	other-files
+apkdeltaTest	changed-stage
+apkdeltaTest	shifting-lists
+appLabelsTest	BIND hb
+appLabelsTest	BIND play6
+appLabelsTest	BIND rs30
+appLabelsTest	BIND x50
+appLabelsTest	BIND z9x
+appLabelsTest	BIND total
+appLabelsTest	edited table
+appLabelsTest	linked table
+appLabelsTest	absent table
+appLabelsTest	pair missing
+appLabelsTest	pair without a word of the recipe missing
+appLabelsTest	no rows
+appLabelsTest	unknown stock
+appLabelsTest	unknown model
+appLabelsTest	held pair
+appLabelsTest	same declaration twice
+appLabelsTest	contradictory labels
+appLabelsTest	label and no label
+appLabelsTest	other row for a pair without a word of the recipe
+appLabelsTest	extra column
+appLabelsTest	missing column
+appLabelsTest	empty label
+appLabelsTest	open label
+appLabelsTest	bare type
+appLabelsTest	categories
+appLabelsTest	process role
+appLabelsTest	trailing space
+appLabelsTest	pattern
+appLabelsTest	carriage return
+appLabelsTest	blank line
+appLabelsTest	other header
+appLabelsTest	truncated table
+appLabelsTest	row without owner and label
+appLabelsTest	row with a closed label
+appLabelsTest	row with another uid
+appLabelsTest	row without gid
+appLabelsTest	row with another mode
+appLabelsTest	row with owner among rows without
+appLabelsTest	row with a closed owner among rows without
+appLabelsTest	label withdrawn from g0082 v6.15.58
+appLabelsTest	pair without a declaration
+appLabelsTest	registry
+appLabelsTest	same-type
+appLabelsTest	other-type
+appLabelsTest	foreign-pair
+appLabelsTest	undeclared
+appLabelsTest	owner-and-mode
+appLabelsTest	receipt
+appLabelsTest	scope
+appPackageTest	table
+appPackageTest	sources
+appPackageTest	emptied
+appPackageTest	shared code
+appPackageTest	archive
+appPackageTest	entries
+appPackageTest	libraries
+appPackageTest	index
+appPackageTest	manifest
+appRootTest	paths
+appRootTest	chain
+appRootTest	metadata
+appRootTest	unknown
+appRootTest	wrong
+appRootTest	twice
+appRootTest	other-files
+appRootTest	decoy
+appRootTest	linked-product
+appRootTest	all-pairs
+appSourceTest	base and list
+appSourceTest	words
+appSourceTest	include
+appSourceTest	skip
+appSourceTest	drop
+appSourceTest	module
+appSourceTest	feature
+appSourceTest	patch
+appSourceTest	top
+appSourceTest	places
+appSourceTest	model
+appSourceTest	generator
+appSourceTest	packages
+appSourceTest	menu of all models
+appSourceTest	merged menu
+appSourceTest	refused menu
+appSourceTest	name and version
+appSourceTest	same bytes anywhere
+baseRecordsTest	sound
+baseRecordsTest	own
+baseRecordsTest	bases
+baseRecordsTest	missing
+baseRecordsTest	log
+baseRecordsTest	identity
+baseRecordsTest	image
+baseRecordsTest	sources
+baseRecordsTest	lists
+baseRecordsTest	stage
+baseRecordsTest	packing
+baseRecordsTest	packer
+baseRecordsTest	label
+baseRecordsTest	capability
+baseRecordsTest	destination
+bindTest	exact-multi-buffer
+bindTest	changed-tail-same-path-size-time
+bindTest	foreign-bytes-same-path
+bindTest	missing-file
+bindTest	missing-input
+bindTest	name-is-not-proof
+bindTest	no-source-id
+bindTest	source-id-is-literal
+bindTest	declaration-only
+bindTest	foreign-stock-binding-same-bytes
+bindTest	foreign-model-binding-same-stock-and-bytes
+bindTest	stock-literal-required
+bindTest	model-literal-required
+bindTest	matching-prefix
+bindTest	git-sha
+bindTest	nonhex-64
+bindTest	digest-with-space
+bindTest	ambiguous-origin
+bindTest	directory-is-not-an-image
+bindTest	last-component-symlink
+bindTest	parent-symlink
+bindTest	hold-is-not-eligible-even-with-bytes
+bindTest	live-only-checks-bytes-not-authorization
+bindTest	proof-alone
+bindTest	input-exact
+bindTest	swapped-images
+bindTest	swapped-records
+bindTest	consistent-relabel-is-accepted
+bindTest	one-revision-two-images
+bindTest	one-image-two-sources
+bindTest	missing-evidence
+bindTest	duplicate-records
+bindTest	paths-of-equal-inputs
+bindTest	exact-revision-only
+bindTest	inventory-of-the-image
+bindTest	restored-stage
+bindTest	permission
+bindTest	held-model
+bindTest	frozen-records
+bindTest	tree-exact
+bindTest	changed-file
+bindTest	foreign-delta
+bindTest	foreign-set
+bindTest	every-field
+bindTest	review-row
+bindTest	complete-changes
+bindTest	base-source
+bindTest	replaced-base
+bindTest	frozen-lists
+bindTest	two-roots
+bindTest	all-pairs
+bindTest	foreign-files
+bindTest	unknown-root
+bindTest	foreign-proof
+bindTest	receipt-exact
+bindTest	same-pair-other-sha
+bindTest	same-pair-other-inventory
+bindTest	other-pair-or-source
+bindTest	no-confirmation
+bindTest	wrong-bytes
+bindTest	changed-in-between
+bindTest	refused-after-the-first-read
+bindTest	comparison-by-itself
+bindTest	comparison-is-not-packaging
+bindTest	packaging
+bindTest	both-recorded
+bindTest	unusable-packaging-record
+bindTest	original-checks
+ciContracts	pool
+ciContracts	outcomes
+ciContracts	changes
+ciContracts	retention
+ciContracts	stable-reach
+ciContracts	line-coverage
+ciContracts	live-channels
+ciContracts	stable-readiness
+ciContracts	stable-transition
+ciContracts	beta-candidates
+ciContracts	form
+ciContracts	sources
+ciContracts	private-words
+ciLiveTests	split-write
+ciLiveTests	excluded-states
+ciLiveTests	notification-order
+ciLiveTests	shared-and-live-only
+ciLiveTests	shared-lock
+ciLiveTests	two-writers
+ciLiveTests	damaged-and-delayed
+ciRecovery	release-pick
+ciRecovery	readback
+ciRecovery	live-catalog
+ciRecovery	stale-client
+ciRecovery	scratch
+ciRecovery	resume
+ciRecovery	lost-worker
+ciRecovery	expired-lease
+ciRecovery	clock-and-format
+ciRecovery	first-use
+ciRecovery	first-run
+ciRecovery	fencing
+contractChecks	plan
+deviceJoinTest	sound
+deviceJoinTest	hand-over
+deviceJoinTest	image
+deviceJoinTest	replaced
+deviceJoinTest	header
+deviceJoinTest	declaration
+deviceJoinTest	pair
+deviceJoinTest	mode
+deviceJoinTest	missing
+deviceJoinTest	unreadable
+deviceJoinTest	large
+deviceJoinTest	limits
+deviceJoinTest	changed
+deviceJoinTest	names
+deviceOriginTest	sound
+deviceOriginTest	copied
+deviceOriginTest	other-build
+deviceOriginTest	sources
+deviceOriginTest	other-version
+deviceOriginTest	mixed
+deviceOriginTest	tree
+deviceOriginTest	producers
+deviceOriginTest	mode
+deviceOriginTest	missing
+deviceproofTest	ready
+deviceproofTest	nothing
+deviceproofTest	kinds
+deviceproofTest	file
+deviceproofTest	target
+deviceproofTest	mode
+deviceproofTest	listing
+deviceproofTest	build
+deviceproofTest	image
+deviceproofTest	packages
+deviceproofTest	packing
+deviceproofTest	other-pair
+deviceproofTest	all-reasons
+dirBindTest	scope
+dirBindTest	norm
+dirBindTest	policy-inherited
+dirBindTest	recipe
+dirBindTest	exceptions
+dirBindTest	policy-evidence
+dirBindTest	paths
+dirBindTest	writer
+dirBindTest	report
+dirBindTest	inherited
+dirBindTest	different
+dirBindTest	unconfirmed
+dirBindTest	exception
+dirBindTest	type
+dirBindTest	inventory
+dirBindTest	receipt
+dirBindTest	evidence
+dirBindTest	root
+dirBindTest	shared
+dirBindTest	pairs
+ext4ReadTest	golden
+ext4ReadTest	long
+ext4ReadTest	superblock
+ext4ReadTest	features
+ext4ReadTest	checksums
+ext4ReadTest	groups
+ext4ReadTest	several groups
+ext4ReadTest	extents
+ext4ReadTest	journal
+ext4ReadTest	inodes
+ext4ReadTest	directories
+ext4ReadTest	hash tree
+ext4ReadTest	links
+ext4ReadTest	attributes
+ext4ReadTest	one bit
+ext4ReadTest	limits
+ext4ReadTest	digest
+ext4ReadTest	meanwhile
+ext4ReadTest	destination
+ext4ReadTest	written tree
+ext4ReadTest	origin
+gatesTest	control
+gatesTest	wire-type
+gatesTest	wire-tree
+gatesTest	wire-target
+gatesTest	wire-owner
+gatesTest	wire-stale
+gatesTest	wire-pair
+gatesTest	receipt-type
+gatesTest	receipt-archive-type
+gatesTest	receipt-target
+gatesTest	receipt-owner
+gatesTest	receipt-stale
+gatesTest	receipt-pair
+gatesTest	value
+gatesTest	writer
+gatesTest	capability-review
+gatesTest	chain
+gatesTest	system-below
+gatesTest	census
+gatesTest	difference
+gatesTest	archive
+gatesTest	documents
+gatesTest	wire
+gatesTest	own-plan
+gatesTest	foreign-delivery
+gatesTest	common-image
+gatesTest	base
+gatesTest	partition
+gatesTest	plan-file
+gatesTest	record-pair
+gatesTest	pair-review
+gatesTest	tasks
+gatesTest	handover
+gatesTest	requested-root
+imageRunTest	form
+imageRunTest	form-refusals
+imageRunTest	answers
+imageRunTest	live-starts
+imageRunTest	channels
+imageRunTest	numbers
+imageRunTest	queue
+imageRunTest	catalog
+imageRunTest	room
+imageRunTest	handover
+imageRunTest	real-answers
+imageRunTest	gates
+imageRunTest	approvals
+imageRunTest	scripts
+imageRunTest	token
+imageRunTest	store
+imageRunTest	hosts
+imageRunTest	workflow-file
+imageRunTest	graph-check
+imageRunTest	graph-checkout
+imageRunTest	graph-repeat
+imageRunTest	graph-button
+imageRunTest	graph-refused
+imageRunTest	graph-release
+imageRunTest	graph-overlap
+imageRunTest	graph-raised
+imageRunTest	graph-spoiled
+layerEditsArmTest	menu-keys
+layerEditsArmTest	prop-lines
+layerEditsArmTest	modules
+layerEditsArmTest	keep
+layerEditsArmTest	compiled
+layerEditsArmTest	start
+layerEditsArmTest	about
+layerEditsArmTest	animation
+layerEditsArmTest	public
+layerEditsArmTest	image
+layerEditsArmTest	image-files
+layerEditsArmTest	add-on
+layerEditsArmTest	roles
+layerEditsArmTest	image-release
+layerEditsArmTest	image-closed
+layerEditsHbTest	block
+layerEditsHbTest	update
+layerEditsHbTest	certificates
+layerEditsHbTest	scripts
+layerEditsHbTest	contexts
+layerEditsHbTest	image
+layerEditsHbTest	image-text
+layerEditsHbTest	add-on
+layerEditsHbTest	bluetooth
+layerEditsHbTest	module
+layerEditsHbTest	input
+layerEditsHbTest	roles
+layerEditsTest	props
+layerEditsTest	props-refused
+layerEditsTest	version
+layerEditsTest	build-id
+layerEditsTest	first-start
+layerEditsTest	power-keys
+layerEditsTest	power-keys-refused
+layerEditsTest	finished-layouts
+layerEditsTest	boot-logger
+layerEditsTest	empty-zip
+layerEditsTest	debloat
+layerEditsTest	privileged
+layerEditsTest	allow-list
+layerEditsTest	partitions
+layerEditsTest	props-without-model
+layerEditsTest	model-props
+layerEditsTest	damaged-package
+layerPayloadTest	read
+layerPayloadTest	rows
+layerPayloadTest	refused
+imageTasksTest	again
+imageTasksTest	refused
+imageTasksTest	excluded
+imageTasksTest	packages
+imageTasksTest	words
+layerPlanTest	plan
+layerPlanTest	models
+layerPlanTest	review
+layerPlanTest	new-row
+layerPlanTest	lost-row
+layerPlanTest	questions
+layerPlanTest	left
+layerPlanTest	inputs
+layerPlanTest	change
+layerPlanTest	conditions
+layerPlanTest	editors
+layerPlanTest	refused
+layerPlanTest	contract
+layerPlanTest	contract-faults
+layerPlay6Test	resume
+layerPlay6Test	marks
+layerPlay6Test	clear
+layerPlay6Test	boot
+layerPlay6Test	compiled
+layerPlay6Test	block
+linkMetaTest	links by their own path
+linkMetaTest	one rule for each path
+linkMetaTest	files and directories unchanged, with a real audit
+linkMetaTest	order of the inputs does not matter
+linkMetaTest	nothing is inherited from the target
+linkMetaTest	same evidence as PackReadCompare
+linkMetaTest	old-call
+linkMetaTest	old-call bin/alias
+linkMetaTest	old-call lib/libc++.so
+linkMetaTest	old-call lib/tools
+linkMetaTest	audit of another layout
+linkMetaTest	audit of another base
+linkMetaTest	audit of another partition
+linkMetaTest	declarations of another partition
+linkMetaTest	links without an audit of them
+linkMetaTest	one link not audited
+linkMetaTest	audited link left out
+linkMetaTest	audited under another name
+linkMetaTest	node below a link
+linkMetaTest	audited file called a link
+linkMetaTest	audited directory called a link
+linkMetaTest	audited link called a file
+linkMetaTest	audited link called a directory
+linkMetaTest	unknown kind
+linkMetaTest	root is a link
+linkMetaTest	link and file at one path
+linkMetaTest	path /bin/alias
+linkMetaTest	path bin/alias/
+linkMetaTest	path bin//alias
+linkMetaTest	path bin/./alias
+linkMetaTest	path lib/../bin/alias
+linkMetaTest	path bin/a b
+linkMetaTest	path bin/a#b
+linkMetaTest	path bin/a\b
+linkMetaTest	path bin/б
+linkMetaTest	link not declared
+linkMetaTest	declared by the text of the target
+linkMetaTest	declared twice
+linkMetaTest	declared again as the target
+linkMetaTest	attributes of the target
+linkMetaTest	another mode
+linkMetaTest	another uid
+linkMetaTest	another gid
+linkMetaTest	another label
+linkMetaTest	another mode of a file
+linkMetaTest	capabilities not proven
+linkMetaTest	capabilities not zero
+linkMetaTest	a node below a link
+linkMetaTest	an empty target
+linkMetaTest	a line break in a target
+linkMetaTest	no uid
+linkMetaTest	no uid, audited value ignored
+linkMetaTest	no gid
+linkMetaTest	no gid, audited value ignored
+linkMetaTest	no label
+linkMetaTest	no label, audited value ignored
+linkMetaTest	label template
+linkMetaTest	label template, audited value ignored
+linkMetaTest	short mode
+linkMetaTest	short mode, audited value ignored
+linkMetaTest	unknown type
+linkMetaTest	unknown type, audited value ignored
+linkReadTest	exact
+linkReadTest	unnormalised
+linkReadTest	pieces
+linkReadTest	isolated
+linkReadTest	node-types
+linkReadTest	empty
+linkReadTest	damaged-size
+linkReadTest	ambiguous-nul
+linkReadTest	ambiguous-text
+linkReadTest	match
+linkReadTest	match-target
+linkReadTest	match-kind
+linkReadTest	match-missing-extra
+linkReadTest	match-incomplete
+linkReadTest	read
+linkReadTest	handover
+linkReadTest	changed-target
+linkReadTest	types
+linkReadTest	damaged
+linkReadTest	ambiguous
+matrixCheck	*
+matrixTest	sound
+matrixTest	models
+matrixTest	one-name
+matrixTest	rows
+matrixTest	places
+matrixTest	conditions
+matrixTest	facts
+matrixTest	needs
+matrixTest	reviewed
+matrixTest	pairs
+matrixTest	trees
+matrixTest	questions
+matrixTest	draft
+matrixTest	registry
+matrixTest	damaged
+matrixTest	packages
+matrixTest	codes
+matrixTest	module
+orderKeyTest	match
+orderKeyTest	models
+orderKeyTest	versions
+orderKeyTest	fields
+orderKeyTest	modes
+orderKeyTest	empty
+orderKeyTest	form
+orderKeyTest	sequence
+orderKeyTest	one-way
+packInputsTest	sound
+packInputsTest	order
+packInputsTest	release
+packInputsTest	packages
+packInputsTest	files
+packInputsTest	form
+packInputsTest	values
+packInputsTest	documents
+packInputsTest	reviews
+packInputsTest	image
+packInputsTest	census
+packInputsTest	build-list
+packInputsTest	blanked
+packInputsTest	restored
+packInputsTest	restored-table
+packInputsTest	build-list-form
+packInputsTest	tree
+packInputsTest	beside
+packInputsTest	replaced
+packInputsTest	system-root
+packInputsTest	undeclared
+packInputsTest	capability
+packInputsTest	all-at-once
+packInputsTest	again
+packInputsTest	handover
+packInputsTest	image-again
+packInputsTest	layer
+packInputsTest	layer-refused
+packInputsTest	layer-again
+packInputsTest	layer-image
+packInputsTest	layer-install
+packInputsTest	destination
+packInputsTest	draft
+packRouteTest	every-recipe
+packRouteTest	producers
+packRouteTest	comparison
+packRouteTest	root
+packRouteTest	directories
+packRouteTest	stage
+packreadTest	exact
+packreadTest	registry-pairs
+packreadTest	content-same-length
+packreadTest	content-length
+packreadTest	missing-and-extra
+packreadTest	link-target
+packreadTest	type
+packreadTest	mode
+packreadTest	owner
+packreadTest	selinux
+packreadTest	capabilities
+packreadTest	all-differences
+packreadTest	unread-attributes
+packreadTest	unusable-attributes
+packreadTest	unread-content
+packreadTest	incomplete-listing
+packreadTest	wrong-image
+packreadTest	incomplete-reference
+packreadTest	gap-outranks-difference
+packreadTest	equal-counts
+packreadTest	changed-lists
+packreadTest	counts-only
+packreadTest	fields
+packreadTest	evidence
+packreadTest	recorded
+packreadTest	file
+paxErofsTest	packed
+paxErofsTest	changed-archive
+paxErofsTest	foreign-receipt
+paxErofsTest	profile
+paxErofsTest	lz4hc
+paxErofsTest	lz4hc-limits
+paxErofsTest	lz4hc-links
+paxErofsTest	lz4hc-padding
+paxErofsTest	lz4hc-index-end
+paxErofsTest	lz4hc-foreign
+paxErofsTest	tool-pin
+paxErofsTest	any-version
+paxErofsTest	version
+paxErofsTest	unequal-runs
+paxErofsTest	reader
+paxErofsTest	lz4hc-table
+paxErofsTest	failing-tool
+paxErofsTest	surroundings
+paxErofsTest	appeared
+paxErofsTest	timeout
+paxErofsTest	occupied
+paxErofsTest	stale
+paxExportTest	delivery
+paxExportTest	repeat
+paxExportTest	composition
+paxExportTest	context
+paxExportTest	occupied
+paxExportTest	interrupted
+paxExportTest	volume
+paxExportTest	full
+paxExt4Test	sound
+paxExt4Test	small
+paxExt4Test	groups
+paxExt4Test	last-group
+paxExt4Test	reserve
+paxExt4Test	size
+paxExt4Test	names
+paxExt4Test	attributes
+paxExt4Test	table
+paxExt4Test	archive
+paxExt4Test	documents
+paxExt4Test	programs
+paxExt4Test	task
+paxExt4Test	chain
+paxExt4Test	compiler
+paxExt4Test	answers
+paxProfileTest	kept
+paxProfileTest	no-control
+paxProfileTest	runs
+paxProfileTest	incomplete
+paxProfileTest	lost
+paxProfileTest	unread
+paxProfileTest	losing-profile
+paxProfileTest	declaration
+paxProfileTest	control
+paxProfileTest	nodes
+paxProfileTest	extra
+paxProfileTest	lz4hc
+paxProfileTest	image-facts
+paxProfileTest	image-selection
+paxProfileTest	image-answers
+paxProfileTest	capability
+paxProfileTest	input
+paxProfileTest	telling
+paxProfileTest	match
+paxProfileTest	uuid
+paxProfileTest	epoch
+paxProfileTest	not-read
+paxProfileTest	limits
+paxProfileTest	message
+paxReaderFileTest	equal
+paxReaderFileTest	damage
+paxReaderFileTest	longTargets
+paxReaderFileTest	overOneMebibyte
+paxReaderFileTest	longOffsets
+paxReaderFileTest	inodes
+paxReaderFileTest	directories
+paxReaderFileTest	changed
+paxReaderPackedTest	golden
+paxReaderPackedTest	profiles
+paxReaderPackedTest	named
+paxReaderPackedTest	damage
+paxReaderPackedTest	tails
+paxReaderPackedTest	limits
+paxReaderPackedTest	values
+paxReaderPackedTest	capability
+paxReaderPackedTest	times
+paxReaderPackedTest	window
+paxReaderPackedTest	lz4
+paxReaderPackedTest	sweep
+paxStreamTest	importSystem
+paxStreamTest	importVendor
+paxStreamTest	colonNames
+paxStreamTest	links
+paxStreamTest	capabilities
+paxStreamTest	determinism
+paxStreamTest	metadataChanges
+paxStreamTest	disagreement
+paxStreamTest	readback
+paxStreamTest	checksumRollback
+paxStreamTest	publishRollback
+paxStreamTest	documents
+paxStreamTest	everyByte
+planRegistry	apps.tsv
+planRegistry	hardware.tsv
+planRegistry	installer-review.tsv
+planRegistry	live-rules.tsv
+planRegistry	trace.tsv
+prepackTreeTest	exact
+prepackTreeTest	missing-base
+prepackTreeTest	missing-delta
+prepackTreeTest	missing-policy
+prepackTreeTest	missing-policy-row
+prepackTreeTest	extra-policy-row
+prepackTreeTest	unresolved-policy
+prepackTreeTest	unresolved-reference
+prepackTreeTest	mode
+prepackTreeTest	uid
+prepackTreeTest	gid
+prepackTreeTest	context
+prepackTreeTest	foreign-policy
+prepackTreeTest	unannounced-content
+prepackTreeTest	unannounced-length
+prepackTreeTest	extra
+prepackTreeTest	missing
+prepackTreeTest	link-text
+prepackTreeTest	linked-directory
+prepackTreeTest	linked-root
+prepackTreeTest	hardlink
+prepackTreeTest	duplicate-delta
+prepackTreeTest	stale-delta
+prepackTreeTest	orphan
+producerBindTest	bindings
+producerBindTest	variant
+producerBindTest	recipe
+producerBindTest	content
+producerBindTest	signed
+producerBindTest	order
+producerBindTest	pairs
+producerBindTest	layout
+producerBindTest	shifting
+producerBindTest	table
+producerBindTest	staged
+projectionBindTest	exact
+projectionBindTest	foreign-variant
+projectionBindTest	wrong-record
+projectionBindTest	changed-producer
+projectionBindTest	repeated
+projectionBindTest	pair
+projectionBindTest	incomplete
+publishedTest	losses
+publishedTest	paths
+publishedTest	packages
+publishedTest	properties
+publishedTest	rules
+publishedTest	table
+publishedTest	list
+publishedTest	archives
+publishedTest	images
+publishedTest	delivery
+selfBuildTest	accepted
+selfBuildTest	kind
+selfBuildTest	stamp
+selfBuildTest	missing
+selfBuildTest	release
+rootArchiveTest	packroute
+rootArchiveTest	directory
+rootArchiveTest	directory-lower
+rootArchiveTest	level
+rootArchiveTest	partition-name
+stagingModeTest	created
+stagingModeTest	failed
+stagingModeTest	planted
+stagingModeTest	root
+stagingModeTest	projection
+suiteBookTest	book
+suiteBookTest	names
+suiteBookTest	isolated
+suiteBookTest	readers
+suiteBookTest	shapes
+suiteBookTest	check-all
+suiteRunTest	kept
+suiteRunTest	failed
+suiteRunTest	undeclared
+suiteRunTest	demanded
+suiteRunTest	elsewhere
+suiteRunTest	together
+suiteRunTest	places
+suiteRunTest	host
+suiteRunTest	jar
+suiteRunTest	configuration
+suiteRunTest	compiler
+treeNegativeTests	reject/held-model
+treeNegativeTests	reject/unlisted-model
+treeNegativeTests	reject/absent-model
+treeNegativeTests	reject/unknown-stock
+treeNegativeTests	reject/arm32/native-identity
+treeNegativeTests	reject/arm32/foreign-library
+treeNegativeTests	reject/arm32/foreign-native
+treeNegativeTests	reject/arm32/empty-native
+treeNegativeTests	reject/arm32/unknown-native
+treeNegativeTests	reject/arm32/foreign-input
+treeNegativeTests	reject/arm32/no-digest
+treeNegativeTests	reject/arm32/missing-app
+treeNegativeTests	reject/arm32/repeated-app
+treeNegativeTests	reject/arm32/app-order
+treeNegativeTests	reject/arm32/no-apps
+treeNegativeTests	reject/arm32/other-digest
+treeNegativeTests	reject/arm32/short-output
+treeNegativeTests	reject/arm32/long-output
+treeNegativeTests	reject/arm32/occupied-output
+treeNegativeTests	reject/arm32/outside-output
+treeNegativeTests	reject/arm32/linked-root
+treeNegativeTests	reject/arm32/output-behind-link
+treeNegativeTests	reject/arm32/directory-mode
+treeNegativeTests	reject/arm32/linked-directory
+treeNegativeTests	reject/arm32/extra-entry
+treeNegativeTests	reject/arm32/missing-file
+treeNegativeTests	reject/arm32/directory-as-file
+treeNegativeTests	reject/arm32/linked-file
+treeNegativeTests	reject/arm32/hard-linked-file
+treeNegativeTests	reject/arm32/file-mode
+treeNegativeTests	reject/arm32/file-time
+treeNegativeTests	reject/arm32/file-length
+treeNegativeTests	reject/arm32/file-digest
+treeNegativeTests	reject/arm32/restored
+treeNegativeTests	reject/arm64/native-identity
+treeNegativeTests	reject/arm64/foreign-library
+treeNegativeTests	reject/arm64/foreign-native
+treeNegativeTests	reject/arm64/empty-native
+treeNegativeTests	reject/arm64/unknown-native
+treeNegativeTests	reject/arm64/foreign-input
+treeNegativeTests	reject/arm64/no-digest
+treeNegativeTests	reject/arm64/missing-app
+treeNegativeTests	reject/arm64/repeated-app
+treeNegativeTests	reject/arm64/app-order
+treeNegativeTests	reject/arm64/no-apps
+treeNegativeTests	reject/arm64/other-digest
+treeNegativeTests	reject/arm64/short-output
+treeNegativeTests	reject/arm64/long-output
+treeNegativeTests	reject/arm64/occupied-output
+treeNegativeTests	reject/arm64/outside-output
+treeNegativeTests	reject/arm64/linked-root
+treeNegativeTests	reject/arm64/output-behind-link
+treeNegativeTests	reject/arm64/directory-mode
+treeNegativeTests	reject/arm64/linked-directory
+treeNegativeTests	reject/arm64/extra-entry
+treeNegativeTests	reject/arm64/missing-file
+treeNegativeTests	reject/arm64/directory-as-file
+treeNegativeTests	reject/arm64/linked-file
+treeNegativeTests	reject/arm64/hard-linked-file
+treeNegativeTests	reject/arm64/file-mode
+treeNegativeTests	reject/arm64/file-time
+treeNegativeTests	reject/arm64/file-length
+treeNegativeTests	reject/arm64/file-digest
+treeNegativeTests	reject/arm64/restored
+treeNegativeTests	*
+verifyTreeControls	*

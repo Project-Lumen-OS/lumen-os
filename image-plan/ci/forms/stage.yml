@@ -1,0 +1,34 @@
+name: Lumen stage
+# One stage of a release: sign, release, ota or live-catalogue. The button is release in the public repository, which starts this after the approval of its owner.
+# By hand it does the same, for as long as that button has no token: the approval is the number in the address of the run of release, and no other word opens a
+# stage. Nothing is connected yet, each stage ends with that refusal.
+run-name: ${{ inputs.stage }} ${{ inputs.images }}
+"on":
+  workflow_dispatch:
+    inputs:
+      images:
+        description: The word that the report of the images ends with
+        required: true
+        type: string
+      stage:
+        description: The stage that was approved
+        required: true
+        type: choice
+        options: [sign, release, ota, live-catalogue]
+      approval:
+        description: The number in the address of the run of release in the public repository
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    # The one commit whose rules judge a release. The owner looks at it, and `imageForms` writes it here. Forty zeros start nothing.
+    uses: Project-Lumen-OS/lumen-os/.github/workflows/stage.yml@0000000000000000000000000000000000000000
+    with:
+      images: ${{ inputs.images }}
+      stage: ${{ inputs.stage }}
+      approval: ${{ inputs.approval }}
+      publish_runner: lumen-infra-publish
+      signing_runner: lumen-infra-signing

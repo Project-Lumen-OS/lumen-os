@@ -1,0 +1,418 @@
+name: image
+# Builds images from one commit: the plan, the parts that all images share, every image on its own runner, one report. There are three ways to start it.
+# By hand with where = github, here or in a fork: on the runners of GitHub, for a check. Nothing of ours is needed. docs/CI.md says what fits on such a runner.
+# By hand with where = lumen, only in the repository of the project: on its computers. The owner approves it in the environment lumen-build, and then the job
+# lumen starts the form of the private repository that has these computers, waits and shows its report.
+# By a call from a repository with runners of its own: ci/forms/image.yml of image-plan is the form that does it. Never add a runner of your own to a
+# public repository: a pull request could start its code there.
+run-name: ${{ inputs.form && 'images' || format('{0} {1} {2} {3}, delivery {4}, version {5}, from {6}', inputs.where, inputs.kind, inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target, inputs.stock, inputs.delivery, inputs.version, inputs.revision) }}
+"on":
+  workflow_dispatch:
+    inputs:
+      where:
+        description: github builds a check on runners of GitHub, also in a fork. lumen builds on the computers of the project after an approval
+        required: true
+        type: choice
+        options: [github, lumen]
+        default: github
+      target:
+        description: One model, a family, a brand or all supported models. Leave it on choose when you fill in the next field
+        required: true
+        type: choice
+        options: [choose, all, brand-dangbei, brand-jmgo, brand-xgimi, family-hb, family-mira, family-rs20, family-rs30, family-rs30-flagship, family-rs30-v1, family-titan, family-x50-ultra, family-z9x, g0058, g0063, g0067, g0070, g0077, g0078, g0079, g0082, g0086, g0087, g0088, g0089, g0100, g0104, g0109, g0110, g0111, g0114, g0115, g0124, g0125, g0130, g0147, g0153, g0155, g0168, g0169, g0170, g0171, h0061, h0062, h0063, kd11cn]
+        default: choose
+      models:
+        description: Or several of them, such as g0111 g0063 family-titan
+        required: false
+        type: string
+        default: ""
+      stock:
+        description: all, or one exact stock version such as v1.3.38
+        required: true
+        type: string
+        default: all
+      kind:
+        description: A check is built and goes nowhere. A beta or a stable has its version inside and waits for release. Only on lumen
+        required: true
+        type: choice
+        options: [check, beta, stable]
+        default: check
+      delivery:
+        description: Only for a beta or a stable. as_allowed takes every way that is open for the pair
+        required: true
+        type: choice
+        options: [as_allowed, computer, live, ota]
+        default: as_allowed
+      version:
+        description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z
+        required: true
+        type: string
+        default: auto
+      revision:
+        description: Only for lumen, a commit or tag on main. On github the branch above is built
+        required: true
+        type: string
+        default: main
+      repeat:
+        description: The number of an earlier run, as its report names it, to make only the images that it did not finish. Leave the first three choices of images as they are
+        required: false
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      form:
+        description: The fields of the form as one flat JSON object. The job plan reads them and refuses what cannot be done
+        required: true
+        type: string
+      runner:
+        description: The label of the runners that make images
+        required: true
+        type: string
+      common_runner:
+        description: The label of the runner that makes what all images share. It alone may write into the shared cache
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+env:
+  LUMEN_IMAGE_FORM: ${{ inputs.form || toJSON(github.event.inputs) }}
+jobs:
+  ask:
+    # The form for the computers of the project, before anybody is asked for an approval. A form that cannot be done ends here.
+    if: inputs.where == 'lumen'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    outputs:
+      form: ${{ steps.ask.outputs.form }}
+      revision: ${{ steps.commit.outputs.revision }}
+    steps:
+      - name: Only main of the project
+        shell: bash
+        run: |
+          test "$GITHUB_REPOSITORY" = Project-Lumen-OS/lumen-os || { echo "::error::the computers of the project build only for Project-Lumen-OS/lumen-os, choose where = github"; exit 1; }
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::where = lumen starts only from main, the field revision takes another commit of it"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # main goes on while somebody decides. So the commit is named now: the owner approves this one, and this one is built.
+      - name: Name the commit
+        id: commit
+        shell: bash
+        env:
+          REVISION: ${{ fromJSON(env.LUMEN_IMAGE_FORM).revision }}
+        run: |
+          [[ $REVISION =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]] || { echo "::error::revision is main, a tag or a commit"; exit 1; }
+          if [[ $REVISION == main ]]; then REVISION=$GITHUB_SHA; fi
+          commit=$(git rev-parse --verify --quiet "$REVISION^{commit}") || { echo "::error::there is no commit $REVISION"; exit 1; }
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA" || { echo "::error::$REVISION is not on main"; exit 1; }
+          echo "revision=$commit" >> "$GITHUB_OUTPUT"
+      - name: Get a runner of GitHub ready
+        shell: bash
+        run: ./image-plan/ci/hosted.sh small
+      - name: Check the form
+        id: ask
+        shell: bash
+        env:
+          LUMEN_COMMIT: ${{ steps.commit.outputs.revision }}
+        run: |
+          ./image-plan/ci/step.sh :image-plan:imageAsk
+          cat image-plan/build/image-run/outputs.txt >> "$GITHUB_OUTPUT"
+      - name: Show what was asked or the refusal
+        if: always()
+        shell: bash
+        run: |
+          if test -f image-plan/build/image-run/summary.md; then cat image-plan/build/image-run/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+  lumen:
+    # The only job with a secret in this file. It runs one short script, no Gradle and nothing that is downloaded.
+    needs: [ask]
+    name: lumen ${{ needs.ask.outputs.revision }}
+    environment: lumen-build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start it on the computers of the project and show its report
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+        run: ./image-plan/ci/lumen.sh image.yml lumen-build
+
+  plan:
+    if: inputs.form || inputs.where == 'github'
+    runs-on: ${{ inputs.runner && fromJSON(format('["self-hosted","{0}"]', inputs.runner)) || 'ubuntu-26.04' }}
+    timeout-minutes: 20
+    outputs:
+      revision: ${{ steps.revision.outputs.revision }}
+      plan: ${{ steps.plan.outputs.plan }}
+      slots: ${{ steps.plan.outputs.slots }}
+      images: ${{ steps.plan.outputs.images }}
+    steps:
+      - name: Only the main form
+        if: inputs.form
+        shell: bash
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ inputs.form && fromJSON(inputs.form).revision || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+          submodules: false
+          lfs: false
+      # GitHub gives the commits of a fork under the address of this repository too. Nothing of the checkout has run before this step.
+      - name: Only a commit of main
+        if: inputs.form
+        shell: bash
+        run: |
+          git fetch --quiet --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo "::error::this commit is not on main"; exit 1; }
+      - name: Name the commit
+        id: revision
+        shell: bash
+        run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Get a runner of GitHub ready
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: ./image-plan/ci/hosted.sh small
+      - name: Get the plan of the earlier run
+        if: fromJSON(env.LUMEN_IMAGE_FORM).repeat
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ fromJSON(env.LUMEN_IMAGE_FORM).repeat }}
+          github-token: ${{ github.token }}
+          pattern: "{plan,results}"
+          path: ${{ runner.temp }}/handover/former
+      - name: Ask the tables of every model
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:matrixCheck
+      - name: Check the form and write the plan
+        id: plan
+        shell: bash
+        run: |
+          ./image-plan/ci/step.sh :image-plan:imagePlan
+          cat image-plan/build/image-run/outputs.txt >> "$GITHUB_OUTPUT"
+      - name: Show the plan or the refusal
+        if: always()
+        shell: bash
+        run: |
+          if test -f image-plan/build/image-run/summary.md; then cat image-plan/build/image-run/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      # What everybody may read, without the names of computers. The job lumen of a public run takes it from here, and the last one that was written counts.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && inputs.form
+        with:
+          name: public
+          path: image-plan/build/image-run/public.md
+          if-no-files-found: ignore
+          retention-days: 14
+          overwrite: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan
+          path: image-plan/build/image-run/plan
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  common:
+    # Once for all images: what Git cannot hold, the packages, and where it can be asked already the finished tree of every image.
+    needs: [plan]
+    runs-on: ${{ inputs.common_runner && fromJSON(format('["self-hosted","{0}"]', inputs.common_runner)) || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    env:
+      LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ needs.plan.outputs.revision }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+      - name: Get a runner of GitHub ready
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: ./image-plan/ci/hosted.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: plan
+          path: ${{ runner.temp }}/handover/plan
+      - name: Ask for room and say what is shared
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageShared -PimageRoomMinutes=10
+      - name: Make the packages
+        shell: bash
+        env:
+          LUMEN_SHARED_CACHE_PUSH: "yes"
+        run: ./image-plan/ci/step.sh @image-plan/build/image-run/shared.args
+      - name: Record them
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageCommon
+      - name: Keep the downloads for the other jobs
+        shell: bash
+        run: ./image-plan/ci/seed.sh keep
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: common
+          path: image-plan/build/image-run/common
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      # The runners of GitHub share no folder, so what the build has kept goes on as an artifact.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: runner.environment == 'github-hosted'
+        with:
+          name: kept
+          path: ${{ runner.temp }}/kept
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+      - name: Give the room back
+        if: always()
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageSharedBack
+
+  image:
+    # GitHub gives each image to a runner that is online and free. The step for the inputs asks that computer for room.
+    needs: [plan, common]
+    runs-on: ${{ inputs.runner && fromJSON(format('["self-hosted","{0}"]', inputs.runner)) || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.slots) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.images) }}
+    env:
+      LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
+      PAIR: ${{ matrix.pair }}
+      CONTAINER: ${{ matrix.container }}
+    steps:
+      # The values of the plan are data here as everywhere: they reach a command only through the environment, and only in their one form.
+      - name: One pair and one file system
+        shell: bash
+        run: |
+          [[ $PAIR =~ ^[a-z0-9]{3,12}-v?[0-9]+(\.[0-9]+){1,4}$ && $CONTAINER =~ ^(erofs|ext4)$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ needs.plan.outputs.revision }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+      - name: Get a runner of GitHub ready
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: ./image-plan/ci/hosted.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: plan
+          path: ${{ runner.temp }}/handover/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: common
+          path: ${{ runner.temp }}/handover/common
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: runner.environment == 'github-hosted'
+        with:
+          name: kept
+          path: ${{ runner.temp }}/kept
+      - name: Compare the inputs of this runner and ask for room
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimagePair=$PAIR" -PimageRoomMinutes=30
+      - name: Make the image
+        shell: bash
+        run: ./image-plan/ci/step.sh @image-plan/build/image-run/image.args
+      - name: Record the result
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageResult "-PimagePair=$PAIR"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: runner.environment == 'github-hosted'
+        with:
+          name: bytes-${{ matrix.pair }}
+          path: image-plan/build/images/${{ matrix.pair }}/system.img
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+          compression-level: 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: image-${{ matrix.pair }}
+          path: image-plan/build/image-run/image-${{ matrix.pair }}
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Take the trees away and give the room back
+        if: always()
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageRoomBack "-PimagePair=$PAIR"
+
+  report:
+    # Also when an image failed: the answer names every image of the plan, and what is missing can be repeated.
+    needs: [plan, common, image]
+    if: ${{ !cancelled() && needs.common.result == 'success' }}
+    runs-on: ${{ inputs.runner && fromJSON(format('["self-hosted","{0}"]', inputs.runner)) || 'ubuntu-26.04' }}
+    timeout-minutes: 30
+    env:
+      LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ needs.plan.outputs.revision }}
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+      - name: Get a runner of GitHub ready
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: ./image-plan/ci/hosted.sh small
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: plan
+          path: ${{ runner.temp }}/handover/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: common
+          path: ${{ runner.temp }}/handover/common
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/handover/results
+      - name: Compare every result with the plan
+        shell: bash
+        run: ./image-plan/ci/step.sh :image-plan:imageCheck
+      - name: Show the results
+        if: always()
+        shell: bash
+        run: |
+          if test -f image-plan/build/image-run/summary.md; then cat image-plan/build/image-run/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && inputs.form
+        with:
+          name: public
+          path: image-plan/build/image-run/public.md
+          if-no-files-found: ignore
+          retention-days: 14
+          overwrite: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: results
+          path: image-plan/build/image-run/results
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: accepted
+          path: image-plan/build/image-run/accepted
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true

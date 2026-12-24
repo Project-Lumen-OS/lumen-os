@@ -1,0 +1,41 @@
+# What looks like a private word in this repository and is none (ci/src/org/lumen/ci/PrivateWords.kt reads it, part of ciContracts).
+# file from the root of the repository	kind	the text	why it may stand there
+apps/core/lumen-control/src/org/lumen/control/vcontrol/VcontrolServer.java	a private host	this.lan	a made-up name for a test, or the name that the server gives itself
+apps/core/lumen-control/test/org/lumen/control/vcontrol/VcontrolTest.java	a private address	100.64.0.1	a made-up address of the test
+apps/core/lumen-control/test/org/lumen/control/vcontrol/VcontrolTest.java	a private address	169.254.1.1	a made-up address of the test
+apps/core/lumen-control/test/org/lumen/control/vcontrol/VcontrolTest.java	a private host	stock.lan	a made-up name for a test, or the name that the server gives itself
+apps/core/lumen-menu/src/org/lumen/projector/panel/TextFields.java	a secret	PASSWORD = "hotspot_password"	the name of a field and no value
+apps/core/lumen-netapi/src/org/lumen/netapi/HttpServer.java	a private host	this.lan	a made-up name for a test, or the name that the server gives itself
+apps/core/lumen-netapi/test/kotlin/org/lumen/netapi/HttpServerTest.kt	a private host	s.lan	a made-up name for a test, or the name that the server gives itself
+apps/core/lumen-report/src/org/lumen/report/ReportCollector.java	an address of a host	://settings	a scheme of Android, not a host
+apps/core/lumen-report/test/org/lumen/report/ReportTest.java	an address of a host	://user	a made-up address
+apps/core/lumen-system/src/org/lumen/system/Hotspot.java	a secret	PASSWORD = "first_password"	the name of a field and no value
+apps/core/lumen-updater/test/org/lumen/updater/KindTest.java	an address of a host	://x	a made-up address
+apps/core/lumen-updater/test/org/lumen/updater/NewestTest.java	an address of a host	://h	a made-up address
+apps/core/lumen-updater/test/parity/Probe.java	an address of a host	://x	a made-up address
+apps/core/lumen-updater/test/parity/json/org/json/JSONTokener.java	an address of a host	://b	a made-up address
+apps/home/test/java/org/lumen/home/photos/EdgesTest.java	an address of a host	://t	a made-up address
+apps/home/test/net/org/lumen/home/img/ArtDownloadGateTest.java	an address of a host	://x	a made-up address
+apps/home/test/watch/WatchTest.java	an address of a host	://x	a made-up address
+apps/i18n/gen.py	a home directory	/home/r	a made-up path that the test or the text takes as an example
+apps/live-installer/test/GoogleTests.java	an address of a host	://x	a made-up address
+apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://1.2.3.4	a made-up address
+apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://x	a made-up address
+apps/modules/soundinfo/test/SoundInfoTest.java	a home directory	/home/a	a made-up path that the test or the text takes as an example
+apps/modules/soundinfo/test/SoundInfoTest.java	an address of a host	://home	a made-up address
+apps/modules/soundinfo/test/SoundInfoTest.java	an address of a host	://nas	a made-up address
+apps/sdk/testkeys/platform.pk8	a key file	platform.pk8	the public test key of Android, published by AOSP
+devices/g0082/image/v1/lumen_power.rc	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
+devices/g0111/image/verify.tsv	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
+lineage/Dockerfile	a computer that only one person has	the Mac	a note in the recipe of the recorded bases, whose name is a digest of it
+release/ota/check_release_assets.py	a home directory	/home/u	a made-up path that the test or the text takes as an example
+tools/devices/test/installer_catalog_test.py	an address of a host	://u	a made-up address
+tools/devices/test/ota_tools_test.sh	an address of a host	://x	a made-up address
+tools/hosted/lumen-decoder/nginx.conf.example	an address of a host	://unix	the word of nginx for a socket
+tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	a private host	host.lan	a made-up name for a test, or the name that the server gives itself
+tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	an address of a host	://p	a made-up address
+tools/release/test/model_test.py	an address of a host	://x	a made-up address
+vendors/xgimi/image/always_on.rc	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
+vendors/xgimi/lines/rs20/image/verify.tsv	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
+vendors/xgimi/modules/lumen-hdr-mt9681/kernel/kernels/5.15.167-g6af14f615a75.env	a key file	5.15.167-g6af14f615a75.env	the settings of a kernel build, without a secret
+vendors/xgimi/modules/lumen-hdr-mt9681/kernel/kernels/5.15.192-gc245c06d4331.env	a key file	5.15.192-gc245c06d4331.env	the settings of a kernel build, without a secret

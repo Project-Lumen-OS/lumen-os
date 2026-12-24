@@ -1,0 +1,63 @@
+import org.lumen.gradle.suite.WorkerExec
+
+buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
+
+// The jobs of .github/workflows/image.yml and stage.yml as Gradle tasks, the test of them and a rehearsal of both without GitHub.
+// Everything they decide is in ci/src/org/lumen/tracks/imagerun. No key, no release and no catalogue is connected to them.
+// What a computer gives them in its environment is in docs/CI.md.
+val imageClasspath = extra["ciClasspath"] as FileCollection
+val imageOptions = listOf("imagePair", "imageModel", "imageRoomMinutes", "imageTicket", "imageLooked")
+
+fun imageTask(name: String, about: String, main: String, arguments: () -> List<Any>) = tasks.register<WorkerExec>(name) {
+    group = "image workflow"
+    description = about
+    dependsOn("compileLocalCi")
+    classpath = imageClasspath
+    mainClass.set("org.lumen.tracks.imagerun.${main}Kt")
+    maxHeapSize = "256m"
+    outputs.doNotCacheIf("an answer belongs to its run") { true }
+    outputs.upToDateWhen { false }
+    doFirst { args(arguments()) }
+}
+
+for ((name, about) in linkedMapOf(
+    "imageAsk" to "Check a form for the computers of the project before anybody is asked for an approval, and write it as the form of the private repository.",
+    "imagePlan" to "Check the form in LUMEN_IMAGE_FORM and write the plan of one start: what is built, what may be published, what is left out.",
+    "imageShared" to "Ask the host for room and write the calls that make what all images of the plan share.",
+    "imageNothing" to "Stands in a step for which these inputs have nothing to do.",
+    "imageCommon" to "Record the packages of all images of the plan, in a rehearsal its neutral bases and layer inputs too.",
+    "imageSharedBack" to "The last step of the common job: give its room back.",
+    "imageInputs" to "Compare the inputs of this runner for -PimagePair with the common part, ask the host for room and write the call that makes the image.",
+    "imageStandIn" to "Only in a rehearsal with neutral inputs: leave what the task image would leave.",
+    "imageResult" to "Record the image that was made for -PimagePair, for the job that checks all of them, and put it into the store of the images.",
+    "imageRoomBack" to "The last step of an image job: take the trees, archives and images of this checkout away and give the room of -PimagePair back.",
+    "imageCheck" to "Compare every result with the plan by SHA-256. A missing, wrong or surplus one stops the run.",
+    "imageStage" to "One stage of a release, LUMEN_STAGE, behind the approval of its environment in the public repository. Refuses outside of a rehearsal, because nothing is connected.",
+    "imageQueueClose" to "For a person who has looked: -PimageTicket of -PimageModel has published nothing, -PimageLooked=nothing-published.")
+) imageTask(name, about, "ImageJob") {
+    listOf(name, projectDir, layout.buildDirectory.dir("image-run").get().asFile) +
+        imageOptions.mapNotNull { option -> providers.gradleProperty(option).orNull?.let { "$option=$it" } }
+}
+
+fun JavaExec.fresh(): File { delete(temporaryDir); return temporaryDir } // the getter creates it again
+val imageCheckout: File = rootDir
+
+lateinit var imageTest: TaskProvider<WorkerExec>
+imageTest = imageTask("imageRunTest", "Refuse wrong forms and spoiled results, and run image.yml and stage.yml with neutral files (-PimageRunCase=id,id).", "ImageRunCases") {
+    listOf(imageCheckout, imageTest.get().fresh(), imageClasspath.asPath, providers.gradleProperty("imageRunCase").getOrElse("all"))
+}
+
+// GitHub takes the words of a list only as text. This compares them with the registry, in image.yml of this checkout and, with a directory, in the forms of the
+// repository with the runners, or writes both.
+imageTask("imageForms", "Compare the list of the models in image.yml, and the forms in the directory -PimageForms, with these sources, or write them with -PimageFormsWrite=true. -PimageFormsCommit is the commit whose rules judge a release.", "ImageCaller") {
+    listOf(imageCheckout, providers.gradleProperty("imageForms").orNull.orEmpty(), providers.gradleProperty("imageFormsWrite").getOrElse("false"), providers.gradleProperty("imageFormsCommit").orNull.orEmpty())
+}
+
+// The form is one line of JSON, with the default of ci/forms/image.yml for each field that is left out. Without -PimageReal=yes the inputs are neutral and nothing
+// large is made. With it the tasks of the checkout make a real local image, for which 14 GB have to be free.
+lateinit var imageRehearsal: TaskProvider<WorkerExec>
+imageRehearsal = imageTask("imageRehearsal", "Run image.yml here without GitHub: -PimageForm={...} [-PimageReal=yes] [-PimagePlace=NEWDIR] [-PimageReleaseToo=yes].", "ImageRehearsal") {
+    fun given(name: String) = providers.gradleProperty(name).orNull.orEmpty()
+    listOf(imageCheckout, given("imagePlace").ifEmpty { "${imageRehearsal.get().fresh()}/run" }, requireNotNull(gradle.gradleHomeDir), given("imageForm").ifEmpty { "{}" }, given("imageReal"),
+        given("imageReleaseToo"), given("imageRevision").ifEmpty { "0".repeat(40) })
+}

@@ -1,0 +1,60 @@
+name: Lumen images
+# It belongs into .github/workflows on main of a private repository that has the runners. The button image with where = lumen in the public repository starts it, and
+# it is a button of its own too. The jobs, the tables and every check are in the public repository, on its main. `./gradlew :image-plan:imageForms -PimageForms=DIRECTORY -PimageFormsWrite=true` writes this file there again when a model has come in.
+run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }} ${{ inputs.stock }}
+"on":
+  workflow_dispatch:
+    inputs:
+      target:
+        description: One model, a family, a brand or all supported models. Leave it on choose when you fill in the next field
+        required: true
+        type: choice
+        options: [TARGETS]
+        default: choose
+      models:
+        description: Or several of them, such as g0111 g0063 family-titan
+        required: false
+        type: string
+        default: ""
+      stock:
+        description: all, or one exact stock version such as v1.3.38
+        required: true
+        type: string
+        default: all
+      kind:
+        description: A check is built and goes nowhere. A beta or a stable is built with its version and waits for release
+        required: true
+        type: choice
+        options: [check, beta, stable]
+        default: check
+      delivery:
+        description: Only for a beta or a stable. as_allowed takes every way that is open for the pair
+        required: true
+        type: choice
+        options: [as_allowed, computer, live, ota]
+        default: as_allowed
+      version:
+        description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z
+        required: true
+        type: string
+        default: auto
+      revision:
+        description: A commit or tag on main of the public repository, or main
+        required: true
+        type: string
+        default: main
+      repeat:
+        description: The number in the address of an earlier run, to make only the images that it did not finish. Leave the first three fields as they are
+        required: false
+        type: string
+        default: ""
+permissions:
+  contents: read
+  actions: read
+jobs:
+  images:
+    uses: Project-Lumen-OS/lumen-os/.github/workflows/image.yml@main
+    with:
+      form: ${{ toJSON(inputs) }}
+      runner: lumen-infra
+      common_runner: lumen-infra-common

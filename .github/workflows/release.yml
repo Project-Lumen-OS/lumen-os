@@ -1,0 +1,101 @@
+name: release
+# The button for the images of a beta or a stable: sign, release, ota, live-catalogue. The owner approves each stage in its environment, and he sees in the title
+# of the run which images they are. Then the job starts that one stage on the computers of the project, which ask GitHub themselves about this approval, see
+# stage.yml. No stage is connected to a key, a place of publication or a real catalogue yet: each one ends with that refusal.
+run-name: release ${{ inputs.images }}
+"on":
+  workflow_dispatch:
+    inputs:
+      images:
+        description: The word that the report of the images ends with, the number of their run and its digest
+        required: true
+        type: string
+      from:
+        description: The first stage. The stages before it have to be done
+        required: true
+        type: choice
+        options: [sign, release, ota, live-catalogue]
+        default: sign
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Only main of the project and one whole word
+        shell: bash
+        env:
+          IMAGES: ${{ inputs.images }}
+        run: |
+          test "$GITHUB_REPOSITORY" = Project-Lumen-OS/lumen-os || { echo "::error::only Project-Lumen-OS/lumen-os releases images"; exit 1; }
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::a release starts only from main"; exit 1; }
+          [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || { echo "::error::images is the number of a run, a dot and 40 signs of its digest, as its report has it"; exit 1; }
+
+  sign:
+    needs: [ask]
+    if: inputs.from == 'sign'
+    environment: lumen-sign
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start the stage on the computers of the project
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ inputs.images }}
+        run: ./image-plan/ci/lumen.sh stage.yml lumen-sign "images=$IMAGES" stage=sign "approval=$GITHUB_RUN_ID"
+
+  release:
+    needs: [ask, sign]
+    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.sign.result == 'success' || inputs.from == 'release') }}
+    environment: lumen-release
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start the stage on the computers of the project
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ inputs.images }}
+        run: ./image-plan/ci/lumen.sh stage.yml lumen-release "images=$IMAGES" stage=release "approval=$GITHUB_RUN_ID"
+
+  ota:
+    needs: [ask, release]
+    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.release.result == 'success' || inputs.from == 'ota') }}
+    environment: lumen-ota
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start the stage on the computers of the project
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ inputs.images }}
+        run: ./image-plan/ci/lumen.sh stage.yml lumen-ota "images=$IMAGES" stage=ota "approval=$GITHUB_RUN_ID"
+
+  live-catalogue:
+    needs: [ask, ota]
+    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.ota.result == 'success' || inputs.from == 'live-catalogue') }}
+    environment: lumen-live-catalogue
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start the stage on the computers of the project
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          IMAGES: ${{ inputs.images }}
+        run: ./image-plan/ci/lumen.sh stage.yml lumen-live-catalogue "images=$IMAGES" stage=live-catalogue "approval=$GITHUB_RUN_ID"

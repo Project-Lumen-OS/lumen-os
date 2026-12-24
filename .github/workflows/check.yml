@@ -1,0 +1,114 @@
+name: check
+# What every pull request and every commit of main is asked, on fresh machines of GitHub: no secret, nothing written, no input that is not public.
+# main builds from nothing and leaves its downloads and the results of its tasks in the cache. A pull request reads them, so it is faster, and writes nothing.
+"on":
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  tree:
+    # The wrapper starts everything else, so its files are compared with these digests first. A new Gradle changes them here in the same commit.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: The wrapper is the known one
+        shell: bash
+        run: |
+          sha256sum --check --strict <<'END'
+          238e777fcddd7e34f9708186085def2abd6e08e658505b38718d79d74c21abd5  gradle/wrapper/gradle-wrapper.jar
+          e81b90975868be2513ca00d6a5a01303a406a5cb01a306210b887e983e4b17ae  gradle/wrapper/gradle-wrapper.properties
+          a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59  gradlew
+          END
+      - name: No file that Git should not hold
+        shell: bash
+        run: |
+          large=$(git ls-tree -r -l HEAD | awk '$4 > 5242880 { print $5 }')
+          test -z "$large" || { echo "::error::over 5 MiB: $large"; exit 1; }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: Guards of the tree
+        shell: bash
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --no-configuration-cache guards
+
+  images:
+    # The tables of every model, the plan, the packers, and image.yml and release.yml themselves with neutral files. No base, no package and no image.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: Every check without an input from outside
+        shell: bash
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --no-build-cache --no-configuration-cache --max-workers=4 \
+            "-PtreeRun=check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" :image-plan:ciPublicClone :image-plan:imageRunTest
+          git diff --exit-code
+
+  host-tests:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # Files of Maven Central and Google, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: downloads
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name == 'pull_request'
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: host-tests-none
+          restore-keys: host-tests-
+      - name: Host tests and their mutants
+        shell: bash
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache hostTests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: host-test-reports
+          path: |
+            build/gradle/*/reports/tests
+            build/gradle/*/reports/pitest
+            build/gradle/*/reports/pit.txt
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.downloads.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.downloads.outputs.cache-primary-key }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: host-tests-${{ github.sha }}
