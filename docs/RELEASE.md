@@ -41,4 +41,4 @@ So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 4
 
 ## What went out
 
-[CHANGELOG.md](../CHANGELOG.md) has the changes of each version. The images are on the [releases page](https://github.com/Project-Lumen-OS/lumen-os/releases), with `SHA256SUMS` and its signature. The public certificates are in `keys/public` and `devices/<model>/certs`.
+[CHANGELOG.md](../CHANGELOG.md) has the changes of each version. What the next one brings stands in [CHANGELOG-next.md](../CHANGELOG-next.md) and [changes](../changes/README.md): whoever changes what users see adds a file there. The images are on the [releases page](https://github.com/Project-Lumen-OS/lumen-os/releases), with `SHA256SUMS` and its signature. The public certificates are in `keys/public` and `devices/<model>/certs`.

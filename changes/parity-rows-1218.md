@@ -1,0 +1,1 @@
+- RS 20 line and T10: Picture has the colour temperature row of their own stock list (D65, Colour temp 1, Colour temp 2). Checked by tests, not yet on a projector.

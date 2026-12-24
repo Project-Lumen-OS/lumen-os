@@ -1,0 +1,1 @@
+- Lumen Home on every projector except the Z9X carried no TMDB key, so its movie and series posters, the "Popular now" showcase and the large pictures in Continue watching were missing there (Lumen Play had its own key and was fine). Every model's Home is now built with the key, the same way as on the Z9X. Checked by tests on the build host, not yet on a projector.
