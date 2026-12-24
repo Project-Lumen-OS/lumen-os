@@ -49,10 +49,11 @@ done
     user root
     group root inet
     seclabel u:r:su:s0
+    oom_score_adjust -1000
     oneshot
     disabled" ] || fail "rc: the check-in service is not a disabled oneshot root service"
 [ "$(grep -c 'lumen_gmsprops' "$rc")" -ge 4 ] || fail "rc: helper runs"
-grep -v '^#' "$rc" | grep -v '^$' | grep -v -E '^on |^    (exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops (apply|restart)|mkdir /data/system/lumen 0755 system system|start lumen_gmsprops_checkin|user root|group root inet|seclabel u:r:su:s0|oneshot|disabled)$|^service lumen_gmsprops_checkin /system/bin/lumen_gmsprops checkin$' \
+grep -v '^#' "$rc" | grep -v '^$' | grep -v -E '^on |^    (exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops (apply|restart)|mkdir /data/system/lumen 0755 system system|start lumen_gmsprops_checkin|user root|group root inet|seclabel u:r:su:s0|oom_score_adjust -1000|oneshot|disabled)$|^service lumen_gmsprops_checkin /system/bin/lumen_gmsprops checkin$' \
     | grep -q . && fail "rc: an unexpected command"
 # the library and the helper read the same files and switch
 for f in gmsprops_hook.c gmsprops_init.c; do
