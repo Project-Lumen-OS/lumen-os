@@ -31,6 +31,24 @@ class HostSuitesTest {
     }
 
     @Test
+    fun `a suite that writes into the tree has a copy of it`() {
+        val source = dir.put("checkout/apps/a/Main.java", "ours\n")
+        dir.put("checkout/apps/third_party/lib/x.c", "of others\n")
+        listOf("checkout/image-plan/build/classes/plan.jar", "checkout/.git/index", "checkout/.gradle/x").forEach { dir.put(it, "made\n") }
+        Files.createSymbolicLink(File(dir, "checkout/apps/b").toPath(), File("a").toPath())
+        val tree = File(dir, "work/tree")
+        File(dir, "checkout").copyTree(tree)
+        File(tree, "apps/a/Main.java").writeText("broken on purpose\n")
+        assertEquals("ours\n", source.readText())
+        assertEquals("broken on purpose\n", File(tree, "apps/b/Main.java").readText())
+        assertEquals("of others\n", File(tree, "apps/third_party/lib/x.c").readText())
+        assertEquals(listOf("apps", "image-plan"), tree.list().orEmpty().sorted())
+        assertEquals(emptyList<String>(), File(tree, "image-plan").list().orEmpty().toList())
+        File(dir, "work").erase()
+        assertEquals("of others\n", File(dir, "checkout/apps/third_party/lib/x.c").readText())
+    }
+
+    @Test
     fun `suites wait for the disk that the running ones may still fill`() {
         var free = 10L
         val room = SuiteRoom { free }

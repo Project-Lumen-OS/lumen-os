@@ -8,6 +8,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
+import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -72,6 +73,7 @@ object Needs {
         "fonts" to "the libraries that draw text for Java: sudo apt install libfreetype6 libfontconfig1",
         "network" to "a file from the network, and this build is offline",
         "room" to "GB of free disk where TMPDIR is (/tmp without it)",
+        "copy" to "a copy of the tree, because the suite writes into it",
         "file" to "a file that Git does not hold",
         "env" to "a variable with the place of files of a stock firmware, see the head of the test")
 
@@ -85,6 +87,7 @@ object Needs {
             "program" -> env.getValue("PATH").split(File.pathSeparator).any { File(it, what).canExecute() }
             "network" -> env[OFFLINE] == null
             "room" -> true   // SuiteRoom asks for it, because it depends on what runs beside the suite
+            "copy" -> true   // RunSuite makes it
             "fonts" -> listOf("libfreetype.so.6", "libfontconfig.so.1").all { name -> LIBRARIES.any { File(it, name).isFile } }
             "python" -> ProcessBuilder("python3", "-c", "import $what").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor() == 0
             "env" -> !env[what].isNullOrBlank()
@@ -144,6 +147,30 @@ internal fun File.erase() {
         override fun postVisitDirectory(folder: Path, failure: IOException?) = FileVisitResult.CONTINUE.also { Files.delete(folder) }
     })
 }
+
+/**
+ * The tree for a suite that writes into it. In the checkout, the suites beside it would read what this one breaks on purpose, and one that somebody stops would
+ * leave it there. Without what Git and Gradle keep in a tree. The sources of others are links, because no test changes them.
+ */
+internal fun File.copyTree(to: File) {
+    val from = toPath()
+    Files.walkFileTree(from, object : SimpleFileVisitor<Path>() {
+        private fun there(place: Path): Path = to.toPath().resolve(from.relativize(place).toString())
+
+        override fun preVisitDirectory(folder: Path, attributes: BasicFileAttributes): FileVisitResult {
+            val name = folder.fileName.toString()
+            if (folder != from && name in LEFT) return FileVisitResult.SKIP_SUBTREE
+            if (name == "third_party") return FileVisitResult.SKIP_SUBTREE.also { Files.createSymbolicLink(there(folder), folder) }
+            return FileVisitResult.CONTINUE.also { Files.createDirectories(there(folder)) }
+        }
+
+        override fun visitFile(file: Path, attributes: BasicFileAttributes) = FileVisitResult.CONTINUE.also {
+            Files.copy(file, there(file), StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS)
+        }
+    })
+}
+
+private val LEFT = setOf(".git", ".gradle", ".kotlin", "build", "__pycache__")
 
 /** The same behind a program that was just stopped: a child of it can still write for a moment. */
 internal fun File.eraseWritten() {
@@ -216,7 +243,6 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
             dir.erase()
             return say("SKIP", 0, "needs $gigabytes ${Needs.KNOWN.getValue("room")} and ${SuiteRoom.KEPT} more for the rest of the computer")
         }
-        val began = System.nanoTime()
         var process: Process? = null
         // The folder goes in every case: green, red, a build that somebody stops, and a Gradle that ends in the middle.
         val clean = Thread {
@@ -224,8 +250,11 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
             dir.eraseWritten()
         }
         Runtime.getRuntime().addShutdownHook(clean)
+        var began = System.nanoTime()
         val rc = try {
-            val started = ProcessBuilder(words()).directory(p.root.get()).redirectErrorStream(true).redirectInput(File("/dev/null")).redirectOutput(out)
+            val tree = if ("copy" in p.needs.get()) File(dir, "tree").also { p.root.get().copyTree(it) } else p.root.get()
+            began = System.nanoTime()
+            val started = ProcessBuilder(words()).directory(tree).redirectErrorStream(true).redirectInput(File("/dev/null")).redirectOutput(out)
                 .apply { environment().clear(); environment().putAll(vars + ("HEADERS_JAR" to named.path)) }.start()
             process = started
             started.waitFor()

@@ -7,7 +7,7 @@
 #       outdated    fails on the tree of today, and nobody had started it for long: to repair or to remove
 #       part        started by another suite or by a Gradle module, listed so that nobody takes it for forgotten
 # needs: - or a list with commas: headers, sdk, apps (the finished packages), kernel, fonts, network, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
-# named, and the suite does not run. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
+# named, and the suite does not run. copy: the suite writes into the tree and gets a copy of it. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
 # name	kind	needs	command from the root of the tree
 airplay	test	program:c++	apps/airplay/test/run.sh
 airplay-mutate	mutants	program:c++	apps/airplay/test/mutate.py
@@ -153,19 +153,19 @@ live-installer-warn-mutate	mutants	-	apps/live-installer/test/warn_mutate.py
 lumen-about	test	headers,sdk	apps/core/lumen-about/test/run.sh
 lumen-about-mutate	mutants	headers,sdk	apps/core/lumen-about/test/mutate.py
 lumen-audio	test	headers	apps/core/lumen-audio/test/run.sh
-lumen-audio-mutate	mutants	headers	apps/core/lumen-audio/test/mutate.py
+lumen-audio-mutate	mutants	copy,headers	apps/core/lumen-audio/test/mutate.py
 lumen-cec-defaults	test	headers	apps/core/lumen-cec/test/defaults/run.sh
 lumen-cec-parity	test	-	apps/core/lumen-cec/test/parity/run.sh
-lumen-cec-parity-mutate	mutants	-	apps/core/lumen-cec/test/parity/mutate.py
+lumen-cec-parity-mutate	mutants	copy	apps/core/lumen-cec/test/parity/mutate.py
 lumen-cec-wakeflag	test	-	apps/core/lumen-cec/test/wakeflag/run.sh
-lumen-cec-wakeflag-mutate	mutants	-	apps/core/lumen-cec/test/wakeflag/mutate.sh
+lumen-cec-wakeflag-mutate	mutants	copy	apps/core/lumen-cec/test/wakeflag/mutate.sh
 lumen-contrib	test	-	apps/core/lumen-contrib/test/run.sh
-lumen-contrib-mutate	mutants	-	apps/core/lumen-contrib/test/mutate.py
+lumen-contrib-mutate	mutants	copy	apps/core/lumen-contrib/test/mutate.py
 lumen-control	outdated	-	apps/core/lumen-control/test/run.sh
 lumen-control-mutate	outdated	-	apps/core/lumen-control/test/mutate.py
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	device	-	apps/core/lumen-download/test/bench/run.sh
-lumen-download-mutate	mutants	-	apps/core/lumen-download/test/mutate.py
+lumen-download-mutate	mutants	copy	apps/core/lumen-download/test/mutate.py
 lumen-files-access	outdated	-	apps/core/lumen-files-access/test/run.sh
 lumen-files-access-mutate	outdated	-	apps/core/lumen-files-access/test/mutate.py
 lumen-hdmi	test	headers,sdk	apps/core/lumen-hdmi/test/run.sh
@@ -213,7 +213,7 @@ lumen-remote-mutate	mutants	-	apps/core/lumen-remote/test/mutate.py
 lumen-report	test	program:bison,network,program:cc,program:curl,program:gawk	apps/core/lumen-report/test/run.sh
 lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
-lumen-report-mutate	mutants	program:bison	apps/core/lumen-report/test/mutate.py
+lumen-report-mutate	mutants	copy,program:bison	apps/core/lumen-report/test/mutate.py
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
 lumen-report-ui-guard	test	-	apps/core/lumen-report/test/ui/guard_test.py
 lumen-sensors	test	-	apps/core/lumen-sensors/test/run.sh
@@ -223,7 +223,7 @@ lumen-signal-mutate-keys	mutants	-	apps/core/lumen-signal/test/mutate_keys.py
 lumen-signal-mutate-sheet	mutants	-	apps/core/lumen-signal/test/mutate_sheet.py
 lumen-source	outdated	-	apps/core/lumen-source/test/run.sh
 lumen-stats	test	headers	apps/core/lumen-stats/test/run.sh
-lumen-stats-mutate	mutants	headers	apps/core/lumen-stats/test/mutate.py
+lumen-stats-mutate	mutants	copy,headers	apps/core/lumen-stats/test/mutate.py
 lumen-system	test	-	apps/core/lumen-system/test/run.sh
 lumen-system-mutate	mutants	-	apps/core/lumen-system/test/mutate.py
 lumen-ui	test	-	apps/core/lumen-ui/test/run.sh
@@ -231,7 +231,7 @@ lumen-ui-emu	device	-	apps/core/lumen-ui/test/emu/run.sh
 lumen-ui-mutate	mutants	-	apps/core/lumen-ui/test/mutate.py
 lumen-updater	test	headers,sdk	apps/core/lumen-updater/test/run.sh
 lumen-updater-jobs-mutate	mutants	headers,sdk	apps/core/lumen-updater/test/jobs_mutate.py
-lumen-updater-mutate	mutants	headers,sdk	apps/core/lumen-updater/test/mutate.py
+lumen-updater-mutate	mutants	copy,headers,sdk	apps/core/lumen-updater/test/mutate.py
 lumen-updater-parity	test	headers	apps/core/lumen-updater/test/parity/run.sh
 lumen-wallcolor	test	-	apps/core/lumen-wallcolor/test/run.sh
 miracast-mutate-capability	mutants	-	apps/miracast/test/mutate_capability.py
@@ -292,12 +292,12 @@ projector-core-ak-mutate	mutants	-	apps/LumenProjector/core/test/ak/mutate.sh
 projector-core-audio	test	-	apps/LumenProjector/core/test/audio/run.sh
 projector-core-beta6	test	-	apps/LumenProjector/core/test/beta6/run.sh
 projector-core-cecwake	test	-	apps/LumenProjector/core/test/cecwake/run.sh
-projector-core-cecwake-mutate	mutants	-	apps/LumenProjector/core/test/cecwake/mutate.sh
+projector-core-cecwake-mutate	mutants	copy	apps/LumenProjector/core/test/cecwake/mutate.sh
 projector-core-colorspace	test	-	apps/LumenProjector/core/test/colorspace/run.sh
 projector-core-dream	test	-	apps/LumenProjector/core/test/dream/run.sh
 projector-core-earc	test	-	apps/LumenProjector/core/test/earc/run.sh
 projector-core-game	test	-	apps/LumenProjector/core/test/game/run.sh
-projector-core-game-mutate	mutants	-	apps/LumenProjector/core/test/game/mutate.py
+projector-core-game-mutate	mutants	copy	apps/LumenProjector/core/test/game/mutate.py
 projector-core-install	test	headers	apps/LumenProjector/core/test/install/run.sh
 projector-core-install-mutate	mutants	headers	apps/LumenProjector/core/test/install/mutate.py
 projector-core-kstgame	test	-	apps/LumenProjector/core/test/kstgame/run.sh
