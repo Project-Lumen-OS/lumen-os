@@ -142,7 +142,23 @@ check "no health: reason" '[ "$(prop persist.lumen.core.rollback)" = "$P 130 no-
 check "no health: state" '[ "$(prop sys.lumen.core.watch)" = "rolled-back $P 130 no-health" ]'
 check "no health: not confirmed" '[ -z "$(prop persist.lumen.core.good)" ]'
 check "no health: gave up at the deadline" '[ "$(cat "$W/slept")" -ge 180 ] && [ "$(cat "$W/slept")" -lt 190 ]'
-check "no health: Core started again" 'grep -q "content query --uri content://org.lumen.core/info" "$W/calls"'
+check "no health: the projector restarts, after the update is gone" '[ "$(prop sys.powerctl)" = "reboot,lumen-core-rollback" ]'
+check "no health: the restart is logged" 'tail -n 1 "$W/root/data/lumen/core/watch.log" | grep -q "restart after the rollback of $P 130"'
+
+# 4b the same version again although it was refused: no second restart, only the call to its provider
+reset; updated $P 130
+printf '%s' "12,130" > "$W/props/persist.lumen.core.refused"
+printf '4100\n' > "$W/pids.$P"
+run
+check "refused before: taken away again" 'grep -qx "pm uninstall-system-updates $P" "$W/calls"'
+check "refused before: no second restart" '[ -z "$(prop sys.powerctl)" ]'
+check "refused before: Core started again" 'grep -q "content query --uri content://org.lumen.core/info" "$W/calls"'
+# another number that only looks like it is no earlier refusal
+reset; updated $P 130
+printf '%s' "1301,13" > "$W/props/persist.lumen.core.refused"
+printf '4100\n' > "$W/pids.$P"
+run
+check "look-alike refused before: restart" '[ "$(prop sys.powerctl)" = "reboot,lumen-core-rollback" ]'
 check "no health: logged" 'grep -q "rollback $P 130 no-health" "$W/root/data/lumen/core/watch.log"'
 
 # 5 a health line of another version does not count
@@ -227,7 +243,7 @@ reset; updated $P 200
 mkdir -p "$W/root/data/lumen/core"
 i=0; while [ $i -lt 300 ]; do echo "old $i"; i=$((i + 1)); done > "$W/root/data/lumen/core/watch.log"
 run
-check "log trimmed" '[ "$(wc -l < "$W/root/data/lumen/core/watch.log")" -le 200 ] && tail -n 1 "$W/root/data/lumen/core/watch.log" | grep -q "rollback $P 200"'
+check "log trimmed" '[ "$(wc -l < "$W/root/data/lumen/core/watch.log")" -le 200 ] && tail -n 2 "$W/root/data/lumen/core/watch.log" | grep -q "rollback $P 200"'
 
 # 12 the rc
 check "rc: started on boot_completed" 'grep -A1 "^on property:sys.boot_completed=1" "$RC" | grep -q "start lumen_core_watch"'

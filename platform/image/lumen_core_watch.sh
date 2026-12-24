@@ -14,9 +14,11 @@
 #   - a whole window healthy = confirmed (persist.lumen.core.good), never counted again.
 # Rollback = `pm uninstall-system-updates PACKAGE` (always one named package: without one pm reverts EVERY system app),
 # the version goes into persist.lumen.core.refused (the Store never offers it on this unit again, apps/store
-# CoreUpdate), the reason into persist.lumen.core.rollback and /data/lumen/core/watch.log, and the image's Core is
-# started again (a call to its provider). The watchdog needs neither Core nor the Store, so a broken copy of either
-# cannot stop it. Labels: u:r:su:s0 like every Lumen root helper of these userdebug images; the images run permissive.
+# CoreUpdate), the reason into persist.lumen.core.rollback and /data/lumen/core/watch.log, and the projector restarts:
+# Android gives the persistent app its old process record back, whose code is gone with the update, so without a
+# restart there is no menu and no remote until somebody pulls the plug. Once for each version: a version that was
+# refused before and is there again gets no second restart, only the call to its provider. The watchdog needs neither
+# Core nor the Store, so a broken copy of either cannot stop it. Labels: u:r:su:s0 like every Lumen root helper of these userdebug images; the images run permissive.
 #
 # Every outside command goes through PATH (the host test puts shims first); R is a fake root only in the host test.
 R=${LUMEN_CORE_WATCH_ROOT:-}
@@ -66,6 +68,7 @@ refused_with() {
 
 rollback() {   # PACKAGE VERSION_CODE REASON
   log "rollback $1 $2 $3"
+  case ",$(getprop persist.lumen.core.refused)," in *",$2,"*) again=1 ;; *) again=0 ;; esac
   setprop persist.lumen.core.refused "$(refused_with "$2")"
   setprop persist.lumen.core.rollback "$1 $2 $3"
   setprop persist.lumen.core.trial ""
@@ -75,7 +78,12 @@ rollback() {   # PACKAGE VERSION_CODE REASON
     *) log "rollback $1 $2 failed: $out"; setprop sys.lumen.core.watch "failed $1 $2 $3"; return 0 ;;
   esac
   setprop sys.lumen.core.watch "rolled-back $1 $2 $3"
-  # the image's own Core comes up again: its provider starts the persistent app's process
+  if [ "$again" = 0 ]; then
+    log "restart after the rollback of $1 $2"
+    sync
+    setprop sys.powerctl reboot,lumen-core-rollback
+    return 0
+  fi
   content query --uri content://org.lumen.core/info > /dev/null 2>&1
   return 0
 }
