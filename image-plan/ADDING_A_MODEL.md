@@ -82,7 +82,8 @@ The person decides whether that is what the new model should change, and nothing
 
 Change the app and its version where they are: in its manifest, in the `version` line of its recipe or in `BUILD_VERSION` beside it. No table has a digest of a source or of a package. `matrixCheck` says whether the version is lower than the one that went out.
 
-`published/codes.tsv` stays as it is until a release has the new version.
+`published/codes.tsv` stays as it is until a release has the new version. If Lumen Store delivers the package, its row gets the version, a name such as `lumen-store-100` with the serial of the
+catalog, and the word `store`, and the same commit raises the version in the sources: Android goes on running the copy of the Store until an image brings a higher one.
 
 ## If something is missing
 

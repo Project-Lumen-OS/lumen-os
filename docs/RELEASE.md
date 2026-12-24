@@ -29,7 +29,7 @@ The workflow `release.yml` has these stages in this order. Each one needs somebo
 | `ci/live-starts.tsv` | the stocks that Lumen OS Live may start |
 | `revisions.tsv` | the stocks on which Lumen OS may be installed for good |
 | `ci/stable-admitted.tsv` | the pairs of model and stock that may become stable |
-| `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none |
+| `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md) |
 
 ## Version codes
 
