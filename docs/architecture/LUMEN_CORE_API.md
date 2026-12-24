@@ -310,6 +310,10 @@ Core, as for every module).
   - `luma` byte[] `fw` x `fh` (160 x 90, row-major, Y' codes) when asked;
   - `chroma`: `cb`, `cr` byte[] (`fw`/2 x `fh`/2 = 80 x 45, offset binary 128 = neutral, BT.709) when asked.
 
+  The hub keeps the latest feed frame beside the latest frame: with a 40 ms client five of six frames carry no feed, and
+  a client that looks without waiting still finds it. A call that found no newer frame in its wait answers the module's
+  own last `seq` and no numbers; `refused` comes only when the capture gives none.
+
   No full-resolution frame ever leaves Core. A waveform and a vectorscope need this thumbnail, and only Lumen-signed
   modules get it; 160 x 90 at 4 a second is no copy of the film. Protected (secure) video: when the capture refuses or
   returns no frame, `seq` does not move and the answer says `refused` = `secure` | `no_video`.
