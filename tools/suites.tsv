@@ -28,11 +28,11 @@ base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
 base-patch-manifest	test	-	tools/base_patch/test/manifest_test.py
 base-patch-mutate	mutants	-	tools/base_patch/test/mutate.py
 base-patch-signer-hook	test	-	tools/base_patch/test/signer_hook_test.py
-blobs-parity	outdated	-	tools/devices/test/blobs_parity.py
 brand-bootanim-check	test	-	tools/brand/test/bootanim_check_test.py
 brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py
 cow-rules-parity	test	-	tools/devices/test/cow_rules_parity.py
 devices-anti-rbe-models	outdated	-	tools/devices/test/anti_rbe_models_test.py
+blobs-parity	simulation	-	tools/devices/test/blobs_parity.py
 devices-blobs-reader-mutate	mutants	-	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	simulation	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	tools/devices/test/blobs_trial_test.sh

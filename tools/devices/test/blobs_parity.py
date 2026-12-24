@@ -96,12 +96,12 @@ class Case:
     # ---------------------------------------------------------------- setup
     def begin(self, *fixture):
         h = self.h
-        os.makedirs(os.path.join(self.R, "system", "etc", "z9x"))
+        os.makedirs(os.path.join(self.R, "system", "etc", "lumen"))
         for d in ("dev/block/mapper", "mnt", "data/vendor/tmp"):
             os.makedirs(os.path.join(self.R, d))
-        shutil.copy(h.allow, os.path.join(self.R, "system", "etc", "z9x", h.image_allow))
+        shutil.copy(h.allow, os.path.join(self.R, "system", "etc", "lumen", h.image_allow))
         if h.conf:
-            shutil.copy(os.path.join(G, h.conf), os.path.join(self.R, "system", "etc", "z9x", "blobs.conf"))
+            shutil.copy(os.path.join(G, h.conf), os.path.join(self.R, "system", "etc", "lumen", "blobs.conf"))
         for ln in h.lines:
             t = self.R + target(ln)
             os.makedirs(os.path.dirname(t), exist_ok=True)
@@ -136,7 +136,7 @@ class Case:
         open(self.dev(), "wb").write(data)
 
     def allow_edit(self, fn):
-        p = os.path.join(self.R, "system", "etc", "z9x", self.h.image_allow)
+        p = os.path.join(self.R, "system", "etc", "lumen", self.h.image_allow)
         open(p, "w").write(fn(open(p).read()))
 
     def write(self, rel, data):

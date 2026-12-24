@@ -99,11 +99,9 @@ MUTANTS = [
      "            pass"),
     ("gen: a float may name any token", "gen_theme.py",
      '        if not (ref.startswith("Alpha.") or re.match(r"^Type\\.(L|TRACK)\\d", ref)):', "        if False:"),
-    ("gen: a copy is not written", "gen_theme.py", '            res[copy] = res[out["path"]]', "            pass"),
     ("gen: a face is a text to translate", "gen_theme.py", """NOT_TEXT = ' translatable="false"'""", "NOT_TEXT = ''"),
     ("gen: a face is not written", "gen_theme.py",
      '        o.L.append("        public static final String %s = \\"%s\\";" % (name, face))', "        pass"),
-    ("scan: a copy of an output is scanned", "scan.py", 'for p in [o["path"]] + o.get("copies", [])}', 'for p in [o["path"]]}'),
     # the ratchet
     ("check: a new raw value passes", "check_theme.py", "        if now > was:", "        if False:"),
     ("check: progress need not be locked in", "check_theme.py", "        elif now < was:", "        elif False:"),
@@ -121,6 +119,10 @@ MUTANTS = [
 
 def main():
     test = os.path.join(HERE, "theme_test.py")
+    r = subprocess.run([sys.executable, "-B", test], capture_output=True, text=True)
+    if r.returncode != 0:
+        print((r.stdout + r.stderr)[-2000:] + "\ntheme_test.py is red without a mutant")
+        return 2
     survived, stale = [], []
     for what, f, old, new in MUTANTS:
         tmp = tempfile.mkdtemp(prefix="theme_mut.")

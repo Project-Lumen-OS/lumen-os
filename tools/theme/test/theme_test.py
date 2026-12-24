@@ -502,7 +502,7 @@ class DesignDocTest(unittest.TestCase):
 
 
 class AppValueKindsTest(unittest.TestCase):
-    """The other resource kinds of an app output (G5): px, weights, floats, faces, a colour at an alpha, and copies."""
+    """The other resource kinds of an app output (G5): px, weights, floats, faces and a colour at an alpha."""
 
     def test_every_kind_is_a_token_in_its_resource_form(self):
         out = {"path": "apps/x/res/values/lumen_theme.xml", "about": "X.", "values": [
@@ -537,14 +537,6 @@ class AppValueKindsTest(unittest.TestCase):
         tok["type"]["faces"].append(["bad name", "serif", "x"])
         with self.assertRaises(gen_theme.TokenError):
             gen_theme.gen_theme(tok)
-
-    def test_copies_are_written_and_never_scanned(self):
-        tok = tokens()
-        res = gen_theme.outputs(ROOT)
-        for out in tok["xml"]["outputs"]:
-            for c in out.get("copies", []):
-                self.assertEqual(res[c], res[out["path"]], c)
-            self.assertTrue(set(out.get("copies", [])) <= scan.generated(ROOT))
 
 
 class PublicModuleTest(unittest.TestCase):

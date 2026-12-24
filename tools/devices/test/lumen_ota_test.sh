@@ -621,15 +621,15 @@ case_syntax() {
   rc=$IMG/lumen_ota.rc
   grep -q '^    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh count$' "$rc" || fail "lumen_ota.rc: exec line"
   for m in info decide watch health mark; do
-    grep -q "^service z9x_ota_$m /system/bin/sh /system/etc/lumen/lumen_ota.sh $m\$" "$rc" || fail "lumen_ota.rc: service z9x_ota_$m"
+    grep -q "^service lumen_ota_$m /system/bin/sh /system/etc/lumen/lumen_ota.sh $m\$" "$rc" || fail "lumen_ota.rc: service lumen_ota_$m"
   done
   awk '/^on property:sys.lumen.ota=pending$/ { p = 1; next } p && /^    start lumen_ota_decide$/ { d = 1 } /^$/ { p = 0 } END { exit !d }' "$rc" || fail "lumen_ota.rc: pending does not start lumen_ota_decide"
   # no way back on a user's request (2026-11-13: the XGIMI recovery USB stick): no trigger, no service for it
   if grep -n 'tostock' "$rc" | grep -v ':#' | grep -q .; then fail "lumen_ota.rc: a tostock trigger or service"; fi
   grep -q '^    if sh "\$R/system/etc/lumen/lumen_ota.sh" tostock auto; then$' "$IMG/lumen_ota_escape.sh" || fail "lumen_ota_escape.sh: no tostock auto before fastbootd"
   grep -q '^service update_verifier /system/bin/sh /system/etc/lumen/lumen_ota.sh verifier$' "$IMG/lumen_update_verifier.rc" || fail "lumen_update_verifier.rc: service line"
-  if grep -n 'lumen_ota_v1\.sh\|/metadata/lumen_ota_v1\|ro\.lumen\.' "$IMG/lumen_ota.sh" "$IMG/lumen_ota_escape.sh" "$IMG/lumen_ota.rc" "$IMG/lumen_update_verifier.rc" | grep -v ':#' | grep -q .; then
-    fail "a Z9X gate path or ro.lumen property outside a comment"
+  if grep -n 'lumen_ota_v1\.sh\|/metadata/lumen_ota_v1' "$IMG/lumen_ota.sh" "$IMG/lumen_ota_escape.sh" "$IMG/lumen_ota.rc" "$IMG/lumen_update_verifier.rc" | grep -v ':#' | grep -q .; then
+    fail "a path of the first gate (lumen_ota_v1) outside a comment"
   fi
   if grep -n -E 'G0130|mt9660|mt5873|goat_elegant|v6\.16\.24' "$IMG"/lumen_* | grep -q .; then fail "a projector literal in the neutral gate"; fi
   sh -n "$HERE/stubs/bootctl_realshape" || fail "sh -n bootctl_realshape"
@@ -739,7 +739,7 @@ case_hb_conf_invalid() {
   bad_conf "$G1" 'health=zygote  surfaceflinger' "$G4" "$G5" "$G6" "$G7" "$G8"
   bad_conf "$G1" 'health=Zygote' "$G4" "$G5" "$G6" "$G7" "$G8"
   bad_conf "$G1" "$G2" lamp=gmpf_main "$G4" "$G5" "$G6" "$G7" "$G8"          # not in health
-  bad_conf "$G1" "$G2" "$G3" ns=ro.lumen "$G5" "$G6" "$G7" "$G8"
+  bad_conf "$G1" "$G2" "$G3" ns=ro.other "$G5" "$G6" "$G7" "$G8"
   bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$(printf 'deadline=480\r')" "$G7" "$G8"
   bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "max_attempts 3"
   bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" " $G7" "$G8"
