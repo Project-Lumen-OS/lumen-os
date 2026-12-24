@@ -52,6 +52,11 @@ SPEC = "apps/core/lumen-menu/src/org/lumen/menu/MenuSpec.java"
 
 # (name, file, old text, new text); a mutant over several files gives tuples of the three
 MUTANTS = [
+    # ---- 2026-12-24, TITAN beta26: the picture mode after a game
+    ("the game picture named for ever", HDMIROWS, "        gameRunning = false;                                             // of an earlier read: the input may be gone since then\n", ""),
+    ("a game mode kept by the vendor locks the list on Home", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HdmiSequences.java",
+     "return gameOn(h.gameProp()) && AudioRules.isHdmi(h.currentInputSource());", "return gameOn(h.gameProp());"),
+    ("the mode before the game locks the contrast", PRO, "PictureSettingsRule.ONE_PAGE.withGamePicture();", "PictureSettingsRule.ONE_PAGE;"),
     # ---- rs30-menu: the RS30's own rows only on the RS30, its light without the Boost step, its VRR rule
     ('RS30 own row for the X50 too',
      'apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java',

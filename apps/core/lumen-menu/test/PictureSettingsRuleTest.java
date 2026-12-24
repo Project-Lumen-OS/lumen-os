@@ -260,6 +260,15 @@ public final class PictureSettingsRuleTest {
             eq(g, note(l, FeatureId.PICTURE_MEMC, true, cinema, hdr10), "HDR10 Cinema, game on: motion compensation closed");
             eq(g, note(l, FeatureId.PICTURE_MODE, true, 4, hdr10), "game on, the vendor's game picture: picture mode closed");
             eq(null, note(l, FeatureId.PICTURE_MODE, false, cinema, hdr10), "game off again: picture mode open");
+            PictureSettingsRule.Layout own = l.withGamePicture();
+            for (int before : new int[]{PictureSettingsRule.MODE_AI, PictureSettingsRule.MODE_PERFORMANCE}) {
+                check(note(l, FeatureId.PICTURE_DYNAMIC_CONTRAST, true, before, hdr10) != null, "game on, mode " + before + ": the page of that mode");
+                eq(null, note(own, FeatureId.PICTURE_DYNAMIC_CONTRAST, true, before, hdr10), "game on, a game picture of its own: mode " + before + " locks nothing");
+                eq(note(l, FeatureId.PICTURE_DYNAMIC_CONTRAST, false, before, hdr10), note(own, FeatureId.PICTURE_DYNAMIC_CONTRAST, false, before, hdr10), "game off: as stock");
+                eq(note(l, FeatureId.PICTURE_DYNAMIC_CONTRAST, null, before, hdr10), note(own, FeatureId.PICTURE_DYNAMIC_CONTRAST, null, before, hdr10), "game state not read: as stock");
+                eq(g, note(own, FeatureId.PICTURE_MEMC, true, before, hdr10), "game on: the rows with delay stay closed");
+                eq(g, note(own, FeatureId.PICTURE_MODE, true, before, hdr10), "game on: the picture mode list stays closed");
+            }
         }
     }
 

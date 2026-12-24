@@ -775,7 +775,7 @@ public final class MenuActivity extends Activity {
     private void openPicker() {
         bg(MenuRow.PICTURE_MODE, () -> {
             String closed = PictureSettingsRule.check(X50ProPictureRows.PICTURE_PAGES, FeatureId.PICTURE_MODE,
-                    () -> HdmiSequences.gameOn(hdmi.gameProp()), hal::pictureMode, () -> null);
+                    () -> HdmiSequences.gameHere(hdmi), hal::pictureMode, () -> null);
             if (closed != null) {
                 Log.i(App.TAG, "picture mode list refused: game mode runs");
                 main.post(() -> TvFocus.toast(this, R.string.lumen_m_ps_game, false));

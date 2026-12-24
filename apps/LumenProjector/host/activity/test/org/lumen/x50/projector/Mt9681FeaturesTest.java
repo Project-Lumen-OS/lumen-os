@@ -1536,6 +1536,39 @@ public final class Mt9681FeaturesTest {
         ok("game mode off: the picture mode row open again", r.f.locked(FeatureId.PICTURE_MODE, s) == null);
         x = r.set(FeatureId.PICTURE_MODE, "sport");
         ok("game mode off: the picture mode sent", x.kind == ResultKind.DONE && r.hal.log.contains("setPictureMode(0,9)"));
+        // TITAN beta26, 2026-12-24: a game on HDMI, the menu opened there, then Home. The row went on naming the game picture
+        // after every pick, and the game mode itself can be switched only on HDMI. Also if the vendor keeps 148 on out there.
+        for (int[] kept : new int[][] {{1, 0, 1}, {0, 0, 1}}) {
+            r.hdmi.source = 2;
+            r.hdmi.prop = new int[] {0, 0, 1};
+            r.hal.picMode = 2;
+            ok("the game on HDMI: the row names the game picture", org.lumen.projector.game.GamePicture.GAME_TOKEN.equals(r.read().get(FeatureId.PICTURE_MODE)));
+            r.hdmi.source = 0;
+            r.hdmi.prop = kept;
+            s = r.read();
+            ok("Home after the game, 148 state " + kept[0] + ": the row names the user's mode (" + s.get(FeatureId.PICTURE_MODE) + ")",
+                    !org.lumen.projector.game.GamePicture.GAME_TOKEN.equals(s.get(FeatureId.PICTURE_MODE)) && s.has(FeatureId.PICTURE_MODE));
+            ok("Home after the game: the list is open", r.f.locked(FeatureId.PICTURE_MODE, s) == null);
+            r.clear();
+            x = r.set(FeatureId.PICTURE_MODE, "sport");
+            ok("Home after the game: a pick is sent and named", x.kind == ResultKind.DONE && r.hal.log.contains("setPictureMode(0,9)")
+                    && "sport".equals(x.after.get(FeatureId.PICTURE_MODE)));
+        }
+        // AI or Performance chosen before the game: the game picture runs now, so its contrast can be switched, and the rows with delay stay closed
+        r.hdmi.source = 2;
+        r.hdmi.prop = new int[] {0, 0, 1};
+        for (int before : new int[] {PictureSettingsRule.MODE_AI, PictureSettingsRule.MODE_PERFORMANCE}) {
+            r.hal.picMode = before;
+            r.clear();
+            pro.log.clear();
+            s = r.read();
+            ok("game mode after mode " + before + ": dynamic contrast is open", r.f.locked(FeatureId.PICTURE_DYNAMIC_CONTRAST, s) == null);
+            x = r.set(FeatureId.PICTURE_DYNAMIC_CONTRAST, "off");
+            ok("game mode after mode " + before + ": dynamic contrast is not refused (" + x.kind + " " + x.reason + ")", x.kind == ResultKind.DONE);
+            ok("game mode after mode " + before + ": motion compensation stays closed", r.f.locked(FeatureId.PICTURE_MEMC, s) != null);
+        }
+        r.hdmi.prop = new int[] {1, 0, 1};
+        ok("game mode off in Performance: dynamic contrast closed as stock", r.f.locked(FeatureId.PICTURE_DYNAMIC_CONTRAST, r.read()) != null);
         pro.hdrType = hdr;
         r.hal.picMode = mode;
         r.hdmi.prop = prop;
@@ -1707,8 +1740,8 @@ public final class Mt9681FeaturesTest {
         r.clear();
         pro.log.clear();
         Result g = rows.pageRule(FeatureId.PICTURE_MEMC);
-        ok("game on: refused after 148 alone, 34 and 78 not read", g != null && PictureSettingsRule.NOTE_GAME.equals(g.reason)
-                && r.hdmi.log.equals(List.of("148")) && r.hal.log.isEmpty() && !any(pro.log, "78"));
+        ok("game on: refused after 148 and the input (4), 34 and 78 not read", g != null && PictureSettingsRule.NOTE_GAME.equals(g.reason)
+                && r.hdmi.log.equals(List.of("148", "4")) && r.hal.log.isEmpty() && !any(pro.log, "78"));
         r.hdmi.prop = new int[] {1, 1, 1};
         r.hal.picMode = 9;
         r.clear();
@@ -1760,8 +1793,7 @@ public final class Mt9681FeaturesTest {
         r.hal.picMode = 10;
         r.read();
         org.lumen.menu.ProjectorFeatures.Note gn = r.f.blocked(FeatureId.PQ_CONTRAST, null, null);
-        ok("game mode and AI: contrast takes the AI toast (no delay, open in game mode)", gn != null
-                && PictureSettingsRule.NOTE_AI.equals(gn.res));
+        ok("game mode and AI: contrast is open, the vendor runs the game picture and not AI", gn == null);
         gn = r.f.blocked(FeatureId.PICTURE_MEMC, null, null);
         ok("game mode and AI: motion compensation takes the game toast first", gn != null && PictureSettingsRule.NOTE_GAME.equals(gn.res));
         r.hdmi.prop = new int[] {1, 1, 1};

@@ -71,7 +71,15 @@ public final class X50GameTest {
         @Override public int vrr(int s) { call("getVRREnableState", s); return vrr; }
         @Override public int vrrSet(boolean on, int s) { call("setVRRModeEnable", on ? 1 : 0, s); if (!sticky) vrr = on ? 1 : 0; return 0; }
         @Override public int gamePicture(int s) { call("getGamePictureMode", s); return pic; }
-        @Override public int gamePictureSet(int m, int s) { call("setGamePictureMode", m, s); if (!sticky) pic = m; return 0; }
+        /** The style's own dynamic contrast goes on in the hardware (hwContrast) and the switch (contrast) keeps what the user has chosen. */
+        @Override public int gamePictureSet(int m, int s) { call("setGamePictureMode", m, s); if (!sticky) pic = m; hwContrast = true; return 0; }
+        boolean contrast, hwContrast;
+        @Override public boolean dynamicContrast() { call("getTvDynamicContrastEnable"); return contrast; }
+        @Override public boolean dynamicContrastSet(boolean on) {
+            call("setTvDynamicContrastEnable", on ? 1 : 0);
+            contrast = hwContrast = on;
+            return true;
+        }
         @Override public boolean darkBoost(int p, int s) { call("getDarkBoostState", p, s); return dark[p]; }
         @Override public int darkBoostSet(boolean on, int p, int s) {
             call("setDarkBoostOnoff", on ? 1 : 0, p, s);
@@ -827,6 +835,19 @@ public final class X50GameTest {
         h.log.clear();
         apply(io, GmModel.PIC, 4, 1);
         ok("pic sport: 147(4, 1), read back 4", h.sent("setGamePictureMode[4, 1]") && lastBack[0] == 4);
+        ok("pic sport: the dynamic contrast that the user has off is off in the hardware too", !h.contrast && !h.hwContrast
+                && h.sent("setTvDynamicContrastEnable[0]"));
+        for (boolean on : new boolean[] {true, false}) {
+            Fake cf = new Fake();
+            cf.contrast = on;
+            GameSequences cs = new GameSequences(new Clock());
+            String line = cs.reassert(cf, 1);
+            ok("the style sent again: the contrast is " + on + " as its switch (" + line + ")", line.startsWith("sent") && line.contains(" pic")
+                    && cf.sent("setGamePictureMode[" + cf.pic + ", 1]") && cf.hwContrast == on && cf.contrast == on);
+            cf.failOn = "setTvDynamicContrastEnable";
+            line = cs.reassert(cf, 1);
+            ok("a contrast that does not answer keeps nothing of the style back (" + line + ")", line.startsWith("sent") && line.contains(" pic"));
+        }
         h.log.clear();
         apply(io, GmModel.DARK, 1, 1);
         ok("dark on: the game picture read right before (148), then 149(1, 4, 1)", h.index("getGamePictureMode[1]") >= 0
