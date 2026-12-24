@@ -96,6 +96,11 @@ file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0
 file	-	etc/init/lumen_nui.rc	devices/g0111/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
+file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
+file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	devices/g0111/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/x50_blobs_allow.txt	devices/g0111/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 empty	-	bin/nativeui	-	-	0755	0	2000	u:object_r:nativeui_main_exec:s0

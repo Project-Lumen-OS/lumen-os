@@ -118,6 +118,10 @@ file	-	etc/permissions/privapp-permissions-z9xhome.xml	platform/image/etc/privap
 file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
+file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
+file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm	-	0755	0	2000	u:object_r:system_file:s0
 check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome	-	-	-	-
 edit	priv-list	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0

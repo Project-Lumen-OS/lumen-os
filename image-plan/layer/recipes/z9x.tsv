@@ -24,6 +24,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	remove	-	system_ext/priv-app/TvSettingsTwoPanel/oat	-	-	-	-	-	-
 !image	file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	include	-	-	gapps_addon_script	-	-	-	-	-
+!image	include	-	-	gmsprops_arm64	-	-	-	-	-
 !image	file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/lumen/blobs.conf	release/ota/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0

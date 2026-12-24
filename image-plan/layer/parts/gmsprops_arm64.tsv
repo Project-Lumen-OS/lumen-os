@@ -1,0 +1,5 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	include	-	-	gmsprops	-	-	-	-	-
+*	file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
+*	file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0

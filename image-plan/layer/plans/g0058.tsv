@@ -64,6 +64,10 @@ file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:
 file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0
+file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
+file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm	-	0755	0	2000	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_report.sh	apps/core/lumen-report/image/lumen_report.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_migrate.rc	platform/image/lumen_migrate.rc	-	0644	0	0	u:object_r:system_file:s0
