@@ -1688,6 +1688,11 @@ mut uo_video_any "$PH" "        return hdrType == SDR || hdrType == HDR10;" "   
 mut uo_video_sdr_only "$PH" "        return hdrType == SDR || hdrType == HDR10;" "        return hdrType == SDR;"
 mut uo_hdr10_any_hdr "$PH" "        return hdrType == HDR10 && sRows" "        return sRows"
 mut uo_hdr10_option_off "$PH" "        return hdrType == HDR10 && sRows.contains(FeatureId.PICTURE_KEEP_CONTRAST) && on();" "        return hdrType == HDR10 && sRows.contains(FeatureId.PICTURE_KEEP_CONTRAST);"
+mut uo_ai_hdr_hidden_on_titan "$PA/X50PictureRows.java" "        return env.aiContrastInHdr || PictureSequences" "        return PictureSequences"
+mut uo_ai_hdr_on_x50 "$P/ModelMenu.java" "java.util.EnumSet.of(TITAN));" "java.util.EnumSet.of(X50, TITAN));"
+mut uo_ai_hdr_any_firmware "$PA/X50FirmwareRows.java" "
+                && GmpfFirmware.AI_CONTRAST_IN_HDR.offered(GmpfModel.ruleOf(bootModel), firmware);" ";"
+mut uo_ai_hdr_not_v1344 vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java "    AI_CONTRAST_IN_HDR(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344)," "    AI_CONTRAST_IN_HDR(GmpfHash.X50_V1338),"
 mut uo_game_ai_any_model "$PH" "        return !sRows.contains(FeatureId.PICTURE_AI_CONTRAST) ? null : ai(hdr, read, write);" "        return ai(hdr, read, write);"
 mut uo_moved_over_new "$PH" "        return (oldAi || oldBlack) && !newSet;" "        return oldAi || oldBlack;"
 mut uo_moved_one_old "$PH" "        return (oldAi || oldBlack) && !newSet;" "        return oldAi && !newSet;"
@@ -1715,7 +1720,7 @@ mut uo_chose_db_level "$PA/X50DynamicBlackRows.java" "                if (done) 
             case PICTURE_DB_RESET" "                return check(done);
             }
             case PICTURE_DB_RESET"
-mut uo_ai_shown_stock "$PA/X50PictureRows.java" "        return PictureSequences.aiContrastShown(hdrType) || PictureHolds.hdr10Shown(hdrType);" "        return PictureSequences.aiContrastShown(hdrType);"
+mut uo_ai_shown_stock "$PA/X50PictureRows.java" "        return env.aiContrastInHdr || PictureSequences.aiContrastShown(hdrType) || PictureHolds.hdr10Shown(hdrType);" "        return env.aiContrastInHdr || PictureSequences.aiContrastShown(hdrType);"
 mut uo_local_row_hidden "$PA/X50ProPictureRows.java" "                    if (!PictureHolds.hdr10Shown(t)) x.hide(FeatureId.PICTURE_LOCAL_CONTRAST);" "                    x.hide(FeatureId.PICTURE_LOCAL_CONTRAST);"
 mut uo_local_hdr10_refused "$PA/X50ProPictureRows.java" "                if (!ProPictureSequences.sdrRowsShown(t) && !PictureHolds.hdr10Shown(t)) return" "                if (!ProPictureSequences.sdrRowsShown(t)) return"
 mut uo_wire_no_event "$PA/X50AiPq.java" "            PictureChecks.onTvEvent(type, msg, X50AiPq::holdCheck);

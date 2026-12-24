@@ -207,7 +207,8 @@ final class PictureSequences {
 
     /**
      * Stock PictureFactory PICTURE_IMAGE_AI_CONTRAST: the row is gone while HDR content plays (isPlayingHdr), on the
-     * X50 and the RS30 alike; Lumen reads it as getHdrType != 0 (ProPictureSequences.sdrRowsShown).
+     * X50 and the RS30 alike; Lumen reads it as getHdrType != 0 (ProPictureSequences.sdrRowsShown). The TITANs keep it
+     * from v1.3.38 on (X50FirmwareRows.aiContrastInHdr).
      */
     static boolean aiContrastShown(int hdrType) {
         return ProPictureSequences.sdrRowsShown(hdrType);

@@ -42,6 +42,12 @@ final class X50FirmwareRows {
         }
     }
 
+    /** Does the stock menu of this model on {@code firmware} keep the AI contrast switch while HDR content plays? */
+    static boolean aiContrastInHdr(String bootModel, String firmware) {
+        return ModelMenu.AI_CONTRAST_IN_HDR.contains(ModelMenu.of(bootModel))
+                && GmpfFirmware.AI_CONTRAST_IN_HDR.offered(GmpfModel.ruleOf(bootModel), firmware);
+    }
+
     /** Is {@code f} a row of the v1.3.38 dynamic black page? */
     static boolean dynamicBlack(FeatureId f) {
         GmpfFirmware fw = firmwareOf(f);

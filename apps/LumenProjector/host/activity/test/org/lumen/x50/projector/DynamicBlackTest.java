@@ -62,7 +62,7 @@ public final class DynamicBlackTest {
                 GmpfHash.X50.equals(x50.hashOn(V1264)) && GmpfHash.X50.equals(x50.hashOn("")) && GmpfHash.X50.equals(x50.hashOn(null)));
         ok("the v1.2.54 pair stays its own", GmpfHash.X50_V1254.equals(x50.hashOn(GmpfHash.X50_V1254_FIRMWARE)));
         for (GmpfFirmware f : new GmpfFirmware[]{GmpfFirmware.DYNAMIC_BLACK_LEVEL, GmpfFirmware.SUBTITLE_MASK,
-                GmpfFirmware.HDMI_COLOR_SPACE}) {
+                GmpfFirmware.HDMI_COLOR_SPACE, GmpfFirmware.AI_CONTRAST_IN_HDR}) {
             ok(f + ": offered on X50 v1.3.38 only", f.offered(x50, V1338) && f.offered(x50, " v1.3.38 ") && !f.offered(x50, V1264)
                     && !f.offered(x50, "") && !f.offered(x50, "v1.2.54") && !f.offered(x50, "v1.3.39"));
             ok(f + ": never on the TITAN v1.2.99 or an unknown model",

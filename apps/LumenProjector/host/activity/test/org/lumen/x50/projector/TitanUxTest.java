@@ -44,6 +44,7 @@ public final class TitanUxTest {
         // the TITAN overseas v1.3.44: the v1.3.38 rows, but its picture database dropped the vendor link tone mapping ->
         // AI contrast (devices/_menu/stock_pq_hold.tsv dtm_ai no)
         for (String m : new String[]{"H0061", "H0062", "H0063"}) keepContrast(m, DynamicBlackTest.V1344);
+        aiContrastInHdr();
         keepTriggers();
         for (String m : new String[]{"H0061", "H0062", "H0063", "G0111", "G0100", "G0155", "G0170", "G0114", "G0109", "G0104"}) {
             dbleOff3d(m, "");
@@ -177,6 +178,48 @@ public final class TitanUxTest {
             @Override public boolean put(String key, int value) { m.put(key, value); return true; }
         });
         return m;
+    }
+
+    /** Does the stock menu of {@code m} on {@code firmware} keep the AI contrast switch in HDR: a TITAN from v1.3.38 on. */
+    static boolean stockKeepsAi(String m, String firmware) {
+        return m.startsWith("H") && (DynamicBlackTest.V1338.equals(firmware) || DynamicBlackTest.V1344.equals(firmware));
+    }
+
+    /**
+     * AI contrast while HDR plays, the user's option Same contrast and DBLE everywhere off (stock): the TITANs show the
+     * row and take a change from v1.3.38 on, in HDR10 and in every other HDR kind; their v1.2.99, the X50s, the RS30 and
+     * the MIRA line hide it and send nothing.
+     */
+    static void aiContrastInHdr() throws Exception {
+        keepStore();
+        String[][] units = {{"H0061", DynamicBlackTest.V1344}, {"H0062", DynamicBlackTest.V1344}, {"H0063", DynamicBlackTest.V1344},
+                {"H0061", DynamicBlackTest.V1338}, {"H0062", DynamicBlackTest.V1338}, {"H0063", DynamicBlackTest.V1338},
+                {"H0063", "v1.2.99"}, {"H0063", ""}, {"G0111", DynamicBlackTest.V1338}, {"G0100", DynamicBlackTest.V1338},
+                {"G0155", "v1.1.78"}, {"G0171", "v1.2.11"}, {"G0104", "v1.4.3"}};
+        for (String[] u : units) {
+            Rs30RowsTest.FakePicture pic = new Rs30RowsTest.FakePicture();
+            ProPictureTest.FakePro pro = new ProPictureTest.FakePro();
+            Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(u[0], pic, pro, null, u[1]);
+            boolean stock = stockKeepsAi(u[0], u[1]);
+            String at = u[0] + " " + u[1] + ": ";
+            r.hal.picMode = pageMode(r);
+            ok(at + "SDR: the AI contrast row is there", !r.read().hidden(FeatureId.PICTURE_AI_CONTRAST));
+            for (int t : u == units[0] ? new int[]{1, 2, 4, 5, 6} : new int[]{1}) {
+                pro.hdrType = t;
+                pic.ai = 1;
+                pic.log.clear();
+                MenuState s = r.read();
+                ok(at + "HDR type " + t + ": the AI contrast row " + (stock ? "stays with its value" : "is hidden") + ", as stock",
+                        s.hidden(FeatureId.PICTURE_AI_CONTRAST) != stock && "on".equals(s.get(FeatureId.PICTURE_AI_CONTRAST)));
+                ResultKind k = r.set(FeatureId.PICTURE_AI_CONTRAST, "off").kind;
+                ok(at + "HDR type " + t + ": off is " + (stock ? "sent and read back" : "refused, nothing sent"), stock
+                        ? k == ResultKind.DONE && pic.ai == 0 && has(pic.log, "toggleAIContrast(0,0)")
+                        : k == ResultKind.REFUSED && pic.ai == 1 && !has(pic.log, "toggleAIContrast"));
+            }
+            pro.hdrType = 1;
+            ok(at + "HDR10: the local contrast row stays hidden, as every stock", r.read().hidden(FeatureId.PICTURE_LOCAL_CONTRAST));
+        }
+        PictureHolds.use(null);
     }
 
     /** One check of every held setting of the rig's model, as X50AiPq runs it on the HAL thread after a trigger. */
@@ -350,7 +393,7 @@ public final class TitanUxTest {
             r.hal.log.clear();
             ok(at + "option on, HDR type " + t + ": nothing written, the rows as stock", checkAll(r, pic, pro) == org.lumen.aipq.PictureHold.SKIPPED
                     && !has(pic.log, "toggleAIContrast") && !has(pro.log, "setUcdLevel") && !has(r.hal.log, "setTvDynamicContrastEnable")
-                    && (!ai || r.read().hidden(FeatureId.PICTURE_AI_CONTRAST)));
+                    && (!ai || r.read().hidden(FeatureId.PICTURE_AI_CONTRAST) != stockKeepsAi(m, firmware)));
         }
         pro.hdrType = 0;
         r.hal.dynContrast = false;
@@ -419,7 +462,8 @@ public final class TitanUxTest {
         ok(at + "option off: a reload check does nothing", checkAll(r, pic, pro) == org.lumen.aipq.PictureHold.SKIPPED && pic.ai == 1
                 && !has(pic.log, "getAIContrastStatus"));
         pro.hdrType = 1;
-        ok(at + "option off, HDR10: the AI contrast and local contrast rows gone again (stock)", (!ai || r.read().hidden(FeatureId.PICTURE_AI_CONTRAST))
+        ok(at + "option off, HDR10: the AI contrast and local contrast rows as stock again",
+                (!ai || r.read().hidden(FeatureId.PICTURE_AI_CONTRAST) != stockKeepsAi(m, firmware))
                 && (!local || r.read().hidden(FeatureId.PICTURE_LOCAL_CONTRAST)));
         pro.hdrType = 0;
         // the one-time move from the older options: on, nothing held yet: the first check holds the screen, writes nothing

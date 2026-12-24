@@ -382,8 +382,8 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         this.features = unitIrisLight(featuresOf(bootModel, firmware), bootModel);
         PictureHolds.offer(this.features);                  // the settings Same contrast and DBLE everywhere holds
         this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(X50MenuTokens.PM_IMAX);
-        X50RowsEnv env = new X50RowsEnv(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, halThread, main,
-                host, features, this::readNow, eyeOptions);
+        X50RowsEnv env = new X50RowsEnv(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware,
+                halThread, main, host, features, this::readNow, eyeOptions);
         this.eye = new X50EyeRows(env);
         this.keystone = new X50KeystoneRows(env);
         this.picture = new X50PictureRows(env);

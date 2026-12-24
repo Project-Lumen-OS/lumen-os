@@ -1,0 +1,2 @@
+- AI contrast can be switched while HDR plays (TITAN Noir, Noir Pro and Noir Max with XGIMI firmware 1.3.38 or 1.3.44): XGIMI's own menu for these projectors keeps the switch there, but Lumen hid it unless Same contrast and DBLE everywhere was on. On the other projectors XGIMI's menu hides it during HDR, and Lumen still does the same.
+- Checked by tests, not yet on a projector.

@@ -250,11 +250,12 @@ final class X50PictureRows extends X50Rows {
     }
 
     /**
-     * The AI contrast row while HDR content plays: stock hides it (PictureSequences.aiContrastShown); with the user's
+     * The AI contrast row while HDR content plays: the stock of the TITANs keeps it there from v1.3.38 on
+     * (X50FirmwareRows.aiContrastInHdr), every other stock hides it (PictureSequences.aiContrastShown); with the user's
      * option Same contrast and DBLE everywhere on it stays for HDR10, where the option holds the user's value (PictureHolds).
      */
     private boolean aiContrastShown(int hdrType) {
-        return PictureSequences.aiContrastShown(hdrType) || PictureHolds.hdr10Shown(hdrType);
+        return env.aiContrastInHdr || PictureSequences.aiContrastShown(hdrType) || PictureHolds.hdr10Shown(hdrType);
     }
 
     /** The option Same contrast and DBLE everywhere: this model's row, with the content kind read to gate it. */

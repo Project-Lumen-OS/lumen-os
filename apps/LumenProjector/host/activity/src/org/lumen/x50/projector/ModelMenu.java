@@ -133,6 +133,13 @@ enum ModelMenu {
     static final java.util.Set<ModelMenu> AF_TIPS =
             java.util.Collections.unmodifiableSet(java.util.EnumSet.of(X50, TITAN));
 
+    /**
+     * The models whose stock settings app leaves the AI contrast switch in the menu while HDR content plays: the TITANs,
+     * whose builds are the overseas ones, from v1.3.38 on (X50FirmwareRows.aiContrastInHdr). The settings app of every
+     * other family model hides the switch there.
+     */
+    static final java.util.Set<ModelMenu> AI_CONTRAST_IN_HDR =
+            java.util.Collections.unmodifiableSet(java.util.EnumSet.of(TITAN));
 
     /**
      * The picture rows every X50 family stock tree has (dianapro, dianamax, dianahy*, athena35ultramax; the image page:
