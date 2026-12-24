@@ -158,6 +158,11 @@ for w in '        return prefs(c).getBoolean(KEY, false);' \
   grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/HudSwitch.java" \
     || { echo "FAIL picture HUD: HudSwitch is not off by default or stores junk: $w"; red; }
 done
+# a write that was taken is told to Lumen Core, as a write to the device is (FeatureWatch; the behaviour itself:
+# test/robolectric MenuReadsTest)
+for w in '        if (!write(c, f, value)) return false;' '        FeatureWatch.changed(f, value);'; do
+  grep -qxF -- "$w" "$GMS" || { echo "FAIL settings of the menu: ModuleScreens lost: $w"; red; }
+done
 # a Bluetooth pairing request while a panel of ours is on screen (a tester, Z9X HB beta38: Android's Pair / Cancel prompt
 # opened BEHIND the menu window): the menu's own page as stock's own window, a code to type in goes to Android's prompt
 # with our panel closed (BtPairStep; the pages of every variant: test/snapshots/bt/bt_pair.txt, --update rewrites it)

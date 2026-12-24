@@ -121,10 +121,13 @@ public final class MenuReadsTest {
     }
 
     /** The menu of a projector whose profile has these game modes, and the eye protection when {@code eye}. */
-    private MenuController menu(String gameModes, boolean eye) throws Exception {
+    private MenuController menu(String gameModes, boolean eye) throws Exception { return menu(gameModes, eye, ""); }
+
+    /** The same with {@code more} features in the profile. */
+    private MenuController menu(String gameModes, boolean eye, String more) throws Exception {
         String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {"
                 + "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"game.mode\": {\"options\": [" + gameModes + "]}"
-                + (eye ? ", \"eye\": {\"options\": [\"off\", \"on\"]}" : "")
+                + (eye ? ", \"eye\": {\"options\": [\"off\", \"on\"]}" : "") + more
                 + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
         File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
@@ -262,6 +265,28 @@ public final class MenuReadsTest {
         assertThat(told).containsExactly("game.mode=fast", "game.mode=off").inOrder();
         m.show(GAME_ROW);
         assertThat(rows(ChoiceRow.class).get(0).getSelected()).isEqualTo(0);
+    }
+
+    /**
+     * A setting that the app keeps itself is no write to the device, and Lumen Core hears of it all the same: what follows
+     * such a row (Picture HUD was one) worked only after a restart.
+     */
+    @Test
+    public void lumenCoreHearsOfTheMenusOwnSettingsToo() throws Exception {
+        MenuController m = menu("\"off\", \"on\"", false, ", \"" + FeatureId.SETTINGS_NO_CONTACT.id + "\": {}");
+        m.show(MenuRequest.ROW + FeatureId.SETTINGS_NO_CONTACT.id);
+        device.answerAll(state("standard", "off"));
+        ToggleRow row = null;
+        for (ToggleRow r : rows(ToggleRow.class)) if (FeatureId.SETTINGS_NO_CONTACT.id.equals(r.key())) row = r;
+        assertThat(row).isNotNull();
+        PageAccess.activate(row);
+        assertThat(device.writes).isEmpty();
+        assertThat(told).containsExactly("settings.no_contact=on");
+        device.answerAll(state("standard", "off"));
+        PageAccess.activate(row);
+        assertThat(told).containsExactly("settings.no_contact=on", "settings.no_contact=off").inOrder();
+        assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_REMOTE_QUIET, "perhaps")).isFalse();    // not taken: not told
+        assertThat(told).hasSize(2);
     }
 
     /** Off and on are one switch, in the popup too: no list of two. */

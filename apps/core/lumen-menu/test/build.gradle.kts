@@ -2,7 +2,7 @@
 // lumen-menu host tests on Gradle (docs/TESTING.md): ./gradlew :lumen-menu:check
 //   test             JUnit 5 + Truth: InputCopyUnreadTest (a picture mode that was not read is copied nowhere)
 //   robolectricTest  MenuReadsTest (test/robolectric): the real MenuController with its rows and popups over a device
-//                    whose answers the test gives: late reads, refused writes, features the unit does not have
+//                    whose answers the test gives: late reads, refused writes, features the unit does not have, what Core hears of
 // The rules, the snapshots of every profile and the wiring still run from test/run.sh and the folders beside it.
 plugins {
     id("lumen.host-test")
