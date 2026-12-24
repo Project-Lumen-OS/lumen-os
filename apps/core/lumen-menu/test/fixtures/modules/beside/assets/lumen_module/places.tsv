@@ -1,0 +1,9 @@
+# Each anchor alone and those that stand for each other. One that leaves a menu shows in test/snapshots/places/modules.txt.
+beside	contrast	picture.dynamic_contrast
+beside	black	picture.black_tuning	picture.dynamic_black	picture.dynamic_contrast
+beside	hdr	picture.hdr	picture.hdr_mapping
+beside	three_d	picture.3d
+beside	gamut	picture.gamut
+beside	edid	hdmi.edid	hdmi.range
+beside	screen	picture.dv_screen	hdmi.edid	hdmi.range
+beside	earc	sound.earc	sound.output

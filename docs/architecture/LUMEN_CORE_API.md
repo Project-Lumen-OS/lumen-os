@@ -1,0 +1,558 @@
+# Lumen Core API
+
+Lumen Core is the system side in every image (inside the one projector app, the only HAL client of its family); a Store
+module is a plain APK that asks Core. The algorithm lives in the module, the hardware access and the safety limits live
+in Core, so that future add-ons need no system update. This file says how it works.
+[LUMEN_CORE_API_REF.md](LUMEN_CORE_API_REF.md) lists every name of the protocol and is generated from the code. The
+modules of the Store are in a repository of their own, [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules),
+which has a copy of both files. No image has a module: Lumen Store brings them, and it can bring a newer Lumen Core too.
+
+A published module relies on what stands here. So a name, a key, a value or an anchor of the menu that is in use only gets
+company: it does not go away and keeps its meaning. What is new gets a new level.
+
+## Transport, trust, versions
+
+- Door: one Binder call per operation, `ContentResolver.call("org.lumen.core", op, null, Bundle)` answered by
+  `LumenCoreProvider` (`apps/core/lumen-core`). It is a Binder transaction with a typed Bundle schema (String, Boolean,
+  Integer, Long, String[], int[]; one IBinder: the session token). No generated AIDL stub on purpose: the projector app
+  of a stable AIDL family keeps exactly one HAL transport (`tools/devices/check_aidl_hal.py`), and a provider call needs
+  no bind before the first call. Wire names: `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java`.
+- Permission `org.lumen.permission.CORE`, `signature|knownSigner`, declared by the projector app of every family
+  (`apps/LumenProjector/core/AndroidManifest.xml`, `apps/LumenProjector/host/activity/AndroidManifest.xml`) with
+  `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
+  on every call (a provider's call() is not checked by Android).
+- Levels: `CoreProtocol.API` = 12, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+  `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row, level
+  6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed `frames.feed`,
+  the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level 9"), level 10 =
+  `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event. A Core lists in `caps` only what it
+  has. `info` answers both numbers; it also answers `unit` (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the
+  serial, never the serial; "" when the serial is not readable) and `stock` (the stock firmware's version, "" when
+  unknown), what a module may send to Lumen's servers instead of `serial_sha256` (a plain hash of a structured serial,
+  so never part of a report); a catalog build names `min_core`; an older Core never sees a module that needs more.
+- Core itself updates through the Store: a new level reaches a
+  unit as a Core update, not an image. A module whose `min_core` the unit's Core lacks is shown with "Needs a newer
+  Lumen Core" and its page offers that Core update first (Store `Access.coreFirst`). When `LumenCore.start` went through,
+  Core writes its health line `sys.lumen.core.health` = "PACKAGE VERSION_CODE" (`org.lumen.core.CoreHealth`); the image's
+  watchdog takes back a Store update of Core that does not write it in time or keeps crashing.
+- What a Core update can change: everything inside the APK (this API and its levels, capabilities, HAL call tables and
+  codes, family rows, limits, menu, strings). What it cannot: the image's privileged permission grants (an update
+  requests no permission its image Core does not, `apps/store/core_permissions.tsv`), `persistent`, `sharedUserId`, the
+  signer, init services and their verbs (`lumen_edid`, `lumen_hdmirx`, `lumen_kmod`, ...), SELinux, overlays, base
+  patches, props. Those need an image.
+- The image's generic root verbs for later Core updates: `lumen_kmod` (kernel modules, level 7) and `lumen_nodes`
+  (`platform/image/lumen_nodes.rc` / `.sh`, root oneshot on `sys.lumen.nodes.req`, only after the boot completed): Core
+  writes `files/lumen_nodes/req` ("req TOKEN", then `write PATH VALUE` / `prop NAME VALUE` lines, at most 32) and sets
+  `sys.lumen.nodes.req` = TOKEN; the answer is `sys.lumen.nodes.done` = "TOKEN ok" | "TOKEN refused WHY" | "TOKEN failed
+  LINE". Only Lumen Core's own request (packages.list name, platform signer, owner uid), only what the installed Core
+  APK declares in `assets/lumen_core/root_nodes.tsv` (apps/core/lumen-core; empty today, a Core update adds a row with
+  the code that needs it), and only inside the image's fence: `/sys` and `/proc/sys` nodes except block, storage, bus,
+  firmware, debug, DLP, factory, calibration, power-state, driver-binding and panic ones (also after symlinks);
+  `persist.lumen.*`, `sys.lumen.*`, `vendor.lumen.*` properties except the watchdog's `*.lumen.core.*`. One refused line
+  = nothing done. No capability uses it yet (no API level): the first Core update that needs it adds the client.
+- Threads: a capability's monitor guards its state only and is never held across a
+  vendor, bridge or root helper call that can take long (a menu write, a receiver read, an EDID bridge or kernel
+  module loader answer); such calls run under a lock of their own, taken only by module calls and workers. The kill
+  switch (`clientGone`) returns at once and leaves its vendor calls to a worker; `limits`, a fresh `info` and the
+  unit's change listeners never wait for a slow call. Host test: `MainThreadWaits` (lumen-core tests) holds one
+  caller inside the slow call and fails when another action waits for it (HdmiAudioCapTest, StereoCapTest,
+  KernelModulesTest). Not yet so: `light` (LightGovernor: HAL calls of a few ms under its monitor) and the frame and
+  DBLE capture of MT9681 ("Frames" below).
+
+### Signers per family (who may call)
+
+| projector app | families | preinstalled module (image key) | Store module (module key) |
+|---|---|---|---|
+| `apps/LumenProjector/core` manifest: platform-signed, no sharedUserId (platform_app; priv-app where the family's recipe puts it) | the gmpf, HIDL and Play 6 families | `signature`: same platform key | `knownSigner` |
+| `apps/LumenProjector/host/activity` manifest: platform-signed, `sharedUserId android.uid.system` (system_app) | MT9681 (X50/TITAN, RS30, MIRA/AURA) | `signature`: same platform key | `knownSigner` |
+
+The permission's owner is the projector package in both cases; Android grants `signature` against its signer and
+`knownSigner` against `knownCerts`, independent of the owner's uid or SELinux domain, so one module APK signed by the
+module key gets CORE on every family. Preinstalled modules are re-signed with each model's platform key by the image
+signing like every image app (`ModuleTrust`: a system `org.lumen.module.*` package with the image key); their Store
+updates are per-model builds (kind `app`).
+
+## Operations and capabilities
+
+Menu operations (every model, the menu engine's own refusals and writes): `info`, `caps`, `features`, `read`, `set`,
+`run`, `open`. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
+limits, so a module adapts instead of guessing by model. Every answer carries `event_seq`.
+
+| capability | where | verbs | what |
+|---|---|---|---|
+| `session` | Core, every model | open, close | `open` takes a Binder of the module's process; Core links to its death: the kill switch |
+| `settings` | Core, every model | get, put, remove, all | a store per module package in the projector app's data; 64 keys, 64-char keys, 4 KB values |
+| `events` | Core, every model | poll | `screen` on/off, `source` (about to change), `feature` ID=VALUE (every menu write: menu, network API, module), `picture_mode`, `light_back`, `stereo` (the 3D mode now: a mode token or `off`); newest 64 kept |
+| `rows` | Core, every model | value, set | the value of one of the caller's own menu rows (ModuleRows): the user's choice or the row's default; kept in the module's settings store (`row.ID`), each change an event `feature` `PACKAGE/ID=VALUE` (level 4). Level 6: `set ID VALUE` writes one of the caller's own rows (a value the row has; the menu and the module's run follow, an event `feature` as for the user's write). Level 5: a module that runs may write `settings.put note.ID TEXT`; while the row is on the menu shows TEXT under it instead of the row's summary (the network API app: pairing code and address), and removes it when it stops |
+| `control` | Core, every model | key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall | level 5, only for apps signed with this image's platform key (a module-key caller is denied): the remote's and Lumen Home's requests besides the menu rows, each one method of the menu engine (lumen-menu MenuRemote, no HAL call of its own); the network API app (`netapi`) answers its HTTP clients with these and the menu operations (`apps/core/lumen-netapi`); `info` also answers `name` and `device` |
+| `light` | family light + Core limits | info, user, dim, back, off, on, state | LightGovernor (below); MT9681 today |
+| `stereo` | Core, every model whose hardware shows 3D (StereoCap, `LumenCore` StereoCaps) | info, set, back, receiver | level 6: the projector's 3D mode for the 3D Store modules (`modes3d`, `auto3d`). `info`: the modes this unit takes (`options`) and the mode now (`value`, read at most once per the unit's limit); `set VALUE`: a mode or `off`, the stock refusals pass through (`refused`, `reason`: `no_video`, `hdr`, `uhd`, `vendor` or the menu's own text), the last module to set holds the mode; `back`: the holder's mode goes off, only while it still shows (a mode the user or the vendor changed is never touched); the holder's stop, death or removal does the same (the kill switch). `receiver` (where `lumen_hdmirx` ships, at most once per `receiver_ms`): the HDMI receiver's active size, interlace and the 3D_Structure the source announces in a whole, checked VS packet (-1 none). The 3D path is data: the menu's stock `picture.3d` row on every family that has one (the menu engine's refusals and read-back, no vendor call of Core), a family's own runtime path where the stock menu hides 3D while the hardware shows it (`LumenCore.stereo`, aidl-gmpf `display/RuntimeStereo`: DisplayManager 22/24, its conditions checked first, the light level given back, the end of the video watched). Limits: `modes`, `read_ms`, `receiver_ms`, `receiver_periodic` |
+| `frames` | family capture | info, lit, stats, level, close, feed | MT9681: one capture thread for all modules, numbers only; level 9 `feed`: per-frame stats and a 160 x 90 thumbnail at 4 a second, reduced once for every subscriber (section "Level 9") |
+| `dble` | family | off, back | vendor dynamic black off, held per module (stored choice untouched), busy while an owner holds it |
+| `signal` | every model with a signal panel | info | the family's SignalReader: port, size, refresh, HDR type, VRR/ALLM/game, range, DV mode, chip timing; at most one read a second |
+| `sensors` | every model with a sensor card | read | the family's SensorReader: temperatures (system, light, DMD, SoC), ToF; at most one read a second |
+| `hdmi_audio` | families whose image ships the EDID bridge (MT9681 today) | info, pcm, back | the HDMI inputs' EDID offers LPCM 5.1 / 7.1 while the sound goes to an eARC receiver (level 3, below) |
+| `kmod` | Core, every model; loads only where the image's kprofiles.tsv has a row for the running kernel | info, load, unload, param | level 7: the calling module's own kernel modules into the running stock kernel through the image's root loader `lumen_kmod` (below); limits `profile` (empty: this kernel loads nothing), `hub_api` |
+| `cec` | every family whose framework runs a CEC TV (`HdmiControlManager.getTvClient()`; installed at start, absent elsewhere) | info, devices, history, send | level 8: the HDMI-CEC bus through Android's HdmiControlService (section below); limits `history_ms`, `send_ms`, `sends` |
+| `edid` | families whose image ships the EDID bridge (MT9681 today) | info, read | level 8: the HDMI inputs' stock EDID files, READ ONLY (section below); limits `read_ms`, `write` = none |
+| `overlay` | Core, every model | info, show, hide | level 9: one declarative card of the calling module in Core's one overlay window, hidden under every menu (section "Level 9") |
+| `hud` | Core, every model | info, put | level 9: the calling module's fields on the picture HUD line, kept 2 s after its last put (section "Level 9") |
+| `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
+| `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
+| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write the professional picture page's own control) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+
+## The light (LightGovernor, apps/core/lumen-core)
+
+The family hands over the calls it already makes and its limits; Core enforces for every module:
+- range: `dim` clamped to the family floor and to the user's own light (never brighter than he set it), answered
+  `clamped`;
+- rate: one dim per `write_ms`, an off at least `off_ms` after the last on, else `limited` and nothing written;
+- one holder per kind, off over dim, another module gets `busy`;
+- lease: a holder silent past `lease_ms` gets its light back; a good frame of that module renews it;
+- kill switch: the module's process dies (session token), Core unbinds it, or the package is removed: what it held
+  comes back at once; a sleep parks it for the standby, the wake gives it back;
+- RAM marks (`sys.lumen.black_frame.off`, `sys.lumen.dynamic_light.dim`) written before the light goes off or dims: a
+  restart of the projector app gives it back, a reboot brings the stored light back by itself; the crash handler gives
+  it back first;
+- nothing is written while the light is the user's: an `on` or `back` of a module that holds nothing makes no HAL call.
+
+MT9681 (`X50CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s; dim =
+DisplayManager 116 with bSave 0, back = the same call at the user level, off/on = picture mute (DM 27), pause = HDR, 3D,
+game, light off, a vendor DBLE turned on against a module's hold.
+
+## Frames (MT9681 X50ModuleCaps)
+
+No raw frame ever leaves Core. ONE capture thread (`FrameHub`, thread `LumenFrames`) captures at a fixed pace
+(`pace_ms` 40 in the limits, `rate=pace`) while any module holds a frames lease, and reduces each frame in ONE pass
+(`FrameStats.scan`) to what its clients asked: `lit` (black, noise_max, allowance) counts its lit pixels (Turn off
+light on black frames) and says whether the user's own Turn off screen holds the light; `stats` (bar, subtitle)
+answers mean, bright end, picture rows between bars, the 32-bin luma histogram and the scene pixels (Dynamic laser),
+plus `peak` (the brightest channel of the brightest 0.05 % of the picture between the bars, subtitles included: what
+the vendor's DBLE sees), `white` (pixels whose brightest channel is 250 or more and that are not warm, red minus blue at
+most a tenth of red: FenceMan's near-white light, ClipGuard.h 2.49.0) and `area` (the pixels those two count); `level`
+= `peak` alone (ClipGuard on a level 1 client). `info`/`caps` give the capture size, the pace and `dble_level`;
+per-zone statistics are not offered (`zones=0`).
+
+Per frame (level 2): every capture gets the next frame number. A call answers the first frame newer than `after` (the
+module's own last `seq`) or, without it, than the last frame this session got, waiting at most `wait_ms` (300) for it;
+a frame already there is read without a lock, and no call waits for a capture in progress or for another module. So a
+module calls in a loop and gets each frame once, at the capture's pace, without polling. The answers carry `seq`,
+`age_ms` (since the capture) and `capture_ms` (what the vendor's captureOneSync took). The pace: the vendor delivered
+about 20 frames a second on a TITAN Noir Max (600 frames in 30 s); 40 ms caps it at 25. The
+one pass costs 0.41 ms per 640x360 frame on a build host against 0.44 ms for the two passes it replaces
+(`vendors/xgimi/modules/lumen-aipq/test/FrameScanTest.java`, printed by its run): about 1 % of one host core at the
+pace. A Core of API 9 or older captures once for every module call, with a full pass each, and a DBLE switch can wait
+behind a capture there.
+
+DBLE: `dble.off` holds the vendor's dynamic black off for this module (renew within 3 s), `dble.back` ends this
+module's hold; DBLE comes back only when the LAST holder lets go (`DbleLease`), and Core ends a module's hold by itself
+when its session dies, closes or its lease runs out (kill switch, TitanUxTest moduleCaps). `owner=1` on off: the module
+drives the laser (Dynamic laser) and owns DBLE while it holds it; the others' off answers `busy` and holds nothing, an
+owner arriving takes over from the switchers (ClipGuard), who learn `busy` at their next call; one owner at a time.
+Dynamic laser holds DBLE only while its rule acts (`DynamicLightRun.active`): paused for HDR, 3D, game, Full frame to
+black or a DBLE turned on, it gives DBLE back at once. On the HAL side a DBLE that is on because nobody holds it is no
+pause; only one turned on against a hold is (`DbleSwitch.turnedOn`, no fight). The answers carry `dble_ms` (what
+the vendor's last DBLE call took on the HAL thread, outside the capture) and `dble_level`, the user's DBLE strength
+(`DbleStrength`): `high`, `low` or empty. DisplayManager 175 getDynamicBlackLevel (3 high, else low) on a firmware with
+that row (X50/TITAN 1.3.38 and later), else the vendor's `xgimiconfig/<MODEL>/dlp/dynamicBlack.ini`: `type = 2` with
+`force_level = 3` high (RS30 G0169, G0171), `force_level = 1` low (X50/TITAN 1.2.x, G0155, MIRA), anything else (type
+3: G0170, the old RS30 line, AURA) empty. The path: provider call, the HAL thread's queue, then off = two vendor calls
+(read the DBLE type, write 0), back = one write. What the laser does after the write (at once or
+with its own ramp over several frames) is in no trace or note; FenceMan measured DBLE's climb with DBLE on (about
+1.3 s to full at High), not the switch. Until a device run measures it, a module must assume the switch may take
+several frames.
+
+What this gives ClipGuard's scene rules (FenceMan's HTPC rules, clipguard SceneRules): a bright scene
+gate on APL or peak with hysteresis, and a hold at cuts (DBLE off on the first bright frame seen, held N frames of the
+signal, at the frame rate ClipGuard reads from `signal.info` every second: 32 frames of a 24p film = 1.33 s). No
+look-ahead on HDMI without input lag: the reaction is the capture of the frame after the cut (at most one pace) plus
+`dble_ms` plus the laser's own response, that is a frame or two at best; the first bright frame can still clip, the slow
+climb after it no longer does. ClipGuard switches DBLE only; it never changes the picture.
+
+## Multichannel PCM from HDMI (hdmi_audio, level 3)
+
+For the module Multichannel audio from HDMI (`mcpcm`): a Nintendo Switch 2, or a media player with a 7.1
+FLAC, sends multichannel PCM only to a sink whose EDID says so. Every stock input EDID of every XGIMI family says LPCM 2
+channels + speakers FL/FR, and the vendor's own rewrite of the inputs' audio block (xcker CalculateEdidBySadInfo, fed
+with the eARC capabilities or the soundbar's CEC answer) never touches LPCM or the speaker allocation.
+
+- `hdmi_audio.pcm channels=6|8`: Core (lumen-core HdmiAudioCap) makes every EDID file of every HDMI input a copy of the
+  unit's own stock file with the LPCM descriptor's channel count and the speaker allocation changed (EdidAudio: four
+  bytes and the CTA checksum, nothing moved; the gate `onlyAudioChanged` runs on every copy), the image's root bridge
+  `lumen_edid` (vendors/xgimi/image/lumen_edid.rc / .sh) binds the copies read-only from a tmpfs over
+  `/mnt/vendor/xgimiconfig/<model>/tv/<name>_<port>.bin`, and the input on screen reads its EDID again by the relink's
+  flip and write back (HdmiRelink.reloadShown: two HPD pulses, the user's EDID version kept). The vendor HAL reads that
+  file whenever it writes the input's EDID index (seen on the X50's stock firmware), so the other inputs read
+  the copy the first time they are on screen (`ports` lists the inputs that did).
+- Safety in Core: refused (`refused`, `reason` = no_earc) unless the sound output is HDMI eARC with the link up (plain
+  ARC carries two PCM channels); taken back the moment eARC goes; one holder (`busy`); `back`, the session's death, its
+  close or the package's removal give the stock files back (each input reloaded when on screen); binds an earlier run
+  of the projector app left are taken away at its start; a reboot drops them. While the bridge binds or unbinds (seconds),
+  a second `pcm` answers `refused`/`busy` at once instead of waiting, and Core's other callers (info, the kill switch)
+  never wait for the bridge.
+- `route` (limits and info) names the path the received PCM takes: `dsp` = the vendor's own sound path. The chip's HDMI
+  RX to eARC hardware bypass (mik.ko MI_AOUT attr 0x120D: an AOUT handle of the ARC/eARC path, one byte on/off, then
+  MApi_AUDIO_SetCommAudioInfo 0x814c) and the vendor's "customer SAD" EDID mode (MI_EXTIN attr 24: a length byte and
+  the SADs, sticky) exist, but mik.ko's user copy (MI_DEV_UserCopyDoSetAttr) sizes every parameter by a table first
+  and has no row for either (TITAN / X50 1.3.38: AOUT 0x1207..0x120E and EXTIN 0x18 answer "Unknown eParamType"): no
+  user space process, stock or Lumen, root or not, can set them; only kernel code can (both are exported symbols).
+  Not measured yet: whether the vendor's own path passes 6 / 8 PCM channels to the receiver.
+- Families: MT9681 (X50 Ultra, Ultra Max, TITAN, RS30, MIRA, AURA: the X50 and RS30 recipes ship the bridge, X50 App
+  installs `EarcPcm`, core feature `earc-pcm`). Z9X and Z9X HB have the same files and the same relink
+  (GmpfRelinkHost), but their images do not ship the bridge. Play 6: no ARC/eARC output, nothing to carry it.
+
+## Kernel modules (kmod, level 7)
+
+A root loader service in the image, asked only by Lumen Core; Store modules bring their built kernel modules. Every
+check is done offline or in Core, before anything is loaded. Every family (MT9681, MT5877, MT9660, MT5889) has the
+loader; a kernel without a profile row loads nothing.
+
+- A module declares its kernel modules in `assets/lumen_kmod/kmod.rows` (lumen-core `KmodRows`, fail-closed): `ko NAME
+  PROFILE ASSET SHA256 [api=N] [params=KEY,..] [stage=STAGE:PRIORITY,..]`, the built `.ko` files next to it, one per
+  kernel profile.
+- The image carries `/system/etc/lumen/kprofiles.tsv` (the vendor layer's table, `KernelProfiles`): per profile the arch,
+  sizeof(struct module) and the module_layout CRC, per stock kernel build its exact `/proc/version`, per profile the Lumen
+  port hub (file, sha256, API major) once it ships. One built `.ko` per profile loads on every kernel of that profile.
+- `kmod.load`: Core refuses before root is asked unless the caller is a trusted module, the kernel's banner is a row,
+  `kernel.modules_disabled` is 0, the module has a row for that profile and each file passes `KernelModules.check`:
+  sha256, ELF class and machine of the profile, `.gnu.linkonce.this_module` = the profile's struct module size,
+  module_layout CRC = the profile's, vermagic after the release = that of a stock vendor module of this unit with the
+  same module_layout (`/vendor/lib/modules`), `.modinfo` name = the row's, a GPL-compatible licence, `depends=` nothing
+  but the hub, `import_ns` nothing but `LUMEN_PORT`, every `lumen_port_*` import of the row's API major and a hub of
+  that API in the image (checked the same way). The full CRC check of every import against each stock kernel of the
+  profile is offline, before a build is published.
+- The root half `platform/image/lumen_kmod.rc` / `.sh` (`u:r:su:s0` oneshot on `sys.lumen.kmod.req`, only after
+  `sys.boot_completed`): the request is read only from the data folder of the Lumen Core package
+  (`org.lumen.projector` or `org.lumen.<line>.projector`, platform-signed, its uid owns the file), so no other app can
+  drive it. It checks the profile again, `modules_disabled`, the sha256 of the copy it stages in `/dev/lumen_kmod`, then
+  runs ONE transaction: the hub first, then the module's kernel modules, `pending` in the journal
+  (`/data/lumen/kmod/journal`) before each insmod and `ok` after a clean kernel log window; a refused insmod or an Oops
+  / BUG / Unknown symbol / disagrees about version / CFI line (also after a 1 s settle) takes everything of the request
+  out in reverse order. Loop guard: a `pending` an earlier boot left, or a crash trace in pstore naming a module, blocks
+  that build for the automatic load until the module is updated; crashes in two boots keep every module out until
+  Core is updated (a newer Core lifts it).
+- Core loads a module's kernel modules again after every boot (once the boot completed, `mode auto`) while it wants
+  them (it asked `load`, not `unload`), sets its declared parameters again (`kmod.param`: only a key its row declares,
+  only `/sys/module/NAME/parameters/KEY`), loads the new build after an update, unloads them when the module asks or
+  is removed (the hub too when no other client needs it). A module's process dying changes nothing.
+- SELinux: the images run permissive and the loader runs in `u:r:su:s0` like every Lumen root helper; it has no
+  domain of its own yet.
+
+## HDMI-CEC and EDID for tools (cec, edid, level 8)
+
+For the CEC tools and EDID info modules (`cec-tools`, `edid-info`, from Avalones'
+HDMI-CEC Inspector and HDMI Edid Center). Core never opens the vendor CEC HAL: system_server is its one client.
+
+- `cec` (`CecCap`, Android side `CecCaps`): `info` = `on` (HDMI-CEC switched on), `physical` (the projector's own
+  address), `options` (the opcodes `send` takes); `devices` = parallel arrays `logical`, `physicals`, `ports`, `types`,
+  `vendors`, `powers`, `names` of the framework's device list; `history` = the framework's own message history (the
+  `hdmi_control` dump, lumen-hdmi `CecDump` + `CecLog`, DUMP, handed to Core by the projector app's `HdmiCoreCaps`
+  where the app has lumen-hdmi; elsewhere `no_history`): `dirs` (R received, S sent, H a 5 V change) and
+  `frames` ("80:9D:10:00", for H "port=1 connected=true"), oldest first, and `times` (parallel: when the framework
+  logged each one, epoch ms as text in the projector's own time zone, "" when a line has none; a Core before times
+  gives no `times`), read at most once a second (a second ask gets the last read with `limited`).
+- `cec.send` with `frame` (int[] 1..16 bytes, header first) sends only what a TV's framework sends itself: `<Vendor
+  Command>` 0x89 (`HdmiTvClient.sendVendorCommand`), `<Standby>` 0x36 or UI command Power Off to a known device
+  (`powerOffRemoteDevice`), `<Set Stream Path>` 0x86 to a known device (`deviceSelect`: the framework wakes it first),
+  a UI command key to the active source (`sendKeyEvent`, the framework's key table: navigation, numbers, media);
+  `<User Control Released>` needs nothing. Everything else is refused before the framework is asked: `frame`,
+  `cec_off`, `unsupported` (polls, queries, Power / Power On, which a TV's framework only does by selecting),
+  `broadcast`, `no_device`, `not_active_source`, `limited` (one send per 200 ms), `failed` (the framework said no).
+  A raw transmit of any frame would need the HAL's second client or a framework change: not done.
+- `edid` (`EdidCap`, Android side the projector app's `HdmiCoreCaps`, feature `hdmi-core-caps`): `info` = `names`
+  (`edid<version>_<input>.bin`), `ports`, `sizes`; `read` adds `data` (lower-case hex). The bridge's read verb only
+  (`EdidBridge.stock`, the stock files the vendor HAL offers), kept and read again at most every 10 s. No verb writes:
+  Lumen's only EDID writes stay the bound copies of `hdmi_audio` and `hdmi_dv` (a few audio bytes and one Dolby byte,
+  taken back with their holders). EdidCapTest holds the Android side of both capabilities to the read (no bind, no
+  unbind, no request property).
+- Families: `cec` wherever the framework has a TV device (every Lumen image, checked at Core start), its history where
+  the projector app has lumen-hdmi (MT9681, Z9X, Z9X HB, RS 20; not the Play 6); `edid` where `EdidBridge.present()`
+  (MT9681). A module asks `caps` and hides what the unit lacks.
+
+## Level 9: analysis feed, overlay host, picture HUD fields
+
+The wire names are in CoreProtocol (CoreProtocolTest pins them); the MT9681 `FrameHub` serves `frames.feed`, Core
+registers `overlay` and `hud` on every family (`OverlayCaps`) and the projector app draws them (`CoreOverlay`); the
+HUD's row is "Picture HUD" of the professional settings (`HudSwitch`, off). Why generic: the picture HUD, the Waveform,
+the Vectorscope and the Brightness meter (luminance histogram in nits with the DBLE clip point, max frame brightness,
+current laser / DBLE level) must never start four captures or four windows. ONE capture, ONE analysis feed, ONE overlay
+host, all in Core; the drawing logic of an OSD lives in its module (the algorithm in the module, hardware and windows in
+Core, as for every module).
+
+### 1. One analysis feed (`frames.feed`)
+
+- Source: Core's ONE frame capture (MT9681 `FrameHub`, thread `LumenFrames`, the capture that Dynamic laser, Turn off
+  light on black frames and ClipGuard already share). The feed never opens a capture of its own: while only feed
+  clients hold a lease the hub captures at the feed pace (`feed_ms`), with any 40 ms client it reuses those frames.
+- Pace: one feed frame every `feed_ms` (250 ms = 4 a second) at most, reduced ONCE for all subscribers; a call waits at
+  most `wait_ms` (default 300, max 600) for a feed frame newer than `after` (its own last `seq`), so a module loops
+  `frames.feed` without polling, exactly like `frames.stats`. Lease: a subscriber silent for 3 s is dropped; the last one
+  gone stops the feed (and the capture when no other frames client is left). `frames.close` ends the lease at once.
+- Families: MT9681 ONLY, where `caps` lists `frames` with `feed` among its verbs (X50 Ultra, Ultra Max, TITAN, RS30,
+  MIRA, AURA). The other families have no frame capture path in our code (the only one is
+  the MT9681 VSS client, `vendors/xgimi/hal/mt9681-aidl`): no feed there; the overlay host and the HUD still work,
+  frame-based fields are hidden.
+- Capture point: the feed's frames are taken at VSS point 8, the video BEFORE the OSD blend (stock `vendor/bin/Cap` of
+  the TITAN / X50 1.3.38: MI 7 VOP2 without OSD; the VSS service maps 9 VIDEO_WITH_UI to MI 7 + OSD and 8 to MI 7
+  alone), so a waveform never measures its own card or a menu; Turn off light on black frames, Dynamic laser and
+  ClipGuard keep point 9 (the picture as shown). A unit that refuses 8 while 9 answers gives the feed at 9. Every feed
+  answer says which: `point` int, `osd` bool (true = Lumen's UI is in the frames); `frames.info` limits `feed_point`.
+  Not live-checked yet: the first `capture probe (point 8)` log line of a unit proves it.
+- Request (Bundle): `want` String[] of `stats` (always cheap), `luma`, `chroma`; `after` long; `wait_ms` int.
+- Answer (every call): `seq` long, `age_ms` int (since the capture), `capture_ms` int, `feed_ms` int,
+  `transfer` String (`sdr` | `pq` | `hlg` | `` unknown, from the signal reader), `point`, `osd`, and with `stats`:
+  - `hist` int[256]: Y' code histogram of the whole captured frame (Y' = BT.709 weights on the captured 8-bit R,G,B,
+    full range 0..255; letterbox bars included);
+  - `max` int: the highest Y' code; `peak` int: the brightest channel of the brightest 0.05 % (what DBLE sees, as
+    `frames.stats`); `apl` int: mean Y' in per mille of 255 (0..1000); `p995` int: the Y' code below which 99.5 % of
+    the pixels lie; `pixels` int;
+  - `dble_level` String (`high` | `low` | ``) as in `frames.info`.
+  - `luma` byte[] `fw` x `fh` (160 x 90, row-major, Y' codes) when asked;
+  - `chroma`: `cb`, `cr` byte[] (`fw`/2 x `fh`/2 = 80 x 45, offset binary 128 = neutral, BT.709) when asked.
+
+  No full-resolution frame ever leaves Core. A waveform and a vectorscope need this thumbnail, and only Lumen-signed
+  modules get it; 160 x 90 at 4 a second is no copy of the film. Protected (secure) video: when the capture refuses or
+  returns no frame, `seq` does not move and the answer says `refused` = `secure` | `no_video`.
+- Nits: the feed gives codes, not nits. Points 8 and 9 are both at the END of the display path (after the scaler, the
+  picture processing and the HDR tone mapping): the codes are display-referred, light on screen ~ peak x (code/255)^2.2,
+  not ST 2084 of the code. `transfer` names the SOURCE signal only. A nits view labels its scale as an estimate.
+- Cost: one extra pass over the capture per feed frame (the same single-pass scan as FrameStats.scan, plus a 4 x 4 box
+  downscale); about 0.5 ms per 640 x 360 frame on a build host, at 4 a second well under 1 % of one core.
+- Limits (`frames.info`, `caps`): `feed_ms`, `feed_w`, `feed_h`.
+
+### 2. One overlay host (`overlay`)
+
+Windows over playback are Core's (UI over video = an overlay window of OverlayHost, never an activity, never blur, never
+a wide-colour window). A module never adds a window; it hands Core a declarative card and Core
+draws it.
+
+- Window: one passive (never focusable, never touchable) `TYPE_APPLICATION_OVERLAY` window of the projector app,
+  trusted overlay where the app holds INTERNAL_SYSTEM_WINDOW (`lumen-ui Overlays.passive`), translucent, on the UI
+  plane only (video keeps its plane, `tools/arch/video_plane.py`).
+- Slots: `line` = the HUD line at the top edge (Core's own HUD, fields from modules: section 3); `panel` = ONE module
+  card, top right by default (max 480 x 270 dp; Core scales a larger image down, never up).
+- One card at a time: the newest `overlay.show` of a module whose own row is on takes the panel; the module that held
+  it gets `refused` `replaced` on every show until the panel is free again (the new holder hides, dies or is turned
+  off) or it calls `overlay.hide` itself; then its next show takes the panel. The HUD line and one card may show together.
+- Hidden, never queued, while any Lumen panel, the quick menu, All settings, a tool screen (focus, keystone, zoom), a
+  notice card, the power menu, the screensaver or screen off is up (`OverlayHost.covered()`, `Notify`, the screen and
+  dream broadcasts: `CoreOverlay`), and back by itself when they go. So no menu screenshot or menu test render ever
+  shows an overlay.
+- Kill switch: the module's session dying, closing, its package removed or its row turned off removes its card at once.
+- Verbs: `overlay.info` -> `slots`, `shown` (bool), `hidden_by` (`menu` | `screen` | ``), `max_w`, `max_h`,
+  `rate_ms` (250); `overlay.show` (Bundle below) -> `shown` | `hidden` (accepted, drawn when the menu goes) |
+  `refused` + `reason` (`size`, `rate`, `row_off`, `no_session`); `overlay.hide` -> ok.
+- Card spec (all optional, Bundle typed values only):
+  - `title` String (<= 32 chars), `text` String[] (<= 6 lines, <= 48 chars each, theme caption text);
+  - `img` byte[] alpha8, `img_w` x `img_h` <= 256 x 256, tinted with `img_ink` (a theme role: `accent` | `on_surface`
+    | `warning` | `muted`), drawn in the card under the text: a waveform or a vectorscope plotted by the module;
+  - `bars` int[] (<= 256) with `bars_max` int: a histogram as bars; `marks` int[] (bar index or image x) with
+    `mark_labels` String[] (<= 4): vertical marker lines (DBLE clip point, max frame brightness);
+  - `curve` int[] x0,y0,x1,y1,... (<= 512 points, image coordinates): a polyline;
+  - `grid` String: `none` | `ire` (0/50/100 lines) | `vector` (vectorscope targets);
+  - `place` String: `tr` (default) | `tl` | `br` | `bl` | `bottom` (a full-width strip at the bottom edge); an unknown
+    value is `tr`, never a refusal.
+  Without `img`, `bars` and `curve` are drawn in a chart of 256 x 128 (the curve's coordinates in that box); with `img`
+  the chart is the image (bars and marks spread over its width).
+  Payload <= 64 KB, one `show` per `rate_ms` (sooner: `refused` `rate`, nothing drawn). Core draws on its main thread
+  into one cached bitmap per card, colours and sizes from theme tokens (`tools/theme/tokens.json`), Inter.
+- Families: every family (the window is shared core UI); a card that needs the feed is useful only where the feed is.
+
+### 3. The picture HUD (Core-owned) and its fields (`hud`)
+
+- A Lumen feature of Core, OFF by default on every model (stock parity), a row "Picture HUD" in the professional
+  settings, pinnable to the quick menu and a remote button like the stock rows. One line at the top:
+  `HDR10 | APL 2.5% P99.5 81% | Laser 553/1000 (L=0.55) | LUT 1.81x | FFTB ARM`.
+- Core's own fields: signal type (`SDR`, `HDR10`, `HDR10+`, `HLG`, `DV`, `Vivid` from the signal reader), `APL x%` and
+  `P99.5 y%` (feed `apl`, `p995`/255), `Laser L/F (L=l)` (the light level Core reads for the light governor: a vendor
+  READ, never a write). A field the family cannot read is left out (no frames = no APL/P99.5).
+- Module fields: `hud.put` with `fields` String[] of `KEY=TEXT` (<= 4 per module, KEY `[a-z][a-z0-9_]{0,15}`, TEXT <= 24
+  chars), shown after Core's fields in module package order, dropped 2 s after the module's last put (TTL), on its
+  death or removal. A module that runs gives them by overriding `ModuleService.hudFields()` (lumen-module-api
+  `HudFields`: looked at twice a second only while the HUD is on, put again when changed and within the TTL). In place:
+  Turn off light on black frames `fftb` (`FFTB IDLE` | `FFTB ARM` | `FFTB DARK`), Dynamic laser `dl` (`DL 420/1000` |
+  `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): the module runs no service and its live gain is a
+  value of its kernel module, so it needs a read through Core's `kmod` first.
+- `hud.info` -> `on` (bool): a module computes its fields only while the HUD is on; the event `hud` = `on` | `off` comes
+  with every change (events.poll).
+- Pace: the line is redrawn at most every 250 ms and only when its text changed; the HUD never writes a picture, light
+  or DBLE setting (no DLP write, ever), hides by the overlay host's rule, and is measured below 2 % of one core.
+
+### Signal fields for the dashboards (level 9)
+
+`signal.info` also carries what the HDMI receiver itself reports (lumen-signal `HdmiRxInfo` through the image's
+`lumen_hdmirx` bridge, the signal panel's source; images of the Z9X, HB and the MT9681 family): `format` (`rgb` |
+`yuv444` | `yuv422` | `yuv420`), `depth`, `colorimetry`, `quant`, `eotf`, `master_max`, `master_min`, `max_cll`,
+`max_fall`, each only when the report has it. Core asks the bridge in the background on a signal change only (at most
+every 5 s; the HB's read stalls the picture about 0.4 s), so the fields come with a later answer of the same signal.
+
+### 4. Wire names (CoreProtocol, level 9)
+
+| name | value |
+|---|---|
+| `CAP_OVERLAY`, `CAP_HUD` | `overlay`, `hud` |
+| `FRAMES_FEED` | `feed` (verb of `frames`) |
+| `OVERLAY_SHOW`, `OVERLAY_HIDE`, `OVERLAY_INFO` | `show`, `hide`, `info` |
+| `HUD_PUT`, `HUD_INFO` | `put`, `info` |
+| `EV_HUD` | `hud` |
+| feed keys | `want`, `stats`, `luma`, `chroma`, `hist`, `max`, `apl`, `p995`, `fw`, `fh`, `cb`, `cr`, `feed_ms`, `transfer` |
+| card keys | `id`, `slot`, `title`, `text`, `img`, `img_w`, `img_h`, `img_ink`, `bars`, `bars_max`, `marks`, `mark_labels`, `curve`, `grid`, `place` |
+| `KEY_PLACE`, `PLACE_*` | `place`: `tr`, `tl`, `br`, `bl`, `bottom` |
+| `KEY_POINT`, `KEY_OSD` | `point`, `osd` (feed answers) |
+| signal.info (level 9 additions) | `format`, `depth`, `colorimetry`, `quant`, `eotf`, `master_max`, `master_min`, `max_cll`, `max_fall` |
+| hud keys | `fields`, `on` |
+| reasons | `replaced`, `hidden`, `secure`, `no_video`, `size`, `rate`, `row_off`, `no_session` |
+| `HIDDEN_MENU`, `HIDDEN_SCREEN` | `menu`, `screen` (values of `hidden_by`) |
+
+The typed Bundle schema of the door grows by one type at level 9: `byte[]` (<= 64 KB per value), for `img`, `luma`,
+`cb`, `cr`. A Core below 9 answers `frames.feed`, `overlay.*`, `hud.*` with `unknown`: check `info` `api` >= 9 first.
+
+### 5. How the picture scopes use it
+
+The modules `waveform`, `vectorscope` and `picture-brightness` with the shared code in `apps/core/lumen-scopes`:
+
+- Waveform: `frames.feed want=luma` at 4 Hz; per column of the 160 x 90 thumbnail a Y' distribution -> an alpha8
+  image 160 x 128 -> `overlay.show img=... grid=ire`.
+- Vectorscope: `want=chroma`; plot (cb, cr) pairs into a 128 x 128 alpha8 image -> `overlay.show img=... grid=vector`.
+- Brightness meter: `want=stats`; `hist` mapped to nits by `transfer` into `bars`, `marks` = DBLE clip point and max
+  frame, `text` = max nits, APL, laser and DBLE level (`light.state`, `frames.info dble_level`).
+
+## Dolby Vision off per input (hdmi_dv, level 10)
+
+On the families whose input EDIDs offer Dolby Vision, the vendor's DV path maps to a display Tmin of 0.1 nit (every
+MT9681 `dolby_factory_0N.cfg`), so films whose L2 trims lift black look grey and dark detail is crushed; the user's way
+out is HDR10 on that input. A Store module (`dv-input`) asks Core; Core owns the files.
+
+- One copy set per unit, two layers (lumen-core `HdmiAudioCap`): `hdmi_audio`'s PCM and `hdmi_dv`'s Dolby Vision off.
+  Every copy is composed from the unit's own stock file with both layers (`EdidDolby.compose`: the Dolby VSVDB's OUI
+  first byte 46 -> 00 and the CTA checksum; with PCM 7.1 four bytes in all) and passes `EdidDolby.allowed` (only the
+  audio bytes, that OUI byte to 0x00 and the checksum, at most the bridge's `MAX_DIFF` 5, the audio part still passing
+  `EdidAudio.onlyAudioChanged`) before the bridge binds it. Proven on the 237 stock files with the block of the TITAN
+  1.3.44, RS30 1.1.42, RS30 Pro Flagship 1.2.11 and AURA 6.18.26 trees (`EdidDolbyTest.realStockTreesWhenGiven`):
+  two bytes alone, four with PCM. A layer that goes leaves the other bound
+  (a rebind), both gone = unbind; per input Core keeps what the input read last, so only inputs whose files changed
+  reload (the input on screen at once by the relink's stock HPD path, the others when they come on screen).
+- `hdmi_dv.set off=[N...]`: the whole list of inputs whose Dolby Vision is off (empty = all on); refused `busy` (another
+  module holds the layer, a bind runs), `no_dv` (an input whose stock files carry no Dolby block), `ports`, `edid`,
+  `bridge` (the bridge failed: everything unbound, both layers gone). `info`: `ports` (inputs with the block; empty
+  until Core read the stock files, which it does once at start on the bridge thread), `off`, `port` (the input on
+  screen), `held`, `busy`. `back` and the holder's stop, death or removal give the stock block back on Core's worker.
+- Families: the capability is installed with `hdmi_audio` (`EarcPcm`, MT9681 recipes with the bridge); after the start
+  read it lists no verb where no input carries the block (MIRA G0109/G0110: no DV in any input EDID). The other
+  families have no input EDID with Dolby Vision, and most have no bridge: no capability, no module.
+- The module runs while installed and Android is awake (its row's tokens are never off), so a sleep gives the stock
+  block back and the wake sets the kept list again (one bind; the input on screen reloads once).
+
+## Dolby Vision black level (dv_black, level 11)
+
+The per-input switch above is the way around; this one changes the cause, the display target's black floor. On every
+MT9681 model with Dolby Vision the vendor's DV parser (libdvpqcfg in the gmpf HAL) builds the DM target from
+`dolby_factory_0N.cfg` overridden by a user file it writes itself (`HDR_BIN/dolby_user_0N.txt`, one per light-mode set,
+from HDR.ini `[dolby_level] *dolby_user`); both say Tmin 0.1 nit. The bin the HAL pushes to the driver
+(`/data/dolby.bin`) is generated from those two text files at the HAL start, on a light or lens mode change and on every
+DV screen size or gain set (HAL call 73); `dolby_0N.bin` is never read (static: libdvpqcfg MAdp_DvPqCfg_Control; live,
+RS30 Pro Flagship: `/data/dolby.bin` differs from every `dolby_0N.bin`). No signature or checksum on either file, the
+parser clamps ranges (Tmin 0.00001..2, default 0.005).
+
+- Corrected floor 0.005 nit (`DvTarget.CORRECTED`): Dolby's own parser default and what these laser projectors reach
+  in dark scenes with their dynamic black (Tmax 270..500 nit at rated 100,000:1 = 0.003..0.005 nit); the stock 0.1 is
+  their static native black (about 3,000:1). With 0.1 an L2 power trim below 2048 lifts black by up to 22 of 1023
+  codes (above the dynamic black's threshold 0x13, so the laser never dims); with 0.005 at most 9 (`DvModelTest`).
+- One RAM layer, never a vendor write: the image's EDID bridge (`lumen_edid.sh`, verbs `dvstock`, `dvopen`, `dvsnap`,
+  `dvseal`, `dvstate`) mounts one tmpfs and binds a copy over each existing user file. Core (`DvBlackCap`): open the
+  layer writable, have the vendor rebuild with its current size and gain (it writes its table into RAM), read that,
+  set only the Tmin lines (`DvTarget.withTmin`, same width, every other byte the vendor's, gate `DvTarget.allowed`,
+  the bridge checks again), seal the layer read-only (the vendor's next write fails), rebuild again (the vendor reads
+  the sealed files). Stock = the stock Tmin values sealed into the layer. The layer is never taken away before a
+  restart: the vendor's table may hold the layer's values and would write them to the real file. A DV screen size or
+  gain change from the menu re-applies (`ColorSequences.afterDvSet`); a size that only the layer holds is remembered
+  and written by the vendor's own call at the next start.
+- EDID: the inputs' Dolby VSVDB v2 Target Min PQ (5 bits, PQ = 20 x code) from 12 (PQ 240 = 0.0865 nit) to 3 (PQ 60 =
+  0.0047 nit), one byte and the checksum in `hdmi_audio`'s copy set (`HdmiAudioCap.floor`, `EdidDolby.compose(...,
+  floor)`), so a player that tone maps itself (low latency DV) aims at the same black. Dolby Vision off wins.
+- `dv_black.set value=corrected|stock`; refused `busy`, `value`, `no_files` (the unit holds no user file: DV never
+  played), `bridge`, `file` (a user file of another shape), `hal` (sealed, the vendor did not rebuild: its next rebuild
+  reads it; the holder is kept so the kill switch finds it). `info`: `value`, `tmin`, `files`, `held`, `busy`. `back`
+  and the holder's stop, death or removal seal the stock floor back on Core's worker.
+- Families: installed by the MT9681 family (`org.lumen.projector.dv.DvBlackFamily`, wired by its App with the DV
+  screen size call) where the menu has the DV screen page and the bridge answers
+  `dvstate`; no capability elsewhere. The row is in `dv-input` (beta, Stock by default).
+
+## Colour space of the HDMI input (colorspace, level 12)
+
+For the Auto colour space module (`auto-colorspace`, its README.md). Core owns the
+vendor path, the module only decides. No new vendor call: the reads are the signal panel's reader
+(`SignalItem.HDR` = getHdrType, `COLOR_SPACE` = getHdmiColorSpaceInfo, the input's size, the game flag), the write is
+the menu's colour space row `picture.gamut` through the menu engine, so every stock refusal and the read-back hold.
+
+- Offered only where the reader has the colour space item (the firmware has the label call) and the row has BT.2020
+  and BT.709: X50 Ultra, Ultra Max on v1.3.38, every TITAN and the RS30 Flagship line (G0155, G0169, G0171: the stock
+  xhplayer reads the same call). On the Z9X and the Z9X HB (no label call, no menu row) the family hands Core its own
+  colour space control (`LumenCore.colorSpace`, `ColorSpaceCap.Path`: the professional picture page's GMPF 111 / 112 with
+  its stock refusals) and the label is the receiver's AVI report (`HdmiRxInfo.colorSpaceLabel`, read through the
+  image's receiver bridge for the input and the picture size the HAL reports now; no answer = no label). Elsewhere `caps`
+  lists no `colorspace`.
+- `colorspace.info` (`on` = true also reads the row's value and the picture mode): `port` (the HDMI input on screen,
+  0 = the internal player or the home screen, never read), `present`, `hdr_type`, `label` (1 BT.2020, 2 DCI-P3, 3
+  BT.709, -1 none or not mapped), `game`, `options` (the row's stock tokens), `value`, `mode`, and with the value
+  `switchable` (false while the vendor does not switch the colour space in the lens mode on, the 5-segment Boost mode,
+  dispcomm.ini `LensDispSupportColorSpace {1, 0}`; absent when the unit does not tell). One fresh read at most
+  every `min_ms` (400); a faster ask gets the last read with `limited`; a read with the value is never answered with
+  one without it; a write makes the last read stale.
+- `colorspace.set value=<token>`: only a token of `options`, answered with the read-back; refused `value` (not a token)
+  or the menu's / the family's own reason (`rules_not_boost`, `rules_ai_mode`, `rules_office`, ...), `vendor`. Nothing
+  is held: the vendor stores a colour space per input, picture mode and HDR type, a write is the user's own kind of
+  change, the module remembers the value it replaced and gives it back.
+- `colorspace.auto value=<token>` (empty or none = clear): the module says which colour space Auto stands for now; the
+  signal panel names its Color space row "BT.2020 (Auto)" (and the source's own value in the note when it differs).
+  Core keeps it until the module clears it, calls again or goes away (`clientGone`), shows it only while it is a token
+  of `options`; a token that is not one is refused `value`. No vendor call.
+- Event `signal` (`EV_SIGNAL`): the vendor's `GmTvManager` events 0 (signal) and 13 (HDR type) as `TYPE:TEXT`,
+  through `SignalPanel.addEventListener` (the callback the app already holds). Event 13 is a trigger only: its
+  `Hdrtype` number can be wrong (0 during low latency Dolby Vision).
+
+## Modules that run (ModuleRuns, ModuleService)
+
+A module declares its own rows in `assets/lumen_module/rows.tsv` (`ModuleRows` of lumen-module-api has the grammar).
+Where a row stands is the module's `assets/lumen_module/places.tsv` (`beside ID ANCHOR...`): Core reads it with the rows
+(ModuleScan, ModuleRows.parse(rows, places)) and registers each group of rows at its place (ModuleMenuPlan.byPlace,
+MenuController.addExtension with the anchors); no protocol level, an older Core never opens the file. A module with a
+`run` row and a service for `org.lumen.module.action.RUN` guarded by `org.lumen.permission.MODULE_HOST` is bound by Core
+(`ModuleRuns`, every family) while that row is on and Android is awake: the module's process lives exactly that long, at
+the projector app's priority, without a notification. Core keeps the row's value; the family only hands over its light
+(`LumenCore.light`, `LumenCore.lightThread` for the sleep, wake and app start restore on its HAL thread) and its source
+switch (`LumenCore.sourceChange`). `ModuleService` (lumen-module-api) opens the session, starts the algorithm, delivers
+events and closes everything on unbind; `ModuleLink` is the module's line to Core and runs the same against Core itself
+in host tests.
+
+| module | algorithm in the module | from Core |
+|---|---|---|
+| `black-frame` (Turn off light on black frames) | BlackFrame + BlackFrameRun | frames.lit, light.off/on, events source |
+| `dynamic-light` (Dynamic laser) | DynamicLight + DynamicLightRun | frames.stats, light.user/dim/back/state, rows.value, dble.off owner=1/back (held only while the rule acts, renewed every second), events feature/source |
+| `clipguard` (ClipGuard, GPL-3.0, FenceMan) | his DBLE model (High/Low by dble_level, the near-white light), his HTPC scene rules (gate, hold at cuts) | session, frames.level/stats (after, seq, peak, white, area), dble.off/back (dble_ms, dble_level, busy), signal.info every second |
+| `modes3d` (3D, a projector whose stock menu hides 3D) | Modes3d + Lumen3dService | rows.value/set, stereo.info/set/back, events feature/stereo |
+| `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
+| `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
+| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory | colorspace.info/set/auto, rows.value/set, settings, events |
+| `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
+
+Parity: the tests of `black-frame` and `dynamic-light` drive the rule on one scripted scene twice (the projector
+app's old wiring and the module on Core) and require equal family light calls after every step (golden traces).
+
+## What future add-ons get without a system update
+
+A gap in the last column is a Store update of Core plus the module, no
+image, unless it needs one of the image parts listed under "Transport, trust, versions".
+
+| candidate | covered by | gap (needs a Core update first) |
+|---|---|---|
+| Same contrast and DBLE everywhere | `read`/`set` of the picture rows, `events` feature + picture_mode, `dble` | vendor-made mode changes are not events (only menu writes) |
+| 3D options (DBLE, rainbow, original fps off in 3D) | `set` of the rows, `signal.info`, `dble` | no 3D on/off event yet |
+| One picture setting on all inputs, copy, undo | `read`/`set`, events source + feature | |
+| Lower brightness at F5.5/F7 | `light` with the floor | the per-aperture laser cap (UnitLaserTables) is not a Core limit yet |
+| Free picture mode / original fps in game | `set`, `signal.info` game/ALLM | |
+| Signal panel, pin, refresh | `signal.info` | the panel UI itself stays in the image |
+| Sensors, diagnostics | `sensors.read`, `info` | |
+| Remote keys, voice key | | no key hook capability yet (the hook stays in the image) |
+| Network API | `info`/`features`/`read`/`set`/`run`/`open` (the network API's own engine) | |
+| Dynamic laser, Turn off light on black frames, ClipGuard | done (modules above, their own rows) | |

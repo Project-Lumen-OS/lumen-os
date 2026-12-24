@@ -1238,24 +1238,3 @@ lumen_scopes_mark_dble=Срез DBLE
 lumen_scopes_mark_max=Максимум кадра
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=Осциллограф
-waveform_view_row=Вид осциллографа
-waveform_luma=Яркость
-waveform_parade=Парад RGB
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=Вектороскоп
-vectorscope_targets_row=Мишени вектороскопа
-vectorscope_auto=По сигналу
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=Измеритель яркости
-brightness_scale_row=Шкала яркости
-brightness_signal=Ниты сигнала
-brightness_screen=Свет на экране
-brightness_peak_row=Пик экрана, нит

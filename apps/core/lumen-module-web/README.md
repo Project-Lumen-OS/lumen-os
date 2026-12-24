@@ -1,7 +1,7 @@
 # lumen-module-web
 
 The web page of a Lumen Store module on the LAN: what a phone or a computer opens while the module's Web access row
-is on. Used by CEC tools (`apps/modules/cec-tools`, port 8761) and EDID info (`apps/modules/edid-info`, port 8765).
+is on. Used by CEC tools (`cec-tools`, port 8761) and EDID info (`edid-info`, port 8765) of [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules).
 
 - `WebAccess` (plain Java, `lumen-netapi`'s `HttpServer.Handler`): the module's `assets/web` files by plain names only
   (no `..`, no escapes, only html, js, css, svg, txt, webmanifest, json), `POST /api/pair` with the 6-digit code shown on

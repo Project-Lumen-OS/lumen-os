@@ -12,7 +12,7 @@ import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * Lumen Core's capability "edid" (Core API 8): the EDID files the projector's HDMI inputs offer, READ ONLY, for the EDID
- * info module (apps/modules/edid-info). The vendor HAL reads each input's EDID from its own files
+ * info module (edid-info of lumen-modules). The vendor HAL reads each input's EDID from its own files
  * ({@code edid<version>_<port>.bin}); the image's EDID bridge (lumen_edid, verb {@code stock}) copies them where the
  * projector app may read them. Verbs: {@code info} (names, the input of each, sizes) and {@code read} (the same plus each
  * file's bytes as hex). No verb writes: an EDID write of Lumen goes only through hdmi_audio's bound copy (a few audio

@@ -11,23 +11,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The English texts of the cards and the modules' rows, read from the tree's resource files (lumen-scopes and the three
- * modules) and formatted as Android formats them: a test's card says exactly what a unit in English shows.
+ * The English texts of the cards, read from the resource file of lumen-scopes and formatted as Android formats them: a
+ * test's card says exactly what a unit in English shows.
  */
 final class En implements Words {
-    static final String[] FILES = {"apps/core/lumen-scopes/res/values/strings_scopes.xml",
-            "apps/modules/waveform/res/values/strings.xml", "apps/modules/vectorscope/res/values/strings.xml",
-            "apps/modules/picture-brightness/res/values/strings.xml"};
+    static final String FILE = "apps/core/lumen-scopes/res/values/strings_scopes.xml";
     static final En WORDS = new En();
 
     final Map<String, String> text = new HashMap<>();
 
     private En() {
         Pattern p = Pattern.compile("<string name=\"([a-z0-9_]+)\">(.*?)</string>");
-        for (String f : FILES) {
-            Matcher m = p.matcher(read(f));
-            while (m.find()) text.put(m.group(1), m.group(2).replace("\\'", "'").replace("&amp;", "&"));
-        }
+        Matcher m = p.matcher(read(FILE));
+        while (m.find()) text.put(m.group(1), m.group(2).replace("\\'", "'").replace("&amp;", "&"));
     }
 
     static File tree(String path) { return new File(System.getProperty("lumen.gsi"), path); }

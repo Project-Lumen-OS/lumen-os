@@ -1336,24 +1336,3 @@ lumen_scopes_mark_dble=قص DBLE
 lumen_scopes_mark_max=أقصى الإطار
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=شكل الموجة
-waveform_view_row=عرض شكل الموجة
-waveform_luma=السطوع
-waveform_parade=استعراض RGB
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=راسم المتجهات
-vectorscope_targets_row=أهداف راسم المتجهات
-vectorscope_auto=حسب الإشارة
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=مقياس السطوع
-brightness_scale_row=مقياس السطوع
-brightness_signal=نت الإشارة
-brightness_screen=الضوء على الشاشة
-brightness_peak_row=ذروة الشاشة، نت

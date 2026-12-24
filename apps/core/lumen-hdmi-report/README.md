@@ -1,7 +1,7 @@
 # lumen-hdmi-report
 
-"Send EDID and CEC logs for analysis" of the CEC tools (`apps/modules/cec-tools`) and EDID info
-(`apps/modules/edid-info`) modules: on the user's press only, an HDMI report with its own code (`LH-XXXXXX`, apart from
+"Send EDID and CEC logs for analysis" of the CEC tools (`cec-tools`) and EDID info
+(`edid-info`) modules of [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules): on the user's press only, an HDMI report with its own code (`LH-XXXXXX`, apart from
 the problem reports' `LR-`) goes to Lumen's report server, after a screen that lists exactly what goes.
 
 What is sent (`HdmiReport`, body keys `HdmiReport.KEYS`, nothing else; the server refuses any other key):

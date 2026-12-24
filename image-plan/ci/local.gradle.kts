@@ -85,7 +85,7 @@ val demandGates = extra["demandGates"] as (Task, () -> Collection<String>) -> Un
 // Every suite of the book and not a second list of them. A script that adds one has to be applied before this one.
 val requiredSuites: Set<String> = suites.names()
 // The gates beside the book.
-val everyGate: Set<String> = requiredSuites + listOf("planRegistry", "contractChecks", "apps", "storeModules")
+val everyGate: Set<String> = requiredSuites + listOf("planRegistry", "contractChecks", "apps")
 // Whoever compares his cases himself, and so has rows in suite-cases.tsv. The rows of the lanes are those of contractChecks.
 extra["caseOwners"] = everyGate - suites.names(LANE)
 

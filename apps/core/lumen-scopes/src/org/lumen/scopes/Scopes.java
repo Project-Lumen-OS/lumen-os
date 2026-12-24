@@ -36,7 +36,7 @@ public final class Scopes {
     /** The line that says what a plot measures: the feed plane's size. */
     static String measured(Words w, int width, int height) { return w.text("lumen_scopes_measured", width, height); }
 
-    /** Waveform (apps/modules/waveform): rows waveform (runs it) and waveform_view (luma | parade). */
+    /** Waveform (waveform of lumen-modules): rows waveform (runs it) and waveform_view (luma | parade). */
     public static final class WaveformScope implements Scope {
         public static final String ROW = "waveform", VIEW = "waveform_view", LUMA = "luma", PARADE = "parade";
         private final String title;
@@ -68,7 +68,7 @@ public final class Scopes {
         }
     }
 
-    /** Vectorscope (apps/modules/vectorscope): rows vectorscope (runs it) and vectorscope_targets (auto | bt709 | bt2020). */
+    /** Vectorscope (vectorscope of lumen-modules): rows vectorscope (runs it) and vectorscope_targets (auto | bt709 | bt2020). */
     public static final class VectorScope implements Scope {
         public static final String ROW = "vectorscope", TARGETS = "vectorscope_targets", AUTO = "auto";
         private final String title;
@@ -107,7 +107,7 @@ public final class Scopes {
     }
 
     /**
-     * Brightness meter (apps/modules/picture-brightness): rows brightness (runs it), brightness_scale (signal |
+     * Brightness meter (picture-brightness of lumen-modules): rows brightness (runs it), brightness_scale (signal |
      * screen) and brightness_peak (the user's peak in nits, {@link Scale#PEAK_MIN}..{@link Scale#PEAK_MAX}).
      */
     public static final class BrightnessScope implements Scope {

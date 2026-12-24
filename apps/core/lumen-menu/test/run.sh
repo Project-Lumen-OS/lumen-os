@@ -61,10 +61,10 @@ else echo "ok   menu_ids: a typo in a row of a stock sub page fails"; fi
 # capacity, every look of every item kind, moves
 if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" --update || red
 else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || red; fi
-# a Store module's row beside the stock rows it names (Beside, 2026-12-15): the rule, and where every module's
-# places put its rows on every model (test/snapshots/places/modules.txt, --update rewrites it: review the diff)
-if [ "${1:-}" = "--update" ]; then "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" --update "$HERE/test/snapshots/places/modules.txt" || red
-else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" --check "$HERE/test/snapshots/places/modules.txt" || red; fi
+# a Store module's row beside the stock rows it names (Beside, 2026-12-15): the rule, and where the places of two made-up
+# modules put their rows on every model (test/snapshots/places/modules.txt, --update rewrites it: review the diff)
+UP=; [ "${1:-}" != "--update" ] || UP=--update
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" "$HERE/test/fixtures/modules" "$HERE/test/snapshots/places/modules.txt" ${UP:+"$UP"} || red
 # ...and the menu runs it on every family: the anchors' pages, a family page's shown hook, a section anchor's ride, the
 # professional page's keys offering a module row under its one value, no source of remote actions dropping another,
 # module rows named by their key (lumen-core ModuleMenu)

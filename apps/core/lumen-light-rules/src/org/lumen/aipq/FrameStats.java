@@ -15,7 +15,7 @@ import java.nio.IntBuffer;
  * pixels of Turn off light on black frames. Luma is BT.709 on the 8-bit codes, (54 R + 183 G + 19 B) / 256. Plain
  * Java, host tests feed it buffers.
  *
- * <p>The dynamic black model (ClipGuard by FenceMan, GPL module apps/modules/clipguard, his meter measurements in
+ * <p>The dynamic black model (ClipGuard by FenceMan, GPL module clipguard of lumen-modules, his meter measurements in
  * ClipGuard.h 2.46.0 .. 2.60.0): the dynamic black goes by the brightest area of the picture, whatever its colour, so
  * {@link #peak} is the level of the brightest {@link #PEAK_AREA} parts per ten thousand by each pixel's brightest
  * channel (his measure pass: the largest of R, G and B), exact to the code; and it counts a tiny near-white light too

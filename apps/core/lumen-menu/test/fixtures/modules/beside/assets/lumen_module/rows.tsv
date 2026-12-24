@@ -1,0 +1,9 @@
+# A made-up module with a row beside each row of the menu that a module of Lumen Store has named as its place.
+row	picture	contrast	toggle	t
+row	picture	black	toggle	t
+row	picture	hdr	toggle	t
+row	picture	three_d	toggle	t
+row	picture	gamut	toggle	t
+row	picture	edid	toggle	t
+row	picture	screen	toggle	t
+row	sound	earc	toggle	t

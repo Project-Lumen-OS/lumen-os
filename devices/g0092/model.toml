@@ -7,7 +7,7 @@ codename = 'g0092'
 model = 'G0092'
 name = 'Dangbei D7X Pro'
 slug = 'dangbeid7xpro'
-apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenModuleNetApi LumenLineagePlatformOverlay LumenTvSettingsOverlay'
+apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 
 [device]
 # Lumen OS device registry: Dangbei D7X Pro (G0092, Lumen codename g0092; devices/g0092/README.md). Data only, never

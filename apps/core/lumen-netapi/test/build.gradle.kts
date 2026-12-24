@@ -18,7 +18,7 @@ val core = lumen.core("lumen-core").resolve("src")
 
 // the plain classes: the API (no android/), the parts of the command core it uses, the module side of Lumen Core it
 // talks through, and Core's own answer of it (CoreCalls, ControlCap) for the end-to-end test ThroughCoreTest (the API
-// in its own app, apps/modules/netapi, answers as the engine itself)
+// in its own app, netapi of lumen-modules, answers as the engine itself)
 sourceSets.main {
     java {
         srcDirs(src, control, api, core)

@@ -26,11 +26,6 @@ Contributions under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt), m
 file between SPDX-SnippetBegin and SPDX-SnippetEnd:
   - installer/lumen-install.sh: pt_reap, the wait for a finished adb or fastboot call that bash 3.2 cannot miss. Copyright 2026 saandrevv (https://github.com/saandrevv).
 
-Lumen project contributors: their work is part of this project under the licence above (LICENSE),
-with the copyright line of the contributor (THIRD_PARTY_NOTICES.md):
-  - HDMI-CEC Inspector 2.1.0a and HDMI Edid Center 2.1.0a (contributed by Avalones): apps/modules/cec-tools/assets/web, apps/modules/edid-info/assets/web.
-    Copyright (c) 2026 Avalones
-
 What this repository does not contain:
   - Google applications or services (MindTheGapps). They are proprietary and covered by Google's
     terms. The published system image ("Lumen OS without Google", tools/build_system.sh GMS=0) does

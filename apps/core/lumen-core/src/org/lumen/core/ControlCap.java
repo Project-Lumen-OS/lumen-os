@@ -14,7 +14,7 @@ import org.lumen.netapi.Projector;
  * Core's capability {@link CoreProtocol#CAP_CONTROL} (API level 5, every model): what the remote and Lumen Home ask of
  * the projector besides the menu's rows (keys, volume, sleep, Turn off screen, the inputs, autofocus, a notice, the lens
  * memory and the lens steps), for the image's own apps only: a caller signed by this image's platform key (the network
- * API app, apps/modules/netapi, which ships in every image and is updated by the Store with the same key). A module
+ * API app, netapi of lumen-modules, which the Store installs and updates with the key of the image). A module
  * signed by the Lumen module key is denied: these act like the remote in the user's hand. Every verb is one method of
  * the menu engine ({@link Projector}, lumen-menu MenuRemote), the same one the menu operations use, so the network API
  * answers from its own app exactly as it did inside the projector app. Plain Java, any thread (the engine waits for its

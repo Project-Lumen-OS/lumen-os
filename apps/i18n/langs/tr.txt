@@ -1330,24 +1330,3 @@ lumen_scopes_mark_dble=DBLE kırpma
 lumen_scopes_mark_max=Kare maksimumu
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=Dalga formu
-waveform_view_row=Dalga formu görünümü
-waveform_luma=Luma
-waveform_parade=RGB parade
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=Vektörskop
-vectorscope_targets_row=Vektörskop hedefleri
-vectorscope_auto=Sinyale göre
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=Parlaklık ölçer
-brightness_scale_row=Parlaklık ölçeği
-brightness_signal=Sinyal nitleri
-brightness_screen=Ekrandaki ışık
-brightness_peak_row=Ekran tepesi, nit

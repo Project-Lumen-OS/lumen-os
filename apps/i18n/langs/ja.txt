@@ -1329,24 +1329,3 @@ lumen_scopes_mark_dble=DBLE クリップ
 lumen_scopes_mark_max=フレーム最大
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=波形モニター
-waveform_view_row=波形モニターの表示
-waveform_luma=輝度
-waveform_parade=RGB パレード
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=ベクトルスコープ
-vectorscope_targets_row=ベクトルスコープのターゲット
-vectorscope_auto=信号に合わせる
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=輝度メーター
-brightness_scale_row=明るさのスケール
-brightness_signal=信号の nit
-brightness_screen=スクリーン上の光
-brightness_peak_row=スクリーンのピーク（nit）

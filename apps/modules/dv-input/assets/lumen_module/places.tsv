@@ -1,7 +1,0 @@
-# Where the row of Dolby Vision on this input stands (grammar: apps/core/lumen-module-api ModuleRows places): beside
-# the stock HDMI EDID version row (it changes the same file), else beside the HDMI range; none: at the end of the
-# Picture page. A Lumen Core that predates places ignores this file.
-beside	dv_input	hdmi.edid	hdmi.range
-# the Dolby Vision black level: beside the stock Dolby Vision screen page (the size it works with), else beside the
-# HDMI EDID version
-beside	dv_black	picture.dv_screen	hdmi.edid	hdmi.range

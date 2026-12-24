@@ -14,13 +14,11 @@ Apple TV
 Atmos
 Audio
 Auto
-AVS	# AVS Forum: the forum of the ClipGuard credit (apps/modules/clipguard)
 Back
 Bilibili
 Bluetooth
 Boost
 Chromecast
-ClipGuard	# FenceMan's name of his DBLE switching rule, the Store module apps/modules/clipguard
 Continue
 Customize
 Deck

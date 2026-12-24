@@ -30,9 +30,5 @@ pitest {
     targetClasses = setOf("org.lumen.scopes.*")
 }
 
-// the cards' and the three modules' English texts (En: every card a test checks reads as a unit in English shows it)
-tasks.test {
-    lumen.readsTree(this, "apps/core/lumen-scopes/res/values/strings_scopes.xml",
-        "apps/modules/waveform/res/values/strings.xml", "apps/modules/vectorscope/res/values/strings.xml",
-        "apps/modules/picture-brightness/res/values/strings.xml")
-}
+// the cards' English texts (En: every card a test checks reads as a unit in English shows it)
+tasks.test { lumen.readsTree(this, "apps/core/lumen-scopes/res/values/strings_scopes.xml") }

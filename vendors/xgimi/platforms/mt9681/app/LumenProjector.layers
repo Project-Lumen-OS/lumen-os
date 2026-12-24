@@ -51,7 +51,7 @@ module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)
 module    lumen-control
 # the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API
-# itself is an app of its own now (apps/modules/netapi), reaching it through Core
+# itself is an app of its own now (netapi of lumen-modules), reaching it through Core
 file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lumen/netapi/Projector.java
 # Lumen Core: the door of Lumen Store modules (apps/core/lumen-core) and the
 # module API it shares with the Store and the modules
@@ -69,6 +69,6 @@ feature   hdmi-core-caps
 base      vendors/xgimi/hal/mt9681-aidl
 top       apps/LumenProjector/host/activity
 # the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
-# (apps/modules/black-frame, apps/modules/dynamic-light: their recipes take these lumen-aipq files)
+# (black-frame and dynamic-light of lumen-modules: their recipes take these lumen-aipq files)
 skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 skip      build/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers BUILD_VERSION

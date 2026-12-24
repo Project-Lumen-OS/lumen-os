@@ -10,7 +10,7 @@ import org.lumen.moduleapi.CoreProtocol
 import org.lumen.moduleapi.CorePort
 
 /**
- * The network API in its own app (apps/modules/netapi) answers exactly as it did inside the projector app: every
+ * The network API in its own app (netapi of lumen-modules) answers exactly as it did inside the projector app: every
  * operation of the router through CoreProjector -> Lumen Core (CoreCalls with its capability control, the projector
  * app's side) -> the same menu engine gives the same status, the same body and the same calls on the projector as the
  * router on the engine itself. The port keeps only what a Bundle carries across the provider (lumen-core Bundles).

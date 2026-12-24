@@ -1330,24 +1330,3 @@ lumen_scopes_mark_dble=DBLE 截断
 lumen_scopes_mark_max=帧最大值
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=波形图
-waveform_view_row=波形图视图
-waveform_luma=亮度
-waveform_parade=RGB 分量
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=矢量示波器
-vectorscope_targets_row=矢量示波器目标
-vectorscope_auto=根据信号
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=亮度计
-brightness_scale_row=亮度刻度
-brightness_signal=信号尼特
-brightness_screen=屏幕上的光
-brightness_peak_row=屏幕峰值（尼特）

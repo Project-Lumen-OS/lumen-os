@@ -2,7 +2,7 @@
 
 Scene-adaptive HDR10 tone curve as a Linux kernel module over the stock MI display driver (`mik.ko`, `utpa2k.ko`,
 `kdrv_xc.ko`) of the MT9681 projectors. Licence: GNU GPL version 2 (`LICENSE`), like the kernel it is loaded into.
-The Lumen Store module Lumen HDR (`apps/modules/lumen-hdr`) carries the built file and loads it; where it may load is
+The Lumen Store module Lumen HDR (`lumen-hdr` of [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules)) carries the built file and loads it; where it may load is
 the data file `../assets/lumen_hdr/support.rows` (README one level up).
 
 ## What it does

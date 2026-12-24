@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Auto 3D (apps/modules/auto3d, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
+<!-- Auto 3D (auto3d of lumen-modules, a Store module): its row, the line under it and the notices of a switch. Lumen texts. -->
 <resources>
     <string name="lumen_auto3d_row">Авто 3D</string>
     <string name="lumen_auto3d_summary">3D включается, когда источник HDMI передаёт 3D, и выключается, когда он перестаёт. Режим 3D, выбранный вами, не меняется.</string>

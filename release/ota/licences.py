@@ -82,11 +82,6 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                 "https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay",
                 "apps/airplay/LICENSE, apps/airplay/NOTICE, apps/airplay/assets/licenses/",
                 "the whole app adapts GPL code, so all of it stays under the GPL"),
-    "clipguard": ("ClipGuard for Lumen OS (Store module)", "GPL-3.0-only",
-                  "ClipGuard by FenceMan (AVS Forum); ported to Lumen OS with his permission",
-                  "https://github.com/peterbiancardi-fenceman/ClipGuard-Media-Player",
-                  "apps/modules/clipguard/LICENSE, apps/modules/clipguard/NOTICE",
-                  "the module ports the DBLE model of ClipGuard, so all of it stays under the GPL"),
     "lumen-hdr-kernel": ("Lumen HDR kernel module", "GPL-2.0-only", "Copyright (c) 2026 Kamal Muradov",
                          "this repository, vendors/xgimi/modules/lumen-hdr-mt9681/kernel and its build tools "
                          "tools/kt/src/main/kotlin/org/lumen/kt/hdr",
@@ -100,33 +95,6 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                      "the Lumen kernel hub lumen_port with its vendor bindings, lumen_kexec of the Play 6 line and "
                      "the scripts that build them: GPL-2.0 like the kernel they are loaded into; Linux code they carry "
                      "(relocate_kernel.S, libfdt) keeps its upstream licence"),
-    "edid-decode": ("edid-decode (v4l-utils), ported to JavaScript", "MIT", "Copyright 2006-2012 Red Hat, Inc.; Copyright 2018-2024 Cisco Systems, Inc. and/or its affiliates; JavaScript port "
-                    "by Avalones (HDMI Edid Center)", "https://git.linuxtv.org/v4l-utils.git/tree/utils/edid-decode",
-                    "apps/modules/edid-info/assets/licenses/edid-decode.txt",
-                    "the EDID decoder of the EDID info module (and of the hosted Lumen decoder): its tables and report are "
-                    "ported from edid-decode, so these files keep edid-decode's MIT licence"),
-    "truehd": ("truehd crate (truehdd), ported to Java", "Apache-2.0", "Copyright 2025-2026 Rainbaby",
-               "https://github.com/truehdd/truehdd", "apps/modules/soundinfo/assets/licenses/Apache-2.0.txt",
-               "the Dolby TrueHD access unit, Evolution frame and object audio metadata readers of the Sound info "
-               "module, ported from the truehd crate 0.7.3: these files keep its Apache-2.0 licence"),
-    "skrin": ("Skrin, ported to Java", "MIT", "Copyright (c) 2026 Basswaves", "https://github.com/basswaves/skrin",
-              "apps/modules/soundinfo/assets/licenses/NOTICE",
-              "the room drawing, the window of a track read ahead and the E-AC-3 bit stream walk of the Sound info "
-              "module (Room, Window, Eac3), derived from Skrin: whole files, they keep its MIT licence"),
-    "skrin-truehd": ("Skrin and the truehd crate (truehdd), ported to Java", "MIT AND Apache-2.0",
-                     "Copyright (c) 2026 Basswaves; Copyright 2025-2026 Rainbaby",
-                     "https://github.com/basswaves/skrin; https://github.com/truehdd/truehdd",
-                     "apps/modules/soundinfo/assets/licenses/NOTICE",
-                     "the EMDF container search and the TrueHD access unit walk of the Sound info module (Emdf, TrueHd), "
-                     "derived from both: whole files, each work keeps its licence"),
-    # a Lumen project contributor's work (AUTHORED): part of Lumen OS under the licence of this repository like the
-    # own code. NOTICE and THIRD_PARTY_NOTICES.md credit the contributor and keep his copyright line; he is no
-    # licensor, no third party and gave no separate permission or grant
-    "hdmi-tools": ("HDMI-CEC Inspector 2.1.0a and HDMI Edid Center 2.1.0a", OWN,
-                "Copyright (c) 2026 Avalones",
-                "contributed to Lumen OS", "LICENSE",
-                "the web pages of the CEC tools and EDID info modules (their own parts; the EDID decoder ported from "
-                "edid-decode keeps its MIT licence, above)"),
     "xgimi-data": ("Values read from XGIMI stock firmware", "NOASSERTION", "XGIMI",
                    "stock firmware of the projectors", "",
                    "facts the code must match to work with the hardware (feature tables, EDID, model files) "
@@ -140,11 +108,6 @@ SNIPPETS = {
 }
 SNIPPET = re.compile(rb"SPDX-SnippetBegin.*?SPDX-SnippetEnd", re.S)
 CREDITED = tuple(a.split()[0].encode() for _, a in SNIPPETS.values())
-# works of Lumen project contributors under OWN (COMPONENTS keys whose licence is OWN): key -> the contributor, whom
-# NOTICE and THIRD_PARTY_NOTICES.md credit with his copyright line
-AUTHORED = {"hdmi-tools": "Avalones"}
-# whole source files derived from another work: they start with derived_header() and name no other SPDX id (problems())
-DERIVED = ("truehd", "skrin", "skrin-truehd")
 # a licence an outside author has not confirmed in writing yet: docs/repo/licences/pending.tsv (KEY<TAB>what is pending).
 # While a row names a component, licences.py root and pending refuse a tree with a file of it.
 PENDING = "docs/repo/licences/pending.tsv"
@@ -157,15 +120,6 @@ RULES = [(re.compile(rx), key) for rx, key in [
      r"\.xml$", "lucide"),
     (r"(^|/)res/drawable[^/]*/lumen_ic_[^/]+\.xml$", "material"),
     (r"^apps/airplay/", "airplay"),
-    (r"^apps/modules/cec-tools/assets/web/(?:index\.html|css/style\.css|js/(?:app|cec-codec|cec-data)\.js)$", "hdmi-tools"),
-    (r"^apps/modules/edid-info/assets/web/(?:index\.html|css/style\.css|js/app\.js)$", "hdmi-tools"),
-    (r"^apps/modules/edid-info/assets/(?:web/js/(?:edid|edid-text|data-tables|edid-tables-gen)\.js|licenses/edid-decode\.txt)$",
-     "edid-decode"),
-    (r"^apps/modules/soundinfo/(?:src/org/lumen/module/soundinfo/Oamd\.java"
-     r"|assets/licenses/Apache-2\.0\.txt)$", "truehd"),
-    (r"^apps/modules/soundinfo/src/org/lumen/module/soundinfo/(?:Room|Window|Eac3)\.java$", "skrin"),
-    (r"^apps/modules/soundinfo/src/org/lumen/module/soundinfo/(?:Emdf|TrueHd)\.java$", "skrin-truehd"),
-    (r"^apps/modules/clipguard/", "clipguard"),
     (r"^vendors/[^/]+/modules/lumen-hdr-mt9681/kernel/", "lumen-hdr-kernel"),
     # the scripts that control the module's build (tables header, Module.symvers, the load gate): GPL-2.0 with it
     (r"^tools/kt/src/main/kotlin/org/lumen/kt/hdr/", "lumen-hdr-kernel"),
@@ -238,14 +192,6 @@ def licence_of(key):
     return OWN if key == "own" else ("" if key == "meta" else COMPONENTS[key][1])
 
 
-def derived_header(key, extension):
-    """The bytes a source file derived from another work (DERIVED) starts with, before anything else: line 1 the SPDX
-    id of the component's licence, then one copyright line per holder, in the comment form of the language."""
-    c = CODE_EXT[extension]
-    lines = [f"{c} SPDX-License-Identifier: {COMPONENTS[key][1]}"] + [f"{c} {h}" for h in COMPONENTS[key][2].split("; ")]
-    return ("\n".join(lines) + "\n").encode()
-
-
 def ext(rel):
     return rel.rsplit(".", 1)[-1].lower() if "." in os.path.basename(rel) else ""
 
@@ -262,7 +208,7 @@ def problems(rel, data):
         snip = SNIPPET.findall(data)
         if not snip or any(SPDX.search(x) is None or SPDX.search(x).group(1) != b"Apache-2.0" for x in snip):
             out.append(f"the Apache-2.0 snippet of {SNIPPETS[rel][1]} is gone or names another licence")
-    if key == "own" or key in AUTHORED:   # an authored work carries the same licence id as the own code
+    if key == "own":
         if ext(rel) in CODE_EXT and OWN not in ids:
             out.append(f"own source without 'SPDX-License-Identifier: {OWN}' (run release/ota/licences.py fix)")
         if [i for i in ids if i != OWN]:
@@ -271,14 +217,6 @@ def problems(rel, data):
             out.append("own file header still says 'Licensed under the Apache License'")
     elif any("PolyForm" in i for i in ids) or b"PolyForm" in head:
         out.append(f"third-party file ({COMPONENTS[key][0]}, {COMPONENTS[key][1]}) carries the Lumen licence")
-    if key in DERIVED and ext(rel) in CODE_EXT:
-        if not data.startswith(derived_header(key, ext(rel))):
-            out.append(f"derived file ({COMPONENTS[key][0]}) does not start with its header, byte for byte: "
-                       + repr(derived_header(key, ext(rel)).decode()))
-        n = data.count(b"SPDX-License-Identifier")   # the token anywhere, in any comment style, in a string or not
-        if n != 1:
-            out.append(f"derived file ({COMPONENTS[key][0]}) has {n} 'SPDX-License-Identifier' in it, exactly one is "
-                       "allowed: the first line")
     return out
 
 
@@ -481,26 +419,13 @@ def _vars(kind, root=None):
 
 
 def contributions(kind, root=None):
-    """the NOTICE lines that credit the Apache-2.0 contributions inside own files of this repository, and the works of
-    Lumen project contributors (AUTHORED) that the public tree root carries, each with the contributor's copyright
-    line"""
+    """the NOTICE lines that credit the Apache-2.0 contributions inside own files of this repository"""
     out = ""
     rows = [(p, w, a) for p, (w, a) in SNIPPETS.items() if kind == "lumen-os"]
     if rows:
         out = "\n".join(["", "Contributions under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt), marked in the",
                          "file between SPDX-SnippetBegin and SPDX-SnippetEnd:"]
                         + [f"  - {p}: {w}. Copyright 2026 {a}." for p, w, a in rows]) + "\n"
-    works = {}
-    for rel, key in (inventory(root) if root else []):
-        if key in AUTHORED:
-            works.setdefault(key, set()).add("/".join(rel.split("/")[:5]))
-    if works:
-        lines = ["", "Lumen project contributors: their work is part of this project under the licence above (LICENSE),",
-                 "with the copyright line of the contributor (THIRD_PARTY_NOTICES.md):"]
-        for key in sorted(works, key=list(COMPONENTS).index):
-            name, _, holder, _, _, _ = COMPONENTS[key]
-            lines += [f"  - {name} (contributed by {AUTHORED[key]}): {', '.join(sorted(works[key]))}.", f"    {holder}"]
-        out += "\n".join(lines) + "\n"
     return out
 
 
@@ -514,35 +439,15 @@ def third_party_md(root, kind):
     v = _vars(kind)
     out = [f"# Third-party notices\n",
            f"{v['name']} is the work of {HOLDER}, licensed under the {v['title']} (LICENSE), except the parts below.",
-           "The work of Lumen project contributors (its own section) is part of the project under that licence.",
-           "The other parts were written by other people and keep their own licences: nothing here relicenses them. A",
+           "They were written by other people and keep their own licences: nothing here relicenses them. A",
            "file that mixes upstream code with our changes stays under the upstream licence. release/ota/licences.py",
            "finds these files and checks that none of them carries the Lumen licence.\n"]
     for key, dirs in sorted(counts.items(), key=lambda kv: list(COMPONENTS).index(kv[0])):
-        if key in AUTHORED:
-            continue
         name, spdx, holder, src, text, what = COMPONENTS[key]
         out += [f"## {name}\n", f"- Licence: {spdx}" + (f" ({text})" if text else ""), f"- Copyright: {holder}",
                 f"- Source: {src}", f"- What: {what}", f"- Files ({sum(dirs.values())}):"]
         out += [f"  - `{d}/` ({n})" for d, n in sorted(dirs.items())]
         out.append("")
-    by = {}
-    for key in counts:
-        if key in AUTHORED:
-            by.setdefault(AUTHORED[key], []).append(key)
-    if by:
-        out += ["## Lumen project contributors\n",
-                "Their work is part of Lumen OS and under the licence of this repository (LICENSE), like the own code.",
-                "The copyright line of each contributor is kept here.\n"]
-        for who in sorted(by):
-            out.append(f"### {who}\n")
-            for key in sorted(by[who], key=list(COMPONENTS).index):
-                name, spdx, holder, src, text, what = COMPONENTS[key]
-                dirs = counts[key]
-                out += [f"- Contribution: {name}", f"- Licence: {spdx} ({text})", f"- Copyright: {holder}",
-                        f"- What: {what}", f"- Files ({sum(dirs.values())}):"]
-                out += [f"  - `{d}/` ({n})" for d, n in sorted(dirs.items())]
-                out.append("")
     inside = [f for f in LUCIDE_INSIDE if os.path.isfile(os.path.join(root, f))]
     snips = [(f, w, a) for f, (w, a) in SNIPPETS.items() if os.path.isfile(os.path.join(root, f))]
     if inside or snips:

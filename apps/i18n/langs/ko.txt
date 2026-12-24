@@ -1329,24 +1329,3 @@ lumen_scopes_mark_dble=DBLE 클립
 lumen_scopes_mark_max=프레임 최대
 
 # Lumen OS 1.0
-@waveform/strings.xml
-waveform_row=파형
-waveform_view_row=파형 보기
-waveform_luma=휘도
-waveform_parade=RGB 퍼레이드
-
-# Lumen OS 1.0
-@vectorscope/strings.xml
-vectorscope_row=벡터스코프
-vectorscope_targets_row=벡터스코프 목표
-vectorscope_auto=신호에 따라
-vectorscope_bt709=Rec. 709
-vectorscope_bt2020=Rec. 2020
-
-# Lumen OS 1.0
-@brightness/strings.xml
-brightness_row=밝기 측정기
-brightness_scale_row=밝기 눈금
-brightness_signal=신호 니트
-brightness_screen=화면의 빛
-brightness_peak_row=화면 피크(니트)

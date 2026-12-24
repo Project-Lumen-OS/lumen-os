@@ -14,12 +14,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Beside: where a Store module's row stands (2026-12-15, a tester on beta25: the Full frame to black, Dynamic
- * laser and Lumen HDR rows belong beside the stock rows they work with, as before they became Store modules). The rule
+ * Beside: where the row of a module of Lumen Store stands, beside the stock rows it works with. The rule
  * (an anchor's own row or a family page's short key, the first anchor shown, the place after the anchor's lines and
- * the module rows before it in key order), then every model of the tree against every module's places
- * (apps/modules/STAR/assets/lumen_module/places.tsv): where each placed row stands, written to
- * test/snapshots/places/modules.txt (run.sh --update rewrites it; review the diff line by line).
+ * the module rows before it in key order), then every model of the tree against the places of a folder of modules
+ * (ID/assets/lumen_module/places.tsv): where each placed row stands. Here these are the two made-up modules of
+ * test/fixtures/modules, which name what the real ones do, and the answer is test/snapshots/places/modules.txt (run.sh
+ * --update rewrites it; review the diff line by line). The repository lumen-modules runs this class with its own modules.
  */
 public final class BesideTest {
     private static int failed;
@@ -31,10 +31,10 @@ public final class BesideTest {
 
     public static void main(String[] a) throws Exception {
         rule();
-        File gsi = new File(a[0]);
-        boolean update = a.length > 1 && "--update".equals(a[1]);
-        snapshot(gsi, new File(a.length > 2 ? a[2] : new File(gsi, "apps/core/lumen-menu/test/snapshots/places/modules.txt").getPath()), update);
-        sectionsOfEveryRow(gsi);
+        // TREE MODULES SNAPSHOT [--update]: the checkout with the finished menus, the folder of the modules, the file to compare with
+        File gsi = new File(a[0]), modules = new File(a[1]);
+        snapshot(gsi, modules, new File(a[2]), a.length > 3 && "--update".equals(a[3]));
+        sectionsOfEveryRow(gsi, modules);
         if (failed > 0) {
             System.out.println("beside: " + failed + " FAILED");
             System.exit(1);
@@ -80,9 +80,9 @@ public final class BesideTest {
     }
 
     /** Every module's places (module folder -> row id -> anchors) and its rows' sections (row id -> section). */
-    static Map<String, Map<String, List<String>>> places(File gsi, Map<String, Map<String, String>> sections) throws Exception {
+    static Map<String, Map<String, List<String>>> places(File modules, Map<String, Map<String, String>> sections) throws Exception {
         Map<String, Map<String, List<String>>> out = new LinkedHashMap<>();
-        File[] mods = new File(gsi, "apps/modules").listFiles();
+        File[] mods = modules.listFiles();
         if (mods == null) return out;
         Arrays.sort(mods);
         for (File m : mods) {
@@ -94,6 +94,7 @@ public final class BesideTest {
             for (String[] f : lines(p)) {
                 ok(m.getName() + " places: a beside line of a row of its rows file", f[0].equals("beside") && f.length >= 3 && sec.containsKey(f[1]));
                 at.put(f[1], new ArrayList<>(Arrays.asList(f).subList(2, f.length)));
+                for (String anchor : at.get(f[1])) ok(m.getName() + " places: the menu knows the row " + anchor, FeatureId.known(anchor) != null);
             }
             out.put(m.getName(), at);
             sections.put(m.getName(), sec);
@@ -127,9 +128,9 @@ public final class BesideTest {
      * profile without the section would hide the row for good, quietly. The places snapshot above lists only the
      * modules with places, and prints the section of a row whatever the profile has.
      */
-    static void sectionsOfEveryRow(File gsi) throws Exception {
+    static void sectionsOfEveryRow(File gsi, File modules) throws Exception {
         Map<String, Set<String>> sections = new LinkedHashMap<>();
-        File[] mods = new File(gsi, "apps/modules").listFiles();
+        File[] mods = modules.listFiles();
         if (mods == null) mods = new File[0];
         Arrays.sort(mods);
         for (File m : mods) {
@@ -139,8 +140,7 @@ public final class BesideTest {
             for (String[] f : lines(rows)) if (f[0].equals("row") && f.length > 2) own.add(f[1]);
             sections.put(m.getName(), own);
         }
-        ok("the modules with rows are found (cec-tools, edid-info, netapi, modes3d have no places)", sections.containsKey("cec-tools")
-                && sections.containsKey("edid-info") && sections.containsKey("netapi") && sections.containsKey("modes3d"));
+        ok("there are modules with rows in " + modules.getName(), !sections.isEmpty());
         List<String> devs = new ArrayList<>();
         for (File d : new File(gsi, "devices").listFiles()) if (new File(d, "menu.json").isFile()) devs.add(d.getName());
         Collections.sort(devs);
@@ -157,16 +157,16 @@ public final class BesideTest {
         }
     }
 
-    static void snapshot(File gsi, File expected, boolean update) throws Exception {
+    static void snapshot(File gsi, File modules, File expected, boolean update) throws Exception {
         Map<String, Map<String, String>> sections = new LinkedHashMap<>();
-        Map<String, Map<String, List<String>>> places = places(gsi, sections);
-        ok("the picture modules declare places (black-frame, dynamic-light, lumen-hdr)", places.containsKey("black-frame")
-                && places.containsKey("dynamic-light") && places.containsKey("lumen-hdr"));
+        Map<String, Map<String, List<String>>> places = places(modules, sections);
+        ok("there are modules with places in " + modules.getName(), !places.isEmpty());
         List<String> devs = new ArrayList<>();
         for (File d : new File(gsi, "devices").listFiles()) if (new File(d, "menu.json").isFile()) devs.add(d.getName());
         Collections.sort(devs);
-        StringBuilder out = new StringBuilder("# where each Store module row with places stands on each model (BesideTest; the\n"
-                + "# menu's own rule MenuController.place at run time also needs the adapter to show the row)\n");
+        StringBuilder out = new StringBuilder("# MODULE/ROW<TAB>where it stands<TAB>the models: every row with places, by the rule of the menu (BesideTest). At run\n"
+                + "# time MenuController.place also needs the projector to show the row that it stands beside.\n");
+        Map<String, List<String>> models = new java.util.TreeMap<>();
         for (String dev : devs) {
             String j = new String(Files.readAllBytes(new File(gsi, "devices/" + dev + "/menu.json").toPath()), StandardCharsets.UTF_8);
             MenuProfile p = MenuProfile.parse(j);
@@ -186,10 +186,11 @@ public final class BesideTest {
                     }
                     String at = hit != null ? hit : "the end of " + sections.get(m.getKey()).get(r.getKey());
                     if (!words.isEmpty()) at = "the family's professional page beside the first of " + words + " it shows, else " + at;
-                    out.append(dev).append('\t').append(m.getKey()).append('/').append(r.getKey()).append('\t').append(at).append('\n');
+                    models.computeIfAbsent(m.getKey() + "/" + r.getKey() + "\t" + at, k -> new ArrayList<>()).add(dev);
                 }
             }
         }
+        for (Map.Entry<String, List<String>> e : models.entrySet()) out.append(e.getKey()).append('\t').append(String.join(" ", e.getValue())).append('\n');
         String now = out.toString();
         if (update) {
             Files.createDirectories(expected.toPath().getParent());
@@ -199,7 +200,9 @@ public final class BesideTest {
         }
         String was = expected.isFile() ? new String(Files.readAllBytes(expected.toPath()), StandardCharsets.UTF_8) : "";
         if (!was.equals(now)) {
-            System.out.println("--- expected " + expected + "\n" + was + "--- now\n" + now);
+            Set<String> a = new java.util.TreeSet<>(Arrays.asList(was.split("\n"))), b = new java.util.TreeSet<>(Arrays.asList(now.split("\n")));
+            for (String l : a) if (!b.contains(l)) System.out.println("- " + l);
+            for (String l : b) if (!a.contains(l)) System.out.println("+ " + l);
         }
         ok("every model: the places snapshot equals " + expected.getName(), was.equals(now));
     }

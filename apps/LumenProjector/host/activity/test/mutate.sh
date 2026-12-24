@@ -1943,8 +1943,8 @@ mut sw_retake_not_sent "$PD/dble/DbleSwitch.java" "                m.set(\"1\");
 mut sw_retake_mark_kept "$PD/dble/DbleSwitch.java" "                m.set(\"1\");
                 v.set(false);" "                v.set(false);"
 mut sw_retake_fights_user "$PD/dble/DbleSwitch.java" "if (m.get().isEmpty() || userOn || !v.on()) return;" "if (m.get().isEmpty() || !v.on()) return;"
-# Dynamic laser and Full frame to black have their rows and rules in their Lumen Store modules (apps/modules/dynamic-light/test,
-# apps/modules/black-frame/test), and the mutants of these rules are in lumen-aipq/test/mutate.py
+# Dynamic laser and Full frame to black have their rows and rules in their Lumen Store modules (dynamic-light/test,
+# black-frame/test of lumen-modules), and the mutants of these rules are in lumen-aipq/test/mutate.py
 mut r3_row_never "$PH" "            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);" ""
 mut r3_row_without_rbe "$PH" "        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {" "        if (rows.contains(FeatureId.PICTURE_3D)) {"
 mut r3_use_no_engine "$PH" "        sRbe3d = ThreeDBlack.antiRbe(s);

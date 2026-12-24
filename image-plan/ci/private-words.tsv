@@ -21,9 +21,6 @@ apps/i18n/gen.py	a home directory	/home/r	a made-up path that the test or the te
 apps/live-installer/test/GoogleTests.java	an address of a host	://x	a made-up address
 apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://1.2.3.4	a made-up address
 apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://x	a made-up address
-apps/modules/soundinfo/test/SoundInfoTest.java	a home directory	/home/a	a made-up path that the test or the text takes as an example
-apps/modules/soundinfo/test/SoundInfoTest.java	an address of a host	://home	a made-up address
-apps/modules/soundinfo/test/SoundInfoTest.java	an address of a host	://nas	a made-up address
 apps/sdk/testkeys/platform.pk8	a key file	platform.pk8	the public test key of Android, published by AOSP
 devices/g0082/image/v1/lumen_power.rc	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
 devices/g0111/image/verify.tsv	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
@@ -31,7 +28,6 @@ lineage/Dockerfile	a computer that only one person has	the Mac	a note in the rec
 release/ota/check_release_assets.py	a home directory	/home/u	a made-up path that the test or the text takes as an example
 tools/devices/test/installer_catalog_test.py	an address of a host	://u	a made-up address
 tools/devices/test/ota_tools_test.sh	an address of a host	://x	a made-up address
-tools/hosted/lumen-decoder/nginx.conf.example	an address of a host	://unix	the word of nginx for a socket
 tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	a private host	host.lan	a made-up name for a test, or the name that the server gives itself
 tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	an address of a host	://p	a made-up address
 tools/release/test/model_test.py	an address of a host	://x	a made-up address

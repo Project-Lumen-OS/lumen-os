@@ -167,13 +167,12 @@ public final class ArtRowsTest {
         assertThat(ArtFit.height(576, 1152, 384, 240, 0)).isEqualTo(0);
     }
 
-    // ------------------------------------------------------------------ the modules' own art in the tree
-    /** The art each Store module of the tree ships with (its folder's store/art.png, the source next to it as art.svg). */
-    static final String[] TREE_ART = {"apps/airplay", "apps/modules/auto3d", "apps/modules/black-frame",
-            "apps/modules/clipguard", "apps/modules/dynamic-light", "apps/modules/lumen-hdr", "apps/modules/modes3d", "apps/modules/netapi", "apps/modules/soundinfo"};
+    // ------------------------------------------------------------------ the art in the tree
+    /** The apps of the Store in this tree with art (their folder's store/art.png, the source next to it as art.svg). The modules have theirs in lumen-modules. */
+    static final String[] TREE_ART = {"apps/airplay"};
 
     @Test
-    public void everyModuleArtOfTheTreePassesTheStoreCheck() throws Exception {
+    public void theArtOfTheTreePassesTheStoreCheck() throws Exception {
         java.nio.file.Path root = CoreUpdateTest.root();
         for (String m : TREE_ART) {
             // the picture never without its source

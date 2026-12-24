@@ -5,7 +5,7 @@ The computer has to be ready: `./gradlew doctor` ends with `Everything is there 
 ## Apps
 
 ```sh
-./gradlew apps                            # every package of all images, and the add-ons of the Store
+./gradlew apps                            # every package of all images
 ./gradlew app -Papp=LumenHome             # all packages of one app
 ./gradlew app -Papp=Projector-g0111       # one package, by its key in image-plan/apps/packages.tsv
 ```

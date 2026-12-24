@@ -1,9 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Mutation check of the module web page's guards (lumen-module-web WebAccess, the CEC tools and EDID info modules'
-# /api/): each guard is broken one at a time in a scratch copy of its folder and that folder's host test must go red
-# (killed). auth_*: /api/ only for a paired token; path_*: nothing but the page's plain names; head_*: the security
-# headers; edid_*: the EDID page never writes (no method but GET reaches Core); cec_*: only a valid frame reaches Core.
+# Mutation check of the module web page's guards (lumen-module-web WebAccess): each guard is broken one at a time in a
+# scratch copy of its folder and that folder's host test must go red (killed). auth_*: /api/ only for a paired token;
+# path_*: nothing but the page's plain names; head_*: the security headers.
 # A mutant whose text is gone counts as survived.
 #   sh apps/core/lumen-module-web/test/mutate.sh            (MUT_ONLY=<regex>: only the mutants whose name matches)
 set -u
@@ -33,7 +32,7 @@ PY
     echo "killed   $1   $(grep -m1 '^FAIL' "$W/log" | cut -c1-110)"; KILLED=$((KILLED + 1))
   fi
 }
-for d in apps/core/lumen-module-web apps/modules/cec-tools apps/modules/edid-info; do
+for d in apps/core/lumen-module-web; do
   rm -rf "$W/m" && cp -R "$GSI/$d" "$W/m"
   if sh "$W/m/test/run.sh" > "$W/log" 2>&1; then echo "ok       unmutated $d"; else echo "FAIL unmutated $d"; tail -5 "$W/log"; exit 1; fi
 done
@@ -51,11 +50,5 @@ mut path_put_files "$D" "$A" "        if (!\"GET\".equals(r.method)) return erro
 mut head_no_csp "$D" "$A" "        return r.with(\"Content-Security-Policy\", CSP)" "        return r"
 mut head_csp_inline "$D" "$A" "script-src 'self';" "script-src 'self' 'unsafe-inline';"
 mut head_refused_bare "$D" "$A" "        return secure(error(status, code, message));" "        return error(status, code, message);"
-mut edid_put_reaches_core apps/modules/edid-info src/org/lumen/module/edidinfo/EdidApi.java "        if (!\"GET\".equals(r.method)) {" "        if (\"PATCH\".equals(r.method)) {"
-mut edid_page_saves apps/modules/edid-info assets/web/js/lumen-edid.js "    if (method !== 'GET') {" "    if (method === 'X') {"
-mut cec_byte_256 apps/modules/cec-tools src/org/lumen/module/cectools/CecApi.java "            if (b > 255) return null;" ""
-mut cec_frame_17 apps/modules/cec-tools src/org/lumen/module/cectools/CecApi.java "if (l.isEmpty() || l.size() > 16) return null;" "if (l.isEmpty()) return null;"
-mut cec_string_bytes apps/modules/cec-tools src/org/lumen/module/cectools/CecApi.java "            if (!(v instanceof Json.Num)) return null;" "            if (v == null) return null;"
-mut cec_send_by_get apps/modules/cec-tools src/org/lumen/module/cectools/CecApi.java "                if (!\"POST\".equals(r.method)) return WebAccess.error(405, \"method_not_allowed\", \"POST {" "                if (false) return WebAccess.error(405, \"method_not_allowed\", \"POST {"
 echo "module web mutants: $KILLED killed, $SURVIVED survived"
 [ "$SURVIVED" -eq 0 ]
