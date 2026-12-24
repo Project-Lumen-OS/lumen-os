@@ -220,8 +220,18 @@ final class ModuleScreens {
         return null;
     }
 
-    /** Writes a module setting; false when {@code f} is not one or the setting did not take the value. */
+    /**
+     * Writes a module setting (the menu, the network API, a Store module); false when {@code f} is not one or the setting
+     * did not take the value. A write that was taken is told to Lumen Core as a write to the device is (FeatureWatch):
+     * whatever follows one of these rows does so at once, not only when the app starts again.
+     */
     static boolean set(Context c, FeatureId f, String value) {
+        if (!write(c, f, value)) return false;
+        FeatureWatch.changed(f, value);
+        return true;
+    }
+
+    private static boolean write(Context c, FeatureId f, String value) {
         if (f == FeatureId.SIGNAL_PIN) SignalPanel.setPinned(c, ON.equals(value));
         else if (f == FeatureId.SIGNAL_REFRESH) SignalPanel.setRefresh(c, value);
         else if (f == FeatureId.SOUND_KEY_TONE) {                  // stock VoiceRepository.setKeyTone, then the read

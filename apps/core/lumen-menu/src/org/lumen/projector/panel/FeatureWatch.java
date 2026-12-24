@@ -6,9 +6,9 @@ import java.util.function.BiConsumer;
 import org.lumen.menu.FeatureId;
 
 /**
- * A menu row's value was written (the menu, the network API or a Lumen Core module, every model): Lumen Core turns it
- * into an event for Store modules (lumen-core LumenCore.start: CoreProtocol.EV_FEATURE "ID=VALUE", and EV_PICTURE_MODE
- * for the picture mode). One listener, set once at app start; no listener = nothing happens.
+ * A menu row's value was written (by the menu, the network API or a Lumen Core module, on every model; to the device, or
+ * by ModuleScreens to where the app keeps a setting of its own): Lumen Core turns it into an event for Store modules
+ * (lumen-core LumenCore.start: CoreProtocol.EV_FEATURE "ID=VALUE", and EV_PICTURE_MODE for the picture mode). One listener, set once at app start; no listener = nothing happens.
  */
 public final class FeatureWatch {
     private static volatile BiConsumer<String, String> sListener;

@@ -326,6 +326,9 @@ MUTANTS = [
      "FeatureId.PICTURE_SUPER_RES,\n"),
     ("hud: not on the professional page", S + "PictureSettingsRule.java",
      "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,\n", "FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,\n"),
+    # a setting of the menu itself is told to Lumen Core too (Picture HUD, beta26: the switch did nothing until a restart)
+    ("module setting: Core does not hear of it", MS, "        FeatureWatch.changed(f, value);\n", ""),
+    ("module setting: a refused write is told", MS, "        if (!write(c, f, value)) return false;\n", "        write(c, f, value);\n"),
     # a choice value outside its options names itself (the vendor's game picture, TITAN Noir Max "...")
     ("unlisted: a raw token shown", S + "UnlistedValue.java", "&& !listed && labelled;", "&& !listed;"),
     ("unlisted: the device placeholder loses", S + "UnlistedValue.java", "return devicePlaceholder == null && value", "return value"),
