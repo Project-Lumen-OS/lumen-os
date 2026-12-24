@@ -18,10 +18,11 @@ class SdkFile(val name: String, val path: String, val fingerprint: Fingerprint)
 /**
  * The parts of the Android SDK that the packages are built with: the archives in `android-sdk.lock` and, for an SDK that is
  * there already, the files in `android-tools.lock` that decide the bytes of a package. An installed SDK of sdkmanager has the
- * same places. The NDK is 750 MB and no package of the images needs it, so it takes part only [withNdk].
+ * same places. The NDK r27c compiles the sign-in helper of the images (lineage/gmsprops). The r29 is
+ * 750 MB more and only LumenAirPlay of the Store needs it, so it takes part only [withNdk].
  */
 class AndroidSdk(root: File, withNdk: Boolean = false) {
-    val archives: List<SdkArchive> = rows(File(root, "android-sdk.lock"), 6).filter { withNdk || !it[0].startsWith("android-ndk-") }.map { row ->
+    val archives: List<SdkArchive> = rows(File(root, "android-sdk.lock"), 6).filter { withNdk || !it[0].startsWith("android-ndk-r29-") }.map { row ->
         val (top, home) = when {
             row[0].startsWith("platform-34") -> "android-34" to "platforms/android-34"
             row[0].startsWith("build-tools_") -> "android-16" to "build-tools/${row[1]}"

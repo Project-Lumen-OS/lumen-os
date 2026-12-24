@@ -99,7 +99,8 @@ It needs the Android SDK and `framework-headers.jar`, see [docs/ENVIRONMENT.md](
 | `appRules` | nothing. It asks the sources before a package is made of them, see below |
 | `code<key>` | the classes and the resources of an app. The Projectors of models with the same `projector` in `registry.toml` share theirs and differ only in their assets |
 | `package<key>` | the package: resources, assets and classes, aligned |
-| `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the submodules in `apps/third_party`, with the NDK of `android-sdk.lock` |
+| `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, compared with its recorded SHA-256 |
+| `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the submodules in `apps/third_party`, with the NDK r29 of `android-sdk.lock` |
 
 Nobody has to write down what is in a package. Its task holds it to its sources: every asset with its bytes and no other file, no signature, `classes.dex` and fonts uncompressed, SDK 34, a name and a version. An overlay has to be static and without classes. A Projector has to have the classes and resources that it shares. A file in the sources that would not get into the package is refused, and so are native libraries that the build has not made itself. The same sources give the same bytes in every directory and on every computer with the same JDK 21.
 

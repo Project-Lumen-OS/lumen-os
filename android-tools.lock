@@ -15,4 +15,5 @@ libgcc_s.so.1	runtime/usr/lib/x86_64-linux-gnu/libgcc_s.so.1	libgcc-s1:14.2.0-4u
 libstdc++.so.6	runtime/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33	libstdc++6:14.2.0-4ubuntu2~24.04.2	GPL-3.0+Runtime-exception	2592224	a0a19f42e7000e42d63823b037626f771c2ee79be75869aed9bb16b011cc70e1	-
 libz.so.1	runtime/usr/lib/x86_64-linux-gnu/libz.so.1.3	zlib1g:1:1.3.dfsg-3.1ubuntu2.3	Zlib	113000	f61677c7bdb7c2aa2a243ea781bfd16afcb361cede7b4ef76127a9d8eb9a5242	-
 libtinfo.so.6	runtime/usr/lib/x86_64-linux-gnu/libtinfo.so.6.4	libtinfo6:6.4+20240113-1ubuntu2.2	ncurses-notices	208328	e6089d7bb95eee5b545f3770dd69095b0bca47d26701cad145af429561d16306	-
+clang-r27c	android-ndk-r27c/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-18	27.2.12479018	android-sdk-license	135201016	a871130d810536f7bb924c8aeaff57c66de27bed9b13d0ccafba25fdcc8bd02d	libc.so.6;libdl.so.2;libgcc_s.so.1;libm.so.6;libpthread.so.0;librt.so.1;libz.so.1
 clang	android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-21	29.0.14206865	android-sdk-license	145095072	d326ed4fc4f71e5315b9ce388fc23ec792f81652ca7b29e66294de6ed2520844	libc.so.6;libdl.so.2;libgcc_s.so.1;libm.so.6;libpthread.so.0;librt.so.1;libz.so.1

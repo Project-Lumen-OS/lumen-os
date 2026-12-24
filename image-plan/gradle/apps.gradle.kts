@@ -5,6 +5,7 @@ import org.lumen.gradle.apps.AppIndex
 import org.lumen.gradle.apps.AppPackage
 import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.AssembleApps
+import org.lumen.gradle.apps.GmsProps
 import org.lumen.gradle.apps.NativeLibraries
 import org.lumen.gradle.apps.PackageRow
 import org.lumen.gradle.apps.PackageTable
@@ -80,6 +81,19 @@ val codes = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
         destination.set(out.map { it.dir("code/$code") })
     }
 }
+/** The version of the NDK [name] in android-sdk.lock. */
+fun ndkOf(name: String): String = providers.fileContents(layout.projectDirectory.file("../android-sdk.lock")).asText.get().lines().single { it.startsWith("android-ndk-$name-") }.split('\t')[1]
+// Two files for each processor, which the rows made/gmsprops/ of the layer put into every image. The build cache keeps them, so of several computers only the first one needs the NDK.
+tasks.register<GmsProps>("gmsProps") {
+    description = "Compile the Google sign-in helper of the images with the NDK r27c, and compare it with its recorded SHA-256."
+    sources.set(layout.projectDirectory.dir("../lineage/gmsprops/src"))
+    digests.set(layout.projectDirectory.file("../devices/_image/gmsprops/gmsprops.sha256"))
+    val version = ndkOf("r27c")
+    revision.set(version)
+    ndk.set(named("imageNdk") ?: sdkPlace().resolve("ndk/$version"))
+    destination.set(layout.buildDirectory.dir("images/made/gmsprops"))
+    mustRunAfter(rootProject.tasks.named { it == "sdk" })
+}
 val AIR_PLAY = "LumenAirPlay"
 // The one app with code for the processor. It needs the NDK and four repositories of others. No image has it, so everything else is built without them.
 val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
@@ -88,7 +102,7 @@ val nativeAirPlay = tasks.register<NativeLibraries>("nativeAirPlay") {
     jni.set(layout.projectDirectory.dir("../apps/airplay/jni"))
     submodules.set(layout.projectDirectory.dir("../apps/third_party"))
     parts.set(listOf("UxPlay/lib", "alac/codec", "boringssl/crypto", "boringssl/gen", "boringssl/include", "boringssl/third_party/fiat", "libplist/include", "libplist/libcnary", "libplist/src"))
-    val version = providers.fileContents(layout.projectDirectory.file("../android-sdk.lock")).asText.get().lines().single { it.startsWith("android-ndk-") }.split('\t')[1]
+    val version = ndkOf("r29")
     revision.set(version)
     ndk.set(named("androidNdk") ?: variable("ANDROID_NDK_HOME") ?: variable("ANDROID_NDK_ROOT") ?: sdkPlace().resolve("ndk/$version"))
     jobs.set(gradle.startParameter.maxWorkerCount)

@@ -47,7 +47,7 @@ class InputListsTest {
         assertTrue(files.all { it.address.endsWith("/${it.file}") && it.licence.isNotBlank() && it.purpose.isNotBlank() })
         assertTrue(files.all { it.packed.size < 2L shl 30 }, "GitHub takes no file of 2 GB")
         val sdk = AndroidSdk(repository)
-        assertEquals(listOf("platforms/android-34", "build-tools/36.0.0"), sdk.archives.map { it.home })
+        assertEquals(listOf("platforms/android-34", "build-tools/36.0.0", "ndk/27.2.12479018"), sdk.archives.map { it.home })
         assertEquals(listOf("ndk/29.0.14206865"), AndroidSdk(repository, withNdk = true).archives.map { it.home } - sdk.archives.map { it.home }.toSet())
         assertTrue(sdk.files.map { it.path }.containsAll(listOf("platforms/android-34/android.jar", "build-tools/36.0.0/aapt2")))
     }
