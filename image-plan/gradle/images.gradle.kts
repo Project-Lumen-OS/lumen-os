@@ -117,8 +117,6 @@ if (imageWord("lumenApps") == null) {
         packages.set(layout.buildDirectory.dir("apps/packages"))
         destination.set(imageApps)
     }
-    // They are compiled against a file of inputs.lock, which this build may only be fetching.
-    tasks.withType<AndroidPlatform>().configureEach { mustRunAfter(rootProject.tasks.named("fetchImageInputs")) }
     // Which package a model gets is said by the recipes, and assembleApps reads them while the build runs. So every package is in the plan of this build, and the ones that no asked
     // image has are left out when their turn comes, unless somebody asks for all of them in the same build.
     if (imageNamed) gradle.taskGraph.whenReady {
