@@ -1,0 +1,2 @@
+- Back in the menu goes up one level (every projector): with the settings button set to open Picture, Back closed the whole menu from the list of any other section, and from the panel of a tile after you went left to the quick menu. Now Back leads from such a list to the sections at the side, and from there it closes the menu. A page that a button of the remote opened still closes with one Back.
+- Checked by tests, not yet on a projector.

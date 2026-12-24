@@ -298,7 +298,8 @@ final class QpdPanel extends PagedPanel {
     @Override
     protected boolean onBack() {
         if (side != null && host.onSideBack()) return true;
-        if (keyEntry.backCloses(stack.size())) return false;     // a remote key's page: BACK closes, as stock
+        boolean inList = isAllMode() && root != null && all.inList(root.findFocus());
+        if (keyEntry.backCloses(stack.size(), inList)) return false;     // a remote key's page: BACK closes, as stock
         if (stack.peek() instanceof SheetPage) return pop();
         if (isAllMode() && root != null) {
             switch (QpdLayout.backStep(stack.size(), all.inList(root.findFocus()))) {
@@ -356,6 +357,7 @@ final class QpdPanel extends PagedPanel {
 
     private void closeAll() {
         while (stack.size() > 1) PageAccess.hidden(stack.pop());
+        keyEntry.popped(stack.size());                           // on the card: the menu is the user's own
         cats = null;
         render(-1);
     }
@@ -368,6 +370,7 @@ final class QpdPanel extends PagedPanel {
     /** Rail OK / RIGHT: into the list (first row, or the row remembered for this page). */
     void enterList() {
         if (!isAllMode() || all == null) return;
+        keyEntry.entered();                                      // BACK leads from this list to the rail again
         allFocusList = true;
         all.focusList(PageAccess.focusIndex(stack.peek()));
     }
