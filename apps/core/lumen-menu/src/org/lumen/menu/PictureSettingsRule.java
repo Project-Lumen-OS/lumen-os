@@ -87,7 +87,7 @@ public final class PictureSettingsRule {
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET,
-            FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,
+            FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
             FeatureId.PICTURE_RESET,
             FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
             FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
@@ -119,7 +119,7 @@ public final class PictureSettingsRule {
                     FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_GAMMA,
                     FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                     FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
-                    FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD));
+                    FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));
 
     /** One raw read of the adapter (a HAL call or its last snapshot); null = not read. */
     public interface Read<T, E extends Exception> {

@@ -109,7 +109,6 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app
         if (f == FeatureId.SETTINGS_STATS) return true;
         if (f == FeatureId.SETTINGS_NO_CONTACT) return true;           // NoContact: one Android setting, every app
-        if (f == FeatureId.PICTURE_HUD) return true;                   // HudSwitch: the HUD of Lumen Core, every app
         if (MenuSpec.MODULE_PAGES.contains(f)) return true;           // the page row shows when a row of it is there
         if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;   // InputPictures, the
         if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;           // menu's own rows (Undo hides itself with no copy)
@@ -209,7 +208,6 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
-        if (f == FeatureId.PICTURE_HUD) return HudSwitch.get(c);
         if (f == FeatureId.SETTINGS_REMOTE_QUIET) return org.lumen.remote.RemotePairing.askToReconnect(c) ? OFF : ON;
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
@@ -268,9 +266,6 @@ final class ModuleScreens {
         }
         else if (f == FeatureId.SETTINGS_GEAR_KEY) {               // the settings button's short press, read back
             return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));
-        }
-        else if (f == FeatureId.PICTURE_HUD) {                     // Lumen Core's picture HUD, read back (Core follows)
-            return HudSwitch.set(c, value) && value.equals(HudSwitch.get(c));
         }
         else if (f == FeatureId.SETTINGS_REMOTE_QUIET) {           // lumen-remote's prompt by itself or not, read back
             if (!ON.equals(value) && !OFF.equals(value)) return false;

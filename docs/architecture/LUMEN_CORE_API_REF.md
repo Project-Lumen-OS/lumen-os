@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 12, oldest level answered 1.
+API level 13, oldest level answered 1.
 
 ## Operations
 
@@ -115,6 +115,8 @@ API level 12, oldest level answered 1.
 | `KEY_KINDS` | `kinds` |
 | `KEY_LABEL` | `label` |
 | `KEY_LEVEL` | `level` |
+| `KEY_LIGHT_FULL` | `light_full` |
+| `KEY_LIGHT` | `light` |
 | `KEY_LIMITED` | `limited` |
 | `KEY_LIMITS` | `limits` |
 | `KEY_LIT` | `lit` |

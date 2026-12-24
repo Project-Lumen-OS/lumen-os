@@ -201,7 +201,6 @@ page picture.settings
   -- clarity
   choice picture.noise [off, low, medium, high, auto] ordered
   toggle picture.super_res
-  toggle picture.hud
   -- image_more
   action picture.reset
   page picture.inputs

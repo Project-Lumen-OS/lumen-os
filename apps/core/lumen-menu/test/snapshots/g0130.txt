@@ -41,7 +41,6 @@ section picture
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
   choice picture.color_temp [standard, movie]
   choice picture.memc [off, low, medium, high] ordered
-  toggle picture.hud
   screen picture.pro
   action picture.reset
   page picture.inputs

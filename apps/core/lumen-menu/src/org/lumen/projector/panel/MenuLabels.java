@@ -40,7 +40,6 @@ final class MenuLabels {
             case "settings.menu_density": return R.string.lumen_m_menu_density;
             case "settings.anim_speed": return R.string.lumen_m_anim_speed;
             case "settings.no_contact": return R.string.lumen_m_no_contact;
-            case "picture.hud": return R.string.lumen_m_picture_hud;
             case "settings.power_key": return R.string.lumen_m_power_key_short;
             case "settings.gear_key": return R.string.lumen_m_gear_key_short;
             case "settings.language": return R.string.lumen_m_language;

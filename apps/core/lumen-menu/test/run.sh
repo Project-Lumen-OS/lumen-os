@@ -146,18 +146,6 @@ for w in '        if (f == FeatureId.SETTINGS_NO_CONTACT) return true;          
          '            return NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);'; do
   grep -qxF -- "$w" "$GMS" || { echo "FAIL no contact: ModuleScreens lost: $w"; red; }
 done
-# Picture HUD (picture.hud, 2026-12-15): the menu's own row on every model in the professional settings, off until
-# the user turns it on (HudSwitch); Lumen Core reads it at its start and follows every write (LumenCore, OverlayCaps)
-for w in '        if (f == FeatureId.PICTURE_HUD) return true;                   // HudSwitch: the HUD of Lumen Core, every app' \
-         '        if (f == FeatureId.PICTURE_HUD) return HudSwitch.get(c);' \
-         '            return HudSwitch.set(c, value) && value.equals(HudSwitch.get(c));'; do
-  grep -qxF -- "$w" "$GMS" || { echo "FAIL picture HUD: ModuleScreens lost: $w"; red; }
-done
-for w in '        return prefs(c).getBoolean(KEY, false);' \
-         '        if (!"on".equals(token) && !"off".equals(token)) return false;'; do
-  grep -qxF -- "$w" "$HERE/src/org/lumen/projector/panel/HudSwitch.java" \
-    || { echo "FAIL picture HUD: HudSwitch is not off by default or stores junk: $w"; red; }
-done
 # a write that was taken is told to Lumen Core, as a write to the device is (FeatureWatch; the behaviour itself:
 # test/robolectric MenuReadsTest)
 for w in '        if (!write(c, f, value)) return false;' '        FeatureWatch.changed(f, value);'; do
