@@ -445,6 +445,51 @@ public final class ConsentOrderTest {
         }
         OlderImage.teller(null);
         OlderImage.updater(null);
+        steps();
+        returned();
+    }
+
+    /** What is left to do after each answer of the updater of an older image. */
+    private static void steps() {
+        OlderImage.Updater on = OlderImage.Updater.ON, off = OlderImage.Updater.OFF;
+        eq("a stored no is repeated", OlderImage.Step.SWITCH_OFF, OlderImage.next(on, false, false));
+        eq("also while a press waits", OlderImage.Step.SWITCH_OFF, OlderImage.next(on, false, true));
+        eq("a stored yes is not pushed: it was switched off elsewhere", OlderImage.Step.STORE_OFF, OlderImage.next(off, true, false));
+        eq("a yes on its way is no refusal", OlderImage.Step.NOTHING, OlderImage.next(off, true, true));
+        eq("no answer", OlderImage.Step.ASK_AGAIN, OlderImage.next(OlderImage.Updater.UNKNOWN, false, false));
+        for (Boolean chosen : new Boolean[] {null, true, false}) {
+            eq("no updater", OlderImage.Step.NOTHING, OlderImage.next(OlderImage.Updater.NONE, chosen, false));
+            eq("off and " + chosen, chosen != null && chosen ? OlderImage.Step.STORE_OFF : OlderImage.Step.NOTHING, OlderImage.next(off, chosen, false));
+        }
+        eq("on without a choice", OlderImage.Step.NOTHING, OlderImage.next(on, null, false));
+        eq("on and yes", OlderImage.Step.NOTHING, OlderImage.next(on, true, false));
+    }
+
+    /** The watchdog brings the old Core back, the user refuses there, and then a newer Core or image comes. */
+    private static void returned() {
+        for (String list : new String[] {null, CORE}) {
+            for (Boolean chosen : new Boolean[] {null, true}) {
+                String what = "returned, list " + list + ", chosen " + chosen + ": ";
+                image(null, CORE);
+                OlderImage.updater(OlderImage.Updater.NONE);
+                if (chosen != null) StatisticsConsent.set(app(CORE), chosen);
+                eq(what + "on before", true, StatisticsConsent.on(app(CORE)));
+                if (chosen != null) Settings.Global.VALUES.put("lumen_statistics_checked_" + CORE, "1");
+                Context refused = app(CORE);
+                refused.preferences.put("lumen_report/auto", false);
+                if (list != null) list(list);
+                eq(what + "the later refusal is the last word", false, StatisticsConsent.on(refused));
+                eq(what + "and stays", false, StatisticsConsent.on(refused));
+                eq(what + "a yes after it counts", true, StatisticsConsent.set(refused, true) && StatisticsConsent.on(refused));
+            }
+        }
+        // an opt-out that the import has read long ago does not come over a later yes
+        image(CORE, CORE);
+        Context old = app(CORE);
+        old.preferences.put("lumen_report/auto", false);
+        eq("imported opt-out: off", false, StatisticsConsent.on(old));
+        eq("imported opt-out, then the user's yes: on", true, StatisticsConsent.set(old, true) && StatisticsConsent.on(old));
+        OlderImage.updater(null);
     }
 
     private static boolean malformed() {

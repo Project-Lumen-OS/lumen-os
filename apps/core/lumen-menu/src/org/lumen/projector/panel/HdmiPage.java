@@ -65,7 +65,13 @@ final class HdmiPage {
         boot = page.add(new ChoiceRow(app, s(R.string.lumen_m_hdmi_boot_source), new CharSequence[]{
                 s(R.string.lumen_home_screen)}, (row, i) -> {
                     int port = i <= 0 || i > bootPorts.size() ? HdmiPorts.BOOT_HOME : bootPorts.get(i - 1);
-                    BG.execute(() -> { HdmiPorts.setBootSource(app, port); load(); });
+                    BG.execute(() -> {
+                        // the old row's value must not come over this choice later (BootSourceHandover)
+                        if (HdmiPorts.setBootSource(app, port)) {
+                            app.getSharedPreferences("boot_source", android.content.Context.MODE_PRIVATE).edit().remove("source").apply();
+                        }
+                        load();
+                    });
                 }));
         boot.setCommitDelay(MenuController.CHOICE_COMMIT_MS);
         boot.setWraps(true);                                   // the home screen and named inputs go round

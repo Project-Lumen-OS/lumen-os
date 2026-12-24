@@ -134,16 +134,17 @@ for w in '        if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;          
 done
 # The one statistics row reads and writes device-wide consent, never a family adapter's store.
 for w in '        if (f == FeatureId.SETTINGS_STATS) return true;' \
-         '        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) ? ON : OFF;' \
-         '            return StatisticsConsent.set(c, ON.equals(value)) && StatisticsConsent.on(c) == ON.equals(value);'; do
+         '        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) || OlderImage.updaterOn() ? ON : OFF;' \
+         '            if (!StatisticsConsent.set(c, ON.equals(value))) return false;' \
+         '            return StatisticsConsent.on(c) == ON.equals(value);'; do
   grep -qxF -- "$w" "$GMS" || { echo "FAIL statistics consent: ModuleScreens lost: $w"; red; }
 done
 # No contact with Lumen servers (settings.no_contact, 2026-12-15, promised on AVS): the menu's own row on every
 # model over lumen-privacy NoContact (Settings.Global lumen_no_contact; its rule is proven by PrivacyTest), written then
 # read back; every Lumen client asks NoContact before it calls a Lumen server (docs/privacy/endpoints.tsv)
-for w in '        if (f == FeatureId.SETTINGS_NO_CONTACT) return true;           // NoContact: one Android setting, every app' \
+for w in '        if (f == FeatureId.SETTINGS_NO_CONTACT) return !OlderImage.here();' \
          '        if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? ON : OFF;' \
-         '            return NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);'; do
+         '            return !OlderImage.here() && NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);'; do
   grep -qxF -- "$w" "$GMS" || { echo "FAIL no contact: ModuleScreens lost: $w"; red; }
 done
 # a write that was taken is told to Lumen Core, as a write to the device is (FeatureWatch; the behaviour itself:

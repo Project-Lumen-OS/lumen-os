@@ -95,6 +95,7 @@ public final class StatisticsConsent {
      */
     public static boolean on(Context c) {
         try {
+            laterRefusal(c);
             List<String> apps = apps();
             boolean alone = apps == null && OlderImage.here() && OlderImage.core(c.getPackageName());
             if (alone) apps = Collections.singletonList(c.getPackageName());
@@ -135,6 +136,31 @@ public final class StatisticsConsent {
             if (CHOSE_ON.equals(marker)) chosenOn = true;
         }
         return chosenOn || Choice.statsDefault(SystemProperties.get(Choice.STATS_PROP, ""), true);
+    }
+
+    /**
+     * An old switch of this app is off although the import found it otherwise: the user has refused later, in an older
+     * Lumen Core that the watchdog had brought back. That is his last word, over a stored yes too. The new mark says that
+     * it has been read, so a yes after it counts again.
+     */
+    private static void laterRefusal(Context c) {
+        String marker = get(c, CHECKED + c.getPackageName());
+        if (marker == null || marker.startsWith("0") || legacy(c) >= 0) return;
+        String id = UUID.randomUUID().toString();
+        if (!Settings.Global.putString(c.getContentResolver(), REFUSED, "0:" + id)) return;
+        String explicit = get(c, SETTING);
+        if (explicit != null && isOn(explicit) && !Settings.Global.putString(c.getContentResolver(), SETTING, "0:" + id)) return;
+        Settings.Global.putString(c.getContentResolver(), CHECKED + c.getPackageName(), "0:" + id);
+    }
+
+    /** The user's own choice, null when there is none. */
+    public static Boolean chosen(Context c) {
+        try {
+            String explicit = get(c, SETTING);
+            return explicit == null ? null : isOn(explicit);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** Whether a listed app's old store held an explicit on (and none an opt-out: the caller checks that). */

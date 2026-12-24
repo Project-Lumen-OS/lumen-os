@@ -273,6 +273,7 @@ public final class MenuReadsTest {
      */
     @Test
     public void lumenCoreHearsOfTheMenusOwnSettingsToo() throws Exception {
+        org.robolectric.shadows.ShadowSystemProperties.override(org.lumen.privacy.StatisticsConsent.APPS_PROP, app.getPackageName());
         MenuController m = menu("\"off\", \"on\"", false, ", \"" + FeatureId.SETTINGS_NO_CONTACT.id + "\": {}");
         m.show(MenuRequest.ROW + FeatureId.SETTINGS_NO_CONTACT.id);
         device.answerAll(state("standard", "off"));
@@ -287,6 +288,30 @@ public final class MenuReadsTest {
         assertThat(told).containsExactly("settings.no_contact=on", "settings.no_contact=off").inOrder();
         assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_REMOTE_QUIET, "perhaps")).isFalse();    // not taken: not told
         assertThat(told).hasSize(2);
+    }
+
+    /**
+     * Lumen Core from the Store in an image from before the common choice: no switch for no contact, which the Store and
+     * the updater there would not obey, and the statistics row shows an updater that pings and tells it the user's no.
+     */
+    @Test
+    public void anOlderImageGetsNoSwitchThatItsAppsWouldNotObey() {
+        org.robolectric.shadows.ShadowSystemProperties.override(org.lumen.privacy.StatisticsConsent.APPS_PROP, "");
+        List<Boolean> updater = new ArrayList<>();
+        org.lumen.privacy.OlderImage.teller(updater::add);
+        org.lumen.privacy.OlderImage.updater(org.lumen.privacy.OlderImage.Updater.ON);
+        try {
+            assertThat(ModuleScreens.available(app, FeatureId.SETTINGS_NO_CONTACT)).isFalse();
+            assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_NO_CONTACT, "on")).isFalse();
+            assertThat(ModuleScreens.available(app, FeatureId.SETTINGS_STATS)).isTrue();
+            assertThat(ModuleScreens.get(app, FeatureId.SETTINGS_STATS)).isEqualTo("on");
+            assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_STATS, "off")).isTrue();
+            assertThat(updater).containsExactly(false);
+            assertThat(ModuleScreens.get(app, FeatureId.SETTINGS_STATS)).isEqualTo("off");
+        } finally {
+            org.lumen.privacy.OlderImage.teller(null);
+            org.lumen.privacy.OlderImage.updater(null);
+        }
     }
 
     /** Off and on are one switch, in the popup too: no list of two. */
