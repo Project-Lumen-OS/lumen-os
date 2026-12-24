@@ -151,7 +151,7 @@ public final class LightGovernor implements CoreCalls.Capability {
     }
 
     /**
-     * The light on screen now for the picture HUD (per mille of {@link #full}): 0 while a module holds it off, the level
+     * The light on screen now for the line of the HUD (per mille of {@link #full}): 0 while a module holds it off, the level
      * a module's dim holds, else the user's own light (read again when older than {@link Limits#userMs}); -1 when it
      * cannot be read. A read only: never a vendor write.
      */

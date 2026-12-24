@@ -39,7 +39,6 @@ section picture
   choice picture.memc [off, low, medium, high] ordered
   toggle picture.ai_contrast
   toggle picture.super_res
-  toggle picture.hud
   toggle picture.ultra120
   screen picture.pro
   action picture.reset
@@ -163,7 +162,6 @@ popup picture (rows with a tile of their own left out)
   picture.memc
   picture.ai_contrast
   picture.super_res
-  picture.hud
   picture.ultra120
   picture.pro
   picture.reset

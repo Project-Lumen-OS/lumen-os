@@ -33,7 +33,7 @@ public final class LumenCore {
     private static Supplier<MenuController> sMenu;
     /** The Store modules that run while their run row is on (every family). */
     private static volatile ModuleRuns sRuns;
-    /** The family's light under Core ({@link #light}), null on a family without one: the picture HUD reads it. */
+    /** The family's light under Core ({@link #light}), null on a family without one: the HUD's line shows it. */
     private static volatile LightGovernor sLight;
 
     private LumenCore() {}
@@ -59,13 +59,13 @@ public final class LumenCore {
             CoreHolder.settings = new PrefsSettings(sApp);
             CoreHolder.calls();                                  // Core's own capabilities (session, settings, events)
             netApiHandover(sApp);                                // the network API's switch and clients, once
+            hudHandover(sApp);                                   // the menu's old Picture HUD row, once
             ReadingCaps.install();                               // signal and sensors: the family's panel readers
-            OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the picture HUD
+            OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the line of the HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
                 if (org.lumen.menu.FeatureId.PICTURE_MODE.id.equals(id)) event(CoreProtocol.EV_PICTURE_MODE, value);
                 if (StereoCaps.FEATURE.equals(id)) StereoCaps.menuChanged(value);   // the user's 3D row
-                if (org.lumen.menu.FeatureId.PICTURE_HUD.id.equals(id)) OverlayCaps.hud("on".equals(value));   // HUD row
             });
             CoreHolder.rowsOf = ModuleMenu::rowsOf;
             CoreHolder.noteChanged = ModuleMenu::noteChanged;    // a running module's live line under its row
@@ -116,6 +116,16 @@ public final class LumenCore {
     }
 
     /**
+     * Picture HUD was a row of the menu until it became a Store module: its switch moves once from this app's
+     * preferences into that module's store in Core (HudHandover), before the first module scan.
+     */
+    private static void hudHandover(Context app) {
+        android.content.SharedPreferences old = app.createDeviceProtectedStorageContext()
+                .getSharedPreferences(org.lumen.core.HudHandover.OLD_PREFS, Context.MODE_PRIVATE);
+        if (org.lumen.core.HudHandover.move(old.getAll(), CoreHolder.STORE)) old.edit().clear().commit();
+    }
+
+    /**
      * The family's light under Core (capability "light", LightGovernor): its stock calls, its per model limits and the
      * RAM marks of what modules hold. The lease watchdog runs every quarter lease; the crash handler gives the light
      * back before the system's. Returns the governor (the modules that run, ModuleRuns, and the family's frames use it).
@@ -132,7 +142,7 @@ public final class LumenCore {
         return g;
     }
 
-    /** The family's light under Core, null where the family has none (the picture HUD's light field). */
+    /** The family's light under Core, null where the family has none (the light in the answers of the HUD). */
     static LightGovernor lightGovernor() { return sLight; }
 
     /**

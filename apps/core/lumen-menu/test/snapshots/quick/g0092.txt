@@ -69,7 +69,6 @@ catalogue
     picture.memc choice wide/small/round
     picture.ai_contrast toggle small/wide/round
     picture.super_res toggle small/wide/round
-    picture.hud toggle small/wide/round
     picture.ultra120 toggle small/wide/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round

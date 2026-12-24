@@ -70,7 +70,6 @@ catalogue
     picture.color_temp choice wide/small/round
     picture.memc choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
-    picture.hud toggle small/wide/round
     picture.pro action wide/small/round
     picture.reset action wide/small/round
     hdmi.range choice wide/small/round

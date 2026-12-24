@@ -34,7 +34,6 @@ section picture
   choice picture.color_temp [cool, standard, warm, custom]
   choice picture.memc [off, low, medium, high] ordered
   toggle picture.dynamic_contrast
-  toggle picture.hud
   screen picture.pro
   action picture.reset
   -- hdmi

@@ -22,7 +22,7 @@ public final class CoreProtocolTest {
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(12);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event (9: reserved for a later capability)
+        assertThat(CoreProtocol.API).isEqualTo(13);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line (9: reserved for a later capability)
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");
@@ -37,6 +37,10 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE).isEqualTo("overlay.hide");
         assertThat(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_PUT).isEqualTo("hud.put");
         assertThat(CoreProtocol.EV_HUD).isEqualTo("hud");
+        // level 13: the module Picture HUD names these
+        assertThat(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_LINE).isEqualTo("hud.line");
+        assertThat(CoreProtocol.KEY_LIGHT).isEqualTo("light");
+        assertThat(CoreProtocol.KEY_LIGHT_FULL).isEqualTo("light_full");
         assertThat(CoreProtocol.KEY_HIDDEN_BY + "=" + CoreProtocol.HIDDEN_MENU + "|" + CoreProtocol.HIDDEN_SCREEN)
                 .isEqualTo("hidden_by=menu|screen");
         assertThat(java.util.Arrays.asList(CoreProtocol.KEY_PLACE, CoreProtocol.PLACE_TR, CoreProtocol.PLACE_TL,

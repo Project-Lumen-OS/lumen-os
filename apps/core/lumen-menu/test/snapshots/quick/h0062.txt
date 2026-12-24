@@ -129,7 +129,6 @@ catalogue
     picture.keep_contrast toggle small/wide/round
     picture.noise choice wide/small/round
     picture.super_res toggle small/wide/round
-    picture.hud toggle small/wide/round
     picture.reset action wide/small/round
     picture.inputs action wide/small/round
     picture.inputs.same toggle small/wide/round

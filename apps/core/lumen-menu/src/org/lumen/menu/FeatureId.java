@@ -67,12 +67,6 @@ public enum FeatureId {
     PICTURE_AI_CONTRAST("picture.ai_contrast", FeatureKind.TOGGLE),
     /** super resolution */
     PICTURE_SUPER_RES("picture.super_res", FeatureKind.TOGGLE),
-    /**
-     * "Picture HUD" (professional settings, 2026-12-15, a tester on beta25): Lumen Core's one line over the picture
-     * (signal type, APL and P99.5 of the one capture's feed, the light level, the Store modules' fields; Core API level
-     * 8), off by default on every model (HudSwitch); a module setting of every model.
-     */
-    PICTURE_HUD("picture.hud", FeatureKind.TOGGLE),
     /** 120 Hz output */
     PICTURE_ULTRA120("picture.ultra120", FeatureKind.TOGGLE),
     /** expert picture page */

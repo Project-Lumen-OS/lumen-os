@@ -125,14 +125,12 @@ NODES = {
 #    profile that lists it (the models with the 3D row and the rainbow reduction row: PictureHolds.withOption,
 #    devices/_menu/stock_anti_rbe.tsv)
 #  - picture.iris_light: the Lumen option Allow lowering brightness at F5.5 and F7 (off = stock), right under the iris
-#  - picture.hud: the Lumen option Picture HUD (off = stock, Lumen Core's line over the picture), at the end of the
-#    clarity rows of the picture settings page (after noise reduction and super resolution, whichever the tree has)
 LUMEN_AFTER = [("picture.dv_screen", "picture.mode"), ("picture.inputs", "picture.reset"),
                ("picture.keep_contrast", ("picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast",
                                           "picture.db_page", "picture.dynamic_black", "picture.black_tuning")),
                ("picture.dble_off_3d", "picture.3d"), ("picture.native_fps_off_3d", ("picture.3d", "picture.dble_off_3d")),
                ("picture.anti_rbe_off_3d", ("picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d")),
-               ("picture.iris_light", "picture.iris"), ("picture.hud", ("picture.noise", "picture.super_res"))]
+               ("picture.iris_light", "picture.iris")]
 DBLE_ROWS = {"picture.db_page", "picture.dynamic_black"}
 # the Lumen rows placed only on a profile that lists them (derive_groups listed=)
 LISTED_ONLY = {"picture.native_fps_off_3d", "picture.anti_rbe_off_3d"}

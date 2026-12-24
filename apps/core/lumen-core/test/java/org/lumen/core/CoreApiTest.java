@@ -91,9 +91,9 @@ public final class CoreApiTest {
 
     ModuleLink link(CoreCalls.Caller who) { return new ModuleLink((op, a) -> core.call(who, op, a)); }
 
-    @Test void levelTwelveAndTheOldestLevelStillAnswered() {
+    @Test void theLevelAndTheOldestLevelStillAnswered() {
         Map<String, Object> r = link(A).call(CoreProtocol.OP_INFO);
-        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(12);
+        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(13);
         assertThat(r.get(CoreProtocol.KEY_API_MIN)).isEqualTo(1);
         assertThat(CoreProtocol.API_MIN).isAtMost(CoreProtocol.API);
         assertThat((String[]) r.get(CoreProtocol.KEY_CAPABILITIES)).asList()

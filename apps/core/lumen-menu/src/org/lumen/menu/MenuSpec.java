@@ -166,7 +166,7 @@ public final class MenuSpec {
                             FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
                             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING,
                             FeatureId.PICTURE_KEEP_CONTRAST,
-                            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HUD,
+                            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
                             FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
                             FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
@@ -270,7 +270,7 @@ public final class MenuSpec {
             FeatureId.POWER_ON_MUSIC,
             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
             FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
-            FeatureId.PICTURE_INPUTS_SAME, FeatureId.PICTURE_HUD, FeatureId.SETTINGS_REMOTE_QUIET,
+            FeatureId.PICTURE_INPUTS_SAME, FeatureId.SETTINGS_REMOTE_QUIET,
             FeatureId.SETTINGS_ANIM_SPEED, FeatureId.SETTINGS_STATS,
             FeatureId.SETTINGS_NO_CONTACT));
 

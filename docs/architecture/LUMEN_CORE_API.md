@@ -21,15 +21,16 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   (`apps/LumenProjector/core/AndroidManifest.xml`, `apps/LumenProjector/host/activity/AndroidManifest.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 12, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
-  `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row, level
-  6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed `frames.feed`,
-  the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level 9"), level 10 =
-  `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event. A Core lists in `caps` only what it
-  has. `info` answers both numbers; it also answers `unit` (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the
-  serial, never the serial; "" when the serial is not readable) and `stock` (the stock firmware's version, "" when
-  unknown), what a module may send to Lumen's servers instead of `serial_sha256` (a plain hash of a structured serial,
-  so never part of a report); a catalog build names `min_core`; an older Core never sees a module that needs more.
+- Levels: `CoreProtocol.API` = 13, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+  `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
+  level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
+  `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
+  9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
+  `hud.line`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
+  readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
+  instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
+  `min_core`; an older Core never sees a module that needs more.
 - Core itself updates through the Store: a new level reaches a
   unit as a Core update, not an image. A module whose `min_core` the unit's Core lacks is shown with "Needs a newer
   Lumen Core" and its page offers that Core update first (Store `Access.coreFirst`). When `LumenCore.start` went through,
@@ -96,7 +97,7 @@ limits, so a module adapts instead of guessing by model. Every answer carries `e
 | `cec` | every family whose framework runs a CEC TV (`HdmiControlManager.getTvClient()`; installed at start, absent elsewhere) | info, devices, history, send | level 8: the HDMI-CEC bus through Android's HdmiControlService (section below); limits `history_ms`, `send_ms`, `sends` |
 | `edid` | families whose image ships the EDID bridge (MT9681 today) | info, read | level 8: the HDMI inputs' stock EDID files, READ ONLY (section below); limits `read_ms`, `write` = none |
 | `overlay` | Core, every model | info, show, hide | level 9: one declarative card of the calling module in Core's one overlay window, hidden under every menu (section "Level 9") |
-| `hud` | Core, every model | info, put | level 9: the calling module's fields on the picture HUD line, kept 2 s after its last put (section "Level 9") |
+| `hud` | Core, every model | info, put, line | the line at the top of the picture. Level 9: `put`, the calling module's fields on it, kept 2 s after its last put. Level 13: `line`, the module Picture HUD gives the line itself (section "Level 9") |
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
 | `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write the professional picture page's own control) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
@@ -273,9 +274,9 @@ HDMI-CEC Inspector and HDMI Edid Center). Core never opens the vendor CEC HAL: s
 
 The wire names are in CoreProtocol (CoreProtocolTest pins them); the MT9681 `FrameHub` serves `frames.feed`, Core
 registers `overlay` and `hud` on every family (`OverlayCaps`) and the projector app draws them (`CoreOverlay`); the
-HUD's row is "Picture HUD" of the professional settings (`HudSwitch`, off). Why generic: the picture HUD, the Waveform,
-the Vectorscope and the Brightness meter (luminance histogram in nits with the DBLE clip point, max frame brightness,
-current laser / DBLE level) must never start four captures or four windows. ONE capture, ONE analysis feed, ONE overlay
+line of the HUD is the module Picture HUD's (section 3). Why generic: the picture HUD, the Waveform, the Vectorscope
+and the Brightness meter (luminance histogram in nits with the DBLE clip point, max frame brightness, current laser /
+DBLE level) must never start four captures or four windows. ONE capture, ONE analysis feed, ONE overlay
 host, all in Core; the drawing logic of an OSD lives in its module (the algorithm in the module, hardware and windows in
 Core, as for every module).
 
@@ -333,8 +334,8 @@ draws it.
 - Window: one passive (never focusable, never touchable) `TYPE_APPLICATION_OVERLAY` window of the projector app,
   trusted overlay where the app holds INTERNAL_SYSTEM_WINDOW (`lumen-ui Overlays.passive`), translucent, on the UI
   plane only (video keeps its plane, `tools/arch/video_plane.py`).
-- Slots: `line` = the HUD line at the top edge (Core's own HUD, fields from modules: section 3); `panel` = ONE module
-  card, top right by default (max 480 x 270 dp; Core scales a larger image down, never up).
+- Slots: `line` = the HUD line at the top edge (the module Picture HUD's, with fields of the others: section 3);
+  `panel` = ONE module card, top right by default (max 480 x 270 dp; Core scales a larger image down, never up).
 - One card at a time: the newest `overlay.show` of a module whose own row is on takes the panel; the module that held
   it gets `refused` `replaced` on every show until the panel is free again (the new holder hides, dies or is turned
   off) or it calls `overlay.hide` itself; then its next show takes the panel. The HUD line and one card may show together.
@@ -362,25 +363,34 @@ draws it.
   into one cached bitmap per card, colours and sizes from theme tokens (`tools/theme/tokens.json`), Inter.
 - Families: every family (the window is shared core UI); a card that needs the feed is useful only where the feed is.
 
-### 3. The picture HUD (Core-owned) and its fields (`hud`)
+### 3. The line of the HUD and its fields (`hud`)
 
-- A Lumen feature of Core, OFF by default on every model (stock parity), a row "Picture HUD" in the professional
-  settings, pinnable to the quick menu and a remote button like the stock rows. One line at the top:
-  `HDR10 | APL 2.5% P99.5 81% | Laser 553/1000 (L=0.55) | LUT 1.81x | FFTB ARM`.
-- Core's own fields: signal type (`SDR`, `HDR10`, `HDR10+`, `HLG`, `DV`, `Vivid` from the signal reader), `APL x%` and
-  `P99.5 y%` (feed `apl`, `p995`/255), `Laser L/F (L=l)` (the light level Core reads for the light governor: a vendor
-  READ, never a write). A field the family cannot read is left out (no frames = no APL/P99.5).
-- Module fields: `hud.put` with `fields` String[] of `KEY=TEXT` (<= 4 per module, KEY `[a-z][a-z0-9_]{0,15}`, TEXT <= 24
-  chars), shown after Core's fields in module package order, dropped 2 s after the module's last put (TTL), on its
+- One thin line at the top of the picture:
+  `HDR10 | APL 2.5% P99.5 81% | Laser 553/1000 (L=0.55) | LUT 1.81x | FFTB ARM`. The Store module Picture HUD
+  (`picture-hud` in lumen-modules) reads and words it, Core owns the window, the pace and the hiding. Without the module there
+  is no line. Until level 13 Core made the line itself for a row of the menu; Core hands that row's switch over to the
+  module once (`HudHandover`).
+- `hud.line` with `text` (level 13; one row, <= 96 chars, "" = only the others' fields): the calling module gives the
+  line. It calls again at least every 5 s, also under a menu and with the same text, or the line goes. One module at a
+  time (`refused` `replaced`), and only while its own row is on (`row_off`). The line goes at once with the module's
+  session.
+- The answer of `hud.line` and of `hud.info`: `on` (there is a line), `shown` and `hidden_by` (`menu` | `screen` |
+  ``), and where Core has the light `light` of `light_full`, what is on screen now (a module's dim too; a vendor READ
+  at most every 2 s, never a write). A module reads nothing while the line is hidden and lets the feed go.
+- What the module says: the signal type (`SDR`, `HDR10`, `HDR10+`, `HLG`, `DV`, `Vivid` from `signal.info`), `APL x%` and
+  `P99.5 y%` (feed `apl`, `p995`/255) and `Laser L/F (L=l)`. A field that the family cannot read is left out: outside of
+  MT9681 (no capture, no light) the line is the signal type alone.
+- Fields of any other module: `hud.put` with `fields` String[] of `KEY=TEXT` (<= 4 per module, KEY `[a-z][a-z0-9_]{0,15}`,
+  TEXT <= 24 chars), shown behind the line in module package order, dropped 2 s after the module's last put (TTL), on its
   death or removal. A module that runs gives them by overriding `ModuleService.hudFields()` (lumen-module-api
   `HudFields`: looked at twice a second only while the HUD is on, put again when changed and within the TTL). In place:
   Turn off light on black frames `fftb` (`FFTB IDLE` | `FFTB ARM` | `FFTB DARK`), Dynamic laser `dl` (`DL 420/1000` |
   `DL USER` | `DL PAUSE`). Not yet: Lumen HDR `lut` (`LUT 1.81x`): the module runs no service and its live gain is a
   value of its kernel module, so it needs a read through Core's `kmod` first.
-- `hud.info` -> `on` (bool): a module computes its fields only while the HUD is on; the event `hud` = `on` | `off` comes
-  with every change (events.poll).
+- A module computes its fields only while the HUD is on: `on` of `hud.info`, and the event `hud` = `on` | `off` with every
+  change (events.poll).
 - Pace: the line is redrawn at most every 250 ms and only when its text changed; the HUD never writes a picture, light
-  or DBLE setting (no DLP write, ever), hides by the overlay host's rule, and is measured below 2 % of one core.
+  or DBLE setting (no DLP write, ever) and hides by the overlay host's rule.
 
 ### Signal fields for the dashboards (level 9)
 
@@ -397,14 +407,14 @@ every 5 s; the HB's read stalls the picture about 0.4 s), so the fields come wit
 | `CAP_OVERLAY`, `CAP_HUD` | `overlay`, `hud` |
 | `FRAMES_FEED` | `feed` (verb of `frames`) |
 | `OVERLAY_SHOW`, `OVERLAY_HIDE`, `OVERLAY_INFO` | `show`, `hide`, `info` |
-| `HUD_PUT`, `HUD_INFO` | `put`, `info` |
+| `HUD_PUT`, `HUD_INFO`, `HUD_LINE` | `put`, `info`, `line` (level 13) |
 | `EV_HUD` | `hud` |
 | feed keys | `want`, `stats`, `luma`, `chroma`, `hist`, `max`, `apl`, `p995`, `fw`, `fh`, `cb`, `cr`, `feed_ms`, `transfer` |
 | card keys | `id`, `slot`, `title`, `text`, `img`, `img_w`, `img_h`, `img_ink`, `bars`, `bars_max`, `marks`, `mark_labels`, `curve`, `grid`, `place` |
 | `KEY_PLACE`, `PLACE_*` | `place`: `tr`, `tl`, `br`, `bl`, `bottom` |
 | `KEY_POINT`, `KEY_OSD` | `point`, `osd` (feed answers) |
 | signal.info (level 9 additions) | `format`, `depth`, `colorimetry`, `quant`, `eotf`, `master_max`, `master_min`, `max_cll`, `max_fall` |
-| hud keys | `fields`, `on` |
+| hud keys | `fields`, `on`, and at level 13 `text`, `light`, `light_full` |
 | reasons | `replaced`, `hidden`, `secure`, `no_video`, `size`, `rate`, `row_off`, `no_session` |
 | `HIDDEN_MENU`, `HIDDEN_SCREEN` | `menu`, `screen` (values of `hidden_by`) |
 
@@ -538,6 +548,7 @@ in host tests.
 | `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
 | `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
 | `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory | colorspace.info/set/auto, rows.value/set, settings, events |
+| `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
 
 Parity: the tests of `black-frame` and `dynamic-light` drive the rule on one scripted scene twice (the projector

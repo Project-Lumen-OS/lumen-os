@@ -32,8 +32,9 @@ public final class CoreProtocol {
      * Level 11: {@link #CAP_DV_BLACK} (the black floor of the Dolby Vision display target, from RAM).
      * Level 12: {@link #CAP_COLOR_SPACE} (the HDMI signal's colour space label and the projector's colour space row, for
      * the Auto colour space module) and {@link #EV_SIGNAL} posted for the vendor's signal and HDR type events.
+     * Level 13: {@link #HUD_LINE} (the module Picture HUD gives the line that was Core's own until then).
      */
-    public static final int API = 12;
+    public static final int API = 13;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -259,14 +260,25 @@ public final class CoreProtocol {
             WHY_NO_VIDEO = "no_video", WHY_SIZE = "size", WHY_RATE = "rate", WHY_ROW_OFF = "row_off",
             WHY_NO_SESSION = "no_session";
     /**
-     * hud.info / put (level 9): the picture HUD is Core's (off by default); a module gives it up to {@link #HUD_FIELDS}
+     * hud.info / put (level 9): one thin line at the top of the picture. Any module gives it up to {@link #HUD_FIELDS}
      * fields {@link #KEY_FIELDS} "KEY=TEXT" (TEXT at most {@link #HUD_FIELD_CHARS} chars), kept {@link #HUD_TTL_MS}
-     * after its last put; {@link #KEY_ON} says whether the HUD shows, every change is an event {@link #EV_HUD}.
+     * after its last put; {@link #KEY_ON} says whether there is a line now, every change is an event {@link #EV_HUD}.
      */
     public static final String CAP_HUD = "hud";
     public static final String HUD_INFO = "info", HUD_PUT = "put", KEY_FIELDS = "fields", EV_HUD = "hud";
     public static final int HUD_FIELDS = 4, HUD_FIELD_CHARS = 24;
     public static final long HUD_TTL_MS = 2000L;
+    /**
+     * hud.line {@link #KEY_TEXT} (level 13): the calling module gives the line itself (one row of text, at most
+     * {@link #HUD_LINE_CHARS} chars, "" = only the others' fields), Core draws it with the fields of the others behind
+     * it. It calls again at least once per {@link #HUD_LINE_TTL_MS}, also under a menu and with the same text; the line
+     * goes with its session. Refused: {@link #WHY_ROW_OFF}, {@link #WHY_SIZE}, {@link #WHY_REPLACED} (another module has
+     * the line). The answer, and that of hud.info: {@link #KEY_SHOWN}, {@link #KEY_HIDDEN_BY} and, where Core has the
+     * light, {@link #KEY_LIGHT} of {@link #KEY_LIGHT_FULL}, what is on screen now (a module's dim too).
+     */
+    public static final String HUD_LINE = "line", KEY_LIGHT = "light", KEY_LIGHT_FULL = "light_full";
+    public static final int HUD_LINE_CHARS = 96;
+    public static final long HUD_LINE_TTL_MS = 5000L;
     /** kmod.info: {@link #KEY_PROFILE}, {@link #KEY_NAMES} (the caller's kernel modules for this kernel),
      *  {@link #KEY_STATES} (loaded, off, failed, blocked), {@link #KEY_REASONS} (per module, "" none), {@link #KEY_ON}
      *  (Core loads them after every boot), {@link #KEY_REASON} when this unit loads nothing. */
