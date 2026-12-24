@@ -467,12 +467,12 @@ public final class GeometryTest {
         h.log.clear();
         ok("lens: save again", m.update(sofa));
         ok("lens: delete", m.delete(l.get(1)));
-        ok("lens: go there", m.apply(sofa));
+        eq("lens: go there", LensMemory.Recall.DONE, m.recall(sofa.id));
         eq("lens: 108 update_all, 110, 107", Arrays.asList("108(1,{\"id\":1,\"name\":\"Sofa\",\"option\":\"update_all\"})",
                 "110(3)", "107(1)"), h.log);
         h.takes = false;
         eq("lens: a refused save", LensMemory.Save.REFUSED, m.create("Desk"));
-        ok("lens: a refused go", !m.apply(sofa));
+        eq("lens: a refused go", LensMemory.Recall.REFUSED, m.recall(sofa.id));
         h.takes = true;
         // a full id range
         h.list = "{\"count\":1,\"memories\":[{\"id\":999,\"name\":\"Last\"}]}";
@@ -539,14 +539,14 @@ public final class GeometryTest {
             inside.add(LensMemory.moving());
             try {
                 inside.add(api.recall(1));
-                inside.add(page.apply(new LensMemory.Entry(1, "Sofa")));
+                inside.add(page.recall(1));
             } catch (Exception e) {
                 inside.add(e);
             }
         };
         eq("recall: a second move while 107 is out", LensMemory.Recall.DONE, api.recall(3));
-        eq("recall: ... the lens moves, the API's second move is BUSY, the page's OK is refused", Arrays.asList(true,
-                LensMemory.Recall.BUSY, false), inside);
+        eq("recall: ... the lens moves, the API's second move and the page's OK are BUSY", Arrays.asList(true,
+                LensMemory.Recall.BUSY, LensMemory.Recall.BUSY), inside);
         ok("recall: ... and neither sent anything", h.log.equals(Arrays.asList("107(3)")) && pv.log.isEmpty());
         h.during = () -> { throw new IllegalStateException("vendor died"); };
         boolean threw = false;
@@ -669,6 +669,8 @@ public final class GeometryTest {
             snapshot();
             option();
             restore();
+            real();
+            half();
             walks();
             fine();
             wiring(app);
@@ -801,7 +803,8 @@ public final class GeometryTest {
                     "getTiltShiftCurPositionInfo()", "setTiltShiftMove(9,-300.0)", "setTiltShiftMove(10,1200.0)",
                     "getTiltShiftCurPositionInfo()", "getTiltShiftCurPositionInfo()", "getTiltShiftCurPositionInfo()",
                     "GetIrisLevel()", "SetIrisLevel(40)", "getDlpLumensLevel()", "setDlpLumensLevel(5)",
-                    "getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate", "setCorrectKeystoneFullPiont(0)"));
+                    "getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate", "setCorrectKeystoneFullPiont(0)",
+                    "getCorrectKeystoneFullPiont(0)"));
             eq("recall: the vendor's order: zoom in its session, the two hall aims, the wait, iris, light, corners", want, f.log);
             ok("recall: every value back", f.opt == 6 && f.dig == 1 && f.hallH == -300 && f.hallV == 1200 && f.iris == 40
                     && f.light == 5 && f.grid.x[0] == 20);
@@ -811,22 +814,6 @@ public final class GeometryTest {
             eq("recall: ... only the reads, no move", Arrays.asList("zoomStart(0)", "getCurrentZoomStep2()", "GetCurrentZoomLimitStep()",
                     "getCurrentZoomStep2()", "getCurrentZoomStep2()", "zoomFinish(0)", "getTiltShiftCurPositionInfo()", "GetIrisLevel()", "getDlpLumensLevel()",
                     "getCorrectKeystoneFullPiont(0)"), f.log);
-            // an aim the vendor refuses: REFUSED at once, the rest still restored, no wait
-            f.hallH = 0;
-            f.light = 9;
-            f.aimTakes = false;
-            f.log.clear();
-            clock.sleeps = 0;
-            eq("recall: an aim refused", LensMemory.Recall.REFUSED, m.recall(3));
-            ok("recall: ... no wait for it, the light still back", clock.sleeps == 0 && f.light == 5);
-            f.aimTakes = true;
-            // a lens that never arrives: the wait ends after WAIT_MS
-            f.hallLag = Integer.MAX_VALUE;
-            f.hallH = 0;
-            clock.t = 0;
-            eq("recall: a lens that never arrives", LensMemory.Recall.REFUSED, m.recall(3));
-            ok("recall: ... the wait gave up after 30 s", clock.t >= LensSnapshot.WAIT_MS && clock.t < LensSnapshot.WAIT_MS + 2 * LensSnapshot.POLL_MS);
-            ok("recall: ... and the next move may start", !LensMemory.moving());
             f.hallLag = 1;
             // one move at a time also for the own restore: a recall during its wait for the lens is BUSY
             List<Object> inside = new ArrayList<>();
@@ -852,8 +839,167 @@ public final class GeometryTest {
             // an entry from another version restores nothing of its own: the stock 107
             store.put(LensMemory.SNAP + 3, "s0;broken");
             v.log.clear();
-            eq("recall: a copy Lumen cannot read: the stock 107", LensMemory.Recall.DONE, m.recall(3));
+            eq("recall: a copy Lumen cannot read: the stock 107, and its autofocus is told", LensMemory.Recall.WITH_AUTOFOCUS, m.recall(3));
             ok("recall: ... the one 107", v.log.equals(List.of("107(3)")));
+        }
+
+        // ------------------------------------------------------------------ a projector as it is
+
+        /** One projector with one stored position (id 3), its option on: the list's calls, the lens, the store, the clock. */
+        static final class Unit {
+            final GeometryTest.FakeLens v = new GeometryTest.FakeLens();
+            final ProjectorTest.Fake f = new ProjectorTest.Fake();
+            final Clock clock = new Clock();
+            final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
+            final LensMemory m = new LensMemory(v, f, store);
+
+            /** Saved here: the lens there, iris 40, light 5, a corner moved. The vendor's 107 brings all of it. */
+            Unit(int opt, int dig, int hallH, int hallV) throws Exception {
+                m.clock(clock);
+                f.iris = 40;
+                f.light = 5;
+                f.grid.x[0] = 20;
+                lens(opt, dig, hallH, hallV);
+                m.update(new LensMemory.Entry(3, "Bed"));
+                m.noAutofocus(3, true);
+                v.during = () -> {
+                    f.iris = 40;
+                    f.light = 5;
+                    f.grid.x[0] = 20;
+                    lens(opt, dig, hallH, hallV);
+                };
+                f.zoomMovesCorners = true;
+                f.shiftLimitStep = 3;                                // below it no bigger picture while the lens is shifted
+                f.hallPace = 45;                                     // 800 steps a second, read every 200 ms
+                clean();
+            }
+
+            void lens(int opt, int dig, int hallH, int hallV) {
+                f.opt = opt;
+                f.dig = dig;
+                f.hallH = hallH;
+                f.hallV = hallV;
+            }
+
+            void clean() {
+                v.log.clear();
+                f.log.clear();
+                clock.t = 0;
+                clock.sleeps = 0;
+            }
+
+            boolean stands(int opt, int dig, int hallH, int hallV) {
+                return f.opt == opt && f.dig == dig && Math.abs(f.hallH - hallH) <= LensSnapshot.HALL_NEAR
+                        && Math.abs(f.hallV - hallV) <= LensSnapshot.HALL_NEAR && f.iris == 40 && f.light == 5 && f.grid.x[0] == 20;
+            }
+        }
+
+        /**
+         * A user report (TITAN, beta26): the restore zoomed to the right size, did not shift the lens and said that the
+         * projector had not done it. Over a projector that behaves as the real one: a zoom step a call that moves the
+         * corners along, no bigger picture past the limit step while the lens is shifted, a lens shift that takes its time,
+         * and a 15 that answers false for corners it took. Every start ends at the position, without a word and without a 107.
+         */
+        static void real() throws Exception {
+            int[][] stored = {{6, 0, -300, 1200}, {1, 0, 0, 0}, {10, 4, -300, 1200}};
+            int[][] from = {{2, 0, 0, 0}, {10, 3, 0, 0}, {9, 0, 900, -40}, {4, 0, 900, -40}, {6, 0, 900, -40}};
+            for (int[] p : stored) {
+                for (int[] s : from) {
+                    Unit u = new Unit(p[0], p[1], p[2], p[3]);
+                    u.lens(s[0], s[1], s[2], s[3]);
+                    u.f.iris = 20;
+                    u.f.light = 8;
+                    String way = Arrays.toString(s) + " to " + Arrays.toString(p);
+                    eq("real: " + way, LensMemory.Recall.DONE, u.m.recall(3));
+                    ok("real: " + way + ": everything stands", u.stands(p[0], p[1], p[2], p[3]));
+                    ok("real: " + way + ": no 107, no autofocus", u.v.log.isEmpty() && !u.f.log.contains("autoFocus(47)"));
+                    int open = 0;
+                    boolean apart = true;
+                    for (String c : u.f.log) {
+                        if (c.equals("zoomStart(0)")) open++;
+                        if (c.equals("zoomFinish(0)")) open--;
+                        if (c.startsWith("setTiltShiftMove(")) apart &= open == 0;
+                    }
+                    ok("real: " + way + ": every zoom session closed, no shift inside one", open == 0 && apart);
+                }
+            }
+        }
+
+        /**
+         * What a restore does when it cannot finish: a lens that is not at its place is brought there by the vendor's own
+         * recall, once, and the caller hears of its autofocus; a picture value that is not taken moves no lens again.
+         */
+        static void half() throws Exception {
+            // the copy knows no lens shift (its reads failed at the save): nothing of Lumen's moves, the 107 brings it all
+            Unit u = new Unit(6, 1, -300, 1200);
+            u.f.noHalls = true;
+            u.m.update(new LensMemory.Entry(3, "Bed"));
+            u.f.noHalls = false;
+            u.lens(2, 0, 0, 0);
+            u.clean();
+            ok("half: a copy without the shift is no copy, the option shows off", !u.m.kept(3) && !u.m.noAutofocus(3));
+            eq("half: ... and cannot be turned on", LensMemory.Option.NOT_KEPT, u.m.noAutofocus(3, true));
+            eq("half: ... the recall says that it focused", LensMemory.Recall.WITH_AUTOFOCUS, u.m.recall(3));
+            ok("half: ... the one 107 and no move of Lumen's", u.v.log.equals(List.of("107(3)")) && u.f.log.isEmpty());
+            ok("half: ... the whole position stands", u.stands(6, 1, -300, 1200));
+            eq("half: the log text names what is missing", "s1;6;1;0;-;-;40;5;20,0,0,0,0,0,0,0", u.m.copyText(3));
+            ok("half: no copy without the zoom either", !new LensSnapshot(LensSnapshot.NONE, 0, 0, 1, 2, 40, 5, null).whole()
+                    && !new LensSnapshot(6, 0, 0, 1, LensSnapshot.NONE, 40, 5, null).whole() && new LensSnapshot(6, 0, 0, 1, 2,
+                    LensSnapshot.NONE, LensSnapshot.NONE, null).whole());
+            u.f.log.clear();
+            eq("half: a restore of such a copy sends nothing", LensSnapshot.Outcome.LENS_AWAY, new LensSnapshot(6, 0, 0,
+                    LensSnapshot.NONE, 2, 40, 5, null).restore(LensMemory.lens(u.f), u.clock));
+            ok("half: ... not one call", u.f.log.isEmpty());
+            // an aim the vendor refuses: no wait for it, the 107 at once, the iris and the rest left to it
+            u = new Unit(6, 1, -300, 1200);
+            u.lens(6, 1, 900, -40);
+            u.f.aimTakes = false;
+            eq("half: an aim refused", LensMemory.Recall.WITH_AUTOFOCUS, u.m.recall(3));
+            ok("half: ... no wait, one 107, the position stands", u.clock.sleeps == 0 && u.v.log.equals(List.of("107(3)"))
+                    && u.stands(6, 1, -300, 1200) && !u.f.log.contains("GetIrisLevel()"));
+            // the vendor refuses the 107 too: said, and the next move may start
+            u.lens(6, 1, 900, -40);
+            u.v.takes = false;
+            u.v.during = null;
+            eq("half: the 107 refused too", LensMemory.Recall.REFUSED, u.m.recall(3));
+            ok("half: ... and the next move may start", !LensMemory.moving());
+            // a lens that stands short of its aim: given up after STILL_MS, not after the 30 s of a lens on its way
+            u = new Unit(6, 1, -300, 1200);
+            u.lens(6, 1, 900, -40);
+            u.f.hallPace = 0;
+            u.f.hallShort = 200;
+            eq("half: a lens that stops short", LensMemory.Recall.WITH_AUTOFOCUS, u.m.recall(3));
+            ok("half: ... given up once it stands", u.clock.t >= LensSnapshot.STILL_MS && u.clock.t <= LensSnapshot.STILL_MS
+                    + 2 * LensSnapshot.POLL_MS && u.v.log.equals(List.of("107(3)")));
+            // the slowest run of the vendor (200 steps a second) is no standstill
+            u = new Unit(6, 1, -300, 1200);
+            u.lens(6, 1, -300, 900);
+            u.f.hallPace = 6;
+            eq("half: a slow lens arrives", LensMemory.Recall.DONE, u.m.recall(3));
+            ok("half: ... after more than STILL_MS, no 107", u.clock.t > 2 * LensSnapshot.STILL_MS && u.v.log.isEmpty());
+            // a lens that never stops: WAIT_MS, as the vendor's own wait
+            u = new Unit(6, 1, -300, 1200);
+            u.lens(6, 1, -300, -5000);
+            u.f.hallPace = 6;
+            eq("half: a lens that is on its way for ever", LensMemory.Recall.WITH_AUTOFOCUS, u.m.recall(3));
+            ok("half: ... 30 s and no more", u.clock.t >= LensSnapshot.WAIT_MS && u.clock.t < LensSnapshot.WAIT_MS + 2 * LensSnapshot.POLL_MS);
+            // a zoom motor that answers and stays
+            u = new Unit(6, 1, -300, 1200);
+            u.lens(4, 0, 0, 0);
+            u.f.zoomStuck = true;
+            eq("half: a stuck zoom", LensMemory.Recall.WITH_AUTOFOCUS, u.m.recall(3));
+            ok("half: ... one 107 after both tries", u.v.log.equals(List.of("107(3)")) && count(u.f.log, "setOpticalZoomStep(5)") == 2);
+            // corners the vendor does not take, whatever it answers: said, the lens is not moved again for them
+            u = new Unit(6, 1, -300, 1200);
+            u.lens(2, 0, 0, 0);
+            u.f.cornersTake = false;
+            eq("half: corners that stay", LensMemory.Recall.REFUSED, u.m.recall(3));
+            ok("half: ... the lens stands and no 107", u.v.log.isEmpty() && u.f.opt == 6 && Math.abs(u.f.hallV - 1200) <= LensSnapshot.HALL_NEAR);
+            u.f.cornersTake = true;
+            u.f.checkOk = false;
+            u.f.log.clear();
+            eq("half: corners the check refuses", LensMemory.Recall.REFUSED, u.m.recall(3));
+            ok("half: ... none sent", !u.f.log.contains("setCorrectKeystoneFullPiont(0)"));
         }
 
         // ------------------------------------------------------------------ the zoom walks a step a call
@@ -862,7 +1008,7 @@ public final class GeometryTest {
         static boolean back(ProjectorTest.Fake f, Clock clock, int opt, int dig, int lim, int hallH, int hallV) throws Exception {
             f.log.clear();
             return new LensSnapshot(opt, dig, lim, hallH, hallV, LensSnapshot.NONE, LensSnapshot.NONE, null)
-                    .restore(LensMemory.lens(f), clock);
+                    .restore(LensMemory.lens(f), clock) == LensSnapshot.Outcome.DONE;
         }
 
         static int count(List<String> log, String call) {
@@ -1006,6 +1152,9 @@ public final class GeometryTest {
             ok("lens memory page: the option after the stock items, its state from the store",
                     page.contains("getString(R.string.lm_delete), getString(noAf ? R.string.lm_noaf_on : R.string.lm_noaf_off)}")
                     && page.contains("default: noAutofocus(e, !noAf); break;"));
+            ok("lens memory page: a move that had to focus says so, a move that failed too", page.contains("case 0: run(e, () -> go(e)); break;")
+                    && page.contains("            case DONE: return R.string.lm_moving;\n            case WITH_AUTOFOCUS: return R.string.lm_with_autofocus;\n"
+                    + "            default: return R.string.lm_failed;"));
             ok("lens memory page: its list with Lumen's copies in the app's preferences",
                     page.contains("sMem = LensMemory.withCopies(") && page.contains(", store(c));")
                     && page.contains(".getSharedPreferences(STORE, android.content.Context.MODE_PRIVATE);"));

@@ -20,5 +20,6 @@
     <string name="lm_name_taken">Такое название уже есть</string>
     <string name="lm_failed">Проектор этого не сделал</string>
     <string name="lm_moving">Объектив перемещается</string>
+    <string name="lm_with_autofocus">Проектор завершил перемещение сам, с автофокусом</string>
     <string name="lm_full">Места для ещё одного положения нет. Сначала удалите одно.</string>
 </resources>

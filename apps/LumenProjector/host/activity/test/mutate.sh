@@ -1256,13 +1256,13 @@ mut proj_lens_full_unchecked "$PA/LensMemory.java" "        if (full(now)) retur
 " ""
 # the lens memory's own restore without autofocus (LensSnapshot, the option per position) and the
 # shift page's fine steps (LensHold.nudge / settle, LensActivity); GeometryTest.LensRecall kills them
-mut ux2_recall_always_stock "$PA/LensMemory.java" "lens != null && noAutofocus(id) ? LensSnapshot.decode" "false ? LensSnapshot.decode"
-mut ux2_recall_always_own "$PA/LensMemory.java" "lens != null && noAutofocus(id) ? LensSnapshot.decode" "lens != null ? LensSnapshot.decode"
+mut ux2_recall_always_stock "$PA/LensMemory.java" "            LensSnapshot copy = own ? copy(id) : null;" "            LensSnapshot copy = null;"
+mut ux2_recall_always_own "$PA/LensMemory.java" "            boolean own = wanted(id);" "            boolean own = true;"
 mut ux2_recall_unguarded "$PA/LensMemory.java" "        if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;
         try {
-            LensSnapshot own" "        MOVING.set(true);
+            boolean own" "        MOVING.set(true);
         try {
-            LensSnapshot own"
+            boolean own"
 mut ux2_option_unkept "$PA/LensMemory.java" "        if (on && !kept(id)) return Option.NOT_KEPT;" ""
 mut ux2_option_off_kept "$PA/LensMemory.java" "store.put(NO_AF + id, on ? \"1\" : null);" "store.put(NO_AF + id, \"1\");"
 mut ux2_keep_none "$PA/LensMemory.java" "        store.put(SNAP + id, s == null ? null : s.encode());" ""
@@ -1285,7 +1285,28 @@ mut lens_walk_down_digital_last "$PD/lens/LensSnapshot.java" "            if (do
 mut lens_walk_up_limit_after "$PD/lens/LensSnapshot.java" "            if (!down) ok &= walk(h, clock, LIMIT, lim);" ""
 mut lens_walk_down_no_limit "$PD/lens/LensSnapshot.java" "            if (down) ok &= walk(h, clock, LIMIT, lim);" ""
 mut lens_zoom_no_retry "$PD/lens/LensSnapshot.java" "        if (!zoomed) zoomed = zoom(h, clock);" ""
-mut lens_zoom_fail_ignored "$PD/lens/LensSnapshot.java" "        ok &= zoomed;" ""
+mut lens_zoom_fail_ignored "$PD/lens/LensSnapshot.java" "        if (!zoomed || !shifted) return Outcome.LENS_AWAY;" "        if (!shifted) return Outcome.LENS_AWAY;"
+# a restore that cannot finish: a copy without the shift, a lens that does not arrive, the vendor's recall that brings it
+# then, the answer of the corners (15 says false for done)
+mut lens_shift_fail_ignored "$PD/lens/LensSnapshot.java" "        if (!zoomed || !shifted) return Outcome.LENS_AWAY;" "        if (!zoomed) return Outcome.LENS_AWAY;"
+mut lens_half_restored "$PD/lens/LensSnapshot.java" "        if (!whole()) return Outcome.LENS_AWAY;" ""
+mut lens_half_kept "$PA/LensMemory.java" "        return s != null && s.whole() ? s : null;" "        return s;"
+mut lens_whole_no_zoom "$PD/lens/LensSnapshot.java" "        return optical != NONE && hallH != NONE && hallV != NONE;" "        return hallH != NONE && hallV != NONE;"
+mut lens_whole_no_h "$PD/lens/LensSnapshot.java" "        return optical != NONE && hallH != NONE && hallV != NONE;" "        return optical != NONE && hallV != NONE;"
+mut lens_whole_no_v "$PD/lens/LensSnapshot.java" "        return optical != NONE && hallH != NONE && hallV != NONE;" "        return optical != NONE && hallH != NONE;"
+mut lens_option_shown_on "$PA/LensMemory.java" "        return wanted(id) && kept(id);" "        return wanted(id);"
+mut lens_away_left "$PA/LensMemory.java" "                if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;" "                if (o != LensSnapshot.Outcome.DONE) return Recall.REFUSED;"
+mut lens_picture_moves_lens "$PA/LensMemory.java" "                if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;" ""
+mut lens_autofocus_untold "$PA/LensMemory.java" "            return own ? Recall.WITH_AUTOFOCUS : Recall.DONE;" "            return Recall.DONE;"
+mut lens_corners_answer "$PA/LensMemory.java" "                h.keystoneApply(n);" "                if (!h.keystoneApply(n)) return false;"
+mut lens_corners_not_read "$PA/LensMemory.java" "                return stand(c, cornersOf(h.keystoneGet()));" "                return true;"
+mut lens_still_full_wait "$PD/lens/LensSnapshot.java" "                if (clock.now() >= Math.min(end, still)) {" "                if (clock.now() >= end) {"
+mut lens_still_no_end "$PD/lens/LensSnapshot.java" "                if (clock.now() >= Math.min(end, still)) {" "                if (clock.now() >= still) {"
+mut lens_still_on_its_way "$PD/lens/LensSnapshot.java" "                    still = clock.now() + STILL_MS;
+                }" "                }"
+mut lens_page_autofocus_untold "$P/LensMemoryActivity.java" "            case WITH_AUTOFOCUS: return R.string.lm_with_autofocus;" "            case WITH_AUTOFOCUS: return R.string.lm_moving;"
+mut lens_api_autofocus_failed "$PA/Mt9681Features.java" "                case DONE:
+                case WITH_AUTOFOCUS: return Result.done(null);" "                case DONE: return Result.done(null);"
 mut ux2_snap_hall_limits "$PD/lens/LensSnapshot.java" "        if (h < HALL_MIN || h > HALL_MAX || v < HALL_MIN || v > HALL_MAX) return null;" ""
 mut ux2_fine_unoriented "$P/LensHold.java" "h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET" "h.shiftSteps(direction(k, 0) + Hal.SHIFT_STEPS_OFFSET"
 mut ux2_fine_past_end "$P/LensHold.java" "        if (spent(k, ShiftRange.of(h.shiftPosition(0), h.shiftPosition(1), put))) return false;" ""
@@ -1317,8 +1338,7 @@ mut proj_lens_clean_backslash "$PA/LensMemory.java" " && c != '\\\\'" ""
 # X50Menu.AndroidSide.lensBusy, lumen-menu MenuRemote)
 mut lens_recall_no_gate "$PA/LensMemory.java" "        if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;" ""
 mut lens_recall_gate_stuck "$PA/LensMemory.java" "            MOVING.set(false);" ""
-mut lens_recall_no_refused "$PA/LensMemory.java" "? Recall.DONE : Recall.REFUSED;" "? Recall.DONE : Recall.DONE;"
-mut lens_apply_any "$PA/LensMemory.java" "        return recall(e.id) == Recall.DONE;" "        return recall(e.id) != Recall.REFUSED;"
+mut lens_recall_no_refused "$PA/LensMemory.java" "            if (!h.lensApply(id)) return Recall.REFUSED;" "            h.lensApply(id);"
 mut lens_moving_never "$PA/LensMemory.java" "        return MOVING.get();" "        return false;"
 mut lens_row_any "$PA/Mt9681Features.java" "        this.lens = features.contains(FeatureId.ZOOM_MEMORY) && hal instanceof LensMemoryHal" "        this.lens = hal instanceof LensMemoryHal"
 mut lens_list_no_moving "$PA/Mt9681Features.java" "lens.current(), LensMemory.moving())" "lens.current(), false)"

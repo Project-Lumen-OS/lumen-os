@@ -20,6 +20,7 @@
     <string name="lm_name_taken">This name is already used</string>
     <string name="lm_failed">The projector did not do it</string>
     <string name="lm_moving">The lens is moving</string>
+    <string name="lm_with_autofocus">The projector finished the move itself, with autofocus</string>
     <string name="lm_full">No place for one more position. Delete one first.</string>
     <!-- an earlier change: the per-position option of Lumen's own restore without the vendor's autofocus -->
     <string name="lm_noaf_off">@string/lumen_restore_without_autofocus_off</string>

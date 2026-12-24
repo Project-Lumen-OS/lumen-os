@@ -212,7 +212,7 @@ interface Hal {
     /** DisplayManager 64 checkTrapezoidCoordinate: may the vendor take these corners. */
     boolean keystoneCheck(Keystone.Grid g) throws Exception;
 
-    /** DisplayManager 15 setCorrectKeystoneFullPiont(0, corners). */
+    /** DisplayManager 15 setCorrectKeystoneFullPiont(0, corners). False is its usual answer: the vendor's 0 for "done". */
     boolean keystoneApply(Keystone.Grid g) throws Exception;
 
     /**

@@ -809,13 +809,15 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * OK on that position's row of the list page: its one 107 (LensMemory.recall), or Lumen's own restore where the
-     * position's option "restore without autofocus" is on; one move at a time.
+     * position's option "restore without autofocus" is on; one move at a time. Done also when the vendor's recall had to
+     * bring the lens there with its autofocus.
      */
     @Override public Result lensRecall(int id) {
         if (lens == null) return Result.failed(null);
         try {
             switch (lens.recall(id)) {
-                case DONE: return Result.done(null);
+                case DONE:
+                case WITH_AUTOFOCUS: return Result.done(null);
                 case BUSY: return Result.refused(LensPositions.MOVING, null);
                 default: return Result.failed(null);
             }

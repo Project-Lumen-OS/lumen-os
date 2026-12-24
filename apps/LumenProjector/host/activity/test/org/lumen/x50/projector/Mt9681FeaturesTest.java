@@ -82,6 +82,9 @@ public final class Mt9681FeaturesTest {
         /** lensBusy(): a lens screen of the app in front, null for none. */
         String busy;
         @Override public String lensBusy() { log.add("lensBusy"); return busy; }
+        /** lensStore(): Lumen's own copies of the positions, one store as the app's preferences. */
+        final LensMemory.Store store = new LensMemory.MemoryStore();
+        @Override public LensMemory.Store lensStore() { return store; }
         /** lensMotors(), lensStep(): the motors the app's screens move here, a step recorded. */
         java.util.Set<String> motors = java.util.Collections.emptySet();
         @Override public java.util.Set<String> lensMotors() { return motors; }
@@ -2235,6 +2238,14 @@ public final class Mt9681FeaturesTest {
         lens.takes = false;
         ok("lens: the vendor says no = FAILED", r.f.lensRecall(3).kind == ResultKind.FAILED);
         lens.takes = true;
+        // the option "restore without autofocus" on, but no copy with the lens shift: the position stands by the 107
+        r.host.store.put(LensMemory.NO_AF + 3, "1");
+        r.host.store.put(LensMemory.SNAP + 3, "s1;6;1;0;-;-;40;5;-");
+        r.clear();
+        lens.log.clear();
+        ok("lens: a position that the vendor's recall had to bring is done, no move of Lumen's", r.f.lensRecall(3).kind == ResultKind.DONE
+                && lens.log.equals(Arrays.asList("107(3)")) && r.all().isEmpty());
+        r.host.store.put(LensMemory.NO_AF + 3, null);
         lens.during = () -> { throw new IllegalStateException("vendor died"); };
         ok("lens: a dead vendor = FAILED", r.f.lensRecall(3).kind == ResultKind.FAILED);
         lens.during = null;

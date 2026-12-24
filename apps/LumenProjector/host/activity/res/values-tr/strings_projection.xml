@@ -20,5 +20,6 @@
     <string name="lm_name_taken">Bu ad zaten kullanılıyor</string>
     <string name="lm_failed">Projektör bunu yapmadı</string>
     <string name="lm_moving">Lens hareket ediyor</string>
+    <string name="lm_with_autofocus">Projektör hareketi otomatik odakla kendisi tamamladı</string>
     <string name="lm_full">Bir konum daha için yer yok. Önce birini silin.</string>
 </resources>

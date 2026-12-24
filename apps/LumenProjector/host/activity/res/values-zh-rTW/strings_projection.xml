@@ -20,5 +20,6 @@
     <string name="lm_name_taken">名稱已存在</string>
     <string name="lm_failed">投影機未執行</string>
     <string name="lm_moving">鏡頭移動中</string>
+    <string name="lm_with_autofocus">投影機已自行完成移動，並進行了自動對焦</string>
     <string name="lm_full">沒有空間儲存更多位置，請先刪除一個</string>
 </resources>

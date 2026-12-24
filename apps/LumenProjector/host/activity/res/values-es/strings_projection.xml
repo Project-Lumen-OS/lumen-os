@@ -20,5 +20,6 @@
     <string name="lm_name_taken">Este nombre ya existe</string>
     <string name="lm_failed">El proyector no lo hizo</string>
     <string name="lm_moving">La lente se mueve</string>
+    <string name="lm_with_autofocus">El proyector terminó el movimiento por sí mismo, con autoenfoque</string>
     <string name="lm_full">No hay sitio para otra posición. Elimine una primero.</string>
 </resources>

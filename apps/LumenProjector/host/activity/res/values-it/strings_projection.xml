@@ -20,5 +20,6 @@
     <string name="lm_name_taken">Questo nome esiste già</string>
     <string name="lm_failed">Il proiettore non l\'ha fatto</string>
     <string name="lm_moving">L\'obiettivo si sta muovendo</string>
+    <string name="lm_with_autofocus">Il proiettore ha completato lo spostamento da solo, con autofocus</string>
     <string name="lm_full">Non c\'è posto per un\'altra posizione. Eliminane prima una.</string>
 </resources>

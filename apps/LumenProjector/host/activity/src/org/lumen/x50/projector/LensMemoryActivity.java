@@ -199,10 +199,10 @@ public final class LensMemoryActivity extends android.app.Activity {
                 .setTitle(e.name)
                 .setItems(items, (x, which) -> {
                     switch (which) {
-                        case 0: run(e, () -> mem.apply(e), R.string.lm_moving); break;
+                        case 0: run(e, () -> go(e)); break;
                         case 1: askName(e, e.id); break;
-                        case 2: run(e, () -> mem.update(e), R.string.lm_saved); break;
-                        case 3: run(e, () -> mem.delete(e), 0); break;
+                        case 2: run(e, () -> mem.update(e) ? R.string.lm_saved : R.string.lm_failed); break;
+                        case 3: run(e, () -> mem.delete(e) ? 0 : R.string.lm_failed); break;
                         default: noAutofocus(e, !noAf); break;
                     }
                 })
@@ -218,23 +218,32 @@ public final class LensMemoryActivity extends android.app.Activity {
                 : on ? R.string.lm_noaf_on : R.string.lm_noaf_off, false);
     }
 
-    private interface Call { boolean go() throws Exception; }
+    /** The move to a position (HAL thread) and what the page says after it; the log names what Lumen's copy knew. */
+    private int go(LensMemory.Entry e) throws Exception {
+        LensMemory.Recall r = mem.recall(e.id);
+        Log.i(App.TAG, "lens memory " + e + ": " + r + ", copy " + mem.copyText(e.id));
+        switch (r) {
+            case DONE: return R.string.lm_moving;
+            case WITH_AUTOFOCUS: return R.string.lm_with_autofocus;
+            default: return R.string.lm_failed;
+        }
+    }
 
-    private void run(LensMemory.Entry e, Call c, int okText) {
+    /** A vendor call of a row; its answer is the text to show, 0 for none. */
+    private interface Call { int go() throws Exception; }
+
+    private void run(LensMemory.Entry e, Call c) {
         final int at = indexOf(e);
         H.post(() -> {
-            boolean ok;
+            int text;
             try {
-                ok = c.go();
+                text = c.go();
             } catch (Exception ex) {
                 Log.w(App.TAG, "lens memory " + e + ": " + ex);
-                ok = false;
+                text = R.string.lm_failed;
             }
-            final boolean done = ok;
-            MAIN.post(() -> {
-                if (!done) TvFocus.toast(this, R.string.lm_failed, false);
-                else if (okText != 0) TvFocus.toast(this, okText, false);
-            });
+            final int say = text;
+            if (say != 0) MAIN.post(() -> TvFocus.toast(this, say, false));
             refresh(at);
         });
     }
