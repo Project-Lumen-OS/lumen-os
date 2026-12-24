@@ -83,18 +83,20 @@ and the page [Restore the XGIMI system](https://lumen-os.net/en/restore/) has th
 
 ## For developers
 
-Everything is built from this repository with public files, on any computer with Linux and Docker, or with a JDK 21
-and a few programs. From a clone to the system image of an X50 Ultra:
+The apps are built from this repository with public files, on any computer with Linux and Docker, or with a JDK 21
+and a few programs:
 
 ```sh
 git clone https://github.com/Project-Lumen-OS/lumen-os.git && cd lumen-os
 docker build -t lumen-build tools/container && mkdir -p ~/.cache/lumen
 lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOME/.cache/lumen:/cache" lumen-build ./gradlew "$@"; }
 lumen doctor                   # what is still missing, and how to get it (the Android SDK asks for your consent)
-lumen image -Pmodel=g0111      # image-plan/build/images/g0111-<stock>/system.img
+lumen apps                     # every app of all images, in image-plan/build/apps/packages
 ```
 
-The image is not signed, so it is for looking into and not for installing.
+A system image also needs an Android base. We do not give ours out, but its sources, its patches and the way to build one
+are here: [the Android base](docs/BASE.md), then [an image on it](image-plan/SELFBUILD.md). Such an image is not signed, so it is
+for looking into and not for installing.
 
 - [What the build needs](docs/ENVIRONMENT.md), [apps and images](docs/BUILD.md), [when something does not work](docs/TROUBLESHOOTING.md)
 - [Where things are](docs/STRUCTURE.md), [how to change something](CONTRIBUTING.md), [the tests](docs/TESTING.md)

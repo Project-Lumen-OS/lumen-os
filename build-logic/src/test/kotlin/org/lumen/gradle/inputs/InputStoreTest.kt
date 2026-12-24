@@ -166,4 +166,22 @@ class InputStoreTest {
         assertTrue("the content of" in refusal<GradleException> { store().fetch(listOf(other)) })
         assertTrue(kept().all { it.endsWith(".part") }, "${kept()}")
     }
+
+    /** A file without an address comes from a directory of the person or not at all, and nobody is asked for it in the network. */
+    @Test
+    fun `a file that is not given out is never downloaded`() {
+        val own = input().copy(address = null)
+        val text = refusal<GradleException> { store().fetch(listOf(own)) }
+        assertTrue("does not give this file out" in text && "docs/BASE.md" in text && "by hand" !in text, text)
+        assertEquals(emptyList<String?>(), asked)
+        val offer = File(dir, "offer").apply { mkdirs() }
+        assertEquals(listOf(true, false, false), listOf(store().reachable(input()), store().reachable(own), store(offer).reachable(own)))
+        File(offer, own.file).writeBytes(content)
+        assertTrue(store(offer).reachable(own))
+        store(offer).fetch(listOf(own))
+        assertArrayEquals(content, store().place(own).readBytes())
+        assertTrue(store().reachable(own))
+        store().fetch(listOf(own))
+        assertEquals(emptyList<String?>(), asked)
+    }
 }

@@ -12,7 +12,7 @@ api=${GITHUB_API_URL:?} page=${GITHUB_SERVER_URL:?}/$infra/actions
 say() { echo "$1" >> "${GITHUB_STEP_SUMMARY:?}"; echo "$1"; }
 stop() { echo "::error::$1"; exit 1; }
 
-[[ -n ${LUMEN_INFRA_TOKEN:-} ]] || stop "nothing was started: the environment $environment has no secret LUMEN_INFRA_TOKEN, see docs/CI.md. where = github and the forms of the private repository work without it"
+[[ -n ${LUMEN_INFRA_TOKEN:-} ]] || stop "nothing was started: the environment $environment has no secret LUMEN_INFRA_TOKEN, see docs/CI.md. The forms of the private repository work without it"
 ask() { curl --silent --show-error --max-time 60 --header @- --header "Accept: application/vnd.github+json" --header "X-GitHub-Api-Version: 2026-03-10" "$@" <<< "Authorization: Bearer $LUMEN_INFRA_TOKEN"; }
 # GitHub makes an environment without any rule when nobody has made one. Then nobody was asked, and nothing starts.
 reviews=$(ask --fail --retry 3 "$api/repos/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}/approvals")

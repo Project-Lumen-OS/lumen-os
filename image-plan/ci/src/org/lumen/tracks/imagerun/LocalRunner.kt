@@ -27,7 +27,7 @@ import org.lumen.tracks.pool.PoolPlanner
 import org.lumen.tracks.pool.Runner
 import org.lumen.tracks.pool.Snapshot
 
-/** One start for the images: by the form of the private repository, or with [button] by hand in the public one or a fork. */
+/** One start for the images: by the form of the private repository, or with [button] by hand in the public one. */
 internal data class LocalStart(val form: Map<String, String>, val number: Long, val attempt: Int = 1, val button: Boolean = false)
 
 /** One press of the button release for the images of start [images], beginning with the stage [from]. [approved] are the stages that the owner lets go when he is asked. */
@@ -186,12 +186,11 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 val name = (step["name"] ?: step["uses"]) as String
                 try {
                     if (!Expression.holds(step["if"] as? String, seen(failed == null))) continue
-                    if ("${step["uses"]}".startsWith("actions/cache@")) continue // the container of a runner of GitHub, see hosted.sh
                     val with = (step["with"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
                     val uses = step["uses"] as? String
                     when {
                         // These ask git or GitHub, and here is neither.
-                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images") -> Unit
+                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the bases of the project") -> Unit
                         name == "Name the commit" -> steps[step["id"] as String] = mapOf("revision" to revision)
                         name == "Ask the public repository about the approval" -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}"
                         name == "Find what the stages before have left" -> steps[step["id"] as String] = Approval.before(stage!!.stage).associate { before ->
@@ -202,7 +201,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                             need(environment == job.environment && environment == Approval.environment(stage), "the job ${job.name} starts another stage than the one that was approved")
                             goesOn(start(LocalStage(0, stage, PRESSED + number, word = given.getValue("images")), revision))
                         }
-                        name == "Get a runner of GitHub ready" -> later += mapOf("LUMEN_IMAGE_SLOTS" to "4", "LUMEN_IMAGE_RUNNER" to "r_1", "LUMEN_BUILD_CACHE" to "${Files.createDirectories(temp.resolve("kept"))}")
+                        name == "Get a runner of GitHub ready" -> later += mapOf("LUMEN_IMAGE_SLOTS" to "4", "LUMEN_IMAGE_RUNNER" to "r_1")
                         uses?.startsWith("actions/checkout@") == true -> { need(with["ref"] == revision || with["ref"] == "main" || button && with["ref"] == null, "a checkout of something else"); checkOut(checkout) }
                         uses?.startsWith("actions/upload-artifact@") == true -> upload(checkout, with, artifacts)
                         uses?.startsWith("actions/download-artifact@") == true -> download(with, with["run-id"]?.let { id -> id.toLong().let { if (it > STAGES) artifacts("stage-${it - STAGES}") else artifacts("${it - RUN}") } } ?: artifacts)

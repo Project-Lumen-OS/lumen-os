@@ -106,11 +106,10 @@ private fun formIsOne() {
     val pinned = ImageCaller.forms(source, registry, REVISION).getValue("stage.yml")
     same(ImageCaller.pin(forms.getValue("stage.yml")) to ImageCaller.pin(pinned), null to REVISION)
     for (loose in listOf("main", "v1", REVISION.take(12))) refused("something else than $STAGE of one full commit") { ImageCaller(pinned.replace(REVISION, loose)).fits(Workflow(stageText), STAGE) }
-    // The button of the public repository has the same fields and words, with one more in front, and its list is the one of the registry.
+    // The button of the public repository has the same fields and words, and its list is the one of the registry.
     check(ImageCaller.button(source, registry) == workflowText) { "the list of the models in image.yml is another one, write it with :image-plan:imageForms -PimageFormsWrite=true" }
     val button = images.fields
-    same(button.keys.toList(), listOf("where") + ImageForm.defaults.keys)
-    same(button.getValue("where").let { it["options"] to it["default"] }, listOf("github", "lumen") to "github")
+    same(button.keys.toList(), ImageForm.defaults.keys.toList())
     for (name in ImageForm.defaults.keys) same(button.getValue(name)["options"] to button.getValue(name)["default"], caller.fields.getValue(name)["options"] to caller.fields.getValue(name)["default"])
     val release = Workflow(releaseText, setOf("workflow_dispatch"))
     same(release.fields.getValue("from")["options"] to stages.fields.getValue("stage")["options"], Approval.STAGES to Approval.STAGES)
@@ -125,10 +124,9 @@ private fun formIsOne() {
     same(read("""{"models":"g0111"}"""), ImageForm(Choice.Model("g0111"), "all", Kind.CHECK, null, null)) // so a fork needs only some of the fields
     // From the public button to the private one: the same images, and nothing of a list that may be behind there.
     for (asked in listOf(form("g0111", "v1.3.38"), form("all"), form("choose", models = "g0111 g0063"), form("family-titan", kind = "beta", delivery = "live"))) {
-        val public = asked.replace("{", "{\"where\":\"lumen\",")
-        val handed = ImageForm.handOn(public, REVISION)
+        val handed = ImageForm.handOn(asked, REVISION)
         same(read(handed), read(asked))
-        check("\"target\":\"choose\"" in handed && "\"revision\":\"$REVISION\"" in handed && "where" !in handed && '\n' !in handed) { handed } // the commit, not the word main
+        check("\"target\":\"choose\"" in handed && "\"revision\":\"$REVISION\"" in handed && '\n' !in handed) { handed } // the commit, not the word main
     }
     // Several of them at a time, each one built once.
     same(read(form("choose", models = "g0111, g0063 family-titan")).choice, Choice.Several(listOf(Choice.Model("g0111"), Choice.Model("g0063"), Choice.Family("titan"))))
@@ -151,8 +149,7 @@ private fun formRefuses() {
         form("g9999") to "unknown model or family", form("") to "choose a model", form("choose", models = " , ") to "choose a model", form("G0111") to "unknown model or family", form("family-rs99") to "unknown model or family",
         form("family-rs20,family-rs30") to "belong into the field models", form("family-rs20 family-rs30") to "belong into the field models", form("choose", models = "g0111;g0100") to "belong into the field models",
         form("g0111", models = "g0100") to "both filled in", form("choose", models = "g0111 g0111") to "names something twice", form("choose", models = "g0111 g0092") to "g0092 is excluded",
-        good.replace("{", "{\"where\":\"github\",").replace("\"check\"", "\"beta\"") to "choose where = lumen for a beta", good.replace("{", "{\"where\":\"github\",").replace("\"main\"", "\"v1\"") to "leave revision on main",
-        good.replace("{", "{\"where\":\"here\",") to "where is github or lumen",
+        good.replace("{", "{\"where\":\"github\",") to "other fields", good.replace("{", "{\"where\":\"lumen\",") to "other fields",
         form("g0111", repeat = "77") to "repeat takes its images from the earlier run", form("choose", repeat = "last") to "repeat is the number", form("choose", repeat = "77") to "nobody gave the plan",
         good.replace("\"main\"", "\"--upload-pack=x\"") to "revision is main, a tag or a commit", good.replace("\"main\"", "\"a..b\"") to "revision is main, a tag or a commit",
         form("g0092") to "g0092 is excluded", form("g0118") to "g0118 runs the image of g0130, choose g0130", form("g0148") to "choose g0130",
@@ -926,7 +923,7 @@ private fun workflowFile() {
             val from = checkout["repository"] to checkout["ref"]
             same(from, when (job.name) {
                 "ask", in behind -> null to null
-                "plan" -> "\${{ job.workflow_repository }}" to "\${{ inputs.form && fromJSON(inputs.form).revision || github.sha }}"
+                "plan" -> "\${{ job.workflow_repository }}" to "\${{ fromJSON(inputs.form).revision }}"
                 "stage" -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
                 else -> "\${{ job.workflow_repository }}" to "\${{ needs.plan.outputs.revision }}"
             })
@@ -960,8 +957,13 @@ private fun workflowFile() {
     // The owner reads in the title what he approves, and in the name of the job from which commit.
     val title = workflowText.lines().single { it.startsWith("run-name: ") }
     check(image.fields.keys.all { "inputs.$it" in title } && "name: lumen \${{ needs.ask.outputs.revision }}" in workflowText) { title }
-    // Labels come from a call alone. A button is on a runner of GitHub, whatever somebody types.
-    fun on(label: String) = "\${{ inputs.$label && fromJSON(format('[\"self-hosted\",\"{0}\"]', inputs.$label)) || 'ubuntu-26.04' }}"
+    // Labels come from a call alone. A button is on a runner of GitHub, whatever somebody types, and there no image is made and none is handed out.
+    fun on(label: String) = "\${{ fromJSON(format('[\"self-hosted\",\"{0}\"]', inputs.$label)) }}"
+    same(image.jobs.associate { it.name to it.condition }.filterKeys { it in listOf("ask", "plan") }, mapOf("ask" to "\${{ !inputs.form }}", "plan" to "inputs.form"))
+    val handed = image.jobs.flatMap { it.steps }.filter { "${it["uses"]}".startsWith("actions/upload-artifact@") }.map { "${(it["with"] as Map<*, *>)["path"]}" }
+    check(handed.all { it.startsWith("image-plan/build/image-run/") } && listOf(".img", "github-hosted", "actions/cache").none { it in workflowText }) { "an image or a base could go to GitHub: $handed" }
+    // The bases come from the repository that has started the run, and only into the jobs that need them.
+    same(image.jobs.filter { job -> job.steps.any { "bases.sh" in "${it["run"]}" } }.map { it.name }, listOf("common", "image"))
     same(image.jobs.map { it.runsOn }.toSet(), setOf("ubuntu-26.04", on("runner"), on("common_runner")))
     // One job alone writes what the others trust, and it has a runner and an account for itself.
     same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to image.jobs.filter { job -> job.steps.any { "LUMEN_SHARED_CACHE_PUSH" in "$it" || "seed.sh keep" in "$it" } }.map { it.name }, listOf("common") to listOf("common"))
@@ -1023,18 +1025,14 @@ private fun graphCheck() {
     same(Files.list(work.resolve("graph-check/store")).use { all -> all.map { "${it.fileName}" }.toList() }.filter { it.endsWith(".img") }.map { it.removeSuffix(".img") }.toSet(), made)
 }
 
-/** The checkout is the input: the tasks of the root build make the packages and the image, on runners of one's own and in a fork on those of GitHub. */
+/** The checkout is the input: the tasks of the root build make the packages and the image. */
 private fun graphCheckout() {
     val own = LocalRunner(source, place("graph-checkout"), stub, null, 3, REHEARSED).start(LocalStart(mapOf("models" to "g0111 g0155", "stock" to "all"), 1), REVISION)
     own.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
     val all = stocks("g0111").size + stocks("g0155").size
     own.said("IMAGE CHECK PASS images=$all published=nothing")
     check(own.log.none { "imageCommon" in it } && own.log.count { "IMAGE COMMON " in it } == 2) // one record for each ABI
-    val fork = LocalRunner(source, place("graph-fork"), stub, null, 2, REHEARSED).start(LocalStart(mapOf("models" to "g0111", "stock" to "v1.3.38"), 1, button = true), REVISION)
-    same(fork.results.filterValues { it == "skipped" }.keys, setOf("ask", "lumen"))
-    fork.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
-    same(filesOf(fork.artifacts.resolve("bytes-g0111-v1.3.38")).keys, setOf(IMAGE_FILE)) // nobody has a store there, so the file itself is handed out
-    check(fork.hosts.values.all { it.startsWith("github-") } && fork.hosts.values.distinct().size == fork.hosts.size) { "${fork.hosts}" }
+    same(own.results.filterValues { it == "skipped" }.keys, setOf("ask", "lumen"))
     // A package that is made in another way than in the common part is found where the image was made.
     val other = LocalRunner(source, place("graph-other"), stub, null, 2, REHEARSED) { job, artifacts ->
         if (job == "common") artifacts.resolve("common/common-arm64.tsv").let { Files.writeString(it, Files.readString(it).replace(Regex("(package\t\\S+\t)[0-9a-f]{8}")) { row -> row.groupValues[1] + "00000000" }) }
@@ -1081,30 +1079,29 @@ private fun graphRefused() {
     refused("target is not one of the words of the form") { graph("graph-word", LocalStart(mapOf("target" to "family-rs20,family-rs30"), 1)) }
 }
 
-/** The button of the public repository with where = lumen: the form is asked first, the owner lets it go, and the form of the private repository gets the same fields. */
+/** The button of the public repository: the form is asked first, the owner lets it go, and the form of the private repository gets the same fields. */
 private fun graphButton() {
     val root = place("graph-button")
     val host = hosts(root, LocalRunner.neutralInputs(place("graph-button-inputs"), small))
-    val asked = mapOf("where" to "lumen", "models" to "g0082", "kind" to "beta")
+    val asked = mapOf("models" to "g0082", "kind" to "beta")
     val ran = host.start(LocalStart(asked, 1, button = true), REVISION)
     ran.states("ask" to "success", "lumen" to "success")
+    same(ran.results.filterValues { it == "skipped" }.keys, setOf("plan", "common", "image", "report")) // nothing is built on a runner of GitHub
     for (said in listOf("IMAGE PLAN kind=beta images=", "IMAGE ASK beta ")) ran.said("$said${stocks("g0082").size}")
     // What comes back to the public page names no computer, and the private one does.
     val page = Files.readString(root.resolve("artifacts-2/public/public.md"))
     check("| g0082-v6.15.58 | built |" in page && "start `release` in the public repository with the word `9002." in page && "r_1" !in page) { page }
     check(Regex("\\| r_[123] \\|").containsMatchIn(Files.readString(root.resolve(ran.hosts.getValue("ask")).resolveSibling("r_1/summary-2.md"))))
     // A form that cannot be done asks nobody for an approval. One that only our computers can refuse comes back with its reason.
-    val wrong = host.start(LocalStart(mapOf("where" to "lumen", "models" to "g9999"), 3, button = true), REVISION)
+    val wrong = host.start(LocalStart(mapOf("models" to "g9999"), 3, button = true), REVISION)
     wrong.states("ask" to "failure")
-    val held = host.start(LocalStart(mapOf("where" to "lumen", "target" to "g0153"), 4, button = true), REVISION)
+    val held = host.start(LocalStart(mapOf("target" to "g0153"), 4, button = true), REVISION)
     held.states("ask" to "success", "lumen" to "failure")
     check("on hold" in Files.readString(root.resolve("artifacts-5/public/public.md")))
     // What an earlier run has not finished is known there alone, and so is whether it left something open.
-    val again = host.start(LocalStart(mapOf("where" to "lumen", "repeat" to "9002"), 6, button = true), REVISION)
+    val again = host.start(LocalStart(mapOf("repeat" to "9002"), 6, button = true), REVISION)
     again.states("ask" to "success", "lumen" to "failure")
     check("the earlier run has made every image of its plan" in Files.readString(root.resolve("artifacts-7/public/public.md")))
-    // On runners of GitHub there is only a check.
-    host.start(LocalStart(mapOf("models" to "g0111", "kind" to "beta"), 8, button = true), REVISION).said("choose where = lumen for a beta")
 }
 
 private val good = (listOf("ask") + Approval.STAGES).map { it to "success" }.toTypedArray()

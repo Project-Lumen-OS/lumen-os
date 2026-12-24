@@ -1,6 +1,6 @@
 # The Android bases: what they are, licences, sources
 
-This text belongs to the files of the release `build-inputs-1`, which `inputs.lock` lists.
+This text belongs to the files that `inputs.lock` lists. The release `build-inputs-1` has those with an address there. The bases and the compiler are not given out: they are in this text because every image of Lumen OS is made from them.
 
 **The bases** `base-*.system.img.zst` are system images of [LineageOS](https://lineageos.org) 21 (Android 14, AP2A.240905.003, products `lineage_gsi_tv_arm64` and `lineage_gsi_tv_arm`), packed with zstd. They were built from public sources with the patches in `lineage/patches` and are signed with the public test keys of Android. Nothing of the manufacturer of a projector is in them. They are parts for building an image and cannot be installed.
 

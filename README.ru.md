@@ -83,18 +83,20 @@ Lumen OS обновляется сама. Программа обновлени�
 
 ## Для разработчиков
 
-Всё собирается из этого репозитория и открытых файлов, на любом компьютере с Linux и Docker или с JDK 21 и несколькими
-программами. От клона до образа системы X50 Ultra:
+Приложения собираются из этого репозитория и открытых файлов на любом компьютере с Linux и Docker или с JDK 21
+и несколькими программами:
 
 ```sh
 git clone https://github.com/Project-Lumen-OS/lumen-os.git && cd lumen-os
 docker build -t lumen-build tools/container && mkdir -p ~/.cache/lumen
 lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOME/.cache/lumen:/cache" lumen-build ./gradlew "$@"; }
 lumen doctor                   # чего ещё не хватает и где это взять (Android SDK спросит вашего согласия)
-lumen image -Pmodel=g0111      # image-plan/build/images/g0111-<версия стока>/system.img
+lumen apps                     # все приложения всех образов, в image-plan/build/apps/packages
 ```
 
-Образ не подписан: его можно изучать, но не установить.
+Системному образу нужна ещё база Android. Нашу мы не раздаём, но её исходники, патчи и способ собрать такую же лежат
+здесь: [база Android](docs/BASE.md), затем [образ на ней](image-plan/SELFBUILD.md). Такой образ не подписан: он для
+изучения, не для установки.
 
 Подробные инструкции на английском:
 

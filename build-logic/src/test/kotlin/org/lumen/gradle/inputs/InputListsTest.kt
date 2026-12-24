@@ -44,7 +44,11 @@ class InputListsTest {
     @Test
     fun `the lists of this repository are complete`() {
         val files = InputLock.read(File(repository, InputLock.FILE)).files
-        assertTrue(files.all { it.address.endsWith("/${it.file}") && it.licence.isNotBlank() && it.purpose.isNotBlank() })
+        assertTrue(files.all { (it.address ?: "/${it.file}").endsWith("/${it.file}") && it.licence.isNotBlank() && it.purpose.isNotBlank() })
+        // The owner has decided that the bases are not given out. A row that offers one again is a mistake.
+        val kept = files.filter { it.address == null }
+        assertEquals(files.filter { it.name.startsWith("base-") || it.name.startsWith("compiler-") }, kept)
+        assertEquals(7, kept.size)
         assertTrue(files.all { it.packed.size < 2L shl 30 }, "GitHub takes no file of 2 GB")
         val sdk = AndroidSdk(repository)
         assertEquals(listOf("platforms/android-34", "build-tools/36.0.0", "ndk/27.2.12479018"), sdk.archives.map { it.home })
