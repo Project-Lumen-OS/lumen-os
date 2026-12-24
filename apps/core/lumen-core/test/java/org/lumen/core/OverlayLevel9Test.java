@@ -449,6 +449,36 @@ public class OverlayLevel9Test {
         assertThat(CoreHealth.quiet(9, "failed " + line + " crash-loop", line)).isFalse();
     }
 
+    /** Android's own services restart in a long uptime, and the watchdog runs again and counts from nothing. */
+    @Test
+    public void aGoodCoreIsNotCountedOverWeeks() {
+        String line = "org.lumen.projector 12", count = "", watching = "watching " + line, good = "good " + line;
+        for (int week = 0; week < 10; week++) {
+            // one start that the watchdog sees, one crash in its window, the verdict (Core sets its count to 0), one start after it
+            for (String said : new String[] {watching, watching, good}) {
+                int start = CoreHealth.start(count, said, line);
+                assertThat(CoreHealth.quiet(start, said, line)).isFalse();
+                count = line + " " + start;
+                if (said.equals(good)) count = line + " 0";
+            }
+        }
+        assertThat(CoreHealth.start(line + " 4", good, line)).isEqualTo(1);          // nobody was alive at the verdict
+        assertThat(CoreHealth.start(line + " 4", watching, line)).isEqualTo(5);
+        assertThat(CoreHealth.start(line + " 0", watching, line)).isEqualTo(1);
+    }
+
+    @Test
+    public void onlyTheUserProvesThatCoreWorks() {
+        assertThat(CoreHealth.proves("1userrequested", false)).isTrue();
+        for (String settled : new String[] {"0", "0userrequested", "1lumen-uires", "1lumen-ota"}) {
+            assertThat(CoreHealth.proves(settled, true)).isTrue();
+            assertThat(CoreHealth.proves(settled, false)).isFalse();
+        }
+        for (String never : new String[] {null, "", "1", "1lumen-core-rescue", "1recovery", "userrequested"}) {
+            assertThat(CoreHealth.proves(never, true)).isFalse();
+        }
+    }
+
     /**
      * The watchdog of the images until 2026-12-19 (looks every 2 s, takes the update away at the fifth process and brings
      * nothing up again) and a Core that crashes some time after each start, in steps of 100 ms: whenever it crashes, a

@@ -21,6 +21,7 @@ import org.lumen.projector.sys.SystemFixes;
 public final class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        if (org.lumen.core.android.RollbackWatch.quiet()) return;
         String a = intent == null ? null : intent.getAction();
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(a)) return;
         Log.i("LumenProjector", "boot broadcast " + a);

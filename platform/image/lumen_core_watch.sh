@@ -81,7 +81,7 @@ rollback() {   # PACKAGE VERSION_CODE REASON
   if [ "$again" = 0 ]; then
     log "restart after the rollback of $1 $2"
     sync
-    setprop sys.powerctl reboot,lumen-core-rollback
+    setprop sys.powerctl reboot,lumen-core-rescue
     return 0
   fi
   content query --uri content://org.lumen.core/info > /dev/null 2>&1

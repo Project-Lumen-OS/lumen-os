@@ -37,21 +37,28 @@ final class OlderUpdater {
             sWorker.removeCallbacksAndMessages(sWorker);          // the rounds that wait: this one is newer
             round(app, FIRST_MS);
         }));
-        sWorker.post(() -> round(app, FIRST_MS));
+        sWorker.post(() -> {
+            if (OlderImage.yesOnItsWay(app)) sWanted = true;          // pressed before this start, never confirmed
+            round(app, FIRST_MS);
+        });
     }
 
     /** Asks or tells the updater, does what is left ({@link OlderImage#next}), and comes again while something is open. */
     private static void round(Context c, long pause) {
+        int press = OlderImage.press();
         OlderImage.Updater said = sWanted == null ? ask(c, "stats", null) : ask(c, "stats_set", sWanted ? "1" : "0");
-        if (said != OlderImage.Updater.UNKNOWN) sWanted = null;
+        if (said != OlderImage.Updater.UNKNOWN) {
+            sWanted = null;
+            OlderImage.arrived(c, press);
+        }
         OlderImage.Step step = OlderImage.next(said, StatisticsConsent.chosen(c), sWanted != null);
         if (step == OlderImage.Step.SWITCH_OFF) {
             said = ask(c, "stats_set", "0");
             step = OlderImage.next(said, false, false);
         } else if (step == OlderImage.Step.STORE_OFF) {
-            StatisticsConsent.set(c, false);
+            OlderImage.storeOff(c, press);
         }
-        OlderImage.updater(said);
+        if (press == OlderImage.press()) OlderImage.updater(said);     // else the answer to the later press comes
         if (step == OlderImage.Step.ASK_AGAIN || step == OlderImage.Step.SWITCH_OFF) {
             sWorker.postDelayed(() -> round(c, Math.min(LONGEST_MS, pause * 2)), sWorker, pause);
         }
