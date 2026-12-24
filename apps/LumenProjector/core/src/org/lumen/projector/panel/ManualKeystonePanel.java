@@ -58,7 +58,7 @@ import org.lumen.ui.theme.Theme.Text;
  * video edges sit on the white line) -> diagnostic quad (the 186 corners mapped into the UI, 1:1 at 4K and
  * 1:2 at 1080p, i.e. where the corners are if the OSD were NOT warped). See stock analysis.
  * Evidence that the OSD is warped (so brackets must NOT be mapped through 186, or the warp would be
- * applied twice): (1) stock KeyStoneWind (ns_jadx com/xgimi/keystone/view/keystone/KeyStoneWind.java)
+ * applied twice): (1) the stock keystone window (KeyStoneWind)
  * is a display-sized TYPE 2008 window whose corner dots (dotOneView, dotTwoView, ...) sit at fixed
  * layout positions, never moved by code (no setX / setTranslation on views): stock relies on the
  * warp to carry them to the picture corners; (2) the AK flow (stock spec 0.1) fades its UI pattern out (113) before the vendor

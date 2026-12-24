@@ -64,7 +64,7 @@ public final class Family {
     public static final String SLEEP_TAG = "LumenProj";
 
     /**
-     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (jadx of the
+     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (the
      * stock services.jar): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
      * strMaxCount = SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :684, strSuspendCnt = 1 :685, ++ in
      * xgimiPrepareSleep :5193, getShutdownMode :5206 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by

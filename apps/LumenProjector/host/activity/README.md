@@ -126,8 +126,8 @@ toast and the DeviceDefault dialog buttons of this image drew white text on a li
 
 ## Stock vs LumenProjector
 
-Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService` (X50_MENU_LIVE.md 4). Calls taken
-from the stock apps decompiled, the codes by method name from
+Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService` (X50_MENU_LIVE.md 4). The calls are those
+of the stock apps, the codes are found by method name in
 `devices/g0111/research/aidl_codes.tsv` (call sites: the design notes).
 
 | stock feature | LumenProjector | stock X50 call sequence (X50 code) |

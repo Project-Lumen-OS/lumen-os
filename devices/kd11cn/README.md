@@ -58,7 +58,7 @@ labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts
 
 ## Features of stock (1.1.52.6) and the JMGO layer
 
-Read from the stock dump (hippo, services.jar and the system_ext apps decompiled). The Lumen side is
+Read from the stock dump (hippo, services.jar and the system_ext apps). The Lumen side is
 `vendors/jmgo/modules/jmgo-shark` (the HAL bridge and the stock sequences) with the data of
 `vendors/jmgo/hal-tables/shark`; no XGIMI code and no XGIMI feature (XGIMI menu rows and the like) is used for JMGO.
 

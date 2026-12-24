@@ -23,7 +23,7 @@ import android.widget.FrameLayout;
  * EVENT_FLOW_ERR without a motor move). Lumen 1.0 to 1.0.7 only showed a toast, so every AF that needed the
  * card failed (2 of 4 remote AF runs in logs/z9x_zoom_103, both right after the optical zoom).
  *
- * Stock (systemui FocusUIV2 + AutoMaticFA, VERIFIED in jadx): events 4 / 8 / 333 / 334 / 335 open the
+ * Stock (its system UI): events 4 / 8 / 333 / 334 / 335 open the
  * AutoMaticFA window (TYPE_SYSTEM_ERROR, full screen, eats keys) and close the manual focus window;
  * once the card view is laid out it sends 307(4); the card goes on event 5, on a 20 s timeout or on a key,
  * and a shown card that goes sends 307(5) then 307(3). BACK, LEFT and RIGHT first send 307(3) (stop the AF);

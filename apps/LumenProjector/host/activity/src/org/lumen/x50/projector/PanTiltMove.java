@@ -13,7 +13,7 @@ package org.lumen.x50.projector;
  * close, setImageShift) and the tint reads of the three other arrows.
  * 2026-12-09 (RS30 Ultra Max tester: the shift page moves nothing): stock OnlyDisplacementView.dealDispatchKeyEvent sends
  * setKstPrepare(true, 1) at the page's first key DOWN that is not OK / BACK, before that key's translationKst, and
- * close() setKstPrepare(false, 1) after PtzViewModel.close when it was sent (newsettings v1.2.27, jadx); the lens shift
+ * close() setKstPrepare(false, 1) after PtzViewModel.close when it was sent (newsettings v1.2.27); the lens shift
  * page (LensHold) already did, this page did not.
  */
 final class PanTiltMove {

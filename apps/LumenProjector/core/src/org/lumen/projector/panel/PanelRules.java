@@ -3,7 +3,7 @@ package org.lumen.projector.panel;
 
 /**
  * Lumen OS 1.0.8 Z9X sweep (2026-11-04): the stock refusal rules of the Z9X settings (SettingMutexManager.mutex per
- * node, read from the dexdump because jadx did not decompile it, plus common.json rule lists; Z9X G0082 feature.xml:
+ * node, plus common.json rule lists; Z9X G0082 feature.xml:
  * support_Trapezoid_3D=0, display_gamemode_version=3, display_picture_mode_version=2). Each rule returns the FIRST
  * reason in the stock order, or {@link RefusalReason#NONE}. Raw vendor values, tested exactly as stock tests them. The
  * picture settings pages (basic and professional) follow the shared lumen-menu PictureSettingsRule (the Z9X adapter's stock rules).

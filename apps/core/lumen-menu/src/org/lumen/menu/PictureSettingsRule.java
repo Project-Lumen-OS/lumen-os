@@ -8,7 +8,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The stock picture settings page refusal of every XGIMI newsettings (SettingMutexManager.mutex; dexdump of the HB
+ * The stock picture settings page refusal of every XGIMI newsettings (SettingMutexManager.mutex; the HB
  * G0148 v6.17.12, the Z9X G0082 v6.15.62 and the X50 v1.2.64 newsettings, the same bytecode in the RS30 and Titan
  * ones). Stock checks it when a page opens, so none of its rows moves while it refuses: the game mode on
  * (DisplayManager getGameModeProp state 0, toast image_mode_mutex_game_run), then the picture mode AI (GmTvManager

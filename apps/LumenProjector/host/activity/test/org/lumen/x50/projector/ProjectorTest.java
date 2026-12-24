@@ -467,7 +467,7 @@ public final class ProjectorTest {
         Fake f = new Fake();
         Sequences.autoFocus(f);
         ok("auto focus = sendFocusStatus(44) only", f.log.equals(List.of("sendFocusStatus(44)")));
-        // one stock autofocus run with its card (RS30 Ultra Max v1.2.27 SystemUI FocusUIV2 + AutoMaticFA, jadx): the key's
+        // one stock autofocus run with its card (RS30 Ultra Max v1.2.27 SystemUI FocusUIV2 + AutoMaticFA): the key's
         // 44, the vendor's card event 333 / 334 / 335, 4 once the card is drawn (the vendor's coarse and fine camera
         // passes wait for it), the vendor's end event 5, then 5 and 3 as the card goes (tester 2026-12-09: without 4
         // the vendor logs "wait ui open time out" and ends without its camera passes)

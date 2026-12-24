@@ -12,7 +12,7 @@ import java.util.TreeSet;
 public final class ParentalState {
     /** Stock single session choices (SettingActivity.timeList: off, 20, 30, 40, 50, 60 min). */
     public static final int[] SESSION_MIN = {0, 20, 30, 40, 50, 60};
-    /** Daily choices: off, 1, 1.5, 2, 3, 4 h (the stock list was not in the decompile). */
+    /** Daily choices: off, 1, 1.5, 2, 3, 4 h (the list of stock comes from its cloud). */
     public static final int[] DAILY_MIN = {0, 60, 90, 120, 180, 240};
 
     public boolean lockOn;

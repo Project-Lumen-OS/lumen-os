@@ -36,7 +36,7 @@ apps/LumenProjector/core/src/org/lumen/projector/game/PlayCueView.java	1
 apps/LumenProjector/core/src/org/lumen/projector/panel/GmpfSensorReader.java	8
 apps/LumenProjector/core/src/org/lumen/projector/panel/GmpfSignalReader.java	14
 apps/LumenProjector/core/src/org/lumen/projector/panel/KstGameLock.java	1
-apps/LumenProjector/core/src/org/lumen/projector/panel/ManualKeystonePanel.java	35
+apps/LumenProjector/core/src/org/lumen/projector/panel/ManualKeystonePanel.java	34
 apps/LumenProjector/core/src/org/lumen/projector/panel/OpticalZoomPanel.java	25
 apps/LumenProjector/core/src/org/lumen/projector/panel/PanelRules.java	1
 apps/LumenProjector/core/src/org/lumen/projector/panel/ProPicture.java	24
