@@ -60,6 +60,7 @@ public final class LumenCore {
             CoreHolder.calls();                                  // Core's own capabilities (session, settings, events)
             netApiHandover(sApp);                                // the network API's switch and clients, once
             hudHandover(sApp);                                   // the menu's old Picture HUD row, once
+            OlderUpdater.start(sApp);                            // an image from before the common statistics choice
             ReadingCaps.install();                               // signal and sensors: the family's panel readers
             OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the line of the HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules

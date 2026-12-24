@@ -37,6 +37,11 @@ public final class BootReceiver extends BroadcastReceiver {
             Log.e("LumenProjector", "BootReceiver boot-dark", t);
         }
         try {
+            org.lumen.projector.source.BootSourceMove.onBootCompleted(ctx);
+        } catch (Throwable t) {
+            Log.e("LumenProjector", "BootReceiver power-on source", t);
+        }
+        try {
             org.lumen.projector.mem.MemoryGuard.onBoot(ctx, "boot completed");
         } catch (Throwable t) {
             Log.e("LumenProjector", "BootReceiver memory guard", t);

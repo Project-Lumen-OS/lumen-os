@@ -63,6 +63,15 @@ public final class UiRefresh {
         return Collections.unmodifiableSet(s);
     }
 
+    /**
+     * What to give back after a raise, if {@code now} is found and nobody has noted a raise: the value itself, or the
+     * Android default (0) if it is {@link #RATE}. Nothing else in Lumen writes that, so a Core that the watchdog has
+     * taken away with its notes left it there.
+     */
+    public static float before(float now) {
+        return now == RATE ? 0f : now;
+    }
+
     /** The stock's model flag: the property reads "1" and nothing else. */
     public static boolean offered(String flag) {
         return "1".equals(flag);

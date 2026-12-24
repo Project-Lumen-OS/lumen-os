@@ -65,6 +65,8 @@ A=devices/g0111/research/allowed_lumenprojector.tsv
 if sh "$T/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then echo "ok       unmutated"; else echo "FAIL unmutated"; grep -m3 -A2 "Exception\|^FAIL" "$W/log"; tail -5 "$W/log"; exit 1; fi
 # the stock UI refresh rate (UiRefresh, UiRefreshDriver, UiRateFamily): each condition of the rule alone
 UR=apps/core/lumen-core/src/org/lumen/core
+mut ui_leftover_kept "$UR/UiRefresh.java" "return now == RATE ? 0f : now;" "return now;"
+mut ui_found_value_lost "$UR/UiRefresh.java" "return now == RATE ? 0f : now;" "return 0f;"
 mut ui_flag_any "$UR/UiRefresh.java" 'return "1".equals(flag);' 'return flag != null;'
 mut ui_timing_ignored "$UR/UiRefresh.java" "        if (timingHz != RATE) return 0;" ""
 mut ui_transparent_ignored "$UR/UiRefresh.java" "            if (transparent != null && transparent.contains(pkg)) continue;" ""

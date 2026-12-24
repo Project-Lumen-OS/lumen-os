@@ -16,6 +16,7 @@ import org.lumen.report.ReportScreen;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
 import org.lumen.privacy.NoContact;
+import org.lumen.privacy.OlderImage;
 import org.lumen.privacy.StatisticsConsent;
 import org.lumen.system.AnimationSpeed;
 import org.lumen.system.BtAbsVolume;
@@ -108,7 +109,8 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_REMOTE_QUIET) return true;         // RemotePairing: every app with the remote module
         if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app
         if (f == FeatureId.SETTINGS_STATS) return true;
-        if (f == FeatureId.SETTINGS_NO_CONTACT) return true;           // NoContact: one Android setting, every app
+        // NoContact: one Android setting, every app. The Store and the updater of an older image would not obey it
+        if (f == FeatureId.SETTINGS_NO_CONTACT) return !OlderImage.here();
         if (MenuSpec.MODULE_PAGES.contains(f)) return true;           // the page row shows when a row of it is there
         if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;   // InputPictures, the
         if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;           // menu's own rows (Undo hides itself with no copy)
@@ -201,7 +203,7 @@ final class ModuleScreens {
         if (f == FeatureId.POWER_ON_MUSIC) return BootSound.on() ? ON : OFF;
         if (f == FeatureId.SETTINGS_COLOUR_VISION) return ColourVision.get(c);
         if (f == FeatureId.SETTINGS_ANIM_SPEED) return AnimationSpeed.get(c);
-        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) ? ON : OFF;
+        if (f == FeatureId.SETTINGS_STATS) return StatisticsConsent.on(c) || OlderImage.updaterOn() ? ON : OFF;
         if (f == FeatureId.SETTINGS_NO_CONTACT) return NoContact.on(c) ? ON : OFF;
         if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);
         if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);
@@ -244,10 +246,11 @@ final class ModuleScreens {
             return ColourVision.set(c, value) && value.equals(ColourVision.get(c));
         }
         else if (f == FeatureId.SETTINGS_STATS) {
+            OlderImage.tell(ON.equals(value));                     // the updater of an older image has a switch of its own
             return StatisticsConsent.set(c, ON.equals(value)) && StatisticsConsent.on(c) == ON.equals(value);
         }
         else if (f == FeatureId.SETTINGS_NO_CONTACT) {             // Settings.Global lumen_no_contact, then the read
-            return NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);
+            return !OlderImage.here() && NoContact.set(c, ON.equals(value)) && NoContact.on(c) == ON.equals(value);
         }
         else if (f == FeatureId.SETTINGS_ANIM_SPEED) {             // Android's three animation scales, then the read
             return AnimationSpeed.set(c, value) && value.equals(AnimationSpeed.get(c));

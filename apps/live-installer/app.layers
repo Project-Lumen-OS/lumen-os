@@ -17,6 +17,7 @@ module    lumen-download
 # these files: the modules' texts would add languages this app does not have.
 file      apps/core/lumen-privacy/src/org/lumen/privacy/Choice.java src/org/lumen/privacy/Choice.java
 file      apps/core/lumen-privacy/src/org/lumen/privacy/StatisticsConsent.java src/org/lumen/privacy/StatisticsConsent.java
+file      apps/core/lumen-privacy/src/org/lumen/privacy/OlderImage.java src/org/lumen/privacy/OlderImage.java
 file      apps/core/lumen-privacy/src/org/lumen/privacy/UnitId.java src/org/lumen/privacy/UnitId.java
 file      apps/core/lumen-privacy/src/org/lumen/privacy/Scrypt.java src/org/lumen/privacy/Scrypt.java
 file      apps/core/lumen-privacy/src/org/lumen/privacy/NoContact.java src/org/lumen/privacy/NoContact.java

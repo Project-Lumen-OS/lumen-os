@@ -1,0 +1,2 @@
+- Lumen Core from Lumen Store on projectors whose Lumen OS is a beta of 13 December (every RS30, Z9X HB, and whoever has not updated since): Send anonymous statistics works there and also switches the updater of that system, No contact with Lumen servers is not offered because the Store and the updater of that system would not obey it, and Open at power-on (HDMI 1 or HDMI 2) moves to the HDMI page with your choice.
+- Checked by tests, not yet on a projector.

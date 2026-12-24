@@ -9,6 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(HERE, "src", "org", "lumen", "stats")
+OLDER = os.path.join("..", "..", "..", "..", "..", "lumen-privacy", "src", "org", "lumen", "privacy", "OlderImage.java")
 CONSENT = os.path.join("..", "..", "..", "..", "..", "lumen-privacy", "src", "org", "lumen", "privacy", "StatisticsConsent.java")
 UPDATER_MANIFEST = os.path.join(*[".."] * 6 + ["updater", "AndroidManifest.xml"])
 MUTANTS = [
@@ -68,7 +69,16 @@ MUTANTS = [
     (CONSENT, "a missing key is no on", "if (stores[i].getBoolean(keys[i], false)) out = 1;",
      "if (stores[i].getBoolean(keys[i], true)) out = 1;"),
     (CONSENT, "every old store is read", 'String[] keys = {"on", "auto", "stats"};', 'String[] keys = {"on", "auto", "x"};'),
-    (CONSENT, "a stored default is no consent", "return defaultHolds(c, apps);", 'return "1".equals(get(c, DEFAULT));'),
+    (CONSENT, "a stored default is no consent", "return defaultHolds(c, apps) && (!alone || OlderImage.agrees());", 'return "1".equals(get(c, DEFAULT)) && (!alone || OlderImage.agrees());'),
+    # a Lumen Core from the Store in an image from before the list
+    (CONSENT, "an updater that was switched off counts", "&& (!alone || OlderImage.agrees());", ";"),
+    (CONSENT, "only Lumen Core speaks for an older image", "OlderImage.here() && OlderImage.core(c.getPackageName());", "OlderImage.here();"),
+    (CONSENT, "a list that cannot be read is no older image", "apps == null && OlderImage.here() &&", "apps == null &&"),
+    (OLDER, "not known yet is no yes", "sUpdater == Updater.NONE || sUpdater == Updater.ON;", "sUpdater != Updater.OFF;"),
+    (OLDER, "the switch follows at once", "sUpdater = on ? Updater.ON : Updater.OFF;", ""),
+    (OLDER, "an updater that is not there is told nothing", "if (!here() || sUpdater == Updater.NONE) return;", "if (!here()) return;"),
+    (OLDER, "a newer image is told nothing", "if (!here() || sUpdater == Updater.NONE) return;", "if (sUpdater == Updater.NONE) return;"),
+    (OLDER, "a newer image shows nothing of it", "return here() && sUpdater == Updater.ON;", "return sUpdater == Updater.ON;"),
     (CONSENT, "a choice made meanwhile", "explicit = get(c, SETTING);   // the user may have chosen meanwhile",
      "explicit = null;"),
     (CONSENT, "the wait ends", "} else if (stored == null && waitedLongEnough(c)) {", "} else if (false) {"),

@@ -105,6 +105,12 @@ public final class UiRefreshDriver {
         later();
     }
 
+    /** The family app's onCreate instead of {@link #install}: no raise in this run, and an earlier one given back. */
+    public static synchronized void off(Context app, String why) {
+        giveBack(app);
+        Log.i(TAG, "off: " + why);
+    }
+
     private static void later() {
         sMain.removeCallbacks(SYNC);
         sMain.postDelayed(SYNC, DEBOUNCE_MS);
@@ -156,7 +162,7 @@ public final class UiRefreshDriver {
         if (want > 0) {
             if (raised && now == want) return;
             // the marker first: a process that dies between the two writes gives the raise back at its next start
-            if (!raised) p.edit().putBoolean(RAISED, true).putFloat(BEFORE, now).commit();
+            if (!raised) p.edit().putBoolean(RAISED, true).putFloat(BEFORE, UiRefresh.before(now)).commit();
             put(cr, want);
             Log.i(TAG, "UI at " + want + " Hz (min_refresh_rate " + now + " -> " + want + ")");
         } else if (raised) {

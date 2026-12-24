@@ -20,7 +20,7 @@ PV=$G/apps/core/lumen-privacy/src/org/lumen/privacy
 R=$G/apps/core/lumen-report/src/org/lumen/report
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" -cp "$HJ:$AJ" \
   "$HERE"/test/stubs/android/content/*.java "$HERE"/test/stubs/android/content/pm/*.java "$HERE/test/stubs/android/provider/Settings.java" \
-  "$PV/StatisticsConsent.java" "$HERE/test/stubs/android/os/SystemProperties.java" "$HERE/test/stubs/android/os/SystemClock.java" "$S/Ping.java" "$S/Post.java" "$S/Models.java" "$S/Release.java" "$S/Device.java" \
+  "$PV/StatisticsConsent.java" "$PV/OlderImage.java" "$HERE/test/stubs/android/os/SystemProperties.java" "$HERE/test/stubs/android/os/SystemClock.java" "$S/Ping.java" "$S/Post.java" "$S/Models.java" "$S/Release.java" "$S/Device.java" \
   "$PV/UnitId.java" "$PV/Scrypt.java" "$PV/Choice.java" "$PV/LumenServers.java" "$HERE/test/org/lumen/stats/PingTest.java" "$HERE/test/org/lumen/stats/ConsentOrderTest.java" \
   "$HERE/test/org/lumen/stats/ConsentRaceTest.java" "$HERE/test/org/lumen/stats/ConsentVisibilityTest.java" \
   "$HERE/test/stubs/android/os/Process.java" "$HERE/test/stubs/android/util/Log.java" "$S/StatsClient.java" "$S/StatsState.java" \
