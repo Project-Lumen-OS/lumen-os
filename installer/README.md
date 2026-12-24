@@ -139,9 +139,9 @@ MBOOT, the env partition (MPOOL), calibration and factory data are never written
 
 ## For developers
 
-Mock tests: `tools/ota/test/installer_blobs.sh`, `installer_edition.sh`,
+Mock tests: `release/ota/test/installer_blobs.sh`, `installer_edition.sh`,
 `installer_gapps.sh`, `installer_profiles.sh` (lib/devices.conf, and the Z9X command logs compared byte for
-byte with `tools/ota/test/golden/installer_z9x/`), `installer_play6.sh` (a fake Play 6 over Wi-Fi and in
+byte with `release/ota/test/golden/installer_z9x/`), `installer_play6.sh` (a fake Play 6 over Wi-Fi and in
 fastbootd), `installer_play6_gapps.sh`, and the PowerShell host tests `installer_ps1_gapps.sh` and
 `installer_ps1_play6.sh` (the Play 6 erase request and pre-checks give the same results in both scripts);
 `tools/devices/test/installer_x50.sh` and `x50_z9x_separation.sh` (the Z9X and the X50 Ultra, which share

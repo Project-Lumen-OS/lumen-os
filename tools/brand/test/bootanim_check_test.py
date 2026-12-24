@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""bootanim_check_test.py: tools/brand/bootanim_check.py and the recipes that ship the boot animation (stdlib only).
+"""bootanim_check_test.py: tools/brand/bootanim_check.py (stdlib only).
 
     python3 -B tools/brand/test/bootanim_check_test.py
 
 The checker passes a zip of Stored entries with desc.txt first and one part0/audio.wav (PCM 16 bit 48 kHz stereo,
 2.0 to 3.5 s) and refuses a deflated entry, no sound, a mono or 44.1 kHz or too long sound, a second sound, desc.txt
-not first, and (with a base) changed or missing frames. The recipe guard: every descriptor on the shared X50 family
-steps (G0111, G0100, TITAN H0061 to H0063) and the RS30 lists Lumen Setup (LumenSetup) in apps, ships
-platform/image/bootanimation.zip and runs the checker, and the X50 steps place both over the base's 1.0.9 copies.
+not first, and (with a base) changed or missing frames. And the zip of the images passes.
 """
 import os
-import re
 import struct
 import sys
 import tempfile
@@ -97,55 +94,14 @@ class Checker(unittest.TestCase):
                      self.base)
         self.refused(self.z("fewer.zip", with_sound(frames=FRAMES[:3])), "names or order", self.base)
 
+    def test_the_animation_of_the_images(self):
+        self.assertEqual(bc.problems(os.path.join(G, "platform", "image", "bootanimation.zip"))[0], [])
+
     def test_not_a_zip(self):
         p = os.path.join(self.d, "x.zip")
         open(p, "wb").write(b"no zip")
         self.refused(p, "not a zip")
         self.assertEqual(bc.main([]), 2)
-
-
-def conf(codename):
-    sys.path.insert(0, os.path.join(G, "tools", "devices"))
-    import layered
-    out = dict(layered.effective(os.path.join(G, "devices", codename, "build.conf")))
-    return out
-
-
-class Recipes(unittest.TestCase):
-    X50_STEPS = "devices/g0111/image/steps.tsv"
-
-    def family(self):
-        out = []
-        for c in sorted(os.listdir(os.path.join(G, "devices"))):
-            if layered.exists(os.path.join(G, "devices", c, "build.conf")) and conf(c).get("steps") == self.X50_STEPS:
-                out.append(c)
-        return out
-
-    def test_family_is_found(self):
-        self.assertTrue({"g0111", "g0100", "h0061", "h0062", "h0063"} <= set(self.family()), self.family())
-
-    def test_every_model_ships_setup_and_the_sounding_animation(self):
-        for c in self.family() + ["g0155", "g0170"]:
-            d = conf(c)
-            self.assertIn("LumenSetup", d["apps"].split(), "%s: Lumen Setup (LumenSetup) not in apps=" % c)
-            self.assertIn("platform/image/bootanimation.zip", d["overlays"].split(), "%s: no bootanimation.zip" % c)
-            self.assertIn("tools/brand/bootanim_check.py", d["tools"].split(), "%s: no bootanim_check.py" % c)
-
-    def test_x50_steps_replace_the_base_copies(self):
-        rows = [ln.rstrip("\n").split("\t") for ln in open(os.path.join(G, self.X50_STEPS), encoding="utf-8")
-                if ln.strip() and not ln.startswith("#")]
-        ops = {tuple(r[1:4]) for r in rows if len(r) >= 4}
-        self.assertIn(("place", "stage/LumenSetup.apk", "{sys}/priv-app/LumenSetup/LumenSetup.apk"), ops)
-        self.assertIn(("place", "bootanimation.zip", "{sys}/product/media/bootanimation.zip"), ops)
-        self.assertTrue(any(r[1:3] == ["cleanup", "{sys}/priv-app/LumenSetup/oat"] for r in rows), "Setup oat not removed")
-        self.assertTrue(any(r[1:4] == ["run", "bootanim_check.py", "{in}/bootanimation.zip"] for r in rows))
-        need = {x for r in rows if r[1] == "need" for x in r[2:]}
-        self.assertTrue({"stage/LumenSetup.apk", "bootanimation.zip", "bootanim_check.py"} <= need)
-        info = [r for r in rows if r[1] == "info" and r[2] == "STAGE_INFO.txt"][0]
-        self.assertTrue(any(re.match(r"setup=system/priv-app/LumenSetup/LumenSetup\.apk @sha\(stage/LumenSetup\.apk\)$", x)
-                            for x in info), "STAGE_INFO has no setup row")
-        self.assertTrue(any(x.startswith("bootanim=system/product/media/bootanimation.zip @sha(bootanimation.zip)")
-                            for x in info), "STAGE_INFO has no bootanim row")
 
 
 if __name__ == "__main__":

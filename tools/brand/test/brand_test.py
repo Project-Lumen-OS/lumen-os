@@ -7,8 +7,9 @@
   - the committed drawables are exactly what gen_drawables.py writes now, and parse as XML
   - platform/image/bootanimation.zip passes gen_bootanim.py --check, hands part0 over to part1 without
     a step and keeps its still pixels still during the loop
-  - its power-on sound part0/audio.wav is Stored, PCM 16 bit 48 kHz stereo, 2.0 to 3.5 s, the bytes of
-    apps/core/lumen-audio/assets/lumen_audio/poweron.wav, and the checker refuses a compressed, mono, 44.1 kHz or too long one
+  - its sound part0/audio.wav is Stored, PCM 16 bit 48 kHz stereo, 2.0 to 3.5 s, and the checker refuses a compressed, mono,
+    44.1 kHz or too long one
+  - the sound of the wake, apps/core/lumen-audio/assets/lumen_audio/poweron.wav, keeps its level and has no click
 """
 import math
 import os
@@ -120,8 +121,6 @@ class BootSoundTest(unittest.TestCase):
         w = gen_bootanim.wav_info(data)
         self.assertEqual((w["tag"], w["bits"], w["rate"], w["channels"]), (1, 16, 48000, 2))
         self.assertAlmostEqual(w["seconds"], 3.0, places=3)
-        with open(gen_bootanim.AUDIO, "rb") as f:
-            self.assertEqual(f.read(), data)
 
     def test_level_and_edges(self):
         # -18 LUFS master, peak at most -6 dBFS, the first and last sample exactly zero (no click)
@@ -147,8 +146,7 @@ class BootSoundTest(unittest.TestCase):
                 b"data" + struct.pack("<I", len(body)) + body
 
         cases = {"mono": (wav(ch=1), zipfile.ZIP_STORED), "44.1 kHz": (wav(rate=44100), zipfile.ZIP_STORED),
-                 "too long": (wav(seconds=4.0), zipfile.ZIP_STORED), "compressed": (good, zipfile.ZIP_DEFLATED),
-                 "other bytes": (wav(), zipfile.ZIP_STORED)}
+                 "too long": (wav(seconds=4.0), zipfile.ZIP_STORED), "compressed": (good, zipfile.ZIP_DEFLATED)}
         import copy
         with zipfile.ZipFile(gen_bootanim.OUT_DEFAULT) as src:
             entries = [(i, src.read(i.filename)) for i in src.infolist()]
@@ -163,6 +161,12 @@ class BootSoundTest(unittest.TestCase):
                             z.writestr(copy.copy(i), b)
                 with self.assertRaises(SystemExit, msg=name):
                     gen_bootanim.check_zip(p, verbose=False)
+            # the way of the cases themselves is right: with a good sound the same steps give a zip that passes
+            p = os.path.join(d, "good.zip")
+            with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_STORED) as z:
+                for i, b in entries:
+                    z.writestr(copy.copy(i), good if i.filename == gen_bootanim.AUDIO_ENTRY else b)
+            gen_bootanim.check_zip(p, verbose=False)
 
 
 if __name__ == "__main__":

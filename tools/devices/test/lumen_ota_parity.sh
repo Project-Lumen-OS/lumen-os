@@ -36,7 +36,7 @@ if [ -z "${SH-}" ]; then
   done
   exit $rc
 fi
-# ksh93 (the Mac's ksh) has a builtin sleep the run drops; a ksh that is mksh (Debian's ksh, the device's own shell)
+# ksh93 (the ksh of macOS) has a builtin sleep the run drops; a ksh that is mksh (Debian's ksh, the device's own shell)
 # has none and runs the scripts as they are
 KSH93=; [ "${SH##*/}" = ksh ] && ksh -c 'builtin -d sleep' 2>/dev/null && KSH93=1
 

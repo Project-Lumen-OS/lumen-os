@@ -5,13 +5,12 @@ tools/devices/model_props.py, the data per model: devices/g0130/image/lumen_mode
 devices/g0082/image/lumen_model_props.* and its prop file).
 
 Per image: the committed rc is exactly what its table makes, every prop file keeps only lines the shared model rule
-(x50_props.model_rule) keeps and no key the image sets itself, every supported model and firmware of device.conf has
-its block keyed on both, and the recipe stages, proves (model_props.py check) and adds the rc. HB: every line of the
+(model_props.model_rule) keeps and no key the image sets itself, every supported model and firmware of device.conf has
+its block keyed on both, and the image has the rc and is asked about its table. HB: every line of the
 rule, the AI scene the app writes is the scene every file names, the image check (verify.tsv) knows the file. Z9X: only the lines
 with a reader, each named, none of the seven lumen_trapezoid.rc lines twice, and lumen_trapezoid.rc is the stock
-'##trapezoid' block. With the stock dumps present (HB_V130 / HB_V148, default ~/devices/g01{30,48}_mt9660/work/fs;
-Z9X_V61519 / Z9X_V61558 / Z9X_V61562, default the build-host dumps under ~/devices/g0082_mt9952) it runs the
-build host check. Negative cases: a dropped, an identity, a spaced, an unread and an unknown-model line each fail.
+'##trapezoid' block. With the stock dumps (HB_V130, HB_V147, HB_V148, Z9X_V61519, Z9X_V61558, Z9X_V61562) it runs
+model_props.py check. Negative cases: a dropped, an identity, a spaced, an unread and an unknown-model line each fail.
   python3 tools/devices/test/model_props_test.py [GSI]"""
 import hashlib, os, re, shutil, subprocess, sys, tempfile
 
@@ -47,12 +46,10 @@ def conf(path):
     return layered.effective(path)
 
 
-sys.path.insert(0, os.path.join(G, "build-logic", "image"))
-import props as x50_props  # noqa: E402  the one model prop rule of every model's file (the one prop writer)
+import image_plan  # noqa: E402
+import model_props  # noqa: E402  the one rule of every model's file
 
-home = os.path.expanduser("~")
-# The line of the g0130: one recipe (its steps.tsv), each model its own table, prop files (var.PROPF, var.LPROPF; the
-# OTA props only with the flag ota) and stock dump (var.DUMP), and the G0148 dump every one reads. The stock lines each
+# The line of the g0130: one recipe, each model its own table, prop files and stock dump, and the G0148 dump every one reads. The stock lines each
 # model's file must keep: the vendor hwcomposer format, the eye protection's human detection server, the AI scene and
 # the memory watermark of the model's RAM (init.fusion.rc: 2G on the 2 GB G0130 / G0148 / G0118, 1P5G on the 1.5 GB
 # G0147). A new model of the line without its row here fails.
@@ -72,36 +69,21 @@ def line_models():
     return layered.members(G, fam)
 
 
-def line_var(bc, name):
-    """var.NAME of a model's effective build descriptor, its {home} and {VAR} references resolved"""
-    v = bc.get("var." + name, "")
-    for _ in range(5):
-        v = re.sub(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", lambda m: home if m.group(1) == "home" else bc.get("var." + m.group(1), m.group(0)), v)
-    return v
+def own_props(c):
+    """The prop files that the image of a model takes beside the stock lines of the model."""
+    return [f for f in image_plan.plan(c).sources() if re.search(r"prop[a-z0-9_]*\.txt$", f) and "_model_prop_" not in f]
 
 
 def line_images():
-    out = []
-    for c in line_models():
-        bc = conf(os.path.join(G, "devices", c, "build.conf"))
-        own = [bc.get("var.PROPF"), bc.get("var.LPROPF")]
-        own_files = [] if "ota" in bc.get("flags_off", "").split() else ["devices/g0130/image/hb_ota_props.txt"]
-        dump = os.environ.get("HB_V130") if c == "g0130" else None
-        out.append({"dev": c, "x": "hb" if c == "g0130" else c, "table": "lumen", "lines": "rule", "own": own,
-                    "own_files": own_files, "steps": bc.get("steps"),
-                    "dumps": {"DUMP": dump or line_var(bc, "DUMP"),
-                              "V148": os.environ.get("HB_V148", line_var(bc, "V148"))},
-                    "skip": LINE_SKIP.get(c, set()), "must": LINE_MUST.get(c)})
-    return out
+    return [{"dev": c, "x": "hb" if c == "g0130" else c, "table": "lumen", "lines": "rule", "own": own_props(c),
+             "dumps": {"DUMP": os.environ.get("HB_V130" if c == "g0130" else "HB_V147", ""), "V148": os.environ.get("HB_V148", "")},
+             "skip": LINE_SKIP.get(c, set()), "must": LINE_MUST.get(c)} for c in line_models()]
 
 
+# the stock dumps, for whoever has them: HB_V130, HB_V147, HB_V148, Z9X_V61519, Z9X_V61558, Z9X_V61562 are folders with vendor/ in them
 IMAGES = line_images() + [
-    {"dev": "g0082", "x": "z9x", "table": "lumen", "lines": "read", "own": [],
-     "own_files": ["devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt", "devices/g0082/image/lumen_uires/product_prop.txt",
-                   "release/ota/image/ota_props.txt"],
-     "dumps": {"Z19": os.environ.get("Z9X_V61519", home + "/devices/g0082_mt9952/official/v61519/fs"),
-               "Z58": os.environ.get("Z9X_V61558", home + "/devices/g0082_mt9952/official/v61558/fs"),
-               "Z62": os.environ.get("Z9X_V61562", home + "/devices/g0082_mt9952/v61562/fs")},
+    {"dev": "g0082", "x": "z9x", "table": "lumen", "lines": "read", "own": own_props("g0082"),
+     "dumps": {"Z19": os.environ.get("Z9X_V61519", ""), "Z58": os.environ.get("Z9X_V61558", ""), "Z62": os.environ.get("Z9X_V61562", "")},
      "skip": set(),
      "must": ["ro.xgimi.product.name=Product_dapeng", "vendor.mstar.hwc.framebuffer.format=1"],
      "never": ["ro.xgimi.mem.policy", "persist.vendor.xgimi.hd_server"]},
@@ -110,7 +92,7 @@ Z9X = IMAGES[-1]
 for im in IMAGES:
     ok("%s: the stock lines its file must keep are listed (LINE_MUST)" % im["dev"], im["must"] is not None)
     im["must"] = im["must"] or []
-first_start = {x50_props.keyof(l) for l in read(os.path.join(G, "devices", "_image", "first_start_prop.txt")).split("\n")} - {None}
+first_start = {model_props.keyof(l) for l in read(os.path.join(G, "devices", "_image", "first_start_prop.txt")).split("\n")} - {None}
 rows_of = {}
 
 for im in IMAGES:
@@ -133,18 +115,16 @@ for im in IMAGES:
        len(rows) >= max(npairs, 1) and all(len(w) == 6 and w[5] == im["lines"] for w in rows))
     own = set(first_start)
     for f in im["own"]:
-        own |= {x50_props.keyof(l) for l in read(os.path.join(IMG, f)).split("\n")} - {None}
-    for f in im.get("own_files", []):
-        own |= {x50_props.keyof(l) for l in read(os.path.join(G, f)).split("\n")} - {None}
+        own |= {model_props.keyof(l) for l in read(os.path.join(G, f)).split("\n")} - {None}
     files = sorted({w[2] for w in rows})
     im["files"] = files
     for f in files:
         text = read(os.path.join(IMG, f)).split("\n")
         lines = [l for l in text if l and not l.startswith("#")]
         ok(f + ": present", bool(lines))
-        ok(f + ": every line kept by the shared model rule", all(x50_props.model_rule(l) for l in lines))
-        keys = [x50_props.keyof(l) for l in lines]
-        ok(f + ": no identity key", not set(keys) & x50_props.IDENTITY)
+        ok(f + ": every line kept by the shared model rule", all(model_props.model_rule(l) for l in lines))
+        keys = [model_props.keyof(l) for l in lines]
+        ok(f + ": no identity key", not set(keys) & model_props.IDENTITY)
         ok(f + ": no key the image sets itself: %s" % sorted(set(keys) & own), not set(keys) & own)
         ok(f + ": every key once", len(keys) == len(set(keys)))
         for m in im["must"]:
@@ -159,7 +139,7 @@ for im in IMAGES:
                         j -= 1
                     ok(f + ": " + l + " names its reader", j >= 0 and text[j].startswith("# read by "))
         for l in lines:
-            ok(f + ": " + x50_props.keyof(l) + " is set in every block that names the file",
+            ok(f + ": " + model_props.keyof(l) + " is set in every block that names the file",
                all(("    setprop %s %s" % tuple(l.split("=", 1))) in rc.split("on early-init")[i + 1]
                    for i, w in enumerate(rows) if w[2] == f))
     # ---- every supported model and firmware has its block, keyed on both
@@ -175,30 +155,13 @@ for im in IMAGES:
         ok("%s rc: %s %s keyed on the model and the firmware at early-init" % (x, w[0], w[1]),
            "early-init && property:ro.boot.xgimi.modelname=%s && property:ro.vendor.build.version.incremental=%s" % (w[0], w[1]) in heads)
     ok(x + " rc: init builtins only", all(l.startswith(("#", "on ", "    setprop ")) or not l for l in rc.split("\n")))
-    # ---- the recipe stages and proves it
-    bc = conf(os.path.join(D, "build.conf"))
-    steps = read(os.path.join(G, im["steps"]) if im.get("steps") else os.path.join(IMG, "steps.tsv"))
-    staged = (bc.get("overlays", "") + " " + bc.get("tools", "") + " " + bc.get("props", "")).split()
-    common = re.search(r"^COMMON_FILES = \(([^)]*)\)", read(os.path.join(G, "tools", "build", "build.py")), re.M | re.S)
-    staged += re.findall(r'"([^"]+)"', common.group(1)) if common else []   # what build.py stages for every device
-    for f in files + [RC, TSV, "model_props.py", "props.py"]:
-        ok("%s build.conf stages %s" % (x, f), any(os.path.basename(s) == f for s in staged))
-        if f in files and im.get("steps"):
-            continue    # a line recipe serves models with other files: the check step below reads each one, none missing
-        ok("%s steps.tsv needs %s" % (x, f), re.search(r"^\S+\tneed\t.*\b" + re.escape(f) + r"\b", steps, re.M) is not None)
-    ok(x + " build.conf: the shared loader, no copy of it", "tools/devices/model_props.py" in staged
-       and not any(s.endswith(("hb_model_props.py", "z9x_model_props.py")) for s in staged))
-    dump_args = "\t".join("%s={%s}" % (k, k) for k in im["dumps"])
-    check_line = "\trun\tmodel_props.py\tcheck\t{in}\t%s\t%s\n" % (TSV, dump_args)
-    ok(x + " steps.tsv: the build host proves the files against the dumps", check_line in steps)
-    for k in im["dumps"]:
-        ok("%s build.conf: the dump %s" % (x, k), ("var.%s=" % k) in layered.read_text(os.path.join(D, "build.conf")))
-    im["check_line"] = check_line
+    # ---- the image gets the rc, and the build asks it about the table and its files
+    plan = image_plan.plan(im["dev"])
+    at = "devices/%s/image/" % im["dev"]
+    ok(x + ": the image has the rc", plan.files().get("etc/init/lumen_model_props.rc") == at + RC)
+    asked = [set(r["source"].split(",")) for r in plan.has("check", "model-props")]
+    ok(x + ": the build asks for the table and its files %s" % asked, asked == [{at + f for f in files + [RC, TSV]}])
 
-# ---- HB: installed by compose, the image check (verify.tsv) knows the file, the AI scene the app writes is the scene the files name
-steps = read(os.path.join(G, IMAGES[0]["steps"]))
-ok("hb steps.tsv: the rc is installed", "lumen\tinstall\t0644\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\n" in steps)
-ok("hb steps.tsv: proven before installed", steps.find("model_props.py\tcheck") < steps.find("install\t0644\tlumen_model_props.rc"))
 ok("hb verify.tsv: the rc is an expected file", "in\tadd\tsystem/etc/init/lumen_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\tlumen_model_props.rc\n"
    in read(os.path.join(G, "devices/g0130/image/verify.tsv")))
 hp = read(os.path.join(G, "vendors", "xgimi", "hal", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
@@ -207,12 +170,7 @@ ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.
 drv = read(os.path.join(G, "vendors", "xgimi", "modules", "lumen-aipq", "src", "org", "lumen", "aipq", "AiPqDriver.java"))
 ok("lumen-aipq: the AI default scene is ro.xgimi.default.aipq of the model file", 'PROP_RO = "ro.xgimi.default.aipq"' in drv)
 
-# ---- Z9X: placed into the image tree after the check (the self-build from the arm64 base); the trapezoid lines
-# stay once, in lumen_trapezoid.rc
-steps = read(os.path.join(G, "devices/g0082/image/steps.tsv"))
-add = "!image\tplace\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\t0644\t0\t0\t{LABEL}\n"
-ok("z9x steps.tsv: the rc is placed in the image", add in steps)
-ok("z9x steps.tsv: proven before placed", 0 <= steps.find("model_props.py\tcheck") < steps.find(add))
+# ---- Z9X: the trapezoid lines stay once, in lumen_trapezoid.rc
 trap = [l.split()[1:] for l in read(os.path.join(G, "devices/g0082/image/v1/lumen_trapezoid.rc")).split("\n") if l.strip().startswith("setprop ")]
 # the '##trapezoid' block of the stock G0082 build.prop: the dumps check below proves it against every pinned stock
 # file where the dumps are, this copy holds the values on a host without them
@@ -223,9 +181,9 @@ STOCK_TRAP = [["vendor.xgimi.hwc.aa", "true"], ["vendor.mstar.trapezoid.secure.e
 ok("lumen_trapezoid.rc: the seven stock trapezoid lines, values and order", trap == STOCK_TRAP)
 zlines = [l for f in Z9X["files"] for l in read(os.path.join(G, "devices/g0082/image", f)).split("\n")
           if l and not l.startswith("#")]
-ok("z9x: no trapezoid line set twice", not {k for k, _ in trap} & {x50_props.keyof(l) for l in zlines})
+ok("z9x: no trapezoid line set twice", not {k for k, _ in trap} & {model_props.keyof(l) for l in zlines})
 ok("z9x: the AI scene stays the app's (no ro.xgimi.default.aipq, its stock reader XRMService is not in the image)",
-   "ro.xgimi.default.aipq" not in {x50_props.keyof(l) for l in zlines})
+   "ro.xgimi.default.aipq" not in {model_props.keyof(l) for l in zlines})
 
 
 # ---- negative cases: the generator refuses a broken table or file
@@ -285,7 +243,6 @@ def synth(name, stock, table_lines, prop, rc_from_table=True, extra=None):
         open(os.path.join(d, "t_model_props.tsv"), "w").write(
             "".join("G0001\tv1.0.%d\tt_model_prop_a.txt\t%s\tD1\t%s\n" % (i, sha if p else "0" * 64, m) for i, (m, p) in enumerate(table_lines)))
         open(os.path.join(d, "t_model_prop_a.txt"), "w").write(prop)
-        shutil.copy2(os.path.join(G, "build-logic", "image", "props.py"), d)
         r = gen(d, "t_model_props.tsv")
         open(os.path.join(d, "t_model_props.rc"), "w").write(r.stdout if rc_from_table else r.stdout + "# edited\n")
         if extra:
@@ -322,7 +279,7 @@ ok("check: a prop file of the table missing", synth("gone", STOCK, [("read", Tru
 # ---- with the stock dumps: the build host check, and the Z9X trapezoid block against every pinned stock file
 for im in IMAGES:
     stock = {k: v for k, v in im["dumps"].items()
-             if any(os.path.isdir(os.path.join(v, p, "etc", "xgimimodelname")) for p in ("vendor", "vendor_a"))}
+             if v and any(os.path.isdir(os.path.join(v, p, "etc", "xgimimodelname")) for p in ("vendor", "vendor_a"))}
     if len(stock) == len(im["dumps"]):
         r = subprocess.run([sys.executable, TOOL, "check", os.path.join(G, "devices", im["dev"], "image"),
                             im["table"] + "_model_props.tsv"] + ["%s=%s" % kv for kv in stock.items()], capture_output=True, text=True)
@@ -339,7 +296,7 @@ for im in IMAGES:
                 ok("z9x dumps: lumen_trapezoid.rc = the '##trapezoid' block of %s %s" % (w[0], w[1]),
                    [l.split("=", 1) for l in block] == trap)
     else:
-        print("note: no %s stock dumps here, the build host check runs in the recipe" % im["x"])
+        print("note: no %s stock dumps here" % im["x"])
 
 if bad:
     print("model_props_test: %d of %d FAILED" % (bad, n)); sys.exit(1)

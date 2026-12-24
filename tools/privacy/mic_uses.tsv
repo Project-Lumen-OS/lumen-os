@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # mic_uses.tsv: every call in the Lumen apps' code that opens a microphone or reads audio, with when it listens and
-# the maintainer's word (2026-12-16: the microphone only for voice, only when you press the voice button).
+# the rule (2026-12-16: the microphone only for voice, only when you press the voice button).
 # `kt sensor-perms check` (./gradlew guards) is red on a call without a row and on a row whose call is gone; the
 # kinds: speech (a speech recogniser's startListening), record (AudioRecord, MediaRecorder), visualizer, hotword.
 # Columns (TAB): path, kind, when it listens, owner state

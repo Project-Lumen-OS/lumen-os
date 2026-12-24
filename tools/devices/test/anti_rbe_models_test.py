@@ -13,7 +13,7 @@ import tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 RULE = os.path.join(G, "tools", "devices", "test", "anti_rbe_models.py")
-COPY = ["devices", "vendors", "tools/devices/layered.py", "tools/devices/menu_layers.py"]
+COPY = ["devices", "vendors", "tools/devices/layered.py", "tools/apps"]
 ST = "devices/_menu/stock_anti_rbe.tsv"
 FW = "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java"
 MUTANTS = [

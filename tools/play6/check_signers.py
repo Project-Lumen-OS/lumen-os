@@ -6,17 +6,17 @@ Play 6 image and no APK in it is ever signed with a certificate a Z9X image trus
   check_signers.py [--cert PEM] [--apex-certs DIR] [--gms] [--jobs N] PATH...
       PATH: an APK or APEX (.apex, .capex), or a directory (every *.apk, *.apex and *.capex below it)
 
-Run by build_test.sh on every staged file (LumenProjector, LumenFrameworkOverlay, and the re-signed pinned
+Asks every staged file (LumenProjector, LumenFrameworkOverlay, and the re-signed pinned
 APKs, base platform set and APEXes of sign_play6.py), and by sign_play6.py on its own output. Per APK: every
 certificate apksigner verify --print-certs reports (each signer, v1 to v3.1), plus the certificate lineage
 of a v3 signature (apksigner lineage --print-certs): an older certificate in the lineage is trusted like the
 signer itself. Red:
 1. the APK does not verify, names no signer, or aapt2 cannot read its package name (rule 4 needs it);
 2. a certificate is a Lumen release certificate (a Z9X release image trusts it): every digest listed in
-   tools/sign/release_certs/FINGERPRINTS.txt and apex/FINGERPRINTS.txt, and the digest of every *.x509.pem
-   below tools/sign/release_certs;
+   keys/public/FINGERPRINTS.txt and apex/FINGERPRINTS.txt, and the digest of every *.x509.pem
+   below keys/public;
 3. a certificate is the public AOSP test platform certificate (a Z9X lab image trusts it):
-   apps/sdk/platform.x509.pem = tools/sign/testcerts/platform.x509.pem. A staged APK is an org.lumen.* APK or
+   apps/sdk/testkeys/platform.x509.pem = tools/sign/testcerts/platform.x509.pem. A staged APK is an org.lumen.* APK or
    one of the platform set (the base APKs signed with that very certificate), so none may still carry it;
 4. an org.lumen.* package is not signed by exactly one signer, the Play 6 platform certificate (--cert,
    default tools/play6/certs/platform.x509.pem), or carries a lineage;
@@ -25,7 +25,7 @@ signer itself. Red:
    <module>.x509.pem) with no lineage and no certificate of 2 or 3; its apex_pubkey, payload signature and
    hashtree are the Play 6 payload key of the module (tools/sign/apexlib.verify_signed_apex, public keys
    only); and every APK inside its payload passes 1 to 4.
-6. foreign signers, the Google test edition (build_test.sh --gms): the
+6. foreign signers, the Google test edition: the
    certificates of devices/g0058/gms/signers.tsv (Google and MindTheGapps; those APKs are installed as shipped
    and never re-signed). Without --gms (every no-Google set) an APK carrying any of them is red. With --gms an
    APK of a package listed there must have exactly its listed signer, and every other certificate apksigner
@@ -53,9 +53,9 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 SIGN = os.path.join(G, "tools", "sign")
-RELEASE_CERTS = os.path.join(SIGN, "release_certs")
+RELEASE_CERTS = os.path.join(G, "keys", "public")
 TESTCERTS = os.path.join(SIGN, "testcerts")
-SDK_PLATFORM = os.path.join(G, "apps", "sdk", "platform.x509.pem")
+SDK_PLATFORM = os.path.join(G, "apps", "sdk", "testkeys", "platform.x509.pem")
 PLAY6_CERT = os.path.join(HERE, "certs", "platform.x509.pem")
 PLAY6_APEX_CERTS = os.path.join(HERE, "certs", "apex")
 GMS_SIGNERS = os.path.join(G, "devices", "g0058", "gms", "signers.tsv")

@@ -23,7 +23,8 @@ import tempfile
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 import gen_iris_light  # noqa: E402
 
 ROW = "picture.iris_light"
@@ -56,9 +57,9 @@ offered = {code for code, _ in gen_iris_light.offered(G)}
 mt9681 = 0
 for p in sorted(glob.glob(os.path.join(G, "devices", "*", "menu.json"))):
     name = os.path.basename(os.path.dirname(p))
-    prof = menu_layers.effective(p)
+    prof = lumen_apps.menu(p)
     feats = prof.get("features", {})
-    if not any(x.replace(os.sep, "/").endswith("/platforms/mt9681/mt9681.menu.json") for x in menu_layers.files(p)):
+    if not any(x.replace(os.sep, "/").endswith("/platforms/mt9681/mt9681.menu.json") for x in lumen_apps.layers(p)):
         ok("%s (not MT9681): no %s" % (name, ROW), ROW not in feats)
         continue
     mt9681 += 1
@@ -76,7 +77,7 @@ for p in sorted(glob.glob(os.path.join(G, "devices", "*", "menu.json"))):
         ok("%s: %s right under the iris" % (code, ROW), "picture.iris" in rows and ROW in rows
            and rows.index(ROW) == rows.index("picture.iris") + 1)
     elif link == "yes":
-        offs = [d.get("off", {}) for _, d in menu_layers.chain(p)[1:]]
+        offs = [d.get("off", {}) for _, d in lumen_apps.chain(p)[1:]]
         ok("%s: the link without unit tables says why in an off of its menu (its own menu.json or its line's layer)"
            % code, any(ROW in o and "laser tables" in o[ROW] for o in offs))
 ok("the MT9681 profiles were found (%d)" % mt9681, mt9681 >= 14)

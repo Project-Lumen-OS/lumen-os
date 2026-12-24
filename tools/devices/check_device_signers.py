@@ -13,8 +13,8 @@ trusts. Generic form of tools/play6/check_signers.py (imported read only for its
 
 Certificates trusted by the other projectors (red on any APK, inside an APEX too, or as an APEX container or
 payload key):
-  1. Lumen release certificates of the Z9X (check_signers.release_digests: tools/sign/release_certs);
-  2. the public AOSP test platform certificate (a Z9X lab image trusts it; apps/sdk/platform.x509.pem);
+  1. Lumen release certificates of the Z9X (check_signers.release_digests: keys/public);
+  2. the public AOSP test platform certificate (a Z9X lab image trusts it; apps/sdk/testkeys/platform.x509.pem);
   3. every certificate and APEX payload key of the Play 6 (tools/play6/certs, recursively);
   4. every certificate of the other devices of the registry (devices/<other>/certs/*.x509.pem).
 Rules on the device's own APKs:
@@ -42,7 +42,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 # rule 5 (S1): the Lumen package prefixes, signed by the device's platform certificate only. One literal tuple: the
-# public image scanner reads it from here (build-logic/image/check_public.py apk-allow, S1)
+# public image scanner reads it from here (S1)
 LUMEN_PREFIXES = ("org.lumen.", "org.z9x.")
 sys.path.insert(0, os.path.join(G, "tools", "sign"))
 sys.path.insert(0, os.path.join(G, "tools", "play6"))

@@ -16,7 +16,7 @@
 #              sha256 by deleting lines (sed 'N,Md' commands only), then checks <sha256> as usual. One from= per
 #              stock firmware whose original differs: V6.16.24 (d4783b3e...) and V6.17.12 (93a25325..., the
 #              V6.16.24 file plus 3 lines of XGIMI's Dusun voice remote include after line 439, deleted too);
-#              both give the same file.
+#              both give the same file (HB_REVISIONS_ANALYSIS.md section 2.2).
 # The installer pulls <stock source path> first, then /system/<path>.
 set=hb-v61624-a
 b029d806d78f9d560723afe75dc3ff4600d38765f734cf03334d74030961854f lib/hb_vndk33/libstagefright_foundation.so /apex/com.android.vndk.v33/lib/libstagefright_foundation.so bind=/apex/com.android.vndk.v33/lib/libstagefright_foundation.so

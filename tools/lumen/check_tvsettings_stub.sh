@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # check_tvsettings_stub.sh TVSETTINGS_APK
 # The switch fix in apps/overlays/tvsettings points at TvSettings resources by number only
-# (stub/ids.txt, linked as a stub library by apps/build_apk.sh). Those numbers must be the real ids
+# (stub/ids.txt, linked as a stub library by ./gradlew app). Those numbers must be the real ids
 # in TvSettingsTwoPanel.apk, so run this whenever the base system changes:
 #   sh tools/lumen/check_tvsettings_stub.sh <tree>/system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk
 # Checked 2026-10-10 against the Lumen OS 1.0.1 base (TvSettingsTwoPanel versionCode 1, Lineage 21).

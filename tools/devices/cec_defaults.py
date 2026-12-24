@@ -275,16 +275,16 @@ def render(vals, sources):
     return "\n".join(out) + "\n"
 
 
-def framework_rro(root, codename, app):
-    """True when the device's app is a static overlay on framework-res ("android", assemble_app.framework_overlay)."""
-    import assemble_app
-    return assemble_app.framework_overlay(root, codename, app)
+def every_recipe(root):
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "apps"))
+    import lumen_apps
+    return lumen_apps.every_recipe(root)
 
 
-def device_apps(root, codename):
+def device_apps(root, codename, d):
     p = os.path.join(root, "devices", codename, "build.conf")
-    if not devices.layered.exists(p) or devices.layered.flag_off(p, "xgimi"):
-        return None   # the stock XGIMI CEC defaults reach the models with the XGIMI layer (their framework RRO)
+    if not devices.layered.exists(p) or d["vendor"] != "xgimi":
+        return None   # the stock CEC defaults of XGIMI are for the projectors of XGIMI (their framework RRO)
     vals, errs = devices.parse(p, ("apps",), others=True)
     if errs:
         raise devices.RegistryError(errs[0])
@@ -294,22 +294,23 @@ def device_apps(root, codename):
 def rros(root, errs):
     """{data folder of the framework RRO: [names]} of every supported device with a build.conf, by the names of the
     table (devices.layered.old_name: the shipped table and the RRO texts keep goat_elegant for devices/g0130). The data
-    folder is the top layer of the device's recipe of the one RRO (assemble_app.framework_rro_data)."""
-    import assemble_app
+    folder is the top layer of the device's recipe of the one RRO."""
+    every = every_recipe(root)
+    import lumen_apps
     out = {}
-    for c in sorted(devices.load(root), key=lambda c: devices.layered.old_name(root, c)):
-        apps = device_apps(root, c)
+    for c, d in sorted(devices.load(root).items(), key=lambda x: devices.layered.old_name(root, x[0])):
+        apps = device_apps(root, c, d)
         if apps is None:
             continue
-        fw = [a for a in apps if framework_rro(root, c, a)]
+        fw = [a for a in apps if lumen_apps.is_framework_overlay(root, every, c, a)]
         if len(fw) != 1:
             errs.append("devices/%s/build.conf: %d framework RROs (%s): the CEC defaults need exactly one"
                         % (c, len(fw), " ".join(fw) or "none"))
             continue
-        data = assemble_app.framework_rro_data(root, c, fw[0])
+        data = lumen_apps.framework_data(every, c, fw[0])
         if not data:
             errs.append("devices/%s: %s is not built from %s (a recipe with its data folder as the top layer)"
-                        % (c, fw[0], assemble_app.FRAMEWORK_RRO))
+                        % (c, fw[0], lumen_apps.FRAMEWORK))
             continue
         out.setdefault(data, []).append(devices.layered.old_name(root, c))
     return out
@@ -317,9 +318,10 @@ def rros(root, errs):
 
 def recipes_with_cec(root):
     """[(recipe path, text)] of every device app recipe that builds the lumen-cec module in."""
-    import assemble_app  # every recipe a model builds, its own or its family's (devices/README.md)
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "apps"))
+    import lumen_apps
     out = []
-    for c, _, f in assemble_app.all_recipes(root):
+    for c, _, f in lumen_apps.all_recipes(root):
         t = open(f, encoding="utf-8").read()
         rel = os.path.relpath(f, root)
         if re.search(r"^module\s+lumen-cec\s*$", t, re.M):
@@ -335,7 +337,7 @@ def check(root, write=False):
     # the table (an asset of every projector app) names a device as the apps shipped it: the old registry name
     known = {devices.layered.old_name(root, c): d for c, d in devices.load(root).items()
              if devices.layered.exists(os.path.join(root, "devices", c, "build.conf"))
-             and not devices.layered.flag_off(os.path.join(root, "devices", c, "build.conf"), "xgimi")}
+             and d["vendor"] == "xgimi"}
     for dev, _s in table.resets:
         if dev not in known:
             errs.append("%s: reset on %s: no such supported device" % (TABLE, dev))

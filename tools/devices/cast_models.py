@@ -10,8 +10,8 @@ tree and writes the model table the casting screen reads.
 The rule, for every device with an image recipe (devices/<c>/build.conf):
   - the recipe's apps= ship the Miracast sink (LumenMiracast, the stock screen mirroring's place: a priv-app, so it
     cannot come from the Store) and its Wi-Fi Direct TV device type (LumenWifiP2pOverlay);
-  - the recipe's overlays= carry the sink's privileged and default permission files;
-  - neither apps= nor prebuilt= ships a Store app (2026-12-16: the image is bare like stock, the user installs
+  - the image has the sink's privileged and default permission files;
+  - apps= has no Store app (2026-12-16: the image is bare like stock, the user installs
     Lumen AirPlay with the casting screen, Lumen Play with its DLNA renderer and the network API app from the Store);
 and for every device with casting data (the table is keyed on the vendor's model code prop, the tile is in its menu):
   - devices/<c>/cast.conf says airplay=1 and miracast=1 and mirror_4k=0|1 (no other key);
@@ -24,7 +24,8 @@ import json
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 
 KEYS = ("airplay", "miracast", "mirror_4k")
@@ -84,6 +85,8 @@ def devices(root):
 
 
 def problems(root):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import image_plan
     bad, table_models = [], set(devices(root))
     for c in image_models(root):
         d = os.path.join(root, "devices", c)
@@ -95,12 +98,12 @@ def problems(root):
         # the bare image: AirPlay, Lumen Play (DLNA, Send) and the network API app come from the Store; the casting
         # screen shows the receivers a unit has
         for a in STORE_APPS:
-            if a in apps or a in bc.get("prebuilt", "").split():
+            if a in apps:
                 bad.append("%s: build.conf ships %s, an app the Store installs (the image is bare)" % (c, a))
-        ov = bc.get("overlays", "").split()
+        ov = image_plan.plan(c, root).sources()
         for o in OVERLAYS:
             if o not in ov:
-                bad.append("%s: build.conf overlays= lacks %s" % (c, o))
+                bad.append("%s: the image lacks %s" % (c, o))
         if c not in table_models:
             continue
         cp = cast_conf(root, c)
@@ -114,7 +117,7 @@ def problems(root):
         if cc.get("mirror_4k") not in ("0", "1"):
             bad.append("%s: cast.conf mirror_4k must be 0 or 1" % c)
         mp = os.path.join(d, "menu.json")
-        feats = menu_layers.effective(mp).get("features", {}) if os.path.isfile(mp) else {}
+        feats = lumen_apps.menu(mp).get("features", {}) if os.path.isfile(mp) else {}
         for f in FEATURES:
             if f not in feats:
                 bad.append("%s: menu.json features lack %s" % (c, f))

@@ -14,7 +14,8 @@ import sys
 
 GSI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(GSI, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 TSV = os.path.join("devices", "_control", "vcontrol.tsv")
 OUT = os.path.join("apps", "core", "lumen-control", "src", "org", "lumen", "control", "vcontrol", "VcontrolModels.java")
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
@@ -58,7 +59,7 @@ def autofocus(root, codename):
     path = os.path.join(root, "devices", codename, "menu.json")
     if not os.path.isfile(path):
         return False
-    return "focus.af_now" in (menu_layers.effective(path).get("features") or {})
+    return "focus.af_now" in (lumen_apps.menu(path).get("features") or {})
 
 
 def table(root=GSI):
@@ -76,7 +77,8 @@ def table(root=GSI):
         raise SystemExit("gen_vcontrol: %s names models the registry does not have: %s" % (TSV, " ".join(extra)))
     missing = sorted(set(reg) - {r[0] for r in have})
     if missing:
-        raise SystemExit("gen_vcontrol: registry models without a row in %s: %s" % (TSV, " ".join(missing)))
+        # nobody has read the stock of these models: the phone remote does not answer on them
+        print("gen_vcontrol: left out, no row in %s: %s" % (TSV, " ".join(missing)), file=sys.stderr)
     return [(m, reg[m][0], code, name, reg[m][1]) for m, code, name, _ in sorted(have)]
 
 
@@ -86,20 +88,18 @@ def wiring(root=GSI):
     carries no such recipe (hide, never fake)."""
     served = {m for m, code, _, _ in rows(root) if code is not None}
     errs = []
+    every = lumen_apps.every_recipe(root)
     for codename, d in sorted(devices.load(root).items()):
         want = any(m in served for m in d["models"])
         recipes = []
-        sys.path.insert(0, os.path.join(root, "tools", "devices"))
-        import assemble_app  # every recipe the model builds, its own or its family's (devices/README.md)
-        for path in sorted(set(assemble_app.recipes(root, codename).values())):
-            name = os.path.basename(path)
-            words = [ln.split() for ln in assemble_app.recipe_text(root, codename, path).splitlines()]
-            if ["module", "lumen-control"] in words:
+        for app, words in sorted((a, w) for (m, a), w in every.items() if m == codename):
+            name = "%s.layers" % app
+            if any(w[0] == "module" and os.path.basename(w[1]) == "lumen-control" for w in words):
                 # the app layer: the last top or base layer with a manifest (a family recipe's top may hold only
                 # generated code classes over the app as base, vendors/xgimi/lines/rs20/app/LumenProjector.layers)
                 layers = [w[1] for w in words if len(w) >= 2 and w[0] in ("top", "base")]
                 apps = [x for x in layers if os.path.isfile(os.path.join(root, x, "AndroidManifest.xml"))]
-                recipes.append((name, apps[-1:], path))
+                recipes.append((name, apps[-1:], app))
         if not want:
             if recipes:
                 errs.append("%s: no stock phone remote on %s but %s takes lumen-control"
@@ -118,8 +118,8 @@ def wiring(root=GSI):
             if '<uses-permission android:name="android.permission.%s" />' % perm not in manifest:
                 errs.append("%s: %s/AndroidManifest.xml does not ask %s" % (codename, tops[0], perm))
         # the Java files of the assembled app (every layer, only the core features and LIST files the recipe takes)
-        files = assemble_app.assemble(root, recipe, codename=codename)[0]
-        starts = sum(open(src, encoding="utf-8").read().count("org.lumen.control.android.PhoneRemote.start(")
+        files = lumen_apps.files(root, codename, recipe)
+        starts = sum(open(os.path.join(root, src), encoding="utf-8").read().count("org.lumen.control.android.PhoneRemote.start(")
                      for rel, src in files.items() if rel.endswith(".java"))
         if starts != 1:
             errs.append("%s: %s starts PhoneRemote %d times, want 1" % (codename, tops[0], starts))

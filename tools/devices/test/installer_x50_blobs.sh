@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's blobs step (installer/lumen-install.sh abf_blobs, FLOW=ab-fastbootd) for a profile
 # whose allow-list has need=eye lines and whose lumen_blobs partition is not 4 MiB: the X50 Ultra one
-# (installer/lib/x50/blobs_allow.txt, devices/g0111). On the Mac or Linux, no projector, no network:
+# (installer/lib/x50/blobs_allow.txt, devices/g0111). On macOS or Linux, no projector, no network:
 #   bash tools/devices/test/installer_x50_blobs.sh
 # installer/lib/devices.conf has the X50 profile 'x50' (its identity is devices/g0111/device.conf's: model, hardware,
 # the fastbootd product of its family, firmware; BLOBS_SIZE 16 MiB); each case runs a copy of the installer with the

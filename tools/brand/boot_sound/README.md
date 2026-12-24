@@ -11,17 +11,16 @@ quick rising A major arpeggio that passes from left to right and settles on an o
   script synthesises every sound itself (additive and FM tones, shaped noise, a reverb from a synthetic impulse
   response): no samples and no third-party audio.
 
-The public source export leaves the WAV out (`docs/repo/publish_audit.py`: REGENERATE): build it with the
-script, the bytes are checked against `metrics.json` values above.
+The WAV is kept in the repository as the picked result, and every build takes that file. The script is there to make
+another one.
 
-Licence: own work of the Lumen OS project, under the repository licence (Apache-2.0) like the rest of the brand
+Licence: own work of the Lumen OS project, under the licence of the repository like the rest of the brand
 (`tools/brand`). XGIMI's own power-on music (`bootpoweron.wav` of the stock system) is never shipped.
 
-Where it plays (one file for every model):
-- Cold boot: `tools/brand/gen_bootanim.py` stores it as `part0/audio.wav` (Stored) in the shared
-  `platform/image/bootanimation.zip`, so the AOSP boot animation plays it with the logo while
-  `persist.sys.bootanim.play_sound` is not 0.
-- Wake from standby: the projector app plays the same bytes from its assets (`apps/core/lumen-audio` BootSound) on
+Where it plays:
+- Cold boot: not here. The boot animation has a chord of its own (`../boot_animation`), which the AOSP player plays with the
+  logo while `persist.sys.bootanim.play_sound` is not 0.
+- Wake from standby: the projector app plays this file from its assets (`apps/core/lumen-audio` BootSound) on
   the music stream at the user's volume, never while muted or at 0.
 - The gate: the app writes `persist.lumen.boot_sound.play` and `apps/core/lumen-audio/image/lumen_boot_sound.rc`
   (every image) copies it to `persist.sys.bootanim.play_sound` (a prop the Z9X and Play 6 apps may not set).

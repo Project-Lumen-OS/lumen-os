@@ -9,9 +9,8 @@ process: neither lmkd nor the kernel OOM killer. A Lumen helper that grows there
 processes instead (a user report, X50 Ultra Max beta21: the log keeper's awk held ~3 GB, the kernel killed Bluetooth and
 the projector app, the system stalled 19 min).
 
-Read: every .rc that a model stages (tools/build/build.py stage_files of every devices/<c>/build.conf) and the sources of the
-Z9X 1.0.9 base image that the Z9X, X50 family, TITAN and RS 20 images start from (tools/lumen_v1.sh installs the
-.rc files of its overlay/v1 copy (BASE_GLOBS), devices/g0082/image/lumen_uires/*.rc and release/ota/image/*.rc there). Rules:
+Read: every .rc that the image of a model gets (tools/devices/image_plan.py) and the ones that no image
+has today (BASE_GLOBS: the Z9X 1.0.9 and the images for tests). Rules:
   1. the option is spelled oom_score_adjust, once, with an integer in -1000..1000 (init/service_parser.cpp; init
      drops an unknown option such as oom_score_adj with a log line only, so a typo would silently leave -1000);
   2. a service that runs for the whole uptime is in LONG and its rc gives exactly that value (the stock nativeui
@@ -34,11 +33,13 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
-# the Z9X 1.0.9 base image (build/lumen_v1-1.0.9 tar): tools/lumen_v1.sh RCS, lumen_diag.rc, lumen_power*.rc, OTA_RC ...
-# (the .rc files of the old overlay/v1, by layer since the architecture cleanup 5a: tools/dev/proof/maps/arch-5a.tsv)
+# the image Z9X 1.0.9, which installed projectors may still run
 BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "vendors/*/image/nui_fifo.rc",
               "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc", "devices/g0082/image/lumen_uires/*.rc",
-              "release/ota/image/*.rc")
+              "release/ota/image/*.rc",
+              # of the images for tests, which the build does not make yet
+              "apps/core/lumen-netadb/image/*.rc", "devices/*/image/lumen_boottiming.rc", "devices/*/image/lumen_perf.rc",
+              "devices/*/image/lumen_recovery.rc", "devices/*/image/lumen_netadb*.rc", "vendors/*/image/diag/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"
 
@@ -70,7 +71,6 @@ SHORT = {
     "lumen_dsu_check": "Lumen OS Live install step on request",
     "lumen_dsu_install": "Lumen OS Live install step on request",
     "lumen_dsu_reboot": "Lumen OS Live install step on request",
-    "lumen_gmsprops_checkin": "one Google check-in, then it exits",
     "x50-logsize-main": "one logcat -G call",
     "x50-logsize-system": "one logcat -G call",
     "x50-logsize-crash": "one logcat -G call",
@@ -104,8 +104,6 @@ SHORT = {
 EXEC_START = {"update_verifier"}
 # exec / exec_background command lines (after "--"): one-shot by nature, each must end by itself
 EXEC = {
-    "/system/bin/lumen_gmsprops apply": "exec_background: applies the GMS check-in props once",
-    "/system/bin/lumen_gmsprops restart": "exec_background: restarts the GMS processes once",
     "/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh": "exec at a real power-off: init waits for it",
     "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
@@ -133,19 +131,15 @@ EXEC = {
 
 
 def rc_files(root):
-    """{model: [rc path, ...]} the repository files each model stages (tools/build/build.py stage_files, as
-    'build.py files' prints them first; prebuilt APKs and built outputs are no .rc), and the base image sources under
-    'z9x-1.0.9 base'."""
-    sys.path.insert(0, os.path.join(root, "tools", "build"))
-    import build
-    out = {}
-    for conf in sorted(build.recipe.layered.glob(os.path.join(root, "devices", "*", "build.conf"))):
-        c = os.path.basename(os.path.dirname(conf))
-        out[c] = sorted({f for f in build.stage_files(root, build.descriptor(root, c)) if f.endswith(".rc")})
+    """{model: [rc path, ...]} the init files of this tree that the image of each model gets, and the init files that no
+    image has today under 'no image of today'."""
+    sys.path.insert(0, os.path.join(root, "tools", "devices"))
+    import image_plan
+    out = {c: sorted({f for f in image_plan.plan(c, root).files().values() if f.endswith(".rc")}) for c in image_plan.models(root)}
     base = set()
     for g in BASE_GLOBS:
         base |= {os.path.relpath(p, root) for p in glob.glob(os.path.join(root, g))}
-    out["z9x-1.0.9 base"] = sorted(base)
+    out["no image of today"] = sorted(base)
     return out
 
 
@@ -231,7 +225,7 @@ def check(root, files):
     for model, fs in sorted(files.items()):
         longs = sorted({(name, LONG[name][0]) for f in fs if f in parsed for name, _, _ in parsed[f][0] if name in LONG})
         table[model] = longs
-        if model != "z9x-1.0.9 base" and KEEPER_RC not in fs:
+        if model != "no image of today" and KEEPER_RC not in fs:
             errs.append("%s: does not stage %s (the log keeper, at %d in every image)" % (model, KEEPER_RC,
                                                                                          LONG["lumen_logkeep"][0]))
     return errs, table
@@ -252,9 +246,9 @@ MUTANTS = [
     ("short helper restarted", "apps/core/lumen-signal/image/lumen_hdmirx.rc", "    oneshot\n", ""),
     ("new daemon, no decision", KEEPER_RC, "service lumen_logkeep ",
      "service lumen_newd /system/bin/sh /system/etc/lumen/newd.sh\n    user root\n\nservice lumen_logkeep "),
-    ("new exec_background", "devices/_image/gmsprops/lumen_gmsprops.rc",
-     "exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops restart",
-     "exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops watch"),
+    ("new exec_background", "platform/image/lumen_device_config.rc",
+     "exec_background u:r:su:s0 root root -- /system/bin/device_config put",
+     "exec_background u:r:su:s0 root root -- /system/bin/device_config watch"),
     ("a model without the keeper", "", "g0111", KEEPER_RC),
 ]
 
@@ -292,13 +286,13 @@ def mutants(files):
 def main(argv):
     files = rc_files(ROOT)
     errs, table = check(ROOT, files)
-    models = [m for m in files if m != "z9x-1.0.9 base"]
+    models = [m for m in files if m != "no image of today"]
     for m in sorted(table):
         print("%-16s %s" % (m, ", ".join("%s %d" % x for x in table[m]) or "-"))
     for e in errs:
         print("FAIL " + e)
     n_rc = len({f for fs in files.values() for f in fs})
-    print("service_oom: %d models + the Z9X base, %d rc files, %d LONG, %d SHORT, %d EXEC rows: %s"
+    print("service_oom: %d models + those without one, %d rc files, %d LONG, %d SHORT, %d EXEC rows: %s"
           % (len(models), n_rc, len(LONG), len(SHORT), len(EXEC), "RED" if errs else "green"))
     if errs:
         return 1

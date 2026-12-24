@@ -15,8 +15,8 @@ import os
 import sys
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 ROW = "picture.keep_contrast"
 HELD = ("picture.ai_contrast", "picture.dynamic_black", "picture.db_page", "picture.local_contrast",
@@ -76,11 +76,11 @@ with open(os.path.join(G, "devices", "_menu", "stock_pq_hold.tsv"), encoding="ut
 mt9681 = 0
 for p in sorted(glob.glob(os.path.join(G, "devices", "*", "menu.json"))):
     name = os.path.basename(os.path.dirname(p))
-    prof = menu_layers.effective(p)
+    prof = lumen_apps.menu(p)
     feats = prof.get("features", {})
     for gone in GONE:
         ok("%s: no %s (replaced by %s)" % (name, gone, ROW), gone not in feats and gone not in rows_of(prof.get("sections", {}), []))
-    if not any(x.replace(os.sep, "/").endswith("/platforms/mt9681/mt9681.menu.json") for x in menu_layers.files(p)):
+    if not any(x.replace(os.sep, "/").endswith("/platforms/mt9681/mt9681.menu.json") for x in lumen_apps.layers(p)):
         ok("%s (not MT9681): no %s" % (name, ROW), ROW not in feats)
         continue
     mt9681 += 1

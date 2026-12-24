@@ -66,7 +66,7 @@ def version(tag):
 
 
 def utc_day():
-    """The snapshot date in UTC (the VPS runs on EST, the Mac on MSK: local dates would split one snapshot)."""
+    """The snapshot date in UTC (a server and a desk have their own time zones: local dates would split one snapshot)."""
     return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
 

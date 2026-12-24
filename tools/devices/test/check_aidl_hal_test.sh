@@ -15,7 +15,7 @@
 # outside the transport), an integer code passed to a typed helper of the gmpf transport (AidlWire), a Call that no allowlist row names (DisplayManager
 # 9 getDlpLumensComponent_RGB_Level; 10 isVideoPlaying is an HB row since x50-parity-core), an allowlist row that is no Call, and a run without --allowed (fail-closed: usage, exit 2).
 # Dex level (rule 7): the clean copy is compiled in the scratch dir with a throwaway key
-# (apps/build_apk.sh) and must pass; a fake dexdump then adds one forbidden instruction to the real dump each time
+# (tools/apps/classes.sh) and must pass; a fake dexdump then adds one forbidden instruction to the real dump each time
 # (Method.invoke, a second IBinder.transact, a const-string "ServiceManager" outside the transport class) and
 # finally fails itself: each must fail.
 # The tree is only read.
@@ -60,23 +60,15 @@ assert s.count(old) == 1, (p, old)
 open(p, "w").write(s.replace(old, new))
 PYEOF
 }
-key() { # a throwaway key pair for the dex builds, made once
-  [ -f "$W/key/k.pk8" ] && return 0
-  mkdir -p "$W/key"
-  (umask 077
-   openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=check_aidl_hal_test throwaway" \
-     -keyout "$W/key/k.pem" -out "$W/key/k.x509.pem" 2>/dev/null &&
-   openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -in "$W/key/k.pem" -out "$W/key/k.pk8")
-}
 fake() { # name want pattern line: a dexdump that adds LINE after the first method header matching pattern
   cat > "$W/dexdump" <<DEXEOF
 #!/bin/sh
 "$REAL_DEXDUMP" "\$@" | awk -v pat='$3' -v add='$4' '{ print } !done && index(\$0, pat) { print add; done = 1 }'
 DEXEOF
   chmod +x "$W/dexdump"
-  DEXDUMP=$W/dexdump run --allowed "$W/allowed.tsv" --dex "$W/app.apk"; result "$1" "$2" $?
+  DEXDUMP=$W/dexdump run --allowed "$W/allowed.tsv" --dex "$DEX"; result "$1" "$2" $?
 }
-dex_suite() { # prefix build-dir method-of-a-client app-oncreate: the four rule 7 cases on $W/app.apk
+dex_suite() { # prefix build-dir method-of-a-client app-oncreate: the four rule 7 cases on $DEX
   fake "$1dex_reflect_invoke" 1 "] $3:(" \
     '00aaaa: 6e30 0000 0000 |0000: invoke-virtual {v0, v1, v2}, Ljava/lang/reflect/Method;.invoke:(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object; // method@0000'
   reported "$1dex_reflect_invoke" "rule 7: $3 invokes java.lang.reflect.Method.invoke"
@@ -87,20 +79,19 @@ dex_suite() { # prefix build-dir method-of-a-client app-oncreate: the four rule 
     '00aaaa: 1a00 0000 |0000: const-string v0, "android.os.ServiceManager" // string@0000'
   reported "$1dex_service_manager_string" "rule 7: $4: const-string 'android.os.ServiceManager'"
   sed -i.bak 's#^"[^"]*" "\$@"#exit 3; &#' "$W/dexdump"
-  DEXDUMP=$W/dexdump run --allowed "$W/allowed.tsv" --dex "$W/app.apk"; result "$1dex_tool_fails" 1 $?
+  DEXDUMP=$W/dexdump run --allowed "$W/allowed.tsv" --dex "$DEX"; result "$1dex_tool_fails" 1 $?
   reported "$1dex_tool_fails" 'rule 7: dexdump failed'
 }
-build() { # build-dir: compile $W/app with the throwaway key into $W/app.apk
-  key
-  KEY_PK8=$W/key/k.pk8 KEY_PEM=$W/key/k.x509.pem BUILD_DIR=$W/$1 sh "$G/apps/build_apk.sh" "$W/app" "$W/app.apk" \
-    > "$W/build.log" 2>&1
+build() { # build-dir: compile $W/app into $W/<build-dir>/classes.dex
+  DEX=$W/$1/classes.dex
+  sh "$G/tools/apps/classes.sh" "$W/app" "$W/$1" > "$W/build.log" 2>&1
 }
 
 # ------------------------------------------------------------------ part 2: the hal_app (the HB app, its recipe)
 APP=$HAL_APP
 # an app built from a recipe: the test runs on its assembled tree, as the build
 if [ -n "$(ls "$G"/vendors/xgimi/lines/hb/app/*.layers 2>/dev/null)" ]; then
-  python3 -B "$G/tools/devices/assemble_app.py" --device g0130 --app LumenProjector --out "$W/hal_app" --quiet \
+  sh "$G/tools/apps/app" tree g0130 LumenProjector "$W/hal_app" \
     || { echo "FAIL p2: the recipe of ${HAL_APP#$G/} does not assemble"; exit 1; }
   APP=$W/hal_app
 fi
@@ -232,10 +223,10 @@ run; result p2_no_allowed_option 2 $?
 copy
 cp "$APP/AndroidManifest.xml" "$W/app/"
 cp -R "$APP/res" "$W/app/res"
-# the R classes of shared module code (lumen-icons: org.lumen.icons.R), as build_apk.sh reads them from the app root
+# the R classes of shared module code (lumen-icons: org.lumen.icons.R), as ./gradlew app reads them from the app root
 [ -f "$APP/R_EXTRA_PACKAGES" ] && cp "$APP/R_EXTRA_PACKAGES" "$W/app/"
 if build build2; then
-  expect p2_dex_clean 0 --dex "$W/app.apk"
+  expect p2_dex_clean 0 --dex "$DEX"
   reported p2_dex_clean "$WANT_OK"
   dex_suite p2_ build2 org.lumen.projector.hal.GmpfBase.getHdrType org.lumen.projector.App.onCreate
 else

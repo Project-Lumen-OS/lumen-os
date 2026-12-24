@@ -12,7 +12,7 @@ that the family gives too replaces the family value in its place; the same value
 drop the line). In a family file "{codename}" stands for the codename of the model that includes it (the codename=
 key of the model file), so a path such as devices/{codename}/certs/platform.x509.pem is one family line.
 
-The parsers of both formats (tools/build/recipe.py parse_conf, tools/devices/devices.py parse) read a descriptor only
+The parsers of both formats (tools/devices/devices.py parse) read a descriptor only
 through lines() and put(), and every other reader uses them or this command line:
 
     python3 layered.py FILE            the effective key=value lines of FILE, family keys resolved (exit 1 on an error)
@@ -43,6 +43,8 @@ import sys
 
 INCLUDE = "include"
 TEMPLATE = "{codename}"
+# the directory of your keys, outside of every repository: "{keys}" in a descriptor. LUMEN_KEYS names it
+KEYS = os.environ.get("LUMEN_KEYS") or "~/.lumen-keys"
 # old registry names (the stock codenames the folders had before they took the model code) -> model code: kits and
 # builders that still say goat_elegant keep working; one row per name, OLD<TAB>CODE, '#' comments
 ALIASES = os.path.join("devices", "ALIASES.tsv")
@@ -170,7 +172,7 @@ def _value(data, v):
         if set(v) - {"fact", "suffix"}:
             raise LayerError("a fact value takes only fact and suffix: %r" % (v,))
         return str(data.get("facts", {})[v["fact"]]) + str(v.get("suffix", ""))
-    return str(v)
+    return str(v).replace("{keys}", KEYS)
 
 
 def _section(t, kind):
@@ -518,18 +520,11 @@ def members(root, family):
 
 
 def added_codes(root):
-    """{model code: codename} of the image descriptors that derive addcodes: their compose puts the model's own code
-    (var.ADD_CODE) on the model lists of the shared image scripts (the sub_file rows of their recipe), so the script
-    files themselves and every other image stay as they are. Tests of those lists read the codes from here."""
-    out = {}
-    for c in sorted(os.listdir(os.path.join(root, "devices"))):
-        p = os.path.join(root, "devices", c, "build.conf")
-        if not exists(p):
-            continue
-        e = effective(p)
-        if any(w.startswith("addcodes:") for w in e.get("derive", "").split()) and e.get("var.ADD_CODE"):
-            out[e["var.ADD_CODE"]] = c
-    return out
+    """{model code: codename} of the models whose image gets the model's own code on the model lists of the shared image
+    scripts (the rows `edit model-code` of its plan), so the script files themselves and every other image stay as they
+    are. Tests of those lists read the codes from here."""
+    import image_plan
+    return {r["value"]: c for c in image_plan.models(root) for r in image_plan.plan(c, root).has("edit", "model-code")}
 
 
 def aliases(root):

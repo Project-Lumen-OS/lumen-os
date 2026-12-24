@@ -20,7 +20,7 @@ rc=0
 # 1. Add accessory, A2DP: the LineageOS 21 connector the images ship says Couldn't pair when the speaker is up
 #    before it listens (S1, the HB report) or connects straight from Disconnected (S2); the fix reports Paired and
 #    keeps every real failure (S4 to S7)
-# javac reads an @file split at blanks: every path quoted (the tree lives under "XGIMI PLAY 6")
+# javac reads an @file split at blanks: every path quoted, because the checkout path may hold blanks
 { find "$T/stubs" "$T/harness" -name '*.java'
   echo "$P/tvsettings_a2dp/stubs/com/android/tv/settings/accessories/BluetoothDevicePairer.java"; } |
   sed 's/.*/"&"/' > "$OUT/base.list"

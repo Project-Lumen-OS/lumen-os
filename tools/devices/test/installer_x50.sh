@@ -3,7 +3,7 @@
 # Mock test: the XGIMI Z9X (G0082) and the XGIMI X50 Ultra (G0111) never mix in the installer
 # (installer/lumen-install.sh). Both run XGIMI's horse_popular product image: ro.product.device, the board platform
 # and the fastbootd 'product' are the same, so only the model (ro.boot.xgimi.modelname), the board
-# (ro.boot.hardware), each one's own signing key and what the image says about itself tell them apart. On the Mac
+# (ro.boot.hardware), each one's own signing key and what the image says about itself tell them apart. On the signing computer
 # or Linux, no projector, no network:
 #   bash tools/devices/test/installer_x50.sh
 # The X50 profile is the one of installer/lib/devices.conf whose id is devices/g0111/device.conf's installer_id;

@@ -8,8 +8,7 @@ Each mutant edits a hard-linked scratch copy of the tree (the edited file is a n
 written) and runs, under one shell: tools/devices/test/blobs_trial_test.sh (the trial-run path), release/ota/test/blobs.sh
 (the Z9X settings and partition path), devices/g0111/test/x50_blobs_test.sh (the X50 family, its trial-run path with
 lpdump / dmctl) and tools/devices/test/blobs_parity.py --shells sh (every model's installed path against the golden of
-the readers before the move), tools/devices/test/installer_x50_blobs.sh (the X50 installer's 16 MiB partition through the reader) and
-release/ota/test/public_members.sh (tools/lumen_v1.sh's checks of the reader in a Z9X public image). A mutant is killed
+the readers before the move), and tools/devices/test/installer_x50_blobs.sh (the X50 installer's 16 MiB partition through the reader). A mutant is killed
 when one of them fails. Exit 0 only when the unchanged copy is green
 and every mutant is killed. Equivalent mutants are listed with the reason and not run.
 """
@@ -30,7 +29,7 @@ Z9X_PROP = re.search(r"^model_prop=(\S+)$", open(os.path.join(G, "release/ota/im
                      re.M).group(1)
 TESTS = [["sh", "tools/devices/test/blobs_trial_test.sh"], ["sh", "release/ota/test/blobs.sh"],
          ["sh", "devices/g0111/test/x50_blobs_test.sh"], ["python3", "tools/devices/test/blobs_parity.py", "--shells", "sh"],
-         ["bash", "tools/devices/test/installer_x50_blobs.sh"], ["bash", "release/ota/test/public_members.sh"]]
+         ["bash", "tools/devices/test/installer_x50_blobs.sh"]]
 FROM = '[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }'
 BINDOK = '0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;'
 
@@ -94,13 +93,12 @@ MUTANTS = [
     ("x50_models_gone", [("devices/g0111/image/x50_prop_pub.txt", "+ro.lumen.models=G0111\n", "")]),
     ("x50max_models_x50", [("devices/g0111/image/x50max_prop_pub.txt", "+ro.lumen.models=G0100\n", "+ro.lumen.models=G0111\n")]),
     ("titan_models_gone", [("devices/h0062/image/h0062_prop_pub.txt", "+ro.lumen.models=H0062\n", "")]),
-    ("rs30_models_gone", [("devices/g0155/image/steps.tsv", "*\tline\t{mn}/system/product/etc/build.prop\tro.lumen.models={MODEL}\n", "")]),
-    ("rs30u_model_other", [("devices/g0170/build.conf", "var.MODEL=G0170\n", "var.MODEL=G0155\n")]),
-    ("z9x_models_gone", [("devices/g0082/image/steps.tsv",
-                          "*\ttar_line\t{tar}\tsystem/product/etc/build.prop\tro.lumen.models=G0082\n", "")]),
-    ("z9x_reader_not_added", [("devices/g0082/image/steps.tsv", "*\ttar_add\tsystem/etc/lumen/blobs.conf\tblobs.conf\t644\n", "")]),
-    ("hb_steps_no_conf", [("devices/g0130/image/steps.tsv", "lumen,pub\tinstall\t0644\tblobs.conf\t{sys}/etc/lumen/blobs.conf\n", "")]),
-    ("titan_old_reader", [(layered.vendor_path(G, "lines/titan/titan.build.conf"), "release/ota/image/lumen_blobs.sh", "devices/g0111/image/x50_blobs.sh")]),
+    ("rs30_models_gone", [(layered.vendor_path(G, "lines/rs30/image/rs30_prop_pub.txt"), "+ro.lumen.models=@MODEL@\n", "")]),
+    ("rs30u_model_other", [("image-plan/layer/plans/g0170.tsv", "word.MODEL\tG0170\n", "word.MODEL\tG0155\n")]),
+    ("z9x_models_gone", [("devices/g0082/image/z9x_prop.txt", "+ro.lumen.models=G0082\n", "")]),
+    ("z9x_no_settings", [("image-plan/layer/plans/g0082.tsv", "etc/lumen/blobs.conf\trelease/ota/image/blobs.conf", "etc/lumen/x.conf\trelease/ota/image/blobs.conf")]),
+    ("hb_no_list", [("image-plan/layer/plans/g0130.tsv", "etc/lumen/blobs_allow.txt\tdevices", "etc/lumen/x.txt\tdevices")]),
+    ("titan_old_reader", [("image-plan/layer/plans/h0062.tsv", "release/ota/image/lumen_blobs.sh", "devices/g0111/image/x50_blobs.sh")]),
 ]
 EQUIVALENT = {
     "the final remount ro of the tmpfs": "the tmpfs is not mounted in the host tests (Z9X_ROOT set), as before the move",

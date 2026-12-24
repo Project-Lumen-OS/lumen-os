@@ -40,6 +40,7 @@ def copy_tree():
     # the family files the descriptors include and the vendor layer (vendors/, tools/devices/layered.py)
     shutil.copytree(os.path.join(G, "vendors"), os.path.join(t, "vendors"))
     shutil.copytree(os.path.join(G, "devices", "_menu"), os.path.join(t, "devices", "_menu"))   # the menu base layer
+    shutil.copytree(os.path.join(G, "image-plan", "layer", "plans"), os.path.join(t, "image-plan", "layer", "plans"))
     os.makedirs(os.path.join(t, os.path.dirname(cast_models.TABLE)))
     shutil.copy(os.path.join(G, cast_models.TABLE), os.path.join(t, cast_models.TABLE))
     return t
@@ -84,10 +85,9 @@ def main():
          os.path.relpath(layered.files(os.path.join(G, "devices/g0130/build.conf"))[1], G), " LumenMiracast ",
          " LumenMiracast LumenModuleNetApi "),
         ("an X50 recipe without the P2P overlay", xu, " LumenWifiP2pOverlay ", " "),
-        ("a recipe without the sink permissions", vp("lines/rs30/rs30.build.conf"),
-         " platform/image/etc/privapp-permissions-lumen-miracast.xml", ""),
-        ("a model with Lumen Play in its image", "devices/g0100/build.conf", "include=%s\n" % xu,
-         "include=%s\nprebuilt=LumenPlay\n" % xu),
+        ("an image without the sink permissions", "image-plan/layer/plans/g0155.tsv",
+         "platform/image/etc/privapp-permissions-lumen-miracast.xml", "platform/image/etc/x.xml"),
+        ("a model with Lumen Play in its image", xu, " LumenMiracast ", " LumenMiracast LumenPlay "),
         ("a profile without the casting row", "devices/g0058/menu.json", '  "off": {\n', '  "off": {\n    "settings.casting": "mutant",\n'),
         ("a profile without the mirroring tile", "devices/h0062/menu.json", '"include": "%s",\n' % tm,
          '"include": "%s",\n  "off": {"mirroring": "mutant"},\n' % tm),
@@ -119,13 +119,20 @@ def main():
         ok("source zip is reproducible", open(a, "rb").read() == open(b, "rb").read())
         names = zipfile.ZipFile(a).namelist()
         for need in ("apps/airplay/src/org/lumen/airplay/CastActivity.java", "apps/airplay/LICENSE",
-                     "apps/airplay/jni/build_native.sh", "apps/airplay/jni/BUILDINFO.txt",
+                     "apps/airplay/jni/build_native.sh", "apps/airplay/NOTICE", ".gitmodules",
                      "apps/airplay/app.layers", "apps/core/lumen-ui/src/org/lumen/ui/Palette.java",
-                     "apps/core/lumen-icons/res/drawable/lumen_ic_tiles.xml", "apps/build_apk.sh", "README-SOURCE.txt",
-                     "build-logic/src/main/kotlin/org/lumen/gradle/ApkBuilder.kt", "gradlew",
+                     "apps/core/lumen-icons/res/drawable/lumen_ic_tiles.xml", "README-SOURCE.txt",
+                     "image-plan/gradle/apps.gradle.kts", "image-plan/src/main/kotlin/org/lumen/imageplan/appsource/Assembler.kt",
+                     "image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/apps/NativeLibraries.kt", "build-logic/build.gradle.kts", "gradlew",
                      "gradle/verification-metadata.xml",
                      "apps/airplay/test/run.sh"):
             ok("source zip has " + need, need in names)
+        # the sources of others are named by the commits that the repository really has
+        links = subprocess.run(["git", "-C", G, "ls-tree", "HEAD", "apps/third_party/"], capture_output=True, text=True).stdout.split()
+        with open(os.path.join(G, "apps/airplay/NOTICE"), encoding="utf-8") as f:
+            notice = f.read()
+        for commit, name in zip(links[2::4], links[3::4]):
+            ok("NOTICE has the commit of " + name, commit[:8] in notice)
         ok("source zip has the patches", any(n.startswith("apps/airplay/jni/patches/uxplay/") for n in names))
         ok("source zip has no binary", not any(n.endswith((".so", ".apk", ".ttf")) or "/lib/" in n for n in names))
     finally:

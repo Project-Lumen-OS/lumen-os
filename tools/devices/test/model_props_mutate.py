@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """model_props_mutate.py: mutation check of the stock model props (tools/devices/model_props.py, the HB and Z9X data,
-the recipe lines, the HB app's AI scene). Each mutant breaks one rule in a scratch copy of the files the test reads;
+the plans of the images, the HB app's AI scene). Each mutant breaks one rule in a scratch copy of the files the test reads;
 model_props_test.py must turn red, and the unmutated copy must pass. The stock dumps of the environment are used when
 present (HB_V130 / HB_V148, Z9X_V61519 / Z9X_V61558 / Z9X_V61562), so the check-only mutants need them.
   python3 tools/devices/test/model_props_mutate.py   (MUT_ONLY="rc_ z_" to filter)"""
@@ -14,7 +14,7 @@ I = "devices/g0130/image/"
 Z = "devices/g0082/image/"
 PY = "tools/devices/model_props.py"
 RC, TSV, SE, FHM = I + "lumen_model_props.rc", I + "lumen_model_props.tsv", I + "hb_model_prop_dapengse.txt", I + "hb_model_prop_dapengfhm.txt"
-# the descriptors the test reads with their family files (the HB line recipe holds the staged lists of devices/g0130)
+# the descriptors the test reads with their family files 
 # every model of the line of the g0130 (the family folder its descriptor includes): the test covers each one
 LINE = layered.members(G, next(f for f in (layered.family_of(os.path.relpath(p, G)) for p in
                                            layered.files(os.path.join(G, "devices", "g0130", "device.conf"))[1:]) if f))
@@ -22,21 +22,19 @@ HBC = sorted({os.path.relpath(f, G) for d in LINE + ["g0082"] for k in ("build.c
               for f in layered.files(os.path.join(G, "devices", d, k))})
 # the G0147 data (the 1.5 GB model of the line)
 J = "devices/g0147/image/"
-JP, JRC, JBC = J + "lumen_model_prop_mengqinpro.txt", J + "lumen_model_props.rc", "devices/g0147/build.conf"
-ST, VT, BC = I + "steps.tsv", I + "verify.tsv", os.path.relpath(layered.files(os.path.join(G, "devices", "g0130", "build.conf"))[1], G)
-ZRC, ZTSV, ZP, ZST, ZBC = Z + "lumen_model_props.rc", Z + "lumen_model_props.tsv", Z + "z9x_model_prop_dapeng.txt", Z + "steps.tsv", \
-    "devices/g0082/build.conf"
+JP, JRC = J + "lumen_model_prop_mengqinpro.txt", J + "lumen_model_props.rc"
+VT = I + "verify.tsv"
+ZRC, ZTSV, ZP = Z + "lumen_model_props.rc", Z + "lumen_model_props.tsv", Z + "z9x_model_prop_dapeng.txt"
 TRAP = "devices/g0082/image/v1/lumen_trapezoid.rc"
 HP = "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java"
 DRV = "vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/AiPqDriver.java"
-X50 = "build-logic/image/props.py"
-BP = "tools/build/build.py"
+PLAN = "image-plan/layer/plans/"
 MUT = [
     # ---- the one loader
     ("rc_model_only", PY, "on early-init && property:ro.boot.xgimi.modelname=%s && property:ro.vendor.build.version.incremental=%s\"\n                      % (model, fw))",
      "on early-init && property:ro.boot.xgimi.modelname=%s\"\n                      % (model,))"),
     ("rc_boot_trigger", PY, "\"on early-init && property:ro.boot.xgimi.modelname", "\"on boot && property:ro.boot.xgimi.modelname"),
-    ("rule_identity_ok", PY, "        if not x.model_rule(line):\n            die(", "        if False:\n            die("),
+    ("rule_identity_ok", PY, "        if not model_rule(line):\n            die(", "        if False:\n            die("),
     ("rule_spaces_ok", PY, 'VALUE = re.compile(r"^[A-Za-z0-9_.:/+,@=\\[\\]-]+$")', 'VALUE = re.compile(r"^.+$")'),
     ("tbl_twice_ok", PY, "        if (model, fw) in seen:\n            die(", "        if False:\n            die("),
     ("tbl_any_lines", PY, "or lines not in LINES \\\n", "\\\n"),
@@ -50,7 +48,7 @@ MUT = [
      '        if False:\n'),
     ("chk_dump_any", PY, "        if dump not in dumps:\n            print(\"model_props: ERROR %s %s: dump %s not given\" % (model, fw, dump)); bad = 1; continue\n"
      "        stock = stock_file(dumps[dump], model)\n", "        stock = stock_file(dumps.get(dump, list(dumps.values())[0]), model)\n"),
-    ("rule_shared_widened", X50, "return k is not None and k not in IDENTITY and not k.startswith((\"persist.sys.\",) + FIRST_START)",
+    ("rule_shared_widened", PY, "return k is not None and k not in IDENTITY and not k.startswith((\"persist.sys.\",) + FIRST_START)",
      "return k is not None"),
     # ---- HB data and recipe
     ("hb_rc_hand_edit", RC, "    setprop tv.series.model Product_dapengfhm\n", "    setprop tv.series.model Product_dapengse\n"),
@@ -65,17 +63,14 @@ MUT = [
     ("hb_prop_twice", SE, "ro.xgimi.mem.policy=2G\n", "ro.xgimi.mem.policy=2G\nro.xgimi.mem.policy=2G\n"),
     ("hb_app_no_ai_scene", HP, "org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);", ""),
     ("ai_driver_other_prop", DRV, 'PROP_RO = "ro.xgimi.default.aipq"', 'PROP_RO = "ro.xgimi.aipq"'),
-    ("hb_steps_no_check", ST, "lumen\trun\tmodel_props.py\tcheck\t{in}\tlumen_model_props.tsv\tDUMP={DUMP}\tV148={V148}\n", ""),
-    ("hb_steps_no_install", ST, "lumen\tinstall\t0644\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\n", ""),
-    ("hb_steps_not_needed", ST, "lumen\tneed\tlumen_model_props.rc\tlumen_model_props.tsv\t", "lumen\tneed\tlumen_model_props.rc\t"),
+    ("hb_not_placed", PLAN + "g0130.tsv", "file\t-\tetc/init/lumen_model_props.rc\t", "file\t-\tetc/init/x.rc\t"),
+    ("hb_file_not_asked", PLAN + "g0130.tsv", ",devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt,devices/g0130/image/lumen_model_props.rc\t",
+     ",devices/g0130/image/hb_model_prop_dapenghm.txt,devices/g0130/image/lumen_model_props.rc\t"),
+    ("z_not_asked", PLAN + "g0082.tsv", "check\tmodel-props\t", "check\tx\t"),
     # ---- the G0147 of the line: its RAM line, its own staged file, its own rc
     ("g0147_no_mem_policy", JP, "ro.xgimi.mem.policy=1P5G\n", ""),
     ("g0147_mem_policy_2g", JP, "ro.xgimi.mem.policy=1P5G\n", "ro.xgimi.mem.policy=2G\n"),
     ("g0147_rc_hand_edit", JRC, "    setprop ro.xgimi.mem.policy 1P5G\n", "    setprop ro.xgimi.mem.policy 2G\n"),
-    ("g0147_not_staged", JBC, " devices/g0147/image/lumen_model_prop_mengqinpro.txt", ""),
-    ("hb_conf_not_staged", BC, " devices/g0130/image/hb_model_prop_dapengfhm.txt ", " "),
-    ("hb_conf_rule_not_staged", BP, '"build-logic/image/compose.sh", "build-logic/image/props.py",', '"build-logic/image/compose.sh",'),
-    ("hb_conf_loader_copy", BC, " tools/devices/model_props.py ", " devices/g0130/image/hb_model_props.py tools/devices/model_props.py "),
     ("hb_verify_unknown_rc", VT, "in\tadd\tsystem/etc/init/lumen_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\tlumen_model_props.rc\n", ""),
     # ---- Z9X data and recipe
     ("z_rc_hand_edit", ZRC, "incremental=v6.15.62\n    setprop ro.xgimi.product.name Product_dapeng\n",
@@ -94,21 +89,13 @@ MUT = [
     ("z_prop_reorder", ZP, '# read by lumen-control in LumenProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock\n# answers Product_dapeng, Lumen answered nothing\nro.xgimi.product.name=Product_dapeng\n# read by the vendor mtkhwcomposer and audio.primary.mt5877 (VendorProperties mstar_hwc_framebuffer_format); the\n# Z9X /vendor/build.prop sets the same 1 before init, so this keeps the stock order of the file and changes nothing\nvendor.mstar.hwc.framebuffer.format=1\n', '# read by the vendor mtkhwcomposer and audio.primary.mt5877 (VendorProperties mstar_hwc_framebuffer_format); the\n# Z9X /vendor/build.prop sets the same 1 before init, so this keeps the stock order of the file and changes nothing\nvendor.mstar.hwc.framebuffer.format=1\n# read by lumen-control in LumenProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock\n# answers Product_dapeng, Lumen answered nothing\nro.xgimi.product.name=Product_dapeng\n'),
     ("z_trap_value", TRAP, "    setprop vendor.mstar.trapezoid.video.gop 0\n", "    setprop vendor.mstar.trapezoid.video.gop 1\n"),
     ("z_trap_line_lost", TRAP, "    setprop vendor.mstar.hwc.tcvideo.format 1\n", ""),
-    ("z_steps_no_check", ZST, "*\trun\tmodel_props.py\tcheck\t{in}\tlumen_model_props.tsv\tZ19={Z19}\tZ58={Z58}\tZ62={Z62}\n", ""),
-    ("z_steps_no_place", ZST, "!image\tplace\tlumen_model_props.rc\t{sys}/etc/init/lumen_model_props.rc\t0644\t0\t0\t{LABEL}\n", ""),
-    ("z_steps_not_needed", ZST, "\tz9x_model_prop_dapeng.txt\tmodel_props.py", "\tmodel_props.py"),
-    ("z_conf_not_staged", ZBC, " devices/g0082/image/z9x_model_prop_dapeng.txt", ""),
-    ("z_conf_loader_not_staged", ZBC, " tools/devices/model_props.py", ""),
-    ("z_conf_no_dump", ZBC, "var.Z62=", "var.Z63="),
 ]
-FILES = sorted({m[1] for m in MUT} | set(HBC) | {I + "hb_model_prop_dapenghm.txt", I + "hb_prop.txt", I + "hb_lumen_prop.txt",
-                                     I + "hb_ota_props.txt", "devices/_image/first_start_prop.txt",
-                                     "devices/g0130/device.conf", "devices/g0082/device.conf",
-                                     "devices/g0082/image/build_prop_v1.txt", "devices/g0082/image/product_prop_v1.txt",
-                                     "devices/g0082/image/lumen_uires/product_prop.txt", "release/ota/image/ota_props.txt",
-                                     "tools/devices/test/model_props_test.py", "tools/devices/layered.py"}
-             | {"devices/%s/device.conf" % c for c in LINE}
-             | {J + f for f in ("lumen_model_props.tsv", "z6xpro_prop.txt", "z6xpro_lumen_prop.txt")})
+sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import image_plan  # noqa: E402
+MODELS = LINE + ["g0082"]
+FILES = sorted({m[1] for m in MUT} | set(HBC) | {PLAN + c + ".tsv" for c in MODELS} | {"devices/%s/device.conf" % c for c in MODELS}
+             | {f for c in MODELS for f in image_plan.plan(c).sources() if "prop" in f and os.path.isfile(os.path.join(G, f))}
+             | {"devices/_image/first_start_prop.txt", "tools/devices/image_plan.py", "tools/devices/test/model_props_test.py", "tools/devices/layered.py"})
 
 
 def tree(dst):

@@ -29,7 +29,7 @@ Budgets (the ones the old Beam generator and tools/lumen_v1.sh enforce, plus thi
   zip minus the sound <= ZIP_MAX (~2x the 481 KB "Beam" zip it replaces; lumen_v1.sh refuses > 1 MiB of frames),
   GL textures <= 40 MB counting every frame (AOSP 14 keeps a texture per frame until the exit),
   desc.txt "W H 60" with an even box that libbootanimation centres on the 1920x1080 surface,
-  no trim.txt, one sound: part0/audio.wav, Stored, the exact bytes of apps/core/lumen-audio/assets/lumen_audio/poweron.wav (RIFF PCM 16 bit,
+  no trim.txt, one sound: part0/audio.wav, Stored (RIFF PCM 16 bit,
   48 kHz, stereo, 2.0 to 3.5 s, <= AUDIO_MAX), which the AOSP player (audioplay.cpp) plays when part0 starts while
   persist.sys.bootanim.play_sound is not 0 (boot_sound/README.md). The run fails if one is missed.
 
@@ -283,7 +283,8 @@ def wav_info(data):
 
 
 def audio_errors(z, names):
-    """The sound entry: exactly part0/audio.wav, Stored, PCM 16 bit 48 kHz stereo, 2.0..3.5 s, the repository file."""
+    """The sound entry: exactly part0/audio.wav, Stored, PCM 16 bit 48 kHz stereo, 2.0..3.5 s. Which sound it is
+    does not matter: the animation has a chord of its own (boot_animation/make.py), and AUDIO is that of the wake."""
     errs = []
     sounds = [n for n in names if n.endswith("audio.wav")]
     if sounds != [AUDIO_ENTRY]:
@@ -299,9 +300,6 @@ def audio_errors(z, names):
         errs.append("%s lasts %.2f s, allowed %s" % (AUDIO_ENTRY, w["seconds"], AUDIO_SECONDS))
     if len(data) > AUDIO_MAX:
         errs.append("%s is %d bytes, budget %d" % (AUDIO_ENTRY, len(data), AUDIO_MAX))
-    with open(AUDIO, "rb") as f:
-        if f.read() != data:
-            errs.append("%s is not the bytes of %s" % (AUDIO_ENTRY, os.path.relpath(AUDIO, GSI)))
     return errs, len(data)
 
 

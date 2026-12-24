@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Names that earlier images used and that a projector may still have saved, with the name of today. platform/image/lumen_legacy_names.tsv
+# is the table of the images: the tests of lumen_migrate.sh and of LegacyPrefs compare it with the rows `migrate` here.
+# compat<TAB>KIND<TAB>OLD<TAB>NEW<TAB>migrate | fallback | mirror | none<TAB>WHY
+compat	prop	persist.z9x.adb_net	persist.lumen.adb_net	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.diag_usb	persist.lumen.diag_usb	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.diag.minutes	persist.lumen.diag.minutes	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.allow_str	persist.lumen.allow_str	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.bootdark	persist.lumen.bootdark	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.featblock	persist.lumen.featblock	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.firstrun	persist.lumen.firstrun	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.gapps	persist.lumen.gapps	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.kst_prepare	persist.lumen.kst_prepare	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.lastboot	persist.lumen.lastboot	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.poweroff.wdtstop	persist.lumen.poweroff.wdtstop	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.str_lamp_polls	persist.lumen.str_lamp_polls	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.str_usb_drop	persist.lumen.str_usb_drop	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.ui_res	persist.lumen.ui_res	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	persist.z9x.ui_res.dev	persist.lumen.ui_res.dev	migrate	a setting kept in /data across an update: moved once at the first start
+compat	prop	ro.z9x.version	ro.lumen.version	fallback	Lumen OS Live (one APK for every version, apps/installer Engine.java) reads the running image: images in the field have only ro.z9x.version
+compat	prop	ro.z9x.build_id	ro.lumen.build_id	none	read by the apps and scripts of the same image only (Lumen OS Live reads only the version)
+compat	prop	ro.z9x.version_code	ro.lumen.version_code	none	the updater of the same image compares it (Store apps never reach an older image: catalog min_lumen)
+compat	prop	ro.z9x.gms	ro.lumen.gms	none	the in-trial installer reads the Google mark of its own image (it is a part of that image)
+compat	prop	ro.z9x.device	ro.lumen.image_family	none	the in-trial installer checks the family of its own image (it is a part of that image)
+compat	prop	ro.z9x.ota.manifest_url	ro.lumen.ota.manifest_url	none	read by the updater of the same image only
+compat	prop	sys.z9x.ota	sys.lumen.ota	none	published by the gate of the running image for its own updater and projector app
+compat	reason	z9x-ota	lumen-ota	fallback	the first start after an update from an older image carries reboot,z9x-ota (its updater set it): BootReason and the report read both
+compat	reason	z9x-ota-rollback	lumen-ota-rollback	fallback	boot reason history of units that rolled back before the update; an OLDER image that a 2.x gate rolls back to reads lumen-ota-rollback as a user restart (PLAN_RU.md)
+compat	reason	z9x-ota-stuck	lumen-ota-stuck	fallback	boot reason history
+compat	reason	z9x-uires	lumen-uires	fallback	an interface resolution restart right before an update
+compat	part	z9x_blobs	lumen_blobs	fallback	the logical partition z9x_blobs_<slot> an older installer made on an installed unit survives every update (update_engine renames only the slot suffix)
+compat	part	z9x_gapps	lumen_gapps_addon	fallback	the Google add-on partition z9x_gapps_<slot> of an installed unit survives every update
+compat	path	/metadata/z9x_ota	/metadata/lumen_ota_v1	mirror	the older image a 2.x gate rolls back to reads its rollback record in /metadata/z9x_ota; the new gate also moves attempts and no_rollback over once
+compat	path	/metadata/z9x_rescue	/metadata/lumen_rescue	migrate	the boot rescue counter and the user's off switch (Lumen OS Live's report dumps the old and the new folder: apps/installer/assets/lumen_installer.sh dump_lumen_left)
+compat	path	/metadata/z9x_gapps	/metadata/lumen_gapps_addon	none	the add-on's off switch is keyed to slot and build id (z9x_gapps.sh reads "<slot> <build>"): a new build ignores it; the log is diagnostics
+compat	path	/metadata/z9x_uires	/metadata/lumen_uires	migrate	the interface resolution off switch, pending change and debug flag
+compat	marker	/data/system/z9x_settings_reset	/data/system/lumen_settings_reset	migrate	a one-time settings reset: without the old marker it would run again after the update; lumen_first_boot.rc makes the new marker through the old one and keeps the old one for an older image after a rollback
+compat	marker	/data/system/z9x_netpolicy_reset	/data/system/lumen_netpolicy_reset	migrate	a one-time network policy reset: the same
+compat	path	/data/misc/z9x_diag	/data/misc/lumen_diag	migrate	the diagnostics log of earlier boots (previous_boot in a problem report)
+compat	prefs	z9x_hdmi	lumen_hdmi	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_aisound	lumen_aisound	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_audio_ports	lumen_audio_ports	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_cec	lumen_cec	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_eq	lumen_eq	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_game	lumen_game	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_gamemenu	lumen_gamemenu	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_kst	lumen_kst	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_lamp	lumen_lamp	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_mem	lumen_mem	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_panel	lumen_panel	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_power	lumen_power	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_remote	lumen_remote	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_rotate	lumen_rotate	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_sound	lumen_sound	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_sys	lumen_sys	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_timer_lamp	lumen_timer_lamp	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_zoom	lumen_zoom	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	z9x_zoomshift	lumen_zoomshift	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	x50_sleep	lumen_sleep	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	x50_geometry	lumen_geometry	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	x50_screensaver	lumen_screensaver	migrate	the user's settings of the app: moved once at the first start of the renamed app
+compat	prefs	p6rot	lumen_rotate_lens	migrate	the user's settings of the app: moved once at the first start of the renamed app

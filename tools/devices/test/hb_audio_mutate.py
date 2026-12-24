@@ -74,10 +74,10 @@ SUITES = ["test/slider/run.sh", "test/audio/run.sh", "test/features/run.sh"]
 
 def tree(dst):
     # the HB app as its recipe assembles it (the one projector app: core, aidl-gmpf family, modules, test folders)
-    r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device", "g0130",
-                        "--app", "LumenProjector", "--out", os.path.join(dst, "apps/LumenProjector"), "--quiet"], capture_output=True, text=True)
+    r = subprocess.run(["sh", os.path.join(G, "tools/apps/app"), "tree-with-tests", "g0130", "LumenProjector", os.path.join(dst, "apps/LumenProjector")],
+                       capture_output=True, text=True)
     if r.returncode != 0:
-        sys.exit("assemble_app: " + r.stdout + r.stderr)
+        sys.exit(r.stdout + r.stderr)
     # HbAudioRules asks lumen-audio SoundbarMode, check_wiring reads PathSwitch
     shutil.copytree(os.path.join(G, "apps/core/lumen-audio"), os.path.join(dst, "apps/core/lumen-audio"))
     # test/audio/check_wiring.py reads the stock Bluetooth absolute volume line of lumen_bt.rc

@@ -3,7 +3,7 @@
 # Host test of the neutral OTA boot gate release/ota/image/lumen_ota.sh and its lumen_escape.sh fork
 # (release/ota/image/lumen_ota_escape.sh), with the HB data devices/g0130/image/ota_gate.conf
 #.
-# POSIX sh, on the Mac or Linux, no projector:
+# POSIX sh, on macOS or Linux, no projector:
 #   sh tools/devices/test/lumen_ota_test.sh             every case, the scripts under sh, dash and ksh (those present)
 #   SH=dash sh tools/devices/test/lumen_ota_test.sh     only under that shell (ksh: ksh93, a relative of the
 #                                                       device's mksh, builtin sleep dropped)
@@ -43,7 +43,7 @@ if [ -z "${SH-}" ]; then   # every shell present, one run each
   done
   exit $rc
 fi
-# ksh93 (the Mac's ksh) has a builtin sleep the run drops; a ksh that is mksh (Debian's ksh, the device's own shell)
+# ksh93 (the ksh of macOS) has a builtin sleep the run drops; a ksh that is mksh (Debian's ksh, the device's own shell)
 # has none and runs the scripts as they are
 KSH93=; [ "${SH##*/}" = ksh ] && ksh -c 'builtin -d sleep' 2>/dev/null && KSH93=1
 

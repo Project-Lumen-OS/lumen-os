@@ -11,7 +11,7 @@ OUT=${1:-$H/picture_state.jar}
 ANDROID_SDK=${ANDROID_SDK:-$HOME/Library/Android/sdk}
 BUILD_TOOLS=${BUILD_TOOLS:-$ANDROID_SDK/build-tools/36.0.0}
 [ -n "${JAVA_HOME:-}" ] && PATH=$JAVA_HOME/bin:$PATH
-HEADERS=$G/apps/sdk/framework-full-headers.jar
+HEADERS=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 [ -f "$HEADERS" ] || { echo "build.sh: no $HEADERS" >&2; exit 1; }
 [ -x "$BUILD_TOOLS/d8" ] || { echo "build.sh: no d8 in $BUILD_TOOLS (set BUILD_TOOLS)" >&2; exit 1; }
 W=$(mktemp -d "${TMPDIR:-/tmp}/picture_state.XXXXXX")

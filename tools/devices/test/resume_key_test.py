@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Replay of the vendor's STR resume key on every family (devices/_image/resume_key.py, the one rule).
+"""Replay of the vendor's STR resume key on every family (the rule: this key only wakes).
 
 The captured wake (G0111 x50-1.0.10-beta16, devices/g0111/test/fixtures/x50_resume_key_1126.txt): the BT remote's
 power key wakes Android at once (WAKE_REASON_WAKE_KEY), 7.3 s later the vendor power HAL ends its resume and writes
 KEY_POWER 116 into "MTK Smart TV IR Receiver" (Vendor_3697_Product_0001.kl), and the awake projector took it as a power
-key press and slept. Every MTK family's stock power HAL writes the same event after every resume (resume_key.FAMILIES).
+key press and slept. Every MTK family's stock power HAL writes the same event after every resume (FAMILIES).
 
-For each family this test builds the key layouts as its image recipe does (the base layouts the recipe installs, then
-the recipe's own edit: x50_power_keys.py for the X50 / TITAN / RS30 / MIRA images, resume_key.py for the Play 6) and
+For each family this test takes the key layouts of its images: the ones that the recipe places, and over them the ones that
+the build edits, as it leaves them (vendors/xgimi/image/test/keylayout, held to the edit by layerEditsTest of image-plan). It
 replays the capture through the framework rules that decide it (Lineage 21 PhoneWindowManager: STB_POWER = the
 projector app's global power key while awake, wake while asleep with WAKE; POWER while awake = the family's
 config_shortPressOnPowerBehavior; WAKEUP wakes and does nothing while awake; a scancode without a line does nothing).
@@ -23,36 +23,43 @@ on / power off pair of the XGIMI remotes (113 KPPOWER and 185 SECONDARY_POWER, s
 import glob
 import os
 import re
-import shutil
 import sys
-import tempfile
 
 sys.dont_write_bytecode = True
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "devices", "_image"))
-sys.path.insert(0, os.path.join(ROOT, "devices", "g0111", "image"))
-import resume_key  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools", "devices"))
-import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
-import x50_power_keys  # noqa: E402
+import image_plan  # noqa: E402
 
 LOG = os.path.join(ROOT, "devices", "g0111", "test", "fixtures", "x50_resume_key_1126.txt")
 V1 = sorted(glob.glob(os.path.join(ROOT, "vendors", "*", "image", "keylayout")))[0]   # the shared key layouts
 POWERKEY = os.path.join(ROOT, "apps", "LumenProjector", "core", "src", "org", "lumen", "projector", "power", "PowerKey.java")
-IR, KEYPAD = resume_key.IR, "Vendor_3697_Product_0002.kl"
-VENDOR = (IR, resume_key.SCANCODE)
-# family -> (descriptor whose recipe it is, base layouts, the recipe's edit, the framework RRO data with the POWER rule)
+IR, KEYPAD = "Vendor_3697_Product_0001.kl", "Vendor_3697_Product_0002.kl"   # "MTK Smart TV IR Receiver" and the keypad
+VENDOR = (IR, 116)                       # KEY_POWER of the event table of the power HAL
+USER = "STB_POWER WAKE"                  # the power key of the projector app
+EDITED = os.path.join(ROOT, "vendors", "xgimi", "image", "test", "keylayout")
+# family -> (its stock power HAL sends the resume key, evidence: the start of the SHA-256 of the stock
+# mediatek.hardware.power-service and the offset of its EV_KEY 116 down event, MSC_SCAN 255 before it)
+FAMILIES = {
+    "z9x": (True, "G0082 v6.15.19 / 6.15.58 / 6.15.62: 96f09d53 @0x3ef8"),
+    "rs20": (True, "v1.6.50 / 1.6.55: 96f09d53 @0x3ef8 (= Z9X), v1.6.52: 1c5a4cd1 @0x3e88"),
+    "hb": (True, "G0130: c24ca389, G0148: ffdb44b8 @0x2c90 (arm32)"),
+    "x50": (True, "G0111 v1.2.64: 4ce049ba, v1.3.38: 8339556f @0x4328"),
+    "titan": (True, "H0062 v1.2.54 / 1.2.99: c5a1afe4 / e15afda4, H0063 v1.3.38: 8339556f @0x4328"),
+    "rs30": (True, "G0155 / G0169 / G0171: b2135eea, G0170: c7085bf3 @0x36ac (arm32)"),
+    "mira": (True, "MIRA / AURA v1.3.1: befdb23d @0x36ac (arm32)"),
+    "play6": (False, "G0058 v1.7.116 / 1.8.127: 7c030c42 (MStar): no sendPowerKeyToAndroid, no event table"),
+}
+# family -> (one of its models, the layouts that the build edits, the framework overlay with the POWER rule)
+MT9681 = "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"
 FAM = {
-    "z9x": ("devices/g0082/build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
-    "hb": ("devices/g0130/build.conf", V1, None, "vendors/xgimi/lines/hb/overlays/framework/res/values/config.xml"),
-    "rs20": ("vendors/xgimi/lines/rs20/rs20.build.conf", V1, None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
-    "play6": ("devices/g0058/build.conf", V1, "resume_key", "devices/g0058/overlays/framework/res/values/config.xml"),
-    # X50 / TITAN on the arm64 base this tree builds: the shared layouts (vendors/xgimi/image/arm64_layer.tsv), the 1.0.9
-    # image's copies (devices/g0111/test/base109_keylayout) no longer reach them; the X50 Ultra's own descriptor names them
-    "x50": ("devices/g0111/build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
-    "titan": ("vendors/xgimi/lines/titan/titan.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
-    "rs30": ("vendors/xgimi/lines/rs30/rs30.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
-    "mira": ("vendors/xgimi/lines/mira/mira.build.conf", V1, "x50_power_keys", "vendors/xgimi/platforms/mt9681/overlays/framework/res/values/config.xml"),
+    "z9x": ("g0082", None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
+    "hb": ("g0130", None, "vendors/xgimi/lines/hb/overlays/framework/res/values/config.xml"),
+    "rs20": ("g0063", None, "vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml"),
+    "play6": ("g0058", "play6", "devices/g0058/overlays/framework/res/values/config.xml"),
+    "x50": ("g0111", "mt9681", MT9681),
+    "titan": ("h0062", "mt9681", MT9681),
+    "rs30": ("g0155", "mt9681", MT9681),
+    "mira": ("g0114", "mt9681", MT9681),
 }
 SHORT = {0: "nothing", 1: "sleep"}
 # remote power keys: (file, scancode) -> what a press does while awake, per app kind ("app" = the projector app's
@@ -80,62 +87,29 @@ def check(name, ok):
         fails.append(name)
 
 
-def recipe(conf):
-    """The descriptor's text with its include= chain."""
-    text = layered.read_text(os.path.join(ROOT, conf))
-    for inc in re.findall(r"(?m)^include=(\S+)", text):
-        text += "\n" + recipe(inc)
-    return text
-
-
-def steps_text(conf):
-    s = re.findall(r"(?m)^steps=(\S+)", recipe(conf))     # the nearest descriptor's steps= wins (layered.py)
-    return open(os.path.join(ROOT, s[0]), encoding="utf-8").read()
-
-
 def layouts(fam):
-    conf, base, tool, _ = FAM[fam]
-    t = tempfile.mkdtemp(prefix="rk")
-    kl = os.path.join(t, "kl")
-    shutil.copytree(base, kl, ignore=shutil.ignore_patterns("SHA256SUMS", "README"))
-    if tool == "x50_power_keys":
-        bad = x50_power_keys.apply(kl)
-    elif tool == "resume_key":
-        bad = resume_key.apply(kl, fam)
-    else:
-        bad = []
-    check("%s: the recipe's key layout edit runs clean %s" % (fam, bad), not bad)
+    model, edited, _ = FAM[fam]
+    plan = image_plan.plan(model)
+    edits = {(r["by"], r["value"]) for r in plan.has("edit") if r["path"] == "product/usr/keylayout" and r["by"] in ("power-keys", "resume-key")}
+    want = {None: set(), "mt9681": {("power-keys", "-")}, "play6": {("resume-key", "play6")}}[edited]
+    check("%s: the image has the edit of the layouts that this test takes %s" % (fam, sorted(edits)), edits == want)
     out = {}
-    for n in os.listdir(kl):
-        if n.endswith(".kl"):
-            for line in open(os.path.join(kl, n), encoding="utf-8"):
-                m = re.match(r"^key[ \t]+(\d+)[ \t]+(\S+)((?:[ \t]+[A-Z_]+)*)", line.split("#", 1)[0])
-                if m:
-                    out[(n, int(m.group(1)))] = (m.group(2), m.group(3).split())
-    shutil.rmtree(t)
+    for path, source in plan.files().items():
+        n = os.path.basename(path)
+        if not path.startswith("product/usr/keylayout/") or not n.endswith(".kl"):
+            continue
+        done = os.path.join(EDITED, edited or "-", n)
+        for line in open(done if os.path.isfile(done) else os.path.join(ROOT, source), encoding="utf-8"):
+            m = re.match(r"^key[ \t]+(\d+)[ \t]+(\S+)((?:[ \t]+[A-Z_]+)*)", line.split("#", 1)[0])
+            if m:
+                out[(n, int(m.group(1)))] = (m.group(2), m.group(3).split())
+    check("%s: %d keys" % (fam, len(out)), len(out) > 100)
     return out
-
-
-def recipe_shape(fam):
-    """The test builds the layouts the way the recipe does: prove it from the recipe files."""
-    conf, base, tool, _ = FAM[fam]
-    text = recipe(conf)
-    if base == V1:
-        check("%s: %s installs vendors/xgimi/image/keylayout/%s" % (fam, conf, IR), "vendors/xgimi/image/keylayout/" + IR in text)
-    else:
-        check("%s: %s is composed from the published 1.0.9 image" % (fam, conf), "z9x-1.0.9" in text)
-    st = steps_text(conf)
-    if tool:
-        script = tool + ".py"
-        check("%s: its steps run %s apply on the image's key layouts" % (fam, script),
-              re.search(r"(?m)\trun(_root)?\t%s\tapply\t\{sys\}/product/usr/keylayout" % re.escape(script), st) is not None)
-    else:
-        check("%s: its steps edit no key layout" % fam, "x50_power_keys.py\tapply" not in st and "resume_key.py\tapply" not in st)
 
 
 def short_behavior(fam):
     m = re.search(r'<integer name="config_shortPressOnPowerBehavior">(\d+)</integer>',
-                  open(os.path.join(ROOT, FAM[fam][3]), encoding="utf-8").read())
+                  open(os.path.join(ROOT, FAM[fam][2]), encoding="utf-8").read())
     return int(m.group(1)) if m else 0
 
 
@@ -172,18 +146,14 @@ def main():
     guard = int(re.search(r"WAKE_GUARD_MS = (\d+)", open(POWERKEY, encoding="utf-8").read()).group(1))
     print("vendor key %d ms after the remote's wake, the projector app's wake guard %d ms" % (delay, guard))
     check("the capture's vendor key comes after the app's wake guard (a STB_POWER there is a real press)", delay > guard)
-    check("x50_power_keys.py RESUME is the shared rule's key (no second rule)",
-          x50_power_keys.RESUME == {resume_key.IR: (resume_key.SCANCODE,)})
-    check("every family of this replay has a row in resume_key.FAMILIES and back", set(FAM) == set(resume_key.FAMILIES))
-    base = resume_key.edit(open(os.path.join(V1, IR), encoding="utf-8").read(), "z9x")
-    check("the base layout every image installs carries the rule (vendors/xgimi/image/keylayout/%s key %d WAKEUP)"
-          % (IR, resume_key.SCANCODE), not base[1] and base[0] == open(os.path.join(V1, IR), encoding="utf-8").read())
+    check("every family of this replay has a row in FAMILIES and back", set(FAM) == set(FAMILIES))
+    line = [l for l in open(os.path.join(V1, IR), encoding="utf-8") if re.match(r"key\s+116\s", l)]
+    check("the layout that every image installs carries the rule (%s)" % line, len(line) == 1 and line[0].split()[2] == "WAKEUP")
     for fam in sorted(FAM):
-        injects, why = resume_key.FAMILIES[fam]
+        injects, why = FAMILIES[fam]
         print("== %s (stock power HAL sends the resume key: %s; %s)" % (fam, "yes" if injects else "no", why))
-        recipe_shape(fam)
         kl, short = layouts(fam), short_behavior(fam)
-        kind = "x50" if FAM[fam][2] == "x50_power_keys" else "gmpf"
+        kind = "x50" if FAM[fam][1] == "mt9681" else "gmpf"
         v = kl.get(VENDOR, ("-", []))
         if injects:
             a = framework(kl, VENDOR, True, short)
@@ -193,12 +163,15 @@ def main():
             check("%s: the vendor's resume key wakes a sleeping Android (stock: it is the wake)" % fam,
                   framework(kl, VENDOR, False, short) == "wake")
         else:
-            check("%s: stock sends no resume key, IR %d stays the user power key it was (%s)" % (fam, VENDOR[1], resume_key.USER),
+            check("%s: stock sends no resume key, IR %d stays the user power key it was (%s)" % (fam, VENDOR[1], USER),
                   v == ("STB_POWER", ["WAKE"]))
         if fam == "play6":   # pinned apart from the table: the Play 6 power HAL (MStar) has no resume key at all
             check("play6: IR %d is the user power key of every Lumen Play 6 image so far (STB_POWER WAKE)" % VENDOR[1],
                   v == ("STB_POWER", ["WAKE"]))
-        for k, want in sorted(USER_KEYS[kind].items()):
+        keys = dict(USER_KEYS[kind])
+        if fam == "play6":   # its own layout of this remote leaves 185 out on purpose, see the note there
+            keys[("Vendor_000d_Product_3841.kl", 185)] = "nothing"
+        for k, want in sorted(keys.items()):
             if k[0] == "Generic.kl" and kind != "x50":
                 continue
             got = framework(kl, k, True, short)

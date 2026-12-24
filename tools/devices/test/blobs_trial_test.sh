@@ -381,52 +381,31 @@ if want static; then
   grep -q '^ro.lumen.models=' "$HBIMG/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
   want="tag=lumen_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
   [ "$(grep -v '^#' "$HBIMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "HB blobs.conf: $(grep -v '^#' "$HBIMG/blobs.conf")"
-  for l in 'lumen,pub	install	0644	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc' \
-           'lumen,pub	install	0755	lumen_blobs.sh	{sys}/etc/lumen/lumen_blobs.sh' \
-           'lumen,pub	install	0644	blobs.conf	{sys}/etc/lumen/blobs.conf' \
-           'lumen,pub	install	0644	blobs_allow.txt	{sys}/etc/lumen/blobs_allow.txt'; do
-    grep -qxF "$l" "$HBIMG/steps.tsv" || fail "HB steps.tsv lacks: $l"
-  done
-  # one reader for every model: no recipe names another one, every image's ro.lumen.models is its device.conf models
-  grep -n -E 'hb_blobs_trial|blobs_stock_dsu|x50_blobs\.(sh|rc)' "$G"/devices/*/model.toml "$G"/vendors/*/*/*/*.toml "$G"/devices/*/image/steps.tsv \
-    && fail "a second blobs reader in a recipe"
-  for c in $(ls "$G/devices" | grep -v '^g0058$'); do
-    desc_exists "$G/devices/$c/build.conf" || continue
-    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -q 'release/ota/image/lumen_blobs.sh' || fail "$c build.conf lacks the one reader"
+  # one reader for every model, with the settings and the list that the image of the model names
+  for f in "$G"/image-plan/layer/plans/*.tsv; do
+    c=$(basename "$f" .tsv); [ "$c" = g0058 ] && continue   # the Play 6 has no such partition
+    for l in etc/init/lumen_blobs.rc:release/ota/image/lumen_blobs.rc etc/lumen/lumen_blobs.sh:release/ota/image/lumen_blobs.sh; do
+      grep -qF "$(printf 'file\t-\t%s\t%s\t' "${l%%:*}" "${l#*:}")" "$f" || fail "$c: ${l%%:*} is not ${l#*:}"
+    done
+    bc=$(awk -F'\t' '$1 == "file" && $3 == "etc/lumen/blobs.conf" { print $4 }' "$f")
+    [ -n "$bc" ] || { fail "$c: no blobs.conf"; continue; }
+    al=$(sed -n 's/^allow=//p' "$G/$bc")
+    grep -q "$(printf '^file\t-\tetc/lumen/%s\t' "$al")" "$f" || fail "$c: the image has no $al, which $bc names"
   done
   for pc in g0111/image/x50_prop.txt:g0111 g0111/image/x50_prop_pub.txt:g0111 g0111/image/x50max_prop_pub.txt:g0100 \
             h0061/image/h0061_prop_pub.txt:h0061 h0062/image/h0062_prop_pub.txt:h0062 h0063/image/h0063_prop_pub.txt:h0063; do
     dm=$(desc_text "$G/devices/${pc#*:}/device.conf" | sed -n 's/^models=//p')
     grep -qx "+ro.lumen.models=$dm" "$G/devices/${pc%%:*}" || fail "${pc%%:*}: ro.lumen.models is not '$dm'"
   done
-  # the RS30 recipe is shared (g0155, g0170): it checks ro.lumen.models={MODEL}, each model's build.conf sets MODEL
-  grep -qxF "*	line	{mn}/system/product/etc/build.prop	ro.lumen.models={MODEL}" \
-    "$G/devices/g0155/image/steps.tsv" || fail "RS30 steps.tsv: no ro.lumen.models line"
-  # the RS30 family's one prop file names ro.lumen.models from var.MODEL (props.py MODEL=), so every member's
-  # var.MODEL is its device.conf models and its var.NAME its device.conf name
-  grep -qx '+ro.lumen.models=@MODEL@' "$G/vendors/xgimi/lines/rs30/image/rs30_prop.txt" || fail "rs30_prop.txt: ro.lumen.models is not @MODEL@"
-  for c in $(python3 "$G/tools/devices/layered.py" --members "$G" rs30); do
-    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.MODEL=$(desc_text "$G/devices/$c/device.conf" | sed -n 's/^models=//p')" \
-      || fail "$c build.conf: var.MODEL is not its device.conf models"
-    python3 "$G/tools/devices/layered.py" "$G/devices/$c/build.conf" | grep -qxF "var.NAME=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf" | sed -n 's/^name=//p')" \
-      || fail "$c build.conf: var.NAME is not its device.conf name"
+  # the prop file of the RS30 family takes the name and the code from the model: every member's words are the ones of its device.conf
+  grep -qx '+ro.lumen.models=@MODEL@' "$G/vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt" || fail "rs30_prop_pub.txt: ro.lumen.models is not @MODEL@"
+  for f in $(grep -lx "$(printf 'recipe\trs30')" "$G"/image-plan/layer/plans/*.tsv) "$G/image-plan/layer/plans/g0082.tsv"; do
+    c=$(basename "$f" .tsv); d=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf")
+    grep -qxF "$(printf 'word.MODEL\t%s' "$(printf '%s\n' "$d" | sed -n 's/^models=//p')")" "$f" || fail "$c: the word MODEL is not its device.conf models"
+    grep -qxF "$(printf 'word.NAME\t%s' "$(printf '%s\n' "$d" | sed -n 's/^name=//p')")" "$f" || fail "$c: the word NAME is not its device.conf name"
   done
   desc_text "$G/devices/g0082/device.conf" | grep -q "^models=G0082\$" || fail "Z9X device.conf models changed"
-  # the Z9X image on the source base: z9x_prop.txt (props.py apply) names the models, the reader's rows are place rows
   grep -qx "+ro.lumen.models=G0082" "$G/devices/g0082/image/z9x_prop.txt" || fail "z9x_prop.txt: ro.lumen.models is not 'G0082'"
-  grep -q "^!image	run_root	props.py	apply	{in}/z9x_prop.txt	" "$G/devices/g0082/image/steps.tsv" \
-    || fail "Z9X steps.tsv: z9x_prop.txt is not applied"
-  grep -qF "	line	ro.lumen.models={models}" "$G/devices/g0082/image/props.tsv" || fail "the Z9X props recipe writes no ro.lumen.models"
-  for l in '!image	place	lumen_blobs.sh	{sys}/etc/lumen/lumen_blobs.sh	0755	0	0	{LABEL}' \
-           '!image	place	blobs.conf	{sys}/etc/lumen/blobs.conf	0644	0	0	{LABEL}' \
-           '!image	place	lumen_blobs.rc	{sys}/etc/init/lumen_blobs.rc	0644	0	0	{LABEL}'; do
-    grep -qxF "$l" "$G/devices/g0082/image/steps.tsv" || fail "Z9X steps.tsv lacks: $l"
-  done
-  # the HB recipe pins the reader, its rc and the HB settings by sha256: the pins are these files
-  for f in "$G/release/ota/image/lumen_blobs.rc" "$G/release/ota/image/lumen_blobs.sh" "$HBIMG/blobs.conf"; do
-    grep -qxF "pub	sha	$(basename "$f")	$(sha256sum "$f" | cut -d' ' -f1)" "$HBIMG/steps.tsv" \
-      || fail "HB steps.tsv: no sha pin of the current $(basename "$f")"
-  done
   # every model's reader settings carry exactly the keys the reader takes
   for f in "$G/release/ota/image/blobs.conf" "$G/devices/g0111/image/blobs.conf" "$HBIMG/blobs.conf"; do
     k=$(grep -v -e '^#' -e '^$' "$f" | cut -d= -f1 | tr '\n' ' ')

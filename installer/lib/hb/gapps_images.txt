@@ -6,7 +6,7 @@
 # erofs-utils give the same image on every computer. A hash of an image is not a Google file.
 # Made by: python3 -I devices/g0130/image/hb_gapps_allow.py image ZIP --allow devices/g0130/image/
 # gapps_allow.txt (independent Python tar writer, mkfs.erofs of installer/tools/erofs-utils); cross-checked with
-# the installer's own bash writer (gi_tar / gi_build) and the linux-x86_64 erofs-utils on build-host: same bytes.
+# the installer's own bash writer (gi_tar / gi_build) and the linux-x86_64 erofs-utils: same bytes.
 # Checked by: python3 -I devices/g0130/image/hb_gapps_allow.py image-check devices/g0130/image/
 # gapps_images.txt devices/g0130/image/gapps_allow.txt
 #

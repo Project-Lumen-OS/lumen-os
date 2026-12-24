@@ -62,7 +62,7 @@ platform and hardware):
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
   prop_namespace    the property namespace of this device's image (ro.lumen on every model since the round 2 rename)
-  keys_dir          private keys, on the Mac only: under ~/.lumen-keys, never inside the tree
+  keys_dir          private keys: {keys} or a folder in it, the directory of your keys (LUMEN_KEYS), never inside the tree
   certs             optional: the folder of the public certificates of those keys (platform, ota, apex/), when it
                     is not devices/<codename>/certs (tools/devices/gen_device_keys.sh)
   app_prefix        folder prefix under apps/ for apps of this device only
@@ -87,8 +87,7 @@ platform and hardware):
                     row with its argument range); APP must be hal_app or a hal_more app of this device and the list's
                     file name unbanned_<app in lower case>.tsv under devices/<codename>/research (t20, X50 menu)
   apps              optional: device-only apps under apps/<name> (list)
-  image             optional: none = a model with its data but no image recipe yet (no build.conf; tools/build/build.py
-                    check and the release kit skip it), e.g. a line read from the official packages before its image
+  image             optional: none = a model with its data but no image yet (no build.conf; the release kit skips it), e.g. a line read from the official packages before its image
   vendor            optional: the projector vendor, vendors/<vendor>/vendor.conf (an XGIMI line includes
                     vendors/xgimi/xgimi.device.conf); with it hal_family names one of that file's families=
   hal_family        optional: the HAL family adapter of the one projector app (vendors/<vendor>/hal/<f>)
@@ -101,14 +100,12 @@ platform and hardware):
                     dlp_parts.py writes the About rows' data table apps/core/lumen-about/assets/lumen_about/
                     dlp_parts.tsv, installer_catalog.py the catalog key dlp_controller of Lumen OS Live)
 
-devices/<codename>/build.conf, same format: the image build descriptor of tools/build/build.py (every key in
-tools/build/README.md); the registry reads its host keys, the builder checks the rest (build.py check):
-  host        the build host (ssh name), builder.env (BUILDER of ~/.config/lumen/builder.env) or local (the Mac)
-  remote_dir  the folder under the build host's home: inputs in <remote_dir>/in, outputs next to it
-  variants    NAME:ARGS of each image variant (ARGS comma-separated, may be empty) (list)
-  fs          the image's file system, must equal the device's image_fs
-  stage_dir   optional: a folder (relative to the source tree) of signed build outputs staged whole into <remote_dir>/in;
-              signed on the Mac, never a key (build.py run refuses key-like files)
+devices/<codename>/build.conf, same format: the [build] table, what the tools that sign and release an image have to know
+beside the registry (tools/release/README.md). What an image has in it is said by image-plan alone:
+  host        the computer that has the finished images (ssh name), builder.env (BUILDER of ~/.config/lumen/builder.env)
+              or local (the signing computer)
+  remote_dir  the folder under its home
+  stage_dir   optional: a folder (relative to the source tree) of signed build outputs, never a key
 """
 import os
 import re
@@ -139,10 +136,9 @@ ENUMS = {
     "status": ("supported", "research"),
 }
 PATHS = ("certs", "forks", "hal_app", "hal_codes", "hal_banned", "hal_allowed")
-IMAGE_KEYS = ("host", "remote_dir", "variants", "fs")
-IMAGE_LISTS = ("variants",)
+IMAGE_KEYS = ("host", "remote_dir")
 IMAGE_OPTIONAL = ("stage_dir",)
-# a path under these folders is private (publish_audit.py excludes it): absent from a public checkout, reported only
+# a path under these folders names notes that are not in this repository: it is reported only
 PRIVATE_PATHS = ("research/",)
 BUILT_IN_FLOWS = ("z9x-usb", "play6-wifi")
 # the installer profile keys that may say TODO (installer/lib/devices.conf header, the installers' TODO_KEYS)
@@ -315,13 +311,13 @@ def image(root, codename):
     missing = [k for k in IMAGE_KEYS if k not in vals]
     if missing:
         raise RegistryError("%s: missing %s" % (p, " ".join(missing)))
-    out = {k: (v.split() if k in IMAGE_LISTS else v) for k, v in vals.items()}
+    out = dict(vals)
     for k in IMAGE_OPTIONAL:
         out.setdefault(k, "")
     return out
 
 
-def validate_image(root, codename, image_fs, errs, notes):
+def validate_image(root, codename, errs):
     rel = "devices/%s/build.conf" % codename
     p = os.path.join(root, rel)
     if not layered.exists(p):
@@ -331,11 +327,6 @@ def validate_image(root, codename, image_fs, errs, notes):
     for k in IMAGE_KEYS:
         if k not in vals:
             errs.append("%s: missing %s" % (rel, k))
-    if "fs" in vals and vals["fs"] != image_fs:
-        errs.append("%s: fs=%s, but device.conf says image_fs=%s" % (rel, vals["fs"], image_fs))
-    for v in vals.get("variants", "").split():
-        if not re.match(r"^[a-z0-9]+:", v):
-            errs.append("%s: variant %r is not NAME:ARGS" % (rel, v))
     sd = vals.get("stage_dir", "")
     if sd and (sd.startswith("/") or ".." in sd.split("/") or not re.match(r"^[A-Za-z0-9._/-]+$", sd)):
         errs.append("%s: stage_dir %r must be a plain relative path" % (rel, sd))
@@ -492,19 +483,19 @@ def validate(root):
         kd = vals.get("keys_dir")
         if kd is not None:
             full = os.path.realpath(os.path.expanduser(kd))
-            if not (kd == "~/.lumen-keys" or kd.startswith("~/.lumen-keys/")):
-                errs.append("%s: keys_dir %s is not under ~/.lumen-keys" % (rel, kd))
+            if not (kd == layered.KEYS or kd.startswith(layered.KEYS + "/")):
+                errs.append("%s: keys_dir %s is not in the directory of your keys ({keys}, LUMEN_KEYS)" % (rel, kd))
             elif full == os.path.realpath(root) or full.startswith(os.path.realpath(root) + os.sep):
                 errs.append("%s: keys_dir %s resolves inside the tree" % (rel, kd))
             elif ".." in kd.split("/"):
                 errs.append("%s: keys_dir %s has a .. part" % (rel, kd))
         if "codename" in vals:
-            validate_image(root, folder, vals.get("image_fs"), errs, notes)
+            validate_image(root, folder, errs)
         for k in PATHS + ("hal_codes_also", "hal_codes_iface"):
             for v in (vals.get(k) or "").split() if k in ("hal_codes_also", "hal_codes_iface") else [vals.get(k)]:
                 if v and v != "none" and not os.path.exists(os.path.join(root, v)):
                     if v.startswith(PRIVATE_PATHS):
-                        notes.append("%s: %s=%s not in this tree (private)" % (rel, k, v))
+                        notes.append("%s: %s is a table made from the stock firmware, which is not in this repository. Checks that read it are skipped" % (rel, k))
                     else:
                         errs.append("%s: %s=%s does not exist" % (rel, k, v))
         for k in ("hal_codes_also", "hal_codes_iface"):

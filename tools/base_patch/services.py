@@ -8,7 +8,7 @@
   services.py check BASE ROOT       ROOT (an image tree, or the out dir) holds exactly the pinned patched files
   services.py files BASE            the image paths and pinned sha256 of the patched files
 
-build (builder-llm: docker, the base build's host tools and boot image):
+build (Docker, the base build's host tools and boot image):
   1. every input is the pinned one (framework.tsv: the six shipped files, the class loader jar, the two profile
      listings of frameworks/base/services, the LineageOS 21 sources of the replaced classes);
   2. dexpreopt proof: profman and dex2oat with the soong command of the base build (services_dexpreopt.sh) on the

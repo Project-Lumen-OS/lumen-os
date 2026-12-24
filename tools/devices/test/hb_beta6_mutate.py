@@ -72,9 +72,7 @@ def tree(dst):
     os.makedirs(os.path.join(dst, "tools/i18n"), exist_ok=True)
     shutil.copy2(os.path.join(G, "tools/i18n/res_strings.py"), os.path.join(dst, "tools/i18n/res_strings.py"))
     # the one reader of menu profiles the check imports (the HB profile itself is read only when present)
-    os.makedirs(os.path.join(dst, "tools/devices"), exist_ok=True)
-    for f in ("menu_layers.py", "layered.py"):
-        shutil.copy2(os.path.join(G, "tools/devices", f), os.path.join(dst, "tools/devices", f))
+    shutil.copytree(os.path.join(G, "tools/apps"), os.path.join(dst, "tools/apps"))
 
 SRC_BASES = ("vendors/xgimi/hal/aidl-gmpf", "vendors/xgimi/hal/gmpf", "apps/LumenProjector/core")
 

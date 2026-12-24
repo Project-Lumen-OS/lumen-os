@@ -10,7 +10,7 @@
 2. the tree: every build.conf and device.conf of devices/ resolves; a key every model of a family file gives itself
    with the same value (after {codename}) is an error: it belongs in that family file (no copies); the same for data
    files and app recipes: a model's copy of its family's file, or one file byte-equal in all models of a family;
-3. the builder stages each descriptor's family files (tools/build/build.py files) and the staged copy resolves.
+3. a flat folder with the sources of a descriptor resolves to the same keys.
 Exit 0 green, 1 red.
 """
 import os
@@ -183,19 +183,11 @@ for d in sorted(os.listdir(os.path.join(G, "vendors"))) if os.path.isdir(os.path
 ok("no family folder left under devices/ (devices/_family moved to vendors/<v>/<axis>/)",
    not os.path.isdir(os.path.join(G, "devices", "_family")))
 
-# ---- 3. staging
+# ---- 3. one folder
 for c in ("g0082", "g0111", "h0063", "g0155", "g0170"):
     if not layered.exists(os.path.join(D, c, "build.conf")):
         continue
-    out = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/build/build.py"), "files", c], cwd=G,
-                         capture_output=True, text=True).stdout.split()
-    fams = [os.path.relpath(p, G) for p in layered.sources(os.path.join(D, c, "build.conf"))]
-    ok("%s: build.py files stages the descriptor and its family files %s" % (c, " ".join(fams[1:])),
-       all(f in out for f in fams) and "tools/devices/layered.py" in out)
-    names = [os.path.basename(f) for f in out]
-    ok("%s: staged names are unique" % c, len(names) == len(set(names)))
-    # the build host reads build.conf from that flat folder: every TOML the extends chain opens must be staged (a
-    # model whose family keeps no build table, the Z9X, still opens its family files)
+    # a tool takes the descriptor to another computer in one flat folder: every TOML of the extends chain has to be in it
     flat = tempfile.mkdtemp()
     for f in layered.sources(os.path.join(D, c, "build.conf")):
         shutil.copy(f, flat)
@@ -204,7 +196,7 @@ for c in ("g0082", "g0111", "h0063", "g0155", "g0170"):
     except (OSError, layered.LayerError):
         same = False
     shutil.rmtree(flat)
-    ok("%s: a flat folder of its staged sources reads the same build.conf" % c, same)
+    ok("%s: a flat folder of its sources reads the same build.conf" % c, same)
 
 print("family_test: %s" % ("RED %d" % len(bad) if bad else "GREEN"))
 sys.exit(1 if bad else 0)

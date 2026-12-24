@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # installer_x50_image.sh: the installer (installer/lumen-install.sh, this tree, a copy) against a REAL signed X50
 # test image: the X50 profile accepts it, the Z9X way refuses it. Fake projectors only (adb / fastboot stubs as
-# tools/devices/test/installer_x50.sh), nothing is written anywhere but a temp dir. On the Mac or Linux:
+# tools/devices/test/installer_x50.sh), nothing is written anywhere but a temp dir. On macOS or Linux:
 #   bash tools/devices/test/installer_x50_image.sh DIR
 # DIR holds lumen-os-x50-<tN>-test-system.img (the composer's system_x50-tN-net.img under the name the signed list
 # gives it), SHA256SUMS naming it and SHA256SUMS.sig made with the g0111 ota key (devices/g0111/image/

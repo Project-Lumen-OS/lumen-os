@@ -3,7 +3,7 @@
      /system/etc/sysconfig/lumen-gapps.xml. The no-Google Play 6 image never carries it. Fork of
      tools/ota/image/lumen-gapps-addon-sysconfig.xml (tools/play6/forks.tsv); sign_play6.py gms checks that its
      elements stay exactly the Z9X layer's. Later the lumen_gapps add-on shows the same lines through its
-     sysconfig overlay (docs/play6/OTA_GMS_PLAN.md section 3).
+     sysconfig overlay.
      - initial-package-state: LineageOS 21 starts a first-seen system package with a LAUNCHER activity in the
        "stopped" state (config_stopSystemPackagesByDefault); the Android TV Remote Service starts only from
        BOOT_COMPLETED, Play's boot and auto-update work, GMS / GSF (precaution);

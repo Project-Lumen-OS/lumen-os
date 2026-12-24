@@ -9,7 +9,7 @@ third-party sources excluded); every app with Java sources (apps/<App>/src) is i
 test as test sources, and the Android framework headers (apps/sdk/framework-full-headers.jar) as a library, so
 navigation and highlighting work. The shared modules apps/core/* are modules too and every
 module depends on them, the way the recipes assemble an app from its folder and those modules. Nothing is built
-by IntelliJ: the apps are built by apps/build_apk.sh and the per-app scripts. the HB app is apps/LumenProjector/core with the aidl-gmpf adapter and its manifest patch
+by IntelliJ: the apps are built by ./gradlew app and the per-app scripts. the HB app is apps/LumenProjector/core with the aidl-gmpf adapter and its manifest patch
 (vendors/xgimi/lines/hb/app/LumenProjector.layers).
 """
 import os

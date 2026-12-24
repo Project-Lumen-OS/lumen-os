@@ -751,7 +751,7 @@ def verify_sig(data, sig, pems):
         for i, pem in enumerate(pems):
             c, k = Path(t) / ("c%d" % i), Path(t) / ("k%d" % i)
             c.write_text(pem)
-            # the key from stdout: LibreSSL (the Mac's openssl) prints it there and leaves -out empty
+            # the key from stdout: LibreSSL (the openssl of macOS) prints it there and leaves -out empty
             r = subprocess.run(["openssl", "x509", "-in", str(c), "-pubkey", "-noout"], capture_output=True)
             k.write_bytes(r.stdout)
             if r.returncode == 0 and subprocess.run(["openssl", "dgst", "-sha256", "-verify", str(k), "-signature", str(s),

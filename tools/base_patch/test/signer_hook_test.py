@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The signers sign a base APK with its base_patch fix: HB, RS30 and Titan (tools/devices/sign_device.py), the X50
-family (devices/g0111/image/sign_x50_base.py) and the Play 6 (tools/sign/sign_play6.py)."""
+"""The signers sign a base APK with its base_patch fix: all models with one key for the platform set
+(tools/devices/sign_device.py) and the Play 6 (tools/sign/sign_play6.py)."""
 import hashlib
 import inspect
 import os
@@ -13,7 +13,6 @@ T = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(os.path.dirname(T)))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-sys.path.insert(0, os.path.join(G, "devices", "g0111", "image"))
 sys.path.insert(0, os.path.join(G, "tools", "sign"))
 sys.path.insert(0, T)
 import sign_device as sd  # noqa: E402
@@ -38,10 +37,6 @@ def main():
     path = "system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk"
     check("stage_base signs what resign_input returns",
           "sign_tar.resign_apk, resign_input(r, work)" in inspect.getsource(sd.stage_base))
-    check("the X50 family base signs what resign_input returns",
-          'sign_tar.resign_apk, sign_device.resign_input({"path": n, "file": p}, work), dst'
-          in open(os.path.join(G, "devices", "g0111", "image", "sign_x50_base.py"), encoding="utf-8").read())
-    # (read as text: the module stops at import when no model is on the Z9X 1.0.9 image any more)
     check("the Play 6 base signs the base_patch copy",
           'sign_tar.resign_apk, base_patch.patched_apk(r["path"], r["file"], work) or r["file"],'
           in inspect.getsource(sign_play6.stage_base))

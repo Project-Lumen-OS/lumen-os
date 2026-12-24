@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# gen_device_keys.sh: generate the platform key and the OTA key of a device of the registry on the Mac (maintainer
+# gen_device_keys.sh: generate the platform key and the OTA key of a device of the registry (maintainer
 # only, once per device). the design notes; rule S1 of the design notes for every
 # device: no image of one projector, and no APK in it, is signed with a certificate another projector trusts.
 #
@@ -25,15 +25,15 @@
 #   KEYS_DIR/FINGERPRINTS.txt, KEYS_DIR/README.txt; KEYS_DIR and KEYS_DIR/ota mode 700
 # Only the public certificates enter the tree: devices/<codename>/certs/{platform,ota,ota_next}.x509.pem
 # (make_otacerts.py makes otacerts.zip of ota and ota_next) and installer/certs/<installer_id>/ota.x509.pem. The
-# private keys stay on the Mac: never in the project tree, on a build server, in git or a cloud folder. Prints
+# private keys stay where they are made: never in the project tree, on a build server, in git or a cloud folder. Prints
 # paths and certificate fingerprints only, never a key.
 #
-# Refuses: a KEYS_DIR inside the project tree, ~/.lumen-keys itself (the Lumen release key set), the keys_dir
-# of any other device of the registry (~/.lumen-keys/play6, ~/.lumen-keys/goat_elegant, ...: one key set per
+# Refuses: a KEYS_DIR inside the project tree, {keys} itself (the Lumen release key set), the keys_dir
+# of any other device of the registry ({keys}/play6, {keys}/goat_elegant, ...: one key set per
 # projector), any existing key or certificate in KEYS_DIR (it never overwrites: replacing a platform key means a
 # data wipe on every projector that ran an image signed with the old one), and a certificate equal to one of
-# tools/sign/release_certs, tools/sign/testcerts, apps/sdk/platform.x509.pem, tools/play6/certs, the
-# devices/<other>/certs of every other device, or any *.x509.pem under ~/.lumen-keys outside KEYS_DIR.
+# keys/public, tools/sign/testcerts, apps/sdk/testkeys/platform.x509.pem, tools/play6/certs, the
+# devices/<other>/certs of every other device, or any *.x509.pem under {keys} outside KEYS_DIR.
 #
 # APEX keys (--apex; Play 6 p0-2-signing Finding A, X50 t12): in KEYS_DIR/apex (mode 700), per module <m>:
 #   <m>.pem         payload key, RSA-4096 PEM (signs the AVB hashtree footer of apex_payload.img)
@@ -47,7 +47,7 @@
 # validity and the FINGERPRINTS.txt header of the device's existing APEX certificates (default: /O=Lumen OS/OU=KEY_OU/
 # CN=Lumen OS <codename> APEX <m>, DAYS). Refuses: a KEYS_DIR without the device's platform key (or whose certificate
 # is not <certs>/platform.x509.pem), a public file in <certs>/apex that differs from the key, and any certificate or
-# payload key equal to one another projector trusts (the Lumen release and AOSP test certificates, ~/.lumen-keys, the
+# payload key equal to one another projector trusts (the Lumen release and AOSP test certificates, {keys}, the
 # certs of every other device, this device's platform and OTA certificates).
 set -euo pipefail
 
@@ -113,19 +113,19 @@ PY
     HEAD=$(sed -n '/^#/!q;p' "$PUB/FINGERPRINTS.txt")
   else
     HEAD="# Lumen OS $C APEX keys (public). Per module: SHA-256 of the container certificate (DER) and of the
-# payload public key (AVB format = the apex_pubkey entry). Private keys: ${KD/#$HOME/~}/apex (Mac only)."
+# payload public key (AVB format = the apex_pubkey entry). Private keys: {keys}/${KD##*/}/apex."
   fi
   umask 077
   mkdir -p "$AK"; chmod 700 "$AK"
   # every certificate and payload key another projector trusts, and this device's own platform and OTA certificates
   FOREIGN=$(mktemp); trap 'rm -f "$FOREIGN"' EXIT
-  { find "$ROOT/tools/sign/release_certs" "$ROOT/tools/sign/testcerts" "$ROOT/tools/play6/certs" "$ROOT/devices" \
+  { find "$ROOT/keys/public" "$ROOT/tools/sign/testcerts" "$ROOT/tools/play6/certs" "$ROOT/devices" \
          -path "$PUB" -prune -o -name '*.x509.pem' -print 2>/dev/null
-    printf '%s\n' "$ROOT/apps/sdk/platform.x509.pem" "$HOME"/.lumen-keys/*.x509.pem "$HOME"/.lumen-keys/apex/*.x509.pem
+    printf '%s\n' "$ROOT/apps/sdk/testkeys/platform.x509.pem" "${LUMEN_KEYS:-$HOME/.lumen-keys}"/*.x509.pem "${LUMEN_KEYS:-$HOME/.lumen-keys}"/apex/*.x509.pem
   } | while IFS= read -r c; do if [ -f "$c" ]; then der_sha "$c"; fi; done >> "$FOREIGN"
-  { find "$ROOT/tools/sign/release_certs" "$ROOT/tools/play6/certs" "$ROOT/devices" -path "$PUB" -prune -o \
+  { find "$ROOT/keys/public" "$ROOT/tools/play6/certs" "$ROOT/devices" -path "$PUB" -prune -o \
          -name '*.avbpubkey' -print 2>/dev/null
-    printf '%s\n' "$HOME"/.lumen-keys/apex/*.avbpubkey
+    printf '%s\n' "${LUMEN_KEYS:-$HOME/.lumen-keys}"/apex/*.avbpubkey
   } | while IFS= read -r a; do if [ -f "$a" ]; then sha256in < "$a"; fi; done >> "$FOREIGN"
   for m in $MODS; do
     case $m in *[!A-Za-z0-9._]*|.*) die "bad module name $m in $MF" ;; esac
@@ -154,7 +154,7 @@ PY
     rsa4096 -inform DER -in "$AK/$m.pk8" || die "apex/$m.pk8 is not an RSA-4096 key"
     for d in "$(der_sha "$AK/$m.x509.pem")" "$(sha256in < "$AK/$m.avbpubkey")"; do
       ! grep -qx "$d" "$FOREIGN" || die "an APEX key of $m is trusted by another projector, is a platform or OTA key or an AOSP test key (rule S1)"
-      ! grep -rqi "$d" "$ROOT/tools/sign/release_certs" --include=FINGERPRINTS.txt || die "an APEX key of $m is listed in tools/sign/release_certs (rule S1)"
+      ! grep -rqi "$d" "$ROOT/keys/public" --include=FINGERPRINTS.txt || die "an APEX key of $m is listed in keys/public (rule S1)"
     done
   done
   { echo "$HEAD"
@@ -189,11 +189,11 @@ KD=${2:-$(reg keys_dir)}
 case $KD in "~/"*) KD=$HOME/${KD#\~/} ;; esac
 case $KD in /*) ;; *) die "KEYS_DIR must be an absolute path or start with ~/: $KD" ;; esac
 case $KD in
-  *"XGIMI PLAY 6"*|*/gsi/*|*/gsi|"$G"|"$G"/*|"$ROOT"|"$ROOT"/*) die "refusing to create keys inside the project tree: $KD" ;;
+  "$G"|"$G"/*|"$ROOT"|"$ROOT"/*) die "refusing to create keys inside the project tree: $KD" ;;
 esac
 p=$KD; while [ ! -d "$p" ]; do p=$(dirname "$p"); done
 case $(cd "$p" && pwd -P)/ in
-  *"XGIMI PLAY 6"*|*/gsi/*) die "refusing to create keys inside the project tree: $KD" ;;
+  "$(cd "$G" && pwd -P)"/*) die "refusing to create keys inside the project tree: $KD" ;;
 esac
 [ -n "$OPENSSL" ] || die "no openssl"
 same_dir() { [ -d "$1" ] && [ -d "$2" ] && [ "$(cd "$1" && pwd -P)" = "$(cd "$2" && pwd -P)" ]; }
@@ -201,7 +201,7 @@ real_kd=$KD
 [ -d "$KD" ] && real_kd=$(cd "$KD" && pwd -P)
 # every other device's key folder (one key set per projector), and the Lumen release set itself
 others=$(python3 -B "$H/devices.py" --root "$ROOT" list | cut -f1 | grep -vx -- "$C" || true)
-okd="$HOME/.lumen-keys $HOME/.lumen-keys/play6"
+okd="${LUMEN_KEYS:-$HOME/.lumen-keys} ${LUMEN_KEYS:-$HOME/.lumen-keys}/play6"
 for o in $others; do
   x=$(python3 -B "$H/devices.py" --root "$ROOT" get "$o" keys_dir)
   case $x in "~/"*) x=$HOME/${x#\~/} ;; esac
@@ -221,19 +221,19 @@ s1_cert() {  # cert-file [also-refuse-these-digests...]: prints the SHA-256 of t
   "$OPENSSL" x509 -in "$f" -noout 2>/dev/null || die "$f is not a certificate"
   fp=$("$OPENSSL" x509 -in "$f" -outform DER | sha256in)
   pk=$(spki "$f")
-  { printf '%s\n' "$G/apps/sdk/platform.x509.pem" "$G"/tools/sign/testcerts/*.x509.pem
-    find "$G/tools/sign/release_certs" "$G/tools/play6/certs" -name '*.x509.pem'
+  { printf '%s\n' "$G/apps/sdk/testkeys/platform.x509.pem" "$G"/tools/sign/testcerts/*.x509.pem
+    find "$G/keys/public" "$G/tools/play6/certs" -name '*.x509.pem'
     for o in $others; do
       for r in "$G" "$ROOT"; do [ ! -d "$r/devices/$o/certs" ] || find "$r/devices/$o/certs" -name '*.x509.pem'; done
     done
     # every certificate of the maintainer's key folders but this device's own (the Z9X set, play6/, goat_elegant/, ...)
-    [ ! -d "$HOME/.lumen-keys" ] || find "$(cd "$HOME/.lumen-keys" && pwd -P)" -path "$real_kd" -prune -o -name '*.x509.pem' -print; } | while IFS= read -r c; do
+    [ ! -d "${LUMEN_KEYS:-$HOME/.lumen-keys}" ] || find "$(cd "${LUMEN_KEYS:-$HOME/.lumen-keys}" && pwd -P)" -path "$real_kd" -prune -o -name '*.x509.pem' -print; } | while IFS= read -r c; do
     [ -f "$c" ] || continue
     # the certificate, and its key: a new certificate for a key another projector trusts is no new key
     [ "$("$OPENSSL" x509 -in "$c" -outform DER | sha256in)" != "$fp" ] || die "$f equals $c (rule S1)"
     [ "$(spki "$c")" != "$pk" ] || die "$f has the public key of $c (rule S1)"
   done || exit 1
-  if grep -rqi "$fp" "$G/tools/sign/release_certs" "$G/tools/play6/certs" --include=FINGERPRINTS.txt; then
+  if grep -rqi "$fp" "$G/keys/public" "$G/tools/play6/certs" --include=FINGERPRINTS.txt; then
     die "$f is listed in a FINGERPRINTS.txt of another key set (rule S1)"
   fi
   for o in $others; do
@@ -272,7 +272,7 @@ gen() { # dir name bits cn: one key pair, private key never printed
 umask 077
 mkdir -p "$KD/ota"
 chmod 700 "$KD" "$KD/ota"
-real_kd=$(cd "$KD" && pwd -P)   # the folder just made: s1_cert skips only it under ~/.lumen-keys
+real_kd=$(cd "$KD" && pwd -P)   # the folder just made: s1_cert skips only it under {keys}
 gen "$KD" platform 2048 "Lumen OS $C platform"
 FP=$(s1_cert "$KD/platform.x509.pem")
 ota_cert_ok() {  # name: an OTA certificate as update_engine and the OTA tools need it
@@ -296,7 +296,7 @@ NFP=$(s1_cert "$KD/ota/ota_next.x509.pem" "$FP" "$OFP")
 } > "$KD/FINGERPRINTS.txt"
 cat > "$KD/README.txt" <<EOF
 Lumen OS keys of $C (tools/devices/gen_device_keys.sh). Private: platform.pk8, ota/ota.pk8 and ota/ota_next.pk8
-(the spare OTA key) never leave this Mac (not the project tree, not a build server, not git, not a cloud folder).
+(the spare OTA key) never leave this computer (not the project tree, not a build server, not git, not a cloud folder).
 Only the .x509.pem certificates are public; copies are in ${CERTS#"$ROOT"/}/ and installer/certs/$IID/.
 EOF
 chmod 644 "$KD/FINGERPRINTS.txt" "$KD/README.txt"

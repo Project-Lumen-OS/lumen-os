@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's FLOW=ab-fastbootd way (installer/lumen-install.sh, the abf_* functions), for the
-# first projector of installer/lib/devices.conf with that FLOW. On the Mac or Linux, no projector, no network:
+# first projector of installer/lib/devices.conf with that FLOW. On macOS or Linux, no projector, no network:
 #   bash tools/devices/test/installer_hb.sh
 # Every value of the projector (model, board, fastbootd product, firmware, slots, KEEP, WIPE_PARTS, SYSTEM_MAX,
 # its Lumen OS property, image token, allow-list) is read from lib/devices.conf, so this file names none of them.

@@ -15,8 +15,8 @@ import re
 import sys
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 ROW = "picture.anti_rbe"
 MODE = "picture.anti_rbe_mode"
@@ -52,7 +52,7 @@ ok("every model profile has a stock row here (%d profiles)" % len(profiles), sor
 for c in profiles:
     rows = [s for s in STOCK if s[0] == c]
     stock = {r[1]: r[3] == "yes" and r[4] == "true" for r in rows if r[5] == "open"}
-    menu = menu_layers.effective(os.path.join(G, "devices", c, "menu.json"))
+    menu = lumen_apps.menu(os.path.join(G, "devices", c, "menu.json"))
     shown = ROW in menu.get("features", {})
     ok("%s: the profile offers rainbow reduction iff a stock model of it shows it (%s)" % (c, ", ".join(
         "%s %s" % (k, "yes" if v else "no") for k, v in sorted(stock.items()))), shown == any(stock.values()))
@@ -65,7 +65,7 @@ for c in profiles:
         ok("%s: the mode row offers standard and enhanced" % c, menu["features"][MODE].get("options") == ["standard", "enhanced"])
     if not shown:
         ok("%s: a layer turns the row off with its reason" % c,
-           any((layer.get("off") or {}).get(ROW) for _, layer in menu_layers.chain(os.path.join(G, "devices", c, "menu.json"))))
+           any((layer.get("off") or {}).get(ROW) for _, layer in lumen_apps.chain(os.path.join(G, "devices", c, "menu.json"))))
     if c == "g0130":
         for code, want in sorted(stock.items()):
             ok("%s %s: model_features.tsv %s ANTI_RBE" % (c, code, "keeps" if want else "hides"),

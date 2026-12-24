@@ -28,14 +28,14 @@ HERE = Path(os.path.abspath(__file__)).parent
 G = HERE.parents[2]
 sys.path.insert(0, str(G / "tools" / "devices"))
 sys.path.insert(0, str(G / "release" / "ota"))
-import menu_layers  # noqa: E402
-sys.path.insert(0, str(G / "devices" / "g0111" / "image"))
+sys.path.insert(0, str(G / "tools" / "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 sys.path.insert(0, str(HERE))
 import devices as registry  # noqa: E402
 import dsu_revisions  # noqa: E402
 import installer_catalog as ic  # noqa: E402
 import installer_index as ix  # noqa: E402
-import x50_family  # noqa: E402
+import image_plan  # noqa: E402
 
 # codename, model, installer id, stock product, X50 counterpart (its HumanDetect.ini and laser tables), GmpfModel row,
 # update file of xgimiconfig/<model>/system.ini, sha256 of the stock vendor/etc/xgimimodelname/<model>/build.prop
@@ -150,8 +150,8 @@ def hal_cases(c, mc, iid, prod, twin, row, *_):
 
 def menu_cases(c, mc, iid, prod, twin, *_):
     D = G / "devices" / c
-    m = menu_layers.effective(str(D / "menu.json"))
-    mx = menu_layers.effective(str(G / "devices" / twin / "menu.json"))
+    m = lumen_apps.menu(str(D / "menu.json"))
+    mx = lumen_apps.menu(str(G / "devices" / twin / "menu.json"))
     check(m["device"] == c and m["model"] == mc and m["adapter"] == mx["adapter"], "menu profile of %s / %s, Mt9681Features" % (c, mc))
     pm = m["features"]["picture.mode"]
     check(pm["options"] == TITAN_MODES + list(TITAN_DV), "%s: picture modes of the stock TITAN tree" % c)
@@ -205,8 +205,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
           "%s: the light level, the iris and the dynamic black, as the stock tree has them (StockLight)" % c)
     check(a.get("picture.iris", {}).get("options") == ["dynamic", "f2", "f3", "f4", "f5_5", "f7"],
           "%s: the iris in the order of the stock node picture_iris_ring_adjustment_diana" % c)
-    lay = subprocess.run([sys.executable, "-B", str(G / "tools/devices/assemble_app.py"), "--root", str(G), "--device", c,
-                          "--app", "LumenProjector", "--show"], capture_output=True, text=True).stdout
+    lay = lumen_apps.ask(str(G), "recipe", c, "LumenProjector")
     check("devices/%s/menu.json assets/lumen_menu/menu.json" % c in lay and not re.search(r"devices/(g0100|g0111|h006[0-9])/menu", lay.replace("devices/%s/" % c, "")),
           "the menu app carries the %s profile" % c)
 
@@ -241,25 +240,24 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
     oc = ota_conf.device(str(G), c)["ota"]
     check(oc["wire_id"] == iid and oc["manifest_tag"] == "x50" and oc["package_tag"] == iid + "-{version}"
           and oc.get("stage_channel") == iid + "-test", "%s ota.conf: wire id, tag x50, package tag, stage channel %s" % (c, oc))
-    eff = x50_family.read_conf(str(D / "build.conf"))
-    check(eff.get("ota_channel.pub") == iid + "-test", "%s build.conf: the public image reads %s-test" % (c, iid))
+    check("+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-test.json" % iid in pub,
+          "%s prop file: the public image reads %s-test" % (c, iid))
     r = subprocess.run([sys.executable, "-B", str(G / "release/ota/make_otacerts.py"), "--device", c, "--root", str(G),
                         "--check", str(D / "image" / "otacerts.zip")], capture_output=True, text=True)
     check(r.returncode == 0, "%s otacerts.zip = its ota + ota_next certificates: %s" % (c, (r.stdout + r.stderr).strip()[-200:]))
     check(not [x for x in pub if re.search(r"adb\.tcp|adb\.secure=0|G0100|G0111|x50max|dianamax|dianapro", x)], "%s prop file: public, no X50 name" % c)
-    fam = x50_family.members(str(G)).get(c)
-    check(fam is not None and fam["model"] == mc and fam["prefix"] == iid and fam["keys"] == c and fam["remote_dir"] == iid + "-out",
-          "%s takes the X50 family recipe with its own identity: %s" % (c, fam))
-    conf = x50_family.read_conf(str(D / "build.conf"))
-    check(conf.get("var.STOCK_MODEL_SHA") == msha and conf.get("var.MPROPF") == "%s_model_prop.txt" % c, "%s: the stock %s file (sha256)" % (c, mc))
+    plan = image_plan.plan(c)
+    check(plan.words["recipe"] == "x50" and plan.words["MODEL"] == mc and plan.words["PREFIX"] == iid,
+          "%s takes the recipe of the X50 family with its own identity: %s" % (c, plan.words))
+    check(plan.words["MPROPF"] == "devices/%s/image/%s_model_prop.txt" % (c, c), "%s: the stock %s file" % (c, mc))
     pem = D / "certs" / "platform.x509.pem"
     import base64
     import hashlib
     der = base64.b64decode("".join(x for x in pem.read_text().splitlines() if x and not x.startswith("-----")))
-    check(conf.get("var.PCERT") == hashlib.sha256(der).hexdigest(), "%s: var.PCERT is its own platform certificate" % c)
+    check(plan.words["PCERT"] == hashlib.sha256(der).hexdigest(), "%s: PCERT is its own platform certificate" % c)
     check(not list(D.rglob("*.pk8")) and not list(D.rglob("*.pem.key")), "%s: no private key in the tree" % c)
-    others = [x50_family.read_conf(str(G / "devices" / o / "build.conf")).get("var.PCERT") for o in x50_family.members(str(G)) if o != c]
-    check(conf.get("var.PCERT") not in others, "%s: no other X50 family model shares its platform certificate" % c)
+    others = [image_plan.plan(o).words.get("PCERT") for o in image_plan.models() if o != c]
+    check(plan.words["PCERT"] not in others, "%s: no other X50 family model shares its platform certificate" % c)
 
 
 def catalog_cases(c, mc, iid, prod, *_):

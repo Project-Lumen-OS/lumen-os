@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """sign_device.py: the sign stage of rule S1 for a device of the registry, on the
 model of tools/sign/sign_play6.py, which it imports read only (read_base, scan, apex_needs, normalized,
-write_apex_tsv, tar_members, sign_one) and never edits. Mac only for everything that touches the device key; the
+write_apex_tsv, tar_members, sign_one) and never edits. only on the signing computer for everything that touches the device key; the
 two key-free APEX steps run on the device's build host (build.conf host) with tools/sign/apex_laptop.py,
-unchanged. The device's platform key never leaves the Mac and is never printed.
+unchanged. The device's platform key never leaves the signing computer and is never printed.
 
   sign_device.py CODENAME base-import SRC   SRC: a copy of the base system tree (SRC/system/...), e.g.
                                             build/play6/base_platform; copied to base_dir only when every file
@@ -79,15 +79,15 @@ JOB_MARKER = ".sign_device_job"
 NO_PINNED = "none"
 SIGN_KEYS = ("base_image_remote", "base_sha256", "base_dir", "pinned", "host_bin_remote", "module_keys_remote",
              "test_keys_remote", "apex_work_remote", "stage")
-# the selection of tools/build/base_export.sh (sign_tar TEXT_EXT plus APKs and APEXes)
+# the selection of tools/sign/base_export.sh (sign_tar TEXT_EXT plus APKs and APEXes)
 FIND_SEL = ("-name '*.apk' -o -name '*.apex' -o -name '*.capex' -o -name '*.xml' -o -name '*.prop' -o -name '*.rc' "
             "-o -name '*.json' -o -name '*.txt' -o -name '*.conf' -o -name '*.cfg' -o -name '*.csv' -o -name '*.pem' "
             "-o -name '*.sh'")
 # the image $I read-only on $M of the build host, $S the prefix that reads it: a loop mount with sudo, or on a rootless
 # build host (no sudo, rule: build-host) a FUSE mount as the user (fuse2fs for ext4, erofsfuse for erofs, the
-# packages unpacked into ~/lumen-tools/sysroot as for tools/build/engine.py's rootless compose)
+# packages unpacked into ~/.cache/lumen/tools/sysroot)
 MOUNT_RO = ("M=$(mktemp -d); if sudo -n true 2>/dev/null; then S=sudo; sudo mount -o loop,ro $I $M; "
-            "trap 'cd /; sudo umount $M; rmdir $M' EXIT; else S=; R=${LUMEN_TOOLS:-$HOME/lumen-tools}/sysroot; "
+            "trap 'cd /; sudo umount $M; rmdir $M' EXIT; else S=; R=${LUMEN_TOOLS:-$HOME/.cache/lumen/tools}/sysroot; "
             "T=fuse2fs; O='-o ro,fakeroot'; [ \"$(od -An -tx1 -j1024 -N4 $I | tr -d ' ')\" != e2e1f5e0 ] || { T=erofsfuse; O=; }; "
             "LD_LIBRARY_PATH=$R/usr/lib/x86_64-linux-gnu $R/usr/bin/$T $I $M $O > /dev/null; "
             "trap 'cd /; fusermount3 -u $M; rmdir $M' EXIT; fi; ")
@@ -172,7 +172,7 @@ class Ctx:
         self.foreign, self.s1test, self.sdk, self.dev = check_device_signers.foreign_sets(G, codename)
         tp = [d for d, t in self.test.items() if t["aosp"] == "platform"]
         if tp != [self.sdk]:
-            die("tools/sign/keymap.json and apps/sdk/platform.x509.pem disagree on the AOSP test platform certificate")
+            die("tools/sign/keymap.json and apps/sdk/testkeys/platform.x509.pem disagree on the AOSP test platform certificate")
         self.tp = self.sdk
         self._key = None
 
@@ -812,7 +812,7 @@ def resign_input(r, work):
 
 # ------------------------------------------------------------------ stage, check-image
 def stage_stage(x):
-    """The stage folder (build.conf stage_dir): pinned/, apps/ (build_apps.sh output), base_signed/, SHA256SUMS."""
+    """The stage folder (build.conf stage_dir): pinned/, apps/ (what tools/sign/sign_apps.py leaves), base_signed/, SHA256SUMS."""
     if x.img.get("stage_dir") != x.conf["stage"]:
         die(f"build.conf stage_dir ({x.img.get('stage_dir')!r}) is not sign.conf stage ({x.conf['stage']!r})")
     pinned = os.path.join(x.signed, "pinned")
@@ -831,7 +831,7 @@ def stage_stage(x):
     for a in apps:
         src = os.path.join(x.out, a + ".apk")
         if not os.path.isfile(src):
-            die(f"no {src} (./gradlew apks -Pmodel={x.c} -Plumen.keys=release -Plumen.apksOut={x.out})")
+            die(f"no {src} (python3 tools/sign/sign_apps.py {x.c} {x.out})")
         info = sign_tar.inspect_apk(src, x.tools, x.env)
         if not info["ok"] or [d for d, _ in info["signers"]] != [x.dev]:
             die(f"{src}: not signed by exactly the {x.c} platform certificate")

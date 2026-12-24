@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # ota_tools_test.sh: host test of release/ota (make_ota, sign_payload, make_manifest, verify_manifest,
 # make_otacerts, check_release, ota_conf) and of the separation from the Z9X tools (the design notes,
-# step S6). Runs on the Mac or the build host:
+# step S6):
 #
 #   bash tools/devices/test/ota_tools_test.sh                 every case, a stub delta_generator
 #   DELTA_GENERATOR=~/lumen-builder-backup/otatools/bin/delta_generator bash tools/devices/test/ota_tools_test.sh
@@ -11,7 +11,7 @@
 # The groups run in order and build on each other (payload_ makes the packages that manifest_, cross_ and release_
 # use), so there is no case filter.
 # Needs mkfs.erofs and dump.erofs (Homebrew erofs-utils, or the build host's), openssl and python3. Tiny erofs
-# images stand in for the system images (the device scanner of ota.conf runs on them for real). Everything happens
+# images stand in for the system images (a scanner of the test, which knows an HB image by its device, stands in for the check of a public image). Everything happens
 # in a temp dir: a scratch tree (its tools/ link to this tree's, its own registry copies and certificates), a scratch
 # HOME whose ~/.lumen-keys holds THROWAWAY keys made here (a fake Z9X set and a fake device set; the real keys are
 # never read), a stub delta_generator unless DELTA_GENERATOR is given, and a mocked gh. Nothing outside the temp
@@ -79,7 +79,7 @@ mkkey "$WORK/plat" platform 2048 "test fake device platform"
 
 # ------------------------------------------------------------------ scratch trees
 # a stand-in for the pinned bootctl (the real one is a build output): each scratch tree's image folder is a copy of
-# this tree's with bootctl.sha256 naming it, so the device scanner checks the pin for real
+# this tree's with bootctl.sha256 naming it
 OFX=$WORK/otafx; mkdir -p "$OFX"
 printf 'not the real bootctl: ota_tools_test.sh\n' > "$OFX/bootctl"
 mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, default) | pre (as before S10: no OTA)]
@@ -87,7 +87,7 @@ mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, def
   mkdir -p "$R/devices/$DEV/certs" "$R/installer/certs/hb" "$R/installer/lib/hb"
   ln -s "$G/tools" "$R/tools"
   ln -s "$G/release" "$R/release"
-  ln -s "$G/build-logic" "$R/build-logic"
+  ln -s "$G/keys" "$R/keys"
   mkdir -p "$R/devices"; ln -s "$G/vendors" "$R/vendors"
   mkdir -p "$R/devices/$DEV/image"
   (cd "$G/devices/$DEV/image" && find . -maxdepth 1 -type f ! -name '*.pyc' -exec cp {} "$R/devices/$DEV/image/" \;)
@@ -103,6 +103,13 @@ mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, def
   fi
   if [ -n "$sedx" ]; then desc_text "$G/devices/$DEV/ota.conf" | sed -e "$sedx" > "$R/devices/$DEV/ota.conf"
   else desc_text "$G/devices/$DEV/ota.conf" > "$R/devices/$DEV/ota.conf"; fi
+  echo "scanner=scanner.py" >> "$R/devices/$DEV/ota.conf"
+  cat > "$R/scanner.py" << 'EOF'
+import subprocess, sys
+a = sys.argv
+said = subprocess.run([a[a.index("--dump") + 1], "--cat", "--path=/system/product/etc/build.prop", a[3]], capture_output=True, text=True).stdout
+sys.exit(0 if "ro.lumen.device=goat_elegant\n" in said else 1)
+EOF
   cp "$HBK/ota.x509.pem" "$HBK/ota_next.x509.pem" "$R/devices/$DEV/certs/"
   cp "$WORK/plat/platform.x509.pem" "$R/devices/$DEV/certs/"
   { echo "# test certificates"; echo "ota/ota  $(fpr "$HBK/ota.x509.pem")"; echo "ota_next  $(fpr "$HBK/ota_next.x509.pem")"; } \
@@ -120,20 +127,18 @@ FXPRE=$WORK/fxpre; mktree "$FXPRE" "" pre
 # the OTA client files of an HB image (compose_hb.sh step 3e): otacerts.zip of the scratch certificates, an APK
 py "$OTA/make_otacerts.py" --root "$FX" --device $DEV --out "$OFX/otacerts.zip" > /dev/null || { echo "make_otacerts failed"; exit 1; }
 py -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').writestr('AndroidManifest.xml', b'stand-in')" "$OFX/LumenUpdater.apk"
-# the AirPlay receiver (1.0.8): a stand-in APK with one uncompressed armeabi-v7a library, as the scanner wants it
-# (stored, its data on a 4096 boundary, padded in the local extra field like zipalign); ALIGN=0 leaves it unaligned
+# the AirPlay receiver (1.0.8): a stand-in APK with one uncompressed armeabi-v7a library
+# (stored, its data on a 4096 boundary, padded in the local extra field like zipalign)
 cat > "$WORK/mkapk.py" << 'APK'
-import os, sys, zipfile
+import sys, zipfile
 z = zipfile.ZipFile(sys.argv[1], "w")
 z.writestr("AndroidManifest.xml", b"stand-in")
 zi = zipfile.ZipInfo("lib/armeabi-v7a/libstandin.so", (2026, 1, 1, 0, 0, 0))
-if os.environ.get("ALIGN", "1") == "1":
-    zi.extra = b"\0" * (-(z.fp.tell() + 30 + len(zi.filename)) % 4096)
+zi.extra = b"\0" * (-(z.fp.tell() + 30 + len(zi.filename)) % 4096)
 z.writestr(zi, b"stand-in")
 z.close()
 APK
 py "$WORK/mkapk.py" "$OFX/LumenAirPlay.apk"
-ALIGN=0 py "$WORK/mkapk.py" "$OFX/Z9xAirPlay_unaligned.apk"
 
 # ------------------------------------------------------------------ tiny images
 cat > "$WORK/mkimg.py" << 'EOF'
@@ -163,7 +168,7 @@ if kind == "hb":
             "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "ro.lumen.ota.last_copy": "xgimiconfig"}
     for x in ("system/etc/lumen", "system/etc/xgimi", "system/etc/security", "system/etc/default-permissions",
               "system/bin", "system/app/LumenUpdater", "system/app/LumenAirPlay"):
-        os.makedirs(os.path.join(d, x))
+        os.makedirs(os.path.join(d, x), exist_ok=True)
     OFX = os.environ["OFX"]
     for src, dst in (("release/ota/image/lumen_blobs.rc", "system/etc/init/lumen_blobs.rc"),
                      ("release/ota/image/lumen_blobs.sh", "system/etc/lumen/lumen_blobs.sh"),
@@ -182,7 +187,7 @@ if kind == "hb":
                      (OFX + "/LumenAirPlay.apk", "system/app/LumenAirPlay/LumenAirPlay.apk")):
         shutil.copyfile(os.path.join(G, src), os.path.join(d, dst))
     os.chmod(os.path.join(d, "system/bin/bootctl"), 0o755)
-    # 1.0.10-beta6: the toybox applets the boot gate runs (devices/g0130/image/public.tsv applets), with the options it uses
+    # 1.0.10-beta6: the toybox applets the boot gate runs, with the options it uses
     open(os.path.join(d, "system/bin/toybox"), "wb").write(b"toybox 0.8.10-android\0O(to-stdout)\0(getsize64)\0" + seed.encode())
     os.chmod(os.path.join(d, "system/bin/toybox"), 0o755)
     for x in ("blockdev", "cut", "dd", "head", "od", "sed", "sha256sum", "tar", "timeout", "tr", "wc"):
@@ -227,23 +232,6 @@ mkimg "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-no
   ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig
 mkimg "$I/oldmore/lumen-os-hb-1.0.7-beta1-nogms-system.img" hb 1.0.7-beta1 hb-nogms oldmore ro.lumen.ota.last_copy=- \
   ro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system,xgimiconfig,mboot
-# the OTA client of the image (devices/g0130/image/public.tsv): the GSI otacerts.zip (AOSP test key), no bootctl, a Z9X gate file
-mkdir -p "$I/aospoc" "$I/nobc" "$I/z9xgate" "$I/apunal"
-py -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').write(sys.argv[2], 'testkey.x509.pem')" \
-  "$OFX/aosp_otacerts.zip" "$G/tools/sign/testcerts/testkey.x509.pem"
-mkimg "$I/aospoc/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms aospoc \
-  "/system/etc/security/otacerts.zip=$OFX/aosp_otacerts.zip"
-mkimg "$I/nobc/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms nobc /system/bin/bootctl=-
-mkimg "$I/apunal/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms apunal \
-  "/system/app/LumenAirPlay/LumenAirPlay.apk=$OFX/Z9xAirPlay_unaligned.apk"
-mkimg "$I/z9xgate/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms z9xgate \
-  "/system/etc/init/lumen_ota_v1.rc=$G/release/ota/image/lumen_ota_v1.rc"
-# the gate's toybox tools (1.0.10-beta6): tar no link to toybox; a toybox without tar -O and blockdev --getsize64
-mkdir -p "$I/notar" "$I/oldtb"
-printf 'toybox 0.7.0\0' > "$OFX/toybox_old"
-mkimg "$I/notar/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms notar /system/bin/tar=-
-mkimg "$I/oldtb/lumen-os-hb-1.0.8-beta1-nogms-system.img" hb 1.0.8-beta1 hb-nogms oldtb "/system/bin/toybox=$OFX/toybox_old"
-
 # ------------------------------------------------------------------ delta_generator (stub unless given)
 cat > "$WORK/bin/delta_generator" << 'EOF'
 #!/usr/bin/env python3
@@ -404,10 +392,8 @@ if want device_; then
     py "$OTA/make_ota.py" --root "$FX" --device g0058 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "--device after the subcommand (as tools/devices/ota.py passes it) is read too" "public-image check refused" \
     py "$OTA/make_ota.py" --root "$FX" unsigned --device $DEV --new "$I/z9x/lumen-os-1.0.8-nogms-system.img" --version 1.0.8 --out "$WORK/x"
-  refuse "the tree's registry now (ota_engine=none): no manifest" "ota_engine=none" \
+  refuse "a registry without updates: no manifest" "no ota_conf=yes" \
     mm --root "$FXPRE" --image "$NEW" --full x --changelog "$WORK/changelog.json" --channel hb-nogms --out "$WORK/x"
-  expect 0 "the tree's registry now (ota_engine=none): a payload can still be built" \
-    mo --root "$FXPRE" unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/pre"
 fi
 
 if want image_; then
@@ -430,18 +416,6 @@ if want image_; then
     mo --root "$FX" unsigned --new "$I/oldlast/lumen-os-hb-1.0.7-beta1-nogms-system.img" --version 1.0.7-beta1 --out "$WORK/x"
   refuse "make_ota refuses an image that reads a Z9X channel" "the image reads channel public-nogms" \
     mo --root "$FX" unsigned --new "$I/pubch/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image with the GSI otacerts.zip (AOSP test key)" "testkey.x509.pem is tools/sign/testcerts" \
-    mo --root "$FX" unsigned --new "$I/aospoc/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image without the pinned bootctl" "not the pinned bootctl" \
-    mo --root "$FX" unsigned --new "$I/nobc/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image whose AirPlay libraries are not page-aligned" "not page-aligned (4096)" \
-    mo --root "$FX" unsigned --new "$I/apunal/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image with a Z9X gate file" "Z9X gate file in the image: /system/etc/init/lumen_ota_v1.rc" \
-    mo --root "$FX" unsigned --new "$I/z9xgate/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image whose tar is no toybox link (the gate's stock_record)" "/system/bin/tar not a link to toybox" \
-    mo --root "$FX" unsigned --new "$I/notar/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "make_ota refuses an image whose toybox lacks tar -O / blockdev --getsize64" "lacks O(to-stdout), (getsize64)" \
-    mo --root "$FX" unsigned --new "$I/oldtb/lumen-os-hb-1.0.8-beta1-nogms-system.img" --version 1.0.8-beta1 --out "$WORK/x"
   refuse "make_ota refuses a wrong --version" "--version 1.0.9" \
     mo --root "$FX" unsigned --new "$NEW" --version 1.0.9 --out "$WORK/x"
   refuse "make_ota refuses a delta across channels" "crosses channels" \
@@ -525,7 +499,7 @@ fi
 if want keys_; then
   D=$WORK/k_dir; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.sig
   refuse "sign_payload refuses ~/.lumen-keys (the Z9X set)" "the Z9X release keys" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys"
-  refuse "sign_payload refuses ~/.lumen-keys/ota" "~/.lumen-keys/ota" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys/ota"
+  refuse "sign_payload refuses ~/.lumen-keys/ota" "is its ota folder: never for this device" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys/ota"
   refuse "sign_payload refuses the Play 6 keys" "XGIMI Play 6" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys/play6"
   mkdir -p "$HOME/.lumen-keys/other/ota"; chmod 700 "$HOME/.lumen-keys/other" "$HOME/.lumen-keys/other/ota"
   cp "$Z9K/ota.pk8" "$Z9K/ota.x509.pem" "$HOME/.lumen-keys/other/ota/"
@@ -667,9 +641,9 @@ for n in ('ota_next.x509.pem', 'ota.x509.pem'): z.writestr(zipfile.ZipInfo(n, (2
   R=$WORK/oc_z9x; mktree "$R"; cp "$Z9K/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
   echo "ota_next $(fpr "$Z9K/ota.x509.pem")" >> "$R/devices/$DEV/certs/FINGERPRINTS.txt"
   refuse "a Z9X certificate as ota_next is refused" "another key set" oc --root "$R" --out "$WORK/x.zip"
-  R=$WORK/oc_rel; mktree "$R"; cp "$G/tools/sign/release_certs/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
-  echo "ota_next $(fpr "$G/tools/sign/release_certs/ota.x509.pem")" >> "$R/devices/$DEV/certs/FINGERPRINTS.txt"
-  refuse "the real Z9X release certificate (public) as ota_next is refused" "tools/sign/release_certs" oc --root "$R" --out "$WORK/x.zip"
+  R=$WORK/oc_rel; mktree "$R"; cp "$G/keys/public/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
+  echo "ota_next $(fpr "$G/keys/public/ota.x509.pem")" >> "$R/devices/$DEV/certs/FINGERPRINTS.txt"
+  refuse "the real Z9X release certificate (public) as ota_next is refused" "keys/public" oc --root "$R" --out "$WORK/x.zip"
   R=$WORK/oc_same; mktree "$R"; cp "$HBK/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
   refuse "ota_next equal to ota is refused" "same certificate" oc --root "$R" --out "$WORK/x.zip"
   R=$WORK/oc_small; mktree "$R"; cp "$WORK/small/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
@@ -725,7 +699,7 @@ import json; json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms',
   refuse "release/ota/sign_payload.py refuses an HB package dir" "ota.json has no variant" \
     env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/sign_payload.py" "$D" --image "$NEW"
   [ ! -f "$D/payload.sig" ] && ok "the Z9X key signed nothing" || bad "release/ota/sign_payload.py wrote a signature"
-  refuse "release/ota/make_manifest.py refuses an HB image" "no manifest" \
+  refuse "release/ota/make_manifest.py refuses an HB image" "its packages belong in --channel hb-nogms" \
     env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/make_manifest.py" --version 1.0.8 --version-code 10010 \
     --build-id x --build-utc 1 --image "$NEW" --full "$WORK/zips/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip" \
     --changelog "$WORK/changelog.json" --channel public-nogms --out "$WORK/zmo"

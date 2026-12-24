@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Data files for the "Lumen OS installs" dashboard (tools/stats/README.md):
+"""The usage statistics as tables for charts (tools/stats/README.md):
 
     python3 tools/stats/refresh.py [OUT_DIR]     default build/stats/dash
 
@@ -13,7 +13,6 @@ active.json   units per model / version / channel         models.json   per mode
 countries.json per country                                kinds.json    per model: trial runs and installed
 daily.json    units per day and version, 90 days            new.json      units seen for the first time per day
 updates.json  units updated per day and method, 90 days     pairs.json    from-to version pairs, 90 days
-Then upload the files to the dashboard (Claude: Artifact asset upload + one dataset update each).
 """
 import json
 import os
@@ -63,7 +62,7 @@ def main():
         f.write("\n")
     with open(os.path.join(out_dir, "github.json"), "w") as f:
         json.dump(merged, f, indent=1)
-    # curl: the python.org Python on the Mac has no CA bundle of its own
+    # curl: the python.org Python has no CA bundle of its own
     st = json.loads(subprocess.run(["curl", "-fsS", "--max-time", "20", STATS_URL], check=True,
                                    capture_output=True, text=True).stdout)
     a = st["active"]

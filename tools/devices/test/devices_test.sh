@@ -139,14 +139,12 @@ mkdir -p "$R/release/ota"; echo 'md = "pre-device=zz\n"' > "$R/release/ota/make_
 expect wire_mismatch 1 py --root "$R" check-wire
 echo 'md = "pre-device=ta\n"' > "$R/release/ota/make_ota.py"
 expect wire_match 0 py --root "$R" check-wire
-# build.conf: the registry reads its host keys (the builder checks the rest: tools/build/build.py check)
-good "$R"; printf '%s\n' host=h remote_dir=r variants=t: fs=erofs 'version=t:t[0-9]+' steps=x > "$R/devices/alpha_one/build.conf"
+# build.conf: the registry reads its host keys, other tools the rest
+good "$R"; printf '%s\n' host=h remote_dir=r 'tag=t-{v}' > "$R/devices/alpha_one/build.conf"
 expect image_host_keys 0 py --root "$R" validate
 expect image_remote_dir 0 test "$(py --root "$R" image alpha_one remote_dir)" = r
-sed -i.bak 's/^fs=.*/fs=ext4/' "$R/devices/alpha_one/build.conf"
-expect image_fs_not_image_fs 1 py --root "$R" validate
-sed -i.bak -e 's/^fs=.*/fs=erofs/' -e 's/^variants=.*/variants=T/' "$R/devices/alpha_one/build.conf"
-expect image_variant_not_name_args 1 py --root "$R" validate
+sed -i.bak '/^remote_dir=/d' "$R/devices/alpha_one/build.conf"
+expect image_no_remote_dir 1 py --root "$R" validate
 
 # ---- identity: (family, model) = (ro.product.device, ro.boot.xgimi.modelname); stock analysis entries
 research() { # dir codename family model: a stock analysis entry (only who the projector is)

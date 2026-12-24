@@ -18,8 +18,8 @@ import lumen.a2dp.World;
  * the pairer opens the connection. One line per scenario: the policy calls and the report, with their times.
  */
 public final class A2dpRaceTest {
-    private static final BluetoothDevice SPEAKER = new BluetoothDevice("<mac>");
-    private static final BluetoothDevice OTHER = new BluetoothDevice("<mac>");
+    private static final BluetoothDevice SPEAKER = new BluetoothDevice("EC:1A:C3:00:01:07");
+    private static final BluetoothDevice OTHER = new BluetoothDevice("00:11:22:33:44:55");
 
     public static void main(String[] args) {
         // HB 2026-11-14 22:31 (UGREEN Studio Max5s): the speaker's A2DP link is up 0.9 s after the bond, before the

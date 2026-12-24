@@ -5,7 +5,7 @@
 Everything is built here from lines and circular arcs (own drawing, no font and no third-party
 asset), so the same shapes feed both outputs exactly:
   - gen_drawables.py  -> Android VectorDrawable XML (apps/core/lumen-ui/share/brand/drawable/*.xml)
-  - gen_bootanim.py   -> PIL raster frames of the boot animation (platform/image/bootanimation.zip)
+  - gen_bootanim.py   -> PIL raster frames for the boot animation (boot_animation/make.py)
 
 Coordinates are screen-like (y grows downwards, angles in degrees grow clockwise on screen, 0 deg
 points right), so they map 1:1 onto SVG / VectorDrawable pathData.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # hb_gmpf_hash_test.sh: the gmpf V1 hash rule of the Z9X HB apps (GmpfHash.java in apps/LumenProjector and support/apps/LumenInfo;
 # apps/HbBoot, which had a third copy, is gone on this branch: it left the HB image in S7 and was removed as dead code,
-# design decision). On the Mac or Linux, javac only:
+# design decision). On macOS or Linux, javac only:
 #   bash tools/devices/test/hb_gmpf_hash_test.sh
 # 1. The copies are one file: equal apart from the package line and the one doc line naming the app's transport.
 # 2. The rule of each copy, compiled and run: 908de964 (V6.16.24) on any firmware; 715affd0 (V6.17.12) only on exactly

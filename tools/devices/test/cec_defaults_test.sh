@@ -11,7 +11,7 @@ G=$(cd "$(dirname "$0")/../../.." && pwd)
 W=$(mktemp -d "${TMPDIR:-/tmp}/cec_defaults.XXXXXX") || exit 2
 trap 'rm -rf "$W"' EXIT
 python3 -B - "$G" "$W" <<'EOF'
-import glob, os, shutil, subprocess, sys
+import glob, os, re, shutil, subprocess, sys
 G, W = sys.argv[1], sys.argv[2]
 T = os.path.join(W, "t")
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
@@ -44,8 +44,8 @@ def copy(rel):
             shutil.copy2(src, dst)
 
 
-for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/devices/assemble_app.py", "tools/devices/layered.py", "tools/devices/patch_file.py",
-            "tools/devices/menu_layers.py", "devices/_menu/*.json", "vendors/*/*/*/*.menu.json", "devices/*/menu.json",
+for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/apps/*", "tools/devices/layered.py",
+            "devices/_menu/*.json", "vendors/*/*/*/*.menu.json", "devices/*/menu.json",
             "tools/lumen/apkinfo.py", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/*/*/*/*.toml", "vendors/*/*.toml", "devices/*/device.conf", "vendors/*/*/*/*.conf", "vendors/*/*.conf", "vendors/*/*/*/app/*.layers",
             "devices/*/build.conf", "devices/*/app/*.layers", "devices/_image/cec_*.tsv", "apps/*/AndroidManifest.xml",
             "apps/**/res/values*/*.xml", "apps/app_dirs.tsv", "apps/**/*.layers", "apps/**/*.modules", "apps/overlays/framework.*", "apps/overlays/framework/res/**",
@@ -53,8 +53,21 @@ for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/
     copy(rel)
 
 
+# every recipe of every model is read, so whatever else it names is there too, as a link to the file of this checkout
+for top in ("apps", "devices", "vendors"):
+    for d, dirs, files in os.walk(os.path.join(G, top)):
+        dirs[:] = [x for x in dirs if x not in ("build", "test", "third_party")]
+        os.makedirs(os.path.join(T, os.path.relpath(d, G)), exist_ok=True)
+        for f in files:
+            dst = os.path.join(T, os.path.relpath(os.path.join(d, f), G))
+            if not os.path.lexists(dst) and not re.search(r"/res/|/research/", "/" + os.path.relpath(os.path.join(d, f), G)):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                os.symlink(os.path.join(d, f), dst)
+
+
 def edit(rel, old, new):
     p = os.path.join(T, rel)
+    assert not os.path.islink(p), "%s is a link into the checkout: add it to the copied files" % rel
     layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
     s = open(p, encoding="utf-8").read()
     assert old in s, (rel, old)
@@ -64,7 +77,7 @@ def edit(rel, old, new):
 def red(name, want, mutate):
     """Applies mutate to a fresh copy of the scratch tree; check must be red and name want."""
     keep = os.path.join(W, "keep")
-    shutil.copytree(T, keep)
+    shutil.copytree(T, keep, symlinks=True)
     try:
         mutate()
         rc, out = run(T, "check")

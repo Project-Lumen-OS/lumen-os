@@ -11,7 +11,8 @@ import os, shutil, subprocess, sys, tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 P = "src/org/lumen/projector/panel/"
 GT, MF, GI, HM, QP = P + "HbMenuGates.java", P + "AidlMenuFeatures.java", P + "HbGameIo.java", P + "ProjectorMenu.java", \
     P + "QuickPanelController.java"
@@ -140,10 +141,8 @@ def tree(dst):
     shutil.copy2(os.path.join(G, "vendors/xgimi/lines/hb/app/LumenProjector.layers"),
                  os.path.join(dst, "vendors/xgimi/lines/hb/app/LumenProjector.layers"))
     # the profile flat (its layers are not copied) and the one reader of profiles the HB checks import
-    menu_layers.copy_profile(os.path.join(G, "devices/g0130/menu.json"), os.path.join(dst, "devices/g0130/menu.json"))
-    os.makedirs(os.path.join(dst, "tools/devices"), exist_ok=True)
-    for f in ("menu_layers.py", "layered.py"):
-        shutil.copy2(os.path.join(G, "tools/devices", f), os.path.join(dst, "tools/devices", f))
+    lumen_apps.copy_menu(os.path.join(G, "devices/g0130/menu.json"), os.path.join(dst, "devices/g0130/menu.json"))
+    shutil.copytree(os.path.join(G, "tools/apps"), os.path.join(dst, "tools/apps"))
     os.makedirs(os.path.join(dst, "tools/i18n"), exist_ok=True)
     shutil.copy2(os.path.join(G, "tools/i18n/res_strings.py"), os.path.join(dst, "tools/i18n/res_strings.py"))
     # the shared texts the HB strings alias (res_strings resolves them)

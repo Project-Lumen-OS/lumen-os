@@ -13,20 +13,15 @@ base APK's dex at signing time and refuses anything it was not written for.
 | `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned |
 | `test/` | `run.sh` (host tests), `mutate.py` (mutants, all must die) |
 
-Every image proves it ships the result: `devices/_image/checks/base_fixes.py check` in each recipe compares the
-`classes.dex` of every base file of `patches.tsv` in the composed image with the last pin of its chain
-(`tools/build/README.md`, "The fixes of base APKs"). A platform set signed before a new row stops the build there.
+`image-plan/layer/base-fixes.tsv` names the packages of the recorded bases that lack a fix, and no image with the version of a
+release may still have one of them.
 
-The release gate (`tools/release/gate.py`) records every fix per model as a `patch` line: a row of `patches.tsv`
-(its row and its folder) in every model, the services.jar fix of the model's base (its `framework.tsv` rows,
-`services_hdmi/`, the `services*` tools, the LineageOS patch) and `tool` (the other files). A new or changed fix is
-red on each model until its proof (`test/run.sh`, `mutate.py`, the result pin) and `gate.py record`.
+A new or changed fix needs its proof first: `test/run.sh`, `mutate.py` and the result pin.
 
-Signers: `tools/devices/sign_device.py` (HB, RS30, Titan, `resign_input`), `devices/g0111/image/sign_x50_base.py`
-(X50 family, the same `resign_input`) and `tools/sign/sign_play6.py` (Play 6) sign a row of `patches.tsv` from the
+Signers: `tools/devices/sign_device.py` (`resign_input`) and `tools/sign/sign_play6.py` (Play 6) sign a row of `patches.tsv` from the
 patched copy. The Z9X image has no base signer (it patches the published signed tar): its recipe
-(`devices/g0082/image/steps.tsv`) adds every patched base APK of the table (TvSettings, IntentResolver) from
-`stage/apk/`, signed with the release platform key on the Mac (`base_patch.py apply PATH TAR_APK OUT`, then the
+(`image-plan/layer/recipes/z9x.tsv`) adds every patched base APK of the table (TvSettings, IntentResolver) from
+`stage/apk/`, signed with the release platform key (`base_patch.py apply PATH TAR_APK OUT`, then the
 release platform key with the base file's signing schemes), and drops the base `oat/` folder of each app. The Z9X
 release kit stages each of them as `stage/apk/<Name>.apk` and checks its dex against the result pin of the file's
 last row; the recipe's `need` line stops a build that lacks one, so the old base app never ships silently. The other
@@ -40,8 +35,8 @@ code offsets, alignment nops, the outs count and explicit default static values 
 registers and every reference are). Then every method and field the new classes use must resolve: in the dex
 (the app's own classes and its libraries, through superclasses and interfaces) or in the class files of the headers
 and android.jar, static where the opcode is static (`link`). A stub that names a member the shipped app lacks stops
-the build instead of crashing the screen. The result must equal the pin. The same sha256 came out of the Mac (Corretto
-21.0.9) and builder-llm (OpenJDK 21.0.13). Another JDK or build-tools version that changes it is a new pin after
+the build instead of crashing the screen. The result must equal the pin. The same sha256 came out of the signing computer (Corretto
+21.0.9) and Ubuntu (OpenJDK 21.0.13). Another JDK or build-tools version that changes it is a new pin after
 the dexdump proof. `patched_apk()` builds the dex into `build/base_patch/<id>/` when it is missing.
 
 ## tvsettings_a2dp
@@ -60,8 +55,8 @@ a bond (the HB report is S1). The base dex `a28b16be...` is the same on the HB, 
 ```
 sh tools/base_patch/test/run.sh
 BASE_APK=~/lumen-builder-backup/play6-out/target/product/generic/system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk \
-  JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 BUILD_TOOLS=~/lumen-tools/android-sdk/build-tools/36.0.0 \
-  sh tools/base_patch/test/run.sh          # builder-llm: also the real dex against its pin
+  JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 BUILD_TOOLS=$ANDROID_HOME/build-tools/36.0.0 \
+  sh tools/base_patch/test/run.sh   # where the base is: also the real dex against its pin
 python3 tools/base_patch/test/mutate.py
 ```
 
@@ -137,7 +132,7 @@ result's. `axml.py` edits the compiled binary XML: new strings go to the end of 
 resource map covers stay), a copy keeps its source's attribute set and order, and every op refuses a document it was
 not written for (an element missing or there twice, an attribute the element lacks, a name or action already there).
 `patched_apk()` writes the manifest of the chain into the APK with the dex; `build` prints both manifest pins. The
-dex pin of the row is what the image check (`base_fixes.py`) proves; only `patched_apk()` makes that dex, together
+dex pin of the row is the proof; only `patched_apk()` makes that dex, together
 with its manifest. `test/manifest_test.py` applies `tvsettings_access/manifest.json` to `test/axml/manifest.bin`
 (`test/axml/AndroidManifest.xml` compiled by aapt2: the elements of TvSettings it edits) and checks the result, the
 refusals, both pins and the chain.
@@ -202,7 +197,7 @@ The same idea for the framework: `services_hdmi` is the HDMI service of LineageO
 projector to sleep (any device's; `ro.lumen.cec.standby_rule=active_seen` on the Z9X image: the Z9X 6.15.62 rule), 0003
 no `<Set Audio Volume Level>` from the projector (as stock; with the images' DeviceConfig flag of
 `platform/image/lumen_device_config.rc` the TV adopts no absolute volume on ARC at all). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
-in every build, and the jar is R8-shrunk), so `services.py build BASE` (builder-llm, docker) swaps the patched classes
+in every build, and the jar is R8-shrunk), so `services.py build BASE` (in Docker) swaps the patched classes
 into the base jar instead and pins every result per base in `framework.tsv` (z9x: Z9X, X50 family, TITAN, RS 20;
 p6: HB, Play 6; rs30: RS30 lines, MIRA). Proofs in one run: the base build's own soong dexpreopt command
 (`services_dexpreopt.sh`, read from the RS30 base build's ninja file; OUT_DIR `out` for the Z9X base, `/out` for the
@@ -210,8 +205,7 @@ others, because the app image records the class loader jar's host path) gives th
 art byte for byte on the shipped jar; the LineageOS 21 sources (`services_hdmi/lineage21`, javac of the tree's JDK 17)
 have the methods, references and strings of the shipped classes (`src_cmp.py`); every other class of the dex is
 unchanged (dexdump, call sites written out), the other dex files are byte equal, `JarLink.java` finds no dangling
-reference into the jar and every new platform reference resolves in the headers. Images take the six files with one
-recipe step (`tools/build/framework.py`, build.conf `framework=`).
+reference into the jar and every new platform reference resolves in the headers. `framework.tsv` pins the six files.
 
 ```
 JAVAC=~/rs30-base/src/prebuilts/jdk/jdk17/linux-x86/bin/javac python3 tools/base_patch/services.py build z9x \
@@ -228,7 +222,7 @@ one is missing odsign keeps `odsign.key.done` unset until odrefresh has compiled
 waits for that key. On empty data (a fresh install, a new Lumen OS Live) early-boot, where the vendor loads
 `pwm-mt5896.ko`, then came after gmpf_main's 12 s wait for pwmchip8 and the Z9X restarted itself.
 `wifi_dexpreopt.sh` is the base build's soong command for the jar (LineageOS 21 ninja, module service-wifi), run on
-builder-llm with the Z9X base build's host tools and boot image:
+a computer with the Z9X base build's host tools and boot image:
 
 ```
 bash tools/base_patch/wifi_dexpreopt.sh ~/lumen-builder-backup/lineage-out/host/linux-x86 \
@@ -239,8 +233,8 @@ IN holds the class loader jars (three from system/framework, the APEXes of the o
 jar d7118f07 with the Z9X 1.0.9 base's own jars gives the shipped odex 064178eb and vdex 42e21396 byte for byte, twice.
 The image files: the patched jar 5be60c45 with the image's services.jar 0ece6e8a (framework.tsv z9x, patches 0001 to
 0003) give odex b2f10892 and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
-from `build/wifi_apex/arm64/` and pinned in build.conf (WIFI_ODEX_SHA, WIFI_VDEX_SHA). `build.py check` refuses any
-recipe that removes a file below framework/oat (`removes_dexpreopt`, replay: tools/devices/test/first_boot_oat_test.py).
+from `build/wifi_apex/arm64/`. No image may lose a file below
+framework/oat (tools/devices/test/image_plan_test.py).
 
 ## packageinstaller_icon
 

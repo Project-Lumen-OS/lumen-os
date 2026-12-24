@@ -19,7 +19,8 @@ import sys
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 bad = []
 
@@ -88,7 +89,7 @@ for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
             elif r[0] in ("tree", "feature", "hw"):
                 {"tree": tree, "feature": feature, "hw": hw}[r[0]][r[1]] = r[2:]
     pre = "%s (%s): " % (c, model)
-    menu = menu_layers.effective(os.path.join(G, "devices", c, "menu.json"))
+    menu = lumen_apps.menu(os.path.join(G, "devices", c, "menu.json"))
     feats = menu.get("features", {})
     opts = lambda k: (feats.get(k) or {}).get("options")
     on = lambda k: feature.get(k, ["-"])[0] in ("true", "1")

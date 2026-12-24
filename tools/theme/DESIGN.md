@@ -25,7 +25,7 @@
 | raw value scanner, ratchet check, its baseline | `tools/theme/scan.py`, `tools/theme/check_theme.py`, `tools/theme/baseline.tsv` |
 | inventory of every raw value with near-duplicate clusters | `tools/theme/inventory.py` |
 | tests | `tools/theme/test/theme_test.py`, `tools/theme/test/mutate.py`, `apps/core/lumen-ui/test/run.sh` (ThemeTest, ThemeApiTest) |
-| gates | `tools/release/z9x_gate.sh` section 6, `tools/arch/run_full.sh` (gen_theme, check_theme) |
+| gates | `./gradlew guardTheme` and the suite `theme-theme` |
 
 Outputs carry a GENERATED header: edit `tokens.json`, run `python3 tools/theme/gen_theme.py --write`, never edit an
 output by hand (`--check` names an edited output and the gate turns red).
@@ -181,8 +181,8 @@ spacing, and a key guard, debounce, focus grace or sound time (`*_GAP_MS`, `*_GU
   its own repo and its own `TvFocus` copy, which moves onto the theme together with its next Live release. `--strict`
   lists its files without counting them; the ratchet still holds their counts, so they never gain a raw value.
 
-The gate runs `gen_theme.py --check`, `check_theme.py` and `check_theme.py --strict` (z9x_gate section 6,
-`tools/arch/run_full.sh`): no raw value outside the theme, the exempt app held by its baseline row.
+The gate runs `gen_theme.py --check`, `check_theme.py` and `check_theme.py --strict` (`./gradlew guardTheme` and the suite
+`theme-theme`): no raw value outside the theme, the exempt app held by its baseline row.
 
 ## Tokens
 
@@ -197,7 +197,7 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 |---|---|---|
 | `WHITE` | #FFFFFFFF | White: text and glyphs on the filled focus, the QR card. |
 | `BLACK` | #FF000000 | Black: the video curtain, shadows (with an Alpha step). |
-| `LUMEN_BLUE` | #FF3B78E7 | The Lumen accent (decision D3): focus fill on the dark menu, progress, selection. |
+| `LUMEN_BLUE` | #FF3B78E7 | The Lumen accent: focus fill on the dark menu, progress, selection. |
 | `LUMEN_BLUE_PRESSED` | #FF3062BD | The accent while pressed (0.82 of LUMEN_BLUE per channel). |
 | `QR_CARD` | #FFFFFFFF | The card under a QR code stays white in both themes: phone cameras read black on white best. |
 | `BOOST_A` | #FFFFE07A | Brightness Boost (stock yellow): bar start. |

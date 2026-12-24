@@ -40,7 +40,8 @@ sys.path.insert(0, os.path.join(G, "vendors", "xgimi", "tools", "hal"))
 sys.path.insert(0, os.path.join(G, "release", "ota"))
 import devices  # noqa: E402
 import layered  # noqa: E402
-import menu_layers  # noqa: E402
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 import codes_table  # noqa: E402
 import derive  # noqa: E402
 import licences  # noqa: E402
@@ -141,8 +142,8 @@ for c, d in sorted(devices.load_all(G).items()):
         ok("%s: no image recipe while its HAL table is blocked (%s)" % (c, " ".join(blocked) or "not blocked"),
            not blocked or not layered.exists(os.path.join(G, "devices", c, "build.conf")))
     try:
-        menu = menu_layers.effective(os.path.join(G, "devices", c, "menu.json"))
-    except (menu_layers.LayerError, layered.LayerError, ValueError) as e:
+        menu = lumen_apps.menu(os.path.join(G, "devices", c, "menu.json"))
+    except (lumen_apps.AppsError, layered.LayerError, ValueError) as e:
         ok("%s: the menu profile merges (%s)" % (c, e), False)
         menu = {}
     feats = menu.get("features", {})

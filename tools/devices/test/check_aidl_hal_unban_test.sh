@@ -11,7 +11,7 @@
 # apps/eyeguard (or the menu's sources under another app name) given a 11 Call and the menu's list (the list is for
 # another app: nothing of it applies); a 11 Call whose range differs from the list, or has none; a list row whose
 # range differs from the allow list, a REVIEW row (56) in the list, a list row that is no Call; a malformed range and a
-# Call range that differs from its allow-list row (rule 8). Registry: check_hal.py passes --unbanned only to the menu's
+# Call range that differs from its allow-list row (rule 8). Registry: check_hal.command gives --unbanned only to the menu's
 # run (never to LumenEyeGuard, never to another device), devices.py validate refuses a hal_unbanned entry for an app that is no HAL
 # app of the device or with another file name, and no other device has hal_unbanned. The tree is only read.
 set -u

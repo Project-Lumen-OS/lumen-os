@@ -44,7 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 DEX_DIR = os.path.join(G, "build", "base_patch")
-FRAMEWORK = os.path.join(G, "apps", "sdk", "framework-full-headers.jar")
+FRAMEWORK = os.environ.get("HEADERS_JAR") or os.path.join(G, "apps", "sdk", "framework-full-headers.jar")
 API = 34
 PENDING = "PENDING"
 DEX = "classes.dex"
@@ -161,7 +161,7 @@ def pinned_jar(name):
 def sdk_tools():
     bt = os.environ.get("BUILD_TOOLS")
     sdks = [os.environ.get(k) for k in ("ANDROID_HOME", "ANDROID_SDK_ROOT")]
-    sdks += [os.path.expanduser("~/Library/Android/sdk"), os.path.expanduser("~/lumen-tools/android-sdk")]
+    sdks += [os.path.expanduser("~/Library/Android/sdk")]
     if not bt:
         bt = next((os.path.join(s, "build-tools", "36.0.0") for s in sdks
                    if s and os.path.isdir(os.path.join(s, "build-tools", "36.0.0"))), None)

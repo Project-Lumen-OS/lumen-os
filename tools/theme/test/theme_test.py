@@ -540,11 +540,11 @@ class AppValueKindsTest(unittest.TestCase):
 
     def test_copies_are_written_and_never_scanned(self):
         tok = tokens()
-        out = next(o for o in tok["xml"]["outputs"] if o.get("copies"))
         res = gen_theme.outputs(ROOT)
-        for c in out["copies"]:
-            self.assertEqual(res[c], res[out["path"]], c)
-        self.assertTrue(set(out["copies"]) <= scan.generated(ROOT))
+        for out in tok["xml"]["outputs"]:
+            for c in out.get("copies", []):
+                self.assertEqual(res[c], res[out["path"]], c)
+            self.assertTrue(set(out.get("copies", [])) <= scan.generated(ROOT))
 
 
 class PublicModuleTest(unittest.TestCase):

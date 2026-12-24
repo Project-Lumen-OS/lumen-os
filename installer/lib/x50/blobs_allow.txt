@@ -33,7 +33,7 @@
 #              The TITAN overseas v1.3.38 (FULL OTA of 2026-11-16, the firmware notes): all eleven
 #              sources byte-equal to the X50 v1.3.38 ones, so its alt=v1.3.38 copies are these.
 #              The TITAN overseas v1.3.44 (FULL OTA of 2026-12-04 and a TITAN Noir Max dump on it,
-#              the design notes): the same nine sources (the VNDK APEX byte-equal), its own pair. The set
+#              research/gsi/H0063_FW_1.3.44.md): the same nine sources (the VNDK APEX byte-equal), its own pair. The set
 #              keeps its id: these rows only widen what one firmware's vendor accepts, no file of the set changes, and
 #              an installed unit's partition of set x50-v1264-c stays this image's set (no blob warning on its update).
 # The installer pulls <stock source path> first, then /system/<path>.

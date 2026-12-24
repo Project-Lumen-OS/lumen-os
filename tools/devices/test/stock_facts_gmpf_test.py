@@ -19,7 +19,7 @@ RULE = os.path.join(G, "tools", "devices", "test", "stock_facts_gmpf.py")
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402
 
-COPY = ["devices", "vendors", "tools/devices/layered.py", "tools/devices/menu_layers.py"]
+COPY = ["devices", "vendors", "tools/devices/layered.py", "tools/apps"]
 bad = 0
 
 

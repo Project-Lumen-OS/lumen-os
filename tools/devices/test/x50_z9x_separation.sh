@@ -111,21 +111,8 @@ check image_lumen_model has "+ro.lumen.model=G0111"
 check image_z9x_device_not_z9x eval '[ -n "$(sed -n "s/^+ro\.lumen\.image_family=//p" "$XP")" ] && ! has "+ro.lumen.image_family=z9x"'
 check image_no_z9x_manifest eval '! grep -q "ro\.lumen\.ota\.manifest_url" "$XP"'
 check image_no_ab_ota_partitions eval '! grep -q "ro\.product\.ab_ota_partitions" "$XP"'
-check image_no_z9x_updater eval '! grep -qE "^[^#]*(Z9xUpdater|arm64_layer_z9x[.]tsv)" "$G/devices/g0111/image/steps.tsv"'
-# the image check itself (build-logic/image/verify.py over the rows of the X50 recipe, image_updater_rows.py): the shared updater is in an image with updates, the retired one is refused
-check image_updater_rows_real_check python3 -B "$HERE/image_updater_rows.py" "$G" "$G/devices/g0111/image/verify.tsv" Z9xUpdater
-# the same real check on the RS 20 and Z9X recipes (a `banned` word is a part of any path): the shared updater is placed by
-# their steps, so only the retired Z9X updater is banned; every other ban word is also held against the paths the steps place
-LAYERS="vendors/xgimi/image/arm64_layer.tsv vendors/xgimi/image/arm64_layer_z9x.tsv"
-# the first recipe is found in the build descriptor of one of its models (g0063: the effective tools= and steps=), not by a folder name
-. "$G/tools/devices/descriptor.sh"
-fam() { desc_lines "$G/devices/g0063/build.conf" | sed -n "s/^$1=//p"; }
-FVER=$(for w in $(fam tools); do case $w in */verify.tsv) echo "$w" ;; esac; done)
-FDIR=${FVER%/verify.tsv}
-FSTEPS=$(fam steps)
-check image_updater_rows_recipe_found test -f "$G/$FDIR/verify.tsv" -a -f "$G/$FSTEPS"
-check image_updater_rows_real_check_g0063 python3 -B "$HERE/image_updater_rows.py" "$G" "$G/$FDIR/verify.tsv" Z9xUpdater $FSTEPS $LAYERS ota:release/ota/image/update_client.tsv ota:apps/live-installer/image/live_install.tsv
-check image_updater_rows_real_check_g0082 python3 -B "$HERE/image_updater_rows.py" "$G" "$G/devices/g0082/image/verify.tsv" Z9xUpdater devices/g0082/image/steps.tsv $LAYERS
+check image_no_z9x_updater eval '! grep -h . "$G"/image-plan/layer/plans/*.tsv | grep -q Z9xUpdater'
+check image_bans_z9x_updater eval 'for f in devices/g0111 devices/g0082 vendors/xgimi/lines/rs20; do grep -q Z9xUpdater "$G/$f/image/verify.tsv" || exit 1; done'
 
 # ---------------------------------------------------------------- OTA (open since 2026-11-14, owner order)
 check ota_x50_registry test "$(reg g0111 ota_engine) $(reg g0111 ota_wire_id) $(reg g0111 ota_conf)" = "update_engine x50 yes"

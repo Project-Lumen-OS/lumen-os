@@ -6,13 +6,11 @@ the source sits next to the image at the same place (the GitHub release), named 
 
   airplay_source.py [--root DIR] OUT.zip
 
-The zip holds what the APK is built from, as apps/airplay/app.layers assembles it: the app (Java, resources,
-assets, manifest, NOTICE, LICENSE), its native part (jni/: the glue, the patches, build_native.sh that fetches
-UxPlay, libplist, BoringSSL and ALAC at the commits of jni/BUILDINFO.txt, LIBS.sha256), the shared modules the app
-compiles in (apps/core/lumen-ui, apps/core/lumen-icons), the recipe and the APK build (tools/devices/assemble_app.py
-with the modules it imports, apps/build_apk.sh and the APK step it runs: build-logic/ with its Gradle wrapper and
-dependency checksums). No binary (lib/, *.so, *.apk, the font file: its licence is in), fixed timestamps and
-sorted entries, so the same tree always gives the same bytes. Exit 0 and the sha256 on stdout.
+The zip holds what the package is built from, as apps/airplay/app.layers puts it together: the app (Java, resources, assets, manifest, NOTICE,
+LICENSE), its native part (jni/: the glue, the patches, build_native.sh), the shared modules it takes, and the build itself: Gradle with its
+wrapper and checksums, the plugins in build-logic and the tasks and tables of image-plan that make a package. The sources of others are
+submodules of the repository, and NOTICE has the commit of each. No binary (*.so, *.apk, the font file: its licence is in), fixed times
+and sorted entries, so the same tree always gives the same bytes. Exit 0 and the sha256 on stdout.
 """
 import argparse
 import hashlib
@@ -20,23 +18,27 @@ import os
 import sys
 import zipfile
 
-PARTS = ("apps/airplay", "apps/core/lumen-ui", "apps/core/lumen-icons")
-FILES = ("apps/build_apk.sh", "tools/devices/assemble_app.py", "tools/devices/devices.py", "tools/devices/layered.py",
-         "tools/devices/menu_layers.py", "tools/devices/patch_file.py", "apps/app_dirs.tsv", "gradlew", "settings.gradle.kts",
-         "build.gradle.kts", "gradle.properties", "gradle/libs.versions.toml", "gradle/verification-metadata.xml",
-         "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties")
-# the APK step itself (Kotlin): the build-logic sources and build files, compiled by ./gradlew on first use
-BUILD_LOGIC = "build-logic"
+PARTS = ("apps/airplay", "apps/core/lumen-ui", "apps/core/lumen-icons", "apps/core/lumen-common-strings")
+FILES = ("gradlew", "settings.gradle.kts", "build.gradle.kts", "gradle.properties", "gradle/libs.versions.toml", "gradle/verification-metadata.xml",
+         "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties", "android-sdk.lock", "android-tools.lock", "inputs.lock",
+         ".gitmodules", "image-plan/build.gradle.kts", "image-plan/registry.toml", "image-plan/README.md", "image-plan/README-apps.md")
+# the plugins, and the tasks that put the sources together and make a package
+BUILD = ("build-logic", "image-plan/apps", "image-plan/gradle", "image-plan/packaging-tasks", "image-plan/src/main")
 SKIP_EXT = (".so", ".apk", ".ttf", ".otf", ".pyc", ".DS_Store")
 STAMP = (1980, 1, 1, 0, 0, 0)
 README = """AirPlay receiver of Lumen OS (org.lumen.airplay): complete source, GPL-3.0 (apps/airplay/LICENSE).
 
-Build: python3 tools/devices/assemble_app.py apps/airplay/app.layers --out TREE, put the native library into
-TREE/lib/<abi>/ (apps/airplay/jni/build_native.sh with Android NDK r29 builds it from the upstream sources at
-the commits of jni/BUILDINFO.txt), then sh apps/build_apk.sh TREE LumenAirPlay.apk (JDK 17+, the Android SDK's
-build-tools 36.0.0 and platform android-34; on first use it compiles the APK step, build-logic/, with ./gradlew).
-The Inter font the build copies in is from github.com/rsms/inter (SIL Open Font License 1.1,
-assets/licenses/OFL-1.1-Inter.txt in the app).
+This is the part of https://github.com/Project-Lumen-OS/lumen-os that the app is made of, at the version that this file came with. Build it in a
+clone of that version, with JDK 21:
+
+  git submodule update --init apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
+  ./gradlew sdk -PwithNdk=true
+  ./gradlew fetchInputs -Pinputs=framework-headers
+  ./gradlew app -Papp=LumenAirPlay
+
+The package is image-plan/build/apps/store/AirPlay.apk. Sign it with a key of your own. apps/airplay/NOTICE has the commits of the submodules and
+the licences, and apps/airplay/jni/build_native.sh builds the library alone. The Inter font is from github.com/rsms/inter
+(SIL Open Font License 1.1, assets/licenses/OFL-1.1-Inter.txt in the app).
 """
 
 
@@ -54,9 +56,10 @@ def entries(root):
                 if f.endswith(SKIP_EXT) or f.startswith("._"):
                     continue
                 out.append(os.path.relpath(os.path.join(d, f), root))
-    for d, dirs, files in os.walk(os.path.join(root, BUILD_LOGIC)):
-        dirs[:] = sorted(x for x in dirs if not x.startswith(".") and x != "build")
-        out.extend(os.path.relpath(os.path.join(d, f), root) for f in sorted(files) if not f.startswith("."))
+    for part in BUILD:
+        for d, dirs, files in os.walk(os.path.join(root, part)):
+            dirs[:] = sorted(x for x in dirs if not x.startswith(".") and x != "build")
+            out.extend(os.path.relpath(os.path.join(d, f), root) for f in sorted(files) if not f.startswith("."))
     out.extend(FILES)
     return sorted(set(out))
 
