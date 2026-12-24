@@ -65,7 +65,7 @@ A suite runs from the root of the tree with a temporary folder and an empty home
 and the simulations write some GB there. Its whole answer is in
 `build/gradle/suites/log/<name>.log`. Exit 0 is good, 77 means that something is missing (the last line says what), anything
 else is an error. Suites start compilers and builds of their own, so only half as many run at a time as Gradle has workers.
-`--max-workers=4` makes it fewer. A new test script needs its row, or `./gradlew check` refuses the tree. Suites of the kind `outdated` do not
+`--max-workers=4` makes it fewer. A suite that writes into the tree says `copy` in its row and gets a copy of the tree, without Git. A new test script needs its row, or `./gradlew check` refuses the tree. Suites of the kind `outdated` do not
 fit the tree of today and wait for somebody who repairs or removes them.
 
 A new test for plain Java or Kotlin should be a JUnit test of a module. `tools/gradle/legacy2junit.py` turns a harness with a

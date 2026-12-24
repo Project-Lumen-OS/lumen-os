@@ -65,9 +65,10 @@ VN=$(basename "$(dirname "$VD")")
 ABSENT=$(printf '*\tabsent\tthe removed CEC wake file @0@ is in the image\tsystem/etc/init/lumen_power_cec.rc\tsystem/etc/%s/lumen_power_wake.sh' "$VN")
 # the vendor HAL families' wake source: stock getWakeUpSource, no root
 need "$G/$VW" 'return Hal.readNow((g, g2) -> g.getWakeUpSource());'
-# nothing in the images writes the PM wake source cec0 or reads the wake reason as root: the vendor's alone
-hits=$(cd "$G" && git ls-files -- '*.rc' '*.sh' 2>/dev/null | grep -vE '(^|/)(test|research)/' \
-  | while read -r f; do grep -lE '^[^#]*(wakeup_source/cec0|cec_arm|wake_query)' "$f" 2>/dev/null || true; done)
+# nothing in the images writes the PM wake source cec0 or reads the wake reason as root: the vendor's alone (the files
+# themselves and not the list of Git, because a copy of the tree has none)
+hits=$(cd "$G" && find . \( -name .git -o -name .gradle -o -name build -o -name third_party \) -prune -o -type f \( -name '*.rc' -o -name '*.sh' \) -print \
+  | grep -vE '(^|/)(test|research)/' | while read -r f; do grep -lE '^[^#]*(wakeup_source/cec0|cec_arm|wake_query)' "$f" 2>/dev/null || true; done)
 if [ -n "$hits" ]; then echo "FAIL an image file writes cec0 or answers the wake query: $hits"; fail=1; fi
 for f in "$VD/lumen_power_cec.rc" "$VD/lumen_power_wake.sh"; do
   [ ! -e "$G/$f" ] || { echo "FAIL $f is back"; fail=1; }
