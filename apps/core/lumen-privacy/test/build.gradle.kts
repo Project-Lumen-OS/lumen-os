@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// lumen-privacy host tests (docs/repo/TESTING.md): ./gradlew :lumen-privacy:check
+// lumen-privacy host tests (docs/TESTING.md): ./gradlew :lumen-privacy:check
 //   test     JUnit 5 + Truth: PrivacyTest (scrypt against RFC 7914, the unit, Lumen's servers, the carried choice)
 //   pitest   ./gradlew :lumen-privacy:pitest (mutation score of the plain classes)
 plugins {

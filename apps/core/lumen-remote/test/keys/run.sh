@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # "Remote buttons" host tests (apps/core/lumen-remote keys, README.md), no device:
-#   sh apps/core/lumen-remote/test/keys/run.sh [PNG_DIR]        (JDK 17+, python3; builder-llm)
+#   sh apps/core/lumen-remote/test/keys/run.sh [PNG_DIR]        (JDK 17+, python3)
 #  1. gen_catalog --check: KeyTable.java is the tables (vendors/<vendor>/remotes/keys.tsv, fixed_keys.tsv)
 #  2. check_keys.py: key codes against the platform headers, the tables against the Lumen key layouts, the global
 #     keys of every framework overlay, the texts of every locale, the wiring in each projector app
@@ -17,7 +17,7 @@ JAVAC=${JAVA_HOME:+$JAVA_HOME/bin/}javac
 JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/keys.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
-G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 python3 -B "$G/tools/remotes/gen_catalog.py" --check
 # key code values as the platform headers have them (constants are inlined: the probe runs without the jar)
 python3 -B - "$G" "$OUT/probe" <<'EOF'
@@ -29,7 +29,7 @@ body = "".join('        System.out.println("%s " + android.view.KeyEvent.KEYCODE
 open(os.path.join(sys.argv[2], "KeyCodesProbe.java"), "w").write(
     "public final class KeyCodesProbe {\n    public static void main(String[] a) {\n" + body + "    }\n}\n")
 EOF
-"$JAVAC" -nowarn -cp "$G/apps/sdk/framework-full-headers.jar" -d "$OUT/probe" "$OUT/probe/KeyCodesProbe.java"
+"$JAVAC" -nowarn -cp "${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}" -d "$OUT/probe" "$OUT/probe/KeyCodesProbe.java"
 "$JAVA" -cp "$OUT/probe" KeyCodesProbe > "$OUT/probe.txt"
 python3 -B "$T/check_keys.py" "$G" "$OUT/probe.txt"
 # R of the module's texts and drawables and the lumen-icons drawables (ids only; FakeContext reads the texts of a

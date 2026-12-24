@@ -4,13 +4,13 @@
 # step's 60 s not found, Wi-Fi list states and the row each state focuses, the language order, the QR grid, the kept
 # wrong password, the install offer gate, icons and colours from the shared modules), every
 # string key in every locale with no semicolon or long dash in the 2.0 texts (the theme step's too), and the pointer checks (test/pointer).
-#   sh apps/setup/test/run.sh        (JAVA_HOME, ANDROID_SDK; run on a builder, never on the Mac)
+#   sh apps/setup/test/run.sh        (JAVA_HOME, ANDROID_SDK)
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}
-AJ=${ANDROID_SDK:-$HOME/lumen-tools/android-sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+AJ=${ANDROID_SDK:-${ANDROID_HOME:?the Android SDK, ./gradlew sdk brings it}}/platforms/android-34/android.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 RC=0

@@ -3,7 +3,7 @@
 # Lumen HDR Store module host test (apps/modules/lumen-hdr): AppTest, the pure-Java part of the legacy path (adb wire
 # format and key, the client against a scripted adbd, the support table grammar, the guard files, the legacy loader's
 # steps on a scripted unit), and KmodPathTest (LoadPath on Cores of every kind, KmodLoader against a scripted Core).
-# The real table and the guard are tested by the vendor module that gives them (assemble_app.py --modules of the
+# The real table and the guard are tested by the vendor module that gives them (tools/apps/app modules of the
 # recipe names it). JDK 17+ (JAVA_HOME, else java_home on a Mac, else javac on PATH). LH_SRC: another copy of the
 # sources (the mutation check, test/mutate.sh).
 #   sh apps/modules/lumen-hdr/test/run.sh

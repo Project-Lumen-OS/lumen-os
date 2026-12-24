@@ -10,7 +10,7 @@ set -eu
 OUT=$1
 G=${TREE:-$(cd "$(dirname "$0")/../../../.." && pwd)}   # TREE: another tree (the before screenshots of the base)
 rm -rf "$OUT/tree" "$OUT/b"; mkdir -p "$OUT/b"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app LumenAirPlay --out "$OUT/tree/airplay" --quiet
+sh "$G/tools/apps/app" --root "$G" tree g0082 LumenAirPlay "$OUT/tree/airplay"
 python3 - "$OUT/tree/airplay/src/org/lumen/airplay/CastActivity.java" <<'EOP'
 import sys
 p = sys.argv[1]
@@ -20,11 +20,7 @@ assert t.count(old) == 1, "the sink check of CastActivity.query changed: update 
 open(p, "w", encoding="utf-8").write(t.replace(old, ";"))
 EOP
 cp -R "$G/apps/miracast" "$OUT/tree/miracast"
-for a in airplay:airplay miracast:miracast; do
-  n=${a%%:*}; d=${a#*:}; VC=; VN=
-  [ -f "$G/apps/$d/BUILD_VERSION" ] && read -r VC VN < "$G/apps/$d/BUILD_VERSION"
-  VERSION_CODE=$VC VERSION_NAME=$VN KEY_PK8="$G/apps/sdk/platform.pk8" KEY_PEM="$G/apps/sdk/platform.x509.pem" \
-    BUILD_DIR="$OUT/b/$n" sh "$G/apps/build_apk.sh" "$OUT/tree/$n" "$OUT/$n.apk" > "$OUT/b/$n.log" 2>&1 \
-    || { tail -30 "$OUT/b/$n.log"; exit 1; }
+for a in airplay miracast; do
+  sh "$G/tools/apps/test_package.sh" "$OUT/tree/$a" "$OUT/$a.apk" > "$OUT/b/$a.log" 2>&1 || { tail -30 "$OUT/b/$a.log"; exit 1; }
 done
 echo "built $OUT/airplay.apk $OUT/miracast.apk"

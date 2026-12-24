@@ -14,7 +14,7 @@ import android.text.TextPaint;
 
 /**
  * Draws an auto-keystone test pattern ({@link AkLayout}: the config.yaml lattice or a measured board) with android.graphics, generated at
- * runtime (no XGIMI image is shipped). The same drawing order as the Mac harness that was compared
+ * runtime (no XGIMI image is shipped). The same drawing order as the test harness that was compared
  * with the stock image: white background; ONE black path (AkLayout.blackRects: checker cells + corner brackets + marker
  * squares, non-zero winding so adjacent squares have no seams); then ONE anti-aliased white path of
  * AkLayout.whiteRects (the lattice's marker data cells, fractional edges of 160/6 px like the stock image).

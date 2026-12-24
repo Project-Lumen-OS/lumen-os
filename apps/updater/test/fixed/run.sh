@@ -9,11 +9,11 @@ HERE=$(cd "$(dirname "$0")/../.." && pwd)
 G=$(cd "$HERE/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 STUB=$G/apps/core/lumen-updater/test/stubs/android/os/SystemProperties.java
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app LumenUpdater --out "$OUT/tree" --quiet
+sh "$G/tools/apps/app" --root "$G" tree g0082 LumenUpdater "$OUT/tree"
 A=$OUT/tree
 for t in ChannelTest BetaTest; do
   mkdir -p "$OUT/$t"

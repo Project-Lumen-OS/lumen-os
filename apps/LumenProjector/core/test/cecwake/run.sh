@@ -4,7 +4,7 @@
 # and the stock scenario table of the CEC power switches: sh test/cecwake/run.sh [TABLE]
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-# the repository root: LUMEN_GSI when set (the assembled tree of a recipe, tools/devices/test_build.sh), else the
+# the repository root: LUMEN_GSI when set (the assembled tree of a recipe), else the
 # folder above apps/LumenProjector/core
 G=${LUMEN_GSI:-$(cd "$HERE/../../.." && pwd)}
 TABLE=${1:-$G/devices/_image/cec_defaults.tsv}

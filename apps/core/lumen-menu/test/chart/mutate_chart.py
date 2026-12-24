@@ -86,8 +86,8 @@ MUTANTS = [
 def run(root):
     out = tempfile.mkdtemp()
     try:
-        view = subprocess.run(["python3", "-B", os.path.join(root, "tools/devices/menu_layers.py"), "--view", root, out + "/v"],
-                              capture_output=True, text=True).stdout.strip()
+        view = out + "/v"
+        subprocess.run(["sh", os.path.join(G, "tools/apps/app"), "--root", root, "menu-view", view], capture_output=True)
         mod = os.path.join(root, "apps/core/lumen-menu")
         srcs = [os.path.join(mod, "src/org/lumen/menu", f) for f in os.listdir(os.path.join(mod, "src/org/lumen/menu")) if f.endswith(".java")]
         srcs += [os.path.join(mod, "src/org/lumen/menu/utils", f) for f in os.listdir(os.path.join(mod, "src/org/lumen/menu/utils"))]

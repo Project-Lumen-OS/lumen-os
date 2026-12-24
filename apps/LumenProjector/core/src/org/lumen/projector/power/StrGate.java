@@ -34,7 +34,7 @@ import java.io.FileReader;
  *     on probation; the health gate needs about 90 s of running system to mark it). Every
  *     other value (none, marked, merging = marked slot with a snapshot merge still running, rollback,
  *     rolledback = back on the old, confirmed slot) is a confirmed slot.</li>
- * <li>a USB host is connected (ROOT CAUSE of every self-reboot on 2026-10-06: with the Mac's adb on
+ * <li>a USB host is connected (ROOT CAUSE of every self-reboot on 2026-10-06: with adb of a computer on
  *     the cable, the USB device controller keeps a clock on, PM51 logs "can not power down because clk
  *     is enable" and resets the chip 20 s later, boot_reason 0xF1): the UDC state is "configured", or
  *     the sticky USB_STATE says configured, or it says connected while the USB config contains adb.</li>

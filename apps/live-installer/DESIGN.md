@@ -185,9 +185,9 @@ So the choice never picks another system image (`Google.java`):
 - **Updates follow the choice** without any record: both choices keep the image's own no-Google channel
   (`update-<device>-nogms.json`, or its `-test` beta); an update writes only system (partial payload), and every
   partition it does not list, `lumen_gapps_addon` included, goes along to the updated slot (the same mechanism that keeps
-  `lumen_blobs`, `tools/ota/image/lumen_gapps_addon.sh` header). `Google.channel` is that rule; an image with Google inside
+  `lumen_blobs`, `release/ota/image/lumen_gapps_addon.sh` header). `Google.channel` is that rule; an image with Google inside
   follows its own channel, with Yes only.
-- Proof on the Mac: `test/GoogleTests.java` (choice, default, saved choice, channel, add-on image, fake HB end to
+- Proof: `test/GoogleTests.java` (choice, default, saved choice, channel, add-on image, fake HB end to
   end, refusals), `test/FetchTests.java` (the download against a GitHub-like server on a bad line: a speed limit per
   connection, a flow that goes silent after 16 KB, the whole path freezing again and again, a first answer that never
   comes, 404 and 503, a redirect off the hosts, resume after a cancel, the older one-connection .part), `test/gapps_image_tests.sh` (fsck.erofs, dump.erofs owner/mode/label, erofs_kcheck, the
@@ -230,7 +230,7 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   gets `blocked`); a heartbeat that stops for 30 s while the progress shows (the root side died with its wrapper,
   or never started) makes the app end the writing state (`failed`, msg "the installer stopped answering") and show
   the error screen: the keys come back in every case.
-- Proof on the Mac: `test/lock_tests.sh` (LockTests: writing rule, key rule over every key code, heartbeat watch,
+- Proof: `test/lock_tests.sh` (LockTests: writing rule, key rule over every key code, heartbeat watch,
   heartbeat; the wiring of manifest, InstallActivity, WriteActivity, RootMain), `test/wrapper_tests.sh` (wake lock,
   end states), mutants `test/lock_mutate.py`; the projector app `apps/LumenProjector/core/test/install` and Lumen Home
   `apps/home/test/install` (rule, wiring, cross-check with InstallLock, mutants). Not proven on a projector: the
@@ -305,7 +305,7 @@ latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93
   LumenDump"), and a case per model x version in `installer_hb.sh` / `installer_ps1_hb.sh`. The Lumen Installer APK
   takes the same rows from its signed list of projectors (`tools/devices/installer_index.py` builds it from this table).
 
-### 4.1 X50 (G0111): facts from the full dump (builder `~/devices/g0111_mt9681/full_20261108_1335/`, 2026-11-08)
+### 4.1 X50 (G0111): facts from the full dump (2026-11-08)
 Real bytes used by the host tests (never committed): the super head (first MiB = the earlier `x50_super_head.bin`,
 sha256 `67d133c5...57a6`) and the misc A/B block. Everything else read on the builder.
 - **Slots.** Stock runs `_a`; misc+0x800 is the AOSP `bootloader_control` (magic BCAB, CRC ok) with exactly the HB

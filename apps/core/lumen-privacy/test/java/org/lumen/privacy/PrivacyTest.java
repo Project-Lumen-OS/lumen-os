@@ -132,7 +132,7 @@ class PrivacyTest {
         // only https names under the domain; GitHub paths are Lumen's files, not Lumen names; nothing that does not
         // parse (fail closed: a client sends nothing there)
         for (String u : new String[] {"http://stats.lumen-os.net/lumen/v1/report", "https://old.example/lumen/v1/report",
-                "https://evil-lumen-os.net/", "https://lumen-os.net.evil.example/", "https://<email>/",
+                "https://evil-lumen-os.net/", "https://lumen-os.net.evil.example/", "https://lumen-os.net@evil.example/",
                 "https://github.com/Project-Lumen-OS/x", "not a url at all", "https:///nohost", "", null}) {
             assertWithMessage(String.valueOf(u)).that(LumenServers.isLumenName(u)).isFalse();
         }

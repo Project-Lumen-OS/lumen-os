@@ -37,7 +37,8 @@ public final class CitySearchTest {
         eq("Yekaterinburg", "Екатеринбург", CitySearch.toCyrillic("Yekaterinburg"));
         eq("Rostov-na-Donu", "Ростов-на-дону", CitySearch.toCyrillic("Rostov-na-Donu"));
         eq("Sankt-Peterburg", "Санкт-петербург", CitySearch.toCyrillic("Sankt-Peterburg"));
-        eq("<city>", "<city>", CitySearch.toCyrillic("<city>"));
+        eq("Velikiy Novgorod", "Великий Новгород", CitySearch.toCyrillic("Velikiy Novgorod"));
+        eq("Voronezh", "Воронеж", CitySearch.toCyrillic("Voronezh"));
         eq("Kazan'", "Казань", CitySearch.toCyrillic("Kazan'"));
         eq("Khabarovsk", "Хабаровск", CitySearch.toCyrillic("Khabarovsk"));
         eq("Irkutsk keeps тск", "Иркутск", CitySearch.toCyrillic("Irkutsk"));

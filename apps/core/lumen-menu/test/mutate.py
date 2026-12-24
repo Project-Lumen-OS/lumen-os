@@ -6,7 +6,7 @@ scratch tree of links to the repo's files (test/scratch.py), only the mutated fi
 unmutated scratch tree must be green first.
 
 A mutant's path is relative to the module; ../../../devices/<codename>/menu.json names a model's profile, and the
-mutant edits the one layer of that model's chain whose file holds the text (menu_layers.layer_with: the layers the
+mutant edits the one layer of that model's chain whose file holds the text (lumen_apps.layer_with: the layers the
 build merges), so it follows a row that moved between the model, its family and the base.
 
   python3 apps/core/lumen-menu/test/mutate.py [NAME_PREFIX]
@@ -21,7 +21,8 @@ MOD = os.path.dirname(HERE)
 G = os.path.dirname(os.path.dirname(os.path.dirname(MOD)))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 sys.path.insert(0, HERE)
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 import scratch  # noqa: E402  (the scratch tree of links the module's mutators share)
 SUITE = "apps/core/lumen-menu/test/run.sh"
 S = "src/org/lumen/menu/"
@@ -1477,10 +1478,10 @@ def target(rel, old):
     """The file a mutant edits, relative to the source tree (a model's profile: the layer that holds the text), and None or why
     the text is not found exactly once there."""
     t = os.path.relpath(os.path.normpath(os.path.join(MOD, rel)), G)
-    if menu_layers.is_profile(os.path.join(G, t)):
+    if lumen_apps.is_menu(os.path.join(G, t)):
         try:
-            t = os.path.relpath(menu_layers.layer_with(os.path.join(G, t), old), G)
-        except menu_layers.LayerError as e:
+            t = os.path.relpath(lumen_apps.layer_with(os.path.join(G, t), old), G)
+        except lumen_apps.AppsError as e:
             return t, str(e)
     p = os.path.join(G, t)
     n = open(p, encoding="utf-8").read().count(old) if os.path.isfile(p) else -1

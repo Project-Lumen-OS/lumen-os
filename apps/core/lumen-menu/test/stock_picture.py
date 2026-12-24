@@ -21,7 +21,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 # stock node -> what Lumen shows for it: a row (one or more features: the four picture sliders are one Lumen row with
 # four sliders), a header, the picture settings page (its rows open behind one Lumen row), or nothing (the row lives in
@@ -213,7 +214,7 @@ def rows_of(groups):
 def off_rows(path, feats):
     """The rows a layer of the profile at PATH switches off with a reason (\"off\": {row: why}) and that stay off."""
     out = set()
-    for _, layer in menu_layers.chain(path):
+    for _, layer in lumen_apps.chain(path):
         out |= {r for r, why in layer.get("off", {}).items() if why}
     return out - set(feats)
 
@@ -247,7 +248,7 @@ def main(argv):
     bad = n = 0
     for p in sorted(glob.glob(os.path.join(root, "devices/*/menu.json"))):
         dev = os.path.basename(os.path.dirname(p))
-        prof = menu_layers.effective(p)
+        prof = lumen_apps.menu(p)
         feats = prof.get("features", {})
         if "picture.settings" not in feats:
             continue

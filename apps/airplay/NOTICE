@@ -74,28 +74,16 @@ LLVM libc++ (NDK r29, c++_static)  Apache-2.0 WITH LLVM-exception, linked static
 
 Corresponding source / how to rebuild
 -------------------------------------
-The complete corresponding source is the directory gsi/apps/airplay (AndroidManifest.xml,
-res/, assets/, src/, jni/ with glue/, patches/ and build scripts) plus the unmodified
-third-party trees gsi/apps/third_party/{UxPlay,libplist,boringssl,alac} at the commits above,
-gsi/apps/build_apk.sh and gsi/apps/i18n (translations: gen.py + langs/). Exact versions,
-flags and checksums: jni/BUILDINFO.txt.
+The complete corresponding source is the repository https://github.com/Project-Lumen-OS/lumen-os at the version of
+the app: the directory apps/airplay (AndroidManifest.xml, res/, assets/, src/, jni/ with glue/, patches/ and
+build_native.sh), the modules that its recipe app.layers names, the build in Gradle, and as submodules the unmodified
+third-party trees apps/third_party/{UxPlay,libplist,boringssl,alac} at the commits above.
 
-Build inputs (offline, macOS or Linux shell):
-  - Android NDK r29 (29.0.14206865)                 native library
-  - Android SDK build-tools 36.0.0 (aapt2, d8, zipalign, apksigner) and platform android-34
-  - JDK 21 (17 also works)
-  - build_apk.sh's HEADERS_JAR (default gsi/apps/sdk/framework-full-headers.jar: the
-    compile-time header jar of the image's framework, built from the LineageOS 21 tree).
-    LumenAirPlay uses only public SDK APIs, so HEADERS_JAR=<sdk>/platforms/android-34/android.jar
-    builds the same app.
-  - signing key: KEY_PK8 / KEY_PEM (default gsi/apps/sdk/platform.*, the image's platform key)
-
-From the directory that contains gsi/:
-  sh gsi/apps/airplay/jni/build_native.sh            # -> LumenAirPlay/lib/<abi>/, BUILDINFO.txt
-  BUILD_DIR="$PWD/gsi/apps/airplay/build/apk" VERSION_CODE=1 VERSION_NAME=1.0 \
-    sh gsi/apps/build_apk.sh gsi/apps/airplay gsi/apps/out/LumenAirPlay.apk
-(BUILD_DIR keeps build_apk.sh from wiping LumenAirPlay/build, which also holds the native
-build cache.)
+In a clone of that version, with JDK 21:
+  git submodule update --init apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
+  ./gradlew sdk -PwithNdk=true                          the Android SDK and the NDK r29 (29.0.14206865), from Google
+  ./gradlew fetchInputs -Pinputs=framework-headers      the API of the system for the compiler
+  ./gradlew app -Papp=LumenAirPlay                      -> image-plan/build/apps/store/AirPlay.apk, not signed
 
 Whoever receives this app in an image may ask the image distributor for this source; it is
 offered under the terms of GPL-3.0 section 6 for at least three years from distribution.

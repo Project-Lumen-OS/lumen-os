@@ -15,7 +15,7 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 mkdir -p "$OUT/base" "$OUT/src/z9x" "$OUT/src/x50" "$OUT/z9xold" "$OUT/x50old"
-# javac argument files, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+# javac argument files, one quoted path per line: the checkout path may hold blanks
 find "$T/stubs" "$T/harness" -name '*.java' | sed 's/.*/"&"/' > "$OUT/base.list"
 "$JAVAC" -nowarn -d "$OUT/base" @"$OUT/base.list"
 show() { git -C "$G" show "$BASE:$1" > "$2"; }

@@ -13,9 +13,9 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 python3 -B "$G/tools/control/gen_vcontrol.py" --check
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 ST=$G/apps/core/lumen-stats/src/org/lumen/stats
-# a javac argument file, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+# a javac argument file, one quoted path per line: the checkout path may hold blanks
 find "$HERE/src" "$HERE/test/org" -name '*.java' | sed 's/.*/"&"/' > "$OUT/sources"
 PV=$G/apps/core/lumen-privacy/src/org/lumen/privacy
 printf '"%s"\n' "$ST/Device.java" "$ST/Models.java" "$ST/Release.java" "$ST/Ping.java" \

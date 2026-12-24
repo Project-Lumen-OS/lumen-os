@@ -36,8 +36,6 @@ t "setup gate: a try runs and the kill switch is not 0" \
 t "setup: the only call site is behind InstallOffer.available" \
   "[ \"\$(grep -rl 'InstallOffer\\.' '$S' | grep -v InstallOffer.java)\" = '$S/steps/WelcomeStep.java' ] && grep -q 'if (InstallOffer.available(host))' '$S/steps/WelcomeStep.java'"
 t "setup: the row only starts the installer activity" "[ \"\$(grep -c 'InstallOffer.intent()' '$S/steps/WelcomeStep.java')\" = 1 ]"
-t "setup: nothing held back, the public tree publishes InstallOffer itself" \
-  "[ ! -e '$GSI/docs/repo/hold/apps/setup/src/org/lumen/setup/InstallOffer.java' ]"
 t "updater gate reads ro.gsid.image_running" "grep -q 'SystemProperties.get(\"ro.gsid.image_running\", \"\")' '$U/Dsu.java'"
 t "updater hand-over reads the kill switch ro.lumen.dsu_install" "grep -q '\"0\".equals(SystemProperties.get(\"ro.lumen.dsu_install\", \"\"))' '$U/Dsu.java'"
 t "updater: UpdateService.start refuses under DSU before any work" \
@@ -50,6 +48,6 @@ t "updater: the hand-over is on for the neutral Target only (HB, X50 family), of
 t "updater: no other Dsu call sites" "[ \"\$(grep -rho 'Dsu\\.[a-zA-Z]*(' '$U' --include=*.java | grep -v '^Dsu.java' | sort -u | tr '\\n' ' ')\" = 'Dsu.installer( Dsu.openInstaller( Dsu.running( ' ]"
 RECIPES=$(dirname "$(python3 -B "$GSI/tools/devices/layered.py" --find "$GSI/devices/g0130/device.conf" app/LumenSetup.layers)")   # the line's app/
 t "the HB recipes build the hooks: LumenSetup is the shared apps/setup, LumenUpdater with the neutral target of apps/updater" \
-  "grep -qx 'top       apps/setup' '$RECIPES/LumenSetup.layers' && ! grep -q '^top *apps/LumenSetup' '$RECIPES/LumenSetup.layers' && grep -qx 'gen       apps/updater/tools/UpdaterTarget.java apps/updater/target.spec src/org/lumen/updater/Target.java' '$RECIPES/LumenUpdater.layers'"
+  "grep -qx 'top       apps/setup' '$RECIPES/LumenSetup.layers' && ! grep -q '^top *apps/LumenSetup' '$RECIPES/LumenSetup.layers' && grep -qx 'gen       updater-target apps/updater/target.spec src/org/lumen/updater/Target.java' '$RECIPES/LumenUpdater.layers'"
 echo "hooks: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

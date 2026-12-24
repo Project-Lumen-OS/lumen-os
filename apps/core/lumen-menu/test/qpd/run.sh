@@ -7,13 +7,12 @@ T=$(cd "$(dirname "$0")" && pwd)                 # this suite (apps/core/lumen-m
 G=$(cd "$T/../../../../.." && pwd)                 # the source tree
 # the suite runs against the ASSEMBLED app: lumen-menu + the device app (default the Z9X)
 TREE=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu_tree.XXXXXX")
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --quiet --device "${MENU_DEVICE:-g0082}" \
-  --app "${MENU_APP:-LumenProjector}" --out "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
+sh "$G/tools/apps/app" --root "$G" tree "${MENU_DEVICE:-g0082}" "${MENU_APP:-LumenProjector}" "$TREE/app" || { echo "FAIL: the app does not assemble"; rm -rf "$TREE"; exit 1; }
 HERE=$TREE/app
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT" "$TREE"' EXIT
-G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/projector/panel/QpdLayout.java" "$HERE/src/org/lumen/ui/Palette.java" "$T/QpdLayoutTest.java" \
   "$HERE/src/org/lumen/ui/theme/Theme.java" "$HERE/src/org/lumen/ui/theme/TextStyle.java" "$HERE/src/org/lumen/ui/Grid.java" \

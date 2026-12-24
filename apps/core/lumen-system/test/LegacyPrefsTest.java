@@ -34,7 +34,7 @@ public final class LegacyPrefsTest {
         File table = new File(a[1]);
         List<String[]> rows = LegacyPrefs.rows(table);
         check(rows.size() >= 20, "the table has the prefs rows of the apps (" + rows.size() + ")");
-        // names.tsv's prefs migrate rows are all in the table (kt rename compat --write ran after the last row)
+        // names.tsv's prefs migrate rows are all in the table
         int want = 0, have = 0;
         for (String l : Files.readAllLines(new File(tree, "tools/rename/names.tsv").toPath())) {
             String[] f = l.split("\t");

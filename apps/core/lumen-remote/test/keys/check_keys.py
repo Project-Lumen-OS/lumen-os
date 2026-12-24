@@ -6,7 +6,7 @@
 
 1. The tables (vendors/xgimi/remotes/keys.tsv, fixed_keys.tsv) against the Lumen key layouts: every row with a key code is
    a line of that remote's layout in vendors/xgimi/image/keylayout (the layouts every image installs, X50 and RS30 through
-   devices/g0111/image/x50_power_keys.py, tested there).
+   LayerEditKeys.kt of image-plan).
 2. Every remote key a user may change is a global key of the projector app in each framework overlay, and no
    key of the tables or the overlays is one the Android 14 PhoneWindowManager eats before the global keys.
 3. The texts: every lumen_remote_keys_* string in every locale of the module, the same %1$d arguments, no dash and no
@@ -26,7 +26,8 @@ import sys
 sys.dont_write_bytecode = True
 G = os.path.abspath(sys.argv[1])
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 sys.path.insert(0, os.path.join(G, "tools", "remotes"))
 import gen_catalog  # noqa: E402
 
@@ -42,7 +43,7 @@ def ok(what, cond):
 
 
 def read(rel):
-    return menu_layers.read_text(os.path.join(G, rel))
+    return lumen_apps.read_text(os.path.join(G, rel))
 
 
 remotes = {r["id"]: r for r in gen_catalog.read_table()}
@@ -126,13 +127,9 @@ for path in GLOBAL_OVERLAYS:
 # profile has its feature, so the action is offered nowhere (KeysTest threeD). After it, both must be there together.
 
 def hb_manifest():
-    """The HB manifest: the core one plus its patch (tools/devices/patch_file.py)."""
-    import importlib.util
-    sp = importlib.util.spec_from_file_location("patch_file", os.path.join(G, "tools/devices/patch_file.py"))
-    pf = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(pf)
-    return pf.apply(read("apps/LumenProjector/core/AndroidManifest.xml"),
-                    read("vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff"))
+    """The HB manifest: the core one plus its patch."""
+    return lumen_apps.patch(G, os.path.join(G, "apps/LumenProjector/core/AndroidManifest.xml"),
+                            os.path.join(G, "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff"))
 
 
 def manifest(m):
@@ -257,7 +254,7 @@ rows = read("apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.ja
 row = rows.find("org.lumen.remote.keys.KeyBindActivity.class")   # through ScreenReturnActivity: BACK comes back to the page
 pair = rows.find("org.lumen.remote.RemotePairing.startPairing(c)")
 ok("every model: the shared menu opens Remote buttons next to the pairing (lumen-menu ModuleScreens)", 0 <= pair < row and row - pair < 400)
-for prof in menu_layers.models(G):
+for prof in lumen_apps.models(G):
     ok("%s: the profile has Remote buttons" % prof, '"settings.remote_keys": {}' in read("devices/%s/menu.json" % prof))
 for f in ("apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java",
           "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50MenuPages.java"):
@@ -282,7 +279,7 @@ ok("the key filter writes the card hold flag with the hook", "Settings.Secure.pu
 #    2109 logged only; an unmapped scancode = keyCode 0, consumed by XgimiWindowManagerDomestic; Z9X, HB, X50, TITAN,
 #    RS30 services.jar). On Lumen an unmapped scancode reached the window as KEYCODE_UNKNOWN and closed the manual focus
 #    overlay after every step. The replay: the user's key, then the report, through every family's layouts (the X50
-#    and RS30 images edit them with devices/g0111/image/x50_power_keys.py) and framework overlay: only the user's key may
+#    and RS30 images edit them) and framework overlay: only the user's key may
 #    reach the window in front, the report must be a global key of the projector app.
 LOW_BATTERY = {"vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl": 88,
                "vendors/xgimi/image/keylayout/Vendor_000d_Product_3840.kl": 88,
@@ -292,8 +289,7 @@ LOW_BATTERY = {"vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl": 88,
                "vendors/xgimi/image/keylayout/Vendor_1d5a_Product_c081.kl": 88,
                "vendors/xgimi/image/keylayout/Vendor_3697_Product_0001.kl": 81,
                "devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl": 88}
-sys.path.insert(0, os.path.join(G, "devices", "g0111", "image"))
-import x50_power_keys  # noqa: E402  (the X50 / RS30 edit of the same layouts)
+EDITED = "vendors/xgimi/image/test/keylayout/mt9681/"   # the layouts of the X50 and RS30 images, held to the edit by layerEditsTest of image-plan
 
 
 def kl_map(text):
@@ -311,9 +307,8 @@ def globals_of(path, comp):
 
 for kl, sc in sorted(LOW_BATTERY.items()):
     base = read(kl)
-    x50 = not kl.startswith("devices/g0058/") and os.path.basename(kl) in x50_power_keys.FILES   # the Play 6 copy: gmpf only
-    edited, problems = x50_power_keys.edit(base, os.path.basename(kl)) if x50 else (base, [])
-    ok("%s: the X50 edit takes the layout as it is (%s)" % (kl, "; ".join(problems)), not problems)
+    x50 = not kl.startswith("devices/g0058/") and os.path.isfile(os.path.join(G, EDITED + os.path.basename(kl)))   # the Play 6 copy: gmpf only
+    edited = read(EDITED + os.path.basename(kl)) if x50 else base
     ok("%s: no line says the low battery report is dropped (an unmapped scancode is KEYCODE_UNKNOWN to the window)" % kl,
        not re.search(r"(?m)^#\s*key\s+%d\s+(RC|IR)_LOW_BATTERY" % sc, base))
     for path, comp in GLOBAL_OVERLAYS.items():

@@ -3,7 +3,7 @@ package org.lumen.hdmi;
 
 /**
  * The stock "HDMI mode" row of every model and the vendor value behind each choice. Plain Java, host tested
- * (apps/core/lumen-hdmi/test). Evidence: devices/g0111/stock analysis
+ * (apps/core/lumen-hdmi/test). Evidence: stock analysis
  *
  * <p>Stock rows (newsettings settings tree, page signal_setting_hdmi_version): Compatible (HDMI 1.4) and Enhanced
  * (HDMI 2.0), nothing else. The chain is the same on the Z9X, the HB and the X50 family (X50 Ultra and Ultra Max, Titan,

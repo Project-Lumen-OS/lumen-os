@@ -82,6 +82,26 @@ public final class StoreViewTest {
         assertThat(new StoreView.Op(StoreView.Op.Kind.FAILED, 0).running()).isFalse();
     }
 
+    /** An update Android refused: the line still names what is installed and what is offered, the button is back. */
+    @Test
+    public void aFailedUpdateNamesTheInstalledVersion() throws Exception {
+        Map<String, String> names = new HashMap<>();
+        names.put("org.lumen.module.aa", "0.9");
+        names.put("org.lumen.module.bb", "2.0");
+        StoreView v = StoreView.of(Arrays.asList(offer("aa", Access.State.UPDATE, true), offer("bb", Access.State.INSTALLED, true)), names,
+                Collections.singletonMap("org.lumen.module.aa", StoreView.Op.failed(StoreView.Op.Why.INSTALL)));
+        assertThat(v.available).isEmpty();
+        StoreView.Item failed = v.installed.get(0), other = v.installed.get(1);
+        assertThat(failed.line).isEqualTo(StoreView.Line.FAILED);
+        assertThat(failed.why).isEqualTo(StoreView.Op.Why.INSTALL);
+        assertThat(failed.have).isEqualTo("0.9");
+        assertThat(failed.version).isEqualTo("1.0.2");
+        assertThat(StoreView.actions(failed))
+                .containsExactly(StoreView.Action.UPDATE, StoreView.Action.REMOVE, StoreView.Action.BACK).inOrder();
+        assertThat(other.line).isEqualTo(StoreView.Line.INSTALLED);        // another module's failure is not its own
+        assertThat(other.version).isEqualTo("2.0");
+    }
+
     @Test
     public void keptLineInsteadOfRemove() throws Exception {
         Catalog.Module app = Catalog.parse(CatalogTest.catalog(CatalogTest.AIRPLAY), CatalogTest.KEY).modules.get(0);

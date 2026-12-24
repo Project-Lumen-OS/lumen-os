@@ -15,7 +15,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 JSON=$G/apps/core/lumen-updater/test/parity/json
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_about.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
@@ -24,7 +24,7 @@ PURE="XgimiFacts LightEngine DlpParts FirmwareParts OfficialFile RestoreCatalog 
 set --
 for c in $PURE; do set -- "$@" "$S/$c.java"; done
 mkdir -p "$OUT/pure" "$OUT/android/org/lumen/projector"
-# a javac argument file, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+# a javac argument file, one quoted path per line: the checkout path may hold blanks
 find "$JSON" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/pure" @"$OUT/json.files" "$@" \
   "$G"/apps/core/lumen-download/src/org/lumen/download/*.java "$G"/apps/core/lumen-download/test/org/lumen/download/RedirectMock.java \

@@ -11,7 +11,7 @@
 # any other image gives the touchable card. Env: ADB, PY (a python with PIL), ANDROID_SDK, JAVA_HOME.
 set -u
 G=$(cd "$(dirname "$0")/../../../../.." && pwd)
-# an emulator suite: without a serial it is skipped (exit 77, tools/arch/suites.sh reports SKIP), never red
+# an emulator suite: without a serial it is skipped (exit 77, the runner of the suites says SKIP), never red
 [ -n "${1:-}" ] || { echo "SKIP: an emulator check, give the serial of an emulator: bash $0 SERIAL OUT [LOCALES]"; exit 77; }
 S=$1; O=${2:?out}; LOCALES=${3:-"ru-RU ar-EG"}
 mkdir -p "$O"; O=$(cd "$O" && pwd)
@@ -26,7 +26,7 @@ cp -R "$G/apps/core/lumen-ui/src/org" "$T/src/"
 for d in "$G"/apps/core/lumen-wallcolor/res/values*; do
   mkdir -p "$T/res/$(basename "$d")"; cp "$d/lumen_strings_wallcolor.xml" "$T/res/$(basename "$d")/"
 done
-( cd "$G" && BUILD_DIR=$O/build sh apps/build_apk.sh "$T" "$O/toastcheck.apk" ) > "$O/build.log" 2>&1 \
+sh "$G/tools/apps/test_package.sh" "$T" "$O/toastcheck.apk" > "$O/build.log" 2>&1 \
   || { say "FAIL build (build.log)"; tail -20 "$O/build.log"; exit 1; }
 say "ok   built toastcheck.apk from $(git -C "$G" rev-parse --short HEAD 2>/dev/null)"
 [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { say "FAIL $S has not booted"; exit 1; }

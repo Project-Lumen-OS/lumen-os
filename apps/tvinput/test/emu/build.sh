@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Builds the emulator check of the automatic switch tip (never shipped): sh apps/tvinput/test/emu/build.sh OUT
 # OUT/plugtipcheck.apk = the real PlugTip, PlugTipWindow, Safe and texts of LumenTvInput + lumen-ui + lumen-icons, the
-# stub HdmiInputs and the check's receiver / activity, signed with the repo's platform test key (apps/build_apk.sh).
+# stub HdmiInputs and the check's receiver / activity, signed with the public test key (tools/apps/test_package.sh).
 set -eu
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
 O=${1:?out}; mkdir -p "$O"; O=$(cd "$O" && pwd)
@@ -18,4 +18,4 @@ for d in "$G"/apps/tvinput/res/values*; do
   mkdir -p "$T/res/$(basename "$d")"; cp "$d/strings.xml" "$T/res/$(basename "$d")/"
 done
 printf 'org.lumen.tvinput\norg.lumen.icons\n' > "$T/R_EXTRA_PACKAGES"
-( cd "$G" && BUILD_DIR=$O/build sh apps/build_apk.sh "$T" "$O/plugtipcheck.apk" )
+sh "$G/tools/apps/test_package.sh" "$T" "$O/plugtipcheck.apk"

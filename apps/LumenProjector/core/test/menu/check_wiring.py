@@ -34,7 +34,8 @@ def src_glob(pattern):
 
 GSI = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(GSI, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 P = src_of("org/lumen/projector")
 n = bad = 0
 
@@ -60,7 +61,7 @@ def body(src, sig):
 
 
 def read(p):
-    return menu_layers.read_text(p) if os.path.exists(p) else ""
+    return lumen_apps.read_text(p) if os.path.exists(p) else ""
 
 
 # the adapter and its sections (panel/Hb*Rows) with their HAL reads, read as one text

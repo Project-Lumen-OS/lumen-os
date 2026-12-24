@@ -4,17 +4,17 @@
 # of a model (its strings, modules, Inter font) with the REAL org.lumen.report.ReportActivity and ReportService, and a
 # network security config that trusts the fake server's throwaway certificate for 10.0.2.2 only, signed with the public
 # test key of apps/sdk.
-# Needs the Android SDK (build-tools 36, platform 34) and a JDK 17+ (. ~/lumen-tools/env.sh on llm).
+# Needs the Android SDK (build-tools 36, platform 34) and a JDK 17+.
 #   bash apps/core/lumen-report/test/ui/build.sh OUT DEVICE APP CA_PEM   -> OUT/walk.apk, OUT/package
 set -eu
 OUT=$1 DEV=$2 APPNAME=$3 CA=$4
 G=$(cd "$(dirname "$0")/../../../../.." && pwd)
 S=$(cd "$(dirname "$0")" && pwd)
 BT=$ANDROID_SDK/build-tools/36.0.0; AJ=$ANDROID_SDK/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 APP=$OUT/tree; B=$OUT/b
 rm -rf "$APP" "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$DEV" --app "$APPNAME" --out "$APP" --quiet
+sh "$G/tools/apps/app" --root "$G" tree "$DEV" "$APPNAME" "$APP"
 PKG=$(sed -n 's/.*package="\([^"]*\)".*/\1/p' "$APP/AndroidManifest.xml" | head -1)
 echo "$PKG" > "$OUT/package"
 mkdir -p "$APP/res/raw" "$APP/res/xml"; cp "$CA" "$APP/res/raw/lumen_report_walk_ca.pem"
@@ -59,5 +59,5 @@ XP=$(grep -v '^#' "$APP/R_EXTRA_PACKAGES" 2>/dev/null | grep . | tr '\n' ':' | s
 cp "$B/base.apk" "$B/u.apk"
 (cd "$B/dex" && zip -q -0 "$B/u.apk" classes*.dex)
 "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-"$BT/apksigner" sign --key "$G/apps/sdk/platform.pk8" --cert "$G/apps/sdk/platform.x509.pem" --out "$OUT/walk.apk" "$B/a.apk"
+"$BT/apksigner" sign --key "$G/apps/sdk/testkeys/platform.pk8" --cert "$G/apps/sdk/testkeys/platform.x509.pem" --out "$OUT/walk.apk" "$B/a.apk"
 ls -la "$OUT/walk.apk"

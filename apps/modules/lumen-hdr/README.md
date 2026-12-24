@@ -1,7 +1,7 @@
 # Lumen HDR (Lumen Store module)
 
 `org.lumen.module.hdr`, app `LumenModuleHdr`, a free module of Lumen Store (level optional, not in any image; a
-release build is signed with the Lumen module key on the Mac and published in the Store's catalog). Its row on the
+release build is signed with the Lumen module key and published in the Store's catalog). Its row on the
 Picture page (`assets/lumen_module/rows.tsv`) opens its one screen (`MainActivity`).
 
 ## How the kernel module gets in (`LoadPath`), and what it never does

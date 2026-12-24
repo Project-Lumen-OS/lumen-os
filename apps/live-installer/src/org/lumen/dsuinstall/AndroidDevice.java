@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
  * The real projector: Lumen OS running as the DSU, this code running as root (init service lumen_dsu_install,
  * app_process with the APK on its class path; see image/lumen_dsu_install.sh). Pure Java plus the tools of the
  * image: getprop/setprop, dmctl, mount/umount, losetup (toybox), gsi_tool, service (AIDL boot HAL) or bootctl
- * (HIDL boot@1.x, the HB). No android.* class: the same file compiles on the Mac.
+ * (HIDL boot@1.x, the HB). No android.* class: the same file compiles on a computer.
  */
 public final class AndroidDevice implements Device {
     static final String HAL = "android.hardware.boot.IBootControl/default";

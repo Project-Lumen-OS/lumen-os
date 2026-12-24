@@ -38,12 +38,24 @@ public final class IrisLightTest {
     static final String X50 = "G0111";
     private static final File TREE = new File(System.getProperty("lumen.gsi", "."));
     private static final File FIXTURES = new File(TREE, "apps/LumenProjector/host/activity/test/fixtures/iris_light");
-    /** a tester's X50 Ultra: the tables of both narrow stops in its five zoom segments, its aperture.ini (V1.3.38). */
+    /**
+     * The tables of both narrow stops of one X50 Ultra in its five zoom segments, its aperture.ini (V1.3.38). They are files of
+     * the vendor and not in this repository: without them only what needs no table is checked.
+     */
     static final File TESTER = new File(FIXTURES, "g0111_tester");
     /** The live run of 2026-11-30 on that unit: the level 1..10 entries the vendor drove at zoom segment 1.2x. */
     static final File LIVE = new File(FIXTURES, "live_g0111_1130.tsv");
 
     public static void main(String[] a) throws Exception {
+        if (!TESTER.isDirectory()) {
+            System.out.println("IrisLightTest: no laser tables of a projector in " + TESTER + ", only the rules without them are checked");
+            notOffered("H0063", tmp());
+            notOffered(X50, tmp());
+            menuRule();
+            appStore();
+            CHECK.done();
+            return;
+        }
         unitReader();
         unitRefusals();
         perMilleNames();

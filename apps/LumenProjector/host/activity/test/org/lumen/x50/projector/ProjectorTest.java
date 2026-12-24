@@ -1010,7 +1010,7 @@ public final class ProjectorTest {
         ok("angles re-read every 500 ms like the stock dialog", Menu.ANGLE_REFRESH_MS == 500);
     }
 
-    /** t14 picture page (gsi-stock analysis): picture mode list, dynamic black, dynamic contrast. */
+    /** t14 picture page (stock analysis): picture mode list, dynamic black, dynamic contrast. */
     static void pictureT14() throws Exception {
         ok("X50 tree picture modes in stock order", java.util.Arrays.equals(Sequences.PICTURE_MODES,
                 new int[] {10, 9, 24, 2, 27, 38, 39, 29, 25}));
@@ -1769,7 +1769,7 @@ public final class ProjectorTest {
         ok("Gmpf on the shared transport with the X50 guard", gmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,\n        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,\n        CustomPictureHal, UniformityHal, CaptureHal, DimHal {")
                 && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,")
                 && !gmpf.contains("transact(") && !gmpf.contains("ServiceManager") && !gmpf.contains("IBinder"));
-        // stock v1.2.54 (gsi-stock analysis): its hash is accepted only on that firmware (HashRule)
+        // stock v1.2.54 (stock analysis): its hash is accepted only on that firmware (HashRule)
         ok("GmpfHash: the v1.2.54 hash only through the firmware-bound X50 rule",
                 hashes.contains("X50_V1254 = \"ecadd76e79d0cdf0ad9fd7237cba71c772d83729\";")
                 && hashes.contains("X50_V1254_FIRMWARE = \"v1.2.54\";")
@@ -1779,7 +1779,7 @@ public final class ProjectorTest {
                 && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,"));
         String codes54 = read(new File(gsi, "devices/g0111/research/aidl_codes_v1254.tsv"));
         ok("aidl_codes_v1254: the v1.2.54 hash", codes54.contains("Interface hash ecadd76e79d0cdf0ad9fd7237cba71c772d83729"));
-        // stock v1.3.38 (gsi-stock analysis): the v1.2.64 table plus 53 appended methods, its hash only on that firmware
+        // stock v1.3.38 (stock analysis): the v1.2.64 table plus 53 appended methods, its hash only on that firmware
         ok("GmpfHash: the v1.3.38 hash only through the firmware-bound X50 and TITAN rules (the overseas v1.3.38 has the X50 gmpf)",
                 hashes.contains("X50_V1338 = \"dda0c216eced6e8f14cbda50c8d2156a5de168f5\";")
                 && hashes.contains("X50_V1338_FIRMWARE = \"v1.3.38\";")
@@ -3274,7 +3274,7 @@ public final class ProjectorTest {
                 && feats.contains("    @Override public void readInput(Consumer<Integer> cb) {\n        halThread.execute(() -> {")
                 && feats.contains("                s = hdmi == null ? null : hdmi.currentInputSource();")
                 && feats.contains("            main.execute(() -> cb.accept(in));"));
-        // an earlier change / an earlier change / an earlier change / the user's picture options (PictureHolds: Same
+        // the user's picture options (PictureHolds: Same
         // contrast and DBLE everywhere, Turn off DBLE in 3D, Turn off Original frame rate in 3D, Allow lowering brightness
         // at F5.5 and F7) are checked after the vendor's own reloads, each on its own
         ok("X50AiPq: the held values checked after a TV event, at SCREEN_ON and at boot, on the HAL thread later",
@@ -3370,7 +3370,7 @@ public final class ProjectorTest {
             }
             ok(d.getName() + "/row_zoom_shift = zs_title", str(zs, "row_zoom_shift") != null && str(zs, "row_zoom_shift").equals(str(zs, "zs_title")));
         }
-        for (String f : new String[] {"vendors/xgimi/apps/eyeguard/README.md", "devices/g0111/README.md", "apps/LumenProjector/host/activity/README.md"}) {
+        for (String f : new String[] {"vendors/xgimi/apps/eyeguard/README.md", "apps/LumenProjector/host/activity/README.md"}) {
             ok(f + ": no \"never change(s) the user's eye-protection settings\"", !read(new File(gsi, f)).toLowerCase(java.util.Locale.ROOT)
                     .matches("(?s).*never change[s]? the user'?s eye-protection settings.*"));
         }

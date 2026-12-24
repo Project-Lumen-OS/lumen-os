@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Lumen module key: SHA-256 of the DER certificate tools/sign/release_certs/lumen-module.x509.pem (FINGERPRINTS.txt
+  The Lumen module key: SHA-256 of the DER certificate keys/public/lumen-module.x509.pem (FINGERPRINTS.txt
   row lumen-module). The projector manifest's permission org.lumen.permission.CORE names this array as its knownCerts
   (signature|knownSigner), and lumen-core CoreGuard trusts exactly these digests in code. A module signed by any other
   key can neither bind the Core nor show menu rows. Checked against the certificate by lumen-core's test

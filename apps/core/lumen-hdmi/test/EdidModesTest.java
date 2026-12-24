@@ -4,7 +4,7 @@ package org.lumen.hdmi;
 /**
  * Host test of EdidModes (apps/core/lumen-hdmi/test/run.sh): the stock HDMI mode rows and their vendor values, as
  * newsettings SignalEnum and gmuiapi GmTvManager give them, held to the live X50 run of 2026-11-15
- * (devices/g0111/stock analysis).
+ * (stock analysis).
  */
 public final class EdidModesTest {
     private static int checks, failures;

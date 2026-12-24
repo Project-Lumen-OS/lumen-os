@@ -35,18 +35,18 @@ X50_CHANGED = {
     "S17": "missing runtime permissions are granted by the app itself where it may (Z9X reference)",
 }
 NEW = {
-    "S21": ("bond", "<mac>"),
-    "S22": ("bond", "<mac>"),
-    "S23": ("nobond", "<mac>"),
-    "S24": ("nobond", "<mac>"),
-    "S25": ("bond", "<mac>"),
-    "S27": ("bond", "<mac>"),
-    "S28": ("bond", "<mac>"),
-    "S29": ("nobond", "<mac>"),
-    "S30": ("bond", "<mac>"),
-    "S31": ("nobond", "<mac>"),
-    "S32": ("nobond", "<mac>"),
-    "S33": ("bond", "<mac>"),
+    "S21": ("bond", "C0:00:00:00:00:21"),
+    "S22": ("bond", "C0:00:00:00:00:22"),
+    "S23": ("nobond", "C0:00:00:00:00:23"),
+    "S24": ("nobond", "C0:00:00:00:00:24"),
+    "S25": ("bond", "C0:00:00:00:00:25"),
+    "S27": ("bond", "C0:00:00:00:00:27"),
+    "S28": ("bond", "C0:00:00:00:00:28"),
+    "S29": ("nobond", "C0:00:00:00:00:29"),
+    "S30": ("bond", "C0:00:00:00:00:30"),
+    "S31": ("nobond", "C0:00:00:00:00:31"),
+    "S32": ("nobond", "C0:00:00:00:00:32"),
+    "S33": ("bond", "F4:22:7A:00:00:33"),
 }
 # which bond is the remote (scenarios only the shared engine runs): the remote-lost prompts in order (a part of each
 # reason) and every checkpoint in order (a part of each state)

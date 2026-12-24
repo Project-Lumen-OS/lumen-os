@@ -14,7 +14,7 @@ import javax.tools.ToolProvider;
  * LOG, then the javac arguments, separated by tabs; the compile runs in this JVM (the javac of the JDK, the same
  * compiler as the javac command: menu_mutate.py stops unless both give byte-identical class files for the unmutated
  * tree) with its messages in LOG, and the answer is the line "rc N". A cold javac of the suite's compile list takes
- * about 3.3 s on builder-llm, a warm one about 0.9 s.
+ * about 3.3 s, a warm one about 0.9 s.
  *   java test/WarmJavac.java
  */
 public final class WarmJavac {

@@ -14,7 +14,7 @@ F = "apps/files/src/org/lumen/files/"
 H = "apps/home/"
 COPY = ["apps/files", "apps/core/lumen-icons/res", "apps/core/lumen-common-strings/res/values", H + "AndroidManifest.xml", H + "src/org/lumen/home/FilesLink.java",
         H + "src/org/lumen/home/Launch.java", H + "src/org/lumen/home/data/HomeLoader.java", H + "src/org/lumen/home/data/ServersHandOff.java",
-        "tools/build/build_play6.sh", "tools/devices/layered.py", "vendors"]
+        "tools/devices/layered.py", "vendors"]
 
 MUTANTS = [
     ("card never grows", M + "Fit.java", "return Math.max(min, Math.min(max, need));", "return min;"),
@@ -65,7 +65,6 @@ MUTANTS = [
     ("recipe without the shared texts", "apps/files/app.layers", "module    lumen-common-strings\n", ""),
     ("Russian misses a string", "apps/files/res/values-ru/strings.xml", '    <string name="files_paste_here">Вставить сюда</string>\n', ""),
     ("RS30 image without Files", layered.vendor_path(ROOT, "lines/rs30/rs30.build.conf"), " LumenFiles ", " "),
-    ("X50 image does not place Files", "devices/g0111/image/steps.tsv", "{sys}/priv-app/LumenFiles/LumenFiles.apk", "{sys}/app/LumenFiles/LumenFiles.apk"),
     ("any app takes the servers", H + "src/org/lumen/home/data/ServersHandOff.java",
      "\n                || c.getPackageManager().checkSignatures(c.getPackageName(), FILES) != PackageManager.SIGNATURE_MATCH", ""),
     ("USB card opens Files at the start", H + "src/org/lumen/home/Launch.java", "FilesLink.open(FilesLink.path(k.intent))", "FilesLink.open(null)"),
@@ -105,7 +104,7 @@ def tree(tmp):
         else:
             shutil.copy(s, d)
     for c in os.listdir(os.path.join(ROOT, "devices")):
-        for rel in ("model.toml", "image/steps.tsv"):
+        for rel in ("model.toml",):
             s = os.path.join(ROOT, "devices", c, rel)
             if os.path.isfile(s):
                 d = os.path.join(root, "devices", c, rel)

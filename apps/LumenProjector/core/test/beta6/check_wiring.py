@@ -106,10 +106,11 @@ ok("zoom tile opens the optical zoom screen", "OpticalZoomPanel.open(app, back)"
 ok("zoom tile refused in top-speed game", "if (topSpeed) { Notify.show(app, app.getString(R.string.panel_kst_game_mode)); return false; }" in zt[:400])
 GSI = os.environ.get("LUMEN_GSI") or os.path.abspath(os.path.join(HB, "..", ".."))
 sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(GSI, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 prof = os.path.join(GSI, "devices/g0130/menu.json")
 if os.path.exists(prof):
-    ok("zoom in the HB profile", '"zoom": {}' in menu_layers.read_text(prof))
+    ok("zoom in the HB profile", '"zoom": {}' in lumen_apps.read_text(prof))
 # ---- zoom screen on ZoomScale
 oz = open(OZ, encoding="utf-8").read()
 ok("zoom: scale from 97 + 63(12,10)", "new ZoomScale(range[2], Family.zoomHasLimit(g2) ? lim : 0, digitalSteps(range))" in oz)

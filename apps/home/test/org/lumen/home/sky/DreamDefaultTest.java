@@ -9,7 +9,7 @@ import java.util.function.Predicate;
 /**
  * Host check of the screensaver one-shot (sky/DreamDefault): which Settings.Secure values get the Gallery (the
  * default since 2026-12-07) and which stay (an installed dream the user may have picked is never replaced; the
- * living sky, the previous default, becomes the Gallery once). Run by tools/run_tests.sh.
+ * living sky, the previous default, becomes the Gallery once). Run by test/data/run.sh.
  */
 public final class DreamDefaultTest {
     private static int failed, passed;

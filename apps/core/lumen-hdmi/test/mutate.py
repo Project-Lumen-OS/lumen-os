@@ -291,7 +291,8 @@ MUTANTS = [
     ('bridge: an oversized stock file read', EB, 'if (!f.isFile() || f.length() > MAX_BYTES) continue;', 'if (!f.isFile()) continue;'),
 ]
 
-COPY = ['apps/core/lumen-hdmi', 'apps/sdk/framework-full-headers.jar', 'apps/core/lumen-testkit/javac_cache.sh'] + [
+COPY = ['apps/core/lumen-hdmi', 'apps/core/lumen-testkit/javac_cache.sh'] + (
+    [] if os.environ.get('HEADERS_JAR') else ['apps/sdk/framework-full-headers.jar']) + [
     '%s.layers' % r for r in (
         'devices/g0082/app/LumenProjector', 'vendors/xgimi/lines/hb/app/LumenProjector', 'vendors/xgimi/platforms/mt9681/app/LumenProjector',
     )]

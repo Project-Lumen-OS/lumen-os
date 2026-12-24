@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the laser table copy (vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh) on a fake
-# root with a tester's X50 Ultra tables (test/fixtures/iris_light/g0111_tester), a stub getprop in PATH.
+# root with made-up tables under the names of an X50 Ultra, a stub getprop in PATH.
 #   bash apps/LumenProjector/host/activity/test/wbtable_test.sh [--mutants]
 # Proves: only the THREE_SEG tables, the model's aperture.ini and its WbOtaElectric.json are copied, byte for byte, with
 # "done" last; the vendor files stay as they were; no "done" for a missing or odd model, no aperture.ini, no tables, a
@@ -12,10 +12,17 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../../.." && pwd)
 SCRIPT="${WBTABLE_SCRIPT:-$G/vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh}"
 RC="$G/vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc"
-UNIT="$HERE/test/fixtures/iris_light/g0111_tester"
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_wbtable.XXXXXX") && [ -d "$W" ] || { echo "FAIL cannot create a temp dir" >&2; exit 2; }
 : "${W:?}"
 trap 'rm -rf "$W"' EXIT
+UNIT=$W/unit
+mkdir "$UNIT"
+for t in 0_iris1LvL0_iris2LvL48 0_iris1LvL4_iris2LvL39 1000_iris1LvL0_iris2LvL33 1000_iris1LvL4_iris2LvL25 1200_iris1LvL0_iris2LvL27 \
+  1200_iris1LvL4_iris2LvL25 1500_iris1LvL0_iris2LvL24 1500_iris1LvL4_iris2LvL22 1800_iris1LvL0_iris2LvL17 1800_iris1LvL4_iris2LvL15; do
+  echo "{\"made up\": \"$t\"}" > "$UNIT/wbElecsEN_LENS_THREE_SEG_iris0LvL$t.json"
+done
+echo '[aperture]' > "$UNIT/aperture.ini"
+echo ok > "$UNIT/done"
 fails=0 oks=0
 check() { if eval "$2"; then oks=$((oks + 1)); else fails=$((fails + 1)); echo "FAIL $1"; fi; }
 

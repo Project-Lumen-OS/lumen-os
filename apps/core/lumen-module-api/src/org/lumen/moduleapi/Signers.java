@@ -12,7 +12,7 @@ import java.util.Set;
 
 /**
  * Signer digests as every side compares them: SHA-256 of the DER signing certificate, 64 lower case hex digits (the
- * format of tools/sign/release_certs/FINGERPRINTS.txt; Android's knownCerts and apksigner print the same bytes in
+ * format of keys/public/FINGERPRINTS.txt; Android's knownCerts and apksigner print the same bytes in
  * upper case or with colons). The Core trusts a caller, the Store an APK, only through {@link #anyTrusted}.
  */
 public final class Signers {

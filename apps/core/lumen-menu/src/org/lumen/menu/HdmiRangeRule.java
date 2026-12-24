@@ -8,7 +8,7 @@ package org.lumen.menu;
  *
  * <p>No model reads the range in use yet: the stock HAL returns only the stored choice (Z9X and Play 6 IGmpf 634, HB
  * and the X50 family GmTvManager 64), the vendor keeps the Auto decision inside Device_HdmiInput::setHdmiRange and no
- * stock app shows more (devices/horse_popular/stock analysis D.1, devices/goat_elegant/stock analysis
+ * stock app shows more (stock analysis D.1, stock analysis
  * D.1). An adapter that gains a reader calls {@link #applied} in its read.
  */
 public final class HdmiRangeRule {

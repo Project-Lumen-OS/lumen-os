@@ -6,8 +6,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Host test of the HB sound output rows (audio/HbOutputRows), states taken from the hb-t12 log of 2026-11-01 16:47-16:52
- * (~/hb_session/audio/hb_full.txt on the builder): which outputs AudioManager listed when the panel read them.
+ * Host test of the HB sound output rows (audio/HbOutputRows), states taken from the hb-t12 log of 2026-11-01:
+ * which outputs AudioManager listed when the panel read them.
  */
 public final class HbOutputRowsTest {
     private static int fails, checks;

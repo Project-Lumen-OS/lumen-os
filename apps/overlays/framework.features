@@ -1,4 +1,4 @@
-# apps/overlays/framework.features: the optional parts of the framework RRO (tools/devices/assemble_app.py rule 9).
+# apps/overlays/framework.features: the optional parts of the framework RRO (image-plan/README-apps.md).
 # FEATURE PATTERN... (relative to apps/overlays/framework); a file named here is part of a model's RRO only when its
 # recipe says 'feature NAME'.
 # the remote's global keys routed to the shared projector app (org.lumen.projector/.KeyReceiver) and Lumen TV input:

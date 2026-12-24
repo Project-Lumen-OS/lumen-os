@@ -3,7 +3,7 @@ package org.lumen.updater;
 
 /**
  * Host test of {@link Ota#channelFile(String)} (sh apps/updater/test/fixed/run.sh, 1.0.1): the manifest file of each edition
- * (docs/ota.md "Variants"), which is the USB file the updater looks for and the channel a manifest must name.
+ * (release/ota/image/README.md), which is the USB file the updater looks for and the channel a manifest must name.
  */
 public final class ChannelTest {
     private static int failed, passed;

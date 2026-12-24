@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Targeted mutants of "Remote buttons" (apps/core/lumen-remote keys): every one must turn test/keys/run.sh red.
 
-  python3 apps/core/lumen-remote/test/keys/mutate.py [NAME ...]      (builder-llm; about 5 minutes)
+  python3 apps/core/lumen-remote/test/keys/mutate.py [NAME ...]      (about 5 minutes)
 
 Each mutant runs on its own copy of the paths run.sh reads (never the live tree). A table mutant is regenerated
 (gen_catalog) before the run, so it is caught by the checks, not by the stale-file check. Only meaningful when

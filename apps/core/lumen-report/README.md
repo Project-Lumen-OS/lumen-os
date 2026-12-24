@@ -97,8 +97,8 @@ paired Bluetooth names, the projector's own name, account and user names, phone 
 
 The report app is not the system uid on every model (Z9X: an app uid), and Android 13+ gives such an app only its own
 log lines unless the user answers a log access dialog. Reports never ask (2026-11-26): every image carries the
-root oneshot `image/lumen_report.{rc,sh}` (`/system/etc/init`, `/system/etc/lumen`, staged for every device by
-`tools/build/build.py` COMMON_FILES; `build.py check` refuses a device whose recipe does not place it). `RootLogs`
+root oneshot `image/lumen_report.{rc,sh}` (`/system/etc/init`, `/system/etc/lumen`, asked of every model by
+`tools/devices/test/image_plan_test.py`). `RootLogs`
 sets `sys.lumen.report.req` to a fresh token ([0-9a-z-], at most 24), the helper writes `/dev/lumen_report`
 (tmpfs; folder 0750, files 0640, owner root, group = the uid of the report app from packages.list, `HOSTS`):
 `token`, `logcat.txt` (main, system, events, the last 6 MiB), `crash.txt`, `kernel.txt` (dmesg, 1 MiB),
@@ -202,8 +202,8 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   answers, the unexpected stop: a freeze against every normal way out over several simulated starts), every module
   source compiled against android-34, `report_helper_test.sh` (the helper on a fake root: tokens, refusals,
   scrub, caps, modes, cleanup), `check_repo.py` (texts in every language, recipes, manifests, menu row, consent
-  lines, the standby contract of the apps that send STANDBY_CHANGED). Run it on builder-llm
-  (`ANDROID_SDK=~/lumen-tools/android-sdk`).
+  lines, the standby contract of the apps that send STANDBY_CHANGED). Run it
+ .
 - `sh apps/core/lumen-report/test/ui/run_walk.sh SERIAL OUT [DEVICE:APP ...]`: the screen's key walk on a ROOTED
   emulator (persist.lumen.report.url must take, else it stops before any Send: an unrooted image would send the test
   reports to our real server), against `test/ui/fake_server.py` on the host; asserts focus, pages, the switch, the

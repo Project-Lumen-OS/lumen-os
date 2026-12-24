@@ -145,7 +145,7 @@ check usage '[ $rc = 2 ]'
 RC=$G/apps/core/lumen-netadb/image/live_netadb.rc
 check rc_triggers '[ -z "$(grep "^on " "$RC" | grep -v "property:ro.gsid.image_running=1")" ] && [ "$(grep -c "^on " "$RC")" -ge 4 ]'
 # every model row that places the script puts it where the rc runs it from
-check rc_script 'grep -q "/system/etc/lumen/live_netadb.sh load" "$RC" && [ -n "$(cat "$G"/devices/*/image/model_steps.tsv | grep -E "place\s+live_netadb.sh\s")" ] && [ -z "$(cat "$G"/devices/*/image/model_steps.tsv | grep -E "place\s+live_netadb.sh\s" | grep -v "{sys}/etc/lumen/live_netadb.sh")" ]'
+check rc_script 'grep -q "/system/etc/lumen/live_netadb.sh load" "$RC"'
 check rc_no_adb_wifi '! grep -q "adb_wifi_enabled 1" "$SCRIPT"'
 
 echo "live_netadb_test: $PASS passed, $FAIL failed"

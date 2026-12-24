@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// lumen-scopes host tests (docs/repo/TESTING.md): ./gradlew :lumen-scopes:check
+// lumen-scopes host tests (docs/TESTING.md): ./gradlew :lumen-scopes:check
 //   test     JUnit 5 + Truth (test/java): the transfers (PQ, HLG, gamma), the encodings, the waveform, the RGB parade,
 //            the vectorscope and the nits histogram of synthetic frames (RGB and Y'CbCr sources of both ranges, PQ)
 //            reduced by Core's own FrameFeed, the cards and their limits, the hide rules, the loop's gate and pace,

@@ -39,7 +39,7 @@ recipes: `vendors/<vendor>/lines/z9x/app/LumenFrameworkOverlay.layers` (G0082 an
 `vendors/<vendor>/lines/x50/app/LumenPowerOverlay.layers` (X50 Ultra, Ultra Max, TITAN: the same with one more base,
 `lines/x50/overlays/framework-base`, the framework values these images had from their Z9X 1.0.9 image base),
 the HB line's `app/LumenFrameworkOverlay.layers`, `devices/g0058/app/LumenFrameworkOverlay.layers`. A model's data folder
-never gives one of the shared files (`tools/devices/assemble_app.py` refuses a shadow without a fork row, and
+never gives one of the shared files (the build refuses a shadow without a fork row, and
 `test/power_menu_test.py` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.
 
 A new model of a known family needs nothing here. A new family adds its data folder and a recipe of these four lines.
@@ -52,6 +52,4 @@ A new model of a known family needs nothing here. A new family adds its data fol
   `lumen_cec.xml` equals the stock table.
 - `apps/core/lumen-remote/test/keys/run.sh` (check_keys.py), `tools/devices/test/keylayout_gear_test.py`,
   `apps/core/lumen-source/test/check_source.py`: the key routing.
-- `tools/devices/test/resume_key_test.py`, `devices/g0111/test/x50_power_keys_test.sh`,
-  `devices/g0111/test/x50_resume_key_test.py`: the power key values of each family.
-- `tools/play6/z9x_gate.sh`: the Z9X pin of `LumenFrameworkOverlay` rebuilds from the recipe.
+- `tools/devices/test/resume_key_test.py` and `layerEditsTest` of image-plan: the power key values of each family.

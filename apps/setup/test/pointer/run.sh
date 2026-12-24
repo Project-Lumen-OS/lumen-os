@@ -95,9 +95,9 @@ ok("android.permission.QUERY_ALL_PACKAGES" in man, "Setup sees TvSettings for re
 
 # every recipe of Lumen Setup ships the module
 recipes = []
-sys.path.insert(0, os.path.join(root, "tools", "devices"))
-import assemble_app  # noqa: E402  (every recipe a model builds, its own or its family's)
-for c, a, f in assemble_app.all_recipes(root):
+sys.path.insert(0, os.path.join(root, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
+for c, a, f in lumen_apps.all_recipes(root):
     t = open(f, encoding="utf-8").read()
     if re.search(r"(?m)^app\s+(LumenSetup|LumenSetup)\s*$", t):
         recipes.append(c)

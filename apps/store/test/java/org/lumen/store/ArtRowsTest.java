@@ -170,20 +170,14 @@ public final class ArtRowsTest {
     // ------------------------------------------------------------------ the modules' own art in the tree
     /** The art each Store module of the tree ships with (its folder's store/art.png, the source next to it as art.svg). */
     static final String[] TREE_ART = {"apps/airplay", "apps/modules/auto3d", "apps/modules/black-frame",
-            "apps/modules/clipguard", "apps/modules/dynamic-light", "apps/modules/lumen-hdr", "apps/modules/mcpcm",
-            "apps/modules/modes3d", "apps/modules/netapi", "apps/modules/soundinfo"};
+            "apps/modules/clipguard", "apps/modules/dynamic-light", "apps/modules/lumen-hdr", "apps/modules/modes3d", "apps/modules/netapi", "apps/modules/soundinfo"};
 
     @Test
     public void everyModuleArtOfTheTreePassesTheStoreCheck() throws Exception {
         java.nio.file.Path root = CoreUpdateTest.root();
-        int checked = 0;
         for (String m : TREE_ART) {
-            // a private module's files stay out of the public export (PUBLISH_MANIFEST EXCLUDE): nothing to check there
-            boolean png = java.nio.file.Files.isRegularFile(root.resolve(m + "/store/art.png"));
-            boolean src = java.nio.file.Files.isRegularFile(root.resolve(m + "/store/art.svg"));
-            assertThat(png).isEqualTo(src);                               // the picture never without its source
-            if (!png) continue;
-            checked++;
+            // the picture never without its source
+            assertThat(java.nio.file.Files.isRegularFile(root.resolve(m + "/store/art.svg"))).isTrue();
             byte[] data = java.nio.file.Files.readAllBytes(root.resolve(m + "/store/art.png"));
             assertThat(data.length).isAtMost(Catalog.ART_MAX_BYTES);
             assertThat(Catalog.Art.png(data)).isNull();
@@ -200,12 +194,7 @@ public final class ArtRowsTest {
             java.util.regex.Matcher t = java.util.regex.Pattern.compile("<text[^>]*>([^<]*)<").matcher(svg);
             while (t.find()) assertThat(t.group(1)).matches("[0-9A-Z.]{1,4}");
         }
-        // the public export keeps every public module's art (only the private ones leave with their folders)
-        assertThat(checked).isAtLeast(TREE_ART.length - PRIVATE_ART);
     }
-
-    /** How many of TREE_ART are private modules (PUBLISH_MANIFEST EXCLUDE): mcpcm. */
-    static final int PRIVATE_ART = 1;
 
     private static long u32(byte[] d, int at) {
         return ((d[at] & 0xffL) << 24) | ((d[at + 1] & 0xffL) << 16) | ((d[at + 2] & 0xffL) << 8) | (d[at + 3] & 0xffL);

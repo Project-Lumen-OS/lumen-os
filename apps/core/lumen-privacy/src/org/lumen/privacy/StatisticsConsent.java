@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
  *
  * <p>An app that is not in the list never sends: {@link #on} is false for it in every state (it only imports its old
  * opt-out). The apps are data, not code: {@value #APPS_PROP}, the consent apps the image installs, which
- * tools/build/build.py derives from the plan (modules with consent=statistics). The wait is bounded:
+ * the image build writes (the Projector and the Updater, if the image has them). The wait is bounded:
  * when a listed app has not checked {@value #BOUND_BOOTS} boots or {@value #BOUND_MS} ms of uptime after an app first
  * found it missing, the migration ends as off (the default key holds {@value #WAITED}) and the other apps stop
  * waiting; if that app checks later, its own first ask stores the default then. The updater sees org.lumen.projector

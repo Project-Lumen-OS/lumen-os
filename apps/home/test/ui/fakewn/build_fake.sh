@@ -31,4 +31,4 @@ EOM
 cp "$B/base.apk" "$B/u.apk"
 (cd "$B/dex" && zip -q -0 "$B/u.apk" classes.dex)
 "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-"$BT/apksigner" sign --key "$G/apps/sdk/platform.pk8" --cert "$G/apps/sdk/platform.x509.pem" --out "$OUT/fakewn.apk" "$B/a.apk"
+"$BT/apksigner" sign --key "$G/apps/sdk/testkeys/platform.pk8" --cert "$G/apps/sdk/testkeys/platform.x509.pem" --out "$OUT/fakewn.apk" "$B/a.apk"

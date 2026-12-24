@@ -17,5 +17,5 @@ The XGIMI half (boot handshake, detector service, the user's switch read from th
 code table, the app entry and watch loop) is `vendors/xgimi/apps/eyeguard` (README there, with the full behaviour and
 the stock evidence). The recipe `vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers` layers both halves and the shared
 modules lumen-ui and lumen-hal; both keep the package path `org/lumen/x50/eyeguard`, so the APK is byte for byte the
-one built from the single folder before (arch-cleanup 4e). Tests: `sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]`
-and its `mutate.sh`.
+one built from the single folder before (arch-cleanup 4e). Tests: `./gradlew :eyeguard:check` (the cover's window,
+Robolectric) and `sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]` with its `mutate.sh`.

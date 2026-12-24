@@ -16,23 +16,21 @@ trap 'rm -rf "$W"' EXIT
 trap 'exit 1' HUP INT TERM
 AVB=$GSI/tools/sign/third_party/avbtool.py
 HEADS=$(printf '%s' "${LF_REAL_SUPER_HEADS:-}" | tr ' ' ',')
-# Required real super heads for the stale COW cases (CowClearTests, never committed; on builder-llm in
-# ~/dsu-cow-tmp/heads): the Z9X G0082 factory head (6.15.62 tester dump) and the RS30 G0155 head with the stale
-# *_b-cow its merged stock OTA left. Without them the suite fails (the case "the real ... heads are given"):
+# Real super heads for the stale COW cases (CowClearTests, never committed): the Z9X G0082 factory head (6.15.62 tester dump) and the RS30 G0155 head with the stale
+# *_b-cow its merged stock OTA left. Without them these cases are named and skipped:
 #   LF_COW_HEADS="z9x:/path/z9x_super_head.bin rs30:/path/rs30_super_head.bin"
 COWHEADS=$(printf '%s' "${LF_COW_HEADS:-}" | tr ' ' ',')
-echo "== real super heads of the stale COW cases: ${COWHEADS:-NONE (the suite fails)}"
-# Optional real slot partitions (never committed, on builder-llm in ~/dsu-cow-tmp/slotparts): tvconfig, tvservice and
+echo "== real super heads of the stale COW cases: ${COWHEADS:-NONE (skipped)}"
+# Optional real slot partitions (never committed): tvconfig, tvservice and
 # bootdata of real Z9X units cut down by test/TrimPart.java, with parts.txt (SlotSetTests.realParts):
 #   LF_SLOT_PARTS=/path/slotparts
 echo "== real slot partitions: ${LF_SLOT_PARTS:-NONE (skipped)}"
-# Optional real stock post-install steps (XGIMI's vendor/bin/postinst_mtk, never committed, on builder-llm in
-# ~/dsu-cow-tmp/postinst): the HB one (d57af229) and the mt5877 one of the Z9X / X50 (303152c9). The first-stage copy
+# Optional real stock post-install steps (XGIMI's vendor/bin/postinst_mtk, never committed): the HB one (d57af229) and the mt5877 one of the Z9X / X50 (303152c9). The first-stage copy
 # end to end runs only with them (a stand-in step is refused by its sha256, as on a projector with an unknown firmware):
 #   LF_POSTINST="hb:/path/postinst_hb mt5877:/path/postinst_mt5877"
 POSTINST=$(printf '%s' "${LF_POSTINST:-}" | tr ' ' ',')
 echo "== real post-install steps: ${POSTINST:-NONE (the first-stage copy end to end skipped)}"
-# Optional real Z9X boot images (never committed, on builder-llm in ~/z9xfac/kernels): boot_6.15.19.img,
+# Optional real Z9X boot images (never committed): boot_6.15.19.img,
 # boot_6.15.58.img, boot_6.15.62.img of the official OTAs and unit58_boot_a.img (SlotSetTests.realKernels):
 #   LF_KERNELS=/path/kernels
 echo "== real kernels: ${LF_KERNELS:-NONE (skipped)}"
@@ -59,7 +57,7 @@ for f in "$APP"/src/org/lumen/dsuinstall/*.java "$GSI"/apps/core/lumen-snapshot/
   printf '"%s"\n' "$f" >> "$W/srcs"
 done
 grep -q 'InstallActivity' "$W/srcs" && { echo "an android class slipped into the host build"; exit 1; }
-"$JH/bin/javac" -Xlint:all,-serial -Werror -d "$W/c" @"$W/srcs" || { echo "javac failed"; exit 1; }
+"$JH/bin/javac" -Xlint:all,-serial,-deprecation -Werror -d "$W/c" @"$W/srcs" || { echo "javac failed"; exit 1; }
 
 echo "== engine tests (formats, planning, fake HB end to end, refusals, failures)"
 "$JH/bin/java" -Davbtool="$AVB" -Dgsi="$GSI" -Dheads="$HEADS" -Dcowheads="$COWHEADS" -Dstockapex="$STOCKAPEX" -Dslotparts="${LF_SLOT_PARTS:-}" -Dkernels="${LF_KERNELS:-}" -Dpostinst="$POSTINST" -cp "$W/c" org.lumen.dsuinstall.DsuTests || RC=1

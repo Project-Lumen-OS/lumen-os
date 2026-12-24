@@ -9,9 +9,9 @@ G=$(cd "$HERE/../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 S=$HERE/src/org/lumen/audio
 mkdir -p "$OUT/glue" "$OUT/rules"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/glue" -cp "$HJ:$AJ" "$S/MediaPath.java" "$S/AutoPick.java" "$S/AutoOutput.java" "$S/JackOutput.java" \

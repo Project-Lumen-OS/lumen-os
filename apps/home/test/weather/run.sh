@@ -51,6 +51,6 @@ EOF
 if [ "${LIVE:-0}" = 1 ]; then
   "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.home.weather.CitySearchLive \
     Moskva en Moscow en "Москва" en "Москва" ru Moskva ru Ekaterinburg en "Екатеринбург" en \
-    Rostov-na-Donu en "Sankt-Peterburg" en "Санкт-Петербург" de "Київ" en Almaty ru "<city>" en Kazan en
+    Rostov-na-Donu en "Sankt-Peterburg" en "Санкт-Петербург" de "Київ" en Almaty ru "Великий Новгород" en Kazan en
 fi
 echo "home weather search: ok"

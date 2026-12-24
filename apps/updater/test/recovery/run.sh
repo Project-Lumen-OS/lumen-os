@@ -9,11 +9,11 @@ HERE=$(cd "$(dirname "$0")/../.." && pwd)
 G=$(cd "$HERE/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 STUB=$G/apps/core/lumen-updater/test/stubs/android/os/SystemProperties.java
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0058 --app LumenUpdater --out "$OUT/tree" --quiet
+sh "$G/tools/apps/app" --root "$G" tree g0058 LumenUpdater "$OUT/tree"
 A=$OUT/tree
 grep -q '.device("play6")' "$A/src/org/lumen/updater/Target.java" || { echo "FAIL the assembled Target is not the Play 6 one"; exit 1; }
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/ch" -cp "$HJ:$AJ" -sourcepath "$A/src" \

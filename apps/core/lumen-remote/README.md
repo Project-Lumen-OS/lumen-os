@@ -2,7 +2,7 @@
 
 The remote pairing of every Lumen projector: Z9X (horse_popular), Z9X HB (goat_elegant), Play 6 (dragon_healthy),
 X50 Ultra (g0111), X50 Ultra Max (g0100), RS30 (g0155). One source module, copied into each projector app by
-`tools/devices/assemble_app.py` (recipe line `module    lumen-remote` in `devices/<dev>/app/*.layers`).
+image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev>/app/*.layers`).
 
 ## Pieces
 
@@ -116,7 +116,7 @@ signature grant (or the HB priv-app allowlist). `tools/remotes/check_images.py` 
 
 ## Tests
 
-`sh test/run.sh` (JDK 17+, python3; builder-llm): the table check, `RemoteMatchTest`, the shared engine on the fake
+`sh test/run.sh` (JDK 17+, python3): the table check, `RemoteMatchTest`, the shared engine on the fake
 Bluetooth world compared with the traces of the two implementations it replaced (`test/parity`: the goldens were
 recorded from the old code at 389dc716 by `parity/record_old.sh`, and `parity.py` lists every scenario where the
 shared engine differs on purpose), the resource check and the timing pin. `python3 test/mutate.py`: targeted

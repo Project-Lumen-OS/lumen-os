@@ -425,7 +425,7 @@ public final class Mt9681FeaturesTest {
         return MenuProfile.parse(j);
     }
 
-    /** The family models with the X50 light rows (devices/g0111/stock analysis): every model of the
+    /** The family models with the X50 light rows (stock analysis): every model of the
      *  registry but the light gaps of test/family_gaps.tsv. */
     static final String[][] FAMILY = FamilyModels.of("light");
     static final List<String> DIANA = List.of("dynamic", "f2", "f3", "f4", "f5_5", "f7");
@@ -1551,7 +1551,7 @@ public final class Mt9681FeaturesTest {
     }
 
     /**
-     * The removed option Allow picture mode in game mode (AVS TITAN 2026-12-01, removed an earlier change: the vendor
+     * The removed option Allow picture mode in game mode (a report about a TITAN of 2026-12-01, removed since: the vendor
      * runs its low latency game processing only in its game picture, so a pick left it). Game mode on (148 state 0): the
      * picture mode is refused as stock and nothing is written, the picture mode row names the vendor's game picture. A
      * unit that had the option on keeps the user's motion compensation and noise reduction levels Lumen turned off under

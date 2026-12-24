@@ -20,7 +20,6 @@ GSI = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "
 S = "apps/live-installer/src/org/lumen/dsuinstall/"
 CT, IA, ER = S + "CheckText.java", S + "InstallActivity.java", S + "Erofs.java"
 R = "apps/live-installer/res/"
-LI = "apps/installer/"
 
 MUTANTS = [
     # CheckText.screen: one line per text (X50 live audit 2026-11-24: the firmware line twice)
@@ -76,18 +75,8 @@ MUTANTS = [
     ("a key lost in Russian", R + "values-ru/strings_details.xml", '    <string name="det_gsi">', '    <string name="det_gsi_x">'),
     ("placeholder lost in Russian", R + "values-ru/strings_details.xml", "Остановилось на шаге: %1$s", "Остановилось на шаге"),
     ("saved line gone", R + "values/strings_details.xml", '    <string name="det_saved">', '    <string name="det_saved_x">'),
-    # one language per screen: a partial language folder, the shared row texts in a language the app lacks or missing
-    # in one it has, an incomplete LumenDump language, the Installer's catalog notes in another language
-    ("a partial Chinese Installer comes back", LI + "res/values-zh-rCN/strings.xml", None,
-     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="ui_lang">zh-rCN</string>\n'
-     '    <string name="versions_title">固件版本</string>\n</resources>\n'),
+    # one language per screen: a partial language folder
     ("partial German check details come back", R + "values-de/strings_details.xml", None, "@" + R + "values/strings_details.xml"),
-    ("the row texts in Chinese only", LI + "lumen-about.files", "res/values/lumen_strings_about.xml",
-     "res/values/lumen_strings_about.xml\nres/values-zh-rCN/lumen_strings_about.xml"),
-    ("the row texts lose Russian", LI + "lumen-about.files", "res/values-ru/lumen_strings_about.xml\n", ""),
-    ("LumenDump Russian incomplete", "support/apps/LumenDump/res/values-ru/strings.xml", '<string name="running">', '<string name="running_x">'),
-    ("catalog notes in English on a Russian screen", LI + "res/values-ru/strings.xml", '<string name="ui_lang">ru</string>',
-     '<string name="ui_lang">en</string>'),
     # the Google services add-on image (AddonImageTest): the volume name over feature_incompat (the bug of the rename),
     # a feature flag, the length guard, and the boot reader's repair marks out of step with the writer
     ("the 17-byte volume name over feature_incompat", ER, "System.arraycopy(vol, 0, b, s + VOLUME_AT, vol.length);",
@@ -111,12 +100,10 @@ MUTANTS = [
 
 def copy(dst):
     for d in ("apps/live-installer/src", "apps/live-installer/res", "apps/live-installer/test",
-              "apps/installer/src", "apps/installer/res", "apps/installer/contrib", "apps/core/lumen-common-strings/res",
-              "apps/core/lumen-icons/src", "apps/core/lumen-about/res", "support/apps/LumenDump/res",
+              "apps/core/lumen-common-strings/res", "apps/core/lumen-icons/src", "apps/core/lumen-about/res",
               "release/ota/test/gapps_heads"):
         shutil.copytree(os.path.join(GSI, d), os.path.join(dst, d))
-    for f in ("apps/installer/app.layers", "apps/installer/lumen-about.files", "apps/installer/AndroidManifest.xml",
-              "apps/live-installer/app.layers", "support/apps/LumenDump/app.layers"):
+    for f in ("apps/live-installer/app.layers",):
         shutil.copy(os.path.join(GSI, f), os.path.join(dst, f))
 
 

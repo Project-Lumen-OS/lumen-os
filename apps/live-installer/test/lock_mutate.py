@@ -80,9 +80,9 @@ def tree(tmp):
     for d in ('src', 'test', 'image'):
         shutil.copytree(os.path.join(APP, d), os.path.join(app, d))
     shutil.copy(os.path.join(APP, 'AndroidManifest.xml'), app)
-    stubs = os.path.join(root, 'tools', 'ota', 'test')
+    stubs = os.path.join(root, 'release', 'ota', 'test')
     os.makedirs(stubs)
-    os.symlink(os.path.join(ROOT, 'tools', 'ota', 'test', 'stubs'), os.path.join(stubs, 'stubs'))
+    os.symlink(os.path.join(ROOT, 'release', 'ota', 'test', 'stubs'), os.path.join(stubs, 'stubs'))
     return app
 
 

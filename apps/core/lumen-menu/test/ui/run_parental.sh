@@ -13,9 +13,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../../../.." && pwd)
 [ $# -gt 0 ] || set -- g0111:LumenProjector g0130:LumenProjector g0082:LumenProjector g0058:LumenProjector
 mkdir -p "$OUT/home"
-python3 -B "$G/tools/devices/assemble_app.py" "$G/apps/home/app.layers" --out "$OUT/home/tree" --quiet
-KEY_PK8="$G/apps/sdk/platform.pk8" KEY_PEM="$G/apps/sdk/platform.x509.pem" BUILD_DIR="$OUT/home/b" \
-  sh "$G/apps/build_apk.sh" "$OUT/home/tree" "$OUT/home/home.apk" > "$OUT/home/build.log" 2>&1
+sh "$G/tools/apps/app" tree - "$G/apps/home/app.layers" "$OUT/home/tree"
+sh "$G/tools/apps/test_package.sh" "$OUT/home/tree" "$OUT/home/home.apk" > "$OUT/home/build.log" 2>&1
 "$ADB" -s "$SERIAL" install -r -g "$OUT/home/home.apk" >/dev/null
 bad=0
 for m in "$@"; do

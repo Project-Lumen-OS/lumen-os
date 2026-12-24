@@ -2,7 +2,7 @@
 # itself when the HDMI source sends 3D, on every projector with 3D hardware. It talks to Lumen Core over the provider
 # protocol of org.lumen.core (capabilities stereo and signal, Core API 6); its texts in every language from the menu's
 # strings (apps/core/lumen-menu lumen_strings_auto3d.xml, lumen_strings_3d.xml) and the shared 3D title (lumen-common-strings).
-# Source public (docs/repo/publish_audit.py: the 3D modules), signed by the Lumen module key.
+# Signed by the Lumen module key.
 app       LumenModuleAuto3d
 module    lumen-module-api
 module    lumen-common-strings

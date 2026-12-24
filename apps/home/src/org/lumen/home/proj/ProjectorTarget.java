@@ -5,7 +5,7 @@ package org.lumen.home.proj;
  * Which projector app Lumen Home talks to (plain Java, host-tested by data/ProjectorTargetTest). Keyed on the image,
  * never on the model, the product or the device: the Z9X, the X50 and the RS30 all report horse_popular.
  *
- *  - an X50 family image (ro.lumen.image_family=x50: the X50 recipe devices/g0111/image/steps.tsv and its prop files, the same
+ *  - an X50 family image (ro.lumen.image_family=x50: the X50 recipe image-plan/layer/recipes/x50.tsv and its prop files, the same
  *    value LumenDsuInstall's X50 profiles and verify_tree_x50.py require): org.lumen.x50.projector (apps/LumenProjector).
  *    Those images have no org.lumen.projector; the X50 app serves the same SHOW_PANEL / SHOW_SOURCE broadcasts and the
  *    standby-state provider under the same signature permissions (it defines them there), so the actions, extras and

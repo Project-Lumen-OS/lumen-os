@@ -16,11 +16,9 @@ bad=0
   "$HERE/src/org/lumen/filesaccess/FilesAccessPolicy.java" "$HERE/test/FilesAccessPolicyTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.filesaccess.FilesAccessPolicyTest || bad=1
 n=0
-# every model's projector app recipe, its own or its family's (tools/devices/assemble_app.py --recipes), once per model
+# every model's projector app recipe, its own or its family's, once per model
 T=$(mktemp "${TMPDIR:-/tmp}/files_access.XXXXXX")
-for c in $(cd "$G/devices" && ls); do
-  desc_exists "$G/devices/$c/device.conf" && python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --recipes "$c"
-done | awk -F'\t' '$1 ~ /Projector$/ {print $2}' > "$T"
+sh "$G/tools/apps/app" --root "$G" recipes | awk -F'\t' '$2 ~ /Projector$/ {print $3}' > "$T"
 while IFS= read -r rel; do
   n=$((n + 1))
   if grep -qE '^module +lumen-files-access$' "$G/$rel"; then
@@ -32,7 +30,7 @@ done < "$T"
 rm -f "$T"
 [ "$n" -ge 8 ] || { echo "FAIL only $n projector recipes found"; bad=1; }
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.manifest.diff)" > "$HBM/AndroidManifest.xml"
+HBM=$(mktemp -d); sh "$G/tools/apps/app" patch "$G/apps/LumenProjector/core/AndroidManifest.xml" "$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.manifest.diff)" > "$HBM/AndroidManifest.xml"
 for m in LumenProjector/core LumenProjector LumenProjector/host/activity LumenProjector; do
   f="$G/apps/$m/AndroidManifest.xml"
   [ "$m" = LumenProjector ] && f=$HBM/AndroidManifest.xml

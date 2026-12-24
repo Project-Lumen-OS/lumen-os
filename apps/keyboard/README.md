@@ -47,7 +47,7 @@ Long presses (the key shows the first one small in its corner, as Gboard for And
 `test/alphabet_check.py` types every letter of every language, lower and upper case, from the shipped pages: a key,
 or a long press from this list.
 
-## Tests (builder, not the Mac)
+## Tests 
 
 ```
 sh apps/keyboard/test/run.sh             # KeyboardTest (rules, D-pad on every page), alphabet_check.py, check_res.py
@@ -58,4 +58,4 @@ ADB=... bash apps/keyboard/test/render.sh KEYBOARD.apk PREVIEW.apk OUTDIR   # em
 ## Images
 
 Every recipe names it (`devices/<c>/build.conf apps=`, the registry `device.conf apps=` where the model signs its
-own apps, `tools/play6/build_play6.sh` for the Play 6) and its steps put the staged APK at LeanbackIME's path.
+own apps, `./gradlew apps` for the Play 6) and the image has the staged APK at LeanbackIME's path.

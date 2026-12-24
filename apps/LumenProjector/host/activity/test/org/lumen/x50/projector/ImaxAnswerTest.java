@@ -126,7 +126,7 @@ public final class ImaxAnswerTest {
 
             Vendor mute = new Vendor(10);
             mute.answer = false;
-            mute.log.add("# " + mm + ": the vendor's event 18 unanswered (Lumen before imax-1211)");
+            mute.log.add("# " + mm + ": the vendor's event 18 unanswered (Lumen before an earlier change)");
             got = Sequences.pictureModeChoose(mute.hal(), mm, Sequences.IMAX_MODE, rec);
             ok(mm + ": unanswered event 18 leaves the old mode (the 'operation not performed' of BUGS_RU item 6)", got == 10);
         }

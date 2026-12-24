@@ -13,7 +13,7 @@ ROOT=$(cd "$T/../../../../.." && pwd)
 REF=${Z9X_REF:-}  # a git ref of the 1.0.10 tree, else ref-1.0.10.tgz (its res/values* and the five rule files, release/z9x-1.0.10 acf6b2f0)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
-ROOT=$(python3 -B "$ROOT/tools/devices/menu_layers.py" --view "$ROOT" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$ROOT/tools/apps/app" --root "$ROOT" menu-view "$OUT/menu_view"; ROOT=$OUT/menu_view   # the tree with the finished menu of each model
 KEEP=""
 [ "${1:-}" = "--keep" ] && KEEP=${2:?dir}
 trap 'rm -rf "$OUT"' EXIT
@@ -37,7 +37,7 @@ else tar -xzf "$T/ref-1.0.10.tgz" -C "$OUT/old"; fi
 # ---- the shared menu on the Z9X
 # RENDER_TREE / RENDER_PROFILE: an assembled tree and a profile to walk instead (mutate.py)
 if [ -n "${RENDER_TREE:-}" ]; then cp -R "$RENDER_TREE" "$OUT/tree"
-else python3 -B "$ROOT/tools/devices/assemble_app.py" --root "$ROOT" --device g0082 --app LumenProjector --out "$OUT/tree" >/dev/null; fi
+else sh "$ROOT/tools/apps/app" --root "$ROOT" tree g0082 LumenProjector "$OUT/tree" >/dev/null; fi
 PROFILE=${RENDER_PROFILE:-$ROOT/devices/g0082/menu.json}
 N="$OUT/tree/src/org/lumen/projector/panel"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/nc" "$OUT/tree/src/org/lumen/menu"/*.java \

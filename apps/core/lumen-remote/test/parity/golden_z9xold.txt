@@ -1,9 +1,9 @@
 == S01 trial first boot, empty data: the Z9X remote (000d:3841) held in pairing mode
      3.0 scan low_latency
      5.2 scan stop
-     5.2 createBond <mac> LE
+     5.2 createBond F4:22:7A:00:00:01 LE
      5.2 notify @7
-     5.7 confirm <mac> true
+     5.7 confirm F4:22:7A:00:00:01 true
      5.7 aborted PAIRING_REQUEST
      6.1 notify @2 / XGIMI RC
     25.0 check 20s: scan off, connected=true bonded=1 mode=idle
@@ -11,9 +11,9 @@
 == S02 trial first boot: the X50 / RS30 remote (000d:3840)
      3.0 scan low_latency
      5.2 scan stop
-     5.2 createBond <mac> LE
+     5.2 createBond 60:68:32:00:01:02 LE
      5.2 notify @7
-     5.7 confirm <mac> true
+     5.7 confirm 60:68:32:00:01:02 true
      5.7 aborted PAIRING_REQUEST
      6.1 notify @2 / XGIMI RC
     25.0 check 20s: scan off, connected=true bonded=1 mode=idle
@@ -50,9 +50,9 @@
      5.0 notify @4 / @6
      5.0 scan low_latency
      6.2 scan stop
-     6.2 createBond <mac> LE
+     6.2 createBond C0:00:00:00:00:10 LE
      6.2 notify @7
-     6.7 confirm <mac> true
+     6.7 confirm C0:00:00:00:00:10 true
      6.7 aborted PAIRING_REQUEST
      7.1 notify @2 / XGIMI Remote
     26.0 check 26s: scan off, connected=true bonded=2 mode=idle
@@ -64,10 +64,10 @@
 == S12 after setup, the bonded remote was reset (lost its keys): it advertises pairing mode
     10.0 scan low_latency
     15.2 scan stop
-    15.2 removeBond <mac>
-    15.5 createBond <mac> LE
+    15.2 removeBond F4:22:7A:00:00:01
+    15.5 createBond F4:22:7A:00:00:01 LE
     15.5 notify @7
-    16.0 confirm <mac> true
+    16.0 confirm F4:22:7A:00:00:01 true
     16.0 aborted PAIRING_REQUEST
     16.4 notify @2 / XGIMI RC
     42.0 check 42s: scan off, connected=true bonded=1 mode=idle
@@ -92,13 +92,13 @@
 == S15 first boot: the remote asks for a PIN (variant 0): left to the system dialog
      3.0 scan low_latency
      5.2 scan stop
-     5.2 createBond <mac> LE
+     5.2 createBond C0:00:00:00:00:15 LE
      5.2 notify @7
      5.7 system-pairing-dialog
     13.0 check 13s: scan off, connected=false bonded=0 mode=new
    setup events: yes
 == S16 after setup: the user removes the only remote's bond (remote lost)
-    10.0 removeBond <mac>
+    10.0 removeBond F4:22:7A:00:00:01
     12.3 scan low_latency
     15.3 prompt no XGIMI remote bonded any more
     30.0 check 30s: scan low_latency, connected=false bonded=0 mode=new
@@ -108,9 +108,9 @@
      0.0 self-grant BLUETOOTH_CONNECT
      3.0 scan low_latency
      5.2 scan stop
-     5.2 createBond <mac> LE
+     5.2 createBond F4:22:7A:00:00:01 LE
      5.2 notify @7
-     5.7 confirm <mac> true
+     5.7 confirm F4:22:7A:00:00:01 true
      5.7 aborted PAIRING_REQUEST
      6.1 notify @2 / XGIMI RC
     25.0 check 25s: scan off, connected=true bonded=1 mode=idle
@@ -154,9 +154,9 @@
      0.0 self-grant BLUETOOTH_CONNECT
      3.0 scan low_latency
      5.2 scan stop
-     5.2 createBond <mac> LE
+     5.2 createBond C0:00:00:00:00:25 LE
      5.2 notify @7
-     5.7 confirm <mac> true
+     5.7 confirm C0:00:00:00:00:25 true
      5.7 aborted PAIRING_REQUEST
      6.1 notify @2 / XGIMI RC
     25.0 check 25s: scan off, connected=true bonded=1 mode=idle

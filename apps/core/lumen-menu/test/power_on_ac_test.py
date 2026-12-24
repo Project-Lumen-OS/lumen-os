@@ -16,7 +16,8 @@ import sys
 
 G = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', '..', '..', '..')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 FAILS = []
 
 
@@ -27,7 +28,7 @@ def ok(name, cond):
 
 
 def read(rel):
-    return menu_layers.read_text(os.path.join(G, rel))
+    return lumen_apps.read_text(os.path.join(G, rel))
 
 
 def codes(dev):

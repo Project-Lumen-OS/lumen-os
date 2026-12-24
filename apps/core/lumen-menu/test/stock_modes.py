@@ -16,7 +16,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 # stock node -> Lumen picture.mode token
 TOKEN = {
@@ -64,7 +65,7 @@ def main(argv):
         path = os.path.join(root, "devices", dev, "menu.json")
         if not os.path.isfile(path):
             continue
-        prof = menu_layers.effective(path)
+        prof = lumen_apps.menu(path)
         trees = sorted(set(re.findall(r"settings_tree_product_([a-z0-9]+) image", json.dumps(prof))) & set(stock["trees"]))
         pm = prof.get("features", {}).get("picture.mode")
         if not trees or not pm:

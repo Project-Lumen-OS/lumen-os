@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// lumen-netapi host tests (docs/repo/TESTING.md): ./gradlew :lumen-netapi:check
+// lumen-netapi host tests (docs/TESTING.md): ./gradlew :lumen-netapi:check
 //   test     JUnit 5 + Truth in Kotlin (test/kotlin): pairing, HTTP reading and writing, every endpoint of the router
 //            against a fake projector, the server end to end on loopback, the OpenAPI document and the pages of
 //            assets/lumen_netapi/ against the router (OpenApiTest: an operation in one and not the other is red)

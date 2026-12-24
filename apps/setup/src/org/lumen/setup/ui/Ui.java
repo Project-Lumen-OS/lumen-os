@@ -110,7 +110,7 @@ public final class Ui {
         return false;
     }
 
-    /** Scales a view on focus (the design notes/3.5): 160 ms in, 120 ms out; nothing with reduced motion. */
+    /** Scales a view on focus (the design notes, 3.5): 160 ms in, 120 ms out; nothing with reduced motion. */
     public static void focusScale(View v, boolean focused, float scale) {
         if (reduced(v.getContext())) return;
         float s = focused ? scale : 1f;

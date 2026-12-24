@@ -8,7 +8,7 @@ hard-linked scratch copy of the tree, never in place (a mutated file is written 
   python3 apps/LumenProjector/core/test/threed/mutate.py --anchors   every anchor found once, no test run
 
 A mutant of devices/<codename>/menu.json edits the one layer of that model's chain whose file holds the text
-(tools/devices/menu_layers.py layer_with: the layers the build merges), so it follows a row that moved between the
+(lumen_apps.layer_with: the layers the build merges), so it follows a row that moved between the
 model, its family and the base.
 test/render compares with the committed ref-1.0.10.tgz (release/z9x-1.0.10 acf6b2f0), which every clone has; only with
 Z9X_REF=<git ref> set does it read that ref instead, and then the ref must be a commit of this clone.
@@ -18,7 +18,8 @@ import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 M = "apps/core/lumen-menu/src/org/lumen/menu/"
 P = "apps/core/lumen-menu/src/org/lumen/projector/panel/"
 Z = "apps/LumenProjector/core/src/org/lumen/projector/"
@@ -148,10 +149,10 @@ def base_tree(base):
 def target(rel, old):
     """The file a mutant edits (a model's profile: the layer of its chain that holds the text) and None, or why the
     text is not found exactly once there."""
-    if menu_layers.is_profile(os.path.join(G, rel)):
+    if lumen_apps.is_menu(os.path.join(G, rel)):
         try:
-            rel = os.path.relpath(menu_layers.layer_with(os.path.join(G, rel), old), G)
-        except menu_layers.LayerError as e:
+            rel = os.path.relpath(lumen_apps.layer_with(os.path.join(G, rel), old), G)
+        except lumen_apps.AppsError as e:
             return rel, str(e)
     p = os.path.join(G, rel)
     n = open(p, encoding="utf-8").read().count(old) if os.path.isfile(p) else -1

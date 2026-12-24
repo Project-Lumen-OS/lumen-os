@@ -225,7 +225,7 @@ public final class SignalFormat {
         }
     }
 
-    /** HdmiRxInfo colour format -> "RGB 4:4:4", "YUV 4:2:2" (the chosen wording, 2026-11-18); null for unknown. */
+    /** HdmiRxInfo colour format -> "RGB 4:4:4", "YUV 4:2:2" (the words that the menu shows); null for unknown. */
     public static String colorFormat(String token) {
         if (token == null) return null;
         switch (token) {

@@ -17,7 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * x50-hdmi host checks (devices/g0111/stock analysis): the HDMI sequences with a fake HAL, the sound-output
+ * x50-hdmi host checks (stock analysis): the HDMI sequences with a fake HAL, the sound-output
  * and HDMI rules (the HB rules with the X50 stock values), and static checks of the Android glue (AudioOutput,
  * AudioPath, HdmiSource, MenuActivity, the manifest, the strings of every locale).
  *   java org.lumen.x50.projector.HdmiAudioTest APP_DIR

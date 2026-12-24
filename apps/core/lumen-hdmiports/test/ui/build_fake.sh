@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Builds the fake HDMI port app of the emulator walks (never shipped): FakePortsProvider answers as org.lumen.tvinput's
-# hdmi_state provider. Needs the Android SDK (build-tools 36, platform 34) and a JDK 17+ (. ~/lumen-tools/env.sh on llm).
+# hdmi_state provider. Needs the Android SDK (build-tools 36, platform 34) and a JDK 17+.
 #   bash apps/core/lumen-hdmiports/test/ui/build_fake.sh OUT   -> OUT/fakeports.apk
 set -eu
 OUT=$1
@@ -28,4 +28,4 @@ EOM
 cp "$B/base.apk" "$B/u.apk"
 (cd "$B/dex" && zip -q -0 "$B/u.apk" classes.dex)
 "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-"$BT/apksigner" sign --key "$G/apps/sdk/platform.pk8" --cert "$G/apps/sdk/platform.x509.pem" --out "$OUT/fakeports.apk" "$B/a.apk"
+"$BT/apksigner" sign --key "$G/apps/sdk/testkeys/platform.pk8" --cert "$G/apps/sdk/testkeys/platform.x509.pem" --out "$OUT/fakeports.apk" "$B/a.apk"

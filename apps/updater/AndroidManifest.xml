@@ -3,7 +3,7 @@
   org.lumen.updater ("Lumen OS update") for Lumen OS 1.0 on the XGIMI Z9X.
   Install: /system/app/LumenUpdater/LumenUpdater.apk (NOT priv-app), platform-signed, not persistent:
   0 MB resident while idle (JobScheduler wakes it at most twice a day).
-  Build: VERSION_CODE=102 VERSION_NAME=1.0.1 sh ../build_apk.sh LumenUpdater (Lumen OS 1.0.1; 1.0.0 was
+  Build: VERSION_CODE=102 VERSION_NAME=1.0.1 sh .././gradlew app LumenUpdater (Lumen OS 1.0.1; 1.0.0 was
   101 / 1.0.0, 1.0 was 100 / 1.0)
   Spec: the ota spec.
 

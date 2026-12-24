@@ -23,7 +23,7 @@ mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 AT=@
 MAIL="anna.k${AT}example.org"
 MAC6="1c:2b:3a:4d:5e"; MAC6="$MAC6:6f"
-SSID="<name> Home 5G"
+SSID="Ivanov Home 5G"
 
 mkdir -p "$W/bin"
 cat > "$W/bin/getprop" <<'EOF'
@@ -129,7 +129,7 @@ check "no raw copy while the app reads" '[ ! -e "$S/.raw" ] && [ ! -e "$S/.scrub
 ALL=$(cat "$S/logcat.txt" "$S/crash.txt" "$S/kernel.txt" "$S/hdmi_control.txt" "$S/audio.txt" "$S/power.txt")
 check "no e-mail address left" '! printf "%s" "$ALL" | grep -q "$MAIL"'
 check "no MAC address left" '! printf "%s" "$ALL" | grep -q "$MAC6"'
-check "no Wi-Fi name left (keys, quoted, config keys, kernel)" '! printf "%s" "$ALL" | grep -q "<name>"'
+check "no Wi-Fi name left (keys, quoted, config keys, kernel)" '! printf "%s" "$ALL" | grep -q "Ivanov"'
 check "id_str gone" '! printf "%s" "$ALL" | grep -q "configKey"'
 check "no password, psk, api key, session id, cookie" '! printf "%s" "$ALL" | grep -qE "hunter2|Qwerty123|k-777|s-999|c-1"'
 check "no bearer token, no URL token" '! printf "%s" "$ALL" | grep -qE "eyJhbGci|AbC123xyz|Zx9q77"'
@@ -204,14 +204,14 @@ printf '11-26 10:00:00.021  1000  1200  1216 I WifiService: \320\241\320\265\321
 echo "11-26 10:59:59.999  1000  1200  1210 I Last: the newest line" >> "$R/log"
 ask u-1
 check "non-ASCII lines: the log is whole and scrubbed, the text kept" '[ "$(done_)" = "u-1 ok" ] && tail -n 1 "$R/snap1/logcat.txt" | grep -q "the newest line" && grep -qF "TSI.rPA(cap)@AAw$(printf "\360\237\224\222") owner <email>" "$R/snap1/logcat.txt" && grep -qF "$(printf "\320\241\320\265\321\202\321\214") SSID=<ssid> psk=<secret>" "$R/snap1/logcat.txt"'
-check "non-ASCII lines: no personal value got through" '! cat "$R/snap1/"*.txt | grep -qE "$MAIL|<name>|hunter2|$MAC6"'
+check "non-ASCII lines: no personal value got through" '! cat "$R/snap1/"*.txt | grep -qE "$MAIL|Ivanov|hunter2|$MAC6"'
 mkdir -p "$W/deadawk"
 printf '#!/bin/sh\ncat > /dev/null\nexit 139\n' > "$W/deadawk/awk"
 chmod +x "$W/deadawk/awk"
 setup dies
 printf '%s' d-1 > "$R/props/sys.lumen.report.req"
 LUMEN_REPORT_ROOT="$R" LUMEN_REPORT_ACK_STEPS=5 PATH="$W/deadawk:$W/bin:$PATH" "$SH" "$SCRIPT"
-check "a failing scrub: every file is the one line saying so, nothing unscrubbed" '[ "$(done_)" = "d-1 ok" ] && [ "$(cat "$R/snap1/logcat.txt")" = "(left out: the text could not be scrubbed)" ] && [ "$(cat "$R/snap1/power.txt")" = "(left out: the text could not be scrubbed)" ] && ! cat "$R/snap1/"*.txt | grep -qE "$MAIL|<name>|hunter2|$MAC6"'
+check "a failing scrub: every file is the one line saying so, nothing unscrubbed" '[ "$(done_)" = "d-1 ok" ] && [ "$(cat "$R/snap1/logcat.txt")" = "(left out: the text could not be scrubbed)" ] && [ "$(cat "$R/snap1/power.txt")" = "(left out: the text could not be scrubbed)" ] && ! cat "$R/snap1/"*.txt | grep -qE "$MAIL|Ivanov|hunter2|$MAC6"'
 check "no raw copy left behind" '[ ! -e "$R/dev/lumen_report/.raw" ] && [ ! -e "$R/dev/lumen_report/.scrubbed" ] && [ ! -e "$R/snap1/.raw" ]'
 check "the floor file is root only" '[ "$(mode "$R/dev/lumen_report/.last")" = 600 ]'
 check "the scrub is awk: no sed or grep reads the logs" 'grep -qxF "scrub() { awk \"\$SCRUB_AWK\"; }" "$SCRIPT" && ! grep -qE "sed -E|grep -E" "$SCRIPT"'

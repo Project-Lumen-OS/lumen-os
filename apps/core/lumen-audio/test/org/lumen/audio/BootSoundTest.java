@@ -18,7 +18,7 @@ import java.util.stream.Stream;
  * player reads it) on the shipped asset, then the wiring: the menu row power.on_music is a lumen-menu module setting
  * of every model's profile written through BootSound (the only writer), the Z9X / RS 20 / HB / Play 6 adapters read the
  * stock switch for the first value and write it only on the user's change, every app installs BootSound with
- * PathSwitch, and every model's image recipe ships lumen_boot_sound.rc. Argument:
+ * PathSwitch, and the image of every model has lumen_boot_sound.rc. Argument:
  * the gsi folder.
  */
 public final class BootSoundTest {
@@ -115,11 +115,9 @@ public final class BootSoundTest {
                 C.ok(code + ": image none, so no build descriptor and nothing staged", !recipe);
                 continue;
             }
-            String conf = "\n" + Check.descriptor(g, "devices/" + code + "/build.conf");
-            C.ok(code + ": the image stages lumen_boot_sound.rc", conf.contains("apps/core/lumen-audio/image/lumen_boot_sound.rc"));
-            String steps = conf.replaceAll("(?s).*\\nsteps=(\\S+).*", "$1");
-            C.ok(code + ": its steps install /system/etc/init/lumen_boot_sound.rc",
-                    Check.read(new File(g, steps)).contains("/etc/init/lumen_boot_sound.rc"));
+            String plan = Check.read(new File(g, "image-plan/layer/plans/" + code + ".tsv"));
+            C.ok(code + ": the image has /system/etc/init/lumen_boot_sound.rc",
+                    plan.contains("\tetc/init/lumen_boot_sound.rc\tapps/core/lumen-audio/image/lumen_boot_sound.rc\t"));
         }
         String rows = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java"));
         C.ok("Z9X / RS 20 / HB / Play 6: the stock switch gives the first value (a read)",
@@ -164,8 +162,6 @@ public final class BootSoundTest {
         String bs = Check.read(new File(g, "apps/core/lumen-audio/src/org/lumen/audio/BootSound.java"));
         C.ok("BootSound: props as the rc", bs.contains("\"persist.lumen.boot_sound.play\"") && bs.contains("\"persist.lumen.boot_sound\""));
         C.ok("BootSound: the music stream (user's level), static track", bs.contains("USAGE_MEDIA") && bs.contains("MODE_STATIC"));
-        C.ok("gen_bootanim.py stores the same asset as part0/audio.wav",
-                Check.read(new File(g, "tools/brand/gen_bootanim.py")).contains("\"lumen-audio\", \"assets\", \"lumen_audio\", \"poweron.wav\""));
     }
 
     /** The text of the method that starts at {@code head}, to its closing brace at four spaces. */

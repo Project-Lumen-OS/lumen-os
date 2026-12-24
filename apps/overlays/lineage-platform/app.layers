@@ -1,0 +1,4 @@
+# Recipe of the overlay on the platform of LineageOS (apps/overlays/lineage-platform), the same for every model that has it.
+app       LumenLineagePlatformOverlay
+base      apps/overlays/lineage-platform
+skip      README.txt gen_lineage_rro.py app.layers

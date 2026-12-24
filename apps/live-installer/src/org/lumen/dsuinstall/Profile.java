@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * What differs per projector, explicit and keyed on ro.boot.xgimi.modelname (never on product/device: the Z9X,
- * X50 and RS30 all report horse_popular). Sources: gsi-stock analysis (stock dumps),
+ * X50 and RS30 all report horse_popular). Sources: stock analysis (stock dumps),
  * the design notes, installer/lib/devices.conf, skill dev-hb.md.
  *
  * <p>Every profile writes for real only on a LIVE row of {@link Revisions} (model code x stock version): HB G0130
@@ -236,10 +236,10 @@ public final class Profile {
 
     /**
      * XGIMI TITAN Noir Pro H0062 (Product_dianahypro): the overseas X50 Ultra on the same XGIMI firmware line (overseas
-     * OTAs XR03EOS V1.2.54 / V1.2.99 against the G0111 dump, gsi-stock analysis: the same kernel and
+     * OTAs XR03EOS V1.2.54 / V1.2.99 against the G0111 dump, stock analysis: the same kernel and
      * kernel config, boot ramdisk, fstab, boot HAL, super group, partition list and codec files; its config folder H0062
      * ships in every X50 build). The X50 data with its own image h0062 (devices/h0062); gated by {@link Revisions} on its
-     * own rows: LIVE on 1.3.38 (2026-11-29, no unit read: gsi-stock analysis), check and dry run on
+     * own rows: LIVE on 1.3.38 (2026-11-29, no unit read: stock analysis), check and dry run on
      * 1.2.99 and 1.2.54. Its images carry the shared updater (channel titanpro-test on the tag x50), so
      * its updates go to the stock slot as on the X50 and the stock vbmeta opens after the switch.
      */

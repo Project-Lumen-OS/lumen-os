@@ -17,7 +17,7 @@ G=$(cd "$HERE/../../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 S=$G/apps/core/lumen-hdmi/src/org/lumen/hdmi
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 . "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/hdmilink.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT

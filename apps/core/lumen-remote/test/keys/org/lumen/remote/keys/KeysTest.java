@@ -500,7 +500,7 @@ public final class KeysTest {
                 && KeyTable.ACTION_CODES[i] == 0 && "picture.3d".equals(KeyTable.ACTION_FEATURE[i]));
         FakeContext none = apps(ctx(""));
         ok("no device profile (an app without the menu): no 3D", !ids(KeyActions.available(none)).contains("do:3d"));
-        // the effective profiles (run.sh hands the merged view of the tree, tools/devices/menu_layers.py)
+        // the effective profiles (run.sh hands the merged view of the tree, tools/apps/app menu-view)
         for (File menu : new File(System.getProperty("lumen.gsi", new File(module, "../../..").getPath()), "devices").listFiles()) {
             File json = new File(menu, "menu.json");
             if (!json.isFile()) continue;

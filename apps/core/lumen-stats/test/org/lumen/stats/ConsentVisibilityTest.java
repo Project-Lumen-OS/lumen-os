@@ -24,8 +24,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The images' lists and the manifests together (test/run.sh: the tree and the output of tools/build/build.py
- * stats-apps, the ro.lumen.stats.apps every image plan gets from the consent apps it installs): every listed app has
+ * The images' lists and the manifests together (test/run.sh: the tree and the output of
+ * consent_apps.py, the ro.lumen.stats.apps that every image gets from the consent apps it has): every listed app has
  * a manifest in the tree, and on every pair of the updater's manifest and a listed app's manifest the two find each
  * other in the package manager under Android 14's package visibility (the stub PackageManager follows AppsFilterBase
  * shouldFilterApplication: an android.uid.system app is never hidden, a same-uid pair neither; else
@@ -53,7 +53,7 @@ public final class ConsentVisibilityTest {
 
     public static void main(String[] a) throws Exception {
         Path g = Paths.get(a[0]);
-        // the images' lists: build.py stats-apps (CODENAME, VARIANT, VERSION, LIST: the consent apps each plan installs)
+        // the images' lists: consent_apps.py (MODEL, -, -, LIST: the consent apps that the image has)
         Set<String> lists = new TreeSet<>();
         for (String row : Files.readAllLines(Paths.get(a[1]), StandardCharsets.UTF_8)) {
             String[] w = row.split("\t", -1);

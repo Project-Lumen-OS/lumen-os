@@ -3,7 +3,7 @@
 # Parity of every updater with the app it replaced (2026-11-13: one shared updater, exact parity per model).
 #   sh apps/core/lumen-updater/test/parity/run.sh            compare with golden/
 #   sh apps/core/lumen-updater/test/parity/run.sh --record   write golden/ (only from the trees BEFORE the move)
-# For each recipe below: assemble the app (tools/devices/assemble_app.py), then
+# For each recipe below: assemble the app (tools/apps/app), then
 #   1. Probe.java: the behaviour transcript (channels, versions, slots, manifest parsing, applicable, blobs,
 #      install checks with a fake boot gate, download folder) must equal golden/<app>.txt line for line;
 #   2. static.py: manifest and non-value resources unchanged, value entries (strings) only added, never changed.
@@ -16,7 +16,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 G=${LUMEN_GSI:-$(cd "$HERE/../../../../.." && pwd)}
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 RECORD=0
 [ "${1:-}" = "--record" ] && RECORD=1
 # no // in the path (a macOS TMPDIR ends in /): the probe prints canonical paths and masks this one
@@ -24,7 +24,7 @@ TD=${TMPDIR:-/tmp}
 OUT=$(mktemp -d "${TD%/}/lumen_updater_parity.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 
-# javac argument files, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+# javac argument files, one quoted path per line: the checkout path may hold blanks
 find "$HERE/json" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 find "$HERE/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/json" @"$OUT/json.files"
@@ -38,7 +38,7 @@ g0058 LumenUpdater play6"}
 echo "$RECIPES" | while read -r dev app name; do
   [ -n "$dev" ] || continue
   T=$OUT/$name
-  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$dev" --app "$app" --out "$T/tree" --quiet
+  sh "$G/tools/apps/app" --root "$G" tree "$dev" "$app" "$T/tree"
   mkdir -p "$T/c"
   "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$T/c" \
     -cp "$OUT/stubs:$OUT/json:$HJ:$AJ" -sourcepath "$T/tree/src" "$HERE/Probe.java"

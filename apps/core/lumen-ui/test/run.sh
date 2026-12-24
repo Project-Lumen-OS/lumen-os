@@ -26,7 +26,7 @@ python3 -B "$GSI/tools/theme/test/theme_test.py" > "$OUT/theme_test.log" 2>&1 ||
 tail -1 "$OUT/theme_test.log"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$S/SolarCalc.java" "$S/ThemeMode.java" "$S/ThemeRule.java" "$S/Palette.java" "$HERE/test/ThemeTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ThemeTest "$GSI/apps/core/lumen-ui/share/tokens.xml"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ThemeTest "$GSI"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" -cp "$OUT" \
   "$S/ThemeFollow.java" "$GSI/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$HERE/test/ThemeFadeTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ThemeFadeTest "$GSI"

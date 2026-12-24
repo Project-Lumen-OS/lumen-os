@@ -5,7 +5,7 @@ package org.lumen.control.vcontrol;
 final class FakeFacts implements Facts {
     String name = "XGIMI X50 Ultra";
 
-    @Override public String ip() { return "<lan-ip>"; }
+    @Override public String ip() { return "192.0.2.50"; }
     @Override public String name() { return name; }
     @Override public String productName() { return "Product_dianapro"; }
     @Override public String pid() { return "0123456789ABCDEF"; }

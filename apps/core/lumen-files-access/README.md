@@ -5,9 +5,8 @@ Play 6, X50 Ultra, X50 Ultra Max, RS30 Ultra Max, TITAN). Built once, run by eac
 
 ## Why
 
-Lumen Play (`com.xgimiru.player`) is in every image as its published APK with its own key (tools/build/prebuilt.py,
-devices/_image/prebuilt.tsv) and updates itself from GitHub over that copy; older images let users install it
-themselves. Either way Android gives it two things only through switches in the system settings:
+Lumen Play (`com.xgimiru.player`) was in earlier images as its published APK with its own key and updates itself from GitHub over that copy; today the Store
+installs it. Either way Android gives it two things only through switches in the system settings:
 
 - all files access (app op `MANAGE_EXTERNAL_STORAGE`): without it Android shows the app only the videos of a USB
   stick, not the `.srt` and `.ass` files next to them;

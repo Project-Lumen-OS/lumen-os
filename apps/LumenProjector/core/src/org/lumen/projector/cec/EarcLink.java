@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
- * EarcLink: eARC the stock way on the Z9X and the Z9X HB (2026-11-04, devices/goat_elegant/stock analysis). Both
+ * EarcLink: eARC the stock way on the Z9X and the Z9X HB (2026-11-04, stock analysis). Both
  * vendors run the same libxgimi flow and both stock frameworks carry the same patch. Calls: setEARCEnable = HB TV 65 /
  * Z9X IGmpf 633, getEARCEnableState = TV 66 / 632, getEARCStatus = TV 79 / 619 (GmpfClient setEarc / getEarc /
  * getEarcStatus in each fork).

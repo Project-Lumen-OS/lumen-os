@@ -13,13 +13,13 @@
 #      Preflight with the SystemProperties stand-in of apps/core/lumen-updater/test/stubs; the gate probe with a fake
 #      gate; the Beta updates switch and no downgrade). The shared code (strings, Outcome, worker, parity) has its
 #      own checks: apps/core/lumen-updater/test/run.sh
-# Mac only, no device, no network. Writes only a temp dir.
+# only on the signing computer, no device, no network. Writes only a temp dir.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 G=${LUMEN_GSI:-$(cd "$HERE/../.." && pwd)}
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_updater_test.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 
@@ -41,10 +41,11 @@ echo "recipe copies: $n identical to apps/updater/LumenUpdater.layers"
 VABC=$(python3 -B -c 'import glob, os, sys
 sys.path.insert(0, os.path.join(sys.argv[1], "release/ota"))
 sys.path.insert(0, os.path.join(sys.argv[1], "tools/devices"))
-import ota_conf, assemble_app, devices
+sys.path.insert(0, os.path.join(sys.argv[1], "tools/apps"))
+import ota_conf, lumen_apps, devices
 reg = devices.load(sys.argv[1])
 ids = []
-for d, app, r in assemble_app.all_recipes(sys.argv[1]):
+for d, app, r in lumen_apps.all_recipes(sys.argv[1]):
     if app != "LumenUpdater" or app not in reg[d].get("apps", ()) \
             or os.path.isfile(os.path.join(sys.argv[1], "devices", d, "apps/updater/target.spec")):
         continue
@@ -55,7 +56,7 @@ print(",".join(sorted(ids)))' "$G")
 echo "ota.conf vabc=yes: ${VABC:-none}"
 
 T=$OUT/tree
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" "$RCP" --out "$T" --quiet
+sh "$G/tools/apps/app" --root "$G" tree - "$RCP" "$T"
 
 STUB=$G/apps/core/lumen-updater/test/stubs/android/os/SystemProperties.java
 mkdir -p "$OUT/j"

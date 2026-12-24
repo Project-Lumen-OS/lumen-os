@@ -4,7 +4,7 @@
 # measured on a projector in Russia): one connection for ONE_S seconds, then the shared parallel download of the whole
 # asset with a spoiled CDN link after 5 s (+403), then its sha256 against the manifest. SLOW_NTH=3 SLOW_RATE=22528
 # makes the third CDN tunnel crawl at 22 KB/s (the end of an HB download on 2026-11-24). Downloads the asset about
-# once, writes only a temp dir. Run on a builder, never on the Mac:
+# once, writes only a temp dir:
 #   [ONE_S=0] [RATE=bytes/s] [SLOW_NTH=n SLOW_RATE=bytes/s] sh apps/core/lumen-download/test/bench/run.sh URL SIZE SHA256
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)

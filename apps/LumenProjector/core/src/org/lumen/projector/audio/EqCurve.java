@@ -2,7 +2,7 @@
 package org.lumen.projector.audio;
 
 /**
- * v6.4 equalizer maths (pure Java, no android.*: unit-testable on the Mac). Mirrors
+ * v6.4 equalizer maths (pure Java, no android.*: unit-testable). Mirrors
  * stock analysis: the SoC PEQ of the speaker path (IGmpf 50/51, MTK MI_AOUT basic-sound
  * PEQ) runs peaking biquads only, modelled as RBJ "Audio EQ Cookbook" peaking filters at 48 kHz.
  *

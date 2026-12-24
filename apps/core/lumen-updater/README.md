@@ -38,7 +38,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 | name (image property value) | checks | published by |
 |---|---|---|
-| `Z9X_GATE` (`lumen_ota_v1`) | VBMETA, PENDING, THERMAL, ENGINE | tools/ota/image/lumen_ota_v1.sh |
+| `Z9X_GATE` (`lumen_ota_v1`) | VBMETA, PENDING, THERMAL, ENGINE | release/ota/image/lumen_ota_v1.sh |
 | `LUMEN_GATE` (`lumen_ota`) | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | tools/devices/ota/image/lumen_ota.sh |
 | `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | lumen_recovery.sh (Play 6) |
 | any other value | always refused (blk_hal "boot gate ...") | |
@@ -56,7 +56,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | install | UPDATE_ENGINE | UPDATE_ENGINE | RECOVERY | UPDATE_ENGINE |
 | checks | Z9X_GATE | ro.lumen.ota.boot_gate, default LUMEN_GATE | RECOVERY | LUMEN_GATE (the image gets tools/devices/ota/image/lumen_ota.sh like the HB) |
 | DSU hand-over | no | yes | no | yes |
-| OTA certificate | ~/.lumen-keys ota (otacerts.zip) | goat_elegant ota | Play 6 ota | devices/<codename>/certs/ota.x509.pem (g0111: CN Lumen OS g0111 OTA, RSA-4096; g0100 its own) |
+| OTA certificate | {keys} ota (otacerts.zip) | goat_elegant ota | Play 6 ota | devices/<codename>/certs/ota.x509.pem (g0111: CN Lumen OS g0111 OTA, RSA-4096; g0100 its own) |
 | signing | Z9X platform key | HB platform key | Play 6 platform key | the model's platform key |
 | snapshots (STORAGE) | not checked (Z9X_GATE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax and the 19 RS ids |
 
@@ -131,7 +131,7 @@ apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) an
 (tools/devices/ota, like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
 (H0063), super group
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
-in-trial install itself writes into the Lumen slot). The public image (build.conf derive=ota:pub, steps.tsv flag ota)
+in-trial install itself writes into the Lumen slot). The public image (flag `ota` of its plan)
 carries the updater in /system/app/LumenUpdater, otacerts.zip with the model's OTA certificates, the neutral boot gate
 (lumen_ota.rc / lumen_ota.sh / update_verifier.rc, devices/g0111/image/ota_gate.conf: hal=aidl) in place of the base's
 Z9X gate, and reads update-<wire id>-test.json (beta images; never the installer's update-<wire id>-beta.json). An
@@ -203,6 +203,7 @@ Host test `test/org/lumen/updater/DeltaTest.java`, mutants `delta_*` in `test/mu
 
 ## Tests
 
+- `./gradlew :lumen-updater:check`: the translations of the button and of the title (UpdaterTextsTest).
 - `test/run.sh`: Outcome, the notice rule, the service worker (JobRunner), the gate strings in every locale, the
   statistics adapter on every assembled updater, the service wiring, no model name in the code, then parity.
 - `test/parity/run.sh`: the behaviour transcript (`Probe.java`: channels, version codes, slots, manifest parsing,

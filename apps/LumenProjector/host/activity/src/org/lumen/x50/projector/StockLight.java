@@ -19,7 +19,7 @@ import static org.lumen.x50.projector.X50MenuTokens.IRIS_DIANA;
  * (GmpfModel), keyed on ro.boot.xgimi.modelname (exact, trimmed). A model without a row has none of these rows (fail
  * closed): the adapter does not offer, read or send them and Gmpf refuses the calls.
  *
- * Stock evidence per row, files and classes in devices/g0111/stock analysis:
+ * Stock evidence per row, files and classes in stock analysis:
  * - Rows: the model's newsettings tree has root/image/brightness_adjustment, root/image/picture_iris_ring_adjustment_x
  *   and root/image/image_mode_setting/image_dynamic_black_bit_enhancement (res raw settings_tree_product_dianapro and
  *   dianamax, byte-equal, in X50 1.2.64, dianahy, dianahypro and dianahymax, byte-equal, in TITAN 1.2.99, athena35ultramax in

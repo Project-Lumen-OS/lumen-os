@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""strings_check.py: the user texts of both installer apps (apps/installer, apps/live-installer) are plain
-sentences for people (2026-11-11: "we are not robots"):
+"""strings_check.py: the user texts of the installer in Lumen OS Live (apps/live-installer) are plain
+sentences for people:
 
   - no ';', no em dash (U+2014), no en dash (U+2013) in any string of any locale;
   - no technical words (DSU, vbmeta, slot, gsid, AVB, root, partition, checksum, boot loader, fastboot, ... and the
@@ -10,11 +10,9 @@ sentences for people (2026-11-11: "we are not robots"):
   - every R.string.<name> the sources use exists; LumenDsuInstall: a step_<id> for every Engine.STEPS id and a
     chk_<id> for every check id the engine can fail on (the app shows those instead of the engine's own lines);
   - every res/values*/strings*.xml file has exactly the keys of the same file in values/;
-  - one language per screen (2026-11-18): every language folder of an app (both installer apps and LumenDump),
-    counting the texts the app takes from shared modules by its app.layers (lumen-about rows in the Installer),
-    carries every text of the default. An app shows the system language only when it is translated in full, else
+  - one language per screen (2026-11-18): every language folder of the app, counting the texts it takes from
+    shared modules by its app.layers, carries every text of the default. An app shows the system language only when it is translated in full, else
     English for everything: a partial translation is deleted, never kept as a mix of two languages on one screen;
-  - Lumen Installer's ui_lang of each folder names that folder's language (the catalog notes are read in it);
   - LumenDsuInstall puts no engine text on screen: no details(...) of a report line, the engine message or a download
     error, and the check details come only from CheckText (the technical text goes to the saved report for help);
   - product names (2026-11-26): the app on the XGIMI system is "Lumen OS Live" (launcher label and title, never
@@ -29,7 +27,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-APPS = ("apps/installer", "apps/live-installer")
+APPS = ("apps/live-installer",)
 BANNED = [
     (r"\bDSU\b", 0), (r"vbmeta", re.I), (r"\bslots?\b", re.I), (r"\bgsid\b", re.I), (r"gsi_tool", re.I), (r"\bAVB\b", 0),
     (r"\bGSI\b", 0), (r"\broot\b", re.I), (r"hash ?tree", re.I), (r"boot ?loader", re.I), (r"fastboot", re.I),
@@ -46,15 +44,13 @@ BANNED = [
 NAME_BANNED = [(r"\bDSU\b", re.I), (r"\btrial", re.I), (r"installer", re.I), (r"пробн", re.I), (r"\bпроб[аеуы]\b", re.I),
                (r"установщик", re.I), (r"инсталлятор", re.I)]
 # the fixed names: (app, folder, key) -> text, the same in every language of the app (a product name is not translated)
-LIVE = "Lumen OS Live"
-NAMES = {("apps/installer", None, "app_name"): LIVE, ("apps/installer", None, "title"): LIVE,
-         ("apps/live-installer", "values", "offer_title"): "Install Lumen OS permanently",
+NAMES = {("apps/live-installer", "values", "offer_title"): "Install Lumen OS permanently",
          ("apps/live-installer", "values-ru", "offer_title"): "Установить Lumen OS насовсем"}
 # the calls that put a literal of the sources on screen
 SHOWN = re.compile(r"\b(?:setText|makeText|setContentTitle|setContentText|setTicker|setTitle|setMessage|setSubText)\s*\(([^;]*)")
 PH = re.compile(r"%(\d+)\$[sd]")
 # the apps whose language folders must be complete (one language per screen)
-ONE_LANGUAGE = APPS + ("support/apps/LumenDump",)
+ONE_LANGUAGE = APPS
 LOCALE = re.compile(r"values-([a-z]{2,3}(-r[A-Z]{2})?|b\+[A-Za-z0-9+]+)$")
 
 
@@ -118,13 +114,6 @@ def one_language(gsi, bad):
                 bad.append("%s/%s: %d of %d texts, a screen would mix this language with English: translate all of them "
                            "or delete the folder (missing %s%s, extra %s)" % (app, d, len(full & by[d]), len(full),
                                                                             missing[:6], " ..." if len(missing) > 6 else "", extra[:6]))
-        if app.endswith("apps/installer"):
-            for d in ["values"] + sorted(x for x in by if LOCALE.match(x)):
-                p = os.path.join(gsi, app, "res", d, "strings.xml")
-                got = load(p).get("ui_lang") if os.path.isfile(p) else None
-                want = "en" if d == "values" else d[len("values-"):]
-                if got != want:
-                    bad.append("%s/%s: ui_lang is %r, not %r (the catalog notes would come in another language)" % (app, d, got, want))
 
 
 def names(gsi, bad):
@@ -154,8 +143,7 @@ def names(gsi, bad):
                     bad.append("%s/%s %s: '%s', the name is '%s'" % (app, dd, k, v, want))
             if not any(kk == k and (d is None or dd == d) for dd, kk in own):
                 bad.append("%s: no %s %s" % (app, d or "", k))
-        srcs = [os.path.join(gsi, app, "src")] + ([os.path.join(gsi, app, "contrib")] if app.endswith("apps/installer") else [])
-        for top in srcs:
+        for top in [os.path.join(gsi, app, "src")]:
             for dp, _, fs in os.walk(top):
                 for fn in fs:
                     if not fn.endswith(".java"):
@@ -166,9 +154,6 @@ def names(gsi, bad):
                             for rx, fl in NAME_BANNED:
                                 if re.search(rx, lit, fl):
                                     bad.append("%s/%s: old name /%s/ on screen in \"%s\"" % (app, fn, rx, lit[:80]))
-    man = os.path.join(gsi, "apps/installer/AndroidManifest.xml")
-    if 'android:label="@string/app_name"' not in open(man, encoding="utf-8").read():
-        bad.append("apps/installer: the launcher label is not @string/app_name")
 
 
 def files(d):

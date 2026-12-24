@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.data;
 
-/** Minimal assertion helper so the tests run on the Mac JDK without JUnit (no network, no Gradle). */
+/** Minimal assertion helper so the tests run with a plain JDK and without JUnit (no network, no Gradle). */
 final class T {
     static int failed, passed;
 

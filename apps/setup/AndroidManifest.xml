@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   org.lumen.setup ("Setup"): the Lumen OS first-run wizard (the design notes,
-  C17, C22, C23, C25). Built by apps/build_apk.sh (Lumen OS 1.0.3: versionCode 104 / versionName 1.0.3 in this manifest).
+  C17, C22, C23, C25). Built by ./gradlew app (Lumen OS 1.0.3: versionCode 104 / versionName 1.0.3 in this manifest).
 
   Install: /system/priv-app/LumenSetup/LumenSetup.apk (priv-app ONLY so that the HOME priority 10 is not
   capped: ComponentResolver.adjustPriority caps non-privileged apps to 0). Platform-signed (release
-  platform key of ~/.lumen-keys after sign_tar). Every permission below is 'signature' (plus other
+  platform key of {keys} after sign_tar). Every permission below is 'signature' (plus other
   flags) or 'normal' on the image, so the platform signature grants it; no privapp-permissions
   allowlist entry is needed.
 

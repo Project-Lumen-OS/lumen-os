@@ -12,11 +12,11 @@ OUT=$1 DEV=${2:-h0063}
 G=$(cd "$(dirname "$0")/../../../../../.." && pwd)
 S=$(cd "$(dirname "$0")" && pwd)
 BT=$ANDROID_SDK/build-tools/36.0.0; AJ=$ANDROID_SDK/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 APP=$OUT/tree; B=$OUT/b
 : "${OUT:?}"
 rm -rf "$APP" "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$DEV" --app LumenProjector --out "$APP" --quiet
+sh "$G/tools/apps/app" --root "$G" tree "$DEV" LumenProjector "$APP"
 MODEL=$(echo "$DEV" | tr a-z A-Z)
 # the corner page of the tree: its folder and package are the walk's
 C=$(find "$APP/src" -name CornerActivity.java)
@@ -78,6 +78,6 @@ XP=$(grep -v '^#' "$APP/R_EXTRA_PACKAGES" 2>/dev/null | grep . | tr '\n' ':' | s
 cp "$B/base.apk" "$B/u.apk"
 (cd "$B/dex" && zip -q -0 "$B/u.apk" classes*.dex)
 "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-"$BT/apksigner" sign --key "$G/apps/sdk/platform.pk8" --cert "$G/apps/sdk/platform.x509.pem" --out "$OUT/cornerwalk.apk" "$B/a.apk"
+"$BT/apksigner" sign --key "$G/apps/sdk/testkeys/platform.pk8" --cert "$G/apps/sdk/testkeys/platform.x509.pem" --out "$OUT/cornerwalk.apk" "$B/a.apk"
 echo "$PKG" > "$OUT/cornerwalk.package"
 ls -la "$OUT/cornerwalk.apk"

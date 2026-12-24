@@ -11,7 +11,8 @@ import glob, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 M = "apps/core/lumen-menu/"
 P = M + "src/org/lumen/projector/panel/"
 SR = M + "src/org/lumen/menu/ShiftRange.java"
@@ -91,7 +92,7 @@ def scratch():
         j = os.path.join(G, "devices", c, "menu.json")
         if os.path.isfile(j):
             os.makedirs(os.path.join(root, "devices", c))
-            menu_layers.copy_profile(j, os.path.join(root, "devices", c))
+            lumen_apps.copy_menu(j, os.path.join(root, "devices", c))
     os.makedirs(os.path.join(root, os.path.dirname(FG)))
     shutil.copy(os.path.join(G, FG), os.path.join(root, FG))
     for f in ["CornerActivity.java", "LensActivity.java"]:

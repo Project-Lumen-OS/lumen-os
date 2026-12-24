@@ -24,7 +24,7 @@ import java.util.List;
  * table (none exists: Store apps never reach an image older than the round, catalog min_lumen) moves nothing.
  */
 public final class LegacyPrefs {
-    /** The table on the image (platform/image/lumen_legacy_names.tsv, tools/build/build.py MIGRATE). */
+    /** The table on the image (platform/image/lumen_legacy_names.tsv). */
     public static final String TABLE = "/system/etc/lumen/legacy_names.tsv";
 
     private LegacyPrefs() { }

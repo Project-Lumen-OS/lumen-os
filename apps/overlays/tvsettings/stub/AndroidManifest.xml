@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Link-time stub of com.android.tv.settings (see build_apk.sh, stub/). Never installed. -->
+<!-- Link-time stub of com.android.tv.settings (see ./gradlew app, stub/). Never installed. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.tv.settings" />

@@ -5,7 +5,7 @@ import java.util.Set;
 
 /**
  * The stock cycle of the Source key (XRMService XrmShortcutEvent.jumpToHdmi, the same body on Z9X, HB, X50, RS30 and
- * Titan, gsi-stock analysis): not on an HDMI input, the first connected port, or the first port when
+ * Titan, stock analysis): not on an HDMI input, the first connected port, or the first port when
  * none is connected; on an HDMI input, the next port by number, connected or not, then the home screen (Play 6: the
  * first port again); a model with one port stays where it is. Positions are port numbers, {@link #HOME} or
  * {@link #NONE}. Pure.

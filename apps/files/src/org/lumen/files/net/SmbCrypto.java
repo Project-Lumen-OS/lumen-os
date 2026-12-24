@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec;
  * hash), no AES-CMAC (SMB 3.0 signing) and no AES-CCM (SMB 3.0 encryption), so those are written here: MD4
  * after RFC 1320, AES-CMAC after RFC 4493, AES-CCM after NIST SP 800-38C (on AES/CTR and AES/CBC, so the
  * bulk of a 1 MiB READ goes through the provider's fast AES), and the SP800-108 counter KDF that turns the
- * session key into the SMB 3 signing and cipher keys. Plain Java: the JVM tests run it on the Mac.
+ * session key into the SMB 3 signing and cipher keys. Plain Java, so the tests run it on a computer.
  */
 public final class SmbCrypto {
     private SmbCrypto() {}

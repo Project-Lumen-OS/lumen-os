@@ -993,7 +993,7 @@ public final class GeometryTest {
         static void wiring(File app) throws Exception {
             String lens = source(app, "LensActivity.java");
             ok("lens screen: a short gear on the shift page switches fine steps, a held one stays the reset",
-                    lens.contains("        if (!held) {\n            // ux2-1213: a short gear on the shift page switches fine steps")
+                    lens.contains("        if (!held) {\n            // a short gear on the shift page switches fine steps")
                     && lens.contains("            if (shiftPage) {\n                fine = !fine;")
                     && lens.contains("        firstKey();\n        reset();\n    }"));
             ok("lens screen: fine presses before the held moves, at most one per gap, nothing at the UP",

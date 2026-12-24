@@ -47,6 +47,10 @@ public final class DsuTests {
                 System.out.flush();
                 System.exit(1);
             }
+        } finally {
+            // every case makes its own projector with a whole super partition, 100 MB and more, and no other case reads it
+            File[] left = tmp == null ? null : tmp.listFiles();
+            if (left != null) for (File f : left) deleteTree(f);
         }
     }
 
@@ -86,7 +90,7 @@ public final class DsuTests {
     }
 
     public static void main(String[] args) throws Exception {
-        // under $TMPDIR (java.io.tmpdir ignores it on macOS); the fixtures reach ~19 GB, so they go on any exit
+        // under $TMPDIR (java.io.tmpdir ignores it on macOS). What a case made goes with the case, and the rest on any exit
         String t = System.getenv("TMPDIR");
         File root = t != null && new File(t).isDirectory() ? new File(t)
                 : new File(System.getProperty("java.io.tmpdir"));
@@ -225,7 +229,7 @@ public final class DsuTests {
             Blobs.Allow al = Blobs.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             eq(al.lines.size(), 11, "lines");
             check(al.lines.stream().anyMatch(l -> l.rel.equals("bin/nativeui")), "nativeui line");
-            // stock v1.2.54 (gsi-stock analysis) and the overseas v1.2.99: only the
+            // stock v1.2.54 (stock analysis) and the overseas v1.2.99: only the
             // eye-protection pair has its own copy there
             eq(al.set, "x50-v1264-c", "set");
             for (Blobs.Line l : al.lines) {
@@ -236,7 +240,7 @@ public final class DsuTests {
                     boolean nui = l.rel.equals("bin/nativeui");
                     eq(l.alts.get(0)[0] + ":" + l.alts.get(0)[1].substring(0, 8), nui ? "v1.2.54:bd9b56a0" : "v1.2.54:00a7ceba", "v1.2.54 copy of " + l.rel);
                     eq(l.alts.get(1)[0] + ":" + l.alts.get(1)[1].substring(0, 8), nui ? "v1.2.99:edd1d8c6" : "v1.2.99:78599a56", "v1.2.99 copy of " + l.rel);
-                    // stock v1.3.38 (gsi-stock analysis): the nine sources unchanged, its own eye pair
+                    // stock v1.3.38 (stock analysis): the nine sources unchanged, its own eye pair
                     eq(l.alts.get(2)[0] + ":" + l.alts.get(2)[1].substring(0, 8), nui ? "v1.3.38:3fc2bf2d" : "v1.3.38:e033e75a", "v1.3.38 copy of " + l.rel);
                     // the overseas TITAN v1.3.44 (stock analysis): the nine sources unchanged, its own eye pair
                     eq(l.alts.get(3)[0] + ":" + l.alts.get(3)[1].substring(0, 8), nui ? "v1.3.44:51a474e3" : "v1.3.44:cf900c10", "v1.3.44 copy of " + l.rel);
@@ -1109,7 +1113,7 @@ public final class DsuTests {
             for (Revisions.Row r : Revisions.TABLE) {
                 dry.add(r.model.equals("G0148") && r.version.equals("6.17.12")
                         ? Revisions.row(r.profile, r.model, r.label, r.version, RevisionVerdict.DRY, r.product, r.blobsSet,
-                                "test: check and dry run only" + " (design-notes/HB_REVISIONS_ANALYSIS.md 5)")
+                                "test: check and dry run only")
                         : r);
             }
             Revisions.rows = dry;
@@ -1383,7 +1387,7 @@ public final class DsuTests {
             for (Revisions.Row r : Revisions.TABLE) {
                 if (!r.profile.equals("hb")) continue;
                 // the name users see (devices/g0130/device.conf name and model_names): G0118 is the Flagship edition
-                check(r.note != null && r.note.contains("HB_REVISIONS_ANALYSIS.md")
+                check(r.note != null && !r.note.isBlank() && !r.note.contains(".md")   // the reason itself, no file that nobody has
                         && r.label.equals(r.model.equals("G0118") ? "XGIMI Z9X Flagship (G0118)" : "XGIMI Z9X HB" + (r.model.equals("G0130") ? "" : " (" + r.model + ")")),
                         "row text " + r);
                 check(r.verdict == RevisionVerdict.REFUSE || r.product != null, "a row that may run names its stock product: " + r);
@@ -1795,8 +1799,9 @@ public final class DsuTests {
         }
     }
 
+    /** Never through a link: it could lead out of the folder. */
     static void deleteTree(File f) {
-        File[] c = f.listFiles();
+        File[] c = Files.isSymbolicLink(f.toPath()) ? null : f.listFiles();
         if (c != null) for (File x : c) deleteTree(x);
         f.delete();
     }

@@ -34,7 +34,7 @@ import java.util.Map;
  * as the card's other art. Each title is looked up once: results on disk for 30 days, misses for a day,
  * network failures retried after 10 minutes. Lookups run on their own thread ("lumen-home-tmdb"), one at a
  * time, never on the UI or the refresh thread. The API key is not in the sources: the build packs it as
- * the asset "tmdb_key" (build_apk.sh TMDB_KEY_FILE); without it this does nothing. The key never goes
+ * the asset "tmdb_key" (./gradlew apps -PtmdbKeyFile=<file>); without it this does nothing. The key never goes
  * to the log. TMDB hosts the network's DNS hides are reached through {@link TmdbNet}.
  */
 public final class TmdbArt {

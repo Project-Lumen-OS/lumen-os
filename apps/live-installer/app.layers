@@ -1,6 +1,5 @@
-# Recipe of LumenDsuInstall, read by tools/devices/assemble_app.py: the shared lumen-snapshot module (the stock update
-# state, one reading with Lumen Installer) plus this app. Its build.sh, tools/devices/build_apps.sh and
-# tools/arch/baseline.sh assemble this recipe and build from the assembled tree.
+# Recipe of LumenDsuInstall: the shared lumen-snapshot module (the stock update
+# state, one reading with Lumen Installer) plus this app.
 app       LumenDsuInstall
 module    lumen-snapshot
 # the XGIMI firmware set and its copy from the running slot (vendors/xgimi/modules/lumen-fwcopy, shared with the updater)

@@ -25,7 +25,7 @@ import static org.lumen.dsuinstall.DsuTests.t;
 import static org.lumen.dsuinstall.DsuTests.viaTable;
 
 /**
- * The X50 family open for the install from the trial (2026-11-13, gsi-stock analysis): the X50
+ * The X50 family open for the install from the trial (2026-11-13, stock analysis): the X50
  * Ultra G0111 and the X50 Ultra Max G0100 on the fake X50 of {@link Scenario} (model "x50": the G0111 dump, stock
  * 1.2.64, slot a, AIDL boot HAL, VNDK v34 .apex, the eye-protection drawer, optee / owl / satf / xgimiconfig /
  * vbmeta_system with the same image and another tail in slot b). The table rows, the profile data, check, dry run,
@@ -183,7 +183,7 @@ final class X50Tests {
                 eq(Revisions.lookup(pm[0], pm[1], "1.2.64").verdict, RevisionVerdict.DRY, pm[1] + " 1.2.64");
                 for (Revisions.Row r : Revisions.TABLE) {
                     if (!r.profile.equals(pm[0])) continue;
-                    check(r.model.equals(pm[1]) && r.note.contains("X50_INSTALL_OPEN.md") && r.label.startsWith("XGIMI X50 Ultra"), "row text " + r);
+                    check(r.model.equals(pm[1]) && !r.note.isBlank() && !r.note.contains(".md") && r.label.startsWith("XGIMI X50 Ultra"), "row text " + r);
                     if (r.verdict != RevisionVerdict.REFUSE) {
                         eq(r.product, pm[2], "stock product (xgimiconfig system.ini ProductName) " + r);
                         eq(r.blobsSet, Revisions.X50_BLOBS_SET, "blobs set " + r);
@@ -585,9 +585,7 @@ final class X50Tests {
                     check(!r.model.equals(mc) || r.profile.equals(id), mc + " only in its own rows: " + r);
                     if (!r.profile.equals(id)) continue;
                     check(r.verdict != RevisionVerdict.LIVE || r.version.equals("1.3.38") || r.version.equals("1.3.44"), "a LIVE TITAN row " + r);
-                    check(r.label.equals(name) && r.note.contains("H0062_TITAN_NOIR.md"), "row text " + r);
-                    check(!r.version.equals("1.3.38") || r.note.contains("H0063_FW_1.3.38.md"), "the 1.3.38 row names its OTA evidence " + r);
-                    check(!r.version.equals("1.3.44") || r.note.contains("H0063_FW_1.3.44.md"), "the 1.3.44 row names its OTA evidence " + r);
+                    check(r.label.equals(name) && !r.note.isBlank() && !r.note.contains(".md"), "row text " + r);
                     if (r.verdict != RevisionVerdict.REFUSE) {
                         eq(r.product, prod, "stock product (xgimiconfig/" + mc + "/system.ini ProductName) " + r);
                         eq(r.blobsSet, Revisions.X50_BLOBS_SET, "blobs set " + r);
@@ -710,7 +708,7 @@ final class X50Tests {
                 refused(s, "eye", "off");
             });
         }
-        t("x50: the TITAN v1.3.38 FULL OTA (design-notes/H0063_FW_1.3.38.md): its eleven blobs sources pass the image's allow-list on v1.3.38, the eye pair only there", () -> {
+        t("x50: the TITAN v1.3.38 FULL OTA: its eleven blobs sources pass the image's allow-list on v1.3.38, the eye pair only there", () -> {
             File gsi = new File(System.getProperty("gsi"));
             byte[] img = Files.readAllBytes(new File(gsi, "devices/g0111/image/x50_blobs_allow.txt").toPath());
             check(Arrays.equals(img, Files.readAllBytes(new File(gsi, "installer/lib/x50/blobs_allow.txt").toPath())), "the installer copy = the image copy");

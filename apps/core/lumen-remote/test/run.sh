@@ -20,7 +20,7 @@ mkdir -p "$OUT/match"
 "$JAVA" -cp "$OUT/match" RemoteMatchTest
 # 2. the shared engine on the fake Bluetooth world, compared with the goldens of the old code
 mkdir -p "$OUT/base" "$OUT/shared"
-# javac argument files, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+# javac argument files, one quoted path per line: the checkout path may hold blanks
 find "$T/stubs" "$T/harness" -name '*.java' | sed 's/.*/"&"/' > "$OUT/base.list"
 "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/base" @"$OUT/base.list"
 find "$M/src" -name '*.java' ! -name RemotePrompt.java ! -name RemoteArt.java ! -path '*/keys/*' | sed 's/.*/"&"/' > "$OUT/shared.list"

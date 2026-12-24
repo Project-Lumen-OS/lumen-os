@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * Geometry of the auto-keystone test pattern ("ak4_30w" layout, Z9X obstacle_ak_image_type=1),
  * in 1920 x 1080 design pixels (the stock UI size; Lumen OS 1.0.1 scales them to the real UI frame at
  * 1080p, 2K or 4K, so the pattern covers the same part of the picture at every resolution). Pure Java (no android.* imports) so the exact same code is rendered
- * by the app (AkPatternRenderer, android.graphics.Canvas) and by the Mac test harness (Java2D) that
+ * by the app (AkPatternRenderer, android.graphics.Canvas) and by the test harness (Java2D) that
  * compares it with the stock image.
  *
  * Where the numbers come from:

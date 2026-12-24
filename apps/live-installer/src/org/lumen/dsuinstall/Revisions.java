@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * its rows, and {@link Profile#LIVE_MODELS} alone no longer opens a real write for it.
  *
  * <p>The Z9X HB (goat_elegant, MT9660) ships under three model codes, G0130, G0118 and G0148, on stock firmware
- * 6.16.24 and 6.17.12 (skill dev-hb.md; gsi-stock analysis is the support matrix this table
+ * 6.16.24 and 6.17.12 (skill dev-hb.md; stock analysis is the support matrix this table
  * follows, section 5). Lumen rule 2026-11-09: the matrix decides; a real write only for a LIVE row, DRY rows get the
  * check and the dry run, REFUSE rows not even the check. 2026-11-10: G0130 on 6.16.24 and on 6.17.12 LIVE (this
  * image carries the 6.17.12 changes of the matrix). 2026-11-11 (public HB beta 1.0.10-beta9): G0148 on 6.17.12
@@ -37,12 +37,12 @@ import java.util.regex.Pattern;
  * the reference for the shared layout and blobs. Both 1.2.64 and 1.2.54 allow trials only.
  *
  * <p>The XGIMI TITAN Noir (H0061), Pro (H0062) and Max (H0063), the overseas TITAN Noir line, have DRY rows (1.2.99
- * and 1.2.54, the two overseas FULL OTAs checked in gsi-stock analysis, one build for both models; 1.3.38,
- * the overseas FULL OTA of 2026-11-16 checked in gsi-stock analysis, one file for all three): the trial and
+ * and 1.2.54, the two overseas FULL OTAs checked in stock analysis, one build for both models; 1.3.38,
+ * the overseas FULL OTA of 2026-11-16 checked in stock analysis, one file for all three): the trial and
  * the check run, no real install. 2026-11-29: all three on 1.3.38 LIVE without a unit dump (that OTA has the
  * partition layout, the boot HAL, the fstab, the first stage writer and all eleven blobs sources of the X50 v1.3.38,
  * LIVE on the G0111 and the G0100, and the config folders H0061, H0062 and H0063 byte-equal to the X50 v1.3.38 ones,
- * gsi-stock analysis); their images carry the shared updater as the X50 ones do. 1.3.44 (the
+ * stock analysis); their images carry the shared updater as the X50 ones do. 1.3.44 (the
  * overseas build of 2026-12-04, one file for all three): LIVE on the same grounds plus a real unit, the official FULL OTA
  * and the rooted stock dump of a TITAN Noir Max that took XGIMI's update (a user report): the same super layout,
  * kernel, dtb, boot HAL, fstab, first stage writer (postinst_mtk 303152c9) and nine of the eleven blobs sources, its
@@ -97,18 +97,12 @@ public final class Revisions {
     }
 
     // the names users see, as devices/goat_elegant/device.conf gives them (name, model_names)
-    private static final String HB = "XGIMI Z9X HB", HB_FLAGSHIP = "XGIMI Z9X Flagship (G0118)",
-            MATRIX = " (design-notes/HB_REVISIONS_ANALYSIS.md 5)";
-    private static final String Z9X = "XGIMI Z9X", Z9X_WHY = " (design-notes/Z9X_DSU_LIVE.md)";
-    /** the blobs allow-list set of the Z9X image (tools/ota/image/blobs_allow.txt), the same on 6.15.58 and 6.15.62 */
+    private static final String HB = "XGIMI Z9X HB", HB_FLAGSHIP = "XGIMI Z9X Flagship (G0118)";
+    private static final String Z9X = "XGIMI Z9X";
+    /** the blobs allow-list set of the Z9X image (release/ota/image/blobs_allow.txt), the same on 6.15.58 and 6.15.62 */
     public static final String Z9X_BLOBS_SET = "z9x-v61558-b";
-    private static final String X50 = "XGIMI X50 Ultra", X50MAX = "XGIMI X50 Ultra Max", X50_WHY = " (design-notes/X50_INSTALL_OPEN.md)";
-    private static final String X50_1338_WHY = " (design-notes/X50_INSTALL_OPEN.md, X50_FW_1.3.38.md)";
-    private static final String FW1266_WHY = " (design-notes/X50_INSTALL_OPEN.md, research/gsi/G0111_FW_1.2.66.md)";
+    private static final String X50 = "XGIMI X50 Ultra", X50MAX = "XGIMI X50 Ultra Max";
     private static final String TITAN = "XGIMI TITAN Noir Pro", TITAN_MAX = "XGIMI TITAN Noir Max", TITAN_NOIR = "XGIMI TITAN Noir";
-    private static final String TITAN_WHY = " (design-notes/H0062_TITAN_NOIR.md)", TITAN_NOIR_WHY = " (design-notes/H0061_TITAN_NOIR.md, H0062_TITAN_NOIR.md)";
-    private static final String TITAN_1338_WHY = " (design-notes/H0062_TITAN_NOIR.md, H0063_FW_1.3.38.md)";
-    private static final String TITAN_1344_WHY = " (design-notes/H0062_TITAN_NOIR.md, research/gsi/H0063_FW_1.3.44.md)";
     /**
      * the blobs allow-list set of the X50 family image (devices/g0111/image/x50_blobs_allow.txt): the 1.2.64 files, with
      * alt= copies of the 1.2.54, the overseas 1.2.99 and the 1.3.38 eye-protection pairs
@@ -133,7 +127,7 @@ public final class Revisions {
     /** the build fingerprint of a Z9X stock boot and dtbo image (AVB footer property), around its build stamp */
     static final String Z9X_FP = "MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/xgimi", Z9X_FP_END = ":user/test-keys";
     /**
-     * The boot chain of Z9X stock 6.15.19, 6.15.58 and 6.15.62 (gsi-stock analysis): MBoot of one source
+     * The boot chain of Z9X stock 6.15.19, 6.15.58 and 6.15.62 (stock analysis): MBoot of one source
      * (U-Boot2019.04-g656d6b1d), one kernel build (5.15.167-android14-11-g6af14f615a75, #1 SMP PREEMPT Wed Aug 20
      * 13:52:29 HKT 2025, the binaries differ only in build id and the build-time module key, no module is signed), the
      * same dtb, the same 280 dtbo overlays (only renumbered, the mapping file of tvconfig and bootdata renumbered with
@@ -145,7 +139,7 @@ public final class Revisions {
     /**
      * A Z9X factory build known only as the other slot's set of a real unit (2026-11-13: a G0082 that took the
      * 6.15.58 OTA into slot b, the beta4 refusal). Its version number is nowhere in the static set, so it is named
-     * by its build date. The same chain as 6.15.19 / 58 / 62 (gsi-stock analysis): tvconfig, tvservice
+     * by its build date. The same chain as 6.15.19 / 58 / 62 (stock analysis): tvconfig, tvservice
      * and bootdata file for file equal to a 6.15.58 unit apart from the renumbered dtbo_mapping.ini (the same 280
      * keys), libdirectfb (built 2025-10-21 06:40) and the PM51 signature; boot with the same kernel size, dtbo with
      * the same 280 overlays and size, MBoot with the 6.15.19 header. Its kernel is compared live as for every row
@@ -165,7 +159,7 @@ public final class Revisions {
     public static final boolean G0148_LIVE = true;
 
     /**
-     * The table, the support matrix of gsi-stock analysis (2026-11-09, section 5) applied to THIS
+     * The table, the support matrix of stock analysis (2026-11-09, section 5) applied to THIS
      * image, which carries the 6.17.12 changes of the matrix (section 4): LumenProjector / HbBoot / LumenInfo accept the
      * vendor gmpf HAL hash 715affd0 only when ro.vendor.build.version.incremental is v6.17.12 (every call they send has
      * the same code and signature there), LumenProjector reads the feature.xml of the unit's own model and hides Boost,
@@ -177,129 +171,126 @@ public final class Revisions {
     static final List<Row> TABLE = Collections.unmodifiableList(Arrays.asList(
             //   profile model    label                 stock      verdict          product              blobs set      note
             row("hb", "G0130", HB, "6.16.24", RevisionVerdict.LIVE, "Product_dapengse", "hb-v61624-a",
-                    "the verified combination" + MATRIX),
+                    "the verified combination"),
             row("hb", "G0130", HB, "6.17.12", RevisionVerdict.LIVE, "Product_dapengse", "hb-v61624-a",
-                    "the 6.17.12 changes are in this image (gmpf hash per firmware, second audio policy source); 2026-11-10" + MATRIX),
+                    "the 6.17.12 changes are in this image (gmpf hash per firmware, second audio policy source); 2026-11-10"),
             row("hb", "G0130", HB, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the G0130 is not supported (only 6.16.24 and 6.17.12; other versions only after a dump)" + MATRIX),
+                    "this stock firmware of the G0130 is not supported (only 6.16.24 and 6.17.12; other versions only after a dump)"),
             row("hb", "G0148", HB + " (G0148)", "6.17.12", G0148_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dapengfhm", "hb-v61624-a",
-                    G0148_LIVE ? "opened for the public beta before a live G0148 test (2026-11-11); the 6.17.12 changes as on the G0130" + MATRIX
-                            : "check and dry run only: a real install only after one live G0148 test (Revisions.G0148_LIVE)" + MATRIX),
+                    G0148_LIVE ? "opened for the public beta before a live G0148 test (2026-11-11); the 6.17.12 changes as on the G0130"
+                            : "check and dry run only: a real install only after one live G0148 test (Revisions.G0148_LIVE)"),
             row("hb", "G0148", HB + " (G0148)", "6.16.24", RevisionVerdict.REFUSE, null, null,
-                    "a G0148 on 6.16.24 is cross-flashed (6.16.24 has no G0148 config): restore stock 6.17.12 first" + MATRIX),
+                    "a G0148 on 6.16.24 is cross-flashed (6.16.24 has no G0148 config): restore stock 6.17.12 first"),
             row("hb", "G0148", HB + " (G0148)", ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the G0148 is not supported (only 6.17.12 is planned)" + MATRIX),
+                    "this stock firmware of the G0148 is not supported (only 6.17.12 is planned)"),
             row("hb", "G0118", HB_FLAGSHIP, "6.17.12", RevisionVerdict.LIVE, "Product_dapenghm", "hb-v61624-a",
                     "2026-12-01: the G0148 6.17.12 boot chain, super layout and vendor byte for byte (six stock reports), "
-                    + "its own amplifier config read by the vendor; the 6.17.12 changes as on the G0148" + MATRIX),
+                    + "its own amplifier config read by the vendor; the 6.17.12 changes as on the G0148"),
             row("hb", "G0118", HB_FLAGSHIP, "6.16.24", RevisionVerdict.REFUSE, "Product_dapengse", null,
-                    "a G0118 on 6.16.24 was never read: update it to its stock 6.17.12 first" + MATRIX),
+                    "a G0118 on 6.16.24 was never read: update it to its stock 6.17.12 first"),
             row("hb", "G0118", HB_FLAGSHIP, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the G0118 is not supported (only 6.17.12)" + MATRIX),
+                    "this stock firmware of the G0118 is not supported (only 6.17.12)"),
             // the Z9X (G0082, horse_popular, MT9952): decision 2026-11-11, live on his unit on stock 6.15.58.
             // 6.15.62: everything this install reads or writes is byte-identical to 6.15.58 (full dump + official
-            // FULL OTAs, gsi-stock analysis: super 4617928704 with 3 x 64 KiB metadata, group_oem_a/_b
+            // FULL OTAs, stock analysis: super 4617928704 with 3 x 64 KiB metadata, group_oem_a/_b
             // 4613734400, _b empty, vbmeta key / chains / flags 0, boot ramdisk + recovery, dtbo overlays, the 9 blobs).
             // 6.15.19: plan and dry run only, no dump of that stock was checked against this path.
             // Product names: getprop of the 6.15.58 and 6.15.19 dumps (z9x-firmware-dump/info, v61519/info), 6.15.62 dump.
-            // Marks and chain (gsi-stock analysis): the official FULL OTAs of 6.15.19, 6.15.58 and 6.15.62
+            // Marks and chain (stock analysis): the official FULL OTAs of 6.15.19, 6.15.58 and 6.15.62
             // and the 6.15.62 unit dump (factory packaging, same marks as its OTA).
             row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.LIVE, "Product_dapeng", Z9X_BLOBS_SET,
-                    "the maintainer's stock (decision 2026-11-11)" + Z9X_WHY, Z9X_CHAIN,
+                    "the maintainer's stock (decision 2026-11-11)", Z9X_CHAIN,
                     "boot", Z9X_FP + "02091218" + Z9X_FP_END, "dtbo", Z9X_FP + "02091218" + Z9X_FP_END, "mboot", "01.01.260209",
                     "tvconfig", "072ed0319327a3e3191a102aa19dcfeb65a10a70977087f0746ec7a742524432",
                     "tvservice", "b7e59dd721a3766617839e1bf6d73733dac2b919e379565684a1124395b67133",
                     "bootdata", "072ed0319327a3e3191a102aa19dcfeb65a10a70977087f0746ec7a742524432"),
             row("z9x", "G0082", Z9X, "6.15.62", RevisionVerdict.LIVE, "Product_dapeng", Z9X_BLOBS_SET,
-                    "the same super layout, vbmeta, boot chain and codec files as 6.15.58 (design-notes/Z9X_V61562_DUMP.md)" + Z9X_WHY, Z9X_CHAIN,
+                    "the same super layout, vbmeta, boot chain and codec files as 6.15.58", Z9X_CHAIN,
                     "boot", Z9X_FP + "03251550" + Z9X_FP_END, "dtbo", Z9X_FP + "03251550" + Z9X_FP_END, "mboot", "01.01.260325",
                     "tvconfig", "b0724cc3fdc84f952c27aef3a07a39d40f077f633b95927e55561b672f9a085f",
                     "tvservice", "da682cc78858bd8f0d83b7a1d7361179d10199230ee77d145c6179eee2ece99d",
                     "bootdata", "b0724cc3fdc84f952c27aef3a07a39d40f077f633b95927e55561b672f9a085f"),
             row("z9x", "G0082", Z9X, "6.15.19", RevisionVerdict.DRY, "Product_dapeng", Z9X_BLOBS_SET,
-                    "check and dry run only: no dump of stock 6.15.19 was checked against the install from a trial" + Z9X_WHY, Z9X_CHAIN,
+                    "check and dry run only: no dump of stock 6.15.19 was checked against the install from a trial", Z9X_CHAIN,
                     "boot", Z9X_FP + "10140135" + Z9X_FP_END, "dtbo", Z9X_FP + "10140135" + Z9X_FP_END, "mboot", "01.01.251014",
                     "tvconfig", "8b621545f3188915c48cc8991083a661b46405f09dec4df21f4c672f967eec3a",
                     "tvservice", "d90544c05b3df24d22e1c817840ae6c811ec30b93810eb062ecda31a67666130",
                     "bootdata", "8b621545f3188915c48cc8991083a661b46405f09dec4df21f4c672f967eec3a"),
             row("z9x", "G0082", Z9X, Z9X_FACTORY_251021, RevisionVerdict.REFUSE, null, null,
-                    "a factory build known only as the other slot's set of a unit, never a running stock here" + Z9X_WHY, Z9X_CHAIN,
+                    "a factory build known only as the other slot's set of a unit, never a running stock here", Z9X_CHAIN,
                     "tvconfig", "2cc0ea761a62576a6bbe1b8f872745860ccb253a850424e91d8a78317a8a2f1a",
                     "tvservice", "1301217880f869b4f2cda0e14456bbe2ef7633473bcc938e1f9cb9305dc5f986",
                     "bootdata", "2cc0ea761a62576a6bbe1b8f872745860ccb253a850424e91d8a78317a8a2f1a"),
             row("z9x", "G0082", Z9X, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the Z9X is not supported (only 6.15.58 and 6.15.62; 6.15.19 dry run)" + Z9X_WHY),
+                    "this stock firmware of the Z9X is not supported (only 6.15.58 and 6.15.62; 6.15.19 dry run)"),
             // the X50 family (horse_popular, mt9681, the Z9X partition layout): 2026-11-13. 1.2.64: the full dump of
-            // a G0111 on 1.2.64 (~/devices/g0111_mt9681/full_20261108_1335, DESIGN.md 4.1), the restore file XR04E V1.2.64
+            // a G0111 on 1.2.64 (DESIGN.md 4.1), the restore file XR04E V1.2.64
             // (= XR03E, header V_1.2.64 = the unit's upgrade_pkg_version). 1.2.54: the official FULL OTA only (the same
-            // kernel, boot ramdisk, first stage and vendor init, gsi-stock analysis), no unit ever read.
+            // kernel, boot ramdisk, first stage and vendor init, stock analysis), no unit ever read.
             // Product names: xgimiconfig/<model>/system.ini ProductName (vendor libporting sets the property from it).
             row("x50", "G0111", X50, "1.2.64", RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,
-                    TRIAL + X50_WHY),
+                    TRIAL),
             row("x50", "G0111", X50, "1.2.54", RevisionVerdict.DRY, "Product_dianapro", X50_BLOBS_SET,
-                    TRIAL + X50_WHY),
+                    TRIAL),
             row("x50", "G0111", X50, "1.3.38", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,
-                    "a G0111 on 1.3.38 read live in two trials (2026-11-21) and the official FULL OTA checked file by file" + X50_1338_WHY),
+                    "a G0111 on 1.3.38 read live in two trials (2026-11-21) and the official FULL OTA checked file by file"),
             row("x50", "G0111", X50, "1.2.66", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,
-                    "the official FULL OTA checked file by file against the 1.2.64 dump and a G0111 on it: the 1.2.64 layout, boot chain and blobs sources" + FW1266_WHY),
+                    "the official FULL OTA checked file by file against the 1.2.64 dump and a G0111 on it: the 1.2.64 layout, boot chain and blobs sources"),
             row("x50", "G0111", X50, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the X50 Ultra is not supported (only 1.2.66 and 1.3.38; 1.2.54 and 1.2.64 dry run)" + X50_WHY),
+                    "this stock firmware of the X50 Ultra is not supported (only 1.2.66 and 1.3.38; 1.2.54 and 1.2.64 dry run)"),
             row("x50max", "G0100", X50MAX, "1.2.64", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
-                    TRIAL + X50_WHY),
+                    TRIAL),
             row("x50max", "G0100", X50MAX, "1.2.54", RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
-                    TRIAL + X50_WHY),
+                    TRIAL),
             row("x50max", "G0100", X50MAX, "1.3.38", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
-                    G0100_LIVE ? "the X50 Ultra firmware build byte for byte, a G0111 on 1.3.38 read live (2026-11-21)" + X50_1338_WHY
-                            : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)" + X50_1338_WHY),
+                    G0100_LIVE ? "the X50 Ultra firmware build byte for byte, a G0111 on 1.3.38 read live (2026-11-21)"
+                            : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)"),
             row("x50max", "G0100", X50MAX, "1.2.66", G0100_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dianamax", X50_BLOBS_SET,
-                    G0100_LIVE ? "the X50 Ultra firmware build byte for byte (XR03E = XR04E), checked file by file against the 1.2.64 dump" + FW1266_WHY
-                            : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)" + FW1266_WHY),
+                    G0100_LIVE ? "the X50 Ultra firmware build byte for byte (XR03E = XR04E), checked file by file against the 1.2.64 dump"
+                            : "check and dry run only: a real install after a dump of a real Ultra Max (Revisions.G0100_LIVE)"),
             row("x50max", "G0100", X50MAX, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the X50 Ultra Max is not supported (only 1.2.66 and 1.3.38; 1.2.54 and 1.2.64 dry run)" + X50_WHY),
+                    "this stock firmware of the X50 Ultra Max is not supported (only 1.2.66 and 1.3.38; 1.2.54 and 1.2.64 dry run)"),
             // the XGIMI TITAN Noir Pro (H0062, Product_dianahypro), the overseas X50 Ultra on the same firmware line: the
-            // official overseas FULL OTAs V1.2.54 and V1.2.99 checked file by file against the G0111 dump (gsi-stock analysis
+            // official overseas FULL OTAs V1.2.54 and V1.2.99 checked file by file against the G0111 dump (stock analysis
             // the design notes: kernel and kernel config, boot ramdisk, fstab, boot HAL, super group, codec files equal;
             // gmpf V1.2.54 = the X50 1.2.54 table, V1.2.99 = the 1.2.64 table plus 20 appended methods). No unit was read:
-            // check and dry run only there; 1.3.38 LIVE (2026-11-29, gsi-stock analysis) and 1.3.44 LIVE (the
+            // check and dry run only there; 1.3.38 LIVE (2026-11-29, stock analysis) and 1.3.44 LIVE (the
             // same evidence plus a real unit, stock analysis), every other
             // version refused.
             row("titanpro", "H0062", TITAN, "1.2.99", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,
-                    "check and dry run only: no TITAN Noir Pro was read yet; the install opens after a real unit and the chosen wording" + TITAN_WHY),
+                    "check and dry run only: no TITAN Noir Pro was read yet; the install opens after one was read and the project has approved it"),
             row("titanpro", "H0062", TITAN, "1.2.54", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,
-                    "check and dry run only: no TITAN Noir Pro was read yet; the install opens after a real unit and the chosen wording" + TITAN_WHY),
+                    "check and dry run only: no TITAN Noir Pro was read yet; the install opens after one was read and the project has approved it"),
             row("titanpro", "H0062", TITAN, "1.3.38", RevisionVerdict.LIVE, "Product_dianahypro", X50_BLOBS_SET,
-                    "opened 2026-11-29 without a unit dump: the official FULL OTA has the X50 v1.3.38 layout, blobs sources and H0062 folder" + TITAN_1338_WHY),
+                    "opened 2026-11-29 without a unit dump: the official FULL OTA has the X50 v1.3.38 layout, blobs sources and H0062 folder"),
             row("titanpro", "H0062", TITAN, "1.3.44", RevisionVerdict.LIVE, "Product_dianahypro", X50_BLOBS_SET,
-                    "the official FULL OTA of 2026-12-04 and a rooted stock dump of a TITAN Noir Max on it: the 1.3.38 layout, boot chain rules and H0062 folder, its own eye pair" +
-                            TITAN_1344_WHY),
+                    "the official FULL OTA of 2026-12-04 and a rooted stock dump of a TITAN Noir Max on it: the 1.3.38 layout, boot chain rules and H0062 folder, its own eye pair"),
             row("titanpro", "H0062", TITAN, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the TITAN Noir Pro is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)" + TITAN_WHY),
+                    "this stock firmware of the TITAN Noir Pro is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)"),
             // the XGIMI TITAN Noir Max (H0063, Product_dianahymax), the overseas X50 Ultra Max: the same two overseas OTAs
             // (XR03EOS is its own update name, the build carries both models), the same checks; 1.3.38 LIVE as the Pro
             row("titanmax", "H0063", TITAN_MAX, "1.2.99", RevisionVerdict.DRY, "Product_dianahymax", X50_BLOBS_SET,
-                    "check and dry run only: no TITAN Noir Max was read yet; the install opens after a real unit and the chosen wording" + TITAN_WHY),
+                    "check and dry run only: no TITAN Noir Max was read yet; the install opens after one was read and the project has approved it"),
             row("titanmax", "H0063", TITAN_MAX, "1.2.54", RevisionVerdict.DRY, "Product_dianahymax", X50_BLOBS_SET,
-                    "check and dry run only: no TITAN Noir Max was read yet; the install opens after a real unit and the chosen wording" + TITAN_WHY),
+                    "check and dry run only: no TITAN Noir Max was read yet; the install opens after one was read and the project has approved it"),
             row("titanmax", "H0063", TITAN_MAX, "1.3.38", RevisionVerdict.LIVE, "Product_dianahymax", X50_BLOBS_SET,
-                    "opened 2026-11-29 without a unit dump: the official FULL OTA has the X50 v1.3.38 layout, blobs sources and H0063 folder" + TITAN_1338_WHY),
+                    "opened 2026-11-29 without a unit dump: the official FULL OTA has the X50 v1.3.38 layout, blobs sources and H0063 folder"),
             row("titanmax", "H0063", TITAN_MAX, "1.3.44", RevisionVerdict.LIVE, "Product_dianahymax", X50_BLOBS_SET,
-                    "the official FULL OTA of 2026-12-04 and a rooted stock dump of a TITAN Noir Max on it: the 1.3.38 layout, boot chain rules and H0063 folder, its own eye pair" +
-                            TITAN_1344_WHY),
+                    "the official FULL OTA of 2026-12-04 and a rooted stock dump of a TITAN Noir Max on it: the 1.3.38 layout, boot chain rules and H0063 folder, its own eye pair"),
             row("titanmax", "H0063", TITAN_MAX, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the TITAN Noir Max is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)" + TITAN_WHY),
+                    "this stock firmware of the TITAN Noir Max is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)"),
             // the XGIMI TITAN Noir (H0061, Product_dianahy): the same two overseas OTAs carry its config folder (its update
             // name XR06EOS is the same file on the XGIMI server), feature.xml and settings tree of the Pro; 1.3.38 LIVE as the Pro
             row("titannoir", "H0061", TITAN_NOIR, "1.2.99", RevisionVerdict.DRY, "Product_dianahy", X50_BLOBS_SET,
-                    "check and dry run only: no TITAN Noir was read yet; the install opens after a real unit and the chosen wording" + TITAN_NOIR_WHY),
+                    "check and dry run only: no TITAN Noir was read yet; the install opens after one was read and the project has approved it"),
             row("titannoir", "H0061", TITAN_NOIR, "1.2.54", RevisionVerdict.DRY, "Product_dianahy", X50_BLOBS_SET,
-                    "check and dry run only: no TITAN Noir was read yet; the install opens after a real unit and the chosen wording" + TITAN_NOIR_WHY),
+                    "check and dry run only: no TITAN Noir was read yet; the install opens after one was read and the project has approved it"),
             row("titannoir", "H0061", TITAN_NOIR, "1.3.38", RevisionVerdict.LIVE, "Product_dianahy", X50_BLOBS_SET,
-                    "opened 2026-11-29 without a unit dump: the official FULL OTA has the X50 v1.3.38 layout, blobs sources and H0061 folder" + TITAN_1338_WHY),
+                    "opened 2026-11-29 without a unit dump: the official FULL OTA has the X50 v1.3.38 layout, blobs sources and H0061 folder"),
             row("titannoir", "H0061", TITAN_NOIR, "1.3.44", RevisionVerdict.LIVE, "Product_dianahy", X50_BLOBS_SET,
-                    "the official FULL OTA of 2026-12-04 and a rooted stock dump of a TITAN Noir Max on it: the 1.3.38 layout, boot chain rules and H0061 folder, its own eye pair" +
-                            TITAN_1344_WHY),
+                    "the official FULL OTA of 2026-12-04 and a rooted stock dump of a TITAN Noir Max on it: the 1.3.38 layout, boot chain rules and H0061 folder, its own eye pair"),
             row("titannoir", "H0061", TITAN_NOIR, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the TITAN Noir is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)" + TITAN_NOIR_WHY),
+                    "this stock firmware of the TITAN Noir is not supported (only 1.3.38 and 1.3.44; 1.2.99 and 1.2.54 check and dry run)"),
             // RS30 uses explicit stock revisions. A new vendor build must be checked before enabling writes.
             row("g0063", "G0063", "XGIMI RS 20 Plus", "1.6.52", RevisionVerdict.LIVE, "Product_athena", null, OWN_LIVE + HIDL_WHY),
             row("g0063", "G0063", "XGIMI RS 20 Plus", ANY, RevisionVerdict.REFUSE, null, null, OWN_REFUSE + "1.6.52)" + HIDL_WHY),

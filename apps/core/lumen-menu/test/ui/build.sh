@@ -3,7 +3,7 @@
 # Builds the TEST APK of the shared menu key walks (never shipped): the assembled app of a model (its merged menu
 # profile, strings and modules) with test/ui/MenuWalkActivity, the menu's PanelActivity and the Remote buttons screen
 # as its activities, signed with the public test platform key of apps/sdk. Needs the Android SDK (build-tools 36,
-# platform 34) and a JDK 17+ (. ~/lumen-tools/env.sh on llm).
+# platform 34) and a JDK 17+.
 #   bash apps/core/lumen-menu/test/ui/build.sh OUT DEVICE APP   -> OUT/walk.apk, OUT/package
 # WALK=QuickWalkActivity builds the quick menu walk (test/ui/quick_walk.py) instead; WITHOUT="id ..." removes those
 # features from the model's profile in the test APK (a model without them, e.g. picture.memc). EXTRA_SRC="path ..." also
@@ -16,10 +16,10 @@ OUT=$1 DEV=$2 APPNAME=$3 WALK=${WALK:-MenuWalkActivity}
 G=$(cd "$(dirname "$0")/../../../../.." && pwd)
 S=$(cd "$(dirname "$0")" && pwd)
 BT=$ANDROID_SDK/build-tools/36.0.0; AJ=$ANDROID_SDK/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 APP=$OUT/tree; B=$OUT/b
 rm -rf "$APP" "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex" "$B/src/org/lumen/menu/walk"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$DEV" --app "$APPNAME" --out "$APP" --quiet
+sh "$G/tools/apps/app" --root "$G" tree "$DEV" "$APPNAME" "$APP"
 [ -n "${TREE_PATCH:-}" ] && sh "$TREE_PATCH" "$APP"
 if [ -n "${WITHOUT:-}" ]; then
   python3 - "$APP/assets/lumen_menu/menu.json" $WITHOUT <<'EOP'
@@ -108,5 +108,5 @@ XP=$(grep -v '^#' "$APP/R_EXTRA_PACKAGES" 2>/dev/null | grep . | tr '\n' ':' | s
 cp "$B/base.apk" "$B/u.apk"
 (cd "$B/dex" && zip -q -0 "$B/u.apk" classes*.dex)
 "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-"$BT/apksigner" sign --key "$G/apps/sdk/platform.pk8" --cert "$G/apps/sdk/platform.x509.pem" --out "$OUT/walk.apk" "$B/a.apk"
+"$BT/apksigner" sign --key "$G/apps/sdk/testkeys/platform.pk8" --cert "$G/apps/sdk/testkeys/platform.x509.pem" --out "$OUT/walk.apk" "$B/a.apk"
 ls -la "$OUT/walk.apk"

@@ -9,8 +9,8 @@ package org.lumen.setup;
  * that language, and the language step only comes after it. So a run that has shown no step on this data
  * yet applies the image's language before the first screen is drawn. Once a step was shown the locale is
  * left alone: the language step and Settings are the user's. No language of its own here: without
- * ro.product.locale nothing is applied (first_start.py check refuses such an image).
- * Plain Java, no Android types: tools/devices/test/first_start_test.sh runs it on the host.
+ * ro.product.locale nothing is applied (the build refuses such an image).
+ * Plain Java, no Android types.
  */
 public final class FirstLocale {
     private FirstLocale() {}

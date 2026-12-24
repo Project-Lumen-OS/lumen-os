@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Lumen game menu, design A (bottom dock), decision 2026-11-11: the menu logic as plain Java (no Android, no
  * HAL), host tested by sh test/gamemenu/run.sh. Spec: the approved prototype qp_design/game_menu.py (A) and the stock
- * Z9X game menu (vendor xhplayer, list Product_dapeng, gsi-stock analysis).
+ * Z9X game menu (vendor xhplayer, list Product_dapeng, stock analysis).
  *
  * Items and vendor calls (Z9X HIDL, values from the stock code):
  *   lat  response speed   IGmpf 647/648 (speed bit of the option: 0/1 standard, 3/2 turbo)       proven (Lumen 1.0.4)

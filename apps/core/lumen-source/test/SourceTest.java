@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Host test of the pure Source key rules (gsi-stock analysis). */
+/** Host test of the pure Source key rules (stock analysis). */
 public final class SourceTest {
     private static int pass, fail;
     private static final int H = SourceCycle.HOME, N = SourceCycle.NONE;

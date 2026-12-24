@@ -5,7 +5,7 @@ import android.view.View;
 import android.view.WindowManager;
 
 /**
- * Where the shared menu's windows live (apps/core/lumen-menu the design notes). The menu (MenuController,
+ * Where the shared menu's windows live (apps/core/lumen-menu). The menu (MenuController,
  * GameMenu, GmOverlays) shows, closes and finds its {@link Panel}s only through this interface, so the same views run
  * in either host:
  * <ul>

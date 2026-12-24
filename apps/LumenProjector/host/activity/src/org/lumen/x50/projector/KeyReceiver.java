@@ -21,7 +21,7 @@ import org.lumen.ui.TvFocus;
 
 /**
  * The projector keys of the X50 remotes (framework global keys, LumenPowerOverlay res/xml/global_keys.xml, send
- * ACTION_GLOBAL_BUTTON here; the key layouts of devices/g0111/image/x50_power_keys.py name the stock scancodes):
+ * ACTION_GLOBAL_BUTTON here; the key layouts of LayerEditKeys.kt of image-plan name the stock scancodes):
  *  - SETTINGS (gear, stock MOVE_HOME): short = what the user picked (General, Short press of the settings button:
  *    the shared quick menu D by default on every model, or All settings on Picture; X50Menu: lumen-menu MenuController in its
  *    activity host; a second press closes it), long (>= 800 ms) = the profile's long gear action (the game menu while
@@ -59,7 +59,7 @@ import org.lumen.ui.TvFocus;
  *  - STB_POWER (rs30-power: the XGIMI BT remotes' own power keys, stock KPPOWER 113 / SECONDARY_POWER 185): X50Power,
  *    the shared lumen-menu PowerPress (the Z9X HB rule): short = sleep, held = the power menu, with the light off
  *    ("Turn off screen") = the light back and nothing else.
- *  - The RS30 remote's picture keys (B870C 000d:3840, devices/g0155/image/rs30_menu_keys.py; keycodes no other layout
+ *  - The RS30 remote's picture keys (B870C 000d:3840, LayerEditMenuKeys.kt of image-plan; keycodes no other layout
  *    of the image sends): TV_ZOOM_MODE (stock PICTURE_MODE 172, Settings image/mode) = the picture mode popup,
  *    TV_TIMER_PROGRAMMING (stock PRO_SETTING 217, image/mode_setting) = the professional settings page above the
  *    picture page (MenuRequest.PRO_PAGE, the place of the remote's Professional settings action), TV_NUMBER_ENTRY

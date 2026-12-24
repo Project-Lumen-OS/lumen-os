@@ -3,18 +3,18 @@
 # Builds the TEST APK of the lens memory walk (never shipped): the assembled LumenProjector tree of a model with its real
 # LensMemoryActivity over test/ui/LensWalkVendor (the stock v1.3.38 vendor texts in memory) in place of Gmpf, the
 # model check answering that model, signed with the public test platform key of apps/sdk. Needs the Android SDK
-# (build-tools 36, platform 34) and a JDK 17+ (. ~/lumen-tools/env.sh on llm).
+# (build-tools 36, platform 34) and a JDK 17+.
 #   bash apps/LumenProjector/host/activity/test/ui/build_lens.sh OUT [DEVICE]   -> OUT/lenswalk.apk
 set -eu
 OUT=$1 DEV=${2:-h0063}
 G=$(cd "$(dirname "$0")/../../../../../.." && pwd)
 S=$(cd "$(dirname "$0")" && pwd)
 BT=$ANDROID_SDK/build-tools/36.0.0; AJ=$ANDROID_SDK/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 APP=$OUT/tree; B=$OUT/b; P=$APP/src/org/lumen/x50/projector
 : "${OUT:?}"
 rm -rf "$APP" "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$DEV" --app LumenProjector --out "$APP" --quiet
+sh "$G/tools/apps/app" --root "$G" tree "$DEV" LumenProjector "$APP"
 MODEL=$(echo "$DEV" | tr a-z A-Z)
 # test APK only: the emulator is this model, the page's vendor is the walk's
 python3 - "$P/App.java" "$P/LensMemoryActivity.java" "$MODEL" <<'EOP'
@@ -57,5 +57,5 @@ XP=$(grep -v '^#' "$APP/R_EXTRA_PACKAGES" 2>/dev/null | grep . | tr '\n' ':' | s
 cp "$B/base.apk" "$B/u.apk"
 (cd "$B/dex" && zip -q -0 "$B/u.apk" classes*.dex)
 "$BT/zipalign" -f -p 4 "$B/u.apk" "$B/a.apk"
-"$BT/apksigner" sign --key "$G/apps/sdk/platform.pk8" --cert "$G/apps/sdk/platform.x509.pem" --out "$OUT/lenswalk.apk" "$B/a.apk"
+"$BT/apksigner" sign --key "$G/apps/sdk/testkeys/platform.pk8" --cert "$G/apps/sdk/testkeys/platform.x509.pem" --out "$OUT/lenswalk.apk" "$B/a.apk"
 ls -la "$OUT/lenswalk.apk"

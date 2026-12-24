@@ -7,7 +7,7 @@ The [revision table](src/org/lumen/dsuinstall/Revisions.java) controls permanent
 stock firmware. The installer catalog reads the same rows. `LIVE` allows installation after the checks pass,
 `DRY` allows trial and checks only, and `REFUSE` rejects the version. A new stock release needs an explicit row.
 
-- Build: `sh apps/live-installer/build.sh` -> `build/LumenDsuInstall.apk` (app + root engine).
+- Build: `./gradlew app -Papp=LumenDsuInstall` (app + root engine).
 - Tests: `sh apps/live-installer/test/run.sh` (with `LF_REAL_SUPER_HEADS="hb:... x50:..."` for the real stock heads).
 - The lock of the final install (no leaving or closing it with the remote until it ends, DESIGN.md 2b): quick suite
   `sh apps/live-installer/test/lock_tests.sh` (+ `wrapper_tests.sh`), mutants `python3 apps/live-installer/test/lock_mutate.py`.

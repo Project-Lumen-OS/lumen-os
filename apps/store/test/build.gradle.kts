@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// Lumen Store host tests (docs/repo/TESTING.md): ./gradlew :apps:store:check is the app build; the host tests are the
+// Lumen Store host tests (docs/TESTING.md): ./gradlew :apps:store:check is the app build; the host tests are the
 // project of this folder: ./gradlew :store:test
 //   test     JUnit 5 + Truth (test/java): Catalog (formats 1 to 4, strict), CatalogSig, Access (visibility, offers, the
 //            APK check), Entitlement (format 4 access: the signed per-unit token, entitled entries hidden and not
@@ -9,11 +9,14 @@
 //            Steps, Actions: tabs, cards, the remote's arrows, install steps), the module's look (ArtRowsTest: a build's art
 //            and rows, RowPreview: the row preview's control and pin places, ArtFit: how tall the art is drawn, the
 //            tree's module art against the Store's check)
+//   robolectricTest  EngineInstallTest (test/robolectric): an install from the signed catalog to Android's answer through
+//            Engine, Installer and InstallReceiver, on Android 14 without a device
 //   pitest   ./gradlew :store:pitest (mutation score of the plain classes)
-// The Android side (StoreActivity, the views, Engine, Installer) compiles in the app build of every model (apps/store/app.layers).
+// The screens (StoreActivity, the views) compile in the app build of every model (apps/store/app.layers).
 plugins {
     id("lumen.host-test")
     id("lumen.pitest")
+    id("lumen.robolectric")
 }
 
 val src = lumen.moduleDir.resolve("src")
@@ -31,12 +34,17 @@ sourceSets.main {
     }
 }
 
+lumen.androidClasses(listOf(src, api, control) + listOf("lumen-ui", "lumen-icons", "lumen-privacy").map { lumen.core(it).resolve("src") },
+    "org/lumen/store/Engine.java", "org/lumen/store/InstallReceiver.java")
+val res = (listOf("lumen-ui", "lumen-icons", "lumen-common-strings").map(lumen::core) + lumen.moduleDir).map { it.resolve("res") }.toTypedArray()
+lumen.resourceNames("org.lumen.store", *res)
+lumen.resourceNames("org.lumen.icons", *res)
+
 // the HB image's manifest patch: a data path of its model (devices/g0130) that the model's line holds (extends=)
 val modelLine = Regex("(?m)^extends = '([^']+)'$").find(lumen.gsi.resolve("devices/g0130/model.toml").readText())!!.groupValues[1]
 
 tasks.test {
-    lumen.readsTree(this, "tools/sign/release_certs/lumen-module.x509.pem", "tools/sign/release_certs/FINGERPRINTS.txt",
-        "keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",   // the public export's place of them
+    lumen.readsTree(this, "keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
         // CoreUpdateTest: the image Core table against the Core manifests it names, and what the watchdog shares
         "apps/store/core_permissions.tsv", "apps/LumenProjector/core/AndroidManifest.xml",
         "apps/LumenProjector/host/activity/AndroidManifest.xml", "devices/g0058/app/LumenProjector.manifest.xml",

@@ -533,4 +533,4 @@ slotLetter(_ab)=?
   request=null hal=null
 ## download space
 dir=/cache/lumen_ota
-space small=false huge=blk_space
+space small=not asked, a partition of the projector huge=blk_space

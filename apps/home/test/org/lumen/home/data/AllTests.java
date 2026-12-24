@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.data;
 
-/** Runs the plain-JVM tests: sh tools/run_tests.sh */
+/** Runs the plain-JVM tests: sh apps/home/test/data/run.sh */
 public final class AllTests {
     public static void main(String[] a) throws Exception {
         IntentGuardTest.run();

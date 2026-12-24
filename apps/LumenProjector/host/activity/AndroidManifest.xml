@@ -70,7 +70,7 @@
     <uses-permission android:name="android.permission.INJECT_EVENTS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
-    <!-- x50-hdmi (devices/g0111/stock analysis): sound output (setPreferredDeviceForStrategy, SPDIF off),
+    <!-- x50-hdmi (stock analysis): sound output (setPreferredDeviceForStrategy, SPDIF off),
          the audio HAL parameters (digital_output_format, spk_volume, switch_start / switch_end, bluetooth_volume), the
          media routing read, CEC System Audio / volume control, and org.lumen.tvinput's HDMI ports (HdmiSource). -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />

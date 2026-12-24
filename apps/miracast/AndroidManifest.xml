@@ -7,7 +7,7 @@
   ro.control_privapp_permissions=enforce on some builds). Runtime permissions NEARBY_WIFI_DEVICES and
   POST_NOTIFICATIONS are pre-granted by default-permissions/lumen-miracast.xml.
   Works the same when adb-installed to /data with the image's platform key (live test before an image).
-  versionCode/versionName come from build_apk.sh (VERSION_CODE / VERSION_NAME), as for the other image apps.
+  versionCode/versionName come from the recipe or BUILD_VERSION (VERSION_CODE / VERSION_NAME), as for the other image apps.
   Not persistent (like AirPlay): BootReceiver starts the foreground service, START_STICKY restarts it,
   and a crash in the receiver can only take down screen mirroring.
 -->

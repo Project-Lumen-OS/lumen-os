@@ -324,7 +324,7 @@ public final class CoreUpdateTest {
 
     /**
      * A source of the image table: the tree's file, else for a model's data path devices/CODE/NAME the NAME of the
-     * model's line (its model.toml extends=), as a recipe reads {device}/NAME (tools/devices/assemble_app.py).
+     * model's line (its model.toml extends=), as a recipe reads {device}/NAME (image-plan/README-apps.md).
      */
     static String readSource(String rel) throws Exception {
         if (Files.isRegularFile(root().resolve(rel))) return read(rel);

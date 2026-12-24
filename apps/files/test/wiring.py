@@ -202,8 +202,5 @@ for dc in sorted(layered.glob(os.path.join(ROOT, "devices/*/device.conf"))):
     m = re.search(r"^apps=(.*)$", layered.text(dc), re.M)
     if m:
         ok("LumenFiles" in m.group(1).split(), "%s apps= builds LumenFiles" % os.path.relpath(dc, ROOT))
-for st in sorted(glob.glob(os.path.join(ROOT, "devices/*/image/steps.tsv"))):
-    ok("priv-app/LumenFiles/LumenFiles.apk" in rd(st), "%s places LumenFiles.apk in priv-app" % os.path.relpath(st, ROOT))
-ok("--app LumenFiles" in rd(ROOT, "tools/build/build_play6.sh"), "the Play 6 build assembles Files")
 print("files wiring: %d checks, %d failed" % (n, bad))
 sys.exit(1 if bad else 0)

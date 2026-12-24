@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 public final class StoreAppsTest {
     static final String KEY = CatalogTest.KEY, OTHER = CatalogTest.OTHER, SHA = CatalogTest.SHA;
-    /** Lumen Play's own signing key (devices/_image/prebuilt.tsv signer). */
+    /** Lumen Play's own signing key. */
     static final String PLAY_KEY = "39ab3b9e6436929ef3663681a8e10e78b429cbac53e93bd9e904cb74be4772a0";
     static final List<String> ARM64 = Arrays.asList("arm64-v8a", "armeabi-v7a", "armeabi");
     static final List<String> ARM32 = Arrays.asList("armeabi-v7a", "armeabi");

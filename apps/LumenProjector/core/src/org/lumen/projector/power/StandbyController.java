@@ -47,7 +47,7 @@ import java.util.List;
  * ms, Android sleeps anyway (the vendor suspend powers the lamp down).
  *
  * <b>STR blockers</b> ({@link StrGate}): kill switch persist.lumen.allow_str=0, an update being installed,
- * an updated slot not yet confirmed, and above all a connected USB host (with the Mac's adb on the
+ * an updated slot not yet confirmed, and above all a connected USB host (with adb of a computer on the
  * cable the USB device controller keeps a clock on and PM51 resets the chip 20 s after the suspend,
  * boot_reason 0xF1: the root cause of every self-reboot on 2026-10-06). While a blocker holds, the
  * projector stays in the v6.5 lamp-only standby below (display on, lamp off, no reset); when it clears

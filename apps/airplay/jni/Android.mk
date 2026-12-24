@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Z9xAirPlay native modules. Driven by jni/build_native.sh, which defines:
-#   Z9X_ROOT   space-free symlink to apps (GNU make cannot handle "XGIMI PLAY 6")
-#   Z9X_BUILD  $(Z9X_ROOT)/airplay/build/native (patched copies of UxPlay lib/ and ALAC)
+#   Z9X_ROOT   a directory with links to jni/, third_party/ and the place of the build. Its path has no space, for GNU make
+#   Z9X_BUILD  $(Z9X_ROOT)/build (patched copies of UxPlay lib/ and ALAC)
 # third_party/ trees are only read, never modified.
 
 LOCAL_PATH := $(call my-dir)

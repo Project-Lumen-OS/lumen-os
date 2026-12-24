@@ -1,0 +1,283 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.HdrFormat;
+import org.lumen.menu.MenuRequest;
+import org.lumen.menu.MenuSpec;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.R;
+import org.lumen.projector.ui.CheckRow;
+import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.PageAccess;
+import org.lumen.projector.ui.PanelHost;
+import org.lumen.projector.ui.ToggleRow;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/**
+ * The menu itself (MenuController with its pages, popups and window) over a device that answers when the test says so:
+ * the rows show what the device last said, never an older answer that comes late and never a wish of the user, and a
+ * feature is there only when the profile names it, the adapter has it and the unit can use it.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
+public final class MenuReadsTest {
+    /** The game mode's row on the full game page; the section alone opens its popup. */
+    private static final String GAME_ROW = MenuRequest.ROW + FeatureId.GAME_MODE.id;
+
+    private Application app;
+    private final Device device = new Device();
+    /** What the menu said to the user, and the writes it told the Store modules about (FeatureWatch). */
+    private final List<String> said = new ArrayList<>(), told = new ArrayList<>();
+
+    /** The adapter of a projector: every read and write waits for the test. */
+    private static final class Device implements ProjectorFeatures {
+        final Set<FeatureId> implemented = EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.GAME_MODE);
+        final List<Consumer<MenuState>> reads = new ArrayList<>();
+        final List<String> writes = new ArrayList<>();
+        final List<Consumer<Result>> written = new ArrayList<>();
+        final List<FeatureId> asked = new ArrayList<>();
+        boolean usable = true;
+
+        @Override public Set<FeatureId> implemented() { return implemented; }
+        @Override public boolean ready() { return true; }
+        @Override public void read(Consumer<MenuState> cb) { reads.add(cb); }
+        @Override public void set(FeatureId f, String value, Consumer<Result> cb) { writes.add(f.id + "=" + value); written.add(cb); }
+        @Override public void run(FeatureId action, Consumer<Result> cb) { throw new AssertionError("no action is pressed"); }
+        @Override public boolean open(FeatureId screen, Runnable onClosed) { throw new AssertionError("no screen is opened"); }
+
+        @Override public boolean available(FeatureId f) {
+            asked.add(f);
+            return f != FeatureId.EYE || usable;
+        }
+
+        /** Every read that still waits gets the same answer: the newest one counts. */
+        void answerAll(MenuState st) {
+            List<Consumer<MenuState>> all = new ArrayList<>(reads);
+            reads.clear();
+            for (Consumer<MenuState> r : all) r.accept(st);
+        }
+
+        Consumer<MenuState> lastRead() { return reads.get(reads.size() - 1); }
+    }
+
+    @Before
+    public void setUp() {
+        NamedResources.use(R.class);
+        app = RuntimeEnvironment.getApplication();
+        FeatureWatch.listen((feature, value) -> told.add(feature + "=" + value));
+    }
+
+    @After
+    public void close() {
+        FeatureWatch.listen(null);
+        OverlayPanelHost.get(app).dismissAll();
+        idle(2_000);
+    }
+
+    /** The menu's own windows, its notes written down. */
+    private PanelHost windows() {
+        PanelHost own = OverlayPanelHost.get(app);
+        return (PanelHost) Proxy.newProxyInstance(PanelHost.class.getClassLoader(), new Class<?>[] {PanelHost.class}, (proxy, m, args) -> {
+            if (!m.getName().equals("note")) return m.invoke(own, args);
+            said.add(args[args.length - 1].toString());
+            return null;
+        });
+    }
+
+    private static MenuState state(String picture, String game) {
+        return MenuState.builder().put(FeatureId.PICTURE_MODE, picture).put(FeatureId.GAME_MODE, game).format(HdrFormat.SDR).build();
+    }
+
+    /** The menu of a projector whose profile has these game modes, and the eye protection when {@code eye}. */
+    private MenuController menu(String gameModes, boolean eye) throws Exception {
+        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {"
+                + "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"game.mode\": {\"options\": [" + gameModes + "]}"
+                + (eye ? ", \"eye\": {\"options\": [\"off\", \"on\"]}" : "")
+                + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
+        File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
+            z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));
+            z.write(profile.getBytes(StandardCharsets.UTF_8));
+            z.closeEntry();
+        }
+        assertThat(app.getAssets().addAssetPath(assets.getPath())).isGreaterThan(0);
+        MenuController m = new MenuController(app, device, null, windows());
+        idle(0);
+        return m;
+    }
+
+    private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+
+    /** The page on screen. */
+    private List<View> page() { return ((QpdPanel) OverlayPanelHost.get(app).current()).currentPage().rows(); }
+
+    private <T extends View> List<T> rows(Class<T> type) {
+        List<T> out = new ArrayList<>();
+        for (View v : page()) if (type.isInstance(v)) out.add(type.cast(v));
+        return out;
+    }
+
+    /** Which rows of the open list are marked. */
+    private List<Boolean> marks() {
+        List<Boolean> out = new ArrayList<>();
+        for (CheckRow r : rows(CheckRow.class)) out.add(r.isChecked());
+        return out;
+    }
+
+    private static List<QpdTile> tiles(View v) {
+        List<QpdTile> out = new ArrayList<>();
+        if (v instanceof QpdTile) out.add((QpdTile) v);
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) out.addAll(tiles(((ViewGroup) v).getChildAt(i)));
+        return out;
+    }
+
+    // ------------------------------------------------------------------ reads
+    /** The user changed the input while the old one was still being read: its answer comes last and is dropped. */
+    @Test
+    public void aLateAnswerDoesNotReplaceTheNewerOne() throws Exception {
+        MenuController m = menu("\"off\", \"on\"", false);
+        m.show(MenuSpec.PICTURE);
+        Consumer<MenuState> home = device.lastRead();
+        m.refresh();
+        Consumer<MenuState> hdmi = device.lastRead();
+        assertThat(hdmi).isNotSameInstanceAs(home);
+        hdmi.accept(state("movie", "off"));
+        assertThat(marks()).containsExactly(false, true).inOrder();
+        home.accept(state("standard", "off"));
+        assertThat(marks()).containsExactly(false, true).inOrder();
+    }
+
+    /** Two inputs later: an answer in between shows nothing, and what the newest read does not know is not kept from before. */
+    @Test
+    public void anOldAnswerIsNotShownWhileANewerReadIsOnItsWay() throws Exception {
+        MenuController m = menu("\"off\", \"on\"", false);
+        m.show(MenuSpec.PICTURE);
+        device.answerAll(state("standard", "off"));
+        assertThat(marks()).containsExactly(true, false).inOrder();
+        m.refresh();
+        Consumer<MenuState> between = device.lastRead();
+        m.refresh();
+        Consumer<MenuState> newest = device.lastRead();
+        between.accept(state("movie", "on"));
+        assertThat(marks()).containsExactly(true, false).inOrder();
+        newest.accept(state(null, "off"));
+        assertThat(marks()).containsExactly(false, false).inOrder();
+    }
+
+    // ------------------------------------------------------------------ what the unit has
+    @Test
+    public void eyeProtectionNeedsTheProfileTheAdapterAndTheUnit() throws Exception {
+        device.implemented.add(FeatureId.EYE);
+        assertThat(menu("\"off\", \"on\"", false).offers(FeatureId.EYE)).isFalse();
+        assertThat(device.asked).doesNotContain(FeatureId.EYE);              // not in the profile: the unit is not even asked
+        assertThat(eyeTile(menu("\"off\", \"on\"", true))).isTrue();
+        device.usable = false;
+        assertThat(eyeTile(menu("\"off\", \"on\"", true))).isFalse();
+        device.usable = true;
+        device.implemented.remove(FeatureId.EYE);
+        device.asked.clear();
+        assertThat(eyeTile(menu("\"off\", \"on\"", true))).isFalse();
+        assertThat(device.asked).doesNotContain(FeatureId.EYE);
+    }
+
+    /** The feature is offered and its tile stands on the card, both or neither. */
+    private boolean eyeTile(MenuController m) {
+        m.show((String) null);
+        boolean tile = false;
+        for (QpdTile t : tiles(OverlayPanelHost.get(app).current().rootView())) tile |= FeatureId.EYE.id.equals(t.key);
+        assertThat(m.offers(FeatureId.EYE)).isEqualTo(tile);
+        m.dismiss();
+        idle(2_000);
+        return tile;
+    }
+
+    // ------------------------------------------------------------------ writes
+    /** The row of the full page and the list of the popup are two views of one setting: both follow the device. */
+    @Test
+    public void theFullPageAndThePopupShowWhatTheDeviceTook() throws Exception {
+        MenuController m = menu("\"off\", \"on\", \"fast\"", false);
+        m.show(GAME_ROW);
+        device.answerAll(state("standard", "off"));
+        ChoiceRow row = rows(ChoiceRow.class).get(0);
+        assertThat(row.getSelected()).isEqualTo(0);
+        PageAccess.step(row, 1, 0);
+        PageAccess.step(row, 1, 0);
+        idle(MenuController.CHOICE_COMMIT_MS);
+        assertThat(device.writes).containsExactly("game.mode=fast");
+
+        m.show(MenuSpec.GAME);
+        assertThat(marks()).containsExactly(true, false, false).inOrder();    // not taken yet
+        assertThat(told).isEmpty();
+        device.written.get(0).accept(ProjectorFeatures.Result.done(state("standard", "fast")));
+        assertThat(marks()).containsExactly(false, false, true).inOrder();
+
+        // refused: the device stays where it is, and so does the list
+        PageAccess.activate(rows(CheckRow.class).get(0));
+        assertThat(device.writes).containsExactly("game.mode=fast", "game.mode=off").inOrder();
+        device.written.get(1).accept(ProjectorFeatures.Result.refused("lumen_m_toast_failed", state("standard", "fast")));
+        assertThat(marks()).containsExactly(false, false, true).inOrder();
+        assertThat(said).containsExactly("lumen_m_toast_failed");
+        assertThat(told).containsExactly("game.mode=fast");
+
+        // taken without a word about the new state: the menu asks
+        PageAccess.activate(rows(CheckRow.class).get(0));
+        device.reads.clear();
+        device.written.get(2).accept(ProjectorFeatures.Result.done(null));
+        assertThat(device.reads).hasSize(1);
+        assertThat(marks()).containsExactly(false, false, true).inOrder();
+        device.answerAll(state("standard", "off"));
+        assertThat(marks()).containsExactly(true, false, false).inOrder();
+        assertThat(told).containsExactly("game.mode=fast", "game.mode=off").inOrder();
+        m.show(GAME_ROW);
+        assertThat(rows(ChoiceRow.class).get(0).getSelected()).isEqualTo(0);
+    }
+
+    /** Off and on are one switch, in the popup too: no list of two. */
+    @Test
+    public void aGameModeOfTwoIsASwitch() throws Exception {
+        MenuController m = menu("\"off\", \"on\"", false);
+        m.show(MenuSpec.GAME);
+        device.answerAll(state("standard", "off"));
+        assertThat(rows(CheckRow.class)).isEmpty();
+        assertThat(rows(ToggleRow.class)).hasSize(1);
+        ToggleRow row = rows(ToggleRow.class).get(0);
+        assertThat(row.isChecked()).isFalse();
+        PageAccess.activate(row);
+        assertThat(device.writes).containsExactly("game.mode=on");
+        device.written.get(0).accept(ProjectorFeatures.Result.done(state("standard", "on")));
+        assertThat(row.isChecked()).isTrue();
+        assertThat(row.isPending()).isFalse();
+    }
+}

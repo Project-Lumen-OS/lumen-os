@@ -89,7 +89,7 @@ ok(all(body(f, "static void openManualFocus(Context ctx)") == ["ManualFocusWindo
 ig = open(os.path.join(src, "sys/InstallGuard.java"), encoding="utf-8").read()
 ok(body(ig, "public static boolean active()") == ["try {", 'return writing(k -> SystemProperties.get(k, ""));',
                                                   "} catch (Throwable t) {", "return false;", "}"], "active() reads the live properties")
-# the installer's own rule (private app; absent from a public tree)
+# the installer's own rule (apps/live-installer)
 lock = os.path.join(root, "apps/live-installer/src/org/lumen/dsuinstall/InstallLock.java")
 if os.path.isfile(lock):
     il = open(lock, encoding="utf-8").read()

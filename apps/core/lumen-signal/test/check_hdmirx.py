@@ -57,7 +57,7 @@ for _c, _d in _devices.load(G).items():
         want_models |= set(_d["models"])
 _m = [l for l in code if l.startswith('MODELS="')]
 have_models = set(_m[0].split("=", 1)[1].strip('"').split()) if len(_m) == 1 else None
-# plus the codes an image puts on the list itself at compose (derive addcodes, var.ADD_CODE: tools/devices/layered.py)
+# plus the codes an image puts on the list itself at compose (its plan has the word ADD_CODE: tools/devices/layered.py)
 if have_models is not None:
     have_models |= set(_layered.added_codes(G))
 ok("script: MODELS = the registry models with hdmi_format and an image (%s)" % " ".join(sorted(want_models ^ (have_models or set()))),
@@ -83,6 +83,7 @@ for j in [j for top in ("apps", "vendors", "support/apps") for j in glob.glob(os
 ok("no app code opens /proc/utopia_mdb", not [b for b in bad if b.startswith("names the receiver node")])
 # model data: hdmi_format only where the image ships the bridge
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import image_plan  # noqa: E402
 import layered  # noqa: E402  (a model's data: its own file, else its family's, devices/README.md)
 for c in sorted(os.listdir(os.path.join(G, "devices"))):
     dconf = os.path.join(G, "devices", c, "device.conf")
@@ -90,21 +91,9 @@ for c in sorted(os.listdir(os.path.join(G, "devices"))):
     if not tsv or layered.effective(dconf).get("image") == "none":   # image=none: no image recipe yet
         continue
     has = re.search(r"^hdmi_format\t", read(tsv), re.M) is not None
-    conf = os.path.join(G, "devices", c, "build.conf")
-    cf = layered.text(conf) if layered.exists(conf) else ""
-    # the steps file the build.conf names (the X50 family shares devices/g0111/image/steps.tsv)
-    m = re.search(r"^steps=(\S+)", cf, re.M)
-    steps = os.path.join(G, m.group(1) if m else "devices/%s/image/steps.tsv" % c)
-    st = read(steps) if os.path.exists(steps) else ""
-    # the tar recipe (Z9X: tar_add PATH FILE MODE), the tree recipe (HB: install MODE FILE {sys}/PATH) or the place
-    # recipe (X50 family: place FILE {sys}/PATH MODE)
-    ships = "apps/core/lumen-signal/image/lumen_hdmirx.rc" in cf and "apps/core/lumen-signal/image/lumen_hdmirx.sh" in cf \
-        and ("system/etc/init/lumen_hdmirx.rc\tlumen_hdmirx.rc" in st
-             or "\tinstall\t0644\tlumen_hdmirx.rc\t{sys}/etc/init/lumen_hdmirx.rc" in st
-             or "\tplace\tlumen_hdmirx.rc\t{sys}/etc/init/lumen_hdmirx.rc\t0644\t" in st) \
-        and ("system/etc/lumen/lumen_hdmirx.sh\tlumen_hdmirx.sh\t755" in st
-             or "\tinstall\t0755\tlumen_hdmirx.sh\t{sys}/etc/lumen/lumen_hdmirx.sh" in st
-             or "\tplace\tlumen_hdmirx.sh\t{sys}/etc/lumen/lumen_hdmirx.sh\t0755\t" in st)
+    files = image_plan.plan(c, G).files()
+    ships = files.get("etc/init/lumen_hdmirx.rc") == "apps/core/lumen-signal/image/lumen_hdmirx.rc" \
+        and files.get("etc/lumen/lumen_hdmirx.sh") == "apps/core/lumen-signal/image/lumen_hdmirx.sh"
     ok("%s: hdmi_format %s and the image %s the bridge" % (c, "listed" if has else "not listed",
                                                            "ships" if ships else "does not ship"), has == ships)
     if has:

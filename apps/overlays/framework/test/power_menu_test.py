@@ -23,6 +23,8 @@ import tempfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
 # the line of the one image of devices/g0130 (its recipes, RRO data and build descriptor), found through that model
 LINE_BUILD = os.path.relpath(layered.files(os.path.join(G, "devices", "g0130", "build.conf"))[1], G)
@@ -34,30 +36,18 @@ ENTRIES = ["power", "restart"]
 ARRAY = re.compile(r'<string-array\s+name="config_globalActionsList"[^>]*>(.*?)</string-array>', re.S)
 
 
-def asm(root):
-    """tools/devices/assemble_app.py of the tree ROOT (a scratch copy in the self-test)."""
-    sys.path.insert(0, os.path.join(root, "tools", "devices"))
-    try:
-        for m in ("assemble_app", "devices", "layered", "menu_layers", "patch_file"):
-            sys.modules.pop(m, None)
-        import assemble_app
-        return assemble_app
-    finally:
-        sys.path.pop(0)
-
-
-def models(root, a):
+def models(root):
     """{model: [apps]} of every model folder with a build.conf (its effective apps= line)."""
     d = os.path.join(root, "devices")
-    return {m: a.layered.effective(os.path.join(d, m, "build.conf")).get("apps", "").split()
+    return {m: layered.effective(os.path.join(d, m, "build.conf")).get("apps", "").split()
             for m in sorted(os.listdir(d))
-            if not m.startswith("_") and a.layered.exists(os.path.join(d, m, "build.conf"))
-            and not a.layered.flag_off(os.path.join(d, m, "build.conf"), "apps")}
+            if not m.startswith("_") and layered.exists(os.path.join(d, m, "build.conf"))
+            and not layered.flag_off(os.path.join(d, m, "build.conf"), "apps")}
 
 
 def check(root):
     errs = []
-    a = asm(root)
+    every = lumen_apps.every_recipe(root)
     src = os.path.join(root, LIST)
     m = ARRAY.search(open(src, encoding="utf-8").read()) if os.path.isfile(src) else None
     got = re.findall(r"<item>\s*([^<\s]+)\s*</item>", m.group(1)) if m else None
@@ -67,13 +57,13 @@ def check(root):
         if not os.path.isfile(os.path.join(root, RRO, f)):
             errs.append("%s/%s missing" % (RRO, f))
     rros, data = set(), set()
-    ms = models(root, a)
+    ms = models(root)
     for name, apps in ms.items():
-        mine = [x for x in apps if a.framework_overlay(root, name, x)]
+        mine = [x for x in apps if lumen_apps.is_framework_overlay(root, every, name, x)]
         if len(mine) != 1:
             errs.append("%s ships %d framework RROs (%s), not one" % (name, len(mine), " ".join(mine) or "none"))
             continue
-        d = a.framework_rro_data(root, name, mine[0])
+        d = lumen_apps.framework_data(every, name, mine[0])
         if not d:
             errs.append("%s: %s is not built from %s (its recipe: include apps/overlays/framework.layers)"
                         % (name, mine[0], RRO))
@@ -116,7 +106,7 @@ def self_test():
             # every recipe fragment under apps/ (.layers, .modules, .features: the framework RRO's and the ones other
             # recipes include, e.g. apps/overlays/tvsettings.layers, apps/updater/app.modules): the check parses every
             # recipe of every model
-            frags = ["apps/app_dirs.tsv"]
+            frags = []
             for top, dirs, files in os.walk(os.path.join(G, "apps")):
                 dirs[:] = [x for x in dirs if x not in ("build", "test")]
                 frags += [os.path.relpath(os.path.join(top, x), G) for x in files if x.endswith((".layers", ".modules", ".features"))]

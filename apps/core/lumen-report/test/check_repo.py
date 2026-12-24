@@ -22,9 +22,8 @@ import sys
 
 G = sys.argv[1]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
-sys.path.insert(0, os.path.join(G, "tools", "devices"))
-from assemble_app import app_dir  # noqa: E402  apps/<app>, or its renamed folder (apps/app_dirs.tsv)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 M = os.path.join(G, "apps/core/lumen-report")
 bad = []
 
@@ -35,7 +34,7 @@ def fail(msg):
 
 
 def read(p):
-    return menu_layers.read_text(p)
+    return lumen_apps.read_text(p)
 
 
 STR = re.compile(r'<string name="([a-z0-9_]+)">(.*?)</string>', re.S)
@@ -60,8 +59,7 @@ for f in files:
             fail("strings %s: %s is empty" % (loc, k))
 print("ok   strings: %d files, %d keys each" % (len(files), len(base)))
 
-import assemble_app  # noqa: E402  (the recipes each model builds, its own or its family's: devices/README.md)
-built = [(c, p) for c, a, p in assemble_app.all_recipes(G) if a.endswith("Projector")]
+built = [(c, p) for c, a, p in lumen_apps.all_recipes(G) if a.endswith("Projector")]
 recipes = sorted({p for _, p in built})
 
 
@@ -87,12 +85,11 @@ PERMS = ["INTERNET", "READ_LOGS", "DUMP", "PACKAGE_USAGE_STATS", "ACCESS_WIFI_ST
 apps = set()
 for r in recipes:
     apps.add(re.search(r"^app\s+(\S+)", read(r), re.M).group(1))
-import patch_file  # noqa: E402  (a model's manifest as a patch of the core one: assemble_app.py rule 10)
 
 
 def manifest_of(a):
     """The app's manifest: its folder's, or the core one plus the model's patch (devices/<c>/app/<a>.manifest.diff)."""
-    own = os.path.join(G, app_dir(G, a), "AndroidManifest.xml")
+    own = os.path.join(G, "apps", a, "AndroidManifest.xml")
     if os.path.isfile(own):
         return read(own)
     for r in recipes:                  # a model's whole manifest as a recipe file row (Play 6, since apps/LumenProjector is gone)
@@ -103,7 +100,7 @@ def manifest_of(a):
     # the patch of the first line recipe that has one (the HB line), else of a model recipe
     diff = (sorted(glob.glob(os.path.join(G, "vendors", "*", "*", "*", "app", a + ".manifest.diff")))
             + sorted(glob.glob(os.path.join(G, "devices", "*", "app", a + ".manifest.diff"))))[0]
-    return patch_file.apply(read(os.path.join(G, "apps/LumenProjector/core/AndroidManifest.xml")), read(diff))
+    return lumen_apps.patch(G, os.path.join(G, "apps/LumenProjector/core/AndroidManifest.xml"), diff)
 
 
 report_pkgs = set()
@@ -135,7 +132,7 @@ for p in profiles:
     j = json.loads(read(p))
     if "settings.report" not in j.get("features", {}):
         fail("%s does not name settings.report" % os.path.relpath(p, G))
-    ad = os.path.join(G, menu_layers.adapter_source(G, j["adapter"]))
+    ad = os.path.join(G, lumen_apps.adapter_source(G, j["adapter"]))
     if os.path.isfile(ad) and "SETTINGS_REPORT" in read(ad):
         fail("%s: the adapter handles settings.report (the menu opens module screens itself)" % j["device"])
 MC = read(os.path.join(G, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"))
@@ -261,7 +258,7 @@ for k, path in (("STANDBY_ACTIVITY", "apps/%s/src/org/lumen/projector/power/Stan
         fail("Alive.%s: package %s is not the one of %s" % (k, pkg, os.path.relpath(man, G)))
 print("ok   unexpected-stop watch: standby contract of %d senders, standby screen and HDMI viewer" % len(senders))
 # 8. the image's root log helper (image/lumen_report.sh): reports never ask for log access, every report app may read
-#    the helper's files, every image stages it (tools/build/build.py COMMON_FILES; build.py check: every recipe places it)
+#    the helper's files, every image has it (tools/devices/test/image_plan_test.py)
 HS = read(os.path.join(M, "image/lumen_report.sh"))
 hosts = re.search(r'^HOSTS="([^"]+)"', HS, re.M).group(1).split()
 for pkg in sorted(report_pkgs):
@@ -303,9 +300,5 @@ for w in ["boolean root = rootLogs(since);",
         fail("ReportCollector lost: " + w.strip())
 if RC.index("boolean root = rootLogs(since);") > RC.index("logcat(\"logcat_kernel.txt\""):
     fail("ReportCollector runs its own logcat before it asks the log helper")
-BP = read(os.path.join(G, "tools/build/build.py"))
-for f in ("apps/core/lumen-report/image/lumen_report.rc", "apps/core/lumen-report/image/lumen_report.sh"):
-    if '"%s"' % f not in BP:
-        fail("tools/build/build.py COMMON_FILES lacks %s" % f)
-print("ok   log helper: %d report apps may read it, no log access dialog path, staged for every image" % len(report_pkgs))
+print("ok   log helper: %d report apps may read it, no log access dialog path" % len(report_pkgs))
 sys.exit(1 if bad else 0)

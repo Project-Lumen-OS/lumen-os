@@ -631,18 +631,18 @@ public final class CoreTest {
     static void locator() {
         String arp = "IP address       HW type     Flags       HW address            Mask     Device\n"
                 + "203.0.113.1      0x1         0x2         aa:bb:cc:dd:ee:ff     *        wlan0\n"
-                + "198.51.100.188   0x1         0x2         <mac>     *        p2p-p2p0-0\n"
+                + "198.51.100.188   0x1         0x2         7A:11:22:33:44:55     *        p2p-p2p0-0\n"
                 + "198.51.100.200   0x1         0x0         00:00:00:00:00:00     *        p2p-p2p0-0\n";
         List<SourceLocator.Entry> e = SourceLocator.arpEntries(arp, "p2p");
         eq(1, e.size(), "locator: one complete p2p entry");
         eq("198.51.100.188", e.get(0).ip, "locator: ip");
-        eq("<mac>", e.get(0).mac, "locator: mac lower case");
+        eq("7a:11:22:33:44:55", e.get(0).mac, "locator: mac lower case");
         eq(2, SourceLocator.arpEntries(arp, null).size(), "locator: all complete entries");
         List<String> sw = SourceLocator.sweepOrder("198.51.100.1");
         eq("198.51.100.2", sw.get(0), "locator: sweep starts at .2 when we are .1");
         eq(253, sw.size(), "locator: sweep size");
         check(!sw.contains("198.51.100.1"), "locator: own address skipped");
-        eq("<mac>", SourceLocator.macKey("<mac>"), "locator: local bit cleared");
+        eq("78:11:22:33:44:55", SourceLocator.macKey("7A:11:22:33:44:55"), "locator: local bit cleared");
     }
 
     // ------------------------------------------------------------------ end to end over sockets

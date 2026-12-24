@@ -9,7 +9,7 @@ Every other place keeps its own key, so its code and layouts do not change, as a
 `<string name="section_focus">@string/lumen_focus</string>`. Its recipe names `module lumen-common-strings`, a core
 module that holds an alias names it in `depends=`.
 
-- `python3 tools/i18n/share.py check` (tools/devices/check.sh, tools/arch/suites.sh): fails when one English text is
+- `python3 tools/i18n/share.py check` (a row of tools/suites.tsv): fails when one English text is
   defined in two places, unless `known_dups.tsv` names exactly those places with the reason (translations that
   differ, an app with English and Russian only, an app built without a recipe). The list only shrinks.
 - `python3 tools/i18n/share.py apply`: folds every set of places with the same English and the same translation in

@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Everything the installer needs from the projector. {@link AndroidDevice} is the real one (root, Lumen running
  * from DSU); the host tests use a fake one built over plain files (test/FakeDevice.java), so every step of the
- * engine runs on the Mac exactly as written.
+ * engine runs on a computer exactly as written.
  */
 public interface Device {
     /** getprop */

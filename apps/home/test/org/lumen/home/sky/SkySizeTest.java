@@ -6,7 +6,7 @@ import org.lumen.home.ui.UiScale;
 /**
  * The living sky's bitmaps in the three UI modes (1.0.1): 1080p exactly as before, the soft layers (sky
  * gradient, clouds, fog) never above their 1080p size, the crisp ones (land silhouettes, moon) at the
- * real pixels, and the memory per rendered minute. Run by tools/run_tests.sh.
+ * real pixels, and the memory per rendered minute. Run by test/data/run.sh.
  */
 public final class SkySizeTest {
     private static int failed, passed;

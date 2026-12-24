@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Every feature id the shared menu knows, the one declared id set: a device profile may only
- * name these ids (apps/build_apk.sh checks the app's menu.json against this file with tools/menu_ids.py), the menu
+ * name these ids (./gradlew app checks the app's menu.json against this file with tools/menu_ids.py), the menu
  * shows a row or tile only for an id the profile names, and adapters switch on these constants, so a typo fails the
  * build. The picture sliders are ids of their own ({@link #PQ_BRIGHTNESS} ...): an
  * item of {@link #PICTURE_PQ}, never named by a profile. {@link #toString()} is the id text.

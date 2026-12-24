@@ -12,4 +12,4 @@ KeyReceiver	core host/activity	the X50 host's key routing (its keys, the focus h
 LampOffHal	core vendors/xgimi/hal/play6-hidl	fork (2026-11-12 lamp.off): the Play 6 light calls of the shared Turn off screen (org.lumen.menu.LampOff): sto
 MotorController	core vendors/xgimi/hal/play6-hidl	fork (plan 2.7, step 16): Play6Gmpf.manualFocus (300 with 17 / 1 / 0 / 2), p6-motor via the Hal facade, behind
 PictureMode	vendors/xgimi/hal/gmpf vendors/xgimi/hal/play6-hidl	the Play 6 values of setPictureMode for the shared GmpfBase (stock dayao tree: AI 10, Movie 1, Sport 9, TV 7, 
-SetupEvents	core vendors/xgimi/hal/play6-hidl	Play 6 class of the same name (t19, docs/play6/impl/setup-design.md): install (hal on every IGmpf connect, af 
+SetupEvents	core vendors/xgimi/hal/play6-hidl	Play 6 class of the same name (t19): install (hal on every IGmpf connect, af 

@@ -10,9 +10,9 @@ G=$(cd "$HERE/../../../.." && pwd)
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50proj_mut.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
 KILLED=0; SURVIVED=0; NMUT=0
-# the shared modules as the app's recipe takes them (assemble_app.py --modules): one list for the APK, run.sh and this
+# the shared modules as the app's recipe takes them (tools/apps/app modules): one list for the APK, run.sh and this
 # copy, so a module the app starts to use reaches the copy without an edit here
-MODS=$(python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0111 --app LumenProjector --modules) \
+MODS=$(sh "$G/tools/apps/app" --root "$G" modules g0111 LumenProjector) \
   && [ -n "$MODS" ] || { echo "mutate: no module list from the LumenProjector recipe"; exit 1; }
 copy() {
   rm -rf "$W/g"; mkdir -p "$W/g/apps" "$W/g/devices/g0111/research" "$W/g/devices/g0130/research" "$W/g/tools"
@@ -36,7 +36,7 @@ copy() {
   mkdir -p "$W/g/apps/eyeguard" "$W/g/vendors/xgimi/apps/eyeguard" && cp -R "$G/apps/eyeguard/src" "$G/apps/eyeguard/AndroidManifest.xml" "$W/g/apps/eyeguard/" \
     && cp -R "$G/vendors/xgimi/apps/eyeguard/src" "$G/vendors/xgimi/apps/eyeguard/README.md" "$W/g/vendors/xgimi/apps/eyeguard/"
   # t20: the README rule (staticsT20) and the registry line hal_unbanned
-  cp "$G/devices/g0111/README.md" "$G/devices/g0111/model.toml" "$W/g/devices/g0111/"
+  cp "$G/devices/g0111/model.toml" "$W/g/devices/g0111/"
   cp -R "$G/devices/_menu" "$W/g/devices/" && mkdir -p "$W/g/vendors" && cp -R "$G/vendors/xgimi" "$W/g/vendors/"
   # t15: the short row values are held to the Play 6 projector (the core since design notes step 4, its shared files since step 3e) and
   # LumenProjector translations they reuse
@@ -575,7 +575,7 @@ mut t16_allm_not_on_open "$P/MenuActivity.java" "            allmFor(level);
 mut t16_allm_menu_blind "$P/MenuActivity.java" "HdmiSequences.allmStep(hdmi)" "HdmiSequences.allmSet(hdmi, true)"
 mut t16_allm_not_auto_shown "$P/MenuActivity.java" "        if (e instanceof HdmiSequences.NotAuto) {" "        if (false) {"
 mut t16_allm_text "apps/LumenProjector/host/activity/res/values/strings_hdmi.xml" "<string name=\"allm_device\">@string/lumen_on_game_console</string>" "<string name=\"allm_device\">@string/lumen_auto_short</string>"
-# t17 (gsi-stock analysis B1-B4, B6, B7): the X50 tree's sound list, no power-on AF / AF-when-moved,
+# t17 (stock analysis B1-B4, B6, B7): the X50 tree's sound list, no power-on AF / AF-when-moved,
 # the speaker-mode key sends nothing, the focus key over the overlay only closes it, the picture tile on the mode row
 mut t17_sound_news "$PA/Sequences.java" "SOUND_MODES = {3, 2, 1, 4, 12, 20}" "SOUND_MODES = {3, 2, 1, 4, 12, 20, 5}"
 mut t17_sound_vocal "$PA/Sequences.java" "SOUND_MODES = {3, 2, 1, 4, 12, 20}" "SOUND_MODES = {3, 2, 1, 4, 12, 21, 20}"
@@ -851,9 +851,9 @@ mut t20_argspec_float "$H/ArgSpec.java" "        return Float.floatToIntBits(f);
 mut t20_zoom_text_drift "apps/LumenProjector/host/activity/res/values/strings_zoom.xml" "<string name=\"zs_mode_shift\">@string/lumen_position</string>" "<string name=\"zs_mode_shift\">@string/lumen_top_speed</string>"
 mut t20_zoom_text_gone "apps/core/lumen-common-strings/res/values-de/lumen_strings.xml" "name=\"lumen_zoom_and_shift\"" "name=\"lumen_zoom_and_shift_x\""
 mut t20_readme_never "vendors/xgimi/apps/eyeguard/README.md" "## Eye-protection settings: only the projector menu writes them" "## Rule: never change the user's eye-protection settings"
-# beta2 (gsi-stock analysis): the v1.2.54 hash only through the firmware-bound rule
+# beta2 (stock analysis): the v1.2.54 hash only through the firmware-bound rule
 mut rule_v1254_dropped_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" "X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);" "X50_RULE = new HashRule(X50, X50_V1338_FIRMWARE, X50_V1338);"
-# stock v1.3.38 (gsi-stock analysis): its hash only on v1.3.38, through the same rule
+# stock v1.3.38 (stock analysis): its hash only on v1.3.38, through the same rule
 mut rule_v1338_dropped_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" "X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);" "X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254);"
 mut rule_v1338_other_fw_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" 'X50_V1338_FIRMWARE = "v1.3.38";' 'X50_V1338_FIRMWARE = "v1.2.64";'
 mut rule_v1254_other_fw_proj "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" 'X50_V1254_FIRMWARE = "v1.2.54";' 'X50_V1254_FIRMWARE = "v1.2.64";'

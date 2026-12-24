@@ -48,7 +48,7 @@ public final class ProjectorTargetTest {
         for (String pf : new String[] {"x50_prop.txt", "x50_prop_pub.txt", "x50max_prop_pub.txt"}) {
             File f = new File(g, "devices/g0111/image/" + pf);
             if (f.isFile()) T.ok(java.util.regex.Pattern.compile("(?m)^\\+?ro\\.lumen\\.image_family=x50$").matcher(read(f)).find(),
-                    pf + ": the X50 family image says ro.lumen.image_family=x50 (a props.py set or + add row)");
+                    pf + ": the X50 family image says ro.lumen.image_family=x50");
         }
 
         File home = new File(System.getProperty("home.dir", "."));

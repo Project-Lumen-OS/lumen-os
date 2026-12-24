@@ -35,7 +35,7 @@ enum MenuRow {
     DYNAMIC_BLACK(MenuSection.PICTURE, RowKind.SWITCH, null),
     // no contrast enhancement row: the X50 settings tree has no such node (t14 live: 167 read 0 and the row showed)
     SOUND_MODE(MenuSection.SOUND, RowKind.CHOICE, null),
-    // x50-hdmi (devices/g0111/stock analysis): stock Sound > Output, audio format, eARC
+    // x50-hdmi (stock analysis): stock Sound > Output, audio format, eARC
     SOUND_OUTPUT(MenuSection.SOUND, RowKind.CHOICE, null),
     AUDIO_FORMAT(MenuSection.SOUND, RowKind.CHOICE, null),
     EARC(MenuSection.SOUND, RowKind.SWITCH, null),

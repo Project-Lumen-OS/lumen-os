@@ -187,7 +187,7 @@ MUTANTS = [
      "        for (int i = 0; i < ids.length; i++) if (ids[i] == id) return tokens[i];\n        return \"ai\";"),
     ("the RS30 takes the X50 picture modes", MODELS,
      "X50ThreeD.FIVE, Family.NONE, GmpfModel.rs30Flagship()),", "X50ThreeD.FIVE, Family.NONE),"),
-    # an earlier change (2026-12-04), an earlier change: the eye switch or its modes and the lens memory row are
+    # the eye switch or its modes and the lens memory row are
     # the menu layers' (eye options, zoom.memory), not the model table
     # (no RS30 eye layer mutants: both RS30 lines take the base profile's stock on/off switch since an earlier change, no
     # line layer names the eye row any more; the snapshots hold choice eye [off, on] on every RS30)
@@ -463,7 +463,7 @@ L = "apps/LumenProjector/host/activity/test"
 MENU_SRC = "apps/core/lumen-menu/src/org/lumen/menu"
 SNAP = "apps/core/lumen-menu/test/snapshots"
 JFLAGS = ["-encoding", "UTF-8", "-nowarn", "-proc:none"]
-JH = None            # the JDK (JAVA_HOME, else the Mac's java_home 21 / 17)
+JH = None            # the JDK (JAVA_HOME, else java_home of macOS 21 / 17)
 WARM = None          # the warm javac (test/WarmJavac.java)
 BASE = None          # what the unmutated run built: {"x50": (key, classes), "menu": (key, classes), "snap": {model: key}}
 BASE_DIR = None      # its class folders
@@ -556,11 +556,10 @@ def suite(baseline=False):
     o = tempfile.mkdtemp(prefix="x50mm.")
     try:
         # the menu profiles as readers see them (the layers merged, devices/README.md), the mutated layers included
-        r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/menu_layers.py"), "--view", G,
-                            os.path.join(o, "view")], capture_output=True, text=True)
+        view = os.path.join(o, "view")
+        r = subprocess.run(["sh", os.path.join(G, "tools/apps/app"), "--root", G, "menu-view", view], capture_output=True, text=True)
         if r.returncode != 0:
             return 8
-        view = r.stdout.strip()
         subprocess.run(["sh", "-c", LAYER], env=dict(os.environ, G=view, O=o), check=False)
         v = os.path.join(o, "g/apps/LumenProjector")
         s = os.path.join(v, "src/org/lumen/x50/projector")

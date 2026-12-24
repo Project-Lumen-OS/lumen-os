@@ -386,7 +386,7 @@ public class InstallActivity extends Activity {
     }
 
     /**
-     * The XGIMI files differ between the projector's two copies (the check planned a copy, Engine.design notes): the user
+     * The XGIMI files differ between the projector's two copies (the check planned a copy, Engine.FW_CONSENT): the user
      * allows that copy first, in plain words, then confirms the install. The dialog shows unless the check said nothing
      * is copied (FwConsent.ask). The allowance names this check's plan only and goes with the install request itself
      * (startInstall), so every Install press asks again.

@@ -5,11 +5,11 @@
   system_server (TvInputManager, HdmiControlManager).
 
   Install: /system/app/LumenTvInput/LumenTvInput.apk (dir 0755, apk 0644, system_file). NOT priv-app.
-  Signed by apps/build_apk.sh with the image's platform key, so every permission below is
+  Signed by ./gradlew app with the image's platform key, so every permission below is
   granted through the "signature" part of its protectionLevel (checked in Lineage 21
   frameworks/base/core/res/AndroidManifest.xml). No privapp-permissions XML is needed.
   No android:sharedUserId. No launcher entry at all (v6.2: no CATEGORY_LAUNCHER, no LEANBACK_LAUNCHER).
-  versionCode/versionName come from build_apk.sh (v6.1: VERSION_CODE=61 VERSION_NAME=6.1; v6.2: 62 / 6.2;
+  versionCode/versionName come from the recipe or BUILD_VERSION (v6.1: VERSION_CODE=61 VERSION_NAME=6.1; v6.2: 62 / 6.2;
   v6.5: VERSION_CODE=65 VERSION_NAME=6.5; Lumen OS 1.0: 100 / 1.0; Lumen OS 1.0.0: 101 / 1.0.0;
   Lumen OS 1.0.1: 102 / 1.0.1; Lumen OS 1.0.3: 104 / 1.0.3, 1.0.2 kept the 1.0.1 build);
   do not add them here, aapt2 never overrides manifest values.

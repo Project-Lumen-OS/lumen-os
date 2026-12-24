@@ -1,5 +1,5 @@
-# Recipe of the HDMI input app (org.lumen.tvinput, APK name LumenTvInput) for every model without its own one, read by
-# tools/devices/assemble_app.py (find_recipe falls back to it): the shared modules (app.modules), then the app. The
+# Recipe of the HDMI input app (org.lumen.tvinput, APK name LumenTvInput) for every model without its own one
+# : the shared modules (app.modules), then the app. The
 # HB and X50 builds (the HB line's app/LumenTvInput.layers, vendors/<vendor>/platforms/mt9681/app/LumenTvInput.layers) are this app
 # with their model data on top (apps/tvinput/README.md).
 app       LumenTvInput

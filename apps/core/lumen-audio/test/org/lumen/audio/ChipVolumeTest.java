@@ -263,7 +263,6 @@ public final class ChipVolumeTest {
         C.ok("Z9X base: no AVRCP absolute volume at early-boot (stock vendor build.prop)", eb >= 0
                 && base.substring(eb, next < 0 ? base.length() : next).contains("\n    setprop persist.bluetooth.disableabsvol true\n")
                 && userChoiceOnly(base));
-        C.ok("Z9X product props: no 1.0.6 absolute volume line", !Check.read(new File(g, "devices/g0082/image/product_prop_v1.txt")).contains("disableabsvol"));
         String p6 = Check.read(new File(g, "devices/g0058/image/lumen_bt_roles.rc"));
         C.ok("Play 6: no AVRCP absolute volume at early-boot", p6.contains("on early-boot\n    setprop persist.bluetooth.disableabsvol true\n")
                 && userChoiceOnly(p6));
@@ -274,16 +273,11 @@ public final class ChipVolumeTest {
                 "devices/g0111/image/x50max_prop_pub.txt", "devices/h0061/image/h0061_prop_pub.txt", "devices/h0062/image/h0062_prop_pub.txt", "devices/h0063/image/h0063_prop_pub.txt"}) {
             String t = Check.read(new File(g, pf));
             C.ok(pf + ": no AVRCP absolute volume (stock)", java.util.regex.Pattern.compile("(?m)^\\+?persist\\.bluetooth\\.disableabsvol=true$")
-                    .matcher(t).find() && !t.contains("disableabsvol=false"));   // a props.py set or + add row
+                    .matcher(t).find() && !t.contains("disableabsvol=false"));
         }
-        C.ok("Z9X self-build recipe: no click curve copy", !Check.read(new File(g, "devices/g0082/image/selfbuild.tsv")).contains("stream_volumes.xml"));
-        // the Z9X recipe on the arm64 base (its 1.0.9 tar recipe with the tar_add / tar_rm rows is gone): the shared arm64
-        // layer places the tree's always-on rc, and no click curve file is in its steps
-        String steps = Check.read(new File(g, "devices/g0082/image/steps.tsv"));
-        String layer = Check.read(new File(g, "vendors/xgimi/image/arm64_layer.tsv"));
-        C.ok("Z9X recipe: the tree's lumen_always_on.rc in the image (the arm64 layer)", steps.contains("\tinclude\tarm64_layer.tsv\n")
-                && layer.contains("\tplace\talways_on.rc\t{sys}/etc/init/lumen_always_on.rc\t"));
-        C.ok("Z9X recipe: no click curve copy", !steps.contains("stream_volumes.xml") && !layer.contains("stream_volumes.xml"));
+        String plan = Check.read(new File(g, "image-plan/layer/plans/g0082.tsv"));
+        C.ok("Z9X image: the always-on init file of the tree", plan.contains("\tetc/init/lumen_always_on.rc\tvendors/xgimi/image/always_on.rc\t"));
+        C.ok("Z9X image: no click curve copy", !plan.contains("stream_volumes.xml"));
     }
 
     /** The block that starts at {@code sig} (to its matching brace), "" when absent. */

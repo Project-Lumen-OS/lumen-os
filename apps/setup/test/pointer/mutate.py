@@ -37,7 +37,7 @@ def tree(tmp):
     shutil.copytree(os.path.join(ROOT, 'apps', 'setup', 'test', 'pointer'), os.path.join(root, 'apps', 'setup', 'test', 'pointer'))
     shutil.copy(os.path.join(ROOT, 'apps', 'setup', 'AndroidManifest.xml'), os.path.join(root, 'apps', 'setup'))
     shutil.copytree(os.path.join(ROOT, 'apps', 'core', 'lumen-system', 'src'), os.path.join(root, 'apps', 'core', 'lumen-system', 'src'))
-    # every recipe a model builds (run.sh reads them through tools/devices/assemble_app.all_recipes): the device
+    # every recipe a model builds (run.sh reads them through tools/apps/lumen_apps.py): the device
     # registry with its vendor and family layers, the resolver, and the app folders' own recipes (app.layers)
     shutil.copytree(os.path.join(ROOT, 'devices'), os.path.join(root, 'devices'), ignore=shutil.ignore_patterns('_baseline'))
     shutil.copytree(os.path.join(ROOT, 'vendors'), os.path.join(root, 'vendors'))

@@ -22,8 +22,8 @@ import re
 import sys
 
 G = sys.argv[1]
-sys.path.insert(0, os.path.join(G, "tools", "devices"))
-from assemble_app import app_dir  # noqa: E402  apps/<app>, or its renamed folder (apps/app_dirs.tsv)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 M = os.path.join(G, "apps/core/lumen-about")
 S = os.path.join(M, "src/org/lumen/about")
 bad = []
@@ -72,8 +72,7 @@ for k in ("lumen_about_back_summary_file",):
 conf = read(os.path.join(M, "module.conf"))
 if not re.search(r"^depends=.*\blumen-qr\b", conf, re.M):
     fail("module.conf: lumen-about must depend on lumen-qr")
-import assemble_app  # noqa: E402  (the recipes each model builds, its own or its family's: devices/README.md)
-built = [(c, p) for c, a, p in assemble_app.all_recipes(G) if a.endswith("Projector")]
+built = [(c, p) for c, a, p in lumen_apps.all_recipes(G) if a.endswith("Projector")]
 layers = sorted({p for _, p in built})
 if len({c for c, _ in built}) < 8:
     fail("recipes: %d models build a projector app, want every model (8)" % len({c for c, _ in built}))
@@ -97,17 +96,11 @@ for p in layers:
 
 
 def manifest_of(c, rec):
-    """the manifest the recipe REC builds for model C: the app's own file, the one model data file the recipe takes
-    (the Play 6), or the assembled one (the HB, core + patch)"""
-    for line in open(os.path.join(G, rec) if not os.path.isabs(rec) else rec, encoding="utf-8"):
-        w = line.split("#", 1)[0].split()
-        if len(w) == 3 and w[0] == "file" and w[2] == "AndroidManifest.xml":
-            return os.path.join(G, w[1])
-    files, _st, _w, errs = assemble_app.assemble(G, rec, codename=c)
-    if not errs and "AndroidManifest.xml" in files:
-        return files["AndroidManifest.xml"]
-    app = re.search(r"^app\s+(\S+)\s*$", read(rec if os.path.isabs(rec) else os.path.join(G, rec)), re.M)
-    return os.path.join(G, app_dir(G, app.group(1)) if app else "", "AndroidManifest.xml")
+    """the text of the manifest that the recipe REC builds for model C, with the patch of the model (the HB)"""
+    made = lumen_apps.files(G, c, rec)["AndroidManifest.xml"].split(" with ")
+    if len(made) == 1:
+        return read(os.path.join(G, made[0]))
+    return lumen_apps.patch(G, os.path.join(G, made[0]), os.path.join(G, made[1]))
 
 
 def dropped(rec):
@@ -125,11 +118,7 @@ def dropped(rec):
 units = sorted({rec: c for c, rec in built}.items())
 for rec, c in units:
     a = os.path.relpath(rec, G) if os.path.isabs(rec) else rec
-    p = manifest_of(c, rec)
-    if not os.path.isfile(p):
-        fail("%s: no manifest" % a)
-        continue
-    m = read(p)
+    m = manifest_of(c, rec)
     prov = re.search(r'<provider\s[^>]*android:name="org\.lumen\.about\.AboutProvider"[^>]*>', m, re.S)
     if not prov or 'android:authorities="org.lumen.about"' not in prov.group(0) or \
             'android:exported="true"' not in prov.group(0):
@@ -178,7 +167,7 @@ if "confirm(s(R.string.lumen_about_back), s(R.string.lumen_about_erases), s(R.st
     fail("lumen-menu: Back to the XGIMI system must ask the erase warning first")
 for rec, c in units:
     a = os.path.relpath(rec, G) if os.path.isabs(rec) else rec
-    m = read(manifest_of(c, rec))
+    m = manifest_of(c, rec)
     act = re.search(r'<activity\s[^>]*android:name="org\.lumen\.about\.XgimiSystemActivity"[^>]*>', m, re.S)
     if act and 'android:theme="@android:style/Theme.NoDisplay"' not in act.group(0):
         fail("%s: XgimiSystemActivity must have no window (Theme.NoDisplay)" % a)
@@ -186,26 +175,6 @@ rows = read(os.path.join(S, "AboutRows.java"))
 keys = re.findall(r'KEY_[A-Z_]+ = "([a-z_]+)"', rows)
 if len(keys) != 14 or len(set(keys)) != 14 or not all(k.startswith("lumen_") for k in keys):
     fail("AboutRows: fourteen row keys that start with lumen_ (the TvSettings fix drops others): %s" % keys)
-
-# 4b. Lumen Installer shows the same rows: it takes the plain classes and the text files of this module in exactly the
-# languages the app itself is in (one language per screen: a row text in a language the app lacks would mix), no copy
-inst_layers = read(os.path.join(G, "apps/installer/app.layers"))
-lst = "apps/installer/lumen-about.files"
-if not re.search(r"^base\s+apps/core/lumen-about\s+%s\s*$" % re.escape(lst), inst_layers, re.M):
-    fail("apps/installer/app.layers: no 'base apps/core/lumen-about %s' line" % lst)
-else:
-    listed = set(l.strip() for l in read(os.path.join(G, lst)).splitlines() if l.strip() and not l.startswith("#"))
-    inst_res = os.path.join(G, "apps/installer/res")
-    want_files = set("res/%s/lumen_strings_about.xml" % d for d in os.listdir(inst_res)
-                     if d.startswith("values") and os.path.isfile(os.path.join(inst_res, d, "strings.xml")))
-    for f in sorted(want_files - set(os.path.relpath(f, M) for f in files)):
-        fail("Lumen Installer is in a language this module has no texts for: %s" % f)
-    want_files |= set("src/org/lumen/about/%s.java" % c for c in
-                      ("XgimiFacts", "LightEngine", "FirmwareParts", "AboutRow", "AboutRows", "RowText", "UsageHours"))
-    if listed != want_files:
-        fail("%s: lists %s, want %s" % (lst, sorted(listed ^ want_files), "the plain row classes and the text files of the app's languages"))
-for c in glob.glob(os.path.join(G, "apps/installer/src/org/lumen/about/*.java")):
-    fail("Lumen Installer keeps its own copy of %s" % os.path.basename(c))
 
 # 4b. the About hours: every projector app's Application answers them through the one body UsageHours.read (the X50
 # host from its Gmpf, the core App from its family: the Z9X / RS 20 / HB IGmpf2 client, NONE where the stock HAL has no
@@ -231,9 +200,8 @@ for rel, needles in HOURS:
 
 # 5. certificate and address
 cert = os.path.join(M, "assets/lumen_about/index.x509.pem")
-inst = os.path.join(G, "apps/installer/assets/index/index.x509.pem")
-if not os.path.isfile(cert) or read(cert) != read(inst):
-    fail("assets/lumen_about/index.x509.pem must be Lumen Installer's list certificate")
+if not os.path.isfile(cert):
+    fail("assets/lumen_about/index.x509.pem, the certificate of Lumen Installer's list, is missing")
 if 'CERT_ASSET = "lumen_about/index.x509.pem"' not in read(os.path.join(S, "CatalogSource.java")):
     fail("CatalogSource: the certificate asset name changed")
 # the catalog is read through CatalogHttp (the shared request: redirects by hand), with the app's rule on EVERY hop:
@@ -246,10 +214,9 @@ if "ParallelDownload.request(" not in read(os.path.join(S, "CatalogHttp.java")):
     fail("CatalogHttp must go over ParallelDownload.request (no redirect of the JDK)")
 if "lumen-download" not in read(os.path.join(M, "module.conf")):
     fail("module.conf: lumen-about depends on lumen-download (CatalogHttp)")
-engine = read(os.path.join(G, "apps/installer/src/org/lumen/installer/core/Engine.java"))
 addr = re.search(r'ADDRESS =\s*"([^"]+)"', read(os.path.join(S, "RestoreCatalog.java")))
 if not addr or "/releases/download/index/catalog-v2.json" not in addr.group(1) or \
-        "Project-Lumen-OS/lumen-installer" not in addr.group(1) or "catalog-v2.json" not in engine:
+        "Project-Lumen-OS/lumen-installer" not in addr.group(1):
     fail("RestoreCatalog.ADDRESS must be Lumen Installer's catalog-v2.json on the release index")
 
 # 6. read only, data only
@@ -305,7 +272,6 @@ about = [r for r in tv if r[1] == "tvsettings_about" and r[2] == "Lcom/android/t
 if not about or len(about) < len(chains):
     fail("patches.tsv: %d TvSettings chain(s) but %d tvsettings_about row(s)" % (len(chains), len(about)))
 for rel, needle in (("tools/devices/sign_device.py", "base_patch.patched_apk("),
-                    ("devices/g0111/image/sign_x50_base.py", "resign_input"),
                     ("tools/sign/sign_play6.py", "base_patch.patched_apk("),
                     # the Z9X on the arm64 source base: sign_tar.py --base-signed applies the fixes to the base file
                     ("tools/sign/sign_tar.py", '"base_patch.py"), "apply"')):

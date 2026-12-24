@@ -17,7 +17,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_updater_core.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 S=$HERE/src/org/lumen/updater
@@ -204,7 +204,7 @@ EOP
 python3 -B "$HERE/test/firmware_text.py" "$HERE/res"
 # the texts people see: no DSU, vbmeta or slot in any language of any app (the updater's consent and block texts)
 python3 -B "$G/tools/i18n/test/ui_words_test.py" "$G"
-# a javac argument file, one quoted path per line: the checkout path may hold blanks ("XGIMI PLAY 6")
+# a javac argument file, one quoted path per line: the checkout path may hold blanks
 find "$HERE/test/parity/json" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/json" @"$OUT/json.files"
 
@@ -245,7 +245,7 @@ facts() {
 for spec in "g0082 LumenUpdater" "g0130 LumenUpdater" "g0058 LumenUpdater"; do
   set -- $spec
   A=$OUT/$1
-  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device "$1" --app "$2" --out "$A" --quiet
+  sh "$G/tools/apps/app" --root "$G" tree "$1" "$2" "$A"
   mkdir -p "$OUT/stats-$1"
   "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/stats-$1" -cp "$HJ:$AJ" -sourcepath "$A/src" \
     "$A/src/org/lumen/updater/Stats.java" "$TS/StatsTest.java"
@@ -287,7 +287,7 @@ mkdir -p "$N"
   -validity 2 -storetype PKCS12 -keystore "$N/ks.p12" -storepass lumentest -keypass lumentest -noprompt 2>/dev/null
 find "$HERE/test/parity/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$N/stubs" -cp "$HJ:$AJ" @"$OUT/stubs.files"
-python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0082 --app LumenUpdater --out "$N/app" --quiet
+sh "$G/tools/apps/app" --root "$G" tree g0082 LumenUpdater "$N/app"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -implicit:class -d "$N/c" -cp "$N/stubs:$OUT/json:$HJ:$AJ" \
   -sourcepath "$N/app/src" "$TS/NewestTest.java"
 "$JAVA_HOME/bin/java" -Djava.io.tmpdir="$N" -Djavax.net.ssl.trustStore="$N/ks.p12" -Djavax.net.ssl.trustStorePassword=lumentest \

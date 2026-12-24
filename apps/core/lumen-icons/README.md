@@ -7,8 +7,8 @@ by `tools/icons/gen_icons.py` (table `tools/icons/icons.tsv`). Apache License 2.
 
 A text glyph is never an icon: a tick, an arrow or a bullet character drawn by the font looks cheap next to the stock
 Android TV rows and changes with every font.
-`tools/icons/check_glyphs.py` refuses one in any string, layout or code literal of `apps/` (run by
-`tools/build/build.py check` before every image and by `tools/arch/suites.sh`; test `tools/icons/test/check_glyphs_test.py`).
+`tools/icons/check_glyphs.py` refuses one in any string, layout or code literal of `apps/` (test
+`tools/icons/test/check_glyphs_test.py`, a row of `tools/suites.tsv`).
 
 ## Use
 

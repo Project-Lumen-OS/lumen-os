@@ -3,7 +3,7 @@ package org.lumen.updater;
 
 /**
  * Host test of the Play 6 Ota (sh apps/updater/test/recovery/run.sh, on the assembled tree of devices/g0058/app/LumenUpdater.layers):
- * the manifest file of each edition (docs/ota.md "Variants"), which is the USB file the updater looks for and the
+ * the manifest file of each edition (release/ota/image/README.md), which is the USB file the updater looks for and the
  * channel a manifest must name; the Play 6's own channel tag and device name; no beta channel on the Play 6.
  */
 public final class ChannelTest {

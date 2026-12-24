@@ -7,7 +7,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The build's TMDB key: the asset "tmdb_key" (build_apk.sh TMDB_KEY_FILE), not in the sources. Null when absent or
+ * The build's TMDB key: the asset "tmdb_key" (./gradlew apps -PtmdbKeyFile=<file>), not in the sources. Null when absent or
  * malformed, then TMDB features are off. Never logged.
  */
 public final class TmdbKey {

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# HB menu checks (the shared projector menu on the HB, apps/core/lumen-menu the design notes): HbMenuGates against the real
+# HB menu checks (the shared projector menu on the HB, apps/core/lumen-menu): HbMenuGates against the real
 # profile devices/g0130/menu.json read by the module's parser (gates per model, game items, tokens, HB wires),
 # then the wiring of the adapter, the game menu io, the owner, the keys and the recipe.  sh test/menu/run.sh
 # Runs in apps/LumenProjector and in the assembled tree (build.sh: LUMEN_GSI set, the module and the profile inside).
@@ -8,7 +8,7 @@ set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
 if [ -f "$(dirname "$0")/../../../core.features" ]; then
   G=$(cd "$(dirname "$0")/../../../../.." && pwd); mkdir -p "$G/build"; A=$(mktemp -d "$G/build/hbt.XXXXXX")
-  python3 -B "$G/tools/devices/assemble_app.py" --root "$G" --device g0130 --app LumenProjector --out "$A" --quiet
+  sh "$G/tools/apps/app" --root "$G" tree-with-tests g0130 LumenProjector "$A"
   rc=0; LUMEN_GSI=$G sh "$A/test/$(basename "$(dirname "$0")")/run.sh" || rc=$?; rm -rf "$A"; exit $rc
 fi
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -30,7 +30,7 @@ PROFILE=$GSI/devices/g0130/menu.json
 [ -f "$PROFILE" ] || PROFILE=$HERE/assets/lumen_menu/menu.json
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-GSI=$(python3 -B "$GSI/tools/devices/menu_layers.py" --view "$GSI" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$GSI/tools/apps/app" --root "$GSI" menu-view "$OUT/menu_view"; GSI=$OUT/menu_view   # the tree with the finished menu of each model
 PROFILE=$GSI/devices/g0130/menu.json
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$MENU"/*.java \
   "$GATES" "$TABLES" "$T/HbMenuGatesTest.java" "$T/PictureTablesTest.java"

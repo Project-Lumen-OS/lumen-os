@@ -41,7 +41,7 @@ enum ModelMenu {
      * RS30 Ultra Max: Sequences.RS30_PICTURE_MODES; colour temperature with balanced and the gamut with Adobe RGB
      * (settings_tree_product_athena35ultramax: image_mode_4_color_temp_athena35, picture_gamut_athenaultra), and its own
      * stock row the X50 tree does not have:
-     * screen displacement with the pan-tilt head (move_only); devices/g0155/stock analysis The RS30 Pro
+     * screen displacement with the pan-tilt head (move_only); stock analysis The RS30 Pro
      * Flagship G0171 and the RS30 Ultra Flagship G0169 have the same tree (settings_tree_product_athena35profs and
      * athena35ultrafs = athena35ultramax node for node).
      */
@@ -141,7 +141,7 @@ enum ModelMenu {
      * supported_rainbow_reduction is true on every family feature.xml); the HDMI page: aspect ratio; more: senior
      * colour), sent through PictureHal, ProPictureHal and HdmiHal; the white balance, colour correction, HDR and Dolby
      * Vision screen pages, the auto mode switch and the style filter's original cube, sent through ColorHal;
-     * gsi-stock analysis
+     * stock analysis
      */
     private static final class Family {
         static final FeatureId[] ROWS = {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_GAMUT,

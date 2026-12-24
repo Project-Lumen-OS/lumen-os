@@ -22,16 +22,18 @@ def read(*p):
 
 
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import assemble_app  # noqa: E402  (a model's recipe and data: its own, else its family's, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 import layered  # noqa: E402
 # every model of the registry that builds a projector app (no hand list: a new model is checked by being added)
-APPS = {c: a for c, a, _ in assemble_app.all_recipes(G) if a.endswith("Projector")}
+EVERY = lumen_apps.every_recipe(G)
+APPS = {c: a for c, a in EVERY if a.endswith("Projector")}
 ok(len(APPS) >= 10, "projector models in the registry: %d" % len(APPS))
 for c, app in APPS.items():
     src = layered.find(os.path.join(G, "devices", c, "device.conf"), "source.tsv")
-    r = assemble_app.recipe_text(G, c, assemble_app.find_recipe(G, c, app))
-    ok(re.search(r"^module\s+lumen-source\s*$", r, re.M), c + ": recipe names module lumen-source")
-    ok(src and re.search(r"^file\s+%s\s+assets/lumen_source/source\.tsv\s*$" % re.escape(os.path.relpath(src, G)), r, re.M),
+    r = EVERY[c, app]
+    ok(["module", "apps/core/lumen-source"] in r, c + ": recipe names module lumen-source")
+    ok(src and ["file", os.path.relpath(src, G), "assets/lumen_source/source.tsv"] in r,
        c + ": recipe ships its source.tsv")
     ok(src is not None, c + ": devices/%s/source.tsv (or its family's)" % c)
 ok(sorted(c for c in os.listdir(os.path.join(G, "devices")) if layered.exists(os.path.join(G, "devices", c, "device.conf"))

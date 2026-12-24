@@ -260,14 +260,14 @@ public final class CoreApiTest {
     }
 
     /**
-     * The generated reference of the protocol matches this Core. Both API
-     * docs are private (docs/repo/publish_audit.py EXCLUDE): the public export, which has neither, skips this.
+     * The generated reference of the protocol matches this Core. The two API documents are not in this repository, so this
+     * runs only for somebody who has them at their place in the tree.
      */
     @Test void referenceIsCurrent() throws Exception {
         java.nio.file.Path gsi = java.nio.file.Paths.get(System.getProperty("lumen.gsi"));
         java.nio.file.Path ref = gsi.resolve("docs/architecture/LUMEN_CORE_API_REF.md");
         org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.exists(gsi.resolve("docs/architecture/LUMEN_CORE_API.md")),
-                "the public export: the internal API docs are not in it");
+                "the documents of the internal API are not here");
         String want = CoreApiReference.render(core.call(A, CoreProtocol.OP_CAPS, new HashMap<>()));
         java.nio.file.Path fresh = java.nio.file.Files.createTempFile("LUMEN_CORE_API_REF", ".md");
         java.nio.file.Files.writeString(fresh, want);

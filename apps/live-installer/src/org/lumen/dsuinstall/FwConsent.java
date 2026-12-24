@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The user's consent to the copy of the XGIMI files between the root check, the app's dialog and the install request
- * (Engine.design notes, Engine.FW_CONSENT). Plain Java, host-tested with the engine.
+ * (Engine.FW_CONSENT). Plain Java, host-tested with the engine.
  *
  * The check publishes how many files the plan copies, never their names: a property keeps at most
  * Device.PROP_VALUE_MAX bytes, and the list of names stopped fitting once the first boot stage joined it, so the app

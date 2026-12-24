@@ -12,7 +12,7 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 python3 -B "$G/tools/stats/gen_models.py" --check
 AJ=${ANDROID_SDK:-$HOME/Library/Android/sdk}/platforms/android-34/android.jar
-HJ=$G/apps/sdk/framework-full-headers.jar
+HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 S=$HERE/src/org/lumen/stats
 # the unit (lumen-privacy UnitId over Scrypt): plain Java, compiled with the client
 PV=$G/apps/core/lumen-privacy/src/org/lumen/privacy
@@ -37,7 +37,7 @@ J="-Djava.io.tmpdir=$OUT/tmp"
 "$JAVA_HOME/bin/java" $J -cp "$OUT:$AJ" org.lumen.stats.ConsentOrderTest
 # two apps finish the migration while the user chooses (a fixed interleaving): the user's choice stands
 "$JAVA_HOME/bin/java" $J -cp "$OUT:$AJ" org.lumen.stats.ConsentRaceTest
-# every image's app list (build.py stats-apps: the consent apps each plan installs) against the manifests: the updater
-# and each listed app find each other
-python3 -B "$G/tools/build/build.py" stats-apps > "$OUT/stats_apps.tsv"
+# the apps of every image that take part in the statistics (a module of their recipe says consent=statistics) against the manifests: the
+# updater and each listed app find each other
+python3 -B "$HERE/test/consent_apps.py" "$G" > "$OUT/stats_apps.tsv"
 "$JAVA_HOME/bin/java" $J -cp "$OUT:$AJ" org.lumen.stats.ConsentVisibilityTest "$G" "$OUT/stats_apps.tsv"

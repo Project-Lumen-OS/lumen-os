@@ -369,7 +369,9 @@ public final class Probe {
         props();
         UpdateManifest m = new UpdateManifest(manifest(1, "z9x", "public-nogms", 1, null, AB_FULL));
         p("dir=" + show(() -> Ota.dir(ctx)));
-        p("space small=" + show(() -> Preflight.downloadSpace(ctx, m.packages.get(0), 0) == null)
+        // a folder outside of the probe's own is a partition of the projector: this computer has none, or another one
+        boolean own = Ota.dir(ctx).getPath().startsWith(ctx.getFilesDir().getPath());
+        p("space small=" + (own ? show(() -> Preflight.downloadSpace(ctx, m.packages.get(0), 0) == null) : "not asked, a partition of the projector")
                 + " huge=" + show(() -> {
                     Preflight.Block b = Preflight.downloadSpace(ctx, new UpdateManifest(manifest(1, "z9x", "x", 1, null,
                             pkg("full", null, R + "a.zip", Long.MAX_VALUE / 4, 100, 800, R + "m", true))).packages.get(0), 0);

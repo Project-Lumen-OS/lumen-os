@@ -11,7 +11,8 @@ import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "../../../../.."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 P = "src/org/lumen/projector/panel/"
 R = "src/org/lumen/menu/"
 MUTANTS = [
@@ -58,9 +59,8 @@ def main():
     tmp = tempfile.mkdtemp(prefix="z9x-render-mut-")
     try:
         base = os.path.join(tmp, "tree")
-        subprocess.run([sys.executable, "-B", os.path.join(G, "tools/devices/assemble_app.py"), "--root", G, "--device",
-                        "g0082", "--app", "LumenProjector", "--out", base], check=True, stdout=subprocess.DEVNULL)
-        prof0 = menu_layers.materialize(os.path.join(G, "devices/g0082/menu.json"))   # the effective profile
+        lumen_apps.tree(G, "g0082", "LumenProjector", base)
+        prof0 = lumen_apps.copy_menu(os.path.join(G, "devices/g0082/menu.json"), os.path.join(tmp, "menu0.json"))   # the finished menu
         env0 = dict(os.environ, RENDER_TREE=base, RENDER_PROFILE=prof0)
         r = subprocess.run(["sh", os.path.join(HERE, "run.sh")], env=env0, capture_output=True, text=True)
         if r.returncode != 0:

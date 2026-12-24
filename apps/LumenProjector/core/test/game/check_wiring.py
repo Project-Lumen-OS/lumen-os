@@ -5,7 +5,7 @@ a Lumen profile, never for a console-marked input) and in X50NonGameClose (MT968
 player's events 16, 19, 20). Exit 1 on a missing line.
 
 Family-aware: in the repository (apps/LumenProjector/core, next to core.features) both families are checked and every
-file must be there. In an app tree a recipe assembled (tools/devices/test_build.sh: the HB app) only the family that tree
+file must be there. In an app tree a recipe assembled only the family that tree
 carries is checked: the MT9681 sources are never part of a gmpf app."""
 import os
 import sys

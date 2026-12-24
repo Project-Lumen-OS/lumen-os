@@ -3,12 +3,12 @@
   org.lumen.projector ("Projector") of Lumen OS 1.0 for XGIMI projectors (author kmuradoff; package and
   property names keep the internal z9x prefix in v1).
   Install: /system/app/LumenProjector/LumenProjector.apk (NOT priv-app), platform-signed, no sharedUserId.
-  versionCode/versionName come from build_apk.sh (Lumen OS 1.0: VERSION_CODE=100 VERSION_NAME=1.0;
+  versionCode/versionName come from the recipe or BUILD_VERSION (Lumen OS 1.0: VERSION_CODE=100 VERSION_NAME=1.0;
   Lumen OS 1.0.0: VERSION_CODE=101 VERSION_NAME=1.0.0; Lumen OS 1.0.1: VERSION_CODE=102 VERSION_NAME=1.0.1;
   Lumen OS 1.0.2: VERSION_CODE=103 VERSION_NAME=1.0.2; Lumen OS 1.0.3: VERSION_CODE=104 VERSION_NAME=1.0.3).
 
   Permissions: protection levels checked in the Lineage 21 source
-  (~/lineage/frameworks/base/core/res/AndroidManifest.xml on the build laptop, 2026-10-03).
+  (~/lineage/frameworks/base/core/res/AndroidManifest.xml on the build computer, 2026-10-03).
   A platform-signed APK gets every "signature" permission also from /system/app, so no
   privapp-permissions XML is needed and no privileged-only permission is requested.
   The two "dangerous" (runtime) ones are pre-granted by /system/product/etc/default-permissions/z9x-projector.xml

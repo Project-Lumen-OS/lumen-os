@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# wrapper_tests.sh: image/lumen_dsu_install.sh and image/lumen_dsu_install.rc on the Mac (POSIX sh), with the
+# wrapper_tests.sh: image/lumen_dsu_install.sh and image/lumen_dsu_install.rc (POSIX sh), with the
 # getprop/setprop stubs of release/ota/test/stubs and a fake app_process that records its arguments.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)

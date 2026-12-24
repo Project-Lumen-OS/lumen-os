@@ -10,7 +10,7 @@ import android.util.Log;
 
 /**
  * The blank: this app's own full-screen black window ({@link CoverActivity}) over the picture. No vendor call and no
- * stored state: it lives in this process and is gone after a reboot (gsi-stock analysis: the vendor's
+ * stored state: it lives in this process and is gone after a reboot (stock analysis: the vendor's
  * own eye-protection calls 61 / 126 are stored outside /data and 66 drives the vendor cover, so none is used). A
  * persistent system app may start an activity from the background (as NoticeActivity). {@link #show} and
  * {@link #hide} wait for the result and run on the HAL thread, never on the main thread; {@link #ensure} puts the cover

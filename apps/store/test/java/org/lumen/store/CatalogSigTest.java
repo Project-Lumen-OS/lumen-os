@@ -26,10 +26,7 @@ import org.lumen.moduleapi.Signers;
  */
 public final class CatalogSigTest {
     static byte[] tree(String rel) throws Exception {
-        String certs = "tools/sign/release_certs/";     // keys/public/ of the public export (docs/repo/publish_audit.py)
-        java.nio.file.Path p = Paths.get(System.getProperty("lumen.gsi"), rel);
-        if (!Files.exists(p) && rel.startsWith(certs)) p = Paths.get(System.getProperty("lumen.gsi"), "keys/public", rel.substring(certs.length()));
-        return Files.readAllBytes(p);
+        return Files.readAllBytes(Paths.get(System.getProperty("lumen.gsi"), rel));
     }
 
     static byte[] sign(PrivateKey k, byte[] data) throws Exception {
@@ -94,9 +91,9 @@ public final class CatalogSigTest {
 
     @Test
     public void theImageCarriesTheModuleKey() throws Exception {
-        byte[] pem = tree("tools/sign/release_certs/lumen-module.x509.pem");
+        byte[] pem = tree("keys/public/lumen-module.x509.pem");
         X509Certificate c = CatalogSig.cert(pem);
-        String fp = Signers.fingerprint(new String(tree("tools/sign/release_certs/FINGERPRINTS.txt"), StandardCharsets.UTF_8),
+        String fp = Signers.fingerprint(new String(tree("keys/public/FINGERPRINTS.txt"), StandardCharsets.UTF_8),
                 "lumen-module");
         assertThat(Signers.sha256Hex(c.getEncoded())).isEqualTo(fp);
         assertThat(c.getSubjectX500Principal().getName()).contains("Lumen OS module");

@@ -13,7 +13,7 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 LAYERS_ROOT=$G   # the layer files themselves (the view below has them merged)
 . "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)
-G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$HERE/test/MenuSpecTest.java" "$HERE/test/MenuSnapshot.java" \
   "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
@@ -43,7 +43,7 @@ for j in "$G"/devices/*/menu.json; do
   fi
 done
 [ "$n" -gt 0 ] || { echo "FAIL no devices/*/menu.json found"; exit 1; }
-# the build check (apps/build_apk.sh): every profile names only FeatureId ids, a typo fails it
+# the check of every build (tools/apps/rules.py): every profile names only FeatureId ids, a typo fails it
 IDS="$HERE/tools/menu_ids.py"; FID="$HERE/src/org/lumen/menu/FeatureId.java"
 if python3 "$IDS" "$FID" "$G"/devices/*/menu.json; then echo "ok   menu_ids: every profile id is a FeatureId"; else red; fi
 sed 's/"keystone.ak_now"/"keystone.ak_nwo"/' "$G/devices/g0082/menu.json" > "$OUT/typo.json"
@@ -400,17 +400,17 @@ fi
 # off with the reason, so the models that must ask come from the layers, not from a list here
 LAMP_OFF_MODELS=$(python3 -B - "$LAYERS_ROOT" <<'PY'
 import glob, os, sys
-sys.path.insert(0, os.path.join(sys.argv[1], "tools", "devices"))
-import menu_layers
+sys.path.insert(0, os.path.join(sys.argv[1], "tools", "apps"))
+import lumen_apps
 out = []
 for p in sorted(glob.glob(os.path.join(sys.argv[1], "devices", "*", "menu.json"))):
-    if not menu_layers.is_profile(p):
+    if not lumen_apps.is_menu(p):
         continue
-    layers = menu_layers.chain(p)
+    layers = lumen_apps.chain(p)
     if "lamp.off" not in (layers[0][1].get("features") or {}):
         sys.exit("lamp.off is not a row of the base profile %s" % layers[0][0])
     off = [why for _, d in layers for r, why in (d.get("off") or {}).items() if r == "lamp.off"]
-    if "lamp" in menu_layers.effective(p).get("features", {}) and not (off and all(off)):
+    if "lamp" in lumen_apps.menu(p).get("features", {}) and not (off and all(off)):
         out.append(os.path.basename(os.path.dirname(p)))
 print(" ".join(out))
 PY
@@ -424,17 +424,18 @@ PY
 python3 -B - "$LAYERS_ROOT" <<'PY' || red
 import glob, os, sys
 root = sys.argv[1]
-sys.path.insert(0, os.path.join(root, "tools", "devices"))
-import assemble_app, menu_layers
+sys.path.insert(0, os.path.join(root, "tools", "apps"))
+import lumen_apps
+projector = {m: f for m, a, f in lumen_apps.all_recipes(root) if a == "LumenProjector"}
 OPTIONS = ("picture.black_frame", "picture.dynamic_light")
 ENGINE = "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers"
 bad, fams = 0, {}
 for p in sorted(glob.glob(os.path.join(root, "devices", "*", "menu.json"))):
-    if not menu_layers.is_profile(p):
+    if not lumen_apps.is_menu(p):
         continue
     code = os.path.basename(os.path.dirname(p))
-    rows = [o for o in OPTIONS if o in menu_layers.effective(p).get("features", {})]
-    rcp = assemble_app.find_recipe(root, code, "LumenProjector") or ""
+    rows = [o for o in OPTIONS if o in lumen_apps.menu(p).get("features", {})]
+    rcp = projector.get(code, "")
     fam = os.path.relpath(rcp, root) if rcp else "no projector app"
     fams.setdefault(fam, []).append(code)
     if rows and fam != ENGINE:
@@ -647,7 +648,7 @@ for w in '        if (problem != 0) {' '            showProblem(problem);' '    
   grep -qxF -- "$w" "$TE" || { echo "FAIL hotspot: TextEditActivity lost: $w"; red; }
 done
 # the HB manifest is the core one plus its patch
-HBM=$(mktemp -d); python3 -B "$G/tools/devices/patch_file.py" "$G/apps/LumenProjector/core/AndroidManifest.xml" "$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.manifest.diff)" > "$HBM/AndroidManifest.xml"
+HBM=$(mktemp -d); sh "$G/tools/apps/app" patch "$G/apps/LumenProjector/core/AndroidManifest.xml" "$(python3 -B "$G/tools/devices/layered.py" --find "$G/devices/g0130/device.conf" app/LumenProjector.manifest.diff)" > "$HBM/AndroidManifest.xml"
 P6M=$(mktemp -d); cp "$G/devices/g0058/app/LumenProjector.manifest.xml" "$P6M/AndroidManifest.xml"
 for m in "$G"/apps/LumenProjector/core "$HBM" "$P6M" "$G"/apps/LumenProjector/host/activity; do
   for w in TETHER_PRIVILEGED OVERRIDE_WIFI_CONFIG NETWORK_SETTINGS ACCESS_WIFI_STATE; do

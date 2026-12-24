@@ -7,7 +7,7 @@ on every one. Groups: an unlisted vendor code called, an ambient light / laser /
 read back, closed for the boot), the stock order of the speed switch, the argument ranges, the profiles.
   [MUT_SHARD=I/N] python3 apps/LumenProjector/host/activity/test/game_mutate.py [NAME_PREFIX]
 (the whole X50 suite per mutant, its javac reused where the mutant does not touch the compile: about 15 s a mutant on
-builder-llm; tools/ci/mutants.tsv runs it in MUT_SHARDS rows, each far under the 30 min limit of a mutator)
+MUT_SHARDS splits it, each far under the 30 min limit of a mutator)
 Works on a scratch copy of the tree (scratch_tree.py), never in place.
 """
 import os

@@ -66,7 +66,7 @@ public final class Preflight {
         // channel has a version above the installed beta
         int cur = Ota.currentVersionCode();
         if (versionCode <= cur) return new Block("uptodate", "");
-        // the manifest's channel must be a file this check reads (docs/ota.md "Variants", Channels): a USB stick
+        // the manifest's channel must be a file this check reads (release/ota/image/README.md, Channels): a USB stick
         // or a mirror may carry another edition's signed manifest, which must never be installed here; a beta
         // manifest counts only while beta updates are on, the stable one always
         if (!Channels.accepts(channel)) return new Block("blk_channel", channel);

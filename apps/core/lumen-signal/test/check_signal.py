@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(HERE)
 G = os.path.abspath(os.path.join(MOD, "..", "..", ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 bad = []
 
 
@@ -31,7 +32,7 @@ def ok(what, cond):
 
 
 def read(p):
-    return menu_layers.read_text(p)
+    return lumen_apps.read_text(p)
 
 
 src = read(os.path.join(MOD, "src/org/lumen/signal/SignalText.java"))
@@ -86,19 +87,20 @@ for j in glob.glob(os.path.join(G, "devices/*/menu.json")):
     c = os.path.basename(os.path.dirname(j))
     if '"signal.panel"' in read(j):
         ok("%s: profile has signal.panel and a signal.tsv" % c, bool(have.get(c)))
-sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import assemble_app  # noqa: E402
-for c, _, rec in assemble_app.all_recipes(G):
-    r = assemble_app.recipe_text(G, c, rec)
+for (c, app), lines in sorted(lumen_apps.every_recipe(G).items()):
+    if c == "-":
+        continue
+    rec = "%s of %s" % (app, c)
+    r = "".join("%-9s %s\n" % (x[0], " ".join(x[1:])) for x in lines)
     if not re.search(r"^module\s+lumen-signal\s*$", r, re.M):
         continue
     want = r"^file\s+%s\s+assets/lumen_signal/items\.tsv\s*$" % re.escape(os.path.relpath(have[c], G) if have.get(c) else "devices/%s/signal.tsv" % c)
-    ok("%s: ships devices/%s/signal.tsv" % (os.path.relpath(rec, G), c), re.search(want, r, re.M) is not None)
-    ok("%s: names lumen-icons (dependency)" % os.path.relpath(rec, G), re.search(r"^module\s+lumen-icons", r, re.M) is not None)
-    ok("%s: names lumen-ui (dependency)" % os.path.relpath(rec, G), re.search(r"^module\s+lumen-ui\s*$", r, re.M) is not None)
+    ok("%s: ships devices/%s/signal.tsv" % (rec, c), re.search(want, r, re.M) is not None)
+    ok("%s: names lumen-icons (dependency)" % rec, re.search(r"^module\s+lumen-icons", r, re.M) is not None)
+    ok("%s: names lumen-ui (dependency)" % rec, re.search(r"^module\s+lumen-ui\s*$", r, re.M) is not None)
 
 #   every class of the apps that implements SignalReader is checked, and each is a *SignalReader.java file; how many
-#   the tree decides (the source tree: Z9X and HB, X50 family, Play 6; the public export has no X50 port yet)
+#   the tree decides
 IMPL = re.compile(r"\bclass\s+\w+[^{]*\bimplements\b[^{]*\bSignalReader\b")
 IFACE = "apps/core/lumen-signal/src/org/lumen/signal/SignalReader.java"
 APP_ROOTS = ("apps", "vendors", "support/apps")   # the product apps, the vendor layer, the developer apps (LumenInfo)

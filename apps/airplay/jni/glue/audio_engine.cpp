@@ -31,7 +31,7 @@
  * most 0.4 % and handed to the reader's drift correction; a step of the sender's clock (every
  * packet > 150 ms off on one side for 2 s) re-anchors once. A sequence restart re-anchors at
  * once. Until 1.0.11 every T difference above 40 ms was concealed and every one below -40 ms
- * cut: play times jumping back and forth (the maintainer's Mac, 4K mirroring) concealed ~40 % of the
+ * cut: play times jumping back and forth (a Mac, 4K mirroring) concealed ~40 % of the
  * sound and realigned the reader ~10 times per 5 s with no packet lost.
  *
  * Extra delay (shared with the video decoder). Sized once per audio session: a session

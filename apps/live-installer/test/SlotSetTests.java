@@ -23,7 +23,7 @@ import static org.lumen.dsuinstall.DsuTests.refused;
 import static org.lumen.dsuinstall.DsuTests.t;
 
 /**
- * The Z9X after a stock A/B update (gsi-stock analysis): the update wrote only the running slot, the other
+ * The Z9X after a stock A/B update (stock analysis): the update wrote only the running slot, the other
  * slot keeps the older stock build's static set (boot, dtbo, mboot, tvconfig, tvservice, bootdata) while super holds
  * only the new build. Fixtures shaped like the real images: boot with a v2 header, a plain kernel holding the real
  * 6.15.x banner and an AVB footer with the build fingerprint property; dtbo with a DT table and its footer; MBoot with
@@ -935,7 +935,7 @@ final class SlotSetTests {
     }
 
     /**
-     * Real boot images (never committed, on builder-llm in ~/z9xfac/kernels: boot_6.15.19.img, boot_6.15.58.img,
+     * Real boot images (never committed: boot_6.15.19.img, boot_6.15.58.img,
      * boot_6.15.62.img from the official OTAs, unit58_boot_a.img of a test unit; any *.img more is read and
      * reported): the reader gives the facts kabi.py read, the slot-set rule accepts every pair of official kernels and
      * a real kernel whose stamp alone was changed, and refuses it when one CRC changes.

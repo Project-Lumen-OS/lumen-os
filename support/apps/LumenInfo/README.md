@@ -7,7 +7,7 @@ Rule: never in a release image.
 ## Where it ships
 
 Only in the HB test images: `devices/g0130/build.conf` derives the image flag `info` for every variant but the public
-ones (`derive=... info:!pub|otatest`), and the `lumen,info` rows of `devices/g0130/image/steps.tsv` install
+ones (`derive=... info:!pub|otatest`), and the `lumen,info` rows of `image-plan/layer/recipes/hb.tsv` install
 `/system/priv-app/LumenInfo/LumenInfo.apk` with `privapp-permissions-lumeninfo.xml`. The APK name and the package
 stay as they are on the units (`apps/app_dirs.tsv` maps the APK name to this folder).
 
@@ -17,8 +17,7 @@ platform key.
 
 ## Build
 
-- the HB build (its platform key, on the Mac): `./gradlew apk -Pmodel=g0130 -Papp=LumenInfo -Plumen.keys=release`
-- a compile check with the public test key: `./gradlew :support:LumenInfo:assemble`
+- the package, not signed: `./gradlew app -Papp=LumenInfo`
 - the recipe `app.layers` takes the theme module `apps/core/lumen-ui` and this folder.
 
 ## Data and HAL

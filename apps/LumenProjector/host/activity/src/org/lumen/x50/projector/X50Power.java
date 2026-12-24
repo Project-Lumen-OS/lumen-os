@@ -19,7 +19,7 @@ import org.lumen.projector.power.SleepAlarm;
 
 /**
  * The remote power key of the X50 family (KEYCODE_STB_POWER from KeyReceiver: the XGIMI BT remotes' own power keys,
- * devices/g0111/image/x50_power_keys.py REMOTE): the shared rule of lumen-menu PowerPress (the user's setting
+ * LayerEditKeys.kt of image-plan REMOTE): the shared rule of lumen-menu PowerPress (the user's setting
  * PowerKeyPrefs: a short press opens the power menu as stock or sleeps, the hold does the other) over the app's one
  * LampOff, and the stock power menu (lumen-menu PowerMenu in the quick menu's host; a short press while it is open
  * powers off, as stock). Sleep is the stock power key press (Standby); Power off and Restart are Android's own (Halt; stock

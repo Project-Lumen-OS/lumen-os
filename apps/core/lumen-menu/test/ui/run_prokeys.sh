@@ -19,7 +19,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 M=$(cd "$HERE/../.." && pwd)
 G=$(cd "$M/../../.." && pwd)
 mkdir -p "$OUT/table"
-VIEW=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/table/menu_view")
+sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/table/menu_view"; VIEW=$OUT/table/menu_view   # the tree with the finished menu of each model
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/table" "$M"/src/org/lumen/menu/*.java \
   "$M"/src/org/lumen/menu/utils/*.java "$M/test/ProKeyRuleTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/table" org.lumen.menu.ProKeyRuleTest "$VIEW" "$OUT/table.tsv" > "$OUT/table.log"

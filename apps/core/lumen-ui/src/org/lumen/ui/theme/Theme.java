@@ -437,9 +437,9 @@ public final class Theme {
     }
 
     /**
-     * Opacity. OPAQUE surfaces never let video through (an opaque card under everything); a card over video
-     * may keep a little see-through (CARD_OVER_VIDEO); a greyed item is an opaque grey (Color.DISABLED_*), never an
-     * alpha copy.
+     * Opacity. OPAQUE surfaces never let video through (an opaque card under everything); a card over video may keep
+     * a little see-through (CARD_OVER_VIDEO); a greyed item is an opaque grey (Color.DISABLED_*), never an alpha
+     * copy.
      */
     public static final class Alpha {
         private Alpha() {}
@@ -1244,8 +1244,8 @@ public final class Theme {
          */
         public static final TextStyle LABEL_LIVE_ITEM = new TextStyle(Type.T34, Weight.REGULAR, Type.L1_18, 0f);
         /**
-         * Variant of LABEL: PaneStyle:45; kept at today's size: its role is 30 % or more away (open question) (32
-         * px, medium 500)
+         * Variant of LABEL: PaneStyle:45; kept at today's size: its role is 30 % or more away (open question) (32 px,
+         * medium 500)
          */
         public static final TextStyle LABEL_PANE = new TextStyle(Type.T32, Weight.MEDIUM);
         /**

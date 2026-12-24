@@ -13,8 +13,7 @@ power-on, HDMI-CEC switches and the plug tip. One source for every model; a mode
 
 Every recipe takes the shared modules from `app.modules` (`include apps/tvinput/app.modules`: lumen-ui, lumen-icons and
 the Inter font of the shared menu). A model build is this folder as a base plus the model's data layer on top; its
-build version is the `version CODE NAME` line of its recipe (`tools/devices/assemble_app.py`, read by
-`tools/devices/build_apps.sh` and `tools/gradle/build_app.py`). The APK names and the package are fixed: units update
+build version is the `version CODE NAME` line of its recipe ([README-apps.md](../../image-plan/README-apps.md)). The APK names and the package are fixed: units update
 the same file in place.
 
 A new model needs no code here: a recipe in its `devices/<code>/app/` (or its family's) and, only for a value that
@@ -32,7 +31,6 @@ differs, a resource file under `devices/<code>/apps/tvinput/res/` with its fork 
 - `test/run.sh` (suite `lumen_tvinput`): host tests of the boot source, BACK key, exit select, plug switch and tip,
   HDMI focus, port rule and route; `test/mutate.py` its mutants (CI mutant row `tvinput`).
 - `test/emu/`: the plug tip on the Android TV emulator.
-- `tools/arch/suites.sh` `x50tvinput_assemble`: the X50 recipe assembles in release mode.
-- `tools/devices/test/assemble_app_test.sh`: the version lines of the three builds.
+- `./gradlew assembleApps -Papp=LumenTvInput`: every recipe of the app can be put together.
 
 `CHANGES.md` is the change log; `README_ru.md` holds the 6.x-era build notes (superseded, not exported).

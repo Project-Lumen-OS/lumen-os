@@ -38,7 +38,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841), true);
+            World.pairingMode(World.remote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841), true);
             World.run(20_000);
             checkpoint(s, "20s");
         });
@@ -47,7 +47,7 @@ public final class Scenarios {
             World.ownName = "XGIMI X50 Ultra";
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840), true);
+            World.pairingMode(World.remote("60:68:32:00:01:02", "XGIMI RC", V_XGIMI, 0x3840), true);
             World.run(20_000);
             checkpoint(s, "20s");
         });
@@ -55,7 +55,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "Xgimi-RC-S3R", V_XGIMI, 0x3843), true);
+            World.pairingMode(World.remote("14:C1:9F:00:01:03", "Xgimi-RC-S3R", V_XGIMI, 0x3843), true);
             World.run(20_000);
             checkpoint(s, "20s");
         });
@@ -63,7 +63,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "BLuetooth 4.0 RC", V_XGIMI, 0x3838), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:04", "BLuetooth 4.0 RC", V_XGIMI, 0x3838), true);
             World.run(20_000);
             checkpoint(s, "20s");
         });
@@ -71,11 +71,11 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI X50 Ultra", 0, 0);
+            World.Remote r = World.remote("C0:00:00:00:00:05", "XGIMI X50 Ultra", 0, 0);
             r.flags = 0x06;
             r.hidUuid = false;
             World.pairingMode(r, true);
-            World.Remote r2 = World.remote("<mac>", "XGIMI Sound 2", 0, 0);
+            World.Remote r2 = World.remote("C0:00:00:00:00:15", "XGIMI Sound 2", 0, 0);
             World.pairingMode(r2, true);
             World.run(20_000);
             checkpoint(s, "20s");
@@ -85,7 +85,7 @@ public final class Scenarios {
             World.ownName = "XGIMI RC";
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:06", "XGIMI RC", V_XGIMI, 0x3841), true);
             World.run(20_000);
             checkpoint(s, "20s");
         });
@@ -93,7 +93,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841);
+            World.Remote r = World.remote("C0:00:00:00:00:07", "XGIMI RC", V_XGIMI, 0x3841);
             r.connectable = false;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -103,7 +103,7 @@ public final class Scenarios {
             World.setupDone(true);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840);
+            World.Remote r = World.remote("C0:00:00:00:00:08", "XGIMI RC", V_XGIMI, 0x3840);
             r.flags = 0x06;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -113,7 +113,7 @@ public final class Scenarios {
             World.setupDone(true);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840);
+            World.Remote r = World.remote("C0:00:00:00:00:09", "XGIMI RC", V_XGIMI, 0x3840);
             r.flags = -1;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -121,27 +121,27 @@ public final class Scenarios {
         });
         sc("S10", "after setup, a remote is bonded: the user asks to pair, a remote named XGIMI Remote", s -> {
             World.setupDone(true);
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, true);
+            World.bondedRemote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841, true);
             s.start();
             World.run(5_000);
             s.pair();
             World.run(1_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI Remote", V_XGIMI, 0x3842), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:10", "XGIMI Remote", V_XGIMI, 0x3842), true);
             World.run(20_000);
             checkpoint(s, "26s");
         });
         sc("S11", "after setup, the bonded remote is asleep: a NEW remote in pairing mode in the boot window", s -> {
             World.setupDone(true);
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.bondedRemote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841, false);
             s.start();
             World.run(15_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:11", "XGIMI RC", V_XGIMI, 0x3840), true);
             World.run(30_000);
             checkpoint(s, "45s");
         });
         sc("S12", "after setup, the bonded remote was reset (lost its keys): it advertises pairing mode", s -> {
             World.setupDone(true);
-            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.Remote r = World.bondedRemote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841, false);
             s.start();
             World.run(12_000);
             r.sleeping = false;
@@ -172,13 +172,13 @@ public final class Scenarios {
             World.pairVariant = 0;
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:15", "XGIMI RC", V_XGIMI, 0x3841), true);
             World.run(8_000);
             checkpoint(s, "13s");
         });
         sc("S16", "after setup: the user removes the only remote's bond (remote lost)", s -> {
             World.setupDone(true);
-            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, true);
+            World.Remote r = World.bondedRemote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841, true);
             s.start();
             World.run(10_000);
             r.sleeping = true;
@@ -191,13 +191,13 @@ public final class Scenarios {
             World.perms.clear();
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841), true);
+            World.pairingMode(World.remote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841), true);
             World.run(20_000);
             checkpoint(s, "25s");
         });
         sc("S18", "reboot with a bonded remote that is awake: it must come back by itself, no prompt", s -> {
             World.setupDone(true);
-            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.Remote r = World.bondedRemote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3841, false);
             s.start();
             World.run(3_000);
             World.wake(r);
@@ -233,7 +233,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "\u6781\u7c73\u9065\u63a7\u5668", V_XGIMI, 0x3840), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:21", "\u6781\u7c73\u9065\u63a7\u5668", V_XGIMI, 0x3840), true);
             World.run(20_000);
             checkpoint(s, "25s");
         });
@@ -243,7 +243,7 @@ public final class Scenarios {
             World.run(5_000);
             s.pair();
             World.run(1_000);
-            World.pairingMode(World.remote("<mac>", "Logitech K380", 0x046d, 0xb342), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:22", "Logitech K380", 0x046d, 0xb342), true);
             World.run(20_000);
             checkpoint(s, "26s");
         });
@@ -251,7 +251,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "Logitech K380", 0x046d, 0xb342), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:23", "Logitech K380", 0x046d, 0xb342), true);
             World.run(20_000);
             checkpoint(s, "25s");
         });
@@ -259,7 +259,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI X_Remote", V_XGIMI, 0x3839), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:24", "XGIMI X_Remote", V_XGIMI, 0x3839), true);
             World.run(20_000);
             checkpoint(s, "25s");
         });
@@ -269,7 +269,7 @@ public final class Scenarios {
             World.ownName = "XGIMI Z9X";
             s.start();
             World.run(5_000);
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:25", "XGIMI RC", V_XGIMI, 0x3840), true);
             World.run(20_000);
             checkpoint(s, "25s");
         });
@@ -280,7 +280,7 @@ public final class Scenarios {
             World.now = 30 * 60_000;
             World.hidAutoConnect = false;
             World.setupDone(true);
-            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3840, false);
+            World.Remote r = World.bondedRemote("F4:22:7A:00:00:01", "XGIMI RC", V_XGIMI, 0x3840, false);
             r.sleeping = false;
             s.start();
             World.run(15_000);
@@ -297,7 +297,7 @@ public final class Scenarios {
             World.ownName = "XGIMI RS30";
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840);
+            World.Remote r = World.remote("C0:00:00:00:00:27", "XGIMI RC", V_XGIMI, 0x3840);
             r.flags = 0x04;
             r.xgimiData = RC_MARK;
             World.pairingMode(r, true);
@@ -308,7 +308,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", null, V_XGIMI, 0x3840);
+            World.Remote r = World.remote("C0:00:00:00:00:28", null, V_XGIMI, 0x3840);
             r.xgimiData = RC_MARK;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -318,7 +318,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", null, V_XGIMI, 0x3839);
+            World.Remote r = World.remote("C0:00:00:00:00:29", null, V_XGIMI, 0x3839);
             r.xgimiData = MUSIC_MARK;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -328,7 +328,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840);
+            World.Remote r = World.remote("C0:00:00:00:00:30", "XGIMI RC", V_XGIMI, 0x3840);
             r.flags = 0x04;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -338,7 +338,7 @@ public final class Scenarios {
             World.setupDone(true);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3840);
+            World.Remote r = World.remote("C0:00:00:00:00:31", "XGIMI RC", V_XGIMI, 0x3840);
             r.flags = 0x04;
             World.pairingMode(r, true);
             World.run(20_000);
@@ -348,7 +348,7 @@ public final class Scenarios {
             World.setupDone(false);
             s.start();
             World.run(5_000);
-            World.Remote r = World.remote("<mac>", "TI SensorTag", 0, 0);
+            World.Remote r = World.remote("C0:00:00:00:00:32", "TI SensorTag", 0, 0);
             r.hidUuid = false;
             r.flags = 0x06;
             r.xgimiData = new byte[] {0x01, 0x02};
@@ -358,7 +358,7 @@ public final class Scenarios {
         });
         sc("S33", "after setup, the bonded remote was reset: its pairing advert has the stock mark, no Limited flag", s -> {
             World.setupDone(true);
-            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3840, false);
+            World.Remote r = World.bondedRemote("F4:22:7A:00:00:33", "XGIMI RC", V_XGIMI, 0x3840, false);
             s.start();
             World.run(12_000);
             r.sleeping = false;
@@ -383,10 +383,10 @@ public final class Scenarios {
                 + " a keyboard bonded too, the remembered addresses hold another projector's remote", s -> {
             World.setupDone(true);
             World.ownName = "XGIMI X50 Ultra";
-            hadRemote("<mac>");
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3840, false);
-            World.bondedRemote("<mac>", "Logitech K380", 0x046d, 0xb342, true);
-            World.Remote x = World.bondedRemote("<mac>", "Xgimi-RC-X50", V_XGIMI, 0x3843, false);
+            hadRemote("C8:85:41:00:01:04");
+            World.bondedRemote("60:68:32:00:01:02", "XGIMI RC", V_XGIMI, 0x3840, false);
+            World.bondedRemote("C0:00:00:00:00:34", "Logitech K380", 0x046d, 0xb342, true);
+            World.Remote x = World.bondedRemote("E0:72:A1:00:01:05", "Xgimi-RC-X50", V_XGIMI, 0x3843, false);
             s.start();
             World.run(3_000);
             World.wake(x);
@@ -397,8 +397,8 @@ public final class Scenarios {
                 + " standby, then a wake that its key follows", s -> {
             World.setupDone(true);
             hadRemote();
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
-            World.Remote h = World.bondedRemote("<mac>", "Xgimi-RC-Z9XHB", V_XGIMI, 0x3843, true);
+            World.bondedRemote("F4:22:7A:00:01:06", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.Remote h = World.bondedRemote("C8:85:41:00:01:04", "Xgimi-RC-Z9XHB", V_XGIMI, 0x3843, true);
             s.start();
             World.run(75_000);
             checkpoint(s, "75s");
@@ -416,7 +416,7 @@ public final class Scenarios {
                 + " the remote, also while it sleeps", s -> {
             World.setupDone(true);
             hadRemote();
-            World.Remote r = World.remote("<mac>", null, V_XGIMI, 0x3843);
+            World.Remote r = World.remote("E0:72:A1:00:00:36", null, V_XGIMI, 0x3843);
             World.device(r.addr).bond = android.bluetooth.BluetoothDevice.BOND_BONDED;
             r.sleeping = true;
             s.start();
@@ -436,7 +436,7 @@ public final class Scenarios {
             World.setupDone(true);
             World.ownName = "XGIMI X50 Ultra";
             hadRemote();
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3840, false);
+            World.bondedRemote("60:68:32:00:01:02", "XGIMI RC", V_XGIMI, 0x3840, false);
             s.start();
             World.run(75_000);
             checkpoint(s, "75s");
@@ -444,7 +444,7 @@ public final class Scenarios {
         sc("S38", "only the XGIMI music controller (000d:3839) bonded and connected: never counted as the remote", s -> {
             World.setupDone(true);
             hadRemote();
-            World.bondedRemote("<mac>", "XGIMI X_Remote", V_XGIMI, 0x3839, true);
+            World.bondedRemote("C0:00:00:00:00:38", "XGIMI X_Remote", V_XGIMI, 0x3839, true);
             s.start();
             World.run(75_000);
             checkpoint(s, "75s");
@@ -462,7 +462,7 @@ public final class Scenarios {
         sc("S39", "smart plug power-on, default settings: the bonded remote sleeps, no remote-lost prompt (stock)", s -> {
             World.setupDone(true);
             hadRemote();
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.bondedRemote("F4:22:7A:00:00:39", "XGIMI RC", V_XGIMI, 0x3841, false);
             s.start();
             World.run(75_000);
             checkpoint(s, "75s");
@@ -471,14 +471,14 @@ public final class Scenarios {
                 + " pairing mode still pairs by itself", s -> {
             World.setupDone(true);
             hadRemote();
-            World.Remote r = World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, true);
+            World.Remote r = World.bondedRemote("F4:22:7A:00:00:40", "XGIMI RC", V_XGIMI, 0x3841, true);
             s.start();
             World.run(10_000);
             r.sleeping = true;
             World.removeBond(World.device(r.addr));
             World.run(20_000);
             checkpoint(s, "30s");
-            World.pairingMode(World.remote("<mac>", "XGIMI RC", V_XGIMI, 0x3841), true);
+            World.pairingMode(World.remote("C0:00:00:00:00:40", "XGIMI RC", V_XGIMI, 0x3841), true);
             World.run(20_000);
             checkpoint(s, "50s");
         });
@@ -486,7 +486,7 @@ public final class Scenarios {
             World.setupDone(true);
             hadRemote();
             World.prefs("lumen_remote").edit().putBoolean("ask_reconnect", true).apply();
-            World.bondedRemote("<mac>", "XGIMI RC", V_XGIMI, 0x3841, false);
+            World.bondedRemote("F4:22:7A:00:00:41", "XGIMI RC", V_XGIMI, 0x3841, false);
             s.start();
             World.run(75_000);
             checkpoint(s, "75s");

@@ -1,6 +1,6 @@
 # LumenProjector (org.lumen.x50.projector)
 
-Since step 4 of the one projector app (docs/architecture/ONE_PROJECTOR.md) the app is two layers of
+Since step 4 of the one projector app the app is two layers of
 apps/LumenProjector: this folder, the activity host (the app, its screens, menu pages, product value types, the model
 tables), and the MT9681 HAL adapter `vendors/xgimi/hal/mt9681-aidl` (the AIDL clients, call tables, codes, stock call
 sequences, the ProjectorFeatures implementation and its rows). Both are one Java package; the family recipe
@@ -39,7 +39,7 @@ key opens the stock-like manual focus overlay `FocusActivity` (never the menu); 
   same calls as the Reset keystone row, nothing else). The X50 remote (`persist.xgimi.rc.version` B970C, `isNewRc`) has
   no menu key; stock shows the gear-with-menu icon and "hold to restore the default picture" there, and the remote's
   MENU is scancode 127 of `Vendor_000d_Product_3840.kl` (IR and keypad: 139). The base layouts map every stock MENU
-  scancode to `TV_MEDIA_CONTEXT_MENU` (the gear hold; `devices/g0111/image/x50_power_keys.py` GEAR_HOLD checks it), a
+  scancode to `TV_MEDIA_CONTEXT_MENU` (the gear hold; `LayerEditKeys.kt of image-plan` GEAR_HOLD checks it), a
   global key of `KeyReceiver` that runs the long gear press: the game menu while game mode runs on HDMI (stock xhplayer:
   MENU = game menu), the corner reset while `CornerActivity` is in front, Android settings anywhere else. The gear held
   as SETTINGS (>= 800 ms) does the same (one hold fires once), and `CornerActivity` itself takes a
@@ -127,7 +127,7 @@ toast and the DeviceDefault dialog buttons of this image drew white text on a li
 ## Stock vs LumenProjector
 
 Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService` (X50_MENU_LIVE.md 4). Calls taken
-from the stock apps decompiled on build-host (`~/devices/g0111_mt9681/work/dec/`), the codes by method name from
+from the stock apps decompiled, the codes by method name from
 `devices/g0111/research/aidl_codes.tsv` (call sites: the design notes).
 
 | stock feature | LumenProjector | stock X50 call sequence (X50 code) |

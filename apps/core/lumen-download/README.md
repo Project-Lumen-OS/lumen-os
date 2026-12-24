@@ -32,7 +32,7 @@ back half of the largest range left (`Segments`), so all of them stay busy to th
 
 The last ranges are too small to halve (under 4 MB). A connection without work used to end there, so one slow
 connection kept the end of the file alone: an HB beta23 -> beta24 OTA stood at "518 MB of 520 MB, 22 kB/s" for 2-3
-minutes. Bench on builder-llm (real GitHub, beta24 HB OTA, 1.1 MB/s per connection, the third CDN tunnel at 22 KB/s):
+minutes. Bench (real GitHub, beta24 HB OTA, 1.1 MB/s per connection, the third CDN tunnel at 22 KB/s):
 the old code had 3.8 MB left on that one connection after 79 s and needed 246 s in all, now the whole file takes 77 s,
 same sha256. A connection without work now stays and takes over the whole unread rest of the range that would end
 last, once that range's own connection has had it for 2 s, is less than half as fast and would need more than 2 s
@@ -71,7 +71,7 @@ after a growing pause while the others go on; a round fails only when no data ca
   for the apps' own download tests (the updater's `PackageDownloadTest`).
 - `test/mutate.py`: mutants of the ranges, the takeover of a slow end, the renew, If-Range, resume, the fallback and
   the scaler.
-- `test/bench/run.sh URL SIZE SHA256` (on a builder, never on the Mac): one connection, then the parallel download of a
-  real release asset through `throttle_proxy.py` (RATE bytes/s per connection, default 1.1 MB/s). On builder-llm at
+- `test/bench/run.sh URL SIZE SHA256`: one connection, then the parallel download of a
+  real release asset through `throttle_proxy.py` (RATE bytes/s per connection, default 1.1 MB/s). At
   1.1 MB/s per connection: one connection 1.15 MB/s, the parallel download 8.1 MB/s on average over a whole beta OTA,
   sha256 match. Not measured on a projector yet.

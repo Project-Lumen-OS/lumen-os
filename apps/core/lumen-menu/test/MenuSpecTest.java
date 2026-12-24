@@ -516,7 +516,7 @@ public final class MenuSpecTest {
         check(ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);")
                 && ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);")
                 && ms.contains("            return ScreensaverDelay.set(c, value);"), "screensaver rows: lumen-system start, read, write with read back");
-        // stock trees (gsi-stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
+        // stock trees (stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
         // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model); the Z9X
         // and HB keep their own screensaver page in Projector settings
         String[][] saver = {{"g0111", "1"}, {"g0100", "1"}, {"g0155", "1"}, {"g0170", "1"}, {"g0058", "1"}, {"h0061", "1"},
@@ -851,7 +851,7 @@ public final class MenuSpecTest {
      * The source file of a profile's adapter. The profile ships in the APK (assets/lumen_menu/menu.json), so it names
      * the adapter by the path it had when that asset last changed: a folder a cleanup step moved since keeps its old
      * name there until an APK-changing round (the XGIMI HAL adapters apps/LumenProjector/vendor/<vendor>/<family> are
-     * vendors/<vendor>/hal/<family> since cleanup step 4a, tools/dev/proof/maps/arch-4a.tsv).
+     * vendors/<vendor>/hal/<family>).
      */
     static Path adapterSource(Path root, String adapter) {
         Path p = root.resolve(adapter);

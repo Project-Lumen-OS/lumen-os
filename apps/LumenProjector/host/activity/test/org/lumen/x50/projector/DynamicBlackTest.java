@@ -17,7 +17,7 @@ import java.util.Arrays;
 import java.util.Set;
 
 /**
- * x50-1338-menu: the rows of the XGIMI v1.3.38 X50 settings tree (gsi-stock analysis): the dynamic black
+ * x50-1338-menu: the rows of the XGIMI v1.3.38 X50 settings tree (stock analysis): the dynamic black
  * page (switch, level low / high, subtitle masks, reset) only where the running firmware's gmpf hash has the calls
  * (org.lumen.hal.GmpfFirmware), the stock mask editor arithmetic (SubtitleMask) and the guards of every new call.
  */

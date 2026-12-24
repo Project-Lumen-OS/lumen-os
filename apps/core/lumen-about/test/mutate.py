@@ -17,8 +17,8 @@ F, RC, WB, GD, AR, AP, CS, LE = (SRC + n + ".java" for n in
 DP, UF, UH = SRC + "DlpParts.java", SRC + "UnitFacts.java", SRC + "UsageHours.java"
 TSV = "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv"
 RU = "apps/core/lumen-about/res/values-ru/lumen_strings_about.xml"
-COPY = ("apps/core", "apps/sdk", "apps/installer/assets", "apps/installer/src", "apps/installer/res",
-        "apps/installer/app.layers", "apps/installer/lumen-about.files", "apps/app_dirs.tsv",
+COPY = ("apps/core", "apps/sdk", 
+        "apps/app_dirs.tsv",
         "tools/devices", "apps/LumenProjector",   # check_repo assembles the HB manifest (core + patch)
         "devices", "vendors", "tools/base_patch", "tools/i18n",
         "tools/sign/sign_play6.py", "tools/sign/sign_tar.py")
@@ -56,9 +56,6 @@ MUTANTS = {
                               "return org.lumen.about.UsageHours.read(g2::machineMinutes, g2::lightUsageInfo,",
                               "return org.lumen.about.UsageHours.read(g2::machineMinutes, () -> null,"),
     # Lumen Installer takes the row texts in exactly its own languages (one language per screen)
-    "installer_rows_lose_russian": ("apps/installer/lumen-about.files", "res/values-ru/lumen_strings_about.xml\n", ""),
-    "installer_rows_in_chinese": ("apps/installer/lumen-about.files", "res/values/lumen_strings_about.xml\n",
-                                  "res/values/lumen_strings_about.xml\nres/values-zh-rCN/lumen_strings_about.xml\n"),
     # the facts
     "no_old_model_prop": (F, "new String[] {MODEL_PROP, MODEL_PROP_OLD}", "new String[] {MODEL_PROP}"),
     "any_model_code": (F, 'Pattern.compile("[A-Z][0-9]{4}")', 'Pattern.compile(".+")'),
@@ -90,9 +87,7 @@ MUTANTS = {
     "dlp_table_wrong_asset": (DP, 'TABLE = "lumen_about/dlp_parts.tsv"', 'TABLE = "lumen_about/dlp.tsv"'),
     "dlp_provider_no_table": (AP, "UnitFacts.read(this::dlpImageLine, dlpParts())", "UnitFacts.read(this::dlpImageLine, null)"),
     "dlp_facts_table_ignored": (UF, "code -> DlpParts.of(dlpParts, code)", 'code -> ""'),
-    # Lumen OS Live takes no table and no model code (its public export audit): the part comes from its catalog row
-    "installer_takes_table": ("apps/installer/lumen-about.files", "src/org/lumen/about/LightEngine.java\n",
-                              "src/org/lumen/about/LightEngine.java\nsrc/org/lumen/about/DlpParts.java\n"),
+    # Lumen OS Live takes no table and no model code (it is a repository of its own): the part comes from its catalog row
     "dlp_model_code_in_code": (LE, "    static final LightEngine NONE", '    static final String SAMPLE = "H0063";\n    static final LightEngine NONE'),
     "dlp_commented_value": (LE, '"(?m)^\\\\s*DlpType', '"(?m)^.*DlpType'),
     "fpga_none_shown": (LE, 'if ("NONE".equals(fpga)) fpga = "";', ""),

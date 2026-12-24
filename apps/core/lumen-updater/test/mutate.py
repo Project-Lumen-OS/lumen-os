@@ -18,7 +18,6 @@ CORE = "apps/core/lumen-updater/src/org/lumen/updater/"
 Z9X = "devices/g0082/apps/updater/target.spec"
 HB = "apps/updater/target.spec"
 P6 = "devices/g0058/apps/updater/target.spec"
-GEN = "apps/updater/tools/UpdaterTarget.java"
 T_CORE = "sh apps/core/lumen-updater/test/run.sh"
 T_HB = "sh apps/updater/test/neutral/run.sh"
 T_Z9X = "sh apps/updater/test/fixed/run.sh"
@@ -143,9 +142,6 @@ MUTANTS = [
     ("p6_dir", P6, "\ndir cache\n", "\ndir app_data\n", [T_CORE]),
     ("p6_wire_id", P6, "\ndevice play6\n", "\ndevice play7\n", [T_CORE, T_P6, T_WIRE]),
     # the program that writes Target.java from a spec: the channel tag folder, the guide address
-    ("gen_channel_slash", GEN, 'append(channel).append("/\\";\\n\\n")', 'append(channel).append("\\";\\n\\n")',
-     [T_CORE, T_Z9X]),
-    ("gen_guide_branch", GEN, '"/blob/main/%s\\")"', '"/blob/master/%s\\")"', [T_Z9X, T_P6]),
     ("kind_skip", CORE + "InstallKind.java", "RECOVERY(false, false, true, true)", "RECOVERY(false, false, false, true)",
      [T_CORE]),
     ("kind_payload", CORE + "InstallKind.java", "UPDATE_ENGINE(true, true, false, false)",
@@ -190,10 +186,6 @@ MUTANTS = [
     ("vabc_builder", CORE + "UpdateTarget.java", "compressedSnapshots = new TreeSet<>(Arrays.asList(wireIds));",
      "compressedSnapshots = new TreeSet<>();", [T_CORE, T_HB]),
     # the compressed-snapshot wire ids: the program reads devices/*/ota.conf vabc=yes, the test compares
-    ("vabc_gen_all", GEN, 'if (on.equals("yes")) ids.add(id);', 'ids.add(id);', [T_CORE, T_HB]),
-    ("vabc_gen_no", GEN, 'if (on.equals("yes")) ids.add(id);', 'if (on.equals("no")) ids.add(id);', [T_CORE, T_HB]),
-    ("vabc_gen_last", GEN, 'if (l.startsWith("vabc=")) on = l.substring(5).trim();',
-     'if (l.startsWith("vabc=") && on == null) on = "yes";', [T_CORE, T_HB]),
     ("vabc_conf_side", "apps/updater/test/neutral/run.sh", 'if c["vabc"] == "yes":', 'if c["vabc"] == "no":', [T_HB]),
     # PLAIN WORDS: no DSU, vbmeta or slot on screen, in any language (tools/i18n/ui_words.py), and the parity of the
     # updaters accepts a rewritten text only while the key keeps a text in that folder (test/parity/rewritten.txt)

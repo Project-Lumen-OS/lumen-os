@@ -1,7 +1,6 @@
 # Recipe of the Lumen Store module Sound info (apps/modules/soundinfo): channels and
 # Atmos objects of the film Kodi plays, read from its own sound track ahead of the playhead, shown through Lumen Core's
-# overlay host (Core API level 9). It talks to Lumen Core over the provider protocol of org.lumen.core. PUBLIC source
-# (docs/repo/publish_audit.py), free; ported parts keep their licences (NOTICE), signed by the Lumen module key.
+# overlay host (Core API level 9). It talks to Lumen Core over the provider protocol of org.lumen.core. Free; ported parts keep their licences (NOTICE), signed by the Lumen module key.
 app       LumenModuleSoundInfo
 module    lumen-module-api
 file      apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java src/org/lumen/control/vcontrol/Json.java

@@ -184,7 +184,7 @@ final class Z9xTests {
             check(Profile.of("G0082") == Profile.Z9X, "G0082 -> Z9X profile");
             for (Revisions.Row r : Revisions.TABLE) {
                 if (!r.profile.equals("z9x")) continue;
-                check(r.label.equals("XGIMI Z9X") && r.note.contains("Z9X_DSU_LIVE.md"), "row text " + r);
+                check(r.label.equals("XGIMI Z9X") && !r.note.isBlank() && !r.note.contains(".md"), "row text " + r);
                 if (r.verdict != RevisionVerdict.REFUSE) {
                     eq(r.product, "Product_dapeng", "stock product (getprop of the dumps) " + r);
                     eq(r.blobsSet, Revisions.Z9X_BLOBS_SET, "blobs set " + r);
@@ -570,7 +570,7 @@ final class Z9xTests {
             Lp.Metadata m = new Lp.Metadata();
             m.major = 10; m.minor = 2; m.headerSize = 256; m.flags = Lp.HEADER_FLAG_VIRTUAL_AB; m.rawHeader = new byte[256];
             long sec = 2048;
-            // the design notes + gsi-stock analysis 2 (lpdump), sizes in bytes
+            // the design notes + stock analysis 2 (lpdump), sizes in bytes
             String[][] parts = {{"system_a", "947302400"}, {"vendor_a", "1519472640"}, {"product_a", "131313664"}, {"system_ext_a", "33226752"}};
             for (String[] x : parts) {
                 long n = Long.parseLong(x[1]) / 512;

@@ -57,10 +57,7 @@ public final class CoreDoorTest {
     }
 
     private static byte[] der(String rel) throws Exception {
-        String certs = "tools/sign/release_certs/";     // keys/public/ of the public export (docs/repo/publish_audit.py)
-        Path p = root().resolve(rel);
-        if (!Files.exists(p) && rel.startsWith(certs)) p = root().resolve("keys/public/" + rel.substring(certs.length()));
-        String pem = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+        String pem = new String(Files.readAllBytes(root().resolve(rel)), StandardCharsets.UTF_8);
         return Base64.getDecoder().decode(pem.replaceAll("-----[A-Z ]+-----", "").replaceAll("\\s", ""));
     }
 
@@ -79,7 +76,7 @@ public final class CoreDoorTest {
     public void setUp() throws Exception {
         app = RuntimeEnvironment.getApplication();
         moduleCert = der("apps/core/lumen-module-api/test/keys/lumen-module-test.x509.pem");
-        otherCert = der("tools/sign/release_certs/platform.x509.pem");
+        otherCert = der("keys/public/platform.x509.pem");
         install("org.lumen.module.test", MODULE_UID, moduleCert);
         install("com.example.stranger", STRANGER_UID, otherCert);
         shadowOf(app.getPackageManager()).setPackagesForUid(MODULE_UID, "org.lumen.module.test");

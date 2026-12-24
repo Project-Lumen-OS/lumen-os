@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS brand drawables: copy rule (no shared library: each app
-# carries byte-identical copies, build_apk.sh needs no change).
+# carries byte-identical copies, ./gradlew app needs no change).
 #
 #   sh apps/core/lumen-ui/share/brand/sync.sh APP_DIR NAME...           copy drawable/NAME.xml -> APP_DIR/res/drawable/
 #   sh apps/core/lumen-ui/share/brand/sync.sh --check APP_DIR NAME...   exit 1 if a copy differs from the source

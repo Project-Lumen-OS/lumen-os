@@ -15,7 +15,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "devices"))
-import menu_layers  # noqa: E402  (menu profiles have one reader, devices/README.md)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 
 # stock node -> what Lumen shows for it: a row (one or more features), a header (None: a group without one), the
 # line, the correction settings sub page shown in place as a group, or nothing (the row lives in another Lumen
@@ -186,7 +187,7 @@ def main(argv):
     bad = n = 0
     for p in sorted(glob.glob(os.path.join(root, "devices/*/menu.json"))):
         dev = os.path.basename(os.path.dirname(p))
-        prof = menu_layers.effective(p)
+        prof = lumen_apps.menu(p)
         ks = [f for f in prof.get("features", {}) if f.startswith("keystone.") or f.startswith("zoom")]
         order = (prof.get("sections") or {}).get("keystone")
         if not ks:

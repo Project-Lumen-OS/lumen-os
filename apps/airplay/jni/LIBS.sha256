@@ -1,5 +1,0 @@
-# The native receiver library of the AirPlay pin (overlay/apps_v1/Z9xAirPlay.apk, PINS.sha256), built by
-# jni/build_native.sh 2026-12-07 (1.0.14 UxPlay NTP fix lumen-0012, jni/BUILDINFO.txt). tools/libs_from_pin.sh takes lib/ from that APK only when every
-# file matches; a rebuilt library gets new lines here in the same change as its new pin.
-6503b44d4bb0fa8f57b37f2707692b4146feca23829630f93b5b6caf2371d66f  lib/arm64-v8a/libz9xairplay.so
-f46d48e2917b47224617357c45c42bed96ff41fdd2e0cf8639c5d55ca1ada45f  lib/armeabi-v7a/libz9xairplay.so

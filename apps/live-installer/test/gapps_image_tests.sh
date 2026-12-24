@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # gapps_image_tests.sh: the Google services add-on image the in-trial installer builds (Erofs.java, Google.java),
-# checked with the real erofs-utils and the image's own lumen_gapps_addon.sh, on the Mac or Linux, no projector:
+# checked with the real erofs-utils and the image's own lumen_gapps_addon.sh, on macOS or Linux, no projector:
 #   bash apps/live-installer/test/gapps_image_tests.sh CLASSES_DIR
 # For the fake zip of release/ota/test/gapps_fixture.py (always) and the real MindTheGapps arm ATV zip of the HB at
 # lineage/gapps/ (a local input only, never copied; skipped when absent, also LF_GAPPS_ZIP=PATH):
@@ -98,7 +98,7 @@ image() {
   [ ! -s "$T/boot.out" ] || fail "boot run output: $(cat "$T/boot.out")"
   [ "$(gprop sys.lumen.gapps_addon)" = ok ] && [ "$(gprop sys.lumen.gapps_addon.fs)" = erofs ] \
     || fail "boot run: sys.lumen.gapps_addon=$(gprop sys.lumen.gapps_addon) fs=$(gprop sys.lumen.gapps_addon.fs): $(tail -n 3 "$T/logcat")"
-  # the one Google services signal of every model, which the Google sign-in helper starts on
+  # the one Google services signal of every model
   [ "$(gprop sys.lumen.gapps)" = "mounted:6" ] || fail "boot run: sys.lumen.gapps=$(gprop sys.lumen.gapps), want mounted:6"
   grep -q "^$R/mnt/lumen_gapps_addon erofs .*context=u:object_r:system_file:s0\$" "$T/mounts" || fail "mount: $(cat "$T/mounts")"
   echo "     $(cat "$W/cli.out") ($n files)"

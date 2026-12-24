@@ -13,7 +13,7 @@ last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps
 overlay panel with no activity: the old custom toast is dropped, the card shows for its time, in ru and ar).
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-ui` and
-`tools/devices/assemble_app.py` copies `src/` (and `res/`, if any) into the app tree before `apps/build_apk.sh` runs.
+A recipe takes `src/` (and `res/`, if any) into the app ([README-apps.md](../../../image-plan/README-apps.md)).
 Modules are closed: an app never shadows or drops a module file. Resources of a module are named `lumen_*`.
 
 Users: LumenInstaller, LumenDsuInstall (apps/<App>/app.layers), LumenEyeGuard, LumenProjector, LumenTvInput

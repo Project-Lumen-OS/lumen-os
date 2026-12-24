@@ -4,7 +4,7 @@ package org.lumen.x50.eyeguard;
 /**
  * When to run the fail-safe and what to tell the user (pure, host-tested with a fake clock). Used from the watch
  * thread only: {@link #tick} on every poll of the drawer state, {@link #done} with each result of {@link Enforce#run}
- * (which runs on the HAL thread; at most one at a time). No vendor setting is ever written (gsi-stock analysis
+ * (which runs on the HAL thread; at most one at a time). No vendor setting is ever written (stock analysis
  * the design notes): the only action is this app's own full-screen cover.
  *
  * An episode starts when the drawer state becomes unsafe (NuiState.unsafe: missing, bad, set-up failure, exited, not

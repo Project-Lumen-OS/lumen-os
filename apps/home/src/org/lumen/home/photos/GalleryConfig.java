@@ -5,7 +5,7 @@ package org.lumen.home.photos;
  * The Gallery screensaver's Unsplash access (asset gallery/unsplash.conf, key=value lines): {@code access_key} (the
  * Access Key of Lumen OS's application at unsplash.com/oauth/applications), {@code api} (another address that answers
  * as api.unsplash.com, such as a Lumen server that adds the key itself; https only) and {@code topics} (Unsplash topic
- * ids, comma separated; default Nature). The file is not part of the public source (docs/repo/export_repo.py keeps it
+ * ids, comma separated; default Nature). The file is not part of the public source (.gitignore keeps it
  * private): a build without it uses Wikimedia Commons only. Plain Java.
  */
 final class GalleryConfig {

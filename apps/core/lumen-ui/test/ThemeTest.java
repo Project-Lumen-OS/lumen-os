@@ -30,7 +30,7 @@ public final class ThemeTest {
         ring("dark", Palette.dark());
         sand(Palette.light());
         fill(Palette.light(), Palette.dark());
-        String gsi = Paths.get(a[0]).toAbsolutePath().getParent().getParent().getParent().toString();
+        String gsi = Paths.get(a[0]).toAbsolutePath().toString();
         overlay(gsi + "/apps/overlays/packageinstaller/res/values/lumen_pkg_colors.xml", Palette.light());
         overlay(gsi + "/apps/overlays/packageinstaller/res/values-night/lumen_pkg_colors.xml", Palette.dark());
         noLightCopies(gsi);

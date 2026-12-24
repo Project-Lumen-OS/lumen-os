@@ -135,8 +135,8 @@
     [S] time=2026-11-26 11:31:07 message=<Give Device Power Status> 08:8F (ACK)
     [R] time=2026-11-26 11:31:08 message=<Report Power Status> 80:90:01
     [H] time=2026-11-26 11:31:08 hotplug port=1 connected=true
-    [S] time=2026-11-26 11:31:11 message=<Routing Change> <mac> (ACK)
-    [S] time=2026-11-26 11:31:11 message=<Routing Change> <mac> (ACK)
+    [S] time=2026-11-26 11:31:11 message=<Routing Change> 0F:80:00:00:10:00 (ACK)
+    [S] time=2026-11-26 11:31:11 message=<Routing Change> 0F:80:00:00:20:00 (ACK)
     [S] time=2026-11-26 11:31:12 message=<Set Stream Path> 0F:86:20:00 (ACK)
     [R] time=2026-11-26 11:31:12 message=<Report Physical Address> 8F:84:10:00:04
     [S] time=2026-11-26 11:31:12 message=<Give Osd Name> 08:46 (ACK)
@@ -144,7 +144,7 @@
     [R] time=2026-11-26 11:31:13 message=<Set Osd Name> 80:47 <Redacted len=13>
     [S] time=2026-11-26 11:31:13 message=<Give Device Vendor Id> 08:8C (ACK)
     [R] time=2026-11-26 11:31:13 message=<Device Vendor Id> 8F:87:08:00:46
-    [S] time=2026-11-26 11:31:15 message=<Routing Change> <mac> (ACK)
+    [S] time=2026-11-26 11:31:15 message=<Routing Change> 0F:80:20:00:10:00 (ACK)
     [R] time=2026-11-26 11:31:16 message=<Text View On> 80:0D
     [R] time=2026-11-26 11:31:16 message=<Active Source> 8F:82:10:00
     [R] time=2026-11-26 11:31:16 message=<Menu Status> 80:8E:00
@@ -153,9 +153,9 @@
     [S] time=2026-11-26 11:31:16 message=<Set Stream Path> 0F:86:10:00 (ACK)
     [R] time=2026-11-26 11:31:17 message=<Active Source> 8F:82:10:00
     [R] time=2026-11-26 11:31:17 message=<Menu Status> 80:8E:00
-    [S] time=2026-11-26 11:31:23 message=<Routing Change> <mac> (ACK)
+    [S] time=2026-11-26 11:31:23 message=<Routing Change> 0F:80:10:00:20:00 (ACK)
     [S] time=2026-11-26 11:31:24 message=<Set Stream Path> 0F:86:20:00 (ACK)
-    [S] time=2026-11-26 11:31:28 message=<Routing Change> <mac> (ACK)
+    [S] time=2026-11-26 11:31:28 message=<Routing Change> 0F:80:20:00:10:00 (ACK)
     [S] time=2026-11-26 11:31:29 message=<Set Stream Path> 0F:86:10:00 (ACK)
     [R] time=2026-11-26 11:31:29 message=<Active Source> 8F:82:10:00
     [R] time=2026-11-26 11:31:29 message=<Menu Status> 80:8E:00

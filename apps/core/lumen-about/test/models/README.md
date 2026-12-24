@@ -1,6 +1,6 @@
 # Per-model inputs of the firmware versions (AboutTest.modelTests)
 
-Taken from the stock dumps on build-host `~/devices` (2026-11-18), trimmed to what the rows read, no serials:
+Taken from the stock dumps (2026-11-18), trimmed to what the rows read, no serials:
 
 - `<code>.props`: the properties (getprop of the unit's LumenDump or info dump; H0061, H0062 and H0063 from the build.prop
   files of the official V1.2.99 firmware, one image for the three codes) plus `kernel=` (the release in /proc/version).

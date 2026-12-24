@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// lumen-signal host tests (docs/repo/TESTING.md): ./gradlew :lumen-signal:check  (test/run.sh calls the same)
+// lumen-signal host tests (docs/TESTING.md): ./gradlew :lumen-signal:check  (test/run.sh calls the same)
 //   test             JUnit 5 + Truth: SignalTest, AppsCardTest, LocalVideoTest, OkHoldTest, HdmiRxTest (test/java)
 //   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric)
 //   scripts          check_signal.py, check_hdmirx.py, the HDMI receiver bridge on a fake root
@@ -26,7 +26,7 @@ sourceSets.main {
     }
 }
 
-// the Android classes of the Robolectric pilot (android.jar + framework headers, as the Android compiles of run.sh)
+// the Android classes of the Robolectric tests (android.jar + framework headers, as the Android compiles of run.sh)
 sourceSets.named("android") {
     java {
         srcDirs(src, ui)

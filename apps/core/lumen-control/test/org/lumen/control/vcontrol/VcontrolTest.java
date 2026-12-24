@@ -31,10 +31,10 @@ import org.lumen.control.utils.LanAddress;
  * them, field for field (CallBackCenter + Gson). java ... VcontrolTest <gsi tree>
  */
 public final class VcontrolTest {
-    private static final String PHONE = "<lan-ip>";
-    private static final String TCP_PHONE = "/<lan-ip>:50000";
+    private static final String PHONE = "192.0.2.20";
+    private static final String TCP_PHONE = "/192.0.2.20:50000";
     private static final String UDP_AGREEMENT_1 =
-            "\"agreement\":{\"agreementType\":0,\"isTcp\":true,\"msgId\":\"1\",\"phoneIp\":\"<lan-ip>\",\"port\":13145}}";
+            "\"agreement\":{\"agreementType\":0,\"isTcp\":true,\"msgId\":\"1\",\"phoneIp\":\"192.0.2.20\",\"port\":13145}}";
 
     private static FakeSink sink;
     private static FakeFacts facts;
@@ -81,13 +81,13 @@ public final class VcontrolTest {
     private static String status(int action, String msgid, int state) {
         return "{\"action\":" + action + ",\"endScreenCapTime\":0,\"msgid\":\"" + msgid + "\",\"startScreenCapTime\":0,"
                 + "\"status\":{\"state\":" + state + "},\"type\":0,\"agreement\":{\"agreementType\":0,\"isTcp\":true,"
-                + "\"msgId\":\"" + msgid + "\",\"phoneIp\":\"<lan-ip>\",\"port\":13145}}";
+                + "\"msgId\":\"" + msgid + "\",\"phoneIp\":\"192.0.2.20\",\"port\":13145}}";
     }
 
     /** The XGIMI app's discovery broadcast to UDP 16752. */
     private static void discovery() {
         eq("discovery answer", "{\"action\":9999,\"deviceInfo\":{\"currentVolume\":0,\"device\":\"horse_popular\","
-                + "\"deviceip\":\"<lan-ip>\",\"devicename\":\"XGIMI X50 Ultra\",\"devicetype\":\"unkonwn\","
+                + "\"deviceip\":\"192.0.2.50\",\"devicename\":\"XGIMI X50 Ultra\",\"devicetype\":\"unkonwn\","
                 + "\"maxVolume\":0,\"pid\":\"0123456789ABCDEF\",\"productName\":\"Product_dianapro\",\"versioncode\":0},"
                 + "\"endScreenCapTime\":0,\"msgid\":\"1\",\"startScreenCapTime\":0,\"type\":0," + UDP_AGREEMENT_1,
                 udp("{\"action\":9998,\"msgid\":\"1\",\"appid\":\"1\"}"));
@@ -101,10 +101,10 @@ public final class VcontrolTest {
     /** Connect over TCP with an auth code of a phone stock would ask a code from: answered at once. */
     private static void connect() {
         eq("connect answer", "{\"action\":10001,\"deviceInfo\":{\"currentVolume\":7,\"device\":\"horse_popular\","
-                + "\"devicetype\":\"unkonwn\",\"ipaddress\":\"/<lan-ip>:50000\",\"mac\":\"\",\"maxVolume\":15,"
+                + "\"devicetype\":\"unkonwn\",\"ipaddress\":\"/192.0.2.20:50000\",\"mac\":\"\",\"maxVolume\":15,"
                 + "\"pid\":\"0123456789ABCDEF\",\"productName\":\"Product_dianapro\",\"versioncode\":20500408},"
                 + "\"endScreenCapTime\":0,\"msgid\":\"7\",\"startScreenCapTime\":0,\"type\":0,\"agreement\":{"
-                + "\"agreementType\":1,\"isTcp\":true,\"msgId\":\"7\",\"phoneIp\":\"/<lan-ip>:50000\",\"port\":13145}}",
+                + "\"agreementType\":1,\"isTcp\":true,\"msgId\":\"7\",\"phoneIp\":\"/192.0.2.20:50000\",\"port\":13145}}",
                 tcp("{\"action\":10000,\"msgid\":\"7\",\"authCode\":{\"authState\":2,\"phoneUid\":\"u1\"}}"));
         Vcontrol z9x = new Vcontrol(VcontrolModels.of("G0082"), facts, sink);
         yes("Z9X connect: its own version code",
@@ -114,7 +114,7 @@ public final class VcontrolTest {
     private static void heartbeat() {
         eq("heartbeat, blank msgid is 0, no TCP", "{\"action\":10003,\"endScreenCapTime\":0,\"msgid\":\"0\","
                 + "\"startScreenCapTime\":0,\"type\":0,\"agreement\":{\"agreementType\":0,\"isTcp\":false,\"msgId\":\"0\","
-                + "\"phoneIp\":\"<lan-ip>\"}}",
+                + "\"phoneIp\":\"192.0.2.20\"}}",
                 x50.handle(Request.parse("{\"action\":10002,\"msgid\":\" \"}"), Peer.udp(PHONE), null));
     }
 
@@ -131,7 +131,7 @@ public final class VcontrolTest {
         eq("keyMode unknown types run nothing", "", sink.all());
         eq("power off: 20001 with the msgid as sent (none)", "{\"action\":20001,\"endScreenCapTime\":0,"
                 + "\"startScreenCapTime\":0,\"type\":0,\"agreement\":{\"agreementType\":0,\"isTcp\":true,\"msgId\":\"0\","
-                + "\"phoneIp\":\"<lan-ip>\",\"port\":13145}}",
+                + "\"phoneIp\":\"192.0.2.20\",\"port\":13145}}",
                 udp("{\"action\":20000,\"controlCmd\":{\"mode\":6,\"type\":0}}"));
         eq("power off is the power key", "REMOTE_KEY POWER CLICK", sink.all());
         sink.ran.clear();
@@ -192,7 +192,7 @@ public final class VcontrolTest {
         sink.ran.clear();
         yes("app search", udp("{\"action\":9998,\"appid\":\"1\",\"msgid\":\"1\"}").startsWith("{\"action\":9999,\"deviceInfo\":{"));
         for (int state : new int[] {-1, 0, 1, 2}) {
-            String r = tcp("{\"action\":10000,\"appid\":\"1\",\"authCode\":{\"authState\":" + state + ",\"ip\":\"<lan-ip>\","
+            String r = tcp("{\"action\":10000,\"appid\":\"1\",\"authCode\":{\"authState\":" + state + ",\"ip\":\"192.0.2.50\","
                     + "\"phoneName\":\"Pixel 7\",\"phoneUid\":\"6f1c\",\"timeOut\":0},\"msgid\":\"1\"}");
             yes("app connect, auth state " + state + ": 10001 (the app logs it as paired)", r != null && r.startsWith("{\"action\":10001,"));
         }
@@ -249,7 +249,7 @@ public final class VcontrolTest {
         eq("picture wall", status(70004, "9", 0), udp("{\"action\":70004,\"msgid\":\"9\"}"));
         eq("unknown action", "{\"action\":12346,\"endScreenCapTime\":0,\"extraInfo\":{\"message\":\"Unknown exception\"},"
                 + "\"msgid\":\"9\",\"startScreenCapTime\":0,\"type\":0,\"agreement\":{\"agreementType\":0,\"isTcp\":true,"
-                + "\"msgId\":\"9\",\"phoneIp\":\"<lan-ip>\",\"port\":13145}}", udp("{\"action\":12345,\"msgid\":\"9\"}"));
+                + "\"msgId\":\"9\",\"phoneIp\":\"192.0.2.20\",\"port\":13145}}", udp("{\"action\":12345,\"msgid\":\"9\"}"));
         eq("no action is action 0", true, udp("{}").startsWith("{\"action\":1,"));
         eq("not JSON", null, udp("KEYPRESSES:49"));
         eq("an array", null, udp("[1,2]"));
@@ -389,8 +389,8 @@ public final class VcontrolTest {
     }
 
     private static void lan() throws IOException {
-        // the private ranges are joined at run time: the public export check refuses them as literal addresses
-        for (String a : new String[] {"<lan-ip>", String.join(".", "10", "0", "0", "1"), String.join(".", "172", "16", "5", "1"),
+        // the private ranges are joined at run time: release/ota/check_publish.py refuses them as literal addresses
+        for (String a : new String[] {"192.0.2.2", String.join(".", "10", "0", "0", "1"), String.join(".", "172", "16", "5", "1"),
                 "127.0.0.1", "169.254.1.1", "fd" + "00::1", "fe80::1", "::1"}) {
             yes("LAN " + a, LanAddress.isLan(InetAddress.getByName(a)));
         }
@@ -403,8 +403,8 @@ public final class VcontrolTest {
     private static final String SALT = "org.lumen.control.vcontrol.pid:";
 
     private static void pid() {
-        String p = HashedId.of(SALT, "<serial>", 8);
-        eq("pid stable", p, HashedId.of(SALT, "<serial>", 8));
+        String p = HashedId.of(SALT, "XHNTEST00001", 8);
+        eq("pid stable", p, HashedId.of(SALT, "XHNTEST00001", 8));
         yes("pid is 16 hex", p.matches("[0-9A-F]{16}"));
         yes("pid is not the serial", !p.contains("XHN4"));
         yes("pid differs per serial", !p.equals(HashedId.of(SALT, "XHN4RZEC9YX7", 8)));
@@ -515,7 +515,7 @@ public final class VcontrolTest {
     /** A sender outside the LAN gets nothing and runs nothing, on every input. */
     private static void notLan() throws Exception {
         VcontrolServer stock = new VcontrolServer(x50, Endpoints.STOCK, (what, t) -> { });
-        yes("the projector's server answers the LAN", stock.lan.test(InetAddress.getByName("<lan-ip>")));
+        yes("the projector's server answers the LAN", stock.lan.test(InetAddress.getByName("192.0.2.20")));
         yes("the projector's server ignores the internet", !stock.lan.test(InetAddress.getByName("8.8.8.8")));
         try (DatagramSocket phone = new DatagramSocket(0, InetAddress.getLoopbackAddress())) {
             Endpoints e = new Endpoints(freeUdp(), freeUdp(), phone.getLocalPort(), freeTcp());

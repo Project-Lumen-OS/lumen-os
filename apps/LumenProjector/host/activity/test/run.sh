@@ -26,14 +26,14 @@ mkdir -p "$HERE" && cp -R "$HOST/." "$HERE/" && cp -R "$G/vendors/xgimi/hal/mt96
 # the app folder now has the name of the source folder of the one app: its core, core.shared and the rest stay readable
 for f in "$G"/apps/LumenProjector/*; do [ -e "$HERE/${f##*/}" ] || ln -s "$f" "$HERE/${f##*/}"; done
 for f in "$G"/* "$G"/apps/*; do [ -e "$OUT/g/${f#"$G"/}" ] || ln -s "$f" "$OUT/g/${f#"$G"/}"; done
-G=$(python3 -B "$G/tools/devices/menu_layers.py" --view "$G" "$OUT/menu_view")   # menu profiles as readers see them (devices/README.md)
+sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 S=$HERE/src/org/lumen/x50/projector
 # the main compile list: test/javac_main.txt, the one list of this suite and test/menu_mutate.py
 python3 -B "$HOST/test/javac_list.py" "$HOST/test/javac_main.txt" A="$HERE" S="$S" G="$G" > "$OUT/main.txt"
 jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" @"$OUT/main.txt"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ProjectorTest "$HERE" "$G"
 # the remote pairing is the shared apps/core/lumen-remote module: its tests are apps/core/lumen-remote/test/run.sh
-# x50-hdmi: HDMI / sound sequences, rules and the Android glue (devices/g0111/stock analysis)
+# x50-hdmi: HDMI / sound sequences, rules and the Android glue (stock analysis)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HdmiAudioTest "$HERE"
 # Lumen Home's Projector tab requests (PanelReceiver -> HomePanel)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HomePanelTest
@@ -80,8 +80,12 @@ fi
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.projector.refresh.UiRateFamilyTest "$G" "$S/App.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.TitanUxTest
 # the option "Allow lowering brightness at F5.5 and F7" against the vendor's aperture chain and laser
-# tables (IrisLight)
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.IrisLightTest
+# tables (IrisLight). The tables are files of the vendor and not in this repository, so its calls have a recording of
+# their own, which is compared where the tables are
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/iris_halt.txt" -cp "$OUT" org.lumen.x50.projector.IrisLightTest
+if [ -d "$HOST/test/fixtures/iris_light/g0111_tester" ]; then
+  cmp "$OUT/iris_halt.txt" "$HOST/test/golden/iris_light_hal.txt" || { echo "iris light wire: FAILED"; exit 1; }
+fi
 # rs30-parity-projection: the corner and rotation window session, the stock game check, the rotation dial, the lens
 # memory list and the ArgSpec float range / string words (GeometryTest); an earlier change: the lens memory's own restore without
 # autofocus (LensSnapshot, the option per position) and the shift page's fine steps (GeometryTest.LensRecall)

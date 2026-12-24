@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The signed update manifest (schema 1: tools/ota/make_manifest.py, tools/devices/ota/make_manifest.py,
+ * The signed update manifest (schema 1: release/ota/make_manifest.py, tools/devices/ota/make_manifest.py,
  * tools/play6/ota/make_manifest_play6.py). Parsed only after its signature was verified. What a package must carry
  * follows this model's InstallKind (payloadFacts). Deltas: "delta" entries of "packages" (the 1.0.9 form, read by every
  * updater) and the optional "incremental" list (read only by updaters that fall back to the full package when a delta

@@ -19,12 +19,10 @@ The recipes (`apps/updater/LumenUpdater.layers` with its byte copies in the HB l
 next to their target data) name `include apps/updater/app.modules` (the shared modules, `R_EXTRA_PACKAGES`, the skip
 list), their manifest and one `gen` line:
 
-    gen       apps/updater/tools/UpdaterTarget.java <spec> src/org/lumen/updater/Target.java
+    gen       updater-target <spec> src/org/lumen/updater/Target.java
 
-`tools/devices/assemble_app.py` runs the program (`java apps/updater/tools/UpdaterTarget.java SPEC --root <gsi>`,
-one JDK file, the JDK of the APK build) and puts its output into the assembled tree. `Target.java` is never kept in
-the tree; the gates read the assembled tree as before (`tools/release/gate.py`, `tools/play6/z9x_gate.sh`), and
-`./gradlew updaterTargets` writes every model's `Target.java` to `build/gradle/updater-targets/<code>/` for a look.
+`./gradlew assembleApps` makes the class out of the data (`UpdaterTargetRenderer.kt` in image-plan) and puts it into the assembled tree. `Target.java` is never kept in
+the tree. `sh tools/apps/app tree <model> LumenUpdater <directory>` writes the sources of one model for a look.
 
 ## The target spec
 
@@ -60,8 +58,8 @@ and its `devices/<code>/ota.conf` adds its wire id to the compressed-snapshot li
 against `ota.conf`, the recipe copies), `fixed` (the Z9X: the fixed channel tag with its beta file, the guide links)
 and `recovery` (the Play 6: its own channel, no beta). The shared code has its own suite
 (`apps/core/lumen-updater/test/run.sh`, with the facts of every recipe's target, `TargetFactsTest`) and mutants
-(`apps/core/lumen-updater/test/mutate.py`, also on the specs and on `tools/UpdaterTarget.java`). Suites
-`lumenupdater_ota`, `updater_fixed`, `updater_recovery` of `tools/arch/suites.sh`.
+(`apps/core/lumen-updater/test/mutate.py`, also on the specs). Suites
+the rows with `apps/updater` in `tools/suites.tsv`.
 
 ## History
 

@@ -22,7 +22,7 @@ import java.util.Map;
  * <ul>
  *   <li>Stock timing: X50 stock sniffer power-on (the working notes): TV Report Physical Address
  *       11:46:57.060, Give System Audio Mode Status 11:47:09.552 (discovery done, 12.49 s), one Request Short Audio
- *       Descriptor <mac> at 11:47:10.370; no Request ARC Termination at the wake.</li>
+ *       Descriptor 05:A4:02:07:0A:0C at 11:47:10.370; no Request ARC Termination at the wake.</li>
  *   <li>AOSP (Lumen services.jar HdmiCecLocalDeviceTv.changeSystemAudioMode:386-392): an app's setSystemAudioMode while
  *       a DeviceDiscoveryAction runs turns System Audio off (and so ARC: Request ARC Termination).</li>
  *   <li>RequestSadAction: the enabled query_sad codecs, four per message (MAX_SAD_PER_REQUEST = 4).</li>
@@ -199,8 +199,8 @@ public final class WakeReplayTest {
             eq(w + "no <Request ARC Termination> at the wake (stock trace)", false, contains(bus, "05:C4"));
             eq(w + "ARC is started by the framework when the discovery is done, stock time 12.49 s", true,
                     bus.contains(DISCOVERY_DONE_MS + " 05:C3"));
-            eq(w + "one <Request Short Audio Descriptor>, the stock codecs AC-3 DTS E-AC-3 TrueHD (<mac>)",
-                    Arrays.asList(DISCOVERY_DONE_MS + " <mac>"), sads(bus));
+            eq(w + "one <Request Short Audio Descriptor>, the stock codecs AC-3 DTS E-AC-3 TrueHD (05:A4:02:07:0A:0C)",
+                    Arrays.asList(DISCOVERY_DONE_MS + " 05:A4:02:07:0A:0C"), sads(bus));
             eq(w + "the HB vendor rewrites the inputs' EDID twice, as on stock (ARC on, one SAD answer)", 2, edidRewrites);
         }
         eq("lamp-only standby exit: the app may still ask the soundbar (no framework restart)", true,

@@ -6,7 +6,7 @@ package org.lumen.info.hal;
  * Z9X HB (goat_elegant), bound to the stock vendor firmware (LumenInfo: HbGmpf). Plain Java, no Android
  * API: the transport reads ro.vendor.build.version.incremental and asks {@link #accepted} in its version guard.
  *
- * XGIMI edited the "frozen" V1 in place between the stock firmwares (gsi-stock analysis section
+ * XGIMI edited the "frozen" V1 in place between the stock firmwares (stock analysis section
  * 2.1): V6.16.24 answers V61624, V6.17.12 answers V61712. The 6.17.12 table (stock analysis
  * aidl_codes_v61712.tsv) keeps all 1159 rows of 6.16.24 (one signature changed, FOCUS 102 doProImgFusionOverlap,
  * never sent) and appends 40 methods; every call this app can send has the same code and signature in both tables

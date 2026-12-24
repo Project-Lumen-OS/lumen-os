@@ -124,7 +124,7 @@ public final class HalSinkTest {
     }
 
     private static void a2dp() {
-        String ugreen = "AA:BB:CC:DD:5F:30", lg = "<mac>";
+        String ugreen = "AA:BB:CC:DD:5F:30", lg = "04:4E:AF:00:01:01";
         // a tester 2026-11-14: the stored LG SK8 was unpaired, the UGREEN is connected
         C.eq("stale stored address: the connected device", ugreen, A2dpPick.device(lg, l(ugreen)));
         C.eq("stored device connected: it", lg, A2dpPick.device(lg, l(ugreen, lg)));

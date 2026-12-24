@@ -2,7 +2,7 @@
 # projector whose stock menu hides 3D while its hardware shows it, as the module's own menu row. It talks to Lumen Core
 # over the provider protocol of org.lumen.core (capability stereo, Core API 6); the row's texts are the menu's 3D texts
 # (apps/core/lumen-menu lumen_strings_3d.xml, every language) and the shared 3D title (lumen-common-strings).
-# Source public (docs/repo/publish_audit.py: the 3D modules), signed by the Lumen module key.
+# Signed by the Lumen module key.
 app       LumenModule3d
 module    lumen-module-api
 module    lumen-common-strings

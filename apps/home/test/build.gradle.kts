@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// Lumen Home host tests on Gradle (docs/repo/TESTING.md), so far the photo screensavers (org.lumen.home.photos):
+// Lumen Home host tests on Gradle (docs/TESTING.md), so far the photo screensavers (org.lumen.home.photos):
 //   ./gradlew :LumenHome:check     JUnit 5 + Truth: PhotosTest (Photos: index, store, Ken Burns, USB pick, setup
 //                                  screen), GalleryTest (Gallery: Unsplash, Wikimedia Commons, the daily refresh)
 //   ./gradlew :LumenHome:pitest    the mutation score of org.lumen.home.photos
-// Home's other suites still run from tools/run_tests.sh (their own run.sh scripts), which also runs this module.
+// Home's other suites are scripts with a row in tools/suites.tsv each.
 plugins {
     id("lumen.host-test")
     id("lumen.pitest")

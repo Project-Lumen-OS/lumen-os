@@ -5,7 +5,7 @@ normal boot: every init trigger needs `ro.gsid.image_running=1`.
 
 | file in the image | from | mode |
 |---|---|---|
-| /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk | `sh apps/live-installer/build.sh`, re-signed with the image's platform key | 0644 |
+| /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk | `./gradlew app -Papp=LumenDsuInstall`, signed with the image's platform key | 0644 |
 | /system/etc/init/lumen_dsu_install.rc | `apps/live-installer/image/lumen_dsu_install.rc` | 0644 |
 | /system/etc/lumen/lumen_dsu_install.sh | `apps/live-installer/image/lumen_dsu_install.sh` | 0755 root |
 | prop `ro.lumen.dsu_install=1` (optional; `0` is the kill switch) | build props | |
@@ -26,7 +26,7 @@ Composer hooks:
   every rc trigger needs `ro.gsid.image_running=1`, `verify.tsv` checks the image paths and modes,
   `hb_lumen_prop.txt` sets `ro.lumen.dsu_install=1`. None of it is a Z9X gate input.
 - X50 (branch `x50-port`, t8): `devices/g0111/image/compose_x50.sh` stages the APK (g0111 platform key,
-  `build_apps.sh g0111`), the rc and the script, `verify.tsv` checks paths, modes, labels and the rc gating,
+  ./gradlew apps`), the rc and the script, `verify.tsv` checks paths, modes, labels and the rc gating,
   `x50_prop.txt` sets `ro.lumen.dsu_install=1`. No Setup / Updater fork (the X50 Setup is the Z9X base APK with the
   base's platform key, a g0111 fork would lose its signature permissions; there is no updater): the offer is the
   app's own home-screen entry `.Offer`, switched on by `OfferReceiver` only during a DSU try. The install is gated by the engine's table
@@ -38,7 +38,7 @@ Composer hooks:
   The 1.0.9 base already has everything else the install needs: `/system/etc/lumen/blobs_allow.txt` (set
   `z9x-v61558-b`), `lumen_blobs.sh`, `gapps_allow.txt` with the MindTheGapps `zip=` block, `lumen_gapps_addon.sh`, `lumen_ota_v1.sh`
   (identical to this tree). No `lumen_ota.sh` in the Z9X image (the Z9X keeps its own `lumen_ota_v1.sh`), so no
-  first-start escape to stock there. The release recipe (`devices/g0082/image/steps.tsv` + `devices/g0082/pins` pin) still needs the maintainer's re-record.
+  first-start escape to stock there. The release recipe (`image-plan/layer/recipes/z9x.tsv` + `devices/g0082/pins` pin) still needs the maintainer's re-record.
 
 The image already has what the engine runs: `dmctl`, toybox `losetup` / `mount`, `gsi_tool`, `app_process`,
 `service` (Z9X) and the HB's own `/system/bin/bootctl` (devices/g0130/image/BOOTCTL.md). UNPROVEN on a unit:

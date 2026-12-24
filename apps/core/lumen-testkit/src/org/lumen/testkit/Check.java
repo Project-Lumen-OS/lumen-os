@@ -57,10 +57,9 @@ public final class Check {
     }
 
     /** The app recipe a device builds APP with (its own devices/<c>/app/<APP>.layers or its family's), with
-     *  {codename} and {device}/ resolved: tools/devices/assemble_app.py --show (devices/README.md). */
+     *  {codename} and {device}/ resolved: tools/apps/app recipe. */
     public static String recipe(File gsi, String codename, String app) throws Exception {
-        return "\n" + run(gsi, "python3", new File(gsi, "tools/devices/assemble_app.py").getPath(), "--root", gsi.getPath(),
-                "--device", codename, "--app", app, "--show");
+        return "\n" + run(gsi, "sh", new File(gsi, "tools/apps/app").getPath(), "--root", gsi.getPath(), "recipe", codename, app);
     }
 
     /** A device's data file NAME (devices/<c>/NAME, else its nearest family folder's): tools/devices/layered.py --find. */
