@@ -310,24 +310,12 @@ class Facts(unittest.TestCase):
         with open(seed, "w") as f:
             json.dump(LIVE, f)
         url = base + "/update-rs20-beta.json"
-        # The first file of a channel needs the table of the separate Lumen Installer. Without it the kit says so, and
-        # the previous channel is given by hand, with the same result.
         r, out = run(url, "", "first.json")
-        self.assertNotEqual(r.returncode, 0)
-        self.assertEqual(r.stdout, "")
-        self.assertFalse(os.path.lexists(out))
-        self.assertNotIn("Traceback", r.stderr)
-        self.assertIn("Installer", r.stderr)
-        self.assertIn("LIVE_BETA=<file or URL", r.stderr)
-        opened = os.path.join(t, "open.json")
-        with open(opened, "w") as f:
-            json.dump(dict(LIVE, trial_only=False), f)
-        r, out = run(opened, "explicit", "from-seed.json")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         m = json.load(open(out))
         self.assertEqual((m["device"], m["channel"], m["model"], m["version"], m["version_code"], m["packages"]),
                          (WIRE, WIRE + "-beta", "G0087", "1.0.10-beta16", 1001016, []))
-        # G0087 permits installation from the trial in the registry and in the explicit seed above.
+        # The registry permits the installation of G0087 from the trial.
         self.assertIs(m["trial_only"], False)
         self.assertEqual(m["requires"], {"vendor_incremental": ["v1.6.52"], "min_version_code": 0,
                                          "blobs_set": ["z9x-v61558-b"]})

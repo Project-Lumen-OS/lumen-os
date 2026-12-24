@@ -22,6 +22,8 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 HERE = Path(os.path.abspath(__file__)).parent
@@ -242,9 +244,17 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
           and oc.get("stage_channel") == iid + "-test", "%s ota.conf: wire id, tag x50, package tag, stage channel %s" % (c, oc))
     check("+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-test.json" % iid in pub,
           "%s prop file: the public image reads %s-test" % (c, iid))
-    r = subprocess.run([sys.executable, "-B", str(G / "release/ota/make_otacerts.py"), "--device", c, "--root", str(G),
-                        "--check", str(D / "image" / "otacerts.zip")], capture_output=True, text=True)
-    check(r.returncode == 0, "%s otacerts.zip = its ota + ota_next certificates: %s" % (c, (r.stdout + r.stderr).strip()[-200:]))
+    # the build makes otacerts.zip (./gradlew otaCerts), here the same program makes it for this model alone
+    with tempfile.TemporaryDirectory() as tmp:
+        made = Path(tmp) / "otacerts.zip"
+        r = subprocess.run([sys.executable, "-B", str(G / "release/ota/make_otacerts.py"), "--device", c, "--root", str(G), "--out", str(made)],
+                           capture_output=True, text=True)
+        got = []
+        if r.returncode == 0:
+            with zipfile.ZipFile(made) as z:
+                got = [z.read(n) for n in z.namelist()]
+        check(got == [(D / "certs" / n).read_bytes() for n in ("ota.x509.pem", "ota_next.x509.pem")],
+              "%s otacerts.zip = its ota + ota_next certificates: %s" % (c, (r.stdout + r.stderr).strip()[-200:]))
     check(not [x for x in pub if re.search(r"adb\.tcp|adb\.secure=0|G0100|G0111|x50max|dianamax|dianapro", x)], "%s prop file: public, no X50 name" % c)
     plan = image_plan.plan(c)
     check(plan.words["recipe"] == "x50" and plan.words["MODEL"] == mc and plan.words["PREFIX"] == iid,

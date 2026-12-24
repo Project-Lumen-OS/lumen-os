@@ -60,9 +60,10 @@ devices-hb-audio-mutate	mutants	-	tools/devices/test/hb_audio_mutate.py
 devices-hb-beta6-mutate	mutants	-	tools/devices/test/hb_beta6_mutate.py
 devices-hb-gmpf-hash	test	-	tools/devices/test/hb_gmpf_hash_test.sh
 devices-hb-menu-mutate	mutants	-	tools/devices/test/hb_menu_mutate.py
+devices-hb-revisions-mutate	mutants	room:45	tools/devices/test/hb_revisions_mutate.sh
 devices-image-plan	test	-	tools/devices/test/image_plan_test.py
-devices-installer-catalog	test	file:tools/devices/installer_index.py	tools/devices/test/installer_catalog_test.py
-devices-installer-catalog-mutate	mutants	file:tools/devices/installer_index.py	tools/devices/test/installer_catalog_mutate.py
+devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
+devices-installer-catalog-mutate	mutants	-	tools/devices/test/installer_catalog_mutate.py
 devices-installer-cow-mutate	mutants	-	tools/devices/test/installer_cow_mutate.py
 devices-keylayout-gear	test	-	tools/devices/test/keylayout_gear_test.py
 devices-lumen-ota	simulation	-	tools/devices/test/lumen_ota_test.sh
@@ -79,9 +80,9 @@ devices-resume-key	test	-	tools/devices/test/resume_key_test.py
 devices-service-oom	test	-	tools/devices/test/service_oom_test.py
 devices-stock-facts	test	-	tools/devices/test/stock_facts_test.sh
 devices-stock-facts-gmpf	outdated	-	tools/devices/test/stock_facts_gmpf_test.py
-devices-titan	test	file:tools/devices/installer_index.py	tools/devices/test/titan_test.py
-devices-trial-check	test	file:tools/devices/installer_index.py	tools/devices/test/trial_check_test.sh
-devices-trial-check-mutate	mutants	file:tools/devices/installer_index.py	tools/devices/test/trial_check_mutate.py
+devices-titan	test	-	tools/devices/test/titan_test.py
+devices-trial-check	test	-	tools/devices/test/trial_check_test.sh
+devices-trial-check-mutate	mutants	-	tools/devices/test/trial_check_mutate.py
 files	test	sdk	apps/files/test/run.sh
 files-mutate	mutants	sdk	apps/files/test/mutate.py
 files-net	test	-	apps/files/test/net/run.sh
@@ -138,7 +139,7 @@ image-test-play6-early-mik	test	-	vendors/xgimi/image/test/test_play6_early_mik.
 image-test-play6-no-aic	test	-	vendors/xgimi/image/test/test_play6_no_aic.sh
 image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_test.sh
 image-vendor-fast-connect-mutate	mutants	-	vendors/xgimi/image/test/vendor_fast_connect_mutate.sh
-installer-ps1-parity	test	file:tools/devices/installer_index.py	tools/devices/test/installer_ps1_parity.py
+installer-ps1-parity	test	-	tools/devices/test/installer_ps1_parity.py
 iris-light-models	test	-	tools/devices/test/iris_light_models.py
 kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh

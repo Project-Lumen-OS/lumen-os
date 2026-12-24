@@ -822,6 +822,7 @@ L1	tools/devices/diag/picture_state/picture_state_diff.sh
 L1	tools/devices/diag/slot_parts.sh
 L1	tools/devices/dlp_parts.py
 L1	tools/devices/installer_catalog.py
+L1	tools/devices/installer_index.py
 L1	tools/devices/model_props.py
 L1	tools/devices/sign_device.py
 L1	tools/devices/test/anti_rbe_models.py
@@ -857,6 +858,7 @@ L1	tools/devices/test/hb_beta6_mutate.py
 L1	tools/devices/test/hb_blobs_froms.py
 L1	tools/devices/test/hb_gmpf_hash_test.sh
 L1	tools/devices/test/hb_menu_mutate.py
+L1	tools/devices/test/hb_revisions_mutate.sh
 L1	tools/devices/test/installer_catalog_mutate.py
 L1	tools/devices/test/installer_catalog_test.py
 L1	tools/devices/test/installer_cow_rules.ps1
@@ -1252,6 +1254,7 @@ L2	tools/devices/test/hb_beta6_mutate.py
 L2	tools/devices/test/hb_blobs_froms.py
 L2	tools/devices/test/hb_gmpf_hash_test.sh
 L2	tools/devices/test/hb_menu_mutate.py
+L2	tools/devices/test/hb_revisions_mutate.sh
 L2	tools/devices/test/installer_hb.sh
 L2	tools/devices/test/installer_ps1_hb.sh
 L2	tools/devices/test/installer_x50.sh

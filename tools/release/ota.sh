@@ -81,12 +81,6 @@ if not first and not isinstance(old, dict):
 if first:
     # the first channel file of this model, nothing to keep: trial_only = the install from the trial is open nowhere
     # for the model (the registry and the in-trial installer's table, as the Installer's own list says it)
-    # Without the local Installer index we cannot determine trial_only. Do not look up an
-    # unrelated installed module or infer eligibility from the image.
-    import os
-    if not os.path.isfile("tools/devices/installer_index.py"):
-        sys.exit("no live %s and no local Installer index for %s: give LIVE_BETA=<file or URL of a beta channel file>"
-                 % (live, model))
     sys.path.insert(0, "tools/devices")
     import installer_index
     ent = [e for e in installer_index.build(serial=1)["models"] if e["model"] == model and e["status"] == "supported"]
