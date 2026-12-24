@@ -1,0 +1,83 @@
+# What the build needs
+
+A computer with Linux amd64, 8 GB of memory and 25 GB of free disk. One command says what is missing on yours and how to get it:
+
+```sh
+./gradlew doctor
+```
+
+`./gradlew check` needs only a JDK 21, git and Python 3. Everything below is for the packages and the images.
+
+## The programs
+
+Either install them on Ubuntu 26.04, `doctor` names the packages, or use the container. It has the same programs in exactly the versions that the published images were made with:
+
+```sh
+docker build -t lumen-build tools/container
+mkdir -p ~/.cache/lumen
+docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOME/.cache/lumen:/cache" lumen-build ./gradlew doctor
+```
+
+Put any other command in the place of `./gradlew doctor`. This makes it short, for as long as the terminal is open:
+
+```sh
+lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOME/.cache/lumen:/cache" lumen-build ./gradlew "$@"; }
+lumen doctor
+```
+
+The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` there are only for the [tests that are scripts](TESTING.md#tests-that-are-scripts).
+
+The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. For a release this is an error: `./gradlew doctor -Prelease=true`.
+
+## The files
+
+Some files are too large for Git or come out of an Android build. They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose.
+
+```sh
+./gradlew inputs          # which of them are here
+./gradlew fetchInputs     # download what is missing, 1.6 GB in all
+./gradlew fetchInputs -Pinputs=base-arm64,framework-headers     # only these
+```
+
+A download that broke off goes on where it stopped. A file is used only if its size and SHA-256 are right.
+
+They are kept in `~/.cache/lumen/inputs`, each under its SHA-256, the bases unpacked. The variable `LUMEN_CACHE` names another place instead of `~/.cache/lumen`. After `fetchInputs` the table `build/gradle/inputs/fetchInputs.tsv` has the complete path of every file.
+
+## Without network
+
+**The files of `inputs.lock`:** download them with a browser, put them into one directory under the names in the column `file`, and give it to the build. Nothing is downloaded then.
+
+```sh
+./gradlew fetchInputs -PlumenInputs=/path/to/the/files
+```
+
+**Everything else** that the build downloads is Gradle itself (services.gradle.org) and the libraries of the tests (Maven Central, the Maven repositories of Google and Gradle). Both stay in `~/.gradle`, in the container in `/cache/gradle`. After one run with network `--offline` is enough:
+
+```sh
+./gradlew check --offline
+```
+
+For a computer that never had a network, make a directory with the libraries on another one, after a `./gradlew check` there, and copy it:
+
+```sh
+LUMEN_MAVEN=/path/to/libraries python3 tools/gradle/mirror.py fill     # where the network is
+LUMEN_MAVEN=/path/to/libraries ./gradlew check --offline               # where it is not
+```
+
+Every library is compared with `gradle/verification-metadata.xml`, wherever it comes from.
+
+## The Android SDK
+
+Platform 34 and the build tools 36.0.0, in the versions of `android-sdk.lock`. An SDK that you have already is taken from `ANDROID_HOME` or `-PandroidSdk=<directory>`. Otherwise the build can fetch the two archives from Google, 121 MB. Google gives them only to somebody who has accepted the [licence](https://developer.android.com/studio/terms). Read it, and if you accept it, say so yourself:
+
+```sh
+./gradlew sdk -PacceptAndroidSdkLicence=android-sdk-license
+```
+
+The container does not see an SDK of your computer. Give it one with `-v <directory>:/sdk:ro` in the command of Docker and `-PandroidSdk=/sdk` behind the task, or let `sdk` fetch one into `/cache`.
+
+`-PwithNdk=true` adds the NDK. Nothing in the images needs it, only LumenAirPlay of the Store.
+
+## The Android base
+
+An image is an Android base with our packages and settings on top. The three bases that we use are in `inputs.lock`. How to build one of your own is in [BASE.md](BASE.md).

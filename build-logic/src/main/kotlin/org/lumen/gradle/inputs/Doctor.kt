@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.gradle.inputs
+
+import java.io.File
+import org.gradle.api.GradleException
+
+/**
+ * A program or library of the host, a row of `tools/container/programs.tsv`. One with a [sha256] decides bytes of an image,
+ * and the pinned file is the one in [version] of the Ubuntu package [pkg]. [use] is one of `image`, `inputs`, `sdk`,
+ * `check`, `tests` and `base`.
+ */
+class HostProgram(val path: String, val pkg: String, val version: String, val sha256: String?, val use: String, val purpose: String) {
+    companion object {
+        const val FILE = "tools/container/programs.tsv"
+        private val COLUMNS = listOf("path", "package", "version", "sha256", "use", "purpose")
+
+        fun read(file: File): List<HostProgram> {
+            val lines = file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+            if (lines.firstOrNull() != COLUMNS || lines.any { it.size != COLUMNS.size }) throw GradleException("${file.name} is not a table of ${COLUMNS.joinToString(" ")}")
+            return lines.drop(1).map { (path, pkg, version, sha256, use, purpose) -> HostProgram(path, pkg, version, sha256.takeIf { it != "-" }, use, purpose) }
+        }
+
+        private operator fun List<String>.component6() = this[5]
+    }
+}
+
+/** What [Doctor] found out about one thing. [WARN] stops a release and nothing else. */
+enum class Health { OK, WARN, MISS }
+
+class Finding(val health: Health, val what: String, val help: String? = null) {
+    override fun toString() = "${health.name.lowercase().padEnd(5)} $what" + help?.let { "\n        $it" }.orEmpty()
+}
+
+/** One look at this computer, without a change. */
+object Doctor {
+    /** Free space for one image beside its packages, and for a base from the Android sources. */
+    const val IMAGE_GIB = 14L
+    const val BASE_GIB = 400L
+    private const val MEMORY_GIB = 8L
+
+    fun system(os: String, arch: String): Finding =
+        if (os == "Linux" && arch == "amd64") Finding(Health.OK, "Linux amd64")
+        else Finding(Health.MISS, "$os $arch, the build runs on Linux amd64", "use the container of tools/container on a computer with Linux amd64")
+
+    fun jdk(version: Runtime.Version, home: File): Finding = when {
+        version.feature() != 21 -> Finding(Health.MISS, "JDK ${version.feature()} in $home, 21 is wanted", "sudo apt install openjdk-21-jdk-headless, then set JAVA_HOME")
+        !File(home, "bin/javac").canExecute() -> Finding(Health.MISS, "$home is only a runtime, a complete JDK 21 is wanted", "sudo apt install openjdk-21-jdk-headless")
+        else -> Finding(Health.OK, "JDK $version in $home")
+    }
+
+    fun memory(bytes: Long): Finding = (bytes + (1L shl 29) shr 30).let { gib ->
+        if (gib >= MEMORY_GIB) Finding(Health.OK, "$gib GiB memory")
+        else Finding(Health.WARN, "$gib GiB memory, $MEMORY_GIB are recommended", "give Gradle fewer tasks at a time: --max-workers=2")
+    }
+
+    fun disk(what: String, dir: File, wantedGib: Long): Finding {
+        val there = generateSequence(dir.absoluteFile) { it.parentFile }.first { it.exists() }
+        val gib = there.usableSpace shr 30
+        return if (gib >= wantedGib) Finding(Health.OK, "$gib GiB free for $what in $dir")
+        else Finding(Health.MISS, "$gib GiB free for $what in $dir, $wantedGib are wanted", "make room there or give another directory (docs/ENVIRONMENT.md)")
+    }
+
+    /** [installed] says the version of an Ubuntu package on this computer, null if it does not know it. */
+    fun program(wanted: HostProgram, path: List<File>, installed: (String) -> String?): Finding {
+        val name = wanted.path.removeSuffix("/__init__.py").substringAfterLast('/')
+        val file = File(wanted.path).takeIf { it.isFile } ?: path.map { File(it, name) }.firstOrNull { wanted.sha256 == null && it.canExecute() }
+        val version = "${wanted.pkg} ${wanted.version}"
+        val help = "sudo apt install ${wanted.pkg}, Ubuntu 26.04 has $version"
+        return when {
+            file == null -> Finding(Health.MISS, "$name (${wanted.purpose})", help)
+            wanted.sha256 == null -> Finding(Health.OK, listOfNotNull(name, installed(wanted.pkg)).joinToString(" "))
+            InputStore.sha256(file.canonicalFile) == wanted.sha256 -> Finding(Health.OK, "$name of $version")
+            else -> Finding(Health.WARN, "$name is another one than in $version" + installed(wanted.pkg)?.let { ", here it is $it" }.orEmpty(),
+                "an image can have other bytes with it, and no release is made with it. The container of tools/container has the right one")
+        }
+    }
+
+    fun sdk(sdk: AndroidSdk, dir: File): List<Finding> = sdk.lacks(dir).let { lacks ->
+        if (lacks.isEmpty()) listOf(Finding(Health.OK, "Android SDK in $dir"))
+        else listOf(Finding(Health.MISS, "Android SDK in $dir: ${lacks.joinToString(", ")}", "./gradlew sdk, after you have read ${AndroidSdk.LICENCE_PAGE}"))
+    }
+
+    fun inputs(lock: InputLock, store: InputStore): Finding {
+        val lacks = lock.files.filter { store.state(it, quick = true) != InputState.THERE }
+        return if (lacks.isEmpty()) Finding(Health.OK, "${lock.files.size} inputs in ${store.dir}")
+        else Finding(Health.MISS, "${lacks.size} of ${lock.files.size} inputs are not in ${store.dir}: ${lacks.joinToString(", ") { it.name }}",
+            "./gradlew fetchInputs, ${InputStore.mib(lacks.sumOf { it.packed.size })} to download")
+    }
+}

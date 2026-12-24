@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.gradle.inputs
+
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import org.gradle.api.GradleException
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.gradle.put
+import org.lumen.gradle.refusal
+import org.lumen.gradle.repository
+
+/** The lists of the repository and how they are read: inputs.lock, the SDK, the programs of the computer. */
+class InputListsTest {
+    @TempDir
+    lateinit var dir: File
+    private val head = InputLock.COLUMNS.joinToString("\t")
+    private fun row(name: String, sha: Char = 'a', size: String = "5", address: String = "https://example.org/$name") =
+        listOf(name, "$name.bin", size, "$sha".repeat(64), "-", "-", "none", address, "a test").joinToString("\t")
+
+    @Test
+    fun `a list has one row for each file`() {
+        val lock = InputLock.parse("# a remark\n$head\n${row("one")}\n${row("two", 'b')}\n")
+        assertEquals(listOf("one", "two"), lock.select(emptyList()).map { it.name })
+        assertEquals(listOf("two"), lock.select(listOf("two")).map { it.name })
+        assertTrue("no three. It has one, two" in refusal<GradleException> { lock.select(listOf("three")) })
+    }
+
+    @Test
+    fun `a row that is not complete is refused`() {
+        for ((row, cause) in listOf(row("One") to "name 'One'", row("one", size = "0") to "size '0'", row("one", 'x') to "sha256 'xxx", row("one", address = "ftp://a") to "address",
+            row("one").substringBeforeLast('\t') to "8 columns", "${row("one")}\n${row("one", 'b')}" to "name one twice", "${row("one")}\n${row("two")}" to "content aaa")) {
+            val text = refusal<GradleException> { InputLock.parse("$head\n$row\n") }
+            assertTrue(cause in text, "$cause: $text")
+        }
+        assertTrue("the columns are" in refusal<GradleException> { InputLock.parse(row("one")) })
+    }
+
+    @Test
+    fun `the lists of this repository are complete`() {
+        val files = InputLock.read(File(repository, InputLock.FILE)).files
+        assertTrue(files.all { it.address.endsWith("/${it.file}") && it.licence.isNotBlank() && it.purpose.isNotBlank() })
+        assertTrue(files.all { it.packed.size < 2L shl 30 }, "GitHub takes no file of 2 GB")
+        val sdk = AndroidSdk(repository)
+        assertEquals(listOf("platforms/android-34", "build-tools/36.0.0"), sdk.archives.map { it.home })
+        assertEquals(listOf("ndk/29.0.14206865"), AndroidSdk(repository, withNdk = true).archives.map { it.home } - sdk.archives.map { it.home }.toSet())
+        assertTrue(sdk.files.map { it.path }.containsAll(listOf("platforms/android-34/android.jar", "build-tools/36.0.0/aapt2")))
+    }
+
+    /** The table for doctor, the container and the pins of the tasks for images are three places for the same facts. */
+    @Test
+    fun `the container has the programs that doctor asks for`() {
+        val programs = HostProgram.read(File(repository, HostProgram.FILE))
+        val container = File(repository, "tools/container/Dockerfile").readText()
+        val installed = Regex("\\b([a-z0-9][a-z0-9.+-]*)=(\\S+)").findAll(container.substringAfter("apt-get install")).map { it.groupValues[1] to it.groupValues[2] }.toMap()
+        assertEquals(programs.filter { it.use != "base" }.associate { it.pkg to it.version }, installed - setOf("openjdk-21-jdk-headless", "ca-certificates"))
+        val pins = File(repository, "image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs").walk().filter { it.isFile }.joinToString("") { it.readText() }
+        assertEquals(emptyList<String>(), programs.filter { it.sha256 != null && it.sha256 !in pins }.map { it.path })
+    }
+
+    @Test
+    fun `doctor names what is missing, what is another version and what is right`() {
+        val file = dir.put("bin/tool", "a program").apply { setExecutable(true) }
+        fun program(path: String, sha256: String?) = Doctor.program(HostProgram(path, "tools", "1.0", sha256, "image", "a test"), listOf(File(dir, "bin"))) { "0.9" }
+        assertEquals(Health.OK, program("$file", InputStore.sha256(file)).health)
+        assertEquals(Health.OK, program("/nowhere/tool", null).health)
+        program("$file", "0".repeat(64)).run { assertEquals(Health.WARN to true, health to ("here it is 0.9" in what)) }
+        program("/nowhere/tool", "0".repeat(64)).run { assertEquals(Health.MISS to true, health to ("apt install tools" in help!!)) }
+        assertEquals(Health.MISS, Doctor.jdk(Runtime.Version.parse("17.0.1"), dir).health)
+        assertEquals(Health.MISS, Doctor.jdk(Runtime.Version.parse("21.0.1"), dir).health)
+        assertEquals(Health.MISS, Doctor.system("Mac OS X", "aarch64").health)
+        assertEquals(Health.WARN, Doctor.memory(4L shl 30).health)
+        assertEquals(Health.MISS, Doctor.disk("a test", File(dir, "not/there/yet"), Long.MAX_VALUE).health)
+    }
+
+    @Test
+    fun `an SDK is asked for the files that decide a package`() {
+        val sdk = AndroidSdk(repository)
+        dir.put("platforms/android-34/android.jar", "another one")
+        val lacks = sdk.lacks(dir)
+        assertEquals(sdk.files.size, lacks.size)
+        assertTrue("platforms/android-34/android.jar is another version" in lacks && "build-tools/36.0.0/aapt2 is missing" in lacks)
+        assertEquals(File("/given"), AndroidSdk.place("/given", { "/home" }, dir))
+        assertEquals(File("/home"), AndroidSdk.place(null, { "/home" }, dir))
+        assertEquals(File(dir, "android-sdk"), AndroidSdk.place(null, { null }, dir))
+    }
+
+    @Test
+    fun `an archive of the SDK gets its place and an old one stays`() {
+        assumeTrue(File("/usr/bin/unzip").canExecute(), "this computer has no unzip")
+        val sdk = AndroidSdk(repository)
+        val archive = sdk.archives.first()
+        fun zip(text: String) = File(dir, "archive.zip").also { file ->
+            ZipOutputStream(file.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("${archive.top}/android.jar"))
+                zip.write(text.toByteArray())
+            }
+        }
+        for (text in listOf("first", "second")) sdk.install(archive, zip(text), File(dir, "sdk"))
+        assertEquals("first", File(dir, "sdk/platforms/android-34/android.jar").readText())
+        assertEquals(listOf("platforms"), File(dir, "sdk").list()!!.toList())
+    }
+
+    @Test
+    fun `a table of a TOML file`() {
+        val text = "[other]\nkey = 'x'\n[mine] # a remark\nkey = 'a b' # why\nlist = [1]\nempty = ''\nsecond = \"c\"\n[last]\nkey = 'y'\n"
+        assertEquals(mapOf("key" to "a b", "empty" to "", "second" to "c"), TomlTable.read(text, "mine"))
+        assertNull(TomlTable.read(text, "none"))
+        assertTrue("key twice" in refusal<GradleException> { TomlTable.read("[a]\nkey = 'x'\nkey = 'y'\n", "a") })
+    }
+}
