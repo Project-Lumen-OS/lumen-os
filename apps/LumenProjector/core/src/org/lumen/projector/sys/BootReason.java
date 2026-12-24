@@ -20,8 +20,8 @@ import java.util.Locale;
 public final class BootReason {
     private BootReason() {}
 
-    /** Substrings (lower case) of the reasons above; "lumen-ota" also covers -rollback, -stuck and -coldback. */
-    private static final String[] UNATTENDED = {"lumen-ota", "lumen-uires", "fastboot", "bootloader", "rescue",
+    /** Substrings (lower case) of the reasons above; "lumen-ota" also covers -rollback, -stuck and -coldback, "lumen-core" is the return to the Core of the image. */
+    private static final String[] UNATTENDED = {"lumen-ota", "lumen-core", "lumen-uires", "fastboot", "bootloader", "rescue",
         "z9x-ota", "z9x-uires"};   // lumen-compat(3.0): the first start after an update from an older image carries its reason
 
 

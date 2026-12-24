@@ -366,6 +366,13 @@ public final class CoreUpdateTest {
         assertThat(sh).contains("setprop persist.lumen.core.trial \"$pkg $vc $n\"");
         assertThat(health).contains("PROP_TRIAL = \"persist.lumen.core.trial\"");
         assertThat(health).contains("SETTLED_MS = 180_000");
+        // what a Core from the Store reads of the watchdog's verdict, and the start that waits for it
+        assertThat(sh).contains("setprop sys.lumen.core.watch \"rolled-back $1 $2 $3\"");
+        assertThat(sh).contains("setprop sys.lumen.core.watch \"good $pkg $vc\"");
+        assertThat(sh).contains("setprop sys.lumen.core.watch \"failed $1 $2 $3\"");
+        assertThat(sh).contains("MAX_RESTARTS=3");
+        assertThat(sh).contains("[ \"$starts\" -gt $((MAX_RESTARTS + 1)) ]");
+        assertThat(health).contains("STARTS = 4");
         // the image lets the Store stage (Android refuses a staged session of an installer not listed)
         assertThat(read("platform/image/etc/sysconfig-nogms.xml")).contains("<whitelisted-staged-installer package=\"org.lumen.store\" />");
         assertThat(read("apps/store/AndroidManifest.xml")).contains("android.permission.INSTALL_PACKAGES");

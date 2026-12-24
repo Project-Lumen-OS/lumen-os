@@ -1,3 +1,3 @@
-- Lumen Core updates through Lumen Store: if a new Core does not come up right, the projector now restarts by itself after it has gone back to the Core of the system. Before, the menu and the remote stayed dead until you restarted it. Your settings of the projector app start from their defaults after such a return.
+- Lumen Core updates through Lumen Store: if a new Core does not come up right, the projector now restarts by itself after it has gone back to the Core of the system. Before, the menu and the remote stayed dead until you restarted it. A Core that crashes at once could still leave it so once: then restart the projector. The settings of the projector app start from their defaults after such a return.
 - Several short uses in a row after a Core update no longer count as failed starts. Four of them, each under ten minutes, took a healthy update away.
 - Checked by tests, not yet on a projector.

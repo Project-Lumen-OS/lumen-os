@@ -147,7 +147,7 @@ check "no health: the restart is logged" 'tail -n 1 "$W/root/data/lumen/core/wat
 
 # 4b the same version again although it was refused: no second restart, only the call to its provider
 reset; updated $P 130
-printf '%s' "12,130" > "$W/props/persist.lumen.core.refused"
+printf '%s' "12 130" > "$W/props/persist.lumen.core.refused"
 printf '4100\n' > "$W/pids.$P"
 run
 check "refused before: taken away again" 'grep -qx "pm uninstall-system-updates $P" "$W/calls"'
@@ -155,7 +155,7 @@ check "refused before: no second restart" '[ -z "$(prop sys.powerctl)" ]'
 check "refused before: Core started again" 'grep -q "content query --uri content://org.lumen.core/info" "$W/calls"'
 # another number that only looks like it is no earlier refusal
 reset; updated $P 130
-printf '%s' "1301,13" > "$W/props/persist.lumen.core.refused"
+printf '%s' "1301 13" > "$W/props/persist.lumen.core.refused"
 printf '4100\n' > "$W/pids.$P"
 run
 check "look-alike refused before: restart" '[ "$(prop sys.powerctl)" = "reboot,lumen-core-rollback" ]'
