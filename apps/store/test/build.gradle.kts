@@ -35,7 +35,7 @@ sourceSets.main {
 }
 
 lumen.androidClasses(listOf(src, api, control) + listOf("lumen-ui", "lumen-icons", "lumen-privacy").map { lumen.core(it).resolve("src") },
-    "org/lumen/store/Engine.java", "org/lumen/store/InstallReceiver.java")
+    "org/lumen/store/Engine.java", "org/lumen/store/InstallReceiver.java", "org/lumen/store/Restart.java")
 val res = (listOf("lumen-ui", "lumen-icons", "lumen-common-strings").map(lumen::core) + lumen.moduleDir).map { it.resolve("res") }.toTypedArray()
 lumen.resourceNames("org.lumen.store", *res)
 lumen.resourceNames("org.lumen.icons", *res)

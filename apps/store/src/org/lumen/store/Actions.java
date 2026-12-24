@@ -8,13 +8,13 @@ import org.lumen.moduleapi.ModuleRows;
 
 /**
  * The buttons of a module's page, in order, the first one focused (plain Java, host tested): what StoreView offers
- * (install, update, the Lumen Core update a module waits for, remove) plus, for an installed entry, Open (its own
+ * (install, update, the Lumen Core update a module waits for, remove), the restart that a staged Core waits for, plus, for an installed entry, Open (its own
  * screen, its menu page or the app) and the two places its menu row may go (decision: the user can pin a
  * module's row to the quick menu or a favourite remote key, rows.tsv {@code pin ID quick keys}); Back when nothing else
  * applies or an operation runs.
  */
 final class Actions {
-    enum Action { INSTALL, UPDATE, UPDATE_CORE, OPEN, PIN_QUICK, PIN_KEY, REMOVE, BACK }
+    enum Action { INSTALL, UPDATE, UPDATE_CORE, RESTART, OPEN, PIN_QUICK, PIN_KEY, REMOVE, BACK }
 
     /** What the installed package offers beyond the catalog: its menu rows and whether Android can launch it. */
     static final class Facts {
@@ -55,6 +55,7 @@ final class Actions {
                 || it.line == StoreView.Line.REMOVING;
         boolean installed = it.offer.state == Access.State.INSTALLED || it.offer.state == Access.State.UPDATE
                 || it.offer.state == Access.State.RESTART;
+        if (it.offer.state == Access.State.RESTART && !running) out.add(Action.RESTART);      // the update is there, only the restart is missing
         if (installed && !running) {
             if (facts.opens) out.add(Action.OPEN);
             if (facts.quick) out.add(Action.PIN_QUICK);

@@ -118,6 +118,11 @@ public final class StoreActivity extends Activity implements Engine.Listener {
                 }
                 return;
             }
+            case RESTART:                                     // a restart, or one more start of Lumen OS Live (Restart)
+                new Thread(() -> {
+                    if (!Restart.now(this)) runOnUiThread(() -> android.widget.Toast.makeText(this, R.string.store_failed, android.widget.Toast.LENGTH_LONG).show());
+                }, "store-restart").start();
+                return;
             case REMOVE:
                 engine.remove(o);
                 return;

@@ -312,8 +312,9 @@ public final class ShowcaseTest {
         Access.Offer core = offer("ff", "picture", Access.State.NEEDS_CORE);
         assertThat(Actions.of(listed(core, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.UPDATE_CORE);
         Access.Offer staged = offer(mod("gg", "module", "picture", "gg"), Access.State.RESTART, false, Access.Kept.NONE);
-        assertThat(Actions.of(listed(staged, StoreViewTest.NONE), rows)).containsExactly(Actions.Action.OPEN,
+        assertThat(Actions.of(listed(staged, StoreViewTest.NONE), rows)).containsExactly(Actions.Action.RESTART, Actions.Action.OPEN,
                 Actions.Action.PIN_QUICK, Actions.Action.PIN_KEY).inOrder();
+        assertThat(Actions.of(listed(staged, StoreViewTest.NONE), Actions.Facts.NONE)).containsExactly(Actions.Action.RESTART);
         // the page of an update names the installed version too
         assertThat(listed(upd, StoreViewTest.NONE).have).isEqualTo("1.1");
         assertThat(listed(upd, StoreViewTest.NONE).version).isEqualTo("1.2");

@@ -356,4 +356,18 @@ public final class EngineInstallTest {
         assertThat(HeldSession.answer).isNull();
         until("the damaged file is gone", () -> !downloaded(1).exists());
     }
+
+    /** Lumen OS Live restarts for an update only when it is certain to come back; an installed Lumen OS just restarts. */
+    @Test
+    public void theRestartForAnUpdateComesBackToLive() {
+        java.util.List<String> did = new java.util.ArrayList<>();
+        assertThat(Restart.run(false, () -> did.add("again"), () -> did.add("restart"))).isTrue();
+        assertThat(did).containsExactly("restart");
+        did.clear();
+        assertThat(Restart.run(true, () -> did.add("again"), () -> did.add("restart"))).isTrue();
+        assertThat(did).containsExactly("again", "restart").inOrder();
+        did.clear();
+        assertThat(Restart.run(true, () -> false, () -> did.add("restart"))).isFalse();
+        assertThat(did).isEmpty();
+    }
 }
