@@ -27,11 +27,13 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 public class NamedResources extends ShadowResources {
     private static final Map<Integer, String> NAMES = new HashMap<>();
     private static final Map<String, Integer> IDS = new HashMap<>();
+    private static final Map<String, String> TEXTS = new HashMap<>();
 
     @RealObject private Resources real;
 
     /** The names behind the ids of {@code r}, a generated R class. */
     public static void use(Class<?> r) {
+        TEXTS.clear();
         try {
             for (Class<?> type : r.getClasses()) {
                 for (Field f : type.getFields()) {
@@ -44,10 +46,13 @@ public class NamedResources extends ShadowResources {
         }
     }
 
+    /** The texts behind these names until the next {@link #use}, for a test that reads the strings of a language itself. */
+    public static void texts(Map<String, String> texts) { TEXTS.putAll(texts); }
+
     @Implementation
     protected CharSequence getText(int id) {
         String name = NAMES.get(id);
-        return name != null ? name : Shadow.directlyOn(real, Resources.class, "getText", ClassParameter.from(int.class, id));
+        return name != null ? TEXTS.getOrDefault(name, name) : Shadow.directlyOn(real, Resources.class, "getText", ClassParameter.from(int.class, id));
     }
 
     @Implementation

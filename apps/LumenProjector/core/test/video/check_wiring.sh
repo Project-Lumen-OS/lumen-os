@@ -18,5 +18,6 @@ has $V/VideoCards.java "open(app, f);" "tip: OK opens the page"
 has $V/VideoCards.java "OverlayHost.passive(app" "logo: never takes keys"
 has $V/VideoCards.java "slot.width = VideoFormatRules.logoWidth(t.getPaint().measureText(name), Ui.pxf(app, Theme.VIDEO_LOGO_W)," "logo: the slot fits its name as drawn"
 has $V/VideoCards.java "t.setSingleLine(true);" "logo: the name on one line"
+has $V/VideoCards.java "t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);" "logo: the name in the middle of its slot"
 has $V/VideoFormat.java "prefs.edit().putBoolean(f.key(), true).apply();" "tip: the shown flag is kept"
 [ $fail = 0 ] && echo "video check_wiring: OK" || exit 1

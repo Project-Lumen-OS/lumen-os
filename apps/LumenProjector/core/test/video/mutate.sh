@@ -65,5 +65,7 @@ mut logo_no_ends "$RULES" 'Math.max(minW, textW + h)' 'Math.max(minW, textW)'
 mut logo_not_wired "$CARDS" 'slot.width = VideoFormatRules.logoWidth(' 'slot.width = VideoFormatRules.logoWidth(0f * '
 mut logo_two_lines "$CARDS" '        t.setSingleLine(true);
 ' ''
+mut logo_from_the_edge "$CARDS" '        t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+' ''
 echo "video mutants: $killed/$total killed"
 [ $bad = 0 ] && [ $killed = $total ] || exit 1
