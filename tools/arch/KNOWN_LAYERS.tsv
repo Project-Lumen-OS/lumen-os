@@ -255,8 +255,6 @@ L1	apps/LumenProjector/host/activity/test/ui/build_lens.sh
 L1	apps/LumenProjector/host/activity/test/wbtable_test.sh
 L1	apps/LumenProjector/test/build.gradle.kts
 L1	apps/airplay/AndroidManifest.xml
-L1	apps/airplay/NOTICE
-L1	apps/airplay/assets/licenses/NOTICE.txt
 L1	apps/airplay/jni/glue/z9x_jni.cpp
 L1	apps/airplay/res/values/strings_nt.xml
 L1	apps/airplay/src/org/lumen/airplay/CastActivity.java

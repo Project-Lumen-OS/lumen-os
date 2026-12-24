@@ -31,7 +31,7 @@ README = """AirPlay receiver of Lumen OS (org.lumen.airplay): complete source, G
 This is the part of https://github.com/Project-Lumen-OS/lumen-os that the app is made of, at the version that this file came with. Build it in a
 clone of that version, with JDK 21:
 
-  git submodule update --init apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
+  git submodule update --init --depth 1 apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
   ./gradlew sdk -PwithNdk=true
   ./gradlew fetchInputs -Pinputs=framework-headers
   ./gradlew app -Papp=LumenAirPlay

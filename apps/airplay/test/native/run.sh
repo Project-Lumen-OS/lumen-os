@@ -3,7 +3,7 @@
 # jni/glue/pcm_timeline.h and the video feed pacing simulation (pacing_sim.cpp) against
 # jni/glue/video_pacing.h, the same headers the receiver library is built from; then UxPlay's NTP client
 # (ntp_sync_test.c) as jni/build_native.sh patches it, when the UxPlay sources are on this host
-# (apps/third_party is not in git; AIRPLAY_THIRD_PARTY = another folder with UxPlay/ and libplist/).
+# (submodules in apps/third_party; AIRPLAY_THIRD_PARTY = another folder with UxPlay/ and libplist/).
 # sh test/native/run.sh ; exit 0 = all passed.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -27,5 +27,5 @@ if [ -f "$TP/UxPlay/lib/raop_ntp.c" ] && [ -d "$TP/libplist/include" ]; then
     "$L/raop_ntp.c" "$L/byteutils.c" "$L/netutils.c" "$L/utils.c" "$L/logger.c" -lpthread
   "$OUT/ntp_sync_test"
 else
-  echo "SKIP ntp: no UxPlay sources at $TP (apps/third_party is not in git)"
+  echo "SKIP ntp: no UxPlay sources at $TP: git submodule update --init --depth 1 apps/third_party/UxPlay apps/third_party/libplist"
 fi
