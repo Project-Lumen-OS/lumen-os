@@ -76,6 +76,10 @@ def run(cmd):
 
 
 def main(names):
+    for t in sorted({t for name, _, _, _, tests in MUTANTS if not names or name in names for t in tests}):
+        if run(t) != 0:
+            print("red without a mutant: %s" % t)
+            return 2
     alive, broken, killed = [], [], 0
     for name, path, old, new, tests in MUTANTS:
         if names and name not in names:

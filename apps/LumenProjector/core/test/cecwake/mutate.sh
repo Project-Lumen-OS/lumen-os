@@ -25,6 +25,7 @@ i=0
 for f in $FILES; do i=$((i + 1)); cp "$G/$f" "$T/$i"; done
 restore() { i=0; for f in $FILES; do i=$((i + 1)); cp "$T/$i" "$G/$f"; done; rm -f "$G/$VD/lumen_power_cec.rc"; }
 trap 'restore; rm -rf "$T"' EXIT
+sh "$HERE/test/cecwake/run.sh" >/dev/null 2>&1 || { echo "test/cecwake/run.sh is red without a mutant"; exit 2; }
 killed=0; alive=0
 mutant() { # FILE OLD NEW NAME
     restore

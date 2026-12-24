@@ -178,6 +178,9 @@ MUTANTS = [
 
 def main():
     want = sys.argv[1:]
+    for s in sorted({s for name, _, _, _, suites in MUTANTS if not want or any(w in name for w in want) for s in suites}):
+        if subprocess.run(SUITES[s], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            sys.exit("%s is red without a mutant: %s" % (s, " ".join(SUITES[s])))
     killed, survived = 0, []
     for name, path, old, new, suites in MUTANTS:
         if want and not any(w in name for w in want):

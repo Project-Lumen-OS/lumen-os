@@ -91,19 +91,24 @@ MUTANTS = [
 
 def main():
     alive = 0
-    for name, f, old, new in MUTANTS:
+    for name, f, old, new in [("no mutant", FILES[0], "", "")] + MUTANTS:
         t = tempfile.mkdtemp(prefix="poweroff_mut.")
         try:
             for p in FILES:
                 os.makedirs(os.path.dirname(os.path.join(t, p)), exist_ok=True)
                 shutil.copy(os.path.join(G, p), os.path.join(t, p))
             s = open(os.path.join(t, f), encoding="utf-8").read()
-            if s.count(old) != 1:
+            if old and s.count(old) != 1:
                 print("BROKEN " + name)
                 alive += 1
                 continue
             open(os.path.join(t, f), "w", encoding="utf-8").write(s.replace(old, new))
             r = subprocess.run([sys.executable, os.path.join(HERE, "poweroff_wiring.py"), t], capture_output=True, text=True)
+            if not old:
+                if r.returncode:
+                    print("poweroff_wiring.py is red without a mutant:\n" + r.stdout + r.stderr)
+                    return 2
+                continue
             print(("killed " if r.returncode else "ALIVE  ") + name)
             alive += r.returncode == 0
         finally:
