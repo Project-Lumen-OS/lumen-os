@@ -42,7 +42,10 @@ public final class CoreHealth {
     /** What the watchdog is about: "watching", "good", "rolled-back" or "failed", then "PACKAGE VERSION_CODE", then a reason. */
     public static final String PROP_WATCH = "sys.lumen.core.watch";
 
-    /** How often this Core has started since the boot: "PACKAGE VERSION_CODE STARTS". */
+    /**
+     * How often this Core has started since the boot, or since the last verdict of the watchdog: "PACKAGE VERSION_CODE STARTS".
+     * The watchdog runs again whenever Android's own services have restarted, and then counts from nothing too.
+     */
     public static final String PROP_STARTS = "sys.lumen.core.starts";
 
     /** The watchdog takes a Core away at the start after this many (MAX_RESTARTS + 1 of lumen_core_watch.sh). */
@@ -56,6 +59,24 @@ public final class CoreHealth {
     /** The watchdog is through with this Core for this boot, and it stays. */
     public static boolean judged(String watch, String line) {
         return watch != null && (watch.equals("good " + line) || names(watch, "failed ", line));
+    }
+
+    /** The number of a start that finds {@code count} and {@code watch}: the first one after a verdict is number 1. */
+    public static int start(String count, String watch, String line) {
+        return judged(watch, line) ? 1 : starts(count, line) + 1;
+    }
+
+    /**
+     * Whether a restart or a turn-off proves that this Core works, so that its boots are no failed starts. {@code
+     * requested} is sys.shutdown.requested: "0" or "1" for turn-off or restart, then the reason. "1userrequested" comes from
+     * the power menu alone, so menu and remote work. A turn-off, a change of the menu's resolution and an update of the
+     * system count once Core has {@code settled}. A Core that turns the projector off by itself again and again is not
+     * caught by this, nor can a pulled plug be told from a crash of the unit.
+     */
+    public static boolean proves(String requested, boolean settled) {
+        if (requested == null) return false;
+        if (requested.equals("1userrequested")) return true;
+        return settled && (requested.startsWith("0") || requested.startsWith("1lumen-uires") || requested.startsWith("1lumen-ota"));
     }
 
     /** The number in {@link #PROP_STARTS}, 0 for another Core or none. */

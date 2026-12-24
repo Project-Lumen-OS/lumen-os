@@ -54,7 +54,7 @@ mut short_window '  while [ "$t" -le "$WINDOW_S" ]; do' '  while [ "$t" -le 10 ]
 mut bare_uninstall '  out=$(pm uninstall-system-updates "$1" 2>&1)' '  out=$(pm uninstall-system-updates 2>&1)'
 mut failure_unseen '    *Success*) ;;' '    *) ;;'
 mut core_not_restarted '  content query --uri content://org.lumen.core/info > /dev/null 2>&1' ':'
-mut no_restart '    setprop sys.powerctl reboot,lumen-core-rollback' ':'
+mut no_restart '    setprop sys.powerctl reboot,lumen-core-rescue' ':'
 mut restart_every_time '*) again=1 ;;' '*) again=0 ;;'
 mut never_restart '*) again=0 ;; esac' '*) again=1 ;; esac'
 mut restart_unlogged '    log "restart after the rollback of $1 $2"' ':'

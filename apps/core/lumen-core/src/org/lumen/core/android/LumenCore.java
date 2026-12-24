@@ -83,11 +83,10 @@ public final class LumenCore {
                 @Override public void onReceive(Context ctx, Intent i) {
                     boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
                     if (Intent.ACTION_SHUTDOWN.equals(i.getAction())) {
-                        // "0..." is a turn-off, "1..." a restart, which a bad Core could have asked for itself
-                        if (android.os.SystemProperties.get("sys.shutdown.requested", "").startsWith("0")) turnedOff();
+                        if (org.lumen.core.CoreHealth.proves(android.os.SystemProperties.get("sys.shutdown.requested", ""), sSettled)) worked();
                         return;
                     }
-                    if (!on) turnedOff();
+                    if (!on && sSettled) worked();
                     ModuleMenu.screen(sApp, on);                     // modules that run stop for the sleep, start on wake
                     event(CoreProtocol.EV_SCREEN, on ? "on" : "off");
                 }
@@ -108,18 +107,20 @@ public final class LumenCore {
             String line = org.lumen.core.CoreHealth.line(c.getPackageName(), vc);
             if (!line.isEmpty()) android.os.SystemProperties.set(org.lumen.core.CoreHealth.PROP, line);
             Log.i(TAG, "healthy: " + line);
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> sSettled = line, org.lumen.core.CoreHealth.SETTLED_MS);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> sSettled = true, org.lumen.core.CoreHealth.SETTLED_MS);
+            sHealth = line;
         } catch (Throwable t) {
             Log.w(TAG, "health line: " + t);
         }
     }
 
-    /** The health line of this Core once it has run for {@code SETTLED_MS}, else null. */
-    private static volatile String sSettled;
+    /** The health line of this Core, null before it is healthy, and whether it has run for {@code SETTLED_MS} since. */
+    private static volatile String sHealth;
+    private static volatile boolean sSettled;
 
-    /** The user turns the projector off after a good while: the boots that the watchdog has counted so far were good ones. */
-    private static void turnedOff() {
-        String line = sSettled;
+    /** The user turns the projector off or restarts it: the boots that the watchdog has counted so far were good ones. */
+    private static void worked() {
+        String line = sHealth;
         if (line == null) return;
         try {
             String prop = org.lumen.core.CoreHealth.PROP_TRIAL;

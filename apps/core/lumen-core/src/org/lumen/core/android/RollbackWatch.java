@@ -11,6 +11,8 @@ import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.core.CoreHealth;
+import org.lumen.privacy.OlderImage;
+import org.lumen.privacy.StatisticsConsent;
 
 /**
  * The first thing that a Lumen Core from the Store does, before anything that can fail: it looks whether the watchdog of
@@ -19,16 +21,26 @@ import org.lumen.core.CoreHealth;
  * away and does nothing here.
  *
  * <p>A Core that keeps crashing would be dead at that moment. So the start after the last one that the watchdog allows
- * stays quiet ({@link CoreHealth#quiet}): it runs nothing of the app, lives for some seconds and ends, which the watchdog
- * counts like a crash, until the verdict is there.
+ * stays quiet ({@link CoreHealth#quiet}): Application.onCreate and the receivers of the boot do nothing in it, whatever
+ * still fails on a thread of the app parks that thread, and it ends after some seconds, which the watchdog counts like a
+ * crash, until the verdict is there. A fault in native code before that still ends it at once.
  */
 public final class RollbackWatch {
-    private static final String TAG = "LumenCoreWatch", REASON = "lumen-core-rollback";
+    private static final String TAG = "LumenCoreWatch";
+    /** "rescue" is a word that the Core of the older images knows: a restart that nobody asked for at the remote (BootReason). */
+    private static final String REASON = "lumen-core-rescue";
     /** Settings.Global: the Core whose removal has restarted the projector. It outlives the data of the app. One restart each. */
     private static final String RESTARTED = "lumen_core_rollback_restart";
     private static final long QUIET_MS = 10_000, QUIET_STEP_MS = 100, STEP_MS = 500, WATCH_MS = 30 * 60_000;
 
+    private static volatile boolean sQuiet;
+
     private RollbackWatch() {}
+
+    /** This process only waits for the watchdog. */
+    public static boolean quiet() {
+        return sQuiet;
+    }
 
     /** Application.attachBaseContext: before the providers and onCreate. True when the app must not start anything in this process. */
     public static boolean first(Application app) {
@@ -38,10 +50,15 @@ public final class RollbackWatch {
             if (!me.packageName.equals(Application.getProcessName())) return false;
             String line = CoreHealth.line(me.packageName, app.getPackageManager().getPackageInfo(me.packageName, 0).getLongVersionCode());
             if (line.isEmpty()) return false;
-            int start = CoreHealth.starts(SystemProperties.get(CoreHealth.PROP_STARTS, ""), line) + 1;
+            String said = SystemProperties.get(CoreHealth.PROP_WATCH, "");
+            int start = CoreHealth.start(SystemProperties.get(CoreHealth.PROP_STARTS, ""), said, line);
             SystemProperties.set(CoreHealth.PROP_STARTS, line + " " + start);
-            boolean quiet = CoreHealth.quiet(start, SystemProperties.get(CoreHealth.PROP_WATCH, ""), line);
-            if (quiet) Log.e(TAG, "start " + start + " of " + line + " in this boot: waiting for the watchdog");
+            boolean quiet = CoreHealth.quiet(start, said, line);
+            if (quiet) {
+                Log.e(TAG, "start " + start + " of " + line + " since the last verdict: waiting for the watchdog");
+                sQuiet = true;
+                Thread.setDefaultUncaughtExceptionHandler((thread, fault) -> park(thread));
+            }
             Thread t = new Thread(() -> watch(app, line, quiet), "lumen-core-watch");
             t.setDaemon(true);
             t.start();
@@ -53,16 +70,19 @@ public final class RollbackWatch {
     }
 
     private static void watch(Application app, String line, boolean quiet) {
+        boolean refused = OlderImage.here() && StatisticsConsent.refused(app);       // while the data of the app is there
         try {
             long end = SystemClock.uptimeMillis() + (quiet ? QUIET_MS : WATCH_MS);
             while (SystemClock.uptimeMillis() < end) {
                 String said = SystemProperties.get(CoreHealth.PROP_WATCH, "");
                 if (CoreHealth.rolledBack(said, line)) {
+                    if (OlderImage.here()) StatisticsConsent.leave(app, refused);
                     restart(app, line);
                     return;
                 }
                 if (CoreHealth.judged(said, line)) {
                     if (quiet) break;
+                    SystemProperties.set(CoreHealth.PROP_STARTS, line + " 0");      // the watchdog counts anew next time
                     return;
                 }
                 Thread.sleep(quiet ? QUIET_STEP_MS : STEP_MS);
@@ -71,6 +91,18 @@ public final class RollbackWatch {
             Log.e(TAG, "watch", t);
         }
         if (quiet) Process.killProcess(Process.myPid());
+    }
+
+    /** The fault is logged already (RuntimeInit). To end the process now would leave nobody alive at the verdict. */
+    private static void park(Thread thread) {
+        Log.e(TAG, "parked: " + thread.getName());
+        while (true) {
+            try {
+                Thread.sleep(Long.MAX_VALUE);
+            } catch (InterruptedException ignored) {
+                // stays
+            }
+        }
     }
 
     private static void restart(Application app, String line) {

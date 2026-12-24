@@ -16,6 +16,7 @@ import org.lumen.projector.power.SleepAlarm;
  */
 public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
+        if (org.lumen.core.android.RollbackWatch.quiet()) return;
         if (!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) return;
         org.lumen.stats.StatsJob.schedule(c);   // anonymous statistics (apps/core/lumen-stats): no updater in this image
         if (!App.isX50()) return;
