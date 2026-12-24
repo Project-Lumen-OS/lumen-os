@@ -114,7 +114,8 @@ MUTANTS = [
     # ---- the engine around it
     ("engine_stock_vbmeta_unconditional", E, "            if (p.vbmetaStockNew != null) {\n                try {", "            if (true) {\n                try {",
      "equivalent on the fake (stock vbmeta has flags 0, so vbmetaStockNew is set); the guard refuses a write when it is null"),
-    ("engine_z9x_channel_ignored", E, 'if (chan.isEmpty()) chan = d.prop("ro.lumen.ota.manifest_url");', ""),
+    ("engine_channel_ignored", E, 'String chan = d.prop("ro.lumen.ota.manifest_url");\n        if (chan.isEmpty()) chan = d.prop("ro.lumen.ota.manifest_url");',
+     'String chan = "";'),
     ("engine_stock_tries_ignored", E, "if (cur.successful != 1 || cur.priority == 0 || cur.tries == 0 || cur.verityCorrupted != 0)",
      "if (cur.successful != 1 || cur.priority == 0 || cur.verityCorrupted != 0)"),
 ]
