@@ -4,6 +4,7 @@ package org.lumen.stats;
 import android.content.Context;
 import android.os.SystemProperties;
 import android.provider.Settings;
+import org.lumen.privacy.OlderImage;
 import org.lumen.privacy.StatisticsConsent;
 
 import java.nio.charset.StandardCharsets;
@@ -165,7 +166,8 @@ public final class ConsentOrderTest {
                 }
                 eq(what + "nothing sent", 0, posts.get());
                 eq(what + "not a list", null, StatisticsConsent.apps());
-                eq(what + "no default stored", null, Settings.Global.VALUES.get("lumen_statistics_default"));
+                // without the list at all Lumen Core takes the image for an older one and keeps its own books (older())
+                eq(what + "no default stored", prop == null || prop.isEmpty() ? "1" : null, Settings.Global.VALUES.get("lumen_statistics_default"));
                 eq(what + "no marker", null, Settings.Global.VALUES.get("lumen_statistics_checked_" + UPDATER));
                 eq(what + "the user's own choice is stored", true, StatisticsConsent.set(app(CORE), true));
                 // no valid list: no app is a declared participant, so even the user's on sends nothing
@@ -173,6 +175,7 @@ public final class ConsentOrderTest {
             }
             bound();
             sends();
+            older();
         } finally {
             srv.stop(0);
         }
@@ -397,6 +400,57 @@ public final class ConsentOrderTest {
     /** The image's ro.lumen.stats.apps (the recipe writes it from stats_apps_prop.txt). */
     private static void list(String... pkgs) {
         SystemProperties.VALUES.put(StatisticsConsent.APPS_PROP, String.join(",", pkgs));
+    }
+
+    /** Lumen Core from the Store in an image from before the list, whose updater has a switch of its own. */
+    private static void older() {
+        List<Boolean> told = new ArrayList<>();
+        OlderImage.teller(told::add);
+        for (String core : new String[] {CORE, HOST}) {
+            for (OlderImage.Updater u : OlderImage.Updater.values()) {
+                String what = "older image, " + core + ", updater " + u + ": ";
+                image(null, UPDATER, core);
+                OlderImage.updater(u);
+                boolean agrees = u == OlderImage.Updater.NONE || u == OlderImage.Updater.ON;
+                eq(what + "the default holds only if the updater was not switched off", agrees, StatisticsConsent.on(app(core)));
+                eq(what + "every other app stays off", false, StatisticsConsent.on(app(UPDATER)));
+                eq(what + "the switch shows an updater that pings", u == OlderImage.Updater.ON, OlderImage.updaterOn());
+                eq(what + "the user's on", true, StatisticsConsent.set(app(core), true) && StatisticsConsent.on(app(core)));
+                eq(what + "the user's off", true, StatisticsConsent.set(app(core), false) && !StatisticsConsent.on(app(core)));
+                image(null, UPDATER, core);
+                Context c = app(core);
+                c.preferences.put("lumen_report/auto", false);
+                eq(what + "an old opt-out of Lumen Core counts", false, StatisticsConsent.on(c));
+                told.clear();
+                OlderImage.tell(false);
+                eq(what + "off reaches the updater", u == OlderImage.Updater.NONE ? "[]" : "[false]", told);
+                eq(what + "and the switch follows at once", false, OlderImage.updaterOn());
+            }
+        }
+        // the updater's answer corrects what was only told
+        image(null, UPDATER, CORE);
+        OlderImage.updater(OlderImage.Updater.ON);
+        OlderImage.tell(false);
+        OlderImage.updater(OlderImage.Updater.ON);
+        eq("older image: an updater that did not take the off still shows", true, OlderImage.updaterOn());
+        // an image with the list: nothing of this
+        list(UPDATER, CORE);
+        told.clear();
+        OlderImage.tell(true);
+        eq("newer image: nothing is told", "[]", told);
+        eq("newer image: the updater's own switch is not asked", false, OlderImage.updaterOn());
+        eq("newer image: a list that cannot be read is no older image", false, malformed());
+        for (String no : new String[] {null, "", "org.lumen.updater", "org.lumen.projectorx", "org.lumen.a.b.projector", "com.lumen.projector"}) {
+            eq("no Lumen Core: " + no, false, OlderImage.core(no));
+        }
+        OlderImage.teller(null);
+        OlderImage.updater(null);
+    }
+
+    private static boolean malformed() {
+        image(UPDATER + ",!invalid!", UPDATER, CORE);
+        OlderImage.updater(OlderImage.Updater.NONE);
+        return OlderImage.here() || StatisticsConsent.on(app(CORE));
     }
 
     private static Context app(String pkg) {

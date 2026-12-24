@@ -51,6 +51,10 @@ import java.util.regex.Pattern;
  * app without one (Android 14 AppsFilterBase.shouldFilterApplication returns false for a target app id below
  * FIRST_APPLICATION_UID), and the projector apps see the updater (QUERY_ALL_PACKAGES of their manifests, or the
  * system uid).
+ *
+ * <p>One exception to the list: a Lumen Core that the Store has put into an image from before it ({@link OlderImage}).
+ * There Lumen Core speaks for itself alone, by the same rules, and its default holds only if the updater of that image,
+ * which keeps its own switch, has not been switched off. Every other app without a list still never sends.
  */
 public final class StatisticsConsent {
     private static final String SETTING = "lumen_statistics";
@@ -92,6 +96,8 @@ public final class StatisticsConsent {
     public static boolean on(Context c) {
         try {
             List<String> apps = apps();
+            boolean alone = apps == null && OlderImage.here() && OlderImage.core(c.getPackageName());
+            if (alone) apps = Collections.singletonList(c.getPackageName());
             if (apps == null) return false;   // no list, or not a list: off, whatever was stored before
             if (!apps.contains(c.getPackageName())) {
                 if (get(c, CHECKED + c.getPackageName()) == null) migrate(c, apps);   // its refusal still counts
@@ -103,7 +109,7 @@ public final class StatisticsConsent {
             if (get(c, CHECKED + c.getPackageName()) == null || stored == null || WAITED.equals(stored)) migrate(c, apps);
             explicit = get(c, SETTING);   // the user may have chosen meanwhile
             if (explicit != null) return isOn(explicit);
-            return defaultHolds(c, apps);
+            return defaultHolds(c, apps) && (!alone || OlderImage.agrees());
         } catch (RuntimeException e) {
             return false;
         }

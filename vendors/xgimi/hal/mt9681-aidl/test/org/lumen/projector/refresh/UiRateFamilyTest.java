@@ -199,6 +199,13 @@ public final class UiRateFamilyTest {
                         && drv.contains("giveBack(app);"));
         ok("no timer: one debounced postDelayed, no Thread, no sleep", drv.split("postDelayed\\(", -1).length == 2
                 && !drv.contains("Thread") && !drv.contains("sleep("));
+        ok("a found 120 without a note is a leftover, everything else is given back as it was",
+                UiRefresh.before(120f) == 0f && UiRefresh.before(0f) == 0f && UiRefresh.before(60f) == 60f
+                        && drv.contains("putFloat(BEFORE, UiRefresh.before(now))"));
+        String fam = read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/refresh/UiRateFamily.java"));
+        int older = fam.indexOf("if (org.lumen.privacy.OlderImage.here()) {");
+        ok("an older image gets no raise: a rollback there would leave it", older > 0
+                && fam.indexOf("return;", older) < fam.indexOf("UiRefreshDriver.install(") && fam.indexOf("UiRefreshDriver.off(app", older) > older);
         String man = read(new File(gsi, "apps/LumenProjector/host/activity/AndroidManifest.xml"));
         ok("the app may read the tasks and runs as the system", man.contains("android.permission.REAL_GET_TASKS")
                 && man.contains("android:sharedUserId=\"android.uid.system\""));

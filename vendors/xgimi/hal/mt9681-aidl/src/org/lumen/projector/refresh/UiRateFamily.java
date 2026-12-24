@@ -28,9 +28,15 @@ public final class UiRateFamily {
 
     /**
      * App.onCreate of the MT9681 app. {@code transparent}: the packages of this app (menu, panels, tools over a picture)
-     * and of the eye cover, whose activities leave the decision to the screen under them.
+     * and of the eye cover, whose activities leave the decision to the screen under them. Not in an older image, whose
+     * Lumen Core came through the Store: if the watchdog takes that Core back, its notes are gone and nobody there gives
+     * the lowest rate back.
      */
     public static void install(Context app, String... transparent) {
+        if (org.lumen.privacy.OlderImage.here()) {
+            UiRefreshDriver.off(app, "this image is older than the 120 Hz UI");
+            return;
+        }
         UiRefreshDriver.install(app, PROP_FLAG, PROP_TIMING, transparent);
     }
 }
