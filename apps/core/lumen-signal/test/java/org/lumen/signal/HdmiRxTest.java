@@ -663,8 +663,9 @@ public final class HdmiRxTest {
                 .that(noData.contains("color_auto|picture.gamut=bt2020 (color_source|BT.709, color_default)")).isTrue();
         // an app's picture (no HDMI input on screen): the panel never says Auto
         v.port = 0;
-        assertWithMessage("no HDMI input: Auto names nothing")
-                .that(SignalSheet.build(v, items, w).valueRows().toString().contains("color_auto")).isFalse();
+        SignalSheet app = SignalSheet.build(v, items, w);
+        assertWithMessage("no HDMI input: Auto names nothing, neither in the panel nor on the card")
+                .that(app.valueRows().toString() + app.cardRows).doesNotContain("color_auto");
     }
 
     static HdmiRxInfo info(int port, String format, int depth) {
