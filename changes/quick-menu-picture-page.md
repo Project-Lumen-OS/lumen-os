@@ -1,0 +1,2 @@
+- Quick menu editor: Picture settings can be a tile (every projector). It opens the whole Picture page at once, the page that until now was only the last row of the list behind the Picture tile. Press the pencil in the quick menu and find it under Picture.
+- Checked by tests, not yet on a projector.

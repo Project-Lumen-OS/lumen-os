@@ -51,6 +51,7 @@ public final class QuickTest {
             snapshot(gsi, dev, spec, update);
             looks(dev, spec);
             everyRow(gsi, dev, spec);
+            picturePage(dev, spec);
             addOns(spec);
         }
         MenuSpec z9x = spec(gsi, "g0082"), x50 = spec(gsi, "g0111");
@@ -673,7 +674,7 @@ public final class QuickTest {
         for (List<MenuSpec.Tile> row : spec.rows) for (MenuSpec.Tile t : row) { card.add(t.id); card.add(t.orElse); }
         for (MenuSpec.Tile t : spec.sliders) card.add(t.id);
         for (QuickItem i : cat.items()) {
-            boolean own = card.contains(i.id) || d.has(i.id) || MenuSpec.EVERY_MODEL.contains(FeatureId.of(i.id))
+            boolean own = card.contains(i.id) || d.has(i.id) || QuickCatalog.PICTURE_PAGE.equals(i.id) || MenuSpec.EVERY_MODEL.contains(FeatureId.of(i.id))
                     || MenuSpec.QUICK_ONLY.contains(FeatureId.of(i.id)) && spec.profile.has(FeatureId.of(i.id));
             if (!want.contains(i.id) && !own || i.section != null && !want.contains(i.id)) extra.add(i.id);
             if (!cat.group(i.group).contains(i) || !cat.groups().contains(i.group)) unlisted.add(i.id);
@@ -703,6 +704,28 @@ public final class QuickTest {
             if (tile && !(i.preferred() == Presentation.SMALL || i.preferred() == Presentation.WIDE)
                     || slider && i.preferred() != Presentation.SLIDER) ok(dev + ": " + i.id + " a tile, a range a slider row", false);
         }
+    }
+
+    /**
+     * "Picture settings", the whole Picture page: on every model whose Picture tile opens the list of picture modes, right
+     * after that tile in the editor, never on the default card. It can be added, and it survives the stored value.
+     */
+    static void picturePage(String dev, MenuSpec spec) {
+        QuickCatalog cat = QuickCatalog.of(spec, ALL);
+        boolean modes = spec.hasSection("picture") && spec.profile.has(FeatureId.PICTURE_MODE);
+        ok(dev + ": the Picture page is offered where the Picture tile opens the picture modes", cat.has("page:picture") == modes);
+        ok(dev + ": no Picture page without a usable picture mode", !QuickCatalog.of(spec, id -> !"picture.mode".equals(id)).has("page:picture"));
+        ok(dev + ": no Picture page without the Picture tile", !QuickCatalog.of(spec, id -> !"picture".equals(id)).has("page:picture"));
+        if (!modes) return;
+        List<QuickItem> group = cat.group("picture");
+        ok(dev + ": the Picture page stands after the Picture tile " + group, group.indexOf(cat.get("page:picture")) == group.indexOf(cat.get("picture")) + 1);
+        QuickLayout d = QuickDefaults.of(spec, ALL);
+        ok(dev + ": the default card has no Picture page", !d.has("page:picture"));
+        QuickEditor e = new QuickEditor(cat, d, topOnly(d));
+        ok(dev + ": the Picture page can be added as a tile", e.add("page:picture") == EditResult.DONE
+                && e.layout().get("page:picture").as == Presentation.WIDE);
+        QuickLayout back = QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(e.toStore(null))), cat, d);
+        ok(dev + ": the Picture page survives the stored value", back.has("page:picture") && back.sameMenu(e.layout()));
     }
 
     /** The default with only its top row (room for any item on every model; the full card refuses with a note). */
