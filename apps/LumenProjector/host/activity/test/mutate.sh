@@ -2,97 +2,53 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # LumenProjector mutation check: each mutant (one edit of a source or the allow list in a scratch copy of the tree) must
 # make test/run.sh fail; the unmutated copy must pass.
-#   sh test/mutate.sh                 MUT_ONLY=REGEX: only the mutants whose name matches (a quick re-run)
+#   sh test/mutate.sh                 all of them, in MUT_JOBS parts beside each other (4)
+#                                     MUT_ONLY=REGEX: only the mutants whose name matches (a quick re-run)
 #                                     MUT_SHARD=I/N: only every N-th mutant from the I-th (0-based), for N parallel runs
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../../.." && pwd)
 W=$(mktemp -d "${TMPDIR:-/tmp}/x50proj_mut.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
+export LUMEN_JAVAC_CACHE="${LUMEN_JAVAC_CACHE:-$W/javac}"   # run.sh compiles again only what a mutant touches
+if [ -z "${MUT_SHARD:-}${MUT_ONLY:-}" ] && [ "${MUT_JOBS:=4}" -gt 1 ]; then
+  i=0; parts=
+  while [ $i -lt "$MUT_JOBS" ]; do
+    MUT_SHARD=$i/$MUT_JOBS sh "$HERE/test/mutate.sh" > "$W/part$i" 2>&1 & parts="$parts $!"; i=$((i + 1))
+  done
+  red=0
+  for p in $parts; do wait "$p" || red=1; done
+  cat "$W"/part*
+  awk '/^mutate: [0-9]+ killed, [0-9]+ survived$/ { k += $2; s += $4; n++ } END { printf "mutate: %d killed, %d survived in %d parts\n", k, s, n }' "$W"/part*
+  exit $red
+fi
 KILLED=0; SURVIVED=0; NMUT=0
-# the shared modules as the app's recipe takes them (tools/apps/app modules): one list for the APK, run.sh and this
-# copy, so a module the app starts to use reaches the copy without an edit here
-MODS=$(sh "$G/tools/apps/app" --root "$G" modules g0111 LumenProjector) \
-  && [ -n "$MODS" ] || { echo "mutate: no module list from the LumenProjector recipe"; exit 1; }
-copy() {
-  rm -rf "$W/g"; mkdir -p "$W/g/apps" "$W/g/devices/g0111/research" "$W/g/devices/g0130/research" "$W/g/tools"
-  mkdir -p "$W/g/apps/LumenProjector/host/activity" "$W/g/vendors/xgimi/hal/mt9681-aidl" && cp -R "$HERE/." "$W/g/apps/LumenProjector/host/activity/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/." "$W/g/vendors/xgimi/hal/mt9681-aidl/"
-  cp "$G/devices/g0111/research/aidl_codes.tsv" "$G/devices/g0111/research/aidl_codes_v1254.tsv" "$G/devices/g0111/research/aidl_codes_v1338.tsv" "$G/devices/g0111/research/allowed_lumenprojector.tsv" \
-    "$G/devices/g0111/research/unbanned_lumenprojector.tsv" "$W/g/devices/g0111/research/"
-  cp "$G/devices/g0130/research/banned.tsv" "$W/g/devices/g0130/research/"
-  # X50SleepTest reads the HAL code table of the X50 (run.sh copies it into its menu_view tree)
-  mkdir -p "$W/g/devices/g0111/hal" && cp "$G/devices/g0111/hal/codes.tsv" "$W/g/devices/g0111/hal/"
-  # the optical jack rows of HdmiAudioTest.optical (chip tables of the X50 family models and the RS30 family)
-  for t in devices/h0061 devices/h0062 devices/h0063 devices/g0111 devices/g0100 vendors/xgimi/lines/rs30; do mkdir -p "$W/g/$t/audio" && cp "$G/$t/audio/chip_volume.tsv" "$W/g/$t/audio/"; done
-  # the fw: rows of the shared X50 menu name the TITAN v1.2.99 table too
-  mkdir -p "$W/g/devices/h0062/research" && cp "$G/devices/h0062/research/aidl_codes_v1299.tsv" "$W/g/devices/h0062/research/"
-  # g0170: the RS30 Ultra v1.2.5 table its fw: rows are checked against
-  mkdir -p "$W/g/devices/g0170/research" && cp "$G/devices/g0170/research/aidl_codes_v125.tsv" "$W/g/devices/g0170/research/"
-  # the RS30 Flagship's table, which the colour space row (204) of the allow list names beside the v1.3.38 one
-  mkdir -p "$W/g/devices/g0155/research" && cp "$G/devices/g0155/research/aidl_codes.tsv" "$W/g/devices/g0155/research/"
-  cp -R "$G/tools/devices" "$G/tools/play6" "$W/g/tools/"
-  # t14: ProjectorTest holds LumenEyeGuard's HalLog copy and Gmpf call log to this app's
-  # (its generic half apps/eyeguard and its XGIMI half vendors/xgimi/apps/eyeguard, arch-cleanup 4e)
-  mkdir -p "$W/g/apps/eyeguard" "$W/g/vendors/xgimi/apps/eyeguard" && cp -R "$G/apps/eyeguard/src" "$G/apps/eyeguard/AndroidManifest.xml" "$W/g/apps/eyeguard/" \
-    && cp -R "$G/vendors/xgimi/apps/eyeguard/src" "$G/vendors/xgimi/apps/eyeguard/README.md" "$W/g/vendors/xgimi/apps/eyeguard/"
-  # t20: the README rule (staticsT20) and the registry line hal_unbanned
-  cp "$G/devices/g0111/model.toml" "$W/g/devices/g0111/"
-  cp -R "$G/devices/_menu" "$W/g/devices/" && mkdir -p "$W/g/vendors" && cp -R "$G/vendors/xgimi" "$W/g/vendors/"
-  # t15: the short row values are held to the Play 6 projector (the core since design notes step 4, its shared files since step 3e) and
-  # LumenProjector translations they reuse
-  # (whole folders: a list of single files rots on every move; the Play 6 texts are core and play6-hidl files since step
-  # 3b, the sleep timer is the core feature sleep-alarm since step 4)
-  cp -R "$G/apps/LumenProjector/core" "$G/apps/LumenProjector/core.shared" "$W/g/apps/LumenProjector/"
-  mkdir -p "$W/g/vendors/xgimi" && cp -R "$G/vendors/xgimi/hal" "$W/g/vendors/xgimi/"
-  # the recipe's modules and the test kit run.sh compiles next to them
-  mkdir -p "$W/g/apps/core" "$W/g/devices/g0111/app" && for m in $MODS apps/core/lumen-testkit; do mkdir -p "$W/g/${m%/*}" && cp -R "$G/$m" "$W/g/$m"; done
-  # the android.os stubs the lumen-hal transport tests run on
-  mkdir -p "$W/g/vendors/xgimi/modules/lumen-gmpf/test/wire" && cp -R "$G/vendors/xgimi/modules/lumen-gmpf/test/wire/stubs" "$W/g/vendors/xgimi/modules/lumen-gmpf/test/wire/"
-  # CecRowsTest reads the LumenProjector recipe of every X50 family model (the family recipe and each model's data)
-  for d in g0100 g0155; do mkdir -p "$W/g/devices/$d" && cp "$G/devices/$d/model.toml" "$G/devices/$d/menu.json" "$W/g/devices/$d/"; done
-  for c in $(python3 -B "$G/tools/devices/layered.py" --members "$G" mt9681); do        # every MT9681 model's menu profile
-    mkdir -p "$W/g/devices/$c" && cp "$G/devices/$c/menu.json" "$G/devices/$c/model.toml" "$W/g/devices/$c/"
-    # the stock facts of the model (FamilyModels.absent reads its family chain and research/stock_*.tsv)
-    for s in "$G/devices/$c"/research/stock_*.tsv; do [ -f "$s" ] && mkdir -p "$W/g/devices/$c/research" && cp "$s" "$W/g/devices/$c/research/"; done
-  done
-  # rs232-keys: SerialKeysTest reads the input reader patch set and the bases (the family's pin names its table)
-  mkdir -p "$W/g/lineage/patches" && cp -R "$G/lineage/patches/inputreader" "$W/g/lineage/patches/" && cp -R "$G/lineage/bases" "$W/g/lineage/"
-  # ... and every base pin a line names, with the model table that pin was built from
-  for p in "$G"/devices/*/image/base.sha256; do
-    r=${p#$G/}; mkdir -p "$W/g/${r%/*}" && cp "$p" "$W/g/$r"
-    t=$(awk '$1 == "source" { print $2 }' "$p")
-    [ -f "$G/$t/model.toml" ] && mkdir -p "$W/g/$t" && cp "$G/$t/model.toml" "$W/g/$t/"
-  done
-  # t17: the TV input app the X50 recipe takes as it is (no own source picker)
-  mkdir -p "$W/g/apps/tvinput" && cp -R "$G/apps/tvinput/src" "$G/apps/tvinput/AndroidManifest.xml" \
-    "$G/apps/tvinput/app.layers" "$G/apps/tvinput/app.modules" "$W/g/apps/tvinput/"
-  # UiRateFamilyTest reads the UI refresh rule and its driver (lumen-core), the model property files and the
-  # stock getprop dumps of the installer's fixtures
-  mkdir -p "$W/g/apps/core/lumen-core/src/org/lumen/core/android" \
-    && cp "$G/apps/core/lumen-core/src/org/lumen/core/UiRefresh.java" "$W/g/apps/core/lumen-core/src/org/lumen/core/" \
-    && cp "$G/apps/core/lumen-core/src/org/lumen/core/android/UiRefreshDriver.java" "$W/g/apps/core/lumen-core/src/org/lumen/core/android/"
-  for p in "$G"/devices/*/image/*model_prop*; do r=${p#$G/}; mkdir -p "$W/g/${r%/*}" && cp "$p" "$W/g/$r"; done
-  for f in "$G"/apps/installer/test/fixtures/stock/*/getprop.txt; do r=${f#$G/}; mkdir -p "$W/g/${r%/*}" && cp "$f" "$W/g/$r"; done
-}
+# the whole tree as hard links (scratch_tree.py), because a list of the files that run.sh reads rots on every move
+T=$(TMPDIR=$W python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import scratch_tree; print(scratch_tree.make(sys.argv[2], scratch_tree.WALK + ("lineage",)))' "$HERE/test" "$G") || exit 1
 # mut NAME FILE OLD NEW: replace the first OLD by NEW in FILE (relative to the scratch gsi), run, expect a failure
 mut() {
   if [ -n "${MUT_ONLY:-}" ] && ! printf '%s\n' "$1" | grep -Eq "$MUT_ONLY"; then return; fi
   NMUT=$((NMUT + 1))
   if [ -n "${MUT_SHARD:-}" ] && [ $(( (NMUT - 1) % ${MUT_SHARD#*/} )) -ne "${MUT_SHARD%/*}" ]; then return; fi
-  copy
-  python3 - "$W/g/$2" "$3" "$4" <<'PY' || { echo "BROKEN mutant $1 (text not found)"; SURVIVED=$((SURVIVED + 1)); return; }
+  python3 -B - "$T/$2" "$3" "$4" "$HERE/test" "$W/was" <<'PY' || { echo "BROKEN mutant $1 (text not found)"; SURVIVED=$((SURVIVED + 1)); return; }
 import sys
 p, old, new = sys.argv[1:4]
-s = open(p, encoding="utf-8").read()
+sys.path.insert(0, sys.argv[4])
+import scratch_tree
+with open(p, encoding="utf-8", newline="") as f:
+    s = f.read()
 if old not in s:
     sys.exit(1)
-open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
+with open(sys.argv[5], "w", encoding="utf-8", newline="") as f:
+    f.write(s)
+scratch_tree.write(p, s.replace(old, new, 1))
 PY
-  if sh "$W/g/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then
+  if sh "$T/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then
     echo "SURVIVED $1"; SURVIVED=$((SURVIVED + 1))
   else
     echo "killed   $1"; KILLED=$((KILLED + 1))
   fi
+  cat "$W/was" > "$T/$2"   # a file of its own since the mutant, no link any more
 }
 P=apps/LumenProjector/host/activity/src/org/lumen/x50/projector
 PA=vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector
@@ -101,8 +57,7 @@ G_CORE=apps/LumenProjector/core/src/org/lumen/projector/power
 PC=apps/LumenProjector/core/src/org/lumen/projector
 U=apps/core/lumen-ui/src/org/lumen/ui
 A=devices/g0111/research/allowed_lumenprojector.tsv
-copy
-if sh "$W/g/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then echo "ok       unmutated"; else echo "FAIL unmutated"; grep -m3 -A2 "Exception\|^FAIL" "$W/log"; tail -5 "$W/log"; exit 1; fi
+if sh "$T/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then echo "ok       unmutated"; else echo "FAIL unmutated"; grep -m3 -A2 "Exception\|^FAIL" "$W/log"; tail -5 "$W/log"; exit 1; fi
 # the stock UI refresh rate (UiRefresh, UiRefreshDriver, UiRateFamily): each condition of the rule alone
 UR=apps/core/lumen-core/src/org/lumen/core
 mut ui_flag_any "$UR/UiRefresh.java" 'return "1".equals(flag);' 'return flag != null;'
@@ -352,7 +307,12 @@ mut t14_reset_more_calls "$PA/Sequences.java" "        return iChipReset(h);" " 
 mut t14_corner_onkeyup_dead "$P/CornerActivity.java" "if (Menu.cornerResetKey(code, e.getAction())) {" "if (false) {"
 mut t14_corner_menukey_dead "$P/CornerActivity.java" "        if (held) reset();" "        if (false) reset();"
 mut tool_corner_not_tool "$P/CornerActivity.java" "public final class CornerActivity extends ToolActivity {" "public final class CornerActivity extends android.app.Activity {"
-mut tool_lens_short_resets "$P/LensActivity.java" "        if (!held || closed) return;" "        if (closed) return;"
+mut tool_lens_short_resets "$P/LensActivity.java" "            return;
+        }
+        firstKey();
+        reset();" "        }
+        firstKey();
+        reset();"
 mut tool_focus_gear_kept "$P/FocusActivity.java" "        Focuser.stop();
         finish();
     }" "        Focuser.stop();
@@ -525,12 +485,8 @@ mut t15_pm_list_shared "$P/ModelMenu.java" "int[] pictureModes() { return ids.cl
 mut rs30_pm_names_x50 "$P/Menu.java" "        String token = m.pictureToken(id);" "        String token = ModelMenu.X50.pictureToken(id);"
 mut t15_pm_left_opens "$P/Menu.java" "case LIST: return k == MenuKey.LEFT ? null : MenuAct.PICK;" "case LIST: return MenuAct.PICK;"
 mut t15_pm_kind_choice "$P/MenuRow.java" "PICTURE_MODE(MenuSection.PICTURE, RowKind.LIST, null)," "PICTURE_MODE(MenuSection.PICTURE, RowKind.CHOICE, null),"
-mut t15_pm_no_reread "$P/MenuActivity.java" "                    Log.w(App.TAG, \"picture mode in game: \" + t);
-                }
-            }
-            readPicture();" "                    Log.w(App.TAG, \"picture mode in game: \" + t);
-                }
-            }"
+mut t15_pm_no_reread "$P/MenuActivity.java" "\", vendor reports \" + now);
+            readPicture();" "\", vendor reports \" + now);"
 mut t15_pm_back_closes_menu "$P/MenuActivity.java" "if (pickerShown && e.getKeyCode() == KeyEvent.KEYCODE_BACK) {" "if (false) {"
 mut t15_pm_no_mark "$P/MenuActivity.java" "LinearLayout item = choice(str(Menu.pictureModeKey(stockMenu, m)), m == cur);" "LinearLayout item = choice(str(Menu.pictureModeKey(stockMenu, m)), false);"
 mut icons_radio_never_on "$P/MenuActivity.java" "        Icons.radio(radio, on);" "        Icons.radio(radio, false);"
@@ -1361,8 +1317,8 @@ mut lens_apply_any "$PA/LensMemory.java" "        return recall(e.id) == Recall.
 mut lens_moving_never "$PA/LensMemory.java" "        return MOVING.get();" "        return false;"
 mut lens_row_any "$PA/Mt9681Features.java" "        this.lens = features.contains(FeatureId.ZOOM_MEMORY) && hal instanceof LensMemoryHal" "        this.lens = hal instanceof LensMemoryHal"
 mut lens_list_no_moving "$PA/Mt9681Features.java" "lens.current(), LensMemory.moving())" "lens.current(), false)"
-mut lens_busy_ignored "$PA/Mt9681Features.java" "        return lens == null ? null : host.lensBusy();" "        return null;"
-mut lens_busy_no_row "$PA/Mt9681Features.java" "        return lens == null ? null : host.lensBusy();" "        return host.lensBusy();"
+mut lens_busy_ignored "$PA/Mt9681Features.java" "        return host.lensBusy();" "        return null;"
+mut lens_busy_needs_row "$PA/Mt9681Features.java" "        return host.lensBusy();" "        return lens == null ? null : host.lensBusy();"
 mut lens_busy_moving_done "$PA/Mt9681Features.java" "                case BUSY: return Result.refused(LensPositions.MOVING, null);" "                case BUSY: return Result.done(null);"
 mut lens_vendor_no_done "$PA/Mt9681Features.java" "                default: return Result.failed(null);
             }" "                default: return Result.done(null);
@@ -1380,7 +1336,7 @@ mut proj_args_kst "$PA/GmpfCall.java" "\"setKstPrepare\", \"0..1,0..2\"" "\"setK
 mut proj_args_rot "$PA/GmpfCall.java" "\"setScreenRotation\", \"5..6,f:0.5..90\"" "\"setScreenRotation\", \"5..6,f:0.5..180\""
 mut proj_args_lens "$PA/GmpfCall.java" "\"executeNimbleOpticalPos\", \"1..999\"" "\"executeNimbleOpticalPos\", \"0..999\""
 mut proj_unban_row "devices/g0111/research/unbanned_lumenprojector.tsv" "LumenProjector	ProjectorFocusManager	110	deleteNimbleOpticalPos	args:1..999	" "LumenProjector	ProjectorFocusManager	110	deleteNimbleOpticalPos	args:1..99	"
-mut proj_argspec_neg "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "return a >= 0 && b >= 0 && a <= b ? new long[] {a, b} : null;" "return a <= b ? new long[] {a, b} : null;"
+mut proj_argspec_neg "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "if (a >= 0 && b >= 0 && a <= b) return new long[] {a, b};" "if (a <= b) return new long[] {a, b};"
 mut proj_argspec_strlen "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "if (chars < 0 || chars > r[1]) return false;" "if (chars < 0) return false;"
 mut proj_argspec_left "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "        return at == words.length;" "        return true;"
 mut proj_argspec_pad "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" "return ((chars + 1) * 2 + 3) / 4;" "return (chars * 2 + 3) / 4;"
@@ -1915,12 +1871,6 @@ mut d3_trigger_no_look "$PA/X50AiPq.java" "            if (PictureHolds.threeD()
 # the engine of Turn off DBLE in 3D, off = stock); the engine's own mutants are in lumen-aipq/test/mutate.py. No mutant
 # drops its 3D read (PictureHoldTable.rbe3d's in3d): ThreeDBlack reads in3d only in held(), for the hold of Same contrast
 # and DBLE everywhere, and the rainbow engine has no hold (ThreeDBlack.antiRbe), so the mutant is equivalent.
-# Full frame to black (beta): the row of every MT9681 model (Mt9681Features.BASE), its read and its write (X50BlackFrame)
-mut bf_row_never "$PA/Mt9681Features.java" "            FeatureId.PICTURE_BLACK_FRAME,
-" ""
-mut bf_read_always_off "$PA/X50PictureRows.java" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, X50BlackFrame.on());" "        if (blackFrameRow()) b.on(FeatureId.PICTURE_BLACK_FRAME, false);"
-mut bf_write_refused "$PA/X50PictureRows.java" "                return check(X50BlackFrame.option(onOff(value)));" "                return Result.refused(R_UNAVAILABLE, readNow());"
-mut bf_write_ignores_store "$PA/X50BlackFrame.java" "        boolean done = sOption.set(on);" "        boolean done = true; sOption.set(on);"
 mut vss_buffer_plain_heap "$PA/VssBuffer.java" "    static final long USAGE = 0x2L | 0x100L | 0x800L;" "    static final long USAGE = 0x2L | 0x100L;"
 mut vss_buffer_cached_heap "$PA/VssBuffer.java" "    static final long USAGE = 0x2L | 0x100L | 0x800L;" "    static final long USAGE = 0x3L | 0x100L | 0x800L;"
 mut vss_plain_heap_tried "$PA/VssBuffer.java" "        for (String h : PLAIN_HEAPS) if (h.equals(heap)) return true;" ""
@@ -1988,42 +1938,8 @@ mut sw_retake_not_sent "$PD/dble/DbleSwitch.java" "                m.set(\"1\");
 mut sw_retake_mark_kept "$PD/dble/DbleSwitch.java" "                m.set(\"1\");
                 v.set(false);" "                v.set(false);"
 mut sw_retake_fights_user "$PD/dble/DbleSwitch.java" "if (m.get().isEmpty() || userOn || !v.on()) return;" "if (m.get().isEmpty() || !v.on()) return;"
-mut bf_start_resets_user_choice "$PA/X50BlackFrame.java" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); }" "    static void use(PictureHold.Store store) { sOption = new BlackFrame.Option(store); sOption.set(false); }"
-# Dynamic laser (beta): the row of every MT9681 model (Mt9681Features.BASE), its read and its write (X50DynamicLight)
-mut dl_row_never "$PA/Mt9681Features.java" "            FeatureId.PICTURE_DYNAMIC_LIGHT};" "            };"
-mut dl_read_always_off "$PA/X50PictureRows.java" "        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.token());" "        if (dynamicLightRow()) b.put(FeatureId.PICTURE_DYNAMIC_LIGHT, X50DynamicLight.OFF);"
-mut dl_write_refused "$PA/X50PictureRows.java" "                return check(X50DynamicLight.option(v));" "                return Result.refused(R_UNAVAILABLE, readNow());"
-mut dl_unknown_is_off "$PA/X50PictureRows.java" "                if (v < 0) throw new IllegalArgumentException(\"dynamic laser \" + value);" "                if (v < 0) v = 0;"
-mut dl_token_shifted "$PA/X50DynamicLight.java" "        for (int i = 0; i < sTuning.presets.size(); i++) if (sTuning.presets.get(i).name.equals(token)) return i + 1;" "        for (int i = 0; i < sTuning.presets.size(); i++) if (sTuning.presets.get(i).name.equals(token)) return i;"
-mut dl_read_first_preset "$PA/X50DynamicLight.java" "        DynamicLight.Preset p = sTuning.preset(value());" "        DynamicLight.Preset p = sTuning.preset(value() == 0 ? 0 : 1);"
-mut dl_write_ignores_store "$PA/X50DynamicLight.java" "        boolean done = sOption.set(v);" "        boolean done = true; sOption.set(v);"
-# Dynamic laser as a Lumen Store module (org.lumen.module.dynamiclight): row, menu availability and rule only while Core
-# reports the module (X50DynamicLight.served, TitanUxTest.dynamicLightModule)
-mut dlm_row_without_module "$PA/X50PictureRows.java" "return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT) && X50DynamicLight.served(); }" "return features.contains(FeatureId.PICTURE_DYNAMIC_LIGHT); }"
-mut dlm_available_always "$PA/Mt9681Features.java" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();" "        return true;"
-mut dlm_available_never "$PA/Mt9681Features.java" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT || X50DynamicLight.served();" "        return f != FeatureId.PICTURE_DYNAMIC_LIGHT;"
-mut dlm_runs_without_module "$PA/X50DynamicLight.java" "        return sServed && sTuning.preset(sOption.get()) != null;" "        return sTuning.preset(sOption.get()) != null;"
-mut dlm_served_ignored "$PA/X50DynamicLight.java" "        sServed = on;" "        sServed = true;"
-# Full frame to black as a Lumen Store module (org.lumen.module.blackframe): row, menu availability and session only
-# while Core reports the module (X50BlackFrame.served, TitanUxTest.blackFrameModule)
-mut bfm_row_without_module "$PA/X50PictureRows.java" "return features.contains(FeatureId.PICTURE_BLACK_FRAME) && X50BlackFrame.served(); }" "return features.contains(FeatureId.PICTURE_BLACK_FRAME); }"
-mut bfm_available_always "$PA/Mt9681Features.java" "        if (f == FeatureId.PICTURE_BLACK_FRAME) return X50BlackFrame.served();" ""
-mut bfm_available_never "$PA/Mt9681Features.java" "        if (f == FeatureId.PICTURE_BLACK_FRAME) return X50BlackFrame.served();" "        if (f == FeatureId.PICTURE_BLACK_FRAME) return false;"
-mut bfm_runs_without_module "$PA/X50BlackFrame.java" "    static boolean runs() { return sServed && sOption.on(); }" "    static boolean runs() { return sOption.on(); }"
-mut bfm_served_ignored "$PA/X50BlackFrame.java" "        sKnown = true;
-        sServed = on;" "        sKnown = true;
-        sServed = true;"
-mut bfm_gone_keeps_running "$PA/X50BlackFrame.java" "        if (!on) r.stop(true);
-        else if (sOption.on() && sAwake) r.start();" "        if (!on) { }
-        else if (sOption.on() && sAwake) r.start();"
-mut bfm_gone_no_relight "$PA/X50BlackFrame.java" "        if (!on) r.stop(true);
-        else if (sOption.on() && sAwake) r.start();" "        if (!on) r.stop(false);
-        else if (sOption.on() && sAwake) r.start();"
-mut bfm_back_not_started "$PA/X50BlackFrame.java" "        else if (sOption.on() && sAwake) r.start();" "        else if (false) r.start();"
-mut bfm_back_ignores_choice "$PA/X50BlackFrame.java" "        else if (sOption.on() && sAwake) r.start();" "        else if (sAwake) r.start();"
-mut bfm_install_unserved "$PA/X50BlackFrame.java" "        if (runs() && sAwake) run.start();" "        if (sOption.on() && sAwake) run.start();"
-mut bfm_wake_unserved "$PA/X50BlackFrame.java" "        if (runs()) r.start();" "        if (sOption.on()) r.start();"
-mut bfm_option_unserved "$PA/X50BlackFrame.java" "            else if (sAwake && sServed) r.start();" "            else if (sAwake) r.start();"
+# Dynamic laser and Full frame to black have their rows and rules in their Lumen Store modules (apps/modules/dynamic-light/test,
+# apps/modules/black-frame/test), and the mutants of these rules are in lumen-aipq/test/mutate.py
 mut r3_row_never "$PH" "            s.add(FeatureId.PICTURE_ANTI_RBE_OFF_3D);" ""
 mut r3_row_without_rbe "$PH" "        if (rows.contains(FeatureId.PICTURE_3D) && rows.contains(FeatureId.PICTURE_ANTI_RBE)) {" "        if (rows.contains(FeatureId.PICTURE_3D)) {"
 mut r3_use_no_engine "$PH" "        sRbe3d = ThreeDBlack.antiRbe(s);
