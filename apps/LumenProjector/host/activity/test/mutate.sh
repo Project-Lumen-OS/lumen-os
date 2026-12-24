@@ -20,10 +20,13 @@ if [ -z "${MUT_SHARD:-}${MUT_ONLY:-}" ] && [ "${MUT_JOBS:=4}" -gt 1 ]; then
   red=0
   for p in $parts; do wait "$p" || red=1; done
   cat "$W"/part*
-  awk '/^mutate: [0-9]+ killed, [0-9]+ survived$/ { k += $2; s += $4; n++ } END { printf "mutate: %d killed, %d survived in %d parts\n", k, s, n }' "$W"/part*
+  awk '/^mutate: [0-9]+ killed, / { k += $2; s += $4; o += $6; n++ } END { printf "mutate: %d killed, %d survived, %d open in %d parts\n", k, s, o, n }' "$W"/part*
   exit $red
 fi
-KILLED=0; SURVIVED=0; NMUT=0
+KILLED=0; SURVIVED=0; NMUT=0; OPEN=0
+# IrisLightTest asks most of its rules of the laser tables of a projector. They are files of the vendor and not in this
+# repository. Without them a mutant of that option (il_) that lives is open and no survivor
+TABLES=$HERE/test/fixtures/iris_light/g0111_tester
 # the whole tree as hard links (scratch_tree.py), because a list of the files that run.sh reads rots on every move
 T=$(TMPDIR=$W python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import scratch_tree; print(scratch_tree.make(sys.argv[2], scratch_tree.WALK + ("lineage",)))' "$HERE/test" "$G") || exit 1
 # mut NAME FILE OLD NEW: replace the first OLD by NEW in FILE (relative to the scratch gsi), run, expect a failure
@@ -45,7 +48,8 @@ with open(sys.argv[5], "w", encoding="utf-8", newline="") as f:
 scratch_tree.write(p, s.replace(old, new, 1))
 PY
   if sh "$T/apps/LumenProjector/host/activity/test/run.sh" > "$W/log" 2>&1; then
-    echo "SURVIVED $1"; SURVIVED=$((SURVIVED + 1))
+    case $1 in il_*) [ -d "$TABLES" ] ;; esac && { echo "SURVIVED $1"; SURVIVED=$((SURVIVED + 1)); } \
+      || { echo "open     $1 (needs the laser tables of a projector)"; OPEN=$((OPEN + 1)); }
   else
     echo "killed   $1"; KILLED=$((KILLED + 1))
   fi
@@ -2187,5 +2191,5 @@ mut serial_key_mute_gone "vendors/xgimi/image/keylayout/Vendor_3697_Product_0002
 mut serial_key_base_without_set "lineage/bases/arm64/arm64.toml" "adb inputreader'" "adb'"
 mut serial_key_patch_mice_too "lineage/patches/inputreader/0001-layout-mapped-button-range-keys.patch" "classes.test(InputDeviceClass::CURSOR) || " ""
 mut serial_key_patch_unmapped_too "lineage/patches/inputreader/0001-layout-mapped-button-range-keys.patch" "keyCode != AKEYCODE_UNKNOWN;" "true;"
-echo "mutate: $KILLED killed, $SURVIVED survived"
+echo "mutate: $KILLED killed, $SURVIVED survived, $OPEN open"
 [ "$SURVIVED" = 0 ]
