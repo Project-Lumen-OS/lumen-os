@@ -47,10 +47,20 @@ public final class App extends Application implements org.lumen.about.AboutHost 
     /** The About projector hours and light source hours (lumen-about AboutHost): the family's HAL reads. */
     @Override public org.lumen.about.UsageHours usageHours() { return Family.usageHours(this); }
 
+    /** A Lumen Core from the Store that keeps failing starts nothing here and waits for the watchdog. */
+    private boolean mQuiet;
+
+    /** Before the providers of the app and everything else that can fail. */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(base);
+        mQuiet = org.lumen.core.android.RollbackWatch.first(this);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
-        // first: the preferences files of images before the round 2 rename move to their names (LegacyPrefs)
+        if (mQuiet) return;
+        // the preferences files of images before the round 2 rename move to their names (LegacyPrefs)
         org.lumen.system.LegacyPrefs.migrate(this);
         try { mLocales = getResources().getConfiguration().getLocales(); } catch (Throwable ignored) { }
         try { Ui.main(); } catch (Throwable t) { Log.e(TAG, "Ui.main", t); }

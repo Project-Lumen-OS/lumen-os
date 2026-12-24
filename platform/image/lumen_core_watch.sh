@@ -68,7 +68,7 @@ refused_with() {
 
 rollback() {   # PACKAGE VERSION_CODE REASON
   log "rollback $1 $2 $3"
-  case ",$(getprop persist.lumen.core.refused)," in *",$2,"*) again=1 ;; *) again=0 ;; esac
+  case " $(getprop persist.lumen.core.refused | tr ',' ' ') " in *" $2 "*) again=1 ;; *) again=0 ;; esac
   setprop persist.lumen.core.refused "$(refused_with "$2")"
   setprop persist.lumen.core.rollback "$1 $2 $3"
   setprop persist.lumen.core.trial ""

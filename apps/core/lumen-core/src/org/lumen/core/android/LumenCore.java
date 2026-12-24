@@ -78,9 +78,16 @@ public final class LumenCore {
             CecCaps.install(sApp);                               // the HDMI-CEC bus, where the framework runs a CEC TV
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
+            screen.addAction(Intent.ACTION_SHUTDOWN);
             sApp.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context ctx, Intent i) {
                     boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+                    if (Intent.ACTION_SHUTDOWN.equals(i.getAction())) {
+                        // "0..." is a turn-off, "1..." a restart, which a bad Core could have asked for itself
+                        if (android.os.SystemProperties.get("sys.shutdown.requested", "").startsWith("0")) turnedOff();
+                        return;
+                    }
+                    if (!on) turnedOff();
                     ModuleMenu.screen(sApp, on);                     // modules that run stop for the sleep, start on wake
                     event(CoreProtocol.EV_SCREEN, on ? "on" : "off");
                 }
@@ -101,14 +108,19 @@ public final class LumenCore {
             String line = org.lumen.core.CoreHealth.line(c.getPackageName(), vc);
             if (!line.isEmpty()) android.os.SystemProperties.set(org.lumen.core.CoreHealth.PROP, line);
             Log.i(TAG, "healthy: " + line);
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> settled(line), org.lumen.core.CoreHealth.SETTLED_MS);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> sSettled = line, org.lumen.core.CoreHealth.SETTLED_MS);
         } catch (Throwable t) {
             Log.w(TAG, "health line: " + t);
         }
     }
 
-    /** This Core has run for a while: the boots that the watchdog has counted for it so far were good ones. */
-    private static void settled(String line) {
+    /** The health line of this Core once it has run for {@code SETTLED_MS}, else null. */
+    private static volatile String sSettled;
+
+    /** The user turns the projector off after a good while: the boots that the watchdog has counted so far were good ones. */
+    private static void turnedOff() {
+        String line = sSettled;
+        if (line == null) return;
         try {
             String prop = org.lumen.core.CoreHealth.PROP_TRIAL;
             if (org.lumen.core.CoreHealth.counts(android.os.SystemProperties.get(prop, ""), line)) android.os.SystemProperties.set(prop, "");

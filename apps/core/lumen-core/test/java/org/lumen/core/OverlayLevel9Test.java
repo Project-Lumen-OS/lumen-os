@@ -425,6 +425,66 @@ public class OverlayLevel9Test {
         assertThat(CoreHealth.counts(" 3", CoreHealth.line("org.lumen.projector", 0))).isFalse();
     }
 
+    @Test
+    public void aCoreKnowsTheVerdictAboutItself() {
+        String line = "org.lumen.projector 12";
+        assertThat(CoreHealth.rolledBack("rolled-back org.lumen.projector 12 crash-loop", line)).isTrue();
+        for (String other : new String[] {null, "", "watching org.lumen.projector 12", "good org.lumen.projector 12", "rolled-back org.lumen.projector 123 no-health",
+                "rolled-back org.lumen.x50.projector 12 no-health", "failed org.lumen.projector 12 no-health", "image"}) {
+            assertThat(CoreHealth.rolledBack(other, line)).isFalse();
+        }
+        assertThat(CoreHealth.judged("good org.lumen.projector 12", line)).isTrue();
+        assertThat(CoreHealth.judged("failed org.lumen.projector 12 no-health", line)).isTrue();
+        for (String other : new String[] {null, "", "watching org.lumen.projector 12", "good org.lumen.projector 123", "good org.lumen.projector 1", "rolled-back org.lumen.projector 12 no-health"}) {
+            assertThat(CoreHealth.judged(other, line)).isFalse();
+        }
+        assertThat(CoreHealth.starts("org.lumen.projector 12 3", line)).isEqualTo(3);
+        for (String none : new String[] {null, "", "org.lumen.projector 123 3", "org.lumen.projector 12 x", "org.lumen.projector 12 -4"}) {
+            assertThat(CoreHealth.starts(none, line)).isEqualTo(0);
+        }
+        assertThat(CoreHealth.quiet(4, "watching " + line, line)).isFalse();
+        assertThat(CoreHealth.quiet(5, "watching " + line, line)).isTrue();
+        assertThat(CoreHealth.quiet(5, "", line)).isTrue();              // it crashes before the watchdog has begun
+        assertThat(CoreHealth.quiet(5, "good " + line, line)).isFalse();   // much later in a good boot
+        assertThat(CoreHealth.quiet(9, "failed " + line + " crash-loop", line)).isFalse();
+    }
+
+    /**
+     * The watchdog of the images until 2026-12-19 (looks every 2 s, takes the update away at the fifth process and brings
+     * nothing up again) and a Core that crashes some time after each start, in steps of 100 ms: whenever it crashes, a
+     * process is alive when the verdict comes, and it is a quiet one.
+     */
+    @Test
+    public void aCrashingCoreIsAliveWhenItIsTakenBack() {
+        String line = "org.lumen.projector 12";
+        for (int crash : new int[] {100, 300, 1_000, 2_000, 5_000, 20_000, 60_000}) {
+            for (int boot : new int[] {0, 1_500, 30_000}) {
+                int start = 0, born = 0, dead = -1, seen = -1, count = 0;
+                boolean quiet = false, met = false;
+                int pid = 0, takenAt = -1;
+                for (int t = 0; t < 600_000 && takenAt < 0; t += 100) {
+                    if (pid == 0 && t >= dead + 300) {                 // Android starts it again
+                        pid = ++start;
+                        born = t;
+                        quiet = CoreHealth.quiet(start, t < boot ? "" : "watching " + line, line);
+                    }
+                    if (pid != 0 && t - born >= (quiet ? 10_000 : crash)) {
+                        pid = 0;
+                        dead = t;
+                    }
+                    if (t >= boot && (t - boot) % 2_000 == 0 && pid != 0 && pid != seen) {
+                        seen = pid;
+                        if (++count > 4) takenAt = t;
+                    }
+                }
+                assertThat(takenAt).isAtLeast(0);
+                // the uninstall takes up to three seconds; the process that is there must outlive it
+                met = pid != 0 && quiet && born + 10_000 > takenAt + 3_000;
+                assertThat(met).isTrue();
+            }
+        }
+    }
+
     // ---- OverlayCap
 
     static final class Drawn implements OverlayCap.Sink {
