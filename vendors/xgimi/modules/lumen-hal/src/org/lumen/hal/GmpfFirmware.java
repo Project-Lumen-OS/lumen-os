@@ -19,6 +19,12 @@ public enum GmpfFirmware {
     /** The subtitle masks at the top and the bottom of the screen and their reset (DisplayManager 233 / 234 / 235). */
     SUBTITLE_MASK(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
     /**
+     * The AI contrast switch stays in the stock menu while HDR content plays (GmTvManager 156 / 157, in every table). The
+     * settings app of the overseas builds has it so since v1.3.38, the one with the subtitle masks. The X50 has the same
+     * v1.3.38 hash and hides the switch there, so the model decides too (ModelMenu.AI_CONTRAST_IN_HDR).
+     */
+    AI_CONTRAST_IN_HDR(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
+    /**
      * The colour space line of the signal panel (GmTvManager 204 getHdmiColorSpaceInfo). The RS30 Flagship table
      * (G0155 v1.1.42, G0169 and G0171 on v1.1.66, v1.1.78 and v1.2.11: one hash) has it, and the stock HDMI input
      * activity (xhplayer InputActivity, the signal information dialog, every 4 s while it shows) reads it there, in
