@@ -34,5 +34,6 @@ service lumen_gmsprops_checkin /system/bin/lumen_gmsprops checkin
     user root
     group root inet
     seclabel u:r:su:s0
+    oom_score_adjust -1000
     oneshot
     disabled

@@ -51,6 +51,9 @@ LONG = {
     "lumen_nui_fifo": (-1000, "the NUI fifo reader: without it the vendor's gmpf_main blocks in open() (eye protection, "
                        "native UI steps); a tiny shell"),
     "lumen_nui_hold": (-1000, "the second fifo holder while lumen_nui_fifo restarts (gmpf_main does not ignore SIGPIPE)"),
+    "lumen_gmsprops_checkin": (-1000, "the check-in of the Google sign-in helper: asleep for most of the uptime, every buffer has a fixed "
+                               "size and it asks for no memory; init does not start it again, so a kill would leave a "
+                               "sign-in that Google has refused as it is until the next boot"),
     "live_netadb_boot": (800, "Lumen OS Live with open adb (apps/core/lumen-netadb, KD11CN beta 2): after its boot step "
                               "it writes the status logs every few minutes for the whole uptime; a log helper, the first "
                               "to go under memory pressure like the log keeper (oneshot: a kill ends the status logs only)"),
@@ -125,6 +128,9 @@ EXEC = {
     "/system/bin/sh /system/etc/lumen/lumen_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh": "exec at post-fs-data: binds the Google apps, init waits",
+    "/system/bin/lumen_gmsprops apply": "exec_background when Google services are found or not: sets the wrap property of the "
+        "listed Google processes and stops the ones that run without it, one pass over /proc, then ends",
+    "/system/bin/lumen_gmsprops restart": "exec_background when its switch changes: the same pass, then ends",
     "/system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv false default":
         "exec_background at boot completed: stores one DeviceConfig default (lumen_device_config.rc), then ends",
 }
