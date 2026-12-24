@@ -69,7 +69,7 @@ MUTANTS = [
     ('tip: recent apps does not cancel', PT, '        if (!REASON_HOME.equals(reason) && !REASON_RECENTS.equals(reason)) return;', '        if (!REASON_HOME.equals(reason)) return;'),
     ('tip: signal out ignored', PT, '        cancel("signal out of " + inputId);', '        out.log(inputId);'),
     ('tip: a cancel card shows twice', PT, '        } else if (phase == Phase.CANCELLED) {\n            close();\n        }\n    }\n\n    private void close()', '        }\n    }\n\n    private void close()'),
-    ('tip: cancel keeps the switch timer', PT, '        if (phase == Phase.TIP) {\n            out.unpost();\n            phase = Phase.CANCELLED;', '        if (phase == Phase.TIP) {\n            phase = Phase.CANCELLED;'),
+    # no mutant takes the unpost() out of cancel(): post() replaces a pending timer (PlugTip.Out), so it would be the same
     ('tip: dismiss keeps the tip', PT, '        out.log("dismissed: " + why);\n        close();', '        out.log("dismissed: " + why);'),
     ('tip: a newer plug keeps the old time', PT, '    void show(String inputId, String name) {\n        out.unpost();', '    void show(String inputId, String name) {\n        if (phase == Phase.TIP) { input = inputId; out.tip(name); return; }\n        out.unpost();'),
     ('tip: the watcher opens at once again', W, '            PlugTipWindow.get(mContext).show(inputId, id -> tryOpen(id, REASON_PLUG_TIP));\n            return;', '            HdmiInputs.openViewer(mContext, inputId, reason);\n            return;'),
