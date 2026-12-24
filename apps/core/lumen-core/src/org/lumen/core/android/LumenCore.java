@@ -100,8 +100,19 @@ public final class LumenCore {
             String line = org.lumen.core.CoreHealth.line(c.getPackageName(), vc);
             if (!line.isEmpty()) android.os.SystemProperties.set(org.lumen.core.CoreHealth.PROP, line);
             Log.i(TAG, "healthy: " + line);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> settled(line), org.lumen.core.CoreHealth.SETTLED_MS);
         } catch (Throwable t) {
             Log.w(TAG, "health line: " + t);
+        }
+    }
+
+    /** This Core has run for a while: the boots that the watchdog has counted for it so far were good ones. */
+    private static void settled(String line) {
+        try {
+            String prop = org.lumen.core.CoreHealth.PROP_TRIAL;
+            if (org.lumen.core.CoreHealth.counts(android.os.SystemProperties.get(prop, ""), line)) android.os.SystemProperties.set(prop, "");
+        } catch (Throwable t) {
+            Log.w(TAG, "boots of the update: " + t);
         }
     }
 

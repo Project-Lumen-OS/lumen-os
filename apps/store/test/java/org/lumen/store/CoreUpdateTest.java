@@ -360,7 +360,12 @@ public final class CoreUpdateTest {
         assertThat(sh).contains(CoreUpdate.PROP_ROLLBACK);
         assertThat(sh).contains(CoreUpdate.PROP_HEALTH);
         assertThat(read("platform/image/lumen_core_watch.rc")).contains(CoreUpdate.WATCH_SCRIPT);
-        assertThat(read("apps/core/lumen-core/src/org/lumen/core/CoreHealth.java")).contains("\"" + CoreUpdate.PROP_HEALTH + "\"");
+        String health = read("apps/core/lumen-core/src/org/lumen/core/CoreHealth.java");
+        assertThat(health).contains("\"" + CoreUpdate.PROP_HEALTH + "\"");
+        // the count that Core clears once it has settled is the one that the watchdog keeps, and well inside its window
+        assertThat(sh).contains("setprop persist.lumen.core.trial \"$pkg $vc $n\"");
+        assertThat(health).contains("PROP_TRIAL = \"persist.lumen.core.trial\"");
+        assertThat(health).contains("SETTLED_MS = 180_000");
         // the image lets the Store stage (Android refuses a staged session of an installer not listed)
         assertThat(read("platform/image/etc/sysconfig-nogms.xml")).contains("<whitelisted-staged-installer package=\"org.lumen.store\" />");
         assertThat(read("apps/store/AndroidManifest.xml")).contains("android.permission.INSTALL_PACKAGES");
