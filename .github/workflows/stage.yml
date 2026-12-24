@@ -64,8 +64,14 @@ jobs:
         with:
           run-id: ${{ steps.form.outputs.run }}
           github-token: ${{ github.token }}
-          pattern: "{plan,accepted}"
-          path: ${{ runner.temp }}/handover
+          name: plan
+          path: ${{ runner.temp }}/handover/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ steps.form.outputs.run }}
+          github-token: ${{ github.token }}
+          name: accepted
+          path: ${{ runner.temp }}/handover/accepted
       - name: Read which images they are
         id: take
         shell: bash

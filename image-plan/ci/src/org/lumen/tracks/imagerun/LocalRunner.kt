@@ -256,8 +256,9 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         with["name"]?.let { name -> need(Files.isDirectory(artifacts.resolve(name)), "no artifact with the name $name"); copy(artifacts.resolve(name), to) }
         with["pattern"]?.let { pattern ->
             Files.createDirectories(to)
-            val names = Regex("\\{(.+)}").matchEntire(pattern)?.groupValues?.get(1)?.split(',')
-            Files.list(artifacts).use { it.toList() }.filter { if (names != null) "${it.fileName}" in names else "${it.fileName}".startsWith(pattern.removeSuffix("*")) }.forEach { copy(it, to.resolve(it.fileName)) }
+            // As the action of GitHub does it: one artifact goes into the folder itself.
+            Files.list(artifacts).use { it.toList() }.filter { if (pattern.endsWith("*")) "${it.fileName}".startsWith(pattern.dropLast(1)) else "${it.fileName}" == pattern }
+                .let { found -> found.forEach { copy(it, if (found.size == 1) to else to.resolve(it.fileName)) } }
         }
     }
 
