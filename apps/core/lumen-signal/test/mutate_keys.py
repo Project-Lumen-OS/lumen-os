@@ -12,6 +12,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 SIG = "apps/core/lumen-signal/src/org/lumen/signal/"
 SEN = "apps/core/lumen-sensors/src/org/lumen/sensors/"
 TIP = "apps/tvinput/src/org/lumen/tvinput/PlugTipWindow.java"
@@ -143,7 +145,9 @@ COPIED = ("apps/core/lumen-signal", "apps/core/lumen-sensors", "apps/core/lumen-
 
 
 def scratch():
-    """A tree that links everything but the copied modules, so the suite reads the real recipes, devices and apps."""
+    """A tree that links everything but the copied modules, so the suite reads the real recipes, devices and apps. image-plan
+    is a link too, so nothing may be built there: the program of the checkout reads the recipes."""
+    os.environ.setdefault("LUMEN_APPS", lumen_apps.ask(G, "class-path").strip())
     tmp = tempfile.mkdtemp(prefix="mut_keys_")
 
     def mirror(rel):

@@ -155,7 +155,7 @@ open class LumenExtension(private val project: Project) {
             description = "script check: " + commandLine.contentToString()
             workingDir = gsi
             commandLine(*commandLine)
-            dependsOn(AppsProgram.TASK)
+            dependsOn(AppsProgram.tasks(project))
             environment(AppsProgram.VARIABLE, AppsProgram.classPath(project))
         }
         project.tasks.named("check").configure { dependsOn(t) }

@@ -22,7 +22,9 @@ case "$G/" in
   "$TMP"/*|/tmp/*|/private/tmp/*|/private/var/folders/*)
     OUT=$(mktemp -d "$TMP/gradle_$M.XXXXXX") && [ -d "$OUT" ] || { echo "FAIL $M: no temp dir"; exit 2; }
     trap 'rm -rf "$OUT"' EXIT
-    SCRATCH=(--no-configuration-cache --project-cache-dir "$OUT/project" -Plumen.out="$OUT/build") ;;
+    SCRATCH=(--no-configuration-cache --project-cache-dir "$OUT/project" -Plumen.out="$OUT/build")
+    # The copy may have image-plan as a link. The program of the checkout reads its recipes (tools/apps/app class-path).
+    if [ -n "${LUMEN_APPS:-}" ]; then SCRATCH+=(-Plumen.apps="$LUMEN_APPS"); fi ;;
 esac
 bad=0
 "$G/gradlew" -p "$G" --console=plain -q $OFF ${SCRATCH[@]+"${SCRATCH[@]}"} ":$M:check" "$@" || bad=1

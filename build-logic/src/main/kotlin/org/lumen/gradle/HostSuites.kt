@@ -305,12 +305,17 @@ abstract class SuiteTableGuard : DefaultTask() {
             Regex("(^|/)(run|mutate\\w*|test_\\w+|\\w+_test|\\w+_mutate|mutants)\\.(py|sh)$").containsMatchIn(path)
 }
 
-/** The program behind tools/apps/app, for every test that is a script. image-plan compiles it. */
+/** The program behind tools/apps/app, for every test that is a script. image-plan compiles it, unless `-Plumen.apps=CLASSPATH` names one that is there already. */
 object AppsProgram {
-    const val TASK = ":image-plan:scriptsProgram"
     const val VARIABLE = "LUMEN_APPS"
 
+    private fun given(p: Project): String? = p.providers.gradleProperty("lumen.apps").orNull
+
+    /** What a test that needs the program waits for. */
+    fun tasks(p: Project): List<String> = if (given(p) == null) listOf(":image-plan:scriptsProgram") else emptyList()
+
     fun classPath(p: Project): String {
+        given(p)?.let { return it }
         val library = requireNotNull(p.gradle.gradleHomeDir).resolve("lib").listFiles().orEmpty().single { Regex("kotlin-stdlib-[0-9.]+\\.jar").matches(it.name) }
         return listOf(File(p.rootDir, "image-plan/build/classes/plan.jar"), library).joinToString(File.pathSeparator)
     }
@@ -348,7 +353,7 @@ object HostSuites {
             answer.set(File(out, "suites/answer/${s.name}.tsv"))
             usesService(room)
             if (p.findProject(":kt") != null) dependsOn(":kt:installDist")
-            dependsOn(AppsProgram.TASK)
+            dependsOn(AppsProgram.tasks(p))
         }
         fun all(task: String, kind: String, what: String) = p.tasks.register(task, SuiteSummary::class.java) {
             group = "verification"
