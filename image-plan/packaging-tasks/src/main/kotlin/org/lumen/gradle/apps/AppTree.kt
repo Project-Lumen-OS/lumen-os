@@ -16,13 +16,16 @@ internal class AppTree(private val key: String, val root: File) {
     /** The packages whose class R the shared modules of an app use, beside its own. */
     val resourcePackages: List<String> = root.resolve(PACKAGES).let { file -> if (file.isFile) file.readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() } else emptyList() }
 
-    /** The version for a manifest that has none. */
-    val version: Pair<String, String> = root.resolve(VERSION).let { file ->
-        if (!file.isFile) return@let "1" to "1.0"
+    /** The version line of its recipe, null without one. */
+    val stated: Pair<String, String>? = root.resolve(VERSION).let { file ->
+        if (!file.isFile) return@let null
         val words = file.readText().trim().split(' ')
         if (words.size != 2 || words[0].toIntOrNull()?.let { it > 0 } != true) throw GradleException("$key: BUILD_VERSION is a number and a name")
         words[0] to words[1]
     }
+
+    /** The version for a manifest that has none. */
+    val version: Pair<String, String> = stated ?: ("1" to "1.0")
 
     init {
         if (!manifest.isFile) throw GradleException("$key: no sources in $root, where assembleApps puts them. With -Papp only the named ones are there")

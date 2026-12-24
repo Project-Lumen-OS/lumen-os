@@ -114,7 +114,7 @@ internal abstract class AppPackageWork : WorkAction<AppPackageParameters> {
             if (native.isEmpty()) programs.run(android.zipalign, "4", packed, aligned) else programs.run(android.zipalign, "-P", "${NativeLibrary.PAGE / 1024}", "4", packed, aligned)
             demand(PackageCheck.entries(aligned, sources.assets, if (own == null) emptySet() else setOf(PackageCheck.TMDB), dex != null, native))
             val (made, faults) = PackageCheck.manifest(programs.run(android.aapt2, "dump", "badging", aligned), programs.run(android.aapt2, "dump", "xmltree", "--file", AppTree.MANIFEST, aligned), dex != null, native.isNotEmpty())
-            demand(faults)
+            demand(faults + made?.let { PackageCheck.version(it, sources.stated) }.orEmpty())
             out.parentFile.mkdirs()
             aligned.copyTo(out)
             checkNotNull(made).let { facts.get().asFile.writeText(listOf(name, app.get(), it.owner, it.code, it.version, out.length(), sha256(out), if (own == null) "-" else PackageCheck.TMDB).joinToString("\t", postfix = "\n")) }

@@ -3,8 +3,6 @@
 # profile as assets/lumen_menu/menu.json, plus the one projector app: the MT9681 HAL adapter and the activity host
 #. The module is closed: no file of the host or the adapter may shadow it.
 app       LumenProjector
-# above the released 2 (image-plan/published/codes.tsv)
-version   3 0.3
 module    lumen-ui
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports

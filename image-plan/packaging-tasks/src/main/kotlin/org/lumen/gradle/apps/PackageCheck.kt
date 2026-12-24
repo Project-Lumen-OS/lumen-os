@@ -51,6 +51,10 @@ internal object PackageCheck {
         return facts to faults
     }
 
+    /** aapt2 leaves a version that stands in the manifest as it is, so the [stated] one of the recipe would count for nothing, and nobody would see it. */
+    fun version(made: PackageFacts, stated: Pair<String, String>?): List<String> = if (stated == null || stated == "${made.code}" to made.version) emptyList()
+        else listOf("its recipe says version ${stated.first} ${stated.second}, and its manifest ${made.code} ${made.version}. Only one of them may name it")
+
     /** Where two packages that share their classes are not the same, by the lists of AppTree.code. */
     fun shared(mine: Map<String, String>, theirs: Map<String, String>): List<String> = (mine.keys + theirs.keys).filter { mine[it] != theirs[it] }.sorted()
 
