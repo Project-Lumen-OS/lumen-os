@@ -11,7 +11,7 @@ devices/_image/bare_apps.tsv for the model, at least its min_version_code:
   - store/v4 (format 4, the Store of the bare image): an app the Store installs (not preinstalled) with a build for
     the model.
 Each catalog must be signed as the Store checks it (catalog.json.sig: RSA PKCS#1 v1.5 over SHA-256 of the file, the
-Lumen module key; openssl dgst -verify against --cert, default tools/sign/release_certs/lumen-module.x509.pem).
+Lumen module key; openssl dgst -verify against --cert, default keys/public/lumen-module.x509.pem).
 --live-base URL reads URL/v3/catalog.json and URL/v4/catalog.json (+ .sig; default https://api.lumen-os.net/store);
 --v3 FILE --v4 FILE read files (FILE.sig beside each). Prints STORE_GATE_OK, or one STORE_GATE: line per missing piece
 and exits 1. publish.sh runs it in its preflight (tools/release/README.md).
@@ -27,7 +27,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 TABLE = os.path.join(ROOT, "devices", "_image", "bare_apps.tsv")
-CERT = os.path.join(ROOT, "tools", "sign", "release_certs", "lumen-module.x509.pem")
+CERT = os.path.join(ROOT, "keys", "public", "lumen-module.x509.pem")
 LIVE = "https://api.lumen-os.net/store"
 FORMATS = {"v3": 3, "v4": 4}
 
@@ -141,8 +141,8 @@ def main(argv):
     for b in bad:
         print("STORE_GATE: %s" % b)
     if bad:
-        print("STORE_GATE_RED %s: a bare image goes out only after Lumen Store serves %s (devices/_image/bare_apps.tsv; "
-              "docs/architecture/LUMEN_STORE.md \"Apps\")" % (code, ", ".join(r[0] for r in rows)))
+        print("STORE_GATE_RED %s: a bare image goes out only after Lumen Store serves %s (devices/_image/bare_apps.tsv)"
+              % (code, ", ".join(r[0] for r in rows)))
         return 1
     print("STORE_GATE_OK %s: %s in store/v3 (where it names %s) and store/v4" % (code, ", ".join(r[0] for r in rows), code))
     return 0

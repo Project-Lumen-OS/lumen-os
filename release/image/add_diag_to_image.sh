@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # add_diag_to_image.sh: make a Play 6 DIAGNOSTIC image from a published release or pre-release image (play6-1.0.7
 # and later), the way the AIC tool (removed with the AIC files) made play6-1.0.6-aic2 with --diag: debugfs of Homebrew
-# e2fsprogs on the Mac (E2FS=/usr/sbin on a Linux build host), nothing else in the image changes (the vendor fstab
+# e2fsprogs on macOS (E2FS=/usr/sbin on a Linux build host), nothing else in the image changes (the vendor fstab
 # mounts system without verity, so the stale AVB footer is never read). Never for a regular release.
 #
 #   release/image/add_diag_to_image.sh IN.img OUT.img VERSION
@@ -19,7 +19,7 @@
 #   /system/etc/init/lumen_boottiming.rc 0644, /system/etc/xgimi/lumen_boottiming.sh 0755   boot timing record
 #                                                (since diag2 also the early DrvWdt / MI3 log, drvwdt.txt)
 #   /system/etc/init/lumen_early_mik.rc 0644      (diag2) the vendor's projector driver chain at late-fs, so gmpf's
-#                                                DrvWdt finds /dev/mik!wdt (docs/play6/FIRST_BOOT_CUTOFF.md 2.1),
+#                                                DrvWdt finds /dev/mik!wdt,
 #                                                unless IN has it already (every image of the recipe since
 #                                                lumen-boot-fix): then it must equal the repository file
 # product/etc/build.prop: ro.lumen.version=VERSION, ro.lumen.build_id=<old>-diagN, ro.lumen.diag=1, and the test

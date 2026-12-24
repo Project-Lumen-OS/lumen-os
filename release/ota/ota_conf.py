@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """ota_conf.py: the OTA data of a device, devices/<codename>/ota.conf, and what every tool of release/ota
-shares (docs/architecture/OTA_CLIENT.md, sections 2 and 4). As a program:
+shares (tools/release/README.md). As a program:
 
   ota_conf.py [--root DIR] CODENAME            print the parsed ota.conf, the channels (open or closed) and the
                                                keys folder
@@ -16,19 +16,19 @@ appears at most once, unknown keys are an error; a list is space-separated. Keys
   vabc               yes: Virtual A/B compression (lz4, as the Z9X); no: legacy uncompressed snapshots
                      (virtual_ab_compression=false: the vendor's ro.virtual_ab.compression.enabled=false)
   sig_size           RSA signature size in bytes: 512 (an RSA-4096 OTA key)
-  scanner            the public-image check, run as: python3 -B SCANNER --model CODENAME IMAGE --dump DUMP_EROFS
-                     (exit 0 = clean; build-logic/image/check_public.py, the model's rules are its data)
   manifest_tag       the one fixed pre-release tag that holds update-<channel>.json and .sig (never "latest")
   package_tag        the per-version pre-release tag of the packages, with {version} (e.g. z9x-hb-{version})
   repo               the GitHub repository, owner/name
   ab_ota_partitions  the static partitions update_engine copies from the running slot (ro.product.ab_ota_partitions
                      of the image, comma-separated there): exactly the XGIMI set of the device's models in
                      vendors/xgimi/modules/lumen-fwcopy (fwset.py), never vbmeta, never a dynamic partition, no mboot on the HB
+  scanner            optional, and no model has one today: the check of a finished public image, run as: python3 -B SCANNER
+                     --model CODENAME IMAGE --dump DUMP_EROFS (exit 0 = it may go out). Without one no package is made
   stage_channel      optional: a channel that may also list the packages of another channel of this device
                      (staged rollout: test units first; the device itself only checks its own channel)
 The channels themselves are the registry's 'channel' list (devices/<codename>/device.conf); each starts with
 wire_id followed by '-', none is a Z9X channel. The private OTA key is <keys_dir>/ota/ota.pk8 of the registry, on
-the Mac only; its certificate must be devices/<codename>/certs/ota.x509.pem.
+the signing computer only; its certificate must be devices/<codename>/certs/ota.x509.pem.
 
 Public channels: every channel except stage_channel stays closed until devices/<codename>/install/OTA_RESULTS.tsv
 records the device tests of PUBLIC_TESTS as passed (OTA_CLIENT.md, section 6 and R2). The stage channel is always
@@ -64,9 +64,9 @@ import devices  # noqa: E402
 import fwset  # noqa: E402
 
 FOLDER = "release/ota"
-KEYS = ("wire_id", "super_group", "vabc", "sig_size", "scanner", "manifest_tag", "package_tag", "repo",
+KEYS = ("wire_id", "super_group", "vabc", "sig_size", "manifest_tag", "package_tag", "repo",
         "ab_ota_partitions")
-OPTIONAL = ("stage_channel", "last_copy")
+OPTIONAL = ("scanner", "stage_channel", "last_copy")
 LISTS = ("ab_ota_partitions", "last_copy")
 # never in ab_ota_partitions: the AVB root (an update never writes vbmeta) and the dynamic partitions (in super, not
 # copied as static ones). mboot is the model's data in vendors/xgimi/modules/lumen-fwcopy (2026-11-15: the XGIMI set is
@@ -159,7 +159,7 @@ def parse(path):
         errs.append("sig_size=%s: the OTA keys are RSA-4096 (512)" % c["sig_size"])
     else:
         c["sig_size"] = 512
-    if c["scanner"].startswith("/") or ".." in c["scanner"].split("/"):
+    if c.get("scanner", "").startswith("/") or ".." in c.get("scanner", "").split("/"):
         errs.append("scanner %s: a path relative to the tree" % c["scanner"])
     for k in ("manifest_tag", "package_tag"):
         t = c[k].replace("{version}", "1.0.0")
@@ -249,10 +249,10 @@ def device(root, codename, publish=False):
 
 
 def refuse_keys(reg, codename, kd):
-    """A key folder that is ~/.lumen-keys (the Z9X release set), its ota folder, or another device's keys_dir."""
+    """A key folder that is the directory of your keys itself (the Z9X release set), its ota folder, or another device's keys_dir."""
     real = expand(kd)
-    z9x = expand("~/.lumen-keys")
-    bad = {z9x: "~/.lumen-keys (the Z9X release keys)", os.path.join(z9x, "ota"): "~/.lumen-keys/ota"}
+    z9x = expand(devices.layered.KEYS)
+    bad = {z9x: "the directory of your keys itself (the Z9X release keys)", os.path.join(z9x, "ota"): "its ota folder"}
     for o in reg.values():
         if o["codename"] != codename:
             for p in (expand(o["keys_dir"]), os.path.join(expand(o["keys_dir"]), "ota")):
@@ -260,7 +260,7 @@ def refuse_keys(reg, codename, kd):
     if real in bad:
         raise OtaError("key folder %s is %s: never for this device" % (kd, bad[real]))
     if not (real + "/").startswith(z9x + "/"):
-        raise OtaError("key folder %s is not under ~/.lumen-keys" % kd)
+        raise OtaError("key folder %s is not in the directory of your keys (LUMEN_KEYS)" % kd)
 
 
 def tool(name):
@@ -468,9 +468,12 @@ def check_image(dev, img, dump=None, scan=True):
     if os.path.getsize(img) % 4096:
         raise OtaError("%s: size is not a multiple of 4096" % img)
     dump = dump or tool("dump.erofs")
-    sc = os.path.join(root, c["scanner"])
-    print("+ %s %s (the device's public-image check)" % (c["scanner"], os.path.basename(img)), flush=True)
-    r = subprocess.run([sys.executable, "-B", sc, "--model", dev["codename"], img, "--dump", dump], capture_output=True,
+    if scan and not c.get("scanner"):
+        raise OtaError("%s: nothing checks a finished public image yet, so no update is made of it (tools/release/README.md)"
+                       % os.path.basename(img))
+    if scan:
+        print("+ %s %s (the device's public-image check)" % (c["scanner"], os.path.basename(img)), flush=True)
+    r = subprocess.run([sys.executable, "-B", os.path.join(root, c["scanner"]), "--model", dev["codename"], img, "--dump", dump], capture_output=True,
                        text=True) if scan else None
     if r is not None and r.returncode:
         tail = (r.stdout + r.stderr).strip().splitlines()[-6:]

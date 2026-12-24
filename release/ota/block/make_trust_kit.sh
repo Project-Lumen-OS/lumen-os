@@ -1,8 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# make_trust_kit.sh: build and check the Play 6 recovery trust-test kit (OTA phase 1, T4 of
-# docs/play6/OTA_GMS_PLAN.md; steps in docs/play6/impl/ota-phase1.md). Mac only: no device, no flashing,
-# no build laptop.
+# make_trust_kit.sh: build and check the Play 6 recovery trust-test kit. No device, no flashing.
 #
 #   bash release/ota/block/make_trust_kit.sh RECOVERY_IMG
 #   RECOVERY_IN=RECOVERY_IMG bash release/ota/block/make_trust_kit.sh
@@ -20,7 +18,7 @@
 #   build/play6/ota_test/   lumen-play6-noop-signed.zip     no-op package, Play 6 OTA key: must be ACCEPTED
 #                           lumen-play6-noop-throwaway.zip  the same package, throwaway key: must be REJECTED
 #                           noop-unsigned.zip, throwaway.x509.pem, checks.txt, SHA256SUMS
-# The throwaway key is made in a temporary dir under ~/.lumen-keys/play6/ota and deleted at once; only its
+# The throwaway key is made in a temporary dir under {keys}/play6/ota and deleted at once; only its
 # public certificate is kept. Checks (all must pass, else exit 1):
 #   ours      vs the patched recovery: accept     ours vs the stock recovery: reject (the patch is the reason)
 #   throwaway vs the patched recovery: reject     ours with one flipped byte: reject
@@ -34,8 +32,8 @@ IN=${1:-${RECOVERY_IN:-}}
 REF=${RECOVERY_REF:-}
 R=$G/build/play6/recovery
 O=$G/build/play6/ota_test
-KEY=$HOME/.lumen-keys/play6/ota/ota.pk8
-CERT=$HOME/.lumen-keys/play6/ota/ota.x509.pem
+KEY=${LUMEN_KEYS:-$HOME/.lumen-keys}/play6/ota/ota.pk8
+CERT=${LUMEN_KEYS:-$HOME/.lumen-keys}/play6/ota/ota.x509.pem
 XGIMI_ZIP=${XGIMI_ZIP:-$HOME/Downloads/play6_v1.7.116/XGIMI_DRAGONHEALTHY_XN03C_FULL_V1.7.116.zip}
 OPENSSL=$(python3 -c "import sys; sys.path.insert(0,'$H'); import sign_ota; print(sign_ota.openssl())")
 die() { echo "make_trust_kit: ERROR: $*" >&2; exit 1; }
@@ -56,7 +54,7 @@ echo "== 2. no-op package, signed twice"
 mkdir -p "$O"; chmod 700 "$O"
 python3 "$H/make_noop.py" "$O/noop-unsigned.zip"
 python3 "$H/sign_ota.py" "$O/noop-unsigned.zip" "$O/lumen-play6-noop-signed.zip" --key "$KEY" --cert "$CERT"
-TD=$(mktemp -d "$HOME/.lumen-keys/play6/ota/.throwaway.XXXXXX")
+TD=$(mktemp -d "${LUMEN_KEYS:-$HOME/.lumen-keys}/play6/ota/.throwaway.XXXXXX")
 trap 'rm -rf "$TD"' EXIT
 chmod 700 "$TD"
 "$OPENSSL" genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -pkeyopt rsa_keygen_pubexp:65537 -out "$TD/key.pem" 2>/dev/null

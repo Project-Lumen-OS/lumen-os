@@ -50,5 +50,5 @@ projects, unmodified unless a patch in lineage/patches says otherwise):
   - LineageOS 21, Apache License 2.0 (and the licenses of its components).
   - Prata (Copyright 2011 The Prata Project Authors) and Onest (Copyright 2021 The Onest Project
     Authors) fonts, SIL Open Font License 1.1, inside Lumen Home (apps/home/assets/fonts, with
-    their OFL texts). The boot animation (tools/brand/gen_bootanim.py) is drawn from geometry and
+    their OFL texts). The boot animation (tools/brand/boot_animation) is drawn from geometry and
     uses no font.

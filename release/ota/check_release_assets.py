@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""check_release_assets.py: the last gate before ANY GitHub release upload (Mac, read only).
+"""check_release_assets.py: the last gate before ANY GitHub release upload (signing computer, read only).
 
     check_release_assets.py [--clean-delta NEW.img OLD.img] ASSET_OR_DIR [...]
 
-Run it on exactly the files that would be attached to the release (docs/release.md: "gh release
+Run it on exactly the files that would be attached to the release (tools/release/README.md: "gh release
 create" only after this prints OK). Fails closed (exit 1) on:
 
   * a PRIVATE asset: "PRIVATE" in a file name, or an OTA zip with lumen-variant=private (or no
     metadata) in META-INF/com/android/metadata (make_ota.py --private);
   * a system image (*.img) that carries a MediaTek / XGIMI file: EVERY regular file of the image is
-    read with dump.erofs (read only; works on the Mac's case-insensitive file system) and hashed against
+    read with dump.erofs (read only; works on a case-insensitive file system) and hashed against
     tools/sign/check_image.py MTK_SHA, plus its NEVER_PUBLIC paths and BLOB_PATHS (must be 0-byte
     placeholders) -- the same rules as check_image.py --variant public;
   * anything of the Google edition (decision 2026-10-09: only "Lumen OS без Google" is ever
-    published, docs/NOGMS_PLAN.md): an image must be the no-Google edition by its name (-nogms-) AND its
+    published): an image must be the no-Google edition by its name (-nogms-) AND its
     product build.prop (ro.lumen.gms=0, ro.lumen.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
     never releases/latest: tools/sign/check_image.py MANIFEST_BASE), carry no file
     at or under a tools/lumen/nogms_remove.txt path and no APK whose package is com.google.* / com.mtg.* /
@@ -37,7 +37,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
     cannot be checked file by file here: publish images and packages as assets of their own;
   * a file type that never belongs in a release (.so, .apk, .apex, .ko, .pk8, private keys);
   * personal data in ANY asset, in every regular file of an image and in every zip member: the tokens of
-    release/ota/check_publish.py PERSONAL_TOKEN_SHA (device serials, the build laptop's login, ...: matched
+    release/ota/check_publish.py PERSONAL_TOKEN_SHA (device serials, the build computer's login, ...: matched
     by hash, also inside '_'-joined words) and the local ~/.config/lumen/personal_patterns. (Not its
     private-IP / e-mail / home-path rules: AOSP files carry default router addresses, maintainers'
     addresses, vim's /home/user examples.)
@@ -222,7 +222,7 @@ def image_edition(img, dump, errs):
         ok = False
     if not (by_name or by_prop):
         errs.append(f"{n}: the Google edition is never published (decision 2026-10-09): only "
-                    "lumen-os-<ver>-nogms-system.img (the public no-Google image of tools/build/build.py self g0082)")
+                    "lumen-os-<ver>-nogms-system.img (the public no-Google image)")
         ok = False
     url = p.get("ro.lumen.ota.manifest_url", "")
     mf = os.path.basename(url)

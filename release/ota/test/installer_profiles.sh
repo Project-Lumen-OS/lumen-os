@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's device profiles (installer/lib/devices.conf) and of the XGIMI Z9X path, which
-# must stay exactly as it was before the profiles came in. On the Mac or Linux, no projector, no network:
+# must stay exactly as it was before the profiles came in. On macOS or Linux, no projector, no network:
 #   bash release/ota/test/installer_profiles.sh            run every case
 #   bash release/ota/test/installer_profiles.sh --record   maintainers only: rewrite the golden files from the
 #                                                        installer under test (see below)

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""sign_payload.py: sign a model's OTA payload with that model's OTA key (Mac only), after checking it HERE. One
-program for every update_engine model (docs/architecture/OTA_CLIENT.md): the checks and the key come from the model.
+"""sign_payload.py: sign a model's OTA payload with that model's OTA key, after checking it HERE. One
+program for every update_engine model (tools/release/README.md): the checks and the key come from the model.
 
     sign_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img] [--private | --clean-delta]
-                    [--keys ~/.lumen-keys]                                                    the Z9X (no ota.conf)
+                    [--keys DIR]                                                    the Z9X (no ota.conf)
     sign_payload.py --device CODENAME [--root DIR] DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
                     [--keys FOLDER]                                     a model with devices/<codename>/ota.conf
 
 DIR comes from 'make_ota.py [--device CODENAME] unsigned' on the build host and must hold payload.unsigned.bin (the
-whole unsigned payload, copied to the Mac), payload.hash, metadata.hash and ota.json. Nothing the build host says is
+whole unsigned payload, copied to the signing computer), payload.hash, metadata.hash and ota.json. Nothing the build host says is
 trusted (review 2026-10-07, no signing oracle). This script
 
-  1. checks the image: the Z9X's --image is scanned on the Mac file by file (check_release_assets.scan_image:
+  1. checks the image: the Z9X's --image is scanned file by file (check_release_assets.scan_image:
      dump.erofs, MTK_SHA, NEVER_PUBLIC, non-empty BLOB_PATHS); --private is required if and only if that scan finds
      MediaTek / XGIMI content, and ota.json's variant must agree with the scan (a stale make_ota.py, a manual edit or
-     a compromised laptop cannot turn the maintainer's PRIVATE image into a payload valid for every Lumen device);
+     a compromised build computer cannot turn the maintainer's PRIVATE image into a payload valid for every Lumen device);
      --clean-delta needs a private --image, --old-image and delta_proof.py's proof that the payload carries no
      MediaTek / XGIMI byte. A --device model's --image (and --old-image) pass its public-image check here
      (ota_conf.check_image: the scanner of devices/<codename>/ota.conf, then the OTA props), and an ota.json of
@@ -34,12 +34,12 @@ trusted (review 2026-10-07, no signing oracle). This script
      the build host's payload.hash / metadata.hash / ota.json equal them;
   4. signs the RECOMPUTED digests: RSA-4096 PKCS#1 v1.5 over the SHA-256 DigestInfo (openssl pkeyutl -pkeyopt
      digest:sha256, what update_engine expects), each verified with the public certificate. Keys: the Z9X's
-     <keys>/ota.pk8 (default ~/.lumen-keys, $KEYS_DIR); a --device model's registry keys_dir + /ota, refusing
-     ~/.lumen-keys and ~/.lumen-keys/ota (the Z9X release set), another device's keys_dir, a folder inside the tree
+     <keys>/ota.pk8 (default {keys}, $KEYS_DIR); a --device model's registry keys_dir + /ota, refusing
+     {keys} and {keys}/ota (the Z9X release set), another device's keys_dir, a folder inside the tree
      and a key whose certificate is not devices/<codename>/certs/ota.x509.pem.
 
 Writes DIR/payload.sig and DIR/metadata.sig; only these two files go back to the build host; the key never leaves the
-Mac.
+signing computer.
 """
 import argparse
 import hashlib
@@ -219,7 +219,7 @@ def image_variant(image):
     itself fails (no dump.erofs, unreadable image): fail closed, never a guess."""
     import check_release_assets as cra                 # lazy: it imports this module too
     errs = []
-    print(f"scanning {image} on the Mac (MediaTek / XGIMI content decides the variant) ...", flush=True)
+    print(f"scanning {image} (MediaTek / XGIMI content decides the variant) ...", flush=True)
     clean = cra.scan_image(image, errs)
     broken = [e for e in errs if "scan failed" in e or "not found" in e]
     if broken:
@@ -233,14 +233,14 @@ def image_variant(image):
 def z9x_main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir")
-    ap.add_argument("--image", required=True, help="the new system image as verified on the Mac (check_image.py)")
+    ap.add_argument("--image", required=True, help="the new system image as verified (check_image.py)")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
     ap.add_argument("--private", action="store_true", help="sign a PRIVATE package (the maintainer's device only)")
     ap.add_argument("--clean-delta", action="store_true",
                     help="private --image and --old-image, payload proven free of MediaTek / XGIMI bytes (delta_proof.py)")
-    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     ap.add_argument("--check-only", action="store_true",
-                    help="every check, no key (the build host, before the Mac signs): prints the recomputed digests "
+                    help="every check, no key (the build host, before the signing computer signs): prints the recomputed digests "
                          "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK z9x")
     a = ap.parse_args(argv)
     info = json.load(open(os.path.join(a.dir, "ota.json")))
@@ -258,17 +258,17 @@ def z9x_main(argv):
         print("delta proof OK: no MediaTek / XGIMI byte in the payload")
         scanned = "clean-delta"
     if info["variant"] != scanned:
-        die(f"ota.json says variant {info['variant']}, but --image scans as {scanned} on the Mac: not signing")
+        die(f"ota.json says variant {info['variant']}, but --image scans as {scanned}: not signing")
     if scanned == "private" and not a.private:
         die("PRIVATE image (MediaTek / XGIMI files found in --image): sign it only with --private, never for a release")
     if scanned == "public" and a.private:
         die("--private given, but --image is clean (public): sign it without --private")
     payload = os.path.join(a.dir, "payload.unsigned.bin")
     if not os.path.isfile(payload):
-        die(f"copy {payload} from the laptop first: the hashes are recomputed here, never taken on trust")
+        die(f"copy {payload} from the build computer first: the hashes are recomputed here, never taken on trust")
     ph, mh, nsize, nhash = recompute(payload, info, a.image, a.old_image, Z9X_SIG_SIZE,
                                      lambda top: check_groups(top, info), False)
-    check_hashes(a.dir, info, ph, mh, "laptop")
+    check_hashes(a.dir, info, ph, mh, "build computer")
     print(f"payload checked: system {nsize} bytes sha256 {nhash[:16]}... = --image; hashes recomputed and equal")
     if a.check_only:
         print("PAYLOAD_DIGEST " + ph.hex())
@@ -304,11 +304,11 @@ def device_main(argv):
     ap.add_argument("--device", required=True)
     ap.add_argument("--root", default=ota_conf.ROOT, help="the tree whose registry is read (tests: a scratch copy)")
     ap.add_argument("dir")
-    ap.add_argument("--image", required=True, help="the new system image as checked on the Mac")
+    ap.add_argument("--image", required=True, help="the new system image as checked")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
     ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
     ap.add_argument("--check-only", action="store_true",
-                    help="every check, no key (the build host, before the Mac signs): prints the recomputed digests "
+                    help="every check, no key (the build host, before the signing computer signs): prints the recomputed digests "
                          "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK <device>")
     a = ap.parse_args(argv)
     try:

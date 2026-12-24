@@ -1,4 +1,0 @@
-# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Shared recipe rows of gapps_addon.tsv, also included at their original position in existing images.
-*	place	gapps_allow.txt	{sys}/etc/lumen/gapps_allow.txt	0644	0	0	{LABEL}
-*	place	lumen-gapps-addon-sysconfig.xml	{sys}/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0644	0	0	{LABEL}

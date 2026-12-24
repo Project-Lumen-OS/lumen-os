@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's edition rules (Lumen OS with Google services / "Lumen OS без Google",
-# docs/NOGMS_PLAN.md section 11; installer/lumen-install.sh), on the Mac, no projector, no network:
+# installer/lumen-install.sh), no projector, no network:
 #   bash release/ota/test/installer_edition.sh
 # A copy of the installer goes into a temp dir with a throwaway test certificate, fake images and
 # SHA256SUMS(.sig) signed by that key. A fake adb answers getprop / pm from a props file, a fake dump.erofs the

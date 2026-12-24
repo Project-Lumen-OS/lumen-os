@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""make_manifest.py: write and sign a model's update manifest (Mac only; uses the model's OTA key). One program for
-every update_engine model (docs/architecture/OTA_CLIENT.md, section 4): one package reader, one signed writer; the
+"""make_manifest.py: write and sign a model's update manifest (only on the signing computer; uses the model's OTA key). One program for
+every update_engine model (tools/release/README.md): one package reader, one signed writer; the
 checks, the defaults and the key come from the model.
 
     make_manifest.py --version 1.0.1 --version-code 10002 --build-id lumen-1.0.1-20261020 \\
@@ -24,16 +24,16 @@ UpdateEngine.applyPayload needs), payload_properties.txt lines, and the URL of t
 <name>-payload_metadata.bin (must sit next to the zip; it must equal the payload's metadata prefix). Format:
 ota/update-stable.example.json (schema 1). Nothing is uploaded: publishing is a separate, explicit step.
 
-The Z9X: key ~/.lumen-keys/ota.pk8 ($KEYS_DIR, --keys). Package URLs point at the release z9x-<version>
-(docs/repo/RELEASE_BRANCHES.md); 1.0.7 and older used v<version>. Refuses PRIVATE packages (make_ota.py --private:
+The Z9X: key {keys}/ota.pk8 ($KEYS_DIR, --keys). Package URLs point at the release z9x-<version>
+(tools/release/README.md); 1.0.7 and older used v<version>. Refuses PRIVATE packages (make_ota.py --private:
 "-PRIVATE-" in the name or lumen-variant=private in META-INF/com/android/metadata). The variant is re-derived on the
-Mac: --image (the system image every listed payload installs) is scanned file by file
+signing computer: --image (the system image every listed payload installs) is scanned file by file
 (check_release_assets.scan_image) and must be clean, and every package's payload new_partition_info SHA-256 must equal
 sha256(--image). Exception, clean deltas only (make_ota.py --clean-delta, lumen-variant=clean-delta): --image may be a
 private image when there is no --full and every package is a clean delta that delta_proof.py proves here, against
---image and --old-image, to carry no MediaTek / XGIMI byte. Channels (docs/ota.md "Variants"): packages that install a
+--image and --old-image, to carry no MediaTek / XGIMI byte. Channels (release/ota/image/README.md): packages that install a
 clean (public) image go only into a channel whose name starts with "public"; clean deltas between private images only
-into another one (update-stable.json). Editions (docs/NOGMS_PLAN.md section 7): the --channel must be exactly the one
+into another one (update-stable.json). Editions: the --channel must be exactly the one
 the image reads, basename(ro.lumen.ota.manifest_url of --image, and of --old-image) == update-<channel>.json
 (public-nogms: Lumen OS without Google, the only edition that is published; public: the Google edition's public image,
 never published; stable: the maintainer's private image), and every package's lumen-edition (make_ota.py) must be the
@@ -41,7 +41,7 @@ image's edition. Beta channel (the updater's "Beta updates" switch): public-beta
 update-public-beta.json beside update-public-nogms.json on the channel tag z9x (never releases/latest). Its packages
 come from a no-Google image (one that reads update-public-nogms.json) and their URLs point at the version's own
 pre-release z9x-<version>, where --version may carry -betaN (only with --channel public-beta). Version codes:
-tools/build/recipe.py z9x_code (decision O1 from 1.0.11: x.y.z-betaN = x*1000000 + y*10000 + z*100 + N, the final
+version_code below (from 1.0.11 on x.y.z-betaN = x*1000000 + y*10000 + z*100 + N, the final
 x.y.z ends in 99), so a unit on a beta is offered the next beta and the final.
 
 A --device model: the registry must say ota_engine=update_engine and list the channel; key <keys_dir>/ota/ota.pk8 of
@@ -170,7 +170,7 @@ def write_signed(out_dir, channel, m, pk8, pub):
 
 
 def throwaway_key(tmp):
-    """An RSA-4096 key and certificate made in tmp for --unsigned (never the OTA key, which stays on the Mac)."""
+    """An RSA-4096 key and certificate made in tmp for --unsigned (never the OTA key)."""
     q = dict(check=True, capture_output=True)
     subprocess.run(["openssl", "genrsa", "-out", tmp + "/k.pem", "4096"], **q)
     subprocess.run(["openssl", "pkcs8", "-topk8", "-nocrypt", "-in", tmp + "/k.pem", "-outform", "DER",
@@ -225,7 +225,7 @@ def package_tag(version):
 def package_base(repo, channel, version):
     """The release URL folder of a channel's packages: z9x-<version> (the tags v<version> end at 1.0.7; the manifest
     itself goes on the channel tag z9x and, for Z9X images up to 1.0.7, as a copy on the Latest release,
-    docs/repo/RELEASE_BRANCHES.md), a beta channel its
+    tools/release/README.md), a beta channel its
     own pre-release (PACKAGE_TAG)."""
     return f"https://github.com/{repo}/releases/download/" + PACKAGE_TAG.get(channel, package_tag("{version}")).replace(
         "{version}", version) + "/"
@@ -290,7 +290,7 @@ def z9x_package(zpath, kind, base_url, from_id=None):
 
 
 def bind_to_clean_image(image, zips, old_image=None, has_full=True):
-    """The variant comes from the bound image, never from a name or the laptop's metadata alone."""
+    """The variant comes from the bound image, never from a name or the build computer's metadata alone."""
     import check_release_assets as cra
     if not os.path.isfile(image):
         die(f"no {image}")
@@ -319,11 +319,19 @@ def bind_to_clean_image(image, zips, old_image=None, has_full=True):
     return "public"
 
 
+Z9X_PUBLISHED = {"1.0.11-beta1": 10013}   # it went out before the Z9X took the common formula
+
+
 def version_code(version):
-    """ro.lumen.version_code of a release, from the one builder's table (tools/build/recipe.py z9x_code)."""
-    sys.path.insert(0, os.path.join(G, "tools", "build"))
-    import recipe  # noqa: E402
-    return recipe.z9x_code(version)
+    """ro.lumen.version_code of a Z9X release: major*10000 + minor*100 + patch + 1, + 2 since 1.0.8 (1.0.9 = 10011), and from
+    1.0.11 on the formula of all models (ota_conf.version_code). The updater offers only a higher code."""
+    if version in Z9X_PUBLISHED:
+        return Z9X_PUBLISHED[version]
+    x, y, z = (int(n) for n in version.split("-")[0].split("."))
+    if (x, y, z) >= (1, 0, 11):
+        return ota_conf.version_code(version)
+    base = x * 10000 + y * 100 + z
+    return base + (2 if base >= 10008 else 1)
 
 
 def check_version(version, channel):
@@ -356,24 +364,24 @@ def z9x_main(argv):
     ap.add_argument("--channel", default="stable", choices=CHANNELS)
     ap.add_argument("--repo", default="Project-Lumen-OS/lumen-os")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     ap.add_argument("--unsigned", action="store_true",
                     help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
-                         ".sig; the Mac signs these exact bytes with the OTA key (tools/release/sign.sh)")
+                         ".sig; the signing computer signs these exact bytes with the OTA key (tools/release/sign.sh)")
     a = ap.parse_args(argv)
 
-    # version_code (recipe.z9x_code): major*10000 + minor*100 + patch + 1 since 1.0.0 (the 1.0 test builds carry
+    # version_code : major*10000 + minor*100 + patch + 1 since 1.0.0 (the 1.0 test builds carry
     # 10000), + 2 from 1.0.8 (the withdrawn first 1.0.8 build had 10009), decision O1 from 1.0.11
     check_version(a.version, a.channel)
     vc = version_code(a.version)
     if vc != a.version_code:
-        die(f"version_code {a.version_code} != {vc} (tools/build/recipe.py z9x_code)")
+        die(f"version_code {a.version_code} != {vc}")
     ch = changelog(a.changelog)
     if not a.full and not a.delta:
         die("no package (--full and/or --delta)")
     variant = bind_to_clean_image(a.image, ([a.full] if a.full else []) + [d.split("=", 1)[0] for d in a.delta],
                                   a.old_image, bool(a.full))
-    # docs/ota.md "Variants": public images read update-public.json (tools/lumen_v1.sh VARIANT=public sets
+    # release/ota/image/README.md: public images read update-public.json (tools/lumen_v1.sh VARIANT=public sets
     # ro.lumen.ota.manifest_url), the maintainer's private images update-stable.json: a manifest never offers one
     # variant's packages to the other (a public full package would leave a private projector without its
     # lumen_blobs partition: no sound, no secure video)
@@ -474,23 +482,21 @@ def checked_in_confs(root=G):
 
 
 def recipe_blobs(codename, root=G):
-    """(blobs.conf, allow list, reader) repo paths of the files the build recipe of CODENAME installs into the image."""
-    for p in (os.path.join(root, "tools", "devices"), os.path.join(root, "tools", "build")):
-        if p not in sys.path:
-            sys.path.insert(0, p)
-    import build
-    d = build.descriptor(root, codename)
-    staged = [os.path.normpath(f) for f in build.stage_files(root, d)]
-    conf = _one("blobs.conf", [f for f in staged if os.path.basename(f) == "blobs.conf"])
-    reader = _one("lumen_blobs.sh", [f for f in staged if os.path.basename(f) == "lumen_blobs.sh"])
-    lists = _one("allow list (blobs=)", [os.path.normpath(f) for f in d.list("blobs")])
-    return conf, lists, reader
-
-
-def _one(what, xs):
-    if len(set(xs)) != 1:
-        raise NamedListError("the recipe installs %d %s, not one" % (len(set(xs)), what))
-    return xs[0]
+    """(blobs.conf, allow list, reader) repo paths of the files that the image of CODENAME gets."""
+    p = os.path.join(root, "tools", "devices")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import image_plan
+    files = image_plan.plan(codename, root).files()
+    conf, reader = files.get("etc/lumen/blobs.conf"), files.get("etc/lumen/lumen_blobs.sh")
+    if not conf or not reader:
+        raise NamedListError("the image of %s has no blobs.conf or no reader" % codename)
+    with open(os.path.join(root, conf), encoding="utf-8") as f:
+        name = next((line[6:].strip() for line in f if line.startswith("allow=")), "")
+    allow = files.get("etc/lumen/" + name)
+    if not allow:
+        raise NamedListError("the image of %s has no list %r, which %s names" % (codename, name, conf))
+    return conf, allow, reader
 
 
 def conf_allow_name(conf, what="blobs.conf"):
@@ -562,7 +568,7 @@ def device_main(argv):
     ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
     ap.add_argument("--unsigned", action="store_true",
                     help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
-                         ".sig; the Mac signs these exact bytes with the model's key (tools/release/sign.sh)")
+                         ".sig; the signing computer signs these exact bytes with the model's key (tools/release/sign.sh)")
     a = ap.parse_args(argv)
 
     try:

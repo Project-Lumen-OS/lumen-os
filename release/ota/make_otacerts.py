@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """make_otacerts.py: a device's /system/etc/security/otacerts.zip = [ota, ota_next], public certificates only
-(docs/architecture/OTA_CLIENT.md, section 4). It replaces the GSI file in the device's image: the updater trusts
+(tools/release/README.md). It replaces the GSI file in the device's image: the updater trusts
 its FIRST entry for the manifest signature (Trust), update_engine every entry for the payload signature, so an
 image built with it takes only this device's updates, and no other projector trusts this device's files.
 
@@ -12,7 +12,7 @@ Input: devices/<codename>/certs/ota.x509.pem and ota_next.x509.pem. The zip hold
 ota_next.x509.pem, byte copies, STORED, mode 0644, a fixed time (2009-01-01, as tools/sign/sign_tar.py
 make_otacerts), so the same certificates always give the same bytes. Refused: a missing or unreadable
 certificate, a key that is not RSA-4096, ota equal to ota_next, either equal to the device's platform certificate,
-or to any certificate of another key set in the tree (tools/sign/release_certs: the Z9X; tools/sign/testcerts:
+or to any certificate of another key set in the tree (keys/public: the Z9X; tools/sign/testcerts:
 AOSP test; tools/play6/certs; installer/certs outside installer/certs/<installer_id> and installer/certs/<slug> (the
 catalog tag's prefix: the folder tools/devices/gen_device_keys.sh made when the installer id was still the slug); apps/sdk; every other
 devices/*/certs), and an ota certificate whose SHA-256 is not in devices/<codename>/certs/FINGERPRINTS.txt.
@@ -64,8 +64,8 @@ def foreign(dev):
     """{sha256 of DER: path} of every certificate in the tree that belongs to another key set."""
     root, own = dev["root"], os.path.join(dev["root"], "devices", dev["codename"], "certs")
     mine = [os.path.join(root, "installer", "certs", n) for n in own_folders(dev)]
-    pats = ["tools/sign/release_certs/**/*.pem", "tools/sign/testcerts/**/*.pem", "tools/play6/certs/**/*.pem",
-            "installer/certs/**/*.pem", "apps/sdk/*.pem", "devices/*/certs/**/*.pem"]
+    pats = ["keys/public/**/*.pem", "tools/sign/testcerts/**/*.pem", "tools/play6/certs/**/*.pem",
+            "installer/certs/**/*.pem", "apps/sdk/testkeys/*.pem", "devices/*/certs/**/*.pem"]
     out = {}
     for p in pats:
         for f in glob.glob(os.path.join(root, p), recursive=True):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """verify_manifest.py: check an update manifest exactly like the updater does (public certificate only). One program
-for every update_engine model (docs/architecture/OTA_CLIENT.md, section 4).
+for every update_engine model (tools/release/README.md).
 
     verify_manifest.py update-<channel>.json [--sig FILE] [--cert PEM|otacerts.zip] [--zips DIR] [--delta-only]
                                                                                          the Z9X (no ota.conf)
@@ -12,7 +12,7 @@ Both check the RSA-SHA256 signature with the model's OTA certificate (or --cert:
 whose FIRST entry is used, as the updater's Trust does), the schema fields the updater needs, the file name
 update-<channel>.json, a full package, a delta with from_build_id, and with --zips every package of the manifest
 present in DIR (no silent skip): its sha256 and the payload at payload_offset.
-The Z9X: certificate tools/sign/release_certs/ota.x509.pem ($LUMEN_RELEASE_CERTS), device z9x. Fails on any PRIVATE
+The Z9X: certificate keys/public/ota.x509.pem ($LUMEN_RELEASE_CERTS), device z9x. Fails on any PRIVATE
 package (make_ota.py --private): by URL name, and with --zips by the lumen-variant=private marker in the zip's
 META-INF/com/android/metadata. --delta-only accepts a manifest without a full package (a release of clean deltas,
 make_ota.py --clean-delta). With --zips every package's lumen-edition (make_ota.py) must be the channel's edition
@@ -41,7 +41,7 @@ G = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import ota_conf  # noqa: E402
 
-DEFAULT_CERT = os.path.join(os.environ.get("LUMEN_RELEASE_CERTS") or os.path.join(G, "tools", "sign", "release_certs"),
+DEFAULT_CERT = os.path.join(os.environ.get("LUMEN_RELEASE_CERTS") or os.path.join(G, "keys", "public"),
                             "ota.x509.pem")
 REQUIRED = ["schema", "device", "channel", "version", "version_code", "build_id", "build_utc",
             "requires", "changelog", "packages"]
@@ -236,7 +236,7 @@ def main(argv):
     ap.add_argument("manifest")
     ap.add_argument("--sig")
     ap.add_argument("--cert", default=None if dev_mode else DEFAULT_CERT,
-                    help="default devices/<codename>/certs/ota.x509.pem (--device) or tools/sign/release_certs/"
+                    help="default devices/<codename>/certs/ota.x509.pem (--device) or keys/public/"
                     "ota.x509.pem; or an otacerts.zip")
     ap.add_argument("--zips")
     if not dev_mode:

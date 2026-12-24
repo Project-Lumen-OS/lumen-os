@@ -9,7 +9,7 @@
     python3 -B tools/release/changes.py check [GSI]   every note is a list of '- ' lines in plain English
 
 Why: every branch wrote its line at the top of the same list in CHANGELOG-next.md, so two branches always touched the
-same lines and the second one conflicted at landing (after an earlier change; 20 of 63 landings of
+same lines and the second one conflicted at landing (20 of 63 landings of
 2026-12-09..15 edited the file). A branch now adds changes/<branch>.md (its own file: never a conflict); the release
 folds them. The order is the order they reached main (git log of the add), the newest first like the list itself.
 """

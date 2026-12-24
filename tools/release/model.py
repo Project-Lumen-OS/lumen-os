@@ -8,21 +8,21 @@
 
 Keys: CODENAME MODEL NAME PREFIX KIND (ota: installs and OTA, trial: trial image only, computer: the image and the
 computer installer zip of its release, no updates: ota_engine recovery-block, the Play 6) KEYS (the model's key folder,
-Mac only) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs, else for
+only on the signing computer) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs, else for
 a computer release the first of its catalog certs) SIBLING_CERT
 (the OTA certificate of another model of its family: a signature that verifies with it is a wrong-key build) REPO TAG
 (and TITLE, both from naming.py) ASSETS (the release assets in upload order) IMAGE (the image asset, the catalog's
 image name), for KIND=ota FULL (the full package: named by the wire id with an ota table, by the image without one), for KIND=computer INSTALLER (the installer zip of the image, release/ota/pack_installer.sh) and OTA_KEY
 (the key that signs SHA256SUMS), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
-rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key on the Mac)
+rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key)
 WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
 image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) STABLE_CHANNEL (the
 model's own stable channel on MANIFEST_TAG, the catalog's stable_manifest) STABLE_FILES (its file with the .sig) VCODE.
 The channels are model data: the Installer's beta channel (catalog beta_manifest, on MANIFEST_TAG) and the updater's
 staging channel (ota stage_channel). One file when both are the same channel (it then carries the packages); a model
 without an ota table has the Installer's beta channel only, in the packages shape its updater reads. Every model with
-updates also has its own stable channel (2026-12-10: none is special); a beta publish never writes it, only
-`tools/kt/kt promote` does, run by the lead after the maintainer's word (tools/release/README.md "Stable").
+updates also has its own stable channel ; a beta publish never writes it
+(tools/release/README.md "Stable").
 """
 import json
 import os
@@ -171,8 +171,8 @@ def ota_facts(codename, d, bconf):
                     "SUPER_GROUP": sg})
     out["CHANNEL_LIST"] = " ".join("%s:%s" % c for c in chans)
     out["CHANNELS"] = " ".join("update-%s.json%s" % (ch, s) for ch, _ in chans for s in ("", ".sig"))
-    # the model's own stable channel (2026-12-10: every model has one, none is special): the catalog's
-    # stable_manifest on the same tag; a beta publish never writes it, only `tools/kt/kt promote` after his word
+    # the model's own stable channel (every model has one): the catalog's
+    # stable_manifest on the same tag; a beta publish never writes it
     sm = URL.fullmatch(cat.get("stable_manifest", ""))
     if not sm or sm.group(1) != REPO or sm.group(2) != tag:
         raise ValueError("%s: no catalog stable_manifest on %s/%s (the model's stable channel)" % (codename, REPO, tag))

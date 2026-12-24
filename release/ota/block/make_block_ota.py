@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""make_block_ota.py: the unsigned full OTA package of a Lumen OS Play 6 system image (docs/play6/OTA_GMS_PLAN.md 2).
+"""make_block_ota.py: the unsigned full OTA package of a Lumen OS Play 6 system image.
 
     make_block_ota.py SYSTEM.img OUT.zip --updater build/play6/ota_tools/updater
                       --version 1.0.0 --version-code 10000 --build-id lumen-play6-... [--timestamp UTC]

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Host test of the no-Google release gate (tools/sign/check_image.py check_nogms + check_variant,
-docs/NOGMS_PLAN.md section 13 item 3), on the Mac, no base tar, no Google file:
+"""Host test of the no-Google release gate (tools/sign/check_image.py check_nogms + check_variant), no base tar, no Google file:
 
     python3 release/ota/test/nogms_check.py
 
@@ -150,114 +149,6 @@ def main():
     ]
     for what, variant, gms, p, want_ok, why in cases:
         expect("variant: " + what, ci.check_variant(variant, gms, p), want_ok, why)
-    # ---- the table of prebuilt apps (tools/build/prebuilt.py): the public export carries devices/_image/prebuilt.tsv
-    # with no rows (export_repo.py writes it): the gate (prebuilt_pins) finds no pin there, and a recipe or a step that
-    # names a prebuilt app stops, because the name has no row
-    sys.path.insert(0, os.path.join(GSI, "tools", "build"))
-    import prebuilt
-    import build as lbuild
-    row = "\t".join(("Sample", "arm64", "org.example.sample", "1", "sample.apk", "1", "a" * 64, "b" * 64,
-                      "https://example.org/sample.apk", "notice.txt"))
-    header = "# name\tabi\tpackage\tversion\tfile\tsize\tsha256\tsigner\turl\tnotice\n"
-    table = "devices/_image/prebuilt.tsv"
-    CONF = {"codename": "m1", "model": "M1", "keys": "k", "ota_channel": "ch", "base": "dir x", "base_pin": "none", "apps": "",
-            "props": "", "overlays": "", "tools": "", "steps": "devices/m1/image/steps.tsv", "host": "h",
-            "remote_dir": "r", "variants": "std:", "fs": "erofs", "pack": "erofs", "pack_tool": "/bin",
-            "version": "release:1\\.0\\.0", "tag": "t", "build_id": "b", "samples": "1.0.0", "release": "1.0.0",
-            "options": "self:self", "steps.self": "devices/m1/image/selfbuild.tsv"}
-
-    def tree(files, fn):
-        """FN(root) on a made-up tree holding FILES"""
-        with tempfile.TemporaryDirectory(prefix="prebuilt_table.") as r:
-            for rel, text in files.items():
-                os.makedirs(os.path.dirname(os.path.join(r, rel)), exist_ok=True)
-                with open(os.path.join(r, rel), "w") as f:
-                    f.write(text)
-            return fn(r)
-
-    def pins_of(files):
-        try:
-            return tree(files, lambda r: ([], ci.prebuilt_pins(r)))
-        except prebuilt.PrebuiltError as e:
-            return [str(e)], None
-
-    errs, pins = pins_of({table: header})
-    expect("prebuilt table: the export's header-only table has no pin", errs or ([] if pins == {} else [repr(pins)]), True)
-    errs, pins = pins_of({table: header + row + "\n"})
-    expect("prebuilt table: a row pins its signer", errs or ([] if pins == {"system/app/Sample/Sample.apk": "b" * 64} else [repr(pins)]), True)
-    expect("prebuilt table: no table is an error again", pins_of({})[0], False, "no prebuilt.tsv")
-    expect("prebuilt table: a wrong row is an error", pins_of({table: "Sample\tarm64\n"})[0], False, "columns")
-
-    def row_of(text, name, abi):
-        def one(r):
-            try:
-                prebuilt.row(prebuilt.load(os.path.join(r, table)), name, abi)
-                return []
-            except prebuilt.PrebuiltError as e:
-                return [str(e)]
-        return tree({table: text}, one)
-    expect("prebuilt row: a name of the header-only table has no row", row_of(header, "Sample", "arm64"), False, "no Sample row")
-    expect("prebuilt row: a name of a table with its row", row_of(header + row + "\n", "Sample", "arm64"), True)
-    expect("prebuilt row: the other ABI has none", row_of(header + row + "\n", "Sample", "arm32"), False, "no Sample row")
-
-    # the rows every self-build file carries since the statistics switch (build.py self_stats_apps_problems): the product
-    # tail takes text:ro.lumen.stats.apps={stats_apps}, a tar_resub puts the tail into the product build.prop, a spec row
-    # checks the line. The list itself is derived from the consent apps of a real tree (a recipe whose module says
-    # consent=statistics), which this made-up tree has none of: the derivation answers one package here.
-    STATS_ROWS = ("*\tjoin\t{t}/product_tail.txt\ttext:ro.lumen.stats.apps={stats_apps}\n"
-                  "*\ttar_resub\tsystem/product/etc/build.prop\t^# end of file$\t@file({t}/product_tail.txt)\\n# end of file\n"
-                  "*\tspec\tT\tsystem/product/etc/build.prop\tro.lumen.stats.apps={stats_apps}\n")
-
-    def self_errors(selfsteps, text):
-        """the errors of build.py check_self for a self-build file of a made-up model, with the table TEXT"""
-        files = {"devices/m1/build.conf": "".join("%s=%s\n" % kv for kv in CONF.items()),
-                 "devices/m1/image/steps.tsv": "*\techo\tx\n", "devices/m1/image/selfbuild.tsv": STATS_ROWS + selfsteps, table: text}
-
-        def one(r):
-            errs, derived = [], lbuild.self_stats_apps_of
-            lbuild.self_stats_apps_of = lambda root, d: "org.example.sample"
-            try:
-                lbuild.check_self(r, lbuild.descriptor(r, "m1"), errs.append)
-            finally:
-                lbuild.self_stats_apps_of = derived
-            return errs
-        return tree(files, one)
-    S = "*\t%s\tSample\tarm64\tsystem/app\n"
-    for what, steps, text, want_ok, why in (
-            ("a clean self-build file", "*\techo\tprebuilt tar_prebuilt\n", header, True, ""),
-            ("a tar_prebuilt step, header-only table", S % "tar_prebuilt", header, False, "no Sample row"),
-            ("a prebuilt step, header-only table", S % "prebuilt", header, False, "no Sample row"),
-            ("a step behind the flag of the self-build, header-only table", "self\ttar_prebuilt\tSample\tarm64\td\n", header, False,
-             "no Sample row"),
-            ("an include of a file a step writes (the engine stops on its rows)", "*\tinclude\t{t}/apk_rows.tsv\n", header, True, ""),
-            ("a tar_prebuilt step of a row of the table", S % "tar_prebuilt", header + row + "\n", True, ""),
-            ("a tar_prebuilt step of the other ABI", "*\ttar_prebuilt\tSample\tarm32\td\n", header + row + "\n", False, "no Sample row")):
-        expect("check_self: " + what, self_errors(steps, text), want_ok, why)
-    import engine
-
-    def engine_errors(steps):
-        """the error of the engine for STEPS of the self-build of a made-up model whose table has no rows"""
-        files = {"devices/m1/build.conf": "".join("%s=%s\n" % kv for kv in CONF.items()), "devices/m1/image/steps.tsv": "*\techo\tx\n",
-                 "devices/m1/image/selfbuild.tsv": "*\techo\tx\n", table: header, "seed.txt": "x\n"}
-
-        def one(r):
-            v = lbuild.descriptor(r, "m1").resolve("1.0.0", ["self"], env=dict(os.environ), out=os.path.join(r, "out"), indir=r)
-            os.makedirs(v.vals["t"], exist_ok=True)
-            try:
-                engine.Engine(v, r).run(steps)
-                return []
-            except engine.BuildError as e:
-                return [str(e)]
-        return tree(files, one)
-    gen = "{t}/rows.tsv"
-    for what, steps, want_ok, why in (
-            ("a tar_prebuilt step", [(1, "tar_prebuilt", ["Sample", "arm64", "system/app"])], False, "no Sample row"),
-            ("a prebuilt step", [(1, "prebuilt", ["Sample", "arm64", "system/app"])], False, "no Sample row"),
-            ("a tar_prebuilt step of a file a step writes (include)", [
-                (1, "sub_file", [gen, "seed.txt", "^x$", "*\ttar_prebuilt\tSample\tarm64\tsystem/app"]), (2, "include", [gen])],
-             False, "no Sample row"),
-            ("a step that names none", [(1, "echo", ["no app"])], True, "")):
-        expect("engine, header-only table: " + what, engine_errors(steps), want_ok, why)
     print("nogms check: " + ("FAILED %d" % fails if fails else "all passed"))
     return 1 if fails else 0
 

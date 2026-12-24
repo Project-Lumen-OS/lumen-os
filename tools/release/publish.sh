@@ -1,7 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# publish.sh CODENAME VERSION KIT [--dry-run] (the build host, build-host; the token comes from the Mac in process
-#   memory only: gh auth token | ssh build-host 'export GH_TOKEN=$(cat); bash <tree>/tools/release/publish.sh g0111 1.0.10-beta13 <kit>')
+# publish.sh CODENAME VERSION KIT [--dry-run] (the build host, with GH_TOKEN of an account that may write releases)
 # One model's beta, whatever the model: KIT holds the release files named by tools/release/model.py ASSETS (images may
 # be hard links into the build output) and, for a model with updates, KIT/channel/ with the two signed channel
 # manifests and KIT/notes.md. Steps, each resumable (a rerun keeps what is already uploaded with the right size):
@@ -18,8 +17,8 @@
 #   4. a model with updates: its beta channel files to MANIFEST_TAG (a file that was not live goes up create-only, a
 #      live one replaces the live file; both by channel_guard.py --put), public bytes equal, signatures
 #   5. Latest unchanged; PUBLISHED <url> and VERIFY_GREEN
-# A beta never touches a stable channel: the model's stable file (model.py STABLE_FILES) changes only through
-# `tools/kt/kt promote`, which the lead runs after the maintainer's word (tools/release/README.md "Stable").
+# A beta never touches a stable channel: the model's stable file (model.py STABLE_FILES) changes in a step of
+# its own (tools/release/README.md "Stable").
 # --dry-run uploads nothing and needs no token: steps 1 and, when TAG is already live, 3 on the live files (the check
 # of a published release). The catalog of Lumen Installer is the next step (tools/release/README.md).
 set -uo pipefail
@@ -71,7 +70,7 @@ else
   log "ok $(grep STORE_GATE_OK "$R" | tail -1)"
 fi
 if [ "$KIND" = ota ]; then
-  case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*) die "the kit's channels hold the stable channel $STABLE_CHANNEL: only kt promote writes it" ;; esac
+  case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*) die "the kit's channels hold the stable channel $STABLE_CHANNEL: a beta never writes it" ;; esac
   mkdir -p "$K/live_before"
   if [ -d "$K/channel" ]; then
     # channel_guard.py judges the live state of every channel file, the same way each time: only an exact 404 of the

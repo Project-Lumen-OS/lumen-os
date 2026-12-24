@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""sign_ota.py: whole-file signature of a Play 6 OTA zip, as AOSP 'signapk -w' writes it (Mac only).
+"""sign_ota.py: whole-file signature of a Play 6 OTA zip, as AOSP 'signapk -w' writes it.
 
-    sign_ota.py IN.zip OUT.zip [--key ~/.lumen-keys/play6/ota/ota.pk8] [--cert ~/.lumen-keys/play6/ota/ota.x509.pem]
+    sign_ota.py IN.zip OUT.zip [--key {keys}/play6/ota/ota.pk8] [--cert {keys}/play6/ota/ota.x509.pem]
 
 What the recovery checks (install/verifier.cpp, re-implemented in aosp_verify.py) and what this writes:
   - IN must be a zip without an archive comment. META-INF/com/android/otacert is set to the signer's
@@ -16,8 +16,8 @@ What the recovery checks (install/verifier.cpp, re-implemented in aosp_verify.py
 The v1 JAR entries signapk also writes (MANIFEST.MF, CERT.SF, CERT.RSA) are not written: neither the
 recovery nor RecoverySystem.verifyPackage reads them.
 
-The private key is read only by openssl, in place, and must live under ~/.lumen-keys (never in the
-project tree, never on the build laptop). The output is verified with aosp_verify against --cert before
+The private key is read only by openssl, in place, and must live under {keys} (never in the
+project tree, never on the build computer). The output is verified with aosp_verify against --cert before
 this returns.
 """
 import argparse
@@ -33,9 +33,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import aosp_verify as av  # noqa: E402
 
-KEYS = os.path.realpath(os.path.expanduser("~/.lumen-keys"))
-DEFAULT_KEY = os.path.expanduser("~/.lumen-keys/play6/ota/ota.pk8")
-DEFAULT_CERT = os.path.expanduser("~/.lumen-keys/play6/ota/ota.x509.pem")
+KEYS = os.path.realpath(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
+DEFAULT_KEY = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/ota/ota.pk8")
+DEFAULT_CERT = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/ota/ota.x509.pem")
 MESSAGE = b"signed by Lumen sign_ota"
 OTACERT = "META-INF/com/android/otacert"
 ZIP_TIME = (2009, 1, 1, 0, 0, 0)
@@ -109,7 +109,7 @@ def main():
     a = ap.parse_args()
     key = os.path.realpath(os.path.expanduser(a.key))
     if not key.startswith(KEYS + os.sep):
-        die("the private key must live under ~/.lumen-keys (got %s)" % a.key)
+        die("the private key must live in the directory of your keys, LUMEN_KEYS (got %s)" % a.key)
     if os.stat(key).st_mode & 0o077:
         die("%s is readable by others (chmod 600)" % a.key)
     cert_pem = open(a.cert, "rb").read()

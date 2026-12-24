@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# apex_job.sh: the laptop half of the Play 6 APEX stage (tools/sign/sign_play6.py
-# Finding A), inside the lineage-builder container on the build laptop. Key-free: it only runs the Z9X
-# tools/sign/apex_laptop.py, unchanged, on what build_test.sh staged in /work/apex_sign (~/play6-work/apex_sign):
+# apex_job.sh: the build computer half of the Play 6 APEX stage (tools/sign/sign_play6.py
+# Finding A), inside the lineage-builder container on the build computer. Key-free: it only runs the Z9X
+# tools/sign/apex_laptop.py, unchanged, on what tools/play6/sign_remote.sh staged in /work/apex_sign (~/play6-work/apex_sign):
 #   docker run --rm -v ~/lineage:/src:ro -v ~/play6-out:/out:ro -v ~/play6-work:/work \
 #     lineage-builder bash /work/apex_sign/tools/apex_job.sh repack|verify
 # /work/apex_sign/tools  apex_laptop.py apexlib.py third_party/avbtool.py (copies of tools/sign) and this script

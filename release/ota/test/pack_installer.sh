@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the release / pre-release packaging: release/ota/pack_installer.sh (installer zip made for one image,
 # with the pair check), release/image/image_version.sh and the image tools that use it (release/image/release_image.sh,
-# release/image/swap_sf_into_image.sh). On the Mac (e2fsprogs from Homebrew; erofs-utils for the Z9X case), no
+# release/image/swap_sf_into_image.sh). On macOS (e2fsprogs from Homebrew; erofs-utils for the Z9X case), no
 # projector, no network:
 #   bash release/ota/test/pack_installer.sh
 # Fixtures: a 16 MiB ext4 Play 6 test-build image (product + system_ext build.prop, a fake 32-bit ARM
@@ -76,7 +76,7 @@ open(sys.argv[1], "wb").write(b)
 EOF
 file "$W/sf" | grep -q 'ELF 32-bit LSB pie executable, ARM' || { echo "cannot make the fake surfaceflinger"; exit 1; }
 
-# play6 test build tN (what tools/build/build_test.sh makes): adb open, ro.lumen.version=play6-t33
+# play6 test build tN: adb open, ro.lumen.version=play6-t33
 R=$W/root; mkdir -p "$R/system/product/etc" "$R/system/system_ext/etc" "$R/system/bin"
 printf '%s\n' ro.lumen.device=play6 service.adb.tcp.port=5555 ro.adb.secure=0 ro.lumen.version=play6-t33 \
   ro.lumen.version_code=10007 ro.lumen.build_id=lumen-play6-t33-202610241200 > "$R/system/product/etc/build.prop"

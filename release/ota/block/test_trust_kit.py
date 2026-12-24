@@ -5,7 +5,7 @@ make_noop.py on SYNTHETIC inputs (no XGIMI file, no device).
 
     python3 release/ota/block/test_trust_kit.py
 
-Test keys are made in a temporary dir under ~/.lumen-keys/play6/ota (the rule: keys only there) and removed
+Test keys are made in a temporary dir under {keys}/play6/ota (the rule: keys only there) and removed
 at the end. The real kit check (stock recovery, the Play 6 OTA key, XGIMI's full OTA) is
 make_trust_kit.sh.
 """
@@ -113,7 +113,7 @@ def patch(inp, out, certs, allow_unknown=True):
 
 
 def main():
-    kroot = os.path.expanduser("~/.lumen-keys/play6/ota")
+    kroot = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/ota")
     if not os.path.isdir(kroot):
         sys.exit("test_trust_kit: run tools/devices/gen_device_keys.sh first (test keys go under %s)" % kroot)
     kd = tempfile.mkdtemp(prefix=".test.", dir=kroot)

@@ -1,44 +1,44 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""apex_sign.py: re-sign every APEX of a Lumen OS system tar with the Lumen APEX keys (Mac only).
+"""apex_sign.py: re-sign every APEX of a Lumen OS system tar with the Lumen APEX keys.
 
-    apex_sign.py run IN.tar OUTDIR [--keys ~/.lumen-keys] [--builder user@host] [--ssh-key KEY]
+    apex_sign.py run IN.tar OUTDIR [--keys DIR] [--builder user@host] [--ssh-key KEY]
                      [--remote-tar PATH] [--remote-dir z9x/out/apex_work] [--remote-tools z9x/tools/sign]
                      [--remote-host-bin PATH] [--swap MEMBER:INNER=FILE@OLDSHA256 ...]
-    apex_sign.py verify OUTDIR [--keys ~/.lumen-keys]
+    apex_sign.py verify OUTDIR [--keys DIR]
 
 The result, OUTDIR/final/<member> + OUTDIR/apex_signed.json, is consumed by
 `sign_tar.py IN.tar OUT.tar --apex-dir OUTDIR`, which puts the APEXes into the tar, re-signs the /system
-APKs and checks everything again. Policy: docs/keys.md#apex; keys: keymap.json "apex" + gen_keys.sh.
+APKs and checks everything again. Policy: tools/sign/keymap.json; keys: keymap.json "apex" + gen_keys.sh.
 --swap replaces one more payload file of an APEX (not an APK, e.g. javalib/service-wifi.jar rebuilt with
-lineage/patches/wifi): the laptop checks the file it replaces against OLDSHA256 and the new one against the Mac's
+lineage/patches/wifi): the build computer checks the file it replaces against OLDSHA256 and the new one against the signing computer's
 sha256, rebuilds the payload with it, and the APEX is signed like every repacked one. --remote-host-bin names the
-LineageOS host tools on the laptop (relative to its home) when ~/lineage/out has none.
+LineageOS host tools on the build computer (relative to its home) when ~/lineage/out has none.
 
-The work is split so that no private key ever leaves this Mac:
+The work is split so that no private key ever leaves this computer:
 
-  Mac     1. inventory: every *.apex / *.capex of IN.tar (module must be listed in keymap.json), the
+  signing      1. inventory: every *.apex / *.capex of IN.tar (module must be listed in keymap.json), the
              APKs inside every payload (whole payload, debugfs), and their certificates
           2. re-sign those APKs: AOSP test cert -> the mapped release key (keymap test_certs, e.g.
              TetheringNext networkstack, PermissionController platform, MediaProvider media, Bluetooth
              bluetooth, SdkSandbox sdk_sandbox, testkey -> releasekey); any other O=Android cert (AOSP
              module development keys from the source tree) -> "inner_apk_default" (releasekey); anything
              else stops the run. Same zipalign -P 16 + apksigner path as sign_tar.py (dex bytes kept).
-  laptop  3. apex_laptop.py repack: payloads that hold a re-signed APK are rebuilt UNSIGNED with apexer
+  build computer  3. apex_laptop.py repack: payloads that hold a re-signed APK are rebuilt UNSIGNED with apexer
              from the module's own apex_build_info.pb (file_contexts, canned fs_config) and compared
              entry by entry with the original (only the swapped APKs may differ)
-  Mac     4. payload: avbtool add_hashtree_footer with the module's NEW payload key (RSA-4096), the
+  signing      4. payload: avbtool add_hashtree_footer with the module's NEW payload key (RSA-4096), the
              original algorithm / hash / salt / apex.key prop, as apexer and apex_utils.SignApexPayload;
              untouched payloads keep their filesystem byte for byte (same root digest)
           5. container: original entries in their order, new apex_payload.img + apex_pubkey (= the AVB
              public key), zipalign 4096, apksigner (v1+v2+v3, --align-file-size) with the module's NEW
              container key
-  laptop  6. apex_laptop.py compress: apex_compression_tool for the .capex members (records the payload
+  build computer  6. apex_laptop.py compress: apex_compression_tool for the .capex members (records the payload
              root digest in capexMetadata)
-  Mac     7. sign the .capex containers (zipalign 4096 + apksigner, the same container key)
+  signing      7. sign the .capex containers (zipalign 4096 + apksigner, the same container key)
           8. offline checks of every APEX with public keys only (apexlib.verify_signed_apex + the signer
              of every APK inside)
-  laptop  9. apex_laptop.py verify: deapexer info / list / extract of original and final, filesystem
+  build computer  9. apex_laptop.py verify: deapexer info / list / extract of original and final, filesystem
              metadata, capex digest
 Laptop use is light: nice 10 / ionice idle, one APEX at a time, a temperature check before each step.
 Transfers: only APKs, unsigned payloads and signed (public) APEX files; the remote work dir is deleted
@@ -63,7 +63,7 @@ import apexlib  # noqa: E402
 import sign_tar  # noqa: E402
 
 # LUMEN_RELEASE_CERTS: a self-build's own public certificates (docs/selfbuild, gen_keys.sh CERTS_OUT)
-PUB_APEX = os.path.join(os.environ.get("LUMEN_RELEASE_CERTS") or os.path.join(HERE, "release_certs"), "apex")
+PUB_APEX = os.path.join(os.environ.get("LUMEN_RELEASE_CERTS") or os.path.normpath(os.path.join(HERE, "..", "..", "keys", "public")), "apex")
 
 
 def log(msg):
@@ -116,7 +116,7 @@ def apex_keys(kd, modules, openssl):
             k.update(cert_sha256=c["sha256"], cert_der=c["der"],
                      avbpubkey_bytes=open(k["avbpubkey"], "rb").read())
             k["payload_key_sha256"] = apexlib.sha256_bytes(k["avbpubkey_bytes"])
-            # the published copies (tools/sign/release_certs/apex) must be these keys
+            # the published copies (keys/public/apex) must be these keys
             for ext in ("x509.pem", "avbpubkey", "pubkey.pem"):
                 q = os.path.join(PUB_APEX, f"{m}.{ext}")
                 if not os.path.isfile(q) or open(q, "rb").read() != open(k[ext], "rb").read():
@@ -127,7 +127,7 @@ def apex_keys(kd, modules, openssl):
     return keys
 
 
-# ------------------------------------------------------------------ remote (laptop) helpers
+# ------------------------------------------------------------------ remote (build computer) helpers
 class Remote:
     def __init__(self, a):
         self.host, self.key = a.builder, a.ssh_key
@@ -140,7 +140,7 @@ class Remote:
     def sh(self, cmd, check=True):
         r = subprocess.run(self.ssh + [cmd], text=True)
         if check and r.returncode != 0:
-            die(f"laptop step failed ({r.returncode}): {cmd}")
+            die(f"build computer step failed ({r.returncode}): {cmd}")
         return r.returncode
 
     def out(self, cmd):
@@ -162,21 +162,21 @@ class Remote:
                  or self.out("cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -n 1").strip())
             if not t or int(t) < 85000:
                 return
-            log(f"laptop at {int(t) // 1000} C: waiting")
+            log(f"build computer at {int(t) // 1000} C: waiting")
             time.sleep(10)
-        die("the laptop stays hot")
+        die("the build computer stays hot")
 
     def env(self):
         return f"ANDROID_HOST_BIN=$HOME/{self.host_bin} " if getattr(self, "host_bin", None) else ""
 
-    def laptop(self, args):
+    def build_computer(self, args):
         self.thermal()
         self.sh(f"cd ~ && {self.env()}nice -n 10 ionice -c3 python3 {self.tools}/apex_laptop.py {args}")
 
 
 class Local(Remote):
-    """--local DIR (self-builds, docs/selfbuild): the laptop steps run on this machine, in DIR (no spaces).
-    The keys are on this machine anyway, so the laptop's 'no key here' guard does not apply."""
+    """--local DIR (self-builds, docs/selfbuild): the build computer steps run on this machine, in DIR (no spaces).
+    The keys are on this machine anyway, so the build computer's 'no key here' guard does not apply."""
     def __init__(self, a):
         base = os.path.abspath(a.local)
         if any(c in base for c in " '\"$;&|`"):
@@ -202,7 +202,7 @@ class Local(Remote):
     def thermal(self):
         return
 
-    def laptop(self, args):
+    def build_computer(self, args):
         self.sh(f"nice -n 10 python3 {self.tools}/apex_laptop.py {args}")
 
 
@@ -216,7 +216,7 @@ def push_tools(r):
     found = r.out(f"ls -d ~/.lumen-keys 2>/dev/null; find {r.tools} {r.dir} -name '*.pk8' 2>/dev/null; "
                   f"grep -rlE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' {r.tools} {r.dir} 2>/dev/null")
     if found.strip():
-        die("a private key (file) is on the laptop:\n" + found)
+        die("a private key (file) is on the build computer:\n" + found)
 
 
 # ------------------------------------------------------------------ zip building
@@ -389,16 +389,16 @@ def cmd_run(a):
     json.dump(plan, open(os.path.join(out, "plan.json"), "w"), indent=1)
 
     r = Local(a) if a.local else Remote(a)
-    log(f"3/9 laptop: repack {sum(v['repack'] for v in plan['apex'].values())} payloads ({r.host})")
+    log(f"3/9 build computer: repack {sum(v['repack'] for v in plan['apex'].values())} payloads ({r.host})")
     push_tools(r)
     r.sh(f"rm -rf {r.dir} && mkdir -p {r.dir}")
     r.push(os.path.join(out, "plan.json"), f"{r.dir}/")
     r.push(os.path.join(out, "apks") + "/", f"{r.dir}/apks/")
-    r.laptop(f"repack --tar {r.tar} --plan {r.dir}/plan.json --apks {r.dir}/apks --out {r.dir}/repack")
+    r.build_computer(f"repack --tar {r.tar} --plan {r.dir}/plan.json --apks {r.dir}/apks --out {r.dir}/repack")
     r.pull(f"{r.dir}/repack/", os.path.join(out, "repack") + "/", ["--exclude=_work"])
     rep = json.load(open(os.path.join(out, "repack", "repack.json")))
     if rep["errors"]:
-        die("laptop repack errors:\n  " + "\n  ".join(rep["errors"]))
+        die("build computer repack errors:\n  " + "\n  ".join(rep["errors"]))
 
     log("4/9 payloads: AVB hashtree footer with the new payload keys")
     log("5/9 containers: new apex_pubkey + container signature")
@@ -425,7 +425,7 @@ def cmd_run(a):
             if apexlib.sha256_file(u) != rr["unsigned_payload_sha256"]:
                 raise apexlib.ApexError(f"{n}: unsigned payload damaged in transit")
             if rr["original_payload_sha256"] != apexlib.sha256_file(o_img) or rr["salt"] != oi["salt"]:
-                raise apexlib.ApexError(f"{n}: the laptop rebuilt from another payload")
+                raise apexlib.ApexError(f"{n}: the build computer rebuilt from another payload")
             shutil.copyfile(u, img)
             base_sha, base_size = rr["unsigned_payload_sha256"], rr["size"]
         else:
@@ -485,13 +485,13 @@ def cmd_run(a):
             pres[n] = res
     capex = sorted(n for n, v in plan["apex"].items() if v["kind"] == "capex")
 
-    log(f"6/9 laptop: compress {len(capex)} capex")
+    log(f"6/9 build computer: compress {len(capex)} capex")
     r.push(os.path.join(out, "signed_apex") + "/", f"{r.dir}/signed_apex/", ["--include=*/", "--include=*.capex.apex", "--exclude=*"])
-    r.laptop(f"compress --plan {r.dir}/plan.json --in {r.dir}/signed_apex --out {r.dir}/compressed")
+    r.build_computer(f"compress --plan {r.dir}/plan.json --in {r.dir}/signed_apex --out {r.dir}/compressed")
     r.pull(f"{r.dir}/compressed/", os.path.join(out, "compressed") + "/")
     comp = json.load(open(os.path.join(out, "compressed", "compress.json")))
     if comp["errors"]:
-        die("laptop compress errors:\n  " + "\n  ".join(comp["errors"]))
+        die("build computer compress errors:\n  " + "\n  ".join(comp["errors"]))
 
     log("7/9 capex containers")
 
@@ -533,7 +533,7 @@ def cmd_run(a):
         for fu in cf.as_completed([ex.submit(one_capex, n) for n in capex]):
             fu.result()
 
-    log("8/9 offline checks with the public keys (Mac)")
+    log("8/9 offline checks with the public keys (signing computer)")
     for n, v in plan["apex"].items():
         v["final_sha256"] = apexlib.sha256_file(os.path.join(out, "final", n))
         v["final_size"] = os.path.getsize(os.path.join(out, "final", n))
@@ -544,7 +544,7 @@ def cmd_run(a):
     if errs:
         die("offline checks failed:\n  " + "\n  ".join(errs))
 
-    log("9/9 laptop: deapexer info / list / extract, original vs final")
+    log("9/9 build computer: deapexer info / list / extract, original vs final")
     r.push(os.path.join(out, "plan.json"), f"{r.dir}/")
     r.push(os.path.join(out, "final") + "/", f"{r.dir}/final/")
     r.thermal()
@@ -553,7 +553,7 @@ def cmd_run(a):
     r.pull(f"{r.dir}/verify/verify.json", os.path.join(rd, "laptop_verify.json"))
     ver = json.load(open(os.path.join(rd, "laptop_verify.json")))
     if rc != 0 or ver["errors"] or set(ver["apex"]) != set(plan["apex"]):
-        die("laptop verify failed:\n  " + "\n  ".join(ver["errors"] or [f"exit {rc}"]))
+        die("build computer verify failed:\n  " + "\n  ".join(ver["errors"] or [f"exit {rc}"]))
     shutil.copyfile(os.path.join(out, "repack", "repack.json"), os.path.join(rd, "laptop_repack.json"))
     shutil.copyfile(os.path.join(out, "compressed", "compress.json"), os.path.join(rd, "laptop_compress.json"))
     if not a.keep_remote:
@@ -583,7 +583,7 @@ def cmd_run(a):
 
 
 def verify_dir(out, plan, kd, tools, env, test, km, rel):
-    """Mac-side offline checks of OUTDIR/final with public keys only."""
+    """signing offline checks of OUTDIR/final with public keys only."""
     errs = []
     pubdir = os.path.join(os.path.realpath(kd), "apex")
     tmp = apexlib.tmpdir("lumen-apexver-")
@@ -625,7 +625,7 @@ def verify_dir(out, plan, kd, tools, env, test, km, rel):
                     errs.append(f"{n}!{k['inner']}: missing in the final APEX")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    log(f"Mac checks: {len(plan['apex'])} APEXes, {len(errs)} errors")
+    log(f"signing checks: {len(plan['apex'])} APEXes, {len(errs)} errors")
     return errs
 
 
@@ -649,32 +649,32 @@ def main():
     p = sub.add_parser("run")
     p.add_argument("inp")
     p.add_argument("out")
-    p.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    p.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     p.add_argument("--builder", default=os.environ.get("BUILDER"))
     p.add_argument("--ssh-key", default=os.environ.get("BUILDER_KEY") or os.environ.get("SSH_KEY")
                    or os.path.expanduser("~/.ssh/id_ed25519"))
-    p.add_argument("--remote-tar", required=True, help="the SAME tar on the laptop (path relative to its home)")
+    p.add_argument("--remote-tar", required=True, help="the SAME tar on the build computer (path relative to its home)")
     p.add_argument("--remote-dir", default="z9x/out/apex_work")
     p.add_argument("--remote-tools", default="z9x/tools/sign")
     p.add_argument("--keep-remote", action="store_true")
-    p.add_argument("--remote-host-bin", help="LineageOS host tools on the laptop (path relative to its home)")
+    p.add_argument("--remote-host-bin", help="LineageOS host tools on the build computer (path relative to its home)")
     p.add_argument("--swap", action="append", metavar="MEMBER:INNER=FILE@OLDSHA256",
                    help="replace one more payload file (not an APK) of that APEX")
-    p.add_argument("--local", metavar="DIR", help="self-builds: run the laptop steps on this machine, in DIR")
+    p.add_argument("--local", metavar="DIR", help="self-builds: run the build computer steps on this machine, in DIR")
     p.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 2))
     p = sub.add_parser("verify")
     p.add_argument("out")
-    p.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    p.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     a = ap.parse_args()
     try:
         if a.cmd == "run":
             if a.local:
                 return cmd_run(a)
             if not a.builder:
-                die("--builder user@host (or BUILDER) is needed: payload rebuild and compression run on the laptop")
+                die("--builder user@host (or BUILDER) is needed: payload rebuild and compression run on the build computer")
             for x in (a.remote_dir, a.remote_tools, a.remote_tar) + ((a.remote_host_bin,) if a.remote_host_bin else ()):
                 if not x or x.startswith("/") or ".." in x.split("/") or any(c in x for c in " '\"$;&|`"):
-                    die(f"remote path {x!r}: give a plain path relative to the laptop home")
+                    die(f"remote path {x!r}: give a plain path relative to the build computer home")
             return cmd_run(a)
         return cmd_verify(a)
     except apexlib.ApexError as e:

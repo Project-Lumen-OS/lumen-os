@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""sign_play6.py: the Play 6 sign stage of rule S1. Mac only: no network,
-no device, no build laptop. Re-signs, with the Play 6 keys, every APK of a Play 6 image that would otherwise
+"""sign_play6.py: the Play 6 sign stage of rule S1. No network,
+no device. Re-signs, with the Play 6 keys, every APK of a Play 6 image that would otherwise
 carry a platform certificate a Z9X image trusts, and every APEX that holds such an APK.
 
   sign_play6.py pinned [--out DIR]                     default DIR: build/play6/signed
@@ -12,7 +12,7 @@ carry a platform certificate a Z9X image trusts, and every APEX that holds such 
                                                        devices/g0058/gms/members.txt>, DIR: build/play6/gms
   common options: [--key PK8] [--cert PEM] [--jobs N]  (gms reads no key: it never signs)
 
-Keys: --key, default ~/.lumen-keys/play6/platform.pk8 (tools/devices/gen_device_keys.sh; its dir mode 700 and
+Keys: --key, default {keys}/play6/platform.pk8 (tools/devices/gen_device_keys.sh; its dir mode 700 and
 outside the project tree, the pk8 mode 600 and matching the key dir's platform.x509.pem), and --cert, default
 tools/play6/certs/platform.x509.pem, which must be that very certificate. APEX keys: <key dir>/apex/<m>.pem
 (payload, RSA-4096), <m>.pk8 + <m>.x509.pem (container, RSA-4096), <m>.avbpubkey and <m>.pubkey.pem, for the
@@ -36,30 +36,30 @@ APEX (Finding A): an APEX of the base whose payload holds an APK on the AOSP
   forbids removing them) is re-signed on the model of tools/sign/apex_sign.py with Play 6 keys: that APK with
   the Play 6 platform key, the payload with the module's Play 6 payload key, the container with its Play 6
   container key. Every other APEX stays byte for byte as built. The payload filesystem can only be rebuilt
-  with the AOSP host tools (apexer) of the build laptop, so the work has five steps; the two laptop steps run
-  only through build_test.sh, inside ~/play6-work, with tools/sign/apex_laptop.py (unchanged, key-free):
-  1. apex-prepare (Mac): finds those APEXes in BASEDIR, re-signs their test-platform APKs, and writes JOB:
+  with the AOSP host tools (apexer) of the build computer, so the work has five steps; the two build computer steps run
+  only through tools/play6/sign_remote.sh, inside ~/play6-work, with tools/sign/apex_laptop.py (unchanged, key-free):
+  1. apex-prepare (signing computer): finds those APEXes in BASEDIR, re-signs their test-platform APKs, and writes JOB:
      plan.json (the apex_laptop.py plan), in.tar (the original APEXes), apks/ (the re-signed APKs), job.json.
-     A .capex is taken as its original_apex (the very bytes compose.sh unpacks), so every member is an
+     A .capex is taken as its original_apex (the very bytes an image has), so every member is an
      uncompressed .apex. The originals and the APKs are public; no key goes into JOB.
-  2. build_test.sh --apex-repack JOB (laptop): apex_laptop.py repack rebuilds each payload UNSIGNED with
+  2. sign_remote.sh apex-repack JOB (build computer): apex_laptop.py repack rebuilds each payload UNSIGNED with
      apexer from the module's own apex_build_info.pb and compares it entry by entry with the original (only
      the swapped APKs may differ) -> JOB/repack/.
-  3. apex-sign (Mac): AVB hashtree footer with the module's Play 6 payload key (the original algorithm, hash,
+  3. apex-sign (signing computer): AVB hashtree footer with the module's Play 6 payload key (the original algorithm, hash,
      salt and apex.key prop, as apex_sign.py), the new apex_pubkey, the container signed with the Play 6
      container key (zipalign 4096, v1+v2+v3), offline checks with the public keys only, check_signers.py
      rule 5 -> JOB/final/<member>.
-  4. build_test.sh --apex-verify JOB (laptop): apex_laptop.py verify, deapexer info / list / extract of the
+  4. sign_remote.sh apex-verify JOB (build computer): apex_laptop.py verify, deapexer info / list / extract of the
      original and the final APEX -> JOB/laptop_verify.json.
   5. base (below) takes JOB/final only when it was prepared from this very BASEDIR, apex-sign wrote it and the
-     laptop verify is clean. Otherwise the stage stops, so a half-signed base is never staged.
+     build computer verify is clean. Otherwise the stage stops, so a half-signed base is never staged.
 
 base: BASEDIR holds a copy of the base build's system tree at its image paths, BASEDIR/system/... (the build
-  laptop's ~/play6-out/target/product/generic/system/..., brought to the Mac by build_test.sh, plan step
+  the build computer's ~/play6-out/target/product/generic/system/..., brought to the signing computer by tools/play6/sign_remote.sh, plan step
   15; this script never connects anywhere). Needed in it: every *.apk, every *.apex|*.capex (system/apex and
   system_ext/apex) and the mac_permissions files of tools/sign/keymap.json; framework-res.apk,
   plat_mac_permissions.xml and at least one APEX in system/apex must be there, and no org.lumen.* APK (those
-  come from build_play6.sh and the pinned stage).
+  come from the build and the pinned stage).
   1. APEX: every APK inside every APEX payload (read only) is inspected. One that does not verify stops the
      stage. The APEXes holding an APK on the AOSP test platform certificate must be exactly the verified ones
      of JOB (steps 1 to 4 above), else the stage stops (the plan 2.1 rule); their final .apex goes to
@@ -76,7 +76,7 @@ base: BASEDIR holds a copy of the base build's system tree at its image paths, B
   6. Text files of BASEDIR that still name the test platform certificate are listed in DIR/leftovers.tsv
      (a note, not an error: the plan names only mac_permissions).
   Reports: DIR/inventory.tsv, DIR/apex_apks.tsv, DIR/base_signed.tsv (image path, kind, old sha256, new
-  sha256, the base file it replaces: compose.sh installs each row over that file, and removes a .capex
+  sha256, the base file it replaces: the image gets each row over that file, and removes a .capex
   whose .apex replaces it); when step 1 stops, DIR.apex_apks.stopped.tsv. DIR is written as DIR.part and
   renamed on success; an existing DIR is replaced only when it carries this script's marker file.
 gms: the Google test edition (build_test.sh --gms; never a release, never an OTA source or target). This code
@@ -136,11 +136,11 @@ import sign_tar  # noqa: E402  (read only)
 APPS_V1 = os.path.join(G, "devices", "g0082", "pins")
 # LumenSetup since t19: without --setup-src the image carries the Z9X pin;
 # LumenAirPlay was here from play6-cast to 2026-11-21: since screen casting on every model it is built from its recipe
-# with the casting screen (tools/build/build_play6.sh, build/play6/LumenAirPlay.apk)
+# with the casting screen (build/play6/LumenAirPlay.apk)
 PINNED = ("LumenHome", "LumenTvInput", "LumenLineagePlatformOverlay", "LumenSetup")
 PLAY6_CERT = check_signers.PLAY6_CERT
 PLAY6_APEX_CERTS = check_signers.PLAY6_APEX_CERTS
-PLAY6_KEY = os.path.expanduser("~/.lumen-keys/play6/platform.pk8")
+PLAY6_KEY = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/platform.pk8")
 APEX_MODULES = os.path.join(G, "devices", "g0058", "image", "apex_modules.txt")
 APEX_ALGORITHM = check_signers.APEX_ALGORITHM
 CHECK_SIGNERS = os.path.join(G, "tools", "play6", "check_signers.py")
@@ -202,7 +202,7 @@ def test_platform(test, s1):
     if len(p) != 1:
         die("tools/sign/keymap.json: no single AOSP test platform certificate")
     if p[0] != s1.sdk_platform:
-        die("apps/sdk/platform.x509.pem is not the AOSP test platform certificate of keymap.json")
+        die("apps/sdk/testkeys/platform.x509.pem is not the AOSP test platform certificate of keymap.json")
     missing = sorted(t["aosp"] for d, t in test.items() if d not in s1.test)
     if missing:
         die(f"keymap.json test certificates not in tools/sign/testcerts: {missing}")
@@ -404,7 +404,7 @@ def apex_needs(inner, info, tp):
 
 def normalized(member, path):
     """(member name of the uncompressed APEX, its bytes): a .capex is taken as its original_apex entry, the
-    very bytes compose.sh unpacks."""
+    very bytes an image has."""
     a = apexlib.read_apex(path)
     if a["kind"] == "capex":
         if not member.endswith(".capex"):
@@ -483,7 +483,7 @@ def stage_apex_prepare(a, tools, env, test, s1, key, tp, openssl):
             if apexlib.manifest_facts(z.read(apexlib.MANIFEST))["name"] != mod:
                 die(f"{n}: apex_manifest name is not {mod}")
             if "apex_build_info.pb" not in z.namelist():
-                die(f"{n}: no apex_build_info.pb (the laptop cannot rebuild the payload the way it was built)")
+                die(f"{n}: no apex_build_info.pb (the build computer cannot rebuild the payload the way it was built)")
             if z.read(apexlib.PUBKEY) == keys[mod]["avbpubkey_bytes"]:
                 die(f"{n}: already on the Play 6 payload key: BASEDIR is not a base build")
             img = os.path.join(work, "payload.img")
@@ -526,10 +526,10 @@ def stage_apex_prepare(a, tools, env, test, s1, key, tp, openssl):
         json.dump(meta, open(os.path.join(part, "job.json"), "w"), indent=1)
         write_apex_tsv(os.path.join(part, "apex_apks.tsv"), inner, info, test)
         if any(f.endswith((".pk8", ".pem")) for _, _, fs in os.walk(part) for f in fs):
-            die(f"{part}: a key file in the job (the job goes to the build laptop)")
+            die(f"{part}: a key file in the job (the job goes to the build computer)")
         replace_dir(part, job, JOB_MARKER)
         log(f"OK: APEX job for {', '.join(sorted(plan['apex']))} in {job}")
-        log(f"next: tools/build/build_test.sh --apex-repack {job}, then sign_play6.py apex-sign")
+        log(f"next: tools/play6/sign_remote.sh apex-repack {job}, then sign_play6.py apex-sign")
         return 0
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -549,14 +549,14 @@ def sign_one(n, v, k, orig, rr, job, final_dir, tools, env, work):
     if oi["salt"] != hashlib.sha256(z.read(apexlib.MANIFEST)).hexdigest():
         raise apexlib.ApexError(f"{n}: salt is not sha256(apex_manifest.pb) as apexer makes it")
     if rr.get("errors"):
-        raise apexlib.ApexError(f"{n}: the laptop repack reported errors: {rr['errors']}")
+        raise apexlib.ApexError(f"{n}: the build computer repack reported errors: {rr['errors']}")
     if sorted(rr["replaced"]) != sorted("/" + x["inner"] for x in v["apks"]):
-        raise apexlib.ApexError(f"{n}: the laptop swapped {rr['replaced']}, planned {[x['inner'] for x in v['apks']]}")
+        raise apexlib.ApexError(f"{n}: the build computer swapped {rr['replaced']}, planned {[x['inner'] for x in v['apks']]}")
     u = os.path.join(job, "repack", rr["unsigned_payload"])
     if apexlib.sha256_file(u) != rr["unsigned_payload_sha256"]:
         raise apexlib.ApexError(f"{n}: unsigned payload damaged in transit")
     if rr["original_payload_sha256"] != apexlib.sha256_file(o_img) or rr["salt"] != oi["salt"]:
-        raise apexlib.ApexError(f"{n}: the laptop rebuilt from another payload")
+        raise apexlib.ApexError(f"{n}: the build computer rebuilt from another payload")
     img = os.path.join(d, "apex_payload.img")
     shutil.copyfile(u, img)
     base_sha, base_size = rr["unsigned_payload_sha256"], rr["size"]
@@ -651,12 +651,12 @@ def stage_apex_sign(a, tools, env, s1, key, openssl):
             die(f"{n}: the job was prepared with other Play 6 APEX keys")
     rp = os.path.join(job, "repack", "repack.json")
     if not os.path.isfile(rp):
-        die(f"no {rp}: run tools/build/build_test.sh --apex-repack {job} first")
+        die(f"no {rp}: run tools/play6/sign_remote.sh apex-repack {job} first")
     rep = json.load(open(rp))
     if rep.get("errors"):
-        die("laptop repack errors:\n  " + "\n  ".join(rep["errors"]))
+        die("build computer repack errors:\n  " + "\n  ".join(rep["errors"]))
     if set(rep.get("apex", {})) != set(plan["apex"]):
-        die(f"the laptop repack covers {sorted(rep.get('apex', {}))}, the plan {sorted(plan['apex'])}")
+        die(f"the build computer repack covers {sorted(rep.get('apex', {}))}, the plan {sorted(plan['apex'])}")
     orig = tar_members(os.path.join(job, "in.tar"), set(plan["apex"]))
     for n, v in plan["apex"].items():
         if n not in orig or apexlib.sha256_bytes(orig[n]) != v["sha256"]:
@@ -703,7 +703,7 @@ def stage_apex_sign(a, tools, env, s1, key, openssl):
             o.write(f"{n}\t{meta['members'][n]['base_file']}\t{len(v['apks'])}\t{v['container_cert_sha256'][:16]}\t"
                     f"{v['payload_key_sha256'][:16]}\t{v['root_digest'][:16]}\t{v['final_sha256']}\n")
     log(f"OK: {len(plan['apex'])} APEXes signed in {final}")
-    log(f"next: tools/build/build_test.sh --apex-verify {job}, then sign_play6.py base")
+    log(f"next: tools/play6/sign_remote.sh apex-verify {job}, then sign_play6.py base")
     return 0
 
 
@@ -730,20 +730,20 @@ def verified_apex(job, base, need, path_of, inner_files):
             return None, f"{n}: the job's re-signed APKs are not this base's test-platform APKs"
     lv = os.path.join(job, "laptop_verify.json")
     if not os.path.isfile(lv):
-        return None, f"no {lv} (tools/build/build_test.sh --apex-verify {job})"
+        return None, f"no {lv} (tools/play6/sign_remote.sh apex-verify {job})"
     ver = json.load(open(lv))
     bad = list(ver.get("errors") or []) + [e for r in ver.get("apex", {}).values() for e in r.get("errors") or []]
     if bad or set(ver.get("apex", {})) != set(plan["apex"]):
-        return None, f"{lv}: the laptop verify is not clean (covers {len(ver.get('apex', {}))} of " \
+        return None, f"{lv}: the build computer verify is not clean (covers {len(ver.get('apex', {}))} of " \
                      f"{len(plan['apex'])}): {bad[:4]}"
     stale = sorted(n for n, v in plan["apex"].items() if ver["apex"][n].get("root_digest") != v.get("root_digest"))
     if stale:
-        return None, f"{lv}: the laptop verified other payloads than apex-sign signed: {stale}"
+        return None, f"{lv}: the build computer verified other payloads than apex-sign signed: {stale}"
     out = {}
     for norm, v in plan["apex"].items():
         f = os.path.join(job, "final", norm)
         if not os.path.isfile(f) or sha256_file(f) != v.get("final_sha256"):
-            return None, f"{f}: missing or not the file apex-sign wrote and the laptop verified"
+            return None, f"{f}: missing or not the file apex-sign wrote and the build computer verified"
         out[norm] = {"file": f, "base_file": want[norm], "base_sha256": meta["members"][norm]["base_sha256"],
                      "final_sha256": v["final_sha256"]}
     return out, ""
@@ -784,8 +784,8 @@ def stage_base(a, tools, env, km, test, key, tp, openssl):
             shutil.copyfile(os.path.join(work, "apex_apks.tsv"), keep)
             die("APKs inside APEXes that would keep the AOSP test platform certificate while framework-res moves "
                 "to the Play 6 key (plan 2.1: the stage stops; all of them in " + keep + "). They need the "
-                "Play 6 APEX stage first: sign_play6.py apex-prepare BASEDIR, build_test.sh --apex-repack JOB, "
-                "sign_play6.py apex-sign, build_test.sh --apex-verify JOB, then base again:\n  " + "\n  ".join(aerr))
+                "Play 6 APEX stage first: sign_play6.py apex-prepare BASEDIR, sign_remote.sh apex-repack JOB, "
+                "sign_play6.py apex-sign, sign_remote.sh apex-verify JOB, then base again:\n  " + "\n  ".join(aerr))
 
         # 2. inventory
         rows = []

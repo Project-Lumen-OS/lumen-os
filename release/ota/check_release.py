@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """check_release.py: the publish audit of a device of release/ota, run after EVERY publish (read only;
-docs/architecture/OTA_CLIENT.md, section 4).
+tools/release/README.md).
 
     check_release.py --device CODENAME [--root DIR]
 

@@ -3,7 +3,7 @@
 # Host tests of the Google services add-on of Lumen OS without Google: release/ota/image/lumen_gapps_addon.sh (checks
 # and overlays the user's lumen_gapps_addon<slot> at post-fs-data, or 'check' for the installer) together with
 # installer/lib/gapps_fill.sh (fills the partition on the projector), and the allow-list
-# release/ota/image/gapps_allow.txt. POSIX sh, on the Mac, no projector, no Google file:
+# release/ota/image/gapps_allow.txt. POSIX sh, no projector, no Google file:
 #   sh release/ota/test/gapps.sh          every case under sh, dash and ksh (the ones installed)
 #   sh release/ota/test/gapps.sh bad_     only the cases whose name starts with this
 #   GAPPS_SHELLS=sh sh release/ota/test/gapps.sh   only under these shells
@@ -16,7 +16,7 @@
 # (ext4 = copy of the partition directory; erofs the same, for a partition the case marks as erofs with the file
 # DEV.fs, as the one-pass install's image; overlays recorded), umount, blockdev, chcon and chown. Every case
 # also fails on any output of the boot script, and on a result (sys.lumen.gapps_addon) that does not come right after the
-# shared signal sys.lumen.gapps in the same words (the Google sign-in helper starts on it). With the real MindTheGapps zip at lineage/gapps/ (a local input only, never
+# shared signal sys.lumen.gapps in the same words. With the real MindTheGapps zip at lineage/gapps/ (a local input only, never
 # copied) the 'allowlist' case also checks the real list against it.
 # Exit status 0 only when every case passes. Never touches anything outside its temp dir.
 set -u

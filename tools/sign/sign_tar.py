@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""sign_tar.py: re-sign a Lumen OS system tar with the Lumen release keys (Mac only).
+"""sign_tar.py: re-sign a Lumen OS system tar with the Lumen release keys.
 
     sign_tar.py --inventory IN.tar [--report-dir DIR]
-    sign_tar.py IN.tar OUT.tar --apex-dir APEXDIR [--keys ~/.lumen-keys] [--report-dir DIR]
-    sign_tar.py --verify OUT.tar [--keys ~/.lumen-keys] [--report-dir DIR]
-    sign_tar.py --base-signed STAGE --base-dir BASE OUT.tar [--keys ~/.lumen-keys]
+    sign_tar.py IN.tar OUT.tar --apex-dir APEXDIR [--keys DIR] [--report-dir DIR]
+    sign_tar.py --verify OUT.tar [--keys DIR] [--report-dir DIR]
+    sign_tar.py --base-signed STAGE --base-dir BASE OUT.tar [--keys DIR]
 
-IN.tar is the composed system tar from the build laptop (tools/lumen_v1.sh): every member with its
+IN.tar is the composed system tar from the build computer (tools/lumen_v1.sh): every member with its
 mode, uid/gid, mtime and the security.selinux PAX xattr, APKs and APEXes signed with the PUBLIC AOSP
 test keys (build/make/target/product/security; copies in tools/sign/testcerts, digests in keymap.json).
 APEXDIR is the output of tools/sign/apex_sign.py run IN.tar APEXDIR: every APEX of IN.tar re-signed
 with the Lumen APEX keys (payload + container, and the APKs inside), apex_signed.json + final/<member>.
-Policy (since 2026-10-07): NO AOSP test certificate is left anywhere in the image (docs/keys.md#apex).
+Policy (since 2026-10-07): NO AOSP test certificate is left anywhere in the image (tools/sign/keymap.json "apex").
 
 1. APEXes. Every *.apex / *.capex member must be in APEXDIR/apex_signed.json with the sha256 of this
    very member (orig_sha256); the re-signed file (sha256 pinned) replaces it in the output.
 2. Inventory. Every *.apk member and every APK inside every (re-signed) APEX payload (debugfs /
    fsck.erofs, read only) -> apksigner verify -v --print-certs + aapt2 (package, sharedUserId). Classes:
-     resign:<key>  signed by a mapped AOSP test certificate -> re-signed with ~/.lumen-keys/<key>
+     resign:<key>  signed by a mapped AOSP test certificate -> re-signed with {keys}/<key>
      presigned     signed by someone else (Google apps, MindTheGapps): left byte-identical
      skip          left alone on purpose (fs-verity BuildManifest, SKIP below)
      UNCLASSIFIED  unmapped certificate with O=Android (an AOSP-looking test key we do not know),
@@ -28,7 +28,7 @@ Policy (since 2026-10-07): NO AOSP test certificate is left anywhere in the imag
    Lineage 21: NetworkStack.apk + CaptivePortalLogin.apk (system) and TetheringNext.apk (in
    com.android.tethering) all end on the Lumen networkstack key (android.uid.networkstack).
 3. Re-sign each resign:<key> APK: zipalign -P 16 -f 4 (16 KB page alignment of stored .so, as
-   build_apk.sh), apksigner sign --alignment-preserved with the v1/v2/v3 schemes the original had.
+   ./gradlew app), apksigner sign --alignment-preserved with the v1/v2/v3 schemes the original had.
    Every zip entry outside META-INF keeps its CRC-32 and size (dex unchanged, so oat/*.odex|vdex next
    to it and the boot image stay valid); checked per APK, plus apksigner verify with the new cert.
 4. SELinux seinfo (mac_permissions XMLs): every mapped test certificate T is replaced by its release
@@ -41,14 +41,14 @@ Policy (since 2026-10-07): NO AOSP test certificate is left anywhere in the imag
    resources.arsc for the test certificates (DER hex, SHA-256, SHA-1, PEM body). Any hit outside the
    handled files FAILS unless allow-listed in tools/sign/leftover_allow.txt.
 7. Pins: resigned.tsv = path, key, old sha256, new sha256 (APKs, APEXes, rewritten files).
---verify (also run by check_image.py, on the Mac and on the laptop with PUBLIC certificates only) checks
+--verify (also run by check_image.py, and where the image is built, with PUBLIC certificates only) checks
 all of it again on the output, plus every APEX with apexlib.verify_signed_apex (container cert = the
 module's Lumen APEX cert, apex_pubkey = its Lumen payload key, avbtool verify_image of the payload with
 that key, capex digest, payload manifest), and writes all_signers.tsv: the signer of every APK, every
 APEX container and every APK inside an APEX. Any AOSP test certificate, or any other certificate with
 O=Android that is not a known third-party key (keymap presigned_known), FAILS.
 
-Keys: read only by apksigner from KEYS_DIR (default ~/.lumen-keys, mode 700, never in the project
+Keys: read only by apksigner from KEYS_DIR (default {keys}, mode 700, never in the project
 tree). Nothing secret is written; the work dir holds only APKs / APEXes and is deleted at the end.
 Output members keep mode, uid/gid and every PAX header (the SELinux label). Every rewritten member
 (re-signed APK or APEX, mac_permissions, otacerts) and the directory holding a re-signed APK / APEX get
@@ -60,7 +60,7 @@ OUT.tar is written as OUT.tar.part and renamed only on success. Exit 0 = OK, 1 =
 --base-signed (a model on a base this tree builds, e.g. the Z9X on lineage/bases/arm64): BASE is the base export
 (BASE/system/..., the files of the pinned image) and OUT.tar the signed tar of its tar (this tool over apex_sign.py's
 APEXes). Every member whose bytes differ from the BASE file becomes a row of STAGE/base_signed/base_signed.tsv (apk /
-apex / mac_permissions, the file under STAGE/base_signed/<path>), the rows tools/build/tree.py base_signed reads;
+apex / mac_permissions, the file under STAGE/base_signed/<path>), one row for each file;
 otacerts.zip goes to STAGE/otacerts.zip; any other changed member stops. The APKs tools/base_patch fixes
 (patches.tsv) come from the BASE file with their fixes (base_patch.py apply), re-signed with the release platform key.
 """
@@ -89,7 +89,7 @@ import apexlib  # noqa: E402
 KEYMAP = os.path.join(HERE, "keymap.json")
 TESTCERTS = os.path.join(HERE, "testcerts")
 # LUMEN_RELEASE_CERTS: a self-build's own public certificates (docs/selfbuild, gen_keys.sh CERTS_OUT)
-RELEASE_CERTS = os.environ.get("LUMEN_RELEASE_CERTS") or os.path.join(HERE, "release_certs")
+RELEASE_CERTS = os.environ.get("LUMEN_RELEASE_CERTS") or os.path.normpath(os.path.join(HERE, "..", "..", "keys", "public"))
 LEFTOVER_ALLOW = os.path.join(HERE, "leftover_allow.txt")
 SKIP = [  # (regex on member path, reason)
     (r"^system/etc/security/fsverity/BuildManifest(Ext)?\.apk$",
@@ -166,8 +166,9 @@ def pem_to_der(path):
 
 def check_keys_dir(kd):
     real = os.path.realpath(kd)
-    if "XGIMI PLAY 6" in real or "/gsi/" in real + "/":
-        die(f"keys dir {real} is inside the project tree; keys live only in ~/.lumen-keys")
+    tree = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    if (real + os.sep).startswith(tree + os.sep):
+        die(f"keys dir {real} is inside the project tree; they live outside of it, in LUMEN_KEYS")
     if not os.path.isdir(real):
         die(f"no keys dir {real} (run tools/sign/gen_keys.sh once)")
     st = os.stat(real)
@@ -651,7 +652,7 @@ def main():
     ap.add_argument("--inventory", action="store_true", help="only classify the APKs of IN.tar")
     ap.add_argument("--verify", action="store_true", help="check a signed tar")
     ap.add_argument("--apex-dir", help="apex_sign.py output for IN.tar (required to sign)")
-    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     ap.add_argument("--report-dir")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 2))
     ap.add_argument("--work", help="keep the work dir here (default: a temp dir, deleted)")

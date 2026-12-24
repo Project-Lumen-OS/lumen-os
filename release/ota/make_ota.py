@@ -4,9 +4,9 @@
 go through update_engine. One program: one payload builder, one finisher, one STORED zip writer; the model is data.
 
     make_ota.py [--device CODENAME [--root DIR]] unsigned ...    the unsigned payload and its two hashes
-    make_ota.py [--device CODENAME [--root DIR]] finish ...      insert the Mac's signatures, write the package
+    make_ota.py [--device CODENAME [--root DIR]] finish ...      insert the signing computer's signatures, write the package
 
-Which model, which rules (docs/architecture/OTA_CLIENT.md):
+Which model, which rules (tools/release/README.md):
 - no --device: the Z9X (g0082, no ota.conf; tools/devices/ota.py calls it so). Props ro.lumen.*, --super-group and
   --timestamp on the command line, the certificate by --cert, the private / clean-delta variants and the editions
   (section Z9X);
@@ -15,7 +15,7 @@ Which model, which rules (docs/architecture/OTA_CLIENT.md):
   tags and channels come from the registry and ota.conf (section --device).
 Runs where the OTA host tools are: delta_generator from $DELTA_GENERATOR, PATH, ~/lumen-builder-backup/otatools/bin
 (LD_LIBRARY_PATH=<its folder>/../lib64 set here), ~/otatools/bin or ~/lineage/out/host/linux-x86/bin (build it once
-with build_otatools.sh). It never sees a private key: the Mac signs two 32-byte hashes (sign_payload.py) and 'finish'
+with build_otatools.sh). It never sees a private key: the signing computer signs two 32-byte hashes (sign_payload.py) and 'finish'
 inserts them.
 
 Payload (both): --partition_names=system --is_partial_update, major 2, minor 9 (this update_engine's
@@ -33,7 +33,7 @@ Z9X
   1) make_ota.py unsigned --new system.img [--old prev_system.img] --version 1.0.1 \\
          --timestamp <ro.build.date.utc of the new image> --super-group NAME=SIZE --out DIR
         -> DIR/payload.unsigned.bin, DIR/payload.hash, DIR/metadata.hash, DIR/ota.json
-  2) on the Mac: sign_payload.py DIR --image system.img [--old-image prev.img] -> DIR/payload.sig, DIR/metadata.sig
+  2): sign_payload.py DIR --image system.img [--old-image prev.img] -> DIR/payload.sig, DIR/metadata.sig
   3) make_ota.py finish --out DIR --cert ota.x509.pem [--name lumen-os-1.0.1-nogms-full-ota.zip]
         -> DIR/<name> + DIR/<name minus -ota.zip>-payload_metadata.bin, verified with the public certificate only
 Dynamic partition info: virtual_ab=true, virtual_ab_compression=true, method lz4 (kCowVersionManifest default = COW
@@ -44,8 +44,8 @@ Proprietary-blob gate (review 2026-10-07, fails closed): every --new / --old ima
 must be 0-byte placeholders, NEVER_PUBLIC paths absent). An image that carries a MediaTek / XGIMI file is the maintainer's
 PRIVATE image: refused unless --private is given; then every output is named lumen-os-<ver>-PRIVATE-... and ota.json
 carries "variant": "private", which make_manifest.py, verify_manifest.py, sign_payload.py (without --private) and
-check_release_assets.py refuse. Since 1.0.1 the release builds the clean image (today tools/build/build.py self g0082).
-Editions (docs/NOGMS_PLAN.md section 7): a delta between images that differ in ro.lumen.variant, ro.lumen.gms or the file
+check_release_assets.py refuse. Since 1.0.1 the release builds the clean image.
+Editions: a delta between images that differ in ro.lumen.variant, ro.lumen.gms or the file
 name of ro.lumen.ota.manifest_url is refused. ota.json records "edition" (gms | nogms: ro.lumen.gms=0) and
 "manifest_file"; 'finish' writes lumen-edition=gms|nogms into META-INF/com/android/metadata, and a package name
 contains -nogms- if and only if the edition is nogms (default name lumen-os-<ver>-nogms-<type>-ota.zip).
@@ -58,7 +58,7 @@ make_manifest.py --old-image, check_release_assets.py --clean-delta); it install
 --device
   1) make_ota.py --device CODENAME unsigned --new system.img [--old prev_system.img [--old-published SHA256SUMS]]
          --version 1.0.8-beta1 [--timestamp N] --out DIR
-  2) on the Mac: sign_payload.py --device CODENAME DIR --image system.img [--old-image prev.img]
+  2): sign_payload.py --device CODENAME DIR --image system.img [--old-image prev.img]
   3) make_ota.py --device CODENAME finish --out DIR [--name NAME]
         -> DIR/lumen-os-<wire id>-<version>-nogms-full-ota.zip (or ...-nogms-from-<old version>-ota.zip) and its
            -payload_metadata.bin side-car, the payload verified with devices/<codename>/certs/ota.x509.pem
@@ -143,7 +143,7 @@ def sha256(p):
 # ------------------------------------------------------------------ one payload builder and package writer
 def build_payload(out, new, old, dpi_text, ts, threads, sig_size, xor=False):
     """delta_generator: DIR/payload.unsigned.bin of the system image (a delta with old), then the two 32-byte hashes
-    the Mac signs. -> (payload hash hex, metadata hash hex)."""
+    the signing computer signs. -> (payload hash hex, metadata hash hex)."""
     dg = tool("delta_generator")
     os.makedirs(out, exist_ok=True)
     dpi = os.path.join(out, "dynamic_partitions_info.txt")
@@ -179,7 +179,7 @@ def check_sigs(d, sig_size):
 
 
 def signed_payload(d, sig_size, pub):
-    """Insert the Mac's signatures (DIR/payload.bin), verify with the public key pub only, write
+    """Insert the signing computer's signatures (DIR/payload.bin), verify with the public key pub only, write
     payload_properties.txt and payload_metadata.bin. -> (payload, properties, metadata file, metadata size)."""
     dg = tool("delta_generator")
     unsigned = os.path.join(d, "payload.unsigned.bin")
@@ -294,7 +294,7 @@ def cmd_unsigned(a):
             private = True
             if not a.private and not a.clean_delta:
                 die(f"{p} carries {len(found)} MediaTek / XGIMI file(s): the maintainer's PRIVATE image. A release "
-                    "payload needs a public image (tools/build/build.py self g0082); for review's own device "
+                    "payload needs a public image; for review's own device "
                     "only, pass --private (outputs are then named ...-PRIVATE-...)")
     if a.clean_delta and (a.private or not a.old):
         die("--clean-delta needs --old and excludes --private")
@@ -321,7 +321,7 @@ def cmd_unsigned(a):
     }
     json.dump(info, open(os.path.join(a.out, "ota.json"), "w"), indent=1)
     print(f"unsigned payload ready in {a.out} ({info['variant']}). Next: copy the WHOLE dir (payload.unsigned.bin "
-          f"included) to the Mac and run sign_payload.py <dir> --image <the verified system.img>"
+          f"included) to the signing computer and run sign_payload.py <dir> --image <the verified system.img>"
           + (" --private" if private else "") + (" --old-image <old> --clean-delta" if a.clean_delta else ""))
 
 
@@ -368,7 +368,7 @@ def cmd_finish(a):
             die("ota.json: clean-delta on a full payload")
         md += "lumen-variant=clean-delta\n"
     zpath = write_package(d, name, payload, props, meta_file, ms, md)
-    print(f"Next, on the Mac: make_manifest.py --zip {zpath} ...")
+    print(f"Next: make_manifest.py --zip {zpath} ...")
 
 
 def z9x_parser():
@@ -382,12 +382,12 @@ def z9x_parser():
     u.add_argument("--super-group", required=True, help="NAME=SIZE: system's super group (no slot suffix) and its "
                    "maximum size, from lpdump on the projector")
     u.add_argument("--out", required=True)
-    u.add_argument("--threads", type=int, default=2, help="delta_generator threads (keep the laptop cool)")
+    u.add_argument("--threads", type=int, default=2, help="delta_generator threads (keep the build computer cool)")
     u.add_argument("--xor", action="store_true", help="VABC XOR ops for a delta (device supports it)")
     u.add_argument("--private", action="store_true",
                    help="allow an image with MediaTek / XGIMI files (our own device only; outputs named PRIVATE)")
     u.add_argument("--clean-delta", action="store_true",
-                   help="delta between two private images, publishable after delta_proof.py on the Mac")
+                   help="delta between two private images, publishable after delta_proof.py")
     f = sp.add_parser("finish")
     f.add_argument("--out", required=True)
     f.add_argument("--cert", required=True, help="ota.x509.pem (public certificate)")
@@ -452,7 +452,7 @@ def device_unsigned(a):
     }
     json.dump(info, open(os.path.join(a.out, "ota.json"), "w"), indent=1)
     print(f"unsigned payload ready in {a.out} ({info['type']}, vabc={c['vabc']}). Next: copy the WHOLE dir "
-          f"(payload.unsigned.bin included) to the Mac and run sign_payload.py --device {a.device} "
+          f"(payload.unsigned.bin included) to the signing computer and run sign_payload.py --device {a.device} "
           f"<dir> --image <the checked system.img>" + (" --old-image <old>" if a.old else ""))
 
 
@@ -484,7 +484,7 @@ def device_finish(a):
     payload, props, meta_file, ms = signed_payload(d, c["sig_size"], pub)
     md = DEVICE_METADATA % (c["wire_id"], info["timestamp"], info["version"], c["wire_id"])
     zpath = write_package(d, device_package_name(info, a.name), payload, props, meta_file, ms, md)
-    print(f"Next, on the Mac: make_manifest.py --device {a.device} --image <system.img> --full|--delta {zpath} ...")
+    print(f"Next: make_manifest.py --device {a.device} --image <system.img> --full|--delta {zpath} ...")
 
 
 def device_parser():

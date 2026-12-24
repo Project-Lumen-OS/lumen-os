@@ -4,7 +4,7 @@
 test (release/ota/test/gapps.sh): every mutant below changes one rule of the update-slot exception, of the boot
 log, of the shared Google services signal or of the one repair of the add-on's superblock, and the cases named with it
 must turn red. A mutant that stays green means the test does not hold that
-rule. Each mutant runs in its own copy of the files gapps.sh reads, under sh only. On the Mac, no projector:
+rule. Each mutant runs in its own copy of the files gapps.sh reads, under sh only. No projector:
     python3 release/ota/test/gapps_mutate.py           all mutants
     python3 release/ota/test/gapps_mutate.py 3 7       only these (1-based)
 Exit status 0 only when every mutant was killed and the unchanged copy is green."""
@@ -53,7 +53,7 @@ MUTANTS = [
     ("log without the start number", "start ${rn:-?}", "start ?", ["log_ok"]),
     ("log overwritten every start", '2>/dev/null >> "$LOG"', '2>/dev/null > "$LOG"', ["log_two_boots"]),
     ("log open error printed", '2>/dev/null >> "$LOG"', '>> "$LOG"', ["log_unwritable"]),
-    # the shared signal sys.lumen.gapps (the Google sign-in helper of every model starts on it)
+    # the shared signal sys.lumen.gapps
     ("no shared signal", '  setprop sys.lumen.gapps "$sv"\n', '', ["ok", "none_no_partition", "skip_google_edition"]),
     ("shared signal after the old name", '  setprop sys.lumen.gapps "$sv"\n  setprop sys.lumen.gapps_addon "$1"\n',
      '  setprop sys.lumen.gapps_addon "$1"\n  setprop sys.lumen.gapps "$sv"\n', ["ok", "none_no_partition"]),

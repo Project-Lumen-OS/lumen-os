@@ -27,8 +27,7 @@ G = naming.G
 devices = naming.devices
 CATALOG = "https://github.com/Project-Lumen-OS/lumen-installer/releases/download/index/catalog-v2.json"
 DOCS = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/"
-FILES = ["docs/repo/ROOT_README.md", "docs/repo/README.ru.md", "docs/install/en.md", "docs/install/ru.md",
-         "apps/installer/public/README.md", "apps/installer/public/README.ru.md"]
+FILES = ["README.md", "README.ru.md", "docs/install/en.md", "docs/install/ru.md"]
 WORDS = {
     "en": {"install": "Lumen OS Live, Install Lumen OS permanently", "live": "Lumen OS Live only",
            "computer": "Install with a computer", "beta": "beta",

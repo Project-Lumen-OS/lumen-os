@@ -1,19 +1,19 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# gen_keys.sh: generate the Lumen OS release keys on the Mac (maintainer only, run once).
+# gen_keys.sh: generate the Lumen OS release keys (maintainer only, run once).
 #
-#   bash gen_keys.sh [KEYS_DIR]          default KEYS_DIR = ~/.lumen-keys
+#   bash gen_keys.sh [KEYS_DIR]          default KEYS_DIR = {keys}
 #
 # Self-builds (docs/selfbuild): run it on your own machine (macOS or Linux) with your own KEYS_DIR and
 # KEY_OU=<your name>; CERTS_OUT=<dir> then gets every public certificate (the layout of
-# tools/sign/release_certs: <name>.x509.pem, FINGERPRINTS.txt, apex/) for LUMEN_RELEASE_CERTS, and
-# tools/sign/release_certs (Lumen OS's own published certificates) is left alone.
+# keys/public: <name>.x509.pem, FINGERPRINTS.txt, apex/) for LUMEN_RELEASE_CERTS, and
+# keys/public (Lumen OS's own published certificates) is left alone.
 #
 # Writes, for every name below:  <name>.pk8 (unencrypted PKCS#8 DER private key, mode 600),
 # <name>.x509.pem (public certificate), and FINGERPRINTS.txt (SHA-256 of each certificate).
-# Protection is the directory itself: ~/.lumen-keys, mode 700, on the Mac only. Never copy this
-# directory into the project tree, the build laptop, a git repository or a cloud folder. Make two
-# offline backups (see docs/keys.md).
+# Protection is the directory itself: mode 700. Never copy this
+# directory into the project tree, a build computer, a git repository or a cloud folder. Make two
+# offline backups (see tools/sign/keymap.json).
 #
 # Refuses to overwrite an existing key: losing or replacing 'platform' means every install
 # must be reflashed with a data wipe; losing 'ota' means no more OTA updates.
@@ -25,18 +25,18 @@
 # is a spare certificate pre-installed in otacerts.zip for one future key rotation.
 # Subject: /O=Lumen OS/OU=kmuradoff/CN=Lumen OS <name>  (no e-mail, no country: certs are public)
 #
-# APEX keys (2026-10-07, docs/keys.md#apex), one pair per module listed in keymap.json "apex"."modules",
+# APEX keys (2026-10-07, tools/sign/keymap.json), one pair per module listed in keymap.json "apex"."modules",
 # in KEYS_DIR/apex/ (mode 700):
 #   <m>.pem         payload key, RSA-4096 PEM (signs the AVB hashtree footer of apex_payload.img)
 #   <m>.avbpubkey   its public key in AVB format (= the apex_pubkey entry of the APEX)   [public]
 #   <m>.pubkey.pem  its public key in PEM (avbtool verify_image --key)                    [public]
 #   <m>.pk8         container key, RSA-4096 PKCS#8 DER (APK-style signature of the .apex/.capex)
 #   <m>.x509.pem    container certificate, CN=Lumen OS APEX <m>                           [public]
-# The [public] files are copied to tools/sign/release_certs/apex/ (+ FINGERPRINTS.txt); nothing else.
+# The [public] files are copied to keys/public/apex/ (+ FINGERPRINTS.txt); nothing else.
 # Existing keys are kept; a module added to keymap.json later just gets its keys on the next run.
 set -euo pipefail
 
-KD=${1:-$HOME/.lumen-keys}
+KD=${1:-${LUMEN_KEYS:-$HOME/.lumen-keys}}
 DAYS=${DAYS:-10000}
 KEY_OU=${KEY_OU:-kmuradoff}
 case $KEY_OU in *[!A-Za-z0-9\ ._-]*|'') echo "gen_keys: KEY_OU may hold only letters, digits, space . _ -" >&2; exit 1 ;; esac
@@ -47,9 +47,8 @@ OPENSSL=${OPENSSL:-$(command -v openssl)}
 
 die() { echo "gen_keys: $*" >&2; exit 1; }
 
-case $KD in
-  *"XGIMI PLAY 6"*|*/gsi/*|*/gsi) die "refusing to create keys inside the project tree: $KD" ;;
-esac
+G=$(cd "$(dirname "$0")/../.." && pwd -P)
+case $KD in "$G"|"$G"/*) die "refusing to create keys inside the project tree: $KD" ;; esac
 [ -n "$OPENSSL" ] || die "no openssl"
 umask 077
 mkdir -p "$KD"
@@ -92,6 +91,7 @@ done
 chmod 644 "$KD/FINGERPRINTS.txt"
 # ---- APEX keys (payload + container per module)
 H=$(cd "$(dirname "$0")" && pwd)
+G=$(cd "$H/../.." && pwd)
 AVBTOOL=(python3 "$H/third_party/avbtool.py")
 [ "$(sha256in < "$H/third_party/avbtool.py")" = f8e82d9eb64093972cc2e04fbcec5c86a10cb2cac9f871c7a55490bb3b6f48eb ] \
   || die "third_party/avbtool.py is not the pinned AOSP avbtool"
@@ -131,14 +131,14 @@ for m in $APEX_MODULES; do gen_apex "$m"; done
 CERTS_OUT=${CERTS_OUT:-}
 if [ -n "$CERTS_OUT" ]; then
   case $(cd "$(dirname "$CERTS_OUT")" && pwd)/$(basename "$CERTS_OUT") in
-    "$H/release_certs"*) die "CERTS_OUT must not be tools/sign/release_certs (Lumen OS's own certificates)" ;;
+    "$G/keys/public"*) die "CERTS_OUT must not be keys/public (Lumen OS's own certificates)" ;;
   esac
   mkdir -p "$CERTS_OUT"
   for n in $RSA2048 $RSA4096; do cp "$KD/$n.x509.pem" "$CERTS_OUT/"; done
   cp "$KD/FINGERPRINTS.txt" "$CERTS_OUT/"
   PUB=$CERTS_OUT/apex
 else
-  PUB=$H/release_certs/apex
+  PUB=$G/keys/public/apex
 fi
 mkdir -p "$PUB"
 {

@@ -58,6 +58,9 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                "Copyright (c) Lucide Icons and Contributors; icons derived from Feather: Copyright (c) 2013-present "
                "Cole Bemis (MIT)", "https://github.com/lucide-icons/lucide", "LICENSES/ISC-Lucide.txt",
                "icon drawables drawn from Lucide paths (problem report screens, quick menu picture tiles)"),
+    "gradle": ("Gradle Wrapper", "Apache-2.0", "Copyright 2015 the original author or authors",
+               "https://github.com/gradle/gradle", "gradle/GRADLE-LICENSE.txt, gradle/GRADLE-NOTICE.txt",
+               "the scripts and the small program that fetch the pinned Gradle distribution"),
     "inter": ("Inter typeface", "OFL-1.1", "Copyright (c) 2016 The Inter Project Authors",
               "https://github.com/rsms/inter", "apps/core/lumen-menu/assets/fonts/OFL-Inter.txt",
               "the font of the shared menu"),
@@ -142,14 +145,13 @@ CREDITED = tuple(a.split()[0].encode() for _, a in SNIPPETS.values())
 AUTHORED = {"hdmi-tools": "Avalones"}
 # whole source files derived from another work: they start with derived_header() and name no other SPDX id (problems())
 DERIVED = ("truehd", "skrin", "skrin-truehd")
-# a licence an outside author has not confirmed in writing yet: docs/repo/licences/pending.tsv of the source tree
-# (KEY<TAB>what is pending; private, never exported). While a row names a component, every public export that carries
-# a file of it stops (pending_problems: export_repo.py for lumen-os, licences.py root for lumen-modules), so nothing
-# of his goes out under a licence he did not grant. The row goes once the author has confirmed it in writing.
+# a licence an outside author has not confirmed in writing yet: docs/repo/licences/pending.tsv (KEY<TAB>what is pending).
+# While a row names a component, licences.py root and pending refuse a tree with a file of it.
 PENDING = "docs/repo/licences/pending.tsv"
 
 # first match wins. Paths are repository paths; most are the same in the source tree.
 RULES = [(re.compile(rx), key) for rx, key in [
+    (r"^(?:gradlew(?:\.bat)?$|gradle/(?:wrapper/|GRADLE-))", "gradle"),
     (r"(^|/)res/drawable[^/]*/lumen_report_ic_[^/]+\.xml$", "lucide"),
     (r"(^|/)res/drawable[^/]*/lumen_qpd_ic_(?:memc|ai|black|dcontrast|ctemp|gamma|hdr|noise|sres|wb|cc|rbe|gamut)"
      r"\.xml$", "lucide"),
@@ -191,6 +193,8 @@ RULES = [(re.compile(rx), key) for rx, key in [
     (r"^support/apps/LumenInfo/test/data/[^/]+\.hex$", "xgimi-data"),
     (r"^apps/core/lumen-about/test/models/", "xgimi-data"),
     (r"^devices/[^/]+/research/(?!.*\.(?:py|sh)$)", "xgimi-data"),
+    (r"^vendors/[^/]+/lines/[^/]+/research/(?!.*\.(?:py|sh)$)", "xgimi-data"),
+    (r"^apps/core/lumen-menu/test/stock/", "xgimi-data"),
 ]]
 # own files that carry a few Lucide outlines as data (they stay ISC inside the own file)
 LUCIDE_INSIDE = ("apps/core/lumen-menu/tools/qpd_icons.py", "apps/core/lumen-report/tools/report_icons.py",
@@ -647,7 +651,7 @@ def main(argv):
     for rel in write_root(root, kind, gsi):
         print("wrote", rel)
     # the licence files are written (the tree can be audited), but a git checkout (a push goes from it) that carries a
-    # work whose licence is still pending is no public tree: the export stops here (as docs/repo/export_repo.py does)
+    # work whose licence is still pending may not be published: it stops here
     stops, notes = export_pending(root, gsi=gsi)
     for rel, why in stops + notes:
         print(f"LICENCE PENDING {rel}: {why}" + ("" if stops else " (not a git checkout: never pushed)"))

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# sign_proof.sh (Mac): tools/release/sign.sh reproduces the published signatures byte for byte. For each model the
+# sign_proof.sh (signing computer): tools/release/sign.sh reproduces the published signatures byte for byte. For each model the
 # small signed files of its live release are downloaded (SHA256SUMS and, for a model with updates, every channel file
 # of model.py CHANNEL_LIST; the version is the one those channel files name now), signed again with
 # tools/release/sign.sh and compared with the published .sig files (PKCS#1 v1.5 is deterministic). A model with

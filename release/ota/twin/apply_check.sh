@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # apply_check.sh: apply a signed Lumen OS OTA package of a device of release/ota to its storage twin on the
-# build host and check the result byte for byte (docs/architecture/OTA_CLIENT.md step S12). No projector, no root,
+# build host and check the result byte for byte (tools/release/README.md). No projector, no root,
 # no key.
 #   bash release/ota/twin/apply_check.sh --device CODENAME --twin DIR --package ZIP --new NEW.img
 #        [--old OLD.img] [--keep]

@@ -11,8 +11,8 @@
                                            an annotated tag's tagger) must be a users.noreply.github.com
                                            identity or one listed as '!commit-identity' in the local
                                            patterns file; its message gets the personal-data checks
-    check_publish.py --write-key-hashes [KEYS_DIR]   maintainer's Mac only: write the sha256 of every
-                                           release key file (default ~/.lumen-keys/*.pk8) and of its DER
+    check_publish.py --write-key-hashes [KEYS_DIR]   the signing computer only: write the sha256 of every
+                                           release key file (default {keys}/*.pk8) and of its DER
                                            public key to ~/.config/lumen/key_hashes (local, never published)
 
 Fails (exit 1) on any of:
@@ -83,19 +83,21 @@ PERSONAL = [
      "private IPv4 address"),
     (re.compile(rb"\bfd[0-9a-f]{2}:[0-9a-f:]+"), "private IPv6 address"),
     (re.compile(rb"(?<![\w.])/(Users|home)/[A-Za-z][A-Za-z0-9_.-]*/"), "absolute home path"),
-    (re.compile(rb"/private/tmp/" + rb"claude"), "scratch path"),
+    (re.compile(rb"/private/tmp/[A-Za-z0-9_-]+/"), "scratch path"),
 ]
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
-EMAIL_OK = re.compile(rb"^(android@android\.com|android-wifi-team@google\.com|"
-                      rb"[^@]+@users\.noreply\.github\.com|[^@]+@example\.(com|org))$")
-# The local, never published list of personal identifiers (mode 600), shared with
-# docs/repo/export_repo.py. One entry per line, UTF-8:
-#   <regex>                                  blocked here; export_repo.py writes <redacted> instead
-#   <regex><TAB><replacement>                blocked here; export_repo.py writes <replacement> instead
+# apex@com.android.art@javalib@service-art.jar@classes.dex is how Android calls a compiled file, not an address
+EMAIL_OK = re.compile(rb"^(apex@com\.android\.[a-z.]+$|javalib@[a-z0-9-]+\.jar$|libaudiohal@aidl\.so$|android@android\.com|android-wifi-team@google\.com|"
+                      rb"[^@]+@users\.noreply\.github\.com|[^@]+@example\.(com|org)|"
+                      rb"[^@]+@evil\.example|\w+@stats\.lumen-os\.net|d@e\.ttf|"   # made-up addresses and names of the tests
+                      rb"(?:this|super|return|break|continue)@[\w.]+)$")   # a label of Kotlin
+# The local, never published list of personal identifiers (mode 600). One entry per line, UTF-8:
+#   <regex>                                  blocked
+#   <regex><TAB><anything>                   blocked too
 #   !commit-identity<TAB><Name> <<e-mail>>   an author / committer identity a pushed commit may carry
 #   # comment (blank lines are ignored too)
 # The regex is matched on raw bytes here (no case folding outside ASCII: list both cases of a
-# non-Latin word) and on text in export_repo.py.
+# non-Latin word).
 LOCAL_PATTERNS_FILE = os.path.expanduser("~/.config/lumen/personal_patterns")
 
 
@@ -155,7 +157,12 @@ AOSP_TEST_PUBKEYS = {
     "d2e67bf7c0aaa67f3a4f7dc35dd2d45aa111a91e06a2cc517eaf9c249de31454": "sdk_sandbox",
     "9318ca97d2c148ca94639603b68d0928068158113d23a1cfca30acc4df2cac37": "nfc",
 }
-ALLOWED_BINARY = re.compile(r"(^|/)gradle-wrapper\.jar$")
+# the licence text of another project, which has to stay as it is: the addresses in it are those of its authors
+LICENCE_TEXT = re.compile(r"^lineage/licences/[a-z0-9-]+\.txt$")
+# the Gradle wrapper, the start animation (own work, tools/brand) and small made-up files that the tests read
+ALLOWED_BINARY = re.compile(r"(^|/)gradle-wrapper\.jar$|^platform/image/bootanimation\.zip$|"
+                            r"^apps/LumenProjector/core/test/render/ref-1\.0\.10\.tgz$|^tools/devices/test/privapp/\w+\.bin$|"
+                            r"^tools/devices/test/fixtures/ota_route/odd_size\.bin$|^tools/base_patch/test/axml/manifest\.bin$")
 DER_KEY_MAX = 16 << 10
 KEY_HASHES_FILE = os.path.expanduser("~/.config/lumen/key_hashes")
 # sha256 of the maintainer's release key files and of their DER public keys (local list, never published)
@@ -256,7 +263,7 @@ def check(root, rels, reader=None, lic=False):
         for rx, what in PERSONAL:
             if rx.search(pdata):
                 why.append("personal data: " + what)
-        for m in EMAIL.finditer(pdata):
+        for m in EMAIL.finditer(b"" if LICENCE_TEXT.match(name) else pdata):
             if not EMAIL_OK.match(m.group(0)):
                 why.append("e-mail address")
                 break
@@ -332,7 +339,7 @@ def check_commit(raw):
 
 
 def write_key_hashes(keys_dir):
-    """Maintainer's Mac: hashes of every release key file + its public key -> ~/.config/lumen/key_hashes."""
+    """the signing computer: hashes of every release key file + its public key -> ~/.config/lumen/key_hashes."""
     keys_dir = os.path.expanduser(keys_dir)
     lines = []
     for fn in sorted(os.listdir(keys_dir)):

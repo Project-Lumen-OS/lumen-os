@@ -25,7 +25,7 @@ names (fails closed, exit 1):
        anything else (MOVE, BSDIFF, unknown types)  refused;
   3. the data section is exactly the concatenation of the operations' data (no unreferenced bytes).
 
-A patch is not applied here (no bsdiff / puffin on the Mac): its bytes are a function of non-protected
+A patch is not applied here (no bsdiff / puffin): its bytes are a function of non-protected
 blocks only, as long as it was produced by delta_generator. update_engine verifies every written block
 against the image hash on the device.
 """

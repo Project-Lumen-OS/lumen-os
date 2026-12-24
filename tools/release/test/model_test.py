@@ -16,12 +16,7 @@ import delta  # noqa: E402
 
 G = model.G
 devices = model.devices
-# The export installs the public workflow instead of the private suite runner. Missing inputs
-# must never switch a source checkout to the export contract.
-PUBLIC = (os.path.isfile(os.path.join(G, ".github", "workflows", "host-tests.yml")) and
-          not os.path.isfile(os.path.join(G, "tools", "arch", "suites.sh")))
-SOURCE_CERT = os.path.join(G, "tools", "sign", "release_certs", "ota.x509.pem")
-RELEASE_CERT = os.path.join(G, "keys", "public", "ota.x509.pem") if PUBLIC else SOURCE_CERT
+RELEASE_CERT = os.path.join(G, "keys", "public", "ota.x509.pem")
 WIRE = model.facts("g0087", "1.0.10-beta16")["WIRE"]   # the published id of G0087, from its registry row
 
 
@@ -237,7 +232,7 @@ class Facts(unittest.TestCase):
             r = subprocess.run(["bash", ota, "installer", "g0058", "1.0.10-beta5", img, t + "/out", t + "/kit"],
                                capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0)
-            self.assertIn("kit first, then sign.sh on the Mac", r.stdout)
+            self.assertIn("kit first, then sign.sh", r.stdout)
             r = subprocess.run(["bash", ota, "kit", "g0111", "1.0.10-beta5", img, t + "/out", t + "/kit2", notes],
                                capture_output=True, text=True)
             self.assertNotIn("KIT_OK", r.stdout)
@@ -315,20 +310,19 @@ class Facts(unittest.TestCase):
         with open(seed, "w") as f:
             json.dump(LIVE, f)
         url = base + "/update-rs20-beta.json"
-        # Automatic bootstrap on a default 404 requires the Installer registry. In an export
-        # supply the previous channel explicitly and verify the same output, including eligibility.
+        # The first file of a channel needs the table of the separate Lumen Installer. Without it the kit says so, and
+        # the previous channel is given by hand, with the same result.
         r, out = run(url, "", "first.json")
-        if PUBLIC:
-            self.assertNotEqual(r.returncode, 0)
-            self.assertEqual(r.stdout, "")
-            self.assertFalse(os.path.lexists(out))
-            self.assertNotIn("Traceback", r.stderr)
-            self.assertIn("Installer", r.stderr)
-            self.assertIn("LIVE_BETA=<file or URL", r.stderr)
-            opened = os.path.join(t, "open.json")
-            with open(opened, "w") as f:
-                json.dump(dict(LIVE, trial_only=False), f)
-            r, out = run(opened, "explicit", "from-seed.json")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertFalse(os.path.lexists(out))
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertIn("Installer", r.stderr)
+        self.assertIn("LIVE_BETA=<file or URL", r.stderr)
+        opened = os.path.join(t, "open.json")
+        with open(opened, "w") as f:
+            json.dump(dict(LIVE, trial_only=False), f)
+        r, out = run(opened, "explicit", "from-seed.json")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         m = json.load(open(out))
         self.assertEqual((m["device"], m["channel"], m["model"], m["version"], m["version_code"], m["packages"]),
@@ -705,32 +699,20 @@ class Facts(unittest.TestCase):
         an image with a set of its own builds as before and never reads the named list."""
         import json
         dev = named_device()
-        want = [x.split("=", 1)[1].strip() for x in open(os.path.join(G, dev[3]), encoding="utf-8").read().splitlines()
-                if x.startswith("set=")]
         base, t, run = beta_json_rig(self, {"/live.json": (200, {}, json.dumps(LIVE).encode())})
         url = base + "/update-rs20-beta.json"
         hows = ("file", "conf1", "allow1", "script1", "link", "dir", "noallow", "noscript", "noconf")
-        # A missing explicit LIVE_BETA must fail before reading even a valid image. Only the
-        # source kit may bootstrap from the registry; the export tests the explicit URL path.
-        given = "explicit" if PUBLIC else ""
+        # A missing explicit LIVE_BETA must fail before reading even a valid image.
+        given = "explicit"
         for how in hows:
             img, env = fake_image(self, t, how)
             r, out = run(url, given, how + ".json", bs="", img=img, env=env, cn=dev[0])
-            if PUBLIC:
-                self.assertNotEqual(r.returncode, 0, how)
-                self.assertIn("no live", r.stderr)
-                self.assertIn("LIVE_BETA", r.stderr)
-                self.assertFalse(os.path.exists(out), how)
-                with open(env["FAKE_ERO_LOG"]) as f:
-                    self.assertEqual(f.read(), "", how)
-            elif how == "file":
-                self.assertEqual(r.returncode, 0, how + r.stdout + r.stderr)
-                self.assertEqual(json.load(open(out))["requires"]["blobs_set"], want)
-            else:
-                self.assertNotEqual(r.returncode, 0, how)
-                self.assertIn("lists no blobs set", r.stderr + r.stdout)
-                self.assertIn("LIVE_BETA", r.stderr + r.stdout)
-                self.assertFalse(os.path.exists(out), how)
+            self.assertNotEqual(r.returncode, 0, how)
+            self.assertIn("no live", r.stderr)
+            self.assertIn("LIVE_BETA", r.stderr)
+            self.assertFalse(os.path.exists(out), how)
+            with open(env["FAKE_ERO_LOG"]) as f:
+                self.assertEqual(f.read(), "", how)
         # a device the recipe knows nothing of
         img, env = fake_image(self, t, "file")
         r, out = run(url, given, "nodev.json", bs="", img=img, env=env, cn="nosuchdevice")
@@ -748,7 +730,7 @@ class Facts(unittest.TestCase):
                 with open(env["FAKE_ERO_LOG"]) as f:
                     self.assertEqual(f.read(), "", how)
         img, env = fake_image(self, t, "file")
-        live, given = (seed, "explicit") if PUBLIC else (url, "")
+        live, given = seed, "explicit"
         own = "z9x-v61558-b"
         r, out = run(live, given, "own.json", bs=own, img=img, env=env, cn=dev[0])
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -828,7 +810,7 @@ class Facts(unittest.TestCase):
         seed = os.path.join(t, "seed.json")
         json.dump(LIVE, open(seed, "w"))
         missing = base + "/update-rs20-beta.json"
-        for live, given, n in ((missing, "explicit" if PUBLIC else "", "kitfirst"),
+        for live, given, n in ((missing, "explicit", "kitfirst"),
                                (base + "/live.json", "", "kitlive"), (seed, "explicit", "kitseed")):
             r, out = run(live, given, n + "/channel/update-rs20-beta.json")
             if live == missing and given:

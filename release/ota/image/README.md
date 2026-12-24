@@ -6,7 +6,7 @@ vendor or any XGIMI partition.
 
 ## 1. Files for EVERY Lumen image (v1 included)
 
-| Source (`tools/ota/image/`) | Image path | Mode | Label | Why |
+| Source (`release/ota/image/`) | Image path | Mode | Label | Why |
 |---|---|---|---|---|
 | `lumen_ota_v1.sh` | `system/etc/lumen/lumen_ota_v1.sh` | 0755 | system_file | OTA boot gate, slot facts |
 | `lumen_ota_v1.rc` | `system/etc/init/lumen_ota_v1.rc` | 0644 | system_file | runs the gate |
@@ -14,7 +14,7 @@ vendor or any XGIMI partition.
 | `lumen_rescue.sh` | `system/etc/lumen/lumen_rescue.sh` | 0755 | system_file | boot rescue (1.0.1): 3 failed starts in a row -> fastbootd |
 | `lumen_rescue.rc` | `system/etc/init/lumen_rescue.rc` | 0644 | system_file | runs it (`exec` at `on init`, oneshot at boot_completed) |
 | `lumen-updater-default-permissions.xml` | `system/product/etc/default-permissions/lumen-updater.xml` | 0644 | system_file | POST_NOTIFICATIONS pre-grant |
-| `apps/LumenUpdater` APK (`build_apk.sh`, VERSION_CODE=100 VERSION_NAME=1.0) | `system/app/LumenUpdater/LumenUpdater.apk` (dir 0755) | 0644 | system_file | updater; `/system/app`, NOT priv-app, platform-signed, not persistent |
+| `apps/LumenUpdater` APK (./gradlew app, VERSION_CODE=100 VERSION_NAME=1.0) | `system/app/LumenUpdater/LumenUpdater.apk` (dir 0755) | 0644 | system_file | updater; `/system/app`, NOT priv-app, platform-signed, not persistent |
 
 `system/etc/lumen/` is a new directory (0755, system_file).
 
@@ -52,10 +52,10 @@ files exactly like `lumen_ota_v1.{sh,rc}` (`add system/etc/lumen/lumen_rescue.sh
 `lumen_ota_v1.sh` matches the bare word `fastboot`, and `lumen_rescue.sh` necessarily runs
 `setprop sys.powerctl reboot,fastboot` (init's reboot into fastbootd, no block device), so use that
 grep without the `fastboot` alternative for it. `shlint` should also run `ksh -n` where ksh exists
-(the device shell, mksh, is a ksh; 1.0.1 review found a pattern only ksh rejects). Host test: `sh tools/ota/test/run.sh` (gate + rescue, stubbed). The installer's `rescue` command and its test
+(the device shell, mksh, is a ksh; 1.0.1 review found a pattern only ksh rejects). Host test: `sh release/ota/test/run.sh` (gate + rescue, stubbed). The installer's `rescue` command and its test
 `installer_rescue.sh` were removed (2026-11-07).
 
-`ro.lumen.keys=release` is true only after `tools/sign/sign_tar.py` ran on the Mac; the laptop tar
+`ro.lumen.keys=release` is true only after `tools/sign/sign_tar.py` ran; the tar with the test keys
 is the *input* of signing, the flashed image is always the signed one (`tools/sign/sign_release.sh`).
 
 ## 2. Files for PUBLIC images only (not the private v1)
@@ -92,14 +92,14 @@ a link / device / fifo member or any entry that is not a directory or a regular 
 remounts the tmpfs read-only after the binds. Result `sys.lumen.blobs` = `ok` | `missing` | `partial` |
 `bad:<why>` (`tmpfs`, `read`, `path`, `tar`, `entry`, `manifest`, or the first problem file).
 `lumen_blobs_<slot>` survives Lumen updates only because they are PARTIAL payloads (`make_ota.py`,
-enforced by `sign_payload.py`); a non-partial payload would delete it (docs/ota.md "Variants").
+enforced by `sign_payload.py`); a non-partial payload would delete it (release/ota/image/README.md).
 
 and **no** `libcodec2store.so`. Props: `ro.lumen.variant=public`, `ro.lumen.ota.manifest_url=.../update-public.json`
-(docs/ota.md "Variants"), build id suffix ending in `p`. Gates: `lumen_v1.sh` preflight / prep
+(release/ota/image/README.md), build id suffix ending in `p`. Gates: `lumen_v1.sh` preflight / prep
 (`public_preflight`, `public_base_check`: the allow-list's bind= hashes are the base's own files, the
-public rc is the base rc minus those binds), `check_image.py --variant public`, and on the Mac
-`tools/ota/check_release_assets.py` on the release files. Host tests: `sh tools/ota/test/blobs.sh`,
-`bash tools/ota/test/installer_blobs.sh`, `bash tools/ota/test/public_members.sh`.
+public rc is the base rc minus those binds), `check_image.py --variant public`, and on the signing computer
+`release/ota/check_release_assets.py` on the release files. Host tests: `sh release/ota/test/blobs.sh`,
+`bash release/ota/test/installer_blobs.sh`, `bash release/ota/test/public_members.sh`.
 
 ## 2b. The Google services add-on (PUBLIC images, both editions; used by Lumen OS without Google)
 
@@ -159,12 +159,12 @@ feature, the old name and 0x6e, the rest zero, its block count within the partit
 write (`conv=fsync`), read-only again, buffers flushed, read back, then the mount again. Once per unit: the marker
 `/metadata/lumen_gapps_addon/repair` = `try|done|fail <slot> <build> [why]` before the write and after the read-back;
 with it, never again. Anything else is refused without a write; the log line says `repair:refused <why>`,
-`repair:failed <why>` or `repair:done`. The heads it goes by: `tools/ota/test/gapps_heads` (`gapps.sh` repairs
+`repair:failed <why>` or `repair:done`. The heads it goes by: `release/ota/test/gapps_heads` (`gapps.sh` repairs
 broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both to the writer and to the stock kernels).
 Bounded: one 2 s budget for the whole run (`bad:slow` when used up), the ext4 mount 2 s, each tree listing
 1 s: at most about 3 s while init waits (the PWM watchdog margin is ~7 s).
 Any failure: the system starts without Google services. The partition is not in /data (kept by factory
-resets) and is kept by Lumen OS updates because every payload is PARTIAL (docs/ota.md). The add-on's files are
+resets) and is kept by Lumen OS updates because every payload is PARTIAL (release/ota/image/README.md). The add-on's files are
 byte for byte the Google edition's MindTheGapps members minus the five it already dropped (Katniss,
 DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback) and minus the two LineageOS
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
@@ -172,11 +172,11 @@ helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOver
 Gates: `lumen_v1.sh` preflight (`gapps_preflight`: the rc is the one exec, the script's only mounts, setprops
 and writes, its one repair write bounded to those 20 bytes, no unpacking, no read-write mount; the allow-list = the
 installer's copy and passes
-`tools/ota/gapps_allow.py check`; the sysconfig layer = z9x-sysconfig.xml minus z9x-sysconfig-nogms.xml),
+`release/ota/gapps_allow.py check`; the sysconfig layer = z9x-sysconfig.xml minus z9x-sysconfig-nogms.xml),
 `check_image.py --variant public` (`check_gapps_addon`: byte-identical, modes, labels, allow-list rules).
-Host tests: `sh tools/ota/test/gapps.sh` (suite gapps_addon, mutants `gapps_mutate.py`),
-`bash tools/ota/test/gapps_preflight.sh` (suite gapps_preflight), `bash tools/ota/test/installer_gapps.sh`,
-`bash tools/ota/test/public_members.sh`.
+Host tests: `sh release/ota/test/gapps.sh` (suite gapps_addon, mutants `gapps_mutate.py`),
+`bash release/ota/test/gapps_preflight.sh` (suite gapps_preflight), `bash release/ota/test/installer_gapps.sh`,
+`bash release/ota/test/public_members.sh`.
 
 ## 3. Properties and broadcasts the projector app may use
 

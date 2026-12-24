@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""apex_laptop.py: the KEY-FREE half of the Lumen OS APEX re-signing (build laptop only).
+"""apex_laptop.py: the KEY-FREE half of the Lumen OS APEX re-signing (build computer only).
 
     apex_laptop.py repack   --tar T --plan PLAN --apks DIR --out DIR
     apex_laptop.py compress --plan PLAN --in DIR --out DIR
     apex_laptop.py verify   --tar T --plan PLAN --final DIR --out DIR
 
-Driven over ssh by tools/sign/apex_sign.py (Mac). This script never sees a private key: it only
+Driven over ssh by tools/sign/apex_sign.py (signing computer). This script never sees a private key: it only
 unpacks APEXes, rebuilds payload filesystems with the AOSP host tools of the Lineage 21 tree and
 compares contents. Tools: $ANDROID_HOST_BIN or $LINEAGE/out/host/linux-x86/bin (default ~/lineage):
 deapexer, apexer, apex_compression_tool (+ the mke2fs, e2fsdroid, resize2fs, sefcontext_compile,
@@ -22,11 +22,11 @@ repack    For every APEX of PLAN with re-signed APKs inside: take the member fro
           with). The new filesystem is compared with the original one, entry by entry: same paths, same
           type / mode / uid / gid / every xattr (SELinux label, capabilities), same bytes, except the
           swapped APKs (which must have the re-signed sha256) and the plan's "files" (other payload files
-          the Mac replaces, e.g. a rebuilt javalib jar, old and new sha256 checked the same way). Output: <out>/<member>.payload.img
-          (no AVB footer; the Mac adds it with the payload key) + repack.json.
+          the signing computer replaces, e.g. a rebuilt javalib jar, old and new sha256 checked the same way). Output: <out>/<member>.payload.img
+          (no AVB footer; the signing computer adds it with the payload key) + repack.json.
 compress  `apex_compression_tool compress` of every signed uncompressed APEX whose member is a .capex
           (the tool records the payload root digest in capexMetadata). Output: <out>/<member> (unsigned
-          container; the Mac signs it) + compress.json.
+          container; the signing computer signs it) + compress.json.
 verify    Original (tar) against final (re-signed) APEX, for every member of PLAN:
           `deapexer info` (manifest name / version / every field except capexMetadata identical),
           `deapexer info --print-type`, `deapexer list --size -Z` and `deapexer extract` of both
@@ -113,7 +113,7 @@ def extract_members(tar, plan, dest):
         die(f"not in {tar}: {sorted(missing)}")
     for n, p in got.items():
         if apexlib.sha256_file(p) != plan["apex"][n]["sha256"]:
-            die(f"{n} in {tar} differs from the Mac's tar (plan sha256): wrong tar?")
+            die(f"{n} in {tar} differs from the signing computer's tar (plan sha256): wrong tar?")
     return got
 
 
@@ -280,7 +280,7 @@ def cmd_repack(a):
             dst = os.path.join(tree, k["inner"])
             src = os.path.join(a.apks, k["file"])
             if not os.path.isfile(dst) or apexlib.sha256_file(dst) != k["old_sha256"]:
-                errs.append(f"{n}: {k['inner']}: not the file the Mac planned to replace (old sha256)")
+                errs.append(f"{n}: {k['inner']}: not the file the signing computer planned to replace (old sha256)")
                 continue
             if apexlib.sha256_file(src) != k["new_sha256"]:
                 errs.append(f"{n}: {src}: replacement damaged in transit")
@@ -434,7 +434,7 @@ def cmd_verify(a):
             if pk != v["payload_key_sha256"]:
                 e.append(f"{n}: apex_pubkey sha256 {pk} is not the planned Lumen payload key")
             if hashlib.sha256(open(fin, "rb").read()).hexdigest() != v.get("final_sha256", ""):
-                e.append(f"{n}: final file sha256 differs from the Mac's")
+                e.append(f"{n}: final file sha256 differs from the signing computer's")
             report[n] = {"type": t_f, "manifest": {k: j_f.get(k) for k in ("name", "version")},
                          "entries": len(n_f), "files": len(tree_f), "replaced": sorted(replaced), "root_digest": root,
                          "errors": e}
@@ -472,11 +472,11 @@ def main():
     p.add_argument("--out", required=True)
     a = ap.parse_args()
     # (apex_sign.py --local, a self-build on one machine, sets LUMEN_APEX_LOCAL=1: the keys live there anyway)
-    if os.environ.get("LUMEN_APEX_LOCAL") != "1" and (os.path.isdir(os.path.expanduser("~/.lumen-keys")) or any(
+    if os.environ.get("LUMEN_APEX_LOCAL") != "1" and (os.path.isdir(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys")) or any(
             f.endswith(".pk8") for f in os.listdir(HERE))):
-        die("a Lumen key directory / *.pk8 on this machine: the laptop must never hold keys")
+        die("a Lumen key directory / *.pk8 on this machine: the build computer must never hold keys")
     # apexer / mke2fs / e2fsdroid write their temporary fs_config, file_contexts and manifests to
-    # $TMPDIR: keep them inside our own work folder (deleted below) instead of the laptop's /tmp.
+    # $TMPDIR: keep them inside our own work folder (deleted below) instead of the build computer's /tmp.
     tmp = os.path.join(os.path.abspath(a.out), "_tmp")
     os.makedirs(tmp, exist_ok=True)
     os.environ["TMPDIR"] = tmp

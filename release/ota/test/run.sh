@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test harness for the Lumen OS boot gate (release/ota/image/lumen_ota_v1.sh) and boot rescue
-# (release/ota/image/lumen_rescue.sh). POSIX sh, runs on the Mac:
+# (release/ota/image/lumen_rescue.sh). POSIX sh:
 #   sh release/ota/test/run.sh              every case, the scripts under 'sh'
 #   SH=dash sh release/ota/test/run.sh      the scripts under another shell (dash: strict POSIX; SH=ksh:
 #                                          ksh93, a relative of the device's mksh, builtin sleep dropped)

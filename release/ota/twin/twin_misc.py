@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """twin_misc.py: the slot state in a copy of a projector's misc partition (the HB first), and the OTA boot gate run
-on it (docs/architecture/OTA_CLIENT.md step S12, "twin_misc.py with bootctl_twin: the gate runs on the real misc
+on it (tools/release/README.md, "twin_misc.py with bootctl_twin: the gate runs on the real misc
 layout").
-Build host or Mac, no projector, no root.
+any computer, no projector, no root.
 
   twin_misc.py show MISC              the AOSP bootloader_control struct at 0x800 (libboot_control: magic "BCAB",
                                       version 1, CRC32 of the first 28 bytes) and the boot command at 0

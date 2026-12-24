@@ -3,7 +3,7 @@
 # Host test of the erofs Google services add-on of the one-pass install (lumen-install.sh --gapps-zip, XGIMI Z9X):
 # the installer's OWN code (the section "XGIMI Z9X: Lumen OS and Google services in one pass" of
 # installer/lumen-install.sh, sourced: eu_setup, gi_tar, gi_build) builds the image from a zip with the shipped
-# erofs-utils of installer/tools/erofs-utils, and the image's own lumen_gapps_addon.sh checks the result. On the Mac or
+# erofs-utils of installer/tools/erofs-utils, and the image's own lumen_gapps_addon.sh checks the result. On the signing computer or
 # Linux, no projector:
 #   bash release/ota/test/gapps_erofs.sh
 # For the fake zip of gapps_fixture.py (always) and the real MindTheGapps arm64 zip at lineage/gapps/ (a local

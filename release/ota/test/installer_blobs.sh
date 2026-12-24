@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's 'blobs' and 'check' steps for a PUBLIC image (installer/lumen-install.sh),
-# on the Mac, no projector, no network:
+# no projector, no network:
 #   bash release/ota/test/installer_blobs.sh
 # A copy of the installer goes into a temp dir with a TEST allow-list (lib/blobs_allow.txt: the real one's
 # structure, made-up files from blobs_fixture.py; no proprietary file is ever used), a throwaway test

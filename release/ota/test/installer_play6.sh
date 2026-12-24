@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of the installer's XGIMI Play 6 profile (installer/lumen-install.sh, profile play6 of
-# installer/lib/devices.conf). On the Mac or Linux, no projector, no network:
+# installer/lib/devices.conf). On macOS or Linux, no projector, no network:
 #   bash release/ota/test/installer_play6.sh
 # A copy of the installer goes into a temp dir with a throwaway test certificate as certs/play6/ota.x509.pem,
 # release.conf DEVICE=play6, and a fake 1 MiB ext4 image (the ext4 magic at byte 1080) listed in a SHA256SUMS
@@ -872,7 +872,7 @@ expect_rc 0; BROADCAST=1; expect_cmds "$WRITE_CMDS"; expect_out "Lumen OS 1.1.0 
 end
 
 begin boot1_image_names_its_version_differently
-# the release image calls itself play6-1.1.0 (compose.sh's test format): checked before the write, so the install
+# the release image calls itself play6-1.1.0 (the format of a test image): checked before the write, so the install
 # goes on with a warning instead of a STOP that every run would repeat
 setp lumen ro.lumen.version play6-1.1.0; touch "$FB/misc_fail"
 TPATH="$W/nodbg:/usr/bin:/bin" inst 'no\nERASE\n\n\nyes\n' --ip 192.0.2.50

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""apexlib.py: shared, key-free helpers for the Lumen OS APEX re-signing (Mac and laptop).
+"""apexlib.py: shared, key-free helpers for the Lumen OS APEX re-signing (both computers).
 
-Used by apex_sign.py (Mac, holds the keys), apex_laptop.py (build laptop, never sees a key) and
+Used by apex_sign.py (signing computer, holds the keys), apex_laptop.py (build computer, never sees a key) and
 sign_tar.py --verify / check_image.py (both machines). Nothing here reads a private key.
 
   avbtool          tools/sign/third_party/avbtool.py (sha256-pinned copy of AOSP avbtool 1.3.0)

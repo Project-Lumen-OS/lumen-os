@@ -3,7 +3,7 @@
 """check_image.py: release gate for a signed Lumen OS system tar and the erofs image built from it.
 
     check_image.py --tar SIGNED.tar [--img system.img] [--variant private|public] [--gms 1|0]
-                   [--base BASE.tar] [--keys ~/.lumen-keys] [--no-ota-plumbing] [--report-dir DIR]
+                   [--base BASE.tar] [--keys DIR] [--no-ota-plumbing] [--report-dir DIR]
 
 Checks (every failure is listed, exit 1 if any):
   keys      sign_tar.py --verify: every APK release-signed or presigned (no unclassified APK, one
@@ -50,7 +50,7 @@ Checks (every failure is listed, exit 1 if any):
   variant   public: ro.lumen.variant=public, build id suffix ending in 'p'; private: no ro.lumen.variant=public,
             build id suffix not ending in 'p'; the exact ro.lumen.ota.manifest_url of the edition
             (update-stable.json, update-public.json, update-public-nogms.json); --gms 0: ro.lumen.gms=0, public
-            only, suffix 'np'; --gms 1: no ro.lumen.gms line, no 'n' before the variant letter (docs/ota.md
+            only, suffix 'np'; --gms 1: no ro.lumen.gms line, no 'n' before the variant letter (release/ota/image/README.md
             "Variants": a delta never crosses variants or editions, each reads its own manifest)
   edition   --gms 0 (Lumen OS without Google): every APK and APK inside an
             APEX signed by a Lumen release key (all_signers.tsv of the keys step: no Google, presigned or
@@ -130,14 +130,14 @@ GAPPS_MODES = {"system/etc/lumen/lumen_gapps_addon.sh": 0o755}
 # the update channel: the fixed pre-release tag z9x (since 1.0.8; images up to 1.0.7 read releases/latest/download)
 MANIFEST_BASE = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x"
 # Lumen OS without Google (GMS=0): the Google members a no-Google image must not carry (one list for
-# the self-build (tools/lumen/inputs.py suffix), this gate and release/ota/check_release_assets.py)
+# this gate and release/ota/check_release_assets.py)
 NOGMS_LIST = os.path.join(GSI, "tools", "lumen", "nogms_remove.txt")
 GOOGLE_PKG = re.compile(r"^(com\.google\.|com\.mtg\.|com\.android\.vending$)")
 GOOGLE_XML_PKG = ('package="com.google.android.gms"', 'package="com.google.android.gsf"', 'package="com.android.vending"')
 # the config XMLs whose bytes are kept (edition check (e))
 CONFIG_XML = re.compile(r"^system/(etc|product/etc|system_ext/etc)/(sysconfig|permissions|default-permissions)/[^/]+\.xml$")
 # LUMEN_RELEASE_CERTS: a self-build's own public certificates (docs/selfbuild, gen_keys.sh CERTS_OUT)
-RELEASE_CERTS = os.environ.get("LUMEN_RELEASE_CERTS") or os.path.join(HERE, "release_certs")
+RELEASE_CERTS = os.environ.get("LUMEN_RELEASE_CERTS") or os.path.normpath(os.path.join(HERE, "..", "..", "keys", "public"))
 SYSTEM_LIB = "u:object_r:system_lib_file:s0"
 SYSTEM_FILE = "u:object_r:system_file:s0"
 # the files a public image does not carry may not be used by any init file / script of ours either
@@ -207,22 +207,13 @@ def under_any(n, paths):
     return None
 
 
-def prebuilt_pins(root=None):
-    """{image path of the APK: signer sha256} of the apps that enter the images as their published APK
-    (devices/_image/prebuilt.tsv, tools/build/prebuilt.py): their own release key, never a Lumen one."""
-    root = root or os.path.dirname(os.path.dirname(HERE))
-    sys.path.insert(0, os.path.join(root, "tools", "build"))
-    import prebuilt
-    return {"system/app/%s/%s.apk" % (r["name"], r["name"]): r["signer"] for r in prebuilt.load(prebuilt.table_path(root))}
-
-
 def lumen_signers(certdir=RELEASE_CERTS):
-    """The signer names sign_tar.py --verify writes for the Lumen release keys (release_certs/<name>.x509.pem)."""
+    """The signer names sign_tar.py --verify writes for the Lumen release keys (keys/public/<name>.x509.pem)."""
     return {f[:-len(".x509.pem")] for f in os.listdir(certdir) if f.endswith(".x509.pem")}
 
 
 def suffix_errors(bid, variant, gms):
-    """The build id suffix formula (the self-build: tools/lumen/inputs.py suffix)."""
+    """The build id suffix formula ."""
     errs = []
     core = re.sub(r"^lumen-[0-9.]+-\d{8}", "", bid)
     if variant == "public":
@@ -316,7 +307,6 @@ def check_nogms(rd, sha, data, p, signers_tsv=None, nogms=None):
     # (a) signers: the keys step's all_signers.tsv; every APK and APK inside an APEX on a Lumen release key
     tsv = signers_tsv or os.path.join(rd, "all_signers.tsv")
     ours = lumen_signers()
-    pinned = prebuilt_pins()
     rows = 0
     if not os.path.isfile(tsv):
         errs.append(f"edition: no {tsv} (the keys step writes it)")
@@ -326,8 +316,6 @@ def check_nogms(rd, sha, data, p, signers_tsv=None, nogms=None):
             if len(w) < 4 or w[0] not in ("apk", "apex-apk"):
                 continue
             rows += 1
-            if w[0] == "apk" and pinned.get(w[1]) == w[2]:
-                continue   # a prebuilt app on its own pinned key (Lumen Play)
             if w[3] not in ours:
                 errs.append(f"edition: {w[1]} is signed by {w[3]!r} ({w[4] if len(w) > 4 else '?'}), not a Lumen release key")
     # (b) paths
@@ -394,7 +382,7 @@ def check_public_blobs(sha, size, data, meta):
     for src, dst in PUBLIC_FILES.items():
         s = os.path.join(OTA_IMAGE, src)
         if dst not in sha:
-            errs.append(f"blobs: {dst} missing (release/ota/image/HANDOFF.md section 2)")
+            errs.append(f"blobs: {dst} missing (release/ota/image/README.md section 2)")
             continue
         if not os.path.exists(s) or hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
             errs.append(f"blobs: {dst} differs from release/ota/image/{src}")
@@ -431,7 +419,7 @@ def check_gapps_addon(sha, data, meta, ota_image=None):
     for src, dst in GAPPS_FILES.items():
         s = os.path.join(ota_image, src)
         if dst not in sha:
-            errs.append(f"gapps: {dst} missing (release/ota/image/HANDOFF.md section 2b)")
+            errs.append(f"gapps: {dst} missing (release/ota/image/README.md section 2b)")
             continue
         if not os.path.exists(s) or hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
             errs.append(f"gapps: {dst} differs from release/ota/image/{src}")
@@ -456,7 +444,7 @@ def main():
     ap.add_argument("--variant", choices=("private", "public"), default="private")
     ap.add_argument("--gms", choices=("0", "1"), default="1", help="0 = Lumen OS without Google (GMS=0)")
     ap.add_argument("--base")
-    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR", os.path.expanduser("~/.lumen-keys")))
+    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     ap.add_argument("--no-ota-plumbing", action="store_true")
     ap.add_argument("--report-dir")
     a = ap.parse_args()
@@ -570,7 +558,7 @@ def main():
         for src, dst in OTA_FILES.items():
             s = os.path.join(OTA_IMAGE, src)
             if dst not in sha:
-                errs.append(f"ota: {dst} missing (release/ota/image/HANDOFF.md)")
+                errs.append(f"ota: {dst} missing (release/ota/image/README.md)")
             elif os.path.exists(s) and hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
                 errs.append(f"ota: {dst} differs from release/ota/image/{src}")
 
@@ -633,7 +621,7 @@ def main():
         if low.endswith(".ini") or "tvconfig" in low or low.startswith(("vendor/", "system/vendor/")):
             errs.append(f"uires: {n}: no XGIMI config or vendor file in the image (the panel ini copy is made in RAM)")
 
-    # ---- variant marks (docs/ota.md "Variants")
+    # ---- variant marks (release/ota/image/README.md)
     print(f"== variant ({a.variant}, gms={a.gms})")
     errs += check_variant(a.variant, a.gms, p)
 

@@ -12,7 +12,7 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (512):
+- Files (515):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (263)
@@ -21,7 +21,6 @@ finds these files and checks that none of them carries the Lumen licence.
   - `apps/sdk/testkeys/` (2)
   - `devices/g0058/image/` (1)
   - `devices/g0058/overlays/` (4)
-  - `devices/g0111/test/` (16)
   - `devices/kd11cn/image/` (21)
   - `devices/kd11cn/overlays/` (1)
   - `lineage/patches/adb/` (1)
@@ -32,8 +31,11 @@ finds these files and checks that none of them carries the Lumen licence.
   - `lineage/patches/hdmi/` (3)
   - `lineage/patches/input/` (1)
   - `lineage/patches/inputreader/` (1)
+  - `lineage/patches/intentresolver/` (1)
   - `lineage/patches/kernel-compat/` (1)
+  - `lineage/patches/packageinstaller/` (1)
   - `lineage/patches/settings/` (2)
+  - `lineage/patches/settings-fixes/` (5)
   - `lineage/patches/sf/` (1)
   - `lineage/patches/tvinput/` (1)
   - `lineage/patches/wifi/` (1)
@@ -48,7 +50,7 @@ finds these files and checks that none of them carries the Lumen licence.
   - `tools/base_patch/tvsettings_switch/` (13)
   - `tools/sign/testcerts/` (9)
   - `tools/sign/third_party/` (2)
-  - `vendors/xgimi/image/` (14)
+  - `vendors/xgimi/image/` (26)
   - `vendors/xgimi/lines/` (7)
   - `vendors/xgimi/platforms/` (4)
 
@@ -71,6 +73,17 @@ finds these files and checks that none of them carries the Lumen licence.
 - Files (30):
   - `apps/core/lumen-menu/` (13)
   - `apps/core/lumen-report/` (17)
+
+## Gradle Wrapper
+
+- Licence: Apache-2.0 (gradle/GRADLE-LICENSE.txt, gradle/GRADLE-NOTICE.txt)
+- Copyright: Copyright 2015 the original author or authors
+- Source: https://github.com/gradle/gradle
+- What: the scripts and the small program that fetch the pinned Gradle distribution
+- Files (6):
+  - `./` (2)
+  - `gradle/` (2)
+  - `gradle/wrapper/` (2)
 
 ## Inter typeface
 
@@ -106,15 +119,14 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: android-airplay-server by jqssun; UxPlay; and the authors listed in apps/airplay/NOTICE
 - Source: https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay
 - What: the whole app adapts GPL code, so all of it stays under the GPL
-- Files (109):
+- Files (106):
   - `apps/airplay/` (6)
   - `apps/airplay/assets/` (12)
-  - `apps/airplay/jni/` (34)
+  - `apps/airplay/jni/` (32)
   - `apps/airplay/res/` (22)
   - `apps/airplay/src/` (20)
   - `apps/airplay/store/` (3)
   - `apps/airplay/test/` (11)
-  - `apps/airplay/tools/` (1)
 
 ## ClipGuard for Lumen OS (Store module)
 
@@ -189,8 +201,9 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: XGIMI
 - Source: stock firmware of the projectors
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
-- Files (82):
+- Files (94):
   - `apps/core/lumen-about/` (36)
+  - `apps/core/lumen-menu/` (3)
   - `devices/g0092/research/` (1)
   - `devices/g0100/research/` (1)
   - `devices/g0104/research/` (1)
@@ -212,6 +225,7 @@ finds these files and checks that none of them carries the Lumen licence.
   - `devices/h0063/research/` (1)
   - `support/apps/LumenInfo/` (4)
   - `vendors/xgimi/hal/` (2)
+  - `vendors/xgimi/lines/` (9)
 
 ## Lumen project contributors
 

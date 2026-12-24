@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Builds the erofs-utils programs the Lumen OS installer ships (installer/tools/erofs-utils/): mkfs.erofs,
 # fsck.erofs and dump.erofs of ONE upstream tag, for each computer the installer runs on. The installer builds
-# the Google services add-on image (lumen_gapps_addon_<slot>, erofs) on the computer with them; see
-# docs/install/ONE_VISIT_GAPPS.md.
+# the Google services add-on image (lumen_gapps_addon_<slot>, erofs) on the computer with them.
 #
 #   bash release/ota/build_erofs_utils.sh [all|linux|darwin]      (default all)
 #
@@ -12,15 +11,15 @@
 # installer reads files of the lz4hc-compressed Lumen OS system image with dump.erofs. No other library is
 # linked: lzma, zlib, uuid, selinux, fuse, curl, openssl, libxml2, json-c and libnl are all off (the add-on
 # image is not compressed, its uid / gid / modes / SELinux labels come from the tar the installer writes).
-#   linux-x86_64, linux-aarch64  static (musl, Alpine 3.20) in docker (colima on the Mac); one file each
+#   linux-x86_64, linux-aarch64  static (musl, Alpine 3.20) in docker; one file each
 #   darwin                       universal2 (arm64 + x86_64, macOS 11+), only system libraries
 #   windows-x64                  NOT built here (no official Windows build exists; Cygwin or MSYS2 is needed):
 #                                until it is, the Windows installer stops before writing anything when
-#                                --gapps-zip is used (docs/install/ONE_VISIT_GAPPS.md, section 2)
+#                                --gapps-zip is used
 # Then: installer/lib/erofs_utils.txt (the sha256 of every program, published in git; the installer checks every
 # program against it before running it), and next to the programs SOURCE, NOTICE, COPYING, LICENSES/.
 # installer/tools/ is not in git (docs/repo/gitignore): the release copies installer/tools/erofs-utils into the
-# installer zip (docs/release.md).
+# installer zip (tools/release/README.md).
 # Release check: every platform's mkfs.erofs must turn the reference zip into the image whose sha256 is in
 # installer/lib/gapps_images.txt (release/ota/test/gapps_erofs.sh does it for the programs this computer runs).
 # GPL-2.0-or-later: the release that ships these programs also ships the source tarball as its own asset.
@@ -31,6 +30,7 @@ URL=https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git/snapsh
 LZ4_VER=1.10.0           # static, BSD-2-Clause (lib/): dump.erofs must read the lz4hc-compressed Lumen OS system image
 LZ4_SHA=537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b
 LZ4_URL=https://github.com/lz4/lz4/releases/download/v$LZ4_VER/lz4-$LZ4_VER.tar.gz
+ALPINE=alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc   # all platforms of this release
 HERE=$(cd "$(dirname "$0")" && pwd)
 GSI=$(cd "$HERE/../.." && pwd)
 OUT=$GSI/installer/tools/erofs-utils
@@ -50,10 +50,10 @@ ltgz=$WORK/lz4-$LZ4_VER.tar.gz
 [ -f "$ltgz" ] || curl -fsSL --retry 3 -o "$ltgz" "$LZ4_URL"
 [ "$(sha "$ltgz")" = "$LZ4_SHA" ] || { echo "lz4-$LZ4_VER.tar.gz: sha256 differs from the pinned one" >&2; exit 1; }
 
-# the autogen'ed source tree (configure made by autoreconf in Alpine), reused for the Mac build
+# the autogen'ed source tree (configure made by autoreconf in Alpine), reused for the signing computer build
 dist=$WORK/erofs-utils-$VER-dist.tar
 if [ ! -f "$dist" ]; then
-  docker run --rm -i alpine:3.20 sh -c 'set -e
+  docker run --rm -i "$ALPINE" sh -c 'set -e
     apk add -q build-base autoconf automake libtool pkgconf linux-headers >/dev/null
     cd /tmp && cat > s.tgz && tar xzf s.tgz && cd erofs-utils-'"$VER"' && ./autogen.sh >/dev/null 2>&1
     cd /tmp && tar cf - erofs-utils-'"$VER" < "$tgz" > "$dist"
@@ -62,7 +62,7 @@ fi
 build_linux() {  # docker platform, output name
   local plat=$1 name=$2
   rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"
-  ( cd "$WORK" && tar cf - "$(basename "$dist")" "$(basename "$ltgz")" ) | docker run --rm -i --platform "$plat" alpine:3.20 sh -c 'set -e
+  ( cd "$WORK" && tar cf - "$(basename "$dist")" "$(basename "$ltgz")" ) | docker run --rm -i --platform "$plat" "$ALPINE" sh -c 'set -e
     apk add -q build-base linux-headers bash >/dev/null
     cd /tmp && tar xf - && tar xzf lz4-'"$LZ4_VER"'.tar.gz && make -s -C lz4-'"$LZ4_VER"'/lib liblz4.a CFLAGS="-O2" >/dev/null
     L=/tmp/lz4-'"$LZ4_VER"'/lib

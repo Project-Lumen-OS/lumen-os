@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""recovery_trust.py: add the Lumen Play 6 OTA certificate to XGIMI's recovery image, on the Mac only.
+"""recovery_trust.py: add the Lumen Play 6 OTA certificate to XGIMI's recovery image.
 
     recovery_trust.py patch INPUT --out DIR [--cert PEM ...] [--reference IMG] [--allow-unknown]
     recovery_trust.py verify ORIGINAL PATCHED [--cert PEM ...] [--report FILE]
     recovery_trust.py info IMAGE
 
-INPUT is a recovery image, read only: a private backup of the stock recovery partition (the owner keeps his
-under logs/<device>_<serial>/), or a later dump of the live partition
+INPUT is a recovery image, read only: a private backup of the stock recovery partition (never in this repository), or a later dump of the live partition
 (adb exec-out 'dd if=/dev/block/by-name/recovery bs=1048576' > FILE: the whole 78,643,200-byte partition).
-Nothing here talks to a device or writes a partition (docs/play6/impl/ota-phase1.md has the owner-present
-steps; the coordinator flashes). Decision D1 (2026-10-13): write the recovery once, XGIMI's
+Nothing here talks to a device or writes a partition. The rule: write the recovery once, XGIMI's
 certificate, recovery binary, kernel and fastbootd kept.
 
 patch
@@ -470,8 +468,8 @@ def cmd_patch(a):
     f = img["fields"]
     known = KNOWN.get(facts["used_sha256"])
     if not known and not a.allow_unknown:
-        raise Fail("not a known XGIMI recovery (used part SHA-256 %s); check it (docs/play6/impl/ota-phase1.md "
-                   "step 1) and pass --allow-unknown" % facts["used_sha256"])
+        raise Fail("not a known XGIMI recovery (used part SHA-256 %s); check it "
+                   "and pass --allow-unknown" % facts["used_sha256"])
     if mkbootimg_id(img) != f["id"]:
         raise Fail("the id field is not the mkbootimg SHA-1 of the sections: unknown producer, refused")
     pad = padding_problems(data, img)

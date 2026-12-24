@@ -8,7 +8,7 @@ import subprocess
 
 def erofs_files(img, dump):
     """Yield (path, nid) of every regular file of an erofs image (dump.erofs --ls, read only; works on a
-    case-insensitive Mac file system, unlike fsck.erofs --extract)."""
+    case-insensitive file system of macOS, unlike fsck.erofs --extract)."""
     todo = [("", None)]                                # root: --path=/
     while todo:
         path, nid = todo.pop()

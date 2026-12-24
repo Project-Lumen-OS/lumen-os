@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # ota.sh: the build-host half of one release of a model with update_engine updates (tools/release/README.md), the same
 # steps for every such model; what differs (wire id, certificates, sibling, channel files, asset names) comes from
-# tools/release/model.py and the registry. Keys never come here: the Mac signs the digests and the small files with
+# tools/release/model.py and the registry. Keys never come here: the signing computer signs the digests and the small files with
 # tools/release/sign.sh in between. Every subcommand ends <STEP>_OK or <STEP>_RED: <what>.
 #
 #   ota.sh unsigned CODENAME VERSION IMAGE OUT
 #       release/ota/make_ota.py unsigned -> OUT/{payload.unsigned.bin,payload.hash,metadata.hash,ota.json} (OTA_CONF=yes:
 #       --device; no: the timestamp of now and model.py SUPER_GROUP), then sign_payload.py --check-only: ota.json, the
 #       public-image check and both digests recomputed without a key.
-#       Next: the Mac runs `sign.sh CODENAME VERSION DIR --digests` on OUT's payload.hash + metadata.hash and puts
+#       Next: the signing computer runs `sign.sh CODENAME VERSION DIR --digests` on OUT's payload.hash + metadata.hash and puts
 #       payload.sig + metadata.sig back into OUT.
 #   ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json
 #       make_ota.py finish (the release names of model.py; OTA_CONF=no: --cert and the release gate
@@ -24,10 +24,10 @@
 #       the image does not list kept from the live file; a model without a live file yet, its first release with
 #       updates, gets trial_only from the registry and needs the image's own blobs set, blobs_allow.txt or the list the
 #       repo's recipe installs under the name its blobs.conf gives (the image's files byte for byte); LIVE_BETA = a
-#       seed file or URL instead of the live file). Next: the Mac signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
+#       seed file or URL instead of the live file). Next: the signing computer signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
 # A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
-#       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh on the Mac.
+#       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh.
 #   ota.sh installer CODENAME VERSION IMAGE OUT KIT
 #       after the signature: release/ota/pack_installer.sh writes model.py INSTALLER into KIT from the public
 #       export's installer folder (INSTALLER_DIR, default $LUMEN_REPO/installer, LUMEN_REPO default ~/lumen-os) and
@@ -151,7 +151,7 @@ unsigned)
 finish)
   STEP=FINISH; CL=${6:-}
   [ -f "$CL" ] || die "no changelog JSON"
-  for f in payload.sig metadata.sig ota.json; do [ -s "$OUT/$f" ] || die "no $OUT/$f (sign.sh --digests on the Mac first)"; done
+  for f in payload.sig metadata.sig ota.json; do [ -s "$OUT/$f" ] || die "no $OUT/$f (sign.sh --digests first)"; done
   if [ "$OTA_CONF" = yes ]; then
     python3 -B release/ota/make_ota.py --device "$C" finish --out "$OUT" > "$OUT/finish.log" 2>&1 \
       || { tail -20 "$OUT/finish.log"; die "make_ota finish"; }
@@ -256,7 +256,7 @@ kit)
 installer)
   STEP=INSTALLER; K=${6:-}
   [ "$KIND" = computer ] && [ -n "$K" ] || die "usage: installer CODENAME VERSION IMAGE OUT KIT (a computer release)"
-  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die "kit first, then sign.sh on the Mac"
+  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die "kit first, then sign.sh"
   [ "$(sha "$K/$IMAGE")" = "$(sha "$IMG")" ] || die "$K/$IMAGE is not $IMG"
   ID=${INSTALLER_DIR:-${LUMEN_REPO:-$HOME/lumen-os}/installer}
   [ -d "$ID" ] || die "no installer folder $ID (the public export)"

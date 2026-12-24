@@ -8,7 +8,7 @@ published build of that channel). Every file stays on GitHub: the source image i
 source release (its SHA256SUMS signed with the model's OTA key), the delta zip and its metadata become assets of the
 new release, the channel manifest lists the delta in its optional "incremental" list beside the full package. The
 updater takes a delta only when its running build is exactly the source and falls back to the full package when
-the delta fails (apps/core/lumen-updater DeltaRule). Keys never leave the Mac: it signs two 32-byte digests.
+the delta fails (apps/core/lumen-updater DeltaRule). Keys never leave the signing computer: it signs two 32-byte digests.
 
 The model's OTA rules come from its registry entry (device.conf ota_conf=yes: --device and its ota.conf, else the
 Z9X rules of the same release/ota tools), so no model is named here; `--like` is the new release's full package folder (its ota.json), whose timestamp and super
@@ -17,7 +17,7 @@ group the delta repeats.
   source CODENAME --channel URL|FILE [--tag TAG] --out SRC   build host: download and check the source release
   build  CODENAME --source SRC --like FULL_DIR|FULL.zip --new NEW.img --out DIR [--threads N]
                                                              build host: unsigned delta + apply check (host update_engine)
-  sign   CODENAME DIR                                        Mac: payload.sig + metadata.sig from DIR's two digests
+  sign   CODENAME DIR                                        sign: payload.sig + metadata.sig from DIR's two digests
   finish CODENAME DIR                                        build host: the signed zip + side-car, apply check again
   entry  CODENAME DIR --manifest update-X.json --base-url URL
                                                              add DIR's delta to the channel manifest (before signing it)
@@ -59,7 +59,7 @@ def sha256(path):
 
 
 def family(codename):
-    """The model's OTA tool set: folder, make_ota command, certificate, key (Mac), version property namespace."""
+    """The model's OTA tool set: folder, make_ota command, certificate, key (signing computer), version property namespace."""
     d = devices.get(G, codename)
     if d.get("ota_engine", "none") != "update_engine":
         die(f"{codename}: no update_engine updates (ota_engine={d.get('ota_engine')}), no delta")
@@ -67,14 +67,10 @@ def family(codename):
         return {"conf": True, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py", "--device", codename],
                 "cert": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
                 "key": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}
-    # The export maps the release certificates to keys/public. Select by checkout layout,
-    # never by certificate availability: a missing certificate must not change the trust source.
-    exported = (os.path.isfile(os.path.join(G, ".github", "workflows", "host-tests.yml")) and
-                not os.path.isfile(os.path.join(G, "tools", "arch", "suites.sh")))
-    certs = os.path.join(G, "keys", "public") if exported else os.path.join(G, "tools", "sign", "release_certs")
+    certs = os.path.join(G, "keys", "public")
     return {"conf": False, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py"],
             "cert": os.path.join(certs, "ota.x509.pem"),
-            "key": os.path.expanduser("~/.lumen-keys/ota.pk8")}
+            "key": os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "ota.pk8")}
 
 
 def other_certs(codename, own):
@@ -236,14 +232,14 @@ def cmd_build(a):
     json.dump(src, open(os.path.join(a.out, "source.json"), "w"), indent=1)
     apply_check(os.path.join(a.out, "payload.unsigned.bin"), old, a.new)
     print(f"BUILD_OK delta {src['version']} -> {like['version']}: {os.path.getsize(os.path.join(a.out, 'payload.unsigned.bin'))} B"
-          f" (sign on the Mac: delta.py sign {a.codename} DIR with DIR/ota.json, payload.hash, metadata.hash, source.json)")
+          f" (sign: delta.py sign {a.codename} DIR with DIR/ota.json, payload.hash, metadata.hash, source.json)")
 
 
-# ------------------------------------------------------------------ 3. sign (Mac)
+# ------------------------------------------------------------------ 3. sign (signing computer)
 def cmd_sign(a):
     fam = family(a.codename)
     if not os.path.isfile(fam["key"]):
-        die(f"no key {fam['key']} (sign on the Mac only)")
+        die(f"no key {fam['key']} (sign only where the keys are)")
     info = json.load(open(os.path.join(a.dir, "ota.json")))
     src = json.load(open(os.path.join(a.dir, "source.json")))
     if info.get("type") != "delta" or info.get("old_sha256") != src["sha256"] or info.get("variant", "public") not in (
@@ -359,9 +355,9 @@ def cmd_entry(a):
     open(a.manifest, "wb").write((json.dumps(m, indent=indent, ensure_ascii=False) + "\n").encode("utf-8"))
     for s in (a.manifest + ".sig",):
         if os.path.exists(s):
-            os.remove(s)   # the bytes changed: the Mac signs the manifest again
+            os.remove(s)   # the bytes changed: the signing computer signs the manifest again
     print(f"ENTRY_OK {os.path.basename(a.manifest)}: delta from {e['from_build_id']} {e['size']} B beside the full "
-          f"package; sign the manifest on the Mac")
+          f"package; sign the manifest")
 
 
 def cmd_apply(a):

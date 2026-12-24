@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Host test of the edition rules of the OTA tools (docs/NOGMS_PLAN.md section 13 item 5), on the Mac:
+"""Host test of the edition rules of the OTA tools:
 
     python3 release/ota/test/nogms_ota.py
 

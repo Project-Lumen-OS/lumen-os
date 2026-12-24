@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""make_noop.py: the unsigned no-op package of the Play 6 recovery trust test (docs/play6/impl/ota-phase1.md).
+"""make_noop.py: the unsigned no-op package of the Play 6 recovery trust test.
 
     make_noop.py OUT.zip [--timestamp UTC_SECONDS]
 

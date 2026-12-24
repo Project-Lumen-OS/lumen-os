@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # pack_installer.sh: make the installer zip of a release or pre-release FOR ONE IMAGE, so the image and the
-# installer of a download always belong together (docs/release.md, "Before publishing").
+# installer of a download always belong together (tools/release/README.md).
 #
 #   release/ota/pack_installer.sh IMAGE OUTDIR [--installer DIR] [--erofs-utils DIR]
 #   release/ota/pack_installer.sh --check ZIP IMAGE
@@ -15,7 +15,7 @@
 #             image's own version property (devices.conf VERSION_PROP) must be the same string.
 #   OUTDIR    where lumen-os-[<token>-]<version>-installer.zip is written
 #   --installer DIR    the installer folder to pack (default: $LUMEN_REPO/installer, LUMEN_REPO defaulting to
-#                      ~/lumen-os: the exported repository, never the working tree, docs/repo/README.md)
+#                      ~/lumen-os: a fresh clone, not the folder you work in)
 #   --erofs-utils DIR  put DIR (the programs of release/ota/build_erofs_utils.sh) into installer/tools/erofs-utils.
 #                      Nothing else of an installer/tools folder is ever packed (Google's Platform-Tools that a
 #                      working-tree installer downloaded for itself must not be passed on).

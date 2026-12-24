@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""make_manifest_play6.py: write and sign the Play 6 update manifest (Mac only; uses the Play 6 OTA key).
+"""make_manifest_play6.py: write and sign the Play 6 update manifest (only on the signing computer; uses the Play 6 OTA key).
 
     make_manifest_play6.py --package lumen-play6-<ver>-full.zip --version 1.0.0 --version-code 10000
         --build-id <ro.lumen.build_id of the image> --changelog '{"en": "...", "ru": "..."}' --out DIR
         [--vendor v1.7.116 --vendor v1.8.127] [--min-version-code 0] [--tag play6] [--repo Project-Lumen-OS/lumen-os]
 
 Writes DIR/update-play6.json and DIR/update-play6.json.sig: RSA PKCS#1 v1.5 SHA-256 over the exact JSON bytes
-with ~/.lumen-keys/play6/ota/ota.pk8 (the key whose certificate is in the image's otacerts.zip and in the
+with {keys}/play6/ota/ota.pk8 (the key whose certificate is in the image's otacerts.zip and in the
 patched recovery). The updater LumenUpdater (Checker, Trust) verifies the signature first, then UpdateManifest reads
 it: schema 1, device play6, channel play6, one full package (url, size, sha256). The package itself must be
 signed by sign_ota.py with the same key (checked here). Release layout: a fixed GitHub release tag (default
@@ -23,7 +23,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-KEY = os.path.expanduser("~/.lumen-keys/play6/ota/ota.pk8")
+KEY = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/ota/ota.pk8")
 CERT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "tools", "play6", "certs", "ota.x509.pem")
 
 

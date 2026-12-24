@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of 'lumen-install.sh gapps' and 'gsf' on the XGIMI Play 6 (installer/, profile play6): the Google
-# services add-on in the logical partition lumen_gapps. On the Mac or Linux, no projector, no network, no
+# services add-on in the logical partition lumen_gapps. On macOS or Linux, no projector, no network, no
 # Google file:
 #   bash release/ota/test/installer_play6_gapps.sh
 # A fake MindTheGapps arm-ATV zip (the real member paths of release/ota/block/gapps_allow.py LEAN, made-up contents)

@@ -51,9 +51,9 @@
 # path, missing, size, entry, overlay, slow), sys.lumen.gapps_addon.zip = the zip's sha256, sys.lumen.gapps_addon.fs =
 # erofs | ext4 (with ok). The installers and the install from Lumen OS Live read these names.
 # Shared signal: sys.lumen.gapps, the one Google services property of every model's add-on reader (the Play 6's
-# lumen_gapps.sh writes the same words), which the Google sign-in helper starts on (devices/_image/gmsprops): ok =
+# lumen_gapps.sh writes the same words), for whatever has to start with Google services: ok =
 # mounted:<overlays>, skip (the Google edition) = builtin, any other result the same word. It is set just before
-# sys.lumen.gapps_addon, so the helper already reads it on its first run.
+# sys.lumen.gapps_addon, so whatever waits for that one already reads the right word here.
 # Log: every boot run that finds the partition adds one line to /metadata/lumen_gapps_addon/log.txt (moved to log.old
 # at 16 KiB): time, uptime, slot, build, start number of the boot rescue counter, update slot (1) or not (0),
 # the result with its reason and the time the run took. The property and logcat are gone after the next

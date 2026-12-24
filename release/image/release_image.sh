@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# release_image.sh: turn a tested Play 6 image (tools/build/build_test.sh tN, no Google) into the public release
+# release_image.sh: turn a tested Play 6 image (tN, no Google) into the public release
 # image, the way tools/lumen_v1.sh finishes a Z9X release: only build.prop lines change, nothing else in the image.
 #
 #   release/image/release_image.sh IN.img VERSION OUT.img
@@ -10,9 +10,9 @@
 #              ro.lumen.version_code is the one of x.y.z, so a pre-release never claims a later release's number
 #     OUT.img  e.g. build/release/play6-beta1/lumen-os-play6-VERSION-nogms-system.img (the installer's name;
 #              an OUT named lumen-os-play6-<v>-nogms-system.img with <v> other than VERSION is refused)
-# The installer zip for OUT, after SHA256SUMS + .sig: release/ota/pack_installer.sh OUT.img OUTDIR (docs/release.md).
+# The installer zip for OUT, after SHA256SUMS + .sig: release/ota/pack_installer.sh OUT.img OUTDIR (tools/release/README.md).
 #
-# Changes (debugfs and e2fsck of Homebrew e2fsprogs on the Mac, or E2FS=<dir with both> / the PATH ones on a
+# Changes (debugfs and e2fsck of Homebrew e2fsprogs on macOS, or E2FS=<dir with both> / the PATH ones on a
 # Linux build host; the vendor fstab mounts system without verity, so the stale AVB footer is never read):
 #   system_ext/etc/build.prop  ro.adb.secure=0 -> 1, persist.sys.usb.config=adb -> none (the GSI default lines)
 #   product/etc/build.prop     drops the test line ro.adb.secure=0 (adb on Wi-Fi without authorisation), keeps

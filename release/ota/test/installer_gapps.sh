@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mock test of 'lumen-install.sh gapps' (installer/): the Google services add-on of Lumen OS without Google.
-# On the Mac, no projector, no network, no Google file:
+# No projector, no network, no Google file:
 #   bash release/ota/test/installer_gapps.sh
 # gapps_fixture.py makes a fake MindTheGapps zip (real member paths, made-up contents) and its test
 # allow-list; the installer copy and the fake projector both get that list. The fake projector is a tree

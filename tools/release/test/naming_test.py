@@ -130,6 +130,8 @@ class Registry(unittest.TestCase):
             if "var.TAGP" in bconf:
                 self.assertEqual(bconf["var.TAGP"], naming.slug_of(c), (c, "the image's tag prefix is the slug"))
 
+    @unittest.skipUnless(os.path.isfile(os.path.join(G, "tools", "devices", "installer_index.py")),
+                         "installer_catalog.py needs installer_index.py of the separate Lumen Installer")
     def test_consumers_show_the_name_with_the_code(self):
         sys.path.insert(0, os.path.join(G, "tools", "stats"))
         import gen_models

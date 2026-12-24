@@ -10,7 +10,7 @@
 # Builds delta_generator (payload generation + signature insertion + verification),
 # brillo_update_payload and ota_extractor, then bundles them with their shared libraries as
 # <tree>/out/otatools-lumen.tar, so any Linux box (or a container) can run release/ota/make_ota.py
-# without the tree (risk R9). No key is involved: signing is split, the Mac signs hashes.
+# without the tree (risk R9). No key is involved: signing is split, the signing computer signs hashes.
 set -eo pipefail   # no -u: build/envsetup.sh reads unset variables (TOP)
 cd /src
 source build/envsetup.sh
@@ -29,7 +29,7 @@ cp -L "$H"/lib64/*.so "$B/otatools/lib64/"
 cat > "$B/otatools/README" <<'EOF'
 Lumen OS OTA host tools (Lineage 21 / Android 14 update_engine). Use:
   export PATH=$PWD/otatools/bin:$PATH LD_LIBRARY_PATH=$PWD/otatools/lib64
-  python3 release/ota/make_ota.py unsigned ...   then sign on the Mac, then  make_ota.py finish ...
+  python3 release/ota/make_ota.py unsigned ...   then sign, then  make_ota.py finish ...
 EOF
 tar -C "$B" -cf out/otatools-lumen.tar otatools
 rm -rf "$B"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # twin_build.sh: the storage twin of a Virtual A/B projector with Lumen OS installed, built from its stock dump on
-# the build host (docs/architecture/OTA_CLIENT.md step S12; the first one is the XGIMI Z9X HB:
+# the build host (tools/release/README.md; the first one is the XGIMI Z9X HB:
 # the design notes). No projector, no root, no git. Run on the build host from a copy of
 # the tree:
 #   bash release/ota/twin/twin_build.sh --dump DIR --system IMG --blobs IMG --gapps IMG --out DIR

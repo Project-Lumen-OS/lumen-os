@@ -4,12 +4,11 @@
 # was built from, the release is tagged on that commit, nothing is published on drift). Run by publish.sh before
 # anything is uploaded, on the build host; exit 0 = SOURCE_GATE_OK <commit>, 1 = SOURCE_GATE_RED <why>.
 #   1. KIT/BUILD_INFO.txt names source_commit=P, a full commit id: the build ran with LUMEN_SOURCE_COMMIT=P, which
-#      build-logic/image/props.py writes into the image as ro.lumen.source_commit next to ro.lumen.build_id
+#      the build writes into the image as ro.lumen.source_commit next to ro.lumen.build_id
 #   2. P is a commit of the public repository (PUBLIC_GIT, default its GitHub URL) and main there contains it
-#   3. nothing is held back: TREE (default: the tree of this script) has no docs/repo/hold/ (docs/repo/README.md)
+#   3. nothing is held back: TREE (default: the tree of this script) has no docs/repo/hold/
 #   4. KIT/BUILD_INFO.public.txt: the release asset BUILD_INFO.txt, only the keys of PUBLIC_KEYS (no host path, no
 #      build host name); a value with a home or temp path is refused
-# The export of the image's private source commit to P (the wave kit, docs/repo/README.md "Export") comes first.
 set -u
 K=${1:?usage: source_gate.sh KIT [TREE]}
 H=$(cd "$(dirname "$0")" && pwd)

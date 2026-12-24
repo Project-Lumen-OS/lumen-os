@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """twin_lp.py: the LP (dynamic partition) metadata of a storage twin's super image, and a model of what a Lumen OS
-OTA does to it on a Virtual A/B device (docs/architecture/OTA_CLIENT.md step S12; devices/g0130/research/
+OTA does to it on a Virtual A/B device (tools/release/README.md; devices/g0130/research/
 OTA_TWIN.md). Build host only, no projector, no root. Every rule below is the AOSP 14 (Lineage 21) source, cited
 as file:line of ~/lineage/system/core/fs_mgr on the build host.
 
