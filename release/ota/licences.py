@@ -561,7 +561,8 @@ def third_party_md(root, kind):
                 "/system/etc/NOTICE.xml.gz.",
                 "- Git submodules under apps/third_party, each with its own licence: UxPlay (GPL-3.0), "
                 "android-airplay-server (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL "
-                "(Apache-2.0, ISC, OpenSSL).",
+                "(Apache-2.0). LumenAirPlay is compiled from them, together with the C++ library of the Android NDK "
+                "(Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.",
                 "- Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with "
                 "libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX "
                 "Media3 (Apache-2.0).",

@@ -1,5 +1,5 @@
-LumenAirPlay (org.lumen.airplay) - AirPlay receiver for the XGIMI Z9X
-Version 1.0 (versionCode 1)
+LumenAirPlay (org.lumen.airplay) - AirPlay receiver of Lumen OS
+Its version is in apps/airplay/BUILD_VERSION and in the package.
 
 Copyright (C) 2026 Z9X project; parts Copyright (C) jqssun / android-airplay-server
 contributors (see below).
@@ -34,8 +34,9 @@ UxPlay  1.74 development line, commit 3dbf7ceee65932154e85a2f83963d53520a799fa
         through an AirPlay video connection, mirror data port only for the sender),
         z9x-0009 (ours: httpd survives network errors, TCP keepalive), z9x-0010 (ours:
         bounded wait for audio resends in the RTP reorder buffer), z9x-0011 (ours: audio
-        resends awaited until the packet's play deadline, resend statistics), z9x-0101
-        (BoringSSL base64).
+        resends awaited until the packet's play deadline, resend statistics), lumen-0012
+        (the clock of the sender, from the later UxPlay commits dc5ce103fb, 02306026e1 and
+        4c86094d3b), z9x-0101 (BoringSSL base64).
 
 android-airplay-server  v0.0.31, commit c8defdd7
         https://github.com/jqssun/android-airplay-server
@@ -57,7 +58,8 @@ libplist  2.8.0, commit fe3dc34dc3484006e12b403f7ceb06f0ad40b6f4
 BoringSSL  0.20260929.0, commit 427ec40cc8edc545253289232e885708c409e5ea
         https://boringssl.googlesource.com/boringssl  (mirror https://github.com/google/boringssl)
         Apache-2.0 (assets/licenses/Apache-2.0-BoringSSL.txt); third_party/fiat is
-        Apache-2.0 (assets/licenses/Apache-2.0-BoringSSL-fiat.txt). Only libcrypto, unmodified.
+        Apache-2.0 (assets/licenses/Apache-2.0-BoringSSL-fiat.txt), the Poly1305 for ARM comes
+        from the public domain (SUPERCOP). Only libcrypto, unmodified.
         Source archive: https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20260929.0
         (74,608,108 bytes, sha256 04da9ba0664e0a7f028e961c38d604f2cc6dac852a84ca0e51dc1fa051d4c8fe)
 
@@ -68,7 +70,9 @@ Apple Lossless Audio Codec (ALAC)  commit c38887c5c5e64a4b31108733bd79ca9b2496d9
         Source archive: https://codeload.github.com/macosforge/alac/tar.gz/c38887c5c5e64a4b31108733bd79ca9b2496d987
         (59,774 bytes, sha256 98635ece42fb1c3fceb75eaa4b5164d866e09f0195b3e7ec4085f1123c5e272f)
 
-LLVM libc++ (NDK r29, c++_static)  Apache-2.0 WITH LLVM-exception, linked statically.
+LLVM libc++, libc++abi and compiler-rt  as the NDK r29 has them (c++_static)
+        https://github.com/llvm/llvm-project
+        Apache-2.0 WITH LLVM-exception, linked statically.
 
 "AirPlay" and "Apple" are trademarks of Apple Inc. This app is not made or endorsed by Apple.
 
@@ -80,7 +84,7 @@ build_native.sh), the modules that its recipe app.layers names, the build in Gra
 third-party trees apps/third_party/{UxPlay,libplist,boringssl,alac} at the commits above.
 
 In a clone of that version, with JDK 21:
-  git submodule update --init apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
+  git submodule update --init --depth 1 apps/third_party/UxPlay apps/third_party/libplist apps/third_party/boringssl apps/third_party/alac
   ./gradlew sdk -PwithNdk=true                          the Android SDK and the NDK r29 (29.0.14206865), from Google
   ./gradlew fetchInputs -Pinputs=framework-headers      the API of the system for the compiler
   ./gradlew app -Papp=LumenAirPlay                      -> image-plan/build/apps/store/AirPlay.apk, not signed
