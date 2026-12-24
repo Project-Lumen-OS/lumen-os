@@ -47,6 +47,7 @@ P0062 = "devices/h0062/menu.json"
 P0063 = "devices/h0063/menu.json"
 PRO = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50ProPictureRows.java"
 COLSEQ = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/ColorSequences.java"
+COLROWS = "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50ColorRows.java"
 SPEC = "apps/core/lumen-menu/src/org/lumen/menu/MenuSpec.java"
 
 # (name, file, old text, new text); a mutant over several files gives tuples of the three
@@ -435,6 +436,16 @@ MUTANTS = [
     ('auto mode switch hidden while on in another mode', COLSEQ,
      'return !dvShown(hdrType) && (on || contains(AUTO_SWITCH_MODES, pictureMode));',
      'return !dvShown(hdrType) && contains(AUTO_SWITCH_MODES, pictureMode);'),
+    # after a reset the dynamic black of the user is back and the HDR screen metadata goes out again
+    ('a colour page reset leaves the dynamic black off', COLROWS, '            blackBack(black);\n', ''),
+    ('a colour page reset leaves the level of the dynamic black low', COLROWS,
+     '            if (before[1] != Integer.MIN_VALUE && hal.dynamicBlackLevel() != before[1]) hal.dynamicBlackLevelSet(before[1]);\n', ''),
+    ('a colour page reset turns a dynamic black on that was off', COLROWS,
+     'if (Sequences.dynamicBlackOn(hal.dynamicBlack()) != was) Sequences.dynamicBlackUserSet(hal, was);', 'Sequences.dynamicBlackUserSet(hal, true);'),
+    ('the HDR screen metadata not sent after any reset', 'vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Rows.java',
+     '                    && ColorSequences.hdrPageShown(c.hdrType())) ColorSequences.screenAgain(c);   // TV 78, 186, 185\n', '                    ) { }\n'),
+    ('a reset of the picture mode does not send the HDR screen metadata', PRO,
+     '        if (ok) afterReset(port -> GamePicture.resetInGame(port, env.pro.hdrType()));\n', ''),
     # after a reset (TITAN Noir Max beta25): the HDR screen metadata again, a colour page in game mode through its setters
     ('HDR screen metadata not sent again after a reset', COLSEQ,
      '        h.screenSet(now[0], now[1]);\n        return true;', '        return true;'),

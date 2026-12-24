@@ -217492,6 +217492,4368 @@ getPictureMode(0)
 getPictureMode(0)
 186 GetScreenMetaData()
 155 getCustomized3DLut()
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+78 getHdrType()
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+4
+18 get(0)
+17 set(0,50)
+20 get(0)
+19 set(0,50)
+22 get(0)
+21 set(0,50)
+24 get(0)
+23 set(0,50)
+26 get(0)
+25 set(0,50)
+28 get(0)
+27 set(0,50)
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+4
+18 get(0)
+17 set(0,50)
+20 get(0)
+19 set(0,50)
+22 get(0)
+21 set(0,50)
+24 get(0)
+23 set(0,50)
+26 get(0)
+25 set(0,50)
+28 get(0)
+27 set(0,50)
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+4
+166 getOneOfMultiPointWB(5)
+165 setOneOfMultiPointWB(5,{5,50,50,50})
+166 getOneOfMultiPointWB(10)
+165 setOneOfMultiPointWB(10,{10,50,50,50})
+166 getOneOfMultiPointWB(20)
+165 setOneOfMultiPointWB(20,{20,50,50,50})
+166 getOneOfMultiPointWB(30)
+165 setOneOfMultiPointWB(30,{30,50,50,50})
+166 getOneOfMultiPointWB(40)
+165 setOneOfMultiPointWB(40,{40,50,50,50})
+166 getOneOfMultiPointWB(50)
+165 setOneOfMultiPointWB(50,{50,50,50,50})
+166 getOneOfMultiPointWB(60)
+165 setOneOfMultiPointWB(60,{60,50,50,50})
+166 getOneOfMultiPointWB(70)
+165 setOneOfMultiPointWB(70,{70,50,50,50})
+166 getOneOfMultiPointWB(80)
+165 setOneOfMultiPointWB(80,{80,50,50,50})
+166 getOneOfMultiPointWB(90)
+165 setOneOfMultiPointWB(90,{90,50,50,50})
+166 getOneOfMultiPointWB(100)
+165 setOneOfMultiPointWB(100,{100,50,50,50})
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+4
+166 getOneOfMultiPointWB(5)
+165 setOneOfMultiPointWB(5,{5,50,50,50})
+166 getOneOfMultiPointWB(10)
+165 setOneOfMultiPointWB(10,{10,50,50,50})
+166 getOneOfMultiPointWB(20)
+165 setOneOfMultiPointWB(20,{20,50,50,50})
+166 getOneOfMultiPointWB(30)
+165 setOneOfMultiPointWB(30,{30,50,50,50})
+166 getOneOfMultiPointWB(40)
+165 setOneOfMultiPointWB(40,{40,50,50,50})
+166 getOneOfMultiPointWB(50)
+165 setOneOfMultiPointWB(50,{50,50,50,50})
+166 getOneOfMultiPointWB(60)
+165 setOneOfMultiPointWB(60,{60,50,50,50})
+166 getOneOfMultiPointWB(70)
+165 setOneOfMultiPointWB(70,{70,50,50,50})
+166 getOneOfMultiPointWB(80)
+165 setOneOfMultiPointWB(80,{80,50,50,50})
+166 getOneOfMultiPointWB(90)
+165 setOneOfMultiPointWB(90,{90,50,50,50})
+166 getOneOfMultiPointWB(100)
+165 setOneOfMultiPointWB(100,{100,50,50,50})
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+4
+118 getHsyColorModel(0,0)
+117 setHsyColorModel(0,0,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,1)
+117 setHsyColorModel(0,1,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,2)
+117 setHsyColorModel(0,2,[50, 50, 50, 50, 50, 50, 50])
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+getDynamicBlackLevel()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+getDynamicBlackLevel()
+setDynamicBlackLevel(3)
+148
+4
+118 getHsyColorModel(0,0)
+117 setHsyColorModel(0,0,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,1)
+117 setHsyColorModel(0,1,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,2)
+117 setHsyColorModel(0,2,[50, 50, 50, 50, 50, 50, 50])
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getDynamicBlackType()
+getDynamicBlackLevel()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+18 get(0)
+17 set(0,50)
+20 get(0)
+19 set(0,50)
+22 get(0)
+21 set(0,50)
+24 get(0)
+23 set(0,50)
+26 get(0)
+25 set(0,50)
+28 get(0)
+27 set(0,50)
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+166 getOneOfMultiPointWB(5)
+165 setOneOfMultiPointWB(5,{5,50,50,50})
+166 getOneOfMultiPointWB(10)
+165 setOneOfMultiPointWB(10,{10,50,50,50})
+166 getOneOfMultiPointWB(20)
+165 setOneOfMultiPointWB(20,{20,50,50,50})
+166 getOneOfMultiPointWB(30)
+165 setOneOfMultiPointWB(30,{30,50,50,50})
+166 getOneOfMultiPointWB(40)
+165 setOneOfMultiPointWB(40,{40,50,50,50})
+166 getOneOfMultiPointWB(50)
+165 setOneOfMultiPointWB(50,{50,50,50,50})
+166 getOneOfMultiPointWB(60)
+165 setOneOfMultiPointWB(60,{60,50,50,50})
+166 getOneOfMultiPointWB(70)
+165 setOneOfMultiPointWB(70,{70,50,50,50})
+166 getOneOfMultiPointWB(80)
+165 setOneOfMultiPointWB(80,{80,50,50,50})
+166 getOneOfMultiPointWB(90)
+165 setOneOfMultiPointWB(90,{90,50,50,50})
+166 getOneOfMultiPointWB(100)
+165 setOneOfMultiPointWB(100,{100,50,50,50})
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+118 getHsyColorModel(0,0)
+117 setHsyColorModel(0,0,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,1)
+117 setHsyColorModel(0,1,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,2)
+117 setHsyColorModel(0,2,[50, 50, 50, 50, 50, 50, 50])
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+18 get(0)
+17 set(0,50)
+20 get(0)
+19 set(0,50)
+22 get(0)
+21 set(0,50)
+24 get(0)
+23 set(0,50)
+26 get(0)
+25 set(0,50)
+28 get(0)
+27 set(0,50)
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+166 getOneOfMultiPointWB(5)
+165 setOneOfMultiPointWB(5,{5,50,50,50})
+166 getOneOfMultiPointWB(10)
+165 setOneOfMultiPointWB(10,{10,50,50,50})
+166 getOneOfMultiPointWB(20)
+165 setOneOfMultiPointWB(20,{20,50,50,50})
+166 getOneOfMultiPointWB(30)
+165 setOneOfMultiPointWB(30,{30,50,50,50})
+166 getOneOfMultiPointWB(40)
+165 setOneOfMultiPointWB(40,{40,50,50,50})
+166 getOneOfMultiPointWB(50)
+165 setOneOfMultiPointWB(50,{50,50,50,50})
+166 getOneOfMultiPointWB(60)
+165 setOneOfMultiPointWB(60,{60,50,50,50})
+166 getOneOfMultiPointWB(70)
+165 setOneOfMultiPointWB(70,{70,50,50,50})
+166 getOneOfMultiPointWB(80)
+165 setOneOfMultiPointWB(80,{80,50,50,50})
+166 getOneOfMultiPointWB(90)
+165 setOneOfMultiPointWB(90,{90,50,50,50})
+166 getOneOfMultiPointWB(100)
+165 setOneOfMultiPointWB(100,{100,50,50,50})
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+118 getHsyColorModel(0,0)
+117 setHsyColorModel(0,0,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,1)
+117 setHsyColorModel(0,1,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,2)
+117 setHsyColorModel(0,2,[50, 50, 50, 50, 50, 50, 50])
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+18 get(0)
+17 set(0,50)
+20 get(0)
+19 set(0,50)
+22 get(0)
+21 set(0,50)
+24 get(0)
+23 set(0,50)
+26 get(0)
+25 set(0,50)
+28 get(0)
+27 set(0,50)
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+166 getOneOfMultiPointWB(5)
+165 setOneOfMultiPointWB(5,{5,50,50,50})
+166 getOneOfMultiPointWB(10)
+165 setOneOfMultiPointWB(10,{10,50,50,50})
+166 getOneOfMultiPointWB(20)
+165 setOneOfMultiPointWB(20,{20,50,50,50})
+166 getOneOfMultiPointWB(30)
+165 setOneOfMultiPointWB(30,{30,50,50,50})
+166 getOneOfMultiPointWB(40)
+165 setOneOfMultiPointWB(40,{40,50,50,50})
+166 getOneOfMultiPointWB(50)
+165 setOneOfMultiPointWB(50,{50,50,50,50})
+166 getOneOfMultiPointWB(60)
+165 setOneOfMultiPointWB(60,{60,50,50,50})
+166 getOneOfMultiPointWB(70)
+165 setOneOfMultiPointWB(70,{70,50,50,50})
+166 getOneOfMultiPointWB(80)
+165 setOneOfMultiPointWB(80,{80,50,50,50})
+166 getOneOfMultiPointWB(90)
+165 setOneOfMultiPointWB(90,{90,50,50,50})
+166 getOneOfMultiPointWB(100)
+165 setOneOfMultiPointWB(100,{100,50,50,50})
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+118 getHsyColorModel(0,0)
+117 setHsyColorModel(0,0,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,1)
+117 setHsyColorModel(0,1,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,2)
+117 setHsyColorModel(0,2,[50, 50, 50, 50, 50, 50, 50])
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+78 getHdrType()
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getRainbowReductionStatus()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+163 getExtDecInfo(format&isimax)
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,458752)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+18 get(0)
+17 set(0,50)
+20 get(0)
+19 set(0,50)
+22 get(0)
+21 set(0,50)
+24 get(0)
+23 set(0,50)
+26 get(0)
+25 set(0,50)
+28 get(0)
+27 set(0,50)
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,393216)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+166 getOneOfMultiPointWB(5)
+165 setOneOfMultiPointWB(5,{5,50,50,50})
+166 getOneOfMultiPointWB(10)
+165 setOneOfMultiPointWB(10,{10,50,50,50})
+166 getOneOfMultiPointWB(20)
+165 setOneOfMultiPointWB(20,{20,50,50,50})
+166 getOneOfMultiPointWB(30)
+165 setOneOfMultiPointWB(30,{30,50,50,50})
+166 getOneOfMultiPointWB(40)
+165 setOneOfMultiPointWB(40,{40,50,50,50})
+166 getOneOfMultiPointWB(50)
+165 setOneOfMultiPointWB(50,{50,50,50,50})
+166 getOneOfMultiPointWB(60)
+165 setOneOfMultiPointWB(60,{60,50,50,50})
+166 getOneOfMultiPointWB(70)
+165 setOneOfMultiPointWB(70,{70,50,50,50})
+166 getOneOfMultiPointWB(80)
+165 setOneOfMultiPointWB(80,{80,50,50,50})
+166 getOneOfMultiPointWB(90)
+165 setOneOfMultiPointWB(90,{90,50,50,50})
+166 getOneOfMultiPointWB(100)
+165 setOneOfMultiPointWB(100,{100,50,50,50})
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+getDynamicBlackType()
+164 ResetPictureToDefault(0,0,851968)
+getDynamicBlackType()
+setDynamicBlackType(1)
+getDynamicBlackType()
+148
+4
+118 getHsyColorModel(0,0)
+117 setHsyColorModel(0,0,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,1)
+117 setHsyColorModel(0,1,[50, 50, 50, 50, 50, 50, 50])
+118 getHsyColorModel(0,2)
+117 setHsyColorModel(0,2,[50, 50, 50, 50, 50, 50, 50])
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+164 ResetPictureToDefault(0,0,1)
+164 ResetPictureToDefault(0,0,2)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+77
+148
+getPictureMode(0)
+164 ResetPictureToDefault(0,-8,0)
+148
+4
+78 getHdrType()
+78 getHdrType()
+186 GetScreenMetaData()
+185 SetScreenMetaData(20,80)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getDlpLumensLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getVibrantHDRXCoeff()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getFDBoostStatus(0)
+getMemcLevel(0)
+getPictureMode(0)
+getDispColorSpace(0,10)
+78 getHdrType()
+getAIContrastStatus(0)
+getAisrType()
+getCurrent3DFormat()
+is3DTo2DEnabled()
+5 getDlpLumensMode()
+78 getHdrType()
+112 getHsyPictureModeEnable(0)
+78 getHdrType()
+116 getTvGammaLevel(0)
+175 GetHDRDyToneMappingStatus(0)
+49 getUcdLevel(0)
+30 get3DNR(0)
+179 getElderColorTone()
+78 getHdrType()
+76 getDolbyVisionTmaxSize()
+77 getDolbyVisionTmaxGain()
+163 getExtDecInfo(function&auto_switcher)
+getPictureMode(0)
+78 getHdrType()
+18 get(0)
+20 get(0)
+22 get(0)
+24 get(0)
+26 get(0)
+28 get(0)
+166 getOneOfMultiPointWB(5)
+118 getHsyColorModel(0,0)
+118 getHsyColorModel(0,1)
+118 getHsyColorModel(0,2)
+78 getHdrType()
+getPictureMode(0)
+186 GetScreenMetaData()
+155 getCustomized3DLut()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+78 getHdrType()
+77
+148
+getPictureMode(0)
 getHumanDetectOnOff()
 getHumanDetectMode()
 get MOVE_AK
