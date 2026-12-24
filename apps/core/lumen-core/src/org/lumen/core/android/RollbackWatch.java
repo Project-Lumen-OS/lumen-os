@@ -33,6 +33,10 @@ public final class RollbackWatch {
     private static final String RESTARTED = "lumen_core_rollback_restart";
     private static final long QUIET_MS = 10_000, QUIET_STEP_MS = 100, STEP_MS = 500, WATCH_MS = 30 * 60_000;
 
+    private static final String THREAD = "lumen-core-watch";
+    /** A quiet process outlives its seconds while the update is being taken away: on a slow unit that takes longer. */
+    private static final long CONDEMNED_MS = 120_000;
+
     private static volatile boolean sQuiet;
 
     private RollbackWatch() {}
@@ -48,18 +52,18 @@ public final class RollbackWatch {
             ApplicationInfo me = app.getApplicationInfo();
             if ((me.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0) return false;
             if (!me.packageName.equals(Application.getProcessName())) return false;
-            String line = CoreHealth.line(me.packageName, app.getPackageManager().getPackageInfo(me.packageName, 0).getLongVersionCode());
+            String line = CoreHealth.line(me.packageName, version(app, me));
             if (line.isEmpty()) return false;
             String said = SystemProperties.get(CoreHealth.PROP_WATCH, "");
             int start = CoreHealth.start(SystemProperties.get(CoreHealth.PROP_STARTS, ""), said, line);
             SystemProperties.set(CoreHealth.PROP_STARTS, line + " " + start);
-            boolean quiet = CoreHealth.quiet(start, said, line);
+            boolean quiet = CoreHealth.quiet(start, said, line, "1".equals(SystemProperties.get("sys.boot_completed", "")));
             if (quiet) {
                 Log.e(TAG, "start " + start + " of " + line + " since the last verdict: waiting for the watchdog");
                 sQuiet = true;
                 Thread.setDefaultUncaughtExceptionHandler((thread, fault) -> park(thread));
             }
-            Thread t = new Thread(() -> watch(app, line, quiet), "lumen-core-watch");
+            Thread t = new Thread(() -> watch(app, line, quiet), THREAD);
             t.setDaemon(true);
             t.start();
             return quiet;
@@ -69,22 +73,41 @@ public final class RollbackWatch {
         }
     }
 
-    private static void watch(Application app, String line, boolean quiet) {
-        boolean refused = OlderImage.here() && StatisticsConsent.refused(app);       // while the data of the app is there
+    /**
+     * The version of the code that this process runs. The package manager may name another one already, when the update is
+     * taken away while the process starts.
+     */
+    private static long version(Application app, ApplicationInfo me) throws Exception {
         try {
-            long end = SystemClock.uptimeMillis() + (quiet ? QUIET_MS : WATCH_MS);
-            while (SystemClock.uptimeMillis() < end) {
+            return ApplicationInfo.class.getField("longVersionCode").getLong(me);
+        } catch (ReflectiveOperationException e) {
+            return app.getPackageManager().getPackageInfo(me.packageName, 0).getLongVersionCode();
+        }
+    }
+
+    private static void watch(Application app, String line, boolean quiet) {
+        boolean older = OlderImage.here(), refused = false, watched = false;
+        try {
+            long begin = SystemClock.uptimeMillis();
+            while (true) {
                 String said = SystemProperties.get(CoreHealth.PROP_WATCH, "");
+                if (older) refused = refusal(app, refused);
                 if (CoreHealth.rolledBack(said, line)) {
-                    if (OlderImage.here()) StatisticsConsent.leave(app, refused);
+                    if (older) leave(app, refused);
                     restart(app, line);
                     return;
                 }
-                if (CoreHealth.judged(said, line)) {
-                    if (quiet) break;
+                if (!CoreHealth.judged(said, line)) {
+                    watched = true;
+                } else if (quiet) {
+                    break;
+                } else if (watched) {
                     SystemProperties.set(CoreHealth.PROP_STARTS, line + " 0");      // the watchdog counts anew next time
                     return;
-                }
+                }                                       // else a verdict from before: the watchdog may only be about to begin
+                long lived = SystemClock.uptimeMillis() - begin;
+                boolean condemned = quiet && CoreHealth.condemned(SystemProperties.get(CoreHealth.PROP_ROLLBACK, ""), line);
+                if (lived > (condemned ? CONDEMNED_MS : quiet ? QUIET_MS : WATCH_MS)) break;
                 Thread.sleep(quiet ? QUIET_STEP_MS : STEP_MS);
             }
         } catch (Throwable t) {
@@ -93,9 +116,30 @@ public final class RollbackWatch {
         if (quiet) Process.killProcess(Process.myPid());
     }
 
+    /** The user's refusal as it stands now. At the start the storage may be locked, and he may refuse any time later. */
+    private static boolean refusal(Application app, boolean before) {
+        try {
+            Boolean chosen = StatisticsConsent.chosen(app);
+            boolean now = chosen != null ? !chosen : before || StatisticsConsent.refused(app);
+            OlderImage.remind(now);
+            return now;
+        } catch (Throwable t) {
+            return before;
+        }
+    }
+
+    private static void leave(Application app, boolean refused) {
+        try {
+            StatisticsConsent.leave(app, refused);
+        } catch (Throwable t) {
+            Log.e(TAG, "refusal for the old Core", t);        // the restart matters more
+        }
+    }
+
     /** The fault is logged already (RuntimeInit). To end the process now would leave nobody alive at the verdict. */
     private static void park(Thread thread) {
         Log.e(TAG, "parked: " + thread.getName());
+        if (THREAD.equals(thread.getName())) Process.killProcess(Process.myPid());       // nobody would wait for the verdict
         while (true) {
             try {
                 Thread.sleep(Long.MAX_VALUE);

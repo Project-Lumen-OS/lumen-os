@@ -72,6 +72,26 @@ public final class OlderImage {
         return Step.NOTHING;
     }
 
+    // ---- a refusal that outlives this Core
+    private static final String REPORTS = "persist.lumen.report.url", NO = "no-statistics";
+
+    /**
+     * The Core of an older image sends automatic reports unless its own switch says no, and that switch is gone when the
+     * watchdog has taken this Core away. It reads one more word, the address for tests, and sends nothing where that is no
+     * address. So the refusal stands there as well as long as it holds. This Core reads the word as nothing
+     * ({@link #reports}), and outside an older image it goes.
+     */
+    public static void remind(boolean refused) {
+        String now = SystemProperties.get(REPORTS, "");
+        if (refused && here() && now.isEmpty()) SystemProperties.set(REPORTS, NO);
+        else if ((!refused || !here()) && NO.equals(now)) SystemProperties.set(REPORTS, "");
+    }
+
+    /** The value of the address for tests, without the word that is meant for an older Core. */
+    public static String reports(String address) {
+        return NO.equals(address) ? "" : address;
+    }
+
     // ---- the user's press and the worker that talks to the updater. The lock is held for a write of the choice, never for
     // a call into the updater, so the main thread does not wait for another app.
     private static final Object CHOICE = new Object();

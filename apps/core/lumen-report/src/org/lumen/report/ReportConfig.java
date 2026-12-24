@@ -46,7 +46,7 @@ public final class ReportConfig {
 
     /** The upload addresses in order, empty when problem reports are off on this image. Any thread. */
     static List<String> urls() {
-        return ReportUrl.choose(prop(PROP_URL_DEBUG), prop(PROP_URL));
+        return ReportUrl.choose(org.lumen.privacy.OlderImage.reports(prop(PROP_URL_DEBUG)), prop(PROP_URL));
     }
 
     /** True when this image sends problem reports at all. */
