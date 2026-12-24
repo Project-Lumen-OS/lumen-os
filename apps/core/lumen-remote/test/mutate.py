@@ -69,7 +69,7 @@ MUTANTS = {
 }
 
 
-def run(name, f, old, new):
+def run(name, f=None, old=None, new=None):
     tmp = tempfile.mkdtemp()
     try:
         root = os.path.join(tmp, "g")
@@ -78,11 +78,12 @@ def run(name, f, old, new):
         # gen_catalog.py --check (run.sh) imports the licence header helper
         os.makedirs(os.path.join(root, "release/ota"))
         shutil.copy2(os.path.join(G, "release/ota/licences.py"), os.path.join(root, "release/ota/licences.py"))
-        path = os.path.join(root, "apps/core/lumen-remote", f)
-        text = open(path, encoding="utf-8").read()
-        if text.count(old) != 1:
-            return "ERROR (anchor found %d times)" % text.count(old)
-        open(path, "w", encoding="utf-8").write(text.replace(old, new))
+        if f:
+            path = os.path.join(root, "apps/core/lumen-remote", f)
+            text = open(path, encoding="utf-8").read()
+            if text.count(old) != 1:
+                return "ERROR (anchor found %d times)" % text.count(old)
+            open(path, "w", encoding="utf-8").write(text.replace(old, new))
         r = subprocess.run(["sh", os.path.join(root, "apps/core/lumen-remote/test/run.sh")], capture_output=True, text=True, timeout=600)
         return "killed" if r.returncode != 0 else "ALIVE"
     finally:
@@ -91,6 +92,9 @@ def run(name, f, old, new):
 
 def main(names):
     todo = names or sorted(MUTANTS)
+    if run("the copy") != "ALIVE":
+        print("the copy is red without a mutant")
+        return 2
     bad = 0
     for n in todo:
         res = run(n, *MUTANTS[n])

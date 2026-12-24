@@ -284,6 +284,8 @@ MUTANTS = [
 
 
 def main():
+    if subprocess.run(['sh', os.path.join(CORE, 'test/game/run.sh')], capture_output=True).returncode != 0:
+        sys.exit('test/game/run.sh is red without a mutant')
     killed = 0
     for name, path, old, new in MUTANTS:
         src = open(path, encoding='utf-8').read()

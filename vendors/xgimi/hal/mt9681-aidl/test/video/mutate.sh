@@ -19,6 +19,8 @@ mut() {   # mut NAME FILE OLD NEW
   OLD="$3" NEW="$4" perl -0pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/' "$W/t/$2"
   if LUMEN_GSI="$W/t" sh "$W/t/$T/check_wiring.sh" >"$W/out" 2>&1; then echo "SURVIVED $1"; bad=1; else killed=$((killed + 1)); fi
 }
+rm -rf "$W/t"; mkdir -p "$W/t"; (cd "$R" && tar cf - $FILES) | (cd "$W/t" && tar xf -)
+LUMEN_GSI="$W/t" sh "$W/t/$T/check_wiring.sh" >"$W/out" 2>&1 || { cat "$W/out"; echo "the copy is red without a mutant"; exit 2; }
 mut wire_install "$X/X50AiPq.java" 'VideoFormatAdapter.install(ctx);' ''
 mut wire_events "$X/X50AiPq.java" 'org.lumen.projector.video.VideoFormat.onTvEvent(type, msg);' ''
 mut wire_mode_set "$X/Gmpf.java" 'if (mode != 0 && mode != 1) throw' 'if (mode > 1) throw'

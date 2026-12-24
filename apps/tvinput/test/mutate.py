@@ -157,10 +157,10 @@ def main():
     files = sorted({m[1] for m in MUTANTS} | {'apps/tvinput/test', 'apps/tvinput/src', ROWS})
     alive = []
     n = 0
-    for name, f, old, new in MUTANTS:
-        if k and k not in name:
+    for name, f, old, new in [('no mutant', ROWS, '', '')] + MUTANTS:
+        if old and k and k not in name:
             continue
-        n += 1
+        n += bool(old)
         with tempfile.TemporaryDirectory() as t:
             for p in files:
                 src, dst = os.path.join(G, p), os.path.join(t, p)
@@ -168,13 +168,17 @@ def main():
                 (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
             p = os.path.join(t, f)
             s = open(p, encoding='utf-8').read()
-            if s.count(old) != 1:
+            if old and s.count(old) != 1:
                 print('BAD  %s: the text is %d times in %s' % (name, s.count(old), f))
                 alive.append(name)
                 continue
             open(p, 'w', encoding='utf-8').write(s.replace(old, new))
             r = subprocess.run(['sh', os.path.join(t, 'apps/tvinput/test/run.sh')], capture_output=True, text=True)
             ok = r.returncode != 0
+            if not old:
+                if ok:
+                    sys.exit('the copy is red without a mutant:\n' + (r.stdout + r.stderr)[-2000:])
+                continue
             print(('killed ' if ok else 'ALIVE  ') + name)
             if not ok:
                 alive.append(name)

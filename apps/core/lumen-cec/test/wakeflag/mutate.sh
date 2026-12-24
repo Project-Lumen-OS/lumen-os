@@ -26,6 +26,7 @@ i=0
 for f in $FILES; do i=$((i + 1)); cp "$G/$f" "$T/$i"; done
 restore() { i=0; for f in $FILES; do i=$((i + 1)); cp "$T/$i" "$G/$f"; done; }
 trap 'restore; rm -rf "$T"' EXIT
+sh "$HERE/run.sh" >/dev/null 2>&1 || { echo "test/wakeflag/run.sh is red without a mutant"; exit 2; }
 killed=0; alive=0
 mutant() { # FILE OLD NEW NAME
     restore

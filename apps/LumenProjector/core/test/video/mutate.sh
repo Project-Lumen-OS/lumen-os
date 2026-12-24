@@ -21,6 +21,8 @@ mut() {   # mut NAME FILE OLD NEW
   OLD="$3" NEW="$4" perl -0pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/' "$W/t/$2"
   if sh "$W/t/test/video/run.sh" >"$W/out" 2>&1; then echo "SURVIVED $1"; bad=1; else killed=$((killed + 1)); fi
 }
+rm -rf "$W/t"; mkdir -p "$W/t"; (cd "$R" && tar cf - $FILES) | (cd "$W/t" && tar xf -)
+sh "$W/t/test/video/run.sh" >"$W/out" 2>&1 || { cat "$W/out"; echo "the copy is red without a mutant"; exit 2; }
 mut bit_hlg "$RULES" 'HLG(8)' 'HLG(4)'
 mut bit_dv "$RULES" 'DOLBY_VISION(4)' 'DOLBY_VISION(8)'
 mut key_name "$RULES" '"curtain_guide_shown_" + name()' '"curtain_guide_" + name()'
