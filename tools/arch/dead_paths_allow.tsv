@@ -1,4 +1,3 @@
 # tools/arch/dead_paths_allow.tsv: deliberate mentions of a repository path that is not in this tree (tools/arch/dead_paths.sh).
 # FILE<TAB>PATH<TAB>why. Keep it short: a caller of a moved or deleted file is fixed, never listed here.
 tools/play6/check_signers.py	devices/g0058/gms/signers.tsv	the signers of a Google test edition that is not published: the tool checks them only where the file is
-tools/release/ota.sh	tools/devices/installer_index.py	the list of the separate Lumen Installer: the script says itself that this tree has none
