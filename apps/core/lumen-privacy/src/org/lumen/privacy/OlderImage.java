@@ -56,6 +56,21 @@ public final class OlderImage {
         return sUpdater == Updater.NONE || sUpdater == Updater.ON;
     }
 
+    /** What is left to do after the updater has said how its switch stands. */
+    public enum Step { NOTHING, SWITCH_OFF, STORE_OFF, ASK_AGAIN }
+
+    /**
+     * {@code said}: the updater's answer; {@code chosen}: the user's stored choice, null without one; {@code waiting}: a
+     * change of his has not reached the updater yet. A stored no always wins and is repeated until the updater has it. A
+     * stored yes is never pushed: an updater that is off then was switched off elsewhere, after a return to the old Core.
+     */
+    public static Step next(Updater said, Boolean chosen, boolean waiting) {
+        if (said == Updater.UNKNOWN) return Step.ASK_AGAIN;
+        if (said == Updater.ON && Boolean.FALSE.equals(chosen)) return Step.SWITCH_OFF;
+        if (said == Updater.OFF && Boolean.TRUE.equals(chosen) && !waiting) return Step.STORE_OFF;
+        return Step.NOTHING;
+    }
+
     /** The user's choice for the updater as well. It counts from now on, and its answer corrects it. */
     public static void tell(boolean on) {
         if (!here() || sUpdater == Updater.NONE) return;

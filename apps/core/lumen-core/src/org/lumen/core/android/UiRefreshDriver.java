@@ -165,15 +165,19 @@ public final class UiRefreshDriver {
             if (!raised) p.edit().putBoolean(RAISED, true).putFloat(BEFORE, UiRefresh.before(now)).commit();
             put(cr, want);
             Log.i(TAG, "UI at " + want + " Hz (min_refresh_rate " + now + " -> " + want + ")");
-        } else if (raised) {
+        } else {
             giveBack(c);
         }
     }
 
-    /** Gives the value back that the last raise found, once. */
+    /** Gives the value back that the last raise found, once. A raise without a note is the leftover of a Core that is gone. */
     private static void giveBack(Context c) {
         SharedPreferences p = prefs(c);
-        if (!p.getBoolean(RAISED, false)) return;
+        if (!p.getBoolean(RAISED, false)) {
+            float now = Settings.System.getFloat(c.getContentResolver(), KEY, 0f);
+            if (UiRefresh.before(now) != now) put(c.getContentResolver(), UiRefresh.before(now));
+            return;
+        }
         float before = p.getFloat(BEFORE, 0f);
         put(c.getContentResolver(), before);
         p.edit().remove(RAISED).remove(BEFORE).commit();

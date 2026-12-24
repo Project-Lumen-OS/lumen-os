@@ -36,6 +36,8 @@ public final class OtaStateReceiver extends BroadcastReceiver {
 
     static final String PREFS = "lumen_power";
     static final String K_REBOOT_WHEN_OFF = "ota_reboot_when_off";
+    /** The boot of the request. Whoever has restarted since has what it was for; a request without one is from an older Core. */
+    static final String K_REBOOT_BOOT = "ota_reboot_when_off_boot";
 
     @Override
     public void onReceive(Context ctx, Intent i) {
@@ -45,7 +47,7 @@ public final class OtaStateReceiver extends BroadcastReceiver {
             if (i.hasExtra(EXTRA_BUSY)) StrGate.setOtaBusy(i.getBooleanExtra(EXTRA_BUSY, false));
             if (i.hasExtra(EXTRA_REBOOT_WHEN_OFF)) {
                 boolean v = i.getBooleanExtra(EXTRA_REBOOT_WHEN_OFF, false);
-                prefs(app).edit().putBoolean(K_REBOOT_WHEN_OFF, v).apply();
+                prefs(app).edit().putBoolean(K_REBOOT_WHEN_OFF, v).putString(K_REBOOT_BOOT, org.lumen.projector.Hal.bootId()).apply();
                 Log.i(TAG, "update: restart when turned off = " + v);
             }
             Ui.main().post(() -> StandbyController.onGateChanged(app, "updater"));
@@ -58,22 +60,28 @@ public final class OtaStateReceiver extends BroadcastReceiver {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** True once (cleared here): the updater asked for a reboot at the next turn-off. */
+    /** Asked for, and in this boot. */
+    private static boolean asked(SharedPreferences p) {
+        return p.getBoolean(K_REBOOT_WHEN_OFF, false) && org.lumen.projector.Hal.bootId().equals(p.getString(K_REBOOT_BOOT, ""));
+    }
+
     /** A reboot for an update waits for the next screen off ({@link #consumeRebootWhenOff} not called yet). */
     static boolean rebootWhenOffPending(Context app) {
         try {
-            return prefs(app).getBoolean(K_REBOOT_WHEN_OFF, false);
+            return asked(prefs(app));
         } catch (Throwable t) {
             return false;
         }
     }
 
+    /** True once (cleared here): the updater or the Store asked for a reboot at the next turn-off. */
     static boolean consumeRebootWhenOff(Context app) {
         try {
             SharedPreferences p = prefs(app);
             if (!p.getBoolean(K_REBOOT_WHEN_OFF, false)) return false;
+            boolean now = asked(p);
             p.edit().putBoolean(K_REBOOT_WHEN_OFF, false).commit();
-            return true;
+            return now;
         } catch (Throwable t) {
             Log.w(TAG, "reboot-when-off pref: " + t);
             return false;
