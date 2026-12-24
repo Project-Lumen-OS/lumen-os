@@ -602,6 +602,8 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         cell("Files\t*\t", "package", "org.lumen.other").let { check(it[0] == "CODE" && "is the package org.lumen.files" in it[4]) { "$it" } }
         cell("Home\t*\t", "code", "x").let { check(it[0] == "ROW" && "no version code" in it[4]) { "$it" } }
         cell("Home\t*\t", "seen", "pins").let { check(it[0] == "ROW") { "$it" } }
+        // What the Store has delivered goes on running until an image has a higher code.
+        cell("Home\t*\t", "seen", "store").let { check(it[0] == "CODE" && "code 110, and 110 went out" in it[4]) { "$it" } }
         // An app without a word, a word about nobody, and a package that never went out.
         val setup = sick { all -> all.filterNot { it.startsWith("Setup\t") } }.single()
         check(setup[0] == "NO_ROW" && "LumenSetup" in setup[4]) { "$setup" }
@@ -610,7 +612,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         check(sick { all -> all.map { if (it.startsWith("Files\t*\t")) "Files\t*\torg.lumen.files\t-\t-\t-\t-\t-" else it } }.isEmpty())
         val none = runner.desk({ image() }).tables().also { Files.delete(it.resolve(PublishedCodes.TABLE)) }
         check(found(none).single { it[2] == PublishedCodes.TABLE }[0] == "FAILED")
-        named += 5
+        named += 6
         "named"
     },
 )
