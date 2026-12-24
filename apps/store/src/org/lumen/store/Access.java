@@ -298,16 +298,21 @@ public final class Access {
      * The offers with Core first (2026-12-13): a module that only this unit's Core API keeps back becomes
      * NEEDS_CORE when the catalog offers a Core update that answers its {@code min_core}; its page then offers that Core
      * update. A staged Core update ({@code staged}: version codes of Core updates waiting for the restart, by package)
-     * shows as RESTART and is not offered again. Order kept.
+     * shows as RESTART whatever the catalog offers by now: Android takes no second one before the restart. Its build is there only if it is the
+     * staged version. Order kept.
      */
     public static List<Offer> coreFirst(List<Offer> offers, Unit u, Map<String, Long> staged) {
         Offer core = null;
         List<Offer> out = new ArrayList<>(offers.size());
         for (Offer o : offers) {
-            if (o.module.kind == Catalog.Kind.CORE && o.state == State.UPDATE) {
+            if (o.module.kind == Catalog.Kind.CORE && (o.state == State.UPDATE || o.state == State.INSTALLED)) {
                 Long waiting = staged == null ? null : staged.get(o.module.pkg);
-                if (waiting != null && waiting >= o.build.versionCode) {
-                    o = new Offer(o.module, State.RESTART, o.build, false, Kept.BUILT_IN);
+                if (waiting != null) {
+                    boolean same = o.build != null && waiting == o.build.versionCode;
+                    o = new Offer(o.module, State.RESTART, same ? o.build : null, false, Kept.BUILT_IN);
+                } else if (o.state == State.INSTALLED) {
+                    out.add(o);
+                    continue;
                 } else if (core == null || o.build.coreApi > core.build.coreApi) {
                     core = o;
                 }

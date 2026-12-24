@@ -118,7 +118,7 @@ final class StoreView {
                     case REFUSED: it = new Item(o, Line.REFUSED, "", 0); break;
                     case NEEDS_OS: it = new Item(o, Line.NEEDS_OS, o.build.minOs, 0); break;
                     case NEEDS_CORE: it = new Item(o, Line.NEEDS_CORE, o.build.versionName, 0); break;
-                    case RESTART: it = new Item(o, Line.RESTART, o.build.versionName, 0, Op.Why.NONE, have); break;
+                    case RESTART: it = new Item(o, Line.RESTART, o.build == null ? "" : o.build.versionName, 0, Op.Why.NONE, have); break;
                     default: it = new Item(o, Line.INSTALLED, have, 0, Op.Why.NONE, have); break;
                 }
             }

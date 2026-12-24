@@ -3,7 +3,9 @@ package org.lumen.store;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
+import android.widget.Toast;
 
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
@@ -23,6 +25,11 @@ public final class StoreActivity extends Activity implements Engine.Listener {
     private ShowcaseView showcase;
     /** The package whose page is open, or null for the showcase. */
     private String open;
+    /** How long the button for the restart is there before it works: it comes by itself in the place of Update, under a thumb that may still press. */
+    private static final long RESTART_REST_MS = 1500;
+    /** Since when the open page offers the restart, 0 if it does not; and whether it was pressed. */
+    private long restartSince;
+    private boolean restarting;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -74,6 +81,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         Shelf s = engine.shelf();
         Shelf.Card card = open == null ? null : s.card(open);
         if (card == null) open = null;
+        if (card == null || card.state != Shelf.State.RESTART) restartSince = 0;
+        else if (restartSince == 0) restartSince = SystemClock.elapsedRealtime();
         if (card != null) {
             ModulePackage mp = ModulePackage.of(this, card);
             page(new DetailView(this, pal, lang(), card, mp, engine, this::act));
@@ -103,6 +112,8 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         }
     }
 
+    private void say(int text) { Toast.makeText(getApplicationContext(), text, Toast.LENGTH_LONG).show(); }
+
     /** A button of a page (DetailView): INSTALL and UPDATE install the build that page shows, nothing else installs. */
     private void act(Actions.Action a, Shelf.Card card) {
         Access.Offer o = card.item.offer;
@@ -119,8 +130,14 @@ public final class StoreActivity extends Activity implements Engine.Listener {
                 return;
             }
             case RESTART:                                     // a restart, or one more start of Lumen OS Live (Restart)
+                if (restarting || restartSince == 0 || SystemClock.elapsedRealtime() - restartSince < RESTART_REST_MS) return;
+                restarting = true;
+                say(R.string.store_restarting);
                 new Thread(() -> {
-                    if (!Restart.now(this)) runOnUiThread(() -> android.widget.Toast.makeText(this, R.string.store_failed, android.widget.Toast.LENGTH_LONG).show());
+                    if (!Restart.now(getApplicationContext())) runOnUiThread(() -> {
+                        restarting = false;
+                        say(R.string.store_failed);
+                    });
                 }, "store-restart").start();
                 return;
             case REMOVE:

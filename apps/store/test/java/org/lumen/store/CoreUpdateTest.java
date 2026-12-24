@@ -234,8 +234,20 @@ public final class CoreUpdateTest {
         assertThat(out.get(0).state).isEqualTo(Access.State.RESTART);
         assertThat(Access.waiting(out)).isEqualTo(0);                          // not staged twice, nothing to confirm
         assertThat(out.get(1).state).isEqualTo(Access.State.HIDDEN);           // nothing to offer first any more
-        staged.put("org.lumen.projector", 200L);                               // an older staged one: offer the newer
-        assertThat(Access.coreFirst(Arrays.asList(core, mod), Z9X, staged).get(0).state).isEqualTo(Access.State.UPDATE);
+        assertThat(out.get(0).build).isSameInstanceAs(core.build);
+        // Android takes no second one before the restart, so an older staged one still waits for it, and the page names no version of the catalog
+        for (long other : new long[] {199L, 0L}) {
+            staged.put("org.lumen.projector", other);
+            Access.Offer older = Access.coreFirst(Arrays.asList(core, mod), Z9X, staged).get(0);
+            assertThat(older.state).isEqualTo(Access.State.RESTART);
+            assertThat(older.build).isNull();
+            assertThat(StoreView.of(Arrays.asList(older), Collections.emptyMap(), Collections.emptyMap()).installed.get(0).version).isEmpty();
+        }
+        // and also when the catalog has gone back to the Core of the image
+        Access.Offer same = Access.decide(c.module("core"), Z9X, image(201, OTHER), KEY);
+        assertThat(same.state).isEqualTo(Access.State.INSTALLED);
+        assertThat(Access.coreFirst(Arrays.asList(same), Z9X, staged).get(0).state).isEqualTo(Access.State.RESTART);
+        assertThat(Access.coreFirst(Arrays.asList(same), Z9X, null).get(0).state).isEqualTo(Access.State.INSTALLED);
         // the Store screen: RESTART is installed with its line, NEEDS_CORE is available with the Core action
         List<Access.Offer> needs = Access.coreFirst(Arrays.asList(core, mod), Z9X, null);
         StoreView v = StoreView.of(Access.coreFirst(Arrays.asList(core, mod), Z9X, Collections.singletonMap("org.lumen.projector", 201L)),

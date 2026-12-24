@@ -361,13 +361,27 @@ public final class EngineInstallTest {
     @Test
     public void theRestartForAnUpdateComesBackToLive() {
         java.util.List<String> did = new java.util.ArrayList<>();
-        assertThat(Restart.run(false, () -> did.add("again"), () -> did.add("restart"))).isTrue();
+        java.util.function.BooleanSupplier again = () -> did.add("again");
+        Runnable undo = () -> did.add("undo"), restart = () -> did.add("restart"), broken = () -> { throw new IllegalStateException("no restart"); };
+        assertThat(Restart.run(false, again, undo, restart)).isTrue();
         assertThat(did).containsExactly("restart");
         did.clear();
-        assertThat(Restart.run(true, () -> did.add("again"), () -> did.add("restart"))).isTrue();
+        assertThat(Restart.run(true, again, undo, restart)).isTrue();
         assertThat(did).containsExactly("again", "restart").inOrder();
         did.clear();
-        assertThat(Restart.run(true, () -> false, () -> did.add("restart"))).isFalse();
-        assertThat(did).isEmpty();
+        assertThat(Restart.run(true, () -> false, undo, restart)).isFalse();          // the answer may be no although it was written down
+        assertThat(did).containsExactly("undo");
+        did.clear();
+        for (boolean live : new boolean[] {true, false}) {
+            try {
+                Restart.run(live, again, undo, broken);
+                throw new AssertionError("nobody heard of it");
+            } catch (IllegalStateException e) {
+                assertThat(e).hasMessageThat().isEqualTo("no restart");
+            }
+        }
+        assertThat(did).containsExactly("again", "undo").inOrder();
+        assertThat(Engine.whenOff(true)).isFalse();                                   // a turn-off ends Live, so it stays a turn-off there
+        assertThat(Engine.whenOff(false)).isTrue();
     }
 }
