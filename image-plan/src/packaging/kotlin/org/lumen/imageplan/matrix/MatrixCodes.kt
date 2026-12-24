@@ -40,7 +40,7 @@ internal fun matrixCodes(module: Path, assigned: AppAssignment, whole: Boolean, 
             val before = "$app has the version code $code, and ${row.code} went out with ${row.release}"
             when {
                 now.owner != row.owner -> say(MatrixIssue.CODE, pair, lines[row], "$app is the package ${now.owner}, and it went out as ${row.owner}")
-                row.code == null || code >= row.code -> if (row.waits != null) say(MatrixIssue.CODE, pair, lines[row], "$app has the version code $code, so nothing waits for the owner any more")
+                row.least == null || code >= row.least -> if (row.waits != null) say(MatrixIssue.CODE, pair, lines[row], "$app has the version code $code, so nothing waits for the owner any more")
                 code == row.waits -> waiting.getOrPut(before) { sortedSetOf() } += pair.profile.id
                 else -> say(MatrixIssue.CODE, pair, lines[row], before)
             }
