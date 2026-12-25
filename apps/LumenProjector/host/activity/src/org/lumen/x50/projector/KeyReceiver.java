@@ -108,6 +108,12 @@ public final class KeyReceiver extends BroadcastReceiver {
         if (isFocusKey(e.getKeyCode())
                 && X50LampOff.get(c).eats(LampOffKey.FOCUS, down, e.getRepeatCount(), e.getDownTime())) return;
         boolean up = e.getAction() == KeyEvent.ACTION_UP;
+        // an auto keystone, also the vendor's own, runs the focus motor itself, and its camera measures the pattern on the
+        // wall: a focus key does nothing then and shows nothing, only the end of a held one still stops the lens
+        if (isFocusKey(e.getKeyCode()) && GeometryOwner.keystoneRuns()) {
+            if (up) Focuser.stop();
+            return;
+        }
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_TV_INPUT:                 // Source: lumen-source, the first DOWN as stock
                 if (down && e.getRepeatCount() == 0) SourceReceiver.press(c, "key");
