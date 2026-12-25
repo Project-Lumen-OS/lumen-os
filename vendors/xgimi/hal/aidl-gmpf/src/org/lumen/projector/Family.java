@@ -537,9 +537,8 @@ public final class Family {
         return org.lumen.projector.hal.GmpfClient.nuiReaderReady();
     }
 
-    /** The vendor UI watchdog while the eye mask is up (114 / 115, eye/EyeWatchdog). Main thread. */
+    /** No vendor UI watchdog on the HB: its calls (DisplayManager 99 / 100) are not in the code table (devices/g0130/research/banned.tsv). */
     public static void eyeWatchdog(boolean on) {
-        org.lumen.projector.eye.EyeWatchdog.arm(on);
     }
 
     /** KeyReceiver: stop a manual focus move (posts; sends 2 only if the motor moves). */

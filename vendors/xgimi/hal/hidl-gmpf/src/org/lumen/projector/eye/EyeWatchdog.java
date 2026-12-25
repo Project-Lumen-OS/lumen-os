@@ -12,7 +12,7 @@ import org.lumen.projector.hal.NuiNotReadyException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * The vendor UI watchdog of the eye protection mask on the gmpf families (Family.eyeWatchdog): while the opaque
+ * The vendor UI watchdog of the eye protection mask on the HIDL gmpf family (Family.eyeWatchdog): while the opaque
  * mask is up, 115 uiHeartBeatSet arms the stock NativeUIWatch and 114 uiHeartBeatDo beats every second on the own
  * "lumen-eye" thread (Hal.runEye), so the vendor restores the light itself if this process dies. Main thread only.
  */

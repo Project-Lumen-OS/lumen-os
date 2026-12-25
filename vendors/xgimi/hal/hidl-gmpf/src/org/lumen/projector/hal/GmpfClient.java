@@ -134,13 +134,6 @@ public final class GmpfClient extends GmpfBase<Integer> {
     //
     // (141 translationKst: un-parked in Lumen OS 1.0.4, the picture position of the zoom screen.)
     //
-    // /** 87 / 88: eye protection mode, 0 follow / 1 safe. TSV 88 W=writeInt32 R=readBool. */
-    // public int getEyeProtectionMode() throws RemoteException { return callRetI32(GET_HUMAN_DETECT_MODE); }
-    //
-    // public boolean setEyeProtectionMode(HumanDetectMode m) throws RemoteException {
-    //     return callI32RetBool(SET_HUMAN_DETECT_MODE, m.wire);
-    // }
-    //
     // (670 / 671 noise reduction, 651 / 655 local contrast, 111 / 112 colour space: un-parked in Lumen OS 1.0.4
     // for the professional picture settings, see the picture section.)
     //
