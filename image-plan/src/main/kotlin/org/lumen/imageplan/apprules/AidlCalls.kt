@@ -73,8 +73,8 @@ internal class AidlCalls(private val tree: AppTree) {
             val row = rows[call.key] ?: run { problems += "$call is not in ${allowed.name}, so nobody has allowed it"; null } ?: continue
             val values = row.column(VALUES)
             call.values?.let(Values::fault)?.let { problems += "$call $it" }
-            if (values != call.values) problems += "$call may have the values ${call.values}, and ${row.at} allows $values"
-            if (row.column(FIRMWARE) != call.firmware) problems += "$call is for the firmwares ${call.firmware}, and ${row.at} says ${row.column(FIRMWARE)}"
+            if (values != call.values) problems += "$call may have ${call.values?.let { "the values $it" } ?: "any values"}, and ${row.at} allows ${values ?: "any"}"
+            if (row.column(FIRMWARE) != call.firmware) problems += "$call is for ${call.firmware?.let { "the firmwares $it" } ?: "every firmware"}, and ${row.at} says ${row.column(FIRMWARE) ?: "every one"}"
         }
         return problems + (rows - calls.map { it.key }.toSet()).values.map { "${it.at}: the app has no call ${it[0]} ${it[1]} ${it[2]}. The list has to be exact" }
     }

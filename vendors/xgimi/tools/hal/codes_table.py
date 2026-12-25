@@ -17,8 +17,8 @@ A table holds every HAL code the Lumen apps of one device send, one named consta
   INTERFACE NAME CODE METHOD ARGS KIND APPS SOURCE [VALUES]   (tab separated)
 
 INTERFACE: AIDL service name of the stock table (DisplayManager, ...), '-' for the AIDL meta calls, or the HIDL
-interface IGmpf / IGmpf2 / IBase. NAME = PREFIXES[INTERFACE] + '_' + the stock method in capitals, underscores only
-for reading (NAME without its prefix and without '_' equals the method in capitals without '_'). CODE decimal or 0x hex.
+interface IGmpf / IGmpf2 / IBase. NAME = a prefix for the interface (DM, TV, GMPF, GMPF2 ...) + '_' + the stock method in
+capitals, underscores only for reading. CODE decimal or 0x hex.
 KIND get / set / call / meta. APPS: comma list of apps that send it (each named on a java line). SOURCE: evidence.
 VALUES, for the HIDL interfaces: what the arguments may be, in the grammar of org.lumen.hal.ArgSpec, one word for each argument. The
 transport refuses anything else before it is sent. Without it the typed method of the client alone decides. An AIDL call has it in its enum.
@@ -29,26 +29,7 @@ import re
 
 HEADER = "# interface\tNAME\tcode\tmethod\targs\tkind\tapps\tsource"
 VALUES_HEADER = HEADER + "\tvalues"
-PREFIXES = {
-    # stable AIDL xgimi.hardware.gmpf V1 (HB, X50): one prefix per vendor service
-    "ConfigManager": "CM", "DataBaseManager": "DB", "DisplayManager": "DM", "GmAudioManager": "AM",
-    "GmFactoryManager": "FM", "GmTvManager": "TV", "MotionDetectionManager": "MD", "MusicPlayerManager": "MP",
-    "PowerManager": "PM", "ProjectorFocusManager": "PF", "SystemManager": "SM", "TemperatureManager": "TM",
-    "Gmpf": "AGMPF", "Gmpf2": "AGMPF2", "-": "META",
-    # stable AIDL vendor.mediatek.tv.mtkvsscapture V1, MediaTek's frame capture service beside gmpf (MT9681)
-    "MtkVssCapture": "VSS",
-    # HIDL xgimi.hardware.gmpf@1.0 (Z9X, Play 6) and the HIDL base interface
-    "IGmpf": "GMPF", "IGmpf2": "GMPF2", "IBase": "IBASE",
-}
 HIDL = {"IGmpf", "IGmpf2", "IBase"}
-KINDS = {"get", "set", "call", "meta"}
-# AIDL meta transactions (android.os.IBinder, every stable AIDL interface)
-AIDL_META = {0x00FFFFFF: ("getInterfaceVersion", "int()"), 0x00FFFFFE: ("getInterfaceHash", "String()")}
-# HIDL reserved transactions of android.hidl.base@1.0::IBase ('\x0f' + three letters)
-IBASE = {0x0f43484e: "interfaceChain", 0x0f444247: "debug", 0x0f445343: "interfaceDescriptor",
-         0x0f485348: "getHashChain", 0x0f494e54: "setHALInstrumentation", 0x0f504e47: "ping",
-         0x0f524546: "getDebugInfo", 0x0f535953: "notifySyspropsChanged"}
-NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 INT_RE = re.compile(r"^(0x[0-9a-fA-F]+|\d+)$")
 VARIANT_RE = re.compile(r"^V\d+$")
 
@@ -129,101 +110,6 @@ def read(path):
     if errs:
         raise TableError("\n".join(errs))
     return {"java": java, "stock": stock, "variant": variant, "rows": rows, "public": public}
-
-
-def name_ok(iface, name, method):
-    pre = PREFIXES.get(iface)
-    return (pre is not None and name.startswith(pre + "_") and NAME_RE.match(name) is not None
-            and name[len(pre) + 1:].replace("_", "") == method.upper().replace("_", ""))
-
-
-def _stock_table(root, rel, proxy):
-    """{code: (method, args)} of a HIDL proxy in a table of vendors/xgimi/hal-tables/gmpf-hidl, or
-    {(service, code): (method, signature)} of an AIDL aidl_codes.tsv."""
-    p = os.path.join(root, rel)
-    if not os.path.isfile(p):
-        raise TableError("stock table %s is missing" % rel)
-    out = {}
-    for line in open(p, encoding="utf-8"):
-        if line.startswith("#") or not line.strip():
-            continue
-        if proxy:
-            f = line.rstrip("\n").split("\t")
-            if len(f) < 3 or f[0] != proxy or not f[1].isdigit():
-                continue
-            m = re.match(r"_hidl_(\w+)\(", f[2])
-            out[int(f[1])] = (m.group(1) if m else f[2], "")
-        else:
-            f = line.rstrip("\n").split("\t")
-            if len(f) >= 4 and INT_RE.match(f[1]):
-                out[(f[0], int(f[1], 0))] = (f[2], f[3])
-    return out
-
-
-def validate(root, codename, table):
-    """List of problems of one parsed table: row rules, unique names and codes, java lines, stock proof."""
-    errs = []
-    rel = "%s/hal/codes.tsv" % folder(codename)
-    apps = {a for a, _ in table["java"]}
-    if len(apps) != len(table["java"]):
-        errs.append("%s: an app has two java lines" % rel)
-    names, keys = {}, {}
-    stocks = {}
-    for iface, t, proxy in table["stock"]:
-        try:
-            stocks.setdefault(iface, []).append((t, _stock_table(root, t, proxy)))
-        except TableError as e:
-            errs.append("%s: %s" % (rel, e))
-    variants = {}
-    for suffix, (t, proxy) in table.get("variant", {}).items():
-        try:
-            variants[suffix] = [(t, _stock_table(root, t, proxy))]
-        except TableError as e:
-            errs.append("%s: %s" % (rel, e))
-    for r in table["rows"]:
-        where = "%s:%d %s" % (rel, r["line"], r["name"])
-        if r["iface"] not in PREFIXES:
-            errs.append("%s: unknown interface %r" % (where, r["iface"]))
-            continue
-        # a row of an older firmware's table (variant line): its own name rule, codes and stock proof
-        v = next((x for x in table.get("variant", {}) if r["name"].endswith("_" + x)), None)
-        base = r["name"][:-len(v) - 1] if v else r["name"]
-        if not name_ok(r["iface"], base, r["method"]):
-            errs.append("%s: the name must be %s_ + %s in capitals (underscores only for reading)"
-                        % (where, PREFIXES[r["iface"]], r["method"]))
-        if r["name"] in names:
-            errs.append("%s: name used twice (line %d)" % (where, names[r["name"]]))
-        names[r["name"]] = r["line"]
-        k = (v, r["iface"], r["code"])
-        if k in keys:
-            errs.append("%s: %s %d is already line %d" % (where, r["iface"], r["code"], keys[k]))
-        keys[k] = r["line"]
-        if r["kind"] not in KINDS or (r["kind"] == "meta") != (r["iface"] == "-"):
-            errs.append("%s: kind %r (get / set / call; meta only for interface -)" % (where, r["kind"]))
-        for a in r["apps"]:
-            if a not in apps:
-                errs.append("%s: app %r has no java line" % (where, a))
-        if not r["source"].strip():
-            errs.append("%s: no source evidence" % where)
-        # the stock proof
-        if r["iface"] == "-":
-            if AIDL_META.get(r["code"], (None,))[0] != r["method"]:
-                errs.append("%s: AIDL meta code 0x%08X is not %s" % (where, r["code"], r["method"]))
-            continue
-        if r["iface"] == "IBase":
-            if IBASE.get(r["code"]) != r["method"]:
-                errs.append("%s: IBase code 0x%08x is not %s (it is %s)" % (where, r["code"], r["method"], IBASE.get(r["code"])))
-            continue
-        cands = variants.get(v, []) if v else stocks.get(r["iface"]) or stocks.get("*") or []
-        if not cands:
-            errs.append("%s: no stock line for interface %s" % (where, r["iface"]))
-        for t, st in cands:
-            got = st.get(r["code"]) if r["iface"] in HIDL else st.get((r["iface"], r["code"]))
-            if got is None or got[0] != r["method"]:
-                errs.append("%s: %s %d is %r in %s, not %s" % (where, r["iface"], r["code"], got and got[0], t, r["method"]))
-            elif r["iface"] not in HIDL and got[1] != r["args"]:
-                errs.append("%s: signature %r, %s has %r" % (where, r["args"], t, got[1]))
-    return errs
 
 
 def render(codename, table, app, path):

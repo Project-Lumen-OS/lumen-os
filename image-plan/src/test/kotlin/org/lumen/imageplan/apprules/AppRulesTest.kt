@@ -115,7 +115,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
     },
     "firmwares of a call" to {
         // 7 opens a page on the old firmware and moves the lens on the new one.
-        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", "is for the firmwares null, and $ALLOWED:5 says PAGE", change = listOf(one(CALLS, ", GmpfFirmware.PAGE", "")))
+        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", "is for every firmware, and $ALLOWED:5 says PAGE", change = listOf(one(CALLS, ", GmpfFirmware.PAGE", "")))
         named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.LENS"), table(ALLOWED, "fw:PAGE", "fw:LENS"))
         named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one("$AIDL/GmpfFirmware.java", "PAGE(GmpfHash.OLD)", "PAGE(GmpfHash.OLD, GmpfHash.NEW)"))
         named("names no firmwares of GmpfFirmware: NONE", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.NONE"), table(ALLOWED, "fw:PAGE", "fw:NONE"))
@@ -127,7 +127,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("GET, LampManager 6 getLamp, is not in $ALLOWED, so nobody has allowed it", table(ALLOWED, "LampManager\t6\tgetLamp\tint()\tthe light\n", ""))
         named("$ALLOWED:7: the app has no call LampManager 9 resetLamp", ALLOWED to plain.getValue(ALLOWED) + "LampManager\t9\tresetLamp\tvoid()\tnobody sends it\n")
         named("PAGE, LensManager 7 openPage, may have the values 0..2, and $ALLOWED:5 allows 0..1", one(CALLS, "\"0..1\"", "\"0..2\""))
-        named("GET, LampManager 6 getLamp, may have the values null, and $ALLOWED:4 allows 1", table(ALLOWED, "getLamp\tint()\t", "getLamp\tint()\targs:1\t"))
+        named("GET, LampManager 6 getLamp, may have any values, and $ALLOWED:4 allows 1", table(ALLOWED, "getLamp\tint()\t", "getLamp\tint()\targs:1\t"))
         for (values in listOf("1..0", "1,,2", "x", "f:1..0", "b5:0..1", "s:0", "99999999999", "d:1")) named("\" in \"$values\" is no value of an argument", one(CALLS, "\"0..1\"", "\"$values\""), table(ALLOWED, "args:0..1", "args:$values"))
         for (values in listOf("-", "1|2|5", "-5..5,f:0", "f:-1.5..2;7", "d:-0.02..0.02", "1..9,s:512", "7,b4:0..100,b3:0..100")) check(faults(one(CALLS, "\"0..1\"", "\"$values\""), table(ALLOWED, "args:0..1", "args:$values")).isEmpty()) { values }
     },
