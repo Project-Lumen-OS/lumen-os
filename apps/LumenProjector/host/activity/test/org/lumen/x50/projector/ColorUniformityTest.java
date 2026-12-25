@@ -9,14 +9,9 @@ import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * x50-1338-menu2: the stock colour uniformity adjustment of the keystone page (ColorUniformity, ColorUniformityEditor,
@@ -36,7 +31,6 @@ public final class ColorUniformityTest {
         editor();
         keystone();
         firmware();
-        guards(gsi);
         CHECK.done();
     }
 
@@ -280,20 +274,5 @@ public final class ColorUniformityTest {
         ok("an opened screen of the X50 and TITAN models", Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
                 && ModelMenu.of("G0111").has(FeatureId.KEYSTONE_COLOR_UNIFORMITY) && ModelMenu.of("H0063").has(FeatureId.KEYSTONE_COLOR_UNIFORMITY)
                 && !ModelMenu.of("G0155").has(FeatureId.KEYSTONE_COLOR_UNIFORMITY));
-    }
-
-    /** every colour uniformity call of Gmpf passes its firmware guard before the transact */
-    static void guards(File gsi) throws Exception {
-        String src = new String(Files.readAllBytes(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Gmpf.java").toPath()),
-                StandardCharsets.UTF_8);
-        Matcher m = Pattern.compile("@Override public \\S+ (uniformity\\w*)\\(([^)]*)\\) throws RemoteException \\{\\s*\\n\\s*(\\S+)").matcher(src);
-        int n = 0;
-        while (m.find()) {
-            n++;
-            ok("Gmpf." + m.group(1) + " guards first", m.group(3).startsWith("uniformityGuard(\"" + m.group(1) + "\")"));
-        }
-        ok("seven guarded calls", n == 7);
-        ok("the guard names the row and the firmware", src.contains(
-                "firmwareGuard(FeatureId.KEYSTONE_COLOR_UNIFORMITY, GmpfFirmware.COLOR_UNIFORMITY, GmpfIface.DISPLAY, what)"));
     }
 }

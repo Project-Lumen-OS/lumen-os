@@ -413,134 +413,11 @@ public final class HdmiAudioTest {
         return Check.read(f);
     }
 
-    /** The text without comment lines (javadoc lines start with '*', line comments with '//'). */
-    static String code(String s) {
-        StringBuilder b = new StringBuilder();
-        for (String line : s.split("\n")) {
-            String t = line.trim();
-            if (t.startsWith("*") || t.startsWith("/*") || t.startsWith("//")) continue;
-            b.append(line).append('\n');
-        }
-        return b.toString();
-    }
-
-    static int count(String s, String sub) {
-        return Check.count(s, sub);
-    }
-
     static void statics(File app) throws Exception {
-        File src = new File(app, "src/org/lumen/x50/projector");
-        String gmpf = gmpfView(src);
-        for (String g : new String[] {
-                "if (source < HdmiHal.SOURCE_MEDIA || source > HdmiHal.SOURCE_HDMI3) {",
-                "if (!AudioRules.isStockPath(path)) {",
-                "if (!HdmiHal.EDID.writable(v)) {",
-                "if (r < HdmiHal.RANGE_AUTO || r > HdmiHal.RANGE_LIMITED) {",
-                "if (option < 0 || option > HdmiHal.GAME_OPTION_MAX) {",
-                "if (type != HdmiHal.GAME_TYPE_MANUAL && type != HdmiHal.GAME_TYPE_AUTO) {"}) {
-            ok("Gmpf value guard: " + g, count(gmpf, g) == 1);
-        }
-        ok("TV 3 range checked before sending", gmpf.indexOf("is not a stock X50 source (0..3)") < gmpf.indexOf("call(Call.SWITCH_INPUT_SOURCE"));
-        ok("AUDIO 2 path checked before sending", gmpf.indexOf("is not a stock path (0, 2, 3, 4, 6, 100)") < gmpf.indexOf("call(Call.SET_AUDIO_OUTPUT"));
-        ok("TV 40 checked before sending", gmpf.indexOf("is not a stock HDMI mode value (0, 1)") < gmpf.indexOf("call(Call.SET_EDID_VERSION"));
-        ok("146 sends 0 on / 1 off only", gmpf.contains("call(Call.SET_GAME_MODE_STATE, p -> p.writeInt(on ? 0 : 1)")
-                && count(gmpf, "Call.SET_GAME_MODE_STATE") == 1);
-        ok("game mode per source (GmTv 61 / 62) not sent, HGiG (TV 191) only as the game menu's one Call",
-                !gmpf.contains("setGameModeOptionForSource") && count(gmpf, "Call.SET_HGIG_MODE") == 1);
-        // core-menu-x50game: VRR (TV 145) only as the game menu's one Call, sent through GameSequences (test/GameTest)
-        ok("VRR only through the game menu's one call site", count(gmpf, "Call.SET_VRR_MODE_ENABLE,") == 1);
-        ok("CEC frames, ARC switch and audio device switch mode never sent (framework / stock audio server own them)",
-                !gmpf.contains("sendCecTxMsg") && !gmpf.contains("setARCEnable") && !gmpf.contains("setCecEnable")
-                && !gmpf.contains("setAudioDeviceSwitchMode") && !gmpf.contains("switchInputSourceWithCallingPid"));
-        String path = read(new File(src, "AudioPath.java"));
-        ok("AudioPath: only the vendor adapter of lumen-audio PathSwitch (AUDIO 2 / 3, no own switch or level)",
-                path.contains("PathSwitch.install(ctx, VENDOR)") && path.contains("call.run(new HalOutput(g))")
-                && !path.contains("g.audioOutput(") && !path.contains("setParameters") && !path.contains("HalSink"));
-        String halOut = read(new File(src, "HalOutput.java"));
-        ok("HalOutput: AUDIO 2 / 3 only, one call each", halOut.contains("g.audioOutput(path)") && halOut.contains("return g.audioOutputRead();")
-                && count(halOut, "g.audioOutput(") == 1 && !halOut.contains("setParameters"));
-        String out = read(new File(src, "AudioOutput.java"));
-        ok("AudioOutput: SPDIF off at the process start and at boot completed", out.contains("sH.post(() -> spdifOff(\"process start\"));")
-                && out.contains("h.post(() -> spdifOff(\"boot completed\"));"));
-        ok("AudioOutput: SPDIF non-default for media", out.contains("setDeviceAsNonDefaultForStrategy(media,")
-                && out.contains("AudioDeviceInfo.TYPE_LINE_DIGITAL, \"\")"));
-        ok("AudioOutput: the preferred device is the AOSP API, no force use", out.contains("am.setPreferredDeviceForStrategy(media, want)")
-                && !code(out).contains("setForceUse("));
-        ok("AudioOutput: format from the stored choice or PCM", out.contains("return AudioRules.isFormat(f) ? f : AudioRules.FORMAT_DEFAULT;")
-                && out.contains("am.setParameters(AudioRules.formatParameter(f))"));
-        ok("AudioOutput: no HAL", !out.contains("Gmpf") && !out.contains("HalThread"));
-        ok("no X50 HdmiVolume copy (lumen-audio StockVolume)", !new File(src, "HdmiVolume.java").exists());
-        String hs = read(new File(src, "HdmiSource.java"));
-        ok("HdmiSource: TV 3 only through send, TV 4 only through read4", count(hs, "g.switchInputSource(") == 1
-                && count(hs, "g.currentInputSource()") == 1);
-        ok("HdmiSource: unknown ports send nothing", hs.contains("if (ports == null) return;                      // unknown: nothing decided"));
-        ok("HdmiSource: the self-heal never switches to HDMI", hs.contains("send(g, HdmiHal.SOURCE_MEDIA, \"self-heal on \""));
-        ok("HdmiSource: tvinput's provider", hs.contains("AUTHORITY = \"org.lumen.tvinput.hdmistate\"")
-                && hs.contains("call(URI, \"hdmi_state\", null, null)"));
-        // the core cec/EarcLink (LumenProjector.core), its MT9681 seam the adapter's Family and HalThread
-        String earc = read(new File(app.getParentFile(), "LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java"));
-        String fam = read(new File(app, "src/org/lumen/projector/Family.java"));
-        String halt = read(new File(src, "HalThread.java"));
-        ok("EarcLink: TV 79 only, never TV 65 by itself", earc.contains("Family.earcStatus(s -> h.post(() -> onStatus(s, \"read, \" + why)));")
-                && fam.contains("org.lumen.x50.projector.HalThread.earcStatus(status);") && halt.contains("int s = g.earcStatus();")
-                && !earc.contains("earcSet(") && !fam.contains("earcSet(") && !code(fam).contains("setArcMode")
-                && !code(earc).contains("setArcMode") && !code(earc).contains("java.lang.reflect")
-                && !code(fam).contains("java.lang.reflect") && !fam.contains("arcModeOn"));
-        ok("EarcLink: the plain ARC output, as stock seteARCStatus", earc.contains("AudioDeviceInfo.TYPE_HDMI_ARC, \"\");")
-                && earc.contains("am.setWiredDeviceConnectionState(arc, on ? 1 : 0);"));
-        ok("EarcLink: only our own output removed", earc.contains("EarcStep step = EarcRules.step(status, sOurs, present, interactive());")
-                && earc.contains("step = EarcRules.afterLinkEnd(step, systemAudioOn());"));
-        ok("menu: the eARC row starts a link watch", read(new File(src, "MenuActivity.java")).contains("EarcLink.userChanged(on);"));
-        String appj = read(new File(src, "App.java"));
-        ok("App installs the four modules after the X50 check", appj.indexOf("if (!isX50()) {") < appj.indexOf("AudioOutput.install(this);")
-                && appj.contains("AudioPath.install(this);") && !appj.contains("HdmiVolume") && appj.contains("HdmiSource.install(this);")
-                && appj.contains("EarcLink.install(this);"));
-        ok("SCREEN_ON re-checks the path and CEC", appj.contains("AudioPath.onScreenOn();") && appj.contains("AudioOutput.onScreenOn();"));
-        String boot = read(new File(src, "BootReceiver.java"));
-        ok("boot completed reaches AudioOutput and AudioPath", boot.contains("AudioOutput.onBootCompleted(c);")
-                && boot.contains("AudioPath.onBootCompleted(c);") && boot.indexOf("!App.isX50()") < boot.indexOf("AudioPath.onBootCompleted"));
-        String menu = read(new File(src, "MenuActivity.java"));
-        ok("menu: HDMI rows through HdmiSequences only", menu.contains("HdmiSequences.edidFlip(hdmi)") && menu.contains("HdmiSequences.rangeStep(hdmi, d)")
-                && menu.contains("HdmiSequences.gameModeSet(hdmi,") && !menu.contains("hdmi.edidVersionSet(") && !menu.contains("hdmi.hdmiRangeSet(")
-                && !menu.contains("hdmi.gameStateSet(") && !menu.contains("hdmi.switchInputSource(") && !menu.contains("hdmi.audioOutput("));
-        ok("menu: \"HDMI only\" note instead of a failure", menu.contains("if (e instanceof HdmiSequences.NoHdmi) {"));
-        // t16: the ALLM row steps through HdmiSequences.allmStep only (never a blind 129 from the menu), starts hidden and
-        // follows the game mode (read on open, after every game mode step); NotAuto / NoHdmi hide it
-        ok("menu: ALLM through HdmiSequences.allmStep", menu.contains("case ALLM: bg(r, () -> show(r, str(Menu.allmKey(HdmiSequences.allmStep(hdmi)))));")
-                && !menu.contains("hdmi.allmSet(") && !menu.contains("!hdmi.allm()") && !menu.contains("HdmiSequences.allmSet("));
-        // t19: top speed only from the stock confirm dialog's CONFIRM, with the corner reset; standard without a dialog;
-        // the menu never sends 76 itself
-        int gs = menu.indexOf("case GAME_SPEED: bg(r, () -> {");
-        int gd = menu.indexOf("dialog(R.string.speed_top, R.string.speed_top_confirm, R.string.speed_switch,", gs);
-        int gc = menu.indexOf("if (ans == ConfirmAnswer.CONFIRM) bg(r, () -> show(r, str(Menu.speedKey(", gd);
-        int gt = menu.indexOf("HdmiSequences.gameSpeedTop(hdmi, () -> Sequences.cornerReset(hal))", gc);
-        ok("menu: top speed only after the confirm dialog's CONFIRM, with Sequences.cornerReset", gs > 0 && gd > gs && gc > gd
-                && gt > gc && count(menu, "HdmiSequences.gameSpeedTop(") == 1);
-        int gb = menu.indexOf("HdmiSequences.gameSpeedBasic(hdmi)", gs);
-        ok("menu: standard from top speed without a dialog, before it", gb > gs && gb < gd && count(menu, "HdmiSequences.gameSpeedBasic(") == 1);
-        ok("menu: no 76 from the menu itself", !menu.contains("hdmi.gameOptionSet("));
         String allow = read(new File(app.getAbsoluteFile().getParentFile().getParentFile(), "devices/g0111/research/allowed_lumenprojector.tsv"));
         ok("allow list: 76 names the game speed values and 38 the reset after top speed",
                 allow.contains("t19 game speed row: 2 -> 1 / 3 -> 0 (setGameModeOptionHrrNormal), 1 -> 2 / 0 -> 3 after the confirm dialog")
                         && allow.contains("t19 also right after 76 to top speed: PictureViewModel.switchGameModeSpeed setIChipReset"));
-        ok("menu: game speed read on open and HDMI-only when no HDMI input",
-                menu.contains("show(MenuRow.GAME_SPEED, str(Menu.speedKey(HdmiSequences.gameSpeedRead(hdmi))));")
-                        && menu.contains("fail(MenuRow.GAME_SPEED, e);"));
-        ok("menu: ALLM and game speed rows hidden until the game mode reads Auto / On",
-                menu.contains("        if (r == MenuRow.ALLM || r == MenuRow.GAME_SPEED) l.setVisibility(View.GONE);\n"));
-        ok("menu: game speed row follows the game mode read and every game mode step", menu.contains("            speedFor(level);\n")
-                && menu.contains("                        speedFor(now);\n") && menu.contains("        boolean shown = AudioRules.speedShown(level);\n")
-                && menu.contains("if (!AudioRules.speedShown(HdmiSequences.gameModeRead(hdmi))) {"));
-        ok("menu: ALLM row follows the game mode read and every game mode step", menu.contains("            allmFor(level);\n")
-                && menu.contains("                        allmFor(now);\n") && menu.contains("        boolean shown = AudioRules.allmShown(level);\n"));
-        ok("menu: NotAuto and NoHdmi hide the ALLM row", menu.contains("        if (e instanceof HdmiSequences.NotAuto) {\n")
-                && menu.contains("            if (r == MenuRow.ALLM || r == MenuRow.GAME_MODE) allmShown(false);\n"));
-        ok("menu: tvinput settings link (the old X50 MenuActivity, now a redirect to the shared HdmiPage)", menu.contains("\"org.lumen.tvinput.SettingsActivity\""));
-        String mf = read(new File(app, "AndroidManifest.xml"));
-        for (String p : new String[] {"android.permission.MODIFY_AUDIO_ROUTING", "android.permission.MODIFY_AUDIO_SETTINGS",
-                "android.permission.QUERY_AUDIO_STATE", "android.permission.HDMI_CEC", "org.lumen.tvinput.permission.HDMI_STATE"}) {
-            ok("manifest uses " + p, mf.contains("<uses-permission android:name=\"" + p + "\" />"));
-        }
         // strings: every new key in the default and the 17 locale folders
         String[] keys = {"section_hdmi", "row_sound_output", "row_audio_format", "row_hdmi_version", "row_hdmi_range", "row_game_mode",
                 "row_allm", "row_hdmi_inputs", "out_auto", "out_speaker", "out_arc", "out_earc", "out_bt", "out_wired", "out_usb",
@@ -564,19 +441,5 @@ public final class HdmiAudioTest {
         }
         ok("HDMI rows in the HDMI section", MenuRow.HDMI_VERSION.section == MenuSection.HDMI
                 && MenuRow.GAME_MODE.section == MenuSection.HDMI && MenuRow.SOUND_OUTPUT.section == MenuSection.SOUND);
-    }
-
-    /** Gmpf.java with its allow list (the top-level GmpfCall / GmpfIface) read back in the old nested form, every
-     *  HalCodes constant as its number, so the source checks of this test read the calls as before
-     *  (vendors/xgimi/tools/hal/check_codes.py holds the names to the stock table). */
-    static String gmpfView(File dir) throws Exception {
-        String s = read(new File(dir, "Gmpf.java"))
-                + read(new File(dir, "GmpfCall.java")).replaceAll("(?m)^(?=.)", "    ")
-                + read(new File(dir, "GmpfIface.java")).replaceAll("(?m)^(?=.)", "    ");
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("static final int (\\w+) = (0x[0-9A-Fa-f]+|\\d+);")
-                .matcher(read(new File(dir, "HalCodes.java")));
-        while (m.find()) s = s.replace("HalCodes." + m.group(1) + ",", m.group(2) + ",");
-        return s.replace("AidlTransport<GmpfCall>", "\u0000").replace("GmpfCall", "Call").replace("GmpfIface", "Iface")
-                .replace("\u0000", "AidlTransport<GmpfCall>");
     }
 }

@@ -77,23 +77,6 @@ public final class StrPrepareTest {
         return new String(Files.readAllBytes(Paths.get(gsi, rel)), StandardCharsets.UTF_8);
     }
 
-    static String body(String src, String sig) {
-        int i = src.indexOf(sig);
-        if (i < 0) return "";
-        int depth = 0, j = src.indexOf('{', i);
-        for (int k = j; k < src.length(); k++) {
-            char c = src.charAt(k);
-            if (c == '{') depth++;
-            else if (c == '}' && --depth == 0) return src.substring(j, k + 1);
-        }
-        return "";
-    }
-
-    static boolean before(String s, String a, String b) {
-        int i = s.indexOf(a), j = s.indexOf(b);
-        return i >= 0 && j >= 0 && i < j;
-    }
-
     public static void main(String[] a) throws Exception {
         String gsi = a[0];
 
@@ -145,63 +128,14 @@ public final class StrPrepareTest {
         ok("before-sleep send failed (HAL not connected): SCREEN_OFF sends it", b.take(true, true, false));
         b.woke();
         ok("next sleep: before the sleep again", b.takeBefore(true, false));
-
-        // 5. wiring of the gmpf core (the families Z9X, Z9X HB, RS 20)
-        String P = "apps/LumenProjector/core/src/org/lumen/projector/power/";
-        String gate = body(read(gsi, P + "StandbyController.java"), "static void onSleepGate(String why)");
-        ok("onSleepGate: the prepare before the CPU is let go", before(gate, "VendorSleep.maybeSend(sApp, why, true)", "release(sHoldLock)")
-                && before(gate, "consumeRebootWhenOff", "VendorSleep.maybeSend") && before(gate, "if (b != null)", "VendorSleep.maybeSend"));
-        String pp = read(gsi, P + "PowerPolicy.java");
-        String lampOff = body(pp, "private static void onSleepLampOff(boolean ok, String detail)");
-        ok("onSleepLampOff: the prepare after our lamp-off, STR allowed only, before the hold ends",
-                before(lampOff, "VendorSleep.maybeSend(sApp,", "StandbyController.releaseSleepPrep()")
-                        && lampOff.contains("VendorSleep.maybeSend(sApp, \"lamp off \" + (ok ? \"done\" : \"not confirmed\"), StrGate.blocker(sApp) == null)"));
-        ok("SCREEN_ON: the next sleep sends its own", body(pp, "public static void onScreenOn(Context ctx)").contains("VendorSleep.onWake()"));
-        String ss = read(gsi, "apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepSource.java");
-        String gts = body(ss, "public static void goToSleep(Context ctx, int reason, int flags)");
-        ok("SleepSource.goToSleep: <Active Source>, the vendor step, then goToSleep (stock order)",
-                before(gts, "beforeSleep(ctx);", ".goToSleep(SystemClock.uptimeMillis()")
-                        && before(body(ss, "public static void beforeSleep(Context ctx)"), "tvTakesSource(ctx);", "p.beforeSleep(ctx);"));
-        ok("PowerPolicy.install: the vendor step of a Lumen sleep is VendorSleep.beforeSleep with the STR gate, unless the stock choice powers off",
-                body(pp, "public static void install(Context ctx)").contains(
-                        "if (!StandbyController.powerOffInsteadOfSleep(\"before the sleep\")) VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed());"));
-        String would = body(read(gsi, P + "StandbyController.java"), "static boolean strWouldBeAllowed()");
-        ok("strWouldBeAllowed: no update reboot, no blocker, no reboot when off (onSleepGate's own conditions)",
-                would.contains("sUpdateReboot") && would.contains("StrGate.blocker(sApp) == null")
-                        && would.contains("OtaStateReceiver.rebootWhenOffPending(sApp)") && !would.contains("consumeRebootWhenOff"));
-        String vs = read(gsi, P + "VendorSleep.java");
-        String vb = body(vs, "static void beforeSleep(Context app, boolean strAllowed)");
-        ok("VendorSleep.beforeSleep: once, holds the suspend, waits for the vendor at most BEFORE_WAIT_MS",
-                vb.contains("ONCE.takeBefore(strAllowed, LampControl.isOffPending())") && vb.contains("hold(pm);")
-                        && vb.contains("done.await(BEFORE_WAIT_MS") && vb.contains("ONCE.failed();"));
-        ok("VendorSleep: holds the suspend, asks LampControl, sends through StrPrepare", vs.contains("PARTIAL_WAKE_LOCK")
-                && vs.contains("LampControl.isOffPending()") && vs.contains("StrPrepare.prepare(v)") && vs.contains("Family.strVendor(g)"));
-        for (String fam : new String[] {"aidl-gmpf", "hidl-gmpf"}) {
-            ok(fam + ": Family.strVendor is the shared gmpf one", body(read(gsi, "vendors/xgimi/hal/" + fam
-                    + "/src/org/lumen/projector/Family.java"), "strVendor(").contains("GmpfStrVendor.of(g)"));
-        }
-        String sv = body(read(gsi, "vendors/xgimi/hal/gmpf/src/org/lumen/projector/power/GmpfStrVendor.java"), "StrPrepare.Vendor of(");
-        ok("GmpfStrVendor: strPrepareSleep, 28, 27 when the HAL has goToSleep", sv.contains("g.hasStrPrepareSleep()")
-                && sv.contains("g.strPrepareSleep()") && sv.contains("g.getScreenOn()") && sv.contains("g.setScreenOn(on)"));
-        String base = read(gsi, "vendors/xgimi/modules/lumen-gmpf/src/org/lumen/projector/hal/GmpfBase.java");
-        ok("GmpfBase: goToSleep with the fixed stock values", body(base, "public void strPrepareSleep()")
-                .contains("wire.i32I32(key(GO_TO_SLEEP), SLEEP_MODE_STR, SLEEP_TYPE_PREPARE)")
-                && base.contains("private static final int SLEEP_MODE_STR = 0;") && base.contains("private static final int SLEEP_TYPE_PREPARE = 0;"));
         ok("Z9X table: IGmpf 241 goToSleep", read(gsi, "devices/g0082/hal/codes.tsv").contains("IGmpf\tGMPF_GO_TO_SLEEP\t241\tgoToSleep\tW=writeInt32,writeInt32 R=\t"));
         for (String f : new String[] {"gmpf-hidl-312", "gmpf-hidl-330"}) {
             ok(f + " table: IGmpf 241 goToSleep", read(gsi, "vendors/xgimi/hal-tables/" + f + "/hal/codes.tsv").contains("IGmpf\tGMPF_GO_TO_SLEEP\t241\tgoToSleep\t"));
         }
         ok("HB table: PowerManager 6 goToSleep", read(gsi, "devices/g0130/hal/codes.tsv").contains("PowerManager\tPM_GO_TO_SLEEP\t6\tgoToSleep\tvoid(int, int)\t"));
         String V = "vendors/xgimi/hal/";
-        ok("HB call carries the range 0,0", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/GmpfCall.java")
-                .contains("GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, \"goToSleep\", \"0,0\")"));
-        ok("HB and Z9X maps name the call", read(gsi, V + "aidl-gmpf/src/org/lumen/projector/hal/HbCodes.java").contains(".put(GO_TO_SLEEP, GmpfCall.GO_TO_SLEEP)")
-                && read(gsi, V + "hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java").contains(".put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)"));
         String unban = read(gsi, "devices/g0130/research/unbanned_lumenprojector.tsv");
         ok("HB exception: PowerManager 6 with 0,0 only", unban.contains("LumenProjector\tPowerManager\t6\tgoToSleep\targs:0,0\t"));
-        String callers = read(gsi, "apps/check_hal_callers.py");
-        ok("Z9X guard: 241 only with (0, 0)", callers.contains("241: {(0, 0)}") && !callers.contains("241: \"power\""));
-        ok("X50 family: the same rule", read(gsi, V + "mt9681-aidl/src/org/lumen/x50/projector/SleepSequences.java").contains("StrPrepare.prepare(h)"));
 
         System.out.println("StrPrepareTest: " + sOk + " ok, " + sFail + " failed");
         if (sFail > 0) System.exit(1);

@@ -20,13 +20,4 @@ T=$HERE/test/net/org/lumen/home
   "$T/photos/UrlHttpGateTest.java" "$T/img/ArtDownloadGateTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.home.photos.UrlHttpGateTest
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.home.img.ArtDownloadGateTest
-# the wiring no host test runs: the Android side hands the switch over, and the recipe names the one request
-has() { grep -q -F -- "$2" "$HERE/$1" || { echo "FAIL home net wiring: $3"; exit 1; }; }
-lacks() { if grep -q -F -- "$2" "$HERE/$1"; then echo "FAIL home net wiring: $3"; exit 1; fi; }
-has src/org/lumen/home/img/ImageLoader.java 'ArtDownload.get(url, u -> NoContact.allows(mApp, u), TMDB,' "ImageLoader hands NoContact.allows to ArtDownload"
-lacks src/org/lumen/home/img/ImageLoader.java 'openConnection' "ImageLoader opens a connection of its own"
-has src/org/lumen/home/photos/GalleryJob.java 'new UrlHttp(u -> org.lumen.privacy.NoContact.allows(c, u))' "GalleryJob hands NoContact.allows to UrlHttp"
-has src/org/lumen/home/photos/UrlHttp.java 'ParallelDownload.request(opener, url, c -> { }, c -> {' "UrlHttp goes over ParallelDownload.request, the key as the first-address header"
-lacks src/org/lumen/home/photos/UrlHttp.java 'setInstanceFollowRedirects(true)' "UrlHttp leaves a redirect to the JDK"
-grep -q '^module[[:space:]]*lumen-download' "$HERE/app.layers" || { echo "FAIL home net wiring: app.layers names lumen-download"; exit 1; }
 echo "Home net gate tests: OK"

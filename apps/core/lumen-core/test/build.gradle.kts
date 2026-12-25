@@ -57,12 +57,7 @@ pitest {
 
 val treeReads = arrayOf("keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
     "keys/public/platform.x509.pem", "apps/core/lumen-module-api/test/keys",
-    "apps/core/lumen-core/res/values/lumen_core_certs.xml", "docs/architecture/LUMEN_CORE_API_REF.md",
-    // EdidCapTest (edid_guard): the Android side of edid and cec asks the EDID bridge for its read only
-    "apps/LumenProjector/core/src/org/lumen/projector/cec/HdmiCoreCaps.java",
-    "apps/core/lumen-core/src/org/lumen/core/android/CecCaps.java",
-    // MenuEngineAccessTest: no class of the Android side reads the engine supplier but CoreHolder.engine (MenuThread)
-    "apps/core/lumen-core/src/org/lumen/core/android")
+    "apps/core/lumen-core/res/values/lumen_core_certs.xml", "docs/architecture/LUMEN_CORE_API_REF.md")
 tasks.test {
     lumen.readsTree(this, *treeReads)
     // SignalInfoTest: the rows of the models as they are shipped

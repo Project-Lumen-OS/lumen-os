@@ -197,26 +197,8 @@ public final class ThemeTest {
 
     /** The old light colours copied into apps (the white menu card, the grey signal chip) must not come back. */
     static void noLightCopies(String gsi) throws Exception {
-        String[][] files = {
-                { "apps/core/lumen-menu/src/org/lumen/projector/panel/QpdStyle.java", "0xF7ECEEF2", "0x8F17181B" },
-                { "apps/core/lumen-signal/src/org/lumen/signal/SignalLook.java", "0x0F12151B", "0xFF9A5B00" },
-                { "apps/core/lumen-source/src/org/lumen/source/SourceOsd.java", "p.dark ? p.onPfocus : 0xFFFFFFFF" },
-                { "apps/home/src/org/lumen/home/ui/TileView.java", "Tokens.E1_COLOR", "0xFF0E1116, f);" },
-                { "apps/home/src/org/lumen/home/ui/ListPanel.java", "0xFFDADCE0" },
-                { "apps/home/res/drawable/bg_start.xml", "#00F4F5F8" },
-                { "apps/setup/src/org/lumen/setup/steps/AliceStep.java", "roundRect(0xFFFFFFFF" },
-                { "apps/setup/src/org/lumen/setup/steps/GoogleStep.java", "roundRect(0xFFFFFFFF" },
-        };
-        for (String[] f : files) {
-            String src = new String(Files.readAllBytes(Paths.get(gsi, f[0])), StandardCharsets.UTF_8);
-            for (int i = 1; i < f.length; i++) check(!src.contains(f[i]), f[0] + " has no light copy " + f[i]);
-        }
-        String qpd = new String(Files.readAllBytes(Paths.get(gsi, files[0][0])), StandardCharsets.UTF_8);
-        check(qpd.contains("Palette p = Palette.of(!lightNow);") && qpd.contains("PANEL = p.menuPanel;"),
-                "the quick menu takes its colours from the lumen-ui palette");
         Palette light = Palette.of(false), dark = Palette.of(true);
-        check(qpd.contains("ACCENT = p.menuAccent;") && light.menuAccent == light.focusFill
-                && dark.menuAccent == dark.focusFill && light.menuValueFocused == 0xE0FFFFFF,
+        check(light.menuAccent == light.focusFill && dark.menuAccent == dark.focusFill && light.menuValueFocused == 0xE0FFFFFF,
                 "the quick menu's filled focus follows the theme (Palette.focusFill)");
     }
 

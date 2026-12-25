@@ -119,7 +119,7 @@ public final class AudioOutputChoice {
             BtA2dp.install(sApp, () -> { Handler h = sH; if (h != null) h.post(() -> apply("bluetooth")); });
             AutoOutput.chose(kind(sApp).name());                          // a stored manual choice, as stock's force use
             sH.post(() -> apply("process start"));
-            // a family whose boot receiver is frozen (the Play 6, check_handshake) re-applies at a fixed time instead
+            // a family whose boot receiver is frozen (the Play 6: its boot handshake) re-applies at a fixed time instead
             if (Family.AUDIO_REAPPLY_MS > 0) sH.postDelayed(() -> apply("after boot"), Family.AUDIO_REAPPLY_MS);
             Log.i(TAG, "installed, choice " + kind(sApp));
         } catch (Throwable t) {

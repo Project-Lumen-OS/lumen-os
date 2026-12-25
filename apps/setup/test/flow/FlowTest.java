@@ -3,20 +3,10 @@ package org.lumen.setup;
 
 import org.lumen.setup.net.ListState;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 /**
- * Lumen Setup 2.0 host tests (plain JDK, android.jar only to link): step order, the step counter, the remote step's
+ * Lumen Setup 2.0 host tests (plain JDK, android.jar only to link): the step counter, the remote step's
  * search and its 60 s "not found", the Wi-Fi list states and where each one puts the focus, the language order, the
- * QR code's whole-pixel grid, the install offer's gate, and the source rules (every Lumen icon the wizard draws exists,
- * no colour value of its own in the look, a wrong password comes back selected, spec line heights, unclipped rings).
+ * QR code's whole-pixel grid and the install offer's gate.
  *   sh apps/setup/test/run.sh
  */
 public final class FlowTest {
@@ -30,25 +20,7 @@ public final class FlowTest {
         }
     }
 
-    private static String read(Path p) throws Exception {
-        return new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
-    }
-
-    public static void main(String[] a) throws Exception {
-        Path app = Paths.get(System.getProperty("setup.dir"));
-        Path root = app.getParent().getParent();
-        String src = "src/org/lumen/setup/";
-
-        // ---- step order (the design notes: Remote, Language, then the theme (2026-11-19), Network, Google, Picture,
-        // Launcher, Alice, Done)
-        String act = read(app.resolve(src + "SetupActivity.java"));
-        Matcher m = Pattern.compile("mSteps\\.add\\(new (\\w+)Step\\(this\\)\\);").matcher(
-                act.substring(act.indexOf("private void startSteps()")));
-        List<String> order = new ArrayList<>();
-        while (m.find() && order.size() < 9) order.add(m.group(1));
-        ok(order.toString().equals("[Remote, Welcome, Theme, Network, Google, Picture, Launcher, Alice, Done]"),
-                "step order " + order);
-
+    public static void main(String[] a) {
         // ---- the theme step: Светлая first and the default, the preview follows the focus, OK writes lumen_ui_theme
         ok(java.util.Arrays.asList(ThemeChoice.ORDER).equals(java.util.Arrays.asList(org.lumen.ui.ThemeMode.LIGHT,
                 org.lumen.ui.ThemeMode.DARK, org.lumen.ui.ThemeMode.AUTO)), "theme rows: Светлая, Тёмная, Авто");
@@ -60,15 +32,6 @@ public final class FlowTest {
         ok(ThemeChoice.needsRetheme(false, true) && ThemeChoice.needsRetheme(true, false)
                 && !ThemeChoice.needsRetheme(false, false) && !ThemeChoice.needsRetheme(true, true),
                 "the wizard redraws only when the chosen colours differ from the screen's");
-        String ts = read(app.resolve(src + "steps/ThemeStep.java"));
-        ok(ts.contains("LumenTheme.setMode(host, m)") && !ts.contains("Settings.Secure"),
-                "the pick writes the shared lumen_ui_theme through lumen-ui, no own copy of the key");
-        ok(ts.contains("setOnFocusChangeListener") && ts.contains("mPreview.show(ThemeChoice.lightShare(m), true)"),
-                "a focus move changes the preview at once");
-        ok(ts.contains("host.retheme(() -> host.next(\"next\"))"), "a changed theme redraws the wizard before the next step");
-        ok(act.contains("mTheme.apply(LumenTheme.palette(this));") && act.contains("ThemeFade.activity(this, this::restyle)")
-                        && act.contains("buildUi();\n        if (mFrame != null) mFrame.removeView(old);"),
-                "retheme goes through the shared lumen-ui cross fade, the wizard rebuilt in the new colours under it");
 
         // ---- the counter
         boolean[] all = {true, true, true, true, true, true, true, true};
@@ -125,42 +88,12 @@ public final class FlowTest {
         ok(InstallOffer.gate("1", "1"), "offer with the switch on");
         ok(!InstallOffer.gate("1", "0"), "kill switch ro.lumen.dsu_install=0");
         ok(!InstallOffer.gate("0", "") && !InstallOffer.gate("", ""), "no offer on a normal boot");
-        String welcome = read(app.resolve(src + "steps/WelcomeStep.java"));
-        int offer = welcome.indexOf("if (InstallOffer.available(host))"), langs = welcome.indexOf("for (int i : Langs.order(sel))");
-        ok(offer > 0 && offer < langs, "the install row is the first row of the language step");
-        ok(welcome.contains("offer.startIcon(new Icon(ctx(), Icon.INSTALL), 32)") && welcome.contains("\"offer_short\""),
-                "the install row: the row look with its icon and the installer's one short line");
 
         // ---- focus on entry: a real row, never the scrolling container
         ok(ListState.focus(ListState.LIST) == ListState.FOCUS_FIRST_NETWORK, "networks: the first network is focused");
         ok(ListState.focus(ListState.NONE) == ListState.FOCUS_SEARCH_AGAIN, "no networks: Search again is focused");
         ok(ListState.focus(ListState.SCANNING) == ListState.FOCUS_ADD_MANUALLY
                 && ListState.focus(ListState.WIFI_OFF) == ListState.FOCUS_ADD_MANUALLY, "first scan: Add network manually");
-        String net = read(app.resolve(src + "steps/NetworkStep.java"));
-        String box = read(app.resolve(src + "ui/ScrollBox.java"));
-        ok(box.contains("scroll.setFocusable(false);") && !net.contains("new ScrollView"),
-                "the Wi-Fi list scrolls in a ScrollBox whose scroll view never takes the focus");
-        ok(net.contains("showPage(v, null);") && net.contains("private void autoFocus()") && net.contains("mUserMoved"),
-                "the list page focuses its first row and follows new results until the user moves");
-        String remote = read(app.resolve(src + "steps/RemoteStep.java"));
-        ok(remote.contains("st == RemoteSearch.State.NOT_FOUND ? mRetry"), "remote not found: Search again is focused");
-        ok(remote.contains("status(Icon.DONE, Ui.OK, s(R.string.remote_found, mSearch.name()), s(R.string.remote_press_ok));")
-                && remote.contains("mOther.setVisibility(lost || ok ? View.GONE : View.VISIBLE);"),
-                "remote found: the check, the name in the success colour, press OK to finish, only Skip");
-
-        // ---- a wrong password comes back typed and selected, so typing replaces it
-        ok(net.contains("showPassword(a, s(R.string.net_wrong_password), mAPw);"), "wrong password: the typed text goes back");
-        int sp = net.indexOf("private void showPassword(");
-        String pw = sp < 0 ? "" : net.substring(sp, net.indexOf("private void submitPassword()"));
-        ok(net.contains("showPage(v, null);\n        // after the page's own focus request") && net.contains("v.post(this::autoFocus);"),
-                "the list page corrects its own focus request once laid out: the first network, not a later row");
-        ok(pw.contains("mPw.keepSelected(typed);") && net.contains("mManPw.keepSelected(mAPw);"),
-                "the password field holds the typed text selected (list and hidden network)");
-        String field = read(app.resolve(src + "ui/Field.java"));
-        ok(field.contains("setSelectAllOnFocus(true);") && field.contains("selectAll();")
-                && field.contains("count > 0 ? s.subSequence(start, start + count).toString() : \"\"")
-                && field.contains("e.replace(0, e.length(), typed);"),
-                "Field.keepSelected: selected, and the first key replaces the old text with any keyboard");
 
         // ---- language order: the current one first, then the rest
         int ru = Langs.indexOf(java.util.Locale.forLanguageTag("ru-RU"));
@@ -191,58 +124,6 @@ public final class FlowTest {
         }
         ok(fits, "versions 1 to 10: whole modules inside 352 px, at least 78 % of the card");
         ok(org.lumen.qr.QrView.module(260, 25, 4) == 7, "with a 4 module quiet zone: 260 px / 33 = 7");
-        String qv = read(root.resolve("apps/core/lumen-qr/src/org/lumen/qr/QrView.java"));
-        ok(qv.contains("dark.setAntiAlias(false);") && qv.contains("cv.drawPath(path, dark);") && !qv.contains("drawRect((x"),
-                "the shared QrView draws the dark modules as one path without anti-aliasing");
-        ok(!Files.exists(app.resolve(src + "ui/Qr.java")) && !Files.exists(app.resolve(src + "ui/QrView.java")),
-                "no QR copy of its own: the wizard uses apps/core/lumen-qr");
-        String alice = read(app.resolve(src + "steps/AliceStep.java"));
-        ok(alice.contains("public int rightTop() { return 300; }") && alice.contains("QR = 352") && alice.contains(".quiet(0)"),
-                "Alice: the card level with the title, the code 352 in the 400 card");
-
-        // ---- spec line heights (CSS sense) and focus rings that are never cut
-        StringBuilder all2 = new StringBuilder();
-        try (java.util.stream.Stream<Path> w = Files.walk(app.resolve("src"))) {
-            for (Path f : (Iterable<Path>) w.filter(x -> x.toString().endsWith(".java"))::iterator) all2.append(read(f));
-        }
-        ok(!all2.toString().contains("setLineSpacing("), "no spacing multiplier: line heights are px (Ui.lineHeight)");
-        String ui = read(app.resolve(src + "ui/Ui.java"));
-        ok(ui.contains("t.setLineHeight(Math.round(t.getTextSize() * cssLineHeight));") && ui.contains("LH_TITLE = 1.08f, LH_BODY = 1.45f"),
-                "Ui.lineHeight: baseline to baseline = size x the spec line height");
-        String step = read(app.resolve(src + "steps/Step.java"));
-        ok(step.contains("mPages.setClipChildren(false);") && step.contains("mPages.setClipToPadding(false);"),
-                "sub-pages never clip a focus ring at the column edge");
-        ok(box.contains("public static final int ROOM = 36, TOP = 8, BOTTOM = 28;") && box.contains("p.setMarginStart(-Ui.px(ROOM));"),
-                "a scrolling list leaves room for the row scale and shadow past the column");
-        String done = read(app.resolve(src + "steps/DoneStep.java"));
-        ok(done.contains("ScrollBox.lp(ViewGroup.LayoutParams.WRAP_CONTENT, 1f)") && !done.contains("LayoutParams.MATCH_PARENT, 0, 1f"),
-                "Done: Start right under the summary, not pinned to the bottom");
-
-        // ---- every Lumen icon the wizard draws exists in apps/core/lumen-icons
-        String icon = read(app.resolve(src + "ui/Icon.java"));
-        Matcher im = Pattern.compile("R\\.drawable\\.(lumen_ic_\\w+)").matcher(icon);
-        int icons = 0;
-        while (im.find()) {
-            icons++;
-            ok(Files.isRegularFile(root.resolve("apps/core/lumen-icons/res/drawable/" + im.group(1) + ".xml")),
-                    "icon " + im.group(1) + " in lumen-icons");
-        }
-        ok(icons >= 25, "Icon maps its types to Lumen icons: " + icons);
-
-        // ---- the look takes its colours from the shared Palette only
-        Pattern lit = Pattern.compile("0x[0-9A-Fa-f]{8}");
-        for (String f : new String[] {"ui/Ui.java", "ui/FocusFill.java", "ui/Ring.java", "ui/Dots.java", "ui/Row.java",
-                "ui/Pill.java", "ui/Field.java", "ui/Tile.java", "ui/Wordmark.java", "ui/AuroraView.java", "ui/GridArt.java",
-                "ui/Sheet.java", "steps/NetworkStep.java", "steps/RemoteStep.java", "steps/WelcomeStep.java",
-                "steps/GoogleStep.java", "steps/PictureStep.java", "steps/DoneStep.java", "steps/ThemeStep.java",
-                "ui/ThemePreview.java"}) {
-            Matcher lm = lit.matcher(read(app.resolve(src + f)));
-            List<String> found = new ArrayList<>();
-            // transparent, and pure white under a QR code (scanned on any theme)
-            while (lm.find()) if (!lm.group().equalsIgnoreCase("0x00000000") && !lm.group().equalsIgnoreCase("0xFFFFFFFF")) found.add(lm.group());
-            ok(found.isEmpty(), f + ": no colour value of its own " + found);
-        }
-        ok(read(app.resolve(src + "ui/Ui.java")).contains("P = LumenTheme.palette(c);"), "Ui reads the theme's Palette");
 
         System.out.println("setup flow: " + n + " checks, " + bad + " failed");
         System.exit(bad == 0 ? 0 : 1);

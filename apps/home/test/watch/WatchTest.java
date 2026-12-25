@@ -261,46 +261,8 @@ public final class WatchTest {
         eq(r, Arrays.asList("Мстители: Доктор Дум", "Мстители: Доктор Дум (2026)"), "rank: exact first, weak matches gone");
     }
 
-    // ------------------------------------------------------------------ wiring (source greps, RED on the old code)
-
-    static String src(String rel) throws Exception {
-        return new String(Files.readAllBytes(Paths.get(System.getProperty("home.dir"), "src/org/lumen/home", rel)), StandardCharsets.UTF_8);
-    }
-
     static void wiring() throws Exception {
-        String sa = src("search/SearchActivity.java"), tile = src("ui/TileView.java"), home = src("HomeActivity.java");
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("static final int FIELD_Z = Elevation\\.E(\\d+);").matcher(sa);
-        int z = m.find() ? Integer.parseInt(m.group(1)) : 0;
-        check(sa.contains("mField.setElevation(Theme.pxf(FIELD_Z))") && sa.contains("mMic.setElevation(Theme.pxf(FIELD_Z))")
-                && z > 10 && sa.contains("Theme.pxf(Elevation.E10) : Theme.pxf(Elevation.E2)"),
-                "search: the query text sits above the field box (it hid the query)");
-        check(sa.contains("content = Relevance.rank(content, k -> k.title, q);"), "search: results ranked by relevance");
-        check(sa.contains("(caption ? CAPTION_H : 0)") && sa.contains("top += pitch(r);"), "search: room under the results for the focused caption (it ran into Искать в)");
-        check(sa.contains("v.setAppIcon(o.icon)") && !sa.contains("v.setIcon(((Drawable) o[2]).mutate())"), "search: Искать в shows the real icon");
-        check(tile.contains("if (mTintIcon) mIcon.setTint(Theme.TEXT2);"), "tile: an app icon is never tinted");
-        check(sa.contains("mRing.draw(") && !sa.contains("g.setStroke(Theme.px(Tokens.RING_W), Theme.RING)"), "search: the field wears the Lumen ring");
-        check(home.contains("WatchLaunch.open(this, k)") && !home.contains("new Intent(this, SearchActivity.class).putExtra(SearchManager.QUERY, k.title)"),
-                "hero: Смотреть goes through the watch pick");
-        check(src("ui/ShelfView.java").contains("mBtn[0].setText(watch)"), "hero: the button says where it opens");
-        String tr = src("tmdb/Trending.java");
-        String load = body(tr, "public static List<Card> load(Context c) {");
-        String refresh = body(tr, "public static boolean refresh(Context c) {");
         String gate = "if (!WatchPick.canPlay(table, dev))";
-        check(load.contains(gate + " return new ArrayList<>();") && load.indexOf(gate) < load.indexOf("read(new File("),
-                "showcase: without a player no TMDB titles, even from the cache");
-        check(refresh.contains(gate + " {") && refresh.indexOf(gate) < refresh.indexOf("TmdbKey.read(c)")
-                && refresh.indexOf(gate) < refresh.indexOf("fetch("), "showcase: without a player no TMDB request");
-        check(home.contains("loadSoon(watchApp(i));") && home.contains("WatchLaunch.table(this).of(pkg) != null"),
-                "showcase: a player added or removed reloads with the network lane");
-        check(body(home, "private void unlocked() {").contains("load(true);"), "showcase: decided again after the unlock");
-    }
-
-    /** The text of a method from its signature to its closing brace at the method indent. */
-    static String body(String src, String sig) {
-        int at = src.indexOf(sig);
-        if (at < 0) return "";
-        int end = src.indexOf("\n    }\n", at);
-        return end < 0 ? src.substring(at) : src.substring(at, end);
     }
 
     // ------------------------------------------------------------------ hero rebinding

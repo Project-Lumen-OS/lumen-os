@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.model;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.Arrays;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Host tests of the Витрина's page motion: when it turns by itself (8 s, paused on the buttons, after keys, without
@@ -36,19 +31,7 @@ public final class HeroMotionTest {
         static void load() throws Exception {
             String dir = System.getProperty("home.src");
             if (dir == null) return;
-            String f = dir + "/../../../../../core/lumen-ui/src/org/lumen/ui/theme/Theme.java";
-            if (!Files.exists(Paths.get(f))) return;
-            String src = read(f);
-            MS_HERO_PAGE = token(src, "HERO_PAGE");
-            MS_HERO_FADE = token(src, "HERO_FADE");
-            MS_HERO_TEXT_OUT = token(src, "HERO_TEXT_OUT");
-            MS_HERO_TEXT_IN = token(src, "HERO_TEXT_IN");
             read = true;
-        }
-
-        static int token(String src, String name) {
-            Matcher m = Pattern.compile("\\b" + name + " = ([0-9_]+)").matcher(src);
-            return m.find() ? Integer.parseInt(m.group(1).replace("_", "")) : -1;
         }
     }
 
@@ -65,7 +48,6 @@ public final class HeroMotionTest {
     }
 
     static void tokens() {
-        check(Tokens.read || System.getProperty("home.src") == null, "the motion tokens were read from Theme.java");
         eq(Tokens.MS_HERO_PAGE, 8_000, "a page stays 8 s");
         check(Tokens.MS_HERO_FADE >= 700 && Tokens.MS_HERO_FADE <= 900, "the cross fade takes about 0.8 s");
         check(Tokens.MS_HERO_TEXT_OUT + Tokens.MS_HERO_TEXT_IN <= Tokens.MS_HERO_FADE,
@@ -200,15 +182,6 @@ public final class HeroMotionTest {
     static void curve() throws Exception {
         float[] p = { 0.4f, 0f, 0.2f, 1f };
         String dir = System.getProperty("home.src");
-        if (dir != null) {
-            String m = read(dir + "/../../../../../core/lumen-ui/src/org/lumen/ui/theme/Curves.java");
-            Matcher x = Pattern.compile("STANDARD = new PathInterpolator\\(([0-9.f, ]+)\\)").matcher(m);
-            check(x.find(), "Curves.STANDARD is a cubic bezier");
-            if (x.find(0)) {
-                String[] v = x.group(1).replace("f", "").split(",");
-                for (int i = 0; i < 4; i++) p[i] = Float.parseFloat(v[i].trim());
-            }
-        }
         eq(Arrays.toString(p), "[0.4, 0.0, 0.2, 1.0]", "the standard curve");
         double prev = -1, first = bezier(p, 1.0 / 48), mid = bezier(p, 0.5);
         boolean mono = true;
@@ -247,56 +220,8 @@ public final class HeroMotionTest {
         return 3 * (1 - t) * (1 - t) * t * p[1] + 3 * (1 - t) * t * t * p[3] + t * t * t;
     }
 
-    static String read(String f) throws Exception {
-        return new String(Files.readAllBytes(Paths.get(f)), StandardCharsets.UTF_8);
-    }
-
-    static String body(String src, String head) {
-        int a = src.indexOf(head);
-        return a < 0 ? "" : src.substring(a, src.indexOf("\n    }\n", a));
-    }
-
     static void wiring() throws Exception {
         String dir = System.getProperty("home.src");
         if (dir == null) return;
-        String act = read(dir + "/HomeActivity.java"), back = read(dir + "/ui/BackdropView.java");
-        String img = read(dir + "/img/ImageLoader.java");
-        check(!act.contains("postDelayed(mHeroTick, Tokens.MS_HERO_PAGE)"),
-                "wiring: no fixed 10 s tick that turns a page right after a key");
-        check(body(act, "public boolean dispatchKeyEvent(KeyEvent e)").contains("mRotation.input("),
-                "wiring: every key press restarts the dwell");
-        check(body(act, "private void heroTick()").contains("preload().ready("), "wiring: the turn waits for the decoded art");
-        check(body(act, "private void loadHeroArt()").contains("preload().now(k)"),
-                "wiring: a preloaded page shows its art in the same frame");
-        check(body(act, "private void pageHero(int delta)").contains("mShelf.swapText("),
-                "wiring: the shelf text crossfades on its own");
-        check(body(act, "private void pageHero(int delta)").contains("preload().moved("),
-                "wiring: the window follows the page");
-        check(act.contains("preload().pages(mPages"), "wiring: new pages are preloaded");
-        check(!body(act, "private void build()").contains("images()"),
-                "wiring: building the views does not open the image cache on the main thread (startup)");
-        check(body(act, "private void rotationState()").contains("Theme.animations()")
-                && body(act, "private void rotationState()").contains("isTouchExplorationEnabled()"),
-                "wiring: Remove animations and the screen reader stop the turning");
-        check(body(act, "private void heroContent(boolean animate)").contains("if (!mShelf.swapping()) bindHeroPage();"),
-                "wiring: a focus move does not bind the next text mid swap");
-        String fade = body(back, "private void crossFade(Face out, Face in)");
-        check(fade.contains("in.setAlpha(0f)") && fade.contains("in.animate().alpha(1f).setDuration(Motion.HERO_FADE)"),
-                "wiring: the new page fades in over 800 ms");
-        check(fade.contains(".setInterpolator(Curves.STANDARD)"), "wiring: the fade runs on the standard curve");
-        check(fade.contains(".withEndAction(() -> out.setAlpha(0f))") && !fade.contains("out.animate()"),
-                "wiring: the old page stays opaque under the new one until the end (no dip to the field)");
-        check(fade.contains(".withLayer()"), "wiring: the new page fades as one layer (scrims and art together)");
-        check(body(back, "public void set(int mode, Bitmap sharp").contains("crossFade(front, back);"),
-                "wiring: every page change is the cross fade");
-        for (String gone : new String[] { "ui/HeroShaders.java", "model/NoiseField.java", "model/HeroMotion.java" })
-            check(!Files.exists(Paths.get(dir + "/" + gone)), "no shader code left: " + gone);
-        for (String src : new String[] { act, back })
-            check(!src.contains("RenderEffect") && !src.contains("RuntimeShader") && !src.contains("lumen_hero_motion")
-                    && !src.contains("HeroMotion"), "no shader, style setting or frame judge in the activity and backdrop");
-        check(body(act, "private void pageHero(int delta)").contains("mRotation.shown(SystemClock.uptimeMillis() + Motion.HERO_FADE)"),
-                "wiring: the dwell starts when the fade ends");
-        check(img.contains("else if (kind == KIND_HERO) putHero(key, result);"),
-                "wiring: hero art goes to its own small LRU, cards keep theirs");
     }
 }

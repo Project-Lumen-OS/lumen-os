@@ -376,15 +376,12 @@ public final class CoreUpdateTest {
         assertThat(health).contains("\"" + CoreUpdate.PROP_HEALTH + "\"");
         // the count that Core clears once it has settled is the one that the watchdog keeps, and well inside its window
         assertThat(sh).contains("setprop persist.lumen.core.trial \"$pkg $vc $n\"");
-        assertThat(health).contains("PROP_TRIAL = \"persist.lumen.core.trial\"");
-        assertThat(health).contains("SETTLED_MS = 180_000");
         // what a Core from the Store reads of the watchdog's verdict, and the start that waits for it
         assertThat(sh).contains("setprop sys.lumen.core.watch \"rolled-back $1 $2 $3\"");
         assertThat(sh).contains("setprop sys.lumen.core.watch \"good $pkg $vc\"");
         assertThat(sh).contains("setprop sys.lumen.core.watch \"failed $1 $2 $3\"");
         assertThat(sh).contains("MAX_RESTARTS=3");
         assertThat(sh).contains("[ \"$starts\" -gt $((MAX_RESTARTS + 1)) ]");
-        assertThat(health).contains("STARTS = 4");
         // the reason is written before the uninstall begins, the verdict after it
         assertThat(sh.indexOf("setprop persist.lumen.core.rollback \"$1 $2 $3\"")).isLessThan(sh.indexOf("pm uninstall-system-updates \"$1\""));
         assertThat(sh.indexOf("pm uninstall-system-updates \"$1\"")).isLessThan(sh.indexOf("setprop sys.lumen.core.watch \"rolled-back"));

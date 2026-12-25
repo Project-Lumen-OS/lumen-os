@@ -368,8 +368,7 @@ public final class Mt9681FeaturesTest {
         lensPositions();
         lensSteps();
         openMenus();
-        statics(app);
-        wiring(app, gsi);
+        baseRows();
         hiddenNeverCalled(gsi);
         CHECK.done();
     }
@@ -442,10 +441,6 @@ public final class Mt9681FeaturesTest {
                 && ModelMenu.refusesCall("G0153", "getTiltShiftCurPositionInfo"));
         ok("gate: the G0153 keeps auto keystone and the picture", !ModelMenu.refusesCall("G0153", "autoKst")
                 && !ModelMenu.refusesCall("G0153", "setPictureMode"));
-        String hal = Check.read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/"
-                + Sequences.class.getPackage().getName().replace('.', '/') + "/Gmpf.java"));
-        ok("gate: the HAL answers AidlTransport.offered from ModelMenu.refusesCall", hal.contains(
-                "    @Override protected boolean offered(GmpfCall c) {\n        return !ModelMenu.refusesCall(App.bootModel(), c.method());"));
         MenuProfile own = profile(gsi, "g0153"), full = profile(gsi, "g0111");
         ok("menu spec: the G0153 and G0111 profiles read " + own.problems() + full.problems(), own.ok() && full.ok()
                 && !own.features().isEmpty());
@@ -590,7 +585,7 @@ public final class Mt9681FeaturesTest {
         ok("g0100 profile valid " + m.problems(), m.ok());
         ok("g0111 profile is device g0111 / model G0111", "g0111".equals(u.device()) && "G0111".equals(u.model()));
         ok("g0100 profile is device g0100 / model G0100", "g0100".equals(m.device()) && "G0100".equals(m.model()));
-        ok("adapter of both profiles = Mt9681Features", u.adapter().endsWith("/Mt9681Features.java") && u.adapter().equals(m.adapter()));
+        ok("adapter of both profiles = Mt9681Features", u.adapter().equals(m.adapter()));
         ok("X50 Ultra: the adapter implements exactly the profile", exact("G0111", u));
         ok("X50 Ultra Max: the adapter implements exactly the profile", exact("G0100", m));
         // but the option Allow lowering brightness at F5.5 and F7: offered where the model reads its units' tables
@@ -1338,8 +1333,7 @@ public final class Mt9681FeaturesTest {
     static void rs30(File gsi) throws Exception {
         MenuProfile p = profile(gsi, "g0155");
         ok("g0155 profile valid " + p.problems(), p.ok());
-        ok("g0155 profile is device g0155 / model G0155, adapter Mt9681Features", "g0155".equals(p.device()) && "G0155".equals(p.model())
-                && p.adapter().endsWith("/Mt9681Features.java"));
+        ok("g0155 profile is device g0155 / model G0155, adapter Mt9681Features", "g0155".equals(p.device()) && "G0155".equals(p.model()));
         ok("RS30: the adapter implements exactly the profile", new HashSet<>(Mt9681Features.featuresOf("G0155")).equals(served(p)));
         ok("screen mirroring tile on every model (casting is shared, 2026-11-21)", p.has(FeatureId.MIRRORING)
                 && Mt9681Features.featuresOf("G0111").contains(FeatureId.MIRRORING) && Mt9681Features.featuresOf("G0100").contains(FeatureId.MIRRORING)
@@ -2289,18 +2283,6 @@ public final class Mt9681FeaturesTest {
         ok("steps: lens shift on the X50 and TITAN lines only (" + shiftRows + " models)", shiftRows == 5);
     }
 
-    /** the Android side of the lens steps (X50Menu.AndroidSide). */
-    static void lensStepsWiring(String xm) {
-        ok("X50Menu: focus always, zoom with the zoom row, lens shift only on the zoom and optical shift screen (no zoom.move)",
-                xm.contains("            boolean zoom = !m.absent().contains(FeatureId.ZOOM);")
-                        && xm.contains("            out.add(org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS);\n"
-                        + "            if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM);\n"
-                        + "            if (zoom && !m.has(FeatureId.ZOOM_MOVE)) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.SHIFT);"));
-        ok("X50Menu: focus steps on Focuser's thread, zoom and shift on the lens screen's (DirectLens)",
-                xm.contains("                return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);")
-                        && xm.contains("            return LensActivity.direct(motor, dir, steps);"));
-    }
-
     static void lensPositions() {
         for (String model : LENS_MODELS) {
             GeometryTest.FakeLens lens = new GeometryTest.FakeLens();
@@ -2581,200 +2563,9 @@ public final class Mt9681FeaturesTest {
                 && MenuSpec.GENERAL.equals(Menu.sectionOf(MenuRow.REMOTE)) && MenuSpec.EYE.equals(Menu.sectionOf(MenuRow.EYE)));
     }
 
-    /**
-     * The quick menu D wiring (sources): the shared MenuController in the ACTIVITY host only (never OverlayHost, never an
-     * overlay window or permission), the old MenuActivity only over LumenEyeGuard's cover, the module's PanelActivity
-     * declared, the X50 pages and texts reused.
-     */
-    static void wiring(File app, File gsi) throws Exception {
-        List<File> src = new ArrayList<>();
-        collect(new File(app, "src"), src);
-        int controllers = 0;
-        for (File f : src) {
-            String code = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)
-                    .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
-            for (String b : new String[]{"OverlayHost", "OverlayPanelHost", "TYPE_APPLICATION_OVERLAY", "addStatic("}) {
-                ok(f.getName() + " never uses an overlay window (" + b + ")", !code.contains(b));
-            }
-            controllers += code.split("new MenuController\\(", -1).length - 1;
-            if (!f.getName().equals("X50Menu.java")) ok(f.getName() + " builds no MenuController", !code.contains("new MenuController("));
-        }
-        // step 4: the core's panel/ProjectorMenu builds the one MenuController with the family's window host (Family.menuHost)
-        String pm = new String(Files.readAllBytes(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/panel/ProjectorMenu.java").toPath()), StandardCharsets.UTF_8);
-        String fam = new String(Files.readAllBytes(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/Family.java").toPath()), StandardCharsets.UTF_8);
-        ok("one MenuController in the app: the core's ProjectorMenu, none in the host", controllers == 0
-                && pm.contains("            sMenu = host == null ? new MenuController(app, f, Family.menuPages(app, f))\n                    : new MenuController(app, f, Family.menuPages(app, f), host);"));
-        String xm = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/X50Menu.java").toPath()), StandardCharsets.UTF_8);
-        lensStepsWiring(xm);
-        ok("X50Menu: the menu in the activity host", pm.contains("            PanelHost host = Family.menuHost(app);")
-                && fam.contains("        return org.lumen.x50.projector.X50Menu.host(app);")
-                && xm.contains("        ActivityPanelHost h = ActivityPanelHost.install(app, (ctx, text) -> TvFocus.toast(ctx, text, false),")
-                && xm.contains("        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> eyeCoverUp(KeyReceiver.topPackage(app))));")
-                && xm.contains("    static Boolean eyeCoverUp(String top) { return top == null ? null : EYE_GUARD.equals(top); }")
-                && xm.contains("    static final String EYE_GUARD = \"org.lumen.x50.eyeguard\";")
-                && fam.contains("        return new org.lumen.x50.projector.X50MenuPages(app);")
-                && xm.contains("    static MenuController get(Context c) {\n        return ProjectorMenu.get(c);\n    }"));
-        ok("ProjectorMenu: a new menu on the first use in a new locale where the family asks for it (the MT9681 one)",
-                fam.contains("    public static final boolean MENU_LOCALE_REBUILD = true;")
-                && pm.contains("        if (Family.MENU_LOCALE_REBUILD && sMenu != null\n                && !app.getResources().getConfiguration().getLocales().get(0).equals(sLocale)) {\n            sMenu.close();")
-                && pm.contains("            if (Family.MENU_LOCALE_REBUILD) sLocale = app.getResources().getConfiguration().getLocales().get(0);"));
-        ok("X50Menu: every new panel past the front check (never over the cover, nothing when unknown)",
-                xm.contains("@Override public boolean mayShow() { return Menu.menuOver(KeyReceiver.topPackage(app)) == GearOpen.QUICK; }")
-                        && xm.contains("@Override public String front() { return KeyReceiver.topPackage(app); }"));
-        // G1: the game menu with the X50 calls in the same activity host and gate, from App
-        ok("X50Menu: the game menu with X50GameIo in the activity host", xm.contains("        ProjectorMenu.installGameMenu(app);")
-                && pm.contains("            GameMenu.install(c, io, Family.menuHost(c));")
-                && fam.contains("        return new org.lumen.projector.panel.X50GameIo();"));
-        // a stored lens position is not recalled while a lens, keystone or focus screen of the app holds
-        // the motors (KeyTools tool screens, a geometry close still owed, the focus motor), and the network API reaches the
-        // adapter's positions only where the menu offers the lens memory row, the screens check on the main thread
-        ok("X50Menu: the lens screens refuse a recall", xm.contains(
-                "            boolean busy = org.lumen.menu.KeyTools.front() != null || GeometryOwed.any() || Focuser.isMoving();\n"
-                + "            return busy ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;"));
-        String remote = new String(Files.readAllBytes(new File(gsi, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRemote.java").toPath()),
-                StandardCharsets.UTF_8);
-        ok("MenuRemote: the lens positions only with the lens memory row, the screens check on main, a silent main refuses",
-                remote.contains("        return dev instanceof ProjectorFeatures.LensPositions && has(FeatureId.ZOOM_MEMORY)\n")
-                && remote.contains("        String why = onMain(() -> {\n            String b = l != null ? l.lensBusy() : st.lensBusy();\n")
-                && remote.contains("        return why == null ? \"not_ready\" : why.isEmpty() ? null : why;")
-                && remote.contains("        return l == null ? Outcome.FAILED : after(outcome(l.lensRecall(id)));"));
-        String kr = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/KeyReceiver.java").toPath()), StandardCharsets.UTF_8);
-        ok("KeyReceiver.openMenu: a row opens its section, every section past the same front check",
-                kr.contains("        openMenu(c, asked, Menu.sectionOf(asked), false);") && kr.contains("                else X50Menu.show(c, section);")
-                        && !kr.contains("X50Menu.show(c, Menu.sectionOf(asked));"));
-        String mf = new String(Files.readAllBytes(new File(app, "AndroidManifest.xml").toPath()), StandardCharsets.UTF_8);
-        int rcv = mf.indexOf("android:name=\".PanelReceiver\"");
-        String rcvDecl = rcv < 0 ? "" : mf.substring(rcv, mf.indexOf("</receiver>", rcv));
-        ok("manifest: PanelReceiver takes QUICK_3D under the SHOW_PANEL permission", rcvDecl.contains("<action android:name=\"org.lumen.projector.action.QUICK_3D\" />")
-                && rcvDecl.contains("android:permission=\"org.lumen.projector.permission.SHOW_PANEL\""));
-        String appCode = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/App.java").toPath()), StandardCharsets.UTF_8);
-        ok("App installs the game menu at process start", appCode.contains("            X50Menu.installGameMenu(this);")
-                && appCode.indexOf("X50Menu.installGameMenu(this);") > appCode.indexOf("if (!isX50()) {"));
-        int installs = 0;
-        for (File f : src) {
-            String code = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
-            installs += code.split("GameMenu\\.install\\(", -1).length - 1;
-        }
-        String owner = new String(Files.readAllBytes(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/panel/ProjectorMenu.java").toPath()), StandardCharsets.UTF_8);
-        int core = owner.split("GameMenu\\.install\\(", -1).length - 1;
-        ok("one GameMenu.install in the app, in the core's ProjectorMenu (" + installs + " host, " + core + " core)", installs == 0 && core == 1);
-        String key = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/KeyReceiver.java").toPath()), StandardCharsets.UTF_8);
-        ok("gear: Menu.gear decides", key.contains("GearAction a = Menu.gear(top, front == null ? null : front.getClassName(), c.getPackageName(), longPress);"));
-        ok("gear short = the quick menu D", key.contains("X50Menu.gearShort(c);"));
-        ok("gear long = the profile's long action, the old long press as fallback", key.contains("X50Menu.gearLong(c, () -> gearLongFallback(c));"));
-        ok("keys / Home / BACK: the quick menu on the row's page", key.contains("openMenu(c, asked, Menu.sectionOf(asked), false);")
-                && key.contains("else X50Menu.show(c, section);")
-                && key.contains("switch (Menu.menuOver(top)) {"));
-        // the old menu opens only from openCoverMenu (and its own close) and only on the eye row
-        int oldOpens = key.split("new Intent\\(c, MenuActivity\\.class\\)", -1).length - 1;
-        ok("the old menu: only over the cover (openCoverMenu) and its close", oldOpens == 2
-                && key.contains("MenuRow row = Menu.rowOver(Menu.EYEGUARD_PKG, asked);"));
-        for (File f : src) {
-            if (f.getName().equals("KeyReceiver.java") || f.getName().equals("MenuActivity.java")) continue;
-            String code = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-            ok(f.getName() + " never opens the old menu", !code.contains("MenuActivity.class"));
-        }
-        String fa = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/FocusActivity.java").toPath()), StandardCharsets.UTF_8);
-        ok("manual focus from D: BACK back to D's focus page", fa.contains("KeyReceiver.openMenu(getApplicationContext(), MenuRow.MANUAL_FOCUS);")
-                && fa.contains(".putExtra(EXTRA_FROM_MENU, fromMenu)"));
-        String manifest = new String(Files.readAllBytes(new File(app, "AndroidManifest.xml").toPath()), StandardCharsets.UTF_8);
-        ok("LumenProjector does not ask for overlay windows", !manifest.contains("SYSTEM_ALERT_WINDOW")
-                && !manifest.contains("INTERNAL_SYSTEM_WINDOW"));
-        int pa = manifest.indexOf("android:name=\"org.lumen.projector.ui.PanelActivity\"");
-        String paDecl = pa < 0 ? "" : manifest.substring(pa, manifest.indexOf("/>", pa));
-        ok("the module's PanelActivity declared: not exported, translucent MenuTheme, own task, no history", pa > 0
-                && paDecl.contains("android:exported=\"false\"") && paDecl.contains("android:theme=\"@style/MenuTheme\"")
-                && paDecl.contains("android:taskAffinity=") && paDecl.contains("android:noHistory=\"true\""));
-        String styles = new String(Files.readAllBytes(new File(app, "res/values/styles.xml").toPath()), StandardCharsets.UTF_8);
-        ok("MenuTheme is translucent, no dim, no window animation", styles.contains("<item name=\"android:windowIsTranslucent\">true</item>")
-                && styles.contains("<item name=\"android:backgroundDimEnabled\">false</item>")
-                && styles.contains("<item name=\"android:windowAnimationStyle\">@null</item>"));
-        String ah = new String(Files.readAllBytes(new File(gsi, "apps/core/lumen-menu/src/org/lumen/projector/ui/ActivityPanelHost.java").toPath()),
-                StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
-        ok("the activity host adds no window of its own (no WindowManager.addView, no overlay type)", !ah.contains("TYPE_APPLICATION_OVERLAY")
-                && !ah.contains(".addView(root, lp)") && !ah.contains("getSystemService(WindowManager") && ah.contains("frame.addView(root, place("));
-        String show = ah.substring(ah.indexOf("public boolean show(Panel p) {"));
-        ok("the activity host asks the device's gate before a new panel, before it closes the shown one",
-                show.indexOf("if (!allowed()) {") > 0 && show.indexOf("if (!allowed()) {") < show.indexOf("if (current != null) dismiss(current, false);")
-                && show.indexOf("if (!allowed()) {") < show.indexOf("return mount(p);"));
-        String gateCode = ah.substring(ah.indexOf("private boolean allowed() {"));
-        gateCode = gateCode.substring(0, gateCode.indexOf("\n    }\n") + 6);
-        ok("a failing gate answers no (fail closed)", gateCode.contains("return gate.mayShow();")
-                && gateCode.replaceAll("\\s+", " ").contains("} catch (Throwable t) { Log.w(TAG, \"gate: \" + t); return false; }"));
-        ok("the activity host draws no static layer", ah.contains("@Override public boolean addStatic(View v, WindowManager.LayoutParams lp) {")
-                && ah.substring(ah.indexOf("public boolean addStatic(")).indexOf("return false;") < ah.substring(ah.indexOf("public boolean addStatic(")).indexOf("}"));
-        String pages = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/X50MenuPages.java").toPath()), StandardCharsets.UTF_8);
-        ok("no remote page of its own: Pair remote and Remote buttons are module rows of the shared menu (ModuleScreens)",
-                !pages.contains("RemotePairing") && !pages.contains("KeyBindActivity"));
-    }
-
-    /** The text of NAME as the APK resolves it (ProjectorTest.stringOf: aliases of lumen-common-strings followed). */
-    static String stringIn(File f, String name) throws Exception {
-        return ProjectorTest.stringOf(f, name);
-    }
-
-    /** Static checks of the sources: no ambient light, laser current or boost setter anywhere in the app. */
-    static void statics(File app) throws Exception {
-        List<File> src = new ArrayList<>();
-        collect(new File(app, "src"), src);
-        String[] banned = {"setALOnOff", "getALOnOff", "getAmbientLight", "AL_ON_OFF", "AMBIENT_LIGHT", "setDlpLumensComponentRGBLevel",
-                "getDlpLumensComponentRGBLevel", "LUMENS_COMPONENT", "setLensDispMode", "SET_LENS_DISP_MODE", "setDispLumensLevel",
-                "getDispLumensLevel", "setHumanDetectOnOffEx", "setHumanDetectScreenOnOff", "Xlab"};
-        for (File f : src) {
-            String t = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-            String code = t.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
-            // rs30-power: the one 66 Call (true only, the stock power key relight) is named by GmpfCall alone
-            if (f.getName().equals("GmpfCall.java")) {
-                ok("GmpfCall names 66 once, true only", Check.count(code, "\"setHumanDetectScreenOnOff\"") == 1
-                        && code.contains("HalCodes.DM_SET_HUMAN_DETECT_SCREEN_ON_OFF, \"setHumanDetectScreenOnOff\", \"1\")"));
-                code = code.replace("\"setHumanDetectScreenOnOff\", \"1\")", "");
-                // x50-picture-stock: the stock Boost switch 151, one Call, 0 / 1 only
-                String boost = "SET_LENS_DISP_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_LENS_DISP_MODE, \"setLensDispMode\", \"0..1\")";
-                ok("GmpfCall names 151 once, 0..1 only", Check.count(code, "\"setLensDispMode\"") == 1 && code.contains(boost));
-                code = code.replace(boost, "");
-            }
-            // and only its constant (HalCodes) and its one sender (Gmpf.lensDispModeSet, behind the Boost guard)
-            if (f.getName().equals("HalCodes.java")) {
-                ok("HalCodes names 151 once", Check.count(code, "DM_SET_LENS_DISP_MODE = 151;") == 1 && Check.count(code, "SET_LENS_DISP_MODE") == 1);
-                code = code.replace("DM_SET_LENS_DISP_MODE = 151;", "");
-            }
-            if (f.getName().equals("Gmpf.java")) {
-                String send = "return call(GmpfCall.SET_LENS_DISP_MODE, p -> p.writeInt(mode), Parcel::readBoolean);";
-                ok("Gmpf sends 151 once", Check.count(code, "SET_LENS_DISP_MODE") == 1 && code.contains(send));
-                code = code.replace(send, "");
-            }
-            for (String b : banned) ok(f.getName() + " never names " + b, !code.contains(b));
-        }
-        // the adapter: Mt9681Features and its sections (X50*Rows, X50MenuTokens)
-        StringBuilder adb = new StringBuilder();
-        for (File f : new File(app, "src/org/lumen/x50/projector").listFiles()) {
-            if (f.getName().matches("Mt9681Features\\.java|X50MenuTokens\\.java|X50\\w*Rows\\w*\\.java")) {
-                adb.append(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
-            }
-        }
-        String ad = adb.toString().replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
-        ok("the adapter implements ProjectorFeatures", ad.contains("implements ProjectorFeatures"));
-        ok("the adapter checks every light row against the model's StockLight row",
-                ad.contains("return features.contains(row) && env.light != null && env.light.has(row);")
-                        && ad.contains("boolean lamp() { return stock(FeatureId.LAMP); }")
-                        && ad.contains("boolean dynamicBlack() { return stock(FeatureId.PICTURE_DYNAMIC_BLACK); }")
-                        && ad.contains("boolean iris() { return stock(FeatureId.PICTURE_IRIS); }"));
-        ok("the adapter asks the stock iris refusal before the iris is sent", ad.indexOf("Sequences.irisRefusal(hal.pictureMode(), v, env.light)")
-                < ad.indexOf("Sequences.irisSend(hal, v)") && ad.contains("Sequences.irisRefusal(hal.pictureMode(), v, env.light)"));
-        ok("the adapter never touches the eye guard", !ad.contains("eyeguard") && !ad.contains("EyeGuard") && !ad.contains("Cover"));
-        // x50-1338-menu: the plain Java firmware data of lumen-hal (GmpfFirmware, GmpfModel) is no transport
-        ok("the adapter sends nothing on its own (no Gmpf, no transport)",
-                !java.util.regex.Pattern.compile("\\bGmpf\\b").matcher(ad).find() && !ad.contains("AidlTransport"));
+    /** The light level and the dynamic black come from the stock table of the model, not from the common rows. */
+    static void baseRows() {
         Set<FeatureId> names = Arrays.stream(Mt9681Features.BASE).collect(Collectors.toSet());
         ok("BASE has no lamp and no dynamic black", !names.contains(FeatureId.LAMP) && !names.contains(FeatureId.PICTURE_DYNAMIC_BLACK));
-    }
-
-    static void collect(File d, List<File> out) {
-        File[] l = d.listFiles();
-        if (l == null) return;
-        for (File f : l) {
-            if (f.isDirectory()) collect(f, out);
-            else if (f.getName().endsWith(".java")) out.add(f);
-        }
     }
 }

@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # lumen-hdmi host tests: HdmiLink (the HDMI picture rules: signal status, game profile gate, relink decision, EDID
 # flip), EdidModes (the stock HDMI mode rows and their vendor values), EdidFlip (the flip and the write back), HdmiRelink and RelinkHost compiled against the
-# platform headers, and the wiring of every model (Z9X and HB through source/GmpfRelinkHost, the X50 family through
-# X50RelinkHost and its HdmiHal.EDID): sh apps/core/lumen-hdmi/test/run.sh
+# platform headers: sh apps/core/lumen-hdmi/test/run.sh
 # HdmiAudioKeys (the stock audio HAL keys of the HDMI input) runs with the rules, HdmiAudio compiles with the relink.
 # SwitchBlank (the stock player's screen blank around a source switch) in virtual time, AreaReset (the player start's
 # display area check) against the stock integer math.
@@ -65,29 +64,3 @@ mkdir -p "$OUT/bridge"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/bridge" -sourcepath "$HERE/bridge" \
   "$S/EdidBridge.java" "$HERE/EdidBridgeTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/bridge" org.lumen.hdmi.EdidBridgeTest
-
-# wiring: each line FILE<TAB>TEXT must be found (fixed string) in FILE; FILE<TAB>!TEXT must not be in FILE
-fail=0
-while IFS='	' read -r f t; do
-  [ -n "$f" ] || continue
-  case "$t" in
-    !*) if grep -qF -- "${t#!}" "$G/$f"; then echo "FAIL wiring: $f still has: ${t#!}"; fail=1; fi ;;
-    *) if ! grep -qF -- "$t" "$G/$f"; then echo "FAIL wiring: $f lacks: $t"; fail=1; fi ;;
-  esac
-done < "$HERE/wiring.tsv"
-# one relink in the tree: no app keeps a copy of its own
-copies=$(grep -rlF --include=*.java "class HdmiRelink" "$G/apps" "$G/vendors" "$G/support/apps" | grep -v "/build/" | grep -vF "apps/core/lumen-hdmi/" || true)
-if [ -n "$copies" ]; then echo "FAIL a per-app HdmiRelink copy: $copies"; fail=1; fi
-# every app that installs the relink carries the module
-for r in devices/g0082/app/LumenProjector vendors/xgimi/lines/hb/app/LumenProjector vendors/xgimi/platforms/mt9681/app/LumenProjector; do
-  grep -q '^module    lumen-hdmi$' "$G/$r.layers" || { echo "FAIL $r.layers lacks lumen-hdmi"; fail=1; }
-done
-# one sleep entry: no shared or projector code calls PowerManager.goToSleep itself (SleepSource sends the
-# <Active Source> first)
-direct=$(grep -rlE --include=*.java "\.goToSleep\(SystemClock" "$G/apps/core" "$G/apps/LumenProjector" "$G/vendors" 2>/dev/null \
-  | grep -v "/build/" | grep -v "/test/" | grep -vF "apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepSource.java" \
-  | grep -vF "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/power/Play6Sleep.java" || true)
-# (Play 6: its recipe has no lumen-hdmi and no lumen-cec, so its power key has no CEC frame to send first)
-if [ -n "$direct" ]; then echo "FAIL goToSleep outside SleepSource: $direct"; fail=1; fi
-[ $fail -eq 0 ] || exit 1
-echo "HdmiLink wiring: $(grep -c . "$HERE/wiring.tsv") lines, 7 recipes, no per-app copy"

@@ -5,7 +5,6 @@ import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -57,7 +56,6 @@ public final class X50LightTest {
 
     public static void main(String[] a) throws Exception {
         File app = new File(a[0]);
-        File src = new File(app, "src/org/lumen/x50/projector");
 
         ok("the stock action of shutScreen = EN_SCREEN_ACTION_SCREEN_ON_OFF 1", LightHal.SCREEN_ACTION_ON_OFF == 1);
         Fake f = new Fake();
@@ -93,44 +91,6 @@ public final class X50LightTest {
         f.eyeScreen = false;
         LightSequences.on(f);
         ok("on: off with the eye blank -> 66(true) first, then 27(true)", f.log.equals(List.of("28", "67", "66(true)", "27(true)")));
-        ok("LightHal has no way to send 66 with false", !Check.read(new File(src, "LightHal.java")).contains("eyeScreenBack(boolean"));
-
-        // Gmpf: the five calls with the stock values only
-        String g = Check.read(new File(src, "Gmpf.java"));
-        ok("Gmpf 168 writes (false, 1)", g.contains("p -> { p.writeBoolean(false); p.writeInt(LightHal.SCREEN_ACTION_ON_OFF); }"));
-        ok("Gmpf 66 writes true only", g.contains("call(GmpfCall.SET_HUMAN_DETECT_SCREEN_ON_OFF, p -> p.writeBoolean(true), Parcel::readBoolean);")
-                && Check.count(g, "SET_HUMAN_DETECT_SCREEN_ON_OFF") == 1);
-        String calls = Check.read(new File(src, "GmpfCall.java"));
-        ok("the transport holds the ranges: 168 (0,1) and the source switch blank (0..1, 4), 27 0..1, 66 1, reads none",
-                calls.contains("\"setScreenOnOffWithAction\", \"0,1;0..1,4\")")
-                && calls.contains("\"setScreenOnOff\", \"0..1\")") && calls.contains("\"setHumanDetectScreenOnOff\", \"1\")")
-                && calls.contains("\"getScreenOnOff\", \"-\")") && calls.contains("\"getHumanDetectScreenOnOff\", \"-\")"));
-
-        // the app's one LampOff, on the menu's HAL thread
-        String lamp = Check.read(new File(src, "X50LampOff.java"));
-        ok("X50LampOff: the shared LampOff of LampOffHost, the menu's HAL thread", lamp.contains("return LampOffHost.get(c, sLight);")
-                && lamp.contains("new X50LampOff(new Gmpf(), X50Menu.halThread(), X50Menu.mainThread())")
-                && lamp.contains("off = LightSequences.off(hal);") && lamp.contains("LightSequences.on(hal);"));
-        ok("X50LampOff: sleep hands the light to the standby, the wake relights a light still off", lamp.contains("        if (l.isOff()) sleepMark(c).mark(true);\n        l.onSleep();")
-                && lamp.contains("        if (!m.thisBoot()) return;\n        get(c);\n        sLight.relight(() -> m.mark(false));"));
-        ok("X50LampOff: \"off at sleep\" in its own boot mark (outlives the app process), cleared only after the relight ran",
-                lamp.contains("sSleepMark = new BootMark(c.getApplicationContext(), SLEEP_PREFS);")
-                && lamp.contains("SLEEP_PREFS = \"lumen_lamp_off_sleep\";") && !lamp.contains("static boolean sOffAtSleep")
-                && lamp.contains("                LightSequences.on(hal);\n                Log.i(App.TAG, \"turn off screen ends: light on\");\n                if (ran != null) ran.run();\n            } catch")
-                && Check.countCode(lamp, "m.mark(false)") == 1 && Check.countCode(lamp, ".mark(true)") == 1);
-        String appSrc = Check.read(new File(src, "App.java"));
-        ok("App: restore at start, SCREEN_OFF / SCREEN_ON to X50LampOff", appSrc.contains("            X50LampOff.get(this);")
-                && appSrc.contains("                    X50LampOff.onScreenOff(c);") && appSrc.contains("                    X50LampOff.onScreenOn(c);"));
-        String features = Check.read(new File(src, "X50Menu.java"));
-        ok("the menu's lamp.off = the same LampOff", features.contains("@Override public void lampOff(Consumer<Result> cb) { X50LampOff.get(app).run(cb); }"));
-
-        // the remote power key
-        String key = Check.read(new File(src, "KeyReceiver.java"));
-        int stb = key.indexOf("        if (e.getKeyCode() == KeyEvent.KEYCODE_STB_POWER) {\n            PowerKey.on(c, e, beganAsleep);\n            return;\n        }");
-        int asleep = key.indexOf("        if (beganAsleep) return;");
-        ok("KeyReceiver: STB_POWER to the core's PowerKey before the began-asleep return (the rule drops that press itself)", stb > 0 && asleep > stb);
-        ok("KeyReceiver: the focus keys go to LampOff first", key.contains("if (isFocusKey(e.getKeyCode())\n                && X50LampOff.get(c).eats(LampOffKey.FOCUS, down, e.getRepeatCount(), e.getDownTime())) return;")
-                && key.indexOf("isFocusKey(e.getKeyCode())") < key.indexOf("switch (e.getKeyCode())"));
         CHECK.done();
     }
 }

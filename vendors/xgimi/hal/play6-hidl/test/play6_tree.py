@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""play6_tree.py: the default APP_DIR of the Play 6 projector checks (check_play6_hal.py, check_handshake.py).
+"""play6_tree.py: the default APP_DIR of the Play 6 projector check (check_play6_hal.py).
 
 apps/LumenProjector is only the Play 6 layer since design notes step 4; the full source tree is
 assembled from devices/g0058/app/LumenProjector.layers (tools/apps/app). default_app()

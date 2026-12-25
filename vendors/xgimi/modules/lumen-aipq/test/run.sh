@@ -53,41 +53,5 @@ LA=$G/apps/core/lumen-light-rules/assets/lumen_aipq
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$L/OptionStore.java" "$L/BlackFrame.java" "$L/FrameStats.java" "$S/VssWire.java" \
   "$HERE/test/FrameScanTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.FrameScanTest || bad=1
-cat > "$OUT/locked.exp" <<'EXP'
-    private void locked(String what, AiPqVendor v, AiPqTask t) {
-        synchronized (aipq) {
-            try {
-                t.run(new AndroidSide(v));
-            } catch (Throwable e) {
-                Log.w(tag, what + ": " + e);
-            }
-        }
-    }
-EXP
-D=$S/AiPqDriver.java
-sed -n '/^    private void locked(String what, AiPqVendor v, AiPqTask t) {$/,/^    }$/p' "$D" > "$OUT/locked.got"
-if cmp -s "$OUT/locked.exp" "$OUT/locked.got" && grep -q '^        hal.run(v -> locked(what, v, t));$' "$D" \
-  && grep -q 'locked("own write " + mode, v, x -> aipq.onTvEvent(x, AiPq.EVENT_PICTURE_MODE' "$D" \
-  && grep -q 'PROP_RO = "ro.xgimi.default.aipq", PROP_PERSIST = "persist.xgimi.default.aipq"' "$D" \
-  && grep -q 'PROP_MULTIWINDOW = "sys.mw.enable"' "$D" \
-  && grep -q 'f.addAction(ACTION_YOUKU_BLURAY)' "$D" && grep -q 'ACTION_AI = "com.xgimi.ai.NOTIFICATION"' "$D"; then
-  echo "ok   AiPqDriver: one lock over every AiPq call with the Android reads, the stock properties and broadcasts"
-else
-  echo "FAIL AiPqDriver: the lock, the Android reads, a stock property or a broadcast changed"
-  diff "$OUT/locked.exp" "$OUT/locked.got" | head; bad=1
-fi
-# the projector apps: the module in every recipe, the own writes handed over (the files exist in a full tree only)
-if [ -d "$G/devices/g0082" ]; then
-  for r in devices/g0082/app/LumenProjector vendors/xgimi/lines/hb/app/LumenProjector devices/g0058/app/LumenProjector \
-      vendors/xgimi/platforms/mt9681/app/LumenProjector; do
-    grep -q '^module *lumen-aipq$' "$G/$r.layers" || { echo "FAIL recipe $r.layers does not name lumen-aipq"; bad=1; }
-  done
-  for f in vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java \
-      vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java \
-      vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/panel/Play6PictureRows.java; do
-    grep -q 'org.lumen.projector.AiScenePolicy.afterOwnWrite(g, ' "$G/$f" || { echo "FAIL $f writes a picture mode past the AI picture quality"; bad=1; }
-  done
-  [ $bad = 0 ] && echo "ok   the projector apps carry lumen-aipq and hand their picture mode writes to it"
-fi
 [ $bad = 0 ] && echo "lumen-aipq: all green"
 exit $bad

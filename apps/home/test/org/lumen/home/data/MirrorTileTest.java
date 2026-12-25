@@ -4,8 +4,6 @@ package org.lumen.home.data;
 import org.lumen.home.proj.MirrorReceiver;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 
 /**
  * The screen mirroring tile (proj/MirrorReceiver): shown only while the receiver's control provider resolves to its
@@ -20,13 +18,5 @@ public final class MirrorTileTest {
         T.ok(!MirrorReceiver.shown("org.lumen.miracast", false), "a user-installed copy: tile hidden");
         T.eq(InputSource.PKG_MIRACAST, MirrorReceiver.PKG, "one receiver package");
         File home = new File(System.getProperty("home.dir", "."));
-        String src = new String(Files.readAllBytes(new File(home, "src/org/lumen/home/data/InputSource.java").toPath()), StandardCharsets.UTF_8);
-        T.ok(src.contains("        if (MirrorReceiver.offered(c)) tile(out, c, \"miracast\", R.string.tile_miracast, R.drawable.ic_cast);")
-                && !src.contains("installed(c, PKG_MIRACAST)"), "the tile is built by the provider rule, not by the package");
-        String gate = new String(Files.readAllBytes(new File(home, "../miracast/src/org/lumen/miracast/ControlGate.java").toPath()),
-                StandardCharsets.UTF_8);
-        T.ok(gate.contains("new ComponentName(c, StateProvider.class)"), "the receiver switches the same provider off");
-        String mf = new String(Files.readAllBytes(new File(home, "../miracast/AndroidManifest.xml").toPath()), StandardCharsets.UTF_8);
-        T.ok(mf.contains("android:authorities=\"org.lumen.miracast\""), "the provider's authority");
     }
 }

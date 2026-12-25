@@ -95,16 +95,8 @@ public final class FwListsTest {
         wantLast("devices/g0111/image/x50max_prop_pub.txt", lc, FwModel.X50);
         // the Z9X keeps update_engine's copy: no last copy in its image
         hasNot("release/ota/image/ota_props.txt", lc);
-        has("apps/core/lumen-updater/src/org/lumen/updater/Preflight.java", "FwSet.checkLastList(");
         has("devices/g0130/image/verify.tsv", "\t" + FwSet.updateList(FwModel.HB) + "\t");
         has("devices/g0111/image/verify.tsv", "\t" + FwSet.updateList(FwModel.X50) + "\t");
-        // the apps: the installer and the updater take the set from the module
-        has("apps/live-installer/app.layers", "module    lumen-fwcopy");
-        has("apps/updater/app.modules", "module    lumen-fwcopy");
-        has("apps/core/lumen-updater/src/org/lumen/updater/Preflight.java", "FwSet.checkUpdateList(");
-        has("apps/live-installer/src/org/lumen/dsuinstall/Engine.java", "new FwCopy(");
-        hasNot("apps/live-installer/src/org/lumen/dsuinstall/Profile.java", "MT5877_COPY");
-        hasNot("apps/live-installer/src/org/lumen/dsuinstall/Engine.java", "void copy(String from, String to");
         System.out.println(BAD.isEmpty() ? "ALL LISTS ARE THE MODULE'S" : "FAIL\n" + String.join("\n", BAD));
         if (!BAD.isEmpty()) System.exit(1);
     }

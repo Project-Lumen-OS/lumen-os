@@ -14,8 +14,8 @@ differences as data:
 An operation without a row in the device table is not on that projector: the call throws (`GmpfRules.absent`) and
 nothing is sent. Value types the callers see (`HdmiSignal`, `OutputTimingInfo`, `ReplyException`,
 `NuiNotReadyException`, `FocusEventSink`) are top-level types of the hal package. What the Play 6 may reach on top
-(bans, value rules, the guard, the boot handshake) is checked on its assembled tree by vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py
-and check_handshake.py.
+(bans, value rules, the guard) is checked on its assembled tree by vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py,
+the boot handshake by the session `handshake` of the wire golden.
 
 `test/wire`: the wire golden. `sh vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh` assembles each app, compiles its HAL
 package against recording stubs of android.os and calls every public member of GmpfClient and Gmpf2Client with a

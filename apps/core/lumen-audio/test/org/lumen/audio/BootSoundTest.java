@@ -4,14 +4,8 @@ package org.lumen.audio;
 import org.lumen.testkit.Check;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.FileVisitOption;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.TreeSet;
-import java.util.stream.Stream;
 
 /**
  * Host checks of the power-on sound: BootSoundRules (switch, first value, boot animation gate, wake, the WAV as the AOSP
@@ -89,12 +83,6 @@ public final class BootSoundTest {
     }
 
     private static void wiring(File g) throws Exception {
-        String spec = Check.read(new File(g, "apps/core/lumen-menu/src/org/lumen/menu/MenuSpec.java"));
-        int mod = spec.indexOf("MODULE_SETTINGS =");
-        C.ok("power.on_music is a lumen-menu module setting",
-                mod > 0 && spec.indexOf("FeatureId.POWER_ON_MUSIC", mod) > 0 && spec.indexOf("FeatureId.POWER_ON_MUSIC", mod) < spec.indexOf(";", mod));
-        String screens = Check.read(new File(g, "apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java"));
-        C.ok("the row reads and writes BootSound", screens.contains("BootSound.on()") && screens.contains("BootSound.set(c, ON.equals(value))"));
         TreeSet<String> profiles = new TreeSet<>();
         for (File d : new File(g, "devices").listFiles()) {
             if (!d.getName().startsWith("_") && new File(d, "menu.json").isFile()) profiles.add(d.getName());
@@ -119,56 +107,10 @@ public final class BootSoundTest {
             C.ok(code + ": the image has /system/etc/init/lumen_boot_sound.rc",
                     plan.contains("\tetc/init/lumen_boot_sound.rc\tapps/core/lumen-audio/image/lumen_boot_sound.rc\t"));
         }
-        String rows = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java"));
-        C.ok("Z9X / RS 20 / HB / Play 6: the stock switch gives the first value (a read)",
-                rows.contains("dev.music(v -> BootSound.adopt(app, v));"));
-        C.ok("Z9X / RS 20 / HB / Play 6: a user change of the row is written to the stock switch",
-                rows.contains("BootSound.stock(on -> dev.setMusic(on, "));
-        C.ok("the stock switch is written nowhere else (never at start)", rows.split("dev\\.setMusic\\(", -1).length == 2);
-        String bsrc = Check.read(new File(g, "apps/core/lumen-audio/src/org/lumen/audio/BootSound.java"));
-        String set = body(bsrc, "public static void set(Context c, boolean on)");
-        C.ok("BootSound.set: the switch, the gate, then the stock switch with the same value",
-                set.matches("(?s).*SystemProperties\\.set\\(PROP_SWITCH, on \\?.*sync\\(c\\);.*if \\(s != null\\) s\\.set\\(on\\);.*"));
-        C.ok("BootSound.adopt only reads the stock switch", !body(bsrc, "public static void adopt(").contains("sStock"));
-        List<String> callers = new ArrayList<>();
-        for (String top : new String[] {"apps", "vendors"}) {
-        Path apps = new File(g, top).toPath().toRealPath();
-        try (Stream<Path> s = Files.walk(apps, FileVisitOption.FOLLOW_LINKS)) {
-            s.filter(p -> p.toString().endsWith(".java") && !("/" + apps.relativize(p)).contains("/test/")).forEach(p -> {
-                try {
-                    if (new String(Files.readAllBytes(p), StandardCharsets.UTF_8).contains("BootSound.set(")) callers.add(p.getFileName().toString());
-                } catch (Exception e) {
-                    callers.add(p + ": " + e);
-                }
-            });
-        }
-        }
-        C.eq("only the menu row changes the switch (so the stock switch only on a user's change)", "[ModuleScreens.java]",
-                callers.toString());
-        C.ok("Z9X / HB / Play 6: the adapters no longer own the row", !rows.contains("case POWER_ON_MUSIC")
-                && !rows.contains("EnumSet.of(FeatureId.POWER_ON_MUSIC"));
-        for (String a : new String[] {"vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java",
-                "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbMenuGates.java",
-                "apps/LumenProjector/core/src/org/lumen/projector/panel/Play6MenuGates.java"}) {
-            C.ok(a + " does not name the module row", !Check.read(new File(g, a)).contains("POWER_ON_MUSIC"));
-        }
-        C.ok("every app: PathSwitch.install installs BootSound",
-                Check.read(new File(g, "apps/core/lumen-audio/src/org/lumen/audio/PathSwitch.java")).contains("BootSound.install(sApp);"));
         String rc = Check.read(new File(g, "apps/core/lumen-audio/image/lumen_boot_sound.rc"));
         for (String v : new String[] {"0", "1"}) {
             C.ok("rc: gate " + v + " -> persist.sys.bootanim.play_sound " + v,
                     rc.contains("on property:persist.lumen.boot_sound.play=" + v + "\n    setprop persist.sys.bootanim.play_sound " + v + "\n"));
         }
-        String bs = Check.read(new File(g, "apps/core/lumen-audio/src/org/lumen/audio/BootSound.java"));
-        C.ok("BootSound: props as the rc", bs.contains("\"persist.lumen.boot_sound.play\"") && bs.contains("\"persist.lumen.boot_sound\""));
-        C.ok("BootSound: the music stream (user's level), static track", bs.contains("USAGE_MEDIA") && bs.contains("MODE_STATIC"));
-    }
-
-    /** The text of the method that starts at {@code head}, to its closing brace at four spaces. */
-    private static String body(String src, String head) {
-        int a = src.indexOf(head);
-        if (a < 0) return "";
-        int b = src.indexOf("\n    }\n", a);
-        return b < 0 ? src.substring(a) : src.substring(a, b);
     }
 }

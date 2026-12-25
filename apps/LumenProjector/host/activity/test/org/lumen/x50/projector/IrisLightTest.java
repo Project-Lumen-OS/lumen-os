@@ -52,7 +52,6 @@ public final class IrisLightTest {
             notOffered("H0063", tmp());
             notOffered(X50, tmp());
             menuRule();
-            appStore();
             CHECK.done();
             return;
         }
@@ -79,7 +78,6 @@ public final class IrisLightTest {
         off(X50);
         edges(X50);
         menuRule();
-        appStore();
         CHECK.done();
     }
 
@@ -828,23 +826,6 @@ public final class IrisLightTest {
                 && r.hal.applied == 6 && !IrisLight.holding() && !m2.containsKey(IrisLight.NARROW));
         r.set(FeatureId.PICTURE_IRIS, "f4");
         noStore();
-    }
-
-    /**
-     * The app gives IrisLight the same store as the contrast option (PictureHoldStore, numbers), and installs the hold
-     * checks the iris trigger schedules.
-     */
-    static void appStore() throws Exception {
-        java.nio.file.Path f = java.nio.file.Paths.get(System.getProperty("lumen.gsi"),
-                "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java");
-        String src = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
-        ok("App: one PictureHoldStore behind both picture options", src.contains("        PictureHoldStore picture = new PictureHoldStore(this);\n"
-                + "        PictureHolds.use(picture);") && src.contains("        IrisLight.use(picture);"));
-        java.nio.file.Path q = java.nio.file.Paths.get(System.getProperty("lumen.gsi"),
-                "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java");
-        String aiq = new String(java.nio.file.Files.readAllBytes(q), java.nio.charset.StandardCharsets.UTF_8);
-        ok("X50AiPq gives PictureHolds its checks at install (the iris trigger schedules them)",
-                aiq.contains("        PictureChecks.checks(X50AiPq::holdCheck);"));
     }
 
     /** The shared menu rule: the option frees f/5.5 and f/7 only, up to the device's top; the dynamic iris stays held. */

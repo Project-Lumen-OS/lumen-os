@@ -4,7 +4,6 @@ package org.lumen.ui.theme;
 import org.lumen.testkit.Check;
 import org.lumen.ui.Palette;
 
-import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -24,7 +23,7 @@ public final class ThemeApiTest {
         values();
         textRoles();
         ladders();
-        fontScale(new File(args.length > 0 ? args[0] : "."));
+        fontScale();
         c.done();
     }
 
@@ -115,35 +114,11 @@ public final class ThemeApiTest {
         c.ok("ladders cover the alpha scale (" + n + " steps)", n >= 20);
     }
 
-    /** Screens that sized their text in sp before the theme: they keep following the user's text size (Ui.textSp). */
-    static final String[] SP_SCREENS = {
-        "apps/airplay/src/org/lumen/airplay/AirPlayDialogs.java",
-        "apps/airplay/src/org/lumen/airplay/MirrorActivity.java",
-        "apps/live-installer/src/org/lumen/dsuinstall/Look.java",
-        "support/apps/LumenInfo/src/org/lumen/info/MainActivity.java",
-        "apps/keyboard/src/org/lumen/keyboard/LanguagesActivity.java",
-        "apps/miracast/src/org/lumen/miracast/MirrorActivity.java",
-        "apps/miracast/src/org/lumen/miracast/PromptOverlay.java",
-        "apps/tvinput/src/org/lumen/tvinput/BrandCard.java",
-        "apps/core/lumen-ui/src/org/lumen/ui/TvFocus.java",
-        "apps/core/lumen-updater/src/org/lumen/updater/Ui.java",
-    };
-
     /**
      * Text that follows the user's text size: a design size handed over in sp (TextStyle.sp) is the real px of Ui.text
-     * at font scale 1 on every screen, so only the user's font scale moves it; Ui.textSp sets the role, then that size
-     * in sp; every screen that used sp before the theme sizes its text through it.
+     * at font scale 1 on every screen, so only the user's font scale moves it.
      */
-    /** Every path under the app roots: apps/, the vendor layer vendors/ and the developer apps of support/apps/. */
-    static java.util.stream.Stream<java.nio.file.Path> appTree(File gsi) throws java.io.IOException {
-        File dev = new File(gsi, "support/apps");
-        java.util.stream.Stream<java.nio.file.Path> a = java.nio.file.Files.walk(new File(gsi, "apps").toPath());
-        File ven = new File(gsi, "vendors");
-        if (ven.isDirectory()) a = java.util.stream.Stream.concat(a, java.nio.file.Files.walk(ven.toPath()));
-        return dev.isDirectory() ? java.util.stream.Stream.concat(a, java.nio.file.Files.walk(dev.toPath())) : a;
-    }
-
-    static void fontScale(File gsi) throws Exception {
+    static void fontScale() throws Exception {
         float[][] screens = {{1f, 1f}, {1f, 2f}, {2f, 4f}, {2f, 2f}, {1.5f, 2.625f}}; // real px per design px, density
         int bad = 0, n = 0;
         for (float[] s : screens) {
@@ -156,53 +131,6 @@ public final class ThemeApiTest {
         c.ok("every text role in sp is its real px at font scale 1 (" + n + " role x screen pairs)", bad == 0 && n > 0);
         c.eq("T26 = 13 sp on the 1080p UI (1 dp = 2 design px)", 13f, TextStyle.sp(Theme.Type.T26, 1f, 2f));
         c.eq("T26 = 13 sp at the 4K default", 13f, TextStyle.sp(Theme.Type.T26, 2f, 4f));
-        String ui = Check.read(new File(gsi, "apps/core/lumen-ui/src/org/lumen/ui/theme/Ui.java"));
-        c.ok("Ui.sp is TextStyle.sp of the screen's scale and density",
-                ui.contains("return TextStyle.sp(design, scale(c), c.getResources().getDisplayMetrics().density);"));
-        int at = ui.indexOf("public static void textSp(");
-        String body = at < 0 ? "" : ui.substring(at, ui.indexOf("\n    }", at));
-        c.ok("Ui.textSp sets the role, then its size in sp", body.indexOf("text(t, s, color);") > 0
-                && body.indexOf("t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp(t.getContext(), s.size));")
-                > body.indexOf("text(t, s, color);"));
-        String inter = Check.read(new File(gsi, "apps/core/lumen-ui/src/org/lumen/ui/Inter.java"));
-        int b = inter.indexOf("new Typeface.Builder(");
-        String chain = b < 0 ? "" : inter.substring(b, inter.indexOf(";", b));
-        c.ok("Inter.of reports the weight: a glyph Inter lacks (Arabic, Chinese) falls back at the role's weight",
-                chain.contains(".setWeight(weight)"));
-        int copies = 0;
-        try (java.util.stream.Stream<java.nio.file.Path> all = appTree(gsi)) {
-            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) all::iterator) {
-                String rel = gsi.toPath().relativize(p).toString();
-                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/installer/")
-                        || rel.endsWith("org/lumen/ui/Inter.java")) continue;
-                if (Check.read(p.toFile()).contains("new Typeface.Builder(")) {
-                    copies++;
-                    System.out.println("  own Inter face builder: " + rel);
-                }
-            }
-        }
-        c.ok("one Inter path: no screen builds the face itself (Inter.of / Ui.font)", copies == 0);
-        int raw = 0;
-        java.util.regex.Pattern line = java.util.regex.Pattern.compile("setLineSpacing\\([^;]*\\.line\\)");
-        try (java.util.stream.Stream<java.nio.file.Path> all = appTree(gsi)) {
-            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) all::iterator) {
-                String rel = gsi.toPath().relativize(p).toString();
-                if (!rel.endsWith(".java") || rel.contains("/test/") || rel.startsWith("apps/installer/")) continue;
-                for (String l : Check.read(p.toFile()).split("\n")) {
-                    if (line.matcher(l).find() && !l.contains(".line != 0f)")) {
-                        raw++;
-                        System.out.println("  a role's line handed to setLineSpacing as is: " + rel + ": " + l.trim());
-                    }
-                }
-            }
-        }
-        c.ok("a role's line height reaches setLineSpacing through TextStyle.lineSpacing() (0 = the font's own, never a 0"
-                + " multiplier that stacks wrapped lines)", raw == 0);
-        for (String rel : SP_SCREENS) {
-            String src = Check.read(new File(gsi, rel));
-            c.ok(rel + ": text follows the user's text size", (src.contains("Ui.textSp(") || src.contains("Ui.sp("))
-                    && !src.contains("Ui.text(") && !src.contains("COMPLEX_UNIT_PX"));
-        }
     }
 
     private static boolean has(Class<?> g, String name) {

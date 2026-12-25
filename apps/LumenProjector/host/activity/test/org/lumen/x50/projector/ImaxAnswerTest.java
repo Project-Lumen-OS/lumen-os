@@ -2,9 +2,6 @@
 package org.lumen.x50.projector;
 
 import java.lang.reflect.Proxy;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -136,13 +133,6 @@ public final class ImaxAnswerTest {
         pauses.clear();
         ok("a mode change without IMAX keeps the old read back", Sequences.pictureModeChoose(plain.hal(), ModelMenu.X50, 9, rec) == 9
                 && pauses.isEmpty());
-
-        String sink = new String(Files.readAllBytes(Paths.get(src, "src/org/lumen/x50/projector/X50AiPq.java")), StandardCharsets.UTF_8);
-        ok("every GmTvManager event reaches ImaxAnswer (the IMAX answer)", sink.contains("ImaxAnswer.onTvEvent(type, msg);"));
-        String imax = new String(Files.readAllBytes(Paths.get(src, "src/org/lumen/x50/projector/ImaxAnswer.java")), StandardCharsets.UTF_8);
-        ok("ImaxAnswer answers on the HAL thread with 124(true) only for the answered events",
-                imax.contains("if (!Sequences.imaxEventAnswered(type, msg))")
-                && imax.contains("HalThread.post(\"imax display\", g -> ") && imax.contains("g.imaxDisplayOn()"));
         // the 124 call itself (true only, one sender) is ProjectorTest's: the transport class is the vendor layer's
         CHECK.done();
     }

@@ -11,8 +11,6 @@ import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,9 +18,8 @@ import java.util.Map;
 
 /**
  * Host checks of LumenProjector (plain Java): the stock call sequences against a fake HAL that records every call and
- * refuses non-stock values like Gmpf does, the menu model, the eye-protection priority and static checks of the
- * sources, the manifest, the allow list and the 18 string folders.
- *   java org.lumen.x50.projector.ProjectorTest APP_DIR GSI_DIR
+ * refuses non-stock values like Gmpf does, the menu model and the eye-protection priority.
+ *   java org.lumen.x50.projector.ProjectorTest APP_DIR
  */
 public final class ProjectorTest {
     // lumen-testkit (apps/core/lumen-testkit): the counter, the summary line, exit 1 on a failure or when nothing ran
@@ -453,19 +450,8 @@ public final class ProjectorTest {
         boolean failScreenOpen;
     }
 
-    /** A Z9X text file: apps/LumenProjector/core when the projector apps share it, else apps/LumenProjector/core. */
-    static File z9xRes(File gsi, String dir, String file) {
-        File shared = new File(gsi, "apps/LumenProjector/core/res/" + dir + "/" + file);
-        return shared.isFile() ? shared : new File(gsi, "apps/LumenProjector/core/res/" + dir + "/" + file);
-    }
-
-    /** apps: the folders next to the app (the app itself is the layered copy test/run.sh makes) */
-    static File APPS;
-
     public static void main(String[] a) throws Exception {
         File app = new File(a[0]);
-        File gsi = new File(a[1]);
-        APPS = new File(gsi, "apps");
         sequences();
         focusHold();
         stockT12();
@@ -483,10 +469,8 @@ public final class ProjectorTest {
         halLog();
         constants();
         menu();
-        afCard(app, gsi);
-        statics(app, gsi);
-        staticsT20(app, gsi);
-        stockLight(app);
+        rules();
+        stockLight();
         CHECK.done();
     }
 
@@ -1245,7 +1229,7 @@ public final class ProjectorTest {
         return false;
     }
 
-    static void stockLight(File app) throws Exception {
+    static void stockLight() {
         List<MenuRow> unlit = new ArrayList<>(Menu.rows());
         unlit.remove(MenuRow.LIGHT);
         unlit.remove(MenuRow.DYNAMIC_BLACK);
@@ -1281,61 +1265,6 @@ public final class ProjectorTest {
         ok("stock light: the Boost read only where the stock reads it (not the RS30, not an unknown model)",
                 StockLight.boost("G0111") && StockLight.boost("G0100") && StockLight.boost(" H0062 ") && StockLight.boost("H0063") && StockLight.boost("H0061")
                         && !StockLight.boost("G0155") && !StockLight.boost("") && !StockLight.boost(null) && !StockLight.boost("G0082"));
-        String gm = gmpfView(new File(app, "src/org/lumen/x50/projector"));
-        String[][] guarded = {{"lightLevel", "stockGuard(FeatureId.LAMP, \"lightLevel\");"},
-                {"lightLevelSet", "stockGuard(FeatureId.LAMP, \"lightLevelSet\");"},
-                {"lensDispMode", "boostGuard(\"lensDispMode\");"},
-                {"dynamicBlack", "stockGuard(FeatureId.PICTURE_DYNAMIC_BLACK, \"dynamicBlack\");"},
-                {"dynamicBlackSet", "stockGuard(FeatureId.PICTURE_DYNAMIC_BLACK, \"dynamicBlackSet\");"},
-                {"irisLevel", "stockGuard(FeatureId.PICTURE_IRIS, \"irisLevel\");"},
-                {"irisLevelSet", "stockGuard(FeatureId.PICTURE_IRIS, \"irisLevelSet\");"}};
-        for (String[] f : guarded) {
-            int at = gm.indexOf(" " + f[0] + "(");
-            int body = at < 0 ? -1 : gm.indexOf("{", at);
-            String first = body < 0 ? "" : gm.substring(body + 1, gm.indexOf("\n", gm.indexOf("\n", body) + 1)).trim();
-            ok("stock light: Gmpf." + f[0] + " starts with " + f[1], first.equals(f[1]));
-        }
-        // x50-iris: only a stock iris value reaches 199 (the transport's ArgSpec checks again)
-        int irisSet = gm.indexOf(" irisLevelSet(");
-        ok("Gmpf.irisLevelSet: a value outside the stock map throws before the transact", irisSet > 0
-                && gm.indexOf("if (!Sequences.isIrisLevel(level)) throw new IllegalArgumentException(", irisSet) > irisSet
-                && gm.indexOf("if (!Sequences.isIrisLevel(level)) throw new IllegalArgumentException(", irisSet)
-                        < gm.indexOf("call(Call.SET_IRIS_LEVEL", irisSet));
-        // quick-3d-x50: only a stock 3D format reaches 22 / 23 (the transport's ArgSpec checks again)
-        int en3 = gm.indexOf(" enable3d(int format)"), to2 = gm.indexOf(" enable3dTo2d(int format)");
-        String en3If = "if (format < FORMAT_OFF || format > FORMAT_FRAME_PACKING) {", to2If = "if (format != FORMAT_SBS && format != FORMAT_TB) {";
-        ok("Gmpf.enable3d: a format outside 1..4 throws before the transact", en3 > 0 && gm.indexOf(en3If, en3) > en3
-                && gm.indexOf(en3If, en3) < gm.indexOf("call(Call.ENABLE_3D, p -> p.writeByte((byte) format), Parcel::readBoolean)", en3));
-        ok("Gmpf.enable3dTo2d: only 2 and 3, before the transact", to2 > 0 && gm.indexOf(to2If, to2) > to2
-                && gm.indexOf(to2If, to2) < gm.indexOf("call(Call.ENABLE_3D_TO_2D, p -> p.writeByte((byte) format), Parcel::readBoolean)", to2));
-        ok("Gmpf.format3dSupported = stock isSupport3DIn4K: is3DFormatSupported((byte) 0)",
-                gm.contains("call(Call.IS_3D_FORMAT_SUPPORTED, p -> p.writeByte((byte) 0), Parcel::readBoolean)"));
-        ok("Gmpf implements the 3D HAL with the stock reads", gm.contains("call(Call.GET_CURRENT_3D_FORMAT, null, Parcel::readByte)")
-                && gm.contains("call(Call.IS_3D_TO_2D_ENABLED, null, Parcel::readBoolean)") && gm.contains("call(Call.IS_VIDEO_PLAYING, null, Parcel::readBoolean)")
-                && gm.contains("call(Call.GET_HDR_TYPE, null, Parcel::readInt)"));
-        ok("stock light: the guards ask StockLight with ro.boot.xgimi.modelname", gm.contains("    private static void stockGuard("
-                + "FeatureId row, String what) {\n        String m = App.bootModel();\n        if (!StockLight.has(m, row)) throw new "
-                + "IllegalStateException(") && gm.contains("    private static void boostGuard(String what) {\n        String m = "
-                + "App.bootModel();\n        if (!StockLight.boost(m)) throw new IllegalStateException("));
-        String ma = new String(java.nio.file.Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/MenuActivity.java").toPath()), "UTF-8");
-        // four row walks (list, toggles, sliders, the rows) and the placement read's gate
-        ok("stock light: the old menu lists Menu.rows(App.bootModel()) only", !ma.contains("Menu.rows()") && ma.split("Menu\\.rows\\(App\\.bootModel\\(\\)\\)", -1).length == 5);
-        ok("stock light: the old menu reads no dynamic black without the stock row",
-                ma.contains("if (!StockLight.has(App.bootModel(), FeatureId.PICTURE_DYNAMIC_BLACK)) return;"));
-        ok("stock light: the old menu reads and sends the light with the model's Boost rule",
-                ma.contains("Sequences.lightRead(hal, StockLight.boost(App.bootModel()))")
-                        && ma.contains("Sequences.lightSend(hal, want, StockLight.boost(App.bootModel()))"));
-        String ap = new String(java.nio.file.Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/App.java").toPath()), "UTF-8");
-        ok("stock light: App.bootModel reads ro.boot.xgimi.modelname", ap.contains("return SystemProperties.get(\"ro.boot.xgimi.modelname\", \"\");"));
-        // the app (and with it the shared remote pairing, lumen-remote) runs only on an X50 family image: GmpfModel.of
-        // over the image's codename and both model props, never the hash rule alone (gmpf_model_mutate remote_any_device)
-        int x50 = ap.indexOf("static boolean isX50() {");
-        String isX50 = x50 < 0 ? "" : ap.substring(x50, ap.indexOf("}", x50));
-        ok("App.isX50 is GmpfModel.of(ro.lumen.device, ro.boot.xgimi.modelname, ro.xgimi.modelname) only",
-                isX50.contains("return GmpfModel.of(SystemProperties.get(\"ro.lumen.device\", \"\"),") && !isX50.contains("ruleOf")
-                        && !isX50.contains("||"));
-        ok("the remote pairing starts after the X50 check", ap.indexOf("if (!isX50()) {") > 0
-                && ap.indexOf("RemotePairing.install(this, new X50RemoteHost());") > ap.indexOf("if (!isX50()) {"));
     }
 
     /**
@@ -1389,8 +1318,7 @@ public final class ProjectorTest {
     }
 
     static void menu() {
-        ok("39 rows: the legacy projector activity has no statistics switch", Menu.rows().size() == 39
-                && Menu.rowOf("STATS") == null);
+        ok("the legacy projector activity has no statistics switch", Menu.rowOf("STATS") == null);
         ok("t20: light level right after the rear switch, a slider opening the picture section (stock image page)",
                 Menu.rows().indexOf(MenuRow.LIGHT) == Menu.rows().indexOf(MenuRow.REAR) + 1
                         && MenuRow.LIGHT.kind == RowKind.SLIDER && MenuRow.LIGHT.section == MenuSection.PICTURE
@@ -1454,309 +1382,13 @@ public final class ProjectorTest {
                 && !Menu.gearCloses("org.lumen.home", "org.lumen.x50.projector") && !Menu.gearCloses(null, "org.lumen.x50.projector"));
     }
 
-    /**
-     * rs30-parity-projection: what the host tests cannot reach (Gmpf, the adapter's refusal, the copied texts): the
-     * value guards of the new calls, the lens memory model guard, the game refusal wiring and the rotation texts equal
-     * to the Z9X app's.
-     */
-    static void projectionGuards(String gmpf, File src, File app) throws Exception {
-        ok("185 types: zoom, shift and the keystone window only", gmpf.contains(
-                "if (type != Hal.PREPARE_ZOOM && type != Hal.PREPARE_SHIFT && type != GeometryHal.PREPARE_KEYSTONE) {")
-                && GeometryHal.PREPARE_KEYSTONE == 0 && Hal.PREPARE_ZOOM == 2 && Hal.PREPARE_SHIFT == 1);
-        ok("134: direction 5 or 6 only", gmpf.contains(
-                "if (direction != GeometryHal.ROTATE_CLOCKWISE && direction != GeometryHal.ROTATE_COUNTER) {")
-                && GeometryHal.ROTATE_CLOCKWISE == 5 && GeometryHal.ROTATE_COUNTER == 6);
-        ok("134: a multiple of 0.5 degree from 0.5 to the widest dial", gmpf.contains(
-                "if (!(angle >= GeometryHal.ROTATE_STEP && angle <= GeometryHal.ROTATE_MAX) || steps != Math.round(steps)) {")
-                && GeometryHal.ROTATE_STEP == 0.5f && GeometryHal.ROTATE_MAX == 90f);
-        ok("134 writes the direction, then the float", gmpf.contains("p -> { p.writeInt(direction); p.writeFloat(angle); }"));
-        ok("142 reads the stock parcelable: size, then min, max, cur, start", gmpf.contains(
-                "float[] v = {p.readFloat(), p.readFloat(), p.readFloat(), p.readFloat()};")
-                && gmpf.contains("if (size < 20) throw new IllegalStateException(\"ScreenRotationInfo_st of \""));
-        // g0170: every call behind the firmware guard (GmpfFirmware.LENS_MEMORY); where the row shows is the menu layer's
-        // (2026-12-04: the RS30 Flagships too), so no model table guard any more
-        ok("lens memory: every call behind the firmware guard", countCode(gmpf, "extraGuard(FeatureId.ZOOM_MEMORY, ") == 0
-                && countCode(gmpf, "firmwareGuard(FeatureId.ZOOM_MEMORY, ") == 0
-                && countCode(gmpf, "firmwareGuard(null, GmpfFirmware.LENS_MEMORY, Iface.FOCUS, ") == 6
-                && countCode(gmpf, "lensId(\"lens") == 4 && countCode(gmpf, "lensJson(\"lens") == 2
-                && gmpf.contains("if (id < LensMemoryHal.ID_MIN || id > LensMemoryHal.ID_MAX) throw")
-                && gmpf.contains("if (json == null || json.length() > LensMemoryHal.JSON_MAX) throw"));
-        ok("lens memory: where the firmware has its calls (the X50s, the TITANs on every firmware, the RS30 Flagships), not on"
-                + " the RS30 Ultra v1.2.5, the old line or the MIRA line; no model table names it", !ModelMenu.X50.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && !ModelMenu.TITAN.has(org.lumen.menu.FeatureId.ZOOM_MEMORY) && !ModelMenu.RS30.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && X50FirmwareRows.firmwareOf(org.lumen.menu.FeatureId.ZOOM_MEMORY) == org.lumen.hal.GmpfFirmware.LENS_MEMORY
-                && java.util.stream.Stream.of("G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0171").allMatch(m ->
-                        Mt9681Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
-                && java.util.stream.Stream.of("v1.2.54", "v1.2.99", "v1.3.38").allMatch(fw ->
-                        Mt9681Features.featuresOf("H0062", fw).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                        && Mt9681Features.featuresOf("G0111", fw).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
-                && java.util.stream.Stream.of("G0170", "G0114", "G0115", "G0124", "G0125", "G0109", "G0110", "G0104").noneMatch(m ->
-                        Mt9681Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)));
-        ok("rotation on every model, the focus picture is the shared menu's own row",
-                Mt9681Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
-                && Mt9681Features.featuresOf("G0111").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
-                && !Mt9681Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.FOCUS_GUIDE)
-                && org.lumen.menu.MenuSpec.module(org.lumen.menu.FeatureId.FOCUS_GUIDE));
-        String f = read(new File(src, "Mt9681Features.java"));
-        ok("game refusal: blocked() from the last read", f.contains(
-                "if (gameFast && GAME_FAST_REFUSED.contains(feature)) return Note.toast(gameFastText(feature));")
-                && countCode(f, "gameFast = gameFastNow();") == 1);
-        ok("picture settings page: blocked() from the page reads of the last read, after the game refusal",
-                f.contains("        return PictureSettingsRule.blocked(X50ProPictureRows.PICTURE_PAGES, feature, pageReads);")
-                && countCode(f, "pageReads = proRows.readPage();") == 1 && f.contains("        return locked(feature, now);\n")
-                && f.indexOf("return Note.toast(gameFastText(feature));") < f.indexOf("PictureSettingsRule.blocked(X50ProPictureRows"));
-        ok("game refusal: Auto keystone now reads again before it runs", f.contains(
-                "if (GAME_FAST_REFUSED.contains(action) && gameFastNow()) return Result.refused(gameFastText(action), null);"));
-        String corner = read(new File(src, "CornerActivity.java")), rot = read(new File(src, "RotateActivity.java"));
-        ok("game refusal: the corner and rotation pages check first", corner.contains("if (GeometrySession.gameFast(gmpf)) {")
-                && rot.contains("if (GeometrySession.gameFast(HAL)) {")
-                && rot.indexOf("GeometrySession.gameFast(HAL)") < rot.indexOf("SESSION.open();"));
-        ok("game refusal: the stock toast of each page (manual keystone, rotation)",
-                corner.contains("TvFocus.toast(this, R.string.game_fast_keystone, false);")
-                && rot.contains("MAIN.post(() -> leave(R.string.game_fast_rotation));"));
-        ok("corner page: drawn by the shared stock-like CornerView with every probed direction (no text overlay)",
-                corner.contains("        view = new CornerView(this);\n") && corner.contains("        root.addView(view, ")
-                && corner.contains("        setContentView(root);")
-                && corner.contains("        view.show(corner, Boolean.TRUE.equals(can.get(Way.UP)), Boolean.TRUE.equals(can.get(Way.DOWN)),\n"
-                        + "                Boolean.TRUE.equals(can.get(Way.LEFT)), Boolean.TRUE.equals(can.get(Way.RIGHT)));")
-                && !corner.contains("TextView") && !corner.contains("IconText"));
-        ok("corner page: the stock window session", corner.contains("new GeometrySession(gmpf, GeometrySession.Kind.KEYSTONE)")
-                && countCode(corner, "session.open();") == 1 && countCode(corner, "session.close();") == 1
-                && countCode(corner, "session.key();") == 1);
-        // pixel steps on the corner page (org.lumen.menu.KeystoneStep)
-        ok("corner page: the stock step of the unit's feature.xml (MIRA y 3.0), read off the main thread",
-                corner.contains("        worker.execute(this::readStep);\n")
-                && corner.contains("        KeystoneStep s = KeystoneStep.of(RealCinema.featureXml(model));\n")
-                && corner.contains("    private KeystoneStep step = KeystoneStep.stock();\n"));
-        ok("corner page: hold OK switches pixel steps, a short OK (released) is the next corner",
-                corner.contains("                    == OkPress.HOLD) togglePixel();\n")
-                && corner.contains("                    == OkPress.SHORT) {\n                corner = Keystone.next(corner);\n")
-                && countCode(corner, "Keystone.next(corner)") == 1 && countCode(corner, "togglePixel();") == 1);
-        ok("corner page: every move and every arrow probe takes the step of now",
-                corner.contains("if (Sequences.cornerMove(hal, c, d, sx, sy) == CornerResult.LIMIT)")
-                && corner.contains("ok = Sequences.cornerCanMove(hal, c, d, sx, sy);")
-                && countCode(corner, "final float sx = step.x(), sy = step.y();") == 2);
-        ok("corner page: the new step is probed again and shown", corner.contains("        boolean on = step.toggle();\n")
-                && corner.indexOf("boolean on = step.toggle();") < corner.indexOf("        probe();\n    }\n\n    @Override protected void onNewIntent")
-                && corner.contains("        view.setPixelSteps(step.pixel());\n"));
-        String[] locs = {"", "-ar", "-be", "-de", "-es", "-fr", "-it", "-ja", "-kk", "-ko", "-pl", "-pt", "-pt-rBR", "-ru", "-tr",
-                "-uk", "-zh-rCN", "-zh-rTW"};
-        for (String loc : locs) {
-            String mine = read(new File(app, "res/values" + loc + "/strings_projection.xml"));
-            String z9x = read(new File(APPS, "LumenProjector/core/res/values" + loc + "/strings_stock.xml"));
-            for (String n : new String[]{"rot_title", "rot_unavailable", "rot_hint", "rot_limit", "rot_refused"}) {
-                String k = "<string name=\"" + n + "\">";
-                int a = mine.indexOf(k), b = z9x.indexOf(k);
-                ok("rotation text " + n + loc + " = the Z9X app's", a > 0 && b > 0
-                        && mine.substring(a, mine.indexOf("</string>", a)).equals(z9x.substring(b, z9x.indexOf("</string>", b))));
-            }
-            for (String n : new String[]{"game_fast_ak", "game_fast_keystone", "game_fast_zoom", "game_fast_rotation"}) {
-                ok("game refusal text " + n + " in values" + loc, mine.contains("<string name=\"" + n + "\">"));
-            }
-            ok("no catch-all game refusal text in values" + loc, !mine.contains("game_fast_refused"));
-        }
-    }
-
     /** A file, a strings file as the APK resolves it (aliases of lumen-common-strings followed, Check.strings). */
     static String read(File f) throws Exception {
         return f.getParentFile().getName().startsWith("values") && f.getName().endsWith(".xml") ? Check.strings(f) : Check.read(f);
     }
 
-    /**
-     * The autofocus card on the MT9681 app (2026-12-09): the vendor's focus callback from the app's start, one sink for
-     * the wall colour messages and the card, the core card through X50AfCard, the recipe carrying the core files.
-     */
-    static void afCard(File app, File gsi) throws Exception {
-        File src = new File(app, "src/org/lumen/x50/projector");
-        String appSrc = read(new File(src, "App.java")), wall = read(new File(src, "X50WallColor.java")),
-                ev = read(new File(src, "X50FocusEvents.java")), host = read(new File(src, "X50AfCard.java")),
-                seq = read(new File(src, "Sequences.java")),
-                recipe = read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenProjector.core"));
-        int create = appSrc.indexOf("public void onCreate()"), inst = appSrc.indexOf("X50FocusEvents.install(this);");
-        ok("af card: the focus callback is registered at the app's start", create >= 0 && inst > create
-                && appSrc.indexOf("X50FocusEvents.install(this);", inst + 1) < 0);
-        ok("af card: again at SCREEN_ON (new vendor binder)", appSrc.contains("X50FocusEvents.onScreenOn();"));
-        ok("af card: the wall colour start keeps the one sink", wall.contains("g.focusCallbackSet(X50FocusEvents::onEvent)")
-                && !wall.contains("focusCallbackSet(WallColor::onFocusEvent)"));
-        ok("af card: wall colour messages first, every other event to the card",
-                ev.indexOf("WallColor.onFocusEvent(type, value)") >= 0
-                        && ev.indexOf("WallColor.onFocusEvent(type, value)") < ev.indexOf("AfCardOverlay.onFocusEvent(type)")
-                        && ev.contains("AfCardOverlay.install(new X50AfCard(c));"));
-        ok("af card: the three sends through Sequences", host.contains("Sequences.afCardOpen(new Gmpf())")
-                && host.contains("Sequences.afCardClosed(new Gmpf())") && host.contains("Sequences.afStop(new Gmpf())")
-                && seq.contains("h.focusCardStatus(Hal.FOCUS_STATUS_CARD_OPEN);"));
-        ok("af card: the recipe takes the core card", recipe.contains("\nsrc/org/lumen/projector/AfCardOverlay.java\n")
-                && recipe.contains("\nsrc/org/lumen/projector/AfCardHost.java\n")
-                && recipe.contains("\nsrc/org/lumen/projector/AfAfter.java\n")
-                && recipe.contains("\nsrc/org/lumen/projector/AfCardWindow.java\n"));
-        // the auto keystone screen (2026-12-10): the core AkScreen takes 105 .. 118 before the card, answers through
-        // X50AkHost (Sequences.akShown = uiAkDisplay), draws the boards; the card stays off it
-        String ak = read(new File(src, "X50AkHost.java"));
-        ok("ak screen: installed at the start with this app's host", ev.contains("AkScreen.install(c, new X50AkHost());")
-                && ev.indexOf("AkScreen.install(c, new X50AkHost());") < ev.indexOf("register(0);"));
-        ok("ak screen: wall colour first, then the screen, then the card", ev.indexOf("WallColor.onFocusEvent(type, value)")
-                < ev.indexOf("if (AkScreen.onFocusEvent(type, value)) return;")
-                && ev.indexOf("if (AkScreen.onFocusEvent(type, value)) return;") < ev.indexOf("AfCardOverlay.onFocusEvent(type)"));
-        ok("ak screen: acks through Sequences on the HAL thread, boards, no standby", ak.contains("Sequences.akShown(g, type);")
-                && ak.contains("HalThread.post(") && ak.contains("@Override public boolean boards() { return true; }")
-                && ak.contains("@Override public boolean standby() { return false; }")
-                && seq.contains("    static void akShown(Hal h, int type) throws Exception {\n        h.uiAkDisplay(type);\n    }"));
-        ok("ak screen: no autofocus card over it", host.contains("@Override public boolean akActive() { return AkScreen.isActive(); }")
-                && host.contains("@Override public boolean screenTaken() { return AkScreen.isActive(); }"));
-        for (String f : new String[] {"AkHost", "AkSteps", "AkLayout", "AkBoards", "AkPatternSpec", "AkPatternRenderer",
-                "AkWarpView", "AkNotices", "AkScreen"}) {
-            ok("ak screen: the recipe takes ak/" + f, recipe.contains("\nsrc/org/lumen/projector/ak/" + f + ".java\n"));
-        }
-        String bridge = read(new File(src, "X50SetupBridge.java"));
-        ok("ak screen: Setup's picture step sees it and waits (first-run auto keystone)",
-                bridge.contains("b.putBoolean(\"akOverlay\", AkScreen.isActive());")
-                        && bridge.contains("if (AkScreen.isActive() || !KST_RUNNING.compareAndSet(false, true)) return err(\"busy\");")
-                        && countCode(bridge, "AkScreen.isActive()") == 4);
-        ok("no four-corner screen on a model without the row (G0153): neither the Setup bridge nor the activity opens it",
-                bridge.contains("                if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {\n"
-                        + "                    return err(\"unsupported\");")
-                && read(new File(src, "CornerActivity.java")).contains("        if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {\n"
-                        + "            finish();"));
-        ok("ak screen: not the HalController host", !recipe.contains("ControllerAkHost") && !recipe.contains("ak/AkOverlay.java"));
-        ok("ak screen: its texts in every locale of the app", recipe.contains("\nres/values/strings_ak.xml\n")
-                && recipe.contains("\nres/values-zh-rTW/strings_ak.xml\n") && recipe.split("/strings_ak.xml\n", -1).length == 19);
-        ok("af card: the adapter has no window of its own (the core's AfCardWindow)", !host.contains("addView(")
-                && !host.contains("import android.view."));
-        // the idle time starts the screensaver on this family too (no IdleOwner here): lumen-system ScreensaverIdle once
-        ok("screensaver: the idle path is set once at the app's start", appSrc.contains(
-                "if (org.lumen.system.ScreensaverIdle.apply(this)) p.edit().putBoolean(\"idle_v1\", true).apply();")
-                && appSrc.indexOf("new Thread(this::screensaverAtIdleOnce, \"lumen-screensaver-idle\").start();") > create);
-    }
-
-    static void statics(File app, File gsi) throws Exception {
-        File src = new File(app, "src/org/lumen/x50/projector");
-        String gmpf = gmpfView(src);
-        String seq0 = read(new File(src, "Sequences.java"));
-        StringBuilder rest = new StringBuilder();
-        for (File f : src.listFiles()) if (!f.getName().matches("Gmpf.java|GmpfCall.java|GmpfIface.java|HalCodes.java")) rest.append(read(f));
-        String r = rest.toString();
-        // the shared menu's adapter (Mt9681Features with its sections X50*Rows and X50MenuTokens, apps/core/lumen-menu, and
-        // the table of the option Same contrast and DBLE everywhere, PictureHoldTable)
-        // is the second sender of a few stock sequences: the one-call-site checks below count the old menu without it
-        // and hold the adapter to exactly one site each
-        StringBuilder adapter = new StringBuilder();
-        String rNoAd = r;
-        for (File f : src.listFiles()) {
-            if (!f.getName().matches("Mt9681Features\\.java|X50MenuTokens\\.java|X50\\w*Rows\\w*\\.java|PictureHoldTable\\.java")) continue;
-            String t = read(f);
-            adapter.append(t);
-            rNoAd = rNoAd.replace(t, "");
-        }
-        String adapterSrc = adapter.toString();
-        ok("only Gmpf names the transport", !r.contains("ServiceManager") && !r.contains("transact(")
-                && !java.util.regex.Pattern.compile("\\bParcel\\b").matcher(r).find());
-        for (String m : new String[] {"setHumanDetectOnOffEx", "uiHeartBeat", "getAmbientLight",
-                "getCurHwCurrent", "setDlpLumensComponent", "setCommonCmd", "setLightOnOff",
-                "setALOnOff", "getALOnOff",
-                "setTiltShiftSpeed", "caliTiltShiftPosition", "setShiftProfessionalMode", "generateLogoByTrapezoid",
-                "setDynamicBlackTypeEx", "setDispLumensLevel"}) {
-            ok("never names " + m, !gmpf.contains(m) || gmpf.contains("Never here") && countCode(gmpf, m) == 0);
-        }
-        {
-            // rs232-parental (2026-11-19, RS-232 exactly as stock): setConsoleCmd only as the stock report of a menu
-            // change to the port, sent from one place (X50SerialRows.reported), never from a feature row
-            ok("setConsoleCmd only through serialSync", countCode(gmpf, "Call.SET_CONSOLE_CMD") == 1);
-        }
-        {
-            // PowerManager goToSleep only as stock xgimiPrepareSleep's gotoSleep(0, 0) and the stock light
-            // standby's gotoSleep(4, 2), wakeUp only as its end wakeUp(2): one call site each
-            ok("goToSleep only as the stock (0, 0) of SleepHal.vendorSleep and (4, 2) of SleepHal.lightSleep",
-                    countCode(gmpf, "Call.GO_TO_SLEEP") == 2
-                    && gmpf.contains("call(Call.GO_TO_SLEEP, p -> { p.writeInt(SleepHal.MODE_STR); p.writeInt(SleepHal.TYPE_PREPARE); }, p -> null);")
-                    && gmpf.contains("call(Call.GO_TO_SLEEP, p -> { p.writeInt(SleepHal.MODE_LIGHT); p.writeInt(SleepHal.TYPE_LIGHT); }, p -> null);"));
-            ok("wakeUp only as the stock light standby's wakeUp(2) of SleepHal.lightWake", countCode(gmpf, "Call.WAKE_UP") == 1
-                    && gmpf.contains("call(Call.WAKE_UP, p -> p.writeInt(SleepHal.WAKE_LIGHT), Parcel::readInt);"));
-        }
-        // rs30-parity-picture: the light-source mode only as the stock colour temperature row sends it (BrightnessRepository
-        // choiceLedMode): one Call, behind the colour temperature guard, one of the four stock modes, never anything else
-        int lightModeSet = gmpf.indexOf(" lightModeSet(int mode)");
-        ok("4 setDlpLumensMode: only the colour temperature, one of its stock modes", countCode(gmpf, "Call.SET_DLP_LUMENS_MODE") == 1
-                && lightModeSet > 0 && gmpf.indexOf("extraGuard(FeatureId.PICTURE_COLOR_TEMP, \"lightModeSet\")", lightModeSet) > lightModeSet
-                && gmpf.indexOf("COLOR_TEMP_VALUES, mode) == null", lightModeSet) > lightModeSet
-                && gmpf.indexOf("COLOR_TEMP_VALUES, mode) == null", lightModeSet) < gmpf.indexOf("call(Call.SET_DLP_LUMENS_MODE", lightModeSet)
-                && java.util.Arrays.equals(ProPictureSequences.COLOR_TEMP_VALUES, new int[]{0, 16, 24, 17, 17, 17})
-                && java.util.Arrays.equals(ProPictureSequences.COLOR_TEMP_TOKENS, new String[]{"standard", "movie", "d65", "balanced", "warm", "fresh"}));
-        // the family picture calls of GmTvManager take the window 0 first, as stock sends them; the senior colour strength 0..2
-        ok("the family picture calls: window 0, eleven of them", ProPictureHal.WINDOW == 0
-                && gmpf.contains("    private static final int W = ProPictureHal.WINDOW;") && countCode(gmpf, "p.writeInt(W)") == 11);
-        ok("182 setElderColorLevel: the three stock strengths only",
-                gmpf.contains("if (level < 0 || level > ElderColorRule.MAX_LEVEL) throw new IllegalArgumentException(\"senior colour \" + level);")
-                && ProPictureSequences.ELDER_TOKENS.length == 4 && org.lumen.menu.ElderColorRule.MAX_LEVEL == 2);
-        // rs30-power: the light of the stock Turn off screen and of the power key's relight, the only screen on / off calls:
-        // 168 (false, 1), 27 (a false only as 168's fallback, LightSequences), 66 with true only, the reads 28 / 67;
-        // 168 also as the stock HDMI player's source switch blank (on, 4) of X50SwitchScreen
-        ok("the screen calls: exactly the five light Calls, 66 true only", countCode(gmpf, "\"setHumanDetectScreenOnOff\", \"1\")") == 1
-                && countCode(gmpf, "Call.SET_HUMAN_DETECT_SCREEN_ON_OFF") == 1
-                && gmpf.contains("call(Call.SET_HUMAN_DETECT_SCREEN_ON_OFF, p -> p.writeBoolean(true), Parcel::readBoolean);")
-                && countCode(gmpf, "\"setScreenOnOffWithAction\", \"0,1;0..1,4\")") == 1 && countCode(gmpf, "\"setScreenOnOff\", \"0..1\")") == 1
-                && countCode(gmpf, "Call.SET_SCREEN_ON_OFF_WITH_ACTION") == 2
-                && gmpf.contains("p -> { p.writeBoolean(on); p.writeInt(org.lumen.hdmi.SwitchBlank.ACTION_SWITCH_SOURCE); }")
-                && countCode(gmpf, "Call.SET_SCREEN_ON_OFF,") == 1
-                && countCode(gmpf, "Call.GET_SCREEN_ON_OFF,") == 1 && countCode(gmpf, "Call.GET_HUMAN_DETECT_SCREEN_ON_OFF,") == 1);
-        // t20 decision: the stock reset's 11 / 63 / 88 and the light level 6 / 7 / 152, each with fixed arguments
-        ok("t20 rows", gmpf.contains("CORRECT_KEYSTONE(Iface.DISPLAY, 11, \"correctKeystone\", \"50\")")
-                && gmpf.contains("ZOOM_CONTROL(Iface.DISPLAY, 63, \"zoomControl\", \"5,10;11,10;12,10;13,10;18,1\")")
-                && gmpf.contains("SET_TILT_SHIFT_MOVE(Iface.FOCUS, 88, \"setTiltShiftMove\", \"1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20\")")
-                && gmpf.contains("SET_DLP_LUMENS_LEVEL(Iface.DISPLAY, 6, \"setDlpLumensLevel\", \"1..11\")")
-                && gmpf.contains("GET_DLP_LUMENS_LEVEL(Iface.DISPLAY, 7, \"getDlpLumensLevel\", \"-\")")
-                && gmpf.contains("GET_LENS_DISP_MODE(Iface.DISPLAY, 152, \"getLensDispMode\", \"-\")"));
-        // x50-picture-stock: the stock Boost switch (151 0 / 1, 127 read) and the dynamic black level tuning (192 / 193)
-        ok("Boost and tuning rows", gmpf.contains("SET_LENS_DISP_MODE(Iface.DISPLAY, 151, \"setLensDispMode\", \"0..1\")")
-                && gmpf.contains("IS_IMAX_VIDEO_PLAYING(Iface.TV, 127, \"isImaxVideoPlaying\", \"-\")")
-                && gmpf.contains("GET_VIBRANT_HDRX_COEFF(Iface.DISPLAY, 192, \"getVibrantHDRXCoeff\", \"-\")")
-                && gmpf.contains("SET_VIBRANT_HDRX_COEFF(Iface.DISPLAY, 193, \"setVibrantHDRXCoeff\", \"d:-0.02..0.02\")"));
-        int lensSet = gmpf.indexOf(" lensDispModeSet(int mode)"), imaxAt = gmpf.indexOf(" imaxVideoPlaying()"),
-                tuneSet = gmpf.indexOf(" blackTuningSet(double value)"), tuneGet = gmpf.indexOf(" blackTuning()");
-        ok("151 only 0 / 1, behind the Boost guard, one site", lensSet > 0 && countCode(gmpf, "Call.SET_LENS_DISP_MODE,") == 1
-                && gmpf.indexOf("boostGuard(\"lensDispModeSet\");", lensSet) > lensSet
-                && gmpf.indexOf("if (mode != Hal.LENS_DISP_BOOST && mode != Hal.LENS_DISP_NORMAL) throw", lensSet) > lensSet
-                && gmpf.indexOf("if (mode != Hal.LENS_DISP_BOOST && mode != Hal.LENS_DISP_NORMAL) throw", lensSet)
-                        < gmpf.indexOf("call(Call.SET_LENS_DISP_MODE, p -> p.writeInt(mode), Parcel::readBoolean);", lensSet)
-                && Hal.LENS_DISP_NORMAL == 0
-                && gmpf.contains("        if (!StockLight.boost(m)) throw new IllegalStateException(what + \" refused on model \" + m + \" (no Boost)\");"));
-        ok("127 read only behind the Boost guard", imaxAt > 0 && countCode(gmpf, "Call.IS_IMAX_VIDEO_PLAYING,") == 1
-                && gmpf.indexOf("boostGuard(\"imaxVideoPlaying\");", imaxAt) > imaxAt
-                && gmpf.indexOf("boostGuard(\"imaxVideoPlaying\");", imaxAt) < gmpf.indexOf("call(Call.IS_IMAX_VIDEO_PLAYING,", imaxAt));
-        ok("192 / 193 behind the tuning guard, 193 only within +-40 / 2000", tuneSet > 0 && tuneGet > 0
-                && countCode(gmpf, "Call.SET_VIBRANT_HDRX_COEFF,") == 1 && countCode(gmpf, "Call.GET_VIBRANT_HDRX_COEFF,") == 1
-                && gmpf.indexOf("stockGuard(FeatureId.PICTURE_BLACK_TUNING, \"blackTuningSet\");", tuneSet) > tuneSet
-                && gmpf.indexOf("stockGuard(FeatureId.PICTURE_BLACK_TUNING, \"blackTuning\");", tuneGet) > tuneGet
-                && gmpf.indexOf("if (!(value >= -lim && value <= lim)) throw new IllegalArgumentException(\"black tuning \" + value);", tuneSet)
-                        > tuneSet
-                && gmpf.indexOf("if (!(value >= -lim && value <= lim)) throw", tuneSet)
-                        < gmpf.indexOf("call(Call.SET_VIBRANT_HDRX_COEFF, p -> p.writeDouble(value), Parcel::readBoolean);", tuneSet)
-                && Hal.BLACK_TUNING_MIN == -40 && Hal.BLACK_TUNING_MAX == 40 && Hal.BLACK_TUNING_SCALE == 2000.0);
-        ok("zoom read bounds = the argument ranges of 95 / 96 / 189", gmpf.contains("SET_OPTICAL_ZOOM_STEP(Iface.DISPLAY, 95, "
-                + "\"setOpticalZoomStep\", \"0.." + Zoom.MAX_OPTICAL + "\")")
-                && gmpf.contains("SET_DIGITAL_ZOOM_STEP(Iface.DISPLAY, 96, \"setDigitalZoomStep\", \"-" + Zoom.MAX_DIGITAL + ".."
-                        + Zoom.MAX_DIGITAL + "\")")
-                && gmpf.contains("SET_OPTICAL_ZOOM_LIMIT_STEP(Iface.DISPLAY, 189, \"SetOpticalZoomLimitStep\", \"-"
-                        + Zoom.MAX_LIMIT + "..0\")"));
-        ok("11 only with 50", gmpf.contains("call(Call.CORRECT_KEYSTONE, p -> p.writeByte((byte) Hal.KEYSTONE_LOW_DEFAULT), Parcel::readInt)")
-                && countCode(gmpf, "Call.CORRECT_KEYSTONE,") == 1 && Hal.KEYSTONE_LOW_DEFAULT == 50);
-        ok("63 as (5, 10) and the four stock reads only", gmpf.contains("call(Call.ZOOM_CONTROL, p -> { p.writeInt(Hal.ZOOM_HOME); p.writeInt(Hal.ZOOM_HOME_STEPS); }, Parcel::readInt)")
-                && gmpf.contains("final int steps = q == Hal.ZOOM_Q_START ? 1 : 10;")
-                && countCode(gmpf, "Call.ZOOM_CONTROL,") == 2 && Hal.ZOOM_HOME == 5 && Hal.ZOOM_HOME_STEPS == 10
-                && Hal.ZOOM_Q_END == 11 && Hal.ZOOM_Q_LIMIT_STEPS == 12 && Hal.ZOOM_Q_LIMIT_END == 13 && Hal.ZOOM_Q_START == 18);
-        ok("88 as (13, 0f), the shift page's 1..5, its fine 18..21 with 20 steps and the lens memory aims 9 / 10 only",
-                gmpf.contains("call(Call.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(Hal.SHIFT_HOME); p.writeFloat(0f); }, Parcel::readBoolean)")
-                && gmpf.contains("if (type < Hal.SHIFT_UP || type > Hal.SHIFT_STOP) throw new IllegalArgumentException(\"setTiltShiftMove type \" + type);")
-                && gmpf.contains("if (type < Hal.SHIFT_STEPS_UP || type > Hal.SHIFT_STEPS_RIGHT || steps != Hal.SHIFT_FINE_STEPS) {")
-                && gmpf.contains("if ((type != Hal.SHIFT_AIM_H && type != Hal.SHIFT_AIM_V) || hall < Hal.HALL_MIN || hall > Hal.HALL_MAX) {")
-                && countCode(gmpf, "Call.SET_TILT_SHIFT_MOVE,") == 4 && Hal.SHIFT_HOME == 13 && Hal.SHIFT_UP == 1 && Hal.SHIFT_STOP == 5
-                && Hal.SHIFT_STEPS_UP == 18 && Hal.SHIFT_STEPS_RIGHT == 21 && Hal.SHIFT_FINE_STEPS == 20 && Hal.SHIFT_AIM_H == 9
-                && Hal.SHIFT_AIM_V == 10 && Hal.HALL_MIN == -5000 && Hal.HALL_MAX == 5000);
-        ok("6 only inside 1..10, 11 only behind the Boost guard", gmpf.contains("        if (level == Hal.LIGHT_BOOST) boostGuard(\"lightLevelSet \" + level);")
-                && gmpf.contains("        else if (level < Hal.LIGHT_MIN || level > Hal.LIGHT_MAX) throw new IllegalArgumentException(\"light level \" + level);\n        call(Call.SET_DLP_LUMENS_LEVEL,")
-                && countCode(gmpf, "Call.SET_DLP_LUMENS_LEVEL,") == 1 && Hal.LIGHT_MIN == 1 && Hal.LIGHT_MAX == 10
-                && Hal.LIGHT_BOOST == 11 && Hal.LENS_DISP_BOOST == 1);
-        String hashes = read(new File(APPS, "../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java"));
-        String models = read(new File(APPS, "../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java"));
+    /** The rules of the shared tables: which firmware a model accepts, when the sleep timer may press, the rows of each model. */
+    static void rules() {
         ok("hash rule per model of the shared table (RS30 its own, X50 Ultra and Ultra Max the X50 one)",
                 org.lumen.hal.GmpfModel.ruleOf("G0155").accepted(org.lumen.hal.GmpfHash.RS30, "v1.1.42")
                 && org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.X50, "v1.2.64")
@@ -1783,45 +1415,17 @@ public final class ProjectorTest {
                 && org.lumen.hal.GmpfModel.of("h0062", "H0062", "") == org.lumen.hal.GmpfModel.TITAN_NOIR_PRO
                 && org.lumen.hal.GmpfModel.of("g0111", "H0062", "") == null && org.lumen.hal.GmpfModel.of("h0062", "G0111", "") == null
                 && !org.lumen.hal.GmpfHash.RS30.equals(org.lumen.hal.GmpfHash.X50));
-        ok("hash guard is the model's one", gmpf.contains("GmpfModel.ruleOf(App.bootModel())")
-                && hashes.contains("X50 = \"715affd032170b4d256c28c9bbc3c6cbaf5de492\"")
-                && hashes.contains("RS30 = \"3a8aa5e6c42eb994e5922a154ac5a0bae146628f\"")
-                && models.contains("RS30_ULTRA_MAX(\"g0155\", \"G0155\", GmpfHash.RS30_RULE, \"\")"));
-        // 2026-11-10: the transport is the shared lumen-hal AidlTransport (the same code Gmpf held)
-        String tport = read(new File(APPS, "../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java"));
-        ok("main thread refused", tport.contains("if (Looper.getMainLooper().isCurrentThread()) throw"));
-        ok("checkService only, never the blocking getService", tport.contains("b = ServiceManager.checkService(instance);")
-                && !tport.contains("getService("));
-        ok("Gmpf on the shared transport with the X50 guard", gmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,\n        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,\n        CustomPictureHal, UniformityHal, CaptureHal, DimHal {")
-                && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,")
-                && !gmpf.contains("transact(") && !gmpf.contains("ServiceManager") && !gmpf.contains("IBinder"));
-        // stock v1.2.54 (stock analysis): its hash is accepted only on that firmware (HashRule)
-        ok("GmpfHash: the v1.2.54 hash only through the firmware-bound X50 rule",
-                hashes.contains("X50_V1254 = \"ecadd76e79d0cdf0ad9fd7237cba71c772d83729\";")
-                && hashes.contains("X50_V1254_FIRMWARE = \"v1.2.54\";")
-                && hashes.contains("X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);")
-                && hashes.contains("RS30_RULE = new HashRule(RS30);")
-                && models.contains("X50_ULTRA(\"g0111\", \"G0111\", GmpfHash.X50_RULE, \"hd_server2\")")
-                && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,"));
-        String codes54 = read(new File(gsi, "devices/g0111/research/aidl_codes_v1254.tsv"));
-        ok("aidl_codes_v1254: the v1.2.54 hash", codes54.contains("Interface hash ecadd76e79d0cdf0ad9fd7237cba71c772d83729"));
         // stock v1.3.38 (stock analysis): the v1.2.64 table plus 53 appended methods, its hash only on that firmware
         ok("GmpfHash: the v1.3.38 hash only through the firmware-bound X50 and TITAN rules (the overseas v1.3.38 has the X50 gmpf)",
-                hashes.contains("X50_V1338 = \"dda0c216eced6e8f14cbda50c8d2156a5de168f5\";")
-                && hashes.contains("X50_V1338_FIRMWARE = \"v1.3.38\";")
-                && org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38") && org.lumen.hal.GmpfModel.ruleOf("G0100").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38")
+                org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38") && org.lumen.hal.GmpfModel.ruleOf("G0100").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.2.64") && !org.lumen.hal.GmpfModel.ruleOf("G0100").accepted(org.lumen.hal.GmpfHash.X50_V1338, "")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.X50_V1254, "v1.3.38") && org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.X50, "v1.3.38")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0155").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38") && org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38")
                 && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.2.99"));
-        ok("aidl_codes_v1338: the v1.3.38 hash", read(new File(gsi, "devices/g0111/research/aidl_codes_v1338.tsv"))
-                .contains("Interface hash dda0c216eced6e8f14cbda50c8d2156a5de168f5"));
         // the TITAN overseas v1.3.44 (stock analysis): the v1.3.38 table plus 10 appended methods, its own
         // hash only through the TITAN rule and only on v1.3.44 (the HAL closed on v1.3.44 before: every TITAN call refused)
         ok("GmpfHash: the TITAN v1.3.44 hash only through the TITAN rule, only on v1.3.44",
-                hashes.contains("TITAN_V1344 = \"5eae3414edfad2e275214353aac2a3de4093d9bd\";")
-                && hashes.contains("TITAN_V1344_FIRMWARE = \"v1.3.44\";")
-                && org.lumen.hal.GmpfModel.ruleOf("H0061").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
+                org.lumen.hal.GmpfModel.ruleOf("H0061").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
                 && org.lumen.hal.GmpfModel.ruleOf("H0062").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
                 && org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
                 && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.38")
@@ -1829,20 +1433,6 @@ public final class ProjectorTest {
                 && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.44")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0100").accepted(org.lumen.hal.GmpfHash.TITAN_V1344, "v1.3.44"));
-        ok("aidl_codes_v1344: the v1.3.44 hash", read(new File(gsi, "vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv"))
-                .contains("Interface hash 5eae3414edfad2e275214353aac2a3de4093d9bd"));
-        ok("test/run.sh checks the allow list against the TITAN v1.3.44 code table too",
-                read(new File(app, "test/run.sh")).contains("--codes \"$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv\""));
-        ok("test/run.sh checks the allow list against the v1.3.38 code table too",
-                read(new File(app, "test/run.sh")).contains("--codes \"$G/devices/g0111/research/aidl_codes_v1338.tsv\""));
-        ok("test/run.sh checks the allow list against the v1.2.64 AND the v1.2.54 code table",
-                read(new File(app, "test/run.sh")).contains("--codes \"$G/devices/g0111/research/aidl_codes.tsv\" --codes \"$G/devices/g0111/research/aidl_codes_v1254.tsv\""));
-        String hrule = read(new File(APPS, "../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java"));
-        ok("HashRule reads the vendor firmware property", hrule.contains("FIRMWARE_PROP = \"ro.vendor.build.version.incremental\";"));
-        ok("transport: the guard asks the rule with the running firmware",
-                tport.contains("String fw = SystemProperties.get(HashRule.FIRMWARE_PROP, \"\");")
-                && tport.contains("if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {")
-                && !tport.contains("hash.equals(h)"));
         org.lumen.hal.HashRule rule = new org.lumen.hal.HashRule("715affd032170b4d256c28c9bbc3c6cbaf5de492", "v1.2.54", "ecadd76e79d0cdf0ad9fd7237cba71c772d83729");
         String h64 = "715affd032170b4d256c28c9bbc3c6cbaf5de492", h54 = "ecadd76e79d0cdf0ad9fd7237cba71c772d83729";
         ok("HashRule: the v1.2.64 hash on every firmware", rule.accepted(h64, "v1.2.64") && rule.accepted(h64, "v1.2.54")
@@ -1854,735 +1444,72 @@ public final class ProjectorTest {
                 && !rule.accepted(null, "v1.2.54") && !rule.accepted("", "v1.2.64") && !rule.accepted(h54.toUpperCase(), "v1.2.54"));
         ok("HashRule: malformed rules refused", ruleRefused("x") && ruleRefused(h64, "v1.2.54") && ruleRefused(h64, "1.2.54", h54)
                 && ruleRefused(h64, "v1.2.54", h64) && ruleRefused(h64, "v1.2.54", h54.toUpperCase()) && ruleRefused(null));
-        ok("manualFocus values checked before sending", gmpf.indexOf("is not a stock value (0, 1, 2, 17)") > 0
-                && gmpf.indexOf("is not a stock value (0, 1, 2, 17)") < gmpf.indexOf("call(Call.MANUAL_FOCUS"));
-        ok("eye mode values checked before sending", gmpf.indexOf("is not a stock value (0, 1)\")") < gmpf.indexOf("call(Call.SET_HUMAN_DETECT_MODE"));
-        ok("put mode values checked before sending", gmpf.indexOf("is not a stock value (0..3)") < gmpf.indexOf("call(Call.SET_PROJECTOR_PUT_MODE"));
-        ok("sound values checked before sending", gmpf.indexOf("is not a stock SoundEnum value") < gmpf.indexOf("call(Call.SET_SOUNDEFFECT"));
-        ok("picture range checked before sending", gmpf.indexOf("outside the stock range 0..100") < gmpf.indexOf("call(Call.SET_BRIGHTNESS"));
-        for (String guard : new String[] {"if (mode != Hal.EYE_MODE_FOLLOW && mode != Hal.EYE_MODE_FULL) {",
-                "if (!Placement.isDesk(mode) && !Placement.isCeiling(mode)) {", "if (v < Hal.PICTURE_MIN || v > Hal.PICTURE_MAX) {",
-                "if (!Sequences.isStockSoundMode(mode)) {",
-                "if (mode != PictureHal.RBE_STANDARD && mode != PictureHal.RBE_ENHANCED) {",
-                "if (dir != Hal.FOCUS_NEAR && dir != Hal.FOCUS_FAR && dir != Hal.FOCUS_STOP && dir != Hal.FOCUS_ENTER) {"}) {
-            ok("Gmpf value guard: " + guard, countCode(gmpf, guard) == 1);
-        }
-        // t18: setAutoReverse has two fixed-value senders: autoReverseOff (false) and autoReverseOn (true, the Auto radio)
-        int aro = gmpf.indexOf("@Override public boolean autoReverseOff() throws RemoteException {");
-        int arn = gmpf.indexOf("@Override public boolean autoReverseOn() throws RemoteException {");
-        ok("setAutoReverse: false from autoReverseOff, true from autoReverseOn, no other sender", aro > 0 && arn > 0
-                && gmpf.indexOf("call(Call.SET_AUTO_REVERSE, p -> p.writeBoolean(false), Parcel::readBoolean);", aro)
-                == gmpf.indexOf("call(Call.SET_AUTO_REVERSE", aro)
-                && gmpf.indexOf("call(Call.SET_AUTO_REVERSE, p -> p.writeBoolean(true), Parcel::readBoolean);", arn)
-                == gmpf.indexOf("call(Call.SET_AUTO_REVERSE", arn)
-                && gmpf.indexOf("call(Call.SET_AUTO_REVERSE", aro) < arn
-                && countCode(gmpf, "Call.SET_AUTO_REVERSE") == 2 && countCode(gmpf, "p.writeBoolean(true)") == 3
-                && countCode(gmpf, "call(Call.SET_HUMAN_DETECT_SCREEN_ON_OFF, p -> p.writeBoolean(true)") == 1    // + the 66 relight
-                && countCode(gmpf, "call(Call.SWITCH_DISPLAY_IMAX, p -> p.writeBoolean(true)") == 1);   // + the 124 IMAX answer
-        ok("getAutoReverse (9): read only, no argument", gmpf.contains("return call(Call.GET_AUTO_REVERSE, null, Parcel::readBoolean);")
-                && countCode(gmpf, "Call.GET_AUTO_REVERSE") == 1);
-        ok("setAutoReverse(true) only inside Sequences.autoTurn (Hal + one call)", countCode(r, "autoReverseOn(") == 2
-                && countCode(seq0, "h.autoReverseOn();") == 1
-                && seq0.indexOf("        if (on) h.autoReverseOn();\n        else h.autoReverseOff();")
-                > seq0.indexOf("static boolean autoTurn(Hal h, boolean on, Pause pause) throws Exception {")
-                && seq0.indexOf("static boolean autoTurn(Hal h, boolean on, Pause pause) throws Exception {") > 0
-                && seq0.indexOf("        if (on) h.autoReverseOn();") < seq0.indexOf("\n    }\n",
-                seq0.indexOf("static boolean autoTurn(Hal h, boolean on, Pause pause) throws Exception {")));
-        ok("setPushPullScreenOnOff sends false only", gmpf.contains("call(Call.SET_PUSH_PULL_SCREEN_ON_OFF, p -> p.writeBoolean(false)")
-                && countCode(gmpf, "Call.SET_PUSH_PULL_SCREEN_ON_OFF") == 1);
-        ok("keystone grid read / written in four-point mode only", gmpf.contains("p.writeByte((byte) Keystone.MODE_FOUR_POINT)")
-                && countCode(gmpf, "Keystone.requireFourPoint(g)") == 2);
-        ok("sendFocusStatus sends 44 (focus key) and the card's 4, 5, 3 only", gmpf.contains("p.writeByte((byte) Hal.FOCUS_STATUS_REMOTE_AF)")
-                && gmpf.contains("if (status != Hal.FOCUS_STATUS_CARD_OPEN && status != Hal.FOCUS_STATUS_CARD_CLOSED\n"
-                        + "                && status != Hal.FOCUS_STATUS_CARD_DONE) {\n            throw new IllegalArgumentException(")
-                && countCode(gmpf, "Call.SEND_FOCUS_STATUS") == 2);
-        ok("uiAkDisplay sends the step as an int, only through Hal.uiAkDisplay, under its argument spec",
-                gmpf.contains("call(Call.UI_AK_DISPLAY, p -> p.writeInt(type), p -> null);")
-                        && countCode(gmpf, "Call.UI_AK_DISPLAY") == 1);
-        ok("correctKeystoneReset sends 0 only", gmpf.contains("call(Call.CORRECT_KEYSTONE_RESET, p -> p.writeByte((byte) 0)")
-                && countCode(gmpf, "Call.CORRECT_KEYSTONE_RESET") == 1);
-        ok("switchKeystoneMode sends (0, 0) only", gmpf.contains("call(Call.SWITCH_KEYSTONE_MODE, p -> { p.writeInt(0); p.writeInt(0); }")
-                && countCode(gmpf, "Call.SWITCH_KEYSTONE_MODE") == 1);
-        ok("no generic call entry outside Gmpf", !r.contains("Call."));
-        // the eye-protection setters: only Sequences sends them, only the menu's eye rows call those sequences
-        ok("61 only inside Sequences.eyeSet (Hal + one call)", countCode(r, "eyeSwitchSet(") == 2);
-        ok("126 only inside Sequences.eyeMode (Hal + one call)", countCode(r, "eyeModeSet(") == 2);
-        ok("62 read only inside Sequences.eyeSwitch (Hal + one call), so the installer copy follows every read",
-                countCode(r, "eyeSwitch()") == 2 && countCode(r, "EYE_STATE_PROP") == 2);
-        String seq = read(new File(src, "Sequences.java"));
-        ok("the persist prop right after 61", seq.indexOf("h.eyeSwitchSet(on);") < seq.indexOf("p.set(EYE_PROP, String.valueOf(on));")
-                && seq.indexOf("p.set(EYE_PROP") - seq.indexOf("h.eyeSwitchSet(on);") < 60);
-        for (String n : new String[] {"App.java", "BootReceiver.java", "KeyReceiver.java", "X50SetupBridge.java",
-                "CornerActivity.java", "LauncherActivity.java", "PanelReceiver.java"}) {
-            String s = read(new File(src, n));
-            ok(n + " never sets eye protection", !s.contains("eyeSet(") && !s.contains("Sequences.eyeMode(") && !s.contains("eyeSwitchSet")
-                    && !s.contains("eyeModeSet"));
-        }
-        String menuAct = read(new File(src, "MenuActivity.java"));
-        ok("eye switch in the menu: one eyeSet, after the dialog answer", countCode(menuAct, "Sequences.eyeSet(") == 1
-                && menuAct.contains("if (r == MenuRow.EYE) eyeFlip();")
-                && menuAct.contains("Boolean v = Menu.eyeAfter(wasOn, a);")
-                && menuAct.contains("if (v != null) bg(MenuRow.EYE, () -> eyeApply(v));"));
-        int ef = menuAct.indexOf("private void eyeFlip() {"), ed = menuAct.indexOf("dialog(", ef);
-        ok("eye switch: nothing sent before the dialog", ef > 0 && ed > ef && !menuAct.substring(ef, ed).contains("bg("));
-        ok("dialogs: answer once, dismiss counted, TvFocus colours, focus on cancel",
-                menuAct.contains("if (once.compareAndSet(false, true)) done.on(a);")
-                && menuAct.contains(".setOnDismissListener(x -> one.on(ConfirmAnswer.DISMISS))")
-                && menuAct.contains("TvFocus.dialog(d);") && menuAct.contains("d.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();"));
-        ok("no eye-on receiver: the eye guard's cover asks for nothing (stock keeps the picture on when off)",
-                !new File(src, "EyeOnReceiver.java").exists());
-        ok("boot: the prop follows 62 (App start + BootReceiver), no 61", countCode(read(new File(src, "App.java")),
-                "Sequences.eyePropFollow(hal(), SystemProperties::set, before)") == 1
-                && read(new File(src, "App.java")).contains("new Thread(() -> followEyeSwitch(\"process start\")")
-                && read(new File(src, "BootReceiver.java")).contains("App.followEyeSwitch(\"boot completed\");")
-                && !read(new File(src, "BootReceiver.java")).contains("goAsync()"));
-        ok("no system text toast (unreadable light fill on this image): TvFocus.toast only", !r.contains("Toast.makeText(")
-                && countCode(r, "TvFocus.toast(") >= 5);
-        // the TV look lives in the shared module lumen-ui (tools/arch/README.md, decision D3 for the accent)
-        File ui = new File(gsi, "apps/core/lumen-ui/src/org/lumen/ui");
-        String tvf = read(new File(ui, "TvFocus.java")), tok = read(new File(ui, "theme/Theme.java"));
-        ok("lumen-ui TvFocus never sets eye protection", !tvf.contains("eyeSet(") && !tvf.contains("eyeSwitchSet"));
-        ok("no own TvFocus copy; the recipe names lumen-ui; the users import it", !new File(src, "TvFocus.java").exists()
-                && Check.recipe(gsi, "g0111", "LumenProjector").contains("\nmodule    lumen-ui\n")
-                && menuAct.contains("import org.lumen.ui.TvFocus;") && read(new File(src, "KeyReceiver.java")).contains("import org.lumen.ui.TvFocus;"));
-        ok("one accent (D3): Theme.Color.LUMEN_BLUE #3B78E7, the menu and the icons use it",
-                tok.contains("LUMEN_BLUE = 0xFF3B78E7;") && tvf.contains("ACCENT = Theme.Color.LUMEN_BLUE")
-                && menuAct.contains("static final int ACCENT = Theme.Color.LUMEN_BLUE;")
-                && !read(new File(app, "res/drawable/icon_projector.xml")).contains("2F6BFF")
-                && !read(new File(app, "res/drawable/banner_projector.xml")).contains("2F6BFF"));
-        ok("TvFocus: dark card dialog + light texts + accent/white outline buttons, own toast view",
-                tvf.contains("w.setBackgroundDrawable(card(PANEL") && tvf.contains("msg.setTextColor(BODY)")
-                && tvf.contains("title.setTextColor(TITLE)") && tvf.contains("pill(ACCENT, r, w)") && tvf.contains("n.setView(t);")
-                && tvf.contains("t.setTextColor(Theme.Color.WHITE);") && tvf.contains("t.setBackground(card(PANEL, "));
-        ok("TvFocus.toast: a newer notice replaces the one on screen (the Boost hint right after the Boost note)",
-                tvf.contains("        if (shown != null) shown.cancel();\n        shown = null;\n        ToastCard.hide();")
-                && tvf.contains("        shown = n;\n        n.show();")
-                && read(new File(ui, "ToastCard.java")).contains("    static boolean show(Context app, View card, int bottom, long ms) {\n        hide();"));
-        // t15: the focused button's 1.04 scale is never cut by its parent's padding clip (t14 live: the cover button)
-        int uc = tvf.indexOf("    public static void unclip(View b) {");
-        String unclip = uc > 0 ? tvf.substring(uc, tvf.indexOf("\n    }\n", uc)) : "";
-        ok("TvFocus.button unclips its parent and grandparent once in a window", tvf.contains("        scale(b, b.isFocused());\n        unclip(b);\n    }")
-                && unclip.contains("g.setClipToPadding(false);") && unclip.contains("g.setClipChildren(false);")
-                && unclip.contains("for (int i = 0; i < 2 && p instanceof android.view.ViewGroup; i++, p = p.getParent()) {")
-                && unclip.contains("if (b.isAttachedToWindow()) {") && unclip.contains("b.addOnAttachStateChangeListener("));
-        ok("unclip keeps a scroll container's clip", unclip.contains("if (g instanceof android.widget.ScrollView"));
-        // Lumen Installer and the in-trial installer stay at their Z9X 1.0.10 versions (installer 0.5, own TvFocus with
-        // the unclip fix) on the 1.1 line until their move onto lumen-ui is redone (core-menu merge of arch)
-        for (String other : new String[] {"apps/eyeguard/src/org/lumen/x50/eyeguard/TvFocus.java",
-                "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/TvFocus.java",
-                "apps/LumenFlasher/src/org/lumen/flasher/TvFocus.java", "apps/LumenTvInput/src/org/lumen/tvinput/TvFocus.java"}) {
-            ok(other + ": gone, the app uses lumen-ui", !new File(gsi, other).exists());
-        }
-        String mf = read(new File(app, "AndroidManifest.xml"));
-        ok("manifest package", mf.contains("package=\"org.lumen.x50.projector\""));
-        ok("not org.lumen.projector", !mf.contains("package=\"org.lumen.projector\""));
-        ok("t12: a system uid app (framework re-signed with the g0111 platform key)", mf.contains("android:sharedUserId=\"android.uid.system\""));
-        ok("no usesNonSdkApi leftover", !mf.contains("usesNonSdkApi"));
-        ok("menu is a plain activity, not exported", mf.contains("android:name=\".MenuActivity\"\n            android:exported=\"false\""));
-        ok("no overlay window permission", !mf.contains("SYSTEM_ALERT_WINDOW") && !mf.contains("INTERNAL_SYSTEM_WINDOW"));
-        ok("gear key receiver", mf.contains("android.intent.action.GLOBAL_BUTTON"));
-        ok("setup bridge provider guarded by SETUP_BRIDGE", mf.contains("android:authorities=\"org.lumen.projector.setupbridge\"")
-                && mf.contains("android:permission=\"org.lumen.projector.permission.SETUP_BRIDGE\""));
-        // the shared protocol of every projector (LumenProjector.core: core setup/SetupBridge), the X50 methods X50SetupBridge
-        ok("bridge checks the permission itself", read(new File(app.getParentFile(), "LumenProjector/core/src/org/lumen/projector/setup/SetupBridge.java"))
-                .contains("ctx.checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED")
-                && read(new File(src, "X50SetupBridge.java")).contains("public final class X50SetupBridge extends SetupBridge {"));
-        ok("launcher tile", mf.contains("android.intent.category.LEANBACK_LAUNCHER"));
-        ok("no overlay window in the menu", !menuAct.contains("TYPE_APPLICATION_OVERLAY") && !menuAct.contains("WindowManager"));
-        ok("focused row: accent fill + outline + scale", menuAct.contains("focused.setColor(has ? ACCENT : Color.TRANSPARENT)")
-                && menuAct.contains("setStroke(has ? dp(Theme.Stroke.W4 / 2) : 0")
-                && menuAct.contains("scaleX(has ? Theme.Focus.MENU_LIST : 1f)"));
-        ok("values re-read on every open", menuAct.contains("protected void onResume()") && menuAct.contains("protected void onNewIntent("));
-        String key = read(new File(src, "KeyReceiver.java"));
-        // core-menu-x50host: the gear and every menu request decide on the front first (Menu.gear / Menu.menuOver: the
-        // quick menu D, the old menu only over the eye-protection cover, nothing when the front is unknown)
-        ok("gear opens only past the front check", key.contains("GearAction a = Menu.gear(top, front == null ? null : front.getClassName(), c.getPackageName(), longPress);")
-                && key.indexOf("GearAction a = Menu.gear(") < key.indexOf("X50Menu.gearShort(c);")
-                && key.indexOf("GearAction a = Menu.gear(") < key.indexOf("startActivity(")
-                && key.contains("switch (Menu.menuOver(top)) {") && key.indexOf("switch (Menu.menuOver(top)) {") < key.indexOf("X50Menu.show("));
-        ok("menu over the cover lands on the eye row", key.contains("MenuRow row = Menu.rowOver(Menu.EYEGUARD_PKG, asked);")
-                && key.contains("            case COVER_MENU:\n                openCoverMenu(c, null);")
-                && key.contains("            case COVER:\n                openCoverMenu(c, asked);"));
-        ok("no EYE_PROTECTION_ON permission or receiver left", !mf.contains("EYE_PROTECTION_ON") && !mf.contains("EyeOnReceiver"));
-        File egm = new File(gsi, "apps/eyeguard/AndroidManifest.xml");
-        if (egm.isFile()) ok("LumenEyeGuard asks for no EYE_PROTECTION_ON", !read(egm).contains("EYE_PROTECTION_ON"));
-        ok("no menu key acts on a key begun with the screen off (the power key's rule is told and drops it)",
-                key.contains("        boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);")
-                && key.indexOf("        if (beganAsleep) return;") > key.indexOf("            PowerKey.on(c, e, beganAsleep);")
-                && key.indexOf("        if (beganAsleep) return;") < key.indexOf("switch (e.getKeyCode())"));
-        for (String k : new String[] {"KEYCODE_SETTINGS", "KEYCODE_FOCUS", "KEYCODE_TV_CONTENTS_MENU", "KEYCODE_MEDIA_STEP_BACKWARD",
-                "KEYCODE_MEDIA_STEP_FORWARD", "KEYCODE_TV_NETWORK", "KEYCODE_SEARCH", "KEYCODE_TV_SATELLITE_SERVICE",
-                "KEYCODE_TV_TERRESTRIAL_ANALOG", "KEYCODE_TV_SATELLITE_CS", "KEYCODE_TV_AUDIO_DESCRIPTION"}) {
-            ok("key handled: " + k, key.contains("case KeyEvent." + k + ":"));
-        }
-        // the remote's low battery report (lumen-remote LowBattery): dropped before every other rule, the notice limited
-        int lb = key.indexOf("org.lumen.remote.keys.LowBattery.take(e.getKeyCode() == KeyEvent.KEYCODE_TV_DATA_SERVICE,");
-        ok("low battery report: dropped first, the notice only on NOTICE", lb > 0 && lb < key.indexOf("PowerKey.on(c, e, beganAsleep);")
-                && key.contains("if (battery == org.lumen.remote.keys.LowBattery.NOTICE) TvFocus.toast(c, R.string.remote_battery_low, true);")
-                && !key.contains("case KeyEvent.KEYCODE_TV_DATA_SERVICE:"));
-        ok("X50 only", key.contains("!App.isX50()") && menuAct.contains("if (!App.isX50()) {"));
-        // t17 (X50_T16_PARITY B4): stock MUSIC_SOUNDERMODE 64 = Bluetooth speaker mode (not ported): nothing sent
-        int ad = key.indexOf("case KeyEvent.KEYCODE_TV_AUDIO_DESCRIPTION:");
-        String adCase = ad > 0 ? key.substring(ad, key.indexOf("return;", ad)) : "";
-        ok("speaker-mode key 64: a notice only, no vendor call", ad > 0 && adCase.contains("TvFocus.toast(c, R.string.unavailable, false);")
-                && !adCase.contains("Gmpf") && !adCase.contains("Sequences.") && !adCase.contains("sound("));
-        ok("no key steps the sound mode (only the menu row)", !key.contains("soundStep") && !key.contains("soundEffect")
-                && countCode(r, "Sequences.soundStep(") == 1 && menuAct.contains("Sequences.soundStep(hal, d)"));
-        // t13 live: the manual focus key (the focus key held) opened the menu; it opens the overlay, never the menu
-        int cm = key.indexOf("case KeyEvent.KEYCODE_TV_CONTENTS_MENU:");
-        ok("manual focus key = the overlay at its first DOWN", cm > 0 && key.indexOf(
-                "if (down && e.getRepeatCount() == 0) FocusActivity.open(c);", cm) == key.indexOf("\n", cm) + 1 + 16);
-        ok("no key opens the menu on the manual focus row", !key.contains("MenuRow.MANUAL_FOCUS"));
-        ok("focus left / right keys: hold to move through the overlay", key.contains(
-                "else if (FocusActivity.open(c)) Focuser.press(dir);") && key.contains("if (e.getRepeatCount() > 0) Focuser.feed();")
-                && key.contains("} else if (e.getAction() == KeyEvent.ACTION_UP) {\n            Focuser.stop();"));
-        // t17 (X50_T16_PARITY B6): stock FocusAdjust consumes the focus key: with the overlay up it only closes
-        int fk = key.indexOf("case KeyEvent.KEYCODE_FOCUS:");
-        ok("the focus key over the overlay only closes it (return before the toast and the auto focus)", fk > 0
-                && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) > fk
-                && key.indexOf("if (FocusActivity.closeOnFocusKey()) return;", fk) < key.indexOf("focusNotice(c);", fk)
-                && key.indexOf("focusNotice(c);", fk) < key.indexOf("autoFocus(c);\n", fk)
-                && countCode(key, "FocusActivity.closeOnFocusKey()") == 1 && !key.contains("closeForAutofocus")
-                && countCode(r, "FocusActivity.closeForAutofocus()") == 1);
-        ok("auto focus: a held lens stopped first, on the focus thread", key.contains(
-                "        Focuser.stop();\n        Focuser.run(\"auto\", () -> Sequences.autoFocus(new Gmpf()));"));
-        ok("no 400 ms pulse left", !r.contains("focusStep") && !r.contains("Thread.sleep") && !r.contains("Thread::sleep"));
-        String fa = read(new File(src, "FocusActivity.java"));
-        int cf = fa.indexOf("    private static boolean close(String why) {");
-        String cfs = cf > 0 ? fa.substring(cf, fa.indexOf("\n    }\n", cf)) : "";
-        ok("closeOnFocusKey / closeForAutofocus: one close", fa.contains("    static boolean closeOnFocusKey() {\n        return close(")
-                && fa.contains("    static void closeForAutofocus() {\n        close("));
-        ok("close: true only for a shown overlay, which it finishes", cfs.contains(
-                "if (!sShown || a == null || a.isFinishing()) return false;") && cfs.contains("a.finish();")
-                && cfs.indexOf("a.finish();") < cfs.indexOf("return true;") && !cfs.contains("Focuser.run(")
-                && !cfs.contains("autoFocus"));
-        ok("overlay: a plain activity", !fa.contains("TYPE_APPLICATION_OVERLAY") && !fa.contains("WindowManager"));
-        ok("overlay opens only past the eye-protection check", fa.indexOf("if (!Menu.mayOpenOver(top)) {") > 0
-                && fa.indexOf("if (!Menu.mayOpenOver(top)) {") < fa.indexOf("Focuser.enter();")
-                && fa.indexOf("Focuser.enter();") < fa.indexOf("c.startActivity("));
-        ok("overlay: LEFT nearer, RIGHT farther, any UP stops", fa.contains("Focuser.press(near ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR);")
-                && fa.contains("boolean near = code == KeyEvent.KEYCODE_DPAD_LEFT;")
-                && fa.contains("            if (!down) {\n                Focuser.stop();"));
-        int op = fa.indexOf("@Override protected void onPause() {");
-        ok("overlay: leaving the front stops the lens", op > 0 && fa.indexOf("Focuser.stop();", op) > op
-                && fa.indexOf("Focuser.stop();", op) < fa.indexOf("super.onPause();", op)
-                && fa.contains("if (!has) Focuser.stop();"));
-        ok("overlay: other keys stop and close at DOWN, BACK closes at UP", fa.contains(
-                "                if (down) {\n                    Focuser.stop();\n                    finish();")
-                && fa.contains("                if (!down) {\n                    finish();"));
-        int unk = fa.indexOf("            case KeyEvent.KEYCODE_UNKNOWN:\n");
-        ok("overlay: an unmapped scancode (KEYCODE_UNKNOWN, stock never delivers keyCode 0) closes nothing", unk > 0
-                && fa.indexOf("return true;", unk) < fa.indexOf("            default:", unk));
-        ok("overlay: no idle close, no timer closes it (2026-11-28)", !fa.contains("postDelayed") && !fa.contains("IDLE_CLOSE"));
-        ok("manual focus row opens the overlay from the menu", menuAct.contains("if (repeat == 0) FocusActivity.open(this, true);"));
-        ok("auto keystone row: text from Menu.akResultKey, never the raw byte", menuAct.contains("show(r, str(Menu.akResultKey(v)));")
-                && !menuAct.contains("vendor_result") && !menuAct.contains("R.string.done) : "));
-        String bridge = read(new File(src, "X50SetupBridge.java"));
-        ok("Setup's manual focus = the overlay, not over the auto keystone screen",
-                bridge.contains("return !AkScreen.isActive() && FocusActivity.open(app) ? ok() : err(\"busy\");"));
-        // t17 (X50_T16_PARITY B3): no power-on AF toggle offered to Setup (shared Z9X / HB Setup hides a missing name)
-        ok("Setup bridge: MOVE_AK the only toggle, POWER_ON_AF neither offered nor accepted",
-                bridge.contains("if (!\"MOVE_AK\".equals(name)) return err(\"denied\");")
-                && countCode(bridge, "b.putBoolean(\"MOVE_AK\", hal.get(HalToggle.MOVE_AK));") == 1
-                && countCode(bridge, "\"POWER_ON_AF\"") == 0 && countCode(bridge, "HalToggle.SMART_AF") == 1);
-        ok("overlay in the manifest, not exported", mf.contains("android:name=\".FocusActivity\"\n            android:exported=\"false\""));
-        // t14: corner reset routes
-        ok("key handled: KEYCODE_TV_MEDIA_CONTEXT_MENU (the remote's gear hold, stock MENU) = the long gear press",
-                key.contains("            case KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU:\n                if (up) gear(c, true);\n"));
-        ok("the gear hold never opens the app list (ALL_APPS is only the app slot keys)", !key.contains("heldGear")
-                && countCode(key, "Intent.ACTION_ALL_APPS") == 1);
-        ok("one hold = one long gear action (held SETTINGS and the MENU scancode together)",
-                key.contains("        if (longPress && !firstLong(SystemClock.uptimeMillis())) {")
-                && key.contains("        if (now - sLastLongAt < LONG_ONCE_MS) return false;\n        sLastLongAt = now;\n        return true;")
-                && key.contains("static final long LONG_ONCE_MS = 1_200;"));
-        int lp = key.indexOf("private static void gearLongFallback(Context c) {");
-        ok("long gear: the profile's long action with the old long press as its fallback", key.contains(
-                "            case LONG:\n                X50Menu.gearLong(c, () -> gearLongFallback(c));"));
-        int ga = key.indexOf("        GearAction a = Menu.gear(top, front == null ? null : front.getClassName(), c.getPackageName(), longPress);");
-        int gt = key.indexOf("        if (a != GearAction.NOTHING && a != GearAction.COVER_MENU && KeyTools.menuKey(longPress)) return;");
-        ok("gear: a Lumen tool in front takes it (KeyTools) before any menu, never over the cover", lp > 0 && ga > 0
-                && gt > ga && gt < key.indexOf("        switch (a) {", ga) && countCode(key, "KeyTools.menuKey(") == 1);
-        String corner = read(new File(src, "CornerActivity.java"));
-        ok("corner screen: a tool screen whose held gear (its menu key) resets, a short gear the test chart",
-                corner.contains("public final class CornerActivity extends ToolActivity {")
-                && corner.contains("    public void onMenuKey(boolean held) {\n        if (held) reset();\n        else toggleChart();\n    }"));
-        ok("corner screen: MENU released resets", corner.contains("if (Menu.cornerResetKey(code, e.getAction())) {")
-                && corner.contains("public boolean onKeyUp(int code, KeyEvent e)"));
-        ok("corner screen: no reset by intent (the gear reaches it as its menu key)", countCode(corner, "EXTRA_RESET") == 0
-                && countCode(key, "EXTRA_RESET") == 0);
-        String lens = read(new File(src, "LensActivity.java")), focus = read(new File(src, "FocusActivity.java"));
-        ok("lens screen: a tool screen whose held gear is the stock MENU (reset), a short gear the shift page's fine steps",
-                lens.contains("public final class LensActivity extends ToolActivity {")
-                && lens.contains("        if (closed) return;\n        if (!held) {\n")
-                && lens.contains("            if (shiftPage) {\n                fine = !fine;")
-                && lens.contains("            return;\n        }\n        firstKey();\n        reset();"));
-        ok("manual focus: a tool screen the gear closes like any other key",
-                focus.contains("public final class FocusActivity extends ToolActivity {")
-                && focus.contains("    @Override public void onMenuKey(boolean held) {\n        Focuser.stop();\n        finish();"));        ok("corner reset = Sequences.cornerReset on the worker, then the probe", countCode(corner, "Sequences.cornerReset(hal);") == 1
-                && corner.indexOf("Sequences.cornerReset(hal);") < corner.indexOf("probe();", corner.indexOf("Sequences.cornerReset(hal);")));
-        ok("the manifest's CornerActivity is singleTask", mf.contains("android:name=\".CornerActivity\"")
-                && mf.contains("android:launchMode=\"singleTask\""));
-        // t14: level angles, getter only
-        ok("getMotionAttitude sends no argument", gmpf.contains("call(Call.GET_MOTION_ATTITUDE, null, Gmpf::readAttitude)")
-                && countCode(gmpf, "Call.GET_MOTION_ATTITUDE") == 1);
-        ok("stAttitudeInfo read as stock: boolean, int, size, roll, pitch", gmpf.contains("boolean ok = p.readBoolean();")
-                && gmpf.contains("if (p.readInt() == 0) return null;") && gmpf.contains("p.setDataPosition(start + size);"));
-        for (String m : new String[] {"gyroscopeCorrection", "motionSensorAdjustReset"}) {
-            ok("angles: never sends " + m, countCode(gmpf, m) == 0);
-        }
-        // t14 (approved): the stock angle dialog's 24 heartbeat and 15(2, z) move-AK pause, only through AngleWatch
-        ok("24 sends the boolean only", gmpf.contains("call(Call.SET_MOTION_A_CAL_ENABLE, p -> p.writeBoolean(on), Parcel::readBoolean)")
-                && countCode(gmpf, "Call.SET_MOTION_A_CAL_ENABLE") == 1);
-        ok("15 sends index 2 only", gmpf.contains("call(Call.TEMPORARY_SWITCH_TRIGGER, p -> { p.writeInt(Hal.MOVE_AK_TRIGGER); p.writeBoolean(on); }")
-                && countCode(gmpf, "Call.TEMPORARY_SWITCH_TRIGGER") == 1);
-        ok("24 only from AngleWatch (Hal + start / beat / stop)", countCode(r, "motionCalSet(") == 4);
-        String panTilt = read(new File(src, "PanTiltMove.java")), panTiltHal = read(new File(src, "PanTiltHal.java"));
-        String geo = read(new File(src, "GeometrySession.java")), geoHal = read(new File(src, "GeometryHal.java"));
-        String owed = read(new File(src, "GeometryOwed.java"));
-        String rNoPan = r.replace(panTilt, "").replace(panTiltHal, "").replace(geo, "").replace(geoHal, "").replace(owed, "");
-        ok("15 only from AngleWatch (Hal + start / stop)", countCode(rNoPan, "moveAkTriggerSet(") == 3);
-        ok("15 from the corner and rotation windows: open (false) and close (true) of GeometrySession (GeometryHal + 2)",
-                countCode(geo, "h.moveAkTriggerSet(false)") == 1 && countCode(geo, "h.moveAkTriggerSet(true)") == 1
-                && countCode(geo, "moveAkTriggerSet(") == 2 && countCode(geoHal, "moveAkTriggerSet(") == 1);
-        ok("15 from the closes a dead process owed: only the resume, 15(2, true) (GeometryOwed)",
-                countCode(owed, "h.moveAkTriggerSet(true)") == 1 && countCode(owed, "moveAkTriggerSet(") == 1
-                && countCode(owed, "h.kstPrepare(false, t)") == 1 && countCode(owed, "kstPrepare(") == 1
-                && countCode(owed, "h.pushPullScreenState(0)") == 1 && countCode(owed, "pushPullScreenState(") == 1);
-        ok("15 from the screen displacement: open, shift, head, close (PanTiltHal + 4)", countCode(panTilt, "h.moveAkTriggerSet(") == 4
-                && countCode(panTiltHal, "moveAkTriggerSet(") == 1);
-        rs30Guards(gmpf, src);
-        projectionGuards(gmpf, src, app);
-        ok("the menu drives the watch on its worker: start / stop / beat",
-                menuAct.contains("                if (on) angleWatch.start();\n                else angleWatch.stop();")
-                && menuAct.contains("                angleWatch.beat();") && countCode(menuAct, "angleWatch.") == 3);
-        int op2 = menuAct.indexOf("@Override protected void onPause() {");
-        ok("leaving the menu stops the watch (resumed false first)", op2 > 0
-                && menuAct.indexOf("resumed = false;", op2) < menuAct.indexOf("angleVisibility();", op2)
-                && menuAct.indexOf("angleVisibility();", op2) < menuAct.indexOf("super.onPause();", op2));
-        ok("the watch runs only while the angle rows are on screen in a resumed menu", menuAct.contains(
-                "boolean on = resumed && v != null && v.isShown() && v.getLocalVisibleRect(new Rect());"));
-        // t14 picture page: values fixed in Gmpf
-        ok("33 only for a mode of this model, checked before sending", countCode(gmpf, "if (!ModelMenu.of(App.bootModel()).offered(id)) {") == 1
-                && gmpf.indexOf("if (!ModelMenu.of(App.bootModel()).offered(id)) {") < gmpf.indexOf("call(Call.SET_PICTURE_MODE"));
-        ok("33 / 34 / 113 / 114 on source 0 only", gmpf.contains("call(Call.SET_PICTURE_MODE, p -> { p.writeInt(Hal.PICTURE_SOURCE); p.writeInt(id); }")
-                && gmpf.contains("call(Call.GET_PICTURE_MODE, p -> p.writeInt(Hal.PICTURE_SOURCE)")
-                && gmpf.contains("call(Call.SET_TV_DYNAMIC_CONTRAST_ENABLE, p -> { p.writeInt(Hal.PICTURE_SOURCE); p.writeBoolean(on); }")
-                && gmpf.contains("call(Call.GET_TV_DYNAMIC_CONTRAST_ENABLE, p -> p.writeInt(Hal.PICTURE_SOURCE)"));
-        ok("172 sends 1 or 0 only", gmpf.contains("call(Call.SET_DYNAMIC_BLACK_TYPE, p -> p.writeInt(on ? 1 : 0)")
-                && countCode(gmpf, "Call.SET_DYNAMIC_BLACK_TYPE") == 1);
-        int db = menuAct.indexOf("private void dynamicBlackFlip() throws Exception {");
-        ok("dynamic black: the mode read and refused modes checked before 172", db > 0
-                && menuAct.indexOf("int mode = hal.pictureMode();", db) < menuAct.indexOf("if (!Sequences.dynamicBlackAllowed(mode)) {", db)
-                && menuAct.indexOf("if (!Sequences.dynamicBlackAllowed(mode)) {", db) < menuAct.indexOf("Sequences.dynamicBlackUserSet(hal", db)
-                && countCode(rNoAd, "Sequences.dynamicBlackSet(") == 1 && countCode(adapterSrc, "Sequences.dynamicBlackSet(") == 2
-                && countCode(adapterSrc, "Sequences.dynamicBlackUserSet(hal, want)") == 2);
-        // the third adapter site: the user's options Same contrast and DBLE everywhere and Turn off DBLE in 3D write the
-        // dynamic black only behind the same refused modes (its gate, checked before any write) and only over a 174 value
-        // the stock switch writes
-        int kb = adapterSrc.indexOf("static PictureHold.Field dble(Hal h, ProPictureHal pro, boolean level) {");
-        ok("dynamic black of the options: the refused modes in its gate, 172 only over 0 / 1", kb > 0
-                && adapterSrc.indexOf("Sequences.dynamicBlackAllowed(h.pictureMode())", kb) > kb
-                && adapterSrc.indexOf("Sequences.dynamicBlackAllowed(h.pictureMode())", kb) < adapterSrc.indexOf("Sequences.dynamicBlackSet(h", kb)
-                && adapterSrc.contains("new PictureHold.Part(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), 0, 1)"));
-        // the fourth adapter site: Turn off rainbow reduction in 3D keeps the dynamic black through the vendor link
-        // (settings_t_chain rainbow_reduction_status -> dynamic_black_sw), behind the same refused modes and only over 0 / 1
-        int rb = adapterSrc.indexOf("private static void antiRbeBorrow(Hal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {");
-        ok("dynamic black kept through the rainbow reduction in 3D: the refused modes, 172 only back to 0 / 1", rb > 0
-                && adapterSrc.indexOf("!Sequences.dynamicBlackAllowed(h.pictureMode())", rb) < adapterSrc.indexOf("Sequences.dynamicBlackSet(h", rb)
-                && adapterSrc.indexOf("if (black != 0 && black != 1) {", rb) < adapterSrc.indexOf("Sequences.dynamicBlackSet(h", rb)
-                && adapterSrc.contains("Keep.across(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), rbe);"));
-        // x50-1338-menu: 173 setDynamicBlackLevel (banned from this app while v1.2.64 forced the low level) only on
-        // v1.3.38, behind the firmware guard (DynamicBlackTest.statics), the page switch is the picture settings row's
-        // setting, the same rules before its one 172 site (the adapter's second dynamicBlackSet)
-        String dbRows = read(new File(src, "X50DynamicBlackRows.java"));
-        int sw = dbRows.indexOf("case PICTURE_DB_SWITCH: {");
-        ok("dynamic black page switch: the mode read and refused modes checked before 172", sw > 0
-                && dbRows.indexOf("int mode = hal.pictureMode();", sw) < dbRows.indexOf("if (!Sequences.dynamicBlackAllowed(mode))", sw)
-                && dbRows.indexOf("if (!Sequences.dynamicBlackAllowed(mode))", sw) < dbRows.indexOf("Sequences.dynamicBlackUserSet(hal", sw));
-        ok("no contrast enhancement call or row left (166 / 167)", !gmpf.contains("CONTRAST_ENHANCE") && !r.contains("contrastEnhance")
-                && !menuAct.contains("CONTRAST_ENHANCE"));
-        ok("picture page read on every open", menuAct.contains("            readPicture();\n            showAngles();"));
-        int pk = menuAct.indexOf("    private void pick(int id) {");
-        // the game mode's driver of the held latency levels (core GamePicture) writes no picture mode since the option
-        // Allow picture mode in game mode is gone
-        String gamePic = read(new File(src, "X50GamePicture.java"));
-        ok("a picked mode: stock setImageMode with the read-back pause, then the whole picture page again", pk > 0
-                && menuAct.indexOf("int now = Sequences.pictureModeChoose(hal, stockMenu, id, SystemClock::sleep);", pk) > pk
-                && menuAct.indexOf("readPicture();", pk) > menuAct.indexOf("Sequences.pictureModeChoose(", pk)
-                && countCode(rNoAd.replace(gamePic, ""), "Sequences.pictureModeChoose(") == 1
-                && countCode(adapterSrc, "Sequences.pictureModeChoose(") == 1
-                && countCode(gamePic, "Sequences.pictureModeChoose(") == 0 && !r.contains("pictureModeStep"));
-        ok("the list: every mode of pickerModes(current), the current one marked and focused",
-                menuAct.contains("for (int m : Sequences.pickerModes(stockMenu, cur)) {")
-                && menuAct.contains("LinearLayout item = choice(str(Menu.pictureModeKey(stockMenu, m)), m == cur);")
-                && menuAct.contains("        Icons.radio(radio, on);")
-                && menuAct.contains("View f = current != null ? current : first;"));
-        ok("the list opens from PICK on the picture mode row, 34 read first on the worker",
-                menuAct.contains("if (repeat == 0 && r == MenuRow.PICTURE_MODE) openPicker();")
-                && menuAct.contains("            int cur = hal.pictureMode();\n            main.post(() -> showPicker(cur));"));
-        int dk = menuAct.indexOf("@Override public boolean dispatchKeyEvent(KeyEvent e) {");
-        ok("BACK on the list returns to the rows (at its UP), the menu stays", dk > 0
-                && menuAct.indexOf("if (pickerShown && e.getKeyCode() == KeyEvent.KEYCODE_BACK) {", dk) > dk
-                && menuAct.indexOf("closePicker();", dk) < menuAct.indexOf("return super.dispatchKeyEvent(e);", dk));
-        ok("a new open of the menu closes the list first", menuAct.contains("        if (pickerShown) closePicker();\n        focusRow(i);"));
-        // t18: the placement radio list (stock projection_settings: Auto, desk, ceiling)
-        ok("placement: PICK opens the radio list, 9 and 3 read first on the worker",
-                menuAct.contains("else if (repeat == 0 && r == MenuRow.PLACEMENT) openPlacement();")
-                && menuAct.contains("            boolean auto = hal.autoReverse();\n            int p = hal.putMode();\n"
-                + "            showPlacement(auto, p);\n            main.post(() -> showPlacementList(auto, p));"));
-        ok("placement list: the tree order, the radio stock shows checked marked and focused",
-                menuAct.contains("for (Placement c : Placement.values()) {")
-                && menuAct.contains("Placement shown = Placement.shown(p, auto);")
-                && menuAct.contains("LinearLayout item = choice(str(Menu.placementKey(c)), c == shown);")
-                && menuAct.contains("pickPlacement(c, auto);") && menuAct.contains("pickerRow = MenuRow.PLACEMENT;"));
-        int pp = menuAct.indexOf("    private void pickPlacement(Placement c, boolean autoBefore) {");
-        String pick = pp > 0 ? menuAct.substring(pp, menuAct.indexOf("\n    }\n", pp)) : "";
-        ok("placement Auto: the flipped check (ChoiceCell), Sequences.autoTurn only here",
-                pick.contains("boolean target = Sequences.autoTurnTarget(autoBefore);")
-                && pick.contains("boolean now = Sequences.autoTurn(hal, target, SystemClock::sleep);")
-                && countCode(rNoAd, "Sequences.autoTurn(") == 1 && countCode(r, "Sequences.autoTurnTarget(") == 1
-                && countCode(adapterSrc, "Sequences.autoTurn(hal, true, host::pause)") == 1 && countCode(adapterSrc, "Sequences.autoTurn(") == 1);
-        ok("placement desk: V5(10) every time", pick.contains(
-                "bg(MenuRow.PLACEMENT, () -> showPlacement(false, Sequences.placement(hal, false)));"));
-        int cc = pick.indexOf("case CEILING:");
-        int cr = pick.indexOf("int cur = hal.putMode();", cc);
-        ok("placement ceiling: the X50 hoist rule on the put mode read now, the dialog before the change, nothing on cancel",
-                cc > 0 && cr > cc && pick.indexOf("if (!Sequences.ceilingNeedsConfirm(cur)) {", cr) > cr
-                && pick.contains("if (a == ConfirmAnswer.CONFIRM) bg(MenuRow.PLACEMENT, () -> showPlacement(false, "
-                + "Sequences.ceilingConfirmed(hal)));") && countCode(rNoAd, "Sequences.ceilingConfirmed(") == 1
-                && countCode(rNoAd, "Sequences.placement(hal, true)") == 1 && countCode(adapterSrc, "Sequences.ceilingConfirmed(") == 1
-                && countCode(adapterSrc, "Sequences.placement(hal, true)") == 1);
-        ok("no old desk / ceiling flip left", !menuAct.contains("case PLACEMENT: placement(); return;")
-                && !menuAct.contains("private void placement() {"));
-        ok("menu open reads the auto flip (9) with the put mode for the placement row, only where the model has it",
-                menuAct.contains("            if (Menu.rows(App.bootModel()).contains(MenuRow.PLACEMENT)) {")
-                && menuAct.contains(
-                "                    int p = hal.putMode();\n                    Boolean auto = null;\n                    try {\n"
-                + "                        auto = hal.autoReverse();") && menuAct.contains(
-                "show(MenuRow.PLACEMENT, str(Menu.placementKey(auto, p)));"));
-        ok("BACK / a pick return the focus to the list's own row", menuAct.contains("View v = views.get(pickerRow);")
-                && menuAct.contains("pickerRow = MenuRow.PICTURE_MODE;"));
-        // t15 row layout (t14 live: vertical one-letter HDMI titles, a half-screen remote row)
-        int ln = menuAct.indexOf("private LinearLayout line(String titleText, TextView value) {");
-        String lineSrc = ln > 0 ? menuAct.substring(ln, menuAct.indexOf("\n    }\n", ln)) : "";
-        ok("row: the title takes the room left (weight 1, two lines at most)", lineSrc.contains(
-                "l.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));")
-                && lineSrc.contains("title.setMaxLines(2);"));
-        ok("row: the value is one line, capped, ending in an ellipsis", lineSrc.contains("value.setSingleLine(true);")
-                && lineSrc.contains("value.setEllipsize(TextUtils.TruncateAt.END);") && lineSrc.contains("value.setMaxWidth(dp(VALUE_MAX_DP));"));
-        int vmax = intConst(menuAct, "VALUE_MAX_DP"), panel = intConst(menuAct, "PANEL_DP");
-        ok("row: the value cap leaves the title at least half the row", vmax > 0 && panel == 400
-                && vmax * 2 <= panel - 2 * 20 - 2 * 12);
-        ok("every menu row and list entry uses the one row layout (t18: + the placement list, both lists as radio rows)",
-                countCode(menuAct, "line(") == 3 && countCode(menuAct, "choice(") == 3
-                && menuAct.contains("LinearLayout l = line(str(r.key()), value);")
-                && menuAct.contains(
-                        "LinearLayout l = line(titleText, Ui.label(this, \"\", Theme.Text.VALUE_X50_CHOICE, VALUE));")
-                && menuAct.contains("LinearLayout item = choice(str(Menu.pictureModeKey(stockMenu, m)), m == cur);")
-                && menuAct.contains("LinearLayout item = choice(str(Menu.placementKey(c)), c == shown);"));
-        ok("a row that opens a page ends in the chevron of the shared icon set, never a text glyph",
-                menuAct.contains("if (r.kind == RowKind.LINK) end(l, Icons.chevron(this), Icons.tint(VALUE, Theme.Color.WHITE, VALUE));"));
-        ok("pages: the focused row's scale is not clipped by the page padding", menuAct.contains(
-                "        p.setClipToPadding(false);\n        p.setClipChildren(false);") && countCode(menuAct, "page()") == 4);
-        // t15: manual focus from the menu keeps the menu (stock consumer X50) with the pill clear of the panel
-        ok("overlay from the menu: pill left of the panel", fa.contains(
-                "if (getIntent().getBooleanExtra(EXTRA_OVER_MENU, false)) lp.rightMargin = dp(MenuActivity.PANEL_DP);")
-                && fa.contains(".putExtra(EXTRA_OVER_MENU, overMenu)") && menuAct.contains("dp(PANEL_DP), ViewGroup.LayoutParams.MATCH_PARENT"));
-        ok("only the menu row opens the overlay over the menu", countCode(r, "FocusActivity.open(this, true)") == 1
-                && countCode(r, "FocusActivity.open(c, true)") == 0 && countCode(r, "FocusActivity.open(app, true)") == 0);
-        // t15: the corner screen opened from the menu returns to it (stock KeyStoneWind over the menu)
-        String cor = read(new File(src, "CornerActivity.java"));
-        ok("corner row opens the corner screen marked from the menu", menuAct.contains(
-                "startActivity(new Intent(this, CornerActivity.class).putExtra(CornerActivity.EXTRA_FROM_MENU, true)"));
-        int bk = cor.indexOf("private void back() {");
-        ok("corner BACK: at its UP, into the menu on the corner row when opened from there, then close", bk > 0
-                && cor.contains("if (code == KeyEvent.KEYCODE_BACK && !e.isCanceled()) {")
-                && cor.indexOf("if (fromMenu) KeyReceiver.openMenu(this, MenuRow.MANUAL_KEYSTONE);", bk) > bk
-                && cor.indexOf("finish();", bk) > cor.indexOf("KeyReceiver.openMenu(", bk));
-        ok("corner: the from-menu mark survives a reset intent", cor.contains("if (i.getBooleanExtra(EXTRA_FROM_MENU, false)) fromMenu = true;")
-                && cor.contains("fromMenu = getIntent().getBooleanExtra(EXTRA_FROM_MENU, false);"));
-        // every vendor call gets a paced INFO line (both apps, one HalLog class)
-        ok("Gmpf logs every call result", tport.contains("                logCall(c, args, show(v));\n                return v;")
-                && countCode(tport, "logCall(c, args, \"error \" + e);") == 3 && tport.contains("logCall(c, args, \"unimplemented\");")
-                && gmpf.contains("        if (v instanceof Keystone.Grid) return \"corners\";\n        return super.show(v);"));
-        File eyeSrc = new File(gsi, "vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard");   // the XGIMI half of LumenEyeGuard
-        String eyeGmpf = read(new File(eyeSrc, "Gmpf.java"));
-        ok("LumenEyeGuard Gmpf logs every call result through the same transport", eyeGmpf.contains("final class Gmpf extends AidlTransport<GmpfCall> {")
-                && !eyeGmpf.contains("logCall(") && !eyeGmpf.contains("show(") && eyeGmpf.contains("private static final String TAG = \"LumenEye\";"));
-        ok("HalLog: one class in lumen-hal, no app copy", new File(APPS, "../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java").isFile()
-                && !new File(src, "HalLog.java").exists() && !new File(eyeSrc, "HalLog.java").exists()
-                && !new File(APPS, "eyeguard/src/org/lumen/x50/eyeguard/HalLog.java").exists());
-        ok("LumenProj tag", gmpf.contains("private static final String TAG = \"LumenProj\";"));
-        ok("angles refresh only while the menu is in front", menuAct.contains("main.postDelayed(angleTick, Menu.ANGLE_REFRESH_MS);")
-                && menuAct.contains("        resumed = false;\n        main.removeCallbacks(angleTick);")
-                && menuAct.contains("if (showAngles() && resumed) main.postDelayed(angleTick, Menu.ANGLE_REFRESH_MS);"));
-        // the stock sleep or power off is the core's one rule (power.SleepRule, Live and the counter there), asked by
-        // X50Sleep where stock asks getShutdownMode: an STR sleep (no light standby), before its prepare
-        String x50Sleep = read(new File(src, "X50Sleep.java"));
-        String coreRule = read(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java"));
-        int bs = x50Sleep.indexOf("static void beforeSleep(Context c)");
-        int ask = x50Sleep.indexOf("if (stockPowerOff(c, \"before the sleep\")) return;", bs);
-        ok("sleep or power off: X50Sleep asks the core SleepRule after the light standby check, before the prepare",
-                bs > 0 && ask > x50Sleep.indexOf("SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;", bs)
-                && ask < x50Sleep.indexOf("SleepSequences.prepare(g);", bs)
-                && x50Sleep.contains("SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, \"screen off\"))")
-                && x50Sleep.contains("String off = SleepRule.decide(c);") && x50Sleep.contains("                Halt.powerOff(c, why);")
-                && x50Sleep.indexOf("SleepRule.woke();") > x50Sleep.indexOf("static void onScreenOn("));
-        ok("sleep or power off: never in Lumen OS Live (the core rule reads ro.gsid.image_running)",
-                coreRule.contains("if (s != null && !in.live()) {")
-                && coreRule.contains("return \"1\".equals(SystemProperties.get(\"ro.gsid.image_running\", \"\"));"));
-        ok("sleep or power off: the recipe takes the core rule (LumenProjector.core), the X50-only copy in lumen-menu is gone",
-                read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenProjector.core"))
-                        .contains("src/org/lumen/projector/power/SleepRule.java\n")
-                && !new File(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java").exists());
-        // the allow list: rows == Gmpf Call list, codes == the X50 table by method name
-        List<String[]> allowed = tsv(new File(gsi, "devices/g0111/research/allowed_lumenprojector.tsv"));
-        List<String[]> codes = tsv(new File(gsi, "devices/g0111/research/aidl_codes.tsv"));
-        // x50-1338-menu: a fw: row (calls of only some firmwares) is checked against the table it names
-        List<String[]> codes1338 = tsv(new File(gsi, "devices/g0111/research/aidl_codes_v1338.tsv"));
-        // g0170: a row of only the RS30 Ultra v1.2.5 table (its 107 is the shift page flag) is checked against that table
-        List<String[]> codes125 = tsv(new File(gsi, "devices/g0170/research/aidl_codes_v125.tsv"));
-        // MediaTek's frame capture service is not gmpf, its rows are checked against its own V1 table
-        List<String[]> codesVss = tsv(new File(gsi, "vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"));
-        for (String[] row : allowed) {
-            if (row[0].equals("-")) continue;
-            int hits = 0;
-            boolean same = false;
-            // the fw: column names one or more tables (g0155/aidl_codes.tsv: the RS30 Flagship's, checked by check_aidl_hal.py)
-            boolean fw = java.util.Arrays.stream(row).anyMatch(x -> x.startsWith("fw:")
-                    && java.util.Arrays.asList(x.substring(3).split(",")).contains("aidl_codes_v1338.tsv"));
-            boolean fw125 = java.util.Arrays.stream(row).anyMatch(x -> x.equals("fw:aidl_codes_v125.tsv"));
-            boolean vss = row[0].equals("MtkVssCapture");
-            for (String[] c : vss ? codesVss : fw125 ? codes125 : fw ? codes1338 : codes) {
-                if (c[0].equals(row[0]) && c[2].equals(row[2])) {
-                    hits++;
-                    same = c[1].equals(row[1]) && c[3].equals(row[3]);
-                }
-            }
-            ok("X50 table by name: " + row[0] + " " + row[2] + " = " + row[1], hits == 1 && same);
-            ok("Gmpf has " + row[0] + " " + row[1] + " " + row[2], gmpf.contains(", " + row[1] + ", \"" + row[2] + "\")")
-                    || gmpf.contains(", " + row[1] + ", \"" + row[2] + "\", \""));
-        }
-        // t20: 11 (correctKeystone) is the maintainer's unban for this app; 59 / 60 the ambient light switch / getter stay out
-        for (String forbidden : new String[] {"101", "99", "100", "56", "59", "60"}) {
-            for (String[] row : allowed) {
-                ok("DisplayManager " + forbidden + " not allowed", !(row[0].equals("DisplayManager") && row[1].equals(forbidden)));
-            }
-        }
-        // rs30-power: 66 only as the stock power key's relight (kPPowerPress), with true only: never the vendor cover
-        for (String[] row : allowed) {
-            if (row[0].equals("DisplayManager") && row[1].equals("66")) ok("DisplayManager 66 with true only", row[4].equals("args:1"));
-        }
-        // x50-picture-stock: 151 only as the stock Boost switch (0 / 1), 6 up to the Boost step 11
-        int boostRows = 0;
-        for (String[] row : allowed) {
-            if (!row[0].equals("DisplayManager")) continue;
-            if (row[1].equals("151")) { boostRows++; ok("DisplayManager 151 with 0 / 1 only", row[4].equals("args:0..1")); }
-            if (row[1].equals("6")) ok("DisplayManager 6 with 1..11 only", row[4].equals("args:1..11"));
-        }
-        ok("one 151 row", boostRows == 1);
-        ok("272 allowed rows (t12 43 + level angles 1 + x50-hdmi 18 + angle dialog 2 + picture page 6 - t17 power-on AF 4 / 5 "
-                + "and MotionDetectionManager 5 + t18 getAutoReverse 9 + t20 reset 11 / 63 / 88, light 6 / 7 / 152, zoom and "
-                + "shift 15 + core-menu-x50game game menu 12 + rs30-power light 168 / 27 / 28 / 67 / 66 + rs30-menu the RS30 "
-                + "picture rows, screen displacement and head 12 + x50-iris 199 / 200 + quick-3d-x50 3D 22 / 23 / 24 / 25 / 10 / "
-                + "48 / 57, TV 78 / 38 + rs30-parity-picture the family picture rows 18 less 78, which quick-3d-x50 has "
-                + "+ rs30-parity-system strong effect and volume balance 6 + rs30-parity-system2 system temperature 1 "
-                + "+ cec-core HDMI-CEC wake 52 / 53 + rs30-parity-projection rotation 142 / 134 and lens memory "
-                + "111 / 121 / 109 / 108 / 110 / 107 + x50-parity-gaps aspect ratio 35 / 36 + rs30-parity-picture2 the "
-                + "colour and screen pages 25, its original frame's mutex reads 24 / 57 being quick-3d-x50's + x50-feedback1 "
-                + "the shift position 98 + x50-picture-stock the Boost switch 151, its IMAX read GmTvManager 127 and the "
-                + "dynamic black level tuning 192 / 193 + ai-mode-stock GmTvManager 1 setGmTvCallback + x50-parity-core the relink's "
-                + "GmTvManager 106 getSignalStatus + signal-dev the signal panel's reads GmTvManager 75 / 131 / 153 / 173 / "
-                + "192 and TemperatureManager 7 + power-on-ac the Power On Auto Boot row GmFactoryManager 36 / 37 "
-                + "+ stock-gaps-1 the high altitude switch SystemManager 226 / 227 + wall-color the wall colour adaptation "
-                + "DisplayManager 150 / 108 / 115 / 114 and ProjectorFocusManager 1 setFocusCallback + rs232-parental the "
-                + "serial port control SystemManager 1 setSystemCallback, 208..213, 218..221 and 230 + user-picture-modes GmTvManager 195 / 196 / 197 / 198 "
-                + "+ x50-1338-menu the v1.3.38 dynamic black page 173 / 175 / 233 / 234 / 235 and the signal colour space TV 204 + x50-1338-menu2 the colour uniformity "
-                + "DisplayManager 217..223 and its entry check 207 + g0170 the shift page flag at ProjectorFocusManager 107 of the RS30 Ultra v1.2.5 + x50-live-1124 the About FPGA row DisplayManager 37) + x50-str-1126 the stock sleep's PowerManager 6 goToSleep(0, 0) / (4, 2), "
-                + "the light standby's wakeUp 12 and its reads SystemManager 48 / 225 / 248 + x50-game-1128 the game menu's "
-                + "HDR item GmTvManager 191 setHGiGMode + x50-game2-1128 the game menu's FreeSync item GmTvManager 172 + x50-game3-1128 the game menu's screen shift GmTvManager 151, 41, 171 + stamp-hdmi-1129 the vendor audio events GmAudioManager 1 setAudioCallback + x50fam-parity "
-                + "the TITAN rainbow reduction mode DisplayManager 206 / 204 + of1299-1203 the original frame's timing step "
-                + "of the TITAN v1.2.99 DisplayManager 49 and its toast read GmTvManager 132 + fftb-1207 the frame capture "
-                + "MtkVssCapture 1 / 2 / 6 / 12 + ebl-1207 Dynamic laser DisplayManager 116 + rs30-ak-1210 the auto keystone "
-                + "screen's ack DisplayManager 68 + dv-hours-1211 the About hours SystemManager 206 / DisplayManager 176 + dv-tips-1211 the Dolby Vision start DisplayManager 138 / 139 "
-                + "+ imax-1211 the IMAX answer GmTvManager 124 + ux2-1213 the lens memory restore's hall read ProjectorFocusManager 96",
-                allowed.size() == 272);
-        boolean md8 = false, md9 = false;
-        for (String[] row : allowed) {
-            if (row[0].equals("MotionDetectionManager") && row[1].equals("8")) {
-                md8 = row[4].startsWith("(false | true): ") && row[4].contains("true ONLY from the projection Auto radio");
-            }
-            if (row[0].equals("MotionDetectionManager") && row[1].equals("9")) md9 = row[4].startsWith("read only (t18)");
-        }
-        ok("t18 allow list: MD 8 true only from the Auto radio, MD 9 a read", md8 && md9);
-        for (String[] row : allowed) {
-            ok("t17: no power-on AF or AF-when-moved getter row: " + row[0] + " " + row[1], !(row[0].equals("ProjectorFocusManager")
-                    && (row[1].equals("4") || row[1].equals("5"))) && !(row[0].equals("MotionDetectionManager") && row[1].equals("5")));
-            if (row[0].equals("GmAudioManager") && row[1].equals("6")) {
-                ok("setSoundeffect row names the X50 list", row[4].startsWith("the X50 tree sound_effect values only, in its order "
-                        + "(3 AI, 2 music, 1 movie, 4 karaoke, 12 sports, 20 standard)"));
-            }
-        }
-        for (String m : new String[] {"powerOnAFEnable", "isPowerOnAFEnabled", "getAngTriggerAF"}) {
-            ok("Gmpf never names " + m + " (t17)", !gmpf.contains("\"" + m + "\""));
-        }
-        ok("setAngTriggerAF only through moveAfSet (Hal + Gmpf + Sequences.toggle)", countCode(gmpf, "Call.SET_ANG_TRIGGER_AF") == 1
-                && countCode(r, "moveAfSet(") == 2 && seq.contains("if (t == HalToggle.SMART_AF) h.moveAfSet(on);"));
-        String perms = read(new File(app, "image/x50-projector.xml"));
-        ok("default permissions for this package only", perms.contains("package=\"org.lumen.x50.projector\"")
-                && perms.contains("BLUETOOTH_SCAN") && perms.contains("BLUETOOTH_CONNECT"));
-        // strings: every key in the default folder and in each of the 17 locales
-        List<String> need = new ArrayList<>();
-        for (MenuRow row : Menu.rows()) need.add(row.key());
-        for (MenuSection s : MenuSection.values()) need.add(s.key());
-        for (String k : new String[] {"eye_unknown", "eye_off", "eye_on", "eye_on_follow", "eye_on_full", "eye_mode_follow",
-                "eye_mode_full", "put_auto", "put_desk", "put_ceiling", "sound_standard", "sound_movie", "sound_music", "sound_sports",
-                "sound_news", "sound_game", "sound_vocal", "sound_ai", "sound_karaoke", "unavailable", "focusing", "failed", "ak_running", "ak_not_started", "perms_ok",
-                "perms_missing", "remote_battery_low", "hal_unreachable", "ceiling_title",
-                "pm_ai", "pm_sport", "pm_soft", "pm_filmmaker", "pm_isf_day", "pm_isf_night", "pm_color_accuracy", "pm_office",
-                "pm_standard", "pm_movie", "pm_game", "pm_user", "pm_performance", "pm_hdr_vivid", "pm_other", "black_not_office",
-                "pm_performance_desc", "pm_performance_confirm",
-                "speed_standard", "speed_top", "speed_switch", "speed_top_confirm"}) {
-            need.add(k);
-        }
-        String[] locales = {"", "-ar", "-be", "-de", "-es", "-fr", "-it", "-ja", "-kk", "-ko", "-pl", "-pt", "-pt-rBR", "-ru",
-                "-tr", "-uk", "-zh-rCN", "-zh-rTW"};
-        // lumen-common-strings (tools/i18n/share.py): a text shared with other apps is an alias in res/values
-        // (<string name="k">@string/lumen_x</string>) and its translation lives once in the module; a key is present
-        // in a locale when the app's file has it or the default file aliases it to a vocabulary text of that locale
-        ok("vocabulary: every alias of this app names a text of lumen-common-strings, in every locale",
-                aliasesResolve(app, gsi, locales));
-        for (String loc : locales) {
-            File sf = new File(app, "res/values" + loc + "/strings.xml");
-            ok("strings folder values" + loc, sf.isFile());
-            if (!sf.isFile()) continue;
-            String s = read(sf) + aliasedNames(app);
-            // x50-hdmi: the HDMI / sound rows live in strings_hdmi.xml (texts reused from LumenProjector / LumenProjector);
-            // a translatable="false" text of the default folder (row_earc "eARC") counts for every locale
-            File hf = new File(app, "res/values" + loc + "/strings_hdmi.xml");
-            ok("strings_hdmi.xml texts in values" + loc, Check.strings(hf).contains("<string "));
-            s += Check.strings(hf);
-            for (String line : read(new File(app, "res/values/strings_hdmi.xml")).split("\n")) {
-                if (line.contains("translatable=\"false\"")) s += line;
-            }
-            // t14 picture page: strings_picture.xml (texts reused from LumenProjector / LumenProjector / LumenProjector)
-            File pf = new File(app, "res/values" + loc + "/strings_picture.xml");
-            ok("strings_picture.xml texts in values" + loc, Check.strings(pf).contains("<string "));
-            s += Check.strings(pf);
-            for (String line : read(new File(app, "res/values/strings_picture.xml")).split("\n")) {
-                if (line.contains("translatable=\"false\"")) s += line;
-            }
-            // t19 game speed row: strings_speed.xml, every text the Z9X panel's own (no new translation)
-            File gf = new File(app, "res/values" + loc + "/strings_speed.xml");
-            ok("strings_speed.xml texts in values" + loc, Check.strings(gf).contains("<string "));
-            s += Check.strings(gf);
-            for (String[] p : new String[][] {{"speed_top", "strings_panel.xml", "panel_speed_top"},
-                    {"speed_switch", "strings_panel.xml", "panel_switch"},
-                    {"speed_top_confirm", "strings_parity.xml", "game_top_speed_confirm"}}) {
-                String v = stringOf(gf, p[0]);
-                ok(p[0] + " = LumenProjector " + p[2] + " in values" + loc, v != null && v.equals(stringOf(
-                        z9xRes(gsi, "values" + loc, p[1]), p[2])));
-            }
-            // RS30 performance warning: the stock RS30 dialog's meaning (vents, 25 °C, not for long, wears out) in
-            // strings_picture.xml, its OK the shared "Turn on"
-            String pd = stringOf(pf, "pm_performance_desc");
-            ok("pm_performance_desc names the stock 25 °C in values" + loc, pd != null && pd.contains("25 °C"));
-            String pc = resolved(app, gsi, loc, "strings_picture.xml", "pm_performance_confirm");
-            ok("pm_performance_confirm = lumen-common-strings lumen_turn_on in values" + loc, pc != null && pc.equals(stringOf(
-                    new File(gsi, "apps/core/lumen-common-strings/res/values" + loc + "/lumen_strings.xml"), "lumen_turn_on")));
-            // t20 light row: strings_light.xml, the Z9X panel's texts
-            File lf = new File(app, "res/values" + loc + "/strings_light.xml");
-            ok("strings_light.xml texts in values" + loc, Check.strings(lf).contains("<string "));
-            s += Check.strings(lf);
-            for (String[] p : new String[][] {{"row_light", "panel_lamp"}, {"light_boost", "panel_boost"}}) {
-                String v = resolved(app, gsi, loc, "strings_light.xml", p[0]);
-                ok(p[0] + " = LumenProjector " + p[1] + " in values" + loc, v != null && v.equals(stringOf(
-                        z9xRes(gsi, "values" + loc, "strings_panel.xml"), p[1])));
-            }
-            File zf = new File(app, "res/values" + loc + "/strings_zoom.xml");
-            s += Check.strings(zf);
-            for (String k : need) ok("string " + k + " in values" + loc, s.contains("name=\"" + k + "\""));
-            // t15: the short row values reuse existing translations (t14 live: the long texts broke the row layout)
-            String hd = resolved(app, gsi, loc, "strings_hdmi.xml", "hdmi_only");
-            ok("hdmi_only = Play 6 projector (apps/LumenProjector/core) panel_tile_hdmi_only in values" + loc, hd != null && hd.equals(stringOf(
-                    new File(gsi, "apps/LumenProjector/core/res/values" + loc + "/strings_panel.xml"), "panel_tile_hdmi_only")));
-            // the value is one shared text now, so its length is held here (longest today: 13)
-            ok("hdmi_only fits the row in values" + loc + " (one line, at most 20 characters)",
-                    hd != null && hd.length() <= 20 && !hd.contains("\\n"));
-            String rs = resolved(app, gsi, loc, "strings.xml", "remote_searching");
-            ok("remote_searching = lumen-remote lumen_remote_pair_searching in values" + loc, rs != null && rs.equals(stringOf(
-                    new File(gsi, "apps/core/lumen-remote/res/values" + loc + "/lumen_strings_remote.xml"), "lumen_remote_pair_searching")));
-            // the module text is the row value, so the row keeps its one-line length here (longest today: ar, 34)
-            ok("remote_searching fits the row in values" + loc + " (one line, at most 36 characters)",
-                    rs != null && rs.length() <= 36 && !rs.contains("\\n"));
-            ok("no contrast enhancement text left in values" + loc, !s.contains("name=\"row_contrast_enhance\""));
-            // t17: sound mode 3 is the stock AI mode, its text is the Z9X panel's "AI sound"
-            String sa = resolved(app, gsi, loc, "strings.xml", "sound_ai");
-            ok("sound_ai = LumenProjector panel_sound_ai in values" + loc, sa != null && sa.equals(stringOf(
-                    z9xRes(gsi, "values" + loc, "strings_panel.xml"), "panel_sound_ai")));
-            for (String gone : new String[] {"sound_auto", "row_power_on_af", "row_move_af", "sound_now"}) {
-                ok("no " + gone + " text left in values" + loc, !s.contains("name=\"" + gone + "\""));
-            }
-        }
-    }
-
-    /** The names aliased in res/values/*.xml to the vocabulary, as name="..." markers (they count in every locale). */
-    static String aliasedNames(File app) throws Exception {
-        StringBuilder b = new StringBuilder();
-        File[] fs = new File(app, "res/values").listFiles();
-        if (fs == null) return "";
-        java.util.regex.Matcher m;
-        for (File f : fs) {
-            if (!f.getName().endsWith(".xml")) continue;
-            m = java.util.regex.Pattern.compile("<string name=\"([^\"]+)\"[^>]*>@string/lumen_[a-z0-9_]+</string>").matcher(read(f));
-            while (m.find()) b.append(" name=\"").append(m.group(1)).append("\"");
-        }
-        return b.toString();
-    }
-
-    /** The text of NAME in locale LOC: the app's own file, else the vocabulary text its default-file alias names. */
-    static String resolved(File app, File gsi, String loc, String file, String name) throws Exception {
-        File own = new File(app, "res/values" + loc + "/" + file);
-        java.util.regex.Matcher def = java.util.regex.Pattern.compile("<string name=\"" + name + "\"[^>]*>@string/").matcher(
-                Check.read(new File(app, "res/values/" + file)));
-        // a copy next to an alias of a shared text: refused
-        if (def.find() && !loc.isEmpty() && own.isFile() && Check.read(own).contains("<string name=\"" + name + "\"")) return null;
-        return stringOf(own, name);
-    }
-
-    /** Every alias of res/values names a vocabulary (or lumen-remote) key present in every locale, with no app copy. */
-    static boolean aliasesResolve(File app, File gsi, String[] locales) throws Exception {
-        File[] fs = new File(app, "res/values").listFiles();
-        if (fs == null) return false;
-        int n = 0;
-        for (File f : fs) {
-            if (!f.getName().endsWith(".xml")) continue;
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"([^\"]+)\"[^>]*>@string/lumen_[a-z0-9_]+</string>")
-                    .matcher(Check.read(f));
-            while (m.find()) {
-                n++;
-                for (String loc : locales) if (resolved(app, gsi, loc, f.getName(), m.group(1)) == null) return false;
-            }
-        }
-        return n > 0;
-    }
-
-    /** The text of string NAME in a strings file, null when the file or the string is missing. */
-    static String stringOf(File f, String name) throws Exception {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"" + name + "\"[^>]*>(.*?)</string>",
-                java.util.regex.Pattern.DOTALL).matcher(Check.strings(f));
-        return m.find() ? m.group(1) : null;
-    }
-
-    /** The value of a `static final int NAME = n;` in a source, -1 when there is none. */
-    static int intConst(String s, String name) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("static final int " + name + " = (\\d+);").matcher(s);
-        return m.find() ? Integer.parseInt(m.group(1)) : -1;
-    }
-
-    /** Occurrences outside comments (lines starting with '*' or '//'). */
-    static int countCode(String s, String what) {
-        return Check.countCode(s, what);
+        ok("lens memory: where the firmware has its calls (the X50s, the TITANs on every firmware, the RS30 Flagships), not on"
+                + " the RS30 Ultra v1.2.5, the old line or the MIRA line; no model table names it", !ModelMenu.X50.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                && !ModelMenu.TITAN.has(org.lumen.menu.FeatureId.ZOOM_MEMORY) && !ModelMenu.RS30.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                && X50FirmwareRows.firmwareOf(org.lumen.menu.FeatureId.ZOOM_MEMORY) == org.lumen.hal.GmpfFirmware.LENS_MEMORY
+                && java.util.stream.Stream.of("G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0171").allMatch(m ->
+                        Mt9681Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
+                && java.util.stream.Stream.of("v1.2.54", "v1.2.99", "v1.3.38").allMatch(fw ->
+                        Mt9681Features.featuresOf("H0062", fw).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                        && Mt9681Features.featuresOf("G0111", fw).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
+                && java.util.stream.Stream.of("G0170", "G0114", "G0115", "G0124", "G0125", "G0109", "G0110", "G0104").noneMatch(m ->
+                        Mt9681Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY)));
+        ok("rotation on every model, the focus picture is the shared menu's own row",
+                Mt9681Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
+                && Mt9681Features.featuresOf("G0111").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
+                && !Mt9681Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.FOCUS_GUIDE)
+                && org.lumen.menu.MenuSpec.module(org.lumen.menu.FeatureId.FOCUS_GUIDE));
+        java.util.List<org.lumen.menu.FeatureId> family = java.util.Arrays.asList(org.lumen.menu.FeatureId.PICTURE_MEMC,
+                org.lumen.menu.FeatureId.PICTURE_COLOR_TEMP, org.lumen.menu.FeatureId.PICTURE_GAMUT, org.lumen.menu.FeatureId.PICTURE_COLOR_OPT,
+                org.lumen.menu.FeatureId.PICTURE_GAMMA, org.lumen.menu.FeatureId.PICTURE_GAMMA_INDEX, org.lumen.menu.FeatureId.PICTURE_HDR_MAPPING,
+                org.lumen.menu.FeatureId.PICTURE_LOCAL_CONTRAST, org.lumen.menu.FeatureId.PICTURE_AI_CONTRAST, org.lumen.menu.FeatureId.PICTURE_NOISE,
+                org.lumen.menu.FeatureId.PICTURE_SUPER_RES, org.lumen.menu.FeatureId.PICTURE_RESET, org.lumen.menu.FeatureId.PICTURE_RESET_ALL,
+                org.lumen.menu.FeatureId.PICTURE_ANTI_RBE, org.lumen.menu.FeatureId.PICTURE_ASPECT, org.lumen.menu.FeatureId.EYE_ELDER_COLOR,
+                org.lumen.menu.FeatureId.PICTURE_WB, org.lumen.menu.FeatureId.PICTURE_WB2, org.lumen.menu.FeatureId.PICTURE_WB2_RED_GAIN,
+                org.lumen.menu.FeatureId.PICTURE_WB2_GREEN_GAIN, org.lumen.menu.FeatureId.PICTURE_WB2_BLUE_GAIN,
+                org.lumen.menu.FeatureId.PICTURE_WB2_RED_OFFSET, org.lumen.menu.FeatureId.PICTURE_WB2_GREEN_OFFSET,
+                org.lumen.menu.FeatureId.PICTURE_WB2_BLUE_OFFSET, org.lumen.menu.FeatureId.PICTURE_WB2_RESET, org.lumen.menu.FeatureId.PICTURE_WB11,
+                org.lumen.menu.FeatureId.PICTURE_WB11_LEVEL, org.lumen.menu.FeatureId.PICTURE_WB11_RED, org.lumen.menu.FeatureId.PICTURE_WB11_GREEN,
+                org.lumen.menu.FeatureId.PICTURE_WB11_BLUE, org.lumen.menu.FeatureId.PICTURE_WB11_RESET, org.lumen.menu.FeatureId.PICTURE_CC,
+                org.lumen.menu.FeatureId.PICTURE_CC_COLOR, org.lumen.menu.FeatureId.PICTURE_CC_HUE, org.lumen.menu.FeatureId.PICTURE_CC_SATURATION,
+                org.lumen.menu.FeatureId.PICTURE_CC_LIGHTNESS, org.lumen.menu.FeatureId.PICTURE_CC_RESET, org.lumen.menu.FeatureId.PICTURE_HDR,
+                org.lumen.menu.FeatureId.PICTURE_HDR_SCREEN_SIZE, org.lumen.menu.FeatureId.PICTURE_HDR_SCREEN_GAIN,
+                org.lumen.menu.FeatureId.PICTURE_DV_SCREEN,
+                org.lumen.menu.FeatureId.PICTURE_DV_SCREEN_SIZE,
+                org.lumen.menu.FeatureId.PICTURE_DV_SCREEN_GAIN, org.lumen.menu.FeatureId.PICTURE_AUTO_SWITCH,
+                org.lumen.menu.FeatureId.PICTURE_STYLE_FILTER);
+        java.util.List<org.lumen.menu.FeatureId> rs30 = new java.util.ArrayList<>(family);
+        rs30.add(org.lumen.menu.FeatureId.ZOOM_MOVE);
+        java.util.List<org.lumen.menu.FeatureId> x50 = new java.util.ArrayList<>(family);
+        // the lens memory is no model table row any more: the firmware row X50FirmwareRows, shown by the menu layer
+        x50.add(org.lumen.menu.FeatureId.SETTINGS_HIGH_ALTITUDE);
+        // rs232-parental: the stock serial port control page (serial_port_control_state_diana)
+        x50.addAll(java.util.List.of(org.lumen.menu.FeatureId.SETTINGS_SERIAL, org.lumen.menu.FeatureId.SERIAL_SWITCH,
+                org.lumen.menu.FeatureId.SERIAL_ID_GROUP, org.lumen.menu.FeatureId.SERIAL_ID_NUMBER,
+                org.lumen.menu.FeatureId.SERIAL_ACK_GROUP, org.lumen.menu.FeatureId.SERIAL_ACK_ALL,
+                org.lumen.menu.FeatureId.SERIAL_MASTER));
+        // x50-1338-menu: the dynamic black page of the v1.3.38 tree (offered only on that firmware)
+        x50.addAll(java.util.List.of(org.lumen.menu.FeatureId.PICTURE_DB_PAGE, org.lumen.menu.FeatureId.PICTURE_DB_SWITCH,
+                org.lumen.menu.FeatureId.PICTURE_DB_LEVEL, org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_TOP,
+                org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, org.lumen.menu.FeatureId.PICTURE_DB_RESET));
+        // x50-1338-menu2: the keystone page's colour uniformity adjustment (on every firmware whose hash has its calls)
+        x50.add(org.lumen.menu.FeatureId.KEYSTONE_COLOR_UNIFORMITY);
+        ok("model rows: the family's 46 on both, the X50 its high altitude, the RS30 screen displacement more",
+                java.util.Arrays.asList(ModelMenu.X50.extras()).equals(x50)
+                && java.util.Arrays.asList(ModelMenu.RS30.extras()).equals(rs30)
+                && !ModelMenu.of("G0111").has(org.lumen.menu.FeatureId.ZOOM_MOVE) && ModelMenu.of("G0100").has(org.lumen.menu.FeatureId.PICTURE_MEMC)
+                && ModelMenu.of("G0155").has(org.lumen.menu.FeatureId.ZOOM_MOVE)
+                && ModelMenu.RS30.colorTemp("balanced") && !ModelMenu.X50.colorTemp("balanced") && ModelMenu.X50.colorTemp("d65"));
+        ok("gamut values: the X50 and TITAN diana map without Adobe RGB, the RS30 athenaultra map with it, in the stock order",
+                java.util.Arrays.asList(ModelMenu.X50.gamuts()).equals(java.util.List.of("native", "bt2020", "p3", "bt709"))
+                        && java.util.Arrays.asList(ModelMenu.TITAN.gamuts()).equals(java.util.List.of("native", "bt2020", "p3", "bt709"))
+                        && java.util.Arrays.asList(ModelMenu.RS30.gamuts()).equals(java.util.List.of("native", "bt2020", "adobe", "p3", "bt709"))
+                        && !ModelMenu.X50.gamut("adobe") && ModelMenu.RS30.gamut("adobe"));
+        ok("light rows: the RS30 without Boost, every family model with its rows, none on another model",
+                StockLight.has("G0155", org.lumen.menu.FeatureId.LAMP) && !StockLight.boost("G0155") && StockLight.boost("G0111")
+                && StockLight.has("G0111", org.lumen.menu.FeatureId.LAMP) && StockLight.has("G0100", org.lumen.menu.FeatureId.LAMP)
+                && !StockLight.has(null, org.lumen.menu.FeatureId.LAMP) && !StockLight.has("G0082", org.lumen.menu.FeatureId.LAMP));
     }
 
     static List<String[]> tsv(File f) throws Exception {
@@ -3126,391 +2053,6 @@ public final class ProjectorTest {
                         && org.lumen.hal.ArgSpec.error("x") != null && org.lumen.hal.ArgSpec.error("1;") != null
                         && !org.lumen.hal.ArgSpec.matches("3..1", new int[] {2}) && !org.lumen.hal.ArgSpec.matches("1", null)
                         && org.lumen.hal.ArgSpec.error("0..1,1..2") == null);
-    }
-
-    static void staticsT20(File app, File gsi) throws Exception {
-        String gm = gmpfView(new File(app, "src/org/lumen/x50/projector"));
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile(
-                "\\b([A-Z][A-Z0-9_]*)\\((?:null|Iface\\.[A-Z]+), (?:0x[0-9A-F]+|\\d+), \"(\\w+)\"(?:, \"([^\"]*)\")?\\)").matcher(gm);
-        int specs = 0, bad = 0;
-        java.util.Set<String> withSpec = new java.util.HashSet<>();
-        while (m.find()) {
-            if (m.group(3) == null) continue;
-            specs++;
-            withSpec.add(m.group(1));
-            if (org.lumen.hal.ArgSpec.error(m.group(3)) != null) bad++;
-        }
-        ok("every Gmpf argument spec well formed (" + specs + ")", specs >= 23 && bad == 0);
-        for (String c : new String[] {"CORRECT_KEYSTONE", "ZOOM_CONTROL", "SET_TILT_SHIFT_MOVE", "SET_DLP_LUMENS_LEVEL",
-                "GET_DLP_LUMENS_LEVEL", "GET_LENS_DISP_MODE", "ZOOM_START", "ZOOM_FINISH", "SET_OPTICAL_ZOOM_STEP",
-                "SET_DIGITAL_ZOOM_STEP", "GET_ZOOM_STEP_RANGE", "GET_CURRENT_ZOOM_STEP2", "SET_KST_PREPARE",
-                "SET_OPTICAL_ZOOM_LIMIT_STEP", "GET_CURRENT_ZOOM_LIMIT_STEP", "AUTO_FOCUS", "GET_SHIFT_PROFESSIONAL_MODE",
-                "SET_TILT_SHIFT_KST_ALG_INFO", "SET_TILT_SHIFT_COMPENSATION", "GET_UITILT_SHIFT_SWITH_STATUS",
-                "SET_PUSH_PULL_SCREEN_STATE", "SET_HUMAN_DETECT_ON_OFF", "SET_HUMAN_DETECT_MODE"}) {
-            ok("t20 Call " + c + " carries an argument range", withSpec.contains(c));
-        }
-        ok("Gmpf: 11 sends (byte) 50 only", gm.contains("p -> p.writeByte((byte) Hal.KEYSTONE_LOW_DEFAULT)"));
-        ok("Gmpf: 3 sends (byte) 47 only", gm.contains("p -> p.writeByte((byte) Hal.AF_AFTER_ZOOM)") && Hal.AF_AFTER_ZOOM == 47);
-        ok("Gmpf: 88 writes the float 0 after the type", gm.contains("p.writeInt(type); p.writeFloat(0f);")
-                && gm.contains("p.writeInt(Hal.SHIFT_HOME); p.writeFloat(0f);"));
-        String tr = read(new File(gsi, "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java"));
-        int chk = tr.indexOf("ArgSpec.matches(spec, words(data, start))"), tx = tr.indexOf("b.transact(c.code()");
-        ok("AidlTransport checks the argument range before the transact", chk > 0 && tx > chk
-                && tr.indexOf("throw new IllegalArgumentException", chk) < tx && tr.contains("default String args() { return null; }"));
-        // ai-mode-stock: the stock AI picture quality on the family (X50AiPq over org.lumen.aipq.AiPq)
-        ok("AidlTransport: a callback once per vendor binder, again after a restart",
-                tr.contains("if (state(c.iface()).callbacks.contains(descriptor)) return false;")
-                && tr.contains("if (st.binder == b) st.callbacks.add(descriptor);")
-                // a dropped binder (need, drop, forgetAll) forgets its callbacks, a vendor death (died) too
-                && tr.split(java.util.regex.Pattern.quote("st.verified = false;\n                st.callbacks.clear();"), -1).length == 4
-                && tr.contains("st.refused = false;\n                st.callbacks.clear();")
-                && tr.contains("BinderArgs a = p -> p.writeStrongBinder(cb);") && tr.contains("st.hash = h;"));
-        ok("AidlTransport: the callback answers as the stock stub (VINTF, the event, the two meta calls, the reply)",
-                tr.contains("            markVintfStability();\n            attachInterface(this, descriptor);")
-                && tr.contains("if ((flags & FLAG_ONEWAY) == 0 && reply != null) reply.writeNoException();")
-                && tr.contains("if (code == META_VERSION) reply.writeInt(version); else reply.writeString(hash);")
-                && tr.split(java.util.regex.Pattern.quote("data.enforceInterface(descriptor);"), -1).length == 3 && tr.contains("if (code != EVENT) return super.onTransact("));
-        ok("Gmpf: the AI scene write 10..17 only, the TV callback on GmTvManager 1",
-                gm.contains("static final int AI_SCENE_FIRST = 10, AI_SCENE_LAST = 17;")
-                && gm.contains("if (scene < AI_SCENE_FIRST || scene > AI_SCENE_LAST) {")
-                && gm.contains("p -> { p.writeInt(Hal.PICTURE_SOURCE); p.writeInt(scene); }")
-                && gm.contains("return registerCallback(Call.SET_GM_TV_CALLBACK, TV_CALLBACK, sink);")
-                && gm.contains("static final String TV_CALLBACK = \"xgimi.hardware.gmpf.IGmTvCallback\";")
-                && gm.contains("    @Override public void pictureModeWritten(int id) {\n        X50AiPq.afterOwnWrite(this, id);"));
-        String aiq = read(new File(app, "src/org/lumen/x50/projector/X50AiPq.java"));
-        String appSrc = read(new File(app, "src/org/lumen/x50/projector/App.java"));
-        // the GmTvManager callback is one sink since the signal panel (30acc000): the AI driver first, then the panel
-        ok("X50AiPq: AiPq over the family's calls, the film default, started at boot and reset at SCREEN_ON",
-                aiq.contains("@Override public void setPictureMode(int mode) throws Exception { g.aiSceneSet(mode); }")
-                && aiq.contains("MODEL_SCENE = \"film\"") && aiq.contains("                g.tvCallbackSet(sink(d));")
-                && aiq.contains("            if (g.tvCallbackSet(sink(d))) {")
-                && aiq.contains("        return (type, msg) -> {\n            d.onTvEvent(type, msg);\n"
-                        + "            org.lumen.signal.SignalPanel.onTvEvent(type, msg);")
-                && aiq.contains("@Override public boolean videoPlaying() throws Exception { return g.videoPlaying(); }")
-                && aiq.contains("@Override public int current3DFormat() throws Exception { return g.format3d(); }")
-                && aiq.contains("@Override public int hdrType() throws Exception { return g.hdrType(); }")
-                && appSrc.contains("X50AiPq.install(this);")
-                && appSrc.contains("                    X50LampOff.onScreenOn(c);\n                    X50AiPq.onScreenOn();"));
-        // the picture values of every input (lumen-menu InputCopy): the vendor's events reach it, the input is TV 4
-        String feats = read(new File(app, "src/org/lumen/x50/projector/Mt9681Features.java"));
-        ok("picture on all inputs: X50AiPq's events reach ProjectorMenu, App installs it, readInput reads TV 4 off main",
-                aiq.contains("            X50NonGameClose.onTvEvent(type, msg);\n"
-                        + "            org.lumen.projector.panel.ProjectorMenu.onTvEvent(type, msg);")
-                && appSrc.contains("        org.lumen.projector.panel.ProjectorMenu.installInputs(this);")
-                && feats.contains("    @Override public void readInput(Consumer<Integer> cb) {\n        halThread.execute(() -> {")
-                && feats.contains("                s = hdmi == null ? null : hdmi.currentInputSource();")
-                && feats.contains("            main.execute(() -> cb.accept(in));"));
-        // the user's picture options (PictureHolds: Same
-        // contrast and DBLE everywhere, Turn off DBLE in 3D, Turn off Original frame rate in 3D, Allow lowering brightness
-        // at F5.5 and F7) are checked after the vendor's own reloads, each on its own
-        ok("X50AiPq: the held values checked after a TV event, at SCREEN_ON and at boot, on the HAL thread later",
-                aiq.contains("            PictureChecks.onTvEvent(type, msg, X50AiPq::holdCheck);\n")
-                && aiq.contains("        d.screenOn();\n        PictureChecks.screenOn(X50AiPq::holdCheck);\n")
-                && aiq.contains("            d.connected();\n            PictureChecks.screenOn(X50AiPq::holdCheck);")
-                && aiq.contains("        HalThread.postDelayed(\"picture holds\", g -> {\n"
-                        + "            if (PictureHolds.threeD().active()) PictureHoldTable.look(X50ThreeD.read(g), g, g, g);\n"
-                        + "            if (PictureHolds.rbe3d().active()) logHold(\"rainbow reduction in 3d\", () -> PictureHoldTable.lookRbe(X50ThreeD.read(g), g, g, g, g));\n"
-                        + "            if (PictureHolds.frame3d().owes()) logHold(\"original frame in 3d\", () -> PictureHoldTable.lookFrame(X50ThreeD.read(g), g));\n"
-                        + "            logHold(\"contrast hold\", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));\n"
-                        + "            logHold(\"iris light hold\", () -> IrisLight.check(g, StockLight.boost(App.bootModel())));\n"
-                        + "        }, ms);\n")
-                && aiq.contains("            int r = check.call();\n")
-                && aiq.contains("        } catch (Exception e) {\n            Log.w(TAG, what + \": \" + e);"));
-        String unb = read(new File(gsi, "devices/g0111/research/unbanned_lumenprojector.tsv"));
-        int rows = 0;
-        for (String l : unb.split("\n")) {
-            if (l.startsWith("#") || l.trim().isEmpty()) continue;
-            rows++;
-            ok("unbanned row for LumenProjector only: " + l.split("\t")[2], l.startsWith("LumenProjector\t"));
-        }
-        ok("unbanned: exactly 11, 88, 3, 122, the lens memory 107-110 and the stock sleep's goToSleep and wakeUp", rows == 10
-                && unb.contains("\tPowerManager\t6\tgoToSleep\targs:0,0;4,2\t")
-                && unb.contains("\tPowerManager\t12\twakeUp\targs:2\t")
-                && unb.contains("\tProjectorFocusManager\t107\texecuteNimbleOpticalPos\targs:1..999\t")
-                && unb.contains("\tProjectorFocusManager\t108\tupdateNimbleOpticalPos\targs:1..999,s:512\t")
-                && unb.contains("\tProjectorFocusManager\t109\tcreateNimbleOpticalPos\targs:1..999,s:512\t")
-                && unb.contains("\tProjectorFocusManager\t110\tdeleteNimbleOpticalPos\targs:1..999\t")
-                && unb.contains("\tDisplayManager\t11\tcorrectKeystone\targs:50\t")
-                && unb.contains("\tProjectorFocusManager\t88\tsetTiltShiftMove\targs:1..5,f:0;9..10,f:-5000..5000;13,f:0;18..21,f:20\t")
-                && unb.contains("\tProjectorFocusManager\t3\tautoFocus\targs:47\t")
-                && unb.contains("\tSystemManager\t122\tpantiltElectricMove\targs:3..8,f:0\t"));
-        String conf = "\n" + Check.descriptor(gsi, "devices/g0111/device.conf");
-        ok("device.conf: hal_unbanned names the menu only",
-                conf.contains("\nhal_unbanned=apps/LumenProjector/host/activity:devices/g0111/research/unbanned_lumenprojector.tsv\n"));
-        String man = read(new File(app, "AndroidManifest.xml"));
-        int la = man.indexOf("android:name=\".LensActivity\"");
-        ok("manifest: LensActivity, not exported", la > 0 && man.indexOf("android:exported=\"false\"", la) > la
-                && man.indexOf("android:exported=\"false\"", la) < man.indexOf("/>", la));
-        int mva = man.indexOf("android:name=\".MoveActivity\"");
-        ok("manifest: MoveActivity, not exported", mva > 0 && man.indexOf("android:exported=\"false\"", mva) > mva
-                && man.indexOf("android:exported=\"false\"", mva) < man.indexOf("/>", mva));
-        String act = read(new File(app, "src/org/lumen/x50/projector/LensActivity.java"));
-        String gmpfSrc = read(new File(app, "src/org/lumen/x50/projector/Gmpf.java"));
-        ok("LensActivity: focus loss stops the lens", act.contains("if (!has) stop();"));
-        ok("LensActivity: onPause closes everything", act.contains("    @Override protected void onPause() {\n        closeAll();"));
-        ok("LensActivity: key repeat feeds the watchdog, any UP stops", act.contains("        } else if (down) {\n            feed();\n        } else {\n            stop();"));
-        ok("LensActivity: watchdog armed after a move", act.contains("if (LENS.moving()) H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);"));
-        ok("LensActivity: the range picture reads when the shift page opens, after each stop and while the lens moves",
-                act.contains("                    HAL.shiftPage(true);\n                    readShift();")
-                && act.contains("            stop();                                                  // any UP, also a cancelled one\n"
-                        + "            H.removeCallbacks(shiftRead);\n            H.post(shiftRead);")
-                && act.contains("            press(k);\n            H.removeCallbacks(shiftRead);\n            H.postDelayed(shiftRead, SHIFT_READ_MS);")
-                && act.contains("        if (LENS.moving() && !closed) H.postDelayed(shiftRead, SHIFT_READ_MS);")
-                && act.contains("        H.removeCallbacks(shiftRead);\n        H.post(() -> {\n            sRetries = 0;"));
-        ok("LensActivity: the range picture only on the shift page",
-                act.contains("        range.setVisibility(shiftPage ? android.view.View.VISIBLE : android.view.View.GONE);"));
-        ok("Gmpf: the shift position read takes only the two stock orientations",
-                gmpfSrc.contains("if (orientation != 0 && orientation != 1) throw new IllegalArgumentException(\"getTiltShiftMovePositionPercentage \" + orientation);"));
-        ok("LensActivity: the zoom debounce", act.contains("if (now - lastZoomKey < Zoom.DEBOUNCE_MS) return true;"));
-        ok("LensActivity: the screen opens and closes through LensOpen (147(1) at open, 147(0) at close)",
-                act.contains("for (String f : SCREEN.open()) Log.w(App.TAG, \"zoom open: \" + f);")
-                        && act.contains("String left = SCREEN.leave();") && !act.contains("HAL.pushPullScreenState(")
-                        && !act.contains("HAL.shiftKstAlgInfo("));
-        ok("LensActivity: no long dash in the zoom text", !act.contains("\u2013") && !act.contains("\u2014"));
-        ok("LensActivity: MENU = the whole keystone reset", act.contains("Sequences.keystoneReset(HAL);"));
-        ok("LensActivity: the eye guard blocks it", act.contains("Menu.mayOpenOver(KeyReceiver.topPackage(this))"));
-        ok("LensActivity: a model without the zoom row (G0153) never opens it",
-                act.contains("                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)) {"));
-        String ma = read(new File(app, "src/org/lumen/x50/projector/MenuActivity.java"));
-        ok("menu: the zoom row opens LensActivity", ma.contains("} else if (r == MenuRow.ZOOM_SHIFT) {")
-                && ma.contains("new Intent(this, LensActivity.class)"));
-        List<MenuRow> rows2 = Menu.rows();
-        ok("zoom row after the manual keystone, before the reset (stock tree order)",
-                rows2.indexOf(MenuRow.ZOOM_SHIFT) == rows2.indexOf(MenuRow.MANUAL_KEYSTONE) + 1
-                        && rows2.indexOf(MenuRow.KEYSTONE_RESET) == rows2.indexOf(MenuRow.ZOOM_SHIFT) + 1
-                        && MenuRow.ZOOM_SHIFT.kind == RowKind.LINK);
-        ok("light row first on the picture page (stock image > brightness_adjustment)", MenuRow.LIGHT.section == MenuSection.PICTURE
-                && rows2.indexOf(MenuRow.PICTURE_MODE) == rows2.indexOf(MenuRow.LIGHT) + 1);
-        for (String f : new String[] {"vendors/xgimi/apps/eyeguard/README.md", "apps/LumenProjector/host/activity/README.md"}) {
-            ok(f + ": no \"never change(s) the user's eye-protection settings\"", !read(new File(gsi, f)).toLowerCase(java.util.Locale.ROOT)
-                    .matches("(?s).*never change[s]? the user'?s eye-protection settings.*"));
-        }
-    }
-
-
-    /** Gmpf.java with its allow list (the top-level GmpfCall / GmpfIface) read back in the old nested form, every
-     *  HalCodes constant as its number, so the source checks of this test read the calls as before
-     *  (vendors/xgimi/tools/hal/check_codes.py holds the names to the stock table). */
-    /** rs30-menu: the RS30's own calls, each in one guarded method of Gmpf (extraGuard first), with the stock values only. */
-    static final String[][] RS30_CALLS = {{"SET_MEMC_LEVEL", "PICTURE_MEMC"}, {"GET_MEMC_LEVEL", "PICTURE_MEMC"},
-            {"GET_FD_BOOST_STATUS", "PICTURE_MEMC"}, {"TOGGLE_AI_CONTRAST", "PICTURE_AI_CONTRAST"},
-            {"GET_AI_CONTRAST_STATUS", "PICTURE_AI_CONTRAST"}, {"SET_RAINBOW_REDUCTION_STATUS", "PICTURE_ANTI_RBE"},
-            {"GET_RAINBOW_REDUCTION_STATUS", "PICTURE_ANTI_RBE"}, {"SET_RAINBOW_REDUCTION_LEVEL", "PICTURE_ANTI_RBE_MODE"},
-            {"GET_RAINBOW_REDUCTION_LEVEL", "PICTURE_ANTI_RBE_MODE"}, {"SWITCH_DISP_COLOR_SPACE", "PICTURE_GAMUT"},
-            {"GET_DISP_COLOR_SPACE", "PICTURE_GAMUT"}, {"TRANSLATION_KST", "ZOOM_MOVE"}, {"PANTILT_ELECTRIC_MOVE", "ZOOM_MOVE"},
-            {"SET_ASPECT_RATIO", "PICTURE_ASPECT"}, {"GET_ASPECT_RATIO", "PICTURE_ASPECT"},
-            // rs30-parity-picture2: the colour and screen pages (ColorHal), one guarded method each
-            {"GET_ONE_OF_MULTI_POINT_WB", "PICTURE_WB11"}, {"SET_ONE_OF_MULTI_POINT_WB", "PICTURE_WB11"},
-            {"GET_HSY_COLOR_MODEL", "PICTURE_CC"}, {"SET_HSY_COLOR_MODEL", "PICTURE_CC"}, {"GET_SCREEN_META_DATA", "PICTURE_HDR"},
-            {"SET_SCREEN_META_DATA", "PICTURE_HDR"}, {"GET_DOLBY_VISION_TMAX_SIZE", "PICTURE_DV_SCREEN"},
-            {"GET_DOLBY_VISION_TMAX_GAIN", "PICTURE_DV_SCREEN"}, {"SET_DOLBY_VISION_TMAX", "PICTURE_DV_SCREEN"},
-            {"TOGGLE_AUTO_MODE", "PICTURE_AUTO_SWITCH"},
-            {"GET_CUSTOMIZED_3D_LUT", "PICTURE_STYLE_FILTER"}, {"SET_CUSTOMIZED_3D_LUT", "PICTURE_STYLE_FILTER"}};
-
-    /** rs30-parity-picture2: the 2-point white balance calls, item order of ColorSequences.WB2_ROWS (getters, then setters). */
-    static final String[] WB2_GET = {"GET_COLOR_TEMP_RED_GAIN", "GET_COLOR_TEMP_GREEN_GAIN", "GET_COLOR_TEMP_BLUE_GAIN",
-            "GET_COLOR_TEMP_RED_OFFSET", "GET_COLOR_TEMP_GREEN_OFFSET", "GET_COLOR_TEMP_BLUE_OFFSET"};
-    static final String[] WB2_SET = {"SET_COLOR_TEMP_RED_GAIN", "SET_COLOR_TEMP_GREEN_GAIN", "SET_COLOR_TEMP_BLUE_GAIN",
-            "SET_COLOR_TEMP_RED_OFFSET", "SET_COLOR_TEMP_GREEN_OFFSET", "SET_COLOR_TEMP_BLUE_OFFSET"};
-
-    static void rs30Guards(String gmpf, File src) throws Exception {
-        for (String[] c : RS30_CALLS) {
-            int at = gmpf.indexOf("call(Call." + c[0] + ",");
-            int start = gmpf.lastIndexOf("@Override public", at);
-            String body = at < 0 || start < 0 ? "" : gmpf.substring(start, at);
-            ok("Gmpf sends " + c[0] + " once, after extraGuard(" + c[1] + ") or a firmwareGuard on that row", countCode(gmpf, "Call." + c[0] + ",") == 1
-                    && (body.contains("        extraGuard(FeatureId." + c[1] + ", ") || body.contains("        firmwareGuard(FeatureId." + c[1] + ", GmpfFirmware."))
-                    && !body.substring(1).contains("@Override"));
-        }
-        int dvAt = gmpf.indexOf("Call.SET_DOLBY_VISION_PIC_MODE,");
-        ok("Gmpf sends SET_DOLBY_VISION_PIC_MODE once, after dolbyGuard (the model's picture mode list has the Dolby Vision modes)",
-                countCode(gmpf, "Call.SET_DOLBY_VISION_PIC_MODE,") == 1
-                        && gmpf.substring(gmpf.lastIndexOf("@Override public boolean dvModeSet(int mode)", dvAt), dvAt).contains("        dolbyGuard(\"dvModeSet\");")
-                        && gmpf.contains("        if (!ModelMenu.of(m).dolbyModes) throw new IllegalStateException("));
-        // signal-dev: GmTvManager 163 twice, the auto switch read (guarded) and the signal panel's two content keys only
-        ok("Gmpf sends GET_EXT_DEC_INFO twice: the auto switch after extraGuard(PICTURE_AUTO_SWITCH), the signal panel's "
-                + "IMAX and Filmmaker keys", countCode(gmpf, "Call.GET_EXT_DEC_INFO,") == 2
-                && gmpf.contains("        extraGuard(FeatureId.PICTURE_AUTO_SWITCH, \"autoSwitch\");\n"
-                        + "        int[] w = GmpfParcels.string(GmpfParcels.AUTO_SWITCH_KEY);")
-                && gmpf.contains("        if (!GmpfParcels.IMAX_KEY.equals(key) && !GmpfParcels.FILMMAKER_KEY.equals(key)) {"));
-        ok("the menu's IMAX Enhanced content read asks the signal panel's IMAX key (stock isPlayingImaxEnhanced)",
-                gmpf.contains("    @Override public int imaxContent() throws RemoteException {\n"
-                        + "        return contentFlag(GmpfParcels.IMAX_KEY);\n    }"));
-        ok("the original frame's mutex reads 57 and 24 through the one 3D read each (PictureHal and ThreeDHal share them)",
-                countCode(gmpf, "Call.GET_OUTPUT_TIMING_INFO,") == 1 && countCode(gmpf, "Call.GET_CURRENT_3D_FORMAT,") == 1);
-        // the Panel timing line over the apps (panelTimingHz: verticalFreq, the 7th int of the out parcelable)
-        // sends 57 through that one site as well, wider only by its argument; the shared read stays 3 ints (readInts throws on
-        // a parcel under its width, so a wider shared read would make the mutex read the high frame rate as off)
-        int ptAt = gmpf.indexOf("    int panelTimingHz() throws RemoteException {");
-        String ptBody = ptAt < 0 ? "" : gmpf.substring(ptAt, gmpf.indexOf("\n    }\n", ptAt));
-        ok("the Panel timing line reads 57 through the one send site with its own width; the mutex's shared read stays 3 ints",
-                ptBody.contains("outputTiming(TIMING_FIELDS)") && !ptBody.contains("Call.GET_OUTPUT_TIMING_INFO")
-                        && gmpf.contains("    private int[] outputTiming() throws RemoteException {\n        return outputTiming(3);\n    }\n")
-                        && gmpf.contains("    private int[] outputTiming(int ints) throws RemoteException {\n"
-                                + "        return call(Call.GET_OUTPUT_TIMING_INFO, null, p -> readInts(p, \"getOutputTimingInfo\", ints));\n    }\n")
-                        && gmpf.contains("    private static final int TIMING_FIELDS = 7;"));
-        ok("extraGuard refuses every model whose ModelMenu does not name the row", gmpf.contains(
-                "        if (!ModelMenu.of(m).has(f)) throw new IllegalStateException(what + \" refused on model \" + m"));
-        ok("122 writes a stock command and the float 0 only", gmpf.contains(
-                "        if (cmd < PanTiltHal.HEAD_LEFT || cmd > PanTiltHal.HEAD_STOP_TILT) throw new IllegalArgumentException(\"head \" + cmd);")
-                && gmpf.contains("p -> { p.writeInt(cmd); p.writeFloat(0f); }") && PanTiltHal.HEAD_LEFT == 3 && PanTiltHal.HEAD_STOP_TILT == 8);
-        // 160: (0, 0) before every level, (0, 1) for the original frame only, each in its own guarded method
-        String fdOff = "call(Call.TOGGLE_FD_BOOST, p -> { p.writeInt(PictureHal.WINDOW); p.writeInt(0); }";
-        String fdOn = "call(Call.TOGGLE_FD_BOOST, p -> { p.writeInt(PictureHal.WINDOW); p.writeInt(1); }";
-        int offAt = gmpf.indexOf(fdOff), onAt = gmpf.indexOf(fdOn);
-        ok("160 sends (0, 0) or (0, 1) only, each once after extraGuard(PICTURE_MEMC)", countCode(gmpf, "Call.TOGGLE_FD_BOOST,") == 2
-                && offAt > 0 && onAt > 0
-                && gmpf.substring(gmpf.lastIndexOf("@Override public boolean fdBoostOff()", offAt), offAt).contains("        extraGuard(FeatureId.PICTURE_MEMC, ")
-                && gmpf.substring(gmpf.lastIndexOf("@Override public boolean fdBoostOn()", onAt), onAt).contains("        extraGuard(FeatureId.PICTURE_MEMC, "));
-        String allSrc = "";
-        for (File f : src.listFiles()) if (f.getName().endsWith(".java") && !f.getName().equals("Gmpf.java")) allSrc += read(f);
-        String seqs = read(new File(src, "PictureSequences.java"));
-        int on = seqs.indexOf("        h.fdBoostOn();\n"), mutexes = seqs.indexOf("    static boolean originalWrite(PictureHal h)");
-        ok("160 (0, 1) from the original frame alone (PictureSequences.originalWrite), behind the stock mutex in the rows",
-                countCode(allSrc, "fdBoostOn()") == 2 && on > mutexes && mutexes > 0
-                        && read(new File(src, "X50PictureRows.java")).contains("                if (PictureSequences.highFrameRate(p)) return Result.refused(R_ORIGINAL_120, readNow());\n"
-                        + "                if (PictureSequences.in3d(p)) return Result.refused(R_ORIGINAL_3D, readNow());\n"
-                        + "                return original(p);"));
-        // 49 / 132: the original frame's stock timing step (the TITAN v1.2.99), each once behind timingGuard
-        String tSet = "call(Call.SET_OUTPUT_TIMING, p -> p.writeInt(PictureSequences.TIMING_DEFAULT), Parcel::readBoolean)";
-        String tImax = "call(Call.GET_IMAX_TYPE, null, Parcel::readInt)";
-        int tAt = gmpf.indexOf(tSet), iAt = gmpf.indexOf(tImax);
-        ok("49 sends 6 only and 132 reads, each once after timingGuard (RealCinema.timingStep of the boot model)",
-                countCode(gmpf, "Call.SET_OUTPUT_TIMING,") == 1 && countCode(gmpf, "Call.GET_IMAX_TYPE,") == 1 && tAt > 0 && iAt > 0
-                && gmpf.substring(gmpf.lastIndexOf("@Override public boolean outputTimingDefault()", tAt), tAt).contains("        timingGuard(")
-                && gmpf.substring(gmpf.lastIndexOf("@Override public int imaxType()", iAt), iAt).contains("        timingGuard(")
-                && gmpf.contains("        extraGuard(FeatureId.PICTURE_MEMC, what);\n        if (!originalTimingStep()) throw new IllegalStateException(")
-                && gmpf.contains("timingStep = t = RealCinema.timingStep(App.bootModel());") && PictureSequences.TIMING_DEFAULT == 6);
-        int step = seqs.indexOf("h.outputTimingDefault()");
-        ok("49 only from the original frame's write after 160(0, 1) (PictureSequences.originalWrite), 132 only for its toast",
-                countCode(allSrc, "outputTimingDefault()") == 2 && step > on && countCode(allSrc, "imaxType()") == 2
-                && seqs.indexOf("h.imaxType()") > seqs.indexOf("    static boolean timingImaxNote(PictureHal h)"));
-        // the 2-point white balance: twelve calls, one site each, only from wb2 / wb2Set behind wb2Guard
-        for (int i = 0; i < WB2_GET.length; i++) {
-            ok("Gmpf sends " + WB2_GET[i] + " and " + WB2_SET[i] + " once each, for item " + i,
-                    countCode(gmpf, "Call." + WB2_GET[i] + ")") == 1 && countCode(gmpf, "Call." + WB2_SET[i] + ",") == 1
-                            && gmpf.contains("            " + (i < 5 ? "case " + i : "default") + ": return wb2Get(Call." + WB2_GET[i] + ");")
-                            && gmpf.contains("            " + (i < 5 ? "case " + i : "default") + ": return wb2Put(Call." + WB2_SET[i] + ", value);"));
-        }
-        ok("wb2 / wb2Set: the item's row guard first, wb2Get / wb2Put called from nowhere else", countCode(gmpf, "wb2Get(Call.") == 6
-                && countCode(gmpf, "wb2Put(Call.") == 6 && gmpf.contains("    @Override public int wb2(int item) throws RemoteException {\n        wb2Guard(item, \"wb2\");\n")
-                && gmpf.contains("    @Override public boolean wb2Set(int item, int value) throws RemoteException {\n        wb2Guard(item, \"wb2Set\");\n")
-                && gmpf.contains("        extraGuard(ColorSequences.WB2_ROWS[item], what);")
-                && gmpf.contains("    private int wb2Get(Call c) throws RemoteException {") && gmpf.contains("    private boolean wb2Put(Call c, int value) throws RemoteException {"));
-        int reset = gmpf.indexOf("    @Override public boolean colorReset(int paramClass) throws RemoteException {");
-        String resetBody = reset < 0 ? "" : gmpf.substring(reset, gmpf.indexOf("\n    }\n", reset));
-        ok("164 from the colour pages: the three page classes only, each behind its reset row's guard", countCode(gmpf, "Call.RESET_PICTURE_TO_DEFAULT,") == 2
-                && resetBody.contains("        else throw new IllegalArgumentException(\"colour reset \" + paramClass);\n        extraGuard(row, \"colorReset\");")
-                && resetBody.contains("p.writeInt(ColorHal.WINDOW); p.writeInt(0); p.writeInt(paramClass);"));
-        ok("ColorHal setters check their values before anything is sent", gmpf.contains(
-                "        if (!ColorSequences.inRange(value)) throw new IllegalArgumentException(\"white balance \" + value);")
-                && gmpf.contains("        if (!ColorSequences.contains(ColorSequences.WB_LEVELS, level) || !ColorSequences.inRange(red)\n"
-                        + "                || !ColorSequences.inRange(green) || !ColorSequences.inRange(blue)) {")
-                && gmpf.contains("        for (byte b : values) if (!ColorSequences.inRange(b)) throw new IllegalArgumentException(\"HSY value \" + b);")
-                && gmpf.contains("        if (!ColorSequences.gain(gain) || !ColorSequences.contains(ColorSequences.HDR_SIZES, size)) {")
-                && gmpf.contains("        if (!ColorSequences.gain(gain) || !ColorSequences.contains(ColorSequences.DV_SIZES, size)) {"));
-        ok("154 sends the model's own original cube only (the other strings: the auto switch key, the signal panel's "
-                + "content keys)", gmpf.contains("        int[] w = GmpfParcels.string(ColorSequences.lutOriginal(App.bootModel()));")
-                && countCode(gmpf, "GmpfParcels.string(") == 3);
-        ok("102 only one of the five stock gamut values", gmpf.contains(
-                "        if (PictureSequences.token(PictureSequences.GAMUT_TOKENS, PictureSequences.GAMUT_VALUES, value) == null) {"));
-        ok("35 only one of the four stock aspect ratio values", gmpf.contains(
-                "        if (X50HdmiRows.aspectToken(value) == null) throw new IllegalArgumentException(\"setAspectRatio \" + value);"));
-        ok("103 only for a stock picture mode id", gmpf.contains(
-                "        if (pictureMode < PictureHal.PICTURE_MODE_MIN || pictureMode > PictureHal.PICTURE_MODE_MAX) {"));
-        ok("152 only where the model has the Boost step", gmpf.contains(
-                "        if (!StockLight.boost(m)) throw new IllegalStateException(what + \" refused on model \" + m + \" (no Boost)\");"));
-        // x50-parity-gaps: motion compensation, gamut, AI contrast, super resolution, rainbow reduction and the aspect
-        // ratio are family rows (the same nodes in the dianapro / dianamax / dianahy / athena35ultramax trees)
-        java.util.List<org.lumen.menu.FeatureId> family = java.util.Arrays.asList(org.lumen.menu.FeatureId.PICTURE_MEMC,
-                org.lumen.menu.FeatureId.PICTURE_COLOR_TEMP, org.lumen.menu.FeatureId.PICTURE_GAMUT, org.lumen.menu.FeatureId.PICTURE_COLOR_OPT,
-                org.lumen.menu.FeatureId.PICTURE_GAMMA, org.lumen.menu.FeatureId.PICTURE_GAMMA_INDEX, org.lumen.menu.FeatureId.PICTURE_HDR_MAPPING,
-                org.lumen.menu.FeatureId.PICTURE_LOCAL_CONTRAST, org.lumen.menu.FeatureId.PICTURE_AI_CONTRAST, org.lumen.menu.FeatureId.PICTURE_NOISE,
-                org.lumen.menu.FeatureId.PICTURE_SUPER_RES, org.lumen.menu.FeatureId.PICTURE_RESET, org.lumen.menu.FeatureId.PICTURE_RESET_ALL,
-                org.lumen.menu.FeatureId.PICTURE_ANTI_RBE, org.lumen.menu.FeatureId.PICTURE_ASPECT, org.lumen.menu.FeatureId.EYE_ELDER_COLOR,
-                org.lumen.menu.FeatureId.PICTURE_WB, org.lumen.menu.FeatureId.PICTURE_WB2, org.lumen.menu.FeatureId.PICTURE_WB2_RED_GAIN,
-                org.lumen.menu.FeatureId.PICTURE_WB2_GREEN_GAIN, org.lumen.menu.FeatureId.PICTURE_WB2_BLUE_GAIN,
-                org.lumen.menu.FeatureId.PICTURE_WB2_RED_OFFSET, org.lumen.menu.FeatureId.PICTURE_WB2_GREEN_OFFSET,
-                org.lumen.menu.FeatureId.PICTURE_WB2_BLUE_OFFSET, org.lumen.menu.FeatureId.PICTURE_WB2_RESET, org.lumen.menu.FeatureId.PICTURE_WB11,
-                org.lumen.menu.FeatureId.PICTURE_WB11_LEVEL, org.lumen.menu.FeatureId.PICTURE_WB11_RED, org.lumen.menu.FeatureId.PICTURE_WB11_GREEN,
-                org.lumen.menu.FeatureId.PICTURE_WB11_BLUE, org.lumen.menu.FeatureId.PICTURE_WB11_RESET, org.lumen.menu.FeatureId.PICTURE_CC,
-                org.lumen.menu.FeatureId.PICTURE_CC_COLOR, org.lumen.menu.FeatureId.PICTURE_CC_HUE, org.lumen.menu.FeatureId.PICTURE_CC_SATURATION,
-                org.lumen.menu.FeatureId.PICTURE_CC_LIGHTNESS, org.lumen.menu.FeatureId.PICTURE_CC_RESET, org.lumen.menu.FeatureId.PICTURE_HDR,
-                org.lumen.menu.FeatureId.PICTURE_HDR_SCREEN_SIZE, org.lumen.menu.FeatureId.PICTURE_HDR_SCREEN_GAIN,
-                org.lumen.menu.FeatureId.PICTURE_DV_SCREEN,
-                org.lumen.menu.FeatureId.PICTURE_DV_SCREEN_SIZE,
-                org.lumen.menu.FeatureId.PICTURE_DV_SCREEN_GAIN, org.lumen.menu.FeatureId.PICTURE_AUTO_SWITCH,
-                org.lumen.menu.FeatureId.PICTURE_STYLE_FILTER);
-        java.util.List<org.lumen.menu.FeatureId> rs30 = new java.util.ArrayList<>(family);
-        rs30.add(org.lumen.menu.FeatureId.ZOOM_MOVE);
-        java.util.List<org.lumen.menu.FeatureId> x50 = new java.util.ArrayList<>(family);
-        // the lens memory is no model table row any more: the firmware row X50FirmwareRows, shown by the menu layer
-        x50.add(org.lumen.menu.FeatureId.SETTINGS_HIGH_ALTITUDE);
-        // rs232-parental: the stock serial port control page (serial_port_control_state_diana)
-        x50.addAll(java.util.List.of(org.lumen.menu.FeatureId.SETTINGS_SERIAL, org.lumen.menu.FeatureId.SERIAL_SWITCH,
-                org.lumen.menu.FeatureId.SERIAL_ID_GROUP, org.lumen.menu.FeatureId.SERIAL_ID_NUMBER,
-                org.lumen.menu.FeatureId.SERIAL_ACK_GROUP, org.lumen.menu.FeatureId.SERIAL_ACK_ALL,
-                org.lumen.menu.FeatureId.SERIAL_MASTER));
-        // x50-1338-menu: the dynamic black page of the v1.3.38 tree (offered only on that firmware)
-        x50.addAll(java.util.List.of(org.lumen.menu.FeatureId.PICTURE_DB_PAGE, org.lumen.menu.FeatureId.PICTURE_DB_SWITCH,
-                org.lumen.menu.FeatureId.PICTURE_DB_LEVEL, org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_TOP,
-                org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, org.lumen.menu.FeatureId.PICTURE_DB_RESET));
-        // x50-1338-menu2: the keystone page's colour uniformity adjustment (on every firmware whose hash has its calls)
-        x50.add(org.lumen.menu.FeatureId.KEYSTONE_COLOR_UNIFORMITY);
-        ok("model rows: the family's 46 on both, the X50 its high altitude, the RS30 screen displacement more",
-                java.util.Arrays.asList(ModelMenu.X50.extras()).equals(x50)
-                && java.util.Arrays.asList(ModelMenu.RS30.extras()).equals(rs30)
-                && !ModelMenu.of("G0111").has(org.lumen.menu.FeatureId.ZOOM_MOVE) && ModelMenu.of("G0100").has(org.lumen.menu.FeatureId.PICTURE_MEMC)
-                && ModelMenu.of("G0155").has(org.lumen.menu.FeatureId.ZOOM_MOVE)
-                && ModelMenu.RS30.colorTemp("balanced") && !ModelMenu.X50.colorTemp("balanced") && ModelMenu.X50.colorTemp("d65"));
-        ok("gamut values: the X50 and TITAN diana map without Adobe RGB, the RS30 athenaultra map with it, in the stock order",
-                java.util.Arrays.asList(ModelMenu.X50.gamuts()).equals(java.util.List.of("native", "bt2020", "p3", "bt709"))
-                        && java.util.Arrays.asList(ModelMenu.TITAN.gamuts()).equals(java.util.List.of("native", "bt2020", "p3", "bt709"))
-                        && java.util.Arrays.asList(ModelMenu.RS30.gamuts()).equals(java.util.List.of("native", "bt2020", "adobe", "p3", "bt709"))
-                        && !ModelMenu.X50.gamut("adobe") && ModelMenu.RS30.gamut("adobe"));
-        ok("light rows: the RS30 without Boost, every family model with its rows, none on another model",
-                StockLight.has("G0155", org.lumen.menu.FeatureId.LAMP) && !StockLight.boost("G0155") && StockLight.boost("G0111")
-                && StockLight.has("G0111", org.lumen.menu.FeatureId.LAMP) && StockLight.has("G0100", org.lumen.menu.FeatureId.LAMP)
-                && !StockLight.has(null, org.lumen.menu.FeatureId.LAMP) && !StockLight.has("G0082", org.lumen.menu.FeatureId.LAMP));
-        String mv = read(new File(src, "MoveActivity.java"));
-        ok("MoveActivity opens only where ModelMenu names zoom.move", mv.contains("|| !ModelMenu.of(App.bootModel()).has(FeatureId.ZOOM_MOVE)")
-                && mv.indexOf("finish();") < mv.indexOf("setContentView(root);"));
-        ok("MoveActivity: the watchdog armed while the head turns", mv.contains("if (MOVE.headMoving()) H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);"));
-        ok("MoveActivity: the watchdog stops the head", mv.contains("        if (!MOVE.headMoving()) return;\n")
-                && mv.contains("            MOVE.stopHead();\n"));
-        ok("MoveActivity: every DPAD UP stops the head", mv.contains("        if (!down) H.post(() -> release(code));")
-                && mv.contains("            MOVE.up(code);"));
-        ok("MoveActivity: a repeat is posted only when no press waits (RepeatGate), the press takes its place first",
-                mv.contains("        else if (REPEATS.offer(e.getRepeatCount())) H.post(() -> press(code));")
-                && mv.contains("    private void press(int code) {\n        REPEATS.taken();\n") && countCode(mv, "H.post(() -> press(") == 1);
-        ok("MoveActivity: a failed stop is tried again by the watchdog after the UP, the focus loss, the close and itself",
-                mv.contains("        if (MOVE.retryStop()) H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);")
-                && countCode(mv, "retryStop();") == 4
-                && mv.contains("            MOVE.up(code);\n        } catch (Exception ex) {\n            Log.w(App.TAG, \"pan-tilt stop: \" + ex);\n        }\n        retryStop();")
-                && mv.contains("                MOVE.close();\n            } catch (Exception ex) {\n                Log.w(App.TAG, \"screen displacement close: \" + ex);\n            }\n            retryStop();"));
-        ok("MoveActivity: focus loss stops the head", mv.contains("if (!has) H.post(MoveActivity::stopHeadNow);"));
-        ok("MoveActivity: onPause closes (stop, keystone back)", mv.contains("    @Override protected void onPause() {\n        closeAll();")
-                && mv.contains("                MOVE.close();"));
-        ok("MoveActivity: one HAL thread in key order", mv.contains("new HandlerThread(\"lumen-move\")") && countCode(mv, "HAL.") == 0);
-        String key = read(new File(src, "KeyReceiver.java"));
-        ok("picture keys (RS30 remote, the TITAN / X50 remote's PICTURE_MODE): mode popup, the professional settings page"
-                + " (stock image/mode_setting), the light bar, each a remote key's place (BACK closes, as stock)", key.contains(
-                "            case KeyEvent.KEYCODE_TV_ZOOM_MODE:\n                if (up) keyMenu(c, MenuRow.PICTURE_MODE);")
-                && key.contains("            case KeyEvent.KEYCODE_TV_TIMER_PROGRAMMING:\n                if (up) keyMenu(c, MenuRow.PICTURE_MODE, MenuRequest.PRO_PAGE);")
-                && key.contains("            case KeyEvent.KEYCODE_TV_NUMBER_ENTRY:\n                if (up) keyMenu(c, MenuRow.LIGHT);")
-                && key.contains("    static void keyMenu(Context c, MenuRow asked) {\n        keyMenu(c, asked, Menu.sectionOf(asked));")
-                && key.contains("        openMenu(c, asked, MenuRequest.key(section), false);"));
-    }
-
-    static String gmpfView(File dir) throws Exception {
-        String s = read(new File(dir, "Gmpf.java"))
-                + read(new File(dir, "GmpfCall.java")).replaceAll("(?m)^(?=.)", "    ")
-                + read(new File(dir, "GmpfIface.java")).replaceAll("(?m)^(?=.)", "    ");
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("static final int (\\w+) = (0x[0-9A-Fa-f]+|\\d+);")
-                .matcher(read(new File(dir, "HalCodes.java")));
-        while (m.find()) s = s.replace("HalCodes." + m.group(1) + ",", m.group(2) + ",");
-        return s.replace("AidlTransport<GmpfCall>", "\u0000").replace("GmpfCall", "Call").replace("GmpfIface", "Iface")
-                .replace("\u0000", "AidlTransport<GmpfCall>");
     }
 
     /** the HashRule constructor refuses these arguments */

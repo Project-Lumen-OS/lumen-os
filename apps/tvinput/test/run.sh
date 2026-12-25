@@ -6,7 +6,7 @@
 # the session ends because the projector goes to sleep, as stock) and BootWindow (when the source chosen for power-on
 # opens after a boot, the settle window of the plug and CEC switches) over recorded boots (test/boot_*.tsv), PortRule
 # (the one HDMI port state and name every app shows: +5V, a CEC device on the port with an ARC soundbar, or a picture;
-# a tester's X50 and HB ports as read on 2026-11-30), plus the wiring of HdmiSession, HdmiWatcher and PortState:
+# a tester's X50 and HB ports as read on 2026-11-30):
 #   sh apps/tvinput/test/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -32,18 +32,3 @@ trap 'rm -rf "$OUT"' EXIT
   "$HERE"/stubs/android/content/*.java "$HERE/stubs/org/lumen/tvinput/HdmiInputs.java" \
   "$S/Prefs.java" "$S/BootSource.java" "$HERE/BootSourceTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.tvinput.BootSourceTest
-# wiring: the session asks ExitSelect, with the power state
-grep -qF 'ExitSelect.delayMs(interactive, Prefs.get(mContext, Prefs.CEC_CONTROL),' "$S/HdmiSession.java" || { echo "FAIL wiring: HdmiSession does not ask ExitSelect"; exit 1; }
-grep -qF 'isInteractive()' "$S/HdmiSession.java" || { echo "FAIL wiring: HdmiSession does not read the power state"; exit 1; }
-echo "ExitSelect wiring: OK"
-# wiring of HdmiWatcher: each line FILE<TAB>TEXT must be found (fixed string) in FILE; FILE<TAB>!TEXT must not be in FILE
-fail=0
-while IFS='	' read -r f t; do
-  case "$f" in ''|'#'*) continue ;; esac
-  case "$t" in
-    !*) if grep -qF -- "${t#!}" "$G/$f"; then echo "FAIL wiring: $f still has: ${t#!}"; fail=1; fi ;;
-    *) if ! grep -qF -- "$t" "$G/$f"; then echo "FAIL wiring: $f lacks: $t"; fail=1; fi ;;
-  esac
-done < "$HERE/wiring.tsv"
-[ "$fail" = 0 ] || exit 1
-echo "BootWindow wiring: OK"

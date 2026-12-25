@@ -162,7 +162,7 @@ public final class Family {
     public static final boolean DIGITAL_FORMAT = false;
     /** audio.AudioOutputChoice: the selected row is the stored output while it is listed. */
     public static final boolean SELECTION_ROUTED = false;
-    /** audio.AudioOutputChoice: the Play 6 boot receiver is frozen (check_handshake), so the boot re-apply is timed. */
+    /** audio.AudioOutputChoice: the Play 6 boot receiver is frozen (its boot handshake), so the boot re-apply is timed. */
     public static final long AUDIO_REAPPLY_MS = 30_000L;
 
     public static void registerAudioDevices(Context app, android.media.AudioDeviceCallback cb, android.os.Handler h,

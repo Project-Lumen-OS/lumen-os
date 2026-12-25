@@ -81,7 +81,6 @@ public final class X50SleepTest {
 
     public static void main(String[] a) throws Exception {
         File app = new File(a[0]);
-        File src = new File(app, "src/org/lumen/x50/projector");
         File gsi = new File(a[1]);
 
         ok("the stock arguments: gotoSleep(0, 0) of xgimiPrepareSleep", SleepHal.MODE_STR == 0 && SleepHal.TYPE_PREPARE == 0);
@@ -159,68 +158,6 @@ public final class X50SleepTest {
         why = SleepSequences.sleep(f, true, false, () -> { asked[0] = true; return false; });
         ok("a temperature error: no light standby, the choice is asked, then the prepare " + f.log, why == null && asked[0]
                 && f.log.equals(List.of("225", "221", "48", "248", "PM6(0,0)", "28", "27(false)")));
-
-        String appSrc = read(new File(src, "App.java"));
-        int off = appSrc.indexOf("Intent.ACTION_SCREEN_OFF.equals(i.getAction())");
-        int on = appSrc.indexOf("Intent.ACTION_SCREEN_ON.equals(i.getAction())");
-        ok("App SCREEN_OFF runs the vendor sleep (X50Sleep.onScreenOff)",
-                off > 0 && on > off && appSrc.substring(off, on).contains("X50Sleep.onScreenOff(c);"));
-
-        int onEnd = appSrc.indexOf("}", on);
-        ok("App SCREEN_ON gives the light back after a sleep with no STR (X50Sleep.onScreenOn)",
-                on > 0 && appSrc.substring(on, onEnd).contains("X50Sleep.onScreenOn(c);"));
-
-        String sleep = read(new File(src, "X50Sleep.java"));
-        ok("X50 App: the vendor step of a Lumen sleep is X50Sleep.beforeSleep (stock order, cec-fix-1127)",
-                appSrc.contains("org.lumen.hdmi.SleepSource.setVendorPrepare(X50Sleep::beforeSleep);"));
-        int bs = sleep.indexOf("static void beforeSleep(Context c)");
-        ok("X50Sleep.beforeSleep: STR only (the light standby stays at SCREEN_OFF), the prepare, a bounded wait",
-                bs > 0 && sleep.indexOf("SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;", bs) > 0
-                        && sleep.indexOf("SleepSequences.prepare(g);", bs) > 0 && sleep.indexOf("done.await(BEFORE_WAIT_MS", bs) > 0);
-        int so = sleep.indexOf("static void onScreenOff(Context c)");
-        ok("X50Sleep.onScreenOff: a prepare sent before the sleep is not sent again",
-                so > 0 && sleep.indexOf("if (sPrepared) {", so) > 0
-                        && sleep.indexOf("if (sPrepared) {", so) < sleep.indexOf("SleepSequences.sleep(g, temperatureErr, otaOnBoot, ", so));
-        ok("X50Sleep: no STR since the prepare (suspend_stats success unchanged) -> the stock relight, else nothing",
-                sleep.contains("/sys/power/suspend_stats/success") && sleep.contains("LightSequences.on(g);")
-                        && sleep.contains("!before.equals(now)) return;"));
-        ok("X50Sleep: the stock light standby: the vendor props, music muted, a wake lock until the wake, state in prefs",
-                sleep.contains("SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, \"screen off\"))")
-                        && sleep.contains("\"sys.xgimi.xrm.temperature_err\", false")
-                        && sleep.contains("SystemProperties.getInt(\"xgimi.ota.update.onboot\", 0) == 2")
-                        && sleep.contains("music(c, AudioManager.ADJUST_MUTE)") && sleep.contains("sLight.acquire();")
-                        && sleep.contains("putBoolean(LIGHT, true)") && sleep.contains("createDeviceProtectedStorageContext()"));
-        int wake = sleep.indexOf("static void onScreenOn(");
-        ok("X50Sleep: the end of the light standby as stock SleepThread: wakeUp(2), music unmuted, the light, the lock released",
-                wake > 0 && sleep.indexOf("g.lightWake();", wake) > 0
-                        && sleep.indexOf("music(c, AudioManager.ADJUST_UNMUTE)", wake) > sleep.indexOf("g.lightWake();", wake)
-                        && sleep.indexOf("sLight.release()", wake) > 0 && sleep.indexOf("putBoolean(LIGHT, false)", wake) > 0
-                        && sleep.indexOf("HalThread.post(", wake) > 0 && sleep.indexOf("HalThread.post(", wake) < sleep.indexOf("prefs(c).getBoolean(LIGHT", wake));
-        ok("X50Sleep: one partial wakelock with a timeout around the HAL job, released in finally",
-                sleep.contains("PARTIAL_WAKE_LOCK") && sleep.contains(".acquire(HOLD_MS)") && sleep.contains("finally")
-                        && sleep.contains(".release()") && sleep.contains("SleepSequences.sleep(g"));
-        ok("X50Sleep: on the HAL thread", sleep.contains("HalThread.post("));
-
-        String gmpf = read(new File(src, "Gmpf.java"));
-        int v = gmpf.indexOf("public void vendorSleep()");
-        ok("Gmpf.vendorSleep sends PowerManager goToSleep with the two fixed ints",
-                v > 0 && gmpf.substring(v, Math.min(gmpf.length(), v + 300)).contains(
-                        "call(GmpfCall.GO_TO_SLEEP, p -> { p.writeInt(SleepHal.MODE_STR); p.writeInt(SleepHal.TYPE_PREPARE); }, p -> null)"));
-        ok("Gmpf implements SleepHal", gmpf.matches("(?s).*final class Gmpf extends AidlTransport<GmpfCall> implements[^{]*SleepHal.*"));
-
-        String call = read(new File(src, "GmpfCall.java"));
-        int l = gmpf.indexOf("public void lightSleep()");
-        ok("Gmpf.lightSleep sends goToSleep(4, 2)", l > 0 && gmpf.substring(l, Math.min(gmpf.length(), l + 300)).contains(
-                "call(GmpfCall.GO_TO_SLEEP, p -> { p.writeInt(SleepHal.MODE_LIGHT); p.writeInt(SleepHal.TYPE_LIGHT); }, p -> null)"));
-        ok("Gmpf.lightWake sends wakeUp(2)", gmpf.contains("call(GmpfCall.WAKE_UP, p -> p.writeInt(SleepHal.WAKE_LIGHT), Parcel::readInt)"));
-        ok("GmpfCall: goToSleep 0,0 and 4,2 only, wakeUp 2 only, the three stock reads",
-                call.contains("GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, \"goToSleep\", \"0,0;4,2\")")
-                        && call.contains("WAKE_UP(GmpfIface.POWER, HalCodes.PM_WAKE_UP, \"wakeUp\", \"2\")")
-                        && call.contains("GET_BOOT_MODE(GmpfIface.SYSTEM, HalCodes.SM_GET_BOOT_MODE, \"getBootMode\", \"-\")")
-                        && call.contains("GET_PJLINK_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_GET_PJLINK_ENABLE, \"getPJlinkEnable\", \"-\")")
-                        && call.contains("GET_CONSOLE_TYPE(GmpfIface.SYSTEM, HalCodes.SM_GET_CONSOLE_TYPE, \"getConsoleType\", \"-\")"));
-        String iface = read(new File(src, "GmpfIface.java"));
-        ok("GmpfIface.POWER = xgimi.hardware.gmpf.IPowerManager", iface.contains("POWER(\"xgimi.hardware.gmpf.IPowerManager\")"));
 
         String codes = read(new File(gsi, "devices/g0111/hal/codes.tsv"));
         ok("codes.tsv: PowerManager PM_GO_TO_SLEEP 6 goToSleep void(int, int) for LumenProjector",

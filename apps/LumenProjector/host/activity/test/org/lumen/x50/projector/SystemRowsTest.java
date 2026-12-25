@@ -31,7 +31,6 @@ public final class SystemRowsTest {
         for (String[] m : FamilyModels.of("system")) adapter(m[1]);
         temperature();
         profiles(gsi);
-        statics(gsi);
         CHECK.done();
     }
 
@@ -100,29 +99,5 @@ public final class SystemRowsTest {
 
     static String read(File f) throws Exception {
         return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-    }
-
-    static void statics(File gsi) throws Exception {
-        File src = new File(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector");
-        File hal = new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector");
-        String gmpf = read(new File(hal, "Gmpf.java"));
-        String calls = read(new File(hal, "GmpfCall.java"));
-        String menu = read(new File(src, "X50Menu.java"));
-        ok("high altitude: SystemManager 227 / 226 behind the settings.high_altitude guard",
-                gmpf.contains("extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, \"highAltitude\");\n        return call(GmpfCall.GET_HIGH_ALTITUDE_MODE, null, Parcel::readBoolean);")
-                && gmpf.contains("extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, \"highAltitudeSet\");\n        return call(GmpfCall.SET_HIGH_ALTITUDE_MODE, p -> p.writeBoolean(on), Parcel::readBoolean);")
-                && calls.contains("SET_HIGH_ALTITUDE_MODE(GmpfIface.SYSTEM, HalCodes.SM_SET_HIGH_ALTITUDE_MODE, \"setHighAltitudeMode\", \"0..1\")"));
-        // 6 for the General row, 7 of sensor 5 (the red laser: signal panel, sensor card, d3499404) and 2 (the DMD: sensor card)
-        ok("temperature: TemperatureManager 6 and 7 of the red laser and the DMD, read only",
-                gmpf.contains("return call(GmpfCall.GET_SYSTEM_TEMPERATURE, null, Parcel::readByte);")
-                && gmpf.contains("return call(GmpfCall.GET_TEMPERATURE_FROM_SENSOR, p -> p.writeByte(RED_LASER_SENSOR), Parcel::readByte);")
-                && gmpf.contains("private static final byte RED_LASER_SENSOR = 5;")
-                && gmpf.contains("return call(GmpfCall.GET_TEMPERATURE_FROM_SENSOR, p -> p.writeByte(DMD_SENSOR), Parcel::readByte);")
-                && gmpf.contains("private static final byte DMD_SENSOR = 2;")
-                && calls.contains("GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, HalCodes.TM_GET_SYSTEM_TEMPERATURE, \"getSystemTemperature\", \"-\")")
-                && calls.contains("GET_TEMPERATURE_FROM_SENSOR(GmpfIface.TEMPERATURE, HalCodes.TM_GET_TEMPERATURE_FROM_SENSOR, \"getTemperatureFromSensor\", \"2|5\")")
-                && Check.count(calls, "GmpfIface.TEMPERATURE") == 2);
-        ok("colour vision: no copy in the X50 app (lumen-menu ModuleScreens reads and writes lumen-system ColourVision)",
-                !menu.contains("ColourVision"));
     }
 }

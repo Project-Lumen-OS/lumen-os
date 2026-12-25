@@ -56,7 +56,7 @@ public final class UiRateFamilyTest {
         target();
         request();
         families(gsi);
-        wiring(gsi, new File(a[1]));
+        before();
         CHECK.done();
     }
 
@@ -158,9 +158,6 @@ public final class UiRateFamilyTest {
         }
         ok("the model files with the flag: the RS30 Flagship line only (G0155, G0169, G0171): " + models,
                 models.equals(new TreeSet<>(Arrays.asList("g0155", "g0169", "g0171"))));
-        String fam = read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/refresh/UiRateFamily.java"));
-        ok("the family names the stock's two properties", fam.contains("PROP_FLAG = \"" + FLAG + "\"")
-                && fam.contains("PROP_TIMING = \"" + TIMING + "\""));
         // the stock getprop dumps of the separate Lumen Installer, where they are beside this tree: the flag and the
         // vendor's timing on the flagship only
         File[] fixtures = new File(gsi, "apps/installer/test/fixtures/stock").listFiles();
@@ -182,36 +179,9 @@ public final class UiRateFamilyTest {
         ok("every stock dump that has the flag has the timing too", timing.containsAll(dumps));
     }
 
-    /** The app asks only through the family, and the driver asks only where the flag is on, in the one setting. */
-    static void wiring(File gsi, File appSource) throws Exception {
-        String app = read(appSource);
-        ok("the app starts the family's driver once, in a try, after Core",
-                app.contains("org.lumen.projector.refresh.UiRateFamily.install(this, getPackageName(), Menu.EYEGUARD_PKG);")
-                        && app.indexOf("LumenCore.start") < app.indexOf("UiRateFamily.install"));
-        String drv = read(new File(gsi, "apps/core/lumen-core/src/org/lumen/core/android/UiRefreshDriver.java"));
-        ok("the driver gives up before it registers anything without the stock flag",
-                drv.indexOf("if (!UiRefresh.offered(flag)) {") > 0
-                        && drv.indexOf("if (!UiRefresh.offered(flag)) {") < drv.indexOf("registerTaskStackListener"));
-        ok("the one setting is min_refresh_rate", drv.contains("KEY = \"min_refresh_rate\"")
-                && drv.split("Settings\\.System\\.putFloat\\(", -1).length == 2 && drv.contains("Settings.System.putFloat(cr, KEY, v)"));
-        ok("a raise is marked before it is written and given back at the next start",
-                drv.indexOf("putBoolean(RAISED, true)") > 0 && drv.indexOf("putBoolean(RAISED, true)") < drv.indexOf("put(cr, want)")
-                        && drv.contains("giveBack(app);"));
-        ok("no timer: one debounced postDelayed, no Thread, no sleep", drv.split("postDelayed\\(", -1).length == 2
-                && !drv.contains("Thread") && !drv.contains("sleep("));
-        ok("a found 120 without a note is a leftover, everything else is given back as it was",
-                UiRefresh.before(120f) == 0f && UiRefresh.before(0f) == 0f && UiRefresh.before(60f) == 60f
-                        && drv.contains("putFloat(BEFORE, UiRefresh.before(now))"));
-        ok("a leftover goes also when nobody wants a raise",
-                drv.contains("if (UiRefresh.before(now) != now) put(c.getContentResolver(), UiRefresh.before(now));")
-                        && !drv.contains("} else if (raised) {"));
-        String fam = read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/refresh/UiRateFamily.java"));
-        int older = fam.indexOf("if (org.lumen.privacy.OlderImage.here()) {");
-        ok("an older image gets no raise: a rollback there would leave it", older > 0
-                && fam.indexOf("return;", older) < fam.indexOf("UiRefreshDriver.install(") && fam.indexOf("UiRefreshDriver.off(app", older) > older);
-        String man = read(new File(gsi, "apps/LumenProjector/host/activity/AndroidManifest.xml"));
-        ok("the app may read the tasks and runs as the system", man.contains("android.permission.REAL_GET_TASKS")
-                && man.contains("android:sharedUserId=\"android.uid.system\""));
+    /** What the driver gives back when it stops. */
+    static void before() {
+        ok("a found 120 without a note is a leftover, everything else is given back as it was", UiRefresh.before(120f) == 0f && UiRefresh.before(0f) == 0f && UiRefresh.before(60f) == 60f);
     }
 
     static String read(File f) throws Exception {

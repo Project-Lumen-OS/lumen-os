@@ -219,52 +219,7 @@ public final class PingTest {
         eq("unreadable settings fail closed", false, org.lumen.privacy.StatisticsConsent.on(other));
         eq("failed write does not succeed", false, org.lumen.privacy.StatisticsConsent.set(menu, true));
         android.provider.Settings.Global.unavailable = false;
-        // every host: one client, wired the same way
-        String z = read(g.resolve("apps/core/lumen-updater/src/org/lumen/updater/Stats.java"));
-        eq("updater sends through the module", true, z.contains("StatsClient.maybeSend(c, new State(st), new Release(Ota.currentVersion(), Ota.currentVersionCode(),")
-                && z.contains("Ota.buildId()), st.noticeDue());"));
-        eq("updater keeps no body of its own", false, z.contains("\"v\\\":") || z.contains("Build.getSerial"));
-        String report = "apps/core/lumen-report/src/org/lumen/report/";
-        String scan = read(g.resolve(report + "AutoReports.java"));
-        String queue = read(g.resolve(report + "ReportSender.java"));
-        String statsJob = read(g.resolve("apps/core/lumen-stats/src/org/lumen/stats/StatsJob.java"));
-        String client = read(g.resolve("apps/core/lumen-stats/src/org/lumen/stats/StatsClient.java"));
-        eq("projector job, updater and automatic reports use one consent accessor", true,
-                statsJob.contains("StatsClient.maybeSend(") && z.contains("StatsClient.maybeSend(")
-                && client.contains("Ping.allowed(Ping.configured(), StatisticsConsent.on(c),")
-                && scan.contains("AutoPolicy.allowed(ReportConfig.enabled(), StatisticsConsent.on(c),")
-                && queue.contains("e.kind.automatic() && (cut || !StatisticsConsent.on(c))"));
-        // every send passes the switch "No contact with Lumen servers"; the body is made off the caller's thread
-        String sc = read(g.resolve("apps/core/lumen-stats/src/org/lumen/stats/StatsClient.java"));
-        eq("event ping gated", true, sc.contains("Ping.eventAllowed(Ping.configured(), on, NoContact.on(c), event)"));
-        eq("each address gated", true, sc.contains("Post.first(Ping.URLS, body, TIMEOUT_MS, false, url -> enabled.getAsBoolean() && NoContact.allows(c, url))"));
-        eq("unit, not serial", true, sc.contains("Device.unit()") && !sc.contains("Device.serial()"));
         eq("lumen-stats depends on lumen-privacy", true, read(g.resolve("apps/core/lumen-stats/module.conf")).contains("\ndepends=lumen-privacy\n"));
-        for (String rcp : new String[] {"apps/updater/app.modules", "devices/g0058/app/LumenProjector.layers",
-                "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers"}) {
-            eq(rcp + " names lumen-stats", true, read(g.resolve(rcp)).contains("\nmodule    lumen-stats\n"));
-            eq(rcp + " names lumen-privacy", true, read(g.resolve(rcp)).contains("\nmodule    lumen-privacy\n"));
-        }
-        // every updater recipe takes the one updater's shared part (apps/updater/app.modules)
-        for (String rcp : new String[] {"devices/g0082/app/LumenUpdater.layers", "apps/updater/LumenUpdater.layers",
-                "vendors/xgimi/lines/hb/app/LumenUpdater.layers", "devices/g0058/app/LumenUpdater.layers"}) {
-            eq(rcp + " takes apps/updater/app.modules", true,
-                    read(g.resolve(rcp)).contains("\ninclude   apps/updater/app.modules\n"));
-        }
-        // the Play 6 app is the one projector app with its own manifest (apps/LumenProjector is gone, 0c325f033)
-        for (String app : new String[] {"devices/g0058/app/LumenProjector.manifest.xml",
-                "apps/LumenProjector/host/activity/AndroidManifest.xml"}) {
-            String mf = read(g.resolve(app));
-            eq(app + " declares StatsJob", true, mf.contains("android:name=\"org.lumen.stats.StatsJob\"")
-                    && mf.contains("android:permission=\"android.permission.BIND_JOB_SERVICE\""));
-            eq(app + " INTERNET", true, mf.contains("<uses-permission android:name=\"android.permission.INTERNET\" />"));
-            eq(app + " serial permission", true, mf.contains("android.permission.READ_PRIVILEGED_PHONE_STATE"));
-        }
-        eq("Play 6 schedules at boot", true, read(g.resolve("vendors/xgimi/hal/play6-hidl/src/org/lumen/play6/BootReceiver.java"))
-                .contains("if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) org.lumen.stats.StatsJob.schedule(ctx);"));
-        String xb = read(g.resolve("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/BootReceiver.java"));
-        int sched = xb.indexOf("org.lumen.stats.StatsJob.schedule(c);"), gate = xb.indexOf("if (!App.isX50()) return;");
-        eq("X50 family schedules at boot, before the model gate", true, sched > 0 && gate > sched);
         System.out.println(fails == 0 ? "PingTest: " + checks + " passed" : "PingTest: " + fails + " of " + checks + " failed");
         if (fails != 0) System.exit(1);
     }

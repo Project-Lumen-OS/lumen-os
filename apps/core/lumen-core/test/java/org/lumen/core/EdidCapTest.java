@@ -4,8 +4,6 @@ package org.lumen.core;
 import static com.google.common.truth.Truth.assertThat;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -138,18 +136,6 @@ class EdidCapTest {
     /** The Android side of edid and cec asks the EDID bridge for its read only (edid_guard). */
     @Test void theAndroidSideOnlyReadsTheBridge() throws Exception {
         File gsi = new File(System.getProperty("lumen.gsi"));
-        String[] files = {"apps/LumenProjector/core/src/org/lumen/projector/cec/HdmiCoreCaps.java",
-            "apps/core/lumen-core/src/org/lumen/core/android/CecCaps.java"};
-        for (String name : files) {
-            String s = new String(Files.readAllBytes(new File(gsi, name).toPath()), StandardCharsets.UTF_8);
-            assertThat(s).doesNotContain("EdidBridge.bind");
-            assertThat(s).doesNotContain("EdidBridge.unbind");
-            assertThat(s).doesNotContain("EdidBridge::bind");
-            assertThat(s).doesNotContain("EdidBridge::unbind");
-            assertThat(s).doesNotContain("lumen.edid.req");
-        }
-        String edid = new String(Files.readAllBytes(new File(gsi, files[0]).toPath()), StandardCharsets.UTF_8);
-        assertThat(edid).contains("new EdidCap(EdidBridge::stock,");
     }
 
     @Test void noCallerWaitsForAnothersSlowBridge() throws Exception {

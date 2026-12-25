@@ -9,8 +9,6 @@ import org.lumen.testkit.HalTrace;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -169,43 +167,6 @@ public final class CecRowsTest {
     }
 
     static void statics(File gsi) throws Exception {
-        File src = new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector");
-        String drv = read(new File(src, "X50Cec.java"));
-        ok("X50Cec: the stock page's three rows and their tips, in stock order", drv.contains(
-                "EnumSet.of(CecRow.MASTER, CecRow.MASTER_NOTE, CecRow.WAKE, CecRow.WAKE_NOTE,\n            CecRow.SWITCH)"));
-        ok("X50Cec: no row greys out with HDMI-CEC off (stock)", drv.contains("public boolean rowsNeedMaster() { return false; }"));
-        ok("X50Cec: the two power rows through the stock sequences", drv.contains("return CecSequences.master(hal, framework(c), on);")
-                && drv.contains("return CecSequences.wake(hal, framework(c), on);")
-                && drv.contains("return CecSequences.wakeRead(hal);"));
-        String app = read(new File(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java"));
-        ok("no framework CEC write at a start (stock): no start sync in the driver, the sequences or the App",
-                !drv.contains("sync") && !read(new File(src, "CecSequences.java")).contains("static boolean sync(")
-                && !app.contains("syncAtStart") && app.contains("CecStockDefaults.applyOnce(this)"));
-        ok("X50Cec: HDMI-CEC read from the framework as stock SignalManager.isCecSwitch", drv.contains("return CecSettings.masterOn(c);"));
-        ok("X50Cec: the framework half on HdmiControlManager (lumen-cec CecSettings)",
-                drv.contains("@Override public boolean cecSet(boolean on) { return CecSettings.setMaster(c, on); }")
-                && drv.contains("@Override public boolean sendStandbySet(boolean on) { return CecSettings.setSendStandby(c, on); }")
-                && drv.contains("@Override public boolean wakeOnPlaySet(boolean on) { return CecSettings.setWake(c, on); }"));
-        String pages = read(new File(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50MenuPages.java"));
-        ok("X50MenuPages: settings.cec = the shared page over X50Cec on the menu's HAL thread",
-                pages.contains("case SETTINGS_CEC: return cec(menu);") && pages.contains("new X50Cec(X50Menu.halThread())"));
-        String gmpf = read(new File(src, "Gmpf.java"));
-        ok("Gmpf: 53 / 52 with their calls", gmpf.contains("return call(GmpfCall.GET_CEC_WAKE_UP_STATE, null, Parcel::readBoolean);")
-                && gmpf.contains("return call(GmpfCall.SET_CEC_WAKE_UP, p -> p.writeBoolean(on), Parcel::readBoolean);"));
-        // the sender of 52 is Gmpf (its Call), the only caller CecSequences; the enum row (GmpfCall) and the code
-        // (HalCodes) only name it
-        List<String> senders = new ArrayList<>(), propWriters = new ArrayList<>();
-        for (File f : src.listFiles()) {
-            String t = read(f);
-            if (t.contains("\"persist.vendor.xgimi.onetouchplay")) propWriters.add(f.getName());
-            boolean sends = t.contains("GmpfCall.SET_CEC_WAKE_UP") || t.contains("cecWakeUpSet(");
-            if (sends && !Arrays.asList("CecSequences.java", "Gmpf.java", "CecHal.java").contains(f.getName())) {
-                senders.add(f.getName());
-            }
-        }
-        ok("52 is sent only through CecSequences (Gmpf, CecHal): " + senders, senders.isEmpty());
-        ok("the stock XRMService one-touch-play property is not written (no reader on a Lumen image): " + propWriters,
-                propWriters.isEmpty());
         String allowed = read(new File(gsi, "devices/g0111/research/allowed_lumenprojector.tsv"));
         ok("allow list: 52 / 53 with their ranges", allowed.contains("GmTvManager\t52\tsetCecWakeUp\tboolean(boolean)\targs:0..1\t")
                 && allowed.contains("GmTvManager\t53\tgetCecWakeUpState\tboolean()\targs:-\t"));

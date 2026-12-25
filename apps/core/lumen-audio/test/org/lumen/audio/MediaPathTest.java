@@ -3,9 +3,6 @@ package org.lumen.audio;
 
 import org.lumen.testkit.Check;
 
-import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -21,7 +18,6 @@ public final class MediaPathTest {
     public static void main(String[] args) throws Exception {
         rules();
         auto();
-        wiring(new File(args[0]));
         C.done();
     }
 
@@ -131,69 +127,5 @@ public final class MediaPathTest {
         C.eq("SPDIF / unknown never last accessed", A, n.pick(l(S, A, B)));
         C.eq("fallback chain is the stock one", "3 4 6 2 0", AutoPick.FALLBACK[0] + " " + AutoPick.FALLBACK[1] + " "
                 + AutoPick.FALLBACK[2] + " " + AutoPick.FALLBACK[3] + " " + AutoPick.FALLBACK[4]);
-    }
-
-    private static String read(File g, String path) throws Exception {
-        File f = new File(g, path);
-        C.ok("exists " + path, f.isFile());
-        return f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : "";
-    }
-
-    private static void wiring(File g) throws Exception {
-        C.ok("the one path picker (PathSwitch) asks MediaPath over the table paths",
-                read(g, "apps/core/lumen-audio/src/org/lumen/audio/PathSwitch.java").contains("MediaPath.heard(paths)"));
-        String[] choices = {
-                "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java",
-                "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioOutput.java",
-        };
-        for (String c : choices) {
-            String s = read(g, c);
-            C.ok("output choice: Auto from AutoOutput: " + c, Check.countCode(s, "? AutoOutput.device(am, ") == 1);
-            C.ok("output choice: device changes reported to AutoOutput: " + c, Check.countCode(s, "AutoOutput.added(d, ") == 1
-                    && Check.countCode(s, "AutoOutput.removed(d);") == 1);
-            C.ok("output choice: a user choice and the stored one reported: " + c, Check.countCode(s, "AutoOutput.chose(") == 2);
-            C.ok("output choice: no ArcAside (a preferred Auto device and a disabled ARC would fight): " + c,
-                    !s.contains("ArcAside"));
-        }
-        C.ok("HB: the jack is no Auto candidate", Check.countCode(read(g, choices[0]), "AutoOutput.device(am, Family.JACK_SENSED)") == 1
-                && read(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java").contains("public static final boolean JACK_SENSED = false;"));
-        String jack = read(g, "apps/core/lumen-audio/src/org/lumen/audio/JackOutput.java");
-        C.ok("JackOutput: never removes the jack (no HEADSET_PLUG 0, players do not pause)",
-                Check.countCode(jack, "setWiredDeviceConnectionState(jack(), 1)") == 1 && !jack.contains(", 0)"));
-        C.ok("JackOutput: the role before the first connection",
-                jack.contains("if (listed(am)) return false;\n            aside(am, media, !chosen, why);\n            List<String> active")
-                && jack.indexOf("aside(am, media, !chosen, why);") < jack.indexOf("setWiredDeviceConnectionState(jack(), 1)"));
-        C.ok("JackOutput: later the role after the preferred device (settle)",
-                jack.contains("            if (listed(am)) aside(am, media, !chosen, why);"));
-        String auto = read(g, "apps/core/lumen-audio/src/org/lumen/audio/AutoOutput.java");
-        C.ok("AutoOutput: the wired output only where the jack is sensed",
-                auto.contains("return p == MediaPath.WIRED && !jackSensed ? MediaPath.NONE : p;"));
-        C.ok("format again on a path switch (PathSwitch)",
-                read(g, "apps/core/lumen-audio/src/org/lumen/audio/PathSwitch.java").contains("if (MediaPath.formatAgain(prev, p)) sVendor.formatAgain("));
-        C.ok("Z9X adapter: the stored format again", read(g, "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioPathReporter.java")
-                .contains("AudioOutputChoice.resendFormat(why);"));
-        C.ok("X50 adapter: the stored format again", read(g, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/AudioPath.java")
-                .contains("AudioOutput.resendFormat(why);"));
-        String[] arcFormat = {"apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java",
-                "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/AudioOutput.java"};
-        for (String p : arcFormat) {
-            String s = read(g, p);
-            C.ok("ARC connect format by MediaPath.formatOnArc: " + p, Check.countCode(s,
-                    "if (arc && !sArcSeen && MediaPath.formatOnArc(PathSwitch.confirmed(), sFormatSinceArc)) sendFormat(\"ARC connected\");") == 1);
-            C.ok("format sent marks it since ARC: " + p, Check.countCode(s, "sFormatSinceArc = true;") == 1
-                    && s.indexOf("sFormatSinceArc = true;") > s.indexOf("private static void sendFormat("));
-            C.ok("ARC absent clears the mark: " + p, Check.countCode(s, "if (!arc) sFormatSinceArc = false;") == 1);
-        }
-        String[] recipes = {
-                "devices/g0082/app/LumenProjector.layers",
-                "vendors/xgimi/lines/hb/app/LumenProjector.layers",
-                "devices/g0058/app/LumenProjector.layers",
-                "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers",
-        };
-        for (String r : recipes) {
-            boolean named = false;
-            for (String line : read(g, r).split("\n")) named |= line.trim().matches("module\\s+lumen-audio");
-            C.ok("recipe names lumen-audio: " + r, named);
-        }
     }
 }

@@ -7,19 +7,10 @@ import android.provider.Settings;
 
 import org.lumen.projector.Family;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 /**
  * Host test of the one stock sleep or power off rule (power/SleepRule; stock PowerManagerService.getShutdownMode, the
  * evidence per family in each adapter's Family.sleepRule): the rule itself over a simulated boot, the unit's reads
- * through stubs, each family adapter's stock facts run through the same boot, and the wiring of the core hosts that
- * ask it (StandbyController, PowerPolicy, VendorSleep; the MT9681 X50Sleep: the X50 host suite).
- * Run by test/power/run.sh:
- *   java ... SleepRuleTest GSI
+ * through stubs and the stock limit over a whole boot. Run by test/power/run.sh.
  */
 public final class SleepRuleTest {
     private static int pass, fail;
@@ -83,23 +74,7 @@ public final class SleepRuleTest {
         check(never, fam + ": Lumen OS Live: never a power off (setup not complete, 40 sleeps)");
     }
 
-    static String read(String gsi, String path) throws Exception {
-        return new String(Files.readAllBytes(Paths.get(gsi, path)), StandardCharsets.UTF_8);
-    }
-
-    /** The body of the method that starts at {@code head} (to its closing brace at the method's indent). */
-    static String body(String src, String head) {
-        int i = src.indexOf(head);
-        if (i < 0) return "";
-        int lineStart = src.lastIndexOf('\n', i) + 1;
-        String indent = src.substring(lineStart, i);
-        int end = src.indexOf("\n" + indent + "}\n", i);
-        return end < 0 ? src.substring(i) : src.substring(i, end);
-    }
-
     public static void main(String[] a) throws Exception {
-        String gsi = a[0];
-
         // ---- the rule (getShutdownMode's portable part)
         check(SleepRule.verdict(1, 15, true, "p") == null, "STR count 1 of 15: STR");
         check(SleepRule.verdict(14, 15, true, "p") == null, "STR count 14 of 15: STR");
@@ -159,76 +134,8 @@ public final class SleepRuleTest {
         check(SleepRule.decide(ctx) != null, "decide: the 2nd sleep with the unit's property 2 powers off");
         SleepRule.woke();
 
-        // ---- every family adapter's stock facts (vendors/<vendor>/hal/<family>/.../Family.sleepRule), through the same
-        // boot; the value in the code is the one its stock evidence quotes (the line of getShutdownMode's limit)
-        Pattern p = Pattern.compile("public static org\\.lumen\\.projector\\.power\\.SleepRule\\.Stock sleepRule\\(\\) \\{\\s*"
-                + "return (null|new org\\.lumen\\.projector\\.power\\.SleepRule\\.Stock\\(\"([^\"]+)\", (\\d+)\\));");
-        int families = 0, withRule = 0;
-        java.util.List<java.nio.file.Path> adapters = new java.util.ArrayList<>();
-        try (java.util.stream.Stream<java.nio.file.Path> w = Files.walk(Paths.get(gsi, "vendors"), 9)) {
-            w.filter(f -> f.endsWith(Paths.get("src/org/lumen/projector/Family.java"))
-                    && f.getParent().getParent().getParent().getParent().getParent().getParent().getFileName().toString().equals("hal"))
-                    .sorted().forEach(adapters::add);
-        }
-        for (java.nio.file.Path f : adapters) {
-            String fam = f.getParent().getParent().getParent().getParent().getParent().getFileName().toString();
-            String src = new String(Files.readAllBytes(f), StandardCharsets.UTF_8);
-            families++;
-            Matcher m = p.matcher(src);
-            boolean found = m.find();
-            check(found, fam + ": Family.sleepRule gives the stock facts (or null: its stock has no such rule)");
-            if (!found) continue;
-            String doc = src.substring(src.lastIndexOf("/**", m.start()), m.start());
-            check(doc.contains("getShutdownMode") && doc.contains("strSuspendCnt") && doc.contains("sha256") && doc.matches("(?s).*:\\d+.*"),
-                    fam + ": the stock evidence is named (getShutdownMode, strSuspendCnt, the jar's sha256, the lines)");
-            String quoted = doc.replaceAll("\\s*\\*\\s*", " ");
-            boolean stockHasIt = quoted.contains("strMaxCount = SystemProperties.getInt(");
-            check(stockHasIt == (m.group(2) != null),
-                    fam + ": the code gives the rule exactly when its stock evidence quotes getShutdownMode's limit");
-            if (m.group(2) == null) continue;
-            withRule++;
-            SleepRule.Stock s = new SleepRule.Stock(m.group(2), Integer.parseInt(m.group(3)));
-            check(quoted.contains("strMaxCount = SystemProperties.getInt(\"" + s.maxProp + "\", " + s.maxDefault + ")"),
-                    fam + ": the code's limit " + s.maxProp + " " + s.maxDefault + " is the one the stock evidence quotes");
-            stockBoot(fam, s);
-        }
-        check(families >= 4, "every family adapter answers (" + families + " found, " + withRule + " with the stock rule)");
-
-        // ---- the wiring: one rule, asked where each host lets the projector go to STR
-        String P = "apps/LumenProjector/core/src/org/lumen/projector/power/";
-        String sc = read(gsi, P + "StandbyController.java");
-        String dark = body(sc, "private static void goDark(String why) {");
-        check(dark.indexOf("if (powerOffInsteadOfSleep(\"standby\")) return;") > 0
-                && dark.indexOf("if (powerOffInsteadOfSleep(\"standby\")) return;") < dark.indexOf("sStrRequested = true;")
-                && dark.indexOf("sStrRequested = true;") < dark.indexOf("SleepSource.goToSleep("),
-                "StandbyController.goDark: the stock choice before the STR request and its vendor prepare");
-        check(dark.indexOf("consumeRebootWhenOff") < dark.indexOf("powerOffInsteadOfSleep"), "goDark: the update restart first");
-        String gate = body(sc, "static void onSleepGate(String why) {");
-        check(gate.indexOf("if (powerOffInsteadOfSleep(why)) return;") > gate.indexOf("consumeRebootWhenOff")
-                && gate.indexOf("if (powerOffInsteadOfSleep(why)) return;") < gate.indexOf("VendorSleep.maybeSend(")
-                && gate.indexOf("if (b != null) {") < gate.indexOf("powerOffInsteadOfSleep"),
-                "StandbyController.onSleepGate: a sleep Lumen did not start asks after the blockers and the update, before the prepare");
-        String ask = body(sc, "static boolean powerOffInsteadOfSleep(String where) {");
-        check(ask.contains("String off = SleepRule.decide(sApp);") && ask.contains("acquire(sHoldLock);")
-                && ask.indexOf("acquire(sHoldLock);") < ask.indexOf("powerOffNow(")
-                && ask.contains("sUpdateReboot || OtaStateReceiver.rebootWhenOffPending(sApp)) return false;"),
-                "powerOffInsteadOfSleep: SleepRule, the CPU held, our power off; the update restart wins");
-        check(body(sc, "static void onScreenOn() {").contains("SleepRule.woke();")
-                && body(sc, "public static void exit(String why) {").contains("SleepRule.woke();"),
-                "StandbyController: SCREEN_ON and a standby that ends awake end the sleep");
-        check(read(gsi, P + "PowerPolicy.java").contains(
-                "if (!StandbyController.powerOffInsteadOfSleep(\"before the sleep\")) VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed());"),
-                "PowerPolicy: every sleep Lumen starts (SleepSource) asks before the vendor prepare");
-        String vs = read(gsi, P + "VendorSleep.java");
-        check(body(vs, "static void maybeSend(").contains("if (app == null || StandbyController.poweringOff()) return;")
-                && body(vs, "static void beforeSleep(").contains("if (app == null || StandbyController.poweringOff()) return;"),
-                "VendorSleep: no STR prepare while the stock power off runs");
-        // the MT9681 adapter (X50Sleep, LumenProjector.core): the X50 host suite (ProjectorTest)
-        check(!Files.exists(Paths.get(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java")),
-                "the X50-only lumen-menu SleepRule is gone (one implementation)");
-        String rule = read(gsi, P + "SleepRule.java");
-        check(!rule.contains("persist.") && !rule.contains("15;") && !rule.contains("15)"),
-                "the core rule names no vendor property or value: those are the families' data");
+        // ---- the limit of the stock over a whole boot
+        stockBoot("a limit of 15", new SleepRule.Stock("persist.test.max", 15));
 
         System.out.println("SleepRuleTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

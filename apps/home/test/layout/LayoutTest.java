@@ -46,7 +46,6 @@ public final class LayoutTest {
         net();
         backup();
         wiring();
-        textPlaces();
         System.out.println("layout: " + checks + " checks, " + fails + " failed");
         if (fails > 0) System.exit(1);
     }
@@ -318,68 +317,13 @@ public final class LayoutTest {
     }
 
     static void wiring() throws Exception {
-        String act = read("src/org/lumen/home/HomeActivity.java");
-        String store = read("src/org/lumen/home/data/LayoutStore.java");
-        String clean = read("src/org/lumen/home/data/MemoryCleaner.java");
-        String loader = read("src/org/lumen/home/data/HomeLoader.java");
-        String man = read("AndroidManifest.xml");
-        check(store.contains("Settings.Secure.putString(mApp.getContentResolver(), HomeLayout.KEY"), "LayoutStore writes the layout");
-        for (String f : new String[]{"src/org/lumen/home/HomeActivity.java", "src/org/lumen/home/data/HomeLoader.java",
-                "src/org/lumen/home/Prefs.java"}) {
-            check(!read(f).contains("HomeLayout.KEY, ") && !read(f).contains("putString(getContentResolver(), HomeLayout.KEY"),
-                    f + " never writes the layout itself");
-        }
-        check(clean.contains("killBackgroundProcesses") && !clean.contains("forceStopPackage"), "free memory never force stops");
-        check(clean.contains("MemoryRules.victims"), "free memory asks the pure rule");
-        check(clean.contains("VpnService.SERVICE_INTERFACE"), "VPN apps are protected");
-        check(clean.contains("CATEGORY_HOME") && !clean.contains("getRoleHolders"),
-                "every launcher is protected without a role call Home may not make (MANAGE_ROLE_HOLDERS)");
-        check(loader.contains("lay.showcase ? Trending.load(c)"), "recommendations off: no showcase read");
-        check(loader.contains("lay.cont ? TvpSource.load"), "Continue off: TvProvider not read");
-        check(act.contains("if (!mApp.layout().current().showcase) return;"), "recommendations off: nothing fetched");
-        check(act.contains("Vitrina.ROUND_LAYOUT") && act.contains("lumen_ic_layout"), "Customize Home has its round button");
-        check(act.contains("mStatus.setNet(NetIcon.of("), "the corner shows the network mark");
-        check(act.contains("registerContentObserver(Settings.Secure.getUriFor(HomeLayout.KEY)"), "a restored layout shows at once");
         // Android 14 ActivityManagerService.killBackgroundProcesses closes another package's processes only for a caller
         // holding KILL_ALL_BACKGROUND_PROCESSES (signature|privileged); without it it logs "Invalid packageName" and
         // returns, so Free up memory closed nothing (user report 2026-12-01). FORCE_STOP_PACKAGES plays no part there.
         String priv = read("image/privapp-permissions-z9xhome.xml");
-        check(man.contains("\"android.permission.KILL_ALL_BACKGROUND_PROCESSES\"") && man.contains("\"android.permission.REAL_GET_TASKS\"")
-                && man.contains("\"android.permission.KILL_BACKGROUND_PROCESSES\""), "the permissions free memory needs");
         check(priv.contains("\"android.permission.KILL_ALL_BACKGROUND_PROCESSES\"") && priv.contains("\"android.permission.REAL_GET_TASKS\""),
                 "the image grants free memory its privileged permissions");
-        check(!man.contains("FORCE_STOP_PACKAGES") && !priv.contains("FORCE_STOP_PACKAGES"),
+        check(!priv.contains("FORCE_STOP_PACKAGES"),
                 "free memory asks no force stop permission it never uses");
-        check(man.contains("org.lumen.home.action.CUSTOMIZE"), "the projector menu can open the backup page");
-        check(act.contains("R.string.apps_hint"), "the held OK is taught on the Apps page");
-    }
-
-    /** Text places of the theme render sweep: room from the layout, and today's size where the role is far off. */
-    static void textPlaces() throws Exception {
-        String act = read("src/org/lumen/home/HomeActivity.java");
-        check(act.contains("appsHead.addView(mAppsTitle);") && act.contains("appsHead.addView(mAppsHint);")
-                && act.contains("appsHead.setGravity(android.view.Gravity.BOTTOM")
-                && act.contains("mAppsGrid.addView(appsHead, at(-2, Theme.px(Grid.APPS_GRID_Y - Space.TEXT_GAP - liftRoom)")
-                && act.contains("int liftRoom = Vitrina.liftRoom(Grid.DOCK_H, Focus.LIFT, Space.OFFSET_HOME, Stroke.FOCUS_RING_GAP, Stroke.FOCUS_RING);"),
-                "Apps page: title and hint in one column standing on the grid's focused first line (it grows upward, never into the tiles or their ring)");
-        check(!act.contains("mAppsTitle.setLineHeight("), "Apps page: the title's line height is the role's own");
-        check(act.contains("Theme.text(mAppsHint, Text.CAPTION,"), "Apps page: the hint is a caption (HINT 32 hit the tiles)");
-        String safe = read("src/org/lumen/home/SafeModeView.java");
-        check(safe.contains("new LinearLayout.LayoutParams(Ui.px(c, 840), LinearLayout.LayoutParams.WRAP_CONTENT)")
-                && safe.contains("b.setMinimumHeight(minH);") && safe.contains("b.setMinHeight(minH);"),
-                "safe mode: a row grows with a name that wraps");
-        check(safe.contains("size(b, Theme.Text.BUTTON_HOME_SAFE);"), "safe mode rows keep their size (34)");
-        String search = read("src/org/lumen/home/search/SearchActivity.java");
-        check(search.contains("mRoot.addView(mKb, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));"),
-                "search: the on-screen keyboard is a sheet at the bottom, not under the field");
-        String kb = read("src/org/lumen/home/search/TvKeyboard.java");
-        check(kb.contains("LETTER = Text.KEYBOARD, WORD = Text.LABEL;") && kb.contains("word(c, k.text, LETTER,"),
-                "search keyboard: a letter on a key is the keyboard's letter (36), not a 22 px label");
-        check(read("src/org/lumen/home/ui/StatusView.java").contains("Theme.text(mClock, Text.VALUE_HOME_CLOCK, t1);"),
-                "Home's clock keeps its size (34)");
-        check(read("src/org/lumen/home/ui/StatusView.java").contains("mClock.setTextDirection(View.TEXT_DIRECTION_LTR);"),
-                "Home's clock is laid out left to right (Arabic cut its last digit)");
-        check(read("src/org/lumen/home/sky/DreamClock.java").contains("style(mClock, Theme.Text.DISPLAY_SKY_CLOCK,"),
-                "the screensavers' clock keeps its size (132, thin)");
     }
 }

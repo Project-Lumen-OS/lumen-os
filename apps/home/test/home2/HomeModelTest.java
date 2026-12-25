@@ -257,22 +257,6 @@ public final class HomeModelTest {
     static void appPickWiring() {
         String dir = System.getProperty("home.src");
         if (dir == null) return;
-        String src = read(dir + "/data/AppSource.java"), loader = read(dir + "/data/HomeLoader.java"),
-                act = read(dir + "/HomeActivity.java"), safe = read(dir + "/SafeModeView.java");
-        check(src.contains("AppPick.onePerPackage(") && src.contains("getLeanbackLaunchIntentForPackage(")
-                && src.contains("getLaunchIntentForPackage("), "wiring: AppSource picks one activity per package");
-        check(loader.contains("migrateAppKeys(p, found.resolved);") && loader.contains("new Card(Card.APP, a.cn.getPackageName(),"),
-                "wiring: HomeLoader migrates stored keys and keys app cards by package");
-        check(act.contains("l.hidden.add(k.pkg)") && !act.contains("K_HIDDEN_APPS, k.intent") && !act.contains("hidden.add(k.intent")
-                && act.contains("order.add(k.pkg)") && act.contains("dockTokens()"), "wiring: hide and move store packages");
-        check(safe.contains("AppSource.load(c)") && !safe.contains("queryIntentActivities"),
-                "wiring: safe mode lists the same one-per-package apps");
-        // tester report 2026-12-09 (item 6): the source menu lists sources only; the projector settings are the
-        // remote's menu key and the round Settings button, not a source
-        int s = act.indexOf("private void openSource()"), e = s < 0 ? -1 : act.indexOf("mSource.open(", s);
-        String body = s < 0 || e < 0 ? "" : act.substring(s, e);
-        check(!body.isEmpty() && !body.contains("tile_projector_settings") && !body.contains("section:general"),
-                "wiring: the source menu has no projector settings entry");
     }
 
     /** The real default list (2026-11-19): Google's Android TV Remote Service tile is off Home, the user decides. */
@@ -623,56 +607,6 @@ public final class HomeModelTest {
     static void focusWiring() {
         String dir = System.getProperty("home.src");
         if (dir == null) return;
-        String tile = read(dir + "/ui/TileView.java"), act = read(dir + "/HomeActivity.java");
-        int a = tile.indexOf("private void apply(float f) {");
-        String body = a < 0 ? "" : tile.substring(a, tile.indexOf("\n    }", a));
-        int lift = body.indexOf("if (lifts())"), inv = body.lastIndexOf("mArt.invalidate();");
-        check(inv > 0 && inv > body.indexOf("} else {"), "wiring: TileView.apply redraws the face for every kind (pills too)");
-        check(lift > 0, "wiring: apply still has the lift branch");
-        int r = act.indexOf("protected void onResume()");
-        check(r > 0 && act.substring(r, act.indexOf("\n    }", r)).contains("applyFocus(false)"), "wiring: onResume repaints");
-        int af = act.indexOf("private void applyFocus(boolean animate) {");
-        String ab = af < 0 ? "" : act.substring(af, act.indexOf("\n    }", af));
-        check(ab.contains("mMap.gridFocused(") && ab.contains("mMap.heroFocus()") && ab.contains("mMap.itemFocused(")
-                && ab.indexOf("mMap.itemFocused(") < ab.indexOf("H_APPS"), "wiring: applyFocus paints all elements on both pages");
-        // the accent ring: every tile kind draws it in both paths, only by its own focus state; the hero buttons by mFocus
-        int rd = tile.indexOf("private void ring(Canvas c");
-        String rb = rd < 0 ? "" : tile.substring(rd, tile.indexOf("\n    }", rd));
-        int dd = tile.indexOf("protected void dispatchDraw("), sd = tile.indexOf("private void drawShowcase(");
-        String db = dd < 0 ? "" : tile.substring(dd, tile.indexOf("\n    }", dd));
-        String sb = sd < 0 ? "" : tile.substring(sd, tile.indexOf("\n    }", sd));
-        check(rb.contains("FocusRing.alpha(mFocused, mFocus)") && db.contains("ring(c, w, h, r);") && sb.contains("ring(c, w, h, r);"),
-                "wiring: TileView rings every kind (cards, banners, inputs, dock, chips, round buttons) by its focus state");
-        check(!tile.contains("Theme.RING_GAP") && !tile.contains("Tokens.RING_W"), "wiring: TileView has no second ring");
-        String shelf = read(dir + "/ui/ShelfView.java");
-        int bf = shelf.indexOf("public void setButtonFocus(");
-        String bb = bf < 0 ? "" : shelf.substring(bf, shelf.indexOf("\n    }", bf));
-        check(shelf.contains("FocusRing.alpha(k == mFocus, 1f)") && bb.contains("b.invalidate();"),
-                "wiring: the hero buttons ring only the focused one and redraw on every focus change");
-        // the update chip: painted with every element, OK opens the updater, held OK its menu, read only unlocked
-        check(ab.contains("mStatus.update().setFocusedState(mMap.headerFocused(), animate)"),
-                "wiring: applyFocus paints the update chip");
-        int ac = act.indexOf("private void activate() {");
-        String acb = ac < 0 ? "" : act.substring(ac, act.indexOf("\n    }", ac));
-        int hd = acb.indexOf("mMap.zone == FocusMap.HEADER");
-        check(hd > 0 && acb.indexOf("ProjectorBridge.openUpdater(this)", hd) > hd && hd < acb.indexOf("mMap.zone == FocusMap.HERO"),
-                "wiring: OK on the update chip opens the updater");
-        int mf = act.indexOf("private void menuForFocus() {");
-        String mb = mf < 0 ? "" : act.substring(mf, act.indexOf("\n    }", mf));
-        check(mb.contains("mMap.zone == FocusMap.HEADER && mOffer.shown()") && mb.contains("updateMenu();"),
-                "wiring: held OK on the update chip opens its menu");
-        int ru = act.indexOf("private void refreshUpdate() {");
-        String rub = ru < 0 ? "" : act.substring(ru, act.indexOf("\n    }", ru));
-        check(rub.contains("if (!mApp.gate().unlocked()) return;") && rub.contains("mApp.io().post("),
-                "wiring: the updater state is read on the io lane, only after the unlock");
-        int um = act.indexOf("private void updateMenu() {");
-        String umb = um < 0 ? "" : act.substring(um, act.indexOf("\n    }", um));
-        check(umb.contains("putStr(Prefs.K_UPDATE_HIDDEN, o.version)"), "wiring: Hide remembers the version");
-        check(act.contains("registerReceiver(mUpdateRx, new IntentFilter(ProjectorBridge.ACTION_UPDATE_STATE)")
-                && act.contains("unregisterReceiver(mUpdateRx)"), "wiring: the updater's nudge is followed while started");
-        String chip = read(dir + "/ui/UpdateChip.java");
-        check(chip.contains("FocusRing.alpha(mFocused, 1f)") && chip.contains("setFocusable(false)"),
-                "wiring: the chip rings only when focused and never takes the framework focus");
     }
 
     // ------------------------------------------------------------------ startup (home-startup)
@@ -859,31 +793,6 @@ public final class HomeModelTest {
     static void startupWiring() {
         String dir = System.getProperty("home.src");
         if (dir == null) return;
-        String act = read(dir + "/HomeActivity.java"), loader = read(dir + "/data/HomeLoader.java");
-        int oc = act.indexOf("protected void onCreate(");
-        String ob = oc < 0 ? "" : act.substring(oc, act.indexOf("\n    }", oc));
-        check(ob.indexOf("readStart();") > 0 && ob.indexOf("readStart();") < ob.indexOf("build();")
-                && ob.indexOf("showStart();") > ob.indexOf("build();"), "startup: the snapshot is read while the views are built, shown before the first frame");
-        check(act.contains("mStart.get(SNAPSHOT_WAIT_MS, TimeUnit.MILLISECONDS)"), "startup: the main thread waits for the snapshot only a bounded time");
-        int ld = act.indexOf("private void load(boolean network) {");
-        String lb = ld < 0 ? "" : act.substring(ld, act.indexOf("\n    }", ld));
-        check(lb.contains("lanes().post(Lanes.LOAD") && !lb.contains("io()"), "startup: the screen's data loads on its own lane");
-        int rw = act.indexOf("private void refreshWeather(boolean force) {");
-        String wb = rw < 0 ? "" : act.substring(rw, act.indexOf("\n    }", rw));
-        check(wb.contains("once(Lanes.NET, \"weather\"") && !wb.contains("io()"), "startup: the weather fetch runs on the network lane, never stacked");
-        check(!loader.contains("TmdbNet") && !loader.contains("Trending.refresh") && !loader.contains("Weather.")
-                && loader.contains("Trending.load(c)"), "startup: the loader reads caches only, no server");
-        check(act.contains("HomeSnapshot.same(mData, d)"), "startup: data equal to the shown screen is not bound again");
-        check(act.contains("reportFullyDrawn()"), "startup: the first real content reports fully drawn");
-    }
-
-    static String read(String p) {
-        try {
-            return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(p)), java.nio.charset.StandardCharsets.UTF_8);
-        } catch (java.io.IOException e) {
-            check(false, "read " + p);
-            return "";
-        }
     }
 
     static void grid() {

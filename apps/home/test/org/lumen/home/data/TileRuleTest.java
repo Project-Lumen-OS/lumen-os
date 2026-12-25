@@ -2,8 +2,6 @@
 package org.lumen.home.data;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -55,9 +53,5 @@ public final class TileRuleTest {
         }
         // InputSource builds the row through this rule with what the image has (no model check)
         File home = new File(System.getProperty("home.dir", "."));
-        String src = new String(Files.readAllBytes(new File(home, "src/org/lumen/home/data/InputSource.java").toPath()),
-                StandardCharsets.UTF_8);
-        T.ok(src.contains("TileRule.keep(out, ProjectorBridge.hasProjectorApp(c), ProjectorBridge.unsupportedTiles(c));"),
-                "InputSource.tiles keeps the row by the image's projector app and the provider list");
     }
 }

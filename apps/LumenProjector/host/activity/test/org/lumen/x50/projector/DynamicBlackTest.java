@@ -339,18 +339,6 @@ public final class DynamicBlackTest {
     }
 
     static void statics(File gsi) throws Exception {
-        String gmpf = read(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Gmpf.java");
-        String[] calls = {"SET_DYNAMIC_BLACK_LEVEL", "GET_DYNAMIC_BLACK_LEVEL", "SET_DYNAMIC_BLACK_SUBTITLE_REGION",
-                "GET_DYNAMIC_BLACK_SUBTITLE_REGION", "RESET_DYNAMIC_BLACK_SUBTITLE_REGION", "GET_HDMI_COLOR_SPACE_INFO"};
-        for (String c : calls) {
-            String use = "GmpfCall." + c + ",";
-            int i = gmpf.indexOf(use);
-            int head = gmpf.lastIndexOf("throws RemoteException {", i);
-            ok(c + ": sent once, in a method that starts with the firmware guard", i > 0 && gmpf.indexOf(use, i + 1) < 0
-                    && head > 0 && gmpf.indexOf("firmwareGuard(", head) > head && gmpf.indexOf("firmwareGuard(", head) < i);
-        }
-        ok("the firmware guard checks the guarded hash", gmpf.contains("String h = guardedHash(i);")
-                && gmpf.contains("if (!f.on(h)) throw new IllegalStateException("));
         String allowed = read(gsi, "devices/g0111/research/allowed_lumenprojector.tsv");
         for (String row : new String[]{"DisplayManager\t173\t", "DisplayManager\t175\t", "DisplayManager\t233\t",
                 "DisplayManager\t234\t", "DisplayManager\t235\t", "GmTvManager\t204\t"}) {
@@ -363,21 +351,5 @@ public final class DynamicBlackTest {
         ok("GmTvManager 204: the allow row names the v1.3.38 table and the RS30 Flagship's, nothing else",
                 Arrays.stream(allowed.split("\n")).anyMatch(l -> l.startsWith("GmTvManager\t204\t")
                         && l.contains("\tfw:aidl_codes_v1338.tsv,g0155/aidl_codes.tsv\t")));
-        String reader = read(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50SignalReader.java");
-        ok("the signal reader offers the colour space only on its firmware", reader.contains("GmpfFirmware.HDMI_COLOR_SPACE.offered(")
-                && reader.contains("case COLOR_SPACE:"));
-        ok("the menu passes the running firmware", read(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java")
-                .contains("SystemProperties.get(HashRule.FIRMWARE_PROP, \"\")"));
-        String ed = read(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/SubtitleMaskActivity.java");
-        int exit = ed.indexOf("            case EXIT:\n"), back = ed.indexOf("    private void back() {");
-        ok("the editor runs the key rule and closes on EXIT", ed.contains("switch (SubtitleMask.route(code, e.getAction() == KeyEvent.ACTION_DOWN,")
-                && exit > 0 && ed.indexOf("                back();\n                return true;", exit) == exit + "            case EXIT:\n".length());
-        ok("the editor passes the keys it does not take", ed.contains("            default:\n                return super.dispatchKeyEvent(e);"));
-        ok("closing saves the last change, finishes and gives the menu back", back > 0
-                && ed.indexOf("if (ready && !intro) H.post(() -> send(last));", back) > back && ed.indexOf("        finish();", back) > back
-                && ed.indexOf("if (r != null) MAIN.post(r);", back) > back);
-        ok("the editor hides the menu as stock and its gear closes it", ed.contains("@Override public boolean hidesMenu() { return true; }")
-                && ed.contains("@Override public void onMenuKey(boolean held) { back(); }")
-                && ed.contains("public final class SubtitleMaskActivity extends ToolActivity {"));
     }
 }

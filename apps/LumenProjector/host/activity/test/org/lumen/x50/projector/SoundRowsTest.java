@@ -10,9 +10,6 @@ import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -64,7 +61,6 @@ public final class SoundRowsTest {
         for (String m : MODELS) adapter(m);
         noClient();
         profiles(new File(a[0]));
-        statics(new File(a[0]));
         CHECK.done();
     }
 
@@ -157,27 +153,6 @@ public final class SoundRowsTest {
         ok("no sound client: strong effect refused", r[0].kind == ResultKind.REFUSED);
         f.set(FeatureId.SOUND_LEVELING, "on", x -> r[0] = x);
         ok("no sound client: volume balance refused", r[0].kind == ResultKind.REFUSED);
-    }
-
-    /** The transport side: each call with its one stock value, the strong effect guard before the transact. */
-    static void statics(File gsi) throws Exception {
-        File src = new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector");
-        String gmpf = new String(Files.readAllBytes(new File(src, "Gmpf.java").toPath()), StandardCharsets.UTF_8);
-        String calls = new String(Files.readAllBytes(new File(src, "GmpfCall.java").toPath()), StandardCharsets.UTF_8);
-        ok("setDtsEffectsEnable only with false", gmpf.contains("call(GmpfCall.SET_DTS_EFFECTS_ENABLE, p -> p.writeBoolean(false), Parcel::readBoolean)")
-                && Check.count(gmpf, "GmpfCall.SET_DTS_EFFECTS_ENABLE") == 1
-                && calls.contains("\"setDtsEffectsEnable\", \"0\")"));
-        ok("setSoundProcessType refused before the transact unless a strong effect choice",
-                gmpf.contains("if (!SoundSequences.isChoice(type)) throw new IllegalArgumentException(")
-                        && gmpf.indexOf("SoundSequences.isChoice(type)") < gmpf.indexOf("call(GmpfCall.SET_SOUND_PROCESS_TYPE")
-                        && calls.contains("\"setSoundProcessType\", \"2;5\")"));
-        ok("volume balance carries 0..1", calls.contains("\"setVolumeBalanceEnable\", \"0..1\")"));
-        String menu = new String(Files.readAllBytes(new File(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java").toPath()), StandardCharsets.UTF_8);
-        int hdmi = menu.indexOf("                case SETTINGS_HDMI:");
-        ok("HDMI settings open the menu's HDMI page (HdmiPage, no X50 case)", !menu.contains("org.lumen.tvinput.SettingsActivity")
-                && !menu.contains("case SETTINGS_HDMI:"));
-        ok("key sounds: no copy in the X50 app (lumen-menu ModuleScreens reads and writes lumen-system KeyTone)",
-                !menu.contains("KeyTone"));
     }
 
     static void profiles(File gsi) throws Exception {

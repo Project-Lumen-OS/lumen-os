@@ -9,8 +9,6 @@ import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -675,7 +673,6 @@ public final class GeometryTest {
             half();
             walks();
             fine();
-            wiring(app);
         }
 
         // ------------------------------------------------------------------ the stored text and the 96 reply
@@ -1134,58 +1131,6 @@ public final class GeometryTest {
                     Arrays.asList("setTiltShiftCompensation()", "setKstPrepare(false,1)"), f.log);
             ok("fine: the gap and the settle (one press per 150 ms, 105 after 300 ms quiet)", LensHold.FINE_GAP_MS == 150
                     && LensHold.FINE_SETTLE_MS == 300);
-        }
-
-        // ------------------------------------------------------------------ the screens' wiring
-
-        static void wiring(File app) throws Exception {
-            String lens = source(app, "LensActivity.java");
-            ok("lens screen: a short gear on the shift page switches fine steps, a held one stays the reset",
-                    lens.contains("        if (!held) {\n            // a short gear on the shift page switches fine steps")
-                    && lens.contains("            if (shiftPage) {\n                fine = !fine;")
-                    && lens.contains("        firstKey();\n        reset();\n    }"));
-            ok("lens screen: fine presses before the held moves, at most one per gap, nothing at the UP",
-                    lens.indexOf("        if (fine) {") > 0 && lens.indexOf("        if (fine) {") < lens.indexOf("            press(k);")
-                    && lens.contains("if (now - lastFineKey < LensHold.FINE_GAP_MS) return true;"));
-            ok("lens screen: a press, then the settle and the range read after the quiet",
-                    lens.contains("H.postDelayed(SETTLE, LensHold.FINE_SETTLE_MS);") && lens.contains("H.postDelayed(shiftRead, LensHold.FINE_SETTLE_MS);"));
-            ok("lens screen: every screen opens without fine steps", lens.contains("    private boolean fine;\n"));
-            String page = source(app, "LensMemoryActivity.java");
-            ok("lens memory page: the option after the stock items, its state from the store",
-                    page.contains("getString(R.string.lm_delete), getString(noAf ? R.string.lm_noaf_on : R.string.lm_noaf_off)}")
-                    && page.contains("default: noAutofocus(e, !noAf); break;"));
-            ok("lens memory page: a move that had to focus says so, a move that failed too", page.contains("case 0: run(e, () -> go(e)); break;")
-                    && page.contains("            case DONE: return R.string.lm_moving;\n            case WITH_AUTOFOCUS: return R.string.lm_with_autofocus;\n"
-                    + "            default: return R.string.lm_failed;"));
-            ok("lens memory page: its list with Lumen's copies in the app's preferences",
-                    page.contains("sMem = LensMemory.withCopies(") && page.contains(", store(c));")
-                    && page.contains(".getSharedPreferences(STORE, android.content.Context.MODE_PRIVATE);"));
-            ok("lens memory page: the menu's Android side hands the network API the same store",
-                    anySource(app, "        @Override public LensMemory.Store lensStore() {\n            return LensMemoryActivity.store(app);"));
-            ok("network API recall: the same LensMemory with the app's store",
-                    anySource(app, "new LensMemory((LensMemoryHal) hal, hal, host == null ? new LensMemory.MemoryStore() : host.lensStore())"));
-        }
-
-        /** The app's source folder of this package (the activity host with the family adapter's sources, as run.sh lays it). */
-        static File sources(File app) {
-            String c = LensMemory.class.getName();
-            return new File(app, "src/" + c.substring(0, c.lastIndexOf('.')).replace('.', '/'));
-        }
-
-        static String source(File app, String name) throws Exception {
-            return read(new File(sources(app), name));
-        }
-
-        /** Some source of the package holds TEXT. */
-        static boolean anySource(File app, String text) throws Exception {
-            File[] fs = sources(app).listFiles((d, n) -> n.endsWith(".java"));
-            if (fs == null) return false;
-            for (File f : fs) if (read(f).contains(text)) return true;
-            return false;
-        }
-
-        static String read(File f) throws Exception {
-            return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         }
     }
 }

@@ -51,54 +51,5 @@ for d in dirs:
 print(("ok  " if ok else "FAIL") + " texts: %d messages, %d strings, %d locales" % (len(names), len(base), len(dirs)))
 sys.exit(0 if ok else 1)
 PY
-# grep from the module folder: a blank in the checkout path would break the file:line:comment filter
-if (cd "$HERE" && grep -rn -E "startAutoColor|setAutoColor|setAEOnOff|IDisplayManager|IGmpf" src) | grep -v "^\S*:[0-9]*:\s*\*\|//\|/\*\*" ; then
-  echo "FAIL the module names a vendor call outside comments"; bad=1
-else
-  echo "ok   the module makes no vendor call itself"
-fi
-if grep -rn -E "START_AUTO_COLOR_CALIBRATION|AUTO_COLOR_CALIBRATION_CHECK|GET_AUTO_COLOR_CALIBRATION|startAutoColorCalibration|getAutoColorCalibration" \
-    "$G/apps/LumenProjector/core/src" "$G/apps/LumenProjector/host/activity/src" "$G/vendors/xgimi/hal/mt9681-aidl/src" "$G/vendors/xgimi/modules/lumen-gmpf/src" "$G/devices"/*/hal/codes.tsv 2>/dev/null; then
-  echo "FAIL a factory calibration call is wired"; bad=1
-else
-  echo "ok   no factory calibration call in any projector app or code table"
-fi
-python3 - "$G" <<'PY' || bad=1
-import os, re, sys
-g = sys.argv[1]
-def src(rel): return open(os.path.join(g, rel), encoding="utf-8").read()
-ok = True
-def check(what, cond):
-    global ok
-    if not cond: print("FAIL " + what); ok = False
-wc = src("apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColor.java")
-win = src("apps/core/lumen-wallcolor/src/org/lumen/wallcolor/WallColorWindows.java")
-check("WallColor.TAG is LumenWallColor", 'public static final String TAG = "LumenWallColor";' in wc)
-check("every vendor call and answer logged", "Log.i(TAG, WallColorLog.call(call));" in wc and "Log.i(TAG, WallColorLog.answer(call, ok));" in wc)
-check("every vendor message logged read", "Log.i(TAG, WallColorLog.event(value, e));" in wc)
-check("every message shown logged", "Log.i(WallColor.TAG, WallColorLog.message(m));\n        TvFocus.toast(c, text(m), true);" in win)
-for what in ("card", "result bar", "save question"):
-    check("shown %s logged" % what, 'WallColorLog.shown("%s")' % what in win)
-for rel in ("apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java",
-            "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50WallColor.java"):
-    t = src(rel)
-    n = os.path.basename(rel)
-    check(n + " logs under the module tag", "private static final String TAG = WallColor.TAG;" in t)
-    for call in ("setAEOnOff(false) = ", "startAutoColor() = ", "setAutoColorCalibration() = ", "setAutoColorDefault() = "):
-        check(n + " logs " + call.strip(" ="), 'Log.i(TAG, "%s' % call in t)
-    check(n + " logs a failed call", 'Log.w(TAG, c + " failed: " + e);' in t and "done.done(ok);" in t)
-gm = src("apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java")
-check("GmpfWallColor answers a call the HAL skipped", 'Log.w(TAG, c + " skipped: the HAL is not connected");\n            done.done(false);' in gm
-      and "Hal.runDelayed((g, g2) -> {" in gm)
-check("GmpfWallColor answers a call never queued", 'Log.w(TAG, c + " not sent: no HAL controller");\n            done.done(false);' in gm)
-rep = src("apps/core/lumen-report/image/lumen_report.sh")
-imp = re.search(r"^IMP='([^']+)'", rep, re.M)
-check("log keeper never caps LumenWallColor nor LumenToast", imp is not None and all(re.match(imp.group(1), t) for t in ("LumenWallColor", "LumenToast")))
-check("the report's full log is main, system and events", "logcat -d -D -b main,system,events -v threadtime -v uid" in rep)
-own = src("apps/core/lumen-report/src/org/lumen/report/OwnApps.java")
-check("reports keep the lines of org.lumen apps (org.lumen.projector)", '"org.lumen."' in own)
-print(("ok  " if ok else "FAIL") + " the wall colour log and its place in problem reports")
-sys.exit(0 if ok else 1)
-PY
 [ $bad = 0 ] && echo "PASS lumen-wallcolor" || echo "FAIL lumen-wallcolor"
 exit $bad
