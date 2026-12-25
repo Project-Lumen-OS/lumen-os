@@ -34,20 +34,6 @@ final class HdmiSequences {
         return h.edidVersion();
     }
 
-    /** One step of the HDMI mode row of the old menu: the other row than the one TV 39 shows. Returns TV 39 after. */
-    static int edidFlip(HdmiHal h) throws Exception {
-        needHdmi(h);
-        h.edidVersionSet(HdmiHal.EDID.other(h.edidVersion()));
-        return h.edidVersion();
-    }
-
-    /** HDMI colour range, stock SignalViewModel: TV 63 (0 auto, 1 full, 2 limited), read back TV 64. */
-    static int rangeStep(HdmiHal h, int dir) throws Exception {
-        needHdmi(h);
-        h.hdmiRangeSet(HdmiRules.rangeStep(h.hdmiRange(), dir));
-        return h.hdmiRange();
-    }
-
     /**
      * Game mode level, stock gmuiapi DisplayManager.setGameMode as the HB QuickPanelController.onGameMode sends it:
      * off = 147(0) + 146(1); on = 77 read, 76(that option) again, 147(0) + 146(0); auto = 147(1). Read back with 77 + 148
@@ -82,25 +68,6 @@ final class HdmiSequences {
     static boolean allmSet(HdmiHal h, boolean on) throws Exception {
         h.allmSet(on);
         return h.allm();
-    }
-
-    /** Thrown when the ALLM row is used while the game mode is not Auto: nothing was sent. */
-    static final class NotAuto extends Exception {
-        NotAuto() { super("game mode is not auto"); }
-    }
-
-    /**
-     * The ALLM row (stock game_enhance_mode_switch_game_content / _device): TV 130 true = "on game content (ALLM)" =
-     * stock switch timing 0, false = "on a game device" = timing 1 (PictureViewModel: timing = !130 ? 1 : 0). A step
-     * sends the OTHER value, TV 129 setAllmEnable(!read) as stock setGameEnhanceTiming(type) sends 129(type == 0), and
-     * returns the read-back. Only with an HDMI input on screen and the game mode reading Auto (77 + 148): outside Auto
-     * the vendor reads 130 as false whatever is stored, so a step would always send true (t15 live: 129(1) on every
-     * press). Vendor store allm_enable_state, stock default 1:1:1:1 (CustomerEnvTbl.xml G0111) = ALLM.
-     */
-    static boolean allmStep(HdmiHal h) throws Exception {
-        needHdmi(h);
-        if (!HdmiRules.allmShown(gameModeRead(h))) throw new NotAuto();
-        return allmSet(h, !h.allm());
     }
 
     // ------------------------------------------------------------------ game speed (stock game mode level)

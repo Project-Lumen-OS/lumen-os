@@ -66,7 +66,7 @@ final class X50KeystoneRows extends X50Rows {
         switch (action) {
             case KEYSTONE_AK_NOW: {
                 int v = Sequences.autoKeystoneIfFree(hal);
-                return v == Menu.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
+                return v == Sequences.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
             }
             case KEYSTONE_RESTORE:
                 // the whole stock reset; its return value is only whether the chip half switched the mode back
@@ -79,7 +79,7 @@ final class X50KeystoneRows extends X50Rows {
 
     /**
      * The keystone page came on screen (stock AngleMonitorDialog show): the watch starts on the HAL thread, the angles
-     * are read at once and every Menu.ANGLE_REFRESH_MS, the heartbeat runs every Sequences.ANGLE_HEARTBEAT_MS. Any
+     * are read at once and every Sequences.ANGLE_REFRESH_MS, the heartbeat runs every Sequences.ANGLE_HEARTBEAT_MS. Any
      * other page or none (dismiss): the reads end and the watch stops (move AK resumed if it paused it).
      */
     void onScreen(String section, Consumer<MenuState> live) {
@@ -121,13 +121,13 @@ final class X50KeystoneRows extends X50Rows {
             try {
                 s = angles.active() ? anglesState(Sequences.levelAngles(hal)) : null;
             } catch (Exception e) {
-                return;                                      // as the old menu: no more reads after a failure
+                return;                                      // no more reads after a failure
             }
             final MenuState got = s;
             env.main.execute(() -> {
                 if (gen != angleGen || angleLive == null) return;
                 if (got != null) angleLive.accept(got);
-                host.later(() -> angleRead(gen), Menu.ANGLE_REFRESH_MS);
+                host.later(() -> angleRead(gen), Sequences.ANGLE_REFRESH_MS);
             });
         });
     }

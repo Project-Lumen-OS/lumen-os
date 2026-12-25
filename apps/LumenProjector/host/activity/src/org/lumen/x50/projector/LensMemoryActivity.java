@@ -43,6 +43,9 @@ public final class LensMemoryActivity extends android.app.Activity {
     /** The menu's row to go back to (X50Menu.AndroidSide.open), run once when the page closes with BACK. */
     static Runnable sBack;
 
+    /** Width of the list. */
+    private static final int LIST_DP = 400;
+
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Handler H;
 
@@ -94,7 +97,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         if (!App.isX50() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
                 || !Mt9681Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
-                || !Menu.mayOpenOver(KeyReceiver.topPackage(this)) || GeometryActivity.refused(this)) {
+                || !EyeCover.allows(this, "lens memory") || GeometryActivity.refused(this)) {
             finish();
             return;
         }
@@ -105,7 +108,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         card.setPadding(dp(Theme.Space.CARD_PAD_H / 2), dp(Theme.Space.CARD_PAD_V_X50_CARD_A / 2), dp(Theme.Space.CARD_PAD_H / 2),
                 dp(Theme.Space.CARD_PAD_V_X50_CARD_A / 2));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(MenuActivity.PANEL);
+        bg.setColor(Theme.Color.SHEET_1X);
         bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
         card.setBackground(bg);
         TextView title = Ui.label(this, getString(R.string.lumen_m_lens_memory), Theme.Text.TITLE_X50_MEMORY, Theme.Color.WHITE);
@@ -115,7 +118,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         ScrollView sv = new ScrollView(this);
         sv.addView(list);
-        card.addView(sv, new LinearLayout.LayoutParams(dp(MenuActivity.PANEL_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
+        card.addView(sv, new LinearLayout.LayoutParams(dp(LIST_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
         status = Ui.label(this, "", Theme.Text.HINT, Theme.Color.WHITE);
         status.setAlpha(Theme.Alpha.MUTED_X50_HINT_A);
         status.setPadding(dp(Theme.Space.INSET_X50_TITLE / 2), dp(Theme.Space.TEXT_GAP_X50 / 2), dp(Theme.Space.INSET_X50_TITLE / 2), 0);
@@ -305,7 +308,7 @@ public final class LensMemoryActivity extends android.app.Activity {
                 dp(Theme.Space.ROW_PAD_V_X50 / 2));
         t.setSingleLine(true);
         t.setFocusable(true);
-        if (current) t.setTextColor(MenuActivity.ACCENT);
+        if (current) t.setTextColor(Theme.Color.LUMEN_BLUE);
         StateListDrawable sl = new StateListDrawable();
         GradientDrawable on = new GradientDrawable();
         on.setColor(Theme.Color.WHITE_TINT_X50);

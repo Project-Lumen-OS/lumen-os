@@ -36,8 +36,8 @@ final class ColorUniformityView extends View {
         grid.setStrokeWidth(1f);
         mark.setColor(Theme.Color.BLACK); // theme: the stock uniformity test pattern
         mark.setStrokeWidth(4f); // theme: the stock uniformity test pattern
-        panel.setColor(MenuActivity.PANEL);
-        focus.setColor(MenuActivity.ACCENT);
+        panel.setColor(Theme.Color.SHEET_1X);
+        focus.setColor(Theme.Color.LUMEN_BLUE);
         bar.setColor(Theme.Color.WHITE_TRACK_X50);
         text.setColor(Theme.Color.WHITE);
         Ui.style(c, text, Theme.Text.BODY);

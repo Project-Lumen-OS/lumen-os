@@ -50,7 +50,7 @@ public final class ColorUniformityActivity extends ToolActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
+        if (!App.isX50() || !EyeCover.allows(this, "colour uniformity")) {
             finish();
             return;
         }

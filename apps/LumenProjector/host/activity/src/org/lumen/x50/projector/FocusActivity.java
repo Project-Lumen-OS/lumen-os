@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.menu.FocusChart;
+import org.lumen.menu.MenuSpec;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.icons.Icons;
@@ -67,40 +68,23 @@ public final class FocusActivity extends GeometryActivity {
     }
 
     /**
-     * overMenu: opened from the menu's manual focus row; the menu stays open under the overlay (stock consumer X50:
-     * newsettings closes its menu only on commercial units) and the pill sits centred in the picture left of the menu
-     * panel (stock FocusAdjust from newsettings moves its arrows 600 px in from the sides for the same reason; t14 live:
-     * the centred pill ran under the panel).
-     */
-    static final String EXTRA_OVER_MENU = "org.lumen.x50.projector.extra.OVER_MENU";
-
-    /**
-     * From the quick menu D's manual focus row: the menu closes for the overlay (the shared menu closes for every
-     * screen), and BACK brings it back on its focus page (KeyReceiver.openMenu). The pill stays centred.
+     * From the menu's manual focus row: the menu closes for the overlay (as for every screen), and BACK brings it back on
+     * its focus page (KeyReceiver.openMenu).
      */
     static final String EXTRA_FROM_MENU = "org.lumen.x50.projector.extra.FROM_MENU";
 
     static boolean openFromMenu(Context c) {
-        return open(c, false, true);
+        return open(c, true);
     }
 
-    static boolean open(Context c, boolean overMenu) {
-        return open(c, overMenu, false);
-    }
-
-    private static boolean open(Context c, boolean overMenu, boolean fromMenu) {
-        String top = KeyReceiver.topPackage(c);
-        if (!Menu.mayOpenOver(top)) {
-            Log.i(App.TAG, "manual focus: eye protection in front (" + top + "), no overlay");
-            return false;
-        }
+    private static boolean open(Context c, boolean fromMenu) {
+        if (!EyeCover.allows(c, "manual focus")) return false;
         long now = SystemClock.elapsedRealtime();
         if (isOpen() || now - sStartedAt < STARTING_MS) return true;
         if (refused(c)) return false;
         sStartedAt = now;
         Focuser.enter();
-        c.startActivity(new Intent(c, FocusActivity.class).putExtra(EXTRA_OVER_MENU, overMenu)
-                .putExtra(EXTRA_FROM_MENU, fromMenu)
+        c.startActivity(new Intent(c, FocusActivity.class).putExtra(EXTRA_FROM_MENU, fromMenu)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         return true;
     }
@@ -158,13 +142,13 @@ public final class FocusActivity extends GeometryActivity {
         bar.setPadding(dp(Theme.Space.PAGE_PAD_H_X50_BAR / 2), dp(Theme.Space.PAGE_PAD_V_X50_BAR / 2), dp(Theme.Space.PAGE_PAD_H_X50_BAR / 2),
                 dp(Theme.Space.PAGE_PAD_V_X50_BAR / 2));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(MenuActivity.PANEL);
+        bg.setColor(Theme.Color.SHEET_1X);
         bg.setCornerRadius(dp(Theme.Radius.CHIP_X50_A / 2));
         bar.setBackground(bg);
         left = arrow(R.drawable.lumen_ic_key_left);
         right = arrow(R.drawable.lumen_ic_key_right);
         TextView title = new TextView(this);
-        title.setText(R.string.row_manual_focus);
+        title.setText(R.string.lumen_manual_focus);
         title.setTextColor(Theme.Color.WHITE);
         Ui.textSp(title, Theme.Text.LABEL_X50_TAB, Theme.Color.WHITE);
         title.setPadding(dp(Theme.Space.INSET_X50_TITLE_A / 2), 0, dp(Theme.Space.INSET_X50_TITLE_A / 2), 0);
@@ -180,8 +164,6 @@ public final class FocusActivity extends GeometryActivity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         lp.bottomMargin = dp(Theme.Space.EDGE_X50_BOTTOM / 2);
-        // from the menu: centred in the picture left of the menu panel, never under it
-        if (getIntent().getBooleanExtra(EXTRA_OVER_MENU, false)) lp.rightMargin = dp(MenuActivity.PANEL_DP);   // the chart stays full screen
         root.addView(bar, lp);
         setContentView(root);
     }
@@ -250,7 +232,7 @@ public final class FocusActivity extends GeometryActivity {
                 if (!down) {
                     finish();                                        // stock: BACK closes at its UP
                     if (getIntent().getBooleanExtra(EXTRA_FROM_MENU, false)) {
-                        KeyReceiver.openMenu(getApplicationContext(), MenuRow.MANUAL_FOCUS);
+                        KeyReceiver.openMenu(getApplicationContext(), MenuSpec.FOCUS);
                     }
                 }
                 return true;
@@ -268,7 +250,7 @@ public final class FocusActivity extends GeometryActivity {
     }
 
     private void lit(ImageView t, boolean on) {
-        if (t != null) t.setImageTintList(ColorStateList.valueOf(on ? MenuActivity.ACCENT : Theme.Color.WHITE));
+        if (t != null) t.setImageTintList(ColorStateList.valueOf(on ? Theme.Color.LUMEN_BLUE : Theme.Color.WHITE));
     }
 
     /** A remote key arrow of the bar (apps/core/lumen-icons), white until its key moves the lens. */

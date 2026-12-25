@@ -6,8 +6,8 @@ import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
 
 /**
- * The stock X50 call sequences the menu runs (plain Java, host-tested). One sequence at a time on the menu's worker
- * thread (MenuActivity), never on the main thread (Gmpf refuses that).
+ * The stock X50 call sequences the menu runs (plain Java, host-tested). One sequence at a time on the menu's HAL thread
+ * (X50Menu.halThread), never on the main thread (Gmpf refuses that).
  */
 final class Sequences {
     private Sequences() {}
@@ -56,11 +56,17 @@ final class Sequences {
      * Auto keystone now: stock newsettings KeyStoneManager.autoKeystone (settings caller, ACTION_AUTO_KEYSTONE) =
      * GmDisplayManager.autoKst(), nothing before or after it. The auto focus the tester saw is the vendor's own: its AK
      * runs an auto focus inside (HB: same stock caller, same call, vendor AF events inside the AK), so stock focuses
-     * too. The byte is shown as text (Menu.akResultKey), never as a number; "Failed" when the call itself fails.
+     * too.
      */
     static int autoKeystone(Hal h) throws Exception {
         return h.autoKeystone();
     }
+
+    /**
+     * The byte autoKst() returns when the vendor took the request and the correction runs (X50 libxgimi
+     * AK3_Process::startAutoKeystone; the HB with the same stock caller; stock ignores it). Any other: it did not start.
+     */
+    static final int AK_STARTED = 1;
 
     /** What {@link #autoKeystoneIfFree} answers when it sent nothing; the vendor answers a byte. */
     static final int AK_TAKEN = Integer.MIN_VALUE;
@@ -185,15 +191,6 @@ final class Sequences {
 
     // ------------------------------------------------------------------ projection mode (put mode)
 
-    /**
-     * OK on the Auto radio: stock ChoiceCell click flips its check (CellFactory: setCheck(!getIsCheck())), and
-     * PROJECTION_SETTINGS_AUTO_TURN passes it on (setAutoVerticalTurnV5(data.isCheck())): Auto unchecked -> on, Auto
-     * already checked -> off.
-     */
-    static boolean autoTurnTarget(boolean autoNow) {
-        return !autoNow;
-    }
-
     /** MotionDetectionManager 9 read back after an Auto change: up to AUTO_READ_TRIES reads AUTO_READ_GAP_MS apart. */
     static final int AUTO_READ_TRIES = 8;
     static final long AUTO_READ_GAP_MS = 150;
@@ -308,6 +305,9 @@ final class Sequences {
         return a > 180.0f ? a - 360.0f : a;
     }
 
+    /** Stock AngleMonitorDialog reads the angles every 500 ms while it is open. */
+    static final long ANGLE_REFRESH_MS = 500;
+
     /** Stock AngleMonitorDialog.keepHeartBeat: setMotionACalEnable(true) again every 5 s while it is open. */
     static final long ANGLE_HEARTBEAT_MS = 5_000;
 
@@ -368,19 +368,6 @@ final class Sequences {
 
     /** X50 picture modes in which the vendor refuses the dynamic black enhancement: PC 6, office 25, HDR Vivid 26. */
     static final int[] NO_DYNAMIC_BLACK_MODES = {6, 25, 26};
-
-    /**
-     * The picture mode list of the menu (the stock image_mode_4_state sub-page): the model's modes in stock order, plus the
-     * mode the vendor reports now when it is not one of them (performance, HDR Vivid, ...), last, so the current mode is
-     * always in the list and marked. AI 10, the factory default, is the first entry.
-     */
-    static int[] pickerModes(ModelMenu m, int current) {
-        int[] modes = m.pictureModes();
-        if (current < 0 || m.offered(current)) return modes;
-        int[] l = java.util.Arrays.copyOf(modes, modes.length + 1);
-        l[modes.length] = current;
-        return l;
-    }
 
     /** How often 34 is read after 33 until it reports the new mode, and the gap between two reads. */
     static final int PICTURE_READ_TRIES = 8;
@@ -466,8 +453,7 @@ final class Sequences {
     }
 
     /**
-     * The user's own write of the DBLE row (the picture settings row, the dynamic black page's switch, the old menu's
-     * row; the quick menu and the favourite keys write the same rows): stock's write and read back
+     * The user's own write of the DBLE row (the picture settings row, the dynamic black page's switch; the quick menu and the favourite keys write the same rows): stock's write and read back
      * ({@link #dynamicBlackSet}), then DbleSwitch.user on the family's shared switch, so his on pauses Dynamic laser and
      * his choice is the one given back. The vendor's own re-applies and Lumen's picture holds write DBLE without this.
      * Returns the read-back state.
@@ -490,10 +476,6 @@ final class Sequences {
     // ------------------------------------------------------------------ picture and sound
 
     /**
-     * A picture item, stock PictureViewModel (GmDisplayManager.setPictureItem(type, value) -> XgimiService
-     * MtkVideo.setPictureItem -> GmTvManager.setX(0, value)): one step left / right inside 0..100, read back.
-     */
-    /**
      * The light source level, stock newsettings brightness_adjustment (X50 tree projector_brightness_title, page
      * brightness_adjustment_progress, type 54, itemListMin 1, itemListMax 10): BrightnessManager.getLedLevel = 11 when
      * the boost is on (feature support_brightness_boost 2, isBoostMode = DisplayManager 152 getLensDispMode() == 1),
@@ -505,16 +487,6 @@ final class Sequences {
         if (boost && h.lensDispMode() == Hal.LENS_DISP_BOOST) return Hal.LIGHT_BOOST;
         int v = h.lightLevel();
         return v >= Hal.LIGHT_MIN && v <= Hal.LIGHT_MAX ? v : -1;
-    }
-
-    /**
-     * One LEFT / RIGHT on the shown level, stock BrightnessRepository.setLedLight: RIGHT +1 below itemListMax, LEFT -1
-     * above itemListMin, the bounds stay. The boost (11) and an unknown level stay as they are: the Boost step is its
-     * own two-press step (the shared menu's Boost edge, X50BoostRows).
-     */
-    static int lightNext(int shown, int dir) {
-        if (shown < Hal.LIGHT_MIN || shown > Hal.LIGHT_MAX) return shown;
-        return dir < 0 ? Math.max(Hal.LIGHT_MIN, shown - 1) : Math.min(Hal.LIGHT_MAX, shown + 1);
     }
 
     /** Stock jobDelay (BrightnessRepository C05252): the level is sent 200 ms after the last LEFT / RIGHT. */
@@ -613,13 +585,6 @@ final class Sequences {
         return irisRefusal(pictureMode, ANY_IRIS, light);
     }
 
-    static int pictureStep(Hal h, PictureItem item, int dir) throws Exception {
-        int v = h.pictureGet(item);
-        int n = Math.max(Hal.PICTURE_MIN, Math.min(Hal.PICTURE_MAX, v + (dir < 0 ? -1 : 1)));
-        if (n != v) h.pictureSet(item, n);
-        return h.pictureGet(item);
-    }
-
     /**
      * The sound modes the X50 stock offers, in its order: the X50 settings tree (newsettings res raw
      * settings_tree_product_dianapro = res/k0.json) node sound_effect lists sound_mode_ai, _music, _movie, _karaoke,
@@ -633,20 +598,5 @@ final class Sequences {
     static boolean isStockSoundMode(int m) {
         for (int s : SOUND_MODES) if (s == m) return true;
         return false;
-    }
-
-    /**
-     * The next / previous X50 sound mode after the one the vendor reads, read back. A mode the X50 list does not have
-     * (news, vocal, game written by an older build) steps to the first (next) or the last (previous) entry.
-     */
-    static int soundStep(Hal h, int dir) throws Exception {
-        int cur = h.soundEffect();
-        int i = -1;
-        for (int k = 0; k < SOUND_MODES.length; k++) if (SOUND_MODES[k] == cur) i = k;
-        int n;
-        if (i < 0) n = SOUND_MODES[dir < 0 ? SOUND_MODES.length - 1 : 0];
-        else n = SOUND_MODES[(i + (dir < 0 ? SOUND_MODES.length - 1 : 1)) % SOUND_MODES.length];
-        h.soundEffectSet(n);
-        return h.soundEffect();
     }
 }

@@ -16,7 +16,7 @@ import org.lumen.system.FirstSetup;
  * The menu requests of other apps on this family, as the core's home.PanelRequestReceiver: {@link MenuRequest#SHOW_PANEL}
  * of Lumen Home, the old settings screens and the Store, and the actions of the remote's keys (lumen-remote, sent by this
  * app to itself). Guarded by org.lumen.projector.permission.SHOW_PANEL (signature, defined by this app). Extra "section"
- * is a place of the menu ({@link MenuRequest#homePlace}); it opens past the eye-protection check of
+ * is a place of the menu ({@link MenuRequest#homePlace}); it opens past the eye cover rule ({@link EyeCover}) of
  * KeyReceiver.openMenu. Extra "action" is a tile of Home: "autofocus" = the remote's focus key, "lamp_standby" (Home's
  * Sleep) = the normal standby as the power key (this family has no lamp-only standby), "sleep_timer" = the sleep timer,
  * "recents" = the recent apps.
@@ -28,7 +28,7 @@ public final class PanelReceiver extends BroadcastReceiver {
         String action = i.getStringExtra("action");
         Log.i(App.TAG, "panel request: " + i.getAction() + " " + action + "/" + i.getStringExtra("section"));
         if ("autofocus".equals(action)) {
-            KeyReceiver.autoFocus(c, true);
+            if (EyeCover.allows(c, "auto focus")) KeyReceiver.autoFocus(c, true);
         } else if ("lamp_standby".equals(action)) {
             PowerActions.sleep("Lumen Home tile");
         } else if ("sleep_timer".equals(action)) {
@@ -36,7 +36,7 @@ public final class PanelReceiver extends BroadcastReceiver {
         } else if ("recents".equals(action)) {
             if (FirstSetup.done(c)) RecentsActivity.open(c);
         } else {
-            KeyReceiver.openMenu(c, null, place(i.getAction(), action, i.getStringExtra("section")));
+            KeyReceiver.openMenu(c, place(i.getAction(), action, i.getStringExtra("section")));
         }
     }
 

@@ -68,7 +68,7 @@ public final class RotateActivity extends GeometryActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this)) || refused(this)) {
+        if (!App.isX50() || !EyeCover.allows(this, "rotation") || refused(this)) {
             finish();
             return;
         }
@@ -84,14 +84,14 @@ public final class RotateActivity extends GeometryActivity {
         card.setPadding(dp(Theme.Space.CARD_PAD_H_X50 / 2), dp(Theme.Space.CARD_PAD_V_X50_CARD / 2), dp(Theme.Space.CARD_PAD_H_X50 / 2),
                 dp(Theme.Space.CARD_PAD_V_X50_CARD / 2));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(MenuActivity.PANEL);
+        bg.setColor(Theme.Color.SHEET_1X);
         bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
         card.setBackground(bg);
         card.addView(Ui.label(this, getString(R.string.rot_title), Theme.Text.TITLE_X50, Theme.Color.WHITE, Gravity.CENTER));
         angle = Ui.label(this, "", Theme.Text.VALUE_X50_BIG, Theme.Color.WHITE, Gravity.CENTER);
         card.addView(angle);
         dial = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        dial.setProgressTintList(android.content.res.ColorStateList.valueOf(MenuActivity.ACCENT));
+        dial.setProgressTintList(android.content.res.ColorStateList.valueOf(Theme.Color.LUMEN_BLUE));
         card.addView(dial, new LinearLayout.LayoutParams(dp(420), dp(10)));
         TextView hint = Ui.label(this, getString(R.string.rot_hint), Theme.Text.HINT, Theme.Color.WHITE, Gravity.CENTER);
         hint.setAlpha(Theme.Alpha.MUTED_X50_HINT_A);
@@ -141,7 +141,7 @@ public final class RotateActivity extends GeometryActivity {
                 if (okPress.feed(e.getAction(), e.getRepeatCount(), e.getDownTime(), e.getEventTime(), e.isCanceled()) == OkPress.SHORT) frame.toggleChart();   // the test chart on / off
                 return true;
             case KeyEvent.KEYCODE_MENU:
-                if (Menu.cornerResetKey(code, e.getAction())) key(this::reset);   // stock: MENU at its UP
+                if (e.getAction() == KeyEvent.ACTION_UP) key(this::reset);   // stock: MENU at its UP
                 return true;
             default:
                 return true;

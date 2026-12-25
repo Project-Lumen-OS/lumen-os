@@ -63,11 +63,6 @@ public final class EdidModes {
         return raw != wire(row);
     }
 
-    /** The other row's value: the HDMI mode switch of the old X50 menu and the relink flip. */
-    public int other(int raw) {
-        return wire(row(raw) == ENHANCED ? COMPATIBLE : ENHANCED);
-    }
-
     /** A value one of the rows writes: the only ones setEdidVersion may get. */
     public boolean writable(int raw) {
         return raw == wire(COMPATIBLE) || raw == wire(ENHANCED);

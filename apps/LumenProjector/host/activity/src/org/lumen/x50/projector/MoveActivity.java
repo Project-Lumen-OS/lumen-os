@@ -80,7 +80,7 @@ public final class MoveActivity extends GeometryActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!App.isX50() || !ModelMenu.of(App.bootModel()).has(FeatureId.ZOOM_MOVE)
-                || !Menu.mayOpenOver(KeyReceiver.topPackage(this)) || refused(this)) {
+                || !EyeCover.allows(this, "screen displacement") || refused(this)) {
             finish();
             return;
         }
@@ -96,7 +96,7 @@ public final class MoveActivity extends GeometryActivity {
         card.setPadding(dp(Theme.Space.CARD_PAD_H_X50 / 2), dp(Theme.Space.CARD_PAD_V_X50_CARD / 2), dp(Theme.Space.CARD_PAD_H_X50 / 2),
                 dp(Theme.Space.CARD_PAD_V_X50_CARD / 2));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(MenuActivity.PANEL);
+        bg.setColor(Theme.Color.SHEET_1X);
         bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
         card.setBackground(bg);
         card.addView(Ui.label(this, getString(R.string.lumen_m_zoom_move), Theme.Text.TITLE_X50, Theme.Color.WHITE, Gravity.CENTER));

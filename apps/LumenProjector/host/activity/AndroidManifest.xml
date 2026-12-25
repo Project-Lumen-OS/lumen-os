@@ -129,13 +129,15 @@
             android:noHistory="true"
             android:taskAffinity="org.lumen.x50.projector.quickmenu"
             android:theme="@style/MenuTheme" />
-        <!-- The old menu: only over LumenEyeGuard's cover now, opened on its eye-protection row (KeyReceiver.openMenu). -->
+        <!-- The switch of the eye protection over LumenEyeGuard's cover (EyeCover): the only screen that opens there.
+             Translucent, so the cover stays started under it. -->
         <activity
-            android:name=".MenuActivity"
+            android:name=".EyeCardActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.menu"
+            android:noHistory="true"
+            android:taskAffinity="org.lumen.x50.projector.eye"
             android:theme="@style/MenuTheme" />
         <!-- The manual focus overlay (stock SystemUI FocusAdjust): the remote's manual focus key, its focus left / right
              keys and the menu's manual focus row open it; own task, so closing it returns to whatever was below. -->

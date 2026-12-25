@@ -10,6 +10,7 @@ import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.x50.projector.X50MenuTokens.R_DB_OFF;
 import static org.lumen.x50.projector.X50MenuTokens.R_UNAVAILABLE;
+import static org.lumen.x50.projector.X50MenuTokens.dynamicBlackBlocked;
 
 /**
  * The dynamic black page of XGIMI v1.3.38 (newsettings picture.dynamic_black.*, stock analysis), on
@@ -60,7 +61,7 @@ final class X50DynamicBlackRows extends X50Rows {
             case PICTURE_DB_SWITCH: {                                    // the picture settings row's rules
                 boolean want = onOff(value);
                 int mode = hal.pictureMode();
-                if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(Menu.dynamicBlackBlockedKey(mode), readNow());
+                if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());
                 boolean done = Sequences.dynamicBlackUserSet(hal, want) == want;
                 if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));   // the held value of the user's option
                 return check(done);

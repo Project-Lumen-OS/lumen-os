@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.PowerManager;
@@ -12,10 +10,9 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.lumen.menu.LampOffKey;
 import org.lumen.menu.MenuRequest;
+import org.lumen.menu.MenuSpec;
 import org.lumen.menu.KeyTools;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
@@ -31,10 +28,9 @@ import org.lumen.voice.MicKey;
  *  - SETTINGS (gear, stock MOVE_HOME): short = what the user picked (General, Short press of the settings button:
  *    the shared quick menu D by default on every model, or All settings on Picture; X50Menu: lumen-menu MenuController in its
  *    activity host; a second press closes it), long (>= 800 ms) = the profile's long gear action (the game menu while
- *    game mode runs), else Android settings. Over LumenEyeGuard's cover both open the old menu (MenuActivity) on its
- *    eye-protection row (Menu.gear, Menu.rowOver): the only place the old menu still opens. While a Lumen tool is in
- *    front (manual focus, the four-corner and lens screens: org.lumen.menu.KeyTools) both presses are its menu key
- *    (the corner and lens screens reset on a held gear, as stock MENU), never the menu over it.
+ *    game mode runs), else Android settings. While a Lumen tool is in front (manual focus, the four-corner and lens
+ *    screens: org.lumen.menu.KeyTools) both presses are its menu key (the corner and lens screens reset on a held gear,
+ *    as stock MENU), never the menu over it.
  *  - TV_MEDIA_CONTEXT_MENU (the remote's own gear hold: stock MENU, BT scancode 127 of 000d:3840 / 3838 / 3843 and IR /
  *    keypad 139, the base key layouts map it here): the same long gear press as a held SETTINGS (stock xhplayer
  *    InputActivity: MENU UP opens the game menu; stock KeyStoneWind: MENU resets the corners), so the game menu while
@@ -71,8 +67,10 @@ import org.lumen.voice.MicKey;
  *    picture page (MenuRequest.PRO_PAGE, the place of the remote's Professional settings action), TV_NUMBER_ENTRY
  *    (stock BRIGHTNESS 234, brightness_misckey) = the light level bar ("lamp"; the card where the model has none).
  *    SHORTCUT_1 / SHORTCUT_2 (135 / 136, stock custom keys) stay unmapped.
- * While the light is off the focus keys do nothing (the shared LampOff rule). A key that began while the screen was off
- * does nothing (EXTRA_BEGAN_FROM_NON_INTERACTIVE; the power key's rule is told and drops it too).
+ * Over LumenEyeGuard's cover, or when nobody can say what is in front ({@link EyeCover}), no key opens anything but the gear
+ * the eye card ({@link EyeCardActivity}); the power key goes on as always. While the light is off the focus keys do nothing
+ * (the shared LampOff rule). A key that began while the screen was off does nothing (EXTRA_BEGAN_FROM_NON_INTERACTIVE; the
+ * power key's rule is told and drops it too).
  */
 public final class KeyReceiver extends BroadcastReceiver {
     private static final String EXTRA_BEGAN_FROM_NON_INTERACTIVE = "EXTRA_BEGAN_FROM_NON_INTERACTIVE";
@@ -100,6 +98,11 @@ public final class KeyReceiver extends BroadcastReceiver {
             return;
         }
         if (beganAsleep) return;
+        EyeCover.Front front = EyeCover.front(c);
+        if (front != EyeCover.Front.OPEN) {
+            closed(c, e, front);
+            return;
+        }
         // "Remote buttons" (apps/core/lumen-remote keys, the same handler on every model): a key the user gave an app
         // opens it, a held one asks which app; while that screen waits for a key it gets every key. A key without an
         // app goes on below exactly as before. No first setup on the X50 family.
@@ -119,10 +122,8 @@ public final class KeyReceiver extends BroadcastReceiver {
                 if (down && e.getRepeatCount() == 0) SourceReceiver.press(c, "key");
                 return;
             case KeyEvent.KEYCODE_SETTINGS:
-                if (up) gear(c, e.getEventTime() - e.getDownTime() >= LONG_PRESS_MS);
-                return;
             case KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU:
-                if (up) gear(c, true);
+                if (up) gear(c, e, front);
                 return;
             case KeyEvent.KEYCODE_FOCUS:
                 if (up) {
@@ -138,7 +139,7 @@ public final class KeyReceiver extends BroadcastReceiver {
                 focusKey(c, e, e.getKeyCode() == KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR);
                 return;
             case KeyEvent.KEYCODE_TV_NETWORK:
-                if (up) keyMenu(c, MenuRow.AUTO_KEYSTONE);
+                if (up) openMenu(c, MenuRequest.key(MenuSpec.KEYSTONE));
                 return;
             case KeyEvent.KEYCODE_SEARCH:
                 MicKey.key(c, e, beganAsleep, FirstSetup.done(c));
@@ -160,13 +161,13 @@ public final class KeyReceiver extends BroadcastReceiver {
                 }
                 return;
             case KeyEvent.KEYCODE_TV_ZOOM_MODE:
-                if (up) keyMenu(c, MenuRow.PICTURE_MODE);
+                if (up) openMenu(c, MenuRequest.key(MenuSpec.PICTURE));
                 return;
             case KeyEvent.KEYCODE_TV_TIMER_PROGRAMMING:
-                if (up) keyMenu(c, MenuRow.PICTURE_MODE, MenuRequest.PRO_PAGE);
+                if (up) openMenu(c, MenuRequest.key(MenuRequest.PRO_PAGE));
                 return;
             case KeyEvent.KEYCODE_TV_NUMBER_ENTRY:
-                if (up) keyMenu(c, MenuRow.LIGHT);
+                if (up) openMenu(c, MenuRequest.key(MenuSpec.LAMP));
                 return;
             default:
         }
@@ -178,33 +179,32 @@ public final class KeyReceiver extends BroadcastReceiver {
                 || code == KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD || code == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD;
     }
 
-    private static void gear(Context c, boolean longPress) {
+    /** A key while the eye protection or an unknown app is in front: it opens nothing, but an UP still ends what its DOWN began. */
+    private static void closed(Context c, KeyEvent e, EyeCover.Front front) {
+        int code = e.getKeyCode();
+        if (e.getAction() != KeyEvent.ACTION_UP) {
+            if (e.getRepeatCount() == 0) Log.i(App.TAG, "key " + code + " ignored, front " + front);
+            return;
+        }
+        if (code == KeyEvent.KEYCODE_SETTINGS || code == KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU) gear(c, e, front);
+        else if (code == KeyEvent.KEYCODE_SEARCH) MicKey.key(c, e, false, FirstSetup.done(c));
+        else if (code == KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD || code == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD) Focuser.stop();
+    }
+
+    /** The gear key is up: a short or a long press, or the second report of one hold. */
+    private static void gear(Context c, KeyEvent e, EyeCover.Front front) {
+        boolean longPress = e.getKeyCode() == KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU || e.getEventTime() - e.getDownTime() >= LONG_PRESS_MS;
         if (longPress && !firstLong(SystemClock.uptimeMillis())) {
             Log.i(App.TAG, "gear long press: the same hold reported twice, once is enough");
             return;
         }
-        ComponentName front = top(c);
-        String top = front == null ? null : front.getPackageName();
-        GearAction a = Menu.gear(top, front == null ? null : front.getClassName(), c.getPackageName(), longPress);
-        // a Lumen tool in front takes the gear as its menu key; never over LumenEyeGuard's cover or an unknown front
-        if (a != GearAction.NOTHING && a != GearAction.COVER_MENU && KeyTools.menuKey(longPress)) return;
-        switch (a) {
-            case NOTHING:
-                Log.i(App.TAG, "gear: the activity in front is unknown, no menu");
-                return;
-            case COVER_MENU:
-                openCoverMenu(c, null);
-                return;
-            case LONG:
-                X50Menu.gearLong(c, () -> gearLongFallback(c));
-                return;
-            case CLOSE_OLD_MENU:
-                c.startActivity(new Intent(c, MenuActivity.class).putExtra(MenuActivity.EXTRA_CLOSE, true)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                return;
-            default:
-                X50Menu.gearShort(c);
+        if (front == EyeCover.Front.COVER) {
+            EyeCardActivity.toggle(c);
+            return;
         }
+        if (front == EyeCover.Front.UNKNOWN || KeyTools.menuKey(longPress)) return;      // a Lumen tool in front took its menu key
+        if (longPress) X50Menu.gearLong(c, () -> gearLongFallback(c));
+        else X50Menu.gearShort(c);
     }
 
     /** The long gear press without a game menu: Android settings (the corner screen's reset is its tool menu key). */
@@ -220,62 +220,12 @@ public final class KeyReceiver extends BroadcastReceiver {
     }
 
     /**
-     * The menu on a row (keys, Lumen Home, the screens' BACK): the quick menu D on that row's page (Menu.sectionOf).
-     * Over LumenEyeGuard's cover the old menu instead, on its eye-protection row (Menu.menuOver).
+     * The menu on {@code place} (a section or popup, MenuRequest.homePlace; null: the card): keys, Lumen Home, the Store, the
+     * screens' BACK. Over the eye protection the eye card opens instead, whatever was asked for.
      */
-    static void openMenu(Context c, MenuRow asked) {
-        openMenu(c, asked, Menu.sectionOf(asked), false);
-    }
-
-    /** As {@link #openMenu(Context, MenuRow)}; {@code fullPage}: the row's whole section page above its popup. */
-    static void openMenu(Context c, MenuRow asked, boolean fullPage) {
-        openMenu(c, asked, Menu.sectionOf(asked), fullPage);
-    }
-
-    /**
-     * {@code asked}'s place as a remote key opens it (the picture keys, the keystone key): BACK on that page closes the
-     * menu at once, as stock (MenuRequest.key, lumen-menu KeyEntry).
-     */
-    static void keyMenu(Context c, MenuRow asked) {
-        keyMenu(c, asked, Menu.sectionOf(asked));
-    }
-
-    /** {@code section} as a remote key opens it, past the same front-app check. */
-    static void keyMenu(Context c, MenuRow asked, String section) {
-        openMenu(c, asked, MenuRequest.key(section), false);
-    }
-
-    /** The menu on {@code section} (a menu section or popup, MenuRequest.place), past the same front-app check. */
-    static void openMenu(Context c, MenuRow asked, String section) {
-        openMenu(c, asked, section, false);
-    }
-
-    /** {@code fullPage}: the whole page of {@code section} above its popup. */
-    static void openMenu(Context c, MenuRow asked, String section, boolean fullPage) {
-        String top = topPackage(c);
-        switch (Menu.menuOver(top)) {
-            case NOTHING:
-                Log.i(App.TAG, "menu: the activity in front is unknown, no menu");
-                return;
-            case COVER:
-                openCoverMenu(c, asked);
-                return;
-            default:
-                if (fullPage) X50Menu.showPage(c, section);
-                else X50Menu.show(c, section);
-        }
-    }
-
-    /**
-     * The old menu over LumenEyeGuard's cover, on the eye-protection row (Menu.rowOver): it is translucent, the black
-     * cover stays under it, and the user can switch protection on there.
-     */
-    private static void openCoverMenu(Context c, MenuRow asked) {
-        MenuRow row = Menu.rowOver(Menu.EYEGUARD_PKG, asked);
-        Log.i(App.TAG, "menu over the eye-protection cover: the old menu on the eye-protection row");
-        Intent m = new Intent(c, MenuActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        if (row != null) m.putExtra(MenuActivity.EXTRA_ROW, row.name());
-        c.startActivity(m);
+    static void openMenu(Context c, String place) {
+        if (EyeCover.front(c) == EyeCover.Front.COVER) EyeCardActivity.open(c);
+        else if (EyeCover.allows(c, "menu")) X50Menu.show(c, place);
     }
 
     /**
@@ -333,48 +283,5 @@ public final class KeyReceiver extends BroadcastReceiver {
             Log.w(App.TAG, "start " + i + ": " + ex);
             return false;
         }
-    }
-
-    /** The package of the default home screen (Lumen Home), null when none resolves. */
-    static String homePackage(Context c) {
-        try {
-            android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-            return r == null || r.activityInfo == null ? null : r.activityInfo.packageName;
-        } catch (RuntimeException e) {
-            Log.w(App.TAG, "home screen: " + e);
-            return null;
-        }
-    }
-
-    /** The package of the activity in front (REAL_GET_TASKS; the app is android.uid.system), null when unknown. */
-    static String topPackage(Context c) {
-        ComponentName top = top(c);
-        return top == null ? null : top.getPackageName();
-    }
-
-    /** As {@link #topPackage}, past the recent apps, which ask what is under them while they open. */
-    static String packageUnderRecents(Context c) {
-        for (ComponentName a : front(c, 2)) {
-            if (a == null) return null;
-            if (!RecentsActivity.class.getName().equals(a.getClassName())) return a.getPackageName();
-        }
-        return null;
-    }
-
-    private static ComponentName top(Context c) {
-        List<ComponentName> t = front(c, 1);
-        return t.isEmpty() ? null : t.get(0);
-    }
-
-    /** The activities on top of the first {@code n} tasks, the front one first; none when Android does not say. */
-    private static List<ComponentName> front(Context c, int n) {
-        List<ComponentName> out = new ArrayList<>();
-        try {
-            for (ActivityManager.RunningTaskInfo t : c.getSystemService(ActivityManager.class).getRunningTasks(n)) out.add(t.topActivity);
-        } catch (RuntimeException e) {
-            Log.w(App.TAG, "front task: " + e);
-        }
-        return out;
     }
 }

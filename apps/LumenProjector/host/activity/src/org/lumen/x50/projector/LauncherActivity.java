@@ -6,7 +6,7 @@ import android.os.Bundle;
 
 /**
  * The "Projector" tile of the launcher (Lumen Home apps row, Android TV apps): opens the menu as the gear does, past the
- * same checks (KeyReceiver.openMenu: the quick menu D, the old menu only over the eye-protection cover).
+ * same checks (KeyReceiver.openMenu: the quick menu, over the eye protection its card).
  */
 public final class LauncherActivity extends Activity {
     @Override protected void onCreate(Bundle b) {

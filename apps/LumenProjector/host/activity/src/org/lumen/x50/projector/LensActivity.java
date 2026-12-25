@@ -24,6 +24,7 @@ import org.lumen.menu.OkPress;
 import org.lumen.menu.EdgeFrame;
 import org.lumen.projector.panel.EdgeFrameView;
 import org.lumen.menu.LensSpot;
+import org.lumen.menu.MenuSpec;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.geometry.Way;
@@ -92,7 +93,7 @@ public final class LensActivity extends GeometryActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this))
+        if (!App.isX50() || !EyeCover.allows(this, "zoom and shift")
                 || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)      // no lens: G0153
                 || refused(this)) {
             finish();
@@ -111,7 +112,7 @@ public final class LensActivity extends GeometryActivity {
         card.setPadding(dp(Theme.Space.CARD_PAD_H_X50 / 2), dp(Theme.Space.CARD_PAD_V_X50_CARD / 2), dp(Theme.Space.CARD_PAD_H_X50 / 2),
                 dp(Theme.Space.CARD_PAD_V_X50_CARD / 2));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(MenuActivity.PANEL);
+        bg.setColor(Theme.Color.SHEET_1X);
         bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
         card.setBackground(bg);
         TextView title = Ui.label(this, getString(R.string.zs_title), Theme.Text.TITLE_X50, Theme.Color.WHITE, Gravity.CENTER);
@@ -401,14 +402,14 @@ public final class LensActivity extends GeometryActivity {
             released();
             Log.i(App.TAG, "zoom / shift: closed");
         });
-        if (back) KeyReceiver.openMenu(this, MenuRow.ZOOM_SHIFT);
+        if (back) KeyReceiver.openMenu(this, MenuSpec.KEYSTONE);
     }
 
     // ------------------------------------------------------------------ UI
 
     private void showPage() {
-        tabSize.setTextColor(shiftPage ? Theme.Color.WHITE : MenuActivity.ACCENT);
-        tabShift.setTextColor(shiftPage ? MenuActivity.ACCENT : Theme.Color.WHITE);
+        tabSize.setTextColor(shiftPage ? Theme.Color.WHITE : Theme.Color.LUMEN_BLUE);
+        tabShift.setTextColor(shiftPage ? Theme.Color.LUMEN_BLUE : Theme.Color.WHITE);
         tabSize.setAlpha(shiftPage ? Theme.Alpha.DIM : 1f);
         tabShift.setAlpha(shiftPage ? 1f : Theme.Alpha.DIM);
         hint.setText(shiftPage ? R.string.zs_hint_shift : R.string.zs_hint_size);
@@ -418,7 +419,7 @@ public final class LensActivity extends GeometryActivity {
 
     /** The line of the shift page: what the lens does now, 0 = its fine steps (the gear hint, in the accent colour while on). */
     private void shiftLine(int text) {
-        status.setTextColor(text == 0 && fine ? MenuActivity.ACCENT : Theme.Color.WHITE);
+        status.setTextColor(text == 0 && fine ? Theme.Color.LUMEN_BLUE : Theme.Color.WHITE);
         status.setText(text != 0 ? text : fine ? R.string.zs_fine_on : R.string.zs_fine_hint);
     }
 

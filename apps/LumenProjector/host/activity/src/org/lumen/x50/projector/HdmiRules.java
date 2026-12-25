@@ -27,17 +27,6 @@ final class HdmiRules {
         return source >= HdmiHal.SOURCE_HDMI1 && source <= HdmiHal.SOURCE_HDMI3;
     }
 
-    static int rangeStep(int read, int dir) {
-        int r = read < HdmiHal.RANGE_AUTO || read > HdmiHal.RANGE_LIMITED ? HdmiHal.RANGE_AUTO : read;
-        return (r + (dir < 0 ? 2 : 1)) % 3;
-    }
-
-    /** The next Game mode row (GameState OFF, ON, AUTO) in {@code dir}. */
-    static int gameStep(int read, int dir) {
-        int r = read < GameState.OFF || read > GameState.AUTO ? GameState.OFF : read;
-        return (r + (dir < 0 ? 2 : 1)) % 3;
-    }
-
     /**
      * Whether the ALLM row is on screen for game mode LEVEL: only in Auto. Stock newsettings PictureFactory hides the
      * "switch when" choices (game_enhance_mode_switch_game_content / _device) for game mode 0 and 1, and the vendor's

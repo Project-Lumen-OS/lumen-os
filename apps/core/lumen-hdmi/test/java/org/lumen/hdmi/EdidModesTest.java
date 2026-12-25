@@ -59,13 +59,6 @@ public final class EdidModesTest {
     }
 
     @Test
-    void otherRow() {
-        EdidModes m = EdidModes.of(EdidModes.FEATURE_HDMI_20);
-        // one step of the old X50 menu row
-        check(m.other(1) == 0 && m.other(0) == 1 && m.other(2) == 1 && m.other(-1) == 1, "other row");
-    }
-
-    @Test
     void rowsOfHdmi21Models() {
         // a model whose Enhanced is HDMI 2.1 (edid_2_version_val=3): SignalEnum 4, the vendor 3; none in Lumen yet
         EdidModes m21 = EdidModes.of(EdidModes.FEATURE_HDMI_21);

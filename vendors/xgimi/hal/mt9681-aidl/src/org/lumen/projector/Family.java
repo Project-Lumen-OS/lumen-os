@@ -43,7 +43,7 @@ public final class Family {
 
     /** recents.RecentsActivity, the voice: LumenEyeGuard's cover is in front, or nobody can say what is. */
     public static boolean eyeCovered(Context c) {
-        return org.lumen.x50.projector.X50Menu.eyeCovered(c);
+        return org.lumen.x50.projector.EyeCover.covered(c);
     }
 
     /** power.StandbyStateProvider "cec_wake": none (that request comes only during a lamp-only standby). */

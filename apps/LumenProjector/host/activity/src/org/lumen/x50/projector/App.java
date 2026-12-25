@@ -140,7 +140,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         try {
             // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock
             // UI is a 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)
-            org.lumen.projector.refresh.UiRateFamily.install(this, getPackageName(), Menu.EYEGUARD_PKG);
+            org.lumen.projector.refresh.UiRateFamily.install(this, getPackageName(), EyeCover.GUARD);
         } catch (Throwable t) {
             Log.e(TAG, "UiRateFamily.install", t);
         }

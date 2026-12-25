@@ -37,7 +37,7 @@ final class X50VoiceHost implements VoiceHost {
 
     @Override public void openMenu(Context c, String section) {
         if (Commands.SEC_INPUT.equals(section)) SourceReceiver.press(c, "voice");
-        else KeyReceiver.openMenu(c, null, section);
+        else KeyReceiver.openMenu(c, section);
     }
 
     @Override public boolean covered(Context c) { return Family.eyeCovered(c) || AkScreen.isActive(); }

@@ -61,7 +61,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
         super.onCreate(b);
         region = getIntent().getIntExtra(EXTRA_REGION, -1);
         if (!App.isX50() || (region != SubtitleMask.TOP && region != SubtitleMask.BOTTOM)
-                || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
+                || !EyeCover.allows(this, "subtitle mask")) {
             finish();
             return;
         }
@@ -177,12 +177,12 @@ public final class SubtitleMaskActivity extends ToolActivity {
             line.setStrokeWidth(Theme.Stroke.W2);
             line.setPathEffect(new DashPathEffect(new float[]{4f, 4f}, 0f));
             active.set(line);
-            active.setColor(MenuActivity.ACCENT);
+            active.setColor(Theme.Color.LUMEN_BLUE);
             handle.setColor(Theme.Color.WHITE);
             handle.setStrokeWidth(Theme.Stroke.W4);
             handle.setStyle(Paint.Style.STROKE);
-            tab.setColor(MenuActivity.PANEL);
-            tabOn.setColor(MenuActivity.ACCENT);
+            tab.setColor(Theme.Color.SHEET_1X);
+            tabOn.setColor(Theme.Color.LUMEN_BLUE);
             text.setColor(Theme.Color.WHITE_MUTED_X50_MASK);
             Ui.style(c, text, Theme.Text.CAPTION);
             text.setTextAlign(Paint.Align.CENTER);

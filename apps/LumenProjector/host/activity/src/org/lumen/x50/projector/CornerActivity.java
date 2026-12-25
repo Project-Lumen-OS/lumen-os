@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.lumen.menu.EdgeFrame;
 import org.lumen.menu.FocusChart;
 import org.lumen.menu.KeystoneStep;
+import org.lumen.menu.MenuSpec;
 import org.lumen.menu.OkPress;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.panel.CornerView;
@@ -81,7 +82,7 @@ public final class CornerActivity extends GeometryActivity {
             finish();                    // a model without the four-corner row (G0153): no entry opens it
             return;
         }
-        if (refused(this)) {
+        if (!EyeCover.allows(this, "four corners") || refused(this)) {
             finish();
             return;
         }
@@ -270,7 +271,7 @@ public final class CornerActivity extends GeometryActivity {
             }
             return true;
         }
-        if (Menu.cornerResetKey(code, e.getAction())) {
+        if (code == KeyEvent.KEYCODE_MENU) {                         // stock KeyStoneWind: MENU at its UP
             reset();
             return true;
         }
@@ -283,7 +284,7 @@ public final class CornerActivity extends GeometryActivity {
 
     /** Close; back into the menu on the corner row when it was opened from there, else to whatever was below. */
     private void back() {
-        if (fromMenu) KeyReceiver.openMenu(this, MenuRow.MANUAL_KEYSTONE);
+        if (fromMenu) KeyReceiver.openMenu(this, MenuSpec.KEYSTONE);
         finish();
     }
 }

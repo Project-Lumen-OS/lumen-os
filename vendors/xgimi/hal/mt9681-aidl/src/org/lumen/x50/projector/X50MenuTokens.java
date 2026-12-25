@@ -99,11 +99,17 @@ final class X50MenuTokens {
      */
     static final String R_ORIGINAL_IMAX = "lumen_m_original_imax", R_ORIGINAL_VIDEO = "lumen_m_original_video";
 
-    /** The level angles as the old menu and the stock dialog show them (Menu.angleText), or null when not read. */
+    /** A level angle as the stock dialog shows it: one decimal and a degree sign (AngleMonitorDialog "%.1f" + "°"). */
+    static String angleText(float deg) { return String.format(java.util.Locale.ROOT, "%.1f°", deg); }
+
+    /** Why the dynamic black is refused in a picture mode: the office / PC mode, else (HDR Vivid) just "not available". */
+    static String dynamicBlackBlocked(int pictureMode) { return pictureMode == 6 || pictureMode == 25 ? R_NOT_OFFICE : R_UNAVAILABLE; }
+
+    /** The level angles as the stock dialog shows them, or null when not read. */
     static MenuState anglesState(float[] a) {
         if (a == null || a.length < 2) return null;
-        return MenuState.builder().put(FeatureId.KEYSTONE_ANGLE_H, Menu.angleText(a[0]))
-                .put(FeatureId.KEYSTONE_ANGLE_V, Menu.angleText(a[1])).build();
+        return MenuState.builder().put(FeatureId.KEYSTONE_ANGLE_H, angleText(a[0]))
+                .put(FeatureId.KEYSTONE_ANGLE_V, angleText(a[1])).build();
     }
 
     static int soundValue(String token) {

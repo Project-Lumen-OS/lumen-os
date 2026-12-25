@@ -5,6 +5,9 @@ import org.lumen.hal.HashRule;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.geometry.GeometryOwner;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -26,6 +29,7 @@ import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.ui.TvFocus;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.concurrent.Executor;
@@ -37,12 +41,11 @@ import java.util.concurrent.Executors;
  * panel/ProjectorMenu owns the one MenuController (Family.menuFeatures / menuPages / menuHost name this class) with the X50 adapter (Mt9681Features over Gmpf on its own HAL thread), the X50 pages inside the menu (X50MenuPages:
  * sleep timer, remote pairing) and the ACTIVITY host (ActivityPanelHost + org.lumen.projector.ui.PanelActivity: the
  * same views in a translucent activity of this app, never an overlay window: LumenEyeGuard's black cover stays the top
- * window). Keys, Lumen Home and the screens' BACK reach it through KeyReceiver.openMenu / KeyReceiver.gear, which open
- * the old MenuActivity instead while the cover is in front (Menu.menuOver). The shared game menu lives in the same host
- * (installGameMenu). Main thread only.
+ * window). Keys, Lumen Home and the screens' BACK reach it through KeyReceiver, and it opens past the eye cover rule
+ * ({@link EyeCover}). The shared game menu lives in the same host (installGameMenu). Main thread only.
  *
  * <p>Screens the menu opens (corners, zoom and shift, manual focus) come back to it with their own BACK
- * (KeyReceiver.openMenu on their row, Menu.sectionOf), so the menu's {@code back} callback is not kept here.
+ * (KeyReceiver.openMenu on their page), so the menu's {@code back} callback is not kept here.
  */
 public final class X50Menu {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -79,33 +82,38 @@ public final class X50Menu {
     }
 
     /**
-     * The one activity host of the app (the quick menu D and the game menu): every new panel past the same front check
-     * as the keys, never over LumenEyeGuard's cover, nothing when the activity in front is unknown (also for paths that
-     * do not start at a key, e.g. the game menu's first show).
+     * The one activity host of the app (the quick menu D and the game menu): every new panel asks the eye cover rule
+     * ({@link EyeCover}), also one that does not start at a key, e.g. the game menu's first show.
      */
     public static ActivityPanelHost host(Context c) {
         Context app = c.getApplicationContext();
         ActivityPanelHost h = ActivityPanelHost.install(app, (ctx, text) -> TvFocus.toast(ctx, text, false), new ActivityPanelHost.Gate() {
-            @Override public boolean mayShow() { return Menu.menuOver(KeyReceiver.topPackage(app)) == GearOpen.QUICK; }
+            @Override public boolean mayShow() { return EyeCover.allows(app, "menu window"); }
 
             /** The app in front, so a menu over the HDMI input survives the input's own restart (lumen-menu Rehost). */
-            @Override public String front() { return KeyReceiver.topPackage(app); }
+            @Override public String front() {
+                List<String> tops = EyeCover.tops(app);
+                return tops == null || tops.isEmpty() ? null : tops.get(0);
+            }
 
             /** The home screen: a menu over it closes on HOME instead of coming back (lumen-menu Rehost). */
-            @Override public String home() { return KeyReceiver.homePackage(app); }
+            @Override public String home() { return homePackage(app); }
         });
-        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> eyeCoverUp(KeyReceiver.topPackage(app))));
+        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> EyeCover.up(EyeCover.front(app))));
         return h;
     }
 
-    /** LumenEyeGuard's package: its black CoverActivity is the eye-protection blank (no layer may stay over it). */
-    static final String EYE_GUARD = "org.lumen.x50.eyeguard";
-
-    /** The cover rule of the layers over the game: the eye guard in front = up, unknown front = null (layers off). */
-    static Boolean eyeCoverUp(String top) { return top == null ? null : EYE_GUARD.equals(top); }
-
-    /** Nothing may open or listen now: LumenEyeGuard's window is over the picture, or what is in front is unknown. */
-    public static boolean eyeCovered(Context c) { return !Boolean.FALSE.equals(eyeCoverUp(KeyReceiver.packageUnderRecents(c))); }
+    /** The package of the default home screen (Lumen Home), null when none resolves. */
+    private static String homePackage(Context c) {
+        try {
+            ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+            return r == null || r.activityInfo == null ? null : r.activityInfo.packageName;
+        } catch (RuntimeException e) {
+            Log.w(App.TAG, "home screen: " + e);
+            return null;
+        }
+    }
 
     /**
      * App.onCreate (X50 only): the shared game menu with the X50 calls (X50GameIo) in this host. Its watcher ticks every
@@ -126,11 +134,6 @@ public final class X50Menu {
         get(c).show(section);
     }
 
-    /** The whole page of a section above its popup (lumen-menu MenuController.showPage; the RS30 PRO_SETTING key). */
-    static void showPage(Context c, String section) {
-        get(c).showPage(section);
-    }
-
     /** Gear short press: the user's choice, the card or Picture settings (MenuController.onGearShort), or closes it. */
     static void gearShort(Context c) {
         get(c).onGearShort();
@@ -144,8 +147,6 @@ public final class X50Menu {
     /** The Android side of Mt9681Features: screens, Android pages, the sound output path. */
     static final class AndroidSide implements Mt9681Features.Host {
         private final Context app;
-        /** The menu of a walk that builds its own (test/ui); the app's menu is the core's ProjectorMenu. */
-        MenuController menu;
 
         AndroidSide(Context app) {
             this.app = app;
@@ -196,9 +197,7 @@ public final class X50Menu {
 
         @Override public void lampOff(Consumer<Result> cb) { X50LampOff.get(app).run(cb); }
 
-        @Override public void menuChanged() {
-            MAIN.post(() -> { MenuController menu = menu(); if (menu != null) menu.refreshIfShowing(); });
-        }
+        @Override public void menuChanged() { MAIN.post(X50Menu::refreshIfShowing); }
 
         /**
          * Neither a stored lens position nor a step of the network API moves anything while a page of the app has the
@@ -231,10 +230,6 @@ public final class X50Menu {
                 return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);
             }
             return ModelParts.lensStep(motor, dir, steps);
-        }
-
-        private MenuController menu() {
-            return menu != null ? menu : ProjectorMenu.built();
         }
     }
 }

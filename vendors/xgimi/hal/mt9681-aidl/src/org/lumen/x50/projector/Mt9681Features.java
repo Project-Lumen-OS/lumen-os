@@ -55,7 +55,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   without the Boost never reads or sends 151 / 152. The dynamic black level tuning (192 / 193) only under the dynamic
  *   black of the models whose stock tree has it, gone while the dynamic black is off. The dynamic black
  *   sends nothing in a picture mode where the vendor refuses it (PC, office, HDR Vivid): refused with the old row's
- *   reason (Menu.dynamicBlackBlockedKey).
+ *   reason (X50MenuTokens.dynamicBlackBlocked).
  * - Level angles (MotionDetectionManager 25, read only): only while the keystone page is on screen
  *   ({@link ProjectorFeatures.Live}), inside the stock AngleMonitorDialog calls of {@link Sequences.AngleWatch} (move AK
  *   paused, 24 heartbeat every 5 s, both undone when the page goes), read again every 500 ms as the stock dialog.
@@ -197,10 +197,8 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
      * Every feature of the X50 family profiles except the light level, the iris and the dynamic black (those where the
      * model's stock has them, {@link StockLight}) and screen mirroring (only where {@link ModelMenu#mirroring}); the
      * lens memory only where the firmware has its calls (X50FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
-     * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships: 2026-12-04). The
-     * X50 has no Lumen projector settings screen besides this menu (the old X50 menu stays only as the menu over
-     * LumenEyeGuard's cover). settings.cec is the shared HDMI-CEC page with the stock rows of every X50
-     * family tree (X50Cec).
+     * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships: 2026-12-04). settings.cec is the shared
+     * HDMI-CEC page with the stock rows of every X50 family tree (X50Cec).
      */
     static final FeatureId[] BASE = {FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM,
             FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE,
@@ -431,6 +429,9 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         System.arraycopy(parts, 0, writers, own.length, parts.length);
         this.lens = host != null && features.contains(FeatureId.ZOOM_MEMORY) ? host.lens() : null;
     }
+
+    /** The eye protection itself, for the card over LumenEyeGuard's cover (EyeCard). */
+    X50EyeRows eye() { return eye; }
 
     @Override public Set<FeatureId> implemented() { return features; }
 

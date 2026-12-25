@@ -467,7 +467,7 @@ final class X50PictureRows extends X50Rows {
                 if (!dynamicBlack()) return Result.refused(R_UNAVAILABLE, readNow());
                 boolean want = onOff(value);
                 int mode = hal.pictureMode();
-                if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(Menu.dynamicBlackBlockedKey(mode), readNow());
+                if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());
                 boolean done = Sequences.dynamicBlackUserSet(hal, want) == want;
                 if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));
                 return check(done);
