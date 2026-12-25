@@ -49,7 +49,7 @@ public final class EyeKeysTest {
     }
 
     private static GearOff of(String features, String keys) {
-        MenuProfile p = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {" + features + "},"
+        MenuProfile p = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features + "},"
                 + " \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"" + keys + "}, \"game_menu\": {\"enabled\": false}}");
         assertWithMessage(p.problems().toString()).that(p.ok()).isTrue();
         return GearOff.of(p);
