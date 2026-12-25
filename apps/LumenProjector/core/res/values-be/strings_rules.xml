@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">Недаступна ў гульнявым рэжыме «Турба»</string>
     <string name="rules_not_ultra120">Недаступна, пакуль уключаны Ultra 120 Гц</string>
     <string name="rules_not_native_fps">Недаступна, пакуль уключана зыходная частата кадраў</string>
+    <string name="pro_memc_blocked">Спачатку выключыце «Зыходная частата кадраў» (Відарыс &gt; Прафесійныя налады)</string>
     <string name="rules_not_hdr">Недаступна для HDR-відэа</string>
     <string name="rules_not_hfr">Недаступна пры высокай частаце кадраў</string>
     <string name="rules_close_hfr">Выключыце высокую частату кадраў і паспрабуйце зноў</string>

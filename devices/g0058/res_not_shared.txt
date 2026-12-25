@@ -10,7 +10,6 @@ res/values*/strings_dream.xml	decided when the dreams are ported (P2)
 res/drawable/brand_icon_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
 res/drawable/brand_banner_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
 res/xml/dream_clock.xml	dreams (P2)
-res/values*/strings_pro.xml	Z9X 1.0.4 professional picture page; the Play 6 picture rows have their own text in strings_p6.xml
 res/values*/strings_stock.xml	Z9X 1.0.4 stock features (HDMI, zoom and shift, rotation, power on, guide); Play 6 rows have their own text in strings_p6.xml
 res/values*/strings_parity.xml	Z9X 1.0.8 stock parity texts (docs/z9x/parity); the Play 6 picks what applies into strings_p6.xml when it ports them
 res/values*/strings_kst_restore.xml	Z9X 1.0.8 keystone page section "More" / "Restore default picture"; the Play 6 keeps the shared panel_reset_keystone

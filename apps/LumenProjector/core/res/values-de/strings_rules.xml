@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">Im Spielmodus Turbo nicht verfügbar</string>
     <string name="rules_not_ultra120">Nicht verfügbar, solange Ultra 120 Hz an ist</string>
     <string name="rules_not_native_fps">Nicht verfügbar, solange die originale Bildrate an ist</string>
+    <string name="pro_memc_blocked">Schalten Sie zuerst Originale Bildrate aus (Bild &gt; Profi-Einstellungen)</string>
     <string name="rules_not_hdr">Bei HDR-Videos nicht verfügbar</string>
     <string name="rules_not_hfr">Bei hoher Bildrate nicht verfügbar</string>
     <string name="rules_close_hfr">Hohe Bildrate ausschalten und erneut versuchen</string>

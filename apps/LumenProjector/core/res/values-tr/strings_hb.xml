@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">Projektörü, görüntü perdenin dört kenarından da biraz taşacak şekilde yerleştirin, sonra düzeltmeyi başlatın.</string>
     <string name="hb_curtain_guide_btn">Otomatik yamuk düzeltmeyi başlat</string>
     <string name="pro_dynamic_black_off_hb">%1$s dinamik siyah iyileştirmeyi kapatır</string>
-    <string name="pro_contrast_hb">Kontrast</string>
-    <string name="pro_gamma_index_hb">Gama</string>
-    <string name="pro_dyn_black_hb">Siyah güçlendirme</string>
-    <string name="pro_clarity_hb">Ayrıntı</string>
-    <string name="pro_noise_hb">Gürültü filtresi</string>
-    <string name="pro_wb_2pt_hb">2 noktalı beyaz dengesi</string>
-    <string name="pro_wb_11pt_hb">11 noktalı beyaz dengesi</string>
     <string name="pro_src_media_hb">Uygulama ve dosya videosu</string>
-    <string name="pro_off_hb">Kapalı</string>
-    <string name="pro_auto_hb">Otomatik</string>
     <string name="hb_boost_locked">“%1$s” görüntü modunda Boost modun bir parçasıdır ve burada kapatılamaz. Başka bir görüntü modu seçin.</string>
     <string name="pro_cs_hdr_hb">Renk alanı HDR içerikte desteklenmiyor</string>
 </resources>

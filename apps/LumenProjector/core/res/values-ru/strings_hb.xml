@@ -6,15 +6,6 @@
     <string name="hb_curtain_guide_btn">Запустить автокоррекцию</string>
     <string name="pro_dynamic_black_off_hb">%1$s отключает динамическое улучшение уровня чёрного</string>
     <string name="pro_cs_hdr_hb">Цветовое пространство не поддерживается для контента HDR</string>
-    <string name="pro_contrast_hb">Контрастность</string>
-    <string name="pro_gamma_index_hb">Гамма</string>
-    <string name="pro_dyn_black_hb">Усиление чёрного</string>
-    <string name="pro_clarity_hb">Детализация</string>
-    <string name="pro_noise_hb">Подавление шума</string>
-    <string name="pro_wb_2pt_hb">Баланс белого по 2 точкам</string>
-    <string name="pro_wb_11pt_hb">Баланс белого по 11 точкам</string>
     <string name="pro_src_media_hb">Видео из приложений и файлов</string>
-    <string name="pro_off_hb">Выключено</string>
-    <string name="pro_auto_hb">Автоматически</string>
     <string name="hb_boost_locked">В режиме изображения «%1$s» Boost входит в сам режим и здесь не выключается. Выберите другой режим изображения.</string>
 </resources>

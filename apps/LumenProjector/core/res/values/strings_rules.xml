@@ -8,6 +8,8 @@
     <string name="rules_not_boost">@string/lumen_not_available_at_the_boost_brightness_level</string>
     <string name="rules_not_ultra120">Not available while Ultra 120 Hz is on</string>
     <string name="rules_not_native_fps">Not available while Original frame rate is on</string>
+    <!-- motion smoothing while Original frame rate is on -->
+    <string name="pro_memc_blocked">Turn off Original frame rate first (Picture &gt; Professional settings)</string>
     <string name="rules_not_hdr">Not available with HDR video</string>
     <string name="rules_not_hfr">Not available at a high frame rate</string>
     <string name="rules_close_hfr">Turn off the high frame rate and try again</string>

@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">Indisponível no modo de jogo Turbo</string>
     <string name="rules_not_ultra120">Indisponível enquanto o Ultra 120 Hz estiver ativado</string>
     <string name="rules_not_native_fps">Indisponível enquanto a taxa de quadros original estiver ativada</string>
+    <string name="pro_memc_blocked">Desative primeiro Taxa de quadros original (Imagem &gt; Configurações profissionais)</string>
     <string name="rules_not_hdr">Indisponível com vídeo HDR</string>
     <string name="rules_not_hfr">Indisponível com taxa de quadros alta</string>
     <string name="rules_close_hfr">Desative a taxa de quadros alta e tente novamente</string>

@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">«Турбо» ойын режимінде қолжетімсіз</string>
     <string name="rules_not_ultra120">Ultra 120 Гц қосулы кезде қолжетімсіз</string>
     <string name="rules_not_native_fps">Бастапқы кадр жиілігі қосулы кезде қолжетімсіз</string>
+    <string name="pro_memc_blocked">Алдымен «Бастапқы кадр жиілігі» параметрін өшіріңіз (Сурет &gt; Кәсіби параметрлер)</string>
     <string name="rules_not_hdr">HDR бейнесінде қолжетімсіз</string>
     <string name="rules_not_hfr">Жоғары кадр жиілігінде қолжетімсіз</string>
     <string name="rules_close_hfr">Жоғары кадр жиілігін өшіріп, қайталап көріңіз</string>

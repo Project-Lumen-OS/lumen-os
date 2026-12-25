@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">Перасуньце праектар так, каб выява крыху выходзіла за ўсе чатыры краі экрана, потым запусціце карэкцыю.</string>
     <string name="hb_curtain_guide_btn">Запусціць аўтакарэкцыю</string>
     <string name="pro_dynamic_black_off_hb">%1$s выключае ўзмацненне чорнага</string>
-    <string name="pro_contrast_hb">Кантраснасць</string>
-    <string name="pro_gamma_index_hb">Гама</string>
-    <string name="pro_dyn_black_hb">Узмацненне чорнага</string>
-    <string name="pro_clarity_hb">Дэталізацыя</string>
-    <string name="pro_noise_hb">Падаўленне шуму</string>
-    <string name="pro_wb_2pt_hb">Баланс белага па 2 кропках</string>
-    <string name="pro_wb_11pt_hb">Баланс белага па 11 кропках</string>
     <string name="pro_src_media_hb">Відэа з праграм і файлаў</string>
-    <string name="pro_off_hb">Выключана</string>
-    <string name="pro_auto_hb">Аўтаматычна</string>
     <string name="hb_boost_locked">У рэжыме выявы «%1$s» Boost уваходзіць у сам рэжым і тут не выключаецца. Выберыце іншы рэжым выявы.</string>
     <string name="pro_cs_hdr_hb">Каляровая прастора не падтрымліваецца для кантэнту HDR</string>
 </resources>

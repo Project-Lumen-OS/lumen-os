@@ -52,15 +52,8 @@
     <string name="p6_lid">閉じたとき</string>
     <string name="p6_lid_off">電源を切る</string>
     <string name="p6_lid_speaker">アンビエントスピーカー</string>
-    <string name="p6_hdr">HDR</string>
     <string name="p6_hdr_hdmi_compat">HDMI 1.4 モードでは HDR を使えません。先に HDMI 設定で HDMI 2.0 を選んでください。</string>
-    <string name="p6_style">画像スタイル</string>
-    <string name="p6_style_movie">映画 D65</string>
     <string name="p6_pic_reset_msg">カスタム画質モードのすべての設定が初期値に戻ります。続けますか？</string>
-    <string name="p6_light_red">赤</string>
-    <string name="p6_light_green">緑</string>
-    <string name="p6_light_blue">青</string>
-    <string name="p6_light_reset">明るさを既定に戻す</string>
     <string name="p6_lens_lunar">月相</string>
     <string name="p6_lens_dreamscape">夢幻</string>
     <string name="p6_lens_ripple">波紋</string>

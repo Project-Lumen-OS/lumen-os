@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">Turbo oyun modunda kullanılamaz</string>
     <string name="rules_not_ultra120">Ultra 120 Hz açıkken kullanılamaz</string>
     <string name="rules_not_native_fps">Orijinal kare hızı açıkken kullanılamaz</string>
+    <string name="pro_memc_blocked">Önce Orijinal kare hızını kapatın (Görüntü &gt; Profesyonel ayarlar)</string>
     <string name="rules_not_hdr">HDR videoda kullanılamaz</string>
     <string name="rules_not_hfr">Yüksek kare hızında kullanılamaz</string>
     <string name="rules_close_hfr">Yüksek kare hızını kapatıp tekrar deneyin</string>

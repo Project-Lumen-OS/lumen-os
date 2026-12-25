@@ -52,15 +52,8 @@
     <string name="p6_lid">Alla chiusura</string>
     <string name="p6_lid_off">Spegni</string>
     <string name="p6_lid_speaker">Altoparlante d\'ambiente</string>
-    <string name="p6_hdr">HDR</string>
     <string name="p6_hdr_hdmi_compat">L’HDR non è disponibile in modalità HDMI 1.4. Scegli prima HDMI 2.0 nelle impostazioni HDMI.</string>
-    <string name="p6_style">Stile immagine</string>
-    <string name="p6_style_movie">Cinema D65</string>
     <string name="p6_pic_reset_msg">Tutte le impostazioni della modalità immagine Personalizzata tornano ai valori predefiniti. Continuare?</string>
-    <string name="p6_light_red">Rosso</string>
-    <string name="p6_light_green">Verde</string>
-    <string name="p6_light_blue">Blu</string>
-    <string name="p6_light_reset">Ripristina la luminosità predefinita</string>
     <string name="p6_lens_lunar">Luna</string>
     <string name="p6_lens_dreamscape">Sogno</string>
     <string name="p6_lens_ripple">Increspature</string>

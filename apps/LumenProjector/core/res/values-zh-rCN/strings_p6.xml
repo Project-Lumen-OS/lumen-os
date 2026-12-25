@@ -52,15 +52,8 @@
     <string name="p6_lid">闭合时</string>
     <string name="p6_lid_off">关机</string>
     <string name="p6_lid_speaker">氛围音箱</string>
-    <string name="p6_hdr">HDR</string>
     <string name="p6_hdr_hdmi_compat">HDMI 1.4 模式下无法使用 HDR。请先在 HDMI 设置中选择 HDMI 2.0。</string>
-    <string name="p6_style">图像风格</string>
-    <string name="p6_style_movie">电影D65</string>
     <string name="p6_pic_reset_msg">自定义图像模式的全部设置将恢复默认值。是否继续？</string>
-    <string name="p6_light_red">红</string>
-    <string name="p6_light_green">绿</string>
-    <string name="p6_light_blue">蓝</string>
-    <string name="p6_light_reset">恢复默认亮度</string>
     <string name="p6_lens_lunar">月相</string>
     <string name="p6_lens_dreamscape">柔光</string>
     <string name="p6_lens_ripple">流光</string>

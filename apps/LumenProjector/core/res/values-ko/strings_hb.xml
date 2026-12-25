@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">화면이 스크린의 네 가장자리를 조금씩 넘도록 프로젝터를 옮긴 다음 보정을 시작하세요.</string>
     <string name="hb_curtain_guide_btn">자동 키스톤 보정 시작</string>
     <string name="pro_dynamic_black_off_hb">%1$s 기능은 다이내믹 블랙 강화를 끕니다</string>
-    <string name="pro_contrast_hb">명암비</string>
-    <string name="pro_gamma_index_hb">감마</string>
-    <string name="pro_dyn_black_hb">블랙 강화</string>
-    <string name="pro_clarity_hb">디테일</string>
-    <string name="pro_noise_hb">노이즈 필터</string>
-    <string name="pro_wb_2pt_hb">2포인트 화이트 밸런스</string>
-    <string name="pro_wb_11pt_hb">11포인트 화이트 밸런스</string>
     <string name="pro_src_media_hb">앱과 파일 동영상</string>
-    <string name="pro_off_hb">꺼짐</string>
-    <string name="pro_auto_hb">자동</string>
     <string name="hb_boost_locked">‘%1$s’ 화면 모드에서는 Boost가 모드의 일부라 여기서 끌 수 없습니다. 다른 화면 모드를 선택하세요.</string>
     <string name="pro_cs_hdr_hb">HDR 콘텐츠에서는 색 공간이 지원되지 않습니다.</string>
 </resources>

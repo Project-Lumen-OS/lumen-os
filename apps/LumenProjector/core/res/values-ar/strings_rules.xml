@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">غير متاح في وضع اللعب توربو</string>
     <string name="rules_not_ultra120">غير متاح أثناء تشغيل Ultra 120 Hz</string>
     <string name="rules_not_native_fps">غير متاح أثناء تشغيل معدل الإطارات الأصلي</string>
+    <string name="pro_memc_blocked">أوقف أولاً معدل الإطارات الأصلي (الصورة &gt; الإعدادات الاحترافية)</string>
     <string name="rules_not_hdr">غير متاح مع فيديو HDR</string>
     <string name="rules_not_hfr">غير متاح عند معدل إطارات مرتفع</string>
     <string name="rules_close_hfr">أوقف معدل الإطارات المرتفع وحاول مرة أخرى</string>

@@ -52,15 +52,8 @@
     <string name="p6_lid">Beim Schließen</string>
     <string name="p6_lid_off">Ausschalten</string>
     <string name="p6_lid_speaker">Ambiente-Lautsprecher</string>
-    <string name="p6_hdr">HDR</string>
     <string name="p6_hdr_hdmi_compat">HDR ist im Modus HDMI 1.4 nicht verfügbar. Wählen Sie zuerst HDMI 2.0 in den HDMI-Einstellungen.</string>
-    <string name="p6_style">Bildstil</string>
-    <string name="p6_style_movie">Film D65</string>
     <string name="p6_pic_reset_msg">Alle Einstellungen des Bildmodus Benutzerdefiniert werden zurückgesetzt. Fortfahren?</string>
-    <string name="p6_light_red">Rot</string>
-    <string name="p6_light_green">Grün</string>
-    <string name="p6_light_blue">Blau</string>
-    <string name="p6_light_reset">Standardhelligkeit wiederherstellen</string>
     <string name="p6_lens_lunar">Mond</string>
     <string name="p6_lens_dreamscape">Traumwelt</string>
     <string name="p6_lens_ripple">Wellen</string>

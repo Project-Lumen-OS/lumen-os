@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">حرّك جهاز العرض بحيث تتجاوز الصورة حواف الشاشة الأربع قليلًا، ثم ابدأ التصحيح.</string>
     <string name="hb_curtain_guide_btn">بدء تصحيح شبه المنحرف</string>
     <string name="pro_dynamic_black_off_hb">يوقف %1$s تعزيز الأسود الديناميكي</string>
-    <string name="pro_contrast_hb">درجة التباين</string>
-    <string name="pro_gamma_index_hb">جاما</string>
-    <string name="pro_dyn_black_hb">تعزيز اللون الأسود</string>
-    <string name="pro_clarity_hb">التفاصيل</string>
-    <string name="pro_noise_hb">مرشح التشويش</string>
-    <string name="pro_wb_2pt_hb">توازن اللون الأبيض (نقطتان)</string>
-    <string name="pro_wb_11pt_hb">توازن اللون الأبيض (11 نقطة)</string>
     <string name="pro_src_media_hb">فيديو التطبيقات والملفات</string>
-    <string name="pro_off_hb">متوقف</string>
-    <string name="pro_auto_hb">تلقائي</string>
     <string name="hb_boost_locked">في وضع الصورة «%1$s» يكون Boost جزءًا من الوضع ولا يمكن إيقافه هنا. اختر وضع صورة آخر.</string>
     <string name="pro_cs_hdr_hb">مساحة الألوان غير مدعومة في محتوى HDR</string>
 </resources>

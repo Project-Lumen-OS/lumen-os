@@ -62,7 +62,6 @@ res/values-ar/strings_kst.xml
 res/values-ar/strings_panel.xml
 res/values-ar/strings_parity.xml
 res/values-ar/strings_power.xml
-res/values-ar/strings_pro.xml
 res/values-ar/strings_recents.xml
 res/values-ar/strings_sound.xml
 res/values-ar/strings_str.xml
@@ -73,7 +72,6 @@ res/values-be/strings_kst.xml
 res/values-be/strings_panel.xml
 res/values-be/strings_parity.xml
 res/values-be/strings_power.xml
-res/values-be/strings_pro.xml
 res/values-be/strings_recents.xml
 res/values-be/strings_sound.xml
 res/values-be/strings_str.xml
@@ -84,7 +82,6 @@ res/values-de/strings_kst.xml
 res/values-de/strings_panel.xml
 res/values-de/strings_parity.xml
 res/values-de/strings_power.xml
-res/values-de/strings_pro.xml
 res/values-de/strings_recents.xml
 res/values-de/strings_sound.xml
 res/values-de/strings_str.xml
@@ -95,7 +92,6 @@ res/values-es/strings_kst.xml
 res/values-es/strings_panel.xml
 res/values-es/strings_parity.xml
 res/values-es/strings_power.xml
-res/values-es/strings_pro.xml
 res/values-es/strings_recents.xml
 res/values-es/strings_sound.xml
 res/values-es/strings_str.xml
@@ -106,7 +102,6 @@ res/values-fr/strings_kst.xml
 res/values-fr/strings_panel.xml
 res/values-fr/strings_parity.xml
 res/values-fr/strings_power.xml
-res/values-fr/strings_pro.xml
 res/values-fr/strings_recents.xml
 res/values-fr/strings_sound.xml
 res/values-fr/strings_str.xml
@@ -117,7 +112,6 @@ res/values-it/strings_kst.xml
 res/values-it/strings_panel.xml
 res/values-it/strings_parity.xml
 res/values-it/strings_power.xml
-res/values-it/strings_pro.xml
 res/values-it/strings_recents.xml
 res/values-it/strings_sound.xml
 res/values-it/strings_str.xml
@@ -128,7 +122,6 @@ res/values-ja/strings_kst.xml
 res/values-ja/strings_panel.xml
 res/values-ja/strings_parity.xml
 res/values-ja/strings_power.xml
-res/values-ja/strings_pro.xml
 res/values-ja/strings_recents.xml
 res/values-ja/strings_sound.xml
 res/values-ja/strings_str.xml
@@ -139,7 +132,6 @@ res/values-kk/strings_kst.xml
 res/values-kk/strings_panel.xml
 res/values-kk/strings_parity.xml
 res/values-kk/strings_power.xml
-res/values-kk/strings_pro.xml
 res/values-kk/strings_recents.xml
 res/values-kk/strings_sound.xml
 res/values-kk/strings_str.xml
@@ -150,7 +142,6 @@ res/values-ko/strings_kst.xml
 res/values-ko/strings_panel.xml
 res/values-ko/strings_parity.xml
 res/values-ko/strings_power.xml
-res/values-ko/strings_pro.xml
 res/values-ko/strings_recents.xml
 res/values-ko/strings_sound.xml
 res/values-ko/strings_str.xml
@@ -161,7 +152,6 @@ res/values-pl/strings_kst.xml
 res/values-pl/strings_panel.xml
 res/values-pl/strings_parity.xml
 res/values-pl/strings_power.xml
-res/values-pl/strings_pro.xml
 res/values-pl/strings_recents.xml
 res/values-pl/strings_sound.xml
 res/values-pl/strings_str.xml
@@ -172,7 +162,6 @@ res/values-pt-rBR/strings_kst.xml
 res/values-pt-rBR/strings_panel.xml
 res/values-pt-rBR/strings_parity.xml
 res/values-pt-rBR/strings_power.xml
-res/values-pt-rBR/strings_pro.xml
 res/values-pt-rBR/strings_recents.xml
 res/values-pt-rBR/strings_sound.xml
 res/values-pt-rBR/strings_str.xml
@@ -183,7 +172,6 @@ res/values-pt/strings_kst.xml
 res/values-pt/strings_panel.xml
 res/values-pt/strings_parity.xml
 res/values-pt/strings_power.xml
-res/values-pt/strings_pro.xml
 res/values-pt/strings_recents.xml
 res/values-pt/strings_sound.xml
 res/values-pt/strings_str.xml
@@ -194,7 +182,6 @@ res/values-ru/strings_kst.xml
 res/values-ru/strings_panel.xml
 res/values-ru/strings_parity.xml
 res/values-ru/strings_power.xml
-res/values-ru/strings_pro.xml
 res/values-ru/strings_recents.xml
 res/values-ru/strings_sound.xml
 res/values-ru/strings_str.xml
@@ -205,7 +192,6 @@ res/values-tr/strings_kst.xml
 res/values-tr/strings_panel.xml
 res/values-tr/strings_parity.xml
 res/values-tr/strings_power.xml
-res/values-tr/strings_pro.xml
 res/values-tr/strings_recents.xml
 res/values-tr/strings_sound.xml
 res/values-tr/strings_str.xml
@@ -216,7 +202,6 @@ res/values-uk/strings_kst.xml
 res/values-uk/strings_panel.xml
 res/values-uk/strings_parity.xml
 res/values-uk/strings_power.xml
-res/values-uk/strings_pro.xml
 res/values-uk/strings_recents.xml
 res/values-uk/strings_sound.xml
 res/values-uk/strings_str.xml
@@ -227,7 +212,6 @@ res/values-zh-rCN/strings_kst.xml
 res/values-zh-rCN/strings_panel.xml
 res/values-zh-rCN/strings_parity.xml
 res/values-zh-rCN/strings_power.xml
-res/values-zh-rCN/strings_pro.xml
 res/values-zh-rCN/strings_recents.xml
 res/values-zh-rCN/strings_sound.xml
 res/values-zh-rCN/strings_str.xml
@@ -238,7 +222,6 @@ res/values-zh-rTW/strings_kst.xml
 res/values-zh-rTW/strings_panel.xml
 res/values-zh-rTW/strings_parity.xml
 res/values-zh-rTW/strings_power.xml
-res/values-zh-rTW/strings_pro.xml
 res/values-zh-rTW/strings_recents.xml
 res/values-zh-rTW/strings_sound.xml
 res/values-zh-rTW/strings_str.xml
@@ -250,7 +233,6 @@ res/values/strings_kst.xml
 res/values/strings_panel.xml
 res/values/strings_parity.xml
 res/values/strings_power.xml
-res/values/strings_pro.xml
 res/values/strings_recents.xml
 res/values/strings_sound.xml
 res/values/strings_stock.xml

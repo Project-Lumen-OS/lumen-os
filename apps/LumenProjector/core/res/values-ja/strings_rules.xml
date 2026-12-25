@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">最速ゲームモードでは使用できません</string>
     <string name="rules_not_ultra120">Ultra 120 Hz がオンの間は使用できません</string>
     <string name="rules_not_native_fps">オリジナルフレームレートがオンの間は使用できません</string>
+    <string name="pro_memc_blocked">先に「オリジナルフレームレート」をオフにしてください（画質 &gt; プロ設定）</string>
     <string name="rules_not_hdr">HDR 動画では使用できません</string>
     <string name="rules_not_hfr">高フレームレートでは使用できません</string>
     <string name="rules_close_hfr">高フレームレートをオフにしてからもう一度お試しください</string>

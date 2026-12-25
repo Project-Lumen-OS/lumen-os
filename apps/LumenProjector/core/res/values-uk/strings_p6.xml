@@ -52,15 +52,8 @@
     <string name="p6_lid">Під час закриття</string>
     <string name="p6_lid_off">Вимкнути</string>
     <string name="p6_lid_speaker">Фонова колонка</string>
-    <string name="p6_hdr">HDR</string>
     <string name="p6_hdr_hdmi_compat">HDR недоступний у режимі HDMI 1.4. Спершу виберіть HDMI 2.0 у налаштуваннях HDMI.</string>
-    <string name="p6_style">Стиль зображення</string>
-    <string name="p6_style_movie">Кіно D65</string>
     <string name="p6_pic_reset_msg">Усі налаштування режиму «Користувацький» повернуться до типових. Продовжити?</string>
-    <string name="p6_light_red">Червоний</string>
-    <string name="p6_light_green">Зелений</string>
-    <string name="p6_light_blue">Синій</string>
-    <string name="p6_light_reset">Повернути стандартну яскравість</string>
     <string name="p6_lens_lunar">Місяць</string>
     <string name="p6_lens_dreamscape">Мрії</string>
     <string name="p6_lens_ripple">Брижі</string>

@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">Сурет экранның төрт шетінен де сәл шығып тұратындай проекторды жылжытыңыз, содан кейін түзетуді бастаңыз.</string>
     <string name="hb_curtain_guide_btn">Автотүзетуді бастау</string>
     <string name="pro_dynamic_black_off_hb">%1$s қараны күшейтуді өшіреді</string>
-    <string name="pro_contrast_hb">Контрастылық</string>
-    <string name="pro_gamma_index_hb">Гамма</string>
-    <string name="pro_dyn_black_hb">Қараны күшейту</string>
-    <string name="pro_clarity_hb">Егжей-тегжей</string>
-    <string name="pro_noise_hb">Шуды басу</string>
-    <string name="pro_wb_2pt_hb">Ақ түс балансы, 2 нүкте</string>
-    <string name="pro_wb_11pt_hb">Ақ түс балансы, 11 нүкте</string>
     <string name="pro_src_media_hb">Қолданбалар мен файлдардағы бейне</string>
-    <string name="pro_off_hb">Өшірулі</string>
-    <string name="pro_auto_hb">Автоматты түрде</string>
     <string name="hb_boost_locked">«%1$s» сурет режимінде Boost режимнің бөлігі, оны мұнда өшіруге болмайды. Басқа сурет режимін таңдаңыз.</string>
     <string name="pro_cs_hdr_hb">HDR мазмұнында түс кеңістігі қолдау көрсетілмейді</string>
 </resources>

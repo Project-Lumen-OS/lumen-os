@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">Пересуньте проєктор так, щоб зображення трохи виходило за всі чотири краї екрана, потім запустіть корекцію.</string>
     <string name="hb_curtain_guide_btn">Запустити автокорекцію</string>
     <string name="pro_dynamic_black_off_hb">%1$s вимикає посилення чорного</string>
-    <string name="pro_contrast_hb">Контрастність</string>
-    <string name="pro_gamma_index_hb">Гамма</string>
-    <string name="pro_dyn_black_hb">Підсилення чорного</string>
-    <string name="pro_clarity_hb">Деталізація</string>
-    <string name="pro_noise_hb">Придушення шуму</string>
-    <string name="pro_wb_2pt_hb">Баланс білого за 2 точками</string>
-    <string name="pro_wb_11pt_hb">Баланс білого за 11 точками</string>
     <string name="pro_src_media_hb">Відео із застосунків і файлів</string>
-    <string name="pro_off_hb">Вимкнено</string>
-    <string name="pro_auto_hb">Автоматично</string>
     <string name="hb_boost_locked">У режимі зображення «%1$s» Boost є частиною режиму і тут не вимикається. Виберіть інший режим зображення.</string>
     <string name="pro_cs_hdr_hb">Колірний простір не підтримується для вмісту HDR</string>
 </resources>

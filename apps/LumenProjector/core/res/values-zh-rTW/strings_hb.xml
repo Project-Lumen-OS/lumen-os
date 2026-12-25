@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">移動投影機，讓畫面稍微超出布幕的四個邊，然後開始校正。</string>
     <string name="hb_curtain_guide_btn">開始自動梯形校正</string>
     <string name="pro_dynamic_black_off_hb">%1$s會關閉動態黑位增強</string>
-    <string name="pro_contrast_hb">對比度</string>
-    <string name="pro_gamma_index_hb">伽瑪</string>
-    <string name="pro_dyn_black_hb">黑色增強</string>
-    <string name="pro_clarity_hb">細節</string>
-    <string name="pro_noise_hb">雜訊濾除</string>
-    <string name="pro_wb_2pt_hb">兩點白平衡</string>
-    <string name="pro_wb_11pt_hb">十一點白平衡</string>
     <string name="pro_src_media_hb">應用程式與檔案影片</string>
-    <string name="pro_off_hb">關閉</string>
-    <string name="pro_auto_hb">自動</string>
     <string name="hb_boost_locked">在「%1$s」影像模式下，Boost 屬於該模式，無法在此關閉。請選擇其他影像模式。</string>
     <string name="pro_cs_hdr_hb">HDR 內容不支援色彩空間</string>
 </resources>

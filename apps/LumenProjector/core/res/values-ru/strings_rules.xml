@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">Недоступно в игровом режиме «Турбо»</string>
     <string name="rules_not_ultra120">Недоступно, пока включён Ultra 120 Гц</string>
     <string name="rules_not_native_fps">Недоступно, пока включена исходная частота кадров</string>
+    <string name="pro_memc_blocked">Сначала выключите «Исходная частота кадров» (Изображение &gt; Профессиональные настройки)</string>
     <string name="rules_not_hdr">Недоступно для HDR-видео</string>
     <string name="rules_not_hfr">Недоступно при высокой частоте кадров</string>
     <string name="rules_close_hfr">Выключите высокую частоту кадров и повторите</string>

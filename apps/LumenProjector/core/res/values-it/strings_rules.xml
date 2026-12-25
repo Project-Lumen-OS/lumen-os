@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">Non disponibile in modalità gioco Turbo</string>
     <string name="rules_not_ultra120">Non disponibile mentre Ultra 120 Hz è attivo</string>
     <string name="rules_not_native_fps">Non disponibile mentre la frequenza fotogrammi originale è attiva</string>
+    <string name="pro_memc_blocked">Disattiva prima Frequenza fotogrammi originale (Immagine &gt; Impostazioni professionali)</string>
     <string name="rules_not_hdr">Non disponibile con video HDR</string>
     <string name="rules_not_hfr">Non disponibile con frequenza fotogrammi alta</string>
     <string name="rules_close_hfr">Disattiva la frequenza fotogrammi alta e riprova</string>

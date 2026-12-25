@@ -52,15 +52,8 @@
     <string name="p6_lid">닫을 때</string>
     <string name="p6_lid_off">전원 끄기</string>
     <string name="p6_lid_speaker">무드 스피커</string>
-    <string name="p6_hdr">HDR</string>
     <string name="p6_hdr_hdmi_compat">HDMI 1.4 모드에서는 HDR을 사용할 수 없습니다. 먼저 HDMI 설정에서 HDMI 2.0을 선택하세요.</string>
-    <string name="p6_style">화면 스타일</string>
-    <string name="p6_style_movie">영화 D65</string>
     <string name="p6_pic_reset_msg">사용자 지정 화면 모드의 모든 설정이 기본값으로 돌아갑니다. 계속할까요?</string>
-    <string name="p6_light_red">빨강</string>
-    <string name="p6_light_green">초록</string>
-    <string name="p6_light_blue">파랑</string>
-    <string name="p6_light_reset">기본 밝기로 복원</string>
     <string name="p6_lens_lunar">달</string>
     <string name="p6_lens_dreamscape">꿈결</string>
     <string name="p6_lens_ripple">물결</string>

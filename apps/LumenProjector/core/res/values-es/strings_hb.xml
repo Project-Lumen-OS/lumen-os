@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">Mueve el proyector para que la imagen sobresalga un poco por los cuatro bordes de la pantalla y luego inicia la corrección.</string>
     <string name="hb_curtain_guide_btn">Iniciar trapecio automático</string>
     <string name="pro_dynamic_black_off_hb">%1$s desactiva la mejora dinámica del negro</string>
-    <string name="pro_contrast_hb">Contraste</string>
-    <string name="pro_gamma_index_hb">Gamma</string>
-    <string name="pro_dyn_black_hb">Refuerzo del negro</string>
-    <string name="pro_clarity_hb">Detalle</string>
-    <string name="pro_noise_hb">Filtro de ruido</string>
-    <string name="pro_wb_2pt_hb">Balance de blancos de 2 puntos</string>
-    <string name="pro_wb_11pt_hb">Balance de blancos de 11 puntos</string>
     <string name="pro_src_media_hb">Vídeo de apps y archivos</string>
-    <string name="pro_off_hb">Desactivado</string>
-    <string name="pro_auto_hb">Automático</string>
     <string name="hb_boost_locked">En el modo de imagen «%1$s», Boost forma parte del modo y no se puede desactivar aquí. Elige otro modo de imagen.</string>
     <string name="pro_cs_hdr_hb">El espacio de color no es compatible con el contenido HDR</string>
 </resources>

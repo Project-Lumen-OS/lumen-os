@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">画面がスクリーンの四辺から少しはみ出すようにプロジェクターを動かしてから、補正を開始してください。</string>
     <string name="hb_curtain_guide_btn">自動台形補正を開始</string>
     <string name="pro_dynamic_black_off_hb">%1$sにするとダイナミック黒強調がオフになります</string>
-    <string name="pro_contrast_hb">コントラスト</string>
-    <string name="pro_gamma_index_hb">ガンマ</string>
-    <string name="pro_dyn_black_hb">黒の強調</string>
-    <string name="pro_clarity_hb">ディテール</string>
-    <string name="pro_noise_hb">ノイズフィルター</string>
-    <string name="pro_wb_2pt_hb">2点ホワイトバランス</string>
-    <string name="pro_wb_11pt_hb">11点ホワイトバランス</string>
     <string name="pro_src_media_hb">アプリとファイルの動画</string>
-    <string name="pro_off_hb">オフ</string>
-    <string name="pro_auto_hb">自動</string>
     <string name="hb_boost_locked">画質モード「%1$s」では Boost はモードの一部のため、ここではオフにできません。別の画質モードを選んでください。</string>
     <string name="pro_cs_hdr_hb">HDRコンテンツでは、カラースペースはサポートされていません</string>
 </resources>

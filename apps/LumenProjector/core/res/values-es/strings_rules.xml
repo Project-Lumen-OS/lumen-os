@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">No disponible en el modo de juego Turbo</string>
     <string name="rules_not_ultra120">No disponible mientras Ultra 120 Hz está activado</string>
     <string name="rules_not_native_fps">No disponible mientras la frecuencia de imagen original está activada</string>
+    <string name="pro_memc_blocked">Desactiva primero Frecuencia de imagen original (Imagen &gt; Ajustes profesionales)</string>
     <string name="rules_not_hdr">No disponible con vídeo HDR</string>
     <string name="rules_not_hfr">No disponible con una frecuencia de imagen alta</string>
     <string name="rules_close_hfr">Desactiva la frecuencia de imagen alta y vuelve a intentarlo</string>

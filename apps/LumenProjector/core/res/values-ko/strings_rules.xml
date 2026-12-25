@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">터보 게임 모드에서는 사용할 수 없음</string>
     <string name="rules_not_ultra120">Ultra 120 Hz가 켜져 있는 동안에는 사용할 수 없음</string>
     <string name="rules_not_native_fps">원본 프레임 속도가 켜져 있는 동안에는 사용할 수 없음</string>
+    <string name="pro_memc_blocked">먼저 원본 프레임 속도를 끄세요(화질 &gt; 전문가 설정)</string>
     <string name="rules_not_hdr">HDR 동영상에서는 사용할 수 없음</string>
     <string name="rules_not_hfr">높은 프레임 속도에서는 사용할 수 없음</string>
     <string name="rules_close_hfr">높은 프레임 속도를 끄고 다시 시도하세요</string>

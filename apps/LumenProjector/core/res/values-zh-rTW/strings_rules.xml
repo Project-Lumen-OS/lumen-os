@@ -4,6 +4,7 @@
     <string name="rules_not_top_speed">極速遊戲模式下無法使用</string>
     <string name="rules_not_ultra120">Ultra 120 Hz 開啟時無法使用</string>
     <string name="rules_not_native_fps">原始影格率開啟時無法使用</string>
+    <string name="pro_memc_blocked">請先關閉「原始影格率」（影像 &gt; 專業設定）</string>
     <string name="rules_not_hdr">HDR 影片下無法使用</string>
     <string name="rules_not_hfr">高影格率下無法使用</string>
     <string name="rules_close_hfr">請關閉高影格率後再試</string>

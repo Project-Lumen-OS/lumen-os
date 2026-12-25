@@ -5,16 +5,7 @@
     <string name="hb_curtain_guide_desc">Stellen Sie den Projektor so auf, dass das Bild an allen vier Kanten etwas über die Leinwand hinausgeht, und starten Sie dann die Korrektur.</string>
     <string name="hb_curtain_guide_btn">Trapezkorrektur starten</string>
     <string name="pro_dynamic_black_off_hb">%1$s schaltet die dynamische Schwarzverstärkung aus</string>
-    <string name="pro_contrast_hb">Kontrast</string>
-    <string name="pro_gamma_index_hb">Gamma</string>
-    <string name="pro_dyn_black_hb">Schwarz verstärken</string>
-    <string name="pro_clarity_hb">Detailtreue</string>
-    <string name="pro_noise_hb">Rauschfilter</string>
-    <string name="pro_wb_2pt_hb">Weißabgleich mit 2 Punkten</string>
-    <string name="pro_wb_11pt_hb">Weißabgleich mit 11 Punkten</string>
     <string name="pro_src_media_hb">Video aus Apps und Dateien</string>
-    <string name="pro_off_hb">Aus</string>
-    <string name="pro_auto_hb">Auto</string>
     <string name="hb_boost_locked">Im Bildmodus „%1$s“ gehört Boost zum Modus und lässt sich hier nicht ausschalten. Wählen Sie einen anderen Bildmodus.</string>
     <string name="pro_cs_hdr_hb">Der Farbraum wird bei HDR-Inhalten nicht unterstützt</string>
 </resources>
