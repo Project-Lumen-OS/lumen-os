@@ -117,7 +117,8 @@ public final class ModuleRowsTest {
     public void aSettingIsReadBackAfterTheWrite() {
         String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.power_key", "sleep"},
                 {"settings.gear_key", "picture"}, {"settings.anim_speed", "fast"}, {"settings.remote_reminder", "on"}, {"settings.no_contact", "on"},
-                {"sound.key_tone", "off"}, {"settings.screensaver_delay", "m10"}};
+                {"sound.key_tone", "off"}, {"settings.screensaver_delay", "m10"}, {"settings.colour_vision", "red_green"}, {"settings.stats", "on"},
+                {"power.on_music", "off"}, {"sound.volume", "3"}};
         for (String[] c : all) {
             FeatureId f = FeatureId.of(c[0]);
             assertWithMessage(c[0]).that(set(f, c[1])).isEqualTo(ResultKind.DONE);
@@ -125,6 +126,9 @@ public final class ModuleRowsTest {
         }
         assertThat(set(FeatureId.SETTINGS_REMOTE_REMINDER, "perhaps")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.SETTINGS_MENU_SIDE, "above")).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.SETTINGS_COLOUR_VISION, "sepia")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.PICTURE_MODE, "standard")).isEqualTo(ResultKind.FAILED);      // not one of its rows
+        MenuState now = read();                                                                // and each still shows what holds
+        for (String[] c : all) assertWithMessage(c[0]).that(now.get(FeatureId.of(c[0]))).isEqualTo(c[1]);
     }
 }

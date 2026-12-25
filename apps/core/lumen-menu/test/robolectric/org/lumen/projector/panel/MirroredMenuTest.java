@@ -11,15 +11,21 @@ import android.content.pm.ApplicationInfo;
 import android.view.View;
 import android.view.ViewGroup;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
+import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.ui.Palette;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -41,11 +47,14 @@ public final class MirroredMenuTest {
         NamedResources.use(R.class);
         app = RuntimeEnvironment.getApplication();
         app.getApplicationInfo().flags |= ApplicationInfo.FLAG_SUPPORTS_RTL;
-        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.dynamic_black\": {}, \"picture.pq\": {\"items\": [\"brightness\"], \"min\": 0, \"max\": 100}");
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.dynamic_black\": {}, \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}, \"picture.pq\": {\"items\": [\"brightness\"], \"min\": 0, \"max\": 100}");
     }
 
+    private TestProjector device;
+
     private void start() {
-        TestProjector device = new TestProjector(FeatureId.PICTURE_MODE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_PQ);
+        device = new TestProjector(FeatureId.PICTURE_MODE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_PQ);
+        device.holds.put(FeatureId.PICTURE_MEMC, "off");
         device.holds.put(FeatureId.PICTURE_MODE, "movie");
         device.holds.put(FeatureId.PICTURE_DYNAMIC_BLACK, "off");
         device.holds.put(FeatureId.pq("brightness"), "10");
@@ -146,6 +155,123 @@ public final class MirroredMenuTest {
             screen.press(mirrored ? LEFT : RIGHT);
             MenuOnScreen.idle(500);
             assertWithMessage(side + ": back into the list").that(all().inList(screen.root().findFocus())).isTrue();
+        }
+    }
+
+    /** Where each of {@code views} starts and ends, in English and in Arabic: what is at the start of the one is at the end of the other. */
+    private static void mirrored(String what, List<int[]> english, List<int[]> arabic) {
+        assertWithMessage(what).that(arabic).hasSize(english.size());
+        int turned = 0;
+        for (int i = 0; i < english.size(); i++) {
+            int[] e = english.get(i), a = arabic.get(i);
+            assertWithMessage(what + " " + i + ": the start, " + Arrays.toString(e) + " and " + Arrays.toString(a)).that((double) a[1]).isWithin(5).of(e[0]);
+            if (Math.abs(e[0] - e[1]) > 9) turned++;
+        }
+        assertWithMessage(what + ": one that is not the same at both ends").that(turned).isAtLeast(1);
+    }
+
+    private <T extends View> List<int[]> marginsOf(Class<T> type) {
+        List<int[]> out = new ArrayList<>();
+        for (T v : MenuOnScreen.all(screen.root(), type)) if (v.isShown() && v.getWidth() > 0 && v.getHeight() > 0) out.add(margins(v));
+        return out;
+    }
+
+    /** The head of a popup with its icon and its name, and the lines of the list under it. */
+    @Test
+    public void theHeadOfAPopupIsMirrored() {
+        List<List<int[]>> heads = new ArrayList<>();
+        for (boolean arabic : new boolean[] {false, true}) {
+            if (arabic) {
+                screen.close();
+                arabic();
+            }
+            start();
+            screen.show(MenuSpec.PICTURE);
+            assertThat(screen.lines()).hasSize(2);
+            heads.add(marginsOf(QpdSide.Header.class));
+        }
+        mirrored("head", heads.get(0), heads.get(1));
+    }
+
+    /** The pencil: its head, the lines of the settings and the words between them. */
+    @Test
+    public void theEditorOfTheCardIsMirrored() {
+        List<List<int[]>> heads = new ArrayList<>(), lines = new ArrayList<>(), words = new ArrayList<>();
+        for (boolean arabic : new boolean[] {false, true}) {
+            if (arabic) {
+                screen.close();
+                arabic();
+            }
+            start();
+            screen.show(null);
+            assertThat(screen.tile(QuickCatalog.EDIT).requestFocus()).isTrue();
+            screen.press(MenuOnScreen.OK);
+            MenuOnScreen.idle(1_000);
+            heads.add(marginsOf(QpdSide.Header.class));
+            lines.add(marginsOf(QuickEditSheet.Pick.class));
+            words.add(marginsOf(QuickEditSheet.Label.class));
+        }
+        mirrored("head", heads.get(0), heads.get(1));
+        mirrored("line", lines.get(0), lines.get(1));
+        mirrored("word", words.get(0), words.get(1));
+    }
+
+    /** The page of the sound outputs: icon, name, radio. */
+    @Test
+    public void theSoundOutputsAreMirrored() {
+        List<List<int[]>> rows = new ArrayList<>();
+        for (boolean arabic : new boolean[] {false, true}) {
+            if (arabic) arabic();
+            OutputSheet sheet = new OutputSheet(app, Palette.of(true), "sound", "outputs");
+            sheet.show(null, List.of(new OutputSheet.Item("speaker", R.drawable.lumen_ic_sound_format, "speaker of the projector", null, null, true, true, false, false, false, null),
+                    new OutputSheet.Item("format", R.drawable.lumen_ic_sound_format, "format", null, "auto", false, false, false, false, true, null)), -1, "speaker");
+            int w = OutputSheet.width(app);
+            sheet.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            sheet.layout(0, 0, w, sheet.getMeasuredHeight());
+            List<int[]> at = new ArrayList<>();
+            for (String key : new String[] {"speaker", "format"}) {
+                ViewGroup row = sheet.findViewWithTag(key);
+                View icon = row.getChildAt(0), end = row.getChildAt(row.getChildCount() - 1);
+                at.add(new int[] {icon.getLeft(), row.getWidth() - end.getRight()});
+                assertWithMessage(key).that(icon.getLeft() < end.getLeft()).isEqualTo(!arabic);
+                at.set(at.size() - 1, arabic ? new int[] {end.getLeft(), row.getWidth() - icon.getRight()} : at.get(at.size() - 1));
+            }
+            rows.add(at);
+        }
+        for (int i = 0; i < 2; i++) assertThat(rows.get(1).get(i)).isEqualTo(new int[] {rows.get(0).get(i)[1], rows.get(0).get(i)[0]});
+        start();                                               // for close()
+    }
+
+    /** How far the bright marks of the row in focus are from the end where its value stands. */
+    private int brightFromTheEnd(boolean arabic) {
+        View row = frame(screen.row("picture.memc"));
+        Drawn d = Drawn.onScreen(row, QpdStyle.PANEL);
+        for (int i = 0; i < row.getWidth(); i++) {
+            int x = arabic ? i : row.getWidth() - 1 - i;
+            for (int y = row.getHeight() / 4; y < row.getHeight() * 3 / 4; y++) if (d.bright(x, y)) return i;
+        }
+        throw new AssertionError("nothing bright");
+    }
+
+    /** RIGHT is the next choice on every remote: its arrow stands on the right in Arabic too, and at the last choice it is the one that fades. */
+    @Test
+    public void theArrowsOfAChoiceKeepTheirSides() {
+        for (boolean arabic : new boolean[] {false, true}) {
+            if (arabic) {
+                screen.close();
+                arabic();
+            }
+            start();
+            screen.settings(MenuSpec.PICTURE, "picture.memc");
+            int first = brightFromTheEnd(arabic);
+            screen.press(RIGHT);
+            MenuOnScreen.idle(1_000);
+            screen.press(RIGHT);
+            MenuOnScreen.idle(1_000);
+            assertWithMessage("arabic " + arabic).that(device.sent).containsExactly("picture.memc=low", "picture.memc=high").inOrder();
+            int last = brightFromTheEnd(arabic);
+            if (arabic) assertWithMessage("the left arrow wakes: " + first + ", " + last).that(first).isGreaterThan(last + 9);
+            else assertWithMessage("the right arrow fades: " + first + ", " + last).that(last).isGreaterThan(first + 9);
         }
     }
 }
