@@ -12,6 +12,7 @@ import android.app.Application;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.provider.Settings;
 import android.view.KeyEvent;
 
 import java.util.ArrayList;
@@ -20,9 +21,11 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.home.HomeSearch;
 import org.lumen.remote.keys.KeyBinds;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.voice.Assistant;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -47,7 +50,8 @@ public final class KeyReceiverTest {
     @Before public void aProjector() {
         Screen.ofX50();
         ReflectionHelpers.setStaticField(KeyReceiver.class, "sLastLongAt", -KeyReceiver.LONG_ONCE_MS);
-        ReflectionHelpers.setStaticField(KeyReceiver.class, "sMicDown", false);
+        for (String done : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), done, 1);
+        Assistant.install(app, new X50VoiceHost());
     }
 
     private void screen(String... packages) { Screen.show(app, packages); }
@@ -104,7 +108,7 @@ public final class KeyReceiverTest {
         press(VOICE);
         press(APPS);
         press(DREAM);
-        assertThat(started()).containsExactly(KeyReceiver.ACTION_VOICE, Intent.ACTION_ALL_APPS, "Somnambulator");
+        assertThat(started()).containsExactly(HomeSearch.ACTION_VOICE, Intent.ACTION_ALL_APPS, "Somnambulator");
     }
 
     /** The cover came up while somebody spoke: Lumen Home must hear that the key is up. */
@@ -115,7 +119,7 @@ public final class KeyReceiverTest {
         event(KeyEvent.ACTION_UP, VOICE, 400);
         List<String> sent = new ArrayList<>();
         for (Intent i : shadowOf(app).getBroadcastIntents()) sent.add(i.getAction());
-        assertThat(sent).containsExactly(KeyReceiver.ACTION_MIC_UP);
+        assertThat(sent).containsExactly(HomeSearch.ACTION_MIC_UP);
     }
 
     // ------------------------------------------------------------------ before any key does its own thing

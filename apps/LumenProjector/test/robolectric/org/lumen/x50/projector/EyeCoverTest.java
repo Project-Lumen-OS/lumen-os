@@ -20,6 +20,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.MenuRequest;
+import org.lumen.projector.Family;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.testkit.NamedResources;
@@ -73,15 +74,25 @@ public final class EyeCoverTest {
         assertThat(front(own, own, GUARD, HOME)).isEqualTo(Front.COVER);
         assertThat(front(own, own, own, GUARD)).isEqualTo(Front.COVER);
         assertThat(front(own, own, HOME, GUARD)).isEqualTo(Front.OPEN);
-        assertThat(front(own, own)).isEqualTo(Front.OPEN);
     }
 
     @Test public void whatCannotBeReadIsUnknown() {
+        assertThat(front(own, own)).isEqualTo(Front.UNKNOWN);                     // nobody says what is under it
         assertThat(EyeCover.of(null, own)).isEqualTo(Front.UNKNOWN);
         assertThat(front(own)).isEqualTo(Front.UNKNOWN);
         assertThat(front(own, (String) null)).isEqualTo(Front.UNKNOWN);
         assertThat(front(own, "", HOME)).isEqualTo(Front.UNKNOWN);
         assertThat(front(own, own, null, HOME)).isEqualTo(Front.UNKNOWN);
+    }
+
+    /** The recent apps ask while they are in front themselves: what counts is under them. */
+    @Test public void theRecentAppsAndTheVoiceSeeTheCover() {
+        screen(own, GUARD, HOME);
+        assertThat(Family.eyeCovered(app)).isTrue();
+        screen(own, HOME);
+        assertThat(Family.eyeCovered(app)).isFalse();
+        screen(own);
+        assertThat(Family.eyeCovered(app)).isTrue();
     }
 
     @Test public void theLayersOverAGameGoUnderTheCoverAndUnderAnythingUnknown() {

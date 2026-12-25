@@ -5,7 +5,6 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
-import android.app.ActivityManager;
 import android.app.Application;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -35,7 +34,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowSpeechRecognizer;
-import org.robolectric.shadows.ShadowSystemProperties;
 
 /** The mic key of the MT9681 family: Lumen Home's search as before, the assistant where a recogniser is, nothing over the eye cover. */
 @RunWith(RobolectricTestRunner.class)
@@ -48,10 +46,8 @@ public final class X50VoiceTest {
 
     @Before
     public void aProjector() {
-        NamedResources.use(R.class);
+        Screen.ofX50();
         app = RuntimeEnvironment.getApplication();
-        ShadowSystemProperties.override("ro.lumen.device", "g0111");
-        ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
         setup(1);
         front(FILMS);
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
@@ -66,16 +62,7 @@ public final class X50VoiceTest {
         Settings.Secure.putInt(app.getContentResolver(), "tv_user_setup_complete", done);
     }
 
-    /** The tasks on screen, the front one first. */
-    private void front(String... packages) {
-        List<ActivityManager.RunningTaskInfo> tasks = new ArrayList<>();
-        for (String p : packages) {
-            ActivityManager.RunningTaskInfo t = new ActivityManager.RunningTaskInfo();
-            t.topActivity = p.indexOf('/') > 0 ? ComponentName.unflattenFromString(p) : new ComponentName(p, p + ".Main");
-            tasks.add(t);
-        }
-        shadowOf(app.getSystemService(ActivityManager.class)).setTasks(tasks);
-    }
+    private void front(String... packages) { Screen.show(app, packages); }
 
     private void recogniser() {
         ComponentName service = new ComponentName("com.google.android.tts", "com.google.android.tts.Recognition");
@@ -125,7 +112,7 @@ public final class X50VoiceTest {
     @Test
     public void nothingListensOverTheEyeCover() {
         for (int recognisers = 0; recognisers < 2; recognisers++) {
-            front(X50Menu.EYE_GUARD, FILMS);
+            front(Screen.GUARD, FILMS);
             key(KeyEvent.ACTION_DOWN);
             key(KeyEvent.ACTION_UP);
             front();                                 // Android does not say what is in front
@@ -141,7 +128,7 @@ public final class X50VoiceTest {
     @Test
     public void theCoverThatComesWhileOneSpeaksKeepsTheAppsClosed() {
         recogniser();
-        say("какая погода завтра", () -> front(X50Menu.EYE_GUARD, FILMS));
+        say("какая погода завтра", () -> front(Screen.GUARD, FILMS));
         assertThat(started()).isNull();
     }
 
@@ -151,17 +138,5 @@ public final class X50VoiceTest {
         key(KeyEvent.ACTION_DOWN);
         key(KeyEvent.ACTION_UP);
         assertThat(started()).isNull();
-    }
-
-    /** The recent apps ask while they are in front themselves: what counts is under them. */
-    @Test
-    public void theRecentAppsSeeTheCoverUnderThem() {
-        String recents = app.getPackageName() + "/org.lumen.projector.recents.RecentsActivity";
-        front(recents, X50Menu.EYE_GUARD);
-        assertThat(X50Menu.eyeCovered(app)).isTrue();
-        front(recents, FILMS);
-        assertThat(X50Menu.eyeCovered(app)).isFalse();
-        front(recents);
-        assertThat(X50Menu.eyeCovered(app)).isTrue();
     }
 }

@@ -19,5 +19,4 @@
     <string name="unavailable">Not available</string>
     <string name="focusing">Focusing…</string>
     <string name="remote_battery_low">Remote battery low</string>
-    <string name="row_zoom_shift">@string/lumen_zoom_and_shift</string>
 </resources>
