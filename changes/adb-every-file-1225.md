@@ -1,0 +1,1 @@
+- XGIMI Z9X HB (G0130, G0148, G0118) and Z6X Pro Flagship: the image says in every property file that adb asks for the key of the computer. Before, one file still had the open value of the Android base. It was never in force, because the last file wins, and that one has had the right value since the first beta.

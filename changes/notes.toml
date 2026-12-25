@@ -30,6 +30,7 @@ dangbei = "g0153"
 jmgo = "kd11cn"
 
 [left_out]
+"adb-every-file-1225.md" = "nothing is different for a user, the value was never in force"
 "auto-colorspace-1217.md" = "a module of the Store, its page there tells it"
 "core-older-images-1224.md" = "it is about the Core of the Store on systems that are older than this one"
 "dv-black-1216.md" = "a module of the Store, its page there tells it"

@@ -131,6 +131,7 @@ lumen	file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot
 *	edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,{PROPF},{LPROPF},vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag={tag} vname={vname} build_id={build_id} ota_channel={ota_channel}	-	-	-	-
 *	line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
 *	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
+*	edit	prop-lines	system_ext/etc/build.prop	devices/g0130/image/hb_sysext_props.tsv	-	-	-	-	-
 *	check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
 *	directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0
 *	check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

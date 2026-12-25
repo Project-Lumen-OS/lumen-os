@@ -53,9 +53,10 @@ allow-list in).
 
 - The audio policy, blobs reader and allow-list, gapps allow-list, model props, OTA client rows and the update_verifier
   path are the same files as beta37 (same sha256).
-- The system_ext adb lines stay the GSI's (`ro.adb.secure=0`, `persist.sys.usb.config=adb`) as in beta37; the product
+- The system_ext adb lines stayed the GSI's (`ro.adb.secure=0`, `persist.sys.usb.config=adb`) up to beta40; the product
   file, read last, says `1` / `none` (`devices/g0130/image/props.tsv` rel rows, verify release row above), so the values
-  in force are beta37's. The arm64 base fixes that GSI line in the base (`lineage/patches/adb`); the arm tables
+  in force were beta37's all the time. Since beta41 the image says the same in both files
+  (`devices/g0130/image/hb_sysext_props.tsv`). The arm64 base fixes that GSI line in the base (`lineage/patches/adb`); the arm tables
   (g0058, g0155) take the set at their next rebuild.
 
 ## Open
