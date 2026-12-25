@@ -210,6 +210,18 @@ public final class GameMenuTest {
         assertThat(GameMenu.isShowing()).isFalse();
     }
 
+    /** An app that runs with the settings for games is no console: the menu waits for one on HDMI. */
+    @Test
+    public void theFirstGameIsOneOnHdmi() throws Exception {
+        projector.port = -1;
+        start();
+        idle(30_000);
+        assertThat(GameMenu.isShowing()).isFalse();
+        projector.port = 2;
+        idle(4_000);
+        assertThat(GameMenu.isShowing()).isTrue();
+    }
+
     @Test
     public void aUnitWithoutItGoesOnAsAModelWithoutIt() throws Exception {
         MenuController menu = start("game_menu", GAME, null);
