@@ -145,13 +145,11 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * Features that open a screen, a device page or act as a tile (CONTRACT: SCREEN and TILE kinds); the Host opens
-     * them. The sleep timer and HDMI-CEC are pages inside the menu (SleepTimerPage, X50MenuPages), so the menu
-     * normally never asks the adapter for them. The Bluetooth and Network tiles are the shared menu's own
+     * them. HDMI-CEC is a page inside the menu (X50MenuPages), so the menu normally never asks the adapter for them. The Bluetooth and Network tiles are the shared menu's own
      * (apps/core/lumen-system), never the adapter's.
      */
     static final FeatureId[] OPENED = {FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.FOCUS_MANUAL,
-            FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_SLEEP_TIMER,
-            FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
+            FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.KEYSTONE_COLOR_UNIFORMITY};
 
     /**
@@ -195,8 +193,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.SOUND_ENHANCEMENT,
             FeatureId.SOUND_LEVELING, FeatureId.INPUT, FeatureId.BLUETOOTH,
             FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
-            FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_SLEEP_TIMER,
-            FeatureId.LAMP_OFF,
+            FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.LAMP_OFF,
             FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,
             FeatureId.PICTURE_SETTINGS, FeatureId.POWER_ON_AC,
             FeatureId.PICTURE_CUSTOM_NEW, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE};

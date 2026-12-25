@@ -2673,6 +2673,12 @@ public final class MenuController {
         if (FeatureId.SOURCE_LIST == f) { openSources(); return; }
         if (FeatureId.SETTINGS_HDMI == f) { showHdmiPage(); return; }
         if (FeatureId.SETTINGS_LICENCES == f) { push(LicencesPage.build(app)); return; }
+        if (FeatureId.SETTINGS_SLEEP_TIMER == f) {
+            Page timer = devicePage(f);
+            timer.setInitialFocus(-1);
+            push(timer);
+            return;
+        }
         if (FeatureId.MIRROR_DIAG == f) { push(MirrorDiagPage.build(app)); return; }
         if (FeatureId.SETTINGS_PARENTAL == f) { parental().open(); return; }
         if (FeatureId.BLUETOOTH_ADD == f) { bt().openSearch(); return; }

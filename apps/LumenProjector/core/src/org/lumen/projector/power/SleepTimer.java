@@ -177,5 +177,7 @@ public final class SleepTimer {
         }
 
         @Override public int hint() { return sStyle.hint; }
+
+        @Override public void show() { PowerKey.showTimer(sApp); }
     };
 }

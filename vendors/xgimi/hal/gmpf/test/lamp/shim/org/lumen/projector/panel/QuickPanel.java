@@ -2,6 +2,5 @@
 package org.lumen.projector.panel;
 
 public final class QuickPanel {
-    public static final int SECTION_GENERAL = 0;
-    public static void addExtension(int section, Object rows) {}
+    public static void addExtension(String section, Object rows) {}
 }

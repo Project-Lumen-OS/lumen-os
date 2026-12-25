@@ -40,6 +40,9 @@ public final class SleepTimerPage extends Page {
 
         /** What the projector does when the time is up (string resource), 0 where the page says nothing about it. */
         int hint();
+
+        /** The timer alone over the picture, without the menu. */
+        void show();
     }
 
     static final int[] PRESETS = {15, 30, 60, 90, 120};

@@ -10,7 +10,7 @@
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
-//                    serial port writes; X50KeySleepTest: how it sleeps
+//                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 // The other suites run from core/test and host/activity/test (their run.sh).

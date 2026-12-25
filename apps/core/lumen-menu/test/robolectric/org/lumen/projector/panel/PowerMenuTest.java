@@ -19,6 +19,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.FutureTask;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -28,12 +29,15 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.netapi.Projector.Outcome;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.RoundTile;
@@ -72,7 +76,7 @@ public final class PowerMenuTest {
     }
 
     private static final class Timer implements SleepTimerPage.Timer {
-        int minutes, custom = 45;
+        int minutes, custom = 45, shown;
         @Override public long leftMs() { return minutes * 60_000L; }
         @Override public int chosen() { return minutes; }
         @Override public void start(int m) { minutes = m; }
@@ -80,6 +84,7 @@ public final class PowerMenuTest {
         @Override public int custom() { return custom; }
         @Override public void saveCustom(int m) { custom = m; }
         @Override public int hint() { return R.string.lumen_m_timer_hint_fade; }
+        @Override public void show() { shown++; }
     }
 
     /** The overlay windows, with the notes written down. */
@@ -334,7 +339,7 @@ public final class PowerMenuTest {
 
     // ------------------------------------------------------------------ the same page in the menu
     private static final class Device implements ProjectorFeatures {
-        @Override public Set<FeatureId> implemented() { return EnumSet.of(FeatureId.LAMP_OFF, FeatureId.SETTINGS_SLEEP_TIMER); }
+        @Override public Set<FeatureId> implemented() { return EnumSet.of(FeatureId.LAMP_OFF); }
         @Override public boolean ready() { return true; }
         @Override public void read(Consumer<MenuState> cb) { cb.accept(MenuState.builder().build()); }
         @Override public void set(FeatureId f, String value, Consumer<Result> cb) { throw new AssertionError("nothing is changed"); }
@@ -355,6 +360,39 @@ public final class PowerMenuTest {
         assertThat(half.isChecked()).isTrue();
         assertThat(off.isChecked()).isFalse();
         assertThat(did).isEmpty();
+    }
+
+    /** The device has no part in the row: it throws when a screen of its own is asked for. */
+    @Test
+    public void theRowOfAllSettingsOpensThePageInsideTheMenu() {
+        MenuController quick = new MenuController(app, new Device(), null, host);
+        quick.show(MenuRequest.place(MenuRequest.SHOW_PANEL, "general"));
+        idle(1_000);
+        QpdPanel panel = (QpdPanel) host.current();
+        Page general = panel.currentPage();
+        press(RIGHT);                                            // from the categories to the rows
+        for (int i = 0; i < 20 && !TIMER.equals(focus()); i++) press(DOWN);
+        assertThat(focus()).isEqualTo(TIMER);
+        press(OK);
+        assertThat(panel.isShowing()).isTrue();
+        assertThat(panel.currentPage()).isInstanceOf(SleepTimerPage.class);
+        press(BACK);
+        assertThat(panel.currentPage()).isSameInstanceAs(general);
+        assertThat(focus()).isEqualTo(TIMER);
+    }
+
+    /** Network control and add-ons ask for the screen: the timer alone, as Home's tile. */
+    @Test
+    public void aRequestFromOutsideShowsTheTimerAlone() throws Exception {
+        MenuRemote remote = new MenuRemote(app, new Device(), MenuController.profile(app), () -> { });
+        FutureTask<Outcome> asked = new FutureTask<>(() -> remote.open(FeatureId.SETTINGS_SLEEP_TIMER.id));
+        new Thread(asked).start();
+        for (int i = 0; i < 200 && !asked.isDone(); i++) {
+            Thread.sleep(10);
+            idle(10);
+        }
+        assertThat(asked.get().kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(timer.shown).isEqualTo(1);
     }
 
     // ------------------------------------------------------------------ the notices

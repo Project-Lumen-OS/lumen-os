@@ -224,7 +224,7 @@ public enum FeatureId {
      */
     PICTURE_IRIS_LIGHT("picture.iris_light", FeatureKind.TOGGLE),
     /** sleep timer */
-    SETTINGS_SLEEP_TIMER("settings.sleep_timer", FeatureKind.SCREEN, Trait.CLOSE_FIRST),
+    SETTINGS_SLEEP_TIMER("settings.sleep_timer", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * Power On Auto Boot (stock 通电自动开机, General, Advanced, Power on/off): the projector starts by itself when the
      * mains comes on. The vendor stores it for its own boot loader; the adapter reads it with the menu and writes it

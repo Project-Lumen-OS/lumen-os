@@ -82,7 +82,6 @@ public final class HbMenuGates {
             {FeatureId.SETTINGS_TEMPERATURE, null},
             {FeatureId.SETTINGS_CEC, null},
             {FeatureId.SETTINGS_RECENTS, null},
-            {FeatureId.SETTINGS_SLEEP_TIMER, null},
             {FeatureId.SETTINGS_LAUNCHER, null},
             {FeatureId.POWER_ON_AC, null},
             {FeatureId.VOICE_LANGUAGE, null},

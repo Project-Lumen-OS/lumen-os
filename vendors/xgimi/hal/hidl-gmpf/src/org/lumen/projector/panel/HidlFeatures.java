@@ -65,7 +65,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
             FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM, FeatureId.PROJECTION_MODE,
             FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
             FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER, FeatureId.LAMP_OFF,
-            FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.POWER_ON_AC,
+            FeatureId.POWER_ON_AC,
             FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
             FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS,
             FeatureId.SETTINGS_TEMPERATURE)));

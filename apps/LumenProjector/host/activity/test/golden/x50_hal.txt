@@ -58851,7 +58851,6 @@ open keystone.manual
 open zoom
 open focus.manual
 open settings.system
-open settings.sleep_timer
 open settings.cec
 open keystone.rotation
 open zoom.memory

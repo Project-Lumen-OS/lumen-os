@@ -253,7 +253,7 @@ public final class MenuSpec {
             FeatureId.NETWORK_HOTSPOT_PASSWORD, FeatureId.NETWORK_HOTSPOT_RESET, FeatureId.SOURCE_LIST,
             FeatureId.BLUETOOTH_ADD, FeatureId.SETTINGS_HDMI, FeatureId.MIRROR_DIAG, FeatureId.SETTINGS_LICENCES,
             FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE,
-            FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID,
+            FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID, FeatureId.SETTINGS_SLEEP_TIMER,
             // the menu's own actions of the picture page of every input (InputCopy), as the hotspot's restore default
             FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME));
 

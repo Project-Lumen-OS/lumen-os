@@ -119,6 +119,7 @@ final class ModuleScreens {
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.available(c);
         if (f == FeatureId.MIRROR_DIAG) return MirrorDiagPage.available(c);
         if (f == FeatureId.SETTINGS_LICENCES) return true;                // LicencesPage: the menu's own page, every model
+        if (f == FeatureId.SETTINGS_SLEEP_TIMER) return SleepTimerPage.timer() != null;
         if (f == FeatureId.SETTINGS_PARENTAL) return ParentalClient.present(c);   // ParentalPage: Home answers it
         if (f == FeatureId.SETTINGS_CASTING) return screen(f).resolveActivity(c.getPackageManager()) != null;
         return f == FeatureId.SETTINGS_REPORT && ReportScreen.available(c);
@@ -147,6 +148,11 @@ final class ModuleScreens {
         if (f == FeatureId.DEV_SYSTEM_INFO) return ScreenReturnActivity.open(c, java.util.Collections.singletonList(info(c)), back);
         if (f == FeatureId.NETWORK_HOTSPOT_NAME) return TextEditActivity.open(c, TextFields.HOTSPOT_NAME);
         if (f == FeatureId.NETWORK_HOTSPOT_PASSWORD) return TextEditActivity.open(c, TextFields.HOTSPOT_PASSWORD);
+        if (f == FeatureId.SETTINGS_SLEEP_TIMER) {               // from outside the menu: its row opens the page there
+            if (SleepTimerPage.timer() == null) return false;
+            SleepTimerPage.timer().show();
+            return true;
+        }
         if (f == FeatureId.SIGNAL_PANEL) return SignalPanel.press(c);
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.press(c);
         if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);

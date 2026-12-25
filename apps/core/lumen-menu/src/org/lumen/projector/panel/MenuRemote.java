@@ -209,7 +209,8 @@ final class MenuRemote implements Projector {
     @Override public Outcome open(String id) {
         FeatureId f = FeatureId.known(id);
         if (f == null) return Outcome.FAILED;
-        Boolean ok = onMain(() -> dev.open(f, () -> { }));       // no menu to come back to
+        Boolean ok = onMain(() -> f == FeatureId.SETTINGS_SLEEP_TIMER ? ModuleScreens.open(app, f, null)
+                : dev.open(f, () -> { }));                           // no menu to come back to
         return ok == null ? Outcome.TIMEOUT : ok ? Outcome.DONE : Outcome.refused("cannot_open_now");
     }
 
