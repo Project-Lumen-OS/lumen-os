@@ -5,10 +5,8 @@
 package org.lumen.tvinput;
 
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.util.Log;
 import android.view.KeyEvent;
 
@@ -18,11 +16,7 @@ import android.view.KeyEvent;
  * "android"): KEYCODE_TV_INPUT_HDMI_1 (243), _2 (244) and _3 (245), the direct HDMI keys.
  *
  * <p>v6.1: the Source key (KEYCODE_TV_INPUT, 178) belongs to the projector app (apps/core/lumen-source: the next
- * input and a small card, as stock; X50 family: org.lumen.x50.projector), and every image's RRO routes it there, so it
- * no longer reaches this receiver. If it still arrives here (an image whose framework RRO was not
- * updated) it is ignored while org.lumen.projector's KeyReceiver exists, so the two apps never both
- * act on Source; only when that receiver is absent or disabled does the v6 behaviour (inputs panel)
- * run as a last-resort fallback.
+ * input and a small card, as stock; X50 family: org.lumen.x50.projector), and every image's RRO routes it there.
  *
  * <p>Manifest: android:exported="false", no intent-filter. system_server (uid 1000) may deliver
  * to non-exported receivers; GLOBAL_BUTTON is a protected broadcast. The action is checked here.
@@ -30,7 +24,7 @@ import android.view.KeyEvent;
  * non-canceled UP acts. Runs on the main thread: only cheap binder calls and startActivity.
  *
  * <p>Setup gate: while the first-run setup is not complete (HdmiInputs.isSetupComplete), the keys
- * do nothing but a short hint, so no inputs panel / viewer opens over SetupWraith (the framework
+ * do nothing but a short hint, so no viewer opens over SetupWraith (the framework
  * itself refuses key-started activities and HOME during setup).
  */
 public class GlobalKeyReceiver extends BroadcastReceiver {
@@ -66,16 +60,6 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
             return;
         }
         switch (keyCode) {
-            case KeyEvent.KEYCODE_TV_INPUT:
-                // v6.1: owned by org.lumen.projector (see class doc). Fallback only without it.
-                if (projectorOwnsSourceKey(c)) {
-                    Log.w(TAG, "KEYCODE_TV_INPUT reached tvinput although org.lumen.projector owns it"
-                            + " (framework global_keys RRO not v6.1?): ignored");
-                    break;
-                }
-                // Google TV "Inputs" panel (com.google.android.tvlauncher), else our own list.
-                HdmiInputs.openInputsPanel(c);
-                break;
             case KeyEvent.KEYCODE_TV_INPUT_HDMI_1:
                 openPort(c, 1);
                 break;
@@ -87,29 +71,6 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
                 break;
             default:
                 break;
-        }
-    }
-
-    /** org.lumen.projector's global-key receiver (v6.1 owner of KEYCODE_TV_INPUT). */
-    static final ComponentName PROJECTOR_KEY_RECEIVER =
-            new ComponentName("org.lumen.projector", "org.lumen.projector.KeyReceiver");
-
-    /**
-     * True when org.lumen.projector/.KeyReceiver is installed and enabled. Needs the
-     * &lt;queries&gt; entry for the projector app in the manifest (package visibility).
-     */
-    static boolean projectorOwnsSourceKey(Context c) {
-        try {
-            PackageManager pm = c.getPackageManager();
-            // Throws NameNotFoundException when the package or the receiver is missing (or not
-            // visible); without MATCH_DISABLED_COMPONENTS a disabled receiver/app is not found.
-            pm.getReceiverInfo(PROJECTOR_KEY_RECEIVER, 0);
-            return true;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        } catch (Throwable t) {
-            Log.w(TAG, "projector receiver check: " + t);
-            return true;            // unknown: do not double-handle
         }
     }
 

@@ -177,10 +177,6 @@ public final class StrGate {
         return "1".equals(SystemProperties.get(PROP_USB_DROP, ""));
     }
 
-    static boolean usbDropped() {
-        return sUsbDropped;
-    }
-
     /** Asks init (lumen_power.rc) to set sys.usb.config none. Main thread. */
     static void dropUsb(String why) {
         try {

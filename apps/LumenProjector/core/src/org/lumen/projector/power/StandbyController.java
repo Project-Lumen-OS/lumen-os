@@ -480,11 +480,6 @@ public final class StandbyController {
         Ui.main().removeCallbacks(sGateRecheckRun);
     }
 
-    /** The current STR blocker of this standby / sleep, null = none (diagnostics). */
-    public static String strBlocker() {
-        return sBlockedWhy;
-    }
-
     /**
      * STR allowed (main thread, HELD): reboot for a pending update ("restart when turned off"), else
      * Android sleep now; the SoC suspends right after (no wakelock of ours is left once the display is off).

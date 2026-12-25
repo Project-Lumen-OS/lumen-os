@@ -5,7 +5,6 @@
 package org.lumen.tvinput;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -34,8 +33,6 @@ import java.util.List;
 final class HdmiInputs {
     static final String TAG = "LumenHdmi";
 
-    static final String TV_LAUNCHER_PKG = "com.google.android.tvlauncher";
-    static final String ACTION_VIEW_INPUTS = "com.android.tv.action.VIEW_INPUTS";
     static final String EXTRA_REASON = "org.lumen.tvinput.extra.REASON";
 
     private HdmiInputs() {}
@@ -248,27 +245,6 @@ final class HdmiInputs {
         } catch (Throwable t) {
             Log.e(TAG, "goHome failed", t);
         }
-    }
-
-    /**
-     * Remote SOURCE key: the Google TV "Inputs" panel (tvlauncher InputsPanelActivity handles
-     * com.android.tv.action.VIEW_INPUTS), otherwise the projector app's Source card. startActivity() is tried directly:
-     * a resolveActivity() pre-check would be subject to package-visibility filtering.
-     */
-    static void openInputsPanel(Context c) {
-        Intent panel = new Intent(ACTION_VIEW_INPUTS);
-        panel.setPackage(TV_LAUNCHER_PKG);
-        panel.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            c.startActivity(panel);
-            Log.i(TAG, "opened Google TV inputs panel");
-            return;
-        } catch (ActivityNotFoundException e) {
-            Log.i(TAG, "no Google TV inputs panel: the Source card");
-        } catch (Throwable t) {
-            Log.w(TAG, "VIEW_INPUTS failed: " + t);
-        }
-        ProjectorApp.source(c);
     }
 
     /**

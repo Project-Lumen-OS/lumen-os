@@ -140,21 +140,6 @@ final class LampControl {
         return gen;
     }
 
-    /** Drops every queued step (nothing is sent). Any thread. */
-    static synchronized void cancel(String why) {
-        ++sGen;
-        sWant = WANT_NONE;
-        sOffPending = false;
-        sOnPending = false;
-        sOffResult = null;
-        Log.i(TAG, "lamp requests canceled: " + why);
-    }
-
-    /** gen is the newest request. */
-    static boolean isCurrent(int gen) {
-        return gen == sGen;
-    }
-
     static boolean isOffPending() {
         return sWant == WANT_OFF && sOffPending;
     }

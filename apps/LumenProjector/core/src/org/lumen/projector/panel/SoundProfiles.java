@@ -76,18 +76,6 @@ public final class SoundProfiles {
 
     private SoundProfiles() {}
 
-    /**
-     * The profile to show, or null (unknown / 43 on / a getter failed). {@code pathActive}: output
-     * path reporting is active ({@link AudioPathReporter#isActive}).
-     */
-    static SoundProfile fromState(Integer process, Boolean dtsEffects, boolean pathActive) {
-        if (dtsEffects == null || dtsEffects) return null;        // 43 true: neither option (QS)
-        if (process == null) return null;
-        if (process == SoundProcess.DTS_VIRTUAL_X.wire) return pathActive ? SoundProfile.DTS : SoundProfile.HARMAN;
-        if (process == SoundProcess.HARMAN.wire) return SoundProfile.HARMAN;
-        return null;
-    }
-
     /** True when the vendor DB holds DTS Virtual:X (26 == 5, 43 off), whether or not it runs. */
     static boolean dtsStored(Integer process, Boolean dtsEffects) {
         return Boolean.FALSE.equals(dtsEffects) && process != null

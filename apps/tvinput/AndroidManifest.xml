@@ -62,18 +62,11 @@
          with no visible window needs it since Android 12. signature|privileged. -->
     <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />
 
-    <!-- Package visibility (targetSdk 34): AppsFilter has no platform-signature exemption, so
-         without this resolveActivity()/getPackageInfo() on tvlauncher would come back empty.
-         startActivity() itself is not filtered (resolveForStart). -->
+    <!-- Package visibility (targetSdk 34, no exemption for a platform signature): the projector app of the image, whatever
+         its package (lumen-system ProjectorApp) -->
     <queries>
-        <package android:name="com.google.android.tvlauncher" />
-        <!-- the projector app of the image, whatever its package (lumen-system ProjectorApp); GlobalKeyReceiver also looks
-             for its KeyReceiver (the owner of the Source key) before using its own last-resort Source fallback -->
         <intent>
             <action android:name="org.lumen.projector.action.SHOW_PANEL" />
-        </intent>
-        <intent>
-            <action android:name="com.android.tv.action.VIEW_INPUTS" />
         </intent>
     </queries>
 
