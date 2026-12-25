@@ -8,9 +8,12 @@ The view only shows. It takes no key, knows no vendor call and no model. Who put
 
 | app | models | window | hint |
 |---|---|---|---|
-| LumenProjector `eye/EyeGuard` | Z9X, HB, Play 6, RS 20, T10 | overlay, on the vendor's event 500 until 601 | Back or OK, gear |
+| LumenProjector `eye/EyeGuard` | Z9X, HB, Play 6 | overlay, on the vendor's event 500 until 601 | Back or OK, gear (`eye/EyeKeys`: on the HB one press of it also turns protection off) |
 | LumenEyeGuard `PersonActivity` | RS30 line | translucent activity, while `sys.lumen.eyecard` is 1 | none: only the vendor gives the light back |
 | LumenEyeGuard `CoverActivity` | X50, TITAN, RS30 line, MIRA, AURA | opaque activity, while protection should run and does not | none |
+
+The projector app of the RS 20 and the T10 has the same class, but these models have no eye protection in Lumen OS yet: the
+stock nativeui draws the mask of their vendor, and it is not in the image. Their menu does not show the row.
 
 `res/values*/lumen_eye_strings.xml` has the text for somebody in front of the lens. The other texts belong to the apps. A text
 is never cut: the reasons of LumenEyeGuard are longer than that one.

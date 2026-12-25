@@ -89,7 +89,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   126. Interface guard: version 1 and the X50 hash `715affd0...` (stock v1.2.64, any firmware) or `ecadd76e...` only
   on stock v1.2.54 (`org.lumen.hal.HashRule`; that table, `devices/g0111/research/aidl_codes_v1254.tsv`, has every call
   of this app with the same code), or nothing is sent.
-- Idle anywhere but the Lumen X50 image (`Device`: `ro.lumen.device=g0111` and `ro.boot.xgimi.modelname=G0111`).
+- Works on every model of `org.lumen.hal.GmpfModel` (`Device`: `ro.lumen.device` and `ro.boot.xgimi.modelname` name the
+  same row). An image of the family on another model keeps the cover up (`ForeignBlank`); on any other image the app is idle.
 
 The switch and mode are written only by the user's own explicit choice in LumenProjector's menu rows (stock confirm
 dialogs), never as a side effect of a safety action.

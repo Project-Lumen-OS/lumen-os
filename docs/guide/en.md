@@ -59,7 +59,9 @@ the last tile.
 - **Input**: the same input chooser as the Source key.
 - **Projection**: automatic, table, ceiling, rear projection.
 - **Game mode**: HDMI only. Game mode, speed, ALLM auto switch, aspect ratio.
-- **Eye protection**: the projector blanks the picture when someone stands in front of the lens.
+- **Eye protection**: the projector blanks the picture when someone stands in front of the lens. The X50 and TITAN can
+  darken only the place where the person stands. It does not work yet on the RS 20, T10, MIRA, AURA and JMGO, and their
+  menu does not show it: do not look into the lens.
 - **All settings**: Android TV settings, Projector, HDMI-CEC, recent apps, home screen.
 
 ## Fitting the picture to the screen

@@ -283,6 +283,30 @@ en = "The notice of eye protection looks the same as on the other projectors."
 ru = "Сообщение защиты глаз выглядит так же, как на других проекторах."
 
 [[note]]
+id = "eye-not-yet"
+day = "2026-12-26"
+for = "rs20 t10"
+from = "eye-light-1226.md"
+en = "Eye protection is gone from the menu: its switch never worked on this projector. Lumen OS cannot protect the eyes here yet, so do not look into the lens."
+ru = "«Защиты глаз» больше нет в меню: на этом проекторе её переключатель не работал. Lumen OS пока не умеет защищать здесь глаза, поэтому не смотрите в объектив."
+
+[[note]]
+id = "eye-gear"
+day = "2026-12-26"
+for = "hb"
+from = "eye-light-1226.md"
+en = "The eye protection window says that one press of the gear key also turns eye protection off."
+ru = "Окно защиты глаз подсказывает, что нажатие на шестерёнку ещё и выключает защиту глаз."
+
+[[note]]
+id = "light-at-once"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "eye-light-1226.md"
+en = "When you lower the light, Dynamic laser keeps to the new level at once."
+ru = "Когда вы убавляете яркость света, «Динамический лазер» сразу держится нового уровня."
+
+[[note]]
 id = "hb-first-start"
 day = "2026-12-26"
 for = "hb"

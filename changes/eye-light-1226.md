@@ -1,0 +1,4 @@
+- RS 20 and T10: the row Eye protection is gone from the menu. It never worked there: the switch only answered "not ready". Lumen OS cannot switch or draw the eye protection of these projectors yet, so do not look into the lens. When their system reports somebody in front of the lens, the notice says so, too.
+- Z9X HB: the eye protection window says that one press of the gear key also turns eye protection off, as it always did. It named only the held key.
+- X50, TITAN, RS30, MIRA and AURA: when you lower the light while Dynamic laser or another add-on dims it, the add-on keeps to your new level at once. It could be brighter for up to two seconds. Checked by tests, not yet on a projector.
+- Play 6: the light level from before the lens mode and the ambient light also comes back when the projector app had to restart in between and one of them was opened again at once. Checked by tests, not yet on a projector.
