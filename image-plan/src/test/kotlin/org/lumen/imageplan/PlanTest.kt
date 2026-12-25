@@ -99,7 +99,7 @@ internal fun Planner.componentChecks() {
     val common = profiles.getValue("g0171").capabilities.component
     val dangbei = profiles.getValue("g0153")
     check(dangbei.hardware.brand == "dangbei" && dangbei.hardware.vendor == "xgimi")
-    check(dangbei.origins["buildApps"] == "layer_rs30" && dangbei.origins["deviceApps"] == "model_g0153")
+    check(dangbei.origins["projector"] == "layer_mt9681" && dangbei.origins["deviceApps"] == "model_g0153")
     check(common == dangbei.capabilities.component && profiles.getValue("kd11cn").capabilities.component != common)
     val prior = registry.matrix().map { plan(it.profile.id, it.stock, StoreState(3, 1, setOf("prior"))) }
     val next = replanComponent(prior, common, 2)
@@ -123,8 +123,8 @@ internal fun Planner.componentChecks() {
 
 internal fun Registry.betaChecks(teaching: Registry) {
     versionCodeChecks()
-    refusedBetas("g0058" to Beta.OUTSIDE_WAVE, "g0153" to Beta.HOLD)
-    // No real model is never published today, and the teaching tables have one.
+    refusedBetas("g0058" to Beta.OUTSIDE_WAVE)
+    // No real model is never published or on hold today, and the teaching tables have one of each.
     teaching.refusedBetas("other000" to Beta.DENY_BETA, "ext4000" to Beta.OUTSIDE_WAVE, "held000" to Beta.HOLD)
     check(betaCandidates(Request.GROUP, "xgimi").containsAll(setOf("g0082", "g0171")))
     rejects("unknown beta selector") { betaCandidates(Request.RETRY, "g0092") }
@@ -281,10 +281,10 @@ internal fun registryFactChecks(text: String, teaching: String) {
     fun refused(reason: String, table: String, old: String, new: String, by: String = text) = rejects(reason) { Registry.parse(by.planted(table, old, new)) }
     // No single word lifts a hold, and a held model has more marks.
     fun decided(model: String, old: String, by: String = text) = Registry.parse(by.planted("model_$model", old, "")).profiles.getValue(model).decision
-    check(decided("g0153", "boundary = 'HOLD'\n") == Decision.HOLD && decided("other000", "boundary = 'NEVER_PUBLISHED'\n", teaching) == Decision.NEVER_PUBLISHED)
-    refused("unsafe beta policy", "model_g0153", "boundary = 'HOLD'", "boundary = 'LIVE_ONLY'")
-    refused("unsafe beta policy", "model_g0153", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'")
-    rejects("unknown image policy") { Registry.parse(text.planted("model_g0153", "boundary = 'HOLD'\n", "").planted("model_g0153", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'")) }
+    check(decided("held000", "boundary = 'HOLD'\n", teaching) == Decision.HOLD && decided("other000", "boundary = 'NEVER_PUBLISHED'\n", teaching) == Decision.NEVER_PUBLISHED)
+    refused("unsafe beta policy", "model_held000", "boundary = 'HOLD'", "boundary = 'LIVE_ONLY'", teaching)
+    refused("unsafe beta policy", "model_held000", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'", teaching)
+    rejects("unknown image policy") { Registry.parse(teaching.planted("model_held000", "boundary = 'HOLD'\n", "").planted("model_held000", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'")) }
     refused("unsafe beta policy", "model_other000", "beta = 'DENY_BETA'", "beta = 'REVIEW_ONLY'", teaching)
     refused("unsafe beta policy", "model_kd11cn", "boundary = 'LIVE_ONLY'", "boundary = 'NEVER_PUBLISHED'")
     refused("unsafe beta policy", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OPEN'")
@@ -340,7 +340,7 @@ internal fun String.allowing(model: String? = null, vararg entries: String): Str
 /** The version of a release needs an entry of the registry with the stock, the version and the decision. */
 internal fun candidateChecks(text: String, teaching: String) {
     // No entry for a model that can have no beta, and those of today by their names. One that is only for Lumen Live has its betas too.
-    for ((tables, shut, open) in listOf(Triple(text, listOf("g0153", "g0058"), listOf("g0171", "kd11cn")), Triple(teaching, listOf("other000", "held000", "ext4000"), listOf("g0171")))) {
+    for ((tables, shut, open) in listOf(Triple(text, listOf("g0058"), listOf("g0153", "g0171", "kd11cn")), Triple(teaching, listOf("other000", "held000", "ext4000"), listOf("g0171")))) {
         val none = Registry.parse(tables.allowing())
         check(none.profiles.values.all { it.candidates.isEmpty() })
         val closed = none.profiles.values.filter { it.decision != Decision.OPEN && it.decision != Decision.LIVE_ONLY }

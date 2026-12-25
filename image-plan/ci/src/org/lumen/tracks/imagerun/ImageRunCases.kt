@@ -175,11 +175,10 @@ private fun answers() {
     val all = plan(form("all"), given)
     val held = registry.matrix().filter { it.boundary == Boundary.HOLD }.associate { it.key.name to "on hold" }
     same(all.images.size to all.left.mapKeys { it.key.name }, registry.planned().size to held)
-    check("g0153-v6.9.26" in held)
     fun row(pair: String) = all.images.single { it.pair.name == pair }
     // Buildable is not publishable. A check says both and publishes nothing.
     same(row("g0058-v1.7.116").beta, "no: outside of the betas")
-    same(row("kd11cn-1.1.52.6").run { beta to stable.startsWith("no: ") }, "yes" to true)
+    for (pair in listOf("g0153-v6.9.26", "kd11cn-1.1.52.6")) same(row(pair).run { beta to stable.startsWith("no: ") }, "yes" to true)
     same(row("g0111-v1.3.38").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta of this pair that a Stable could follow")
     check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
     // A beta of all is every pair but those outside of the betas, those that are never published and those without a way of delivery.
@@ -190,20 +189,14 @@ private fun answers() {
     same(ways("g0111-v1.3.38"), setOf(Way.INSTALL, Way.OTA, Way.LIVE))
     same(ways("g0111-v1.2.64"), setOf(Way.LIVE)) // DRY: a trial, and nothing for good
     for (model in listOf("g0104", "g0109", "g0110")) same(ways("$model-v1.3.1"), setOf(Way.LIVE))
-    for (pair in listOf("g0171-v1.2.11", "g0171-v1.1.78", "g0171-v1.1.66", "kd11cn-1.1.52.6")) same(ways(pair), setOf(Way.LIVE))
+    for (pair in listOf("g0171-v1.2.11", "g0171-v1.1.78", "g0171-v1.1.66", "g0153-v6.9.26", "kd11cn-1.1.52.6")) same(ways(pair), setOf(Way.LIVE))
     same(ways("g0058-v1.8.127"), setOf(Way.INSTALL, Way.OTA)) // one slot: no trial, and a computer installs it
-    same(ways("g0153-v6.9.26"), emptySet())
 
-    for (kind in listOf("check", "beta")) refused("g0153-v6.9.26: on hold") { plan(form("g0153", kind = kind), given) }
-    // A brand with nobody left is refused with the reason. As soon as one of its models is open, the others are left out with theirs.
-    for ((brand, kind, pair, reason) in listOf(listOf("dangbei", "check", "g0153-v6.9.26", "on hold"))) {
-        val open = all.images.any { registry.profiles.getValue(it.pair.model).hardware.brand == brand && (kind == "check" || it.beta == "yes") }
-        if (!open) refused("$pair: $reason") { plan(form("brand-$brand", kind = kind), given) }
-        else check(plan(form("brand-$brand", kind = kind), given).left.any { (left, why) -> left.name == pair && reason in why }) { "$pair is not left out" }
-    }
     closedModels()
-    same(plan(form("brand-jmgo", kind = "beta"), given).images.map { it.pair.name to it.ways }, live("kd11cn").first.map { "kd11cn-$it" to setOf(Way.LIVE) })
-    refused("delivery ota is not open for this pair, only live") { plan(form("kd11cn", kind = "beta", delivery = "ota"), given) }
+    for ((brand, model) in listOf("jmgo" to "kd11cn", "dangbei" to "g0153")) {
+        check(plan(form("brand-$brand", kind = "beta"), given).images.map { it.pair.name to it.ways }.containsAll(live(model).first.map { "$model-$it" to setOf(Way.LIVE) }))
+        refused("delivery ota is not open for this pair, only live") { plan(form(model, kind = "beta", delivery = "ota"), given) }
+    }
     refused("g0058-v1.7.116: outside of the betas") { plan(form("g0058", kind = "beta"), given) }
     refused("delivery ota is not open for this pair, only live") { plan(form("g0171", "v1.2.11", "beta", "ota"), given) }
     refused("delivery ota is not open for this pair, only live") { plan(form("g0104", "v1.3.1", "beta", "ota"), given) }
@@ -261,7 +254,8 @@ private fun closedModels() {
     refused("${own.name}: never published") { ask(form(own.model, kind = "beta")) }
     refused("${own.name}: never published") { ask(form(own.model, kind = "stable", version = "1.0.10"), setOf(own)) }
     for (kind in listOf("check", "beta")) refused("held000-v1.0.1: on hold") { ask(form("held000", kind = kind)) }
-    // The two are the whole brand. What can be built of it is built, and the other one is left out with its reason.
+    // The two are the whole brand. What can be built of it is built, and the other one is left out with its reason. With nobody left the brand is refused.
+    refused("held000-v1.0.1: on hold") { ask(form("brand-other", kind = "beta")) }
     same(ask(form("brand-other")).run { names() to left.mapKeys { it.key.name } }, setOf(own.name) to mapOf("held000-v1.0.1" to "on hold"))
     for ((row, reason) in listOf("held000\tv1.0.1\tneutral" to "the model is on hold", "${own.model}\t${own.stock}\tneutral" to "the model is never published")) {
         val error = runCatching { LiveStarts.parse("${LiveStarts.HEAD}\n$row", teaching.registry) }.exceptionOrNull()
@@ -332,7 +326,7 @@ private fun liveStarts() {
 
     // A decision of the owner is above every row, and a row has its source.
     for ((row, reason) in listOf("g9999\tv1.3.38\tneutral" to "line 2: g9999 v1.3.38 is not declared", "h0063\t1.3.38\tneutral" to "is not declared", "g0092\tv1.6.52\tneutral" to "is not declared",
-        "g0153\tv6.9.26\tneutral" to "the model is on hold", "g0058\tv1.8.127\tneutral" to "a projector with a single slot has no Lumen Live",
+        "g0058\tv1.8.127\tneutral" to "a projector with a single slot has no Lumen Live",
         "g0147\tv3.2.1" to "3 cells are needed", "g0147\tv3.2.1\t" to "has no source", "g0147\tv3.2.1\t-" to "has no source", "g0147\tv3.2.1\tcatalog 1, 1.0.0\ng0147\tv3.2.1\tcatalog 2, 1.0.0" to "line 3: g0147 v3.2.1 is there twice")) {
         val error = runCatching { table(row) }.exceptionOrNull()
         check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("live-starts.tsv line ") && reason in this }) { "expected \"$reason\", seen $error" }
@@ -1089,7 +1083,7 @@ private fun graphRepeat() {
 }
 
 private fun graphRefused() {
-    for ((form, reason) in listOf(emptyMap<String, String>() to "choose a model, a family, a brand or all", mapOf("target" to "g0153") to "on hold",
+    for ((form, reason) in listOf(emptyMap<String, String>() to "choose a model, a family, a brand or all",
         mapOf("target" to "g0058", "kind" to "beta") to "outside of the betas", mapOf("target" to "g0111", "stock" to "v1") to "not declared for g0111")) {
         val ran = graph("graph-refused-${reason.hashCode()}", LocalStart(form, 1))
         ran.states("plan" to "failure")
@@ -1116,9 +1110,9 @@ private fun graphButton() {
     // A form that cannot be done asks nobody for an approval. One that only our computers can refuse comes back with its reason.
     val wrong = host.start(LocalStart(mapOf("models" to "g9999"), 3, button = true), REVISION)
     wrong.states("ask" to "failure")
-    val held = host.start(LocalStart(mapOf("target" to "g0153"), 4, button = true), REVISION)
-    held.states("ask" to "success", "lumen" to "failure")
-    check("on hold" in Files.readString(root.resolve("artifacts-5/public/public.md")))
+    val shut = host.start(LocalStart(mapOf("target" to "g0058", "kind" to "beta"), 4, button = true), REVISION)
+    shut.states("ask" to "success", "lumen" to "failure")
+    check("outside of the betas" in Files.readString(root.resolve("artifacts-5/public/public.md")))
     // What an earlier run has not finished is known there alone, and so is whether it left something open.
     val again = host.start(LocalStart(mapOf("repeat" to "9002"), 6, button = true), REVISION)
     again.states("ask" to "success", "lumen" to "failure")

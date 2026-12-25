@@ -8,6 +8,7 @@ import java.security.Security
 import java.util.HexFormat
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Declaration
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
@@ -42,6 +43,8 @@ private class MatrixLab(val module: Path, private val scratch: Path) {
     private val labels = AppLabels.load(planner.registry, module.resolve("app-labels.tsv"))
     val own = planner.registry.matrix().filter { it.profile.id == MODEL }.map { it.copy(profile = it.profile.copy(recipe = "neutral")) }
     fun pairs(model: String) = planner.registry.matrix().filter { it.profile.id == model }
+    /** The rows of a model on hold. No real one is there today. */
+    fun held() = pairs("g0153").map { it.copy(boundary = Boundary.HOLD) }
     fun layout(row: Declaration) = AppLayout.resolve(planner, row.profile.id, row.stock).also(labels::attributes)
     val packages = layout(own.first()).entries.map { it.path }
     fun fresh(): Path = Files.createTempDirectory(scratch, "matrix-")
@@ -143,7 +146,7 @@ private fun at(place: Pair<Path, Int>) = "layer/${if (place.first.fileName.toStr
 private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     "sound" to {
         // A held model asks for nothing, and every stock of the model is asked.
-        val answer = ask(desk(), own + pairs("g0153"))
+        val answer = ask(desk(), own + held())
         expect(answer)
         check(answer.pairs.map { it.pair } == own && answer.unasked.isEmpty() && own.size > 1)
         "pairs=${answer.pairs.size}"
@@ -152,7 +155,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     "models" to {
         expect(ask(desk(), own + pairs("g0100")), listOf(MatrixIssue.NO_TABLES, "layer/models.tsv", null, "without a recipe"))
         // Tables of a model that nobody declares, and of one that the owner holds.
-        for ((id, declared, what) in listOf(Triple("other", own, "no pair of the registry has this model"), Triple("g0153", own + pairs("g0153"), "the registry holds this model"))) {
+        for ((id, declared, what) in listOf(Triple("other", own, "no pair of the registry has this model"), Triple("g0153", own + held(), "the registry holds this model"))) {
             val more = desk()
             Files.writeString(more.models, Files.readString(more.models) + "$id\tlike\t$MODEL\n$id\tword.MPROPF\told/conf.txt\n$id\ttag\t$id-{v}\n")
             Files.writeString(more.plans.resolveSibling("$id.tsv"), LayerTables.load(more.layer).resolve(id).text)

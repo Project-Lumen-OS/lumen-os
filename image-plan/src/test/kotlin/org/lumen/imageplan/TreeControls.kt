@@ -26,7 +26,7 @@ private fun layouts(planner: Planner): Map<String, AppLayout> {
             check(layout.declaration == row && result.put("$id-${row.stock}", layout) == null)
         }
     }
-    check(result.keys.none { it.startsWith("g0153-") } && result.size == planner.registry.planned().size)
+    check(result.size == planner.registry.planned().size)
     return result
 }
 
@@ -97,7 +97,7 @@ fun main(args: Array<String>) {
             val layouts = layouts(planner)
             confirm("verify", layouts.keys, verify(trees, layouts, run.resolve("inventory.tsv")))
         }
-        "reject" -> confirm("reject", treeCases(planner), treeTests(planner, Files.createDirectory(run.resolve("negative"))))
+        "reject" -> confirm("reject", treeCases(planner), treeTests(planner, Planner.unreviewed(teachingTables(module.resolve("registry.toml"))), Files.createDirectory(run.resolve("negative"))))
         else -> error("unknown control action")
     }
 }

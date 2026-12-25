@@ -1,0 +1,58 @@
+# The model properties the stock Dangbei S9 Ultra Max system loads at every boot: the stock /system/bin/init (XGIMI
+# build) reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. The recipe
+# (the {MPROPF} row of image-plan/layer/recipes/rs30.tsv) puts these lines into the image's product build.prop, so they
+# are set from the first second of boot, as on stock.
+# Rule: every line of the stock G0153 file except the identity keys and persist.sys.*. persist.xgimi.gmui.font.bold stands
+# there twice, and here once with the later value, which is the one that counts on stock. Stock file:
+# vendor/etc/xgimimodelname/G0153/build.prop of stock v6.9.26, read byte for byte from two user reports (both 3155 bytes,
+# sha256 b05116c96ec34c7097628e2dadbca4c56120e72f3a3ff1593baf62cffa0afa14). A report has the file as it is on the
+# projector: its copy of vendor/etc/xgimimodelname/G0171/build.prop has the sha256 of the official G0171 v1.2.11 file
+# (5cc8162f..., devices/g0171/image/g0171_model_prop.txt).
+# Against the G0171 file: its own product, Dangbei's model number and IoT keys, the trapezoid (keystone) composer keys of
+# its vendor, its font and memory keys, and the home lock of the Dangbei launcher (not in a Lumen image, so nothing
+# reads it).
+ro.product.model_number=S9UM364
+ro.product.miot_version=2
+ro.product.iot_mi=dbs9um
+ro.xgimi.product.name=Product_optimusprime
+persist.vendor.xgimi.hd_server=2
+ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr
+persist.xgimi.wifidongle.check=enable
+vendor.xgimi.softap.sta.coexist=true
+vendor.xgimi.disable.subwoofer=1
+ro.xgimi.line.cast=0
+xgimi.image4k.support=1
+vendor.mstar.hwc.framebuffer.format=1
+persist.xgimi.external.usb_bus=/dev/bus/usb/001:/dev/bus/usb/002
+ro.xgimi.internal.usb_device=1d6b:0102
+ro.xgimi.default.aipq=film
+log.tag.ANNPreparedModelBase=S
+log.tag.ANNExecutor=S
+vendor.xgimi.hwc.aa=true
+vendor.mstar.trapezoid.secure.enable=1
+vendor.mstar.trapezoid.4K.enable=1
+vendor.mstar.trapezoid.dual.gop.mode=1
+vendor.mstar.trapezoid.video.gop=0
+vendor.mstar.hwc.tcvideo.format=1
+vendor.mstar.trapezoid.resolution.switch=1
+persist.xgimi.gmui.font.bold=Semibold
+persist.xgimi.gmui.font=MiSans
+ro.vendor.xgimi.ram_size=3g
+dalvik.vm.heapgrowthlimit=192m
+dalvik.vm.heapsize=512m
+dalvik.vm.heapminfree=2m
+dalvik.vm.heapmaxfree=16m
+dalvik.vm.heaptargetutilization=0.75
+ro.hwui.texture_cache_size=48
+ro.hwui.layer_cache_size=24
+ro.hwui.path_cache_size=12
+ro.lmk.swap_free_low_percentage=35
+ro.lmk.swap_util_max=75
+dalvik.vm.usap_pool_enabled=true
+dalvik.vm.dex2oat-threads=4
+dalvik.vm.dex2oat-cpu-set=0,1,2,3
+dalvik.vm.background-dex2oat-threads=2
+dalvik.vm.background-dex2oat-cpu-set=0,1
+dalvik.vm.image-dex2oat-Xms=128m
+dalvik.vm.dex2oat-Xms=128m
+ro.vendor.lock.home=com.dangbei.leard.leradlauncher

@@ -7,6 +7,8 @@ model = 'G0153'
 codename = 'g0153'
 name = 'Dangbei S9 Ultra Max'
 slug = 'dangbeis9ultramax'
+# the RS30 line's apps without the installer and the updater
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 
 [device]
 # Lumen OS device registry: Dangbei S9 Ultra Max (G0153, Lumen codename g0153; devices/g0153/README.md). Data only,
@@ -20,25 +22,29 @@ slug = 'dangbeis9ultramax'
 # stock v6.9.26 (user reports; ro.build.date Mon Oct 26 13:55:53 CST 2026, slot _a, root through the stock
 # debugserver).
 # The gmpf table is the Flagship line's (hal_codes of vendors/xgimi/lines/rs30-flagship); the interface hash of the
-# unit's xgimi.hardware.gmpf is unread (the report has no library hashes), so it has no GmpfModel row yet: with the
-# image, after the sha256 of its gmpf libraries (devices/g0153/README.md). Kernel: the k192 row of
+# unit's xgimi.hardware.gmpf is unread (the report has no library hashes), so its GmpfModel row carries the RS30 hash
+# rule and the projector itself proves it: the G0171 hash opens the G0171 table, any other hash refuses every vendor
+# call (lumen-hal, asked before the first call of each interface). Kernel: the k192 row of
 # vendors/xgimi/image/kprofiles.tsv, its /proc/version byte-equal (both reports).
 # LUMEN OS LIVE ONLY, as the JMGO KD11CN: no official restore file exists (neither on the XGIMI firmware server nor on
 # Dangbei's firmware page), so there is no install for good, no OTA and no release channel; nothing is ever written to
-# the stock partitions. No image yet (image none): the recipe needs the stock files a full dump gives
-# (devices/g0153/README.md "What the image needs").
+# the stock partitions. Its image is the RS30 recipe with this model's identity (devices/g0153/README.md "The image").
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0153'
 vendor_firmware = 'v6.9.26'
 app_prefix = 'G0153'
 installer_id = 'dangbeis9ultramax'
-# Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16): the RS30
-# line's apps without the installer and the updater
-apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+# Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16)
 install_flow = 'live'
 fastboot_product = 'none'
-image = 'none'
+
+[build]
+# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
+codename = { fact = 'codename' }
+remote_dir = 'dangbeis9ultramax-out'
+'var.TAGP' = { fact = 'slug' }
+'var.NAME' = { fact = 'name' }
 
 [wallcolor]
 # devices/g0153/wallcolor.conf: the stock wall colour adaptation of G0153 (apps/core/lumen-wallcolor README.md), in the

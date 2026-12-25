@@ -55,7 +55,7 @@ fun main() {
         check("other000" !in teaching.betaCandidates(q, selector))
     }
     check(listOf("other000", "held000", "ext4000").none(teaching.betaCandidates(Request.ALL, "")::contains))
-    check(listOf("g0153", "g0058", "g0092").none(reg.betaCandidates(Request.ALL, "")::contains))
+    check(listOf("g0058", "g0092").none(reg.betaCandidates(Request.ALL, "")::contains))
     done += "beta-candidates"
     val workflows = Path.of("../.github/workflows")
     checkWorkflow(Files.readString(workflows.resolve("check.yml")))

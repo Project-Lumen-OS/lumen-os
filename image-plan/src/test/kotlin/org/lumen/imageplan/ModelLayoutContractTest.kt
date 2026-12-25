@@ -11,8 +11,8 @@ internal fun Registry.brandBoundaryChecks() {
         "brand review must not select by vendor"
     }
     val dangbei = betaReview(Request.GROUP, "dangbei")
-    check(dangbei["g0153"] == Beta.HOLD && dangbei.keys.all { profiles.getValue(it).hardware.brand == "dangbei" })
-    check("g0153" !in betaCandidates(Request.GROUP, "dangbei"))
+    check(dangbei["g0153"] == Beta.REVIEW_ONLY && dangbei.keys.all { profiles.getValue(it).hardware.brand == "dangbei" })
+    check("g0153" in betaCandidates(Request.GROUP, "dangbei"))
 }
 
 internal fun Planner.sharedLayoutChecks() {
@@ -72,8 +72,8 @@ private fun String.modelTable(id: String): String {
 
 internal fun heldAppOrderChecks(input: Path) {
     val snapshot = Files.readString(input)
-    val held = snapshot.modelTable("g0153")
-    val original = Registry.parse(snapshot).plan("g0153", "v6.9.26").profile.apps
+    val held = snapshot.modelTable("held000")
+    val original = Registry.parse(snapshot).plan("held000", "v1.0.1").profile.apps
     check(original.build.size == 15 && original.device.size == 13)
     // Keep length and membership intact; the 13-app device projection is ordered too.
     val reordered = listOf(original.device[1], original.device[0]) + original.device.drop(2)

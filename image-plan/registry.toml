@@ -332,15 +332,15 @@ beta = 'REVIEW_ONLY'
 [model_g0153]
 parent = 'layer_rs30_flagship'
 flow = 'live'
+buildApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 stock = 'v6.9.26'
 brand = 'dangbei'
 members = 'g0153'
 recipe = 'rs30'
 revision = 'unmapped'
-beta = 'HOLD'
-boundary = 'HOLD'
-image = 'none'
+beta = 'REVIEW_ONLY'
+boundary = 'LIVE_ONLY'
 
 [model_g0155]
 parent = 'layer_rs30_flagship'

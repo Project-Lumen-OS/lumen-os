@@ -182,7 +182,7 @@ internal fun stableReachCases(registry: Registry, module: Path): Map<String, () 
         "registry-route" to {
             fun at(line: ModelStock) = blocks(BETA1, line = line, from = feed.copy(stable = stable(STABLE, full(BETA1, target = line))))
             for (open in listOf(z9x, ModelStock("h0063", "v1.3.38"), ModelStock("g0118", "v6.17.12"))) same(at(open), emptySet<Block>())
-            // Live only, with an update engine and without one, and held. A package alone does not open a route.
+            // Live only, with an update engine and without one. A package alone does not open a route.
             for (shut in listOf(ModelStock("g0171", "v1.2.11"), ModelStock("g0153", "v6.9.26"), ModelStock("kd11cn", "1.1.52.6"),
                 ModelStock("g0104", "v1.3.1"))) same(at(shut), setOf(NO_OTA_ROUTE))
             for (unknown in listOf("g0092", "o1", "G0082", "")) same(at(ModelStock(unknown, z9x.stock)), setOf(UNKNOWN_LINE))

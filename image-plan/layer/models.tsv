@@ -286,6 +286,14 @@ g0110	word.MPROPF	devices/g0110/image/g0110_model_prop.txt
 g0110	word.NAME	XGIMI MIRA 4K Pro
 g0110	word.PRODUCT	Product_bollywoodpro
 g0110	word.TAGP	mira4kpro
+g0153	like	g0104
+g0153	word.ALLOWF	devices/g0153/image/g0153_blobs_allow.txt
+g0153	word.MODEL	G0153
+g0153	word.MPROPF	devices/g0153/image/g0153_model_prop.txt
+g0153	word.NAME	Dangbei S9 Ultra Max
+g0153	word.PRODUCT	Product_optimusprime
+g0153	word.TAGP	dangbeis9ultramax
+g0153	budget	3036237824
 g0130	recipe	hb
 g0130	base	arm32
 g0130	flag	install

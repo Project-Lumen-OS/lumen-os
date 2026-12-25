@@ -344,8 +344,8 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
         for (version in listOf("1.0.9", "1.0.11")) {
             expect(request, observe(finished, source.copy(stables = listOf(stable(version, max)))), RELEASE_CHANGED.at(max))
         }
-        // Common Live limits still apply when someone admits a held or unsupported pair and lists it anyway.
-        for (blocked in listOf(ModelStock("g0153", "v6.9.26"), ModelStock("g0118", "v6.16.24"), max.copy(stock = "v0.0.0"))) {
+        // Common Live limits still apply when someone admits a pair that was never started or an unsupported one and lists it anyway.
+        for (blocked in listOf(ModelStock("g0147", "v3.2.1"), ModelStock("g0118", "v6.16.24"), max.copy(stock = "v0.0.0"))) {
             val claimed = Source(emptyList(), listOf(stable("1.0.10", blocked)), setOf(blocked))
             val empty = catalogs.associateWith { ClientView(emptyMap(), emptyMap()) }
             val listed = empty.mapValues { it.value.copy(stable = mapOf(blocked to onStable("1.0.10"))) }

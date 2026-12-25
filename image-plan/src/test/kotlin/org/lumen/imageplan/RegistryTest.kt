@@ -45,28 +45,30 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             val same = registry.profiles.filterValues { it.apps.build.sorted() == it.apps.device.sorted() }
             // Only a decision makes the two lists differ in more than their order.
             check(registry.profiles.filterValues { it.decision == Decision.HOLD || it.decision == Decision.OUTSIDE_WAVE }.keys == registry.profiles.keys - same.keys)
-            check(listOf("g0153", "g0058").none(same::containsKey))
+            check("g0058" !in same)
             check(registry.profiles.getValue("g0058").apps.device.isEmpty())
             val swapped = same.filterValues { it.apps.build != it.apps.device }
             check(swapped.keys.containsAll(setOf("g0100", "g0111", "h0061", "h0062", "h0063")))
             check(swapped.values.map { it.origins["buildApps"] }.containsAll(setOf("layer_x50_ultra", "layer_titan")))
             check(registry.profiles.getValue("g0082").apps.build.size == 16)
             check(registry.profiles.getValue("g0171").apps.build.size == 15)
-            val hold = registry.profiles.getValue("g0153")
+            // A model that is only for Lumen Live and has no way of updates has neither the installer nor the updater.
+            check(registry.profiles.getValue("g0153").run { apps.build.size == 13 && apps.build == apps.device && routes.flow == "live" && routes.engine == "none" })
+            val hold = teaching.registry.profiles.getValue("held000")
             check(hold.apps.build.size == 15 && hold.apps.device.size == 13)
             check(hold.apps.build.filterNot { it == "LumenDsuInstall" || it == "LumenUpdater" } == hold.apps.device)
             check(hold.routes.image == "none" && hold.routes.flow == "live" && hold.routes.engine == "none")
-            val plan = planner.plan(hold.id, hold.versions.single())
+            val plan = teaching.plan(hold.id, hold.versions.single())
             check(plan.events.map { it.action } == listOf("select", "target", "component", "review", "store", "hold"))
         },
         "limits" to {
             val rows = registry.matrix()
             // The decisions of the owner by name.
             check(rows.any { it.profile.id == "g0171" } && rows.any { it.profile.id == "g0153" } && rows.any { it.profile.id == "kd11cn" })
-            check(registry.planned().none { it.profile.id == "g0153" } && registry.planned() == rows - rows.filter { it.boundary == Boundary.HOLD }.toSet())
+            check(registry.planned() == rows - rows.filter { it.boundary == Boundary.HOLD }.toSet())
+            check(teaching.registry.run { matrix().any { it.profile.id == "held000" } && planned().none { it.profile.id == "held000" } })
             for (r in rows) {
-                if (r.profile.id == "g0171" || r.profile.id == "kd11cn") check(r.boundary == Boundary.LIVE_ONLY)
-                if (r.profile.id == "g0153") check(r.boundary == Boundary.HOLD)
+                if (r.profile.id in setOf("g0153", "g0171", "kd11cn")) check(r.boundary == Boundary.LIVE_ONLY)
                 rejects("unknown stock") { planner.plan(r.profile.id, "v0.0.0") }
                 rejects("unknown stock") { planner.plan(r.profile.id, r.stock + " ") }
             }
@@ -83,7 +85,7 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
         "operations" to { planner.operationChecks() },
         "stock-ownership" to { planner.stockOwnershipRegression() },
         "brand-component" to { planner.brandComponentRegression() },
-        "hold-app-order" to { planner.heldAppOrderRegression() },
+        "hold-app-order" to { teaching.heldAppOrderRegression() },
         "brand-boundary" to { registry.brandBoundaryChecks() },
         "shared-layout" to { planner.sharedLayoutChecks() },
         "layout-abi" to { planner.layoutAbiChecks(); planner.layoutAbiRegression() },
@@ -148,7 +150,7 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
             rejects("unsafe beta policy") { Registry.parse(words.replace("DENY_BETA", "REVIEW_ONLY")) }
             rejects("unknown target") { Registry.parse(base.replace("arm64", "cpu")) }
         },
-        "held-app-order" to { heldAppOrderChecks(input) },
+        "held-app-order" to { heldAppOrderChecks(teachingTables(input)) },
         "excluded-model-ingress" to { excludedModelIngressChecks(input) },
         "public-image" to { planner.publicImageChecks() }
     )

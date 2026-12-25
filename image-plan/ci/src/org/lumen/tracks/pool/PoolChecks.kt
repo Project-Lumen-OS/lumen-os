@@ -6,6 +6,7 @@ import java.time.Instant
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Decision
+import org.lumen.imageplan.Declaration
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Target
 
@@ -33,21 +34,20 @@ private fun PoolPlanner.preview(jobs: List<Job>, runners: List<Runner>,
 private fun Preview.placements() = assignments.associate { it.jobId to it.runnerId }
 private fun Preview.reasons() = blocked.associate { it.jobId to it.reason }
 
-private fun matrix(planner: Planner, pool: PoolPlanner) {
+private fun matrix(planner: Planner, pool: PoolPlanner, teaching: Planner) {
     val rows = planner.registry.matrix()
     check(rows.size == planner.registry.profiles.values.sumOf { it.versions.size })
     check(rows.distinctBy { it.profile.id to it.stock }.size == rows.size && rows.none { it.profile.id == "g0092" })
     val layoutRows = rows.filter { it.boundary != Boundary.HOLD }
     val layouts = layoutRows.map { AppLayout.resolve(planner, it.profile.id, it.stock) }
-    check(layouts.size < rows.size && layouts.map { it.identity }.toSet().size == layouts.size)
-    val held = rows.single { it.profile.id == "g0153" }
+    check(layouts.map { it.identity }.toSet().size == layouts.size)
     val live = rows.filter { it.boundary == Boundary.LIVE_ONLY }
-    check(held.boundary == Boundary.HOLD && held.profile.apps.build.size == 15 && held.profile.apps.device.size == 13)
-    check(live.map { it.profile.id }.containsAll(listOf("g0171", jmgo.model)))
+    check(live.map { it.profile.id }.containsAll(listOf("g0171", "g0153", jmgo.model)))
     val inherited = live.first { it.profile.id == "g0171" }.profile
     check(inherited.capabilities.abi == Target.ARM32)
-    check(inherited.origins.getValue("abi").startsWith("layer_") && inherited.origins["abi"] == held.profile.origins["abi"])
-    check(inherited.routes.engine == "update_engine" && inherited.beta != held.profile.beta)
+    val dangbei = live.single { it.profile.id == "g0153" }.profile
+    check(inherited.origins.getValue("abi").startsWith("layer_") && inherited.origins["abi"] == dangbei.origins["abi"])
+    check(inherited.routes.engine == "update_engine" && dangbei.routes.engine == "none")
     check(planner.registry.profiles.getValue("g0082").capabilities.abi == Target.ARM64)
     val jobs = rows.mapIndexed { i, row ->
         job(i, ModelStock(row.profile.id, row.stock),
@@ -62,8 +62,13 @@ private fun matrix(planner: Planner, pool: PoolPlanner) {
     check(plan.assignments.single { it.pair == jmgo }.mode == Mode.LIVE_REVIEW)
     // Everybody who is left out has a decision for it, and nobody with one is taken.
     val out = mapOf(Decision.HOLD to Reason.MODEL_HOLD, Decision.OUTSIDE_WAVE to Reason.MODEL_OUTSIDE_WAVE)
-    check(plan.blocked.map { it.pair to it.reason }.toSet() == rows.mapNotNull { row -> out[row.profile.decision]?.let { ModelStock(row.profile.id, row.stock) to it } }.toSet())
-    check(plan.blocked.map { it.pair.model }.toSet().containsAll(setOf("g0153", "g0058")))
+    fun Preview.leavesOut(rows: List<Declaration>, vararg models: String) = check(blocked.map { it.pair.model }.toSet().containsAll(models.toSet()) &&
+        blocked.map { it.pair to it.reason }.toSet() == rows.mapNotNull { row -> out[row.profile.decision]?.let { ModelStock(row.profile.id, row.stock) to it } }.toSet())
+    plan.leavesOut(rows, "g0058")
+    // No real model is on hold today, and the teaching tables have one.
+    val others = teaching.registry.matrix()
+    PoolPlanner(teaching).preview(others.mapIndexed { i, row -> job(i, ModelStock(row.profile.id, row.stock), if (row.boundary == Boundary.LIVE_ONLY) Mode.LIVE_REVIEW else Mode.DECLARATION_REVIEW) },
+        listOf(runner(32, setOf(Target.ARM32), memory = 1000, disk = 1000, slots = others.size, total = budget), runner(64, memory = 1000, disk = 1000, slots = others.size, total = budget))).leavesOut(others, "held000", "ext4000")
     println("scope: ${rows.size} registry pairs, ${layouts.size} checked app layouts, ${plan.assignments.size} provisional review assignments; " +
         "left out=${plan.blocked.groupingBy { it.reason }.eachCount()} live_only=${live.size}")
 }
@@ -149,7 +154,7 @@ fun main(args: Array<String>) {
     val pool = PoolPlanner(planner)
     val selector = args[1]
     when (selector) {
-        "matrix-plan-assignment" -> matrix(planner, pool)
+        "matrix-plan-assignment" -> matrix(planner, pool, Planner.unreviewed(module.resolve("src/test/fixtures/registry/registry.toml")))
         "free-capacity" -> capacity(pool)
         "aging-after-pressure" -> aging(pool)
         "runner-loss" -> loss(pool)

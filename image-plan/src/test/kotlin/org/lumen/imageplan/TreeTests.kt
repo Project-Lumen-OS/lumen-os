@@ -21,8 +21,8 @@ internal fun treeCases(planner: Planner): List<String> = modelCases +
     planner.registry.matrix().filterNot { it.boundary == Boundary.HOLD }.map { "bindings/${it.profile.id}-${it.stock}" } +
     Target.entries.flatMap { abi -> targetCases.map { "${abi.system}/$it" } }
 
-/** The cases that this run has completed. */
-internal fun treeTests(planner: Planner, scratch: Path): List<String> {
+/** The cases that this run has completed. No real model is on hold today, so [teaching] has the one that is refused. */
+internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path): List<String> {
     val passed = mutableListOf<String>()
     var denied = 0
     fun deny(case: String, reason: String, test: () -> Unit) {
@@ -33,8 +33,9 @@ internal fun treeTests(planner: Planner, scratch: Path): List<String> {
     }
     fun resolve(model: String, revision: String) = AppLayout.resolve(planner, model, revision)
     val profiles = planner.registry.profiles
-    val held = profiles.getValue("g0153")
-    deny("held-model", "held profile") { resolve(held.id, held.versions.single()) }
+    val shared = profiles.getValue("g0153").capabilities.component
+    val held = teaching.registry.profiles.getValue("held000")
+    deny("held-model", "held profile") { AppLayout.resolve(teaching, held.id, held.versions.single()) }
     deny("unlisted-model", "unknown model") { resolve("g0092", "v1.0.0") }
     deny("absent-model", "unknown model") { resolve("absent", "v1.0.0") }
     deny("unknown-stock", "unknown stock") { resolve("g0082", "v0.0.0") }
@@ -48,9 +49,8 @@ internal fun treeTests(planner: Planner, scratch: Path): List<String> {
         val inputs = base.controls()
         val tree = AppTree(base, inputs, CONTROL_TIME)
         check(ids.add(tree.identity) && d == base.declaration)
-        check(p.id !in setOf("g0171", "kd11cn") || d.boundary == Boundary.LIVE_ONLY)
+        check(p.id !in setOf("g0153", "g0171", "kd11cn") || d.boundary == Boundary.LIVE_ONLY)
         check(p.id != "g0058" || p.beta == Beta.OUTSIDE_WAVE)
-        val shared = held.capabilities.component
         val changed = AppLayout.resolve(planner, p.id, d.stock, revisions = mapOf(shared to 2))
         check((changed.identity != base.identity) == (p.capabilities.component == shared))
         if (changed.identity != base.identity) affected++

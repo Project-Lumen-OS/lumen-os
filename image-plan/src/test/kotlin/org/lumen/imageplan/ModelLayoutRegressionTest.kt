@@ -79,19 +79,19 @@ internal fun Planner.heldAppOrderRegression() {
     val device = ("LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome " +
         "LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay " +
         "LumenFiles LumenStore").split(' ')
-    val held = plan("g0153", DANGBEI_STOCK)
+    val held = plan("held000", "v1.0.1")
     check(held.declaration.boundary == Boundary.HOLD && held.declaration.profile.beta == Beta.HOLD)
-    // RS30 declares arm32. Neither Flagship nor this held model overrides that fact.
+    // The layer declares arm32, and the held model does not override that fact.
     // No layout or resource target is required to inspect a declaration.
     val abi = held.declaration.profile.capabilities.abi
     check(abi == Target.ARM32 && abi.system == "arm32" && abi.primary == "armeabi-v7a") {
-        "G0153 inherited declaration ABI"
+        "inherited declaration ABI of the held model"
     }
     val target = held.events.single { it.action == "target" }
-    check(target.enabled && target.item == abi.system && target.output == abi.primary) { "G0153 target ABI" }
-    check(held.declaration.profile.apps.build == build) { "G0153 build order (15)" }
-    check(held.declaration.profile.apps.device == device) { "G0153 device order (13)" }
+    check(target.enabled && target.item == abi.system && target.output == abi.primary) { "target ABI of the held model" }
+    check(held.declaration.profile.apps.build == build) { "build order of the held model (15)" }
+    check(held.declaration.profile.apps.device == device) { "device order of the held model (13)" }
     check(held.events.filter { it.enabled }.map { it.action } ==
         listOf("select", "target", "component", "review", "store", "hold"))
-    rejects("held profile") { AppLayout.resolve(this, "g0153", DANGBEI_STOCK) }
+    rejects("held profile") { AppLayout.resolve(this, "held000", "v1.0.1") }
 }

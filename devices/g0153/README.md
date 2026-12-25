@@ -1,8 +1,7 @@
 # Dangbei S9 Ultra Max (G0153): Lumen codename g0153
 
-Status (2026-12-15): registry data and menu profile only, LUMEN OS LIVE ONLY. No image yet (`image = 'none'`), no
-release, no catalog build: nothing is offered to a unit, nothing has run on one. Like the JMGO KD11CN it is never
-installed for good: there is no official restore file for it (neither on XGIMI's firmware server nor on Dangbei's
+LUMEN OS LIVE ONLY, with an image on the RS30 recipe ("The image" below). Until the first beta it has run on no
+projector. Like the JMGO KD11CN it is never installed for good: there is no official restore file for it (neither on XGIMI's firmware server nor on Dangbei's
 page), so no install, no OTA and no way-back row; Lumen OS Live runs from memory and a restart gives Dangbei back.
 
 ## Identity
@@ -24,8 +23,8 @@ Kernel profile: its banner `5.15.192-android14-11-ge5fdb87d7fa5-dirty` is the k1
 `vendors/xgimi/image/kprofiles.tsv` (RS30 G0155 v1.1.42, G0169 / G0171) byte for byte (both reports). Lumen HDR
 (`vendors/xgimi/modules/lumen-hdr-mt9681`, support.rows) loads only on driver builds proven live: none for this model.
 
-No GmpfModel row yet: the report has no library hashes, so the interface hash of its `xgimi.hardware.gmpf` is unread;
-the row (and the Flagship menu's HAL calls) comes with the image, after the sha256 of the unit's gmpf libraries.
+GmpfModel row G0153 with the RS30 hash rule: the report has no library hashes, so the interface hash of its
+`xgimi.hardware.gmpf` is asked on the projector (lumen-hal) before the first call of each interface.
 
 ## Menu (`menu.json`, its own stock tree `settings_tree_product_optimusprime`)
 The Flagship line layer with the stock order of its own Keystone and Picture pages. Its `_db` nodes (newsettings
@@ -41,18 +40,33 @@ opens other SystemUI windows), lens memory, level angles, remote focus picture, 
 switch and the style filter (no node). Rainbow reduction: node and feature on (`devices/_menu/stock_anti_rbe.tsv`).
 Iris light: link unread (`devices/_menu/stock_iris_light.tsv`, no xgimipq.db in a report).
 Light level, iris and dynamic black: off until a full dump. The projector app offers them only on a model with its
-GmpfModel row and its StockLight row (the f/2.0 picture modes of its own `G0153/pq` database); without them it fails
-closed, so the profile turns the three rows off and the app's host tests check exactly that
-(`apps/LumenProjector/host/activity/test/family_gaps.tsv`, check `adapter`).
+StockLight row (the f/2.0 picture modes of its own `G0153/pq` database); without it it fails closed, so the profile
+and ModelMenu.G0153 turn the three rows off and the app's host tests check exactly that
+(`apps/LumenProjector/host/activity/test/family_gaps.tsv`, check `light`). Four corner keystone and keystone reset are off
+too: what their calls do on this model is not proven without its own files. A row that is off sends nothing: the call
+gate of the model (`ModelMenu.NO_CALLS`) refuses the calls of zoom, lens shift, projection mode, corners and keystone
+reset whoever asks.
 
 ## Remote
 Dangbei remote, HID 1d5a:c081 (the xgimi_rc_ai ids, `Vendor_1d5a_Product_c081.kl` in /vendor), advertised "Dangbei";
 its remote firmware string (`persist.xgimi.rc.version` of both reports) matches no focus picture rule of `vendors/xgimi/remotes/focus_guide.tsv` (`vendors/xgimi/remotes/`). IR receiver and keypad as every XGIMI.
 
-## What the image needs
-The Lumen Installer report has no file hashes: the blobs list (the G0169 / G0171 set: two system_ext MTK libraries,
-libcodec2_soft_common, the VNDK APEX libstagefright_foundation, the audio policy, nativeui and the gmpf NDK library),
-the gmpf interface hash (GmpfModel), the key layout files, framework-res (CEC table) and `xgimipq.db` (iris light) need
-the unit's own files or their sha256. One read-only sha256 list of the stock partitions (or one full LumenDump)
-settles them: equal to the G0171 files = the RS30 recipe as for the G0169; any other file = that file from a full dump.
-Kit: the working notes (signing computer).
+## The image
+The RS30 recipe (`image-plan/layer/recipes/rs30.tsv`) with this model's identity (`image-plan/layer/models.tsv`), without
+its rows for updates and for an installation, as MIRA and AURA have it. What it takes and where each piece is proven:
+- Model props: `image/g0153_model_prop.txt`, the stock `vendor/etc/xgimimodelname/G0153/build.prop` byte for byte from the
+  reports (a report's copy of the G0171 file equals the official one, so the section is exact).
+- Kernel (uffd GC, 32-bit compat, the k192 port hub): the kernel build of the G0171 v1.2.11, by its banner.
+- Stock files: `image/g0153_blobs_allow.txt`, the G0171 set. The audio policy source is proven equal from the reports. The
+  codec libraries, nativeui and the gmpf NDK library are hashed on the projector by the blobs reader, and a file of another
+  hash is refused alone (no partial bind of the eye protection pair): then there is no hardware codec plugin store.
+- Vendor calls: the interface hash of the projector decides when the image runs. The G0171 hash opens the G0171 table. Any
+  other hash refuses every call, and LumenEyeGuard, whose handshake starts the vendor's human detection, covers the picture.
+  Light level, iris and dynamic black stay off (no StockLight row), as do the rows that `menu.json` turns off.
+- HDMI-CEC defaults: those of the MT9681 platform, because its own framework-res is unread (`devices/_image/cec_stock.tsv`).
+
+Lumen OS Live writes only to `/data/gsi` and `/metadata/gsi` through the stock gsid. A restart goes back to Dangbei.
+
+Not known until somebody starts it: whether the picture comes up, and whether the four libraries and the interface have
+the G0171 hashes. One read-only sha256 list of the stock partitions, or one full LumenDump, answers the second question and
+would open the rows that are off today.
