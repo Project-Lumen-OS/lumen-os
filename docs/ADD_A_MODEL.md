@@ -12,7 +12,7 @@ What you may do with the image is another question. It is not signed and has the
 
 ## 1. Ask the projector
 
-`adb shell getprop` under the original firmware prints the properties, and nothing on the projector is changed. The last two rows are a file and the boot image of the firmware:
+`adb shell getprop` under the original firmware prints the properties, and nothing on the projector is changed. The last three rows are a file, the boot image and the vendor partition of the firmware:
 
 | what | what for |
 |---|---|
@@ -22,6 +22,7 @@ What you may do with the image is another question. It is not signed and has the
 | `ro.vendor.xgimi.product.name` | the product name. The installer refuses a projector that says another one |
 | `/proc/version` (`adb shell cat /proc/version`) | `kernel` in `[device]`: the name of the row with this line in `vendors/<maker>/image/kprofiles.tsv` |
 | `CONFIG_USERFAULTFD` in its boot image (`python3 platform/kernel/tools/kabi.py config BOOT_IMAGE`) | `uffd` in `[image]`, and with it the Android base ([BASE.md](BASE.md)) |
+| the library of the interface `gmpf` in its vendor partition (`python3 tools/hal/hidl_stock.py LIB`, or `bash tools/hal/aidl_stock.sh LIB JAR OUT`) | the numbers of its calls, to compare them with the table of the nearest family |
 
 **A fact that nobody has read has a word of its own.** `uffd = 'unread'`, `kernel = 'none'` (then no module of Lumen is in the image), `hdmi_receiver = 'no'`, a row of the menu that is off with the state `unread`
 ([the menu](../devices/README.md#the-menu)). Never write the value of a sister because it is probably the same: two firmwares with one name for an interface can have other numbers for its calls, and a wrong number moves a motor or switches a laser.
@@ -208,7 +209,7 @@ For a projector whose hardware nobody here can speak to yet, of a new maker or a
 
 Nothing below `vendors/xgimi` is needed, and nothing there may be taken into the app of another maker: if two makers need a class, it moves to `apps/LumenProjector/parts` or `apps/core`.
 
-**1. Say who the maker is.** `vendors/<maker>/vendor.conf` has `name`, `model_prop` (the property with the model code), `families` (the names of its interfaces) and what can read a dump of its stock, or `none`. `live.conf` says to the app Lumen OS Live how it finds out the
+**1. Say who the maker is.** `vendors/<maker>/vendor.conf` has `name`, `model_prop` (the property with the model code) and `families` (the names of its interfaces). `live.conf` says to the app Lumen OS Live how it finds out the
 model and the stock version and how it gets root, and `trial.sh.in` is the start from a computer. Both formats are explained at the head of the files of XGIMI. Without the first one `guardRegistry` says `vendor <maker> has no vendors/<maker>/vendor.conf`,
 without `trial.sh.in` the kit of a release stops with `the start of a trial on the stock system of this vendor`.
 
