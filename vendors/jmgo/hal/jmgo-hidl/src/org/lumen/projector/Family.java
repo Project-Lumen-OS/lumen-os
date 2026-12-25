@@ -78,6 +78,11 @@ public final class Family {
         return false;
     }
 
+    /** recents.RecentsActivity: Lumen has no eye protection window on this family. */
+    public static boolean eyeCovered(Context ctx) {
+        return false;
+    }
+
     /** KeyReceiver: the shared Turn off screen rule; JMGO's light off for it is not wired yet, so it never turns off
      *  (the row stays off in the menu profile) and no key is eaten. */
     static org.lumen.menu.LampOff lampOff(Context ctx) {

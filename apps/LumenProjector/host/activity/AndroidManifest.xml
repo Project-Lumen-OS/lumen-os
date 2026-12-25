@@ -52,6 +52,10 @@
     <permission
         android:name="org.lumen.projector.permission.STANDBY_STATE"
         android:protectionLevel="signature" />
+    <!-- Lumen Home's Customize asks home.LauncherSwitcher to switch the home screen -->
+    <permission
+        android:name="org.lumen.projector.permission.SET_LAUNCHER"
+        android:protectionLevel="signature" />
     <!-- the HDMI app shows its messages on the shared card (ui.NotifyRequestReceiver) -->
     <permission
         android:name="org.lumen.projector.permission.NOTIFY"
@@ -205,6 +209,33 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Recent apps on the long press of Home, as in the core manifest: the ASSIST target of the ASSISTANT role
+             (invocation_type 5 = the long press; any other assist goes to Lumen Home's search). -->
+        <activity
+            android:name="org.lumen.projector.recents.RecentsActivity"
+            android:exported="true"
+            android:label="@string/recents_title"
+            android:theme="@style/Theme.Z9x.Recents"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:resizeableActivity="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="org.lumen.projector.home.LauncherRequestReceiver"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.SET_LAUNCHER">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".KeyReceiver"
             android:exported="true">

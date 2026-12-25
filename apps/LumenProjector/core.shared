@@ -99,6 +99,7 @@ res/values/strings_recents.xml
 
 # colours, themes, drawables, layout
 res/values/themes.xml
+res/values/themes_recents.xml
 
 # Java without device seams: these classes use only each other, Android and org.lumen.projector.R (the
 # resources above); OverlayHost also uses org.lumen.menu.KeyTools of apps/core/lumen-menu, which every projector
@@ -129,12 +130,15 @@ src/org/lumen/projector/ui/Notify.java
 src/org/lumen/projector/ui/CoreOverlay.java
 src/org/lumen/projector/ui/NotifyRequestReceiver.java
 src/org/lumen/projector/power/WakeCurtain.java
+src/org/lumen/projector/home/HomeScreens.java
 src/org/lumen/projector/home/HomeSearch.java
 src/org/lumen/projector/home/LauncherSwitcher.java
 src/org/lumen/projector/home/LauncherRequestReceiver.java
 src/org/lumen/projector/home/TileAction.java
 src/org/lumen/projector/AppSlots.java
 src/org/lumen/projector/sys/BootReason.java
+src/org/lumen/projector/sys/AndroidBoot.java
+src/org/lumen/projector/sys/CastOff.java
 src/org/lumen/projector/mem/ProtectedSet.java
 src/org/lumen/projector/recents/RecentsModel.java
 src/org/lumen/projector/recents/RecentsView.java

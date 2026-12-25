@@ -50,7 +50,7 @@ final class ModuleScreens implements ValueSource {
     private static final Set<FeatureId> MINE = EnumSet.noneOf(FeatureId.class);
 
     static {
-        for (FeatureId f : FeatureId.values()) if (f.own() && !InputPictures.ROWS.contains(f)) MINE.add(f);
+        for (FeatureId f : FeatureId.values()) if (f.own() && !InputPictures.ROWS.contains(f) && !HomeRows.ROWS.contains(f)) MINE.add(f);
     }
 
     private final Context app;

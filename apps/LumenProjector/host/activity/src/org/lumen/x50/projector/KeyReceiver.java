@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.lumen.menu.LampOffKey;
 import org.lumen.menu.MenuRequest;
@@ -19,6 +20,7 @@ import org.lumen.menu.KeyTools;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.projector.recents.RecentsActivity;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -371,15 +373,28 @@ public final class KeyReceiver extends BroadcastReceiver {
         return top == null ? null : top.getPackageName();
     }
 
+    /** As {@link #topPackage}, past the recent apps, which ask what is under them while they open. */
+    static String packageUnderRecents(Context c) {
+        for (ComponentName a : front(c, 2)) {
+            if (a == null) return null;
+            if (!RecentsActivity.class.getName().equals(a.getClassName())) return a.getPackageName();
+        }
+        return null;
+    }
+
     private static ComponentName top(Context c) {
+        List<ComponentName> t = front(c, 1);
+        return t.isEmpty() ? null : t.get(0);
+    }
+
+    /** The activities on top of the first {@code n} tasks, the front one first; none when Android does not say. */
+    private static List<ComponentName> front(Context c, int n) {
+        List<ComponentName> out = new ArrayList<>();
         try {
-            ActivityManager am = c.getSystemService(ActivityManager.class);
-            List<ActivityManager.RunningTaskInfo> t = am.getRunningTasks(1);
-            if (t == null || t.isEmpty()) return null;
-            return t.get(0).topActivity;
+            for (ActivityManager.RunningTaskInfo t : c.getSystemService(ActivityManager.class).getRunningTasks(n)) out.add(t.topActivity);
         } catch (RuntimeException e) {
             Log.w(App.TAG, "front task: " + e);
-            return null;
         }
+        return out;
     }
 }

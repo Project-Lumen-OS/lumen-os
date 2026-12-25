@@ -37,7 +37,7 @@ import java.util.Set;
  * <li>P5 First-boot disable: the APEX apps of speed/proposed/first_boot_disable.txt are disabled while
  *     their state is DEFAULT (a state the user chose is respected).</li>
  * <li>ensureAssistant: the ASSISTANT role (long-press HOME = Recents, invocation_type 5) is given to
- *     org.lumen.projector only when it is empty or its holder is gone; a user's choice is never overridden.</li>
+ *     the projector app only when it is empty or its holder is gone; a user's choice is never overridden.</li>
  * </ul>
  * P4 (standby trim) is gone in Lumen OS 1.0: the projector suspends (STR) instead of idling for minutes.
  * Everything runs on the worker "lumen-mem". Logs: tag Z9xMem / Z9xRecents.
@@ -234,7 +234,7 @@ public final class MemoryGuard {
         }
     }
 
-    /** lumen-mem: ASSISTANT role -> org.lumen.projector only when empty or its holder is gone. */
+    /** lumen-mem: ASSISTANT role -> this app only when empty or its holder is gone. */
     private static void ensureAssistant(Context app) {
         try {
             RoleManager rm = app.getSystemService(RoleManager.class);

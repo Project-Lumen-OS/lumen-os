@@ -10,7 +10,6 @@ import android.util.Log;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
-import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.remote.RemotePairing;
 import org.lumen.remote.RemoteState;
@@ -30,7 +29,6 @@ public final class SetupBridgeProvider extends SetupBridge {
 
     private static final long UI_WAIT_MS = 400;
     private static final long TOGGLE_WAIT_MS = 1_200;
-    private static final long LAUNCHER_WAIT_MS = 5_500;
     private static final long CURTAIN_CACHE_MS = 1_000;
     private static final long CURTAIN_FIRST_WAIT_MS = 150;
 
@@ -98,13 +96,6 @@ public final class SetupBridgeProvider extends SetupBridge {
                 if (name == null || !x.containsKey("on")) return err("denied");
                 if (!Family.setupHas(name)) return err("unsupported");
                 return toggles(app, name, x.getBoolean("on"));
-            }
-            case "set_launcher": {
-                String target = x.getString("target");
-                if (!LauncherSwitcher.MODE_LUMEN.equals(target) && !LauncherSwitcher.MODE_CLASSIC.equals(target)) {
-                    return err("denied");
-                }
-                return LauncherSwitcher.applySync(app, target, "setup bridge", LAUNCHER_WAIT_MS);
             }
             default:
                 return null;

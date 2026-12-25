@@ -185,9 +185,9 @@ public enum FeatureId {
     /** HDMI-CEC page */
     SETTINGS_CEC("settings.cec", FeatureKind.SCREEN, Trait.SETUP_GATED),
     /** recent apps */
-    SETTINGS_RECENTS("settings.recents", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
+    SETTINGS_RECENTS("settings.recents", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** home screen choice; options lumen, classic */
-    SETTINGS_LAUNCHER("settings.launcher", FeatureKind.CHOICE, Trait.CLOSE_FIRST, Trait.SETUP_GATED, Trait.SKIP_SAME),
+    SETTINGS_LAUNCHER("settings.launcher", FeatureKind.CHOICE, Trait.OWN, Trait.CLOSE_FIRST, Trait.SETUP_GATED, Trait.SKIP_SAME),
     /** horizontal tilt of the projector, as text */
     KEYSTONE_ANGLE_H("keystone.angle_h", FeatureKind.INFO),
     /** vertical tilt of the projector, as text */

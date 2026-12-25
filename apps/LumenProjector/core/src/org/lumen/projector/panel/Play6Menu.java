@@ -8,6 +8,7 @@ import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.projector.Device;
 import org.lumen.projector.Ui;
+import org.lumen.projector.home.HomeScreens;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -39,7 +40,7 @@ public final class Play6Menu {
         boolean eye = Device.hasEyeProtection();
         if (sStore == null || eye != sEye) {
             Context app = c.getApplicationContext();
-            sStore = AppStore.of(app, new Play6Features(app, eye));
+            sStore = AppStore.of(app, new Play6Features(app, eye), new HomeScreens(app));
             sEye = eye;
         }
         return sStore;

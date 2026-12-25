@@ -13,7 +13,6 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
-import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.Device;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
@@ -99,17 +98,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     public boolean ready() { return Hal.isReady(); }
 
     @Override
-    public boolean available(FeatureId feature) {
-        boolean launcher = false;
-        if (FeatureId.SETTINGS_LAUNCHER == feature) {
-            try {
-                launcher = LauncherSwitcher.choiceAvailable(app);
-            } catch (Throwable t) {
-                Log.w(TAG, "launcher: " + t);
-            }
-        }
-        return Play6MenuGates.available(feature, eyeReady, launcher, Device.hasBattery());
-    }
+    public boolean available(FeatureId feature) { return Play6MenuGates.available(feature, eyeReady, Device.hasBattery()); }
 
     @Override
     public boolean setupDone() { return FirstSetup.done(app); }
@@ -187,13 +176,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         r.gmpf2 = sn.gmpf2 && Hal.hasGmpf2();
         r.gameMode = GameState.mode(GameState.of(sn.gameProp));
         r.eqOk = sn.eqOk;
-        try {
-            if (LauncherSwitcher.choiceAvailable(app)) {
-                r.launcher = LauncherSwitcher.MODE_CLASSIC.equals(LauncherSwitcher.currentMode(app)) ? "classic" : "lumen";
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "launcher: " + t);
-        }
         return r;
     }
 
@@ -226,7 +208,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         boolean on = "on".equals(value);
         switch (feature) {
             case SOUND_OUTPUT: sound.setOutput(value, cb); return;
-            case SETTINGS_LAUNCHER: general.setLauncher(value, cb); return;
             case LAMP_ECO: general.setEco(on, cb); return;
             case PICTURE_MODE: picture.setPictureMode(value, r, cb); return;
             case PROJECTION_MODE:
@@ -325,10 +306,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
                 if (ScreenReturnActivity.androidSettings(app, back)) return true;
                 Ui.toast(app, R.string.toast_failed);
                 return false;
-            case SETTINGS_RECENTS:
-                if (!setupDone("recent apps")) return false;
-                org.lumen.projector.recents.RecentsActivity.open(app);
-                return true;
             case BLUETOOTH:
             case NETWORK:
             case INPUT:

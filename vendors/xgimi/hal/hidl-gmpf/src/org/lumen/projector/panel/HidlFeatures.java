@@ -65,8 +65,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
             FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
             FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM, FeatureId.PROJECTION_MODE,
             FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
-            FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER, FeatureId.LAMP_OFF,
-            FeatureId.POWER_ON_AC,
+            FeatureId.LAMP_OFF, FeatureId.POWER_ON_AC,
             FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS,
             FeatureId.SETTINGS_TEMPERATURE)));
 
@@ -105,7 +104,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     @Override public boolean available(FeatureId f) {
         switch (f) {
             case BOOST: return org.lumen.projector.Family.boostStep();
-            case SETTINGS_LAUNCHER: return org.lumen.projector.home.LauncherSwitcher.choiceAvailable(app);
             default: return true;
         }
     }
@@ -216,15 +214,13 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
         return in;
     }
 
-    /** The app's own stores the 1.0.10 panel read next to the HAL (prefs, pending changes, audio, home screen). */
+    /** The app's own stores the 1.0.10 panel read next to the HAL (prefs, pending changes, audio). */
     private void addStores(HidlMenuRules.In in) {
         in.storedGameMode = prefs.getInt(KEY_GAME_MODE, -1);
         boolean u120 = prefs.getBoolean(KEY_ULTRA_120, false);
         if (in.ultra120 != null && in.ultra120 != u120) prefs.edit().putBoolean(KEY_ULTRA_120, in.ultra120).apply();   // QPC:2126
         in.storedUltra120 = u120;
         game.addPending(in);
-        in.launcherClassic = org.lumen.projector.home.LauncherSwitcher.MODE_CLASSIC.equals(
-                org.lumen.projector.home.LauncherSwitcher.currentMode(app));
         SoundEffect sub = AiSoundEngine.shownSubMode();
         in.aiSubWire = sub == null ? 1 : sub.wire;
         in.eqPresetLabel = Z9xMenuPages.eqPresetLabel(in);
@@ -328,7 +324,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
                 case ZOOM: OpticalZoomPanel.open(app, back); return true;
                 case KEYSTONE_ROTATION: RotatePanel.open(app, back); return true;
                 case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
-                case SETTINGS_RECENTS: org.lumen.projector.recents.RecentsActivity.open(app); return true;
                 case SETTINGS_SYSTEM:
                     Ui.wakeFromDream(app);
                     return ScreenReturnActivity.androidSettings(app, back);

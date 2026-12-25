@@ -10,7 +10,7 @@ import org.lumen.projector.ui.OverlayHost;
 /**
  * The modules of the persistent process on the JMGO HIDL family, in their start order, and what they do at
  * SCREEN_OFF / SCREEN_ON (the core's App asks Family.startModules, screenOff, screenOn). The shared ones this stock has
- * (the overlay windows, the menu's remote keys, the Cast receiver rule) and JMGO's own: the DLP light of stock's sleep
+ * (the overlay windows, the menu's remote keys, what Android needs after a boot) and JMGO's own: the DLP light of stock's sleep
  * and wake (org.lumen.jmgo.power.DlpLight). A module JMGO's stock has that Lumen does not drive yet is not here.
  */
 final class JmgoModules {
@@ -22,7 +22,7 @@ final class JmgoModules {
     static void start(App app) {
         try { OverlayHost.get(app); } catch (Throwable t) { Log.e(TAG, "OverlayHost", t); }
         try { org.lumen.projector.panel.ProjectorMenu.installKeys(app); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }
-        try { org.lumen.projector.sys.CastOff.install(app); } catch (Throwable t) { Log.e(TAG, "CastOff.install", t); }
+        org.lumen.projector.sys.AndroidBoot.run(app, "start");   // this app hears no BOOT_COMPLETED
         try { DlpLight.get(app); } catch (Throwable t) { Log.e(TAG, "DlpLight", t); }
     }
 

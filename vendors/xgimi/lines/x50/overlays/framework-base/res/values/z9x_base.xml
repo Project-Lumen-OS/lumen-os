@@ -10,15 +10,14 @@
      config_cecTvWakeOnOneTouchPlay _userConfigurable (true) are not repeated here: framework-res of the image has
      true for both, no product RRO sets them and the stock vendor of every firmware of these models (X50 v1.2.64,
      v1.3.38; TITAN v1.2.54, v1.2.99, v1.3.38) has no RRO on "android", so they stay true; the HDMI-CEC values of an
-     image come only from devices/_image/cec_defaults.tsv. Changing one of these values is a decision of its own; the
+     image come only from devices/_image/cec_defaults.tsv. Nor is its config_defaultAssistant, which named an app that these
+     images do not have: the projector app takes the empty role after a boot (MemoryGuard.ensureAssistant). Changing one of these values is a decision of its own; the
      RS30, MIRA and AURA images never had them and do not get them. -->
 <resources>
     <!-- 10 cached processes (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the Z9X 1.0.1 value) -->
     <integer name="config_customizedMaxCachedProcesses">10</integer>
     <!-- the UI width cap of WindowManager at 3840 over TvFrameworkOverlay's 1920 -->
     <integer name="config_maxUiWidth">3840</integer>
-    <!-- the ASSISTANT role's default holder of the Z9X base (no such app on these images: the role stays empty) -->
-    <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
     <!-- the default screensaver: the living sky of Lumen Home -->
     <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
 </resources>

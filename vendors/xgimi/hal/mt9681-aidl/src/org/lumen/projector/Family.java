@@ -41,6 +41,11 @@ public final class Family {
         }
     }
 
+    /** recents.RecentsActivity, the voice: LumenEyeGuard's cover is in front, or nobody can say what is. */
+    public static boolean eyeCovered(Context c) {
+        return org.lumen.x50.projector.X50Menu.eyeCovered(c);
+    }
+
     /** power.StandbyStateProvider "cec_wake": none (that request comes only during a lamp-only standby). */
     public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
         return null;

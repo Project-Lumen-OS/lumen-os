@@ -2,7 +2,7 @@
 # JMGO HIDL family, the patch line of devices/kd11cn/app/LumenProjector.layers (image-plan/README-apps.md):
 # sharedUserId android.uid.system (stock's caller of the shark HAL, com.jmgo.hippo, is a system uid app, so the vendor
 # policy is written for that domain), and no component whose class is not in this app yet (the core classes still
-# bound to XGIMI's HAL: manual focus, standby, recents, setup bridge, panel requests, OTA state, boot receiver, the
+# bound to XGIMI's HAL: manual focus, standby, setup bridge, panel requests, OTA state, boot receiver, the
 # screensavers; lumen-about's back to the XGIMI system; the voice assistant and its microphone permission). A core
 # change under a patched line is red: review it, then make the diff again (diff -u --label a/AndroidManifest.xml
 # --label b/AndroidManifest.xml apps/LumenProjector/core/AndroidManifest.xml NEW).
@@ -28,7 +28,7 @@
      <!-- Lumen OS 1.0: InputDevice.getBluetoothAddress (InputManagerService enforces BLUETOOTH, a normal
           install-time permission): "remote connected" = its HID input device is up (RemotePairing.hidUp). -->
      <uses-permission android:name="android.permission.BLUETOOTH" />
-@@ -233,57 +231,16 @@
+@@ -233,27 +231,8 @@
          android:supportsRtl="true"
          android:theme="@style/Theme.Z9x.Settings">
  
@@ -56,25 +56,7 @@
  
          <!-- Lumen OS 1.0: Recent apps on long-press HOME (speed spec 6). The ASSIST target of the
               ASSISTANT role (invocation_type 5 = long-press HOME shows Recents; any other assist forwards
-              to Lumen Home search). Translucent (the app just left stays visible for its thumbnail), own
-              task, never in recents, no history, no relaunch on config changes. -->
--        <activity
--            android:name=".recents.RecentsActivity"
--            android:exported="true"
--            android:label="@string/recents_title"
--            android:theme="@style/Theme.Z9x.Recents"
--            android:launchMode="singleTask"
--            android:taskAffinity=""
--            android:excludeFromRecents="true"
--            android:noHistory="true"
--            android:resizeableActivity="true"
--            android:screenOrientation="landscape"
--            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection">
--            <intent-filter>
--                <action android:name="android.intent.action.ASSIST" />
--                <category android:name="android.intent.category.DEFAULT" />
--            </intent-filter>
--        </activity>
+@@ -279,11 +258,6 @@
  
          <!-- Lumen OS 1.0 SetupBridge (setup/bridge_api.md): call() only, named methods, the signature
               permission is checked in call(). -->
@@ -86,10 +68,12 @@
  
          <!-- Lumen OS 1.0: home screen switch (Lumen Home Customize), projector shortcut tiles, updater state. -->
          <receiver
-@@ -294,29 +251,6 @@
+@@ -292,31 +266,8 @@
+             android:permission="org.lumen.projector.permission.SET_LAUNCHER">
+             <intent-filter>
                  <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
-             </intent-filter>
-         </receiver>
+-            </intent-filter>
+-        </receiver>
 -        <receiver
 -            android:name=".home.PanelRequestReceiver"
 -            android:exported="true"
@@ -103,8 +87,8 @@
 -                <action android:name="org.lumen.projector.action.BRIGHTNESS" />
 -                <action android:name="org.lumen.projector.action.GAME_MODE" />
 -                <action android:name="org.lumen.projector.action.GAME_MENU" />
--            </intent-filter>
--        </receiver>
+             </intent-filter>
+         </receiver>
 -        <receiver
 -            android:name=".power.OtaStateReceiver"
 -            android:exported="true"
@@ -116,7 +100,7 @@
  
          <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
               standby_state; the signature permission STANDBY_STATE is checked in call()). -->
-@@ -363,41 +297,16 @@
+@@ -363,41 +314,16 @@
          <!-- ===== v6.2 module "game" END ===== -->
  
          <!-- Protected system broadcasts only; system_server may deliver to non-exported receivers. -->
@@ -158,7 +142,7 @@
          <!-- ===== v6.2 module "screensaver" END ===== -->
          <!-- Problem reports (apps/core/lumen-report): the screen of the shared General row, the background scan
               and send jobs (job ids 0x4c52000N), the boot and DropBox trigger. -->
-@@ -444,14 +353,6 @@
+@@ -444,14 +370,6 @@
              android:authorities="org.lumen.about"
              android:directBootAware="false"
              android:exported="true" />

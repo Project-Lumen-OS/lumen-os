@@ -21,8 +21,6 @@ import android.util.Log;
 
 import org.lumen.projector.battery.Battery;
 import org.lumen.projector.diag.Probe;
-import org.lumen.projector.home.LauncherSwitcher;
-import org.lumen.projector.mem.MemoryGuard;
 import org.lumen.projector.panel.Play6KeystonePanel;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.Play6Sleep;
@@ -30,6 +28,7 @@ import org.lumen.projector.power.UiReady17;
 import org.lumen.remote.RemotePairing;
 import org.lumen.projector.setup.SetupBridgeProvider;
 import org.lumen.projector.setup.SetupEvents;
+import org.lumen.projector.sys.AndroidBoot;
 
 import java.util.List;
 
@@ -51,12 +50,11 @@ import java.util.List;
  * the Hal facade (IGmpf connect with a death recipient, IGmpf2 identity, the focus listener 298 / 306, the
  * vendor power listener 235 / 242, a stale manual focus stop, then power/UiReady17 307(17) once per
  * boot_id, then the connected hooks);
- * MemoryGuard.onBoot; RemotePairing.install (then the SetupBridge's remote_state reads it); the setup
+ * sys/AndroidBoot (recent apps, home screen, Cast receiver: as every projector app after a boot; the home screen waits for
+ * the first-run setup); RemotePairing.install (then the SetupBridge's remote_state reads it); the setup
  * hand-off check ({@link #resumeSetupIfNotHome}); the one-time device-name and speaker-volume fixes; the
- * sleep timer's volume restore; LauncherSwitcher.ensure (as the Z9X BootReceiver: a no-op until the
- * first-run setup is finished, then it repairs the recorded launcher choice). The focus listener comes before
- * 307(17) as in the Z9X HalController (17 last), so the events of the power-on AF / AK flow that 17 starts
- * reach the P6Focus log.
+ * sleep timer's volume restore. The focus listener comes before 307(17) as in the Z9X HalController (17 last), so the
+ * events of the power-on AF / AK flow that 17 starts reach the P6Focus log.
  *
  * First-run setup: Lumen Setup (org.lumen.setup) is on the image
  * and sets the three setup flags itself at its end. {@link #provisionIfNoSetup} sets them only when no setup
@@ -220,7 +218,8 @@ public final class Play6App {
         step("GmpfTvEvents.install", org.lumen.projector.source.GmpfTvEvents::install);
         step("AiScenePolicy.install", () -> AiScenePolicy.install(app));
         step("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app)));
-        step("MemoryGuard.onBoot", () -> MemoryGuard.onBoot(app, "start gate"));
+        // the Setup's recorded launcher choice (z9x_launcher) counts here when its set_launcher failed
+        step("AndroidBoot.run", () -> AndroidBoot.run(app, "start gate"));
         // the SetupBridge answers remote_state from RemotePairing only once it is installed here, in gate order
         step("RemotePairing.install", () -> Ui.main().post(() -> {
             RemotePairing.install(app, new org.lumen.projector.remote.ProjectorRemoteHost());
@@ -232,8 +231,6 @@ public final class Play6App {
         step("stock names", () -> fixStockNamesOnce(app));
         step("speaker volume", () -> fixSpeakerVolumeOnce(app));
         step("Play6Sleep.onGateOpen", () -> Play6Sleep.onGateOpen(app));
-        // the Setup's recorded launcher choice (z9x_launcher) when its set_launcher failed; no-op until setup ends
-        step("LauncherSwitcher.ensure", () -> LauncherSwitcher.ensure(app));
     }
 
     private static void step(String what, Runnable r) {

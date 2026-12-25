@@ -20,7 +20,7 @@ import org.lumen.remote.RemotePairing;
  * AF when moved, so Setup's "auto focus at power on" label would not describe it); toggles_get leaves the name out,
  * so Setup (unchanged, shared with Z9X / HB) hides that row, and toggle_set refuses it.
  * Only the menu's own stock sequences are reachable (Sequences / Gmpf), no generic call. Not offered: kst_fit
- * ("unsupported": Setup hides the row), set_launcher ("unsupported": Setup records the choice, as before t12).
+ * ("unsupported": Setup hides the row).
  */
 public final class X50SetupBridge extends SetupBridge {
     public X50SetupBridge() {
@@ -89,8 +89,6 @@ public final class X50SetupBridge extends SetupBridge {
                 Sequences.toggle(hal, HalToggle.MOVE_AK, x.getBoolean("on"));
                 return toggles(hal);
             }
-            case "set_launcher":
-                return err("unsupported");
             default:
                 return null;
         }

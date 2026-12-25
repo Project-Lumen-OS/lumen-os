@@ -15,6 +15,8 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.projector.home.LauncherSwitcher;
+
 /**
  * Lumen OS 1.0 SetupBridge (setup/bridge_api.md): Lumen Setup (org.lumen.setup) and Lumen Home
  * ask the persistent projector app to do hardware work. This app stays the only one that talks to the
@@ -42,6 +44,9 @@ public abstract class SetupBridge extends ContentProvider {
 
     /** Features the first-run setup may ask about; the ALICE track flips "alice" later. */
     private static final String[][] FEATURES = {{"alice", "false"}};
+
+    /** The home screen changes with an answer of Android's role service; Lumen Setup waits a little longer than this. */
+    private static final long LAUNCHER_WAIT_MS = 5_500;
 
     private final String tag;
 
@@ -101,6 +106,13 @@ public abstract class SetupBridge extends ContentProvider {
             }
             case "set_device_name":
                 return setDeviceName(app, x.getString("name"));
+            case "set_launcher": {
+                String target = x.getString("target");
+                if (!LauncherSwitcher.MODE_LUMEN.equals(target) && !LauncherSwitcher.MODE_CLASSIC.equals(target)) {
+                    return err("denied");
+                }
+                return LauncherSwitcher.applySync(app, target, "setup bridge", LAUNCHER_WAIT_MS);
+            }
             case "feature": {
                 Bundle b = ok();
                 boolean on = false;
@@ -115,12 +127,12 @@ public abstract class SetupBridge extends ContentProvider {
 
     /**
      * The family's methods (remote_state, hal_state, af_run, kst_auto, kst_fit, kst_manual, focus_manual, toggles_get,
-     * toggle_set, set_launcher): the reply, or null for a method this family leaves to the shared part.
+     * toggle_set): the reply, or null for a method this family leaves to the shared part.
      */
+    protected abstract Bundle hardware(Context app, String method, String arg, Bundle x) throws Exception;
+
     /** More fields of the ping reply (the family's device names). */
     protected void pingExtras(Bundle b) {}
-
-    protected abstract Bundle hardware(Context app, String method, String arg, Bundle x) throws Exception;
 
     /**
      * Settings.Global device_name (read by Chromecast built-in and the framework; LumenAirPlay 1.0 follows it

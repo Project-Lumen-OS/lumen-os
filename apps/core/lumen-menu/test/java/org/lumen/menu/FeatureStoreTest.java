@@ -34,8 +34,7 @@ class FeatureStoreTest {
         Confirm question;
 
         @Override public Set<FeatureId> implemented() {
-            return EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_RESET, FeatureId.GAME_SPEED, FeatureId.INPUT,
-                    FeatureId.SETTINGS_LAUNCHER);
+            return EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_RESET, FeatureId.GAME_SPEED, FeatureId.INPUT);
         }
         @Override public boolean ready() { return ready; }
         @Override public boolean setupDone() { return setup; }
@@ -54,12 +53,12 @@ class FeatureStoreTest {
         void took(MenuState after) { writes.remove(0).accept(Result.done(after)); }
     }
 
-    /** What the app keeps itself: the spoken answers. */
+    /** What the app keeps itself: the spoken answers, the home screen. */
     private static final class Voice implements ValueSource {
         String speak = "off";
         final List<String> wrote = new ArrayList<>();
 
-        @Override public Set<FeatureId> features() { return EnumSet.of(FeatureId.VOICE_SPEAK, FeatureId.DEV_NETWORK_ADB); }
+        @Override public Set<FeatureId> features() { return EnumSet.of(FeatureId.VOICE_SPEAK, FeatureId.DEV_NETWORK_ADB, FeatureId.SETTINGS_LAUNCHER); }
         @Override public void read(MenuState now, MenuState.Builder b) { b.put(FeatureId.VOICE_SPEAK, speak); }
         @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
             speak = value;

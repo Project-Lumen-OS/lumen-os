@@ -90,7 +90,7 @@ public class MenuWalkActivity extends Activity {
             notes.add(String.valueOf(t));                                    // dumped as walk.note
             android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show();
         });
-        menu = new MenuController(getApplicationContext(), AppStore.of(getApplicationContext(), dev),
+        menu = new MenuController(getApplicationContext(), AppStore.of(getApplicationContext(), dev, null),
                 getIntent().getBooleanExtra("real_pages", false) ? realPages(dev) : null, host);
         String section = getIntent().getStringExtra("section");    // "general": All settings
         live = this;

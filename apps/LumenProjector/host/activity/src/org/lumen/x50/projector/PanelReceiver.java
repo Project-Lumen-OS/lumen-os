@@ -9,6 +9,8 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.projector.recents.RecentsActivity;
+import org.lumen.system.FirstSetup;
 
 /**
  * The menu requests of other apps on this family, as the core's home.PanelRequestReceiver: {@link MenuRequest#SHOW_PANEL}
@@ -16,7 +18,8 @@ import org.lumen.projector.power.PowerKey;
  * app to itself). Guarded by org.lumen.projector.permission.SHOW_PANEL (signature, defined by this app). Extra "section"
  * is a place of the menu ({@link MenuRequest#homePlace}); it opens past the eye-protection check of
  * KeyReceiver.openMenu. Extra "action" is a tile of Home: "autofocus" = the remote's focus key, "lamp_standby" (Home's
- * Sleep) = the normal standby as the power key (this family has no lamp-only standby), "sleep_timer" = the sleep timer.
+ * Sleep) = the normal standby as the power key (this family has no lamp-only standby), "sleep_timer" = the sleep timer,
+ * "recents" = the recent apps.
  */
 public final class PanelReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
@@ -30,6 +33,8 @@ public final class PanelReceiver extends BroadcastReceiver {
             PowerActions.sleep("Lumen Home tile");
         } else if ("sleep_timer".equals(action)) {
             PowerKey.showTimer(c);
+        } else if ("recents".equals(action)) {
+            if (FirstSetup.done(c)) RecentsActivity.open(c);
         } else {
             KeyReceiver.openMenu(c, null, place(i.getAction(), action, i.getStringExtra("section")));
         }

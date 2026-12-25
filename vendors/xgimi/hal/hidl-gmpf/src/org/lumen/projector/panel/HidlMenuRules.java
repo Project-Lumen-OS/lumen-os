@@ -74,8 +74,6 @@ public final class HidlMenuRules {
         /** Game mode / speed just set and not yet read back (shown until the read agrees or the wait is over). */
         int pendingGame = -1;
         Integer pendingSpeed;
-        /** LauncherSwitcher.currentMode is classic. */
-        boolean launcherClassic;
         /** AiSoundEngine.shownSubMode: the 61 wire the AI sound label names. */
         int aiSubWire = 1;
         /** The equalizer of the current sound mode: usable, its preset label (resource name) when usable. */
@@ -220,9 +218,8 @@ public final class HidlMenuRules {
         boolean dtsStored = SoundState.dtsStored(in.soundProcess, in.dtsOn);
         b.put(FeatureId.SOUND_EQ, in.eqPresetLabel != null ? t.get(in.eqPresetLabel) : dtsStored ? t.get("eq_off_dts") : null);
         if (!ok) b.disable(FeatureId.SOUND_EQ);                         // QPC:1356 setRowEnabled(ok)
-        // ---- eye protection, home screen
+        // ---- eye protection
         b.on(FeatureId.EYE, in.eye);
-        b.put(FeatureId.SETTINGS_LAUNCHER, in.launcherClassic ? "classic" : "lumen");
         b.on(FeatureId.POWER_ON_AC, in.powerOnAc);
         b.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
         // ---- focus + keystone
@@ -445,8 +442,6 @@ public final class HidlMenuRules {
                 return new Confirm("panel_picture_reset", "panel_picture_reset_msg", "panel_reset");
             case PICTURE_RESET_ALL:                           // QPC:1114
                 return new Confirm("picture_reset_all", "picture_reset_all_msg", "panel_reset");
-            case SETTINGS_LAUNCHER:                           // QPC:1496
-                return new Confirm("launcher_row", "classic".equals(value) ? "launcher_confirm_classic" : "launcher_confirm_lumen", "launcher_switch");
             default:
                 return null;
         }

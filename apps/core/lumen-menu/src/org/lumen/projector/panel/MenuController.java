@@ -2640,6 +2640,8 @@ public final class MenuController {
         if (FeatureId.SETTINGS_PARENTAL == f) { parental().open(); return; }
         if (FeatureId.BLUETOOTH_ADD == f) { bt().openSearch(); return; }
         if (f.is(Trait.SETUP_GATED) && !setupDone(f.id)) return;
+        Note n = store.refusal(f, null);
+        if (n != null) { note(n, f); return; }
         if (f.is(Trait.OWN_SCREEN) && ModuleScreens.overMenu(f)) {   // the menu steps aside (KeyTools)
             if (!store.open(f, null)) host.toast(R.string.lumen_m_toast_failed);
             return;
@@ -2649,8 +2651,6 @@ public final class MenuController {
             closeThen(() -> { if (!store.open(f, back)) host.toast(R.string.lumen_m_toast_failed); });
             return;
         }
-        Note n = store.refusal(f, null);
-        if (n != null) { note(n, f); return; }
         Page p = devicePage(f);
         if (p != null) {
             p.setInitialFocus(-1);

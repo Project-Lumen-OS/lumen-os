@@ -81,8 +81,6 @@ public final class HbMenuGates {
             {FeatureId.EYE_ELDER_COLOR, "ELDER_COLOR"},
             {FeatureId.SETTINGS_TEMPERATURE, null},
             {FeatureId.SETTINGS_CEC, null},
-            {FeatureId.SETTINGS_RECENTS, null},
-            {FeatureId.SETTINGS_LAUNCHER, null},
             {FeatureId.POWER_ON_AC, null},
             {FeatureId.SETTINGS_UI_RESOLUTION, "UI_RESOLUTION"},
             {FeatureId.SETTINGS_DIAGNOSTICS, null},
@@ -160,11 +158,9 @@ public final class HbMenuGates {
     static final Table ALLM = new Table(FeatureId.GAME_ALLM, "signal", 1, "device", 0);
     /** Projection: auto = MOTION 8 on; table / ceiling = put mode family (DISPLAY 2 / 3, front or rear kept). */
     static final Table PROJECTION = new Table(FeatureId.PROJECTION_MODE, "auto", 0, "table", 1, "ceiling", 2);
-    /** Home screen choice. */
-    static final Table LAUNCHER = new Table(FeatureId.SETTINGS_LAUNCHER, "lumen", 0, "classic", 1);
 
     static final Table[] TABLES = {MEMC, ASPECT, HDMI_RANGE, EDID, SOUND_MODE,
-            GAME_SPEED, GAME_MODE, ALLM, PROJECTION, LAUNCHER};
+            GAME_SPEED, GAME_MODE, ALLM, PROJECTION};
 
     static Table table(FeatureId feature) {
         for (Table t : TABLES) if (t.feature == feature) return t;

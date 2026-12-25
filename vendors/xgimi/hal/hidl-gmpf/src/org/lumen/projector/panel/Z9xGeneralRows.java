@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import android.util.Log;
-
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.power.LampOffHal;
 
 import java.util.function.Consumer;
 
-/** Eye protection (152), Power On Auto Boot (543 / 544) and the home screen choice. */
+/** Eye protection (152) and Power On Auto Boot (543 / 544). */
 final class Z9xGeneralRows extends Z9xRows {
     Z9xGeneralRows(HidlFeatures menu) { super(menu); }
 
@@ -30,13 +27,6 @@ final class Z9xGeneralRows extends Z9xRows {
                     g.setPowerOnMode(on);
                     return g.getPowerOnMode() == on ? null : Result.failed(null);
                 }, cb);
-                return true;
-            }
-            case SETTINGS_LAUNCHER: {                                     // QPC:1488 (the menu closed first)
-                final String mode = "classic".equals(v) ? LauncherSwitcher.MODE_CLASSIC : LauncherSwitcher.MODE_LUMEN;
-                LauncherSwitcher.apply(app, mode, true, "quick panel",
-                        (ok, holder, err) -> Log.i(TAG, "home screen " + mode + " -> " + ok + " " + holder));
-                cb.accept(Result.done(null));
                 return true;
             }
             default:

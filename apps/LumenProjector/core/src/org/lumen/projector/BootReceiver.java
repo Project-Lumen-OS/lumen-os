@@ -14,9 +14,8 @@ import org.lumen.projector.sys.SystemFixes;
  * BOOT_COMPLETED (and LOCKED_BOOT_COMPLETED, harmless): kick the HAL handshake, the audio fixer, the
  * v6.3.1 audio path report and the v6.1 runtime system fixes (module "sys", BOOT_COMPLETED only),
  * and the v6.5 boot-dark check (StandbyController.onBootCompleted).
- * Lumen OS 1.0: Recents boot-clean, first-boot disables and the ASSISTANT role (MemoryGuard; the
- * runtime USER_UNLOCKED receiver in App triggers the same), and the launcher repair
- * (LauncherSwitcher.ensure, a no-op until the first-run setup chose a launcher).
+ * What Android itself needs after a boot is one step of every projector app (sys.AndroidBoot; the runtime
+ * USER_UNLOCKED receiver in App starts its Recents boot-clean earlier).
  */
 public final class BootReceiver extends BroadcastReceiver {
     @Override
@@ -42,16 +41,7 @@ public final class BootReceiver extends BroadcastReceiver {
         } catch (Throwable t) {
             Log.e("LumenProjector", "BootReceiver power-on source", t);
         }
-        try {
-            org.lumen.projector.mem.MemoryGuard.onBoot(ctx, "boot completed");
-        } catch (Throwable t) {
-            Log.e("LumenProjector", "BootReceiver memory guard", t);
-        }
-        try {
-            org.lumen.projector.home.LauncherSwitcher.ensure(ctx);
-        } catch (Throwable t) {
-            Log.e("LumenProjector", "BootReceiver launcher", t);
-        }
+        org.lumen.projector.sys.AndroidBoot.run(ctx, "boot completed");
         try {
             Z9xAudioFixer.onBootCompleted(ctx);
         } catch (Throwable t) {

@@ -12,10 +12,12 @@ import android.util.Log;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
+import org.lumen.projector.Family;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.mem.MemoryGuard;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.system.FirstSetup;
 import org.lumen.ui.theme.Theme;
 
@@ -27,14 +29,14 @@ import java.util.List;
  *
  * <b>Route</b> (no framework patch): Lineage's long-press HOME action SEARCH = launchAssistAction with
  * invocation_type 5 -> SearchManager.launchAssist -> SystemUI AssistManager.startAssistActivity, which
- * starts Secure.assistant = this activity (we hold the ASSISTANT role: config_defaultAssistant +
- * MemoryGuard.ensureAssistant) with the extras. invocation_type 5 shows Recents; any other value (a
- * KEYCODE_ASSIST of another remote, an app's ACTION_ASSIST) forwards to Lumen Home search (keyboard;
- * the classic launcher's voice orb, search_type 1, opens it listening, tap-to-talk) and finishes. A second long-press while Recents is up dismisses it. Short HOME goes home as
- * always (the framework's double-tap delay is removed by the Lineage platform RRO). Long-press HOME does
- * nothing before the setup completed (framework rule; checked here too).
+ * starts Secure.assistant = this activity (we hold the ASSISTANT role: MemoryGuard.ensureAssistant) with the extras.
+ * invocation_type 5 shows Recents; any other value (a KEYCODE_ASSIST of another remote, an app's ACTION_ASSIST) forwards to
+ * Lumen Home search (keyboard; the classic launcher's voice orb, search_type 1, opens it listening, tap-to-talk) and
+ * finishes. A second long-press while Recents is up dismisses it. Short HOME goes home as always (the framework's
+ * double-tap delay is removed by the Lineage platform RRO). Long-press HOME does nothing before the setup completed
+ * (framework rule; checked here too) and nothing while the eye protection covers the picture (Family.eyeCovered).
  *
- * <b>Process</b>: the persistent org.lumen.projector, so no process start: first frame target &lt; 300 ms
+ * <b>Process</b>: the persistent projector app, so no process start: first frame target &lt; 300 ms
  * after the long-press threshold (log {@code open type=5 tasks=N firstFrameMs=...}). The views and
  * drawables are released in onDestroy; only the thumbnail LruCache (&lt;= 2 MB) stays (
  * projector PSS &lt;= v6.5 + 5 MB after Recents was opened and closed).
@@ -113,6 +115,11 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
 
     /** true = show Recents; otherwise the intent was handled (search forward) and we finish. */
     private boolean dispatch(Intent i, boolean creating) {
+        if (Family.eyeCovered(this)) {
+            Log.i(TAG, "eye protection is over the picture: nothing opens");
+            finishQuietly();
+            return false;
+        }
         int type = i == null ? 0 : i.getIntExtra(EXTRA_TYPE, 0);
         if (type != TYPE_HOME_LONG_PRESS) {
             int searchType = i == null ? -1 : i.getIntExtra(EXTRA_SEARCH_TYPE, -1);
@@ -127,7 +134,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
             finishQuietly();
             return false;
         }
-        if (org.lumen.projector.power.StandbyState.isActive()) {
+        if (StandbyState.isActive()) {
             finishQuietly();
             return false;
         }

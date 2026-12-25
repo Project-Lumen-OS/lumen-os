@@ -16,6 +16,7 @@ src/org/lumen/projector/UnitModel.java
 src/org/lumen/projector/Z9xKeys.java
 src/org/lumen/projector/ak/AkOverlay.java
 src/org/lumen/projector/game/HdmiEventReceiver.java
+src/org/lumen/projector/home/HomeScreens.java
 src/org/lumen/projector/home/HomeSearch.java
 src/org/lumen/projector/home/LauncherRequestReceiver.java
 src/org/lumen/projector/home/LauncherSwitcher.java
@@ -26,6 +27,10 @@ src/org/lumen/projector/panel/QuickPanel.java
 src/org/lumen/projector/power/StandbyState.java
 src/org/lumen/projector/power/StandbyStateProvider.java
 src/org/lumen/projector/source/SourceRequestReceiver.java
+src/org/lumen/projector/recents/RecentsActivity.java
+src/org/lumen/projector/recents/RecentsModel.java
+src/org/lumen/projector/recents/RecentsView.java
+src/org/lumen/projector/sys/AndroidBoot.java
 src/org/lumen/projector/sys/CastOff.java
 src/org/lumen/projector/ui/CheckRow.java
 src/org/lumen/projector/ui/ChoiceRow.java
@@ -286,4 +291,5 @@ res/values/strings_sound.xml
 res/values/strings_stock.xml
 res/values/strings_str.xml
 res/values/themes.xml
+res/values/themes_recents.xml
 res/xml/dream_clock.xml

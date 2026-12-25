@@ -105,6 +105,9 @@ public final class X50Menu {
     /** The cover rule of the layers over the game: the eye guard in front = up, unknown front = null (layers off). */
     static Boolean eyeCoverUp(String top) { return top == null ? null : EYE_GUARD.equals(top); }
 
+    /** Nothing may open or listen now: LumenEyeGuard's window is over the picture, or what is in front is unknown. */
+    public static boolean eyeCovered(Context c) { return !Boolean.FALSE.equals(eyeCoverUp(KeyReceiver.packageUnderRecents(c))); }
+
     /**
      * App.onCreate (X50 only): the shared game menu with the X50 calls (X50GameIo) in this host. Its watcher ticks every
      * 3 s and reads the HAL and CEC only while an HDMI session is on screen (GameBridge.activePort, no call); the held

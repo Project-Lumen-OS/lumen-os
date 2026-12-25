@@ -70,7 +70,6 @@ public final class Play6MenuGatesTest {
             case PICTURE_ASPECT: return Play6MenuGates.ASPECT;
             case SOUND_MODE: return Play6MenuGates.SOUND_MODE;
             case GAME_MODE: return Play6MenuGates.GAME_MODE;
-            case SETTINGS_LAUNCHER: return Play6MenuGates.LAUNCHER;
             default: return null;
         }
     }
@@ -104,7 +103,7 @@ public final class Play6MenuGatesTest {
             check(pf != null && writable(pf, pend.substring(c + 1)), "pending " + pend + ": no wire");
         }
         for (Play6MenuGates.Table t : new Play6MenuGates.Table[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
-                Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE, Play6MenuGates.LAUNCHER}) {
+                Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE}) {
             check(new LinkedHashSet<>(Arrays.asList(t.tokens)).size() == t.tokens.length, "table tokens unique " + Arrays.toString(t.tokens));
             Set<Integer> w = new LinkedHashSet<>();
             for (int x : t.wires) w.add(x);
@@ -131,14 +130,13 @@ public final class Play6MenuGatesTest {
     void everyFeatureOfTheMenuIsImplemented() {
         Set<FeatureId> on = Play6MenuGates.implemented();
         check(on.contains(FeatureId.EYE), "eye implemented (its row only where available)");
-        for (boolean eye : new boolean[] {false, true}) for (boolean l : new boolean[] {false, true}) for (boolean bat : new boolean[] {false, true}) {
-            String at = " [eye " + eye + " launcher " + l + " battery " + bat + "]";
-            check(Play6MenuGates.available(FeatureId.EYE, eye, l, bat) == eye, "eye only with the NUI reader" + at);
-            check(Play6MenuGates.available(FeatureId.SETTINGS_LAUNCHER, eye, l, bat) == l, "home screen choice only where it switches" + at);
-            check(Play6MenuGates.available(FeatureId.LAMP_ECO, eye, l, bat) == bat, "power saving only on the battery model" + at);
+        for (boolean eye : new boolean[] {false, true}) for (boolean bat : new boolean[] {false, true}) {
+            String at = " [eye " + eye + " battery " + bat + "]";
+            check(Play6MenuGates.available(FeatureId.EYE, eye, bat) == eye, "eye only with the NUI reader" + at);
+            check(Play6MenuGates.available(FeatureId.LAMP_ECO, eye, bat) == bat, "power saving only on the battery model" + at);
             for (FeatureId f : on) {
-                if (f == FeatureId.EYE || f == FeatureId.SETTINGS_LAUNCHER || f == FeatureId.LAMP_ECO) continue;
-                check(Play6MenuGates.available(f, eye, l, bat), f + " available everywhere" + at);
+                if (f == FeatureId.EYE || f == FeatureId.LAMP_ECO) continue;
+                check(Play6MenuGates.available(f, eye, bat), f + " available everywhere" + at);
             }
         }
         for (FeatureId f : p.features()) {
@@ -182,7 +180,6 @@ public final class Play6MenuGatesTest {
         r.hdmiRange = 0;
         r.edid = 2;
         r.earc = false;
-        r.launcher = "lumen";
         return r;
     }
 
@@ -228,7 +225,7 @@ public final class Play6MenuGatesTest {
                 // always there (no mode rule)
                 for (FeatureId f : new FeatureId[] {FeatureId.EYE, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC,
                         FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER,
-                        FeatureId.SETTINGS_LAUNCHER, FeatureId.LAMP_ECO}) {
+                        FeatureId.LAMP_ECO}) {
                     check(shown(s, f) && s.has(f), f + " always shown with its value" + at);
                 }
                 // a shown value row has its value, a hidden one has none (never a value of another mode)
@@ -364,14 +361,6 @@ public final class Play6MenuGatesTest {
         r.edid = Play6MenuGates.EDID_20;
         asks("HDMI mode", Play6MenuGates.confirm(FeatureId.HDMI_EDID, "compat", r, false, false), "hdmi_mode", "hdmi_mode_note", "panel_switch");
         check(Play6MenuGates.confirm(FeatureId.HDMI_EDID, "enhanced", r, false, false) == null, "same HDMI mode: no question");
-        // home screen
-        r.launcher = "lumen";
-        asks("classic home", Play6MenuGates.confirm(FeatureId.SETTINGS_LAUNCHER, "classic", r, false, false),
-                "launcher_row", "launcher_confirm_classic", "launcher_switch");
-        r.launcher = "classic";
-        asks("Lumen home", Play6MenuGates.confirm(FeatureId.SETTINGS_LAUNCHER, "lumen", r, false, false),
-                "launcher_row", "launcher_confirm_lumen", "launcher_switch");
-        check(Play6MenuGates.confirm(FeatureId.SETTINGS_LAUNCHER, "classic", r, false, false) == null, "same home screen: no question");
         // power saving: the first time each way
         r.eco = false;
         asks("power saving on", Play6MenuGates.confirm(FeatureId.LAMP_ECO, "on", r, false, false),

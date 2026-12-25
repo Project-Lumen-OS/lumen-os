@@ -174,8 +174,6 @@ final class GmpfModules {
         if (Family.uiResolution()) {
             try { org.lumen.projector.display.UiResolution.install(app); } catch (Throwable t) { Log.e(TAG, "UiResolution.install", t); }
         }
-        // ===== Lumen OS 1.0.5: Google's Cast receiver off once (no Cast certificate for uncertified devices) =====
-        try { org.lumen.projector.sys.CastOff.install(app); } catch (Throwable t) { Log.e(TAG, "CastOff.install", t); }
     }
 
     /** HDMI 1 and 2 of these projectors, and what the family's stock player does as it starts. */

@@ -66,7 +66,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     final SharedPreferences prefs;
     /** Last snapshot read (main thread), for the synchronous open() checks. */
     private volatile Snapshot last;
-    private final HbGeneralRows general;
     private final HbPictureRows picture;
     private final HbSoundRows sound;
     private final HbGameRows game;
@@ -78,11 +77,10 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     public AidlMenuFeatures(Context ctx) {
         app = ctx.getApplicationContext();
         prefs = app.getSharedPreferences(QuickPanel.PREFS, Context.MODE_PRIVATE);
-        general = new HbGeneralRows(this);
         picture = new HbPictureRows(this);
         sound = new HbSoundRows(this);
         game = new HbGameRows(this);
-        sections = new HbRows[]{general, new HbKeystoneRows(this), new HbFocusRows(this), picture, new HbHdmiRows(this),
+        sections = new HbRows[]{new HbGeneralRows(this), new HbKeystoneRows(this), new HbFocusRows(this), picture, new HbHdmiRows(this),
                 sound, game, new HbProjectionRows(this)};
         rows = new SettingsRows(app, new org.lumen.projector.SettingsDevice(app));
     }
@@ -209,16 +207,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         // projection
         b.put(FeatureId.PROJECTION_MODE, Placement.token(sn.putMode, sn.autoReverse));
         b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(sn.putMode));
-        // settings
-        try {
-            if (org.lumen.projector.home.LauncherSwitcher.choiceAvailable(app)) {
-                boolean classic = org.lumen.projector.home.LauncherSwitcher.MODE_CLASSIC.equals(
-                        org.lumen.projector.home.LauncherSwitcher.currentMode(app));
-                b.put(FeatureId.SETTINGS_LAUNCHER, classic ? "classic" : "lumen");
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "launcher: " + t);
-        }
         return b.build();
     }
 
@@ -229,7 +217,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
         switch (feature) {
             case SOUND_OUTPUT: case SOUND_FORMAT: sound.setOutput(feature, value, cb); return;
-            case SETTINGS_LAUNCHER: general.setLauncher(value, cb); return;
             default: break;
         }
         if (feature.parent == FeatureId.PICTURE_PQ) { picture.setPq(feature.item, value, cb); return; }
@@ -358,10 +345,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
                 if (ScreenReturnActivity.androidSettings(app, back)) return true;
                 Ui.toast(app, R.string.toast_failed);
                 return false;
-            case SETTINGS_RECENTS:
-                if (!setupDone("recent apps")) return false;
-                org.lumen.projector.recents.RecentsActivity.open(app);
-                return true;
             case BLUETOOTH:
             case NETWORK:
                 // the menu's own tiles: it opens their Android pages itself, never this adapter

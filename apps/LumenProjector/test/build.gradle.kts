@@ -22,6 +22,8 @@
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors
+//                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home
+//                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {
     id("lumen.host-test")
@@ -90,6 +92,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
     "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java",
+    "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
     "org/lumen/core/android/ModuleMenu.java")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
 lumen.androidClasses(listOf(lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), core.resolve("src")), "org/lumen/x50/projector/X50SensorReader.java",

@@ -62,7 +62,7 @@ public class MenuBuildActivity extends Activity {
         try {
             ActivityPanelHost host = ActivityPanelHost.install(app,
                     (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
-            menu = new MenuController(app, AppStore.of(app, standIn()), null, host);
+            menu = new MenuController(app, AppStore.of(app, standIn(), null), null, host);
             done.add("build");
         } catch (Throwable t) {
             fail("build", t);

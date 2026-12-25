@@ -7,6 +7,7 @@ import android.util.Log;
 import org.lumen.menu.FeatureStore;
 import org.lumen.projector.Family;
 import org.lumen.projector.Ui;
+import org.lumen.projector.home.HomeScreens;
 
 import java.util.Locale;
 
@@ -37,7 +38,7 @@ public final class ProjectorMenu {
      * keys, the serial port, the game menu, Lumen Core.
      */
     public static FeatureStore store(Context c) {
-        if (sStore == null) sStore = AppStore.of(c, Family.menuFeatures(c.getApplicationContext()));
+        if (sStore == null) sStore = AppStore.of(c, Family.menuFeatures(c.getApplicationContext()), new HomeScreens(c));
         return sStore;
     }
 

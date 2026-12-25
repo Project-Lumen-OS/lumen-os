@@ -92,8 +92,6 @@ public final class Play6MenuGates {
             new int[]{3, 2, 1, 4, 12, 20});
     static final Table GAME_MODE = new Table(new String[]{"off", "on", "auto"},
             new int[]{GameState.OFF, GameState.ON, GameState.AUTO});
-    /** Home screen choice (LauncherSwitcher): 0 Lumen, 1 classic. */
-    static final Table LAUNCHER = new Table(new String[]{"lumen", "classic"}, new int[]{0, 1});
     // ------------------------------------------------------------------ the stock mode rules
 
     /**
@@ -156,7 +154,7 @@ public final class Play6MenuGates {
             FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT,
             FeatureId.INPUT, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
             FeatureId.GAME_MODE, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
-            FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER,
+            FeatureId.SETTINGS_SYSTEM,
             FeatureId.SETTINGS_AMBIENT_SPEAKER,
             FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,
     };
@@ -176,13 +174,11 @@ public final class Play6MenuGates {
     /**
      * What this unit has, asked when the menu is built (false: no row, no tile): eye protection only while the
      * image's NUI fifo reader is up (Device.hasEyeProtection: IGmpf 152 is sent only with it; Play6Menu builds the
-     * menu again when that changes), the home screen choice only where LauncherSwitcher can switch, power saving on
-     * the battery model only (stock eco_mode_switch).
+     * menu again when that changes), power saving on the battery model only (stock eco_mode_switch).
      */
-    static boolean available(FeatureId feature, boolean eyeReady, boolean launcherChoice, boolean battery) {
+    static boolean available(FeatureId feature, boolean eyeReady, boolean battery) {
         switch (feature) {
             case EYE: return eyeReady;
-            case SETTINGS_LAUNCHER: return launcherChoice;
             case LAMP_ECO: return battery;
             default: return true;
         }
@@ -202,8 +198,6 @@ public final class Play6MenuGates {
         boolean gmpf2;
         /** GameState.mode of IGmpf2 33. */
         int gameMode = GameState.UNKNOWN;
-        /** LauncherSwitcher token (lumen / classic), null when the choice is not available. */
-        String launcher;
         /** The equalizer (audio/Play6Peq) can work now (the Play 6 speaker, DTS off); null = not read. */
         Boolean eqOk;
     }
@@ -219,7 +213,7 @@ public final class Play6MenuGates {
             FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.LAMP_ECO, FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP,
             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID,
             FeatureId.PICTURE_ASPECT, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC, FeatureId.GAME_MODE,
-            FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_TEMPERATURE};
+            FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_TEMPERATURE};
 
     /**
      * The menu state of one read: the values the current mode and input have, every other row hidden (rule).
@@ -267,7 +261,6 @@ public final class Play6MenuGates {
         if (Boolean.FALSE.equals(r.eqOk)) b.hide(FeatureId.SOUND_EQ);
         b.put(FeatureId.PROJECTION_MODE, Placement.token(r.putMode, r.autoReverse));
         b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(r.putMode));
-        b.put(FeatureId.SETTINGS_LAUNCHER, r.launcher);
         b.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(r.temperature));
         // every value row without a value now: hidden (another mode or input, or its getter failed)
         MenuState probe = b.build();
@@ -320,11 +313,6 @@ public final class Play6MenuGates {
                 Integer v = EDID.wire(value);
                 return v != null && !v.equals(r.edid) ? new Confirm("hdmi_mode", "hdmi_mode_note", "panel_switch") : null;
             }
-            case SETTINGS_LAUNCHER:
-                if (value.equals(r.launcher)) return null;
-                if ("classic".equals(value)) return new Confirm("launcher_row", "launcher_confirm_classic", "launcher_switch");
-                if ("lumen".equals(value)) return new Confirm("launcher_row", "launcher_confirm_lumen", "launcher_switch");
-                return null;
             case LAMP_ECO: {
                 boolean on = "on".equals(value);
                 if (on == Boolean.TRUE.equals(r.eco) || (on ? ecoOnAsked : ecoOffAsked)) return null;

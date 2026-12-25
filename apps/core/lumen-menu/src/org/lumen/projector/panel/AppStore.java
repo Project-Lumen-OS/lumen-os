@@ -6,26 +6,33 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ValueSource;
 
 /** The {@link FeatureStore} of a projector app on Android. The app's menu owner keeps the one it makes. */
 public final class AppStore {
     private AppStore() {}
 
-    public static FeatureStore of(Context c, ProjectorFeatures dev) { return of(c, dev, new OnAndroid()); }
+    /** {@code home}: the app's home screens and recent apps, null: it has no such rows. */
+    public static FeatureStore of(Context c, ProjectorFeatures dev, HomeRows.Owner home) { return of(c, dev, home, new OnAndroid()); }
 
-    static FeatureStore of(Context c, ProjectorFeatures dev, FeatureStore.Threads threads) {
+    static FeatureStore of(Context c, ProjectorFeatures dev, FeatureStore.Threads threads) { return of(c, dev, null, threads); }
+
+    private static FeatureStore of(Context c, ProjectorFeatures dev, HomeRows.Owner home, FeatureStore.Threads threads) {
         Context app = c.getApplicationContext();
         MenuProfile p = MenuController.profile(app);
         InputPictures inputs = new InputPictures(app, dev, p);
-        FeatureStore s = new FeatureStore(dev, p, Arrays.asList(new ModuleScreens(app, p), new CustomPictures(app, dev, p), inputs),
-                threads, FeatureWatch::changed);
+        List<ValueSource> own = new ArrayList<>(Arrays.asList(new ModuleScreens(app, p), new CustomPictures(app, dev, p), inputs));
+        if (home != null) own.add(new HomeRows(app, home));
+        FeatureStore s = new FeatureStore(dev, p, own, threads, FeatureWatch::changed);
         inputs.reread(s::refresh);
         return s;
     }

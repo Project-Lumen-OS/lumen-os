@@ -52,8 +52,6 @@
     "keystone.fit_now": "no fit-now action in the X50 port",
     "picture.pro": "the MT9681 models have the stock picture settings page instead (picture.settings)",
     "sound.eq": "no equalizer in the X50 port",
-    "settings.recents": "no recent apps screen in LumenProjector, Lumen Home only (no launcher choice in this port)",
-    "settings.launcher": "no launcher choice in this port, Lumen Home only",
     "voice.language": "the voice assistant (apps/LumenProjector/core voice) is not in the X50 family recipes: the stock X50 voice_assistant is XGIMI's own cloud service; porting Lumen's assistant is its own task",
     "voice.speak": "the voice assistant (apps/LumenProjector/core voice) is not in the X50 family recipes: the stock X50 voice_assistant is XGIMI's own cloud service; porting Lumen's assistant is its own task",
     "voice.key": "the voice assistant (apps/LumenProjector/core voice) is not in the X50 family recipes: the stock X50 voice_assistant is XGIMI's own cloud service; porting Lumen's assistant is its own task",
