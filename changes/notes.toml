@@ -152,6 +152,14 @@ en = "The picture of an HDMI input comes up sooner after you choose it, and the 
 ru = "Картинка входа HDMI появляется быстрее после выбора, а сообщения этого входа выглядят так же, как все остальные."
 short = ["HDMI picture comes up sooner.", "Картинка HDMI появляется быстрее."]
 
+id = "menu-fresh"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "menu-store-1226.md"
+en = "The menu shows at once what the projector changed by itself, and a page that you open with a key no longer refuses because of what was on screen before. Same settings on all inputs also carries over what you change from the network or with an add-on."
+ru = "Меню сразу показывает то, что проектор изменил сам, а страница, открытая кнопкой пульта, больше не отказывает из-за того, что было на экране раньше. Переключатель «Одинаковые настройки на всех входах» переносит и то, что изменили по сети или из дополнения."
+short = ["The menu follows the projector at once.", "Меню сразу следует за проектором."]
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

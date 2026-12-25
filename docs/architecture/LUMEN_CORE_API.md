@@ -75,8 +75,11 @@ updates are per-model builds (kind `app`).
 
 ## Operations and capabilities
 
-Menu operations (every model, the menu engine's own refusals and writes): `info`, `caps`, `features`, `read`, `set`,
-`run`, `open`. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
+Menu operations (every model, the menu's own values, refusals and writes, without a menu on screen): `info`, `caps`,
+`features`, `read`, `set`, `run`, `open`. `features` lists what can be done from outside on this unit now; a row that stays on
+the projector (network debugging, the hotspot, parental controls, updates) is refused with `not_offered` when it is named all the
+same, an option that the menu greys for the content on screen with `not_for_this_content`, and a row that leaves the menu while
+the first-run setup runs with `setup_running`. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
 limits, so a module adapts instead of guessing by model. Every answer carries `event_seq`.
 
 `read` of `picture.mode` may answer a token that is not among the options of the row: `game` (the vendor's own game picture
@@ -87,7 +90,7 @@ of this model has).
 |---|---|---|---|
 | `session` | Core, every model | open, close | `open` takes a Binder of the module's process; Core links to its death: the kill switch |
 | `settings` | Core, every model | get, put, remove, all | a store per module package in the projector app's data; 64 keys, 64-char keys, 4 KB values |
-| `events` | Core, every model | poll | `screen` on/off, `source` (about to change), `feature` ID=VALUE (every menu write: menu, network API, module), `picture_mode`, `light_back`, `stereo` (the 3D mode now: a mode token or `off`); newest 64 kept |
+| `events` | Core, every model | poll | `screen` on/off, `source` (about to change), `feature` ID=VALUE (every write of a menu row, whoever made it), `picture_mode`, `light_back`, `stereo` (the 3D mode now: a mode token or `off`); newest 64 kept |
 | `rows` | Core, every model | value, set | the value of one of the caller's own menu rows (ModuleRows): the user's choice or the row's default; kept in the module's settings store (`row.ID`), each change an event `feature` `PACKAGE/ID=VALUE` (level 4). Level 6: `set ID VALUE` writes one of the caller's own rows (a value the row has; the menu and the module's run follow, an event `feature` as for the user's write). Level 5: a module that runs may write `settings.put note.ID TEXT`; while the row is on the menu shows TEXT under it instead of the row's summary (the network API app: pairing code and address), and removes it when it stops |
 | `control` | Core, every model | key, volume, volume_set, awake, standby, picture_off, picture_off_set, inputs, input, input_set, autofocus, notice, lens_memory, lens_busy, lens_motors, lens_step, lens_recall | level 5, only for apps signed with this image's platform key (a module-key caller is denied): the remote's and Lumen Home's requests besides the menu rows, each one method of the menu engine (lumen-menu MenuRemote, no HAL call of its own); the network API app (`netapi`) answers its HTTP clients with these and the menu operations (`apps/core/lumen-netapi`); `info` also answers `name` and `device` |
 | `light` | family light + Core limits | info, user, dim, back, off, on, state | LightGovernor (below); MT9681 today |
