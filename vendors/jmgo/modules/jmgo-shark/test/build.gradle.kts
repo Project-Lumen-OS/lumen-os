@@ -32,7 +32,6 @@ tasks.test {
     lumen.fileProperty(this, "shark.transactions", tables.resolve("transactions.tsv"))
 }
 
-lumen.mutantsLeft = 0
 pitest {
     targetClasses = setOf("org.lumen.jmgo.*")
 }

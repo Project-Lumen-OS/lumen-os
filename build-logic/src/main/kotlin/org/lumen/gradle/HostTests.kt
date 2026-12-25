@@ -356,7 +356,7 @@ class PitestPlugin : Plugin<Project> {
             val most = p.extensions.getByType(LumenExtension::class.java).mutantsLeft
             command.set(p.provider {
                 val limit = if (eq.isFile) listOf("--equivalents", eq.path, "--check")
-                    else listOf("--at-most", "${requireNotNull(most.orNull) { "${p.path} needs test/pit-equivalents.tsv or lumen.mutantsLeft" }}")
+                    else listOf("--at-most", "${most.getOrElse(0)}")
                 listOf("python3", "-B", "tools/gradle/pit_report.py", report.get().asFile.path, "--survivors") + limit
             })
             output.set(p.layout.buildDirectory.file("reports/pit.txt").get().asFile)
