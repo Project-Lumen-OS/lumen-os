@@ -10,7 +10,7 @@
 
 The version, the last beta and the way (updates or Lumen OS Live alone) come from wave.tsv, the names and the firmware versions from
 the registry. A note is in a release when its family fits and when it is younger than the last beta of the model. A first beta has
-nothing to compare with: it says what is inside.
+nothing to compare with: it says what is inside, and what is told about this model alone.
 """
 import json
 import os
@@ -32,7 +32,7 @@ LANGS = ("en", "ru")
 KEYS = {"id", "day", "for", "had", "way", "from", "en", "ru", "short"}
 CHANGELOG_LIMIT = 1400   # the update screen
 LIVE_APP = "https://github.com/Project-Lumen-OS/lumen-installer/releases/latest"
-GUIDE = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/%s/%s.md"
+GUIDE = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/%s.md"
 
 FRAME = {
     "ru": {
@@ -91,9 +91,9 @@ def wanted(note, families):
 
 
 def of_model(src, row):
-    """the notes that the release of a row of wave.tsv has, in the order of the source"""
+    """the notes that the release of a row of wave.tsv has, in the order of the source. A first beta has only those that are about nobody but its family"""
     if row["last"] == "-":
-        return []
+        return [n for n in src["note"] if n["for"] in src["families"] and src["families"][n["for"]].split() == [row["model"]] and n.get("way", row["way"]) == row["way"]]
     return [n for n in src["note"] if row["model"] in wanted(n, src["families"]) and n["day"] > row["day"]
             and n.get("had", "") <= row["day"] and n.get("way", row["way"]) == row["way"]]
 
@@ -134,10 +134,10 @@ def text(src, row, lang):
         head += [t["ota_how"], "", t["start"] % listed(start, t["or"]) + " " + t["install"] % listed(good, t["or"])]
     head += ["", t["app"] % LIVE_APP, ""]
     if row["last"] == "-":
-        body = [t["first"]] + ["* " + x for x in t["inside"]]
+        body = [t["first"]] + ["* " + x for x in t["inside"]] + ["* " + n[lang] for n in of_model(src, row)]
     else:
         body = [t["new"] % beta(row["last"])[1]] + ["* " + n[lang] for n in of_model(src, row)]
-    lines = head + body + ["", t["tested"], "", t["guide"] % (GUIDE % (models_table.guide(row["model"]), lang))]
+    lines = head + body + ["", t["tested"], "", t["guide"] % (GUIDE % "/".join(x for x in (models_table.guide(row["model"]), lang) if x))]
     return "\n".join(lines).replace("{maker}", d["name"].split()[0])
 
 

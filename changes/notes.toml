@@ -26,6 +26,8 @@ mira = "g0109 g0110"
 aura = "g0104"
 hb = "g0130"
 z9x = "g0082"
+dangbei = "g0153"
+jmgo = "kd11cn"
 
 [left_out]
 "auto-colorspace-1217.md" = "a module of the Store, its page there tells it"
@@ -34,15 +36,44 @@ z9x = "g0082"
 "dv-edid-1216.md" = "a module of the Store, its page there tells it"
 "hdmi-report-1216.md" = "a module of the Store, its page there tells it"
 "hide-bases-1224.md" = "for people who build Lumen OS"
-"parity-gapps-1218.md" = "the RS30 models go out as Lumen OS Live alone this time, so nothing is installed for good there"
 "parity-rows-1218.md" = "RS 20 and T10 have it since their last beta"
-"rs-install-1216.md" = "RS 20 and T10 have it since their last beta, RS30 goes out as Lumen OS Live alone this time"
-"rs-install2-1216.md" = "RS 20 and T10 have it since their last beta, RS30 goes out as Lumen OS Live alone this time"
 "rs-public-1216.md" = "a check of ours, nobody sees it"
 "rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
 "z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
 
 # ---------------------------------------------------------------- since the betas of 19 December
+[[note]]
+id = "for-good"
+day = "2026-12-25"
+for = "rs30"
+way = "ota"
+from = "rs-install-1216.md rs-install2-1216.md parity-gapps-1218.md"
+en = "Lumen OS can be installed permanently. Start Lumen OS Live, then choose Install Lumen OS permanently. After that new versions come over the air. It erases the apps and the settings of the XGIMI system. The way back is the official firmware of XGIMI on a USB stick. This is new on the RS30, so make sure that you have such a stick before you install."
+ru = "Lumen OS теперь можно установить на проектор насовсем. Запустите Lumen OS Live и выберите «Установить Lumen OS насовсем». Дальше новые версии приходят по воздуху. Приложения и настройки системы XGIMI при этом стираются. Вернуться можно официальной прошивкой XGIMI с флешки. На RS30 это впервые, поэтому подготовьте такую флешку до установки."
+
+[[note]]
+id = "name"
+day = "2026-12-25"
+for = "rs30 mira aura"
+en = "The page About calls the system Lumen OS and no longer LineageOS."
+ru = "На странице «Об устройстве» система называется Lumen OS, а не LineageOS."
+
+[[note]]
+id = "dangbei-first"
+day = "2026-12-25"
+for = "dangbei"
+from = "dangbei-live-1225.md"
+en = "Nobody has started Lumen OS Live on this projector yet, so please write how it went. The light level, the iris, zoom, lens shift, lens memory and the four corners are left out until we know the values of this model."
+ru = "На этом проекторе Lumen OS Live ещё никто не запускал, поэтому напишите, как всё прошло. Яркости света, диафрагмы, зума, сдвига и памяти объектива и коррекции по углам пока нет: сначала нужны данные этой модели."
+
+[[note]]
+id = "jmgo-live"
+day = "2026-12-25"
+for = "jmgo"
+from = "jmgo-live-1225.md"
+en = "A new Lumen OS Live for the JMGO N5S Ultra Max with everything that Lumen OS got since beta 5. It runs from the memory of the projector, and a restart brings the JMGO system back."
+ru = "Новый Lumen OS Live для JMGO N5S Ultra Max со всем, что появилось в Lumen OS после беты 5. Он работает из памяти проектора, и после перезапуска возвращается система JMGO."
+
 [[note]]
 id = "lens-memory"
 day = "2026-12-24"
