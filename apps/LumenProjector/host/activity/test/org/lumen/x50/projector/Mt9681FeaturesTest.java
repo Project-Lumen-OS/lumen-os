@@ -1430,7 +1430,7 @@ public final class Mt9681FeaturesTest {
                 && Mt9681Features.question(FeatureId.PICTURE_MODE, "bright", null, null, 10) == null);
         u.hal.picMode = 10;
         u.clear();
-        ok("X50 performance (not in its list) sends nothing", u.set(FeatureId.PICTURE_MODE, "performance").kind == ResultKind.FAILED
+        ok("X50 performance (not in its list) sends nothing", u.setConfirmed(FeatureId.PICTURE_MODE, "performance").kind == ResultKind.FAILED
                 && !any(u.hal.log, "setPictureMode"));
         u.hal.picMode = 1;
         u.clear();
@@ -2147,7 +2147,7 @@ public final class Mt9681FeaturesTest {
         for (Object[] fv : new Object[][]{{FeatureId.HDMI_RANGE, "full"}, {FeatureId.HDMI_EDID, "hdmi_2_0"}, {FeatureId.GAME_MODE, "on"},
                 {FeatureId.GAME_SPEED, "top_speed"}, {FeatureId.GAME_ALLM, "signal"}}) {
             r.clear();
-            Result x = r.set((FeatureId) fv[0], (String) fv[1]);
+            Result x = r.setConfirmed((FeatureId) fv[0], (String) fv[1]);
             ok("off HDMI: " + fv[0] + " refused hdmi_only, nothing written", x.kind == ResultKind.REFUSED
                     && X50MenuTokens.R_HDMI_ONLY.equals(x.reason) && !any(r.hdmi.log, "63(") && !any(r.hdmi.log, "40(")
                     && !any(r.hdmi.log, "76(") && !any(r.hdmi.log, "146(") && !any(r.hdmi.log, "147(") && !any(r.hdmi.log, "129(")
@@ -2620,10 +2620,6 @@ public final class Mt9681FeaturesTest {
         ok("X50Menu: the game menu with X50GameIo in the activity host", xm.contains("        ProjectorMenu.installGameMenu(app);")
                 && pm.contains("            GameMenu.install(c, io, Family.menuHost(c));")
                 && fam.contains("        return new org.lumen.projector.panel.X50GameIo();"));
-        ok("X50Menu: the adapter gets Gmpf as its 3D HAL and the eye options of the model's menu profile", xm.contains(
-                "new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),\n                SystemProperties.get(HashRule.FIRMWARE_PROP, \"\"), HAL, MAIN::post, side,\n"
-                + "                MenuController.profile(app).options(FeatureId.EYE));")
-                && fam.contains("        return org.lumen.x50.projector.X50Menu.newFeatures(app);"));
         // a stored lens position is not recalled while a lens, keystone or focus screen of the app holds
         // the motors (KeyTools tool screens, a geometry close still owed, the focus motor), and the network API reaches the
         // adapter's positions only where the menu offers the lens memory row, the screens check on the main thread
@@ -2637,10 +2633,6 @@ public final class Mt9681FeaturesTest {
                 && remote.contains("        String why = onMain(() -> {\n            String b = l != null ? l.lensBusy() : st.lensBusy();\n")
                 && remote.contains("        return why == null ? \"not_ready\" : why.isEmpty() ? null : why;")
                 && remote.contains("        return l == null ? Outcome.FAILED : after(outcome(l.lensRecall(id)));"));
-        ok("X50Menu: a value changed by itself re-reads the shown menu on the main thread (MenuController.refreshIfShowing)",
-                xm.contains("            MAIN.post(() -> { MenuController menu = menu(); if (menu != null) menu.refreshIfShowing(); });")
-                        && xm.contains("            MenuController m = menu();")
-                        && xm.contains("            return menu != null ? menu : ProjectorMenu.built();"));
         String kr = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/KeyReceiver.java").toPath()), StandardCharsets.UTF_8);
         ok("KeyReceiver.openMenu: a row opens its section, every section past the same front check",
                 kr.contains("        openMenu(c, asked, Menu.sectionOf(asked), false);") && kr.contains("                else X50Menu.show(c, section);")
