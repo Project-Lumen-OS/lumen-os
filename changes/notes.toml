@@ -50,6 +50,15 @@ jmgo = "kd11cn"
 
 # ---------------------------------------------------------------- since the betas of 25 December
 [[note]]
+id = "hdmi-mode-kept"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10"
+from = "hdmi-mode-kept-1226.md"
+en = "HDR10 from a player on HDMI no longer turns into SDR for good. An input could stay in the Compatible mode (HDMI 1.4) after a restart or a quick way out of it, in the system of XGIMI too. If yours is in it already, open this input and choose All settings, Picture, HDMI mode, Enhanced."
+ru = "HDR10 от приставки по HDMI больше не превращается в SDR насовсем. Вход мог остаться в совместимом режиме (HDMI 1.4) после перезапуска или быстрого выхода из него, в том числе в системе XGIMI. Если это уже случилось, откройте этот вход и выберите «Все настройки», «Изображение», «Режим HDMI», «Улучшенный»."
+short = ["HDR10 over HDMI stays HDR10.", "HDR10 по HDMI не теряется."]
+
+[[note]]
 id = "keystone-after-move"
 day = "2026-12-26"
 for = "mira aura t10"
@@ -446,7 +455,7 @@ for = "x50 titan g0155 g0169 g0171"
 from = "lens-memory-restore-1224.md"
 en = "Lens memory with Restore without autofocus always finishes the move now. Before, the zoom came back but the lens shift could stay where it was. If the page says that the projector's own recall was used, save the position once more."
 ru = "«Память объектива» с «Восстанавливать без автофокуса» теперь всегда доводит движение до конца. Раньше зум возвращался, а сдвиг объектива мог остаться на месте. Если страница пишет, что сработало восстановление самого проектора, сохраните положение ещё раз."
-short = ["Lens memory always finishes the move.", "«Память объектива» всегда доводит движение до конца."]
+short = ["Lens memory always finishes the move.", "«Память объектива» доводит движение до конца."]
 
 [[note]]
 id = "game-consoles"
@@ -581,7 +590,7 @@ for = "all"
 from = "hdmi-relink-1225.md"
 en = "HDMI: the picture of a console no longer goes away for long when game mode is switched on."
 ru = "HDMI: картинка приставки больше не пропадает надолго при включении игрового режима."
-short = ["No long black screen when game mode starts.", "Нет долгого чёрного экрана при включении игрового режима."]
+short = ["No long black screen when game mode starts.", "Нет долгого чёрного экрана при старте игры."]
 
 [[note]]
 id = "eye-window"
@@ -590,7 +599,7 @@ for = "rs30 dangbei"
 from = "eye-window-1226.md"
 en = "Eye protection has the same window as on the other projectors. HDMI no longer loses its signal when somebody walks past the lens, and the window always goes when the person has gone."
 ru = "У защиты глаз теперь такое же окно, как на других проекторах. HDMI больше не теряет сигнал, когда кто-то проходит перед объективом, а окно всегда исчезает, когда человек отошёл."
-short = ["HDMI stays on when somebody passes the lens.", "HDMI не пропадает, когда кто-то проходит перед объективом."]
+short = ["HDMI stays on when somebody passes the lens.", "HDMI не пропадает, если пройти перед объективом."]
 
 [[note]]
 id = "eye-window-look"

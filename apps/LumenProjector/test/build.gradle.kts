@@ -59,7 +59,8 @@
 //                    On it, what the vendor gets for each row and in which order: X50LightRowsTest (light level, Boost, iris, black),
 //                    X50NarrowLightTest (the light at f/5.5 and f/7), X50PictureModeTest, X50PictureSettingsTest, X50ColorPagesTest,
 //                    X50DarkScenePageTest, X50DolbyAndImaxTest, X50HeldPictureTest and X50OptionsIn3dTest (what Lumen holds against the vendor's
-//                    resets), X50StereoTest, X50HdmiRowsTest, X50InputTest (the input on screen), X50ProjectionRowsTest (projection, keystone,
+//                    resets), X50StereoTest, X50HdmiRowsTest, X50InputTest (the input on screen), X50RelinkTest (lumen-hdmi/test/relink:
+//                    every HDMI input keeps the HDMI mode of its user), X50ProjectionRowsTest (projection, keystone,
 //                    angles), X50EyeRowTest, X50SoundRowsTest (sound, high altitude), X50EarcTest, X50CecTest, X50SerialPageTest,
 //                    X50ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
 //                    UiRateTest: the 120 Hz of Lumen Home on the images that have it
@@ -150,7 +151,7 @@ lumen.resourceNames("org.lumen.remote.art")
 tasks.named<JavaCompile>("compileRobolectricTestJava") { source("java/org/lumen/projector/picture/ModelTables.java", "java/org/lumen/x50/projector/LaserTables.java", lumen.core("lumen-audio").resolve("test/robolectric/org/lumen/audio/FakeAudio.java")) }
 
 // the models with their finished menus, the menu in its window, and the vendor under it as a test plays it
-sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } +
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") +
     listOf("gmpf/test/vendor", "aidl-gmpf/test/services").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") })
 
 tasks.named<Test>("robolectricTest") {

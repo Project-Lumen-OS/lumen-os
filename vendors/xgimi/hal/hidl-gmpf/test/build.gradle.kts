@@ -15,6 +15,7 @@
 //                    HidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of every model of the family over the vendor: no row and no
 //                    option is dead, and the picture mode has one name on the card, in its list and on its page
 //                    HidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
+//                    HidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
@@ -47,7 +48,7 @@ lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window
-sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
 
 val models = lumen.models()
 tasks.named<Test>("robolectricTest") {

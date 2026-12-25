@@ -1,159 +1,246 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hdmi;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 /**
- * Host test of EdidFlip: the relink's EDID flip and the write back of the user's
- * version, with the AVS report of 2026-12-07 replayed (after a few rounds of the lamp-only standby and reboots every
- * film played in SDR): a write back that fails, then the next session's relink, must never keep the flipped
- * Compatible (HDMI 1.4, no HDR in the EDID) as the user's version.
+ * Host test of EdidFlip: the relink's EDID flip and the write back of the user's version, over a vendor that keeps one version
+ * for each input as the real one does. Two reports are replayed: after a few standbys and restarts every film played in SDR
+ * (2026-12-07), and HDR10 played in SDR while Dolby Vision was fine, in Lumen OS and in the original system (2026-12-24).
+ * Either way an input had kept the flipped Compatible (HDMI 1.4: no HDR in the EDID, but Dolby Vision).
  */
 public final class EdidFlipTest {
     /** X50 family and HB TV 39 / 40, Z9X 660 / 661: Compatible 0 (HDMI 1.4), Enhanced 1 (HDMI 2.0). */
     private static final int COMPATIBLE = 0, ENHANCED = 1;
+    private static final int APPS = InputWindow.MEDIA, HDMI_1 = 1, HDMI_2 = 2;
 
-    private static void check(boolean ok, String what) {
-        assertWithMessage(what).that(ok).isTrue();
-    }
-
-    /** The vendor's stored EDID version; {@code deaf}: writes change nothing (HAL gone, another input on screen). */
-    static final class Vendor implements RelinkHost.Vendor {
-        int raw;
-        boolean deaf, unreadable;
-        final List<Integer> writes = new ArrayList<>();
-
-        Vendor(int raw) { this.raw = raw; }
+    /** The vendor's stored EDID versions. Its calls mean the input on the window, and with an app there they work as well. */
+    private static class Vendor implements RelinkHost.Vendor {
+        final Map<Integer, Integer> stored = new HashMap<>(Map.of(APPS, ENHANCED, HDMI_1, ENHANCED, HDMI_2, ENHANCED));
+        final List<String> writes = new ArrayList<>();
+        int source = HDMI_1;
+        /** A write changes nothing, a call does not arrive, the source is not known. */
+        boolean deaf, gone, lost;
 
         @Override public int signalStatus() { return HdmiLink.STABLE; }
 
+        @Override public int inputSource() throws Exception {
+            if (gone || lost) throw new IllegalStateException("HAL gone");
+            return source;
+        }
+
         @Override public int edidVersion() throws Exception {
-            if (unreadable) throw new IllegalStateException("HAL gone");
-            return raw;
+            if (gone) throw new IllegalStateException("HAL gone");
+            return stored.get(source);
         }
 
         @Override public boolean setEdidVersion(int v) {
-            writes.add(v);
-            if (deaf) return false;
-            raw = v;
-            return true;
+            writes.add(source + "=" + v);
+            if (!deaf) stored.put(source, v);
+            return !deaf;
         }
 
         @Override public int[] edidVersions() { return new int[] {COMPATIBLE, ENHANCED}; }
     }
 
-    /** The app's preferences: K_PENDING and K_USER. */
-    static final class Store implements EdidFlip.Store {
-        boolean pending;
-        int user = -1;
-        boolean refuse;
+    /** The app's preferences: they outlive a restart of the app. */
+    private static final class Store implements EdidFlip.Store {
+        final Map<Integer, Integer> owed = new HashMap<>();
+        boolean full;
 
-        @Override public boolean pending() { return pending; }
+        @Override public Integer owed(int port) { return owed.get(port); }
 
-        @Override public int user() { return user; }
-
-        @Override public boolean save(int u) {
-            if (refuse) return false;
-            pending = true;
-            user = u;
-            return true;
+        @Override public boolean owe(int port, int user) {
+            if (!full) owed.put(port, user);
+            return !full;
         }
 
-        @Override public void clear() { pending = false; }
+        @Override public void paid(int port) { owed.remove(port); }
     }
+
+    /** Three ports, sources 1 to 3. */
+    private static final InputWindow.Host PROJECTOR = new InputWindow.Host() {
+        @Override public int sourceOf(int port) { return port <= 3 ? port : -1; }
+
+        @Override public void run(InputWindow.Job job, long ms) {}
+
+        @Override public void onConnect(Runnable r) {}
+
+        @Override public int[] shown() { return null; }
+
+        @Override public boolean standby() { return false; }
+
+        @Override public void log(String line, boolean problem) {}
+    };
 
     private static final EdidFlip.Log LOG = new EdidFlip.Log() {
         @Override public void info(String line) {}
 
         @Override public void warn(String line) {}
     };
+
+    private final Vendor v = new Vendor();
+    private final Store s = new Store();
     private long paused;
-    private final EdidFlip.Pause PAUSE = ms -> paused += ms;
+    private EdidFlip edid;
 
-    private int flip(Vendor v, Store s) {
-        return EdidFlip.flip(v, s, LOG, PAUSE, COMPATIBLE, ENHANCED, 1);
+    @BeforeEach
+    void start() {
+        InputWindow window = new InputWindow();
+        window.install(PROJECTOR);
+        edid = new EdidFlip(window, s, LOG, ms -> paused += ms);
     }
 
-    private boolean restore(Vendor v, Store s, String why) {
-        return EdidFlip.restore(v, s, LOG, PAUSE, why);
-    }
+    private boolean flip(int port) { return edid.flip(v, COMPATIBLE, ENHANCED, port); }
+
+    private boolean restore() { return edid.restore(v, "test"); }
 
     @Test
     void oneRelink() {
-        // one relink: Enhanced saved, Compatible written, Enhanced back after the hold
-        Vendor v = new Vendor(ENHANCED);
-        Store s = new Store();
-        check(flip(v, s) == ENHANCED, "flip returns the user's version");
-        check(v.raw == COMPATIBLE && s.pending && s.user == ENHANCED, "flipped to Compatible, Enhanced saved");
-        check(restore(v, s, "relink") && v.raw == ENHANCED && !s.pending, "Enhanced back, nothing owed");
+        assertThat(flip(HDMI_1)).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(COMPATIBLE);
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        assertThat(restore()).isTrue();
+        assertThat(v.writes).containsExactly("1=0", "1=1").inOrder();
+        assertThat(s.owed).isEmpty();
+        assertThat(paused).isEqualTo(0);
     }
 
     @Test
-    void compatibleFlipsToo() {
-        // the user's own Compatible: flipped to Enhanced and back to Compatible
-        Vendor v = new Vendor(COMPATIBLE);
-        Store s = new Store();
-        check(flip(v, s) == COMPATIBLE && v.raw == ENHANCED, "Compatible flips to Enhanced");
-        check(restore(v, s, "relink") && v.raw == COMPATIBLE, "the user's Compatible back");
+    void theUsersCompatibleComesBackToo() {
+        v.stored.put(HDMI_1, COMPATIBLE);
+        assertThat(flip(HDMI_1)).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(ENHANCED);
+        assertThat(restore()).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(COMPATIBLE);
+    }
+
+    /** Home, or a restart, within the two seconds: with the apps on the window the vendor answers Enhanced, and it is not HDMI 1. */
+    @Test
+    void anInputThatWasLeftGetsItsVersionWhenItIsBack() {
+        flip(HDMI_1);
+        v.source = APPS;
+        assertThat(restore()).isFalse();
+        assertWithMessage("nothing for the apps").that(v.writes).containsExactly("1=0");
+        assertWithMessage("still owed").that(s.owed).containsExactly(HDMI_1, ENHANCED);
+        v.source = HDMI_1;
+        assertThat(restore()).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(ENHANCED);
+        assertThat(s.owed).isEmpty();
     }
 
     @Test
-    void owedWriteBackIsNeverReplaced() {
-        // the AVS report: the write back fails (deaf vendor), the next session relinks while it is owed
-        Vendor v = new Vendor(ENHANCED);
-        Store s = new Store();
-        flip(v, s);
+    void anotherInputIsNotTheOne() {
+        flip(HDMI_1);
+        v.source = HDMI_2;
+        assertWithMessage("nothing is owed to HDMI 2").that(restore()).isTrue();
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        assertWithMessage("HDMI 2 has relinks of its own").that(flip(HDMI_2)).isTrue();
+        assertThat(restore()).isTrue();
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        v.source = HDMI_1;
+        assertThat(restore()).isTrue();
+        assertThat(v.stored).containsExactly(APPS, ENHANCED, HDMI_1, ENHANCED, HDMI_2, ENHANCED);
+        assertThat(v.writes).containsExactly("1=0", "2=0", "2=1", "1=1").inOrder();
+    }
+
+    @Test
+    void noFlipOfAnInputThatIsNotOnTheWindow() {
+        v.source = APPS;
+        assertThat(flip(HDMI_1)).isFalse();
+        v.source = HDMI_2;
+        assertThat(flip(HDMI_1)).isFalse();
+        v.lost = true;
+        assertThat(flip(HDMI_2)).isFalse();
+        assertThat(flip(InputWindow.NONE)).isFalse();
+        assertThat(v.writes).isEmpty();
+        assertThat(s.owed).isEmpty();
+    }
+
+    /** The report of 2026-12-07: the write back fails, and the next session relinks while it is owed. */
+    @Test
+    void whatIsOwedIsNeverReplacedByTheFlippedVersion() {
+        flip(HDMI_1);
         v.deaf = true;
-        paused = 0;
-        check(!restore(v, s, "relink"), "a deaf vendor: the write back stays owed");
-        check(paused == EdidFlip.RETRY_MS, "one pause between the two attempts");
-        check(s.pending && s.user == ENHANCED && v.raw == COMPATIBLE, "Enhanced still owed, the vendor on Compatible");
-        int writes = v.writes.size();
-        check(flip(v, s) < 0, "no flip while the write back still fails");
-        check(s.pending && s.user == ENHANCED, "the saved Enhanced is never replaced by the flipped Compatible");
-        check(v.writes.size() == writes + 2 && v.writes.get(writes) == ENHANCED,
-                "the relink only tried the write back of Enhanced");
-        v.deaf = false;                                  // the vendor answers again: the next session relinks
-        check(flip(v, s) == ENHANCED, "the next relink first writes Enhanced back, then flips");
-        check(v.raw == COMPATIBLE && s.user == ENHANCED, "flipped from the user's Enhanced again");
-        check(restore(v, s, "relink") && v.raw == ENHANCED && !s.pending, "the film plays in HDR again: Enhanced kept");
+        assertThat(restore()).isFalse();
+        assertWithMessage("one pause between the two attempts").that(paused).isEqualTo(EdidFlip.RETRY_MS);
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        v.writes.clear();
+        assertWithMessage("no flip while the write back still fails").that(flip(HDMI_1)).isFalse();
+        assertWithMessage("only the write back was tried").that(v.writes).containsExactly("1=1", "1=1");
+        v.deaf = false;
+        assertThat(flip(HDMI_1)).isTrue();
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        assertThat(restore()).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(ENHANCED);
     }
 
     @Test
-    void owedWriteBackAtTheSession() {
-        // a write back owed since the last boot: the start of an HDMI session writes it back
-        Vendor v = new Vendor(COMPATIBLE);
-        Store s = new Store();
-        s.save(ENHANCED);
-        check(restore(v, s, "HDMI 1 session") && v.raw == ENHANCED && !s.pending, "owed Enhanced back at the session");
-        check(restore(v, s, "again") && v.writes.size() == 1, "nothing owed: no vendor write");
+    void aVendorThatDoesNotAnswerIsAskedAgainLater() {
+        flip(HDMI_1);
+        v.gone = true;
+        assertThat(restore()).isFalse();
+        v.gone = false;
+        assertThat(restore()).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(ENHANCED);
     }
 
     @Test
-    void foreignSavedVersionIsDropped() {
-        // a version saved by an older build that is no stock value: dropped, nothing written
-        Vendor v = new Vendor(ENHANCED);
-        Store s = new Store();
-        s.save(2);
-        check(restore(v, s, "HAL connect") && !s.pending && v.writes.isEmpty(), "a foreign saved value is dropped");
+    void nothingOwedAsksNothing() {
+        v.gone = true;
+        assertThat(edid.owes()).isFalse();
+        assertThat(restore()).isTrue();
+    }
+
+    /** An older build noted the version and not the input: the one that has another version now is it. */
+    @Test
+    void whatAnOlderBuildOwes() {
+        s.owed.put(EdidFlip.UNNAMED, ENHANCED);
+        v.stored.put(HDMI_2, COMPATIBLE);
+        assertThat(edid.owes()).isTrue();
+        v.source = APPS;
+        assertThat(restore()).isFalse();
+        v.source = HDMI_1;
+        assertWithMessage("HDMI 1 has its version").that(restore()).isTrue();
+        assertWithMessage("and a relink is free there").that(flip(HDMI_1)).isTrue();
+        assertThat(restore()).isTrue();
+        assertThat(s.owed).containsExactly(EdidFlip.UNNAMED, ENHANCED);
+        v.source = HDMI_2;
+        assertThat(restore()).isTrue();
+        assertThat(v.stored.get(HDMI_2)).isEqualTo(ENHANCED);
+        assertThat(s.owed).isEmpty();
+        assertThat(v.writes).containsExactly("1=0", "1=1", "2=1").inOrder();
     }
 
     @Test
-    void nothingWritten() {
-        // nothing written when the version is unreadable, not a stock value, or cannot be saved
-        Vendor v = new Vendor(ENHANCED);
-        v.unreadable = true;
-        Store s = new Store();
-        check(flip(v, s) < 0 && !s.pending && v.writes.isEmpty(), "unreadable: nothing written");
-        v = new Vendor(3);                               // a game mode EDID the vendor picked itself
-        check(flip(v, s) < 0 && v.writes.isEmpty(), "a game mode EDID: nothing written");
-        v = new Vendor(ENHANCED);
-        s.refuse = true;
-        check(flip(v, s) < 0 && v.writes.isEmpty(), "not saved: nothing written");
+    void aSavedVersionThatIsNoStockValueIsDropped() {
+        s.owed.put(EdidFlip.UNNAMED, 2);
+        assertThat(restore()).isTrue();
+        assertThat(s.owed).isEmpty();
+        assertThat(v.writes).isEmpty();
+    }
+
+    @Test
+    void nothingIsWrittenThatCouldNotGoBack() {
+        v.stored.put(HDMI_1, 3);                                  // an EDID of the game mode, which the vendor picks itself
+        assertThat(flip(HDMI_1)).isFalse();
+        v.stored.put(HDMI_1, ENHANCED);
+        s.full = true;
+        assertThat(flip(HDMI_1)).isFalse();
+        s.full = false;
+        assertThat(edid.flip(new Vendor() {
+            @Override public int edidVersion() { throw new IllegalStateException("no answer"); }
+        }, COMPATIBLE, ENHANCED, HDMI_1)).isFalse();
+        assertThat(v.writes).isEmpty();
+        assertThat(s.owed).isEmpty();
     }
 }

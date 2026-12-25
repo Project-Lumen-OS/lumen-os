@@ -14,6 +14,10 @@ public interface RelinkHost {
         /** getSignalStatus: {@link HdmiLink#STABLE} = a stable picture. */
         int signalStatus() throws Exception;
 
+        /** getCurrentInputSource: the only input whose EDID version the two calls below read and write. */
+        int inputSource() throws Exception;
+
+        /** Of the input on the window. Without an HDMI input there the vendor answers all the same, and it means nothing. */
         int edidVersion() throws Exception;
 
         boolean setEdidVersion(int v) throws Exception;

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 /** InputWindow in virtual time over a vendor with three HDMI ports (sources 1 to 3) and an HDMI app that the test drives. */
 public final class InputWindowTest {
@@ -339,6 +340,42 @@ public final class InputWindowTest {
         assertThat(last).containsExactly(1);
     }
 
+    /** The last moment for a write that the vendor keeps for the input: before the vendor's switch, on every way out. */
+    @Test
+    void whoeverOwesAnInputSomethingHearsOfItBeforeItLeaves() {
+        window.addListener(new InputWindow.Listener() {
+            @Override public void onPort(int port) {}
+
+            @Override public void beforeLeave(int port) {
+                p.calls.add("leaves " + port + ", the vendor has " + p.source);
+                throw new IllegalStateException("it does not stop the switch");
+            }
+        });
+        open(1, 1);
+        p.to(2_000);
+        assertWithMessage("no input was there").that(p.calls).containsExactly("1150 player starts", "1150 before 1", "1150 switch 1", "1150 after 1 true").inOrder();
+        p.calls.clear();
+        open(2, 2);
+        p.to(3_000);
+        close(2);
+        p.to(4_000);
+        assertThat(p.calls).containsExactly("leaves 1, the vendor has 1", "2150 before 2", "2150 switch 2", "2150 after 2 true",
+                "leaves 2, the vendor has 2", "3150 before 0", "3150 switch 0", "3150 after 0 true").inOrder();
+        p.calls.clear();
+        p.source = 3;                                           // left over by a dead app
+        window.onScreenOn();
+        p.to(5_000);
+        assertThat(p.calls).containsExactly("leaves 3, the vendor has 3", "4000 before 0", "4000 switch 0", "4000 after 0 true").inOrder();
+    }
+
+    @Test
+    void theVendorsOwnAnswerForThePortOnTheWindow() {
+        assertThat(window.port(() -> 2)).isEqualTo(2);
+        assertThat(window.port(() -> InputWindow.MEDIA)).isEqualTo(InputWindow.NONE);
+        assertThat(window.port(() -> 28)).isEqualTo(InputWindow.NONE);
+        assertThat(window.port(() -> { throw new Exception("HAL gone"); })).isEqualTo(InputWindow.NONE);
+    }
+
     /** A write for the input on the window: the vendor's answer counts, the HDMI app's only without one. */
     @Test
     void onHdmi() {
@@ -362,5 +399,6 @@ public final class InputWindowTest {
         assertThat(idle.port()).isEqualTo(InputWindow.NONE);
         assertThat(idle.standby()).isFalse();
         assertThat(idle.onHdmi(() -> 1)).isFalse();
+        assertThat(idle.port(() -> 1)).isEqualTo(InputWindow.NONE);
     }
 }

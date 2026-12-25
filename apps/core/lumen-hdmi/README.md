@@ -9,8 +9,10 @@ itself and gives the window back when it leaves. The HDMI app of Lumen makes no 
 ports it shows. It is the only class that switches the window, and the only one that knows what is on it:
 
 - `port()`: the HDMI port on the window, by the vendor's source. `session()`: the port that the HDMI app shows, also while a
-  standby holds the switch. `onHdmi(...)`: the check right before a write that the vendor keeps for the input on the window.
-- `addListener`: hears the port after every decision. The relink, `SourceFollow`, `SleepSource` and the Play 6 use it.
+  standby holds the switch. `onHdmi(...)` and `port(source)`: the check right before a write that the vendor keeps for the input
+  on the window.
+- `addListener`: hears the port after every decision, and with `beforeLeave` of the last moment for such a write. The relink,
+  `SourceFollow`, `SleepSource` and the Play 6 use it.
 - `Host` and `Vendor`: what a projector supplies, its HAL thread, its ports and calls, its steps around a switch.
   `GmpfInputWindow` (IGmpf 696 / 698, HB GmTvManager 4 / 3: Z9X, RS 20, HB, Play 6), `X50InputWindow` (GmTvManager 4 / 3).
 
@@ -32,7 +34,12 @@ from the others.
 - `HdmiRelink` (Android): the cable replug made by the projector. While an HDMI port is shown, the vendor signal
   status is read every 2 s; after 10 s without a picture while a CEC source behind the port has reported power on
   for 10 s too, one EDID flip (the other stock version, the user's again 2 s later), one per session, three per boot.
-  The user's version is saved first and written back after every HAL connect.
+- `EdidFlip` (plain Java): the flip and the way back. The vendor keeps the version of each input for good, and the original
+  system of the projector reads the same one. Its two calls name no input, they mean the one on the window, and with an app
+  there they answer all the same (a constant, or a slot that belongs to no input). So the user's version is saved with
+  its port, and it is written back only while the vendor has this port on the window: after the 2 s, before the input is
+  left or Android goes down, else when it is on screen again. An input that kept the flipped Compatible gives a source no HDR10
+  but still Dolby Vision. `test/relink` has these evenings, and every family with the relink runs them over its own calls.
 - `EdidModes` (plain Java): the stock HDMI mode row of every model, Compatible (HDMI 1.4) and Enhanced (HDMI 2.0), and
   the vendor value of each: newsettings SignalEnum 1 / 2 minus the step gmuiapi GmTvManager takes, so 0 / 1 (3 for
   Enhanced on a model whose feature edid_2_version_val is 3, none so far). Enhanced shows only for its own value. Model

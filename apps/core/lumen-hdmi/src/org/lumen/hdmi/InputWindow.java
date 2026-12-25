@@ -37,7 +37,7 @@ public final class InputWindow {
     static final long SETTLE_MS = 150, ASK_AGAIN_MS = 1_000;
     static final int ASK_AGAIN_MAX = 5;
     /** The largest port number of a projector (TvInputHardwareInfo numbers them from 1). */
-    private static final int MAX_PORT = 4;
+    static final int MAX_PORT = 4;
     private static final int UNKNOWN = -1;
 
     /** The calls of one projector, on its HAL thread only. */
@@ -91,6 +91,12 @@ public final class InputWindow {
     /** Hears the HDMI port that is shown ({@link #NONE} for none) after every decision, on the HAL thread: it only posts. */
     public interface Listener {
         void onPort(int port);
+
+        /**
+         * On the HAL thread, right before the window leaves the input of {@code port}: the last moment for a write that the
+         * vendor takes for the input on the window only. The switch waits for the return.
+         */
+        default void beforeLeave(int port) {}
     }
 
     private static final InputWindow WINDOW = new InputWindow();
@@ -139,6 +145,12 @@ public final class InputWindow {
     /** The HDMI port on the video window, {@link #NONE} for the apps or when it is not known. */
     public int port() {
         return portOf(source);
+    }
+
+    /** HAL thread: the HDMI port on the window right now by the vendor's own answer, {@link #NONE} for none and without an answer. */
+    public int port(Source vendor) {
+        Host h = host;
+        return h == null ? NONE : portOf(read(h, vendor));
     }
 
     /** The HDMI port that the HDMI app shows, {@link #NONE} for none. In a standby its picture is not on the window. */
@@ -248,7 +260,7 @@ public final class InputWindow {
             return;
         }
         if (target != MEDIA && portOf(now) == NONE) step(h, v::beforePort);
-        send(h, v, target, why + (now < 0 ? "" : ", was " + now));
+        send(h, v, now, target, why + (now < 0 ? "" : ", was " + now));
     }
 
     /** HDMI is on the window and the HDMI app shows none: the window goes back to the apps. */
@@ -260,12 +272,14 @@ public final class InputWindow {
         if (portOf(now) == NONE) return;
         int[] ports = h.shown();
         if (ports == null || ports.length > 0) return;
-        send(h, v, MEDIA, "screen on, source " + now + " without an HDMI session");
+        send(h, v, now, MEDIA, "screen on, source " + now + " without an HDMI session");
         session = NONE;
         tell();
     }
 
-    private void send(Host h, Vendor v, int to, String why) {
+    private void send(Host h, Vendor v, int from, int to, String why) {
+        final int left = portOf(from);
+        if (left != NONE) for (Listener l : listeners) step(h, () -> l.beforeLeave(left));
         step(h, () -> v.beforeSwitch(to));
         final boolean accepted;
         try {

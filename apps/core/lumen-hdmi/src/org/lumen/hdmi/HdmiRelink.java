@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hdmi;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
@@ -32,17 +35,20 @@ import java.util.List;
  * boot, only when {@link HdmiLink#relinkNow}: no picture for {@value HdmiLink#NO_LOCK_MS} ms and a CEC device behind
  * the port reporting power on for as long (read every tick while there is no picture, so a console that just woke
  * gets its own 10 s and a source that is off or not there gets nothing), the screen on and out of the lamp-only
- * standby, tvinput still showing the port. The user's version is saved before the flip (commit) and written back
- * after every HAL connect and at the start of every HDMI session, so a crash or a HAL restart in between leaves no
- * foreign EDID; a relink while it is still owed writes it back first and never saves the flipped one (EdidFlip). The
- * port on screen comes from {@link InputWindow}. A projector whose signal status or EDID calls nobody has checked does not
- * install this class.
+ * standby, tvinput still showing the port. The user's version is saved with its port before the flip (commit) and goes back
+ * two seconds later. When the input is left before that, it goes back right before the vendor's switch, and before a restart
+ * or a power off that Android announces. What is owed after all that (a crash, a pulled plug) goes back when this input is on
+ * the window again (EdidFlip). The port on screen comes from {@link InputWindow}. A projector whose signal status or EDID
+ * calls nobody has checked does not install this class.
  */
 public final class HdmiRelink {
     private static final String TAG = "LumenRelink";
     static final long TICK_MS = 2_000;
     private static final String PREFS = "hdmi_relink";
-    private static final String K_PENDING = "pending", K_USER = "user";
+    /** The version owed to a port: "owed_1". The two of the builds until 2026-12-25 named no port. */
+    private static final String K_OWED = "owed_", K_PENDING = "pending", K_USER = "user";
+    /** So many times an input on screen is asked again to take back what is owed to it. */
+    private static final int WRITE_BACKS = 5;
 
     private static volatile Context sApp;
     private static volatile RelinkHost sHost;
@@ -58,10 +64,15 @@ public final class HdmiRelink {
     /** The last status a read or a vendor signal event gave in this session; UNKNOWN = not known, read again. */
     private static int sKnown = HdmiLink.UNKNOWN;
     private static boolean sChecking;
+    private static int sWriteBacks;
+    /** Until then (uptime) the other version of a flip has to stay. */
+    private static volatile long sHeld;
+    /** HAL thread: the vendor calls of the last flip, for a write back that cannot wait for a turn of its own. */
+    private static RelinkHost.Vendor sFlipped;
 
     private HdmiRelink() {}
 
-    /** App.onCreate (main thread): the model's host, and the connect hook that writes back a user EDID left flipped. */
+    /** App.onCreate (main thread): the model's host, and every moment at which an owed version can go back. */
     public static void install(Context ctx, RelinkHost host) {
         if (sApp != null || host == null) return;
         sHost = host;
@@ -70,8 +81,18 @@ public final class HdmiRelink {
         t.start();
         sWork = new Handler(t.getLooper());
         sApp = ctx.getApplicationContext();
-        host.onConnect(v -> restorePending(v, "HAL connect"));
-        InputWindow.get().addListener(port -> sMain.post(() -> onPort(port)));
+        host.onConnect(v -> EDID.restore(v, "HAL connect"));
+        InputWindow.get().addListener(new InputWindow.Listener() {
+            @Override public void onPort(int port) { sMain.post(() -> HdmiRelink.onPort(port)); }
+
+            @Override public void beforeLeave(int port) {
+                if (sFlipped != null) EDID.restore(sFlipped, "HDMI " + port + " leaves the screen");
+            }
+        });
+        // a restart leads into the original system where Lumen OS runs beside it, and that one reads the same version
+        sApp.registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) { host.run(v -> EDID.restore(v, "Android goes down")); }
+        }, new IntentFilter(Intent.ACTION_SHUTDOWN), Context.RECEIVER_NOT_EXPORTED);
         Log.i(TAG, "armed: one EDID flip when a powered CEC source gives no picture for " + HdmiLink.NO_LOCK_MS / 1000
                 + " s");
     }
@@ -125,7 +146,7 @@ public final class HdmiRelink {
     }
 
     private static void begin(int port) {
-        if (STORE.pending()) sHost.run(v -> restorePending(v, "HDMI " + port + " session"));   // owed since a failed write back
+        sHost.run(v -> EDID.restore(v, "HDMI " + port + " session"));
         sGen++;
         sPort = port;
         sNoPictureSince = 0;
@@ -134,6 +155,7 @@ public final class HdmiRelink {
         sLastStatus = Integer.MIN_VALUE;
         sKnown = HdmiLink.UNKNOWN;
         sChecking = false;
+        sWriteBacks = 0;
         restartTick(TICK_MS);
     }
 
@@ -160,6 +182,10 @@ public final class HdmiRelink {
             sSourceOnSince = 0;
             sKnown = HdmiLink.UNKNOWN;
             return;
+        }
+        // still owed: the vendor did not take it, or its switch to this input came later than the news of it
+        if (STORE.owed(port) != null && SystemClock.uptimeMillis() > sHeld && sWriteBacks++ < WRITE_BACKS) {
+            sHost.run(v -> EDID.restore(v, "HDMI " + port + " on screen"));
         }
         if (!HdmiLink.readDue(sKnown)) return;                  // a stable picture: no vendor read (stock)
         sHost.query(HdmiRelink::readStatus, st -> {
@@ -231,41 +257,36 @@ public final class HdmiRelink {
         }
     }
 
-    /** HAL thread: an owed write back first, then the user's version saved and the other one written (EdidFlip). */
+    /** HAL thread: what is owed to this input first, then the user's version saved and the other one written (EdidFlip). */
     private static void flip(RelinkHost.Vendor g, int port) {
-        if (EdidFlip.flip(g, STORE, LOG, SystemClock::sleep, sHost.edidFirst(), sHost.edidSecond(), port) < 0) return;
+        if (!EDID.flip(g, sHost.edidFirst(), sHost.edidSecond(), port)) return;
+        sFlipped = g;
+        sHeld = SystemClock.uptimeMillis() + HdmiLink.FLIP_HOLD_MS + TICK_MS;
         // always write the user's version back (also after a failed write: it may have reached the vendor)
-        boolean queued = sHost.runDelayed(v -> restorePending(v, "relink"), HdmiLink.FLIP_HOLD_MS,
-                () -> Log.w(TAG, "HAL not connected: the user's EDID goes back at the next HDMI session or connect"));
-        if (!queued) Log.w(TAG, "restore not queued: the user's EDID goes back at the next HDMI session or connect");
+        boolean queued = sHost.runDelayed(v -> EDID.restore(v, "relink"), HdmiLink.FLIP_HOLD_MS,
+                () -> Log.w(TAG, "HAL not connected: the user's EDID goes back when HDMI " + port + " is on screen again"));
+        if (!queued) Log.w(TAG, "restore not queued: the user's EDID goes back when HDMI " + port + " is on screen again");
     }
 
-    /** HAL thread: the saved user version back (read back), then the mark is cleared (EdidFlip.restore). */
-    private static void restorePending(RelinkHost.Vendor g, String why) {
-        if (prefs() == null) return;
-        EdidFlip.restore(g, STORE, LOG, SystemClock::sleep, why);
-    }
-
-    /** The saved user version in the app's preferences (commit: it must outlive a crash in the hold). */
+    /** What is owed, in the app's preferences (commit: it must outlive a crash in the hold). */
     private static final EdidFlip.Store STORE = new EdidFlip.Store() {
-        @Override public boolean pending() {
+        @Override public Integer owed(int port) {
             SharedPreferences p = prefs();
-            return p != null && p.getBoolean(K_PENDING, false);
+            if (p == null) return null;
+            if (port == EdidFlip.UNNAMED) return p.getBoolean(K_PENDING, false) ? p.getInt(K_USER, -1) : null;
+            return p.contains(K_OWED + port) ? p.getInt(K_OWED + port, -1) : null;
         }
 
-        @Override public int user() {
+        @Override public boolean owe(int port, int user) {
             SharedPreferences p = prefs();
-            return p == null ? -1 : p.getInt(K_USER, -1);
+            return p != null && p.edit().putInt(K_OWED + port, user).commit();
         }
 
-        @Override public boolean save(int user) {
+        @Override public void paid(int port) {
             SharedPreferences p = prefs();
-            return p != null && p.edit().putBoolean(K_PENDING, true).putInt(K_USER, user).commit();
-        }
-
-        @Override public void clear() {
-            SharedPreferences p = prefs();
-            if (p != null) p.edit().putBoolean(K_PENDING, false).commit();
+            if (p == null) return;
+            if (port == EdidFlip.UNNAMED) p.edit().putBoolean(K_PENDING, false).commit();
+            else p.edit().remove(K_OWED + port).commit();
         }
     };
 
@@ -274,6 +295,8 @@ public final class HdmiRelink {
 
         @Override public void warn(String line) { Log.w(TAG, line); }
     };
+
+    private static final EdidFlip EDID = new EdidFlip(InputWindow.get(), STORE, LOG, SystemClock::sleep);
 
     // ================================================================== helpers
 

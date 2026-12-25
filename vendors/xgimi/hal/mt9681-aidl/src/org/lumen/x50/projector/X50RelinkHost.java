@@ -14,7 +14,7 @@ import java.util.function.Consumer;
  * The X50 family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
  * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiHal.EDID: Compatible 0, Enhanced 1), on
  * the "lumen-hal" thread. The vendor binder is fetched per call (lumen-hal AidlTransport), so there is no connect event:
- * a flip left over by a crash is written back once at the process start. Data and plumbing only.
+ * what a dead process owed is looked at once at the process start. Data and plumbing only.
  */
 final class X50RelinkHost implements RelinkHost {
     private static final String TAG = "LumenRelink";
@@ -25,6 +25,7 @@ final class X50RelinkHost implements RelinkHost {
     private static Vendor vendor(Gmpf g) {
         return new Vendor() {
             @Override public int signalStatus() throws Exception { return g.signalStatus(); }
+            @Override public int inputSource() throws Exception { return g.currentInputSource(); }
             @Override public int edidVersion() throws Exception { return g.edidVersion(); }
             @Override public boolean setEdidVersion(int v) throws Exception { return g.edidVersionSet(v); }
             @Override public int[] edidVersions() { return EDID_VERSIONS.clone(); }

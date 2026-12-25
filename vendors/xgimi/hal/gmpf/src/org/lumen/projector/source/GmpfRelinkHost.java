@@ -17,6 +17,7 @@ public final class GmpfRelinkHost implements RelinkHost {
     private static Vendor vendor(GmpfClient g) {
         return new Vendor() {
             @Override public int signalStatus() throws Exception { return g.getSignalStatus(); }
+            @Override public int inputSource() throws Exception { return g.getCurrentInputSource(); }
             @Override public int edidVersion() throws Exception { return g.getEdidVersion(); }
             @Override public boolean setEdidVersion(int v) throws Exception { return g.setEdidVersion(v); }
             @Override public int[] edidVersions() { return g.edidVersions(); }

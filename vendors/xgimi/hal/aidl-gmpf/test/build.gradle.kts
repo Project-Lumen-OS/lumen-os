@@ -12,6 +12,7 @@
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
+//                    AidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
 //                    AidlSensorsTest: the sensors; AidlZoomTest: the calls of the zoom
@@ -38,7 +39,7 @@ lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProje
     "org/lumen/projector/panel/ColorSpaceRule.java")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "aidl-gmpf/test/services").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window
-sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
 
 val models = lumen.models()
 tasks.named<Test>("robolectricTest") {

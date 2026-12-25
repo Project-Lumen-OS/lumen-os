@@ -5,28 +5,32 @@ package org.lumen.hdmi;
  * The EDID flip of the HDMI relink ({@link HdmiRelink}) and the write back of the user's version, on the host's HAL
  * thread. Plain Java, host tested (test/EdidFlipTest).
  *
- * <p>The user's version is saved before the flip and stays saved until it reads back on the vendor. A relink while a
- * write back is still pending first writes the saved version back and flips only when that worked: it never reads
- * the vendor's version as the user's one then. Before this rule a write back that failed (the vendor answered the
- * flipped version, or the HAL was gone) was followed by the next session's relink, which saved the flipped
- * Compatible (HDMI 1.4, no HDR in the EDID) as the user's version and wrote it back for good: the vendor keeps the
- * EDID version in its own storage, so every later boot (and stock) sent HDMI 1.4 and the sources played HDR films in
- * SDR. A write back is tried again at every HAL connect and at the start of every HDMI session.
+ * <p>The vendor keeps one EDID version for each input, in a storage of its own that the original system of the projector and
+ * every Lumen OS on it share. Its two calls name no input: they mean the one on the window. With an app on the window the
+ * read still answers a version and the write may still be taken, and neither has to do with an HDMI input. So the version
+ * that is owed is kept with its port, and it counts as written back only while the vendor has that port on the window.
+ * Until 2026-12-25 it had no port. Whoever left the input within the two seconds of a flip, or restarted then, kept
+ * Compatible (HDMI 1.4) there for good: no HDR in the EDID but still Dolby Vision, so the sources played HDR10 in SDR, in
+ * the original system as well.
+ *
+ * <p>The user's version is saved before the flip and stays saved until it reads back. A relink while a write back is owed
+ * to its port first writes that one back and flips only when it worked, so the flipped version is never taken for the
+ * user's.
  */
 public final class EdidFlip {
-    /** Where the saved user version lives (the app's preferences on the device, a field in the test). */
+    /** The port of what an older build owes: it did not write down which one it was. */
+    static final int UNNAMED = 0;
+
+    /** What is owed (the app's preferences on the device, a map in the test). */
     public interface Store {
-        /** A write back is owed. */
-        boolean pending();
+        /** The user's version that is owed to {@code port}, null for none. */
+        Integer owed(int port);
 
-        /** The user's version saved by the flip; any value when nothing is pending. */
-        int user();
+        /** Notes it, also over a crash. False when it could not be stored (nothing is written to the vendor then). */
+        boolean owe(int port, int user);
 
-        /** Marks a write back as owed for {@code user}; false when it could not be stored (nothing is written then). */
-        boolean save(int user);
-
-        /** The write back is done (or impossible). */
-        void clear();
+        /** It is written back, or never can be. */
+        void paid(int port);
     }
 
     /** What the flip and the write back report (the host's log). */
@@ -43,49 +47,80 @@ public final class EdidFlip {
 
     static final long RETRY_MS = 500;
 
-    private EdidFlip() {}
+    private final InputWindow window;
+    private final Store store;
+    private final Log log;
+    private final Pause pause;
+
+    EdidFlip(InputWindow window, Store store, Log log, Pause pause) {
+        this.window = window;
+        this.store = store;
+        this.log = log;
+        this.pause = pause;
+    }
+
+    /** Something is owed to an input, whichever it is. */
+    boolean owes() {
+        for (int p = UNNAMED; p <= InputWindow.MAX_PORT; p++) if (store.owed(p) != null) return true;
+        return false;
+    }
 
     /**
-     * Writes the saved user version back when one is owed (read back, two attempts); true when nothing is owed
-     * afterwards. {@code why} names the moment in the log.
+     * Writes back what is owed to the input on the window (read back, two attempts). True when nothing is owed to it
+     * afterwards. What is owed to another input waits until that one is on the window. {@code why} names the moment in the
+     * log. The vendor is asked nothing while nothing is owed at all.
      */
-    public static boolean restore(RelinkHost.Vendor g, Store s, Log log, Pause pause, String why) {
-        if (!s.pending()) return true;
-        int user = s.user();
+    boolean restore(RelinkHost.Vendor g, String why) {
+        if (!owes()) return true;
+        int port = window.port(g::inputSource);
+        if (port == InputWindow.NONE) {
+            log.info("an EDID version is owed, and no HDMI input is on the window (" + why + ")");
+            return false;
+        }
+        // an older build did not name the input: it is the one that does not have the user's version now
+        int debt = store.owed(port) != null ? port : UNNAMED;
+        Integer owed = store.owed(debt);
+        if (owed == null) return true;
+        int user = owed;
         if (!HdmiLink.restorable(user, g.edidVersions())) {
-            s.clear();
+            store.paid(debt);
             log.warn("EDID " + user + " saved by an older build is no stock value here: not written back (" + why + ")");
             return true;
         }
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
                 int now = g.edidVersion();
+                if (now == user && debt == UNNAMED) return true;
                 if (now != user) g.setEdidVersion(user);
                 int back = g.edidVersion();
                 if (back == user) {
-                    s.clear();
-                    log.info("EDID " + user + " back (" + why + (now != user ? ", was " + now : "") + ")");
+                    store.paid(debt);
+                    log.info("HDMI " + port + ": EDID " + user + " back (" + why + (now != user ? ", was " + now : "") + ")");
                     return true;
                 }
-                log.warn("EDID reads " + back + " after writing " + user + " (" + why + ", attempt " + attempt + ")");
+                log.warn("HDMI " + port + ": EDID reads " + back + " after writing " + user + " (" + why + ", attempt " + attempt + ")");
             } catch (Throwable t) {
-                log.warn("EDID " + user + " not written back (" + why + ", attempt " + attempt + "): " + t);
+                log.warn("HDMI " + port + ": EDID " + user + " not written back (" + why + ", attempt " + attempt + "): " + t);
             }
             if (attempt < 2) pause.ms(RETRY_MS);
         }
-        log.warn("EDID " + user + " still pending: written back at the next HDMI session or HAL connect");
+        log.warn("HDMI " + port + ": EDID " + user + " still owed");
         return false;
     }
 
     /**
-     * The flip of one relink: an owed write back first (no flip while it still fails), then the user's version
-     * saved, the other stock version written. Returns the version the user's one must go back to after the hold, or
-     * -1 when nothing was written (the caller then queues no write back of its own).
+     * The flip of one relink: only with {@code port} on the window, and what is owed to it first (no flip while that still
+     * fails). Then the user's version is saved and the other stock version written, {@code first} or else {@code second}.
+     * False when nothing was written, else the caller has to {@link #restore} after the hold.
      */
-    public static int flip(RelinkHost.Vendor g, Store s, Log log, Pause pause, int first, int second, int port) {
-        if (s.pending() && !restore(g, s, log, pause, "before a relink")) {
-            log.warn("HDMI " + port + " relink: the user's EDID " + s.user() + " is still owed, no flip");
-            return -1;
+    boolean flip(RelinkHost.Vendor g, int first, int second, int port) {
+        if (port == InputWindow.NONE || window.port(g::inputSource) != port) {
+            log.warn("HDMI " + port + " relink: it is not on the window, nothing written");
+            return false;
+        }
+        if (!restore(g, "before a relink")) {
+            log.warn("HDMI " + port + " relink: the user's EDID is still owed, no flip");
+            return false;
         }
         final int user;
         final int to;
@@ -94,15 +129,15 @@ public final class EdidFlip {
             to = HdmiLink.flipTo(user, g.edidVersions(), first, second);
         } catch (Throwable t) {
             log.warn("HDMI " + port + " relink: EDID version unreadable, nothing written: " + t);
-            return -1;
+            return false;
         }
         if (to < 0) {
             log.warn("HDMI " + port + " relink: EDID version " + user + " is not one to write back, nothing written");
-            return -1;
+            return false;
         }
-        if (!s.save(user)) {
+        if (!store.owe(port, user)) {
             log.warn("HDMI " + port + " relink: the user's EDID version not saved, nothing written");
-            return -1;
+            return false;
         }
         try {
             boolean r = g.setEdidVersion(to);
@@ -111,6 +146,6 @@ public final class EdidFlip {
         } catch (Throwable t) {
             log.warn("HDMI " + port + " relink: EDID " + to + " not written: " + t);
         }
-        return user;                                   // written back also after a failed write: it may have reached the vendor
+        return true;                                   // written back also after a failed write: it may have reached the vendor
     }
 }

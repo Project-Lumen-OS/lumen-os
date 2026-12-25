@@ -3,14 +3,6 @@ package org.lumen.x50.projector;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-import static org.robolectric.Shadows.shadowOf;
-
-import android.content.ContentProvider;
-import android.content.ContentValues;
-import android.content.pm.ProviderInfo;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,11 +10,9 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Test;
 import org.lumen.audio.MediaPath;
-import org.lumen.hdmi.InputWindow;
+import org.lumen.hdmi.HdmiApp;
 import org.lumen.hdmi.SwitchBlank;
-import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.testkit.AppProcess;
-import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -31,52 +21,17 @@ import org.robolectric.util.ReflectionHelpers;
 public final class X50InputTest extends X50Evening {
     private static final int BLANK = 0, SHOWN = 1;
 
-    /** The app of the HDMI inputs, as far as others ask it. */
-    public static final class HdmiApp extends ContentProvider {
-        static volatile int[] ports = {};
-
-        @Override public Bundle call(String method, String arg, Bundle extras) {
-            Bundle b = new Bundle();
-            b.putIntArray("ports", ports);
-            b.putBoolean("announces_sessions", true);
-            return b;
-        }
-
-        @Override public boolean onCreate() { return true; }
-
-        @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
-
-        @Override public String getType(Uri u) { return null; }
-
-        @Override public Uri insert(Uri u, ContentValues v) { return null; }
-
-        @Override public int delete(Uri u, String s, String[] a) { return 0; }
-
-        @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
-    }
-
     private void projector(String model) {
         nothingIsShown();
         on(model);
-        ProviderInfo i = new ProviderInfo();
-        i.authority = HdmiPorts.AUTHORITY;
-        i.name = HdmiApp.class.getName();
-        i.packageName = app.getPackageName();
-        i.applicationInfo = app.getApplicationInfo();
-        shadowOf(app.getPackageManager()).addOrUpdateProvider(i);
-        Robolectric.setupContentProvider(HdmiApp.class, HdmiPorts.AUTHORITY);
+        HdmiApp.install(app);
         area(1920, 1080);
         X50InputWindow.install(app);
         shows();
     }
 
     @After public void nothingIsShown() {
-        HdmiApp.ports = new int[0];
-        Object window = InputWindow.get();
-        ReflectionHelpers.setField(window, "host", null);
-        ReflectionHelpers.setField(window, "session", InputWindow.NONE);
-        ReflectionHelpers.setField(window, "source", -1);
-        ReflectionHelpers.setField(window, "before", new int[0]);
+        HdmiApp.forget();
         blanks(false);
     }
 
@@ -94,8 +49,7 @@ public final class X50InputTest extends X50Evening {
     /** What went to the vendor when these inputs came on screen. */
     private List<String> shows(int... ports) {
         FakeVendor.asked();
-        HdmiApp.ports = ports;
-        app.getContentResolver().notifyChange(HdmiPorts.PORTS_URI, null);
+        HdmiApp.shows(app, ports);
         for (int i = 0; i < 5; i++) {
             AppProcess.settle();
             pass(100);
