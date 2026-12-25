@@ -30,15 +30,15 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 public class FakeAudio extends ShadowAudioManager {
     private static final AudioProductStrategy MEDIA = strategy();
     /** Audio HAL parameters and vendor calls, in their order. */
-    final List<String> hal = new ArrayList<>();
+    public final List<String> hal = new ArrayList<>();
     /** Every setWiredDeviceConnectionState: type and state. */
-    final List<String> plugs = new ArrayList<>();
+    public final List<String> plugs = new ArrayList<>();
     final List<Integer> aside = new ArrayList<>();
     AudioDeviceAttributes preferred;
     boolean refuses;
     private final List<Runnable> listeners = new ArrayList<>();
 
-    static FakeAudio of(Application app) { return Shadow.extract(app.getSystemService(AudioManager.class)); }
+    public static FakeAudio of(Application app) { return Shadow.extract(app.getSystemService(AudioManager.class)); }
 
     static AudioDeviceInfo device(int type, String addr, String name) {
         Object port = ReflectionHelpers.callConstructor(hidden("android.media.AudioDevicePort"), new ClassParameter<>((Class) hidden("android.media.AudioHandle"), null),
@@ -52,14 +52,14 @@ public class FakeAudio extends ShadowAudioManager {
     private static Class<?> hidden(String name) { return ReflectionHelpers.loadClass(FakeAudio.class.getClassLoader(), name); }
 
     /** A device is there from now on, and everybody hears it. */
-    AudioDeviceInfo connect(int type, String addr, String name) {
+    public AudioDeviceInfo connect(int type, String addr, String name) {
         AudioDeviceInfo d = device(type, addr, name);
         addOutputDevice(d, true);
         changed();
         return d;
     }
 
-    void disconnect(AudioDeviceInfo d) {
+    public void disconnect(AudioDeviceInfo d) {
         removeOutputDevice(d, true);
         changed();
     }

@@ -2,8 +2,15 @@
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: the moving parts of the MT9681 family against a vendor that loses or refuses calls:
 //                    X50ZoomTest (the zoom screen), LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the picture
-//                    of the lens shows), LensStepsTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose
-//                    process died)
+//                    of the lens shows), LensStepsTest, LensPulseTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose
+//                    process died), GeometrySessionTest (what each page of the geometry opens and closes)
+//                    LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the vendor
+//                    ColorUniformityTest, SubtitleMaskTest: two editors over the picture; SerialCommandTest: the words of the serial port;
+//                    RealCinemaTest: the film mode in the feature file of a unit
+//                    UnitLaserTablesTest: how far a unit may lower its light at f/5.5 and f/7, from its own laser tables (LaserTables);
+//                    LaserTableCopyTest: the step of the boot that copies them
+//                    ModuleFramesTest, ModuleDbleTest: the frames of the picture and the dynamic black for the Store modules; VssBufferTest: the
+//                    buffer of the capture
 //                    geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors, all plain Java; CornerSessionTest: the four corners against
 //                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
 //                    its screen
@@ -48,9 +55,16 @@
 //                    CornerViewTest, ZoomStageTest: their pictures and words in every language
 //                    Mt9681LiveMenusTest: the menu of every model of the family over the vendor, on each firmware: no row and no option is dead,
 //                    and the picture mode has one name on the card, in its list and on its page
+//                    X50Evening: the real menu of a model over a vendor that the test plays (FakeVendor), down to the words of each call.
+//                    On it, what the vendor gets for each row and in which order: X50LightRowsTest (light level, Boost, iris, black),
+//                    X50NarrowLightTest (the light at f/5.5 and f/7), X50PictureModeTest, X50PictureSettingsTest, X50ColorPagesTest,
+//                    X50DarkScenePageTest, X50DolbyAndImaxTest, X50HeldPictureTest and X50OptionsIn3dTest (what Lumen holds against the vendor's
+//                    resets), X50StereoTest, X50HdmiRowsTest, X50InputTest (the input on screen), X50ProjectionRowsTest (projection, keystone,
+//                    angles), X50EyeRowTest, X50SoundRowsTest (sound, high altitude), X50EarcTest, X50CecTest, X50SerialPageTest,
+//                    X50ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
+//                    UiRateTest: the 120 Hz of Lumen Home on the images that have it
 //                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
-// The other suites run from the tests of the adapters (their run.sh).
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -96,13 +110,14 @@ val ofModels = lumen.models()
 tasks.named<Test>("test") {
     lumen.fileProperty(this, "projector.models", ofModels)
     lumen.fileProperty(this, "projector.manifests", manifests)
-    lumen.readsTree(this, "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector")
+    lumen.readsTree(this, "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector", "vendors/xgimi/hal/mt9681-aidl/image")
 }
 
 // the tables of the MT9681 models
 lumen.classes("main", app + listOf("apps/core/lumen-menu/src", "apps/core/lumen-light-rules/src",
-    "apps/core/lumen-hdmi/src", "apps/core/lumen-audio/src", "apps/core/lumen-control/src", "vendors/xgimi/modules/lumen-aipq/src", "vendors/xgimi/modules/lumen-hal/src", "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve),
-    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/X50ThreeD.java", "org/lumen/x50/projector/X50GameSteps.java")
+    "apps/core/lumen-hdmi/src", "apps/core/lumen-audio/src", "apps/core/lumen-control/src", "apps/core/lumen-core/src", "vendors/xgimi/modules/lumen-aipq/src", "vendors/xgimi/modules/lumen-hal/src", "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve),
+    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/X50ThreeD.java", "org/lumen/x50/projector/X50GameSteps.java", "org/lumen/x50/projector/IrisLight.java", "org/lumen/x50/projector/LensRecall.java",
+    *listOf("ColorUniformityEditor", "GeometrySession", "RealCinema", "SerialCommand", "SerialId", "SubtitleMask", "VssBuffer", "X50ModuleCaps").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(), "org/lumen/projector/dble/DbleStrength.java")
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
@@ -131,8 +146,8 @@ lumen.resourceNames("org.lumen.x50.projector", *res)
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 
-// the tables of the models, which the tests of both kinds read
-tasks.named<JavaCompile>("compileRobolectricTestJava") { source("java/org/lumen/projector/picture/ModelTables.java") }
+// the tables of the models and of a made-up unit, which the tests of both kinds read, and the sound system of Android
+tasks.named<JavaCompile>("compileRobolectricTestJava") { source("java/org/lumen/projector/picture/ModelTables.java", "java/org/lumen/x50/projector/LaserTables.java", lumen.core("lumen-audio").resolve("test/robolectric/org/lumen/audio/FakeAudio.java")) }
 
 // the models with their finished menus, the menu in its window, and the vendor under it as a test plays it
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } +

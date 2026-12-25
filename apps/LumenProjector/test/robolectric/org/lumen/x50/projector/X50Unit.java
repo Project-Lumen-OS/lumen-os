@@ -41,6 +41,9 @@ public final class X50Unit {
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
         ReflectionHelpers.setStaticField(X50Game.class, "sWrites", null);
         PictureHolds.use(new PictureHoldStore(app));
+        Gmpf shared = ReflectionHelpers.getStaticField(HalThread.class, "G");      // what this client knows of its projector is that of the last one
+        ReflectionHelpers.setField(AidlTransport.class, shared, "rule", GmpfModel.ruleOf(code));
+        ReflectionHelpers.setField(Gmpf.class, shared, "timingStep", null);
         return GmpfModel.ruleOf(code).hashOn(firmware);
     }
 

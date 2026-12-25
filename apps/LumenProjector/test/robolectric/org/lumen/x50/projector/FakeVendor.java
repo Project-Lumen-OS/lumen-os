@@ -4,7 +4,9 @@ package org.lumen.x50.projector;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
+import android.os.RemoteException;
 import android.os.ServiceManager;
+import android.os.SystemClock;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -13,8 +15,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
 import org.lumen.hal.AidlTransport;
 import org.robolectric.annotation.Implementation;
@@ -91,8 +96,18 @@ public final class FakeVendor extends ShadowServiceManager {
     /** What reached a vendor, but for the two questions of the guard. */
     private static final List<String> ASKED = Collections.synchronizedList(new ArrayList<>());
     private static volatile int sGuard;
-    /** What a call answers in its first word, zero for every other one. */
-    private static final Map<String, Integer> ANSWERS = new HashMap<>();
+    /** What a call answers, as the words of the parcel; the key is its name, or its name and the first arguments. */
+    private static final Map<String, int[]> ANSWERS = Collections.synchronizedMap(new HashMap<>());
+    /** The getters that are not called as their setter: "setPictureMode" and "getPictureMode" are. */
+    private static final Map<String, String> GETTERS = Map.of("setEARCEnable", "getEARCEnableState", "setAllmEnable", "getAllmEnableState", "setCecWakeUp", "getCecWakeUpState",
+            "toggleFDBoost", "getFDBoostStatus", "toggleAIContrast", "getAIContrastStatus", "ToggleHDRDyToneMapping", "GetHDRDyToneMappingStatus",
+            "switchInputSource", "getCurrentInputSource");
+    private static final Set<String> LOST = Collections.synchronizedSet(new HashSet<>()), STUBBORN = Collections.synchronizedSet(new HashSet<>());
+    private static final List<Long> TIMES = Collections.synchronizedList(new ArrayList<>());
+    /** The vendor says yes to what changes something, and keeps it; else it answers zeros and keeps nothing. */
+    private static volatile boolean sWilling;
+    /** What else a call does to this vendor before its answer; null: nothing. */
+    static volatile Consumer<String> effect;
 
     private static final class Process {
         final Stock stock;
@@ -124,19 +139,100 @@ public final class FakeVendor extends ShadowServiceManager {
     static void gone() {
         sNow = null;
         ASKED.clear();
+        TIMES.clear();
         ANSWERS.clear();
+        LOST.clear();
+        STUBBORN.clear();
+        sWilling = false;
+        effect = null;
         sGuard = 0;
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
     }
 
-    /** From now on the vendor answers {@code value} to the call {@code method}. */
-    static void answers(String method, int value) { ANSWERS.put(method, value); }
+    /** From now on the vendor answers {@code words} to {@code call}, a name alone or with the first arguments: "getVRREnableState 2". */
+    static void answers(String call, int... words) { ANSWERS.put(call, words); }
+
+    static void answersDouble(String call, double value) {
+        long bits = Double.doubleToRawLongBits(value);
+        answers(call, (int) bits, (int) (bits >>> Integer.SIZE));
+    }
+
+    static void answers(String call, String text) {
+        int[] words = new int[2 + text.length() / 2];
+        words[0] = text.length();
+        for (int i = 0; i < text.length(); i++) words[1 + i / 2] |= text.charAt(i) << (i % 2) * Character.SIZE;
+        answers(call, words);
+    }
+
+    /** A structure behind the yes of its call. */
+    static void answersStruct(String call, int... fields) {
+        int[] words = new int[fields.length + 3];
+        words[0] = words[1] = 1;                                                   // yes, and there is one
+        words[2] = (fields.length + 1) * Integer.BYTES;
+        System.arraycopy(fields, 0, words, 3, fields.length);
+        answers(call, words);
+    }
+
+    /** The word that {@code call} answers first. */
+    static int answer(String call) {
+        int[] words = answerTo(call);
+        return words == null || words.length == 0 ? 0 : words[0];
+    }
+
+    /** A vendor as a projector has it: it says yes to what changes something, and the getter answers what the setter brought last. */
+    static void isWilling() { sWilling = true; }
+
+    /** The vendor answers {@code setter} as ever and keeps what it had, or takes it again. */
+    static void stubborn(String setter, boolean on) {
+        if (on) STUBBORN.add(setter);
+        else STUBBORN.remove(setter);
+    }
+
+    /** These calls do not come through any more, or do again: a name alone or with its arguments. */
+    static void loses(String call, boolean on) {
+        if (on) LOST.add(call);
+        else LOST.remove(call);
+    }
 
     /** What reached the vendor since the last question, in order. */
     static List<String> asked() {
         List<String> out = new ArrayList<>(ASKED);
         ASKED.clear();
+        TIMES.clear();
         return out;
+    }
+
+    /** The milliseconds from {@code first} to the next {@code second} since the last question. */
+    static long between(String first, String second) {
+        int from = ASKED.indexOf(first), to = from < 0 ? -1 : from + 1 + ASKED.subList(from + 1, ASKED.size()).indexOf(second);
+        if (from < 0 || to <= from) throw new AssertionError(first + " and " + second + " in " + ASKED);
+        return TIMES.get(to) - TIMES.get(from);
+    }
+
+    /** Whether a call only looks. */
+    static boolean reads(String call) { return call.matches("(?i)(get|is|check).*") && !call.startsWith("getUitiltShiftSwithStatus"); }
+
+    private static int[] answerTo(String call) {
+        for (String key = call; ; ) {
+            int[] words = ANSWERS.get(key);
+            if (words != null) return words;
+            int cut = Math.max(key.lastIndexOf(','), key.lastIndexOf(' '));
+            if (cut < 0) return null;
+            key = key.substring(0, cut);
+        }
+    }
+
+    /** The getter of {@code setter} on this firmware, null for a call that nobody can read back. */
+    private static String getterOf(String setter, Table table) {
+        String get = GETTERS.getOrDefault(setter, setter.replaceFirst("^(set|switch|toggle|save)", "get").replaceFirst("^(Set|Switch|Toggle)", "Get"));
+        return get.equals(setter) || !table.names.containsValue(get) ? null : get;
+    }
+
+    private static boolean lost(String call) { return LOST.contains(call) || LOST.contains(call.split(" ")[0]); }
+
+    private static int last(String call) {
+        int at = Math.max(call.lastIndexOf(','), call.lastIndexOf(' '));
+        return at < 0 ? 0 : Integer.parseInt(call.substring(at + 1));
     }
 
     /** How often the app asked for a version or a hash. */
@@ -165,7 +261,7 @@ public final class FakeVendor extends ShadowServiceManager {
 
         @Override public void linkToDeath(DeathRecipient r, int flags) { process.watchers.add(r); }
 
-        @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+        @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
             data.enforceInterface(descriptor);
             reply.writeNoException();
             if (code == GET_VERSION || code == GET_HASH) {
@@ -175,9 +271,21 @@ public final class FakeVendor extends ShadowServiceManager {
                 return true;
             }
             String method = table.names.get(name + " " + code);
-            ASKED.add((method == null ? "nothing at " + name + " " + code : method) + words(data));
-            Integer answer = ANSWERS.get(method);
-            if (answer != null) reply.writeInt(answer);
+            String call = (method == null ? "nothing at " + name + " " + code : method) + words(data);
+            synchronized (ASKED) {
+                ASKED.add(call);
+                TIMES.add(SystemClock.uptimeMillis());
+            }
+            if (lost(call)) throw new RemoteException("lost");
+            if (method != null && !STUBBORN.contains(method)) {
+                String getter = sWilling && call.contains(" ") ? getterOf(method, table) : null;
+                if (getter != null) answers(getter, last(call));
+                Consumer<String> more = effect;
+                if (more != null) more.accept(call);
+            }
+            int[] answer = answerTo(call);
+            if (answer != null) for (int word : answer) reply.writeInt(word);
+            else if (sWilling && !reads(call)) reply.writeInt(1);
             return true;
         }
 
