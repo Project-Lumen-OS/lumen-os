@@ -1,0 +1,3 @@
+- Every XGIMI model with 3D: one path turns 3D on and off and watches the end of the video. 3D goes off with its video also when the projector did not answer for a moment. The open menu shows it once the picture is back.
+- Z9X HB with a 3D add-on: 3D that was on when Lumen started again goes off with its video too.
+- Checked by tests, not yet on a projector.

@@ -127,6 +127,14 @@ en = "Auto 3D hears when the source itself announces 3D over HDMI."
 ru = "Авто 3D понимает, когда источник сам сообщает о 3D по HDMI."
 
 [[note]]
+id = "stereo-ends"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "stereo-run-1226.md"
+en = "3D turns off by itself after the video more reliably, so the menus do not stay split in two."
+ru = "3D надёжнее выключается само после видео, и меню не остаётся разделённым на две половины."
+
+[[note]]
 id = "sleep-timer-stays"
 day = "2026-12-26"
 for = "z9x hb rs20 t10"
