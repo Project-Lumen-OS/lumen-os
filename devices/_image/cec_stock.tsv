@@ -26,6 +26,8 @@ dump  G0171-v1.2.11   g0171,g0169,g0153 b3e0b30b7a9584005d4c64e1a18adf3e2abb382e
 dump  G0171-v1.1.66   g0171,g0169,g0155 b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # G0171 v1.1.78 (the official FULL OTA of 2026-11-04, a user report of a unit on it): the same bytes.
 dump  G0171-v1.1.78   g0171,g0169,g0155 b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
+# G0171 v1.2.28 (the official FULL OTA of 2026-12-17, one object for XR05C, XR06C and XR08C, and a unit on it): the same bytes.
+dump  G0171-v1.2.28   g0171,g0169,g0155 b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # The RS30 old line (one framework-res on v1.1.47 and v1.2.27) official FULL OTAs, no dump.
 # G0168 runs this system: its XR04C2.bin is the XR07C object of the v1.2.5 folder (one ETag, the model chosen at boot).
 dump  G0170-v1.2.5    g0170,g0168     09933d5da8437db123176d6f5d2b20f703ccf2d376b861e2a72d7484b48ef61a
@@ -44,56 +46,56 @@ dump  G0063-v1.6.52   g0063,g0067,g0077,g0078,g0079 195a23405eb333a666d28cdcf121
 # The T10 line official FULL package v1.6.3 (system/framework/framework-res.apk; the unit of a user report runs it).
 dump  G0070-v1.6.3    g0070           f82cdce6fc9b35520a2be6b78b22fbbed41b14553005b48d1caa36166f393f33
 dump  G0058-v1.8.127  dragon_healthy  11c9c5251a1c96a3c329f9f50f1523c65a1082edfe18539a54c65d61c3aa3119
-cols  lineage-21  G0082-v6.15.62  G0111-v1.2.64  H0062-v1.2.99  G0130-v6.16.24  G0148-v6.17.12  G0155-v1.1.42  G0171-v1.2.11  G0171-v1.1.66  G0171-v1.1.78  G0170-v1.2.5  G0115-v1.2.27  G0115-v1.1.47  G0109-v1.3.1  G0109-v1.4.3  G0086-v1.6.50  G0087-v1.6.55  G0063-v1.6.52  G0070-v1.6.3
-config_cecHdmiCecControlDisabled_default                        false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecHdmiCecControlEnabled_default                         true   true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
-config_cecPowerControlModeBroadcast_default                     true   false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecPowerControlModeNone_default                          false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecPowerControlModeTvAndAudioSystem_default              false  true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
-config_cecPowerControlModeTv_default                            false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecPowerStateChangeOnActiveSourceLostNone_default        false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecPowerStateChangeOnActiveSourceLostStandbyNow_default  true   true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
-config_cecSetMenuLanguageDisabled_default                       false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecSetMenuLanguageEnabled_default                        true   true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
-config_cecTvSendStandbyOnSleepDisabled_default                  false  true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
-config_cecTvSendStandbyOnSleepEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-config_cecTvWakeOnOneTouchPlayDisabled_default                  false  true   true   true   true   true   true  true  true  true   true  true           true  true  true  true  true  true  true
-config_cecTvWakeOnOneTouchPlayEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+cols  lineage-21  G0082-v6.15.62  G0111-v1.2.64  H0062-v1.2.99  G0130-v6.16.24  G0148-v6.17.12  G0155-v1.1.42  G0171-v1.2.11  G0171-v1.1.66  G0171-v1.1.78  G0171-v1.2.28  G0170-v1.2.5  G0115-v1.2.27  G0115-v1.1.47  G0109-v1.3.1  G0109-v1.4.3  G0086-v1.6.50  G0087-v1.6.55  G0063-v1.6.52  G0070-v1.6.3
+config_cecHdmiCecControlDisabled_default                        false  false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecHdmiCecControlEnabled_default                         true   true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
+config_cecPowerControlModeBroadcast_default                     true   false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecPowerControlModeNone_default                          false  false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecPowerControlModeTvAndAudioSystem_default              false  true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
+config_cecPowerControlModeTv_default                            false  false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecPowerStateChangeOnActiveSourceLostNone_default        false  false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecPowerStateChangeOnActiveSourceLostStandbyNow_default  true   true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
+config_cecSetMenuLanguageDisabled_default                       false  false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecSetMenuLanguageEnabled_default                        true   true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
+config_cecTvSendStandbyOnSleepDisabled_default                  false  true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
+config_cecTvSendStandbyOnSleepEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
+config_cecTvWakeOnOneTouchPlayDisabled_default                  false  true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
+config_cecTvWakeOnOneTouchPlayEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
 # query_sad_*: which codecs RequestSadAction asks the soundbar for (2026-11-26, read with `cec_defaults.py stock`
 # from the framework-res.apk of each dump). Every stock asks only AC-3, DTS, E-AC-3 and
 # TrueHD/MAT (one <Request Short Audio Descriptor>); LineageOS asks all
 # fifteen in four messages. 'unread' = no copy of that stock file was left on the hosts (its OTA was unpacked and
 # deleted before these rows existed): no evidence either way, the check skips it.
-config_cecQuerySadLpcmDisabled_default                         false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadLpcmEnabled_default                          true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadDdDisabled_default                           false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadDdEnabled_default                            true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadMpeg1Disabled_default                        false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadMpeg1Enabled_default                         true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadMp3Disabled_default                          false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadMp3Enabled_default                           true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadMpeg2Disabled_default                        false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadMpeg2Enabled_default                         true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadAacDisabled_default                          false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadAacEnabled_default                           true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadDtsDisabled_default                          false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadDtsEnabled_default                           true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadAtracDisabled_default                        false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadAtracEnabled_default                         true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadOnebitaudioDisabled_default                  false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadOnebitaudioEnabled_default                   true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadDdpDisabled_default                          false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadDdpEnabled_default                           true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadDtshdDisabled_default                        false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadDtshdEnabled_default                         true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadTruehdDisabled_default                       false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadTruehdEnabled_default                        true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadDstDisabled_default                          false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadDstEnabled_default                           true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadWmaproDisabled_default                       false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadWmaproEnabled_default                        true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
-config_cecQuerySadMaxDisabled_default                          false  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
-config_cecQuerySadMaxEnabled_default                           true  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadLpcmDisabled_default                         false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadLpcmEnabled_default                          true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadDdDisabled_default                           false  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadDdEnabled_default                            true  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadMpeg1Disabled_default                        false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadMpeg1Enabled_default                         true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadMp3Disabled_default                          false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadMp3Enabled_default                           true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadMpeg2Disabled_default                        false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadMpeg2Enabled_default                         true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadAacDisabled_default                          false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadAacEnabled_default                           true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadDtsDisabled_default                          false  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadDtsEnabled_default                           true  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadAtracDisabled_default                        false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadAtracEnabled_default                         true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadOnebitaudioDisabled_default                  false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadOnebitaudioEnabled_default                   true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadDdpDisabled_default                          false  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadDdpEnabled_default                           true  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadDtshdDisabled_default                        false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadDtshdEnabled_default                         true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadTruehdDisabled_default                       false  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadTruehdEnabled_default                        true  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadDstDisabled_default                          false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadDstEnabled_default                           true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadWmaproDisabled_default                       false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadWmaproEnabled_default                        true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
+config_cecQuerySadMaxDisabled_default                          false  true  true  true  true  true  true  true  true  true  true  true  unread  unread  true  true  true  true  true  true
+config_cecQuerySadMaxEnabled_default                           true  false  false  false  false  false  false  false  false  false  false  false  unread  unread  false  false  false  false  false  false
 # Play 6: HdmiControlService reads hdmi_control_enabled with default true; SettingsProvider settings upgrade 190
 # stores hdmi_control_auto_device_off_enabled = def_hdmiControlAutoDeviceOff = false; HdmiCecLocalDeviceTv reads
 # hdmi_control_auto_wakeup_enabled with default true and no stock code stores it at start (XgimiService

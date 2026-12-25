@@ -101,7 +101,7 @@ install does not either: it writes the first stage of the other half the same wa
 | HB G0130 G0118 G0148 | d57af229 (arm32, 6020 B), G0130 6.16.24 and G0148 6.17.12, disassembled | yes |
 | Z9X G0082 | 303152c9 (arm64, 134000 B), 6.15.19, 6.15.58, 6.15.62, disassembled: the multi-chip branch is not taken for these files (no `MOPF`) | yes |
 | X50 family G0111 G0100 H0062 H0063 | 303152c9, G0111 1.2.64 and H0062 1.2.54 / 1.2.99 (G0100, H0063: no dump, the sha256 is checked on the unit) | yes |
-| RS30 lines G0155 G0169 G0171 G0168 G0170 G0114 G0115 G0124 G0125 | 288c51e8 (arm32, 6024 B), the HB's code built again: G0155 1.1.42, G0171 1.1.66 / 1.1.78 / 1.2.11, G0168 / G0170 1.2.5, the old line's 1.2.27 (`PostWrite.MT5877_ARM32_FIRST_STAGE`, mt5877 ranges); the old line's 1.1.47 vendor was not read, a unit with another sha256 is refused | yes |
+| RS30 lines G0155 G0169 G0171 G0168 G0170 G0114 G0115 G0124 G0125 | 288c51e8 (arm32, 6024 B), the HB's code built again: G0155 1.1.42, G0171 1.1.66 / 1.1.78 / 1.2.11 / 1.2.28, G0168 / G0170 1.2.5, the old line's 1.2.27 (`PostWrite.MT5877_ARM32_FIRST_STAGE`, mt5877 ranges); the old line's 1.1.47 vendor was not read, a unit with another sha256 is refused | yes |
 | RS 20 line and T10 (`MT5877_HIDL`) | 303152c9: RS 20 v1.6.52, T10 v1.6.3 (the 1.6.50 and 1.6.55 vendors not read: a unit with another sha256 is refused) | yes |
 | Play 6 G0058 | no A/B | no |
 
