@@ -28,6 +28,7 @@ import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.GameDoors;
 import org.lumen.projector.panel.GameMenuIo;
 import org.lumen.projector.ui.Notify;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
@@ -153,6 +154,13 @@ public abstract class GameDoorsTrace extends GmpfSession {
         return sent(order());
     }
 
+    /** What the game mode said in this test. */
+    private static String log() {
+        StringBuilder out = new StringBuilder();
+        for (ShadowLog.LogItem i : ShadowLog.getLogsForTag("LumenGame")) out.append(i.msg).append('\n');
+        return out.toString();
+    }
+
     @Test public final void anInputWithAConsoleGetsTheGameModeAndGivesItBack() {
         start(BASIC_HFR);
         prop(new int[] {GAME_WAITS, AUTO, BASIC_HFR});
@@ -163,7 +171,8 @@ public abstract class GameDoorsTrace extends GmpfSession {
         GmpfGame.install(app);
         GameHold hold = ReflectionHelpers.getStaticField(GmpfGame.class, "sHold");
         hold.shown(1);
-        assertThat(evening(hold, 5_000)).containsExactly(game(true));
+        List<String> sent = evening(hold, 5_000);
+        assertWithMessage(log()).that(sent).containsExactly(game(true));
         assertWithMessage("what the user had").that(file.getInt("prev_state_1", -1)).isEqualTo(2);
         prop(new int[] {GAME_RUNS, AUTO, BASIC_HFR});
         assertThat(evening(hold, 10_000)).isEmpty();
