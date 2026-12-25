@@ -335,7 +335,9 @@ public final class GameHoldTest {
         disk.fast = true;
         behind.put(1, PS5);
         shown(1, MINUTE);
-        vendor.has.put("speed", GameState.TOP);
+        vendor.gameOptionSet(GameState.TOP);
+        assertThat(vendor.gameOption()).isEqualTo(GameState.TOP);
+        vendor.calls();
         behind.put(1, PLAYER);
         hold.devicesChanged();
         assertThat(after(MINUTE)).containsExactly("game=off");
@@ -428,7 +430,6 @@ public final class GameHoldTest {
     void anInputThatLeavesInTheMiddleIsSentNothing() {
         behind.put(1, PS5);
         shown(1, 1_499);
-        lane.run(1);
         vendor.shows(2);                                                    // the vendor is faster than the news of it
         assertThat(after(10_000)).isEmpty();
         assertThat(disk.kept).isEmpty();

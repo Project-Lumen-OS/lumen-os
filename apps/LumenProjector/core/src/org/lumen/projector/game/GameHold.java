@@ -658,7 +658,7 @@ public final class GameHold {
         final int t = turn;
         lane.post("Ultra 120 Hz back", 0, h -> {
             if (t != turn || h.currentInputSource() != 0) return;             // after the next input
-            Boolean on = h.ultra120();
+            Boolean on = quiet(h::ultra120);
             if (on == null) return;
             if (!on && !h.stereo()) lane.log("Ultra 120 Hz back after the game mode -> " + h.ultra120On());
             store.oweUltra(false);
