@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * The vendor's gmpf process in a test, behind the binder of either family: it writes down every call with the time since
@@ -30,9 +31,13 @@ final class Vendor {
     static final Map<String, int[]> STRUCTS = Collections.synchronizedMap(new HashMap<>());
     /** Reads that answer an array of bytes. */
     static final Map<String, byte[]> BYTES = Collections.synchronizedMap(new HashMap<>());
+    /** Reads that answer a text or a broken number, and nothing else. */
+    static final Map<String, Object> OTHERS = Collections.synchronizedMap(new HashMap<>());
     /** "195" to "196": what the call writes, that read answers from then on. */
     private static final Map<String, String> SHOWS = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Object[]> FIELDS = Collections.synchronizedMap(new HashMap<>());
+    /** What else a call does to this vendor before its answer, told as {@link #CALLS} has it without the time; null: nothing. */
+    static volatile Consumer<String> effect;
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Integer> TIMES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Runnable> MEANWHILE = Collections.synchronizedMap(new HashMap<>());
@@ -50,8 +55,10 @@ final class Vendor {
         ANSWERS.clear();
         STRUCTS.clear();
         BYTES.clear();
+        OTHERS.clear();
         SHOWS.clear();
         FIELDS.clear();
+        effect = null;
         FATES.clear();
         TIMES.clear();
         MEANWHILE.clear();
@@ -108,6 +115,7 @@ final class Vendor {
                 + (f == Fate.LOST ? " lost" : f == Fate.REFUSED ? " refused" : ""));
         Runnable happens = MEANWHILE.remove(call);
         if (happens != null) happens.run();
+        if (f == Fate.ANSWERED && effect != null) effect.accept(call);
         return f;
     }
 

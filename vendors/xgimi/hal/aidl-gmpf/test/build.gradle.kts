@@ -7,6 +7,8 @@
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    GmpfStartTest (there too): what has to start before what; StrGateTest (there too): what keeps it out of the deep sleep
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
+//                    AidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of both models over the vendor: no row and no option is
+//                    dead, and the picture mode has one name on the card, in its list and on its page
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
@@ -34,6 +36,12 @@ lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/parts/quick-3d/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
     "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java",
     "org/lumen/projector/panel/ColorSpaceRule.java")
-sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor").map { lumen.moduleDir.resolveSibling(it) })
+sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "aidl-gmpf/test/services").map { lumen.moduleDir.resolveSibling(it) })
+// the models with their finished menus, and the menu in its window
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/image/hb_lumen_prop.txt", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "vendors/xgimi/hal/aidl-gmpf/test/features", "devices/g0130/research/aidl_codes.tsv") }
+val models = lumen.models()
+tasks.named<Test>("robolectricTest") {
+    lumen.fileProperty(this, "lumen.models", models)
+    lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "devices/g0130/research/aidl_codes.tsv", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/hal/aidl-gmpf/test/features")
+}

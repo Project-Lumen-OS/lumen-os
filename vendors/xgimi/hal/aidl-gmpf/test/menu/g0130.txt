@@ -177,9 +177,9 @@ set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) D
 set picture.wb11.reset: DONE | GmTv 164(0, 0, 393216) READ
 set picture.cc.color=red: DONE | 
 set picture.cc.color=skin: DONE | 
-set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) GmTv 118(0, 0, 7)
-set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) GmTv 118(0, 1, 7)
-set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) GmTv 118(0, 2, 7)
+set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 0, 7)
+set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 1, 7)
+set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 2, 7)
 set picture.cc.reset: DONE | GmTv 164(0, 0, 851968) READ
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 180(0) GmTv 179() READ
 set eye.elder_color=low: DONE | GmTv 34(0) GmTv 179() GmTv 182(0) GmTv 179() GmTv 181() READ
@@ -430,9 +430,9 @@ set picture.wb11.level=100: DONE | READ
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() READ
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() READ
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() READ
-set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) READ
-set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) READ
-set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) READ
+set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() READ
+set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() READ
+set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() READ
 value picture.cc.color: -
 value picture.cc.hue: -
 value picture.cc.lightness: -
@@ -638,9 +638,9 @@ set picture.wb11.level=100: DONE | READ
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() READ
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() READ
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() READ
-set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) READ
-set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) READ
-set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) READ
+set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() READ
+set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() READ
+set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() READ
 set eye.elder_color=off: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=low: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
@@ -810,6 +810,9 @@ set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 4() GmT
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 0, 7)
+set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 1, 7)
+set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 2, 7)
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
@@ -904,6 +907,9 @@ set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 4() GmT
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 0, 7)
+set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 1, 7)
+set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 2, 7)
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
@@ -1082,6 +1088,9 @@ set picture.wb11.red=55: FAILED | GmTv 166(5) GmTv 166(5)
 set picture.wb11.green=55: FAILED | GmTv 166(5) GmTv 166(5)
 set picture.wb11.blue=55: FAILED | GmTv 166(5) GmTv 166(5)
 set picture.wb11.reset: FAILED | GmTv 164(0, 0, 393216) READ
+set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) GmTv 118(0, 0, 7)
+set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) GmTv 118(0, 1, 7)
+set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) GmTv 118(0, 2, 7)
 set picture.cc.reset: FAILED | GmTv 164(0, 0, 851968) READ
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 179() READ
 set eye.elder_color=low: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(0) GmTv 179() READ

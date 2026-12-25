@@ -18,8 +18,9 @@ import org.robolectric.shadow.api.Shadow;
 public class FakeHwBinder {
     private static final int GET_SYSTEM_UI_STATE = 390, SET_SYSTEM_UI_STATE = 391, GET_BOOT_ANIM_STATE = 394, SET_BOOT_ANIM_STATE = 395;
     private static final int GO_TO_BOOT_COMPLETED = 237, CONNECT_FOCUS_MANAGER = 298;
-    /** getHdmiInfo and the corners answer their struct alone, the others a yes before it. */
-    private static final String GET_HDMI_INFO = "662", GET_CORNERS = "186";
+    /** getHdmiInfo, the corners, the light of each colour and the hashes of an interface answer their struct alone, the others a yes before it. */
+    private static final String GET_HDMI_INFO = "662", GET_CORNERS = "186", GET_COLORS = "179";
+    static final String GET_HASH_CHAIN = "g2 " + 0x0f485348;
     /** It brings the corners that the other one answers from then on. */
     private static final int SET_CORNERS = 185;
 
@@ -77,7 +78,8 @@ public class FakeHwBinder {
 
         private static void answer(String call, FakeHwParcel r) {
             int[] fields = Vendor.STRUCTS.get(call);
-            if (!call.equals(GET_CORNERS) && (fields == null || !call.equals(GET_HDMI_INFO))) r.writeInt32(Vendor.answer(call));
+            boolean alone = call.equals(GET_CORNERS) || fields != null && call.equals(GET_HDMI_INFO) || Vendor.BYTES.containsKey(call) && (call.equals(GET_COLORS) || call.equals(GET_HASH_CHAIN));
+            if (!alone) r.writeInt32(Vendor.answer(call));
             if (fields != null) r.writeStruct(fields);
             byte[] bytes = Vendor.BYTES.get(call);
             if (bytes != null) r.writeBytes(bytes);

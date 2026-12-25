@@ -31,6 +31,12 @@ public class FakeHwBlob {
 
     @Implementation protected void __constructor__(int size) { bytes = ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN); }
 
+    @Implementation protected long handle() { return 0; }
+
+    @Implementation protected void copyToInt8Array(long at, byte[] out, int size) { for (int i = 0; i < size; i++) out[i] = bytes.get((int) at + i); }
+
+    @Implementation protected boolean getBool(long at) { return bytes.get((int) at) != 0; }
+
     @Implementation protected byte getInt8(long at) { return bytes.get((int) at); }
 
     @Implementation protected short getInt16(long at) { return bytes.getShort((int) at); }

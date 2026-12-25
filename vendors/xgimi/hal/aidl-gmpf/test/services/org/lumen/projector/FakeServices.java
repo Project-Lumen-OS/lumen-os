@@ -17,18 +17,21 @@ import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowServiceManager;
 
-/** The service manager of a Z9X HB in a test: its gmpf services are the {@link Vendor}, named as in "ProjectorFocus 1(callback)". */
+/** The service manager of a projector with the AIDL gmpf in a test: its gmpf services are the {@link Vendor}, named as in "ProjectorFocus 1(callback)". */
 @Implements(value = ServiceManager.class, isInAndroidSdk = false)
 public class FakeServices extends ShadowServiceManager {
     private static final String PKG = "xgimi.hardware.gmpf.I", DEFAULT = "/default";
     private static final int GET_VERSION = 0x00FFFFFF, GET_HASH = 0x00FFFFFE;
     private static final String GET_HDMI_INFO = "GmTv 38";
+    private static final int SET_COLORS = 117;
     private static final Map<String, Service> SERVICES = new HashMap<>();
 
     /** The answer to the question which interface this is, that of V6.16.24 unless a test says otherwise. */
     static volatile String hash = GmpfHash.HB;
     /** The callback that the app registered. */
     static volatile IBinder callback;
+    /** This client writes and reads an array of bytes as the words that it is in the parcel, as the MT9681 one does. */
+    static volatile boolean words;
 
     @Implementation protected static IBinder checkService(String name) {
         if (!name.startsWith(PKG)) return ShadowServiceManager.checkService(name);
@@ -88,14 +91,18 @@ public class FakeServices extends ShadowServiceManager {
                 callback = data.readStrongBinder();
                 arguments = "callback";
             } else {
-                List<String> words = new ArrayList<>();
+                List<String> all = new ArrayList<>();
+                if (!words && code == SET_COLORS && name.equals("GmTv")) {              // the window, which values, and those of the seven colours
+                    for (int i = 0; i < 2; i++) all.add(String.valueOf(data.readInt()));
+                    for (byte b : data.createByteArray()) all.add(String.valueOf(b));
+                }
                 while (data.dataAvail() > 0) {
                     int w = data.readInt();
-                    if (words.isEmpty()) first = w;
+                    if (all.isEmpty()) first = w;
                     last = w;
-                    words.add(String.valueOf(w));
+                    all.add(String.valueOf(w));
                 }
-                arguments = String.join(", ", words);
+                arguments = String.join(", ", all);
             }
             Vendor.Fate f = Vendor.asked(name + " " + code + "(" + arguments + ")");
             if (f == Vendor.Fate.LOST) throw new RemoteException("lost");
@@ -113,12 +120,27 @@ public class FakeServices extends ShadowServiceManager {
             return true;
         }
 
+        /** Four bytes of {@code all} from {@code at} as the parcel has them, the first one lowest. */
+        private static int word(byte[] all, int at) {
+            int w = 0;
+            for (int i = 0; i < Integer.BYTES && at + i < all.length; i++) w |= (all[at + i] & 0xff) << (Byte.SIZE * i);
+            return w;
+        }
+
         /** A struct is a word that it is there, its size with this word, and its fields; a yes stands before it, but for getHdmiInfo. */
         private static void answer(String call, Parcel reply) {
+            Object other = Vendor.OTHERS.get(call);
+            if (other instanceof String) reply.writeString((String) other);
+            if (other instanceof Double) reply.writeDouble((Double) other);
+            if (other != null) return;
             int[] fields = Vendor.STRUCTS.get(call);
             if (fields == null || !call.equals(GET_HDMI_INFO)) reply.writeInt(Vendor.answer(call));
             byte[] bytes = Vendor.BYTES.get(call);
-            if (bytes != null) reply.writeByteArray(bytes);
+            if (bytes != null && !words) reply.writeByteArray(bytes);
+            if (bytes != null && words) {
+                reply.writeInt(bytes.length);
+                for (int i = 0; i < bytes.length; i += Integer.BYTES) reply.writeInt(word(bytes, i));
+            }
             if (fields == null) return;
             reply.writeInt(1);
             reply.writeInt((fields.length + 1) * Integer.BYTES);

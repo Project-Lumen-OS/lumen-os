@@ -90,6 +90,9 @@ public class FakeHwParcel {
         return b;
     }
 
+    /** What a vector of the answer points at. */
+    @Implementation protected HwBlob readEmbeddedBuffer(long size, long parent, long at, boolean nullable) { return readBuffer(size); }
+
     @Implementation protected boolean readBool() { return number() != 0; }
 
     @Implementation protected byte readInt8() { return (byte) number(); }

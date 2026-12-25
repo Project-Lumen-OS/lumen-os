@@ -12,6 +12,8 @@
 //                    StrGateTest (gmpf/test/robolectric): what keeps a projector out of the deep sleep
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
+//                    HidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of every model of the family over the vendor: no row and no
+//                    option is dead, and the picture mode has one name on the card, in its list and on its page
 //                    HidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
@@ -42,5 +44,11 @@ lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter
     *listOf("dream/DreamDefaults", "panel/BoostRules", "panel/KstGameLock", "panel/Lamp3d", "panel/PanelRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
+// the models with their finished menus, and the menu in its window
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0130/image/hb_lumen_prop.txt", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl") }
+val models = lumen.models()
+tasks.named<Test>("robolectricTest") {
+    lumen.fileProperty(this, "lumen.models", models)
+    lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "devices/g0092/hal", "devices/g0070/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl", "devices/g0130/image/hb_lumen_prop.txt")
+}

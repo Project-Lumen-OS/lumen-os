@@ -3,9 +3,6 @@ package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 
-import android.content.Context;
-import android.provider.Settings;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,11 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
-import org.junit.After;
 import org.junit.Test;
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
-import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuSpec;
@@ -32,13 +25,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
-import org.lumen.projector.audio.PeqEngine;
-import org.lumen.projector.game.GamePicture;
-import org.lumen.projector.game.GmpfGame;
-import org.lumen.projector.hal.GmpfBase;
-import org.lumen.projector.picture.ContrastHold;
-import org.robolectric.shadows.ShadowLooper;
-import org.robolectric.util.ReflectionHelpers;
+import org.lumen.projector.GmpfFamily.Get;
 
 /**
  * The menu of a gmpf projector, recorded in a file of its family: what every row shows, what it refuses and asks, and what the
@@ -46,14 +33,7 @@ import org.robolectric.util.ReflectionHelpers;
  * projectors: a line that changes here changes what a projector does. After the first situation only the lines that differ
  * from it are written. A run that finds another record writes it to build/ of the tree beside the message.
  */
-public abstract class MenuTrace extends GmpfSession {
-    /** What the vendor is asked, by the name of its family's call. */
-    protected enum Get {
-        SOURCE, HDR, PICTURE_MODE, LAMP, LUMENS_MODE, BOOST, DARK, OPTION, GAME, FORMAT_3D, TO_2D, ASPECT, RANGE, EDID, MEMC, BRIGHTNESS,
-        CONTRAST, SATURATION, SHARPNESS, SOUND, PROCESS, DTS, PUT_MODE, TEMPERATURE, NATIVE_FPS, NEW_USER_MODE, HDMI, TIMING, GAMUT, GAMMA, WB_POINT, COLORS
-    }
-
-    private static final int APPS = 0, HDMI_1 = 1, GAME_PICTURE = 4;
+public abstract class MenuTrace extends MenuSession {
     /** Rows that the store of the menu has from elsewhere. */
     private static final EnumSet<FeatureId> NOT_HERE = EnumSet.of(FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS);
     /** A speed that the vendor does not take is given up by then. */
@@ -96,84 +76,10 @@ public abstract class MenuTrace extends GmpfSession {
     private Runnable answers;
     private List<String> wholeRead;
 
-    /** The call of the family that reads {@code g}, null for one that it does not have. */
-    protected abstract String call(Get g);
-
-    /** The process of the app on the projector of the record, its tables read as at its start. */
-    protected abstract void projector(String model) throws Exception;
-
-    /** 1920 x 1080 with {@code centiHz}, as the family's struct of getHdmiInfo has it. */
-    protected abstract int[] hdmi(int centiHz);
-
-    /** The writes and the reads that answer them from then on: write, read, write, read. */
-    protected abstract String[] pairs();
-
-    protected final void answer(Get g, int value) { if (call(g) != null) Vendor.ANSWERS.put(call(g), value); }
-
-    private void game(boolean runs, boolean auto, int option) {
-        Vendor.STRUCTS.put(call(Get.GAME), new int[] {runs ? 0 : 1, auto ? 1 : 0, option});
-        answer(Get.OPTION, option);
-    }
-
-    /** An evening with an app: Standard, half of the light, everything read, and the vendor takes what it is sent. */
-    private void apps() {
-        Vendor.ANSWERS.clear();
-        Vendor.STRUCTS.clear();
-        Vendor.BYTES.clear();
-        Vendor.otherwise = 1;
-        String[] pairs = pairs();
-        for (int i = 0; i < pairs.length; i += 2) Vendor.keeps(pairs[i], pairs[i + 1]);
-        for (Get zero : new Get[] {Get.SOURCE, Get.HDR, Get.BOOST, Get.DARK, Get.TO_2D, Get.RANGE, Get.DTS, Get.PUT_MODE, Get.NATIVE_FPS}) answer(zero, 0);
-        answer(Get.SOURCE, APPS);
-        answer(Get.LAMP, 6);
-        answer(Get.LUMENS_MODE, 16);
-        answer(Get.ASPECT, 2);
-        answer(Get.BRIGHTNESS, 50);
-        answer(Get.CONTRAST, 51);
-        answer(Get.SATURATION, 52);
-        answer(Get.SHARPNESS, 53);
-        answer(Get.PROCESS, 2);
-        answer(Get.TEMPERATURE, 41);
-        answer(Get.NEW_USER_MODE, 52);
-        answer(Get.GAMUT, 4);
-        answer(Get.GAMMA, 10);
-        Vendor.STRUCTS.put(call(Get.WB_POINT), new int[] {5, 41, 42, 43});
-        Vendor.BYTES.put(call(Get.COLORS), new byte[] {61, 62, 63, 64, 65, 66, 67});
-        game(false, true, 1);
-        Vendor.STRUCTS.put(call(Get.HDMI), hdmi(6_000));
-        if (call(Get.TIMING) != null) Vendor.STRUCTS.put(call(Get.TIMING), new int[10]);
-    }
-
-    /** What this record installed in the process is gone for the next test. */
-    @After public final void leave() {
-        TestWindow.close();
-        quiet();
-        ReflectionHelpers.setStaticField(AiScenePolicy.class, "sDriver", null);
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
-        ContrastHold.install(null);
-        GamePicture.installOwn(null);
-    }
-
-    /** No equalizer yet, and the vendor has heard of no output. */
-    private static void quiet() {
-        ReflectionHelpers.setStaticField(PeqEngine.class, "sEngine", null);
-        ReflectionHelpers.setStaticField(PathSwitch.class, "sConfirmed", MediaPath.NONE);
-    }
+    MenuTrace(GmpfFamily family) { super(family); }
 
     protected final void compare(String model, String golden) throws Exception {
-        projector(model);
-        prop("sys.lumen.nui_fifo", "ready");
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
-        Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
-        Settings.System.putString(app.getContentResolver(), CustomModes.SETTING, "[{\"pictureName\":\"Kino\",\"value\":51}]");
-        ReflectionHelpers.setStaticField(AiScenePolicy.class, "sDriver", null);
-        AiScenePolicy.install(app);
-        Family.useStockRules();
-        GmpfGame.keeps(app);
-        TestWindow.open();
-        quiet();
-        Family.installEqualizer(app);
-
+        start(model);
         situation("an app, Standard", () -> {});
         situation("an app in HDR10 with the user's Boost and dynamic black", () -> {
             answer(Get.HDR, 1);
@@ -212,7 +118,7 @@ public abstract class MenuTrace extends GmpfSession {
         });
         situation("HDMI at 120 Hz, the game mode Off, no HFR speed", () -> {
             answer(Get.SOURCE, HDMI_1);
-            Vendor.STRUCTS.put(call(Get.HDMI), hdmi(12_000));
+            Vendor.STRUCTS.put(family.call(Get.HDMI), family.hdmi(12_000));
             game(false, false, 0);
         });
         situation("HDMI, answers that no list has", () -> {
@@ -262,17 +168,9 @@ public abstract class MenuTrace extends GmpfSession {
         if (first.isEmpty()) first.putAll(now);
     }
 
-    /** The projector as the situation has it, the adapter as after the start of the app, nothing stored, no write of a moment ago. */
+    /** The projector as the situation has it, the adapter as after the start of the app. */
     private void fresh() {
-        hal.halHandler().removeCallbacksAndMessages(null);
-        Ui.main().removeCallbacksAndMessages(null);
-        apps();
-        answers.run();
-        for (String prefs : new String[] {"lumen_panel", "lumen_picture_hold", "lumen_game_values", "lumen_game_picture"}) {
-            app.getSharedPreferences(prefs, Context.MODE_PRIVATE).edit().clear().commit();
-        }
-        ContrastHold.install(app);
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
+        fresh(answers);
         menu = Family.menu().features(app);
         settled();
     }
@@ -361,7 +259,7 @@ public abstract class MenuTrace extends GmpfSession {
     /** The colour space is asked for the picture mode that is in use: the same call of a read after another one was chosen. */
     private List<String> named(List<String> calls) {
         List<String> out = new ArrayList<>();
-        for (String c : calls) out.add(c.startsWith(call(Get.GAMUT) + "(") ? c.replaceFirst(", \\d+\\)", ", its mode)") : c);
+        for (String c : calls) out.add(c.startsWith(family.call(Get.GAMUT) + "(") ? c.replaceFirst(", \\d+\\)", ", its mode)") : c);
         return out;
     }
 
@@ -382,13 +280,6 @@ public abstract class MenuTrace extends GmpfSession {
             }
         }
         return String.join(" ", out);
-    }
-
-    private void settled() {
-        for (int i = 0; i < 3; i++) {
-            settle();
-            ShadowLooper.idleMainLooper();
-        }
     }
 
     private void check(String golden) throws IOException {
