@@ -50,7 +50,7 @@ import java.util.function.Predicate;
  * Source key's input switch (lumen-source) and Lumen Home's Sleep and Autofocus requests (SHOW_PANEL, answered by the family's
  * own receiver). A row that had another id in a released build answers to that one too ({@link FormerIds}). No HAL call and no
  * view of its own. Called on the caller's threads; the store works on the main thread and is
- * waited for at most {@link #WAIT_MS}.
+ * waited for at most {@link #WAIT_MS}, once for the values and once for the write.
  */
 public final class MenuRemote implements Projector {
     private static final String TAG = "LumenNetApi";
@@ -136,10 +136,11 @@ public final class MenuRemote implements Projector {
         }
     }
 
+    /** The values as the projector answers now. When it does not, there are none: the caller cannot see how old one is. */
     @Override public Map<String, String> read() {
-        Map<String, String> got = this.<Map<String, String>>answer(done -> store.fresh(0, () -> {
+        Map<String, String> got = this.<Map<String, String>>answer(done -> store.fresh(0, WAIT_MS, read -> {
             Map<String, String> m = new LinkedHashMap<>();
-            MenuState st = store.now();
+            MenuState st = read ? store.now() : null;
             if (st != null) {
                 for (Feature f : offered()) {
                     String v = st.get(FeatureId.of(FormerIds.now(f.id)));   // a picture slider too (picture.pq.contrast)
@@ -155,29 +156,40 @@ public final class MenuRemote implements Projector {
     @Override public Outcome set(String id, String value) {
         FeatureId f = FeatureId.of(FormerIds.now(id));               // a picture slider writes as the menu's own slider
         String v = FormerIds.ALL.containsKey(id) ? FormerIds.turned(value) : value;
-        return f == null || value == null ? Outcome.FAILED : write(cb -> store.set(f, v, Origin.API, cb));
+        return f == null || value == null ? Outcome.FAILED : write(f, cb -> store.set(f, v, Origin.API, cb));
     }
 
     @Override public Outcome run(String id) {
         FeatureId f = FeatureId.known(id);
-        return f == null || f.kind != FeatureKind.ACTION ? Outcome.FAILED : write(cb -> store.run(f, Origin.API, cb));
+        return f == null || f.kind != FeatureKind.ACTION ? Outcome.FAILED : write(f, cb -> store.run(f, Origin.API, cb));
     }
 
     /** A write past values just read, as the menu's own while it is open. */
-    private Outcome write(Consumer<Consumer<Answer>> call) {
-        Outcome o = answer(done -> store.fresh(FRESH_MS, () -> call.accept(a -> done.accept(outcome(a)))));
+    private Outcome write(FeatureId f, Consumer<Consumer<Answer>> call) {
+        if (!current(f)) return Outcome.TIMEOUT;
+        Outcome o = answer(done -> call.accept(a -> done.accept(outcome(a))));
         return o == null ? Outcome.TIMEOUT : o;
+    }
+
+    /**
+     * The values that the rules of {@code f} ask are read. False: the projector has not answered within {@link #WAIT_MS}, and nothing
+     * is decided by what it said some time ago. A row that the app keeps itself goes on without it.
+     */
+    private boolean current(FeatureId f) {
+        if (store.own(f)) return answer(done -> store.fresh(FRESH_MS, () -> done.accept(true))) != null;
+        return Boolean.TRUE.equals(this.<Boolean>answer(done -> store.fresh(FRESH_MS, WAIT_MS, done)));
     }
 
     /** A screen of this row: the projector's own, else its page in the menu. */
     @Override public Outcome open(String id) {
         FeatureId f = FeatureId.known(id);
         if (f == null) return Outcome.FAILED;
-        Outcome o = answer(done -> store.fresh(FRESH_MS, () -> {
+        if (!current(f)) return Outcome.TIMEOUT;
+        Outcome o = answer(done -> {
             Answer no = store.check(f, null, Origin.API);
             if (no != null) done.accept(outcome(no));
             else done.accept(store.open(f, () -> { }) || page.test(f) ? Outcome.DONE : Outcome.refused("cannot_open_now"));
-        }));
+        });
         return o == null ? Outcome.TIMEOUT : o;
     }
 

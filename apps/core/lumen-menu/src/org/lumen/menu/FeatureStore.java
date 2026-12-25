@@ -47,7 +47,7 @@ public final class FeatureStore {
         long now();
     }
 
-    /** A read that has not come by then is given up: the next one starts, and whoever waited goes on without it. */
+    /** A read that has not come by then is given up: the next one starts, and a key that waited goes on without it. */
     static final long LOST_MS = 5_000, WAIT_MS = 1_500;
 
     private final ProjectorFeatures dev;
@@ -102,6 +102,9 @@ public final class FeatureStore {
         }
     }
 
+    /** The app keeps {@code f} itself: the device has no part in its value. */
+    public boolean own(FeatureId f) { return owners.containsKey(f.row()); }
+
     // ================================================================== reading
 
     public void listen(Listener l) { if (!listeners.contains(l)) listeners.add(l); }
@@ -124,14 +127,18 @@ public final class FeatureStore {
     }
 
     /**
-     * Runs {@code then} with values not older than {@code maxAgeMs}, after a read when they are: for a key or a request that
-     * comes while no menu is open. A device that does not answer holds nobody up for long.
+     * Runs {@code then} with values not older than {@code maxAgeMs}, after a read when they are: for a key that comes while no
+     * menu is open. A device that does not answer holds nobody up for long, {@link #now} is what it said last then.
      */
-    public void fresh(long maxAgeMs, Runnable then) {
-        if (readAt >= 0 && threads.now() - readAt <= maxAgeMs) { then.run(); return; }
-        waiting.add(then);
+    public void fresh(long maxAgeMs, Runnable then) { fresh(maxAgeMs, WAIT_MS, read -> then.run()); }
+
+    /** The same for a caller that needs the true values: it waits {@code waitMs} and hears whether {@link #now} is not older than that. */
+    public void fresh(long maxAgeMs, long waitMs, Consumer<Boolean> then) {
+        if (readAt >= 0 && threads.now() - readAt <= maxAgeMs) { then.accept(true); return; }
+        Runnable read = () -> then.accept(true);
+        waiting.add(read);
         refresh();
-        threads.later(() -> { if (waiting.remove(then)) then.run(); }, WAIT_MS);
+        threads.later(() -> { if (waiting.remove(read)) then.accept(false); }, waitMs);
     }
 
     /** Values that change by themselves while a page is open ({@link ProjectorFeatures.Live}): kept, nobody is told. */

@@ -7,6 +7,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.os.Looper;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -60,14 +61,32 @@ public final class MenuRemoteTest {
     }
 
     /** On a thread of its own, as the callers are; the main thread works meanwhile. */
-    private static <T> T call(Callable<T> c) throws Exception {
+    private static <T> T call(Callable<T> c) throws Exception { return end(begin(c)); }
+
+    private static <T> FutureTask<T> begin(Callable<T> c) {
         FutureTask<T> t = new FutureTask<>(c);
         new Thread(t).start();
-        while (!t.isDone()) {
-            shadowOf(Looper.getMainLooper()).idle();
-            Thread.sleep(1);
-        }
+        return t;
+    }
+
+    private static <T> T end(FutureTask<T> t) throws Exception {
+        while (!t.isDone()) work();
         return t.get();
+    }
+
+    private static void work() throws Exception {
+        shadowOf(Looper.getMainLooper()).idle();
+        Thread.sleep(1);
+    }
+
+    private static void pass(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+
+    /** {@code c} has begun, and the projector was asked for its values. */
+    private <T> FutureTask<T> asks(Callable<T> c) throws Exception {
+        int before = device.reads;
+        FutureTask<T> t = begin(c);
+        while (device.reads == before) work();
+        return t;
     }
 
     private Map<String, Projector.Feature> listed() throws Exception {
@@ -144,6 +163,44 @@ public final class MenuRemoteTest {
         assertThat(now).containsEntry("picture.inputs.same", "off");
         assertThat(now).containsKey("settings.anim_speed");
         assertThat(now).doesNotContainKey("dev.network_adb");
+    }
+
+    /** The projector is busy and answers late, or not at all: the client gets the value of now or none, never one of some time ago. */
+    @Test
+    public void aValueIsNotOlderThanTheQuestion() throws Exception {
+        assertThat(call(remote::read)).containsEntry("picture.mode", "standard");
+        pass(3_600_000);
+        device.slow = true;
+        device.holds.put(FeatureId.PICTURE_MODE, "movie");     // the projector itself has changed it
+        FutureTask<Map<String, String>> asked = asks(remote::read);
+        pass(4_000);
+        device.answer();
+        assertThat(end(asked)).containsEntry("picture.mode", "movie");
+        pass(1_000);
+        asked = asks(remote::read);
+        pass(MenuRemote.WAIT_MS);
+        assertThat(end(asked)).isEmpty();
+    }
+
+    @Test
+    public void aWriteIsNotDecidedByAnOldValue() throws Exception {
+        assertThat(call(remote::read)).containsEntry("picture.mode", "standard");
+        pass(3_600_000);
+        device.slow = true;
+        device.holds.put(FeatureId.PICTURE_MODE, "movie");
+        FutureTask<Outcome> set = asks(() -> remote.set("picture.mode", "standard"));
+        pass(4_000);
+        device.answer();
+        assertThat(end(set).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(device.sent).containsExactly("picture.mode=standard");
+        pass(2_000);
+        set = asks(() -> remote.set("picture.mode", "movie"));
+        pass(MenuRemote.WAIT_MS);
+        assertThat(end(set).kind).isEqualTo(Outcome.Kind.TIMEOUT);
+        assertThat(device.sent).hasSize(1);
+        set = asks(() -> remote.set("settings.anim_speed", "fast"));   // the app keeps it itself
+        pass(2_000);
+        assertThat(end(set).kind).isEqualTo(Outcome.Kind.DONE);
     }
 
     /** With "Same settings on all inputs", a value set from outside goes to the other inputs as one set in the menu does. */

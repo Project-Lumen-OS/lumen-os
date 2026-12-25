@@ -2,5 +2,6 @@
 - Every projector: a key that opens a page of the closed menu (the game page, the professional picture settings) no longer answers with the state of the last time the menu was open. Read on Home, then HDMI, then the key: it said "only on HDMI". Checked by tests, not yet on a projector.
 - Every projector: an open menu shows a picture mode, a signal or an HDR type that the projector changed by itself. Checked by tests, not yet on a projector.
 - Play 6 at every opening of the menu, every other projector after a change of the language: the menu before it stayed in the memory with its receivers. It goes now. Checked by tests, not yet on a projector.
+- Network API and Store modules: a change is answered with `timeout` and not sent when the projector is too busy to say within 5 seconds whether it is allowed now. Checked by tests, not yet on a projector.
 - Network API: `GET features` lists only what can be done from outside. Screens of the menu itself (language, storage, casting, report) open, where they answered `cannot_open_now`; the three actions of Picture on all inputs and its switch work. ADB over network, the hotspot and the other rows that were never listed are refused when they are set by name.
 - A picture mode that Lumen OS has no name for is called Other and no longer by its number in the vendor's list.

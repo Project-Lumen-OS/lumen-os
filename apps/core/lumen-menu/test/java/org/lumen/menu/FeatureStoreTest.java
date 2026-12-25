@@ -166,6 +166,23 @@ class FeatureStoreTest {
         assertThat(seen).hasSize(3);                          // no answer: it goes on all the same
     }
 
+    @Test void whoNeedsTheTrueValueHearsWhenThereIsNone() {
+        List<Boolean> read = new ArrayList<>();
+        read("standard");
+        clock += 501;
+        store.fresh(500, 5_000, read::add);
+        assertThat(read).isEmpty();
+        device.answer(mode("movie"));
+        later.forEach(Runnable::run);
+        assertThat(read).containsExactly(true);
+        clock += 501;
+        store.fresh(500, 5_000, read::add);
+        later.forEach(Runnable::run);
+        assertThat(read).containsExactly(true, false).inOrder();
+        device.answer(mode("standard"));
+        assertThat(read).hasSize(2);                          // once, not again when the answer comes after all
+    }
+
     // ------------------------------------------------------------------ who is offered what
     @Test void whatIsOfferedDependsOnTheUnitAndOnWhoAsks() {
         assertThat(store.offers(FeatureId.PICTURE_MODE, Origin.API)).isTrue();
