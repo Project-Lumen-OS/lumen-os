@@ -50,9 +50,10 @@ key opens the stock-like manual focus `FocusPanel` (never the menu); all focus m
 lens shift (`LensHold`) and the head of the RS30 (`PanTiltMove`) are the same `HeldMotor`; its stop and every closing call
 of a geometry page are written down first (`GeometryOwed`), so the next process sends what a dead one left. The corners, the
 rotation and the manual focus are the cards of every projector (core `panel/CornerPanel`, `RotatePanel`, `FocusCard`) in the
-window of the menu, which is an activity here; their vendor side is `X50Corners`, `X50Rotation` and `Focuser`. Zoom, lens shift
-and screen shift are still pages of their own (`GeometryActivity`). All of them have the motors (core `GeometryOwner`) until
-their closing calls went out, and none opens while an auto keystone or a lens move without a page has them.
+window of the menu, which is an activity here; their vendor side is `X50Corners`, `X50Rotation` and `Focuser`. So are zoom and
+lens shift (`ZoomPart`, `X50Zoom`) and the screen shift of the RS30 (`PanTiltPart`, `X50Move`): one core `panel/ZoomPanel`. All of
+them have the motors (core `GeometryOwner`) until their closing calls went out, and none opens while an auto keystone or a lens
+move without a page has them.
 
 **t14 (host-tested, not yet seen working live):** two stock pieces of the keystone page.
 - Corner reset key: stock newsettings `KeyStoneWind.onKey` resets the four corners on `KEYCODE_MENU` released
@@ -161,7 +162,7 @@ of the stock apps, the codes are found by method name in
 | Manual 4-corner keystone, multi-point | four-point yes (t12), multi-point no | DisplayManager 16 / 15 / 64 with the KstPoint parcel (t12) |
 | Corner reset (gear held = MENU) | yes (t14) | KeyStoneWind.onKey MENU up: setIChipReset (38(0), 84, 85(0, 0) if 6) |
 | Level angles (horizontal / vertical) | yes (t14) | AngleMonitorDialog: getMotionAttitude (MotionDetection 25), while on screen its setMotionACalEnable heartbeat (24) and move-AK pause temporarySwitchTrigger(2, z) (15) |
-| Zoom and lens shift | yes (t20) | the stock zoom_and_optical_shift screen (ZoomMoveWind / ZoomMoveView): `LensActivity` with `Zoom` (ZoomStateView: 93 / 94 session, 97 / 98 / 190 / 63 reads, 95 optical, 96 digital, 189 limit zone, 185 prepare, autoFocus(47) after an optical change) and `LensHold` (TiltShiftLensViewModel: 88 move 1..4 while held, 5 + 105 at the UP, watchdog); the range picture is `LensFollow`: 98 (where) and 97 (whether it moves) until the lens rests; MENU on the screen = the whole keystone reset. Not sent: generateLogoByTrapezoid(0) (56, REVIEW), the data reporter, vendor.mstar.osd.manualkeystone |
+| Zoom and lens shift | yes (t20) | the stock zoom_and_optical_shift screen (ZoomMoveWind / ZoomMoveView), on the zoom screen of every projector (core `panel/ZoomPanel`): `X50Zoom` has the calls of ZoomStateView (93 / 94 session, 97 / 98 / 190 / 63 reads, 95 optical, 96 digital, 189 limit zone, 185 prepare, autoFocus(47) after an optical change), `LensHold` those of TiltShiftLensViewModel (88 move 1..4 while held, 5 + 105 at the UP, watchdog), and `LensFollow` reads 98 (where) and 97 (whether it moves) until the lens rests; a held gear is the stock MENU, the whole keystone reset. The steps of the network API are the same calls without the screen (core `geometry/ZoomSteps`). Not sent: generateLogoByTrapezoid(0) (56, REVIEW), the data reporter, vendor.mstar.osd.manualkeystone |
 | Light source level | yes (t20) | first row of the picture page under Projection Brightness, the iris under it (tree image > brightness_adjustment 1..10): 152 boost read, 7 read, 6 set 200 ms after the last key (stock jobDelay); the ambient light switch (59) and getter stay out |
 | Boost step of the light slider | yes (x50-picture-stock) | stock BrightnessCell, support_brightness_boost 2 (X50 and TITAN, not the RS30): two RIGHT presses at 10 = 151(1), 200 ms, 6(11); two LEFT presses on Boost = 151(0), 200 ms, 6(10); 152 read back; refused in 3D (three_d_not_image_mode) and, switching on, during an IMAX video (127, imax_enhanced_dont_support) |
 | Projection mode (Auto / desk / ceiling, rear) | yes (t12 desk / ceiling / rear, t18 Auto) | the X50 tree projection_settings radios Auto (autoVerticalTurn_v5), desk, ceiling as a list page, rear switch row. Auto = setAutoVerticalTurnV5(the flipped radio check): MotionDetection 8 (true / false), read 9; desk / ceiling = setProjectorPutModeV5(10 / 11): 3, 8(false), 2; ceiling from 0 / 2 asks first and then 140(false); rear = put mode only |

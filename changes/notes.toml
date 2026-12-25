@@ -124,6 +124,14 @@ en = "The page of the corners has a line at the very edge of the picture and fou
 ru = "На экране углов есть линия по самому краю картинки и четыре вида, удержание стрелки двигает быстрее, а подсказка говорит, когда угол дальше не сдвигается."
 
 [[note]]
+id = "zoom-screen"
+day = "2026-12-26"
+for = "x50 titan rs30"
+from = "zoom-screen-1226.md"
+en = "Zoom and shift has a new screen: a dial with the zoom ratio, the place of the lens inside it, and the keys in one row below. Up and Down change the size too."
+ru = "У «Масштаба и сдвига» новый экран: шкала с кратностью зума, внутри неё положение объектива, а внизу подсказки по кнопкам. Размер меняют и стрелки вверх и вниз."
+
+[[note]]
 id = "menu-addresses"
 day = "2026-12-26"
 for = "all -jmgo -dangbei"

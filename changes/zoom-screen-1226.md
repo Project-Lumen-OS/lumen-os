@@ -1,0 +1,6 @@
+- X50 Ultra, TITAN and RS 30: Zoom and shift is the screen of the other projectors: a dial with the zoom ratios, the place of the lens inside it, arrows at the edges that show which way it can still go, and the keys in one row. Up and Down change the size too. Holding OK turns the page, holding the settings button resets, a short press switches small steps of the lens, as before. It opens in the window of the menu, so the app below pauses once and not twice. Checked by tests, not yet on a projector.
+- RS 30: Screen shift has the same look. Checked by tests, not yet on a projector.
+- Play 6: Zoom and shift is the same screen too and shows where the picture stands in the panel. The volume keys change the size and the arrows move the picture, as before. The settings button asks before the reset. Checked by tests, not yet on a projector.
+- Z9X, D7X Pro, RS 20 and T10: in the digital part of the zoom the screen says the size as a number. Checked by tests, not yet on a projector.
+- Every projector with this screen: it closes when an auto keystone starts meanwhile, because that moves the lens itself. Checked by tests, not yet on a projector.
+- Z9X, D7X Pro, RS 20, T10, Z9X HB and Z6X Pro Flagship: the network API steps the optical zoom (`motor` zoom), with the same calls as the screen. Checked by tests, not yet on a projector.
