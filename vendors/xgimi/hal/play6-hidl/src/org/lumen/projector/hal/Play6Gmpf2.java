@@ -84,7 +84,7 @@ public final class Play6Gmpf2 extends Gmpf2Base<HidlCode> {
 
     // ------------------------------------------------------------------ Play 6 calls
     /** getAllmStatus(1): ALLM received on the HDMI port now (Diagnostics). */
-    public boolean getAllmStatus() throws RemoteException { return readAllmStatus(HDMI_SOURCE_1); }
+    public boolean getAllmStatus() throws RemoteException { return getAllmStatus(HDMI_SOURCE_1); }
 
     /** getCopowerDeviceType() -> 0 adapter, 1 stand, 2 low power, 3 internal battery, 4 stand + adapter. */
     public int getPowerSourceType() throws RemoteException { return wire.retI32(HalCodes.GMPF2_GET_COPOWER_DEVICE_TYPE); }

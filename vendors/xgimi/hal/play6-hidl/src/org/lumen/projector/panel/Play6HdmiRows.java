@@ -4,6 +4,11 @@ package org.lumen.projector.panel;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.game.GameHal;
+import org.lumen.projector.game.GameMode;
+import org.lumen.projector.game.GameState;
+import org.lumen.projector.game.GameSwitch;
+import org.lumen.projector.game.Play6GameHal;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
@@ -11,7 +16,7 @@ import org.lumen.projector.hal.Play6Values;
 import java.util.function.Consumer;
 
 
-/** HDMI colour range, aspect ratio and HDMI mode: HDMI on screen only, checked right before the write. */
+/** HDMI colour range, aspect ratio, HDMI mode and game mode: HDMI on screen only, checked right before the write. */
 final class Play6HdmiRows extends Play6Rows {
     Play6HdmiRows(Play6Features menu) { super(menu); }
 
@@ -31,6 +36,17 @@ final class Play6HdmiRows extends Play6Rows {
                 if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "665")) return "panel_game_hdmi_only";
                 if (w == Play6MenuGates.ASPECT_ORIGINAL && !Play6MenuGates.originalFits(g.getHdmiInfo())) return "";
                 if (!g.setAspectRatio(Play6Values.aspectRatio(w))) throw new IllegalStateException("665 returned false");
+                return null;
+            }
+            case GAME_MODE: {
+                Integer mode = Play6MenuGates.GAME_MODE.wire(value);
+                if (mode == null) throw new IllegalArgumentException("game mode " + value);
+                if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "game mode")) return "panel_game_hdmi_only";
+                if (!g2.isIdentityOpen()) return "toast_not_ready";
+                GameHal h = new Play6GameHal(g, g2);
+                // what the vendor reads afterwards counts more than its answer
+                if (!GameSwitch.set(h, mode) && GameState.mode(GameState.of(h.gameProp())) != mode) throw new IllegalStateException("the vendor said no");
+                GameMode.chosen(app, h, mode);
                 return null;
             }
             default:

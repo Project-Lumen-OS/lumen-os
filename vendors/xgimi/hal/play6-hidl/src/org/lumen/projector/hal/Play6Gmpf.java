@@ -39,6 +39,7 @@ public final class Play6Gmpf extends GmpfBase<HidlCode> {
     private static final int AREA_ORIGIN = 0, AREA_WIDTH = 1920, AREA_HEIGHT = 1080;
     private static final int COLOR_TEMPERATURE_MAX = 3;
     private static final int RESET_CUSTOM_PICTURE = 3;
+    private static final int GAME_OPTION_MAX = 3;
 
     private final HidlWire hidl;
 
@@ -113,10 +114,9 @@ public final class Play6Gmpf extends GmpfBase<HidlCode> {
     /** getGameModeOption() raw. */
     public int getGameModeOptionRaw() throws RemoteException { return wire.retI32(HalCodes.GMPF_GET_GAME_MODE_OPTION); }
 
-    /** setGameModeOption(the value getGameModeOption reports now): the game-mode On path only. */
-    public boolean applyGameModeOption() throws RemoteException {
-        int opt = wire.retI32(HalCodes.GMPF_GET_GAME_MODE_OPTION);
-        return wire.i32RetBool(HalCodes.GMPF_SET_GAME_MODE_OPTION, opt);
+    /** setGameModeOption(0..3): the game mode's own On sends the one that it has read. */
+    public boolean setGameModeOptionRaw(int option) throws RemoteException {
+        return wire.i32RetBool(HalCodes.GMPF_SET_GAME_MODE_OPTION, checkRange("game option", option, 0, GAME_OPTION_MAX));
     }
 
     // ------------------------------------------------------------------ HDMI

@@ -79,7 +79,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         sound = new Play6SoundRows(this);
         projection = new Play6ProjectionRows(this);
         sections = new Play6Rows[]{general, new Play6KeystoneRows(this), new Play6FocusRows(this), picture, hdmi, sound,
-                new Play6GameRows(this), projection};
+                projection};
         rows = new SettingsRows(app, new org.lumen.projector.Play6SettingsDevice(app));
     }
 

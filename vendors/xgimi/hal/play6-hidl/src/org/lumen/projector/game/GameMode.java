@@ -12,7 +12,6 @@ import org.lumen.hdmiports.GameDevices;
 import org.lumen.projector.Family;
 import org.lumen.projector.Play6Modules;
 import org.lumen.projector.R;
-import org.lumen.projector.hal.GameModeType;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.ui.Notify;
@@ -21,9 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game mode Off / On / Auto of the XGIMI Play 6 on HDMI (design notes 1.5, corrected by
- * stock analysis 3; the HAL check Note C: this is the "game-mode path", the only place
- * that may send IGmpf 648). For stock the Play 6 (ro.board.platform mt5889) is a GMPF2 platform: gmuiapi
+ * Game mode Off / On / Auto of the XGIMI Play 6 on HDMI (design notes 1.5, corrected by stock analysis 3): what Auto
+ * does. The writes are core GameSwitch over Play6GameHal. For stock the Play 6 (ro.board.platform mt5889) is a GMPF2 platform: gmuiapi
  * GmDeviceInfo.isGMPF2() is false only for maxim, m7221, mst918, monaco, maserati, mainz, mst628, mst638 and
  * tl1, so stock DisplayManager.setGameMode never calls IGmpf 667 for game mode here (the t14 667(0,4) was
  * refused by the vendor: "Independent Game mode should NOT use this API"). IGmpf2 35 setGameModeState(0)
@@ -66,42 +64,13 @@ public final class GameMode {
     private GameMode() {}
 
     /**
-     * Sets game mode {@code mode} (GameState OFF / ON / AUTO) for the current source, which the caller checked to be
-     * HDMI. Returns false when nothing was sent (the IGmpf2 guard is closed). Throws when a call of the
-     * sequence failed (the caller shows "Could not do that").
+     * p6-hal, after the user's game mode was written (panel/Play6HdmiRows): Auto looks for a console at once, On and Off end the
+     * pairing of the notices. The user's choice is final: no move to Auto later.
      */
-    public static boolean set(Context app, Play6Gmpf g, Play6Gmpf2 g2, int mode) throws Exception {
-        if (!g2.isIdentityOpen()) {
-            Log.w(TAG, "game mode " + mode + " not sent: IGmpf2 guard closed");
-            return false;
-        }
-        switch (mode) {
-            case GameState.ON: {
-                sOnNotice = false;                                    // the user took over
-                boolean r648 = g.applyGameModeOption();               // 648(647)
-                boolean r34 = g2.setGameModeType(GameModeType.MANUAL);                  // IGmpf2 34(0) manual
-                boolean r35 = g2.setGameModeState(true);              // IGmpf2 35(0) open
-                Log.i(TAG, "on: 648 -> " + r648 + ", 34(0) -> " + r34 + ", 35(0) -> " + r35);
-                break;
-            }
-            case GameState.OFF: {
-                sOnNotice = false;
-                boolean r34 = g2.setGameModeType(GameModeType.MANUAL);                  // IGmpf2 34(0)
-                boolean r35 = g2.setGameModeState(false);             // IGmpf2 35(1) closed
-                Log.i(TAG, "off: 34(0) -> " + r34 + ", 35(1) -> " + r35);
-                break;
-            }
-            case GameState.AUTO: {
-                boolean r34 = g2.setGameModeType(GameModeType.AUTO);                  // IGmpf2 34(1)
-                Log.i(TAG, "auto: 34(1) -> " + r34);
-                autoState(app, g2, read33(g2), "Auto chosen", false);      // the panel's change: no notice
-                break;
-            }
-            default:
-                return false;
-        }
-        GameTypeAuto.userChose(typeStore(app), HDMI);                  // the user's choice: no move to Auto later
-        return true;
+    public static void chosen(Context app, GameHal h, int mode) throws Exception {
+        if (mode == GameState.AUTO) autoState(app, h, read33(h), "Auto chosen", false);      // the panel's change: no notice
+        else sOnNotice = false;
+        GameTypeAuto.userChose(typeStore(app), HDMI);
     }
 
     /**
@@ -115,15 +84,16 @@ public final class GameMode {
                 Log.i(TAG, "HDMI not the current source (" + why + "): game mode left alone");
                 return;
             }
-            GameState now = read33(g2);
+            final GameHal h = new Play6GameHal(g, g2);
+            GameState now = read33(h);
             if (now == null) return;
             GameTypeAuto.Store st = typeStore(app);
             if (Family.GAME_TYPE_AUTO_ONCE && GameTypeAuto.pending(st, HDMI)) {
-                Log.i(TAG, "default Auto (once): 33 was " + now + ": " + GameTypeAuto.once(typeVendor(g2), st, HDMI));
-                now = read33(g2);
+                Log.i(TAG, "default Auto (once): 33 was " + now + ": " + GameTypeAuto.once(typeVendor(h), st, HDMI));
+                now = read33(h);
                 if (now == null) return;
             }
-            if (now.auto) autoState(app, g2, now, why, true);
+            if (now.auto) autoState(app, h, now, why, true);
         } catch (Throwable t) {
             Log.w(TAG, "HDMI game check (" + why + "): " + t);
         }
@@ -133,7 +103,7 @@ public final class GameMode {
      * Auto: a console -> 35(0), else 35(1); sent only when 33's state differs. {@code notice}: Auto's own check
      * (Play6Hdmi), which may show the t18 notice; false for the panel's "Auto chosen". p6-hal.
      */
-    private static void autoState(Context app, Play6Gmpf2 g2, GameState now, String why, boolean notice) throws Exception {
+    private static void autoState(Context app, GameHal h, GameState now, String why, boolean notice) throws Exception {
         List<HdmiDeviceInfo> devices = devices(app);
         GameDevices.Console console = GameDevices.find(devices, GameDevices.ANY_PORT);   // the Play 6 has one HDMI input
         String line = "auto (" + why + "): " + (console != null ? "console " + console : "no console among " + names(devices));
@@ -146,7 +116,7 @@ public final class GameMode {
             Log.i(TAG, line + ", state already right");
             return;
         }
-        boolean r = g2.setGameModeState(open);                                      // IGmpf2 35(0 / 1)
+        boolean r = h.gameStateSet(open);                                      // IGmpf2 35(0 / 1)
         Log.i(TAG, line + " -> 35(" + (open ? 0 : 1) + ") -> " + r);
         if (r) notice(app, open, open ? console.name : null, notice);
     }
@@ -212,21 +182,21 @@ public final class GameMode {
     }
 
     /** The Play 6 calls of the shared move: 33's type, the row's Auto 34(1); the Play 6 row refuses no Auto. p6-hal. */
-    private static GameTypeAuto.Vendor typeVendor(final Play6Gmpf2 g2) {
+    private static GameTypeAuto.Vendor typeVendor(final GameHal h) {
         return new GameTypeAuto.Vendor() {
             @Override public int type() {
-                GameState now = read33(g2);
+                GameState now = read33(h);
                 return now == null ? GameTypeAuto.UNKNOWN : now.auto ? GameTypeAuto.AUTO : GameTypeAuto.MANUAL;
             }
             @Override public boolean refused() { return false; }
-            @Override public boolean auto() throws Exception { return g2.setGameModeType(GameModeType.AUTO); }   // IGmpf2 34(1)
+            @Override public boolean auto() throws Exception { return h.gameTypeSet(true); }   // IGmpf2 34(1)
         };
     }
 
     /** IGmpf2 33, or null when unreadable. p6-hal. */
-    private static GameState read33(Play6Gmpf2 g2) {
+    private static GameState read33(GameHal h) {
         try {
-            return GameState.of(g2.getGameModeProp());                               // IGmpf2 33
+            return GameState.of(h.gameProp());                               // IGmpf2 33
         } catch (Throwable t) {
             Log.w(TAG, "33: " + t);
             return null;
