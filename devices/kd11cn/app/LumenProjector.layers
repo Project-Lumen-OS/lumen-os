@@ -1,10 +1,15 @@
 # The projector app of the JMGO KD11CN: what the app of every maker has, the JMGO adapter (Family, the parts of the process, the keys, the menu) and the
 # bridge to its hardware, jmgo-shark. A part of apps/LumenProjector/parts joins with its line `feature` when the adapter serves it.
 app       LumenProjector
+# above the released 1 (image-plan/published/codes.tsv)
+version   2 1.1
 include   apps/LumenProjector/app.modules
 module    jmgo-shark
 base      vendors/jmgo/hal/jmgo-hidl
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
-feature   overlay-host icon
+feature   overlay-host icon device-state menu-requests placement power-key
+# the data of the model: its menu and the currents of its light levels
+menu      {device}/menu.json assets/lumen_menu/menu.json
+file      {device}/hal/light.tsv assets/lumen_jmgo/light.tsv
 # sharedUserId system as stock's hippo, no component of a class this app lacks
 patch     devices/kd11cn/app/LumenProjector.manifest.diff

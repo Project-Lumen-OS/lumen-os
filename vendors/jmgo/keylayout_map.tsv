@@ -5,7 +5,9 @@
 # FOUCS_POSITIVE / FOUCS_REVERSE (stock: hippo set(130 / 131), a focus motor step; Lumen has no manual focus on JMGO
 # yet: the end stops and the unit's calibration come first), CUSTOM_KEY, MIC_KEY, LUNA_SLEEP, NEW_LUNA, ONEKEY_THREED
 # (JMGO's own apps).
-# JMGO label<TAB>Lumen label<TAB>stock action
-JMGO_STATUS	POWER	keycode 707, interceptKeyBeforeDispatching :850 -> interceptNewStatusKey :902: in standby it wakes (set(255, 0)), awake the power off menu (an IR remote: power off)
+# STB_POWER is the power key of a Lumen remote: the projector app shows the power menu, as the stock does at this key, and WAKE wakes the
+# projector without the app. The power key of the projector itself and of an infrared remote stays Android's POWER.
+# JMGO label<TAB>Lumen label, with the flag WAKE or without<TAB>stock action
+JMGO_STATUS	STB_POWER WAKE	keycode 707, interceptKeyBeforeDispatching :850 -> interceptNewStatusKey :902: in standby it wakes (set(255, 0)), awake the power off menu (an IR remote: power off)
 JMGO_POWER	POWER	keycode 704 on scan code 116 (Linux KEY_POWER), a power key with POWER (26) and JMGO_STATUS: interceptKeyBeforeQueueing :702 and :710
 FAST_MENU	SETTINGS	keycode 605, interceptKeyBeforeDispatching :769: a short press the quick settings (showDashboard), held the settings (showSetting)

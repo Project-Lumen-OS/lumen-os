@@ -5,14 +5,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuSpec;
+import org.lumen.projector.device.BatteryFacts;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.JmgoFeatures;
+import org.lumen.projector.panel.MenuController;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a class of the core or of
@@ -32,7 +38,7 @@ public final class Family {
     /** What the keys of the remote do. */
     public static KeyActions keys() { return KEYS; }
 
-    /** What the shared menu has here: the projector under it, no page of its own, and no screen of the four corners yet. */
+    /** What the shared menu has here: the projector under it, no page of its own, and no screen of the four corners. */
     public static MenuParts menu() { return MENU; }
 
     /** The prefix of the core classes' log tags. */
@@ -46,6 +52,18 @@ public final class Family {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    /** device.DeviceStateProvider: no battery of its own (stock jmgo.value.battery=0). */
+    public static BatteryFacts battery() { return BatteryFacts.NONE; }
+
+    /** device.DeviceStateProvider: the tiles of Lumen Home whose row the menu of this model does not have. */
+    public static String[] unsupportedHomeTiles(Context c) {
+        MenuSpec menu = MenuSpec.of(MenuController.profile(c));
+        List<String> off = new ArrayList<>();
+        for (String page : new String[] {MenuSpec.KEYSTONE, MenuSpec.PICTURE, MenuSpec.SOUND, MenuSpec.EYE}) if (!menu.hasSection(page)) off.add("section:" + page);
+        if (!menu.profile.has(FeatureId.FOCUS_AF_NOW)) off.add("action:autofocus");
+        return off.toArray(new String[0]);
     }
 
     /** Lumen has no window of the eye protection here. */

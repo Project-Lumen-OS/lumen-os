@@ -1,6 +1,6 @@
 # Vendor_3697_Product_0001.kl of the stock JMGO vendor (dump_reader.py keylayouts): the lines whose key label the Lumen
 # system knows; dropped: CUSTOM_KEY FOUCS_POSITIVE FOUCS_REVERSE LUNA_SLEEP ONEKEY_THREED
-# JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): FAST_MENU=SETTINGS JMGO_STATUS=POWER
+# JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): FAST_MENU=SETTINGS JMGO_STATUS=STB_POWER WAKE
 # Copyright (C) 2010 The Android Open Source Project
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,7 +19,7 @@
 # MStar Smart TV IR Receiver.
 #
 
-key 116     POWER
+key 116     STB_POWER WAKE
 key 11      0
 key 2       1
 key 3       2
@@ -84,4 +84,4 @@ key 583     PAIRING
 
 # Add Holatek keyevent
 key 259   SETTINGS
-key 265   POWER
+key 265   STB_POWER WAKE

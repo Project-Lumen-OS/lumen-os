@@ -72,6 +72,11 @@ hdmi_receiver = 'no'
 eye_card = 'none'
 edid_bridge = 'no'
 
+[cast]
+# android.hardware.wifi.direct and the video decoders of the MT9681 are in its vendor, as on every projector with this chip
+airplay = '1'
+miracast = '1'
+
 [build]
 tag = 'kd11cn-{v}-pub'
 
@@ -86,8 +91,8 @@ image = 'system_dsu.img'
 certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 # shown with the model on the main screen of the app. The betas up to 1.0.10-beta5 had open adb and their note said so
 # first. An image of today asks for the key of the computer as every other one does
-'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: autofocus, keystone, laser brightness, eye protection, the JMGO menu, HDMI input, special remote keys. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
-'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают автофокус, трапеция, яркость лазера, защита глаз, меню JMGO, вход HDMI, особые кнопки пульта. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
+'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: focus, keystone, picture settings, eye protection, HDMI input, the microphone and focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
+'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают фокус, трапеция, настройки изображения, защита глаз, вход HDMI, кнопки микрофона и фокуса на пульте. Яркость можно только уменьшить: сначала выберите нужную в настройках JMGO. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
 
 [release]
 decision = 'LIVE_ONLY'

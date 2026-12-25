@@ -80,13 +80,14 @@ def remotes(vendor):
 
 
 def label_map(path, known):
-    """JMGO label -> Lumen label rows of MAP (comments and blank lines skipped); a target Lumen does not know is red."""
+    """JMGO label -> Lumen label rows of MAP (comments and blank lines skipped); a target Lumen does not know is red. The
+    flag WAKE may follow the label."""
     m = {}
     for ln in open(path, encoding="utf-8") if path else ():
         p = ln.split("\t")
         if not ln.strip() or ln.startswith("#"):
             continue
-        if len(p) < 2 or p[1].strip() not in known or p[0] in m:
+        if len(p) < 2 or p[1].strip().removesuffix(" WAKE") not in known or p[0] in m:
             raise ValueError("%s: bad row %r (JMGO label, a label the Lumen system knows, once each)" % (path, ln))
         m[p[0].strip()] = p[1].strip()
     return m
