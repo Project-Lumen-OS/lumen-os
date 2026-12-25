@@ -440,7 +440,8 @@ final class MenuLabels {
             case "picture.color_temp|warm": return R.string.lumen_m_ct_warm;
             case "picture.color_temp|custom": return R.string.lumen_m_ct_custom;
             case "picture.mode|movie": return R.string.lumen_m_pm_movie;
-            case "picture.mode|game": return R.string.lumen_m_pm_game;      // the vendor's game picture (GamePicture)
+            case "picture.mode|game": return R.string.lumen_m_pm_game;      // the vendor's game picture (PictureNow)
+            case "picture.mode|other": return R.string.lumen_other;         // a mode that no list names (PictureNow)
             case "picture.mode|tv": return R.string.lumen_m_pm_tv;
             case "picture.mode|custom": return R.string.lumen_m_pm_custom;
             case "picture.color_temp|movie": return R.string.lumen_m_ct_movie;

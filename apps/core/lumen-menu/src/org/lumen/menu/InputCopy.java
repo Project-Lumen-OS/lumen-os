@@ -42,7 +42,7 @@ import java.util.function.Consumer;
  * vendor runs its low latency game processing only in its own game picture (libxgimi PQCfg game=1 of picture 4 only,
  * libporting PlatformPicture::setPqMode m_bGameModeEnable), so another picture mode in game mode leaves it. The values
  * of the mode on screen go into the game picture instead, for this signal type on every input, with the same setters
- * as a press while that game picture is on screen (game mode on: the adapter names it {@link #GAME}). The rows that
+ * as a press while that game picture is on screen (game mode on: {@link PictureNow#GAME}). The rows that
  * add frames of delay and the dynamic black (it dims the light source) are left out, the picture mode is never
  * written, Undo copy gives every game picture back what it had.
  */
@@ -116,9 +116,6 @@ public final class InputCopy {
             FeatureId.PICTURE_WB2_RESET, FeatureId.PICTURE_WB11_RESET, FeatureId.PICTURE_CC_RESET,
             FeatureId.PICTURE_DB_RESET));
 
-    /** The picture mode token of the vendor's game picture while the game mode runs (an adapter that names it there). */
-    public static final String GAME = "game";
-
     /**
      * The rows Copy into Game leaves out: the ones that add frames of delay (closed while the game mode runs,
      * {@link PictureSettingsRule#GAME_LATENCY}) and the dynamic black, which dims the light source itself.
@@ -172,25 +169,22 @@ public final class InputCopy {
     }
 
     /** Copy into Game is offered: the mode and signal type on screen were read and the mode is not the game picture. */
-    public static boolean canGame(MenuState now) {
-        return key(now) != null && !GAME.equals(now.get(FeatureId.PICTURE_MODE));
-    }
-
-    /** The key of a state: the picture mode token and the signal format, null when either was not read. */
-    public static String key(MenuState st) {
-        if (st == null) return null;
-        String mode = st.get(FeatureId.PICTURE_MODE);
-        HdrFormat f = st.format();
-        return mode == null || f == null ? null : mode + "|" + f.name();
+    public boolean canGame(MenuState now) {
+        return key(now) != null && !PictureNow.GAME.equals(now.get(FeatureId.PICTURE_MODE));
     }
 
     /**
-     * {@link #key} on this projector: null also for the game picture where the vendor keeps no user values of it (a profile
-     * without Copy into Game), so no action and no shared change ever writes into it there.
+     * The key of a state: the picture mode token and the signal format. Null when either was not read, for a mode that no
+     * list names (two of them would share one key), and for the game picture where the vendor keeps no values of the user
+     * for it (a profile without Copy into Game).
      */
-    public String keyHere(MenuState st) {
-        boolean game = st != null && GAME.equals(st.get(FeatureId.PICTURE_MODE));
-        return game && !inProfile(FeatureId.PICTURE_INPUTS_GAME) ? null : key(st);
+    public String key(MenuState st) {
+        if (st == null) return null;
+        String mode = st.get(FeatureId.PICTURE_MODE);
+        HdrFormat f = st.format();
+        if (mode == null || f == null || PictureNow.OTHER.equals(mode)) return null;
+        if (PictureNow.GAME.equals(mode) && !profile.has(FeatureId.PICTURE_INPUTS_GAME)) return null;
+        return mode + "|" + f.name();
     }
 
     // ================================================================== the user's actions
@@ -311,7 +305,7 @@ public final class InputCopy {
             capture(h, vals -> {
                 vals.keySet().removeIf(k -> NOT_INTO_GAME.contains(FeatureId.of(k.split("@", 2)[0])));
                 if (vals.isEmpty()) { end(done, Outcome.FAILED, h, null, 0); return; }
-                String key = GAME + "|" + h.st.format().name();
+                String key = PictureNow.GAME + "|" + h.st.format().name();
                 Entry old = stored().entries.get(key);
                 Entry e = new Entry();
                 e.ver = (old == null ? 0 : old.ver) + 1;
@@ -511,7 +505,7 @@ public final class InputCopy {
     }
 
     private Here here(Integer input, MenuState st) {
-        String k = keyHere(st);
+        String k = key(st);
         return input == null || input < 0 || k == null ? null : new Here(input, st, k);
     }
 

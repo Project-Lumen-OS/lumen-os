@@ -95,7 +95,7 @@ final class InputPictures {
         MenuState.Builder b = MenuState.builder();
         b.put(FeatureId.PICTURE_INPUTS_SAME, copy.same() ? ON : OFF);
         if (!copy.canUndo(st)) b.hide(FeatureId.PICTURE_INPUTS_UNDO);
-        if (!InputCopy.canGame(st)) b.hide(FeatureId.PICTURE_INPUTS_GAME);   // the game picture on screen
+        if (!copy.canGame(st)) b.hide(FeatureId.PICTURE_INPUTS_GAME);   // the game picture on screen
         return st.with(b.build());
     }
 
@@ -163,7 +163,7 @@ final class InputPictures {
     /** The picture mode and signal type on screen as the question names them, null while not read. */
     private CharSequence[] what() {
         MenuState st = host.state();
-        if (copy.keyHere(st) == null) return null;
+        if (copy.key(st) == null) return null;
         return new CharSequence[]{host.modeLabel(st.get(FeatureId.PICTURE_MODE)), host.formatLabel(st.format())};
     }
 }

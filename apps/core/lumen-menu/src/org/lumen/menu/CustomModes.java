@@ -4,7 +4,9 @@ package org.lumen.menu;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The user picture modes as the stock menu keeps them (newsettings CustomizeDataManager, the same on HB G0130 and
@@ -33,6 +35,13 @@ public final class CustomModes {
     public List<CustomMode> all() { return modes; }
 
     public int size() { return modes.size(); }
+
+    /** The vendor ids of these modes. */
+    public Set<Integer> ids() {
+        Set<Integer> out = new HashSet<>();
+        for (CustomMode m : modes) out.add(m.value);
+        return out;
+    }
 
     /** No more modes can be made (the mode list drops its "Custom" entry). */
     public boolean full() { return modes.size() >= MAX; }

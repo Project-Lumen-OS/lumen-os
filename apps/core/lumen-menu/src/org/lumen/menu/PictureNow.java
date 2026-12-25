@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import java.util.Collections;
 import java.util.Set;
 
 /**
@@ -15,8 +16,8 @@ public final class PictureNow {
     public static final String OTHER = "other";
     /** The vendor's id of the game picture. */
     public static final int GAME_ID = 4;
-    /** The AI mode and its scenes: one mode for the user. */
-    private static final int AI = 10, AI_LAST = 17;
+    /** The AI mode and the last of its scenes: one mode for the user, the vendor side moves between them. */
+    public static final int AI_ID = 10, AI_LAST = 17;
 
     public enum Kind { UNREAD, STOCK, USER, GAME, DOLBY, OTHER }
 
@@ -47,14 +48,25 @@ public final class PictureNow {
         if (gameRuns || raw != null && raw == GAME_ID) return new PictureNow(Kind.GAME, GAME, raw);
         if (dolbyToken != null) return new PictureNow(Kind.DOLBY, dolbyToken, raw);
         if (raw == null) return new PictureNow(Kind.UNREAD, null, null);
-        String stock = modes.token(raw > AI && raw <= AI_LAST ? AI : raw);
+        String stock = modes.token(plain(raw));
         if (stock != null) return new PictureNow(Kind.STOCK, stock, raw);
-        if (userIds != null && userIds.contains(raw)) return new PictureNow(Kind.USER, CustomModes.token(raw), raw);
+        if (userIds != null && userIds.contains(raw) && plain(raw) != AI_ID) return new PictureNow(Kind.USER, CustomModes.token(raw), raw);
         return new PictureNow(Kind.OTHER, OTHER, raw);
     }
 
     /** The mode the stock rules ask about: the game picture while it runs, else the vendor's answer. */
     public Integer effective() { return kind == Kind.GAME ? Integer.valueOf(GAME_ID) : raw; }
+
+    /** A vendor id with every scene of the AI mode as the AI mode itself. */
+    public static int plain(int raw) { return raw >= AI_ID && raw <= AI_LAST ? AI_ID : raw; }
+
+    /**
+     * May {@code id}, the vendor's answer to "make a new mode", be a mode of the user: none of the model's own, no scene of
+     * the AI mode and not the game picture.
+     */
+    public static boolean free(int id, Modes modes) {
+        return id >= 0 && of(id, false, modes, Collections.singleton(id), null).kind == Kind.USER;
+    }
 
     @Override public String toString() { return kind + " " + token + " (" + raw + ")"; }
 }

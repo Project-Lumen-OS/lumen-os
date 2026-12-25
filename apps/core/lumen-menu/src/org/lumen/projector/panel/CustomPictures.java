@@ -20,6 +20,7 @@ import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.ui.TvFocus;
 
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
  * that entry asks for a name, makes the mode from the one in use and opens its picture settings. "Based on" and
  * "Delete" show only while a user mode is in use. The device adapter sends the vendor calls.
  */
-final class CustomPictures {
+public final class CustomPictures {
     private static final String TAG = "LumenCustomPicture";
 
     interface Host {
@@ -54,6 +55,20 @@ final class CustomPictures {
     }
 
     static boolean on(MenuProfile p) { return p.has(FeatureId.PICTURE_CUSTOM_NEW); }
+
+    /** The id the vendor gave the last new mode: its name goes into the stock list only after the adapter has answered. */
+    private static volatile Integer made;
+
+    /** The adapter: the vendor made the mode {@code id} just now. */
+    public static void made(int id) { made = id; }
+
+    /** The vendor ids that are user modes: those of the stock list and the one made just now. Any thread. */
+    public static Set<Integer> ids(Context c) {
+        Set<Integer> ids = load(c).ids();
+        Integer m = made;
+        if (m != null) ids.add(m);
+        return ids;
+    }
 
     static CustomModes load(Context c) {
         try {
@@ -164,6 +179,7 @@ final class CustomPictures {
                         host.refresh();
                         return;
                     }
+                    made = null;
                     if (!save(app, load(app).minus(m.value))) host.toast(R.string.lumen_m_toast_failed);
                     host.refresh();
                     host.back();

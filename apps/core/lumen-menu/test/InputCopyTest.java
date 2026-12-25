@@ -343,9 +343,9 @@ public final class InputCopyTest {
         ok("store: empty when nothing", new InputCopy.Stored().text().isEmpty());
 
         // 11. the key: a mode and a format, else nothing
-        ok("key", "movie|SDR".equals(InputCopy.key(MenuState.builder().put(FeatureId.PICTURE_MODE, "movie").format(HdrFormat.SDR).build()))
-                && InputCopy.key(MenuState.builder().put(FeatureId.PICTURE_MODE, "movie").build()) == null
-                && InputCopy.key(null) == null);
+        ok("key", "movie|SDR".equals(c.key(MenuState.builder().put(FeatureId.PICTURE_MODE, "movie").format(HdrFormat.SDR).build()))
+                && c.key(MenuState.builder().put(FeatureId.PICTURE_MODE, "movie").build()) == null
+                && c.key(null) == null);
         ok("never copied: the light, Boost, the iris, Ultra 120, the mode", !allowed.contains(FeatureId.LAMP.id)
                 && !allowed.contains(FeatureId.PICTURE_ULTRA120.id) && !allowed.contains(FeatureId.PICTURE_MODE.id)
                 && !allowed.contains(FeatureId.BOOST.id) && !allowed.contains(FeatureId.PICTURE_AUTO_SWITCH.id));
@@ -418,8 +418,8 @@ public final class InputCopyTest {
         film.put(FeatureId.PICTURE_DYNAMIC_BLACK.id, "on");
         film.put(FeatureId.PICTURE_WB11_RED.id + "@50", "41");
         Map<String, String> filmBefore = new LinkedHashMap<>(film);
-        ok("game copy: offered outside the game picture", InputCopy.canGame(d.state()));
-        ok("game copy: not offered before the signal type is read", !InputCopy.canGame(null));
+        ok("game copy: offered outside the game picture", c.canGame(d.state()));
+        ok("game copy: not offered before the signal type is read", !c.canGame(null));
         c.copyToGame(x -> last = x);
         ok("game copy: DONE (" + last + ")", last.outcome == InputCopy.Outcome.DONE && last.written > 0);
         ok("game copy: stored for the game picture of HDR10", m.text.contains("entry\tgame|HDR10\t")
@@ -438,7 +438,7 @@ public final class InputCopyTest {
         ok("game copy: the SDR game picture untouched", last.outcome == InputCopy.Outcome.NONE
                 && "50".equals(d.of(1, "game", HdrFormat.SDR).get(FeatureId.PQ_BRIGHTNESS.id)));
         d.format = HdrFormat.HDR10;                          // and with HDR10
-        ok("game copy: not offered in the game picture", !InputCopy.canGame(d.state()));
+        ok("game copy: not offered in the game picture", !c.canGame(d.state()));
         c.check(x -> last = x);
         Map<String, String> g1 = d.of(1, "game", HdrFormat.HDR10);
         ok("game copy: input 1's game picture took it (" + last + ")", last.outcome == InputCopy.Outcome.DONE

@@ -28,13 +28,13 @@ public final class InputCopyGamePictureTest {
     }
 
     private static MenuState game() {
-        return MenuState.builder().put(FeatureId.PICTURE_MODE, InputCopy.GAME).put(FeatureId.PICTURE_MEMC, "low").format(HdrFormat.SDR).build();
+        return MenuState.builder().put(FeatureId.PICTURE_MODE, PictureNow.GAME).put(FeatureId.PICTURE_MEMC, "low").format(HdrFormat.SDR).build();
     }
 
     @Test
     public void whereTheVendorKeepsNoValuesNothingIsStoredForIt() {
         InputCopy c = copy(false);
-        assertThat(c.keyHere(game())).isNull();
+        assertThat(c.key(game())).isNull();
         assertThat(c.canUndo(game())).isFalse();
         c.afterWrite(FeatureId.PICTURE_MEMC, game());
         assertWithMessage("the switch stays on, no entry for the game picture").that(stored).isEqualTo(SAME);
@@ -42,14 +42,14 @@ public final class InputCopyGamePictureTest {
 
     @Test
     public void whereItKeepsThemTheGamePictureHasAKeyOfItsOwn() {
-        assertThat(copy(true).keyHere(game())).isEqualTo("game|SDR");
+        assertThat(copy(true).key(game())).isEqualTo("game|SDR");
     }
 
     @Test
     public void everyOtherModeHasItsKeyOnBoth() {
         MenuState standard = MenuState.builder().put(FeatureId.PICTURE_MODE, "standard").format(HdrFormat.SDR).build();
-        assertThat(copy(false).keyHere(standard)).isEqualTo("standard|SDR");
-        assertThat(copy(true).keyHere(standard)).isEqualTo("standard|SDR");
-        assertThat(copy(false).keyHere(null)).isNull();
+        assertThat(copy(false).key(standard)).isEqualTo("standard|SDR");
+        assertThat(copy(true).key(standard)).isEqualTo("standard|SDR");
+        assertThat(copy(false).key(null)).isNull();
     }
 }

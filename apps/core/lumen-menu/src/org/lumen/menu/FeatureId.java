@@ -562,7 +562,7 @@ public enum FeatureId {
     /**
      * Copy into Game: the values of this picture mode and signal type go into the vendor's game picture of every input
      * (the rows that add delay and the dynamic black left out), with a question and the same undo; where the adapter
-     * names the game picture while the game mode runs ({@link InputCopy#GAME}, the platform's menu layer).
+     * names the game picture while the game mode runs ({@link PictureNow#GAME}, the platform's menu layer).
      */
     PICTURE_INPUTS_GAME("picture.inputs.game", FeatureKind.ACTION, Trait.OWN),
     /** the original frame rate, a switch of the professional settings: the picture without added frames */

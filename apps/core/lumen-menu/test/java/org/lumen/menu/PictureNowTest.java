@@ -38,6 +38,28 @@ class PictureNowTest {
         assertThat(of(18, false, null).kind).isEqualTo(PictureNow.Kind.OTHER);
     }
 
+    @Test void aSceneOfTheAiModeIsNeverAModeOfTheUser() {
+        for (int scene = PictureNow.AI_ID; scene <= PictureNow.AI_LAST; scene++) {
+            assertThat(of(scene, false, null).token).isEqualTo("ai");
+            assertThat(PictureNow.plain(scene)).isEqualTo(PictureNow.AI_ID);
+            // a model without the AI mode does not know the scene either
+            assertThat(PictureNow.of(scene, false, id -> null, Set.of(scene), null).kind).isEqualTo(PictureNow.Kind.OTHER);
+        }
+        assertThat(PictureNow.plain(9)).isEqualTo(9);
+        assertThat(PictureNow.plain(18)).isEqualTo(18);
+    }
+
+    @Test void theVendorsAnswerToANewModeIsHeldAgainstTheTable() {
+        assertThat(PictureNow.free(41, TABLE)).isTrue();
+        for (int id : new int[] {-1, 1, 4, 10, 16, 26}) assertThat(PictureNow.free(id, TABLE)).isFalse();
+        assertThat(PictureNow.free(16, id -> null)).isFalse();
+    }
+
+    @Test void theStockListGivesTheIdsOfTheUser() {
+        assertThat(CustomModes.parse("[{\"pictureName\":\"Kino\",\"value\":51},{\"pictureName\":\"Tag\",\"value\":53}]").ids()).containsExactly(51, 53);
+        assertThat(CustomModes.NONE.ids()).isEmpty();
+    }
+
     @Test void dolbyVisionAndNoAnswer() {
         assertThat(of(1, false, "dolby_dark").kind).isEqualTo(PictureNow.Kind.DOLBY);
         assertThat(of(1, false, "dolby_dark").token).isEqualTo("dolby_dark");
