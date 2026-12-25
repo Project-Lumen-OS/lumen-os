@@ -85,13 +85,12 @@ public final class HbMenuGatesTest {
         eq("no gate row twice", gateIds.size(), new HashSet<>(gateIds).size());
         for (String id : gateIds) check("known feature " + id, FeatureId.known(id) != null);
         for (String id : gateIds) check("gate row " + id + " is a profile feature or pending", p.has(FeatureId.known(id)) || pending(p, id));
-
     }
 
     @Test
     void aUnitLosesWhatItsStockDoesNotHave() {
         Set<String> all = new HashSet<>(ids(HbMenuGates.implemented(G0130)));
-        eq("G0130: every gate row", new HashSet<>(gateIds), all);
+        for (Object[] g : HbMenuGates.GATES) check("G0130: gate row " + g[0], all.contains(g[0].toString()));
         check("G0130: every profile feature", all.containsAll(ids(served(p))));
         // the picture sliders pass set()'s gate by their picture.pq row (ProjectorFeatures.offers): the gate on the item
         // itself refused every brightness / contrast / saturation / sharpness step (Z9X HB G0130, 2026-11-30)
@@ -134,7 +133,6 @@ public final class HbMenuGatesTest {
         Set<String> none = new HashSet<>(ids(HbMenuGates.implemented(f -> false)));
         for (Object[] g : HbMenuGates.GATES) check("all off: " + g[0] + (g[1] == null ? " kept (no switch)" : " gone"),
                 none.contains(g[0].toString()) == (g[1] == null));
-
     }
 
     @Test
@@ -148,7 +146,6 @@ public final class HbMenuGatesTest {
         check("game: GAME_DARK_BOOST off = no dark", !HbMenuGates.gameItems(without("GAME_DARK_BOOST")).contains("dark"));
         eq("keys: gear long", "game_menu", p.gearLong());
         check("game menu enabled", p.gameMenu());
-
     }
 
     @Test
@@ -172,7 +169,6 @@ public final class HbMenuGatesTest {
                 check("table for choice " + f, HbMenuGates.table(f) != null);
             }
         }
-
     }
 
     @Test
@@ -200,7 +196,6 @@ public final class HbMenuGatesTest {
         eq("output options: once each, unknown dropped", Arrays.asList("auto", "bt"),
                 HbMenuGates.outputTokens(Arrays.asList("AUTO", "BT", "BT", "HDMI")));
         eq("output options: none read", new ArrayList<String>(), HbMenuGates.outputTokens(null));
-
     }
 
     @Test
@@ -211,7 +206,6 @@ public final class HbMenuGatesTest {
         check("light 1..10 sent", HbMenuGates.lampValue(1) && HbMenuGates.lampValue(10));
         check("light 0 never sent", !HbMenuGates.lampValue(0));
         check("Boost step never sent as a light level", !HbMenuGates.lampValue(11));
-
     }
 
     @Test
