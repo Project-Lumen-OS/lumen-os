@@ -277,28 +277,13 @@ internal fun imageAnswersCase(scratch: Path) {
     for (other in listOf("-", "e", LIST.uppercase(), "$LIST\tneutral")) stage("BLOCKED: stage.tsv names no list of the build behind its origin") { it.replace(LIST, other) }
     stage("BLOCKED: stage.tsv has no single row build-list") { it.replace("build-list\t$LIST\n", "") }
     stage("BLOCKED: stage.tsv has no single row origin") { it.replace("origin\tBUILD_STAGE\n", "") }
-    // A restored origin is another word with another list, and the image, the summary and the stage all say so.
-    val marked = order.report(published(), nodes, header + "origin\tRESTORED_STAGE\n")
-    check(marked == report.replace(" capabilities=2 ", " capabilities=2 origin=RESTORED_STAGE ") && marked != report) { marked }
+    // An own base is another word, with the list of its build. The image, the summary and the stage all say so.
     for (word in listOf("BUILD_STAGE", "READ_FROM_IMAGE", "")) header("BLOCKED: the header names the origin $word") { it + "origin\t$word\n" }
-    val proofs = rows(listOf("restored-by-decision\tNEUTRAL-1", "restored-names-of-the-run\t7", "restored-ground\trun\t6", "restored-ground\tmade-again\t1", "restored-without\tinstalled-files.json\tneutral"))
-    val again = stage.replace("origin\tBUILD_STAGE\n", "origin\tRESTORED_STAGE\n").replace("build-list\t", "restored-list\t") + proofs
-    check(answer(again, marked) == summary.replace(digest(stage), digest(again)).replace("origin\tBUILD_STAGE\t$LIST\n", "origin\tRESTORED_STAGE\t$LIST\n$proofs")) { answer(again, marked) }
-    fun restored(text: String, report: String = marked, change: (String) -> String) = refused(text) { answer(change(again), report) }
-    restored("BLOCKED: the image and stage.tsv name another origin of the base", report) { it }
-    refused("BLOCKED: the image and stage.tsv name another origin of the base") { answer(stage, marked) }
-    restored("BLOCKED: stage.tsv has no single row restored-list") { it.replace("restored-list\t", "build-list\t") }
-    restored("BLOCKED: stage.tsv says only a part about its restored origin") { it + "build-list\t$LIST\n" }
-    for (row in proofs.lines().filter { it.isNotEmpty() && "ground" !in it }) restored("BLOCKED: stage.tsv says only a part about its restored origin") { it.replace("$row\n", "") }
-    restored("BLOCKED: stage.tsv says only a part about its restored origin") { it + "restored-note\tneutral\n" }
-    restored("BLOCKED: stage.tsv names no list of the build behind its origin") { it.replace(LIST, "-") }
-    restored("BLOCKED: stage.tsv has no single row build-list") { it.replace("RESTORED_STAGE", "BUILD_STAGE") }
-    restored("BLOCKED: stage.tsv calls a restored origin a build stage", report) { it.replace("RESTORED_STAGE", "BUILD_STAGE").replace("restored-list\t", "build-list\t") }
-    // An own base is a third word, with the list of its build. The image and the stage have to agree on it like on the other two.
     val ownMark = order.report(published(), nodes, header + "origin\tSELF_BUILD\n")
     val own = stage.replace("origin\tBUILD_STAGE\n", "origin\tSELF_BUILD\n")
+    check(ownMark == report.replace(" capabilities=2 ", " capabilities=2 origin=SELF_BUILD ") && ownMark != report) { ownMark }
     check(answer(own, ownMark) == summary.replace(digest(stage), digest(own)).replace("origin\tBUILD_STAGE\t", "origin\tSELF_BUILD\t")) { answer(own, ownMark) }
-    for ((text, seen) in listOf(own to report, own to marked, stage to ownMark, again to ownMark)) refused("BLOCKED: the image and stage.tsv name another origin of the base") { answer(text, seen) }
+    for ((text, seen) in listOf(own to report, stage to ownMark)) refused("BLOCKED: the image and stage.tsv name another origin of the base") { answer(text, seen) }
     // Written once more after the stage, with rows that no other check looks at, or no stage at all in this build.
     for (staged in listOf(digest(stage.replace("source\tneutral", "source\tother")), null)) refused("BLOCKED: stage.tsv is not the one that the stage of this build wrote") { answer(stage, report, staged = staged) }
     // One word of the stage that no other row repeats still changes the summary.

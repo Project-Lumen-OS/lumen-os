@@ -63,7 +63,7 @@ private fun allowing(model: String, vararg entries: String): Planner {
 /** Neutral inputs for every pair that is not held, so that only the rules decide. */
 private val everything by lazy {
     registry.planned().associate { row ->
-        row.key.name to if (row.profile.capabilities.abi.system == "arm64") "arm64" else if (row.profile.recipe == "play6") "arm32" else "g0155"
+        row.key.name to if (row.profile.capabilities.abi.system == "arm64") "arm64" else if (row.profile.recipe == "play6") "arm32-legacy" else "arm32"
     }
 }
 private fun inputs(name: String, pairs: Map<String, String> = everything, releases: List<String> = emptyList(), disk: Long = 100_000) =
@@ -204,7 +204,7 @@ private fun answers() {
     refused("no confirmed Stable policy") { plan(form("all", kind = "stable", version = "1.0.10"), given) }
 
     // Real images are made from the checkout. A model needs its recipe there, and a rehearsal its neutral files.
-    val recipes = mapOf("g0111" to Recipe("arm64"), "g0100" to Recipe("g0155"))
+    val recipes = mapOf("g0111" to Recipe("arm64"), "g0100" to Recipe("arm32"))
     fun real(raw: String, by: Planner = allowing("g0111"), known: Map<String, Recipe> = recipes, admitted: Set<ModelStock> = emptySet(), out: List<String> = emptyList()) =
         planImages(Rules(by, known, admitted, starts), read(raw), checkout(by, known, out), run)
     same(real(form("g0111", "v1.3.38")).images.single().run { listOf(pair.name, base, made["base"], made["version"]) }, listOf("g0111-v1.3.38", "arm64", LATER, LOCAL))
@@ -480,7 +480,7 @@ private fun room() {
 private val MADE = MadeOn("r_1", 1, 90, TaskCounts(3, 2, 1), "store")
 
 /** A plan of two pairs with their common part and results, as the jobs leave them. */
-private class Handed(name: String, pairs: Map<String, String> = mapOf("g0111-v1.3.38" to "arm64", "g0155-v1.1.78" to "g0155")) {
+private class Handed(name: String, pairs: Map<String, String> = mapOf("g0111-v1.3.38" to "arm64", "g0155-v1.1.78" to "arm32")) {
     val given = inputs("$name-inputs", pairs)
     val root = place(name)
     val planned: Planned
@@ -601,12 +601,6 @@ private fun handover() {
     answer("signed\t", "the answer is about an image without signed files that has the version of a release", null)
     for (now in listOf("layer-source-commit\t${REVISION.reversed()}", null)) answer("layer-source-commit\t", "the answer names another source commit than the one of these sources, or none for a release", now)
     answer("base\t", "the answer has a row twice", "note\tx")
-    // An image of a restored base says for each kind of ground and for each lost document what became of it.
-    Handed("handed-restored").run {
-        val image = planned.plan.images.first()
-        left(image).resolve("summary.tsv").let { file -> Files.writeString(file, Files.readString(file) + "restored-ground\tdirectory\t343\nrestored-ground\trun\t5350\nrestored-without\tone\tx\nrestored-without\ttwo\ty\n") }
-        takeResult(planned, image, true, common(image), left(image), MADE, root.resolve("again"))
-    }
     answer("container\t", "the answer is about an image with another file system", "container\text4")
     refused("a stand-in is no image") {
         Handed("handed-stand-in").run {
@@ -631,7 +625,7 @@ private fun handover() {
     for (name in (calls.last().first.drop(1) + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
     for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }
     // The Play 6 has ext4, and its answer has to say so.
-    Handed("handed-ext4", mapOf("g0058-v1.7.116" to "arm32")).run {
+    Handed("handed-ext4", mapOf("g0058-v1.7.116" to "arm32-legacy")).run {
         val image = planned.plan.images.single()
         same(image.container to reasons(), "ext4" to emptyMap<String, String>())
         left(image).resolve("summary.tsv").let { file -> Files.writeString(file, Files.readString(file).replace("container\text4", "container\terofs")) }
@@ -658,7 +652,7 @@ private fun handover() {
         mapOf(org.lumen.imageplan.Target.ARM32 to listOf("Neutral.apk", "Old.apk"), org.lumen.imageplan.Target.ARM64 to listOf("Neutral.apk")))
 }
 
-/** The rows of three answers of real images in their order: an image on the restored base, one on a base with its build list, and one with ext4. */
+/** The rows of three answers of real images in their order: a 32 bit one, a 64 bit one, and one with ext4. */
 private fun realAnswers() {
     val layer = """
         layer|neutral|{sha}
@@ -678,27 +672,15 @@ private fun realAnswers() {
         layer-in-part-rows|0
         layer-open-rows|0
     """
-    val restored = """
-        restored-by-decision|10-NEUTRAL
-        restored-names-of-the-run|5606
-        restored-ground|directory|343
-        restored-ground|run|5350
-        restored-ground|run-unread|2
-        restored-ground|rewritten|20
-        restored-ground|made-again|255
-        restored-ground|packer|1
-        restored-without|installed-files.json|written over by a later build
-        restored-without|system_image_info.txt|written over by the same later build
-    """
     val head = "image-summary|1\nnote|local, unsigned, no permission to install, sign or release\npair|{pair}\nbase|{base}\nbase-file|{sha}\nstage|{sha}\n"
     val tail = "package|LumenHome|Home|{sha}|110\npackage|LumenStore|Store|{sha}|2\nsigned|{sha}|{sha}\nsigned-by|platform|{sha}\nsigned-file|system/a.apk|{sha}|{sha}\nbuild|{build}\nrelease-candidate|neutral\nauthorization|NOT_GRANTED\n"
-    fun erofs(origin: String) = "$head${origin}commit|{revision}\nreview|same|0|-\narchive|{sha}\ncontainer|erofs\nimage|{image}|{size}\nbudget|2500000000\nnodes|5929\nfiles|5359\ncompressed|1891\ncapabilities|2\nlinks-in-own-block|4\ncleared-paddings|0|0\n$layer" +
+    val erofs = "${head}origin|BUILD_STAGE|{sha}\ncommit|{revision}\nreview|same|0|-\narchive|{sha}\ncontainer|erofs\nimage|{image}|{size}\nbudget|2500000000\nnodes|5929\nfiles|5359\ncompressed|1891\ncapabilities|2\nlinks-in-own-block|4\ncleared-paddings|0|0\n$layer" +
         "mkfs.erofs|1.9|{sha}\nfsck.erofs|1.9|{sha}\nepoch|1797500940\nuuid|00000000-0000-0000-0000-000000000009\nuuid-source|neutral:{version}:{base}\n$tail"
     val ext4 = "${head}origin|BUILD_STAGE|{sha}\ncommit|{revision}\nreview|same|0|-\narchive|{sha}\ncontainer|ext4\nimage|{image}|{size}\nbudget|2500000000\nnodes|5929\nfiles|5314\ncapabilities|2\n$layer" +
         "mke2fs|1.47.2|{sha}\ndebugfs|1.47.2|{sha}\ne2fsck|1.47.2|{sha}\nlibext2fs.so.2|1.47.2|{sha}\nepoch|1797500940\nuuid|{uuid}\nhash-seed|00000000-0000-0000-0000-000000000007\nreserve|67108864\nfree-blocks|15872\n$tail"
-    val answers = listOf(Triple("g0171-v1.2.11", "g0155", erofs("origin|RESTORED_STAGE|{sha}\n$restored")), Triple("g0111-v1.3.38", "arm64", erofs("origin|BUILD_STAGE|{sha}\n")), Triple("g0058-v1.8.127", "arm32", ext4))
+    val answers = listOf(Triple("g0171-v1.2.11", "arm32", erofs), Triple("g0111-v1.3.38", "arm64", erofs), Triple("g0058-v1.8.127", "arm32-legacy", ext4))
     fun taken(name: String, pair: String, base: String, answer: String): String = Handed(name, mapOf(pair to base)).run {
-        given.root.resolve("pairs.tsv").let { file -> Files.writeString(file, Files.readString(file).replace("1230768000", "-").let { if (base == "arm32") it else it.replace("00000000-0000-0000-0000-000000000001", "-") }) }
+        given.root.resolve("pairs.tsv").let { file -> Files.writeString(file, Files.readString(file).replace("1230768000", "-").let { if (base == "arm32-legacy") it else it.replace("00000000-0000-0000-0000-000000000001", "-") }) }
         val own = NeutralInputs(given.root, emptyMap())
         val image = planned.plan.images.single().let { it.copy(made = own.made(pair)) }
         val left = left(image)
@@ -712,10 +694,10 @@ private fun realAnswers() {
     answers[1].let { (pair, base, answer) -> refused("the answer is about an image on an own base") { taken("answer-own-base", pair, base, answer.replace("BUILD_STAGE", "SELF_BUILD")) } }
     // A row that may stand once is still refused twice, and so is one that no writer has.
     val (pair, base, answer) = answers.first()
-    refused("the answer has a row twice: restored-by-decision") { taken("answer-twice", pair, base, answer + "restored-by-decision|10-OTHER\n") }
+    refused("the answer has a row twice: origin") { taken("answer-twice", pair, base, answer + "origin|BUILD_STAGE|{sha}\n") }
     refused("the answer names a version of a release without its decision") { taken("answer-undecided", pair, base, answer.replace("release-candidate|neutral\n", "")) }
     refused("without signed files that has the version of a release") { taken("answer-unsigned", pair, base, answer.replace("signed|{sha}|{sha}\n", "unsigned|neutral\n")) }
-    refused("the answer has a row that nobody knows") { taken("answer-unknown", pair, base, answer + "restored-note|neutral\n") }
+    refused("the answer has a row that nobody knows") { taken("answer-unknown", pair, base, answer + "neutral-note|neutral\n") }
 }
 
 /** Every task that a job starts is one of this build, under the name with which the job starts it. A rehearsal with neutral files would not see that: it starts no Gradle. */
@@ -980,7 +962,7 @@ private fun graphRelease() {
     for (name in sourcesOf(source)) Files.copy(source.resolve(name), admitting.resolve(name).also { Files.createDirectories(it.parent) })
     Files.writeString(admitting.resolve("image-plan/ci/stable-admitted.tsv"), "model\tstock\tdecision\ng0058\tv1.8.127\tadmitted\n")
     val stable = LocalStart(mapOf("target" to "g0058", "stock" to "v1.8.127", "kind" to "stable", "version" to "1.0.10"), 1)
-    val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058-v1.8.127" to "arm32"), listOf(release("play6-1.0.9-beta1", "g0058"))), from = admitting)
+    val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058-v1.8.127" to "arm32-legacy"), listOf(release("play6-1.0.9-beta1", "g0058"))), from = admitting)
     ext4.start(stable, REVISION).states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
     ext4.start(LocalRelease(1), REVISION).states("ask" to "success", *Approval.STAGES.map { it to "success" }.toTypedArray())
 }
@@ -988,7 +970,7 @@ private fun graphRelease() {
 /** Nobody has started the computer with the keys yet. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */
 private fun graphWaits() {
     val root = place("graph-waits")
-    val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small + stocks("g0155").associate { "g0155-$it" to "g0155" })
+    val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small + stocks("g0155").associate { "g0155-$it" to "arm32" })
     var signs = false
     val host = hosts(root, given, signs = { signs })
     val run = host.images(LocalStart(mapOf("models" to "g0082 g0155", "kind" to "beta"), 1), REVISION)
@@ -1261,13 +1243,13 @@ private fun store() {
 /** What the computers say about themselves, on the clock of now. */
 private fun hostsNow() {
     val pool = place("pool")
-    fun host(id: String, minutes: Long, free: Long, slots: Int = 1, bases: String = "arm64,g0155") = Files.writeString(pool.resolve("$id.tsv"), "runner\tseen\tslots\tmemory-mib\tdisk-mib\tfree-disk-mib\tbases\n$id\t${Instant.now().minusSeconds(minutes * 60).epochSecond}\t$slots\t60000\t400000\t$free\t$bases\n")
+    fun host(id: String, minutes: Long, free: Long, slots: Int = 1, bases: String = "arm64,arm32-legacy") = Files.writeString(pool.resolve("$id.tsv"), "runner\tseen\tslots\tmemory-mib\tdisk-mib\tfree-disk-mib\tbases\n$id\t${Instant.now().minusSeconds(minutes * 60).epochSecond}\t$slots\t60000\t400000\t$free\t$bases\n")
     fun seen() = CheckoutInputs(mapOf("LUMEN_IMAGE_POOL" to "$pool"), registry, emptyMap())
     refused("no computer of the pool has said anything for 15 minutes: none is listed") { seen().slots }
     host("r_1", 2, 90_000, slots = 2)
     host("r_2", 3, 9_000, bases = "-")
     host("r_3", 60, 300_000)
-    same(seen().run { hosts.map { it.runner.id to it.bases } to slots }, listOf("r_1" to listOf("arm64", "g0155"), "r_2" to emptyList<String>()) to 2) // r_3 is off, and r_2 has no room
+    same(seen().run { hosts.map { it.runner.id to it.bases } to slots }, listOf("r_1" to listOf("arm64", "arm32-legacy"), "r_2" to emptyList<String>()) to 2) // r_3 is off, and r_2 has no room
     Files.move(pool.resolve("r_2.tsv"), pool.resolve("r_4.tsv"))
     refused("the list of the computers has a damaged row") { seen().hosts }
     Files.delete(pool.resolve("r_4.tsv"))

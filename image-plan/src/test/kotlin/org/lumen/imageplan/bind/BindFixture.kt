@@ -35,7 +35,6 @@ import org.lumen.imageplan.inputreceipt.InputSubject
 import org.lumen.imageplan.inputreceipt.InputUse
 import org.lumen.imageplan.inputreceipt.InventoryOrigin
 import org.lumen.imageplan.inputreceipt.InventoryRecord
-import org.lumen.imageplan.inputreceipt.RestoredBase
 import org.lumen.imageplan.inputreceipt.RevisionRecord
 import org.lumen.imageplan.inputreceipt.SourceInput
 import org.lumen.imageplan.inputreceipt.UseRecord
@@ -154,7 +153,7 @@ internal fun together(vararg parts: Map<String, () -> Unit>): Map<String, () -> 
 /** What an independent reviewer keeps about images: their revisions, their inventories and what they may be used for. */
 internal data class Books(val revisions: List<RevisionRecord>, val inventories: List<InventoryRecord>, val uses: List<UseRecord>) {
     operator fun plus(other: Books) = Books(revisions + other.revisions, inventories + other.inventories, uses + other.uses)
-    fun receipt(registry: Registry, vararg restored: RestoredBase) = InputReceipt(registry, revisions, inventories, uses, restored.toList())
+    fun receipt(registry: Registry) = InputReceipt(registry, revisions, inventories, uses)
 }
 
 /** The three documents of one build, issued for exactly this image. */

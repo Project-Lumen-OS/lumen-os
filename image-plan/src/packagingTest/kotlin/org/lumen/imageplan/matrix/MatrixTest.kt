@@ -314,10 +314,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     },
     // What all tables of the module say together, asked here of the neutral ones. They use little of what the code knows, and each thing that nobody uses is named.
     "module" to {
-        val restored = Files.readAllLines(module.resolve("restored-bases.tsv"))[0]
-        fun base(name: String, image: String = digest("image")) = (listOf(name, image, digest("source"), "10-NEUTRAL", digest("list"), "neutral.json") + List(6) { "1" } + digest("proofs")).joinToString("\t")
-        fun ask(desk: LayerDesk, base: String = base("neutral")): List<List<String>> {
-            Files.write(desk.module.resolve("restored-bases.tsv"), listOf(restored, base))
+        fun ask(desk: LayerDesk): List<List<String>> {
             val report = MatrixReport(own)
             matrixModule(desk.module, fresh(), planner.registry, listOf(LayerTables.load(desk.layer).plan(MODEL)), report)
             return report.rows().map { it.split('\t') }
@@ -328,7 +325,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         /** The problems that the sound tables do not have. */
         fun more(issue: Any, table: String, what: String, model: String, rows: List<List<String>>) = (rows.filter { it[0] != "FAILED" } - sound.toSet()).let { new -> check(new.any { it[0] == "$issue" && it[1] == model && it[2] == table && what in it[4] }) { "no $issue $table $what in $new" }; named++; new }
         fun unused(table: String, what: String) = check(sound.any { it[0] == "UNUSED" && it[2] == table && what in it[4] }) { "$what: $sound" }.also { named++ }
-        unused("layer/recipes", "an editor bluetooth,"); unused("layer/recipes", "an operation no-name,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
+        unused("layer/recipes", "an editor module-file,"); unused("layer/recipes", "an operation no-name,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
         unused("layer/models.tsv", "a word BC_SHA,"); unused("layer/recipes", "an operation of check prop-is,"); unused("layer/FORMAT.md", "does not name `append`")
         check(sound.none { "an editor power-keys," in it[4] || "an operation append," in it[4] || "a word MPROPF," in it[4] }) { "$sound" }
         check(ask(desk().also { Files.writeString(it.layer.resolve("FORMAT.md"), "`append`\n") }).none { "`append`" in it[4] })
@@ -340,8 +337,6 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         // The model lost a flag that its public image had, and nothing of what it says is its own.
         more("FACT", "layer/models.tsv", "ota pub are not the flags of its public image", MODEL, ask(desk { facts.remove("flag" to "xgimi") }))
         more("FACT", "layer/models.tsv", "nobody refuses it", MODEL, ask(desk { rows.removeAt(13); facts.removeAll { it.first in setOf("word.MPROPF", "tag", "uuid") } }))
-        more("FACT", "restored-bases.tsv", "neutral is another base", "-", ask(desk(), base("neutral", digest("other"))))
-        more("NOT_DECLARED", "restored-bases.tsv", "no model has the base other", "-", ask(desk(), base("other")))
         "named"
     },
     "pairs" to {
@@ -391,9 +386,9 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val lacking = runner.desk({ layer = this }) { it.remove("system/framework/framework-res.apk") }
         expect(runner.run(lacking), emptySet(), at("list").let { (table, line) -> wrong(LayerIssue.CONTRACT, "needs framework/framework-res.apk, which the base does not have", table, line) })
         // Two files that the build makes or fetches are not there. Both are named with their lines, for both pairs, and what rests on the layer stands in the log.
-        val lacks = runner.run(runner.desk({ layer = this; replace(row("conf"), "|conf.txt|", "|inputs/neutral-1|"); replace(row("again"), "|again.rc|", "|made/arm32/Neutral.odex|") }))
+        val lacks = runner.run(runner.desk({ layer = this; replace(row("conf"), "|conf.txt|", "|inputs/neutral-1|"); replace(row("again"), "|again.rc|", "|made/arm32-legacy/Neutral.odex|") }))
         expect(lacks, emptySet(), at("conf").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "inputs/neutral-1: not fetched, see inputs.lock", table, line) },
-            at("again").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "made/arm32/Neutral.odex: no task has made it", table, line) })
+            at("again").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "made/arm32-legacy/Neutral.odex: no task has made it", table, line) })
         check(lacks.skipped == runner.names.sorted().map { "$it: its review and the attributes of its new directories" }) { "${lacks.skipped}" }
         // What the policy refuses in a tree: each thing in a row of its own, for the reader of problems.tsv.
         val strict = object : LayerTools by LayerDesk.Tools { override fun policy(files: LayerFiles) = LayerTools.Real.policy(files) }

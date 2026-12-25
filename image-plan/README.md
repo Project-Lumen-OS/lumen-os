@@ -34,7 +34,7 @@ runs the packer twice, and both runs have to write the same bytes: `mkfs.erofs` 
 reader of its own, and then the UUID and the time. Each step is a process that works the tree out again from the tables and takes nothing over from the one before.
 
 The packers are pinned by SHA-256 (`PinnedTools.kt`, `Ext4Tools.kt`). A checking build takes another version too and says so, because the image can have other bytes then. A release does not.
-The compiled code that the Play 6 has beside six packages is made from the packages of the same build, with the compiler of its base (`compiler-arm32` in `inputs.lock`).
+The compiled code that the Play 6 has beside six packages is made from the packages of the same build, with the compiler of its base (`compiler-arm32-legacy` in `inputs.lock`).
 
 ## The tables
 
@@ -47,7 +47,6 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | [policy/](policy/README.md) | what no image of any model may be: an open adb, a key, a foreign app, a file of a manufacturer. The build asks it of every tree, and `release/ota/image_policy.py` of the finished image |
 | `layer/bases.tsv` `bases/<name>/` | the three Android bases and the records about each: every node, what it was built from, what proves it, which files may have capabilities |
 | `layer/signing.tsv` | which key takes the place of which certificate, and where its public certificate lies |
-| `restored-bases.tsv` | the decision about the one base whose list of files is lost |
 | `reviews.tsv` | what a person has looked at for each pair of a model and a stock |
 
 | `published/` | the version codes that went out, and what a release may lack against the one before |
@@ -163,8 +162,8 @@ Tests that are scripts ask about recipes and menus with [tools/apps/app](../tool
 
 ## What proves a base
 
-The records of a base are compared with the image that is read, node by node, without mounting it. Its content has to agree with the list of files that the Android build wrote (`BUILD_STAGE`). The list of the base `g0155` is lost and was made again
-from the directory of the same build. That is a `RESTORED_STAGE`, which `restored-bases.tsv` accepts for exactly this image, and every answer says so. A base of your own is `SELF_BUILD`. An inventory that was only read out of the image itself is never taken.
+The records of a base are compared with the image that is read, node by node, without mounting it. Its content has to agree with the list of files that the Android build wrote (`BUILD_STAGE`). A base of your own is `SELF_BUILD`,
+and every answer about its image says so. An inventory that was only read out of the image itself is never taken.
 
 `blanked.tsv` names files whose content is zeros in the image of a base that is read, because they have no licence of their own to be given to anybody. Every recipe takes them away, and an image that would still have one is refused.
 

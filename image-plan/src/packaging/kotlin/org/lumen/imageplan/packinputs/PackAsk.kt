@@ -22,7 +22,7 @@ internal fun <T : Any> PackSources.ask(first: Boolean, refused: (Exception) -> U
     var sound = true
     fun <T> question(ask: () -> T): T? = try { ask() } catch (failure: Exception) { sound = false; refused(failure); null }
     val documented = question { inputs() } ?: return null.also { skipped("its documents, its layer and its review") }
-    question { documented.requireDocuments() } // from here on the origin is a build stage, or a restored one that a decision accepts
+    question { documented.requireDocuments() } // from here on the origin is a build stage
     question { requirePackages() }
     val covered = if (first) question { records.base.covered(places.list) } else null
     if (first) question { PackStage.census(places.tree.resolve(BaseTree.CENSUS_NAME), records) }

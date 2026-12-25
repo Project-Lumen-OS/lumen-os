@@ -8,7 +8,6 @@ import org.lumen.imageplan.digest
 import org.lumen.imageplan.packinputs.PackBase
 import org.lumen.imageplan.packinputs.PackInputsRefused
 import org.lumen.imageplan.packinputs.PackReviews
-import org.lumen.imageplan.packinputs.RestoredBases
 import org.lumen.imageplan.publicFlags
 import org.lumen.imageplan.systemlayer.LayerContract
 import org.lumen.imageplan.systemlayer.LayerEditors
@@ -30,8 +29,8 @@ private const val MODELS = "models.tsv"
 private const val GUIDE = "FORMAT.md"
 
 /**
- * What only all tables of a [module] together can answer, so nobody asks it of neutral ones but the test of this function: that they agree with the [registry], the flags of the public images and
- * the restored bases, that no model can take over what another one is called, and that whatever the code knows is used in some table and named in the guide. [plans] has the sound plan of
+ * What only all tables of a [module] together can answer, so nobody asks it of neutral ones but the test of this function: that they agree with the [registry], the flags of the public images,
+ * that no model can take over what another one is called, and that whatever the code knows is used in some table and named in the guide. [plans] has the sound plan of
  * every model, because a lost row uses nothing.
  */
 internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans: Collection<LayerPlan>, report: MatrixReport) {
@@ -60,15 +59,9 @@ internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans
         if (refused?.issue != LayerIssue.DUPLICATE || !refused.where.endsWith(" is that of ${model.id} too")) say(MatrixIssue.FACT, "layer/$MODELS", "a new model with the words of this one would be taken for it: ${refused?.message ?: "nobody refuses it"}", model.id)
     }
 
-    // The records of every base are whole, and the ones of a restored base are what its decision accepts.
-    for (ground in tables.bases.values) try { PackBase.load(module.resolve("bases").resolve(ground.name).toRealPath(), ground).let(RestoredBases.load(module)::require) }
+    // The records of every base are whole.
+    for (ground in tables.bases.values) try { PackBase.load(module.resolve("bases").resolve(ground.name).toRealPath(), ground) }
         catch (refused: Exception) { report.add(refused, null, null, "bases/${ground.name}" to null) }
-
-    // A decision accepts a restored base for the image and the sources that the models of this base name.
-    for ((name, row) in RestoredBases.load(module).names) tables.models.values.map { it.base }.filter { it.name == name }.let { own ->
-        if (own.isEmpty()) say(MatrixIssue.NOT_DECLARED, RESTORED, "no model has the base $name")
-        else if (own.any { it.image != row.imageSha256 || it.source != row.sourceId }) say(MatrixIssue.FACT, RESTORED, "$name is another base than the one in layer/bases.tsv")
-    }
 
     // A review of a pair that is no longer built, and the ones that nobody has looked at. Those are no fault: a checking build says it, and a release is refused.
     val pairs = registry.planned().map { it.pair }.toSet()
@@ -99,5 +92,4 @@ internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans
         if ("`$name`" !in guide) say(LayerIssue.UNUSED, "layer/$GUIDE", "the guide does not name `$name`")
 }
 
-private const val RESTORED = "restored-bases.tsv"
 private val word = Regex("[a-z]+")

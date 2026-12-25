@@ -6,7 +6,6 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.dirpolicy.dirPolicyKey
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 
 /** One file or link of the list. [name] is its place on the device and [line] the one that says so. */
@@ -105,11 +104,10 @@ internal class PackCovered(val sha256: String, val files: Int, val links: Int, v
  * digest or to a link with that target. A regular file that the list does not have needs a row of its own in origin.tsv.
  * The size of a link is not compared, its text is. Directories, modes, owners, labels, capabilities and the links that the
  * list does not have stay as they are recorded: no document of the build is read for them.
- * In a restored stage [path] is the restored list. It needs a row for every name that the run itself left in writing.
  */
 internal fun PackBase.covered(path: Path): PackCovered {
-    val (kind, what) = if (restored == null) PackBase.BUILD_LIST to "build list" else PackRestored.LIST to "restored list"
-    val list = PackBuildList.read(path, evidence.single { it.name == kind }.sha256, what)
+    val what = "build list"
+    val list = PackBuildList.read(path, evidence.single { it.name == PackBase.BUILD_LIST }.sha256, what)
     // The list has places on the device, where the system directory is always /system. One that is not below it keeps its
     // first slash, and no path of an inventory has one.
     val above = "/"
@@ -142,6 +140,5 @@ internal fun PackBase.covered(path: Path): PackCovered {
     }
     for ((index, entry) in recorded.withIndex()) demand(entry.node.payload !is Payload.Regular || entry.path in listed || entry.path in named, LIST_FILE_MISSING,
         "inventory.tsv line ${index + 2} is a file without a row in the $what or evidence of its own", entry.path)
-    restored?.names?.map { dirPolicyKey(PackBase.ROOT.prefix, it) }?.firstOrNull { it !in listed }?.let { throw PackInputsRefused(LIST_NAME_MISSING, "$what has no row for a name of ${PackRestored.NAMES}", it) }
     return PackCovered(list.sha256, listed.size - links, links, named.size)
 }

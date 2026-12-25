@@ -6,7 +6,7 @@ package org.lumen.tracks.imageanswers
  * an image are silent about it and name each other one ([said]). [recorded] is false for the base that somebody built for himself: his image is an answer to
  * him alone, and the image workflow takes none.
  */
-enum class BaseOrigin(val said: Boolean, val recorded: Boolean) { BUILD_STAGE(false, true), RESTORED_STAGE(true, true), SELF_BUILD(true, false) }
+enum class BaseOrigin(val said: Boolean, val recorded: Boolean) { BUILD_STAGE(false, true), SELF_BUILD(true, false) }
 
 /**
  * The rows that the steps of one image leave for each other: stage.tsv of its stage, the header that its check reads out of the image, and
@@ -18,7 +18,7 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
     PACK_STAGE("packstage"), PAIR, IMAGE, SOURCE, SOURCES, ORIGIN, /** The commit of the checkout, or none. */ COMMIT,
     /** Whether the image is as reviews.tsv has it: same, other or none, then the number of the paths that are not, the digests that differ, and what the row says about its image: checking, or tried on a projector. */ REVIEW,
     RELEASE_CANDIDATE, AUTHORIZATION, NODES, APPS, DIRECTORIES,
-    BUILD_LIST, RESTORED_LIST, LISTED_FILES, LISTED_LINKS, FILES_WITH_OWN_EVIDENCE, AS_RECORDED,
+    BUILD_LIST, LISTED_FILES, LISTED_LINKS, FILES_WITH_OWN_EVIDENCE, AS_RECORDED,
     RULES_LIKE_ALL_BESIDE, RULES_LIKE_ONE_KIND_BESIDE, RULES_WITH_NOTHING_BESIDE, RULE_LIKE_ONE_KIND_BESIDE(many = true), RECORD(many = true), DOCUMENT(many = true),
     /** One finished package: its app, the build that made it, its SHA-256 and its version code. */ PACKAGE(many = true),
     /** What has to be signed before the image can be installed, in one sentence each. */ UNSIGNED(many = true),
@@ -30,9 +30,6 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
     LAYER, LAYER_VERSION, LAYER_SOURCE_COMMIT, LAYER_ADDED_FILES, LAYER_REMOVED_FILES, LAYER_EDITED_FILES, LAYER_ADDED_DIRECTORIES, LAYER_REMOVED_DIRECTORIES,
     LAYER_EDITED_DIRECTORIES, LAYER_UNCHANGED_ROWS, LAYER_CHANGES, LAYER_KEY_ROWS, LAYER_STOCK_DATA_ROWS,
     LAYER_INPUT_MISSING_ROWS, LAYER_IN_PART_ROWS, LAYER_OPEN_ROWS,
-
-    // A restored origin beside its list, in this order: one row for every kind of ground and for every lost document.
-    RESTORED_BY_DECISION, RESTORED_NAMES_OF_THE_RUN, RESTORED_GROUND(many = true), RESTORED_WITHOUT(many = true),
 
     // The image and what packed it.
     IMAGE_SUMMARY, NOTE, /** The recorded image of the base, after which this one is called. */ BASE, /** The file that was read for it. */ BASE_FILE, STAGE, ARCHIVE, CONTAINER, BUDGET, FILES, COMPRESSED, CAPABILITIES, LINKS_IN_OWN_BLOCK, CLEARED_PADDINGS,
@@ -52,8 +49,7 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
         const val OTHER = "other"
 
         val layer = entries.filter { it == LAYER || it.word.startsWith("layer-") }
-        val restored = entries.filter { it.word.startsWith("restored-") } - RESTORED_LIST
-        /** The header of an image. That of a restored base has its [ORIGIN] too. */
+        /** The header of an image. That of an own base has its [ORIGIN] too. */
         val erofsHeader = setOf(IMAGE, UUID, EPOCH, FILES, COMPRESSED, CAPABILITIES)
         val ext4Header = setOf(IMAGE, UUID, HASH_SEED, EPOCH, FOREIGN_TIMES, FILES, CAPABILITIES, BLOCKS, FREE_BLOCKS)
 

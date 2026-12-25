@@ -10,7 +10,6 @@ import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.PairPackages
 import org.lumen.imageplan.Planner
-import org.lumen.imageplan.inputreceipt.RestoredBase
 import org.lumen.imageplan.packchain.PackAdmitted
 import org.lumen.imageplan.packchain.PackExt4
 import org.lumen.imageplan.packchain.PackExt4Facts
@@ -67,7 +66,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val layer: PackLayer by lazy { PackLayer(if (base.own == null) shared.tables.plan(profile.id) else shared.tables.plan(profile.id, base.own::into), order.files, records, tools) }
 
     /** Without a [change] as the base and the apps alone make it. That is enough for the documents and never for the review of a layer. */
-    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: PairPackages = this.packages) = PackInputs(planner, AppLabels.every, layout, records, packages.contents(), change, reviewed, shared.accepted(base))
+    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: PairPackages = this.packages) = PackInputs(planner, AppLabels.every, layout, records, packages.contents(), change, reviewed)
 
     /** What is packed, after every question about the unsigned tree: that tree as it is, or with the signed files in it that the order of this build names. */
     fun delivery(inputs: PackInputs, change: LayerChange): PackDelivery = order.signed?.let { PackSigning(this, inputs, change).signed(it) } ?: PackDelivery(inputs, change, packages)
@@ -103,15 +102,11 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
 internal class PackShared(private val module: Path, private val order: PackOrder, val registry: PackRegistry = PackRegistry.load(module), val tables: LayerTables = LayerTables.load(module.resolve("layer"), order.files), assignment: AppAssignment? = null) {
     val assigned: AppAssignment by lazy { assignment ?: finished.assigned(registry.planner) }
     val reviews: PackReviews by lazy { PackReviews.load(module) }
-    val restored: RestoredBases by lazy { RestoredBases.load(module) }
     private val finished by lazy { PackPackages(order.packages) }
     private val bases = mutableMapOf<String, PackBase>()
 
     fun model(id: String): LayerModel = tables.models[id] ?: throw PackInputsRefused(PAIR, "layer/models.tsv has no $id")
     fun packages(pair: String): PairPackages = finished.of(assigned, pair)
-
-    /** What accepts the restored base of these records. It knows the recorded image, and the documents of an image are about the file that is read. */
-    fun accepted(base: PackBase): List<RestoredBase> = restored.accepted.map { if (it.imageSha256 == base.ground.image) it.copy(imageSha256 = base.ground.file) else it }
 
     /** Reads the image of a base into its tree and census, unless they are there. Whoever takes a file or an attribute of them compares it with the records. */
     fun tree(ground: LayerGround) = order.places(ground).let { places ->
@@ -121,7 +116,7 @@ internal class PackShared(private val module: Path, private val order: PackOrder
     /** The records of the base of [model]. One of somebody's own is held to what the model needs. */
     fun base(model: LayerModel, layout: AppLayout): PackBase {
         order.self?.requireFor(model, layout.target.primary, tables)
-        return synchronized(bases) { bases.getOrPut(model.base.name) { PackBase.load(order.places(model.base).records, order.self?.ground ?: model.base, order.self).also { if (order.self == null) restored.require(it) } } }
+        return synchronized(bases) { bases.getOrPut(model.base.name) { PackBase.load(order.places(model.base).records, order.self?.ground ?: model.base, order.self) } }
     }
 }
 

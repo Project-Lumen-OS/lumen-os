@@ -31,7 +31,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "whole" to {
         val seen = pairs.map { ImageTables(module).of(it) }
         val names = seen.flatMap { it.keys }.toSet()
-        val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("registry.toml", "revisions.tsv", "app-operations.tsv", "restored-bases.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
+        val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("registry.toml", "revisions.tsv", "app-operations.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
         for (file in all.filter { it.name != "cases.tsv" }) {
             val name = file.relativeTo(module).invariantSeparatorsPath
             check(name in names) { "$name is about no image" }
@@ -103,7 +103,7 @@ fun main(args: Array<String>) {
     scratch = File(args[1])
     // Only the tables. The module has a build directory beside them.
     val tables = scratch.resolve("tables")
-    for (name in listOf("registry.toml", "revisions.tsv", "app-operations.tsv", "restored-bases.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) module.resolve(name).copyRecursively(tables.resolve(name))
+    for (name in listOf("registry.toml", "revisions.tsv", "app-operations.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) module.resolve(name).copyRecursively(tables.resolve(name))
     module = tables
     val names = args.drop(2).let { if (it == listOf("all")) cases.keys.toList() else it }
     require(names.isNotEmpty() && names.all { it in cases }) { "BLOCKED: no matching cases of the image tables" }

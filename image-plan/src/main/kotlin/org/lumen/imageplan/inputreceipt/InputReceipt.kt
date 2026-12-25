@@ -38,24 +38,17 @@ object InputRevision {
 }
 
 /**
- * BUILD_STAGE: the build itself recorded the inventory before it packed the image. RESTORED_STAGE: that record is lost, and the stage was
- * restored from the directory of the same build, with a ground for every node. It is only accepted by a [RestoredBase]. An inventory
+ * BUILD_STAGE: the build itself recorded the inventory before it packed the image. An inventory
  * READ_FROM_IMAGE, a finished one, repeats that image. It says nothing about its source. SELF_BUILD: a build stage too, but of the base that
  * somebody built for himself and not of a recorded one. Whoever takes it has to say so in every answer.
  */
-enum class InventoryOrigin { BUILD_STAGE, RESTORED_STAGE, SELF_BUILD, READ_FROM_IMAGE }
+enum class InventoryOrigin { BUILD_STAGE, SELF_BUILD, READ_FROM_IMAGE }
 enum class InputUse { LOCAL_COMPARISON, PACKAGING }
 
 // Three separate documents. Each one names its image and what it was issued for, so that a document
 // moved to another image of the same source ID no longer fits the other two.
 data class RevisionRecord(val subject: InputSubject, val inputs: List<SourceInput>)
-data class InventoryRecord(
-    val subject: InputSubject, val revisionId: String, val sha256: String, val origin: InventoryOrigin,
-    /** The one that accepts a restored stage. Every other origin has none. */ val decision: String? = null,
-)
-
-/** A decision, made elsewhere, that accepts the restored stage of exactly one image. The record that its build wrote is lost. */
-data class RestoredBase(val imageSha256: String, val sourceId: String, val decision: String)
+data class InventoryRecord(val subject: InputSubject, val revisionId: String, val sha256: String, val origin: InventoryOrigin)
 
 /** Records a decision made elsewhere, by reference. Nothing here creates, extends or infers one. */
 data class UseRecord(
@@ -68,7 +61,7 @@ data class PresentedInput(val candidate: Path?, val inputs: List<SourceInput>?, 
 enum class InputReceiptPart { REVISION, INVENTORY, USE, IMAGE }
 enum class InputReceiptProblem {
     NOT_RECORDED, NOT_PRESENTED, AMBIGUOUS, MALFORMED, DIFFERENT_REVISION, DIFFERENT_INVENTORY,
-    NOT_INDEPENDENT, NOT_ACCEPTED, OTHER_USE, BASE_PROOF,
+    NOT_INDEPENDENT, OTHER_USE, BASE_PROOF,
 }
 data class InputReceiptIssue(val part: InputReceiptPart, val problem: InputReceiptProblem)
 
@@ -103,9 +96,8 @@ data class RefusedInput(val issues: Set<InputReceiptIssue>, val proof: BaseProof
  */
 class InputReceipt(
     private val registry: Registry, revisions: Collection<RevisionRecord>,
-    inventories: Collection<InventoryRecord>, uses: Collection<UseRecord>, restored: Collection<RestoredBase> = emptyList(),
+    inventories: Collection<InventoryRecord>, uses: Collection<UseRecord>,
 ) {
-    private val restored = restored.toList()
     private val revisions = revisions.map { it.copy(inputs = it.inputs.toList()) }.groupBy { it.subject }
     private val inventories = inventories.groupBy { it.subject }
     private val uses = uses.groupBy { it.subject }
@@ -130,14 +122,7 @@ class InputReceipt(
         val inventory = only(INVENTORY, inventories[subject].orEmpty())
         if (inventory != null) {
             if (!sha256.matches(inventory.sha256)) note(INVENTORY, MALFORMED)
-            val accepted = restored.filter { it.imageSha256 == subject.imageSha256 }
-            when (inventory.origin) {
-                // The build record of an accepted image is lost, so a record that calls itself one is something else.
-                InventoryOrigin.BUILD_STAGE, InventoryOrigin.SELF_BUILD -> if (accepted.isNotEmpty() || inventory.decision != null) note(INVENTORY, NOT_ACCEPTED)
-                InventoryOrigin.RESTORED_STAGE -> if (inventory.decision.isNullOrBlank() ||
-                    accepted.singleOrNull() != RestoredBase(subject.imageSha256, subject.sourceId, inventory.decision)) note(INVENTORY, NOT_ACCEPTED)
-                InventoryOrigin.READ_FROM_IMAGE -> note(INVENTORY, NOT_INDEPENDENT)
-            }
+            if (inventory.origin == InventoryOrigin.READ_FROM_IMAGE) note(INVENTORY, NOT_INDEPENDENT)
             if (revisionId != null && inventory.revisionId != revisionId) note(INVENTORY, DIFFERENT_REVISION)
         }
         if (presented.inventorySha256 == null) note(INVENTORY, NOT_PRESENTED)

@@ -81,11 +81,11 @@ class ImageTables(private val module: File) {
         private const val OPERATIONS = "app-operations.tsv"
         private const val RECIPE = "recipe:"
         private const val INCLUDE = "include"
-        private val TABLES = listOf(REGISTRY, "revisions.tsv", OPERATIONS, "restored-bases.tsv", "reviews.tsv", "published/codes.tsv")
+        private val TABLES = listOf(REGISTRY, "revisions.tsv", OPERATIONS, "reviews.tsv", "published/codes.tsv")
         private val DIRECTORIES = listOf("layer", "policy", "bases")
         /** The columns that say whom a row is about. */
         private val CUT = mapOf("layer/models.tsv" to listOf("model"), "layer/bases.tsv" to listOf("base"), "layer/questions.tsv" to listOf("recipe"), "layer/left.tsv" to listOf("recipe"),
-            "layer/signing.tsv" to listOf("recipe"), "revisions.tsv" to listOf("model"), "restored-bases.tsv" to listOf("base"), "reviews.tsv" to listOf("model", "stock"))
+            "layer/signing.tsv" to listOf("recipe"), "revisions.tsv" to listOf("model"), "reviews.tsv" to listOf("model", "stock"))
         /** Neutral trees for the tests of the policy. No image asks them. */
         private val ASIDE = setOf("policy/cases.tsv")
         /** The digests of the reviewed tables. Every change of any model writes them anew, and what the tables say about a model is asked here line by line. */

@@ -369,10 +369,10 @@ internal val capabilityGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
             val plan = plan(d.sample).also { editLine(it, "capabilitiesSha256=") { line } }
             refused("Invalid approved plan") { receipt(d, plan = plan) }
         }
-        // The plan of a restored base says so in its last line. It asks for nothing else, and there is no other word and no other place for it.
+        // The plan of an own base says so in its last line. It asks for nothing else, and there is no other word and no other place for it.
         fun said(change: (List<String>) -> List<String>) = plan(d.sample).also { Files.write(it, change(Files.readAllLines(it))) }
-        receipt(d, plan = said { it + "baseOrigin=RESTORED_STAGE" })
-        for (change in listOf<(List<String>) -> List<String>>({ it + "baseOrigin=BUILD_STAGE" }, { it + "baseOrigin=" }, { it.dropLast(1) + "baseOrigin=RESTORED_STAGE" + it.last() }, { it + "baseOrigin=RESTORED_STAGE" + "baseOrigin=RESTORED_STAGE" }))
+        receipt(d, plan = said { it + "baseOrigin=SELF_BUILD" })
+        for (change in listOf<(List<String>) -> List<String>>({ it + "baseOrigin=BUILD_STAGE" }, { it + "baseOrigin=" }, { it.dropLast(1) + "baseOrigin=SELF_BUILD" + it.last() }, { it + "baseOrigin=SELF_BUILD" + "baseOrigin=SELF_BUILD" }))
             refused("Invalid approved plan") { receipt(d, plan = said(change)) }
         // A delivery without any capability under a plan that requires two of them.
         refused("inventory: $UNPLANNED") { receipt(capable(NEUTRAL_CAPABILITIES.mapValues { 0uL }), plan = d.plan) }

@@ -26,11 +26,9 @@ import org.lumen.imageplan.inputreceipt.InputUse.LOCAL_COMPARISON
 import org.lumen.imageplan.inputreceipt.InputUse.PACKAGING
 import org.lumen.imageplan.inputreceipt.InventoryOrigin.BUILD_STAGE
 import org.lumen.imageplan.inputreceipt.InventoryOrigin.READ_FROM_IMAGE
-import org.lumen.imageplan.inputreceipt.InventoryOrigin.RESTORED_STAGE
 import org.lumen.imageplan.inputreceipt.InventoryRecord
 import org.lumen.imageplan.inputreceipt.PresentedInput
 import org.lumen.imageplan.inputreceipt.RefusedInput
-import org.lumen.imageplan.inputreceipt.RestoredBase
 import org.lumen.imageplan.inputreceipt.RevisionRecord
 import org.lumen.imageplan.inputreceipt.SourceInput
 
@@ -296,27 +294,6 @@ internal class InputCases(private val lab: BindLab) {
             refuse(with { copy(sha256 = sha256.take(12)) }, a.subject, a.presented.copy(inventorySha256 = a.inventory.take(12)),
                 INVENTORY has MALFORMED, USE has DIFFERENT_INVENTORY)
             refuse(a.books, a.subject, a.presented.copy(inventorySha256 = digest("another tree")), INVENTORY has DIFFERENT_INVENTORY)
-        },
-        // The record of the build is lost, and a decision accepts what was restored in its place, for one image and one source.
-        "restored-stage" to {
-            val a = Build("a", sources())
-            val row = RestoredBase(a.subject.imageSha256, a.subject.sourceId, "neutral-restore")
-            fun with(change: InventoryRecord.() -> InventoryRecord) = a.books.run { copy(inventories = inventories.map(change)) }
-            val books = with { copy(origin = RESTORED_STAGE, decision = "neutral-restore") }
-            fun answer(books: Books, vararg rows: RestoredBase) = books.receipt(registry, *rows).verify(a.subject, PACKAGING, a.presented)
-            val sound = answer(books, row, row.copy(imageSha256 = digest("another image")))
-            check(sound is ConfirmedInput && sound.origin == RESTORED_STAGE) { "$sound" }
-            check(accept(a.books, a).origin == BUILD_STAGE)
-            fun no(books: Books, vararg rows: RestoredBase, problem: InputReceiptIssue = INVENTORY has NOT_ACCEPTED) = answer(books, *rows).let { check(it == RefusedInput(setOf(problem))) { "$it" }; lab.refused++ }
-            no(books)
-            no(books, row, row)
-            for (other in listOf(row.copy(imageSha256 = digest("another image")), row.copy(sourceId = "another-id"), row.copy(decision = "another-decision"))) no(books, other)
-            for (decision in listOf(null, "", " ", "another-decision")) no(with { copy(origin = RESTORED_STAGE, decision = decision) }, row)
-            no(with { copy(origin = RESTORED_STAGE, decision = " ") }, row.copy(decision = " "))
-            // The same image never has a build stage beside it, no build stage brings a decision, and a reading of the image stays one.
-            no(a.books, row)
-            no(with { copy(decision = "neutral-restore") })
-            for (decision in listOf(null, "neutral-restore")) no(with { copy(origin = READ_FROM_IMAGE, decision = decision) }, row, problem = INVENTORY has NOT_INDEPENDENT)
         },
         "permission" to {
             val a = Build("a", sources())

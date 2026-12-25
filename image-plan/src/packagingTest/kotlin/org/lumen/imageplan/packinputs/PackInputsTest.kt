@@ -43,7 +43,6 @@ import org.lumen.imageplan.digest
 import org.lumen.imageplan.inputreceipt.InputReceiptIssue
 import org.lumen.imageplan.inputreceipt.InputReceiptPart
 import org.lumen.imageplan.inputreceipt.InputReceiptProblem.*
-import org.lumen.imageplan.inputreceipt.InventoryOrigin.RESTORED_STAGE
 import org.lumen.imageplan.matrix.matrixStage
 import org.lumen.imageplan.packchain.PackAdmitted
 import org.lumen.imageplan.packchain.PackHandoff
@@ -143,16 +142,6 @@ internal class Desk(val root: Path, val pair: String, val module: Path, val bund
         Files.writeString(buildList, after)
         cell("origin.tsv", "build-list", "sha256", digest(after))
     }
-
-    /** The rows of origin.tsv behind the origin itself, in any order. */
-    fun proofs(change: (MutableList<String>) -> Unit) = edit("origin.tsv") { all ->
-        val rows = all.drop(2).toMutableList().also(change).sorted()
-        while (all.size > 2) all.removeLast()
-        all.addAll(rows)
-    }
-
-    /** What a row of restored-bases.tsv has to say about origin.tsv: `grep -v '^inventory<tab>' origin.tsv | sha256sum`. */
-    fun proofsSum() = digest(lines("origin.tsv").filterNot { it.startsWith("inventory\t") }.joinToString("") { "$it\n" })
 
     /** Another text of a document, and origin.tsv names it. So a refusal is about what the document says. */
     fun named(name: String, change: (MutableList<String>) -> Unit) {
@@ -338,41 +327,10 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
     }
 
     private fun tables(to: Path) {
-        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv", "restored-bases.tsv")) {
+        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv")) {
             Files.createDirectories(to.resolve(name).parent)
             Files.copy(module.resolve(name), to.resolve(name))
         }
-    }
-
-    /**
-     * The same base after the list of its build was lost: its records have a restored stage, and restored-bases.tsv of its
-     * module accepts it with the neutral decision 10-NEUTRAL. The grounds and the names are written here from the inventory, no code of
-     * the module makes them. [row] changes the only row of that table.
-     */
-    fun restored(capability: Map<String, String> = emptyMap(), row: (MutableList<String>) -> Unit = {}): Desk {
-        val desk = desk(capability = capability)
-        val nodes = desk.lines("inventory.tsv").drop(1).map { it.split('\t') }
-        val special = mapOf("lost+found" to "packer", "system/$TOOL" to "rewritten", "system/bin/neutral-link" to "rewritten", "system/$CONF" to "made-again", "system/etc/no-text" to "run-unread")
-        val grounds = nodes.map { it[0] to (special[it[0]] ?: if (it[1] == "d") "directory" else "run") }
-        Files.writeString(desk.document("grounds.tsv"), "path\tground\n" + grounds.joinToString("") { "${it.first}\t${it.second}\n" })
-        // In no order, as the program of the run leaves them.
-        val names = nodes.filter { it[1] != "d" && it[0].startsWith("system/") }.map { it[0].removePrefix("system/") }.reversed()
-        Files.writeString(desk.document("run-names.txt"), names.joinToString("") { "$it\n" })
-        desk.edit("origin.tsv") { all -> all[1] = "RESTORED_STAGE\t-\t10-NEUTRAL" }
-        val list = digest(Files.readAllBytes(desk.buildList))
-        desk.proofs { all ->
-            all.removeAll { it.startsWith("build-list\t") }
-            all += listOf("restored-list\t$list\ta neutral list", "grounds.tsv\t${digest(Files.readAllBytes(desk.document("grounds.tsv")))}\ta neutral ground of every node",
-                "run-names.txt\t${digest(Files.readAllBytes(desk.document("run-names.txt")))}\tneutral names", "second-packing\t${digest("second packing")}\ta neutral text",
-                "second-packing-compared\t${digest("compared")}\ta neutral text", "again/neutral.conf\t${digest("again")}\ta neutral text", "missing/installed-files.json\t-\twritten over by a neutral text",
-                "missing/orders.txt\t-\tlost as well", "again/orders.txt\t${digest("orders")}\ta neutral text")
-        }
-        val image = ground(desk).image
-        val counts = listOf("directory", "run", "run-unread", "rewritten", "made-again", "packer").map { word -> "${grounds.count { it.second == word }}" }
-        val table = desk.module.resolve("restored-bases.tsv")
-        val cells = (listOf("neutral", image, SOURCE, "10-NEUTRAL", list, "installed-files.json,orders.txt") + counts + desk.proofsSum()).toMutableList().also(row)
-        Files.writeString(table, Files.readAllLines(table)[0] + "\n" + if (cells.isEmpty()) "" else cells.joinToString("\t", postfix = "\n"))
-        return desk
     }
 
     /** The low word of the permitted set, written by hand in the only form that a mask can repeat. */
@@ -874,143 +832,6 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         refuse(TREE_CONTENT, old, desk(blanked = setOf(old))) { Files.writeString(it.tree.resolve(old), "NOT AN APK\n") }
         "zeros=11"
     },
-    // An image whose build list is lost. A decision accepts it with a restored list, and every answer says so.
-    "restored" to {
-        val desk = restored(capability = mapOf("system/$TOOL" to NET))
-        val admitted = stage(desk)
-        check(admitted.apps.input.origin == RESTORED_STAGE)
-        val grounds = desk.lines("grounds.tsv").drop(1).groupingBy { it.substringAfter('\t') }.eachCount()
-        val (files, links) = desk.base.filterKeys { it.startsWith("system/") }.values.map { it.first.payload }.let { all -> all.count { it is Payload.Regular } to all.count { it is Payload.Symlink } }
-        val list = digest(Files.readAllBytes(desk.buildList))
-        val rows = Files.readAllLines(desk.destination.resolve("stage.tsv"))
-        check(rows.filter { it.startsWith("origin") || it.startsWith("restored") || "listed" in it || "own-evidence" in it || it.startsWith("as-recorded") } == listOf("origin\tRESTORED_STAGE", "restored-list\t$list",
-            "listed-files\t$files", "listed-links\t$links", "files-with-own-evidence\t0", "as-recorded\tthe list was made again after the build and is no record of it, " +
-                "modes, owners, labels, capabilities and the other links were not compared with a document of the build", "restored-by-decision\t10-NEUTRAL", "restored-names-of-the-run\t${files + links}",
-            "restored-ground\tdirectory\t${grounds["directory"]}", "restored-ground\trun\t${grounds["run"]}", "restored-ground\trun-unread\t1", "restored-ground\trewritten\t2", "restored-ground\tmade-again\t1", "restored-ground\tpacker\t1",
-            "restored-without\tinstalled-files.json\twritten over by a neutral text", "restored-without\torders.txt\tlost as well")) { "$rows" }
-        check(rows.none { "build-list" in it || "BUILD_STAGE" in it } && listOf("grounds.tsv", "run-names.txt").all { "record\t$it\t${digest(Files.readAllBytes(desk.document(it)))}" in rows }) { "$rows" }
-        // The tree is the one that the same base gives with a build stage. Only what is said about it differs.
-        val built = desk(capability = mapOf("system/$TOOL" to NET))
-        stage(built)
-        check(tree(desk.destination.resolve("tree")) == tree(built.destination.resolve("tree")) && tree(desk.destination.resolve("documents")) == tree(built.destination.resolve("documents")))
-        val plan = desk.out.resolve("plan.txt")
-        audit("plan", desk, plan)
-        audit("plan", built, built.out.resolve("plan.txt"))
-        check(Files.readString(plan) == Files.readString(built.out.resolve("plan.txt")) + "baseOrigin=RESTORED_STAGE\n") { Files.readString(plan) }
-        audit("verify", desk, desk.destination, archive(desk.destination), desk.out.resolve("report.tsv"))
-        val image = laid(admitted, desk.destination.resolve("tree"), setOf("system/$TOOL"))
-        audit("image", desk, desk.destination, image.write(fresh().resolve("image.erofs")), image.sha256(), desk.out.resolve("nodes.tsv"), desk.out.resolve("header.tsv"))
-        check(Files.readAllLines(desk.out.resolve("header.tsv")).last() == "origin\tRESTORED_STAGE")
-        // Only the table of the module can accept one. The real one is about another image.
-        val accepted = RestoredBases.load(module).names
-        check(accepted.keys == setOf("g0155") && accepted.getValue("g0155").decision == "BASE-G0155") { "$accepted" }
-        refuse(RESTORED_BASE, null, restored()) { Files.copy(module.resolve("restored-bases.tsv"), it.module.resolve("restored-bases.tsv"), REPLACE_EXISTING) }
-        for ((column, value) in listOf(0 to null, 1 to digest("another image"), 2 to "another-source", 3 to "11-NEUTRAL")) refuse(RESTORED_BASE, null, restored { if (value == null) it.clear() else it[column] = value }) {}
-        refuse(RESTORED_LIST, null, restored { it[4] = digest("another list") }) {}
-        for (column in 6..11) for (step in listOf(-1, 1)) refuse(GROUND_COUNT, null, restored { it[column] = "${it[column].toInt() + step}" }) {}
-        // A second lost document that the decision does not know, and one that the records do not say.
-        for (lost in listOf("installed-files.json", "installed-files.json,orders.txt,another.txt", "installed-files.json,another.txt")) refuse(RESTORED_LOST, null, restored { it[5] = lost }) {}
-        fun differs(issue: PackInputsIssue, path: String?, change: (Desk) -> Unit) = refuse(issue, path, restored()) { Files.delete(it.baseTree.resolve("census.tsv")); change(it) }
-        differs(RESTORED_BASE, null) { it.cell("origin.tsv", "RESTORED_STAGE", "proves", "10-ANOTHER") }
-        for (decision in listOf("-", "neutral text", "10-neutral")) differs(VALUE, null) { it.cell("origin.tsv", "RESTORED_STAGE", "proves", decision) }
-        differs(VALUE, null) { it.cell("origin.tsv", "RESTORED_STAGE", "sha256", digest("n")) }
-        refuse<ReceiptBindRefused>(restored(), {
-            it.cell("origin.tsv", "RESTORED_STAGE", "proves", "-")
-            it.cell("origin.tsv", "RESTORED_STAGE", "name", "READ_FROM_IMAGE")
-            it.proofs { all -> all.removeAll { row -> row.startsWith("missing/") } }
-            for (name in listOf("grounds.tsv", "run-names.txt")) Files.delete(it.document(name))
-        }, receipt(InputReceiptPart.INVENTORY to NOT_INDEPENDENT))
-
-        // The words of a build stage and of a restored one never stand side by side, and neither origin takes the list of the other.
-        fun Desk.built() { edit("origin.tsv") { all -> all[1] = "BUILD_STAGE\t-\t-" }; proofs { all -> all.removeAll { it.startsWith("missing/") } }; for (name in listOf("grounds.tsv", "run-names.txt")) Files.delete(document(name)) }
-        fun Desk.called(from: String, to: String) = proofs { all -> all.replaceAll { if (it.startsWith("$from\t")) to + it.removePrefix(from) else it } }
-        differs(ROWS, null) { it.built() }
-        differs(RESTORED_LIST, null) { it.built(); it.proofs { all -> all += "build-list\t$list\tneutral" } }
-        differs(RESTORED_BASE, null) { it.built(); it.called("restored-list", "build-list") }
-        differs(ROWS, null) { it.called("restored-list", "build-list") }
-        differs(RESTORED_LIST, null) { it.proofs { all -> all += "build-list\t${digest("another list")}\tneutral" } }
-        // The restored list of one image as the build list of another one.
-        refuse(RESTORED_LIST, null, restored { it[1] = digest("another image") }) { it.built(); it.called("restored-list", "build-list") }
-        for (name in listOf("grounds.tsv", "run-names.txt")) {
-            refuse(UNKNOWN_FILE, name) { Files.writeString(it.document(name), "neutral\n") }
-            differs(MISSING, null) { Files.delete(it.document(name)) }
-            differs(EVIDENCE_DOCUMENT, null) { it.cell("origin.tsv", name, "sha256", digest("another text")) }
-        }
-        // Every proof has to be there, and what is lost has no digest.
-        for (name in listOf("grounds.tsv", "run-names.txt", "restored-list", "second-packing", "second-packing-compared", "again/orders.txt", "again/neutral.conf", "missing/installed-files.json"))
-            differs(ROWS, null) { it.proofs { all -> check(all.removeAll { row -> row.startsWith("$name\t") }) } }
-        differs(ROWS, null) { it.called("missing/installed-files.json", "missing/another.json") }
-        differs(ROWS, null) { it.called("again/orders.txt", "again/another.txt") }
-        differs(RESTORED_LOST, null) { it.proofs { all -> check(all.removeAll { row -> row.startsWith("missing/orders.txt\t") }) } }
-        differs(VALUE, null) { it.cell("origin.tsv", "missing/installed-files.json", "sha256", list) }
-        differs(VALUE, null) { it.cell("origin.tsv", "second-packing", "sha256", "-") }
-        differs(RESTORED_PACKING, null) { it.cell("origin.tsv", "second-packing", "sha256", ground(it).image) }
-
-        // One node without a ground, one more than there are, and a ground that this kind of node cannot have.
-        val conf = "system/$CONF"
-        for (path in listOf(conf, "system/etc/empty", "system/etc/loop", "lost+found", "init")) differs(GROUND_MISSING, path) { it.named("grounds.tsv") { all -> check(all.removeAll { row -> row.startsWith("$path\t") }) } }
-        differs(GROUND_EXTRA, "system/etc/none") { it.named("grounds.tsv") { all -> all.add(all.indexOfFirst { row -> row.startsWith("system/etc/no-text\t") } + 1, "system/etc/none\trun") } }
-        fun ground(it: Desk, path: String, word: String) = it.named("grounds.tsv") { all -> all[all.indexOfFirst { row -> row.startsWith("$path\t") }] = "$path\t$word" }
-        for ((path, word) in listOf(conf to "directory", conf to "packer", "system/etc" to "run", "system/etc" to "packer", "lost+found" to "directory", "init" to "made-again", "init" to "run-unread")) differs(GROUND_KIND, path) { ground(it, path, word) }
-        for (word in listOf("-", "RUN", "read-from-image", "unknown")) differs(VALUE, null) { ground(it, conf, word) }
-        // Grounds that fit their nodes, only not as many of each as the decision accepts.
-        differs(GROUND_COUNT, null) { ground(it, conf, "run") }
-        // As many of each as before, but two of them on each other's node.
-        differs(RESTORED_PROOFS, null) { ground(it, conf, "rewritten"); ground(it, "system/$TOOL", "made-again") }
-        differs(RESTORED_PROOFS, null) { ground(it, "system/bin/neutral-link", "run"); ground(it, "system/etc/loop", "rewritten") }
-        // Nobody can look into the other proofs here, so each of them has to be the one of the decision, in digest and in words.
-        for (name in listOf("second-packing", "second-packing-compared", "again/neutral.conf", "again/orders.txt")) for ((column, value) in listOf("sha256" to digest("nobody knows this file"), "proves" to "another text"))
-            differs(RESTORED_PROOFS, null) { it.cell("origin.tsv", name, column, value) }
-        for (name in listOf("restored-list", "grounds.tsv", "missing/orders.txt")) differs(RESTORED_PROOFS, null) { it.cell("origin.tsv", name, "proves", "another text") }
-        differs(RESTORED_PROOFS, null) { it.proofs { all -> all += "run/neutral.txt\t${digest("neutral")}\tone more" } }
-        refuse(RESTORED_PROOFS, null, restored { it[12] = digest("other proofs") }) {}
-        // The names of the run against the inventory and against the list.
-        differs(RUN_NAME, conf) { it.named("run-names.txt") { all -> check(all.remove(CONF)) } }
-        for (name in listOf("etc/none", "etc/empty")) differs(RUN_NAME, "system/$name") { it.named("run-names.txt") { all -> all += name } }
-        differs(DUPLICATE, CONF) { it.named("run-names.txt") { all -> all += CONF } }
-        for (name in listOf("/$CONF", "../etc", "etc/a b")) differs(VALUE, null) { it.named("run-names.txt") { all -> all += name } }
-        fun listed(issue: PackInputsIssue, path: String?, change: (String) -> String) {
-            val made = restored()
-            val before = made.proofsSum()
-            val text = change(Files.readString(made.buildList))
-            Files.writeString(made.buildList, text)
-            made.cell("origin.tsv", "restored-list", "sha256", digest(text))
-            Files.writeString(made.module.resolve("restored-bases.tsv"), Files.readString(made.module.resolve("restored-bases.tsv")).also { check(list in it && before in it) }.replace(list, digest(text)).replace(before, made.proofsSum()))
-            refuse(issue, path, made) {}
-        }
-        listed(LIST_FILE_DIFFERENT, conf) { it.replace(digest("kept\n"), digest("KEPT\n")) }
-        // A link that this list does not have is no longer only recorded, because the run itself wrote its name.
-        listed(LIST_NAME_MISSING, "system/bin/neutral-link") { it.replace(listRow("/system/bin/neutral-link", digest("neutral-tool"), 12) + ",\n", "") }
-        differs(LIST_DIGEST, null) { Files.writeString(it.buildList, Files.readString(it.buildList) + "\n") }
-        "10-NEUTRAL"
-    },
-    // The table itself: one row for each image, and no other form.
-    "restored-table" to {
-        val sound = Files.readAllLines(module.resolve("restored-bases.tsv"))
-        fun read(rows: List<String>) = fresh().let { Files.write(it.resolve("restored-bases.tsv"), rows); RestoredBases.load(it) }
-        check(read(sound).names.size == 1 && read(sound.take(1)).names.isEmpty())
-        // Every cell of the accepted row, a second time. Who changes what a decision accepts has to say so here as well.
-        val reviewed = mapOf("g0155" to "eee3a66245c85e722b53f246f436f958ebfdcb43c6a01f028a6afca7ce8c9d61")
-        check(sound.drop(1).associate { it.substringBefore('\t') to digest(it) } == reviewed) { "restored-bases.tsv has other rows than the reviewed ones" }
-        fun bad(issue: PackInputsIssue, rows: List<String>) {
-            val e = runCatching { read(rows) }.exceptionOrNull()
-            check(e is PackInputsRefused && e.issue == issue) { "expected $issue, got ${e ?: "a table"}" }
-            refused++
-        }
-        val cells = sound[1].split('\t')
-        fun row(vararg change: Pair<Int, String>) = cells.toMutableList().also { for ((at, value) in change) it[at] = value }.joinToString("\t")
-        val (image, list) = digest("image") to digest("list")
-        read(sound + row(0 to "neutral", 1 to image, 4 to list))
-        bad(DUPLICATE, sound + row(1 to image, 4 to list))
-        bad(DUPLICATE, sound + row(0 to "neutral", 4 to list))
-        bad(DUPLICATE, sound + row(0 to "neutral", 1 to image))
-        bad(ORDER, sound + row(0 to "a", 1 to image, 4 to list))
-        for (change in listOf(0 to "G0155", 0 to "-", 1 to "-", 1 to image.take(12), 2 to "-", 3 to "-", 3 to "BASE", 4 to "-", 5 to "-", 5 to "a,,b", 6 to "-", 7 to "-1", 8 to "many", 12 to "-", 12 to image.take(12))) bad(VALUE, listOf(sound[0], row(change)))
-        bad(HEADER, listOf(sound[0].substringBeforeLast('\t')))
-        val none = runCatching { RestoredBases.load(fresh()) }.exceptionOrNull()
-        check(none is PackInputsRefused && none.issue == MISSING) { "$none" }
-        "rows=${sound.size - 1}"
-    },
     // The text of the list alone. Every change is a valid list for somebody else, or none at all.
     "build-list-form" to {
         val file = fresh().resolve("list")
@@ -1511,7 +1332,7 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
     },
     // The row that a person puts into reviews.tsv is the one that the lab has worked out for itself, whatever the table has so far.
     "draft" to {
-        val desks = listOf(desk(), desk(capability = mapOf("system/$TOOL" to NET)), restored(), desk("g0082-v6.15.58"), desk(blanked = setOf("system/app/Old/Old.apk")))
+        val desks = listOf(desk(), desk(capability = mapOf("system/$TOOL" to NET)), desk("g0082-v6.15.58"), desk(blanked = setOf("system/app/Old/Old.apk")))
         for (desk in desks) {
             val sound = desk.reviewed
             for (change in listOf<(Desk) -> Unit>({ }, { it.review("delta", digest("of another pair")) }, { it.edit(PackReviews.TABLE) { all -> all.removeLast() } })) {
@@ -1535,16 +1356,15 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
     },
 )
 
-/** Arguments: teaching tables, the real restored-bases.tsv, the golden images, private scratch directory, "all" or a comma-separated list of cases. */
+/** Arguments: teaching tables, the golden images, private scratch directory, "all" or a comma-separated list of cases. */
 fun main(args: Array<String>) {
-    require(args.size == 5)
-    val names = if (args[4] == "all") cases.keys.toList() else args[4].split(',')
+    require(args.size == 4)
+    val names = if (args[3] == "all") cases.keys.toList() else args[3].split(',')
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching packinputs cases" }
     check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[3]).toRealPath()
+    val scratch = Path.of(args[2]).toRealPath()
     val module = teachingModule(Path.of(args[0]), scratch)
-    Files.copy(Path.of(args[1]), module.resolve("restored-bases.tsv"))
-    val lab = InputsLab(module, scratch, Path.of(args[2]))
+    val lab = InputsLab(module, scratch, Path.of(args[1]))
     // One failed case must not hide what the others found.
     val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }

@@ -192,19 +192,16 @@ internal object PackStage {
         val input = asked.delivered.apps.input
         val (inputs, ground) = asked.inputs to asked.ground
         val covered = checkNotNull(asked.covered)
-        val restored = records.base.restored
         val difference = asked.difference
         val rows = listOf(Row.PACK_STAGE.row(1), Row.PAIR.row(input.subject.model, input.subject.stock), Row.IMAGE.row(input.subject.imageSha256),
             Row.SOURCE.row(input.subject.sourceId), Row.SOURCES.row(input.revisionId), Row.ORIGIN.row(input.origin.name), Row.COMMIT.row(sources.order.commit ?: Row.NONE),
             Row.REVIEW.row(if (difference.same) Row.SAME else if (difference.review == null) Row.NONE else Row.OTHER, difference.paths.size, difference.columns.joinToString(",").ifEmpty { Row.NONE }, difference.review?.state ?: Row.NONE),
             Row.AUTHORIZATION.row(Row.NOT_GRANTED)) + listOfNotNull(sources.release?.let { Row.RELEASE_CANDIDATE.row(it.decision) }) + listOf(
             Row.NODES.row(inputs.final.size), Row.APPS.row(inputs.apps.size), Row.DIRECTORIES.row(inputs.directories.size),
-            (if (restored == null) Row.BUILD_LIST else Row.RESTORED_LIST).row(covered.sha256), Row.LISTED_FILES.row(covered.files), Row.LISTED_LINKS.row(covered.links),
-            Row.FILES_WITH_OWN_EVIDENCE.row(covered.named), Row.AS_RECORDED.row(if (restored == null) RECORDED else RESTORED), Row.RULES_LIKE_ALL_BESIDE.row(ground.same),
+            Row.BUILD_LIST.row(covered.sha256), Row.LISTED_FILES.row(covered.files), Row.LISTED_LINKS.row(covered.links),
+            Row.FILES_WITH_OWN_EVIDENCE.row(covered.named), Row.AS_RECORDED.row(RECORDED), Row.RULES_LIKE_ALL_BESIDE.row(ground.same),
             Row.RULES_LIKE_ONE_KIND_BESIDE.row(ground.mixed.size), Row.RULES_WITH_NOTHING_BESIDE.row(ground.none)) + asked.layer + sources.rows() +
             (asked.signed?.let(::signed) ?: sources.layer.plan.left.filter { it.state == LayerState.KEY }.map { Row.UNSIGNED.row(it.what) }) +
-            restored?.run { listOf(Row.RESTORED_BY_DECISION.row(decision), Row.RESTORED_NAMES_OF_THE_RUN.row(names.size)) + counts.map { Row.RESTORED_GROUND.row(it.key.word, it.value) } +
-                missing.toSortedMap().map { Row.RESTORED_WITHOUT.row(it.key, it.value) } }.orEmpty() +
             ground.mixed.toSortedMap().map { (path, it) -> Row.RULE_LIKE_ONE_KIND_BESIDE.row(path, it.mode, "${it.uid}", "${it.gid}", it.label!!) } +
             records.base.sha256ByName.toSortedMap().map { Row.RECORD.row(it.key, it.value) } +
             documents.toSortedMap().map { Row.DOCUMENT.row(it.key, it.value) }
@@ -217,7 +214,6 @@ internal object PackStage {
     internal fun discard(root: Path) = Files.walk(root).use { paths -> paths.toList().asReversed().forEach(Files::delete) }
 
     private const val RECORDED = "modes, owners, labels, capabilities and the other links were not compared with a document of the build"
-    private const val RESTORED = "the list was made again after the build and is no record of it, modes, owners, labels, capabilities and the other links were not compared with a document of the build"
     private val DIRECTORY_MODE = PosixFilePermissions.fromString("rwxr-xr-x")
     private val FILE_MODE = PosixFilePermissions.fromString("rw-r--r--")
 }
@@ -233,7 +229,5 @@ fun main(args: Array<String>) {
     val nodes = checkNotNull(admitted.checked.tree.checked.tree).entries.map { it.node.payload }
     println("IMAGE STAGE $pair nodes=${nodes.size} files=${nodes.count { it is Payload.Regular }} links=${nodes.count { it is Payload.Symlink }} " +
         "apps=${admitted.layout.entries.size} ms=${(System.nanoTime() - start) / 1_000_000}")
-    admitted.apps.input.origin.let { origin ->
-        if (origin != InventoryOrigin.BUILD_STAGE) println("IMAGE STAGE $pair base=$origin, ${if (origin == InventoryOrigin.SELF_BUILD) "a base of your own" else "the list of its build is lost and was made again"}")
-    }
+    if (admitted.apps.input.origin == InventoryOrigin.SELF_BUILD) println("IMAGE STAGE $pair base=${InventoryOrigin.SELF_BUILD}, a base of your own")
 }

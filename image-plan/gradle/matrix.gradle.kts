@@ -25,7 +25,7 @@ tasks.register<SuiteRun>("matrixCheck") {
     group = "verification"
     description = "Ask the tables of every model and stock of the registry all that can be asked without a base, and name everything that is wrong. New ones come in by themselves."
     dependsOn("compilePackagingAdapter")
-    inputs.files(fileTree("layer"), fileTree("bases"), "registry.toml", "app-operations.tsv", "revisions.tsv", "restored-bases.tsv", "reviews.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("layer"), fileTree("bases"), "registry.toml", "app-operations.tsv", "revisions.tsv", "reviews.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     readsLayerFiles()
     // Which package each model gets, and its version, out of the recipes and the manifests of the apps.
     val packages = layout.buildDirectory.file("app-sources/reports/packages.tsv")
@@ -126,7 +126,7 @@ tasks.register<SuiteRun>("matrixTest") {
     description = "Plant faults of every kind into neutral tables and records, several at a time, and require that each of them is named (-PmatrixCase=id,id). No base, no APK."
     dependsOn("compilePackagingChecks")
     val selection = providers.gradleProperty("matrixCase").orElse("all")
-    inputs.files("registry.toml", "app-operations.tsv", "revisions.tsv", "restored-bases.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("registry.toml", "app-operations.tsv", "revisions.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("published/codes.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     classpath = matrixChecks
     mainClass.set("org.lumen.imageplan.matrix.MatrixTestKt")
@@ -156,7 +156,7 @@ tasks.register<SuiteRun>("selfBuildTest") {
     description = "Make the tree of an image on a neutral own base, and refuse another product or ABI, a missing record and a release (-PselfBuildCase=id,id). No real base, no APK."
     dependsOn("compilePackagingChecks")
     val selection = providers.gradleProperty("selfBuildCase").orElse("all")
-    inputs.files(fileTree("layer"), "registry.toml", "app-operations.tsv", "revisions.tsv", "restored-bases.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("layer"), "registry.toml", "app-operations.tsv", "revisions.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("published/codes.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     readsLayerFiles()
     classpath = matrixChecks

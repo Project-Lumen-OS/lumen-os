@@ -189,13 +189,8 @@ internal class StageAnswer(image: LocalImage, nodes: Int, sha256: String, staged
         check(row(Row.AUTHORIZATION) == listOf(Row.NOT_GRANTED)) { "BLOCKED: stage.tsv names an authorization" }
         val origin = row(Row.ORIGIN)
         val stands = originOf(origin.singleOrNull())
-        val restored = stands == BaseOrigin.RESTORED_STAGE
-        val list = row(if (restored) Row.RESTORED_LIST else Row.BUILD_LIST)
+        val list = row(Row.BUILD_LIST)
         check(stands != null && list.singleOrNull()?.matches(Regex("[0-9a-f]{64}")) == true) { "BLOCKED: stage.tsv names no list of the build behind its origin" }
-        // What takes the place of the build list goes on into the summary, with what is missing. A build stage has none of these rows.
-        val proofs = answer.rows.filter { it.first().startsWith("restored-") && it.first() != Row.RESTORED_LIST.word }
-        if (restored) check(answer.all(Row.BUILD_LIST).isEmpty() && proofs.map { it.first() }.distinct() == Row.restored.map { it.word }) { "BLOCKED: stage.tsv says only a part about its restored origin" }
-        else check(proofs.isEmpty() && answer.all(Row.RESTORED_LIST).isEmpty()) { "BLOCKED: stage.tsv calls a restored origin a build stage" }
         check(report.startsWith("${MATCH}pair=${image.pair} image=$sha256 ")) { "BLOCKED: the image was not compared in this build" }
         check(Regex(" origin=(\\S+) ").find(report.substringBefore('\n'))?.groupValues?.get(1) == stands.name.takeIf { stands.said }) { "BLOCKED: the image and stage.tsv name another origin of the base" }
         layer = answer.rows.filter { it.first() == Row.LAYER.word || it.first().startsWith("layer-") }
@@ -212,7 +207,7 @@ internal class StageAnswer(image: LocalImage, nodes: Int, sha256: String, staged
         check((answer.one(Row.SIGNED) != null) == image.signed && answer.all(Row.SIGNED_BY).isNotEmpty() == image.signed && answer.all(Row.SIGNED_FILE).isNotEmpty() == image.signed && (!image.signed || answer.all(Row.UNSIGNED).isEmpty())) {
             "BLOCKED: stage.tsv is about ${if (image.signed) "an unsigned delivery, and the image was ordered with signed files" else "signed files, and the image was ordered without any"}" }
         check(image.signed || Row.localVersion(image.version)) { "BLOCKED: an image with the version ${image.version} is only finished with its signed files, -PsignedFiles=<directory>" }
-        head = listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(imageNote(image.signed)), Row.PAIR.row("${image.pair}"), Row.BASE.row(image.base), Row.BASE_FILE.row(image.baseFile), Row.STAGE.row(staged), Row.ORIGIN.row(origin.single(), list.single())) + proofs +
+        head = listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(imageNote(image.signed)), Row.PAIR.row("${image.pair}"), Row.BASE.row(image.base), Row.BASE_FILE.row(image.baseFile), Row.STAGE.row(staged), Row.ORIGIN.row(origin.single(), list.single())) +
             answer.of(listOf(Row.COMMIT, Row.REVIEW, Row.PACKAGE))
         tail = answer.of(listOf(Row.UNSIGNED)) + answer.of(listOf(Row.SIGNED, Row.SIGNED_BY, Row.SIGNED_FILE)) + listOf(Row.BUILD.row(image.identity.buildId)) + answer.of(listOf(Row.RELEASE_CANDIDATE)) + listOf(Row.AUTHORIZATION.row(Row.NOT_GRANTED))
     }

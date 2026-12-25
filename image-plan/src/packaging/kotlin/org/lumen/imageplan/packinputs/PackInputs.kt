@@ -30,7 +30,6 @@ import org.lumen.imageplan.inputreceipt.InputUse
 import org.lumen.imageplan.inputreceipt.InventoryRecord
 import org.lumen.imageplan.inputreceipt.PresentedInput
 import org.lumen.imageplan.inputreceipt.RefusedInput
-import org.lumen.imageplan.inputreceipt.RestoredBase
 import org.lumen.imageplan.inputreceipt.RevisionRecord
 import org.lumen.imageplan.inputreceipt.UseRecord
 import org.lumen.imageplan.packchain.PackRequest
@@ -65,7 +64,7 @@ internal class PackGround(val same: Int, val mixed: Map<String, ImageAttributes>
  */
 internal class PackInputs(
     private val planner: Planner, private val labels: AppLabels, val layout: AppLayout,
-    private val records: PackRecords, contents: List<Content>, private val change: LayerChange? = null, /** The same change with the values of a review, see PackReview. */ reviewed: LayerChange? = change, private val restored: Collection<RestoredBase> = emptyList(),
+    private val records: PackRecords, contents: List<Content>, private val change: LayerChange? = null, /** The same change with the values of a review, see PackReview. */ reviewed: LayerChange? = change,
 ) {
     private val subject = records.subject
     private val layered: Map<String, Node?> = change?.after.orEmpty()
@@ -158,8 +157,8 @@ internal class PackInputs(
     private fun receipt() = records.base.run {
         val subject = records.subject
         val sha256 = TreeBindDigest.inventory(inventory)
-        InputReceipt(planner.registry, listOf(RevisionRecord(subject, sources)), listOf(InventoryRecord(subject, sourcesSha256, sha256, origin, decision)),
-            listOf(UseRecord(subject, sourcesSha256, sha256, InputUse.PACKAGING, "one local unsigned image")), this@PackInputs.restored)
+        InputReceipt(planner.registry, listOf(RevisionRecord(subject, sources)), listOf(InventoryRecord(subject, sourcesSha256, sha256, origin)),
+            listOf(UseRecord(subject, sourcesSha256, sha256, InputUse.PACKAGING, "one local unsigned image")))
     }
 
     /** The check of the documents alone, so that nothing is copied for a base that may not be packaged. No image is opened. */

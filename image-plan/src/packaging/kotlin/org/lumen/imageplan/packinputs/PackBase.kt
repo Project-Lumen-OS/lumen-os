@@ -36,16 +36,13 @@ internal data class PackEvidence(val name: String, val sha256: String, val prove
  *
  *     inventory.tsv  path type mode uid gid label capability size sha256 target     the root "." comes first; type is d, f or l
  *     sources.tsv    name revision     what the base was built from
- *     origin.tsv     name sha256 proves     first BUILD_STAGE, SELF_BUILD or READ_FROM_IMAGE with "-" "-", or RESTORED_STAGE with "-" and its decision, then one row for every document
+ *     origin.tsv     name sha256 proves     first BUILD_STAGE, SELF_BUILD or READ_FROM_IMAGE with "-" "-", then one row for every document
  *     capabilities.tsv     path permitted source     one row for every file that may have security.capability, with its permitted set
  *
  * The row "inventory" of origin.tsv has the SHA-256 of inventory.tsv, the row "sources" InputRevision.id: the SHA-256 of the rows of sources.tsv without the header.
  *
  * BUILD_STAGE is only a word, so it needs the row "build-list" with the digest of the list that the Android build wrote. A regular file that is not in that list needs a row "file/"
  * with its path and its own digest. [covered] compares both. SELF_BUILD is the same for the base of somebody who builds it for himself, see SelfBase.
- *
- * RESTORED_STAGE is for an image whose build list is lost, see [PackRestored]. It needs two more files and more evidence, and restored-bases.tsv of the module has to accept it for
- * exactly this image. No other origin may have any of that.
  *
  * A mask in the inventory says what was read, a row of capabilities.tsv what somebody looked at. Both have to be there and agree.
  *
@@ -55,8 +52,8 @@ internal data class PackEvidence(val name: String, val sha256: String, val prove
  * away, or the stage refuses. The inventory keeps the content that the Android build wrote, which its list confirms, and everything that is compared with the image is told of the zeros.
  */
 internal class PackBase private constructor(
-    val ground: LayerGround, /** Null for a recorded base. */ val own: SelfBase?, val sources: List<SourceInput>, /** As the Android build made them. */ val recorded: List<PackNode>, /** As the published image has them. */ val nodes: List<PackNode>, /** The files with zeros in the place of their content there. */ val blanked: Set<String>, val origin: InventoryOrigin, /** What accepts a restored stage. */ val decision: String?,
-    val evidence: List<PackEvidence>, /** Null if no file may have one. */ val capabilities: FileCapabilities?, /** Null for every other origin. */ val restored: PackRestored?, val sha256ByName: Map<String, String>,
+    val ground: LayerGround, /** Null for a recorded base. */ val own: SelfBase?, val sources: List<SourceInput>, /** As the Android build made them. */ val recorded: List<PackNode>, /** As the published image has them. */ val nodes: List<PackNode>, /** The files with zeros in the place of their content there. */ val blanked: Set<String>, val origin: InventoryOrigin,
+    val evidence: List<PackEvidence>, /** Null if no file may have one. */ val capabilities: FileCapabilities?, val sha256ByName: Map<String, String>,
 ) {
     /** InputRevision.id of the [sources]. */
     val sourcesSha256: String = checkNotNull(InputRevision.id(sources))
@@ -99,7 +96,7 @@ internal class PackBase private constructor(
             demand(directory.isAbsolute && Files.isDirectory(directory, NOFOLLOW_LINKS) && directory.toRealPath() == directory, DIRECTORY, "the records of the base ${ground.name}")
             val found = Files.newDirectoryStream(directory).use { all -> all.map { it.fileName.toString() }.toSet() }
             (names - found).firstOrNull()?.let { throw PackInputsRefused(MISSING, "$it of the base ${ground.name}") }
-            val known = names + PackRestored.documents + blankedTable.name
+            val known = names + blankedTable.name
             if (own == null) demand(known.containsAll(found), UNKNOWN_FILE, "the records of the base ${ground.name}", (found - known).firstOrNull())
             val sums = mutableMapOf<String, String>()
             fun rows(table: PackTable) = table.read(directory).let { (rows, sum) -> rows.also { sums[table.name] = sum } }
@@ -114,16 +111,13 @@ internal class PackBase private constructor(
             val published = nodes.map { entry -> if (entry.path !in blanked) entry else entry.copy(node = entry.node.copy(payload = zeros((entry.node.payload as Payload.Regular).length))) }
 
             val originRows = rows(originTable)
-            val (origin, decision) = originRows.first().run {
-                none("sha256")
-                val origin = InventoryOrigin.entries.singleOrNull { it.name == text("name", any) } ?: refuse(VALUE, "name")
-                origin to if (origin == InventoryOrigin.RESTORED_STAGE) text("proves", PackRestored.decision) else null.also { none("proves") }
+            val origin = originRows.first().run {
+                none("sha256", "proves")
+                InventoryOrigin.entries.singleOrNull { it.name == text("name", any) } ?: refuse(VALUE, "name")
             }
             demand((origin == InventoryOrigin.SELF_BUILD) == (own != null), ORIGIN, if (own == null) "origin.tsv is about a base of somebody's own, which stands in no records of the module" else "origin.tsv calls your base $origin, and its word is ${InventoryOrigin.SELF_BUILD}")
             originTable.sorted(originRows.drop(1).map { it.text("name", stated) }, first = EVIDENCE_LINE)
-            // A lost document has no digest. Only a restored stage can say so, and only below this name.
-            val (lost, documents) = originRows.drop(1).partition { decision != null && it.text("name", stated).startsWith(PackRestored.MISSING_ROW) }
-            val evidence = documents.map { PackEvidence(it.text("name", stated), it.text("sha256", sha256), it.text("proves", stated)) }
+            val evidence = originRows.drop(1).map { PackEvidence(it.text("name", stated), it.text("sha256", sha256), it.text("proves", stated)) }
             for ((name, now) in listOf(SOURCES to sourcesId, INVENTORY to sums.getValue(inventoryTable.name))) {
                 val said = evidence.singleOrNull { it.name == name }?.sha256 ?: throw PackInputsRefused(ROWS, "origin.tsv needs the row $name")
                 demand(said == now, EVIDENCE_DOCUMENT, "origin.tsv is about another $name.tsv, the digest of this one is $now")
@@ -131,15 +125,7 @@ internal class PackBase private constructor(
             // A build stage is a claim that needs a document of the build.
             val built = origin == InventoryOrigin.BUILD_STAGE || origin == InventoryOrigin.SELF_BUILD
             demand(!built || evidence.any { it.name == BUILD_LIST }, ROWS, "origin.tsv needs the row $BUILD_LIST as evidence of a build stage")
-            val restored = if (decision != null) PackRestored.read(directory, decision, originTable.sum(originRows.filter { it.text("name", any) != INVENTORY }), ground.image, ROOT, nodes, evidence, lost.associate {
-                it.none("sha256")
-                it.text("name", stated).removePrefix(PackRestored.MISSING_ROW) to it.text("proves", stated)
-            }, sums) else {
-                demand(!built || evidence.none { it.name == PackRestored.LIST }, RESTORED_LIST, "origin.tsv has a ${PackRestored.LIST}, which is no evidence of a build stage")
-                (found intersect PackRestored.documents).firstOrNull()?.let { throw PackInputsRefused(UNKNOWN_FILE, "the records of the base ${ground.name}", it) }
-                null
-            }
-            return PackBase(ground, own, sources, nodes, published, blanked.keys, origin, decision, evidence, capabilities(rows(capabilitiesTable), nodes), restored, sums)
+            return PackBase(ground, own, sources, nodes, published, blanked.keys, origin, evidence, capabilities(rows(capabilitiesTable), nodes), sums)
         }
 
         /** Rows and masks of the same files. A mask alone is only what was read, and a row alone speaks about another base. */

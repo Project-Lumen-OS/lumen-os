@@ -14,9 +14,9 @@ internal enum class PackInputsIssue {
     DIRECTORY, MISSING, UNKNOWN_FILE, NOT_A_FILE, LIMIT, TEXT, HEADER, UNKNOWN_COLUMN, ROWS, CELLS, DUPLICATE, ORDER, VALUE, PARENT, ORIGIN,
     SYSTEM_ROOT, NOT_A_DIRECTORY, APP_PLACE, APP_UNCHANGED,
     CAPABILITY_ROW_MISSING, CAPABILITY_NODE_MISSING, CAPABILITY_NODE_KIND, CAPABILITY_DIFFERENT, CAPABILITY_REPLACED,
-    LIST_DIGEST, LIST_FORM, LIST_FIELD, LIST_END, LIST_NODE_MISSING, LIST_NODE_KIND, LIST_FILE_DIFFERENT, LIST_LINK_DIFFERENT, LIST_FILE_MISSING, LIST_NAME_MISSING,
+    LIST_DIGEST, LIST_FORM, LIST_FIELD, LIST_END, LIST_NODE_MISSING, LIST_NODE_KIND, LIST_FILE_DIFFERENT, LIST_LINK_DIFFERENT, LIST_FILE_MISSING,
     EVIDENCE_FILE_MISSING, EVIDENCE_FILE_LISTED, EVIDENCE_FILE_DIFFERENT, RULE_DIFFERENT,
-    EVIDENCE_DOCUMENT, GROUND_MISSING, GROUND_EXTRA, GROUND_KIND, GROUND_COUNT, RUN_NAME, RESTORED_BASE, RESTORED_LIST, RESTORED_PACKING, RESTORED_LOST, RESTORED_PROOFS,
+    EVIDENCE_DOCUMENT,
     DESTINATION, PAIR, CENSUS, CENSUS_IMAGE, CENSUS_NODE, TREE_EXTRA, TREE_MISSING, TREE_KIND, TREE_HARD_LINK, TREE_TARGET, TREE_CONTENT,
     IMAGE_NOT_COMPRESSED, IMAGE_TIMES, IMAGE_MODEL, PACKAGE_VERSION, LAYER_RULE,
     RELEASE, REVIEW, BASE_FIXES, BLANKED,
@@ -45,7 +45,6 @@ internal class PackRow(private val document: String, private val line: Int, priv
     fun optional(column: String, shape: Regex): String? = if (cell(column) == "-") null else text(column, shape)
     fun mask(column: String): ULong = text(column, hexadecimal).removePrefix("0x").toULong(16)
     /** The line as it is in the document. */
-    fun whole() = cells.joinToString("\t")
     fun none(vararg columns: String) { for (column in columns) if (cell(column) != "-") refuse(VALUE, column) }
 
     private companion object {
@@ -75,9 +74,6 @@ internal class PackTable(val name: String, private val rows: IntRange, vararg va
         for ((index, row) in cells.withIndex()) demand(seen.add(row), DUPLICATE, "$name line ${index + 1}")
         return cells.drop(1).mapIndexed { index, row -> PackRow(name, index + 2, header.toList(), row) } to sum
     }
-
-    /** The digest of a document that has only [some] of the rows. */
-    fun sum(some: List<PackRow>) = digest((listOf(header.joinToString("\t")) + some.map { it.whole() }).joinToString("") { "$it\n" })
 
     /** [keys] of all rows in their order: none twice, each one after the one before it. */
     fun sorted(keys: List<String>, first: Int = 2) {

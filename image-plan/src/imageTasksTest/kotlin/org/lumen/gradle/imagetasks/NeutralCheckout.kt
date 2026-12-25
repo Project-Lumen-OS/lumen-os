@@ -48,7 +48,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
 
         for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv")) Files.copy(source.resolve("image-plan/$name"), module.resolve(name))
         copy(source.resolve("image-plan/published"), module.resolve("published"))
-        for (name in listOf("restored-bases.tsv", "reviews.tsv")) Files.writeString(module.resolve(name), Files.readAllLines(source.resolve("image-plan/$name")).first() + "\n")
+        Files.writeString(module.resolve("reviews.tsv"), Files.readAllLines(source.resolve("image-plan/reviews.tsv")).first() + "\n")
         records(fixtures.resolve("base.tsv"))
 
         val planner = Planner.load(module.resolve("registry.toml"))

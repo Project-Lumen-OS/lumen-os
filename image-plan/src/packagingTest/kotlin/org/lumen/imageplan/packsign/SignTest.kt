@@ -488,16 +488,15 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
     },
 )
 
-/** Arguments: teaching tables, the real restored-bases.tsv, the small file systems of ext4ReadTest, a private scratch directory, "all" or a comma-separated list of cases. */
+/** Arguments: teaching tables, the small file systems of ext4ReadTest, a private scratch directory, "all" or a comma-separated list of cases. */
 fun main(args: Array<String>) {
-    require(args.size == 5)
-    val names = if (args[4] == "all") cases.keys.toList() else args[4].split(',')
+    require(args.size == 4)
+    val names = if (args[3] == "all") cases.keys.toList() else args[3].split(',')
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching sign cases" }
     check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[3]).toRealPath()
+    val scratch = Path.of(args[2]).toRealPath()
     val module = teachingModule(Path.of(args[0]), scratch)
-    Files.copy(Path.of(args[1]), module.resolve("restored-bases.tsv"))
-    val files = Ext4Lab(Path.of(args[2]).toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone()
+    val files = Ext4Lab(Path.of(args[1]).toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone()
     val lab = SignCases(InputsLab(module, scratch), files)
     val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }

@@ -135,20 +135,18 @@ for ((name, entry, about) in listOf(
 // Base, layer and packages of the stage in images.gradle.kts. Its packages are the neutral ones of check.jar too.
 adapterCheck("packInputsTest", "packInputsCase", "org.lumen.imageplan.packinputs.PackInputsTestKt",
     "Refuse incomplete records, a foreign tree and changed packages before a delivery exists. Neutral files, no APK or base.") { scratch, case ->
-    listOf(teachingDirectory, file("restored-bases.tsv"), packedFixtures, scratch, case)
+    listOf(teachingDirectory, packedFixtures, scratch, case)
 }.configure {
     classpath += files(layout.buildDirectory.file("classes/check.jar"))
-    inputs.files("restored-bases.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(packedFixtures).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 // The same desk with real signatures of keys that live as long as the suite.
 adapterCheck("signTest", "signCase", "org.lumen.imageplan.packsign.SignTestKt",
     "Order the signatures of a neutral tree, sign it with throwaway keys and refuse everything else that could come back. No package, module or key of an image.") { scratch, case ->
-    listOf(teachingDirectory, file("restored-bases.tsv"), file("src/packagingTest/ext4"), scratch, case)
+    listOf(teachingDirectory, file("src/packagingTest/ext4"), scratch, case)
 }.configure {
     classpath += files(layout.buildDirectory.file("classes/check.jar"))
     maxHeapSize = "512m"
-    inputs.files("restored-bases.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("src/packagingTest/ext4").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 // A neutral recipe with neutral inputs. The tables in layer/ are asked by matrixCheck.
