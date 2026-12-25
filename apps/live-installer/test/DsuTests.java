@@ -948,7 +948,7 @@ public final class DsuTests {
             refused(s, "blobs", "nativeui");
         });
         t("refuse: a Lumen OS Live only model (G0109)", () -> { Scenario s = new Scenario(dir("liveonly")); s.d.props.put("ro.boot.xgimi.modelname", "G0109"); refused(s, "model", "Lumen OS Live only"); });
-        t("refuse: an RS30 (G0155) on a stock version its rows do not name", () -> { Scenario s = hb("rs30"); s.d.props.put("ro.boot.xgimi.modelname", "G0155"); refused(s, "revision", "only 1.1.42"); });
+        t("refuse: an RS30 (G0155) on a stock version its rows do not name", () -> { Scenario s = hb("rs30"); s.d.props.put("ro.boot.xgimi.modelname", "G0155"); refused(s, "revision", "only 1.2.28, 1.1.42"); });
         t("refuse: unknown model", () -> { Scenario s = hb("unk"); s.d.props.put("ro.boot.xgimi.modelname", "G9999"); refused(s, "model", "not supported"); });
         t("refuse: not running from DSU", () -> { Scenario s = hb("nodsu"); s.d.props.put("ro.gsid.image_running", "0"); refused(s, "dsu", null); });
         t("refuse: image of another projector (Z9X image on the HB)", () -> { Scenario s = hb("img"); s.d.props.put("ro.lumen.device", ""); refused(s, "image", null); });
