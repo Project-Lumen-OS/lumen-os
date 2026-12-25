@@ -1,2 +1,11 @@
-# PIT mutants of lumen-hal that no test can kill, each with its proof (docs/TESTING.md). There is none: pitCheck is red with the first one that is left.
+# PIT mutants of lumen-hal that no test can kill, each with its proof (docs/TESTING.md). pitCheck is red with any other one that is left.
 class	method	line	index	description	reason
+ArgSpec	accepts	89	6	changed conditional boundary	a word that starts with | is malformed (an empty choice), so matches ends before accepts
+ArgSpec	accepts	102	131	changed conditional boundary	the word starts with "f:", so ".." is never at 0
+ArgSpec	word	125	42	changed conditional boundary	a word that starts with | then goes on to Integer.parseInt of a text with | in it: NumberFormatException, null either way
+ArgSpec	word	129	83	changed conditional boundary	a choice that starts with ".." then fails Integer.parseInt: null either way
+ArgSpec	word	136	133	changed conditional boundary	a word of three characters like "b4:" has no "..": null as a byte word, null as a number
+ArgSpec	word	139	167	changed conditional boundary	charAt(0) is b and charAt(2) is a colon, so ".." is never at 0
+ArgSpec	word	149	274	changed conditional boundary	".." at 0 leaves an empty lower bound or a text that is no number: NumberFormatException, null either way
+ArgSpec	word	160	385	changed conditional boundary	".." at 0 leaves an empty lower bound or a text that is no number: NumberFormatException, null either way
+ArgSpec	doubles	176	17	changed conditional boundary	the search starts at 1, so ".." is never at 0

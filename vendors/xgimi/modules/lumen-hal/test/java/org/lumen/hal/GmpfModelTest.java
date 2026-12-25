@@ -80,6 +80,13 @@ final class GmpfModelTest {
         assertThat(names).containsNoDuplicates();
     }
 
+    /** The X50s and the TITANs look for a person in a process of their own, and the eye protection waits until that one runs. */
+    @Test
+    void whichModelsHaveADetectorOfTheirOwn() {
+        List<String> own = List.of("G0100", "G0111", "H0061", "H0062", "H0063");
+        for (GmpfModel m : GmpfModel.all()) assertWithMessage(m.model).that(m.detector).isEqualTo(own.contains(m.model) ? "hd_server2" : "");
+    }
+
     @Test
     void theNameOfAnImageSaysItsFamily() {
         for (GmpfModel m : GmpfModel.all()) assertThat(GmpfModel.isFamilyImage(" " + m.codename + "\n")).isTrue();
