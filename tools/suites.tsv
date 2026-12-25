@@ -62,7 +62,6 @@ image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_te
 installer-messages	test	-	tools/devices/test/installer_msgs.py
 kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh
-keyboard	test	-	apps/keyboard/test/run.sh
 keyboard-render	hand	-	apps/keyboard/test/render.sh
 lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wifi/test/run.sh
 live-installer	simulation	room:2	apps/live-installer/test/run.sh

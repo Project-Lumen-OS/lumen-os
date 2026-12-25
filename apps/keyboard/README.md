@@ -44,13 +44,13 @@ Long presses (the key shows the first one small in its corner, as Gboard for And
 - Arabic: ا gives أ إ آ
 - Kazakh: the letters of the top row give the digits 1 to 0
 
-`test/alphabet_check.py` types every letter of every language, lower and upper case, from the shipped pages: a key,
-or a long press from this list.
+`KeyboardTest` types every letter of every language, lower and upper case, from the shipped pages: a key, or a long press
+on a key that shows the letter in its corner.
 
-## Tests 
+## Tests
 
 ```
-sh apps/keyboard/test/run.sh             # KeyboardTest (rules, D-pad on every page), alphabet_check.py, check_res.py
+./gradlew :keyboard:check                # KeyboardTest: the languages, the D-pad on every page, every letter
 ADB=... bash apps/keyboard/test/render.sh KEYBOARD.apk PREVIEW.apk OUTDIR   # emulator PNGs (test/preview app)
 ```
 

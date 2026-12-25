@@ -32,7 +32,7 @@ DIGITS = [("1", "@xml/shift_1"), ("2", "@xml/shift_2"), ("3", "@xml/shift_3"), (
 
 # lang -> four rows of 11 keys (a letter row may have 12). A key is "x" or "x:yz" (long OK opens x, y, z, and the
 # key shows y small in its corner). "#" in row 0 = the digit row. Rows follow the standard ЙЦУКЕН layouts, ё stays a
-# long press on е as on Gboard for Android TV. The README lists every long-pressed letter (test/alphabet_check.py).
+# long press on е as on Gboard for Android TV. The README lists every long-pressed letter.
 LAYOUTS = {
     "ru": ["#",
            "й ц у к е:ё н г ш щ з х ъ",

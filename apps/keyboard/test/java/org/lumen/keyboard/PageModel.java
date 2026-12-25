@@ -33,6 +33,9 @@ final class PageModel {
     int[] left, top, width, height, popupCount;
     boolean[] leftEdge, rightEdge;
     String[] label;
+    final List<Integer> codes = new ArrayList<>();
+    /** What a long press on a key gives, and what the key shows of it in its corner. */
+    private final List<String> onHold = new ArrayList<>(), corner = new ArrayList<>();
     int totalWidth, totalHeight;
 
     PageModel(File xmlDir, String name, Map<String, Float> dimens) throws Exception {
@@ -60,6 +63,8 @@ final class PageModel {
                 labels.add(key.getAttribute("android:keyLabel"));
                 popups.add(key.getAttribute("android:popupKeyboard"));
                 edges.add(key.getAttribute("android:keyEdgeFlags"));
+                codes.add(Integer.decode(key.getAttribute("android:codes").split(",")[0]));
+                corner.add(key.getAttribute("android:popupCharacters"));
             }
             totalWidth = Math.max(totalWidth, x);
             rows.add(new int[]{first, keys.size()});
@@ -84,9 +89,13 @@ final class PageModel {
             leftEdge[i] = edges.get(i).contains("left");
             rightEdge[i] = edges.get(i).contains("right");
             String p = popups.get(i);
+            StringBuilder hold = new StringBuilder();
             if (p.startsWith("@xml/")) {
-                popupCount[i] = parse(new File(xmlDir, p.substring(5) + ".xml")).getElementsByTagName("Key").getLength();
+                NodeList more = parse(new File(xmlDir, p.substring(5) + ".xml")).getElementsByTagName("Key");
+                popupCount[i] = more.getLength();
+                for (int m = 0; m < popupCount[i]; m++) hold.append(((Element) more.item(m)).getAttribute("android:keyLabel"));
             }
+            onHold.add(hold.toString());
         }
     }
 
@@ -139,6 +148,15 @@ final class PageModel {
         return b.toString();
     }
 
+    /** The small letter {@code c} has a key, or a long press that its key shows. */
+    boolean types(String c) {
+        for (int i = 0; i < label.length; i++) {
+            if (label[i].equalsIgnoreCase(c) || label[i].equals("\\" + c)) return codes.get(i) == c.charAt(0);
+            if (onHold.get(i).contains(c) && corner.get(i).contains(c)) return true;
+        }
+        return false;
+    }
+
     int indexOf(String l) {
         return Arrays.asList(label).indexOf(l);
     }
@@ -157,7 +175,7 @@ final class PageModel {
         return (int) (dp * DENSITY);
     }
 
-    private static Element parse(File f) throws Exception {
+    static Element parse(File f) throws Exception {
         return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f).getDocumentElement();
     }
 }
