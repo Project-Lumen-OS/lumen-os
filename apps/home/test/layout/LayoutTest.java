@@ -320,10 +320,11 @@ public final class LayoutTest {
         // Android 14 ActivityManagerService.killBackgroundProcesses closes another package's processes only for a caller
         // holding KILL_ALL_BACKGROUND_PROCESSES (signature|privileged); without it it logs "Invalid packageName" and
         // returns, so Free up memory closed nothing (user report 2026-12-01). FORCE_STOP_PACKAGES plays no part there.
-        String priv = read("image/privapp-permissions-z9xhome.xml");
-        check(priv.contains("\"android.permission.KILL_ALL_BACKGROUND_PROCESSES\"") && priv.contains("\"android.permission.REAL_GET_TASKS\""),
-                "the image grants free memory its privileged permissions");
-        check(!priv.contains("FORCE_STOP_PACKAGES"),
+        // The build of the image allows every privileged permission that the manifest asks for, and no other one.
+        String manifest = read("AndroidManifest.xml");
+        for (String permission : List.of("KILL_ALL_BACKGROUND_PROCESSES", "REAL_GET_TASKS", "GET_ACCOUNTS_PRIVILEGED"))
+            check(manifest.contains("<uses-permission android:name=\"android.permission." + permission + "\""), "Home asks for " + permission);
+        check(!manifest.contains("FORCE_STOP_PACKAGES"),
                 "free memory asks no force stop permission it never uses");
     }
 }

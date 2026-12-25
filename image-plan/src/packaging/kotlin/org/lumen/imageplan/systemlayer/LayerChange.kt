@@ -28,7 +28,8 @@ internal interface LayerTools {
     fun buildProps(system: ByteArray, product: ByteArray, inputs: LayerPropInputs): Pair<ByteArray, ByteArray>
     fun firstStart(product: ByteArray, settings: ByteArray): ByteArray
     fun powerKeys(layouts: Map<String, ByteArray>): Map<String, ByteArray>
-    fun debloat(list: ByteArray, paths: Set<String>): Set<String>
+    /** What an image of [recipe] loses of [paths] by the removal [list]. */
+    fun debloat(list: ByteArray, recipe: String, paths: Set<String>): Set<String>
     fun privileged(frameworkRes: Path): Set<String>
     fun privAppDenied(lists: Map<String, ByteArray>): Map<String, Set<String>>
     fun privAppList(apps: Map<String, Path>, privileged: Set<String>, denied: Map<String, Set<String>>): ByteArray
@@ -45,7 +46,7 @@ internal interface LayerTools {
         override fun buildProps(system: ByteArray, product: ByteArray, inputs: LayerPropInputs) = LayerEditProps.build(system, product, inputs)
         override fun firstStart(product: ByteArray, settings: ByteArray) = LayerEditProps.firstStart(product, settings)
         override fun powerKeys(layouts: Map<String, ByteArray>) = LayerEditKeys.apply(layouts)
-        override fun debloat(list: ByteArray, paths: Set<String>) = LayerEdits.debloat(list, paths)
+        override fun debloat(list: ByteArray, recipe: String, paths: Set<String>) = LayerDebloat.read(list).removed(recipe, paths)
         override fun privileged(frameworkRes: Path) = LayerEditApps.privileged(frameworkRes)
         override fun privAppDenied(lists: Map<String, ByteArray>) = LayerEditApps.denied(lists)
         override fun privAppList(apps: Map<String, Path>, privileged: Set<String>, denied: Map<String, Set<String>>) = LayerEditApps.list(apps, privileged, denied)
@@ -123,7 +124,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         return LayerChange(after, contents, plan.types, unchanged, base.nodes)
     }
 
-    private fun at(path: String?) = if (path == null || path == ".") base.prefix else if (path.startsWith("/")) path.drop(1) else dirPolicyKey(base.prefix, path)
+    private fun at(path: String) = if (path == ".") base.prefix else if (path.startsWith("/")) path.drop(1) else dirPolicyKey(base.prefix, path)
     private fun at(row: LayerRow) = at(row.path)
     /** The other way round, for a path below the system directory. */
     private fun below(path: String) = if (base.prefix.isEmpty()) path else path.removePrefix("${base.prefix}/")
@@ -165,7 +166,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         }
         if (!editor.placed) there(row, path)
         val apps = base.apps.mapKeys { if (base.prefix.isEmpty()) it.key else it.key.removePrefix("${base.prefix}/") }
-        val call = LayerCall(row.path!!, row.inputs.map { inputs[it] }, row.inputs.map { it.name }, row.value?.let(words::fill), tools, apps, tree)
+        val call = LayerCall(row.path, row.inputs.map { inputs[it] }, row.inputs.map { it.name }, row.value?.let(words::fill), tools, apps, tree)
         val results = edit(row) { editor.run(call, words) }
         val inside = if (row.path == ".") "" else "${row.path}/"
         layerNeed(results.keys.all { it == row.path || it.startsWith(inside) } && (!editor.asks || results.isEmpty()) && (!editor.placed || results.keys == setOf(row.path)), EDIT, "${row.where}: ${editor.word} speaks about something else")
@@ -205,7 +206,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
 
     private fun properties() = now.filter { (path, node) -> node.payload is Payload.Regular && PropertyFile.isOne(path) }.keys
 
-    private fun settles(row: LayerRow) = row.operation.changes && row.path?.let(PropertyFile::isOne) == true
+    private fun settles(row: LayerRow) = row.operation.changes && PropertyFile.isOne(row.path)
 
     /** Behind the last row that changes a property file, and before any check looks at them: what the policy writes stands there, whatever the rows have left. */
     private fun states(row: LayerRow) {
@@ -249,24 +250,28 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         when (row.operation) {
             LayerOperation.PRESENT -> payload()
             LayerOperation.ABSENT -> matching().firstOrNull { it in nodes }?.let { throw LayerRefused(ALREADY_THERE, row.where, it) }
-            LayerOperation.IS_DIRECTORY -> layerNeed(payload().let { it == null && path !in base.apps || it == Payload.Directory }, NOT_A_DIRECTORY, row.where, path)
             LayerOperation.LINK -> holds((payload() as? Payload.Symlink)?.target == value)
             LayerOperation.LINE -> { payload(); holds(value in lines(path)) }
             LayerOperation.LINE_START -> { payload(); holds(lines(path).any { it.startsWith(value!!) }) }
             LayerOperation.NO_LINE -> matching().also { holds(it.isNotEmpty()) }.forEach { file -> holds(lines(file).none(Regex(value!!)::containsMatchIn), file) }
             LayerOperation.NO_NAME -> { payload(); val shape = Regex(value!!.split('*').joinToString(".*") { Regex.escape(it) }); nodes.keys.firstOrNull { (it == path || it.startsWith("$path/")) && shape.matches(it.substringAfterLast('/')) }?.let { holds(false, it) } }
-            LayerOperation.ONLY -> { payload(); holds(nodes.keys.filter { it.startsWith("$path/") }.map { it.substring(path.length + 1).substringBefore('/') }.toSet() == value!!.split(' ').toSet()) }
             else -> error("no condition")
         }
     }
 
     private fun removal(row: LayerRow) {
-        // A list speaks from the root of the partition, or from the system directory if the row has "." as its path.
-        val paths = if (row.path == null || base.prefix.isEmpty()) now.keys - "" else inside(base.prefix).filter { it != base.prefix }.map { it.substring(base.prefix.length + 1) }.toSet()
-        val found = edit(row) { tools.debloat(inputs[row.input], paths) }
+        val paths = (if (base.prefix.isEmpty()) now.keys - "" else inside(base.prefix) - base.prefix).map(::below).toSet()
+        val found = edit(row) { tools.debloat(inputs[row.input], plan.recipe, paths) }
         val whole = paths.filter { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() }.any { it in found } }.toSet()
         layerNeed(found.isNotEmpty() && whole == found, REMOVAL, "${row.where}: not whole directories", (whole - found).firstOrNull() ?: (found - whole).firstOrNull())
-        remove(row, if (row.path == null) found else found.map { at(it) })
+        for (module in LayerDebloat.modules(found)) layerNeed(!LayerDebloat.needed(module, services(row)), REMOVAL, "${row.where}: $module has jars on the class path")
+        remove(row, found.map { at(it) })
+    }
+
+    /** The compiled services of the base, which name every module with jars on the class path. */
+    private fun services(row: LayerRow): ByteArray {
+        val file = base.nodes.keys.map(::below).singleOrNull(servicesPlace::matches) ?: throw LayerRefused(REMOVAL, "${row.where}: no compiled services in the base")
+        return Files.readAllBytes(original(row, at(file)))
     }
 
     private fun inside(path: String) = now.keys.filter { it == path || it.startsWith("$path/") }
@@ -350,7 +355,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     private inline fun <T> edit(row: LayerRow, block: () -> T): T = try {
         block()
     } catch (refusal: LayerEditRefused) {
-        throw LayerRefused(EDIT, "${row.where}: ${refusal.message}", row.path?.let { at(row) }, refusal)
+        throw LayerRefused(EDIT, "${row.where}: ${refusal.message}", at(row), refusal)
     } catch (refusal: LayerRefused) {
         // An editor does not know its row.
         throw if (refusal.issue == PRIVILEGED || refusal.issue == WORD) LayerRefused(refusal.issue, "${row.where}: ${refusal.where}", null, refusal) else refusal
@@ -359,6 +364,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     private companion object {
         const val MAX_EDITED = 8 shl 20
         const val STATISTICS_KEY = "ro.lumen.stats.apps"
+        val servicesPlace = Regex("framework/oat/[^/]+/services\\.odex")
         val statisticsLine = Regex("[ \\t]*${Regex.escape(STATISTICS_KEY)}[ \\t]*=.*")
     }
 }

@@ -10,12 +10,12 @@ import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.systemlayer.LayerIssue.*
 
 /**
- * What a row does. All of them speak about one path below the system directory, only a removal list can be about the whole partition.
+ * What a row does. All of them speak about one path below the system directory, or about all of it.
  * From PRESENT on they change nothing. They only ask, and CHECK is a question that needs a function of its own.
  */
 internal enum class LayerOperation {
     DIRECTORY, FILE, EMPTY, LABEL, REMOVE, APPEND, EDIT,
-    PRESENT, ABSENT, IS_DIRECTORY, LINK, LINE, LINE_START, NO_LINE, NO_NAME, ONLY, CHECK;
+    PRESENT, ABSENT, LINK, LINE, LINE_START, NO_LINE, NO_NAME, CHECK;
 
     val word = name.lowercase().replace('_', '-')
     val changes get() = this < PRESENT
@@ -29,7 +29,7 @@ internal data class LayerInput(val file: String) { val name = file.substringAfte
 
 /** [table] is the one in which it stands, as recipes/x50.tsv, and [line] its line there. [editor] is a word of [LayerEditors]. */
 internal data class LayerRow(
-    val table: String, val line: Int, val operation: LayerOperation, val editor: String?, val moment: LayerMoment, /** Null for a list from the root of the partition. */ val path: String?,
+    val table: String, val line: Int, val operation: LayerOperation, val editor: String?, val moment: LayerMoment, /** "." is the system directory. */ val path: String,
     val inputs: List<LayerInput>, val value: String?, /** A file that takes the place of one from an earlier row. */ val over: Boolean, /** The label is null where the table gives none and an existing node keeps its own. */ val attributes: ImageAttributes?,
 ) {
     val input get() = inputs.single()
@@ -80,7 +80,7 @@ internal class LayerPlan(val model: LayerModel, val types: Set<String>, /** The 
     /** Everything that was resolved, one fact or row in a line, as plans/<model>.tsv has it for the review. It names every input and says nothing about its content. */
     val text: String = lines(model.facts.map { listOf(it.first, it.second) } + types.sorted().map { listOf("type", it) } + listOf(header) + rows.map { row ->
         fun Any?.cell() = this?.toString() ?: "-"
-        listOf(row.operation.word, row.editor ?: if (row.over) OVER else row.moment.word, row.path.cell(), row.inputs.joinToString(",") { it.file }.ifEmpty { "-" }, row.value?.let(::quoted).cell()) +
+        listOf(row.operation.word, row.editor ?: if (row.over) OVER else row.moment.word, row.path, row.inputs.joinToString(",") { it.file }.ifEmpty { "-" }, row.value?.let(::quoted).cell()) +
             row.attributes.let { listOf(it?.mode.cell(), it?.uid.cell(), it?.gid.cell(), it?.label.cell()) }
     })
 

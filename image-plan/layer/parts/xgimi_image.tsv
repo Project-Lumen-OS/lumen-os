@@ -1,5 +1,8 @@
 layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
+*	file	-	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/lumen_kmod.sh	platform/image/lumen_kmod.sh	-	script	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/kprofiles.tsv	vendors/xgimi/image/kprofiles.tsv	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/keylayout/Vendor_0001_Product_0001.kl	vendors/xgimi/image/keylayout/Vendor_0001_Product_0001.kl	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/keylayout/Vendor_000d_Product_3838.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3838.kl	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/keylayout/Vendor_000d_Product_3839.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3839.kl	-	0644	0	0	u:object_r:system_file:s0
@@ -13,11 +16,4 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	product/usr/keylayout/Vendor_3697_Product_0002.kl	vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/keylayout/Vendor_9999_Product_0666.kl	vendors/xgimi/image/keylayout/Vendor_9999_Product_0666.kl	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/keylayout/Vendor_9999_Product_0777.kl	vendors/xgimi/image/keylayout/Vendor_9999_Product_0777.kl	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_000d_Product_3838.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3838.idc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_000d_Product_3839.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3839.idc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_000d_Product_3840.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3840.idc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/idc/Vendor_000d_Product_3841.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3841.idc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_000d_Product_3842.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3842.idc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_000d_Product_3843.idc	vendors/xgimi/image/idc/Vendor_000d_Product_3843.idc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_1d5a_Product_c081.idc	vendors/xgimi/image/idc/Vendor_1d5a_Product_c081.idc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	product/usr/idc/Vendor_26e3_Product_af02.idc	vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc	-	0644	0	0	u:object_r:system_file:s0

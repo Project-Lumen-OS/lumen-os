@@ -135,21 +135,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         check(fixed(signed(pack(linkedMapOf("resources.arsc" to old, "classes.dex" to old, "AndroidManifest.xml" to xml))), odd, fixes = row(place, "first", old, odd)).isNotEmpty())
         refuse("lib/a.so would lie at another place of a page") { fixed(signed(pack(parts + ("lib/a.so" to old)))) }
     },
-    "keep" to {
-        val services = byteArrayOf(0, -1) + "/apex/com.a/javalib/a.jar:/apex/com.b.c/javalib/b.jar".bytes() + byteArrayOf(-2, 0)
-        put("system/priv-app/Keep/Keep.apk", "x")
-        fun ask(vararg lines: String, odex: ByteArray = services, there: String? = null) { put("system/framework/services.odex", odex); run("keep", "framework/services.odex", there, "list.txt" to lines.joinToString("") { "$it\n" }.bytes()) }
-        ask("# system/apex/com.a.apex", "  # Provision", "", "system/apex/com.apex", "apex/com.b.capex\tnote", "app/com.a", "product/priv-app/ManagedProvisioning")
-        refuse("line 2: com.a has jars on the class path") { ask("app/X", "apex/com.a.apex") }
-        refuse("line 1: com.a has jars on the class path") { ask("com.a.capex\tnote") }
-        refuse("com.b.c has jars on the class path") { ask("system_ext/apex/com.b.c.capex") }
-        for (name in listOf("priv-app/TvProvision", "etc/permissions/provision.xml", "app/Provisioning")) refuse("line 1: $name provisions the device") { ask(name) }
-        refuse("no compiled services in the base") { ask("app/X", odex = ByteArray(0)) }
-        refuse("no compiled services in the base") { LayerEditKeep.check("app/X\n".bytes(), Path.of("/nonexistent/services.odex")) }
-        // What the text of the row names has to be there too.
-        ask("app/X", there = "priv-app/Keep framework")
-        refuse("priv-app/Other is missing in the base") { ask("app/X", there = "priv-app/Keep priv-app/Other") }
-    },
     "compiled" to {
         fun oat(notes: String, pages: Int = 1, version: String = "241", size: Int = notes.length) = ByteArray(4096 * pages) { 1 } +
             ByteBuffer.allocate(68).order(LITTLE_ENDIAN).put("oat\n$version\u0000".bytes()).putInt(64, size).array() + notes.bytes() + ByteArray(9) { 2 }

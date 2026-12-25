@@ -74,7 +74,7 @@ internal object LayerContract {
             for (path in needs.base) if (path in made || below(path, gone)) say(row.where, "needs $path as the base has it, and an earlier row changes it")
             for (path in needs.tree) if (below(path, gone)) say(row.where, "needs $path, which an earlier row takes away")
             if (paths != null) for (path in needs.base + (needs.tree - made)) if (path !in paths) say(row.where, "needs $path, which the base does not have")
-            val path = row.path ?: continue
+            val path = row.path
             if (row.operation == LayerOperation.REMOVE && row.inputs.isEmpty()) { gone += path; made.removeAll { it == path || it.startsWith("$path/") } }
             else if (row.operation.changes && row.operation != LayerOperation.REMOVE) { made += path; gone -= path }
         }
@@ -101,7 +101,7 @@ internal object LayerContract {
     /** The property files into which the recipe of a plan writes the release name. */
     fun release(plan: LayerPlan): Set<String> = plan.rows.filter { text(it)?.looks == false }.flatMap { release(it, plan) }.toSet()
     /** The ones that the text of a row speaks about. */
-    private fun release(row: LayerRow, plan: LayerPlan): Set<String> = asked(plan, plan.uses[row.inputs.first().file]?.release.orEmpty()).map { if (it == LayerUses.OWN) row.path!! else it }.toSet()
+    private fun release(row: LayerRow, plan: LayerPlan): Set<String> = asked(plan, plan.uses[row.inputs.first().file]?.release.orEmpty()).map { if (it == LayerUses.OWN) row.path else it }.toSet()
 
     private fun uses(plan: LayerPlan, input: LayerInput, text: LayerText, where: String, say: (String, String) -> Unit): LayerUses? {
         plan.unread[input.file]?.let { why -> say(where, "${input.file}: $why"); return null }

@@ -303,21 +303,36 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         for (other in listOf(ByteArray(0), "P".bytes(), "neutral".bytes())) refuse("is no zip") { LayerEdits.emptyZip(other) }
     },
     "debloat" to {
-        val paths = setOf("system", "system/app", "system/app/One", "system/app/One/One.apk", "system/app/One/oat", "system/app/One/oat/x", "system/app/OneMore",
+        val paths = setOf("system/app", "system/app/One", "system/app/One/One.apk", "system/app/One/oat", "system/app/One/oat/x", "system/app/OneMore",
             "system/app/Two.apk", "system/app/Two2.apk", "system/app/Sub", "system/app/Sub/Two.apk", "system/link")
-        fun gone(vararg lines: String) = LayerEdits.debloat(lines.joinToString("") { "$it\n" }.bytes(), paths)
-        check(gone("# comment", "", "system/app/One\tnote", " system/link ") ==
-            setOf("system/app/One", "system/app/One/One.apk", "system/app/One/oat", "system/app/One/oat/x", "system/link"))
+        val head = "layer-debloat\t1\npath\tkept\twhy\n"
+        fun table(vararg lines: String) = LayerDebloat.read((head + lines.joinToString("") { (if ('\t' in it) it else "$it\t-\tneutral") + "\n" }).bytes())
+        fun gone(vararg lines: String, recipe: String = "one") = table(*lines).removed(recipe, paths)
+        val whole = setOf("system/app/One", "system/app/One/One.apk", "system/app/One/oat", "system/app/One/oat/x")
+        check(gone("system/app/One", "system/link") == whole + "system/link")
+        // Who keeps a path keeps what lies below it, and the row still has to be about something in his base.
+        val kept = arrayOf("system/app/One\ttwo three\tneutral", "system/link")
+        check(gone(*kept) == whole + "system/link" && gone(*kept, recipe = "two") == setOf("system/link") && gone(*kept, recipe = "three") == setOf("system/link"))
+        refuse("line 3: not in the base: system/app/Three") { gone("system/app/Three\tone\tneutral") }
         // A star ends at the next directory.
         check(gone("system/app/Two*") == setOf("system/app/Two.apk", "system/app/Two2.apk"))
         check(gone("system/*/One/oat") == setOf("system/app/One/oat", "system/app/One/oat/x"))
-        check(gone("# nothing").isEmpty())
-        refuse("line 2: not in the base: system/app/Three") { gone("system/link", "system/app/Three") }
-        for (entry in listOf("system/app/Three*", "system/*.apk", "system/app/One/", "system/app/Tw?.apk", "app/One", "system/app/two.apk")) refuse("line 1: not in the base") { gone(entry) }
-        for (entry in listOf("/system/link", "system/../system/link", "..", "\tnote")) refuse("line 1: bad path") { gone(entry) }
+        check(gone().isEmpty())
+        refuse("line 4: not in the base: system/app/Three") { gone("system/link", "system/app/Three") }
+        for (entry in listOf("system/app/Three*", "system/*.apk", "system/app/Tw?.apk", "app/One", "system/app/two.apk")) refuse("line 3: not in the base") { gone(entry) }
+        for (entry in listOf("/system/link", "system/../system/link", "..", "system/app/One/", "system//link")) refuse("line 3: bad path") { table(entry) }
+        for (row in listOf("system/link\t-", "system/link\t-\t-", "system/link\t\tneutral", "\t-\tneutral", "system/link\t-\tneutral\tmore")) refuse("line 3: not a path, who keeps it and a reason") { table(row) }
+        for (text in listOf("", "system/link\n", head.replace("1", "2"), head.replace("kept\twhy", "why\tkept"))) refuse("not the head of its format") { LayerDebloat.read(text.bytes()) }
         refuse("twice or inside another entry: [system/link]") { gone("system/link", "system/link") }
         refuse("[system/app/Two.apk]") { gone("system/app/Two*", "system/app/Two.apk") }
         refuse("[system/app/One/oat]") { gone("system/app/One/oat", "system/app/One") }
+        // The table says nothing about a recipe that nobody has, and no row is there that every recipe leaves alone.
+        val recipes = setOf("one", "two", "three")
+        check(table(*kept).wrong(recipes) == null)
+        check(table(*kept).wrong(setOf("one", "two")) == "removal list line 3: no model has the recipe three" && table("system/link", "system/app\tone two three\tneutral").wrong(recipes) == "removal list line 4: every recipe keeps it")
+        // The class path names the module, and not one whose name only begins so.
+        check(LayerDebloat.modules(setOf("a/com.a.apex", "com.b.c.capex", "a/com.a", "apex/x.apex/y")) == listOf("com.a", "com.b.c"))
+        check(LayerDebloat.needed("com.a", "\u0000/apex/com.a/javalib/a.jar".bytes()) && !LayerDebloat.needed("com.a", "/apex/com.a.b/javalib/a.jar".bytes()))
     },
     "privileged" to {
         for (short in listOf(true, false)) for (plain in listOf(true, false))

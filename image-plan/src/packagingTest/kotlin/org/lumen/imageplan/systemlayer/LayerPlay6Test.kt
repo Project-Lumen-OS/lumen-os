@@ -125,13 +125,6 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         for (one in keystone) lab.refuse("bin/surfaceflinger: built without the patch") { LayerEditMarks.require(Patch.KEYSTONE, lab.file((keystone - one).joinToString("\u0000").toByteArray())) }
         check(LayerEditorsPlay6.patched(Patch.KEYSTONE, call("bin/surfaceflinger", null, file = lab.file(keystone.joinToString("|").toByteArray()))).isEmpty())
     },
-    "clear" to { _ ->
-        val nodes = listOf("app", "app/A", "app/A/A.apk", "app/B", "overlay", "overlay/One__x__auto.apk", "overlay/One__y__auto.apk", "overlay/Two__x__auto.apk")
-        fun gone(words: String) = LayerEditorsPlay6.clear(call(".", words, nodes = nodes)).also { made -> check(made.values.all { it == LayerMade.Gone }) }.keys.toList()
-        // What lies below a directory goes with it and is not named again.
-        check(gone("app/A overlay/One__*_auto.apk") == listOf("app/A", "overlay/One__x__auto.apk", "overlay/One__y__auto.apk"))
-        check(gone("app/C over*/One__x__auto.apk") == listOf("overlay/One__x__auto.apk") && gone("*") == listOf("app", "overlay"))
-    },
     "boot" to { lab ->
         val files = mapOf("framework/arm/boot.art" to "1", "framework/arm/boot-ext.oat" to "2", "framework/boot-ext.vdex" to "3")
         // Neither a link to the code nor another file beside them counts.

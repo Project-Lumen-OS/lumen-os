@@ -120,10 +120,8 @@ internal interface LayerTree {
 
 /** Every editor by its word. The first ones are the five inputs of one call that writes both property files, see LayerWork. */
 internal object LayerEditors {
-    /** The list and the question together, so nothing comes after it. A recipe that places more lists behind its own has PRIV_LIST there and PRIV_ANSWERS at its end. */
+    /** The list of the privileged apps and the question whether every one of them has its answers, so nothing comes after it. */
     const val PRIV_APPS = "priv-apps"
-    const val PRIV_LIST = "priv-list"
-    const val PRIV_ANSWERS = "priv-answers"
     val props = listOf("props-edits", "props-model", "props-vendor", "props-more", "props-word")
     /** What the edits of the property files get: the statistics, the words of the rows props-word and those that the function has from the records. */
     val edits = LayerHands(LayerText.EDITS, setOf(LayerTerm.STATS_APPS), LayerEditProps.recorded, own = LayerHands.pairs(LayerText.EDITS, '\n'))
@@ -141,12 +139,10 @@ internal object LayerEditors {
         LayerEditor("power-keys") { call -> layouts(call, call.tools::powerKeys) },
         LayerEditor("zip-empty") { it.only(LayerEdits.emptyZip(it.bytes())) },
         LayerEditor(PRIV_APPS, placed = true, files = { framework }) { call -> privileged(call).also { answers(call, mapOf(call.path to it)) }.let(call::only) },
-        LayerEditor(PRIV_LIST, placed = true, files = { framework }) { call -> call.only(privileged(call)) },
-        LayerEditor(PRIV_ANSWERS, asks = true, many = true, files = { framework }) { call -> answers(call, emptyMap()); emptyMap() },
         LayerEditor("props-play6", 2..4, value = true, hands = LayerEditorsPlay6.blockHands, run = LayerEditorsHb::block),
         LayerEditor("props-block", 2..5, value = true, hands = LayerEditorsHb.blockHands, run = LayerEditorsHb::block),
         LayerEditor("bluetooth", placed = true, files = { listOf(LayerFile(LayerEditorsHb.BLUETOOTH, base = true)) }, run = LayerEditorsHb::bluetooth),
-        LayerEditor("module-file", value = true, asks = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsHb::module),
+        LayerEditor("module-file", value = true, asks = true, files = { listOf(LayerFile(it.path, base = true)) }, run = LayerEditorsHb::module),
         LayerEditor("update-props", 1..1, value = true, asks = true, wrong = { LayerEditUpdate.unknown(it.value!!) }) { call -> LayerEditUpdate.channel(call.source, call.value!!); emptyMap() },
         LayerEditor("certificates", 1..1, asks = true) { call -> LayerEditUpdate.certificates(call.source); emptyMap() },
         LayerEditor("certificates-base", 1..1, asks = true) { call -> LayerEditUpdate.certificates(call.source, call.bytes()); emptyMap() },
@@ -156,15 +152,12 @@ internal object LayerEditors {
         LayerEditor("resume-key", value = true, files = { listOf(LayerFile("${it.path}/${LayerEditResume.LAYOUT}")) }, run = LayerEditorsPlay6::resume),
         LayerEditor("keystone", asks = true, files = { listOf(LayerFile(LayerEditMarks.Patch.KEYSTONE.path, base = true)) }) { LayerEditorsPlay6.patched(LayerEditMarks.Patch.KEYSTONE, it) },
         LayerEditor("services", value = true, asks = true, files = { listOf(LayerFile(LayerEditMarks.Patch.SERVICES.path, base = true)) }) { LayerEditorsPlay6.patched(LayerEditMarks.Patch.SERVICES, it) },
-        LayerEditor("clear", value = true, run = LayerEditorsPlay6::clear),
-        LayerEditor("image-contexts", value = true, asks = true, files = ::listed, run = LayerEditorsHb::contexts),
         LayerEditor(LayerEditorsPlay6.COMPILED, 1..1, value = true, placed = true, many = true, files = ::listed, run = LayerEditorsPlay6::compiled),
         LayerEditor("boot-files", value = true, asks = true, run = LayerEditorsPlay6::bootFiles),
         // New editors go here, one line for each.
         LayerEditor("unpack", value = null, run = LayerEditorsArm::unpack),
-        LayerEditor("base-fixes", 3..4, many = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsArm::fixes),
-        LayerEditor("keep", 1..1, value = null, asks = true, many = true, files = { listOf(LayerFile(it.path!!, base = true)) + listed(it) }, run = LayerEditorsArm::keep),
-        LayerEditor("oat-key", value = true, asks = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsArm::compiled),
+        LayerEditor("base-fixes", 3..4, many = true, files = { listOf(LayerFile(it.path, base = true)) }, run = LayerEditorsArm::fixes),
+        LayerEditor("oat-key", value = true, asks = true, files = { listOf(LayerFile(it.path, base = true)) }, run = LayerEditorsArm::compiled),
         LayerEditor("menu-keys") { call -> layouts(call, LayerEditMenuKeys::apply) },
         LayerEditor("add-on", 1..1, asks = true, run = LayerEditorsArm::addOn),
         LayerEditor("roles", value = true, asks = true, many = true, run = LayerEditorsArm::roles),

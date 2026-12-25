@@ -7,7 +7,7 @@
 For every model with an image:
   - its apps have the Miracast sink (LumenMiracast, the stock screen mirroring's place: a priv-app, so it cannot come from
     the Store) and its Wi-Fi Direct TV device type (LumenWifiP2pOverlay);
-  - the image has the sink's privileged and default permission files;
+  - the image has the sink's default permissions (the privileged ones are in the list that the build makes);
   - its apps have none of the Store (2026-12-16: the image is bare like stock, the user installs
     Lumen AirPlay with the casting screen, Lumen Play with its DLNA renderer and the network API app from the Store);
 and for every one with a table [cast] (the casting screen finds its row by the vendor's model code, the tile is in its menu):
@@ -31,7 +31,7 @@ APPS = ("LumenMiracast", "LumenWifiP2pOverlay")
 # the apps the Store installs (catalog format 4): never in an image
 STORE_APPS = ("LumenAirPlay", "LumenPlay")
 STORE_MODULE = "LumenModule"   # how the name of every module of the Store begins (the repository lumen-modules)
-OVERLAYS = ("platform/image/etc/privapp-permissions-lumen-miracast.xml", "platform/image/etc/lumen-miracast-default-permissions.xml")
+OVERLAYS = ("platform/image/etc/lumen-miracast-default-permissions.xml",)
 FEATURES = ("mirroring", "settings.casting")
 
 

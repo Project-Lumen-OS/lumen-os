@@ -726,7 +726,7 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         changed("delta", listOf(listOf(scale, before, "f 0644 0 0 $SYSTEM 7 ${digest("SCALED\n")}")), desk(after = { it["etc/scale.rc"] = LayerDesk.file("scaled\n") }, recipe = { files["scale.rc"] = "SCALED\n" }))
         changed("delta,policy", listOf(listOf(scale, before, "f 0600 0 0 $SYSTEM 7 ${digest("scaled\n")}")), desk(recipe = { replace(row("scale"), "0644", "0600") }))
         changed("delta,policy,other_changes", listOf(listOf("system/etc/later", "-", "f 0644 0 0 $SYSTEM 6 ${digest("again\n")}")), desk(recipe = { rows.add(20, "logger|file|-|etc/later|again.rc|0644|0|0|$SYSTEM") }))
-        val fewer = desk(recipe = { files["remove.txt"] = "system/app/Old\n" })
+        val fewer = desk(recipe = { files["remove.txt"] = LayerDesk.removal("app/Old") })
         changed("delta,policy,other_changes", emptyList(), fewer)
         PackDifference(PackReviews.load(fewer.module).of(TITAN), sources(fewer).complete().first.draft, sources(fewer).complete().first.edits).let { check(it.gone == 1 && !it.same && "1 reviewed ones are gone" in it.text) { it.text } }
         // The table: one row for each pair, sorted, and no other form.
@@ -1106,7 +1106,7 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         val eye = "system/app/LumenEyeGuard"
         refuse(LAYER_RULE, eye, desk { it[eye] = folder("0711", label = SYSTEM) to null }) {}
         // A file or a link beside it is no directory to be compared with.
-        val alone = desk(recipe = { files["remove.txt"] = "system/etc/old.conf\n" }, after = { all -> all.keys.removeAll { it.startsWith("app/Old") } }) { base -> base.keys.removeAll { it.startsWith("system/app/") }; base["system/app/neutral"] = file("n\n", "0600") to "n\n"; base["system/app/link"] = link("..") to null }
+        val alone = desk(recipe = { files["remove.txt"] = LayerDesk.removal("etc/old.conf") }, after = { all -> all.keys.removeAll { it.startsWith("app/Old") } }) { base -> base.keys.removeAll { it.startsWith("system/app/") }; base["system/app/neutral"] = file("n\n", "0600") to "n\n"; base["system/app/link"] = link("..") to null }
         check(counted(alone) == listOf(same - apps, mixed, none + apps))
         "apps=$apps"
     },
@@ -1396,7 +1396,7 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         early(LayerIssue.REVIEWED) { table(it, "parts/more.tsv", "\t0644\t", "\t0600\t") }
         early(LayerIssue.REVIEWED) { table(it, "plans/eye000.tsv", "\tetc/stale\t", "\tetc/fresh\t") }
         early(LayerIssue.VALUE) { table(it, "left.tsv", "\topen\t", "\tdone\t") }
-        early(LayerIssue.CONTRACT) { table(it, "questions.tsv", "times\n", "times\npriv-answers\tneutral\t*\t1\n") }
+        early(LayerIssue.CONTRACT) { table(it, "questions.tsv", "times\n", "times\nroles\tneutral\t*\t1\n") }
         refuse(DESTINATION, null) { it.destination = it.records.resolve("delivery") }
         "refused"
     },

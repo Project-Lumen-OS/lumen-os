@@ -6,8 +6,8 @@
   Install: /system/priv-app/LumenSetup/LumenSetup.apk (priv-app ONLY so that the HOME priority 10 is not
   capped: ComponentResolver.adjustPriority caps non-privileged apps to 0). Platform-signed (the
   platform key of the model). Every permission below is 'signature' (plus other
-  flags) or 'normal' on the image, so the platform signature grants it; no privapp-permissions
-  allowlist entry is needed.
+  flags) or 'normal' on the image, so the platform signature grants it. The build of the image
+  writes the list of the privileged ones.
 
   NO CATEGORY_SETUP_WIZARD: SetupWraith stays the platform's "setup wizard package" (it is required
   for every Google sign-in on Android TV). NO receivers, services, providers or jobs: after setup the

@@ -1,3 +1,0 @@
-layer-recipe	2
-when	operation	by	path	source	value	mode	uid	gid	label
-*	file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0

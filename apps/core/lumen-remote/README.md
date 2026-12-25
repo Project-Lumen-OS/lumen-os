@@ -117,7 +117,7 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
 Nothing comes from stock: the first boot runs the setup window, which bonds a remote held in pairing mode.
 SCAN and CONNECT come from the image's default-permissions file at the first boot of the user, and the module
 grants them to itself (GRANT_RUNTIME_PERMISSIONS, platform key) when they are missing; BLUETOOTH_PRIVILEGED is a
-signature grant (or the HB priv-app allowlist). `tools/remotes/check_images.py` proves this per image recipe,
+signature grant (the build of the image writes the list of the privileged apps for the HB). `tools/remotes/check_images.py` proves this per image recipe,
 `test/` scenario S01, S02, S17, S21 and S25 prove it on the fake Bluetooth world.
 
 ## Tests

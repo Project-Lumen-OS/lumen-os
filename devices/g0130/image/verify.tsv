@@ -12,7 +12,7 @@ install	prop-is	product/etc/build.prop	ro.lumen.dsu_install=1
 !ota	prop-only	build.prop	ro.lumen.ota.
 !ota	absent	etc/security/otacerts.zip	app/LumenUpdater	bin/bootctl	etc/lumen/lumen_ota.sh	etc/lumen/ota_gate.conf	etc/init/lumen_ota.rc
 !install	prop-none	product/etc/build.prop	ro.lumen.dsu_install
-!install	absent	priv-app/LumenDsuInstall	etc/permissions/privapp-permissions-lumendsuinstall.xml	etc/init/lumen_dsu_install.rc	etc/lumen/lumen_dsu_install.sh
+!install	absent	priv-app/LumenDsuInstall	etc/init/lumen_dsu_install.rc	etc/lumen/lumen_dsu_install.sh
 # Every app with a package name of ours is of this build. A copy that a base brings along needs a row of devices/_image/kept_apks.tsv.
 *	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv
 # The debug tags of the XGIMI vendor are at INFO.

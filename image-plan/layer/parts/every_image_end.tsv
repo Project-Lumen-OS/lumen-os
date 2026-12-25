@@ -1,0 +1,6 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	append	-	product/etc/build.prop	made/devices/{codename}/image/capabilities_prop.txt	-	-	-	-	-
+*	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
+*	edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
+*	check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

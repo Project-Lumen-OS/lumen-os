@@ -30,6 +30,9 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
     val facts: List<Pair<String, String>> = listOf("layer-plan" to LAYER_FORMAT, "model" to id, "recipe" to recipe, "base" to base.run { "$name\t$image\t$source" }) + flags.sorted().map { "flag" to it } + words.toSortedMap().map { "word.${it.key}" to it.value } +
         listOfNotNull(mark?.let { "mark" to it }, uuid?.let { "uuid" to it }, tag?.let { "tag" to it }, epoch?.let { "epoch" to it }, budget?.let { "budget" to "$it" }, if (contexts) "labels" to "contexts" else null)
 
+    /** The mode of a script below `etc/`, for which the tables say [SCRIPT]. init starts each one as `/system/bin/sh FILE`, so it makes no difference on a projector. */
+    val script get() = if (contexts) "0644" else "0755"
+
     /** Its image has ext4, and models.tsv has its UUID. */
     val ext4 get() = uuid != null && layerNames(uuid).isEmpty()
 
@@ -42,6 +45,7 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
 
     companion object {
         const val UNREAD = "unread"
+        const val SCRIPT = "script"
         /** Flags of images for a trial. No model of the tables has one. */
         val tried = setOf("stage", "image", "test")
         val condition = Regex("\\*|!?[a-z][a-z0-9_]*([,|]!?[a-z][a-z0-9_]*)*")

@@ -298,12 +298,12 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val changed = desk().also { sick -> sick.at(sick.row("empty")).let { edit(it.first, it.second, "\t0755\t", "\t0700\t") } }
         val row = "bin/neutral-empty - - 07"
         expect(ask(changed), listOf(LayerIssue.REVIEWED, "layer/plans/$MODEL.tsv", line(changed.plans, "\tbin/neutral-empty\t"), "the tables give \"empty - ${row}00 0 2000 u:object_r:neutral_exec:s0\", and the file has \"empty - ${row}55 "))
-        expect(ask(desk { asked = listOf("priv-answers|*|1") }), listOf(LayerIssue.CONTRACT, "layer/questions.tsv", 3, "has to ask priv-answers 1 times, and it does so 0 times"))
-        val surplus = desk { add("one", "check|priv-answers|.|-|-|-|-|-"); asked = emptyList() }
+        expect(ask(desk { asked = listOf("roles|*|1") }), listOf(LayerIssue.CONTRACT, "layer/questions.tsv", 3, "has to ask roles 1 times, and it does so 0 times"))
+        val surplus = desk { add("one", "check|roles|.|-|-|-|-|-|app/Old/Old.apk:a.b:plain"); asked = emptyList() }
         expect(ask(surplus), listOf(LayerIssue.CONTRACT) + at(surplus.at(surplus.row("one"))).toList() + "questions.tsv does not know it")
         // A line of the two tables that nobody can read, and rows about nobody. What rests on the questions is not asked then.
         val broken = desk().also { sick ->
-            Files.writeString(sick.duties, Files.readString(sick.duties) + "priv-answers\tneutral\t*\tonce\n")
+            Files.writeString(sick.duties, Files.readString(sick.duties) + "roles\tneutral\t*\tonce\n")
             Files.writeString(sick.left, Files.readString(sick.left) + listOf("*\tdone", "!xgimi\topen", "!xgimmi\topen").joinToString("") { "neutral\t$it\tA sentence.\n" })
         }
         val answer = ask(broken)

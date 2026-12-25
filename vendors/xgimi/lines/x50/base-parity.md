@@ -47,7 +47,7 @@ comment text. Intended (one remote layout set for every XGIMI image); not tried 
   (the Z9X 1.1.0 drops them; `lumen_checks.py` refuses them), `Z9xDeviceConfigOverlay.apk` and `Z9xFrameworkKeysOverlay.apk`
   (main's remove.txt already took them out after beta29: an earlier change; their values are framework defaults /
   X50PowerOverlay), `system/etc/empty_dir` (a 1.0.9 tar leftover), the LineageOS setup wizard's and updater's privapp
-  lists (their apps were gone in beta29; `arm64_debloat.txt` removes list and app together).
+  lists (their apps were gone in beta29; `platform/image/debloat.tsv` removes list and app together).
 - `z9x_audio.rc` + `etc/xgimi/audio_policy_engine_stream_volumes.xml`: the 1.0.9 click-volume copy, a copy of the Z9X
   vendor's stream volumes (equal to the X50 vendor's file except the two "system" refs on MM) bind-mounted over the
   vendor file. The tree dropped this copy for every model (ChipVolumeTest "no copy left", the Z9X 1.1.0 recipe removes

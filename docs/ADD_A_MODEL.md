@@ -115,7 +115,7 @@ As an example a second JMGO, the KD21CN, an invented sister of the N5S Ultra Max
 | **Reused as it is** | `vendors/jmgo/vendor.conf` and `live.conf` (which property has the model code, how Lumen OS Live gets in), the adapter `vendors/jmgo/hal/jmgo-hidl` with the bridge `modules/jmgo-shark`, the table of the calls `hal-tables/shark`, `keylayout_map.tsv`, the readers in `tools/`, the recipe `x50` without the flag `xgimi`, and all apps |
 | **Moved into a family** | `vendors/jmgo/lines/n5s/n5s.toml` gets every key of `devices/kd11cn/model.toml` that is true for both: chip, interface, slots, apps, recipe, base, capabilities, the notes of the catalog. `app/`, `image/keylayout`, `image/idc`, `image/blobs.conf` and `image/verify.tsv` go to the folder of the family too, and `layer/parts/model_steps.tsv` and `layer/recipes/x50.tsv` name them there |
 | **Left in `devices/kd11cn`** | `extends = 'vendors/jmgo/lines/n5s'`, `[facts]`, its stock version, `[release]`, its properties, its list of codec files, its certificates. Its plan may change in nothing but the moved paths, and its image in nothing at all |
-| **Written for `devices/kd21cn`** | the same few files: `model.toml`, `image/kd21cn_prop_pub.txt` (names and version), `image/kd21cn_model_prop.txt` (the options that its stock sets), `image/kd21cn_blobs_allow.txt` (names and SHA-256 of its codec and sound files), `certs/`. The row of the allow list in `model_steps.tsv` names the file of the model with `{codename}` |
+| **Written for `devices/kd21cn`** | the same few files: `model.toml`, `image/kd21cn_prop.txt` (names and version), `image/kd21cn_model_prop.txt` (the options that its stock sets), `image/kd21cn_blobs_allow.txt` (names and SHA-256 of its codec and sound files), `certs/`. The row of the allow list in `model_steps.tsv` names the file of the model with `{codename}` |
 
 ```toml
 extends = 'vendors/jmgo/lines/n5s'
@@ -158,7 +158,7 @@ say so about `PROPF`, `MODEL_PROPS`, `ALLOWF` and `budget`, which two models may
 
 | recipe | family | keys of `[image]` | files |
 |---|---|---|---|
-| `x50` | `lines/titan` | none | `<code>_prop_pub.txt` and `<code>_model_prop.txt` |
+| `x50` | `lines/titan` | none | `<code>_model_prop.txt`. The property edits are the one text of the line |
 | `rs20` | `lines/rs20`, by the stock version | none | `<code>_model_prop.txt` |
 | `rs30` | `lines/rs30` or one of its lines | `budget` if it is another one, `word.ALLOWF` if another model has the same list | `<code>_model_prop.txt`, and `<code>_blobs_allow.txt` if no other model has it |
 | `rs30` without updates | `lines/mira` | the same. A model of another line takes the words about updates away as `devices/g0153` does | the same |

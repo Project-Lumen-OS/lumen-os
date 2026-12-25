@@ -6,7 +6,7 @@
      READ_TV_LISTINGS (Lumen Home 1.0.0): the only DANGEROUS permission of TvProvider on this Android 14
      image (TvProvider.apk: READ_TV_LISTINGS dangerous; READ_EPG_DATA / WRITE_EPG_DATA normal;
      ACCESS_ALL_EPG_DATA / ACCESS_WATCHED_PROGRAMS signature|privileged). Home reads Watch Next and the
-     preview channels with the privileged ACCESS_ALL_EPG_DATA (privapp-permissions-z9xhome.xml); this
+     preview channels with the privileged ACCESS_ALL_EPG_DATA ; this
      grant keeps the "limited" fallback (searchable programs) working if that is ever not granted. -->
 <exceptions>
     <exception package="org.lumen.home">

@@ -29,25 +29,4 @@ internal object LayerEdits {
         layerDemand(!zip.contentEquals(end)) { "empty zip: it has no entry already" }
         return end
     }
-
-    /**
-     * The paths that a removal [list] takes out of all [paths] of a partition, with everything below them. An entry is one path,
-     * or a pattern in which * stands for any part of a name.
-     */
-    fun debloat(list: ByteArray, paths: Set<String>): Set<String> {
-        val name = "removal list"
-        val listed = layerRows(name, list).flatMap { (number, line) ->
-            val entry = line.substringBefore('\t').trim()
-            layerDemand(entry.isNotEmpty() && !entry.startsWith("/") && ".." !in entry.split('/')) { "$name line $number: bad path" }
-            val pattern = Regex(entry.split('*').joinToString("[^/]*") { Regex.escape(it) })
-            val found = if ('*' in entry) paths.filter(pattern::matches) else listOf(entry).filter(paths::contains)
-            layerDemand(found.isNotEmpty()) { "$name line $number: not in the base: $entry" }
-            found
-        }
-        val roots = listed.toSet()
-        fun below(path: String) = path.indices.any { path[it] == '/' && path.substring(0, it) in roots }
-        val twice = roots.filter { root -> listed.count { it == root } > 1 || below(root) }
-        layerDemand(twice.isEmpty()) { "$name: twice or inside another entry: ${twice.sorted()}" }
-        return paths.filterTo(sortedSetOf()) { it in roots || below(it) }
-    }
 }

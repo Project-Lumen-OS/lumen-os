@@ -17,7 +17,7 @@ import java.io.OutputStream;
 
 /**
  * PackageInstaller sessions of Lumen Store (from the earlier Store app): one verified APK per session, silent
- * (INSTALL_PACKAGES, privapp-permissions-store.xml), the result back through InstallReceiver. Removal the same way
+ * (INSTALL_PACKAGES), the result back through InstallReceiver. Removal the same way
  * (DELETE_PACKAGES).
  */
 final class Installer {
@@ -35,7 +35,7 @@ final class Installer {
     /**
      * Lumen Core (kind core): the update of a persistent system app. Android 14 takes it only as a staged install
      * (InstallPackageHelper: "Persistent apps are not updateable" without INSTALL_STAGED), checked now and applied at
-     * the next restart; the Store must be the image's whitelisted staged installer (privapp-permissions-store.xml).
+     * the next restart; the Store must be the image's whitelisted staged installer (platform/image/etc/sysconfig-nogms.xml).
      * The image's watchdog (lumen_core_watch) takes the update back when it does not come up healthy.
      */
     static void stage(Context c, String pkg, File apk) throws IOException {

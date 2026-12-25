@@ -90,9 +90,8 @@ internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans
         idle("layer/recipes", "an operation of ${kind.word}", known, asked)
         for (other in asked - known) say(LayerIssue.CONTRACT, "layer/recipes", "an operation of ${kind.word} $other, which no function knows")
     }
-    // No recipe has asked yet whether something is a directory.
     val written = tables.files().filter { it.startsWith("recipes/") || it.startsWith("parts/") }.flatMap { file -> rows(file).dropWhile { it != LayerTables.header }.drop(1).map { it[1] } }
-    idle("layer/recipes", "an operation", LayerOperation.entries.map { it.word } - LayerOperation.IS_DIRECTORY.word + "include", written)
+    idle("layer/recipes", "an operation", LayerOperation.entries.map { it.word } + "include", written)
 
     // The guide names everything that a person can write into a table.
     val guide = Files.readString(layer.resolve(GUIDE))

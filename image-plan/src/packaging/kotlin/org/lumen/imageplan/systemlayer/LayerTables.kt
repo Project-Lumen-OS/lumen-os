@@ -87,7 +87,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         fun cell(column: String) = model.expand(line[column], "$at $column")
         fun refuse(column: String): Nothing = throw LayerRefused(VALUE, "$at $column")
         val operation = line.operation!!
-        val place = if (!line.has("path") || line["path"] == ".") line["path"].takeIf { it == "." } else cell("path").also {
+        val place = if (line["path"] == ".") "." else cell("path").also {
             // Only a directory can be one beside the system directory, with "/" in front of its name.
             if (!LayerPlan.direct(if (operation == LayerOperation.DIRECTORY && it.lastIndexOf('/') == 0) it.drop(1) else it) || '*' in it && operation != LayerOperation.ABSENT && operation != LayerOperation.NO_LINE) refuse("path")
         }
@@ -101,8 +101,9 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         val label = if (line.has("label")) cell("label").also { if (!LayerPlan.label.matches(it)) refuse("label") } else null
         val attributes = if (!line.has("mode")) null else {
             fun id(column: String) = line[column].toIntOrNull()?.takeIf { it >= 0 && "$it" == line[column] } ?: refuse(column)
-            if (!Regex("0[0-7]{3}").matches(line["mode"])) refuse("mode")
-            ImageAttributes(line["mode"], id("uid"), id("gid"), label)
+            val mode = if (line["mode"] == LayerModel.SCRIPT) model.script else line["mode"]
+            if (!Regex("0[0-7]{3}").matches(mode)) refuse("mode")
+            ImageAttributes(mode, id("uid"), id("gid"), label)
         }
         // A word that names an input stands for the name of that file, as in the texts.
         val value = if (operation == LayerOperation.LABEL) label else if (line.has("value")) text(line["value"], "$at value").let { model.expand(it, "$at value") { word -> if (this.files.knows(word)) LayerInput(word).name else word } } else null
@@ -135,12 +136,12 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         for (row in rows) {
             val editor = row.editor?.let(LayerEditors::get)
             // Two files can come to the end of one, and the same file twice is a mistake.
-            val more = if (editor?.many == true || row.operation == LayerOperation.APPEND || row.path == null || row.path == "." || !row.operation.changes) row.inputs else null
+            val more = if (editor?.many == true || row.operation == LayerOperation.APPEND || row.path == "." || !row.operation.changes) row.inputs else null
             // A question about a tree that nothing has changed has its answer already, so a second row for it is a mistake.
             layerNeed(seen.add(listOf(row.operation, row.editor, row.moment, row.path, more, row.value, row.over, if (row.operation == LayerOperation.CHECK) changes else null)), DUPLICATE, row.where)
             if (row.operation.changes) changes++
             // Two rows that place something in one path would hide one of them, so the second one has to say that it does.
-            if (row.attributes != null) layerNeed(placed.add(row.path!!) != row.over, DUPLICATE, row.where)
+            if (row.attributes != null) layerNeed(placed.add(row.path) != row.over, DUPLICATE, row.where)
         }
 
         // One call writes both property files, so its inputs stand together: the edits for each file, the model, the vendor, then the rest.
@@ -155,7 +156,6 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         // The list of the privileged apps rests on every list before it, and a question about the finished tree on every change.
         for ((index, row) in rows.withIndex()) {
             if (row.editor == LayerEditors.PRIV_APPS) layerNeed(rows.drop(index + 1).all { it.moment != LayerMoment.NOW || it.operation == LayerOperation.CHECK }, EDITS, row.where)
-            if (row.editor == LayerEditors.PRIV_LIST) layerNeed(rows.drop(rows.indexOfLast { it.operation.changes } + 1).any { it.editor == LayerEditors.PRIV_ANSWERS }, EDITS, row.where)
             if (row.moment == LayerMoment.FINAL) layerNeed(rows.drop(index + 1).none { it.operation.changes }, EDITS, row.where)
         }
         for ((word, own) in rows.filter { it.editor != null }.groupBy { it.editor!! }) if (!LayerEditors[word]!!.many) own.getOrNull(1)?.let { throw LayerRefused(EDITS, it.where) }
@@ -187,6 +187,8 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         for (table in rows) {
             table.rows.firstOrNull { it !in taken }?.let { throw LayerRefused(UNUSED, "${table.at} line ${it.line}: no model takes this row") }
         }
+        // The list that says for each recipe what its images leave out of the base.
+        for (table in rows) for (line in table.rows) if (line.operation == LayerOperation.REMOVE && line.has("source")) LayerDebloat.read(files.read(LayerInput(line["source"]))).wrong(recipes)?.let { throw LayerRefused(UNUSED, "${table.at} line ${line.line}: $it") }
         fun takes(model: LayerModel): Set<String> {
             // The packer of ext4 and the check of its image take these two, and the UUID stands there as it is.
             val image = if (model.ext4) listOf(LayerTerm.HASH_SEED.table!!, LayerTerm.RESERVE.table!!) else emptyList()
@@ -349,12 +351,12 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             }
             val editor = if (operation != LayerOperation.EDIT && operation != LayerOperation.CHECK) null else LayerEditors[cell("by")]?.takeIf { it.asks == (operation == LayerOperation.CHECK) } ?: refuse("by")
             if (editor == null && if (operation in conditions) LayerMoment.entries.none { it.word == cell("by") } else cell("by") != "-" && (operation != LayerOperation.FILE || cell("by") != LayerPlan.OVER)) refuse("by")
-            val listed = operation == LayerOperation.REMOVE && (cell("path") == "-" || cell("path") == ".")
-            if (!listed) expect(true, "path") // only a list can speak about the whole partition
-            if (cell("path") == "." && !listed && editor == null && operation !in setOf(LayerOperation.NO_NAME, LayerOperation.ONLY)) refuse("path")
+            expect(true, "path")
+            val listed = operation == LayerOperation.REMOVE && cell("path") == "."
+            if (cell("path") == "." && !listed && editor == null && operation != LayerOperation.NO_NAME) refuse("path")
             val single = operation == LayerOperation.FILE || operation == LayerOperation.APPEND || listed
             expect(if (editor == null) single else if (0 in editor.sources && editor.sources.last > 0) null else editor.sources.first > 0, "source")
-            expect(if (editor == null) operation in setOf(LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START, LayerOperation.NO_LINE, LayerOperation.NO_NAME, LayerOperation.ONLY) else editor.value, "value")
+            expect(if (editor == null) operation in setOf(LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START, LayerOperation.NO_LINE, LayerOperation.NO_NAME) else editor.value, "value")
             val placed = operation in setOf(LayerOperation.DIRECTORY, LayerOperation.FILE, LayerOperation.EMPTY) || editor?.placed == true
             expect(placed, "mode", "uid", "gid")
             // A directory can get its label from another row, or keep the one that it has.

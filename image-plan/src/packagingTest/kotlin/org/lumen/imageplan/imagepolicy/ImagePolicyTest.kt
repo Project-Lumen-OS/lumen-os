@@ -102,8 +102,8 @@ private operator fun <T> List<T>.component7() = this[6]
 private class Family(private val lab: PolicyLab, val plan: LayerPlan) {
     val scope = PolicyScope(plan.recipe, plan.flags)
     private val shape = Regex("((product|system_ext)/)?etc/.+")
-    private fun properties(row: LayerRow) = row.operation.changes && row.path?.let(PropertyFile::isOne) == true
-    private fun places(row: LayerRow) = row.operation == LayerOperation.FILE && shape.matches(row.path!!)
+    private fun properties(row: LayerRow) = row.operation.changes && PropertyFile.isOne(row.path)
+    private fun places(row: LayerRow) = row.operation == LayerOperation.FILE && shape.matches(row.path)
     /** What the checkout has. What a task makes, and what is fetched, is not here. */
     val rows = plan.rows.filter { row -> (properties(row) || places(row)) && row.inputs.none { it.file.startsWith(LayerFiles.MADE) || it.file.startsWith(LayerFiles.FETCHED) } }
 
@@ -213,7 +213,7 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
             requireClosed(tree, id)
             val force = force(tree)
             check(force["ro.lumen.version"] == Family.VERSION && force["ro.lumen.version_code"].let { it == if (family.plan.recipe == "play6") "10012" else "1001203" }) { "$id: ${force["ro.lumen.version"]} ${force["ro.lumen.version_code"]}" }
-            for (row in family.rows) if (row.path!!.endsWith("blobs_allow.txt")) check(policy.knows(row.input.file)) { "device_files.tsv has no ${row.input.file}, which the image of $id has" }
+            for (row in family.rows) if (row.path.endsWith("blobs_allow.txt")) check(policy.knows(row.input.file)) { "device_files.tsv has no ${row.input.file}, which the image of $id has" }
         }
         policy.idle(scopes, used).let { check(it.isEmpty()) { "$it" } }
         "models=${tables.models.size}"

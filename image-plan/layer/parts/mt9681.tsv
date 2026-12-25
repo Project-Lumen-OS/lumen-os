@@ -1,0 +1,12 @@
+layer-recipe	2
+type	nativeui_main_exec
+when	operation	by	path	source	value	mode	uid	gid	label
+*	absent	-	bin/nativeui	-	-	-	-	-	-
+*	empty	-	bin/nativeui	-	-	0755	0	2000	u:object_r:nativeui_main_exec:s0
+*	file	-	etc/init/lumen_edid.rc	vendors/xgimi/image/lumen_edid.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/lumen_edid.sh	vendors/xgimi/image/lumen_edid.sh	-	script	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_wbtable.rc	vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/lumen_wbtable.sh	vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh	-	script	0	0	u:object_r:system_file:s0
+*	append	-	product/etc/selinux/product_sepolicy.cil	vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil	-	-	-	-	-
+*	file	-	etc/lumen/lumen_port_k192.ko	inputs/lumen-port-k192	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	product/etc/default-permissions/x50-projector.xml	apps/LumenProjector/host/activity/image/x50-projector.xml	-	0644	0	0	u:object_r:system_file:s0

@@ -1,0 +1,8 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	absent	-	system_ext/lib/libc2plugin_store.so	-	-	-	-	-	-
+*	absent	-	system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so	-	-	-	-	-	-
+*	absent	-	lib/libcodec2_soft_common.so	-	-	-	-	-	-
+*	empty	-	system_ext/lib/libc2plugin_store.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
+*	empty	-	system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
+*	empty	-	lib/libcodec2_soft_common.so	-	-	0644	0	0	u:object_r:system_lib_file:s0

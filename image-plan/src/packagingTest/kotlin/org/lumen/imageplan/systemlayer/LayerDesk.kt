@@ -34,7 +34,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     /** The reviewed plan. */
     val plans: Path = layer.resolve(LayerTables.planFile(model))
 
-    val files = linkedMapOf("remove.txt" to "# neutral\nsystem/app/Old\nsystem/etc/old.conf\n", "x50_prop_pub.txt" to "edits\n", "x50_model_prop.txt" to "model\n",
+    val files = linkedMapOf("remove.txt" to removal("app/Old", "etc/old.conf"), "x50_prop_pub.txt" to "edits\n", "x50_model_prop.txt" to "model\n",
         "vendor_log_prop.txt" to "vendor\n", "stats_apps_prop.txt" to "ro.lumen.stats.apps=@\n", "first_start_prop.txt" to "start\n", "conf.txt" to "neutral line\n    exec second\n",
         "logger.sh" to "PK old\n", "Extra.kl" to "key STB\n", "more.cil" to "(more)\n", "again.rc" to "again\n", "scale.rc" to "scaled\n")
 
@@ -60,7 +60,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     private fun condition(tag: String) = if (tag == "props") "xgimi" else if (tag in included && tag != "mkdir2") "*" else "pub"
 
     /** tag, operation, by, path, source, mode, uid, gid, label and, if there is one, value. The tag says in which table the row stands and under which condition. With two tags a directory gets its label in a row of its own. */
-    val rows = mutableListOf("remove|remove|-|-|remove.txt|-|-|-|-", "mkdir2,label2|directory|-|etc/neutral|-|0755|0|0|$SYSTEM", "mkdir2,label3|directory|-|etc/neutral/deep|-|0755|0|0|$LIB",
+    val rows = mutableListOf("remove|remove|-|.|remove.txt|-|-|-|-", "mkdir2,label2|directory|-|etc/neutral|-|0755|0|0|$SYSTEM", "mkdir2,label3|directory|-|etc/neutral/deep|-|0755|0|0|$LIB",
         "exists|present|-|etc/scale.rc|-|-|-|-|-", "scale|file|-|etc/scale.rc|scale.rc|0644|0|0|$SYSTEM", "again|file|-|etc/again.rc|again.rc|0644|0|0|$SYSTEM",
         "script|file|-|etc/neutral/logger.sh|logger.sh|0755|0|0|$SYSTEM", "extra|file|-|product/usr/keylayout/Extra.kl|Extra.kl|0644|0|0|$SYSTEM",
         "conf|file|-|etc/neutral/conf.txt|conf.txt|0644|0|0|$SYSTEM", "absent|absent|-|lib/absent.so|-|-|-|-|-", "empty2|empty|-|lib/absent.so|-|0644|0|0|$LIB",
@@ -136,6 +136,9 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
             "product/priv-app" to folder(), "product/priv-app/Own" to folder(), "product/priv-app/Own/Own.apk" to file("NOT AN APK, Own\n"), "product/usr" to folder(), "product/usr/keylayout" to folder(),
             "product/usr/keylayout/Base.kl" to file("key STB\n", "0640", 1000, 1000), "product/usr/keylayout/Other.kl" to file("key OTHER\n"), "product/usr/keylayout/notes.txt" to file("key STB\n"))
 
+        /** A removal list with these paths, which no recipe keeps. */
+        fun removal(vararg paths: String) = "layer-debloat\t1\npath\tkept\twhy\n" + paths.joinToString("") { "$it\t-\tneutral\n" }
+
         val values = LayerValues("neutral", "0.0.0-neutral", "202612220000", "a.b,c.d")
 
         /** What the neutral recipe makes of [base], written by hand. Null for a path that goes. */
@@ -155,8 +158,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
         }
         override fun firstStart(product: ByteArray, settings: ByteArray) = product + settings
         override fun powerKeys(layouts: Map<String, ByteArray>) = layouts.filterValues { "STB" in text(it) }.mapValues { text(it.value).replace("STB", "POWER").toByteArray() }
-        override fun debloat(list: ByteArray, paths: Set<String>) = text(list).lines().filter { it.isNotEmpty() && !it.startsWith("#") }
-            .flatMap { one -> paths.filter { it == one || it.startsWith("$one/") }.ifEmpty { throw LayerEditRefused("nothing for an entry") } }.toSet()
+        override fun debloat(list: ByteArray, recipe: String, paths: Set<String>) = LayerDebloat.read(list).removed(recipe, paths)
         override fun privileged(frameworkRes: Path) = Files.readAllLines(frameworkRes).toSet()
         override fun privAppDenied(lists: Map<String, ByteArray>): Map<String, Set<String>> =
             lists.values.flatMap { text(it).lines() }.filter { it.startsWith("deny ") }.associate { line -> line.split(' ').let { it[1] to setOf(it[2]) } }

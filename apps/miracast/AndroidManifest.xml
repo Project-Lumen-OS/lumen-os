@@ -2,9 +2,8 @@
 <!--
   org.lumen.miracast: screen mirroring receiver (Miracast / Wi-Fi Display sink) as a system service.
   Image: /system/priv-app/LumenMiracast/LumenMiracast.apk, platform-signed (every permission below that
-  is not normal is a signature permission, so the platform key grants it; those that are also
-  privileged are in privapp-permissions-lumen-miracast.xml, required because the base image runs
-  ro.control_privapp_permissions=enforce on some builds). Runtime permissions NEARBY_WIFI_DEVICES and
+  is not normal is a signature permission, so the platform key grants it; for those that are also
+  privileged the build of the image writes the list that some vendors enforce). Runtime permissions NEARBY_WIFI_DEVICES and
   POST_NOTIFICATIONS are pre-granted by default-permissions/lumen-miracast.xml.
   Works the same when adb-installed to /data with the image's platform key (live test before an image).
   versionCode/versionName come from the recipe or BUILD_VERSION (VERSION_CODE / VERSION_NAME), as for the other image apps.

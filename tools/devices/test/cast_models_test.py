@@ -77,7 +77,7 @@ def main():
          " LumenMiracast LumenModuleNetApi "),
         ("an X50 recipe without the P2P overlay", xu, " LumenWifiP2pOverlay ", " "),
         ("an image without the sink permissions", "image-plan/layer/plans/g0155.tsv",
-         "platform/image/etc/privapp-permissions-lumen-miracast.xml", "platform/image/etc/x.xml"),
+         "platform/image/etc/lumen-miracast-default-permissions.xml", "platform/image/etc/x.xml"),
         ("a model with Lumen Play in its image", xu, " LumenMiracast ", " LumenMiracast LumenPlay "),
         ("a profile without the casting row", "devices/g0058/menu.json", '  "off": {\n', '  "off": {\n    "settings.casting": "mutant",\n'),
         ("a profile without the mirroring tile", "devices/h0062/menu.json", '"include": "%s",\n' % tm,

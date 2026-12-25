@@ -92,7 +92,8 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         // The first removal list, a directory, a file, an empty one and an edit, each with a cell that it may not have or that is wrong.
         cell(VALUE, 0, "when", "pub" to "Pub", "pub" to "pub,", "pub" to "!", "pub" to "**")
         cell(VALUE, 0, "operation", "remove\t" to "delete\t")
-        cell(VALUE, 0, "source", "remove\t-\t-" to "remove\t-\tetc/stale", "old/remove.txt" to "-")
+        cell(VALUE, 0, "source", "remove\t-\t." to "remove\t-\tetc/stale", "old/remove.txt" to "-")
+        cell(VALUE, 0, "path", "remove\t-\t." to "remove\t-\t-")
         cell(VALUE, 1, "path", "etc/neutral\t" to "-\t", "etc/neutral" to "/etc/neutral", "etc/neutral" to "etc/../neutral", "etc/neutral" to "etc/a b", "etc/neutral" to "etc/a,b", "etc/neutral" to "etc/*", "etc/neutral" to ".")
         cell(VALUE, 1, "mode", "0755" to "755", "0755" to "4755", "0755" to "-")
         cell(VALUE, 1, "uid", "\t0\t0\t" to "\t00\t0\t", "\t0\t0\t" to "\t-1\t0\t")
@@ -142,11 +143,11 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         rows(EDITS, 11) { replace(14, "product/etc/build.prop", "build.prop") }
         rows(EDITS, 11) { rows.add(15, "props|edit|props-word|product/etc/build.prop|-|-|-|-|-|NAME=neutral") }
         rows(EDITS, 22) { rows += "append|present|-|etc/policy.cil|-|-|-|-|-" }
-        // The list alone may have changes behind it, and then somebody has to ask the finished tree.
-        val later = "logger|file|-|etc/later|again.rc|0644|0|0|u:object_r:system_file:s0"
-        val asked = "privileged|check|priv-answers|.|-|-|-|-|-"
-        for (rest in listOf(emptyList(), listOf(later), listOf(asked, later))) rows(EDITS, 22) { replace(22, "priv-apps", "priv-list"); rows += rest }
-        check(plan(desk { replace(22, "priv-apps", "priv-list"); rows += listOf(later, asked) }).rows.last().editor == "priv-answers")
+        // The list of the privileged apps rests on every other one, so no file comes behind it.
+        rows(EDITS, 22) { rows += "logger|file|-|etc/later|again.rc|0644|0|0|u:object_r:system_file:s0" }
+        // The word for the mode of a script gives what the plan of the model has.
+        cell(VALUE, 6, "mode", "0755" to "scripts")
+        for ((labels, mode) in listOf("recipe" to "0755", "contexts" to "0644")) desk { facts += "labels" to labels; replace(6, "0755", "script") }.let { script -> check(plan(script).rows[6].attributes!!.mode == mode) { labels } }
         rows(EDITS, 17) { rows.add(17, rows[16].replace("product/etc/build.prop", "build.prop")) }
         rows(EDITS, 5) { rows[5] = "again|present|final|etc/again.rc|-|-|-|-|-" }
         check(plan(desk { files["more-props.txt"] = "x\n"; rows.add(16, rows[15].replace("stats_apps_prop.txt", "more-props.txt")) }).rows.count { it.editor == "props-more" } == 2)
@@ -296,25 +297,25 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
     },
     // The questions that a recipe has to ask stand a second time in questions.tsv, so nobody loses one by taking it out of the recipe and out of the plan.
     "questions" to {
-        val row = "append|check|priv-answers|.|-|-|-|-|-"
+        val row = "append|check|roles|.|-|-|-|-|-|app/Old/Old.apk:a.b:plain"
         val file = "neutral.tsv line"
         /** A desk whose plan is the reviewed one, whatever it asks. */
         fun asking(vararg rows: String, table: List<String>) = desk { this.rows.addAll(20, rows.toList()); asked = table }
-        contract(asking(row, table = listOf("priv-answers|*|1")))
-        contract(asking(row, "logger|file|-|etc/later|again.rc|0644|0|0|u:object_r:system_file:s0", row, table = listOf("priv-answers|ota|1", "priv-answers|pub,xgimi|1", "priv-answers|!ota|5")))
+        contract(asking(row, table = listOf("roles|*|1")))
+        contract(asking(row, "logger|file|-|etc/later|again.rc|0644|0|0|u:object_r:system_file:s0", row, table = listOf("roles|ota|1", "roles|pub,xgimi|1", "roles|!ota|5")))
         fun wrong(where: String, desk: LayerDesk) = runCatching { contract(desk) }.exceptionOrNull().let { check(it is LayerRefused && it.issue == CONTRACT && where in it.where) { "$where: $it" }; refused++ }
-        wrong("questions.tsv line 3: the recipe neutral has to ask priv-answers 1 times, and it does so 0 times", asking(table = listOf("priv-answers|*|1")))
-        for ((table, times) in listOf(listOf("priv-answers|*|2") to 2, listOf("priv-answers|ota|1", "priv-answers|pub|1") to 2)) wrong("questions.tsv line 3: the recipe neutral has to ask priv-answers $times times, and it does so 1 times", asking(row, table = table))
-        wrong("asks priv-answers, and questions.tsv does not know it of the recipe neutral for this model", asking(row, table = emptyList()))
-        wrong("asks priv-answers, and questions.tsv does not know it of the recipe neutral for this model", asking(row, table = listOf("priv-answers|!ota|1")))
+        wrong("questions.tsv line 3: the recipe neutral has to ask roles 1 times, and it does so 0 times", asking(table = listOf("roles|*|1")))
+        for ((table, times) in listOf(listOf("roles|*|2") to 2, listOf("roles|ota|1", "roles|pub|1") to 2)) wrong("questions.tsv line 3: the recipe neutral has to ask roles $times times, and it does so 1 times", asking(row, table = table))
+        wrong("asks roles, and questions.tsv does not know it of the recipe neutral for this model", asking(row, table = emptyList()))
+        wrong("asks roles, and questions.tsv does not know it of the recipe neutral for this model", asking(row, table = listOf("roles|!ota|1")))
         // One tree gives the same answer twice, so a second row for it is one too many, whatever the table wants.
-        for (times in 1..2) asking(row, row, table = listOf("priv-answers|*|$times")).let { refuse(DUPLICATE, file) { plan(it) } }
-        for (bad in listOf("priv-answers|*|0", "priv-answers|*|01", "priv-answers|*|-", "priv-answers|Ota|1", "first-start|*|1", "nobody|*|1", "priv-answers|*|1|x")) refuse(VALUE, "questions.tsv line 3") { LayerTables.load(asking(table = listOf(bad)).layer) }
-        refuse(DUPLICATE, "questions.tsv line 4") { LayerTables.load(asking(table = listOf("priv-answers|*|1", "priv-answers|*|2")).layer) }
+        for (times in 1..2) asking(row, row, table = listOf("roles|*|$times")).let { refuse(DUPLICATE, file) { plan(it) } }
+        for (bad in listOf("roles|*|0", "roles|*|01", "roles|*|-", "roles|Ota|1", "first-start|*|1", "nobody|*|1", "roles|*|1|x")) refuse(VALUE, "questions.tsv line 3") { LayerTables.load(asking(table = listOf(bad)).layer) }
+        refuse(DUPLICATE, "questions.tsv line 4") { LayerTables.load(asking(table = listOf("roles|*|1", "roles|*|2")).layer) }
         fun audit(table: List<String>) = asking(row, table = table).let { Files.writeString(it.layer.resolve("FORMAT.md"), "neutral\n"); LayerTables.load(it.layer).audit() }
-        audit(listOf("priv-answers|*|1"))
-        refuse(UNUSED, "questions.tsv line 4: no model takes this row") { audit(listOf("priv-answers|*|1", "priv-answers|!ota|1")) }
-        refuse(UNUSED, "questions.tsv line 3: no model has the flag otaa") { audit(listOf("priv-answers|!otaa|1")) }
+        audit(listOf("roles|*|1"))
+        refuse(UNUSED, "questions.tsv line 4: no model takes this row") { audit(listOf("roles|*|1", "roles|!ota|1")) }
+        refuse(UNUSED, "questions.tsv line 3: no model has the flag otaa") { audit(listOf("roles|!otaa|1")) }
         "refused"
     },
     // What nobody does yet, one sentence for each fact. The answer about an image counts those of its model.
@@ -393,8 +394,8 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         fun ask(row: String, change: LayerDesk.() -> Unit = {}) = desk { change(); val (operation, moment, path, source, value) = row.split('|'); rows += "privileged|$operation|$moment|$path|$source|-|-|-|-|$value" }
         val home = "priv-app/LumenHome"
         for (row in listOf("line|final|etc/policy.cil|-|(more)", "line|base|etc/policy.cil|-|(base)", "line|base|etc/old.conf|-|old", "line-start|final|build.prop|-|s=", "line-start|base|product/etc/build.prop|-|p", "no-line|final|product/usr/keylayout/*.kl|-|^key +STB",
-            "link|base|app/Old/lib/link|-|../Old.apk", "is-directory|final|$home|-|-", "is-directory|final|etc/neutral|-|-", "present|final|$home/LumenHome.apk|-|-", "present|base|etc/old.conf|-|-", "absent|final|app/Old|-|-", "absent|final|*/Old|-|-", "absent|base|etc/neutral|-|-",
-            "only|final|etc/neutral|-|conf.txt deep logger.sh", "no-name|final|.|-|*.bak", "no-name|final|etc|-|Old*")) work(ask(row))
+            "link|base|app/Old/lib/link|-|../Old.apk", "present|final|$home/LumenHome.apk|-|-", "present|base|etc/old.conf|-|-", "absent|final|app/Old|-|-", "absent|final|*/Old|-|-", "absent|base|etc/neutral|-|-",
+            "no-name|final|.|-|*.bak", "no-name|final|etc|-|Old*")) work(ask(row))
         fun no(row: String, path: String?, issue: LayerIssue = CONDITION, change: LayerDesk.() -> Unit = {}) = ask(row, change).let { refuse(issue, "neutral.tsv line", path?.let { "system/$it" }) { work(it) } }
         no("line|final|etc/policy.cil|-|more)", "etc/policy.cil")
         no("line|base|etc/policy.cil|-|(more)", "etc/policy.cil")
@@ -403,14 +404,11 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         no("no-line|final|product/usr/keylayout/*.idc|-|POWER", "product/usr/keylayout/*.idc")
         no("link|base|app/Old/lib/link|-|Old.apk", "app/Old/lib/link")
         no("link|final|etc/neutral/conf.txt|-|x", "etc/neutral/conf.txt")
-        no("is-directory|final|$home/LumenHome.apk|-|-", "$home/LumenHome.apk", NOT_A_DIRECTORY)
-        no("is-directory|final|etc/scale.rc|-|-", "etc/scale.rc", NOT_A_DIRECTORY)
         no("present|final|etc/old.conf|-|-", "etc/old.conf", NODE_REMOVED)
         no("present|final|etc/none|-|-", "etc/none", NODE_MISSING)
         no("present|base|etc/neutral|-|-", "etc/neutral", NODE_MISSING)
         no("absent|final|$home|-|-", home, ALREADY_THERE)
         no("absent|final|priv-app/*/LumenHome.apk|-|-", "$home/LumenHome.apk", ALREADY_THERE)
-        for (names in listOf("conf.txt deep", "conf.txt deep logger.sh other")) no("only|final|etc/neutral|-|$names", "etc/neutral")
         no("no-name|final|.|-|conf*", "etc/neutral/conf.txt")
         no("no-name|final|.|-|LumenHome.apk", "$home/LumenHome.apk")
         // Before the packages are there, their places are free.
@@ -451,12 +449,6 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         var times = 0
         LayerContent { out -> out.write(times++) }.let { content -> refuse(BASE_FILE) { content.bytes() } }
 
-        // A list that comes after the own one is asked too, and so is the finished tree.
-        fun split(vararg more: String, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}) = work(desk { replace(22, "priv-apps", "priv-list"); if (more.isNotEmpty()) files["later.xml"] = "Own\n"; rows += more.toList() + "privileged|check|priv-answers|.|-|-|-|-|-" }, change = change)
-        val list = "system/etc/permissions/neutral-list.xml"
-        check(split("logger|file|-|product/etc/sysconfig/later.xml|later.xml|0644|0|0|$label") { it["product/etc/sysconfig/own.xml"] = LayerDesk.file("nothing\n") }.contents.getValue(list).bytes().contentEquals(work(desk()).contents.getValue(list).bytes()))
-        refuse(PRIVILEGED, "neutral.tsv line") { split { it["product/etc/sysconfig/own.xml"] = LayerDesk.file("nothing\n") } }
-
         // The init file of the model properties is asked against its table.
         fun props(file: String = "ab_model_prop_x.txt", init: (String) -> String = { it }) = desk {
             val table = "# neutral\nM0001\tv1.0.1\tab_model_prop_x.txt\t${digest("x")}\tD1\trule\n"
@@ -474,8 +466,32 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         }
         desk { rows.add(20, "logger|directory|-|etc/new|-|0755|0|0|-") }.let { refuse(LABEL, "neutral.tsv line", "system/etc/new") { work(it) } }
         desk { rows.add(20, "logger|label|-|etc/again.rc|-|-|-|-|u:object_r:neutral_other:s0") }.let { refuse(LABEL, "neutral.tsv line", "system/etc/again.rc") { work(it) } }
-        // A list of paths below the system directory.
-        check(work(desk { files["below.txt"] = "etc/old.conf\n"; files["remove.txt"] = "system/app/Old\n"; rows.add(1, "remove|remove|-|.|below.txt|-|-|-|-") }).after == work(desk()).after)
+        // Two lists do the same as one.
+        check(work(desk { files["below.txt"] = LayerDesk.removal("etc/old.conf"); files["remove.txt"] = LayerDesk.removal("app/Old"); rows.add(1, "remove|remove|-|.|below.txt|-|-|-|-") }).after == work(desk()).after)
+        "refused"
+    },
+    // One list for all recipes. What a recipe keeps stays with everything below it, and no module goes that the class path of the system needs.
+    "debloat" to {
+        val before = LayerDesk.after(layout).filterValues { it == null }.keys
+        fun gone(vararg rows: String, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}) =
+            work(desk { files["remove.txt"] = LayerDesk.removal() + rows.joinToString("") { it.replace('|', '\t') + "\n" } }, change = change).after.filterValues { it == null }.keys.map { it.removePrefix("system/") }.toSet()
+        check(gone("app/Old|-|n", "etc/old.conf|other|n") == before)
+        check(gone("app/Old|other neutral|n", "etc/old.conf|-|n") == before - before.filter { it.startsWith("app/Old") }.toSet())
+        fun modules(services: String?): (MutableMap<String, Pair<Node, String?>>) -> Unit = { base ->
+            for (path in listOf("framework/oat", "framework/oat/arm", "system_ext", "system_ext/apex")) base[path] = LayerDesk.folder()
+            for (name in listOf("com.a.apex", "com.b.capex")) base["system_ext/apex/$name"] = LayerDesk.file("$name\n")
+            services?.let { base["framework/oat/arm/services.odex"] = LayerDesk.file(it) }
+        }
+        val rows = arrayOf("etc/old.conf|-|n", "system_ext/apex/com.a.apex|-|n", "system_ext/apex/com.b.capex|-|n")
+        check(gone(*rows, change = modules("x /apex/com.a.b/javalib/a.jar:/apex/com/b.jar y")).containsAll(listOf("system_ext/apex/com.a.apex", "system_ext/apex/com.b.capex")))
+        val line = "neutral.tsv line ${desk().at(0).second}"
+        refuse(REMOVAL, "$line: com.b has jars on the class path") { gone(*rows, change = modules("/apex/com.a.b/javalib/a.jar:/apex/com.b/javalib/b.jar")) }
+        refuse(REMOVAL, "$line: no compiled services in the base") { gone(*rows, change = modules(null)) }
+        // A module that this recipe keeps is not asked about.
+        check("system_ext/apex/com.b.capex" !in gone(*rows.dropLast(1).toTypedArray(), "system_ext/apex/com.b.capex|neutral|n", change = modules("/apex/com.b/javalib/b.jar")))
+        // A recipe that no model has, and a row that nobody follows.
+        for ((kept, what) in listOf("neutral other" to "no model has the recipe other", "neutral" to "every recipe keeps it"))
+            desk { files["remove.txt"] = LayerDesk.removal("app/Old") + "etc/old.conf\t$kept\tn\n" }.let { sick -> Files.writeString(sick.layer.resolve("FORMAT.md"), "neutral\n"); refuse(UNUSED, "$line: removal list line 4: $what") { LayerTables.load(sick.layer).audit() } }
         "refused"
     },
     "refused" to {
@@ -487,7 +503,7 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         rows(APP_PATH, "system/priv-app", "again|directory|-|priv-app|-|0700|0|0|$label")
         rows(APP_PATH, null, "rm|remove|-|priv-app|-|-|-|-|-")
         val removal = "neutral.tsv line ${desk().at(0).second}"
-        desk { files["remove.txt"] = "system/priv-app\n" }.let { refuse(APP_PATH, removal) { work(it) } }
+        desk { files["remove.txt"] = LayerDesk.removal("priv-app") }.let { refuse(APP_PATH, removal) { work(it) } }
         rows(PARENT_MISSING, "system/etc/none/a", "again|file|-|etc/none/a|again.rc|0644|0|0|$label")
         // The directory of a package that the base does not have comes with the package, and no row makes it. A row can place something in it, but nothing below the package.
         val beside = "system/priv-app/LumenHome"
@@ -517,13 +533,13 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
 
         // Functions that give something else back than whole directories or known files, and ones that refuse.
         fun tools(issue: LayerIssue, path: String?, tools: LayerTools) = refuse(issue, "neutral.tsv line", path) { work(desk(), tools = tools) }
-        for (found in listOf(emptySet(), setOf("system/app/Old"), setOf("system/etc/none")))
-            tools(REMOVAL, null, object : LayerTools by LayerDesk.Tools { override fun debloat(list: ByteArray, paths: Set<String>) = found })
+        for (found in listOf(emptySet(), setOf("app/Old"), setOf("etc/none")))
+            tools(REMOVAL, null, object : LayerTools by LayerDesk.Tools { override fun debloat(list: ByteArray, recipe: String, paths: Set<String>) = found })
         for (changed in listOf(emptyMap(), mapOf("Foreign.kl" to ByteArray(1))))
             tools(EDIT, null, object : LayerTools by LayerDesk.Tools { override fun powerKeys(layouts: Map<String, ByteArray>) = changed })
         desk { files["logger.sh"] = "other\n" }.let { refuse(EDIT, "neutral.tsv line", "system/etc/neutral/logger.sh") { work(it) } }
         // The functions of the build are behind the same rule. No entry of this list is in the base.
-        desk { files["remove.txt"] = "system/etc/none\n" }.let { refuse(EDIT, removal) { work(it, tools = LayerTools.Real) } }
+        desk { files["remove.txt"] = LayerDesk.removal("etc/none") }.let { refuse(EDIT, removal) { work(it, tools = LayerTools.Real) } }
 
         // Every file of the base that is read has to be the recorded one, whether it is edited, asked or only looked into.
         fun stale(path: String, change: (Path) -> Unit) = refuse(BASE_FILE, "neutral.tsv line", "system/$path") { work(desk(), stale = { change(it.resolve("system/$path")) }) }

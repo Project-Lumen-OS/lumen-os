@@ -102,8 +102,24 @@ Head: `type <SELinux type>` for each type that a file gets and that no label of 
 
     when operation by path source value mode uid gid label
 
+A recipe says what is special about its images. What every image has stands in two parts that every recipe includes: `every_image` at its beginning, and `every_image_end` behind the last row that
+changes something. The end puts the settings of the first start behind all other properties, makes the list of the privileged apps and asks for both. The other parts:
+
+| part | what it is for |
+| --- | --- |
+| `arm32_layer`, `arm64_layer` | what follows from the programs of the base |
+| `arm64_layer_z9x` | the Z9X, and the RS 20 and T10 with nearly the same system |
+| `xgimi_image` | every XGIMI projector: the kernel modules and the keys of all remotes |
+| `xgimi_idc` | the pointers of the remotes, for every XGIMI projector but the HB line and the Play 6 |
+| `xgimi_ab` | every XGIMI projector but the Play 6: the HDMI receiver, and the picture settings that Lumen OS Live takes along |
+| `mt9681` | the X50, TITAN, RS30, MIRA and AURA models, and that of Dangbei |
+| `nui_fifo` | the models on which our own program reads the eye protection of the vendor |
+| `blobs_reader`, `codec_places` | the files that a projector brings along itself, and the empty places for them |
+| `gapps_addon`, `live_install`, `update_client` | Google services from the installer, the installation out of Lumen OS Live, the updates |
+| `model_steps` | the KD11CN |
+
 `when` is the condition (`*`, `flag`, `!flag`, `,` and, `|` or). `path` is below the
-system directory, `.` is this directory. `value` is a text for the row, in `"` if it begins or ends with a blank or a `"`.
+system directory, `.` is this directory. The `mode` of a script below `etc/` is the word `script`: 0755, or 0644 for a model with `labels contexts`. `value` is a text for the row, in `"` if it begins or ends with a blank or a `"`.
 
 | operation | cells |
 | --- | --- |
@@ -111,13 +127,13 @@ system directory, `.` is this directory. `value` is a text for the row, in `"` i
 | `directory` | path mode uid gid, label or `-`. `/name` is a directory beside the system directory |
 | `label` | path label |
 | `file`, `empty` | path mode uid gid label, source for `file`. by = `over` for a file in the place of one from an earlier row |
-| `remove` | path, or source = a list with path `-` (from the root of the partition) or `.` |
+| `remove` | path, or `.` with source = the removal list, see below |
 | `append` | path source, the content of the source behind that of the file |
 | `edit` | by = an editor, the rest as the editor needs it |
 | `check` | the same for an editor that only asks |
-| `present` `absent` `is-directory` | path. `absent` and `no-line` may have `*` in it |
+| `present` `absent` | path. `absent` and `no-line` may have `*` in it |
 | `line` `line-start` `no-line` | path, value = the line, its beginning, a regular expression |
-| `link` `only` `no-name` | path, value = the target, the names with blanks, a pattern with `*` |
+| `link` `no-name` | path, value = the target, a pattern with `*` |
 
 In the rows from `present` on `by` says which tree is meant: `-` as the rows before left it, `base`, or `final`, the finished one with the
 packages in it. A row that changes something never comes after a `final` one. `directory` and `label` rows of one path become one row.
@@ -134,8 +150,13 @@ signature goes. The first input is `patches.tsv`, which says what comes out for 
 The modules: `edit unpack` makes the plain `.apex` out of every `.capex` in the directory, or only of those that its value names. The part `platform_modules` names the four with a package that has the platform certificate:
 signing changes that one, so they lie unpacked in every image but that of the Z9X, whose modules are packed again after it.
 
-The privileged apps: `edit priv-apps` makes the list and asks at once whether every app has its answers, so nothing may come after it. A recipe that
-places more behind its list has `edit priv-list` there and `check priv-answers` with path `.` after its last change. A recipe with lists of its own has only the check.
+The privileged apps: `edit priv-apps` reads the manifests of our apps in `priv-app/` and lists every permission of the framework that Android gives a privileged app only by a list. It
+asks at once whether every privileged app of the image has its answers, those of the base too, so nothing may come after it. Nobody writes such a list by hand. A permission that another package defines, as
+those of the TV provider, needs no row: Android 14 asks the lists only about the ones of the framework (`PermissionManagerServiceImpl.checkPrivilegedPermissionAllowlist`).
+
+The removal list: [platform/image/debloat.tsv](../../platform/image/debloat.tsv) says what the images leave out of their base, once for all recipes: `path kept why`. `*` stands for any part of a
+name, and what lies below a path goes with it. `kept` names the recipes whose images keep it, which is the exception and needs a reason of its own in the review. Every row has to be about
+something in every base, and a module with jars on the class path of the system is never taken away, because every start would compile the system again.
 
 ## questions.tsv
 

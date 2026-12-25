@@ -53,10 +53,4 @@ internal object LayerEditorsPlay6 {
         else LayerEditCompiled.odex(name, call.source, "/${call.prefix}/$place", dexes, "speed", call.bytes(call.value!!))
         return call.only(call.source)
     }
-
-    /** Takes away what the words of the row name, "*" for any part of a name. It says nothing about one that is not there. */
-    fun clear(call: LayerCall): Map<String, LayerMade> = call.value!!.split(' ').flatMap { word ->
-        val pattern = Regex(word.split('*').joinToString("[^/]*") { Regex.escape(it) })
-        call.paths.filter(pattern::matches)
-    }.distinct().associateWith { LayerMade.Gone }
 }

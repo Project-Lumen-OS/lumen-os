@@ -4,8 +4,8 @@
   stock app market. Only what Lumen signs: a module is an APK signed by the Lumen module key and listed in the catalog
   the same key signs (the certificate is an asset of this app); no sideload, no USB, no other source. A platform-signed
   priv-app in every image (/system/priv-app/LumenStore): INSTALL_PACKAGES and DELETE_PACKAGES are privileged, so the
-  image carries privapp-permissions-store.xml (generated from this manifest: check_privapp.py gen); the rest comes by
-  the platform signature. The package name of the earlier Store app is kept, so a copy of it updates in place.
+  build of the image lists them from this manifest, as for every privileged app of ours; the rest comes by the
+  platform signature. The package name of the earlier Store app is kept, so a copy of it updates in place.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.store"
@@ -20,7 +20,7 @@
     <!-- the signed catalog and the module files from the Lumen server -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- silent install, update and removal of the modules (privileged: privapp-permissions-store.xml) -->
+    <!-- silent install, update and removal of the modules (privileged) -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.DELETE_PACKAGES" />
     <!-- which modules and preinstalled apps are on the projector, their versions and signers -->

@@ -26,13 +26,6 @@ internal object LayerEditorsArm {
         return mapOf(call.path to LayerMade.File(LayerContent(LayerEditFixes.apply(call.path, call.file(call.path), made))))
     }
 
-    /** The text of the row names what has to be there beside the question about the list. */
-    fun keep(call: LayerCall): Map<String, LayerMade> {
-        LayerEditKeep.check(call.source, call.file(call.path))
-        for (path in call.value?.split(' ').orEmpty()) layerDemand(call.node(path) != null) { "$path is missing in the base" }
-        return emptyMap()
-    }
-
     /** The text of the row is one note as key=value. */
     fun compiled(call: LayerCall): Map<String, LayerMade> {
         val (key, value) = call.value!!.split('=', limit = 2)

@@ -61,7 +61,7 @@ removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1,
   flow dexpreopted the apps; the source-base recipe ships them without odex like every other model, so ART compiles them
   in the background after the first start (that start is slower once).
 - `system/etc/empty_dir` (a 1.0.9 tar leftover), `privapp_whitelist_org.lineageos.{setupwizard,updater}.xml` (their apps
-  are in `platform/image/arm64_debloat.txt`).
+  are in `platform/image/debloat.tsv`).
 
 ## Fixed during this trial
 

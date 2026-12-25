@@ -1,4 +1,0 @@
-layer-recipe	2
-when	operation	by	path	source	value	mode	uid	gid	label
-*	label	-	etc/lumen/gapps	-	-	-	-	-	u:object_r:system_file:s0
-*	label	-	etc/lumen/gapps/sysconfig	-	-	-	-	-	u:object_r:system_file:s0
