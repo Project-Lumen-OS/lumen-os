@@ -7,7 +7,8 @@ check is red, the lesson of the rc=127 loops). `Check.read`, `Check.count` and `
 text helpers the static checks use.
 
 `robolectric/` holds the shadows that Robolectric tests share (docs/TESTING.md): `NamedResources` answers for the ids of the
-generated `R` classes with their names, `NoVirtualDevices` lets a window open on Android 14. A module gets them with
+generated `R` classes with their names, `AppTexts` reads the real texts of a `res` folder for it, `NoVirtualDevices` lets a
+window open on Android 14. A module gets them with
 `lumen.resourceNames(...)` in its `test/build.gradle.kts`.
 
 Test code only: no recipe may name it (`module lumen-testkit` would put test code into an APK). A suite's `test/run.sh`
