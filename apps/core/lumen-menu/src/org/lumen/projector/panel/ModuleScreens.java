@@ -140,7 +140,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.SETTINGS_GEAR_KEY) return true;             // GearKeyPrefs: every app has the gear
         if (f == FeatureId.POWER_ON_MUSIC) return true;                // BootSound: every image ships the sound and its rc
         if (f == FeatureId.SETTINGS_REMOTE || f == FeatureId.SETTINGS_REMOTE_KEYS) return true;
-        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return true;         // RemotePairing: every app with the remote module
+        if (f == FeatureId.SETTINGS_REMOTE_REMINDER) return true;      // RemotePairing: every app with the remote module
         if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK || f == FeatureId.VOICE_KEY) return VoiceRows.available(c);
         if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app
         if (f == FeatureId.SETTINGS_STATS) return true;
@@ -240,7 +240,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.SETTINGS_MENU_SIDE || f == FeatureId.SETTINGS_MENU_DENSITY) return MenuLookPrefs.get(c, f);
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
-        if (f == FeatureId.SETTINGS_REMOTE_QUIET) return org.lumen.remote.RemotePairing.askToReconnect(c) ? OFF : ON;
+        if (f == FeatureId.SETTINGS_REMOTE_REMINDER) return org.lumen.remote.RemotePairing.reminderOn(c) ? ON : OFF;
         if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK || f == FeatureId.VOICE_KEY) return VoiceRows.get(c, f);
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
@@ -291,10 +291,10 @@ final class ModuleScreens implements ValueSource {
         else if (f == FeatureId.SETTINGS_GEAR_KEY) {               // the settings button's short press, read back
             return GearKeyPrefs.set(c, value) && value.equals(GearKeyPrefs.get(c));
         }
-        else if (f == FeatureId.SETTINGS_REMOTE_QUIET) {           // lumen-remote's prompt by itself or not, read back
+        else if (f == FeatureId.SETTINGS_REMOTE_REMINDER) {        // lumen-remote's window by itself or not, read back
             if (!ON.equals(value) && !OFF.equals(value)) return false;
-            return org.lumen.remote.RemotePairing.setAskToReconnect(c, OFF.equals(value))
-                    && org.lumen.remote.RemotePairing.askToReconnect(c) == OFF.equals(value);
+            return org.lumen.remote.RemotePairing.setReminder(c, ON.equals(value))
+                    && org.lumen.remote.RemotePairing.reminderOn(c) == ON.equals(value);
         }
         else if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK) return VoiceRows.set(c, f, value);   // read back
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back

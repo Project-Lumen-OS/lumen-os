@@ -452,8 +452,8 @@ public final class Scenarios {
     }
 
     /**
-     * The remote-lost prompt with the user's settings as they ship ("Don't ask to reconnect the remote" on, the stock
-     * rule; 2026-12-15): every scenario above runs with the prompt asked for (the option off), these without.
+     * The reminder of the remote with the user's settings as they ship ("Show the remote reminder at start" off, the stock
+     * rule): every scenario above runs with it on, these without.
      */
     static final java.util.Set<String> STOCK_DEFAULT = new java.util.HashSet<>(java.util.Arrays.asList("S39", "S40", "S41"));
 
@@ -482,7 +482,7 @@ public final class Scenarios {
             World.run(20_000);
             checkpoint(s, "50s");
         });
-        sc("S41", "smart plug power-on with the prompt asked for (the option off): it shows after 60 s", s -> {
+        sc("S41", "smart plug power-on with the reminder on: it shows after 60 s", s -> {
             World.setupDone(true);
             hadRemote();
             World.prefs("lumen_remote").edit().putBoolean("ask_reconnect", true).apply();
@@ -500,7 +500,7 @@ public final class Scenarios {
             if (only != null && !only.equals(sc.id)) continue;
             World.reset();
             Hooks.setupEvents = 0;
-            // the scenarios recorded before the option: the prompt asked for (Don't ask to reconnect the remote off)
+            // the scenarios recorded before the option: the reminder on
             if (!STOCK_DEFAULT.contains(sc.id)) World.prefs("lumen_remote").edit().putBoolean("ask_reconnect", true).apply();
             ClassLoader cl = new URLClassLoader(new URL[] {subject.toURI().toURL()}, Scenarios.class.getClassLoader());
             Subject s = (Subject) cl.loadClass("lumen.subject.Impl").getDeclaredConstructor().newInstance();

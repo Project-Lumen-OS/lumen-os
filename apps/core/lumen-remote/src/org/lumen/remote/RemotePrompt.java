@@ -28,6 +28,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.system.FirstSetup;
 import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
@@ -46,7 +47,7 @@ import org.lumen.ui.theme.TextStyle;
  * pushed on every bond / link change. Once the remote is usable (HID up) the prompt shows "Remote
  * connected" and closes itself {@value #CONNECTED_HOLD_MS} ms later. A key from an XGIMI remote is proof
  * too (and never acts on the button). Closing by the user (button, BACK, HOME, another window, the
- * {@value #AUTO_HIDE_MS} ms auto-hide) snoozes the next prompt; screen off / standby does not.
+ * {@value #AUTO_HIDE_MS} ms auto-hide) snoozes the next prompt; screen off / standby and the app's own blockers do not.
  * Never during the first-run setup, in standby, while dreaming or under another overlay. Main thread.
  */
 public final class RemotePrompt extends Panel {
@@ -81,6 +82,10 @@ public final class RemotePrompt extends Panel {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (!isShowing()) return;
+            if (!RemotePairing.mayShow(app)) {                        // nothing stays over the eye protection
+                close(CLOSED_OFF);
+                return;
+            }
             RemotePairing.requestPromptState();
             Ui.main().postDelayed(this, POLL_MS);
         }
@@ -98,7 +103,7 @@ public final class RemotePrompt extends Panel {
         Context app = ctx.getApplicationContext();
         try {
             if (sShown != null && sShown.isShowing()) return SKIP;
-            if (!RemotePairing.setupDone(app)) return SKIP;               // the setup has its own step
+            if (!FirstSetup.done(app)) return SKIP;                      // the setup has its own step
             PowerManager pm = app.getSystemService(PowerManager.class);
             if (pm != null && !pm.isInteractive()) return SKIP;
             // the app's own blockers (standby, an HDMI-CEC wake when bondedCase, its full-screen overlays)

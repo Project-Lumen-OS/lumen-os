@@ -74,7 +74,7 @@ public final class UiResolution {
     /** The uires lane's view of the next start (its "pick" service sets them after our write). */
     static final String PROP_LANE_WANT = "sys.lumen.ui_res.want";
     static final String PROP_LANE_FAILED = "sys.lumen.ui_res.failed";
-    /** PowerManager.reboot reason: init's "reboot,lumen-uires" (an orderly reason, sys.BootReason). */
+    /** PowerManager.reboot reason: init's "reboot,lumen-uires" (an orderly reason, lumen-remote BootReason). */
     static final String REBOOT_REASON = "lumen-uires";
 
     private static final String PREFS = "lumen_uires";

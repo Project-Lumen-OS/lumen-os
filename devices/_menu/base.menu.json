@@ -83,7 +83,7 @@
     "dev.android": {},
     "settings.remote": {},
     "settings.remote_keys": {},
-    "settings.remote_quiet": {"note": "2026-12-15: Don't ask to reconnect the remote, on by default (stock never asks: its remote service only scans for a remote in pairing mode); off = lumen-remote's remote-lost prompt after a wake"},
+    "settings.remote_reminder": {"note": "Show the remote reminder at start, off as it comes (stock never asks: its remote service only scans for a remote in pairing mode); on = the window of lumen-remote after a start without the remote"},
     "power.on_music": {},
     "settings.advanced": {},
     "settings.power_on_off": {},

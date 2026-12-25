@@ -15,12 +15,10 @@ public interface RemoteHost {
     /** A remote's bond or connection changed: tell the first-run setup (lossy, the setup also polls remote_state). */
     void remoteChanged(Context app);
 
-    /** This boot followed a restart nobody started at the remote (update, rescue): the remote is only asleep. */
-    String unattendedBootReason();
-
     /**
-     * May the remote-lost prompt show now, as far as this app knows (standby, an HDMI-CEC wake when bondedCase, its
-     * own full-screen overlays)? FREE, LATER (blocked for now) or SKIP (not this wake). The module itself checks the
+     * May the reminder of the remote be on screen now, as far as this app knows (standby, an HDMI-CEC wake when bondedCase,
+     * the cover of the eye protection, an auto keystone, its own full-screen overlays)? FREE, LATER (blocked for now) or
+     * SKIP (not this wake). Asked before it shows, and again each second while it shows. The module itself checks the
      * screen, the setup flags, a dream and the overlay host.
      */
     int promptGate(Context app, boolean bondedCase);

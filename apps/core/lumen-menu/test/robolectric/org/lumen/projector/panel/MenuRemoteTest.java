@@ -51,7 +51,7 @@ public final class MenuRemoteTest {
         TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\", \"hdr\"], \"support\": {\"hdr\": [\"hdr\"]}},"
                 + " \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 50}, \"picture.reset\": {}, \"picture.custom_new\": {},"
                 + " \"keystone.manual\": {}, \"settings.anim_speed\": {\"options\": [\"normal\", \"fast\", \"off\"]},"
-                + " \"dev.network_adb\": {}, \"settings.licences\": {}" + INPUTS);
+                + " \"dev.network_adb\": {}, \"settings.licences\": {}, \"settings.remote_reminder\": {}" + INPUTS);
         device.holds.put(FeatureId.PICTURE_MODE, "standard");
         device.holds.put(FeatureId.PQ_CONTRAST, "25");
         FeatureWatch.listen((f, v) -> told.add(f + "=" + v));
@@ -104,6 +104,21 @@ public final class MenuRemoteTest {
         assertThat(call(() -> remote.run("picture.custom_new")).kind).isEqualTo(Outcome.Kind.REFUSED);
         assertThat(call(() -> remote.set("no.such", "on")).kind).isEqualTo(Outcome.Kind.FAILED);
         assertThat(device.sent).isEmpty();
+    }
+
+    /** A client of a released build knows the switch by its former id, where on meant that nobody is reminded. */
+    @Test
+    public void aRowAnswersToTheIdItHadToo() throws Exception {
+        assertThat(listed().keySet()).containsAtLeast("settings.remote_reminder", "settings.remote_quiet");
+        assertThat(call(remote::read)).containsEntry("settings.remote_reminder", "off");
+        assertThat(call(remote::read)).containsEntry("settings.remote_quiet", "on");
+        assertThat(call(() -> remote.set("settings.remote_quiet", "off")).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(told).containsExactly("settings.remote_reminder=on", "settings.remote_quiet=off");
+        assertThat(call(remote::read)).containsEntry("settings.remote_reminder", "on");
+        assertThat(call(remote::read)).containsEntry("settings.remote_quiet", "off");
+        assertThat(call(() -> remote.set("settings.remote_reminder", "off")).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(call(remote::read)).containsEntry("settings.remote_quiet", "on");
+        assertThat(call(() -> remote.set("settings.remote_quiet", "perhaps")).kind).isEqualTo(Outcome.Kind.FAILED);
     }
 
     /** HDR modes are grey in the menu while the picture is SDR; from outside they could still be set. */

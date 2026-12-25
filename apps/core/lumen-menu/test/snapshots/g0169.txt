@@ -112,7 +112,7 @@ section general
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys
-  toggle settings.remote_quiet
+  toggle settings.remote_reminder
   choice settings.gear_key [quick_menu, picture]
   toggle voice.speak
   screen voice.key

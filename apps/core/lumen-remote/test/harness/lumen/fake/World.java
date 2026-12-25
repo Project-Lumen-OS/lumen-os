@@ -42,7 +42,6 @@ public final class World {
     public static long now;
     public static boolean btOn, screenOn, audio, selfGrantWorks, verbose, hidAutoConnect;
     public static String ownName;
-    public static String bootReason;
     public static int pairVariant;
     public static int promptAnswer;
     public static final Map<String, String> props = new HashMap<>();
@@ -80,7 +79,7 @@ public final class World {
 
     public static void reset() {
         now = 1_000; btOn = true; screenOn = true; audio = false; selfGrantWorks = true; verbose = false;
-        hidAutoConnect = true; ownName = "XGIMI Z9X"; bootReason = null; pairVariant = 3; promptAnswer = 0;
+        hidAutoConnect = true; ownName = "XGIMI Z9X"; pairVariant = 3; promptAnswer = 0;
         props.clear(); secure.clear(); perms.clear(); events.clear(); devices.clear(); remotes.clear(); prefs.clear();
         receivers.clear(); inputs.clear(); loop.clear(); seq = 0; scanCb = null; scanMode = -9;
         perms.add("android.permission.BLUETOOTH_SCAN");

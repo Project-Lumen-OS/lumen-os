@@ -18,6 +18,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.FeatureStore.Origin;
+import org.lumen.menu.FormerIds;
 import org.lumen.menu.LampOff;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuRequest;
@@ -47,7 +48,8 @@ import java.util.function.Predicate;
  * The projector for callers without a screen (Lumen Core with the Store modules and the network API): the {@link FeatureStore}
  * with its values, refusals and writes, the remote's keys and volume (lumen-control), Turn off screen ({@link LampOff}), the
  * Source key's input switch (lumen-source) and Lumen Home's Sleep and Autofocus requests (SHOW_PANEL, answered by the family's
- * own receiver). No HAL call and no view of its own. Called on the caller's threads; the store works on the main thread and is
+ * own receiver). A row that had another id in a released build answers to that one too ({@link FormerIds}). No HAL call and no
+ * view of its own. Called on the caller's threads; the store works on the main thread and is
  * waited for at most {@link #WAIT_MS}.
  */
 public final class MenuRemote implements Projector {
@@ -102,6 +104,9 @@ public final class MenuRemote implements Projector {
             }
             for (String item : profile.items(f)) if (offers(FeatureId.pq(item))) out.add(feature(FeatureId.pq(item), SLIDER));
         }
+        FormerIds.ALL.forEach((id, f) -> {
+            if (profile.has(f) && offers(f)) out.add(new Feature(id, TOGGLE, Collections.emptyList(), 0, 0));
+        });
         return out;
     }
 
@@ -137,7 +142,8 @@ public final class MenuRemote implements Projector {
             MenuState st = store.now();
             if (st != null) {
                 for (Feature f : offered()) {
-                    String v = st.get(FeatureId.of(f.id));           // a picture slider too (picture.pq.contrast)
+                    String v = st.get(FeatureId.of(FormerIds.now(f.id)));   // a picture slider too (picture.pq.contrast)
+                    if (FormerIds.ALL.containsKey(f.id)) v = FormerIds.turned(v);
                     if (v != null) m.put(f.id, v);
                 }
             }
@@ -147,8 +153,9 @@ public final class MenuRemote implements Projector {
     }
 
     @Override public Outcome set(String id, String value) {
-        FeatureId f = FeatureId.of(id);                              // a picture slider writes as the menu's own slider
-        return f == null || value == null ? Outcome.FAILED : write(cb -> store.set(f, value, Origin.API, cb));
+        FeatureId f = FeatureId.of(FormerIds.now(id));               // a picture slider writes as the menu's own slider
+        String v = FormerIds.ALL.containsKey(id) ? FormerIds.turned(value) : value;
+        return f == null || value == null ? Outcome.FAILED : write(cb -> store.set(f, v, Origin.API, cb));
     }
 
     @Override public Outcome run(String id) {

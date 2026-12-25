@@ -12,9 +12,11 @@ image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev
 | `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `--check` is a test) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
 | `RemotePairing` | LE scan windows, bond, re-pair of a reset remote, HID host connect, reconnect, battery, permissions |
-| `RemotePrompt`, `RemoteArt` | the remote-lost prompt and the remote picture (texts and drawables `lumen_remote_*` in `res/`) |
+| `RemotePrompt`, `RemoteArt` | the reminder of the remote and the remote picture (texts and drawables `lumen_remote_*` in `res/`) |
+| `BootReason` | after which restarts the remote only sleeps, because nobody at the remote started them |
+| `LowBattery` | the report of a remote with weak batteries, which is no key: every KeyReceiver asks it first. One notice in half an hour |
 | `RemoteState` | snapshot for the Setup bridge (`remote_state`) and the menus |
-| `RemoteHost` | the only per-app part: setup event, boot reason rule, the app's own prompt blockers, standby |
+| `RemoteHost` | the only per-app part: setup event, what of the app keeps the reminder and the battery notice off the picture (`promptGate`), standby |
 
 Hosts: `apps/LumenProjector/core/.../remote/ProjectorRemoteHost.java` (Z9X, HB, Play 6) and
 `apps/LumenProjector/host/activity/.../X50RemoteHost.java` (X50 family, RS30). Bluetooth itself is AOSP on every image (the stock
@@ -80,13 +82,17 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
   as spaces (stock RcPair: `String.contains`; Lumen OS 1.0 Z9X: prefix `XGIMI RC`; both stay accepted). The remotes
   of the X50 and HB families advertise `Xgimi-RC-<model>` (`Xgimi-RC-X50`, `Xgimi-RC-Z9XHB`, `Xgimi-RC-S3R`, HID
   000d:3843), names no stock name list has: they are table names, and any other `Xgimi-RC-<model>` is an `XGIMI RC`.
-- The remote-lost prompt comes by itself only when the user turned Settings, General, "Don't ask to reconnect the
-  remote" off (lumen-menu `settings.remote_quiet`, `RemotePairing.askToReconnect`, prefs `lumen_remote` key
-  `ask_reconnect`, unset = no prompt; 2026-12-15 for projectors on a smart plug). Stock never asks after the
+- The reminder of the remote comes by itself only while General, "Show the remote reminder at start" is on (lumen-menu
+  `settings.remote_reminder`, `RemotePairing.reminderOn`, prefs `lumen_remote` key `ask_reconnect`, unset = off). The switch is
+  about this window alone: pairing by itself, Pair remote, the step of the first setup, the network control and the keys
+  are the same with and without it. Until December 2026 the row was "Don't ask to reconnect the remote" (`settings.remote_quiet`) with the
+  opposite value; lumen-menu `FormerIds` keeps that id for stored menus and for clients of the API. Stock never asks after the
   first setup: btservices `BluRemConService` (RS30 / X50 dumps) scans for the HID service while the screen is on and
   bonds a remote in pairing mode, a bonded remote reconnects by itself on its first key press, and the only pairing
   page is the bootwizard's (`pair_remote_page`). The scan windows (NEW, RECOVER) stay as they are, so a remote held
-  in pairing mode still pairs without the prompt. Scenarios S39 to S41.
+  in pairing mode still pairs without the prompt. Scenarios S39 to S41, `ReminderTest`.
+- Nothing of the module lies over the cover of the eye protection or the pattern of an auto keystone: `promptGate` is asked before the
+  reminder shows, each second while it shows, and before the battery notice.
 - Which bond is the remote (remote-lost prompt, setup state, reconnect): a bond with a table name, an address
   lumen-remote bonded, or a bond whose input device is up with the HID ids of a `ble_remote` row (then remembered, so
   it stays the remote while it sleeps). The prompt waits for any of them: an old bond of a remote that is gone does
@@ -115,6 +121,8 @@ signature grant (or the HB priv-app allowlist). `tools/remotes/check_images.py` 
 `test/` scenario S01, S02, S17, S21 and S25 prove it on the fake Bluetooth world.
 
 ## Tests
+
+`./gradlew :lumen-remote:check`: when the reminder comes and when it does not, the battery report, the boot reasons.
 
 `sh test/run.sh` (JDK 17+, python3): the table check, `RemoteMatchTest`, the shared engine on the fake
 Bluetooth world compared with the traces of the two implementations it replaced (`test/parity`: the goldens were

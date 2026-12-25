@@ -2,6 +2,7 @@
 package org.lumen.menu.quick;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.FormerIds;
 import org.lumen.menu.MenuJson;
 
 import java.util.ArrayList;
@@ -110,7 +111,10 @@ public final class FullLayout {
 
     // ------------------------------------------------------------------ JSON
 
-    /** The stored value, or null when there is none, it cannot be read or it is of a newer version (never written over). */
+    /**
+     * The stored value, rows under their ids of today; null when there is none, it cannot be read or it is of a newer version
+     * (never written over).
+     */
     public static FullLayout parse(String json) {
         if (json == null || json.trim().isEmpty()) return null;
         Object o;
@@ -129,7 +133,8 @@ public final class FullLayout {
                 if (!(e.getValue() instanceof List)) continue;
                 List<String> ids = new ArrayList<>();
                 for (Object x : (List<?>) e.getValue()) {
-                    if (x instanceof String && FeatureId.known((String) x) != null && !ids.contains(x) && ids.size() < MAX_ROWS) ids.add((String) x);
+                    String id = x instanceof String ? FormerIds.now((String) x) : null;
+                    if (FeatureId.known(id) != null && !ids.contains(id) && ids.size() < MAX_ROWS) ids.add(id);
                 }
                 if (!ids.isEmpty()) order.put(String.valueOf(e.getKey()), ids);
             }
@@ -140,7 +145,8 @@ public final class FullLayout {
                 if (!(x instanceof String)) continue;
                 String s = (String) x;
                 int slash = s.indexOf('/');
-                if (slash > 0 && FeatureId.known(s.substring(slash + 1)) != null && hidden.size() < MAX_ROWS) hidden.add(s);
+                FeatureId f = slash > 0 ? FeatureId.known(FormerIds.now(s.substring(slash + 1))) : null;
+                if (f != null && hidden.size() < MAX_ROWS) hidden.add(key(s.substring(0, slash), f));
             }
         }
         return new FullLayout(order, hidden);

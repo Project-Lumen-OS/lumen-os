@@ -136,7 +136,6 @@ src/org/lumen/projector/home/LauncherSwitcher.java
 src/org/lumen/projector/home/LauncherRequestReceiver.java
 src/org/lumen/projector/home/TileAction.java
 src/org/lumen/projector/AppSlots.java
-src/org/lumen/projector/sys/BootReason.java
 src/org/lumen/projector/sys/AndroidBoot.java
 src/org/lumen/projector/sys/CastOff.java
 src/org/lumen/projector/mem/ProtectedSet.java

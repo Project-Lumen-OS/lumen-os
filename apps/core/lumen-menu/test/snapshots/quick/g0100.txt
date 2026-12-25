@@ -23,7 +23,7 @@ catalogue
     settings.anim_speed choice wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
-    settings.remote_quiet toggle small/wide/round
+    settings.remote_reminder toggle small/wide/round
     settings.gear_key choice wide/small/round
     voice.speak toggle small/wide/round
     voice.key action wide/small/round

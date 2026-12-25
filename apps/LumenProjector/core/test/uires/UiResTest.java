@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.display;
 
-import org.lumen.projector.sys.BootReason;
-
 /**
  * Host check of the Lumen OS 1.0.1 interface resolution decisions ({@link UiRes}: property values, the 4K
  * default, the chooser's rows (2K only with the debug property), sizes, the setting's fallback note,
- * restart or not, the "Keep this resolution?" question) and of the unattended-restart boot reasons
- * ({@link BootReason}, RemoteAutoPair's remote-lost prompt). The 109 corner units of the auto keystone
+ * restart or not, the "Keep this resolution?" question). The 109 corner units of the auto keystone
  * are checked by org.lumen.projector.ak.AkUnitsTest (same run).
  * sh test/uires/run.sh
  */
@@ -166,25 +163,6 @@ public final class UiResTest {
         eq("countdown rounds up", 15, UiRes.secondsLeft(14_001));
         eq("countdown last second", 1, UiRes.secondsLeft(1));
         eq("countdown over", 0, UiRes.secondsLeft(-5));
-
-        // ---- unattended restarts (no remote-lost prompt)
-        eq("ota", "reboot,lumen-ota", BootReason.unattended("reboot,lumen-ota", "", "", ""));
-        eq("ota rollback", "reboot,lumen-ota-rollback", BootReason.unattended("", "reboot,lumen-ota-rollback"));
-        eq("ota stuck", "reboot,lumen-ota-stuck", BootReason.unattended(null, " reboot,lumen-ota-stuck "));
-        eq("ui resolution", "reboot,lumen-uires", BootReason.unattended("reboot,lumen-uires"));
-        eq("ui resolution fallback", "reboot,lumen-uires-fallback", BootReason.unattended("reboot,lumen-uires-fallback"));
-        eq("from an older image", "reboot,z9x-ota", BootReason.unattended("reboot,z9x-ota"));   // lumen-compat(3.0)
-        eq("rollback of an older image", "reboot,z9x-ota-rollback", BootReason.unattended("", "reboot,z9x-ota-rollback"));   // lumen-compat(3.0)
-        eq("ui resolution of an older image", "reboot,z9x-uires", BootReason.unattended("reboot,z9x-uires"));   // lumen-compat(3.0)
-        eq("boot rescue", "reboot,fastboot", BootReason.unattended("reboot,fastboot"));
-        eq("after fastbootd", "reboot,from_fastboot", BootReason.unattended("reboot,from_fastboot"));
-        eq("bootloader", "bootloader", BootReason.unattended("", "", "", "bootloader"));
-        eq("RescueParty", "reboot,RescueParty", BootReason.unattended("reboot,RescueParty"));
-        eq("power menu restart", "null", BootReason.unattended("reboot,userrequested", "reboot,userrequested", "", "reboot"));
-        eq("cold boot", "null", BootReason.unattended("cold", "", "", ""));
-        eq("watchdog", "null", BootReason.unattended("watchdog", "kernel_panic"));
-        eq("all empty", "null", BootReason.unattended("", null, " "));
-        eq("no array", "null", BootReason.unattended((String[]) null));
 
         System.out.println((failed == 0 ? "OK" : "FAILED") + ": " + passed + " passed, " + failed + " failed");
         if (failed != 0) System.exit(1);

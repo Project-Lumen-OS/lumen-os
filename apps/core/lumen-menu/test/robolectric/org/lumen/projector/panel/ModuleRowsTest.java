@@ -75,17 +75,27 @@ public final class ModuleRowsTest {
         return got.get(0).kind;
     }
 
+    /** A choice of a released build: true already meant that the window may come, and without a choice it does not. */
+    @Test
+    public void theReminderOfTheRemoteIsOffUntilTheUserAsksForIt() {
+        assertThat(read().get(FeatureId.SETTINGS_REMOTE_REMINDER)).isEqualTo("off");
+        app.getSharedPreferences("lumen_remote", 0).edit().putBoolean("ask_reconnect", true).commit();
+        assertThat(read().get(FeatureId.SETTINGS_REMOTE_REMINDER)).isEqualTo("on");
+        assertThat(set(FeatureId.SETTINGS_REMOTE_REMINDER, "off")).isEqualTo(ResultKind.DONE);
+        assertThat(app.getSharedPreferences("lumen_remote", 0).getBoolean("ask_reconnect", true)).isFalse();
+    }
+
     @Test
     public void aSettingIsReadBackAfterTheWrite() {
         String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.power_key", "sleep"},
-                {"settings.gear_key", "picture"}, {"settings.anim_speed", "fast"}, {"settings.remote_quiet", "on"}, {"settings.no_contact", "on"},
+                {"settings.gear_key", "picture"}, {"settings.anim_speed", "fast"}, {"settings.remote_reminder", "on"}, {"settings.no_contact", "on"},
                 {"sound.key_tone", "off"}, {"settings.screensaver_delay", "m10"}};
         for (String[] c : all) {
             FeatureId f = FeatureId.of(c[0]);
             assertWithMessage(c[0]).that(set(f, c[1])).isEqualTo(ResultKind.DONE);
             assertWithMessage(c[0]).that(read().get(f)).isEqualTo(c[1]);
         }
-        assertThat(set(FeatureId.SETTINGS_REMOTE_QUIET, "perhaps")).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.SETTINGS_REMOTE_REMINDER, "perhaps")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.SETTINGS_MENU_SIDE, "above")).isEqualTo(ResultKind.FAILED);
         assertThat(set(FeatureId.PICTURE_MODE, "standard")).isEqualTo(ResultKind.FAILED);      // not one of its rows
     }

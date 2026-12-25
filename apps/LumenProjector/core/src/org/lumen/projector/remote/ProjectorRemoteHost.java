@@ -9,25 +9,16 @@ import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.WakeCurtain;
 import org.lumen.projector.setup.SetupEvents;
-import org.lumen.projector.sys.BootReason;
 import org.lumen.remote.RemoteHost;
 
 /**
  * The remote module's host in the Z9X, Z9X HB and Play 6 projector apps (apps/core/lumen-remote README): the Setup
- * event of this app family, its boot reason rule and its own blockers of the remote-lost prompt (standby, an HDMI-CEC
+ * event of this app family and its own blockers of the reminder (standby, an HDMI-CEC
  * wake, the auto keystone overlay, the wake curtain, eye protection). The pairing itself is the shared RemotePairing.
  */
 public final class ProjectorRemoteHost implements RemoteHost {
     @Override public void remoteChanged(Context app) {
         SetupEvents.remote(app);
-    }
-
-    @Override public String unattendedBootReason() {
-        return BootReason.unattended(
-                android.os.SystemProperties.get("sys.boot.reason", ""),
-                android.os.SystemProperties.get("sys.boot.reason.last", ""),
-                android.os.SystemProperties.get("persist.sys.boot.reason", ""),
-                android.os.SystemProperties.get("ro.boot.bootreason", ""));
     }
 
     @Override public int promptGate(Context app, boolean bondedCase) {

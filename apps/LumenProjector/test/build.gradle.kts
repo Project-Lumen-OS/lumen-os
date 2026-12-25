@@ -27,7 +27,7 @@
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors
-//                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
+//                    X50RemoteHostTest: what of the remote module may lie over its picture; X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {

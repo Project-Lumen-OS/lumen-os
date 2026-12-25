@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
+import org.lumen.menu.FormerIds;
 import org.lumen.menu.MenuJson;
 
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public final class QuickLayoutJson {
 
     private QuickLayoutJson() {}
 
-    /** The stored value, or null when there is none, it cannot be read or it is of a newer version. */
+    /** The stored value, rows under their ids of today; null when there is none, it cannot be read or it is of a newer version. */
     public static QuickLayout parse(String json) {
         if (json == null || json.trim().isEmpty()) return null;
         Object o;
@@ -41,10 +42,10 @@ public final class QuickLayoutJson {
             if (!(e instanceof Map)) return null;
             Object id = ((Map<?, ?>) e).get("id"), as = ((Map<?, ?>) e).get("as");
             if (!(id instanceof String) || ((String) id).isEmpty()) return null;
-            items.add(new Placement((String) id, as instanceof String ? Presentation.of((String) as) : null));
+            items.add(new Placement(FormerIds.now((String) id), as instanceof String ? Presentation.of((String) as) : null));
         }
         List<String> seen = new ArrayList<>();
-        if (m.get("seen") instanceof List) for (Object s : (List<?>) m.get("seen")) if (s instanceof String) seen.add((String) s);
+        if (m.get("seen") instanceof List) for (Object s : (List<?>) m.get("seen")) if (s instanceof String) seen.add(FormerIds.now((String) s));
         return upgrade(new QuickLayout(((Long) v).intValue(), d, items, seen));
     }
 

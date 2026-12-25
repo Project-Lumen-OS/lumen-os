@@ -7,7 +7,6 @@ import org.lumen.remote.RemoteState;
 public final class Impl implements lumen.fake.Subject {
     static final RemoteHost HOST = new RemoteHost() {
         public void remoteChanged(android.content.Context app) { lumen.fake.Hooks.setupEvents++; }
-        public String unattendedBootReason() { return lumen.fake.World.bootReason; }
         public int promptGate(android.content.Context app, boolean bondedCase) { return FREE; }
         public boolean inStandby() { return false; }
     };

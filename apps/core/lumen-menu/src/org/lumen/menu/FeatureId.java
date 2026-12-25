@@ -284,11 +284,10 @@ public enum FeatureId {
     /** "Remote buttons": give a remote key an app or an action (apps/core/lumen-remote keys, KeyBindActivity) */
     SETTINGS_REMOTE_KEYS("settings.remote_keys", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /**
-     * "Don't ask to reconnect the remote" (2026-12-15, a projector powered by a smart plug): on = the remote-lost
-     * prompt never comes by itself, as stock (the default); off = lumen-remote asks when no remote came back after a
-     * wake or its bond went (RemotePairing.askToReconnect). A module setting, every model with the remote module.
+     * "Show the remote reminder at start": on = lumen-remote asks for the remote when none came back after a start or its
+     * bond went (RemotePairing.reminderOn); off as it comes, stock never asks. Every model with the remote module.
      */
-    SETTINGS_REMOTE_QUIET("settings.remote_quiet", FeatureKind.TOGGLE, Trait.OWN),
+    SETTINGS_REMOTE_REMINDER("settings.remote_reminder", FeatureKind.TOGGLE, Trait.OWN),
     /** the stock power-on melody (IGmpf 420 / 419 on Z9X, HB and Play 6), from the old Projector settings page */
     POWER_ON_MUSIC("power.on_music", FeatureKind.TOGGLE, Trait.OWN),
     /** the voice assistant's speech language (mic key), only where a speech recogniser exists; options system, ru, en ... */

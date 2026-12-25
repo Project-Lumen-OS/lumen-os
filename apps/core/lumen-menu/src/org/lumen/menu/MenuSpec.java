@@ -199,7 +199,7 @@ public final class MenuSpec {
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
                             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED},
                     {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
-                            FeatureId.SETTINGS_REMOTE_QUIET, FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK,
+                            FeatureId.SETTINGS_REMOTE_REMINDER, FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK,
                             FeatureId.VOICE_KEY},
                     {"apps_devices", FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_CASTING,
                             FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_SERIAL},

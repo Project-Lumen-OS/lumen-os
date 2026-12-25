@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+// lumen-remote host tests on Gradle (docs/TESTING.md): ./gradlew :lumen-remote:check
+//   test             JUnit 5 + Truth: BootReasonTest (after which restarts nobody is reminded of the remote)
+//   robolectricTest  ReminderTest: when the reminder of the remote comes by itself and when it does not, over the real pairing engine
+//                    and its window
+// The pairing itself runs from run.sh (a made-up Bluetooth world, the traces of the engines before it), Remote buttons from keys/run.sh.
+plugins {
+    id("lumen.host-test")
+    id("lumen.robolectric")
+}
+
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/remote/BootReason.java")
+
+// the window of the reminder is one of the projector app
+val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
+val app = lumen.gsi.resolve("apps/LumenProjector/core")
+lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + app.resolve("src"),
+    "org/lumen/remote/RemotePairing.java")
+lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
+lumen.resourceNames("org.lumen.icons")

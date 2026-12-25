@@ -23,7 +23,7 @@ import android.os.ParcelUuid;
 import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
-import android.provider.Settings;
+import android.os.SystemProperties;
 import android.util.Log;
 import android.view.InputDevice;
 
@@ -31,6 +31,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
+import org.lumen.system.FirstSetup;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -122,16 +123,15 @@ import java.util.Set;
  *    Android. The scan policy above keeps the plain ACL test.
  *  - During the setup a remote in pairing mode is bonded in the RECOVER window too (the user is on
  *    the remote step); after the setup RECOVER stays "known addresses only".
- *  - Remote lost ({@link RemotePrompt}): only when the user asked for it ({@link #askToReconnect}: Settings, Remote,
- *    "Don't ask to reconnect the remote" turned off; 2026-12-15, a projector on a smart plug got the prompt at
- *    every power-on with its remote asleep in a drawer, stock never shows one: its remote service only scans for a
- *    remote in pairing mode while the screen is on, the pairing page is the bootwizard's). Then: after the setup, with
- *    the screen on, not in standby, and
+ *  - The reminder of the remote ({@link RemotePrompt}): only while the user has it on ({@link #reminderOn}: General,
+ *    "Show the remote reminder at start"; off as it comes, as stock: a projector on a smart plug starts with its remote
+ *    asleep in a drawer, and the stock remote service only scans for a remote in pairing mode while the screen is on,
+ *    the pairing page is the bootwizard's). Then: after the setup, with the screen on, not in standby, and
  *    only if this projector had an XGIMI remote before, a full-screen prompt asks to hold Back + Home
  *    when no XGIMI remote is bonded any more ({@value #UNBOND_GRACE_MS} ms after the bond went, or at
  *    a wake), or when none connected within {@value #LOST_AFTER_MS} ms of boot / SCREEN_ON (not after
- *    an HDMI-CEC wake, and 1.0.1: not after a boot that followed an unattended restart, see
- *    {@link #unattendedBootReason}). At most once per wake; a dismissal by the user snoozes it (30 min, 4 h, 24 h),
+ *    an HDMI-CEC wake, and not after a boot that followed an unattended restart, see
+ *    {@link BootReason}). At most once per wake; a dismissal by the user snoozes it (30 min, 4 h, 24 h),
  *    and after {@value #LOST_MAX_DISMISSALS} dismissals it stays quiet until a remote connects again.
  *    While it is shown the scan runs as a NEW window at LOW_LATENCY (strict match, new remotes
  *    allowed) and the prompt closes itself once the remote is connected.
@@ -189,8 +189,8 @@ public final class RemotePairing {
     private static final String KEY_LOST_SNOOZE = "lost_snooze_until";
     /** int: prompts dismissed by the user since a remote was last connected. */
     private static final String KEY_LOST_DISMISSALS = "lost_dismissals";
-    /** boolean: the remote-lost prompt may come by itself ({@link #askToReconnect}); unset = no, as stock. */
-    private static final String KEY_ASK_RECONNECT = "ask_reconnect";
+    /** boolean: the reminder may come by itself ({@link #reminderOn}); unset = no, as stock. */
+    private static final String KEY_REMINDER = "ask_reconnect";
 
     private static Context sApp;
     private static SafeHandler sH;
@@ -304,10 +304,12 @@ public final class RemotePairing {
             if (boot) openBootWindow("boot");
             if (boot && interactive()) {
                 onWake("boot");
-                // Lumen OS 1.0.1: after a restart nobody started at the remote (update, its rollback /
-                // stuck gate, the interface resolution, rescue / fastboot) the remote is only asleep:
-                // no remote-lost prompt this boot (a removed bond or the next SCREEN_ON re-arm it)
-                String why = unattendedBootReason();
+                // after a restart nobody started at the remote (update, its rollback / stuck gate, the interface
+                // resolution, rescue / fastboot) the remote is only asleep: no reminder this boot (a removed bond
+                // or the next SCREEN_ON re-arm it)
+                String why = BootReason.unattended(SystemProperties.get("sys.boot.reason", ""),
+                        SystemProperties.get("sys.boot.reason.last", ""), SystemProperties.get("persist.sys.boot.reason", ""),
+                        SystemProperties.get("ro.boot.bootreason", ""));
                 if (why != null) {
                     sLostDoneThisWake = true;
                     sH.removeCallbacks(LOST_CHECK);
@@ -396,7 +398,7 @@ public final class RemotePairing {
             next = Math.min(next, sManualUntil - now);
         } else {
             boolean[] st = xgimiState(a);             // {bonded, connected}
-            boolean setupDone = setupComplete();
+            boolean setupDone = FirstSetup.done(sApp);
             if (st[1]) {
                 // it connected: the boot / screen-on recover window is not needed any more (a later
                 // disconnect = the remote going to sleep, not a lost bond)
@@ -445,7 +447,7 @@ public final class RemotePairing {
         // device is connected.
         int want = ScanSettings.SCAN_MODE_LOW_LATENCY;
         boolean fastNew = false;
-        if (mode != MODE_MANUAL && !prompt && setupComplete()) {
+        if (mode != MODE_MANUAL && !prompt && FirstSetup.done(sApp)) {
             if (mode == MODE_NEW) {
                 fastNew = now - sNewSince < NEW_FAST_MS;
                 if (!fastNew) want = ScanSettings.SCAN_MODE_BALANCED;
@@ -585,7 +587,7 @@ public final class RemotePairing {
             sH.postDelayed(REPAIR_CHECK, sRepairCandConfirm);
             return;
         }
-        if (sMode == MODE_RECOVER && !manualNow && setupComplete() && !knownRemote(addr)) {
+        if (sMode == MODE_RECOVER && !manualNow && FirstSetup.done(sApp) && !knownRemote(addr)) {
             // 6.3.1 policy: the recover window (a remote is bonded) never bonds anything new. Lumen OS
             // 1.0: except during the first-run setup, whose first step asks for exactly this.
             if (sRecoverSkipped.add(addr)) {
@@ -604,7 +606,7 @@ public final class RemotePairing {
      */
     private static boolean looksLikeRemote(RemoteAdvert a, boolean manualNow) {
         return manualNow ? RemoteMatch.manual(a, ownName())
-                : RemoteMatch.automatic(a, ownName(), anyRemoteBonded(), !setupComplete());
+                : RemoteMatch.automatic(a, ownName(), anyRemoteBonded(), !FirstSetup.done(sApp));
     }
 
     private static void dropRepairCandidate(String why) {
@@ -1016,16 +1018,6 @@ public final class RemotePairing {
         sH.postDelayed(CONN_CHECK, delayMs);
     }
 
-    /** The reboot reason of this boot when it names a restart nobody started at the remote (RemoteHost), else null. */
-    private static String unattendedBootReason() {
-        try {
-            return sHost == null ? null : sHost.unattendedBootReason();
-        } catch (Throwable t) {
-            Log.w(TAG, "boot reason: " + t);
-            return null;
-        }
-    }
-
     /** Boot / SCREEN_ON (lumen-remote): a new wake; a bonded remote has LOST_AFTER_MS to connect. */
     private static void onWake(String why) {
         sWakeAt = SystemClock.elapsedRealtime();
@@ -1058,11 +1050,11 @@ public final class RemotePairing {
     /** lumen-remote: is the remote-lost prompt due now? See the class comment for the rules. */
     private static void lostCheck() {
         sH.removeCallbacks(LOST_CHECK);
-        if (sPromptOpen || sLostDoneThisWake || !setupComplete() || !interactive()) return;
-        if (!askToReconnect(sApp)) {
-            // the stock rule (the default): a remote asleep after a power-on (a smart plug, the remote in a drawer) is
-            // no lost remote; it pairs again in its pairing mode (the windows above keep scanning) or by Pair remote
-            Log.i(TAG, "remote-lost prompt not asked (Don't ask to reconnect the remote): none this wake");
+        if (sPromptOpen || sLostDoneThisWake || !FirstSetup.done(sApp) || !interactive()) return;
+        if (!reminderOn(sApp)) {
+            // the stock rule: a remote asleep after a power-on (a smart plug, the remote in a drawer) is no lost remote;
+            // it pairs again in its pairing mode (the windows above keep scanning) or by Pair remote
+            Log.i(TAG, "the reminder of the remote is off: none this wake");
             sLostDoneThisWake = true;
             return;
         }
@@ -1135,6 +1127,12 @@ public final class RemotePairing {
         } else {
             sLostDoneThisWake = true;
         }
+    }
+
+    /** Main thread: a window or a notice of this module may be on screen now ({@link RemoteHost#promptGate}). */
+    static boolean mayShow(Context app) {
+        RemoteHost h = sHost;
+        return h == null || h.promptGate(app, false) == RemoteHost.FREE;
     }
 
     /** Main thread (RemotePrompt): the prompt is on screen; the scan becomes a fast NEW window. */
@@ -1305,27 +1303,27 @@ public final class RemotePairing {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    // =================================================================== the user's choice: the prompt or not
+    // =================================================================== the user's choice: the reminder or not
 
     /**
-     * True when the remote-lost prompt may come by itself: the user turned "Don't ask to reconnect the remote" off
-     * (Settings, Remote; lumen-menu settings.remote_quiet). Unset = false, the stock rule: the stock remote service
-     * (btservices BluRemConService) only scans for a remote in pairing mode while the screen is on and never asks, the
-     * pairing page is the bootwizard's (first setup). Any thread.
+     * "Show the remote reminder at start" (lumen-menu settings.remote_reminder): {@link RemotePrompt} may come by itself.
+     * Unset = false, the stock rule: the stock remote service (btservices BluRemConService) only scans for a remote in
+     * pairing mode while the screen is on and never asks. Pairing, by itself or by {@link #startPairing}, is the same with
+     * and without it. Any thread.
      */
-    public static boolean askToReconnect(Context c) {
+    public static boolean reminderOn(Context c) {
         try {
-            return c != null && prefs(c.getApplicationContext()).getBoolean(KEY_ASK_RECONNECT, false);
+            return c != null && prefs(c.getApplicationContext()).getBoolean(KEY_REMINDER, false);
         } catch (Throwable t) {
             Log.w(TAG, "prefs: " + t);
             return false;
         }
     }
 
-    /** Stores the choice above (true = the prompt may come by itself); false when it was not stored. Any thread. */
-    public static boolean setAskToReconnect(Context c, boolean ask) {
+    /** Stores the choice above; false when it was not stored. Any thread. */
+    public static boolean setReminder(Context c, boolean on) {
         try {
-            return prefs(c.getApplicationContext()).edit().putBoolean(KEY_ASK_RECONNECT, ask).commit();
+            return prefs(c.getApplicationContext()).edit().putBoolean(KEY_REMINDER, on).commit();
         } catch (Throwable t) {
             Log.w(TAG, "prefs: " + t);
             return false;
@@ -1355,21 +1353,6 @@ public final class RemotePairing {
         try {
             PowerManager pm = sApp.getSystemService(PowerManager.class);
             return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
-    }
-
-    /** Both setup flags (USER_SETUP_COMPLETE and the TV one) must be set. */
-    private static boolean setupComplete() {
-        return setupDone(sApp);
-    }
-
-    /** Both setup flags (USER_SETUP_COMPLETE and the TV one) are set (RemotePrompt too). */
-    static boolean setupDone(Context c) {
-        try {
-            return Settings.Secure.getInt(c.getContentResolver(), "user_setup_complete", 0) != 0
-                    && Settings.Secure.getInt(c.getContentResolver(), "tv_user_setup_complete", 0) != 0;
         } catch (Throwable t) {
             return true;
         }

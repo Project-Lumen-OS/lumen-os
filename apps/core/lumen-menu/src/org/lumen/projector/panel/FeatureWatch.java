@@ -4,6 +4,7 @@ package org.lumen.projector.panel;
 import java.util.function.BiConsumer;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.FormerIds;
 
 /**
  * A menu row's value was written (by the menu, the network API or a Lumen Core module, on every model; to the device, or
@@ -17,10 +18,15 @@ public final class FeatureWatch {
 
     public static void listen(BiConsumer<String, String> l) { sListener = l; }
 
-    /** A write of {@code f} to {@code value} was done. */
+    /** A write of {@code f} to {@code value} was done, told also under the id that {@code f} had in a released build. */
     static void changed(FeatureId f, String value) { if (f != null) changed(f.id, value); }
 
     static void changed(String id, String value) {
+        tell(id, value);
+        FormerIds.ALL.forEach((former, f) -> { if (f.id.equals(id)) tell(former, FormerIds.turned(value)); });
+    }
+
+    private static void tell(String id, String value) {
         BiConsumer<String, String> l = sListener;
         if (l == null || id == null || value == null) return;
         try {

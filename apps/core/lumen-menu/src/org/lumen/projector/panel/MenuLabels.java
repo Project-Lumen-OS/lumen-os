@@ -143,7 +143,7 @@ final class MenuLabels {
             case "settings.sleep_timer": return R.string.lumen_m_sleep_timer;
             case "settings.remote": return R.string.lumen_m_remote;
             case "settings.remote_keys": return R.string.lumen_remote_keys_title;
-            case "settings.remote_quiet": return R.string.lumen_m_remote_quiet;
+            case "settings.remote_reminder": return R.string.lumen_m_remote_reminder;
             case "settings.licences": return R.string.lumen_licenses;
             case "settings.report": return R.string.lumen_report_title;
             case "sound.earc": return R.string.lumen_m_earc;
