@@ -10,10 +10,10 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | review | a person looks at every path that the image changes. A release differs in nothing from what was reviewed | works |
 | sign | packages and APEX modules get the keys of their model. The build orders the files and proves what comes back ([README of image-plan](../image-plan/README.md#signed-files)) | works, in one way for every model. The computer with the keys runs [tools/sign](../tools/sign/README.md) |
 | ota | the update package, its signature and the file that installed systems ask for an update | works, [below](#from-the-signed-images-to-the-publication) |
-| release | the files, the sums and the notes on GitHub | works for a beta, below. A stable has no program yet |
-| live-catalogue | Lumen OS Live offers the version for the stocks that it may start | `tools/devices/installer_catalog.py` makes and signs it, a person uploads it |
+| release | the files, the sums and the notes on GitHub, then the channels by which installed systems hear of them, and for a stable its stable channel | works, below |
+| live-catalogue | Lumen OS Live offers the version for the stocks that it may start | works, `liveCatalogue` below |
 
-The workflow `release.yml` has stages of the same names. Each one needs somebody who lets it go, and today each one ends with `not connected yet`.
+There are two doors to the same programs: the tasks below on one computer, and the buttons `image` and `release` on GitHub ([CI.md](CI.md)). The second one is not connected yet.
 
 ## From the signed images to the publication
 
@@ -26,9 +26,33 @@ One computer takes the signed images of all models that get a beta through these
 ./gradlew releaseStatus -Pwork=<dir>                             # how far each model is and what it waits for
 ./gradlew releaseGo -Pwork=<dir> -Pmodel=g0111 -Ptag=<tag> -Pcommit=<commit>    # a person lets one model go
 GH_TOKEN=... ./gradlew releasePublish -Pwork=<dir>               # what has its go, and nothing else
+GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true      # the lists of Lumen OS Live. Without -Preally it only shows
 ```
 
-`-Pmodels=g0111,g0063` narrows most of them. `releaseRun` stops twice for the computer with the keys: `<dir>/ask` has the small files to sign, and their signatures come back into it. `releaseAgain` forgets a step, and `releaseWithdraw` takes a bad beta back.
+`-Pmodels=g0111,g0063` narrows most of them. `releaseAgain` forgets a step, and `releaseWithdraw` takes a bad beta back.
+
+### What the computer with the keys is asked
+
+It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. A person starts `sign_job.py` on that computer. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
+
+| question | who asks | what is signed |
+|---|---|---|
+| files | the image of a beta or a stable, before it is packed | packages and modules, and Lumen Home gets the key of the film database |
+| digests | `releaseRun` | the update package |
+| sums | `releaseRun` | `SHA256SUMS` and the channel files |
+| stable | `releaseStable` | the file of a stable channel |
+| catalogue | `liveCatalogue` | the three lists |
+
+### From a beta to a stable
+
+Moving a build from beta to stable is a decision about this model and this build. The files stay where they are, and a beta keeps its name.
+
+```sh
+./gradlew releaseStable -Pmodel=g0111 -PimageVersion=1.0.12-beta3 -Pwork=<new dir> -Phandover=<dir>                    # shows what it would do
+GH_TOKEN=... ./gradlew releaseStable -Pmodel=g0111 -PimageVersion=1.0.12-beta3 -Pwork=<dir> -Phandover=<dir> -Preally=<tag>
+```
+
+It takes only what the beta channel of the model offers now, and nothing below the stable that is out. The release becomes a normal one, the stable channel gets the file of the beta channel with another word in `channel`, and `liveCatalogue` follows. A version without a mark, `1.0.12`, goes out through `releaseRun` like a beta, and `releasePublish` makes it the stable at the end.
 
 ### The OTA tools
 

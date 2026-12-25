@@ -108,7 +108,7 @@ is a refusal. `build/sign-order/<model>/order.tsv` has a row for each file that 
 What comes back is `<model>/signed.tsv` with `lumen-signed 1`, `order <SHA-256 of order.tsv>`, `path unsigned signed size` and one row for each row of the order, and `objects/` with the signed files. The build works the order out again and takes nothing of it for granted:
 
 * the table answers exactly this order, with no row more or less, and no object lies there that no table names,
-* a package has the same entries in the same order with the same bytes, nothing lies between them, and its one signer has the certificate of the order, by the second and the third signature scheme,
+* a package has the same entries in the same order with the same bytes, nothing lies between them, and its one signer has the certificate of the order, by the second and the third signature scheme. Only Lumen Home may have one more, `assets/tmdb_key`: the computer with the keys puts the key of the film database in, so no build computer has it,
 * a module has the same container but for its payload, the payload the same files but for the packages that the order names, and its seal is right and made with the key that the module has to have,
 * no package of the finished tree, also none in a module, has the test key that gave way or the key of another model.
 

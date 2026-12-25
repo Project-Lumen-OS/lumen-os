@@ -45,6 +45,27 @@ class ReleasePluginTest {
     }
 
     @Test
+    fun `the queue goes as far as somebody says and asks for its signatures where he says`() {
+        val given = mapOf("work" to "w", "images" to "i", "handover" to "h", "until" to "dry", "models" to "g0111,g0063")
+        assertEquals(listOf("run", "--work", "w", "--images", "i", "--handover", "h", "--until", "dry", "g0111", "g0063"), step("releaseRun").command(given).drop(3))
+        assertEquals(listOf("run", "--work", "w", "--publish", "--handover", "h", "--until", "dry", "g0111", "g0063"), step("releasePublish").command(given).drop(3))
+        run("releaseRun", "work" to File(dir, "work").path, "images" to dir.path, "until" to "nothing").let { (code, said) -> assertEquals(2 to true, code to ("invalid choice: 'nothing'" in said), said) }
+    }
+
+    @Test
+    fun `a stable and the lists only show what they would do`() {
+        val stable = mapOf("model" to "g0111", "imageVersion" to "1.0.10-beta5", "work" to File(dir, "stable").path, "handover" to dir.path)
+        assertEquals("releaseStable needs -Pwork=... -Phandover=... (docs/RELEASE.md)", step("releaseStable").refusal(stable - "work" - "handover"))
+        assertTrue("--really" !in step("releaseStable").command(stable))
+        // The tag has to be that of this release, and nothing is asked of GitHub before that.
+        run("releaseStable", *(stable + ("really" to "another-tag")).toList().toTypedArray()).let { (code, said) -> assertEquals(1 to true, code to ("STABLE_STOPPED: --really another-tag, this is x50-1.0.10-beta5" in said), said) }
+        run("releaseStable", *(stable + ("really" to "x50-1.0.10-beta5")).toList().toTypedArray()).let { (code, said) -> assertEquals(1 to true, code to ("GH_TOKEN is not set" in said), said) }
+        val lists = mapOf("work" to dir.path, "handover" to dir.path)
+        for ((word, really) in listOf(null to false, "yes" to false, "true" to true)) assertEquals(really, "--really" in step("liveCatalogue").command(if (word == null) lists else lists + ("really" to word)))
+        run("liveCatalogue", *(lists + ("really" to "true")).toList().toTypedArray()).let { (code, said) -> assertEquals(1 to true, code to ("CATALOGUE_STOPPED: GH_TOKEN is not set" in said), said) }
+    }
+
+    @Test
     fun `a beta is taken back by its name alone and only for show`() {
         val given = mapOf("model" to "g0058", "imageVersion" to "1.0.10-beta1", "before" to dir.path)
         assertTrue("--really" !in step("releaseWithdraw").command(given))

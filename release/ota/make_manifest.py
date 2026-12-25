@@ -348,7 +348,7 @@ def z9x_main(argv):
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     ap.add_argument("--unsigned", action="store_true",
                     help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
-                         ".sig; the signing computer signs these exact bytes with the OTA key (tools/release/sign.sh)")
+                         ".sig; the signing computer signs these exact bytes with the OTA key (tools/release/signature.py asks for it)")
     a = ap.parse_args(argv)
 
     check_version(a.version, a.channel)
@@ -547,7 +547,7 @@ def device_main(argv):
     ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
     ap.add_argument("--unsigned", action="store_true",
                     help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
-                         ".sig; the signing computer signs these exact bytes with the model's key (tools/release/sign.sh)")
+                         ".sig; the signing computer signs these exact bytes with the model's key (tools/release/signature.py asks for it)")
     a = ap.parse_args(argv)
 
     try:
