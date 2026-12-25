@@ -87,7 +87,7 @@ public final class QuickEditModeTest {
 
     private List<String> card() {
         List<String> out = new ArrayList<>();
-        for (QpdTile t : MenuOnScreen.all(screen.root(), QpdTile.class)) out.add(t.key);
+        for (CardTile t : MenuOnScreen.all(screen.root(), CardTile.class)) out.add(t.key);
         return out;
     }
 

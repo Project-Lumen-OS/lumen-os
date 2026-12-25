@@ -127,7 +127,7 @@ final class SourcePage {
     }
 
     /** One HDMI port: its name, its state on the right with the signal dot, marked while it is on screen. */
-    static final class PortRow extends CheckRow implements QpdRowFrame.Radio {
+    static final class PortRow extends CheckRow implements MenuRowFrame.Radio {
         final int port;
         private CharSequence state;
         private int dot = -1;

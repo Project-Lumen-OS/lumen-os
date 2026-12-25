@@ -124,7 +124,7 @@ public final class ShiftRangeView extends View {
             r.set(cx - PIC_W / 2 * s, cy - PIC_H / 2 * s, cx + PIC_W / 2 * s, cy + PIC_H / 2 * s);
             fill.setColor(PIC_FILL);
             c.drawRect(r, fill);
-            line.setColor(at.moves() ? MOVING_EDGE : QpdStyle.ACCENT);
+            line.setColor(at.moves() ? MOVING_EDGE : MenuStyle.ACCENT);
             line.setStrokeWidth(Math.max(1f, s * Theme.Stroke.W4));
             c.drawRect(r, line);
         }
@@ -174,7 +174,7 @@ public final class ShiftRangeView extends View {
         path.close();
         fill.setColor(digital ? DIGITAL_FILL : PIC_FILL);
         c.drawPath(path, fill);
-        line.setColor(digital ? DIGITAL_EDGE : QpdStyle.ACCENT);
+        line.setColor(digital ? DIGITAL_EDGE : MenuStyle.ACCENT);
         line.setStrokeWidth(Math.max(1f, s * Theme.Stroke.W4));
         if (!spot.known()) line.setAlpha(Math.round(Theme.Alpha.ART_SHIFT_UNKNOWN * 255));
         c.drawPath(path, line);

@@ -229,7 +229,7 @@ public final class GameMenuTest {
         assertThat(fallbacks).isEqualTo(1);
         pressKey(menu);
         assertThat(windows.notes).isEmpty();
-        assertThat(windows.current()).isInstanceOf(QpdPanel.class);           // its page Game
+        assertThat(windows.current()).isInstanceOf(MenuView.class);           // its page Game
         idle(10_000);
         assertThat(GameMenu.isShowing()).isFalse();
     }

@@ -167,7 +167,7 @@ spacing, and a key guard, debounce, focus grace or sound time (`*_GAP_MS`, `*_GU
   so the baseline can only fall.
 - `--update`: rewrite the baseline from the tree (only after a migration lowered counts).
 - `--file PATH`: every raw value of one file with the token that replaces it, e.g.
-  `QpdStyle.java:27 color #731E50BE -> Theme.Color.MENU_SHADOW_ACCENT`, `spacing 12dp -> Theme.Space.S24 (12dp = 24
+  `MenuStyle.java:27 color #731E50BE -> Theme.Color.MENU_SHADOW_ACCENT`, `spacing 12dp -> Theme.Space.S24 (12dp = 24
   design px)`.
 - `--strict`: the end state, red while any raw value is left anywhere (the last step of the migration). One rule,
   `STRICT_EXEMPT` in `check_theme.py`, leaves out the folder of Lumen Installer: a separate public app with
@@ -381,8 +381,8 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `ART_GAME_OPTION_ROW` | `ART` | 0.45 | GmView |
 | `ART_GAME_T_VALUE` | `ART` | 0.85 | GmView |
 | `ART_KEYSTONE` | `ART` | 0.35 | AkWarpView |
-| `ART_LIST_QPD_STYLE` | `ART` | 0.5 | QpdRowFrame |
-| `ART_LIST_RIGHT` | `ART` | 0.35 | QpdRowFrame |
+| `ART_LIST_QPD_STYLE` | `ART` | 0.5 | MenuRowFrame |
+| `ART_LIST_RIGHT` | `ART` | 0.35 | MenuRowFrame |
 | `ART_SETUP` | `ART` | 0.85 | GridArt |
 | `ART_SHIFT_AXIS` | `ART` | 0.35 | ShiftRangeView |
 | `ART_SHIFT_DIGITAL_FILL` | `ART` | 0.16 | ShiftRangeView |
@@ -393,8 +393,8 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `ART_SHIFT_PANEL_FILL` | `ART` | 0.08 | ShiftRangeView |
 | `ART_SHIFT_TICK_DIM` | `ART` | 0.3 | ShiftRangeView |
 | `ART_SHIFT_UNKNOWN` | `ART` | 0.5 | ShiftRangeView |
-| `ART_TIP_PICTURE_MODES` | `ART` | 0.4 | QpdTip |
-| `ART_TIP_ROOM` | `ART` | 0.08 | QpdTip |
+| `ART_TIP_PICTURE_MODES` | `ART` | 0.4 | HintBlock |
+| `ART_TIP_ROOM` | `ART` | 0.08 | HintBlock |
 | `ART_VOICE_WAVES` | `ART` | 0.3 | OrbView |
 | `ART_VOICE_WAVES_A` | `ART` | 0.5 | OrbView |
 | `ART_VOICE_WAVES_B` | `ART` | 0.85 | OrbView |
@@ -406,7 +406,7 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `DIM_SETUP_BUSY` | `DIM` | 0.45 | Pill, Row, Tile |
 | `DIM_SETUP_LOST` | `DIM` | 0.55 | RemoteArt |
 | `DIM_SKY` | `DIM` | 0.45 | SkyDreamService |
-| `DIM_TILE` | `DIM` | 0.4 | QpdTile |
+| `DIM_TILE` | `DIM` | 0.4 | CardTile |
 | `GLOW_HOME_SHOWCASE` | `GLOW` | 0.08 | TileView |
 | `GLOW_HOME_SHOWCASE_A` | `GLOW` | 0.14 | TileView |
 | `GLOW_HOME_SHOWCASE_B` | `GLOW` | 0.22 | TileView |
@@ -480,8 +480,8 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `SHADOW_HOME_STILL` | `SHADOW` | 0.45 | BackdropView |
 | `SHADOW_HOME_TITLE` | `SHADOW` | 0.25 | ShelfView |
 | `SHADOW_PANEL` | `SHADOW` | 0.8 | LensMode |
-| `SHADOW_QPD` | `SHADOW` | 0.3 | QpdStyle |
-| `SHADOW_SLIDER` | `SHADOW` | 0.35 | QpdSliderRow |
+| `SHADOW_QPD` | `SHADOW` | 0.3 | MenuStyle |
+| `SHADOW_SLIDER` | `SHADOW` | 0.35 | CardSliderRow |
 | `SURFACE_SETUP` | `SURFACE` | 0.92 | SetupActivity |
 | `TINT_CUE_A` | `TINT` | 0.18 | PlayCueView |
 | `TINT_FILES` | `TINT` | 0.16 | FilesActivity |
@@ -512,8 +512,8 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `TRACK_PANEL_TRACK` | `TRACK` | 0.2 | Theme |
 | `TRACK_PANE_KNOB` | `TRACK` | 0.6 | PaneRow |
 | `TRACK_PANE_TRACK` | `TRACK` | 0.25 | PaneRow |
-| `TRACK_QPD_RAIL_CIRCLE_FOCUSED` | `TRACK` | 0.2 | QpdStyle |
-| `TRACK_QPD_SWITCH_ON_FOCUSED` | `TRACK` | 0.95 | QpdStyle |
+| `TRACK_QPD_RAIL_CIRCLE_FOCUSED` | `TRACK` | 0.2 | MenuStyle |
+| `TRACK_QPD_SWITCH_ON_FOCUSED` | `TRACK` | 0.95 | MenuStyle |
 
 The scale: 0, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.15, 0.16, 0.18, 0.2, 0.22, 0.25, 0.28, 0.3, 0.35, 0.4, 0.42, 0.45, 0.5, 0.55, 0.56, 0.6, 0.62, 0.65, 0.66, 0.68, 0.7, 0.72, 0.74, 0.75, 0.78, 0.8, 0.82, 0.84, 0.85, 0.86, 0.88, 0.9, 0.92, 0.94, 0.95, 0.96, 0.98. Only roles and variants are constants; a named white / black is `Theme.Color.WHITE_<NAME>` (an alpha role or variant with a `ladder`).
 
@@ -673,7 +673,7 @@ System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: T
 | `ART_EDIT_PREVIEW_B` | `ART` | 14 | QuickEditSheet |
 | `ART_KEYS` | `ART` | 60 | KeyBindView |
 | `ART_SKY` | `ART` | 1.5 | SkyView |
-| `ART_TIP` | `ART` | 4 | QpdTip |
+| `ART_TIP` | `ART` | 4 | HintBlock |
 | `ART_WALL` | `ART` | 16 | WallColorWindows |
 | `BAR_HOME` | `BAR` | 8 | ShelfView |
 | `BUTTON_HOME_SAFE` | `BUTTON` | 44 | SafeModeView |
@@ -984,7 +984,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `MENU_ROW_PAD_H_STRIP` | `MENU_ROW_PAD_H` | 18 | AdjustStrip |
 | `MENU_ROW_PAD_V_OVERLAY` | `MENU_ROW_PAD_V` | 8 | SignalWindow |
 | `MENU_SECTION_GAP_GAME` | `MENU_SECTION_GAP` | 26 | GmView |
-| `MENU_SECTION_GAP_LIST` | `MENU_SECTION_GAP` | 6 | QpdAll |
+| `MENU_SECTION_GAP_LIST` | `MENU_SECTION_GAP` | 6 | AllSettingsView |
 | `MENU_SECTION_GAP_OUT_CARD` | `MENU_SECTION_GAP` | 2 | OutputSheet |
 | `MENU_SECTION_GAP_OUT_CARD_BOTTOM` | `MENU_SECTION_GAP` | 16 | OutputSheet |
 | `MENU_TEXT_GAP_EDIT` | `MENU_TEXT_GAP` | 12 | QuickEditSheet |

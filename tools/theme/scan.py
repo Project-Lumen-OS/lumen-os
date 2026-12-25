@@ -150,7 +150,7 @@ CALLS = [
 ]
 CALL_RE = re.compile(r"(?<![\w.])(?:new\s+)?(?:[\w.]*\.)?(" + "|".join(p for p, _ in CALLS) + r")\s*\(")
 CALL_CAT = [(re.compile(r"^(?:" + p + r")$"), c) for p, c in CALLS]
-# text helpers of the apps (QpdStyle.text(c, 22, 600, INK), Theme.font(600, 22), inter(c, 600)): a number of 100 or
+# text helpers of the apps (MenuStyle.text(c, 22, 600, INK), Theme.font(600, 22), inter(c, 600)): a number of 100 or
 # more is a weight, a smaller one a text size
 TEXT_HELPER = re.compile(r"(?<![\w])(?:[\w]+\.)?(text|textPaint|font|inter|label|caption|title)\s*\(")
 # design sizes through a scale helper (px(24), dp(12), pxf(c, 30)) that no call above claimed: geometry, reported in
@@ -167,7 +167,7 @@ TYPEFACE = re.compile(r"\bTypeface\.(create|DEFAULT_BOLD|BOLD|ITALIC|BOLD_ITALIC
 # design constants declared by name: static final int|float NAME = <literal>
 STATIC_FINAL = re.compile(r"\bstatic\s+final\s+(?:int|float|long|double)\s+[A-Z]")
 DECLARATOR = re.compile(r"\b([A-Z][A-Z0-9_]*)\s*=\s*(" + NUM + r")\s*(?=[;,])")
-# classes that hold measures by name (QpdStyle, SignalLook, PaneStyle, SignalPlace, Theme copies)
+# classes that hold measures by name (MenuStyle, SignalLook, PaneStyle, SignalPlace, Theme copies)
 STYLE_FILE = re.compile(r"(Style|Look|Theme|Tokens|Place|Sizes|Metrics|Dims)\.java$")
 CONST_CAT = [
     (re.compile(r"(^|_)(TEXT_SIZE|TITLE_SIZE|SIZE_TEXT|FONT)$|(TITLE|TEXT|LABEL|VALUE|BODY|CAPTION|HEADER|DESC)_SIZE$"

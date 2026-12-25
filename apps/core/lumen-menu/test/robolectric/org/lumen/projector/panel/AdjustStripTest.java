@@ -26,7 +26,7 @@ public final class AdjustStripTest {
     @Before
     public void setUp() {
         NamedResources.use(R.class);
-        QpdStyle.theme(false);                                 // a menu of another test may have left the light one
+        MenuStyle.theme(false);                                 // a menu of another test may have left the light one
     }
 
     private static Drawn draw(AdjustStrip s) { return Drawn.of(s, AdjustStrip.W, AdjustStrip.H, 0); }

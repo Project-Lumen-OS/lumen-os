@@ -24,7 +24,7 @@ import org.lumen.projector.geometry.ZoomSession.State;
 import org.lumen.projector.geometry.ZoomSession.Why;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 
 /**
  * Zoom and shift, one screen for every projector: {@link ZoomSession} works, {@link ZoomStage} draws, {@link ZoomKind} says what the
@@ -252,12 +252,12 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     @Override protected void onShown(View root) {
         stage.requestFocus();
         root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(Theme.PANEL_FADE_MS).start();
+        root.animate().alpha(1f).setDuration(PanelTheme.PANEL_FADE_MS).start();
     }
 
     @Override protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(Theme.PANEL_EXIT_MS).withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS).withEndAction(end).start();
     }
 
     @Override protected void onDismissed() {

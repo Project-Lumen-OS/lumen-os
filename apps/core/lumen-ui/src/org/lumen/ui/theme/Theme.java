@@ -357,9 +357,9 @@ public final class Theme {
         @ThemeAlpha public static final float ART_GAME_T_VALUE = 0.85f;
         /** Variant of ART: AkWarpView. */
         @ThemeAlpha public static final float ART_KEYSTONE = 0.35f;
-        /** Variant of ART: QpdRowFrame. */
+        /** Variant of ART: MenuRowFrame. */
         @ThemeAlpha public static final float ART_LIST_QPD_STYLE = 0.5f;
-        /** Variant of ART: QpdRowFrame. */
+        /** Variant of ART: MenuRowFrame. */
         @ThemeAlpha public static final float ART_LIST_RIGHT = 0.35f;
         /** Variant of ART: GridArt. */
         @ThemeAlpha public static final float ART_SETUP = 0.85f;
@@ -381,9 +381,9 @@ public final class Theme {
         @ThemeAlpha public static final float ART_SHIFT_TICK_DIM = 0.3f;
         /** Variant of ART: ShiftRangeView. */
         @ThemeAlpha public static final float ART_SHIFT_UNKNOWN = 0.5f;
-        /** Variant of ART: QpdTip. */
+        /** Variant of ART: HintBlock. */
         @ThemeAlpha public static final float ART_TIP_PICTURE_MODES = 0.4f;
-        /** Variant of ART: QpdTip. */
+        /** Variant of ART: HintBlock. */
         @ThemeAlpha public static final float ART_TIP_ROOM = 0.08f;
         /** Variant of ART: OrbView. */
         @ThemeAlpha public static final float ART_VOICE_WAVES = 0.3f;
@@ -407,7 +407,7 @@ public final class Theme {
         @ThemeAlpha public static final float DIM_SETUP_LOST = 0.55f;
         /** Variant of DIM: SkyDreamService. */
         @ThemeAlpha public static final float DIM_SKY = 0.45f;
-        /** Variant of DIM: QpdTile. */
+        /** Variant of DIM: CardTile. */
         @ThemeAlpha public static final float DIM_TILE = 0.4f;
         /** Variant of GLOW: TileView. */
         @ThemeAlpha public static final float GLOW_HOME_SHOWCASE = 0.08f;
@@ -555,9 +555,9 @@ public final class Theme {
         @ThemeAlpha public static final float SHADOW_HOME_TITLE = 0.25f;
         /** Variant of SHADOW: LensMode. */
         @ThemeAlpha public static final float SHADOW_PANEL = 0.8f;
-        /** Variant of SHADOW: QpdStyle. */
+        /** Variant of SHADOW: MenuStyle. */
         @ThemeAlpha public static final float SHADOW_QPD = 0.3f;
-        /** Variant of SHADOW: QpdSliderRow. */
+        /** Variant of SHADOW: CardSliderRow. */
         @ThemeAlpha public static final float SHADOW_SLIDER = 0.35f;
         /** Variant of SURFACE: SetupActivity. */
         @ThemeAlpha public static final float SURFACE_SETUP = 0.92f;
@@ -619,9 +619,9 @@ public final class Theme {
         @ThemeAlpha public static final float TRACK_PANE_KNOB = 0.6f;
         /** Variant of TRACK: PaneRow. */
         @ThemeAlpha public static final float TRACK_PANE_TRACK = 0.25f;
-        /** Variant of TRACK: QpdStyle. */
+        /** Variant of TRACK: MenuStyle. */
         @ThemeAlpha public static final float TRACK_QPD_RAIL_CIRCLE_FOCUSED = 0.2f;
-        /** Variant of TRACK: QpdStyle. */
+        /** Variant of TRACK: MenuStyle. */
         @ThemeAlpha public static final float TRACK_QPD_SWITCH_ON_FOCUSED = 0.95f;
     }
 
@@ -1075,7 +1075,7 @@ public final class Theme {
         @ThemeDimen public static final int ART_KEYS = 60;
         /** Variant of ART: SkyView. */
         @ThemeDimen public static final float ART_SKY = 1.5f;
-        /** Variant of ART: QpdTip. */
+        /** Variant of ART: HintBlock. */
         @ThemeDimen public static final int ART_TIP = 4;
         /** Variant of ART: WallColorWindows. */
         @ThemeDimen public static final int ART_WALL = 16;
@@ -1692,7 +1692,7 @@ public final class Theme {
         @ThemeDimen public static final int MENU_ROW_PAD_V_OVERLAY = 8;
         /** Variant of MENU_SECTION_GAP: GmView. */
         @ThemeDimen public static final int MENU_SECTION_GAP_GAME = 26;
-        /** Variant of MENU_SECTION_GAP: QpdAll. */
+        /** Variant of MENU_SECTION_GAP: AllSettingsView. */
         @ThemeDimen public static final int MENU_SECTION_GAP_LIST = 6;
         /** Variant of MENU_SECTION_GAP: OutputSheet. */
         @ThemeDimen public static final int MENU_SECTION_GAP_OUT_CARD = 2;

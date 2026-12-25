@@ -66,7 +66,7 @@ public final class MirroredMenuTest {
 
     private void arabic() { RuntimeEnvironment.setQualifiers("+ar-ldrtl"); }
 
-    private QpdAll all() { return MenuOnScreen.all(screen.root(), QpdAll.class).get(0); }
+    private AllSettingsView all() { return MenuOnScreen.all(screen.root(), AllSettingsView.class).get(0); }
 
     private View rail() { return all().getChildAt(0); }
 
@@ -74,7 +74,7 @@ public final class MirroredMenuTest {
 
     /** How far the letters of {@code v} are from its left and from its right edge, in the light colours of the day and in the dark ones. */
     private static int[] margins(View v) {
-        Drawn d = Drawn.onScreen(v, QpdStyle.PANEL);
+        Drawn d = Drawn.onScreen(v, MenuStyle.PANEL);
         int behind = d.light(v.getWidth() / 2.0, 3);
         int left = -1, right = -1;
         for (int x = 0; x < v.getWidth(); x++) {
@@ -126,7 +126,7 @@ public final class MirroredMenuTest {
             start();
             screen.settings(MenuSpec.PICTURE, "picture.pq.brightness");
             View row = frame(screen.row("picture.pq.brightness"));
-            Drawn d = Drawn.onScreen(row, QpdStyle.PANEL);
+            Drawn d = Drawn.onScreen(row, MenuStyle.PANEL);
             int left = 0, right = 0;
             for (int x = 0; x < row.getWidth(); x++) for (int y = 0; y < row.getHeight(); y++) if (d.accent(x, y)) { if (x < row.getWidth() / 2) left++; else right++; }
             assertWithMessage("arabic " + arabic + ": " + left + " blue on the left, " + right + " on the right").that(left).isGreaterThan(right);
@@ -188,7 +188,7 @@ public final class MirroredMenuTest {
             start();
             screen.show(MenuSpec.PICTURE);
             assertThat(screen.lines()).hasSize(2);
-            heads.add(marginsOf(QpdSide.Header.class));
+            heads.add(marginsOf(PopupParts.Header.class));
         }
         mirrored("head", heads.get(0), heads.get(1));
     }
@@ -207,7 +207,7 @@ public final class MirroredMenuTest {
             assertThat(screen.tile(QuickCatalog.EDIT).requestFocus()).isTrue();
             screen.press(MenuOnScreen.OK);
             MenuOnScreen.idle(1_000);
-            heads.add(marginsOf(QpdSide.Header.class));
+            heads.add(marginsOf(PopupParts.Header.class));
             lines.add(marginsOf(QuickEditSheet.Pick.class));
             words.add(marginsOf(QuickEditSheet.Label.class));
         }
@@ -245,7 +245,7 @@ public final class MirroredMenuTest {
     /** How far the bright marks of the row in focus are from the end where its value stands. */
     private int brightFromTheEnd(boolean arabic) {
         View row = frame(screen.row("picture.memc"));
-        Drawn d = Drawn.onScreen(row, QpdStyle.PANEL);
+        Drawn d = Drawn.onScreen(row, MenuStyle.PANEL);
         for (int i = 0; i < row.getWidth(); i++) {
             int x = arabic ? i : row.getWidth() - 1 - i;
             for (int y = row.getHeight() / 4; y < row.getHeight() * 3 / 4; y++) if (d.bright(x, y)) return i;

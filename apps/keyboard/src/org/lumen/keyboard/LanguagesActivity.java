@@ -40,7 +40,7 @@ public final class LanguagesActivity extends Activity {
     private static final int ACCENT = Theme.Color.LUMEN_BLUE;
     private static final int TEXT = LumenTheme.DARK.text1;
     private static final int MUTED = Palette.alpha(TEXT, Theme.Alpha.MUTED);
-    /** The Lumen menu switch (QpdStyle): white track on a focused row, a pale outline when off. */
+    /** The Lumen menu switch (MenuStyle): white track on a focused row, a pale outline when off. */
     private static final int SWITCH_FOCUSED = Theme.Color.WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED;
     private static final int SWITCH_OFF = Theme.Color.WHITE_TRACK_LANGUAGES_SWITCH_OFF;
     private static final TextStyle TITLE = Theme.Text.HEADLINE,

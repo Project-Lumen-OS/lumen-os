@@ -16,7 +16,7 @@ import org.lumen.menu.EdgeFrame;
 import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
@@ -108,24 +108,24 @@ public final class ZoomStage extends FrameLayout {
         LinearLayout bottom = new LinearLayout(c);
         bottom.setOrientation(LinearLayout.VERTICAL);
         bottom.setGravity(Gravity.CENTER_HORIZONTAL);
-        title = text(c, TITLE, Theme.TEXT);
-        line = text(c, LINE, Theme.TEXT_DIM);
+        title = text(c, TITLE, PanelTheme.TEXT);
+        line = text(c, LINE, PanelTheme.TEXT_DIM);
         // full width rows, centred text: the block never resizes with its words (no line jumps, no scrolled text)
         bottom.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        ll.topMargin = Theme.px(c, LINE_GAP);
+        ll.topMargin = PanelTheme.px(c, LINE_GAP);
         bottom.addView(line, ll);                                    // always laid out: the title never jumps
         LayoutParams blp = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        blp.bottomMargin = Theme.px(c, TITLE_UP);
+        blp.bottomMargin = PanelTheme.px(c, TITLE_UP);
         addView(bottom, blp);
 
         guide = new KeyGuide(c);
         LayoutParams glp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        glp.bottomMargin = Theme.px(c, GUIDE_UP);                   // stock GuideZoomMoveView: 72 px up, clear of the down arrow
+        glp.bottomMargin = PanelTheme.px(c, GUIDE_UP);                   // stock GuideZoomMoveView: 72 px up, clear of the down arrow
         addView(guide, glp);
         showTitle(false);
         showGuide();
@@ -135,12 +135,12 @@ public final class ZoomStage extends FrameLayout {
     /** The tabs pill: Size and Position with their icons, the white slider under the selected one. */
     private void addTabs(Context c) {
         FrameLayout pill = new FrameLayout(c);
-        int pad = Theme.px(c, 16);
+        int pad = PanelTheme.px(c, 16);
         pill.setPadding(pad, pad, pad, pad);
-        pill.setBackground(round(PILL, Theme.px(c, 48)));
+        pill.setBackground(round(PILL, PanelTheme.px(c, 48)));
         tabs = pill;
         slider = new View(c);
-        slider.setBackground(round(SLIDER, Theme.px(c, 32)));
+        slider.setBackground(round(SLIDER, PanelTheme.px(c, 32)));
         pill.addView(slider, new LayoutParams(0, 0, Gravity.LEFT | Gravity.TOP));     // sized to the selected tab
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -155,7 +155,7 @@ public final class ZoomStage extends FrameLayout {
                 Gravity.LEFT | Gravity.TOP));
         LayoutParams lp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        lp.topMargin = Theme.px(c, Space.OFFSET_ZOOM_TABS);
+        lp.topMargin = PanelTheme.px(c, Space.OFFSET_ZOOM_TABS);
         addView(pill, lp);
         row.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> moveSlider(false));
         tabColours();
@@ -165,13 +165,13 @@ public final class ZoomStage extends FrameLayout {
         LinearLayout t = new LinearLayout(c);
         t.setOrientation(LinearLayout.HORIZONTAL);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setPadding(Theme.px(c, Space.BUTTON_PAD_H_ZOOM_TAB), Theme.px(c, Space.BUTTON_PAD_V),
-                Theme.px(c, Space.BUTTON_PAD_H_ZOOM_TAB), Theme.px(c, Space.BUTTON_PAD_V));
-        int side = Theme.px(c, 32);
+        t.setPadding(PanelTheme.px(c, Space.BUTTON_PAD_H_ZOOM_TAB), PanelTheme.px(c, Space.BUTTON_PAD_V),
+                PanelTheme.px(c, Space.BUTTON_PAD_H_ZOOM_TAB), PanelTheme.px(c, Space.BUTTON_PAD_V));
+        int side = PanelTheme.px(c, 32);
         t.addView(icon, new LinearLayout.LayoutParams(side, side));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart(Theme.px(c, Space.ITEM_GAP_ZOOM_TAB));
+        lp.setMarginStart(PanelTheme.px(c, Space.ITEM_GAP_ZOOM_TAB));
         t.addView(label, lp);
         return t;
     }

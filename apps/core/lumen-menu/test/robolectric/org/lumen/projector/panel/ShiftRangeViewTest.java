@@ -38,7 +38,7 @@ public final class ShiftRangeViewTest {
     @Before
     public void setUp() {
         NamedResources.use(R.class);
-        QpdStyle.theme(false);                                 // a menu of another test may have left the light one
+        MenuStyle.theme(false);                                 // a menu of another test may have left the light one
         app = RuntimeEnvironment.getApplication();
     }
 
@@ -47,7 +47,7 @@ public final class ShiftRangeViewTest {
     private Drawn range(LensSpot at) {
         ShiftRangeView v = new ShiftRangeView(app);
         v.show(at);
-        return Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
+        return Drawn.of(v, 2 * M, 2 * M, MenuStyle.PANEL);
     }
 
     private static LensSpot at(String horizontal, String vertical) { return LensSpot.of(horizontal, vertical, 0, LensSpot.Motion.RESTS); }
@@ -78,24 +78,24 @@ public final class ShiftRangeViewTest {
             { addView(v, new LayoutParams(2 * M, 2 * M)); }
         });
         v.show(PictureSpot.of(rightHalf, 3840, 2160, PictureSpot.LEFT));
-        Drawn a = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
+        Drawn a = Drawn.of(v, 2 * M, 2 * M, MenuStyle.PANEL);
         assertThat(a.accent(452, 260) && a.accent(260, 180)).isTrue();
         assertThat(a.accent(68, 180)).isFalse();
         v.show(PictureSpot.of(leftHalf, 3840, 2160, PictureSpot.RIGHT));
-        Drawn b = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
+        Drawn b = Drawn.of(v, 2 * M, 2 * M, MenuStyle.PANEL);
         assertThat(b.accent(452, 260)).isTrue();
         assertThat(b.accent(68, 180)).isFalse();
         frames[0] = 0;
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ShiftRangeView.GLIDE_MS));
         assertThat(frames[0]).isGreaterThan(0);                // the next frame was asked for
-        Drawn c = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
+        Drawn c = Drawn.of(v, 2 * M, 2 * M, MenuStyle.PANEL);
         assertThat(c.accent(68, 180)).isTrue();
         assertThat(c.accent(452, 180)).isFalse();
         frames[0] = 0;
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
         assertThat(frames[0]).isEqualTo(0);                    // it stands, and nothing is drawn for it any more
         v.digital(true);
-        Drawn d = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
+        Drawn d = Drawn.of(v, 2 * M, 2 * M, MenuStyle.PANEL);
         assertThat(d.bright(68, 180)).isTrue();
         assertThat(d.accent(68, 180)).isFalse();
     }

@@ -30,8 +30,8 @@ final class QuickEditMode {
     interface Host {
         /** Draws {@code l} on the card now (the preview). */
         void preview(QuickLayout l);
-        QpdCard card();
-        QpdPanel panel();
+        QuickCardView card();
+        MenuView panel();
         CharSequence title(String id);
         int icon(String id);
         CharSequence groupTitle(String group);
@@ -76,7 +76,7 @@ final class QuickEditMode {
 
     private CharSequence s(int res) { return app.getText(res); }
 
-    private QpdCard card() { return host.card(); }
+    private QuickCardView card() { return host.card(); }
 
     /** The menu sits on the right (MenuLook): the sheet is left of the card, so LEFT / RIGHT swap between them. */
     private boolean right() { return host.panel().isRight(); }
@@ -84,10 +84,10 @@ final class QuickEditMode {
     // ------------------------------------------------------------------ keys
     private static int dirOf(int k) {
         switch (k) {
-            case KeyEvent.KEYCODE_DPAD_UP: return QpdLayout.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return QpdLayout.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return QpdLayout.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return QpdLayout.RIGHT;
+            case KeyEvent.KEYCODE_DPAD_UP: return MenuLayout.UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return MenuLayout.DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return MenuLayout.LEFT;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return MenuLayout.RIGHT;
             default: return -1;
         }
     }
@@ -119,12 +119,12 @@ final class QuickEditMode {
     }
 
     private void cardMove(int dir) {
-        QpdCard c = card();
+        QuickCardView c = card();
         int[] at = c.focusedCell();
         if (at == null) { c.focusRemembered(); return; }
-        int[] to = QpdLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false, false, c::span);
+        int[] to = MenuLayout.move(c.rows(), at[0], at[1], dir, k -> false, k -> false, false, c::span);
         if (to == null) {
-            if (QpdLayout.toward(dir, right()) == QpdLayout.RIGHT) focusSheet(null);   // the key towards the sheet
+            if (MenuLayout.toward(dir, right()) == MenuLayout.RIGHT) focusSheet(null);   // the key towards the sheet
             return;
         }
         View v = c.cell(c.rows().get(to[0]).get(to[1]));
@@ -134,11 +134,11 @@ final class QuickEditMode {
     private void sheetMove(int dir) {
         View f = sheet.findFocus();
         if (f == null) { focusSheet(null); return; }
-        int fd = dir == QpdLayout.UP ? View.FOCUS_UP : dir == QpdLayout.DOWN ? View.FOCUS_DOWN
-                : dir == QpdLayout.LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
+        int fd = dir == MenuLayout.UP ? View.FOCUS_UP : dir == MenuLayout.DOWN ? View.FOCUS_DOWN
+                : dir == MenuLayout.LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
         View n = android.view.FocusFinder.getInstance().findNextFocus(sheet, f, fd);   // inside the sheet only
         if (n != null) { n.requestFocus(fd); return; }
-        if (QpdLayout.toward(dir, right()) == QpdLayout.LEFT) {         // the key towards the card
+        if (MenuLayout.toward(dir, right()) == MenuLayout.LEFT) {         // the key towards the card
             if (selected != null && card().cell(selected) != null) card().cell(selected).requestFocus();
             else card().focusRemembered();
         }
@@ -285,7 +285,7 @@ final class QuickEditMode {
         if (ed.catalog().get(id) == null) return;
         selected = id;
         mode = INSPECTOR;
-        card().setMark(id, QpdTile.MARK_SELECTED);
+        card().setMark(id, CardTile.MARK_SELECTED);
         showInspector(null);
     }
 
@@ -353,7 +353,7 @@ final class QuickEditMode {
         if (r == EditResult.FULL) { host.toast(R.string.lumen_qe_full); return; }
         if (r != EditResult.DONE) return;
         host.preview(ed.layout());
-        card().setMark(selected, QpdTile.MARK_SELECTED);
+        card().setMark(selected, CardTile.MARK_SELECTED);
         showInspector(LOOK + p.token);
     }
 
@@ -383,7 +383,7 @@ final class QuickEditMode {
     }
 
     private void markMoving() {
-        card().setMark(selected, QpdTile.MARK_MOVING);
+        card().setMark(selected, CardTile.MARK_MOVING);
         View v = card().cell(selected);
         if (v != null) v.requestFocus();
         else card().post(() -> { View w = card().cell(selected); if (w != null) w.requestFocus(); });
@@ -405,7 +405,7 @@ final class QuickEditMode {
             backToList(was);
             return;
         }
-        card().setMark(selected, QpdTile.MARK_SELECTED);
+        card().setMark(selected, CardTile.MARK_SELECTED);
         showInspector(MOVE_KEY);
     }
 
@@ -419,7 +419,7 @@ final class QuickEditMode {
             backToList(was);
             return;
         }
-        card().setMark(selected, QpdTile.MARK_SELECTED);
+        card().setMark(selected, CardTile.MARK_SELECTED);
         showInspector(MOVE_KEY);
     }
 

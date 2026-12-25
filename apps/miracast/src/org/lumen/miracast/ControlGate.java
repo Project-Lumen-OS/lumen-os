@@ -8,7 +8,7 @@ import android.util.Log;
 
 /**
  * Other Lumen apps find the receiver by its control provider (content://org.lumen.miracast): the projector's quick menu
- * builds its screen mirroring tile only when that provider resolves (lumen-menu QpdMirror.installed), and the projector
+ * builds its screen mirroring tile only when that provider resolves (lumen-menu MirroringPage.installed), and the projector
  * app tells Lumen Home to hide its tile without it. So on a unit without Wi-Fi Direct the provider is switched off, and
  * on again once Wi-Fi Direct is proven (core/P2pCapability.providerOn). PackageManager keeps the state over reboots, so
  * a unit decided once shows the right menu from the first second of the next boot.

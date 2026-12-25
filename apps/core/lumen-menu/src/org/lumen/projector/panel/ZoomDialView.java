@@ -8,7 +8,7 @@ import android.graphics.RectF;
 import android.view.View;
 
 import org.lumen.menu.ZoomDial;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Ui;
 
@@ -86,7 +86,7 @@ public final class ZoomDialView extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int side = Theme.px(getContext(), ZoomDial.DESIGN);
+        int side = PanelTheme.px(getContext(), ZoomDial.DESIGN);
         setMeasuredDimension(side, side);
     }
 

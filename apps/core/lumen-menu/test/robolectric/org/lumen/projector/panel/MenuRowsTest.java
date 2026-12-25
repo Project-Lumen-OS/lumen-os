@@ -118,7 +118,7 @@ public final class MenuRowsTest {
         idle(1_000);
     }
 
-    private QpdPanel panel() { return (QpdPanel) menu.host().current(); }
+    private MenuView panel() { return (MenuView) menu.host().current(); }
 
     private void press(int key) {
         View window = panel().rootView().getRootView();
@@ -126,7 +126,7 @@ public final class MenuRowsTest {
         window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
     }
 
-    private void press(QpdTile t) {
+    private void press(CardTile t) {
         assertThat(t.requestFocus()).isTrue();
         press(KeyEvent.KEYCODE_DPAD_CENTER);
     }
@@ -138,8 +138,8 @@ public final class MenuRowsTest {
         return out;
     }
 
-    private QpdTile tile(String key) {
-        for (QpdTile t : all(panel().rootView(), QpdTile.class)) if (key.equals(t.key)) return t;
+    private CardTile tile(String key) {
+        for (CardTile t : all(panel().rootView(), CardTile.class)) if (key.equals(t.key)) return t;
         throw new AssertionError("no tile " + key);
     }
 

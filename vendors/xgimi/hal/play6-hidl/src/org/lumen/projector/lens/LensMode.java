@@ -39,7 +39,7 @@ import org.lumen.projector.power.LevelLoan;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Motion;
@@ -306,29 +306,29 @@ public final class LensMode extends Panel {
 
         caption = new LinearLayout(c);
         caption.setOrientation(LinearLayout.VERTICAL);
-        caption.setPadding(Theme.px(c, Space.PAGE_PAD_H), 0, Theme.px(c, Space.PAGE_PAD_H), Theme.px(c, Space.PAGE_PAD_V_PANEL_CAPTION));
-        TextView title = text(c, Text.HEADLINE.size, Theme.TEXT);
+        caption.setPadding(PanelTheme.px(c, Space.PAGE_PAD_H), 0, PanelTheme.px(c, Space.PAGE_PAD_H), PanelTheme.px(c, Space.PAGE_PAD_V_PANEL_CAPTION));
+        TextView title = text(c, Text.HEADLINE.size, PanelTheme.TEXT);
         title.setText(nameRes(lens));
         caption.addView(title);
-        TextView hint = text(c, Text.HINT.size, Theme.TEXT_DIM);
+        TextView hint = text(c, Text.HINT.size, PanelTheme.TEXT_DIM);
         hint.setText(R.string.p6_lens_hint);
-        hint.setPadding(0, Theme.px(c, Space.CARD_PAD_V_PANEL), 0, 0);
+        hint.setPadding(0, PanelTheme.px(c, Space.CARD_PAD_V_PANEL), 0, 0);
         caption.addView(hint);
         caption.setAlpha(0f);
         root.addView(caption, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
 
-        level = text(c, Text.BODY_STRONG.size, Theme.TEXT);
-        level.setPadding(Theme.px(c, Space.INSET_PANEL), Theme.px(c, Space.TEXT_GAP), Theme.px(c, Space.INSET_PANEL),
-                Theme.px(c, Space.TEXT_GAP));
+        level = text(c, Text.BODY_STRONG.size, PanelTheme.TEXT);
+        level.setPadding(PanelTheme.px(c, Space.INSET_PANEL), PanelTheme.px(c, Space.TEXT_GAP), PanelTheme.px(c, Space.INSET_PANEL),
+                PanelTheme.px(c, Space.TEXT_GAP));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(Theme.NOTIFY_BG);
-        bg.setCornerRadius(Theme.pxf(c, Theme.NOTIFY_RADIUS));
+        bg.setColor(PanelTheme.NOTIFY_BG);
+        bg.setCornerRadius(PanelTheme.pxf(c, PanelTheme.NOTIFY_RADIUS));
         level.setBackground(bg);
         level.setAlpha(0f);
         FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        llp.setMargins(0, Theme.px(c, Space.EDGE_PANEL), Theme.px(c, Space.EDGE_PANEL), 0);
+        llp.setMargins(0, PanelTheme.px(c, Space.EDGE_PANEL), PanelTheme.px(c, Space.EDGE_PANEL), 0);
         root.addView(level, llp);
         return root;
     }
@@ -346,9 +346,9 @@ public final class LensMode extends Panel {
 
     private static TextView text(Context c, float designSize, int color) {
         TextView t = new TextView(c);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, designSize));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, PanelTheme.pxf(c, designSize));
         t.setTextColor(color);
-        t.setShadowLayer(Theme.pxf(c, Elevation.E6), 0, 0, Color.BLACK_SHADOW_PANEL);
+        t.setShadowLayer(PanelTheme.pxf(c, Elevation.E6), 0, 0, Color.BLACK_SHADOW_PANEL);
         return t;
     }
 

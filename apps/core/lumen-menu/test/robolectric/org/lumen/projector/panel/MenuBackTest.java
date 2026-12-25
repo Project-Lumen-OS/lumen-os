@@ -100,7 +100,7 @@ public final class MenuBackTest {
 
     private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
 
-    private QpdPanel panel() { return (QpdPanel) OverlayPanelHost.get(app).current(); }
+    private MenuView panel() { return (MenuView) OverlayPanelHost.get(app).current(); }
 
     private void press(int... keys) {
         for (int k : keys) {
@@ -118,7 +118,7 @@ public final class MenuBackTest {
 
     /** Where the menu is: "closed", "card", else the section with its depth and "rail" or "list", or "popup". */
     private String where() {
-        QpdPanel p = panel();
+        MenuView p = panel();
         if (p == null || !p.isShowing()) return "closed";
         if (p.depth() == 1) return "card";
         View f = p.rootView().findFocus();
@@ -228,14 +228,14 @@ public final class MenuBackTest {
             assertThat(first.getClass().getSimpleName()).isEqualTo(tile[1]);
             press(BACK);
             assertThat(where()).isEqualTo("card");
-            assertThat(((QpdTile) panel().rootView().findFocus()).key).isEqualTo(tile[0]);
+            assertThat(((CardTile) panel().rootView().findFocus()).key).isEqualTo(tile[0]);
         }
     }
 
-    private static QpdTile tile(View v, String key) {
-        if (v instanceof QpdTile && key.equals(((QpdTile) v).key)) return (QpdTile) v;
+    private static CardTile tile(View v, String key) {
+        if (v instanceof CardTile && key.equals(((CardTile) v).key)) return (CardTile) v;
         for (int i = 0; v instanceof ViewGroup && i < ((ViewGroup) v).getChildCount(); i++) {
-            QpdTile t = tile(((ViewGroup) v).getChildAt(i), key);
+            CardTile t = tile(((ViewGroup) v).getChildAt(i), key);
             if (t != null) return t;
         }
         return null;

@@ -21,7 +21,7 @@ public final class MenuProfile {
     public static final int SCHEMA = 1;
 
     /**
-     * Hint pictures lumen-menu can draw (QpdTip). A profile names one only where the stock menu has that picture. The
+     * Hint pictures lumen-menu can draw (HintBlock). A profile names one only where the stock menu has that picture. The
      * focus guide has one per remote kind: the model's own remote decides it (vendors/<vendor>/remotes/focus_guide.tsv).
      */
     public static final Set<String> HINT_PICTURES = set("picture_mode", "rear_projection", "eye_follow", "eye_rest",

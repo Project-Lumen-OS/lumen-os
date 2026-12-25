@@ -95,7 +95,7 @@ public final class MenuPlacesTest {
 
     private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
 
-    private QpdPanel panel() { return (QpdPanel) OverlayPanelHost.get(app).current(); }
+    private MenuView panel() { return (MenuView) OverlayPanelHost.get(app).current(); }
 
     /** The title of the page a request opens in a closed menu, "card" for the card alone. */
     private String opens(String action, String section) {
@@ -103,7 +103,7 @@ public final class MenuPlacesTest {
         idle(2_000);
         menu.show(MenuRequest.place(action, section));
         idle(1_000);
-        QpdPanel p = panel();
+        MenuView p = panel();
         assertThat(p != null && p.isShowing()).isTrue();
         return p.depth() == 1 ? "card" : String.valueOf(p.currentPage().getTitle());
     }

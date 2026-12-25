@@ -37,8 +37,8 @@ import org.lumen.ui.theme.TextStyle;
  *    is mirrored.
  * Panel width 0.34 x W (~650 px, stock analysis decision "Panel window").
  */
-public final class Theme {
-    private Theme() {}
+public final class PanelTheme {
+    private PanelTheme() {}
 
     public static final float DESIGN_WIDTH = Ui.DESIGN_W;
 

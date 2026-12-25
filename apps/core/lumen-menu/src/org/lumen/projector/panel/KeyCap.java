@@ -15,7 +15,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 
 /**
  * A remote key drawn as a round cap for a key guide, in the look of the stock zoom screen's guide icons (newsettings
@@ -57,9 +57,9 @@ public final class KeyCap extends Drawable {
     /** The key's name for logs. */
     public static String name(int key) { return key >= 0 && key < NAMES.length ? NAMES[key] : "?"; }
 
-    @Override public int getIntrinsicWidth() { return Theme.px(ctx, BOX); }
+    @Override public int getIntrinsicWidth() { return PanelTheme.px(ctx, BOX); }
 
-    @Override public int getIntrinsicHeight() { return Theme.px(ctx, BOX); }
+    @Override public int getIntrinsicHeight() { return PanelTheme.px(ctx, BOX); }
 
     @Override
     public void draw(Canvas c) {

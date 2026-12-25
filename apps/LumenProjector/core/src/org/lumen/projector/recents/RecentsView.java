@@ -27,7 +27,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.projector.R;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
@@ -55,7 +55,7 @@ import org.lumen.ui.theme.Theme.Text;
  * shadow. Keys: OK = switch; DOWN = the card's "Close" pill (OK closes); long-press OK on a card = close;
  * UP = "Close all"; BACK / long-press HOME again = dismiss (RecentsActivity). Closing a card collapses it
  * in 180 ms and focus moves to the neighbour; after the last one "No open apps" shows briefly.
- * All sizes are design px of a 1920-wide UI (Theme.px).
+ * All sizes are design px of a 1920-wide UI (PanelTheme.px).
  */
 final class RecentsView extends FrameLayout {
     interface Listener {
@@ -237,14 +237,14 @@ final class RecentsView extends FrameLayout {
     }
 
     private int px(float design) {
-        return Theme.px(getContext(), design);
+        return PanelTheme.px(getContext(), design);
     }
 
     private TextView text(Context c, CharSequence s, float size, int color) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, PanelTheme.pxf(c, size));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         return t;
@@ -358,13 +358,13 @@ final class RecentsView extends FrameLayout {
         CardView(Context c, RecentsModel.Card d) {
             super(c);
             data = d;
-            radius = Theme.pxf(c, CARD_R);
+            radius = PanelTheme.pxf(c, CARD_R);
             setFocusable(true);
             setClickable(true);
             setDefaultFocusHighlightEnabled(false);
             setContentDescription(d.label);
             ring.setStyle(Paint.Style.STROKE);
-            ring.setStrokeWidth(Theme.pxf(c, Stroke.W4));
+            ring.setStrokeWidth(PanelTheme.pxf(c, Stroke.W4));
             ring.setColor(TEXT);
             setOutlineProvider(new ViewOutlineProvider() {
                 @Override public void getOutline(View v, Outline o) {
@@ -384,7 +384,7 @@ final class RecentsView extends FrameLayout {
                 float s = 1f + (FOCUS_SCALE - 1f) * f;
                 setScaleX(s);
                 setScaleY(s);
-                setElevation(Theme.pxf(getContext(), Elevation.E18) * f);
+                setElevation(PanelTheme.pxf(getContext(), Elevation.E18) * f);
                 invalidate();
             });
             anim.start();

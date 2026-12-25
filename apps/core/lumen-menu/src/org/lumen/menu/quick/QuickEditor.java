@@ -11,7 +11,7 @@ import java.util.List;
  * the pencil are never removed. Nothing is stored here; {@link #toStore} says what the store gets when done.
  */
 public final class QuickEditor {
-    /** Directions of {@link #move}, the QpdLayout values. */
+    /** Directions of {@link #move}, the MenuLayout values. */
     public static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
 
     private final QuickCatalog cat;

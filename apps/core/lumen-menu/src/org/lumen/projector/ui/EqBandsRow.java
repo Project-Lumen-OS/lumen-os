@@ -70,13 +70,13 @@ public class EqBandsRow extends Row {
         for (int i = 0; i < n; i++) sp = Math.max(sp, Math.max(Math.abs(min[i]), Math.abs(max[i])));
         span = sp;
         listener = l;
-        track = Theme.fill(Theme.TRACK);
-        fill = Theme.fill(Theme.TEXT_DIM);
-        fillSel = Theme.fill(Theme.ACCENT);
-        knob = Theme.fill(Theme.TEXT);
-        zero = Theme.fill(Theme.TEXT_DIM);
-        small = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT_DIM);
-        smallBold = Theme.text(c, Text.STOCK_NOTIFY_TEXT_BOLD, Theme.TEXT);
+        track = PanelTheme.fill(PanelTheme.TRACK);
+        fill = PanelTheme.fill(PanelTheme.TEXT_DIM);
+        fillSel = PanelTheme.fill(PanelTheme.ACCENT);
+        knob = PanelTheme.fill(PanelTheme.TEXT);
+        zero = PanelTheme.fill(PanelTheme.TEXT_DIM);
+        small = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT_DIM);
+        smallBold = PanelTheme.text(c, Text.STOCK_NOTIFY_TEXT_BOLD, PanelTheme.TEXT);
     }
 
     // ------------------------------------------------------------------ API
@@ -128,7 +128,7 @@ public class EqBandsRow extends Row {
     protected float designHeight() { return 300; }
 
     @Override
-    protected float titleCenterY() { return Theme.pxf(getContext(), 34); }
+    protected float titleCenterY() { return PanelTheme.pxf(getContext(), 34); }
 
     @Override
     protected float rightWidth() { return 0; }
@@ -138,13 +138,13 @@ public class EqBandsRow extends Row {
         Context ctx = getContext();
         float left = padH;
         float colW = (right - left) / n;
-        float top = Theme.pxf(ctx, 104), bottom = getHeight() - Theme.pxf(ctx, 52);
-        float valueBase = top - Theme.pxf(ctx, 14);
-        float labelBase = getHeight() - Theme.pxf(ctx, 18);
-        float tw = Theme.pxf(ctx, 8), kr = Theme.pxf(ctx, 11);
-        int dimText = focused ? Theme.TEXT_FOCUSED_DIM : Theme.TEXT_DIM;
-        int text = focused ? Theme.TEXT_FOCUSED : Theme.TEXT;
-        track.setColor(focused ? Theme.TRACK_FOCUSED : Theme.TRACK);
+        float top = PanelTheme.pxf(ctx, 104), bottom = getHeight() - PanelTheme.pxf(ctx, 52);
+        float valueBase = top - PanelTheme.pxf(ctx, 14);
+        float labelBase = getHeight() - PanelTheme.pxf(ctx, 18);
+        float tw = PanelTheme.pxf(ctx, 8), kr = PanelTheme.pxf(ctx, 11);
+        int dimText = focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM;
+        int text = focused ? PanelTheme.TEXT_FOCUSED : PanelTheme.TEXT;
+        track.setColor(focused ? PanelTheme.TRACK_FOCUSED : PanelTheme.TRACK);
         fill.setColor(dimText);
         knob.setColor(text);
         zero.setColor(dimText);
@@ -166,7 +166,7 @@ public class EqBandsRow extends Row {
                     String v = formatter.format(values[i]);
                     drawTextAt(c, v, cx - smallBold.measureText(v) / 2f, valueBase, smallBold);
                     if (editing) {
-                        float a = Theme.pxf(ctx, 9);
+                        float a = PanelTheme.pxf(ctx, 9);
                         arrow(c, cx + kr * 2.6f, y - a * 1.4f, -1, a);
                         arrow(c, cx + kr * 2.6f, y + a * 1.4f, 1, a);
                     }

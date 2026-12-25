@@ -7,7 +7,7 @@
 //                    the values      FeatureStoreTest, RowFormTest, SignalRuleTest, PictureSettingsRuleTest, IrisRuleTest and the other rules, one
 //                                    class of the module each; InputCopy*Test: what is copied between the inputs
 //                    the keys        KeyEntryTest, KeyToolsTest, GearHoldTest, GearPressTest, PowerPressTest, SliderOffTest, ProKeyRuleTest, BootKeysTest
-//                    the card        QpdLayoutTest, QuickEditorTest, FullLayoutTest
+//                    the card        MenuLayoutTest, QuickEditorTest, FullLayoutTest
 //   robolectricTest  the real menu over a device whose answers the test gives:
 //                    EveryMenuTest: the menu of every model built and opened; MenuLabelsTest: a text for each row and option of them
 //                    MenuReadsTest, MenuRowsTest, MenuBackTest, MenuLifeTest, MenuPlacesTest, LightRowTest, MirroredMenuTest, QuickEditModeTest
@@ -25,7 +25,7 @@ plugins {
 
 val src = lumen.moduleDir.resolve("src")
 val shared = listOf("lumen-audio", "lumen-ui").map { lumen.core(it).resolve("src") }
-lumen.classes("main", listOf(src) + shared, "org/lumen/menu/**/*.java", "org/lumen/projector/panel/QpdLayout.java", "org/lumen/projector/panel/SoundState.java",
+lumen.classes("main", listOf(src) + shared, "org/lumen/menu/**/*.java", "org/lumen/projector/panel/MenuLayout.java", "org/lumen/projector/panel/SoundState.java",
     "org/lumen/projector/panel/RepaintGate.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/ui/Palette.java",
     "org/lumen/ui/theme/Theme.java")
 

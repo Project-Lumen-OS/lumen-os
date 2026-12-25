@@ -63,14 +63,14 @@ public abstract class Row extends View {
     protected Row(Context c, CharSequence title) {
         super(c);
         this.title = title == null ? "" : title;
-        titlePaint = Theme.text(c, Theme.ROW_TITLE, Theme.TEXT);
-        valuePaint = Theme.text(c, Theme.ROW_VALUE, Theme.TEXT_DIM);
-        bgPaint = Theme.fill(Theme.ROW_BG_FOCUSED);
-        chevronPaint = Theme.stroke(c, Theme.TEXT_DIM, 3);
+        titlePaint = PanelTheme.text(c, PanelTheme.ROW_TITLE, PanelTheme.TEXT);
+        valuePaint = PanelTheme.text(c, PanelTheme.ROW_VALUE, PanelTheme.TEXT_DIM);
+        bgPaint = PanelTheme.fill(PanelTheme.ROW_BG_FOCUSED);
+        chevronPaint = PanelTheme.stroke(c, PanelTheme.TEXT_DIM, 3);
         chevronPaint.setStrokeCap(Paint.Cap.ROUND);
         chevronPaint.setStrokeJoin(Paint.Join.ROUND);
-        padH = Theme.pxf(c, Theme.ROW_PAD_H);
-        radius = Theme.pxf(c, Theme.ROW_RADIUS);
+        padH = PanelTheme.pxf(c, PanelTheme.ROW_PAD_H);
+        radius = PanelTheme.pxf(c, PanelTheme.ROW_RADIUS);
         setFocusable(true);
         setClickable(true);
         setDefaultFocusHighlightEnabled(false);
@@ -105,9 +105,9 @@ public abstract class Row extends View {
 
     /** Alpha gain of the disabled layer: a quiet part (value line .56, an unchecked ring .45) reaches the same grey. */
     public static final float DISABLED_GAIN = 1.5f;
-    private static Paint disabledInk = disabledPaint(Theme.TEXT_DISABLED);
+    private static Paint disabledInk = disabledPaint(PanelTheme.TEXT_DISABLED);
 
-    /** The menu's theme names its disabled grey (QpdStyle.theme): every row that draws itself follows it. */
+    /** The menu's theme names its disabled grey (MenuStyle.theme): every row that draws itself follows it. */
     public static void setDisabledInk(int ink) { disabledInk = disabledPaint(ink); }
 
     /**
@@ -128,7 +128,7 @@ public abstract class Row extends View {
 
     // ------------------------------------------------------------------ subclass hooks
     /** Design-px height of this row. */
-    protected float designHeight() { return Theme.ROW_HEIGHT; }
+    protected float designHeight() { return PanelTheme.ROW_HEIGHT; }
 
     /** Width (real px) reserved at the right for the value part. */
     protected abstract float rightWidth();
@@ -152,7 +152,7 @@ public abstract class Row extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        setMeasuredDimension(w, Math.round(Theme.pxf(getContext(), designHeight())));
+        setMeasuredDimension(w, Math.round(PanelTheme.pxf(getContext(), designHeight())));
     }
 
     @Override
@@ -196,8 +196,8 @@ public abstract class Row extends View {
             rect.set(0, 0, getWidth(), getHeight());
             c.drawRoundRect(rect, radius, radius, bgPaint);
         }
-        titlePaint.setColor(focused ? Theme.TEXT_FOCUSED : Theme.TEXT);
-        valuePaint.setColor(focused ? Theme.TEXT_FOCUSED_DIM : Theme.TEXT_DIM);
+        titlePaint.setColor(focused ? PanelTheme.TEXT_FOCUSED : PanelTheme.TEXT);
+        valuePaint.setColor(focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM);
         float right = getWidth() - padH;
         float rw = rightWidth();
         int avail = (int) Math.max(0, right - rw - padH - (rw > 0 ? padH / 2 : 0));
@@ -279,44 +279,44 @@ public abstract class Row extends View {
     // ------------------------------------------------------------------ drawing helpers
     /** Draws a right-pointing chevron whose right edge is {@code right}. Returns its width. */
     protected float drawChevron(Canvas c, float right, float cy, boolean focused) {
-        float h = Theme.pxf(getContext(), 18);
+        float h = PanelTheme.pxf(getContext(), 18);
         float w = h * 0.55f;
         chevron.rewind();
         chevron.moveTo(right - w, cy - h / 2);
         chevron.lineTo(right, cy);
         chevron.lineTo(right - w, cy + h / 2);
-        chevronPaint.setColor(focused ? Theme.TEXT_FOCUSED_DIM : Theme.TEXT_DIM);
+        chevronPaint.setColor(focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM);
         c.drawPath(chevron, chevronPaint);
         return w;
     }
 
     /** Draws a left-pointing chevron whose left edge is {@code left}. */
     protected void drawChevronLeft(Canvas c, float left, float cy, boolean focused, boolean faint) {
-        float h = Theme.pxf(getContext(), 18);
+        float h = PanelTheme.pxf(getContext(), 18);
         float w = h * 0.55f;
         chevron.rewind();
         chevron.moveTo(left + w, cy - h / 2);
         chevron.lineTo(left, cy);
         chevron.lineTo(left + w, cy + h / 2);
-        int col = focused ? Theme.TEXT_FOCUSED_DIM : Theme.TEXT_DIM;
+        int col = focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM;
         chevronPaint.setColor(faint ? (col & 0x00FFFFFF) | 0x33000000 : col);
         c.drawPath(chevron, chevronPaint);
     }
 
     /** Right chevron variant that can be faint (end of a choice list). */
     protected void drawChevronRight(Canvas c, float right, float cy, boolean focused, boolean faint) {
-        float h = Theme.pxf(getContext(), 18);
+        float h = PanelTheme.pxf(getContext(), 18);
         float w = h * 0.55f;
         chevron.rewind();
         chevron.moveTo(right - w, cy - h / 2);
         chevron.lineTo(right, cy);
         chevron.lineTo(right - w, cy + h / 2);
-        int col = focused ? Theme.TEXT_FOCUSED_DIM : Theme.TEXT_DIM;
+        int col = focused ? PanelTheme.TEXT_FOCUSED_DIM : PanelTheme.TEXT_DIM;
         chevronPaint.setColor(faint ? (col & 0x00FFFFFF) | 0x33000000 : col);
         c.drawPath(chevron, chevronPaint);
     }
 
-    protected static float chevronWidth(Context c) { return Theme.pxf(c, 18) * 0.55f; }
+    protected static float chevronWidth(Context c) { return PanelTheme.pxf(c, 18) * 0.55f; }
 
     /** Draws {@code text} right-aligned ending at {@code right}, vertically centred on cy. */
     protected float drawValueRight(Canvas c, CharSequence text, float right, float cy) {

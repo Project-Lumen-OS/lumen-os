@@ -15,7 +15,7 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The child lock password as a row of a menu page (PinPage): four slots, each pressed arrow key drawn as its arrow
- * (Lucide arrow-up, ISC, turned per key). It takes every arrow key while it has the focus (QpdPanel lets it), OK is
+ * (Lucide arrow-up, ISC, turned per key). It takes every arrow key while it has the focus (MenuView lets it), OK is
  * the forgotten password question.
  */
 final class PinRow extends View {

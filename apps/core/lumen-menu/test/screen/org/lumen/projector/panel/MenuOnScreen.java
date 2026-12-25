@@ -94,7 +94,7 @@ public final class MenuOnScreen {
         idle(2_000);
     }
 
-    QpdPanel panel() { return (QpdPanel) menu.host().current(); }
+    MenuView panel() { return (MenuView) menu.host().current(); }
 
     View root() { return panel().rootView(); }
 
@@ -155,13 +155,13 @@ public final class MenuOnScreen {
     }
 
     /** The tile of the card, null when it has none. */
-    QpdTile tile(String key) {
-        for (QpdTile t : all(root(), QpdTile.class)) if (key.equals(t.key)) return t;
+    CardTile tile(String key) {
+        for (CardTile t : all(root(), CardTile.class)) if (key.equals(t.key)) return t;
         return null;
     }
 
-    QpdSliderRow slider(String key) {
-        for (QpdCard c : all(root(), QpdCard.class)) if (c.isSlider(key)) return (QpdSliderRow) c.cell(key);
+    CardSliderRow slider(String key) {
+        for (QuickCardView c : all(root(), QuickCardView.class)) if (c.isSlider(key)) return (CardSliderRow) c.cell(key);
         return null;
     }
 

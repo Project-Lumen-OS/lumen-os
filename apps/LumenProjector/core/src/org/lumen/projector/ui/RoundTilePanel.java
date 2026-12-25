@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Theme.Motion;
  * for this show (as stock: UP, DOWN and the other keys that keep the focus there do not). The menu
  * closes {@link #AUTO_HIDE_MS} after the last key, as stock, so the count always ends first.
  *
- * Animations: the scrim fades in (200 ms), the tiles rise and settle with a 40 ms stagger (Theme.panelInterpolator,
+ * Animations: the scrim fades in (200 ms), the tiles rise and settle with a 40 ms stagger (PanelTheme.panelInterpolator,
  * 320 ms), the focused tile's disc grows by 8 % (160 ms). Main thread.
  */
 public abstract class RoundTilePanel extends Panel {
@@ -82,8 +82,8 @@ public abstract class RoundTilePanel extends Panel {
 
     protected final RoundTile addTile(Context c, int icon, String label, Runnable onClick) {
         RoundTile t = new RoundTile(c, icon, label, onClick);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Theme.px(c, 230), Theme.px(c, 270));
-        int m = Theme.px(c, 22);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PanelTheme.px(c, 230), PanelTheme.px(c, 270));
+        int m = PanelTheme.px(c, 22);
         lp.setMargins(m, 0, m, 0);
         tiles.addView(t, lp);
         return t;
@@ -226,7 +226,7 @@ public abstract class RoundTilePanel extends Panel {
     @Override protected void onShown(View root) {
         root.setAlpha(0f);
         root.animate().alpha(1f).setDuration(Motion.MS200).start();
-        float dy = Theme.pxf(root.getContext(), 36);
+        float dy = PanelTheme.pxf(root.getContext(), 36);
         int n = tiles.getChildCount();
         if (focusHolder != null) focusHolder.requestFocus();
         for (int i = 0; i < n; i++) {
@@ -235,7 +235,7 @@ public abstract class RoundTilePanel extends Panel {
             t.setTranslationY(dy);
             android.view.ViewPropertyAnimator a = t.animate().alpha(1f).translationY(0f)
                     .setStartDelay(Motion.MS60 + (long) Motion.MS40 * i).setDuration(Motion.MS320)
-                    .setInterpolator(Theme.panelInterpolator());
+                    .setInterpolator(PanelTheme.panelInterpolator());
             if (i == n - 1) a.withEndAction(this::makeReady);      // fully visible: focus the initial tile
             a.start();
         }

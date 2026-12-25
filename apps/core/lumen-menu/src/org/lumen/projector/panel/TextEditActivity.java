@@ -64,7 +64,7 @@ public final class TextEditActivity extends ToolActivity {
             finish();
             return;
         }
-        QpdStyle.theme(!LumenTheme.dark(this));
+        MenuStyle.theme(!LumenTheme.dark(this));
         setContentView(build());
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
@@ -87,25 +87,25 @@ public final class TextEditActivity extends ToolActivity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(QpdStyle.PANEL);
+        bg.setColor(MenuStyle.PANEL);
         bg.setCornerRadius(px(Theme.Radius.MENU_PANEL));
         card.setBackground(bg);
         card.setPadding(px(Theme.Space.MENU_CARD_PAD_H_FIELD), px(Theme.Space.MENU_CARD_PAD_V_FIELD_CARD_TOP), px(Theme.Space.MENU_CARD_PAD_H_FIELD), px(Theme.Space.MENU_CARD_PAD_V_FIELD_CARD));
-        TextView title = text(Theme.Text.MENU_LABEL, QpdStyle.INK);      // the field's name over it
+        TextView title = text(Theme.Text.MENU_LABEL, MenuStyle.INK);      // the field's name over it
         title.setText(field.title());
         card.addView(title);
         edit = new EditText(this);
         edit.setTypeface(Ui.font(this, Theme.Text.BODY));
         edit.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pxf(this, Theme.Text.BODY.size));
-        edit.setTextColor(QpdStyle.INK);
-        edit.setHighlightColor(QpdStyle.SELECTED);
+        edit.setTextColor(MenuStyle.INK);
+        edit.setHighlightColor(MenuStyle.SELECTED);
         GradientDrawable box = new GradientDrawable();
-        box.setColor(QpdStyle.TILE);
+        box.setColor(MenuStyle.TILE);
         box.setCornerRadius(px(Theme.Radius.MENU_FIELD));
-        box.setStroke(px(Theme.Stroke.W2), QpdStyle.RING);
+        box.setStroke(px(Theme.Stroke.W2), MenuStyle.RING);
         edit.setBackground(box);
         GradientDrawable caret = new GradientDrawable();
-        caret.setColor(QpdStyle.RING);
+        caret.setColor(MenuStyle.RING);
         caret.setSize(px(2), px(32));
         edit.setTextCursorDrawable(caret);
         edit.setPadding(px(Theme.Space.MENU_PAGE_PAD_H), px(Theme.Space.MENU_PAGE_PAD_V), px(Theme.Space.MENU_PAGE_PAD_H), px(Theme.Space.MENU_PAGE_PAD_V));
@@ -135,7 +135,7 @@ public final class TextEditActivity extends ToolActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         fl.topMargin = px(Theme.Space.MENU_TEXT_GAP_FIELD_A);
         card.addView(edit, fl);
-        note = text(Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
+        note = text(Theme.Text.MENU_CAPTION, MenuStyle.MUTE);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         nl.topMargin = px(Theme.Space.MENU_TEXT_GAP_FIELD_TOP);
@@ -150,7 +150,7 @@ public final class TextEditActivity extends ToolActivity {
 
     /** The line under the field: the field's hint, or nothing. */
     private void showHint() {
-        note.setTextColor(QpdStyle.MUTE);
+        note.setTextColor(MenuStyle.MUTE);
         if (field.hint() != 0) note.setText(field.hint());
         note.setVisibility(field.hint() != 0 ? View.VISIBLE : View.GONE);
     }

@@ -329,16 +329,16 @@ final class MenuPages {
         }
         if (kind != HintPicture.PROJECTION) {                 // a picture alone where its text would only explain the row
             int text = MenuLabels.tipText(h);
-            return new QpdTip(app, kind, text == 0 ? null : menu.s(text));
+            return new HintBlock(app, kind, text == 0 ? null : menu.s(text));
         }
-        QpdTip t = new QpdTip(app, kind, null);
+        HintBlock t = new HintBlock(app, kind, null);
         showSetup(t, menu.now());
         rows.follow(null, null, t, st -> showSetup(t, st));
         return t;
     }
 
     /** The projection picture of the setup read back now: how the projector is placed, then the viewer's side. */
-    private void showSetup(QpdTip t, MenuState st) {
+    private void showSetup(HintBlock t, MenuState st) {
         ProjectionSetup s = ProjectionSetup.of(st);
         t.show(s, s == null ? null : Texts.sentences(menu.s(MenuLabels.tipMount(s.mount)), menu.s(MenuLabels.tipSide(s.side()))));
     }

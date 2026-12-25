@@ -45,8 +45,8 @@ public class SliderRow extends Row {
         this.max = Math.max(min, max);
         this.value = min;
         listener = l;
-        trackPaint = Theme.fill(Theme.TRACK);
-        fillPaint = Theme.fill(Theme.ACCENT);
+        trackPaint = PanelTheme.fill(PanelTheme.TRACK);
+        fillPaint = PanelTheme.fill(PanelTheme.ACCENT);
     }
 
     public SliderRow setRange(int mn, int mx) {
@@ -104,7 +104,7 @@ public class SliderRow extends Row {
     public CharSequence valueText() { return label(); }
 
     @Override
-    protected float designHeight() { return Theme.ROW_SLIDER_HEIGHT; }
+    protected float designHeight() { return PanelTheme.ROW_SLIDER_HEIGHT; }
 
     @Override
     protected float titleCenterY() { return getHeight() * 0.38f; }
@@ -124,10 +124,10 @@ public class SliderRow extends Row {
     @Override
     protected void drawRight(Canvas c, float right, float cy, boolean focused) {
         drawValueRight(c, label(), right, cy);
-        float barH = Theme.pxf(getContext(), 8);
+        float barH = PanelTheme.pxf(getContext(), 8);
         float top = getHeight() * 0.72f - barH / 2;
         r.set(padH, top, right, top + barH);
-        trackPaint.setColor(focused ? Theme.TRACK_FOCUSED : Theme.TRACK);
+        trackPaint.setColor(focused ? PanelTheme.TRACK_FOCUSED : PanelTheme.TRACK);
         c.drawRoundRect(r, barH / 2, barH / 2, trackPaint);
         if (known && max > min) {
             float w = right - padH;

@@ -31,7 +31,7 @@ import org.lumen.ui.theme.TextStyle;
  * a sheet in the Lumen 2.0 look (light by default, dark by the one theme switch, colours only from lumen-ui Palette),
  * the crumb back to Sound, the title, the card "Sound is playing on", the rows and, at the bottom, the audio format.
  * The same view shows the format choice (the sheet's second page). It only draws and reports keys: what the rows mean
- * is SoundOutputs (org.lumen.menu.sound), the actions are MenuController's; keys are QpdPanel's (LEFT and BACK go back,
+ * is SoundOutputs (org.lumen.menu.sound), the actions are MenuController's; keys are MenuView's (LEFT and BACK go back,
  * UP and DOWN move between the rows).
  */
 final class OutputSheet extends FrameLayout {
@@ -93,7 +93,7 @@ final class OutputSheet extends FrameLayout {
         setClipToPadding(false);
         // the language's direction (the menu root is laid out left to right): in a right to left language the rows
         // mirror (icon at the right, radio or chevron at the left), the back arrow and chevrons turn (autoMirrored)
-        setLayoutDirection(QpdStyle.rtl(c) ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);
+        setLayoutDirection(MenuStyle.rtl(c) ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);
         body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setClipChildren(false);

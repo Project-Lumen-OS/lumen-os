@@ -46,7 +46,7 @@ final class QuickMenuOfModelsTest {
         List<String> wides = new ArrayList<>(), smalls = new ArrayList<>();
         for (List<MenuSpec.Tile> row : spec.cardRows(usable)) for (MenuSpec.Tile t : row) (MenuSpec.WIDE.equals(t.size) ? wides : smalls).add(t.id);
         int s = 0;
-        for (String w : wides) {                         // QpdLayout.rows: per wide tile the next two small ones
+        for (String w : wides) {                         // MenuLayout.rows: per wide tile the next two small ones
             List<String> r = new ArrayList<>(Collections.singletonList(w));
             for (int k = 0; k < 2 && s < smalls.size(); k++) r.add(smalls.get(s++));
             want.add(r);

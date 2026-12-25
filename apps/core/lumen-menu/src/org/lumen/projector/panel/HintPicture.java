@@ -3,7 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.menu.ProjectionSetup;
 
-/** The hint pictures QpdTip draws, by the profile's hint token (MenuProfile.HINT_PICTURES). */
+/** The hint pictures HintBlock draws, by the profile's hint token (MenuProfile.HINT_PICTURES). */
 enum HintPicture {
     /** Three takes of one landscape: the picture modes. */
     PICTURE_MODE,

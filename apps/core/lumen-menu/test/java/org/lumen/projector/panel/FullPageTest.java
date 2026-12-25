@@ -24,7 +24,7 @@ import org.lumen.menu.Trait;
 
 /**
  * Every page of every model as the list that the menu makes of it (headers, rows, lines of text): with each combination of grey rows it is
- * walked with UP and DOWN by the rules that QpdAll runs, and with each combination of hidden rows its headers are asked as RowBinder asks.
+ * walked with UP and DOWN by the rules that AllSettingsView runs, and with each combination of hidden rows its headers are asked as RowBinder asks.
  */
 final class FullPageTest {
     private static final int HEADER = 0, ROW = 1, TEXT = 2;
@@ -77,26 +77,26 @@ final class FullPageTest {
         int first = usable.get(0), last = usable.get(usable.size() - 1);
         List<Integer> seen = new ArrayList<>();
         seen.add(first);
-        boolean endShown = QpdLayout.listEnd(can, first, true);
+        boolean endShown = MenuLayout.listEnd(can, first, true);
         for (int at = first, n = 0; n <= ls.size(); n++) {
-            int to = QpdLayout.listTarget(can, at, true);
+            int to = MenuLayout.listTarget(can, at, true);
             if (to == at) break;
             seen.add(to);
-            boolean end = QpdLayout.listEnd(can, to, true);
+            boolean end = MenuLayout.listEnd(can, to, true);
             if (!(end == (to == last))) throw new AssertionError(where + ": DOWN onto " + ls.get(to) + " scrolls to the end only at the last usable row");
             endShown |= end;
             at = to;
         }
         if (!(seen.equals(usable))) throw new AssertionError(where + ": DOWN visits every usable row in order " + seen + " vs " + usable);
         if (!(endShown)) throw new AssertionError(where + ": the rows under the last usable row (" + ls.subList(last + 1, ls.size()) + ") never come into view");
-        if (!(QpdLayout.listTarget(can, last, true) == last)) throw new AssertionError(where + ": DOWN at the last usable row stays in the list");
-        if (!(QpdLayout.listEnd(can, last, true))) throw new AssertionError(where + ": DOWN again at the last usable row shows the end");
-        boolean topShown = QpdLayout.listEnd(can, last, false);
+        if (!(MenuLayout.listTarget(can, last, true) == last)) throw new AssertionError(where + ": DOWN at the last usable row stays in the list");
+        if (!(MenuLayout.listEnd(can, last, true))) throw new AssertionError(where + ": DOWN again at the last usable row shows the end");
+        boolean topShown = MenuLayout.listEnd(can, last, false);
         int at = last;
         for (int n = 0; n <= ls.size(); n++) {
-            int to = QpdLayout.listTarget(can, at, false);
+            int to = MenuLayout.listTarget(can, at, false);
             if (to == at) break;
-            topShown |= QpdLayout.listEnd(can, to, false);
+            topShown |= MenuLayout.listEnd(can, to, false);
             at = to;
         }
         if (!(at == first && topShown)) throw new AssertionError(where + ": UP back to the first usable row shows the top (headers above it)");
@@ -186,7 +186,7 @@ final class FullPageTest {
             }
             if (!(at > 0 && ls.get(at + 1).kind == HEADER && ls.size() == at + 5)) throw new AssertionError(unit + last + ", then the HDMI header and its three rows " + ls);
             if (!(last == FeatureId.PICTURE_RESET_ALL || at > 0 && ls.get(at - 1).feature == FeatureId.PICTURE_RESET_ALL)) throw new AssertionError(unit + "rainbow reduction right after Reset all, as the stock dapengfhm tree " + ls);
-            if (!(at > 0 && QpdLayout.listTarget(can, at - 1, true) == at && QpdLayout.listEnd(can, at, true))) throw new AssertionError(unit + "DOWN onto " + last + " scrolls to the end, the greyed HDMI rows come into view");
+            if (!(at > 0 && MenuLayout.listTarget(can, at - 1, true) == at && MenuLayout.listEnd(can, at, true))) throw new AssertionError(unit + "DOWN onto " + last + " scrolls to the end, the greyed HDMI rows come into view");
         }
         MenuState off = MenuState.builder().disable(FeatureId.HDMI_RANGE).build();
         if (!(spec.headerShown(spec.sections.get(MenuSpec.PICTURE).get(1).rows, off))) throw new AssertionError("HB picture: greyed HDMI rows keep their header");

@@ -32,7 +32,7 @@ import java.util.Locale;
  * The one shared XGIMI "capsule" notification card for every status message of the app
  * (stock spec 1.2, VERIFIED SystemUI BaseAnimWindow/BaseAnimView, dialog_move_from_right):
  *  - top-right, margin 48; sized to its text (design px, scaled by W/1920; NOT Android dp). Stock had a
- *    fixed 468 x 156 (Theme.NOTIFY_W / NOTIFY_H, no longer used) and cut longer text with an ellipsis.
+ *    fixed 468 x 156 (PanelTheme.NOTIFY_W / NOTIFY_H, no longer used) and cut longer text with an ellipsis.
  *    Width = the widest text line + icon + paddings, clamped to {@link #MIN_W}..{@link #MAX_W}; content
  *    narrower than MIN_W is centred. The title wraps to at most {@link #TITLE_LINES} lines and the
  *    description to at most {@link #DESC_LINES}, both with balanced line breaks; the height follows the
@@ -159,7 +159,7 @@ public final class Notify {
             sCard = new CardView(app);
             sLp = OverlayHost.passive(app, 1, 1, Gravity.TOP | Gravity.RIGHT);
             sLp.x = 0;                                        // the window touches the screen edge
-            sLp.y = Theme.px(app, Theme.NOTIFY_MARGIN);
+            sLp.y = PanelTheme.px(app, PanelTheme.NOTIFY_MARGIN);
             sLp.setTitle("LumenNotify");
         }
         sCard.set(title, desc, icon);                         // lays the text out: the card's size
@@ -175,9 +175,9 @@ public final class Notify {
             sCard.setTranslationX(sLp.width);                 // card's left edge at the screen edge
         }
         sCard.animate().cancel();
-        sCard.animate().translationX(0f).setDuration(Theme.NOTIFY_SLIDE_MS)
+        sCard.animate().translationX(0f).setDuration(PanelTheme.NOTIFY_SLIDE_MS)
                 .setInterpolator(Curves.OUT_CUBIC).setListener(null).start();
-        MAIN.postDelayed(HIDE, Theme.NOTIFY_SLIDE_MS + Theme.NOTIFY_HOLD_MS);
+        MAIN.postDelayed(HIDE, PanelTheme.NOTIFY_SLIDE_MS + PanelTheme.NOTIFY_HOLD_MS);
     }
 
     /**
@@ -197,7 +197,7 @@ public final class Notify {
 
     /** Window = card width + inset (margin + right panel width) by card height. Re-adds when raise. */
     private static void applyLayout(Context app, boolean raise) {
-        int inset = Theme.px(app, Theme.NOTIFY_MARGIN) + OverlayHost.get(app).rightPanelWidth();
+        int inset = PanelTheme.px(app, PanelTheme.NOTIFY_MARGIN) + OverlayHost.get(app).rightPanelWidth();
         int w = sCard.cardW + inset, h = sCard.cardH;
         boolean changed = sLp.width != w || sLp.height != h || sInset != inset;
         sInset = inset;
@@ -222,7 +222,7 @@ public final class Notify {
         if (card == null || !sAdded) return;
         float dx = sLp != null ? sLp.width : card.getWidth();
         card.animate().cancel();
-        card.animate().translationX(dx).setDuration(Theme.NOTIFY_SLIDE_MS)
+        card.animate().translationX(dx).setDuration(PanelTheme.NOTIFY_SLIDE_MS)
                 .setInterpolator(Curves.OUT_CUBIC)
                 .setListener(new AnimatorListenerAdapter() {
                     private boolean cancelled;
@@ -249,7 +249,7 @@ public final class Notify {
         /** Marks dropped from the end of a head that becomes the title ("!" and "?" stay). */
         private static final String DROP = ".:;,\u3002\uFF1A\uFF1B\uFF0C\u3001";
 
-        private final Paint bg = Theme.fill(Theme.NOTIFY_BG);
+        private final Paint bg = PanelTheme.fill(PanelTheme.NOTIFY_BG);
         private final Paint stroke;
         private final TextPaint titlePaint, descPaint;
         private final RectF r = new RectF();
@@ -264,17 +264,17 @@ public final class Notify {
 
         CardView(Context c) {
             super(c);
-            stroke = Theme.stroke(c, Theme.NOTIFY_STROKE, Theme.STROKE);
-            titlePaint = Theme.text(c, Theme.NOTIFY_TITLE_TEXT, Theme.NOTIFY_TITLE);
-            descPaint = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.NOTIFY_DESC);
-            radius = Theme.pxf(c, Theme.NOTIFY_RADIUS);
-            padH = Theme.pxf(c, PAD_H);
-            padV = Theme.pxf(c, PAD_V);
-            iconSize = Theme.pxf(c, Theme.NOTIFY_ICON);
-            iconGap = Theme.pxf(c, ICON_GAP);
-            lineGap = Theme.pxf(c, LINE_GAP);
-            minW = Theme.pxf(c, MIN_W);
-            maxW = Theme.pxf(c, MAX_W);
+            stroke = PanelTheme.stroke(c, PanelTheme.NOTIFY_STROKE, PanelTheme.STROKE);
+            titlePaint = PanelTheme.text(c, PanelTheme.NOTIFY_TITLE_TEXT, PanelTheme.NOTIFY_TITLE);
+            descPaint = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.NOTIFY_DESC);
+            radius = PanelTheme.pxf(c, PanelTheme.NOTIFY_RADIUS);
+            padH = PanelTheme.pxf(c, PAD_H);
+            padV = PanelTheme.pxf(c, PAD_V);
+            iconSize = PanelTheme.pxf(c, PanelTheme.NOTIFY_ICON);
+            iconGap = PanelTheme.pxf(c, ICON_GAP);
+            lineGap = PanelTheme.pxf(c, LINE_GAP);
+            minW = PanelTheme.pxf(c, MIN_W);
+            maxW = PanelTheme.pxf(c, MAX_W);
             setWillNotDraw(false);
         }
 

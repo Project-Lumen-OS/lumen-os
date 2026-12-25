@@ -42,7 +42,7 @@ public abstract class Panel {
 
     /** Window parameters. Default: right side, full height, 0.34 x W wide, focusable. */
     protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
-        int w = Math.round(ctx.getResources().getDisplayMetrics().widthPixels * Theme.PANEL_WIDTH_FRACTION);
+        int w = Math.round(ctx.getResources().getDisplayMetrics().widthPixels * PanelTheme.PANEL_WIDTH_FRACTION);
         return OverlayHost.params(w, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.TOP);
     }
 
@@ -70,22 +70,22 @@ public abstract class Panel {
 
     /** Window added and laid out: start the enter animation. Default: slide in from the right. */
     protected void onShown(View root) {
-        float dx = Theme.pxf(root.getContext(), Theme.PANEL_SLIDE);
+        float dx = PanelTheme.pxf(root.getContext(), PanelTheme.PANEL_SLIDE);
         root.setTranslationX(dx);
         root.setAlpha(0f);
-        root.animate().translationX(0f).setDuration(Theme.PANEL_ENTER_MS)
-                .setInterpolator(Theme.panelInterpolator()).withLayer().start();
+        root.animate().translationX(0f).setDuration(PanelTheme.PANEL_ENTER_MS)
+                .setInterpolator(PanelTheme.panelInterpolator()).withLayer().start();
         ObjectAnimator fade = ObjectAnimator.ofFloat(root, View.ALPHA, 0f, 1f);
-        fade.setDuration(Theme.PANEL_FADE_MS);
+        fade.setDuration(PanelTheme.PANEL_FADE_MS);
         fade.start();
     }
 
     /** Exit animation; must call {@code end} exactly once. Default: slide out to the right. */
     protected void animateOut(View root, Runnable end) {
-        float dx = Theme.pxf(root.getContext(), Theme.PANEL_SLIDE);
+        float dx = PanelTheme.pxf(root.getContext(), PanelTheme.PANEL_SLIDE);
         root.animate().cancel();
-        root.animate().translationX(dx).alpha(0f).setDuration(Theme.PANEL_EXIT_MS)
-                .setInterpolator(Theme.panelInterpolator()).withLayer().withEndAction(end).start();
+        root.animate().translationX(dx).alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS)
+                .setInterpolator(PanelTheme.panelInterpolator()).withLayer().withEndAction(end).start();
     }
 
     /** Window removed. Release listeners / pending HAL result callbacks here. */
@@ -105,7 +105,7 @@ public abstract class Panel {
                 once.run();
                 return;
             }
-            main.postDelayed(once, Theme.PANEL_EXIT_MS + 300);   // safety net
+            main.postDelayed(once, PanelTheme.PANEL_EXIT_MS + 300);   // safety net
         } else {
             remove.run();
         }

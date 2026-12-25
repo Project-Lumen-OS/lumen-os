@@ -48,20 +48,20 @@ public final class HintPictureTest {
     @Before
     public void setUp() {
         NamedResources.use(R.class);
-        QpdStyle.theme(false);                                 // a menu of another test may have left the light one
+        MenuStyle.theme(false);                                 // a menu of another test may have left the light one
         NamedResources.texts(Strings.of("values"));
         for (String remote : new String[] {"lumen_focus_guide_remote_front", "lumen_focus_guide_remote_side"}) NamedResources.picture(remote, () -> Vectors.picture(remote));
         app = RuntimeEnvironment.getApplication();
     }
 
-    private static Drawn draw(QpdTip t) { return Drawn.of(t, W, 0, QpdStyle.PANEL); }
+    private static Drawn draw(HintBlock t) { return Drawn.of(t, W, 0, MenuStyle.PANEL); }
 
-    private Drawn draw(HintPicture kind, int text, CharSequence title) { return draw(new QpdTip(app, kind, app.getString(text), title)); }
+    private Drawn draw(HintPicture kind, int text, CharSequence title) { return draw(new HintBlock(app, kind, app.getString(text), title)); }
 
     private String caption(ProjectionSetup s) { return Texts.sentences(app.getString(MenuLabels.tipMount(s.mount)), app.getString(MenuLabels.tipSide(s.side()))); }
 
-    private QpdTip projection(ProjectionSetup s) {
-        QpdTip t = new QpdTip(app, HintPicture.PROJECTION, null);
+    private HintBlock projection(ProjectionSetup s) {
+        HintBlock t = new HintBlock(app, HintPicture.PROJECTION, null);
         t.show(s, s == null ? null : caption(s));
         return t;
     }
@@ -117,7 +117,7 @@ public final class HintPictureTest {
     @Test
     public void thePictureShowsWhereTheProjectorStands() {
         for (ProjectionSetup s : ProjectionSetup.values()) {
-            QpdTip t = projection(s);
+            HintBlock t = projection(s);
             assertThat(t.getVisibility()).isEqualTo(View.VISIBLE);
             assertThat(t.text().toString()).isEqualTo(caption(s));
             Drawn d = draw(t);
@@ -148,7 +148,7 @@ public final class HintPictureTest {
     /** Auto, then Table, the rear switch, Ceiling: each read is drawn, the same one again is not. The copy in All settings follows. */
     @Test
     public void anotherReadIsAnotherPicture() {
-        QpdTip t = projection(null);
+        HintBlock t = projection(null);
         assertThat(t.getVisibility()).isEqualTo(View.GONE);
         Drawn before = null;
         for (ProjectionSetup s : new ProjectionSetup[] {ProjectionSetup.AUTO_FRONT, ProjectionSetup.FRONT_TABLE, ProjectionSetup.REAR_TABLE, ProjectionSetup.REAR_CEILING,
@@ -162,7 +162,7 @@ public final class HintPictureTest {
             t.show(s, caption(s));
             assertWithMessage(s + " again").that(t.isLayoutRequested()).isFalse();
         }
-        QpdTip copy = t.copyFor("Rear projection");
+        HintBlock copy = t.copyFor("Rear projection");
         assertThat(copy.setup()).isEqualTo(ProjectionSetup.AUTO_REAR);
         t.show(ProjectionSetup.FRONT_CEILING, caption(ProjectionSetup.FRONT_CEILING));
         assertThat(copy.setup()).isEqualTo(ProjectionSetup.FRONT_CEILING);
@@ -181,7 +181,7 @@ public final class HintPictureTest {
         assertThat(HintPicture.of(null)).isNull();
         assertThat(Stream.of("picture_mode", ProjectionSetup.HINT, "focus_guide_front", "focus_guide_side", "black_frame", "dynamic_light").map(HintPicture::of).toArray())
                 .isEqualTo(HintPicture.values());
-        assertThat(draw(new QpdTip(app, HintPicture.PICTURE_MODE, "Choose a mode for what you watch.")).height()).isGreaterThan(PICTURE);
+        assertThat(draw(new HintBlock(app, HintPicture.PICTURE_MODE, "Choose a mode for what you watch.")).height()).isGreaterThan(PICTURE);
     }
 
     /** The point of the 300 x 720 picture of a remote, which stands in the middle of the hint. */
@@ -218,7 +218,7 @@ public final class HintPictureTest {
     @Test
     public void aPictureDrawnAgainIsTheSame() {
         for (HintPicture p : HintPicture.values()) {
-            QpdTip t = p == HintPicture.PROJECTION ? projection(ProjectionSetup.FRONT_TABLE) : new QpdTip(app, p, "A text.");
+            HintBlock t = p == HintPicture.PROJECTION ? projection(ProjectionSetup.FRONT_TABLE) : new HintBlock(app, p, "A text.");
             Drawn first = draw(t);
             assertWithMessage("%s", p).that(draw(t).differs(first)).isEqualTo(0);
         }

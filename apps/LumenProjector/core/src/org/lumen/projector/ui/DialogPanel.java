@@ -43,7 +43,7 @@ public class DialogPanel extends Panel {
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        return OverlayHost.params(Theme.px(c, Theme.DIALOG_WIDTH), ViewGroup.LayoutParams.WRAP_CONTENT,
+        return OverlayHost.params(PanelTheme.px(c, PanelTheme.DIALOG_WIDTH), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER);
     }
 
@@ -52,24 +52,24 @@ public class DialogPanel extends Panel {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Theme.NOTIFY_BG);
-        bg.setCornerRadius(Theme.pxf(c, Theme.PANEL_RADIUS));
-        bg.setStroke(Theme.px(c, Theme.STROKE), Theme.PANEL_STROKE);
+        bg.setColor(PanelTheme.NOTIFY_BG);
+        bg.setCornerRadius(PanelTheme.pxf(c, PanelTheme.PANEL_RADIUS));
+        bg.setStroke(PanelTheme.px(c, PanelTheme.STROKE), PanelTheme.PANEL_STROKE);
         card.setBackground(bg);
-        int pad = Theme.px(c, 36);
+        int pad = PanelTheme.px(c, 36);
         card.setPadding(pad, pad, pad, pad);
         LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (title != null) card.addView(new TextRow(c, title, Text.STOCK_DIALOG_TITLE, Theme.TEXT), wrap);
+        if (title != null) card.addView(new TextRow(c, title, Text.STOCK_DIALOG_TITLE, PanelTheme.TEXT), wrap);
         if (message != null) card.addView(new TextRow(c, message), wrap);
         View spacer = new View(c);
-        card.addView(spacer, new LinearLayout.LayoutParams(1, Theme.px(c, 16)));
+        card.addView(spacer, new LinearLayout.LayoutParams(1, PanelTheme.px(c, 16)));
         NavRow ok = new NavRow(c, okLabel, () -> finish(true)).setChevron(false);
         card.addView(ok, wrap);
         if (cancelLabel != null) {
             NavRow cancel = new NavRow(c, cancelLabel, () -> finish(false)).setChevron(false);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(wrap);
-            lp.topMargin = Theme.px(c, Theme.ROW_GAP);
+            lp.topMargin = PanelTheme.px(c, PanelTheme.ROW_GAP);
             card.addView(cancel, lp);
             // Safer default: focus "Cancel" for risky actions (Performance mode, projection flip).
             cancel.post(cancel::requestFocus);
@@ -84,14 +84,14 @@ public class DialogPanel extends Panel {
         root.setAlpha(0f);
         root.setScaleX(Focus.POPUP_FROM);
         root.setScaleY(Focus.POPUP_FROM);
-        root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Theme.PANEL_FADE_MS)
-                .setInterpolator(Theme.panelInterpolator()).start();
+        root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(PanelTheme.PANEL_FADE_MS)
+                .setInterpolator(PanelTheme.panelInterpolator()).start();
     }
 
     @Override
     protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(Theme.PANEL_EXIT_MS).withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS).withEndAction(end).start();
     }
 
     @Override

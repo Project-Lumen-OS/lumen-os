@@ -17,7 +17,7 @@ import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
@@ -454,14 +454,14 @@ public final class BatteryNotices {
             this.app = app;
             band = new LinearLayout(app);
             band.setOrientation(LinearLayout.VERTICAL);
-            band.setBackgroundColor(Theme.NOTIFY_BG);
-            int padH = Theme.px(app, 120), padV = Theme.px(app, 40);
+            band.setBackgroundColor(PanelTheme.NOTIFY_BG);
+            int padH = PanelTheme.px(app, 120), padV = PanelTheme.px(app, 40);
             band.setPadding(padH, padV, padH, padV);
             LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            band.addView(new TextRow(app, app.getString(R.string.p6_batt_countdown_title), Theme.PANEL_TITLE_REGULAR,
-                    Theme.TEXT), wrap);
-            msg = new TextRow(app, text(), Theme.ROW_TITLE, Theme.TEXT_DIM);
+            band.addView(new TextRow(app, app.getString(R.string.p6_batt_countdown_title), PanelTheme.PANEL_TITLE_REGULAR,
+                    PanelTheme.TEXT), wrap);
+            msg = new TextRow(app, text(), PanelTheme.ROW_TITLE, PanelTheme.TEXT_DIM);
             band.addView(msg, wrap);
         }
 

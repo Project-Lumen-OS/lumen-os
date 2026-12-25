@@ -9,7 +9,7 @@ import android.content.pm.ProviderInfo;
  * The screen mirroring receiver (org.lumen.miracast, apps/miracast) as Lumen Home sees it, on every device. Its
  * control provider content://org.lumen.miracast resolves only while the receiver has found Wi-Fi Direct on this unit
  * (LumenMiracast ControlGate switches it off without), the rule the projector menu builds its own tile by (lumen-menu
- * QpdMirror.installed). So the Home tile shows exactly where the menu tile shows, with no projector app in between.
+ * MirroringPage.installed). So the Home tile shows exactly where the menu tile shows, with no projector app in between.
  */
 public final class MirrorReceiver {
     private MirrorReceiver() {}

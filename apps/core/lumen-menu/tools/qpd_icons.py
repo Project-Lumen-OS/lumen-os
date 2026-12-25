@@ -11,7 +11,7 @@ Port rules (CSS -> AnimatedVectorDrawable):
   * animation-fill-mode both with a delay              -> a 0 ms animator at t=0 to the start value, then the real one
   * cubic-bezier(.3,1.45,.55,1) "spring" / (0,0,.58,1)  -> @interpolator/lumen_qpd_spring / @interpolator/lumen_qpd_ease,
     written from the theme's Curves.SPRING / Curves.EASE_OUT (tools/theme/tokens.json)
-The static drawable is the unfocused look; QpdTile starts the animation on focus and resets it on blur.
+The static drawable is the unfocused look; CardTile starts the animation on focus and resets it on blur.
 """
 import json
 import os

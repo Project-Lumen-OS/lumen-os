@@ -15,7 +15,7 @@ import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.TextRow;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 
 import java.nio.charset.StandardCharsets;
 
@@ -132,7 +132,7 @@ final class BtPairing {
         Page pg = new Page(app.getString(R.string.lumen_m_bt_pair_request, name));
         if (plan.text == BtPairStep.Text.CHECK_CODE) pg.add(new TextRow(app, app.getString(R.string.lumen_m_bt_pair_confirm, name)));
         if (plan.text == BtPairStep.Text.TYPE_CODE) pg.add(new TextRow(app, app.getString(R.string.lumen_m_bt_pair_type)));
-        if (!plan.code.isEmpty()) pg.add(new TextRow(app, plan.code, Theme.PANEL_TITLE, Theme.TEXT));
+        if (!plan.code.isEmpty()) pg.add(new TextRow(app, plan.code, PanelTheme.PANEL_TITLE, PanelTheme.TEXT));
         if (plan.pairRow) {
             pg.add(new NavRow(app, app.getString(R.string.lumen_m_bt_pair), () -> {
                 if (p.pair(bond)) close(p);

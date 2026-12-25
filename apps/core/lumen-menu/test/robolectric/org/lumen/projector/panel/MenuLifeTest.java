@@ -107,7 +107,7 @@ public final class MenuLifeTest {
     private static View rowOf(MenuController m) {
         m.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
         View row = null;
-        for (View v : ((QpdPanel) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = v;
+        for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = v;
         m.dispose();
         idle(2_000);
         ((ChoiceRow) row).setSelected(-1);
@@ -181,7 +181,7 @@ public final class MenuLifeTest {
             m.show(MenuRequest.ROW + FeatureId.PICTURE_MODE.id);
             store.refresh();
             ChoiceRow row = null;
-            for (View v : ((QpdPanel) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = (ChoiceRow) v;
+            for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = (ChoiceRow) v;
             assertThat(PageAccess.choiceLabel(row).toString()).isEqualTo(c[1]);
             m.show((String) null);
             assertThat(tile(m, MenuSpec.PICTURE).value().toString()).isEqualTo(c[1]);
@@ -208,7 +208,7 @@ public final class MenuLifeTest {
         m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
         idle(1_000);
         SliderRow row = null;
-        for (View v : ((QpdPanel) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
+        for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
         assertThat(row.requestFocus()).isTrue();
         press(m, KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(strips(m)).isEqualTo(1);
@@ -235,16 +235,16 @@ public final class MenuLifeTest {
         return n;
     }
 
-    private static QpdTile tile(MenuController m, String key) {
-        for (QpdTile t : tiles(m.host().current().rootView())) if (key.equals(t.key)) return t;
+    private static CardTile tile(MenuController m, String key) {
+        for (CardTile t : tiles(m.host().current().rootView())) if (key.equals(t.key)) return t;
         throw new AssertionError("no tile " + key);
     }
 
     private String word(int res) { return app.getString(res); }
 
-    private static List<QpdTile> tiles(View v) {
-        List<QpdTile> out = new ArrayList<>();
-        if (v instanceof QpdTile) out.add((QpdTile) v);
+    private static List<CardTile> tiles(View v) {
+        List<CardTile> out = new ArrayList<>();
+        if (v instanceof CardTile) out.add((CardTile) v);
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) out.addAll(tiles(((ViewGroup) v).getChildAt(i)));
         return out;
     }

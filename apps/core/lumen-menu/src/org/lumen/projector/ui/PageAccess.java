@@ -9,9 +9,9 @@ import java.util.Map;
 
 /**
  * Lets the quick panel layout D
- * (org.lumen.projector.panel.QpdPanel), which keeps its own page stack beside the tile card, run the same page hooks
+ * (org.lumen.projector.panel.MenuView), which keeps its own page stack beside the tile card, run the same page hooks
  * PagedPanel runs (Page.shown / hidden and the remembered focus row are package-private here), and read what a
- * shared row shows, so layout D can draw the rows in its own look (panel/QpdRowFrame) while the row objects keep
+ * shared row shows, so layout D can draw the rows in its own look (panel/MenuRowFrame) while the row objects keep
  * every key, action and vendor call. The synced rows have no getter for a few of these values (NavRow chevron,
  * ChoiceRow options and placeholder, SliderRow formatter, HeaderRow and TextRow text): they are read by field name,
  * and PageAccessTest reads every one of them from a real row. A read that fails gives the safe default, never an

@@ -145,13 +145,13 @@ public final class CoreOverlay {
                 cardView = new CardView(app);
                 cardLp = OverlayHost.passive(app, 1, 1, Gravity.TOP | Gravity.END);
                 cardLp.setTitle("LumenCard");
-                int m = Theme.px(app, Theme.NOTIFY_MARGIN);
+                int m = PanelTheme.px(app, PanelTheme.NOTIFY_MARGIN);
                 cardLp.x = m;
                 cardLp.y = m;
             }
             Object at = spec.get(CoreProtocol.KEY_PLACE);
             String place = at instanceof String ? (String) at : CoreProtocol.PLACE_TR;
-            int m = Theme.px(app, Theme.NOTIFY_MARGIN);
+            int m = PanelTheme.px(app, PanelTheme.NOTIFY_MARGIN);
             int strip = CoreProtocol.PLACE_BOTTOM.equals(place) ? app.getResources().getDisplayMetrics().widthPixels - 2 * m : 0;
             cardView.set(spec, strip);
             int g = gravity(place);
@@ -179,15 +179,15 @@ public final class CoreOverlay {
 
     /** A theme role of a card's ink (CoreProtocol INK_*); the accent by default. */
     static int ink(Object role) {
-        if (CoreProtocol.INK_ON_SURFACE.equals(role)) return Theme.TEXT;
-        if (CoreProtocol.INK_MUTED.equals(role)) return Theme.TEXT_DIM;
+        if (CoreProtocol.INK_ON_SURFACE.equals(role)) return PanelTheme.TEXT;
+        if (CoreProtocol.INK_MUTED.equals(role)) return PanelTheme.TEXT_DIM;
         if (CoreProtocol.INK_WARNING.equals(role)) return org.lumen.ui.theme.Theme.Color.UPDATE_WARN;
-        return Theme.ACCENT;
+        return PanelTheme.ACCENT;
     }
 
     /** The line: one caption on the notice capsule, centred at the top edge. */
     private static final class LineView extends View {
-        private final Paint bg = Theme.fill(Theme.NOTIFY_BG);
+        private final Paint bg = PanelTheme.fill(PanelTheme.NOTIFY_BG);
         private final TextPaint text;
         private final RectF r = new RectF();
         private final float padH, padV, radius, margin;
@@ -195,11 +195,11 @@ public final class CoreOverlay {
 
         LineView(Context c) {
             super(c);
-            text = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT);
-            padH = Theme.pxf(c, Theme.VIDEO_TIP_PAD_H);
-            padV = Theme.pxf(c, Theme.VIDEO_TIP_PAD_V);
-            radius = Theme.pxf(c, Theme.NOTIFY_RADIUS);
-            margin = Theme.pxf(c, Theme.NOTIFY_MARGIN);
+            text = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT);
+            padH = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_H);
+            padV = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_V);
+            radius = PanelTheme.pxf(c, PanelTheme.NOTIFY_RADIUS);
+            margin = PanelTheme.pxf(c, PanelTheme.NOTIFY_MARGIN);
         }
 
         int height() {
@@ -228,7 +228,7 @@ public final class CoreOverlay {
 
     /** One module card: title, lines, then the chart (image, bars, marks, curve, grid). */
     private static final class CardView extends View {
-        private final Paint bg = Theme.fill(Theme.NOTIFY_BG);
+        private final Paint bg = PanelTheme.fill(PanelTheme.NOTIFY_BG);
         private final Paint stroke, grid, inkFill, inkLine, markLine;
         private final TextPaint title, body, mark;
         private final RectF r = new RectF();
@@ -242,20 +242,20 @@ public final class CoreOverlay {
 
         CardView(Context c) {
             super(c);
-            stroke = Theme.stroke(c, Theme.NOTIFY_STROKE, Theme.STROKE);
-            grid = Theme.stroke(c, Theme.TEXT_FAINT, Theme.STROKE);
-            inkFill = Theme.fill(Theme.ACCENT);
-            inkLine = Theme.stroke(c, Theme.ACCENT, Theme.STROKE);
-            markLine = Theme.stroke(c, Theme.TEXT, Theme.STROKE);
-            title = Theme.text(c, Theme.NOTIFY_TITLE_TEXT, Theme.TEXT);
-            body = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT_DIM);
-            mark = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT);
-            padH = Theme.pxf(c, Theme.VIDEO_TIP_PAD_H);
-            padV = Theme.pxf(c, Theme.VIDEO_TIP_PAD_V);
-            gap = Theme.pxf(c, Theme.VIDEO_TIP_TEXT_GAP);
-            radius = Theme.pxf(c, Theme.NOTIFY_RADIUS);
-            maxW = Theme.pxf(c, CoreProtocol.CARD_MAX_W_DP);
-            maxH = Theme.pxf(c, CoreProtocol.CARD_MAX_H_DP);
+            stroke = PanelTheme.stroke(c, PanelTheme.NOTIFY_STROKE, PanelTheme.STROKE);
+            grid = PanelTheme.stroke(c, PanelTheme.TEXT_FAINT, PanelTheme.STROKE);
+            inkFill = PanelTheme.fill(PanelTheme.ACCENT);
+            inkLine = PanelTheme.stroke(c, PanelTheme.ACCENT, PanelTheme.STROKE);
+            markLine = PanelTheme.stroke(c, PanelTheme.TEXT, PanelTheme.STROKE);
+            title = PanelTheme.text(c, PanelTheme.NOTIFY_TITLE_TEXT, PanelTheme.TEXT);
+            body = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT_DIM);
+            mark = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT);
+            padH = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_H);
+            padV = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_PAD_V);
+            gap = PanelTheme.pxf(c, PanelTheme.VIDEO_TIP_TEXT_GAP);
+            radius = PanelTheme.pxf(c, PanelTheme.NOTIFY_RADIUS);
+            maxW = PanelTheme.pxf(c, CoreProtocol.CARD_MAX_W_DP);
+            maxH = PanelTheme.pxf(c, CoreProtocol.CARD_MAX_H_DP);
         }
 
         /**
@@ -268,8 +268,8 @@ public final class CoreOverlay {
             byte[] px = s.get(CoreProtocol.KEY_IMG) instanceof byte[] ? (byte[]) s.get(CoreProtocol.KEY_IMG) : null;
             img = px == null ? null : alpha8(img, px, iw, ih);
             boolean charted = img != null || s.get(CoreProtocol.KEY_BARS) instanceof int[] || s.get(CoreProtocol.KEY_CURVE) instanceof int[];
-            float cw = charted ? Theme.pxf(getContext(), img != null ? iw : CHART_W) : 0;
-            float ch = charted ? Theme.pxf(getContext(), img != null ? ih : CHART_H) : 0;
+            float cw = charted ? PanelTheme.pxf(getContext(), img != null ? iw : CHART_W) : 0;
+            float ch = charted ? PanelTheme.pxf(getContext(), img != null ? ih : CHART_H) : 0;
             float textW = 0, textH = 0;
             String t = str(CoreProtocol.KEY_TITLE);
             if (t != null) {

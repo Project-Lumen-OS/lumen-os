@@ -18,7 +18,7 @@ import android.view.animation.DecelerateInterpolator;
 
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Overlays;
@@ -314,13 +314,13 @@ public final class WakeCurtain {
         CurtainView(Context c) {
             super(c);
             fill.setColor(org.lumen.ui.theme.Theme.Color.BLACK);
-            word = Theme.text(c, Text.WORDMARK, org.lumen.ui.theme.Theme.Color.WHITE);
+            word = PanelTheme.text(c, Text.WORDMARK, org.lumen.ui.theme.Theme.Color.WHITE);
             word.setTextAlign(Paint.Align.CENTER);
             text = c.getString(org.lumen.projector.R.string.power_wordmark);
             line.setColor(org.lumen.ui.theme.Theme.Color.WHITE);
-            line.setStrokeWidth(Math.max(1f, Theme.pxf(c, Stroke.W1_5)));
-            lineHalf = Theme.pxf(c, 28);
-            lineGap = Theme.pxf(c, 34);
+            line.setStrokeWidth(Math.max(1f, PanelTheme.pxf(c, Stroke.W1_5)));
+            lineHalf = PanelTheme.pxf(c, 28);
+            lineGap = PanelTheme.pxf(c, 34);
             setWillNotDraw(false);
         }
 

@@ -324,19 +324,19 @@ final class RowBinder {
     }
 
     /** {@code f} as a slider tile of the card, made once: the light level, a choice with one step per option (the iris), a number. */
-    QpdSliderRow cardSlider(FeatureId f, CharSequence name, int icon) {
-        for (Binding b : all) if (b.feature == f && b.view instanceof QpdSliderRow) return (QpdSliderRow) b.view;
+    CardSliderRow cardSlider(FeatureId f, CharSequence name, int icon) {
+        for (Binding b : all) if (b.feature == f && b.view instanceof CardSliderRow) return (CardSliderRow) b.view;
         if (f == FeatureId.LAMP) {
-            QpdSliderRow r = new QpdSliderRow(app, name, lampMin(), lampMax(), lampSlide(), icon);
+            CardSliderRow r = new CardSliderRow(app, name, lampMin(), lampMax(), lampSlide(), icon);
             r.setBoostLevel(menu.spec.boostLevel());
             lamp(null, r);
             return r;
         }
-        QpdSliderRow r;
+        CardSliderRow r;
         if (f.kind == FeatureKind.CHOICE) {
             List<String> tokens = profile.options(f);
             int[] range = menu.spec.sliderRange(f);
-            r = new QpdSliderRow(app, name, range[0], range[1], commit(step -> {
+            r = new CardSliderRow(app, name, range[0], range[1], commit(step -> {
                 String token = MenuSpec.sliderToken(tokens, step);
                 if (token != null) menu.change(f, token);
             }), icon);
@@ -347,7 +347,7 @@ final class RowBinder {
             r.setCommitDelay(ChoiceStep.commitMs(f, r.commitDelay()));    // the iris: one move per sweep, as the page row
         } else {
             int[] range = range(f);
-            r = new QpdSliderRow(app, name, range[0], range[1], slide(f), icon);
+            r = new CardSliderRow(app, name, range[0], range[1], slide(f), icon);
         }
         follow(null, f, r, st -> {
             Integer at = f.kind == FeatureKind.CHOICE ? MenuSpec.sliderStep(profile.options(f), st == null ? null : st.get(f))

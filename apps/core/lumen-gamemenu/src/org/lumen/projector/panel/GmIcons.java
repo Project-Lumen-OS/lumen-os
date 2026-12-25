@@ -15,42 +15,42 @@ import java.util.Map;
  */
 final class GmIcons {
     private final View owner;
-    private final Map<String, QpdStyle.Icon> icons = new HashMap<>();
+    private final Map<String, MenuStyle.Icon> icons = new HashMap<>();
 
     GmIcons(View owner) { this.owner = owner; }
 
     /** The picture of {@code id} as it is now, null without one. */
     Drawable get(String id) {
-        QpdStyle.Icon i = icon(id);
+        MenuStyle.Icon i = icon(id);
         return i == null ? null : i.drawable();
     }
 
     void start(String id) {
-        QpdStyle.Icon i = icon(id);
+        MenuStyle.Icon i = icon(id);
         if (i != null) i.start();
     }
 
     void rest(String id) {
-        QpdStyle.Icon i = icons.get(id);
+        MenuStyle.Icon i = icons.get(id);
         if (i != null) i.rest();
     }
 
     boolean has(Drawable who) {
-        for (QpdStyle.Icon i : icons.values()) if (i.is(who)) return true;
+        for (MenuStyle.Icon i : icons.values()) if (i.is(who)) return true;
         return false;
     }
 
     void release() {
-        for (QpdStyle.Icon i : icons.values()) i.release();
+        for (MenuStyle.Icon i : icons.values()) i.release();
         icons.clear();
     }
 
-    private QpdStyle.Icon icon(String id) {
-        QpdStyle.Icon i = icons.get(id);
+    private MenuStyle.Icon icon(String id) {
+        MenuStyle.Icon i = icons.get(id);
         if (i != null) return i;
         int res = res(id);
         if (res == 0) return null;
-        i = new QpdStyle.Icon(owner, res);
+        i = new MenuStyle.Icon(owner, res);
         icons.put(id, i);
         return i;
     }

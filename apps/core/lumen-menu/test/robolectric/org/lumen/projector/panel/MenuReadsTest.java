@@ -143,7 +143,7 @@ public final class MenuReadsTest {
     private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
 
     /** The page on screen. */
-    private List<View> page() { return ((QpdPanel) OverlayPanelHost.get(app).current()).currentPage().rows(); }
+    private List<View> page() { return ((MenuView) OverlayPanelHost.get(app).current()).currentPage().rows(); }
 
     private <T extends View> List<T> rows(Class<T> type) {
         List<T> out = new ArrayList<>();
@@ -158,9 +158,9 @@ public final class MenuReadsTest {
         return out;
     }
 
-    private static List<QpdTile> tiles(View v) {
-        List<QpdTile> out = new ArrayList<>();
-        if (v instanceof QpdTile) out.add((QpdTile) v);
+    private static List<CardTile> tiles(View v) {
+        List<CardTile> out = new ArrayList<>();
+        if (v instanceof CardTile) out.add((CardTile) v);
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) out.addAll(tiles(((ViewGroup) v).getChildAt(i)));
         return out;
     }
@@ -213,7 +213,7 @@ public final class MenuReadsTest {
     private boolean eyeTile(MenuController m) {
         m.show((String) null);
         boolean tile = false;
-        for (QpdTile t : tiles(OverlayPanelHost.get(app).current().rootView())) tile |= FeatureId.EYE.id.equals(t.key);
+        for (CardTile t : tiles(OverlayPanelHost.get(app).current().rootView())) tile |= FeatureId.EYE.id.equals(t.key);
         m.dismiss();
         idle(2_000);
         return tile;
@@ -377,7 +377,7 @@ public final class MenuReadsTest {
     }
 
     private void press(String tile) {
-        for (QpdTile t : tiles(OverlayPanelHost.get(app).current().rootView())) {
+        for (CardTile t : tiles(OverlayPanelHost.get(app).current().rootView())) {
             if (!tile.equals(t.key)) continue;
             t.requestFocus();
             t.onKeyDown(KeyEvent.KEYCODE_DPAD_CENTER, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));

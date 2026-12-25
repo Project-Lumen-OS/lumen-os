@@ -172,7 +172,7 @@ finds these files and checks that none of them carries the Lumen licence.
 
 ## Inside own files
 
-- Icon outlines from Lucide (ISC, LICENSES/ISC-Lucide.txt) are written out in these own files. The outlines stay under ISC: `apps/core/lumen-menu/tools/qpd_icons.py`, `apps/core/lumen-report/tools/report_icons.py`, `apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/QpdRowFrame.java`.
+- Icon outlines from Lucide (ISC, LICENSES/ISC-Lucide.txt) are written out in these own files. The outlines stay under ISC: `apps/core/lumen-menu/tools/qpd_icons.py`, `apps/core/lumen-report/tools/report_icons.py`, `apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java`, `apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java`.
 - `installer/lumen-install.sh`: pt_reap, the wait for a finished adb or fastboot call that bash 3.2 cannot miss, by saandrevv (https://github.com/saandrevv), Apache-2.0 (LICENSES/Apache-2.0.txt), the part between SPDX-SnippetBegin and SPDX-SnippetEnd.
 
 ## Not in this repository, shipped with the system image

@@ -38,7 +38,7 @@ public class ChoiceRow extends Row {
         super(c, title);
         if (options != null) this.options = options;
         listener = l;
-        arrowGap = Theme.pxf(c, 16);
+        arrowGap = PanelTheme.pxf(c, 16);
     }
 
     public ChoiceRow setOptions(CharSequence[] o) {

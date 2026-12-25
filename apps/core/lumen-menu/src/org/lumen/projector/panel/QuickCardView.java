@@ -36,14 +36,14 @@ import java.util.Map;
  * In bar mode (remote brightness key) only the brightness slider is shown and the card is the slim bar. In the pencil
  * editor the clock gives way to the editor's heading and the chosen item wears a ring.
  */
-final class QpdCard extends ViewGroup {
+final class QuickCardView extends ViewGroup {
     private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final Clock clock;
-    private final Map<String, QpdTile> tiles = new LinkedHashMap<>();
-    /** The slider tiles by key (feature id), top to bottom; the light level is {@link QpdLayout#SLIDER}. */
-    private final Map<String, QpdSliderRow> sliders = new LinkedHashMap<>();
+    private final Map<String, CardTile> tiles = new LinkedHashMap<>();
+    /** The slider tiles by key (feature id), top to bottom; the light level is {@link MenuLayout#SLIDER}. */
+    private final Map<String, CardSliderRow> sliders = new LinkedHashMap<>();
     /** Where each child goes, design px from the card's top left (computed from the packed card). */
     private final Map<View, Rect> slots = new HashMap<>();
     private QuickPacker.Card packed = QuickPacker.pack(new QuickLayout(QuickLayout.VERSION, Density.TILES,
@@ -52,7 +52,7 @@ final class QpdCard extends ViewGroup {
     private boolean bar;
     private String last, marked;
 
-    QpdCard(Context c) {
+    QuickCardView(Context c) {
         super(c);
         setWillNotDraw(false);
         setClipChildren(false);
@@ -64,14 +64,14 @@ final class QpdCard extends ViewGroup {
         setElevation(Ui.pxf(c, Theme.Elevation.E30));
         setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.pxf(v.getContext(), QpdLayout.CARD_RADIUS));
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.pxf(v.getContext(), MenuLayout.CARD_RADIUS));
                 o.setAlpha(Theme.Alpha.SHADOW);
             }
         });
     }
 
     /**
-     * Shows the packed quick menu {@code card}; {@code views} holds the QpdTile or QpdSliderRow of each of its items (an
+     * Shows the packed quick menu {@code card}; {@code views} holds the CardTile or CardSliderRow of each of its items (an
      * item without a view is left out). The focus map rows follow the packing: the circles, each line, the footer.
      */
     void setContent(QuickPacker.Card card, Map<String, View> views) {
@@ -88,14 +88,14 @@ final class QpdCard extends ViewGroup {
                 if (v == null) continue;
                 if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
                 addView(v);
-                if (v instanceof QpdSliderRow) sliders.put(id, (QpdSliderRow) v);
-                else if (v instanceof QpdTile) tiles.put(id, (QpdTile) v);
+                if (v instanceof CardSliderRow) sliders.put(id, (CardSliderRow) v);
+                else if (v instanceof CardTile) tiles.put(id, (CardTile) v);
                 final String key = id;
                 v.setOnFocusChangeListener((x, has) -> {
                     if (!has) return;
                     last = key;
-                    QpdTile t = tiles.get(key);
-                    clock.setLine(t != null && t.kind == QpdTile.ROUND ? t.title() : null);
+                    CardTile t = tiles.get(key);
+                    clock.setLine(t != null && t.kind == CardTile.ROUND ? t.title() : null);
                 });
                 r.add(id);
             }
@@ -110,24 +110,24 @@ final class QpdCard extends ViewGroup {
     boolean isSlider(String key) { return sliders.containsKey(key); }
 
     /** The slider tiles, top to bottom. */
-    java.util.Collection<QpdSliderRow> sliders() { return sliders.values(); }
+    java.util.Collection<CardSliderRow> sliders() { return sliders.values(); }
 
     /** The tiles (every look), in card order. */
-    java.util.Collection<QpdTile> tiles() { return tiles.values(); }
+    java.util.Collection<CardTile> tiles() { return tiles.values(); }
 
     List<List<String>> rows() { return rows; }
 
-    QpdTile tile(String key) { return tiles.get(key); }
+    CardTile tile(String key) { return tiles.get(key); }
 
     /** The brightness slider, or null. */
-    QpdSliderRow lamp() { return sliders.get(QpdLayout.SLIDER); }
+    CardSliderRow lamp() { return sliders.get(MenuLayout.SLIDER); }
 
     View cell(String key) {
-        QpdSliderRow s = sliders.get(key);
+        CardSliderRow s = sliders.get(key);
         return s != null ? s : tiles.get(key);
     }
 
-    /** {left, right} of the cell {@code key} on the card, design px, or null (QpdLayout.move: UP / DOWN by place). */
+    /** {left, right} of the cell {@code key} on the card, design px, or null (MenuLayout.move: UP / DOWN by place). */
     int[] span(String key) {
         View v = cell(key);
         Rect r = v == null ? null : slots.get(v);
@@ -158,7 +158,7 @@ final class QpdCard extends ViewGroup {
     private View home() {
         View v = last == null ? null : cell(last);
         if (v != null && v.getVisibility() == VISIBLE) return v;
-        for (QpdTile t : tiles.values()) if (t.kind == QpdTile.WIDE && t.getVisibility() == VISIBLE) return t;
+        for (CardTile t : tiles.values()) if (t.kind == CardTile.WIDE && t.getVisibility() == VISIBLE) return t;
         for (int r = 1; r < rows.size(); r++) if (!rows.get(r).isEmpty()) return cell(rows.get(r).get(0));
         return rows.isEmpty() || rows.get(0).isEmpty() ? null : cell(rows.get(0).get(0));
     }
@@ -185,15 +185,15 @@ final class QpdCard extends ViewGroup {
         clock.setHeading(title, sub);
     }
 
-    /** The pencil editor's mark (QpdTile.MARK_*) on the item {@code key}, null: none. */
+    /** The pencil editor's mark (CardTile.MARK_*) on the item {@code key}, null: none. */
     void setMark(String key, int mark) {
         if (marked != null) {
-            QpdTile t = tiles.get(marked);
+            CardTile t = tiles.get(marked);
             if (t != null) t.setMark(0);
         }
         marked = mark == 0 ? null : key;
         markKind = mark;
-        QpdTile t = key == null ? null : tiles.get(key);
+        CardTile t = key == null ? null : tiles.get(key);
         if (t != null) t.setMark(mark);
         invalidate();
     }
@@ -203,9 +203,9 @@ final class QpdCard extends ViewGroup {
     void setBar(boolean on) {
         bar = on;
         clock.setVisibility(on ? GONE : VISIBLE);
-        for (QpdTile t : tiles.values()) t.setVisibility(on ? GONE : VISIBLE);
-        QpdSliderRow lamp = lamp();
-        for (QpdSliderRow s : sliders.values()) if (s != lamp) s.setVisibility(on ? GONE : VISIBLE);
+        for (CardTile t : tiles.values()) t.setVisibility(on ? GONE : VISIBLE);
+        CardSliderRow lamp = lamp();
+        for (CardSliderRow s : sliders.values()) if (s != lamp) s.setVisibility(on ? GONE : VISIBLE);
         if (lamp != null) lamp.setBarMode(on);
         requestLayout();
         invalidate();
@@ -214,8 +214,8 @@ final class QpdCard extends ViewGroup {
     boolean isBar() { return bar; }
 
     void settle() {
-        for (QpdTile t : tiles.values()) t.settle();
-        for (QpdSliderRow s : sliders.values()) s.settle();
+        for (CardTile t : tiles.values()) t.settle();
+        for (CardSliderRow s : sliders.values()) s.settle();
     }
 
     void tick() { clock.invalidate(); }
@@ -224,8 +224,8 @@ final class QpdCard extends ViewGroup {
      * A tile's name changed (the theme button after a press): the line under the clock shows the focused round
      * button's name, so it changes with it (X50 live audit 2026-11-24: the line kept the old mode while the button showed the new one).
      */
-    void titleChanged(QpdTile t) {
-        if (t.kind == QpdTile.ROUND && t.hasFocus()) clock.setLine(t.title());
+    void titleChanged(CardTile t) {
+        if (t.kind == CardTile.ROUND && t.hasFocus()) clock.setLine(t.title());
     }
 
     /** The theme changed: every part redraws in the new colours. */
@@ -241,14 +241,14 @@ final class QpdCard extends ViewGroup {
     /** The slots of the packed card in design px: circles right in the top row, lines, footer. */
     private void place() {
         slots.clear();
-        int pad = QpdLayout.CARD_PAD, inner = QpdLayout.CARD_W - 2 * pad;
-        int bx = QpdLayout.CARD_W - pad - 8, by = pad + QuickPacker.HEADER - 22 - 4 - QpdLayout.ROUND;
+        int pad = MenuLayout.CARD_PAD, inner = MenuLayout.CARD_W - 2 * pad;
+        int bx = MenuLayout.CARD_W - pad - 8, by = pad + QuickPacker.HEADER - 22 - 4 - MenuLayout.ROUND;
         List<Placement> round = packed.round;
         for (int i = round.size() - 1; i >= 0; i--) {
             View v = cell(round.get(i).id);
             if (v == null) continue;
-            slots.put(v, new Rect(bx - QpdLayout.ROUND, by, bx, by + QpdLayout.ROUND));
-            bx -= QpdLayout.ROUND + QpdLayout.ROUND_GAP;
+            slots.put(v, new Rect(bx - MenuLayout.ROUND, by, bx, by + MenuLayout.ROUND));
+            bx -= MenuLayout.ROUND + MenuLayout.ROUND_GAP;
         }
         for (QuickPacker.Line l : packed.lines) {
             for (int i = 0; i < l.cells.size(); i++) {
@@ -283,16 +283,16 @@ final class QpdCard extends ViewGroup {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int w = px(QpdLayout.CARD_W);
-        QpdSliderRow lamp = lamp();
+        int w = px(MenuLayout.CARD_W);
+        CardSliderRow lamp = lamp();
         if (bar) {
             if (lamp != null) lamp.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(px(QpdLayout.SLIDER_H), MeasureSpec.EXACTLY));
-            setMeasuredDimension(w, px(QpdLayout.SLIDER_H));
+                    MeasureSpec.makeMeasureSpec(px(MenuLayout.SLIDER_H), MeasureSpec.EXACTLY));
+            setMeasuredDimension(w, px(MenuLayout.SLIDER_H));
             return;
         }
         place();
-        clock.measure(MeasureSpec.makeMeasureSpec(px(QpdLayout.clockWidth(packed.round.size())), MeasureSpec.EXACTLY),
+        clock.measure(MeasureSpec.makeMeasureSpec(px(MenuLayout.clockWidth(packed.round.size())), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(px(94), MeasureSpec.EXACTLY));
         for (Map.Entry<View, Rect> e : slots.entrySet()) {
             Rect r = e.getValue();
@@ -305,11 +305,11 @@ final class QpdCard extends ViewGroup {
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         if (bar) {
-            QpdSliderRow lamp = lamp();
+            CardSliderRow lamp = lamp();
             if (lamp != null) lamp.layout(0, 0, lamp.getMeasuredWidth(), lamp.getMeasuredHeight());
             return;
         }
-        int pad = px(QpdLayout.CARD_PAD);
+        int pad = px(MenuLayout.CARD_PAD);
         clock.layout(pad + px(8), pad + px(8), pad + px(8) + clock.getMeasuredWidth(), pad + px(8) + clock.getMeasuredHeight());
         for (Map.Entry<View, Rect> e : slots.entrySet()) {
             Rect s = e.getValue();
@@ -321,25 +321,25 @@ final class QpdCard extends ViewGroup {
 
     @Override
     protected void onDraw(Canvas c) {
-        bg.setColor(QpdStyle.PANEL);
+        bg.setColor(MenuStyle.PANEL);
         rect.set(0, 0, getWidth(), getHeight());
-        float rad = Ui.pxf(getContext(), QpdLayout.CARD_RADIUS);
+        float rad = Ui.pxf(getContext(), MenuLayout.CARD_RADIUS);
         c.drawRoundRect(rect, rad, rad, bg);
     }
 
     @Override
     protected void dispatchDraw(Canvas c) {
         super.dispatchDraw(c);
-        QpdSliderRow s = marked == null ? null : sliders.get(marked);
+        CardSliderRow s = marked == null ? null : sliders.get(marked);
         if (s == null || s.getVisibility() != VISIBLE) return;      // a slider's ring (tiles draw their own)
-        ring.setColor(markKind == QpdTile.MARK_MOVING ? Theme.Color.WHITE : QpdStyle.SELECTED);
-        float in = ring.getStrokeWidth() / 2f, rad = Ui.pxf(getContext(), QpdLayout.TILE_RADIUS);
+        ring.setColor(markKind == CardTile.MARK_MOVING ? Theme.Color.WHITE : MenuStyle.SELECTED);
+        float in = ring.getStrokeWidth() / 2f, rad = Ui.pxf(getContext(), MenuLayout.TILE_RADIUS);
         rect.set(s.getLeft() + in, s.getTop() + in, s.getRight() - in, s.getBottom() - in);
         c.drawRoundRect(rect, rad, rad, ring);
     }
 
     /**
-     * Clock + date (Inter Light, tabular figures), updated by QpdPanel every 10 s while shown. A focused circle's name
+     * Clock + date (Inter Light, tabular figures), updated by MenuView every 10 s while shown. A focused circle's name
      * takes the date line (the pencil: "Изменить меню"); the pencil editor puts its heading in place of both.
      */
     static final class Clock extends View {
@@ -348,12 +348,12 @@ final class QpdCard extends ViewGroup {
 
         Clock(Context c) {
             super(c);
-            time = QpdStyle.text(c, Theme.Text.MENU_DISPLAY, QpdStyle.INK);
+            time = MenuStyle.text(c, Theme.Text.MENU_DISPLAY, MenuStyle.INK);
             time.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
-            date = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
-            line = QpdStyle.text(c, Theme.Text.MENU_LABEL, QpdStyle.INK);
-            head = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.INK);
-            sub = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
+            date = MenuStyle.text(c, Theme.Text.MENU_CAPTION, MenuStyle.MUTE);
+            line = MenuStyle.text(c, Theme.Text.MENU_LABEL, MenuStyle.INK);
+            head = MenuStyle.text(c, Theme.Text.MENU_TITLE, MenuStyle.INK);
+            sub = MenuStyle.text(c, Theme.Text.MENU_CAPTION, MenuStyle.MUTE);
         }
 
         void setLine(CharSequence t) {
@@ -371,19 +371,19 @@ final class QpdCard extends ViewGroup {
         protected void onDraw(Canvas c) {
             Context ctx = getContext();
             if (heading != null) {
-                head.setColor(QpdStyle.INK);
-                sub.setColor(QpdStyle.MUTE);
+                head.setColor(MenuStyle.INK);
+                sub.setColor(MenuStyle.MUTE);
                 float hb = Ui.pxf(ctx, 12) - head.ascent();
-                QpdStyle.drawFaded(c, heading, head, 0, getWidth(), 0, getHeight(), hb, 0f, Ui.pxf(ctx, QpdLayout.FADE));
+                MenuStyle.drawFaded(c, heading, head, 0, getWidth(), 0, getHeight(), hb, 0f, Ui.pxf(ctx, MenuLayout.FADE));
                 if (subline != null) {
                     float sb = hb + head.descent() + Ui.pxf(ctx, 10) - sub.ascent();
-                    QpdStyle.drawFaded(c, subline, sub, 0, getWidth(), 0, getHeight(), sb, 0f, Ui.pxf(ctx, QpdLayout.FADE));
+                    MenuStyle.drawFaded(c, subline, sub, 0, getWidth(), 0, getHeight(), sb, 0f, Ui.pxf(ctx, MenuLayout.FADE));
                 }
                 return;
             }
-            time.setColor(QpdStyle.INK);
-            date.setColor(QpdStyle.MUTE);
-            line.setColor(QpdStyle.INK);
+            time.setColor(MenuStyle.INK);
+            date.setColor(MenuStyle.MUTE);
+            line.setColor(MenuStyle.INK);
             Date now = new Date();
             String t = DateFormat.getTimeFormat(ctx).format(now);
             Locale loc = ctx.getResources().getConfiguration().getLocales().get(0);
@@ -392,7 +392,7 @@ final class QpdCard extends ViewGroup {
             // CSS line box of the prototype clock (64 px, line-height .95): baseline = half-leading + ascent
             float asc = -time.ascent(), desc = time.descent();
             float clockBase = (0.95f * time.getTextSize() - (asc + desc)) / 2f + asc;
-            float fit = QpdLayout.clockFit(time.measureText(t), getWidth());
+            float fit = MenuLayout.clockFit(time.measureText(t), getWidth());
             c.save();
             c.scale(fit, fit, 0, clockBase);
             c.drawText(t, 0, clockBase, time);
@@ -401,7 +401,7 @@ final class QpdCard extends ViewGroup {
             CharSequence under = focusLine != null ? focusLine : d;
             TextPaint p = focusLine != null ? line : date;
             float base = Math.min(getHeight() - p.descent(), dateBase);
-            QpdStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, 0f, Ui.pxf(ctx, QpdLayout.FADE));
+            MenuStyle.drawFaded(c, under, p, 0, getWidth(), 0, getHeight(), base, 0f, Ui.pxf(ctx, MenuLayout.FADE));
         }
     }
 }

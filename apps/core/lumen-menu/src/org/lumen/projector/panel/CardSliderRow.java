@@ -27,7 +27,7 @@ import org.lumen.ui.theme.Ui;
  * every gate of MenuWindow.onKey work on it unchanged; only the look is new: the feature's icon, thin track with a
  * knob that grows on focus, the value on the right (the level, the Boost word in yellow, or a choice's option label).
  */
-final class QpdSliderRow extends SliderRow {
+final class CardSliderRow extends SliderRow {
     private final Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -35,7 +35,7 @@ final class QpdSliderRow extends SliderRow {
     private final Paint knobP = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint num;
     private final RectF r = new RectF();
-    private final QpdStyle.Icon sun;
+    private final MenuStyle.Icon sun;
     private final String boostWord;
     /** A choice slider's option label per step (the iris), null for a number slider. */
     private java.util.function.IntFunction<CharSequence> labels;
@@ -55,20 +55,20 @@ final class QpdSliderRow extends SliderRow {
     private final CharSequence name;
     private final android.text.TextPaint nameP;
 
-    QpdSliderRow(Context c, CharSequence title, int min, int max, OnSlide l, int icon) {
+    CardSliderRow(Context c, CharSequence title, int min, int max, OnSlide l, int icon) {
         super(c, title, min, max, l);
         name = title == null ? "" : title;
-        nameP = QpdStyle.text(c, Theme.Text.MENU_SECTION, QpdStyle.MUTE);   // the small name over the track
+        nameP = MenuStyle.text(c, Theme.Text.MENU_SECTION, MenuStyle.MUTE);   // the small name over the track
         boostWord = c.getString(R.string.lumen_m_panel_boost);
-        tile.setColor(QpdStyle.TILE);
+        tile.setColor(MenuStyle.TILE);
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(Ui.pxf(c, Theme.Stroke.W2_5));
-        track.setColor(QpdStyle.TRACK);
+        track.setColor(MenuStyle.TRACK);
         knobP.setShadowLayer(Ui.pxf(c, Theme.Elevation.E8), 0, Ui.pxf(c, Theme.Elevation.E2), Theme.Color.BLACK_SHADOW_SLIDER);
-        num = QpdStyle.text(c, Theme.Text.MENU_VALUE, QpdStyle.INK);
+        num = MenuStyle.text(c, Theme.Text.MENU_VALUE, MenuStyle.INK);
         num.setTextAlign(Paint.Align.RIGHT);
         num.setFontFeatureSettings("'tnum', 'cv11', 'ss03'");
-        sun = new QpdStyle.Icon(this, icon);
+        sun = new MenuStyle.Icon(this, icon);
         setDefaultFocusHighlightEnabled(false);
     }
 
@@ -104,7 +104,7 @@ final class QpdSliderRow extends SliderRow {
     }
 
     @Override
-    protected float designHeight() { return QpdLayout.SLIDER_H; }
+    protected float designHeight() { return MenuLayout.SLIDER_H; }
 
     @Override
     protected boolean verifyDrawable(Drawable who) {
@@ -119,11 +119,11 @@ final class QpdSliderRow extends SliderRow {
         if (knobAnim != null) knobAnim.cancel();
         if (!isAttachedToWindow()) { settle(); return; }
         focusAnim = ValueAnimator.ofFloat(focus, gain ? 1f : 0f);
-        focusAnim.setDuration(QpdLayout.FOCUS_MS);
+        focusAnim.setDuration(MenuLayout.FOCUS_MS);
         focusAnim.setInterpolator(Curves.EASE_OUT);
         focusAnim.addUpdateListener(a -> {
             focus = (float) a.getAnimatedValue();
-            float s = 1f + (QpdLayout.SLIDER_FOCUS_SCALE - 1f) * focus;
+            float s = 1f + (MenuLayout.SLIDER_FOCUS_SCALE - 1f) * focus;
             setScaleX(s);
             setScaleY(s);
             invalidate();
@@ -144,7 +144,7 @@ final class QpdSliderRow extends SliderRow {
         boolean f = isFocused() && !bar;
         focus = f ? 1f : 0f;
         knob = bar || f ? 1f : 0f;
-        float s = f ? QpdLayout.SLIDER_FOCUS_SCALE : 1f;
+        float s = f ? MenuLayout.SLIDER_FOCUS_SCALE : 1f;
         setScaleX(s);
         setScaleY(s);
         invalidate();
@@ -158,15 +158,15 @@ final class QpdSliderRow extends SliderRow {
     protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         Integer lv = level();
-        boolean boost = lv != null && QpdLayout.isBoost(lv, boostLevel);
-        float radius = px(QpdLayout.TILE_RADIUS);
+        boolean boost = lv != null && MenuLayout.isBoost(lv, boostLevel);
+        float radius = px(MenuLayout.TILE_RADIUS);
         float padH = px(bar ? 30 : 26);
         if (!bar) {
-            tile.setColor(QpdStyle.lerp(QpdStyle.TILE, QpdStyle.TILE_HI, focus));
+            tile.setColor(MenuStyle.lerp(MenuStyle.TILE, MenuStyle.TILE_HI, focus));
             r.set(0, 0, w, h);
             c.drawRoundRect(r, radius, radius, tile);
             if (focus > 0.01f) {
-                ring.setColor(boost ? QpdStyle.BOOST_RING : QpdStyle.RING);
+                ring.setColor(boost ? MenuStyle.BOOST_RING : MenuStyle.RING);
                 ring.setAlpha(Math.round(ring.getAlpha() * focus));
                 float in = ring.getStrokeWidth() / 2f;
                 r.set(in, in, w - in, h - in);
@@ -176,7 +176,7 @@ final class QpdSliderRow extends SliderRow {
         float icon = px(bar ? 34 : 36), gap = px(20);
         Drawable sun = this.sun.drawable();
         if (sun != null) {
-            sun.setTintList(ColorStateList.valueOf(boost ? QpdStyle.BOOST_TEXT : QpdStyle.ICON));
+            sun.setTintList(ColorStateList.valueOf(boost ? MenuStyle.BOOST_TEXT : MenuStyle.ICON));
             int s = Math.round(icon);
             int save = c.save();
             c.translate(padH, (h - s) / 2f);
@@ -184,34 +184,34 @@ final class QpdSliderRow extends SliderRow {
             sun.draw(c);
             c.restoreToCount(save);
         }
-        float numW = px(QpdLayout.labelBox(widestLabel, px(1)));
+        float numW = px(MenuLayout.labelBox(widestLabel, px(1)));
         float tx0 = padH + icon + gap, tx1 = w - padH - numW - gap;
         float th = px(named ? 10 : 12), cy = h / 2f;
         if (named) {                                       // the name above the track (a slider the user added)
-            nameP.setColor(QpdStyle.lerp(QpdStyle.MUTE, QpdStyle.INK, focus));
+            nameP.setColor(MenuStyle.lerp(MenuStyle.MUTE, MenuStyle.INK, focus));
             c.drawText(name, 0, name.length(), tx0, h / 2f - px(6), nameP);
             cy = h / 2f + px(16);
         }
-        track.setColor(QpdStyle.TRACK);
+        track.setColor(MenuStyle.TRACK);
         r.set(tx0, cy - th / 2f, tx1, cy + th / 2f);
         c.drawRoundRect(r, th / 2f, th / 2f, track);
-        float frac = animatedFill(QpdLayout.fill(lv, getMin(), getMax()));
+        float frac = animatedFill(MenuLayout.fill(lv, getMin(), getMax()));
         float fx = tx0 + (tx1 - tx0) * frac;
         if (frac > 0f) {
-            if (boost) fillP.setShader(new LinearGradient(tx0, 0, tx1, 0, QpdStyle.BOOST_A, QpdStyle.BOOST_B, Shader.TileMode.CLAMP));
+            if (boost) fillP.setShader(new LinearGradient(tx0, 0, tx1, 0, MenuStyle.BOOST_A, MenuStyle.BOOST_B, Shader.TileMode.CLAMP));
             else {
                 fillP.setShader(null);
-                fillP.setColor(QpdStyle.FILL);
+                fillP.setColor(MenuStyle.FILL);
             }
             r.set(tx0, cy - th / 2f, Math.max(tx0 + th, fx), cy + th / 2f);
             c.drawRoundRect(r, th / 2f, th / 2f, fillP);
         }
         if (knob > 0.01f && lv != null) {
-            knobP.setColor(boost ? QpdStyle.BOOST_KNOB : QpdStyle.FILL);
+            knobP.setColor(boost ? MenuStyle.BOOST_KNOB : MenuStyle.FILL);
             c.drawCircle(fx, cy, px(13) * knob, knobP);
         }
-        num.setColor(boost ? QpdStyle.BOOST_TEXT : QpdStyle.INK);
-        CharSequence t = labels == null ? QpdLayout.label(lv, getMin(), getMax(), boostLevel, boostWord)
+        num.setColor(boost ? MenuStyle.BOOST_TEXT : MenuStyle.INK);
+        CharSequence t = labels == null ? MenuLayout.label(lv, getMin(), getMax(), boostLevel, boostWord)
                 : lv == null ? "" : labels.apply(lv);
         if (t == null) t = "";
         c.drawText(t, 0, t.length(), w - padH, cy - (num.descent() + num.ascent()) / 2f, num);

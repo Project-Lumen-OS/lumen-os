@@ -58,14 +58,14 @@ public final class RoundTile extends View {
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
-        line.setStrokeWidth(Theme.pxf(c, Stroke.W4_5));
-        ring = Theme.stroke(c, Color.WHITE_HAIRLINE_POWER, Stroke.W2);
-        text = Theme.text(c, Text.LABEL, Theme.TEXT_DIM);
+        line.setStrokeWidth(PanelTheme.pxf(c, Stroke.W4_5));
+        ring = PanelTheme.stroke(c, Color.WHITE_HAIRLINE_POWER, Stroke.W2);
+        text = PanelTheme.text(c, Text.LABEL, PanelTheme.TEXT_DIM);
         text.setTextAlign(Paint.Align.CENTER);
-        small = Theme.text(c, Text.CAPTION, Theme.TEXT_FAINT);
+        small = PanelTheme.text(c, Text.CAPTION, PanelTheme.TEXT_FAINT);
         small.setTextAlign(Paint.Align.CENTER);
-        discR = Theme.pxf(c, 70);
-        iconR = Theme.pxf(c, 28);
+        discR = PanelTheme.pxf(c, 70);
+        iconR = PanelTheme.pxf(c, 28);
         setContentDescription(label);
     }
 
@@ -104,12 +104,12 @@ public final class RoundTile extends View {
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
-        buildIcon(w / 2f, Theme.pxf(getContext(), 96), iconR);
+        buildIcon(w / 2f, PanelTheme.pxf(getContext(), 96), iconR);
     }
 
     @Override protected void onDraw(Canvas c) {
         float w = getWidth();
-        float cx = w / 2f, cy = Theme.pxf(getContext(), 96);
+        float cx = w / 2f, cy = PanelTheme.pxf(getContext(), 96);
         float f = focus;
         float k = 1f + 0.08f * f;
         // disc: translucent white -> white when focused
@@ -120,22 +120,22 @@ public final class RoundTile extends View {
             ring.setAlpha(Math.round(0x24 * (1f - f)));
             c.drawCircle(cx, cy, discR * k, ring);
         }
-        line.setColor(blend(Theme.TEXT, Theme.TEXT_FOCUSED, f));
+        line.setColor(blend(PanelTheme.TEXT, PanelTheme.TEXT_FOCUSED, f));
         c.save();
         c.scale(k, k, cx, cy);
         c.drawPath(p, line);
         c.restore();
-        text.setColor(blend(Theme.TEXT_DIM, org.lumen.ui.theme.Theme.Color.WHITE, f));
-        float maxW = w - Theme.pxf(getContext(), 8);
+        text.setColor(blend(PanelTheme.TEXT_DIM, org.lumen.ui.theme.Theme.Color.WHITE, f));
+        float maxW = w - PanelTheme.pxf(getContext(), 8);
         if (shownLines == null) shownLines = lines(label, text, maxW);
-        float ty = cy + discR * 1.08f + Theme.pxf(getContext(), 50);
-        float lineH = Theme.pxf(getContext(), 36);
+        float ty = cy + discR * 1.08f + PanelTheme.pxf(getContext(), 50);
+        float lineH = PanelTheme.pxf(getContext(), 36);
         for (int i = 0; i < shownLines.length; i++) {
             c.drawText(shownLines[i], 0, shownLines[i].length(), cx, ty + i * lineH, text);
         }
         if (value != null) {
-            small.setColor(blend(Theme.TEXT_FAINT, Theme.TEXT_DIM, f));
-            c.drawText(value, cx, ty + (shownLines.length - 1) * lineH + Theme.pxf(getContext(), 36), small);
+            small.setColor(blend(PanelTheme.TEXT_FAINT, PanelTheme.TEXT_DIM, f));
+            c.drawText(value, cx, ty + (shownLines.length - 1) * lineH + PanelTheme.pxf(getContext(), 36), small);
         }
     }
 

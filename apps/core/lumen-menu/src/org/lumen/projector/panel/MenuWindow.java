@@ -45,7 +45,7 @@ import java.util.function.Supplier;
 
 /**
  * The menu's window: what opens in it and where BACK leads, the keys before the rows get them, and the ways in: the gear, a
- * remote key, a tile of Lumen Home, another app's request ({@link MenuRequest}). A window is one {@link QpdPanel}: the card with
+ * remote key, a tile of Lumen Home, another app's request ({@link MenuRequest}). A window is one {@link MenuView}: the card with
  * the pages on it, or the slim bar of the light level. There is one at a time.
  */
 final class MenuWindow {
@@ -63,7 +63,7 @@ final class MenuWindow {
     private final QuickCard quick;
     private final PanelHost host;
     private final SharedPreferences prefs;
-    private QpdPanel panel;
+    private MenuView panel;
     /** The category that All settings showed last. */
     private String lastAllCat;
     /** A popup opened on its checked row and no key since: a read-back moves the focus to the checked row. */
@@ -106,7 +106,7 @@ final class MenuWindow {
     /** The menu with its pages is on screen, not the bar of the light level. */
     boolean full() { return ours() && !panel.isBar(); }
 
-    boolean holds(QpdPanel p) { return panel == p && showing(); }
+    boolean holds(MenuView p) { return panel == p && showing(); }
 
     boolean onTop(Page p) { return showing() && panel.currentPage() == p; }
 
@@ -135,7 +135,7 @@ final class MenuWindow {
 
     /** The rows of {@code page} (null: whichever is on screen) changed: painted again, nothing is read for that. */
     void repaint(Page page, int focus) {
-        QpdPanel p = panel;
+        MenuView p = panel;
         if (showing() && (page == null || p.currentPage() == page)) repaint.repaint(() -> p.refreshPage(focus));
     }
 
@@ -144,7 +144,7 @@ final class MenuWindow {
 
     /** New values stand on the rows: a list that was opened before its value was read lands on the marked row now. */
     void valuesShown() {
-        if (showing()) repaint(null, QpdLayout.popupFocus(untouched && !panel.isAllMode(), checkedIndex(panel.currentPage()), -1));
+        if (showing()) repaint(null, MenuLayout.popupFocus(untouched && !panel.isAllMode(), checkedIndex(panel.currentPage()), -1));
         if (adjust != null) adjust.sync();                    // the strip shows the values read back
     }
 
@@ -222,7 +222,7 @@ final class MenuWindow {
     /**
      * A place a remote key opened (MenuRequest.KEY: a key action of the stock custom keys, the picture keys, the keystone
      * key): as {@link #show(String)}, and BACK on the page it opened closes the menu at once; a page the user opens from
-     * there goes back to it first (QpdPanel KeyEntry). Stock newsettings SettingTreeCell.pageBack closes the settings
+     * there goes back to it first (MenuView KeyEntry). Stock newsettings SettingTreeCell.pageBack closes the settings
      * window when its stack holds the one page an outside caller opened. TITAN Noir Max user, beta19: BACK went to the
      * card first, a second BACK closed.
      */
@@ -384,7 +384,7 @@ final class MenuWindow {
             panel.resetAutoHide();
             return;
         }
-        QpdPanel v = window(false);                             // fresh page stack each open; rows are reused
+        MenuView v = window(false);                             // fresh page stack each open; rows are reused
         for (Page p : open) v.push(p);                          // before the window exists: no slide
         PageAccess.setFocusIndex(under, underRow);
         quick.card.settle();
@@ -402,10 +402,10 @@ final class MenuWindow {
         untouched = false;
         opens++;
         pages.loadFull(false);
-        List<QpdPanel.Cat> cats = new ArrayList<>();
+        List<MenuView.Cat> cats = new ArrayList<>();
         for (String c : spec.allSettings) {
             Page p = pages.page(c);
-            if (p != null) cats.add(new QpdPanel.Cat(c, menu.s(MenuLabels.category(c)), MenuLabels.icon(c), p));
+            if (p != null) cats.add(new MenuView.Cat(c, menu.s(MenuLabels.category(c)), MenuLabels.icon(c), p));
         }
         if (cats.isEmpty()) return;
         String want = category != null ? category : lastAllCat;
@@ -418,22 +418,22 @@ final class MenuWindow {
             panel.resetAutoHide();
             return;
         }
-        QpdPanel v = window(false);
+        MenuView v = window(false);
         v.openAll(cats, at, MenuSpec.GENERAL, focusRow);      // before the window exists: no slide
         quick.card.settle();
         put(v);
     }
 
     /** A new window in the colours and with the quick menu of now, not on screen yet. The one before it ends first. */
-    private QpdPanel window(boolean bar) {
+    private MenuView window(boolean bar) {
         leaving(panel);
         menu.opening();
         restyle(LumenTheme.palette(app));
         quick.loadChanged();
-        return new QpdPanel(quick.root, quick.card, qpdHost, bar);
+        return new MenuView(quick.root, quick.card, qpdHost, bar);
     }
 
-    private void put(QpdPanel v) {
+    private void put(MenuView v) {
         if (showing()) host.dismiss(panel);
         panel = v;
         if (!host.show(v)) Log.w(TAG, "the menu's window could not be added");
@@ -443,7 +443,7 @@ final class MenuWindow {
      * Another window replaces {@code old} (the brightness bar, a section opened by a remote key, All settings over the
      * bar): the editor and the picture strip of {@code old} end first, as when it closes.
      */
-    private void leaving(QpdPanel old) {
+    private void leaving(MenuView old) {
         if (old == null) return;
         quick.endEditor(old);
         if (stripPanel == old) stopStrip();
@@ -455,7 +455,7 @@ final class MenuWindow {
             View v = r.get(i);
             if (v.getVisibility() != View.VISIBLE) continue;
             if (v instanceof CheckRow && ((CheckRow) v).isChecked()) return i;
-            if (v instanceof QpdRowFrame.Radio && ((QpdRowFrame.Radio) v).radioSelected()) return i;
+            if (v instanceof MenuRowFrame.Radio && ((MenuRowFrame.Radio) v).radioSelected()) return i;
         }
         return -1;
     }
@@ -464,23 +464,23 @@ final class MenuWindow {
 
     /** The tile rule now (TileGate): the menu's window, the window on screen holding the card, the pencil editor. */
     private TileGate.Act tileAct() {
-        QpdPanel shown = cardWindow();
+        MenuView shown = cardWindow();
         return TileGate.of(showing(), shown != null && shown != panel, quick.editor(panel) != null,
                 panel != null && panel.sideSeen());
     }
 
     /** The host's window on screen when it is one of this menu's windows and holds the card, else null. */
-    private QpdPanel cardWindow() {
+    private MenuView cardWindow() {
         Panel cur = host.current();
-        if (!(cur instanceof QpdPanel) || !cur.isShowing()) return null;
-        QpdPanel q = (QpdPanel) cur;
+        if (!(cur instanceof MenuView) || !cur.isShowing()) return null;
+        MenuView q = (MenuView) cur;
         return q.holdsCard() ? q : null;
     }
 
     void onTile(String id) {
         TileGate.Act act = tileAct();
         if (act == TileGate.Act.ADOPT) {                      // the press came from the window on screen: it is ours
-            QpdPanel shown = cardWindow();
+            MenuView shown = cardWindow();
             Log.w(TAG, "tile " + id + ": the menu's window was out of step, the window on screen taken");
             if (panel != null && panel != shown) quick.endEditor(panel);
             panel = shown;
@@ -573,13 +573,13 @@ final class MenuWindow {
     /** The stock picture adjustment: the menu hides, a three row strip adjusts (null until first used). */
     private AdjustMode adjust;
     /** The window the strip shows in, null without one. It ends with that window. */
-    private QpdPanel stripPanel;
+    private MenuView stripPanel;
 
     private AdjustMode strip() {
         if (adjust == null) adjust = new AdjustMode(app, new AdjustMode.Menu() {
             @Override public void showStrip(AdjustStrip strip) {
                 if (strip != null) stripPanel = panel;
-                QpdPanel in = strip == null && stripPanel != null ? stripPanel : panel;
+                MenuView in = strip == null && stripPanel != null ? stripPanel : panel;
                 if (strip == null) stripPanel = null;
                 if (in != null) in.showStrip(strip);
             }
@@ -612,7 +612,7 @@ final class MenuWindow {
     /** LEFT at the lowest brightness asks while its hint is on screen (the note's slide in and hold). */
     private final SliderOff sliderOff = new SliderOff(Theme.Motion.STOCK_NOTIFY_SLIDE + Theme.Motion.STOCK_NOTIFY_HOLD);
 
-    /** Every key of the menu window, before the rows (QpdPanel.onKeyEvent). */
+    /** Every key of the menu window, before the rows (MenuView.onKeyEvent). */
     private boolean onKey(KeyEvent ev) {
         int k = ev.getKeyCode();
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, first = down && ev.getRepeatCount() == 0;
@@ -652,7 +652,7 @@ final class MenuWindow {
     }
 
     private View focusedView() {
-        for (QpdSliderRow s : quick.card.sliders()) if (s.isFocused()) return s;
+        for (CardSliderRow s : quick.card.sliders()) if (s.isFocused()) return s;
         View v = focused(panel == null ? null : panel.currentPage());
         return v != null ? v : rows.focused();
     }
@@ -763,7 +763,7 @@ final class MenuWindow {
         else restyle(p);
     }
 
-    private void closed(QpdPanel p) {
+    private void closed(MenuView p) {
         quick.endEditor(p);                                    // closed while editing: as Готово
         if (panel == p || stripPanel == p) stopStrip();       // closed while adjusting: the strip goes too
         if (p.allCategory() != null) lastAllCat = p.allCategory();
@@ -780,9 +780,9 @@ final class MenuWindow {
         menu.checkIdle();
     }
 
-    private final QpdPanel.Host qpdHost = new QpdPanel.Host() {
+    private final MenuView.Host qpdHost = new MenuView.Host() {
         @Override public boolean onKey(KeyEvent ev) { return MenuWindow.this.onKey(ev); }
-        @Override public void onClosed(QpdPanel p) { closed(p); }
+        @Override public void onClosed(MenuView p) { closed(p); }
         @Override public void onTheme(Palette p) { MenuController.safe("theme", () -> { restyle(p); quick.showTheme(); }); }
         @Override public View tipFor(Page p) { return pages.tip(p); }
         @Override public View tipForRow(View row) { return pages.tip(row); }
@@ -799,8 +799,8 @@ final class MenuWindow {
         }
         @Override public CharSequence valueFor(Page p) {
             String k = anchorFor(p);
-            QpdTile t = k == null ? null : quick.card.tile(k);
-            return t == null || t.kind == QpdTile.SMALL || t.kind == QpdTile.ROUND ? null : t.value();
+            CardTile t = k == null ? null : quick.card.tile(k);
+            return t == null || t.kind == CardTile.SMALL || t.kind == CardTile.ROUND ? null : t.value();
         }
         @Override public boolean onSideBack() {
             QuickEditMode e = quick.editor(panel);

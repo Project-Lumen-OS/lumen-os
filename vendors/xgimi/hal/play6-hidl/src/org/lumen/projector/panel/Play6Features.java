@@ -330,7 +330,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
                 Log.i(TAG, "open " + screen + ": a page of the menu, not a screen");
                 return false;
             case MIRRORING:
-                // the menu's own popup over the receiver (lumen-menu QpdMirror, org.lumen.miracast), shown only where the
+                // the menu's own popup over the receiver (lumen-menu MirroringPage, org.lumen.miracast), shown only where the
                 // receiver's control provider resolves, i.e. this unit has Wi-Fi Direct (LumenMiracast ControlGate)
                 Log.i(TAG, "open " + screen + ": the menu's screen mirroring popup, not a screen");
                 return false;

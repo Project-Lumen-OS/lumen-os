@@ -20,7 +20,7 @@ import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 
 /**
  * The manual keystone by four corners, one card for every projector: {@link CornerSession} moves the corners, {@link CornerView}
@@ -204,12 +204,12 @@ public final class CornerPanel extends Panel implements CornerSession.Card {
     @Override protected void onShown(View root) {
         view.requestFocus();
         root.setAlpha(0f);
-        root.animate().alpha(1f).setDuration(Theme.PANEL_FADE_MS).start();
+        root.animate().alpha(1f).setDuration(PanelTheme.PANEL_FADE_MS).start();
     }
 
     @Override protected void animateOut(View root, Runnable end) {
         root.animate().cancel();
-        root.animate().alpha(0f).setDuration(Theme.PANEL_EXIT_MS).withEndAction(end).start();
+        root.animate().alpha(0f).setDuration(PanelTheme.PANEL_EXIT_MS).withEndAction(end).start();
     }
 
     @Override protected void onDismissed() {

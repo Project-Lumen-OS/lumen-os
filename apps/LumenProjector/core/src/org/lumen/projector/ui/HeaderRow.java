@@ -17,8 +17,8 @@ public class HeaderRow extends View {
     public HeaderRow(Context c, CharSequence text) {
         super(c);
         this.text = text == null ? "" : text;
-        paint = Theme.text(c, Theme.HEADER, Theme.TEXT_FAINT);
-        padH = Theme.pxf(c, Theme.ROW_PAD_H);
+        paint = PanelTheme.text(c, PanelTheme.HEADER, PanelTheme.TEXT_FAINT);
+        padH = PanelTheme.pxf(c, PanelTheme.ROW_PAD_H);
         setFocusable(false);
         setWillNotDraw(false);
     }
@@ -37,13 +37,13 @@ public class HeaderRow extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(Theme.pxf(getContext(), Theme.HEADER_HEIGHT)));
+        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(PanelTheme.pxf(getContext(), PanelTheme.HEADER_HEIGHT)));
     }
 
     @Override
     protected void onDraw(Canvas c) {
         CharSequence t = TextUtils.ellipsize(text, paint, getWidth() - 2 * padH, TextUtils.TruncateAt.END);
-        float base = getHeight() - Theme.pxf(getContext(), 14);
+        float base = getHeight() - PanelTheme.pxf(getContext(), 14);
         float x = padH;
         if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) {            // right-aligned in RTL
             x = getWidth() - padH - paint.measureText(t, 0, t.length());

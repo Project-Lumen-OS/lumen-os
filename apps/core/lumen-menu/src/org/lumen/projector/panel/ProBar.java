@@ -87,11 +87,11 @@ final class ProBar extends Panel {
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
         // the pill at the reading start: left, right in a right to left language (both hosts put x on that side)
-        int side = QpdStyle.rtl(c) ? Gravity.RIGHT : Gravity.LEFT;
+        int side = MenuStyle.rtl(c) ? Gravity.RIGHT : Gravity.LEFT;
         int gravity = Gravity.BOTTOM | (shown.start ? side : Gravity.CENTER_HORIZONTAL);
         WindowManager.LayoutParams lp = OverlayHost.params(Ui.px(c, shown.w), Ui.px(c, shown.h), gravity);
         lp.y = Ui.px(c, shown.bottom);
-        lp.x = shown.start ? Ui.px(c, QpdLayout.MARGIN) : 0;            // the menu's own screen margin
+        lp.x = shown.start ? Ui.px(c, MenuLayout.MARGIN) : 0;            // the menu's own screen margin
         return lp;
     }
 
@@ -167,10 +167,10 @@ final class ProBar extends Panel {
         BarView(Context c, Look look) {
             super(c);
             this.look = look;
-            rtl = QpdStyle.rtl(c);
+            rtl = MenuStyle.rtl(c);
             boolean bar = look == Look.BAR;
-            name = QpdStyle.text(c, bar ? Theme.Text.MENU_LABEL : Theme.Text.MENU_CAPTION, bar ? QpdStyle.INK : QpdStyle.MUTE);
-            val = QpdStyle.text(c, bar ? Theme.Text.MENU_LABEL : Theme.Text.MENU_BUTTON, bar ? QpdStyle.ACCENT : QpdStyle.INK);
+            name = MenuStyle.text(c, bar ? Theme.Text.MENU_LABEL : Theme.Text.MENU_CAPTION, bar ? MenuStyle.INK : MenuStyle.MUTE);
+            val = MenuStyle.text(c, bar ? Theme.Text.MENU_LABEL : Theme.Text.MENU_BUTTON, bar ? MenuStyle.ACCENT : MenuStyle.INK);
             setLayoutDirection(rtl ? LAYOUT_DIRECTION_RTL : LAYOUT_DIRECTION_LTR);
         }
 
@@ -180,7 +180,7 @@ final class ProBar extends Panel {
             if (r instanceof SliderRow) {
                 SliderRow s = (SliderRow) r;
                 value = s.valueText().toString();
-                float[] span = QpdLayout.fillSpan(s.isKnown() ? s.getValue() : null, s.getMin(), s.getMax());
+                float[] span = MenuLayout.fillSpan(s.isKnown() ? s.getValue() : null, s.getMin(), s.getMax());
                 from = span[0];
                 at = span[1];
             } else {
@@ -199,7 +199,7 @@ final class ProBar extends Panel {
         protected void onDraw(Canvas c) {
             float k = getWidth() / (float) look.w, w = getWidth(), h = getHeight();
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(QpdStyle.PANEL);
+            fill.setColor(MenuStyle.PANEL);
             box.set(0, 0, w, h);
             float radius = look == Look.PILL ? h / 2f : Theme.Radius.MENU_ROW * k;
             c.drawRoundRect(box, radius, radius, fill);
@@ -223,11 +223,11 @@ final class ProBar extends Panel {
             fill.setStyle(Paint.Style.STROKE);
             fill.setStrokeWidth(Theme.Stroke.W4 * k);
             fill.setStrokeCap(Paint.Cap.ROUND);
-            fill.setColor(QpdStyle.TRACK);
+            fill.setColor(MenuStyle.TRACK);
             float rx = rtl ? w - cx : cx;
             box.set(rx - ring, cy - ring, rx + ring, cy + ring);
             c.drawOval(box, fill);
-            fill.setColor(QpdStyle.ACCENT);
+            fill.setColor(MenuStyle.ACCENT);
             float sweep = 360f * Math.max(0.02f, at - from);
             c.drawArc(box, -90f + 360f * from * (rtl ? -1 : 1), rtl ? -sweep : sweep, false, fill);
             fill.setStyle(Paint.Style.FILL);
@@ -241,18 +241,18 @@ final class ProBar extends Panel {
 
         /** A thin track from l to r (left to right coordinates, mirrored in RTL): a slider's fill, a choice's steps. */
         private void track(Canvas c, float l, float r, float y, float th, float knob, float w) {
-            fill.setColor(QpdStyle.TRACK);
+            fill.setColor(MenuStyle.TRACK);
             if (steps >= 2) {
                 float gap = 6 * k(w), seg = (r - l - gap * (steps - 1)) / steps;
                 for (int i = 0; i < steps; i++) {
                     float x = l + i * (seg + gap);
-                    fill.setColor(i == step ? QpdStyle.ACCENT : QpdStyle.TRACK);
+                    fill.setColor(i == step ? MenuStyle.ACCENT : MenuStyle.TRACK);
                     rect(c, x, x + seg, y, th, w);
                 }
                 return;
             }
             rect(c, l, r, y, th, w);
-            fill.setColor(QpdStyle.ACCENT);
+            fill.setColor(MenuStyle.ACCENT);
             float a = l + (r - l) * from, b = l + (r - l) * at;
             if (b > a) rect(c, a, b, y, th, w);
             float kx = l + (r - l) * (from > 0f && at == from ? from : at);

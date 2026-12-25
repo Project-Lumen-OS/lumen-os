@@ -18,7 +18,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.geometry.CornerSession;
 import org.lumen.projector.geometry.CornerSession.State;
 import org.lumen.projector.geometry.Corners;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Stroke;
@@ -53,9 +53,9 @@ final class CornerView extends View {
     private static final int[] IN_X = {1, -1, -1, 1}, IN_Y = {1, 1, -1, -1};
 
     private final CornerSession session;
-    private final Paint cardFill = Theme.fill(Theme.NOTIFY_BG), arrow = Theme.fill(Theme.ACCENT);
-    private final Paint dot = Theme.fill(Theme.TEXT_DIM), dotChosen = Theme.fill(Theme.ACCENT);
-    private final Paint white = sharp(org.lumen.ui.theme.Theme.Color.WHITE), chosen = sharp(Theme.ACCENT), grid = sharp(Color.KEYSTONE_GRID_LINE);
+    private final Paint cardFill = PanelTheme.fill(PanelTheme.NOTIFY_BG), arrow = PanelTheme.fill(PanelTheme.ACCENT);
+    private final Paint dot = PanelTheme.fill(PanelTheme.TEXT_DIM), dotChosen = PanelTheme.fill(PanelTheme.ACCENT);
+    private final Paint white = sharp(org.lumen.ui.theme.Theme.Color.WHITE), chosen = sharp(PanelTheme.ACCENT), grid = sharp(Color.KEYSTONE_GRID_LINE);
     private final Paint cardEdge, boxEdge, form, ring, wideForm;
     private final TextPaint head, strong, plain, warning;
     private final FocusChartPainter chart;
@@ -93,15 +93,15 @@ final class CornerView extends View {
     CornerView(Context c, int titleText, CornerSession session) {
         super(c);
         this.session = session;
-        cardEdge = Theme.stroke(c, Theme.PANEL_STROKE, Theme.STROKE);
-        boxEdge = Theme.stroke(c, Theme.TRACK, 2);
-        form = Theme.stroke(c, Theme.TEXT, 3);
-        ring = Theme.stroke(c, Theme.ACCENT, 3);
-        wideForm = Theme.stroke(c, Color.KEYSTONE_EDGE, Stroke.W4);
-        head = Theme.text(c, Theme.ROW_TITLE_BOLD, Theme.TEXT);
-        strong = Theme.text(c, Theme.ROW_VALUE_BOLD, Theme.ACCENT);
-        plain = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT_DIM);
-        warning = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT);
+        cardEdge = PanelTheme.stroke(c, PanelTheme.PANEL_STROKE, PanelTheme.STROKE);
+        boxEdge = PanelTheme.stroke(c, PanelTheme.TRACK, 2);
+        form = PanelTheme.stroke(c, PanelTheme.TEXT, 3);
+        ring = PanelTheme.stroke(c, PanelTheme.ACCENT, 3);
+        wideForm = PanelTheme.stroke(c, Color.KEYSTONE_EDGE, Stroke.W4);
+        head = PanelTheme.text(c, PanelTheme.ROW_TITLE_BOLD, PanelTheme.TEXT);
+        strong = PanelTheme.text(c, PanelTheme.ROW_VALUE_BOLD, PanelTheme.ACCENT);
+        plain = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT_DIM);
+        warning = PanelTheme.text(c, PanelTheme.NOTIFY_DESC_TEXT, PanelTheme.TEXT);
         chart = new FocusChartPainter(FocusChart.geometry(MenuController.profile(c)));
         names = new String[] {c.getString(R.string.lumen_top_left), c.getString(R.string.lumen_top_right),
                 c.getString(R.string.lumen_bottom_right), c.getString(R.string.lumen_bottom_left)};
@@ -134,7 +134,7 @@ final class CornerView extends View {
         invalidate();
     }
 
-    private float px(float design) { return Theme.pxf(getContext(), design); }
+    private float px(float design) { return PanelTheme.pxf(getContext(), design); }
 
     /** At least one whole pixel. */
     private float whole(float design) { return Math.max(1f, Math.round(px(design))); }
@@ -245,7 +245,7 @@ final class CornerView extends View {
     }
 
     private void drawCard(Canvas c, float w, float h, boolean known, State state) {
-        float pad = px(PAD), cw = inner + 2 * pad, ch = px(556), left = (w - cw) / 2f, top = (h - ch) / 2f, radius = px(Theme.PANEL_RADIUS);
+        float pad = px(PAD), cw = inner + 2 * pad, ch = px(556), left = (w - cw) / 2f, top = (h - ch) / 2f, radius = px(PanelTheme.PANEL_RADIUS);
         rect.set(left, top, left + cw, top + ch);
         c.drawRoundRect(rect, radius, radius, cardFill);
         c.drawRoundRect(rect, radius, radius, cardEdge);

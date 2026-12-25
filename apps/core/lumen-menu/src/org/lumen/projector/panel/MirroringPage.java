@@ -24,10 +24,10 @@ import org.lumen.projector.ui.ToggleRow;
  * The receiver (org.lumen.miracast, apps/miracast) owns every value. This only reads and changes them through
  * its StateProvider (call "state" / "set_enabled" / "set_ask", signature permission
  * org.lumen.miracast.permission.CONTROL), on its own worker thread, never on the main thread, and a switch shows
- * only what the receiver read back (QpdLayout.settled). Renaming needs a text field, so the Name row opens the page of
+ * only what the receiver read back (MenuLayout.settled). Renaming needs a text field, so the Name row opens the page of
  * the receiver with its name field (extra "edit" = "name").
  */
-final class QpdMirror {
+final class MirroringPage {
     private static final String TAG = "LumenPanel";
     static final String PKG = "org.lumen.miracast";
     private static final String AUTHORITY = "org.lumen.miracast";
@@ -60,7 +60,7 @@ final class QpdMirror {
     private int gen;
     private static SafeHandler worker;
 
-    QpdMirror(Context app, CharSequence title, Host host) {
+    MirroringPage(Context app, CharSequence title, Host host) {
         this.app = app;
         this.host = host;
         page = new Page(title);
@@ -105,7 +105,7 @@ final class QpdMirror {
             State s = call(method, want ? "1" : "0");
             Ui.main().post(() -> {
                 if (s != null) apply(s);
-                else row.setChecked(QpdLayout.settled(null, before));
+                else row.setChecked(MenuLayout.settled(null, before));
                 if (g == gen && shown && SET_ENABLED.equals(method) && want) {
                     for (long ms : REREAD_MS) Ui.main().postDelayed(() -> { if (g == gen && shown) read(g); }, ms);
                 }
@@ -115,8 +115,8 @@ final class QpdMirror {
 
     /** Main thread: the rows from the receiver's answer (null = no answer: the switches show unknown). */
     private void apply(State s) {
-        on.setChecked(s == null ? null : QpdLayout.settled(s.enabled, null));
-        ask.setChecked(s == null ? null : QpdLayout.settled(s.ask, null));
+        on.setChecked(s == null ? null : MenuLayout.settled(s.enabled, null));
+        ask.setChecked(s == null ? null : MenuLayout.settled(s.ask, null));
         name.setValue(s == null ? null : s.name);
         String st = s == null ? null : s.status;
         status.setText(st);

@@ -11,14 +11,14 @@ import java.util.List;
  * wide tile and two small ones in today's card), last rows = the sliders. Rows are built from the tiles this projector
  * really has, so a missing tile leaves no hole and no placeholder.
  */
-final class QpdLayout {
-    private QpdLayout() {}
+final class MenuLayout {
+    private MenuLayout() {}
 
     /**
      * Text and icons of a disabled row (a picture mode the content does not allow, a row stock keeps closed): an
      * opaque neutral grey per theme, never a transparent copy of the ink (that took the warm Sand tint on the light
      * menu and the video through the dark card). Chosen so the grey stays readable on the card yet sits far from the
-     * enabled title and value colours (QpdLayoutTest: contrast limits on both themes).
+     * enabled title and value colours (MenuLayoutTest: contrast limits on both themes).
      */
     static final int DISABLED_DARK = 0xFF616161, DISABLED_LIGHT = 0xFF828282;
 
@@ -152,7 +152,7 @@ final class QpdLayout {
     }
 
     /**
-     * The grid move with the cells' places on the card ({@code span}: key -> {left, right} design px, QpdCard.span):
+     * The grid move with the cells' places on the card ({@code span}: key -> {left, right} design px, QuickCardView.span):
      * UP / DOWN between two grid rows go to the cell under the middle of the focused one (QuickPacker.under: two wide
      * tiles over a row of four squares, a test TITAN user 2026-12-01); the header row and a cell without a place keep
      * the move by column.

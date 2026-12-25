@@ -20,7 +20,7 @@ import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.CornerSession;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.Legible;
 import org.lumen.testkit.NamedResources;
@@ -118,7 +118,7 @@ public final class CornerViewTest {
                 Bitmap b = drawn(v);
                 int right = b.getWidth() - 1, bottom = b.getHeight() - 1;
                 int[] at = {b.getPixel(0, 0), b.getPixel(right, 0), b.getPixel(right, bottom), b.getPixel(0, bottom)};
-                for (int i = 0; i < 4; i++) assertWithMessage(screen + " corner " + i).that(at[i]).isEqualTo(i == corner ? Theme.ACCENT : Color.WHITE);
+                for (int i = 0; i < 4; i++) assertWithMessage(screen + " corner " + i).that(at[i]).isEqualTo(i == corner ? PanelTheme.ACCENT : Color.WHITE);
                 int x = b.getWidth() / 3, y = b.getHeight() / 3;
                 for (int edge : new int[] {b.getPixel(x, 0), b.getPixel(x, bottom), b.getPixel(0, y), b.getPixel(right, y)}) assertThat(edge).isEqualTo(Color.WHITE);
                 s.nextCorner();

@@ -7,7 +7,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Ui;
@@ -20,7 +20,7 @@ import org.lumen.ui.theme.Ui;
 public final class KeyGuide extends LinearLayout {
     static final float CAP = 48f, GAP = Space.ICON_GAP_KEY_GUIDE, BETWEEN = Space.ITEM_GAP_KEY_GUIDE;
     static final TextStyle TEXT = org.lumen.ui.theme.Theme.Text.HINT_KEY_GUIDE;
-    static final int COLOUR = Theme.TEXT_FAINT;
+    static final int COLOUR = PanelTheme.TEXT_FAINT;
 
     private final StringBuilder said = new StringBuilder();
 
@@ -42,7 +42,7 @@ public final class KeyGuide extends LinearLayout {
             item.setGravity(Gravity.CENTER_VERTICAL);
             ImageView cap = new ImageView(c);
             cap.setImageDrawable(new KeyCap(c, keys[i], COLOUR));
-            int side = Theme.px(c, CAP);
+            int side = PanelTheme.px(c, CAP);
             item.addView(cap, new LayoutParams(side, side));
             TextView word = new TextView(c);
             word.setText(words[i]);
@@ -50,10 +50,10 @@ public final class KeyGuide extends LinearLayout {
             word.setSingleLine(true);
             word.setIncludeFontPadding(false);
             LayoutParams wl = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-            wl.setMarginStart(Theme.px(c, GAP));
+            wl.setMarginStart(PanelTheme.px(c, GAP));
             item.addView(word, wl);
             LayoutParams il = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-            if (i > 0) il.setMarginStart(Theme.px(c, BETWEEN));
+            if (i > 0) il.setMarginStart(PanelTheme.px(c, BETWEEN));
             addView(item, il);
             said.append(i > 0 ? " | " : "").append(KeyCap.name(keys[i])).append(' ').append(words[i]);
         }

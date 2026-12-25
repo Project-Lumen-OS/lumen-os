@@ -149,7 +149,7 @@ RULES = [(re.compile(rx), key) for rx, key in [
 LUCIDE_INSIDE = ("apps/core/lumen-menu/tools/qpd_icons.py", "apps/core/lumen-report/tools/report_icons.py",
                  "apps/core/lumen-menu/src/org/lumen/projector/panel/PinRow.java",
                  "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuLabels.java",
-                 "apps/core/lumen-menu/src/org/lumen/projector/panel/QpdRowFrame.java")
+                 "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuRowFrame.java")
 # by content, for files no path rule names: upstream copyright headers and icon drawables that say where they come from
 CONTENT_RULES = [
     (re.compile(r"(^|/)res/drawable[^/]*/[^/]+\.xml$"), re.compile(rb"Lucide"), "lucide"),

@@ -66,10 +66,10 @@ public final class AdjustStrip extends View {
 
     public AdjustStrip(Context c) {
         super(c);
-        title = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.INK);
-        value = QpdStyle.text(c, Theme.Text.MENU_TITLE, QpdStyle.ACCENT);     // the value as large as its title
-        side = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
-        sideValue = QpdStyle.text(c, Theme.Text.MENU_CAPTION, QpdStyle.MUTE);
+        title = MenuStyle.text(c, Theme.Text.MENU_TITLE, MenuStyle.INK);
+        value = MenuStyle.text(c, Theme.Text.MENU_TITLE, MenuStyle.ACCENT);     // the value as large as its title
+        side = MenuStyle.text(c, Theme.Text.MENU_CAPTION, MenuStyle.MUTE);
+        sideValue = MenuStyle.text(c, Theme.Text.MENU_CAPTION, MenuStyle.MUTE);
     }
 
     /** The three rows (null: none on that side); redraws. */
@@ -92,7 +92,7 @@ public final class AdjustStrip extends View {
     protected void onDraw(Canvas c) {
         float k = getWidth() / (float) W, w = getWidth(), h = getHeight();
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(QpdStyle.PANEL);
+        fill.setColor(MenuStyle.PANEL);
         box.set(0, 0, w, h);
         c.drawRoundRect(box, RADIUS * k, RADIUS * k, fill);
         float dy = shift * ROW_H * k;
@@ -101,7 +101,7 @@ public final class AdjustStrip extends View {
         float top = PAD * k;
         side(c, prev, top, k, w);
         float curTop = top + ROW_H * k;
-        fill.setColor(alpha(QpdStyle.ACCENT, 0x2E));
+        fill.setColor(alpha(MenuStyle.ACCENT, 0x2E));
         box.set(PAD * k, curTop, w - PAD * k, curTop + CUR_H * k);
         c.drawRoundRect(box, (RADIUS - PAD / 2f) * k, (RADIUS - PAD / 2f) * k, fill);
         current(c, cur, curTop, k, w);
@@ -113,7 +113,7 @@ public final class AdjustStrip extends View {
     private void side(Canvas c, Item it, float top, float k, float w) {
         if (it == null) return;
         float base = top + ROW_H * k / 2f - (side.ascent() + side.descent()) / 2f;
-        int col = it.enabled ? QpdStyle.MUTE : alpha(QpdStyle.MUTE, 0x50);
+        int col = it.enabled ? MenuStyle.MUTE : alpha(MenuStyle.MUTE, 0x50);
         side.setColor(col);
         sideValue.setColor(col);
         float vw = sideValue.measureText(it.value);
@@ -124,8 +124,8 @@ public final class AdjustStrip extends View {
     /** The row being changed: title, value, and a slider's track or a choice's arrows. */
     private void current(Canvas c, Item it, float top, float k, float w) {
         if (it == null) return;
-        int ink = it.enabled ? QpdStyle.INK : alpha(QpdStyle.INK, 0x66);
-        int acc = it.enabled ? QpdStyle.ACCENT : alpha(QpdStyle.INK, 0x66);
+        int ink = it.enabled ? MenuStyle.INK : alpha(MenuStyle.INK, 0x66);
+        int acc = it.enabled ? MenuStyle.ACCENT : alpha(MenuStyle.INK, 0x66);
         title.setColor(ink);
         value.setColor(acc);
         float l = (PAD + 28) * k, r = w - (PAD + 28) * k;
@@ -135,7 +135,7 @@ public final class AdjustStrip extends View {
             c.drawText(it.value, r - vw, base, value);
             c.drawText(fit(it.title, title, r - l - vw - 24 * k), l, base, title);
             float ty = top + 84 * k, th = 6 * k;
-            fill.setColor(alpha(QpdStyle.INK, 0x33));
+            fill.setColor(alpha(MenuStyle.INK, 0x33));
             box.set(l, ty - th / 2, r, ty + th / 2);
             c.drawRoundRect(box, th / 2, th / 2, fill);
             float x = l + (r - l) * it.fraction();

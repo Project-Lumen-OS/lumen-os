@@ -18,7 +18,7 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.projector.R;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.video.VideoFormatRules.Badge;
 import org.lumen.projector.video.VideoFormatRules.Format;
 import org.lumen.ui.theme.TextStyle;
@@ -26,8 +26,8 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The two stock cards of a video format start, drawn by us in the app's card style (the notification capsule of
- * {@link Theme}: its fill, radius, stroke and margin, Inter); every colour, size, gap and text role comes from the
- * theme ({@code Theme.VIDEO_*}, in 1920 x 1080 design pixels), the windows from OverlayHost (lumen-ui Overlays: no
+ * {@link PanelTheme}: its fill, radius, stroke and margin, Inter); every colour, size, gap and text role comes from the
+ * theme ({@code PanelTheme.VIDEO_*}, in 1920 x 1080 design pixels), the windows from OverlayHost (lumen-ui Overlays: no
  * blur, no dim, the video stays on its own plane). Main thread only.
  * <ul>
  * <li>The screen tip (stock GlobalNoticeDialog of VideoCurtainGuideHelper): title, text and the OK line, top right,
@@ -72,9 +72,9 @@ final class VideoCards {
 
     private static GradientDrawable capsule(Context c) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(Theme.NOTIFY_BG);
-        g.setCornerRadius(Ui.pxf(c, Theme.NOTIFY_RADIUS));
-        g.setStroke(Math.max(1, Ui.px(c, Theme.STROKE)), Theme.NOTIFY_STROKE);
+        g.setColor(PanelTheme.NOTIFY_BG);
+        g.setCornerRadius(Ui.pxf(c, PanelTheme.NOTIFY_RADIUS));
+        g.setStroke(Math.max(1, Ui.px(c, PanelTheme.STROKE)), PanelTheme.NOTIFY_STROKE);
         return g;
     }
 
@@ -106,22 +106,22 @@ final class VideoCards {
         };
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(capsule(app));
-        int ph = Ui.px(app, Theme.VIDEO_TIP_PAD_H), pv = Ui.px(app, Theme.VIDEO_TIP_PAD_V);
+        int ph = Ui.px(app, PanelTheme.VIDEO_TIP_PAD_H), pv = Ui.px(app, PanelTheme.VIDEO_TIP_PAD_V);
         card.setPadding(ph, pv, ph, pv);
-        card.addView(text(app, app.getString(name(f)), Theme.VIDEO_TIP_TEXT, Theme.NOTIFY_DESC));
-        card.addView(text(app, app.getString(R.string.video_tip_title), Theme.VIDEO_TIP_TITLE, Theme.TEXT));
-        TextView desc = text(app, app.getString(R.string.video_tip_desc), Theme.VIDEO_TIP_TEXT, Theme.NOTIFY_DESC);
-        desc.setPadding(0, Ui.px(app, Theme.VIDEO_TIP_TEXT_GAP), 0, 0);
+        card.addView(text(app, app.getString(name(f)), PanelTheme.VIDEO_TIP_TEXT, PanelTheme.NOTIFY_DESC));
+        card.addView(text(app, app.getString(R.string.video_tip_title), PanelTheme.VIDEO_TIP_TITLE, PanelTheme.TEXT));
+        TextView desc = text(app, app.getString(R.string.video_tip_desc), PanelTheme.VIDEO_TIP_TEXT, PanelTheme.NOTIFY_DESC);
+        desc.setPadding(0, Ui.px(app, PanelTheme.VIDEO_TIP_TEXT_GAP), 0, 0);
         card.addView(desc);
         TextView action = text(app, org.lumen.icons.IconText.keys(app, app.getString(R.string.video_tip_action)),
-                Theme.VIDEO_TIP_ACTION, Theme.TEXT);
-        action.setPadding(0, Ui.px(app, Theme.VIDEO_TIP_ACTION_GAP), 0, 0);
+                PanelTheme.VIDEO_TIP_ACTION, PanelTheme.TEXT);
+        action.setPadding(0, Ui.px(app, PanelTheme.VIDEO_TIP_ACTION_GAP), 0, 0);
         card.addView(action);
         card.setFocusable(true);
-        WindowManager.LayoutParams lp = OverlayHost.params(Ui.px(app, Theme.VIDEO_TIP_W),
+        WindowManager.LayoutParams lp = OverlayHost.params(Ui.px(app, PanelTheme.VIDEO_TIP_W),
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        lp.x = Ui.px(app, Theme.NOTIFY_MARGIN);
-        lp.y = Ui.px(app, Theme.NOTIFY_MARGIN);
+        lp.x = Ui.px(app, PanelTheme.NOTIFY_MARGIN);
+        lp.y = Ui.px(app, PanelTheme.NOTIFY_MARGIN);
         lp.setTitle("LumenVideoTip");
         if (!OverlayHost.get(app).addStatic(card, lp)) {
             Log.w(TAG, "screen tip " + f + ": window could not be added");
@@ -160,12 +160,12 @@ final class VideoCards {
     }
 
     private static TextView slot(Context c) {
-        TextView t = text(c, "", Theme.VIDEO_LOGO_TEXT, Theme.TEXT);
+        TextView t = text(c, "", PanelTheme.VIDEO_LOGO_TEXT, PanelTheme.TEXT);
         // the alignment of text() leads over the gravity: with it the name began on the round end of the capsule
         t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         t.setGravity(Gravity.CENTER);
         t.setBackground(capsule(c));
-        t.setLayoutParams(new LinearLayout.LayoutParams(Ui.px(c, Theme.VIDEO_LOGO_W), Ui.px(c, Theme.VIDEO_LOGO_H)));
+        t.setLayoutParams(new LinearLayout.LayoutParams(Ui.px(c, PanelTheme.VIDEO_LOGO_W), Ui.px(c, PanelTheme.VIDEO_LOGO_H)));
         t.setVisibility(View.GONE);
         return t;
     }
@@ -178,13 +178,13 @@ final class VideoCards {
             sAudio = slot(app);
             row.addView(sVideo);
             View gap = new View(app);
-            gap.setLayoutParams(new LinearLayout.LayoutParams(Ui.px(app, Theme.VIDEO_LOGO_GAP), 1));
+            gap.setLayoutParams(new LinearLayout.LayoutParams(Ui.px(app, PanelTheme.VIDEO_LOGO_GAP), 1));
             row.addView(gap);
             row.addView(sAudio);
             WindowManager.LayoutParams lp = OverlayHost.passive(app, ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-            lp.x = Ui.px(app, Theme.VIDEO_LOGO_EDGE);
-            lp.y = Ui.px(app, Theme.NOTIFY_MARGIN);
+            lp.x = Ui.px(app, PanelTheme.VIDEO_LOGO_EDGE);
+            lp.y = Ui.px(app, PanelTheme.NOTIFY_MARGIN);
             lp.setTitle("LumenVideoLogo");
             if (!OverlayHost.get(app).addStatic(row, lp)) {
                 Log.w(TAG, "logo " + b + ": window could not be added");
@@ -199,8 +199,8 @@ final class VideoCards {
         t.setSingleLine(true);
         // the name on the capsule's straight part, never over its round ends (VideoFormatRules.logoWidth)
         ViewGroup.LayoutParams slot = t.getLayoutParams();
-        slot.width = VideoFormatRules.logoWidth(t.getPaint().measureText(name), Ui.pxf(app, Theme.VIDEO_LOGO_W),
-                Ui.pxf(app, Theme.VIDEO_LOGO_H));
+        slot.width = VideoFormatRules.logoWidth(t.getPaint().measureText(name), Ui.pxf(app, PanelTheme.VIDEO_LOGO_W),
+                Ui.pxf(app, PanelTheme.VIDEO_LOGO_H));
         t.setLayoutParams(slot);
         t.setVisibility(View.VISIBLE);
         Runnable off = b.picture ? VIDEO_OFF : AUDIO_OFF;

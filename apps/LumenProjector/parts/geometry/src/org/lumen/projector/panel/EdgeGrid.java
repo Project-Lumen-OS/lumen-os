@@ -12,7 +12,7 @@ import android.widget.TextView;
 import org.lumen.projector.R;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 
@@ -48,11 +48,11 @@ final class EdgeGrid {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Theme.px(c, 36);
+        int pad = PanelTheme.px(c, 36);
         card.setPadding(pad, pad, pad, pad);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Theme.PANEL_BG);
-        bg.setCornerRadius(Theme.px(c, Radius.PANEL_PANEL));
+        bg.setColor(PanelTheme.PANEL_BG);
+        bg.setCornerRadius(PanelTheme.px(c, Radius.PANEL_PANEL));
         card.setBackground(bg);
         return card;
     }
@@ -61,9 +61,9 @@ final class EdgeGrid {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextColor(color);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, PanelTheme.pxf(c, size));
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(c, Space.LIST_PAD), 0, Theme.px(c, Space.LIST_PAD));
+        t.setPadding(0, PanelTheme.px(c, Space.LIST_PAD), 0, PanelTheme.px(c, Space.LIST_PAD));
         return t;
     }
 }

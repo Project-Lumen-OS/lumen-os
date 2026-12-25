@@ -20,7 +20,7 @@ import android.view.WindowManager;
 import android.view.animation.Interpolator;
 
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
@@ -53,7 +53,7 @@ import org.lumen.ui.theme.Theme.Text;
 final class PlayCueView extends View {
     private static final String TAG = "LumenGame";
 
-    // design px (1920-wide screen, Theme.px)
+    // design px (1920-wide screen, PanelTheme.px)
     private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = Space.MENU_CARD_PAD_H, PAD_R = Space.MENU_CARD_PAD_H_CUE_PAD_R;
     private static final float ICON = 72, ICON_GAP = Space.MENU_ICON_GAP_CUE, RING_W = Stroke.W4, BOTTOM_GAP = Space.MENU_EDGE_CUE,
             MARGIN = Space.MENU_EDGE;
@@ -75,12 +75,12 @@ final class PlayCueView extends View {
     private final RectF cap = new RectF();
     private final RectF tmp = new RectF();
     private final Path triangle = new Path();
-    private final Paint capFill = Theme.fill(Color.PLAY_CUE);
+    private final Paint capFill = PanelTheme.fill(Color.PLAY_CUE);
     private final Paint capStroke;
     private final Paint ringTrack;
     private final Paint ring;
-    private final Paint tri = Theme.fill(org.lumen.ui.theme.Theme.Color.WHITE);
-    private final Paint chipFill = Theme.fill(Color.WHITE_TINT);
+    private final Paint tri = PanelTheme.fill(org.lumen.ui.theme.Theme.Color.WHITE);
+    private final Paint chipFill = PanelTheme.fill(Color.WHITE_TINT);
     private final Paint sweep = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint;
     private final TextPaint chipPaint;
@@ -129,18 +129,18 @@ final class PlayCueView extends View {
     private PlayCueView(Context c, String title, List<String> chipList) {
         super(c);
         host = OverlayHost.get(c);
-        s = Theme.scale(c);
+        s = PanelTheme.scale(c);
         reduced = animationsOff(c);
         rtl = c.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         this.title = title == null ? "" : title;
         chips = chipList == null ? new String[0] : chipList.toArray(new String[0]);
 
-        capStroke = Theme.stroke(c, Color.WHITE_HAIRLINE, Stroke.W2);
-        ringTrack = Theme.stroke(c, Color.WHITE_TRACK_CUE, RING_W);
-        ring = Theme.stroke(c, Color.WHITE_INK_CUE_PLAY_CUE, RING_W);
+        capStroke = PanelTheme.stroke(c, Color.WHITE_HAIRLINE, Stroke.W2);
+        ringTrack = PanelTheme.stroke(c, Color.WHITE_TRACK_CUE, RING_W);
+        ring = PanelTheme.stroke(c, Color.WHITE_INK_CUE_PLAY_CUE, RING_W);
         ring.setStrokeCap(Paint.Cap.ROUND);
-        titlePaint = Theme.text(c, Text.MENU_TITLE, Color.WHITE_INK);
-        chipPaint = Theme.text(c, Text.CHIP, Color.WHITE_MUTED_CUE);
+        titlePaint = PanelTheme.text(c, Text.MENU_TITLE, Color.WHITE_INK);
+        chipPaint = PanelTheme.text(c, Text.CHIP, Color.WHITE_MUTED_CUE);
 
         Paint.FontMetrics fm = titlePaint.getFontMetrics();
         titleMid = (fm.ascent + fm.descent) / 2f;

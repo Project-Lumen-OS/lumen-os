@@ -84,9 +84,9 @@ public class PagedPanel extends Panel {
     @Override
     protected View onCreateView(Context c) {
         ctx = c;
-        int padH = Theme.px(c, Theme.PANEL_PAD_H);
-        int padTop = Theme.px(c, Theme.PANEL_PAD_TOP);
-        int margin = Theme.px(c, Theme.PANEL_MARGIN);
+        int padH = PanelTheme.px(c, PanelTheme.PANEL_PAD_H);
+        int padTop = PanelTheme.px(c, PanelTheme.PANEL_PAD_TOP);
+        int margin = PanelTheme.px(c, PanelTheme.PANEL_MARGIN);
 
         FrameLayout outer = new FrameLayout(c);
         outer.setClipToPadding(false);
@@ -95,21 +95,21 @@ public class PagedPanel extends Panel {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Theme.PANEL_BG);
-        bg.setCornerRadius(Theme.pxf(c, Theme.PANEL_RADIUS));
-        bg.setStroke(Theme.px(c, Theme.STROKE), Theme.PANEL_STROKE);
+        bg.setColor(PanelTheme.PANEL_BG);
+        bg.setCornerRadius(PanelTheme.pxf(c, PanelTheme.PANEL_RADIUS));
+        bg.setStroke(PanelTheme.px(c, PanelTheme.STROKE), PanelTheme.PANEL_STROKE);
         card.setBackground(bg);
         card.setPadding(padH, padTop, padH, padH);
         outer.addView(card, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         titleView = new TextView(c);
-        titleView.setTextColor(Theme.TEXT);
-        titleView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, Theme.PANEL_TITLE.size));
-        titleView.setTypeface(Ui.font(c, Theme.PANEL_TITLE));
+        titleView.setTextColor(PanelTheme.TEXT);
+        titleView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, PanelTheme.pxf(c, PanelTheme.PANEL_TITLE.size));
+        titleView.setTypeface(Ui.font(c, PanelTheme.PANEL_TITLE));
         titleView.setSingleLine(true);
         titleView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        titleView.setPaddingRelative(Theme.px(c, Theme.ROW_PAD_H), 0, 0, Theme.px(c, Space.BUTTON_PAD_V_PANEL));
+        titleView.setPaddingRelative(PanelTheme.px(c, PanelTheme.ROW_PAD_H), 0, 0, PanelTheme.px(c, Space.BUTTON_PAD_V_PANEL));
         titleView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         card.addView(titleView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -118,7 +118,7 @@ public class PagedPanel extends Panel {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setVerticalFadingEdgeEnabled(true);
-        scroll.setFadingEdgeLength(Theme.px(c, 48));
+        scroll.setFadingEdgeLength(PanelTheme.px(c, 48));
         scroll.setSmoothScrollingEnabled(true);
         list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -134,12 +134,12 @@ public class PagedPanel extends Panel {
     protected void onShown(View root) {
         super.onShown(root);
         // Row i starts i*16 ms later (stock misckey stagger), mirrored slide.
-        float dx = Theme.pxf(root.getContext(), 40);
+        float dx = PanelTheme.pxf(root.getContext(), 40);
         for (int i = 0; i < list.getChildCount(); i++) {
             View v = list.getChildAt(i);
             v.setTranslationX(dx);
-            v.animate().translationX(0f).setStartDelay(i * Theme.ROW_STAGGER_MS)
-                    .setDuration(Theme.PANEL_ENTER_MS).setInterpolator(Theme.panelInterpolator()).start();
+            v.animate().translationX(0f).setStartDelay(i * PanelTheme.ROW_STAGGER_MS)
+                    .setDuration(PanelTheme.PANEL_ENTER_MS).setInterpolator(PanelTheme.panelInterpolator()).start();
         }
     }
 
@@ -161,7 +161,7 @@ public class PagedPanel extends Panel {
         if (page == null) return;
         titleView.setText(page.getTitle());
         list.removeAllViews();
-        int gap = Theme.px(ctx, Theme.ROW_GAP);
+        int gap = PanelTheme.px(ctx, PanelTheme.ROW_GAP);
         for (View v : page.rows) {
             if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -186,11 +186,11 @@ public class PagedPanel extends Panel {
         });
         else scroll.scrollTo(0, 0);
         if (animate && direction != 0) {
-            float dx = Theme.pxf(ctx, 60) * direction;
+            float dx = PanelTheme.pxf(ctx, 60) * direction;
             list.setTranslationX(dx);
             list.setAlpha(0f);
-            list.animate().translationX(0f).alpha(1f).setDuration(Theme.PAGE_SWITCH_MS)
-                    .setInterpolator(Theme.panelInterpolator()).start();
+            list.animate().translationX(0f).alpha(1f).setDuration(PanelTheme.PAGE_SWITCH_MS)
+                    .setInterpolator(PanelTheme.panelInterpolator()).start();
         }
         try {
             page.shown();

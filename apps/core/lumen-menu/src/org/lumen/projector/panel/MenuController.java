@@ -387,7 +387,7 @@ public final class MenuController {
 
     /** Eye protection: OK switches it, the mode used last comes back on a model with modes. */
     void toggleEye() {
-        String to = QpdLayout.eyeToggle(value(FeatureId.EYE), profile.options(FeatureId.EYE),
+        String to = MenuLayout.eyeToggle(value(FeatureId.EYE), profile.options(FeatureId.EYE),
                 prefs.getString(KEY_EYE_ON, null), profile.stockOption(FeatureId.EYE));
         if (to != null) change(FeatureId.EYE, to);
         else if (readyOrNote()) refresh();                    // not read yet: never a guessed value

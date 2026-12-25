@@ -50,7 +50,7 @@ import java.util.WeakHashMap;
  * (section pages, their sub-pages, confirmations) opens in a popup card beside the tile it belongs to. It is a
  * PagedPanel for the controller (push / pop / currentPage / refreshPage, DialogPanel.confirmPage), with its own page
  * stack: the root page is the card, pages above it are the popup. The rows themselves are the controller's, so
- * every action, rule and vendor call stays as it was; only where and how they are drawn changed (QpdRowFrame).
+ * every action, rule and vendor call stays as it was; only where and how they are drawn changed (MenuRowFrame).
  *
  * All settings (the round gear button): the card gives way to the prototype's All settings screen, a rail of round
  * category buttons (the section pages), the list of the chosen page and a hint card for a row that has a stock hint
@@ -58,18 +58,18 @@ import java.util.WeakHashMap;
  * page.
  *
  * Keys: the controller sees every key first (Boost, 3D, game gates). On the card the arrows follow the prototype's
- * focus map (QpdLayout.move, RIGHT on the last cell opens its popup); in a popup UP / DOWN move between rows, LEFT
+ * focus map (MenuLayout.move, RIGHT on the last cell opens its popup); in a popup UP / DOWN move between rows, LEFT
  * closes it (unless the row steps with LEFT / RIGHT), BACK goes up one level. All settings: UP / DOWN on the rail
  * change the category, RIGHT or OK go into the list, LEFT or BACK in the list go back to the rail, LEFT or BACK on
  * the rail close All settings.
  */
-final class QpdPanel extends PagedPanel {
+final class MenuView extends PagedPanel {
     private static final String TAG = "LumenPanel";
     private static final long OPEN_MS = 320, CLOSE_MS = 160;
 
     interface Host {
         boolean onKey(KeyEvent ev);
-        void onClosed(QpdPanel p);
+        void onClosed(MenuView p);
         /** The shared theme changed while this window shows: re-style card and popup in {@code p} (under the fade). */
         void onTheme(Palette p);
         /** Hint block for a popup page, or null (no picture for that item). */
@@ -104,7 +104,7 @@ final class QpdPanel extends PagedPanel {
     }
 
     private final Host host;
-    private final QpdCard card;
+    private final QuickCardView card;
     private final boolean bar;
     private final ArrayDeque<Page> stack = new ArrayDeque<>();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -128,9 +128,9 @@ final class QpdPanel extends PagedPanel {
     private OutputSheet sheet;
     /** The pencil editor's sheet in the panel's place (showSide), or null. */
     private View side;
-    private QpdAll all;
+    private AllSettingsView all;
     private View accentRow;
-    private QpdTile held;
+    private CardTile held;
     private final Paint accent = new Paint();
     // All settings
     private List<Cat> cats;
@@ -146,13 +146,13 @@ final class QpdPanel extends PagedPanel {
     };
     private final ViewTreeObserver.OnGlobalFocusChangeListener focusWatch = (o, n) -> onFocusMoved(n);
 
-    QpdPanel(Page rootPage, QpdCard card, Host host, boolean bar) {
+    MenuView(Page rootPage, QuickCardView card, Host host, boolean bar) {
         super(rootPage);
         this.card = card;
         this.host = host;
         this.bar = bar;
         stack.push(rootPage);
-        // focused row of a type QpdRowFrame does not draw (equalizer bands, extension rows): the shared rows draw a
+        // focused row of a type MenuRowFrame does not draw (equalizer bands, extension rows): the shared rows draw a
         // white pill with dark text; this maps white to the accent and dark to white (one hardware layer, that row)
         float r = (59 - 255) / 255f, g = (120 - 255) / 255f, b = (231 - 255) / 255f;
         accent.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[]{
@@ -305,9 +305,9 @@ final class QpdPanel extends PagedPanel {
         if (keyEntry.backCloses(stack.size(), inList)) return false;     // a remote key's page: BACK closes, as stock
         if (stack.peek() instanceof SheetPage) return pop();
         if (isAllMode() && root != null) {
-            switch (QpdLayout.backStep(stack.size(), all.inList(root.findFocus()))) {
-                case QpdLayout.BACK_POP: return pop();
-                case QpdLayout.BACK_RAIL: focusRail(); return true;
+            switch (MenuLayout.backStep(stack.size(), all.inList(root.findFocus()))) {
+                case MenuLayout.BACK_POP: return pop();
+                case MenuLayout.BACK_RAIL: focusRail(); return true;
                 default: closeAll(); return true;
             }
         }
@@ -315,11 +315,11 @@ final class QpdPanel extends PagedPanel {
     }
 
     @Override
-    protected long autoHideMs() { return bar ? QpdLayout.BAR_HIDE_MS : DEFAULT_AUTO_HIDE_MS; }
+    protected long autoHideMs() { return bar ? MenuLayout.BAR_HIDE_MS : DEFAULT_AUTO_HIDE_MS; }
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {
-        int w = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.px(c, QpdLayout.WINDOW_W));
+        int w = Math.min(c.getResources().getDisplayMetrics().widthPixels, Ui.px(c, MenuLayout.WINDOW_W));
         int side = MenuLookPrefs.right(c) ? Gravity.RIGHT : Gravity.LEFT;     // the user's side (MenuLook)
         return OverlayHost.params(w, ViewGroup.LayoutParams.MATCH_PARENT, side | Gravity.TOP);
     }
@@ -391,13 +391,13 @@ final class QpdPanel extends PagedPanel {
         fade = ThemeFade.follow(root, host::onTheme);
         if (!bar) {
             // scrim: the video darkens towards the panel (prototype .scrim, 0 % .5 to nothing at 60 % of the screen)
-            final float scrimW = Ui.pxf(c, QpdLayout.SCRIM_W);
+            final float scrimW = Ui.pxf(c, MenuLayout.SCRIM_W);
             ShapeDrawable sd = new ShapeDrawable(new RectShape());
             sd.setShaderFactory(new ShapeDrawable.ShaderFactory() {
                 @Override public Shader resize(int w, int h) {
                     float from = right ? w : 0, to = right ? w - scrimW : scrimW;   // darker towards the menu's side
-                    return new LinearGradient(from, 0, to, 0, QpdLayout.scrimColors(), QpdLayout.scrimStops(),
-                            Shader.TileMode.CLAMP);       // eased to nothing: no line where it ends (QpdLayout.scrimAlpha)
+                    return new LinearGradient(from, 0, to, 0, MenuLayout.scrimColors(), MenuLayout.scrimStops(),
+                            Shader.TileMode.CLAMP);       // eased to nothing: no line where it ends (MenuLayout.scrimAlpha)
                 }
             });
             sd.getPaint().setDither(true);                    // no bands in the dark picture of a projector
@@ -414,24 +414,24 @@ final class QpdPanel extends PagedPanel {
         card.setTranslationX(0f);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        side(lp, QpdLayout.CARD_X);
-        lp.topMargin = px(QpdLayout.CARD_Y);
+        side(lp, MenuLayout.CARD_X);
+        lp.topMargin = px(MenuLayout.CARD_Y);
         root.addView(card, lp);
         popup = new Popup(c);
         popup.setVisibility(View.GONE);
         FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        side(pp, QpdLayout.SIDE_X);
-        pp.topMargin = px(QpdLayout.MARGIN);
+        side(pp, MenuLayout.SIDE_X);
+        pp.topMargin = px(MenuLayout.MARGIN);
         root.addView(popup, pp);
         if (!bar) {
-            all = new QpdAll(c, this);
+            all = new AllSettingsView(c, this);
             all.setVisibility(View.GONE);
             FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.MATCH_PARENT);
-            side(ap, QpdLayout.ALL_X);
-            ap.topMargin = px(QpdLayout.ALL_Y);
-            ap.bottomMargin = px(QpdLayout.ALL_Y);
+            side(ap, MenuLayout.ALL_X);
+            ap.topMargin = px(MenuLayout.ALL_Y);
+            ap.bottomMargin = px(MenuLayout.ALL_Y);
             root.addView(all, ap);
         }
         root.getViewTreeObserver().addOnGlobalFocusChangeListener(focusWatch);
@@ -497,19 +497,19 @@ final class QpdPanel extends PagedPanel {
         }
         int dir = dirOf(ev.getKeyCode());
         if (dir < 0) return false;
-        if (bar) return dir == QpdLayout.UP || dir == QpdLayout.DOWN;   // LEFT / RIGHT go to the slider
+        if (bar) return dir == MenuLayout.UP || dir == MenuLayout.DOWN;   // LEFT / RIGHT go to the slider
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN;
-        int pane = QpdLayout.toward(dir, right);                   // between the panes a mirrored menu swaps LEFT / RIGHT
+        int pane = MenuLayout.toward(dir, right);                   // between the panes a mirrored menu swaps LEFT / RIGHT
         if (stack.peek() instanceof SheetPage) {                   // UP / DOWN: its rows, LEFT: back
-            if (pane == QpdLayout.LEFT && down && ev.getRepeatCount() == 0) pop();
-            return dir != QpdLayout.UP && dir != QpdLayout.DOWN;
+            if (pane == MenuLayout.LEFT && down && ev.getRepeatCount() == 0) pop();
+            return dir != MenuLayout.UP && dir != MenuLayout.DOWN;
         }
         if (isAllMode() && all != null) return allKey(pane, down, ev.getRepeatCount());
         if (stack.size() > 1) {
             View f = popup.findFocus();
-            if (dir == QpdLayout.LEFT || dir == QpdLayout.RIGHT) {
+            if (dir == MenuLayout.LEFT || dir == MenuLayout.RIGHT) {
                 if (stepsItself(f)) return false;
-                if (pane == QpdLayout.LEFT && down && ev.getRepeatCount() == 0) pop();
+                if (pane == MenuLayout.LEFT && down && ev.getRepeatCount() == 0) pop();
                 return true;
             }
             return false;                                      // UP / DOWN: rows of the popup
@@ -521,11 +521,11 @@ final class QpdPanel extends PagedPanel {
         }
         List<List<String>> rows = card.rows();
         String key = rows.get(cell[0]).get(cell[1]);
-        if (card.isSlider(key) && (dir == QpdLayout.LEFT || dir == QpdLayout.RIGHT)) return false;
+        if (card.isSlider(key) && (dir == MenuLayout.LEFT || dir == MenuLayout.RIGHT)) return false;
         if (!down) return true;
-        int[] to = QpdLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);
+        int[] to = MenuLayout.move(rows, cell[0], cell[1], dir, host::hasPopup, card::isSlider, right, card::span);
         if (to == null) return true;
-        if (to[2] == QpdLayout.OPEN) {
+        if (to[2] == MenuLayout.OPEN) {
             if (ev.getRepeatCount() == 0) host.openPopup(key);
             return true;
         }
@@ -543,34 +543,34 @@ final class QpdPanel extends PagedPanel {
         if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing()) return false;   // its own UP / DOWN while editing
         if (f instanceof PinRow) return false;                 // the child lock password: every arrow is a key of it
         if (all.inList(f)) {
-            if (dir == QpdLayout.LEFT || dir == QpdLayout.RIGHT) {
+            if (dir == MenuLayout.LEFT || dir == MenuLayout.RIGHT) {
                 if (stepsItself(f)) return false;
-                if (dir == QpdLayout.LEFT && down && repeat == 0) {
+                if (dir == MenuLayout.LEFT && down && repeat == 0) {
                     if (stack.size() > 2) pop();
                     else focusRail();
                 }
                 return true;
             }
-            if (down) all.moveInList(f, dir == QpdLayout.DOWN);
+            if (down) all.moveInList(f, dir == MenuLayout.DOWN);
             return true;
         }
         if (!down) return true;
         switch (dir) {
-            case QpdLayout.UP:
-            case QpdLayout.DOWN: {
-                int n = QpdLayout.railMove(cat, cats.size(), dir);
+            case MenuLayout.UP:
+            case MenuLayout.DOWN: {
+                int n = MenuLayout.railMove(cat, cats.size(), dir);
                 if (n >= 0) {
                     selectCategory(n);
                     all.focusRail(cat);
                 }
                 return true;
             }
-            case QpdLayout.RIGHT:
+            case MenuLayout.RIGHT:
                 if (repeat == 0) enterList();
                 return true;
-            case QpdLayout.LEFT:                               // off the rail: as BACK there, one level
+            case MenuLayout.LEFT:                               // off the rail: as BACK there, one level
                 if (repeat == 0) {
-                    if (QpdLayout.backStep(stack.size(), false) == QpdLayout.BACK_POP) pop();
+                    if (MenuLayout.backStep(stack.size(), false) == MenuLayout.BACK_POP) pop();
                     else closeAll();
                 }
                 return true;
@@ -581,10 +581,10 @@ final class QpdPanel extends PagedPanel {
 
     private static int dirOf(int k) {
         switch (k) {
-            case KeyEvent.KEYCODE_DPAD_UP: return QpdLayout.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return QpdLayout.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return QpdLayout.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return QpdLayout.RIGHT;
+            case KeyEvent.KEYCODE_DPAD_UP: return MenuLayout.UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return MenuLayout.DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return MenuLayout.LEFT;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return MenuLayout.RIGHT;
             default: return -1;
         }
     }
@@ -597,13 +597,13 @@ final class QpdPanel extends PagedPanel {
         hidePopup();
         if (v.getParent() instanceof ViewGroup && v.getParent() != root) ((ViewGroup) v.getParent()).removeView(v);
         if (v.getParent() == null) {
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(QpdLayout.SIDE_W), px(QpdLayout.SIDE_H));
-            side(lp, QpdLayout.SIDE_X);
-            lp.topMargin = px(QpdLayout.MARGIN);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(MenuLayout.SIDE_W), px(MenuLayout.SIDE_H));
+            side(lp, MenuLayout.SIDE_X);
+            lp.topMargin = px(MenuLayout.MARGIN);
             root.addView(v, lp);
             v.setAlpha(0f);
-            v.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)));
-            v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
+            v.setTranslationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT)));
+            v.animate().alpha(1f).translationX(0f).setDuration(MenuLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
                     .start();
         }
         side = v;
@@ -683,7 +683,7 @@ final class QpdPanel extends PagedPanel {
             if (i == 1) { section = p; break; }
         }
         String anchorKey = host.anchorFor(section);
-        QpdTile anchor = anchorKey == null ? null : card.tile(anchorKey);
+        CardTile anchor = anchorKey == null ? null : card.tile(anchorKey);
         if (anchor != null) card.remember(anchorKey);
         if (held != anchor) {
             if (held != null) held.setHeld(false);
@@ -697,7 +697,7 @@ final class QpdPanel extends PagedPanel {
         // a popup pushed before the window was laid out (direct opens: KEYSTONE key, restorer, BACK from zoom) would
         // stay at the top margin: place it again beside its tile once the card has its layout
         if (!card.isLaidOut() || (anchor != null && !anchor.isLaidOut())) {
-            final QpdTile a = anchor;
+            final CardTile a = anchor;
             card.post(() -> { if (stack.size() > 1 && !isAllMode() && popup.getVisibility() == View.VISIBLE) place(a); });
         }
         // the page's shown hook first (it may enable / disable rows), then the focus, picked when it is applied
@@ -734,13 +734,13 @@ final class QpdPanel extends PagedPanel {
             if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            side(lp, isAllMode() ? QpdLayout.ALL_X : QpdLayout.SIDE_X);
-            lp.topMargin = px(QpdLayout.MARGIN);
+            side(lp, isAllMode() ? MenuLayout.ALL_X : MenuLayout.SIDE_X);
+            lp.topMargin = px(MenuLayout.MARGIN);
             root.addView(v, lp);
             sheet = v;
             v.setAlpha(0f);
-            v.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)) * (direction < 0 ? -1 : 1));
-            v.animate().alpha(1f).translationX(0f).setDuration(QpdLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
+            v.setTranslationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT)) * (direction < 0 ? -1 : 1));
+            v.animate().alpha(1f).translationX(0f).setDuration(MenuLayout.POP_GROW_MS).setInterpolator(Curves.EASE_OUT)
                     .start();
         }
         safeShown(top);
@@ -777,7 +777,7 @@ final class QpdPanel extends PagedPanel {
 
     private void showAll() {
         card.animate().cancel();
-        card.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
+        card.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(MenuLayout.POP_FADE_MS)
                 .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
                     if (isAllMode()) card.setVisibility(View.INVISIBLE);
                 }).start();
@@ -790,7 +790,7 @@ final class QpdPanel extends PagedPanel {
 
     private void hideAll() {
         all.animate().cancel();
-        all.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(QpdLayout.POP_FADE_MS)
+        all.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, 30))).setDuration(MenuLayout.POP_FADE_MS)
                 .setInterpolator(Curves.EASE_OUT).withEndAction(() -> {
                     if (!isAllMode()) {
                         all.setVisibility(View.GONE);
@@ -811,23 +811,23 @@ final class QpdPanel extends PagedPanel {
         }
     }
 
-    private void place(QpdTile anchor) {
+    private void place(CardTile anchor) {
         int screenH = root.getHeight() > 0 ? root.getHeight() : ctx.getResources().getDisplayMetrics().heightPixels;
-        int maxH = Math.min(px(QpdLayout.popupMaxH()), screenH - 2 * px(QpdLayout.MARGIN));
+        int maxH = Math.min(px(MenuLayout.popupMaxH()), screenH - 2 * px(MenuLayout.MARGIN));
         popup.setMaxHeight(maxH);
-        popup.measure(View.MeasureSpec.makeMeasureSpec(px(QpdLayout.SIDE_W), View.MeasureSpec.EXACTLY),
+        popup.measure(View.MeasureSpec.makeMeasureSpec(px(MenuLayout.SIDE_W), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST));
         int h = popup.getMeasuredHeight();
-        int top = px(QpdLayout.MARGIN);                  // the full height side panel: always at the top margin
+        int top = px(MenuLayout.MARGIN);                  // the full height side panel: always at the top margin
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) popup.getLayoutParams();
         if (lp.topMargin != top) {
             lp.topMargin = top;
             popup.setLayoutParams(lp);
         }
         // grows out of its tile: pivot on the edge next to the card, at the tile's centre
-        float tileMid = anchor == null ? 0f : px(QpdLayout.CARD_Y) + anchor.getTop() + anchor.getHeight() / 2f;
-        popup.setPivotX(right ? px(QpdLayout.SIDE_W) : 0f);
-        popup.setPivotY(QpdLayout.popupPivotY(tileMid, top, h, anchor != null));
+        float tileMid = anchor == null ? 0f : px(MenuLayout.CARD_Y) + anchor.getTop() + anchor.getHeight() / 2f;
+        popup.setPivotX(right ? px(MenuLayout.SIDE_W) : 0f);
+        popup.setPivotY(MenuLayout.popupPivotY(tileMid, top, h, anchor != null));
     }
 
     private void showPopup() {
@@ -835,13 +835,13 @@ final class QpdPanel extends PagedPanel {
         popupLeaving = false;
         popup.setVisibility(View.VISIBLE);
         popup.setAlpha(0f);
-        popup.setTranslationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT)));
-        popup.setScaleX(QpdLayout.POP_SCALE_FROM);
-        popup.setScaleY(QpdLayout.POP_SCALE_FROM);
-        popup.animate().translationX(0f).scaleX(1f).scaleY(1f).setDuration(QpdLayout.POP_GROW_MS)
+        popup.setTranslationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT)));
+        popup.setScaleX(MenuLayout.POP_SCALE_FROM);
+        popup.setScaleY(MenuLayout.POP_SCALE_FROM);
+        popup.animate().translationX(0f).scaleX(1f).scaleY(1f).setDuration(MenuLayout.POP_GROW_MS)
                 .setInterpolator(Curves.EASE_OUT).start();
         android.animation.ObjectAnimator fade = android.animation.ObjectAnimator.ofFloat(popup, View.ALPHA, 0f, 1f);
-        fade.setDuration(QpdLayout.POP_FADE_MS);
+        fade.setDuration(MenuLayout.POP_FADE_MS);
         fade.setInterpolator(Curves.EASE_OUT);
         fade.start();
         popup.staggerRows();
@@ -853,7 +853,7 @@ final class QpdPanel extends PagedPanel {
         if (popup.getVisibility() != View.VISIBLE) return;
         popup.animate().cancel();
         popupLeaving = true;
-        popup.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, QpdLayout.POP_SHIFT))).setDuration(CLOSE_MS)
+        popup.animate().alpha(0f).translationX(edge(Ui.pxf(ctx, MenuLayout.POP_SHIFT))).setDuration(CLOSE_MS)
                 .withEndAction(() -> {
                     if (stack.size() <= 1 || isAllMode()) {
                         popup.setVisibility(View.GONE);
@@ -864,7 +864,7 @@ final class QpdPanel extends PagedPanel {
 
     /** Rows of a new popup or list come in one after the other (prototype rowin: 260 ms, 22 ms apart, 8 px). */
     static void stagger(LinearLayout list, Context c, boolean right) {
-        float dx = (right ? 1 : -1) * Ui.pxf(c, QpdLayout.ROW_SHIFT);
+        float dx = (right ? 1 : -1) * Ui.pxf(c, MenuLayout.ROW_SHIFT);
         int k = 0;
         for (int i = 0; i < list.getChildCount(); i++) {
             View r = list.getChildAt(i);
@@ -872,16 +872,16 @@ final class QpdPanel extends PagedPanel {
             r.animate().cancel();
             r.setTranslationX(dx);
             r.setAlpha(0f);
-            r.animate().translationX(0f).alpha(1f).setStartDelay(k++ * QpdLayout.ROW_STAGGER_MS)
-                    .setDuration(QpdLayout.ROW_IN_MS).setInterpolator(Curves.EASE_OUT).start();
+            r.animate().translationX(0f).alpha(1f).setStartDelay(k++ * MenuLayout.ROW_STAGGER_MS)
+                    .setDuration(MenuLayout.ROW_IN_MS).setInterpolator(Curves.EASE_OUT).start();
         }
     }
 
     // ------------------------------------------------------------------ focus watch
     private void onFocusMoved(View now) {
         View row = null;
-        if (now != null && now.getParent() instanceof QpdRowFrame
-                && ((QpdRowFrame) now.getParent()).kind == QpdRowFrame.NATIVE) row = now;
+        if (now != null && now.getParent() instanceof MenuRowFrame
+                && ((MenuRowFrame) now.getParent()).kind == MenuRowFrame.NATIVE) row = now;
         if (row != accentRow) {
             clearAccent();
             if (row instanceof org.lumen.projector.ui.Row) {
@@ -906,15 +906,15 @@ final class QpdPanel extends PagedPanel {
 
     /** Frames of rows, one per row object and container, so a refresh keeps each row's focus and switch state. */
     static final class Frames {
-        private final WeakHashMap<View, QpdRowFrame> map = new WeakHashMap<>();
-        private final QpdRowFrame.Look look;
+        private final WeakHashMap<View, MenuRowFrame> map = new WeakHashMap<>();
+        private final MenuRowFrame.Look look;
 
-        Frames(QpdRowFrame.Look look) { this.look = look; }
+        Frames(MenuRowFrame.Look look) { this.look = look; }
 
-        QpdRowFrame of(Context c, View row) {
-            QpdRowFrame f = map.get(row);
+        MenuRowFrame of(Context c, View row) {
+            MenuRowFrame f = map.get(row);
             if (f == null) {
-                f = new QpdRowFrame(c, row, look);
+                f = new MenuRowFrame(c, row, look);
                 map.put(row, f);
             } else {
                 f.bind();
@@ -930,9 +930,9 @@ final class QpdPanel extends PagedPanel {
             list.removeAllViews();
             int prev = -1;
             for (View v : rows) {
-                QpdRowFrame f = of(c, v);
+                MenuRowFrame f = of(c, v);
                 if (f.getParent() instanceof ViewGroup) ((ViewGroup) f.getParent()).removeView(f);
-                f.setDivider(prev == QpdRowFrame.RADIO && f.kind == QpdRowFrame.NAV || f.isLine());
+                f.setDivider(prev == MenuRowFrame.RADIO && f.kind == MenuRowFrame.NAV || f.isLine());
                 f.setTranslationX(0f);
                 f.setAlpha(1f);
                 list.addView(f, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -946,11 +946,11 @@ final class QpdPanel extends PagedPanel {
     static View target(LinearLayout list, int idx) {
         if (idx >= 0 && idx < list.getChildCount()) {
             View c = list.getChildAt(idx);
-            if (c instanceof QpdRowFrame && ((QpdRowFrame) c).isFocusableRow()) return ((QpdRowFrame) c).row;
+            if (c instanceof MenuRowFrame && ((MenuRowFrame) c).isFocusableRow()) return ((MenuRowFrame) c).row;
         }
         for (int k = 0; k < list.getChildCount(); k++) {
             View c = list.getChildAt(k);
-            if (c instanceof QpdRowFrame && ((QpdRowFrame) c).isFocusableRow()) return ((QpdRowFrame) c).row;
+            if (c instanceof MenuRowFrame && ((MenuRowFrame) c).isFocusableRow()) return ((MenuRowFrame) c).row;
         }
         return null;
     }
@@ -958,32 +958,32 @@ final class QpdPanel extends PagedPanel {
     /**
      * The side panel (2026-11-18, decision 1: every popup is the full height panel right of the card): optional
      * header (the tile's icon, the page title, its value), the hint, the page's rows in the prototype look
-     * (QpdRowFrame) inside a scroll view, the key hints at the bottom. 600 x 1000 px at 1920 x 1080.
+     * (MenuRowFrame) inside a scroll view, the key hints at the bottom. 600 x 1000 px at 1920 x 1080.
      */
     private final class Popup extends ViewGroup {
         final LinearLayout body;
-        final QpdSide.Header head;
+        final PopupParts.Header head;
         final ScrollView scroll;
         final LinearLayout list;
-        final QpdSide.Keys keys;
-        final Frames frames = new Frames(QpdRowFrame.POPUP);
+        final PopupParts.Keys keys;
+        final Frames frames = new Frames(MenuRowFrame.POPUP);
         final GradientDrawable bg = new GradientDrawable();
         View tip;
         int maxH = Integer.MAX_VALUE;
 
         Popup(Context c) {
             super(c);
-            bg.setColor(QpdStyle.PANEL);
-            bg.setCornerRadius(Ui.pxf(c, QpdLayout.SIDE_RADIUS));
+            bg.setColor(MenuStyle.PANEL);
+            bg.setCornerRadius(Ui.pxf(c, MenuLayout.SIDE_RADIUS));
             setBackground(bg);
             setElevation(Ui.pxf(c, Theme.Elevation.E30));
-            setPadding(Ui.px(c, QpdLayout.SIDE_PAD_H), Ui.px(c, QpdLayout.SIDE_PAD_TOP), Ui.px(c, QpdLayout.SIDE_PAD_H),
-                    Ui.px(c, QpdLayout.SIDE_PAD_BOTTOM));
+            setPadding(Ui.px(c, MenuLayout.SIDE_PAD_H), Ui.px(c, MenuLayout.SIDE_PAD_TOP), Ui.px(c, MenuLayout.SIDE_PAD_H),
+                    Ui.px(c, MenuLayout.SIDE_PAD_BOTTOM));
             setFocusable(false);
             setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
             body = new LinearLayout(c);
             body.setOrientation(LinearLayout.VERTICAL);
-            head = new QpdSide.Header(c);
+            head = new PopupParts.Header(c);
             list = new LinearLayout(c);
             list.setOrientation(LinearLayout.VERTICAL);
             scroll = new ScrollView(c);
@@ -994,7 +994,7 @@ final class QpdPanel extends PagedPanel {
             scroll.setClipChildren(false);
             scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
-            keys = new QpdSide.Keys(c);
+            keys = new PopupParts.Keys(c);
             keys.set(c.getText(R.string.lumen_qe_select), c.getText(R.string.lumen_qe_close_panel));
             body.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1010,7 +1010,7 @@ final class QpdPanel extends PagedPanel {
         void setMaxHeight(int h) { maxH = h; }
 
         void retheme() {
-            bg.setColor(QpdStyle.PANEL);
+            bg.setColor(MenuStyle.PANEL);
             head.invalidate();
             keys.invalidate();
             for (int i = 0; i < list.getChildCount(); i++) list.getChildAt(i).invalidate();
@@ -1024,21 +1024,21 @@ final class QpdPanel extends PagedPanel {
                         ViewGroup.LayoutParams.WRAP_CONTENT));      // under the header (mock 08)
             }
             tip = newTip;
-            bg.setColor(QpdStyle.PANEL);
+            bg.setColor(MenuStyle.PANEL);
             head.set(host.iconFor(page), page.getTitle(), host.valueFor(page), null);
             clearAccent();
             frames.fill(getContext(), list, page.rows());
             scroll.scrollTo(0, 0);
         }
 
-        View target(int idx) { return QpdPanel.target(list, idx); }
+        View target(int idx) { return MenuView.target(list, idx); }
 
         void staggerRows() { stagger(list, getContext(), right); }
 
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            int w = Ui.px(getContext(), QpdLayout.SIDE_W);
-            int h = Math.min(maxH, Ui.px(getContext(), QpdLayout.SIDE_H));
+            int w = Ui.px(getContext(), MenuLayout.SIDE_W);
+            int h = Math.min(maxH, Ui.px(getContext(), MenuLayout.SIDE_H));
             body.measure(MeasureSpec.makeMeasureSpec(w - getPaddingLeft() - getPaddingRight(), MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(h - getPaddingTop() - getPaddingBottom(), MeasureSpec.EXACTLY));
             setMeasuredDimension(w, h);

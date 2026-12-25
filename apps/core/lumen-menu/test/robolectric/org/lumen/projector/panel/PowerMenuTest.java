@@ -368,7 +368,7 @@ public final class PowerMenuTest {
         MenuController quick = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, host);
         quick.show(MenuRequest.place(MenuRequest.SHOW_PANEL, "general"));
         idle(1_000);
-        QpdPanel panel = (QpdPanel) host.current();
+        MenuView panel = (MenuView) host.current();
         Page general = panel.currentPage();
         press(RIGHT);                                            // from the categories to the rows
         for (int i = 0; i < 20 && !TIMER.equals(focus()); i++) press(DOWN);

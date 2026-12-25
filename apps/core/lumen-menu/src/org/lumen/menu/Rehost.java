@@ -8,7 +8,7 @@ package org.lumen.menu;
  * screen that goes off (power off) close it as before, and the menu never comes back while the screen is off, so a power
  * off is never interrupted. A menu opened over the home screen is never kept: HOME pressed there leaves the same app
  * (the launcher) in front, so the old rule brought the menu back after every HOME (G0171 a user report,
- * "QpdPanel back over the restarted screen of org.lumen.home": the Home key seemed to open the settings), and a
+ * "MenuView back over the restarted screen of org.lumen.home": the Home key seemed to open the settings), and a
  * launcher never restarts its own screen on a new signal. Plain Java, the host hands in what it read.
  */
 public final class Rehost {

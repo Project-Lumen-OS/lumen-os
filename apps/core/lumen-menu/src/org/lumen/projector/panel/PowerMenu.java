@@ -18,7 +18,7 @@ import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.RoundTile;
 import org.lumen.projector.ui.RoundTilePanel;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 
 /**
  * The power menu of every projector (stock com.xgimi.shutdown), opened by the remote's power key
@@ -183,7 +183,7 @@ public final class PowerMenu {
         @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
             WindowManager.LayoutParams lp = super.onCreateLayoutParams(ctx);
             lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            lp.width = Theme.px(ctx, 640);
+            lp.width = PanelTheme.px(ctx, 640);
             lp.gravity = Gravity.CENTER;
             return lp;
         }

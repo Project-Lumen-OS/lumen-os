@@ -24,13 +24,13 @@ final class OwnPages {
     private Page stockSystem;
     private OutputPages outputs;
     private Page sleepTimer;
-    private final QpdMirror mirror;
+    private final MirroringPage mirror;
 
     OwnPages(MenuController menu) {
         this.menu = menu;
         this.app = menu.app;
-        mirror = !menu.has(FeatureId.MIRRORING) || !QpdMirror.installed(app) ? null
-                : new QpdMirror(app, menu.s(R.string.lumen_qpd_mirroring), new QpdMirror.Host() {
+        mirror = !menu.has(FeatureId.MIRRORING) || !MirroringPage.installed(app) ? null
+                : new MirroringPage(app, menu.s(R.string.lumen_qpd_mirroring), new MirroringPage.Host() {
                     @Override public void closeThen(Runnable r) { menu.closeThen(r); }
                     @Override public boolean setupDone(String what) { return menu.setupDone(what); }
                 });

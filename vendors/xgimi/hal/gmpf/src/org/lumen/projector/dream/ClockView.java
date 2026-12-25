@@ -13,7 +13,7 @@ import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.View;
 
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
@@ -38,7 +38,7 @@ import org.lumen.ui.theme.Theme.Text;
  * alpha / translation, and {@link #hasOverlappingRendering()} is false so no offscreen layer is
  * created. About 80 composited frames per minute; nothing between the minute changes.
  *
- * Sizes are XGIMI design px of a 1920-wide screen (Theme.px). Typography: the system sans-serif
+ * Sizes are XGIMI design px of a 1920-wide screen (PanelTheme.px). Typography: the system sans-serif
  * (Roboto variable font on this GSI) at weight 200, tabular digits, so the time never jitters.
  * Formats come from ICU per locale (24/12 h follows the system setting; AM/PM drawn small and apart).
  */
@@ -76,7 +76,7 @@ final class ClockView extends View {
 
     ClockView(Context c) {
         super(c);
-        mScale = Theme.scale(c);
+        mScale = PanelTheme.scale(c);
         mTimePaint = paint(Ui.font(c, Text.CLOCK), TIME_SIZE, Color.WHITE_INK);
         mTimePaint.setFontFeatureSettings("tnum");
         mTimePaint.setLetterSpacing(-0.01f);

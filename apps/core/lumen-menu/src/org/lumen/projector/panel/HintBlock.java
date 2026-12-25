@@ -28,7 +28,7 @@ import org.lumen.ui.theme.Ui;
  * drawings (XGIMI drawables are not shipped): simple shapes in Lumen colours. The projection picture is the setup read
  * back now, redrawn by {@link #show} on every change.
  */
-final class QpdTip extends View {
+final class HintBlock extends View {
     private static final int LENS = Theme.Color.LUMEN_BLUE, ROOM = Theme.Color.WHITE_ART_TIP_ROOM,
             ROOM_LINE = Theme.Color.WHITE_ART, GHOST = Theme.Color.WHITE_ART_TIP_PICTURE_MODES;
     // the drawing's own colours, like an icon's: the projector's body and stand, the screen, the viewer and his gaze
@@ -42,7 +42,7 @@ final class QpdTip extends View {
     /** PROJECTION: the setup drawn; null = not known, the hint is not shown. */
     private ProjectionSetup setup;
     /** The All settings card's copy of this hint: it follows every change. */
-    private QpdTip copy;
+    private HintBlock copy;
     private final TextPaint tp, titleP;
     private StaticLayout layout, titleLayout;
     private int layoutW = -1;
@@ -50,18 +50,18 @@ final class QpdTip extends View {
     private final Path path = new Path();
     private final RectF r = new RectF();
 
-    QpdTip(Context c, HintPicture kind, CharSequence text) {
+    HintBlock(Context c, HintPicture kind, CharSequence text) {
         this(c, kind, text, null);
     }
 
-    QpdTip(Context c, HintPicture kind, CharSequence text, CharSequence title) {
+    HintBlock(Context c, HintPicture kind, CharSequence text, CharSequence title) {
         super(c);
         this.kind = kind;
         this.text = text == null ? "" : text;
         this.title = title;
         // popup: .pdesc 18 px; All settings card: .td 19 px under a 24 px / 650 title (.tt)
-        tp = QpdStyle.text(c, Theme.Text.MENU_BODY, QpdStyle.MUTE);
-        titleP = QpdStyle.text(c, Theme.Text.MENU_LABEL, QpdStyle.INK);   // a tip's title: a line over its text
+        tp = MenuStyle.text(c, Theme.Text.MENU_BODY, MenuStyle.MUTE);
+        titleP = MenuStyle.text(c, Theme.Text.MENU_LABEL, MenuStyle.INK);   // a tip's title: a line over its text
         setFocusable(false);
     }
 
@@ -86,8 +86,8 @@ final class QpdTip extends View {
     }
 
     /** The All settings card's copy with the row's name; from now on it follows this hint. */
-    QpdTip copyFor(CharSequence rowTitle) {
-        QpdTip t = new QpdTip(getContext(), kind, text, rowTitle);
+    HintBlock copyFor(CharSequence rowTitle) {
+        HintBlock t = new HintBlock(getContext(), kind, text, rowTitle);
         t.setup = setup;
         t.setVisibility(getVisibility());
         copy = t;

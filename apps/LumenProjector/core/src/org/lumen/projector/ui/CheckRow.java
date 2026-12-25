@@ -18,10 +18,10 @@ public class CheckRow extends Row {
         super(c, title);
         this.checked = checked;
         this.onClick = onClick;
-        mark = Theme.stroke(c, Theme.ACCENT, 4);
+        mark = PanelTheme.stroke(c, PanelTheme.ACCENT, 4);
         mark.setStrokeCap(Paint.Cap.ROUND);
         mark.setStrokeJoin(Paint.Join.ROUND);
-        size = Theme.pxf(c, 28);
+        size = PanelTheme.pxf(c, 28);
     }
 
     public CheckRow setChecked(boolean v) { checked = v; invalidate(); return this; }

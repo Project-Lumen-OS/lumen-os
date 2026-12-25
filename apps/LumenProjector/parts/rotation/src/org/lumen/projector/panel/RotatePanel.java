@@ -21,7 +21,7 @@ import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 
 import java.util.Locale;
 import org.lumen.ui.theme.Theme.Text;
@@ -340,14 +340,14 @@ public final class RotatePanel extends Panel {
         root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout card = EdgeGrid.card(c);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_picture_rotation), Text.TITLE_PANEL.size, Theme.TEXT));
-        value = EdgeGrid.text(c, c.getString(R.string.lumen_preparing), Text.DISPLAY.size, Theme.TEXT);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_picture_rotation), Text.TITLE_PANEL.size, PanelTheme.TEXT));
+        value = EdgeGrid.text(c, c.getString(R.string.lumen_preparing), Text.DISPLAY.size, PanelTheme.TEXT);
         card.addView(value);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_hint), Text.HINT.size, Theme.TEXT_DIM));
-        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, Theme.TEXT_DIM));
-        status = EdgeGrid.text(c, "", Text.HINT.size, Theme.TEXT_DIM);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_hint), Text.HINT.size, PanelTheme.TEXT_DIM));
+        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, PanelTheme.TEXT_DIM));
+        status = EdgeGrid.text(c, "", Text.HINT.size, PanelTheme.TEXT_DIM);
         card.addView(status);
-        root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
+        root.addView(card, new FrameLayout.LayoutParams(PanelTheme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
         render();                                                  // the window came back
         return root;

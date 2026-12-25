@@ -54,7 +54,7 @@ it and fades the picture out over `Theme.Motion.THEME` (350 ms) on `Curves.STAND
 it switches at once. The rules are plain Java in `ThemeFollow`; the app that stores a choice calls `apply()`. Not yet
 live: Lumen Installer (own dark look), the remote pairing prompt and the sound output sheet take the theme when opened.
 
-Apps take colours only from here: the light quick menu (lumen-menu QpdStyle.light) is made from the palette, the
+Apps take colours only from here: the light quick menu (lumen-menu MenuStyle.light) is made from the palette, the
 signal and source cards read it, and the one static copy (the package installer overlay, an RRO without code) is
 checked equal by ThemeTest. The focus ring is `Palette.focusRing` (#2F62D0 light for 3:1 on the field, #3B78E7 dark).
 

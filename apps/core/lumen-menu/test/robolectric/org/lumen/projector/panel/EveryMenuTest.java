@@ -109,14 +109,14 @@ public final class EveryMenuTest {
     public void everyTileOfTheCardOpens() {
         screen.show(null);
         List<String> tiles = new ArrayList<>();
-        for (QpdTile t : MenuOnScreen.all(screen.root(), QpdTile.class)) {
+        for (CardTile t : MenuOnScreen.all(screen.root(), CardTile.class)) {
             tiles.add(t.key);
             assertWithMessage(t.key + ": its title").that(t.title().toString()).isNotEmpty();
         }
         assertThat(tiles).containsAtLeast(MenuSpec.GENERAL, MenuSpec.THEME, MenuSpec.PICTURE);
         for (String key : tiles) {
             if (!screen.menu.isShowing()) screen.show(null);
-            QpdTile t = screen.tile(key);
+            CardTile t = screen.tile(key);
             if (t == null || !model.spec.popups.containsKey(key)) continue;
             assertThat(t.requestFocus()).isTrue();
             screen.press(MenuOnScreen.OK);

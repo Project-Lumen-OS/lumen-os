@@ -23,24 +23,24 @@ public class TextRow extends View {
     private int layoutWidth = -1;
 
     public TextRow(Context c, CharSequence text) {
-        this(c, text, Theme.ROW_VALUE, Theme.TEXT_DIM);
+        this(c, text, PanelTheme.ROW_VALUE, PanelTheme.TEXT_DIM);
     }
 
     public TextRow(Context c, CharSequence text, TextStyle style, int color) {
         super(c);
         this.text = text == null ? "" : text;
-        paint = Theme.text(c, style, color);
+        paint = PanelTheme.text(c, style, color);
         baseColor = color;
-        padH = Theme.pxf(c, Theme.ROW_PAD_H);
-        padV = Theme.pxf(c, 12);
+        padH = PanelTheme.pxf(c, PanelTheme.ROW_PAD_H);
+        padV = PanelTheme.pxf(c, 12);
         setFocusable(false);
         setWillNotDraw(false);
     }
 
     /** A long text the reader walks with the D-pad (Licences): it takes the focus and shows it as a row does. */
     public TextRow readable() {
-        focusPaint = Theme.fill(Theme.ROW_BG_FOCUSED);
-        radius = Theme.pxf(getContext(), Theme.ROW_RADIUS);
+        focusPaint = PanelTheme.fill(PanelTheme.ROW_BG_FOCUSED);
+        radius = PanelTheme.pxf(getContext(), PanelTheme.ROW_RADIUS);
         setFocusable(true);
         return this;
     }
@@ -84,7 +84,7 @@ public class TextRow extends View {
         build(getWidth());
         boolean focused = focusPaint != null && isFocused();
         if (focused) c.drawRoundRect(0, 0, getWidth(), getHeight(), radius, radius, focusPaint);
-        paint.setColor(focused ? Theme.TEXT_FOCUSED : baseColor);
+        paint.setColor(focused ? PanelTheme.TEXT_FOCUSED : baseColor);
         c.save();
         c.translate(padH, padV);
         layout.draw(c);

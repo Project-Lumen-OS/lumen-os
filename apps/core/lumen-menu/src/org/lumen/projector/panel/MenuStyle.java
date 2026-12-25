@@ -10,7 +10,7 @@ import android.util.Log;
 import android.util.SparseArray;
 
 import org.lumen.projector.ui.Row;
-import org.lumen.projector.ui.Theme;
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.Inter;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme.Color;
@@ -22,10 +22,10 @@ import org.lumen.ui.theme.TextStyle;
  * Palette), the Inter font (lumen-ui Inter) at the
  * prototype's optical sizes, soft text edges. Its curves are lumen-ui Curves (EASE_OUT, SPRING).
  */
-final class QpdStyle {
+final class MenuStyle {
     private static final String TAG = "LumenPanel";
 
-    private QpdStyle() {}
+    private MenuStyle() {}
 
     static final int SHADOW_ACCENT = Color.MENU_SHADOW_ACCENT;
     static final int BOOST_A = Color.BOOST_A, BOOST_B = Color.BOOST_B, BOOST_KNOB = Color.BOOST_KNOB,
@@ -41,7 +41,7 @@ final class QpdStyle {
      */
     static int PANEL, TILE, TILE_HI, INK, MUTE, TRACK, RING, DOT_OFF, SWITCH_OFF, DIVIDER, ROW_TRACK, RAIL_CIRCLE,
             RAIL_CURRENT, ICON, FILL, SELECTED, FAINT, ACCENT, VALUE_FOCUSED, ROW_VALUE_FOCUSED;
-    /** The grey of a disabled row now (QpdLayout.disabled) and the layer paint that draws a row in it. */
+    /** The grey of a disabled row now (MenuLayout.disabled) and the layer paint that draws a row in it. */
     static int DISABLED;
     private static Paint disabledLayer;
     private static boolean light;
@@ -61,7 +61,7 @@ final class QpdStyle {
         RAIL_CURRENT = p.menuRailCurrent; ICON = p.menuIcon; FILL = p.menuFill; SELECTED = p.menuSelected;
         FAINT = p.menuFaint; ACCENT = p.menuAccent; VALUE_FOCUSED = p.menuValueFocused;
         ROW_VALUE_FOCUSED = p.menuRowValueFocused;
-        DISABLED = QpdLayout.disabled(lightNow);
+        DISABLED = MenuLayout.disabled(lightNow);
         disabledLayer = Row.disabledPaint(DISABLED);
         Row.setDisabledInk(DISABLED);                       // rows that draw themselves (NATIVE) take the same grey
         return changed;
@@ -76,7 +76,7 @@ final class QpdStyle {
     static void text(android.widget.TextView t, TextStyle s, int color) {
         Context c = t.getContext();
         t.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, s.size));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, PanelTheme.pxf(c, s.size));
         t.setTextColor(color);
         if (s.line != 0f) t.setLineSpacing(0f, s.line);
         if (s.tracking != 0f) t.setLetterSpacing(s.tracking);
@@ -86,7 +86,7 @@ final class QpdStyle {
     static TextPaint text(Context c, TextStyle s, int color) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
-        p.setTextSize(Theme.pxf(c, s.size));
+        p.setTextSize(PanelTheme.pxf(c, s.size));
         p.setColor(color);
         p.setFontFeatureSettings("'cv11', 'ss03'");
         if (s.tracking != 0f) p.setLetterSpacing(s.tracking);
@@ -95,7 +95,7 @@ final class QpdStyle {
 
     /** An existing paint in a text role: size in real px, Inter through lumen-ui. */
     static void style(Context c, Paint p, TextStyle s) {
-        p.setTextSize(Theme.pxf(c, s.size));
+        p.setTextSize(PanelTheme.pxf(c, s.size));
         p.setTypeface(org.lumen.ui.theme.Ui.font(c, s));
     }
 

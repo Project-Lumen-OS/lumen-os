@@ -9,7 +9,7 @@ import org.lumen.home.proj.MirrorReceiver;
 /**
  * The screen mirroring tile (proj/MirrorReceiver): shown only while the receiver's control provider resolves to its
  * own system package, which LumenMiracast's ControlGate switches off on a unit without Wi-Fi Direct (the projector
- * menu's tile follows the same provider, lumen-menu QpdMirror.installed).
+ * menu's tile follows the same provider, lumen-menu MirroringPage.installed).
  */
 public final class MirrorTileTest {
     @Test

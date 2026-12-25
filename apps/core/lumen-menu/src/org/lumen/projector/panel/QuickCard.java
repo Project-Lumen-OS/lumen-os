@@ -53,7 +53,7 @@ final class QuickCard {
     private final Context app;
     private final MenuSpec spec;
     private final RowBinder rows;
-    final QpdCard card;
+    final QuickCardView card;
     /** The first page of every window of the menu: the card. */
     final Page root;
     private final QuickStore store;
@@ -61,11 +61,11 @@ final class QuickCard {
     private QuickCatalog catalog;
     private QuickLayout defaults, stored, shown;
     /** Tiles by id and look ("id|kind"), so a look change in the editor keeps each look's view. */
-    private final Map<String, QpdTile> tileViews = new HashMap<>();
-    private QpdSliderRow lamp;
+    private final Map<String, CardTile> tileViews = new HashMap<>();
+    private CardSliderRow lamp;
     private Boolean lastBoost;
     /** The eye tile and the state its icon shows; the theme and the 3D mode shown (their motion plays when they change). */
-    private QpdTile eyeTile, themeTile;
+    private CardTile eyeTile, themeTile;
     private boolean eyeOffShown;
     private ThemeMode shownTheme;
     private ThreeDMode shown3d;
@@ -76,7 +76,7 @@ final class QuickCard {
         this.spec = menu.spec;
         this.rows = menu.rows;
         store = new SecureQuickStore(app);
-        card = new QpdCard(app);
+        card = new QuickCardView(app);
         root = new Page(menu.s(R.string.lumen_m_panel_title));
         root.setOnShown(() -> { menu.refresh(); menu.window.live(null); });
     }
@@ -89,7 +89,7 @@ final class QuickCard {
     }
 
     /** The light slider of the card, null on a model without one. */
-    QpdSliderRow lamp() { return lamp; }
+    CardSliderRow lamp() { return lamp; }
 
     // ================================================================== the user's quick menu
 
@@ -141,7 +141,7 @@ final class QuickCard {
             if (v != null) views.put(pl.id, v);
         }
         card.setContent(QuickPacker.pack(l), views);
-        if (list) for (QpdTile t : card.tiles()) t.setChevron(t.kind == QpdTile.LIST && opensPanel(t.key));
+        if (list) for (CardTile t : card.tiles()) t.setChevron(t.kind == CardTile.LIST && opensPanel(t.key));
         show(menu.now());
     }
 
@@ -165,25 +165,25 @@ final class QuickCard {
     private View cell(Placement pl, boolean list, boolean named) {
         if (pl.as == Presentation.SLIDER) {
             FeatureId f = FeatureId.of(pl.id);
-            QpdSliderRow r = f == null ? null : slider(f);
+            CardSliderRow r = f == null ? null : slider(f);
             if (r != null) r.setNamed(named || !spec.hasTile(pl.id));     // layout D's own sliders show no name
             return r;
         }
         boolean pencil = QuickCatalog.EDIT.equals(pl.id);
-        int kind = pl.as == Presentation.ROUND ? QpdTile.ROUND : pl.as == Presentation.FOOTER ? (pencil ? QpdTile.ROUND : QpdTile.LIST)
-                : list ? QpdTile.LIST : pl.as == Presentation.WIDE ? QpdTile.WIDE : QpdTile.SMALL;
+        int kind = pl.as == Presentation.ROUND ? CardTile.ROUND : pl.as == Presentation.FOOTER ? (pencil ? CardTile.ROUND : CardTile.LIST)
+                : list ? CardTile.LIST : pl.as == Presentation.WIDE ? CardTile.WIDE : CardTile.SMALL;
         return tileViews.computeIfAbsent(pl.id + "|" + kind, k -> tile(pl.id, kind));
     }
 
     /** The slider of {@code f}: the light level, a choice with one step per option (the iris), a number; null: it cannot be one. */
-    private QpdSliderRow slider(FeatureId f) {
+    private CardSliderRow slider(FeatureId f) {
         boolean number = f.kind == FeatureKind.SLIDER;
         if (!number && (!MenuSpec.isSliderTile(f.id) || !menu.has(f))) return null;
         return rows.cardSlider(f, number ? title(f.id) : menu.s(MenuLabels.title(f)), number ? icon(f.id) : MenuLabels.icon(f.id));
     }
 
-    private QpdTile tile(String id, int kind) {
-        QpdTile t = new QpdTile(app, id, kind, icon(id), title(id), () -> MenuController.safe("tile " + id, () -> menu.window.onTile(id)));
+    private CardTile tile(String id, int kind) {
+        CardTile t = new CardTile(app, id, kind, icon(id), title(id), () -> MenuController.safe("tile " + id, () -> menu.window.onTile(id)));
         if (FeatureId.KEYSTONE_AK_NOW.id.equals(id)) t.setValue(menu.s(R.string.lumen_qpd_autocorrect_value));
         FeatureId f = FeatureId.of(id);
         if (f == FeatureId.EYE && eyeHasModes()) t.setOnLongOk(() -> MenuController.safe("eye popup", () -> menu.window.openPopup(id)));
@@ -276,13 +276,13 @@ final class QuickCard {
         items(st);
         showTheme();
         Boolean boost = st == null || lamp == null || !menu.has(FeatureId.BOOST) ? null : st.on(FeatureId.BOOST);
-        if (QpdLayout.boostNoticeDue(lastBoost, boost)) menu.host.note(menu.s(R.string.lumen_m_panel_boost), menu.s(R.string.lumen_qpd_boost_note));
+        if (MenuLayout.boostNoticeDue(lastBoost, boost)) menu.host.note(menu.s(R.string.lumen_m_panel_boost), menu.s(R.string.lumen_qpd_boost_note));
         if (boost != null) lastBoost = boost;
     }
 
     /** The tiles of layout D that have words of their own. */
     private void tiles(MenuState st) {
-        QpdTile pic = card.tile(MenuSpec.PICTURE);
+        CardTile pic = card.tile(MenuSpec.PICTURE);
         if (pic != null) {
             CharSequence name = menu.text.tile(FeatureId.PICTURE_MODE, st);
             HdrFormat f = st == null ? null : st.format();
@@ -291,10 +291,10 @@ final class QuickCard {
             }
             pic.setValue(name);
         }
-        QpdTile input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
+        CardTile input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
         if (input != null) input.setValue(menu.text.input(st));
         if (game != null) game.setValue(menu.text.game(st, menu.refusal(MenuSpec.GAME) != null));
-        QpdTile td = card.tile(FeatureId.PICTURE_3D.id);
+        CardTile td = card.tile(FeatureId.PICTURE_3D.id);
         if (td != null) {
             ThreeDMode m = st == null ? null : ThreeDMode.of(st.get(FeatureId.PICTURE_3D));
             td.setState(m == null || !m.on() ? null : menu.text.option(FeatureId.PICTURE_3D, m.token, st));
@@ -302,7 +302,7 @@ final class QuickCard {
             if (m != null && shown3d != null && m != shown3d) td.playIcon();
             if (m != null) shown3d = m;
         }
-        QpdTile eye = card.tile(MenuSpec.EYE);
+        CardTile eye = card.tile(MenuSpec.EYE);
         String now = st == null ? null : st.get(FeatureId.EYE);
         boolean off = RowForm.OFF.equals(now);                           // crossed out only when it reads off
         if (now != null && !off) menu.rememberEye(now);
@@ -315,7 +315,7 @@ final class QuickCard {
 
     /** The items that the user put on the card (a slider, a mode, a switch) and eye protection: the words of their rows. */
     void items(MenuState st) {
-        for (QpdTile t : card.tiles()) {
+        for (CardTile t : card.tiles()) {
             if (AddOnRows.isKey(t.key)) {                   // a Store module's row: Core has its value
                 AddOnRows.Value v = AddOnRows.value(app, t.key);
                 t.setUsable(v != null);
@@ -342,7 +342,7 @@ final class QuickCard {
 
     /** The icon of the mode in force (sun, moon, half disc) and its name for the screen reader. */
     void showTheme() {
-        QpdTile t = card.tile(MenuSpec.THEME);
+        CardTile t = card.tile(MenuSpec.THEME);
         if (t == null) return;
         ThemeMode m = LumenTheme.mode(app);
         if (m != shownTheme || t != themeTile) {
@@ -362,13 +362,13 @@ final class QuickCard {
         }
         menu.window.theme();
         showTheme();
-        QpdTile t = card.tile(MenuSpec.THEME);
+        CardTile t = card.tile(MenuSpec.THEME);
         if (t != null) t.playIcon();
     }
 
     /** The colours of {@code p} on the card; false when they are there already. */
     boolean restyle(Palette p) {
-        if (!QpdStyle.theme(!p.dark)) return false;
+        if (!MenuStyle.theme(!p.dark)) return false;
         card.retheme();
         return true;
     }
@@ -382,10 +382,10 @@ final class QuickCard {
      * the settings key put a new card on screen while the editor's window was still on its way out; its close never
      * reached the editor, every tile's OK went to an editor that was not there and only the arrows worked).
      */
-    private QpdPanel editPanel;
+    private MenuView editPanel;
 
     /** The pencil: the editor beside the card (the card is its live preview). */
-    void edit(QpdPanel in) {
+    void edit(MenuView in) {
         load();
         editPanel = in;
         edit = new QuickEditMode(app, editHost, catalog, defaults, shown, stored);
@@ -393,13 +393,13 @@ final class QuickCard {
     }
 
     /** The editor that shows in {@code in} (its sheet beside the card) and takes OK itself, else null. */
-    QuickEditMode editor(QpdPanel in) { return edit != null && in != null && in == editPanel && in.hasSide() ? edit : null; }
+    QuickEditMode editor(MenuView in) { return edit != null && in != null && in == editPanel && in.hasSide() ? edit : null; }
 
     /**
      * {@code in} closes, or another window replaces it: the editor in it ends as Готово does (a move is given back, the rest
      * stored when changed), also when its close fails: the editor never outlives its window.
      */
-    void endEditor(QpdPanel in) {
+    void endEditor(MenuView in) {
         QuickEditMode e = editPanel == in ? edit : null;
         if (e == null) return;
         MenuController.safe("editor close", e::close);
@@ -411,8 +411,8 @@ final class QuickCard {
 
     private final QuickEditMode.Host editHost = new QuickEditMode.Host() {
         @Override public void preview(QuickLayout l) { show(l); }
-        @Override public QpdCard card() { return card; }
-        @Override public QpdPanel panel() { return editPanel; }
+        @Override public QuickCardView card() { return card; }
+        @Override public MenuView panel() { return editPanel; }
         @Override public CharSequence title(String id) { return QuickCard.this.title(id); }
         @Override public int icon(String id) { return QuickCard.this.icon(id); }
         @Override public CharSequence groupTitle(String g) {
@@ -424,7 +424,7 @@ final class QuickCard {
             return QuickSearch.open(app, now, then);
         }
         @Override public void done(boolean save, QuickLayout value) {
-            QpdPanel own = editPanel;
+            MenuView own = editPanel;
             edit = null;
             editPanel = null;
             if (save && !(value == null ? store.clear() : store.save(QuickLayoutJson.write(value)))) {
