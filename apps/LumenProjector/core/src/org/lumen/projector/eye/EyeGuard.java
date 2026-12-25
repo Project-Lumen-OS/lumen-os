@@ -50,6 +50,9 @@ import java.util.Locale;
  * |                 |                                               | notice, 503 transparent key layer   |
  * |                 |                                               | (BACK restores), 602/603 remove it  |
  *
+ * The mask is the eye protection window of Lumen OS (apps/core/lumen-eye), the same as LumenEyeGuard shows on the MT9681
+ * family. This class owns when it is there and what the keys do.
+ *
  * The user always gets the picture back:
  *  - on the mask: BACK / ESC / OK / ENTER (key UP of a press that began on the mask) -> mask off +
  *    148 setHumanDetectScreenOnOff(TRUE);

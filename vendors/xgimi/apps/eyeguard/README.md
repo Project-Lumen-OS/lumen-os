@@ -5,10 +5,9 @@ This folder is the vendor half of the app `org.lumen.x50.eyeguard` (APK LumenEye
 (`NuiState`, `NuiKind`), the model check (`Device`), the HAL transport and its generated code table (`Gmpf`, `GmpfCall`,
 `GmpfIface`, `HalCodes`), the app entry and its watch loop (`App`, `Watch`) and the host tests (`test/`). The generic
 half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace), is the top layer of the one recipe
-`vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers`; both halves keep the package path, so the APK is the one it was
-before the split (arch-cleanup 4e).
+`vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers`; both halves keep the package path.
 
-X50 only. On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
+It runs on every model of the MT9681 family (X50, TITAN, RS30, MIRA, AURA). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
 `/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
 the user's own projector (need=eye blobs, `devices/g0111/README.md`) and the image reports its state in
 `sys.lumen.nui`. The vendor never checks that the mask was drawn (the design notes), so
@@ -29,16 +28,17 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 
 ## What it does
 
-- The Lumen eye card on every RS30 (2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
+- The window for a person near the lens on every RS30 (2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
   G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
   stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
   its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`).
-  `NuiState` reads `sys.lumen.nui_fifo=ready` as `NuiKind.CARD` (no drawer needed, no follow), and `PersonCard` puts this
-  app's cover up with the title and `eye_person` ("Someone is close to the lens...") in the system language while the
-  vendor holds the picture off, and takes it down on 0, on a switch-off or when the stub goes down. The vendor's
-  picture switch-off stays its own safety function; nothing is sent to the vendor. On the Z9X and HB the projector
-  app draws its mask on focusEvent 500 / 601; the X50 family app has no focus callback of its own (the one slot is the
-  wall colour's), hence the prop.
+  `NuiState` reads `sys.lumen.nui_fifo=ready` as `NuiKind.CARD` (no drawer needed, no follow). `PersonCard` says whether
+  the window is wanted: while the vendor holds its light down, not after 0, a switch-off or when the stub goes down. `Watch`
+  asks it four times a second and tells `Cover`. The window is `PersonActivity` with the look of every other model
+  (`apps/core/lumen-eye`), without a key hint: only the vendor gives the light back here. It comes back within 3 s when Home
+  or an app hid it, and it does not stop the app below. The vendor's picture switch-off stays its own safety function;
+  nothing is sent to the vendor. On the Z9X, HB and Play 6 the projector app shows the same window on focusEvent 500 / 601.
+  Here this app does: it runs before the first unlock and without the projector app, which the Store updates on its own.
 - Sends the stock boot handshake that every vendor human-detection path waits for (`Handshake`, ported from
   `apps/HbBoot`; stock evidence the design notes): SystemManager 32 `setBootAnimState(1)` while the
   boot animation runs, 36 `setSystemUIState(1)`, PowerManager 2 `goToBootCompleted(0)`, after the animation 32 `(2)`,
@@ -62,9 +62,9 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   the picture stays on. No cover, no card, not even for a missing drawer; a blank running for another reason ends.
   Switched on again (`StockSwitch.Edge`), the vendor starts `hd_server2` from that moment: PENDING (picture on) for
   30 s to start plus 12 s to run steadily, then the normal rules (not running = blank, fail closed).
-- Not armed = a blank episode (`Guard`): the cover goes on (`Cover`, `CoverActivity`: black, full screen, Back
-  swallowed, read back), every 60 s again, and a hidden cover (Home, another app) is put back within 2 s. The notice is
-  one card in the middle of the cover, the text once (`CoverCard`; no dialog over it): BLANKED "human detection is not
+- Not armed = a blank episode (`Guard`): the cover goes on (`Cover`, `CoverActivity`: black, opaque, full screen,
+  Back swallowed, read back), every 60 s again, and a hidden cover (Home, another app) is put back within 2 s. The notice
+  stands on the cover in the same eye window, the text once (no dialog over it): BLANKED "human detection is not
   running: <reason> ... the picture was turned off" (the reason of the latest NOT_ARMED check in plain words,
   `BlankCause` -> `Notice.causeRes`: the projector did not answer, took too long to start, its control program
   restarted, did not confirm its start-up, the detection program did not start or keeps stopping) or BLANKED_MASK.
@@ -73,7 +73,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   no restart of the projector (a user report). The restart card comes only for 3 stops within 10 min, or when the
   program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
   told again with the new reason (`Detector.Track.notSteady`, `Guard`).
-  The card has no button. The gear key over the cover opens LumenProjector's menu on its eye-protection row.
+  The cover has no button. The gear key over it opens LumenProjector's menu on its eye-protection row.
 - The blank ends when detection is ARMED with the drawer OK, or protection is switched off, on 2 consecutive checks
   (1 s polls): the cover goes, a blank notice still on screen is closed. A later NOT_ARMED blanks again and tells again.
 - Watches `sys.lumen.nui`, `init.svc.nativeui` and `sys.boot_completed` every second (`Watch`). The drawer is usable
@@ -96,8 +96,9 @@ dialogs), never as a side effect of a safety action.
 
 ## Build and test
 
-    sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]   # host tests (Device, NuiState, Armed, StockSwitch, Handshake, Enforce, Guard, CoverCard, statics) + HAL check
+    sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]   # host tests (Device, NuiState, Armed, StockSwitch, Handshake, Enforce, Guard, vendor calls) + HAL check
     sh vendors/xgimi/apps/eyeguard/test/mutate.sh      # mutations of handshake, armed check, switch, cover, restore, call table: each must turn run.sh red
+    ./gradlew :eyeguard:check              # the windows, the notices and the whole app on Android 14 (Robolectric)
     ./gradlew app -Papp=LumenEyeGuard      # the package of the recipe (both halves and the modules), not signed
 
 It is not signed. A release signs it with the key of the model by `tools/sign/sign_apps.py` with the X50's own platform key (`{keys}/g0111`) and installed as

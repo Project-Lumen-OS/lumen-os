@@ -187,6 +187,23 @@ ru = "HDMI: картинка приставки больше не пропада
 short = ["No long black screen when game mode starts.", "Нет долгого чёрного экрана при включении игрового режима."]
 
 [[note]]
+id = "eye-window"
+day = "2026-12-26"
+for = "rs30 dangbei"
+from = "eye-window-1226.md"
+en = "Eye protection has the same window as on the other projectors. HDMI no longer loses its signal when somebody walks past the lens, and the window always goes when the person has gone."
+ru = "У защиты глаз теперь такое же окно, как на других проекторах. HDMI больше не теряет сигнал, когда кто-то проходит перед объективом, а окно всегда исчезает, когда человек отошёл."
+short = ["HDMI stays on when somebody passes the lens.", "HDMI не пропадает, когда кто-то проходит перед объективом."]
+
+[[note]]
+id = "eye-window-look"
+day = "2026-12-26"
+for = "x50 titan mira aura"
+from = "eye-window-1226.md"
+en = "The notice of eye protection looks the same as on the other projectors."
+ru = "Сообщение защиты глаз выглядит так же, как на других проекторах."
+
+[[note]]
 id = "ai-contrast"
 day = "2026-12-24"
 for = "titan"
