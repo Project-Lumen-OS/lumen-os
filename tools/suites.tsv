@@ -196,7 +196,6 @@ projector-core-cecwake	test	-	apps/LumenProjector/core/test/cecwake/run.sh
 projector-core-colorspace	test	-	apps/LumenProjector/core/test/colorspace/run.sh
 projector-core-dream	test	-	apps/LumenProjector/core/test/dream/run.sh
 projector-core-earc	test	-	apps/LumenProjector/core/test/earc/run.sh
-projector-core-game	test	-	apps/LumenProjector/core/test/game/run.sh
 projector-core-install	test	headers	apps/LumenProjector/core/test/install/run.sh
 projector-core-kstgame	test	-	apps/LumenProjector/core/test/kstgame/run.sh
 projector-core-lamp3d	test	-	apps/LumenProjector/core/test/lamp3d/run.sh

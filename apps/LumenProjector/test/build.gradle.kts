@@ -4,6 +4,8 @@
 //                    arrows, counted steps, the ends of the travel and calls that got lost
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
+//                    game (core/game): the rules of the game mode against vendors that record their calls; GamePictureRowTest: the
+//                    picture mode row of the gmpf HIDL family in a game
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family
@@ -21,6 +23,11 @@ tasks.named<Test>("test") {
     lumen.readsTree(this, "apps/LumenProjector/core/AndroidManifest.xml", "apps/LumenProjector/host/activity/AndroidManifest.xml",
         "devices/g0058/app/LumenProjector.manifest.xml", "devices/kd11cn/app/LumenProjector.manifest.diff", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff")
 }
+
+// the rules of the game mode, and the picture mode row that they show on the gmpf HIDL family
+lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src", "vendors/xgimi/hal/hidl-gmpf/src").map(lumen.gsi::resolve),
+    "org/lumen/projector/panel/HidlMenuRules.java",
+    *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
 // the cards reach the menu through its OK key, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
