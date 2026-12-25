@@ -9,4 +9,5 @@
     <string name="lumen_remote_pair_not_found">No se ha encontrado el mando</string>
     <string name="lumen_remote_pair_failed">No se ha podido vincular el mando</string>
     <string name="lumen_remote_bt_off">El Bluetooth está desactivado</string>
+    <string name="lumen_remote_battery_low">Batería del mando baja</string>
 </resources>

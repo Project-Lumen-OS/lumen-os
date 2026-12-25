@@ -20,7 +20,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
+lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/KeyReceiver.java",
     "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",

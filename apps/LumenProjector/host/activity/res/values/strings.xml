@@ -18,5 +18,4 @@
     <string name="ak_not_started">Auto keystone did not start</string>
     <string name="unavailable">Not available</string>
     <string name="focusing">Focusing…</string>
-    <string name="remote_battery_low">Remote battery low</string>
 </resources>

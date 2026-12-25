@@ -11,6 +11,5 @@
     <string name="ak_not_started">لم يبدأ تصحيح شبه المنحرف</string>
     <string name="unavailable">غير متاح</string>
     <string name="focusing">جارٍ التركيز…</string>
-    <string name="remote_battery_low">بطارية جهاز التحكم ضعيفة</string>
     <string name="done">تم</string>
 </resources>

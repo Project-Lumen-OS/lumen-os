@@ -11,6 +11,5 @@
     <string name="ak_not_started">自動梯形校正未啟動</string>
     <string name="unavailable">無法使用</string>
     <string name="focusing">正在對焦…</string>
-    <string name="remote_battery_low">遙控器電量低</string>
     <string name="done">完成</string>
 </resources>

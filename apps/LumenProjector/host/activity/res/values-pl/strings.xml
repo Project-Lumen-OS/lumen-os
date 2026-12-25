@@ -11,6 +11,5 @@
     <string name="ak_not_started">Korekcja trapezu nie uruchomiła się</string>
     <string name="unavailable">Niedostępne</string>
     <string name="focusing">Ustawianie ostrości…</string>
-    <string name="remote_battery_low">Słaba bateria pilota</string>
     <string name="done">Gotowe</string>
 </resources>

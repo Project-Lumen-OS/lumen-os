@@ -19,6 +19,7 @@ import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.recents.RecentsActivity;
+import org.lumen.remote.LowBattery;
 import org.lumen.system.FirstSetup;
 import org.lumen.ui.TvFocus;
 import org.lumen.voice.MicKey;
@@ -86,13 +87,8 @@ public final class KeyReceiver extends BroadcastReceiver {
         KeyEvent e = org.lumen.projector.panel.GearEvent.of(i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));
         if (e == null) return;
         // the remote's low battery report (lumen-remote LowBattery), not a key: dropped before every other rule, as
-        // the stock window manager consumes it; the notice at most once per LowBattery.NOTICE_EVERY_MS
-        int battery = org.lumen.remote.keys.LowBattery.take(e.getKeyCode() == KeyEvent.KEYCODE_TV_DATA_SERVICE,
-                e.getAction() == KeyEvent.ACTION_UP, SystemClock.uptimeMillis());
-        if (battery != org.lumen.remote.keys.LowBattery.NOT_IT) {
-            if (battery == org.lumen.remote.keys.LowBattery.NOTICE) TvFocus.toast(c, R.string.remote_battery_low, true);
-            return;
-        }
+        // the stock window manager consumes it; it brings its own notice
+        if (LowBattery.take(c, e)) return;
         boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);
         if (!beganAsleep) HdmiWake.onUserKey();
         if (e.getKeyCode() == KeyEvent.KEYCODE_STB_POWER) {

@@ -9,4 +9,5 @@
     <string name="lumen_remote_pair_not_found">Nie znaleziono pilota</string>
     <string name="lumen_remote_pair_failed">Nie udało się sparować pilota</string>
     <string name="lumen_remote_bt_off">Bluetooth jest wyłączony</string>
+    <string name="lumen_remote_battery_low">Słaba bateria pilota</string>
 </resources>

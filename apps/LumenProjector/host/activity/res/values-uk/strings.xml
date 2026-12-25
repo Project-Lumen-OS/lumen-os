@@ -11,6 +11,5 @@
     <string name="ak_not_started">Автотрапеція не запустилася</string>
     <string name="unavailable">Недоступно</string>
     <string name="focusing">Фокусування…</string>
-    <string name="remote_battery_low">Батарея пульта розряджена</string>
     <string name="done">Готово</string>
 </resources>

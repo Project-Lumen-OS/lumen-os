@@ -5,7 +5,6 @@ import android.app.DreamManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.InputDevice;
@@ -18,6 +17,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.remote.LowBattery;
 import org.lumen.system.FirstSetup;
 
 /**
@@ -91,12 +91,7 @@ public final class KeyReceiver extends BroadcastReceiver {
 
         // the remote's low battery report (lumen-remote LowBattery), not a key: dropped before every other rule, as
         // the stock window manager consumes it (no motor stop, no fade abort, no screensaver wake, no Remote buttons key)
-        int battery = org.lumen.remote.keys.LowBattery.take(code == KeyEvent.KEYCODE_TV_DATA_SERVICE, up,
-                SystemClock.uptimeMillis());
-        if (battery != org.lumen.remote.keys.LowBattery.NOT_IT) {
-            if (battery == org.lumen.remote.keys.LowBattery.NOTICE) Log.i(TAG, "remote low battery report: dropped (as stock)");
-            return;
-        }
+        if (LowBattery.take(ctx, ev)) return;
 
         if (firstDown && code != Z9xKeys.FOCUS_STEP_LEFT && code != Z9xKeys.FOCUS_STEP_RIGHT) {
             Family.motorStop(ctx);                                   // posts; sends 2 only if moving

@@ -11,6 +11,5 @@
     <string name="ak_not_started">La correzione del trapezio non è partita</string>
     <string name="unavailable">Non disponibile</string>
     <string name="focusing">Messa a fuoco…</string>
-    <string name="remote_battery_low">Batteria del telecomando scarica</string>
     <string name="done">Fatto</string>
 </resources>

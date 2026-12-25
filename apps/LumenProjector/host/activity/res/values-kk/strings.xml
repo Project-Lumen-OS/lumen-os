@@ -11,6 +11,5 @@
     <string name="ak_not_started">Трапецияны түзету іске қосылмады</string>
     <string name="unavailable">Қолжетімсіз</string>
     <string name="focusing">Фокустау…</string>
-    <string name="remote_battery_low">Пульт батареясы таусылып барады</string>
     <string name="done">Дайын</string>
 </resources>

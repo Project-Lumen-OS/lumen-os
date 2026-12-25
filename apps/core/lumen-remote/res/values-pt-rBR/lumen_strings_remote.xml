@@ -9,4 +9,5 @@
     <string name="lumen_remote_pair_not_found">Controle remoto não encontrado</string>
     <string name="lumen_remote_pair_failed">Não foi possível parear o controle remoto</string>
     <string name="lumen_remote_bt_off">O Bluetooth está desativado</string>
+    <string name="lumen_remote_battery_low">Bateria do controle fraca</string>
 </resources>

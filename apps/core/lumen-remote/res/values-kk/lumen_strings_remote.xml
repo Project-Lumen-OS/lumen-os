@@ -9,4 +9,5 @@
     <string name="lumen_remote_pair_not_found">Пульт табылмады</string>
     <string name="lumen_remote_pair_failed">Пультті жұптау мүмкін болмады</string>
     <string name="lumen_remote_bt_off">Bluetooth өшірулі</string>
+    <string name="lumen_remote_battery_low">Пульт батареясы таусылып барады</string>
 </resources>

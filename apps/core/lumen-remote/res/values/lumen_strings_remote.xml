@@ -13,4 +13,5 @@
     <string name="lumen_remote_pair_not_found">Remote not found</string>
     <string name="lumen_remote_pair_failed">Could not pair the remote</string>
     <string name="lumen_remote_bt_off">Bluetooth is off</string>
+    <string name="lumen_remote_battery_low">Remote battery low</string>
 </resources>

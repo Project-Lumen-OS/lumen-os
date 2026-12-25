@@ -11,6 +11,5 @@
     <string name="ak_not_started">Trapezkorrektur wurde nicht gestartet</string>
     <string name="unavailable">Nicht verfügbar</string>
     <string name="focusing">Fokussierung…</string>
-    <string name="remote_battery_low">Batterie der Fernbedienung schwach</string>
     <string name="done">Fertig</string>
 </resources>

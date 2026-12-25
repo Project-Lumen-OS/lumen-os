@@ -11,6 +11,5 @@
     <string name="ak_not_started">Le trapèze auto n\'a pas démarré</string>
     <string name="unavailable">Indisponible</string>
     <string name="focusing">Mise au point…</string>
-    <string name="remote_battery_low">Pile de la télécommande faible</string>
     <string name="done">Terminé</string>
 </resources>

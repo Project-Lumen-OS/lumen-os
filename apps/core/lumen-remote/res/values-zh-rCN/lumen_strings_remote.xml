@@ -9,4 +9,5 @@
     <string name="lumen_remote_pair_not_found">未找到遥控器</string>
     <string name="lumen_remote_pair_failed">遥控器配对失败</string>
     <string name="lumen_remote_bt_off">蓝牙已关闭</string>
+    <string name="lumen_remote_battery_low">遥控器电量低</string>
 </resources>

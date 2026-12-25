@@ -11,6 +11,5 @@
     <string name="ak_not_started">A correção do trapézio não começou</string>
     <string name="unavailable">Indisponível</string>
     <string name="focusing">A focar…</string>
-    <string name="remote_battery_low">Bateria do comando fraca</string>
     <string name="done">Pronto</string>
 </resources>

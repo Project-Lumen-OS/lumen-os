@@ -11,6 +11,5 @@
     <string name="ak_not_started">Аўтатрапецыя не запусцілася</string>
     <string name="unavailable">Недаступна</string>
     <string name="focusing">Факусіроўка…</string>
-    <string name="remote_battery_low">Батарэя пульта разрадзілася</string>
     <string name="done">Гатова</string>
 </resources>

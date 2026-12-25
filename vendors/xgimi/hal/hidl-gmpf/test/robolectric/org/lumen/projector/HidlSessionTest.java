@@ -4,6 +4,8 @@ package org.lumen.projector;
 import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
+import android.content.Intent;
+import android.view.KeyEvent;
 
 import java.util.List;
 
@@ -11,6 +13,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.hdmi.InputWindow;
+import org.lumen.testkit.AppProcess;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
 import org.robolectric.util.ReflectionHelpers;
@@ -234,5 +237,24 @@ public final class HidlSessionTest extends GmpfSession {
         assertThat(diagnostics()).isEqualTo("ro.lumen.version: 1.0\nvendor.xgimi.ledOn: true\ngmpf_main: running\ngmpfHw: running\n"
                 + "HAL: connected\nIGmpf2: not connected (lazy)\nHandshake: done\nsystemUIState / bootAnimState: 1 / 2\n"
                 + "Focus motor: idle\nRecent focus events: none");
+    }
+
+    /** The report comes about a millisecond after nearly every key of a remote with weak batteries, and moves nothing. */
+    @Test public void theBatteryReportOfARemoteStopsNoLens() {
+        boot();
+        hal.motor().start(1);
+        AppProcess.settle();
+        assertThat(Vendor.calls()).isNotEmpty();
+        key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TV_DATA_SERVICE);
+        key(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TV_DATA_SERVICE);
+        assertThat(Vendor.CALLS).isEmpty();
+        assertThat(hal.motor().isMoving()).isTrue();
+        key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_1);                  // any real key does
+        assertThat(hal.motor().isMoving()).isFalse();
+    }
+
+    private void key(int action, int code) {
+        new KeyReceiver().onReceive(app, new Intent(Intent.ACTION_GLOBAL_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(action, code)));
+        AppProcess.settle();
     }
 }

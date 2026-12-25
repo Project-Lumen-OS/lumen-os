@@ -11,6 +11,5 @@
     <string name="ak_not_started">Yamuk düzeltme başlamadı</string>
     <string name="unavailable">Kullanılamıyor</string>
     <string name="focusing">Odaklanıyor…</string>
-    <string name="remote_battery_low">Kumanda pili zayıf</string>
     <string name="done">Tamam</string>
 </resources>

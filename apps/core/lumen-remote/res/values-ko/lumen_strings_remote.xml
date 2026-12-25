@@ -9,4 +9,5 @@
     <string name="lumen_remote_pair_not_found">리모컨을 찾을 수 없음</string>
     <string name="lumen_remote_pair_failed">리모컨을 페어링하지 못했습니다</string>
     <string name="lumen_remote_bt_off">블루투스가 꺼져 있음</string>
+    <string name="lumen_remote_battery_low">리모컨 배터리 부족</string>
 </resources>

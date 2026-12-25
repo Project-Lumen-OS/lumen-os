@@ -11,6 +11,5 @@
     <string name="ak_not_started">La corrección del trapecio no se inició</string>
     <string name="unavailable">No disponible</string>
     <string name="focusing">Enfocando…</string>
-    <string name="remote_battery_low">Batería del mando baja</string>
     <string name="done">Listo</string>
 </resources>
