@@ -35,8 +35,8 @@ final class OutputRowsTest {
 
     @Test
     void theSoundbarSaysEarcWhileItsLinkIsUp() {
-        assertThat(menu("ARC", "pcm", true, device("ARC", null, true)).shownAs(FeatureId.SOUND_OUTPUT, "arc")).isEqualTo("earc");
-        assertThat(menu("ARC", "pcm", true, device("ARC", null, false)).shownAs(FeatureId.SOUND_OUTPUT, "arc")).isNull();
+        assertThat(menu("ARC", "pcm", true, device("ARC", null, true)).label(FeatureId.SOUND_OUTPUT, "arc")).isEqualTo("HDMI eARC");
+        assertThat(menu("ARC", "pcm", true, device("ARC", null, false)).label(FeatureId.SOUND_OUTPUT, "arc")).isNull();
     }
 
     @Test

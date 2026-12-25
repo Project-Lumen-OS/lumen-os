@@ -16,8 +16,8 @@ import java.util.Locale;
  * into what they read and send a choice to SoundOutput. Plain Java.
  */
 public final class OutputRows {
-    /** The option of the soundbar row whose text says eARC. No token of a choice. */
-    private static final String EARC = "earc";
+    /** The soundbar's row while the eARC link is up: a name, the same in every language. */
+    private static final String EARC = "HDMI eARC";
     private static final String PASSTHROUGH = "passthrough";
 
     private OutputRows() {}
@@ -30,7 +30,7 @@ public final class OutputRows {
             String t = token(d.kind);
             tokens.add(t);
             if (d.kind.equals(OutputDevice.BT) || d.kind.equals(OutputDevice.USB)) b.label(FeatureId.SOUND_OUTPUT, t, d.name);
-            if (d.earc) b.shownAs(FeatureId.SOUND_OUTPUT, t, EARC);
+            if (d.earc) b.label(FeatureId.SOUND_OUTPUT, t, EARC);
         }
         b.options(FeatureId.SOUND_OUTPUT, tokens).put(FeatureId.SOUND_OUTPUT, token(s.shown));
         if (s.format == null) return;

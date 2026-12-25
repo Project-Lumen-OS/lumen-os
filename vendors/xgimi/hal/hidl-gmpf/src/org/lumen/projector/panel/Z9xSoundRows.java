@@ -95,8 +95,8 @@ final class Z9xSoundRows extends Z9xRows {
         boolean ok = f == FeatureId.SOUND_OUTPUT ? SoundOutput.choose(OutputRows.kind(v)) : SoundOutput.chooseFormat(OutputRows.format(v));
         menu.read(st -> {
             if (!ok) { cb.accept(Result.refused(null, st)); return; }
-            String name = st.label(f, v), as = st.shownAs(f, v);
-            cb.accept(Result.done(st, Note.text(name != null ? name : app.getText(MenuLabels.option(f, as != null ? as : v)), true)));
+            String name = st.label(f, v);
+            cb.accept(Result.done(st, Note.text(name != null ? name : app.getText(MenuLabels.option(f, v)), true)));
         });
     }
 }
