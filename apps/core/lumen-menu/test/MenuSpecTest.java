@@ -871,6 +871,10 @@ public final class MenuSpecTest {
         String own = new String(Files.readAllBytes(adapter), StandardCharsets.UTF_8);
         Path shared = adapter.getParent();     // the tree root: the folder that holds the one projector app
         while (shared != null && !Files.isDirectory(shared.resolve("apps/LumenProjector"))) shared = shared.getParent();
+        // a section of the MT9681 adapter that lies in the activity host
+        Path keystone = shared == null ? null : shared.resolve("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50KeystoneRows.java");
+        if (own.contains("new X50KeystoneRows(") && keystone != null && Files.isRegularFile(keystone))
+            b.append(new String(Files.readAllBytes(keystone), StandardCharsets.UTF_8));
         if (own.contains("new SettingsRows(") && shared != null) {
             Path rows = shared.resolve("apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java");
             if (Files.isRegularFile(rows)) b.append(new String(Files.readAllBytes(rows), StandardCharsets.UTF_8));

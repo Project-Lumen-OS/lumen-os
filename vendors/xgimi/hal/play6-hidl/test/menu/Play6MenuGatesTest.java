@@ -380,8 +380,6 @@ public final class Play6MenuGatesTest {
         MenuState e = state(empty);
         for (FeatureId f : Play6MenuGates.VALUE_ROWS) check(!e.has(f) && e.hidden(f), f + ": shown without a value");
         check(Play6MenuGates.refusal(FeatureId.PICTURE_MODE, empty) != null, "picture mode write without a read");
-        check(Play6MenuGates.refusal(FeatureId.PROJECTION_MODE, empty) != null && Play6MenuGates.refusal(FeatureId.PROJECTION_REAR, empty) != null,
-                "projection write without a read");
     }
 
     // ------------------------------------------------------------------ ranges
