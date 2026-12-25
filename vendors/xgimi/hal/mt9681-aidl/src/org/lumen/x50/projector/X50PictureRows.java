@@ -9,6 +9,7 @@ import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.display.StereoRun;
 
 import java.util.List;
 import java.util.Locale;
@@ -32,11 +33,11 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  * normal modes are refused, as stock closes them.
  */
 final class X50PictureRows extends X50Rows {
-    private final X50ThreeD watch;
+    private final StereoRun stereo;
 
     X50PictureRows(X50RowsEnv env) {
         super(env);
-        watch = new X50ThreeD(env.threeD, env.halThread, host, this::look3d);
+        stereo = new StereoRun(new X50ThreeD(env.threeD, env.halThread, host, new Rows3d()));
     }
 
     boolean lamp() { return stock(FeatureId.LAMP); }
@@ -87,7 +88,7 @@ final class X50PictureRows extends X50Rows {
     private List<String> options3d() { return X50ThreeD.options(env.bootModel); }
 
     /**
-     * 3D, the last Picture row: the mode read back (24 / 25), none outside this model's options; starts the watch. Then
+     * 3D, the last Picture row: the mode read back (24 / 25), none outside this model's options. Then
      * the options Turn off DBLE in 3D, Turn off original frame rate in 3D and Turn off rainbow reduction in 3D under it
      * and their look at this 3D (a 3D pick reads back here too).
      */
@@ -95,11 +96,10 @@ final class X50PictureRows extends X50Rows {
         if (!threeD()) return;
         ThreeDMode m = X50ThreeD.read(env.threeD);
         if (m != null && options3d().contains(m.token)) b.put(FeatureId.PICTURE_3D, m.token);
-        watch.watchIfOn(m);
         if (dbleOff3dRow()) b.on(FeatureId.PICTURE_DBLE_OFF_3D, PictureHolds.threeD().on());
         if (frameOff3dRow()) b.on(FeatureId.PICTURE_NATIVE_FPS_OFF_3D, PictureHolds.frame3d().on());
         if (rbeOff3dRow()) b.on(FeatureId.PICTURE_ANTI_RBE_OFF_3D, PictureHolds.rbe3d().on());
-        look3d(m);
+        stereo.seen(m);
     }
 
     /**
@@ -130,6 +130,22 @@ final class X50PictureRows extends X50Rows {
         int f = PictureHoldTable.lookFrame(m, env.picture);
         if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
                 || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();
+    }
+
+    /**
+     * Turn off Original frame rate in 3D around a 3D pick: the vendor starts no 3D on the original frame's timing, so with
+     * the option on the original frame goes off first (motion compensation Off), back when 3D is off.
+     */
+    private final class Rows3d implements X50ThreeD.Rows {
+        private boolean frame() { return frameOff3dRow() && PictureHolds.frame3d().on(); }
+
+        @Override public boolean clear() {
+            return !frame() || PictureHolds.frame3d().before3d(PictureSequences.frame3d(env.picture)) != org.lumen.aipq.PictureHold.FAILED;
+        }
+
+        @Override public void back() { if (frame()) look3d(X50ThreeD.read(env.threeD)); }
+
+        @Override public void look(ThreeDMode now) { look3d(now); }
     }
 
     /**
@@ -465,18 +481,10 @@ final class X50PictureRows extends X50Rows {
                 if (!threeD()) return Result.refused(R_UNAVAILABLE, readNow());
                 ThreeDMode m = ThreeDMode.of(value);
                 if (m == null || !options3d().contains(m.token)) throw new IllegalArgumentException("3d " + value);
-                String no = X50ThreeD.refusal(m, m == ThreeDMode.OFF ? null : X50ThreeD.readIn(env.threeD));
-                if (no != null) return Result.refusedWith(Note.titledBy(X50ThreeD.TITLE, no), readNow());
-                // Turn off Original frame rate in 3D: the vendor starts no 3D on the original frame's timing, so with the
-                // option on the original frame goes off first (motion compensation Off), back when 3D is off
-                boolean frame = m != ThreeDMode.OFF && frameOff3dRow() && PictureHolds.frame3d().on();
-                if (frame && PictureHolds.frame3d().before3d(PictureSequences.frame3d(env.picture))
-                        == org.lumen.aipq.PictureHold.FAILED) {
-                    return Result.failed(null);
-                }
-                boolean sent = X50ThreeD.send(env.threeD, m);
-                if (!sent && frame) look3d(X50ThreeD.read(env.threeD));   // no 3D: the original frame back at once
-                return sent ? Result.done(null) : Result.failed(null);   // read back later
+                String no = stereo.set(m);
+                if (no == null) return Result.done(null);                 // read back later
+                if (StereoRun.NOT_TAKEN.equals(no)) return Result.failed(null);
+                return Result.refusedWith(Note.titledBy(X50ThreeD.TITLE, no), readNow());
             }
             case PICTURE_DYNAMIC_BLACK: {
                 if (!dynamicBlack()) return Result.refused(R_UNAVAILABLE, readNow());

@@ -97,7 +97,7 @@
     <string name="eye_unavailable">Eye protection is not ready. Restart the projector and try again.</string>
 
     <string name="panel_tile_hdmi_only">@string/lumen_hdmi_only</string>
-    <!-- Lumen OS 1.0.2: 3D on the Picture page (display.ThreeD; the stock 3D modes) -->
+    <!-- Lumen OS 1.0.2: 3D on the Picture page (display.HidlStereo; the stock 3D modes) -->
     <string name="panel_3d">@string/lumen_3d</string>
     <string name="panel_3d_need_video">3D works while a video plays: start the video first</string>
     <string name="panel_3d_not_now">3D is not available now (HDR video, game mode or 120 Hz)</string>

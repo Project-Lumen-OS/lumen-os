@@ -56,6 +56,12 @@ public class NamedResources extends ShadowResources {
     }
 
     @Implementation
+    protected String getResourceEntryName(int id) {
+        String name = NAMES.get(id);
+        return name != null ? name : Shadow.directlyOn(real, Resources.class, "getResourceEntryName", ClassParameter.from(int.class, id));
+    }
+
+    @Implementation
     protected Drawable getDrawable(int id, Resources.Theme theme) {
         if (NAMES.containsKey(id)) return new ColorDrawable();
         return Shadow.directlyOn(real, Resources.class, "getDrawable", ClassParameter.from(int.class, id),

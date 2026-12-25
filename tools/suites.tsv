@@ -71,7 +71,6 @@ g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	lineage/gmsprops/test/mutate.sh
 hal-aidl-gmpf-features	test	-	vendors/xgimi/hal/aidl-gmpf/test/features/run.sh
-hal-aidl-gmpf-stereo	test	-	vendors/xgimi/hal/aidl-gmpf/test/stereo/run.sh
 hal-gmpf-colorfamily	test	-	vendors/xgimi/hal/gmpf/test/colorfamily/run.sh
 hal-gmpf-lamp	test	-	vendors/xgimi/hal/gmpf/test/lamp/run.sh
 hal-gmpf-lamp-mutate	mutants	-	vendors/xgimi/hal/gmpf/test/lamp/mutate.py

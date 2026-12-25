@@ -89,6 +89,7 @@ S/StockLight.java
 S/ThreeDHal.java
 S/HdmiInfo.java
 S/X50ThreeD.java
+G/apps/LumenProjector/core/src/org/lumen/projector/display/StereoRun.java
 S/PictureHal.java
 S/CustomPictureHal.java
 S/PictureSequences.java

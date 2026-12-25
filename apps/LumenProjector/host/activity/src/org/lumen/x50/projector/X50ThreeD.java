@@ -3,15 +3,15 @@ package org.lumen.x50.projector;
 
 import org.lumen.hal.GmpfModel;
 import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.display.StereoRun;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Executor;
-import java.util.function.Consumer;
 
 /**
  * The stock 3D of the X50 family (picture.3d of the shared menu: the 3D tile, its popup and the last Picture row) over
- * {@link ThreeDHal}. Plain Java, host-tested by Mt9681FeaturesTest.
+ * {@link ThreeDHal}, run by {@link StereoRun}. Plain Java, host-tested by Mt9681FeaturesTest.
  *
  * Stock path (newsettings PictureRepository$setImage3D$1, the same bytecode in the X50 1.2.64, TITAN 1.2.99 and RS30
  * 1.1.42 builds; calls and evidence in devices/g0111/research/allowed_lumenprojector.tsv):
@@ -19,19 +19,13 @@ import java.util.function.Consumer;
  *   output, HDMI 120 Hz. HDR reads GmTvManager 78 getHdrType (stock isHdrOn = DisplayManager 26 is banned). The keystone
  *   rule (support_Trapezoid_3D) never refuses on this family: its feature.xml says 3 on every model.
  * - Off is never refused. Stock X50 and TITAN refuse it with no video (the RS30 only skips the game and HDMI 120 Hz
- *   checks for it), and no vendor turns 3D off when the video ends (PlatformPanel::isAutoClose3DEnable is 0), so the
- *   picture would stay split. Lumen sends Off whenever asked and, while 3D is on, turns it off itself once no video
- *   plays ({@link #watchIfOn}).
+ *   checks for it), and no vendor turns 3D off when the video ends, so the picture would stay split. Lumen sends Off
+ *   whenever asked.
  * - Send ({@link #send}): enable3D(format) for Off, side by side, top and bottom, frame packing, enable3DTo2D(2 | 3) for
  *   the two "as 2D" modes. Read back by 24 / 25 ({@link ThreeDMode#read}, stock get3dModeToResult) after the vendor's
- *   black frame ({@link #READBACK_DELAY_MS}).
+ *   black frame (PlatformPanel::enable3D mutes the display while it switches; how long was not measured on this family).
  */
-final class X50ThreeD {
-    /**
-     * PlatformPanel::enable3D mutes the display while it switches; the read-back waits as long as the Z9X one
-     * (ThreeD.READBACK_DELAY_MS), not measured on this family.
-     */
-    static final long READBACK_DELAY_MS = 1_500;
+final class X50ThreeD implements StereoRun.Unit {
     /** Stock GmDisplayManager.getPictureMode() value in which 3D is refused (with the game mode note). */
     static final int PICTURE_MODE_NO_3D = 4;
     /** getGameModeProp state while the game mode runs. */
@@ -100,66 +94,56 @@ final class X50ThreeD {
         return in;
     }
 
-    /** Sends {@code m} as stock does (HAL thread); the vendor's answer. */
-    static boolean send(ThreeDHal h, ThreeDMode m) throws Exception {
-        return m.to2d ? h.enable3dTo2d(m.format) : h.enable3d(m.format);
-    }
-
     /** The mode read back now (HAL thread), null when either read fails. */
     static ThreeDMode read(ThreeDHal h) {
         return ThreeDMode.read(tryRead(h::format3d), tryRead(h::to2d));
     }
 
-    // ------------------------------------------------------------------ the end-of-video watch
+    // ------------------------------------------------------------------ the run of it
+
+    /** The rows of this model that go on and off with 3D (X50PictureRows). HAL thread. */
+    interface Rows {
+        /** Before a mode, every refusal passed: false = what has to be off for it stayed on. */
+        boolean clear();
+
+        /** The vendor did not take the mode after {@link #clear}. */
+        void back();
+
+        void look(ThreeDMode now);
+    }
 
     private final ThreeDHal hal;
     private final Executor halThread;
     private final Mt9681Features.Host host;
-    /** HAL thread: the 3D read once the watch saw it end (Turn off DBLE in 3D gives DBLE back then). */
-    private final Consumer<ThreeDMode> ended;
-    private boolean watching;   // HAL thread
+    private final Rows rows;
 
-    X50ThreeD(ThreeDHal hal, Executor halThread, Mt9681Features.Host host, Consumer<ThreeDMode> ended) {
+    X50ThreeD(ThreeDHal hal, Executor halThread, Mt9681Features.Host host, Rows rows) {
         this.hal = hal;
         this.halThread = halThread;
         this.host = host;
-        this.ended = ended;
+        this.rows = rows;
     }
 
-    /** HAL thread, after a read: while 3D is on, look every {@link ThreeDMode#WATCH_MS} whether a video still plays. */
-    void watchIfOn(ThreeDMode now) {
-        if (now == null || !now.on() || watching) return;
-        watching = true;
-        lookLater();
+    @Override public String ready(ThreeDMode want) {
+        String no = refusal(want, readIn(hal));
+        return no != null ? no : rows.clear() ? null : StereoRun.NOT_TAKEN;
     }
 
-    private void lookLater() {
-        host.later(() -> halThread.execute(this::look), ThreeDMode.WATCH_MS);
+    /** Sends {@code m} as stock does; the vendor's answer. */
+    @Override public boolean send(ThreeDMode m) throws Exception {
+        return m.to2d ? hal.enable3dTo2d(m.format) : hal.enable3d(m.format);
     }
 
-    /**
-     * HAL thread: 3D off once no video plays, then the open menu reads again (its tile and popup follow); looks again
-     * while it stays on. A failed read ends the watch. The end of 3D is handed on: at once when the vendor ended it
-     * itself, after the vendor's black frame ({@link #READBACK_DELAY_MS}, read again) when the watch sent Off.
-     */
-    private void look() {
-        boolean again = false;
-        try {
-            ThreeDMode now = read(hal);
-            if (now != null && now.on()) {
-                again = !ThreeDMode.videoEnded(now, hal.videoPlaying());
-                if (!again) {
-                    again = !hal.enable3d(ThreeDHal.FORMAT_OFF);
-                    host.menuChanged();
-                    if (!again) host.later(() -> halThread.execute(() -> ended.accept(read(hal))), READBACK_DELAY_MS);
-                }
-            } else if (now != null) {
-                ended.accept(now);
-            }
-        } catch (Exception e) {
-            again = false;
-        }
-        watching = again;
-        if (again) lookLater();
-    }
+    @Override public void notTaken() { rows.back(); }
+
+    @Override public ThreeDMode read() { return read(hal); }
+
+    @Override public boolean videoPlaying() throws Exception { return hal.videoPlaying(); }
+
+    @Override public void shown(ThreeDMode now) { rows.look(now); }
+
+    /** The open menu reads again: its tile and popup follow. */
+    @Override public void ended() { host.menuChanged(); }
+
+    @Override public void later(Runnable step, long ms) { host.later(() -> halThread.execute(step), ms); }
 }

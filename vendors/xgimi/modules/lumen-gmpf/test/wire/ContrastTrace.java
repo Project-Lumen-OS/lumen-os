@@ -311,7 +311,7 @@ public final class ContrastTrace {
     }
 
     /**
-     * Turn off Original frame rate in 3D as display.ThreeD and ContrastHold run it: before the 3D call (every other stock
+     * Turn off Original frame rate in 3D as display.HidlStereo and ContrastHold run it: before the 3D call (every other stock
      * refusal passed) ThreeDOriginalFrame.before3d on the row; a 3D read with 3D off (the 3D write's read-back, the 3D
      * watch, a trigger's check) ThreeDOriginalFrame.look. The stock refusal of switching it on is the Z9X family's
      * (hidl-gmpf ContrastModes.frameRefused: 157 Ultra 120 Hz, PanelRules.nativeFpsOn); here a flag of the vendor.

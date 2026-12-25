@@ -14,10 +14,8 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
-import org.lumen.menu.ThreeDMode;
-import org.lumen.projector.hal.Mode3D;
 
-/** Quick 3D: stock calls, read-back, profiles, labels, the remote's request (sh test/threed/run.sh). */
+/** 3D in the menu: the modes of each model, their texts, the request of the remote key (sh test/threed/run.sh). */
 public final class ThreeDTest {
     private static int pass, fail;
 
@@ -33,21 +31,6 @@ public final class ThreeDTest {
 
     public static void main(String[] a) throws Exception {
         Path g = Paths.get(a[0]);
-        check(Mode3D.OFF.wire == 1 && Mode3D.SIDE_BY_SIDE.wire == 2 && Mode3D.TOP_BOTTOM.wire == 3, "Mode3D bytes");
-
-        // each mode's call as stock PictureRepository.setImage3D: close, lr, tb by enable3D, lrTo2d, tbTo2d by enable3DTo2D
-        String[][] want = {{"off", "190(1)"}, {"sbs", "190(2)"}, {"tb", "190(3)"}, {"sbs_2d", "191(2)"},
-                {"tb_2d", "191(3)"}, {"frame_packing", "-"}};
-        check(ThreeDCall.enable3D(null) == null && ThreeDCall.to2dTopBottom(null) == null, "no mode, no call");
-        check(ThreeDMode.values().length == want.length, "a mode without its stock call in this test");
-
-        // read-back as stock get3dModeToResult (the same code in the Z9X and X50 newsettings): by the format, the 3D to 2D
-        // flag read only for 2 (lrTo2d) and 3 (tbTo2d), 4 frame packing whatever the flag, anything else off
-        String[][] rb = {{"1", "false", "off"}, {"2", "false", "sbs"}, {"3", "false", "tb"}, {"4", "false", "frame_packing"},
-                {"0", "false", "off"}, {"5", "false", "off"}, {"2", "true", "sbs_2d"}, {"3", "true", "tb_2d"},
-                {"1", "true", "off"}, {"4", "true", "frame_packing"}, {"0", "true", "off"}};
-        check(ThreeDMode.read(null, false) == null && ThreeDMode.read(2, null) == null, "an unread value is no mode");
-
         // profiles: the stock list per model (stock settings tree of each model), none where stock has no 3D
         String[][] dev = {
                 {"g0082", "off sbs tb sbs_2d tb_2d"},                 // Z9X dapeng image_3d_info_state

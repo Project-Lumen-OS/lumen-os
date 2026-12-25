@@ -202,11 +202,10 @@ public final class Family {
     }
 
     /**
-     * App: the stock rule sets of this family: the 3D rule order of the shared menu's picture.3d, the stock AF card keys,
-     * the original frame rate row of Turn off Original frame rate in 3D.
+     * App: the stock rule sets of this family: the stock AF card keys, the original frame rate row of Turn off Original
+     * frame rate in 3D.
      */
     public static void useStockRules() {
-        org.lumen.projector.display.ThreeD.useStockRules();
         AfCardOverlay.useStockKeys();
         org.lumen.projector.picture.ContrastHold.useFrames((g, g2) -> org.lumen.projector.picture.ContrastFields.frame3d(g2,
                 () -> org.lumen.projector.picture.ContrastModes.frameRefused(g)));

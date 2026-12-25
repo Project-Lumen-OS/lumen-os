@@ -12,7 +12,7 @@ package org.lumen.projector.panel;
  * sh test/rules/run.sh
  * <p>
  * Z9X only in effect: the Z9X HidlFeatures / ProPicture / keystone screens (HB forks of their own) and
- * display.ThreeD while {@code ThreeD.useStockRules()} was called (Z9X App only).
+ * display.HidlStereo.
  */
 public final class PanelRules {
     /** IGmpf 666 raw picture modes stock tests (PictureUtils / BrightnessManager / DisplayHelper). */

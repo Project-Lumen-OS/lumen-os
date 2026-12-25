@@ -16,6 +16,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.Signal;
+import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
@@ -1138,16 +1139,14 @@ public final class Mt9681FeaturesTest {
             u.host.timers.clear();
             u.host.delays.clear();
             Set3d r = u.set3d(m[0]);
-            ok("3D " + m[0] + " = " + m[1] + " once, no answer before the read-back " + X50ThreeD.READBACK_DELAY_MS + " ms later",
-                    r.now == null && r.delays.equals(List.of(X50ThreeD.READBACK_DELAY_MS)) && u.td.log.contains(m[1])
+            ok("3D " + m[0] + " = " + m[1] + " once, no answer before the read-back " + StereoRun.SETTLE_MS + " ms later",
+                    r.now == null && r.delays.equals(List.of(StereoRun.SETTLE_MS)) && u.td.log.contains(m[1])
                             && u.td.log.stream().filter(l -> l.startsWith("enable3D")).count() == 1);
             int sent = u.td.log.indexOf(m[1]);
             ok("3D " + m[0] + ": done, the row reads the mode back after the send", r.answers == 1 && r.later != null
                     && r.later.kind == ResultKind.DONE && m[0].equals(r.later.after.get(FeatureId.PICTURE_3D))
                     && u.td.log.subList(sent, u.td.log.size()).contains("getCurrent3DFormat()"));
         }
-        ok("3D read-back delay = the Z9X one (1.5 s)", X50ThreeD.READBACK_DELAY_MS == 1_500);
-        ok("3D watch interval = the Z9X one (5 s)", org.lumen.menu.ThreeDMode.WATCH_MS == 5_000);
         u.td.format = 1;
         u.td.takes = false;
         u.clear();
@@ -1236,43 +1235,38 @@ public final class Mt9681FeaturesTest {
         w.td.format = 2;
         w.read();
         w.read();
-        ok("watch: one look queued every " + org.lumen.menu.ThreeDMode.WATCH_MS + " ms once 3D reads on, not one per read",
-                w.host.delays.equals(List.of(org.lumen.menu.ThreeDMode.WATCH_MS)));
+        ok("watch: one look queued every " + StereoRun.WATCH_MS + " ms once 3D reads on, not one per read",
+                w.host.delays.equals(List.of(StereoRun.WATCH_MS)));
         w.clear();
         w.td.video = true;
         w.host.tick();
         ok("watch: a video still plays, 3D stays, looks again", !w.td.sent() && w.td.log.contains("isVideoPlaying()")
-                && w.host.delays.equals(List.of(org.lumen.menu.ThreeDMode.WATCH_MS)));
+                && w.host.delays.equals(List.of(StereoRun.WATCH_MS)));
         ok("watch: a video still plays, the menu is left alone", !w.host.log.contains("menu changed"));
         w.clear();
         w.td.video = false;
         w.host.tick();
-        ok("watch: the video ended, 3D off (enable3D(1)) and the watch ends; one read after the black frame hands the end"
-                + " of 3D on (Turn off DBLE in 3D)", w.td.log.contains("enable3D(1)") && w.td.format == 1
-                && w.host.delays.equals(List.of(X50ThreeD.READBACK_DELAY_MS)));
-        ok("watch: the open menu reads again once, after Off was sent (its tile and popup follow)",
-                w.host.log.equals(List.of("menu changed")) && w.td.log.indexOf("enable3D(1)") >= 0);
+        ok("watch: the video ended, 3D off (enable3D(1)), read back after the black frame", w.td.log.contains("enable3D(1)")
+                && w.td.format == 1 && w.host.delays.equals(List.of(StereoRun.SETTLE_MS)) && w.host.log.isEmpty());
         w.clear();
         w.host.tick();
-        ok("watch: that read is the 3D only, the watch stays ended", w.td.log.equals(List.of("getCurrent3DFormat()",
-                "is3DTo2DEnabled()")) && w.host.timers.isEmpty());
+        ok("watch: that read is the 3D only, the open menu reads again once (its tile and popup follow), the watch is over",
+                w.td.log.equals(List.of("getCurrent3DFormat()", "is3DTo2DEnabled()")) && w.host.timers.isEmpty()
+                && w.host.log.equals(List.of("menu changed")));
         w.td.format = 3;
         w.read();
         w.td.takes = false;
         w.clear();
         w.host.tick();
         ok("watch: the vendor refuses Off, looks again (the watch, no end of 3D handed on)", w.td.log.contains("enable3D(1)")
-                && w.host.delays.equals(List.of(org.lumen.menu.ThreeDMode.WATCH_MS)));
-        ok("watch: a refused Off reads the menu again too (it shows what the projector reads)", w.host.log.equals(List.of("menu changed")));
+                && w.host.delays.equals(List.of(StereoRun.WATCH_MS)));
         w.td.takes = true;
         w.td.readFails = true;
         w.clear();
         w.host.tick();
-        ok("watch: a failed read ends it (the next menu read starts it again)", !w.td.sent() && w.host.timers.isEmpty());
-        ok("watch: a failed read leaves the menu alone", w.host.log.isEmpty());
+        ok("watch: a failed read is not the end of 3D: it looks again, the menu is left alone", !w.td.sent()
+                && w.host.timers.size() == 1 && w.host.log.isEmpty());
         w.td.readFails = false;
-        w.read();
-        ok("watch: started again by the next read", w.host.timers.size() == 1);
 
         // no 3D on a model outside the family table: not implemented, not read, nothing sent
         Rig none = new Rig("G0082");

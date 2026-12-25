@@ -1,7 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Quick 3D host checks: the stock call of each mode (display/ThreeDCall), the read-back (lumen-menu ThreeDMode), the
-# remote's 3D request (MenuRequest), the profiles, labels and the receiver: sh test/threed/run.sh
+# 3D in the menu: the modes of each model's profile, their texts, the request of the remote key: sh test/threed/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -12,6 +11,5 @@ sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view 
 M="$G/apps/core/lumen-menu/src/org/lumen/menu"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$M"/*.java "$M"/utils/*.java \
-  "$HERE/../../../vendors/xgimi/hal/gmpf/src/org/lumen/projector/hal/Mode3D.java" "$HERE/src/org/lumen/projector/display/ThreeDCall.java" \
   "$HERE/test/threed/ThreeDTest.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.display.ThreeDTest "$G"

@@ -11,6 +11,7 @@ import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.sound.OutputRows;
+import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
@@ -669,7 +670,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * 3D (stock PictureRepository.setImage3D): refused or sent on the HAL thread, then the vendor blacks the picture
-     * while it switches, so the state is read back {@link X50ThreeD#READBACK_DELAY_MS} later, never at once; the menu
+     * while it switches, so the state is read back {@link StereoRun#SETTLE_MS} later, never at once; the menu
      * keeps the pick marked meanwhile. A refusal answers at once with the state now.
      */
     private void set3d(String value, Consumer<Result> cb) {
@@ -688,7 +689,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             host.later(() -> halThread.execute(() -> {
                 MenuState s = readNow();
                 main.execute(() -> cb.accept(sent.with(withHost(s))));
-            }), X50ThreeD.READBACK_DELAY_MS);
+            }), StereoRun.SETTLE_MS);
         });
     }
 

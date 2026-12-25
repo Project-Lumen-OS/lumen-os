@@ -53,16 +53,4 @@ public enum ThreeDMode {
 
     /** True for the modes watched with DLP-Link glasses: side by side, top and bottom, frame packing (not "as 2D"). */
     public boolean glasses() { return on() && !to2d; }
-
-    /**
-     * While 3D is on, how often the projector app looks whether a video still plays. No XGIMI vendor turns 3D off when
-     * the video ends (libporting PlatformPanel::isAutoClose3DEnable returns 0 on the Z9X, the X50 and the RS30), so
-     * without this the menus and the home screen would stay split.
-     */
-    public static final long WATCH_MS = 5_000;
-
-    /** True when the app turns 3D off: it reads on and no video plays any more. */
-    public static boolean videoEnded(ThreeDMode now, boolean videoPlaying) {
-        return now != null && now.on() && !videoPlaying;
-    }
 }

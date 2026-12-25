@@ -21,9 +21,9 @@ import org.lumen.projector.hal.GmpfBase;
  * app's own picture mode write. Each trigger schedules the engine's checks on the family's HAL thread. The rows call
  * {@link #option}, {@link #chose} and {@link #mutex}. Where the family's stock refuses a row in a picture mode is its
  * own ContrastModes (one per HAL family). The same store, triggers and dynamic black serve the option Turn off DBLE in
- * 3D (org.lumen.aipq.ThreeDBlack, {@link #look}): a 3D write's read-back and the 3D watch hand the 3D they read to it.
+ * 3D (org.lumen.aipq.ThreeDBlack, {@link #look}): the one run of 3D (display.StereoRun) hands every 3D it reads to it.
  * The same store, looks and triggers serve Turn off Original frame rate in 3D (org.lumen.aipq.ThreeDOriginalFrame):
- * display.ThreeD switches it off before a 3D mode ({@link #frameOff}), a look with 3D off gives it back, on the row the
+ * display.HidlStereo switches it off before a 3D mode ({@link #frameOff}), a look with 3D off gives it back, on the row the
  * family names ({@link #useFrames}; none on a family without the original frame rate).
  */
 public final class ContrastHold {
@@ -180,9 +180,6 @@ public final class ContrastHold {
             Log.i(TAG, "original frame rate in 3d: " + (r == PictureHold.FAILED ? "not given back yet" : "given back"));
         }
     }
-
-    /** Any thread: the 3D a 3D write read back, looked at on the HAL thread. */
-    public static void seen(ThreeDMode m) { Hal.run((g, g2) -> look(m, g, g2)); }
 
     /**
      * HAL thread: one check after a trigger: Turn off DBLE in 3D first (while it has work; Turn off Original frame rate

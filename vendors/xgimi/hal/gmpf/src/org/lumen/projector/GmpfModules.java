@@ -73,7 +73,7 @@ final class GmpfModules {
         try { org.lumen.projector.panel.OpticalZoomPanel.install(app); } catch (Throwable t) { Log.e(TAG, "OpticalZoomPanel.install", t); }
         // Lumen OS 1.0.4: the rotation screen closes a session a dead process left open
         try { org.lumen.projector.panel.RotatePanel.install(app); } catch (Throwable t) { Log.e(TAG, "RotatePanel.install", t); }
-        // the family's stock rule sets (Z9X: the stock 3D rule order of the shared menu's picture.3d, the AF card keys)
+        // the family's stock rule sets (Z9X: the AF card keys, the original frame rate row in 3D)
         try { Family.useStockRules(); } catch (Throwable t) { Log.e(TAG, "family stock rules", t); }
         // remote keys given a professional picture setting (lumen-menu ProKeys): app family's menu answers them
         try { org.lumen.projector.panel.ProjectorMenu.installKeys(app); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }

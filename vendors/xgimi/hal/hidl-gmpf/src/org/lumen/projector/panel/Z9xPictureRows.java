@@ -9,7 +9,8 @@ import org.lumen.menu.ThreeDMode;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Family;
-import org.lumen.projector.display.ThreeD;
+import org.lumen.projector.display.HidlStereo;
+import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
 import org.lumen.projector.hal.MemcLevel;
@@ -30,7 +31,12 @@ final class Z9xPictureRows extends Z9xRows {
     /** 662 frame rate (centi-Hz) from which the 120 Hz output is refused on HDMI. */
     private static final int ULTRA120_MAX_FPS_CENTI = 6200;
 
-    Z9xPictureRows(HidlFeatures menu) { super(menu); }
+    private final StereoRun stereo;
+
+    Z9xPictureRows(HidlFeatures menu) {
+        super(menu);
+        stereo = new StereoRun(new HidlStereo(app));
+    }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         final boolean on = "on".equals(v);
@@ -55,14 +61,10 @@ final class Z9xPictureRows extends Z9xRows {
                 ThreeDMode m = ThreeDMode.of(v);
                 if (m == null) return false;
                 menu.writeThenRead("3d " + m.token, (g, g2) -> {
-                    int refusal = ThreeD.apply(g, g2, m);
-                    if (refusal == 0) return null;
-                    return Result.refusedWith(Note.titledBy("panel_3d", app.getResources().getResourceEntryName(refusal)), null);
-                }, ThreeD.READBACK_DELAY_MS, in -> {
-                    ThreeDMode now = ThreeDMode.read(in.fmt3d, in.is3dTo2d);
-                    ThreeD.watchIfOn(now);
-                    ContrastHold.seen(now);                                 // Turn off DBLE in 3D
-                }, cb);
+                    String no = stereo.set(m);
+                    if (no == null) return null;
+                    return Result.refusedWith(Note.titledBy("panel_3d", StereoRun.NOT_TAKEN.equals(no) ? "panel_3d_not_now" : no), null);
+                }, StereoRun.SETTLE_MS, in -> stereo.seen(ThreeDMode.read(in.fmt3d, in.is3dTo2d)), cb);
                 return true;
             }
             case PICTURE_DBLE_OFF_3D:                                     // Lumen option, off = stock (ThreeDBlack)

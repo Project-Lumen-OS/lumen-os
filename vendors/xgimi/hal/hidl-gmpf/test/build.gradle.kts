@@ -3,6 +3,7 @@
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
+//                    HidlStereoTest: the stock's 3D over the same IGmpf
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -14,7 +15,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
-    "org/lumen/projector/power/PowerPolicy.java")
+    "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/robolectric"))

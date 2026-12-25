@@ -151,7 +151,7 @@ public final class GmpfClient extends GmpfBase<Integer> {
     //     return callI32RetBool(SET_DOLBY_VISION_PIC_MODE, soft ? 1 : 0);
     // }
     //
-    // (180 / 190 / 191, 3D: un-parked in Lumen OS 1.0.2 for display.ThreeD, see the 3D section.)
+    // (180 / 190 / 191, 3D: un-parked in Lumen OS 1.0.2 for display.HidlStereo, see the 3D section.)
     //
     // (41 / 42 volume levelling: un-parked in v6.3 for the Z9X sound profile, see the sound section.)
     //

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.display;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
 import org.lumen.core.StereoCap;
+import org.lumen.menu.ThreeDMode;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -17,8 +16,7 @@ import org.lumen.moduleapi.CoreProtocol;
  * refused call still leaves the light level raised: a video must play (DM 10), the signal must be SDR (TV getHdrType)
  * and an HDMI input at most 1080 lines (a 4K60 or HDR input never engages, the picture blinks). The vendor raises the
  * light level (DM 7) to 3 when 3D starts and keeps it: the level before 3D is kept and given back (DM 6) when 3D ends.
- * As on the families whose stock has 3D, the vendor never ends 3D when the video ends: {@link #watch} (every
- * {@link #WATCH_MS} while 3D is on) turns it off then and tells Core; a 3D the vendor ended by itself gets the same end.
+ * The run of it, with the watch that ends 3D after the video, is {@link StereoRun}; Core is told when 3D ends by itself.
  *
  * <p>The graphics plane: the vendor's 3D splits and stretches the WHOLE output, the menus and every overlay with the
  * video (PlatformPanel::enable3D keeps the 1080p OSD, MI_DISP_SetAttr converts the mixed picture), so a menu opened in
@@ -28,7 +26,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * layout follows the format the vendor reads back: set once 3D shows, flat once the vendor reads 2D, and put right on
  * every read (an app that died with a layout set, a 3D the vendor ended).
  *
- * <p>Plain Java over {@link Vendor}; HAL thread or Core's thread, one call at a time.
+ * <p>Plain Java over {@link Vendor}. Core asks from its own threads, one call at a time, and waits for a switch; the watch
+ * runs on the HAL thread.
  */
 public final class RuntimeStereo implements StereoCap.Unit {
     /** The vendor calls, over the family's HAL client (RuntimeStereoHal). */
@@ -57,27 +56,21 @@ public final class RuntimeStereo implements StereoCap.Unit {
         void osdLayout(int layout) throws Exception;
 
         void sleep(long ms);
+
+        void later(Runnable step, long ms);
     }
 
-    static final List<String> MODES = Collections.unmodifiableList(Arrays.asList("sbs", "tb"));
-    static final int FORMAT_OFF = 1, FORMAT_SBS = 2, FORMAT_TB = 3;
+    static final List<String> MODES = List.of("sbs", "tb");
     /** The composer's layouts (its 3D display modes): the plane as is, halves side by side, halves top and bottom. */
     public static final int OSD_FLAT = 0, OSD_SBS = 1, OSD_TB = 2;
     static final int SDR = 0;
     /** The tallest input the vendor's 3D takes (4K60 or HDR: 3D does not engage). */
     static final int MAX_HEIGHT = 1080;
-    /** The vendor needs the black frame of a switch before the read-back means anything. */
-    static final long SWITCH_MS = 1_500, OFF_RETRY_MS = 800;
-    /** The end-of-video watch while 3D is on, and the shortest time between two reads of the mode for Core. */
-    public static final long WATCH_MS = 5_000;
-    private static final int LIGHT_MIN = 1, LIGHT_MAX = 10;
+    private static final int LIGHT_MIN = 1, LIGHT_MAX = 10, NOT_KEPT = -1;
 
     private final Vendor v;
+    private final StereoRun run = new StereoRun(new Unit());
     private volatile Consumer<String> changed = m -> { };
-    /** the light level before 3D started, -1 when 3D is off */
-    private int savedLevel = -1;
-    /** the graphics plane layout last given to the composer, -1 before the first one */
-    private int osdShown = -1;
 
     public RuntimeStereo(Vendor v) {
         this.v = v;
@@ -85,106 +78,107 @@ public final class RuntimeStereo implements StereoCap.Unit {
 
     @Override public List<String> modes() { return MODES; }
 
-    @Override public long readMs() { return WATCH_MS; }
+    /** Core reads the mode no more often than the watch does. */
+    @Override public long readMs() { return StereoRun.WATCH_MS; }
 
     @Override public void listen(Consumer<String> c) {
         if (c != null) changed = c;
     }
 
-    @Override public synchronized String read() throws Exception {
-        int f = v.format();
-        osd(f);
-        return token(f);
+    @Override public String read() throws Exception {
+        ThreeDMode now = mode();
+        run.seen(now);
+        return now.token;
     }
 
+    private ThreeDMode mode() throws Exception { return ThreeDMode.read(v.format(), false); }
+
     /** At the app's start: the graphics plane as the vendor's format now (an earlier app may have died with 3D set). */
-    public synchronized void sync() {
+    public void sync() {
         try {
-            osd(v.format());
+            read();
         } catch (Exception e) {
             // the vendor did not answer: the next read puts it right
         }
     }
 
-    @Override public synchronized String write(String mode) throws Exception {
-        if (StereoCap.OFF.equals(mode)) return off() ? null : CoreProtocol.STEREO_VENDOR;
-        int f = "sbs".equals(mode) ? FORMAT_SBS : "tb".equals(mode) ? FORMAT_TB : -1;
-        if (f < 0) return CoreProtocol.STEREO_NOT_A_MODE;
-        if (!v.videoPlaying()) return CoreProtocol.STEREO_NO_VIDEO;
-        if (v.hdrType() != SDR) return CoreProtocol.STEREO_HDR;
-        if (v.hdmiHeight() > MAX_HEIGHT) return CoreProtocol.STEREO_UHD;
-        if (savedLevel < 0 && v.format() == FORMAT_OFF) savedLevel = v.lightLevel();
-        boolean took = v.enable3D(f);
-        v.sleep(SWITCH_MS);
-        if (took && v.format() == f) {
-            osd(f);
+    @Override public String write(String mode) throws Exception {
+        ThreeDMode want = ThreeDMode.of(mode);
+        if (want == null || want.on() && !MODES.contains(mode)) return CoreProtocol.STEREO_NOT_A_MODE;
+        if (!want.on() && StereoCap.OFF.equals(read())) return null;
+        String no;
+        try {
+            no = run.set(want);
+        } catch (Exception e) {
+            no = StereoRun.NOT_TAKEN;                         // the read-back puts right what a lost call left
+        }
+        if (no != null && !StereoRun.NOT_TAKEN.equals(no)) return no;
+        ThreeDMode now = settled();
+        if (now == want) return null;
+        if (now.on()) {                                       // Off, once more after a first Off
+            run.set(ThreeDMode.OFF);
+            now = settled();
+        }
+        return now == want ? null : CoreProtocol.STEREO_VENDOR;
+    }
+
+    private ThreeDMode settled() throws Exception {
+        v.sleep(StereoRun.SETTLE_MS);
+        ThreeDMode now = null;
+        try {
+            now = mode();
+            return now;
+        } finally {
+            run.seen(now);
+        }
+    }
+
+    /** What the run does on this family. */
+    private final class Unit implements StereoRun.Unit {
+        /** The light level before 3D started. */
+        private int kept = NOT_KEPT;
+        /** The graphics plane layout last given to the composer, -1 before the first one. */
+        private int osd = -1;
+
+        @Override public String ready(ThreeDMode want) throws Exception {
+            if (!v.videoPlaying()) return CoreProtocol.STEREO_NO_VIDEO;
+            if (v.hdrType() != SDR) return CoreProtocol.STEREO_HDR;
+            if (v.hdmiHeight() > MAX_HEIGHT) return CoreProtocol.STEREO_UHD;
+            if (kept == NOT_KEPT && !mode().on()) kept = v.lightLevel();
             return null;
         }
-        off();
-        return CoreProtocol.STEREO_VENDOR;
-    }
 
-    /**
-     * The watch: while 3D is on and no video plays any more, 3D off and the light back (the vendor never does it); a 3D
-     * the vendor ended by itself (another input, the signal) gets the light and the flat graphics plane back too.
-     */
-    public void watch() {
-        boolean ended;
-        synchronized (this) {
+        @Override public boolean send(ThreeDMode mode) throws Exception { return v.enable3D(mode.format); }
+
+        @Override public ThreeDMode read() {
             try {
-                ended = (v.format() == FORMAT_OFF || !v.videoPlaying()) && off();
+                return mode();
             } catch (Exception e) {
-                ended = false;
+                return null;
             }
         }
-        if (ended) changed.accept(StereoCap.OFF);
-    }
 
-    /** True while 3D is on as far as this class knows (the HAL glue runs the watch only then). */
-    public synchronized boolean on() {
-        return savedLevel >= 0;
-    }
+        @Override public boolean videoPlaying() throws Exception { return v.videoPlaying(); }
 
-    /** 3D off (twice at most), then the light level back; the graphics plane as the read-back; true when it says 2D. */
-    private boolean off() throws Exception {
-        for (int t = 0; t < 2 && v.format() != FORMAT_OFF; t++) {
-            v.enable3D(FORMAT_OFF);
-            v.sleep(OFF_RETRY_MS);
+        @Override public void shown(ThreeDMode now) throws Exception {
+            osd(now == ThreeDMode.SBS ? OSD_SBS : now == ThreeDMode.TB ? OSD_TB : OSD_FLAT);
+            if (now.on() || kept == NOT_KEPT) return;
+            if (kept >= LIGHT_MIN && kept <= LIGHT_MAX && v.lightLevel() != kept) v.lightLevel(kept);
+            kept = NOT_KEPT;
         }
-        int now = v.format();
-        boolean flat = now == FORMAT_OFF;
-        osd(now);
-        if (savedLevel >= LIGHT_MIN && savedLevel <= LIGHT_MAX && v.lightLevel() != savedLevel) v.lightLevel(savedLevel);
-        if (flat) savedLevel = -1;
-        return flat;
-    }
 
-    /** The composer's layout for the vendor's {@code format}, given only when it changes. */
-    private void osd(int format) {
-        int want = osdLayout(format);
-        if (want == osdShown) return;
-        try {
-            v.osdLayout(want);
-            osdShown = want;
-        } catch (Exception e) {
-            // not taken: the next read tries again
+        private void osd(int layout) {
+            if (layout == osd) return;
+            try {
+                v.osdLayout(layout);
+                osd = layout;
+            } catch (Exception e) {
+                // not taken: the next read tries again
+            }
         }
-    }
 
-    /** The composer's layout that shows the graphics plane whole through the vendor's 3D {@code format}. */
-    static int osdLayout(int format) {
-        switch (format) {
-            case FORMAT_SBS: return OSD_SBS;
-            case FORMAT_TB: return OSD_TB;
-            default: return OSD_FLAT;
-        }
-    }
+        @Override public void ended() { changed.accept(StereoCap.OFF); }
 
-    static String token(int format) {
-        switch (format) {
-            case FORMAT_SBS: return "sbs";
-            case FORMAT_TB: return "tb";
-            default: return StereoCap.OFF;
-        }
+        @Override public void later(Runnable step, long ms) { v.later(step, ms); }
     }
 }

@@ -2,8 +2,8 @@
 # the design notes). Every core file not named here is part of every projector app; a
 # file named here is part of an app only when its recipe says 'feature NAME' (the model has that stock part).
 # FEATURE PATTERN... (an exact path, a folder ending in '/', or an fnmatch pattern, relative to the core folder)
-# the quick 3D switch of a HIDL gmpf stock (the 3D call and its host checks)
-quick-3d        src/org/lumen/projector/display/ThreeD.java src/org/lumen/projector/display/ThreeDCall.java test/threed/
+# the one run of 3D (a projector that shows 3D), and the checks of its menu
+quick-3d        src/org/lumen/projector/display/StereoRun.java test/threed/
 # the 1.0.8 stock refusal rules of the quick panel and the keystone page (colour temperature, the 3D lamp, the
 # keystone lock in game mode), their notes and texts
 panel-rules     src/org/lumen/projector/panel/PanelRules.java src/org/lumen/projector/panel/RefusalReason.java

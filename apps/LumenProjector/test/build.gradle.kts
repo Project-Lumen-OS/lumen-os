@@ -3,6 +3,7 @@
 //   test             JUnit 5 + Truth: LensShiftTest, the lens shift page of the X50 family (host/activity LensHold): held
 //                    arrows, counted steps, the ends of the travel and calls that got lost
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
+//                    StereoRunTest: 3D from the pick to the end of its video
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
 //                    game (core/game): the rules of the game mode against vendors that record their calls
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
@@ -24,7 +25,7 @@ plugins {
 lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src", "apps/core/lumen-menu/src",
     "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve), "org/lumen/x50/projector/LensHold.java", "org/lumen/menu/LensPulse.java",
     *listOf("GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
-    "org/lumen/projector/home/TileAction.java")
+    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java")
 
 tasks.named<Test>("test") {
     lumen.readsTree(this, "apps/LumenProjector/core/AndroidManifest.xml", "apps/LumenProjector/host/activity/AndroidManifest.xml",

@@ -11,8 +11,8 @@ import org.lumen.projector.hal.HdmiSignal;
 
 /**
  * RuntimeStereo over this family's HAL client (Hal.readNow: Core's thread, never the main thread), handed to Lumen Core as
- * the family's 3D path at the modules' start (Family.startModules), and the end-of-video watch: a daemon timer every
- * RuntimeStereo.WATCH_MS that reads only while 3D is on (its first run also puts the graphics plane's layout right).
+ * the family's 3D path at the modules' start (Family.startModules). One read soon after the start puts the graphics
+ * plane's layout right.
  *
  * <p>The graphics plane's 3D layout goes to the vendor's composer as its own property {@link #OSD_PROP} (6.17.12
  * hwcomposer.mt5873: HWCDisplayDevicePrimary::get3DTransform reads it, 1 = the plane at half width twice, 2 = at half
@@ -32,17 +32,7 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
     public static void install() {
         final RuntimeStereo s = new RuntimeStereo(new RuntimeStereoHal());
         org.lumen.core.android.LumenCore.stereo(s);
-        new java.util.Timer("lumen-runtime-3d", true).schedule(new java.util.TimerTask() {
-            private boolean synced;
-
-            @Override public void run() {
-                if (!synced) {
-                    synced = true;
-                    s.sync();
-                }
-                if (s.on()) s.watch();
-            }
-        }, RuntimeStereo.WATCH_MS, RuntimeStereo.WATCH_MS);
+        Hal.runDelayed((g, g2) -> s.sync(), StereoRun.WATCH_MS);
         Log.i(TAG, "3D for Lumen Core: side by side, top and bottom");
     }
 
@@ -87,4 +77,6 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
     @Override public void sleep(long ms) {
         SystemClock.sleep(ms);
     }
+
+    @Override public void later(Runnable step, long ms) { Hal.runDelayed((g, g2) -> step.run(), ms, step); }
 }

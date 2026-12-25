@@ -30,6 +30,8 @@ src/org/lumen/projector/game/GameHdrPrefs.java
 src/org/lumen/projector/game/GamePicture.java
 src/org/lumen/projector/game/GamePicturePrefs.java
 src/org/lumen/projector/game/GameState.java
+# the one run of 3D (X50ThreeD)
+src/org/lumen/projector/display/StereoRun.java
 # the one autofocus card (2026-12-09, RS30 Ultra Max tester): the vendor's camera passes wait for it (X50AfCard)
 src/org/lumen/projector/AfCardHost.java
 src/org/lumen/projector/AfCardWindow.java
