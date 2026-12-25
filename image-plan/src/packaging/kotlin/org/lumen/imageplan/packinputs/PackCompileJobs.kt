@@ -16,7 +16,7 @@ fun main(args: Array<String>) {
     val (module, pair) = Path.of(args[0]) to args[2]
     val order = PackOrder.read(module, Path.of(args[1]))
     val packages = PackPackages(order.packages).run { of(assigned(PackRegistry.load(module).planner), pair) }
-    val places = LayerTables.load(module.resolve("layer"), order.files).resolve(pair.substringBefore('-')).rows.filter { it.editor == LayerEditorsPlay6.COMPILED }.map { LayerEditorsPlay6.packageOf(it.path!!) }.distinct()
+    val places = LayerTables.load(module.resolve("layer"), order.files).resolve(pair.substringBefore('-')).rows.filter { it.editor == LayerEditorsPlay6.COMPILED }.map { LayerEditorsPlay6.packageOf(it.path) }.distinct()
     require(places.isNotEmpty()) { "BLOCKED: the layer of $pair has no compiled code" }
     val byApp = packages.apks.associateBy { it.app }
     val byPlace = packages.layout.entries.associateBy { it.path }
