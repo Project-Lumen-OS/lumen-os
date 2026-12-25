@@ -123,7 +123,7 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
 
         /** The modules and features of the Projector by the recipe of each model. */
         fun projectorParts(root: Path): (TreeModel) -> Set<String> {
-            val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "support/apps", "vendors"))
+            val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "vendors"))
             val folders = ModelFolders(checkout)
             val recipes = Recipes(checkout, folders)
             return { model ->
