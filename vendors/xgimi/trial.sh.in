@@ -1,0 +1,201 @@
+#!/system/bin/sh
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS trial start for the @LABEL@, image @VERSION@ (@BUILD_ID@).
+# Copy this file as it is (do not open it in an editor), then from the computer:
+#   adb -s IP:5555 push system_dsu.img /data/local/tmp/system_dsu.img
+#   adb -s IP:5555 push trial.sh /data/local/tmp/trial.sh
+#   adb -s IP:5555 shell sh /data/local/tmp/trial.sh          (start the trial install)
+#   adb -s IP:5555 shell sh /data/local/tmp/trial.sh again    (the same trial once more, nothing new copied)
+#   adb -s IP:5555 shell sh /data/local/tmp/trial.sh wipe     (remove the trial completely)
+# The stock system is never changed: the trial lives in /data/gsi and /metadata/gsi and starts once,
+# any reboot or power cut returns to stock. The root part runs through the stock debugserver service.
+
+D=${TRIAL_DIR:-/data/local/tmp}
+SELF=$D/trial.sh
+L=$D/trial.log
+IMG=$D/system_dsu.img
+SIZE=@SIZE@
+SIZE_KIB=@SIZE_KIB@
+SUM=@SHA256@
+MODEL=@MODEL@
+GIB=1048576
+
+say() {
+    echo "trial.sh: $*"
+}
+
+log() {
+    echo "$*" >> "$L"
+}
+
+fail() {
+    gsi_tool status >> "$L" 2>&1
+    log "FAIL: $*"
+    exit 1
+}
+
+refuse() {
+    say "$*"
+    exit 1
+}
+
+image_ok() {
+    got=$(stat -c %s "$IMG" 2>/dev/null)
+    if [ "$got" != "$SIZE" ]; then
+        echo "system_dsu.img in $D is ${got:-missing} bytes, it must be $SIZE (@VERSION@). Copy it again."
+        return 1
+    fi
+    set -- $(sha256sum "$IMG")
+    if [ "$1" != "$SUM" ]; then
+        echo "system_dsu.img sha256 is $1, it must be $SUM (@VERSION@). Copy it again."
+        return 1
+    fi
+    return 0
+}
+
+unit_ok() {
+    m=$(getprop ro.boot.xgimi.modelname)
+    if [ "$m" != "$MODEL" ]; then
+        echo "this projector is ${m:-unknown}, this file is only for the @NAME@ $MODEL"
+        return 1
+    fi
+    if [ "$(getprop ro.gsid.image_running)" = 1 ]; then
+        echo "the trial is running now. Restart the projector into the stock system first."
+        return 1
+    fi
+    return 0
+}
+
+# Free space rule of the stock gsid: after each trial partition at least 40 % of /data must stay free.
+# Prints 8 (GB for the trial's own data) when that fits, else 4, else 0 and the GB still missing.
+# KiB only: the stock sh (mksh) counts in 32 bits.
+userdata_gb() {
+    set -- $(df -k /data 2>/dev/null | tail -n 1)
+    while [ $# -gt 5 ]; do
+        shift
+    done
+    total=$1
+    avail=$3
+    case "$total$avail" in
+        '' | *[!0-9]*)
+            echo 8
+            return 0
+            ;;
+    esac
+    base=$((total * 2 / 5 + SIZE_KIB + 262144))
+    if [ "$avail" -ge $((base + 8 * GIB)) ]; then
+        echo 8
+    elif [ "$avail" -ge $((base + 4 * GIB)) ]; then
+        echo 4
+    else
+        echo "0 $(((base + 4 * GIB - avail) / GIB + 1))"
+    fi
+}
+
+root_begin() {
+    echo "trial.sh @VERSION@ $1 started $(date)" > "$L"
+    chmod 644 "$L"
+    [ "$(id -u)" = 0 ] || fail "not root"
+    why=$(unit_ok) || fail "$why"
+}
+
+root_install() {
+    root_begin install
+    why=$(image_ok) || fail "$why"
+    df -h /data >> "$L" 2>&1
+    set -- $(userdata_gb)
+    case "$1" in
+        8) U=8589934592 ;;
+        4) U=4294967296 ;;
+        *) fail "not enough free space on /data, about $2 GB more is needed. Free some space in the stock system, then start the install again." ;;
+    esac
+    log "trial data size: $1 GB"
+    gsi_tool wipe >> "$L" 2>&1
+    gsi_tool install --gsi-size "$SIZE" --userdata-size "$U" --no-reboot < "$IMG" >> "$L" 2>&1 || fail "install, see the lines above"
+    gsi_tool enable --single-boot >> "$L" 2>&1 || fail "enable, see the lines above"
+    gsi_tool status >> "$L" 2>&1
+    log DONE
+}
+
+root_again() {
+    root_begin again
+    gsi_tool enable --single-boot >> "$L" 2>&1 || fail "enable, nothing installed yet? Run trial.sh without a word first."
+    gsi_tool status >> "$L" 2>&1
+    log DONE
+}
+
+root_wipe() {
+    root_begin wipe
+    gsi_tool wipe >> "$L" 2>&1 || fail "wipe, see the lines above"
+    log DONE
+}
+
+kick() {
+    setprop vendor.xgimi.system.debugserver 0
+    sleep 1
+    setprop vendor.xgimi.system.debugserver 1
+    n=0
+    while [ $n -lt 10 ] && [ ! -e "$L" ]; do
+        sleep 1
+        n=$((n + 1))
+    done
+    [ -e "$L" ]
+}
+
+follow() {
+    n=0
+    while [ $n -lt 120 ]; do
+        last=$(tail -n 1 "$L" 2>/dev/null | tr '\r' '\n' | tail -n 1)
+        case "$last" in
+            DONE)
+                say "DONE. Full log: adb shell cat $L"
+                return 0
+                ;;
+            FAIL*)
+                say "$last"
+                say "full log: adb shell cat $L"
+                return 1
+                ;;
+        esac
+        [ $((n % 3)) = 0 ] && say "working: $last"
+        sleep 10
+        n=$((n + 1))
+    done
+    say "still working after 20 minutes. Do not touch debugserver, check later: adb shell cat $L"
+    return 1
+}
+
+start() {
+    [ "$(id -u)" = 0 ] && refuse "run it from adb shell, not as root"
+    [ -f "$SELF" ] || refuse "copy this file to $SELF first"
+    why=$(unit_ok) || refuse "$why"
+    if [ "$(getprop init.svc.debugserver)" = running ]; then
+        case "$(getprop vendor.xgimi.system.debug.cmd)" in
+            *trial.sh*) refuse "trial.sh is still running as root. Wait, then read: adb shell cat $L" ;;
+        esac
+    fi
+    if [ "$1" = install ]; then
+        say "checking system_dsu.img (about 10 seconds)"
+        why=$(image_ok) || refuse "$why"
+    fi
+    rm -f "$L"
+    [ -e "$L" ] && refuse "cannot remove the old $L"
+    setprop vendor.xgimi.system.debug.cmd "/system/bin/sh $SELF root-$1"
+    say "starting the root part through debugserver"
+    if ! kick; then
+        say "no answer yet, trying debugserver once more"
+        kick || refuse "debugserver did not start. Nothing was changed. Send this output."
+    fi
+    say "started, $1 takes up to 5 minutes"
+    follow
+}
+
+case "$1" in
+    '' | install) start install ;;
+    again) start again ;;
+    wipe) start wipe ;;
+    root-install) root_install ;;
+    root-again) root_again ;;
+    root-wipe) root_wipe ;;
+    *) refuse "unknown word '$1'. Use no word, again or wipe." ;;
+esac

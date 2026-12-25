@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# ota.sh: the build-host half of one release of a model with update_engine updates (tools/release/README.md), the same
-# steps for every such model; what differs (wire id, certificates, sibling, channel files, asset names) comes from
+# ota.sh: the build-host half of one release (tools/release/README.md): of a model with update_engine updates, the same
+# steps for every such model, and the kit of a release of Lumen OS Live or for the computer; what differs (wire id, certificates, sibling, channel files, asset names) comes from
 # tools/release/model.py and the registry. Keys never come here: the signing computer signs the digests and the small files with
 # tools/release/sign.sh in between. Every subcommand ends <STEP>_OK or <STEP>_RED: <what>.
 #
@@ -28,6 +28,11 @@
 # A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
 #       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh.
+#   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES      (a release of Lumen OS Live alone, KIND=trial)
+#       release/ota/check_finished.py on IMAGE, then KIT = system_dsu.img, a copy of IMAGE with an AVB hashtree footer behind
+#       it (gsid of the stock system wants one; signed with a key that is made here and thrown away, nobody asks for it),
+#       trial.sh out of vendors/<vendor>/trial.sh.in, SHA256SUMS of both (also in OUT) and notes.md. Next: sign.sh.
+#   Every kit has BUILD_INFO.txt out of the receipt beside IMAGE (build_info.py), which source_gate.sh asks for.
 #   ota.sh installer CODENAME VERSION IMAGE OUT KIT
 #       after the signature: release/ota/pack_installer.sh writes model.py INSTALLER into KIT from the public
 #       export's installer folder (INSTALLER_DIR, default $LUMEN_REPO/installer, LUMEN_REPO default ~/lumen-os) and
@@ -36,15 +41,40 @@ set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); G=$(cd "$H/../.." && pwd)
 CMD=${1:-}; C=${2:-}; V=${3:-}; IMG=${4:-}; OUT=${5:-}
 die() { echo "${STEP:-OTA}_RED: $*"; exit 1; }
-[ -n "$CMD" ] && [ -n "$C" ] && [ -n "$V" ] && [ -n "$IMG" ] && [ -n "$OUT" ] || { sed -n '3,33p' "$0"; exit 2; }
+[ -n "$CMD" ] && [ -n "$C" ] && [ -n "$V" ] && [ -n "$IMG" ] && [ -n "$OUT" ] || { sed -n '3,39p' "$0"; exit 2; }
 [ -f "$IMG" ] || die "no image $IMG"
 eval "$(python3 -B "$H/model.py" "$C" "$V")" || die "model.py $C $V"
 case $CMD:$KIND in
-  *:ota|kit:computer|installer:computer) ;;
+  *:ota|kit:computer|installer:computer|kit:trial) ;;
   *) die "$C has no update_engine updates (KIND=$KIND)" ;;
 esac
 sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 cd "$G" || die "no tree $G"
+finished() {  # the check of a finished image, for the ways on which no tool of release/ota asks it by itself (no ota table, Lumen OS Live)
+  python3 -B release/ota/check_finished.py --model "$C" "$IMG" > "$OUT/finished.log" 2>&1 || { tail -20 "$OUT/finished.log"; die "check_finished"; }
+  tail -1 "$OUT/finished.log"
+}
+build_info() {  # KIT: its BUILD_INFO.txt. A kit without one goes nowhere: source_gate.sh refuses it
+  [ -f "$(dirname "$IMG")/summary.tsv" ] || { echo "note no receipt (summary.tsv) beside the image, so $1 has no BUILD_INFO.txt"; return; }
+  python3 -B tools/release/build_info.py "$C" "$V" "$IMG" > "$1/BUILD_INFO.txt" 2> "$OUT/build_info.log" \
+    || { cat "$OUT/build_info.log"; die "BUILD_INFO.txt"; }
+}
+trial_image() {  # IMAGE OUT_FILE: IMAGE with the AVB hashtree footer, as every released system_dsu.img has it
+  local z w avb=tools/sign/third_party/avbtool.py
+  z=$(wc -c < "$1" | tr -d ' ')
+  [ $((z % 4096)) = 0 ] || die "the image is no multiple of 4096 bytes"
+  w=$(mktemp -d "${TMPDIR:-/tmp}/lumen_dsu.XXXXXX") || die "mktemp"
+  rm -f "$2"; cp "$1" "$2" && chmod 644 "$2" || die "copy of the image"
+  openssl genrsa -out "$w/throwaway.pem" 4096 2> /dev/null || die "openssl genrsa"
+  # room behind the image: its hash tree (less than a hundredth of it) and the footer, 1/40 and 64 blocks
+  python3 -B "$avb" add_hashtree_footer --image "$2" --partition_name system --partition_size $((z + (z / 40 / 4096 + 64) * 4096)) \
+    --do_not_generate_fec --hash_algorithm sha256 --algorithm SHA256_RSA4096 --key "$w/throwaway.pem" || die "hashtree footer"
+  # avbtool looks for the partition by the name of the file
+  ln -s "$(cd "$(dirname "$2")" && pwd)/$(basename "$2")" "$w/system.img"
+  python3 -B "$avb" verify_image --image "$w/system.img" > /dev/null || die "avbtool verify_image"
+  rm -rf "$w"
+  head -c "$z" "$2" | cmp -s - "$1" || die "the first $z bytes of $(basename "$2") are not the image"
+}
 
 beta_json() {  # OUT OTA_JSON CHANGELOG LIVE WIRE CHANNEL V VCODE MODEL NAME SHA SIZE URL VF BS GIVEN IMAGE_FILE CODENAME: an Installer channel file
   python3 -B - "$@" <<'PY'
@@ -128,6 +158,7 @@ unsigned)
       --threads "${OTA_THREADS:-8}" > "$OUT/make_ota.log" 2>&1 || { tail -20 "$OUT/make_ota.log"; die "make_ota unsigned"; }
     python3 -B release/ota/sign_payload.py --device "$C" "$OUT" --image "$IMG" --check-only > "$OUT/payload_check.log" 2>&1
   else
+    finished
     # the payload's max timestamp is the time of now: never below the build any unit runs
     python3 -B release/ota/make_ota.py unsigned --new "$IMG" --version "$V" --timestamp "$(date +%s)" \
       --super-group "$SUPER_GROUP" --out "$OUT" --threads "${OTA_THREADS:-8}" > "$OUT/make_ota.log" 2>&1 \
@@ -214,10 +245,31 @@ kit)
     rm -rf "$K"; mkdir -p "$K" "$OUT" || die "mkdir $K"
     ln -f "$IMG" "$K/$IMAGE" || die "link into $K (one file system)"
     echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"; cp "$OUT/SHA256SUMS" "$K/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
+    build_info "$K"
     python3 -B release/ota/check_publish.py --files "$K/notes.md" "$K/SHA256SUMS" > "$K.check_publish.log" 2>&1 \
       || { tail -5 "$K.check_publish.log"; die "check_publish"; }
     (cd "$K" && { command -v sha256sum > /dev/null && sha256sum -c --strict SHA256SUMS || shasum -a 256 -c SHA256SUMS; }) \
       || die "SHA256SUMS of $K"
+    echo "KIT_OK $C $TAG $K"; exit 0
+  fi
+  if [ "$KIND" = trial ]; then
+    [ -n "$K" ] && [ -f "$NOTES" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES"
+    rm -rf "$K"; mkdir -p "$K" "$OUT" || die "mkdir $K"
+    finished
+    trial_image "$IMG" "$K/system_dsu.img"
+    build_info "$K"
+    S=$(wc -c < "$K/system_dsu.img" | tr -d ' '); I=$(sha "$K/system_dsu.img")
+    LABEL=$(python3 -B tools/devices/devices.py get "$C" name) || die "name of $C"
+    TRIAL=vendors/$(python3 -B tools/devices/devices.py get "$C" vendor)/trial.sh.in
+    [ -f "$TRIAL" ] || die "no $TRIAL, the start of a trial on the stock system of this vendor"
+    sed -e "s/@LABEL@/$LABEL ($MODEL)/" -e "s/@NAME@/$NAME/" -e "s/@MODEL@/$MODEL/" -e "s/@VERSION@/$V/" -e "s/@SHA256@/$I/" \
+        -e "s/@BUILD_ID@/$(sed -n 's/^build_id=//p' "$K/BUILD_INFO.txt")/" -e "s/@SIZE@/$S/" -e "s/@SIZE_KIB@/$(((S + 1023) / 1024))/" \
+        "$TRIAL" > "$K/trial.sh"
+    ! grep -q '@[A-Z_0-9]*@' "$K/trial.sh" && grep -qx "MODEL=$MODEL" "$K/trial.sh" && sh -n "$K/trial.sh" || die "trial.sh"
+    printf '%s  system_dsu.img\n%s  trial.sh\n' "$I" "$(sha "$K/trial.sh")" > "$K/SHA256SUMS"
+    cp "$K/SHA256SUMS" "$OUT/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
+    python3 -B release/ota/check_publish.py --files "$K/notes.md" "$K/SHA256SUMS" "$K/trial.sh" > "$K.check_publish.log" 2>&1 \
+      || { tail -5 "$K.check_publish.log"; die "check_publish"; }
     echo "KIT_OK $C $TAG $K"; exit 0
   fi
   [ -n "$K" ] && [ -f "$NOTES" ] && [ -f "$CL" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG"
@@ -227,6 +279,7 @@ kit)
     || die "links into $K (one file system)"
   for f in "$OUT"/*-from-*-ota.zip "$OUT"/*-from-*-payload_metadata.bin; do [ -f "$f" ] && ln -f "$f" "$K/"; done
   cp "$OUT/SHA256SUMS" "$K/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
+  build_info "$K"
   CF=""
   for cs in $CHANNEL_LIST; do
     CH=${cs%%:*}; CF="$CF $K/channel/update-$CH.json"
@@ -260,5 +313,5 @@ installer)
   [ -s "$K/$INSTALLER" ] || die "pack_installer wrote no $INSTALLER"
   echo "INSTALLER_OK $C $TAG $INSTALLER $(sha "$K/$INSTALLER")"
   ;;
-*) sed -n '3,33p' "$0"; exit 2 ;;
+*) sed -n '3,39p' "$0"; exit 2 ;;
 esac
