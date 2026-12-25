@@ -81,9 +81,12 @@ final class ColorUniformity {
 
     /**
      * setUserColorUniformityGrid(mode, GMHAL_COLOR_UNIF_GRID_st): mode, the typed grid (size, mode, rows, cols, then the
-     * typed array of 108 gains, each non-null), values row by row in the mode's own cells, 0 elsewhere.
+     * typed array of 108 gains, each non-null), values row by row in the mode's own cells, 0 elsewhere. IllegalArgumentException for
+     * another mode and for a gain that the vendor has no step for, as the range of the cell call says.
      */
     static int[] gridWords(int mode, int[][] values) {
+        if (mode != BASIC && mode != PROFESSIONAL) throw new IllegalArgumentException("colour uniformity mode " + mode);
+        for (int[] g : values) if (!inRange(g, new int[]{0, DEFAULT_MAX})) throw new IllegalArgumentException("colour uniformity gain " + java.util.Arrays.toString(g));
         int[] w = new int[8 + GRID_CELLS * 5];
         int k = 0;
         w[k++] = mode;
