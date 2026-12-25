@@ -126,7 +126,8 @@ private class Fake(private val hash: String? = HASH, private val rainbow: Boolea
 private fun faults(change: Map<String, String?>, firmware: AppFirmware): List<String> {
     val files = (sound + change).filterValues { it != null }.mapValues { it.value!! }
     val list = { folder: String -> files.keys.filter { it.startsWith("$folder/") }.map { it.removePrefix("$folder/").substringBefore('/') }.distinct() }
-    return ModelRules(ModelTree(files::get).models(listOf("o0001", "t0002")), files::get, list, firmware).faults()
+    val rules = ModelRules(ModelTree(files::get).models(listOf("o0001", "t0002")), files::get, list, firmware)
+    return try { rules.faults() } catch (refused: RuleBroken) { listOf(refused.message!!) }
 }
 
 /** With this [change] every one of the [problems] is named, and nothing else. */

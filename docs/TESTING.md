@@ -1,6 +1,6 @@
 # Tests
 
-Everything here runs on a computer, without a projector and, but for the suites of the kind `device`, without an emulator.
+Everything here runs on a computer, without a projector and, but for the suites of the kind `hand`, without an emulator.
 
 | command | what it runs |
 |---|---|
@@ -65,11 +65,19 @@ A suite runs from the root of the tree with a temporary folder and an empty home
 and the simulations write some GB there. Its whole answer is in
 `build/gradle/suites/log/<name>.log`. Exit 0 is good, 77 means that something is missing (the last line says what), anything
 else is an error. Suites start compilers and builds of their own, so only half as many run at a time as Gradle has workers.
-`--max-workers=4` makes it fewer. A suite that writes into the tree says `copy` in its row and gets a copy of the tree, without Git. A new test script needs its row, or `./gradlew check` refuses the tree. Suites of the kind `outdated` do not
-fit the tree of today and wait for somebody who repairs or removes them.
+`--max-workers=4` makes it fewer. A suite that writes into the tree says `copy` in its row and gets a copy of the tree, without Git. Suites of the kind `hand` are
+started by somebody who has what they want: an emulator, the files of a projector, a server.
+
+A test script that nothing starts is refused by `./gradlew guards`. It needs its row, or a script with a row or a module that starts it.
 
 A new test for plain Java or Kotlin should be a JUnit test of a module. `tools/gradle/legacy2junit.py` turns a harness with a
 `main()` into a JUnit class, and `tools/gradle/assert_parity.py` proves that no assertion was lost on the way.
+
+## Files that a program makes
+
+The theme, the icons, the tables of the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings are made by programs and committed. `./gradlew guardGenerated`, a part of
+`guards`, compares each of them and says which program writes it anew. A new program with such files needs its line in `PipelinePlugin.kt`.
+The texts of the apps are asked by `./gradlew :kt:guardTexts`, see [lumen-common-strings](../apps/core/lumen-common-strings/README.md).
 
 ## The checks of image-plan
 

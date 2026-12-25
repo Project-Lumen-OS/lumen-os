@@ -146,6 +146,15 @@ Nobody has to write down what is in a package. Its task holds it to its sources:
 
 The same task refuses a list of global keys that Android would not read, a button of a remote that reaches nobody, a manifest with a class that the app does not have, and a table for a module with a row that the module does not know. `./gradlew check` and every pull request ask it. The rows of a menu are asked while the sources are put together (`MenuGuard`).
 
+**What has to hold for every model**, whichever recipe and menu it has, is asked by `modelRules` in the same way, the package `modelrules`. No rule has a list of models, so a new one is asked from its first day:
+
+| class | what it asks |
+| --- | --- |
+| `ImageRules` | what a plan forgets: a path that an init file names and nobody makes, the net under an installation, a part of the updates in an image that is only started live |
+| `ServiceRules` | a decision in `policy/services.tsv` for every service, what happens to it when the memory gets short |
+| `KeyRules` | the power buttons and the gear of every remote, in the key layouts as the image has them in the end |
+| `StockRules` | the menu and the profile against what somebody has read in the stock: `stock.tsv` and `research/stock_v*.tsv` of the model, `devices/_menu` for all |
+
 LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: the submodules with the four sources of others and `./gradlew sdk -PwithNdk=true` come first ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)), and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
 Tests that are scripts ask about recipes and menus with [tools/apps/app](../tools/apps/app), the program behind `assembleApps`. A test that needs an app of its own on an emulator makes it with `tools/apps/test_package.sh`.
