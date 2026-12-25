@@ -52,6 +52,7 @@ public final class SignersTest {
     public void setDropsMalformedDigests() {
         Set<String> s = Signers.set(Arrays.asList(MODULE.toUpperCase(), "nope", null, TEST));
         assertThat(s).containsExactly(MODULE, TEST);
+        assertThat(Signers.set(null)).isEmpty();
     }
 
     @Test

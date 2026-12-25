@@ -44,11 +44,10 @@ public final class Signers {
         return h.matches("[0-9a-f]{64}") ? h : null;
     }
 
-    /** The well formed digests of {@code list}, normalized (a malformed one is dropped, never trusted). */
+    /** The well formed digests of {@code list}, normalized (a malformed one is dropped, never trusted), none of null. */
     public static Set<String> set(Collection<String> list) {
         Set<String> out = new LinkedHashSet<>();
-        if (list == null) return out;
-        for (String s : list) {
+        if (list != null) for (String s : list) {
             String n = normalize(s);
             if (n != null) out.add(n);
         }

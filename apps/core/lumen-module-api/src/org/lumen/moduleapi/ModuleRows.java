@@ -350,11 +350,9 @@ public final class ModuleRows {
                 return new Row(section, id, Kind.TOGGLE, title, options, null, 0, 0, 0);
             case "choice":
                 for (int i = 5; i < f.length; i++) {
-                    int eq = f[i].indexOf('=');
-                    String token = eq < 0 ? f[i] : f[i].substring(0, eq);
-                    String label = eq < 0 ? "" : f[i].substring(eq + 1);
-                    if (!token.matches(TOKEN) || !label.matches(RES)) throw new Bad(line, "option " + f[i]);
-                    if (options.put(token, label) != null) throw new Bad(line, "option " + token + " twice");
+                    String[] o = f[i].split("=", 2);
+                    if (o.length < 2 || !o[0].matches(TOKEN) || !o[1].matches(RES)) throw new Bad(line, "option " + f[i]);
+                    if (options.put(o[0], o[1]) != null) throw new Bad(line, "option " + o[0] + " twice");
                 }
                 if (options.size() < 2) throw new Bad(line, "a choice takes two options or more");
                 return new Row(section, id, Kind.CHOICE, title, options, null, 0, 0, 0);

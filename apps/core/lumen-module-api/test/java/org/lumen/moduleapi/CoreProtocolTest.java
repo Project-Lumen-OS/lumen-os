@@ -17,6 +17,11 @@ public final class CoreProtocolTest {
         assertThat(CoreProtocol.capabilityOf(null)).isNull();
     }
 
+    @Test
+    public void keysOfARowInTheStoreOfItsModule() {
+        assertThat(CoreProtocol.rowKey("preset")).isEqualTo("row.preset");
+        assertThat(CoreProtocol.noteKey("preset")).isEqualTo("note.preset");
+    }
 
     @Test
     public void wireConstantsStay() {

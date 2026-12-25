@@ -59,7 +59,12 @@ public final class ModuleRowsTest {
         assertThat(t.key("org.lumen.module.x")).isEqualTo("org.lumen.module.x/flag");
         assertThat(ModuleRows.Row.pkgOf("org.lumen.module.x/flag")).isEqualTo("org.lumen.module.x");
         assertThat(ModuleRows.Row.idOf("org.lumen.module.x/flag")).isEqualTo("flag");
-        assertThat(ModuleRows.Row.pkgOf("picture.flag")).isNull();
+        for (String none : new String[] {"picture.flag", "/flag", "", null}) {
+            assertThat(ModuleRows.Row.pkgOf(none)).isNull();
+            assertThat(ModuleRows.Row.idOf(none)).isNull();
+        }
+        assertThat(ModuleRows.Row.idOf("org.lumen.module.x/")).isNull();
+        assertThat(ModuleRows.Row.idOf("a/b")).isEqualTo("b");
     }
 
     @Test
@@ -69,13 +74,19 @@ public final class ModuleRowsTest {
         assertThat(t.value(null)).isEqualTo("on");                       // nothing stored: the default
         assertThat(t.value("garbage")).isEqualTo("on");                  // a value the row no longer has: the default
         assertThat(t.on("off")).isFalse();
+        assertThat(t.on("on")).isTrue();
         assertThat(t.next("on")).isEqualTo("off");
         assertThat(c.on("off")).isFalse();
         assertThat(c.on("subtle")).isTrue();
         assertThat(c.next("deep")).isEqualTo("off");                     // a choice steps round
+        assertThat(c.accepts("subtle")).isTrue();
+        assertThat(c.accepts("strong")).isFalse();
         assertThat(s.accepts("15")).isTrue();
         assertThat(s.accepts("7")).isFalse();                            // off the step
         assertThat(s.accepts("25")).isFalse();
+        assertThat(s.accepts("0")).isTrue();                             // both ends are values
+        assertThat(s.accepts("20")).isTrue();
+        assertThat(s.next("15")).isEqualTo("20");
         assertThat(s.next("20")).isEqualTo("0");
         assertThat(s.on("0")).isFalse();
         assertThat(s.on("5")).isTrue();
@@ -83,6 +94,48 @@ public final class ModuleRowsTest {
         assertThat(plain.row("x").byDefault()).isEqualTo("off");        // no default: off, the first token
         assertThat(plain.row("y").byDefault()).isEqualTo("a");
         assertThat(plain.runs()).isFalse();
+    }
+
+    /** A range that does not begin at 0 counts its steps from its own beginning; without a step every number is one. */
+    @Test
+    public void rangeOfASlider() throws Exception {
+        ModuleRows r = ModuleRows.parse("row picture x slider t 1 10 3\nrow picture y slider t 0 10\nrow picture z slider t -5 5 1\n");
+        ModuleRows.Row x = r.row("x"), y = r.row("y");
+        assertThat(x.accepts("4")).isTrue();
+        assertThat(x.accepts("5")).isFalse();
+        assertThat(x.accepts("0")).isFalse();
+        assertThat(x.accepts("13")).isFalse();
+        assertThat(x.next("7")).isEqualTo("10");
+        assertThat(y.step).isEqualTo(1);
+        assertThat(y.accepts("7")).isTrue();
+        assertThat(r.row("z").byDefault()).isEqualTo("-5");
+    }
+
+    /** A screen has no value, and only a screen opens something. */
+    @Test
+    public void screenAndValueAreTwoThings() throws Exception {
+        ModuleRows r = ModuleRows.parse(GOOD);
+        ModuleRows.Row a = r.row("about");
+        assertThat(a.accepts("on")).isFalse();
+        assertThat(a.on("on")).isFalse();
+        assertThat(a.next("on")).isNull();
+        assertThat(r.row("flag").activity("org.lumen.module.x")).isNull();
+        assertThat(ModuleRows.parse("row general about screen t org.other.A\n").row("about").activity("org.lumen.module.x")).isNull();
+    }
+
+    @Test
+    public void asManyRowsAsAModuleMayHave() throws Exception {
+        StringBuilder most = new StringBuilder();
+        for (int i = 0; i < ModuleRows.MAX_ROWS; i++) most.append("row picture r").append(i).append(" toggle t\n");
+        assertThat(ModuleRows.parse(most.toString()).rows()).hasSize(ModuleRows.MAX_ROWS);
+    }
+
+    /** Whoever writes a module finds the line by its number. */
+    @Test
+    public void theErrorNamesItsLine() throws Exception {
+        ModuleRows.Bad e = assertThrows(ModuleRows.Bad.class, () -> ModuleRows.parse("# rows\nrow picture x toggle t\ndefault x maybe\n"));
+        assertThat(e).hasMessageThat().isEqualTo("line 3: default of x: maybe");
+        assertThat(ModuleRows.parse(GOOD, "\nbeside nope picture.hdr\n").placesError()).isEqualTo("line 2: beside names no row of the rows file: nope");
     }
 
     @Test
@@ -99,14 +152,23 @@ public final class ModuleRowsTest {
             "row picture x toggle t extra\n",                            // a toggle takes nothing more
             "row picture x choice t only=one\n",                         // a choice needs two options
             "row picture x choice t a=b a=c\n",                          // an option twice
+            "row picture x choice t a=b c\n",                            // an option without a label, without a token
+            "row picture x choice t a=b =c\n",
+            "row picture x choice t a=b c=\n",
+            "row picture x choice t a=b c=d=e\n",
             "row picture x screen t\n",                                  // a screen needs its activity
             "row picture x slider t 5 5\n",                              // empty range
             "row picture x slider t 0 10 3\n",                           // the step does not divide the range
+            "row picture x slider t 0 10 0\n",
+            "row picture x slider t 0\n",                                // no range, too much, no number
+            "row picture x slider t 0 10 5 5\n",
+            "row picture x slider t 0 ten\n",
             "row picture x sliders t\n",                                 // unknown kind
             "row Picture x toggle t\n",                                  // section not lower case
             "row picture x toggle t\nrow picture x toggle u\n",          // id twice
             "summary x s\n",                                             // names no row above
             "row picture x toggle t\ndefault x maybe\n",                 // not a value of the row
+            "row picture x toggle t\ndefault x\n",                       // no value at all
             "row picture x toggle t\ndefault x on\ndefault x off\n",     // default twice
             "row picture x screen t .A\ndefault x on\n",                 // a screen has no value
             "row picture x screen t .A\nrun x\n",                        // a screen does not run

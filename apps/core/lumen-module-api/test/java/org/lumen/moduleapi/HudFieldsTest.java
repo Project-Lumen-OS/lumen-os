@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test;
 public final class HudFieldsTest {
     private final List<String> calls = new ArrayList<>();
     private final List<String[]> puts = new ArrayList<>();
-    private boolean level9 = true, hudOn = true;
-    private final long[] now = {0};
+    private boolean level9 = true, hudOn = true, refuses;
+    private final long[] now = {100_000};
     private String[] fields = {"fftb=FFTB IDLE"};
 
     private final CorePort core = (op, args) -> {
@@ -29,7 +29,10 @@ public final class HudFieldsTest {
             return r;
         }
         r.put(CoreProtocol.KEY_OK, true);
-        if (op.equals("hud.put")) puts.add((String[]) args.get(CoreProtocol.KEY_FIELDS));
+        if (op.equals("hud.put")) {
+            puts.add((String[]) args.get(CoreProtocol.KEY_FIELDS));
+            r.put(CoreProtocol.KEY_OK, !refuses);
+        }
         r.put(CoreProtocol.KEY_ON, hudOn);
         return r;
     };
@@ -59,16 +62,28 @@ public final class HudFieldsTest {
     public void againWhenChangedOrBeforeCoreForgets() {
         HudFields h = hud();
         h.begin();
+        assertThat(h.on()).isTrue();
         assertThat(h.step()).isTrue();
-        now[0] = 500;
+        now[0] += 500;
         assertThat(h.step()).isFalse();                      // the same text, Core still keeps it
         fields = new String[] {"fftb=FFTB DARK"};
         assertThat(h.step()).isTrue();                       // changed: at once
-        now[0] = 500 + HudFields.KEEP_MS;
+        now[0] += HudFields.KEEP_MS;
         assertThat(h.step()).isTrue();                       // the same text again before Core's 2 s keep ends
         assertThat(HudFields.KEEP_MS).isLessThan(CoreProtocol.HUD_TTL_MS);
         assertThat(HudFields.PACE_MS).isAtMost(HudFields.KEEP_MS);
         assertThat(puts).hasSize(3);
+    }
+
+    @Test
+    public void fieldsThatCoreRefusedArePutAgain() {
+        refuses = true;
+        HudFields h = hud();
+        h.begin();
+        assertThat(h.step()).isFalse();
+        refuses = false;
+        assertThat(h.step()).isTrue();
+        assertThat(puts).hasSize(2);
     }
 
     @Test
