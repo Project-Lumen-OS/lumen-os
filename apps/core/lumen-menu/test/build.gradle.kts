@@ -26,3 +26,6 @@ lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory }
     "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
+
+// LayerSetTest: no layer over a game stays above the black cover of the eye protection
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/projector/ui/LayerSet.java")
