@@ -78,11 +78,11 @@
     <string name="blk_vendor">Questo aggiornamento non supporta il firmware del tuo proiettore</string>
     <string name="blk_vendor_body">Funziona con il firmware %2$s. Il tuo proiettore ha il firmware %1$s. Sul proiettore non cambia nulla. Attendi un aggiornamento di Lumen OS che supporti il tuo firmware.</string>
     <string name="blk_channel">Questo aggiornamento è per un’altra edizione di Lumen OS (%1$s).</string>
-    <string name="blk_min_version">Questo aggiornamento richiede Lumen OS %1$s o successivo. Usa il programma di installazione per computer.</string>
+    <string name="blk_min_version">Questo aggiornamento richiede Lumen OS %1$s o successivo. Installa di nuovo Lumen OS seguendo la guida per il tuo proiettore su lumen-os.net.</string>
     <string name="blk_thermal">Il proiettore è troppo caldo in questo momento. Riprova più tardi.</string>
     <string name="blk_space">Spazio libero insufficiente: servono %1$s.</string>
     <string name="blk_engine">Il servizio di aggiornamento non è disponibile. Riavvia il proiettore e riprova.</string>
-    <string name="warn_blobs">Su questo proiettore mancano i componenti per i video protetti. L’aggiornamento funziona, ma i video protetti richiedono il passaggio blobs del programma di installazione per computer.</string>
+    <string name="warn_blobs">Su questo proiettore mancano i componenti per i video protetti. L’aggiornamento funziona. Per i video protetti, installa di nuovo Lumen OS seguendo la guida per il tuo proiettore su lumen-os.net.</string>
     <string name="consent_body">Lumen OS copierà senza modifiche i file di sistema XGIMI del proiettore nell’aggiornamento. Nulla viene inviato altrove. Gli aggiornamenti di XGIMI fanno lo stesso. Calibrazione e impostazioni restano invariate.</string>
     <string name="consent_allow">Consenti e installa</string>
     <string name="err_network">Nessuna connessione al server degli aggiornamenti.</string>

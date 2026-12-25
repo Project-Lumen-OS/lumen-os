@@ -79,11 +79,11 @@
     <string name="blk_vendor">Ta aktualizacja nie obsługuje oprogramowania projektora</string>
     <string name="blk_vendor_body">Działa z oprogramowaniem %2$s. Projektor ma oprogramowanie %1$s. Na projektorze nic się nie zmieni. Poczekaj na aktualizację Lumen OS, która obsługuje to oprogramowanie.</string>
     <string name="blk_channel">Ta aktualizacja jest dla innej edycji Lumen OS (%1$s).</string>
-    <string name="blk_min_version">Ta aktualizacja wymaga Lumen OS %1$s lub nowszego. Użyj instalatora na komputer.</string>
+    <string name="blk_min_version">Ta aktualizacja wymaga Lumen OS %1$s lub nowszego. Zainstaluj Lumen OS ponownie według instrukcji dla Twojego projektora na lumen-os.net.</string>
     <string name="blk_thermal">Projektor jest teraz zbyt gorący. Spróbuj później.</string>
     <string name="blk_space">Za mało wolnego miejsca: potrzeba %1$s.</string>
     <string name="blk_engine">Usługa aktualizacji jest niedostępna. Uruchom ponownie projektor i spróbuj jeszcze raz.</string>
-    <string name="warn_blobs">Na tym projektorze brakuje składników chronionego wideo. Aktualizacja działa, ale chronione wideo wymaga kroku blobs instalatora na komputer.</string>
+    <string name="warn_blobs">Na tym projektorze brakuje składników chronionego wideo. Aktualizacja działa. Aby oglądać chronione wideo, zainstaluj Lumen OS ponownie według instrukcji dla Twojego projektora na lumen-os.net.</string>
     <string name="consent_body">Lumen OS skopiuje bez zmian własne pliki systemowe XGIMI projektora do aktualizacji. Nic nie jest nigdzie wysyłane. Własne aktualizacje XGIMI robią to samo. Kalibracja i ustawienia pozostają bez zmian.</string>
     <string name="consent_allow">Zezwól i zainstaluj</string>
     <string name="err_network">Brak połączenia z serwerem aktualizacji.</string>

@@ -6,6 +6,6 @@
     <string name="blk_not_marked">Diese Version ist noch nicht als funktionsfähig bestätigt. Lass den Projektor ein paar Minuten eingeschaltet und versuche es dann noch einmal.</string>
     <string name="blk_probe">Die Sicherheitsprüfung für Updates hat nicht geantwortet (%1$s). Starte den Projektor neu und versuche es noch einmal.</string>
     <string name="blk_active">Der Projektor wartet auf einen Neustart. Starte den Projektor neu und versuche es noch einmal.</string>
-    <string name="blk_partitions">Updates lassen sich in dieser Version nicht sicher installieren. Bitte nutze das Installationsprogramm für den Computer.</string>
-    <string name="blk_vab">Der Speicher dieses Projektors ist nicht für Updates eingerichtet (%1$s). Bitte nutze das Installationsprogramm für den Computer.</string>
+    <string name="blk_partitions">Updates lassen sich in dieser Version nicht sicher installieren. Bitte installiere Lumen OS neu, wie es die Anleitung für deinen Projektor auf lumen-os.net beschreibt.</string>
+    <string name="blk_vab">Der Speicher dieses Projektors ist nicht für Updates eingerichtet (%1$s). Bitte installiere Lumen OS neu, wie es die Anleitung für deinen Projektor auf lumen-os.net beschreibt.</string>
 </resources>

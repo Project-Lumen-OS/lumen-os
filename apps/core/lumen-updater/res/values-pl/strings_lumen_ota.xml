@@ -6,6 +6,6 @@
     <string name="blk_not_marked">Ta wersja nie została jeszcze potwierdzona jako działająca. Zostaw projektor włączony na kilka minut, a potem spróbuj jeszcze raz.</string>
     <string name="blk_probe">Kontrola bezpieczeństwa aktualizacji nie odpowiedziała (%1$s). Uruchom ponownie projektor i spróbuj jeszcze raz.</string>
     <string name="blk_active">Projektor czeka na ponowne uruchomienie. Uruchom ponownie projektor i spróbuj jeszcze raz.</string>
-    <string name="blk_partitions">W tej wersji aktualizacji nie da się bezpiecznie zainstalować. Użyj instalatora na komputer.</string>
-    <string name="blk_vab">Pamięć tego projektora nie jest przygotowana do aktualizacji (%1$s). Użyj instalatora na komputer.</string>
+    <string name="blk_partitions">W tej wersji aktualizacji nie da się bezpiecznie zainstalować. Zainstaluj Lumen OS ponownie według instrukcji dla Twojego projektora na lumen-os.net.</string>
+    <string name="blk_vab">Pamięć tego projektora nie jest przygotowana do aktualizacji (%1$s). Zainstaluj Lumen OS ponownie według instrukcji dla Twojego projektora na lumen-os.net.</string>
 </resources>

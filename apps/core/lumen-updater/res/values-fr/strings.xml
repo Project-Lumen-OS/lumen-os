@@ -78,11 +78,11 @@
     <string name="blk_vendor">Cette mise à jour ne prend pas en charge le firmware de votre projecteur</string>
     <string name="blk_vendor_body">Elle fonctionne avec le firmware %2$s. Votre projecteur a le firmware %1$s. Rien ne change sur votre projecteur. Attendez une mise à jour de Lumen OS qui prend en charge votre firmware.</string>
     <string name="blk_channel">Cette mise à jour est destinée à une autre édition de Lumen OS (%1$s).</string>
-    <string name="blk_min_version">Cette mise à jour nécessite Lumen OS %1$s ou plus récent. Utilisez l’installateur pour ordinateur.</string>
+    <string name="blk_min_version">Cette mise à jour nécessite Lumen OS %1$s ou plus récent. Réinstallez Lumen OS en suivant le guide de votre projecteur sur lumen-os.net.</string>
     <string name="blk_thermal">Le projecteur est trop chaud pour le moment. Réessayez plus tard.</string>
     <string name="blk_space">Espace libre insuffisant : %1$s nécessaires.</string>
     <string name="blk_engine">Le service de mise à jour n’est pas disponible. Redémarrez le projecteur et réessayez.</string>
-    <string name="warn_blobs">Les composants de vidéo protégée sont absents de ce projecteur. La mise à jour fonctionne, mais la vidéo protégée nécessite l’étape blobs de l’installateur pour ordinateur.</string>
+    <string name="warn_blobs">Les composants de vidéo protégée sont absents de ce projecteur. La mise à jour fonctionne. Pour la vidéo protégée, réinstallez Lumen OS en suivant le guide de votre projecteur sur lumen-os.net.</string>
     <string name="consent_body">Lumen OS copiera sans modification les fichiers système XGIMI du projecteur dans la mise à jour. Rien n’est envoyé nulle part. Les mises à jour de XGIMI font de même. Le calibrage et les réglages restent intacts.</string>
     <string name="consent_allow">Autoriser et installer</string>
     <string name="err_network">Pas de connexion au serveur de mises à jour.</string>

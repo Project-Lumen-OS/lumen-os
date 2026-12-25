@@ -6,6 +6,6 @@
     <string name="blk_not_marked">Le bon fonctionnement de cette version n’est pas encore confirmé. Laissez le projecteur allumé quelques minutes, puis réessayez.</string>
     <string name="blk_probe">La vérification de sécurité des mises à jour n’a pas répondu (%1$s). Redémarrez le projecteur et réessayez.</string>
     <string name="blk_active">Le projecteur attend un redémarrage. Redémarrez le projecteur et réessayez.</string>
-    <string name="blk_partitions">Les mises à jour ne peuvent pas être installées sans risque sur cette version. Utilisez l’installateur pour ordinateur.</string>
-    <string name="blk_vab">Le stockage de ce projecteur n’est pas prévu pour les mises à jour (%1$s). Utilisez l’installateur pour ordinateur.</string>
+    <string name="blk_partitions">Les mises à jour ne peuvent pas être installées sans risque sur cette version. Réinstallez Lumen OS en suivant le guide de votre projecteur sur lumen-os.net.</string>
+    <string name="blk_vab">Le stockage de ce projecteur n’est pas prévu pour les mises à jour (%1$s). Réinstallez Lumen OS en suivant le guide de votre projecteur sur lumen-os.net.</string>
 </resources>

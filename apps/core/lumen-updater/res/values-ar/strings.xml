@@ -81,11 +81,11 @@
     <string name="blk_vendor">هذا التحديث لا يدعم البرنامج الثابت لجهاز العرض لديك</string>
     <string name="blk_vendor_body">يعمل مع البرنامج الثابت %2$s. البرنامج الثابت لجهاز العرض لديك هو %1$s. لن يتغير شيء في جهاز العرض. يُرجى انتظار تحديث Lumen OS يدعم البرنامج الثابت لديك.</string>
     <string name="blk_channel">هذا التحديث مخصص لإصدار آخر من Lumen OS ‏(%1$s).</string>
-    <string name="blk_min_version">يتطلب هذا التحديث Lumen OS %1$s أو أحدث. يُرجى استخدام برنامج التثبيت على الكمبيوتر.</string>
+    <string name="blk_min_version">يتطلب هذا التحديث Lumen OS %1$s أو أحدث. يُرجى تثبيت Lumen OS من جديد كما يشرح دليل جهاز العرض على lumen-os.net.</string>
     <string name="blk_thermal">جهاز العرض ساخن جدًا الآن. حاول لاحقًا.</string>
     <string name="blk_space">لا توجد مساحة كافية: يلزم %1$s.</string>
     <string name="blk_engine">خدمة التحديث غير متاحة. أعِد تشغيل جهاز العرض ثم حاول مرة أخرى.</string>
-    <string name="warn_blobs">مكونات الفيديو المحمي مفقودة على جهاز العرض هذا. يعمل التحديث، لكن الفيديو المحمي يتطلب خطوة blobs في برنامج التثبيت على الكمبيوتر.</string>
+    <string name="warn_blobs">مكونات الفيديو المحمي مفقودة على جهاز العرض هذا. يعمل التحديث. لمشاهدة الفيديو المحمي، ثبّت Lumen OS من جديد كما يشرح دليل جهاز العرض على lumen-os.net.</string>
     <string name="consent_body">سينسخ Lumen OS ملفات نظام XGIMI الخاصة بجهاز العرض إلى التحديث دون أي تغيير. لا يُرسَل أي شيء إلى أي مكان. تفعل تحديثات XGIMI نفسها الشيء ذاته. تبقى المعايرة والإعدادات كما هي.</string>
     <string name="consent_allow">السماح والتثبيت</string>
     <string name="err_network">لا يوجد اتصال بخادم التحديثات.</string>

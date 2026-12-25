@@ -6,6 +6,6 @@
     <string name="blk_not_marked">このバージョンが正常に動作することはまだ確認されていません。プロジェクターの電源を数分間入れたままにしてから、もう一度お試しください。</string>
     <string name="blk_probe">アップデートの安全確認から応答がありません（%1$s）。プロジェクターを再起動してもう一度お試しください。</string>
     <string name="blk_active">プロジェクターは再起動を待っています。プロジェクターを再起動してもう一度お試しください。</string>
-    <string name="blk_partitions">このバージョンではアップデートを安全にインストールできません。パソコン用インストーラーをご利用ください。</string>
-    <string name="blk_vab">このプロジェクターのストレージはアップデート用に設定されていません（%1$s）。パソコン用インストーラーをご利用ください。</string>
+    <string name="blk_partitions">このバージョンではアップデートを安全にインストールできません。lumen-os.net にあるお使いのプロジェクターのガイドに従って、Lumen OS をもう一度インストールしてください。</string>
+    <string name="blk_vab">このプロジェクターのストレージはアップデート用に設定されていません（%1$s）。lumen-os.net にあるお使いのプロジェクターのガイドに従って、Lumen OS をもう一度インストールしてください。</string>
 </resources>

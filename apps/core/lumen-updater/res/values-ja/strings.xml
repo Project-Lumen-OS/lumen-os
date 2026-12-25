@@ -76,11 +76,11 @@
     <string name="blk_vendor">このアップデートはお使いのプロジェクターのファームウェアに対応していません</string>
     <string name="blk_vendor_body">対応ファームウェアは %2$s です。お使いのプロジェクターのファームウェアは %1$s です。プロジェクターには何も変更されません。お使いのファームウェアに対応した Lumen OS のアップデートをお待ちください。</string>
     <string name="blk_channel">このアップデートは別の Lumen OS エディション（%1$s）向けです。</string>
-    <string name="blk_min_version">このアップデートには Lumen OS %1$s 以降が必要です。パソコン用インストーラーをご利用ください。</string>
+    <string name="blk_min_version">このアップデートには Lumen OS %1$s 以降が必要です。lumen-os.net にあるお使いのプロジェクターのガイドに従って、Lumen OS をもう一度インストールしてください。</string>
     <string name="blk_thermal">プロジェクターが高温になっています。後でもう一度お試しください。</string>
     <string name="blk_space">空き容量が不足しています: %1$s 必要です。</string>
     <string name="blk_engine">アップデートサービスを利用できません。プロジェクターを再起動してもう一度お試しください。</string>
-    <string name="warn_blobs">このプロジェクターには保護された動画用のコンポーネントがありません。アップデートは可能ですが、保護された動画にはパソコン用インストーラーの blobs の手順が必要です。</string>
+    <string name="warn_blobs">このプロジェクターには保護された動画用のコンポーネントがありません。アップデートは可能です。保護された動画を見るには、lumen-os.net にあるお使いのプロジェクターのガイドに従って、Lumen OS をもう一度インストールしてください。</string>
     <string name="consent_body">Lumen OS は、このプロジェクター自身の XGIMI システムファイルを変更せずにアップデートへコピーします。どこにも送信されません。XGIMI 自身のアップデートも同じ方法です。キャリブレーションと設定はそのまま残ります。</string>
     <string name="consent_allow">許可してインストール</string>
     <string name="err_network">アップデートサーバーに接続できません。</string>

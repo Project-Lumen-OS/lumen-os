@@ -112,11 +112,11 @@
     <string name="blk_vendor">This update does not support your projector firmware</string>
     <string name="blk_vendor_body">It works with projector firmware %2$s. Your projector has firmware %1$s. Nothing changes on your projector. Please wait for a Lumen OS update that supports your firmware.</string>
     <string name="blk_channel">This update is for another Lumen OS edition (%1$s).</string>
-    <string name="blk_min_version">This update needs Lumen OS %1$s or newer. Please use the computer installer.</string>
+    <string name="blk_min_version">This update needs Lumen OS %1$s or newer. Please install Lumen OS again, as the guide for your projector on lumen-os.net says.</string>
     <string name="blk_thermal">The projector is too warm right now. Try again later.</string>
     <string name="blk_space">Not enough free space: %1$s needed.</string>
     <string name="blk_engine">The update service is not available. Restart the projector and try again.</string>
-    <string name="warn_blobs">Protected-video components are missing on this projector. The update works, but protected video needs the blobs step of the computer installer.</string>
+    <string name="warn_blobs">Protected-video components are missing on this projector. The update works. For protected video, install Lumen OS again, as the guide for your projector on lumen-os.net says.</string>
 
     <!-- one-time consent: XGIMI firmware copied unchanged to the other slot (the text says it in plain words) -->
     <string name="consent_title">@string/lumen_allow_copying_the_xgimi_files</string>

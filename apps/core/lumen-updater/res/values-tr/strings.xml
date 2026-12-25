@@ -77,11 +77,11 @@
     <string name="blk_vendor">Bu güncelleme projektörünüzün donanım yazılımını desteklemiyor</string>
     <string name="blk_vendor_body">%2$s donanım yazılımıyla çalışır. Projektörünüzde %1$s donanım yazılımı var. Projektörünüzde hiçbir şey değişmez. Donanım yazılımınızı destekleyen bir Lumen OS güncellemesini bekleyin.</string>
     <string name="blk_channel">Bu güncelleme başka bir Lumen OS sürümü için (%1$s).</string>
-    <string name="blk_min_version">Bu güncelleme için Lumen OS %1$s veya daha yenisi gerekir. Lütfen bilgisayar yükleyicisini kullanın.</string>
+    <string name="blk_min_version">Bu güncelleme için Lumen OS %1$s veya daha yenisi gerekir. Lütfen lumen-os.net adresindeki projektörünüze ait kılavuza göre Lumen OS’u yeniden yükleyin.</string>
     <string name="blk_thermal">Projektör şu anda çok sıcak. Daha sonra tekrar deneyin.</string>
     <string name="blk_space">Yeterli boş alan yok: %1$s gerekiyor.</string>
     <string name="blk_engine">Güncelleme hizmeti kullanılamıyor. Projektörü yeniden başlatıp tekrar deneyin.</string>
-    <string name="warn_blobs">Bu projektörde korumalı video bileşenleri eksik. Güncelleme çalışır, ancak korumalı video için bilgisayar yükleyicisinin blobs adımı gerekir.</string>
+    <string name="warn_blobs">Bu projektörde korumalı video bileşenleri eksik. Güncelleme çalışır. Korumalı video için lumen-os.net adresindeki projektörünüze ait kılavuza göre Lumen OS’u yeniden yükleyin.</string>
     <string name="consent_body">Lumen OS, projektörün kendi XGIMI sistem dosyalarını değiştirmeden güncellemeye kopyalar. Hiçbir şey bir yere gönderilmez. XGIMI’nin kendi güncellemeleri de aynısını yapar. Kalibrasyon ve ayarlar olduğu gibi kalır.</string>
     <string name="consent_allow">İzin ver ve yükle</string>
     <string name="err_network">Güncelleme sunucusuna bağlantı yok.</string>

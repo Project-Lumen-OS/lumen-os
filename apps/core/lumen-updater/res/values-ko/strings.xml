@@ -76,11 +76,11 @@
     <string name="blk_vendor">이 업데이트는 프로젝터의 펌웨어를 지원하지 않습니다</string>
     <string name="blk_vendor_body">지원하는 펌웨어는 %2$s입니다. 프로젝터의 펌웨어는 %1$s입니다. 프로젝터에는 아무것도 바뀌지 않습니다. 사용 중인 펌웨어를 지원하는 Lumen OS 업데이트를 기다려 주세요.</string>
     <string name="blk_channel">이 업데이트는 다른 Lumen OS 에디션용입니다(%1$s).</string>
-    <string name="blk_min_version">이 업데이트에는 Lumen OS %1$s 이상이 필요합니다. 컴퓨터용 설치 프로그램을 사용하세요.</string>
+    <string name="blk_min_version">이 업데이트에는 Lumen OS %1$s 이상이 필요합니다. lumen-os.net에 있는 이 프로젝터용 가이드에 따라 Lumen OS를 다시 설치하세요.</string>
     <string name="blk_thermal">지금은 프로젝터 온도가 너무 높습니다. 나중에 다시 시도하세요.</string>
     <string name="blk_space">여유 공간이 부족합니다. %1$s 필요합니다.</string>
     <string name="blk_engine">업데이트 서비스를 사용할 수 없습니다. 프로젝터를 다시 시작한 후 다시 시도하세요.</string>
-    <string name="warn_blobs">이 프로젝터에 보호된 동영상 구성요소가 없습니다. 업데이트는 가능하지만 보호된 동영상을 재생하려면 컴퓨터용 설치 프로그램의 blobs 단계가 필요합니다.</string>
+    <string name="warn_blobs">이 프로젝터에 보호된 동영상 구성요소가 없습니다. 업데이트는 가능합니다. 보호된 동영상을 재생하려면 lumen-os.net에 있는 이 프로젝터용 가이드에 따라 Lumen OS를 다시 설치하세요.</string>
     <string name="consent_body">Lumen OS가 이 프로젝터의 XGIMI 시스템 파일을 변경 없이 업데이트에 복사합니다. 어디에도 전송되지 않습니다. XGIMI의 자체 업데이트도 같은 방식입니다. 보정과 설정은 그대로 유지됩니다.</string>
     <string name="consent_allow">허용하고 설치</string>
     <string name="err_network">업데이트 서버에 연결할 수 없습니다.</string>

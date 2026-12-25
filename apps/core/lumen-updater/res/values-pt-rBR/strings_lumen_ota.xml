@@ -6,6 +6,6 @@
     <string name="blk_not_marked">Ainda não foi confirmado que esta versão funciona bem. Deixe o projetor ligado por alguns minutos e tente de novo.</string>
     <string name="blk_probe">A verificação de segurança das atualizações não respondeu (%1$s). Reinicie o projetor e tente de novo.</string>
     <string name="blk_active">O projetor está aguardando um reinício. Reinicie o projetor e tente de novo.</string>
-    <string name="blk_partitions">Nesta versão as atualizações não podem ser instaladas com segurança. Use o instalador para computador.</string>
-    <string name="blk_vab">O armazenamento deste projetor não está preparado para atualizações (%1$s). Use o instalador para computador.</string>
+    <string name="blk_partitions">Nesta versão as atualizações não podem ser instaladas com segurança. Instale o Lumen OS novamente seguindo o guia do seu projetor em lumen-os.net.</string>
+    <string name="blk_vab">O armazenamento deste projetor não está preparado para atualizações (%1$s). Instale o Lumen OS novamente seguindo o guia do seu projetor em lumen-os.net.</string>
 </resources>

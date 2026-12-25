@@ -78,11 +78,11 @@
     <string name="blk_vendor">Esta atualização não é compatível com o firmware do seu projetor</string>
     <string name="blk_vendor_body">Ela funciona com o firmware %2$s. Seu projetor tem o firmware %1$s. Nada muda no seu projetor. Aguarde uma atualização do Lumen OS compatível com o seu firmware.</string>
     <string name="blk_channel">Esta atualização é para outra edição do Lumen OS (%1$s).</string>
-    <string name="blk_min_version">Esta atualização precisa do Lumen OS %1$s ou mais recente. Use o instalador para computador.</string>
+    <string name="blk_min_version">Esta atualização precisa do Lumen OS %1$s ou mais recente. Instale o Lumen OS novamente seguindo o guia do seu projetor em lumen-os.net.</string>
     <string name="blk_thermal">O projetor está quente demais agora. Tente mais tarde.</string>
     <string name="blk_space">Espaço livre insuficiente: são necessários %1$s.</string>
     <string name="blk_engine">O serviço de atualização não está disponível. Reinicie o projetor e tente de novo.</string>
-    <string name="warn_blobs">Faltam neste projetor os componentes de vídeo protegido. A atualização funciona, mas o vídeo protegido precisa da etapa blobs do instalador para computador.</string>
+    <string name="warn_blobs">Faltam neste projetor os componentes de vídeo protegido. A atualização funciona. Para o vídeo protegido, instale o Lumen OS novamente seguindo o guia do seu projetor em lumen-os.net.</string>
     <string name="consent_body">O Lumen OS vai copiar sem alterações os próprios arquivos de sistema XGIMI do projetor para a atualização. Nada é enviado para lugar nenhum. As próprias atualizações da XGIMI fazem o mesmo. A calibração e as configurações continuam como estão.</string>
     <string name="consent_allow">Permitir e instalar</string>
     <string name="err_network">Sem conexão com o servidor de atualizações.</string>

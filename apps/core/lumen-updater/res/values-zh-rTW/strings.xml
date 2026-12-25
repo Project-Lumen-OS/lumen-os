@@ -76,11 +76,11 @@
     <string name="blk_vendor">此更新不支援你投影機的韌體</string>
     <string name="blk_vendor_body">它支援韌體 %2$s。你的投影機韌體為 %1$s。投影機上不會有任何變更。請等候支援你韌體的 Lumen OS 更新。</string>
     <string name="blk_channel">此更新適用於另一個 Lumen OS 版本（%1$s）。</string>
-    <string name="blk_min_version">此更新需要 Lumen OS %1$s 或更新版本。請使用電腦安裝程式。</string>
+    <string name="blk_min_version">此更新需要 Lumen OS %1$s 或更新版本。請依照 lumen-os.net 上適用於你的投影機的指南重新安裝 Lumen OS。</string>
     <string name="blk_thermal">投影機目前溫度過高，請稍後再試。</string>
     <string name="blk_space">可用空間不足：需要 %1$s。</string>
     <string name="blk_engine">更新服務無法使用。請重新啟動投影機後再試一次。</string>
-    <string name="warn_blobs">這台投影機缺少受保護影片元件。更新可以進行，但受保護影片需要電腦安裝程式的 blobs 步驟。</string>
+    <string name="warn_blobs">這台投影機缺少受保護影片元件。更新可以進行。要觀看受保護影片，請依照 lumen-os.net 上適用於你的投影機的指南重新安裝 Lumen OS。</string>
     <string name="consent_body">Lumen OS 會將這台投影機自己的 XGIMI 系統檔案原封不動地複製到更新中。不會傳送任何內容。XGIMI 自己的更新也是這樣做。校正和設定保持不變。</string>
     <string name="consent_allow">允許並安裝</string>
     <string name="err_network">無法連線到更新伺服器。</string>
