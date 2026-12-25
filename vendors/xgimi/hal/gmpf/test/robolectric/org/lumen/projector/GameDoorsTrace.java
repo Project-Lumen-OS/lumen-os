@@ -164,8 +164,7 @@ public abstract class GameDoorsTrace extends GmpfSession {
     @Test public final void anInputWithAConsoleGetsTheGameModeAndGivesItBack() {
         start(BASIC_HFR);
         prop(new int[] {GAME_WAITS, AUTO, BASIC_HFR});
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
-        Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
+        for (String over : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), over, 1);
         SharedPreferences file = app.getSharedPreferences("lumen_game", Context.MODE_PRIVATE);
         file.edit().putBoolean("console_port_1", true).commit();
         GmpfGame.install(app);
