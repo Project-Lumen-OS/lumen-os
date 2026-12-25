@@ -21,12 +21,12 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   (`apps/core/lumen-core/manifest/lumen-core.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 14, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+- Levels: `CoreProtocol.API` = 15, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
   `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -272,11 +272,11 @@ loader; a kernel without a profile row loads nothing.
   Core is updated (a newer Core lifts it).
 - Core loads a module's kernel modules again after every boot (once the boot completed, `mode auto`) while it wants
   them (it asked `load`, not `unload`), sets its declared parameters again (`kmod.param`: only a key its row declares,
-  only `/sys/module/NAME/parameters/KEY`),
+  only `/sys/module/NAME/parameters/KEY`; with `keys` and `values`, level 15, several in one request to the loader),
   loads the new build after an update, unloads them when the module asks or is removed (the hub too when no other
   client needs it). A module's process dying changes nothing.
 - No request is lost. Init ignores the start of a oneshot that still runs, so a request that came while the loader was
-  just ending was lost (so in the images up to the betas of 2026-12-25). Every request leaves the mark
+  just ending was lost (so in the images whose own Core is below level 15). Every request leaves the mark
   `sys.lumen.kmod.more`, and init starts the loader once more when it has ended and the mark is there; a request that
   has its answer is not served again. Core also sets a request without an answer again every 500 ms, the same with the
   same token (a Core from the Store on an older image), for 20 s at most. It asks for the loader's state only after

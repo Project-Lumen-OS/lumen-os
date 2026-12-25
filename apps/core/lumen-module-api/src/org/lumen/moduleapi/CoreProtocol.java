@@ -35,8 +35,9 @@ public final class CoreProtocol {
      * Level 13: {@link #HUD_LINE} (the module Picture HUD gives the line that was Core's own until then).
      * Level 14: the rates of signal.info one by one ({@link #KEY_RATE_MILLI}, {@link #KEY_VIDEO_MILLI},
      * {@link #KEY_PANEL_HZ}, {@link #KEY_ANDROID_CENTI}).
+     * Level 15: several parameters in one {@link #KMOD_PARAM}.
      */
-    public static final int API = 14;
+    public static final int API = 15;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -294,7 +295,10 @@ public final class CoreProtocol {
     /** kmod.unload: the caller's kernel modules out (the hub too when nothing else needs it); none after a boot. */
     public static final String KMOD_UNLOAD = "unload";
     /** kmod.param {@link #KEY_NAME} {@link #KEY_KEY} {@link #KEY_VALUE}: a parameter the caller's kmod.rows declares, of
-     *  a loaded module; Core keeps it and sets it again after each load. */
+     *  a loaded module; Core keeps it and sets it again after each load. Level 15: several at once with {@link #KEY_KEYS} and
+     *  {@link #KEY_VALUES} (parallel arrays) in place of the key and the value, set in this order in one request to the
+     *  loader. All are checked first: one that is refused, and none is kept. An older Core refuses the arrays
+     *  ({@link #KMOD_PARAM_KEY}). */
     public static final String KMOD_PARAM = "param";
     /** The loader's own verb (Core asks what is loaded); not a module's. */
     public static final String KMOD_STATE = "state";

@@ -156,8 +156,7 @@ public final class KernelModules implements CoreCalls.Capability {
                 return unload(pkg, true);
             case CoreProtocol.KMOD_PARAM:
                 if (pkg == null || !module) return refused(CoreProtocol.KMOD_CALLER);
-                return param(pkg, str(args, CoreProtocol.KEY_NAME), str(args, CoreProtocol.KEY_KEY),
-                        str(args, CoreProtocol.KEY_VALUE));
+                return param(pkg, str(args, CoreProtocol.KEY_NAME), wanted(args));
             default: return null;
         }
     }
@@ -362,20 +361,41 @@ public final class KernelModules implements CoreCalls.Capability {
         return r;
     }
 
-    private Map<String, Object> param(String pkg, String name, String key, String value) throws Exception {
-        if (name == null || key == null || value == null || !VALUE.matcher(value).matches()) {
-            return refused(CoreProtocol.KMOD_PARAM_KEY);
+    /**
+     * The parameters of a kmod.param call, in their order: several (keys, values; level 15) or one (key, value). Null when they
+     * are not whole.
+     */
+    private static Map<String, String> wanted(Map<String, Object> args) {
+        Object keys = args == null ? null : args.get(CoreProtocol.KEY_KEYS), values = args == null ? null : args.get(CoreProtocol.KEY_VALUES);
+        if (keys == null && values == null) {
+            keys = new String[] {str(args, CoreProtocol.KEY_KEY)};
+            values = new String[] {str(args, CoreProtocol.KEY_VALUE)};
         }
+        if (!(keys instanceof String[]) || !(values instanceof String[])) return null;
+        String[] k = (String[]) keys, v = (String[]) values;
+        if (k.length == 0 || k.length != v.length) return null;
+        Map<String, String> m = new LinkedHashMap<>();
+        for (int i = 0; i < k.length; i++) if (k[i] == null || v[i] == null || m.put(k[i], v[i]) != null) return null;
+        return m;
+    }
+
+    /** Keeps the parameters for every load and, when the module is loaded, sets them now, all in one request to the loader. */
+    private Map<String, Object> param(String pkg, String name, Map<String, String> wanted) throws Exception {
+        if (name == null || wanted == null) return refused(CoreProtocol.KMOD_PARAM_KEY);
+        for (String value : wanted.values()) if (!VALUE.matcher(value).matches()) return refused(CoreProtocol.KMOD_PARAM_KEY);
         Env e = env();
         if (e.profile == null) return refusal(pkg, e.reason);
         KmodRows.Row row = null;
         for (KmodRows.Row r : rowsOf(pkg, e.profile.name)) if (r.name.equals(name)) row = r;
-        if (row == null || !row.params.contains(key)) return refused(CoreProtocol.KMOD_PARAM_KEY);
-        unit.put(PARAM + pkg + "." + name + "." + key, value);
+        if (row == null || !row.params.containsAll(wanted.keySet())) return refused(CoreProtocol.KMOD_PARAM_KEY);
+        List<String> lines = new ArrayList<>();
+        for (Map.Entry<String, String> p : wanted.entrySet()) {
+            unit.put(PARAM + pkg + "." + name + "." + p.getKey(), p.getValue());
+            lines.add("param " + name + " " + p.getKey() + " " + p.getValue());
+        }
         refresh(e.profile.name);
         if (!row.sha256.equals(loaded.get(name))) return refused(CoreProtocol.KMOD_NOT_LOADED);
-        Map<String, Object> r = ask(CoreProtocol.KMOD_PARAM, e.profile.name, "user",
-                Collections.singletonList("param " + name + " " + key + " " + value), Collections.emptyMap());
+        Map<String, Object> r = ask(CoreProtocol.KMOD_PARAM, e.profile.name, "user", lines, Collections.emptyMap());
         r.putAll(info(pkg));
         return r;
     }

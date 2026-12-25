@@ -93,7 +93,7 @@ public final class CoreApiTest {
 
     @Test void theLevelAndTheOldestLevelStillAnswered() {
         Map<String, Object> r = link(A).call(CoreProtocol.OP_INFO);
-        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(14);
+        assertThat(r.get(CoreProtocol.KEY_API)).isEqualTo(15);
         assertThat(r.get(CoreProtocol.KEY_API_MIN)).isEqualTo(1);
         assertThat(CoreProtocol.API_MIN).isAtMost(CoreProtocol.API);
         assertThat((String[]) r.get(CoreProtocol.KEY_CAPABILITIES)).asList()

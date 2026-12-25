@@ -595,6 +595,34 @@ class KernelModulesTest {
         assertThat(reason(call("param", MODULE, "name", "lumen_test", "key", "mode", "value", "1"))).isEqualTo("no_profile");
     }
 
+    @Test void severalParametersGoInOneRequestAndAreCheckedBeforeOneIsKept() throws Exception {
+        call("load", MODULE);
+        unit.requests.clear();
+        String[] keys = {"mode", "peak"};
+        assertThat(reason(call("param", MODULE, "name", "lumen_test", "keys", keys, "values", new String[] {"3", "3405"}))).isEqualTo("ok");
+        assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\n"
+                + "param lumen_test mode 3\nparam lumen_test peak 3405\n");
+        assertThat(unit.store).containsAtLeast("param." + PKG + ".lumen_test.mode", "3", "param." + PKG + ".lumen_test.peak", "3405");
+        unit.requests.clear();
+        Object[][] refused = {
+                {"keys", new String[] {"mode", "nokey"}, "values", new String[] {"4", "4"}},
+                {"keys", keys, "values", new String[] {"4", "a b"}},
+                {"keys", keys, "values", new String[] {"4"}},
+                {"keys", keys, "values", new String[] {"4", null}},
+                {"keys", new String[] {"mode", null}, "values", new String[] {"4", "4"}},
+                {"keys", new String[] {"mode", "mode"}, "values", new String[] {"4", "5"}},
+                {"keys", new String[0], "values", new String[0]},
+                {"keys", keys},
+                {"values", new String[] {"4", "4"}},
+                {"keys", "mode", "values", "4"}};
+        for (Object[] a : refused) {
+            assertThat(reason(call("param", MODULE, "name", "lumen_test", a[0], a[1], a.length > 2 ? a[2] : "x", a.length > 2 ? a[3] : "x")))
+                    .isEqualTo("param");
+        }
+        assertThat(unit.store).containsAtLeast("param." + PKG + ".lumen_test.mode", "3", "param." + PKG + ".lumen_test.peak", "3405");
+        assertThat(unit.requests).isEmpty();
+    }
+
     /** Lumen HDR sets eight parameters: each was two requests to the loader, also while its kernel module was not loaded. */
     @Test void theStateIsAskedOnlyWhileItIsNotKnown() throws Exception {
         String state = "req REQ\ncore 100\nprofile k64\nmode auto\n";
