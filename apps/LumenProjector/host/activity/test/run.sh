@@ -25,7 +25,6 @@ S=$HERE/src/org/lumen/x50/projector
 python3 -B "$HOST/test/javac_list.py" "$HOST/test/javac_main.txt" A="$HERE" S="$S" G="$G" > "$OUT/main.txt"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" @"$OUT/main.txt"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ProjectorTest "$HERE" "$G"
-# the remote pairing is the shared apps/core/lumen-remote module: its tests are apps/core/lumen-remote/test/run.sh
 # x50-hdmi: HDMI / sound sequences, rules and the Android glue (stock analysis)
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HdmiAudioTest
 # the shared menu (apps/core/lumen-menu): the X50 adapter against every X50 family devices/<c>/menu.json

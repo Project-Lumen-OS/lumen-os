@@ -51,6 +51,14 @@ A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `ap
 A test stands in only for what is outside of the app: the device, a server, Android's answer to an install. It never holds
 a copy of the app's code.
 
+Tests that need hand-made stand-ins for classes of Android, because they play a whole world on virtual time or draw into a picture, get a set of
+their own: `lumen.stubs("pairing", "pairing", sources, files…)` takes the stand-ins out of `test/pairing/stubs`, the JUnit 5 tests out of
+`test/pairing/java`, and makes the task `pairingTest`, a part of `check`. The other tests of the module do not see them
+(`apps/core/lumen-remote/test/build.gradle.kts`).
+
+A test that asks something of every model reads what `lumen.models()` makes: the finished menu of each and `recipes.tsv`, its recipes, from the
+program that makes the packages.
+
 ## Tests that are scripts
 
 `tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, and the command. Each is a task:

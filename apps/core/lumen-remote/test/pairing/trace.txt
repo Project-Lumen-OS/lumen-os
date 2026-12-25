@@ -1,0 +1,360 @@
+== S01 trial first boot, empty data: the Z9X remote (000d:3841) held in pairing mode
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond F4:22:7A:00:00:01 LE
+     5.2 notify @7
+     5.7 confirm F4:22:7A:00:00:01 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow F4:22:7A:00:00:01
+     6.1 notify @2 / XGIMI RC
+    25.0 check 20s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S02 trial first boot: the X50 / RS30 remote (000d:3840)
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond 60:68:32:00:01:02 LE
+     5.2 notify @7
+     5.7 confirm 60:68:32:00:01:02 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow 60:68:32:00:01:02
+     6.1 notify @2 / XGIMI RC
+    25.0 check 20s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S03 trial first boot: the RC-S3R remote (000d:3843, name Xgimi-RC-S3R)
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond 14:C1:9F:00:01:03 LE
+     5.2 notify @7
+     5.7 confirm 14:C1:9F:00:01:03 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow 14:C1:9F:00:01:03
+     6.1 notify @2 / Xgimi-RC-S3R
+    25.0 check 20s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S04 trial first boot: an XGIMI remote named BLuetooth 4.0 RC (stock name list)
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:04 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:04 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:04
+     6.1 notify @2 / BLuetooth 4.0 RC
+    25.0 check 20s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S05 first boot: another XGIMI product discoverable nearby (never a remote)
+     3.0 scan low_latency
+    25.0 check 20s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S06 first boot: an advertiser carrying this projector's own adapter name
+     3.0 scan low_latency
+    25.0 check 20s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S07 first boot: a remote name in a non-connectable advertisement
+     3.0 scan low_latency
+    25.0 check 20s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S08 after setup, nothing bonded: remote advertising LE General Discoverable
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:08 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:08 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:08
+     6.1 notify @2 / XGIMI RC
+    25.0 check 20s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S09 after setup, nothing bonded: remote advertising no flags but the HID service
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:09 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:09 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:09
+     6.1 notify @2 / XGIMI RC
+    25.0 check 20s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S10 after setup, a remote is bonded: the user asks to pair, a remote named XGIMI Remote
+     5.0 notify @4 / @6
+     5.0 scan low_latency
+     6.2 scan stop
+     6.2 createBond C0:00:00:00:00:10 LE
+     6.2 notify @7
+     6.7 confirm C0:00:00:00:00:10 true
+     6.7 aborted PAIRING_REQUEST
+     7.1 hid-allow C0:00:00:00:00:10
+     7.1 notify @2 / XGIMI Remote
+    26.0 check 26s: scan off, connected=true bonded=2 mode=idle
+   setup events: yes
+== S11 after setup, the bonded remote is asleep: a NEW remote in pairing mode in the boot window
+     0.0 hid-allow F4:22:7A:00:00:01
+    10.0 scan low_latency
+    20.0 hid-allow F4:22:7A:00:00:01
+    30.0 hid-allow F4:22:7A:00:00:01
+    40.0 hid-allow F4:22:7A:00:00:01
+    45.0 check 45s: scan low_latency, connected=false bonded=1 mode=recover
+   setup events: no
+== S12 after setup, the bonded remote was reset (lost its keys): it advertises pairing mode
+     0.0 hid-allow F4:22:7A:00:00:01
+    10.0 scan low_latency
+    15.2 scan stop
+    15.2 removeBond F4:22:7A:00:00:01
+    15.5 createBond F4:22:7A:00:00:01 LE
+    15.5 notify @7
+    16.0 confirm F4:22:7A:00:00:01 true
+    16.0 aborted PAIRING_REQUEST
+    16.4 hid-allow F4:22:7A:00:00:01
+    16.4 notify @2 / XGIMI RC
+    42.0 check 42s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S13 after setup, no remote anywhere: the scan budget (fast, then balanced, then off)
+     3.0 scan low_latency
+    60.0 check 1min: scan low_latency, connected=false bonded=0 mode=new
+   120.0 scan stop
+   120.0 scan balanced
+   180.0 check 3min: scan balanced, connected=false bonded=0 mode=new
+  1620.0 scan stop
+  1620.0 scan balanced
+  3120.0 scan stop
+  3120.0 scan balanced
+  3600.0 scan stop
+  3660.0 check 61min: scan off, connected=false bonded=0 mode=idle
+   setup events: no
+== S14 after setup, nothing bonded, Bluetooth headphones connected: radio sharing
+     3.0 scan low_power
+    10.0 check 10s: scan low_power, connected=false bonded=0 mode=new
+   setup events: no
+== S15 first boot: the remote asks for a PIN (variant 0): left to the system dialog
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:15 LE
+     5.2 notify @7
+     5.7 system-pairing-dialog
+    13.0 check 13s: scan off, connected=false bonded=0 mode=new
+   setup events: yes
+== S16 after setup: the user removes the only remote's bond (remote lost)
+    10.0 removeBond F4:22:7A:00:00:01
+    12.3 scan low_latency
+    15.3 prompt no XGIMI remote bonded any more
+    30.0 check 30s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: yes
+== S17 trial: Bluetooth runtime permissions missing at first start (no default grant)
+     0.0 self-grant BLUETOOTH_SCAN
+     0.0 self-grant BLUETOOTH_CONNECT
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond F4:22:7A:00:00:01 LE
+     5.2 notify @7
+     5.7 confirm F4:22:7A:00:00:01 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow F4:22:7A:00:00:01
+     6.1 notify @2 / XGIMI RC
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S18 reboot with a bonded remote that is awake: it must come back by itself, no prompt
+     0.0 hid-allow F4:22:7A:00:00:01
+    93.0 check 93s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S19 Bluetooth off, then on again (first boot, no remote)
+     3.0 scan low_latency
+     5.0 scan stop (adapter off)
+    10.0 check off: scan off, connected=false bonded=0 mode=idle
+    13.0 scan low_latency
+    20.0 check on: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S20 screen off and on (first boot, no remote)
+     3.0 scan low_latency
+     5.0 scan stop
+    10.0 check off: scan off, connected=false bonded=0 mode=idle
+    12.0 scan low_latency
+    20.0 check on: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S21 trial first boot: an XGIMI remote named in Chinese (RS30 stock name 极米遥控器)
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:21 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:21 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:21
+     6.1 notify @2 / 极米遥控器
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S22 after setup: the user asks to pair, a Bluetooth LE keyboard in pairing mode
+     3.0 scan low_latency
+     5.0 notify @4 / @6
+     6.2 scan stop
+     6.2 createBond C0:00:00:00:00:22 LE
+     6.2 notify @7
+     6.7 confirm C0:00:00:00:00:22 true
+     6.7 aborted PAIRING_REQUEST
+     7.1 hid-allow C0:00:00:00:00:22
+     7.1 notify @2 / Logitech K380
+    26.0 check 26s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S23 first boot: the same keyboard in pairing mode, nobody asked: never bonded unattended
+     3.0 scan low_latency
+    25.0 check 25s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S24 first boot: the XGIMI music controller (X_Remote) in pairing mode: not a remote
+     3.0 scan low_latency
+    25.0 check 25s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S25 trial on a Z9X with an X50 remote, permissions not granted by default, self-grant works
+     0.0 self-grant BLUETOOTH_SCAN
+     0.0 self-grant BLUETOOTH_CONNECT
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:25 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:25 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:25
+     6.1 notify @2 / XGIMI RC
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S26 the app process restarts 30 min after boot (not a boot), the bonded remote is awake, the stack does not reconnect it
+  1799.0 hid-allow F4:22:7A:00:00:01
+  1814.0 check 15s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S27 trial first boot (RS30): the remote's pairing advert carries the stock mark, its flags no discoverable bit
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:27 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:27 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:27
+     6.1 notify @2 / XGIMI RC
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S28 trial first boot: the pairing advert has the stock mark and no name (the name only in the scan response)
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:28 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:28 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:28
+     6.1 notify @2
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S29 first boot: the music controller's mark without a name: not a remote
+     3.0 scan low_latency
+    25.0 check 25s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S30 trial first boot: a table remote with flags but no discoverable bit and no mark (stock checks no flags)
+     3.0 scan low_latency
+     5.2 scan stop
+     5.2 createBond C0:00:00:00:00:30 LE
+     5.2 notify @7
+     5.7 confirm C0:00:00:00:00:30 true
+     5.7 aborted PAIRING_REQUEST
+     6.1 hid-allow C0:00:00:00:00:30
+     6.1 notify @2 / XGIMI RC
+    25.0 check 25s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S31 after setup, nothing bonded: the same advert without discoverable bit or mark is not bonded
+     3.0 scan low_latency
+    25.0 check 25s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S32 first boot: another device with the 0x000D company id and no HID service
+     3.0 scan low_latency
+    25.0 check 25s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S33 after setup, the bonded remote was reset: its pairing advert has the stock mark, no Limited flag
+     0.0 hid-allow F4:22:7A:00:00:33
+    10.0 scan low_latency
+    15.2 scan stop
+    15.2 removeBond F4:22:7A:00:00:33
+    15.5 createBond F4:22:7A:00:00:33 LE
+    15.5 notify @7
+    16.0 confirm F4:22:7A:00:00:33 true
+    16.0 aborted PAIRING_REQUEST
+    16.4 hid-allow F4:22:7A:00:00:33
+    16.4 notify @2 / XGIMI RC
+    42.0 check 42s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S34 X50 (live 2026-11-29): an old XGIMI RC bonded and gone, the Xgimi-RC-X50 (000d:3843) in use links at boot, a keyboard bonded too, the remembered addresses hold another projector's remote
+     0.0 hid-allow 60:68:32:00:01:02
+     0.0 hid-allow E0:72:A1:00:01:05
+    93.0 check 93s: scan off, connected=true bonded=2 mode=idle
+   setup events: yes
+== S35 HB (live 2026-11-29): an old XGIMI RC bonded and gone, the Xgimi-RC-Z9XHB (000d:3843) in use; standby, then a wake that its key follows
+     0.0 hid-allow F4:22:7A:00:01:06
+    75.0 check 75s: scan off, connected=true bonded=2 mode=idle
+   135.0 hid-allow F4:22:7A:00:01:06
+   135.0 hid-allow C8:85:41:00:01:04
+   227.0 check wake +92s: scan off, connected=true bonded=2 mode=idle
+   setup events: yes
+== S36 a bonded remote the stack has no name for, its input device has a table HID id (000d:3843): the remote, also while it sleeps
+     3.0 scan low_latency
+    33.0 scan stop
+    93.0 check used: scan off, connected=true bonded=1 mode=idle
+   103.0 hid-allow E0:72:A1:00:00:36
+   113.0 hid-allow E0:72:A1:00:00:36
+   113.0 scan low_latency
+   123.0 hid-allow E0:72:A1:00:00:36
+   133.0 hid-allow E0:72:A1:00:00:36
+   143.0 hid-allow E0:72:A1:00:00:36
+   153.0 hid-allow E0:72:A1:00:00:36
+   163.0 hid-allow E0:72:A1:00:00:36
+   163.0 prompt no XGIMI remote connected 60 s after the wake
+   173.0 hid-allow E0:72:A1:00:00:36
+   173.0 check asleep: scan low_latency, connected=false bonded=1 mode=recover
+   setup events: yes
+== S37 X50: only the old XGIMI RC bonded and it never comes back: the remote-lost prompt still shows
+     0.0 hid-allow 60:68:32:00:01:02
+    10.0 scan low_latency
+    20.0 hid-allow 60:68:32:00:01:02
+    30.0 hid-allow 60:68:32:00:01:02
+    40.0 hid-allow 60:68:32:00:01:02
+    50.0 hid-allow 60:68:32:00:01:02
+    60.0 hid-allow 60:68:32:00:01:02
+    60.0 prompt no XGIMI remote connected 60 s after the wake
+    70.0 hid-allow 60:68:32:00:01:02
+    75.0 check 75s: scan low_latency, connected=false bonded=1 mode=recover
+   setup events: no
+== S38 only the XGIMI music controller (000d:3839) bonded and connected: never counted as the remote
+     3.0 scan low_latency
+    60.0 prompt no XGIMI remote bonded any more
+    75.0 check 75s: scan low_latency, connected=false bonded=0 mode=new
+   setup events: no
+== S39 smart plug power-on, default settings: the bonded remote sleeps, no remote-lost prompt (stock)
+     0.0 hid-allow F4:22:7A:00:00:39
+    10.0 scan low_latency
+    20.0 hid-allow F4:22:7A:00:00:39
+    30.0 hid-allow F4:22:7A:00:00:39
+    40.0 hid-allow F4:22:7A:00:00:39
+    50.0 hid-allow F4:22:7A:00:00:39
+    60.0 hid-allow F4:22:7A:00:00:39
+    70.0 hid-allow F4:22:7A:00:00:39
+    75.0 check 75s: scan low_latency, connected=false bonded=1 mode=recover
+   setup events: no
+== S40 default settings: the only remote's bond is removed, no remote-lost prompt (stock); a remote held in pairing mode still pairs by itself
+    10.0 removeBond F4:22:7A:00:00:40
+    12.3 scan low_latency
+    30.0 check 30s: scan low_latency, connected=false bonded=0 mode=new
+    30.2 scan stop
+    30.2 createBond C0:00:00:00:00:40 LE
+    30.2 notify @7
+    30.7 confirm C0:00:00:00:00:40 true
+    30.7 aborted PAIRING_REQUEST
+    31.1 hid-allow C0:00:00:00:00:40
+    31.1 notify @2 / XGIMI RC
+    50.0 check 50s: scan off, connected=true bonded=1 mode=idle
+   setup events: yes
+== S41 smart plug power-on with the reminder on: it shows after 60 s
+     0.0 hid-allow F4:22:7A:00:00:41
+    10.0 scan low_latency
+    20.0 hid-allow F4:22:7A:00:00:41
+    30.0 hid-allow F4:22:7A:00:00:41
+    40.0 hid-allow F4:22:7A:00:00:41
+    50.0 hid-allow F4:22:7A:00:00:41
+    60.0 hid-allow F4:22:7A:00:00:41
+    60.0 prompt no XGIMI remote connected 60 s after the wake
+    70.0 hid-allow F4:22:7A:00:00:41
+    75.0 check 75s: scan low_latency, connected=false bonded=1 mode=recover
+   setup events: no

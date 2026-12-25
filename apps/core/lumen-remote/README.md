@@ -116,21 +116,19 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
 Nothing comes from stock: the first boot runs the setup window, which bonds a remote held in pairing mode.
 SCAN and CONNECT come from the image's default-permissions file at the first boot of the user, and the module
 grants them to itself (GRANT_RUNTIME_PERMISSIONS, platform key) when they are missing; BLUETOOTH_PRIVILEGED is a
-signature grant (the build of the image writes the list of the privileged apps for the HB). `test/`
-scenario S01, S02, S17, S21 and S25 prove it on the fake Bluetooth world.
+signature grant (the build of the image writes the list of the privileged apps for the HB). The scenarios
+S01, S02, S17, S21 and S25 of PairingTest prove it in the made-up Bluetooth world.
 
 ## Tests
 
-`./gradlew :lumen-remote:check`: when the reminder comes and when it does not, the battery report, the boot reasons, the Bluetooth address of every image.
+`./gradlew :lumen-remote:check`:
 
-`sh test/run.sh` (JDK 17+, python3): the table check, `RemoteMatchTest`, the shared engine on the fake
-Bluetooth world compared with the traces of the two implementations it replaced (`test/parity`: the goldens were
-recorded from the old code at 389dc716, and `parity.py` lists every scenario where the
-shared engine differs on purpose), the resource check and the timing pin.
+- which advertisement is a remote (RemoteMatchTest), the boot reasons, the Bluetooth address of every image;
+- `pairingTest`: the engine in a made-up Bluetooth world on virtual time (`test/pairing`). What it does in each of the 41 scenarios is recorded
+  in `trace.txt`. A change that is meant changes the record: the new one lies in `build/gradle/lumen-remote/pairing` after a run;
+- `keysTest`: Remote buttons over stand-ins that draw into a picture (`test/keys`), with the screens in Russian, English and Arabic, their icons,
+  radio buttons and names checked by pixels. The pictures lie in `build/gradle/lumen-remote/keys`;
+- `robolectricTest`: when the reminder comes and when it does not, the battery report, the numbers of the keys against those of Android.
 
-Remote buttons: `sh test/keys/run.sh [PNG_DIR]` (the tables against the layouts, the global keys of every framework
-overlay, the texts of every locale, the wiring of each projector app, `KeysTest` on host stubs with the screens drawn
-in Russian and English, their icons, radio buttons and names checked by pixels, the module's vector icons drawn by
-`VectorIcon` from the XML).
 A key mapped to a code Android 14
 PhoneWindowManager eats before the global keys (any KEYCODE_*_APP_*, ALL_APPS) never arrives: `appRules` of image-plan refuses it.

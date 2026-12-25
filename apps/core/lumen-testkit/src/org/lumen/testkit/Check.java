@@ -7,8 +7,8 @@ import java.nio.file.Files;
 
 /**
  * lumen-testkit: the pass / fail counter of a host-test suite. ok() counts, a failure prints "FAIL what" at once;
- * done() prints "SUITE: N passed, M failed" and exits 1 on a failure and when nothing ran at all (fail closed: a suite
- * that checked nothing is red). Plus the text helpers of the static checks.
+ * done() prints "SUITE: N passed, M failed" and throws on a failure and when nothing ran at all (fail closed: a suite
+ * that checked nothing is red), so a harness ends the same in a main() and in a JUnit test. Plus the text helpers of the static checks.
  */
 public final class Check {
     private final String suite;
@@ -35,14 +35,11 @@ public final class Check {
 
     public int failed() { return fail; }
 
-    /** The summary line; exit 1 on a failure or when no check ran. */
+    /** The summary line; an AssertionError after a failure or when no check ran. */
     public void done() {
         System.out.println(suite + ": " + pass + " passed, " + fail + " failed");
-        if (pass + fail == 0) {
-            System.out.println(suite + ": no check ran");
-            System.exit(1);
-        }
-        if (fail != 0) System.exit(1);
+        if (pass + fail == 0) throw new AssertionError(suite + ": no check ran");
+        if (fail != 0) throw new AssertionError(suite + ": " + fail + " failed");
     }
 
     public static String read(File f) throws Exception {
