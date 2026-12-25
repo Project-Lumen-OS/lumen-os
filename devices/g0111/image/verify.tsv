@@ -9,8 +9,7 @@
 #             (base_signed.tsv), the keyboard, the boot animation, LineageOS's UI resolution rc (the layer's)
 #   added     the rows below and those of the XGIMI arm64 layer (vendors/xgimi/image/arm64_layer_verify.tsv: uid:gid,
 #             mode, label, the IN file each copies), the platform APKs the debloat removes after signing (gone-ok),
-#             the boot logger (x50_diag.py) and the power key layouts
-#             (x50_power_keys.py) as the layer's files with the X50 edit, the tree's Home, TV input, Setup,
+#             the power key layouts (x50_power_keys.py) as the layer's files with the X50 edit, the tree's Home, TV input, Setup,
 #             LineageOS platform RRO and (XGIMI models) TvSettings RRO, the prebuilt apps
 # Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
 # (a release version: its O1 version code), of an image with updates (the manifest on the tag x50), ART properties
@@ -53,14 +52,11 @@ xgimi	die-noprefix	{mpropf}	ro.xgimi.product.name=Product_	{mpropf} is no stock 
 *	scan	.
 *	gone-list	arm64_debloat.txt	top
 # the XGIMI arm64 layer (never arm64_layer_z9x.tsv here: the Z9X fifo reader, gate and allow-list stay out, absent rows
-# below); the layer files the X50 edits are declared again with their own checks (x50_diag, x50_power_keys)
+# below); the layer files the X50 edits are declared again with their own check (x50_power_keys)
 *	include	arm64_layer_verify.tsv
-xgimi	add	system/etc/xgimi/lumen_diag.sh	0:0	755	u:object_r:system_file:s0	*
-# changed: the build.prop edits, otacerts.zip; added: the first boot over stock data without the Z9X's own language and
-# time zone (vendors/xgimi/image/first_boot.rc), the power key layouts of the layer with the X50 edit (x50_power_keys.py
+# changed: the build.prop edits, otacerts.zip; added: the power key layouts of the layer with the X50 edit (x50_power_keys.py
 # names them; each is checked below against the layer's input)
 *	change	system/build.prop	system/product/etc/build.prop	system/etc/security/otacerts.zip
-*	add	system/etc/init/lumen_first_boot.rc	0:0	644	u:object_r:system_file:s0	first_boot.rc
 xgimi	add	system/product/usr/keylayout/Vendor_3697_Product_0001.kl	0:0	644	u:object_r:system_file:s0	*
 xgimi	add	system/product/usr/keylayout/Vendor_3697_Product_0002.kl	0:0	644	u:object_r:system_file:s0	*
 xgimi	add	system/product/usr/keylayout/Vendor_1d5a_Product_c081.kl	0:0	644	u:object_r:system_file:s0	*
@@ -214,7 +210,6 @@ xgimi	run	print	build.prop edits: 	props.py	check	{in}/{propf}	{in}/{mpropf}	{ba
 !xgimi	vendor-props	product build.prop: vendor prop rows not in force: @0@	system/product/etc/build.prop	{in}/{vpropf}
 # the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
 xgimi	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
-*	file-is	system/etc/init/lumen_first_boot.rc	first_boot.rc	system/etc/init/lumen_first_boot.rc is not the staged first_boot.rc
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.device	{codename}	product build.prop: ro.lumen.device=@got@, not '{codename}'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.model	{model}	product build.prop: ro.lumen.model=@got@, not '{model}'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.models	{model}	product build.prop: ro.lumen.models=@got@, not '{model}'
@@ -308,8 +303,6 @@ xgimi	apk-note	TvSettings RRO system/product/overlay/LumenTvSettingsOverlay.apk 
 *	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	stage
 *	signed-by	pcert	@0@ is not signed by the {codename} platform certificate alone: @got@	system/framework/framework-res.apk
 *	not-signed-by	43690bdf8027f77c41b365c1b83da1cf340d030db98a4524575dbc6417ecb320	platform set {codename} (@signed@ signed files of base_signed.tsv), framework-res {pcert}, @n@ APK/APEX signers read, @z@ on the Z9X platform key
-# t12: the boot logger is exactly the X50 edit of the layer's (service xgimi_middle, FaceCutoutBin silenced)
-xgimi	check	x50_diag	check	i:lumen_diag.sh	n:system/etc/xgimi/lumen_diag.sh
 # every default-permissions / privapp / sysconfig file new or changed against the base names only packages of APKs in
 # the image
 xgimi	check	x50_perm_pkgs	problems	new	base

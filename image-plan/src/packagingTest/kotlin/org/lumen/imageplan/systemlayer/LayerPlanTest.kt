@@ -325,9 +325,9 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         val plan = plan(desk)
         fun files(desk: LayerDesk, made: List<Path> = emptyList(), fetched: Map<String, Path> = emptyMap()) = LayerFiles(desk.checkout, made, fetched)
         val inputs = LayerInputs.load(files(desk), plan)
-        check(inputs.size == 12 && inputs[plan.inputs.getValue("logger.sh")].decodeToString() == "old\n")
+        check(inputs.size == 12 && inputs[plan.inputs.getValue("logger.sh")].decodeToString() == "PK old\n")
         inputs[plan.inputs.getValue("logger.sh")].fill(0)
-        check(inputs[plan.inputs.getValue("logger.sh")].decodeToString() == "old\n") { "a reader changed an input" }
+        check(inputs[plan.inputs.getValue("logger.sh")].decodeToString() == "PK old\n") { "a reader changed an input" }
         check(inputs.files(files(desk)).let { all -> all.size == 12 && desk.place("scale.rc").toRealPath().toString() to digest("scaled\n") in all })
         // Whoever lacks files hears of all of them at once, also if they are gone only after the tables were read.
         for (name in listOf("scale.rc", "more.cil")) Files.delete(desk.place(name))

@@ -10,7 +10,7 @@
 #   2. the /data and /metadata folders of the migrate rows move; into a folder the new image made already, each entry
 #      it lacks moves and the old folder goes;
 #   3. the one-time reset markers stay where they are (lumen_first_boot.rc keeps the old one for a rollback);
-#   4. the state of a function that no image has any more goes, under its old and its new name;
+#   4. the state of a function that the image has no more goes, under its old and its new name, and one that it has stays;
 #   5. once per build: a second run with the same build id changes nothing, a new build id runs again;
 #   6. no table: nothing happens, no output;
 #   7. every migrate prop and path row of names.tsv is in the table the images carry, lumen_first_boot.rc makes the new reset
@@ -90,6 +90,7 @@ setp ro.lumen.build_id b1
 rows path migrate | awk -F'\t' '$1 ~ /^\/(data|metadata)\//' > "$T/rows"
 [ -s "$T/rows" ] || fail "no /data or /metadata migrate path rows"
 while IFS='	' read -r old new; do mkdir -p "$R$old"; echo "state of $old" > "$R$old/count"; done < "$T/rows"
+mkdir -p "$R/system/etc/init"; : > "$R/system/etc/init/lumen_diag.rc"   # an image with the boot logger keeps its log
 # one new folder made already by the new image (a service started before): merge
 m=$(head -1 "$T/rows"); mo=${m%%	*}; mn=${m#*	}
 mkdir -p "$R$mn"; echo new > "$R$mn/count"; echo off > "$R$mo/off"
@@ -115,8 +116,9 @@ end
 
 begin gone_state
 setp ro.lumen.build_id b1
-mkdir -p "$R/metadata/z9x_uires" "$R/metadata/lumen_uires" "$R/metadata/lumen_rescue"
+mkdir -p "$R/metadata/z9x_uires" "$R/metadata/lumen_uires" "$R/metadata/lumen_rescue" "$R/data/misc/z9x_diag" "$R/data/misc/other"
 run
+[ "$(ls "$R/data/misc")" = other ] || fail "in /data/misc there is $(ls "$R/data/misc" | tr '\n' ' ')after an image without the boot logger"
 [ -z "$(ls "$R/metadata" | grep uires)" ] || fail "a folder of the 4K interface start is still there"
 [ -d "$R/metadata/lumen_rescue" ] || fail "the folder of the boot rescue is gone"
 end
@@ -151,9 +153,7 @@ awk -F'\t' '$1 == "compat" && $5 == "migrate" { print $2 "\t" $3 "\t" $4 }' "$G/
 awk -F'\t' '$4 == "migrate" { print $1 "\t" $2 "\t" $3 }' "$TABLE" | sort > "$T/have"
 comm -23 "$T/want" "$T/have" > "$T/missing"
 [ ! -s "$T/missing" ] || fail "names.tsv migrate rows not in the table: $(head -3 "$T/missing" | tr '\n' ' ')"
-FB=
-for f in "$G"/vendors/*/image/first_boot.rc; do [ -f "$f" ] && FB=$f; done
-[ -n "$FB" ] || fail "no first_boot.rc of a vendor layer"
+FB=$G/devices/g0082/image/first_boot.rc
 rows marker migrate > "$T/rows"
 while IFS='	' read -r old new; do
   grep -q "^    mkdir $old/\.\./${new##*/} 0700 system system .*lumen-compat" "$FB" || fail "first_boot.rc makes no ${new##*/} through $old"

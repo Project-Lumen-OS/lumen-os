@@ -33,7 +33,7 @@ private fun key(at: Int): Taken = { listOf(it.getOrNull(at)) }
 /** init takes the last line of a key that can change and the first one of the others. */
 private fun way(at: Int) = Choice(at, "last", "first") { "no way $it to read a property" }
 /** They make an edit once more from its inputs. Here it comes from the one edit that also refuses, and a reader compares the file. */
-private val programs = arrayOf("props.py", "x50_power_keys.py", "x50_diag")
+private val programs = arrayOf("props.py", "x50_power_keys.py")
 private val sha256 = Regex("[0-9a-f]{64}")
 /** The one program that asks something of its own: who has permissions. */
 internal const val LAYER_GRANTS = "x50_perm_pkgs"

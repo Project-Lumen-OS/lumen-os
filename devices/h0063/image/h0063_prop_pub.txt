@@ -8,10 +8,9 @@
 ro.product.system.model=XGIMI TITAN Noir Max
 ro.build.display.id=Lumen OS titanmax-@V@ (AP2A.240905.003, @BID@)
 # Setup shows it; Lumen Setup is the only reader in the image
-# the remote's click curve, the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc) and no deprecated-ABI
+# the remote's click curve and no deprecated-ABI
 # warning (the Google services add-on's setup app is 32-bit only): rows the 1.0.9 image carried, now this file's
 +ro.lumen.clickcurve=1
-+persist.lumen.firstrun=1
 +debug.wm.disable_deprecated_abi_dialog=true
 # t12 (t11 review P0.1b): every test build has its own identity. Android re-runs the default permission grants and
 # rescans packages only when the build fingerprint differs from the one stored in /data (a reused DSU /data with the

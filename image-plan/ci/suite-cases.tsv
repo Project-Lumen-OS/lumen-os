@@ -367,7 +367,6 @@ layerEditsTest	first-start
 layerEditsTest	power-keys
 layerEditsTest	power-keys-refused
 layerEditsTest	finished-layouts
-layerEditsTest	boot-logger
 layerEditsTest	empty-zip
 layerEditsTest	debloat
 layerEditsTest	privileged

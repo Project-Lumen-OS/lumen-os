@@ -6,10 +6,9 @@
 ro.product.system.model=JMGO N5S Ultra Max
 ro.build.display.id=Lumen OS kd11cn-@V@ (AP2A.240905.003, @BID@, test)
 +ro.lumen.version=kd11cn-@V@
-# the remote's click curve, the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc) and no deprecated-ABI
+# the remote's click curve and no deprecated-ABI
 # warning (the Google services add-on's setup app is 32-bit only): rows the 1.0.9 image carried, now this file's
 +ro.lumen.clickcurve=1
-+persist.lumen.firstrun=1
 +debug.wm.disable_deprecated_abi_dialog=true
 # every test build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
 ro.build.version.incremental=eng.root.20261217.124938.kd11cn@V@.@BID@

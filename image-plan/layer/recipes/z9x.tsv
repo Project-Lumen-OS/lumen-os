@@ -29,7 +29,10 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/lumen/blobs.conf	release/ota/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	etc/init/lumen_first_boot.rc	vendors/xgimi/image/first_boot.rc	-	0644	0	0	u:object_r:system_file:s0
+!image	file	-	etc/init/lumen_first_boot.rc	devices/g0082/image/first_boot.rc	-	0644	0	0	u:object_r:system_file:s0
+!image	file	-	etc/init/lumen_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	-	0644	0	0	u:object_r:system_file:s0
+!image	file	-	etc/init/lumen_diag.rc	devices/g0082/image/v1/lumen_diag.rc	-	0644	0	0	u:object_r:system_file:s0
+!image	file	-	etc/xgimi/lumen_diag.sh	devices/g0082/image/v1/lumen_diag.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	directory	-	etc/lumen	-	-	0755	0	0	-
 !image	label	-	etc/lumen	-	-	-	-	-	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_hdmirx.rc	apps/core/lumen-signal/image/lumen_hdmirx.rc	-	0644	0	0	u:object_r:system_file:s0

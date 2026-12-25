@@ -9,9 +9,8 @@
 [system]
 ro.product.system.model=@NAME@
 ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
-# the remote's click curve and the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc)
+# the remote's click curve
 +ro.lumen.clickcurve=1
-+persist.lumen.firstrun=1
 # the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning (tools/selfbuild/make_base.sh)
 +debug.wm.disable_deprecated_abi_dialog=true
 ro.build.version.incremental=eng.root.20261217.124938.@TAGP@.@V@.@BID@

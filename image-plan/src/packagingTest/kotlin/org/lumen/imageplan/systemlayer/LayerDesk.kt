@@ -32,7 +32,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
 
     val files = linkedMapOf("remove.txt" to "# neutral\nsystem/app/Old\nsystem/etc/old.conf\n", "x50_prop_pub.txt" to "edits\n", "x50_model_prop.txt" to "model\n",
         "vendor_log_prop.txt" to "vendor\n", "stats_apps_prop.txt" to "ro.lumen.stats.apps=@\n", "first_start_prop.txt" to "start\n", "conf.txt" to "neutral line\n    exec second\n",
-        "logger.sh" to "old\n", "Extra.kl" to "key STB\n", "more.cil" to "(more)\n", "again.rc" to "again\n", "scale.rc" to "scaled\n")
+        "logger.sh" to "PK old\n", "Extra.kl" to "key STB\n", "more.cil" to "(more)\n", "again.rc" to "again\n", "scale.rc" to "scaled\n")
 
     /** Where one of the [files] lies. */
     fun place(name: String): Path = checkout.resolve(file(name))
@@ -63,7 +63,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
         "props|edit|props-edits|build.prop|{PROPF}|-|-|-|-", "props|edit|props-edits|product/etc/build.prop|{PROPF}|-|-|-|-", "props|edit|props-model|product/etc/build.prop|{MPROPF}|-|-|-|-",
         "props|edit|props-vendor|product/etc/build.prop|vendor_log_prop.txt|-|-|-|-", "props|edit|props-more|product/etc/build.prop|stats_apps_prop.txt|-|-|-|-",
         "start|edit|first-start|product/etc/build.prop|first_start_prop.txt|-|-|-|-", "empty|empty|-|bin/neutral-empty|-|0755|0|2000|u:object_r:neutral_exec:s0",
-        "keys|edit|power-keys|product/usr/keylayout|-|-|-|-|-", "rm|remove|-|etc/stale|-|-|-|-|-", "logger|edit|boot-logger|etc/neutral/logger.sh|-|-|-|-|-",
+        "keys|edit|power-keys|product/usr/keylayout|-|-|-|-|-", "rm|remove|-|etc/stale|-|-|-|-|-", "logger|edit|zip-empty|etc/neutral/logger.sh|-|-|-|-|-",
         "append|append|-|etc/policy.cil|more.cil|-|-|-|-", "list|edit|priv-apps|etc/permissions/neutral-list.xml|-|0644|0|0|$SYSTEM")
 
     fun replace(row: Int, from: String, to: String) { check(from in rows[row]); rows[row] = rows[row].replaceFirst(from, to) }
@@ -136,7 +136,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
 
         /** What the neutral recipe makes of [base], written by hand. Null for a path that goes. */
         fun after(layout: AppLayout, values: LayerValues = this.values): Map<String, Pair<Node, String?>?> = mapOf("app/Old" to null, "app/Old/Old.apk" to null, "app/Old/lib" to null, "app/Old/lib/link" to null, "etc/old.conf" to null,
-            "etc/stale" to null, "etc/stale/a" to null, "etc/neutral" to folder(), "etc/neutral/deep" to folder(label = LIB), "etc/scale.rc" to file("scaled\n"), "etc/neutral/logger.sh" to file("new\n", "0755"), "etc/neutral/conf.txt" to file("neutral line\n    exec second\n"),
+            "etc/stale" to null, "etc/stale/a" to null, "etc/neutral" to folder(), "etc/neutral/deep" to folder(label = LIB), "etc/scale.rc" to file("scaled\n"), "etc/neutral/logger.sh" to file("PK\u0005\u0006".padEnd(22, '\u0000'), "0755"), "etc/neutral/conf.txt" to file("neutral line\n    exec second\n"),
             "product/usr/keylayout/Base.kl" to file("key POWER\n", "0640", 1000, 1000), "product/usr/keylayout/Extra.kl" to file("key POWER\n"), "lib/absent.so" to file("", label = LIB),
             "bin/neutral-empty" to file("", "0755", 0, 2000, "u:object_r:neutral_exec:s0"), "build.prop" to file("s=1\nedits\n${values.version} ${values.buildId} {STATSAPPS=${values.statsApps}}\n", "0600", 1000, 1000),
             "product/etc/build.prop" to file("p=1\nedits\nro.lumen.build_id=${values.buildId}\n${values.sourceCommit?.let { "ro.lumen.source_commit=$it\n" }.orEmpty()}# neutral mark\nmodel\nvendor\nro.lumen.stats.apps=${values.statsApps}\nstart\n"), "etc/policy.cil" to file("(base)\n(more)\n", "0640", 0, 1000),
@@ -151,7 +151,6 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
         }
         override fun firstStart(product: ByteArray, settings: ByteArray) = product + settings
         override fun powerKeys(layouts: Map<String, ByteArray>) = layouts.filterValues { "STB" in text(it) }.mapValues { text(it.value).replace("STB", "POWER").toByteArray() }
-        override fun bootLogger(script: ByteArray): ByteArray = if (text(script) == "old\n") "new\n".toByteArray() else throw LayerEditRefused("another script")
         override fun debloat(list: ByteArray, paths: Set<String>) = text(list).lines().filter { it.isNotEmpty() && !it.startsWith("#") }
             .flatMap { one -> paths.filter { it == one || it.startsWith("$one/") }.ifEmpty { throw LayerEditRefused("nothing for an entry") } }.toSet()
         override fun privileged(frameworkRes: Path) = Files.readAllLines(frameworkRes).toSet()

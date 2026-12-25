@@ -138,7 +138,6 @@ internal object LayerEditors {
         part("props-edits", edits), part("props-model"), part("props-vendor"), part("props-more", edits),
         LayerEditor("props-word", value = true, many = true) { error("done in one call") },
         LayerEditor("first-start", 1..1) { it.only(it.tools.firstStart(it.bytes(), it.source)) },
-        LayerEditor("boot-logger") { it.only(it.tools.bootLogger(it.bytes())) },
         LayerEditor("power-keys") { call -> layouts(call, call.tools::powerKeys) },
         LayerEditor("zip-empty") { it.only(LayerEdits.emptyZip(it.bytes())) },
         LayerEditor(PRIV_APPS, placed = true, files = { framework }) { call -> privileged(call).also { answers(call, mapOf(call.path to it)) }.let(call::only) },

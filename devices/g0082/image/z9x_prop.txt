@@ -12,7 +12,7 @@ ro.build.display.id=Lumen OS @V@ (AP2A.240905.003, @BID@)
 ro.build.version.incremental=@INCREMENTAL@
 # About and Setup show it; the OTA updater compares it
 +ro.lumen.version=@V@
-# the remote's click curve and the first run of Lumen Setup (vendors/xgimi/image/first_boot.rc)
+# the remote's click curve and the first run of Lumen Setup (devices/g0082/image/first_boot.rc)
 +ro.lumen.clickcurve=1
 +persist.lumen.firstrun=1
 # the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning

@@ -476,7 +476,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             *;apk-dex;classes.dex;@0@ is another Home;step;!picker
             *;apk-dex;all;@0@ has no colors;colors
             *;apk-note;Home
-            *;check;x50_diag;check;i:a;n:b
+            *;check;x50_power_keys.py;check;i:a;n:b
             *;check;x50_perm_pkgs;problems;new;base
             *;hal-app;MENU_APP;apps.json;the menu
             *;hal-scan;gmpf;vendor\\.gmpf\\.I[A-Z]

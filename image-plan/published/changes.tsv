@@ -58,3 +58,12 @@ gone-path	z9x,g0058,kd11cn	system/etc/xgimi/z9x_*	-	system/etc/xgimi/lumen_{1}	N
 gone-path	z9x,kd11cn	system/etc/z9x/z9x_*	-	system/etc/lumen/lumen_{1}	Named after what it does and no longer after a model
 gone-path	z9x,kd11cn	system/etc/z9x/**	-	system/etc/lumen/{1}	Named after what it does and no longer after a model
 gone-line	hb,g0058,kd11cn	system/product/etc/build.prop	service.adb.tcp.port	-	The port of adb does not open together with the switch for it any more
+gone-path	z9x,x50,x50-ultra,titan,rs20,kd11cn	system/etc/lumen/lumen_uires.sh	-	-	A 4K interface that no image switched on. platform/image/ui_size.rc sets the size that it set
+gone-line	z9x,x50,x50-ultra,titan,rs20,kd11cn	**	ro.lumen.uires.allow	-	A 4K interface that no image switched on. platform/image/ui_size.rc sets the size that it set
+gone-path	x50,x50-ultra,titan,rs20,kd11cn	system/etc/init/lumen_first_boot.rc	-	-	It resets settings of the stock system. Every install of these models clears the data
+gone-line	x50,x50-ultra,titan,rs20,kd11cn	**	persist.lumen.firstrun	-	It resets settings of the stock system. Every install of these models clears the data
+gone-path	x50,x50-ultra,titan,rs20,kd11cn	system/etc/init/lumen_trapezoid.rc	-	-	It acts on the G0082 alone
+gone-path	x50,x50-ultra,titan,rs20,kd11cn	system/etc/init/lumen_diag.rc	-	-	The logger of the Z9X. The problem report keeps the log of the last starts on every model
+gone-path	x50,x50-ultra,titan,rs20,kd11cn	system/etc/xgimi/lumen_diag.sh	-	-	The logger of the Z9X. The problem report keeps the log of the last starts on every model
+gone-path	x50,x50-ultra,titan,kd11cn	system/etc/init/lumen_bootinfo.rc	-	-	Only the Projector of the Z9X, RS 20 and T10 reads these values
+gone-path	x50,x50-ultra,titan,kd11cn	system/etc/xgimi/lumen_bootinfo.sh	-	-	Only the Projector of the Z9X, RS 20 and T10 reads these values

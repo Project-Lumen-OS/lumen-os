@@ -62,7 +62,7 @@ rewritten for this start right away, so there is at most one per start. The next
 switch is off, then it is dropped) and adds the incident `boot unexpected_stop` with the time of the last sign of
 life, also when the clock went back after the power cut. The report (kind `boot`) holds `unexpected_stop.txt` in
 plain English (last sign of life, time after that start, app in front, input, screensaver, boot reasons),
-`previous_boot/` (logcat -L filtered the automatic way, pstore console, /proc/last_kmsg, lumen_diag) and the
+`previous_boot/` (logcat -L filtered the automatic way, pstore console, /proc/last_kmsg, on the Z9X lumen_diag) and the
 SYSTEM_BOOT and SYSTEM_LAST_KMSG records of this start even without a panic. The usual limits hold (one a day,
 consent).
 

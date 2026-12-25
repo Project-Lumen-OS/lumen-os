@@ -1,12 +1,10 @@
 layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
-!image	directory	-	etc/xgimi	-	-	0755	0	0	-
 !image	directory	-	etc/lumen	-	-	0755	0	0	-
 !image	directory	-	etc/lumen/gapps	-	-	0755	0	0	-
 !image	directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	-
 !image	directory	-	product/usr/idc	-	-	0755	0	0	-
 !image	directory	-	product/etc/default-permissions	-	-	0755	0	0	-
-!image	label	-	etc/xgimi	-	-	-	-	-	u:object_r:system_file:s0
 !image	label	-	etc/lumen	-	-	-	-	-	u:object_r:system_file:s0
 !image	include	-	-	gapps_addon_labels	-	-	-	-	-
 !image	label	-	product/usr/idc	-	-	-	-	-	u:object_r:system_file:s0
@@ -15,13 +13,8 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	directory	-	etc/empty_dir	-	-	0755	0	0	-
 !image	label	-	etc/empty_dir	-	-	-	-	-	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	etc/init/lumen_bootinfo.rc	devices/g0082/image/v1/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	etc/init/lumen_diag.rc	devices/g0082/image/v1/lumen_diag.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_swappiness.rc	devices/g0082/image/v1/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	etc/init/lumen_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	include	-	-	gapps_addon_init	-	-	-	-	-
-!image	file	-	etc/xgimi/lumen_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
-!image	file	-	etc/xgimi/lumen_diag.sh	devices/g0082/image/v1/lumen_diag.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
 !image	file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	include	-	-	gapps_addon_config	-	-	-	-	-

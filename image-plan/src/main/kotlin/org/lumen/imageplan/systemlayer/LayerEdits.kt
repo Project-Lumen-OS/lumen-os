@@ -22,26 +22,6 @@ internal class LayerPropInputs(val edits: ByteArray, val model: ByteArray, val v
  * the content and gives the new one back. A base without the expected lines is refused. The bigger ones have files of their own.
  */
 internal object LayerEdits {
-    /**
-     * The boot logger of the family watches the service that its vendor starts, xgimi_middle, and not gmpf_main, which is
-     * defined there and never runs. One more tag that fills the log is silent.
-     */
-    fun bootLogger(script: ByteArray): ByteArray {
-        val name = "boot logger"
-        val text = layerText(name, script)
-        layerDemand(text.startsWith("#!/system/bin/sh\n")) { "$name: another first line" }
-        val process = "pidof gmpf_main"
-        val silent = "'Motion_det_ctl:S' 'XGIMI_PERCEPTION_DEBUG:S'"
-        val expected = mapOf(process to 1, silent to 1, "init.svc.gmpf_main" to 2, "init.svc_debug_pid.gmpf_main" to 3, "ro.boottime.gmpf_main" to 3)
-        for ((part, count) in expected) {
-            val found = text.split(part).size - 1
-            layerDemand(found == count) { "$name: $part is there $found times, not $count" }
-        }
-        layerDemand("xgimi_middle" !in text && "FaceCutoutBin" !in text) { "$name: already edited" }
-        return text.replace(process, "pidof xgimi.hardware.gmpf-service").replace(silent, "$silent 'FaceCutoutBin:S'")
-            .replace("gmpf_main", "xgimi_middle").encodeToByteArray()
-    }
-
     /** A zip without an entry in the place of [zip]: only its end record, which is what a reader needs to find nothing. */
     fun emptyZip(zip: ByteArray): ByteArray {
         val end = byteArrayOf(0x50, 0x4b, 5, 6) + ByteArray(18)

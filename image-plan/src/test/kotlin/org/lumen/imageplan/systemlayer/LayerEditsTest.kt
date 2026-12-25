@@ -92,15 +92,6 @@ private fun keys(vararg changed: Pair<String, String?>): Map<String, String> {
     return LayerEditKeys.apply(all.mapValues { it.value.bytes() }).mapValues { it.value.decodeToString() }
 }
 
-private const val LOGGER = """#!/system/bin/sh
-P=${'$'}(pidof gmpf_main)
-log 'Motion_det_ctl:S' 'XGIMI_PERCEPTION_DEBUG:S' rest
-init.svc.gmpf_main init.svc.gmpf_main
-init.svc_debug_pid.gmpf_main init.svc_debug_pid.gmpf_main init.svc_debug_pid.gmpf_main
-ro.boottime.gmpf_main ro.boottime.gmpf_main ro.boottime.gmpf_main
-echo gmpf_main is not running
-"""
-
 private const val NAME = 0x01010003
 private const val LEVEL = 0x01010009
 
@@ -304,25 +295,6 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             check(kept.keys == layouts.keys) { "$name: ${kept.keys} and not ${layouts.keys}" }
             for ((file, text) in layouts) check(kept[file] == text) { "$finished/$name/$file is not what the edit makes of $placed/$file" }
         }
-    },
-    "boot-logger" to {
-        fun logger(text: String) = LayerEdits.bootLogger(text.bytes()).decodeToString()
-        check(logger(LOGGER) == """#!/system/bin/sh
-P=${'$'}(pidof xgimi.hardware.gmpf-service)
-log 'Motion_det_ctl:S' 'XGIMI_PERCEPTION_DEBUG:S' 'FaceCutoutBin:S' rest
-init.svc.xgimi_middle init.svc.xgimi_middle
-init.svc_debug_pid.xgimi_middle init.svc_debug_pid.xgimi_middle init.svc_debug_pid.xgimi_middle
-ro.boottime.xgimi_middle ro.boottime.xgimi_middle ro.boottime.xgimi_middle
-echo xgimi_middle is not running
-""")
-        refuse("another first line") { logger("\n$LOGGER") }
-        for ((part, count) in listOf("pidof gmpf_main" to 1, "'Motion_det_ctl:S' 'XGIMI_PERCEPTION_DEBUG:S'" to 1, "init.svc.gmpf_main" to 2,
-            "init.svc_debug_pid.gmpf_main" to 3, "ro.boottime.gmpf_main" to 3)) {
-            refuse("$part is there ${count - 1} times, not $count") { logger(LOGGER.replaceFirst(part, "")) }
-            refuse("$part is there ${count + 1} times, not $count") { logger("$LOGGER$part\n") }
-        }
-        for (part in listOf("xgimi_middle", "FaceCutoutBin")) refuse("already edited") { logger("$LOGGER$part\n") }
-        refuse("another first line") { logger(logger(LOGGER).removePrefix("#")) }
     },
     "empty-zip" to {
         val full = ByteArrayOutputStream().also { out -> ZipOutputStream(out).use { it.putNextEntry(ZipEntry("a")); it.write(1) } }.toByteArray()

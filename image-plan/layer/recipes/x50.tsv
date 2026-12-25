@@ -18,7 +18,6 @@ xgimi,!image	edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/imag
 !xgimi,!image	edit	props-vendor	product/etc/build.prop	{VPROPF}	-	-	-	-	-
 !xgimi,!image	edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
 !image	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
-!image	file	-	etc/init/lumen_first_boot.rc	vendors/xgimi/image/first_boot.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0	0	u:object_r:system_file:s0
@@ -35,7 +34,6 @@ xgimi,!image	edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 !image	file	-	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/sysconfig/lumen-cast.xml	platform/image/etc/lumen-cast-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
-xgimi,!image	edit	boot-logger	etc/xgimi/lumen_diag.sh	-	-	-	-	-	-
 !image	directory	-	etc/lumen	-	-	0755	0	0	-
 !image	label	-	etc/lumen	-	-	-	-	-	u:object_r:system_file:s0
 xgimi,!image	include	-	-	live_install	-	-	-	-	-
@@ -67,9 +65,9 @@ xgimi,!image	file	-	product/etc/default-permissions/x50-projector.xml	apps/Lumen
 !xgimi,!image	include	-	-	model_steps	-	-	-	-	-
 !image	edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 !image	check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
-xgimi,!image	check	image-asked	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,{PROPF},{MPROPF},vendors/xgimi/image/vendor_log_prop.txt,vendors/xgimi/image/first_boot.rc,release/ota/image/lumen_update_verifier.rc,made/devices/{codename}/image/otacerts.zip,release/ota/image/blobs_allow.txt,devices/g0111/image/x50_blobs_allow.txt,devices/_image/kept_apks.tsv,devices/g0111/image/hal_apps.json	codename={codename}|propf={PROPF}|mpropf={MPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
-!xgimi,!image	check	image-asked-closed	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,devices/kd11cn/image/model_verify.tsv,{PROPF},{MPROPF},{VPROPF},vendors/xgimi/image/first_boot.rc,devices/kd11cn/image/kd11cn_blobs_allow.txt,devices/_image/kept_apks.tsv	codename={codename}|propf={PROPF}|mpropf={MPROPF}|vpropf={VPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
+xgimi,!image	check	image-asked	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,{PROPF},{MPROPF},vendors/xgimi/image/vendor_log_prop.txt,release/ota/image/lumen_update_verifier.rc,made/devices/{codename}/image/otacerts.zip,release/ota/image/blobs_allow.txt,devices/g0111/image/x50_blobs_allow.txt,devices/_image/kept_apks.tsv,devices/g0111/image/hal_apps.json	codename={codename}|propf={PROPF}|mpropf={MPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
+!xgimi,!image	check	image-asked-closed	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,devices/kd11cn/image/model_verify.tsv,{PROPF},{MPROPF},{VPROPF},devices/kd11cn/image/kd11cn_blobs_allow.txt,devices/_image/kept_apks.tsv	codename={codename}|propf={PROPF}|mpropf={MPROPF}|vpropf={VPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
 *	check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
 *	check	about-asked	.	-	-	-	-	-	-
-xgimi	check	image-asked	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,{PROPF},{MPROPF},vendors/xgimi/image/vendor_log_prop.txt,vendors/xgimi/image/first_boot.rc,release/ota/image/lumen_update_verifier.rc,made/devices/{codename}/image/otacerts.zip,release/ota/image/blobs_allow.txt,devices/g0111/image/x50_blobs_allow.txt,devices/_image/kept_apks.tsv,devices/g0111/image/hal_apps.json	codename={codename}|propf={PROPF}|mpropf={MPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
-!xgimi	check	image-asked-closed	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,devices/kd11cn/image/model_verify.tsv,{PROPF},{MPROPF},{VPROPF},vendors/xgimi/image/first_boot.rc,devices/kd11cn/image/kd11cn_blobs_allow.txt,devices/_image/kept_apks.tsv	codename={codename}|propf={PROPF}|mpropf={MPROPF}|vpropf={VPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
+xgimi	check	image-asked	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,{PROPF},{MPROPF},vendors/xgimi/image/vendor_log_prop.txt,release/ota/image/lumen_update_verifier.rc,made/devices/{codename}/image/otacerts.zip,release/ota/image/blobs_allow.txt,devices/g0111/image/x50_blobs_allow.txt,devices/_image/kept_apks.tsv,devices/g0111/image/hal_apps.json	codename={codename}|propf={PROPF}|mpropf={MPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
+!xgimi	check	image-asked-closed	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/arm64_layer_verify.tsv,devices/kd11cn/image/model_verify.tsv,{PROPF},{MPROPF},{VPROPF},devices/kd11cn/image/kd11cn_blobs_allow.txt,devices/_image/kept_apks.tsv	codename={codename}|propf={PROPF}|mpropf={MPROPF}|vpropf={VPROPF}|model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-

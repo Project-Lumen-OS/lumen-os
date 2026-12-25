@@ -3,7 +3,7 @@
 # arm64 base this tree builds. A family's verify.tsv includes it (`* include arm64_layer_verify.tsv`) and names it in its
 # build descriptor's overlays=. Every file the layer places, with its owner, mode, label and the staged input it copies
 # (a listed check, diff without addressed, holds each; a content-addressed check finds the inputs itself); a family that
-# edits a layer file after the layer (the X50 power keys, the X50 boot logger) declares it again with its own check.
+# edits a layer file after the layer (the X50 power keys) declares it again with its own check.
 #
 # the Codec2 store plugin as 0-byte placeholders (lumen_blobs.sh binds the projector's own files over them at boot) and
 # the 32-bit system_ext library folder the LineageOS arm64 build lacks
@@ -17,7 +17,6 @@
 #
 # the folders, init files, scripts, lists, permissions and input layouts of the layer (arm64_layer.tsv, same order);
 # the UI size rc of LineageOS is replaced by the tree's
-*	add	system/etc/xgimi	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/lumen/gapps	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/lumen/gapps/sysconfig	0:0	755	u:object_r:system_file:s0	/
@@ -26,13 +25,8 @@
 *	add	system/etc/init/xgimi_compat.rc	0:0	644	u:object_r:system_file:s0	lumen_compat.rc
 *	add	system/etc/empty_dir	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/init/lumen_adb_net.rc	0:0	644	u:object_r:system_file:s0	lumen_adb_net.rc
-*	add	system/etc/init/lumen_bootinfo.rc	0:0	644	u:object_r:system_file:s0	lumen_bootinfo.rc
-*	add	system/etc/init/lumen_diag.rc	0:0	644	u:object_r:system_file:s0	lumen_diag.rc
 *	add	system/etc/init/lumen_swappiness.rc	0:0	644	u:object_r:system_file:s0	lumen_swappiness.rc
-*	add	system/etc/init/lumen_trapezoid.rc	0:0	644	u:object_r:system_file:s0	lumen_trapezoid.rc
 *	add	system/etc/init/lumen_gapps_addon.rc	0:0	644	u:object_r:system_file:s0	lumen_gapps_addon.rc
-*	add	system/etc/xgimi/lumen_bootinfo.sh	0:0	755	u:object_r:system_file:s0	lumen_bootinfo.sh
-*	add	system/etc/xgimi/lumen_diag.sh	0:0	755	u:object_r:system_file:s0	lumen_diag.sh
 *	replace	system/product/etc/init/init.lineage.atv.scaling.rc	ui_size.rc
 *	add	system/etc/lumen/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
 *	add	system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0:0	644	u:object_r:system_file:s0	lumen-gapps-addon-sysconfig.xml

@@ -35,7 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
 # the image Z9X 1.0.9, which installed projectors may still run
 BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "vendors/*/image/nui_fifo.rc",
-              "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc",
+              "devices/g0082/image/first_boot.rc", "vendors/*/image/always_on.rc",
               "release/ota/image/*.rc",
               # of the images for tests, which the build does not make yet
               "devices/*/image/lumen_perf.rc",

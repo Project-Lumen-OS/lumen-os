@@ -23,7 +23,6 @@ internal interface LayerTools {
     fun buildProps(system: ByteArray, product: ByteArray, inputs: LayerPropInputs): Pair<ByteArray, ByteArray>
     fun firstStart(product: ByteArray, settings: ByteArray): ByteArray
     fun powerKeys(layouts: Map<String, ByteArray>): Map<String, ByteArray>
-    fun bootLogger(script: ByteArray): ByteArray
     fun debloat(list: ByteArray, paths: Set<String>): Set<String>
     fun privileged(frameworkRes: Path): Set<String>
     fun privAppDenied(lists: Map<String, ByteArray>): Map<String, Set<String>>
@@ -38,7 +37,6 @@ internal interface LayerTools {
         override fun buildProps(system: ByteArray, product: ByteArray, inputs: LayerPropInputs) = LayerEditProps.build(system, product, inputs)
         override fun firstStart(product: ByteArray, settings: ByteArray) = LayerEditProps.firstStart(product, settings)
         override fun powerKeys(layouts: Map<String, ByteArray>) = LayerEditKeys.apply(layouts)
-        override fun bootLogger(script: ByteArray) = LayerEdits.bootLogger(script)
         override fun debloat(list: ByteArray, paths: Set<String>) = LayerEdits.debloat(list, paths)
         override fun privileged(frameworkRes: Path) = LayerEditApps.privileged(frameworkRes)
         override fun privAppDenied(lists: Map<String, ByteArray>) = LayerEditApps.denied(lists)

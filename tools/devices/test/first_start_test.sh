@@ -41,8 +41,8 @@ for p in plans:
 devs = [p[:-4] for p in plans]
 ok("every_model_has_a_plan", {"g0082", "g0130", "g0058", "g0111", "g0100", "g0155"} <= set(devs), devs)
 
-# ---- the shared stock-data block of the Z9X family empties, it sets nothing of its own
-rcs = open(os.path.join(G, "vendors/xgimi/image/first_boot.rc")).read()
+# ---- the stock-data block of the Z9X empties, it sets nothing of its own
+rcs = open(os.path.join(G, "devices/g0082/image/first_boot.rc")).read()
 ok("z9x_setup_rc_empties", 'setprop persist.sys.locale ""' in rcs and 'setprop persist.sys.timezone ""' in rcs
    and "Europe/Moscow" not in rcs.split("on load_bpf_programs && property:persist.lumen.firstrun=1")[1], rcs[-400:])
 

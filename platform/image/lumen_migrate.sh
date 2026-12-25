@@ -18,7 +18,8 @@
 # marker rows (the one-time resets of /data/system) are not moved: lumen_first_boot.rc makes the new marker next to the
 # old one, which an older image still needs after a rollback. prefs rows are the apps' own (org.lumen.system.LegacyPrefs).
 #
-# What no image has any more leaves no state behind: the folder of the 4K interface start, which was never on.
+# What an image has no more leaves no state behind: the folder of the 4K interface start, which was never on, and up to
+# 40 MB of the boot logger, which only the image of the Z9X has. A problem report would show the old log as the last start.
 #
 # Once per build: persist.lumen.migrated holds the build id it last ran for (a rollback to an older image and an update
 # again is a new build id: it runs again). Writes only these names and that one property; no HAL call.
@@ -66,6 +67,7 @@ while IFS='	' read -r kind old new how; do
   esac
 done < "$TABLE"
 rm -rf "$R/metadata/lumen_uires" "$R/metadata/z9x_uires"
+[ -e "$R/system/etc/init/lumen_diag.rc" ] || rm -rf "$R/data/misc/lumen_diag"
 
 [ -n "$bid" ] && setprop persist.lumen.migrated "$bid"
 exit 0
