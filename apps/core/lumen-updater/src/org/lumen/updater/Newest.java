@@ -31,7 +31,7 @@ final class Newest {
     static long pairPauseMs = 4000;
     /** Newer builds that may replace the offer during one download or install run (a guard, never reached in practice). */
     static final int MAX_SWITCHES = 8;
-    /** Held while the offer changes and while a download commits its result. */
+    /** Held while the offer changes, while a download commits its result and while an install ends (UpdateService.onComplete). */
     static final Object LOCK = new Object();
 
     /** Where the manifests come from: Http.fetchFresh on a projector, a fake server in the host test. */

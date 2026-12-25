@@ -375,6 +375,47 @@ public final class UpdateServiceTest extends OnAProjector {
         assertThat(p.store().state()).isEqualTo(UpdateState.AVAILABLE);
     }
 
+    /** update_engine tells the end of the install on its own thread, while the clean-up of Cancel is at work on another one. */
+    @Test
+    public void afterCancelTheOfferIsBackWhoeverComesFirst() throws Exception {
+        for (int end : new int[] {Ota.ERR_USER_CANCELED, WRITTEN, CHANGED}) {
+            for (String first : List.of("the end", "the clean-up", "both at once")) {
+                String order = "code " + end + ", first " + first;
+                another(Projector.HB);
+                p.release("1.0.11", null).publish();
+                confirmAndInstall();
+                p.waitForInstall(1);
+                p.endsAfterCancel = true;
+                CountDownLatch cancel = new CountDownLatch(1);
+                if (first.equals("the clean-up")) cancel.countDown();
+                if (first.equals("both at once")) {
+                    p.whileItEnds = () -> {
+                        cancel.countDown();
+                        Projector.holdUntil(() -> p.store().state() == UpdateState.AVAILABLE || cleanUpWaits());
+                    };
+                }
+                p.cancelHeld = cancel;
+                p.ask(UpdateService.ACTION_CANCEL, false);
+                if (first.equals("the clean-up")) p.until("the end of the service", p::idle);
+                p.ends(end);
+                p.heard();
+                cancel.countDown();
+                p.until("the end of the service", p::idle);
+                assertWithMessage(order).that(p.store().state()).isEqualTo(UpdateState.AVAILABLE);
+                assertWithMessage(order).that(p.files()).isEmpty();
+                assertWithMessage(order + ": no last copy for the next install").that(p.store().finishDue()).isFalse();
+                assertWithMessage(order).that(p.store().pendingTarget()).isEmpty();
+                assertWithMessage(order).that(p.applied()).isEqualTo(1);
+            }
+        }
+    }
+
+    /** The worker of the service stands before a door that another thread has closed. */
+    private static boolean cleanUpWaits() {
+        return Thread.getAllStackTraces().keySet().stream()
+                .anyMatch(t -> t.getName().equals("updater") && t.getState() == Thread.State.BLOCKED);
+    }
+
     // ------------------------------------------------------------------ Lumen OS Live
     @Test
     public void lumenOsLiveNeverLoadsOrInstalls() {

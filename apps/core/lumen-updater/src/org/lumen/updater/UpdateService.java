@@ -105,9 +105,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                     } catch (Throwable t) {
                         Log.w(Ota.TAG, "cancel revert: " + t);
                     }
-                    deleteFiles(this);
-                    st.setState(UpdateState.AVAILABLE);
-                    Ota.setBusy(this, false, "idle");
+                    cancelled(st);
                     stopIfIdle();
                 });
                 break;
@@ -526,10 +524,34 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
         notifyProgress(getString(R.string.inst_title, version()), (int) (f * 100));
     }
 
+    /**
+     * An install ends on two threads: update_engine's callback tells its end here, and the clean-up after Cancel
+     * ({@link #cancelled}) does not wait for it. Each asks for the state and changes it in one go under Newest.LOCK, so the
+     * one that comes second sees what the first has done: after a Cancel no end brings back a package whose files are gone.
+     */
     @Override
     public void onComplete(int code) {
         Store st = Store.get(this);
-        if (st.state() != UpdateState.INSTALLING) return;
+        synchronized (Newest.LOCK) {
+            if (st.state() != UpdateState.INSTALLING || !ended(st, code)) return;
+        }
+        releaseWake();
+        cancelNotif(NOTIF_PROGRESS);
+        stopIfIdle();                                         // finding 5: the foreground service ends here too
+    }
+
+    /** Cancel: the package goes and the offer is back, whatever update_engine has said about its install or will say. */
+    private void cancelled(Store st) {
+        synchronized (Newest.LOCK) {
+            st.clearPending();
+            deleteFiles(this);
+            st.setState(UpdateState.AVAILABLE);
+            Ota.setBusy(this, false, "idle");
+        }
+    }
+
+    /** What update_engine's {@code code} makes of the running install. @return false: its last step is still due */
+    private boolean ended(Store st, int code) {
         String ver = version();
         UpdateManifest.Pkg p = pkg();
         String sha = p == null ? "" : p.sha256;
@@ -542,7 +564,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 Log.i(Ota.TAG, "install written without the slot switch (code " + code + "): the last copy is due");
                 st.setProgress(0.99f);
                 st.setFinishDue(true);
-                return;
+                return false;
             case READY:
                 st.setProgress(1f);
                 st.setState(UpdateState.READY);
@@ -576,9 +598,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
             default:
                 error(st, code);
         }
-        releaseWake();
-        cancelNotif(NOTIF_PROGRESS);
-        stopIfIdle();                                         // finding 5: the foreground service ends here too
+        return true;
     }
 
     /**
@@ -610,11 +630,15 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
             Log.i(Ota.TAG, "last copy checked: update_engine switches the slot");
             return;                                   // onComplete(0): READY
         }
-        st.clearPending();
-        // the running half kept changing (an input or picture change in these seconds after all): the text of an
-        // interrupted install (try again, do not switch the input); anything else: the unknown error
-        st.setError(r == Finish.Result.CHANGED ? "err_install_changed" : "err_install_unknown", "last copy " + r);
-        Ota.setBusy(this, false, "error");
+        synchronized (Newest.LOCK) {
+            if (st.state() == UpdateState.INSTALLING) {       // not after a Cancel in these seconds
+                st.clearPending();
+                // the running half kept changing (an input or picture change in these seconds after all): the text of an
+                // interrupted install (try again, do not switch the input); anything else: the unknown error
+                st.setError(r == Finish.Result.CHANGED ? "err_install_changed" : "err_install_unknown", "last copy " + r);
+                Ota.setBusy(this, false, "error");
+            }
+        }
         releaseWake();
         cancelNotif(NOTIF_PROGRESS);
         stopIfIdle();

@@ -68,6 +68,10 @@ final class Projector implements AutoCloseable {
     /** While it is there, update_engine's cancel waits for it, as it does while it writes. */
     volatile CountDownLatch cancelHeld;
     volatile Thread cancelledOn;
+    /** Its cancel comes back before it has told the end of the install; the test says when it tells it ({@link #ends}). */
+    volatile boolean endsAfterCancel;
+    /** Runs once in the middle of what the updater does with the end of an install, on update_engine's thread. */
+    volatile Runnable whileItEnds;
     private volatile int status = Ota.UE_IDLE;
     private volatile UpdateEngineCallback callback;
     private volatile Handler handler;
@@ -162,6 +166,11 @@ final class Projector implements AutoCloseable {
         }
     }
 
+    /** The same for a thread of update_engine, which has no say over the main thread. */
+    static void holdUntil(BooleanSupplier there) {
+        for (long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10); !there.getAsBoolean() && System.nanoTime() < end; ) pause(1);
+    }
+
     /** {@code ms} go by, and the main thread does what is due. */
     static void pass(long ms) {
         for (long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ms); System.nanoTime() < end; pause(5)) shadowOf(Looper.getMainLooper()).idle();
@@ -234,6 +243,17 @@ final class Projector implements AutoCloseable {
         handler.post(() -> c.onPayloadApplicationComplete(code));
     }
 
+    /** What it has said so far has reached the updater. */
+    void heard() {
+        CountDownLatch told = new CountDownLatch(1);
+        handler.post(told::countDown);
+        try {
+            if (!told.await(20, TimeUnit.SECONDS)) throw new AssertionError("the updater still works on what update_engine said");
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     void reports(int newStatus) {
         status = newStatus;
         report();
@@ -298,15 +318,9 @@ final class Projector implements AutoCloseable {
                 throw new IllegalStateException(e);
             }
             p.engine.add("cancel");
-            if (p.status == Ota.UE_NEED_REBOOT) return;
+            if (p.status == Ota.UE_NEED_REBOOT || p.endsAfterCancel) return;
             p.ends(Ota.ERR_USER_CANCELED);
-            CountDownLatch told = new CountDownLatch(1);
-            p.handler.post(told::countDown);
-            try {
-                told.await(20, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                throw new IllegalStateException(e);
-            }
+            p.heard();
         }
     }
 
@@ -317,6 +331,17 @@ final class Projector implements AutoCloseable {
         protected static void native_set(String key, String value) {
             ShadowSystemProperties.native_set(key, value);
             if (now != null && Preflight.REQUEST.equals(key)) now.gate(value);
+        }
+
+        /** Whether the image has a last copy is asked in the middle of the end of an install. */
+        @Implementation
+        protected static String native_get(String key, String def) {
+            Runnable r = now == null ? null : now.whileItEnds;
+            if (r != null && Finish.LIST.equals(key) && Thread.currentThread() == now.handler.getLooper().getThread()) {
+                now.whileItEnds = null;
+                r.run();
+            }
+            return ShadowSystemProperties.native_get(key, def);
         }
     }
 

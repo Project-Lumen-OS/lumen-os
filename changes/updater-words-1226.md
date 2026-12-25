@@ -1,1 +1,2 @@
 - Every projector with updates: when an update cannot be installed on this version, or the components for protected video are missing, the update screen tells to install Lumen OS again as the guide for the projector on lumen-os.net says. Until now it named the installer for a computer, which is for the Play 6 alone. All 17 languages.
+- Every projector with updates: Cancel in the last moment of an install never leaves an Install button for a package that is already deleted. Checked by tests, not yet on a projector.
