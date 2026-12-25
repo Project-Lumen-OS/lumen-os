@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">Qué hará el botón</string>
     <string name="lumen_remote_keys_as_before">Como antes</string>
     <string name="lumen_remote_keys_reset_all">Restablecer todo</string>
-    <string name="lumen_remote_keys_saved">Guardado</string>
     <string name="lumen_remote_keys_empty">Aún no hay botones asignados</string>
     <string name="lumen_remote_keys_gone">La app se ha eliminado. El botón vuelve a funcionar como antes.</string>
     <string name="lumen_remote_keys_name_youku">Botón Youku</string>

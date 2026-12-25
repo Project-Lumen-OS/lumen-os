@@ -61,9 +61,7 @@
     <string name="lumen_gallery">画廊</string>
     <string name="lumen_install">安装</string>
     <string name="lumen_not_now">暂不</string>
-    <string name="lumen_open">打开</string>
     <string name="lumen_project_page">项目主页</string>
-    <string name="lumen_save">保存</string>
     <string name="lumen_show">显示</string>
     <string name="lumen_live_landscape">动态风景</string>
     <string name="lumen_photos">照片</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">请先在此页面重新保存此位置</string>
     <string name="lumen_gear_key_fine_steps">齿轮键：精细步长</string>
     <string name="lumen_fine_steps_gear_key_normal">精细步长 · 齿轮键：普通步长</string>
+    <string name="lumen_balanced">均衡</string>
+    <string name="lumen_connecting">正在连接…</string>
+    <string name="lumen_name">名称</string>
+    <string name="lumen_open">打开</string>
+    <string name="lumen_password">密码</string>
+    <string name="lumen_save">保存</string>
+    <string name="lumen_saved">已保存</string>
 </resources>

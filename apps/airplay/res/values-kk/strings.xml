@@ -6,7 +6,6 @@
     <string name="notif_pin">AirPlay коды: %1$s</string>
     <string name="notif_error">AirPlay іске қосылмады, қайта әрекет жасалуда…</string>
     <string name="notif_not_visible">Желіде көрінбейді, қайта әрекет жасалуда…</string>
-    <string name="connecting">Қосылуда…</string>
     <string name="pin_title">Бұл кодты Apple құрылғысына енгізіңіз</string>
     <string name="pin_back">Бас тарту үшін «Артқа» түймесін басыңыз</string>
     <string name="pin_locked">Қате кодтар тым көп. Кейінірек қайталап көріңіз.</string>

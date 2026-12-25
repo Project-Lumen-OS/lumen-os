@@ -9,7 +9,7 @@
     <string name="lm_rename">Rename</string>
     <string name="lm_update">Save the current position here</string>
     <string name="lm_delete">Delete</string>
-    <string name="lm_saved">Saved</string>
+    <string name="lm_saved">@string/lumen_saved</string>
     <string name="lm_name_empty">Type a name</string>
     <string name="lm_name_taken">This name is already used</string>
     <string name="lm_failed">The projector did not do it</string>

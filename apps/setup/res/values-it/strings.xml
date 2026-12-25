@@ -19,7 +19,6 @@
     <string name="net_none_found">Nessuna rete trovata</string>
     <string name="net_add_manual">Aggiungi rete manualmente</string>
     <string name="net_password_title">Password per %1$s</string>
-    <string name="net_password_hint">Password</string>
     <string name="net_show_password">Mostra password</string>
     <string name="net_connecting">Connessione…</string>
     <string name="net_checking">Verifica di Internet…</string>

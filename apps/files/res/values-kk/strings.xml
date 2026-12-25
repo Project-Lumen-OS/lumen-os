@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s бұдан былай бұл файлдарды әдепкі бойынша ашпайды</string>
     <string name="files_play_failed">Бұл файлды проекторда ойнату мүмкін емес.</string>
     <string name="files_drive_removed">Жинақтағыш ажыратылды</string>
-    <string name="files_d_name">Атауы</string>
     <string name="files_d_type">Түрі</string>
     <string name="files_d_counting">Есептелуде…</string>
     <string name="files_d_date">Өзгертілген</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">IP мекенжайы не атауы</string>
     <string name="net_login">Логин</string>
     <string name="net_login_hint">Қонақ кіруі үшін бос қалдырыңыз</string>
-    <string name="net_password">Құпия сөз</string>
     <string name="net_share">Ортақ қалта</string>
     <string name="net_name">Атауы</string>
     <string name="net_all_shares">Барлық ортақ қалталар</string>
     <string name="net_connect">Қосылу</string>
-    <string name="net_connecting">Қосылуда…</string>
     <string name="net_edit">Өзгерту</string>
     <string name="net_err_address">Сервер мекенжайын енгізіңіз</string>
     <string name="net_err_logon">Логин не құпия сөз қате</string>

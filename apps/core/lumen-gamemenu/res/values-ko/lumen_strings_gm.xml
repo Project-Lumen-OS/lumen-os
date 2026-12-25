@@ -43,7 +43,6 @@
     <string name="lumen_gm_snd">게임 사운드</string>
     <string name="lumen_gm_snd_1">서라운드</string>
     <string name="lumen_gm_snd_3">선명</string>
-    <string name="lumen_gm_snd_4">균형</string>
     <string name="lumen_gm_snd_d0">게임 그대로의 소리입니다.</string>
     <string name="lumen_gm_snd_d1">게임 종류에 맞춘 소리입니다.</string>
     <string name="lumen_gm_aim">조준점</string>

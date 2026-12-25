@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">Düğme ne yapsın</string>
     <string name="lumen_remote_keys_as_before">Önceki gibi</string>
     <string name="lumen_remote_keys_reset_all">Tümünü sıfırla</string>
-    <string name="lumen_remote_keys_saved">Kaydedildi</string>
     <string name="lumen_remote_keys_empty">Henüz atanmış düğme yok</string>
     <string name="lumen_remote_keys_gone">Uygulama kaldırıldı. Düğme yine eskisi gibi çalışıyor.</string>
     <string name="lumen_remote_keys_name_youku">Youku tuşu</string>

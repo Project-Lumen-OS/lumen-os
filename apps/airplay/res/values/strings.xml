@@ -11,7 +11,7 @@
     <string name="notif_not_visible">Not visible on the network, retrying…</string>
 
     <!-- Receiver screen -->
-    <string name="connecting">Connecting…</string>
+    <string name="connecting">@string/lumen_connecting</string>
     <string name="pin_title">Enter this code on your Apple device</string>
     <string name="pin_back">Press Back to cancel</string>
     <string name="pin_locked">Too many wrong codes. Try again later.</string>

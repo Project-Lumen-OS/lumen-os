@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s artık bu dosyaları varsayılan olarak açmıyor</string>
     <string name="files_play_failed">Bu dosya projektörde oynatılamıyor.</string>
     <string name="files_drive_removed">Sürücü çıkarıldı</string>
-    <string name="files_d_name">Ad</string>
     <string name="files_d_type">Tür</string>
     <string name="files_d_counting">Hesaplanıyor…</string>
     <string name="files_d_date">Değiştirilme</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">IP adresi veya ad</string>
     <string name="net_login">Kullanıcı adı</string>
     <string name="net_login_hint">Misafir erişimi için boş bırakın</string>
-    <string name="net_password">Şifre</string>
     <string name="net_share">Paylaşım</string>
     <string name="net_name">Ad</string>
     <string name="net_all_shares">Tüm paylaşımlar</string>
     <string name="net_connect">Bağlan</string>
-    <string name="net_connecting">Bağlanıyor…</string>
     <string name="net_edit">Düzenle</string>
     <string name="net_err_address">Sunucu adresini girin</string>
     <string name="net_err_logon">Yanlış kullanıcı adı veya şifre</string>

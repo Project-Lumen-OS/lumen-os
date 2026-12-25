@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">Was die Taste tut</string>
     <string name="lumen_remote_keys_as_before">Wie vorher</string>
     <string name="lumen_remote_keys_reset_all">Alle zurücksetzen</string>
-    <string name="lumen_remote_keys_saved">Gespeichert</string>
     <string name="lumen_remote_keys_empty">Noch keine Taste belegt</string>
     <string name="lumen_remote_keys_gone">Die App wurde entfernt. Die Taste funktioniert wieder wie vorher.</string>
     <string name="lumen_remote_keys_name_youku">Youku-Taste</string>

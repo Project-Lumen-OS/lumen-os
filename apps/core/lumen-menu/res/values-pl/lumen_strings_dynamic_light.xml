@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_dynamic_light">Dynamiczny laser (beta)</string>
-    <string name="lumen_m_dl_off">Wył.</string>
-    <string name="lumen_m_dl_balanced">Zrównoważony</string>
     <string name="lumen_m_dl_subtle">Delikatny</string>
     <string name="lumen_m_dl_aggressive">Mocny</string>
     <string name="lumen_m_dl_deep">Głęboka czerń</string>

@@ -61,9 +61,7 @@
     <string name="lumen_gallery">Galeri</string>
     <string name="lumen_install">Yükle</string>
     <string name="lumen_not_now">Şimdi değil</string>
-    <string name="lumen_open">Aç</string>
     <string name="lumen_project_page">Proje sayfası</string>
-    <string name="lumen_save">Kaydet</string>
     <string name="lumen_show">Göster</string>
     <string name="lumen_live_landscape">Canlı manzara</string>
     <string name="lumen_photos">Fotoğraflar</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">Önce bu konumu bu sayfada yeniden kaydedin</string>
     <string name="lumen_gear_key_fine_steps">Dişli tuşu: ince adımlar</string>
     <string name="lumen_fine_steps_gear_key_normal">İnce adımlar · Dişli tuşu: normal adımlar</string>
+    <string name="lumen_balanced">Dengeli</string>
+    <string name="lumen_connecting">Bağlanıyor…</string>
+    <string name="lumen_name">Ad</string>
+    <string name="lumen_open">Aç</string>
+    <string name="lumen_password">Şifre</string>
+    <string name="lumen_save">Kaydet</string>
+    <string name="lumen_saved">Kaydedildi</string>
 </resources>

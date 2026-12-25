@@ -19,7 +19,6 @@
     <string name="net_none_found">未找到网络</string>
     <string name="net_add_manual">手动添加网络</string>
     <string name="net_password_title">%1$s 的密码</string>
-    <string name="net_password_hint">密码</string>
     <string name="net_show_password">显示密码</string>
     <string name="net_connecting">正在连接…</string>
     <string name="net_checking">正在检查互联网连接…</string>

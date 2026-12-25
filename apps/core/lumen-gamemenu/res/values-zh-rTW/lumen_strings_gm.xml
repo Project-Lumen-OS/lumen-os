@@ -43,7 +43,6 @@
     <string name="lumen_gm_snd">遊戲音效</string>
     <string name="lumen_gm_snd_1">環繞</string>
     <string name="lumen_gm_snd_3">清晰</string>
-    <string name="lumen_gm_snd_4">均衡</string>
     <string name="lumen_gm_snd_d0">聲音保持遊戲原樣。</string>
     <string name="lumen_gm_snd_d1">依遊戲類型調整聲音。</string>
     <string name="lumen_gm_aim">準星</string>

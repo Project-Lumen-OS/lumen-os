@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">لم يعد %1$s يفتح هذه الملفات افتراضيًا</string>
     <string name="files_play_failed">لا يمكن تشغيل هذا الملف على جهاز العرض.</string>
     <string name="files_drive_removed">تمت إزالة وحدة التخزين</string>
-    <string name="files_d_name">الاسم</string>
     <string name="files_d_type">النوع</string>
     <string name="files_d_counting">جارٍ الحساب…</string>
     <string name="files_d_date">تاريخ التعديل</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">عنوان IP أو الاسم</string>
     <string name="net_login">اسم المستخدم</string>
     <string name="net_login_hint">اتركه فارغًا للدخول كضيف</string>
-    <string name="net_password">كلمة المرور</string>
     <string name="net_share">مجلد مشترك</string>
     <string name="net_name">الاسم</string>
     <string name="net_all_shares">كل المجلدات المشتركة</string>
     <string name="net_connect">اتصال</string>
-    <string name="net_connecting">جارٍ الاتصال…</string>
     <string name="net_edit">تعديل</string>
     <string name="net_err_address">أدخل عنوان الخادم</string>
     <string name="net_err_logon">اسم المستخدم أو كلمة المرور غير صحيحة</string>

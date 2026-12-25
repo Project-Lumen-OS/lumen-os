@@ -9,7 +9,6 @@
     <string name="lm_rename">이름 바꾸기</string>
     <string name="lm_update">현재 위치를 여기에 저장</string>
     <string name="lm_delete">삭제</string>
-    <string name="lm_saved">저장됨</string>
     <string name="lm_name_empty">이름을 입력하세요</string>
     <string name="lm_name_taken">이미 사용 중인 이름입니다</string>
     <string name="lm_failed">프로젝터가 실행하지 않았습니다</string>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lumen_m_dynamic_light">動態雷射 (beta)</string>
-    <string name="lumen_m_dl_off">關閉</string>
-    <string name="lumen_m_dl_balanced">均衡</string>
     <string name="lumen_m_dl_subtle">輕度</string>
     <string name="lumen_m_dl_aggressive">強烈</string>
     <string name="lumen_m_dl_deep">深邃黑</string>

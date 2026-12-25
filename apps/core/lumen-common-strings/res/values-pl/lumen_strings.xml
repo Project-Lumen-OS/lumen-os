@@ -61,9 +61,7 @@
     <string name="lumen_gallery">Galeria</string>
     <string name="lumen_install">Zainstaluj</string>
     <string name="lumen_not_now">Nie teraz</string>
-    <string name="lumen_open">Otwórz</string>
     <string name="lumen_project_page">Strona projektu</string>
-    <string name="lumen_save">Zapisz</string>
     <string name="lumen_show">Pokazuj</string>
     <string name="lumen_live_landscape">Żywy krajobraz</string>
     <string name="lumen_photos">Zdjęcia</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">Najpierw zapisz tę pozycję ponownie na tej stronie</string>
     <string name="lumen_gear_key_fine_steps">Klawisz z kołem zębatym: drobne kroki</string>
     <string name="lumen_fine_steps_gear_key_normal">Drobne kroki · Klawisz z kołem zębatym: zwykłe kroki</string>
+    <string name="lumen_balanced">Zrównoważony</string>
+    <string name="lumen_connecting">Łączenie…</string>
+    <string name="lumen_name">Nazwa</string>
+    <string name="lumen_open">Otwórz</string>
+    <string name="lumen_password">Hasło</string>
+    <string name="lumen_save">Zapisz</string>
+    <string name="lumen_saved">Zapisano</string>
 </resources>

@@ -95,6 +95,8 @@ object TextTree {
 
 /** What tools/i18n says about words: [names] keep their capitals, [spelling] has the American form of a British word, [jargon] is what nobody shall read on a screen. */
 class TextRules(names: List<String>, rows: List<List<String>>) {
+    init { rows.firstOrNull { it.size != 3 || it[0] !in KINDS }?.let { throw ToolError("$RULES: \"${it.joinToString(" ")}\" is no row of ${KINDS.joinToString(", ")} with three cells") } }
+
     /** Names of one word and abbreviations. */
     val names = names.filter { ' ' !in it }.toSet()
     /** Names of several words, the longest first. */
@@ -105,8 +107,6 @@ class TextRules(names: List<String>, rows: List<List<String>>) {
     val foreign = of(rows, "foreign").map { it[1] }.toSet()
     /** Folders of the apps that take no shared module with texts. */
     val alone = of(rows, "alone").map { it[1] }.toSet()
-
-    init { rows.firstOrNull { it.size != 3 || it[0] !in KINDS }?.let { throw ToolError("$RULES: \"${it.joinToString(" ")}\" is no row of ${KINDS.joinToString(", ")} with three cells") } }
 
     private fun of(rows: List<List<String>>, kind: String) = rows.filter { it[0] == kind }
 

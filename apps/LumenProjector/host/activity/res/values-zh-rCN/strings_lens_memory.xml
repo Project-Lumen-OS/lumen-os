@@ -9,7 +9,6 @@
     <string name="lm_rename">重命名</string>
     <string name="lm_update">将当前位置保存到此</string>
     <string name="lm_delete">删除</string>
-    <string name="lm_saved">已保存</string>
     <string name="lm_name_empty">请输入名称</string>
     <string name="lm_name_taken">名称已存在</string>
     <string name="lm_failed">投影仪未执行</string>

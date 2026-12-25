@@ -6,7 +6,6 @@
     <string name="notif_pin">AirPlay 代碼：%1$s</string>
     <string name="notif_error">無法啟動 AirPlay，正在重試…</string>
     <string name="notif_not_visible">在網路上不可見，正在重試…</string>
-    <string name="connecting">正在連線…</string>
     <string name="pin_title">請在 Apple 裝置上輸入此代碼</string>
     <string name="pin_back">按返回鍵取消</string>
     <string name="pin_locked">錯誤代碼次數過多。請稍後再試。</string>

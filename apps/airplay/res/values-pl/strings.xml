@@ -6,7 +6,6 @@
     <string name="notif_pin">Kod AirPlay: %1$s</string>
     <string name="notif_error">Nie udało się uruchomić AirPlay, ponawianie…</string>
     <string name="notif_not_visible">Niewidoczny w sieci, ponawianie…</string>
-    <string name="connecting">Łączenie…</string>
     <string name="pin_title">Wpisz ten kod na urządzeniu Apple</string>
     <string name="pin_back">Naciśnij Wstecz, aby anulować</string>
     <string name="pin_locked">Zbyt wiele błędnych kodów. Spróbuj ponownie później.</string>

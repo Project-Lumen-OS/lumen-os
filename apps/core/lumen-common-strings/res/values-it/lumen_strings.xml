@@ -61,9 +61,7 @@
     <string name="lumen_gallery">Galleria</string>
     <string name="lumen_install">Installa</string>
     <string name="lumen_not_now">Non ora</string>
-    <string name="lumen_open">Apri</string>
     <string name="lumen_project_page">Pagina del progetto</string>
-    <string name="lumen_save">Salva</string>
     <string name="lumen_show">Mostra</string>
     <string name="lumen_live_landscape">Paesaggio vivo</string>
     <string name="lumen_photos">Foto</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">Prima salva di nuovo questa posizione in questa pagina</string>
     <string name="lumen_gear_key_fine_steps">Tasto ingranaggio: passi fini</string>
     <string name="lumen_fine_steps_gear_key_normal">Passi fini · Tasto ingranaggio: passi normali</string>
+    <string name="lumen_balanced">Bilanciato</string>
+    <string name="lumen_connecting">Connessione…</string>
+    <string name="lumen_name">Nome</string>
+    <string name="lumen_open">Apri</string>
+    <string name="lumen_password">Password</string>
+    <string name="lumen_save">Salva</string>
+    <string name="lumen_saved">Salvato</string>
 </resources>

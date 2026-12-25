@@ -19,7 +19,6 @@
     <string name="net_none_found">Желілер табылмады</string>
     <string name="net_add_manual">Желіні қолмен қосу</string>
     <string name="net_password_title">%1$s желісінің құпия сөзі</string>
-    <string name="net_password_hint">Құпия сөз</string>
     <string name="net_show_password">Құпия сөзді көрсету</string>
     <string name="net_connecting">Қосылуда…</string>
     <string name="net_checking">Интернет тексерілуде…</string>

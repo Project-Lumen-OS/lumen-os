@@ -9,7 +9,6 @@
     <string name="lm_rename">Renommer</string>
     <string name="lm_update">Enregistrer ici la position actuelle</string>
     <string name="lm_delete">Supprimer</string>
-    <string name="lm_saved">Enregistré</string>
     <string name="lm_name_empty">Saisissez un nom</string>
     <string name="lm_name_taken">Ce nom existe déjà</string>
     <string name="lm_failed">Le projecteur ne l\'a pas fait</string>

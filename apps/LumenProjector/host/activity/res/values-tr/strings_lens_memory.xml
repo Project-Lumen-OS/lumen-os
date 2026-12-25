@@ -9,7 +9,6 @@
     <string name="lm_rename">Yeniden adlandır</string>
     <string name="lm_update">Geçerli konumu buraya kaydet</string>
     <string name="lm_delete">Sil</string>
-    <string name="lm_saved">Kaydedildi</string>
     <string name="lm_name_empty">Bir ad yazın</string>
     <string name="lm_name_taken">Bu ad zaten kullanılıyor</string>
     <string name="lm_failed">Projektör bunu yapmadı</string>

@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">버튼 동작</string>
     <string name="lumen_remote_keys_as_before">이전과 같이</string>
     <string name="lumen_remote_keys_reset_all">모두 초기화</string>
-    <string name="lumen_remote_keys_saved">저장됨</string>
     <string name="lumen_remote_keys_empty">아직 지정된 버튼이 없습니다</string>
     <string name="lumen_remote_keys_gone">앱이 삭제되었습니다. 버튼이 이전처럼 작동합니다.</string>
     <string name="lumen_remote_keys_name_youku">Youku 버튼</string>

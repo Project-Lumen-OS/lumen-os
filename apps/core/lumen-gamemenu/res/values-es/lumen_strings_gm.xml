@@ -43,7 +43,6 @@
     <string name="lumen_gm_snd">Sonido de juego</string>
     <string name="lumen_gm_snd_1">Envolvente</string>
     <string name="lumen_gm_snd_3">Claridad</string>
-    <string name="lumen_gm_snd_4">Equilibrado</string>
     <string name="lumen_gm_snd_d0">Sonido como en el juego.</string>
     <string name="lumen_gm_snd_d1">Sonido según el tipo de juego.</string>
     <string name="lumen_gm_aim">Punto de mira</string>

@@ -4,7 +4,6 @@
     <string name="lumen_qpd_autocorrect">自動校正</string>
     <string name="lumen_qpd_autocorrect_value">一鍵完成</string>
     <string name="lumen_qpd_zoom">縮放</string>
-    <string name="lumen_qpd_mirror_name">名稱</string>
     <string name="lumen_qpd_mirror_more">全部螢幕鏡像設定</string>
     <string name="lumen_qpd_picture_more">影像設定</string>
     <string name="lumen_qpd_sound_more">全部聲音設定</string>

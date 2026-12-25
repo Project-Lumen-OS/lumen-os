@@ -6,7 +6,6 @@
     <string name="notif_pin">رمز AirPlay: %1$s</string>
     <string name="notif_error">تعذّر تشغيل AirPlay، جارٍ إعادة المحاولة…</string>
     <string name="notif_not_visible">غير ظاهر على الشبكة، جارٍ إعادة المحاولة…</string>
-    <string name="connecting">جارٍ الاتصال…</string>
     <string name="pin_title">أدخل هذا الرمز على جهاز Apple</string>
     <string name="pin_back">اضغط رجوع للإلغاء</string>
     <string name="pin_locked">عدد كبير جدًا من الرموز الخاطئة. حاول مرة أخرى لاحقًا.</string>

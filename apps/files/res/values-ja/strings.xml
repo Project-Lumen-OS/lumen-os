@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s はこれらのファイルの既定のアプリではなくなりました</string>
     <string name="files_play_failed">このファイルはプロジェクターで再生できません。</string>
     <string name="files_drive_removed">ドライブが取り外されました</string>
-    <string name="files_d_name">名前</string>
     <string name="files_d_type">種類</string>
     <string name="files_d_counting">計算中…</string>
     <string name="files_d_date">更新日時</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">IP アドレスまたは名前</string>
     <string name="net_login">ユーザー名</string>
     <string name="net_login_hint">ゲストアクセスの場合は空欄</string>
-    <string name="net_password">パスワード</string>
     <string name="net_share">共有フォルダ</string>
     <string name="net_name">名前</string>
     <string name="net_all_shares">すべての共有フォルダ</string>
     <string name="net_connect">接続</string>
-    <string name="net_connecting">接続しています…</string>
     <string name="net_edit">編集</string>
     <string name="net_err_address">サーバーのアドレスを入力してください</string>
     <string name="net_err_logon">ユーザー名またはパスワードが違います</string>

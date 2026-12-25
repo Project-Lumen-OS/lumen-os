@@ -9,7 +9,6 @@
     <string name="lm_rename">Атауын өзгерту</string>
     <string name="lm_update">Ағымдағы күйді осында сақтау</string>
     <string name="lm_delete">Жою</string>
-    <string name="lm_saved">Сақталды</string>
     <string name="lm_name_empty">Атауын жазыңыз</string>
     <string name="lm_name_taken">Бұл атау бар</string>
     <string name="lm_failed">Проектор мұны орындамады</string>

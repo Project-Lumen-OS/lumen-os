@@ -19,7 +19,6 @@
     <string name="net_none_found">Сети не найдены</string>
     <string name="net_add_manual">Добавить сеть вручную</string>
     <string name="net_password_title">Пароль для сети %1$s</string>
-    <string name="net_password_hint">Пароль</string>
     <string name="net_show_password">Показать пароль</string>
     <string name="net_connecting">Подключение…</string>
     <string name="net_checking">Проверка интернета…</string>

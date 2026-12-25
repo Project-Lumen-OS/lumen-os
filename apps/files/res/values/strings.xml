@@ -91,7 +91,7 @@
     <string name="files_open_forgotten">%1$s no longer opens these files by default</string>
     <string name="files_play_failed">This file can’t be played on the projector.</string>
     <string name="files_drive_removed">The drive was removed</string>
-    <string name="files_d_name">Name</string>
+    <string name="files_d_name">@string/lumen_name</string>
     <string name="files_d_type">Type</string>
     <string name="files_d_size">@string/lumen_size</string>
     <string name="files_d_counting">Counting…</string>
@@ -114,12 +114,12 @@
     <string name="net_address_hint">IP address or name</string>
     <string name="net_login">Login</string>
     <string name="net_login_hint">Empty for guest access</string>
-    <string name="net_password">Password</string>
+    <string name="net_password">@string/lumen_password</string>
     <string name="net_share">Share</string>
     <string name="net_name">Name</string>
     <string name="net_all_shares">All shares</string>
     <string name="net_connect">Connect</string>
-    <string name="net_connecting">Connecting…</string>
+    <string name="net_connecting">@string/lumen_connecting</string>
     <string name="net_edit">Edit</string>
     <string name="net_err_address">Enter the server address</string>
     <string name="net_err_logon">Wrong login or password</string>

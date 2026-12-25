@@ -61,9 +61,7 @@
     <string name="lumen_gallery">Галерэя</string>
     <string name="lumen_install">Усталяваць</string>
     <string name="lumen_not_now">Не зараз</string>
-    <string name="lumen_open">Адкрыць</string>
     <string name="lumen_project_page">Старонка праекта</string>
-    <string name="lumen_save">Захаваць</string>
     <string name="lumen_show">Паказваць</string>
     <string name="lumen_live_landscape">Жывы пейзаж</string>
     <string name="lumen_photos">Фота</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">Спачатку захавайце гэта становішча нанова на гэтай старонцы</string>
     <string name="lumen_gear_key_fine_steps">Кнопка-шасцярня: дакладныя крокі</string>
     <string name="lumen_fine_steps_gear_key_normal">Дакладныя крокі · Кнопка-шасцярня: звычайныя крокі</string>
+    <string name="lumen_balanced">Збалансаваны</string>
+    <string name="lumen_connecting">Падключэнне…</string>
+    <string name="lumen_name">Назва</string>
+    <string name="lumen_open">Адкрыць</string>
+    <string name="lumen_password">Пароль</string>
+    <string name="lumen_save">Захаваць</string>
+    <string name="lumen_saved">Захавана</string>
 </resources>

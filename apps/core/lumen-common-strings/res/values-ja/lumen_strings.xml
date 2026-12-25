@@ -61,9 +61,7 @@
     <string name="lumen_gallery">ギャラリー</string>
     <string name="lumen_install">インストール</string>
     <string name="lumen_not_now">今はしない</string>
-    <string name="lumen_open">開く</string>
     <string name="lumen_project_page">プロジェクトページ</string>
-    <string name="lumen_save">保存</string>
     <string name="lumen_show">表示</string>
     <string name="lumen_live_landscape">ライブ風景</string>
     <string name="lumen_photos">写真</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">先にこのページでこの位置をもう一度保存してください</string>
     <string name="lumen_gear_key_fine_steps">歯車キー：細かいステップ</string>
     <string name="lumen_fine_steps_gear_key_normal">細かいステップ · 歯車キー：通常のステップ</string>
+    <string name="lumen_balanced">バランス</string>
+    <string name="lumen_connecting">接続しています…</string>
+    <string name="lumen_name">名前</string>
+    <string name="lumen_open">開く</string>
+    <string name="lumen_password">パスワード</string>
+    <string name="lumen_save">保存</string>
+    <string name="lumen_saved">保存しました</string>
 </resources>

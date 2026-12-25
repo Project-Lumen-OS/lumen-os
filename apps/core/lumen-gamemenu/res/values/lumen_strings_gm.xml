@@ -51,7 +51,7 @@
     <string name="lumen_gm_snd_1">Surround</string>
     <string name="lumen_gm_snd_2">@string/lumen_story</string>
     <string name="lumen_gm_snd_3">Clarity</string>
-    <string name="lumen_gm_snd_4">Balanced</string>
+    <string name="lumen_gm_snd_4">@string/lumen_balanced</string>
     <string name="lumen_gm_snd_d0">Sound as in the game.</string>
     <string name="lumen_gm_snd_d1">Sound tuned to the type of game.</string>
     <string name="lumen_gm_aim">Crosshair</string>

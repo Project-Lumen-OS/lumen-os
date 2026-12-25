@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">ماذا يفعل الزر</string>
     <string name="lumen_remote_keys_as_before">كما كان</string>
     <string name="lumen_remote_keys_reset_all">إعادة تعيين الكل</string>
-    <string name="lumen_remote_keys_saved">تم الحفظ</string>
     <string name="lumen_remote_keys_empty">لم يتم تعيين أي زر بعد</string>
     <string name="lumen_remote_keys_gone">تمت إزالة التطبيق. يعمل الزر كما كان من قبل.</string>
     <string name="lumen_remote_keys_name_youku">زر Youku</string>

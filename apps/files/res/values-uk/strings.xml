@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s більше не відкриває ці файли за замовчуванням</string>
     <string name="files_play_failed">Цей файл не можна відтворити на проєкторі.</string>
     <string name="files_drive_removed">Накопичувач від’єднано</string>
-    <string name="files_d_name">Назва</string>
     <string name="files_d_type">Тип</string>
     <string name="files_d_counting">Рахую…</string>
     <string name="files_d_date">Змінено</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">IP-адреса або ім’я</string>
     <string name="net_login">Логін</string>
     <string name="net_login_hint">Порожньо для гостьового доступу</string>
-    <string name="net_password">Пароль</string>
     <string name="net_share">Спільна папка</string>
     <string name="net_name">Назва</string>
     <string name="net_all_shares">Усі спільні папки</string>
     <string name="net_connect">Підключитися</string>
-    <string name="net_connecting">Підключення…</string>
     <string name="net_edit">Змінити</string>
     <string name="net_err_address">Введіть адресу сервера</string>
     <string name="net_err_logon">Неправильний логін або пароль</string>

@@ -19,7 +19,6 @@
     <string name="net_none_found">Nie znaleziono sieci</string>
     <string name="net_add_manual">Dodaj sieć ręcznie</string>
     <string name="net_password_title">Hasło do sieci %1$s</string>
-    <string name="net_password_hint">Hasło</string>
     <string name="net_show_password">Pokaż hasło</string>
     <string name="net_connecting">Łączenie…</string>
     <string name="net_checking">Sprawdzanie internetu…</string>

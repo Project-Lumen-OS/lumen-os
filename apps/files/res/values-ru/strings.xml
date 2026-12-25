@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s больше не открывает эти файлы по умолчанию</string>
     <string name="files_play_failed">Этот файл нельзя воспроизвести на проекторе.</string>
     <string name="files_drive_removed">Накопитель отключён</string>
-    <string name="files_d_name">Имя</string>
     <string name="files_d_type">Тип</string>
     <string name="files_d_counting">Считаю…</string>
     <string name="files_d_date">Изменён</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">IP-адрес или имя</string>
     <string name="net_login">Логин</string>
     <string name="net_login_hint">Пусто для гостевого доступа</string>
-    <string name="net_password">Пароль</string>
     <string name="net_share">Общая папка</string>
     <string name="net_name">Название</string>
     <string name="net_all_shares">Все общие папки</string>
     <string name="net_connect">Подключиться</string>
-    <string name="net_connecting">Подключение…</string>
     <string name="net_edit">Изменить</string>
     <string name="net_err_address">Введите адрес сервера</string>
     <string name="net_err_logon">Неверный логин или пароль</string>

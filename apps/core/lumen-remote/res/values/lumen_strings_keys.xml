@@ -9,7 +9,7 @@
     <string name="lumen_remote_keys_pick">What the button does</string>
     <string name="lumen_remote_keys_as_before">As before</string>
     <string name="lumen_remote_keys_reset_all">Reset all</string>
-    <string name="lumen_remote_keys_saved">Saved</string>
+    <string name="lumen_remote_keys_saved">@string/lumen_saved</string>
     <string name="lumen_remote_keys_empty">No buttons are assigned yet</string>
     <string name="lumen_remote_keys_gone">The app was removed. The button works as before.</string>
     <string name="lumen_remote_keys_name_youku">Youku button</string>

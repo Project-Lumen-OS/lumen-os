@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">按键功能</string>
     <string name="lumen_remote_keys_as_before">保持原样</string>
     <string name="lumen_remote_keys_reset_all">全部重置</string>
-    <string name="lumen_remote_keys_saved">已保存</string>
     <string name="lumen_remote_keys_empty">尚未设置任何按键</string>
     <string name="lumen_remote_keys_gone">应用已被删除。按键已恢复原来的功能。</string>
     <string name="lumen_remote_keys_name_youku">优酷键</string>

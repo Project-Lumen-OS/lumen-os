@@ -61,9 +61,7 @@
     <string name="lumen_gallery">Галерея</string>
     <string name="lumen_install">Орнату</string>
     <string name="lumen_not_now">Қазір емес</string>
-    <string name="lumen_open">Ашу</string>
     <string name="lumen_project_page">Жоба беті</string>
-    <string name="lumen_save">Сақтау</string>
     <string name="lumen_show">Көрсету</string>
     <string name="lumen_live_landscape">Тірі пейзаж</string>
     <string name="lumen_photos">Фото</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">Алдымен бұл күйді осы бетте қайта сақтаңыз</string>
     <string name="lumen_gear_key_fine_steps">Тісті доңғалақ түймесі: дәл қадамдар</string>
     <string name="lumen_fine_steps_gear_key_normal">Дәл қадамдар · Тісті доңғалақ түймесі: қалыпты қадамдар</string>
+    <string name="lumen_balanced">Теңгерімді</string>
+    <string name="lumen_connecting">Қосылуда…</string>
+    <string name="lumen_name">Атауы</string>
+    <string name="lumen_open">Ашу</string>
+    <string name="lumen_password">Құпия сөз</string>
+    <string name="lumen_save">Сақтау</string>
+    <string name="lumen_saved">Сақталды</string>
 </resources>

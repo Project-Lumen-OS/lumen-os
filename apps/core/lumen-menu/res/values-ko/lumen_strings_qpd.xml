@@ -4,7 +4,6 @@
     <string name="lumen_qpd_autocorrect">자동 보정</string>
     <string name="lumen_qpd_autocorrect_value">한 번에</string>
     <string name="lumen_qpd_zoom">줌</string>
-    <string name="lumen_qpd_mirror_name">이름</string>
     <string name="lumen_qpd_mirror_more">모든 화면 미러링 설정</string>
     <string name="lumen_qpd_picture_more">화면 설정</string>
     <string name="lumen_qpd_sound_more">모든 사운드 설정</string>

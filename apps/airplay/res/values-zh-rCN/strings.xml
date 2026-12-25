@@ -6,7 +6,6 @@
     <string name="notif_pin">AirPlay 代码：%1$s</string>
     <string name="notif_error">AirPlay 无法启动，正在重试…</string>
     <string name="notif_not_visible">在网络上不可见，正在重试…</string>
-    <string name="connecting">正在连接…</string>
     <string name="pin_title">请在 Apple 设备上输入此代码</string>
     <string name="pin_back">按返回键取消</string>
     <string name="pin_locked">错误代码次数过多。请稍后再试。</string>

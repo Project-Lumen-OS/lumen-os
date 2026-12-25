@@ -6,7 +6,6 @@
     <string name="notif_pin">AirPlay kodu: %1$s</string>
     <string name="notif_error">AirPlay başlatılamadı, yeniden deneniyor…</string>
     <string name="notif_not_visible">Ağda görünmüyor, yeniden deneniyor…</string>
-    <string name="connecting">Bağlanıyor…</string>
     <string name="pin_title">Bu kodu Apple aygıtınıza girin</string>
     <string name="pin_back">İptal etmek için Geri tuşuna basın</string>
     <string name="pin_locked">Çok fazla yanlış kod girildi. Daha sonra tekrar deneyin.</string>

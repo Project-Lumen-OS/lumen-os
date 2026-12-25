@@ -64,9 +64,7 @@
          row; Photos is also Lumen Home's name for its Photos screensaver and the Photos type of Files -->
     <string name="lumen_install">Install</string>
     <string name="lumen_not_now">Not now</string>
-    <string name="lumen_open">Open</string>
     <string name="lumen_project_page">Project page</string>
-    <string name="lumen_save">Save</string>
     <string name="lumen_show">Show</string>
     <string name="lumen_live_landscape">Live landscape</string>
     <string name="lumen_photos">Photos</string>
@@ -324,4 +322,12 @@
     <string name="lumen_save_this_position_again_on">Save this position again on this page first</string>
     <string name="lumen_gear_key_fine_steps">Gear key: fine steps</string>
     <string name="lumen_fine_steps_gear_key_normal">Fine steps · Gear key: normal steps</string>
+    <!-- buttons and fields of several apps -->
+    <string name="lumen_balanced">Balanced</string>
+    <string name="lumen_connecting">Connecting…</string>
+    <string name="lumen_name">Name</string>
+    <string name="lumen_open">Open</string>
+    <string name="lumen_password">Password</string>
+    <string name="lumen_save">Save</string>
+    <string name="lumen_saved">Saved</string>
 </resources>

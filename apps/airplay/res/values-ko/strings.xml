@@ -6,7 +6,6 @@
     <string name="notif_pin">AirPlay 코드: %1$s</string>
     <string name="notif_error">AirPlay를 시작할 수 없음, 다시 시도하는 중…</string>
     <string name="notif_not_visible">네트워크에 표시되지 않음, 다시 시도하는 중…</string>
-    <string name="connecting">연결 중…</string>
     <string name="pin_title">Apple 기기에 이 코드를 입력하세요</string>
     <string name="pin_back">취소하려면 뒤로 버튼을 누르세요</string>
     <string name="pin_locked">잘못된 코드를 너무 많이 입력했습니다. 나중에 다시 시도하세요.</string>

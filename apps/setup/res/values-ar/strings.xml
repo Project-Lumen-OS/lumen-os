@@ -19,7 +19,6 @@
     <string name="net_none_found">لم يتم العثور على شبكات</string>
     <string name="net_add_manual">إضافة شبكة يدويًا</string>
     <string name="net_password_title">كلمة مرور %1$s</string>
-    <string name="net_password_hint">كلمة المرور</string>
     <string name="net_show_password">إظهار كلمة المرور</string>
     <string name="net_connecting">جارٍ الاتصال…</string>
     <string name="net_checking">جارٍ التحقق من الإنترنت…</string>

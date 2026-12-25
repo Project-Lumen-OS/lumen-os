@@ -14,7 +14,7 @@
     <string name="lumen_qpd_mirroring">@string/lumen_screen_mirroring</string>
     <string name="lumen_qpd_mirror_on">@string/lumen_screen_mirroring_miracast</string>
     <string name="lumen_qpd_mirror_ask">@string/lumen_ask_before_connecting</string>
-    <string name="lumen_qpd_mirror_name">Name</string>
+    <string name="lumen_qpd_mirror_name">@string/lumen_name</string>
     <string name="lumen_qpd_mirror_more">All mirroring settings</string>
     <string name="lumen_qpd_picture_more">Picture settings</string>
     <string name="lumen_qpd_sound_more">All sound settings</string>

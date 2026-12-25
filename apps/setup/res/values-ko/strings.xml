@@ -19,7 +19,6 @@
     <string name="net_none_found">네트워크를 찾을 수 없음</string>
     <string name="net_add_manual">네트워크 직접 추가</string>
     <string name="net_password_title">%1$s 비밀번호</string>
-    <string name="net_password_hint">비밀번호</string>
     <string name="net_show_password">비밀번호 표시</string>
     <string name="net_connecting">연결 중…</string>
     <string name="net_checking">인터넷 확인 중…</string>

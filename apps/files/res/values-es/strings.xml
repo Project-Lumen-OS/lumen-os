@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s ya no abre estos archivos de forma predeterminada</string>
     <string name="files_play_failed">Este archivo no se puede reproducir en el proyector.</string>
     <string name="files_drive_removed">Se ha quitado la unidad</string>
-    <string name="files_d_name">Nombre</string>
     <string name="files_d_type">Tipo</string>
     <string name="files_d_counting">Calculando…</string>
     <string name="files_d_date">Modificado</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">Dirección IP o nombre</string>
     <string name="net_login">Usuario</string>
     <string name="net_login_hint">Vacío para acceso de invitado</string>
-    <string name="net_password">Contraseña</string>
     <string name="net_share">Carpeta compartida</string>
     <string name="net_name">Nombre</string>
     <string name="net_all_shares">Todas las carpetas compartidas</string>
     <string name="net_connect">Conectar</string>
-    <string name="net_connecting">Conectando…</string>
     <string name="net_edit">Editar</string>
     <string name="net_err_address">Escribe la dirección del servidor</string>
     <string name="net_err_logon">Usuario o contraseña incorrectos</string>

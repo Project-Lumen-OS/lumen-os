@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s n’ouvre plus ces fichiers par défaut</string>
     <string name="files_play_failed">Ce fichier ne peut pas être lu sur le projecteur.</string>
     <string name="files_drive_removed">Le support a été retiré</string>
-    <string name="files_d_name">Nom</string>
     <string name="files_d_type">Type</string>
     <string name="files_d_counting">Calcul…</string>
     <string name="files_d_date">Modifié</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">Adresse IP ou nom</string>
     <string name="net_login">Identifiant</string>
     <string name="net_login_hint">Vide pour un accès invité</string>
-    <string name="net_password">Mot de passe</string>
     <string name="net_share">Partage</string>
     <string name="net_name">Nom</string>
     <string name="net_all_shares">Tous les partages</string>
     <string name="net_connect">Se connecter</string>
-    <string name="net_connecting">Connexion…</string>
     <string name="net_edit">Modifier</string>
     <string name="net_err_address">Saisissez l’adresse du serveur</string>
     <string name="net_err_logon">Identifiant ou mot de passe incorrect</string>

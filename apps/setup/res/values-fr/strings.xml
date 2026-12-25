@@ -19,7 +19,6 @@
     <string name="net_none_found">Aucun réseau trouvé</string>
     <string name="net_add_manual">Ajouter un réseau manuellement</string>
     <string name="net_password_title">Mot de passe pour %1$s</string>
-    <string name="net_password_hint">Mot de passe</string>
     <string name="net_show_password">Afficher le mot de passe</string>
     <string name="net_connecting">Connexion…</string>
     <string name="net_checking">Vérification d’Internet…</string>

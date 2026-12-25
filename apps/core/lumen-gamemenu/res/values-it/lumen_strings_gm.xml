@@ -43,7 +43,6 @@
     <string name="lumen_gm_snd">Audio di gioco</string>
     <string name="lumen_gm_snd_1">Surround</string>
     <string name="lumen_gm_snd_3">Chiarezza</string>
-    <string name="lumen_gm_snd_4">Bilanciato</string>
     <string name="lumen_gm_snd_d0">Audio come nel gioco.</string>
     <string name="lumen_gm_snd_d1">Audio adatto al tipo di gioco.</string>
     <string name="lumen_gm_aim">Mirino</string>

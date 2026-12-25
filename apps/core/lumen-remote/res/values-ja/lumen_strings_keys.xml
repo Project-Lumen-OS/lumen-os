@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">ボタンの動作</string>
     <string name="lumen_remote_keys_as_before">元のまま</string>
     <string name="lumen_remote_keys_reset_all">すべてリセット</string>
-    <string name="lumen_remote_keys_saved">保存しました</string>
     <string name="lumen_remote_keys_empty">まだ割り当てたボタンはありません</string>
     <string name="lumen_remote_keys_gone">アプリが削除されました。ボタンは元の動作に戻りました。</string>
     <string name="lumen_remote_keys_name_youku">Youku ボタン</string>

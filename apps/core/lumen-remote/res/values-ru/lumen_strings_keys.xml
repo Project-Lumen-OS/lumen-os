@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">Что будет делать кнопка</string>
     <string name="lumen_remote_keys_as_before">Как было</string>
     <string name="lumen_remote_keys_reset_all">Сбросить все</string>
-    <string name="lumen_remote_keys_saved">Сохранено</string>
     <string name="lumen_remote_keys_empty">Пока ни одна кнопка не назначена</string>
     <string name="lumen_remote_keys_gone">Приложение удалено. Кнопка снова работает как раньше.</string>
     <string name="lumen_remote_keys_name_youku">Кнопка Youku</string>

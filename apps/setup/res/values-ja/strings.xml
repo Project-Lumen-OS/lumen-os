@@ -19,7 +19,6 @@
     <string name="net_none_found">ネットワークが見つかりません</string>
     <string name="net_add_manual">ネットワークを手動で追加</string>
     <string name="net_password_title">%1$s のパスワード</string>
-    <string name="net_password_hint">パスワード</string>
     <string name="net_show_password">パスワードを表示</string>
     <string name="net_connecting">接続しています…</string>
     <string name="net_checking">インターネット接続を確認しています…</string>

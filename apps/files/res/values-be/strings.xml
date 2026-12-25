@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s больш не адкрывае гэтыя файлы па змаўчанні</string>
     <string name="files_play_failed">Гэты файл нельга прайграць на праектары.</string>
     <string name="files_drive_removed">Назапашвальнік адключаны</string>
-    <string name="files_d_name">Назва</string>
     <string name="files_d_type">Тып</string>
     <string name="files_d_counting">Лічу…</string>
     <string name="files_d_date">Зменены</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">IP-адрас або імя</string>
     <string name="net_login">Лагін</string>
     <string name="net_login_hint">Пуста для гасцявога доступу</string>
-    <string name="net_password">Пароль</string>
     <string name="net_share">Агульная папка</string>
     <string name="net_name">Назва</string>
     <string name="net_all_shares">Усе агульныя папкі</string>
     <string name="net_connect">Падключыцца</string>
-    <string name="net_connecting">Падключэнне…</string>
     <string name="net_edit">Змяніць</string>
     <string name="net_err_address">Увядзіце адрас сервера</string>
     <string name="net_err_logon">Няправільны лагін або пароль</string>

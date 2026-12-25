@@ -4,7 +4,6 @@
     <string name="lumen_qpd_autocorrect">自動補正</string>
     <string name="lumen_qpd_autocorrect_value">ワンタッチ</string>
     <string name="lumen_qpd_zoom">ズーム</string>
-    <string name="lumen_qpd_mirror_name">名前</string>
     <string name="lumen_qpd_mirror_more">すべての画面ミラーリング設定</string>
     <string name="lumen_qpd_picture_more">映像の設定</string>
     <string name="lumen_qpd_sound_more">すべての音声設定</string>

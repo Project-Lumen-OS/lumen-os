@@ -9,7 +9,6 @@
     <string name="lm_rename">Переименовать</string>
     <string name="lm_update">Сохранить сюда текущее положение</string>
     <string name="lm_delete">Удалить</string>
-    <string name="lm_saved">Сохранено</string>
     <string name="lm_name_empty">Введите название</string>
     <string name="lm_name_taken">Такое название уже есть</string>
     <string name="lm_failed">Проектор этого не сделал</string>

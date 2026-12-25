@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">Ce que fait le bouton</string>
     <string name="lumen_remote_keys_as_before">Comme avant</string>
     <string name="lumen_remote_keys_reset_all">Tout réinitialiser</string>
-    <string name="lumen_remote_keys_saved">Enregistré</string>
     <string name="lumen_remote_keys_empty">Aucun bouton attribué pour l\'instant</string>
     <string name="lumen_remote_keys_gone">L\'application a été supprimée. Le bouton fonctionne à nouveau comme avant.</string>
     <string name="lumen_remote_keys_name_youku">Touche Youku</string>

@@ -9,7 +9,6 @@
     <string name="lumen_remote_keys_pick">Co robi przycisk</string>
     <string name="lumen_remote_keys_as_before">Jak wcześniej</string>
     <string name="lumen_remote_keys_reset_all">Resetuj wszystko</string>
-    <string name="lumen_remote_keys_saved">Zapisano</string>
     <string name="lumen_remote_keys_empty">Żaden przycisk nie jest jeszcze przypisany</string>
     <string name="lumen_remote_keys_gone">Aplikacja została usunięta. Przycisk znowu działa jak wcześniej.</string>
     <string name="lumen_remote_keys_name_youku">Przycisk Youku</string>

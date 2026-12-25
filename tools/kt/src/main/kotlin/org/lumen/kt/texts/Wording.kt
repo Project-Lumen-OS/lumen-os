@@ -17,7 +17,7 @@ class Wording(private val rules: TextRules) {
         icon.findAll(text).map { "the character ${it.value} in the place of an icon" } + (if ('—' in text) listOf("a long dash: ${text.trim()}") else emptyList())
 
     internal fun english(text: String): List<String> {
-        val shown = rules.phrases.fold(noWords.fold(text) { left, rest -> rest.replace(left, " ") }) { left, name -> left.replace(name, name.substringBefore(' ') + " x".repeat(name.count { it == ' ' })) }
+        val shown = rules.phrases.fold(noWords.fold(text) { left, rest -> rest.replace(left, " ") }) { left, name -> left.replace(name, "x" + " x".repeat(name.count { it == ' ' })) }
         val words = word.findAll(shown).toList()
         val label = words.size <= LABEL && !end.containsMatchIn(text)
         return letters.findAll(shown).mapNotNull { found -> rules.spelling[found.value.lowercase()]?.let { "British spelling \"${found.value}\", American is $it" } }.toList() + words.withIndex().flatMap { (at, found) ->

@@ -43,7 +43,6 @@
     <string name="lumen_gm_snd">Игровой звук</string>
     <string name="lumen_gm_snd_1">Объёмный</string>
     <string name="lumen_gm_snd_3">Чёткость</string>
-    <string name="lumen_gm_snd_4">Сбалансированный</string>
     <string name="lumen_gm_snd_d0">Звук как в игре.</string>
     <string name="lumen_gm_snd_d1">Звук под тип игры.</string>
     <string name="lumen_gm_aim">Прицел</string>

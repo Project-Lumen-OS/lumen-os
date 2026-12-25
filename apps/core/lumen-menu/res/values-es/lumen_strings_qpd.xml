@@ -4,7 +4,6 @@
     <string name="lumen_qpd_autocorrect">Corrección automática</string>
     <string name="lumen_qpd_autocorrect_value">Con un toque</string>
     <string name="lumen_qpd_zoom">Zoom</string>
-    <string name="lumen_qpd_mirror_name">Nombre</string>
     <string name="lumen_qpd_mirror_more">Todos los ajustes de duplicación de pantalla</string>
     <string name="lumen_qpd_picture_more">Ajustes de imagen</string>
     <string name="lumen_qpd_sound_more">Todos los ajustes de sonido</string>

@@ -61,9 +61,7 @@
     <string name="lumen_gallery">المعرض</string>
     <string name="lumen_install">تثبيت</string>
     <string name="lumen_not_now">ليس الآن</string>
-    <string name="lumen_open">فتح</string>
     <string name="lumen_project_page">صفحة المشروع</string>
-    <string name="lumen_save">حفظ</string>
     <string name="lumen_show">العرض</string>
     <string name="lumen_live_landscape">منظر حي</string>
     <string name="lumen_photos">الصور</string>
@@ -321,4 +319,11 @@
     <string name="lumen_save_this_position_again_on">احفظ هذا الموضع مرة أخرى في هذه الصفحة أولًا</string>
     <string name="lumen_gear_key_fine_steps">زر الترس: خطوات دقيقة</string>
     <string name="lumen_fine_steps_gear_key_normal">خطوات دقيقة · زر الترس: خطوات عادية</string>
+    <string name="lumen_balanced">متوازن</string>
+    <string name="lumen_connecting">جارٍ الاتصال…</string>
+    <string name="lumen_name">الاسم</string>
+    <string name="lumen_open">فتح</string>
+    <string name="lumen_password">كلمة المرور</string>
+    <string name="lumen_save">حفظ</string>
+    <string name="lumen_saved">تم الحفظ</string>
 </resources>

@@ -80,7 +80,6 @@
     <string name="files_open_forgotten">%1$s nie otwiera już domyślnie tych plików</string>
     <string name="files_play_failed">Tego pliku nie można odtworzyć na projektorze.</string>
     <string name="files_drive_removed">Nośnik został odłączony</string>
-    <string name="files_d_name">Nazwa</string>
     <string name="files_d_type">Typ</string>
     <string name="files_d_counting">Liczę…</string>
     <string name="files_d_date">Zmodyfikowano</string>
@@ -101,12 +100,10 @@
     <string name="net_address_hint">Adres IP lub nazwa</string>
     <string name="net_login">Login</string>
     <string name="net_login_hint">Puste dla dostępu gościa</string>
-    <string name="net_password">Hasło</string>
     <string name="net_share">Udział</string>
     <string name="net_name">Nazwa</string>
     <string name="net_all_shares">Wszystkie udziały</string>
     <string name="net_connect">Połącz</string>
-    <string name="net_connecting">Łączenie…</string>
     <string name="net_edit">Edytuj</string>
     <string name="net_err_address">Wpisz adres serwera</string>
     <string name="net_err_logon">Nieprawidłowy login lub hasło</string>

@@ -19,7 +19,6 @@
     <string name="net_none_found">找不到網路</string>
     <string name="net_add_manual">手動新增網路</string>
     <string name="net_password_title">%1$s 的密碼</string>
-    <string name="net_password_hint">密碼</string>
     <string name="net_show_password">顯示密碼</string>
     <string name="net_connecting">連線中…</string>
     <string name="net_checking">正在檢查網際網路連線…</string>

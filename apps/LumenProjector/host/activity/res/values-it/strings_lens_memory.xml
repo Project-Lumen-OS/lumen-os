@@ -9,7 +9,6 @@
     <string name="lm_rename">Rinomina</string>
     <string name="lm_update">Salva qui la posizione attuale</string>
     <string name="lm_delete">Elimina</string>
-    <string name="lm_saved">Salvato</string>
     <string name="lm_name_empty">Scrivi un nome</string>
     <string name="lm_name_taken">Questo nome esiste già</string>
     <string name="lm_failed">Il proiettore non l\'ha fatto</string>

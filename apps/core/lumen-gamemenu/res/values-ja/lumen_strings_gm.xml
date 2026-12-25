@@ -43,7 +43,6 @@
     <string name="lumen_gm_snd">ゲームサウンド</string>
     <string name="lumen_gm_snd_1">サラウンド</string>
     <string name="lumen_gm_snd_3">クリア</string>
-    <string name="lumen_gm_snd_4">バランス</string>
     <string name="lumen_gm_snd_d0">ゲームのままの音です。</string>
     <string name="lumen_gm_snd_d1">ゲームの種類に合わせた音です。</string>
     <string name="lumen_gm_aim">照準</string>

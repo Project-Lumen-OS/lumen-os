@@ -2,8 +2,8 @@
 <!-- Lumen option Dynamic laser (beta) (org.lumen.aipq.DynamicLight, software EBL): the row, its presets and the text of its hint card -->
 <resources>
     <string name="lumen_m_dynamic_light">Dynamic laser (beta)</string>
-    <string name="lumen_m_dl_off">Off</string>
-    <string name="lumen_m_dl_balanced">Balanced</string>
+    <string name="lumen_m_dl_off">@string/lumen_off</string>
+    <string name="lumen_m_dl_balanced">@string/lumen_balanced</string>
     <string name="lumen_m_dl_subtle">Subtle</string>
     <string name="lumen_m_dl_aggressive">Aggressive</string>
     <string name="lumen_m_dl_deep">Deep black</string>

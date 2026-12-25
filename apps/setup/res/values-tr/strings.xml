@@ -19,7 +19,6 @@
     <string name="net_none_found">Ağ bulunamadı</string>
     <string name="net_add_manual">Ağı elle ekle</string>
     <string name="net_password_title">%1$s için şifre</string>
-    <string name="net_password_hint">Şifre</string>
     <string name="net_show_password">Şifreyi göster</string>
     <string name="net_connecting">Bağlanıyor…</string>
     <string name="net_checking">İnternet kontrol ediliyor…</string>
