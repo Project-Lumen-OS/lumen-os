@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * Host checks of LumenProjector (plain Java): the stock call sequences against a fake HAL that records every call and
- * refuses non-stock values like Gmpf does, the menu model and the eye-protection priority.
+ * refuses non-stock values like Gmpf does.
  *   java org.lumen.x50.projector.ProjectorTest APP_DIR
  */
 public final class ProjectorTest {
@@ -473,7 +473,6 @@ public final class ProjectorTest {
         irisRange(app);
         halLog();
         constants();
-        menu();
         rules();
         stockLight();
         CHECK.done();
@@ -571,10 +570,6 @@ public final class ProjectorTest {
             f.light = bad;
             ok("light read " + bad + " = unknown", Sequences.lightRead(f, true) == -1 && Sequences.lightRead(f, false) == -1);
         }
-        ok("light next", Sequences.lightNext(5, 1) == 6 && Sequences.lightNext(5, -1) == 4
-                && Sequences.lightNext(10, 1) == 10 && Sequences.lightNext(1, -1) == 1
-                && Sequences.lightNext(11, -1) == 11 && Sequences.lightNext(11, 1) == 11
-                && Sequences.lightNext(-1, 1) == -1 && Sequences.lightNext(0, 1) == 0);
         ok("light send delay = stock 200 ms", Sequences.LIGHT_SEND_DELAY_MS == 200);
         f.log.clear();
         f.light = 4;
@@ -653,8 +648,6 @@ public final class ProjectorTest {
             ok("tuning step " + bad + " sends nothing", f.log.equals(List.of("getVibrantHDRXCoeff()")));
         }
         f.tuning = 0;
-        ok("light texts", "7".equals(Menu.lightText(7)) && "light_boost".equals(Menu.lightText(11))
-                && Menu.lightText(0) == null && Menu.lightText(-1) == null && Menu.lightText(12) == null);
         for (int m : new int[] {1, 5, 7, -1}) {
             f.log.clear();
             f.mode = m;
@@ -758,13 +751,6 @@ public final class ProjectorTest {
         ok("a refused installer copy never fails the switch read", Sequences.eyeSwitch(f, refusing) && pub.isEmpty());
         ok("installer copy name", "sys.lumen.eye".equals(Sequences.EYE_STATE_PROP));
         f.log.clear();
-        // the eye switch dialog (t13 live trap): nothing before the answer, off only on an explicit "turn off"
-        ok("was on: confirm = off", Boolean.FALSE.equals(Menu.eyeAfter(true, ConfirmAnswer.CONFIRM)));
-        for (ConfirmAnswer a : new ConfirmAnswer[] {ConfirmAnswer.CANCEL, ConfirmAnswer.BACK, ConfirmAnswer.DISMISS}) {
-            ok("was on: " + a + " sends nothing (protection never left on)", Menu.eyeAfter(true, a) == null);
-            ok("was off: " + a + " = off again as stock", Boolean.FALSE.equals(Menu.eyeAfter(false, a)));
-        }
-        ok("was off: confirm = on", Boolean.TRUE.equals(Menu.eyeAfter(false, ConfirmAnswer.CONFIRM)));
         // the boot sync: persist.sys.humandetect.enable follows 62 (each system's /data has its own copy)
         ok("prop fix: stale false with 62 on -> true", "true".equals(Sequences.eyePropFix(true, "false")));
         ok("prop fix: absent with 62 on -> true", "true".equals(Sequences.eyePropFix(true, "")));
@@ -824,8 +810,6 @@ public final class ProjectorTest {
                     && f.log.equals(List.of("getProjectorPutMode()", "setProjectorPutMode(" + c[2] + ")", "getProjectorPutMode()")));
         }
         // t18: the projection Auto radio, stock ProjectionViewModel / ProjectionRepository
-        ok("OK on the Auto radio flips its check (ChoiceCell): off -> on, on -> off", Sequences.autoTurnTarget(false)
-                && !Sequences.autoTurnTarget(true));
         List<Long> autoPauses = new ArrayList<>();
         Sequences.Pause autoRec = autoPauses::add;
         f.log.clear();
@@ -888,13 +872,6 @@ public final class ProjectorTest {
         }
         Sequences.autoTurn(f, false, autoRec);
         ok("setAutoReverse(true) never sent outside the Auto choice", !f.log.contains("setAutoReverse(true)") && !f.auto);
-        ok("placement texts: Auto / desk / ceiling, unreadable = not available", Menu.placementKey(true, 1).equals("put_auto")
-                && Menu.placementKey(true, 0).equals("put_auto") && Menu.placementKey(false, 0).equals("put_desk")
-                && Menu.placementKey(false, 2).equals("put_desk") && Menu.placementKey(false, 3).equals("put_ceiling")
-                && Menu.placementKey((Boolean) null, 0).equals("unavailable") && Menu.placementKey(false, 9).equals("unavailable"));
-        ok("placement row: OK / RIGHT open the radio list, LEFT nothing (no blind stepping into the ceiling dialog)",
-                MenuRow.PLACEMENT.kind == RowKind.LIST && Menu.act(MenuRow.PLACEMENT, MenuKey.OK) == MenuAct.PICK
-                && Menu.act(MenuRow.PLACEMENT, MenuKey.RIGHT) == MenuAct.PICK && Menu.act(MenuRow.PLACEMENT, MenuKey.LEFT) == null);
         f.log.clear();
         f.auto = false;
         f.put = 0;
@@ -930,52 +907,12 @@ public final class ProjectorTest {
         ok("only the four-point grid (kstMode 0)", refused);
         ok("next corner wraps", Keystone.next(3) == 0 && Keystone.next(0) == 1);
         cornerPixelSteps(f);
-        // picture
-        f.log.clear();
-        f.pic.put(PictureItem.BRIGHTNESS, 100);
-        ok("picture at 100: no set past the range", Sequences.pictureStep(f, PictureItem.BRIGHTNESS, 1) == 100
-                && f.log.equals(List.of("getBRIGHTNESS", "getBRIGHTNESS")));
-        f.log.clear();
-        ok("picture step = get, set(0, v - 1), get", Sequences.pictureStep(f, PictureItem.CONTRAST, -1) == 49
-                && f.log.equals(List.of("getCONTRAST", "setCONTRAST(0,49)", "getCONTRAST")));
         // sound (t17, X50_T16_PARITY B1): the X50 tree sound_effect list in its order, AI 3 first
         ok("sound modes = X50 tree sound_effect: AI 3, music 2, movie 1, karaoke 4, sports 12, standard 20",
                 java.util.Arrays.equals(Sequences.SOUND_MODES, new int[] {3, 2, 1, 4, 12, 20}));
         for (int m : new int[] {5, 21, 22, 0, 6, 99, -1}) {
             ok("sound " + m + " is not an X50 mode (never sent)", !Sequences.isStockSoundMode(m));
         }
-        f.log.clear();
-        f.sound = 20;
-        ok("sound next of standard = AI (3), read back", Sequences.soundStep(f, 1) == 3
-                && f.log.equals(List.of("getSoundeffect()", "setSoundeffect(3)", "getSoundeffect()")));
-        f.sound = 3;
-        ok("sound previous of AI = standard (20)", Sequences.soundStep(f, -1) == 20);
-        f.sound = 1;
-        ok("sound next of movie = karaoke (4)", Sequences.soundStep(f, 1) == 4);
-        // a whole walk both ways from every value the vendor may report, also the non-X50 ones older builds wrote
-        java.util.List<Integer> walk = new java.util.ArrayList<>();
-        f.sound = 3;
-        for (int i = 0; i < 6; i++) walk.add(Sequences.soundStep(f, 1));
-        ok("a walk right visits the X50 list in tree order", walk.equals(List.of(2, 1, 4, 12, 20, 3)));
-        for (int start : new int[] {3, 2, 1, 4, 12, 20, 5, 21, 22, 0, 99}) {
-            for (int dir : new int[] {1, -1}) {
-                f.sound = start;
-                f.log.clear();
-                int got = Sequences.soundStep(f, dir);
-                boolean only = true;
-                for (String l : f.log) if (l.startsWith("setSoundeffect(")) only &= Sequences.isStockSoundMode(
-                        Integer.parseInt(l.substring(15, l.length() - 1)));
-                ok("sound step " + dir + " from " + start + " sends an X50 mode only", only && Sequences.isStockSoundMode(got));
-            }
-        }
-        f.sound = 22;
-        ok("from a non-X50 mode (game 22): next = the first (AI 3)", Sequences.soundStep(f, 1) == 3);
-        f.sound = 5;
-        ok("from a non-X50 mode (news 5): previous = the last (standard 20)", Sequences.soundStep(f, -1) == 20);
-        ok("sound names: AI for 3, karaoke for 4, non-X50 values only named", "sound_ai".equals(Menu.soundKey(3))
-                && "sound_karaoke".equals(Menu.soundKey(4)) && "sound_game".equals(Menu.soundKey(22))
-                && "unavailable".equals(Menu.soundKey(99)));
-        for (int m : Sequences.SOUND_MODES) ok("X50 sound mode " + m + " has a name", !"unavailable".equals(Menu.soundKey(m)));
     }
 
     /** t14: the stock corner reset key and the read-only level angles. */
@@ -994,8 +931,6 @@ public final class ProjectorTest {
         Sequences.cornerReset(f);
         ok("corner reset never writes the corners itself (no 15 / 64)", f.grid.x[0] == 120
                 && !f.log.contains("setCorrectKeystoneFullPiont(0)") && !f.log.contains("checkTrapezoidCoordinate"));
-        ok("reset key: MENU (82) released only", Menu.cornerResetKey(82, 1) && !Menu.cornerResetKey(82, 0)
-                && !Menu.cornerResetKey(176, 1) && !Menu.cornerResetKey(23, 1) && !Menu.cornerResetKey(257, 1));
         // level angles
         f.log.clear();
         f.attitude = new float[] {359.5f, 2.25f};
@@ -1007,9 +942,9 @@ public final class ProjectorTest {
         ok("angles: 180 stays, 181 is -179", a[0] == 180f && a[1] == -179f);
         f.attitude = null;
         ok("angles: vendor false = no reading", Sequences.levelAngles(f) == null);
-        ok("angle text: one decimal and a degree sign", "-0.5°".equals(Menu.angleText(-0.5f))
-                && "3.1°".equals(Menu.angleText(3.14159f)) && "0.0°".equals(Menu.angleText(0f)));
-        ok("angles re-read every 500 ms like the stock dialog", Menu.ANGLE_REFRESH_MS == 500);
+        ok("angle text: one decimal and a degree sign", "-0.5°".equals(X50MenuTokens.angleText(-0.5f))
+                && "3.1°".equals(X50MenuTokens.angleText(3.14159f)) && "0.0°".equals(X50MenuTokens.angleText(0f)));
+        ok("angles re-read every 500 ms like the stock dialog", Sequences.ANGLE_REFRESH_MS == 500);
     }
 
     /** t14 picture page (stock analysis): picture mode list, dynamic black, dynamic contrast. */
@@ -1107,32 +1042,6 @@ public final class ProjectorTest {
         f.picLag = 0;
         ok("read back for at most about a second", Sequences.PICTURE_READ_TRIES * Sequences.PICTURE_READ_GAP_MS <= 1200
                 && Sequences.PICTURE_READ_TRIES >= 4);
-        ok("list: the stock modes, AI first", java.util.Arrays.equals(Sequences.pickerModes(ModelMenu.of("G0111"), 10), ModelMenu.of("G0111").pictureModes())
-                && Sequences.pickerModes(ModelMenu.of("G0111"), 29)[0] == 10 && Sequences.pickerModes(ModelMenu.of("G0111"), -1).length == ModelMenu.of("G0111").pictureModes().length);
-        ok("list: the RS30's own modes", java.util.Arrays.equals(Sequences.pickerModes(ModelMenu.of("G0155"), 1), ModelMenu.of("G0155").pictureModes()));
-        int[] withCur = Sequences.pickerModes(ModelMenu.of("G0111"), 5);
-        ok("list: a current mode outside the stock list is added last", withCur.length == ModelMenu.of("G0111").pictureModes().length + 1
-                && withCur[withCur.length - 1] == 5 && withCur[0] == 10);
-        ok("picture mode row: OK / RIGHT open the list, LEFT nothing, no blind stepping",
-                Menu.act(MenuRow.PICTURE_MODE, MenuKey.OK) == MenuAct.PICK && Menu.act(MenuRow.PICTURE_MODE, MenuKey.RIGHT) == MenuAct.PICK
-                && Menu.act(MenuRow.PICTURE_MODE, MenuKey.LEFT) == null && MenuRow.PICTURE_MODE.kind == RowKind.LIST);
-        for (MenuRow r : Menu.rows()) {
-            ok(r + ": PICK only on the picture mode and placement rows (t18)", (Menu.act(r, MenuKey.OK) == MenuAct.PICK)
-                    == (r == MenuRow.PICTURE_MODE || r == MenuRow.PLACEMENT));
-        }
-        ok("no contrast enhancement row (the X50 settings tree has no such node)", Menu.rowOf("CONTRAST_ENHANCE") == null);
-        // names
-        for (int m : ModelMenu.of("G0111").pictureModes()) ok("mode " + m + " has its own name", !Menu.pictureModeKey(ModelMenu.of("G0111"), m).equals("pm_other"));
-        ok("X50 names unchanged", Menu.pictureModeKey(ModelMenu.of("G0111"), 10).equals("pm_ai") && Menu.pictureModeKey(ModelMenu.of("G0111"), 24).equals("pm_soft")
-                && Menu.pictureModeKey(ModelMenu.of("G0111"), 29).equals("pm_color_accuracy") && Menu.pictureModeKey(ModelMenu.of("G0111"), 25).equals("pm_office"));
-        ok("raw numbers never shown", Menu.pictureModeKey(ModelMenu.of("G0111"), 31).equals("pm_other") && Menu.pictureModeKey(ModelMenu.of("G0111"), -1).equals("pm_other")
-                && Menu.pictureModeKey(ModelMenu.of("G0111"), 40).equals("pm_other"));
-        ok("an id of another stock tree has no name here", Menu.pictureModeKey(ModelMenu.of("G0111"), 1).equals("pm_other")
-                && Menu.pictureModeKey(ModelMenu.of("G0111"), 7).equals("pm_other") && Menu.pictureModeKey(ModelMenu.of("G0111"), 5).equals("pm_other"));
-        ok("HDR Vivid and the game picture have a name on every tree", Menu.pictureModeKey(ModelMenu.of("G0111"), 26).equals("pm_hdr_vivid")
-                && Menu.pictureModeKey(ModelMenu.of("G0111"), 4).equals("pm_game"));
-        ok("RS30 names: 1 is Movie and 40 Bright there", Menu.pictureModeKey(ModelMenu.of("G0155"), 1).equals("pm_movie")
-                && Menu.pictureModeKey(ModelMenu.of("G0155"), 40).equals("pm_bright") && Menu.pictureModeKey(ModelMenu.of("G0155"), 24).equals("pm_other"));
         // dynamic black
         f.log.clear();
         f.black = 0;
@@ -1150,8 +1059,8 @@ public final class ProjectorTest {
         ok("no dynamic black in PC 6, office 25, HDR Vivid 26", !Sequences.dynamicBlackAllowed(6)
                 && !Sequences.dynamicBlackAllowed(25) && !Sequences.dynamicBlackAllowed(26));
         for (int m : new int[] {10, 9, 24, 27, 38, 39, 29, 1, 7, 5}) ok("dynamic black allowed in mode " + m, Sequences.dynamicBlackAllowed(m));
-        ok("greyed reason: office text in 6 / 25, plain not available in 26", Menu.dynamicBlackBlockedKey(25).equals("black_not_office")
-                && Menu.dynamicBlackBlockedKey(6).equals("black_not_office") && Menu.dynamicBlackBlockedKey(26).equals("unavailable"));
+        ok("refusal: office text in 6 / 25, plain not available in 26", X50MenuTokens.dynamicBlackBlocked(25).equals("black_not_office")
+                && X50MenuTokens.dynamicBlackBlocked(6).equals("black_not_office") && X50MenuTokens.dynamicBlackBlocked(26).equals("unavailable"));
         // dynamic contrast
         f.log.clear();
         ok("dynamic contrast = 113(0, z), 114(0) read back", Sequences.dynamicContrastSet(f, true)
@@ -1209,50 +1118,8 @@ public final class ProjectorTest {
                 && "...".equals(HalLog.args(null)));
     }
 
-    /**
-     * The light rows (StockLight, 2026-11-14: where each model's stock has them): every family model keeps the
-     * light and dynamic black rows of the old menu, a model without a StockLight row has neither (fail closed), and the
-     * transport refuses the calls on such a model, the Boost read 152 where the stock has no Boost.
-     */
-    /** Whether the model's stock facts name {@code row} absent from its tree ("tree absent ROW" rows of stock_*.tsv). */
-    static boolean hasAbsent(String model, String row) {
-        for (String f : FamilyModels.absent(model)) if (f.equals(row)) return true;
-        return false;
-    }
-
+    /** Which model has the light rows is held by StockTablesTest and ModelGuardTest; here the Boost of the stock table. */
     static void stockLight() {
-        List<MenuRow> unlit = new ArrayList<>(Menu.rows());
-        unlit.remove(MenuRow.LIGHT);
-        unlit.remove(MenuRow.DYNAMIC_BLACK);
-        for (org.lumen.hal.GmpfModel g : org.lumen.hal.GmpfModel.values()) {
-            List<MenuRow> r = Menu.rows(g.model);
-            if (StockLight.of(g.model) == null) {
-                // a model row whose stock light data is unread (the Dangbei G0153: its own pq database): only as a light
-                // gap of test/family_gaps.tsv, and then neither light nor dynamic black (fail closed)
-                boolean gap = java.util.Arrays.stream(FamilyModels.of("light")).noneMatch(p -> p[0].equals(g.codename));
-                List<MenuRow> wantG = new ArrayList<>(unlit);
-                wantG.removeIf(m -> Menu.feature(m) != null && ModelMenu.lacks(g.model, Menu.feature(m)));
-                ok("stock light: " + g.model + " without a StockLight row is a light gap and has no light and no dynamic black",
-                        gap && r.equals(wantG) && Menu.rows(" " + g.model + "\n").equals(r));
-                continue;
-            }
-            // the dynamic black of the old menu where the model's stock tree has the family switch (FamilyModels.tree:
-            // the AURA 3 Max has a four step list instead, its stock facts say it)
-            boolean db = !hasAbsent(g.model, "picture.dynamic_black");
-            List<MenuRow> want = new ArrayList<>(Menu.rows());
-            if (!db) want.remove(MenuRow.DYNAMIC_BLACK);
-            // and the geometry and projection rows the model has (Menu.feature, ModelMenu.lacks)
-            want.removeIf(m -> Menu.feature(m) != null && ModelMenu.lacks(g.model, Menu.feature(m)));
-            ok("stock light: " + g.model + " keeps every row of the old menu its stock has", r.equals(want) && r.contains(MenuRow.LIGHT)
-                    && r.contains(MenuRow.DYNAMIC_BLACK) == db && Menu.rows(" " + g.model + "\n").equals(r));
-        }
-        List<MenuRow> rest = new ArrayList<>(Menu.rows());
-        rest.remove(MenuRow.LIGHT);
-        rest.remove(MenuRow.DYNAMIC_BLACK);
-        for (String m : new String[] {"", null, "G0082", "g0111", "G01110", "H0064", "G0112", "h0062"}) {
-            ok("stock light: model " + m + " without a row has no light and no dynamic black, the rest in order",
-                    Menu.rows(m).equals(rest));
-        }
         ok("stock light: the Boost read only where the stock reads it (not the RS30, not an unknown model)",
                 StockLight.boost("G0111") && StockLight.boost("G0100") && StockLight.boost(" H0062 ") && StockLight.boost("H0063") && StockLight.boost("H0061")
                         && !StockLight.boost("G0155") && !StockLight.boost("") && !StockLight.boost(null) && !StockLight.boost("G0082"));
@@ -1306,71 +1173,6 @@ public final class ProjectorTest {
                 && KeystoneStep.stock().x() == 6.0f && KeystoneStep.stock().y() == 3.375f);
         ok("stock eye prop", "persist.sys.humandetect.enable".equals(Sequences.EYE_PROP));
         ok("stock picture source 0, range 0..100", Hal.PICTURE_SOURCE == 0 && Hal.PICTURE_MIN == 0 && Hal.PICTURE_MAX == 100);
-    }
-
-    static void menu() {
-        ok("the legacy projector activity has no statistics switch", Menu.rowOf("STATS") == null);
-        ok("t20: light level right after the rear switch, a slider opening the picture section (stock image page)",
-                Menu.rows().indexOf(MenuRow.LIGHT) == Menu.rows().indexOf(MenuRow.REAR) + 1
-                        && MenuRow.LIGHT.kind == RowKind.SLIDER && MenuRow.LIGHT.section == MenuSection.PICTURE
-                        && MenuRow.LIGHT.picture() == null);
-        ok("t19: game speed right after the ALLM choice, a CHOICE row of the HDMI section (stock game_enhance_mode page order)",
-                MenuRow.GAME_SPEED.ordinal() == MenuRow.ALLM.ordinal() + 1 && MenuRow.GAME_SPEED.kind == RowKind.CHOICE
-                        && MenuRow.GAME_SPEED.section == MenuSection.HDMI);
-        List<MenuRow> rows = Menu.rows();
-        java.util.List<MenuRow> focus = new java.util.ArrayList<>();
-        for (MenuRow r : rows) if (r.section == MenuSection.FOCUS) focus.add(r);
-        ok("focus rows = the X50 tree focus_tab: auto, manual, smart AF", focus.equals(List.of(MenuRow.AUTO_FOCUS,
-                MenuRow.MANUAL_FOCUS, MenuRow.SMART_AF)));
-        ok("no POWER_ON_AF / MOVE_AF row (t17)", Menu.rowOf("POWER_ON_AF") == null && Menu.rowOf("MOVE_AF") == null);
-        int ri = rows.indexOf(MenuRow.KEYSTONE_RESET);
-        ok("level angles right after the keystone reset (stock tree: reset_keystone, angle_monitor)",
-                rows.get(ri + 1) == MenuRow.HORIZONTAL_ANGLE && rows.get(ri + 2) == MenuRow.VERTICAL_ANGLE);
-        for (MenuRow r : new MenuRow[] {MenuRow.HORIZONTAL_ANGLE, MenuRow.VERTICAL_ANGLE}) {
-            ok(r + " is read only in the keystone section", r.kind == RowKind.INFO && r.section == MenuSection.KEYSTONE
-                    && !Menu.focusable(r) && Menu.act(r, MenuKey.OK) == null && Menu.act(r, MenuKey.LEFT) == null);
-        }
-        for (MenuRow r : Menu.rows()) {
-            ok(r + " toggle iff TOGGLE", (r.kind == RowKind.TOGGLE) == (r.toggle != null));
-            ok(r + " picture iff SLIDER", (r.kind == RowKind.SLIDER && r != MenuRow.LIGHT) == (r.picture() != null));
-        }
-        ok("info rows take no focus", !Menu.focusable(MenuRow.PERMISSIONS) && Menu.focusable(MenuRow.EYE));
-        ok("eye switch flips on OK / left / right", Menu.act(MenuRow.EYE, MenuKey.OK) == MenuAct.FLIP
-                && Menu.act(MenuRow.EYE, MenuKey.LEFT) == MenuAct.FLIP);
-        ok("manual focus row opens the overlay on OK, left and right (stock newsettings MANUAL_FOCUS)",
-                Menu.act(MenuRow.MANUAL_FOCUS, MenuKey.OK) == MenuAct.OPEN
-                && Menu.act(MenuRow.MANUAL_FOCUS, MenuKey.LEFT) == MenuAct.OPEN
-                && Menu.act(MenuRow.MANUAL_FOCUS, MenuKey.RIGHT) == MenuAct.OPEN
-                && MenuRow.MANUAL_FOCUS.kind == RowKind.LINK);
-        ok("other links open on OK only", Menu.act(MenuRow.MANUAL_KEYSTONE, MenuKey.OK) == MenuAct.OPEN
-                && Menu.act(MenuRow.MANUAL_KEYSTONE, MenuKey.LEFT) == null);
-        ok("auto keystone byte 1 = running text", "ak_running".equals(Menu.akResultKey(1)));
-        for (int v : new int[] {0, 2, -1, 127, -128}) {
-            ok("auto keystone byte " + v + " = did not start, never the number", "ak_not_started".equals(Menu.akResultKey(v)));
-        }
-        ok("actions only on OK", Menu.act(MenuRow.KEYSTONE_RESET, MenuKey.OK) == MenuAct.RUN
-                && Menu.act(MenuRow.KEYSTONE_RESET, MenuKey.LEFT) == null);
-        ok("sliders: left dec, right inc, OK nothing", Menu.act(MenuRow.BRIGHTNESS, MenuKey.LEFT) == MenuAct.DEC
-                && Menu.act(MenuRow.BRIGHTNESS, MenuKey.RIGHT) == MenuAct.INC && Menu.act(MenuRow.BRIGHTNESS, MenuKey.OK) == null);
-        ok("choices: left prev, right / OK next", Menu.act(MenuRow.SOUND_MODE, MenuKey.LEFT) == MenuAct.PREV
-                && Menu.act(MenuRow.SOUND_MODE, MenuKey.OK) == MenuAct.NEXT);
-        ok("permissions row is read only", Menu.act(MenuRow.PERMISSIONS, MenuKey.OK) == null);
-        ok("eye text", "eye_off".equals(Menu.eyeKey(false, 0)) && "eye_on_follow".equals(Menu.eyeKey(true, 0))
-                && "eye_on_full".equals(Menu.eyeKey(true, 1)) && "eye_unknown".equals(Menu.eyeKey(null, null))
-                && "eye_on".equals(Menu.eyeKey(true, 5)) && "eye_on".equals(Menu.eyeKey(true, null)));
-        ok("rows by name", Menu.rowOf("MANUAL_FOCUS") == MenuRow.MANUAL_FOCUS && Menu.rowOf("x") == null && Menu.rowOf(null) == null);
-        ok("menu over the eye-protection cover, on its eye row (t13: the gear was refused there, a dead end)",
-                Menu.mayOpenOver("org.lumen.x50.eyeguard") && Menu.rowOver("org.lumen.x50.eyeguard", null) == MenuRow.EYE
-                && Menu.rowOver("org.lumen.x50.eyeguard", MenuRow.AUTO_KEYSTONE) == MenuRow.EYE);
-        ok("elsewhere the asked row", Menu.rowOver("org.lumen.home", MenuRow.MANUAL_FOCUS) == MenuRow.MANUAL_FOCUS
-                && Menu.rowOver("org.lumen.home", null) == null);
-        ok("long gear: Android settings, but not over the cover", Menu.longGearOpensSettings("org.lumen.home")
-                && !Menu.longGearOpensSettings("org.lumen.x50.eyeguard"));
-        ok("no menu when the front is unknown (fail closed)", !Menu.mayOpenOver(null) && !Menu.mayOpenOver(""));
-        ok("menu over other apps", Menu.mayOpenOver("org.lumen.home") && Menu.mayOpenOver("com.android.tv.settings")
-                && Menu.mayOpenOver("org.lumen.setup"));
-        ok("the gear closes the menu in front only", Menu.gearCloses("org.lumen.x50.projector", "org.lumen.x50.projector")
-                && !Menu.gearCloses("org.lumen.home", "org.lumen.x50.projector") && !Menu.gearCloses(null, "org.lumen.x50.projector"));
     }
 
     /** A file, a strings file as the APK resolves it (aliases of lumen-common-strings followed, Check.strings). */

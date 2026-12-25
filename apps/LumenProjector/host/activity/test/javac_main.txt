@@ -21,15 +21,6 @@ G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Placement.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Way.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/ZoomScale.java
 S/CornerResult.java
-S/Menu.java
-S/RowKind.java
-S/MenuSection.java
-S/MenuRow.java
-S/MenuAct.java
-S/MenuKey.java
-S/ConfirmAnswer.java
-S/GearOpen.java
-S/GearAction.java
 S/Zoom.java
 S/ZoomResult.java
 S/LensOpen.java

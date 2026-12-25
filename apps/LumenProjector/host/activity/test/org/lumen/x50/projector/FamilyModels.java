@@ -145,30 +145,6 @@ final class FamilyModels {
         return out;
     }
 
-    /** The rows the model's stock facts name absent from its tree ("tree absent ROW", every one). */
-    static List<String> absent(String model) {
-        List<String> out = new ArrayList<>();
-        String c = codename(model);
-        if (c == null) return out;
-        try {
-            File gsi = new File(System.getProperty("lumen.gsi", "."));
-            List<File> dirs = new ArrayList<>();
-            dirs.add(new File(gsi, "devices/" + c + "/research"));
-            for (String fam : Check.families(gsi, c)) dirs.add(new File(gsi, fam + "/research"));
-            for (File d : dirs) {
-                File[] fs = d.listFiles((x, n) -> n.startsWith("stock_") && n.endsWith(".tsv"));
-                if (fs == null) continue;
-                for (File f : fs) for (String line : java.nio.file.Files.readAllLines(f.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
-                    String[] w = line.split("\t", -1);
-                    if (w.length >= 3 && "tree".equals(w[0]) && "absent".equals(w[1])) out.add(w[2]);
-                }
-            }
-        } catch (Exception e) {
-            throw new IllegalStateException("the stock facts of " + model + ": " + e.getMessage(), e);
-        }
-        return out;
-    }
-
     /** The codename of a family model code, null for any other. */
     static String codename(String model) {
         for (String[] p : PAIRS) if (p[1].equals(model)) return p[0];

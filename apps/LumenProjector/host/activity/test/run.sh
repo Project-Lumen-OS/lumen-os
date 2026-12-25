@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# LumenProjector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL, the menu model, the
-# eye-protection priority, static checks of src/, the manifest and the allow list (ProjectorTest); the HDMI / sound
+# LumenProjector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL
+# (ProjectorTest); the HDMI / sound
 # port (HdmiAudioTest); the shared game menu's X50 adapter (X50GameTest); the remote pairing
 # merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread). The list of its
 # calls is held to the stock by the rules of the packages (./gradlew :image-plan:appRules).
@@ -27,7 +27,7 @@ python3 -B "$HOST/test/javac_list.py" "$HOST/test/javac_main.txt" A="$HERE" S="$
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ProjectorTest "$HERE" "$G"
 # the remote pairing is the shared apps/core/lumen-remote module: its tests are apps/core/lumen-remote/test/run.sh
 # x50-hdmi: HDMI / sound sequences, rules and the Android glue (stock analysis)
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HdmiAudioTest "$HERE"
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HdmiAudioTest
 # the shared menu (apps/core/lumen-menu): the X50 adapter against every X50 family devices/<c>/menu.json
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.Mt9681FeaturesTest "$HERE" "$G"
 # one name of the picture mode for the menu and the signal card (its calls are not part of the wire golden below)

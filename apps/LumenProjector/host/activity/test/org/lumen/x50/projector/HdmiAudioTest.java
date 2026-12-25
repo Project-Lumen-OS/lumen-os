@@ -11,16 +11,12 @@ import org.lumen.testkit.HalTrace;
 import org.lumen.projector.game.GameState;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
- * x50-hdmi host checks (stock analysis): the HDMI sequences with a fake HAL, the HDMI rules with the X50 stock values, and
- * static checks of the Android glue (MenuActivity, the manifest, the strings of every locale).
- *   java org.lumen.x50.projector.HdmiAudioTest APP_DIR
+ * x50-hdmi host checks (stock analysis): the HDMI sequences with a fake HAL and the HDMI rules with the X50 stock values.
+ *   java org.lumen.x50.projector.HdmiAudioTest
  */
 public final class HdmiAudioTest {
     // lumen-testkit (apps/core/lumen-testkit): the counter, the summary line, exit 1 on a failure or when nothing ran
@@ -84,8 +80,7 @@ public final class HdmiAudioTest {
         sequences();
         gameSpeed();
         rules();
-        optical(new File(a[0]));
-        statics(new File(a[0]));
+        optical();
         CHECK.done();
     }
 
@@ -94,7 +89,7 @@ public final class HdmiAudioTest {
      * to path 1, the RS30 tables do not; a switch to it reaches the vendor as stock threadInit sends it (AUDIO 2: 100 at the
      * switch start, then 1, AUDIO 3 read back), through the one X50 vendor output (HalOutput).
      */
-    static void optical(File host) throws Exception {
+    static void optical() throws Exception {
         File g = new File(System.getProperty("lumen.gsi"));
         for (String m : new String[] {"h0061", "h0062", "h0063", "g0111", "g0100"}) {
             ChipTable t = ChipTable.parse(new String(java.nio.file.Files.readAllBytes(new File(g, "devices/" + m + "/audio/chip_volume.tsv").toPath()),
@@ -122,15 +117,6 @@ public final class HdmiAudioTest {
 
     static void sequences() throws Exception {
         Fake f = new Fake();                    // TV 39 reads 1: the stock default edid_mode 1:1:1:1 = Enhanced
-        ok("HDMI mode Enhanced -> Compatible = 4, 39, 40(0), 39", HdmiSequences.edidFlip(f) == 0
-                && f.log.equals(List.of("4", "39", "40(0)", "39")));
-        f.log.clear();
-        ok("HDMI mode Compatible -> Enhanced = 40(1)", HdmiSequences.edidFlip(f) == 1 && f.log.contains("40(1)"));
-        f.log.clear();
-        f.edid = 2;
-        ok("the value 2 of Lumen beta 7 Enhanced shows Compatible (stock getHdmiVersion) and steps to Enhanced 1",
-                HdmiSequences.edidFlip(f) == 1 && f.log.contains("40(1)"));
-        f.log.clear();
         ok("Enhanced on Enhanced: read only (4, 39, 39)", HdmiSequences.edidSet(f, EdidModes.ENHANCED) == 1
                 && f.log.equals(List.of("4", "39", "39")));
         f.log.clear();
@@ -147,27 +133,11 @@ public final class HdmiAudioTest {
             g.source = s;
             boolean refused = false;
             try {
-                HdmiSequences.edidFlip(g);
-            } catch (HdmiSequences.NoHdmi e) {
-                refused = true;
-            }
-            ok("EDID refused without HDMI on screen (TV 4 = " + s + "), nothing sent", refused && g.log.equals(List.of("4")));
-            g.log.clear();
-            refused = false;
-            try {
                 HdmiSequences.edidSet(g, EdidModes.COMPATIBLE);
             } catch (HdmiSequences.NoHdmi e) {
                 refused = true;
             }
             ok("HDMI mode set refused without HDMI on screen (TV 4 = " + s + "), nothing sent", refused && g.log.equals(List.of("4")));
-            g.log.clear();
-            refused = false;
-            try {
-                HdmiSequences.rangeStep(g, 1);
-            } catch (HdmiSequences.NoHdmi e) {
-                refused = true;
-            }
-            ok("range refused without HDMI (" + s + ")", refused && g.log.equals(List.of("4")));
             g.log.clear();
             refused = false;
             try {
@@ -182,11 +152,6 @@ public final class HdmiAudioTest {
             g.source = s;
             ok("HDMI " + s + " counts as HDMI", HdmiSequences.needHdmi(g) == s);
         }
-        f = new Fake();
-        ok("range auto -> full = 63(1), read 64", HdmiSequences.rangeStep(f, 1) == 1 && f.log.equals(List.of("4", "64", "63(1)", "64")));
-        ok("range full -> limited", HdmiSequences.rangeStep(f, 1) == 2);
-        ok("range limited -> auto (wraps)", HdmiSequences.rangeStep(f, 1) == 0);
-        ok("range auto <- limited (left)", HdmiSequences.rangeStep(f, -1) == 2);
         f = new Fake();
         f.prop = new int[] {1, 0, 1};
         ok("game off = 147(0), 146(1), then 77 + 148", HdmiSequences.gameModeSet(f, GameState.OFF) == GameState.OFF
@@ -222,38 +187,6 @@ public final class HdmiAudioTest {
         }
         f = new Fake();
         ok("ALLM = 129, read back 130", HdmiSequences.allmSet(f, true) && f.log.equals(List.of("129(true)", "130")));
-        // t16 (t15 live BUG A: every press sent 129(1), the row read Off): the stock "switch when" choice, only in Auto,
-        // and a step sends the OTHER value (stock setGameEnhanceTiming(type) = 129(type == 0))
-        f = new Fake();
-        f.prop = new int[] {1, 1, 1};
-        f.allm = true;
-        ok("ALLM step in Auto from 'on ALLM signal' = 4, 77, 148, 130, 129(false), 130", !HdmiSequences.allmStep(f)
-                && f.log.equals(List.of("4", "77", "148", "130", "129(false)", "130")));
-        f.log.clear();
-        ok("ALLM step in Auto from 'on a game console' sends 129(true): the stock default (1:1:1:1) can be restored",
-                HdmiSequences.allmStep(f) && f.log.equals(List.of("4", "77", "148", "130", "129(true)", "130")));
-        for (int[] p : new int[][] {{1, 0, 1}, {0, 0, 1}, {1, 1, 2}}) {
-            Fake g = new Fake();
-            g.prop = p;
-            boolean refused = false;
-            try {
-                HdmiSequences.allmStep(g);
-            } catch (HdmiSequences.NotAuto e) {
-                refused = true;
-            }
-            ok("ALLM step refused unless the game mode reads Auto (148 " + Arrays.toString(p) + "), nothing sent",
-                    refused && g.log.equals(List.of("4", "77", "148")));
-        }
-        Fake nh = new Fake();
-        nh.source = 0;
-        nh.prop = new int[] {1, 1, 1};
-        boolean noHdmi = false;
-        try {
-            HdmiSequences.allmStep(nh);
-        } catch (HdmiSequences.NoHdmi e) {
-            noHdmi = true;
-        }
-        ok("ALLM step refused without HDMI on screen, nothing sent", noHdmi && nh.log.equals(List.of("4")));
         f = new Fake();
         f.log.clear();
         ok("eARC = 65, read back 66", !HdmiSequences.earcSet(f, false) && f.log.equals(List.of("65(false)", "66")));
@@ -311,9 +244,6 @@ public final class HdmiAudioTest {
             threw = true;
         }
         ok("game speed without HDMI on screen: NoHdmi, only 4 sent", threw && media.log.equals(List.of("4")) && resets.isEmpty());
-        ok("speed keys: 0 / 1 standard, 2 / 3 top speed, else unavailable", "speed_standard".equals(Menu.speedKey(0))
-                && "speed_standard".equals(Menu.speedKey(1)) && "speed_top".equals(Menu.speedKey(2)) && "speed_top".equals(Menu.speedKey(3))
-                && "unavailable".equals(Menu.speedKey(-1)) && "unavailable".equals(Menu.speedKey(4)));
     }
 
     static void rules() {
@@ -342,50 +272,5 @@ public final class HdmiAudioTest {
         ok("game speed row shown in On only (stock PictureFactory, isGameMode4)", HdmiRules.speedShown(GameState.ON)
                 && !HdmiRules.speedShown(GameState.OFF) && !HdmiRules.speedShown(GameState.AUTO)
                 && !HdmiRules.speedShown(-1) && !HdmiRules.speedShown(3));
-        ok("ALLM values: 130 true = on ALLM signal, false = on a game console", "allm_signal".equals(Menu.allmKey(true))
-                && "allm_device".equals(Menu.allmKey(false)));
-        ok("ALLM row is a choice (OK / LEFT / RIGHT step it), not a switch", MenuRow.ALLM.kind == RowKind.CHOICE
-                && Menu.act(MenuRow.ALLM, MenuKey.OK) == MenuAct.NEXT && Menu.act(MenuRow.ALLM, MenuKey.LEFT) == MenuAct.PREV
-                && Menu.act(MenuRow.ALLM, MenuKey.RIGHT) == MenuAct.NEXT);
-        ok("game step off -> on -> auto -> off; unknown -> on", HdmiRules.gameStep(0, 1) == 1 && HdmiRules.gameStep(1, 1) == 2
-                && HdmiRules.gameStep(2, 1) == 0 && HdmiRules.gameStep(-1, 1) == 1 && HdmiRules.gameStep(0, -1) == 2);
-        ok("menu text keys", "out_optical".equals(Menu.outKey("OPTICAL", false)) && "out_earc".equals(Menu.outKey("ARC", true)) && "out_arc".equals(Menu.outKey("ARC", false))
-                && "out_auto".equals(Menu.outKey(null, false)) && "fmt_bypass".equals(Menu.formatKey("bypass"))
-                && "edid_20".equals(Menu.edidKey(1)) && "edid_14".equals(Menu.edidKey(0)) && "edid_14".equals(Menu.edidKey(2)) && "range_limited".equals(Menu.rangeKey(2))
-                && "game_auto".equals(Menu.gameKey(2)) && "unavailable".equals(Menu.gameKey(-1)));
-    }
-
-    static String read(File f) throws Exception {
-        return Check.read(f);
-    }
-
-    static void statics(File app) throws Exception {
-        String allow = read(new File(app.getAbsoluteFile().getParentFile().getParentFile(), "devices/g0111/research/allowed_lumenprojector.tsv"));
-        ok("allow list: 76 names the game speed values and 38 the reset after top speed",
-                allow.contains("t19 game speed row: 2 -> 1 / 3 -> 0 (setGameModeOptionHrrNormal), 1 -> 2 / 0 -> 3 after the confirm dialog")
-                        && allow.contains("t19 also right after 76 to top speed: PictureViewModel.switchGameModeSpeed setIChipReset"));
-        // strings: every new key in the default and the 17 locale folders
-        String[] keys = {"section_hdmi", "row_sound_output", "row_audio_format", "row_hdmi_version", "row_hdmi_range", "row_game_mode",
-                "row_allm", "row_hdmi_inputs", "out_auto", "out_speaker", "out_arc", "out_earc", "out_bt", "out_wired", "out_usb",
-                "fmt_pcm", "fmt_bypass", "fmt_auto", "edid_14", "edid_20", "range_auto", "range_full", "range_limited", "game_off",
-                "game_on", "game_auto", "hdmi_only", "allm_signal", "allm_device"};
-        File[] dirs = new File(app, "res").listFiles((d, n) -> n.startsWith("values"));
-        ok("18 string folders", dirs != null && dirs.length == 18);
-        // a text shared through lumen-common-strings is an alias in the default folder (its translations live in the
-        // module; ProjectorTest checks that every alias resolves in every locale)
-        String def = read(new File(app, "res/values/strings_hdmi.xml"));
-        for (File d : dirs) {
-            File f = new File(d, "strings_hdmi.xml");
-            String x = f.exists() ? read(f) : "";
-            for (String k : keys) ok(d.getName() + " has " + k, x.contains("<string name=\"" + k + "\">")
-                    || java.util.regex.Pattern.compile("<string name=\"" + k + "\">@string/lumen_[a-z0-9_]+</string>").matcher(def).find());
-        }
-        ok("row_earc in the default folder", read(new File(app, "res/values/strings_hdmi.xml")).contains("name=\"row_earc\""));
-        for (MenuRow r : new MenuRow[] {MenuRow.SOUND_OUTPUT, MenuRow.AUDIO_FORMAT, MenuRow.EARC, MenuRow.HDMI_VERSION,
-                MenuRow.HDMI_RANGE, MenuRow.GAME_MODE, MenuRow.ALLM, MenuRow.HDMI_INPUTS}) {
-            ok(r + " has a title string", read(new File(app, "res/values/strings_hdmi.xml")).contains("name=\"" + r.key() + "\""));
-        }
-        ok("HDMI rows in the HDMI section", MenuRow.HDMI_VERSION.section == MenuSection.HDMI
-                && MenuRow.GAME_MODE.section == MenuSection.HDMI && MenuRow.SOUND_OUTPUT.section == MenuSection.SOUND);
     }
 }

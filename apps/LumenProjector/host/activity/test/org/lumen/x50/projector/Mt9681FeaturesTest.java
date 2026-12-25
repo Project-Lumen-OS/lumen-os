@@ -41,8 +41,7 @@ import java.util.stream.Collectors;
  * level, the iris and the dynamic black where each model's stock has them (StockLight, none on any other model), no
  * ambient light or laser current call anywhere, eye
  * protection only through the stock user-row calls, HDMI rows only on HDMI, the level angles only inside the stock
- * angle dialog calls while the keystone page is open; and the wiring of the quick menu D: the activity host, never an
- * overlay window, the old menu only over LumenEyeGuard's cover.
+ * angle dialog calls while the keystone page is open.
  *   java org.lumen.x50.projector.Mt9681FeaturesTest APP_DIR GSI_DIR
  */
 public final class Mt9681FeaturesTest {
@@ -424,7 +423,6 @@ public final class Mt9681FeaturesTest {
         actionsAndScreens();
         lensPositions();
         lensSteps();
-        openMenus();
         baseRows();
         hiddenNeverCalled(gsi);
         CHECK.done();
@@ -556,12 +554,6 @@ public final class Mt9681FeaturesTest {
                 + " and keystone reset calls " + bad, bad.isEmpty() && driven > 50);
         ok("G0153: the game top speed's keystone reset reached the gate and was refused there " + refused,
                 refused.contains("correctKeystoneReset(0)"));
-        // the old menu (over the eye cover) has none of those rows either (UI)
-        List<MenuRow> old = Menu.rows("G0153");
-        for (MenuRow m : new MenuRow[]{MenuRow.MANUAL_KEYSTONE, MenuRow.ZOOM_SHIFT, MenuRow.KEYSTONE_RESET,
-                MenuRow.HORIZONTAL_ANGLE, MenuRow.VERTICAL_ANGLE, MenuRow.PLACEMENT, MenuRow.REAR}) {
-            ok("G0153 old menu: no " + m, !old.contains(m));
-        }
     }
 
     private static int rows(MenuProfile a, MenuProfile b) {
@@ -2467,8 +2459,8 @@ public final class Mt9681FeaturesTest {
             u.hal.picMode = mode;
             u.clear();
             x = u.set(FeatureId.PICTURE_DYNAMIC_BLACK, "off");
-            ok("dynamic black in mode " + mode + ": refused " + Menu.dynamicBlackBlockedKey(mode) + ", no 172", x.kind == ResultKind.REFUSED
-                    && Menu.dynamicBlackBlockedKey(mode).equals(x.reason) && !any(u.hal.log, "setDynamicBlackType"));
+            ok("dynamic black in mode " + mode + ": refused " + X50MenuTokens.dynamicBlackBlocked(mode) + ", no 172", x.kind == ResultKind.REFUSED
+                    && X50MenuTokens.dynamicBlackBlocked(mode).equals(x.reason) && !any(u.hal.log, "setDynamicBlackType"));
         }
         u.hal.picMode = 9;
         u.hal.blackTakes = false;
@@ -2521,11 +2513,11 @@ public final class Mt9681FeaturesTest {
         ok("keystone page: stock show = 7 read, 15(2,false) (move AK on), 24(true), then 25",
                 r.hal.log.equals(List.of("get MOVE_AK", "temporarySwitchTrigger(2,false)", "setMotionACalEnable(true)", "getMotionAttitude()")));
         ok("the angles go to the open page as the old row's text", live.size() == 1
-                && Menu.angleText(-0.5f).equals(live.get(0).get(FeatureId.KEYSTONE_ANGLE_H))
-                && Menu.angleText(2.25f).equals(live.get(0).get(FeatureId.KEYSTONE_ANGLE_V)));
-        ok("next read in 500 ms and the heartbeat in 5 s", r.host.delays.contains(Menu.ANGLE_REFRESH_MS)
+                && X50MenuTokens.angleText(-0.5f).equals(live.get(0).get(FeatureId.KEYSTONE_ANGLE_H))
+                && X50MenuTokens.angleText(2.25f).equals(live.get(0).get(FeatureId.KEYSTONE_ANGLE_V)));
+        ok("next read in 500 ms and the heartbeat in 5 s", r.host.delays.contains(Sequences.ANGLE_REFRESH_MS)
                 && r.host.delays.contains(Sequences.ANGLE_HEARTBEAT_MS) && r.host.timers.size() == 2);
-        ok("a full read on the keystone page keeps the angles", Menu.angleText(2.25f).equals(r.read().get(FeatureId.KEYSTONE_ANGLE_V)));
+        ok("a full read on the keystone page keeps the angles", X50MenuTokens.angleText(2.25f).equals(r.read().get(FeatureId.KEYSTONE_ANGLE_V)));
         r.clear();
         r.host.tick();
         ok("tick: one more 25 read and one 24 heartbeat", r.hal.log.contains("getMotionAttitude()") && r.hal.log.contains("setMotionACalEnable(true)")
@@ -2556,46 +2548,10 @@ public final class Mt9681FeaturesTest {
         n.hal.attitude = null;
         List<MenuState> l3 = new ArrayList<>();
         n.f.onScreen(MenuSpec.KEYSTONE, l3::add);
-        ok("no reading: nothing sent to the menu (never an invented angle), reads go on", l3.isEmpty() && n.host.delays.contains(Menu.ANGLE_REFRESH_MS));
+        ok("no reading: nothing sent to the menu (never an invented angle), reads go on", l3.isEmpty() && n.host.delays.contains(Sequences.ANGLE_REFRESH_MS));
         ok("set of an angle refused, nothing sent", n.set(FeatureId.KEYSTONE_ANGLE_H, "1").kind == ResultKind.REFUSED);
         ok("anglesState: two texts, null without a reading", X50MenuTokens.anglesState(null) == null
                 && X50MenuTokens.anglesState(new float[]{1f}) == null && X50MenuTokens.anglesState(new float[]{1f, 2f}).asMap().size() == 2);
-    }
-
-    /** Which menu a key opens, the gear, the row to page map, the questions (Menu, plain Java). */
-    static void openMenus() {
-        String own = "org.lumen.x50.projector", home = "org.lumen.home", cover = Menu.EYEGUARD_PKG;
-        ok("unknown front: no menu (fail closed)", Menu.menuOver(null) == GearOpen.NOTHING && Menu.menuOver("") == GearOpen.NOTHING);
-        ok("over the eye-protection cover: the old menu", Menu.menuOver(cover) == GearOpen.COVER);
-        ok("everywhere else: the quick menu D", Menu.menuOver(home) == GearOpen.QUICK && Menu.menuOver(own) == GearOpen.QUICK
-                && Menu.menuOver("com.android.tv.settings") == GearOpen.QUICK);
-        ok("gear over the cover, short and long: the old menu on the eye row", Menu.gear(cover, "x", own, false) == GearAction.COVER_MENU
-                && Menu.gear(cover, "x", own, true) == GearAction.COVER_MENU && Menu.rowOver(cover, null) == MenuRow.EYE);
-        ok("gear short on Home: the quick menu D", Menu.gear(home, "org.lumen.home.Main", own, false) == GearAction.QUICK_MENU);
-        ok("gear short with the quick menu in front: the quick menu toggles it", Menu.gear(own, "org.lumen.projector.ui.PanelActivity", own, false)
-                == GearAction.QUICK_MENU);
-        ok("gear short with the old menu in front: closes it", Menu.gear(own, Menu.MENU_ACTIVITY, own, false) == GearAction.CLOSE_OLD_MENU);
-        ok("gear long elsewhere: the profile's long action", Menu.gear(home, "x", own, true) == GearAction.LONG
-                && Menu.gear(own, Menu.MENU_ACTIVITY, own, true) == GearAction.LONG);
-        ok("gear with an unknown front: nothing", Menu.gear(null, null, own, false) == GearAction.NOTHING
-                && Menu.gear(null, null, own, true) == GearAction.NOTHING);
-        ok("MENU_ACTIVITY is the old menu class", Menu.MENU_ACTIVITY.equals(own + ".MenuActivity"));
-        // rows -> pages of D: every page a key, a Home tile or a screen's BACK names is a MenuSpec section
-        Set<String> sections = new HashSet<>(Arrays.asList(MenuSpec.KEYSTONE, MenuSpec.FOCUS, MenuSpec.PICTURE, MenuSpec.SOUND,
-                MenuSpec.PROJECTION, MenuSpec.GAME, MenuSpec.EYE, MenuSpec.GENERAL, MenuSpec.LAMP));
-        for (MenuRow r : MenuRow.values()) {
-            String sec = Menu.sectionOf(r);
-            ok("row " + r + " opens a page of D (" + sec + ")", sec == null ? r == MenuRow.HDMI_INPUTS : sections.contains(sec));
-        }
-        ok("no row: the card", Menu.sectionOf(null) == null);
-        ok("the screens' BACK rows: corners, zoom, manual focus", MenuSpec.KEYSTONE.equals(Menu.sectionOf(MenuRow.MANUAL_KEYSTONE))
-                && MenuSpec.KEYSTONE.equals(Menu.sectionOf(MenuRow.ZOOM_SHIFT)) && MenuSpec.FOCUS.equals(Menu.sectionOf(MenuRow.MANUAL_FOCUS)));
-        ok("keystone key: the keystone page", MenuSpec.KEYSTONE.equals(Menu.sectionOf(MenuRow.AUTO_KEYSTONE)));
-        ok("HDMI rows on D's picture page, game rows on its game page", MenuSpec.PICTURE.equals(Menu.sectionOf(MenuRow.HDMI_VERSION))
-                && MenuSpec.PICTURE.equals(Menu.sectionOf(MenuRow.HDMI_RANGE)) && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.GAME_MODE))
-                && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.ALLM)) && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.GAME_SPEED)));
-        ok("light row = D's light bar, system rows = All settings, eye = the eye popup", MenuSpec.LAMP.equals(Menu.sectionOf(MenuRow.LIGHT))
-                && MenuSpec.GENERAL.equals(Menu.sectionOf(MenuRow.REMOTE)) && MenuSpec.EYE.equals(Menu.sectionOf(MenuRow.EYE)));
     }
 
     /** The light level and the dynamic black come from the stock table of the model, not from the common rows. */
