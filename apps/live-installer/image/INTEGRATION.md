@@ -10,7 +10,7 @@ normal boot: every init trigger needs `ro.gsid.image_running=1`.
 | /system/etc/lumen/lumen_dsu_install.sh | `apps/live-installer/image/lumen_dsu_install.sh` | 0755 root |
 | prop `ro.lumen.dsu_install=1` (optional; `0` is the kill switch) | build props | |
 | prop `ro.lumen.fiemap.loop_fallback=1` + gsid with the loop patch (only for DSU from Lumen) | `lineage/patches/dsu/` | |
-| first-start escape to the stock slot on the installed system (1.0.10-beta4): `lumen_escape` runs `lumen_ota.sh tostock auto` | `tools/devices/ota/image/lumen_ota.sh` + `lumen_ota_escape.sh` (HB: already staged with the OTA gate) | |
+| the way back of a first start that never completes: `lumen_escape` runs `lumen_ota.sh escape` | `release/ota/image/lumen_escape.{rc,sh}`, `lumen_ota.{rc,sh}` and the model's `ota_gate.conf` (`image-plan/layer/parts/update_client.tsv`) | 0644, scripts 0755 |
 | prop `ro.lumen.tostock` (optional; `0` turns the first-start escape to stock off) | build props | |
 
 The lock of the final install (DESIGN.md 2b) needs nothing more in the image, but: the APK must stay in
@@ -36,9 +36,8 @@ Composer hooks:
   tar-patch recipe with `EXTRA_PRIV_APKS=LumenDsuInstall.apk` (re-signed
   with the Z9X platform key), `EXTRA_ADD` for the rc (0644) and the script (0755) and `EXTRA_PROPS=ro.lumen.dsu_install=1`.
   The 1.0.9 base already has everything else the install needs: `/system/etc/lumen/blobs_allow.txt` (set
-  `z9x-v61558-b`), `lumen_blobs.sh`, `gapps_allow.txt` with the MindTheGapps `zip=` block, `lumen_gapps_addon.sh`, `lumen_ota_v1.sh`
-  (identical to this tree). No `lumen_ota.sh` in the Z9X image (the Z9X keeps its own `lumen_ota_v1.sh`), so no
-  first-start escape to stock there. The release recipe (`image-plan/layer/recipes/z9x.tsv` + `devices/g0082/pins` pin) still needs the maintainer's re-record.
+  `z9x-v61558-b`), `lumen_blobs.sh`, `gapps_allow.txt` with the MindTheGapps `zip=` block, `lumen_gapps_addon.sh`.
+  The release recipe (`image-plan/layer/recipes/z9x.tsv` + `devices/g0082/pins` pin) still needs the maintainer's re-record.
 
 The image already has what the engine runs: `dmctl`, toybox `losetup` / `mount`, `gsi_tool`, `app_process`,
 `service` (Z9X) and the HB's own `/system/bin/bootctl` (devices/g0130/image/BOOTCTL.md). UNPROVEN on a unit:

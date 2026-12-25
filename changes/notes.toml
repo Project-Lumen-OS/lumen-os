@@ -56,6 +56,15 @@ ru = "На странице трапеции появился переключа
 short = ["Auto keystone after moving.", "Автокоррекция трапеции после перемещения."]
 
 [[note]]
+id = "first-start-net"
+day = "2026-12-26"
+for = "x50 titan rs30 rs20 t10 z9x"
+from = "first-start-net-1225.md"
+en = "If Lumen OS does not get through its first start after the install, the projector goes back to the XGIMI system by itself. It takes about 15 minutes, and the data is erased."
+ru = "Если Lumen OS после установки так и не запустится в первый раз, проектор сам вернётся к системе XGIMI. Это занимает около 15 минут, данные при этом стираются."
+short = ["Returns to XGIMI by itself if the first start fails.", "Сам вернётся к XGIMI, если первый запуск не удался."]
+
+[[note]]
 id = "remote-focus-picture"
 day = "2026-12-26"
 for = "z9x"

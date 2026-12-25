@@ -1,59 +1,34 @@
-# OTA pieces for the image
+# The pieces of the image for updates, for the first start and for the files of the manufacturer
 
-`tools/lumen_v1.sh` copies these files into the image
-(unchanged bytes: `tools/sign/check_image.py` compares them). Nothing here touches boot, vbmeta,
-vendor or any XGIMI partition.
+The recipes of the images place these files as they are (`image-plan/layer/parts/update_client.tsv` and the recipe of the
+line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for the two exceptions that the head of
+`lumen_ota.sh` names.
 
-## 1. Files for EVERY Lumen image (v1 included)
+## 1. Every projector with two system halves
 
-| Source (`release/ota/image/`) | Image path | Mode | Label | Why |
-|---|---|---|---|---|
-| `lumen_ota_v1.sh` | `system/etc/lumen/lumen_ota_v1.sh` | 0755 | system_file | OTA boot gate, slot facts |
-| `lumen_ota_v1.rc` | `system/etc/init/lumen_ota_v1.rc` | 0644 | system_file | runs the gate |
-| `update_verifier.rc` | `system/etc/init/update_verifier.rc` | 0644 | system_file | **replaces** the base member (same service name; stock behaviour on normal boots) |
-| `lumen_rescue.sh` | `system/etc/lumen/lumen_rescue.sh` | 0755 | system_file | boot rescue (1.0.1): 3 failed starts in a row -> fastbootd |
-| `lumen_rescue.rc` | `system/etc/init/lumen_rescue.rc` | 0644 | system_file | runs it (`exec` at `on init`, oneshot at boot_completed) |
-| `lumen-updater-default-permissions.xml` | `system/product/etc/default-permissions/lumen-updater.xml` | 0644 | system_file | POST_NOTIFICATIONS pre-grant |
-| `apps/LumenUpdater` APK (./gradlew app, VERSION_CODE=100 VERSION_NAME=1.0) | `system/app/LumenUpdater/LumenUpdater.apk` (dir 0755) | 0644 | system_file | updater; `/system/app`, NOT priv-app, platform-signed, not persistent |
+| Source (`release/ota/image/`) | Image path | Why |
+|---|---|---|
+| `lumen_ota.rc`, `lumen_ota.sh` | `system/etc/init/lumen_ota.rc`, `system/etc/lumen/lumen_ota.sh` | the boot gate: takes an update back that does not start, tells the updater what it sees, and is the way out of a start that never completes |
+| the model's `ota_gate.conf` | `system/etc/lumen/ota_gate.conf` | what differs between the models: the way to the boot HAL, the services that must run, the limits, the last step |
+| `lumen_escape.rc`, `lumen_escape.sh` | `system/etc/init/lumen_escape.rc`, `system/etc/lumen/lumen_escape.sh` | the watch over a start that never completes |
+| `lumen_update_verifier.rc` | `system/etc/init/update_verifier.rc` | **replaces** the base member (same service name; stock behaviour on normal boots) |
+| `lumen-updater-default-permissions.xml` | `system/product/etc/default-permissions/lumen-updater.xml` | POST_NOTIFICATIONS pre-grant |
 
-`system/etc/lumen/` is a new directory (0755, system_file).
+The Z9X alone has the boot rescue before the gate: `lumen_rescue.rc` and `lumen_rescue.sh` (three failed starts in a row,
+then fastbootd; `ro.lumen.rescue=0` turns it off).
 
-Props: append `ota_props.txt` to the **product** build.prop snippet (replace `<DATE>`).
-Sysconfig (`system/etc/sysconfig/z9x.xml`), add:
+What ends a start that never completes (8 starts of system_server, or 15 minutes awake):
 
-```xml
-<initial-package-state package="org.lumen.updater" stopped="false" />
-```
+1. An update: the gate goes back to the other half after 4 starts of system_server or 8 minutes, and at the 4th attempt.
+2. The first start after an install for good: back to the stock system in the other half, on erased data. Only while this half
+   has never completed a start and the other one is proven to hold the stock system that the installer left there.
+3. No proven way back: `last=` of `ota_gate.conf`. `fastbootd` on the HB. `restart` on the others: at most three restarts in a
+   row, and only for a half that never completed a start, so that the bootloader takes its tries of it.
+4. Lumen OS Live: a restart, which is the stock system.
 
-No privapp-permissions XML is needed (not priv-app; every permission it uses is `signature`
-or normal).
-
-Spec lines for `verify_tar` (if the v65 style is kept):
-
-```
-A system/etc/lumen/lumen_ota_v1.sh 755
-A system/etc/init/lumen_ota_v1.rc 644
-A system/etc/lumen/lumen_rescue.sh 755
-A system/etc/init/lumen_rescue.rc 644
-M system/etc/init/update_verifier.rc
-T system/product/etc/build.prop ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
-T system/product/etc/build.prop ro.lumen.keys=release
-T system/product/etc/build.prop ro.lumen.ota.gate=1
-T system/product/etc/build.prop ro.lumen.rescue=1
-```
-
-**1.0.1 (boot rescue):** `tools/lumen_v1.sh` must add the two new
-files exactly like `lumen_ota_v1.{sh,rc}` (`add system/etc/lumen/lumen_rescue.sh "$OTAIMG/lumen_rescue.sh" 755`,
-`add system/etc/init/lumen_rescue.rc "$OTAIMG/lumen_rescue.rc" 644`, plus `need` checks), and
-`tools/sign/check_image.py` `OTA_FILES` must list
-`"lumen_rescue.rc": "system/etc/init/lumen_rescue.rc"` and `"lumen_rescue.sh": "system/etc/lumen/lumen_rescue.sh"`
-(byte-identical check like the gate). `ota_props.txt` now carries `ro.lumen.rescue=1` (kill switch,
-0 = off). If `lumen_v1.sh` also lints `lumen_rescue.sh`: its "writes a block device / vbmeta" grep for
-`lumen_ota_v1.sh` matches the bare word `fastboot`, and `lumen_rescue.sh` necessarily runs
-`setprop sys.powerctl reboot,fastboot` (init's reboot into fastbootd, no block device), so use that
-grep without the `fastboot` alternative for it. `shlint` should also run `ksh -n` where ksh exists
-(the device shell, mksh, is a ksh; 1.0.1 review found a pattern only ksh rejects). Host test: `sh release/ota/test/run.sh` (gate + rescue, stubbed). The installer's `rescue` command and its test
-`installer_rescue.sh` were removed (2026-11-07).
+`ota_props.txt` has the properties of the Z9X. Host test of all of it, with the data of every family and with the boot rescue:
+`sh tools/devices/test/lumen_ota_test.sh`. The device shell is mksh, a ksh, so the test runs the scripts under ksh too
+where there is one.
 
 `ro.lumen.keys=release` is true only after `tools/sign/sign_tar.py` ran; the tar with the test keys
 is the *input* of signing, the flashed image is always the signed one (`tools/sign/sign_release.sh`).

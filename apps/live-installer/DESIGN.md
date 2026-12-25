@@ -332,8 +332,9 @@ sha256 `67d133c5...57a6`) and the misc A/B block. Everything else read on the bu
   with HASHTREE_DISABLED in the top-level vbmeta first-stage mounts them without dm-verity.
 - **Wipe.** recovery is in the shared boot image; the history shows `reboot,factory_reset` on this unit (a stock
   recovery wipe has run here). fstab: userdata and metadata f2fs, `formattable`.
-- **Way back.** fastbootd has no transport on the X50: the only automatic safety net is the A/B fallback (slot b
-  fails its 6 tries -> MBOOT boots a, stock, on wiped data), plus the XR04E stick (the maintainer says it works; unverified).
+- **Way back.** fastbootd has no transport on the X50. The automatic safety nets are the first-start escape (section 5) and
+  the A/B fallback (slot b fails its 6 tries -> MBOOT boots a, stock, on wiped data), plus the XR04E stick (the maintainer
+  says it works; unverified).
   A Lumen that boots but is unusable is not a failed boot: from its adb root, `service call
   android.hardware.boot.IBootControl/default 9 i32 0` + reboot returns to stock (the design notes).
 
@@ -369,10 +370,11 @@ fails the same way). Allowed: exactly the list above. A profile that listed boot
 on a stock extent, a write into slot a's metadata, a write to `vbmeta_a` before the switch: refused, nothing written
 (tests `z9x: guard: ...`, mutants `tools/devices/test/dsu_z9x_mutate.py`).
 
-Way back on the Z9X (the Z9X image has no `lumen_ota.sh`, so no first-start escape to stock there):
+Way back on the Z9X:
 - before the switch every failure leaves stock active with nothing of slot a changed (the HB rule, section 3);
-- a Lumen slot b that never completes its first start: MBOOT's tries run out and slot a (stock, successful, tries 2)
-  starts; the image's `lumen_rescue` may first send it to fastbootd (3 failed starts), which leaves by itself;
+- a Lumen slot b that never completes its first start: the first-start escape (section 5) goes back to slot a on wiped
+  data. A slot b that dies before that watch runs: MBOOT's tries run out and slot a (stock, successful, tries 2) starts; the
+  image's `lumen_rescue` may first send it to fastbootd (3 failed starts), which leaves by itself;
 - the computer: `fastboot set_active a` + the stock recovery wipe, or the XGIMI USB-stick restore (proven on this
   unit), both untouched by the install (MBOOT, boot, recovery are never written).
 
@@ -386,20 +388,21 @@ Way back on the Z9X (the Z9X image has no `lumen_ota.sh`, so no first-start esca
   4096 bytes. An update to slot s rewrites that table first (libsnapshot), and lumen_blobs goes along to the new slot,
   so the record then names the running slot: from then on there is no stock slot and the first-start escape below
   does not act. Host proof: `test/run.sh` installs the fake HB with the engine and runs the gate's
-  `hb_tostock_b6_engine` cases on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
+  `hb:first_engine` cases on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
   refused after one byte of slot a's table changes). Not yet run on a projector.
 - Translations: en + ru only (15 locales to add before a release). Texts rewritten in plain words (2026-11-11):
   no semicolons, no long dashes, no technical words (`test/strings_check.py`, both installer apps); the check list
   shows `chk_<id>` texts, the engine's own lines only under Details.
 - The DSU guards of the design notes 4.1 (lumen_escape, OTA gate under `ro.gsid.image_running`).
-- **First-start escape** (1.0.10-beta4, `tools/devices/ota/image/lumen_ota.sh tostock auto`, review F4): the first
-  start of the installed slot never completes (8 system_server starts or 15 min): `lumen_escape` runs `tostock auto`
-  instead of `reboot,fastboot` while that slot is not marked successful and the other slot is a stock fallback
-  (its vbmeta with verification on, or since 1.0.10-beta6 flags 3 with a matching stock record; marked successful
-  with tries, no update pending or merging). It writes only the BCB wipe request (read back) and the boot HAL, in
-  this order, then `reboot,recovery`, so stock never starts on Lumen OS's data. fastbootd stays for a computer
-  install (both vbmeta with verification off and no stock record), a marked slot, and whenever the slots cannot be
-  read.
+- **First-start escape** (1.0.10-beta4 on the HB, every model that can be installed for good since 2026-12-25;
+  `release/ota/image/lumen_escape.sh` and `lumen_ota.sh escape`, review F4). A start that never completes (8 system_server
+  starts, or 15 min awake) of a slot that is not marked successful goes back to the stock slot, when that one is a proven
+  fallback: its vbmeta with verification on, or since 1.0.10-beta6 flags 3 with a matching stock record; marked successful
+  with tries, no update pending or merging. It writes only the BCB wipe request (read back) and the boot HAL, in this
+  order, then `reboot,recovery`, so stock never starts on Lumen OS's data. Without a proven way back (a computer install, a
+  boot HAL that does not answer, a marked slot) the last step of the model comes, `last=` of its `ota_gate.conf`:
+  `fastbootd` on the HB; `restart` on all others, at most three in a row and only for a slot that never completed a start,
+  so that MBOOT takes its tries of it. During a DSU try the same watch ends in a plain reboot into the stock system.
 - **No way back on request.** 2026-11-13: an installed Lumen OS offers no "go back to the XGIMI system" entry
   (the 1.0.10-beta4 `ReturnActivity` / `.Return` and `lumen_ota.sh tostock check|go` are removed). Whoever wants the
   stock system back restores it with the XGIMI recovery USB stick (`docs/install/en.md#stock`).
@@ -438,7 +441,7 @@ on the builder (not done here); host check: the patch applies to the pinned syst
 | MBOOT honours the BCB wipe request + `reboot,recovery` on the HB, recovery wipes /data and /metadata | UNPROVEN |
 | MBOOT boots a slot whose vbmeta is the stock vbmeta with flags 3 | PROVEN on this HB (Visit 1 2026-10-29 wrote stock vbmeta + flags 3 to both slots; stock and Lumen booted, OTA T7 switched a -> b -> a) |
 | slot t boots with copied optee/armfw/xgimiconfig; A/B fallback to s | LIKELY (the copies are byte-equal to s on the dump except filler) |
-| first-start escape (`tostock auto`): BCB, set-active read-back, refusals | PROVEN host (`tools/devices/test/lumen_ota_test.sh` hb_tostock_*); live UNPROVEN |
+| first-start escape: BCB, set-active read-back, refusals, the last step of each family | PROVEN host (`tools/devices/test/lumen_ota_test.sh` first_*); live UNPROVEN |
 | X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (G0111 and G0100: X50Tests, mutants dsu_x50_mutate.py), the image's x50_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
 | X50: boot HAL in the DSU, MBOOT with flag-3 vbmeta_b, slot b first boot, recovery wipe via BCB, A/B fallback | UNPROVEN (the maintainer's T1-T3, the design notes) |
 

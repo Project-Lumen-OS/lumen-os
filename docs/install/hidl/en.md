@@ -105,9 +105,9 @@ installs only after your OK. Your apps, settings and files stay.
 - The install stopped with **Installing stopped**. Your XGIMI system has not changed. You can try again.
 - The app says **Something went wrong after the switch to Lumen OS**. Do not restart. Take a photo of the
   screen with the help code and ask us.
-- After the install the picture stays dark for more than 15 minutes. Unplug the projector, plug it in again
-  and switch it on with a short press. If Lumen OS does not start, the projector goes back to the XGIMI system
-  by itself after a few tries.
+- After the install the picture stays dark. Wait 20 minutes. If Lumen OS does not start, the projector goes back
+  to the XGIMI system by itself. If nothing happens, unplug the projector, plug it in again and switch it on with
+  a short press. After a few tries it goes back too.
 - Lumen OS shows **One-time step needed for updates**. Only a projector that got Lumen OS from a computer
   long ago shows it. Put back the XGIMI system with the recovery stick, see Back to the XGIMI system below.
   Then install Lumen OS again from the projector.
