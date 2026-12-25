@@ -27,7 +27,7 @@ import javax.imageio.ImageIO;
 
 /**
  * x50-feedback1 screens drawn by the REAL module views on host stubs (no device): the focus page's remote picture per
- * remote kind (QpdTip FOCUS_FRONT / FOCUS_SIDE), the four-corner keystone page (CornerView, stock KeyStoneWind look) and
+ * remote kind (QpdTip FOCUS_FRONT / FOCUS_SIDE) and
  * the lens shift range picture (ShiftRangeView over LensSpot, stock DisplacementCell). Pixel checks on each, and with a PNG_DIR the review renders in English and Russian.
  *   java org.lumen.projector.panel.ScreensTest REPO_ROOT [PNG_DIR]
  */
@@ -54,7 +54,6 @@ public final class ScreensTest {
             String tag = loc.equals("values") ? "en" : "ru";
             focus(tag);
             dynamicLight(tag);
-            corner(tag);
             shift(tag);
         }
         picture();
@@ -190,62 +189,8 @@ public final class ScreensTest {
 
     static String enOption(int id) { return EN_OPTIONS.getOrDefault(id, ""); }
 
-    /** Any accent pixel in the box (x0, y0)-(x1, y1). */
-    static boolean accentIn(BufferedImage img, int x0, int y0, int x1, int y1) {
-        for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (isAccent(img.getRGB(x, y))) return true;
-        return false;
-    }
-
     static int luma(int c) {
         return (((c >> 16) & 0xFF) * 299 + ((c >> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
-    }
-
-    // ------------------------------------------------------------------ the four-corner keystone page
-    static BufferedImage corner(CornerView v) {
-        v.layout(0, 0, 1920, 1080);
-        BufferedImage img = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_ARGB);
-        v.draw(new Canvas(img));
-        return img;
-    }
-
-    static void corner(String tag) throws Exception {
-        CornerView v = new CornerView(CTX);
-        v.show(CornerView.TL, false, true, false, true);
-        BufferedImage tl = corner(v);
-        check(tl.getRGB(400, 700) == 0xFF4A4A4A, tag + ": the stock grey page, opaque, " + hex(tl.getRGB(400, 700)));
-        check(isAccent(tl.getRGB(114, 106)), tag + ": the chosen corner TL in the accent");
-        check(!isAccent(tl.getRGB(1806, 106)) && bright(tl.getRGB(1806, 106)), tag + ": the other corners white");
-        check(isAccent(tl.getRGB(114, 152)) && isAccent(tl.getRGB(160, 106)), tag + ": TL arrows down and right shown");
-        check(!isAccent(tl.getRGB(114, 60)) && !isAccent(tl.getRGB(68, 106)), tag + ": TL arrows up and left hidden (cannot move)");
-        check(bright(tl.getRGB(960 + 160, 540)) || bright(tl.getRGB(960 + 159, 540)) || bright(tl.getRGB(960 + 161, 540)), tag + ": the centre circle");
-        check(bright(tl.getRGB(960, 540)), tag + ": the centre cross");
-        check(inkIn(tl, 400, 120, 1520, 260), tag + ": the title and the circle hint on top");
-        check(inkIn(tl, 400, 862, 1520, 896), tag + ": the move keys line at the bottom");
-        check(inkIn(tl, 400, 906, 1520, 940), tag + ": the reset and back line under it");
-        check(v.cornerName().equals(CTX.getString(R.string.lumen_corner_tl)), tag + ": corner name TL");
-        png(tl, "corner_tl_" + tag);
-        // the step line under the circle hint (stock grey, 1 pixel in the accent) and hold OK named
-        check(v.stepText().equals(CTX.getString(R.string.lumen_corner_step_standard)), tag + ": the page opens in the stock step");
-        check(!accentIn(tl, 400, 200, 1520, 360), tag + ": the stock step line is not in the accent");
-        check(inkIn(tl, 400, 818, 1520, 852), tag + ": the hold OK line over the move keys");
-        v.setPixelSteps(true);
-        BufferedImage px = corner(v);
-        check(v.stepText().equals(CTX.getString(R.string.lumen_corner_step_pixel)), tag + ": pixel steps named");
-        check(accentIn(px, 400, 200, 1520, 360), tag + ": the 1-pixel step line in the accent under the circle hint");
-        png(px, "corner_pixel_" + tag);
-        v.setPixelSteps(false);
-        check(!accentIn(corner(v), 400, 200, 1520, 360), tag + ": pixel steps off again, the line back to grey");
-        v.show(CornerView.BR, true, true, true, true);
-        BufferedImage br = corner(v);
-        check(isAccent(br.getRGB(1806, 974)) && !isAccent(br.getRGB(114, 106)), tag + ": BR chosen, TL back to white");
-        check(isAccent(br.getRGB(1806, 974 - 46)) && isAccent(br.getRGB(1806, 974 + 46)) && isAccent(br.getRGB(1806 - 46, 974))
-                && isAccent(br.getRGB(1806 + 46, 974)), tag + ": all four BR arrows");
-        check(v.cornerName().equals(CTX.getString(R.string.lumen_corner_br)), tag + ": corner name BR");
-        v.show(5, false, false, false, false);
-        check(v.cornerName().equals(CTX.getString(R.string.lumen_corner_tr)), "corner 5 wraps to TR");
-        v.show(-1, false, false, false, false);
-        check(v.cornerName().equals(CTX.getString(R.string.lumen_corner_bl)), "corner -1 wraps to BL");
-        png(br, "corner_br_" + tag);
     }
 
     // ------------------------------------------------------------------ the lens shift range
@@ -388,11 +333,6 @@ public final class ScreensTest {
     static int alpha(BufferedImage img, int x, int y) {
         int c = img.getRGB(x, y);
         return ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);
-    }
-
-    static boolean inkIn(BufferedImage img, int x0, int y0, int x1, int y1) {
-        for (int y = y0; y < y1; y += 2) for (int x = x0; x < x1; x += 2) if (bright(img.getRGB(x, y))) return true;
-        return false;
     }
 
     static void png(BufferedImage img, String name) throws Exception {

@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Host checks of rs30-parity-projection: the stock window session of the corner and rotation pages (GeometrySession),
- * the stock game check, the picture rotation dial (ScreenRotation), the lens memory list (LensMemory) and the two new
+ * the stock game check, the lens memory list (LensMemory) and the two new
  * ArgSpec words (a float range, a string), with recording fakes held to the allow list ranges; an earlier change's lens memory
  * restore without autofocus and fine lens shift steps (LensRecall). Argument: the app folder as run.sh lays it.
  */
@@ -30,12 +30,11 @@ public final class GeometryTest {
     }
 
     /** A vendor with the geometry calls; every argument held to GmpfCall's range. */
-    static final class FakeGeo implements RotationHal {
+    static final class FakeGeo implements GeometryHal {
         final List<String> log = HalTrace.list();
-        boolean moveAk = true, takes = true;
+        boolean moveAk = true;
         int option = 1, picture = 1;
         int[] prop = {1, 0, 0};
-        float[] info = {-5f, 5f, 0f, 0f};
         /** a call name that throws once reached */
         String fails;
         int outOfRange;
@@ -65,18 +64,6 @@ public final class GeometryTest {
         @Override public boolean moveAkTriggerSet(boolean on) throws Exception {
             at("15(2," + on + ")");
             return true;
-        }
-
-        @Override public float[] rotationInfo() throws Exception {
-            at("142");
-            return info == null ? null : info.clone();
-        }
-
-        @Override public boolean rotate(int direction, float angle) throws Exception {
-            int[] w = {direction, Float.floatToIntBits(angle)};
-            if (!ArgSpec.matches("5..6,f:0.5..90", w) || angle / ROTATE_STEP != Math.round(angle / ROTATE_STEP)) outOfRange++;
-            at("134(" + direction + "," + angle + ")");
-            return takes;
         }
 
         @Override public int gameOption() throws Exception {
@@ -142,7 +129,6 @@ public final class GeometryTest {
         FamilyModels.tables();
         session();
         game();
-        rotation();
         lensMemory();
         argSpec();
         LensRecall.run(new File(a[0]));
@@ -244,70 +230,6 @@ public final class GeometryTest {
         ok("toast: shift", "game_fast_zoom".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.ZOOM_MOVE)));
         ok("toast: rotation", "game_fast_rotation".equals(Mt9681Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)));
         ok("toast: none for the keystone reset", Mt9681Features.gameFastText(org.lumen.menu.FeatureId.KEYSTONE_RESTORE) == null);
-    }
-
-    // ------------------------------------------------------------------ RotateWind
-
-    static void rotation() throws Exception {
-        FakeGeo g = new FakeGeo();
-        ScreenRotation r = new ScreenRotation(g);
-        ok("rotation: the vendor's angles load", r.load());
-        ok("rotation: the dial starts at the vendor's angle", r.angle() == 0f && r.min() == -5f && r.max() == 5f);
-        g.log.clear();
-        for (int i = 0; i < 3; i++) eq("rotation: RIGHT turns", ScreenRotation.Step.DONE, r.right());
-        eq("rotation: RIGHT = 134(5, 0.5)", Arrays.asList("134(5,0.5)", "134(5,0.5)", "134(5,0.5)"), g.log);
-        ok("rotation: three steps clockwise", r.angle() == 1.5f && r.session() == 1.5f);
-        g.log.clear();
-        ok("rotation: the reset", r.reset());
-        eq("rotation: the reset sends the session back in one call, then reads", Arrays.asList("134(6,1.5)", "142"), g.log);
-        ok("rotation: after the reset the session is 0", r.session() == 0f);
-        g.log.clear();
-        r.left();
-        r.left();
-        eq("rotation: LEFT = 134(6, 0.5)", Arrays.asList("134(6,0.5)", "134(6,0.5)"), g.log);
-        g.log.clear();
-        r.reset();
-        eq("rotation: a counter-clockwise session goes back clockwise", Arrays.asList("134(5,1.0)", "142"), g.log);
-        g.log.clear();
-        r.reset();
-        eq("rotation: a reset with nothing turned only reads", Arrays.asList("142"), g.log);
-        // the ends of the dial
-        g.info = new float[]{-1f, 1f, -1f, 0f};
-        r.load();
-        g.log.clear();
-        eq("rotation: LEFT at the smallest angle is the limit", ScreenRotation.Step.LIMIT, r.left());
-        ok("rotation: nothing sent at the limit", g.log.isEmpty());
-        for (int i = 0; i < 4; i++) r.right();
-        g.log.clear();
-        eq("rotation: RIGHT at the largest angle is the limit", ScreenRotation.Step.LIMIT, r.right());
-        ok("rotation: nothing sent at the other limit", g.log.isEmpty());
-        ok("rotation: the dial at its end", r.angle() == 1f);
-        // a refusing vendor: the dial stays where it was
-        g.takes = false;
-        eq("rotation: a refused step", ScreenRotation.Step.REFUSED, r.left());
-        ok("rotation: a refused step moves nothing", r.angle() == 1f && r.session() == 2f);
-        ok("rotation: a refused reset says so", !r.reset());
-        ok("rotation: a refused reset keeps the session", r.session() == 2f);
-        g.takes = true;
-        // the stock rounding: (cur - min) / step + 0.5, truncated
-        g.info = new float[]{-5f, 5f, 0.3f, 0f};
-        r.load();
-        ok("rotation: the stock rounding of an odd angle", r.angle() == 0.5f);
-        // what the page cannot use
-        g.info = null;
-        ok("rotation: no answer = not usable", !r.load());
-        g.info = new float[]{-5f, 5f, 6f, 0f};
-        ok("rotation: an angle outside the range = not usable", !r.load());
-        g.info = new float[]{-50f, 50f, 0f, 0f};
-        ok("rotation: a range wider than one call can send back = not usable", !r.load());
-        g.info = new float[]{-45f, 45f, 45f, 0f};
-        ok("rotation: the widest range that one call can send back", r.load());
-        for (int i = 0; i < 180; i++) r.left();
-        ok("rotation: the whole dial", r.angle() == -45f && r.session() == -90f);
-        g.log.clear();
-        r.reset();
-        eq("rotation: the whole dial back in one call", Arrays.asList("134(5,90.0)", "142"), g.log);
-        ok("rotation: every argument in range", g.outOfRange == 0);
     }
 
     // ------------------------------------------------------------------ lens_memory

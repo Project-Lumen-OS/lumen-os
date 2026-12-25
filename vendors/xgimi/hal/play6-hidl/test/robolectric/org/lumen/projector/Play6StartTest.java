@@ -78,7 +78,7 @@ public final class Play6StartTest {
         List<String> order = new ArrayList<>();
         for (ModuleStep s : Family.modules().steps(null)) order.add(s.name);
         int hal = order.indexOf("Hal");
-        for (String hook : new String[] {"Probe", "Play6KeystonePanel", "Play6AdjustSession", "AmbientLight", "SpeakerMode", "Play6Peq", "LensWatcher",
+        for (String hook : new String[] {"Probe", "Play6AdjustSession", "AmbientLight", "SpeakerMode", "Play6Peq", "LensWatcher",
                 "Battery", "BtAudio", "EyeGuard", "Play6Hdmi", "SetupEvents", "CecVendorWake", "GmpfTvEvents", "AiScenePolicy"}) {
             assertWithMessage(hook).that(order).contains(hook);
             assertWithMessage(hook + " before the connection").that(order.indexOf(hook)).isLessThan(hal);

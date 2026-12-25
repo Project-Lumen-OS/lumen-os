@@ -230,7 +230,7 @@ public final class KeyReceiverTest {
         press(GEAR);
         press(GEAR_HOLD);
         assertThat(started()).isEmpty();
-        assertThat(FocusActivity.isOpen()).isFalse();
+        assertThat(FocusPanel.isOpen()).isFalse();
         keystone(false);
         press(APPS);
         assertThat(started()).containsExactly(Intent.ACTION_ALL_APPS);

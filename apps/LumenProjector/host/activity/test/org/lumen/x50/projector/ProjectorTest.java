@@ -38,8 +38,6 @@ public final class ProjectorTest {
         boolean eye = true;
         int eyeMode = 0;
         boolean checkOk = true;
-        /** checkTrapezoidCoordinate refuses a grid with a point right of this x (a corner near its limit). */
-        int checkLimitX = Integer.MAX_VALUE;
         float[] attitude = {0f, 0f};
         Keystone.Grid grid = new Keystone.Grid(0);
         final Map<PictureItem, Integer> pic = new HashMap<>();
@@ -229,7 +227,6 @@ public final class ProjectorTest {
         @Override public Keystone.Grid keystoneGet() { log.add("getCorrectKeystoneFullPiont(0)"); return grid.copy(); }
         @Override public boolean keystoneCheck(Keystone.Grid g) {
             log.add("checkTrapezoidCoordinate");
-            for (int x : g.x) if (x > checkLimitX) return false;
             return checkOk;
         }
         @Override public boolean keystoneApply(Keystone.Grid g) {
@@ -875,38 +872,14 @@ public final class ProjectorTest {
         f.log.clear();
         f.auto = false;
         f.put = 0;
-        // four corners
-        f.log.clear();
-        f.grid = new Keystone.Grid(0);
-        f.grid.x[0] = 100;
-        f.grid.y[0] = 100;
-        f.grid.x[10] = 1000;
-        KeystoneStep st = KeystoneStep.stock();
-        ok("corner move = probe (16, 64) then 16, 15, 64", Sequences.cornerMove(f, 0, Way.RIGHT, st.x(), st.y()) == CornerResult.MOVED
-                && f.log.equals(List.of("getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate",
-                "getCorrectKeystoneFullPiont(0)", "setCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate")));
-        ok("right = +6 on x of [0][0], nothing else", f.grid.x[0] == 106 && f.grid.y[0] == 100 && f.grid.x[10] == 1000);
-        Sequences.cornerMove(f, 0, Way.UP, st.x(), st.y());
-        ok("up = -3.375 rounded on y", f.grid.y[0] == 97);
-        Sequences.cornerMove(f, 0, Way.DOWN, st.x(), st.y());
-        ok("down = +3.375 rounded on y", f.grid.y[0] == 100);
-        Sequences.cornerMove(f, 2, Way.LEFT, st.x(), st.y());
-        ok("corner 2 = grid [1][1] (index 10)", f.grid.x[10] == 994);
         ok("corner order 0, 1, 10, 9 (stock focus points)", java.util.Arrays.equals(Keystone.CORNER, new int[] {0, 1, 10, 9}));
-        f.log.clear();
-        f.checkOk = false;
-        ok("limit: no apply", Sequences.cornerMove(f, 1, Way.LEFT, st.x(), st.y()) == CornerResult.LIMIT
-                && !f.log.contains("setCorrectKeystoneFullPiont(0)"));
-        f.checkOk = true;
         refused = false;
         try {
-            Keystone.move(new Keystone.Grid(1), 0, Way.UP, st.x(), st.y());
+            Keystone.requireFourPoint(new Keystone.Grid(1));
         } catch (IllegalArgumentException e) {
             refused = true;
         }
         ok("only the four-point grid (kstMode 0)", refused);
-        ok("next corner wraps", Keystone.next(3) == 0 && Keystone.next(0) == 1);
-        cornerPixelSteps(f);
         // sound (t17, X50_T16_PARITY B1): the X50 tree sound_effect list in its order, AI 3 first
         ok("sound modes = X50 tree sound_effect: AI 3, music 2, movie 1, karaoke 4, sports 12, standard 20",
                 java.util.Arrays.equals(Sequences.SOUND_MODES, new int[] {3, 2, 1, 4, 12, 20}));
@@ -1123,46 +1096,6 @@ public final class ProjectorTest {
         ok("stock light: the Boost read only where the stock reads it (not the RS30, not an unknown model)",
                 StockLight.boost("G0111") && StockLight.boost("G0100") && StockLight.boost(" H0062 ") && StockLight.boost("H0063") && StockLight.boost("H0061")
                         && !StockLight.boost("G0155") && !StockLight.boost("") && !StockLight.boost(null) && !StockLight.boost("G0082"));
-    }
-
-    /**
-     * an earlier change (AVS 2026-12-11, two stacked TITAN Noir Max): pixel steps on the corner screen. The same stock
-     * calls (16, 64 probe, 16, 15, 64), the corner moves by 1 whole output pixel of 3840 x 2160 on each axis (the
-     * smallest move DisplayManager 15 carries: S16 corners, written as 16-bit FPGA warp registers); the probe asks for
-     * the pixel move, so a corner one stock step from the limit still moves; standard steps after the toggle again.
-     */
-    static void cornerPixelSteps(Fake f) throws Exception {
-        f.log.clear();
-        f.checkOk = true;
-        f.grid = new Keystone.Grid(0);
-        f.grid.x[1] = 3700;
-        f.grid.y[1] = 50;
-        f.grid.x[10] = 3600;
-        f.grid.y[10] = 2100;
-        KeystoneStep s = KeystoneStep.stock();
-        s.toggle();
-        ok("pixel: corner 1 right = +1 on x, the same stock calls", Sequences.cornerMove(f, 1, Way.RIGHT, s.x(), s.y())
-                == CornerResult.MOVED && f.grid.x[1] == 3701 && f.grid.y[1] == 50 && f.log.equals(List.of(
-                "getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate", "getCorrectKeystoneFullPiont(0)",
-                "setCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate")));
-        Sequences.cornerMove(f, 1, Way.UP, s.x(), s.y());
-        ok("pixel: up = -1 on y (stock: 3 or 4)", f.grid.y[1] == 49 && f.grid.x[1] == 3701);
-        Sequences.cornerMove(f, 2, Way.LEFT, s.x(), s.y());
-        Sequences.cornerMove(f, 2, Way.DOWN, s.x(), s.y());
-        ok("pixel: corner 2 left / down = -1 x, +1 y of grid [1][1], nothing else",
-                f.grid.x[10] == 3599 && f.grid.y[10] == 2101 && f.grid.x[1] == 3701 && f.grid.y[1] == 49);
-        // a vendor that accepts a 1 px move but not 6 px (the corner a stock step from its limit)
-        f.checkLimitX = 3703;
-        f.log.clear();
-        ok("pixel probe asks for the pixel move: 1 px still moves", Sequences.cornerCanMove(f, 1, Way.RIGHT, s.x(), s.y()));
-        s.toggle();
-        ok("standard probe at the same place: the limit", !Sequences.cornerCanMove(f, 1, Way.RIGHT, s.x(), s.y())
-                && Sequences.cornerMove(f, 1, Way.RIGHT, s.x(), s.y()) == CornerResult.LIMIT && f.grid.x[1] == 3701);
-        f.checkLimitX = Integer.MAX_VALUE;
-        Sequences.cornerMove(f, 1, Way.RIGHT, s.x(), s.y());
-        ok("toggled back: standard +6 again", f.grid.x[1] == 3707);
-        ok("pixel steps never change another point", f.grid.x[0] == 0 && f.grid.y[0] == 0 && f.grid.x[9] == 0);
-        f.checkLimitX = Integer.MAX_VALUE;
     }
 
     static void constants() {

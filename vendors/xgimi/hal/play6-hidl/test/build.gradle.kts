@@ -3,7 +3,8 @@
 //   test             P6AfRulesTest: what the vendor says about its autofocus
 //   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery and of the tiles; Play6SetupEventsTest: the remote
 //                    module that starts late, as Lumen Setup hears of it; Play6StartTest: the start gate and the order behind it; LampStandbyTest: the standby with the light off, also over HDMI-CEC;
-//                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors
+//                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors;
+//                    Play6CornersTest: the calls of the four corners
 // The scripts beside this file are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")

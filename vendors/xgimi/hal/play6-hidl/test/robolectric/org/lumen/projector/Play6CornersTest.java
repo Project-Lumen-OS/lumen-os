@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.view.KeyEvent;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.lumen.menu.KeyTools;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.OwedStore;
+import org.lumen.projector.panel.Play6AdjustSession;
+import org.lumen.projector.panel.Play6MenuParts;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.ui.OverlayPanelHost;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+
+/** The card of the four corners on a Play 6, recorded: its panel has 1920 x 1080 pixels, and its vendor bends the corners as it likes. */
+@Config(shadows = FakeHwBlob.class)
+public final class Play6CornersTest extends Play6Session {
+    private static final int BLOB = 326, TOP_SPEED = 2, GAME_PICTURE = 4;
+
+    @Override protected void vendor() {
+        ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);
+        Vendor.second = true;
+        Vendor.otherwise = 1;
+        Vendor.ANSWERS.put("647", 0);
+        corners(0, 0, 1919, 0, 1919, 1079, 0, 1079);
+    }
+
+    @Override protected void install() { Play6AdjustSession.install(app); }
+
+    private static void corners(int... xy) {
+        ByteBuffer b = ByteBuffer.allocate(BLOB).order(ByteOrder.LITTLE_ENDIAN);
+        int[] at = {2, 6, 42, 38};
+        for (int i = 0; i < 4; i++) b.putShort(at[i], (short) xy[2 * i]).putShort(at[i] + 2, (short) xy[2 * i + 1]);
+        Vendor.BYTES.put("186", b.array());
+    }
+
+    @Before public void connected() throws Exception {
+        ReflectionHelpers.setStaticField(OverlayPanelHost.class, "sInstance", null);
+        connect();
+    }
+
+    /** The first connection takes a moment. The vendor's build is known from a list of hashes, which the parcel of this test does not have. */
+    private void connect() throws Exception {
+        run(1_000);
+        Object guard = ReflectionHelpers.getField(ReflectionHelpers.getStaticField(Hal.class, "GMPF2"), "guard");
+        for (String[] f : new String[][] {{"vendor", "org.lumen.projector.hal.Gmpf2Vendor", "V1_7_116"}, {"identity", "org.lumen.projector.hal.Gmpf2Identity", "OPEN"}}) {
+            Object value = null;
+            for (Object o : Class.forName(f[1]).getEnumConstants()) if (((Enum<?>) o).name().equals(f[2])) value = o;
+            ReflectionHelpers.setField(guard, f[0], value);
+        }
+        assertThat(Hal.hasGmpf2()).isTrue();
+        order();
+    }
+
+    @After public void close() {
+        OverlayHost.get(app).dismissAll(false);
+        settle();
+    }
+
+    private void open() {
+        new Play6MenuParts().corners(app);
+        settle();
+    }
+
+    private void press(int code) {
+        for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+            if (OverlayHost.get(app).current() != null) OverlayHost.get(app).current().rootView().dispatchKeyEvent(new KeyEvent(action, code));
+        }
+        settle();
+    }
+
+    @Test public void aSessionThatMovesACorner() {
+        open();
+        assertThat(order()).containsExactly("666(0)", "g2 33()", "647()", "g2 125(1)", "586()", "573(2, 0)", "130()", "186(0)", "150(buffer)").inOrder();
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertThat(order()).containsExactly("150(buffer)", "185(buffer)", "186(0)", "186(0)").inOrder();
+        OverlayHost.get(app).dismissAll(false);
+        settle();
+        assertThat(order()).containsExactly("186(0)", "573(2, 1)", "g2 125(0)").inOrder();
+        assertThat(GeometryOwner.busy()).isFalse();
+    }
+
+    /** The reset of its zoom card; nobody knows what this vendor reports for the whole picture. */
+    @Test public void aHeldGearResets() {
+        open();
+        order();
+        assertThat(KeyTools.menuKey(true)).isTrue();
+        settle();
+        List<String> sent = order();
+        assertThat(sent.get(0)).isEqualTo("207(0)");
+        assertThat(sent.subList(sent.size() - 3, sent.size())).containsExactly("186(0)", "186(0)", "186(0)");
+        assertThat(sent).doesNotContain("185(buffer)");
+    }
+
+    @Test public void inATopSpeedGameNothingIsOpened() {
+        Vendor.ANSWERS.put("666", GAME_PICTURE);
+        Vendor.ANSWERS.put("647", TOP_SPEED);
+        open();
+        List<String> sent = order();                                              // after them the menu that is back reads its values
+        assertThat(sent.subList(0, 3)).containsExactly("666(0)", "g2 33()", "647()").inOrder();
+        assertThat(sent).containsNoneOf("g2 125(1)", "573(2, 0)", "186(0)");
+    }
+
+    /** Nothing goes to IGmpf when IGmpf2 did not hear of the card. */
+    @Test public void aLostOpeningCallIsTheLastOne() {
+        Vendor.lose("g2 125(1)", 1);
+        open();
+        run(1_000);
+        List<String> sent = order();
+        assertThat(sent.subList(0, 4)).containsExactly("666(0)", "g2 33()", "647()", "g2 125(1) lost").inOrder();
+        assertThat(sent).containsNoneOf("g2 125(0)", "573(2, 0)", "186(0)");
+    }
+
+    private SharedPreferences file(String name) { return app.createDeviceProtectedStorageContext().getSharedPreferences(name, Context.MODE_PRIVATE); }
+
+    @Test public void whatAnOldVersionLeftIsSentOnce() throws Exception {
+        file("p6_kst").edit().putBoolean("rt_paused", true).putBoolean("push_pull", true).commit();
+        startApp();
+        connect();
+        run(5_100);
+        assertThat(order()).containsExactly("573(2, 1)", "g2 125(0)").inOrder();
+        assertThat(file("p6_kst").getAll()).isEmpty();
+    }
+}

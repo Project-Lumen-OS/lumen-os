@@ -145,7 +145,7 @@ public final class EyeCoverTest {
         QuickPanel.show(app, FeatureId.INPUT.id);
         request("action", "autofocus");
         new SourceReceiver().onReceive(app, new Intent(SourceReceiver.ACTION));
-        assertThat(FocusActivity.open(app)).isFalse();
+        assertThat(FocusPanel.open(app, null)).isFalse();
         assertThat(started()).isEmpty();
     }
 

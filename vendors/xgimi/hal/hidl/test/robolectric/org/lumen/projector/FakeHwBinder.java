@@ -18,8 +18,10 @@ import org.robolectric.shadow.api.Shadow;
 public class FakeHwBinder {
     private static final int GET_SYSTEM_UI_STATE = 390, SET_SYSTEM_UI_STATE = 391, GET_BOOT_ANIM_STATE = 394, SET_BOOT_ANIM_STATE = 395;
     private static final int GO_TO_BOOT_COMPLETED = 237, CONNECT_FOCUS_MANAGER = 298;
-    /** getHdmiInfo answers its struct alone, the others a yes before it. */
-    private static final String GET_HDMI_INFO = "662";
+    /** getHdmiInfo and the corners answer their struct alone, the others a yes before it. */
+    private static final String GET_HDMI_INFO = "662", GET_CORNERS = "186";
+    /** It brings the corners that the other one answers from then on. */
+    private static final int SET_CORNERS = 185;
 
     /** The callback that the app registered. */
     static volatile HwBinder callback;
@@ -57,6 +59,7 @@ public class FakeHwBinder {
             if (f == Vendor.Fate.LOST) throw new RemoteException("lost");
             r.refused = f == Vendor.Fate.REFUSED;
             if (q.last() != null && !r.refused) Vendor.written(prefix + code, q.last());
+            if (code == SET_CORNERS && prefix.isEmpty() && !r.refused && FakeHwParcel.sent != null) Vendor.BYTES.put(GET_CORNERS, FakeHwParcel.sent.bytes());
             if (!prefix.isEmpty()) {
                 answer(prefix + code, r);
                 return;
@@ -74,7 +77,7 @@ public class FakeHwBinder {
 
         private static void answer(String call, FakeHwParcel r) {
             int[] fields = Vendor.STRUCTS.get(call);
-            if (fields == null || !call.equals(GET_HDMI_INFO)) r.writeInt32(Vendor.answer(call));
+            if (!call.equals(GET_CORNERS) && (fields == null || !call.equals(GET_HDMI_INFO))) r.writeInt32(Vendor.answer(call));
             if (fields != null) r.writeStruct(fields);
             byte[] bytes = Vendor.BYTES.get(call);
             if (bytes != null) r.writeBytes(bytes);

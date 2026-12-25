@@ -20,7 +20,6 @@ G/apps/LumenProjector/core/src/org/lumen/projector/geometry/OwedCalls.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Placement.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Way.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/ZoomScale.java
-S/CornerResult.java
 S/Zoom.java
 S/ZoomResult.java
 S/LensOpen.java
@@ -150,7 +149,6 @@ A/test/org/lumen/x50/projector/FamilyModels.java
 S/GeometryHal.java
 S/GeometrySession.java
 S/GeometryOwed.java
-S/ScreenRotation.java
 S/LensMemoryHal.java
 S/LensMemory.java
 S/LensRecall.java
