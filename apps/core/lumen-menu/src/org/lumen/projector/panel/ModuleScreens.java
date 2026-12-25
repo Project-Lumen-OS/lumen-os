@@ -92,10 +92,6 @@ final class ModuleScreens implements ValueSource {
         }
     }
 
-    private static android.content.Intent info(Context c) {
-        return c.getPackageManager().getLeanbackLaunchIntentForPackage(INFO_PACKAGE);
-    }
-
     private static android.media.AudioManager audio(Context c) {
         return (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
     }

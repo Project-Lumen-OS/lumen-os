@@ -314,7 +314,7 @@ final class ShowcaseView extends FrameLayout {
         protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect previous) {
             super.onFocusChanged(focused, direction, previous);
             paint();
-            float s = focused ? StoreStyle.BUTTON_FOCUS : 1f;
+            float s = focused ? Theme.Focus.BUTTON : 1f;
             boolean still = Ui.reducedMotion(getContext());
             animate().scaleX(s).scaleY(s).setDuration(still ? 0 : focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
                     .setInterpolator(Curves.STANDARD).start();

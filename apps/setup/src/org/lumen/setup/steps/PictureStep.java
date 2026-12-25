@@ -177,13 +177,13 @@ public class PictureStep extends Step {
         mGaveUp = false;
         host.main.post(mPoll);
         Bridge.togglesGet(host, r -> {
-            if (!Bridge.ok(r) || mSwAf == null) return;
+            if (!Bridge.ok(r) || mPowerOnAf == null) return;
             if (r.containsKey(Bridge.T_POWER_ON_AF)) {
-                mPowerOnAf.setOn(r.getBoolean(Bridge.T_POWER_ON_AF), false);
+                mPowerOnAf.setOn(r.getBoolean(Bridge.T_POWER_ON_AF));
                 mPowerOnAf.setVisibility(View.VISIBLE);
             }
             if (r.containsKey(Bridge.T_MOVE_AK)) {
-                mMoveAk.setOn(r.getBoolean(Bridge.T_MOVE_AK), false);
+                mMoveAk.setOn(r.getBoolean(Bridge.T_MOVE_AK));
                 mMoveAk.setVisibility(View.VISIBLE);
             }
         });
