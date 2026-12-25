@@ -115,6 +115,7 @@ G/apps/core/lumen-cec/src/org/lumen/cec/CecWakeFlag.java
 G/apps/core/lumen-menu/src/org/lumen/menu/*.java
 G/apps/core/lumen-menu/src/org/lumen/menu/utils/*.java
 A/test/org/lumen/x50/projector/Mt9681FeaturesTest.java
+A/test/org/lumen/x50/projector/X50PictureNowTest.java
 A/test/org/lumen/x50/projector/Rs30RowsTest.java
 A/test/org/lumen/x50/projector/ProPictureTest.java
 A/test/org/lumen/x50/projector/ColorTest.java
