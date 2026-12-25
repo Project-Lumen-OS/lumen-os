@@ -51,7 +51,7 @@ sourceSets.named("android") {
     }
 }
 
-lumen.mutantsLeft = 479
+lumen.mutantsLeft = 441
 pitest {
     targetClasses = setOf("org.lumen.core.*")
 }

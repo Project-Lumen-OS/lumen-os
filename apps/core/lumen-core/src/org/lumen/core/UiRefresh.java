@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The stock rule for the UI refresh rate, as plain Java (host-tested, UiRateFamilyTest). Android side:
+ * The stock rule for the UI refresh rate, as plain Java (host-tested, UiRefreshTest). Android side:
  * {@link org.lumen.core.android.UiRefreshDriver}; the family that has the rule names the vendor's two properties
  * (its vendor layer, org.lumen.projector.refresh.UiRateFamily).
  *
