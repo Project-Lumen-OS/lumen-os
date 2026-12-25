@@ -41255,6 +41255,100 @@ getMASTER()
 77
 148
 getPictureMode(0)
+open focus.manual
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getSoundeffect()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getSoundeffect()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getSoundeffect()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
 getHumanDetectOnOff()
 getHumanDetectMode()
 get MOVE_AK
