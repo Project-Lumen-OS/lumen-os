@@ -20,6 +20,9 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
     /** The image's script answers "busy" within this of its last dump (image/lumen_hdmirx.sh MIN_GAP_CS). */
     static final long BRIDGE_GAP_MS = 900;
 
+    /** More than the state does at one moment, more than it asks of a vendor in the longest test: it would never come to rest. */
+    private static final int TURNS = 10_000, CALLS = 2_000;
+
     /** One vendor call. */
     public static final class Call {
         public final long at;
@@ -75,7 +78,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
 
     private final PriorityQueue<Task> queue = new PriorityQueue<>();
     private long now = 10_000, seq, lastDump = -BRIDGE_GAP_MS;
-    private int tasks;
+    private int tasks, turns;
     private boolean running;
 
     /** A model with the rows of {@code tsv} (signal.tsv) and a reader that has every HAL item. */
@@ -113,6 +116,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
         while (!queue.isEmpty() && queue.peek().at <= end) {
             Task t = queue.poll();
             now = Math.max(now, t.at);
+            turns = 0;
             t.r.run();
         }
         now = end;
@@ -135,7 +139,10 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
 
     // ---- the state's surroundings
 
-    @Override public long now() { return now; }
+    @Override public long now() {
+        if (++turns > TURNS) throw new AssertionError("the state finds no end at " + now);
+        return now;
+    }
 
     @Override public void post(Runnable r) {
         at(now, r);
@@ -186,6 +193,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
     @Override public int calls(SignalItem i) { return cost.getOrDefault(i, SignalReader.super.calls(i)); }
 
     @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
+        if (calls.size() > CALLS) throw new AssertionError("the vendor is asked without end");
         tasks++;
         for (SignalItem i : items) calls.add(new Call(now, i, tasks));
         if (hangs) return;
