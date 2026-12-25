@@ -196,12 +196,4 @@ public final class PanelRules {
 
     /** Aspect ratio rows in the stock Z9X order Auto, 4:3, 16:9, Original (GMPF2 wires 2, 0, 1, 4). */
     public static final int[] ASPECT_WIRES = {2, 0, 1, 4};
-
-    /**
-     * Stock GmTvManager.setGameModeOption on G0082 (display_gamemode_version 3): 648, and only when it returned true,
-     * setGameModeState(0) = IGmpf2 57(0). Stock shows the speed rows only while game mode is On, so 57(0) re-applies
-     * that state; we send it only then.
-     */
-    public static boolean resendGameState(boolean r648, boolean modeOn) { return r648 && modeOn; }
-
 }

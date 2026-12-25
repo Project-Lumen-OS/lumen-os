@@ -15,11 +15,11 @@ package org.lumen.projector.game;
  * owner on AVS): never picked = the vendor's value, as stock.
  *
  * <h3>When</h3> {@link #chose}: the user's own pick (the game menu's HDR item, the tone mapping row of the picture
- * settings) while game mode runs with HDR10, read back from the vendor. {@link #apply}: at the game picture re-send
+ * settings) while game mode runs with HDR10, read back from the vendor. {@link #due}: at the game picture re-send
  * moments of {@link AllmGame#reasserts} (a game mode start, a vendor game mode event, a stable signal, an HDR type
  * change), after the vendor's own chain, only while game mode runs with HDR10, and only when the vendor's value
  * differs. Outside game mode the picture modes keep their own value (the vendor's per key storage). One rule, one
- * {@link Vendor} per HAL family. Plain Java (host-tested by test/game).
+ * {@link Vendor} per HAL family. Plain Java.
  */
 public final class GameHdr {
     /** No pick kept yet. */
@@ -36,7 +36,7 @@ public final class GameHdr {
         void save(int mode);
     }
 
-    /** The family's stock calls, on its HAL thread. */
+    /** The family's stock getters, on its HAL thread. */
     public interface Vendor {
         /** getGameModeProp, decoded by {@link GameState} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
         int[] prop() throws Exception;
@@ -49,9 +49,37 @@ public final class GameHdr {
 
         /** Does the family write this value (HGiG only where the HGiG call is)? */
         boolean offers(int mode);
+    }
 
-        /** Stock setHdrMode (tone mapping, then HGiG where there is one), read back: true when it reads {@code mode}. */
+    /** Stock setHdrMode (tone mapping, then HGiG where there is one), read back: true when it reads {@code mode}. */
+    public interface Writer {
         boolean write(int mode) throws Exception;
+    }
+
+    /** What one check found. */
+    public static final class Due {
+        /** The pick that has to go out now, {@link #NONE}: nothing. */
+        public final int mode;
+        /** Why nothing goes out, for the log. */
+        public final String line;
+        private final int had;
+
+        private Due(String line) {
+            this.mode = NONE;
+            this.line = line;
+            this.had = NONE;
+        }
+
+        private Due(int mode, int had) {
+            this.mode = mode;
+            this.line = name(mode) + " is due";
+            this.had = had;
+        }
+
+        /** After the write, for the log; it starts with "back" exactly when the vendor took it. */
+        public String line(boolean taken) {
+            return (taken ? "back to " : "could not set ") + name(mode) + " (vendor had " + name(had) + ")";
+        }
     }
 
     private GameHdr() {}
@@ -81,24 +109,28 @@ public final class GameHdr {
         return s != null && chose(s, running, hdrType, mode);
     }
 
-    /** One check at a re-send moment. Returns the log line; it starts with "back" exactly when the pick was written. */
-    public static String apply(Vendor v, Store s) throws Exception {
+    /** One check at a re-send moment. */
+    static Due due(Vendor v, Store s) throws Exception {
         int want = s.load();
-        if (!valid(want)) return "kept: no HDR pick in game yet";
-        if (!GameState.running(v.prop())) return "kept: game mode off";
+        if (!valid(want)) return new Due("kept: no HDR pick in game yet");
+        if (!GameState.running(v.prop())) return new Due("kept: game mode off");
         int type = v.hdrType();
-        if (type != HDR10) return "kept: HDR type " + type + ", not HDR10";
-        if (!v.offers(want)) return "kept: " + name(want) + " is not on this model";
+        if (type != HDR10) return new Due("kept: HDR type " + type + ", not HDR10");
+        if (!v.offers(want)) return new Due("kept: " + name(want) + " is not on this model");
         int now = v.mode();
-        if (now == want) return "kept: " + name(want);
-        if (!v.write(want)) return "could not set " + name(want) + " (vendor had " + name(now) + ")";
-        return "back to " + name(want) + " (vendor had " + name(now) + ")";
+        return now == want ? new Due("kept: " + name(want)) : new Due(want, now);
     }
 
-    /** {@link #apply(Vendor, Store)} with the app's store; nothing read before {@link #install}. */
-    public static String apply(Vendor v) throws Exception {
+    /** {@link #due(Vendor, Store)} with the app's store; nothing read before {@link #install}. */
+    public static Due due(Vendor v) throws Exception {
         Store s = sStore;
-        return s == null ? "kept: no store" : apply(v, s);
+        return s == null ? new Due("kept: no store") : due(v, s);
+    }
+
+    /** The check with its write, for a family whose vendor answers at once. Returns the log line. */
+    public static String apply(Vendor v, Writer w) throws Exception {
+        Due d = due(v);
+        return d.mode == NONE ? d.line : d.line(w.write(d.mode));
     }
 
     // ------------------------------------------------------------------ the app's store

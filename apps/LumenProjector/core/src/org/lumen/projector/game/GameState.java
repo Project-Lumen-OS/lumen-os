@@ -10,6 +10,8 @@ package org.lumen.projector.game;
 public final class GameState {
     /** What the Game mode row shows and stock's setGameMode takes; the app's stored snapshots hold it too. */
     public static final int UNKNOWN = -1, OFF = 0, ON = 1, AUTO = 2;
+    /** The speed levels of getGameModeOption and setGameModeOption; HFR: the input may bring a high frame rate. */
+    public static final int BASIC = 0, BASIC_HFR = 1, TOP_HFR = 2, TOP = 3;
 
     /** The game mode runs now, with either type. */
     public final boolean running;
@@ -37,6 +39,18 @@ public final class GameState {
     public static GameState of(int[] prop, int option) {
         GameState s = of(prop);
         return s == null || s.option != option ? null : s;
+    }
+
+    /** {@code option} is one of the four speed levels. */
+    public static boolean isSpeed(int option) { return option >= BASIC && option <= TOP; }
+
+    /** Top speed: the shortest delay, with the keystone off. */
+    public static boolean topSpeed(int option) { return option == TOP || option == TOP_HFR; }
+
+    /** {@code option} with top speed switched on or off; the high frame rate half stays as it is. */
+    public static int withTopSpeed(int option, boolean top) {
+        boolean hfr = option == BASIC_HFR || option == TOP_HFR;
+        return top ? (hfr ? TOP_HFR : TOP) : (hfr ? BASIC_HFR : BASIC);
     }
 
     /** True when the reply says that the game mode runs. */

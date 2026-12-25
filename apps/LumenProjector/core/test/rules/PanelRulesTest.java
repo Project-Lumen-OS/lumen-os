@@ -117,9 +117,6 @@ public final class PanelRulesTest {
         eq("edid read 2 = Compatible", 0, PanelRules.edidIndex(2));
         eq("edid read 3 = Compatible", 0, PanelRules.edidIndex(3));
         eq("aspect order", "[2, 0, 1, 4]", java.util.Arrays.toString(PanelRules.ASPECT_WIRES));
-        eq("57 after 648 true, On", true, PanelRules.resendGameState(true, true));
-        eq("no 57 after 648 false", false, PanelRules.resendGameState(false, true));
-        eq("no 57 outside On", false, PanelRules.resendGameState(true, false));
 
         // ---- AI scene re-assert (stock AIPQ.reset)
 
