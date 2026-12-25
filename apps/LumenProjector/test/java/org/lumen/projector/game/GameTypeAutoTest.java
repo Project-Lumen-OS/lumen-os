@@ -84,8 +84,12 @@ public final class GameTypeAutoTest {
     // runs once: the same session again, and the next process, write nothing
     @Test
     void runsOnce() {
+        Map<String, Object> disk = new HashMap<>();
+        Model m = new Model();
+        Mem s = new Mem(disk);
+        once(m, s, 1);
         m.calls = "";
-        r = once(m, s, 1);
+        String r = once(m, s, 1);
         assertWithMessage("second run in the same process: no HAL call: " + r + " " + m.calls)
                 .that(r.startsWith("kept") && m.calls.isEmpty()).isTrue();
         Mem next = new Mem(disk);
@@ -98,11 +102,14 @@ public final class GameTypeAutoTest {
     // a later user choice survives: Off (Manual) on HDMI 1 after the move, then a reboot
     @Test
     void aLaterUserChoiceSurvives() {
+        Map<String, Object> disk = new HashMap<>();
+        Model m = new Model();
+        once(m, new Mem(disk), 1);
         m.userPicks(GameTypeAuto.MANUAL);
-        GameTypeAuto.userChose(next, 1);
+        GameTypeAuto.userChose(new Mem(disk), 1);
         Mem boot = new Mem(disk);
         m.calls = "";
-        r = once(m, boot, 1);
+        String r = once(m, boot, 1);
         assertWithMessage("the user's later Manual stays after a reboot: " + r)
                 .that(r.startsWith("kept") && m.type[1] == GameTypeAuto.MANUAL
                 && m.calls.isEmpty()).isTrue();
@@ -114,14 +121,9 @@ public final class GameTypeAutoTest {
         Map<String, Object> disk2 = new HashMap<>();
         Model m2 = new Model();
         once(m2, new Mem(disk2), 1);
-        m2.type[1] = GameTypeAuto.MANUAL;
-    }
-
-    // the user's Off, the vendor holds it
-    @Test
-    void theUserOff() {
+        m2.type[1] = GameTypeAuto.MANUAL;                                  // the user's Off, the vendor holds it
         m2.calls = "";
-        r = once(m2, new Mem(disk2), 1);
+        String r = once(m2, new Mem(disk2), 1);
         assertWithMessage("the flag alone keeps a later Manual: " + r)
                 .that(r.startsWith("kept") && m2.type[1] == GameTypeAuto.MANUAL
                 && m2.calls.isEmpty()).isTrue();
@@ -130,11 +132,13 @@ public final class GameTypeAutoTest {
     // the user picks a game mode on an input that still waits: that choice is final, no move later
     @Test
     void theUserPicksAGameModeOn() {
+        Map<String, Object> disk = new HashMap<>();
+        Model m = new Model();
         m.src = 2;
         m.userPicks(GameTypeAuto.MANUAL);
-        GameTypeAuto.userChose(boot, 2);
+        GameTypeAuto.userChose(new Mem(disk), 2);
         m.calls = "";
-        r = once(m, new Mem(disk), 2);
+        String r = once(m, new Mem(disk), 2);
         assertWithMessage("a choice made before the input's move stays: " + r)
                 .that(r.startsWith("kept") && m.type[2] == GameTypeAuto.MANUAL
                 && m.calls.isEmpty()).isTrue();
@@ -146,7 +150,7 @@ public final class GameTypeAutoTest {
         Map<String, Object> d3 = new HashMap<>();
         Model m3 = new Model();
         m3.type[1] = GameTypeAuto.AUTO;
-        r = once(m3, new Mem(d3), 1);
+        String r = once(m3, new Mem(d3), 1);
         assertWithMessage("Auto already: done, nothing written: " + r + " " + m3.calls)
                 .that(r.startsWith("kept") && m3.calls.equals("55 ")
                 && Boolean.TRUE.equals(d3.get("done_1"))).isTrue();
@@ -158,7 +162,7 @@ public final class GameTypeAutoTest {
         Model m4 = new Model();
         Map<String, Object> d4 = new HashMap<>();
         m4.dv = true;
-        r = once(m4, new Mem(d4), 1);
+        String r = once(m4, new Mem(d4), 1);
         assertWithMessage("Dolby Vision: waits, nothing written: " + r)
                 .that(r.startsWith("waits") && m4.type[1] == GameTypeAuto.MANUAL
                 && !m4.calls.contains("56") && new Mem(d4).tries(1) == 0 && GameTypeAuto.pending(new Mem(d4), 1)).isTrue();
@@ -180,6 +184,7 @@ public final class GameTypeAutoTest {
         m5.stuck = true;
         Map<String, Object> d5 = new HashMap<>();
         int writes = 0;
+        String r = null;
         for (int i = 0; i < GameTypeAuto.TRIES + 3; i++) {
             m5.calls = "";
             r = once(m5, new Mem(d5), 1);
@@ -197,7 +202,7 @@ public final class GameTypeAutoTest {
         Model m6 = new Model();
         m6.throwsWrite = true;
         Map<String, Object> d6 = new HashMap<>();
-        r = once(m6, new Mem(d6), 1);
+        String r = once(m6, new Mem(d6), 1);
         assertWithMessage("a write that throws counts as a try: " + r)
                 .that(r.startsWith("could not") && new Mem(d6).tries(1) == 1
                 && GameTypeAuto.pending(new Mem(d6), 1)).isTrue();
@@ -209,7 +214,7 @@ public final class GameTypeAutoTest {
         Model m7 = new Model();
         m7.unreadable = true;
         Map<String, Object> d7 = new HashMap<>();
-        r = once(m7, new Mem(d7), 1);
+        String r = once(m7, new Mem(d7), 1);
         assertWithMessage("unreadable: Auto written, true answer counts: " + r)
                 .that(r.startsWith("auto") && m7.type[1] == GameTypeAuto.AUTO
                 && !GameTypeAuto.pending(new Mem(d7), 1)).isTrue();

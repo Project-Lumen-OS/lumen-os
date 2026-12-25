@@ -72,7 +72,9 @@ public final class AllmGameTest {
 
     // the source leaves ALLM: NonGameClose closes, the type stays Auto, the vendor loads the key's mode again
     @Test
-    void theSourceLeavesAllm() {
+    void theSourceLeavesAllm() throws Exception {
+        Model m = new Model();
+        check(m, A, "status:1", false);
         String c = NonGameClose.check(m, 1, null);
         assertWithMessage("ALLM off: game mode closed (" + c + ")")
                 .that(c.startsWith("game mode closed") && m.state == 1 && m.type == 1).isTrue();
@@ -84,7 +86,7 @@ public final class AllmGameTest {
     // the start rules, one by one
     @Test
     void theStartRules() {
-        m = new Model();
+        Model m = new Model();
         m.sw = false;
         assertWithMessage("status:1, switch off: kept")
                 .that(!check(m, A, "status:1", true).startsWith("on") && m.state == 1).isTrue();
@@ -113,7 +115,7 @@ public final class AllmGameTest {
     // stock's own guards and Lumen's Auto guard
     @Test
     void stockOwnGuardsAndLumenAutoGuard() {
-        m = new Model();
+        Model m = new Model();
         m.type = 0;
         assertWithMessage("type On / Off (manual): never started, nothing sent")
                 .that(!check(m, A, "status:1", true).startsWith("on")

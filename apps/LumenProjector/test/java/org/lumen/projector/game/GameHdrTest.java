@@ -83,6 +83,9 @@ public final class GameHdrTest {
     // the AVS case: TITAN, HDR10 console, the user picks HGiG in the game menu
     @Test
     void theAvsCase() {
+        Model m = new Model();
+        Mem s = new Mem();
+        m.gameOn();
         assertWithMessage("HGiG picked in game, HDR10: kept")
                 .that(GameHdr.chose(s, GameState.running(m.prop()), m.hdr, GameHdr.HGIG) && s.v == GameHdr.HGIG).isTrue();
         m.hgig = true;
@@ -91,7 +94,7 @@ public final class GameHdrTest {
         assertWithMessage("game mode off: the vendor drops HGiG, the normal key's tone mapping")
                 .that(!m.hgig && m.dtm).isTrue();
         m.calls = "";
-        r = apply(m, s);
+        String r = apply(m, s);
         assertWithMessage("game mode off: nothing written (" + r + ")")
                 .that(r.startsWith("kept") && !m.calls.contains("174")).isTrue();
         m.gameOn();
@@ -113,8 +116,8 @@ public final class GameHdrTest {
     // a tone mapping choice (off) survives the vendor's forced on
     @Test
     void aToneMappingChoiceSurvivesTheVendor() {
-        s = new Mem();
-        m = new Model();
+        Mem s = new Mem();
+        Model m = new Model();
         m.gameOn();
         assertWithMessage("tone mapping off picked in game: kept")
                 .that(GameHdr.chose(s, GameState.running(m.prop()), m.hdr, GameHdr.OFF)).isTrue();
@@ -122,7 +125,7 @@ public final class GameHdrTest {
         m.gameOff();
         m.gameOn();
         assertWithMessage("game start: dtmo forced it on").that(m.dtm).isTrue();
-        r = apply(m, s);
+        String r = apply(m, s);
         assertWithMessage("game start: off again (" + r + ")").that(!m.dtm && !m.hgig).isTrue();
         m.gameOff();
         assertWithMessage("game mode off: the normal mode keeps its own tone mapping").that(m.dtm).isTrue();
@@ -131,8 +134,8 @@ public final class GameHdrTest {
     // the AURA 3 Max case (no dtmo row: the code default -1:0:0:0 forces off)
     @Test
     void theAura3MaxCase() {
-        s = new Mem();
-        m = new Model();
+        Mem s = new Mem();
+        Model m = new Model();
         m.dtmo = 0;
         m.gameOn();
         GameHdr.chose(s, GameState.running(m.prop()), m.hdr, GameHdr.MAPPING);
@@ -146,13 +149,13 @@ public final class GameHdrTest {
     // no write outside HDR10 or outside game mode
     @Test
     void noWriteOutsideHdr10OrOutsideGame() {
-        s = new Mem();
+        Mem s = new Mem();
         s.v = GameHdr.OFF;
-        m = new Model();
+        Model m = new Model();
         m.gameOn();
         m.hdr = 0;
         m.calls = "";
-        r = apply(m, s);
+        String r = apply(m, s);
         assertWithMessage("SDR in game: nothing written (" + r + ")")
                 .that(r.startsWith("kept") && !m.calls.contains("174") && !m.calls.contains("192")).isTrue();
         m.hdr = 2;
@@ -170,7 +173,7 @@ public final class GameHdrTest {
     // chose keeps only a pick made in game with HDR10, and only the three values
     @Test
     void choseKeepsOnlyAPickMadeIn() {
-        s = new Mem();
+        Mem s = new Mem();
         assertWithMessage("a pick outside game mode is not kept")
                 .that(!GameHdr.chose(s, GameState.running(new int[] {1, 1, 0}), 1, GameHdr.OFF) && s.v == GameHdr.NONE)
                 .isTrue();
@@ -191,13 +194,13 @@ public final class GameHdrTest {
     // a family without HGiG (the gmpf picture page: tone mapping only)
     @Test
     void aFamilyWithoutHGiG() {
-        s = new Mem();
+        Mem s = new Mem();
         s.v = GameHdr.HGIG;
-        m = new Model();
+        Model m = new Model();
         m.hasHgig = false;
         m.gameOn();
         m.calls = "";
-        r = apply(m, s);
+        String r = apply(m, s);
         assertWithMessage("HGiG kept on a model without it: nothing written (" + r + ")")
                 .that(r.startsWith("kept") && !m.calls.contains("174")).isTrue();
         s.v = GameHdr.OFF;
@@ -208,12 +211,12 @@ public final class GameHdrTest {
     // a write the vendor does not take is reported, and the choice stays
     @Test
     void aWriteTheVendorDoesNotTake() {
-        s = new Mem();
+        Mem s = new Mem();
         s.v = GameHdr.OFF;
-        m = new Model();
+        Model m = new Model();
         m.gameOn();
         m.stuck = true;
-        r = apply(m, s);
+        String r = apply(m, s);
         assertWithMessage("refused write: said so (" + r + ")")
                 .that(r.startsWith("could not") && s.v == GameHdr.OFF).isTrue();
     }
@@ -221,12 +224,12 @@ public final class GameHdrTest {
     // a stored value from an older build that is out of range: nothing read
     @Test
     void aStoredValueFromAnOlderBuild() {
-        s = new Mem();
+        Mem s = new Mem();
         s.v = 7;
-        m = new Model();
+        Model m = new Model();
         m.gameOn();
         m.calls = "";
-        r = apply(m, s);
+        String r = apply(m, s);
         assertWithMessage("a bad stored value: nothing read").that(r.startsWith("kept") && m.calls.isEmpty()).isTrue();
         assertWithMessage("names")
                 .that("off".equals(GameHdr.name(GameHdr.OFF)) && "tone mapping".equals(GameHdr.name(GameHdr.MAPPING))
