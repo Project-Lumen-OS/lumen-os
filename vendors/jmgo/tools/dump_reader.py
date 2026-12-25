@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""dump_reader.py: the JMGO reader of a unit dump folder (vendors/jmgo/vendor.conf extract.*). A dump folder is what the
+"""dump_reader.py: the JMGO reader of a unit dump folder. A dump folder is what the
 tester's read-only dump script writes: partitions/<name>.img, logs/getprop.txt; a folder with the unpacked stock
-vendor (fs/vendor) next to it, or --vendor DIR, gives the vendor files. Lumen reads only the output formats of
-vendors/xgimi/tools/extract.py (the kinds' formats are Lumen's, the reader is the vendor's).
+vendor (fs/vendor) next to it, or --vendor DIR, gives the vendor files. The rows are those of devices/<code>/stock.tsv and of
+vendors/xgimi/remotes/remotes.tsv.
 
   dump_reader.py stock-facts DUMP [--vendor DIR]   KIND KEY VALUE EVIDENCE rows: props, the fstab, the HALs
   dump_reader.py remotes DUMP --vendor DIR         NAME VENDOR_ID PRODUCT_ID KEYMAP rows of the stock key layouts
