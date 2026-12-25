@@ -33,7 +33,8 @@
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page;
 //                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again
-//                    X50SensorsTest: its sensors; ModelGuardTest: what its vendor client refuses on a model without the row
+//                    VendorGuardTest: every call to the vendor of the MT9681 family (VendorDoors) with every number, on every model and firmware:
+//                    what goes out and what is refused before; X50SensorsTest: its sensors
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
@@ -107,7 +108,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/panel/ZoomPanel.java", "org/lumen/x50/projector/X50Card.java", "org/lumen/x50/projector/X50Corners.java", "org/lumen/x50/projector/X50Rotation.java", "org/lumen/projector/panel/CornerPanel.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
     "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
     "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java",
-    *listOf("AltitudeGmpf", "BoostGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
+    *listOf("AltitudeGmpf", "BoostGmpf", "DarkSceneGmpf", "LensMemoryGmpf", "PanTiltGmpf", "RotationGmpf", "SerialGmpf", "UniformityGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     "org/lumen/core/android/ModuleMenu.java")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
 lumen.androidClasses(listOf(lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), core.resolve("src")), "org/lumen/x50/projector/X50SensorReader.java",
@@ -118,8 +119,12 @@ lumen.resourceNames("org.lumen.x50.projector", *res)
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 
+// the tables of the models, which the tests of both kinds read
+tasks.named<JavaCompile>("compileRobolectricTestJava") { source("java/org/lumen/projector/picture/ModelTables.java") }
+
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml")
+    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables")
+    lumen.fileProperty(this, "projector.models", ofModels)
     lumen.fileProperty(this, "projector.res", core.resolve("res"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }
