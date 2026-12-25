@@ -1976,6 +1976,14 @@ C getObstacleAvoid()() s2
 C getObstacleAvoid()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 291 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C getOutputFps()() s0
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
+C getOutputFps()() s1
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
+C getOutputFps()() s2
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
+C getOutputFps()() s3
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
 C getOutputTimingInfo()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = user=1 out=3601x25210@176473 timing=514
@@ -12667,6 +12675,14 @@ C getObstacleAvoid()() s2
 C getObstacleAvoid()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 291 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C getOutputFps()() s0
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
+C getOutputFps()() s1
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
+C getOutputFps()() s2
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
+C getOutputFps()() s3
+  ! RemoteException: getDispOutputFps: not on the Z9X, nothing sent
 C getOutputTimingInfo()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = user=1 out=3601x25210@176473 timing=514

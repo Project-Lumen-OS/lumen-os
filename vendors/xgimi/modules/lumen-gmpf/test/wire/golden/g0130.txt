@@ -1774,13 +1774,13 @@ C getGamePicture(int)(1) s0
   = 1
 C getGamePicture(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 1
-  = 0
+  = 400
 C getGamePicture(int)(2) s0
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 2
   = 1
 C getGamePicture(int)(2) s2
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 2
-  = 0
+  = 400
 C getGamePicture(int)(3) s0
   ! IllegalArgumentException: hdmi source 3 not in 1..2
 C getGamePicture(int)(3) s2
@@ -1845,6 +1845,14 @@ C getGamePicture(int)(20000) s0
   ! IllegalArgumentException: hdmi source 20000 not in 1..2
 C getGamePicture(int)(20000) s2
   ! IllegalArgumentException: hdmi source 20000 not in 1..2
+C getGameSound()() s0
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s1
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s2
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s3
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
 C getGamma()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 116 f0 0
   = 1
@@ -2617,16 +2625,16 @@ C getVrrState(int)(0) s2
   ! IllegalArgumentException: hdmi source 0 not in 1..2
 C getVrrState(int)(1) s0
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 1
-  = eq1 true
+  = 1
 C getVrrState(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 1
-  = eq1 false
+  = 400
 C getVrrState(int)(2) s0
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 2
-  = eq1 true
+  = 1
 C getVrrState(int)(2) s2
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 2
-  = eq1 false
+  = 400
 C getVrrState(int)(3) s0
   ! IllegalArgumentException: hdmi source 3 not in 1..2
 C getVrrState(int)(3) s2
@@ -6023,6 +6031,86 @@ C setGamePicture(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C setGamePicture(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
+C setGameSound(int)(-1) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(-1) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(0) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(0) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(1) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(1) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(2) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(2) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(3) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(3) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(5) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(5) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(6) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(6) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(10) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(10) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(12) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(12) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(13) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(13) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(17) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(17) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(44) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(44) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(50) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(50) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(100) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(100) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(101) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(101) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(106) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(106) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(160) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(160) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(192) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(192) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(500) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(500) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(20000) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(20000) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
 C setGamma(int)(-1) s0
   ! IllegalArgumentException: gamma -1
 C setGamma(int)(-1) s2
@@ -13111,13 +13199,13 @@ C getGamePicture(int)(1) s0
   = 1
 C getGamePicture(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 1
-  = 0
+  = 400
 C getGamePicture(int)(2) s0
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 2
   = 1
 C getGamePicture(int)(2) s2
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 2
-  = 0
+  = 400
 C getGamePicture(int)(3) s0
   ! IllegalArgumentException: hdmi source 3 not in 1..2
 C getGamePicture(int)(3) s2
@@ -13182,6 +13270,14 @@ C getGamePicture(int)(20000) s0
   ! IllegalArgumentException: hdmi source 20000 not in 1..2
 C getGamePicture(int)(20000) s2
   ! IllegalArgumentException: hdmi source 20000 not in 1..2
+C getGameSound()() s0
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s1
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s2
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s3
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
 C getGamma()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 116 f0 0
   = 1
@@ -13946,16 +14042,16 @@ C getVrrState(int)(0) s2
   ! IllegalArgumentException: hdmi source 0 not in 1..2
 C getVrrState(int)(1) s0
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 1
-  = eq1 true
+  = 1
 C getVrrState(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 1
-  = eq1 false
+  = 400
 C getVrrState(int)(2) s0
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 2
-  = eq1 true
+  = 1
 C getVrrState(int)(2) s2
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 2
-  = eq1 false
+  = 400
 C getVrrState(int)(3) s0
   ! IllegalArgumentException: hdmi source 3 not in 1..2
 C getVrrState(int)(3) s2
@@ -17360,6 +17456,86 @@ C setGamePicture(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C setGamePicture(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
+C setGameSound(int)(-1) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(-1) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(0) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(0) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(1) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(1) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(2) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(2) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(3) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(3) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(5) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(5) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(6) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(6) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(10) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(10) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(12) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(12) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(13) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(13) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(17) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(17) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(44) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(44) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(50) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(50) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(100) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(100) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(101) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(101) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(106) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(106) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(160) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(160) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(192) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(192) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(500) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(500) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(20000) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(20000) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
 C setGamma(int)(-1) s0
   ! IllegalArgumentException: gamma -1
 C setGamma(int)(-1) s2
@@ -24372,13 +24548,13 @@ C getGamePicture(int)(1) s0
   = 1
 C getGamePicture(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 1
-  = 0
+  = 400
 C getGamePicture(int)(2) s0
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 2
   = 1
 C getGamePicture(int)(2) s2
   TX xgimi.hardware.gmpf.IGmTvManager 148 f0 2
-  = 0
+  = 400
 C getGamePicture(int)(3) s0
   ! IllegalArgumentException: hdmi source 3 not in 1..2
 C getGamePicture(int)(3) s2
@@ -24443,6 +24619,14 @@ C getGamePicture(int)(20000) s0
   ! IllegalArgumentException: hdmi source 20000 not in 1..2
 C getGamePicture(int)(20000) s2
   ! IllegalArgumentException: hdmi source 20000 not in 1..2
+C getGameSound()() s0
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s1
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s2
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C getGameSound()() s3
+  ! NotOnHbException: getGamingSoundEffectMode: not on the Z9X HB, nothing sent
 C getGamma()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 116 f0 0
   = 1
@@ -25191,16 +25375,16 @@ C getVrrState(int)(0) s2
   ! IllegalArgumentException: hdmi source 0 not in 1..2
 C getVrrState(int)(1) s0
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 1
-  = eq1 true
+  = 1
 C getVrrState(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 1
-  = eq1 false
+  = 400
 C getVrrState(int)(2) s0
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 2
-  = eq1 true
+  = 1
 C getVrrState(int)(2) s2
   TX xgimi.hardware.gmpf.IGmTvManager 146 f0 2
-  = eq1 false
+  = 400
 C getVrrState(int)(3) s0
   ! IllegalArgumentException: hdmi source 3 not in 1..2
 C getVrrState(int)(3) s2
@@ -28517,6 +28701,86 @@ C setGamePicture(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C setGamePicture(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
+C setGameSound(int)(-1) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(-1) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(0) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(0) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(1) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(1) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(2) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(2) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(3) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(3) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(5) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(5) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(6) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(6) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(10) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(10) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(12) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(12) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(13) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(13) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(17) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(17) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(44) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(44) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(50) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(50) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(100) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(100) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(101) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(101) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(106) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(106) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(160) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(160) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(192) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(192) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(500) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(500) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(20000) s0
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
+C setGameSound(int)(20000) s2
+  ! NotOnHbException: setGamingSoundEffectMode: not on the Z9X HB, nothing sent
 C setGamma(int)(-1) s0
   ! IllegalArgumentException: gamma -1
 C setGamma(int)(-1) s2

@@ -1,0 +1,7 @@
+- Every projector with a game menu: a speed of the game mode is sent the same way whether it is chosen in All settings, by the serial port, a module or in the game menu. Checked by tests, not yet on a projector.
+- Z9X HB: leaving top speed in All settings switches VRR off first, and VRR and the picture style of the game are sent again after a new speed, as the game menu did.
+- X50, TITAN, RS30, MIRA and AURA: top speed in All settings puts the keystone back before the switch and sends VRR and the picture style again after it, as the game menu did.
+- Z9X, RS 20, T10 and Z9X HB: after top speed was chosen in All settings, "Auto game mode for consoles" may use top speed by itself again. Before, only the game menu told it that the keystone is the full frame. With the game mode on Auto the speed is applied at once here too.
+- While the vendor applies a new speed, up to 6 seconds, turning the light off, the keystone and the menu no longer wait for it.
+- The speed, the aspect ratio, super resolution and the colour space chosen in the game menu reach the modules of the Store and "Same settings on all inputs", as from All settings.
+- Z9X HB: top speed chosen in the game menu shows its note once, not twice.

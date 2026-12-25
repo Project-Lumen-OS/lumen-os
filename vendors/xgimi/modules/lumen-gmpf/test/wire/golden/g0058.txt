@@ -9,22 +9,6 @@ C identity v1.7.116 g2.verifyIdentity()()
   GETSERVICE xgimi.hardware.gmpf@1.0::IGmpf2/default false
   TX xgimi.hardware.gmpf@1.0::IGmpf2 256398152 f0 tok:android.hidl.base@1.0::IBase
   = true
-C g.applyGameModeOption()() s0
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
-  = true
-C g.applyGameModeOption()() s1
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
-  = false
-C g.applyGameModeOption()() s2
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:400
-  = true
-C g.applyGameModeOption()() s3
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5
-  = true
 C g.applyKeystonePoints(Play6KstPoint)(Play6KstPoint{TL 0,0 TR 1920,0 BR 1920,1080 BL 0,1080}) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 185 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf blob:0000000000008007000000000000000000000000000000000000000000000000000000000000000038048007380400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   = 1
@@ -2713,6 +2697,142 @@ C g.setFullDisplayArea()() s2
 C g.setFullDisplayArea()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 659 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:0 i32:1920 i32:1080
   = true
+C g.setGameModeOption(int)(-201) s0
+  ! IllegalArgumentException: game option -201 not in 0..3
+C g.setGameModeOption(int)(-201) s2
+  ! IllegalArgumentException: game option -201 not in 0..3
+C g.setGameModeOption(int)(-200) s0
+  ! IllegalArgumentException: game option -200 not in 0..3
+C g.setGameModeOption(int)(-200) s2
+  ! IllegalArgumentException: game option -200 not in 0..3
+C g.setGameModeOption(int)(-1) s0
+  ! IllegalArgumentException: game option -1 not in 0..3
+C g.setGameModeOption(int)(-1) s2
+  ! IllegalArgumentException: game option -1 not in 0..3
+C g.setGameModeOption(int)(0) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C g.setGameModeOption(int)(0) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C g.setGameModeOption(int)(1) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C g.setGameModeOption(int)(1) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C g.setGameModeOption(int)(2) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  = true
+C g.setGameModeOption(int)(2) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  = true
+C g.setGameModeOption(int)(3) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
+  = true
+C g.setGameModeOption(int)(3) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
+  = true
+C g.setGameModeOption(int)(4) s0
+  ! IllegalArgumentException: game option 4 not in 0..3
+C g.setGameModeOption(int)(4) s2
+  ! IllegalArgumentException: game option 4 not in 0..3
+C g.setGameModeOption(int)(5) s0
+  ! IllegalArgumentException: game option 5 not in 0..3
+C g.setGameModeOption(int)(5) s2
+  ! IllegalArgumentException: game option 5 not in 0..3
+C g.setGameModeOption(int)(6) s0
+  ! IllegalArgumentException: game option 6 not in 0..3
+C g.setGameModeOption(int)(6) s2
+  ! IllegalArgumentException: game option 6 not in 0..3
+C g.setGameModeOption(int)(7) s0
+  ! IllegalArgumentException: game option 7 not in 0..3
+C g.setGameModeOption(int)(7) s2
+  ! IllegalArgumentException: game option 7 not in 0..3
+C g.setGameModeOption(int)(8) s0
+  ! IllegalArgumentException: game option 8 not in 0..3
+C g.setGameModeOption(int)(8) s2
+  ! IllegalArgumentException: game option 8 not in 0..3
+C g.setGameModeOption(int)(9) s0
+  ! IllegalArgumentException: game option 9 not in 0..3
+C g.setGameModeOption(int)(9) s2
+  ! IllegalArgumentException: game option 9 not in 0..3
+C g.setGameModeOption(int)(10) s0
+  ! IllegalArgumentException: game option 10 not in 0..3
+C g.setGameModeOption(int)(10) s2
+  ! IllegalArgumentException: game option 10 not in 0..3
+C g.setGameModeOption(int)(11) s0
+  ! IllegalArgumentException: game option 11 not in 0..3
+C g.setGameModeOption(int)(11) s2
+  ! IllegalArgumentException: game option 11 not in 0..3
+C g.setGameModeOption(int)(12) s0
+  ! IllegalArgumentException: game option 12 not in 0..3
+C g.setGameModeOption(int)(12) s2
+  ! IllegalArgumentException: game option 12 not in 0..3
+C g.setGameModeOption(int)(13) s0
+  ! IllegalArgumentException: game option 13 not in 0..3
+C g.setGameModeOption(int)(13) s2
+  ! IllegalArgumentException: game option 13 not in 0..3
+C g.setGameModeOption(int)(16) s0
+  ! IllegalArgumentException: game option 16 not in 0..3
+C g.setGameModeOption(int)(16) s2
+  ! IllegalArgumentException: game option 16 not in 0..3
+C g.setGameModeOption(int)(17) s0
+  ! IllegalArgumentException: game option 17 not in 0..3
+C g.setGameModeOption(int)(17) s2
+  ! IllegalArgumentException: game option 17 not in 0..3
+C g.setGameModeOption(int)(20) s0
+  ! IllegalArgumentException: game option 20 not in 0..3
+C g.setGameModeOption(int)(20) s2
+  ! IllegalArgumentException: game option 20 not in 0..3
+C g.setGameModeOption(int)(25) s0
+  ! IllegalArgumentException: game option 25 not in 0..3
+C g.setGameModeOption(int)(25) s2
+  ! IllegalArgumentException: game option 25 not in 0..3
+C g.setGameModeOption(int)(44) s0
+  ! IllegalArgumentException: game option 44 not in 0..3
+C g.setGameModeOption(int)(44) s2
+  ! IllegalArgumentException: game option 44 not in 0..3
+C g.setGameModeOption(int)(50) s0
+  ! IllegalArgumentException: game option 50 not in 0..3
+C g.setGameModeOption(int)(50) s2
+  ! IllegalArgumentException: game option 50 not in 0..3
+C g.setGameModeOption(int)(100) s0
+  ! IllegalArgumentException: game option 100 not in 0..3
+C g.setGameModeOption(int)(100) s2
+  ! IllegalArgumentException: game option 100 not in 0..3
+C g.setGameModeOption(int)(101) s0
+  ! IllegalArgumentException: game option 101 not in 0..3
+C g.setGameModeOption(int)(101) s2
+  ! IllegalArgumentException: game option 101 not in 0..3
+C g.setGameModeOption(int)(160) s0
+  ! IllegalArgumentException: game option 160 not in 0..3
+C g.setGameModeOption(int)(160) s2
+  ! IllegalArgumentException: game option 160 not in 0..3
+C g.setGameModeOption(int)(200) s0
+  ! IllegalArgumentException: game option 200 not in 0..3
+C g.setGameModeOption(int)(200) s2
+  ! IllegalArgumentException: game option 200 not in 0..3
+C g.setGameModeOption(int)(201) s0
+  ! IllegalArgumentException: game option 201 not in 0..3
+C g.setGameModeOption(int)(201) s2
+  ! IllegalArgumentException: game option 201 not in 0..3
+C g.setGameModeOption(int)(1080) s0
+  ! IllegalArgumentException: game option 1080 not in 0..3
+C g.setGameModeOption(int)(1080) s2
+  ! IllegalArgumentException: game option 1080 not in 0..3
+C g.setGameModeOption(int)(1920) s0
+  ! IllegalArgumentException: game option 1920 not in 0..3
+C g.setGameModeOption(int)(1920) s2
+  ! IllegalArgumentException: game option 1920 not in 0..3
+C g.setGameModeOption(int)(20000) s0
+  ! IllegalArgumentException: game option 20000 not in 0..3
+C g.setGameModeOption(int)(20000) s2
+  ! IllegalArgumentException: game option 20000 not in 0..3
+C g.setGameModeOption(int)(20001) s0
+  ! IllegalArgumentException: game option 20001 not in 0..3
+C g.setGameModeOption(int)(20001) s2
+  ! IllegalArgumentException: game option 20001 not in 0..3
 C g.setGreenGain(int)(-201) s0
   ! IllegalArgumentException: green gain -201 not in 0..100
 C g.setGreenGain(int)(-201) s2
@@ -8604,22 +8724,6 @@ C identity v1.1.67 g2.verifyIdentity()()
   GETSERVICE xgimi.hardware.gmpf@1.0::IGmpf2/default false
   TX xgimi.hardware.gmpf@1.0::IGmpf2 256398152 f0 tok:android.hidl.base@1.0::IBase
   = true
-C g.applyGameModeOption()() s0
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
-  = true
-C g.applyGameModeOption()() s1
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
-  = false
-C g.applyGameModeOption()() s2
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:400
-  = true
-C g.applyGameModeOption()() s3
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5
-  = true
 C g.applyKeystonePoints(Play6KstPoint)(Play6KstPoint{TL 0,0 TR 1920,0 BR 1920,1080 BL 0,1080}) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 185 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf blob:0000000000008007000000000000000000000000000000000000000000000000000000000000000038048007380400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   = 1
@@ -11316,6 +11420,142 @@ C g.setFullDisplayArea()() s2
 C g.setFullDisplayArea()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 659 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:0 i32:1920 i32:1080
   = true
+C g.setGameModeOption(int)(-201) s0
+  ! IllegalArgumentException: game option -201 not in 0..3
+C g.setGameModeOption(int)(-201) s2
+  ! IllegalArgumentException: game option -201 not in 0..3
+C g.setGameModeOption(int)(-200) s0
+  ! IllegalArgumentException: game option -200 not in 0..3
+C g.setGameModeOption(int)(-200) s2
+  ! IllegalArgumentException: game option -200 not in 0..3
+C g.setGameModeOption(int)(-1) s0
+  ! IllegalArgumentException: game option -1 not in 0..3
+C g.setGameModeOption(int)(-1) s2
+  ! IllegalArgumentException: game option -1 not in 0..3
+C g.setGameModeOption(int)(0) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C g.setGameModeOption(int)(0) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C g.setGameModeOption(int)(1) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C g.setGameModeOption(int)(1) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C g.setGameModeOption(int)(2) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  = true
+C g.setGameModeOption(int)(2) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2
+  = true
+C g.setGameModeOption(int)(3) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
+  = true
+C g.setGameModeOption(int)(3) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
+  = true
+C g.setGameModeOption(int)(4) s0
+  ! IllegalArgumentException: game option 4 not in 0..3
+C g.setGameModeOption(int)(4) s2
+  ! IllegalArgumentException: game option 4 not in 0..3
+C g.setGameModeOption(int)(5) s0
+  ! IllegalArgumentException: game option 5 not in 0..3
+C g.setGameModeOption(int)(5) s2
+  ! IllegalArgumentException: game option 5 not in 0..3
+C g.setGameModeOption(int)(6) s0
+  ! IllegalArgumentException: game option 6 not in 0..3
+C g.setGameModeOption(int)(6) s2
+  ! IllegalArgumentException: game option 6 not in 0..3
+C g.setGameModeOption(int)(7) s0
+  ! IllegalArgumentException: game option 7 not in 0..3
+C g.setGameModeOption(int)(7) s2
+  ! IllegalArgumentException: game option 7 not in 0..3
+C g.setGameModeOption(int)(8) s0
+  ! IllegalArgumentException: game option 8 not in 0..3
+C g.setGameModeOption(int)(8) s2
+  ! IllegalArgumentException: game option 8 not in 0..3
+C g.setGameModeOption(int)(9) s0
+  ! IllegalArgumentException: game option 9 not in 0..3
+C g.setGameModeOption(int)(9) s2
+  ! IllegalArgumentException: game option 9 not in 0..3
+C g.setGameModeOption(int)(10) s0
+  ! IllegalArgumentException: game option 10 not in 0..3
+C g.setGameModeOption(int)(10) s2
+  ! IllegalArgumentException: game option 10 not in 0..3
+C g.setGameModeOption(int)(11) s0
+  ! IllegalArgumentException: game option 11 not in 0..3
+C g.setGameModeOption(int)(11) s2
+  ! IllegalArgumentException: game option 11 not in 0..3
+C g.setGameModeOption(int)(12) s0
+  ! IllegalArgumentException: game option 12 not in 0..3
+C g.setGameModeOption(int)(12) s2
+  ! IllegalArgumentException: game option 12 not in 0..3
+C g.setGameModeOption(int)(13) s0
+  ! IllegalArgumentException: game option 13 not in 0..3
+C g.setGameModeOption(int)(13) s2
+  ! IllegalArgumentException: game option 13 not in 0..3
+C g.setGameModeOption(int)(16) s0
+  ! IllegalArgumentException: game option 16 not in 0..3
+C g.setGameModeOption(int)(16) s2
+  ! IllegalArgumentException: game option 16 not in 0..3
+C g.setGameModeOption(int)(17) s0
+  ! IllegalArgumentException: game option 17 not in 0..3
+C g.setGameModeOption(int)(17) s2
+  ! IllegalArgumentException: game option 17 not in 0..3
+C g.setGameModeOption(int)(20) s0
+  ! IllegalArgumentException: game option 20 not in 0..3
+C g.setGameModeOption(int)(20) s2
+  ! IllegalArgumentException: game option 20 not in 0..3
+C g.setGameModeOption(int)(25) s0
+  ! IllegalArgumentException: game option 25 not in 0..3
+C g.setGameModeOption(int)(25) s2
+  ! IllegalArgumentException: game option 25 not in 0..3
+C g.setGameModeOption(int)(44) s0
+  ! IllegalArgumentException: game option 44 not in 0..3
+C g.setGameModeOption(int)(44) s2
+  ! IllegalArgumentException: game option 44 not in 0..3
+C g.setGameModeOption(int)(50) s0
+  ! IllegalArgumentException: game option 50 not in 0..3
+C g.setGameModeOption(int)(50) s2
+  ! IllegalArgumentException: game option 50 not in 0..3
+C g.setGameModeOption(int)(100) s0
+  ! IllegalArgumentException: game option 100 not in 0..3
+C g.setGameModeOption(int)(100) s2
+  ! IllegalArgumentException: game option 100 not in 0..3
+C g.setGameModeOption(int)(101) s0
+  ! IllegalArgumentException: game option 101 not in 0..3
+C g.setGameModeOption(int)(101) s2
+  ! IllegalArgumentException: game option 101 not in 0..3
+C g.setGameModeOption(int)(160) s0
+  ! IllegalArgumentException: game option 160 not in 0..3
+C g.setGameModeOption(int)(160) s2
+  ! IllegalArgumentException: game option 160 not in 0..3
+C g.setGameModeOption(int)(200) s0
+  ! IllegalArgumentException: game option 200 not in 0..3
+C g.setGameModeOption(int)(200) s2
+  ! IllegalArgumentException: game option 200 not in 0..3
+C g.setGameModeOption(int)(201) s0
+  ! IllegalArgumentException: game option 201 not in 0..3
+C g.setGameModeOption(int)(201) s2
+  ! IllegalArgumentException: game option 201 not in 0..3
+C g.setGameModeOption(int)(1080) s0
+  ! IllegalArgumentException: game option 1080 not in 0..3
+C g.setGameModeOption(int)(1080) s2
+  ! IllegalArgumentException: game option 1080 not in 0..3
+C g.setGameModeOption(int)(1920) s0
+  ! IllegalArgumentException: game option 1920 not in 0..3
+C g.setGameModeOption(int)(1920) s2
+  ! IllegalArgumentException: game option 1920 not in 0..3
+C g.setGameModeOption(int)(20000) s0
+  ! IllegalArgumentException: game option 20000 not in 0..3
+C g.setGameModeOption(int)(20000) s2
+  ! IllegalArgumentException: game option 20000 not in 0..3
+C g.setGameModeOption(int)(20001) s0
+  ! IllegalArgumentException: game option 20001 not in 0..3
+C g.setGameModeOption(int)(20001) s2
+  ! IllegalArgumentException: game option 20001 not in 0..3
 C g.setGreenGain(int)(-201) s0
   ! IllegalArgumentException: green gain -201 not in 0..100
 C g.setGreenGain(int)(-201) s2
@@ -17355,14 +17595,6 @@ C sequence g.resetKeystone()()
   TX xgimi.hardware.gmpf@1.0::IGmpf 207 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
   TX xgimi.hardware.gmpf@1.0::IGmpf 130 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 5
-C sequence g.applyGameModeOption()()
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
-  = true
-C sequence g.applyGameModeOption()()
-  TX xgimi.hardware.gmpf@1.0::IGmpf 647 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:-1
-  = false
 C peq g.setPeqBand(int,int,int,int)(1,-120,50,5)
   TX xgimi.hardware.gmpf@1.0::IGmpf 50 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 i32:-120 i32:50 i32:5
   = 1
@@ -17574,7 +17806,6 @@ C callback music onTransact 99
   = null
 C callback music onTransact 99 parse error
   = null
-
 C callback tv g.setTvListener(TvEventSink)(proxy)
   TX xgimi.hardware.gmpf@1.0::IGmpf 702 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null

@@ -433,6 +433,14 @@ ru = "Пока включён игровой режим, в строке реж�
 short = ["The picture mode says Game during a game.", "Во время игры режим изображения называется «Игра»."]
 
 [[note]]
+id = "game-speed"
+day = "2026-12-26"
+for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
+from = "game-writes-1226.md"
+en = "The game speed changes the same way from All settings and from the game menu. While it changes, turning the light off or fixing the picture no longer has to wait."
+ru = "Скорость в игре теперь переключается одинаково из «Всех настроек» и из игрового меню. Пока она меняется, выключение света и трапеция больше не ждут."
+
+[[note]]
 id = "picture-names"
 day = "2026-12-26"
 for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
