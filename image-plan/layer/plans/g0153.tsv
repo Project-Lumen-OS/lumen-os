@@ -1,7 +1,7 @@
 layer-plan	2
 model	g0153
 recipe	rs30
-base	g0155	5594d6404936e4ab80c604b55664a0573874a7d9231ef6e3458c93c7571254de	f2de43e764373a81baa8c072031446fed529d2c2434ea4f56d1aff75f2c517c7
+base	arm32	eab6179966c6ed886e1f379177c71768463d7735ea156d4d4b997b3e34bde5d9	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98
 flag	pub
 word.ALLOWF	devices/g0153/image/g0153_blobs_allow.txt
 word.MODEL	G0153
@@ -22,9 +22,6 @@ line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
 check	oat-key	framework/arm/boot.oat	-	concurrent-copying=false	-	-	-	-
 remove	-	.	platform/image/debloat.tsv	-	-	-	-	-
 remove	-	product/app/LeanbackIME/oat	-	-	-	-	-	-
-edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
-edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
-edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0
