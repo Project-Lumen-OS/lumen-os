@@ -99,7 +99,7 @@ mkdir -p "$OUT/game"
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java" \
-  "$G/apps/core/lumen-menu/src/org/lumen/projector/panel/GmModel.java" "$G/apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
+  "$G/apps/core/lumen-gamemenu/src/org/lumen/projector/panel/GmModel.java" "$G/apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/projector/panel/X50GameTest.java" \
   "$HERE/test/org/lumen/x50/projector/PictureHoldsAccess.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/game" org.lumen.projector.panel.X50GameTest "$HERE" "$G"

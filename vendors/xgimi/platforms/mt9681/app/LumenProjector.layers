@@ -40,6 +40,8 @@ file      {device}/signal.model.tsv assets/lumen_signal/model.tsv
 module    lumen-sensors
 file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
 module    lumen-menu
+# the game menu with its pictures (apps/core/lumen-gamemenu): the profile of every model here has it
+module    lumen-gamemenu
 # the HDMI-CEC page of every projector (apps/core/lumen-cec), the stock X50 rows of the driver X50Cec
 module    lumen-cec
 # the stock HDMI-CEC defaults of every model (devices/_image/cec_defaults.tsv) for lumen-cec CecDefaults

@@ -72,7 +72,7 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
   `tools/devices/airplay_source.py OUT.zip` (reproducible, the app, jni with patches and build script, the shared
   modules, the recipe and the APK build script, no binaries),
 - the written offer in the app (Screen casting, Licences: SOURCE.txt, GPL-3.0.txt, NOTICE.txt) and in the menu's
-  Licences dialog (GmLicences.AIRPLAY_SOURCE).
+  Licences dialog (LicencesPage.AIRPLAY_SOURCE).
 - Release checklist item: attach the zip next to the image for every model release, keep it 3 years.
 
 ## Tests

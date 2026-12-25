@@ -61,9 +61,9 @@ apache.org	-	ref	third	none	an XML namespace	never contacted	apps/files model/Xm
 www.apache.org	-	ref	third	none	licence texts and headers	never contacted	apps/keyboard, apps/airplay licences
 www.gnu.org	-	ref	third	none	licence texts	never contacted	LICENSE files
 fsf.org	-	ref	third	none	licence texts	never contacted	LICENSE files
-creativecommons.org	-	ref	third	none	licence links of 3D models	never contacted	apps/core/lumen-menu GmLicences
-sketchfab.com	-	ref	third	none	credits of 3D models	never contacted	apps/core/lumen-menu GmLicences
-www.blender.org	-	ref	third	none	credits of 3D models	never contacted	apps/core/lumen-menu GmLicences
+creativecommons.org	-	ref	third	none	licence links of 3D models and film stills	never contacted	apps/core/lumen-gamemenu GmLicences, apps/core/lumen-menu LicencesPage
+sketchfab.com	-	ref	third	none	credits of 3D models	never contacted	apps/core/lumen-gamemenu GmLicences
+www.blender.org	-	ref	third	none	credits of film stills	never contacted	apps/core/lumen-menu LicencesPage
 polyformproject.org	-	ref	third	none	the licence link of the network API's documentation	never contacted	apps/core/lumen-netapi assets
 scripts.sil.org	-	ref	third	none	the font licence (OFL)	never contacted	apps/core/lumen-ui assets/fonts
 android.googlesource.com	-	ref	third	none	source links in build notes and kernel module gate records	never contacted	vendors/xgimi kernel gate records

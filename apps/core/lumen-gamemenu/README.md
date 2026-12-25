@@ -1,0 +1,24 @@
+# lumen-gamemenu: the game menu
+
+The menu over an HDMI game: hold the gear while the game mode runs. A dock with three presets and the tiles of the model, the
+card of the console with its controller, the crosshair and the frame counter.
+
+Only a projector whose menu profile has `"game_menu": {"enabled": true}` gets this module, with `module lumen-gamemenu` in the
+recipe of its app. `assembleApps` refuses the one without the other, so no app has the 4.5 MB of pictures for nothing, and no key
+opens a menu that is not there.
+
+| class | what it does |
+|---|---|
+| `GameMenu` | the way in, the window, the watcher of the game mode |
+| `GameMenu.Io` | what the menu reads and writes on the projector. Each interface to the hardware has one: `Z9xGameIo`, `HbGameIo`, `X50GameIo` |
+| `GmModel` | items, rules, presets and the way of the focus, plain Java |
+| `GmController`, `GmView`, `GmOverlays` | keys, drawing, the layers over the game |
+| `Gm3d*` | the turning controller on the GPU. Without it the pictures of `assets/gamemenu` are shown ([tools/gm3d](tools/gm3d/README.md)) |
+
+An app starts it with `GameMenu.install(context, io, host)`. With `io` null the unit has no game menu, and only the credits of
+the pictures go to the page Licences. The projector menu (`lumen-menu`) knows the module as `GameMenuEntry` and works without it:
+the held gear does what it does without a game menu, and the key "Game menu" of a remote opens the page Game.
+
+Settings of the user stay in the preferences `lumen_gamemenu`.
+
+Tests: `./gradlew :lumen-gamemenu:check`, `sh test/run.sh` (rules, keys, pictures, texts) and `sh test/gm3d/run.sh`.

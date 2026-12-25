@@ -30,7 +30,7 @@ import org.lumen.projector.power.PowerKey;
  * at run time, hence here in the persistent process) drops a sleep timer that runs (PowerKey.onScreenOff).
  * x50-hdmi: the sound output and format (lumen-audio SoundOutput), the vendor sound path and the chip levels (AudioPath: lumen-audio),
  * the HDMI video window (X50InputWindow) and the eARC link (EarcLink); SCREEN_ON re-checks the path and the CEC System Audio.
- * The shared game menu (X50Menu.installGameMenu: lumen-menu GameMenu with X50GameIo in the activity host). The stock
+ * The shared game menu (X50Menu.installGameMenu: lumen-gamemenu GameMenu with X50GameIo in the activity host). The stock
  * AI picture quality (X50AiPq: scene 16 over AI, reset at SCREEN_ON). The vendor's TV events (tvEvents).
  */
 public final class App extends Application implements org.lumen.about.AboutHost {

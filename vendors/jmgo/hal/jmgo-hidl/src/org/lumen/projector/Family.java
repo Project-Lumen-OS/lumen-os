@@ -176,12 +176,6 @@ public final class Family {
         return null;
     }
 
-    /** panel.ProjectorMenu: no game menu on this family (null of the io type the menu asks for, a package type of the
-     *  menu module). */
-    public static <T> T gameIo(Context c) {
-        return null;
-    }
-
     /** panel.QuickPanel: runs {@code use} on the menu, built on first use. */
     public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
         use.accept(org.lumen.projector.panel.ProjectorMenu.get(app));

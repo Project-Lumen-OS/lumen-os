@@ -31,7 +31,7 @@ import org.lumen.projector.hal.GameModeOption;
 import static org.lumen.projector.utils.KstFrames.isFullFrame;
 
 /**
- * The Z9X side of the shared game menu (apps/core/lumen-menu, GameMenu.Io): every read and write on lumen-hal via
+ * The Z9X side of the shared game menu (apps/core/lumen-gamemenu, GameMenu.Io): every read and write on lumen-hal via
  * Hal.query, moved here unchanged from GameMenu.HalIo when the menu became one module for every projector.
  */
 public final class Z9xGameIo implements GameMenu.Io {

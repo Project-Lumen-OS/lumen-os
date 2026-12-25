@@ -345,6 +345,7 @@ ICONS['rbe'] = ([P('p_rbe0', 'M22 17a10 10 0 0 0-20 0'), P('p_rbe1', 'M6 17a6 6 
 # Colour gamut: Lucide triangle
 ICONS['gamut'] = ([P('p_gamut0', 'M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z')],
                [A('p_gamut0', 'trimPathEnd', 0, 1, 620, 0)])
+ICONS['info'] = ([P('p_ic', circ(12, 12, 9)), P('p_il', 'M12,11v5.5M12,7.6v0.4')], [])   # the signal panel, a note of the game menu
 
 INTERP = {'ease': '@interpolator/lumen_qpd_ease', 'spring': '@interpolator/lumen_qpd_spring',
           'linear': '@android:interpolator/linear'}

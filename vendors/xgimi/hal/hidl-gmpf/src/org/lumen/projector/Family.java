@@ -174,7 +174,7 @@ public final class Family {
         return null;
     }
 
-    /** panel.ProjectorMenu: the game menu io of this family (as 1.0.10: always). */
+    /** panel.GameMenu: the game menu io of this family (as 1.0.10: always). */
     public static org.lumen.projector.panel.Z9xGameIo gameIo(Context c) {
         return new org.lumen.projector.panel.Z9xGameIo(c);
     }

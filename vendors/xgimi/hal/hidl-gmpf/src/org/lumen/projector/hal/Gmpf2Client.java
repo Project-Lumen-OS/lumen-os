@@ -73,7 +73,7 @@ public final class Gmpf2Client extends Gmpf2Base<Integer> {
 
     // ------------------------------------------------------------------ v6.2 game module, Lumen game menu (2026-11-11)
     // The stock Z9X game menu (vendor xhplayer, stock analysis) sends these with exactly the
-    // arguments allowed by Gmpf2Base. Caller: panel.GameMenu through Z9xGameIo (apps/core/lumen-menu/test/gamemenu
+    // arguments allowed by Gmpf2Base. Caller: panel.GameMenu through Z9xGameIo (apps/core/lumen-gamemenu/test
     // counts it), and only while game mode runs on that HDMI input. Every write there is read back with the getter here.
 
     /** 310 getAllmStatus(source 1|2). Caller: game.GameProfile. */

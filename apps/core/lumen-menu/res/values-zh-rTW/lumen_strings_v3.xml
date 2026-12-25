@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- lumen-menu v3 texts, copied from the Z9X and HB apps (their translations, no new ones). -->
 <resources>
-    <string name="lumen_gm_cs">色彩空間</string>
-    <string name="lumen_gm_cs_0">原生</string>
-    <string name="lumen_gm_hdr_1">動態色調映射</string>
     <string name="lumen_m_panel_boost_press_again">再按一次 → 進入 Boost</string>
     <string name="lumen_m_panel_boost_leave_press_again">再按一次 ← 退出 Boost</string>
     <string name="lumen_m_lamp_off_press_again">畫面將關閉。按下電源鍵可重新開啟。再按一次 ← 關閉畫面。</string>

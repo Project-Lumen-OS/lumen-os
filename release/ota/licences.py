@@ -140,7 +140,7 @@ RULES = [(re.compile(rx), key) for rx, key in [
     (r"^(?:tools/sign/testcerts|apps/sdk/testkeys)/", "aosp"),
     (r"^lineage/patches/.*\.patch$", "aosp"),
     (r"(^|/)assets/fonts/(?:Inter[^/]*\.ttf|OFL-Inter\.txt)$", "inter"),
-    (r"^apps/core/lumen-menu/assets/(?:gamemenu|gm3d)/", "controllers"),
+    (r"^apps/core/lumen-gamemenu/assets/(?:gamemenu|gm3d)/", "controllers"),
     (r"(^|/)res/drawable[^/]*/setup_home_preview_[^/]+$", "blender"),
     (r"^docs/images/readme/[^/]+\.(?:webp|png|jpg)$", "blender"),
     (r"^vendors/xgimi/hal/[^/]+/test/features/feature_[^/]+\.xml$", "xgimi-data"),

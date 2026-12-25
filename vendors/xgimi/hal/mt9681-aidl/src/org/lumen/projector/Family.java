@@ -76,7 +76,7 @@ public final class Family {
         return new org.lumen.x50.projector.X50MenuPages(app);
     }
 
-    /** panel.ProjectorMenu: the game menu io of this family (the X50 calls). */
+    /** panel.GameMenu: the game menu io of this family (the X50 calls). */
     public static org.lumen.projector.panel.X50GameIo gameIo(Context c) {
         return new org.lumen.projector.panel.X50GameIo();
     }

@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 /**
  * Host stub (apps/LumenProjector/host/activity/test/game): the GameMenu members X50GameIo uses, the same shapes as the module's real
- * class (X50GameTest compares the Snap fields and the Io methods with apps/core/lumen-menu GameMenu.java).
+ * class (X50GameTest compares the Snap fields and the Io methods with apps/core/lumen-gamemenu GameMenu.java).
  */
 final class GameMenu {
     private GameMenu() {}

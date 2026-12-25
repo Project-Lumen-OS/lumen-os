@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- lumen-menu v3 texts, copied from the Z9X and HB apps (their translations, no new ones). -->
 <resources>
-    <string name="lumen_gm_cs">색 공간</string>
-    <string name="lumen_gm_cs_0">기본</string>
-    <string name="lumen_gm_hdr_1">동적 톤 매핑</string>
     <string name="lumen_m_panel_boost_press_again">→를 한 번 더 누르면 Boost</string>
     <string name="lumen_m_panel_boost_leave_press_again">←를 한 번 더 누르면 Boost 종료</string>
     <string name="lumen_m_lamp_off_press_again">화면이 꺼집니다. 다시 켜려면 전원 버튼을 누르세요. ←를 한 번 더 누르면 꺼집니다.</string>

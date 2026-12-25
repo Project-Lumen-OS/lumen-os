@@ -34,7 +34,7 @@ module    lumen-ui
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports
 module    lumen-source
-# the projector menu (quick panel D, game menu, All settings: the design notes)
+# the projector menu (quick panel D, All settings: the design notes). A model with a game menu adds lumen-gamemenu
 module    lumen-menu
 # the command core and the phone remote (lumen-control reads the device through lumen-stats), the media route rules
 module    lumen-stats

@@ -160,7 +160,7 @@ public final class Family {
         return null;
     }
 
-    /** panel.ProjectorMenu: the game menu io, only when this unit has game items (AidlFeatures GAME_MODE + GAME_BAR). */
+    /** panel.GameMenu: the game menu io, only when this unit has game items (AidlFeatures GAME_MODE + GAME_BAR). */
     public static org.lumen.projector.panel.HbGameIo gameIo(Context c) {
         return org.lumen.projector.panel.AidlMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
     }

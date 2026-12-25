@@ -5,7 +5,6 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.menu.FeatureStore;
-import org.lumen.menu.MenuProfile;
 import org.lumen.projector.Family;
 import org.lumen.projector.Ui;
 
@@ -14,10 +13,9 @@ import java.util.Locale;
 /**
  * The owner of the shared projector menu on every projector (apps/core/lumen-menu): one
  * MenuController (quick panel D) with the family's adapter and pages (Family.menuFeatures, Family.menuPages), built
- * on first use and again after a locale change, and the game menu with the family's io when the profile and this
- * unit have it (Family.gameIo). The menu's windows live in the family's window host (Family.menuHost: null = the
+ * on first use and again after a locale change. The menu's windows live in the family's window host (Family.menuHost: null = the
  * overlay host of the menu; the MT9681 family: its activity host, never over LumenEyeGuard's cover), in the same host
- * the game menu's. A menu of another locale is built anew on its next use. The values live beside it in the one store of
+ * the game menu's, a module that only some models have (apps/core/lumen-gamemenu). A menu of another locale is built anew on its next use. The values live beside it in the one store of
  * the process ({@link #store}), which needs no menu. Main thread only.
  *
  * Keys (profile keys): gear short = the user's choice, the quick menu or Picture settings (QuickPanel.gearShort,
@@ -118,18 +116,6 @@ public final class ProjectorMenu {
      */
     public static void installKeys(Context c) {
         ProKeys.install(c, ProjectorMenu::get);
-    }
-
-    /** App.onCreate: the game menu watcher with the family's io, or none (no game menu in the profile or on this unit). */
-    public static void installGameMenu(Context c) {
-        try {
-            MenuProfile p = MenuController.profile(c);
-            GameMenu.Io io = p.gameMenu() && "game_menu".equals(p.gearLong()) ? Family.gameIo(c) : null;
-            Log.i(TAG, "game menu " + (io != null ? "on" : "off on this unit"));
-            GameMenu.install(c, io, Family.menuHost(c));
-        } catch (Throwable t) {
-            Log.e(TAG, "game menu install", t);
-        }
     }
 
     /** Gear key held (KeyReceiver): the profile's gear long action, else {@code fallback}. */

@@ -4,10 +4,6 @@
 <resources>
     <string name="lumen_m_panel_move_ak">Auto keystone after moving</string>
     <string name="lumen_m_boost_effect_brighter">@string/lumen_boost_higher_brightness_leaving_boost</string>
-    <string name="lumen_gm_cs">Color space</string>
-    <string name="lumen_gm_cs_0">Native</string>
-    <string name="lumen_gm_hdr_1">Dynamic tone mapping</string>
-    <string name="lumen_gm_chip_hz">@string/lumen_1_d_hz</string>
     <string name="lumen_m_panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
     <string name="lumen_m_cancel">@string/lumen_cancel</string>
     <string name="lumen_m_panel_boost_press_again">Press → again for Boost</string>
@@ -17,12 +13,6 @@
     <string name="lumen_m_panel_tileval_pm_ai">@string/lumen_ai_picture_2</string>
     <string name="lumen_m_panel_tileval_pm_color_accuracy">@string/lumen_color_accuracy_2</string>
     <string name="lumen_m_panel_tileval_pm_performance">@string/lumen_performance_2</string>
-    <string name="lumen_gm_cs_1" translatable="false">BT.2020</string>
-    <string name="lumen_gm_cs_2" translatable="false">Adobe RGB</string>
-    <string name="lumen_gm_cs_3" translatable="false">DCI-P3</string>
-    <string name="lumen_gm_cs_4" translatable="false">Rec.709</string>
-    <string name="lumen_gm_hdr" translatable="false">HDR</string>
-    <string name="lumen_gm_hdr_2" translatable="false">HGIG</string>
     <!-- Play 6 picture tokens, zoom and shift, power saving, ambient speaker (texts of the Play 6 app; the colour
          temperature Custom agrees with the noun) -->
     <string name="lumen_m_pm_movie">@string/lumen_movie</string>

@@ -12,7 +12,7 @@ import org.lumen.x50.projector.GameSequences;
 import java.util.function.Consumer;
 
 /**
- * X50 Ultra (G0111) and Ultra Max (G0100): the X50 side of the shared game menu (apps/core/lumen-menu GameMenu.Io,
+ * X50 Ultra (G0111) and Ultra Max (G0100): the X50 side of the shared game menu (apps/core/lumen-gamemenu GameMenu.Io,
  * the design notes), the stock X50 game menu's calls (xhplayer; every call site in
  * stock analysis), all on the lumen-hal thread through org.lumen.x50.projector.GameBridge:
  *  - speed (lat / hfr): DisplayManager 76, read back by 77; top speed runs the keystone reset first (stock

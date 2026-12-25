@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 import static org.lumen.projector.utils.KstFrames.isFullFrame;
 
 /**
- * Z9X HB (goat_elegant): the HB side of the shared game menu (apps/core/lumen-menu GameMenu.Io).
+ * Z9X HB (goat_elegant): the HB side of the shared game menu (apps/core/lumen-gamemenu GameMenu.Io).
  * The calls the HB game bar sent, as the stock HB GameModeApi / OtherViewModel sends them (devices/goat_elegant/research
  * the design notes), all on the HAL thread through Hal.query:
  *  - speed (lat / hfr): DISPLAY 76, read back by 77 (a false 76 counts only when 77 reads it within 6 s); VRR off first

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- lumen-menu v3 texts, copied from the Z9X and HB apps (their translations, no new ones). -->
 <resources>
-    <string name="lumen_gm_cs">Farbraum</string>
-    <string name="lumen_gm_cs_0">Nativ</string>
-    <string name="lumen_gm_hdr_1">Dynamisches Tone Mapping</string>
     <string name="lumen_m_panel_boost_press_again">Für Boost noch einmal → drücken</string>
     <string name="lumen_m_panel_boost_leave_press_again">Zum Beenden von Boost noch einmal ← drücken</string>
     <string name="lumen_m_lamp_off_press_again">Das Bild wird ausgeschaltet. Zum Wiedereinschalten die Ein/Aus-Taste drücken. Zum Ausschalten noch einmal ← drücken.</string>

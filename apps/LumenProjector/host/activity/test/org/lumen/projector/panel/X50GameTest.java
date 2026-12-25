@@ -1248,7 +1248,7 @@ public final class X50GameTest {
         }
 
         // the host stub of GameMenu has the real module's shapes (Snap fields, Io methods)
-        String real = Check.read(new File(gsi, "apps/core/lumen-menu/src/org/lumen/projector/panel/GameMenu.java"));
+        String real = Check.read(new File(gsi, "apps/core/lumen-gamemenu/src/org/lumen/projector/panel/GameMenu.java"));
         String stub = Check.read(new File(app, "test/game/stubs/org/lumen/projector/panel/GameMenu.java"));
         for (String sig : new String[] {"int opt = GmModel.BAD;", "boolean running;", "int width, height, frameCenti;", "int hdr = -1;",
                 "Boolean allm;", "int sr = GmModel.BAD;", "int ar = GmModel.BAD;", "Integer vrr, pic, dark, snd;", "Integer cs, hdrMode;", "Integer fs;",

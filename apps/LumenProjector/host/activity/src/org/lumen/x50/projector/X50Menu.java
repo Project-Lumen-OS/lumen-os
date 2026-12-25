@@ -17,7 +17,9 @@ import org.lumen.audio.OutputState;
 import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.Family;
 import org.lumen.projector.panel.CustomPictures;
+import org.lumen.projector.panel.GameMenu;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.ui.ActivityPanelHost;
@@ -110,7 +112,7 @@ public final class X50Menu {
      */
     static void installGameMenu(Context c) {
         Context app = c.getApplicationContext();
-        ProjectorMenu.installGameMenu(app);                     // X50GameIo in the activity host (Family)
+        GameMenu.install(app, Family.gameIo(app), host(app));    // X50GameIo in the activity host
         org.lumen.signal.SignalPanel.install(app, new X50SignalReader(() -> CustomPictures.ids(app)), new org.lumen.projector.panel.MenuSignalText());
         org.lumen.sensors.SensorPanel.install(app, new X50SensorReader());
         org.lumen.wallcolor.WallColor.install(app, new X50WallColor());

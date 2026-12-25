@@ -144,7 +144,7 @@ final class MenuLabels {
             case "settings.remote": return R.string.lumen_m_remote;
             case "settings.remote_keys": return R.string.lumen_remote_keys_title;
             case "settings.remote_quiet": return R.string.lumen_m_remote_quiet;
-            case "settings.licences": return R.string.lumen_gm_licences;
+            case "settings.licences": return R.string.lumen_licenses;
             case "settings.report": return R.string.lumen_report_title;
             case "sound.earc": return R.string.lumen_m_earc;
             case "boost": return R.string.lumen_m_panel_boost;
@@ -359,7 +359,7 @@ final class MenuLabels {
             case "projection": return R.drawable.lumen_qpd_ic_proj;
             case "sound": return R.drawable.lumen_qpd_ic_snd;
             case "theme": return R.drawable.lumen_qpd_ic_theme_light;
-            case "signal.panel": return R.drawable.lumen_gm_ic_info;
+            case "signal.panel": return R.drawable.lumen_qpd_ic_info;
             case "zoom": return R.drawable.lumen_qpd_ic_zoom;
             case "zoom.digital": return R.drawable.lumen_qpd_ic_zoom;
             // the pencil editor's items beyond layout D's tiles

@@ -34,10 +34,10 @@ public final class MenuProfile {
      * picture back (the default; Z9X and Play 6 stock), restore_off = also turn eye protection off (HB stock SystemUI).
      */
     public static final Set<String> EYE_GEAR_SHORT = set("restore", "restore_off");
-    /** Game menu dock items in their fixed order (GmModel.ORDER) and controller themes (GmModel.TH_*). */
+    /** Game menu dock items in their fixed order (lumen-gamemenu GmModel.ORDER) and controller themes (GmModel.TH_*). */
     public static final List<String> GAME_ITEMS = Collections.unmodifiableList(Arrays.asList(
             "lat", "vrr", "hfr", "fs", "pic", "cs", "dark", "sr", "ar", "so", "hdr", "snd", "aim", "fps", "theme"));
-    /** Game menu colour spaces in menu order (GmModel.CS_TOKENS); a profile's game_menu.cs is a subset in this order. */
+    /** Game menu colour spaces in menu order (lumen-gamemenu GmModel.CS_TOKENS); a profile's game_menu.cs is a subset in this order. */
     public static final List<String> GAME_CS = Collections.unmodifiableList(Arrays.asList(
             "native", "bt2020", "adobe", "p3", "bt709"));
     /** Boost hint texts a profile can name (features.boost.summary): what Boost means on that model's stock. */

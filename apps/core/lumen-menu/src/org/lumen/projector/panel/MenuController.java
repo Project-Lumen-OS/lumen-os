@@ -1682,7 +1682,8 @@ public final class MenuController {
         if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }
         if (section != null && section.startsWith(MenuRequest.ROW_PAGE)) { showRowPage(section.substring(MenuRequest.ROW_PAGE.length())); return; }
         if (MenuRequest.GAME_MENU_PLACE.equals(section)) {
-            if (profile.gameMenu()) GameMenu.onRequest(app);
+            GameMenuEntry game = GameMenuEntry.get();
+            if (game != null) game.onRequest(app);
             else open(MenuSpec.GAME);                         // a model without a game menu: its game page
             return;
         }
@@ -2009,7 +2010,8 @@ public final class MenuController {
     /** Gear key, long press (profile keys.gear_long): the game menu, the corner reset or nothing. */
     public void onGearLong(Runnable fallback) {
         String what = profile.gearLong();
-        if ("game_menu".equals(what) && profile.gameMenu()) GameMenu.onGearLong(app, fallback);
+        GameMenuEntry game = GameMenuEntry.get();
+        if ("game_menu".equals(what) && game != null) game.onGearLong(app, fallback);
         else if ("keystone_reset".equals(what) && has(FeatureId.KEYSTONE_RESTORE)) {
             store.run(FeatureId.KEYSTONE_RESTORE, Origin.KEY, a -> {      // the held key is the yes: no menu shows a question
                 if (a.kind == ResultKind.ASK) store.yes(a, this::answered);

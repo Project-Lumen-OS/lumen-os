@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * X50 ONLY: the stock X50 game menu sequences (xhplayer, stock analysis) for the shared game
- * menu (apps/core/lumen-menu GameMenu.Io, adapter org.lumen.projector.panel.X50GameIo). Plain Java, host-tested by
+ * menu (apps/core/lumen-gamemenu GameMenu.Io, adapter org.lumen.projector.panel.X50GameIo). Plain Java, host-tested by
  * test/GameTest. lumen-hal thread only (Gmpf refuses the main thread).
  *
  * None of the game calls (GmTvManager 120 / 121 / 122 / 145..150, GmAudioManager 75 / 76, DisplayManager 179) was ever

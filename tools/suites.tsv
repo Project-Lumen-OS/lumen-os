@@ -117,10 +117,10 @@ lumen-control	test	headers,sdk	apps/core/lumen-control/test/run.sh
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	device	-	apps/core/lumen-download/test/bench/run.sh
 lumen-files-access	test	-	apps/core/lumen-files-access/test/run.sh
+lumen-gamemenu	test	-	apps/core/lumen-gamemenu/test/run.sh
+lumen-gamemenu-gm3d	test	-	apps/core/lumen-gamemenu/test/gm3d/run.sh
 lumen-hdmi-report	test	-	apps/core/lumen-hdmi-report/test/run.sh
 lumen-menu	test	-	apps/core/lumen-menu/test/run.sh
-lumen-menu-gamemenu	test	-	apps/core/lumen-menu/test/gamemenu/run.sh
-lumen-menu-gm3d	test	-	apps/core/lumen-menu/test/gm3d/run.sh
 lumen-menu-keytools	test	-	apps/core/lumen-menu/test/keytools/run.sh
 lumen-menu-projection	test	fonts	apps/core/lumen-menu/test/projection/run.sh
 lumen-menu-qpd	test	-	apps/core/lumen-menu/test/qpd/run.sh

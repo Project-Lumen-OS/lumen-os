@@ -244,9 +244,7 @@ public enum FeatureId {
     /** ambient speaker page (Bluetooth speaker mode, ambient light, what closing the projector does) */
     SETTINGS_AMBIENT_SPEAKER("settings.ambient_speaker", FeatureKind.SCREEN),
     /**
-     * the shared Licences screen (GmLicences: the CC BY credits of the game menu's controller models, the fonts) in
-     * General, for a device app with no Projector settings screen of its own (the X50); the Z9X, HB and Play 6 show
-     * the same screen from their Projector settings, Help
+     * the shared Licences screen (panel LicencesPage: the credits of the works of others in this app) in General
      */
     SETTINGS_LICENCES("settings.licences", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.WINDOW),
     /**

@@ -40,7 +40,7 @@ public final class MenuRequest {
      * BACK going to the row (MenuController.showRowPage): the screen tip's OK (core video/VideoCards).
      */
     public static final String ROW_PAGE = "rowpage:";
-    /** The place of the game menu (GameMenu.onRequest: the menu, or the stock note why not). */
+    /** The place of the game menu (GameMenuEntry.onRequest: the menu, or the stock note why not). */
     public static final String GAME_MENU_PLACE = "game_menu";
     /**
      * The place Back to the XGIMI system (lumen-menu XgimiSystemPage): Settings > About opens the old screen's address
