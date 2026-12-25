@@ -6,7 +6,6 @@ import org.lumen.menu.MenuState;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /** Value helpers shared by the device adapters of the menu. */
 public final class MenuValues {
@@ -29,14 +28,6 @@ public final class MenuValues {
     public static <E extends Enum<E>> E ofToken(E[] values, String token) {
         for (E e : values) if (e.name().toLowerCase(Locale.ROOT).equals(token)) return e;
         return null;
-    }
-
-    /** {@code base}, or {@code base_i} when another option already took it; the token is added to {@code seen}. */
-    public static String uniqueToken(String base, int i, Set<String> seen) {
-        String t = base;
-        if (seen.contains(t)) t = t + "_" + i;
-        seen.add(t);
-        return t;
     }
 
     /** Runs one read; a failure leaves only that value out, never an invented one. */

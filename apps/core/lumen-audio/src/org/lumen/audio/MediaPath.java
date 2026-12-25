@@ -4,8 +4,7 @@ package org.lumen.audio;
 import java.util.Collection;
 
 /**
- * MediaPath: the vendor audio path a media route really plays on, the same rule on every Lumen projector. Plain Java,
- * host-tested (test/run.sh).
+ * MediaPath: the vendor audio path a media route really plays on, the same rule on every Lumen projector. Plain Java.
  *
  * Paths are the stock EN_XGIMI_AUDIO_PATH wire values (libxgimiaudiopolicy threadInit, the 59 / AUDIO 2 setAudioOutput
  * argument and the HAL's xgimi_audiopath_switch_end): 0 speaker, 1 the optical (SPDIF) jack, 2 HDMI ARC or eARC,

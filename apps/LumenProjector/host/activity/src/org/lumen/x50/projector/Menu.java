@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.audio.OutputDevice;
 import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.PictureNow;
@@ -182,14 +183,14 @@ final class Menu {
         return v == AK_STARTED ? "ak_running" : "ak_not_started";
     }
 
-    /** x50-hdmi: the text key of a sound output kind (AudioRules kinds); eARC when the soundbar is linked over eARC. */
+    /** x50-hdmi: the text key of a sound output kind (lumen-audio OutputDevice); eARC when the soundbar is linked over eARC. */
     static String outKey(String kind, boolean earc) {
-        if (AudioRules.ARC.equals(kind)) return earc ? "out_earc" : "out_arc";
-        if (AudioRules.SPEAKER.equals(kind)) return "out_speaker";
-        if (AudioRules.OPTICAL.equals(kind)) return "out_optical";
-        if (AudioRules.BT.equals(kind)) return "out_bt";
-        if (AudioRules.WIRED.equals(kind)) return "out_wired";
-        if (AudioRules.USB.equals(kind)) return "out_usb";
+        if (OutputDevice.ARC.equals(kind)) return earc ? "out_earc" : "out_arc";
+        if (OutputDevice.SPEAKER.equals(kind)) return "out_speaker";
+        if (OutputDevice.OPTICAL.equals(kind)) return "out_optical";
+        if (OutputDevice.BT.equals(kind)) return "out_bt";
+        if (OutputDevice.WIRED.equals(kind)) return "out_wired";
+        if (OutputDevice.USB.equals(kind)) return "out_usb";
         return "out_auto";
     }
 

@@ -5,18 +5,19 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.Device;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.audio.AudioOutputChoice;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
@@ -182,17 +183,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         r.gameMode = GameState.mode(GameState.of(sn.gameProp));
         r.eqOk = sn.eqOk;
         try {
-            r.outputKind = AudioOutputChoice.kind(app).name();
-            java.util.List<String> kinds = new java.util.ArrayList<>();
-            for (AudioOutputChoice.Option o : AudioOutputChoice.options(app)) {
-                kinds.add(o.kind.name());
-                if (o.label != null && o.label.length() > 0) r.outputLabels.put(o.kind.name(), o.label.toString());
-            }
-            r.outputKinds = kinds;
-        } catch (Throwable t) {
-            Log.w(TAG, "output: " + t);
-        }
-        try {
             if (LauncherSwitcher.choiceAvailable(app)) {
                 r.launcher = LauncherSwitcher.MODE_CLASSIC.equals(LauncherSwitcher.currentMode(app)) ? "classic" : "lumen";
             }
@@ -204,7 +194,13 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
 
     MenuState state() { return rows.with(deviceState()); }
 
-    private MenuState deviceState() { return Play6MenuGates.state(last, this::text); }
+    private MenuState deviceState() {
+        MenuState s = Play6MenuGates.state(last, this::text);
+        if (last == null) return s;
+        MenuState.Builder b = MenuState.builder();
+        OutputRows.put(b, SoundOutput.state());
+        return s.with(b.build());
+    }
 
     /** A string of the app by resource name (the name itself when it does not exist: never a crash). */
     private String text(String name) {

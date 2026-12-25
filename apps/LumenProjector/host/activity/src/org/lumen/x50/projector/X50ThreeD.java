@@ -68,7 +68,7 @@ final class X50ThreeD {
         if (Boolean.FALSE.equals(in.support4k)) return R_4K;
         if (in.hdrType != null && in.hdrType != ThreeDHal.HDR_SDR) return R_HDR;
         if (is(in.userTiming, ThreeDHal.TIMING_HIGH_FPS)) return R_HIGH_FPS;
-        if (in.source != null && AudioRules.isHdmi(in.source) && in.hdmiFrameRate != null
+        if (in.source != null && HdmiRules.isHdmi(in.source) && in.hdmiFrameRate != null
                 && in.hdmiFrameRate > ThreeDHal.HDMI_120_CENTI) return R_HDMI_120;
         return null;
     }
@@ -96,7 +96,7 @@ final class X50ThreeD {
         in.hdrType = tryRead(h::hdrType);
         in.userTiming = tryRead(h::userTiming);
         in.source = tryRead(h::currentInputSource);
-        if (in.source != null && AudioRules.isHdmi(in.source)) in.hdmiFrameRate = tryRead(h::hdmiFrameRate);
+        if (in.source != null && HdmiRules.isHdmi(in.source)) in.hdmiFrameRate = tryRead(h::hdmiFrameRate);
         return in;
     }
 

@@ -44,11 +44,6 @@ public final class Family {
         }
     }
 
-    /** cec.EarcLink: the link moved to or from eARC, the output format is sent again (AudioPath, as after a path switch). */
-    public static void earcFormatAgain(String why) {
-        org.lumen.x50.projector.AudioPath.earcFormatAgain(why);
-    }
-
     /** power.StandbyStateProvider: no lamp-only standby on this family (the power key and the sleep timer put the whole
      * projector into standby, the screen goes off with it), so Lumen Home and org.lumen.tvinput read false. */
     public static boolean standbyActive() {

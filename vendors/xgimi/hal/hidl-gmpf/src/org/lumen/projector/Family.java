@@ -87,7 +87,7 @@ public final class Family {
         return mode;
     }
 
-    /** audio.AudioPathReporter: the audio device callback, only while the audio policy answers (AudioPorts). */
+    /** audio.AudioPathReporter, GmpfModules.sound: an audio device callback, only while the audio policy answers (AudioPorts). */
     public static void registerAudioDevices(Context app, AudioDeviceCallback cb, Handler h, String tag) {
         AudioPorts.registerDeviceCallback(app, cb, h, tag);
     }
@@ -101,18 +101,9 @@ public final class Family {
         return true;
     }
 
-    /** audio.AudioOutputChoice: the kernel reports a plug of the 3.5 mm jack (the wired output is an Auto candidate). */
-    public static final boolean JACK_SENSED = true;
-
-    /** audio.AudioOutputChoice: start of an evaluation; the jack needs no keeping on this family. */
-    public static boolean jackKeep(android.media.AudioManager am, android.media.audiopolicy.AudioProductStrategy media,
-                                   org.lumen.projector.audio.AudioOutputKind chosen, String why) {
-        return false;
-    }
-
-    /** audio.AudioOutputChoice: end of an evaluation (nothing on this family). */
-    public static void jackSettle(android.media.AudioManager am, android.media.audiopolicy.AudioProductStrategy media,
-                                  org.lumen.projector.audio.AudioOutputKind chosen, String why) {
+    /** GmpfModules.sound: every unit of this family has a 3.5 mm jack. */
+    public static boolean hasJack() {
+        return true;
     }
 
     /** panel.ManualKeystonePanel: the title of the screen. */
@@ -209,14 +200,6 @@ public final class Family {
     public static void init(Context app, String model) {
         sModel = model == null ? "" : model;
         PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET));
-    }
-
-    /** App.startModules: the family's own CEC modules (none on this family). */
-    public static void installCec(Context app) {
-    }
-
-    /** App screen receiver: SCREEN_ON for the family's own modules (none on this family). */
-    public static void onScreenOn() {
     }
 
     /** App: run {@code r} once the audio policy answers (AudioPorts: a trial without the user's audio files). */
@@ -517,11 +500,6 @@ public final class Family {
         return Hal.bootId();
     }
 
-    /** cec.EarcLink: the link moved to or from eARC, the output format is sent again. */
-    public static void earcFormatAgain(String why) {
-        org.lumen.projector.audio.AudioOutputChoice.resendFormat(why);
-    }
-
     // ---- the log tags and thread names of the core classes that name their family (ManualFocusWindow)
     /** The prefix of the core classes' log tags on this family. */
     public static final String TAG_PREFIX = "Lumen";
@@ -684,18 +662,6 @@ public final class Family {
     /** KeyReceiver: the Ambient key starts the screensaver only when the user's switch is on (dream.DreamSettings). */
     static boolean dreamEnabled(Context ctx) {
         return org.lumen.projector.dream.DreamSettings.isEnabled(ctx);
-    }
-
-    /** audio.AudioOutputChoice: the digital output format (digital_output_format, the ARC / eARC format row). */
-    public static final boolean DIGITAL_FORMAT = true;
-    /** audio.AudioOutputChoice: the selected row is the stored output only while media is really routed to it. */
-    public static final boolean SELECTION_ROUTED = true;
-    /** audio.AudioOutputChoice: no timed re-apply, the boot receiver re-applies at BOOT_COMPLETED. */
-    public static final long AUDIO_REAPPLY_MS = 0;
-
-    /** audio.AudioOutputChoice: the vendor reports the eARC link (cec/EarcLink): the ARC row says eARC. */
-    public static boolean earcLinked() {
-        return org.lumen.projector.cec.EarcLink.linked();
     }
 
     /**

@@ -21,10 +21,4 @@ public interface VendorAudio {
 
     /** Registers the audio device callback of the path switch on {@code h}. */
     void registerDevices(Context app, AudioDeviceCallback cb, Handler h);
-
-    /** The stored digital output format again (stock sends it with every switch start). */
-    void formatAgain(String why);
-
-    /** Process start after the boot, or boot completed, on the path switch thread (Z9X / HB: SPDIF out of the route). */
-    default void onBoot(String why) {}
 }

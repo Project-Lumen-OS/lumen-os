@@ -113,14 +113,14 @@ final class HdmiSource {
         String was = sLastPorts;
         sLastPorts = key;
         for (int p : ports) if (was == null || !was.contains(p + ",")) sLastPort = p;
-        final int port = AudioRules.pickPort(ports, sLastPort);
+        final int port = HdmiRules.pickPort(ports, sLastPort);
         MAIN.post(() -> org.lumen.hdmi.HdmiRelink.onShownPort(port));   // the shared relink follows the shown port
         HalThread.post("decide", g -> decide(g, port, why + ": ports [" + key + "]"));
     }
 
     /** lumen-hal: port shown -> its source, none -> 0; TV 3 only on a change. */
     private static void decide(Gmpf g, int port, String why) {
-        int target = port < 0 ? HdmiHal.SOURCE_MEDIA : AudioRules.sourceOfPort(port);
+        int target = port < 0 ? HdmiHal.SOURCE_MEDIA : HdmiRules.sourceOfPort(port);
         if (target < 0) {
             Log.w(TAG, "HDMI " + port + " has no vendor source (" + why + "): nothing sent");
             return;
@@ -131,14 +131,14 @@ final class HdmiSource {
             return;
         }
         // the stock player starting on a port: its display area check comes first (onCreate, before checkInSignal)
-        if (AudioRules.isHdmi(target) && !AudioRules.isHdmi(now)) X50AreaReset.onPlayerStart(screen(), g);
+        if (HdmiRules.isHdmi(target) && !HdmiRules.isHdmi(now)) X50AreaReset.onPlayerStart(screen(), g);
         send(g, target, why + (now < 0 ? "" : ", was " + now));
     }
 
     /** lumen-hal: TV 4 reads HDMI while tvinput shows no HDMI -> 0. Never switches to HDMI. */
     private static void selfHeal(Gmpf g, String why) {
         int cur = read4(g);
-        if (!AudioRules.isHdmi(cur)) {
+        if (!HdmiRules.isHdmi(cur)) {
             if (cur >= 0) sLastSent = cur;
             return;
         }
@@ -182,11 +182,11 @@ final class HdmiSource {
 
     /**
      * The HDMI source on the video window (TV 3 sent or TV 4 read, 1..3), -1 for none or unknown. Any thread: the game
-     * menu's port (GameBridge.activePort; X50 HDMI port n = vendor source n, AudioRules.sourceOfPort).
+     * menu's port (GameBridge.activePort; X50 HDMI port n = vendor source n, HdmiRules.sourceOfPort).
      */
     static int shownHdmiSource() {
         int s = sLastSent;
-        return AudioRules.isHdmi(s) ? s : -1;
+        return HdmiRules.isHdmi(s) ? s : -1;
     }
 
     /** tvinput's shown HDMI ports, [] without tvinput, null when unknown. Never the main thread. */

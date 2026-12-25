@@ -4,8 +4,8 @@ package org.lumen.audio;
 import java.util.Collection;
 
 /**
- * AutoPick: the output of the sound output choice "Auto", the stock rule on every Lumen projector. Plain Java, host
- * tested (test/run.sh). Paths are MediaPath values.
+ * AutoPick: the output of the sound output choice "Auto", the stock rule on every Lumen projector. Plain Java.
+ * Paths are MediaPath values.
  *
  * Stock (libxgimiaudiopolicy.so of the Z9X HB G0148, Egn_setDeviceConnectionState / Egn_getDeviceForMedia /
  * Egn_setForceUse; Auto = vendor.xgimi.system.audiodevice.switchmode 0):

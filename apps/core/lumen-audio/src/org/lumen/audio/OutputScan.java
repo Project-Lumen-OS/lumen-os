@@ -23,8 +23,7 @@ import java.util.Set;
  * OutputScan: the sound outputs of the shared output menu, read from the framework only (no vendor HAL), the same on
  * every Lumen projector. Connected outputs with their real names: the CEC OSD name of the audio system on HDMI ARC
  * (HdmiControlManager.getConnectedDevices, as the HDMI-CEC page reads it), the Bluetooth alias (BtA2dp.name) and the USB
- * product name; Bluetooth A2DP devices the stack has connected but not made active are listed too (BtA2dp.connected, as
- * the output choices of every model list them). Paired Bluetooth audio devices that are not connected are the offline
+ * product name; Bluetooth A2DP devices the stack has connected but not made active are listed too (BtA2dp.connected). Paired Bluetooth audio devices that are not connected are the offline
  * rows (a normal A2DP connect through {@link BtA2dp#connect}). Where media plays now: the media route
  * (getDevicesForAttributes) by what the listener hears (MediaPath.heard), never by list order. Any thread; never throws.
  */
@@ -36,7 +35,13 @@ public final class OutputScan {
 
     private OutputScan() {}
 
-    public static OutputDevice.Scan read(Context ctx) {
+    /** Everything the output page lists. */
+    public static OutputDevice.Scan read(Context ctx) { return scan(ctx, true); }
+
+    /** Without the paired devices that are off (one Bluetooth call each): what SoundOutput needs. */
+    static OutputDevice.Scan now(Context ctx) { return scan(ctx, false); }
+
+    private static OutputDevice.Scan scan(Context ctx, boolean paired) {
         Context app = ctx.getApplicationContext();
         List<OutputDevice> connected = new ArrayList<>();
         Set<String> btSeen = new HashSet<>();
@@ -54,7 +59,9 @@ public final class OutputScan {
                         connected.add(new OutputDevice(k, addr, n != null ? n : str(d.getProductName()), false, true));
                     } else {
                         String n = OutputDevice.USB.equals(k) ? str(d.getProductName()) : null;
-                        connected.add(new OutputDevice(k, addr, n, d.getType() == AudioDeviceInfo.TYPE_HDMI_EARC, true));
+                        // stock carries eARC over the plain ARC output and calls it eARC while the vendor reports the link
+                        boolean earc = d.getType() == AudioDeviceInfo.TYPE_HDMI_EARC || OutputDevice.ARC.equals(k) && SoundOutput.earcLinked();
+                        connected.add(new OutputDevice(k, addr, n, earc, true));
                     }
                 }
                 List<Integer> paths = new ArrayList<>();
@@ -72,7 +79,9 @@ public final class OutputScan {
         for (String addr : BtA2dp.connected()) {               // connected, not active: AudioManager does not list it
             if (btSeen.add(lower(addr))) connected.add(new OutputDevice(OutputDevice.BT, addr, BtA2dp.name(addr), false, true));
         }
-        return new OutputDevice.Scan(connected, offline(btSeen), playKind, playAddr, soundbarName(app));
+        HdmiDeviceInfo bar = audioSystem(app);
+        return new OutputDevice.Scan(connected, paired ? offline(btSeen) : null, playKind, playAddr, bar != null,
+                bar == null ? null : str(bar.getDisplayName()));
     }
 
     /** Paired Bluetooth audio sinks that are not connected (Bluetooth on only: off, nothing can connect). */
@@ -103,14 +112,14 @@ public final class OutputScan {
         return c != null && c.getMajorDeviceClass() == BluetoothClass.Device.Major.AUDIO_VIDEO;
     }
 
-    /** The OSD name of the CEC audio system (the soundbar), null when none is listed. */
-    private static String soundbarName(Context app) {
+    /** The CEC audio system (soundbar, receiver) in the framework's device list, null when none is listed. */
+    static HdmiDeviceInfo audioSystem(Context app) {
         try {
             HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
             List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
             if (list == null) return null;
             for (HdmiDeviceInfo d : list) {
-                if (d != null && d.isCecDevice() && d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM) return str(d.getDisplayName());
+                if (d != null && d.isCecDevice() && d.getDeviceType() == HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM) return d;
             }
         } catch (Throwable t) {
             Log.w(TAG, "CEC devices: " + t);

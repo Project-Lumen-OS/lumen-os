@@ -6,13 +6,14 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * One sound output as the shared output menu names it (plain data, host tested): the kind (the AudioOutputKind names
- * every Lumen projector stores, SoundbarMode uses the same), its address, its real name (CEC OSD name of the soundbar,
- * the Bluetooth alias, the USB product name; null = the menu's own label), eARC, and whether it is connected now (a
- * paired Bluetooth device that is not connected is listed with connected false). {@link Scan} is what OutputScan read.
+ * One sound output (plain data): its kind, the name every projector stores the user's choice under; its address; its real
+ * name (CEC OSD name of the soundbar, the Bluetooth alias, the USB product name; null = the menu's own label); eARC; and
+ * whether it is connected now (a paired Bluetooth device that is not connected is listed with connected false).
+ * {@link Scan} is what OutputScan read.
  */
 public final class OutputDevice {
-    public static final String SPEAKER = "SPEAKER", ARC = "ARC", BT = "BT", WIRED = "WIRED", USB = "USB", OPTICAL = "OPTICAL";
+    public static final String AUTO = "AUTO", SPEAKER = "SPEAKER", ARC = "ARC", BT = "BT", WIRED = "WIRED", USB = "USB",
+            OPTICAL = "OPTICAL";
 
     public final String kind;
     public final String addr;
@@ -39,15 +40,22 @@ public final class OutputDevice {
         public final List<OutputDevice> offline;
         /** The kind and address media is routed to now (null kind: unknown). */
         public final String playingKind, playingAddr;
-        /** The OSD name of the CEC audio system (the soundbar), or null. */
+        /** A CEC audio system (the soundbar) is in the framework's device list, and its OSD name or null. */
+        public final boolean soundbar;
         public final String soundbarName;
 
         public Scan(List<OutputDevice> connected, List<OutputDevice> offline, String playingKind, String playingAddr,
                     String soundbarName) {
+            this(connected, offline, playingKind, playingAddr, soundbarName != null, soundbarName);
+        }
+
+        public Scan(List<OutputDevice> connected, List<OutputDevice> offline, String playingKind, String playingAddr,
+                    boolean soundbar, String soundbarName) {
             this.connected = connected == null ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(connected));
             this.offline = offline == null ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(offline));
             this.playingKind = playingKind;
             this.playingAddr = playingAddr == null ? "" : playingAddr;
+            this.soundbar = soundbar;
             this.soundbarName = soundbarName == null || soundbarName.trim().isEmpty() ? null : soundbarName.trim();
         }
 

@@ -52,7 +52,6 @@ public final class HidlMenuRules {
     static final int[] SPEED_WIRE = {0, 1, 3, 2};                      // QPC:116 SPEED_ORDER
     static final String[] GAME = {"off", "on", "auto"};
     static final String[] ENH = {"harman", "dts_vx"};                  // SoundProfiles.ORDER
-    static final String[] FORMAT = {"auto", "pcm", "passthrough"};     // DigitalOutputFormat order
 
     /** One read of the projector and the app stores the rules look at (null fields = that read failed). */
     static final class In {
@@ -75,12 +74,6 @@ public final class HidlMenuRules {
         /** Game mode / speed just set and not yet read back (shown until the read agrees or the wait is over). */
         int pendingGame = -1;
         Integer pendingSpeed;
-        /** The connected sound outputs (AudioOutputChoice.options): tokens, labels, the selected index. */
-        List<String> outTokens = new ArrayList<>();
-        List<String> outLabels = new ArrayList<>();
-        int outSelected = -1;
-        boolean arcConnected;
-        int formatIndex = -1;
         /** LauncherSwitcher.currentMode is classic. */
         boolean launcherClassic;
         /** AiSoundEngine.shownSubMode: the 61 wire the AI sound label names. */
@@ -273,16 +266,6 @@ public final class HidlMenuRules {
         b.hideIf(FeatureId.HDMI_RANGE, !showRange).hideIf(FeatureId.HDMI_EDID, !showEdid).hideIf(FeatureId.PICTURE_ASPECT, !showAspect);
         b.on(FeatureId.SOUND_LEVELING, in.volumeBalance).hideIf(FeatureId.SOUND_LEVELING, in.volumeBalance == null);
         b.on(FeatureId.SOUND_EARC, in.earc).hideIf(FeatureId.SOUND_EARC, in.earc == null);
-        // sound output: the connected outputs (Auto and Speaker always), labels from the audio module
-        if (!in.outTokens.isEmpty()) {
-            b.options(FeatureId.SOUND_OUTPUT, in.outTokens);
-            for (int i = 0; i < in.outTokens.size(); i++) b.label(FeatureId.SOUND_OUTPUT, in.outTokens.get(i), in.outLabels.get(i));
-            if (in.outSelected >= 0 && in.outSelected < in.outTokens.size()) b.put(FeatureId.SOUND_OUTPUT, in.outTokens.get(in.outSelected));
-            else b.put(FeatureId.SOUND_OUTPUT, "");
-        }
-        if (in.arcConnected && in.formatIndex >= 0 && in.formatIndex < FORMAT.length) b.put(FeatureId.SOUND_FORMAT, FORMAT[in.formatIndex]);
-        else if (in.arcConnected) b.put(FeatureId.SOUND_FORMAT, "");
-        b.hideIf(FeatureId.SOUND_FORMAT, !in.arcConnected);
         // ---- tiles: input and HDR type; the game tile says HDMI only off HDMI, else the mode
         b.tile(FeatureId.INPUT, ok ? infoText(in, t) : null);
         b.tile(MenuSpec.GAME, !ok ? null : !hdmi ? t.get("panel_tile_hdmi_only") : gm >= 0 && gm <= 2 ? t.get(gameLabel(gm)) : null);

@@ -17,11 +17,10 @@ audio-ports     src/org/lumen/projector/audio/AudioPorts.java src/org/lumen/proj
 audio-ports     res/values*/strings_trial.xml
 # the install key guard host test (it reads the repository, not the assembled tree)
 install-test    test/install/
-# the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, its sound output page, the Boost rules
+# the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, the Boost rules
 # of its picture modes, its colour space row, the host checks of its coalesced picture sliders, its zoom tile icon,
 # its menu pages, its stock labels
 curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
-output-options      src/org/lumen/projector/audio/HbOutputOptions.java src/org/lumen/projector/audio/HbOutputRows.java test/audio/
 # The stock Boost-step rule is shared by both gmpf adapters.
 boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/projector/panel/BoostLeave.java
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/

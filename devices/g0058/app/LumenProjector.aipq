@@ -1,16 +1,13 @@
 # The stock AI picture quality on the Play 6 (org.lumen.aipq.AiPq): the one glue file of the gmpf projectors, taken
 # from the Z9X app as is (its Hal is the Play 6 Hal, its client the shared GmpfBase of Play6Gmpf).
 src/org/lumen/projector/AiScenePolicy.java
-# the core files the Play 6 shares with the one projector app (not copies): AudioOutputKind, the output kinds of the
-# sound output rows
-src/org/lumen/projector/audio/AudioOutputKind.java
 # the core classes folded for the Play 6 (step 3b part 3): what differs per family is the play6-hidl Family (log tag and
 # thread prefix, the assistant's keystone and low power, the manual focus HAL checks and motor)
 src/org/lumen/projector/voice/AssistantHost.java
 src/org/lumen/projector/ManualFocusWindow.java
 # the core classes folded for the Play 6 (step 3b part 4): what differs is the play6-hidl Family (the eye mask without
 # the vendor UI watchdog, the keys' power, focus, shortcut and screensaver
-# rules, the sound output without the digital format)
+# rules)
 src/org/lumen/projector/eye/EyeGuard.java
 # the power key, the power menu, the power actions and the sleep timer of every projector, with the wake curtain's part
 # (play6-hidl power/Play6Sleep: how the Play 6 sleeps)
@@ -23,8 +20,6 @@ src/org/lumen/projector/power/SleepTimer.java
 src/org/lumen/projector/power/TimerFade.java
 src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/KeyReceiver.java
-src/org/lumen/projector/audio/AudioOutputChoice.java
-src/org/lumen/projector/audio/DigitalOutputFormat.java
 src/org/lumen/projector/ak/AkOverlay.java
 src/org/lumen/projector/setup/SetupBridge.java
 src/org/lumen/projector/setup/SetupBridgeProvider.java

@@ -38,7 +38,7 @@ final class X50GameFrame {
     /** The picture key on screen: the HDMI port (TV 4) and the HDR type (TV 78); null when no HDMI port is on screen. */
     private static String where(HdmiHal hdmi, ProPictureHal pro) throws Exception {
         int src = hdmi.currentInputSource();                                                       // TV 4
-        if (!AudioRules.isHdmi(src)) return null;
+        if (!HdmiRules.isHdmi(src)) return null;
         return GameOriginalFrame.where(src, pro == null ? PictureHolds.SDR : pro.hdrType());         // TV 78
     }
 

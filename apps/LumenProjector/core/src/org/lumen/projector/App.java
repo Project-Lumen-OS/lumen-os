@@ -22,9 +22,8 @@ import org.lumen.projector.panel.ProjectorMenu;
  * The family (org.lumen.projector.Family) decides what differs: a direct boot aware family (Family.DIRECT_BOOT, the
  * Z9X HB) starts before the user unlocks, so onCreate starts only the
  * family's tables (Family.init) and HalController, and the modules (startModules) run once the user is unlocked
- * (isUserUnlocked, or ACTION_USER_UNLOCKED); every other family starts them at once. The family's own modules
- * (Family.installCec, onScreenOn), its stock rule sets (useStockRules) and its feature gates (gameMode,
- * uiResolution, STR_NOTICE) are asked where they apply.
+ * (isUserUnlocked, or ACTION_USER_UNLOCKED); every other family starts them at once. The family's stock rule sets
+ * (useStockRules) and its feature gates (gameMode, uiResolution, STR_NOTICE) are asked where they apply.
  *
  * The modules themselves (overlay windows, power policy, remote pairing, eye guard ...) and what they do at
  * SCREEN_OFF / SCREEN_ON are the family's list (Family.startModules, screenOff, screenOn): the core starts the process

@@ -62,11 +62,7 @@ public final class BootReceiver extends BroadcastReceiver {
         } catch (Throwable t) {
             Log.e("LumenProjector", "BootReceiver audio path", t);
         }
-        try {
-            org.lumen.projector.audio.AudioOutputChoice.onBootCompleted(ctx);
-        } catch (Throwable t) {
-            Log.e("LumenProjector", "BootReceiver audio output", t);
-        }
+        org.lumen.audio.SoundOutput.onBootCompleted();
         try {
             org.lumen.projector.audio.SoundEq.onBootCompleted(ctx);    // v6.4 equalizer after the vendor restore
         } catch (Throwable t) {

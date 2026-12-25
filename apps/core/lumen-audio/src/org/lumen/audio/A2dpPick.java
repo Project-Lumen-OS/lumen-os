@@ -13,8 +13,7 @@ import java.util.List;
  * now") or fell back to Auto ("BT not connected") and the sound stayed on ARC.
  *
  * Rule: the stored address while that device is connected, else the first connected one; a connected device that is not
- * active is made active before the route is set. Plain Java, host tested (test/run.sh). Used by every output choice
- * (Z9X / HB / Play 6 AudioOutputChoice, X50 AudioOutput) through BtA2dp.
+ * active is made active before the route is set. Plain Java. SoundOutput uses it through BtA2dp.
  */
 public final class A2dpPick {
     private A2dpPick() {}

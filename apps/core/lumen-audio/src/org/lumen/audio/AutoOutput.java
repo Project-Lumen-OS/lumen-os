@@ -9,50 +9,44 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * AutoOutput: the device the output choice "Auto" plays on, the stock rule of AutoPick over the outputs AudioManager
- * lists. Each projector's output choice reports device changes and manual choices here and makes the returned device
- * the preferred media device in Auto, as for a chosen output; the per-model part is only whether the 3.5 mm jack is
- * sensed (the HB kernel has no jack detection: its wired output is connected by the app for good and is never an Auto
- * candidate, as on stock, where it never connects).
+ * AutoOutput: the device the choice "Auto" plays on, the stock rule of AutoPick over the outputs AudioManager lists.
+ * {@link SoundOutput} reports device changes and the user's choices here and makes the returned device the preferred media
+ * device, as for a chosen output. A 3.5 mm jack that senses no plug is never a candidate, as on stock, where it never
+ * connects: Lumen keeps its output connected for good (OutputRoles).
  *
- * One state per process (the projector app is persistent): a restart forgets lastAccessDevice and Auto takes the
- * fallback order, as the stock audio server after its own restart. Any thread. Log tag LumenAutoOut.
+ * It lives as long as the process (the projector app is persistent): a restart forgets the device connected last and Auto
+ * takes the fallback order, as the stock audio server after its own restart. Log tag LumenAutoOut.
  */
-public final class AutoOutput {
+final class AutoOutput {
     private static final String TAG = "LumenAutoOut";
-    private static final AutoPick PICK = new AutoPick();
+    private final AutoPick pick = new AutoPick();
 
-    private AutoOutput() {}
-
-    /** AudioDeviceCallback.onAudioDevicesAdded. auto: the stored choice is Auto. jackSensed: false on the HB. */
-    public static void added(AudioDeviceInfo[] devices, boolean auto, boolean jackSensed) {
-        if (devices == null) return;
+    /** AudioDeviceCallback.onAudioDevicesAdded. auto: the stored choice is Auto. */
+    void added(AudioDeviceInfo[] devices, boolean auto, Jack jack) {
         for (AudioDeviceInfo d : devices) {
-            int p = path(d.getType(), jackSensed);
+            int p = path(d.getType(), jack);
             if (p == MediaPath.NONE) continue;
-            PICK.added(p, auto);
+            pick.added(p, auto);
             if (auto) Log.i(TAG, "connected in Auto: path " + p + " (type " + d.getType() + ")");
         }
     }
 
     /** AudioDeviceCallback.onAudioDevicesRemoved. */
-    public static void removed(AudioDeviceInfo[] devices) {
-        if (devices == null) return;
-        for (AudioDeviceInfo d : devices) PICK.removed(pathOf(d.getType()));
+    void removed(AudioDeviceInfo[] devices) {
+        for (AudioDeviceInfo d : devices) pick.removed(pathOf(d.getType()));
     }
 
-    /** The user chose an output: an AudioOutputKind name (SoundbarMode names), Auto ignored. */
-    public static void chose(String kind) {
-        PICK.chose(pathOfKind(kind));
+    /** The user chose an output (an OutputDevice kind); Auto changes nothing. */
+    void chose(String kind) {
+        pick.chose(pathOfKind(kind));
     }
 
     /** The output Auto plays on now, null when AudioManager lists none of the candidates. */
-    public static AudioDeviceInfo device(AudioManager am, boolean jackSensed) {
-        if (am == null) return null;
+    AudioDeviceInfo device(AudioManager am, Jack jack) {
         AudioDeviceInfo[] all = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
         List<Integer> paths = new ArrayList<>();
-        for (AudioDeviceInfo d : all) paths.add(path(d.getType(), jackSensed));
-        int p = PICK.pick(paths);
+        for (AudioDeviceInfo d : all) paths.add(path(d.getType(), jack));
+        int p = pick.pick(paths);
         if (p == MediaPath.NONE) return null;
         AudioDeviceInfo first = null;
         for (AudioDeviceInfo d : all) {
@@ -63,14 +57,14 @@ public final class AutoOutput {
         return first;
     }
 
-    /** The path of a type as an Auto candidate: the wired output only where the jack is sensed. */
-    static int path(int type, boolean jackSensed) {
+    /** The path of a type as an Auto candidate: the wired output only where the plug is sensed. */
+    private static int path(int type, Jack jack) {
         int p = pathOf(type);
-        return p == MediaPath.WIRED && !jackSensed ? MediaPath.NONE : p;
+        return p == MediaPath.WIRED && jack != Jack.SENSED ? MediaPath.NONE : p;
     }
 
     /** AudioDeviceInfo type to MediaPath (the stock threadInit table), NONE for a type that is no media path. */
-    public static int pathOf(int type) {
+    static int pathOf(int type) {
         switch (type) {
             case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP: return MediaPath.BT;
             case AudioDeviceInfo.TYPE_WIRED_HEADSET:
@@ -84,13 +78,15 @@ public final class AutoOutput {
         }
     }
 
-    /** An output choice name (SoundbarMode SPEAKER, ARC, BT, WIRED, USB) to its path, NONE for Auto or unknown. */
-    public static int pathOfKind(String kind) {
-        if (SoundbarMode.SPEAKER.equals(kind)) return MediaPath.SPEAKER;
-        if (SoundbarMode.SOUNDBAR.equals(kind)) return MediaPath.ARC;
-        if (SoundbarMode.BT.equals(kind)) return MediaPath.BT;
-        if (SoundbarMode.WIRED.equals(kind)) return MediaPath.WIRED;
-        if (SoundbarMode.USB.equals(kind)) return MediaPath.USB;
-        return MediaPath.NONE;
+    /** An output kind to its path, NONE for Auto and the optical jack (stock Auto never takes SPDIF). */
+    private static int pathOfKind(String kind) {
+        switch (kind) {
+            case OutputDevice.SPEAKER: return MediaPath.SPEAKER;
+            case OutputDevice.ARC: return MediaPath.ARC;
+            case OutputDevice.BT: return MediaPath.BT;
+            case OutputDevice.WIRED: return MediaPath.WIRED;
+            case OutputDevice.USB: return MediaPath.USB;
+            default: return MediaPath.NONE;
+        }
     }
 }

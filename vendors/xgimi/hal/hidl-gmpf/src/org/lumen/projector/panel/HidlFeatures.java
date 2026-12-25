@@ -5,18 +5,19 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.Signal;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.AudioOutputChoice;
 import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -31,7 +32,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import static org.lumen.menu.utils.MenuValues.uniqueToken;
 
 /**
  * The Z9X adapter of the shared menu: every feature of
@@ -76,8 +76,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     private volatile HidlMenuRules.In last;
     /** The equalizer page (Z9xMenuPages) follows every read. */
     private Consumer<HidlMenuRules.In> eqListener;
-    /** The output list the last read offered (tokens match HidlMenuRules.In.outTokens). */
-    private volatile List<AudioOutputChoice.Option> outOptions;
     private final Z9xGameRows game;
     /** The sections a write or an action goes to; each answers false for a feature that is not its own. */
     private final Z9xRows[] sections;
@@ -97,8 +95,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     void setEqListener(Consumer<HidlMenuRules.In> l) { eqListener = l; }
 
     HidlMenuRules.In last() { return last; }
-
-    List<AudioOutputChoice.Option> outOptions() { return outOptions; }
 
     @Override public Set<FeatureId> implemented() { return implemented; }
 
@@ -163,7 +159,9 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
             try { eqListener.accept(last); } catch (Throwable t) { Log.e(TAG, "equalizer", t); }
         }
         if (ok) AiSoundEngine.noteMode(in.soundEffect, "panel read-back");
-        return rows.with(HidlMenuRules.state(in, this::text));
+        MenuState.Builder b = MenuState.builder();
+        OutputRows.put(b, SoundOutput.state());
+        return rows.with(HidlMenuRules.state(in, this::text).with(b.build()));
     }
 
     String text(String name, Object... args) {
@@ -224,31 +222,11 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
         if (in.ultra120 != null && in.ultra120 != u120) prefs.edit().putBoolean(KEY_ULTRA_120, in.ultra120).apply();   // QPC:2126
         in.storedUltra120 = u120;
         game.addPending(in);
-        try {
-            List<AudioOutputChoice.Option> o = AudioOutputChoice.options(app);
-            outOptions = o;
-            Set<String> seen = new HashSet<>();
-            for (int i = 0; i < o.size(); i++) {
-                String tok = uniqueToken(outKind(o.get(i)), i, seen);
-                in.outTokens.add(tok);
-                in.outLabels.add(String.valueOf(o.get(i).label));
-            }
-            in.outSelected = AudioOutputChoice.selectedIndex(app, o);
-            in.arcConnected = AudioOutputChoice.arcConnected(app);
-            in.formatIndex = in.arcConnected ? AudioOutputChoice.formatIndex(app) : -1;
-        } catch (Throwable t) {
-            Log.w(TAG, "sound outputs: " + t);
-        }
         in.launcherClassic = org.lumen.projector.home.LauncherSwitcher.MODE_CLASSIC.equals(
                 org.lumen.projector.home.LauncherSwitcher.currentMode(app));
         SoundEffect sub = AiSoundEngine.shownSubMode();
         in.aiSubWire = sub == null ? 1 : sub.wire;
         in.eqPresetLabel = Z9xMenuPages.eqPresetLabel(app, in);
-    }
-
-    /** Output tokens: auto, speaker, then the kind of each connected device (arc, bt, wired, usb), unique. */
-    private static String outKind(AudioOutputChoice.Option o) {
-        return o.kind == null ? "out" : o.kind.name().toLowerCase(java.util.Locale.ROOT);   // auto speaker arc bt wired usb
     }
 
     // ================================================================== rules

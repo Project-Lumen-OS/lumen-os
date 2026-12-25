@@ -40,7 +40,7 @@
  *       app's own removal of an output that CEC ARC had taken over, which the System Audio rule above and the
  *       framework part avoid.</li>
  * </ul>
- * AudioOutputChoice labels the soundbar "HDMI eARC" while linked(). Decisions in EarcRules (host test test/earc). HAL
+ * The menus call the soundbar "HDMI eARC" while linked() (lumen-audio SoundOutput). Decisions in EarcRules (host test test/earc). HAL
  * calls on the family's HAL thread (Family.earcStatus), the rest on Family.EARC_THREAD. Log tag Family.EARC_TAG.
  * One class for every family: the X50 line (MT9681) has the same vendor flow (XRMService hdmi/SignalChangeReceiver,
  * TV 79). "ours" is kept in prefs with the boot id, so a stale output of a crashed process is still removed.
@@ -56,6 +56,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.projector.Family;
 
 import java.util.concurrent.Callable;
@@ -153,7 +154,7 @@ public final class EarcLink {
         if (status != sLastStatus) {
             Log.i(TAG, "eARC status " + sLastStatus + " -> " + status + " (" + why + ")");
             if (EarcRules.formatAgain(sLastStatus, status)) {
-                Family.earcFormatAgain("eARC status " + sLastStatus + " -> " + status);
+                SoundOutput.resendFormat("eARC status " + sLastStatus + " -> " + status);
             }
             report(status == EarcRules.EARC_LINKED);
         }

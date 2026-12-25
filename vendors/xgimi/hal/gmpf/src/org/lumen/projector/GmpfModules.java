@@ -33,8 +33,8 @@ final class GmpfModules {
         }
         // ===== v6.3.1: media output path report to the vendor (IGmpf 59, stock audioserver behaviour) =====
         try { AudioPathReporter.install(app); } catch (Throwable t) { Log.e(TAG, "AudioPathReporter.install", t); }
-        // ===== 1.0.4: manual sound output (stock Sound > Sound output), preferred device for the media strategy =====
-        try { org.lumen.projector.audio.AudioOutputChoice.install(app); } catch (Throwable t) { Log.e(TAG, "AudioOutputChoice.install", t); }
+        // the sound output (stock Sound > Sound output) and the CEC side of it, after the path switch
+        org.lumen.audio.SoundOutput.install(app, sound(app));
         // ===== v6.4: equalizer re-apply triggers (SoC PEQ, IGmpf 50/51) and AI sound (61(3) + 63 per app) =====
         try { org.lumen.projector.audio.SoundEq.install(app); } catch (Throwable t) { Log.e(TAG, "SoundEq.install", t); }
         try { org.lumen.projector.audio.AiSoundEngine.install(app); } catch (Throwable t) { Log.e(TAG, "AiSoundEngine.install", t); }
@@ -53,8 +53,6 @@ final class GmpfModules {
         if (Family.STR_NOTICE) try { org.lumen.projector.power.StrNotice.install(app); } catch (Throwable t) { Log.e(TAG, "StrNotice.install", t); }
         // ===== Lumen OS 1.0 module "cec": HDMI-CEC power (wake guards, PM51 cec0 arm, standby to devices) =====
         try { org.lumen.projector.cec.CecPolicy.install(app); } catch (Throwable t) { Log.e(TAG, "CecPolicy.install", t); }
-        // the family's CEC modules (Z9X HB: CEC volume control / System Audio follow the sound output choice)
-        try { Family.installCec(app); } catch (Throwable t) { Log.e(TAG, "family CEC install", t); }
         // 2026-11-04: eARC the stock way (the HDMI ARC output while the vendor reports the eARC link, ARC back after);
         // EarcLink registers an audio device callback: when the family's audio policy answers (Z9X: AudioPorts)
         try {
@@ -186,11 +184,23 @@ final class GmpfModules {
         try { org.lumen.projector.audio.VendorSoundWatch.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOff: " + t); }
     }
 
+    /** What lumen-audio's SoundOutput asks of these families. */
+    private static org.lumen.audio.SoundOutput.Adapter sound(Context app) {
+        return new org.lumen.projector.panel.ProfileSound(app) {
+            @Override public void registerDevices(Context c, android.media.AudioDeviceCallback cb, android.os.Handler h) {
+                Family.registerAudioDevices(c, cb, h, "SoundOutput");
+            }
+
+            @Override public org.lumen.audio.Jack jack() { return Family.hasJack() ? super.jack() : org.lumen.audio.Jack.NONE; }
+
+            @Override public boolean earcLinked() { return org.lumen.projector.cec.EarcLink.linked(); }
+        };
+    }
+
     /** SCREEN_ON: PowerPolicy.onScreenOn and the modules that follow it. Main thread. */
     static void screenOn(Context c) {
         try { PowerPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "PowerPolicy.onScreenOn: " + t); }
         try { org.lumen.projector.cec.CecPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOn: " + t); }
-        try { Family.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "family onScreenOn: " + t); }
         try { AudioPathReporter.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AudioPathReporter.onScreenOn: " + t); }
         try { org.lumen.projector.audio.SoundEq.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "SoundEq.onScreenOn: " + t); }
         try { org.lumen.projector.audio.AiSoundEngine.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOn: " + t); }

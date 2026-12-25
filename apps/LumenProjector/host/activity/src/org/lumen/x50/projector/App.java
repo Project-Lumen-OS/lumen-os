@@ -27,7 +27,7 @@ import org.lumen.projector.power.PowerKey;
  * ({@link #followEyeSwitch}) and the eye-protection state for the installer (LumenDsuInstall refuses to install Lumen
  * while the stock switch reads off: sys.lumen.eye). Standby (ACTION_SCREEN_OFF, only for receivers registered
  * at run time, hence here in the persistent process) drops a sleep timer that runs (PowerKey.onScreenOff).
- * x50-hdmi: the sound output and format (AudioOutput), the vendor sound path and the chip levels (AudioPath: lumen-audio),
+ * x50-hdmi: the sound output and format (lumen-audio SoundOutput), the vendor sound path and the chip levels (AudioPath: lumen-audio),
  * the HDMI video window (HdmiSource) and the eARC link (EarcLink); SCREEN_ON re-checks the path and the CEC System Audio.
  * The shared game menu (X50Menu.installGameMenu: lumen-menu GameMenu with X50GameIo in the activity host). The stock
  * AI picture quality (X50AiPq: the vendor's TV events, scene 16 over AI, reset at SCREEN_ON).
@@ -106,8 +106,10 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         // off, the next start puts it back (lumen-cec CecVendorWake)
         org.lumen.projector.cec.CecVendorWake.install(this, X50Cec.vendorWake(), org.lumen.projector.cec.CecVendorWake.Writer.PAGE,
                 "lumen-cec-wake");
-        AudioOutput.install(this);
         AudioPath.install(this);
+        org.lumen.audio.SoundOutput.install(this, new org.lumen.projector.panel.ProfileSound(this) {   // after the path switch
+            @Override public boolean earcLinked() { return EarcLink.linked(); }
+        });
         try {
             org.lumen.hdmi.HdmiRelink.install(this, new X50RelinkHost());   // the cable replug (apps/core/lumen-hdmi)
         } catch (Throwable t) {
@@ -188,7 +190,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
                     AudioPath.onScreenOn();
-                    AudioOutput.onScreenOn();
                     X50LampOff.onScreenOn(c);
                     X50AiPq.onScreenOn();
                     X50FocusEvents.onScreenOn();

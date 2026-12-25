@@ -44,7 +44,7 @@ enum MenuRow {
     HDMI_RANGE(MenuSection.HDMI, RowKind.CHOICE, null),
     GAME_MODE(MenuSection.HDMI, RowKind.CHOICE, null),
     // stock game_enhance_mode page, "switch when": on game content (ALLM) / on a game device; on screen only while
-    // the game mode reads Auto (AudioRules.allmShown), as stock (t15 live: a switch here always sent 129(1))
+    // the game mode reads Auto (HdmiRules.allmShown), as stock (t15 live: a switch here always sent 129(1))
     ALLM(MenuSection.HDMI, RowKind.CHOICE, null),
     // t19: the stock level radios of the same page (image_mode_game_basic / _low_latency): Standard / Top speed;
     // top speed only after the stock confirm dialog (it resets the keystone corners)

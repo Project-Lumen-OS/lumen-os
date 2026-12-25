@@ -20,9 +20,7 @@ import org.lumen.projector.hal.GmpfClient;
  *  - 59 setAudioOutput / 60 getAudioOutput on the "lumen-hal" thread (Hal), after the boot handshake (237);
  *  - the audio device callback as the family registers it (Family.registerAudioDevices: on the Z9X only while the
  *    audio policy answers, AudioPorts, a trial without the user's audio files; on the HB at once);
- *  - the stored digital output format again with every switch (AudioOutputChoice.resendFormat);
- *  - at process start and boot SPDIF out of the media route (SpdifOff), and before every report a valid sound table in
- *    the vendor DB (SoundProfiles.bootCheckOnce: 59(0) re-applies the DB sound mode).
+ *  - before every report a valid sound table in the vendor DB (SoundProfiles.bootCheckOnce: 59(0) re-applies the DB sound mode).
  * {@link #isActive} = path reporting is active this boot (SoundProfiles shows DTS only then: 27 / 44 apply only with
  * path 0).
  */
@@ -80,14 +78,6 @@ public final class AudioPathReporter implements VendorAudio {
 
     @Override public void registerDevices(Context app, AudioDeviceCallback cb, Handler h) {
         Family.registerAudioDevices(app, cb, h, "AudioPathReporter");
-    }
-
-    @Override public void formatAgain(String why) {
-        AudioOutputChoice.resendFormat(why);
-    }
-
-    @Override public void onBoot(String why) {
-        SpdifOff.apply(sApp, why);
     }
 
     /** IGmpf 59 / 60 of one HAL thread call. */

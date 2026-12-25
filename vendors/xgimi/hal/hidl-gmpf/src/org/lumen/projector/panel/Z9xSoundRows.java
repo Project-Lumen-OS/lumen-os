@@ -3,18 +3,16 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.Ui;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.AudioOutputChoice;
-import org.lumen.projector.audio.DigitalOutputFormat;
 import org.lumen.projector.audio.SoundEq;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.hal.SoundEffect;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /** Sound enhancement, sound mode, volume leveling, eARC, sound output and format. */
@@ -46,16 +44,9 @@ final class Z9xSoundRows extends Z9xRows {
                 }, cb);
                 return true;
             case SOUND_OUTPUT:
-                setOutput(v, cb);
+            case SOUND_FORMAT:
+                setOutput(f, v, cb);
                 return true;
-            case SOUND_FORMAT: {                                          // QPC:1244
-                int i = HidlMenuRules.indexOf(HidlMenuRules.FORMAT, v);
-                DigitalOutputFormat[] all = DigitalOutputFormat.values();
-                if (i < 0 || i >= all.length) return false;
-                AudioOutputChoice.chooseFormat(app, all[i]);
-                Ui.main().post(() -> menu.read(st -> cb.accept(Result.done(st, Note.titled("sound_format_" + v)))));
-                return true;
-            }
             default:
                 return false;
         }
@@ -99,15 +90,13 @@ final class Z9xSoundRows extends Z9xRows {
         }, cb);
     }
 
-    /** QPC:1230 sound output: the option of the list that was shown, a preferred device of the media strategy. */
-    private void setOutput(String token, Consumer<Result> cb) {
-        HidlMenuRules.In in = menu.last();
-        List<AudioOutputChoice.Option> o = menu.outOptions();
-        int i = in == null ? -1 : in.outTokens.indexOf(token);
-        if (o == null || i < 0 || i >= o.size()) { cb.accept(Result.done(null)); return; }
-        AudioOutputChoice.Option opt = o.get(i);
-        AudioOutputChoice.choose(app, opt.kind, opt.addr);
-        final CharSequence label = opt.label;
-        Ui.main().post(() -> menu.read(st -> cb.accept(Result.done(st, Note.text(label, true)))));
+    /** QPC:1230 / 1244 sound output and audio format (lumen-audio SoundOutput, no HAL); the note names what was picked. */
+    private void setOutput(FeatureId f, String v, Consumer<Result> cb) {
+        boolean ok = f == FeatureId.SOUND_OUTPUT ? SoundOutput.choose(OutputRows.kind(v)) : SoundOutput.chooseFormat(OutputRows.format(v));
+        menu.read(st -> {
+            if (!ok) { cb.accept(Result.refused(null, st)); return; }
+            String name = st.label(f, v), as = st.shownAs(f, v);
+            cb.accept(Result.done(st, Note.text(name != null ? name : app.getText(MenuLabels.option(f, as != null ? as : v)), true)));
+        });
     }
 }

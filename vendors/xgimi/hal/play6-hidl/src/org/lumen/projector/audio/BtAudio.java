@@ -84,9 +84,6 @@ public final class BtAudio implements VendorAudio {
         }, h);
     }
 
-    /** The Play 6 output choice has no digital format row (digital_output_format is not checked on the mt5889). */
-    @Override public void formatAgain(String why) {}
-
     /** IGmpf 59 / 60 of one p6-hal call. */
     private static final class Output implements VendorOutput {
         private final Play6Gmpf g;

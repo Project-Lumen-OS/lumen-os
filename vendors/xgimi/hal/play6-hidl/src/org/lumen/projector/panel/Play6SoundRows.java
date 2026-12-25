@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import android.util.Log;
-
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.Ui;
-import org.lumen.projector.audio.AudioOutputChoice;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
@@ -35,24 +33,9 @@ final class Play6SoundRows extends Play6Rows {
         }
     }
 
-    /** Sound output: only the outputs connected now (AudioOutputChoice, no HAL). Main thread. */
+    /** Sound output: lumen-audio SoundOutput, no HAL. */
     void setOutput(String value, Consumer<Result> cb) {
-        String kind = Play6MenuGates.outputKind(value);
-        if (kind == null) { refuse(cb, null); return; }
-        try {
-            AudioOutputChoice.Option pick = null;
-            for (AudioOutputChoice.Option o : AudioOutputChoice.options(app)) if (o.kind.name().equals(kind)) pick = o;
-            if (pick == null) {
-                Log.i(TAG, "output " + value + ": not connected now");
-                refuse(cb, null);
-                return;
-            }
-            AudioOutputChoice.choose(app, pick.kind, pick.addr);
-        } catch (Throwable t) {
-            Log.w(TAG, "output " + value + ": " + t);
-            Ui.main().post(() -> cb.accept(Result.failed(menu.state())));
-            return;
-        }
+        if (!SoundOutput.choose(OutputRows.kind(value))) { refuse(cb, null); return; }
         menu.read(st -> cb.accept(Result.done(st)));
     }
 }

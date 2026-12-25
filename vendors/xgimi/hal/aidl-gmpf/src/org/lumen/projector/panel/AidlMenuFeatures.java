@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
@@ -14,14 +15,13 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.AudioOutputChoice;
 import org.lumen.projector.audio.AudioPathReporter;
-import org.lumen.projector.audio.HbOutputOptions;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
@@ -51,8 +51,8 @@ import java.util.function.Consumer;
  *  - the rows of the stock picture settings page refuse while the game mode is on, in the AI picture mode (raw 10)
  *    and in Performance, with the stock text on the row (shared PictureSettingsRule);
  *  - the vendor turns dynamic black off after a light / lumens mode / Boost change: the stock notice says so;
- *  - sound: AI sound engine, equalizer repair after a mode change, eARC through EarcLink, outputs through
- *    AudioOutputChoice + CEC System Audio (HbSystemAudio), formats as stock.
+ *  - sound: AI sound engine, equalizer repair after a mode change, eARC through EarcLink, output and format
+ *    through lumen-audio SoundOutput.
  * Values cross as the profile's tokens (HbMenuGates tables); the menu never sees a code.
  */
 public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
@@ -204,7 +204,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         b.put(FeatureId.SOUND_MODE, HbMenuGates.SOUND_MODE.token(sn.soundEffect));
         if (sn.soundEffect != null) AiSoundEngine.noteMode(sn.soundEffect, "menu read-back");
         b.on(FeatureId.SOUND_EARC, sn.earc);
-        outputs(b);
+        OutputRows.put(b, SoundOutput.state());
         game.read(b, sn, hdmi);
         // projection
         b.put(FeatureId.PROJECTION_MODE, Placement.token(sn.putMode, sn.autoReverse));
@@ -222,21 +222,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         return b.build();
     }
 
-    /** Main thread: the chosen output and format (HbOutputOptions / AudioOutputChoice, as the HB Sound page). */
-    private void outputs(MenuState.Builder b) {
-        try {
-            // the rows offered now (as the HB Sound page), so the row never steps onto an output it would refuse
-            java.util.List<String> kinds = new java.util.ArrayList<>();
-            for (AudioOutputChoice.Option o : HbOutputOptions.rows(app).options) kinds.add(o.kind.name());
-            java.util.List<String> tokens = HbMenuGates.outputTokens(kinds);
-            if (!tokens.isEmpty()) b.options(FeatureId.SOUND_OUTPUT, tokens);
-            b.put(FeatureId.SOUND_OUTPUT, HbMenuGates.outputToken(AudioOutputChoice.kind(app).name()));
-            b.put(FeatureId.SOUND_FORMAT, HbMenuGates.FORMAT.token(AudioOutputChoice.formatIndex(app)));
-        } catch (Throwable t) {
-            Log.w(TAG, "outputs: " + t);
-        }
-    }
-
     // ================================================================== set
 
     @Override
@@ -244,8 +229,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
         if (rows.set(feature, value, this, cb)) return;
         switch (feature) {
-            case SOUND_OUTPUT: sound.setOutput(value, cb); return;
-            case SOUND_FORMAT: sound.setFormat(value, cb); return;
+            case SOUND_OUTPUT: case SOUND_FORMAT: sound.setOutput(feature, value, cb); return;
             case SETTINGS_LAUNCHER: general.setLauncher(value, cb); return;
             default: break;
         }

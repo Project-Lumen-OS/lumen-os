@@ -142,15 +142,6 @@
     <string name="eq_preset_voice">@string/lumen_voice</string>
     <string name="eq_preset_night">@string/lumen_night</string>
 
-    <!-- Sound > Sound output (audio/AudioOutputChoice, fork of the Z9X rows; texts as LumenProjector strings_stock.xml) -->
-    <string name="sound_output_auto">@string/lumen_auto_output</string>
-    <string name="sound_output_speaker">@string/lumen_projector_speaker</string>
-    <string name="sound_output_arc">@string/lumen_hdmi_arc</string>
-    <string name="sound_output_earc">@string/lumen_hdmi_earc</string>
-    <string name="sound_output_bt">@string/lumen_bluetooth</string>
-    <string name="sound_output_wired">@string/lumen_headphones</string>
-    <string name="sound_output_usb">@string/lumen_usb_audio</string>
-
     <!-- the magnetic lens mode (lens/LensMode; stock com.xgimi.starmirror "Creative optical filter"): the lens names
          of the stock covers (Lunar, Dreamscape, Ripple, Sunset Filter), another lens id, the key hint, and the card
          when the stock lens pictures cannot be read -->

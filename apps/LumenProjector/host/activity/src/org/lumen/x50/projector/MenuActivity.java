@@ -32,6 +32,10 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.audio.OutputDevice;
+import org.lumen.audio.OutputRules;
+import org.lumen.audio.OutputState;
+import org.lumen.audio.SoundOutput;
 import org.lumen.icons.Icons;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.PictureNow;
@@ -41,6 +45,7 @@ import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.panel.CustomPictures;
 import org.lumen.remote.RemotePairing;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -86,7 +91,6 @@ public final class MenuActivity extends Activity {
     private final Hal hal = gmpf;
     private final ModelMenu stockMenu = ModelMenu.of(App.bootModel());
     private final HdmiHal hdmi = gmpf;
-    private volatile boolean earcLinked;
     private final Sequences.Props props = SystemProperties::set;
     private TextView status;
     private ScrollView sv;
@@ -315,14 +319,17 @@ public final class MenuActivity extends Activity {
                         return;
                     case SOUND_MODE: bg(r, () -> show(r, str(Menu.soundKey(Sequences.soundStep(hal, d))))); return;
                     case SOUND_OUTPUT: bg(r, () -> {
-                        String next = AudioRules.step(AudioOutput.rows(this), AudioOutput.kind(this), d);
-                        main.post(() -> AudioOutput.choose(this, next));
-                        show(r, str(Menu.outKey(next, earcLinked)));
+                        OutputState s = SoundOutput.state();
+                        int n = s.rows.size(), i = s.rows.indexOf(s.row(s.shown));
+                        OutputDevice next = s.rows.get((i + d + n) % n);
+                        SoundOutput.choose(next.kind);
+                        show(r, str(Menu.outKey(next.kind, next.earc)));
                     });
                         return;
                     case AUDIO_FORMAT: {
-                        String next = AudioRules.formatStep(AudioOutput.format(this), d);
-                        AudioOutput.chooseFormat(this, next);
+                        int n = OutputRules.FORMATS.length, i = Arrays.asList(OutputRules.FORMATS).indexOf(SoundOutput.state().format);
+                        String next = OutputRules.FORMATS[(i + d + n) % n];
+                        SoundOutput.chooseFormat(next);
                         show(r, str(Menu.formatKey(next)));
                         return;
                     }
@@ -330,7 +337,7 @@ public final class MenuActivity extends Activity {
                     case HDMI_RANGE: bg(r, () -> show(r, str(Menu.rangeKey(HdmiSequences.rangeStep(hdmi, d))))); return;
                     case GAME_MODE: bg(r, () -> {
                         int cur = HdmiSequences.gameModeRead(hdmi);
-                        int now = HdmiSequences.gameModeSet(hdmi, AudioRules.gameStep(cur, d));
+                        int now = HdmiSequences.gameModeSet(hdmi, HdmiRules.gameStep(cur, d));
                         show(r, str(Menu.gameKey(now)));
                         allmFor(now);
                         speedFor(now);
@@ -338,7 +345,7 @@ public final class MenuActivity extends Activity {
                         return;
                     case ALLM: bg(r, () -> show(r, str(Menu.allmKey(HdmiSequences.allmStep(hdmi))))); return;
                     case GAME_SPEED: bg(r, () -> {
-                        if (!AudioRules.speedShown(HdmiSequences.gameModeRead(hdmi))) {
+                        if (!HdmiRules.speedShown(HdmiSequences.gameModeRead(hdmi))) {
                             speedShown(false);
                             return;
                         }
@@ -920,23 +927,19 @@ public final class MenuActivity extends Activity {
     }
 
     /**
-     * x50-hdmi rows, worker thread: sound output (stored choice; eARC label while TV 79 reads linked), audio format (row
+     * x50-hdmi rows, worker thread: sound output (eARC label while the vendor reports the link), audio format (row
      * shown only with a soundbar), eARC (TV 66), ALLM (TV 130); HDMI version / range / game mode only with an HDMI input
      * on screen (TV 4), else the "HDMI only" note.
      */
     private void readHdmi() {
-        try {
-            earcLinked = hdmi.earcStatus() == HdmiHal.EARC_LINKED;
-        } catch (Exception e) {
-            earcLinked = false;
-        }
-        show(MenuRow.SOUND_OUTPUT, str(Menu.outKey(AudioOutput.kind(this), earcLinked)));
-        boolean fmt = AudioOutput.formatRowVisible(this);
+        OutputState sound = SoundOutput.state();
+        show(MenuRow.SOUND_OUTPUT, str(Menu.outKey(sound.shown, sound.row(sound.shown).earc)));
+        boolean fmt = sound.formatShown;
         main.post(() -> {
             View v = views.get(MenuRow.AUDIO_FORMAT);
             if (v != null) v.setVisibility(fmt ? View.VISIBLE : View.GONE);
         });
-        show(MenuRow.AUDIO_FORMAT, str(Menu.formatKey(AudioOutput.format(this))));
+        show(MenuRow.AUDIO_FORMAT, str(Menu.formatKey(sound.format)));
         try {
             showEarc(hdmi.earc());
         } catch (Exception e) {
@@ -960,11 +963,11 @@ public final class MenuActivity extends Activity {
     }
 
     /**
-     * The ALLM row for game mode LEVEL, worker thread: on screen only in Auto (AudioRules.allmShown, stock PictureFactory),
+     * The ALLM row for game mode LEVEL, worker thread: on screen only in Auto (HdmiRules.allmShown, stock PictureFactory),
      * then its value from TV 130 (Menu.allmKey).
      */
     private void allmFor(int level) {
-        boolean shown = AudioRules.allmShown(level);
+        boolean shown = HdmiRules.allmShown(level);
         allmShown(shown);
         if (!shown) return;
         try {
@@ -974,9 +977,9 @@ public final class MenuActivity extends Activity {
         }
     }
 
-    /** The game speed row for game mode LEVEL, worker thread: on screen only while On (AudioRules.speedShown). */
+    /** The game speed row for game mode LEVEL, worker thread: on screen only while On (HdmiRules.speedShown). */
     private void speedFor(int level) {
-        boolean shown = AudioRules.speedShown(level);
+        boolean shown = HdmiRules.speedShown(level);
         speedShown(shown);
         if (!shown) return;
         try {

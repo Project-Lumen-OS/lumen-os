@@ -94,20 +94,6 @@ public final class Play6MenuGates {
             new int[]{GameState.OFF, GameState.ON, GameState.AUTO});
     /** Home screen choice (LauncherSwitcher): 0 Lumen, 1 classic. */
     static final Table LAUNCHER = new Table(new String[]{"lumen", "classic"}, new int[]{0, 1});
-    /** sound.output tokens -> audio/AudioOutputKind names (no wired headphones on the Play 6). */
-    private static final String[][] OUTPUTS = {{"auto", "AUTO"}, {"speaker", "SPEAKER"}, {"arc", "ARC"}, {"bt", "BT"},
-            {"usb", "USB"}};
-
-    static String outputToken(String kind) {
-        for (String[] o : OUTPUTS) if (o[1].equals(kind)) return o[0];
-        return null;
-    }
-
-    static String outputKind(String token) {
-        for (String[] o : OUTPUTS) if (o[0].equals(token)) return o[1];
-        return null;
-    }
-
     // ------------------------------------------------------------------ the stock mode rules
 
     /**
@@ -217,24 +203,10 @@ public final class Play6MenuGates {
         boolean gmpf2;
         /** GameState.mode of IGmpf2 33. */
         int gameMode = GameState.UNKNOWN;
-        /** AudioOutputChoice.kind name, or null. */
-        String outputKind;
         /** LauncherSwitcher token (lumen / classic), null when the choice is not available. */
         String launcher;
         /** audio/P6SoundEq can work now (the Play 6 speaker, DTS off); null = not read. */
         Boolean eqOk;
-        /** AudioOutputChoice kind names of the outputs connected now (AudioOutputChoice.options), null = not read. */
-        java.util.List<String> outputKinds;
-        /** Kind name -> the row text stock shows (the device name of a Bluetooth / USB output, ARC or eARC). */
-        final java.util.Map<String, String> outputLabels = new java.util.HashMap<>();
-    }
-
-    /** The sound.output tokens of the outputs connected now, in the profile order (stock: only those are offered). */
-    static java.util.List<String> outputTokens(java.util.List<String> kinds) {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        if (kinds == null) return null;
-        for (String[] o : OUTPUTS) if (kinds.contains(o[1])) out.add(o[0]);
-        return out;
     }
 
     /** HDMI is the current source (696 == 1): the HDMI rows and game mode belong to it. */
@@ -247,7 +219,7 @@ public final class Play6MenuGates {
     static final FeatureId[] VALUE_ROWS = {FeatureId.EYE, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER,
             FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.LAMP_ECO, FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP,
             FeatureId.PICTURE_MEMC, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID,
-            FeatureId.PICTURE_ASPECT, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.GAME_MODE,
+            FeatureId.PICTURE_ASPECT, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC, FeatureId.GAME_MODE,
             FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_TEMPERATURE};
 
     /**
@@ -292,18 +264,6 @@ public final class Play6MenuGates {
         }
         b.put(FeatureId.SOUND_MODE, SOUND_MODE.token(r.soundEffect));
         b.on(FeatureId.SOUND_EARC, r.earc);
-        // sound output: Auto, Speaker and the outputs connected now; a stored output that is gone shows as Auto (stock)
-        String out = outputToken(r.outputKind);
-        java.util.List<String> outs = outputTokens(r.outputKinds);
-        if (outs != null) {
-            if (out != null && !outs.contains(out)) out = "auto";
-            b.options(FeatureId.SOUND_OUTPUT, outs);
-            for (String[] o : OUTPUTS) {
-                String l = o[0].equals("arc") || o[0].equals("bt") || o[0].equals("usb") ? r.outputLabels.get(o[1]) : null;
-                if (outs.contains(o[0])) b.label(FeatureId.SOUND_OUTPUT, o[0], l);
-            }
-        }
-        b.put(FeatureId.SOUND_OUTPUT, out);
         // the Lumen equalizer on the Play 6 speaker: no entry while it cannot work (DTS on, another output)
         if (Boolean.FALSE.equals(r.eqOk)) b.hide(FeatureId.SOUND_EQ);
         b.put(FeatureId.PROJECTION_MODE, Placement.token(r.putMode, r.autoReverse));

@@ -118,7 +118,7 @@
     <!-- AudioManager.getDevicesForAttributes (Play6App's one-time speaker volume): QUERY_AUDIO_STATE =
          signature|role. -->
     <uses-permission android:name="android.permission.QUERY_AUDIO_STATE" />
-    <!-- Lumen 1.0.6, Sound > Sound output (audio/AudioOutputChoice): AudioManager.setPreferredDeviceForStrategy and
+    <!-- Lumen 1.0.6, Sound > Sound output (lumen-audio SoundOutput): AudioManager.setPreferredDeviceForStrategy and
          removePreferredDeviceForStrategy need MODIFY_AUDIO_ROUTING (signature|privileged|role; the platform signature
          grants it from /system/app). Without it every choice was refused (SecurityException, device test
          2026-10-24). -->

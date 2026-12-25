@@ -156,32 +156,6 @@ public final class Family {
         return android.provider.Settings.Secure.getInt(ctx.getContentResolver(), "screensaver_enabled", 1) == 1;
     }
 
-    /** audio.AudioOutputChoice: a plug of the 3.5 mm jack is reported by the kernel (an Auto candidate). */
-    public static final boolean JACK_SENSED = true;
-    /** audio.AudioOutputChoice: no digital output format on the Play 6 (no ARC output, no format row). */
-    public static final boolean DIGITAL_FORMAT = false;
-    /** audio.AudioOutputChoice: the selected row is the stored output while it is listed. */
-    public static final boolean SELECTION_ROUTED = false;
-    /** audio.AudioOutputChoice: the Play 6 boot receiver is frozen (its boot handshake), so the boot re-apply is timed. */
-    public static final long AUDIO_REAPPLY_MS = 30_000L;
-
-    public static void registerAudioDevices(Context app, android.media.AudioDeviceCallback cb, android.os.Handler h,
-            String tag) {
-        app.getSystemService(android.media.AudioManager.class).registerAudioDeviceCallback(cb, h);
-    }
-
-    /** audio.AudioOutputChoice: nothing to wait for on the jack (the kernel reports its plug). */
-    public static boolean jackKeep(android.media.AudioManager am, android.media.audiopolicy.AudioProductStrategy media, org.lumen.projector.audio.AudioOutputKind chosen, String why) {
-        return false;
-    }
-
-    public static void jackSettle(android.media.AudioManager am, android.media.audiopolicy.AudioProductStrategy media, org.lumen.projector.audio.AudioOutputKind chosen, String why) {
-    }
-
-    public static boolean earcLinked() {
-        return false;
-    }
-
     /**
      * The auto-keystone overlay (ak/AkOverlay): the Play 6 vendor runs its real-time AK with no app, the overlay is
      * never up and the AK events (105-118, 120) are only logged with the time since the previous one of the same run

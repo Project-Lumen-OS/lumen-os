@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.audio.OutputState;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.TemperatureText;
@@ -9,6 +10,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
@@ -94,17 +96,12 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         /** The remote's auto focus (KeyReceiver.autoFocus: stop a manual focus move, then ProjectorFocusManager 8(44)). */
         void autoFocus();
 
-        /** AudioRules kinds this unit offers now (AudioOutput.rows), the chosen one, a choice. */
-        List<String> soundOutputs();
+        /** The sound output and its choices (lumen-audio SoundOutput); false: not offered now. */
+        OutputState sound();
 
-        String soundOutput();
+        boolean chooseOutput(String kind);
 
-        void soundOutputSet(String kind);
-
-        /** Digital output format wire value (pcm / bypass / auto) and its choice (AudioOutput). */
-        String soundFormat();
-
-        void soundFormatSet(String wire);
+        boolean chooseFormat(String format);
 
         /** eARC switch changed by the user (EarcLink.userChanged). */
         void earcChanged(boolean on);
@@ -548,16 +545,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
      */
     private MenuState withHost(MenuState s) {
         MenuState.Builder b = MenuState.builder();
-        try {
-            b.put(FeatureId.SOUND_OUTPUT, outputToken(host.soundOutput()));
-            List<String> outs = new ArrayList<>();                     // the output page lists what the choice offers now
-            List<String> offered = host.soundOutputs();
-            if (offered != null) for (String k : offered) { String t = outputToken(k); if (t != null) outs.add(t); }
-            if (!outs.isEmpty()) b.options(FeatureId.SOUND_OUTPUT, outs);
-            b.put(FeatureId.SOUND_FORMAT, formatToken(host.soundFormat()));
-        } catch (RuntimeException e) {
-            // left out
-        }
+        OutputRows.put(b, host.sound());
         return s.with(b.build());
     }
 
@@ -707,19 +695,10 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         });
     }
 
-    /** Sound output and format (AudioOutput) live on the Android side; main thread. */
+    /** Sound output and format live on the Android side; main thread. */
     Result setHost(FeatureId feature, String value) {
-        if (FeatureId.SOUND_OUTPUT == feature) {
-            String kind = outputKind(value);
-            List<String> offered = host.soundOutputs();
-            if (kind == null || offered == null || !offered.contains(kind)) return Result.refused(R_UNAVAILABLE, null);
-            host.soundOutputSet(kind);
-            return kind.equals(host.soundOutput()) ? Result.done(null) : Result.failed(null);
-        }
-        String wire = formatWire(value);
-        if (wire == null) return Result.refused(R_UNAVAILABLE, null);
-        host.soundFormatSet(wire);
-        return wire.equals(host.soundFormat()) ? Result.done(null) : Result.failed(null);
+        boolean ok = FeatureId.SOUND_OUTPUT == feature ? host.chooseOutput(OutputRows.kind(value)) : host.chooseFormat(OutputRows.format(value));
+        return ok ? Result.done(null) : Result.refused(R_UNAVAILABLE, null);
     }
 
     /**

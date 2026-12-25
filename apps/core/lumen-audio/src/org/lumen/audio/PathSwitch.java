@@ -175,11 +175,6 @@ public final class PathSwitch {
 
     // ------------------------------------------------------------------ lumen-audiopath thread
     private static void boot(String why) {
-        try {
-            sVendor.onBoot(why);
-        } catch (Throwable t) {
-            Log.w(TAG, "vendor boot hook: " + t);
-        }
         evaluate(why);
         bootCheck(SystemClock.elapsedRealtime());
     }
@@ -202,7 +197,7 @@ public final class PathSwitch {
             int prev = sConfirmed >= 0 ? sConfirmed : sSent;
             Log.i(TAG, why + ": media output -> path " + p + ", was " + sTarget);
             sTarget = p;
-            if (MediaPath.formatAgain(prev, p)) sVendor.formatAgain("media path " + prev + " -> " + p);
+            if (MediaPath.formatAgain(prev, p)) SoundOutput.resendFormat("media path " + prev + " -> " + p);
             sGen++;
             sRetry = 0;
             sVerifying = false;

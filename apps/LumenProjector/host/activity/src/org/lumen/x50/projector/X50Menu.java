@@ -12,6 +12,8 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.audio.OutputState;
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.panel.CustomPictures;
@@ -22,7 +24,6 @@ import org.lumen.projector.ui.CoverLayers;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.ui.TvFocus;
 
-import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.concurrent.Executor;
@@ -195,15 +196,11 @@ public final class X50Menu {
             KeyReceiver.autoFocus(app);
         }
 
-        @Override public List<String> soundOutputs() { return AudioOutput.rows(app); }
+        @Override public OutputState sound() { return SoundOutput.state(); }
 
-        @Override public String soundOutput() { return AudioOutput.kind(app); }
+        @Override public boolean chooseOutput(String kind) { return SoundOutput.choose(kind); }
 
-        @Override public void soundOutputSet(String kind) { AudioOutput.choose(app, kind); }
-
-        @Override public String soundFormat() { return AudioOutput.format(app); }
-
-        @Override public void soundFormatSet(String wire) { AudioOutput.chooseFormat(app, wire); }
+        @Override public boolean chooseFormat(String format) { return SoundOutput.chooseFormat(format); }
 
         @Override public void earcChanged(boolean on) { EarcLink.userChanged(on); }
 

@@ -12,7 +12,7 @@ package org.lumen.audio;
  *
  * Rule: every switch_end gets a ticket when it is decided, together with the route it was decided for. It reaches the
  * HAL only when no newer ticket reached it already and the route is still that one (an unknown route, before the first
- * report of the process, does not block). Plain Java, host tested (test/run.sh). Used through HalSink.
+ * report of the process, does not block). Plain Java. Used through HalSink.
  */
 public final class SinkOrder {
     /** The route is not known yet (no path reported in this process). */

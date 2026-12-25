@@ -4,7 +4,6 @@ package org.lumen.x50.projector;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 
-import java.util.Locale;
 
 /** Tokens of the X50 menu profiles and their stock wire values: plain data and pure mappings. */
 final class X50MenuTokens {
@@ -38,9 +37,6 @@ final class X50MenuTokens {
 
     /** Stock DtsSoundEnum types that have no node on these trees. */
     private static final int STOCK_PROCESS_DOLBY = 3, STOCK_PROCESS_HISTEN = 7;
-
-    /** sound.format tokens and the stock wire values (AudioRules.FORMATS: PCM, Passthrough, Auto). */
-    static final String[] FORMAT_TOKENS = {"pcm", "passthrough", "auto"};
 
     static final String[] RANGE_TOKENS = {"auto", "full", "limited"};
     static final String EDID_14 = "hdmi_1_4", EDID_20 = "hdmi_2_0";
@@ -124,32 +120,6 @@ final class X50MenuTokens {
     static String soundToken(int v) {
         for (int i = 0; i < Sequences.SOUND_MODES.length; i++) if (Sequences.SOUND_MODES[i] == v) return SOUND_TOKENS[i];
         return null;
-    }
-
-    static String formatWire(String token) {
-        for (int i = 0; i < FORMAT_TOKENS.length; i++) if (FORMAT_TOKENS[i].equals(token)) return AudioRules.FORMATS[i];
-        return null;
-    }
-
-    static String formatToken(String wire) {
-        for (int i = 0; i < AudioRules.FORMATS.length; i++) if (AudioRules.FORMATS[i].equals(wire)) return FORMAT_TOKENS[i];
-        return null;
-    }
-
-    /** sound.output token of an AudioRules kind (lower case), and back; null when not an X50 kind. */
-    static String outputToken(String kind) {
-        if (kind == null) return null;
-        for (String k : new String[]{AudioRules.AUTO, AudioRules.SPEAKER, AudioRules.OPTICAL, AudioRules.ARC, AudioRules.BT, AudioRules.WIRED,
-                AudioRules.USB}) {
-            if (k.equals(kind)) return k.toLowerCase(Locale.ROOT);
-        }
-        return null;
-    }
-
-    static String outputKind(String token) {
-        if (token == null) return null;
-        String k = token.toUpperCase(Locale.ROOT);
-        return outputToken(k) != null && outputToken(k).equals(token) ? k : null;
     }
 
     /** eye token of a model whose eye row is one switch (its profile's eye options are off / on, {@link #eyeModes}). */

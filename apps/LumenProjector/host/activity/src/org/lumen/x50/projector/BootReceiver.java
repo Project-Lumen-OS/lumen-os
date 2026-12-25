@@ -18,7 +18,7 @@ public final class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) return;
         org.lumen.stats.StatsJob.schedule(c);   // anonymous statistics (apps/core/lumen-stats): no updater in this image
         if (!App.isX50()) return;
-        AudioOutput.onBootCompleted(c);
+        org.lumen.audio.SoundOutput.onBootCompleted();
         AudioPath.onBootCompleted(c);
         // a plain thread, no goAsync: the sync may wait for the vendor service (up to App.EYE_SYNC_MAX_MS), longer
         // than a broadcast may stay open; the process is persistent

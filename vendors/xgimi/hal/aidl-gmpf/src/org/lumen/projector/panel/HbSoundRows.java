@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import android.util.Log;
-
+import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.AudioOutputChoice;
-import org.lumen.projector.audio.DigitalOutputFormat;
-import org.lumen.projector.audio.HbOutputOptions;
 import org.lumen.projector.audio.SoundEq;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -17,7 +15,7 @@ import org.lumen.projector.hal.SoundEffect;
 
 import java.util.function.Consumer;
 
-/** Sound mode, eARC, sound output (with CEC System Audio) and format. */
+/** Sound mode, eARC, sound output and format. */
 final class HbSoundRows extends HbRows {
     HbSoundRows(AidlMenuFeatures menu) { super(menu); }
 
@@ -50,32 +48,10 @@ final class HbSoundRows extends HbRows {
         return null;
     }
 
-    /** Sound output: AudioOutputChoice + CEC System Audio (unchanged for the speaker as stock, on for the soundbar / Auto). */
-    void setOutput(String value, Consumer<Result> cb) {
-        String kind = HbMenuGates.outputKind(value);
-        if (kind == null) { refuse(cb, null); return; }
-        try {
-            AudioOutputChoice.Option pick = null;
-            for (AudioOutputChoice.Option o : HbOutputOptions.rows(app).options) if (o.kind.name().equals(kind)) pick = o;
-            if (pick == null) {                                         // not connected now: the HB Sound page lists none
-                Log.i(TAG, "output " + value + ": not offered now");
-                Ui.main().post(() -> cb.accept(Result.refused(null, menu.state(last()))));
-                return;
-            }
-            AudioOutputChoice.choose(app, pick.kind, pick.addr);
-            org.lumen.projector.cec.HbSystemAudio.onChoice(app, kind);
-        } catch (Throwable t) {
-            Log.w(TAG, "output " + value + ": " + t);
-            Ui.main().post(() -> cb.accept(Result.failed(menu.state(last()))));
-            return;
-        }
-        Ui.main().post(() -> cb.accept(Result.done(menu.state(last()))));
-    }
-
-    void setFormat(String value, Consumer<Result> cb) {
-        Integer ord = HbMenuGates.FORMAT.wire(value);
-        if (ord == null) { refuse(cb, null); return; }
-        AudioOutputChoice.chooseFormat(app, DigitalOutputFormat.values()[ord]);
-        Ui.main().post(() -> cb.accept(Result.done(menu.state(last()))));
+    /** Sound output and audio format: lumen-audio SoundOutput, no HAL. */
+    void setOutput(FeatureId feature, String value, Consumer<Result> cb) {
+        boolean ok = feature == FeatureId.SOUND_OUTPUT ? SoundOutput.choose(OutputRows.kind(value)) : SoundOutput.chooseFormat(OutputRows.format(value));
+        MenuState now = menu.state(last());
+        Ui.main().post(() -> cb.accept(ok ? Result.done(now) : Result.refused(null, now)));
     }
 }

@@ -137,7 +137,7 @@ public final class AidlFeatures {
          * The 3.5 mm headphone / line output as a sound output row (2026-11-10, 4PDA: HDMI sound never reached a soundbar
          * or headphones on the jack). Stock GimiAudioService.getSupportWiredHeadphone: listed unless the feature
          * support_wired_headphone is "false" (absent in the G0130 file); the HB kernel reports no plug, so the row is
-         * always there and choosing it connects the wired output (audio/HbWiredJack).
+         * always there and its output is kept connected (lumen-audio OutputRoles).
          */
         WIRED_HEADPHONE(State.ON, "support_wired_headphone", "false"),
         /** SoC PEQ equalizer: the HB audio path (Atmos, DTS DRC) is not traced; hidden until a device check. */

@@ -24,7 +24,7 @@ final class X50HdmiRows extends X50Rows {
         if (frameGameRow()) b.on(FeatureId.GAME_NATIVE_FPS, PictureHolds.frameGame().on());
         boolean onHdmi = false;
         try {
-            onHdmi = AudioRules.isHdmi(hdmi.currentInputSource());
+            onHdmi = HdmiRules.isHdmi(hdmi.currentInputSource());
         } catch (Exception e) {
             onHdmi = false;
         }
@@ -45,9 +45,9 @@ final class X50HdmiRows extends X50Rows {
                     gameRunning = now.running;
                     x.put(FeatureId.GAME_MODE, GAME_TOKENS[g]);
                     // stock: the ALLM choice exists only in Auto (the vendor reads 130 as false otherwise)
-                    if (AudioRules.allmShown(g)) x.put(FeatureId.GAME_ALLM, hdmi.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
+                    if (HdmiRules.allmShown(g)) x.put(FeatureId.GAME_ALLM, hdmi.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
                     // stock: the game speed (level) radios exist only while the game mode reads On (PictureFactory)
-                    if (AudioRules.speedShown(g)) {
+                    if (HdmiRules.speedShown(g)) {
                         int o = HdmiSequences.gameSpeedRead(hdmi);
                         if (o >= 0) x.put(FeatureId.GAME_SPEED, HdmiSequences.topSpeed(o) ? SPEED_TOP : SPEED_BASIC);
                     }
@@ -99,12 +99,12 @@ final class X50HdmiRows extends X50Rows {
                 boolean signal = ALLM_SIGNAL.equals(value);
                 if (!signal && !ALLM_DEVICE.equals(value)) throw new IllegalArgumentException("allm " + value);
                 HdmiSequences.needHdmi(hdmi);
-                if (!AudioRules.allmShown(HdmiSequences.gameModeRead(hdmi))) return Result.refused(R_UNAVAILABLE, readNow());
+                if (!HdmiRules.allmShown(HdmiSequences.gameModeRead(hdmi))) return Result.refused(R_UNAVAILABLE, readNow());
                 return check(HdmiSequences.allmSet(hdmi, signal) == signal);
             }
             case GAME_SPEED: {
                 HdmiSequences.needHdmi(hdmi);
-                if (!AudioRules.speedShown(HdmiSequences.gameModeRead(hdmi))) return Result.refused(R_UNAVAILABLE, readNow());
+                if (!HdmiRules.speedShown(HdmiSequences.gameModeRead(hdmi))) return Result.refused(R_UNAVAILABLE, readNow());
                 int o;
                 if (SPEED_BASIC.equals(value)) o = HdmiSequences.gameSpeedBasic(hdmi);
                 else if (SPEED_TOP.equals(value)) o = HdmiSequences.gameSpeedTop(hdmi, () -> Sequences.cornerReset(hal));

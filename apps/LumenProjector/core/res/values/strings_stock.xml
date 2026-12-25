@@ -12,15 +12,4 @@
     <string name="rot_hint">@string/lumen_right_left_rotate_ok_back</string>
     <string name="rot_limit">@string/lumen_this_is_the_largest_angle</string>
     <string name="rot_refused">@string/lumen_the_projector_did_not_rotate</string>
-    <!-- 1.0.4 Sound page: manual sound output (audio.AudioOutputChoice) -->
-    <string name="sound_output_auto">@string/lumen_auto_output</string>
-    <string name="sound_output_speaker">@string/lumen_projector_speaker</string>
-    <string name="sound_output_arc">@string/lumen_hdmi_arc</string>
-    <string name="sound_output_earc">@string/lumen_hdmi_earc</string>
-    <string name="sound_output_bt">@string/lumen_bluetooth</string>
-    <string name="sound_output_wired">@string/lumen_headphones</string>
-    <string name="sound_output_usb">@string/lumen_usb_audio</string>
-    <string name="sound_format_auto">@string/lumen_auto</string>
-    <string name="sound_format_pcm">@string/lumen_pcm</string>
-    <string name="sound_format_passthrough">@string/lumen_passthrough</string>
 </resources>

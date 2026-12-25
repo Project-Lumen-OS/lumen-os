@@ -195,8 +195,13 @@ public final class Play6App {
         // the vendor path switch and the chip levels (lumen-audio PathSwitch / StockVolume), the A2DP force-use fix (no HAL call).
         // After the start gate, so sys.boot_completed is 1: PathSwitch.install runs its boot step itself (no receiver)
         step("BtAudio.install", () -> org.lumen.projector.audio.BtAudio.install(app));
-        // Lumen 1.0.6: the manual sound output of Sound (AudioManager only, no HAL call)
-        step("AudioOutputChoice.install", () -> org.lumen.projector.audio.AudioOutputChoice.install(app));
+        // the sound output (framework calls only), after the path switch. digital_output_format is not checked on the mt5889,
+        // so its format is not sent and not offered; the app hears no BOOT_COMPLETED (check_handshake), hence the timed look
+        step("SoundOutput.install", () -> org.lumen.audio.SoundOutput.install(app, new org.lumen.projector.panel.ProfileSound(app) {
+            @Override public boolean digitalFormat() { return false; }
+
+            @Override public long reapplyAfterMs() { return 30_000; }
+        }));
         step("EyeGuard.install", () -> org.lumen.projector.eye.EyeGuard.install(app));
         step("Assistant.install", () -> org.lumen.projector.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()));
         // connected hook + SCREEN_ON hook (no HAL call here): IGmpf 698 follows tvinput's HDMI sessions (t14)

@@ -25,7 +25,7 @@ import java.util.List;
  * "initStreamVolume failed with 1 will retry") and every listAudioPorts fails with -19. A process that has an
  * AudioDeviceCallback registered then repeats the call every 100 ms for good: the framework's AudioPortEventHandler
  * reschedules each port event after a failed updateAudioPortCache (RESCHEDULE_MESSAGE_DELAY_MS). Our three callbacks
- * (AudioPathReporter, AudioOutputChoice, cec/EarcLink) kept org.lumen.projector at 10 failed binder calls a second.
+ * (AudioPathReporter, lumen-audio SoundOutput, cec/EarcLink) kept org.lumen.projector at 10 failed binder calls a second.
  *
  * So a callback (or a module that registers one) waits here until the output list is not empty (every unit lists
  * its speaker once the policy works): probed now, then after 2, 4, 8 ... s, at most every 5 min. On an installed

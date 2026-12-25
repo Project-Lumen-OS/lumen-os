@@ -20,7 +20,7 @@ final class HdmiSequences {
     /** TV 4: the input on screen, refused unless it is HDMI 1..3. Returns the source. */
     static int needHdmi(HdmiHal h) throws Exception {
         int s = h.currentInputSource();
-        if (!AudioRules.isHdmi(s)) throw new NoHdmi();
+        if (!HdmiRules.isHdmi(s)) throw new NoHdmi();
         return s;
     }
 
@@ -44,7 +44,7 @@ final class HdmiSequences {
     /** HDMI colour range, stock SignalViewModel: TV 63 (0 auto, 1 full, 2 limited), read back TV 64. */
     static int rangeStep(HdmiHal h, int dir) throws Exception {
         needHdmi(h);
-        h.hdmiRangeSet(AudioRules.rangeStep(h.hdmiRange(), dir));
+        h.hdmiRangeSet(HdmiRules.rangeStep(h.hdmiRange(), dir));
         return h.hdmiRange();
     }
 
@@ -99,7 +99,7 @@ final class HdmiSequences {
      */
     static boolean allmStep(HdmiHal h) throws Exception {
         needHdmi(h);
-        if (!AudioRules.allmShown(gameModeRead(h))) throw new NotAuto();
+        if (!HdmiRules.allmShown(gameModeRead(h))) throw new NotAuto();
         return allmSet(h, !h.allm());
     }
 
@@ -189,7 +189,7 @@ final class HdmiSequences {
      * vendor would keep beyond the input must not close the picture rows: nothing could open them again.
      */
     static boolean gameHere(HdmiHal h) throws Exception {
-        return GameState.running(h.gameProp()) && AudioRules.isHdmi(h.currentInputSource());
+        return GameState.running(h.gameProp()) && HdmiRules.isHdmi(h.currentInputSource());
     }
 
     /** 36: the aspect ratio value, one of the four HdmiHal.ASPECT_ values or what the vendor answers. */

@@ -966,7 +966,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     }
 
     @Override public void audioOutput(int path) throws RemoteException {
-        if (!AudioRules.isStockPath(path)) {
+        if (!HdmiRules.isStockPath(path)) {
             throw new IllegalArgumentException("setAudioOutput " + path + " is not a stock path (0, 1, 2, 3, 4, 6, 100)");
         }
         call(GmpfCall.SET_AUDIO_OUTPUT, p -> p.writeByte((byte) path), p -> null);

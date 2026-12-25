@@ -87,7 +87,7 @@ public final class Family {
         return mode;
     }
 
-    /** audio.AudioPathReporter: the audio device callback, registered at once (an HB trial review is pending). */
+    /** audio.AudioPathReporter, GmpfModules.sound: an audio device callback, registered at once (an HB trial review is pending). */
     public static void registerAudioDevices(Context app, AudioDeviceCallback cb, Handler h, String tag) {
         AudioManager am = app.getSystemService(AudioManager.class);
         if (am != null) am.registerAudioDeviceCallback(cb, h);
@@ -112,19 +112,9 @@ public final class Family {
         }
     }
 
-    /** audio.AudioOutputChoice: the HB kernel senses no plug, the wired output is never an Auto candidate (AutoOutput). */
-    public static final boolean JACK_SENSED = false;
-
-    /** audio.AudioOutputChoice: start of an evaluation (HbWiredJack.keep); true when it connected the output now. */
-    public static boolean jackKeep(android.media.AudioManager am, android.media.audiopolicy.AudioProductStrategy media,
-                                   org.lumen.projector.audio.AudioOutputKind chosen, String why) {
-        return org.lumen.projector.audio.HbWiredJack.keep(am, media, chosen, why);
-    }
-
-    /** audio.AudioOutputChoice: end of an evaluation, after the preferred device (HbWiredJack.settle). */
-    public static void jackSettle(android.media.AudioManager am, android.media.audiopolicy.AudioProductStrategy media,
-                                  org.lumen.projector.audio.AudioOutputKind chosen, String why) {
-        org.lumen.projector.audio.HbWiredJack.settle(am, media, chosen, why);
+    /** GmpfModules.sound: the unit has a 3.5 mm jack (stock getSupportWiredHeadphone). */
+    public static boolean hasJack() {
+        return AidlFeatures.on(AidlFeatures.F.WIRED_HEADPHONE);
     }
 
     /** panel.ManualKeystonePanel: the stock title (newsettings KeyStoneWind.resetView :1733, keystone_txt_title). */
@@ -197,15 +187,6 @@ public final class Family {
         AidlFeatures.init(app, model);
         sModel = model == null ? "" : model;
         PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET));
-    }
-
-    /** App.startModules: CEC volume control / System Audio follow the sound output choice (start, choice, listener). */
-    public static void installCec(Context app) {
-        org.lumen.projector.cec.HbSystemAudio.install(app);
-    }
-
-    /** App screen receiver: nothing at SCREEN_ON on this family (no CEC call in the wake window). */
-    public static void onScreenOn() {
     }
 
     /** App: the audio policy of this family needs no wait, {@code r} runs now. */
@@ -491,11 +472,6 @@ public final class Family {
         return Hal.bootId();
     }
 
-    /** cec.EarcLink: the link moved to or from eARC, the output format is sent again. */
-    public static void earcFormatAgain(String why) {
-        org.lumen.projector.audio.AudioOutputChoice.resendFormat(why);
-    }
-
     // ---- the log tags and thread names of the core classes that name their family (ManualFocusWindow)
     /** The prefix of the core classes' log tags on this family. */
     public static final String TAG_PREFIX = "Lumen";
@@ -657,18 +633,6 @@ public final class Family {
     /** KeyReceiver: the Ambient key starts the screensaver only when the user's switch is on (dream.DreamSettings). */
     static boolean dreamEnabled(Context ctx) {
         return org.lumen.projector.dream.DreamSettings.isEnabled(ctx);
-    }
-
-    /** audio.AudioOutputChoice: the digital output format (digital_output_format, the ARC / eARC format row). */
-    public static final boolean DIGITAL_FORMAT = true;
-    /** audio.AudioOutputChoice: the selected row is the stored output only while media is really routed to it. */
-    public static final boolean SELECTION_ROUTED = true;
-    /** audio.AudioOutputChoice: no timed re-apply, the boot receiver re-applies at BOOT_COMPLETED. */
-    public static final long AUDIO_REAPPLY_MS = 0;
-
-    /** audio.AudioOutputChoice: the vendor reports the eARC link (cec/EarcLink): the ARC row says eARC. */
-    public static boolean earcLinked() {
-        return org.lumen.projector.cec.EarcLink.linked();
     }
 
     /**
