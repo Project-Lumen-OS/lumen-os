@@ -5,46 +5,44 @@
 For a projector whose capabilities exist already: its platform, HAL, file system, slots, installer and recipe are those of a model that is
 here. A new capability is new code and comes first, in a change of its own. Nothing here allows an installation, a signature or a release.
 
-All paths are below `image-plan/`. `like` is the model that the new one resembles most, `NEW` its own identifier.
+All paths are below `image-plan/`. `NEW` is the identifier of the new model, `LIKE` the model that it resembles most.
 
 Three families are no declaration only today. The first is a second model of the HB recipe with updates: the device that asks for updates, its certificates and its address
-stand in the code and in the files of G0130, and `matrixCheck` refuses another channel. Without updates (`ota_channel none`, as G0147) such a model takes the way below.
+stand in the code and in the files of G0130, and `matrixCheck` refuses another channel. Without updates (`word.ota_channel` is `none`, as for G0147) such a model takes the way below.
 The other two are the recipes `z9x` and `play6`, which have one model each: their rows name the files of G0082 and of G0058. So do the rows of `x50` without the flag `xgimi` with those of KD11CN.
 
 ## What only a person knows
 
 | file | what to add |
 | --- | --- |
-| `registry.toml` | `[model_NEW]`: `parent` is a layer with the same capabilities, then the stocks, brand, members, recipe, revision and beta policy. `boundary` if the owner has decided something about it, `projector` if its layer names none. Not `versionCode`: the recipe has the rule. Not `candidates`: without it every image is 0.0.0, and the version of a release is a decision of its own |
-| `revisions.tsv` | the verdict for each stock, which says whether it may be installed for good, and one `ANY REFUSE`. The numbers are unique. A new model takes the next free number |
-| `ci/live-starts.tsv` | `model stock source` for each stock that may be started with Lumen Live. The source has one of two forms and nothing else is taken: `catalog SERIAL, VERSION`, the published catalog of Lumen Live that offers the stock, or `owner DD.MM.YYYY, WHERE IT IS WRITTEN`, a decision of the owner with its day and its place. It can come later: until then the image can be built and its beta is closed. No verdict of `revisions.tsv` takes its place |
-| `app-labels.tsv` | the label of the apps for each stock, or `-` if the recipe declares none |
-| `layer/models.tsv` | `NEW like <model>`, then only the words, flags and limits that differ, see [FORMAT.md](layer/FORMAT.md). Name, tag, product, certificate and update channel have to be its own |
+| `devices/NEW/model.toml` | what the model is, with `extends` for its family, and the decisions of the owner in `[release]`. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.md#modeltoml) has every table and key of it |
 | `devices/NEW/image/` | the files that only this model has, see the next table |
 
-The apps of the model come from the recipes, see [README-apps.md](README-apps.md). `devices/NEW` has its folder with `model.toml` and `menu.json`, and its Projector needs a row in `apps/packages.tsv`: `Projector-NEW LumenProjector NEW`.
-Every other app needs one only if the model has another build of it than all models before. `assembleApps` says so, with the files that differ. A new base needs a row in `layer/bases.tsv`, its records in `bases/`, and its files in `inputs.lock` with `-` as address and in the release `build-inputs-1` of the private repository, where the runners take them from.
+`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the rest of it: `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/models.tsv` and the row `Projector-NEW` in `apps/packages.tsv`. These tables are committed, so that a person reads there what a change of a family does to each of its models. `guards` and `check` compare them.
+
+The apps of the model come from the recipes, see [README-apps.md](README-apps.md). The Projector reads `devices/NEW/menu.json`.
+Any other app needs a row in `apps/packages.tsv` only if the model has another build of it than all models before. `assembleApps` says so, with the files that differ. A new base needs a row in `layer/bases.tsv`, its records in `bases/`, and its files in `inputs.lock` with `-` as address and in the release `build-inputs-1` of the private repository, where the runners take them from.
 With the tables done the image can be made. For a release it needs [a review](#the-review-of-a-pair) too.
 
 ### The words and files of each recipe
 
-What such a model has of its own in `layer/models.tsv` and in its directory. The rest comes along with `like`. `matrixCheck` names a word that is
-still the one of another model, and a file that is not there. It cannot say so about `PROPF`, `MODEL_PROPS`, `ALLOWF` and `budget`, which two models may share.
+What such a model says in its table `[image]` and has in its directory. The family says the rest, and most words of the model follow from its name, its code, its `installer_id` and its `slug`. `matrixCheck` names a word that is
+the one of another model, and a file that is not there. It cannot say so about `PROPF`, `MODEL_PROPS`, `ALLOWF` and `budget`, which two models may share.
 
-| recipe | `like` | words | files in `devices/NEW/image` |
+| recipe | family | keys of `[image]` | files in `devices/NEW/image` |
 | --- | --- | --- | --- |
-| `x50` | `g0111` | `MODEL` `PREFIX` `PCERT` `PROPF` `MPROPF`, and the fact `tag` | the two property files that `PROPF` and `MPROPF` name |
-| `rs20` | `g0063` | `MODEL` `NAME` `TAGP` `OTADEV` `ota_channel` `MPROPF` | the property file of `MPROPF` |
-| `rs30` | `g0155` | `MODEL` `NAME` `TAGP` `PRODUCT` `OTADEV` `ota_channel` `MPROPF`, `ALLOWF` and the fact `budget` if they are other ones | the property file of `MPROPF`, the list of `ALLOWF` if no other model has it |
-| `rs30` without updates | `g0104` | the same without `OTADEV` and `ota_channel` | the same |
-| `hb` without updates | `g0147` | `ADD_CODE` `MODEL_PROPS` `PROPF` `LPROPF` `build_id` `tag`, and the fact `uuid` | the property files of `PROPF` and `LPROPF`, `lumen_model_props.tsv`, every property file that this table names (`MODEL_PROPS` has the same ones), `lumen_model_props.rc` |
+| `x50` | `lines/titan` | none | the two property files `NEW_prop_pub.txt` and `NEW_model_prop.txt` |
+| `rs20` | `lines/rs20`, by the stock version | none | `NEW_model_prop.txt` |
+| `rs30` | `lines/rs30` or one of its lines | `budget` if it is another one, `word.ALLOWF` if another model has the same list. `product` in `[device]` | `NEW_model_prop.txt`, and `NEW_blobs_allow.txt` if no other model has it |
+| `rs30` without updates | `lines/mira` | the same. A model of another line takes the words about updates away as `devices/g0153` does | the same |
+| `hb` without updates | `lines/hb` | `flags` `uuid` `word.ADD_CODE` `word.MODEL_PROPS` `word.PROPF` `word.LPROPF` `word.build_id` `word.ota_channel` `word.tag`, as `devices/g0147` | the property files of `PROPF` and `LPROPF`, `lumen_model_props.tsv`, every property file that this table names (`MODEL_PROPS` has the same ones), `lumen_model_props.rc` |
 
 * `otacerts.zip`, the certificates for the updates of a model, is made by the task `otaCerts`.
 * `lumen_model_props.rc` has to be byte for byte what `LayerModelProps.rc` gives for the table: a fixed head, the notes of the table and one block for each of its rows.
   No task writes it. Begin with the one of G0147. The row `check model-props` of the recipe refuses any other one.
 * Three scripts that several recipes share know a projector by its code, and on another one they refuse the work: `lumen_hdmirx.sh` (what the panel says about the HDMI signal), `nui_fifo.sh` (the card
-  of the eye protection) and `lumen_edid.sh` (the sound formats that an HDMI input offers). The HB recipe puts `ADD_CODE` into the first two. For any other recipe the code of a model that needs
-  one of them has to be in the script before. `./gradlew check` asks `lumen_hdmirx.sh` for it, and nobody the other two.
+  of the eye protection) and `lumen_edid.sh` (the sound formats that an HDMI input offers). Whether a model belongs into such a list is said by its `[capabilities]`, and `modelTables` names every code that is
+  missing in a list or stands there by mistake. The HB recipe puts `ADD_CODE` into the first two itself. For any other recipe the code has to be in the script.
 
 ## What repeats it, and has to be there too
 
@@ -60,7 +58,7 @@ They are the second edit on purpose. A task writes them, a person looks at what 
 ./gradlew :image-plan:check
 ```
 
-`reviewedReport` comes first, because nothing else reads tables that are not reviewed. It prints each digest that is different and how many
+`reviewedReport` comes first, because nothing else reads tables that are not reviewed. It comes after `modelTables`. It prints each digest that is different and how many
 models, layouts and packages there are now. A digest of a table that you did not mean to change says that a row of another model was changed. `layerReport` leaves the whole plan of each model in `build/layer/plans/`. The one of the new model is new, and no other one may differ from the file in `layer/plans/`.
 Compare it with the plan of the model that it is like: `diff layer/plans/LIKE.tsv layer/plans/NEW.tsv` shows everything that the new model changes. The questions of its recipe
 (`layer/questions.tsv`) and what is left for it (`layer/left.tsv`) come along. Only a flag that no other model of the recipe has can need rows of its own there.
@@ -94,22 +92,24 @@ catalog, and the word `store`, and the same commit raises the version in the sou
 | `missing or unreviewed snapshot: registry.toml`, `PIN` in `matrixCheck` | the tables are not those in `Reviewed.kt`. Run `reviewedReport` |
 | `controlled inventory differs from reference, now ...` in `verifyTreeControls` | the one digest that `reviewedReport` does not write. Put the one that it says to `tree-controls` in `Reviewed.kt` |
 | `NO_ROW` in `matrixCheck` | the table that it names has no row for this pair. |
-| `ambiguous rule source`, `missing refusal` | the numbers in `revisions.tsv` are not unique, or the row `ANY` is not there |
+| `registry.toml line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not the tables. Run it with `-PmodelTablesWrite=true` and read what has changed |
+| `[release] install: no line for CODE STOCK` | nobody has decided whether this stock may be installed for good. The line can say `refuse` |
+| `SCRIPT does not name CODE, and [capabilities] ...` | the model can do what this script does, and the script refuses it. Add the code to its list, or correct the word in the family |
+| `[image] has an unknown key ...`, `[capabilities] ..., which no program asks for` | a key is written wrong, or its reader is gone |
 | `live-starts.tsv has no record that this stock was ever started on a projector ...` in the plan of a beta | the stock has no row there. See above what its source is |
 | `live-starts.tsv line N: ...` | this row is about a pair that is not declared, about one that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
 | `CODE` in `matrixCheck` | a package would go out with a lower version code or another name than in the release that `published/codes.tsv` names. Raise its version. See `PublishedCodes.kt` |
 | `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs none |
-| `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv` |
-| `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in `layer/models.tsv`, see [layer/FORMAT.md](layer/FORMAT.md#modelstsv) |
+| `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv`. Run `modelTables` |
+| `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in the table `[image]` of its `model.toml` or its family, see [layer/FORMAT.md](layer/FORMAT.md#modelstsv) |
 | `FILE signing.tsv line N: devices/NEW/certs/platform.x509.pem` in `matrixCheck` | the public certificate of the model is not there, or its recipe has no key of its own. `tools/devices/gen_device_keys.sh` makes the key once, on the computer that has the others. A new recipe needs its rows in `layer/signing.tsv` |
 | `UNUSED ... which no model needs` in `matrixCheck` | the code has an editor, a word or an operation that no table uses any more. Take it out of the code too |
-| `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name. `like` brings them along until the new model says its own |
-| `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | the flags in `layer/models.tsv` or the switches of the apps are those of no model with the same recipe |
-| `label pairs differ from the registry` | a stock has no row in `app-labels.tsv` |
+| `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
+| `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
 | `REVIEWED plans/NEW.tsv ...` | the tables give another plan than the reviewed one, or nobody has reviewed one. The message has the first line that differs as both have it. Run `layerReport`, look at the difference and copy the file |
 | `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
-| `ROW` in `matrixCheck` | the row in this line of `app-labels.tsv`, `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the pairs that take it are left out. A build says the same as `app-labels.tsv line N: ...` |
+| `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the pairs that take it are left out. A build says the same as `revisions.tsv line N: ...` |
 | `there is no package of LumenX for NEW` | the packages were made before the model was there, or only some of them. Run `./gradlew apps` |
 | `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it`, `beside the packages of apps.tsv lies the foreign ...` | the directory with the packages is a mixture of two builds, or somebody has put something into it. Run `./gradlew apps` |
 | `INPUT_UNKNOWN` | a row of a recipe names a file that is not in the checkout, not in `inputs.lock` and not one that the build makes |

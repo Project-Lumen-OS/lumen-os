@@ -92,7 +92,7 @@ tag and the commit of one model after its dry run, and without it nothing is pub
 
 ```sh
 python3 -B tools/release/wave.py check --tags tags.txt       # the table against the registry and the releases
-python3 -B tools/release/wave.py candidates                  # the lines `candidates` for image-plan/registry.toml
+python3 -B tools/release/wave.py candidates                  # the lines `candidates` for each devices/<model>/model.toml
 python3 -B tools/release/wave.py run --work DIR --images image-plan/build/images
 python3 -B tools/release/wave.py sign DIR/ask                # on the signing computer, then the queue again
 python3 -B tools/release/wave.py go --work DIR g0111 TAG COMMIT

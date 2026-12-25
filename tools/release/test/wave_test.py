@@ -49,7 +49,7 @@ class Table(unittest.TestCase):
 
     def test_candidates(self):
         rows = {"g0070": {"next": "1.0.10-beta2", "decision": "a decision"}}
-        self.assertEqual(wave.candidates(rows, ["g0070"]), ["[model_g0070]", "candidates = ['v1.6.3 1.0.10-beta2 a decision']"])
+        self.assertEqual(wave.candidates(rows, ["g0070"]), ["# devices/g0070/model.toml", "candidates = [", "    'v1.6.3 1.0.10-beta2 a decision',", "]"])
 
 
 class Queue(unittest.TestCase):

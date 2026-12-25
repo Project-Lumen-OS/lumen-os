@@ -3,7 +3,7 @@
 """wave.py: the betas of wave.tsv, from the signed images to the releases, as one queue on one build computer.
 
     wave.py check [--tags FILE]             wave.tsv against the registry, and with the tag names of GitHub (one in a line) against what is out
-    wave.py candidates [MODEL ...]          the lines `candidates` for image-plan/registry.toml, without which no release version is built
+    wave.py candidates [MODEL ...]          the lines `candidates` for the table [release] of each model.toml, without which no release version is built
     wave.py run --work DIR --images DIR [MODEL ...] [--publish] [--free-gib N]
                                             every model as far as it gets, all of the table without a name. Run it again to go on
     wave.py status --work DIR [MODEL ...]   how far each model is and what it waits for
@@ -105,11 +105,11 @@ def table_problems(rows, tags=None):
 
 
 def candidates(rows, names):
-    """the lines for image-plan/registry.toml: every stock of a model has its candidate, the image is the same one"""
+    """the lines for the table [release] of devices/<model>/model.toml: every stock of a model has its candidate, the image is the same one"""
     out = []
     for m in names:
-        out += ["[model_%s]" % m, "candidates = [%s]" % ", ".join("'%s %s %s'" % (stock, rows[m]["next"], rows[m]["decision"])
-                                                                for stock in devices.get(G, m)["vendor_firmware"])]
+        out += ["# devices/%s/model.toml" % m, "candidates = ["]
+        out += ["    '%s %s %s'," % (stock, rows[m]["next"], rows[m]["decision"]) for stock in devices.get(G, m)["vendor_firmware"]] + ["]"]
     return out
 
 

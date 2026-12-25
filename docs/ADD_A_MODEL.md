@@ -14,7 +14,7 @@ You need these facts of the original firmware. `adb shell getprop` prints them, 
 | `ro.board.platform`, `ro.vndk.version`, `ro.product.cpu.abi` | the chip, the Android version of the vendor part, 64 or 32 bit |
 | `ro.vendor.build.version.incremental` or the version in the settings | the stock version |
 
-Then look for the most similar model in `image-plan/registry.toml` and in `vendors/<vendor>/lines`: the same chip, the same interface to the hardware, the same menu in the original settings. It is `like` below. If there is none, read [the last chapter](#no-model-is-like-it) first.
+Then look for the most similar model in `vendors/<vendor>/lines` and in `image-plan/registry.toml`: the same chip, the same interface to the hardware, the same menu in the original settings. Here it is `g0063`. If there is none, read [the last chapter](#no-model-is-like-it) first.
 
 Never copy a file of the original firmware into the repository. Values, names and SHA-256 are fine.
 
@@ -28,7 +28,7 @@ cp devices/g0063/image/g0063_model_prop.txt devices/g0990/image/g0990_model_prop
 
 | file | what has to be changed |
 |---|---|
-| `model.toml` | code, name, short name (`rs20plus` becomes `rs20x`) everywhere, `extends` for the family of the firmware. The tables `catalog`, `installer` and `ota` belong to a release |
+| `model.toml` | what the model is, see below |
 | `menu.json` | `device`, `model`, and what the menu has more or less than its family |
 | `image/g0990_model_prop.txt` | the properties that the original firmware sets for this model only |
 | `certs/ota.x509.pem` | the public certificate of its updates. No two models may have the same one. Whoever publishes has the key and makes it. For a first image make one yourself, and keep no key: |
@@ -38,60 +38,68 @@ openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 10000 -subj "/CN=G0990 t
     -keyout /dev/null -out devices/g0990/certs/ota.x509.pem
 ```
 
-Two places outside of the folder name each model too. Copy the row of the similar one in `devices/_control/vcontrol.tsv` (the phone remote of XGIMI), and add the code to `MODELS` in `apps/core/lumen-signal/image/lumen_hdmirx.sh` if the firmware tells the format of the HDMI signal. Then write the files that are made from the folders and tables:
+### model.toml
+
+This file and those of its families are the only description of a model. `extends` names the nearest family, here the one of the stock version. For each key of the tables below the word of the nearest folder counts, and an empty text `''` takes away what a family says. So a model says only what is different.
+
+| table | what it says |
+|---|---|
+| `[facts]` | texts that several tables of this file name with `{ fact = 'slug' }`. `slug` is the short name in tags and file names (`rs20plus` becomes `rs20x`) |
+| `[device]` | the projector: `name`, `models` (its codes, the first one is the name of the folder), `installer_id`, and what differs from its family. `apps` is the one list of the apps in its image, `vendor_firmware` that of the stock versions, `product` the product name of its stock firmware |
+| `[image]` | what its image is made of: `recipe`, `base`, `uffd` (does the stock kernel have userfaultfd), `projector` (which build of the Projector, `ProjectorCase.kt`), `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv). `{codename}` `{code}` `{name}` `{id}` `{slug}` `{product}` stand for the model, `{platform_cert}` for the SHA-256 of `certs/platform.x509.pem`. Any other name in braces belongs to the recipe |
+| `[capabilities]` | what a script of the image has to know and cannot see on the projector, see `Capability.kt`. Mostly the family says it |
+| `[release]` | the decisions of the owner about this model. No family can have this table, because nothing of it follows from a sister |
+| `[catalog]` `[installer]` `[ota]` | belong to a release |
+
+The model of the example needs no table `[image]`, because the family of the RS 20 has all of its words. What it says for itself is:
+
+```toml
+extends = 'vendors/xgimi/firmware/rs20-1.6.52'
+
+[facts]
+codename = 'g0990'
+name = 'XGIMI RS 20 X'
+slug = 'rs20x'
+
+[device]
+codename = { fact = 'codename' }
+name = { fact = 'name' }
+models = 'G0990'
+installer_id = 'rs20x'
+# ... and the other keys of g0063 with the new name
+
+[release]
+decision = 'OPEN'
+install = [
+    'G0990 v1.6.52 dry',
+]
+```
+
+| key of `[release]` | what it says |
+|---|---|
+| `decision` | `OPEN`, `LIVE_ONLY` (never installed), `OUTSIDE_WAVE` (in no beta), `NEVER_PUBLISHED` or `HOLD` (no image at all) |
+| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. A pair without a line stops the build, and a version that is not named here is refused on the projector. A model with `install_flow = 'live'` has no such lines |
+| `starts` | `CODE STOCK SOURCE` for each stock that Lumen OS Live may start, with one of two sources: `catalog SERIAL, VERSION`, the published catalog that offers it, or `owner DD.MM.YYYY, WHERE IT IS WRITTEN`. It can come later. Until then the image can be built and its beta is closed |
+| `candidates` | `STOCK VERSION DECISION`, a version of a release that may be built. Without it every image is 0.0.0 |
+
+### The tables that are made of it
 
 ```sh
 git add devices/g0990
+./gradlew :image-plan:modelTables -PmodelTablesWrite=true
 python3 -B tools/devices/cast_models.py write
 python3 -B tools/stats/gen_models.py --write
 python3 -B tools/control/gen_vcontrol.py --write
 ./gradlew guards
 ```
 
-The guards look only at files that Git knows, so `git add` comes first.
+`modelTables` writes `registry.toml`, `revisions.tsv`, `layer/models.tsv`, `ci/live-starts.tsv` and the row of the Projector in `apps/packages.tsv`, all in `image-plan`. Nobody edits them by hand, and `guards` refuses one that says something else than the models. It also names a script that several models share and that does not know the new code: add it to the list there, as the message says.
 
-## 3. The rows for the image
+One place outside of the folder names each model too: copy the row of the similar one in `devices/_control/vcontrol.tsv` (the phone remote of XGIMI) before the third generator runs. The guards look only at files that Git knows, so `git add` comes first.
 
-All in `image-plan`, columns are separated by tabs.
+All other apps are those of its sisters. If one is not, `assembleApps` names it and the files that are different. Which words a model of another recipe needs is in [the table of the recipes](../image-plan/ADDING_A_MODEL.md#the-words-and-files-of-each-recipe).
 
-`registry.toml`, beside its sisters. `parent` has everything that it shares with them, `layer_rs20_1_6_52` here also the stock version:
-
-```toml
-[model_g0990]
-parent = 'layer_rs20_1_6_52'
-brand = 'xgimi'
-members = 'g0990'
-recipe = 'rs20'
-revision = 'g0990'
-beta = 'REVIEW_ONLY'
-```
-
-`revisions.tsv`, may it be installed for good? `DRY` is the word for a model that nobody has tried yet. The fifth column is the next free number:
-
-```
-g0990	g0990	1.6.52	DRY	351	0
-g0990	g0990	ANY	REFUSE	352	0
-```
-
-`app-labels.tsv`: `g0990	v1.6.52	u:object_r:system_file:s0`, as its sisters have it.
-
-`apps/packages.tsv`: `Projector-g0990	LumenProjector	g0990`. All other apps are those of its sisters. If one is not, `assembleApps` names it and the files that are different.
-
-`layer/models.tsv`, first `like`, then only what is different:
-
-```
-g0990	like	g0063
-g0990	word.MODEL	G0990
-g0990	word.MPROPF	devices/g0990/image/g0990_model_prop.txt
-g0990	word.NAME	XGIMI RS 20 X
-g0990	word.OTADEV	rs20x
-g0990	word.TAGP	rs20x
-g0990	word.ota_channel	rs20x-test
-```
-
-Which words a model of another recipe needs is in [the table of the recipes](../image-plan/ADDING_A_MODEL.md#the-words-and-files-of-each-recipe).
-
-## 4. Look at what the tables give
+## 3. Look at what the tables give
 
 Two files are written by a task and copied by a person, so that nobody changes another model without seeing it:
 
@@ -104,17 +112,17 @@ git status image-plan/layer/plans                                        # one n
 diff image-plan/layer/plans/g0063.tsv image-plan/layer/plans/g0990.tsv   # only names and own files
 ```
 
-A changed plan of another model is a mistake in one of the rows. Now everything can be asked:
+A changed plan of another model is a mistake in a family. Now everything can be asked:
 
 ```sh
 ./gradlew check
 ```
 
-It names every row that is missing or wrong with its table and line. [ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md#if-something-is-missing) explains the messages.
+It names everything that is missing or wrong with its table and line. [ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md#if-something-is-missing) explains the messages.
 
-## 5. The first image
+## 4. The first image
 
-An image stands on an Android base that the project does not give out ([BASE.md](BASE.md)). **Without it you are done with step 4**: open the pull request, and we make the image and its row in `reviews.tsv`. If you have built a base of your own, add `-Pbase=<directory>` to the first two commands and look at the result, but do not copy `reviews.tsv`: its rows are about our base.
+An image stands on an Android base that the project does not give out ([BASE.md](BASE.md)). **Without it you are done with step 3**: open the pull request, and we make the image and its row in `reviews.tsv`. If you have built a base of your own, add `-Pbase=<directory>` to the first two commands and look at the result, but do not copy `reviews.tsv`: its rows are about our base.
 
 ```sh
 ./gradlew image -Pmodel=g0990
@@ -133,7 +141,7 @@ It also has new rows for other models if one of their packages has changed since
 
 For the list in the workflow of the images run `./gradlew :image-plan:imageForms -PimageFormsWrite=true`.
 
-## 6. What the script tests ask for
+## 5. What the script tests ask for
 
 `./gradlew hostSuites` ([TESTING.md](TESTING.md)) holds the data of a model against facts of its original firmware. It needs:
 
@@ -150,11 +158,11 @@ For the list in the workflow of the images run `./gradlew :image-plan:imageForms
 
 ## Another stock version of a model
 
-The version in `stock` of the registry (or of the layer that it comes from), a row in `revisions.tsv` and one in `app-labels.tsv`, then steps 4 and 5. If the hardware interface has changed with it, the model needs its own table in `vendors/<vendor>/hal-tables`.
+The version in `vendor_firmware` of the model (or of the family that it comes from), a line about it in `install` of every model that has it, `modelTables`, then steps 3 and 4. If the hardware interface has changed with it, the model needs its own table in `vendors/<vendor>/hal-tables`.
 
 ## No model is like it
 
-**A new family of a known brand:** a folder in `vendors/<vendor>/lines/<family>` with `<family>.toml`, its menu layer `<family>.menu.json` and its files in `image/`. Models name it with `extends`. In `registry.toml` it is a `[layer_...]` with the keys that its models share.
+**A new family of a known brand:** a folder in `vendors/<vendor>/lines/<family>` with `<family>.toml`, its menu layer `<family>.menu.json` and its files in `image/`. Models name it with `extends`.
 
 **A new brand:** `vendors/<vendor>` with `vendor.conf` (name, the property with the model code, the interfaces to the hardware) and `live.conf` (how Lumen OS Live finds out what the projector is). [vendors/jmgo](../vendors/jmgo) is a small example with one model, `devices/kd11cn`.
 

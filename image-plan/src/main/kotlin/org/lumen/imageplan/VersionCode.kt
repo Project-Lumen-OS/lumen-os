@@ -16,8 +16,8 @@ data class ReleaseVersion(val major: Int, val minor: Int, val patch: Int, val ma
 }
 
 /**
- * How a version becomes the number that an installed system compares. registry.toml names the rule of a recipe, and a model whose
- * releases began with other numbers. Null where a rule has no number for a version: a beta goes to 49 and a candidate to 48.
+ * How a version becomes the number that an installed system compares. registry.toml names the rule of a model if it is not the usual one, and the contract
+ * of the layer holds it to the texts of its recipe. Null where a rule has no number for a version: a beta goes to 49 and a candidate to 48.
  */
 enum class VersionCode {
     /** A beta before a candidate before the release itself. */

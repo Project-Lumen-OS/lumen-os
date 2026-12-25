@@ -80,7 +80,7 @@ All these rules are those of **one commit** of `main`, which the owner has writt
 
 Releases of one model go out in the order of their images, and an older one that comes later is refused. A publication with an unknown end stops the queue of its model until a person has looked: `:image-plan:imageQueueClose -PimageModel=<model> -PimageTicket=<number> -PimageLooked=nothing-published`. What waits behind it goes out then.
 
-A stable follows a published beta of the same pair, its code is above every known one, and `stable-admitted.tsv` has to name the pair. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`beta`, `boundary` and `flow` in `registry.toml`).
+A stable follows a published beta of the same pair, its code is above every known one, and `stable-admitted.tsv` has to name the pair. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
 
 ## Without GitHub
 

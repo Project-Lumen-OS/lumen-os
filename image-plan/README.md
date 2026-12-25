@@ -41,13 +41,16 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | table | what it says |
 | --- | --- |
 | [registry.toml](registry.toml) | every model: brand, line, recipe, file system, stocks, apps, and what the owner has decided about it |
-| `revisions.tsv` `app-labels.tsv` `app-operations.tsv` | which stock may be installed how, the label of the packages of a pair, and where a recipe puts them |
+| `revisions.tsv` `app-operations.tsv` | which stock may be installed how, and where a recipe puts the packages |
 | [apps/packages.tsv](apps/packages.tsv) | the packages that are built. Which of them a model gets, and its version, is said by the recipes of the apps, see [README-apps.md](README-apps.md) |
 | [layer/](layer/FORMAT.md) | the system layer: recipes, the facts of each model, the questions about the finished tree, and the reviewed plan of each model |
 | `layer/bases.tsv` `bases/<name>/` | the three Android bases and the records about each: every node, what it was built from, what proves it, which files may have capabilities |
 | `layer/signing.tsv` | which key takes the place of which certificate, and where its public certificate lies |
 | `restored-bases.tsv` | the decision about the one base whose list of files is lost |
 | `reviews.tsv` | what a person has looked at for each pair of a model and a stock |
+
+Nobody writes `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/models.tsv` and the Projectors in `apps/packages.tsv` by hand. What a model is stands in `devices/<model>/model.toml` and in the files of its families, and
+`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTree.kt`, `ModelTables.kt`). Without the property the task compares them, as `guards` and `check` do.
 | `published/` | the version codes that went out, and what a release may lack against the one before |
 | `src/main/kotlin/org/lumen/imageplan/Reviewed.kt` | the digests of the reviewed tables. `reviewedReport` writes it |
 

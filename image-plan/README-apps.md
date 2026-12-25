@@ -21,13 +21,13 @@ The task runs again only if a file below `apps`, `devices`, `vendors`, `support/
 
 ## Where a recipe is
 
-The apps of a model are in `registry.toml`. For each of them the first recipe counts that is found in
+The apps of a model are in `apps` of its `model.toml` or of its family. For each of them the first recipe counts that is found in
 
 1. `devices/<model>/app/<App>.layers`,
 2. the same below the families of the model, the nearest one first: `vendors/<vendor>/<axis>/<family>/app/<App>.layers`. The chain is the key `extends` in their TOML files, `devices/<model>/model.toml` and `<family>/<family>.toml`,
 3. `app.layers` beside the sources of the app, which is the same for all models.
 
-`apps/packages.tsv` has the key of every package with the app and one model that stands for all that get it, or `-` for an app that no image has. Most models share a package. A model whose recipe gives a tree that is the same as no package is refused, with the files that differ: its app then needs a key of its own.
+`apps/packages.tsv` has the key of every package with the app and one model that stands for all that get it, or `-` for an app that no image has. Most models share a package. A model whose recipe gives a tree that is the same as no package is refused, with the files that differ: its app then needs a key of its own. The rows of the Projector follow from the models, see `modelTables`.
 
 ## The words of a recipe
 
@@ -89,7 +89,7 @@ top       apps/clock
 skip      test/ README*.md app.layers
 ```
 
-`-Papp=LumenClock` works at once. For the images add it to `buildApps` in `registry.toml` and give it a key in `apps/packages.tsv`.
+`-Papp=LumenClock` works at once. For the images add it to `apps` in the table `[device]` of the models or families that get it, write the tables with `./gradlew :image-plan:modelTables -PmodelTablesWrite=true`, and give it a key in `apps/packages.tsv`.
 
 **Let one model have another build.** Give it a recipe of its own in `devices/<model>/app/`, or data in its folder where the shared recipe says `{device}/`. Then give the package a key.
 

@@ -9,7 +9,7 @@
 | `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates. A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
 | `platform/` | files and kernel modules for every image, whoever made the projector |
 | `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases. In `gmsprops` the Google sign-in helper of the images |
-| `image-plan/` | the build of packages and images: `registry.toml` lists the models, `layer/` says what an image has beside its base and its packages, `src/` is the program |
+| `image-plan/` | the build of packages and images: `registry.toml` has the facts of every model in one place, made of the files `model.toml`, `layer/` says what an image has beside its base and its packages, `src/` is the program |
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `installer/` | the installer for a computer. Only the Play 6 needs it |
@@ -28,7 +28,7 @@ A model takes everything from its families and says only what is different. `ext
 devices/g0111/model.toml  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  ->  vendors/xgimi/platforms/mt9681  ->  vendors/xgimi
 ```
 
-For the images the same thing stands in `image-plan/registry.toml`, where `parent` names the layer above.
+This is the only description of a model. The tables in `image-plan` about every model, such as `registry.toml` and `layer/models.tsv`, are made of these files by `./gradlew :image-plan:modelTables -PmodelTablesWrite=true` and committed, so that a change of a family is read there model by model. `./gradlew guards` refuses a table that is another one.
 
 Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives. `./gradlew guards` refuses the name of a model in shared code.
 
@@ -45,7 +45,7 @@ What a module is built from is here: [what Lumen Core offers](architecture/LUMEN
 1. The recipe `apps/home/app.layers` says which folders and modules make up the app. A model or a family can have a recipe of its own ([README-apps.md](../image-plan/README-apps.md)).
 2. `assembleApps` puts the source tree together: `image-plan/build/app-sources/trees/Home`. The list beside it says of every file where it came from.
 3. `apps` compiles the tree to a package.
-4. `image-plan/registry.toml` says which models have the app, and `image-plan/app-operations.tsv` where in the system it goes.
+4. `apps` in the `model.toml` of the model or of its family says which models have the app, and `image-plan/app-operations.tsv` where in the system it goes.
 5. `image` puts the packages and the layer on the Android base and packs all of it.
 
 **A file of the system**, for example `platform/image/lumen_kmod.rc`:

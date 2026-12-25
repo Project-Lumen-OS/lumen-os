@@ -16,10 +16,10 @@ Somebody who adds or changes a **rule** of the registry or of a table: a new fie
 |---|---|---|
 | `g0082` | 3 | The pair of a case that needs no other one is `v6.15.58`: arm64, EROFS, the Projector in `app/`, owner and label in the recipe. `v6.15.62` has the same apps at the same places, so only the pair itself tells the two apart. `v6.15.19` was only tried: `DeviceProof` refuses it. |
 | `g0171` | 3 | arm32, the Projector in `priv-app/`, only for Lumen Live. `v1.2.11` is open, the two others were only tried. |
-| `twin000` | 2 | Another model with the stocks, apps and places of `g0171`, and without its boundary: evidence and exceptions of one are none for the other. |
-| `eye000` | 3 | The recipe with includes, on arm64: LumenEyeGuard, both kinds of overlays, 17 apps. The records, layers and releases of `packInputsTest` are about it. `v1.0.3` has a verdict behind a switch. |
+| `twin000` | 2 | Another model with the stocks, apps and places of `g0171`, and open for everything: evidence and exceptions of one are none for the other. |
+| `eye000` | 3 | The recipe with includes, on arm64: LumenEyeGuard, both kinds of overlays, 17 apps. The records, layers and releases of `packInputsTest` are about it. |
 | `hb000` | 2 | A recipe that names neither owner nor label of a package, and an app that only a test image has. |
-| `ext4000` | 2 | ext4 in place of EROFS, no line, no device list, and a test app that has a package of its own. |
+| `ext4000` | 2 | ext4 in place of EROFS, no line, no beta, and a test app that has a package of its own. |
 | `other000` | 1 | Another maker: a stock of four numbers, the included recipe for everybody but xgimi, never published, no menu in its Projector. |
 | `line000` | 1 | Another line with the recipe of `g0082`: the same apps by name and other packages of three of them. |
 | `held000` | 1 | A held model: it has no layout, and every program refuses it. |
@@ -28,7 +28,7 @@ Together they give each package a place. A model that is taken out has to leave 
 
 ## The digests
 
-No program is told that these tables are not the real ones, and a build takes none of them. `Planner.unreviewed` reads the first four without asking for their review. For the suites that go through the programs of a build, `teachingModule` in `TeachingModule.kt` makes a module out of this directory, and the JVM of the suite answers the digest of each table with the reviewed one.
+No program is told that these tables are not the real ones, and a build takes none of them. `Planner.unreviewed` reads the three tables of the registry without asking for their review. For the suites that go through the programs of a build, `teachingModule` in `TeachingModule.kt` makes a module out of this directory, and the JVM of the suite answers the digest of each table with the reviewed one.
 
 Digests that have to be right:
 

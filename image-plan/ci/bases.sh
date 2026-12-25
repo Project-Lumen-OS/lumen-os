@@ -9,10 +9,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 : "${TOKEN:?}" "${GITHUB_API_URL:?}" "${GITHUB_REPOSITORY:?}" "${RUNNER_TEMP:?}"
 model=${1%%-*}
 [[ $model =~ ^[a-z0-9]+$ ]]
-# A model takes from the one that it is like what it does not say itself, see image-plan/layer/FORMAT.md.
-of() { awk -F '\t' -v model="$1" -v key="$2" '$1 == model && $2 == key { print $3 }' image-plan/layer/models.tsv; }
-like=$model base=$(of "$model" base)
-for _ in 1 2 3 4 5; do if [[ -z $base ]]; then like=$(of "$like" like); base=$(of "$like" base); fi; done
+base=$(awk -F '\t' -v model="$model" '$1 == model && $2 == "base" { print $3 }' image-plan/layer/models.tsv)
 [[ $base =~ ^[a-z0-9]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }
 wanted=" base-$base base-$base-files "
 # An image with code that is compiled for the boot classes of its base takes the compiler too, see imageInputs in image-plan/gradle/images.gradle.kts.

@@ -9,7 +9,7 @@
 #             model of the registry with updates: such a release has no channel file, and nobody installs it for good
 #   group     the order of publication: the groups one after the other, and Lumen OS Live gets its new list after each
 #   decision  open, or the word of the decision that releases this row. The same word stands in `candidates` of
-#             image-plan/registry.toml (wave.py candidates prints those rows). wave.py lets no model with the word open go
+#             devices/<model>/model.toml (wave.py candidates prints those lines). wave.py lets no model with the word open go
 # model	last	day	next	way	group	decision
 g0111	1.0.10-beta35	2026-12-19	1.0.10-beta36	ota	1	owner-20261225
 g0100	1.0.10-beta35	2026-12-19	1.0.10-beta36	ota	2	owner-20261225

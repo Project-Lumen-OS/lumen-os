@@ -10,7 +10,7 @@ No table has the digest of a file, so a changed file needs no second change here
 
 | file | rows |
 | --- | --- |
-| `models.tsv` | `model key value`, one fact in a row |
+| `models.tsv` | `model key value`, one fact in a row. Made of the tables `[image]` in the files `model.toml` and those of the families by `modelTables`, never written by hand |
 | `bases.tsv` | `base image source product published abi uffd`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv`. `abi` are its programs, `arm64` or `arm32`. `uffd` is `yes` if its boot classes are compiled for a kernel with userfaultfd |
 | `base-fixes.tsv` | `path sha256 fixes`: a package of the bases as it is without these fixes. The task `baseFixes` takes it out of the base and makes what the part `base_fixes` puts into it. No image with the version of a release may still have it, so a recipe that loses the part makes no release |
 | `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
@@ -21,12 +21,12 @@ No table has the digest of a file, so a changed file needs no second change here
 | `plans/<model>.tsv` | what the tables give for this model, as a person reviewed it |
 
 All of them are UTF-8 with tabs, a kind and a version in line 1 (`layer-recipe 2`), then a head, then the names of the columns. `-` is an
-empty cell. `LayerTables.audit()` refuses a file that is no known table, a table, input or row that no model uses, a word in a row of a model that this model
-does not take (one that came along with `like` may stay idle), and a flag that no condition of any table or text asks for.
+empty cell. `LayerTables.audit()` refuses a file that is no known table, a table, input or row that no model uses, a word that no model of its recipe
+takes (a family can bring one along that one of its models leaves), and a flag that no condition of any table or text asks for.
 
 ## models.tsv
 
-`like` (first row of a model: every fact of an earlier model, own rows replace it, own `flag` rows replace all of its flags. The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`), `recipe`,
+The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`. The keys: `recipe`,
 `base` (a row of `bases.tsv`), `uffd` (whether the stock kernel has `CONFIG_USERFAULTFD`: `yes`, `no`, or `unread` if nobody has seen its configuration. `platform/kernel/tools/kabi.py config` prints it from a boot image), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
 above the properties of the model), `uuid` (a text with words, from which the UUID follows. For a model with ext4 the UUID itself, with
 `word.hash_seed` and `word.reserve` beside it, the free bytes. The image is compared with these three), `tag` (its {tag}, of the public variant), `epoch`, `budget`, `labels` (`contexts` if
