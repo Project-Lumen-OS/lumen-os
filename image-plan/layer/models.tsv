@@ -25,7 +25,7 @@ g0063	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0063	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0063	word.TAGP	rs20plus
 g0063	word.ota_channel	rs20plus-test
-g0063	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0063	mark	# ---- XGIMI RS 20 Plus (G0063): the stock properties of this model
 g0063	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0063	tag	{TAGP}-{v}
 g0063	epoch	{bidepoch}
@@ -44,7 +44,7 @@ g0067	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0067	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0067	word.TAGP	rs20ultra
 g0067	word.ota_channel	rs20ultra-test
-g0067	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0067	mark	# ---- XGIMI RS 20 Ultra (G0067): the stock properties of this model
 g0067	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0067	tag	{TAGP}-{v}
 g0067	epoch	{bidepoch}
@@ -63,7 +63,7 @@ g0070	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0070	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0070	word.TAGP	t10
 g0070	word.ota_channel	t10-test
-g0070	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0070	mark	# ---- XGIMI T10 (G0070): the stock properties of this model
 g0070	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0070	tag	{TAGP}-{v}
 g0070	epoch	{bidepoch}
@@ -82,7 +82,7 @@ g0077	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0077	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0077	word.TAGP	rs20promaster
 g0077	word.ota_channel	rs20promaster-test
-g0077	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0077	mark	# ---- XGIMI RS 20 Pro Master (G0077): the stock properties of this model
 g0077	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0077	tag	{TAGP}-{v}
 g0077	epoch	{bidepoch}
@@ -101,7 +101,7 @@ g0078	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0078	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0078	word.TAGP	rs20ultramaster
 g0078	word.ota_channel	rs20ultramaster-test
-g0078	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0078	mark	# ---- XGIMI RS 20 Ultra Master (G0078): the stock properties of this model
 g0078	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0078	tag	{TAGP}-{v}
 g0078	epoch	{bidepoch}
@@ -120,7 +120,7 @@ g0079	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0079	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0079	word.TAGP	rs20plushighbrightness
 g0079	word.ota_channel	rs20plushb-test
-g0079	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0079	mark	# ---- XGIMI RS 20 Plus Highlight (G0079): the stock properties of this model
 g0079	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0079	tag	{TAGP}-{v}
 g0079	epoch	{bidepoch}
@@ -157,7 +157,7 @@ g0086	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0086	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0086	word.TAGP	rs20plusnew
 g0086	word.ota_channel	rs20plusnew-test
-g0086	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0086	mark	# ---- XGIMI RS 20 Plus New (G0086): the stock properties of this model
 g0086	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0086	tag	{TAGP}-{v}
 g0086	epoch	{bidepoch}
@@ -176,7 +176,7 @@ g0087	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0087	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0087	word.TAGP	rs20
 g0087	word.ota_channel	rs20-test
-g0087	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0087	mark	# ---- XGIMI RS 20 (G0087): the stock properties of this model
 g0087	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0087	tag	{TAGP}-{v}
 g0087	epoch	{bidepoch}
@@ -195,7 +195,7 @@ g0088	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0088	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0088	word.TAGP	rs20pro
 g0088	word.ota_channel	rs20pro-test
-g0088	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0088	mark	# ---- XGIMI RS 20 Pro (G0088): the stock properties of this model
 g0088	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0088	tag	{TAGP}-{v}
 g0088	epoch	{bidepoch}
@@ -214,7 +214,7 @@ g0089	word.OTA_GATE	vendors/xgimi/lines/rs20/image/ota_gate.conf
 g0089	word.PROPF	vendors/xgimi/lines/rs20/image/rs20_prop.txt
 g0089	word.TAGP	rs20promaxhighbrightness
 g0089	word.ota_channel	rs20promaxhb-test
-g0089	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0089	mark	# ---- XGIMI RS 20 Pro Max Highlight (G0089): the stock properties of this model
 g0089	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0089	tag	{TAGP}-{v}
 g0089	epoch	{bidepoch}
@@ -229,11 +229,13 @@ g0100	word.BLOBS_CONF	devices/g0111/image/blobs.conf
 g0100	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 g0100	word.MODEL	G0100
 g0100	word.MPROPF	devices/g0111/image/x50max_model_prop.txt
+g0100	word.NAME	XGIMI X50 Ultra Max
 g0100	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0100	word.PCERT	9eaca977d74fd750c0ed1f6d4e89579cb93dcc2354eae83d60f9d4694da6ab4d
 g0100	word.PREFIX	x50max
-g0100	word.PROPF	devices/g0111/image/x50max_prop_pub.txt
-g0100	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0100	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
+g0100	word.VPROPF	vendors/xgimi/image/vendor_log_prop.txt
+g0100	mark	# ---- XGIMI X50 Ultra Max (G0100): the stock properties of this model
 g0100	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 g0100	tag	x50max-{v}-pub
 g0100	epoch	1230768000
@@ -247,9 +249,9 @@ g0104	word.MODEL	G0104
 g0104	word.MPROPF	devices/g0104/image/g0104_model_prop.txt
 g0104	word.NAME	XGIMI AURA 3 Max
 g0104	word.PRODUCT	Product_oscar
-g0104	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0104	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0104	word.TAGP	aura3max
-g0104	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0104	mark	# ---- XGIMI AURA 3 Max (G0104): the stock properties of this model
 g0104	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0104	tag	{TAGP}-{v}-pub
 g0104	epoch	{bidepoch}
@@ -263,9 +265,9 @@ g0109	word.MODEL	G0109
 g0109	word.MPROPF	devices/g0109/image/g0109_model_prop.txt
 g0109	word.NAME	XGIMI MIRA 4K
 g0109	word.PRODUCT	Product_bollywood
-g0109	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0109	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0109	word.TAGP	mira4k
-g0109	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0109	mark	# ---- XGIMI MIRA 4K (G0109): the stock properties of this model
 g0109	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0109	tag	{TAGP}-{v}-pub
 g0109	epoch	{bidepoch}
@@ -279,9 +281,9 @@ g0110	word.MODEL	G0110
 g0110	word.MPROPF	devices/g0110/image/g0110_model_prop.txt
 g0110	word.NAME	XGIMI MIRA 4K Pro
 g0110	word.PRODUCT	Product_bollywoodpro
-g0110	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0110	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0110	word.TAGP	mira4kpro
-g0110	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0110	mark	# ---- XGIMI MIRA 4K Pro (G0110): the stock properties of this model
 g0110	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0110	tag	{TAGP}-{v}-pub
 g0110	epoch	{bidepoch}
@@ -296,11 +298,13 @@ g0111	word.BLOBS_CONF	devices/g0111/image/blobs.conf
 g0111	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 g0111	word.MODEL	G0111
 g0111	word.MPROPF	devices/g0111/image/x50_model_prop.txt
+g0111	word.NAME	XGIMI X50 Ultra
 g0111	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0111	word.PCERT	3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2
 g0111	word.PREFIX	x50
-g0111	word.PROPF	devices/g0111/image/x50_prop_pub.txt
-g0111	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0111	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
+g0111	word.VPROPF	vendors/xgimi/image/vendor_log_prop.txt
+g0111	mark	# ---- XGIMI X50 Ultra (G0111): the stock properties of this model
 g0111	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 g0111	tag	x50-{v}-pub
 g0111	epoch	1230768000
@@ -318,10 +322,10 @@ g0114	word.NAME	XGIMI RS30 Ultra
 g0114	word.OTADEV	g0114
 g0114	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0114	word.PRODUCT	Product_athena3ultra
-g0114	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0114	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0114	word.TAGP	rs30ultra-g0114
 g0114	word.ota_channel	g0114-test
-g0114	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0114	mark	# ---- XGIMI RS30 Ultra (G0114): the stock properties of this model
 g0114	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0114	tag	{TAGP}-{v}-pub
 g0114	epoch	{bidepoch}
@@ -339,10 +343,10 @@ g0115	word.NAME	XGIMI RS30 Ultra Max
 g0115	word.OTADEV	g0115
 g0115	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0115	word.PRODUCT	Product_athena3ultramax
-g0115	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0115	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0115	word.TAGP	rs30ultramax
 g0115	word.ota_channel	g0115-test
-g0115	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0115	mark	# ---- XGIMI RS30 Ultra Max (G0115): the stock properties of this model
 g0115	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0115	tag	{TAGP}-{v}-pub
 g0115	epoch	{bidepoch}
@@ -360,10 +364,10 @@ g0124	word.NAME	XGIMI RS30 Pro Max
 g0124	word.OTADEV	g0124
 g0124	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0124	word.PRODUCT	Product_athena3promax
-g0124	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0124	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0124	word.TAGP	rs30promax
 g0124	word.ota_channel	g0124-test
-g0124	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0124	mark	# ---- XGIMI RS30 Pro Max (G0124): the stock properties of this model
 g0124	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0124	tag	{TAGP}-{v}-pub
 g0124	epoch	{bidepoch}
@@ -381,10 +385,10 @@ g0125	word.NAME	XGIMI RS30 Pro
 g0125	word.OTADEV	g0125
 g0125	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0125	word.PRODUCT	Product_athena3pro
-g0125	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0125	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0125	word.TAGP	rs30pro
 g0125	word.ota_channel	g0125-test
-g0125	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0125	mark	# ---- XGIMI RS30 Pro (G0125): the stock properties of this model
 g0125	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0125	tag	{TAGP}-{v}-pub
 g0125	epoch	{bidepoch}
@@ -397,6 +401,7 @@ g0130	flag	lumen
 g0130	flag	ota
 g0130	flag	pub
 g0130	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
+g0130	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
 g0130	word.LPROPF	devices/g0130/image/hb_lumen_prop.txt
 g0130	word.MODEL_PROPS	devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt
 g0130	word.PROPF	devices/g0130/image/hb_prop.txt
@@ -416,6 +421,7 @@ g0147	flag	liveonly
 g0147	flag	lumen
 g0147	flag	pub
 g0147	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
+g0147	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
 g0147	word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
 g0147	word.MODEL_PROPS	devices/g0147/image/lumen_model_prop_mengqinpro.txt
 g0147	word.PROPF	devices/g0147/image/z6xpro_prop.txt
@@ -437,9 +443,9 @@ g0153	word.MODEL	G0153
 g0153	word.MPROPF	devices/g0153/image/g0153_model_prop.txt
 g0153	word.NAME	Dangbei S9 Ultra Max
 g0153	word.PRODUCT	Product_optimusprime
-g0153	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0153	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0153	word.TAGP	dangbeis9ultramax
-g0153	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0153	mark	# ---- Dangbei S9 Ultra Max (G0153): the stock properties of this model
 g0153	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0153	tag	{TAGP}-{v}-pub
 g0153	epoch	{bidepoch}
@@ -457,10 +463,10 @@ g0155	word.NAME	XGIMI RS30 Ultra Max Flagship
 g0155	word.OTADEV	rs30
 g0155	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0155	word.PRODUCT	Product_athena35ultramax
-g0155	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0155	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0155	word.TAGP	rs30ultramaxflagship
 g0155	word.ota_channel	rs30-test
-g0155	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0155	mark	# ---- XGIMI RS30 Ultra Max Flagship (G0155): the stock properties of this model
 g0155	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0155	tag	{TAGP}-{v}-pub
 g0155	epoch	{bidepoch}
@@ -478,10 +484,10 @@ g0168	word.NAME	XGIMI RS30 Pro Highlight
 g0168	word.OTADEV	g0168
 g0168	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0168	word.PRODUCT	Product_athena35pro
-g0168	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0168	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0168	word.TAGP	rs30prohighlight
 g0168	word.ota_channel	g0168-test
-g0168	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0168	mark	# ---- XGIMI RS30 Pro Highlight (G0168): the stock properties of this model
 g0168	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0168	tag	{TAGP}-{v}-pub
 g0168	epoch	{bidepoch}
@@ -499,10 +505,10 @@ g0169	word.NAME	XGIMI RS30 Ultra Flagship
 g0169	word.OTADEV	g0169
 g0169	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0169	word.PRODUCT	Product_athena35ultrafs
-g0169	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0169	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0169	word.TAGP	rs30ultraflagship
 g0169	word.ota_channel	g0169-test
-g0169	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0169	mark	# ---- XGIMI RS30 Ultra Flagship (G0169): the stock properties of this model
 g0169	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0169	tag	{TAGP}-{v}-pub
 g0169	epoch	{bidepoch}
@@ -520,10 +526,10 @@ g0170	word.NAME	XGIMI RS30 Ultra Highlight
 g0170	word.OTADEV	rs30ultra
 g0170	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0170	word.PRODUCT	Product_athena35ultrahl
-g0170	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0170	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0170	word.TAGP	rs30ultrahighlight
 g0170	word.ota_channel	rs30ultra-test
-g0170	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0170	mark	# ---- XGIMI RS30 Ultra Highlight (G0170): the stock properties of this model
 g0170	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0170	tag	{TAGP}-{v}-pub
 g0170	epoch	{bidepoch}
@@ -541,10 +547,10 @@ g0171	word.NAME	XGIMI RS30 Pro Flagship
 g0171	word.OTADEV	g0171
 g0171	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 g0171	word.PRODUCT	Product_athena35profs
-g0171	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt
+g0171	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0171	word.TAGP	rs30proflagship
 g0171	word.ota_channel	g0171-test
-g0171	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+g0171	mark	# ---- XGIMI RS30 Pro Flagship (G0171): the stock properties of this model
 g0171	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0171	tag	{TAGP}-{v}-pub
 g0171	epoch	{bidepoch}
@@ -559,11 +565,13 @@ h0061	word.BLOBS_CONF	devices/g0111/image/blobs.conf
 h0061	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 h0061	word.MODEL	H0061
 h0061	word.MPROPF	devices/h0061/image/h0061_model_prop.txt
+h0061	word.NAME	XGIMI TITAN Noir
 h0061	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 h0061	word.PCERT	84a69942218749e93265ba907d31af48e5d6a2d4f5957bb874a5975a1c7e7097
 h0061	word.PREFIX	titannoir
-h0061	word.PROPF	devices/h0061/image/h0061_prop_pub.txt
-h0061	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+h0061	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
+h0061	word.VPROPF	vendors/xgimi/image/vendor_log_prop.txt
+h0061	mark	# ---- XGIMI TITAN Noir (H0061): the stock properties of this model
 h0061	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 h0061	tag	titannoir-{v}-pub
 h0061	epoch	{bidepoch}
@@ -578,11 +586,13 @@ h0062	word.BLOBS_CONF	devices/g0111/image/blobs.conf
 h0062	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 h0062	word.MODEL	H0062
 h0062	word.MPROPF	devices/h0062/image/h0062_model_prop.txt
+h0062	word.NAME	XGIMI TITAN Noir Pro
 h0062	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 h0062	word.PCERT	7102d62c299d30c8aef1f4cd403bd89622ee94e854b320058cf4eb4ccb8efdbf
 h0062	word.PREFIX	titanpro
-h0062	word.PROPF	devices/h0062/image/h0062_prop_pub.txt
-h0062	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+h0062	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
+h0062	word.VPROPF	vendors/xgimi/image/vendor_log_prop.txt
+h0062	mark	# ---- XGIMI TITAN Noir Pro (H0062): the stock properties of this model
 h0062	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 h0062	tag	titanpro-{v}-pub
 h0062	epoch	{bidepoch}
@@ -597,11 +607,13 @@ h0063	word.BLOBS_CONF	devices/g0111/image/blobs.conf
 h0063	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 h0063	word.MODEL	H0063
 h0063	word.MPROPF	devices/h0063/image/h0063_model_prop.txt
+h0063	word.NAME	XGIMI TITAN Noir Max
 h0063	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 h0063	word.PCERT	a1503e4735cfecb76692c44950cb5dee45f226b2d5de57a0eb52c7634b126da9
 h0063	word.PREFIX	titanmax
-h0063	word.PROPF	devices/h0063/image/h0063_prop_pub.txt
-h0063	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt
+h0063	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
+h0063	word.VPROPF	vendors/xgimi/image/vendor_log_prop.txt
+h0063	mark	# ---- XGIMI TITAN Noir Max (H0063): the stock properties of this model
 h0063	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 h0063	tag	titanmax-{v}-pub
 h0063	epoch	{bidepoch}
@@ -617,7 +629,7 @@ kd11cn	word.MPROPF	devices/kd11cn/image/kd11cn_model_prop.txt
 kd11cn	word.OTA_GATE	devices/g0111/image/ota_gate.conf
 kd11cn	word.PCERT	286a7be5cecbddedf9edd613add693d4755296bb58a726ddd179eb5cb2faa89e
 kd11cn	word.PREFIX	kd11cn
-kd11cn	word.PROPF	devices/kd11cn/image/kd11cn_prop_pub.txt
+kd11cn	word.PROPF	devices/kd11cn/image/kd11cn_prop.txt
 kd11cn	word.VPROPF	platform/image/composer3_prefreeze_prop.txt
 kd11cn	mark	# ---- JMGO KD11CN (N5S Ultra Max) stock feature properties: devices/kd11cn/image/kd11cn_model_prop.txt
 kd11cn	uuid	lumen-jmgo:{tag}:{bid}:{base_sha256}
