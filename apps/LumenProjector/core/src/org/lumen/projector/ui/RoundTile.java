@@ -23,8 +23,7 @@ import org.lumen.ui.theme.Theme.Text;
 /**
  * One focusable Canvas tile of the round power menu (the long-press menu of Lumen OS 1.0, the stock-like look the
  * keeps): a disc with a line icon, the label, an optional value line. OK acts on the UP of a DOWN it received itself.
- * Shared by every power menu ({@code power.PowerMenu} of the gmpf and Play 6 families, lumen-menu {@code panel.PowerMenu}
- * of the X50 family) through {@link RoundTilePanel}. Main thread.
+ * A tile of lumen-menu's {@code panel.PowerMenu} through {@link RoundTilePanel}. Main thread.
  */
 public final class RoundTile extends View {
     public static final int ICON_POWER = 0, ICON_RESTART = 1, ICON_TIMER = 2, ICON_SLEEP = 3, ICON_SCREEN_OFF = 4;

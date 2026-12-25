@@ -400,8 +400,6 @@ public final class Theme {
         @ThemeColor public static final int BLACK_SCRIM_POWER_A = 0xB3000000;
         @ThemeColor public static final int BLACK_SCRIM_POWER_B = 0xD9000000;
         @ThemeColor public static final int BLACK_SCRIM_RECENTS = 0xE0000000;
-        @ThemeColor public static final int BLACK_SCRIM_SLEEP_A = 0xB3000000;
-        @ThemeColor public static final int BLACK_SCRIM_SLEEP_B = 0xD9000000;
         @ThemeColor public static final int BLACK_SCRIM_UPDATER = 0x99000000;
         @ThemeColor public static final int BLACK_SCRIM_X50 = 0x8F000000;
         @ThemeColor public static final int BLACK_SHADOW_FILES = 0xCC000000;
@@ -764,10 +762,6 @@ public final class Theme {
         @ThemeAlpha public static final float SCRIM_SKY_SCRIM_A = 0.8f;
         /** Variant of SCRIM: SkyView:308. */
         @ThemeAlpha public static final float SCRIM_SKY_SCRIM_B = 0.94f;
-        /** Variant of SCRIM: HbSleepTimerPanel:89. */
-        @ThemeAlpha public static final float SCRIM_SLEEP_A = 0.7f;
-        /** Variant of SCRIM: HbSleepTimerPanel:89. */
-        @ThemeAlpha public static final float SCRIM_SLEEP_B = 0.85f;
         /** Variant of SCRIM: NoticeActivity:30. */
         @ThemeAlpha public static final float SCRIM_UPDATER = 0.6f;
         /** Variant of SCRIM: WallColorWindows:70. */
@@ -1916,10 +1910,6 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_PAD_V_PANEL = 20;
         /** Variant of BUTTON_PAD_V: Look:52. */
         @ThemeDimen public static final int BUTTON_PAD_V_PARENTAL = 20;
-        /** Variant of BUTTON_PAD_V: SleepTimerCard:78. */
-        @ThemeDimen public static final int BUTTON_PAD_V_SLEEP_SUB = 6;
-        /** Variant of BUTTON_PAD_V: SleepTimerCard:79. */
-        @ThemeDimen public static final int BUTTON_PAD_V_SLEEP_SUB_BOTTOM = 18;
         /** Variant of BUTTON_PAD_V: Ui:91. */
         @ThemeDimen public static final int BUTTON_PAD_V_UPDATER = 24;
         /** Variant of CARD_PAD_H: MirrorActivity:430. */
@@ -2008,8 +1998,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_SETUP_QR_CARD = 20;
         /** Variant of CARD_PAD_V: Sheet:34. */
         @ThemeDimen public static final int CARD_PAD_V_SETUP_SHEET = 40;
-        /** Variant of CARD_PAD_V: SleepTimerCard:63. */
-        @ThemeDimen public static final int CARD_PAD_V_SLEEP = 36;
         /** Variant of CARD_PAD_V: StoreStyle. */
         @ThemeDimen public static final int CARD_PAD_V_STORE_MENU = 18;
         /** Variant of CARD_PAD_V: StoreStyle. */
@@ -2418,8 +2406,6 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_H_SETUP_NOTE = 24;
         /** Variant of PAGE_PAD_H: Tile:33. */
         @ThemeDimen public static final int PAGE_PAD_H_SETUP_TILE = 26;
-        /** Variant of PAGE_PAD_H: SleepTimerCard:62. */
-        @ThemeDimen public static final int PAGE_PAD_H_SLEEP = 24;
         /** Variant of PAGE_PAD_H: UpdaterActivity:57. */
         @ThemeDimen public static final int PAGE_PAD_H_UPDATER_A = 16;
         /** Variant of PAGE_PAD_H: UpdaterActivity:513. */

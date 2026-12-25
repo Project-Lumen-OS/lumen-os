@@ -12,12 +12,10 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * rs30-parity-system2: the stock General / About rows of the X50 family (colour vision on Android's colour correction,
- * the system temperature from TemperatureManager 6) and the sleep timer's stock warnings (core power/SleepAlarm, TimerHost, SleepNotice).
+ * the system temperature from TemperatureManager 6).
  */
 public final class SystemRowsTest {
     private static final Check CHECK = new Check("SystemRowsTest");
@@ -31,10 +29,9 @@ public final class SystemRowsTest {
         File gsi = new File(a[0]);
         // every model of the registry but the system gaps of test/family_gaps.tsv
         for (String[] m : FamilyModels.of("system")) adapter(m[1]);
-        warnings();
+        temperature();
         profiles(gsi);
         statics(gsi);
-        strings(gsi);
         CHECK.done();
     }
 
@@ -89,17 +86,7 @@ public final class SystemRowsTest {
                 && "on".equals(x.after.get(FeatureId.SETTINGS_HIGH_ALTITUDE)));
     }
 
-    static void warnings() {
-        long now = 1_000_000, at = now + 15 * 60_000L;
-        ok("5 minute notice at 300 s left (stock onTick 300..299)", Menu.sleepNoticeAt(at, Menu.SLEEP_WARN_BEFORE_MS, now) == at - 300_000);
-        ok("seconds countdown from 10 s left (stock onTick 10..9)", Menu.sleepNoticeAt(at, Menu.SLEEP_COUNTDOWN_MS, now) == at - 10_000);
-        ok("stock notice shown 10 s", Menu.SLEEP_NOTICE_MS == 10_000);
-        ok("a notice already past is not set", Menu.sleepNoticeAt(now + 200_000, Menu.SLEEP_WARN_BEFORE_MS, now) == -1
-                && Menu.sleepNoticeAt(now + 300_000, Menu.SLEEP_WARN_BEFORE_MS, now) == -1);
-        ok("no timer, no notice", Menu.sleepNoticeAt(0, Menu.SLEEP_COUNTDOWN_MS, now) == -1);
-        ok("seconds rounded up, never below 0", Menu.sleepSecondsLeft(now + 10_000, now) == 10 && Menu.sleepSecondsLeft(now + 9_001, now) == 10
-                && Menu.sleepSecondsLeft(now + 9_000, now) == 9 && Menu.sleepSecondsLeft(now, now) == 0 && Menu.sleepSecondsLeft(now - 5, now) == 0);
-        ok("every menu choice is longer than the notice", Arrays.stream(Menu.SLEEP_MINUTES).allMatch(m -> m == 0 || m * 60_000L > Menu.SLEEP_WARN_BEFORE_MS));
+    static void temperature() {
         ok("temperature text: unsigned vendor byte", "41 °C".equals(org.lumen.menu.TemperatureText.of(41)) && "200 °C".equals(org.lumen.menu.TemperatureText.of((byte) 200)));
     }
 
@@ -118,26 +105,9 @@ public final class SystemRowsTest {
     static void statics(File gsi) throws Exception {
         File src = new File(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector");
         File hal = new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector");
-        String timer = read(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/power/SleepAlarm.java")), timerHost = read(new File(src, "TimerHost.java"));
-        String notice = read(new File(src, "SleepNotice.java"));
         String gmpf = read(new File(hal, "Gmpf.java"));
         String calls = read(new File(hal, "GmpfCall.java"));
         String menu = read(new File(src, "X50Menu.java"));
-        ok("set() drops all three alarms first", timer.contains("am.cancel(pi);\n        am.cancel(pending(c, ACTION_WARN));\n        am.cancel(pending(c, ACTION_COUNTDOWN));"));
-        ok("the notice and the countdown alarms are set from the stock offsets",
-                timer.contains("long warn = host.warnAt(at, now);") && timerHost.contains("return Menu.sleepNoticeAt(at, Menu.SLEEP_WARN_BEFORE_MS, now);")
-                        && timer.contains("if (warn > 0) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, warn, pending(c, ACTION_WARN));")
-                        && timer.contains("long count = host.countdownAt(at, now);") && timerHost.contains("return Menu.sleepNoticeAt(at, Menu.SLEEP_COUNTDOWN_MS, now);")
-                        && timer.contains("if (count > 0) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, count, pending(c, ACTION_COUNTDOWN));"));
-        ok("a warning shows only for a pending timer while on", timer.contains("if (host.mayPress(at, pm != null && pm.isInteractive())) {")
-                && timer.indexOf("host.mayPress(at, pm != null") < timer.indexOf("host.notice(c, ACTION_WARN.equals(action), at);")
-                && timerHost.contains("X50Menu.host(c).show(minutes ? SleepNotice.minutes(c) : SleepNotice.countdown(c, at));"));
-        ok("the warning alarms never press the power key", timer.indexOf("host.press(") > timer.indexOf("if (!ACTION.equals(action)) return;"));
-        ok("OK stops the timer and says so", notice.contains("if (ok) SleepAlarm.stopFromNotice(app);")
-                && timer.contains("set(c, 0);\n        Family.sleepHost().stopped(c);")
-                && timerHost.contains("X50Menu.host(c).note(c.getString(R.string.sleep_timer_stopped));"));
-        ok("the 5 minute notice hides after the stock 10 s", notice.contains("R.string.sleep_warn_minutes), 0, Menu.SLEEP_NOTICE_MS)"));
-        ok("one button only (BACK closes, the timer goes on)", notice.contains("app.getString(R.string.sleep_timer_stop), null, ok -> {"));
         ok("high altitude: SystemManager 227 / 226 behind the settings.high_altitude guard",
                 gmpf.contains("extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, \"highAltitude\");\n        return call(GmpfCall.GET_HIGH_ALTITUDE_MODE, null, Parcel::readBoolean);")
                 && gmpf.contains("extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, \"highAltitudeSet\");\n        return call(GmpfCall.SET_HIGH_ALTITUDE_MODE, p -> p.writeBoolean(on), Parcel::readBoolean);")
@@ -154,26 +124,5 @@ public final class SystemRowsTest {
                 && Check.count(calls, "GmpfIface.TEMPERATURE") == 2);
         ok("colour vision: no copy in the X50 app (lumen-menu ModuleScreens reads and writes lumen-system ColourVision)",
                 !menu.contains("ColourVision"));
-    }
-
-    static String value(File f, String name) throws Exception {
-        Matcher m = Pattern.compile("<string name=\"" + name + "\">([^<]*)</string>").matcher(org.lumen.testkit.Check.strings(f));
-        return m.find() ? m.group(1) : null;
-    }
-
-    static void strings(File gsi) throws Exception {
-        File res = new File(gsi, "apps/LumenProjector/host/activity/res");
-        String[] dirs = res.list((d, n) -> n.equals("values") || n.startsWith("values-"));
-        Arrays.sort(dirs);
-        ok("18 locales", dirs.length == 18);
-        for (String d : dirs) {
-            File mine = new File(res, d + "/strings_sleep.xml");
-            File common = new File(gsi, "apps/LumenProjector/core/res/" + d + "/strings_power.xml");
-            String sec = value(mine, "sleep_warn_seconds");
-            ok(d + ": both warnings, the countdown with its number", value(mine, "sleep_warn_minutes") != null && sec != null && sec.contains("%1$d"));
-            ok(d + ": button and note = the common power_timer_cancel / power_timer_canceled",
-                    value(common, "power_timer_cancel") != null && value(common, "power_timer_cancel").equals(value(mine, "sleep_timer_stop"))
-                            && value(common, "power_timer_canceled").equals(value(mine, "sleep_timer_stopped")));
-        }
     }
 }

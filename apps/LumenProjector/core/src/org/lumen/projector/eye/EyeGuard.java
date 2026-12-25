@@ -65,7 +65,7 @@ import java.util.Locale;
  *    task; a beat that completes later than period/2 is logged (tune on the device). A 115(0)
  *    refused because sys.lumen.nui_fifo was not "ready" is retried every 1 s (up to 30 s) once it is.
  *  - SCREEN_OFF (or a 500 while the screen is off) removes the mask without 148; the vendor may
- *    still hold the light dimmed. Unless a 601 arrives first, the next lamp-on (PowerUi.onLampOn,
+ *    still hold the light dimmed. Unless a 601 arrives first, the next lamp-on (LampControl.lit,
  *    after SCREEN_ON) sends one gated 148(true) unconditionally (harmless when the light is on;
  *    PowerPolicy's own 147 -> 148 check covers only the no-STR path with 196 false).
  * Gate (Family.nuiReaderReady, sys.lumen.nui_fifo == ready, set by the lumen_nui_fifo service): 148, 152, 114
@@ -206,7 +206,7 @@ public final class EyeGuard {
     }
 
     /**
-     * PowerUi.onLampOn (any thread): the lamp is confirmed on after a wake. If the screen went off
+     * LampControl.lit (any thread): the lamp is confirmed on after a wake. If the screen went off
      * under the mask (or a 500 came while it was off) and no 601 followed, the vendor may still hold
      * the light dimmed: send one gated 148(true). Skipped while a new mask is up (the user restores).
      */

@@ -494,7 +494,7 @@ public final class DreamLamp {
     }
 
     /**
-     * Any thread (PowerUi.onLampOn, after PowerPolicy confirmed the lamp on): a restore that found
+     * Any thread (LampControl.lit: the lamp is confirmed on): a restore that found
      * the lamp off runs now instead of waiting for the SCREEN_ON poll.
      */
     public static void onLampOn() {

@@ -15,7 +15,7 @@ LAYERS_ROOT=$G   # the layer files themselves (the view below has them merged)
 sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$HERE/test/MenuSpecTest.java" "$HERE/test/MenuSnapshot.java" \
-  "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
+  "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" "$HERE/test/KeystoneStepTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
   "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
@@ -109,8 +109,7 @@ python3 -B "$HERE/test/stock_modes.py" "$LAYERS_ROOT" || red     # picture mode 
 python3 -B "$HERE/test/prokeys/pages.py" "$LAYERS_ROOT" || red
 # the stock "Turn off screen" (LampOff): one key and recovery rule for every app that offers lamp.off
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.LampOffTest || red
-# the remote power key an app receives (X50 family): one shared rule (PowerPress) and the stock power menu items
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.PowerPressTest || red
+# a power press during the start does nothing (BootKeys)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BootKeysTest "$HERE/test" || red
 # the brightness slider: LEFT at its minimum asks like Boost (SliderOff), LEFT again while the hint is up goes the
 # "Turn off screen" row's own way (menu closes first), lamp.off only. Boost asks through the same PressAgain
@@ -230,12 +229,6 @@ mkdir -p "$OUT/outputs"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" -cp "$OUT/outputs" \
   "$HERE/src/org/lumen/menu/sound/OutputRefresh.java" "$HERE/test/outputs/OutputRefreshTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/outputs" org.lumen.menu.sound.OutputRefreshTest "$G" || red
-# the power menu's Power off of every family is Android's shutdown (Halt), never the power key's sleep (a user report)
-mkdir -p "$OUT/halt"
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/halt" "$HERE/src/org/lumen/projector/panel/Halt.java" \
-  "$HERE/test/halt/stubs/android/os/PowerManager.java" "$HERE/test/halt/stubs/android/content/Context.java" \
-  "$HERE/test/halt/stubs/android/util/Log.java" "$HERE/test/halt/HaltTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT/halt" org.lumen.projector.panel.HaltTest || red
 # snapshots without a profile are stale
 for s in "$HERE"/test/snapshots/*.txt; do
   [ -f "$s" ] || continue

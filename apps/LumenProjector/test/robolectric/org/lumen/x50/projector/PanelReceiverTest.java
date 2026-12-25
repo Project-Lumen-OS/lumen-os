@@ -32,8 +32,7 @@ public final class PanelReceiverTest {
     }
 
     @Test
-    public void theSleepTimerIsInAllSettingsAndAnUnknownTileIsTheCard() {
-        assertThat(home("sleep_timer", null)).isEqualTo(MenuSpec.GENERAL);
+    public void anUnknownTileIsTheCard() {
         assertThat(home("reboot", "eye")).isNull();
     }
 

@@ -18,7 +18,7 @@ import java.io.FileReader;
  * The vendor half of every Android sleep of the X50 family (App SCREEN_OFF, whatever put Android to sleep: the power
  * key, the timer, CEC, the idle timeout), in the stock mode the vendor flags choose ({@link SleepSequences#sleep}).
  * <p>STR (the normal case): as stock xgimiPrepareSleep inside goToSleep. A sleep Lumen starts (the power key path,
- * Standby.press, and every org.lumen.hdmi.SleepSource sleep) sends it BEFORE the system power key / goToSleep
+ * X50KeySleep, and every org.lumen.hdmi.SleepSource sleep) sends it BEFORE the system power key / goToSleep
  * ({@link #beforeSleep}), so it comes before the framework's ARC termination and {@code <Standby>} as on stock; a sleep
  * Lumen did not start (an incoming CEC {@code <Standby>}, adb) sends it at SCREEN_OFF. A partial wake lock (at most
  * {@link #HOLD_MS}) keeps the kernel from suspending before the vendor answered, so the prepare always comes before
@@ -153,7 +153,7 @@ final class X50Sleep {
         c.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, how, 0);
     }
 
-    /** The stock power off of a sleep has started (Standby.press then sends no power key). */
+    /** The stock power off of a sleep has started (X50KeySleep then sends no power key). */
     static boolean poweringOff() {
         return sPoweringOff;
     }

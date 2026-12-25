@@ -9,8 +9,9 @@
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
-//                    serial port writes
+//                    serial port writes; X50KeySleepTest: how it sleeps
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
+//                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {
     id("lumen.host-test")
@@ -32,7 +33,7 @@ lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-me
     "org/lumen/projector/panel/HidlMenuRules.java",
     *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
-// the cards reach the menu through its OK key, and the menu reaches into most of the shared modules
+// the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
 val host = lumen.gsi.resolve("apps/LumenProjector/host/activity")
 val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
@@ -40,7 +41,8 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + core.resolve("src")
     + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
-    "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java")
+    "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
+    "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)

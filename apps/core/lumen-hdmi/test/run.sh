@@ -86,7 +86,7 @@ done
 # <Active Source> first)
 direct=$(grep -rlE --include=*.java "\.goToSleep\(SystemClock" "$G/apps/core" "$G/apps/LumenProjector" "$G/vendors" 2>/dev/null \
   | grep -v "/build/" | grep -v "/test/" | grep -vF "apps/core/lumen-hdmi/src/org/lumen/hdmi/SleepSource.java" \
-  | grep -vF "apps/LumenProjector/core/src/org/lumen/projector/power/Play6PowerKey.java" || true)
+  | grep -vF "vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/power/Play6Sleep.java" || true)
 # (Play 6: its recipe has no lumen-hdmi and no lumen-cec, so its power key has no CEC frame to send first)
 if [ -n "$direct" ]; then echo "FAIL goToSleep outside SleepSource: $direct"; fail=1; fi
 [ $fail -eq 0 ] || exit 1

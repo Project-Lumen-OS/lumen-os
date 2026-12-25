@@ -173,11 +173,6 @@ public final class X50SleepTest {
         String sleep = read(new File(src, "X50Sleep.java"));
         ok("X50 App: the vendor step of a Lumen sleep is X50Sleep.beforeSleep (stock order, cec-fix-1127)",
                 appSrc.contains("org.lumen.hdmi.SleepSource.setVendorPrepare(X50Sleep::beforeSleep);"));
-        File st = new File(src, "Standby.java");
-        String standby = read(st.exists() ? st : new File(gsi, "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Standby.java"));
-        ok("Standby.press: <Active Source> and the vendor step before the power key",
-                standby.indexOf("SleepSource.beforeSleep(sApp)") > 0
-                        && standby.indexOf("SleepSource.beforeSleep(sApp)") < standby.indexOf("sendKeyDownUpSync(KeyEvent.KEYCODE_POWER)"));
         int bs = sleep.indexOf("static void beforeSleep(Context c)");
         ok("X50Sleep.beforeSleep: STR only (the light standby stays at SCREEN_OFF), the prepare, a bounded wait",
                 bs > 0 && sleep.indexOf("SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;", bs) > 0

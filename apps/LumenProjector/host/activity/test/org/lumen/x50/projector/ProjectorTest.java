@@ -1438,8 +1438,6 @@ public final class ProjectorTest {
         ok("eye text", "eye_off".equals(Menu.eyeKey(false, 0)) && "eye_on_follow".equals(Menu.eyeKey(true, 0))
                 && "eye_on_full".equals(Menu.eyeKey(true, 1)) && "eye_unknown".equals(Menu.eyeKey(null, null))
                 && "eye_on".equals(Menu.eyeKey(true, 5)) && "eye_on".equals(Menu.eyeKey(true, null)));
-        ok("sleep choices cycle 0 15 30 60 90 120", Menu.sleepStep(0, 1) == 15 && Menu.sleepStep(120, 1) == 0
-                && Menu.sleepStep(0, -1) == 120 && Menu.sleepStep(42, 1) == 15);
         ok("rows by name", Menu.rowOf("MANUAL_FOCUS") == MenuRow.MANUAL_FOCUS && Menu.rowOf("x") == null && Menu.rowOf(null) == null);
         ok("menu over the eye-protection cover, on its eye row (t13: the gear was refused there, a dead end)",
                 Menu.mayOpenOver("org.lumen.x50.eyeguard") && Menu.rowOver("org.lumen.x50.eyeguard", null) == MenuRow.EYE
@@ -1921,7 +1919,7 @@ public final class ProjectorTest {
         ok("the persist prop right after 61", seq.indexOf("h.eyeSwitchSet(on);") < seq.indexOf("p.set(EYE_PROP, String.valueOf(on));")
                 && seq.indexOf("p.set(EYE_PROP") - seq.indexOf("h.eyeSwitchSet(on);") < 60);
         for (String n : new String[] {"App.java", "BootReceiver.java", "KeyReceiver.java", "X50SetupBridge.java",
-                "CornerActivity.java", "TimerHost.java", "LauncherActivity.java", "PanelReceiver.java"}) {
+                "CornerActivity.java", "LauncherActivity.java", "PanelReceiver.java"}) {
             String s = read(new File(src, n));
             ok(n + " never sets eye protection", !s.contains("eyeSet(") && !s.contains("Sequences.eyeMode(") && !s.contains("eyeSwitchSet")
                     && !s.contains("eyeModeSet"));
@@ -2038,7 +2036,7 @@ public final class ProjectorTest {
         if (egm.isFile()) ok("LumenEyeGuard asks for no EYE_PROTECTION_ON", !read(egm).contains("EYE_PROTECTION_ON"));
         ok("no menu key acts on a key begun with the screen off (the power key's rule is told and drops it)",
                 key.contains("        boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);")
-                && key.indexOf("        if (beganAsleep) return;") > key.indexOf("            X50Power.key(c, e, beganAsleep);")
+                && key.indexOf("        if (beganAsleep) return;") > key.indexOf("            PowerKey.on(c, e, beganAsleep);")
                 && key.indexOf("        if (beganAsleep) return;") < key.indexOf("switch (e.getKeyCode())"));
         for (String k : new String[] {"KEYCODE_SETTINGS", "KEYCODE_FOCUS", "KEYCODE_TV_CONTENTS_MENU", "KEYCODE_MEDIA_STEP_BACKWARD",
                 "KEYCODE_MEDIA_STEP_FORWARD", "KEYCODE_TV_NETWORK", "KEYCODE_SEARCH", "KEYCODE_TV_SATELLITE_SERVICE",
@@ -2047,7 +2045,7 @@ public final class ProjectorTest {
         }
         // the remote's low battery report (lumen-remote LowBattery): dropped before every other rule, the notice limited
         int lb = key.indexOf("org.lumen.remote.keys.LowBattery.take(e.getKeyCode() == KeyEvent.KEYCODE_TV_DATA_SERVICE,");
-        ok("low battery report: dropped first, the notice only on NOTICE", lb > 0 && lb < key.indexOf("X50Power.key(c, e, beganAsleep);")
+        ok("low battery report: dropped first, the notice only on NOTICE", lb > 0 && lb < key.indexOf("PowerKey.on(c, e, beganAsleep);")
                 && key.contains("if (battery == org.lumen.remote.keys.LowBattery.NOTICE) TvFocus.toast(c, R.string.remote_battery_low, true);")
                 && !key.contains("case KeyEvent.KEYCODE_TV_DATA_SERVICE:"));
         ok("X50 only", key.contains("!App.isX50()") && menuAct.contains("if (!App.isX50()) {"));
@@ -2346,63 +2344,12 @@ public final class ProjectorTest {
         ok("angles refresh only while the menu is in front", menuAct.contains("main.postDelayed(angleTick, Menu.ANGLE_REFRESH_MS);")
                 && menuAct.contains("        resumed = false;\n        main.removeCallbacks(angleTick);")
                 && menuAct.contains("if (showAngles() && resumed) main.postDelayed(angleTick, Menu.ANGLE_REFRESH_MS);"));
-        String sleep = read(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/power/SleepAlarm.java")), timerHost = read(new File(src, "TimerHost.java"));
-        String standby = read(new File(src, "Standby.java"));
-        ok("sleep timer expiry = stock power key injection (Standby, the app's one copy)", sleep.contains("host.press(\"sleep timer\", goAsync());") && timerHost.contains("        Standby.press(why, r);")
-                && standby.contains("new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER)")
-                && standby.contains("                if (r != null) r.finish();"));
-        int injections = 0;
-        for (File f : src.listFiles()) if (f.getName().endsWith(".java")) injections += Check.countCode(read(f), "sendKeyDownUpSync(");
-        ok("one power key injection in the app (Standby): sleep timer, Home sleep tile, power menu, held power key", injections == 1
-                && read(new File(src, "PanelReceiver.java")).contains("Standby.press(\"home sleep tile\", goAsync());"));
-        // standby cancels a pending timer; the expiry presses power only for a pending timer while the projector is on
-        ok("sleep expiry presses for a pending timer while on", Menu.sleepMayPress(1, true));
-        ok("no sleep press in standby (it would turn the projector back on)", !Menu.sleepMayPress(1, false));
-        ok("no sleep press for a cancelled timer", !Menu.sleepMayPress(0, true) && !Menu.sleepMayPress(-1, true)
-                && !Menu.sleepMayPress(0, false));
-        int guard = sleep.indexOf("if (!host.mayPress(at, interactive)) {");
-        int at = sleep.indexOf("long at = prefs(c).getLong(\"at\", 0);\n        clear(c);");
-        ok("sleep expiry: pending time read before clear, interactive from PowerManager, guard before the key",
-                at > 0 && guard > at && sleep.contains("boolean interactive = pm != null && pm.isInteractive();")
-                && guard < sleep.indexOf("host.press(")
-                && sleep.indexOf("return;", guard) < sleep.indexOf("host.press(", guard)
-                && timerHost.contains("        return Menu.sleepMayPress(at, interactive);"));
-        ok("the shared timer (core power/SleepAlarm) acts on the X50 image only, through the family's host",
-                sleep.contains("        if (!host.active()) return;") && timerHost.contains("        return App.isX50();")
-                && read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/Family.java"))
-                        .contains("        return new org.lumen.x50.projector.TimerHost();")
-                && mf.contains("android:name=\"org.lumen.projector.power.SleepAlarm\""));
-        int cb = sleep.indexOf("static void cancelOnScreenOff(Context c) {");
-        int ce = sleep.indexOf("static void clear(Context c) {");
-        ok("standby cancels the alarm (set 0 = AlarmManager.cancel)", cb > 0 && ce > cb
-                && sleep.substring(cb, ce).contains("        set(c, 0);"));
-        String appSrc = read(new File(src, "App.java"));
-        // the wake (stock XgimiWindowManager mSystemActive / checkWakeUpStatus) and the stock sleep or power off
-        // (getShutdownMode): App tells both, the light check reads getScreenOnOff on the HAL thread
-        String x50Power = read(new File(src, "X50Power.java")), lampOffSrc = read(new File(src, "X50LampOff.java"));
-        ok("wake: SCREEN_OFF tells the power key rule, then the vendor sleep (it asks the stock choice), SCREEN_ON starts the light checks",
-                appSrc.contains("                    X50Power.onScreenOff(c);\n                    X50Sleep.onScreenOff(c);")
-                && !appSrc.contains("Standby.onScreenOff")
-                && appSrc.contains("                    X50Power.onScreenOn(c);") && appSrc.contains("            Standby.install(this);"));
-        ok("wake: the light checks read getScreenOnOff (DM 28) on the HAL thread, 1 s apart",
-                lampOffSrc.contains("l.halThread.execute(") && lampOffSrc.contains("                on = l.hal.screenOn();")
-                && x50Power.contains("sMain.postDelayed(check, PowerPress.WAKE_CHECK_MS);")
-                && x50Power.contains("long next = press(app).lightCheck(SystemClock.uptimeMillis(), on);")
-                && x50Power.contains("press(app).onWake(SystemClock.uptimeMillis());") && x50Power.contains("press(c).onSleep();"));
-        ok("wake: a key before the queued SCREEN_ON starts the wake",
-                x50Power.contains("if (p.isAsleep() && c.getSystemService(PowerManager.class).isInteractive()) onScreenOn(c);")
-                && x50Power.indexOf("onScreenOn(c);   // SCREEN_ON still queued") < x50Power.indexOf("switch (sPress.on("));
         // the stock sleep or power off is the core's one rule (power.SleepRule, Live and the counter there), asked by
         // X50Sleep where stock asks getShutdownMode: an STR sleep (no light standby), before its prepare
         String x50Sleep = read(new File(src, "X50Sleep.java"));
         String coreRule = read(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java"));
         int bs = x50Sleep.indexOf("static void beforeSleep(Context c)");
         int ask = x50Sleep.indexOf("if (stockPowerOff(c, \"before the sleep\")) return;", bs);
-        ok("sleep or power off: Standby has no rule of its own, the power key only when no stock power off runs",
-                !standby.contains("SleepRule.decide") && !standby.contains("powerOffReason") && !standby.contains("sSleeps")
-                && !standby.contains("SystemProperties")
-                && standby.indexOf("SleepSource.beforeSleep(sApp);") < standby.indexOf("if (X50Sleep.poweringOff())")
-                && standby.contains("else new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);"));
         ok("sleep or power off: X50Sleep asks the core SleepRule after the light standby check, before the prepare",
                 bs > 0 && ask > x50Sleep.indexOf("SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;", bs)
                 && ask < x50Sleep.indexOf("SleepSequences.prepare(g);", bs)
@@ -2416,10 +2363,6 @@ public final class ProjectorTest {
                 read(new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenProjector.core"))
                         .contains("src/org/lumen/projector/power/SleepRule.java\n")
                 && !new File(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java").exists());
-        ok("the persistent process listens for standby and cancels the timer",
-                appSrc.contains("new IntentFilter(Intent.ACTION_SCREEN_OFF)")
-                && appSrc.contains("                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {\n                    SleepAlarm.cancelOnScreenOff(c);")
-                && mf.contains("android:persistent=\"true\""));
         // the allow list: rows == Gmpf Call list, codes == the X50 table by method name
         List<String[]> allowed = tsv(new File(gsi, "devices/g0111/research/allowed_lumenprojector.tsv"));
         List<String[]> codes = tsv(new File(gsi, "devices/g0111/research/aidl_codes.tsv"));
@@ -2523,7 +2466,7 @@ public final class ProjectorTest {
         for (String k : new String[] {"eye_unknown", "eye_off", "eye_on", "eye_on_follow", "eye_on_full", "eye_mode_follow",
                 "eye_mode_full", "put_auto", "put_desk", "put_ceiling", "sound_standard", "sound_movie", "sound_music", "sound_sports",
                 "sound_news", "sound_game", "sound_vocal", "sound_ai", "sound_karaoke", "unavailable", "focusing", "failed", "ak_running", "ak_not_started", "perms_ok",
-                "perms_missing", "remote_battery_low", "sleep_left", "hal_unreachable", "ceiling_title",
+                "perms_missing", "remote_battery_low", "hal_unreachable", "ceiling_title",
                 "pm_ai", "pm_sport", "pm_soft", "pm_filmmaker", "pm_isf_day", "pm_isf_night", "pm_color_accuracy", "pm_office",
                 "pm_standard", "pm_movie", "pm_game", "pm_user", "pm_performance", "pm_hdr_vivid", "pm_other", "black_not_office",
                 "pm_performance_desc", "pm_performance_confirm",

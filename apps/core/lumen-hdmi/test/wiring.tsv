@@ -81,9 +81,9 @@ apps/core/lumen-hdmi/src/org/lumen/hdmi/SourceFollow.java	final String dump = on
 apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java	org.lumen.hdmi.SleepSource.standbyBegins();
 apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java	org.lumen.hdmi.SleepSource.standbyEnds();
 apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java	org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
-apps/LumenProjector/core/src/org/lumen/projector/power/PowerKey.java	org.lumen.hdmi.SleepSource.goToSleep(app, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
+apps/LumenProjector/core/src/org/lumen/projector/power/StandbySleep.java	SleepSource.goToSleep(app, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
 apps/LumenProjector/core/src/org/lumen/projector/dream/IdleOwner.java	org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_TIMEOUT, 0);
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Standby.java	org.lumen.hdmi.SleepSource.beforeSleep(sApp);
+vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50KeySleep.java	SleepSource.beforeSleep(app);
 apps/LumenProjector/core/src/org/lumen/projector/source/GmpfRelinkHost.java	return org.lumen.projector.Family.INACTIVE_SOURCE_SLEEP;
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50RelinkHost.java	return org.lumen.projector.Family.INACTIVE_SOURCE_SLEEP;
 apps/LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java	EarcStep step = EarcRules.step(status, sOurs, present, interactive());

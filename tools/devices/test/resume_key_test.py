@@ -13,7 +13,7 @@ replays the capture through the framework rules that decide it (Lineage 21 Phone
 projector app's global power key while awake, wake while asleep with WAKE; POWER while awake = the family's
 config_shortPressOnPowerBehavior; WAKEUP wakes and does nothing while awake; a scancode without a line does nothing).
 The vendor's key must do nothing to an awake projector (no sleep, no press of the app's power key, whose own wake guard
-is only PowerKey.WAKE_GUARD_MS) and still wake a sleeping one. Every remote power key keeps what it does: the BT power
+is only PowerPress.WAKE_ECHO_MS) and still wake a sleeping one. Every remote power key keeps what it does: the BT power
 on / power off pair of the XGIMI remotes (113 KPPOWER and 185 SECONDARY_POWER, stock kPPowerPress for both keycodes
 2100 / 2130), the c081 / af02 power key (116 KPPOWER), the IR power and sleep keys (190 / 75), the keypad (30 / 116 /
 260), Generic KEY_SLEEP (142).
@@ -32,7 +32,7 @@ import image_plan  # noqa: E402
 
 LOG = os.path.join(ROOT, "devices", "g0111", "test", "fixtures", "x50_resume_key_1126.txt")
 V1 = sorted(glob.glob(os.path.join(ROOT, "vendors", "*", "image", "keylayout")))[0]   # the shared key layouts
-POWERKEY = os.path.join(ROOT, "apps", "LumenProjector", "core", "src", "org", "lumen", "projector", "power", "PowerKey.java")
+POWERPRESS = os.path.join(ROOT, "apps", "core", "lumen-menu", "src", "org", "lumen", "menu", "PowerPress.java")
 IR, KEYPAD = "Vendor_3697_Product_0001.kl", "Vendor_3697_Product_0002.kl"   # "MTK Smart TV IR Receiver" and the keypad
 VENDOR = (IR, 116)                       # KEY_POWER of the event table of the power HAL
 USER = "STB_POWER WAKE"                  # the power key of the projector app
@@ -143,7 +143,7 @@ def capture():
 
 def main():
     delay = capture()
-    guard = int(re.search(r"WAKE_GUARD_MS = (\d+)", open(POWERKEY, encoding="utf-8").read()).group(1))
+    guard = int(re.search(r"WAKE_ECHO_MS = (\d+)", open(POWERPRESS, encoding="utf-8").read()).group(1))
     print("vendor key %d ms after the remote's wake, the projector app's wake guard %d ms" % (delay, guard))
     check("the capture's vendor key comes after the app's wake guard (a STB_POWER there is a real press)", delay > guard)
     check("every family of this replay has a row in FAMILIES and back", set(FAM) == set(FAMILIES))

@@ -2573,7 +2573,7 @@ public final class Mt9681FeaturesTest {
                 && MenuSpec.PICTURE.equals(Menu.sectionOf(MenuRow.HDMI_RANGE)) && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.GAME_MODE))
                 && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.ALLM)) && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.GAME_SPEED)));
         ok("light row = D's light bar, system rows = All settings, eye = the eye popup", MenuSpec.LAMP.equals(Menu.sectionOf(MenuRow.LIGHT))
-                && MenuSpec.GENERAL.equals(Menu.sectionOf(MenuRow.SLEEP_TIMER)) && MenuSpec.EYE.equals(Menu.sectionOf(MenuRow.EYE)));
+                && MenuSpec.GENERAL.equals(Menu.sectionOf(MenuRow.REMOTE)) && MenuSpec.EYE.equals(Menu.sectionOf(MenuRow.EYE)));
     }
 
     /**
@@ -2698,17 +2698,7 @@ public final class Mt9681FeaturesTest {
                 && gateCode.replaceAll("\\s+", " ").contains("} catch (Throwable t) { Log.w(TAG, \"gate: \" + t); return false; }"));
         ok("the activity host draws no static layer", ah.contains("@Override public boolean addStatic(View v, WindowManager.LayoutParams lp) {")
                 && ah.substring(ah.indexOf("public boolean addStatic(")).indexOf("return false;") < ah.substring(ah.indexOf("public boolean addStatic(")).indexOf("}"));
-        // the sleep page's choices: the shared power_timer_min text in every locale (no new translation)
-        String[] locales = {"", "-ar", "-be", "-de", "-es", "-fr", "-it", "-ja", "-kk", "-ko", "-pl", "-pt", "-pt-rBR", "-ru",
-                "-tr", "-uk", "-zh-rCN", "-zh-rTW"};
-        for (String loc : locales) {
-            String mine = stringIn(new File(app, "res/values" + loc + "/strings_sleep.xml"), "sleep_minutes");
-            String shared = stringIn(new File(gsi, "apps/LumenProjector/core/res/values" + loc + "/strings_power.xml"), "power_timer_min");
-            ok("sleep_minutes = apps/LumenProjector/core power_timer_min in values" + loc, mine != null && mine.equals(shared));
-        }
         String pages = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/X50MenuPages.java").toPath()), StandardCharsets.UTF_8);
-        ok("sleep page: the old row's steps, SleepAlarm only", pages.contains("for (int m : Menu.SLEEP_MINUTES) {")
-                && pages.contains("SleepAlarm.set(app, m);") && !pages.contains("Gmpf") && !pages.contains("hal."));
         ok("no remote page of its own: Pair remote and Remote buttons are module rows of the shared menu (ModuleScreens)",
                 !pages.contains("RemotePairing") && !pages.contains("KeyBindActivity"));
     }

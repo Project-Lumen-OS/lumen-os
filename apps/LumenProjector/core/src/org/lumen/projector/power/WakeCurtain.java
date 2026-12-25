@@ -50,7 +50,7 @@ import org.lumen.ui.theme.Theme.Text;
  *  - {@link #LAMP_WAIT_MS} without a lamp-on signal -> reveal anyway; {@link #HARD_CAP_MS} after
  *    SCREEN_ON -> removed whatever happened;
  *  - {@link #fastReveal} on any global key and on AK/AF focus events (PowerUi);
- *  - PowerKey checks 2 s after goToSleep that the screen really went off, else reveals.
+ *  - PowerActions checks 2 s after goToSleep that the screen really went off, else reveals.
  * Light: draws only while an animator runs; no layer, no bitmap. UNVERIFIED on the device:
  * whether a window added right after SCREEN_OFF is drawn before the next wake (tune on device).
  * Main thread only (public methods post when needed).

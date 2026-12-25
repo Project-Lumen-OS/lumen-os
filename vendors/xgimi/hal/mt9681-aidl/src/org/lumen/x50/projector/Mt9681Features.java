@@ -59,7 +59,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   on every X50 family model (the node is on each tree). The key sounds, colour vision and the focus picture are
  *   the shared menu's own rows (MenuSpec.MODULE_SETTINGS, MODULE_INFO). The temperature row reads
  *   TemperatureManager 6 (read only, the stock About page row) on every X50 family tree.
- * - Sleep timer and remote pairing send no vendor call: pages of the app (X50MenuPages: SleepAlarm, RemotePairing of apps/core/lumen-remote).
+ * - Sleep timer and remote pairing send no vendor call: pages of the shared menu (lumen-menu SleepTimerPage, RemotePairing of apps/core/lumen-remote).
  * - Eye protection: only the stock user-row calls (DisplayManager 61 + persist.sys.humandetect.enable, 126; reads 62,
  *   127); 126 / 127 only where the eye row of the model's menu profile offers the modes (X50MenuTokens.eyeModes: the
  *   x50 and rs30 line layers; the RS30 old line keeps the switch). The safety cover is LumenEyeGuard's and is not part
@@ -142,7 +142,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * Features that open a screen, a device page or act as a tile (CONTRACT: SCREEN and TILE kinds); the Host opens
-     * them. The sleep timer and HDMI-CEC are pages of the app inside the menu (X50MenuPages), so the menu
+     * them. The sleep timer and HDMI-CEC are pages inside the menu (SleepTimerPage, X50MenuPages), so the menu
      * normally never asks the adapter for them. The Bluetooth and Network tiles are the shared menu's own
      * (apps/core/lumen-system), never the adapter's.
      */

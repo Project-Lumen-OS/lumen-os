@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  * Host test of the one stock sleep or power off rule (power/SleepRule; stock PowerManagerService.getShutdownMode, the
  * evidence per family in each adapter's Family.sleepRule): the rule itself over a simulated boot, the unit's reads
  * through stubs, each family adapter's stock facts run through the same boot, and the wiring of the core hosts that
- * ask it (StandbyController, PowerPolicy, VendorSleep, Play6PowerKey; the MT9681 X50Sleep: the X50 host suite).
+ * ask it (StandbyController, PowerPolicy, VendorSleep; the MT9681 X50Sleep: the X50 host suite).
  * Run by test/power/run.sh:
  *   java ... SleepRuleTest GSI
  */
@@ -223,17 +223,7 @@ public final class SleepRuleTest {
         check(body(vs, "static void maybeSend(").contains("if (app == null || StandbyController.poweringOff()) return;")
                 && body(vs, "static void beforeSleep(").contains("if (app == null || StandbyController.poweringOff()) return;"),
                 "VendorSleep: no STR prepare while the stock power off runs");
-        String p6 = read(gsi, P + "Play6PowerKey.java");
-        String p6sleep = body(p6, "static void sleep(Context app, String why) {");
-        check(p6sleep.indexOf("String off = SleepRule.decide(app);") > p6sleep.indexOf("strBlocker(app)")
-                && p6sleep.indexOf("String off = SleepRule.decide(app);") < p6sleep.indexOf("Lamp.off(\"before STR\"")
-                && p6sleep.contains("halt(app, false, \"sleep: \" + off);"),
-                "Play 6: its STR path asks before the lamp-off, a power off is the shared halt");
-        check(body(p6, "private static void onScreenOff(Context c) {").contains("PowerActions.onSleep(c);")
-                && body(p6, "static void onSleep(Context app) {").contains("String off = SleepRule.decide(app);")
-                && body(p6, "private static void onScreenOn(Context c) {").contains("SleepRule.woke();"),
-                "Play 6: a sleep it did not start asks at SCREEN_OFF, SCREEN_ON ends the sleep");
-        // the MT9681 host and adapter (X50Sleep, Standby, LumenProjector.core): the X50 host suite (ProjectorTest)
+        // the MT9681 adapter (X50Sleep, LumenProjector.core): the X50 host suite (ProjectorTest)
         check(!Files.exists(Paths.get(gsi, "apps/core/lumen-menu/src/org/lumen/menu/SleepRule.java")),
                 "the X50-only lumen-menu SleepRule is gone (one implementation)");
         String rule = read(gsi, P + "SleepRule.java");

@@ -203,7 +203,7 @@ public final class MenuReadsTest {
     @Test
     public void eyeProtectionNeedsTheProfileTheAdapterAndTheUnit() throws Exception {
         device.implemented.add(FeatureId.EYE);
-        assertThat(menu("\"off\", \"on\"", false).offers(FeatureId.EYE)).isFalse();
+        assertThat(eyeTile(menu("\"off\", \"on\"", false))).isFalse();
         assertThat(device.asked).doesNotContain(FeatureId.EYE);              // not in the profile: the unit is not even asked
         assertThat(eyeTile(menu("\"off\", \"on\"", true))).isTrue();
         device.usable = false;
@@ -215,12 +215,11 @@ public final class MenuReadsTest {
         assertThat(device.asked).doesNotContain(FeatureId.EYE);
     }
 
-    /** The feature is offered and its tile stands on the card, both or neither. */
+    /** Its tile stands on the card. */
     private boolean eyeTile(MenuController m) {
         m.show((String) null);
         boolean tile = false;
         for (QpdTile t : tiles(OverlayPanelHost.get(app).current().rootView())) tile |= FeatureId.EYE.id.equals(t.key);
-        assertThat(m.offers(FeatureId.EYE)).isEqualTo(tile);
         m.dismiss();
         idle(2_000);
         return tile;

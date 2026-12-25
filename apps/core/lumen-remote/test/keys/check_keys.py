@@ -228,7 +228,7 @@ for app, guards, first_action in (
         ("apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java",
          ("Family.installing()", "Family.powerKey(", "Family.eyeKey(ev)) return;", "AkOverlay.isActive()"), "handleMic("),
         ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java",
-         ("EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);", "X50Power.key(c, e, beganAsleep);", "        if (beganAsleep) return;"),
+         ("EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);", "PowerKey.on(c, e, beganAsleep);", "        if (beganAsleep) return;"),
          "switch (e.getKeyCode())")):
     text = read(app)
     hooks = list(HOOK.finditer(text))
@@ -327,7 +327,7 @@ for kl, sc in sorted(LOW_BATTERY.items()):
         ok("%s on %s: only the user's key reaches the window (%s)" % (kl, path, ", ".join(to_window)),
            to_window == ["DPAD_LEFT down", "DPAD_LEFT up"])
 for app, first_rule in (("apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java", "Family.motorStop(ctx);"),
-                        ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java", "X50Power.key(")):
+                        ("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java", "PowerKey.on(")):
     text = read(app)
     at = text.find("org.lumen.remote.keys.LowBattery.take(")
     ok("%s: the low battery report is dropped before every other rule (%s)" % (app, first_rule),

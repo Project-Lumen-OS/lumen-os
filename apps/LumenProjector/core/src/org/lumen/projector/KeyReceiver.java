@@ -26,8 +26,8 @@ import org.lumen.projector.ui.OverlayHost;
  * may deliver to non-exported receivers). Every DOWN, every repeated DOWN (from 400 ms, every 50 ms)
  * and the UP arrive separately; an UP may carry FLAG_CANCELED (remote disconnected while held).
  * Runs on the main thread: cheap work only, never a HAL call here (HalController/MotorController
- * post to their own threads). What differs per HAL family is its Family: the power key (PowerUi on the gmpf
- * families, PowerKey's Android sleep on the Play 6), the focus motor and its refusal notice, the install guard,
+ * post to their own threads). What differs per HAL family is its Family: the power key (power.PowerUi; the JMGO
+ * family leaves it to Android), the focus motor and its refusal notice, the install guard,
  * the shortcut key (the Play 6 ambient speaker), the gear long press and the screensaver switch.
  *
  * Setup gate: while the first-run setup is not complete (Secure user_setup_complete and
