@@ -3,7 +3,6 @@ package org.lumen.imageplan.modelrules
 
 import org.lumen.imageplan.profile.TreeModel
 import org.lumen.imageplan.systemlayer.LayerEditKeys
-import org.lumen.imageplan.systemlayer.LayerEditMenuKeys
 import org.lumen.imageplan.systemlayer.LayerEditResume
 
 /**
@@ -44,8 +43,7 @@ internal class KeyRules(private val files: RuleFiles) {
     private fun finished(plan: PlanFile): Map<String, String> {
         val placed = plan.files.filterKeys { it.startsWith(FOLDER) && it.endsWith(".kl") }.entries.associate { (path, source) -> path.removePrefix(FOLDER) to files.need(source).encodeToByteArray() }
         val powered = if (plan.edited("power-keys")) placed + LayerEditKeys.apply(placed) else placed
-        val more = if (plan.edited("menu-keys")) powered + LayerEditMenuKeys.apply(powered) else powered
-        return (if (plan.edited("resume-key")) more + (RECEIVER to LayerEditResume.user(more.getValue(RECEIVER))) else more).mapValues { it.value.decodeToString() }
+        return (if (plan.edited("resume-key")) powered + (RECEIVER to LayerEditResume.user(powered.getValue(RECEIVER))) else powered).mapValues { it.value.decodeToString() }
     }
 
     private fun keys(layout: String): Map<String, Key> = layout.lines().mapNotNull(line::matchEntire).associate { found ->
