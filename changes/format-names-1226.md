@@ -1,0 +1,3 @@
+- HDR10+ has a mark of its own (every projector except Play 6 and KD11CN): when a film in HDR10+ starts, "HDR10+" stands at the top right for three seconds, as Dolby Vision does. The system of XGIMI has no such mark, only the card "Adjust the screen", once for each format and with the same words for all of them, so after the card of HDR10 nobody could see that the one of HDR10+ came too.
+- The card "Adjust the screen" says which format it is for: HDR10, HDR10+, HLG, HDR Vivid, Dolby Vision or IMAX Enhanced (X50 Ultra, Ultra Max, TITAN, RS 30, MIRA 4K, AURA 3 Max, where the system of XGIMI has the card).
+- Checked by tests that draw every card in all languages at 1080p and 4K, not yet on a projector.

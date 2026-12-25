@@ -93,6 +93,30 @@ en = "Projection with Auto switched on: Table, Ceiling and Rear projection start
 ru = "Проекция при включённом «Авто»: стол, потолок и обратная проекция считаются от того, как проектор стоит сейчас, а не от старого положения."
 
 [[note]]
+id = "hdr10-plus-mark"
+day = "2026-12-26"
+for = "all -kd11cn"
+from = "format-names-1226.md"
+en = "A film in HDR10+ shows the mark HDR10+ when it starts, as Dolby Vision does."
+ru = "Когда начинается фильм в HDR10+, появляется знак HDR10+, как у Dolby Vision."
+
+[[note]]
+id = "screen-tip-format"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "format-names-1226.md"
+en = "The card Adjust the screen says which format it is for."
+ru = "Карточка «Настройте экран» пишет, для какого она формата."
+
+[[note]]
+id = "lens-memory-option"
+day = "2026-12-26"
+for = "x50 titan g0155 g0169 g0171"
+from = "lens-memory-option-1226.md"
+en = "Lens memory: Restore without autofocus also works for positions saved in the XGIMI system. The first move after you turn it on may still use autofocus, the next ones do not."
+ru = "Память объектива: «Восстанавливать без автофокуса» работает и для положений, сохранённых в системе XGIMI. Первое перемещение после включения ещё может быть с автофокусом, следующие уже без него."
+
+[[note]]
 id = "lens-place"
 day = "2026-12-26"
 for = "x50 titan rs30"
