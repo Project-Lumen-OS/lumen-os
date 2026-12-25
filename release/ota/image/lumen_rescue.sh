@@ -18,14 +18,16 @@
 # first_stage_mount) with logd started, so a loop that dies anywhere later (vendor init, data mount,
 # post-fs-data, zygote, system_server, the PWM watchdog at ~20 s) is counted. A failure before init's
 # second stage (kernel, first-stage mount, dm-verity) is not: nothing of /system runs there.
+# A start that hangs without a reset is the matter of lumen_escape.sh: it restarts the projector (last=restart of
+# ota_gate.conf), so such a start is counted here as well.
 #
 # Counter /metadata/lumen_rescue/count = "<n> <slot>": starts of <slot> since its last completed boot,
 # this one included. Another slot starts at 0 (OTA rollback, bootloader slot fallback, an install into
 # the other slot), so every slot gets its own 3 tries. Reset before rebooting to fastbootd.
-# Not fighting the OTA gate (lumen_ota_v1.sh): on an update slot (libsnapshot indicator names the other
+# Not fighting the OTA gate (lumen_ota.sh): on an update slot (libsnapshot indicator names the other
 # slot) the gate rolls back by itself at its attempt 4, at post-fs-data of this same start. Rescue waits
 # for that while the gate can still do it: at most OTA_GRACE more starts (an update that dies before
-# post-fs-data never reaches the gate), and not at all once lumen_ota_v1.sh wrote no_rollback for this slot
+# post-fs-data never reaches the gate), and not at all once lumen_ota.sh wrote no_rollback for this slot
 # (slot marked successful, boot HAL failure, an update cancelled in fastbootd, or a rollback that did
 # not take effect).
 # Kill switch: ro.lumen.rescue=0 (image) or the file /metadata/lumen_rescue/off (adb root on a running
@@ -34,13 +36,13 @@
 # Writes only its own files; init writes the fastbootd request into misc (bootloader message) exactly
 # as for 'adb reboot fastboot'. No HAL call, no /data access: a few short process spawns per boot.
 
-R=${Z9X_ROOT:-}        # empty on the projector; tools/ota/test/run.sh points it at a temp dir
+R=${Z9X_ROOT:-}        # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
 D=$R/metadata/lumen_rescue
 # The state folder of an image before the round 2 rename (tools/rename/README.md "Compatibility"): this script reads it
 # at 'on init', before lumen_migrate.sh (post-fs-data), so it moves it itself, once.
 [ -d "$R/metadata/z9x_rescue" ] && [ ! -e "$D" ] && mv "$R/metadata/z9x_rescue" "$D"   # lumen-compat(3.0)
 RESCUE_AFTER=3         # failed starts in a row
-OTA_GRACE=3            # more starts an update slot gets for lumen_ota_v1.sh's own rollback
+OTA_GRACE=3            # more starts an update slot gets for lumen_ota.sh's own rollback
 LOG_MAX=65536
 TAG=lumen_rescue
 
@@ -54,11 +56,11 @@ cur=$(getprop ro.boot.slot_suffix)
 
 off() { [ "$(getprop ro.lumen.rescue)" = 0 ] || [ -e "$D/off" ]; }
 
-ota_waits() {  # 0 = lumen_ota_v1.sh can still roll this update slot back by itself
+ota_waits() {  # 0 = lumen_ota.sh can still roll this update slot back by itself
   [ -n "$cur" ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
   src=; read -r src _ 2>/dev/null < "$R/metadata/ota/snapshot-boot"
   [ -n "$src" ] && [ "$src" != "$cur" ] || return 1
-  nr=; read -r nr _ 2>/dev/null < "$R/metadata/lumen_ota_v1/no_rollback"
+  nr=; read -r nr _ 2>/dev/null < "$R/metadata/lumen_ota/no_rollback"
   [ "$nr" != "$cur" ]
 }
 
@@ -76,7 +78,7 @@ count)
   # n = earlier starts of this slot that did not complete boot
   if [ "$n" -ge $RESCUE_AFTER ]; then
     if ota_waits && [ "$n" -lt $((RESCUE_AFTER + OTA_GRACE)) ]; then
-      say "start $((n + 1)) of $cur after $n failed: update slot, lumen_ota_v1.sh rolls back first"
+      say "start $((n + 1)) of $cur after $n failed: update slot, lumen_ota.sh rolls back first"
     elif off; then
       say "start $((n + 1)) of $cur after $n failed: rescue is off (ro.lumen.rescue=0 or $D/off), no reboot"
     elif echo "0 $cur" 2>/dev/null > "$D/count"; then

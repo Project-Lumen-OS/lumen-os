@@ -19,7 +19,7 @@ ro.lumen.image_family=z9x
 # tools/lumen_v1.sh checks both lines against its VER.
 ro.lumen.build_id=lumen-1.0.10-<DATE>
 ro.lumen.version_code=10012
-# OTA gate on (lumen_ota_v1.rc); 0 = stock update_verifier behaviour on every boot
+# OTA gate on (lumen_ota.rc); 0 = stock update_verifier behaviour on every boot
 ro.lumen.ota.gate=1
 # boot rescue on (lumen_rescue.rc, 1.0.1): 3 starts in a row without boot_completed -> fastbootd;
 # 0 = only count and log

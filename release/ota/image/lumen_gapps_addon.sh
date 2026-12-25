@@ -19,7 +19,7 @@
 #       removed by the installer's 'gapps'), so a system that fails with Google services gets one start
 #       without them before the rescue at the 4th start sends it to fastbootd. The marker holds only for
 #       the slot and build that failed: after a 'rescue' with another build, or on the other slot, the add-on
-#       is on again. Not on an update slot that the OTA gate (lumen_ota_v1.sh) can still roll back (libsnapshot's
+#       is on again. Not on an update slot that the OTA gate (lumen_ota.sh) can still roll back (libsnapshot's
 #       indicator /metadata/ota/snapshot-boot names the other slot, ro.lumen.ota.gate is not 0, no no_rollback
 #       record for this slot; the same rule as lumen_rescue.sh): there the gate decides, it rolls back at its
 #       4th attempt to the old slot with its Google services, and a third start that completes keeps them on
@@ -130,11 +130,11 @@ glog() {
   [ -z "$(find "$LOG" -size +16384c 2>/dev/null)" ] || mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null
   echo "$(date +%m%d-%H%M%S 2>/dev/null) up ${up}s $cur $bid start ${rn:-?} update ${upd:-0}: $1 ($ms ms)" 2>/dev/null >> "$LOG"
 }
-# ota_waits: 0 = this start is on an update slot that lumen_ota_v1.sh can still roll back by itself (lumen_rescue.sh's
+# ota_waits: 0 = this start is on an update slot that lumen_ota.sh can still roll back by itself (lumen_rescue.sh's
 # rule): libsnapshot's indicator names the other slot (upd=1), the gate is on, no no_rollback for this slot
 ota_waits() {
   [ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
-  nr=; read -r nr _ 2>/dev/null < "$R/metadata/lumen_ota_v1/no_rollback"
+  nr=; read -r nr _ 2>/dev/null < "$R/metadata/lumen_ota/no_rollback"
   [ "$nr" != "$cur" ]
 }
 # now: centiseconds since boot in c (/proc/uptime, "12.34 ..."); c empty when that cannot be read

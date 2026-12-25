@@ -438,9 +438,9 @@ cases() {
   if want ota_slot_no_rollback_off; then
     # the gate cannot roll this slot back any more (marked successful, HAL failure, ...): the rule of a normal
     # slot, off with the marker
-    begin ota_slot_no_rollback_off; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota" "$R/metadata/lumen_ota_v1"
+    begin ota_slot_no_rollback_off; mkdir -p "$R/metadata/lumen_rescue" "$R/metadata/ota" "$R/metadata/lumen_ota"
     echo "3 _b" > "$R/metadata/lumen_rescue/count"; echo "_a" > "$R/metadata/ota/snapshot-boot"
-    echo "_b marked successful" > "$R/metadata/lumen_ota_v1/no_rollback"; run
+    echo "_b marked successful" > "$R/metadata/lumen_ota/no_rollback"; run
     expect_prop sys.lumen.gapps_addon off; [ "$(cat "$R/metadata/lumen_gapps_addon/off" 2>/dev/null)" = "3 _b $BID" ] || fail "no marker"
     end
   fi

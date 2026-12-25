@@ -30,7 +30,7 @@ import java.io.FileReader;
  * <li>an update is being installed: {@value #PROP_OTA_BUSY}=1 or the updater's OTA_STATE broadcast
  *     (update_engine needs the CPU).</li>
  * <li>the updated system slot is not confirmed yet (first {@value #OTA_UNMARKED_MAX_MS} ms after boot
- *     only): {@value #PROP_OTA} = "pending" (published by lumen_ota_v1.sh while the booted slot is an update
+ *     only): {@value #PROP_OTA} = "pending" (published by lumen_ota.sh while the booted slot is an update
  *     on probation; the health gate needs about 90 s of running system to mark it). Every
  *     other value (none, marked, merging = marked slot with a snapshot merge still running, rollback,
  *     rolledback = back on the old, confirmed slot) is a confirmed slot.</li>
@@ -112,7 +112,7 @@ public final class StrGate {
 
     /**
      * Same without the time limit (boot-dark: never power off a slot that is still on probation). Only
-     * lumen_ota_v1.sh's "pending" counts: "merging" is a marked slot whose snapshot merge is still running,
+     * lumen_ota.sh's "pending" counts: "merging" is a marked slot whose snapshot merge is still running,
      * "rollback" / "rolledback" mean the old, confirmed slot runs (or is about to), "none" / "marked"
      * are confirmed. The attempt counter (sys.lumen.ota.attempt) is only meaningful next to "pending".
      */

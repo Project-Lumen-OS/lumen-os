@@ -12,7 +12,6 @@
 # the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
 # the recipe's check_privapp.py runs prove its rows)
 *	free	system/etc/permissions/privapp-permissions-lumen.xml
-*	banned	lumen_ota.
 *	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
 *	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d

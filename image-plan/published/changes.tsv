@@ -69,3 +69,6 @@ gone-path	x50,x50-ultra,titan,kd11cn	system/etc/init/lumen_bootinfo.rc	-	-	Only 
 gone-path	x50,x50-ultra,titan,kd11cn	system/etc/xgimi/lumen_bootinfo.sh	-	-	Only the Projector of the Z9X, RS 20 and T10 reads these values
 gone-path	kd11cn	system/product/usr/keylayout/Vendor_*	-	-	The remotes of XGIMI. The image has the files of the remotes of JMGO
 gone-path	kd11cn	system/product/usr/idc/Vendor_*	-	-	The remotes of XGIMI. The image has the files of the remotes of JMGO
+gone-path	z9x	system/etc/init/lumen_ota_v1.rc	-	system/etc/init/lumen_ota.rc	The boot gate of all other models, which takes over what this one kept in /metadata
+gone-path	z9x	system/etc/lumen/lumen_ota_v1.sh	-	system/etc/lumen/lumen_ota.sh	The boot gate of all other models, which takes over what this one kept in /metadata
+gone-path	hb	system/etc/xgimi/lumen_escape.sh	-	system/etc/lumen/lumen_escape.sh	Beside the boot gate that it calls, on every model

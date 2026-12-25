@@ -30,7 +30,7 @@ compat	reason	z9x-ota-stuck	lumen-ota-stuck	fallback	boot reason history
 compat	reason	z9x-uires	lumen-uires	fallback	an interface resolution restart right before an update
 compat	part	z9x_blobs	lumen_blobs	fallback	the logical partition z9x_blobs_<slot> an older installer made on an installed unit survives every update (update_engine renames only the slot suffix)
 compat	part	z9x_gapps	lumen_gapps_addon	fallback	the Google add-on partition z9x_gapps_<slot> of an installed unit survives every update
-compat	path	/metadata/z9x_ota	/metadata/lumen_ota_v1	mirror	the older image a 2.x gate rolls back to reads its rollback record in /metadata/z9x_ota; the new gate also moves attempts and no_rollback over once
+compat	path	/metadata/z9x_ota	/metadata/lumen_ota	mirror	the older image a 2.x gate rolls back to reads its rollback record in /metadata/z9x_ota; the new gate writes each change of its state there too
 compat	path	/metadata/z9x_rescue	/metadata/lumen_rescue	migrate	the boot rescue counter and the user's off switch (Lumen OS Live's report dumps the old and the new folder: apps/installer/assets/lumen_installer.sh dump_lumen_left)
 compat	path	/metadata/z9x_gapps	/metadata/lumen_gapps_addon	none	the add-on's off switch is keyed to slot and build id (z9x_gapps.sh reads "<slot> <build>"): a new build ignores it; the log is diagnostics
 compat	marker	/data/system/z9x_settings_reset	/data/system/lumen_settings_reset	migrate	a one-time settings reset: without the old marker it would run again after the update; lumen_first_boot.rc makes the new marker through the old one and keeps the old one for an older image after a rollback

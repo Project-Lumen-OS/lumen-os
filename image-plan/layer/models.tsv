@@ -137,6 +137,7 @@ g0082	word.MANIFEST	{MANIFEST_BASE}/update-public-nogms.json
 g0082	word.MANIFEST_BASE	https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x
 g0082	word.MODEL	G0082
 g0082	word.NAME	XGIMI Z9X
+g0082	word.OTA_GATE	devices/g0082/image/ota_gate.conf
 g0082	word.TAGP	z9x
 g0082	word.build_id	lumen-{v}-{bid}np
 g0082	mark	# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock model props: lumen_model_props.rc at early-init)

@@ -114,9 +114,11 @@ SYSCONFIG = "system/etc/sysconfig/z9x.xml"
 UPDATER = "system/app/LumenUpdater/LumenUpdater.apk"
 # release/ota/image/<file> -> image path (release/ota/image/README.md)
 OTA_FILES = {
-    "lumen_ota_v1.rc": "system/etc/init/lumen_ota_v1.rc",
-    "lumen_ota_v1.sh": "system/etc/lumen/lumen_ota_v1.sh",
-    "update_verifier.rc": "system/etc/init/update_verifier.rc",
+    "lumen_ota.rc": "system/etc/init/lumen_ota.rc",
+    "lumen_ota.sh": "system/etc/lumen/lumen_ota.sh",
+    "lumen_update_verifier.rc": "system/etc/init/update_verifier.rc",
+    "lumen_escape.rc": "system/etc/init/lumen_escape.rc",
+    "lumen_escape.sh": "system/etc/lumen/lumen_escape.sh",
     # 1.0.1 boot rescue
     "lumen_rescue.rc": "system/etc/init/lumen_rescue.rc",
     "lumen_rescue.sh": "system/etc/lumen/lumen_rescue.sh",

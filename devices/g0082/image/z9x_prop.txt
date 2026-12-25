@@ -49,7 +49,7 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.image_family=z9x
 +ro.lumen.build_id=@BUILDID@
 +ro.lumen.version_code=@VC@
-# the OTA boot gate and the rescue reboot to fastbootd (lumen_ota_v1.rc, lumen_rescue.rc)
+# the OTA boot gate and the rescue reboot to fastbootd (lumen_ota.rc, lumen_rescue.rc)
 +ro.lumen.ota.gate=1
 +ro.lumen.rescue=1
 +ro.lumen.ota.manifest_url=@MANIFEST@

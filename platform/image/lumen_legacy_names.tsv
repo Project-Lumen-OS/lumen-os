@@ -7,7 +7,7 @@ part	z9x_blobs	lumen_blobs	fallback
 part	z9x_gapps	lumen_gapps_addon	fallback
 path	/data/misc/z9x_diag	/data/misc/lumen_diag	migrate
 path	/metadata/z9x_gapps	/metadata/lumen_gapps_addon	none
-path	/metadata/z9x_ota	/metadata/lumen_ota_v1	mirror
+path	/metadata/z9x_ota	/metadata/lumen_ota	mirror
 path	/metadata/z9x_rescue	/metadata/lumen_rescue	migrate
 prefs	z9x_aisound	lumen_aisound	migrate
 prefs	z9x_audio_ports	lumen_audio_ports	migrate

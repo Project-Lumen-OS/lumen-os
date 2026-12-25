@@ -44,6 +44,7 @@ mark = '# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock mo
 'word.MANIFEST_BASE' = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x'
 'word.MODEL' = '{code}'
 'word.NAME' = '{name}'
+'word.OTA_GATE' = 'devices/g0082/image/ota_gate.conf'
 'word.TAGP' = '{slug}'
 'word.build_id' = 'lumen-{v}-{bid}np'
 

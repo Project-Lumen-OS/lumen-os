@@ -3,7 +3,6 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	check	boot-animation	.	platform/image/bootanimation.zip	-	-	-	-	-
 *	check	model-props	.	devices/g0082/image/lumen_model_props.tsv,devices/g0082/image/z9x_model_prop_dapeng.txt,devices/g0082/image/lumen_model_props.rc	-	-	-	-	-
 !image	remove	-	-	platform/image/arm64_debloat.txt	-	-	-	-	-
-!image	file	-	etc/security/otacerts.zip	made/devices/g0082/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 !image	include	-	-	arm64_layer	-	-	-	-	-
 !image	include	-	-	xgimi_remotes	-	-	-	-	-
 !image	include	-	-	arm64_layer_z9x	-	-	-	-	-
@@ -17,7 +16,6 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	edit	props-word	product/etc/build.prop	-	AB_OTA={AB_OTA}	-	-	-	-
 !image	edit	props-word	product/etc/build.prop	-	BUILDID={build_id}	-	-	-	-
 !image	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
-!image	file	-	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 !image	remove	-	product/app/LeanbackIME/oat	-	-	-	-	-	-
@@ -40,7 +38,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	file	-	etc/lumen/lumen_hdmirx.sh	apps/core/lumen-signal/image/lumen_hdmirx.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
-!image	file	-	etc/init/update_verifier.rc	release/ota/image/update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
+!image	include	-	-	update_client	-	-	-	-	-
 !image	file	-	etc/init/lumen_rescue.rc	release/ota/image/lumen_rescue.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/lumen/lumen_rescue.sh	release/ota/image/lumen_rescue.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	file	-	etc/init/lumen_power.rc	devices/g0082/image/v1/lumen_power.rc	-	0644	0	0	u:object_r:system_file:s0
