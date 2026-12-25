@@ -6,7 +6,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.io.File;
 import java.lang.reflect.Field;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 
@@ -39,13 +38,5 @@ public final class SignalTextsTest {
                     t.get(PREFIX + SignalText.R_VIDEO), t.get(PREFIX + SignalText.R_SCREEN), t.get(PREFIX + SignalText.R_PANEL)))).hasSize(3);
             assertWithMessage(language + ": frames of a film are no hertz").that(t.get(PREFIX + SignalText.FPS)).isNotEqualTo(t.get(PREFIX + SignalText.HZ));
         }
-    }
-
-    @Test
-    public void aRateIsWrittenAsTheLanguageWritesNumbers() {
-        assertThat(SignalText.decimal(Locale.ENGLISH)).isEqualTo('.');
-        assertThat(SignalText.decimal(Locale.forLanguageTag("ru"))).isEqualTo(',');
-        assertThat(SignalText.decimal(Locale.forLanguageTag("pt-BR"))).isEqualTo(',');
-        assertWithMessage("the digits are 0 to 9 there too").that(SignalText.decimal(Locale.forLanguageTag("ar"))).isAnyOf('.', ',');
     }
 }

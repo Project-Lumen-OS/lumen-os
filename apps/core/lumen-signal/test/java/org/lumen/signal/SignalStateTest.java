@@ -18,7 +18,8 @@ import org.junit.jupiter.api.Test;
  */
 class SignalStateTest {
     private static final Object PANEL = "panel", CORE = "core", FEED = "feed";
-    private static final Need INFO = Need.of(2_000, SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.VIDEO, SignalItem.PANEL)
+    /** What Lumen Core's signal.info asks for. */
+    private final Need whatCoreWants = Need.of(2_000, SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.VIDEO, SignalItem.PANEL)
             .and(4_000, SignalItem.VRR, SignalItem.ALLM, SignalItem.GAME)
             .and(10_000, SignalItem.RANGE, SignalItem.CHIP, SignalItem.SCREEN).and(60_000, SignalItem.HDMI_FORMAT).localHdr();
 
@@ -43,7 +44,14 @@ class SignalStateTest {
         return SignalSheet.build(now(), null, sim.state.items(), SignalTest.WORDS).big;
     }
 
-    private Signal info() throws InterruptedException { return sim.state.follow(CORE, INFO, 1_500); }
+    /** A film plays in an app. */
+    private void film() {
+        sim.port = 0;
+        sim.unit.videoRate = Rate.milli(24_000);
+        sim.film = "org.example.player/1";
+    }
+
+    private Signal info() throws InterruptedException { return sim.state.follow(CORE, whatCoreWants, 1_500); }
 
     // ---- who asks for what
 
@@ -60,6 +68,66 @@ class SignalStateTest {
         sim.run(60_000);
         assertThat(sim.read(closed)).isEmpty();
         assertThat(sim.dumps).hasSize(1);
+        assertWithMessage("and no timer runs on").that(sim.idle()).isTrue();
+    }
+
+    @Test
+    void aSingleQuestionNeedsNoOtherClient() throws Exception {
+        sim.waits = 100;
+        Signal s = sim.state.read(Need.of(1_000, SignalItem.HDMI_INFO, SignalItem.SCREEN), 1_500);
+        assertThat(s.width).isEqualTo(3840);
+        assertThat(s.screenRate.centi()).isEqualTo(6000);
+        sim.port = 0;
+        sim.unit.panelRate = Rate.wholeHz(119);
+        s = sim.state.read(Need.of(1_000, SignalItem.HDMI_INFO, SignalItem.PANEL), 1_500);
+        assertThat(s.port).isEqualTo(0);
+        assertWithMessage("what only the apps have").that(s.panelRate.milli).isEqualTo(119_000);
+        assertThat(s.width).isEqualTo(0);
+    }
+
+    @Test
+    void theStateRestsSoonAfterASingleQuestion() {
+        sim.state.ask(Need.of(1_000, SignalItem.HDR), 1_500, s -> {});
+        sim.run(SignalState.KEEP_MS - 1);
+        assertThat(sim.idle()).isFalse();
+        sim.run(1);
+        assertThat(sim.idle()).isTrue();
+        assertThat(now().port).isEqualTo(0);
+    }
+
+    @Test
+    void aClientThatDoesNotComeBackEndsWithItsLease() {
+        sim.waits = 0;
+        sim.unit.hdrType = 1;
+        sim.state.lease(FEED, Need.of(2_000, SignalItem.HDR));
+        sim.run(SignalState.LEASE_MS - 1);
+        assertThat(now().vendorHdr).isEqualTo(1);
+        sim.run(1);
+        assertThat(now().vendorHdr).isNull();
+        assertThat(sim.idle()).isTrue();
+    }
+
+    @Test
+    void anAnswerAfterTheLastClientLeftIsForNobody() {
+        sim.halMs = 700;
+        sim.state.want(CORE, Need.of(2_000, SignalItem.GAME));
+        sim.run(100);
+        sim.state.leave(CORE);
+        sim.run(5_000);
+        sim.hangs = true;
+        open(PanelMode.DETAIL);
+        assertWithMessage("the panel opens later, the vendor has not answered it yet").that(now().game).isNull();
+    }
+
+    /** Lumen Core finds the state that the panel of this process runs. */
+    @Test
+    void oneStateForTheProcess() {
+        SignalState.run(sim.state);
+        try {
+            assertThat(SignalState.running()).isSameInstanceAs(sim.state);
+        } finally {
+            SignalState.run(null);
+        }
     }
 
     @Test
@@ -132,6 +200,21 @@ class SignalStateTest {
     }
 
     @Test
+    void aValueAsOldAsAllowedIsNotReadAgain() {
+        open(PanelMode.COMPACT);
+        sim.run(sim.halMs + 400);
+        int calls = sim.calls.size();
+        List<Signal> got = new ArrayList<>();
+        sim.state.ask(Need.of(400, SignalItem.HDMI_INFO), 1_500, got::add);
+        assertThat(got).hasSize(1);
+        assertThat(sim.calls).hasSize(calls);
+        sim.run(1);
+        sim.state.ask(Need.of(400, SignalItem.HDMI_INFO), 1_500, got::add);
+        assertWithMessage("a millisecond older: asked again").that(got).hasSize(1);
+        assertThat(sim.calls).hasSize(calls + 1);
+    }
+
+    @Test
     void whatNobodyWantsAnyMoreIsNotKnownAnyMore() throws Exception {
         sim.waits = 100;
         open(PanelMode.DETAIL);
@@ -140,6 +223,28 @@ class SignalStateTest {
         assertThat(now().tempSystem).isEqualTo(41);
         open(PanelMode.COMPACT);
         assertWithMessage("a row of the full panel ends with it").that(now().tempSystem).isNull();
+        assertWithMessage("the rest stays as it is").that(card()).isEqualTo("3840\u00d72160 @ hz|60");
+    }
+
+    /** Android's own items cost the vendor nothing; they are looked at once a period, not at every step. */
+    @Test
+    void androidsItemsFollowTheirPeriodToo() {
+        open(PanelMode.COMPACT);
+        sim.run(20_000);
+        assertThat(sim.looks.size()).isAtLeast(10);
+        for (int k = 1; k < sim.looks.size(); k++) {
+            long gap = sim.looks.get(k) - sim.looks.get(k - 1);
+            assertThat(gap).isAtMost(Need.FAST_MS);
+            assertThat(gap).isGreaterThan(Need.FAST_MS - SignalState.TICK_MS);
+        }
+        sim.screen = Rate.centi(5000, 0);
+        sim.run(Need.FAST_MS);
+        assertThat(now().screenRate.centi()).isEqualTo(5000);
+        assertThat(now().answered(SignalItem.SCREEN)).isTrue();
+        sim.refused.add(SignalItem.SCREEN);
+        sim.run(Need.FAST_MS);
+        assertWithMessage("a refusal is no answer").that(now().answered(SignalItem.SCREEN)).isFalse();
+        assertThat(now().screenRate).isEqualTo(Rate.NONE);
     }
 
     @Test
@@ -161,9 +266,13 @@ class SignalStateTest {
     @Test
     void anotherInputDropsEverythingTheOldOneTold() {
         sim.unit.hdrType = 1;
+        sim.unit.edid = "2.1";
+        sim.unit.cec = true;
+        sim.unit.pictureMode = "sport";
         open(PanelMode.DETAIL);
         sim.run(12_000);
         assertThat(now().receiver).isNotNull();
+        assertThat(List.of(now().edid, now().cec, now().pictureMode)).containsExactly("2.1", true, "sport").inOrder();
         long generation = now().generation;
         sim.port = 2;
         sim.input(1920, 1080, 5994);
@@ -180,6 +289,9 @@ class SignalStateTest {
             assertThat(s.vendorHdr).isNotEqualTo(1);
             assertThat(s.allm).isNotEqualTo(true);
             assertThat(s.receiver).isNull();
+            assertWithMessage("nor its port's mode and CEC").that(s.edid).isNull();
+            assertThat(s.cec).isNull();
+            assertWithMessage("the projector's own setting is the same on every input").that(s.pictureMode).isEqualTo("sport");
         }
         assertThat(now().generation).isGreaterThan(generation);
         sim.run(500);
@@ -203,6 +315,7 @@ class SignalStateTest {
     /** D4, D6: the vendor's event, the same port: flags and the report go, the picture stays until the new one is read. */
     @Test
     void theVendorsEventBeginsANewSignalWithoutABlink() {
+        sim.unit.pictureMode = "sport";
         open(PanelMode.DETAIL);
         sim.run(12_000);
         assertThat(now().allm).isTrue();
@@ -218,6 +331,7 @@ class SignalStateTest {
         assertThat(seen).isNotEmpty();
         assertThat(new java.util.HashSet<>(seen)).containsExactly("1920\u00d71080 @ hz|120");
         assertWithMessage("the old source's ALLM is gone with it").that(now().allm).isNull();
+        assertWithMessage("the projector's own setting is not").that(now().pictureMode).isEqualTo("sport");
         assertThat(now().receiver).isNull();
         int dumps = sim.dumps.size();
         sim.report = Sim.report(2, 1920, 1080, HdmiRxInfo.YUV444, 10);
@@ -233,9 +347,37 @@ class SignalStateTest {
         sim.hangs = true;
         sim.state.event(SignalState.EVENT_SIGNAL, "status:3");
         sim.run(400);
+        sim.state.event(SignalState.EVENT_SIGNAL, "status:3");  // a source that starts twice does not hold it longer
+        sim.run(SignalState.HOLD_MS - 401);
         assertThat(card()).isEqualTo("3840\u00d72160 @ hz|60");
-        sim.run(1_200);
+        sim.run(1);
         assertWithMessage("a vendor that does not answer: not known").that(card()).isEqualTo("unknown");
+    }
+
+    @Test
+    void whoAsksRightAfterTheEventGetsTheNewSignal() {
+        open(PanelMode.COMPACT);
+        sim.run(1_000);
+        sim.halMs = 300;
+        sim.input(1920, 1080, 5000);
+        sim.state.event(SignalState.EVENT_SIGNAL, "status:3");
+        List<Signal> got = new ArrayList<>();
+        sim.state.ask(Need.of(1_000, SignalItem.SCREEN), 1_500, got::add);
+        assertWithMessage("the old picture is only held for the eye").that(got).isEmpty();
+        sim.run(300);
+        assertThat(got).hasSize(1);
+        assertThat(got.get(0).width).isEqualTo(1920);
+    }
+
+    /** A module's single look costs the calls of three seconds; a new signal then does not wait for them. */
+    @Test
+    void aNewSignalOwesNothingForTheOldOne() throws Exception {
+        sim.waits = 100;
+        info();
+        sim.unit.allm = false;
+        sim.state.event(SignalState.EVENT_SIGNAL, "status:3");
+        sim.run(2_900);
+        assertThat(now().allm).isFalse();
     }
 
     @Test
@@ -302,6 +444,46 @@ class SignalStateTest {
     }
 
     @Test
+    void anotherSizeDropsWhatTheOldSourceTold() {
+        sim.unit.pictureMode = "sport";
+        sim.state.want(CORE, Need.of(2_000, SignalItem.HDMI_INFO).and(Need.ONCE, SignalItem.ALLM, SignalItem.PICTURE_MODE));
+        sim.run(3_000);
+        assertThat(now().allm).isTrue();
+        sim.input(1920, 1080, 6000);
+        sim.unit.allm = false;
+        while (now().width != 1920) sim.run(sim.halMs);
+        assertWithMessage("gone at the same moment").that(now().allm).isNull();
+        assertWithMessage("the projector's own setting stays").that(now().pictureMode).isEqualTo("sport");
+        sim.run(2_000);
+        assertThat(now().allm).isFalse();
+    }
+
+    /** The log tells a tester which pictures there were, one line for each. */
+    @Test
+    void theLogHasOneLineForEachPicture() {
+        open(PanelMode.COMPACT);
+        sim.run(10_000);
+        assertThat(sim.log).containsExactly("HDMI 1: 3840x2160 60 Hz, signal 1");
+        sim.input(1920, 1080, 12000);
+        sim.state.event(SignalState.EVENT_SIGNAL, "status:3");
+        sim.run(10_000);
+        assertThat(sim.log).containsExactly("HDMI 1: 3840x2160 60 Hz, signal 1", "HDMI 1: 1920x1080 120 Hz, signal 2").inOrder();
+    }
+
+    /** A timing that lacks its width, its height or its rate is no picture, and no reason to ask the receiver. */
+    @Test
+    void halfATimingIsNoPicture() {
+        int[][] halves = {{0, 2160, 6000}, {3840, 0, 6000}, {3840, 2160, 0}};
+        for (int[] h : halves) {
+            sim = Sim.full().input(h[0], h[1], h[2]);
+            open(PanelMode.COMPACT);
+            sim.run(3_000);
+            assertThat(now().hasInput()).isFalse();
+            assertThat(sim.asks).isEmpty();
+        }
+    }
+
+    @Test
     void theScreenGoesOff() {
         open(PanelMode.COMPACT);
         sim.run(1_000);
@@ -311,7 +493,29 @@ class SignalStateTest {
         assertThat(now().receiver).isNull();
     }
 
+    @Test
+    void theScreenGoesOffDuringAFilm() {
+        film();
+        open(PanelMode.COMPACT);
+        for (int k = 0; k < 100 && !now().videoRate.known(); k++) sim.run(100);
+        assertThat(now().videoRate.milli).isEqualTo(24_000);
+        sim.state.screenOff();
+        assertThat(now().videoRate).isEqualTo(Rate.NONE);
+    }
+
     // ---- the rates
+
+    /** A new rate waits for a second read that agrees, but not for a whole period of the card. */
+    @Test
+    void aNewRateAtTheSameSizeIsConfirmedSoon() {
+        sim.state.want(CORE, Need.of(Need.FAST_MS, SignalItem.HDMI_INFO));
+        sim.run(5_000);
+        sim.input(3840, 2160, 5000);
+        while (now().measuredRate.centi() != 5000) sim.run(sim.halMs);
+        assertWithMessage("one read is no proof").that(card()).isEqualTo("3840\u00d72160 @ hz|60");
+        sim.run(SteadyRate.CONFIRM_MS + SignalState.TICK_MS);
+        assertThat(card()).isEqualTo("3840\u00d72160 @ hz|50");
+    }
 
     /** D3: what a source sends at a rate, as the two vendors read it, is one rate for everybody. */
     @Test
@@ -368,6 +572,20 @@ class SignalStateTest {
     }
 
     @Test
+    void foldingThePanelKeepsTheFilmsRate() {
+        film();
+        sim.unit.tempSystem = 41;
+        open(PanelMode.DETAIL);
+        sim.run(12_000);
+        for (int k = 0; k < 100 && !now().videoRate.known(); k++) sim.run(100);
+        assertThat(now().videoRate.milli).isEqualTo(24_000);
+        assertThat(now().tempSystem).isEqualTo(41);
+        open(PanelMode.COMPACT);
+        assertThat(now().tempSystem).isNull();
+        assertThat(now().videoRate.milli).isEqualTo(24_000);
+    }
+
+    @Test
     void thePanelNamesNoHdrKindOverTheApps() {
         sim.port = 0;
         open(PanelMode.DETAIL);
@@ -385,6 +603,22 @@ class SignalStateTest {
         assertThat(now().panelRate.milli).isEqualTo(119_000);
         sim.hangs = true;
         sim.run(SignalState.PANEL_MS + 3_000);
+        assertThat(now().panelRate).isEqualTo(Rate.NONE);
+    }
+
+    @Test
+    void aPanelTimingLivesFiveSeconds() {
+        sim.port = 0;
+        sim.unit.panelRate = Rate.wholeHz(119);
+        Need panel = Need.of(2_000, SignalItem.PANEL);
+        sim.state.want(CORE, panel);
+        sim.run(sim.halMs);
+        sim.hangs = true;
+        sim.run(SignalState.PANEL_MS);
+        sim.state.want(CORE, panel);                          // somebody looks at this very moment
+        assertThat(now().panelRate.milli).isEqualTo(119_000);
+        sim.run(1);
+        sim.state.want(CORE, panel);
         assertThat(now().panelRate).isEqualTo(Rate.NONE);
     }
 
@@ -420,6 +654,64 @@ class SignalStateTest {
         sim.dead = false;
         sim.run(4_000);
         assertThat(card()).isEqualTo("3840\u00d72160 @ hz|60");
+    }
+
+    /** Whatever was asked when the service died: no rate stays, over HDMI or of a film. */
+    @Test
+    void aDeadServiceTakesTheRatesWithIt() {
+        sim.state.want(CORE, Need.of(60_000, SignalItem.HDMI_INFO).and(2_000, SignalItem.GAME));
+        sim.run(1_500);
+        assertThat(now().rate.centi()).isEqualTo(6000);
+        sim.dead = true;
+        long from = sim.now();
+        sim.run(2_000);
+        assertThat(sim.read(from)).containsExactly(SignalItem.GAME);
+        assertThat(now().rate).isEqualTo(Rate.NONE);
+
+        anInputWithAPicture();
+        film();
+        sim.state.want(CORE, Need.of(4_000, SignalItem.VIDEO).and(1_000, SignalItem.GAME));
+        sim.run(1_100);
+        assertThat(now().videoRate.milli).isEqualTo(24_000);
+        sim.dead = true;
+        from = sim.now();
+        sim.run(1_000);
+        assertThat(sim.read(from)).containsExactly(SignalItem.GAME);
+        assertThat(now().videoRate).isEqualTo(Rate.NONE);
+    }
+
+    @Test
+    void aRefusedReadOfTheFilmTakesItsRate() {
+        film();
+        sim.state.want(CORE, Need.of(2_000, SignalItem.VIDEO));
+        sim.run(1_500);
+        assertThat(now().videoRate.milli).isEqualTo(24_000);
+        sim.refused.add(SignalItem.VIDEO);
+        sim.run(2_000);
+        assertThat(now().videoRate).isEqualTo(Rate.NONE);
+    }
+
+    @Test
+    void afterARefusalTheOldRateIsNotShownForTheNewOne() {
+        open(PanelMode.COMPACT);
+        sim.run(1_000);
+        sim.refused.add(SignalItem.HDMI_INFO);
+        sim.run(4_000);
+        assertThat(card()).isEqualTo("unknown");
+        sim.refused.clear();
+        sim.input(3840, 2160, 5000);
+        while (!now().hasInput()) sim.run(sim.halMs);
+        assertThat(card()).isEqualTo("3840\u00d72160 @ hz|50");
+    }
+
+    @Test
+    void aVendorThatNeverAnswersIsAskedAgainAfterFiveSeconds() {
+        sim.hangs = true;
+        open(PanelMode.COMPACT);
+        sim.run(SignalState.READ_MS - 1);
+        assertThat(sim.calls.get(sim.calls.size() - 1).task).isEqualTo(1);
+        sim.run(1);
+        assertThat(sim.calls.get(sim.calls.size() - 1).task).isEqualTo(2);
     }
 
     @Test
@@ -459,6 +751,14 @@ class SignalStateTest {
         assertThat(s.port).isEqualTo(1);
         assertThat(s.hasInput()).isFalse();
         assertThat(s.answered(SignalItem.HDMI_INFO)).isFalse();
+        sim = Sim.full();
+        sim.hangs = true;
+        List<Signal> got = new ArrayList<>();
+        sim.state.ask(whatCoreWants, 1_000, got::add);
+        sim.run(999);
+        assertThat(got).isEmpty();
+        sim.run(1);
+        assertWithMessage("not later than asked for").that(got).hasSize(1);
     }
 
     // ---- the receiver
@@ -479,6 +779,48 @@ class SignalStateTest {
             assertWithMessage("the rows stay (%s)", k).that(now().receiver).isNotNull();
         }
         assertWithMessage("the panel still reads it").that(sim.dumps.size()).isAtLeast(3);
+    }
+
+    /** The colour space facts look twice, half a second apart. Where a report stalls the picture both looks share one. */
+    @Test
+    void twoLooksInARowShareOneReport() throws Exception {
+        sim.waits = 500;
+        Need look = Need.of(400, SignalItem.HDMI_INFO, SignalItem.HDR);
+        for (int k = 0; k < 2; k++) {
+            assertThat(sim.state.read(look, 1_500).width).isEqualTo(3840);
+            assertThat(sim.state.readReceiver(2_000, 9_000).format).isEqualTo(HdmiRxInfo.RGB);
+        }
+        assertThat(sim.dumps).hasSize(1);
+        sim.run(SignalState.KEEP_MS);
+        assertThat(sim.idle()).isTrue();
+    }
+
+    @Test
+    void aPanelOpenedAgainHasTheReceiversRowsAtOnce() {
+        open(PanelMode.COMPACT);
+        sim.run(2_000);
+        assertThat(now().receiver).isNotNull();
+        sim.state.leave(PANEL);
+        sim.run(10_000);
+        open(PanelMode.COMPACT);
+        sim.run(sim.halMs + sim.bridgeMs);
+        assertThat(now().receiver).isNotNull();
+    }
+
+    /** A game switches to HDR at the same timing: the report of the SDR picture does not stand beside the new kind. */
+    @Test
+    void anotherHdrKindNeedsANewReport() {
+        open(PanelMode.COMPACT);
+        sim.run(1_000);
+        assertThat(now().receiver.format).isEqualTo(HdmiRxInfo.RGB);
+        sim.unit.hdrType = 1;
+        sim.report = Sim.report(2, 3840, 2160, HdmiRxInfo.YUV422, 10);
+        sim.state.event(SignalState.EVENT_HDR, "Hdrtype:1");
+        sim.run(20);
+        assertThat(now().vendorHdr).isEqualTo(1);
+        assertThat(now().receiver).isNull();
+        sim.run(2_000);
+        assertThat(now().receiver.format).isEqualTo(HdmiRxInfo.YUV422);
     }
 
     /** D4: RGB becomes YUV at the same timing, and nothing says so. */
@@ -528,6 +870,13 @@ class SignalStateTest {
         assertThat(plain.state.hasReceiver()).isFalse();
         assertThat(plain.state.readReceiver(1_000, 9_000)).isNull();
         assertThat(plain.asks).isEmpty();
+    }
+
+    /** The Z9X HB: a report stalls its picture, and whoever asks on a timer has to know. */
+    @Test
+    void theModelsRowSaysThatAReportIsCostly() {
+        assertThat(new Sim("hdmi_info\tx\tn\nhdmi_format\tbridge costly ports=1:0\tn\n").state.costlyReceiver()).isTrue();
+        assertThat(sim.state.costlyReceiver()).isFalse();
     }
 
     /** The 3D facts alone: no vendor call for them, and a timing larger than the picture is no other signal's. */

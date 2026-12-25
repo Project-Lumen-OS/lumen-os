@@ -292,6 +292,10 @@ public final class SignalTest {
         for (int k = 0; k < 10; k++) f.book(SignalItem.values()[k], 1, 0);
         f.forgive(500);
         assertWithMessage("forgiven: only the last second counts").that(f.due(1_000, i -> all.every(i, true), i -> 1)).hasSize(1);
+        SignalBudget g = new SignalBudget();
+        for (int k = 1; k <= SignalBudget.MAX_PER_SECOND; k++) g.book(SignalItem.values()[k], 1, 500);
+        g.forgive(500);
+        assertWithMessage("a call of this very moment was made: it counts").that(g.due(500, i -> all.every(i, true), i -> 1)).isEmpty();
     }
 
     /** No client can get an item in the unit of the other source. */
@@ -826,6 +830,10 @@ public final class SignalTest {
                 .that(in(2400).narrowed(Rate.centi(2300, 0)).centi()).isEqualTo(2400);
         assertWithMessage("input precision unknown: as read")
                 .that(Rate.centi(2400, 0).narrowed(chip(2300)).centi()).isEqualTo(2400);
+        // the read covers half a step below it and up to half a step above it, that one not
+        assertWithMessage("59.99 can be 59.94").that(in(5999).narrowed(Rate.wholeHz(59)).milli).isEqualTo(59_940);
+        assertWithMessage("59.99 can be 60").that(in(5999).narrowed(Rate.wholeHz(60)).milli).isEqualTo(60_000);
+        assertWithMessage("23.95 is not 24, that would read 24.0").that(in(2395).narrowed(Rate.wholeHz(24)).milli).isEqualTo(23_950);
         assertWithMessage("an exact read is never narrowed").that(exact(2400).narrowed(chip(2300)).centi()).isEqualTo(2400);
     }
 

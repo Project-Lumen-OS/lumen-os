@@ -4,6 +4,8 @@ package org.lumen.signal;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.Test;
 
 /** One rate whatever unit the vendor speaks: 1/100 Hz for an input, mHz for a film, whole Hz for the chip and the panel. */
@@ -64,6 +66,14 @@ class RateTest {
     }
 
     @Test
+    void aRateIsAValue() {
+        assertThat(centi(2398)).isEqualTo(centi(2397));
+        assertThat(centi(2398).hashCode()).isEqualTo(centi(2397).hashCode());
+        assertWithMessage("an exact 60 Hz and a rounded one").that(Rate.milli(60_000)).isNotEqualTo(centi(6000));
+        assertThat(Rate.milli(60_000).hashCode()).isNotEqualTo(centi(6000).hashCode());
+    }
+
+    @Test
     void text() {
         String[][] want = {{"2397", "23.976"}, {"4795", "47.952"}, {"2997", "29.97"}, {"11988", "119.88"}, {"2400", "24"},
                 {"12000", "120"}, {"5994", "59.94"}, {"2390", "23.9"}, {"2305", "23.05"}, {"0", ""}};
@@ -71,5 +81,13 @@ class RateTest {
         assertWithMessage("the language's separator").that(centi(5994).text(',')).isEqualTo("59,94");
         assertThat(Rate.milli(23976).text('.')).isEqualTo("23.976");
         assertThat(Rate.NONE.toString()).isEqualTo("unknown");
+    }
+
+    @Test
+    void aRateIsWrittenAsTheLanguageWritesNumbers() {
+        assertThat(SignalText.decimal(Locale.ENGLISH)).isEqualTo('.');
+        assertThat(SignalText.decimal(Locale.forLanguageTag("ru"))).isEqualTo(',');
+        assertThat(SignalText.decimal(Locale.forLanguageTag("pt-BR"))).isEqualTo(',');
+        assertWithMessage("the digits are 0 to 9 there too").that(SignalText.decimal(Locale.forLanguageTag("ar"))).isAnyOf('.', ',');
     }
 }

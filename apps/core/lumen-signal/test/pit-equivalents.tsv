@@ -19,3 +19,6 @@ SignalFormat	aspectOf	47	4	changed conditional boundary	w == 0 gives r == 0 (or 
 SignalFormat	aspectOf	47	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
 SignalFormat	hdrKey	74	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
 SignalItems	parse	41	11	replaced return value with Collections.emptySet for org/lumen/signal/SignalItems::parse	an empty set either way; the only caller (SignalItems.shown via SignalPanel) only reads it
+Rate	centi	40	39	changed conditional boundary	the distance is never exactly 1: n * 100000 / 1001 is a whole number only where 1001 divides n, and n is 20 to 300
+ReceiverReport	step	123	48	Replaced long addition with subtraction	the number of a request only has to differ from the others and from 0: counted down from 0 it does so too
+SignalState	read	383	168	Replaced long addition with subtraction	the number of a read only has to differ from the others and from 0: counted down from 0 it does so too

@@ -127,6 +127,16 @@ class ReceiverReportTest {
         assertWithMessage("an HDMI input missing in the model's port map").that(b.shown()).isNull();
     }
 
+    /** The Z9X HB has HDMI 1 at the receiver's port 0. */
+    @Test
+    void portZeroIsAPort() {
+        Bench b = new Bench();
+        b.r.signal(KEY, 0);
+        assertThat(b.step(NORMAL, 0)).isTrue();
+        b.answer(info(0, YUV));
+        assertThat(b.shown()).isEqualTo(YUV);
+    }
+
     /** D5: "busy" says nothing about the signal: the rows stay, the question goes out again after the gap. */
     @Test
     void busyIsNoReportAboutTheSignal() {
@@ -171,7 +181,7 @@ class ReceiverReportTest {
         Bench b = open(NORMAL);
         List<HdmiRxInfo> got = new ArrayList<>();
         b.r.ask(1_000, got::add);
-        assertWithMessage("0.8 s old is young enough").that(b.step(Need.NEVER, 800)).isFalse();
+        assertWithMessage("1 s old is at most 1 s old").that(b.step(Need.NEVER, 1_000)).isFalse();
         assertThat(got).hasSize(1);
         assertThat(got.get(0).format).isEqualTo(RGB);
         b.r.ask(1_000, got::add);
@@ -193,6 +203,16 @@ class ReceiverReportTest {
         b.answer(null);
         assertWithMessage("no answer is told too").that(got).hasSize(4);
         assertThat(got.get(3)).isNull();
+    }
+
+    @Test
+    void whoWantsANewerReportWaitsForTheGapOfTheBridge() {
+        Bench b = open(NORMAL);
+        List<HdmiRxInfo> got = new ArrayList<>();
+        b.r.ask(0, got::add);
+        assertThat(b.step(Need.NEVER, ReceiverReport.GAP_MS - 1)).isFalse();
+        assertThat(got).isEmpty();
+        assertThat(b.step(Need.NEVER, ReceiverReport.GAP_MS)).isTrue();
     }
 
     @Test

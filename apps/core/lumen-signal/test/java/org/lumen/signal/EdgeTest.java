@@ -80,6 +80,7 @@ class EdgeTest {
         assertWithMessage("the lowest and highest input and chip port").that(p).isEqualTo(new int[] {-1, 0, -1, -1, 3});
         assertThat(SignalItems.port(p, 4)).isEqualTo(3);
         assertWithMessage("an input past the table").that(SignalItems.port(p, p.length)).isEqualTo(-1);
+        assertWithMessage("a row without a note").that(SignalItems.costly("hdmi_format\tbridge costly")).isTrue();
     }
 
     @Test
@@ -111,6 +112,14 @@ class EdgeTest {
                 .isEqualTo(Judder.SMOOTH);
         assertWithMessage("23.99 at the top of the chip's 23.976 read").that(judder(2400, 1, 2397, 1)).isEqualTo(Judder.SMOOTH);
         assertWithMessage("24.97 at the bottom of the chip's 24.975 read").that(judder(2487, 10, 2497, 1)).isEqualTo(Judder.SMOOTH);
+    }
+
+    /** Two exact reads of one clock may differ by their steps and 5 mHz, not by more. */
+    @Test
+    void judderOfTwoExactReads() {
+        int[] smooth = {23_994, 24_000, 24_006}, judder = {23_993, 24_007};
+        for (int s : smooth) assertWithMessage("%s mHz on 24 Hz", s).that(Judder.of(Rate.milli(s), Rate.milli(24_000))).isEqualTo(Judder.SMOOTH);
+        for (int s : judder) assertWithMessage("%s mHz on 24 Hz", s).that(Judder.of(Rate.milli(s), Rate.milli(24_000))).isEqualTo(Judder.JUDDER);
     }
 
     @Test

@@ -66,6 +66,10 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
     public HdmiRxInfo report;
     public final List<Long> asks = new ArrayList<>(), dumps = new ArrayList<>();
     public final List<Call> calls = new ArrayList<>();
+    /** Android's display mode now, when Android was asked for it, and the lines of the log */
+    public Rate screen = Rate.centi(6000, 0);
+    public final List<Long> looks = new ArrayList<>();
+    public final List<String> log = new ArrayList<>();
     /** a call from another thread runs the projector this long before it returns */
     public long waits = 2_000;
 
@@ -152,16 +156,22 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
     /** The time of the wait has passed in {@link #post} already: no test sits out a real second for an answer that does not come. */
     @Override public boolean await(CountDownLatch done, long ms) { return done.getCount() == 0; }
 
+    /** Nothing is to come any more: no timer, no answer. */
+    boolean idle() { return queue.isEmpty(); }
+
     @Override public String playback() { return film; }
 
     @Override public void android(Set<SignalItem> items, SignalValues to) {
+        if (items.contains(SignalItem.SCREEN)) looks.add(now);
+        for (SignalItem i : items) if (refused.contains(i)) to.failed(i);
+        to.audioOut = SignalFormat.OUT_SPEAKER;
+        if (refused.contains(SignalItem.SCREEN)) return;
         to.screenWidth = 1920;
         to.screenHeight = 1080;
-        to.screenRate = Rate.centi(6000, 0);
-        to.audioOut = SignalFormat.OUT_SPEAKER;
+        to.screenRate = screen;
     }
 
-    @Override public void log(String line) {}
+    @Override public void log(String line) { log.add(line); }
 
     // ---- the vendor
 
@@ -173,7 +183,7 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
 
     @Override public int hdmiPort() { return port; }
 
-    @Override public int calls(SignalItem i) { return cost.getOrDefault(i, 1); }
+    @Override public int calls(SignalItem i) { return cost.getOrDefault(i, SignalReader.super.calls(i)); }
 
     @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
         tasks++;
