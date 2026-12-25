@@ -57,7 +57,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     /** The tags of the rows that stand in the part. */
     private val included = setOf("mkdir2", "label2", "label3", "exists", "scale", "again", "script", "extra", "conf", "absent", "empty2")
     /** The condition of the rows with a [tag]. */
-    private fun condition(tag: String) = if (tag == "props") "xgimi,!image" else if (tag in included && tag != "mkdir2") "*" else "!image"
+    private fun condition(tag: String) = if (tag == "props") "xgimi" else if (tag in included && tag != "mkdir2") "*" else "pub"
 
     /** tag, operation, by, path, source, mode, uid, gid, label and, if there is one, value. The tag says in which table the row stands and under which condition. With two tags a directory gets its label in a row of its own. */
     val rows = mutableListOf("remove|remove|-|-|remove.txt|-|-|-|-", "mkdir2,label2|directory|-|etc/neutral|-|0755|0|0|$SYSTEM", "mkdir2,label3|directory|-|etc/neutral/deep|-|0755|0|0|$LIB",
@@ -95,7 +95,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
             val written = mutableListOf("layer-recipe\t2")
             if (own.any { "neutral_exec" in rows[it] }) written += "type\tneutral_exec"
             written += head
-            fun include() { written += "!image\tinclude\t-\t-\tmore\t-\t-\t-\t-\t-" }
+            fun include() { written += "pub\tinclude\t-\t-\tmore\t-\t-\t-\t-\t-" }
             for (row in own) {
                 // The part stands before the first row that comes after its rows.
                 if (!inPart && written.none { "\tinclude\t" in it } && (0 until row).any { it !in own }) include()

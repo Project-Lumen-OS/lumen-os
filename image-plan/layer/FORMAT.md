@@ -22,7 +22,7 @@ No table has the digest of a file, so a changed file needs no second change here
 
 All of them are UTF-8 with tabs, a kind and a version in line 1 (`layer-recipe 2`), then a head, then the names of the columns. `-` is an
 empty cell. `LayerTables.audit()` refuses a file that is no known table, a table, input or row that no model uses, a word that no model of its recipe
-takes (a family can bring one along that one of its models leaves), and a flag that no condition of any table or text asks for.
+takes (a family can bring one along that one of its models leaves), a flag that no condition of any table or text asks for, and a condition with a flag that no model has.
 
 ## models.tsv
 
@@ -43,17 +43,58 @@ A cell can hold `{NAME}`, also as a part of a path: `made/devices/{codename}/ima
 and the build id of the image. A word can hold other words. One is for what differs between models of a recipe:
 a value, or a file of their own in the place of another one (`{OTA_GATE}`, `{GAPPS_ALLOW}`).
 
-Every word stands once in `LayerTerm`, with its spelling in the tables, in an image check (`statsapps` for `{stats_apps}`) and in the edits of a property
+Every word stands once in `LayerTerm`, with its spelling in the tables, in an image check (`otach` for `{ota_channel}`) and in the edits of a property
 file (`@STATSAPPS@`), and with the place that its value comes from. A name that is not there is refused. What a word stands for is said in `LayerWords`:
 a new one does not compile without it.
 
 ## Texts with words
 
-Some files are texts with words and operations of their own: `check` (an image check or a list that it includes), `public` (the rows about a public image), `block` (the recipe of a block of properties) and `edits`
-(edits of a property file). The build reads out of the file itself which words it takes from its row, which operations it has, which other files it names and under which flags, and compares that with what the editor of
-the row hands on. So a wrong word, operation or file name is known for every model before anything of a base is read (`LayerContract`, asked by `matrixCheck` too). It also refuses a check that looks for `ro.lumen.version` in another
-file than the recipe of the model writes, and a row that nobody could answer: with another number of arguments, a program or a way that nobody knows, or a flag that no row before it makes.
-Such a file can include one other check (`+` in front of its name). It takes the flags and the words that the check around it has made by then, keeps its own for itself, and includes no other one.
+Some files are texts with words and operations of their own: `check` (an image check), `block` (the recipe of a block of properties) and `edits` (edits of a property file). The first two have rows with tabs:
+a condition as in a recipe, an operation and its arguments. The build reads out of the file itself which words it takes from its row, which operations it has and which other files it names, each under its
+condition, and compares that with what the editor of the row hands on. So a wrong word, operation or file name is known for every model before anything of a base is read (`LayerContract`, asked by
+`matrixCheck` too). It also refuses a check that looks for `ro.lumen.version` in another file than the recipe of the model writes, and a row with another number of arguments.
+
+### Image checks
+
+`check image-asked` asks the finished tree, with the packages in it, what neither the plan nor the [policy](../policy/README.md) can say. The plan says which file is where, with its owner, mode and label, so
+a check never repeats that. The policy says what no image of any recipe may be. What is left is what several files say together, and what the properties leave in force. The first input is the table, the
+other ones are the lists that it names. `{codename}` and `{v}` are always there, and every other word stands in the value of the row: `model={MODEL}|prefix={PREFIX}`.
+
+[platform/image/arm64_verify.tsv](../../platform/image/arm64_verify.tsv) is asked of every image on the base arm64, and beside it each family has a table of its own. A path is the one below the system directory. A property file is read
+as init reads it: blanks do not count, and the last line of a key wins. A file that is not there is a problem of its own.
+
+| operation | arguments | what it asks |
+| --- | --- | --- |
+| `prop-is` | file, `KEY=VALUE`... | each key has this value |
+| `prop-like` | file, `KEY=PATTERN`... | the whole value fits the regular expression. `\Q{v}\E` is a word as it is |
+| `prop-none` | file, key... | the file has none of the keys |
+| `prop-only` | file, beginning, `KEY=VALUE`... | the keys with this beginning are these and no other one |
+| `prop-list` | file, list | every line of the list is in force |
+| `append` | file | it begins with what the base has there |
+| `absent` | path... | nothing is there, no package and no directory either |
+| `no-text` | directory, text, file... | no file below it has the text, but for the ones named |
+| `art` | pattern, file... | the properties whose key has the pattern in it are those of the base |
+| `oat-gc` | file... | the compiled classes are for the garbage collector that `ro.dalvik.vm.enable_uffd_gc` switches on |
+| `zip-names` | archive, names | its entries, with commas between them, `-` for none |
+| `zip-pems` | archive | each entry is a certificate, and none is that of the platform |
+| `own-apks` | pattern, list | each package whose name fits is of this build, but for the ones that the list keeps. It looks at the whole partition |
+| `grants` | | each file with permissions that is new or changed is about packages that are there |
+| `hal-app` | name, list | the app with this name in the list is there |
+| `hal-scan` | name, pattern... | nothing that is new or changed names this interface of the vendor, but for the apps of `hal-app` |
+
+### Blocks of properties
+
+`edit props-block` and `edit props-play6` put a block behind the lines that the base has in the property file of the row. The first input is its recipe. The two differ in one thing: how `{vcode}` counts a beta. No key
+may be in a block twice, because init takes the last line.
+
+| operation | arguments | what it puts there |
+| --- | --- | --- |
+| `line` | text | this line, or an empty one |
+| `rows` | file | the lines of the file without its comments |
+| `about` | version | the row with the version that the settings app shows |
+| `ota` | file, channel | the properties of the updates, for this channel |
+
+What adb may do stands in no block, no edits and no other row: the policy writes it behind the last row that changes a property file.
 
 ## recipes and parts
 
@@ -77,14 +118,12 @@ system directory, `.` is this directory. `value` is a text for the row, in `"` i
 | `present` `absent` `is-directory` | path. `absent` and `no-line` may have `*` in it |
 | `line` `line-start` `no-line` | path, value = the line, its beginning, a regular expression |
 | `link` `only` `no-name` | path, value = the target, the names with blanks, a pattern with `*` |
-| `same` | path source |
-| `gone` | source = a list, path as in `remove` |
 
 In the rows from `present` on `by` says which tree is meant: `-` as the rows before left it, `base`, or `final`, the finished one with the
 packages in it. A row that changes something never comes after a `final` one. `directory` and `label` rows of one path become one row.
 A package has no row here, it is in the application plan. Neither has the directory that it has for itself: `PackDirectories` in `PackLayer.kt` says its mode, owner and label once for every image,
 and nothing else can. The rows work in their order: what a later one asks or changes is the tree as the earlier ones left it. Two equal `check` rows
-with no change between them are a mistake, unless `questions.tsv` wants so many.
+with no change between them are a mistake. So is a row that asks for a file as an earlier row has placed it: the plan says that.
 
 The property files: `props-edits` for the system file and for the product file, `props-model` (left out if the model has
 no file for it), `props-vendor`, `props-more` for each further file, `props-word` with value `NAME={NAME}` for each other word. `STATSAPPS` are the packages of the Projector and the Updater, if the image has them.
@@ -172,11 +211,10 @@ content is a `LayerContent` that writes it, so it is not kept in memory. `placed
 label of the row, `asks` for a `check`, which needs its rows in `questions.tsv` too, `many` if a plan can have it more than once.
 
 If the first input is a text with words, `hands` says which kind and which terms it gets: those that it always gets, and how the text of the row names further ones.
-Only the function of such an editor gets words, as its second argument: `given.names` goes to whoever reads the text, and `given.flags` are the flags of the model. It cannot ask for a word. What it needs for itself is `wanted` of the hands, a text
-like `{prefix}-{v}`, which it gets filled as `given.wanted`, and `LayerContract` asks every row for the words in it. `layerPlanTest` calls each of these editors with a neutral row and the flags of every public image. A new one has to bring its row (`calls` in `LayerContractCases.kt`). `files` has the files of the tree that the function reads beside the one of the row,
+Only the function of such an editor gets words, as its second argument: `given.names` goes to whoever reads the text, and `given.flags` are the flags of the model. It cannot ask for a word.
+`layerPlanTest` calls each of these editors with a neutral row and the flags of every public image. A new one has to bring its row (`calls` in `LayerContractCases.kt`). `files` has the files of the tree that the function reads beside the one of the row,
 `base = true` for one that has to be as the base has it. Both are asked without a tree.
-A new operation of a check is a value of `LayerQuestion`, and the compiler names the place in `LayerEditImage` that has to answer it. `own-apks` looks at the whole
-partition, also where the row `scan` of the check names the system directory alone. The other ones look below the system directory.
+A new operation of a check is a value of `LayerQuestion`, and the compiler names the place in `LayerEditImage` that has to answer it.
 What no image of any recipe may be is no row of a check but one of the [policy](../policy/README.md): adb, keys, the version code, foreign apps, files of the manufacturer. The build asks it behind the last row, and what the policy writes stands in the property files before the first check looks at them.
 
 An editor can also place a file that a pinned program made before, as `compiled` does with the code of a package. Then the file has a path below `made/`,

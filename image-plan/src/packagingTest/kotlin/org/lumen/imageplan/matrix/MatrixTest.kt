@@ -233,8 +233,8 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     },
     "conditions" to {
         val desk = desk()
-        val never = desk.at(desk.row("keys")).also { edit(it.first, it.second, "!image", "!image,image") }
-        val nobody = desk.at(desk.row("start")).also { edit(it.first, it.second, "!image", "other") }
+        val never = desk.at(desk.row("keys")).also { edit(it.first, it.second, "pub", "pub,!pub") }
+        val nobody = desk.at(desk.row("start")).also { edit(it.first, it.second, "pub", "other") }
         desk.review()
         val answer = ask(desk)
         val seen = answer.report.rows().map { it.split('\t') }
@@ -286,8 +286,8 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     // What one text of a row asks for and nobody gives. The first one does not hide the second, and both have the line of the row.
     "needs" to {
         val desk = desk {
-            files += listOf("verify.tsv" to "*\tneed\tflags\n*\tline-in\tsystem/build.prop\tmissing: \tro.x={nobody}\n*\tline-out\tx\n", "a.tsv" to "a\n", "b.txt" to "b\n", "c.tsv" to "c\n")
-            rows += "verify|check|image-asked|.|old/verify.tsv,old/a.tsv,old/b.txt,old/c.tsv|-|-|-|-|codename={codename}"
+            files["verify.tsv"] = "*\tprop-is\tbuild.prop\tro.x={nobody}\n*\tline-out\tx\n"
+            rows += "verify|check|image-asked|.|old/verify.tsv|-|-|-|-"
         }
         val row = at(desk.at(desk.row("verify"))).toList()
         expect(ask(desk), listOf(LayerIssue.CONTRACT) + row + "uses the word nobody", listOf(LayerIssue.CONTRACT) + row + "the operation line-out, which no function knows")
@@ -298,12 +298,12 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val changed = desk().also { sick -> sick.at(sick.row("empty")).let { edit(it.first, it.second, "\t0755\t", "\t0700\t") } }
         val row = "bin/neutral-empty - - 07"
         expect(ask(changed), listOf(LayerIssue.REVIEWED, "layer/plans/$MODEL.tsv", line(changed.plans, "\tbin/neutral-empty\t"), "the tables give \"empty - ${row}00 0 2000 u:object_r:neutral_exec:s0\", and the file has \"empty - ${row}55 "))
-        expect(ask(desk { asked = listOf("about-asked|*|1") }), listOf(LayerIssue.CONTRACT, "layer/questions.tsv", 3, "has to ask about-asked 1 times, and it does so 0 times"))
-        val surplus = desk { add("one", "check|about-asked|.|-|-|-|-|-"); asked = emptyList() }
+        expect(ask(desk { asked = listOf("priv-answers|*|1") }), listOf(LayerIssue.CONTRACT, "layer/questions.tsv", 3, "has to ask priv-answers 1 times, and it does so 0 times"))
+        val surplus = desk { add("one", "check|priv-answers|.|-|-|-|-|-"); asked = emptyList() }
         expect(ask(surplus), listOf(LayerIssue.CONTRACT) + at(surplus.at(surplus.row("one"))).toList() + "questions.tsv does not know it")
         // A line of the two tables that nobody can read, and rows about nobody. What rests on the questions is not asked then.
         val broken = desk().also { sick ->
-            Files.writeString(sick.duties, Files.readString(sick.duties) + "about-asked\tneutral\t*\tonce\n")
+            Files.writeString(sick.duties, Files.readString(sick.duties) + "priv-answers\tneutral\t*\tonce\n")
             Files.writeString(sick.left, Files.readString(sick.left) + listOf("*\tdone", "!xgimi\topen", "!xgimmi\topen").joinToString("") { "neutral\t$it\tA sentence.\n" })
         }
         val answer = ask(broken)
@@ -328,7 +328,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         /** The problems that the sound tables do not have. */
         fun more(issue: Any, table: String, what: String, model: String, rows: List<List<String>>) = (rows.filter { it[0] != "FAILED" } - sound.toSet()).let { new -> check(new.any { it[0] == "$issue" && it[1] == model && it[2] == table && what in it[4] }) { "no $issue $table $what in $new" }; named++; new }
         fun unused(table: String, what: String) = check(sound.any { it[0] == "UNUSED" && it[2] == table && what in it[4] }) { "$what: $sound" }.also { named++ }
-        unused("layer/recipes", "an editor bluetooth,"); unused("layer/recipes", "an operation same,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
+        unused("layer/recipes", "an editor bluetooth,"); unused("layer/recipes", "an operation only,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
         unused("layer/models.tsv", "a word BC_SHA,"); unused("layer/recipes", "an operation of check prop-is,"); unused("layer/FORMAT.md", "does not name `append`")
         check(sound.none { "an editor power-keys," in it[4] || "an operation append," in it[4] || "a word MPROPF," in it[4] }) { "$sound" }
         check(ask(desk().also { Files.writeString(it.layer.resolve("FORMAT.md"), "`append`\n") }).none { "`append`" in it[4] })

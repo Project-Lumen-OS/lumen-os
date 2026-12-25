@@ -18,11 +18,8 @@ internal class LayerWords(private val model: LayerModel, private val records: La
     /** Null if this model or these records say nothing. A term that names an input stands for the name of the file, as in the old texts. */
     fun value(term: LayerTerm): String? = when (term.origin) {
         LayerOrigin.FACT -> model.words[term.table]?.let { fill(model.expand(it, null)) }?.let { if (term.file) it.substringAfterLast('/') else it }
-        // Each by its name: a new one that says nothing here has no value, and the contract refuses whoever hands it on.
-        LayerOrigin.MODEL -> when (term) { LayerTerm.CODENAME -> model.id; LayerTerm.FLAGS -> flags.joinToString(","); else -> null }
+        LayerOrigin.MODEL -> model.id
         LayerOrigin.RECORDS, LayerOrigin.DERIVED -> records?.let { recorded(term, it.version, it.buildId, it.statsApps) }
-        // The staged tree and the image are one here, and every path in a text is below them.
-        LayerOrigin.PLACE -> "."
     }
 
     /** The cell of a row, in which only the values of the records are still open. */
@@ -55,33 +52,25 @@ internal class LayerWords(private val model: LayerModel, private val records: La
             // The model says what they are.
             LayerTerm.AB_OTA, LayerTerm.ADD_CODE, LayerTerm.ALLOWF, LayerTerm.BC_SHA, LayerTerm.BLOBS_CONF, LayerTerm.BUILD_ID, LayerTerm.GAPPS_ALLOW, LayerTerm.HASH_SEED, LayerTerm.INCREMENTAL, LayerTerm.LPROPF, LayerTerm.MANIFEST,
             LayerTerm.MANIFEST_BASE, LayerTerm.MODEL, LayerTerm.MODEL_PROPS, LayerTerm.MPROPF, LayerTerm.NAME, LayerTerm.OTA_CHANNEL, LayerTerm.OTADEV, LayerTerm.OTA_GATE, LayerTerm.PCERT, LayerTerm.PREFIX, LayerTerm.PRODUCT, LayerTerm.PROPF,
-            LayerTerm.RESERVE, LayerTerm.SF_GSI_SHA, LayerTerm.TAG, LayerTerm.TAGP, LayerTerm.VNAME, LayerTerm.VPROPF, LayerTerm.CODENAME, LayerTerm.FLAGS,
-            // They are the same in every build.
-            LayerTerm.INPUTS, LayerTerm.SYSTEM, LayerTerm.IMAGE, LayerTerm.BASE -> null
+            LayerTerm.RESERVE, LayerTerm.SF_GSI_SHA, LayerTerm.TAG, LayerTerm.TAGP, LayerTerm.VNAME, LayerTerm.VPROPF, LayerTerm.CODENAME -> null
         }
     }
 }
 
-/** What one row gives: the [names] for its text, as that spells them, the [flags] of the model for its conditions, and what the function behind the editor [wanted] for itself. */
-internal class LayerGiven(val names: Map<String, String>, val flags: Set<String>, val wanted: String)
+/** What one row gives: the [names] for its text, as that spells them, and the [flags] of the model for its conditions. */
+internal class LayerGiven(val names: Map<String, String>, val flags: Set<String>)
 
 /**
  * What an editor hands on to a [text] among its inputs, the first one of its row: always the [terms], and beside them what the row names in its value,
- * which [own] reads. A check asks it without a build whether the text gets every word that it uses. The function behind the editor cannot ask for a word. What it needs
- * for itself is [wanted], a text with words like the one among the inputs, and the check asks every row for them too.
+ * which [own] reads. LayerContract asks it without a build whether the text gets every word that it uses. The function behind the editor cannot ask for a word.
  */
-internal class LayerHands(val text: LayerText, val terms: Set<LayerTerm>, /** The ones that the function behind the editor fills by itself. */ private val known: List<LayerTerm> = emptyList(), private val wanted: String = "", private val own: (String) -> Map<LayerTerm, String> = { emptyMap() }) {
+internal class LayerHands(val text: LayerText, val terms: Set<LayerTerm>, /** The ones that the function behind the editor fills by itself. */ private val known: List<LayerTerm> = emptyList(), private val own: (String) -> Map<LayerTerm, String> = { emptyMap() }) {
     /** What the value of a row names. */
     private fun named(value: String?): Map<LayerTerm, String> = value?.let(own).orEmpty().also { all -> (all.keys intersect (terms + known)).firstOrNull()?.let { throw LayerRefused(WORD, "${text.word}: a row names $it, which nobody may choose") } }
     fun all(value: String?): Set<LayerTerm> = terms + known + named(value).keys
-    /** The names in [wanted] that a row with this [value] does not hand on. */
-    fun missing(value: String?): List<String> = layerNames(wanted) - (terms + named(value).keys).mapNotNull { it.spelled(text) }.toSet()
     /** What [name] stands for in this text, null if nobody hands it on or it has no value yet. */
     fun value(words: LayerWords, value: String?, name: String): String? = named(value).entries.firstOrNull { it.key.spelled(text) == name }?.value ?: (terms + known).firstOrNull { it.spelled(text) == name }?.let(words::value)
-    fun given(words: LayerWords, value: String?): LayerGiven {
-        val names = (words.given(text, terms) + named(value)).mapKeys { it.key.spelled(text)!! }
-        return LayerGiven(names, words.flags, layerPut(wanted) { names[it] ?: layerRefuse("no word $it") })
-    }
+    fun given(words: LayerWords, value: String?) = LayerGiven((words.given(text, terms) + named(value)).mapKeys { it.key.spelled(text)!! }, words.flags)
 
     companion object {
         /** NAME=value for each term, with [between] between them. */

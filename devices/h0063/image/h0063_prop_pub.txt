@@ -41,7 +41,7 @@ ro.product.product.model=XGIMI TITAN Noir Max
 +ro.lumen.build_id=lumen-titanmax-@V@-@BID@
 # no boot rescue, which ends in fastbootd: a start that never completes is the matter of lumen_escape.rc
 +ro.lumen.rescue=0
-# public image: adb stays as the base (Lumen OS 1.0.9) has it; no network adb, no adb without confirmation
+# what adb may do is written by the policy of every image (image-plan/policy)
 # identity of the image (registry devices/h0063: family horse_popular, model H0063); ro.lumen.image_family=x50 above is the X50
 # family image (Lumen Home's projector app, LumenDsuInstall's X50 profiles)
 +ro.lumen.device=h0063
@@ -63,7 +63,7 @@ ro.product.product.model=XGIMI TITAN Noir Max
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,
 # product_prop_v1.txt, self_edition_props.txt), now written from this file on the arm64
 # base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
-# killer, the dex2oat threads, adb, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
+# killer, the dex2oat threads, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
 ro.build.characteristics=tv
 bluetooth.device.class_of_device=44,4,60
 +ro.lmk.swap_free_low_percentage=10
@@ -73,8 +73,6 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.boot-dex2oat-threads=4
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
-+ro.adb.secure=1
-+persist.sys.usb.config=none
 +ro.lumen.report.url=
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160

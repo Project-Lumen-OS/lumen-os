@@ -26,8 +26,6 @@ import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.LayerText
 import org.lumen.imageplan.systemlayer.LayerTexts
 
-/** The recipe of the Play 6 places a file for an experiment, and no image has one. */
-private const val EXPERIMENT = "install"
 private const val MODELS = "models.tsv"
 private const val GUIDE = "FORMAT.md"
 
@@ -90,7 +88,7 @@ internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans
     for (kind in LayerText.entries) LayerTexts.known(kind)?.let { known ->
         val asked = plans.flatMap { it.uses.values }.filter { it.text == kind }.flatMap { it.asks.keys }.toSet()
         idle("layer/recipes", "an operation of ${kind.word}", known, asked)
-        for (other in asked - known - if (kind == LayerText.BLOCK) setOf(EXPERIMENT) else emptySet()) say(LayerIssue.CONTRACT, "layer/recipes", "an operation of ${kind.word} $other, which no function knows")
+        for (other in asked - known) say(LayerIssue.CONTRACT, "layer/recipes", "an operation of ${kind.word} $other, which no function knows")
     }
     // No recipe has asked yet whether something is a directory.
     val written = tables.files().filter { it.startsWith("recipes/") || it.startsWith("parts/") }.flatMap { file -> rows(file).dropWhile { it != LayerTables.header }.drop(1).map { it[1] } }

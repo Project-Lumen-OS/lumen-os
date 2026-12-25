@@ -102,7 +102,7 @@ private operator fun <T> List<T>.component7() = this[6]
 private class Family(private val lab: PolicyLab, val plan: LayerPlan) {
     val scope = PolicyScope(plan.recipe, plan.flags)
     private val shape = Regex("((product|system_ext)/)?etc/.+")
-    private fun properties(row: LayerRow) = row.operation.changes && (row.editor?.startsWith("props") == true || row.path?.let(PropertyFile::isOne) == true)
+    private fun properties(row: LayerRow) = row.operation.changes && row.path?.let(PropertyFile::isOne) == true
     /** What the checkout has places itself. What a task makes, and what is fetched, is not here. */
     private fun places(row: LayerRow) = row.operation == LayerOperation.FILE && shape.matches(row.path!!) && !row.input.file.startsWith(LayerFiles.MADE) && !row.input.file.startsWith(LayerFiles.FETCHED)
     val rows = plan.rows.filter { properties(it) || places(it) }
@@ -218,17 +218,17 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
         policy.idle(scopes, used).let { check(it.isEmpty()) { "$it" } }
         "models=${tables.models.size}"
     },
-    // A recipe that loses a row about adb, and a base with a wrong line that no recipe knows, still give a closed image. Before, only a row could see to that.
-    "lost-rows" to {
-        var lost = 0
-        for (id in tables.models.values.distinctBy { it.recipe }.map { it.id }) {
-            val family = Family(this, tables.resolve(id))
-            val lines = family.rows.filter { it.editor == "prop-lines" }
-            if (lines.isNotEmpty()) family.work(family.rows - lines.toSet()).let { tree -> lost += lines.size; check(policy.ask(tree, family.scope).problems.isEmpty()); requireClosed(tree, id) }
-            family.work(more = mapOf("etc/prop.default" to "a=b\n$KEY=0\n$USB=adb\n")).let { tree -> check(policy.ask(tree, family.scope).problems.isEmpty()) { id }; check("$KEY=0" !in tree.texts.getValue("system/etc/prop.default").decodeToString()) }
+    // Nobody but the policy says what adb may do. Without it the rows of a recipe leave a product file that says nothing about it, and with it a base with a wrong line that no recipe knows is
+    // closed too.
+    "only-writer" to {
+        for (id in tables.models.keys) PropertyFile.read(Family(this, tables.resolve(id)).work(policy = ImagePolicy.NONE).texts.getValue(PRODUCT)).values.keys.filter { it == KEY || it == USB || "adb" in it }.let { check(it.isEmpty()) { "$id: a row of the recipe speaks about $it" } }
+        val families = tables.models.values.distinctBy { it.recipe }.map { Family(this, tables.resolve(it.id)) }
+        for (family in families) family.work(more = mapOf("etc/prop.default" to "a=b\n$KEY=0\n$USB=adb\n")).let { tree ->
+            check(policy.ask(tree, family.scope).problems.isEmpty()) { family.plan.model.id }
+            requireClosed(tree, family.plan.model.id)
+            check("$KEY=0" !in tree.texts.getValue("system/etc/prop.default").decodeToString())
         }
-        check(lost > 0)
-        "rows=$lost"
+        "models=${tables.models.size} recipes=${families.size}"
     },
     // What the policy may not repair stops the layer, and everything is said at once.
     "refused" to {

@@ -9,7 +9,6 @@ internal object LayerEditorsPlay6 {
     /** The only model whose power service presses no key, see [LayerEditResume]. For any other the shared layout is right as it is. */
     private const val FAMILY = "play6"
     val blockHands = LayerHands(LayerText.BLOCK, setOf(LayerTerm.RELEASE_NUMBER, LayerTerm.STATS_APPS), own = LayerHands.pairs(LayerText.BLOCK, ' '))
-    val properties = listOf(LayerPlaces.PRODUCT_PROPS, LayerPlaces.EXTENSION_PROPS)
     private val boot = Regex("boot(-[a-z0-9-]+)?\\.(art|oat)")
     private val code = Regex("boot(-[a-z0-9-]+)?\\.vdex")
 
@@ -60,10 +59,4 @@ internal object LayerEditorsPlay6 {
         val pattern = Regex(word.split('*').joinToString("[^/]*") { Regex.escape(it) })
         call.paths.filter(pattern::matches)
     }.distinct().associateWith { LayerMade.Gone }
-
-    /** The block for the product file. The recipe also changes three lines of the one of system_ext, so the row speaks about the whole tree. */
-    fun block(call: LayerCall, given: LayerGiven): Map<String, LayerMade> {
-        val inputs = LayerBlockInputs(call.sources.first(), call.names.zip(call.sources).drop(1).toMap(), given)
-        return LayerEditBlock.apply(inputs, properties.associateWith { call.bytes(it) }, properties.first()).mapValues { LayerMade.File(it.value) }
-    }
 }

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What the finished image of every model on the base arm64 is asked (image-plan/layer/FORMAT.md, "Image checks"). A family asks the rest in a table of its own.
+# Every app with a package name of ours is of this build. A copy that a base brings along needs a row of devices/_image/kept_apks.tsv.
+*	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv
+# The compiled classes of the base stay, so no property of the runtime may be another one than in the base, and all of them have to be compiled for the garbage collector that the
+# properties switch on. Otherwise the projector compiles them again at every first start. How many cores compile the apps decides nothing about that, so these have values of their own.
+*	art	^(ro\.)?dalvik\.vm\.(?!(boot-|background-)?dex2oat-(threads|cpu-set)$)|^pm\.dexopt\.|^ro\.zygote$|^persist\.sys\.dalvik\.	build.prop	product/etc/build.prop
+*	prop-is	product/etc/build.prop	dalvik.vm.dex2oat-threads=4	dalvik.vm.boot-dex2oat-threads=4	dalvik.vm.background-dex2oat-threads=2	dalvik.vm.background-dex2oat-cpu-set=2,3
+*	oat-gc	framework/arm64/boot.oat	framework/arm/boot.oat	framework/oat/arm64/services.odex

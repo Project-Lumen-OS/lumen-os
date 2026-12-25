@@ -34,7 +34,7 @@ ro.product.product.model=JMGO N5S Ultra Max
 +ro.lumen.version_code=@VC@
 +ro.lumen.ota.gate=0
 +ro.lumen.rescue=0
-# public image: adb stays as the base (Lumen OS 1.0.9) has it; no network adb, no adb without confirmation
+# what adb may do is written by the policy of every image (image-plan/policy)
 # identity of the image (registry devices/kd11cn: vendor jmgo, model KD11CN)
 +ro.lumen.device=kd11cn
 +ro.lumen.model=KD11CN
@@ -45,7 +45,7 @@ ro.product.product.model=JMGO N5S Ultra Max
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,
 # product_prop_v1.txt, self_edition_props.txt), now written from this file on the arm64
 # base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
-# killer, the dex2oat threads, adb, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
+# killer, the dex2oat threads, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
 ro.build.characteristics=tv
 bluetooth.device.class_of_device=44,4,60
 +ro.lmk.swap_free_low_percentage=10
@@ -55,8 +55,6 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.boot-dex2oat-threads=4
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
-+ro.adb.secure=1
-+persist.sys.usb.config=none
 +ro.lumen.report.url=
 +persist.bluetooth.disableabsvol=false
 +ro.lumen.variant=public

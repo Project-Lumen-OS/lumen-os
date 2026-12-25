@@ -10,15 +10,12 @@ import org.lumen.imageplan.imagepolicy.PropertyFile
 internal object LayerEditFinished {
     private const val PRODUCT = LayerPlaces.PRODUCT_PROPS
     private const val LOCALE = "ro.product.locale"
-    private const val VERSION = LayerPlaces.VERSION
-    private const val ABOUT = LayerPlaces.ABOUT
     /** Android reads these before the ones of the device, and the product file after them. */
     private val before = PropertyFile.order - PRODUCT
     /** Zygote reads the last two only without a locale of the product. Still nothing else may set them. */
     private val legacy = listOf("$LOCALE.language", "$LOCALE.region")
     /** What the stock firmware of every model of the vendor sets. */
     private val stock = mapOf("persist.sys.language" to "zh", "persist.sys.country" to "CN", "persist.sys.timezone" to "Asia/Shanghai", LOCALE to "zh-CN")
-    private val releaseName = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
     private val clock = Regex("\\bsettings\\s+put\\s+\\S+\\s+(auto_time|auto_time_zone|time_zone)\\b")
     private val clockDefaults = listOf(Charsets.ISO_8859_1, Charsets.UTF_16LE).map { String("def_auto_time".toByteArray(it), Charsets.ISO_8859_1) }
 
@@ -73,14 +70,6 @@ internal object LayerEditFinished {
             if (clockDefaults.any { it in names }) problems += "$path: changes the default of the automatic time"
         }
         return problems
-    }
-
-    /** The row of the settings app shows the release name and the maintainer. Later lines and the product file win. */
-    fun about(system: ByteArray, product: ByteArray): List<String> {
-        val all = mutableMapOf<String, String>()
-        for (file in listOf(system, product)) all += PropertyFile.read(file).values
-        val version = all[VERSION].orEmpty()
-        return if (releaseName.matches(version) && all[ABOUT] == "$version (kmuradoff)") emptyList() else listOf("$ABOUT is ${all[ABOUT]}, the release name is $version")
     }
 
     private fun lines(file: ByteArray): List<String> = file.decodeToString().split('\n')

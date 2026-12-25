@@ -11,11 +11,9 @@ internal object LayerEditorsHb {
     /** The value of the row names the other words of the recipe. */
     val blockHands = LayerHands(LayerText.BLOCK, setOf(LayerTerm.PROPF, LayerTerm.LPROPF, LayerTerm.VERSION_CODE, LayerTerm.STATS_APPS), own = LayerHands.pairs(LayerText.BLOCK, ' '))
 
-    fun block(call: LayerCall, given: LayerGiven): Map<String, LayerMade> {
-        val files = call.names.zip(call.sources).drop(1).toMap()
-        val inputs = LayerBlockInputs(call.sources.first(), files, given)
-        return LayerEditBlock.apply(inputs, mapOf(call.path to call.bytes()), call.path).mapValues { LayerMade.File(it.value) }
-    }
+    /** The first input of the row is the recipe, and it names the other ones. */
+    fun block(call: LayerCall, given: LayerGiven): Map<String, LayerMade> =
+        call.only(LayerEditBlock.apply(call.sources.first(), call.names.zip(call.sources).drop(1).toMap(), given, call.path, call.bytes()))
 
     fun bluetooth(call: LayerCall, build: LayerEditScripts.Build = LayerEditScripts.bluetooth) = call.only(LayerEditScripts.feeding(LayerPayload.file(call.file(BLUETOOTH), LIBRARY), build))
 
@@ -23,12 +21,6 @@ internal object LayerEditorsHb {
     fun module(call: LayerCall): Map<String, LayerMade> {
         val (name, sha256) = call.value!!.split(' ').also { layerDemand(it.size == 2) { "module file: not a name and a digest" } }
         layerDemand(digest(LayerPayload.file(call.file(call.path), name)) == sha256) { "module file: $name is another build" }
-        return emptyMap()
-    }
-
-    /** A line of an input that no image of the plan has to have. It is asked for every image all the same. */
-    fun line(call: LayerCall): Map<String, LayerMade> {
-        layerDemand(call.value!! in call.source.decodeToString().split('\n')) { "${call.names.single()} lacks the line ${call.value}" }
         return emptyMap()
     }
 
@@ -40,8 +32,6 @@ internal object LayerEditorsHb {
         return emptyMap()
     }
 
-    /** The check of this family knows an image by its tag. The name of the model is for the list of the kept packages, which has no row for these models. */
-    val imageHands = LayerHands(LayerText.CHECK, setOf(LayerTerm.BASE, LayerTerm.IMAGE, LayerTerm.INPUTS, LayerTerm.FLAGS, LayerTerm.CODENAME), own = LayerHands.pairs(LayerText.CHECK, '|'))
     /** Every node has the label that the file contexts of this tree give. The rows say each label too, and this holds them to it. */
     fun contexts(call: LayerCall): Map<String, LayerMade> {
         val rules = LayerContexts.read(call.value!!.split(' ').map { it to call.bytes(it) })

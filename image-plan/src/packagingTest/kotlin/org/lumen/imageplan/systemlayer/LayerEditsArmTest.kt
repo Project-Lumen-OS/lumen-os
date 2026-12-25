@@ -48,23 +48,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             keys(REMOTE to "", "Vendor_000d_Product_3843.kl" to "key 218 TV_TIMER_PROGRAMMING", "A.kl" to "key 217  TV_TIMER_PROGRAMMING WAKE") }
         refuse("Generic.kl: a carriage return") { keys(REMOTE to "", "Generic.kl" to "key 1 A\r\n") }
     },
-    // Whole lines of the one file of the row. What the function behind it refuses in any list is asked in the case block of layerEditsHbTest.
-    "prop-lines" to {
-        val list = "# comment\n*\tsetline\t{sys}/etc/a.prop\t^# old note\$\t# new (note) \$1\t1\n*\tsetline\t{sys}/etc/a.prop\t^ro\\.a=0\$\tro.a=1\t2\n" +
-            "*\tforbid-in\t^ro\\.a=0\$\ta row is left\t{sys}/etc/a.prop\n*\tprint\tdone {anything}\n"
-        fun lines(list: String, file: String = "# old note\nro.a=0\nxro.a=0\nro.a=00\nro.a=0\n", path: String = "etc/a.prop"): String { put("system/$path", file); return text("prop-lines", path, null, "list.tsv" to list.bytes()) }
-        // The new text is taken as it is, and a line is only the whole line.
-        check(lines(list) == "# new (note) \$1\nro.a=1\nxro.a=0\nro.a=00\nro.a=1\n") { lines(list) }
-        check(lines(list, "# old note\nro.a=0\nro.a=0").endsWith("\nro.a=1"))
-        fun row(vararg cells: String) = "$list*\t${cells.joinToString("\t")}\n"
-        for (count in listOf("0", "01", "*", "two")) refuse("line 6: 0 lines, not $count") { lines(row("setline", "{sys}/etc/a.prop", "^ro.c$", "x", count)) }
-        refuse("line 6: nobody fills {v}") { lines(row("setline", "{sys}/etc/a.prop", "^ro.a=1$", "ro.a={v}", "2")) }
-        refuse("line 6: another number of arguments for setline") { lines(row("setline", "{sys}/etc/a.prop", "x", "1")) }
-        refuse("line 6: another number of arguments for forbid-in") { lines(row("forbid-in", "x", "y")) }
-        refuse("not one of the files: etc/a.prop") { lines(list, path = "b.prop") }
-        refuse("not one of the files: b.prop") { lines(row("forbid-in", "x", "y", "{sys}/etc/a.prop", "{sys}/b.prop")) }
-        refuse("changes nothing") { lines("*\tprint\tx\n") }
-    },
     "modules" to {
         val plain = ByteArray(300_000) { (it * it shr 7).toByte() }
         fun packed(vararg entries: Pair<String, ByteArray>, stored: Boolean = true) = Files.readAllBytes(zip("m", *entries, stored = stored))
@@ -225,13 +208,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         refuse("no setting") { ask(settings = "# nothing\n") }
         clear(); refuse("no product/etc/build.prop") { run("first-start-asked", ".", null, "first.txt" to block.bytes()) }
     },
-    "about" to {
-        fun ask(system: String, product: String) = problems { put("system/build.prop", system); put("system/product/etc/build.prop", product); run("about-asked", ".") }
-        val row = "ro.lineage.display.version=1.0-rc1 (kmuradoff)\n"
-        check(ask("ro.lineage.display.version=1 (kmuradoff)\n $row", "#ro.lumen.version=2\nro.lumen.version=1.0-rc1").isEmpty() && ask("ro.lumen.version=2\n", "ro.lumen.version=1.0-rc1\n$row").isEmpty())
-        for ((system, product) in listOf(row to "", row to "ro.lumen.version=1.0\n", "" to "ro.lumen.version=1.0-rc1\n", row to "ro.lumen.version=\n", "ro.lineage.display.version= (kmuradoff)" to "ro.lumen.version=",
-            "ro.lineage.display.version=a b (kmuradoff)" to "ro.lumen.version=a b", "ro.lumen.version=1.0-rc1\n$row" to "ro.lineage.display.version=1.0-rc1")) check(ask(system, product).size == 1) { "$system $product" }
-    },
     "animation" to {
         fun wav(length: Int, kind: Int = 1, channels: Int = 2, rate: Int = 48000, frame: Int = 4, bits: Int = 16, before: ByteArray = ByteArray(0), said: Int = length): ByteArray =
             ByteBuffer.allocate(44 + before.size + length).order(LITTLE_ENDIAN).put("RIFF".bytes()).putInt(36 + before.size + length).put("WAVE".bytes()).put(before).put("fmt ".bytes()).putInt(16)
@@ -266,123 +242,64 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         refuse("boot animation: part0/audio.wav is damaged") { animation(changed(1000, 7)) }
         refuse("boot animation: part0/audio.wav is not stored") { animation(changed(whole.indices.first { whole.copyOfRange(it, it + 4).contentEquals("PK\u0003\u0004".bytes()) && it > 0 }, 0)) }
     },
-    "public" to {
-        val rows = """
-            # one question in a row
-            *	need	codename	flags
-            *	flag	ota	flags	(.*,)?ota(,.*)?
-            *	no-dir	no @0@	3	Old	Older
-            *	no-app-dir	no @0@ of the list	2	names.tsv	New	New	Newer
-            ota	nonempty	with @0@	app/New/New.apk
-            !ota	no-dir	without @0@	4	New
-            *	identity	only {codename}	ro.name	{codename}
-            !ota	zip-word-none	no own certificate	etc/c.zip	own
-        """.trimIndent() + "\n"
-        val names = "# old\tnew\nRetired\tNew\nGone\tNewer\tx\nNew\tNew\nOther\tElse\nalone\n"
-        val tree = mapOf("build.prop" to "ro.id=x, test 1\nro.name=one\n", "product/etc/build.prop" to "ro.s=0\nro.t=\nro.s=1\n#ro.name=two\n ro.name=two\n", "app/New/New.apk" to "x", "etc/a.txt" to "KEY",
-            "bin/a" to "BEGIN KEY", "etc/link.txt" to "->/bin/a", "a/b/c/Old/x" to "", "etc/Older" to "", "app/x/Retired/y" to "", "app/Other/y" to "", "a.txt" to "a.port=1\n", "etc/b.prop" to "# a.port=1\na.ports=1\na.port\n", "note" to "")
-        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, flags: String = "ota,pub", list: String = names, plan: Map<String, Path> = emptyMap()): List<String> {
-            clear(); apps += plan
-            for ((path, content) in tree + changed) if (content != null) put("system/$path", content.toByteArray(Charsets.ISO_8859_1))
-            return problems { run("public-asked", ".", "one", "public.tsv" to text.bytes(), "names.tsv" to list.bytes(), model = neutralModel(flags.split(',').toSet())) }
-        }
-        check(ask().isEmpty()) { ask() }
-        fun one(name: String, vararg changed: Pair<String, String?>) = check(ask(changed.toMap()) == listOf(name)) { "$name in ${ask(changed.toMap())}" }
-        one("no Old", "a/b/Old/x" to ""); one("no Older", "Older/x" to ""); one("no Old", "Old" to "->x")
-        one("no Retired of the list", "app/Retired/x" to ""); one("no Gone of the list", "Gone" to "->x")
-        one("with app/New/New.apk", "app/New/New.apk" to ""); one("with app/New/New.apk", "app/New/New.apk" to null); one("with app/New/New.apk", "app/New/New.apk" to "->x")
-        for (line in listOf("ro.name=two", "ro.name=", "x\rro.name=two")) one("only one", "deep/below/build.prop" to line)
-        one("only one", "build.prop" to "ro.names=one\n"); one("only one", "deep/build.prop" to "->/build.prop")
-        check(ask(mapOf("etc/b.prop" to "->x", "etc/c.zip" to "own")).isEmpty())
-        check(ask(mapOf("deep/build.prop" to "->x", "Old/x" to "")) == listOf("no Old", "only one"))
-        // The plan can bring a package that has to be there, and one that may not.
-        val brought = file("New.apk", "x".bytes())
-        check(ask(mapOf("app/New/New.apk" to null), plan = mapOf("app/New/New.apk" to brought)).isEmpty() && ask(plan = mapOf("app/Retired/x.apk" to brought)) == listOf("no Retired of the list"))
-
-        // Without updates there is no updater.
-        check(ask(flags = "pub") == listOf("without New") && ask(flags = "pub,otas") == listOf("without New") && ask(mapOf("app/New/New.apk" to null), flags = "pub").isEmpty())
-        fun certificates(vararg names: String) = Files.readAllBytes(zip("c.zip", *names.map { it to ByteArray(1) }.toTypedArray())).toString(Charsets.ISO_8859_1)
-        check(ask(mapOf("app/New/New.apk" to null, "etc/c.zip" to certificates("a", "b")), flags = "pub").isEmpty())
-        check(ask(mapOf("app/New/New.apk" to null, "etc/c.zip" to certificates("a", "x.own.pem")), flags = "pub") == listOf("no own certificate"))
-        refuse("etc/c.zip: no zip") { ask(mapOf("etc/c.zip" to "own"), flags = "pub") }
-        refuse("line 1: unknown operation what") { ask(text = "*\twhat\tx\n") }
-        refuse("line 2: no operation") { ask(text = "\n*\n") }
-        for (row in listOf("need", "flag\ta\tv", "identity\ta\tb", "identity\ta\tb\tc\td", "no-app-dir\ta\t2\tnames.tsv\tNew")) refuse("line 1: another number of arguments") { ask(text = "*\t$row\n") }
-        refuse("line 1: no flag !ota") { ask(text = "!ota\tneed\tcodename\n") }
-        refuse("line 1: no word {other}") { ask(text = "*\tidentity\ta\tb\t{other}\n") }
-        refuse("line 1: no word other") { ask(text = "*\tneed\tcodename\tother\n") }
-        refuse("line 1: no word other") { ask(text = "*\tflag\ta\tother\tx\n") }
-        refuse("line 1: no pattern (") { ask(text = "*\tflag\ta\tcodename\t(\n") }
-        refuse("line 1: no depth x") { ask(text = "*\tno-dir\ta\tx\tb\n") }
-        refuse("line 1: no list a.tsv") { ask(text = "*\tno-app-dir\ta\t2\ta.tsv\tx\ty\n") }
-        refuse("names.tsv names no app of [New, Newer]") { ask(list = "New\tNew\nOther\tElse\n") }
-        refuse("nothing is asked") { ask(text = "*\tneed\tcodename\n") }
-    },
+    // What an image check asks of the properties, the names and the packages. Every question has a tree that it accepts and one that it does not.
     "image" to {
         val rows = """
             # the check of one image
-            *	need	base	codename	v	flags	new	in	bid	statsapps
-            *	labels	text
-            *	flag	ota	flags	(.*,)?ota(,.*)?
-            *	include	more.tsv
-            *	signed	stage/signed.tsv	reps
-            *	add	system/app/New/New.apk	0:0	644	x	stage/New.apk
-            ota	file-is	system/app/New/New.apk	stage/New.apk	another New
-            *	diff	addressed	summary={codename}: %(base)d
-            *	line-in	system/product/etc/build.prop	missing: 	ro.device={codename}	ro.v={v}
-            ota	line-in	system/product/etc/build.prop	missing: 	ro.ota=1
-            !ota	prop-prefix-none	system/product/etc/build.prop	last	ro.ota	there is @0@
-            !ota	prop-none	system/product/etc/build.prop	last	there is @0@	ro.live	ro.other
-            !ota	absent	there is @0@	system/app/New
-            *	prop-is	system/product/etc/build.prop	last	sys.usb	none	usb is @got@
-            ota	run	quiet	made: 	props.py	check	{base}/system/build.prop
-            *	vendor-props	not in force: @0@	system/product/etc/build.prop	{in}/log.txt
-            *	own-apks	^(a|b\\.own)(\\..*)?$	kept.tsv	stage
-        """.trimIndent().replace("\\\\", "\\") + "\n"
-        val product = "ro.device=one\nro.v=1.2.3\nro.ota=1\nsys.usb=adb\nsys.usb=none\nlog.a=V\nlog.a=I\nlog.b=I\n"
+            *;prop-is;product/etc/build.prop;ro.device={codename};ro.v={v}
+            ota;prop-is;product/etc/build.prop;ro.ota=1
+            !ota;prop-only;product/etc/build.prop;ro.ota
+            !ota;prop-none;product/etc/build.prop;ro.live;ro.other
+            !ota;absent;app/New
+            *;prop-is;product/etc/build.prop;sys.usb=none
+            *;prop-like;product/etc/build.prop;ro.id=lumen-\\Q{v}\\E-.+;ro.url=https://a\\.b/(one|{name})\\.json
+            *;prop-list;product/etc/build.prop;log.txt
+            *;prop-only;product/etc/build.prop;gate.;gate.a=0;gate.b=
+            *;own-apks;^(a|b\\.own)(\\..*)?$;kept.tsv
+        """.trimIndent().replace("\\\\", "\\").replace(';', '\t') + "\n"
+        val product = "ro.device=neutral\nro.v=1.2.3\nro.ota=1\nsys.usb=adb\nsys.usb=none\nlog.a=V\n log.a = I\nlog.b=I\nro.id=lumen-1.2.3-7\nro.url=https://a.b/two.json\ngate.a=0\ngate.b=\n"
         val tree = mapOf("build.prop" to "ro.build.display.id=test one, 1.2.3\n", "product/etc/build.prop" to product, "app/New/New.apk" to "a.new", "app/Base/Base.apk" to "other.app", "apex/x.apk" to "a.new", "etc/a.txt" to "", "etc/link.apk" to "->/a.apk")
-        val lists = arrayOf("log.txt" to "# rows\nlog.a=I\nlog.b=I\n".bytes())
         val packed = mutableMapOf<String, Path>()
         /** A text that stands for a package is its name. */
         fun content(path: String, text: String) = if (path.endsWith(".apk") && !text.startsWith("->")) Files.readAllBytes(packed.getOrPut(text) { apk(layerApp(text)) }) else text.bytes()
-        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, flags: String = "ota,pub", kept: String = "# none\n", packages: Set<String> = setOf("app/New/New.apk"), more: String = "*\tadd\tx\n*\tabsent\tremoved @0@ is there\tsystem/etc/wake.sh\n", /** What lies beside the system directory. */ beside: Map<String, String> = mapOf("init.rc" to "on boot\n")): List<String> {
+        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, flags: String = "ota,pub", kept: String = "# none\n", packages: Set<String> = setOf("app/New/New.apk"), /** What lies beside the system directory. */ beside: Map<String, String> = mapOf("init.rc" to "on boot\n")): List<String> {
             clear()
             for ((path, own) in tree + changed) if (own != null) content(path, own).let { if (path in packages) apps[path] = packed.getValue(own) else put("system/$path", it) }
             for ((path, own) in beside) put(path, content(path, own))
-            return problems { run("image-asked", ".", "codename=one", "verify.tsv" to text.bytes(), "more.tsv" to more.bytes(), *lists, "kept.tsv" to kept.bytes(), model = neutralModel(flags.split(',').toSet()), version = "1.2.3") }
+            return problems { run("image-asked", ".", "name=two", "verify.tsv" to text.bytes(), "log.txt" to "# rows\nlog.a=I\nlog.b=I\n".bytes(), "kept.tsv" to kept.bytes(), model = neutralModel(flags.split(',').toSet())) }
         }
         check(ask().isEmpty()) { ask() }
         fun one(name: String, vararg changed: Pair<String, String?>) = check(ask(changed.toMap()) == listOf(name)) { "$name in ${ask(changed.toMap())}" }
-        fun prop(name: String, old: String, new: String) = one(name, "product/etc/build.prop" to product.replace(old, new).also { check(it != product) })
-        one("removed system/etc/wake.sh is there", "etc/wake.sh" to "")
-        prop("missing: ro.device=one", "device=one", "device=two"); prop("missing: ro.v=1.2.3", "ro.v=1.2.3", "ro.v=1.2.3 "); prop("missing: ro.ota=1", "ro.ota=1", "#ro.ota=1")
-        prop("usb is adb", "sys.usb=none", "sys.usb=adb"); prop("usb is null", "sys.usb=adb\nsys.usb=none\n", ""); prop("not in force: log.a=I", "log.a=V\nlog.a=I", "log.a=I\nlog.a=V")
+        val file = "product/etc/build.prop"
+        fun prop(name: String, old: String, new: String) = one("$file: $name", file to product.replace(old, new).also { check(it != product) })
+        // As init reads the file: the last line of a key counts, and its blanks do not.
+        prop("ro.device is two, not neutral", "device=neutral", "device=two"); prop("ro.v is missing, not 1.2.3", "ro.v=1.2.3\n", ""); prop("ro.ota is missing, not 1", "ro.ota=1", "#ro.ota=1")
+        check(ask(mapOf(file to product.replace("ro.v=1.2.3", "\tro.v = 1.2.3 "))).isEmpty())
+        prop("sys.usb is adb, not none", "sys.usb=none", "sys.usb=adb"); prop("log.a is V, not I", "log.a=V\n log.a = I", "log.a=I\nlog.a=V")
+        prop("ro.id is lumen-1.2.4-7, not lumen-\\Q1.2.3\\E-.+", "1.2.3-7", "1.2.4-7"); prop("ro.id is lumen-1x2.3-7, not lumen-\\Q1.2.3\\E-.+", "lumen-1.2", "lumen-1x2"); prop("ro.url is https://a.b/two.json?, not https://a\\.b/(one|two)\\.json", "two.json", "two.json?")
+        for ((old, new) in listOf("gate.b=\n" to "", "gate.b=\n" to "gate.b=\ngate.c=\n", "gate.a=0" to "gate.a=1")) check(ask(mapOf(file to product.replace(old, new))).single().startsWith("$file has {gate."))
+        // A file that is not there answers no question about it.
+        check(ask(mapOf(file to null)).let { all -> all.size == 6 && all.all { it == "$file is not there" } }) { ask(mapOf(file to null)) }
         val strange = "packages of our own that are not of this build or not in it: "
         one("${strange}app/Two/Two.apk", "app/Two/Two.apk" to "b.own.two"); check(ask(mapOf("app/Two/Two.apk" to "b.owner")).isEmpty())
-        check(ask(packages = emptySet()) == listOf("another New", "${strange}app/New/New.apk"))
-        check(ask(mapOf("app/Two/Two.apk" to "a.two"), kept = "system/app/Two/Two.apk\tone|two\tneutral reason\n").isEmpty() && ask(kept = "system/app/Two/Two.apk\tone\treason\n") == listOf("${strange}app/Two/Two.apk"))
+        check(ask(packages = emptySet()) == listOf("${strange}app/New/New.apk"))
+        check(ask(mapOf("app/Two/Two.apk" to "a.two"), kept = "system/app/Two/Two.apk\tneutral|two\ta reason\n").isEmpty() && ask(kept = "system/app/Two/Two.apk\tneutral\treason\n") == listOf("${strange}app/Two/Two.apk"))
         check(ask(kept = "system/app/Two/Two.apk\ttwo\treason\n").isEmpty())
         // Beside the system directory nothing is of this build, and the same table can keep it. The content of a module is no package of the image there either.
         val outside = mapOf("app/Old/Old.apk" to "a.old", "app/New/New.apk" to "other.app", "apex/x.apk" to "a.new")
-        check(ask(beside = outside) == listOf("${strange}/app/Old/Old.apk") && ask(kept = "system/app/Old/Old.apk\tone\treason\n", beside = outside) == listOf("${strange}/app/Old/Old.apk app/Old/Old.apk"))
-        check(ask(kept = "app/Old/Old.apk\tone\treason\n", beside = outside).isEmpty() && ask(kept = "app/Old/Old.apk\tone\treason\n") == listOf("${strange}/app/Old/Old.apk"))
-        // Without updates there is no updater.
-        check(ask(flags = "pub") == listOf("there is ro.ota", "there is system/app/New"))
-        check(ask(mapOf("product/etc/build.prop" to product.replace("ro.ota=1", "ro.live=1"), "app/New/New.apk" to null), flags = "pub") == listOf("there is ro.live"))
+        check(ask(beside = outside) == listOf("${strange}/app/Old/Old.apk") && ask(kept = "system/app/Old/Old.apk\tneutral\treason\n", beside = outside) == listOf("${strange}/app/Old/Old.apk app/Old/Old.apk"))
+        check(ask(kept = "app/Old/Old.apk\tneutral\treason\n", beside = outside).isEmpty() && ask(kept = "app/Old/Old.apk\tneutral\treason\n") == listOf("${strange}/app/Old/Old.apk"))
+        // Without updates there is no updater, and the directory above a package of the plan is a place too.
+        check(ask(flags = "pub") == listOf("$file has {ro.ota=1} of ro.ota, and not {}", "app/New is there"))
+        check(ask(mapOf(file to product.replace("ro.ota=1", "ro.live=1"), "app/New/New.apk" to null), flags = "pub") == listOf("$file has ro.live"))
 
-        refuse("image check line 1: unknown operation no-such-question") { ask(text = "*\tno-such-question\tx\n") }
-        refuse("more.tsv line 1: unknown operation no-such-question") { ask(more = "*\tno-such-question\tx\n") }
-        refuse("more.tsv line 1: an included list includes another one") { ask(more = "*\tinclude\tmore.tsv\n") }
-        refuse("line 2: no operation") { ask(text = "\n*\n") }
-        for (row in listOf("need", "flag\ta\tv", "own-apks\ta\tkept.tsv", "prop-is\ta\tb\tc\td")) refuse("line 1: another number of arguments") { ask(text = "*\t$row\n") }
-        for ((row, reason) in listOf("line-in\tproduct/a\tx\ty" to "product/a is outside of system/", "line-in\tsystem/a\tx\t{other}" to "no word {other}", "need\tother" to "no word other", "flag\ta\tother\tx" to "no word other", "flag\ta\tv\t(" to "no pattern (",
-            "include\tother.tsv" to "no list other.tsv", "run\tquiet\tx\tother.py" to "unknown program other.py", "prop-is\tsystem/a\tany\tb\tc\td" to "no way any to read a property", "own-apks\ta\tkept.tsv\tother" to "unknown packages other"))
-            refuse("line 1: $reason") { ask(text = "*\t$row\n") }
-        refuse("line 1: no flag !ota") { ask(text = "!ota\tneed\tv\n") }
+        for ((row, reason) in listOf("*\tno-such-question\tx" to "unknown operation no-such-question", "*\tabsent\t{other}" to "no word {other}", "*\tprop-is\t$file\tro.a" to "ro.a gives no key a value", "*\tprop-like\t$file\tro.v=(" to "no pattern (",
+            "*\tprop-list\t$file\tother.txt" to "no list other.txt", "*\tprop-is\t$file" to "another number of arguments for prop-is", "*\tabsent" to "another number of arguments for absent", "*" to "not a condition and an operation", "Ota\tabsent\tx" to "not a condition and an operation"))
+            refuse("image check line 1: $reason") { ask(text = "$row\n") }
         for (row in listOf("system/a.apk\tone", "system/a.apk\tone\t ")) refuse("kept.tsv has a row without its reason") { ask(kept = "$row\n") }
-        refuse("nothing is asked") { ask(text = "*\tneed\tv\n*\tdiff\taddressed\n") }
+        refuse("nothing is asked") { ask(text = "nobody\tabsent\tx\n") }
     },
-    // The questions of the same check that look into packages, scripts and lists of digests. Every one has a tree that it accepts and one that it does not.
+    // The questions of the same check that look into packages, compiled classes and other archives.
     "image-files" to {
         fun packed(name: String, vararg entries: Pair<String, String>): Path = zip("app.apk", "AndroidManifest.xml" to ZipFile(apk(layerApp(name)).toFile()).use { it.getInputStream(it.getEntry("AndroidManifest.xml")).readAllBytes() },
             *entries.map { it.first to it.second.bytes() }.toTypedArray())
@@ -390,156 +307,56 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         val (first, second, platform) = listOf(1, 2, 3).map(::layerCertificate)
         fun der(pem: String) = digest(Base64.getMimeDecoder().decode(pem.lines().filterNot { it.startsWith("-") }.joinToString("")))
         val rows = """
-            *;need;codename;v;model;pcert;flags
-            *;flag-line;ota;prop.txt;+ro.gate=1
-            ota;o1;vc;v
-            ota;let;kind;public
-            !ota;die;an image without updates
-            *;die-unless;model;[A-Z][0-9];no model {model}
-            *;die-lacks;prop.txt;+ro.device={codename};lacks its device
-            *;die-lacks;prop.txt;+ro.code={vc};lacks {vc} of a {kind} image
-            *;die-noprefix;prop.txt;ro.name=|ro.other=;no name
-            *;change;system/build.prop
-            *;add-prebuilt
-            *;must-sign;system/a
-            *;text-has;system/etc/policy.cil;@0@ is missing;(allow a b);(allow c d)
-            *;flag-file;dsu;system/etc/init/dsu.rc
-            dsu;rc-on;system/etc/init/dsu.rc;each;on property:a=(x|y) && property:b=1;another trigger 
-            dsu;rc-on;system/etc/init/dsu.rc;all;property:b=1;not under b
-            dsu;rc-services;system/etc/init/dsu.rc;2;other services ; /system/bin/a one; /system/bin/a two;count:    oneshot=1
-            dsu;rc-count;system/etc/init/dsu.rc;strip;disabled;2;not disabled
-            *;flag-file;debug;system/etc/init/debug.rc
-            debug;section
-            debug;no-line;system/etc/init/debug.rc;x;y
-            *;findall;system/etc/permissions/own.xml;package="([^"]+)";ordered;a.home;another package
-            *;findall;system/etc/permissions/own.xml;<permission name="([^"]+)";sorted;p.a,p.b;other permissions
-            *;bytes-re-absent;system/build.prop;^ro\\.owner=;sets what only the owner sets
-            *;run;print;made: ;props.py;check
-            *;run;last;made: ;x50_power_keys.py;check
-            *;file-is;system/etc/init/first.rc;first.rc;another first.rc
-            *;prop-in;system/product/etc/build.prop;first;ro.url;u1|u2;the url is @got@
-            *;prop-starts;system/product/etc/build.prop;first;ro.id;lumen-{v}-;the id is @got@
-            *;text-all;system/etc/gate.conf;another gate;^hal=aidl$;^health=(\\S+ )*middle( |$)
-            *;absent-any;the old gate is there;system/bin/bootctl;system/etc/old.rc
-            *;art;^(ro\\.)?dalvik\\.vm\\.(?!threads$);system/build.prop;system/product/etc/build.prop
-            *;oat-gc;system/product/etc/build.prop;system/build.prop;system/framework/boot.oat
-            *;zip-nocode;system/product/overlay/Power.apk;the overlay has code
-            *;zip-names;system/etc/otacerts.zip;a.pem,b.pem;it holds @got@
-            *;zip-pems;system/etc/otacerts.zip;platform.pem
-            *;apk;system/app/Home/Home.apk;stage/Home.apk;a script
-            *;apk-signer;pcert
-            *;apk-package;a.home;@0@ is @got@
-            *;apk-dex;classes.dex;@0@ is another Home;step;!picker
-            *;apk-dex;all;@0@ has no colors;colors
-            *;apk-note;Home
-            *;check;x50_power_keys.py;check;i:a;n:b
-            *;check;x50_perm_pkgs;problems;new;base
-            *;hal-app;MENU_APP;apps.json;the menu
+            *;append;etc/kept.prop
+            *;absent;bin/bootctl;etc/old.rc
+            *;art;^(ro\\.)?dalvik\\.vm\\.(?!threads$);build.prop;product/etc/build.prop
+            *;oat-gc;framework/boot.oat
+            *;zip-names;etc/otacerts.zip;a.pem,b.pem
+            *;zip-names;etc/none.zip;-
+            *;zip-pems;etc/otacerts.zip
+            *;grants
+            *;hal-app;MENU_APP;apps.json
             *;hal-scan;gmpf;vendor\\.gmpf\\.I[A-Z]
-            *;text-scan;system/etc/;fifo;64;@0@ names it;system/etc/allowed.sh
-            *;note;done
+            *;no-text;etc;fifo;etc/allowed.sh
         """.trimIndent().replace("\\\\", "\\").replace(';', '\t') + "\n"
         val permissions = "<permissions><exception package=\"a.home\"><permission name=\"p.b\"/><permission name=\"p.a\"/></exception></permissions>"
-        val service = "on property:a=x && property:b=1\n    start one\nservice one /system/bin/a one\n    disabled\n    oneshot\nservice two /system/bin/a two\n    disabled\n"
-        val lists = mapOf("prop.txt" to "# rows\n+ro.gate=1\n+ro.device=one\n+ro.code=1020399\nro.name=x\n", "first.rc" to "first\n",
-            "apps.json" to "{\n \"HAL_APP\": {\"path\": \"system/app/Eye/Eye.apk\"},\n \"MENU_APP\": {\n \"staged\": \"stage/Menu.apk\", \"path\": \"system/priv-app/Menu/Menu.apk\"}\n}\n")
-        val base = mapOf("build.prop" to "dalvik.vm.heap=1\n".bytes(), "product/etc/build.prop" to "ro.x=1\n".bytes(), "etc/permissions/base.xml" to "<a><privapp-permissions package=\"a.gone\"/></a>".bytes(), "lib/base.so" to "\u007fELF vendor.gmpf.IPower".bytes(), "framework/boot.oat" to compiled("false"))
-        val tree = base + mapOf("build.prop" to "dalvik.vm.heap=1\n# dalvik.vm.size=2\n".bytes(), "product/etc/build.prop" to "ro.x=2\ndalvik.vm.threads=4\nro.url=u2\nro.id=lumen-1.2.3-7\nro.dalvik.vm.enable_uffd_gc=true\n".bytes(), "etc/policy.cil" to "(allow c d)\n(allow a b)\n".bytes(),
-            "etc/init/dsu.rc" to service.bytes(), "etc/permissions/own.xml" to permissions.bytes(), "etc/init/first.rc" to "first\n".bytes(), "etc/gate.conf" to "# hal\nhal=aidl\nhealth=power middle\n".bytes(), "etc/otacerts.zip" to layerArchive("a.pem" to first, "b.pem" to second),
-            "etc/allowed.sh" to "fifo".bytes(), "etc/long.txt" to "fifo".padEnd(64).bytes(), "etc/empty" to ByteArray(0), "lib/text.txt" to "vendor.gmpf.IPower".bytes())
-        // What the runtime needs is a property of the base too, or the comparison with the base would name it.
-        val ground = base + ("product/etc/build.prop" to "ro.x=1\nro.dalvik.vm.enable_uffd_gc=true\n".bytes())
-        val home = "classes.dex" to "a step"
-        val own = mapOf("app/Home/Home.apk" to packed("a.home", home, "classes2.dex" to "colors"), "product/overlay/Power.apk" to packed("a.power"), "priv-app/Menu/Menu.apk" to packed("a.menu", "classes.dex" to "vendor.gmpf.IPower"))
-        fun ask(changed: Map<String, ByteArray?> = emptyMap(), packages: Map<String, Path?> = emptyMap(), text: String = rows, with: Map<String, String> = lists, model: String = "A1", beside: Map<String, String> = mapOf("init.rc" to "on boot\n", "none.rc" to "")): List<String> {
-            clear(); this.base += ground
+        val lists = mapOf("apps.json" to "{\n \"HAL_APP\": {\"path\": \"system/app/Eye/Eye.apk\"},\n \"MENU_APP\": {\n \"staged\": \"stage/Menu.apk\", \"path\": \"system/priv-app/Menu/Menu.apk\"}\n}\n")
+        val base = mapOf("build.prop" to "dalvik.vm.heap=1\n".bytes(), "product/etc/build.prop" to "ro.x=1\nro.dalvik.vm.enable_uffd_gc=true\n".bytes(), "etc/kept.prop" to "a=1\n".bytes(), "etc/permissions/base.xml" to "<a><privapp-permissions package=\"a.gone\"/></a>".bytes(), "lib/base.so" to "\u007fELF vendor.gmpf.IPower".bytes(), "framework/boot.oat" to compiled("false"))
+        val tree = base + mapOf("build.prop" to "dalvik.vm.heap=1\n# dalvik.vm.size=2\n".bytes(), "product/etc/build.prop" to "ro.x=2\ndalvik.vm.threads=4\nro.dalvik.vm.enable_uffd_gc=true\n".bytes(), "etc/kept.prop" to "a=1\nb=2\n".bytes(),
+            "etc/permissions/own.xml" to permissions.bytes(), "etc/otacerts.zip" to layerArchive("a.pem" to first, "b.pem" to second), "etc/none.zip" to layerArchive(),
+            "etc/allowed.sh" to "fifo".bytes(), "etc/long.txt" to "fifo".padEnd(1 shl 20).bytes(), "etc/empty" to ByteArray(0), "etcetera/a.txt" to "fifo".bytes(), "lib/text.txt" to "vendor.gmpf.IPower".bytes())
+        val own = mapOf("app/Home/Home.apk" to packed("a.home", "classes.dex" to "a step"), "priv-app/Menu/Menu.apk" to packed("a.menu", "classes.dex" to "vendor.gmpf.IPower"))
+        fun ask(changed: Map<String, ByteArray?> = emptyMap(), packages: Map<String, Path?> = emptyMap(), text: String = rows, beside: Map<String, String> = mapOf("init.rc" to "on boot\n", "none.rc" to "")): List<String> {
+            clear(); this.base += base
             for ((path, bytes) in tree + changed) if (bytes != null) put("system/$path", bytes)
             for ((path, file) in own + packages) if (file != null) apps[path] = file
             for ((path, content) in beside) put(path, content)
-            return problems { run("image-asked", ".", "codename=one|model=$model|pcert=${der(platform)}", "verify.tsv" to text.bytes(), *with.map { it.key to it.value.bytes() }.toTypedArray()) }
+            return problems { run("image-asked", ".", "pcert=${der(platform)}", "verify.tsv" to text.bytes(), *lists.map { it.key to it.value.bytes() }.toTypedArray()) }
         }
         check(ask().isEmpty()) { ask() }
         fun one(name: String, vararg changed: Pair<String, String?>) = ask(changed.associate { (path, text) -> path to text?.bytes() }).let { check(it == listOf(name)) { "$name in $it" } }
-        fun swap(name: String, path: String, old: String, new: String) = tree.getValue(path).decodeToString().let { one(name, path to it.replace(old, new).also { after -> check(after != it) }) }
-        fun list(name: String, file: String, old: String, new: String) = ask(with = lists + (file to lists.getValue(file).let { it.replace(old, new).also { after -> check(after != it) } })).let { check(it == listOf(name)) { "$name in $it" } }
-        list("lacks its device", "prop.txt", "device=one", "device=two"); list("no name", "prop.txt", "ro.name", "ro.named"); list("lacks 1020399 of a public image", "prop.txt", "1020399", "0")
-        check(ask(with = lists + ("prop.txt" to lists.getValue("prop.txt").replace("+ro.gate", "ro.gate")), text = rows.replace("{vc} of a {kind}", "a code of an").replace("+ro.code={vc}", "ro.name=x")) == listOf("an image without updates"))
-        check(ask(model = "a1") == listOf("no model a1"))
-        swap("(allow c d) is missing", "etc/policy.cil", "(allow c", "(allow  c"); one("(allow a b) is missing", "etc/policy.cil" to "(allow c d)")
-        swap("another trigger on property:a=z && property:b=1", "etc/init/dsu.rc", "a=x", "a=z")
-        val twice = ask(mapOf("etc/init/dsu.rc" to service.replace("b=1", "b=2").bytes())); check(twice.size == 2 && twice[0].startsWith("another trigger on") && twice[1].startsWith("not under b")) { "$twice" }
-        for ((old, new) in listOf("a two" to "a three", "    oneshot" to "    oneshot\n    oneshot", "service two /system/bin/a two" to "service two /system/bin/a two\nservice three /system/bin/a two")) ask(mapOf("etc/init/dsu.rc" to service.replace(old, new).bytes())).let { check(it.size == 1 && it[0].startsWith("other services ")) { "$it" } }
-        one("not disabled", "etc/init/dsu.rc" to service.removeSuffix("    disabled\n"))
-        check(ask(mapOf("etc/init/dsu.rc" to null)).isEmpty())
-        refuse("no-line is for a test image") { ask(mapOf("etc/init/debug.rc" to "x".bytes())) }
-        swap("other permissions", "etc/permissions/own.xml", "p.b", "p.c"); check(ask(mapOf("etc/permissions/own.xml" to null)).isEmpty())
-        val stranger = "etc/permissions/own.xml is about a.gone, which is not in the image"
-        check(ask(mapOf("etc/permissions/own.xml" to permissions.replace("a.home", "a.gone").bytes())) == listOf("another package", stranger))
+        for (text in listOf("b=2\na=1\n", "a=1", "a=2\nb=2\n", null)) one("etc/kept.prop does not begin with what the base has there", "etc/kept.prop" to text)
+        one("bin/bootctl is there", "bin/bootctl" to ""); one("etc/old.rc is there", "etc/old.rc" to "->x")
+        check(ask(mapOf("bin/bootctl" to ByteArray(0), "etc/old.rc" to ByteArray(0))).size == 2)
+        one("etc/permissions/own.xml is about a.gone, which is not in the image", "etc/permissions/own.xml" to permissions.replace("a.home", "a.gone"))
         one("etc/sysconfig/x.xml is about a.gone, which is not in the image", "etc/sysconfig/x.xml" to "<a><privapp-permissions package=\"a.gone\"/><signature-permissions package=\"android\"/></a>")
         // The same file as in the base is the business of the base, and with another content it is a changed one.
         one("etc/permissions/base.xml is about a.gone, which is not in the image", "etc/permissions/base.xml" to "<a><privapp-permissions package=\"a.gone\"/> </a>")
         refuse("no readable XML in x.xml") { ask(mapOf("etc/sysconfig/x.xml" to "<a>".bytes())) }
-        one("sets what only the owner sets", "build.prop" to "dalvik.vm.heap=1\nro.owner=1\n"); one("another first.rc", "etc/init/first.rc" to "first")
-        swap("the url is u3", "product/etc/build.prop", "=u2", "=u3"); swap("the id is lumen-1.2.4-7", "product/etc/build.prop", "1.2.3", "1.2.4")
-        for ((old, new) in listOf("hal=aidl" to "hal=other", "power middle" to "middleware")) swap("another gate", "etc/gate.conf", old, new)
-        one("the old gate is there", "bin/bootctl" to ""); one("the old gate is there", "etc/old.rc" to "")
-        one("system/build.prop has other properties of the runtime than the base: dalvik.vm.heap dalvik.vm.size", "build.prop" to " dalvik.vm.heap = 2\ndalvik.vm.size=2\n")
-        // The compiled classes and the property have to be about the same collector.
-        val wrong = "system/framework/boot.oat is compiled for another collector than ro.dalvik.vm.enable_uffd_gc="
+        one("build.prop has other properties of the runtime than the base: dalvik.vm.heap dalvik.vm.size", "build.prop" to " dalvik.vm.heap = 2\ndalvik.vm.size=2\n")
+        // The compiled classes and the property have to be about the same collector, and init reads the product file last.
+        val wrong = "framework/boot.oat is compiled for another collector than ro.dalvik.vm.enable_uffd_gc="
         check(ask(mapOf("framework/boot.oat" to compiled("true"))) == listOf("${wrong}true") && ask(mapOf("framework/boot.oat" to null)) == listOf("${wrong}true"))
         check(ask(mapOf("product/etc/build.prop" to tree.getValue("product/etc/build.prop").decodeToString().replace("gc=true", "gc=false").bytes())).let { it.size == 2 && it[1] == "${wrong}false" })
-        for (code in listOf("classes.dex", "lib/arm/a.so")) check(ask(packages = mapOf("product/overlay/Power.apk" to packed("a.power", code to "x"))) == listOf("the overlay has code"))
-        check(ask(mapOf("etc/otacerts.zip" to layerArchive("a.pem" to first))) == listOf("it holds [a.pem]"))
-        for (bad in listOf(platform, "x", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")) check(ask(mapOf("etc/otacerts.zip" to layerArchive("a.pem" to first, "b.pem" to bad))) == listOf("system/etc/otacerts.zip: b.pem is no certificate for updates"))
-        fun home(name: String, place: Path?) = ask(packages = mapOf("app/Home/Home.apk" to place)).let { check(it.firstOrNull() == name) { "$name in $it" } }
-        home("system/app/Home/Home.apk is a.other", packed("a.other", home, "classes2.dex" to "colors")); home("system/app/Home/Home.apk is no package of this build", null)
-        for (dex in listOf("no st ep", "step and picker")) home("system/app/Home/Home.apk is another Home", packed("a.home", "classes.dex" to dex, "classes2.dex" to "colors"))
-        home("system/app/Home/Home.apk has no colors", packed("a.home", home))
-        check(ask(packages = mapOf("priv-app/Menu/Menu.apk" to null)) == listOf("system/priv-app/Menu/Menu.apk is not in the image: the menu"))
+        check(ask(mapOf("etc/otacerts.zip" to layerArchive("a.pem" to first))) == listOf("etc/otacerts.zip holds [a.pem], not a.pem,b.pem"))
+        check(ask(mapOf("etc/none.zip" to layerArchive("a.pem" to first))) == listOf("etc/none.zip holds [a.pem], not -") && ask(mapOf("etc/none.zip" to null)) == listOf("etc/none.zip holds null, not -"))
+        for (bad in listOf(platform, "x", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")) check(ask(mapOf("etc/otacerts.zip" to layerArchive("a.pem" to first, "b.pem" to bad))) == listOf("etc/otacerts.zip: b.pem is no certificate for updates"))
+        check(ask(packages = mapOf("priv-app/Menu/Menu.apk" to null)) == listOf("priv-app/Menu/Menu.apk, the MENU_APP of apps.json, is not in the image"))
         // The base may name the interface, and so may the app that is there for it. A text file is no code.
-        home("system/app/Home/Home.apk names the interface gmpf of the vendor", packed("a.home", home, "classes2.dex" to "colors vendor.gmpf.IPower"))
-        one("system/lib/new.so names the interface gmpf of the vendor", "lib/new.so" to "vendor.gmpf.IPower"); one("system/lib/tool names the interface gmpf of the vendor", "lib/tool" to "\u007fELF vendor.gmpf.IPower")
-        one("system/etc/short.txt names it", "etc/short.txt" to "a fifo")
-
-        fun line(row: String) = "${row.replace(';', '\t')}\n"
-        for ((row, reason) in listOf("*;text-scan;system/etc/;fifo;64;x" to "text-scan needs the files of the tree", "*;art;x;system/build.prop" to "art needs the files of the tree")) refuse("line 1: $reason") { LayerEditImage.problems(line(row).bytes(), emptyMap(), emptyMap(), LayerFinished(emptyMap()) { error("no file") }, emptySet()) { null } }
-        for ((row, reason) in listOf("*;rc-on;system/a;some;x;y" to "no way some to ask the triggers", "*;findall;system/build.prop;x;any;y;z" to "no order any", "*;check;other;x" to "unknown program other",
-            "*;hal-app;NEW_APP;apps.json;x" to "apps.json has no NEW_APP", "*;text-scan;system/etc/;x;many;y" to "no limit many", "*;o1;a;b" to "no word b", "*;rc-only;a" to "rc-only is for a test image")) refuse("line 1: $reason") { ask(text = line(row)) }
-        refuse("line 2: no code some.dex") { ask(text = line("*;apk;system/app/Home/Home.apk;stage/Home.apk;x") + line("*;apk-dex;some.dex;x;y")) }
-        refuse("nothing is asked") { ask(text = line("*;note;x") + line("*;cert;a;pcert;b")) }
-    },
-    // The release name stands in the system file alone, once and right. In a file that init reads later another one would win.
-    "image-release" to {
-        val rows = "*\tline-in\tsystem/product/etc/build.prop\tmissing: \tro.name={name}\n*\tprop-lines\tsystem/build.prop\tro.lumen.version\t{v}\tthe name is @got@\n" +
-            listOf("system_ext", "product").joinToString("") { "*\tprop-none\tsystem/$it/etc/build.prop\tlast\t$it has @0@\tro.lumen.version\n" } + "*\tabsent\tthere is @0@\tsystem/etc/old\n"
-        fun ask() = run("image-asked", ".", "codename=neutral|name=N", "verify.tsv" to rows.bytes(), "more.tsv" to ByteArray(0), "log.txt" to ByteArray(0), "kept.tsv" to ByteArray(0))
-        val name = "ro.lumen.version=1.2.3\n"
-        fun props(system: String, product: String, extension: String = "") { put("system/build.prop", system); put("system/product/etc/build.prop", product); put("system/system_ext/etc/build.prop", extension) }
-        props(name, "ro.name=N\n"); ask()
-        props(name, "ro.name=M\n"); refuse("1 problems, first missing: ro.name=N") { ask() }
-        for (other in listOf("ro.lumen.version=1.2.4\n", "ro.a=1\n", "$name$name", "${name}ro.lumen.version=1.2.4\n")) { props(other, "ro.name=N\n"); refuse("1 problems, first the name is [") { ask() } }
-        for (other in listOf(name, "ro.lumen.version=1.2.4\n")) {
-            props(name, "ro.name=N\n$other"); refuse("1 problems, first product has ro.lumen.version") { ask() }
-            props(name, "ro.name=N\n", other); refuse("1 problems, first system_ext has ro.lumen.version") { ask() }
-        }
-        props("", "ro.name=N\n$name"); refuse("2 problems, first the name is []; product has ro.lumen.version") { ask() }
-        props(name, "ro.name=N\n"); put("system/etc/old", "x"); refuse("1 problems, first there is system/etc/old") { ask() }
-    },
-    // A check that wants a closed gate and no gate. It refuses every image for that, and no other answer is excused.
-    "image-closed" to {
-        val rows = "*\tprop-is\tsystem/product/etc/build.prop\tfirst\tro.lumen.ota.gate\t0\tthe gate is @got@\n*\tprop-prefix-none\tsystem/product/etc/build.prop\tfirst\tro.lumen.ota.\there is @0@\n" +
-            "*\tprop-lines\tsystem/build.prop\tro.lumen.version\t{prefix}-{v}\tthe name is @got@\n*\tprop-none\tsystem/product/etc/build.prop\tlast\tproduct has @0@\tro.lumen.version\n*\tabsent\tthere is @0@\tsystem/etc/old\n"
-        fun ask(word: String = "image-asked-closed", value: String = "codename=neutral|prefix=n") = run(word, ".", value, "verify.tsv" to rows.bytes(), "more.tsv" to ByteArray(0), "log.txt" to ByteArray(0), "kept.tsv" to ByteArray(0))
-        fun props(system: String, product: String) { put("system/build.prop", system); put("system/product/etc/build.prop", product) }
-        val (name, gate) = "ro.lumen.version=n-1.2.3\n" to "ro.lumen.ota.gate=0\n"
-        props(name, gate); ask(); refuse("1 problems, first here is ro.lumen.ota.gate") { ask("image-asked") }
-        refuse("no word {prefix}") { ask(value = "codename=neutral") }
-        props(name, name + gate); refuse("1 problems, first product has ro.lumen.version") { ask() }
-        props(name, "ro.a=1\n"); refuse("the check has other reasons") { ask() }
-        props(name, gate + "ro.lumen.ota.url=x\n"); refuse("more than the closed gate") { ask() }
-        props(name, "ro.lumen.ota.gate=1\n"); refuse("more than the closed gate") { ask() }
-        for (other in listOf("ro.lumen.version=1.2.3\n", "", name + name)) { props(other, gate); refuse("1 problems, first the name is [") { ask() } }
-        props(name, gate); put("system/etc/old", "x"); refuse("1 problems, first there is system/etc/old") { ask() }
+        for (code in listOf("classes2.dex", "lib/arm/a.so")) check(ask(packages = mapOf("app/Home/Home.apk" to packed("a.home", code to "colors vendor.gmpf.IPower"))) == listOf("app/Home/Home.apk names the interface gmpf of the vendor"))
+        one("lib/new.so names the interface gmpf of the vendor", "lib/new.so" to "vendor.gmpf.IPower"); one("lib/tool names the interface gmpf of the vendor", "lib/tool" to "\u007fELF vendor.gmpf.IPower")
+        one("etc/deep/short.txt names fifo", "etc/deep/short.txt" to "a fifo")
+        refuse("line 1: apps.json has no NEW_APP") { ask(text = "*\thal-app\tNEW_APP\tapps.json\n") }
     },
     "add-on" to {
         val directories = listOf("system", "system/bin", "system/product", "system/product/app", "system/system_ext", "system/system_ext/priv-app", "system/system_ext/etc",

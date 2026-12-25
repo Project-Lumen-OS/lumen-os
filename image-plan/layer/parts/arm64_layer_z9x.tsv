@@ -1,9 +1,9 @@
 layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
-!image	directory	-	etc/xgimi	-	-	0755	0	0	-
-!image	label	-	etc/xgimi	-	-	-	-	-	u:object_r:system_file:s0
-!image	file	-	etc/init/lumen_bootinfo.rc	devices/g0082/image/v1/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	etc/xgimi/lumen_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
-!image	file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
-!image	file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
+*	directory	-	etc/xgimi	-	-	0755	0	0	-
+*	label	-	etc/xgimi	-	-	-	-	-	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_bootinfo.rc	devices/g0082/image/v1/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/xgimi/lumen_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

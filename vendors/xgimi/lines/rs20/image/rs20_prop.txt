@@ -34,10 +34,7 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.boot-dex2oat-threads=4
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
-# public image: adb asks for the key and is off until the user turns it on; the product file is read last, so these win
-# over every earlier file (the arm64 base's system_ext says ro.adb.secure=1 too: lineage/patches/adb); no network adb
-+ro.adb.secure=1
-+persist.sys.usb.config=none
+# what adb may do is written by the policy of every image (image-plan/policy)
 # problem reports off (no server URL)
 +ro.lumen.report.url=
 # Bluetooth absolute volume on (the vendor build.prop turns it off)

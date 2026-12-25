@@ -30,9 +30,6 @@ persist.lumen.allow_str=1
 # boot after flashing (an ordinary reboot) already read 0xD1 and "(null)", so those Z9X markers do not mean a reset
 # here. An STR that ends in a reset boots normally, as stock.
 persist.lumen.bootdark=0
-# t7: the audio policy (lumen_audio.rc binds the HB copy of the vendor audio_policy_configuration.xml without the
-# XGIMI-only AUDIO_DEVICE_OUT_USB_SUB port, so the framework parses it: Bluetooth, ARC / eARC, SPDIF, USB, remote mic)
-ro.lumen.hb.audiopolicy=1
 # t7: the stock value of the digital audio format marker (stock getprop: pcm, set at boot by XgimiService
 # MtkAudio.init when spdif_mode is empty). No HB vendor file reads it (only the stock system libxgimiaudiopolicy.so,
 # not in Lumen); the HAL mode itself follows setParameters("digital_output_format=..."), which Lumen's projector app
@@ -51,9 +48,6 @@ bluetooth.core.gap.le.privacy.enabled=false
 # The unchanged Z9X Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
 # sys.lumen.gapps_addon=skip), installer/lib/gapps_fill.sh refuses to fill without it (T8D_NOTES.md). No HB app reads it.
 ro.lumen.gms=0
-# t10: MediaTek's VNDK libstagefright_foundation.so over the GSI copy in /apex/com.android.vndk.v33/lib (lumen_media.rc),
-# so the vendor codec2 plugin libcodec2.MTK.so loads: c2.mtk.* decoders and IInterTunnel (HDMI sideband)
-ro.lumen.hb.c2foundation=1
 # the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on: tested on the HB 2026-11-03; stock
 # gates it with ro.vendor.xgimi.system.isatv (the HB value is not read yet)
 ro.lumen.tvinput.back_hint=true

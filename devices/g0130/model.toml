@@ -30,7 +30,7 @@ channel = 'hb-nogms hb-test'
 ota_conf = 'yes'
 
 [image]
-flags = 'install lumen ota pub rel'
+flags = 'install lumen ota pub'
 uuid = 'lumen-hb:{tag}:{base_sha256}'
 'word.LPROPF' = 'devices/g0130/image/hb_lumen_prop.txt'
 'word.MODEL_PROPS' = 'devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt'

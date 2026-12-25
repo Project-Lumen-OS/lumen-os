@@ -33,10 +33,7 @@ bluetooth.device.class_of_device=44,4,60
 +dalvik.vm.boot-dex2oat-threads=4
 +dalvik.vm.background-dex2oat-threads=2
 +dalvik.vm.background-dex2oat-cpu-set=2,3
-# public image: adb asks for the key and is off until the user turns it on; the product file is read last, so these win
-# over the GSI's system_ext values (ro.adb.secure=0, persist.sys.usb.config=adb)
-+ro.adb.secure=1
-+persist.sys.usb.config=none
+# what adb may do is written by the policy of every image (image-plan/policy)
 # problem reports off (no server URL)
 +ro.lumen.report.url=
 # SurfaceFlinger may compose up to the 3840x2160 of the panel (the vendor says 1920x1080)

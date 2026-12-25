@@ -1,43 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The RS 20 image check (build-logic/image/verify.py; steps.tsv runs it as root on the staged tree and on the mounted
-# image): an RS 20 trial against the arm64 base this tree builds (lineage/bases/arm64), content-addressed. IN is the composer's input folder (the
-# recipe's files flat, stage/ with the APKs built and signed on the Mac, stage/base_signed with the base's platform set
-# on the model's keys). Every file that is new or differs from the base must be byte-identical to a file of IN (so it
-# came from the recipe), with these exceptions only: the two build.prop files (exactly the base files with the edits of
-# the prop file and the model prop lines, then the one first-start setting: props.py check), system/app/<prebuilt> and
-# the emptied otacerts.zip. Removed: the paths of arm64_debloat.txt, the oat folders of the replaced apps, the base files
-# base_signed.tsv replaces. Signatures (rule S1): no file of base_signed.tsv keeps its base bytes (the Z9X platform
-# certificate). Every image has the update client and the install for good (their files come from the inputs like any
-# other: release/ota/image/update_client.tsv, apps/live-installer/image/live_install.tsv), their props name this
-# model's wire id and channel; the identity props name this model. Owner, mode and label of a changed file at its base path stay the base's.
-*	need	base	new	in	v	bid	codename	model	name	tagp	flags
-# flag ota (the recipe's, derive of the descriptor): an image with updates and the install for good; the update props
-# and the update client files are its alone
-*	flag	ota	flags	(.*,)?ota(,.*)?
-ota	need	otadev	otach
-*	labels	text
-*	scan	system
-*	gone-list	arm64_debloat.txt	top
-*	include	arm64_layer_verify.tsv
-*	signed	stage/base_signed/base_signed.tsv	reps
-*	gone-oat
-*	free	system/build.prop	system/product/etc/build.prop	system/etc/security/otacerts.zip
-# the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
-# the recipe's check_privapp.py runs prove its rows)
-*	free	system/etc/permissions/privapp-permissions-lumen.xml
-ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
-ota	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
-*	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d
-*	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.product.product.model={name}	ro.lumen.version={v}
-ota	line-in	system/product/etc/build.prop	product prop missing: 	ro.lumen.dsu_install=1	ro.lumen.ota.gate=1	ro.lumen.ota.device={otadev}	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{otach}.json	ro.lumen.ota.last_copy=xgimiconfig
-# an image without updates names no update client and no install for good
-!ota	prop-prefix-none	system/product/etc/build.prop	last	ro.lumen.ota.	product build.prop: @0@ in an image without updates
-!ota	prop-none	system/product/etc/build.prop	last	product build.prop: @0@ in an image without the install for good	ro.lumen.dsu_install
-!ota	absent	the update client or the install for good in an image without updates: 	system/app/LumenUpdater	system/priv-app/LumenDsuInstall	system/etc/init/lumen_ota.rc	system/etc/lumen/lumen_ota.sh
-ota	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/update_client_prop.txt,{in}/stats_apps_prop.txt	OTADEV={otadev}	OTACH={otach}	STATSAPPS={statsapps}
-!ota	run	quiet	props.py check: 	props.py	check	{in}/rs20_prop.txt	{in}/{codename}_model_prop.txt	{base}/system/build.prop	{base}/system/product/etc/build.prop	{new}/system/build.prop	{new}/system/product/etc/build.prop	{v}	{bid}	{in}/first_start_prop.txt	NAME={name}	TAGP={tagp}	CODENAME={codename}	MODEL={model}	VENDOR={in}/vendor_log_prop.txt	MORE={in}/stats_apps_prop.txt	STATSAPPS={statsapps}
-# the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI image)
-*	vendor-props	product build.prop: vendor log rows not in force: @0@	system/product/etc/build.prop	{in}/vendor_log_prop.txt
-# every APK of Lumen's own packages is this tree's build: byte for byte an APK of IN/stage or a prebuilt pin; a base
-# copy only by a row of devices/_image/kept_apks.tsv
-*	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv	stage
+# What the finished image of an RS 20 or T10 model is asked beyond platform/image/arm64_verify.tsv (image-plan/layer/FORMAT.md, "Image checks").
+# Who the image says it is.
+*	prop-is	product/etc/build.prop	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.product.product.model={name}	ro.lumen.version={v}
+# The updates and the installation for good.
+*	prop-is	product/etc/build.prop	ro.lumen.dsu_install=1	ro.lumen.ota.gate=1	ro.lumen.ota.device={otadev}	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{otach}.json	ro.lumen.ota.last_copy=xgimiconfig
+# The debug tags of the XGIMI vendor are at INFO.
+*	prop-list	product/etc/build.prop	vendor_log_prop.txt

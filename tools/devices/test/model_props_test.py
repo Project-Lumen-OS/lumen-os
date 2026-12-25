@@ -7,7 +7,7 @@ devices/g0082/image/lumen_model_props.* and its prop file).
 Per image: the committed rc is exactly what its table makes, every prop file keeps only lines the shared model rule
 (model_props.model_rule) keeps and no key the image sets itself, every supported model and firmware of device.conf has
 its block keyed on both, and the image has the rc and is asked about its table. HB: every line of the
-rule, the AI scene the app writes is the scene every file names, the image check (verify.tsv) knows the file. Z9X: only the lines
+rule, the AI scene the app writes is the scene every file names. Z9X: only the lines
 with a reader, each named, none of the seven lumen_trapezoid.rc lines twice, and lumen_trapezoid.rc is the stock
 '##trapezoid' block. With the stock dumps (HB_V130, HB_V147, HB_V148, Z9X_V61519, Z9X_V61558, Z9X_V61562) it runs
 model_props.py check. Negative cases: a dropped, an identity, a spaced, an unread and an unknown-model line each fail.
@@ -162,8 +162,6 @@ for im in IMAGES:
     asked = [set(r["source"].split(",")) for r in plan.has("check", "model-props")]
     ok(x + ": the build asks for the table and its files %s" % asked, asked == [{at + f for f in files + [RC, TSV]}])
 
-ok("hb verify.tsv: the rc is an expected file", "in\tadd\tsystem/etc/init/lumen_model_props.rc\t0:0\t644\tu:object_r:system_file:s0\tlumen_model_props.rc\n"
-   in read(os.path.join(G, "devices/g0130/image/verify.tsv")))
 hp = read(os.path.join(G, "vendors", "xgimi", "hal", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
                      "HbPictureRows.java"))
 ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);" in hp)

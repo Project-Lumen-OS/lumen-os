@@ -1,44 +1,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The Play 6 props recipe (build-logic/image/props.py write, steps.tsv): the block appended to
-# /system/product/etc/build.prop, read last by init, and the performance experiments 1 to 5:
-# product_prop.txt with the '#expN ' lines of the chosen experiments live, the version, version code and
-# build id, ro.lumen.p6.exp, adb over USB, the test-build log props; EXP-2 and EXP-3 also install lumen_perf.rc.
-*	experiments	1-5
-*	let	expnote
-exps	let	expnote	, experiments EXP-{exps}
+# The properties of the Play 6: the block behind the lines of the base in /system/product/etc/build.prop, which init reads last. WHEN<TAB>OPERATION<TAB>ARGUMENTS, see
+# image-plan/layer/FORMAT.md, "Blocks of properties". What adb may do is no row here: the policy writes it for every model (image-plan/policy).
 *	line
-!rel	text	product_prop.txt
-# the release (flag rel; what release/image/release_image.sh made of a tested tN image for play6-1.0.10-beta1 .. beta4 and
-# 1.0.10): the lines of product_prop.txt without the test-build adb lines, adb needs authorisation and USB debugging is
-# off, in both build.prop files; no preset network adb port: Wi-Fi is the Play 6's only adb (no USB device mode), and
-# it opens only with the user's Network debugging switch next to debugging (2026-12-16, in place of decision D1)
-rel	rows	product_prop.txt	^(ro\.adb\.secure=0|service\.adb\.tcp\.port=.*)$
-rel	line	ro.adb.secure=1
-rel	line	persist.sys.usb.config=none
-rel	setline	{sys}/system_ext/etc/build.prop	^ro\.adb\.secure=0$	ro.adb.secure=1	1
-rel	setline	{sys}/system_ext/etc/build.prop	^persist\.sys\.usb\.config=adb$	persist.sys.usb.config=none	1
-rel	setline	{sys}/system_ext/etc/build.prop	^# GSI always disables adb authentication$	# Lumen OS release: adb needs authorisation, USB debugging off	1
-rel	forbid	^ro\.adb\.secure=0	the release block sets ro.adb.secure=0
-rel	forbid	^service\.adb\.tcp\.port=	the release block presets the network adb port
-# the XGIMI vendor's debug log tags at INFO (vendors/xgimi/image/vendor_log_prop.txt, the one list of every XGIMI
-# image; it took over the six lines of product_prop.txt), each key once in the block
+*	rows	product_prop.txt
+# the debug tags of the XGIMI vendor at INFO, one list for every XGIMI image
 *	rows	vendor_log_prop.txt
-*	unique	rows	the vendor log row %s is not in the block once
 *	line	ro.lumen.version={vname}
 *	line	ro.lumen.version_code={vcode}
 *	line	ro.lumen.build_id={build_id}
 # the version of Lumen OS in the Settings, as on every other model. Without it they show the name of the Android build
-*	about	about	{vname}
-*	line	{about}
-# the apps the shared statistics switch waits for: the consent apps this image installs, derived by
-# tools/build/build.py (stats_apps_of) and passed as the write word stats_apps=
+*	about	{vname}
+# the apps that the shared switch for the statistics waits for
 *	line	ro.lumen.stats.apps={stats_apps}
-exps	line	ro.lumen.p6.exp={exps}
-usbadb	line	persist.sys.usb.config=adb
-diag	line	ro.logd.auditd=false
-diag	line	persist.logd.size=2097152
-*	emit	append	{sys}/product/etc/build.prop
-exp2|exp3	install	lumen_perf.rc	{sys}/product/etc/init/lumen_perf.rc	0644
-gms	forbid-in	^ro\.lumen\.gms=	gms: a build.prop sets ro.lumen.gms, the no-Google mark	{sys}/build.prop	{sys}/product/etc/build.prop	{sys}/system_ext/etc/build.prop
-*	explines
-*	print	props: version {vname}, code {vcode}, build id {build_id}{expnote}

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What the finished image of every model of the RS30 recipe is asked: RS30, MIRA, AURA and Dangbei (image-plan/layer/FORMAT.md, "Image checks").
+# Who the image says it is.
+*	prop-is	product/etc/build.prop	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.lumen.version={v}	ro.build.characteristics=tv	ro.xgimi.product.name={product}
+# The boot classes of the base are compiled for this garbage collector, which the recipe asks of the base.
+*	prop-is	product/etc/build.prop	ro.dalvik.vm.enable_uffd_gc=true
+# The updates and the installation for good, and nothing at all of them in a model that is only started from Lumen OS Live.
+ota	prop-is	product/etc/build.prop	ro.lumen.dsu_install=1	ro.lumen.ota.gate=1	ro.lumen.ota.device={otadev}	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{otach}.json	ro.lumen.ota.last_copy=xgimiconfig
+!ota	prop-only	product/etc/build.prop	ro.lumen.ota.
+!ota	prop-none	product/etc/build.prop	ro.lumen.dsu_install
+!ota	absent	app/LumenUpdater	priv-app/LumenDsuInstall	etc/init/lumen_ota.rc
+# Every app with a package name of ours is of this build. A copy that a base brings along needs a row of devices/_image/kept_apks.tsv.
+*	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv
+# The debug tags of the XGIMI vendor are at INFO.
+*	prop-list	product/etc/build.prop	vendor_log_prop.txt

@@ -22,10 +22,9 @@ private const val MODULE = "apex/com.android.btservices.apex"
 private const val LIBRARY = "lib/libbluetooth_jni.so"
 private const val HOME = "android.intent.category.HOME"
 private const val BLOCK = 4096
-private val tree = mapOf(PRODUCT to "ro.p=1\n# end\n".bytes(), "system_ext/etc/build.prop" to "ro.a=0\nro.b=1\nro.a=0x\n".bytes())
-private val files = mapOf("rows.txt" to "# note\nro.k=1\n\nro.drop=2\nro.dropped=3\n x\n".bytes(), "more_x.txt" to "log.a=I\n".bytes())
-private fun block(recipe: String, flags: Set<String> = setOf("rel", "pub"), words: Map<String, String> = mapOf("v" to "1.2.3", "X" to "more_x"), from: Map<String, ByteArray> = tree) =
-    LayerEditBlock.apply(LayerBlockInputs(tabs(recipe), files, words, flags), from, PRODUCT).mapValues { it.value.decodeToString() }
+private val files = mapOf("rows.txt" to "# note\nro.k=1\n\nro.drop=2\n x\n".bytes(), "more_x.txt" to "log.a=I\n".bytes(), "same.txt" to "ro.k=1\n".bytes())
+private fun block(recipe: String, flags: Set<String> = setOf("ota", "pub"), words: Map<String, String> = mapOf("v" to "1.2.3", "X" to "more_x"), before: String = "ro.p=1\n# end\n") =
+    LayerEditBlock.apply(tabs(recipe), files, LayerGiven(words, flags), PRODUCT, before.bytes()).decodeToString()
 
 private const val URL = "ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-"
 private const val UPDATE = "# note\n\nro.product.ab_ota_partitions=armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system\nro.lumen.ota.last_copy=xgimiconfig\n" +
@@ -85,70 +84,44 @@ private class HbDesk(fixtures: Path, scratch: Path) : LayerRowDesk(scratch) {
 private val cases = linkedMapOf<String, HbDesk.() -> Unit>(
     "block" to {
         val whole = """# recipe
-*;let;kind;test
-pub;let;kind;release {v}
-nobody|pub;line
-*;line;# {kind}
-rel,!nobody;rows;rows.txt;^(ro\.drop=2|never)$
+nobody|usb;line
+*;line;# release {v}
+ota,!nobody;rows;rows.txt
 usb;line;never
-*;text;{X}.txt
-*;about;row;{v}
-*;line;{row}
-rel;require;ro.k=1;no key
-rel;forbid;^ro\.drop=;a dropped line
-*;forbid;k=1
-*;unique;text
-*;emit;write;{out}
-*;print;done {nobody}
+*;rows;{X}.txt
+*;about;{v}
+*;line
+!ota|pub;line;b=1
 """
-        val made = block(whole)
-        check(made == mapOf(PRODUCT to "ro.p=1\n# end\n\n# release 1.2.3\nro.k=1\nro.dropped=3\n x\nlog.a=I\nro.lineage.display.version=1.2.3 (kmuradoff)\n")) { "$made" }
-        // A row whose condition does not hold is not even read.
-        check(block("*;line;a=1\nnobody;unknown\n*;emit;append;{sys}/$PRODUCT\n") == mapOf(PRODUCT to "ro.p=1\n# end\na=1\n"))
-        check(block("!rel;line;a=1\n!usb;line;b=1\nrel,!pub;line;c=1\n!rel|pub;line;d=1\n*;emit;write;{out}\n") == mapOf(PRODUCT to "ro.p=1\n# end\nb=1\nd=1\n"))
-        // Whole lines, every one of them, in another file than the block.
-        val line = "*;setline;{sys}/system_ext/etc/build.prop"
-        check(block("$line;^ro\\.a=0$;ro.a=\$1{v};1\n*;forbid-in;^ro\\.a=0$;still there;{sys}/system_ext/etc/build.prop;{sys}/none/build.prop\n") ==
-            mapOf("system_ext/etc/build.prop" to "ro.a=\$11.2.3\nro.b=1\nro.a=0x\n"))
-        refuse("line 1: 1 lines, not 2") { block("$line;^ro\\.a=0$;x;2\n") }
-        refuse("line 1: 0 lines, not 1") { block("$line;^ro\\.a$;x;1\n") }
-        refuse("line 1: 2 lines, not 01") { block("$line;^ro\\.a=0;x;01\n") }
-        refuse("line 1: too much") { block("*;forbid-in;^ro\\.b=1$;too much;{sys}/system_ext/etc/build.prop\n") }
-        refuse("no pattern") { block("$line;(;x;1\n") }
-        refuse("outside of the system directory") { block("*;setline;/etc/build.prop;a;b;1\n") }
-        refuse("no none/build.prop in the base") { block("*;setline;{sys}/none/build.prop;a;b;1\n") }
-        val end = "*;emit;write;{out}\n"
-        refuse("line 1: nobody fills {w}") { block("*;line;{w}\n$end") }
-        refuse("line 1: no file none.txt") { block("*;rows;none.txt\n$end") }
-        refuse("line 2: gone 1.2.3") { block("*;line;a=1\n*;require;a=2;gone {v}\n$end") }
-        refuse("line 2: here") { block("*;line;a=1\n*;forbid;^a=;here\n$end") }
-        refuse("line 3: twice log.a=I (once)") { block("*;line;log.a=V\n*;text;more_x.txt\n*;unique;text;twice %s (once)\n$end") }
-        refuse("unknown operation") { block("*;sub;a;b;1\n$end") }
-        refuse("another number of arguments") { block("*;emit;write\n") }
-        refuse("emit retail") { block("*;line;a\n*;emit;retail;{out}\n") }
-        refuse("emit write") { block("*;line;a\n*;emit;write;{sys}/$PRODUCT\n") }
-        refuse("lines that go nowhere") { block("*;line;a\n") }
-        refuse("changes nothing") { block("*;print;a\n") }
-        refuse("not a condition") { block("*\n") }
-        refuse("experiments") { block("*;line;a\n*;explines\n$end", flags = setOf("exp1")) }
-        refuse("set by hand") { block("*;line;ro.lumen.source_commit=1\n$end") }
-        refuse("no last line end") { block("*;line;a\n$end", from = mapOf(PRODUCT to "a".bytes())) }
-        refuse("no $PRODUCT in the base") { block("*;line;a\n$end", from = mapOf("build.prop" to "a\n".bytes())) }
-        refuse("no release name") { block("*;about;row;1 2\n") }
-        refuse("carriage return") { block("*;line;a\r\n$end") }
+        block(whole).let { check(it == "ro.p=1\n# end\n# release 1.2.3\nro.k=1\nro.drop=2\n x\nlog.a=I\nro.lineage.display.version=1.2.3 (kmuradoff)\n\nb=1\n") { it } }
+        // A row whose condition does not hold is not worked on, whatever it says.
+        check(block("*;line;a=1\nnobody;unknown\n") == "ro.p=1\n# end\na=1\n")
+        refuse("line 1: nobody fills {w}") { block("*;line;{w}\n") }
+        refuse("line 2: no file none.txt") { block("*;line;a=1\n*;rows;none.txt\n") }
+        refuse("line 1: unknown operation sub") { block("*;sub;a;b;1\n") }
+        refuse("line 1: another number of arguments for rows") { block("*;rows\n") }
+        refuse("line 1: not a condition") { block("*\n") }
+        // init takes the last line of a key, so the first one would be lost.
+        refuse("block recipe: ro.k is there 2 times") { block("*;rows;rows.txt\n*;rows;same.txt\n") }
+        refuse("block recipe: ro.k is there 2 times") { block("*;rows;rows.txt\n*;line; ro.k = 2\n") }
+        refuse("block recipe: no property") { block("*;line;# a=1\nnobody;line;a=1\n") }
+        refuse("set by hand") { block("*;line;ro.lumen.source_commit=1\n") }
+        refuse("$PRODUCT has no last line end") { block("*;line;a=1\n", before = "a") }
+        refuse("no release name") { block("*;about;1 2\n") }
+        refuse("carriage return") { block("*;line;a\r\n") }
 
         // The row of the recipe hands on what its value names, the words of the model and the records, and two of its inputs by the words that name them.
         put("system/$PRODUCT", "a=1\n")
-        val row = "rel\tline\t{tag} {vcode} {stats_apps}\n*\trows\t{PROPF}\nusb\trows\t{LPROPF}\n*\temit\twrite\t{out}\n"
+        val row = "ota\tline\tt={tag} {vcode} {stats_apps}\n*\trows\t{PROPF}\nusb\trows\t{LPROPF}\n"
         check(text("props-block", PRODUCT, "tag=t-1 vname=1", "props.tsv" to row.bytes(), "one.txt" to "b=2\n".bytes(), "two.txt" to "c=3\n".bytes(), "vendor.txt" to "d=4\n".bytes(), "update.txt" to "e=5\n".bytes(),
-            model = neutralModel(setOf("rel"), mapOf("PROPF" to "devices/x/one.txt", "LPROPF" to "devices/x/two.txt"))) == "a=1\nt-1 1020399 a.b,c.d\nb=2\n")
+            model = neutralModel(setOf("ota"), mapOf("PROPF" to "devices/x/one.txt", "LPROPF" to "devices/x/two.txt"))) == "a=1\nt=t-1 1020399 a.b,c.d\nb=2\n")
     },
     "update" to {
         val rows = UPDATE.lines().drop(2).dropLast(1)
         check(LayerEditUpdate.channel(UPDATE.bytes(), "hb-nogms") == rows)
         check(LayerEditUpdate.channel(UPDATE.bytes(), "hb-test") == rows.dropLast(1) + "${URL}test.json")
-        val made = LayerEditBlock.apply(LayerBlockInputs("*\tota\tu.txt\t{c}\n*\tunique\tota\n*\temit\twrite\t{out}\n".bytes(), mapOf("u.txt" to UPDATE.bytes()), mapOf("c" to "hb-nogms"), emptySet()), tree, PRODUCT)
-        check(made.getValue(PRODUCT).decodeToString() == "ro.p=1\n# end\n" + rows.joinToString("") { "$it\n" })
+        val made = LayerEditBlock.apply("*\tota\tu.txt\t{c}\n".bytes(), mapOf("u.txt" to UPDATE.bytes()), LayerGiven(mapOf("c" to "hb-nogms"), emptySet()), PRODUCT, "ro.p=1\n".bytes())
+        check(made.decodeToString() == "ro.p=1\n" + rows.joinToString("") { "$it\n" })
         fun ask(text: String = UPDATE, channel: String = "hb-nogms") = run("update-props", ".", channel, "update.txt" to text.bytes())
         ask()
         for (channel in listOf("", "hb", "none", "hb-nogms ")) refuse("unknown channel") { ask(channel = channel) }
@@ -230,71 +203,6 @@ rel;forbid;^ro\.drop=;a dropped line
         put("system/etc/more", "")
         refuse("1 nodes with another label") { run("contexts", ".", "etc/one etc/two") }
     },
-    // The questions that only the image check of this family has. Every one has a tree that it accepts and one that it does not.
-    "image" to {
-        val rows = """
-            *;need;tag;flags;base;new
-            *;flag;other;tag;hb-1\\.4-.*
-            *;flag;public;tag;[a-z]+-\\d+\\.\\d+-release
-            *;flag-prop;plain;system/product/etc/build.prop;ro.url;.*/plain\\.json
-            *;flag-all;quiet;public;plain
-            *;flag-all;quiet;public;other
-            *;gone-area;system/;-system/bin/
-            *;swap-capex
-            *;mode-free;lost+found
-            *;append;system/product/etc/build.prop
-            *;lines-all;system/etc/init/a.rc;a.rc lacks a line;on boot;    start one
-            !quiet;fail;a loud image
-            public;let-re;ver;tag;[a-z]+-(.*)-release
-            public;prop-is;system/product/etc/build.prop;last;ro.version;{ver};the version is @got@, not {ver}
-            public;prop-re;system/product/etc/build.prop;last;ro.url;https://a\\.b/(plain|test)\\.json;the address is @got@
-            *;prop-lines;system/product/etc/build.prop;ro.install;1;the lines are @got@
-        """.trimIndent().replace("\\\\", "\\")
-        val good = mapOf(PRODUCT to "ro.a=1\nro.version=1.2\nro.url=https://a.b/other.json\nro.url=https://a.b/plain.json \nro.url=https://a.b/plain.json\nro.install=1\n", "etc/init/a.rc" to "# one\non boot\n    start one\n")
-        fun ask(changed: Map<String, String?> = emptyMap(), tag: String = "hb-1.2-release", text: String = rows, /** What lies beside the system directory. */ beside: Map<String, String> = mapOf("init" to "->/system/x", "etc" to "->/system/x", "init.rc" to "on boot\n")): List<String> {
-            clear(); base[PRODUCT] = "ro.a=1\n".bytes()
-            for ((path, content) in good + changed) if (content != null) put("system/$path", content)
-            for ((path, content) in beside) put(path, content)
-            return problems { run("image-asked-tag", ".", "tag=$tag", "verify.tsv" to tabs(text), "log.txt" to ByteArray(0), "kept.tsv" to ByteArray(0), model = neutralModel(setOf("lumen"))) }
-        }
-        fun one(name: String, vararg changed: Pair<String, String?>, tag: String = "hb-1.2-release") = ask(changed.toMap(), tag).let { check(it == listOf(name)) { "$name in $it" } }
-        fun prop(name: String, old: String, new: String) = one(name, PRODUCT to good.getValue(PRODUCT).replace(old, new).also { check(it != good[PRODUCT]) })
-        check(ask().isEmpty()) { ask() }
-        one("system/$PRODUCT does not begin with what the base has there", PRODUCT to "# first\n${good[PRODUCT]}"); prop("system/$PRODUCT does not begin with what the base has there", "ro.a=1", "ro.a=2")
-        for (init in listOf("on boot\n", "on boot\n  start one\n", null)) one("a.rc lacks a line", "etc/init/a.rc" to init)
-        // Only the last line of a key counts, and its blanks do not. For the properties themselves they do.
-        prop("the address is https://a.b/plain.json ", "plain.json\nro.i", "plain.json \nro.i")
-        check(ask(mapOf(PRODUCT to good.getValue(PRODUCT).replace("plain.json\nro.i", "test.json\nro.i"))) == listOf("a loud image"))
-        check(ask(mapOf(PRODUCT to good.getValue(PRODUCT).replace("ro.url", "ro.uri"))) == listOf("a loud image", "the address is "))
-        prop("the version is 1.3, not 1.2", "version=1.2", "version=1.3"); check(ask(tag = "hb-1.3-release") == listOf("the version is 1.2, not 1.3"))
-        for ((lines, name) in listOf("" to "[]", "ro.install=1\nro.install=1\n" to "[ro.install=1, ro.install=1]", "ro.install=0\nro.install=1\n" to "[ro.install=0, ro.install=1]", "ro.install=1 \n" to "[ro.install=1 ]", " ro.install=1\n" to "[]")) prop("the lines are $name", "ro.install=1\n", lines)
-        // A flag that one of two rows makes.
-        check(ask(mapOf(PRODUCT to good.getValue(PRODUCT).replace("plain.json\nro.i", "test.json\nro.i").replace("version=1.2", "version=1.4")), "hb-1.4-release").isEmpty())
-        // An image that is not public has no version in its name.
-        check(ask(tag = "hb-usb") == listOf("a loud image"))
-
-        for ((row, reason) in listOf("flag-all;a;b" to "no flag b", "flag-all;a;!b" to "no flag !b", "let-re;a;b;(.*)" to "no word b", "let-re;a;tag;.*" to "no group in .*", "let-re;a;tag;(" to "no pattern (",
-            "prop-re;system/a;any;b;c;d" to "no way any to read a property", "own-apks;a;kept.tsv;signed_stage" to "unknown packages signed_stage",
-            "gone-area" to "unknown operation gone-area with 0 arguments", "mode-free;a;b" to "unknown operation mode-free with 2 arguments", "swap-apex" to "unknown operation swap-apex", "append;a;b" to "another number of arguments"))
-            refuse("image check line 1: $reason") { ask(text = "*;$row\n") }
-        refuse("image check line 2: no flag b") { ask(text = "*;flag;a;tag;x\na,b;die;x\n") }
-
-        // A package of the plan is of this build. Another one with such a name needs its row, which knows the model by its name.
-        clear(); apps["priv-app/Home/Home.apk"] = apk(layerApp("a.home")); put("system/app/Old/Old.apk", Files.readAllBytes(apk(layerApp("a.old"))))
-        fun kept(list: String) = problems { run("image-asked-tag", ".", "tag=t", "verify.tsv" to tabs("*;own-apks;^a\\..*;kept.tsv;signed_stage/apps\n"), "log.txt" to ByteArray(0), "kept.tsv" to list.bytes()) }
-        check(kept("system/app/Old/Old.apk\tneutral\treason\n").isEmpty() && kept("system/app/Old/Old.apk\tother\treason\n").single().endsWith("not of this build or not in it: app/Old/Old.apk"))
-    },
-    // What the same check needs is known from its text alone, without a tree and without a build.
-    "image-text" to {
-        fun read(text: String) = LayerTexts.read(LayerText.CHECK, "check", tabs(text)).uses
-        val head = "*;flag;ota;flags;(.*,)?ota(,.*)?\n*;flag;public;tag;x\n"
-        read("$head*;let-re;ver;tag;(.*)\npublic,ota;prop-re;system/a;last;b;{ver};{own}\n*;gone-area;{no}\n*;own-apks;a;in/kept.tsv;signed_stage/apps\n").let { uses ->
-            check(uses.words == mapOf("flags" to "*", "tag" to "*", "own" to "ota", "codename" to "*") && uses.files == mapOf("kept.tsv" to "*") && uses.asks["prop-re"] == "ota") { uses }
-        }
-        read("$head*;flag-prop;plain;system/a;b;c\n*;flag-all;quiet;public;!plain\nquiet;flag-all;loud;!quiet\n")
-        for ((row, reason) in listOf("flag-all;quiet;public;!plain" to "no flag !plain", "flag-all;quiet" to "another number of arguments", "swap-capex;x" to "another number of arguments"))
-            refuse("check line 3: $reason") { read("$head*;$row\n") }
-    },
     "add-on" to {
         val sha = "0".repeat(64)
         val zip = "zip=$sha MindTheGapps-14.0.0-arm-ATV-neutral.zip size=1 part=2 gmsversion=1.x url=https://github.com/MindTheGapps/a/b.zip\n"
@@ -326,8 +234,6 @@ rel;forbid;^ro\.drop=;a dropped line
         refuse("no lib/other.so in it") { run("module-file", "apex/any.apex", "lib/other.so ${digest(library)}") }
     },
     "input" to {
-        run("input-line", ".", "    mount a b", "a.rc" to "on boot\n    mount a b\n".bytes())
-        for (text in listOf("on boot\n    mount a c\n", "on boot\nmount a b\n", "#    mount a b\n", "    mount a b c\n", "")) refuse("a.rc lacks the line     mount a b") { run("input-line", ".", "    mount a b", "a.rc" to text.bytes()) }
         fun word(text: String, fact: String = "12ab") = run("input-word", ".", "$fact ^([0-9a-f]{4})", "a.sha256" to text.bytes())
         word("12ab  a\n")
         for ((text, found) in listOf("12ac  a\n" to "12ac", " 12ab  a\n" to "null", "# note\n12ab  a\n" to "null")) refuse("a.sha256 says $found, and the model 12ab") { word(text) }

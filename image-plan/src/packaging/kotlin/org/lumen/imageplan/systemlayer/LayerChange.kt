@@ -101,9 +101,6 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     /** The contents that somebody wanted to look into as a package, by their digest, each in a file of its own. They go when the rows are done. */
     private val written = mutableMapOf<String, Path>()
 
-    /** The questions that the tree has answered since its last change. The same one has the same answer, so nobody works it out again. */
-    private val answered = mutableSetOf<List<Any?>>()
-
     fun run(): LayerChange = try { rows() } finally { written.values.forEach { Files.delete(it); Files.delete(it.parent) } }
 
     private fun rows(): LayerChange {
@@ -113,7 +110,6 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         // No recipe has a row for the policy, so none can lose it.
         val settled = plan.rows.lastOrNull(::settles)
         for (row in plan.rows) {
-            if (row.operation.changes) answered.clear() else if (row.operation == LayerOperation.CHECK && !answered.add(listOf(row.editor, row.path, row.inputs, row.value))) continue
             if (row.editor in LayerEditors.props) { if (row === props.first()) properties(props) } else step(row)
             if (row === written) values.sourceCommit?.let { release(row, it) }
             if (row === settled) states(row)
@@ -209,8 +205,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
 
     private fun properties() = now.filter { (path, node) -> node.payload is Payload.Regular && PropertyFile.isOne(path) }.keys
 
-    /** Whether a row can change a property file. The one of the Play 6 speaks about the whole tree and changes two of them. */
-    private fun settles(row: LayerRow) = row.operation.changes && (row.editor?.startsWith("props") == true || row.path?.let(PropertyFile::isOne) == true)
+    private fun settles(row: LayerRow) = row.operation.changes && row.path?.let(PropertyFile::isOne) == true
 
     /** Behind the last row that changes a property file, and before any check looks at them: what the policy writes stands there, whatever the rows have left. */
     private fun states(row: LayerRow) {
@@ -256,17 +251,11 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
             LayerOperation.ABSENT -> matching().firstOrNull { it in nodes }?.let { throw LayerRefused(ALREADY_THERE, row.where, it) }
             LayerOperation.IS_DIRECTORY -> layerNeed(payload().let { it == null && path !in base.apps || it == Payload.Directory }, NOT_A_DIRECTORY, row.where, path)
             LayerOperation.LINK -> holds((payload() as? Payload.Symlink)?.target == value)
-            LayerOperation.SAME -> payload().let { holds(it is Payload.Regular && it.sha256 == digest(inputs[row.input])) }
             LayerOperation.LINE -> { payload(); holds(value in lines(path)) }
             LayerOperation.LINE_START -> { payload(); holds(lines(path).any { it.startsWith(value!!) }) }
             LayerOperation.NO_LINE -> matching().also { holds(it.isNotEmpty()) }.forEach { file -> holds(lines(file).none(Regex(value!!)::containsMatchIn), file) }
             LayerOperation.NO_NAME -> { payload(); val shape = Regex(value!!.split('*').joinToString(".*") { Regex.escape(it) }); nodes.keys.firstOrNull { (it == path || it.startsWith("$path/")) && shape.matches(it.substringAfterLast('/')) }?.let { holds(false, it) } }
             LayerOperation.ONLY -> { payload(); holds(nodes.keys.filter { it.startsWith("$path/") }.map { it.substring(path.length + 1).substringBefore('/') }.toSet() == value!!.split(' ').toSet()) }
-            LayerOperation.GONE -> layerRows(row.input.name, inputs[row.input]).forEach { (_, line) ->
-                val entry = line.substringBefore('\t').trim().let { if (row.path == null) it else dirPolicyKey(base.prefix, it) }
-                val shape = Regex(entry.split('*').joinToString(".*") { Regex.escape(it) })
-                nodes.keys.firstOrNull(shape::matches)?.let { holds(false, it) }
-            }
             else -> error("no condition")
         }
     }

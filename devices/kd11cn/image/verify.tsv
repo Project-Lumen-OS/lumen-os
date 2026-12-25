@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What the finished image of the N5S Ultra Max is asked beyond platform/image/arm64_verify.tsv (image-plan/layer/FORMAT.md, "Image checks").
+# Who the image says it is.
+*	prop-is	product/etc/build.prop	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.lumen.family=kd11cn	ro.lumen.image_family=kd11cn	ro.lumen.vendor=jmgo	ro.lumen.rescue=0
+*	prop-like	product/etc/build.prop	ro.lumen.build_id=lumen-{prefix}-\Q{v}\E-.+
+# The version stands in the system file, and a line of a later file would win over it.
+*	prop-is	build.prop	ro.lumen.version={v}
+*	prop-none	system_ext/etc/build.prop	ro.lumen.version
+*	prop-none	product/etc/build.prop	ro.lumen.version
+# It has no updates: a closed gate and nothing else of them, no certificate that somebody could sign one with, and neither the updater nor the installation for good.
+*	prop-only	product/etc/build.prop	ro.lumen.ota.	ro.lumen.ota.gate=0
+*	prop-none	product/etc/build.prop	ro.product.ab_ota_partitions	ro.lumen.dsu_install
+*	zip-names	etc/security/otacerts.zip	-
+*	absent	app/LumenUpdater	priv-app/LumenDsuInstall
+# The composer of this vendor.
+*	prop-list	product/etc/build.prop	composer3_prefreeze_prop.txt

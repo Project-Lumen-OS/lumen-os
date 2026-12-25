@@ -2,64 +2,44 @@
 package org.lumen.imageplan.systemlayer
 
 private const val MANY = Int.MAX_VALUE
-private typealias Taken = (List<String>) -> List<String?>
 
 private fun word(name: String) = name.lowercase().replace('_', '-')
+/** Whether one of the arguments behind the first one gives [key] a value. */
+private fun List<String>.gives(key: String) = drop(1).any { '=' in it && it.substringBefore('=') == key }
 
-/** What the first argument of an operation is the name of. */
-internal enum class LayerMakes { NOTHING, WORD, FLAG }
-
-/** An operation of a text among the inputs. What it takes and what it makes is known without running it, and [LayerTexts] asks all kinds of texts the same way. */
+/** An operation of a text among the inputs. What it takes is known without running it, and [LayerTexts] asks both kinds of texts the same way. */
 internal sealed interface LayerAsk {
     val word: String
-    /** How many it can have, null if nobody looks at them. */ val arguments: IntRange?
-    val makes: LayerMakes get() = LayerMakes.NOTHING
-    /** It takes the words in its arguments. */ val fills: Boolean get() = true
-    /** The words that it takes without braces. */ fun names(arguments: List<String>): List<String> = emptyList()
-    /** The inputs that it reads. */ fun files(arguments: List<String>): List<String> = emptyList()
+    /** How many it can have. */ val arguments: IntRange
+    /** The word that it takes without braces. */ val takes: LayerTerm? get() = null
+    /** The input that it reads. */ fun file(arguments: List<String>): String? = null
     /** The property file in which it wants to find [key] or into which it writes it, null if it does neither. */ fun place(arguments: List<String>, key: String): String? = null
-    /** The flags that it asks for beside its condition, with the same signs. */ fun flags(arguments: List<String>): List<String> = emptyList()
-    /** Why nobody can answer a row with these [arguments], null if somebody can. */ fun wrong(arguments: List<String>): String? = null
 }
-
-/** The argument [at] this place has to fit. [wrong] is said about any other one. */
-private class Choice(val at: Int, val fits: (String) -> Boolean, val wrong: (String) -> String) {
-    /** It is one of a few words. */
-    constructor(at: Int, vararg words: String, wrong: (String) -> String) : this(at, words.toSet()::contains, wrong)
-}
-/** The key in front of [sign] in each argument from the third one on. */
-private fun keys(sign: Char): Taken = { all -> all.drop(2).map { it.substringBefore(sign) } }
-private fun key(at: Int): Taken = { listOf(it.getOrNull(at)) }
-/** init takes the last line of a key that can change and the first one of the others. */
-private fun way(at: Int) = Choice(at, "last", "first") { "no way $it to read a property" }
-/** They make an edit once more from its inputs. Here it comes from the one edit that also refuses, and a reader compares the file. */
-private val programs = arrayOf("props.py", "x50_power_keys.py")
-/** The one program that asks something of its own: who has permissions. */
-internal const val LAYER_GRANTS = "x50_perm_pkgs"
 
 /**
- * Every operation of an image check that asks something or prepares it, with the number of its arguments. [LayerEditImage] has an answer for each of them, and
- * the compiler sees to it. [taken] are the arguments that are the name of a word, and the words that the operation takes by itself.
+ * Every question of an image check, see layer/FORMAT.md. [LayerEditImage] has an answer for each of them, and the compiler sees to it. A path is the one below the system directory. What a property
+ * file says is what init takes out of it: blanks do not count, and the last line of a key wins.
  */
-internal enum class LayerQuestion(override val arguments: IntRange, override val makes: LayerMakes = LayerMakes.NOTHING, /** The arguments that name an input. */ private val lists: Taken = { emptyList() }, private val taken: Taken = { emptyList() }, private val choice: Choice? = null, /** The arguments that are flags. */ private val asked: (List<String>) -> List<String> = { emptyList() }, /** The properties that have to be in the file that its first argument names. */ private val found: Taken = { emptyList() }) : LayerAsk {
-    NEED(1..MANY, taken = { it }), FLAG(3..3, LayerMakes.FLAG, taken = { listOf(it.getOrNull(1)) }), FLAG_LINE(3..3, LayerMakes.FLAG, lists = { listOf(it.getOrNull(1)) }), FLAG_FILE(2..2, LayerMakes.FLAG),
-    FLAG_PROP(4..4, LayerMakes.FLAG), FLAG_ALL(2..MANY, LayerMakes.FLAG, asked = { it.drop(1) }), LET(2..2, LayerMakes.WORD), LET_RE(3..3, LayerMakes.WORD, taken = { listOf(it.getOrNull(1)) }), O1(2..2, LayerMakes.WORD, taken = { listOf(it.getOrNull(1)) }),
-    /** Its rows belong to the check from there on. */ INCLUDE(1..1, lists = { it }), RUN(3..MANY, choice = Choice(2, *programs) { "unknown program $it" }), CHECK(2..MANY, choice = Choice(0, LAYER_GRANTS, *programs) { "unknown program $it" }),
-    FAIL(1..1), DIE(1..1), DIE_UNLESS(3..3, taken = { listOf(it.getOrNull(0)) }), DIE_LACKS(3..3, lists = { listOf(it.getOrNull(0)) }), DIE_NOPREFIX(3..3, lists = { listOf(it.getOrNull(0)) }),
-    ABSENT(2..MANY), ABSENT_ANY(2..MANY), /** A package of this build has "stage/" in front of its name. */ FILE_IS(3..3, lists = { listOf(it.getOrNull(1)?.takeIf { name -> !name.startsWith("stage/") }) }), LINE_IN(3..MANY, found = keys('=')), LINES_ALL(3..MANY, found = keys('=')), /** The file begins with what the base has there. */ APPEND(1..1), TEXT_HAS(3..MANY), TEXT_ALL(3..MANY), BYTES_RE_ABSENT(3..3),
-    FINDALL(5..5, choice = Choice(2, "sorted", "ordered") { "no order $it" }), TEXT_SCAN(4..MANY), RC_ON(4..4, choice = Choice(1, "each", "all") { "no way $it to ask the triggers" }), RC_SERVICES(4..MANY), RC_COUNT(5..5),
-    PROP_IS(5..5, choice = way(1), found = key(2)), PROP_NONE(4..MANY, choice = way(1)), PROP_PREFIX_NONE(4..4, choice = way(1)), PROP_IN(5..5, choice = way(1), found = key(2)), PROP_STARTS(5..5, choice = way(1), found = key(2)), PROP_RE(5..5, choice = way(1), found = key(2)), PROP_LINES(4..4, found = key(1)), VENDOR_PROPS(3..3, lists = { listOf(it.getOrNull(2)) }), ART(2..MANY), OAT_GC(3..MANY),
-    ZIP_NOCODE(2..2), ZIP_NAMES(3..3), ZIP_PEMS(2..2, taken = { listOf(LayerTerm.PCERT.spelled(LayerText.CHECK)) }),
-    OWN_APKS(3..3, lists = { listOf(it.getOrNull(1)) }, taken = { listOf(LayerTerm.CODENAME.spelled(LayerText.CHECK)) }, choice = Choice(2, "stage", "signed_stage/apps") { "unknown packages $it" }), APK(3..3), APK_PACKAGE(2..2),
-    APK_DEX(3..MANY, choice = Choice(0, "all", "classes.dex") { "no code $it" }), HAL_APP(3..3, lists = { listOf(it.getOrNull(1)) }), HAL_SCAN(2..MANY);
+internal enum class LayerQuestion(override val arguments: IntRange, /** The argument that names an input. */ private val list: Int? = null, override val takes: LayerTerm? = null) : LayerAsk {
+    /** FILE KEY=VALUE... */ PROP_IS(2..MANY) { override fun place(arguments: List<String>, key: String) = arguments.first().takeIf { arguments.gives(key) } },
+    /** FILE KEY=PATTERN..., each for the whole value. */ PROP_LIKE(2..MANY) { override fun place(arguments: List<String>, key: String) = arguments.first().takeIf { arguments.gives(key) } },
+    /** FILE KEY...: it has none of them. */ PROP_NONE(2..MANY),
+    /** FILE BEGINNING [KEY=VALUE...]: it has these keys with this beginning and no other one. */ PROP_ONLY(2..MANY),
+    /** FILE LIST: every row of the input is in force. */ PROP_LIST(2..2, list = 1),
+    /** FILE: it begins with what the base has there. */ APPEND(1..1),
+    /** PATH...: nothing is there, no package either. */ ABSENT(1..MANY),
+    /** DIRECTORY TEXT [FILE...]: no file below it has the text, but for these. */ NO_TEXT(2..MANY),
+    /** PATTERN FILE...: the properties with such keys are those of the base. */ ART(2..MANY),
+    /** FILE...: compiled for the garbage collector that the properties switch on. */ OAT_GC(1..MANY),
+    /** FILE NAMES: the entries of an archive with commas between them, "-" for none. */ ZIP_NAMES(2..2),
+    /** FILE: every entry is a certificate, and none is the one of the platform. */ ZIP_PEMS(1..1, takes = LayerTerm.PCERT),
+    /** PATTERN LIST: every package with such a name is one of this build, but for those that the input keeps. */ OWN_APKS(2..2, list = 1, takes = LayerTerm.CODENAME),
+    /** Every new or changed file with permissions is about packages that are there. */ GRANTS(0..0),
+    /** NAME LIST: the app with this name in the input is there, and it may name the interface of the vendor. */ HAL_APP(2..2, list = 1),
+    /** NAME PATTERN...: nothing else that is new or changed names the interface. */ HAL_SCAN(2..MANY);
 
     override val word = word(name)
-    override fun names(arguments: List<String>): List<String> = taken(arguments).filterNotNull()
-    override fun files(arguments: List<String>): List<String> = lists(arguments).filterNotNull().map { it.substringAfterLast('/') }
-    override fun place(arguments: List<String>, key: String): String? = arguments.firstOrNull()?.takeIf { key in found(arguments) }?.removePrefix(LayerEditImage.ROOT)
-    override fun flags(arguments: List<String>): List<String> = asked(arguments)
-    /** A word that is not filled yet can become a right one. */
-    override fun wrong(arguments: List<String>): String? = choice?.run { arguments.getOrNull(at)?.takeIf { !fits(it) && layerNames(it).isEmpty() }?.let(wrong) }
+    override fun file(arguments: List<String>): String? = list?.let(arguments::get)
 
     companion object {
         private val all = entries.associateBy { it.word }
@@ -67,54 +47,15 @@ internal enum class LayerQuestion(override val arguments: IntRange, override val
     }
 }
 
-/** The operations of an image check that ask nothing here. */
-internal enum class LayerSilence(val kind: Kind, override val arguments: IntRange? = null) : LayerAsk {
-    LABELS(Kind.COMPARED), SCAN(Kind.COMPARED), GONE_LIST(Kind.COMPARED), GONE_PATH(Kind.COMPARED), GONE_AREA(Kind.COMPARED, 1..MANY), GONE_OAT(Kind.COMPARED), SWAP_CAPEX(Kind.COMPARED, 0..0), MODE_FREE(Kind.COMPARED, 1..1), FREE(Kind.COMPARED), ADD(Kind.COMPARED), ADD_PREBUILT(Kind.COMPARED),
-    REPLACE(Kind.COMPARED), CHANGE(Kind.COMPARED), UNSIGN(Kind.COMPARED), DIFF(Kind.COMPARED),
-    SIGNED(Kind.SIGNED), MUST_SIGN(Kind.SIGNED), CERT(Kind.SIGNED), APK_SIGNER(Kind.SIGNED), SIGNED_BY(Kind.SIGNED), NOT_SIGNED_BY(Kind.SIGNED),
-    NOTE(Kind.PRINTED), SECTION(Kind.PRINTED), SECTION_NOTE(Kind.PRINTED), APK_NOTE(Kind.PRINTED),
-    RC_BLOCK(Kind.TEST), RC_SERVICE(Kind.TEST), RC_ONLY(Kind.TEST), NO_LINE(Kind.TEST), RC_SCAN(Kind.TEST), BYTES_HAS(Kind.TEST), TEXT_RE(Kind.TEST);
-
-    enum class Kind {
-        /** What may differ from the base. The plan says that for every path, and two readers compare every node with it. */ COMPARED,
-        /** Who signed what. It waits for the key. */ SIGNED,
-        /** It only prints. */ PRINTED,
-        /** The recipes ask it of one file that only a test image has, so a row that holds is refused. */ TEST,
-    }
+/** What a row can put into a block of properties, see [LayerEditBlock]. The block goes into the file of the row that names the recipe, which is [LayerUses.OWN]. */
+internal enum class LayerBlockStep(override val arguments: IntRange, /** Its first argument names an input. */ private val lists: Boolean = false) : LayerAsk {
+    /** [TEXT] */ LINE(0..1) { override fun place(arguments: List<String>, key: String) = LayerUses.OWN.takeIf { arguments.firstOrNull()?.substringBefore('=') == key } },
+    /** VERSION: the row of the settings app that shows it. */ ABOUT(1..1),
+    /** FILE: its lines without the comments. */ ROWS(1..1, lists = true),
+    /** FILE CHANNEL: the properties of the updates. */ OTA(2..2, lists = true);
 
     override val word = word(name)
-    override val fills get() = false
-
-    companion object {
-        private val all = entries.associateBy { it.word }
-        fun of(word: String): LayerSilence? = all[word]
-    }
-}
-
-/** The same for the rows about a public image, see [LayerEditPublic]. From the third one on the first argument is the name of the question. */
-internal enum class LayerPublicQuestion(override val arguments: IntRange, override val makes: LayerMakes = LayerMakes.NOTHING, private val lists: Taken = { emptyList() }, private val taken: Taken = { emptyList() }) : LayerAsk {
-    NEED(1..MANY, taken = { it }), FLAG(3..3, LayerMakes.FLAG, taken = { listOf(it.getOrNull(1)) }), NO_DIR(3..MANY), NO_APP_DIR(5..MANY, lists = { listOf(it.getOrNull(2)) }), NONEMPTY(2..MANY),
-    IDENTITY(3..3), ZIP_WORD_NONE(3..3);
-
-    override val word = word(name)
-    override fun names(arguments: List<String>): List<String> = taken(arguments).filterNotNull()
-    override fun files(arguments: List<String>): List<String> = lists(arguments).filterNotNull()
-
-    companion object {
-        private val all = entries.associateBy { it.word }
-        fun of(word: String): LayerPublicQuestion? = all[word]
-    }
-}
-
-/** What a row can do in the recipe of a block of properties, see [LayerEditBlock]. */
-internal enum class LayerBlockStep(override val arguments: IntRange, override val makes: LayerMakes = LayerMakes.NOTHING, override val fills: Boolean = true, /** Its first argument names an input. */ private val lists: Boolean = false) : LayerAsk {
-    LET(1..2, LayerMakes.WORD), ABOUT(2..2, LayerMakes.WORD), LINE(0..1), ROWS(1..2, lists = true), TEXT(1..1, lists = true), OTA(2..2, lists = true), REQUIRE(1..2), FORBID(1..2), UNIQUE(1..2), EMIT(2..2), SETLINE(4..4), FORBID_IN(3..MANY),
-    /** No image has experiments. Without them the first two ask nothing, and the last one only talks. */ EXPERIMENTS(0..MANY, fills = false), EXPLINES(0..MANY, fills = false), PRINT(0..MANY, fills = false);
-
-    override val word = word(name)
-    override fun files(arguments: List<String>): List<String> = if (lists) arguments.take(1) else emptyList()
-    /** A line of the block has no file before the next EMIT, see [LayerTexts]. */
-    override fun place(arguments: List<String>, key: String): String? = arguments.firstOrNull()?.takeIf { this == SETLINE && arguments.getOrNull(2)?.substringBefore('=') == key }?.removePrefix(LayerEditBlock.TREE)
+    override fun file(arguments: List<String>): String? = if (lists) arguments.first() else null
 
     companion object {
         private val all = entries.associateBy { it.word }

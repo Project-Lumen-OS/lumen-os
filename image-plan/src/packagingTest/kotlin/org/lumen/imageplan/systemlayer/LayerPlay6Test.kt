@@ -34,7 +34,6 @@ private class Play6Lab(private val scratch: Path) {
 }
 
 private const val PRODUCT = "product/etc/build.prop"
-private const val SYSTEM_EXT = "system_ext/etc/build.prop"
 
 private fun model(flags: Set<String>) = LayerModel("g0999", "neutral", LayerGround("neutral", "0".repeat(64), "0".repeat(64), "neutral"), flags, emptyMap(), mark = null, uuid = null, tag = null, epoch = null, budget = null, contexts = true)
 
@@ -193,19 +192,13 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         for (path in listOf("app/Any/oat/arm/Other.odex", "app/Any/oat/arm64/Any.odex", "product/app/Any/oat/arm/Any.odex", "app/Any/oat/arm/Any.art")) lab.refuse("no place of compiled code") { LayerEditorsPlay6.packageOf(path) }
     },
     "block" to { lab ->
-        val recipe = listOf("*\texperiments\t1-5", "*\tlet\texpnote", "exps\tlet\texpnote\tx", "rel\trows\tproduct_prop.txt\t^(secure=0|port=.*)$", "!rel\ttext\tproduct_prop.txt", "rel\tline\tsecure=1",
-            "rel\tsetline\t{sys}/$SYSTEM_EXT\t^secure=0$\tsecure=1\t1", "rel\tforbid\t^secure=0\tno", "*\trows\tvendor_log_prop.txt", "*\tunique\trows\ttwice %s", "*\tline\tversion={vname}",
-            "*\tline\tcode={vcode}", "*\tline\tid={build_id}", "*\tline\tapps={stats_apps}", "*\temit\tappend\t{sys}/$PRODUCT", "exp2|exp3\tinstall\ta\tb\t0644", "*\texplines", "*\tprint\t{vname}{expnote}").joinToString("\n", postfix = "\n")
-        fun block(version: String = "1.0.10-beta5", other: String = "a=1\nsecure=0\n", flags: Set<String> = setOf("pub", "rel")) = LayerEditors["props-play6"]!!.run(call(".", "vname=$version build_id=b-1", mapOf(PRODUCT to "p=1\n", SYSTEM_EXT to other),
-            linkedMapOf("props.tsv" to recipe, "product_prop.txt" to "# note\nsecure=0\nx=2\nport=5\n", "vendor_log_prop.txt" to "l=I\n")), LayerWords(model(flags), LayerValues("neutral", version, "202612170949", "a.b")))
-        val made = block()
-        check(made.keys == setOf(PRODUCT, SYSTEM_EXT) && text(made, SYSTEM_EXT) == "a=1\nsecure=1\n")
+        val recipe = "*\trows\tproduct_prop.txt\n*\trows\tvendor_log_prop.txt\n*\tline\tversion={vname}\n*\tline\tcode={vcode}\n*\tline\tid={build_id}\n*\tline\tapps={stats_apps}\n"
+        fun block(version: String) = LayerEditors["props-play6"]!!.run(call(PRODUCT, "vname=$version build_id=b-1", mapOf(PRODUCT to "p=1\n"), linkedMapOf("props.tsv" to recipe, "product_prop.txt" to "# note\nx=2\n", "vendor_log_prop.txt" to "l=I\n")),
+            LayerWords(model(setOf("pub")), LayerValues("neutral", version, "202612170949", "a.b")))
         // The number of a Play 6 release has no place for a mark: a beta has the one of its release.
-        check(text(made, PRODUCT) == "p=1\nx=2\nsecure=1\nl=I\nversion=1.0.10-beta5\ncode=10010\nid=b-1\napps=a.b\n")
+        check(text(block("1.0.10-beta5"), PRODUCT) == "p=1\nx=2\nl=I\nversion=1.0.10-beta5\ncode=10010\nid=b-1\napps=a.b\n")
         for ((version, code) in listOf("0.0.0" to "0", "1.0.10" to "10010", "2.13.4-rc1" to "21304")) check("\ncode=$code\n" in text(block(version), PRODUCT)) { version }
         lab.refuse("no release version") { block("1.0") }
-        lab.refuse("0 lines, not 1") { block(other = "a=1\n") }
-        lab.refuse("experiments") { block(flags = setOf("rel", "exp2")) }
     },
 )
 

@@ -95,8 +95,8 @@ public final class FwListsTest {
         wantLast("devices/g0111/image/x50max_prop_pub.txt", lc, FwModel.X50);
         // the Z9X keeps update_engine's copy: no last copy in its image
         hasNot("release/ota/image/ota_props.txt", lc);
-        has("devices/g0130/image/verify.tsv", "\t" + FwSet.updateList(FwModel.HB) + "\t");
-        has("devices/g0111/image/verify.tsv", "\t" + FwSet.updateList(FwModel.X50) + "\t");
+        has("devices/g0130/image/verify.tsv", "\t" + pr + "=" + FwSet.updateList(FwModel.HB) + "\t");
+        has("devices/g0111/image/verify.tsv", "\t" + pr + "=" + FwSet.updateList(FwModel.X50) + "\t");
         System.out.println(BAD.isEmpty() ? "ALL LISTS ARE THE MODULE'S" : "FAIL\n" + String.join("\n", BAD));
         if (!BAD.isEmpty()) System.exit(1);
     }

@@ -15,7 +15,7 @@ import org.lumen.imageplan.systemlayer.LayerIssue.*
  */
 internal enum class LayerOperation {
     DIRECTORY, FILE, EMPTY, LABEL, REMOVE, APPEND, EDIT,
-    PRESENT, ABSENT, IS_DIRECTORY, LINK, LINE, LINE_START, NO_LINE, NO_NAME, ONLY, SAME, GONE, CHECK;
+    PRESENT, ABSENT, IS_DIRECTORY, LINK, LINE, LINE_START, NO_LINE, NO_NAME, ONLY, CHECK;
 
     val word = name.lowercase().replace('_', '-')
     val changes get() = this < PRESENT

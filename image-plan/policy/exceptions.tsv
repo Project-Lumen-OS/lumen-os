@@ -1,6 +1,6 @@
 image-policy-exceptions	1
 rule	scope	path	match	want	reason
-adb-off	recipe:rs30	-	-	mtp	the value of the stock system of these models, whose USB port stays in host mode
+adb-off	recipe:rs30	-	-	mtp	the value of the stock system of these models. Their USB port stays in host mode, because the depth sensor and the USB-A port hang on that controller
 version-code	recipe:play6	-	-	{number}	the releases of the Play 6 count x.y.z alone, and an installed system compares the next one with that
 adb-set	*	system/etc/init/lumen_adb_net.rc	on property:sys.lumen.adb_net_boot=1	service.adb.tcp.port 5555	restores once in a start what the user has switched on
 adb-set	*	system/etc/init/lumen_adb_net.rc	on property:service.adb.tcp.port=5555	persist.lumen.adb_net 1	remembers that the user has switched it on

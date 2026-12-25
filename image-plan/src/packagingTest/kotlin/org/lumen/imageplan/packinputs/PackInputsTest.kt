@@ -1396,7 +1396,7 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         early(LayerIssue.REVIEWED) { table(it, "parts/more.tsv", "\t0644\t", "\t0600\t") }
         early(LayerIssue.REVIEWED) { table(it, "plans/eye000.tsv", "\tetc/stale\t", "\tetc/fresh\t") }
         early(LayerIssue.VALUE) { table(it, "left.tsv", "\topen\t", "\tdone\t") }
-        early(LayerIssue.CONTRACT) { table(it, "questions.tsv", "times\n", "times\nabout-asked\tneutral\t*\t1\n") }
+        early(LayerIssue.CONTRACT) { table(it, "questions.tsv", "times\n", "times\npriv-answers\tneutral\t*\t1\n") }
         refuse(DESTINATION, null) { it.destination = it.records.resolve("delivery") }
         "refused"
     },

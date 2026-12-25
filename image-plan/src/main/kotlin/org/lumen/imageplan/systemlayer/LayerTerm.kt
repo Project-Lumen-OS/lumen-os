@@ -4,22 +4,20 @@ package org.lumen.imageplan.systemlayer
 /** Where the value of a term comes from. */
 internal enum class LayerOrigin {
     /** A row word.<NAME> of models.tsv. */ FACT,
-    /** The model itself: its name and its flags. */ MODEL,
+    /** The model itself: its name. */ MODEL,
     /** The records of the pair. */ RECORDS,
     /** Worked out of the version or the build id. */ DERIVED,
-    /** A tree or a directory that a text speaks about: the finished tree, whatever its name there. */ PLACE,
 }
 
-/** The texts among the inputs that hold terms. The columns text, words and asks of layer/texts.tsv speak about them. */
+/** The texts among the inputs that hold terms. */
 internal enum class LayerText {
     /** A recipe for a block of properties, see LayerEditBlock: {NAME}, as in the tables. */ BLOCK,
-    /** An image check or a list that it includes, see LayerEditImage. */ CHECK,
-    /** The rows about a public image, see LayerEditPublic. */ PUBLIC,
+    /** An image check, see LayerEditImage. */ CHECK,
     /** Edits of a property file, see LayerEditProps: @NAME@. */ EDITS;
 
     val word = name.lowercase()
     /** It asks a finished tree. The others make something. */
-    val looks get() = this == CHECK || this == PUBLIC
+    val looks get() = this == CHECK
 }
 
 /**
@@ -28,53 +26,47 @@ internal enum class LayerText {
  * Nothing else in the module has a list of words: an editor names the terms that it hands on, and [LayerWords] has their values.
  */
 internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, private val check: String? = null, private val edit: String? = null, /** It names an input. */ val file: Boolean = false) {
-    AB_OTA(LayerOrigin.FACT, "AB_OTA", "ab_ota", "AB_OTA"),
+    AB_OTA(LayerOrigin.FACT, "AB_OTA", edit = "AB_OTA"),
     ADD_CODE(LayerOrigin.FACT, "ADD_CODE"),
     ALLOWF(LayerOrigin.FACT, "ALLOWF", file = true),
     BC_SHA(LayerOrigin.FACT, "BC_SHA"),
     BLOBS_CONF(LayerOrigin.FACT, "BLOBS_CONF", file = true),
-    BUILD_ID(LayerOrigin.FACT, "build_id", "buildid", "BUILDID"),
+    BUILD_ID(LayerOrigin.FACT, "build_id", edit = "BUILDID"),
     GAPPS_ALLOW(LayerOrigin.FACT, "GAPPS_ALLOW", file = true),
     HASH_SEED(LayerOrigin.FACT, "hash_seed"),
-    INCREMENTAL(LayerOrigin.FACT, "INCREMENTAL", "incremental", "INCREMENTAL"),
+    INCREMENTAL(LayerOrigin.FACT, "INCREMENTAL", edit = "INCREMENTAL"),
     LPROPF(LayerOrigin.FACT, "LPROPF", file = true),
-    MANIFEST(LayerOrigin.FACT, "MANIFEST", "manifest", "MANIFEST"),
+    MANIFEST(LayerOrigin.FACT, "MANIFEST", edit = "MANIFEST"),
     MANIFEST_BASE(LayerOrigin.FACT, "MANIFEST_BASE"),
     MODEL(LayerOrigin.FACT, "MODEL", "model", "MODEL"),
     /** The lists of all devices that the image serves, with commas between them. */ MODEL_PROPS(LayerOrigin.FACT, "MODEL_PROPS"),
-    MPROPF(LayerOrigin.FACT, "MPROPF", "mpropf", file = true),
+    MPROPF(LayerOrigin.FACT, "MPROPF", file = true),
     NAME(LayerOrigin.FACT, "NAME", "name", "NAME"),
     OTA_CHANNEL(LayerOrigin.FACT, "ota_channel", "otach", "OTACH"),
     OTADEV(LayerOrigin.FACT, "OTADEV", "otadev", "OTADEV"),
     OTA_GATE(LayerOrigin.FACT, "OTA_GATE", file = true),
     PCERT(LayerOrigin.FACT, "PCERT", "pcert"),
     PREFIX(LayerOrigin.FACT, "PREFIX", "prefix"),
-    PRODUCT(LayerOrigin.FACT, "PRODUCT"),
-    PROPF(LayerOrigin.FACT, "PROPF", "propf", file = true),
+    PRODUCT(LayerOrigin.FACT, "PRODUCT", "product"),
+    PROPF(LayerOrigin.FACT, "PROPF", file = true),
     RESERVE(LayerOrigin.FACT, "reserve"),
     SF_GSI_SHA(LayerOrigin.FACT, "SF_GSI_SHA"),
-    TAG(LayerOrigin.FACT, "tag", "tag"),
-    TAGP(LayerOrigin.FACT, "TAGP", "tagp", "TAGP"),
+    TAG(LayerOrigin.FACT, "tag"),
+    TAGP(LayerOrigin.FACT, "TAGP", edit = "TAGP"),
     VNAME(LayerOrigin.FACT, "vname"),
-    VPROPF(LayerOrigin.FACT, "VPROPF", "vpropf", file = true),
+    VPROPF(LayerOrigin.FACT, "VPROPF", file = true),
 
     CODENAME(LayerOrigin.MODEL, "codename", "codename", "CODENAME"),
-    FLAGS(LayerOrigin.MODEL, "flags", "flags"),
 
     VERSION(LayerOrigin.RECORDS, "v", "v", "V"),
-    BUILD(LayerOrigin.RECORDS, "bid", "bid", "BID"),
-    STATS_APPS(LayerOrigin.RECORDS, "stats_apps", "statsapps", "STATSAPPS"),
+    BUILD(LayerOrigin.RECORDS, "bid", edit = "BID"),
+    STATS_APPS(LayerOrigin.RECORDS, "stats_apps", edit = "STATSAPPS"),
     BASE_SHA256(LayerOrigin.RECORDS, "base_sha256"),
 
     /** x.y.z as one number that also orders betas and candidates. */ VERSION_CODE(LayerOrigin.DERIVED, "vcode", edit = "VC"),
     /** The same word in the block of the Play 6, where a beta has the number of its release. */ RELEASE_NUMBER(LayerOrigin.DERIVED, "vcode"),
     SECONDS(LayerOrigin.DERIVED, "bidepoch", edit = "UTC"),
-    DATE(LayerOrigin.DERIVED, null, edit = "DATE"),
-
-    INPUTS(LayerOrigin.PLACE, "in", "in"),
-    SYSTEM(LayerOrigin.PLACE, "sys", "sys"),
-    IMAGE(LayerOrigin.PLACE, null, "new"),
-    BASE(LayerOrigin.PLACE, null, "base");
+    DATE(LayerOrigin.DERIVED, null, edit = "DATE");
 
     /** As a cell of a table has it. */
     val cell get() = "{$table}"
@@ -82,7 +74,7 @@ internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, priva
     /** How [text] writes it, null if it cannot. */
     fun spelled(text: LayerText): String? = when (text) {
         LayerText.BLOCK -> table
-        LayerText.CHECK, LayerText.PUBLIC -> check
+        LayerText.CHECK -> check
         LayerText.EDITS -> edit
     }
 

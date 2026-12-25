@@ -33,8 +33,7 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
     /** Its image has ext4, and models.tsv has its UUID. */
     val ext4 get() = uuid != null && layerNames(uuid).isEmpty()
 
-    /** A condition of a table: * or flags, "!" for not, "," for and, "|" for or, which binds last. */
-    fun holds(condition: String) = condition == "*" || condition.split('|').any { all -> all.split(',').all { if (it.startsWith("!")) it.drop(1) !in flags else it in flags } }
+    fun holds(condition: String) = layerHolds(condition, flags)
 
     /** The words in a cell. {v} and {bid} stay: they are values of the records and not of the module. [at] is null where an unknown word may stay too. */
     fun expand(text: String, at: String?, value: (String) -> String = { it }): String =
@@ -48,6 +47,12 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
         val condition = Regex("\\*|!?[a-z][a-z0-9_]*([,|]!?[a-z][a-z0-9_]*)*")
     }
 }
+
+/** Whether a condition of a table, or of a text that a row names, holds for a model with these [flags]: * or flags, "!" for not, "," for and, "|" for or, which binds last. */
+internal fun layerHolds(condition: String, flags: Set<String>) = condition == "*" || condition.split('|').any { all -> all.split(',').all { if (it.startsWith("!")) it.drop(1) !in flags else it in flags } }
+
+/** The flags that a condition names. */
+internal fun layerFlags(condition: String): Set<String> = condition.split(',', '|').map { it.removePrefix("!") }.toSet() - "*"
 
 /** The keys of models.tsv beside the words, with the shape of a value. */
 internal enum class LayerFact(shape: String) {

@@ -39,7 +39,7 @@ fastboot_product = 'none'
 hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0147/research/unbanned_lumenprojector.tsv'
 
 [image]
-flags = 'addcodes liveonly lumen pub rel'
+flags = 'addcodes liveonly lumen pub'
 uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
 'word.ADD_CODE' = '{code}'
 'word.LPROPF' = 'devices/g0147/image/z6xpro_lumen_prop.txt'

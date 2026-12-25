@@ -79,7 +79,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         walk("recipes", model.recipe, emptyList())
         val merged = merged(rows)
         val used = merged.mapNotNull { it.attributes?.label ?: it.value.takeIf { _ -> it.operation == LayerOperation.LABEL } }.map(LayerPlan::type).toSet()
-        return LayerPlan(model, types intersect used, tables, merged, LayerReadings(merged, model, files), unfixed, duties.filter { it.recipe == model.recipe && model.holds(it.condition) }, left.filter { it.recipe == model.recipe && model.holds(it.condition) }).also(::consistent)
+        return LayerPlan(model, types intersect used, tables, merged, LayerReadings(merged, files), unfixed, duties.filter { it.recipe == model.recipe && model.holds(it.condition) }, left.filter { it.recipe == model.recipe && model.holds(it.condition) }).also(::consistent)
     }
 
     private fun row(table: LayerTable, line: LayerTable.Line, model: LayerModel): LayerRow {
@@ -129,16 +129,14 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         layerNeed(rows.isNotEmpty(), ROWS, "${plan.recipe}.tsv")
         val known = mutableMapOf<String, LayerInput>()
         for (input in rows.flatMap { it.inputs }) layerNeed(known.getOrPut(input.name) { input } == input, INPUT_DIFFERENT, "${plan.recipe}.tsv ${input.name}")
-        val seen = mutableMapOf<List<Any?>, Int>()
+        val seen = mutableSetOf<List<Any?>>()
         val placed = mutableSetOf<String>()
         var changes = 0
         for (row in rows) {
             val editor = row.editor?.let(LayerEditors::get)
             val more = if (editor?.many == true || row.path == null || row.path == "." || !row.operation.changes) row.inputs else null
-            // A question about a tree that nothing has changed has its answer already. A second row for it is a mistake, unless questions.tsv wants so many.
-            val check = row.operation == LayerOperation.CHECK
-            val times = seen.merge(listOf(row.operation, row.editor, row.moment, row.path, more, row.value, row.over, if (check) changes else null), 1, Int::plus)!!
-            layerNeed(times == 1 || check && times <= plan.duties.filter { it.question == row.editor }.sumOf { it.times }, DUPLICATE, row.where)
+            // A question about a tree that nothing has changed has its answer already, so a second row for it is a mistake.
+            layerNeed(seen.add(listOf(row.operation, row.editor, row.moment, row.path, more, row.value, row.over, if (row.operation == LayerOperation.CHECK) changes else null)), DUPLICATE, row.where)
             if (row.operation.changes) changes++
             // Two rows that place something in one path would hide one of them, so the second one has to say that it does.
             if (row.attributes != null) layerNeed(placed.add(row.path!!) != row.over, DUPLICATE, row.where)
@@ -210,11 +208,14 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         val flags = models.values.flatMap { it.flags }.toSet()
         for ((at, recipe, condition) in duties.map { Triple("$DUTIES line ${it.line}", it.recipe, it.condition) } + left.map { Triple("$LEFT line ${it.line}", it.recipe, it.condition) }) {
             layerNeed(models.values.any { it.recipe == recipe && it.holds(condition) }, UNUSED, "$at: no model takes this row")
-            condition.split(',', '|').map { it.removePrefix("!") }.firstOrNull { it != "*" && it !in flags }?.let { throw LayerRefused(UNUSED, "$at: no model has the flag $it") }
+            (layerFlags(condition) - flags).firstOrNull()?.let { throw LayerRefused(UNUSED, "$at: no model has the flag $it") }
         }
-        // A flag that is written wrong switches rows off, and nobody would hear of it.
-        val conditioned = rows.flatMap { table -> table.rows.map { it.condition } } + models.keys.flatMap { resolve(it).uses.values }.flatMap { it.words.values + it.asks.values + it.files.values + it.checks.values } + duties.map { it.condition } + left.map { it.condition }
-        (flags - conditioned.flatMap { it.split(',', '|') }.map { it.removePrefix("!") }.toSet()).minOrNull()?.let { throw LayerRefused(UNUSED, "flag $it of models.tsv: no condition asks for it") }
+        // A flag that is written wrong switches rows off, or it does nothing at all, and nobody would hear of it.
+        for (table in rows) for (line in table.rows) (layerFlags(line.condition) - flags).minOrNull()?.let { throw LayerRefused(UNUSED, "${table.at} line ${line.line}: no model has the flag $it") }
+        val texts = models.keys.flatMap { resolve(it).uses.entries }.associate { it.toPair() }
+        for ((file, uses) in texts) (uses.flags - flags).minOrNull()?.let { throw LayerRefused(UNUSED, "$file: no model has the flag $it") }
+        val asked = (rows.flatMap { table -> table.rows.map { it.condition } } + duties.map { it.condition } + left.map { it.condition }).flatMap(::layerFlags) + texts.values.flatMap { it.flags }
+        (flags - asked.toSet()).minOrNull()?.let { throw LayerRefused(UNUSED, "flag $it of models.tsv: no condition asks for it") }
         return found
     }
 
@@ -347,10 +348,10 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             }
             val editor = if (operation != LayerOperation.EDIT && operation != LayerOperation.CHECK) null else LayerEditors[cell("by")]?.takeIf { it.asks == (operation == LayerOperation.CHECK) } ?: refuse("by")
             if (editor == null && if (operation in conditions) LayerMoment.entries.none { it.word == cell("by") } else cell("by") != "-" && (operation != LayerOperation.FILE || cell("by") != LayerPlan.OVER)) refuse("by")
-            val listed = operation == LayerOperation.GONE || operation == LayerOperation.REMOVE && (cell("path") == "-" || cell("path") == ".")
+            val listed = operation == LayerOperation.REMOVE && (cell("path") == "-" || cell("path") == ".")
             if (!listed) expect(true, "path") // only a list can speak about the whole partition
             if (cell("path") == "." && !listed && editor == null && operation !in setOf(LayerOperation.NO_NAME, LayerOperation.ONLY)) refuse("path")
-            val single = operation == LayerOperation.FILE || operation == LayerOperation.APPEND || operation == LayerOperation.SAME || listed
+            val single = operation == LayerOperation.FILE || operation == LayerOperation.APPEND || listed
             expect(if (editor == null) single else if (0 in editor.sources && editor.sources.last > 0) null else editor.sources.first > 0, "source")
             expect(if (editor == null) operation in setOf(LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START, LayerOperation.NO_LINE, LayerOperation.NO_NAME, LayerOperation.ONLY) else editor.value, "value")
             val placed = operation in setOf(LayerOperation.DIRECTORY, LayerOperation.FILE, LayerOperation.EMPTY) || editor?.placed == true

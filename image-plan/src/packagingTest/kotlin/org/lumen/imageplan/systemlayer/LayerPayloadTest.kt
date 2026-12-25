@@ -62,10 +62,10 @@ private val cases = linkedMapOf<String, (PayloadLab) -> Unit>(
         }
     },
     "rows" to { lab ->
-        val recipe = "rel\tline\t{tag} {vcode} {stats_apps}\n*\trows\t{PROPF}\nusb\trows\t{LPROPF}\n*\temit\twrite\t{out}\n"
-        val words = LayerWords(neutralModel(setOf("rel"), mapOf("PROPF" to "devices/x/one.txt", "LPROPF" to "devices/x/two.txt")), LayerValues("neutral", "1.2.3", "202612170949", "a.b,c.d"))
+        val recipe = "ota\tline\tt={tag} {vcode} {stats_apps}\n*\trows\t{PROPF}\nusb\trows\t{LPROPF}\n"
+        val words = LayerWords(neutralModel(setOf("ota"), mapOf("PROPF" to "devices/x/one.txt", "LPROPF" to "devices/x/two.txt")), LayerValues("neutral", "1.2.3", "202612170949", "a.b,c.d"))
         val made = LayerEditors["props-block"]!!.run(call(PRODUCT, "tag=t-1 vname=1", mapOf(PRODUCT to "a=1\n"), linkedMapOf("props.tsv" to recipe, "one.txt" to "# note\nb=2\n", "two.txt" to "c=3\n")), words)
-        check(made.keys == setOf(PRODUCT) && (made.getValue(PRODUCT) as LayerMade.File).content.decodeToString() == "a=1\nt-1 1020399 a.b,c.d\nb=2\n")
+        check(made.keys == setOf(PRODUCT) && (made.getValue(PRODUCT) as LayerMade.File).content.decodeToString() == "a=1\nt=t-1 1020399 a.b,c.d\nb=2\n")
 
         fun contexts(change: Map<String, String> = emptyMap()) = LayerEditorsHb.contexts(call(".", "one two", mapOf("one" to RULES, "two" to ""), whole = nodes(change)))
         check(contexts().isEmpty())

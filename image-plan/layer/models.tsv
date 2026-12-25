@@ -4,7 +4,6 @@ g0058	recipe	play6
 g0058	base	arm32
 g0058	uffd	no
 g0058	flag	pub
-g0058	flag	rel
 g0058	word.build_id	lumen-play6-{v}-{bid}
 g0058	word.hash_seed	baea5dae-7c08-5576-9e9b-a8d3c3d94800
 g0058	word.reserve	67108864
@@ -138,7 +137,6 @@ g0082	word.MANIFEST_BASE	https://github.com/Project-Lumen-OS/lumen-os/releases/d
 g0082	word.MODEL	G0082
 g0082	word.NAME	XGIMI Z9X
 g0082	word.OTA_GATE	devices/g0082/image/ota_gate.conf
-g0082	word.TAGP	z9x
 g0082	word.build_id	lumen-{v}-{bid}np
 g0082	mark	# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock model props: lumen_model_props.rc at early-init)
 g0082	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
@@ -398,7 +396,6 @@ g0130	flag	install
 g0130	flag	lumen
 g0130	flag	ota
 g0130	flag	pub
-g0130	flag	rel
 g0130	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 g0130	word.LPROPF	devices/g0130/image/hb_lumen_prop.txt
 g0130	word.MODEL_PROPS	devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt
@@ -419,7 +416,6 @@ g0147	flag	addcodes
 g0147	flag	liveonly
 g0147	flag	lumen
 g0147	flag	pub
-g0147	flag	rel
 g0147	word.ADD_CODE	G0147
 g0147	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 g0147	word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt

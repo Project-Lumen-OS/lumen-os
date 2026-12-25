@@ -25,28 +25,21 @@ internal class LayerInputs private constructor(private val contents: Map<String,
     }
 }
 
-/**
- * What the texts among the inputs of a model take from outside, read out of the files themselves: [uses] by the file, and in [wrong] why nobody can read one. A check that
- * another one includes is read as the rows before it leave it.
- */
-internal class LayerReadings(rows: List<LayerRow>, model: LayerModel, private val files: LayerFiles) {
+/** What the texts among the inputs of a model take from outside, read out of the files themselves: [uses] by the file, and in [wrong] why nobody can read one. */
+internal class LayerReadings(rows: List<LayerRow>, private val files: LayerFiles) {
     private val found = mutableMapOf<String, LayerUses>()
     private val refused = mutableMapOf<String, String>()
     val uses: Map<String, LayerUses> get() = found
     val wrong: Map<String, String> get() = refused
 
     init {
-        for (row in rows) LayerContract.text(row)?.let { kind ->
-            for ((name, above) in read(kind, row.inputs.first())) row.further[LayerContract.file(row, model, name)]?.let { read(kind, it, above) }
-        }
+        for (row in rows) LayerContract.text(row)?.let { read(it, row.inputs.first()) }
     }
 
-    private fun read(kind: LayerText, input: LayerInput, above: LayerAbove = LayerAbove()): List<Pair<String, LayerAbove>> {
-        val reading = try { LayerTexts.read(kind, input.name, files.read(input), above) } catch (refusal: LayerEditRefused) { null.also { refused[input.file] = "${refusal.message}" } }
-            catch (refusal: LayerRefused) { null.also { refused[input.file] = refusal.where } }
-        if (reading == null) return emptyList()
-        val before = found.put(input.file, reading.uses)
-        if (before != null && before != reading.uses) refused[input.file] = "two rows read it in two ways, as ${before.cells.joinToString(" | ")} and as ${reading.uses.cells.joinToString(" | ")}"
-        return reading.checks
+    private fun read(kind: LayerText, input: LayerInput) {
+        val uses = try { LayerTexts.read(kind, input.name, files.read(input)) } catch (refusal: LayerEditRefused) { refused[input.file] = "${refusal.message}"; return }
+            catch (refusal: LayerRefused) { refused[input.file] = refusal.where; return }
+        val before = found.put(input.file, uses)
+        if (before != null && before != uses) refused[input.file] = "two rows read it in two ways, as ${before.text.word} and as ${uses.text.word}"
     }
 }
