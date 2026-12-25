@@ -1,22 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
-/** Host checks of the Wi-Fi Direct capability rule (P2pCapability): sh test/run.sh runs them. */
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import org.junit.jupiter.api.Test;
+
+/** Host checks of the Wi-Fi Direct capability rule (P2pCapability). */
 public final class CapabilityTest {
-    private static int pass, fail;
     private static final long W = P2pCapability.PROOF_WINDOW_MS;
 
     private static void eq(String name, Object want, Object got) {
-        boolean ok = want == null ? got == null : want.equals(got);
-        if (ok) {
-            pass++;
-        } else {
-            fail++;
-            System.out.println("FAIL " + name + ": want " + want + " got " + got);
-        }
+        assertWithMessage(name).that(got).isEqualTo(want);
     }
 
-    public static void main(String[] a) {
+    @Test
+    public void aUnitHasWifiDirectOnceItAnswered() {
         P2pCapability c = new P2pCapability();
         eq("starts unknown", P2pVerdict.UNKNOWN, c.verdict());
         eq("nothing to wait for with Wi-Fi off", -1L, c.nextCheckIn(0));
@@ -75,8 +73,5 @@ public final class CapabilityTest {
         eq("NO: provider off", Boolean.FALSE, P2pCapability.providerOn(P2pVerdict.NO));
         eq("UNKNOWN: provider left as it is", null, P2pCapability.providerOn(P2pVerdict.UNKNOWN));
         eq("null: provider left as it is", null, P2pCapability.providerOn(null));
-
-        System.out.println("capability: " + pass + " passed, " + fail + " failed");
-        if (fail > 0) System.exit(1);
     }
 }

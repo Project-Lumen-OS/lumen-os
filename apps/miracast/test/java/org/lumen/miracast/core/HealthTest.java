@@ -1,23 +1,21 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
-/** Host checks of the Wi-Fi Direct link rule (P2pHealth) and the status it feeds: sh test/run.sh runs them. */
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import org.junit.jupiter.api.Test;
+
+/** Host checks of the Wi-Fi Direct link rule (P2pHealth) and the status it feeds. */
 public final class HealthTest {
-    private static int pass, fail;
     private static final int ERR = P2pHealth.REASON_ERROR, BUSY = P2pHealth.REASON_BUSY;
     private static final long M = 60_000L;
 
     private static void eq(String name, Object want, Object got) {
-        boolean ok = want == null ? got == null : want.equals(got);
-        if (ok) {
-            pass++;
-        } else {
-            fail++;
-            System.out.println("FAIL " + name + ": want " + want + " got " + got);
-        }
+        assertWithMessage(name).that(got).isEqualTo(want);
     }
 
-    public static void main(String[] a) {
+    @Test
+    public void theLinkIsReopenedAndItsCauseIsNamed() {
         P2pHealth h = new P2pHealth();
         eq("a new link has no fault", P2pHealth.Fault.NONE, h.fault());
 
@@ -88,8 +86,5 @@ public final class HealthTest {
                 Control.status(true, true, true, "CONNECTED", "CONNECT_BROKEN"));
         eq("Wi-Fi off wins over a fault", ReceiverStatus.NO_WIFI, Control.status(true, true, false, "WIFI_OFF", "NOT_ANSWERING"));
         eq("no fault given = the old rule", ReceiverStatus.READY, Control.status(true, true, false, "VISIBLE", null));
-
-        System.out.println("HealthTest: " + pass + " passed, " + fail + " failed");
-        if (fail > 0) System.exit(1);
     }
 }

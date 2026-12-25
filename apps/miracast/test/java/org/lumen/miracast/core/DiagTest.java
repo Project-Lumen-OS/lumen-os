@@ -1,37 +1,25 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Host checks of the stage diagnostics and the Wi-Fi Direct rules. Run by test/run.sh. */
-public final class DiagTest {
-    private static int passed, failed;
+import org.junit.jupiter.api.Test;
 
+/** Host checks of the stage diagnostics and the Wi-Fi Direct rules. */
+public final class DiagTest {
     static void check(boolean ok, String what) {
-        if (ok) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what);
-        }
+        assertWithMessage(what).that(ok).isTrue();
     }
 
     static void eq(Object want, Object got, String what) {
-        check(want == null ? got == null : want.equals(got), what + " want=" + want + " got=" + got);
+        assertWithMessage(what).that(got).isEqualTo(want);
     }
 
-    public static void main(String[] a) {
-        diag();
-        approver();
-        prompt();
-        port();
-        endReason();
-        System.out.println("miracast diag: " + passed + " passed, " + failed + " failed");
-        System.exit(failed == 0 ? 0 : 1);
-    }
-
-    static void endReason() {
+    @Test
+    public void endReason() {
         eq(Diag.Stage.SOURCE_IP, EndReason.failedStage("source not found", false, false, false, false), "end: no source address");
         eq(Diag.Stage.RTSP_TCP, EndReason.failedStage("connect failed: ECONNREFUSED", false, false, false, false), "end: no RTSP port");
         eq(Diag.Stage.RTSP, EndReason.failedStage("source closed the connection", false, false, false, false), "end: source hung up before PLAY");
@@ -49,7 +37,8 @@ public final class DiagTest {
         eq(Diag.Stage.RTSP, EndReason.failedStage(null, false, false, false, false), "end: null reason");
     }
 
-    static void diag() {
+    @Test
+    public void diag() {
         long[] now = {1_000_000};
         List<String> lines = new ArrayList<>();
         Diag d = new Diag(() -> now[0], lines::add);
@@ -116,7 +105,8 @@ public final class DiagTest {
         check(lines.get(lines.size() - 1).length() < 360, "diag: long detail clipped");
     }
 
-    static void approver() {
+    @Test
+    public void approver() {
         check(P2pRules.reattach(P2pRules.DETACH_REMOVE, true, false),
                 "approver: the framework's removal after an answer is undone (next request asks again)");
         check(!P2pRules.reattach(P2pRules.DETACH_REMOVE, true, true), "approver: our own removal stays");
@@ -128,7 +118,8 @@ public final class DiagTest {
         eq("close", P2pRules.detachName(3), "approver: name 3");
     }
 
-    static void prompt() {
+    @Test
+    public void prompt() {
         check(P2pRules.ownPrompt(P2pRules.WPS_PBC), "prompt: push button gets our card");
         check(!P2pRules.ownPrompt(P2pRules.WPS_KEYPAD), "prompt: PIN entry to the framework");
         check(!P2pRules.ownPrompt(P2pRules.WPS_DISPLAY), "prompt: PIN display to the framework");
@@ -138,7 +129,8 @@ public final class DiagTest {
         eq("pin-keypad", P2pRules.wpsName(2), "prompt: keypad name");
     }
 
-    static void port() {
+    @Test
+    public void port() {
         eq(7236, P2pRules.controlPort(0, 0), "port: default 7236");
         eq(8554, P2pRules.controlPort(0, 8554), "port: from the request's WFD IE");
         eq(7250, P2pRules.controlPort(7250, 8554), "port: the group record wins");

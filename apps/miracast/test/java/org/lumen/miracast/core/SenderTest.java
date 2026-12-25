@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.Test;
 
 /**
  * The sink's RTSP side against the message sequences real senders use, fed as raw wire text through
@@ -24,28 +28,12 @@ import java.util.regex.Pattern;
  * Addresses are RFC 5737 documentation addresses.
  */
 public final class SenderTest {
-    private static int passed, failed;
-
     static void check(boolean ok, String what) {
-        if (ok) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what);
-        }
+        assertWithMessage(what).that(ok).isTrue();
     }
 
     static void eq(Object want, Object got, String what) {
-        check(want == null ? got == null : want.equals(got), what + " want=" + want + " got=" + got);
-    }
-
-    public static void main(String[] a) throws Exception {
-        aosp();
-        windows();
-        windowsTeardownRequest();
-        grammarEveryQuality();
-        System.out.println("miracast senders: " + passed + " passed, " + failed + " failed");
-        System.exit(failed == 0 ? 0 : 1);
+        assertWithMessage(what).that(got).isEqualTo(want);
     }
 
     // ------------------------------------------------------------------ harness
@@ -66,8 +54,7 @@ public final class SenderTest {
             try {
                 sent.addAll(back.feed(w, 0, w.length));
             } catch (RtspParser.ProtocolException e) {
-                failed++;
-                System.out.println("FAIL sink sent unparsable bytes: " + e.getMessage());
+                throw new AssertionError("the sink sent bytes that nobody can read", e);
             }
         }
 
@@ -126,7 +113,8 @@ public final class SenderTest {
 
     static final String AOSP_COMMON = "Date: Thu, 12 Nov 2026 11:20:00 +0000\r\nServer: stagefright/1.2 (Linux;Android 14)\r\n";
 
-    static void aosp() throws Exception {
+    @Test
+    public void aosp() throws Exception {
         Sink k = new Sink();
         WfdSession s = new WfdSession(cfg(WfdQuality.P1080_60), "198.51.100.20", k, k);
         RtspParser p = new RtspParser();
@@ -260,7 +248,8 @@ public final class SenderTest {
             + "microsoft_custom_video_formats\r\nmicrosoft_max_bitrate\r\nmicrosoft_color_space_conversion\r\n"
             + "microsoft_multiscreen_projection\r\nmicrosoft_audio_mute\r\nwfdx_video_formats\r\n";
 
-    static void windows() throws Exception {
+    @Test
+    public void windows() throws Exception {
         Sink k = new Sink();
         WfdSession s = new WfdSession(cfg(WfdQuality.P1080_60), "198.51.100.7", k, k);
         RtspParser p = new RtspParser();
@@ -332,7 +321,8 @@ public final class SenderTest {
     }
 
     /** A source that sends TEARDOWN itself (not a trigger) ends the session at once. */
-    static void windowsTeardownRequest() throws Exception {
+    @Test
+    public void windowsTeardownRequest() throws Exception {
         Sink k = new Sink();
         WfdSession s = new WfdSession(cfg(WfdQuality.P1080_30), "198.51.100.7", k, k);
         RtspParser p = new RtspParser();
@@ -345,7 +335,8 @@ public final class SenderTest {
     }
 
     /** Our M3 reply for every quality setting passes the AOSP parser and the WFD / MS-WFDPE grammar. */
-    static void grammarEveryQuality() throws Exception {
+    @Test
+    public void grammarEveryQuality() throws Exception {
         for (WfdQuality q : WfdQuality.values()) {
             Sink k = new Sink();
             WfdSession s = new WfdSession(cfg(q), "198.51.100.7", k, k);

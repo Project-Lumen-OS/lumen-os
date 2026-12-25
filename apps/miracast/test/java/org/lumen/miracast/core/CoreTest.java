@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -15,46 +17,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Host checks of the Miracast sink core. sh test/run.sh; exit code 0 = all passed. */
-public final class CoreTest {
-    private static int passed, failed;
+import org.junit.jupiter.api.Test;
 
+/** Host checks of the Miracast sink core. */
+public final class CoreTest {
     static void check(boolean ok, String what) {
-        if (ok) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what);
-        }
+        assertWithMessage(what).that(ok).isTrue();
     }
 
     static void eq(Object want, Object got, String what) {
-        check(want == null ? got == null : want.equals(got), what + " want=" + want + " got=" + got);
+        assertWithMessage(what).that(got).isEqualTo(want);
     }
 
     static byte[] b(String s) {
         return s.getBytes(StandardCharsets.UTF_8);
     }
 
-    public static void main(String[] a) throws Exception {
-        rtspParser();
-        params();
-        formats();
-        session();
-        rtp();
-        reorder();
-        ts();
-        audio();
-        pipeline();
-        locator();
-        endToEnd();
-        System.out.println("miracast core: " + passed + " passed, " + failed + " failed");
-        System.exit(failed == 0 ? 0 : 1);
-    }
-
     // ------------------------------------------------------------------ RTSP framing
 
-    static void rtspParser() throws Exception {
+    @Test
+    public void rtspParser() throws Exception {
         String m1 = "OPTIONS * RTSP/1.0\r\nCSeq: 1\r\nRequire: org.wfa.wfd1.0\r\n\r\n";
         String m3 = "GET_PARAMETER rtsp://localhost/wfd1.0 RTSP/1.0\r\nCSeq: 2\r\nContent-Type: text/parameters\r\n"
                 + "Content-Length: 41\r\n\r\nwfd_video_formats\r\nwfd_audio_codecs\r\nxx\r\n";
@@ -123,7 +105,8 @@ public final class CoreTest {
 
     // ------------------------------------------------------------------ parameters and formats
 
-    static void params() {
+    @Test
+    public void params() {
         Map<String, String> p = WfdParams.parse("wfd_video_formats\r\nwfd_audio_codecs\r\n\r\n");
         eq(2, p.size(), "params: GET names");
         eq("", p.get("wfd_video_formats"), "params: bare name");
@@ -134,7 +117,8 @@ public final class CoreTest {
                 "params: format");
     }
 
-    static void formats() {
+    @Test
+    public void formats() {
         String v = WfdFormats.sinkVideoFormats(WfdQuality.P1080_60);
         String[] t = v.split(",")[0].trim().split("\\s+");
         eq("40", t[0], "formats: native = CEA 1080p60");
@@ -231,7 +215,8 @@ public final class CoreTest {
         return m;
     }
 
-    static void session() {
+    @Test
+    public void session() {
         WfdSession.Config cfg = new WfdSession.Config();
         cfg.friendlyName = "Lumen Z9X";
         cfg.rtpPort = 19000;
@@ -366,7 +351,8 @@ public final class CoreTest {
 
     // ------------------------------------------------------------------ RTP
 
-    static void rtp() {
+    @Test
+    public void rtp() {
         RtpPacket p = new RtpPacket();
         byte[] simple = {(byte) 0x80, (byte) (0x80 | 33), 0x12, 0x34, 0, 0, 0, 1, 0, 0, 0, 2, 7, 7};
         check(p.parse(simple, simple.length), "rtp: parse");
@@ -403,7 +389,8 @@ public final class CoreTest {
         r.push(seq, new byte[] {(byte) (seq >> 8), (byte) seq}, 0, 2, now);
     }
 
-    static void reorder() {
+    @Test
+    public void reorder() {
         Collect c = new Collect();
         RtpReorderer r = new RtpReorderer(4, 40, c);
         for (int s : new int[] {10, 11, 13, 12, 14}) pushSeq(r, s, 0);
@@ -466,7 +453,8 @@ public final class CoreTest {
         return b;
     }
 
-    static void ts() {
+    @Test
+    public void ts() {
         TsWriter w = new TsWriter(TsDemuxer.ST_LPCM);
         PesLog log = new PesLog();
         TsDemuxer d = new TsDemuxer(log);
@@ -516,7 +504,8 @@ public final class CoreTest {
 
     // ------------------------------------------------------------------ audio payloads
 
-    static void audio() {
+    @Test
+    public void audio() {
         byte[] h48 = {(byte) 0xA0, 6, 0, 0x11, 0x12, 0x34, 0x56, 0x78};
         AudioPayload.LpcmHeader h = AudioPayload.lpcmHeader(h48, 0, h48.length);
         check(h != null && h.sampleRate == 48000 && h.channels == 2, "audio: LPCM 48 kHz header");
@@ -581,7 +570,8 @@ public final class CoreTest {
         }
     }
 
-    static void pipeline() {
+    @Test
+    public void pipeline() {
         Units u = new Units();
         MediaPipeline mp = new MediaPipeline(u);
         TsWriter w = new TsWriter(TsDemuxer.ST_AAC_ADTS);
@@ -628,7 +618,8 @@ public final class CoreTest {
 
     // ------------------------------------------------------------------ locator
 
-    static void locator() {
+    @Test
+    public void locator() {
         String arp = "IP address       HW type     Flags       HW address            Mask     Device\n"
                 + "203.0.113.1      0x1         0x2         aa:bb:cc:dd:ee:ff     *        wlan0\n"
                 + "198.51.100.188   0x1         0x2         7A:11:22:33:44:55     *        p2p-p2p0-0\n"
@@ -648,7 +639,8 @@ public final class CoreTest {
     // ------------------------------------------------------------------ end to end over sockets
 
     /** A scripted WFD source on localhost: RTSP server, then RTP/TS to the sink's port. */
-    static void endToEnd() throws Exception {
+    @Test
+    public void endToEnd() throws Exception {
         ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
         int ctrl = server.getLocalPort();
         AtomicReference<String> srcError = new AtomicReference<>();

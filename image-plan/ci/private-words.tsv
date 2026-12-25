@@ -17,8 +17,8 @@ apps/home/test/java/org/lumen/home/photos/EdgesTest.java	an address of a host	:/
 apps/home/test/net/org/lumen/home/img/ArtDownloadGateTest.java	an address of a host	://x	a made-up address
 apps/home/test/watch/WatchTest.java	an address of a host	://x	a made-up address
 apps/live-installer/test/GoogleTests.java	an address of a host	://x	a made-up address
-apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://1.2.3.4	a made-up address
-apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://x	a made-up address
+apps/miracast/test/java/org/lumen/miracast/core/CoreTest.java	an address of a host	://1.2.3.4	a made-up address
+apps/miracast/test/java/org/lumen/miracast/core/CoreTest.java	an address of a host	://x	a made-up address
 apps/sdk/testkeys/platform.pk8	a key file	platform.pk8	the public test key of Android, published by AOSP
 devices/g0082/image/v1/lumen_power.rc	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
 devices/g0111/image/verify.tsv	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes

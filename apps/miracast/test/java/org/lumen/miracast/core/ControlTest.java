@@ -1,28 +1,25 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
-/** Host checks of the control API decisions (Control): sh test/run.sh runs them after CoreTest. */
-public final class ControlTest {
-    private static int pass, fail;
+import static com.google.common.truth.Truth.assertWithMessage;
 
+import org.junit.jupiter.api.Test;
+
+/** Host checks of the control API decisions (Control). */
+public final class ControlTest {
     private static void eq(String name, Object want, Object got) {
-        boolean ok = want == null ? got == null : want.equals(got);
-        if (ok) {
-            pass++;
-        } else {
-            fail++;
-            System.out.println("FAIL " + name + ": want " + want + " got " + got);
-        }
+        assertWithMessage(name).that(got).isEqualTo(want);
     }
 
-    public static void main(String[] a) {
+    @Test
+    public void callsStatusAndTheHoldOfTheDiscovery() {
         // which setting a call changes
         eq("set_quality is not a switch", null, Control.settingOf(Control.SET_QUALITY));
         eq("follow_name is not a switch", null, Control.settingOf(Control.FOLLOW_NAME));
         // the casting screen's quality row steps through every choice and back to the first
-        eq("1080p 60 then 1080p 30", WfdQuality.P1080_30, WfdQuality.P1080_60.next());
-        eq("1080p 30 then 720p", WfdQuality.P720_60, WfdQuality.P1080_30.next());
-        eq("720p then 1080p 60", WfdQuality.P1080_60, WfdQuality.P720_60.next());
+        eq("1080p 60 then 1080p 30", WfdQuality.P1080_30, WfdQuality.P1080_60.step(1));
+        eq("1080p 30 then 720p", WfdQuality.P720_60, WfdQuality.P1080_30.step(1));
+        eq("720p then 1080p 60", WfdQuality.P1080_60, WfdQuality.P720_60.step(1));
         eq("LEFT: 1080p 60 back to 720p", WfdQuality.P720_60, WfdQuality.P1080_60.step(-1));
         eq("LEFT: 720p back to 1080p 30", WfdQuality.P1080_30, WfdQuality.P720_60.step(-1));
         eq("set_enabled changes enabled", Control.ENABLED, Control.settingOf(Control.SET_ENABLED));
@@ -76,7 +73,5 @@ public final class ControlTest {
         eq("a huge lease is capped", true, h.set(0, Long.MAX_VALUE / 2));
         eq("capped at MAX_MS", false, h.held(DiscoveryHold.MAX_MS));
         eq("held just before MAX_MS", true, h.held(DiscoveryHold.MAX_MS - 1));
-        System.out.println("control: " + pass + " passed, " + fail + " failed");
-        if (fail > 0) System.exit(1);
     }
 }
