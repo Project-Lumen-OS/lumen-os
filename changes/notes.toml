@@ -1,0 +1,336 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# changes/notes.toml: what the next beta tells its users, in Russian and English. The one source of the notes of every release and of
+# the text that the updater shows (tools/release/notes.py). The long notes of the developers stay in CHANGELOG-next.md and beside this file. Here each of them becomes
+# a sentence or two in plain words, for somebody with a remote in his hand.
+#
+#   [families]   the words of `for`. Every model of wave.tsv is in one of them
+#   [left_out]   a file of changes/ that no user is told about in the notes of a system, and why
+#   [[note]]     id    a short name
+#                day   the day since which it is in the system. A model is told what is younger than its last beta (`day` in wave.tsv)
+#                for   all, families or single models. "-g0104" takes one away again
+#                had   only for models whose last beta is of this day or younger: the note changes something that this beta had
+#                way   only for releases with updates (ota) or of Lumen OS Live alone (live)
+#                from  the files of changes/ that it tells about
+#                en ru        the line of the notes
+#                short        [English, Russian]: the words for the updater, which has little room. Without them the updater says nothing about it
+#
+# notes.py check holds this file against changes/, wave.tsv and the languages. The order here is the order in the notes.
+
+[families]
+x50 = "g0111 g0100"
+titan = "h0061 h0062 h0063"
+rs20 = "g0063 g0067 g0077 g0078 g0079 g0086 g0087 g0088 g0089"
+t10 = "g0070"
+rs30 = "g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171"
+mira = "g0109 g0110"
+aura = "g0104"
+hb = "g0130"
+z9x = "g0082"
+
+[left_out]
+"auto-colorspace-1217.md" = "a module of the Store, its page there tells it"
+"core-older-images-1224.md" = "it is about the Core of the Store on systems that are older than this one"
+"dv-black-1216.md" = "a module of the Store, its page there tells it"
+"dv-edid-1216.md" = "a module of the Store, its page there tells it"
+"hdmi-report-1216.md" = "a module of the Store, its page there tells it"
+"hide-bases-1224.md" = "for people who build Lumen OS"
+"parity-gapps-1218.md" = "the RS30 models go out as Lumen OS Live alone this time, so nothing is installed for good there"
+"parity-rows-1218.md" = "RS 20 and T10 have it since their last beta"
+"rs-install-1216.md" = "RS 20 and T10 have it since their last beta, RS30 goes out as Lumen OS Live alone this time"
+"rs-install2-1216.md" = "RS 20 and T10 have it since their last beta, RS30 goes out as Lumen OS Live alone this time"
+"rs-public-1216.md" = "a check of ours, nobody sees it"
+"rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
+"z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
+
+# ---------------------------------------------------------------- since the betas of 19 December
+[[note]]
+id = "lens-memory"
+day = "2026-12-24"
+for = "x50 titan g0155 g0169 g0171"
+from = "lens-memory-restore-1224.md"
+en = "Lens memory with Restore without autofocus always finishes the move now. Before, the zoom came back but the lens shift could stay where it was. If the page says that the projector's own recall was used, save the position once more."
+ru = "«Память объектива» с «Восстанавливать без автофокуса» теперь всегда доводит движение до конца. Раньше зум возвращался, а сдвиг объектива мог остаться на месте. Если страница пишет, что сработало восстановление самого проектора, сохраните положение ещё раз."
+short = ["Lens memory always finishes the move.", "«Память объектива» всегда доводит движение до конца."]
+
+[[note]]
+id = "game-over"
+day = "2026-12-24"
+for = "x50 titan rs30 mira aura"
+from = "game-picture-1224.md"
+en = "After a game on HDMI the picture mode no longer goes on saying Game on Home and in apps, and you can choose every mode there again. While game mode runs, dynamic contrast, AI contrast and dynamic black can be switched, and a game picture style no longer turns dynamic contrast on behind your back."
+ru = "После игры по HDMI режим изображения на главном экране и в приложениях больше не остаётся «Игра», и там снова можно выбрать любой режим. В игровом режиме переключаются динамический контраст, AI-контраст и динамический чёрный, а стиль игровой картинки больше не включает динамический контраст сам."
+short = ["The game picture ends with the game.", "Игровая картинка заканчивается вместе с игрой."]
+
+[[note]]
+id = "hdmi-relink"
+day = "2026-12-24"
+for = "all"
+from = "hdmi-relink-1225.md"
+en = "HDMI: the picture of a console no longer goes away for long when game mode is switched on."
+ru = "HDMI: картинка приставки больше не пропадает надолго при включении игрового режима."
+short = ["No long black screen when game mode starts.", "Нет долгого чёрного экрана при включении игрового режима."]
+
+[[note]]
+id = "ai-contrast"
+day = "2026-12-24"
+for = "titan"
+from = "ai-contrast-hdr.md"
+en = "AI contrast can be switched while HDR plays, as in the menu of XGIMI (firmware V1.3.38 and V1.3.44)."
+ru = "AI-контраст можно переключать во время HDR, как в меню XGIMI (прошивки V1.3.38 и V1.3.44)."
+short = ["AI contrast in HDR.", "AI-контраст в HDR."]
+
+[[note]]
+id = "back"
+day = "2026-12-24"
+for = "all"
+from = "back-one-level.md"
+en = "Back in the menu goes up one level. With the settings button set to open Picture it closed the whole menu from the list of any other section."
+ru = "«Назад» в меню поднимается на один уровень. Если кнопка настроек открывала «Изображение», «Назад» закрывал всё меню из списка любого другого раздела."
+short = ["Back in the menu goes up one level.", "«Назад» в меню поднимается на один уровень."]
+
+[[note]]
+id = "picture-tile"
+day = "2026-12-24"
+for = "all"
+from = "quick-menu-picture-page.md"
+en = "Quick menu: the whole Picture page can be a tile. Press the pencil in the quick menu and find Picture settings under Picture."
+ru = "Быстрое меню: вся страница «Изображение» может быть плиткой. Нажмите карандаш в быстром меню и найдите «Настроить изображение» в разделе «Изображение»."
+short = ["Picture settings as a tile of the quick menu.", "Настройки изображения плиткой в быстром меню."]
+
+[[note]]
+id = "marks"
+day = "2026-12-24"
+for = "all"
+from = "format-marks-1224.md"
+en = "The Dolby Vision, Dolby Audio and Dolby Atmos marks have their name in the middle, it no longer runs over the border."
+ru = "В знаках Dolby Vision, Dolby Audio и Dolby Atmos название стоит посередине и больше не выходит за рамку."
+
+[[note]]
+id = "core-update"
+day = "2026-12-24"
+for = "all"
+from = "core-update-1224.md store-restart-1224.md"
+en = "Lumen Core from Lumen Store: its page has a Restart button when the update is ready, also in Lumen OS Live. If a new Core does not start as it should, the projector goes back to the one of the system and restarts by itself. Before, the menu and the remote could stay dead until you restarted it."
+ru = "Lumen Core из Lumen Store: когда обновление готово, на его странице есть кнопка «Перезапустить», и в Lumen OS Live тоже. Если новый Core не запустится как надо, проектор вернётся к версии из системы и перезапустится сам. Раньше меню и пульт могли не работать, пока вы не перезапустите проектор."
+short = ["Safer updates of Lumen Core.", "Обновления Lumen Core надёжнее."]
+
+[[note]]
+id = "picture-hud-moved"
+day = "2026-12-24"
+for = "all"
+had = "2026-12-18"
+from = "picture-hud.md hud-1218.md"
+en = "Picture HUD is a free module of Lumen Store now and no longer a part of the system. If you had it on, install it there and it is on again. Its place on the quick menu or on a remote key has to be given once more."
+ru = "«HUD изображения» теперь бесплатный модуль Lumen Store и больше не часть системы. Если он был включён, поставьте его оттуда, и он снова включён. Место в быстром меню или на кнопке пульта нужно назначить ещё раз."
+short = ["Picture HUD is in Lumen Store now.", "«HUD изображения» теперь в Lumen Store."]
+
+# ---------------------------------------------------------------- since the betas of 13 December: RS30 and Z9X HB
+[[note]]
+id = "store-apps"
+day = "2026-12-18"
+for = "all"
+way = "ota"
+from = "store-apps-1216.md"
+en = "Lumen Store has a tab Apps: Lumen AirPlay, Lumen Play and Network control (beta). They are no longer a part of the system, install the ones that you want. Update each of them once in Lumen Store before you install this beta, then they keep their settings. Screen mirroring from phones and Windows stays in the system."
+ru = "В Lumen Store есть вкладка «Приложения»: Lumen AirPlay, Lumen Play и «Управление по сети (бета)». Они больше не входят в систему, поставьте нужные. До установки этой беты обновите каждое один раз в Lumen Store, тогда сохранятся их настройки. Повтор экрана с телефонов и Windows остаётся в системе."
+short = ["AirPlay, Lumen Play and Network control are in Lumen Store now, update them there before this beta.", "AirPlay, Lumen Play и управление по сети теперь в Lumen Store, обновите их там до этой беты."]
+
+[[note]]
+id = "store-apps-live"
+day = "2026-12-18"
+for = "all"
+way = "live"
+from = "store-apps-1216.md"
+en = "Lumen Store has a tab Apps: Lumen AirPlay, Lumen Play and Network control (beta). They are no longer a part of the system, install the ones that you want. Screen mirroring from phones and Windows stays in the system."
+ru = "В Lumen Store есть вкладка «Приложения»: Lumen AirPlay, Lumen Play и «Управление по сети (бета)». Они больше не входят в систему, поставьте нужные. Повтор экрана с телефонов и Windows остаётся в системе."
+
+[[note]]
+id = "add-on-rows"
+day = "2026-12-18"
+for = "rs30 mira aura"
+from = "modsettings-1217.md"
+en = "The rows of the add-ons stand beside the projector's own ones again, for example Dynamic laser beside DBLE, and they no longer go missing after the start. To the quick menu and To a remote key on the page of an add-on work."
+ru = "Строки дополнений снова стоят рядом со строками самого проектора, например «Динамический лазер» рядом с DBLE, и больше не пропадают после включения. На странице дополнения работают «В быстрое меню» и «На кнопку пульта»."
+short = ["Rows of the add-ons are back in their places.", "Строки дополнений снова на своих местах."]
+
+[[note]]
+id = "add-on-rows-2"
+day = "2026-12-18"
+for = "hb"
+from = "modsettings-1217.md"
+en = "The rows of the add-ons no longer go missing after the start. To the quick menu and To a remote key on the page of an add-on work."
+ru = "Строки дополнений больше не пропадают после включения. На странице дополнения работают «В быстрое меню» и «На кнопку пульта»."
+short = ["Rows of the add-ons no longer go missing.", "Строки дополнений больше не пропадают."]
+
+[[note]]
+id = "privacy"
+day = "2026-12-18"
+for = "all"
+from = "redirect-gate-1218.md domain-1216.md statistics-consent.md"
+en = "New switch No contact with Lumen servers in All settings, General, Help. While it is on, no Lumen app asks a Lumen server for anything. The statistics have a random number instead of the serial number, one switch is for them and for automatic reports, and an earlier no of yours stays a no."
+ru = "Новый переключатель «Без связи с серверами Lumen» в «Все настройки», «Общие», «Помощь». Пока он включён, ни одно приложение Lumen не обращается к серверам Lumen. В статистике вместо серийного номера случайный номер, для неё и автоматических отчётов один переключатель, и ваш прежний отказ остаётся в силе."
+short = ["New switch No contact with Lumen servers.", "Переключатель «Без связи с серверами Lumen»."]
+
+[[note]]
+id = "adb"
+day = "2026-12-18"
+for = "all"
+en = "USB debugging is off after the first start, and Network debugging is a switch of its own in For developers, off as well."
+ru = "Отладка по USB выключена после первого запуска, а «Отладка по сети» стала отдельным переключателем в «Для разработчиков», тоже выключенным."
+
+[[note]]
+id = "confirm"
+day = "2026-12-18"
+for = "all"
+way = "ota"
+en = "An update is installed only after you confirm it, and the screen shows the version and what is new. Whoever wants can choose that it is downloaded or installed by itself while nobody uses the projector."
+ru = "Обновление ставится только после вашего подтверждения, экран показывает версию и что нового. По желанию оно может скачиваться или ставиться само, пока проектором не пользуются."
+short = ["Updates only after you confirm.", "Обновления только с вашего подтверждения."]
+
+[[note]]
+id = "game-values"
+day = "2026-12-18"
+for = "rs30 hb"
+from = "discord-fix-1216.md game-copy-all-1216.md"
+en = "Game mode keeps the picture values that you change during a game, and a reset shows at once. Copy into Game in Picture on all inputs gives the game picture the values of the mode on screen. The option Allow picture mode in game mode is gone: only the game picture has the low input lag."
+ru = "Игровой режим сохраняет значения картинки, которые вы изменили во время игры, а сброс виден сразу. «Копировать в режим «Игра»» в «Изображение на всех входах» переносит в игровую картинку значения режима на экране. Настройка «Разрешить режим изображения в игровом режиме» убрана: низкая задержка есть только в игровой картинке."
+short = ["Game mode keeps your picture values.", "Игровой режим сохраняет ваши значения картинки."]
+
+[[note]]
+id = "game-option"
+day = "2026-12-18"
+for = "z9x"
+en = "The option Allow picture mode in game mode is gone: only the game picture has the low input lag."
+ru = "Настройка «Разрешить режим изображения в игровом режиме» убрана: низкая задержка есть только в игровой картинке."
+
+[[note]]
+id = "imax"
+day = "2026-12-18"
+for = "rs30"
+en = "IMAX Enhanced: no more colour blotches after the menu was open, with Same contrast and DBLE everywhere on."
+ru = "IMAX Enhanced: после открытия меню больше нет цветных пятен при включённом «Одинаковый контраст и DBLE везде»."
+short = ["No colour blotches in IMAX Enhanced.", "Нет цветных пятен в IMAX Enhanced."]
+
+[[note]]
+id = "dynamic-laser"
+day = "2026-12-18"
+for = "rs30"
+from = "dynamic-laser-colour-levels.md"
+en = "Dynamic laser from Lumen Store works: before, the projector held its lowest light whatever level was asked."
+ru = "«Динамический лазер» из Lumen Store работает: раньше проектор держал самый слабый свет при любом уровне."
+short = ["Dynamic laser works.", "«Динамический лазер» работает."]
+
+[[note]]
+id = "ui-120"
+day = "2026-12-18"
+for = "g0155 g0169 g0171"
+from = "ui120-1217.md"
+en = "Home, Files, Lumen Store and the settings run at 120 Hz, as the system of XGIMI does on this projector."
+ru = "Главный экран, «Файлы», Lumen Store и настройки работают на 120 Гц, как система XGIMI на этом проекторе."
+short = ["Home and settings at 120 Hz.", "Главный экран и настройки на 120 Гц."]
+
+[[note]]
+id = "posters"
+day = "2026-12-18"
+for = "rs30 hb"
+from = "tmdb-all-1217.md"
+en = "Lumen Home has the posters of films and series again."
+ru = "В Lumen Home снова есть постеры фильмов и сериалов."
+short = ["Posters in Lumen Home are back.", "Постеры в Lumen Home вернулись."]
+
+[[note]]
+id = "small-things"
+day = "2026-12-18"
+for = "all"
+en = "New rows in General: Animation speed, and Don't ask to reconnect the remote (on, as in the system of XGIMI). A second press of the power button in the power menu puts the projector to sleep. The tiles of the quick menu no longer stop working, and the volume keys drive a soundbar on HDMI-CEC as in the system of XGIMI."
+ru = "Новые строки в «Общие»: «Скорость анимации» и «Не просить переподключить пульт» (включена, как в системе XGIMI). Второе нажатие кнопки питания в меню питания усыпляет проектор. Плитки быстрого меню больше не перестают работать, а кнопки громкости управляют саундбаром по HDMI-CEC, как в системе XGIMI."
+short = ["Animation speed. Fixes in the quick menu and HDMI-CEC volume.", "Скорость анимации. Исправлены быстрое меню и громкость по HDMI-CEC."]
+
+[[note]]
+id = "3d-shape"
+day = "2026-12-18"
+for = "rs30 z9x"
+en = "Menus keep their shape while 3D is on."
+ru = "Меню сохраняют форму, пока включено 3D."
+
+[[note]]
+id = "power-on-source"
+day = "2026-12-18"
+for = "hb z9x"
+from = "one-rule-1218.md"
+en = "There is one setting Source at power-on, on the HDMI page. Your earlier choice is taken over."
+ru = "Настройка «Источник при включении» теперь одна, на странице HDMI. Ваш прежний выбор переносится."
+short = ["One setting for the source at power-on.", "Одна настройка источника при включении."]
+
+[[note]]
+id = "gapps"
+day = "2026-12-18"
+for = "hb z9x"
+way = "ota"
+en = "Google services appear again after an install with Google. A projector that lost them since the betas of 12 December gets them back at the first start after this update."
+ru = "Сервисы Google снова появляются после установки с Google. Проектор, на котором их нет с бет от 12 декабря, получит их при первом запуске после этого обновления."
+short = ["Google services install again.", "Сервисы Google снова ставятся."]
+
+[[note]]
+id = "no-boost"
+day = "2026-12-18"
+for = "hb"
+from = "boost-step-1217.md"
+en = "Z9X HB G0148 and Z9X Flagship G0118 with XGIMI firmware V6.17.12: Colour accuracy and the colour space can be chosen."
+ru = "Z9X HB G0148 и Z9X Flagship G0118 с прошивкой XGIMI V6.17.12: можно выбрать «Точная цветопередача» и цветовое пространство."
+short = ["G0148 and G0118: colour accuracy and colour space.", "G0148 и G0118: точная цветопередача и цветовое пространство."]
+
+# ---------------------------------------------------------------- since the beta of 8 December: Z9X
+[[note]]
+id = "full-menu"
+day = "2026-12-12"
+for = "z9x"
+en = "The full menu is back: all tiles and the brightness slider in the quick menu, and All settings with its own sections, General first. A quick menu that you changed with the pencil stays as it is."
+ru = "Полное меню вернулось: все плитки и ползунок яркости в быстром меню, а «Все настройки» снова со своими разделами, первым «Общие». Быстрое меню, которое вы меняли карандашом, остаётся как было."
+short = ["The full menu is back.", "Полное меню вернулось."]
+
+[[note]]
+id = "store"
+day = "2026-12-12"
+for = "z9x"
+en = "Lumen Store is new: it has the add-ons for this projector, puts their rows into the menu and keeps them up to date, and Lumen Core as well, without an update of the whole system."
+ru = "Новое приложение Lumen Store: в нём дополнения для этого проектора, их строки встают в меню, и оно обновляет их и Lumen Core без обновления всей системы."
+short = ["Lumen Store with add-ons.", "Lumen Store с дополнениями."]
+
+[[note]]
+id = "bluetooth-pairing"
+day = "2026-12-12"
+for = "z9x"
+en = "The question of a Bluetooth device that you pair comes as a page of the menu and no longer behind it."
+ru = "Вопрос устройства Bluetooth при сопряжении приходит страницей меню, а не окном за ним."
+short = ["Bluetooth pairing right in the menu.", "Сопряжение Bluetooth прямо в меню."]
+
+[[note]]
+id = "remote-battery"
+day = "2026-12-12"
+for = "z9x"
+en = "With weak batteries in the remote manual focus no longer closes after each step, and the power menu no longer opens by itself right after the start."
+ru = "Со слабыми батарейками в пульте ручной фокус больше не закрывается после каждого шага, а меню питания не открывается само сразу после включения."
+
+[[note]]
+id = "corner-pixel"
+day = "2026-12-12"
+for = "z9x"
+en = "Four corner keystone can move a corner by one pixel: hold OK on the page of the corners."
+ru = "Трапеция по четырём углам двигает угол на один пиксель: удерживайте OK на экране углов."
+short = ["Corners move by one pixel.", "Углы трапеции по одному пикселю."]
+
+[[note]]
+id = "fit-to-screen"
+day = "2026-12-12"
+for = "z9x"
+en = "Fit to screen shows the hint of XGIMI and finishes. Before, it waited for ever."
+ru = "«Вписать в экран» показывает подсказку XGIMI и доводит дело до конца. Раньше проектор ждал бесконечно."
+short = ["Fit to screen works.", "«Вписать в экран» работает."]
+
+[[note]]
+id = "home-z9x"
+day = "2026-12-12"
+for = "z9x"
+en = "Lumen Home updates the weather by itself again, and the Gallery screensaver gets its photos also when it is the default one."
+ru = "Lumen Home снова сама обновляет погоду, а заставка «Галерея» скачивает фото и тогда, когда стоит по умолчанию."

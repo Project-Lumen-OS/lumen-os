@@ -326,6 +326,7 @@ release-kit	test	-	tools/release/test/kit_test.py
 release-model	test	-	tools/release/test/model_test.py
 release-model-mutate	mutants	-	tools/release/test/model_mutate.sh
 release-naming	test	-	tools/release/test/naming_test.py
+release-notes	test	-	tools/release/test/notes_test.py
 release-ota	simulation	-	release/ota/test/run.sh
 release-ota-gapps-mutate	mutants	-	release/ota/test/gapps_mutate.py
 release-ota-licences	test	-	release/ota/test/licences_test.py
