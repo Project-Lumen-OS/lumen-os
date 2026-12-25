@@ -138,11 +138,12 @@ class Publish(unittest.TestCase):
             rc, said, log = self.publish(GATE=gate)
             self.assertEqual((rc, log), (1, []), gate)     # each of them before anything goes up
             self.assertIn(reason, said)
+        write(self.hub + "/red", "")
+        self.assertIn("verify.sh on the kit", self.publish("--dry-run")[1])
+        os.remove(self.hub + "/red")
         write(self.hub + "/sha", "f" * 40)
         self.assertIn("not on the source commit", self.publish("--only", "release")[1])
         self.assertFalse(os.path.exists(self.hub + "/assets/one-1"))
-        write(self.hub + "/red", "")
-        self.assertIn("verify.sh on the kit", self.publish("--dry-run")[1])
 
     def test_a_release_of_live_alone(self):
         rc, said, log = self.publish("--only", "release", KIND="trial")
