@@ -245,29 +245,6 @@ public final class HbMenuGates {
     /** A light slider value the vendor takes (DISPLAY 6): 1..10, never the Boost step. */
     static boolean lampValue(int v) { return v >= LAMP_MIN && v <= LAMP_MAX; }
 
-    /** Projection token from the read-back: auto flip on = auto, else the put mode family. Null when unknown. */
-    static String projectionToken(Integer putMode, Boolean autoReverse) {
-        if (putMode == null || autoReverse == null) return null;
-        if (autoReverse) return "auto";
-        if (putMode == 0 || putMode == 2) return "table";
-        if (putMode == 1 || putMode == 3) return "ceiling";
-        return null;
-    }
-
-    /** The put mode for table / ceiling keeping front or rear (stock ProjectionRepository), -1 for anything else. */
-    static int putModeFor(String token, int current) {
-        boolean front = current == 0 || current == 1;
-        if ("table".equals(token)) return front ? 0 : 2;
-        if ("ceiling".equals(token)) return front ? 1 : 3;
-        return -1;
-    }
-
-    /** Rear switch: from 0/2 on -> 2, off -> 0; from 1/3 on -> 3, off -> 1 (stock setRearProjection). */
-    static int putModeForRear(boolean rear, int current) {
-        boolean table = current == 0 || current == 2;
-        return rear ? (table ? 2 : 3) : (table ? 0 : 1);
-    }
-
     /** Game speed token of a 77 read: 0 / 3 (no HFR, left by older Lumen builds) show as their speed. */
     static String gameSpeedToken(Integer option) {
         if (option == null) return null;

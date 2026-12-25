@@ -161,7 +161,7 @@ AOSP_TEST_PUBKEYS = {
 LICENCE_TEXT = re.compile(r"^lineage/licences/[a-z0-9-]+\.txt$")
 # the Gradle wrapper, the start animation (own work, tools/brand) and small made-up files that the tests read
 ALLOWED_BINARY = re.compile(r"(^|/)gradle-wrapper\.jar$|^platform/image/bootanimation\.zip$|"
-                            r"^apps/LumenProjector/core/test/render/ref-1\.0\.10\.tgz$|^tools/devices/test/privapp/\w+\.bin$|"
+                            r"^tools/devices/test/privapp/\w+\.bin$|"
                             r"^tools/devices/test/fixtures/ota_route/odd_size\.bin$|^tools/base_patch/test/axml/manifest\.bin$")
 DER_KEY_MAX = 16 << 10
 KEY_HASHES_FILE = os.path.expanduser("~/.config/lumen/key_hashes")

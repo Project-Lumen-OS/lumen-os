@@ -211,7 +211,6 @@ projector-core-lamp3d	test	-	apps/LumenProjector/core/test/lamp3d/run.sh
 projector-core-menu	test	-	apps/LumenProjector/core/test/menu/run.sh
 projector-core-picture	test	-	apps/LumenProjector/core/test/picture/run.sh
 projector-core-power	test	-	apps/LumenProjector/core/test/power/run.sh
-projector-core-render	test	-	apps/LumenProjector/core/test/render/run.sh
 projector-core-rules	test	-	apps/LumenProjector/core/test/rules/run.sh
 projector-core-slider	test	-	apps/LumenProjector/core/test/slider/run.sh
 projector-core-threed	test	-	apps/LumenProjector/core/test/threed/run.sh

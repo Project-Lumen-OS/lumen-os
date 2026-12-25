@@ -8,6 +8,7 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.geometry.Placement;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -167,7 +168,7 @@ public final class Play6MenuGatesTest {
         if (t != null) return t.wire(token) != null;
         switch (feature) {
             case SOUND_OUTPUT: return Play6MenuGates.outputKind(token) != null;
-            case PROJECTION_MODE: return "auto".equals(token) || Play6MenuGates.putModeFor(token, 0) >= 0;
+            case PROJECTION_MODE: return Placement.of(token) != null;
             case EYE: return "on".equals(token) || "off".equals(token);
             // the shared settings rows (SettingsRows over Play6SettingsDevice)
             case VOICE_LANGUAGE: return Arrays.asList(GeneralChoices.VOICE).contains(token);
@@ -422,22 +423,6 @@ public final class Play6MenuGatesTest {
     // ------------------------------------------------------------------ projection
 
     private static void projection() {
-        check("auto".equals(Play6MenuGates.projectionToken(1, true)), "auto flip = auto");
-        check("table".equals(Play6MenuGates.projectionToken(0, false)) && "table".equals(Play6MenuGates.projectionToken(2, false)), "table");
-        check("ceiling".equals(Play6MenuGates.projectionToken(1, false)) && "ceiling".equals(Play6MenuGates.projectionToken(3, false)), "ceiling");
-        check(Play6MenuGates.projectionToken(7, false) == null && Play6MenuGates.projectionToken(null, false) == null
-                && Play6MenuGates.projectionToken(0, null) == null, "no put mode: no value");
-        int[][] put = {{0, 0, 1}, {1, 0, 1}, {2, 2, 3}, {3, 2, 3}};        // cur, table, ceiling (rear side kept)
-        for (int[] x : put) {
-            check(Play6MenuGates.putModeFor("table", x[0]) == x[1], "table from " + x[0]);
-            check(Play6MenuGates.putModeFor("ceiling", x[0]) == x[2], "ceiling from " + x[0]);
-        }
-        check(Play6MenuGates.putModeFor("auto", 0) < 0 && Play6MenuGates.putModeFor("rear", 0) < 0, "not a put mode");
-        int[][] rear = {{0, 2, 0}, {2, 2, 0}, {1, 3, 1}, {3, 3, 1}};       // cur, rear on, rear off
-        for (int[] x : rear) {
-            check(Play6MenuGates.putModeForRear(true, x[0]) == x[1], "rear on from " + x[0]);
-            check(Play6MenuGates.putModeForRear(false, x[0]) == x[2], "rear off from " + x[0]);
-        }
         for (int pmode = 0; pmode <= 3; pmode++) {
             Play6MenuGates.Read r = read(1, 0, true, 0);
             r.putMode = pmode;
@@ -479,23 +464,6 @@ public final class Play6MenuGatesTest {
         check(Play6MenuGates.confirm(FeatureId.PICTURE_MODE, "sport", r, false, false) == null, "another mode: no question");
         r.pictureMode = Play6MenuGates.PM_PERFORMANCE;
         check(Play6MenuGates.confirm(FeatureId.PICTURE_MODE, "performance", r, false, false) == null, "Performance already: no question");
-        // projection: a flip asks, the same put mode does not
-        r.putMode = 0;
-        r.autoReverse = false;
-        asks("ceiling", Play6MenuGates.confirm(FeatureId.PROJECTION_MODE, "ceiling", r, false, false),
-                "panel_projection_mode", "panel_proj_confirm_flip", "panel_switch");
-        asks("auto", Play6MenuGates.confirm(FeatureId.PROJECTION_MODE, "auto", r, false, false),
-                "panel_projection_mode", "panel_proj_confirm_flip", "panel_switch");
-        check(Play6MenuGates.confirm(FeatureId.PROJECTION_MODE, "table", r, false, false) == null, "table on table: no question");
-        r.autoReverse = true;
-        check(Play6MenuGates.confirm(FeatureId.PROJECTION_MODE, "table", r, false, false) == null, "auto off, same put mode: no question");
-        check(Play6MenuGates.confirm(FeatureId.PROJECTION_MODE, "auto", r, false, false) == null, "auto on already: no question");
-        asks("rear on", Play6MenuGates.confirm(FeatureId.PROJECTION_REAR, "on", r, false, false),
-                "panel_projection_mode", "panel_proj_confirm_flip", "panel_switch");
-        check(Play6MenuGates.confirm(FeatureId.PROJECTION_REAR, "off", r, false, false) == null, "rear off on front: no question");
-        r.putMode = null;
-        check(Play6MenuGates.confirm(FeatureId.PROJECTION_MODE, "ceiling", r, false, false) == null
-                && Play6MenuGates.confirm(FeatureId.PROJECTION_REAR, "on", r, false, false) == null, "no put mode read: no question");
         // HDMI mode
         r = read(1, 1, true, 0);
         r.edid = Play6MenuGates.EDID_20;

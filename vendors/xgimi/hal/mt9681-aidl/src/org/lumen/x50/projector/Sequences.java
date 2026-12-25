@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.geometry.Placement;
+
 /**
  * The stock X50 call sequences the menu runs (plain Java, host-tested). One sequence at a time on the menu's worker
  * thread (MenuActivity), never on the main thread (Gmpf refuses that).
@@ -167,29 +169,6 @@ final class Sequences {
 
     // ------------------------------------------------------------------ projection mode (put mode)
 
-    static boolean isCeiling(int put) {
-        return put == Hal.PUT_FRONT_CEILING || put == Hal.PUT_REAR_CEILING;
-    }
-
-    static boolean isRear(int put) {
-        return put == Hal.PUT_REAR_DESK || put == Hal.PUT_REAR_CEILING;
-    }
-
-    static final Placement[] PLACEMENTS = {Placement.AUTO, Placement.DESK, Placement.CEILING};
-
-    /**
-     * The radio stock shows checked (ProjectionRepository.isAutoTurn / isDress / isHoist): Auto while
-     * getAutoVerticalTurn() (MotionDetectionManager 9) reads true, whatever the put mode (the orientation is not shown
-     * under Auto: desk and ceiling are both unchecked); otherwise desk for put mode 0 / 2, ceiling for 1 / 3; null =
-     * none checked (a put mode outside 0..3).
-     */
-    static Placement shownPlacement(boolean auto, int put) {
-        if (auto) return Placement.AUTO;
-        if (put == Hal.PUT_FRONT_DESK || put == Hal.PUT_REAR_DESK) return Placement.DESK;
-        if (isCeiling(put)) return Placement.CEILING;
-        return null;
-    }
-
     /**
      * OK on the Auto radio: stock ChoiceCell click flips its check (CellFactory: setCheck(!getIsCheck())), and
      * PROJECTION_SETTINGS_AUTO_TURN passes it on (setAutoVerticalTurnV5(data.isCheck())): Auto unchecked -> on, Auto
@@ -227,10 +206,7 @@ final class Sequences {
      * Returns the put mode read back.
      */
     static int placement(Hal h, boolean ceiling) throws Exception {
-        int cur = h.putMode();
-        int b;
-        if (cur == Hal.PUT_FRONT_DESK || cur == Hal.PUT_FRONT_CEILING) b = ceiling ? Hal.PUT_FRONT_CEILING : Hal.PUT_FRONT_DESK;
-        else b = ceiling ? Hal.PUT_REAR_CEILING : Hal.PUT_REAR_DESK;
+        int b = (ceiling ? Placement.CEILING : Placement.DESK).putMode(h.putMode());
         h.autoReverseOff();
         h.putModeSet(b);
         return h.putMode();
@@ -245,7 +221,7 @@ final class Sequences {
      * at once (V5(11): Auto off, put mode kept), on 0 / 2 it asks first, as stock.
      */
     static boolean ceilingNeedsConfirm(int put) {
-        return !isCeiling(put);
+        return !Placement.isCeiling(put);
     }
 
     static int ceilingConfirmed(Hal h) throws Exception {
@@ -256,11 +232,7 @@ final class Sequences {
 
     /** Stock ProjectionRepository.setRearProjection(isTurn): desk 0 / 2, ceiling 1 / 3. Returns the put mode read back. */
     static int rear(Hal h, boolean on) throws Exception {
-        int cur = h.putMode();
-        int b = Hal.PUT_REAR_DESK;
-        if (cur != Hal.PUT_FRONT_DESK && cur != Hal.PUT_REAR_DESK) b = on ? Hal.PUT_REAR_CEILING : Hal.PUT_FRONT_CEILING;
-        else if (!on) b = Hal.PUT_FRONT_DESK;
-        h.putModeSet(b);
+        h.putModeSet(Placement.rearPutMode(h.putMode(), on));
         return h.putMode();
     }
 

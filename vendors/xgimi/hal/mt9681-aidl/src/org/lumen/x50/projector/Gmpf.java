@@ -13,6 +13,7 @@ import org.lumen.hal.GmpfFirmware;
 import org.lumen.hal.GmpfModel;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.geometry.Placement;
 
 /**
  * X50 ONLY (XGIMI G0111, X50 Ultra, mt9681): the one path from the projector menu to XGIMI's stable AIDL vendor
@@ -434,7 +435,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     }
 
     @Override public void putModeSet(int mode) throws RemoteException {
-        if (mode < Hal.PUT_FRONT_DESK || mode > Hal.PUT_REAR_CEILING) {
+        if (!Placement.isDesk(mode) && !Placement.isCeiling(mode)) {
             throw new IllegalArgumentException("setProjectorPutMode " + mode + " is not a stock value (0..3)");
         }
         call(GmpfCall.SET_PROJECTOR_PUT_MODE, p -> p.writeByte((byte) mode), p -> null);

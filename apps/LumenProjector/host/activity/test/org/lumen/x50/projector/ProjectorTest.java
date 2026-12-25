@@ -6,6 +6,7 @@ import org.lumen.testkit.HalTrace;
 
 import org.lumen.hal.HalLog;
 import org.lumen.menu.KeystoneStep;
+import org.lumen.projector.geometry.Placement;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -837,15 +838,6 @@ public final class ProjectorTest {
                     && f.log.equals(List.of("getProjectorPutMode()", "setProjectorPutMode(" + c[2] + ")", "getProjectorPutMode()")));
         }
         // t18: the projection Auto radio, stock ProjectionViewModel / ProjectionRepository
-        ok("placement radios in the X50 tree order: Auto, desk, ceiling", java.util.Arrays.equals(Sequences.PLACEMENTS,
-                new Placement[] {Placement.AUTO, Placement.DESK, Placement.CEILING}));
-        for (int pm = 0; pm <= 3; pm++) {
-            ok("Auto checked whatever the put mode " + pm + " (desk / ceiling unchecked)",
-                    Sequences.shownPlacement(true, pm) == Placement.AUTO);
-            ok("no Auto: put mode " + pm + " = " + (Sequences.isCeiling(pm) ? "ceiling" : "desk"), Sequences.shownPlacement(false, pm)
-                    == (Sequences.isCeiling(pm) ? Placement.CEILING : Placement.DESK));
-        }
-        ok("no radio for a put mode outside 0..3", Sequences.shownPlacement(false, 7) == null && Sequences.shownPlacement(false, -1) == null);
         ok("OK on the Auto radio flips its check (ChoiceCell): off -> on, on -> off", Sequences.autoTurnTarget(false)
                 && !Sequences.autoTurnTarget(true));
         List<Long> autoPauses = new ArrayList<>();
@@ -888,11 +880,11 @@ public final class ProjectorTest {
             f.auto = true;
             f.put = pm;
             int c = Sequences.placement(f, true);
-            ok("leaving Auto by ceiling from put " + pm + ": setAutoReverse(false) then put mode " + c, !f.auto && Sequences.isCeiling(c)
+            ok("leaving Auto by ceiling from put " + pm + ": setAutoReverse(false) then put mode " + c, !f.auto && Placement.isCeiling(c)
                     && f.log.indexOf("setAutoReverse(false)") >= 0
                     && f.log.indexOf("setAutoReverse(false)") < f.log.indexOf("setProjectorPutMode(" + c + ")"));
             ok("ceiling under Auto: the confirm rule reads the put mode only (" + pm + ")",
-                    Sequences.ceilingNeedsConfirm(pm) == !Sequences.isCeiling(pm));
+                    Sequences.ceilingNeedsConfirm(pm) == !Placement.isCeiling(pm));
         }
         // MD 8 true only from the Auto choice: every other sequence of this app, run against the fake, never sends it
         f.log.clear();
@@ -1880,7 +1872,7 @@ public final class ProjectorTest {
         ok("sound values checked before sending", gmpf.indexOf("is not a stock SoundEnum value") < gmpf.indexOf("call(Call.SET_SOUNDEFFECT"));
         ok("picture range checked before sending", gmpf.indexOf("outside the stock range 0..100") < gmpf.indexOf("call(Call.SET_BRIGHTNESS"));
         for (String guard : new String[] {"if (mode != Hal.EYE_MODE_FOLLOW && mode != Hal.EYE_MODE_FULL) {",
-                "if (mode < Hal.PUT_FRONT_DESK || mode > Hal.PUT_REAR_CEILING) {", "if (v < Hal.PICTURE_MIN || v > Hal.PICTURE_MAX) {",
+                "if (!Placement.isDesk(mode) && !Placement.isCeiling(mode)) {", "if (v < Hal.PICTURE_MIN || v > Hal.PICTURE_MAX) {",
                 "if (!Sequences.isStockSoundMode(mode)) {",
                 "if (mode != PictureHal.RBE_STANDARD && mode != PictureHal.RBE_ENHANCED) {",
                 "if (dir != Hal.FOCUS_NEAR && dir != Hal.FOCUS_FAR && dir != Hal.FOCUS_STOP && dir != Hal.FOCUS_ENTER) {"}) {
@@ -2279,8 +2271,8 @@ public final class ProjectorTest {
                 && menuAct.contains("            boolean auto = hal.autoReverse();\n            int p = hal.putMode();\n"
                 + "            showPlacement(auto, p);\n            main.post(() -> showPlacementList(auto, p));"));
         ok("placement list: the tree order, the radio stock shows checked marked and focused",
-                menuAct.contains("for (Placement c : Sequences.PLACEMENTS) {")
-                && menuAct.contains("Placement shown = Sequences.shownPlacement(auto, p);")
+                menuAct.contains("for (Placement c : Placement.values()) {")
+                && menuAct.contains("Placement shown = Placement.shown(p, auto);")
                 && menuAct.contains("LinearLayout item = choice(str(Menu.placementKey(c)), c == shown);")
                 && menuAct.contains("pickPlacement(c, auto);") && menuAct.contains("pickerRow = MenuRow.PLACEMENT;"));
         int pp = menuAct.indexOf("    private void pickPlacement(Placement c, boolean autoBefore) {");

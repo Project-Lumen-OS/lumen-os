@@ -10,6 +10,7 @@ import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.geometry.Placement;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -306,7 +307,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         if (FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)) {
             return pictureNow != null && pictureNow == Sequences.PERFORMANCE_MODE ? null : "pm_performance_desc";
         }
-        if (FeatureId.PROJECTION_MODE == feature && PUT_CEILING.equals(value)) {
+        if (FeatureId.PROJECTION_MODE == feature && Placement.CEILING.token.equals(value)) {
             return putNow != null && !Sequences.ceilingNeedsConfirm(putNow) ? null : "ceiling_desc";
         }
         return null;

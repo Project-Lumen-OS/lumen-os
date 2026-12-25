@@ -12,6 +12,8 @@ src/org/lumen/projector/power/SleepHost.java
 src/org/lumen/projector/power/SleepRule.java
 src/org/lumen/projector/power/StrPrepare.java
 src/org/lumen/projector/panel/ProjectorMenu.java
+# the rules of the geometry (plain Java): how the projector stands
+src/org/lumen/projector/geometry/Placement.java
 src/org/lumen/projector/game/NonGameClose.java
 src/org/lumen/projector/game/AllmGame.java
 src/org/lumen/projector/game/GameHdr.java

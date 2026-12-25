@@ -35,7 +35,7 @@ trap 'rm -rf "$OUT"' EXIT
 sh "$GSI/tools/apps/app" --root "$GSI" menu-view "$OUT/menu_view"; GSI=$OUT/menu_view   # the tree with the finished menu of each model
 PROFILE=$GSI/devices/g0058/menu.json
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$MENU"/*.java \
-  "$(core panel/Play6MenuGates.java)" "$T/Play6MenuGatesTest.java"
+  "$(core geometry/Placement.java)" "$(core panel/Play6MenuGates.java)" "$T/Play6MenuGatesTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.Play6MenuGatesTest "$PROFILE" "$HAL" \
   "$GM"
 echo "menu: all passed"

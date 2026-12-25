@@ -8,6 +8,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.geometry.Placement;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -43,7 +44,6 @@ public final class Play6MenuGates {
     /** IGmpf 661 / 660 EDID version. */
     static final int EDID_14 = 1, EDID_20 = 2;
     /** IGmpf 172 / 173 put mode. */
-    static final int PUT_FRONT_TABLE = 0, PUT_FRONT_CEILING = 1, PUT_REAR_TABLE = 2, PUT_REAR_CEILING = 3;
     /** game/GameMode modes (IGmpf2 33 read through GameMode.modeOf). */
     static final int GAME_OFF = 0, GAME_ON = 1, GAME_AUTO = 2;
     /** IGmpf 684 / 685: cool 0, standard 1, warm 2, custom 3. */
@@ -154,29 +154,6 @@ public final class Play6MenuGates {
         if (shown == ASPECT_ORIGINAL && !originalFits) shown = ASPECT_AUTO;
         String t = ASPECT.token(shown);
         return t != null ? t : "auto";
-    }
-
-    /** Projection: Auto while auto flip is on, else table (0 / 2) or ceiling (1 / 3). */
-    static String projectionToken(Integer putMode, Boolean autoReverse) {
-        if (putMode == null || autoReverse == null) return null;
-        if (autoReverse) return "auto";
-        if (putMode == PUT_FRONT_TABLE || putMode == PUT_REAR_TABLE) return "table";
-        if (putMode == PUT_FRONT_CEILING || putMode == PUT_REAR_CEILING) return "ceiling";
-        return null;
-    }
-
-    /** Table / ceiling keep the rear side of the current put mode (stock setProjectorPutModeV5). -1 = not a put mode. */
-    static int putModeFor(String token, int cur) {
-        boolean front = cur == PUT_FRONT_TABLE || cur == PUT_FRONT_CEILING;
-        if ("table".equals(token)) return front ? PUT_FRONT_TABLE : PUT_REAR_TABLE;
-        if ("ceiling".equals(token)) return front ? PUT_FRONT_CEILING : PUT_REAR_CEILING;
-        return -1;
-    }
-
-    /** Rear switch: 0 / 2 -> 2 on, 0 off; 1 / 3 -> 3 on, 1 off (stock setRearProjection). */
-    static int putModeForRear(boolean on, int cur) {
-        boolean table = cur == PUT_FRONT_TABLE || cur == PUT_REAR_TABLE;
-        return on ? (table ? PUT_REAR_TABLE : PUT_REAR_CEILING) : (table ? PUT_FRONT_TABLE : PUT_FRONT_CEILING);
     }
 
     /** Light level 1..10 (stock brightness_adjustment_progress). */
@@ -333,10 +310,8 @@ public final class Play6MenuGates {
         b.put(FeatureId.SOUND_OUTPUT, out);
         // the Lumen equalizer on the Play 6 speaker: no entry while it cannot work (DTS on, another output)
         if (Boolean.FALSE.equals(r.eqOk)) b.hide(FeatureId.SOUND_EQ);
-        b.put(FeatureId.PROJECTION_MODE, projectionToken(r.putMode, r.autoReverse));
-        if (r.putMode != null && r.putMode >= PUT_FRONT_TABLE && r.putMode <= PUT_REAR_CEILING) {
-            b.on(FeatureId.PROJECTION_REAR, r.putMode == PUT_REAR_TABLE || r.putMode == PUT_REAR_CEILING);
-        }
+        b.put(FeatureId.PROJECTION_MODE, Placement.token(r.putMode, r.autoReverse));
+        b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(r.putMode));
         b.put(FeatureId.SETTINGS_LAUNCHER, r.launcher);
         b.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(r.temperature));
         // every value row without a value now: hidden (another mode or input, or its getter failed)
@@ -387,17 +362,6 @@ public final class Play6MenuGates {
                 return change && m == PM_PERFORMANCE
                         ? new Confirm("panel_pm_performance", "panel_pm_performance_msg", "panel_switch") : null;
             }
-            case PROJECTION_MODE: {
-                if (r.putMode == null || r.autoReverse == null) return null;
-                boolean flip = "auto".equals(value) ? !r.autoReverse : putModeFor(value, r.putMode) >= 0
-                        && putModeFor(value, r.putMode) != r.putMode;
-                return flip ? new Confirm("panel_projection_mode", "panel_proj_confirm_flip", "panel_switch") : null;
-            }
-            case PROJECTION_REAR: {
-                if (r.putMode == null || !("on".equals(value) || "off".equals(value))) return null;
-                return putModeForRear("on".equals(value), r.putMode) != r.putMode
-                        ? new Confirm("panel_projection_mode", "panel_proj_confirm_flip", "panel_switch") : null;
-            }
             case HDMI_EDID: {
                 Integer v = EDID.wire(value);
                 return v != null && !v.equals(r.edid) ? new Confirm("hdmi_mode", "hdmi_mode_note", "panel_switch") : null;
@@ -445,9 +409,6 @@ public final class Play6MenuGates {
                 return r.gmpf2 && GAME_MODE.token(r.gameMode) != null ? null : "toast_not_ready";
             case FOCUS_SMART:
                 return r.gmpf2 ? null : "toast_not_ready";
-            case PROJECTION_MODE:
-            case PROJECTION_REAR:
-                return r.putMode == null || r.autoReverse == null ? "toast_not_ready" : null;
             default:
                 return null;
         }

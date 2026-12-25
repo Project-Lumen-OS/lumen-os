@@ -23,6 +23,7 @@ import org.lumen.projector.audio.AudioOutputChoice;
 import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.audio.HbOutputOptions;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.AidlFeatures;
@@ -206,8 +207,8 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         outputs(b);
         game.read(b, sn, hdmi);
         // projection
-        b.put(FeatureId.PROJECTION_MODE, HbMenuGates.projectionToken(sn.putMode, sn.autoReverse));
-        b.on(FeatureId.PROJECTION_REAR, sn.putMode == null ? null : (Boolean) (sn.putMode == 2 || sn.putMode == 3));
+        b.put(FeatureId.PROJECTION_MODE, Placement.token(sn.putMode, sn.autoReverse));
+        b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(sn.putMode));
         // settings
         try {
             if (org.lumen.projector.home.LauncherSwitcher.choiceAvailable(app)) {

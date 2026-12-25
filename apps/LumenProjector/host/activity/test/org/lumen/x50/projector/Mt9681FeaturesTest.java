@@ -12,6 +12,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.Signal;
+import org.lumen.projector.geometry.Placement;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
@@ -2241,12 +2242,12 @@ public final class Mt9681FeaturesTest {
 
     static void projection() {
         Rig r = new Rig("G0111");
-        r.hal.put = Hal.PUT_FRONT_DESK;
+        r.hal.put = Placement.FRONT_DESK;
         r.clear();
         Result x = r.set(FeatureId.PROJECTION_MODE, "ceiling");
         ok("ceiling from desk = put 1 + push-pull screen off (the confirmed stock path)", x.kind == ResultKind.DONE
                 && r.hal.log.contains("setProjectorPutMode(1)") && r.hal.log.contains("setPushPullScreenOnOff(false)"));
-        r.hal.put = Hal.PUT_FRONT_DESK;
+        r.hal.put = Placement.FRONT_DESK;
         r.host.answer = false;
         r.host.asked.clear();
         r.clear();

@@ -21,5 +21,6 @@ src/org/lumen/projector/hal/ShiftDir.java
 src/org/lumen/projector/hal/SoundEffect.java
 src/org/lumen/projector/hal/SoundProcess.java
 src/org/lumen/projector/hal/WbItem.java
+src/org/lumen/projector/panel/PlacementRows.java
 src/org/lumen/projector/picture/ContrastFields.java
 src/org/lumen/projector/picture/ContrastHold.java

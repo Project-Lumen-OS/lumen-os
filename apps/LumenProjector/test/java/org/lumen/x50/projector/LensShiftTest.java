@@ -13,6 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.LensPulse;
+import org.lumen.projector.geometry.Placement;
 
 /**
  * The lens shift page (LensHold): a held arrow moves the motor once and every way out of it is a stop, also after a
@@ -23,7 +24,7 @@ public final class LensShiftTest {
     private static final String PREPARE = "kstPrepare[true, 1]", SETTLE = "shiftCompensation[]";
 
     private final List<String> sent = new ArrayList<>();
-    private int put = Hal.PUT_FRONT_DESK;
+    private int put = Placement.FRONT_DESK;
     private String horizontal = "0,0", vertical = "0,0";
     /** The shiftMove type the vendor does not take, -1: it takes them all. */
     private int lost = -1;
@@ -94,7 +95,7 @@ public final class LensShiftTest {
         vertical = "0,1";
         assertThat(lens.nudge(LensKey.LEFT)).isFalse();                // on a desk these are the left end and the bottom
         assertThat(lens.nudge(LensKey.DOWN)).isFalse();
-        put = Hal.PUT_FRONT_CEILING;
+        put = Placement.FRONT_CEILING;
         assertThat(lens.nudge(LensKey.RIGHT)).isFalse();
         assertThat(lens.nudge(LensKey.UP)).isFalse();
         assertThat(sent).containsExactly(PREPARE);

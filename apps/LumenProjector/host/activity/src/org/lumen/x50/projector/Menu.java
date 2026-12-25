@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.geometry.Placement;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -103,21 +104,21 @@ final class Menu {
     }
 
     /**
-     * The placement row's value: the radio stock shows checked (Sequences.shownPlacement), so "Auto" while the auto
+     * The placement row's value: the radio stock shows checked (Placement.shown), so "Auto" while the auto
      * flip is on, never the orientation it chose; auto unreadable (null) = "not available".
      */
     static String placementKey(Boolean auto, int put) {
         if (auto == null) return "unavailable";
-        return placementKey(Sequences.shownPlacement(auto, put));
+        return placementKey(Placement.shown(put, auto));
     }
 
     /** Put mode text key (0..3). */
     static String putKey(int put) {
         switch (put) {
-            case Hal.PUT_FRONT_DESK: return "put_front_desk";
-            case Hal.PUT_FRONT_CEILING: return "put_front_ceiling";
-            case Hal.PUT_REAR_DESK: return "put_rear_desk";
-            case Hal.PUT_REAR_CEILING: return "put_rear_ceiling";
+            case Placement.FRONT_DESK: return "put_front_desk";
+            case Placement.FRONT_CEILING: return "put_front_ceiling";
+            case Placement.REAR_DESK: return "put_rear_desk";
+            case Placement.REAR_CEILING: return "put_rear_ceiling";
             default: return "unavailable";
         }
     }

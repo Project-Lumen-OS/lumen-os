@@ -39,15 +39,6 @@ interface Hal {
     int EYE_MODE_FOLLOW = 0;
     int EYE_MODE_FULL = 1;
 
-    /**
-     * DisplayManager 2 / 3 put mode, decoded from stock newsettings ProjectionRepository.setProjectorPutModeV5 and
-     * setRearProjection: 0 front desk, 1 front ceiling, 2 rear desk, 3 rear ceiling.
-     */
-    int PUT_FRONT_DESK = 0;
-    int PUT_FRONT_CEILING = 1;
-    int PUT_REAR_DESK = 2;
-    int PUT_REAR_CEILING = 3;
-
     /** GmTvManager picture items: stock XgimiService MtkVideo / XgimiVideo send (0, value); newsettings range 0..100. */
     int PICTURE_SOURCE = 0;
     int PICTURE_MIN = 0;

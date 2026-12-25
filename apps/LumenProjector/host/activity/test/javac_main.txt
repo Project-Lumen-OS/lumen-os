@@ -8,7 +8,7 @@ S/KeystoneDir.java
 G/apps/core/lumen-menu/src/org/lumen/menu/KeystoneStep.java
 G/apps/core/lumen-menu/src/org/lumen/menu/StockFeature.java
 S/Sequences.java
-S/Placement.java
+G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Placement.java
 S/CornerResult.java
 S/Menu.java
 S/RowKind.java

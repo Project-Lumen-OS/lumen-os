@@ -208,18 +208,6 @@ public final class HbMenuGatesTest {
         check("light 0 never sent", !HbMenuGates.lampValue(0));
         check("Boost step never sent as a light level", !HbMenuGates.lampValue(11));
 
-        // ---- projection (stock ProjectionRepository)
-        eq("auto flip on = auto", "auto", HbMenuGates.projectionToken(1, true));
-        eq("front table", "table", HbMenuGates.projectionToken(0, false));
-        eq("rear ceiling", "ceiling", HbMenuGates.projectionToken(3, false));
-        eq("unread", null, HbMenuGates.projectionToken(null, false));
-        eq("table keeps rear", 2, HbMenuGates.putModeFor("table", 3));
-        eq("ceiling keeps front", 1, HbMenuGates.putModeFor("ceiling", 0));
-        eq("auto is no put mode", -1, HbMenuGates.putModeFor("auto", 0));
-        eq("rear on from front table", 2, HbMenuGates.putModeForRear(true, 0));
-        eq("rear on from front ceiling", 3, HbMenuGates.putModeForRear(true, 1));
-        eq("rear off from rear ceiling", 1, HbMenuGates.putModeForRear(false, 3));
-
         // ---- hints: only stock HB pictures
         eq("hint picture mode", "picture_mode", p.hint(FeatureId.PICTURE_MODE));
         eq("hint rear", "rear_projection", p.hint(FeatureId.PROJECTION_REAR));

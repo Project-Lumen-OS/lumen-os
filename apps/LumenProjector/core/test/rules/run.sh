@@ -18,7 +18,7 @@ M="$HERE/src/org/lumen"
 P="$HERE/src/org/lumen/projector/panel"
 mkdir -p "$OUT/z"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/z" "$M"/menu/*.java "$M"/menu/utils/*.java \
-  "$HERE/../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java" "$P/PanelRules.java" "$P/RefusalReason.java" "$P/ColorTempRule.java" "$P/Lamp3d.java" \
+  "$HERE/../../../vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/HidlMenuRules.java" "$HERE/src/org/lumen/projector/geometry/Placement.java" "$P/PanelRules.java" "$P/RefusalReason.java" "$P/ColorTempRule.java" "$P/Lamp3d.java" \
   "$P/KstGameLock.java" "$M/projector/panel/SoundState.java" "$HERE/test/rules/Z9xPictureSettingsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/z" org.lumen.projector.panel.Z9xPictureSettingsTest
 # the closed look of those rows (ProjectorFeatures.locked): the adapter hands the menu the same rule on its last read

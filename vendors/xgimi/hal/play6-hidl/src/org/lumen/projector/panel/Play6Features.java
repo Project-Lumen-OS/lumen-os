@@ -129,7 +129,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         if (FeatureId.LAMP_ECO == feature) {
             prefs.edit().putBoolean("on".equals(value) ? KEY_ECO_ON_CONFIRMED : KEY_ECO_OFF_CONFIRMED, true).apply();
         }
-        set(feature, value, cb);
+        set(feature, value, true, cb);
     }
 
     // ================================================================== read
@@ -216,7 +216,9 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     // ================================================================== set
 
     @Override
-    public void set(FeatureId feature, String value, Consumer<Result> cb) {
+    public void set(FeatureId feature, String value, Consumer<Result> cb) { set(feature, value, false, cb); }
+
+    private void set(FeatureId feature, String value, boolean confirmed, Consumer<Result> cb) {
         if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
         if (rows.set(feature, value, this, cb)) return;
         if (!Hal.isReady()) { Ui.main().post(() -> cb.accept(Result.notReady())); return; }
@@ -230,8 +232,8 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
             case SETTINGS_LAUNCHER: general.setLauncher(value, cb); return;
             case LAMP_ECO: general.setEco(on, cb); return;
             case PICTURE_MODE: picture.setPictureMode(value, r, cb); return;
-            case PROJECTION_MODE: projection.setProjection(value, r, cb); return;
-            case PROJECTION_REAR: projection.setRear(on, r, cb); return;
+            case PROJECTION_MODE:
+            case PROJECTION_REAR: projection.set(feature, value, confirmed, cb); return;
             case HDMI_EDID: hdmi.setEdid(value, r, cb); return;
             default: break;
         }
@@ -243,27 +245,36 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         String run(Play6Gmpf g, Play6Gmpf2 g2) throws Exception;
     }
 
-    /** Runs {@code w} on p6-hal, then reads everything back; the result on the main thread. */
+    /** A write on p6-hal that may also answer with a question; null = done. */
+    interface Change {
+        Result run(Play6Gmpf g, Play6Gmpf2 g2) throws Exception;
+    }
+
     void write(String what, Consumer<Result> cb, Write w) {
+        change(what, cb, (g, g2) -> {
+            String no = w.run(g, g2);
+            return no == null ? null : Result.refused(no.isEmpty() ? null : no, null);
+        });
+    }
+
+    /** Runs {@code w} on p6-hal, then reads everything back; the result on the main thread. */
+    void change(String what, Consumer<Result> cb, Change w) {
         Hal.query((g, g2) -> {
-            Object[] out = new Object[2];
+            Result r;
             try {
-                out[0] = w.run(g, g2);
-                Log.i(TAG, what + (out[0] == null ? "" : ": refused " + out[0]));
+                r = w.run(g, g2);
+                Log.i(TAG, what + (r == null ? "" : ": " + r));
             } catch (Throwable t) {
                 Log.w(TAG, what + ": " + t);
-                out[0] = t;
+                r = Result.failed(null);
             }
-            out[1] = Play6Snapshot.read(g, g2, PARTS);
-            return out;
+            return new Object[]{r, Play6Snapshot.read(g, g2, PARTS)};
         }, out -> {
             if (out == null) { cb.accept(Result.notReady()); return; }
+            Result r = (Result) out[0];
             last = convert((Play6Snapshot) out[1]);
             MenuState after = state();
-            if (out[0] == null) cb.accept(Result.done(after));
-            else if ("".equals(out[0])) cb.accept(Result.refused(null, after));
-            else if (out[0] instanceof String) cb.accept(Result.refused((String) out[0], after));
-            else cb.accept(Result.failed(after));
+            cb.accept(r == null ? Result.done(after) : r.with(after));
         });
     }
 

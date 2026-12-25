@@ -36,6 +36,7 @@ import org.lumen.icons.Icons;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.geometry.Placement;
 import org.lumen.remote.RemotePairing;
 
 import java.util.EnumMap;
@@ -295,7 +296,7 @@ public final class MenuActivity extends Activity {
                     EarcLink.userChanged(on);
                     showEarc(on);
                 });
-                else if (r == MenuRow.REAR) bg(r, () -> showPut(Sequences.rear(hal, !Sequences.isRear(hal.putMode()))));
+                else if (r == MenuRow.REAR) bg(r, () -> showPut(Sequences.rear(hal, !Placement.isRear(hal.putMode()))));
                 else bg(r, () -> {
                     Sequences.toggle(hal, r.toggle, !hal.get(r.toggle));
                     readToggles();
@@ -524,8 +525,8 @@ public final class MenuActivity extends Activity {
     }
 
     /**
-     * Main thread: the stock projection page's radios in the settings tree order (Sequences.PLACEMENTS: Auto, desk,
-     * ceiling), the one stock shows checked (Sequences.shownPlacement: Auto while the auto flip is on, desk and ceiling
+     * Main thread: the stock projection page's radios in the settings tree order (Placement: Auto, desk,
+     * ceiling), the one stock shows checked (Placement.shown: Auto while the auto flip is on, desk and ceiling
      * then both unchecked) marked and focused. OK picks (pickPlacement), BACK returns to the rows without a change.
      */
     private void showPlacementList(boolean auto, int p) {
@@ -534,9 +535,9 @@ public final class MenuActivity extends Activity {
         TextView title = Ui.label(this, str(MenuRow.PLACEMENT.key()), Theme.Text.HEADLINE, Theme.Color.WHITE);
         title.setPadding(dp(Theme.Space.INSET / 2), 0, 0, dp(Theme.Space.TITLE_GAP_X50_PLACEMENT_LIST / 2));
         l.addView(title);
-        Placement shown = Sequences.shownPlacement(auto, p);
+        Placement shown = Placement.shown(p, auto);
         View first = null, current = null;
-        for (Placement c : Sequences.PLACEMENTS) {
+        for (Placement c : Placement.values()) {
             LinearLayout item = choice(str(Menu.placementKey(c)), c == shown);
             item.setFocusable(true);
             item.setOnKeyListener((v, code, e) -> {
@@ -1044,7 +1045,7 @@ public final class MenuActivity extends Activity {
         put = p;
         autoTurn = auto;
         show(MenuRow.PLACEMENT, str(Menu.placementKey(auto, p)));
-        show(MenuRow.REAR, getString(Sequences.isRear(p) ? R.string.on : R.string.off));
+        show(MenuRow.REAR, getString(Placement.isRear(p) ? R.string.on : R.string.off));
     }
 
     private void showSleep() {

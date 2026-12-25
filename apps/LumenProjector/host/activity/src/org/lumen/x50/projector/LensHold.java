@@ -2,6 +2,7 @@
 package org.lumen.x50.projector;
 
 import org.lumen.menu.ShiftRange;
+import org.lumen.projector.geometry.Placement;
 
 /**
  * The lens shift page of the stock X50 zoom and lens shift screen (plain Java, host-tested, one thread: the screen's
@@ -53,7 +54,7 @@ final class LensHold {
 
     /** The stock direction of a key for a put mode (DisplayManager 3). */
     static int direction(LensKey k, int putMode) {
-        boolean front = putMode == Hal.PUT_FRONT_DESK || putMode == Hal.PUT_REAR_DESK;
+        boolean front = Placement.isDesk(putMode);
         switch (k) {
             case UP: return front ? Hal.SHIFT_UP : Hal.SHIFT_DOWN;
             case DOWN: return front ? Hal.SHIFT_DOWN : Hal.SHIFT_UP;

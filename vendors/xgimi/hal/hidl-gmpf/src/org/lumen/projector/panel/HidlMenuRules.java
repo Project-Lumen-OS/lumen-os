@@ -11,13 +11,14 @@ import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.Signal;
 import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.geometry.Placement;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Z9X stock rules of the shared menu, plain Java (no Android, no HAL), so the JVM render harness and the host
- * tests run exactly what the projector runs (apps/core/lumen-menu/test/render, test/z9x). Every rule is the one of
+ * The Z9X stock rules of the shared menu, plain Java (no Android, no HAL), so the host tests run
+ * exactly what the projector runs. Every rule is the one of
  * the Z9X 1.0.10 quick panel (QuickPanelController of release/z9x-1.0.10, cited as QPC:line): what the rows show
  * ({@link #state}), the notes that refuse a press before anything moves ({@link #blocked}) and the stock questions
  * ({@link #confirm}). HidlFeatures fills {@link In} from one HAL read (Snapshot) plus the app's own stores.
@@ -241,11 +242,8 @@ final class HidlMenuRules {
                 .on(FeatureId.KEYSTONE_CURTAIN, in.curtain).on(FeatureId.KEYSTONE_OBSTACLE, in.obstacle)
                 .on(FeatureId.FOCUS_SMART, in.smartAf);
         // ---- projection
-        if (in.putMode != null && in.autoReverse != null) {
-            int p = in.putMode;
-            b.put(FeatureId.PROJECTION_MODE, in.autoReverse ? "auto" : (p == 1 || p == 3) ? "ceiling" : "table");
-            b.on(FeatureId.PROJECTION_REAR, p == 2 || p == 3);
-        }
+        b.put(FeatureId.PROJECTION_MODE, Placement.token(in.putMode, in.autoReverse));
+        b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(in.putMode));
         // ---- picture rows: a row whose getter failed is hidden (rule: hide, never disable)
         String[] pqItems = {"brightness", "contrast", "saturation", "sharpness"};
         for (int i = 0; i < pqItems.length; i++) {
@@ -447,10 +445,6 @@ final class HidlMenuRules {
                 return in == null ? null : rule(PanelRules.realtimeKeystone(in.rules()), false);
             case KEYSTONE_ROTATION:                           // QPC:973
                 return in == null ? null : rule(PanelRules.keystone(in.rules()), false);
-            case PROJECTION_MODE:                             // QPC:2023
-                return in == null || in.putMode == null || in.autoReverse == null ? SILENT : null;
-            case PROJECTION_REAR:                             // QPC:2043
-                return in == null || in.putMode == null ? SILENT : null;
             default:
                 return null;
         }
@@ -472,39 +466,8 @@ final class HidlMenuRules {
                 return new Confirm("picture_reset_all", "picture_reset_all_msg", "panel_reset");
             case SETTINGS_LAUNCHER:                           // QPC:1496
                 return new Confirm("launcher_row", "classic".equals(value) ? "launcher_confirm_classic" : "launcher_confirm_lumen", "launcher_switch");
-            case PROJECTION_MODE: {                           // QPC:2022
-                if (in == null || in.putMode == null || in.autoReverse == null) return null;
-                if ("auto".equals(value)) return in.autoReverse ? null : new Confirm("panel_projection_mode", "panel_proj_confirm_flip", "panel_switch");
-                int target = projectionTarget(in.putMode, value);
-                if (target == in.putMode) return null;                // same put mode: only auto flip goes off, no question
-                return putModeConfirm(in.putMode, target);
-            }
-            case PROJECTION_REAR: {                           // QPC:2042
-                if (in == null || in.putMode == null) return null;
-                int target = rearTarget(in.putMode, "on".equals(value));
-                return target == in.putMode ? null : putModeConfirm(in.putMode, target);
-            }
             default:
                 return null;
         }
-    }
-
-    /** Table / ceiling from the current put mode (front / rear kept). */
-    static int projectionTarget(int cur, String value) {
-        boolean front = cur == 0 || cur == 1;
-        return "table".equals(value) ? (front ? 0 : 2) : (front ? 1 : 3);
-    }
-
-    /** Rear switch: from 0/2 on -> 2, off -> 0; from 1/3 on -> 3, off -> 1. */
-    static int rearTarget(int cur, boolean rear) {
-        boolean table = cur == 0 || cur == 2;
-        return rear ? (table ? 2 : 3) : (table ? 0 : 1);
-    }
-
-    static boolean toCeiling(int cur, int target) { return (target == 1 || target == 3) && (cur == 0 || cur == 2); }
-
-    private static Confirm putModeConfirm(int cur, int target) {             // QPC:2051 askPutMode
-        return new Confirm("panel_projection_mode", toCeiling(cur, target) ? "panel_proj_confirm_ceiling" : "panel_proj_confirm_flip",
-                "panel_switch");
     }
 }

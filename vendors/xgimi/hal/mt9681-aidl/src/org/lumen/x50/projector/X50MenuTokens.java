@@ -47,7 +47,6 @@ final class X50MenuTokens {
     static final String[] GAME_TOKENS = {"off", "on", "auto"};
     static final String SPEED_BASIC = "basic", SPEED_TOP = "top_speed";
     static final String ALLM_SIGNAL = "signal", ALLM_DEVICE = "device";
-    static final String PUT_AUTO = "auto", PUT_TABLE = "table", PUT_CEILING = "ceiling";
     /** picture.mode token of the stock performance mode (RS30 only, behind the stock warning) */
     static final String PM_PERFORMANCE = "performance";
     /** picture.mode token of the stock IMAX Enhanced mode (vendor 2, offered for IMAX Enhanced and HDR10 content) */
@@ -174,16 +173,6 @@ final class X50MenuTokens {
         if (mode == Hal.EYE_MODE_FOLLOW) return EYE_FOLLOW;
         if (mode == Hal.EYE_MODE_FULL) return EYE_REST;
         return null;
-    }
-
-    static String placementToken(Placement p) {
-        if (p == null) return null;
-        switch (p) {
-            case AUTO: return PUT_AUTO;
-            case DESK: return PUT_TABLE;
-            case CEILING: return PUT_CEILING;
-            default: return null;
-        }
     }
 
     static HalToggle toggleOf(FeatureId feature) {
