@@ -1,0 +1,366 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.hdmi;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+
+import static com.google.common.truth.Truth.assertThat;
+
+/** InputWindow in virtual time over a vendor with three HDMI ports (sources 1 to 3) and an HDMI app that the test drives. */
+public final class InputWindowTest {
+    private final InputWindow window = new InputWindow();
+    private final Projector p = new Projector();
+    private final List<Integer> heard = new ArrayList<>();
+
+    /** The HAL thread, the vendor and the HDMI app of one projector. What it is told is kept with its time. */
+    private static final class Projector implements InputWindow.Host, InputWindow.Vendor {
+        private record Task(long at, int order, InputWindow.Job job) {}
+
+        final PriorityQueue<Task> tasks = new PriorityQueue<>((a, b) -> a.at != b.at ? Long.compare(a.at, b.at) : a.order - b.order);
+        final List<String> calls = new ArrayList<>();
+        final List<Runnable> onConnect = new ArrayList<>();
+        long now;
+        int order, source, reads, asked;
+        int[] shown = {};
+        boolean connected = true, standby, deaf, unreadable;
+
+        @Override public int sourceOf(int port) { return port >= 1 && port <= 3 ? port : -1; }
+
+        @Override public void run(InputWindow.Job job, long ms) { tasks.add(new Task(now + ms, order++, job)); }
+
+        @Override public void onConnect(Runnable r) { onConnect.add(r); }
+
+        @Override public int[] shown() { asked++; return shown; }
+
+        @Override public boolean standby() { return standby; }
+
+        @Override public void log(String line, boolean problem) {}
+
+        @Override public int read() throws Exception {
+            reads++;
+            if (unreadable) throw new Exception("HAL gone");
+            return source;
+        }
+
+        @Override public boolean switchTo(int to) throws Exception {
+            if (deaf) throw new Exception("HAL gone");
+            calls.add(now + " switch " + to);
+            source = to;
+            return true;
+        }
+
+        @Override public void beforePort() { calls.add(now + " player starts"); }
+
+        @Override public void beforeSwitch(int to) { calls.add(now + " before " + to); }
+
+        @Override public void afterSwitch(int to, boolean accepted) { calls.add(now + " after " + to + " " + accepted); }
+
+        void connect() {
+            for (Runnable r : onConnect) r.run();
+        }
+
+        /** Runs what is due until {@code until}. */
+        void to(long until) {
+            while (!tasks.isEmpty() && tasks.peek().at <= until) {
+                Task t = tasks.poll();
+                now = Math.max(now, t.at);
+                if (!connected) continue;
+                try {
+                    t.job.run(this);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            }
+            now = until;
+        }
+
+        /** The switches only. */
+        List<String> switches() {
+            List<String> out = new ArrayList<>();
+            for (String c : calls) if (c.contains(" switch ")) out.add(c);
+            return out;
+        }
+    }
+
+    @BeforeEach
+    void start() {
+        window.install(p);
+        window.addListener(heard::add);
+        p.connect();
+        p.to(1_000);
+        heard.clear();
+        assertThat(p.calls).isEmpty();                          // the apps are on the window and nothing is shown
+    }
+
+    private void open(int port, int... shown) {
+        p.shown = shown;
+        window.onSession(port, true);
+    }
+
+    private void close(int port, int... shown) {
+        p.shown = shown;
+        window.onSession(port, false);
+    }
+
+    @Test
+    void sessionBringsItsPortAfterTheSettleTime() {
+        open(1, 1);
+        p.to(1_149);
+        assertThat(p.calls).isEmpty();
+        p.to(2_000);
+        assertThat(p.calls).containsExactly("1150 player starts", "1150 before 1", "1150 switch 1", "1150 after 1 true").inOrder();
+        assertThat(window.port()).isEqualTo(1);
+        assertThat(window.session()).isEqualTo(1);
+        assertThat(heard).containsExactly(1);
+
+        p.calls.clear();
+        close(1);
+        p.to(3_000);
+        assertThat(p.calls).containsExactly("2150 before 0", "2150 switch 0", "2150 after 0 true").inOrder();
+        assertThat(window.port()).isEqualTo(InputWindow.NONE);
+        assertThat(heard).containsExactly(1, InputWindow.NONE).inOrder();
+    }
+
+    /** One session hands its port to another: the HDMI app reports closed and opened within the settle time. */
+    @Test
+    void closeAndOpenWithinTheSettleTimeSwitchNothing() {
+        open(1, 1);
+        p.to(2_000);
+        p.calls.clear();
+        close(1);
+        p.to(2_100);
+        open(1, 1);
+        p.to(5_000);
+        assertThat(p.calls).isEmpty();
+        assertThat(window.port()).isEqualTo(1);
+    }
+
+    @Test
+    void fromPortToPortIsOneSwitchAndNoPlayerStart() {
+        open(1, 1);
+        p.to(2_000);
+        p.calls.clear();
+        open(2, 1, 2);
+        close(1, 2);
+        p.to(5_000);
+        assertThat(p.calls).containsExactly("2150 before 2", "2150 switch 2", "2150 after 2 true").inOrder();
+    }
+
+    /** Two ports are shown: the one opened last. When it goes the other one comes back. */
+    @Test
+    void latestOfTwoPorts() {
+        open(2, 2);
+        p.to(2_000);
+        open(1, 1, 2);
+        p.to(3_000);
+        close(1, 2);
+        p.to(4_000);
+        assertThat(p.switches()).containsExactly("1150 switch 2", "2150 switch 1", "3150 switch 2").inOrder();
+    }
+
+    @Test
+    void unknownPortsSendNothingAndAreAskedAgain() {
+        p.shown = null;
+        window.onSession(1, true);
+        p.to(3_000);
+        assertThat(p.calls).isEmpty();
+        assertThat(heard).isEmpty();
+        p.shown = new int[] {1};
+        p.to(4_000);
+        assertThat(p.switches()).containsExactly("3150 switch 1");
+    }
+
+    @Test
+    void neverKnownPortsAreNotAskedForEver() {
+        p.shown = null;
+        p.asked = 0;
+        window.onSession(1, true);
+        p.to(600_000);
+        assertThat(p.asked).isEqualTo(1 + InputWindow.ASK_AGAIN_MAX);
+    }
+
+    @Test
+    void portWithoutAVendorSourceSendsNothing() {
+        open(4, 4);
+        p.to(5_000);
+        assertThat(p.calls).isEmpty();
+    }
+
+    @Test
+    void switchToAPortWaitsForTheEndOfTheStandby() {
+        p.standby = true;
+        open(1, 1);
+        p.to(2_000);
+        window.onScreenOn();
+        p.to(3_000);
+        assertThat(p.calls).isEmpty();
+        assertThat(window.port()).isEqualTo(InputWindow.NONE);
+        assertThat(window.session()).isEqualTo(1);              // the port is known, its picture is not on the window
+        assertThat(heard).containsExactly(1);
+
+        p.standby = false;
+        window.onStandbyEnd();
+        p.to(4_000);
+        assertThat(p.switches()).containsExactly("3150 switch 1");
+    }
+
+    /** The standby became a sleep: the next screen on makes the decision that waited. */
+    @Test
+    void heldSwitchIsMadeAtTheScreenOn() {
+        p.standby = true;
+        open(1, 1);
+        p.to(2_000);
+        p.standby = false;
+        window.onScreenOn();
+        p.to(3_000);
+        assertThat(p.switches()).containsExactly("2150 switch 1");
+    }
+
+    @Test
+    void closeDuringTheStandbyIsSentAtOnce() {
+        open(1, 1);
+        p.to(2_000);
+        p.calls.clear();
+        p.standby = true;
+        close(1);
+        p.to(3_000);
+        assertThat(p.switches()).containsExactly("2150 switch 0");
+        p.standby = false;
+        window.onStandbyEnd();
+        p.to(4_000);
+        assertThat(p.switches()).hasSize(1);
+    }
+
+    @Test
+    void connectReadsTheVendorAgain() {
+        open(1, 1);
+        p.to(2_000);
+        p.calls.clear();
+        p.source = InputWindow.MEDIA;                           // the vendor restarted and forgot the input
+        p.connect();
+        p.to(3_000);
+        assertThat(p.switches()).containsExactly("2000 switch 1");
+
+        p.calls.clear();
+        p.connect();                                            // a reconnect that kept it
+        p.to(4_000);
+        assertThat(p.calls).isEmpty();
+    }
+
+    /** The HDMI app died on HDMI while the HAL was away: the window goes back to the apps. */
+    @Test
+    void connectGivesTheWindowBack() {
+        p.source = 2;
+        p.connect();
+        p.to(2_000);
+        assertThat(p.switches()).containsExactly("1000 switch 0");
+    }
+
+    @Test
+    void callThatDidNotArriveIsTriedAtTheNextEvent() {
+        p.deaf = true;
+        open(1, 1);
+        p.to(2_000);
+        assertThat(window.port()).isEqualTo(InputWindow.NONE);
+        p.deaf = false;
+        window.onSession(1, true);
+        p.to(3_000);
+        assertThat(p.switches()).containsExactly("2150 switch 1");
+    }
+
+    @Test
+    void eventsBeforeTheConnectAreDecidedAtTheConnect() {
+        p.connected = false;
+        open(1, 1);
+        p.to(2_000);
+        assertThat(p.calls).isEmpty();
+        p.connected = true;
+        p.connect();
+        p.to(3_000);
+        assertThat(p.switches()).containsExactly("2000 switch 1");
+    }
+
+    @Test
+    void screenOnOnlyRepairs() {
+        p.source = 1;                                           // HDMI on the window, nobody shows it
+        window.onScreenOn();
+        p.to(2_000);
+        assertThat(p.switches()).containsExactly("1000 switch 0");
+
+        p.calls.clear();
+        p.shown = new int[] {1};                                // shown, the vendor on the apps: the session's own event switches
+        window.onScreenOn();
+        p.to(3_000);
+        assertThat(p.calls).isEmpty();
+
+        p.source = 1;
+        p.shown = null;                                         // not known: left alone
+        window.onScreenOn();
+        p.to(4_000);
+        assertThat(p.calls).isEmpty();
+        assertThat(window.port()).isEqualTo(1);
+    }
+
+    /** A projector whose HDMI app tells the ports: the new one of two is the latest. */
+    @Test
+    void shownPorts() {
+        p.shown = new int[] {2};
+        window.onShown(p.shown);
+        p.to(2_000);
+        p.shown = new int[] {1, 2};
+        window.onShown(p.shown);
+        p.to(3_000);
+        p.shown = new int[] {};
+        window.onShown(p.shown);
+        p.to(4_000);
+        assertThat(p.switches()).containsExactly("1150 switch 2", "2150 switch 1", "3150 switch 0").inOrder();
+    }
+
+    @Test
+    void lateListenerHearsThePortThatIsShown() {
+        open(3, 3);
+        p.to(2_000);
+        List<Integer> late = new ArrayList<>();
+        window.addListener(late::add);
+        assertThat(late).containsExactly(3);
+    }
+
+    @Test
+    void failingListenerDoesNotStopTheOthers() {
+        window.addListener(port -> { throw new IllegalStateException("not ready"); });
+        List<Integer> last = new ArrayList<>();
+        window.addListener(last::add);
+        open(1, 1);
+        p.to(2_000);
+        assertThat(last).containsExactly(1);
+    }
+
+    /** A write for the input on the window: the vendor's answer counts, the HDMI app's only without one. */
+    @Test
+    void onHdmi() {
+        assertThat(window.onHdmi(() -> 2)).isTrue();
+        assertThat(window.onHdmi(() -> InputWindow.MEDIA, "HDMI range")).isFalse();
+        p.shown = new int[] {1};
+        assertThat(window.onHdmi(() -> InputWindow.MEDIA)).isFalse();
+        assertThat(window.onHdmi(() -> { throw new Exception("HAL gone"); })).isTrue();
+        p.shown = new int[] {};
+        assertThat(window.onHdmi(() -> { throw new Exception("HAL gone"); })).isFalse();
+        p.shown = null;
+        assertThat(window.onHdmi(() -> { throw new Exception("HAL gone"); })).isFalse();
+    }
+
+    @Test
+    void withoutAProjectorNothingHappens() {
+        InputWindow idle = new InputWindow();
+        idle.onSession(1, true);
+        idle.onScreenOn();
+        idle.onStandbyEnd();
+        assertThat(idle.port()).isEqualTo(InputWindow.NONE);
+        assertThat(idle.standby()).isFalse();
+        assertThat(idle.onHdmi(() -> 1)).isFalse();
+    }
+}

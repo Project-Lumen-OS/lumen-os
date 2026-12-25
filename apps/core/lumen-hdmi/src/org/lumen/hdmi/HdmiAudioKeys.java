@@ -16,8 +16,6 @@ package org.lumen.hdmi;
 public final class HdmiAudioKeys {
     private HdmiAudioKeys() {}
 
-    /** GmTvManager event types stock tests for these keys. */
-    public static final int EVENT_SIGNAL = 0, EVENT_HOT_PLUG = 1, EVENT_OFF = 4;
     public static final String ON = "xgimi_source_hdmi=1", OFF = "xgimi_source_hdmi=0",
             OFF_DELAYED = "xgimi_source_hdmi_delay=0";
     public static final long DELAY_MS = 500;
@@ -38,14 +36,14 @@ public final class HdmiAudioKeys {
 
     /** An event type with a key rule: the other events need no thread hop. */
     public static boolean handles(int type) {
-        return type == EVENT_SIGNAL || type == EVENT_HOT_PLUG || type == EVENT_OFF;
+        return type == TvEvents.SIGNAL || type == TvEvents.HOT_PLUG || type == TvEvents.OFF;
     }
 
     /** One GmTvManager event: what stock sends for it, nothing for another event or a message that does not parse. */
     public static void onTvEvent(int type, String msg, Source source, Out out) {
-        if (type == EVENT_OFF) { out.now(OFF); return; }
+        if (type == TvEvents.OFF) { out.now(OFF); return; }
         if (msg == null) return;
-        if (type == EVENT_SIGNAL) {
+        if (type == TvEvents.SIGNAL) {
             String[] p = msg.split(":");
             if (p.length < 2 || !"status".equals(p[0])) return;
             if (STABLE.equals(p[1])) {
@@ -54,7 +52,7 @@ public final class HdmiAudioKeys {
                 out.now(OFF);
                 out.later(OFF_DELAYED, DELAY_MS);
             }
-        } else if (type == EVENT_HOT_PLUG) {
+        } else if (type == TvEvents.HOT_PLUG) {
             int unplugged = unpluggedSource(msg);
             if (unplugged == NO_SOURCE) return;
             int current;

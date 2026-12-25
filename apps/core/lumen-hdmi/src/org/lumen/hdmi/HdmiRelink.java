@@ -8,9 +8,10 @@ import android.hardware.hdmi.HdmiDeviceInfo;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
+
+import org.lumen.hdmiports.HdmiPorts;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ import java.util.List;
  * Z9X rebooted and never got a picture (the vendor's getSignalStatus said no picture, getHdmiInfo failed with
  * fail[3], CEC worked: power on, Active Source, remote keys) until the cable was pulled out and put back. Stock has no
  * call that pulses HPD on its own (HdmiLink): its HDMI player only switches the source, which Lumen does too
- * (HdmiSource). The vendor pulls HPD low when it writes another EDID, so this class writes the other stock EDID
+ * (InputWindow). The vendor pulls HPD low when it writes another EDID, so this class writes the other stock EDID
  * version and, {@value HdmiLink#FLIP_HOLD_MS} ms later, the user's version again: the source sees two HPD pulses,
  * reads the EDID again and authenticates again, as after a replug.
  *
@@ -33,11 +34,12 @@ import java.util.List;
  * gets its own 10 s and a source that is off or not there gets nothing), the screen on and out of the lamp-only
  * standby, tvinput still showing the port. The user's version is saved before the flip (commit) and written back
  * after every HAL connect and at the start of every HDMI session, so a crash or a HAL restart in between leaves no
- * foreign EDID; a relink while it is still owed writes it back first and never saves the flipped one (EdidFlip). Sessions come from tvinput's
- * HDMI_EVENT broadcast ({@link #onSessionEvent}, Z9X and HB) or from its polled port provider ({@link #onShownPort},
- * X50 family). Log tag: the host's.
+ * foreign EDID; a relink while it is still owed writes it back first and never saves the flipped one (EdidFlip). The
+ * port on screen comes from {@link InputWindow}. A projector whose signal status or EDID calls nobody has checked does not
+ * install this class.
  */
 public final class HdmiRelink {
+    private static final String TAG = "LumenRelink";
     static final long TICK_MS = 2_000;
     private static final String PREFS = "hdmi_relink";
     private static final String K_PENDING = "pending", K_USER = "user";
@@ -47,8 +49,6 @@ public final class HdmiRelink {
     private static Handler sMain, sWork;
     // main thread state
     private static int sPort;
-    /** sPort for other threads */
-    private static volatile int sShown;
     private static int sGen;
     private static long sNoPictureSince;
     private static long sSourceOnSince;
@@ -71,37 +71,27 @@ public final class HdmiRelink {
         sWork = new Handler(t.getLooper());
         sApp = ctx.getApplicationContext();
         host.onConnect(v -> restorePending(v, "HAL connect"));
-        final Context app = sApp;
-        work(() -> {                                            // a session opened before this process started
-            final int[] ports = host.shownPorts(app);
-            if (ports != null && ports.length > 0) sMain.post(() -> {
-                if (sPort == 0) begin(ports[0]);
-                SourceFollow.onSession(app, ports[0], true);
-            });
-        });
-        Log.i(tag(), "armed: one EDID flip when a powered CEC source gives no picture for " + HdmiLink.NO_LOCK_MS / 1000
+        InputWindow.get().addListener(port -> sMain.post(() -> onPort(port)));
+        Log.i(TAG, "armed: one EDID flip when a powered CEC source gives no picture for " + HdmiLink.NO_LOCK_MS / 1000
                 + " s");
     }
 
     // ================================================================== events (main thread)
 
-    /** game/HdmiEventReceiver: tvinput's session took (active) or released the HDMI hardware of {@code port}. */
-    public static void onSessionEvent(int port, boolean active) {
-        if (sApp == null) return;
-        SourceFollow.onSession(sApp, port, active);             // the watched device turning off puts us to sleep
-        if (active) {
-            if (port == sPort) return;
+    /** The HDMI port that the HDMI app shows, 0 for none. */
+    private static void onPort(int port) {
+        if (port == sPort) return;
+        if (port != InputWindow.NONE) {
             begin(port);
-        } else if (port == sPort) {
-            sGen++;
-            sPort = 0;
-            sShown = 0;
-            sMain.removeCallbacks(TICK);
+            return;
         }
+        sGen++;
+        sPort = InputWindow.NONE;
+        sMain.removeCallbacks(TICK);
     }
 
     /**
-     * A vendor GmTvManager event (any thread, the host's TV event sink): a signal report other than stable makes the
+     * A vendor GmTvManager event (any thread, a sink of {@link TvEvents}): a signal report other than stable makes the
      * next tick read again, a stable one pauses the reads. The clock of "no picture" follows both: until 2026-12-25 a stable
      * report left it running, and the next short pause of the source, such as the switch of the game mode, was "no picture for
      * 54 s" at once and got a relink in the middle of the vendor's own EDID change (RS30, PS5: a black screen).
@@ -109,12 +99,12 @@ public final class HdmiRelink {
     public static void onTvEvent(int type, String msg) {
         final Handler main = sMain;
         if (sApp == null || main == null) return;
-        final int s = HdmiLink.afterEvent(HdmiLink.UNKNOWN, type, msg);
-        if (s == HdmiLink.UNKNOWN) return;
+        final int s = type == TvEvents.SIGNAL ? TvEvents.status(msg) : HdmiLink.UNKNOWN;
+        if (s < 0) return;
         main.post(() -> {
             if (sPort == 0 || s == sKnown) return;
             if (!HdmiLink.readDue(sKnown) && HdmiLink.readDue(s)) {
-                Log.i(tag(), "HDMI " + sPort + " vendor signal status " + s + ": signal reads again");
+                Log.i(TAG, "HDMI " + sPort + " vendor signal status " + s + ": signal reads again");
             }
             sKnown = s;
             sNoPictureSince = HdmiLink.noPictureSince(sNoPictureSince, s, SystemClock.uptimeMillis());
@@ -123,29 +113,14 @@ public final class HdmiRelink {
     }
 
     /**
-     * Hosts without the session broadcast (X50 family: tvinput's port provider, polled): the HDMI port on the video
-     * window now, -1 for none. Main thread.
-     */
-    public static void onShownPort(int port) {
-        if (sApp == null) return;
-        if (port > 0) onSessionEvent(port, true);
-        else if (sPort != 0) onSessionEvent(sPort, false);
-    }
-
-    /** The HDMI port of the session now, 0 for none (Lumen Core's hdmi_audio: which input reads its EDID). Any thread. */
-    public static int shownPort() {
-        return sShown;
-    }
-
-    /**
      * Lumen Core's hdmi_audio changed the files behind the inputs' EDID: {@code port}, the input on screen, reads its EDID
      * again by the relink's own flip and write back (two HPD pulses, the user's version kept, EdidFlip). Not counted as
-     * a relink. False when no host, or {@code port} is not the session's port now. Any thread.
+     * a relink. False when no host, or {@code port} is not the one on screen now. Any thread.
      */
     public static boolean reloadShown(int port, String why) {
         final RelinkHost host = sHost;
-        if (host == null || port <= 0 || port != sShown) return false;
-        Log.i(tag(), "HDMI " + port + " EDID read again: " + why);
+        if (host == null || port == InputWindow.NONE || port != InputWindow.get().session()) return false;
+        Log.i(TAG, "HDMI " + port + " EDID read again: " + why);
         return host.run(v -> flip(v, port));
     }
 
@@ -153,7 +128,6 @@ public final class HdmiRelink {
         if (STORE.pending()) sHost.run(v -> restorePending(v, "HDMI " + port + " session"));   // owed since a failed write back
         sGen++;
         sPort = port;
-        sShown = port;
         sNoPictureSince = 0;
         sSourceOnSince = 0;
         sSessionRelinks = 0;
@@ -172,7 +146,7 @@ public final class HdmiRelink {
         try {
             tick();
         } catch (Throwable t) {
-            Log.w(tag(), "tick: " + t);
+            Log.w(TAG, "tick: " + t);
         }
     };
 
@@ -181,7 +155,7 @@ public final class HdmiRelink {
         final int gen = sGen;
         if (port == 0) return;
         sMain.postDelayed(TICK, TICK_MS);
-        if (!awake()) {                                         // asleep or in the standby: the clocks start again
+        if (!SleepSource.awake(sApp)) {                         // asleep or in the standby: the clocks start again
             sNoPictureSince = 0;
             sSourceOnSince = 0;
             sKnown = HdmiLink.UNKNOWN;
@@ -197,7 +171,7 @@ public final class HdmiRelink {
     private static void onStatus(int port, int gen, int status) {
         long now = SystemClock.uptimeMillis();
         if (status != sLastStatus) {
-            Log.i(tag(), "HDMI " + port + " signal status " + status + (HdmiLink.stable(status)
+            Log.i(TAG, "HDMI " + port + " signal status " + status + (HdmiLink.stable(status)
                     ? " (stable): signal reads paused until the vendor reports a change" : ""));
             sLastStatus = status;
         }
@@ -224,22 +198,22 @@ public final class HdmiRelink {
         sSourceOnSince = HdmiLink.since(sSourceOnSince, on, now);
         final long noPictureMs = now - sNoPictureSince;
         final long onMs = sSourceOnSince == 0 ? -1 : now - sSourceOnSince;
-        if (!HdmiLink.relinkNow(noPictureMs, onMs, awake(), true, sSessionRelinks, sBootRelinks)) return;
+        if (!HdmiLink.relinkNow(noPictureMs, onMs, SleepSource.awake(sApp), true, sSessionRelinks, sBootRelinks)) return;
         // the tvinput provider only when everything else says relink
         sChecking = true;
         work(() -> {
-            final boolean streaming = contains(sHost.shownPorts(app), port);
+            final boolean streaming = contains(HdmiPorts.shown(app), port);
             sMain.post(() -> {
                 sChecking = false;
                 if (gen != sGen || port != sPort || sNoPictureSince == 0) return;
-                if (!HdmiLink.relinkNow(noPictureMs, onMs, awake(), streaming, sSessionRelinks, sBootRelinks)) {
-                    Log.i(tag(), "HDMI " + port + " no picture for " + noPictureMs / 1000 + " s, no relink (tvinput shows it "
+                if (!HdmiLink.relinkNow(noPictureMs, onMs, SleepSource.awake(sApp), streaming, sSessionRelinks, sBootRelinks)) {
+                    Log.i(TAG, "HDMI " + port + " no picture for " + noPictureMs / 1000 + " s, no relink (tvinput shows it "
                             + streaming + ")");
                     return;
                 }
                 sSessionRelinks++;
                 sBootRelinks++;
-                Log.i(tag(), "HDMI " + port + " no picture for " + noPictureMs / 1000 + " s, CEC source on for " + onMs / 1000
+                Log.i(TAG, "HDMI " + port + " no picture for " + noPictureMs / 1000 + " s, CEC source on for " + onMs / 1000
                         + " s: relink " + sBootRelinks + "/" + HdmiLink.MAX_PER_BOOT);
                 sHost.run(v -> flip(v, port));
             });
@@ -252,7 +226,7 @@ public final class HdmiRelink {
         try {
             return v.signalStatus();
         } catch (Throwable t) {
-            Log.d(tag(), "signal status: " + t);
+            Log.d(TAG, "signal status: " + t);
             return null;
         }
     }
@@ -262,8 +236,8 @@ public final class HdmiRelink {
         if (EdidFlip.flip(g, STORE, LOG, SystemClock::sleep, sHost.edidFirst(), sHost.edidSecond(), port) < 0) return;
         // always write the user's version back (also after a failed write: it may have reached the vendor)
         boolean queued = sHost.runDelayed(v -> restorePending(v, "relink"), HdmiLink.FLIP_HOLD_MS,
-                () -> Log.w(tag(), "HAL not connected: the user's EDID goes back at the next HDMI session or connect"));
-        if (!queued) Log.w(tag(), "restore not queued: the user's EDID goes back at the next HDMI session or connect");
+                () -> Log.w(TAG, "HAL not connected: the user's EDID goes back at the next HDMI session or connect"));
+        if (!queued) Log.w(TAG, "restore not queued: the user's EDID goes back at the next HDMI session or connect");
     }
 
     /** HAL thread: the saved user version back (read back), then the mark is cleared (EdidFlip.restore). */
@@ -296,24 +270,19 @@ public final class HdmiRelink {
     };
 
     private static final EdidFlip.Log LOG = new EdidFlip.Log() {
-        @Override public void info(String line) { Log.i(tag(), line); }
+        @Override public void info(String line) { Log.i(TAG, line); }
 
-        @Override public void warn(String line) { Log.w(tag(), line); }
+        @Override public void warn(String line) { Log.w(TAG, line); }
     };
 
     // ================================================================== helpers
-
-    static String tag() {
-        RelinkHost h = sHost;
-        return h == null ? "LumenRelink" : h.tag();
-    }
 
     private static void work(Runnable r) {
         sWork.post(() -> {
             try {
                 r.run();
             } catch (Throwable t) {
-                Log.w(tag(), "worker: " + t);
+                Log.w(TAG, "worker: " + t);
             }
         });
     }
@@ -321,22 +290,6 @@ public final class HdmiRelink {
     private static SharedPreferences prefs() {
         Context app = sApp;
         return app == null ? null : app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    /** The screen is on and the lamp-only standby is not running. */
-    /** The family flag of the {@code <Inactive Source>} rule (RelinkHost, off on every family). */
-    static boolean inactiveSourceSleep() {
-        RelinkHost h = sHost;
-        return h != null && h.inactiveSourceSleep();
-    }
-
-    static boolean awake() {
-        try {
-            PowerManager pm = sApp.getSystemService(PowerManager.class);
-            if (pm != null && !pm.isInteractive()) return false;
-        } catch (Throwable ignored) {
-        }
-        return !sHost.standby();
     }
 
     /** Worker thread: a CEC device behind {@code port} (not us) reports power on or turning on. */
@@ -353,7 +306,7 @@ public final class HdmiRelink {
                 }
             }
         } catch (Throwable t) {
-            Log.w(tag(), "CEC devices: " + t);
+            Log.w(TAG, "CEC devices: " + t);
         }
         return false;
     }

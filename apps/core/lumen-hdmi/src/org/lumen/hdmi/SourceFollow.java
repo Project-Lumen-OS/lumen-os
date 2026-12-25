@@ -14,21 +14,23 @@ import android.util.Log;
 import java.util.List;
 
 /**
- * The projector sleeps when the HDMI device being watched turns off (SourceOff decides), on every model whose app
- * runs HdmiRelink: the session events reach it through {@link HdmiRelink#onSessionEvent} (Z9X, HB, RS 20 through
- * HDMI_EVENT, the X50 family through the polled port provider). Only while the stock switch is on: XGIMI's "HDMI
+ * The projector sleeps when the HDMI device being watched turns off (SourceOff decides). The port on screen comes from
+ * {@link InputWindow}. Only while the stock switch is on: XGIMI's "HDMI
  * devices control the projector" writes tv_send_standby_on_sleep with the wake (newsettings
  * SignalRepository.setDeviceAutoStart -> GimiCommonService.setHdmiCecAutoDeviceOffEnabled), Lumen's "Turn off HDMI
  * devices with the projector" row writes the same setting. The sleep is the call an incoming {@code <Standby>} makes
  * (HdmiControlService.standby: goToSleep with reason HDMI), so the projector's sleep path is the same (lamp off, STR,
- * and the framework's {@code <Standby>} to the other devices that this switch asks for). Main thread for the events,
- * one worker for the binder reads. Never throws.
+ * and the framework's {@code <Standby>} to the other devices that this switch asks for). A projector that does not leave
+ * its sleep to Android gives its own ({@link #install(Context, Runnable)}). Main thread for the events, one worker for the
+ * binder reads. Never throws.
  */
 public final class SourceFollow {
+    private static final String TAG = "LumenFollow";
     private static Handler sMain, sWork;
+    private static Runnable sSleep;
     private static Context sApp;
     // main thread state
-    private static volatile int sPort;
+    private static int sPort;
     private static int sGen;
     private static final SourceOff RULE = new SourceOff();
     /** The stock switch (CEC on and tv_send_standby_on_sleep), read once per viewing and on a change; null = read. */
@@ -36,50 +38,43 @@ public final class SourceFollow {
     /** Uptime of the last read of the switch: read again after {@link SourceOff#SWITCH_READ_MS}. */
     private static volatile long sFollowAt;
 
-    /** The rule behind the family flag (RelinkHost.inactiveSourceSleep, off everywhere): main thread. */
+    /** The rule behind {@link InactiveSleep#ON}: main thread. */
     private static final InactiveSleep INACTIVE = new InactiveSleep();
 
     private SourceFollow() {}
 
-    /** The HDMI port on screen now, 0 = none (any thread). */
-    static int shownPort() {
-        return sPort;
+    /** App start, once: the projector sleeps as Android does (SleepSource). */
+    public static void install(Context ctx) {
+        final Context app = ctx.getApplicationContext();
+        install(app, () -> SleepSource.goToSleep(app, PowerManager.GO_TO_SLEEP_REASON_HDMI, 0));
     }
 
-    /** A key of the projector app (main thread): nothing pending of the {@code <Inactive Source>} rule sleeps. */
-    public static void onUserKey() {
-        INACTIVE.key();
+    /** App start, once: {@code sleep} puts this projector to sleep, on a worker thread. */
+    public static void install(Context ctx, Runnable sleep) {
+        if (sApp != null) return;
+        sApp = ctx.getApplicationContext();
+        sSleep = sleep;
+        sMain = new Handler(Looper.getMainLooper());
+        HandlerThread t = new HandlerThread("lumen-follow");
+        t.start();
+        sWork = new Handler(t.getLooper());
+        sWork.post(SourceFollow::listen);
+        InputWindow.get().addListener(port -> sMain.post(() -> onPort(port)));
     }
 
-    /** HdmiRelink (main thread): tvinput shows {@code port} now (active) or gave it back. */
-    static void onSession(Context app, int port, boolean active) {
-        if (app == null || port <= 0) return;
-        if (sMain == null) {
-            sApp = app.getApplicationContext();
-            sMain = new Handler(Looper.getMainLooper());
-            HandlerThread t = new HandlerThread("lumen-follow");
-            t.start();
-            sWork = new Handler(t.getLooper());
-            sWork.post(SourceFollow::listen);
-        }
-        if (active) {
-            if (port == sPort) return;
-            sGen++;
-            sPort = port;
-            RULE.reset();
-            INACTIVE.reset();
-            sFollow = null;
-            sMain.removeCallbacks(TICK);
-            sMain.postDelayed(TICK, SourceOff.FIRST_READ_MS);
-            sMain.removeCallbacks(ITICK);
-            if (HdmiRelink.inactiveSourceSleep()) sMain.postDelayed(ITICK, InactiveSleep.READ_MS);
-        } else if (port == sPort) {
-            sGen++;
-            sPort = 0;
-            INACTIVE.reset();
-            sMain.removeCallbacks(TICK);
-            sMain.removeCallbacks(ITICK);
-        }
+    /** Main thread: the HDMI port that the HDMI app shows, 0 for none. */
+    private static void onPort(int port) {
+        if (port == sPort) return;
+        sGen++;
+        sPort = port;
+        INACTIVE.reset();
+        sMain.removeCallbacks(TICK);
+        sMain.removeCallbacks(ITICK);
+        if (port == InputWindow.NONE) return;
+        RULE.reset();
+        sFollow = null;
+        sMain.postDelayed(TICK, SourceOff.FIRST_READ_MS);
+        if (InactiveSleep.ON) sMain.postDelayed(ITICK, InactiveSleep.READ_MS);
     }
 
     private static final Runnable TICK = SourceFollow::tick;
@@ -94,15 +89,15 @@ public final class SourceFollow {
                 final boolean follow = follow();
                 sMain.post(() -> decide(port, gen, powers, follow));
             } catch (Throwable t) {
-                Log.w(HdmiRelink.tag(), "follow read: " + t);
+                Log.w(TAG, "follow read: " + t);
             }
         });
     }
 
     private static void decide(int port, int gen, int[] powers, boolean follow) {
         if (gen != sGen || port != sPort) return;
-        if (!RULE.read(powers, follow, HdmiRelink.awake())) return;
-        Log.i(HdmiRelink.tag(), "HDMI " + port + ": the device being watched turned off (CEC power standby after on):"
+        if (!RULE.read(powers, follow, SleepSource.awake(sApp))) return;
+        Log.i(TAG, "HDMI " + port + ": the device being watched turned off (CEC power standby after on):"
                 + " the projector follows it");
         sleep();
     }
@@ -110,21 +105,21 @@ public final class SourceFollow {
     private static void sleep() {
         sWork.post(() -> {
             try {
-                SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);
+                sSleep.run();
             } catch (Throwable t) {
-                Log.w(HdmiRelink.tag(), "follow sleep: " + t);
+                Log.w(TAG, "follow sleep: " + t);
             }
         });
     }
 
     private static final Runnable ITICK = SourceFollow::inactiveTick;
 
-    /** Main, only with the family flag on: one read of the CEC history on the worker, InactiveSleep decides. */
+    /** Main, only with {@link InactiveSleep#ON}: one read of the CEC history on the worker, InactiveSleep decides. */
     private static void inactiveTick() {
         final int port = sPort, gen = sGen;
-        if (port == 0 || !HdmiRelink.inactiveSourceSleep()) return;
+        if (port == InputWindow.NONE) return;
         sMain.postDelayed(ITICK, InactiveSleep.READ_MS);
-        final boolean awake = HdmiRelink.awake();
+        final boolean awake = SleepSource.awake(sApp);
         sWork.post(() -> {
             try {
                 final boolean on = follow();
@@ -133,12 +128,12 @@ public final class SourceFollow {
                 sMain.post(() -> {
                     if (gen != sGen || port != sPort) return;
                     if (!INACTIVE.read(SystemClock.uptimeMillis(), dump, behind, on, awake)) return;
-                    Log.i(HdmiRelink.tag(), "HDMI " + port + ": <Inactive Source> and not back in "
+                    Log.i(TAG, "HDMI " + port + ": <Inactive Source> and not back in "
                             + InactiveSleep.WAIT_MS / 1000 + " s, no key: the projector follows it");
                     sleep();
                 });
             } catch (Throwable t) {
-                Log.w(HdmiRelink.tag(), "follow history: " + t);
+                Log.w(TAG, "follow history: " + t);
             }
         });
     }
@@ -196,7 +191,7 @@ public final class SourceFollow {
             HdmiControlManager m = sApp.getSystemService(HdmiControlManager.class);
             if (m != null) m.addHdmiCecEnabledChangeListener(sWork::post, name -> sFollow = null);
         } catch (Throwable t) {
-            Log.w(HdmiRelink.tag(), "follow listener: " + t);
+            Log.w(TAG, "follow listener: " + t);
         }
     }
 }

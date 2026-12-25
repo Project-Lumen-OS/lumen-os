@@ -2,13 +2,15 @@
 package org.lumen.hdmi;
 
 /**
- * A rule the owner has not decided on yet (family data flag Family.INACTIVE_SOURCE_SLEEP, off on every family): the
+ * A rule the owner has not decided on yet ({@link #ON}, off on every projector): the
  * watched device says {@code <Inactive Source>} and does not come back as the active source within
  * {@value #WAIT_MS} ms while the standby switch is on and no key was pressed: the projector sleeps. Plain Java over the
- * CEC history of dumpsys hdmi_control (CecLog), which SourceFollow reads every {@value #READ_MS} ms only while the
- * flag is on, a port is shown and the switch is on (no read at all with the flag off). Nothing is sent to any device.
+ * CEC history of dumpsys hdmi_control (CecLog), which SourceFollow reads every {@value #READ_MS} ms only while the rule
+ * is on, a port is shown and the switch is on (no read at all with the rule off). Nothing is sent to any device.
  */
 public final class InactiveSleep {
+    /** Off until the owner decides (2026-11-26). With it on the keys of the projector have to reach {@link #key}. */
+    static final boolean ON = false;
     public static final long WAIT_MS = 5_000;
     public static final long READ_MS = 2_500;
 

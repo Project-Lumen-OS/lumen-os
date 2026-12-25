@@ -39,6 +39,16 @@ public final class SleepSource {
         sPrepare = p;
     }
 
+    /** The screen is on and no standby with the light off runs. */
+    static boolean awake(Context ctx) {
+        try {
+            PowerManager pm = ctx.getSystemService(PowerManager.class);
+            if (pm != null && !pm.isInteractive()) return false;
+        } catch (Throwable ignored) {
+        }
+        return !InputWindow.get().standby();
+    }
+
     /** Before any Lumen sleep, as stock: {@link #tvTakesSource}, then the family's vendor sleep step. */
     public static void beforeSleep(Context ctx) {
         tvTakesSource(ctx);
@@ -53,7 +63,7 @@ public final class SleepSource {
 
     /** The standby begins (before its black screen): remember whether an HDMI picture was up. */
     public static void standbyBegins() {
-        sShownAtStandby = SourceFollow.shownPort() > 0;
+        sShownAtStandby = InputWindow.get().session() != InputWindow.NONE;
     }
 
     /** The standby ended awake. */
@@ -64,7 +74,7 @@ public final class SleepSource {
     /** Before any Lumen sleep: {@code <Active Source>} 0.0.0.0 when an HDMI picture is up, as stock going Home. */
     public static void tvTakesSource(Context ctx) {
         try {
-            boolean shown = SourceFollow.shownPort() > 0 || sShownAtStandby;
+            boolean shown = InputWindow.get().session() != InputWindow.NONE || sShownAtStandby;
             HdmiControlManager m = ctx == null ? null : ctx.getSystemService(HdmiControlManager.class);
             boolean cecOn = m != null && m.getHdmiCecEnabled() == HdmiControlManager.HDMI_CEC_CONTROL_ENABLED;
             if (!SleepCec.tvTakesSource(cecOn, shown)) return;

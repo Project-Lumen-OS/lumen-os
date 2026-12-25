@@ -1,10 +1,35 @@
 # lumen-hdmi
 
-The HDMI link of every projector app, written once (Z9X, Z9X HB, X50 Ultra, Ultra Max, RS30 Ultra Max, Titan):
+HDMI of every projector app, written once (Z9X, RS 20 line, Z9X HB, Play 6, all MT9681 projectors).
+
+## The input on the video window (InputWindow)
+
+The vendor's TV input HAL only hands out a sideband handle. On stock the HDMI player connects its port to the video window
+itself and gives the window back when it leaves. The HDMI app of Lumen makes no vendor calls, so `InputWindow` follows the
+ports it shows. It is the only class that switches the window, and the only one that knows what is on it:
+
+- `port()`: the HDMI port on the window, by the vendor's source. `session()`: the port that the HDMI app shows, also while a
+  standby holds the switch. `onHdmi(...)`: the check right before a write that the vendor keeps for the input on the window.
+- `addListener`: hears the port after every decision. The relink, `SourceFollow`, `SleepSource` and the Play 6 use it.
+- `Host` and `Vendor`: what a projector supplies, its HAL thread, its ports and calls, its steps around a switch.
+  `GmpfInputWindow` (IGmpf 696 / 698, HB GmTvManager 4 / 3: Z9X, RS 20, HB, Play 6), `X50InputWindow` (GmTvManager 4 / 3).
+
+The rules (settle time, latest of two ports, unknown ports, standby, connect, repair at the screen on) are in the class
+comment and in `InputWindowTest`. How the news arrives: Z9X, HB, RS 20 and Play 6 get the HDMI app's HDMI_EVENT broadcast
+(`onSession`). The MT9681 projectors watch its provider (`HdmiPorts.watchShown`, `onShown`), which announces a session at once.
+An HDMI app of an older image does not announce and is asked every second while the screen is on.
+
+## The vendor's TV events (TvEvents)
+
+The vendor keeps one callback per client. The app registers `TvEvents.dispatch` once (`GmpfTvEvents` after every connect,
+`X50VendorEvents` once per vendor binder), and each part adds its sink at the start. A sink that fails does not keep an event
+from the others.
+
+## The HDMI link
 
 - `HdmiLink` (plain Java): getSignalStatus 3 = a stable picture, the no-picture clock, the game profile gate, the
   relink decision and the EDID flip to another stock version and back.
-- `HdmiRelink` (Android): the cable replug made by the projector. While tvinput shows an HDMI port, the vendor signal
+- `HdmiRelink` (Android): the cable replug made by the projector. While an HDMI port is shown, the vendor signal
   status is read every 2 s; after 10 s without a picture while a CEC source behind the port has reported power on
   for 10 s too, one EDID flip (the other stock version, the user's again 2 s later), one per session, three per boot.
   The user's version is saved first and written back after every HAL connect.
@@ -14,8 +39,7 @@ The HDMI link of every projector app, written once (Z9X, Z9X HB, X50 Ultra, Ultr
   data: that feature value. The vendor picks the game files (edid21, edid20 with 120 Hz, FreeSync) itself from the
   game mode, its speed, VRR and FreeSync: no row writes them (the design notes).
 - `RelinkHost`: what a model supplies, data and plumbing only: its HAL thread, getSignalStatus / get / setEdidVersion
-  with its stock values, its lamp-only standby, tvinput's shown ports. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 /
-  TV 106, gmpf rules' EDID values 0 / 1), X50 family: `X50RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
+  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), X50 family: `X50RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
   `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`
@@ -24,17 +48,16 @@ The HDMI link of every projector app, written once (Z9X, Z9X HB, X50 Ultra, Ultr
   GmTvManager listener, on its own thread "lumen-hdmi-audio" in the vendor's order, never behind the model's HAL thread
   (a user report). An app installs it with a reader of getCurrentInputSource that works off its HAL thread (Z9X and
   HB: `Hal.readNow`, X50 family: `X50RelinkHost.audioSource`) and hands it the vendor events. Every family: the stock
-  XRMService of the Z9X, HB, X50, RS30 and Titan sends the same keys (Play 6: Lumen has no GmTvManager listener there).
+  XRMService of the Z9X, HB, X50, RS30 and Titan sends the same keys.
 
-Sessions: Z9X and HB hear tvinput's HDMI_EVENT broadcast (`HdmiRelink.onSessionEvent`), the X50 family polls
-tvinput's port provider in `HdmiSource` (`HdmiRelink.onShownPort`). The Z9X / HB GameProfile asks `HdmiLink.gameReady`.
+The Play 6 installs neither the relink nor the audio keys: nobody has checked its signal status call. The Z9X / HB
+GameProfile asks `HdmiLink.gameReady`.
 
-Tests: `sh apps/core/lumen-hdmi/test/run.sh` (rules, EdidModes, HdmiAudioKeys, HdmiAudioReplayTest: HdmiAudio in virtual time over the android stubs of `test/sim`, a recorded Z9X session with slow HAL calls injected, the relink and HdmiAudio compiled against the platform headers, the wiring of
-every model).
+Tests: `./gradlew :lumen-hdmi:check` (docs/TESTING.md), the recorded sessions and CEC traces are in `test/fixtures`.
 
 ## The projector follows the watched device (SourceOff, SourceFollow)
 
-While tvinput shows an HDMI port (the same session events as the relink), `SourceFollow` reads the framework's CEC
+While the HDMI app shows a port, `SourceFollow` reads the framework's CEC
 power status cache every 5 s and `SourceOff` decides: a source behind that port (recorder, tuner, playback; never the
 TV, an audio system or a switch) that was on or turning on during this viewing and then reports standby on two reads
 in a row puts the projector to sleep with `GO_TO_SLEEP_REASON_HDMI`, the call an incoming `<Standby>` makes, so the
@@ -45,30 +68,29 @@ writes the same setting. Why the cache and not the message: the maintainer's PS5
 the previous port, and apps never see it, while `<Active Source>` and `<Report Power Status>` (the TV asks every
 source once a minute) land in the cache. Delay: 23 s (power off) and 43 s (rest mode) after its `<Inactive Source>`
 in the live traces, i.e. the next minute poll plus two reads. Replays:
-`test/source_off_traces.tsv` (PS5 rest, PS5 power off, Yandex Station `<Standby>` and `<Inactive Source>`, a soundbar
+`test/fixtures/source_off_traces.tsv` (PS5 rest, PS5 power off, Yandex Station `<Standby>` and `<Inactive Source>`, a soundbar
 and a console behind one port, a source asleep when opened, another port).
 
 ## Before the sleep: the TV is the active source again (SleepCec, SleepSource)
 
 Stock goes Home on every sleep (XgimiWindowManagerDomestic.reallyGoToSleep: launchHome, then goToSleep), so the HDMI
 picture leaves first and the bus shows `<Active Source>` 0F:82:00:00 274 ms before the framework's ARC termination
-and `<Standby>` (a tester's sniffer, `test/cec_stock_x50_sleep.txt`). Lumen slept with the picture up and that frame was
-missing (`test/cec_x50_live_sleep.txt`). `SleepSource.goToSleep` is the one Android sleep of every Lumen path
+and `<Standby>` (a tester's sniffer, `test/fixtures/cec_stock_x50_sleep.txt`). Lumen slept with the picture up and that frame was
+missing (`test/fixtures/cec_x50_live_sleep.txt`). `SleepSource.goToSleep` is the one Android sleep of every Lumen path
 (standby, power key, idle, CEC veto, the watched device turning off): with CEC on and an HDMI port on screen (or on
 screen when the standby began, `standbyBegins`), `HdmiTvClient.selectDevice(ADDR_INTERNAL)` first (the framework
 sends the frame only while a device is the active source), then goToSleep at once; the framework's standby frames
 follow when the display is off. The X50 family presses the system power key for its standby: `tvTakesSource` before
 the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the X50 family) is covered by the HDMI input app (apps/tvinput)
 (ExitSelect: the internal source at once when the session ends while Android is not interactive). Independent of the
-standby switch, as stock. run.sh fails on any `goToSleep(SystemClock...)` outside SleepSource. Tests: `SleepCecTest`
-(both traces, the AOSP standby model checked on the live trace).
+standby switch, as stock. The Play 6 sleeps with the lamp-only standby unless its STR switch is on, so its watched device
+puts it to sleep the way its power key does (`SourceFollow.install(ctx, sleep)`). Tests: `SleepCecTest` (both traces, the AOSP standby model checked on the live trace).
 
-## The <Inactive Source> rule (InactiveSleep), off on every family
+## The <Inactive Source> rule (InactiveSleep), off on every projector
 
 Owner direction pending: the watched device says `<Inactive Source>` and is not back (`<Active Source>`, its `<Text
 View On>` / `<Image View On>`) within 5 s, no key (a key sent to a device in the history, or a projector key),
-standby switch on: the projector sleeps. Behind `Family.INACTIVE_SOURCE_SLEEP` (RelinkHost.inactiveSourceSleep),
-false everywhere: with it off nothing is read. With it on, SourceFollow reads the CEC history of dumpsys hdmi_control
+standby switch on: the projector sleeps. Behind `InactiveSleep.ON`, which is false: with it off nothing is read. With it on, SourceFollow reads the CEC history of dumpsys hdmi_control
 every 2.5 s while a port is shown and the switch is on (no HAL call, nothing sent); sleep 5 to 7.5 s after the
 message. Replays: `InactiveSleepTest` on both live PS5 histories.
 

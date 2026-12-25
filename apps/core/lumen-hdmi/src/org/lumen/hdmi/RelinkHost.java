@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.hdmi;
 
-import android.content.Context;
-
 import java.util.function.Consumer;
 
 /**
- * One projector's side of the HDMI relink ({@link HdmiRelink}): its vendor calls on its own HAL thread, its stock EDID
- * versions, its lamp-only standby and tvinput's shown ports. Z9X / HB: source/GmpfRelinkHost (IGmpf 592 / TV 106,
- * 660 / 661 and TV 39 / 40), X50 family: X50RelinkHost (TV 106, TV 39 / 40). The relink logic itself is not here.
+ * One projector's side of the HDMI relink ({@link HdmiRelink}): its vendor calls on its own HAL thread and its stock EDID
+ * versions. Z9X / HB: source/GmpfRelinkHost (IGmpf 592 / TV 106, 660 / 661 and TV 39 / 40), X50 family: X50RelinkHost
+ * (TV 106, TV 39 / 40). The relink logic itself is not here.
  */
 public interface RelinkHost {
     /** The vendor HAL as the relink uses it, on the host's HAL thread only. */
@@ -32,9 +30,6 @@ public interface RelinkHost {
         T run(Vendor v) throws Exception;
     }
 
-    /** Log tag of this model's relink lines. */
-    String tag();
-
     /** The flip order: the first stock version, else the second (HdmiLink.flipTo). */
     int edidFirst();
 
@@ -51,17 +46,4 @@ public interface RelinkHost {
 
     /** {@code j} on the HAL thread after every connect of the HAL (a host without connects: once, now). */
     void onConnect(Job j);
-
-    /** The lamp-only standby runs (the screen looks off while Android is awake). */
-    boolean standby();
-
-    /**
-     * Family data (Family.INACTIVE_SOURCE_SLEEP, false on every family until the maintainer decides): the projector sleeps
-     * when the watched device says {@code <Inactive Source>} and is not back within 5 s, no key pressed
-     * (InactiveSleep; reads the CEC history only while on).
-     */
-    boolean inactiveSourceSleep();
-
-    /** tvinput's shown HDMI ports: [] none, null unknown. Never the main thread. */
-    int[] shownPorts(Context ctx);
 }

@@ -72,7 +72,7 @@ public final class SwitchBlank {
 
     /** A GmTvManager event (the model's HAL thread): the signal status of the shown input. */
     public void onTvEvent(int type, String msg, Out o) {
-        if (!enabled || !onHdmi || type != 0 || msg == null) return;
+        if (!enabled || !onHdmi || type != TvEvents.SIGNAL || msg == null) return;
         if (msg.equals("status:3")) {
             job++;
             o.later(SIGNAL_ON_MS, () -> o.screen(true));
