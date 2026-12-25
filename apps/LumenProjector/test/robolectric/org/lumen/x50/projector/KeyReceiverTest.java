@@ -29,12 +29,14 @@ import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.voice.AssistantHost;
 import org.lumen.remote.keys.KeyBinds;
+import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.voice.Assistant;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -109,6 +111,38 @@ public final class KeyReceiverTest {
         event(KeyEvent.ACTION_UP, GEAR, 900);
         event(KeyEvent.ACTION_UP, GEAR_HOLD, 950);
         assertThat(started()).containsExactly("EyeCardActivity");
+    }
+
+    /** The remotes of the stock send another number for it. */
+    @Test public void theGearOfAStockRemoteIsTheGear() {
+        screen(GUARD, HOME);
+        press(KeyEvent.KEYCODE_MOVE_HOME);
+        assertThat(started()).containsExactly("EyeCardActivity");
+        screen(HOME);
+        event(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MOVE_HOME, 0);
+        event(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MOVE_HOME, 900);
+        assertThat(started()).containsExactly(Settings.ACTION_SETTINGS);
+    }
+
+    /** As on the stock: the next input comes when the key goes down, and a key that is held is one press. */
+    @Test public void theSourceKeyStepsOnceWhenItGoesDown() {
+        screen(HOME);
+        event(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TV_INPUT, 0);
+        assertThat(sourceSteps()).isEqualTo(1);
+        new KeyReceiver().onReceive(app, new Intent(Intent.ACTION_GLOBAL_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT,
+                new KeyEvent(down, down + 400, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TV_INPUT, 1)));
+        event(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TV_INPUT, 900);
+        assertThat(sourceSteps()).isEqualTo(1);
+        press(KeyEvent.KEYCODE_TV_INPUT);
+        assertThat(sourceSteps()).isEqualTo(2);
+    }
+
+    /** This Android has no input to go to, and each step says so. */
+    private static int sourceSteps() {
+        AppProcess.settle();
+        int n = 0;
+        for (ShadowLog.LogItem l : ShadowLog.getLogsForTag("LumenSource")) if (l.msg.startsWith("key: no HDMI input")) n++;
+        return n;
     }
 
     @Test public void aHeldGearOpensTheSettingsOfAndroidOnce() {
