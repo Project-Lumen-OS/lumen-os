@@ -52,7 +52,7 @@ public final class MenuProfile {
     public static final Set<String> PQ_ITEMS = set("brightness", "contrast", "saturation", "sharpness");
 
     private static final Set<String> TOP = set("schema", "device", "model", "adapter", "features", "hints", "keys",
-            "game_menu", "sections", "pending", "note");
+            "game_menu", "sections", "pending");
     /**
      * A choice whose options have an order of their own (levels, numbers, on and off, times): {"ordered": true}, LEFT /
      * RIGHT stop at its ends as stock. Without it a choice is a list of named modes that goes round ({@link #wraps}).
@@ -65,11 +65,11 @@ public final class MenuProfile {
      * and an on switch with no mode used yet goes to it ({@link #stockOption}).
      */
     public static final String STOCK = "stock";
-    private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "note", "summary", "support", "jack",
+    private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "summary", "support", "jack",
             "name", "iface", "chart", ORDERED, STOCK);
     /** The vendor hotspot interface of network.hotspot (ro.vendor.wifi.sap.interface of the stock dumps: ap0). */
     private static final java.util.regex.Pattern IFACE = java.util.regex.Pattern.compile("[a-z]+[0-9]+");
-    private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "note", "gated", "sound",
+    private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "gated", "sound",
             "vrr_top_speed", "cs", "ar_wide");
 
     private final String device, model, adapter;

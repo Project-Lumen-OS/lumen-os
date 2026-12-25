@@ -9,6 +9,8 @@ package org.lumen.imageplan
  * why, and its hint goes too. `hints`, `keys` and `game_menu` are merged key by key, and null takes a key away. In `sections` a layer may
  * give the stock order of two sections. Any other key is replaced. A layer that only repeats what it inherits is refused: a copy
  * stops following the layer below it.
+ *
+ * A `note` is for the reader of a layer: where the facts were found out. It may stand at the top, in a row and in `game_menu`, and none goes into the package.
  */
 internal object ProjectorMenu {
     const val PLACE = "assets/lumen_menu/menu.json"
@@ -20,15 +22,17 @@ internal object ProjectorMenu {
     private const val SECTIONS = "sections"
     private const val GROUPS = "groups"
     private const val HINTS = "hints"
+    private const val GAME = "game_menu"
+    private const val NOTE = "note"
     /** Which rows of the shared sections a layer may add. Only the widest layer says it, for a check of the old tree. */
     private const val MODEL_ROWS = "model_rows"
-    private val order = listOf("schema", "device", "model", "adapter", "note", FEATURES, HINTS, "keys", "game_menu", SECTIONS, "pending")
-    private val replaced = setOf("schema", "device", "model", "adapter", "note", "pending")
+    private val order = listOf("schema", "device", "model", "adapter", FEATURES, HINTS, "keys", GAME, SECTIONS, "pending")
+    private val replaced = setOf("schema", "device", "model", "adapter", NOTE, "pending")
     /** Only the layer of the model itself names the device. */
     private val ownOnly = setOf("device", "model")
     /** Merged key by key. The names here come first, in this order, and any other one stays in the order of the layers. */
     private val keyed: Map<String, List<String>> = mapOf(HINTS to emptyList<String>(), "keys" to listOf("gear_short", "gear_long", "eye_gear_short"),
-        "game_menu" to listOf("enabled", "gated", "items", "sound", "themes", "cec_detect", "vrr_top_speed", "note"))
+        GAME to listOf("enabled", "gated", "items", "sound", "themes", "cec_detect", "vrr_top_speed"))
     private val stockOrder = setOf("keystone", "picture")
     private val sectionParts = listOf("stock", GROUPS)
 
@@ -85,6 +89,8 @@ internal object ProjectorMenu {
             table.putAll(sorted)
         }
         if (layers.any { SECTIONS in it.of }) single[SECTIONS] = Json.Table(sections.mapValues { (_, own) -> Json.Table(sectionParts.filter { it in own }.associateWith { own.getValue(it) }) })
+        tables[GAME]?.remove(NOTE)
+        tables[FEATURES]?.replaceAll { _, row -> if (row is Json.Table && NOTE in row.of) Json.Table(row.of - NOTE) else row }
         for ((key, table) in tables) single[key] = Json.Table(table)
         return order.filter { it in single }.associateWith { single.getValue(it) }
     }

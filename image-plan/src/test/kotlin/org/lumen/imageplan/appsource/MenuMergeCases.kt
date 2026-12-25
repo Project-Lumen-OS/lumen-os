@@ -12,7 +12,7 @@ private const val OWN = "devices/neutral/menu.json"
 
 private val layers = mapOf(
     BASE to """{"schema": 2, "note": "wide", "model_rows": ["x"], "features": {"a": {"n": 1}, "b": {}, "c": {"list": [1, -20, true, null]}}, "hints": {"b": "pic", "a": "pic"}, "keys": {"eye_gear_short": "e", "gear_long": "l"}, "pending": []}""",
-    LINE to """{"include": "$BASE", "features": {"b": {"n": 2}, "d": {}, "e": {"t": "\u00e4\u0001 \"q\" \\ \/"}}, "after": {"d": "a"}, "off": {"c": "not here"}, "hints": {"a": null}, "keys": {"gear_short": "s"},
+    LINE to """{"include": "$BASE", "features": {"b": {"n": 2}, "d": {"note": "found in a tree"}, "e": {"t": "\u00e4\u0001 \"q\" \\ \/"}}, "after": {"d": "a"}, "off": {"c": "not here"}, "hints": {"a": null}, "keys": {"gear_short": "s"},
         "sections": {"picture": {"groups": [["b", "d"], ["a"]], "stock": "tree"}}, "note": "line"}""",
     OWN to """{"include": "$LINE", "device": "neutral", "model": "N", "off": {"b": "no such panel"}, "sections": {"picture": {"stock": "own tree"}}, "game_menu": {"note": "n", "enabled": true}}""")
 
@@ -22,7 +22,6 @@ private val merged = """
       "schema": 2,
       "device": "neutral",
       "model": "N",
-      "note": "line",
       "features": {
         "a": {"n": 1},
         "d": {},
@@ -30,7 +29,7 @@ private val merged = """
       },
       "hints": {},
       "keys": {"gear_short": "s", "gear_long": "l", "eye_gear_short": "e"},
-      "game_menu": {"enabled": true, "note": "n"},
+      "game_menu": {"enabled": true},
       "sections": {
         "picture": {
           "stock": "own tree",
