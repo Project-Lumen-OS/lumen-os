@@ -304,6 +304,16 @@ public final class X50GameTest {
             ok("own values kept: the re-send sends VRR, no 147 over them (" + r + ")",
                     !h.sent("setGamePictureMode") && h.sent("setVRRModeEnable")
                             && r.startsWith("sent vrr (the user's own values of the game picture lead, no pic)"));
+            for (boolean on : new boolean[] {false, true}) {    // the vendor's own game mode start has put the contrast on
+                h = new Fake();
+                h.prop = new int[] {0, 1, 0};
+                h.hdrType = 1;
+                h.contrast = on;
+                h.hwContrast = true;
+                r = seq.reassert(h, 1);
+                ok("own values kept: no 147, the contrast is " + on + " in the hardware as its switch (" + r + ")",
+                        !h.sent("setGamePictureMode") && h.hwContrast == on && h.contrast == on);
+            }
             h = new Fake();
             h.prop = new int[] {0, 1, 0};
             h.hdrType = 1;
