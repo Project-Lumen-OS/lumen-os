@@ -81,29 +81,16 @@ public final class ProKeyRule {
     }
 
     /**
-     * The rows a key can take on a professional page built from the profile (the X50 family's picture.settings): the
-     * kind of the view MenuController.addRow makes for {@code f} there, null for none or a row that takes no key. A
-     * choice of exactly off, on is a switch (eye protection with modes too); a choice with a list of its own (the
-     * picture mode) or drawn as radio rows takes none; the picture sliders are one row each ({@link FeatureId#pq}).
+     * The rows a key can take on a professional page built from the profile (the X50 family's picture.settings), by the row
+     * the menu makes for {@code f} there: null for none and for a row that takes no key (a list or radio rows, a reset, a
+     * readout).
      */
     public static Kind kindOf(FeatureId f, MenuProfile p) {
-        if (f == FeatureId.PICTURE_CUSTOM_NEW || f == FeatureId.BOOST || f == FeatureId.LAMP) return null;   // no row
-        if (f == FeatureId.PICTURE_MODE || f == FeatureId.PICTURE_ANTI_RBE_MODE || f == FeatureId.PROJECTION_MODE) {
-            return null;                                  // a list of its own or radio rows
+        switch (RowForm.of(f, p)) {
+            case SWITCH: case MODES: return Kind.FLIP;
+            case STEPS: case SLIDER: case SLIDERS: return Kind.BAR;
+            case OPENS: return Kind.OPEN;
+            default: return null;
         }
-        if (f == FeatureId.SOUND_OUTPUT) return Kind.OPEN;  // its own page
-        if (f == FeatureId.EYE) return Kind.FLIP;
-        switch (f.kind) {
-            case TOGGLE: return Kind.FLIP;
-            case CHOICE: return isSwitch(f, p) ? Kind.FLIP : Kind.BAR;
-            case SLIDER: return Kind.BAR;
-            case SCREEN: case PAGE: return Kind.OPEN;
-            default: return null;                         // ACTION (a reset), INFO, TILE
-        }
-    }
-
-    private static boolean isSwitch(FeatureId f, MenuProfile p) {
-        List<String> o = p.options(f);
-        return o.size() == 2 && o.get(0).equals("off") && o.get(1).equals("on");
     }
 }
