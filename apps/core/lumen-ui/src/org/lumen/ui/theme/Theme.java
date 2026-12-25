@@ -1263,7 +1263,7 @@ public final class Theme {
         /** Inside a card, sheet, dialog or panel: top and bottom padding. */
         @ThemeDimen public static final int CARD_PAD_V = 24;
         /** Inside a small chip, badge or tab: side padding. */
-        @ThemeDimen public static final int CHIP_PAD_H = 40;
+        @ThemeDimen public static final int CHIP_PAD_H = 12;
         /** Inside a small chip, badge or tab: top and bottom padding. */
         @ThemeDimen public static final int CHIP_PAD_V = 6;
         /** A window or card from the screen's edge. */
@@ -1452,12 +1452,8 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_PAD_H_FOCUS = 64;
         /** Variant of CHIP_PAD_H: UpdateChip: the update chip in Home's corner, before its icon and after its dot. */
         @ThemeDimen public static final int CHIP_PAD_H_HOME_UPDATE = 20;
-        /** Variant of CHIP_PAD_H: LauncherStep. */
-        @ThemeDimen public static final int CHIP_PAD_H_SETUP = 12;
         /** Variant of CHIP_PAD_H: StoreStyle. */
         @ThemeDimen public static final int CHIP_PAD_H_STORE_BADGE = 9;
-        /** Variant of CHIP_PAD_H: StoreStyle. */
-        @ThemeDimen public static final int CHIP_PAD_H_STORE_TAG = 12;
         /** Variant of CHIP_PAD_V: FocusCard. */
         @ThemeDimen public static final int CHIP_PAD_V_FOCUS = 32;
         /** Variant of EDGE: ListPanel. */

@@ -49,6 +49,9 @@ public final class CecVendorWake {
         SWITCHES
     }
 
+    /** One change of a switch and the write of the flag that follows it: nobody who hears of the change writes in between. */
+    static final Object CHANGE = new Object();
+
     private static SafeHandler sWorker;
     private static volatile Context sApp;
     private static volatile CecWakeFlag.Vendor sVendor;
@@ -142,7 +145,9 @@ public final class CecVendorWake {
             if (m != null) m.addHdmiCecEnabledChangeListener(worker()::post, name -> {
                 if (sPowerOff) return;
                 List<String> log = new ArrayList<>();
-                CecWakeFlag.catchUp(sVendor, CecSettings.masterOn(sApp), CecSettings.wakeOn(sApp), "HDMI-CEC switched elsewhere", log);
+                synchronized (CHANGE) {
+                    CecWakeFlag.catchUp(sVendor, CecSettings.masterOn(sApp), CecSettings.wakeOn(sApp), "HDMI-CEC switched elsewhere", log);
+                }
                 log(log);
             });
         } catch (Throwable t) {

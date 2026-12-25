@@ -43,7 +43,7 @@ final class StoreStyle {
             NAME_GAP = Theme.Space.TEXT_GAP;
     static final TextStyle NAME = Theme.Text.TITLE, STATE = Theme.Text.STORE_STATE;
     static final int STATE_ICON = 28, STATE_GAP = Theme.Space.ICON_GAP_STORE_STATE;
-    static final int TAG_H = 34, TAG_PAD = Theme.Space.CHIP_PAD_H_STORE_TAG, TAG_RADIUS = Theme.Radius.CHIP,
+    static final int TAG_H = 34, TAG_PAD = Theme.Space.CHIP_PAD_H, TAG_RADIUS = Theme.Radius.CHIP,
             TAG_STROKE = Theme.Stroke.W2;
     static final TextStyle TAG = Theme.Text.STORE_STRONG;
     static final int RING = Theme.Stroke.W5, RING_GAP = Theme.Stroke.W5;

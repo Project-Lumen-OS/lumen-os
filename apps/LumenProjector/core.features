@@ -50,5 +50,8 @@ texts-play6         res/values*/strings_p6.xml
 corners             src/org/lumen/projector/geometry/AcceptedLine.java src/org/lumen/projector/geometry/CornerSession.java src/org/lumen/projector/geometry/Corners.java src/org/lumen/projector/geometry/CornersIo.java
 corners             src/org/lumen/projector/panel/CornerPanel.java src/org/lumen/projector/panel/CornerView.java res/values*/strings_corners.xml
 rotation            src/org/lumen/projector/panel/RotateIo.java src/org/lumen/projector/panel/RotatePanel.java res/values*/strings_rotation.xml
-zoom                src/org/lumen/projector/geometry/ShiftIo.java src/org/lumen/projector/geometry/Zoom*.java src/org/lumen/projector/panel/ZoomKind.java
+zoom                src/org/lumen/projector/geometry/ShiftIo.java src/org/lumen/projector/geometry/ZoomIo.java src/org/lumen/projector/geometry/ZoomScale.java
+zoom                src/org/lumen/projector/geometry/ZoomSession.java src/org/lumen/projector/panel/ZoomKind.java
 zoom                src/org/lumen/projector/panel/ZoomPanel.java res/values*/strings_zoom.xml
+# the steps of the optical zoom without a screen, for the network API: a motor that Lumen steps by itself
+zoom-steps          src/org/lumen/projector/geometry/ZoomSteps.java

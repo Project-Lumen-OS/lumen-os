@@ -144,7 +144,7 @@ public final class ShownPortsTest {
         HdmiStateProvider.onSessionHardware(app, 2, false);
         settle();
         assertThat(heard.get(heard.size() - 1)).isEqualTo("[1]");
-        assertThat(shadowOf(thread.getLooper()).isIdle()).isTrue();         // no question waits for its time
+        assertThat(shadowOf(thread.getLooper()).getNextScheduledTaskTime()).isEqualTo(Duration.ZERO);     // no question waits for its time
     }
 
     /** The process of the HDMI app died with its sessions: the new one says so at its start. */

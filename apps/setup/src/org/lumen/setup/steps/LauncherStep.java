@@ -123,7 +123,7 @@ public class LauncherStep extends Step {
             TextView badge = Ui.text(ctx(), Theme.Text.CHIP, Ui.BG);
             badge.setText(s(R.string.launcher_recommended));
             badge.setBackground(Ui.roundRect(Ui.TEXT, Theme.Radius.CHIP));
-            badge.setPadding(Ui.px(Theme.Space.CHIP_PAD_H_SETUP), Ui.px(Theme.Space.CHIP_PAD_V), Ui.px(Theme.Space.CHIP_PAD_H_SETUP), Ui.px(Theme.Space.CHIP_PAD_V));
+            badge.setPadding(Ui.px(Theme.Space.CHIP_PAD_H), Ui.px(Theme.Space.CHIP_PAD_V), Ui.px(Theme.Space.CHIP_PAD_H), Ui.px(Theme.Space.CHIP_PAD_V));
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bl.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
             head.addView(badge, bl);

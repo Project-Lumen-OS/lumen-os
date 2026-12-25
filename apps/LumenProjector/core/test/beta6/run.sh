@@ -26,7 +26,7 @@ SG=$HERE/src/org/lumen/projector/power/StrGate.java
 [ -f "$SG" ] || SG=$GSI/apps/LumenProjector/core/src/org/lumen/projector/power/StrGate.java
 PS=$HERE/test/power/stubs
 OUT2=$(mktemp -d)
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT2" "$SG" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT2" "$SG" "${SG%/*}/UpdateBusy.java" \
   "$SN/StrNoticeRules.java" "$SN/StrNoticeKind.java" "$T/StrNoticeTest.java" \
   "$PS/android/content/Context.java" "$PS/android/content/BroadcastReceiver.java" "$PS/android/content/Intent.java" \
   "$PS/android/content/IntentFilter.java" "$PS/android/os/SystemProperties.java" "$PS/android/os/SystemClock.java" \

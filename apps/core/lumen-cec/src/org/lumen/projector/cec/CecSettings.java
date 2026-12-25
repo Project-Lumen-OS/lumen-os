@@ -74,10 +74,12 @@ public final class CecSettings {
         HdmiControlManager m = hm(c);
         if (m == null) return false;
         try {
-            m.setHdmiCecEnabled(on ? HdmiControlManager.HDMI_CEC_CONTROL_ENABLED
-                    : HdmiControlManager.HDMI_CEC_CONTROL_DISABLED);
-            Log.i(TAG, "setting: HDMI-CEC " + (on ? "on" : "off"));
-            CecVendorWake.follow(c, "HDMI-CEC " + (on ? "on" : "off"));
+            synchronized (CecVendorWake.CHANGE) {                  // the listener of the switch waits for the write
+                m.setHdmiCecEnabled(on ? HdmiControlManager.HDMI_CEC_CONTROL_ENABLED
+                        : HdmiControlManager.HDMI_CEC_CONTROL_DISABLED);
+                Log.i(TAG, "setting: HDMI-CEC " + (on ? "on" : "off"));
+                CecVendorWake.follow(c, "HDMI-CEC " + (on ? "on" : "off"));
+            }
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "setHdmiCecEnabled: " + t);
