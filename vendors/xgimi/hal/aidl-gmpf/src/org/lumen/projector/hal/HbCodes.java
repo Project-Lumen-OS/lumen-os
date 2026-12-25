@@ -42,6 +42,7 @@ final class HbCodes {
             .put(GET_CURRENT_ZOOM_STEP2, GmpfCall.GET_CURRENT_ZOOM_STEP2)
             .put(GET_DARK_BOOST_STATE, GmpfCall.GET_DARK_BOOST_STATE)
             .put(GET_DISP_COLOR_SPACE, GmpfCall.GET_DISP_COLOR_SPACE)
+            .put(GET_DISP_OUTPUT_FPS, GmpfCall.GET_DISP_OUTPUT_FPS)
             .put(GET_DLP_LUMENS_LEVEL, GmpfCall.GET_DLP_LUMENS_LEVEL)
             .put(GET_DLP_LUMENS_MODE, GmpfCall.GET_DLP_LUMENS_MODE)
             .put(GET_DYNAMIC_BLACK_TYPE, GmpfCall.GET_DYNAMIC_BLACK_TYPE)

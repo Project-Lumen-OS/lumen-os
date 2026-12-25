@@ -43,6 +43,8 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     private static final int GAMMA_INDEX_MAX = 8, GAMMA_CURVE_MIN = 10, GAMMA_CURVE_MAX = 17;
     /** Game picture of the game menu: 0 Standard, 1 FPS, 2 RPG, 3 RTS, 4 Sports. */
     public static final int GAME_PICTURE_MAX = 4;
+    /** setGamingSoundEffectMode: 190 off, 191 surround, 192 story. */
+    private static final int GAME_SOUND_OFF = 190, GAME_SOUND_STORY = 192;
     /** The HDMI source of the game menu calls (stock TV.inputToInt): 1 HDMI 1, 2 HDMI 2. */
     private static final int HDMI_1 = 1, HDMI_2 = 2;
     /** The action of the stock power menu's "Turn off screen" (PowerUtils.shutScreen). */
@@ -132,55 +134,70 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     }
 
     /** getVRREnableState(hdmi) == 1 (stock reads -1 as off). */
-    public boolean vrrOn(int hdmi) throws RemoteException { return readVrr(hdmi) == ON; }
+    public boolean vrrOn(int hdmi) throws RemoteException { return getVrrState(hdmi) == ON; }
 
     /** setAllmEnable(bool): true = switch to game mode on ALLM content. */
     public boolean setAllmAutoSwitch(boolean on) throws RemoteException { return wire.boolRetBool(key(SET_ALLM_ENABLE), on); }
 
     // ------------------------------------------------------------------ game menu (stock xhplayer GameModeApi / OtherViewModel)
-    // Every projector names these for its own game menu adapter (Z9xGameIo, HbGameIo); the wire is the same.
+    // For the HDMI input 1 or 2, sent by the app's game/GmpfGameHal while the game mode runs there, and read back.
 
     /** getAllmStatus(hdmi): the ALLM flag now received on that HDMI input. */
-    protected final boolean readAllmStatus(int hdmi) throws RemoteException {
+    public boolean getAllmStatus(int hdmi) throws RemoteException {
         wire.ready();
         return wire.i32RetBool(key(GET_ALLM_STATUS), hdmi(hdmi));
     }
 
     /** getVRREnableState(hdmi) -> stock 0 off / 1 on (-1 when unknown). */
-    protected final int readVrr(int hdmi) throws RemoteException {
+    public int getVrrState(int hdmi) throws RemoteException {
         wire.ready();
         return wire.i32RetI32(key(GET_VRR_ENABLE_STATE), hdmi(hdmi));
     }
 
     /** setVRRModeEnable(0 | 1, hdmi). */
-    protected final int writeVrr(boolean on, int hdmi) throws RemoteException {
+    public int setVrrState(boolean on, int hdmi) throws RemoteException {
         wire.ready();
         return wire.i32I32RetI32(key(SET_VRR_MODE_ENABLE), on ? ON : OFF, hdmi(hdmi));
     }
 
     /** getGamePictureMode(hdmi) -> 0..GAME_PICTURE_MAX (-1 when unknown). */
-    protected final int readGamePicture(int hdmi) throws RemoteException {
+    public int getGamePicture(int hdmi) throws RemoteException {
         wire.ready();
         return wire.i32RetI32(key(GET_GAME_PICTURE_MODE), hdmi(hdmi));
     }
 
     /** setGamePictureMode(mode, hdmi). */
-    protected final int writeGamePicture(int mode, int hdmi) throws RemoteException {
+    public int setGamePicture(int mode, int hdmi) throws RemoteException {
         wire.ready();
         return wire.i32I32RetI32(key(SET_GAME_PICTURE_MODE), gamePicture(mode), hdmi(hdmi));
     }
 
     /** getDarkBoostState(game picture, hdmi): one value per game picture in the vendor. */
-    protected final boolean readDarkBoost(int gamePicture, int hdmi) throws RemoteException {
+    public boolean getDarkScenes(int gamePicture, int hdmi) throws RemoteException {
         wire.ready();
         return wire.i32I32RetBool(key(GET_DARK_BOOST_STATE), gamePicture(gamePicture), hdmi(hdmi));
     }
 
     /** setDarkBoostOnoff(on, game picture, hdmi). */
-    protected final int writeDarkBoost(boolean on, int gamePicture, int hdmi) throws RemoteException {
+    public int setDarkScenes(boolean on, int gamePicture, int hdmi) throws RemoteException {
         wire.ready();
         return wire.boolI32I32RetI32(key(SET_DARK_BOOST_ONOFF), on, gamePicture(gamePicture), hdmi(hdmi));
     }
+
+    /** getGamingSoundEffectMode() -> 190 off, 191 surround, 192 story (0 read as off). */
+    public int getGameSound() throws RemoteException {
+        wire.ready();
+        return wire.retI32(key(GET_GAMING_SOUND_EFFECT_MODE));
+    }
+
+    /** setGamingSoundEffectMode(190..192). */
+    public boolean setGameSound(int mode) throws RemoteException {
+        wire.ready();
+        return wire.i32RetBool(key(SET_GAMING_SOUND_EFFECT_MODE), checkRange("game sound", mode, GAME_SOUND_OFF, GAME_SOUND_STORY));
+    }
+
+    /** getDispOutputFps(): the output frame rate (stock FPS overlay while VRR is on). */
+    public int getOutputFps() throws RemoteException { return wire.retI32(key(GET_DISP_OUTPUT_FPS)); }
 
     private static int hdmi(int v) { return checkRange("hdmi source", v, HDMI_1, HDMI_2); }
 

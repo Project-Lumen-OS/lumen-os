@@ -3,10 +3,7 @@ package org.lumen.projector.hal;
 
 import static org.lumen.hal.gmpf.GmpfOp.DO_KEYSTONE_RATIO;
 import static org.lumen.hal.gmpf.GmpfOp.GET_CURRENT_ZOOM_LIMIT_STEP;
-import static org.lumen.hal.gmpf.GmpfOp.GET_GAMING_SOUND_EFFECT_MODE;
-import static org.lumen.hal.gmpf.GmpfOp.SET_GAMING_SOUND_EFFECT_MODE;
 import static org.lumen.hal.gmpf.GmpfOp.SET_KST_PREPARE;
-import static org.lumen.hal.gmpf.utils.Args.checkRange;
 
 import android.os.RemoteException;
 
@@ -14,8 +11,8 @@ import android.os.RemoteException;
  * Gmpf2Client of the Z9X: the shared IGmpf2 client (Gmpf2Base) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf2/default
  * a SEPARATE interface from IGmpf with its own codes (they overlap IGmpf numbers with another meaning: never mix
- * the two clients), and the Z9X calls of its own: the keystone ratio reset, the optical zoom limit position, the game
- * sound and setKstPrepare of the manual keystone screen. Registered by the same vendor service as IGmpf. Connection:
+ * the two clients), and the Z9X calls of its own: the keystone ratio reset, the optical zoom limit position and
+ * setKstPrepare of the manual keystone screen. Registered by the same vendor service as IGmpf. Connection:
  * on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
  * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt, 279 getExtDecInfo.
  */
@@ -35,8 +32,6 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
     private static final int KST_PREPARE_KEYSTONE = 0;
     /** doKeystoneRatio argument of the stock keystone reset: the ratio back to default. */
     private static final int KEYSTONE_RATIO_RESET = 3;
-    /** setGamingSoundEffectMode: 190 off, 191 surround, 192 story. */
-    private static final int GAME_SOUND_OFF = 190, GAME_SOUND_STORY = 192;
 
     public Gmpf2Client() {
         super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, Z9xRules.RULES);
@@ -70,47 +65,4 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
 
     /** 14 SetOpticalZoomLimitStep(step), as stock ZoomUtils; ZoomGuard.checkLimitStep refuses (nothing sent) otherwise. */
     public int setOpticalZoomLimitStep(int step) throws RemoteException { return writeZoomLimitStep(step); }
-
-    // ------------------------------------------------------------------ v6.2 game module, Lumen game menu (2026-11-11)
-    // The stock Z9X game menu (vendor xhplayer, stock analysis) sends these with exactly the
-    // arguments allowed by Gmpf2Base. Caller: panel.GameMenu through Z9xGameIo (apps/core/lumen-gamemenu/test
-    // counts it), and only while game mode runs on that HDMI input. Every write there is read back with the getter here.
-
-    /** 310 getAllmStatus(source 1|2). Caller: game.GameProfile. */
-    public boolean getAllmStatus(int hdmiSource) throws RemoteException { return readAllmStatus(hdmiSource); }
-
-    /** 300 getVRREnableState(source 1|2) -> stock 0 off / 1 on (-1 read as off). */
-    public int getVrrState(int hdmiSource) throws RemoteException { return readVrr(hdmiSource); }
-
-    /** 301 setVRRModeEnable(state 0|1, source 1|2) (stock GameModeApi.setVrr). */
-    public int setVrrState(boolean on, int hdmiSource) throws RemoteException { return writeVrr(on, hdmiSource); }
-
-    /** 298 getGamePictureMode(source 1|2) -> 0 standard, 1 FPS, 2 RPG, 3 RTS, 4 sports (-1 read as 0). */
-    public int getGamePicture(int hdmiSource) throws RemoteException { return readGamePicture(hdmiSource); }
-
-    /** 299 setGamePictureMode(mode 0..4, source 1|2) (stock GameModeApi.setPictureMode). */
-    public int setGamePicture(int mode, int hdmiSource) throws RemoteException { return writeGamePicture(mode, hdmiSource); }
-
-    /** 296 getDarkBoostState(game picture 0..4, source 1|2) -> bool (stock OtherViewModel). */
-    public boolean getDarkScenes(int gamePicture, int hdmiSource) throws RemoteException {
-        return readDarkBoost(gamePicture, hdmiSource);
-    }
-
-    /** 297 setDarkBoostOnoff(on, game picture 0..4, source 1|2): one value per game picture in the vendor. */
-    public int setDarkScenes(boolean on, int gamePicture, int hdmiSource) throws RemoteException {
-        return writeDarkBoost(on, gamePicture, hdmiSource);
-    }
-
-    /** 1 getGamingSoundEffectMode() -> 190 off, 191 surround, 192 story (0 read as off). */
-    public int getGameSound() throws RemoteException {
-        wire.ready();
-        return wire.retI32(key(GET_GAMING_SOUND_EFFECT_MODE));
-    }
-
-    /** 2 setGamingSoundEffectMode(190..192) (stock GameModeApi.setGameSoundEffect). */
-    public boolean setGameSound(int mode) throws RemoteException {
-        wire.ready();
-        return wire.i32RetBool(key(SET_GAMING_SOUND_EFFECT_MODE),
-                checkRange("game sound", mode, GAME_SOUND_OFF, GAME_SOUND_STORY));
-    }
 }

@@ -259,11 +259,9 @@ public final class P6WireTrace {
         step("struct", r(true, floats(-10f, 10f, 11f, 0f)), "g2.getScreenRotation()");
         step("struct", r(19.5f), "g2.getPowerSupplyVoltage()");
         step("struct", r(-12.5f), "g2.getStandVerticalAngle()");
-        // stock sequences: the keystone reset (129 only after a 6), the game option written back as read
+        // the stock keystone reset (129 only after a 6)
         step("sequence", r(6, true), "g.resetKeystone()");
         step("sequence", r(5), "g.resetKeystone()");
-        step("sequence", r(3, true), "g.applyGameModeOption()");
-        step("sequence", r(-1, false), "g.applyGameModeOption()");
         // every argument of the equalizer and the light levels at and beyond its bounds
         int[][] peq = {{1, -120, 50, 5}, {13, 60, 20000, 160}, {0, 0, 1000, 10}, {14, 0, 1000, 10}, {1, -121, 1000, 10},
                 {1, 61, 1000, 10}, {1, 0, 49, 10}, {1, 0, 20001, 10}, {1, 0, 1000, 4}, {1, 0, 1000, 161}};

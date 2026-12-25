@@ -43,6 +43,7 @@ public enum GmpfOp {
     GET_CURRENT_ZOOM_STEP2("getCurrentZoomStep2"),
     GET_DARK_BOOST_STATE("getDarkBoostState"),
     GET_DISP_COLOR_SPACE("getDispColorSpace"),
+    GET_DISP_OUTPUT_FPS("getDispOutputFps"),
     GET_DLP_LUMENS_LEVEL("getDlpLumensLevel"),
     GET_DLP_LUMENS_MODE("getDlpLumensMode"),
     GET_DOLBY_VISION_PIC_MODE("getDolbyVisionPicMode"),

@@ -31,14 +31,6 @@ public final class WireTrace {
     private static String dev;
     private static Object g, g2;
     private static final StringBuilder OUT = new StringBuilder();
-    /** HB names of the shared game calls before they took the Z9X names. */
-    private static final Map<String, String> RENAMED = new TreeMap<>();
-    static {
-        RENAMED.put("getVrr", "getVrrState");
-        RENAMED.put("setVrr", "setVrrState");
-        RENAMED.put("getDarkBoost", "getDarkScenes");
-        RENAMED.put("setDarkBoost", "setDarkScenes");
-    }
 
     public static void main(String[] a) throws Exception {
         dev = a[0];
@@ -93,14 +85,14 @@ public final class WireTrace {
                 for (int s : seeds) {
                     Wire.clock += 100_000;
                     final Object[] fa = args;
-                    block(e.getKey() + show(args) + " s" + s, s, () -> m.invoke(recv, fa), e.getKey());
+                    block(e.getKey() + show(args) + " s" + s, s, () -> m.invoke(recv, fa));
                 }
             }
         }
     }
 
     private static String key(Method m) {
-        StringBuilder k = new StringBuilder(RENAMED.getOrDefault(m.getName(), m.getName())).append('(');
+        StringBuilder k = new StringBuilder(m.getName()).append('(');
         Class<?>[] t = m.getParameterTypes();
         for (int i = 0; i < t.length; i++) {
             if (values(t[i]) == null) return null;
@@ -232,7 +224,7 @@ public final class WireTrace {
     private static Object call(String name, Object... args) throws Exception {
         for (Object o : new Object[] {g, g2}) {
             for (Method m : o.getClass().getMethods()) {
-                String n = RENAMED.getOrDefault(m.getName(), m.getName());
+                String n = m.getName();
                 if (n.equals(name) && m.getParameterCount() == args.length) {
                     try {
                         return m.invoke(o, args);
@@ -421,7 +413,7 @@ public final class WireTrace {
                     Wire.SCRIPT.add("value");
                     on.invoke(cb, code, new HwParcel(), new HwParcel(), 0);
                     return null;
-                }, "callback");
+                });
             }
         } else {
             for (int code : new int[] {1, 0x00FFFFFF, 0x00FFFFFE, 77}) {
@@ -433,7 +425,7 @@ public final class WireTrace {
                     Parcel rp = Parcel.obtain();
                     boolean ok = ((android.os.IBinder) cb).transact(code, d, rp, 1);
                     return ok + " reply " + rp.dataSize();
-                }, "callback");
+                });
             }
         }
     }
@@ -459,16 +451,16 @@ public final class WireTrace {
     }
 
     private static void block(String title, Call c) {
-        block(title, 0, c, title);
+        block(title, 0, c);
     }
 
-    private static void block(String title, int seed, Call c, String key) {
+    private static void block(String title, int seed, Call c) {
         Wire.LOG.clear();
         Wire.reset(seed);
         String res;
         try {
             Object v = c.run();
-            res = "= " + value(key, v);
+            res = "= " + value(v);
         } catch (Throwable t) {
             Throwable x = t instanceof InvocationTargetException ? t.getCause() : t;
             res = "! " + x.getClass().getSimpleName() + ": " + x.getMessage();
@@ -479,10 +471,7 @@ public final class WireTrace {
         OUT.append("  ").append(res).append('\n');
     }
 
-    private static String value(String key, Object v) {
-        if (dev.equals("hb") && key.startsWith("getVrrState")) {
-            return "eq1 " + (v instanceof Boolean ? (Boolean) v : ((Integer) v) == 1);
-        }
+    private static String value(Object v) {
         if (v == null) return "null";
         if (v instanceof int[]) return Arrays.toString((int[]) v);
         if (v instanceof float[]) return Arrays.toString((float[]) v);

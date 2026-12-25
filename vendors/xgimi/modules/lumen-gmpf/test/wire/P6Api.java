@@ -39,7 +39,6 @@ final class P6Api {
     static void init() {
         g = new Play6Gmpf(proxy(FocusEventSink.class));
         g2 = new Play6Gmpf2();
-        put("g.applyGameModeOption()", a -> g.applyGameModeOption());
         put("g.applyKeystonePoints(Play6KstPoint)", a -> g.applyKeystonePoints((Play6KstPoint) a[0]));
         put("g.autoKst()", a -> g.autoKst());
         put("g.checkKeystonePoints(Play6KstPoint)", a -> g.checkKeystonePoints((Play6KstPoint) a[0]));
@@ -66,6 +65,7 @@ final class P6Api {
         put("g.getEdidVersion()", a -> g.getEdidVersion());
         put("g.getEyeProtection()", a -> g.getEyeProtection());
         put("g.getGameModeOption()", a -> g.getGameModeOptionRaw());
+        put("g.setGameModeOption(int)", a -> g.setGameModeOptionRaw(i(a, 0)));
         put("g.getGreenGain()", a -> g.getWb(WbItem.GREEN_GAIN));
         put("g.getGreenOffset()", a -> g.getWb(WbItem.GREEN_OFFSET));
         put("g.getHdmiAutoSwitch()", a -> g.getHdmiAutoSwitch());
