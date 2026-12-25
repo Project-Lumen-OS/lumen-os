@@ -1299,8 +1299,8 @@ public final class Theme {
          */
         public static final TextStyle TITLE_LIVE_STEP = new TextStyle(Type.T44, Weight.MEDIUM, Type.L1_18, 0f);
         /**
-         * Variant of TITLE: RotatePanel, Play6ZoomShiftPanel, ZoomShiftPanel +2 (the system face (EdgeGrid / panel
-         * text)); kept at today's size: its role is 30 % or more away (open question) (40 px, regular 400)
+         * Variant of TITLE: RotatePanel, Play6ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at
+         * today's size: its role is 30 % or more away (open question) (40 px, regular 400)
          */
         public static final TextStyle TITLE_PANEL = new TextStyle(Type.T40, Weight.REGULAR);
         /**

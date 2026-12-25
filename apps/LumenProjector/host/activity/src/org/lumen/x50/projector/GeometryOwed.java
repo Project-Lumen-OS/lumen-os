@@ -11,7 +11,7 @@ import java.util.Map;
  * on while keys move the picture), the move auto keystone paused (MotionDetectionManager 15 temporarySwitchTrigger(2,
  * false)) and SystemManager 147 setPushPullScreenState(1). The next process start sends what is still owed, in the
  * stock KeyStoneWind.hideKstWind order (185, 15, 147), as the Z9X pages do with their markers (ManualKeystonePanel,
- * OpticalZoomPanel, ZoomShiftPanel and the rotation page).
+ * OpticalZoomPanel and the rotation page).
  *
  * A marker is set before its opening call goes out and cleared after its closing call returned; a call that throws
  * keeps it for the next try. {@link #settle} runs once per process on the HAL thread, before any page can open. Plain

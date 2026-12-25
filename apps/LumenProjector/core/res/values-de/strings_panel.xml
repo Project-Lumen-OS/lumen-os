@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">Helligkeit, Kontrast, Sättigung und Schärfe werden auf die Standardwerte zurückgesetzt. Fortfahren?</string>
     <string name="panel_eye_on_msg">Augenschutz einschalten? Das Licht wird gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
     <string name="panel_eye_off_msg">Augenschutz ausschalten? Das Licht wird dann nicht mehr gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
-    <string name="toast_rt_kst_ceiling">Die Echtzeit-Trapezkorrektur ist bei Deckenmontage nicht verfügbar</string>
     <string name="eye_notice_where">Ändern: Schnelleinstellungen &gt; Augenschutz</string>
     <string name="eye_notice_exit">Augenschutz: Licht wieder an</string>
     <string name="eye_mask_desc">Vor dem Objektiv befindet sich jemand, daher ist das Bild ausgeblendet. Es kehrt zurück, sobald der Bereich frei ist.</string>

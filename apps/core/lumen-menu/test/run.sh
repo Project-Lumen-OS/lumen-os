@@ -184,7 +184,7 @@ if grep -q 'abortBroadcast' "$HERE/src/org/lumen/projector/panel/BtPage.java"; t
 # the focus page's remote picture: the model's own remote (vendors/xgimi/remotes/focus_guide.tsv, stock RemoteFocusCell)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.FocusGuideTest "$G" || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChartTest "$G" || red
-# the zoom and shift screen: the stock dial scale, the picture in the panel, the families' wiring
+# the zoom and shift screen: the stock dial scale, the picture in the panel
 sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoomstage.txt"; red; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.utils.MenuValuesTest || red
 # a choice value outside the options it lists names itself (the vendor's game picture, TITAN Noir Max beta25 "..."):

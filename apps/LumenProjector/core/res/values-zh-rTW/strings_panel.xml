@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">亮度、對比、飽和度和銳利度將恢復預設值。要繼續嗎？</string>
     <string name="panel_eye_on_msg">要開啟人眼保護嗎？有人位於鏡頭前方時，光線會自動調暗。</string>
     <string name="panel_eye_off_msg">要關閉人眼保護嗎？有人位於鏡頭前方時，光線將不再調暗。</string>
-    <string name="toast_rt_kst_ceiling">吊掛安裝時無法使用即時梯形校正</string>
     <string name="eye_notice_where">變更：快速設定 &gt; 人眼保護</string>
     <string name="eye_notice_exit">人眼保護：已恢復亮度</string>
     <string name="eye_mask_desc">鏡頭前有人，畫面已隱藏。離開後畫面會自動恢復。</string>

@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">El brillo, el contraste, la saturación y la nitidez volverán a sus valores predeterminados. ¿Continuar?</string>
     <string name="panel_eye_on_msg">¿Activar la protección ocular? La luz se atenúa cuando hay alguien delante del objetivo.</string>
     <string name="panel_eye_off_msg">¿Desactivar la protección ocular? La luz ya no se atenuará cuando haya alguien delante del objetivo.</string>
-    <string name="toast_rt_kst_ceiling">El trapecio en tiempo real no está disponible con montaje en techo</string>
     <string name="eye_notice_where">Para cambiarlo: Ajustes rápidos &gt; Protección ocular</string>
     <string name="eye_notice_exit">Protección ocular: luz restablecida</string>
     <string name="eye_mask_desc">Hay alguien delante del objetivo, por eso la imagen está oculta. Volverá cuando te apartes.</string>

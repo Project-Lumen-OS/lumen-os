@@ -1489,8 +1489,8 @@ public final class StandbyController {
     }
 
     /**
-     * Switches the motion triggers that standby switched off back on (585 through the ceiling check of
-     * Hal.setMoveAkChecked, 587). Not while a standby holds or the display is off. Retried while the
+     * Switches the motion triggers that standby switched off back on (585, 587). Not while a standby
+     * holds or the display is off. Retried while the
      * HAL is not connected (boot). Main thread.
      */
     private static void restoreMotionTriggers(final String why, final int tries) {
@@ -1508,8 +1508,8 @@ public final class StandbyController {
             int done = 0;
             if ((bits & MOVE_AK) != 0) {
                 try {
-                    if (!Hal.setMoveAkChecked(g, true)) Log.i(TAG, "real-time keystone not restored: ceiling mount");
-                    done |= MOVE_AK;                        // refused on a ceiling mount: nothing to restore
+                    g.setMoveAk(true);
+                    done |= MOVE_AK;
                 } catch (Throwable t) {
                     Log.w(TAG, "restore 585: " + t);
                 }

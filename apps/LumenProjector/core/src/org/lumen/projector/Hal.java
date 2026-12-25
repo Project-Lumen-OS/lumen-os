@@ -297,18 +297,6 @@ public final class Hal {
         if (!on) g.setCurtainFit(false);
     }
 
-    /**
-     * 585 real-time keystone, ON and OFF on every mount. Lumen 1.0.8 (parity keystone item 2): 1.0 to 1.0.7
-     * refused ON on a ceiling mount (173 = 1 / 3, the shared stock spec 2.2 rule), but the Z9X stock does
-     * not: G0082 feature.xml unsupported_inversion_functions starts with 1 (real-time keystone supported
-     * when hoisted), so stock KeyStoneViewModel writes 585 whatever the mount and ProjectionViewModel keeps
-     * it on when switching to the ceiling. Always true (the return value stays for the callers).
-     */
-    public static boolean setMoveAkChecked(GmpfClient g, boolean on) throws Exception {
-        g.setMoveAk(on);
-        return true;
-    }
-
     // ------------------------------------------------------------------ focus events
     public static void addFocusEventListener(FocusEventListener l) { LISTENERS.addIfAbsent(l); }
 

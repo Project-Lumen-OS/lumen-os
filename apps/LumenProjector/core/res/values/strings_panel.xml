@@ -138,7 +138,6 @@
     <string name="panel_eye">@string/lumen_eye_protection</string>
     <string name="panel_eye_on_msg">Turn on eye protection? The light is dimmed when someone is in front of the lens.</string>
     <string name="panel_eye_off_msg">Turn off eye protection? The light will no longer be dimmed when someone is in front of the lens.</string>
-    <string name="toast_rt_kst_ceiling">Real-time keystone is not available with a ceiling mount</string>
     <string name="eye_notice_where">To change it: Quick settings &gt; Eye protection</string>
     <string name="eye_notice_exit">Eye protection: light back on</string>
     <!-- v6.2b eye protection mask (EyeGuard, focusEvent 500) and notices -->

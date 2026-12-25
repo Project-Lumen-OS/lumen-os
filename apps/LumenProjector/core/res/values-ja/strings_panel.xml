@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">明るさ、コントラスト、色の濃さ、シャープネスがデフォルトに戻ります。続行しますか？</string>
     <string name="panel_eye_on_msg">目の保護をオンにしますか？レンズの前に人がいるときは光を弱めます。</string>
     <string name="panel_eye_off_msg">目の保護をオフにしますか？レンズの前に人がいても光は弱まらなくなります。</string>
-    <string name="toast_rt_kst_ceiling">天吊り設置ではリアルタイム台形補正を使用できません</string>
     <string name="eye_notice_where">変更：クイック設定 &gt; 目の保護</string>
     <string name="eye_notice_exit">目の保護：明るさを戻しました</string>
     <string name="eye_mask_desc">レンズの前に人がいるため、映像を非表示にしています。離れると映像が戻ります。</string>

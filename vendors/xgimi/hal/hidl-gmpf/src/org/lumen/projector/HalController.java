@@ -910,9 +910,9 @@ final class HalController {
                 client.setMoveAf(on);
                 Ui.main().post(org.lumen.projector.power.StandbyController::noteUserMoveAf);
                 break;
-            case MOVE_AK:                                      // every mount on the Z9X (1.0.8, parity keystone item 2)
-                if (!Hal.setMoveAkChecked(client, on)) Ui.toast(app, R.string.toast_rt_kst_ceiling);
-                break;
+            // every mount: the Z9X stock supports real-time keystone when hoisted (G0082 feature.xml
+            // unsupported_inversion_functions starts with 1)
+            case MOVE_AK: client.setMoveAk(on); break;
             case CURTAIN_FIT: Hal.setCurtainFitCoupled(client, on); break;      // ON also obstacle ON
             case OBSTACLE: Hal.setObstacleAvoidCoupled(client, on); break;      // OFF also fit OFF
             case POWER_ON_MUSIC: client.setPowerOnMusic(on); break;

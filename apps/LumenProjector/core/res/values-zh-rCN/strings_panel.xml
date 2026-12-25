@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">亮度、对比度、饱和度和锐度将恢复默认值。是否继续？</string>
     <string name="panel_eye_on_msg">开启人眼保护？有人位于镜头前方时，光线会自动调暗。</string>
     <string name="panel_eye_off_msg">关闭人眼保护？有人位于镜头前方时，光线将不再调暗。</string>
-    <string name="toast_rt_kst_ceiling">吊装时无法使用实时梯形校正</string>
     <string name="eye_notice_where">更改：快捷设置 &gt; 人眼保护</string>
     <string name="eye_notice_exit">人眼保护：已恢复亮度</string>
     <string name="eye_mask_desc">镜头前有人，画面已隐藏。离开后画面会自动恢复。</string>

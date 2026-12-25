@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">Luminosità, contrasto, saturazione e nitidezza tornano ai valori predefiniti. Continuare?</string>
     <string name="panel_eye_on_msg">Attivare la protezione occhi? La luce si attenua quando qualcuno è davanti all\'obiettivo.</string>
     <string name="panel_eye_off_msg">Disattivare la protezione occhi? La luce non verrà più attenuata quando qualcuno è davanti all\'obiettivo.</string>
-    <string name="toast_rt_kst_ceiling">Il trapezio in tempo reale non è disponibile con montaggio a soffitto</string>
     <string name="eye_notice_where">Per modificarla: Impostazioni rapide &gt; Protezione occhi</string>
     <string name="eye_notice_exit">Protezione occhi: luce ripristinata</string>
     <string name="eye_mask_desc">C\'è qualcuno davanti all\'obiettivo, quindi l\'immagine è nascosta. Tornerà quando ti allontani.</string>

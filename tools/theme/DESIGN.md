@@ -667,7 +667,7 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel, ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows:72; kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |

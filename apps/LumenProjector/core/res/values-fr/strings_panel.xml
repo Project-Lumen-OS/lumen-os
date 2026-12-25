@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">La luminosité, le contraste, la saturation et la netteté reviennent à leurs valeurs par défaut. Continuer ?</string>
     <string name="panel_eye_on_msg">Activer la protection des yeux ? La lumière baisse lorsque quelqu\'un se trouve devant l\'objectif.</string>
     <string name="panel_eye_off_msg">Désactiver la protection des yeux ? La lumière ne baissera plus lorsque quelqu\'un se trouve devant l\'objectif.</string>
-    <string name="toast_rt_kst_ceiling">Le trapèze en temps réel n\'est pas disponible au plafond</string>
     <string name="eye_notice_where">Pour modifier : Réglages rapides &gt; Protection des yeux</string>
     <string name="eye_notice_exit">Protection des yeux : lumière rétablie</string>
     <string name="eye_mask_desc">Quelqu\'un se trouve devant l\'objectif : l\'image est masquée. Elle revient dès que vous vous écartez.</string>

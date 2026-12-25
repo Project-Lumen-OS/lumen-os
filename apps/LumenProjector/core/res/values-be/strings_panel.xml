@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">Яркасць, кантраснасць, насычанасць і выразнасць вернуцца да стандартных значэнняў. Працягнуць?</string>
     <string name="panel_eye_on_msg">Уключыць ахову вачэй? Святло прыглушаецца, калі хтосьці перад аб\'ектывам.</string>
     <string name="panel_eye_off_msg">Выключыць ахову вачэй? Святло больш не будзе прыглушацца, калі хтосьці перад аб\'ектывам.</string>
-    <string name="toast_rt_kst_ceiling">Трапецыя ў рэальным часе недаступная пры ўсталёўцы на столь</string>
     <string name="eye_notice_where">Змяніць: Хуткія налады &gt; Ахова вачэй</string>
     <string name="eye_notice_exit">Ахова вачэй: святло зноў уключана</string>
     <string name="eye_mask_desc">Перад аб’ектывам хтосьці ёсць, таму відарыс схаваны. Ён вернецца, калі вы адыдзеце.</string>

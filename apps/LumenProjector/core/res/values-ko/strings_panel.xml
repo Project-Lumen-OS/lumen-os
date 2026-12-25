@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">밝기, 명암, 채도, 선명도가 기본값으로 돌아갑니다. 계속할까요?</string>
     <string name="panel_eye_on_msg">눈 보호를 켤까요? 렌즈 앞에 사람이 있으면 빛이 어두워집니다.</string>
     <string name="panel_eye_off_msg">눈 보호를 끌까요? 렌즈 앞에 사람이 있어도 더 이상 빛이 어두워지지 않습니다.</string>
-    <string name="toast_rt_kst_ceiling">천장 설치 시에는 실시간 키스톤 보정을 사용할 수 없습니다</string>
     <string name="eye_notice_where">변경: 빠른 설정 &gt; 눈 보호</string>
     <string name="eye_notice_exit">눈 보호: 밝기가 복원되었습니다</string>
     <string name="eye_mask_desc">렌즈 앞에 사람이 있어 화면을 숨겼습니다. 자리를 비키면 화면이 돌아옵니다.</string>

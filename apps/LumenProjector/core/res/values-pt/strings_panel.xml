@@ -21,7 +21,6 @@
     <string name="panel_picture_reset_msg">Brilho, contraste, saturação e nitidez voltam aos valores padrão. Continuar?</string>
     <string name="panel_eye_on_msg">Ativar a proteção ocular? A luz diminui quando alguém está na frente da lente.</string>
     <string name="panel_eye_off_msg">Desativar a proteção ocular? A luz não vai mais diminuir quando alguém estiver na frente da lente.</string>
-    <string name="toast_rt_kst_ceiling">O trapézio em tempo real não está disponível com montagem no teto</string>
     <string name="eye_notice_where">Para alterar: Configurações rápidas &gt; Proteção ocular</string>
     <string name="eye_notice_exit">Proteção ocular: luz restaurada</string>
     <string name="eye_mask_desc">Há alguém na frente da lente, por isso a imagem está oculta. Ela volta quando você se afastar.</string>

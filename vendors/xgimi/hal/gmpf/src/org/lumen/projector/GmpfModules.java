@@ -66,8 +66,7 @@ final class GmpfModules {
         try { org.lumen.projector.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()); } catch (Throwable t) { Log.e(TAG, "Assistant.install", t); }
         // ===== Lumen OS 1.0.2: optical zoom, close a session a dead process left open (connect hook) =====
         try { org.lumen.projector.panel.OpticalZoomPanel.install(app); } catch (Throwable t) { Log.e(TAG, "OpticalZoomPanel.install", t); }
-        // Lumen OS 1.0.4: zoom / shift and rotation screens close a session a dead process left open
-        try { org.lumen.projector.panel.ZoomShiftPanel.install(app); } catch (Throwable t) { Log.e(TAG, "ZoomShiftPanel.install", t); }
+        // Lumen OS 1.0.4: the rotation screen closes a session a dead process left open
         try { org.lumen.projector.panel.RotatePanel.install(app); } catch (Throwable t) { Log.e(TAG, "RotatePanel.install", t); }
         // the family's stock rule sets (Z9X: the stock 3D rule order of the shared menu's picture.3d, the AF card keys)
         try { Family.useStockRules(); } catch (Throwable t) { Log.e(TAG, "family stock rules", t); }
