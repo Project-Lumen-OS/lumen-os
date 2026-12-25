@@ -26,6 +26,8 @@ platform = 'mt5877'
 hardware = 'mt9952'
 abi = 'arm64'
 vendor_sdk = '34'
+# nobody has looked yet whether a module of Lumen loads on it (vendors/xgimi/image/kprofiles.tsv)
+kernel = 'none'
 hal_transport = 'hidl'
 # the HAL family of vendors/jmgo/vendor.conf, its adapter vendors/jmgo/hal/jmgo-hidl (the projector app LumenProjector)
 hal_family = 'jmgo-hidl'

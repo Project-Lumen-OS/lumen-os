@@ -5,13 +5,13 @@ package org.lumen.imageplan.profile
  * What a program of an image has to know about the projector and cannot see there. Every model has one of the [words] for it in its table [capabilities], mostly from its
  * family, and its image says the word as [property]. So a script that several recipes share has no list of models: it asks for the property, and whether the image is for the
  * projector at all (`ro.lumen.models`). [reader] is that script. The last word says that the model has no such thing. If the menu has a [row] for it, the models
- * without that thing do not show the row, and all others do.
+ * without that thing do not show the row, and all others do. A script that works [alone] for this one thing is in no other image, see SystemParts.
  */
-internal enum class Capability(val words: List<String>, val reader: String, private val row: String? = null) {
+internal enum class Capability(val words: List<String>, val reader: String, private val row: String? = null, val alone: Boolean = true) {
     /** The kernel tells the format of the HDMI signal in a file. */
     HDMI_RECEIVER(listOf("yes", "no"), "apps/core/lumen-signal/image/lumen_hdmirx.sh"),
-    /** Who draws the picture that covers the light when somebody looks into it: Lumen, a program of the vendor, or nobody. */
-    EYE_CARD(listOf("lumen", "vendor", "none"), "vendors/xgimi/image/nui_fifo.sh", "eye"),
+    /** Who draws the picture that covers the light when somebody looks into it: Lumen, a program of the vendor, or nobody. The script also answers a vendor whose card nobody draws. */
+    EYE_CARD(listOf("lumen", "vendor", "none"), "vendors/xgimi/image/nui_fifo.sh", "eye", alone = false),
     /** The inputs of the projector can offer other sound formats and another Dolby Vision than those of the stock. */
     EDID_BRIDGE(listOf("yes", "no"), "vendors/xgimi/image/lumen_edid.sh");
 

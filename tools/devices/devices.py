@@ -45,6 +45,8 @@ platform and hardware):
   hardware          ro.boot.hardware
   abi               userspace ABI of the system image: arm64, arm32
   vendor_sdk        ro.vndk.version of the stock vendor. No tool reads it: a fact for whoever ports a call or a library
+  kernel            optional: the kernel of the stock by its name in vendors/<vendor>/image/kprofiles.tsv, or none if Lumen has no module
+                    for it. An image has the module of this kernel and no other one (./gradlew :image-plan:isolation)
   vendor_firmware   supported ro.vendor.build.version.incremental, the first is the recommended one (list)
   hal_transport     the vendor gmpf HAL: hidl, aidl
   image_fs          system image file system: erofs, ext4
@@ -111,7 +113,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir channel "
             "installer_id fastboot_product forks hal_calls").split()
-OPTIONAL = ("certs", "vendor", "hal_family", "apps", "ota_conf", "family", "status", "hal_banned", "hal_codes", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product", "gmpf_hash", "person_detector")
+OPTIONAL = ("certs", "kernel", "vendor", "hal_family", "apps", "ota_conf", "family", "status", "hal_banned", "hal_codes", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product", "gmpf_hash", "person_detector")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_calls", "hal_unbanned", "hal_codes_also", "hal_codes_iface")

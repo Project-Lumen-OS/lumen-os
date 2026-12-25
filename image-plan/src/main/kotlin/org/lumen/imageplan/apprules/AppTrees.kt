@@ -8,9 +8,14 @@ import org.lumen.imageplan.Json
 /** What is wrong, with the file to look at. */
 internal class RuleRefused(problem: String) : IllegalArgumentException(problem)
 
-/** The assembled sources of one package, with the models whose images have it. [origins] says for each file where it is from in the checkout. */
-internal class AppTree(val key: String, val app: String, val models: List<String>, val origins: Map<String, String>, private val root: Path) {
-    fun has(name: String): Boolean = name in origins
+/** One file of an app: its size, its SHA-256, and where it is from in the checkout. */
+internal class AppFile(val size: Long, val sha256: String, val origin: String)
+
+/** The assembled sources of one package, with the models whose images have it and the recipe that it was made by. */
+internal class AppTree(val key: String, val app: String, val models: List<String>, val recipe: String, val files: Map<String, AppFile>, private val root: Path) {
+    /** Where each file is from. */
+    val origins: Map<String, String> = files.mapValues { it.value.origin }
+    fun has(name: String): Boolean = name in files
     fun text(name: String): String = Files.readString(root.resolve(name))
     fun source(name: String): JavaSource = JavaSource(name, text(name))
     val java: List<String> get() = origins.keys.filter { it.startsWith("src/") && it.endsWith(".java") }
@@ -32,7 +37,7 @@ internal class AppTree(val key: String, val app: String, val models: List<String
             val models = table(reports.resolve("models.tsv")).groupBy({ it.getValue("key") }) { it.getValue("model") }
             return trees.filter { keys.isEmpty() || it["key"] in keys }.map { row ->
                 val key = row.getValue("key")
-                AppTree(key, row.getValue("app"), models[key].orEmpty().sorted(), table(reports.resolve("lists/${row["tree"]}.tsv")).associate { it.getValue("file") to it.getValue("origin") }, sources.resolve("trees").resolve(key))
+                AppTree(key, row.getValue("app"), models[key].orEmpty().sorted(), row["recipe"].orEmpty(), table(reports.resolve("lists/${row["tree"]}.tsv")).associate { it.getValue("file") to AppFile(it.getValue("size").toLong(), it.getValue("sha256"), it.getValue("origin")) }, sources.resolve("trees").resolve(key))
             }.sortedBy { it.key }
         }
 

@@ -153,6 +153,19 @@ The same task refuses a list of global keys that Android would not read, a butto
 | `KeyRules` | the power buttons and the gear of every remote, in the key layouts as the image has them in the end |
 | `StockRules` | the menu and the profile against what somebody has read in the stock: `stock.tsv` and `research/stock_v*.tsv` of the model, `devices/_menu` for all |
 
+**What a model does not have is not in its image, and what it has is there.** `isolation` (the package of the same name, a part of `check`) puts what each model needs, by its files, beside what its assembled packages and its plan have, and names every difference in both directions:
+
+| kind | needed | found |
+| --- | --- | --- |
+| classes, components and resources | the parts of the tables `<folder>.features`: by the row of the menu that a part serves (`row:NAME`), else by the line `feature` of the recipe. The game menu by the menu itself | files from there or a copy of them, and what the manifest declares |
+| the rest of an app | nothing: what only some of the models with one vendor interface have is a part, or lies in the folder of the model or of a family | files that a sister lacks or has from another place |
+| programs of the image | `[capabilities]`, `hal_family` and `kernel` of the model | the sources in its plan |
+| kernel modules | `kernel` in `[device]`, by the table `image/kprofiles.tsv` of the vendor | every `.ko` in the plan and in the apps |
+| vendor interface | `hal_family`, and the family with a table of codes (`hal/app`) | the folders that the classes of the app come from |
+| packages | `apps` of the model | the packages that it gets |
+
+A new part needs nothing here, and neither does a new model. The task prints model, stock versions, base, image and the size of each optional part (of its sources, before anything is compiled), and writes them to `build/reports/isolation/images.tsv` and `parts.tsv`.
+
 LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: the submodules with the four sources of others and `./gradlew sdk -PwithNdk=true` come first ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)), and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
 Tests that are scripts ask about recipes and menus with [tools/apps/app](../tools/apps/app), the program behind `assembleApps`. A test that needs an app of its own on an emulator makes it with `tools/apps/test_package.sh`.

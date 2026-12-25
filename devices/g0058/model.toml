@@ -15,6 +15,7 @@ platform = 'mt5889'
 hardware = 'mt5889'
 abi = 'arm32'
 vendor_sdk = '30'
+kernel = 'k419'
 apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 # the oldest first: the installer for a computer takes the file of the last one as the way back of the newer batch, whose Wi-Fi chip only that one drives
 vendor_firmware = 'v1.7.116 v1.8.127'

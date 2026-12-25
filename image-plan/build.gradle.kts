@@ -46,6 +46,8 @@ apply(from = "gradle/pax-ext4.gradle.kts")
 apply(from = "gradle/suite-run-test.gradle.kts")
 // The source trees of the apps, by their recipes in the checkout.
 apply(from = "gradle/app-sources.gradle.kts")
+// What each model needs against what its packages and its plan have.
+apply(from = "gradle/isolation.gradle.kts")
 // The packages of the images.
 apply(from = "gradle/apps.gradle.kts")
 // The scripts above add their suites to the book, see SuiteBook. These two read it, so no script with a suite may come behind them.

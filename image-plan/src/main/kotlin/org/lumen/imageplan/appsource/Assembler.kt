@@ -48,7 +48,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             val top = recipe.top?.let { line -> tried(line.at) { top(line, patched) } }.orEmpty()
             for (name in recipe.features - features) problems += "${recipe.path}: no table of its folders has the feature $name"
             shown()
-            val all = joined((given + top).toSortedMap()).filterKeys { name -> tests || name in single || places.any(name::startsWith) }
+            val all = joined((given + top).toSortedMap()).filterKeys { name -> tests || isProduct(name) }
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
             val asked = all[MANIFEST]?.let { manifest -> permission.findAll(manifest.bytes.decodeToString()).map { it.groupValues[1] }.toSet() }.orEmpty()
             if (problems.isEmpty()) for ((at, module) in modules) for (needed in module.permissions - asked) problems += "$at: the module ${module.name} does nothing without the permission $needed, and $MANIFEST does not ask for it"
@@ -224,15 +224,17 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         UpdaterTargetRenderer.SnapshotFact(wire, compressed == "yes")
     }
 
-    private companion object {
+    companion object {
         /** The one generator: the class Target of the updater, out of the data of a model. */
-        const val UPDATER_TARGET = "updater-target"
-        const val GAME_MENU = "lumen-gamemenu"
+        private const val UPDATER_TARGET = "updater-target"
+        private const val GAME_MENU = "lumen-gamemenu"
+        /** The word of a table of features in front of a row of the menu. */
         const val ROW = "row:"
-        const val MANIFEST = "AndroidManifest.xml"
-        val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
+        private const val MANIFEST = "AndroidManifest.xml"
+        private val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
+        private val single = setOf(MANIFEST, "R_EXTRA_PACKAGES")
+        private val places = listOf("res/", "assets/", "src/", "lib/", "stub/")
         /** What a package is made of. Any other file of a layer is for people or for tests. */
-        val single = setOf(MANIFEST, "R_EXTRA_PACKAGES")
-        val places = listOf("res/", "assets/", "src/", "lib/", "stub/")
+        fun isProduct(name: String): Boolean = name in single || places.any(name::startsWith)
     }
 }
