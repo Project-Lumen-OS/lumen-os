@@ -1,25 +1,20 @@
-# vendors/xgimi/lines/rs20/rs20.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi/lines/z9x'
 
 [device]
 # The RS 20 line (devices/README.md, the design notes LINEUP 2026-11-24): nine model codes of one MT9681 firmware line
 # (project athenaultra, job DOHKO, branch MTK9681_YDN_SWK_TEMP_20260212), the Z9X chip, kernel, fstab and HIDL HAL with
-# IGmpf2 numbered its own way (hal/codes.from). Install for good and updates on every model (2026-12-16): the
-# installer and the shared updater (vendors/xgimi/lines/rs20/app/LumenUpdater.layers), each model's wire id, channels
-# and OTA data in its model.toml ([device], [ota]).
-# Trial images: vendors/xgimi/lines/rs20/rs20.build.conf (each model's build.conf includes it), each model on its own keys
-# (tools/devices/gen_device_keys.sh, tools/devices/gen_device_keys.sh), never the Z9X release set.
+# IGmpf2 numbered its own way (hal/codes.from). Install for good and updates on every model
+# since 2026-12-16. Each model has its own keys (tools/devices/gen_device_keys.sh), never the Z9X release set
 keys_dir = '{keys}/{codename}'
 # the apps of its image, in the order in which they are placed
 apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay LumenDsuInstall LumenUpdater'
 ota_engine = 'update_engine'
 ota_conf = 'yes'
-ota_wire_id = 'none'
-channel = 'none'
+channel = '{id}-nogms {id}-test {id}-beta'
+# the stock phone remote: official packages v1.6.50, v1.6.52 and v1.6.55 (apk sha256 c7749be6, the file of the G0082 v6.15.62)
+phone_remote = '20500320 v2.5.3.20'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 recipe = 'rs20'
 base = 'arm64'
 uffd = 'yes'
@@ -40,32 +35,41 @@ mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.
 'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow.txt'
 
 [build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-include = 'vendors/xgimi/lines/x50/x50.build.conf'   # builds on another family than extends
-host = 'build-host'
+base_pin = 'lineage/bases/arm64/base.sha256'
+stage_dir = 'build/{codename}/stage'
 remote_dir = '{codename}-out'
 tag = '{TAGP}-{v}'
+'var.NAME' = '{name}'
+'var.TAGP' = '{slug}'
+
+[catalog]
+# the releases before the updater (Lumen OS Live only) carry the trial image under this name
+images_before = 'system_dsu.img'
+
+[ota]
+# lpdump: group_oem_a and group_oem_b, 4613734400 bytes each at most. The vendor compresses the snapshots of an update with lz4
+# (ro.virtual_ab.compression.enabled)
+super_group = 'group_oem=4613734400'
+vabc = 'yes'
+manifest_tag = 'x50'
+# what XGIMI's own update writes into the other slot, copied from the running slot: the set of vendors/xgimi/modules/lumen-fwcopy,
+# which ota_conf.py compares. vbmeta never, and vendor, product and system_ext are dynamic and shared by both slots
+ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
+# the config partition that the vendor itself writes: the updater copies it as the last step before the switch
+last_copy = 'xgimiconfig'
 
 [cast]
-# Screen casting on every RS 20 model (G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089) and the T10 (G0070, the
-# same values from its v1.6.3 package: wifi.direct, p2p supplicant, the 4K decoders, xgimi.image4k.support=1): data of the one shared
-# feature (AirPlay receiver org.lumen.airplay with the casting screen, Miracast sink org.lumen.miracast, DLNA through
-# Lumen Play), read by tools/devices/cast_models.py. The model codes and the ABI come from device.conf. Every model has
-# every receiver (2026-11-21: casting is one shared feature set on EVERY model), so only real hardware differences
-# live here; the RS 20 recipe (devices/_family/rs20/rs20.build.conf) already ships all three receivers.
-# Stock evidence: the vendor of the official FULL packages v1.6.50 (XR04A), v1.6.52 (XR03A) and v1.6.55 (XR03C), read
-# by HTTP ranges: android.hardware.wifi.direct in
-# vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
-# (vendor/etc/init/hw/init.common.rc), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency (vendor/etc/media_codecs.xml).
+# only differences of the hardware (tools/devices/cast_models.py): every model has every receiver. Read on every dump and
+# package so far (here the official v1.6.50, v1.6.52, v1.6.55 and the T10's v1.6.3): android.hardware.wifi.direct in mtv_core_hardware.xml, wpa_supplicant with -N -ip2p0 -c p2p_supplicant.conf
+# (init.common.rc), c2.mtk.avc/hevc.decoder up to 4096x2304 with low latency
 airplay = '1'
 miracast = '1'
-# offer the 4K (HEVC) mirroring quality: every RS 20 code shows 4K (vendor/etc/xgimimodelname/<G>/build.prop
-# xgimi.image4k.support=1, ro.product.unique ...+ProjectorUHD_3) and its decoder takes it
+# the 4K (HEVC) quality of mirroring: the projector shows 4K and its decoder takes it
 mirror_4k = '1'
 
 [wallcolor]
 # The wall colour data of the RS 20 models (apps/core/lumen-wallcolor). The row is off in their menu
-# (devices/_family/rs20/rs20.menu.json) until the camera of an RS 20 is read: only the stock facts known so far.
+# (rs20.menu.json) until the camera of an RS 20 is read: only the stock facts known so far.
 model = 'RS20'
 type = '3'
 ambient_light = 'true'

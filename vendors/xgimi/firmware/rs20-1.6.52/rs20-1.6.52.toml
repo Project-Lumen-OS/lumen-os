@@ -1,5 +1,3 @@
-# vendors/xgimi/firmware/rs20-1.6.52/rs20-1.6.52.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi/hal-tables/gmpf-hidl-312'
 
 [device]

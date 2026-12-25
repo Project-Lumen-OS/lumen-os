@@ -1,48 +1,46 @@
-# devices/g0153/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# Dangbei S9 Ultra Max (G0153, Lumen codename g0153; devices/g0153/README.md). An XGIMI build sold under the Dangbei
+# brand (persist.vendor.brand.simple=10) on the RS30 3.5 Flagship platform: the kernel build, its 146 modules, VINTF,
+# init and the AIDL gmpf manifest of the RS30 Pro Flagship G0171 (v1.1.78 dump a user report, the same build as the
+# G0169 v1.2.11), 32-bit userspace (armeabi-v7a), RAM of the RS30 (branch MT9681_OptimusPrime_MP_20261009). Its
+# xgimiconfig G0153 feature.xml is the G0171 file but seven features off (IMAX, HDR Vivid, FreeSync Premium, karaoke,
+# smart screen, CEC sub device, the fifth burn-in step). Dangbei's launcher and apps and its own settings tree
+# (Product_optimusprime). First stock read: two Lumen Installer reports of one unit on stock v6.9.26 (user reports;
+# ro.build.date Mon Oct 26 13:55:53 CST 2026, slot _a, root through the stock debugserver). The gmpf table is the
+# Flagship line's (hal_codes of vendors/xgimi/lines/rs30-flagship); the interface hash of the unit's xgimi.hardware.gmpf
+# is unread (the report has no library hashes), so its GmpfModel row carries the RS30 hash rule and the projector itself
+# proves it: the G0171 hash opens the G0171 table, any other hash refuses every vendor call (lumen-hal, asked before the
+# first call of each interface). Kernel: the k192 row of vendors/xgimi/image/kprofiles.tsv, its /proc/version byte-equal
+# (both reports). LUMEN OS LIVE ONLY, as the JMGO KD11CN: no official restore file exists (neither on the XGIMI firmware
+# server nor on Dangbei's firmware page), so there is no install for good, no OTA and no release channel; nothing is
+# ever written to the stock partitions. Its image is the RS30 recipe with this model's identity (devices/g0153/README.md
+# "The image").
 extends = 'vendors/xgimi/lines/rs30-flagship'
+# Lumen OS Live only: no install for good and no updates
+without = 'catalog installer ota'
 
-[facts]   # given by more than one kind of this folder
-model = 'G0153'
-codename = 'g0153'
+[facts]
+code = 'G0153'
 name = 'Dangbei S9 Ultra Max'
+id = 'dangbeis9ultramax'
 slug = 'dangbeis9ultramax'
-# the RS30 line's apps without the installer and the updater
 
 [device]
-# Lumen OS device registry: Dangbei S9 Ultra Max (G0153, Lumen codename g0153; devices/g0153/README.md). Data only,
-# never sourced: tools/devices/devices.py reads it (format and keys in its header).
-# An XGIMI build sold under the Dangbei brand (persist.vendor.brand.simple=10) on the RS30 3.5 Flagship platform: the
-# kernel build, its 146 modules, VINTF, init and the AIDL gmpf manifest of the RS30 Pro Flagship G0171 (v1.1.78 dump
-# a user report, the same build as the G0169 v1.2.11), 32-bit userspace (armeabi-v7a), RAM of the RS30 (branch
-# MT9681_OptimusPrime_MP_20261009). Its xgimiconfig G0153 feature.xml is the G0171 file but seven features off (IMAX,
-# HDR Vivid, FreeSync Premium, karaoke, smart screen, CEC sub device, the fifth burn-in step). Dangbei's launcher and
-# apps and its own settings tree (Product_optimusprime). First stock read: two Lumen Installer reports of one unit on
-# stock v6.9.26 (user reports; ro.build.date Mon Oct 26 13:55:53 CST 2026, slot _a, root through the stock
-# debugserver).
-# The gmpf table is the Flagship line's (hal_codes of vendors/xgimi/lines/rs30-flagship); the interface hash of the
-# unit's xgimi.hardware.gmpf is unread (the report has no library hashes), so its GmpfModel row carries the RS30 hash
-# rule and the projector itself proves it: the G0171 hash opens the G0171 table, any other hash refuses every vendor
-# call (lumen-hal, asked before the first call of each interface). Kernel: the k192 row of
-# vendors/xgimi/image/kprofiles.tsv, its /proc/version byte-equal (both reports).
-# LUMEN OS LIVE ONLY, as the JMGO KD11CN: no official restore file exists (neither on the XGIMI firmware server nor on
-# Dangbei's firmware page), so there is no install for good, no OTA and no release channel; nothing is ever written to
-# the stock partitions. Its image is the RS30 recipe with this model's identity (devices/g0153/README.md "The image").
-codename = { fact = 'codename' }
-name = { fact = 'name' }
-models = 'G0153'
 product = 'Product_optimusprime'
 brand = 'dangbei'
 vendor_firmware = 'v6.9.26'
 app_prefix = 'G0153'
-installer_id = 'dangbeis9ultramax'
 # Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16)
 apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 install_flow = 'live'
 fastboot_product = 'none'
+channel = 'none'
+ota_engine = 'none'
+ota_wire_id = 'none'
+ota_conf = ''
+# nobody has read whether its stock has the phone remote of XGIMI
+phone_remote = ''
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 flags = 'pub'
 budget = '3036237824'
 # no updates, so none of these words of the RS30
@@ -54,41 +52,22 @@ budget = '3036237824'
 [capabilities]
 edid_bridge = 'no'
 
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-codename = { fact = 'codename' }
-remote_dir = 'dangbeis9ultramax-out'
-'var.TAGP' = { fact = 'slug' }
-'var.NAME' = { fact = 'name' }
-
 [wallcolor]
-# devices/g0153/wallcolor.conf: the stock wall colour adaptation of G0153 (apps/core/lumen-wallcolor README.md), in the
-# projector app as assets/lumen_wallcolor/model.conf. Stock: G0153 V6.9.26 xgimiconfig/G0153 feature/feature.xml and
-# xlab/AutoColor.ini (a user report; AutoColor.ini = the G0171 file but modeCompensate and its own
-# folder in algYamlPath).
-model = { fact = 'model' }
-# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
-# stock type 5 has no pattern of its own in SystemUI release_848: it falls back to the type 1 picture (white start disc)
-type = '5'
-ambient_light = 'true'
 # the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature); camera/camera.ini
 # is not in the report (CameraType unread), the unit lists the USB camera 3277:00a3 (dumpsys input "icspring camera")
 camera = 'CameraType unread, USB camera 3277:00a3'
-# the stock vendor calls of the Flagship gmpf (hal_codes of vendors/xgimi/lines/rs30-flagship) and the event the flow follows
-hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
 
 [catalog]
 # Lumen OS Live catalog row (tools/devices/installer_catalog.py), from the first published Live build of this model.
 # Live only, as the KD11CN: the image carries no installer (the row says install false) and there is no way back row
 # (no official Dangbei or XGIMI restore file; restarting the projector goes back to the stock system).
-tag = { fact = 'slug', suffix = '-{version}' }
+tag = '{slug}-{version}'
 image = 'system_dsu.img'
-certs = 'devices/g0153/certs/ota.x509.pem devices/g0153/certs/ota_next.x509.pem'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the Dangbei system. Restart the projector to go back to Dangbei.'
 'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему Dangbei. Чтобы вернуться в Dangbei, перезагрузите проектор.'
 
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'LIVE_ONLY'
 starts = [
     'G0153 v6.9.26 owner 25.12.2026, released for Lumen OS Live without an earlier start on a projector',

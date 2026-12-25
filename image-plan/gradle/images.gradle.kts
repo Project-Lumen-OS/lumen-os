@@ -162,7 +162,7 @@ val imageBasePackages = tasks.register<JavaExec>("basePackages") {
 val imageOrderFile: File = imageRoot.file("order.tsv").asFile
 val imageOrder = tasks.register("imageOrder") {
     description = "Write down the version, the build id and the places of the inputs, the packages and the certificates for every process of the images."
-    dependsOn(rootProject.tasks.named("fetchImageInputs"), rootProject.tasks.named("otaCerts"))
+    dependsOn(rootProject.tasks.named("fetchImageInputs"), "otaCerts")
     if (imageWord("lumenApps") == null) dependsOn("imagePackages")
     // The sign-in helper, as long as a row of an asked model names it.
     dependsOn(provider { if (imageModels.any { "\tmade/gmsprops/" in imageTable("layer/plans/$it.tsv") }) listOf("gmsProps") else emptyList() })

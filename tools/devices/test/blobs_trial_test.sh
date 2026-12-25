@@ -19,7 +19,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 READER=$G/release/ota/image/lumen_blobs.sh
 HBIMG=$G/devices/g0130/image
 STUBS=$G/release/ota/test/stubs

@@ -15,7 +15,7 @@ import sys
 
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
+import layered  # noqa: E402  what a model is
 sys.path.insert(0, os.path.join(G, "tools", "apps"))
 import lumen_apps  # noqa: E402  the finished menu of a model
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
@@ -23,10 +23,7 @@ PLANS = os.path.join(G, "image-plan/layer/plans")
 
 
 def registry_models(codename):
-    for line in layered.open_text(os.path.join(G, "devices", codename, "device.conf")):
-        if line.startswith("models="):
-            return set(line.split("=", 1)[1].split())
-    return set()
+    return set(layered.effective(os.path.join(G, "devices", codename, "device.conf")).get("models", "").split())
 
 
 def drawn_models():

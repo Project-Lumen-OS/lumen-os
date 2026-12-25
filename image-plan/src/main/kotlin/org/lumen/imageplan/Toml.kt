@@ -4,10 +4,9 @@ package org.lumen.imageplan
 /** A TOML text the planner does not read: a syntax of TOML outside the subset below, or a broken file. */
 class TomlException(message: String) : Exception(message)
 
-/** One value of the TOML subset: a literal string, an inline table of strings or an array of strings. */
+/** One value of the TOML subset: a literal string or an array of strings. */
 sealed interface TomlValue {
     data class Str(val value: String) : TomlValue
-    data class Inline(val entries: Map<String, String>) : TomlValue
     data class Strings(val items: List<String>) : TomlValue
 }
 
@@ -17,7 +16,7 @@ class TomlDoc(val top: Map<String, TomlValue>, val tables: Map<String, Map<Strin
 /**
  * The subset of TOML the model files of the tree are written in (devices/<code>/model.toml and the family files
  * vendors/<vendor>/<axis>/<family>/<family>.toml): comments, `[table]` headers, bare or 'literal' keys, 'literal'
- * strings, inline tables and arrays of 'literal' strings, which may go over several lines with a comment behind each. Anything
+ * strings and arrays of 'literal' strings, which may go over several lines with a comment behind each. Anything
  * else is refused with its line, never skipped: a descriptor read half would plan the wrong image. Key order is file order.
  */
 object Toml {
@@ -92,30 +91,8 @@ object Toml {
             if (atEnd()) throw TomlException("$where: no value")
             return when (peek()) {
                 '\'' -> TomlValue.Str(literal())
-                '{' -> inlineTable()
                 '[' -> stringArray()
                 else -> throw TomlException("$where: a value outside the subset (literal strings only): ${rest()}")
-            }
-        }
-
-        private fun inlineTable(): TomlValue {
-            expect('{')
-            val out = LinkedHashMap<String, String>()
-            skipSpace()
-            while (true) {
-                val k = key()
-                skipSpace()
-                expect('=')
-                skipSpace()
-                if (out.put(k, literal()) != null) throw TomlException("$where: inline key $k twice")
-                skipSpace()
-                if (!atEnd() && peek() == ',') {
-                    i++
-                    skipSpace()
-                    continue
-                }
-                expect('}')
-                return TomlValue.Inline(out)
             }
         }
 

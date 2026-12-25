@@ -20,25 +20,14 @@ sys.path.insert(0, os.path.join(g, "tools", "devices"))
 import devices
 known = devices.load_all(g)
 
-def includes(conf, seen):
-    """The device.conf of a model, then every conf it includes (its families), in order."""
-    if conf in seen or not devices.layered.exists(conf):
-        return
-    seen.append(conf)
-    for line in devices.layered.open_text(conf):
-        if line.startswith("include="):
-            includes(os.path.join(g, line.split("=", 1)[1].strip()), seen)
-
 def projector_app(c):
     apps = (known.get(c) or {}).get("apps") or ""
     apps = apps.split() if isinstance(apps, str) else list(apps)
     for a in apps:
         if a.endswith("Projector"):
             return a
-    chain = []
-    includes(os.path.join(g, "devices", c, "device.conf"), chain)
-    for conf in chain:
-        for layers in sorted(glob.glob(os.path.join(os.path.dirname(conf), "app", "*Projector.layers"))):
+    for folder in devices.layered.dirs(os.path.join(g, "devices", c, "device.conf")):
+        for layers in sorted(glob.glob(os.path.join(folder, "app", "*Projector.layers"))):
             return os.path.basename(layers)[:-len(".layers")]
     return None
 

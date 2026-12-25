@@ -1,30 +1,19 @@
-# vendors/xgimi/lines/rs30-v1/rs30-v1.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi/lines/rs30'
 
 [device]
-# Lumen OS device registry, line file: RS30 old line (RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115) (vendors/xgimi/lines/rs30-v1/README.md). Data only, read by
-# tools/devices/devices.py through tools/devices/layered.py (devices/README.md). One XGIMI build serves every model of
-# the line (the model chosen at boot from ro.boot.xgimi.modelname): the models here differ only in their own files.
-# Facts from the official FULL OTAs, no dump: research/stock_v*.tsv. TRIAL ONLY, as every RS30: no computer
-# installer profile, no install for good, no OTA, no release channel.
+# The old RS30 line: RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115 (vendors/xgimi/lines/rs30-v1/README.md). One XGIMI
+# build serves them, the model is chosen at boot from ro.boot.xgimi.modelname. Facts from the official FULL OTAs, no
+# dump: research/stock_v*.tsv
 vendor_firmware = 'v1.2.27 v1.1.47'
 hal_codes = 'vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1227.tsv'
 hal_codes_also = 'vendors/xgimi/lines/rs30-v1/research/aidl_codes_v1147.tsv'
-installer_id = '{codename}'
-# install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
-# (nogms stable, test beta) and the installer's beta file on the fixed channel tag of the MT9681 models
-ota_engine = 'update_engine'
-ota_conf = 'yes'
-ota_wire_id = '{codename}'
-channel = '{codename}-nogms {codename}-test {codename}-beta'
+# the stock phone remote: official package v1.2.27 (v1.1.47 has v2.5.3.24, 20500324)
+phone_remote = '20500408 v2.5.4.8'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 budget = '3072716800'
 'word.ALLOWF' = 'vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt'
 
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-remote_dir = '{codename}-out'
-'var.TAGP' = '{codename}'
+[catalog]
+# the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
+tags_before = '{codename}-{version}'

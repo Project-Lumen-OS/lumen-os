@@ -11,7 +11,7 @@
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_wallcolor.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT

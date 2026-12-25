@@ -23,7 +23,7 @@ public final class FwListsTest {
     static String read(String rel) throws IOException {
         if (!rel.endsWith(".conf") || !rel.matches("(devices|vendors)/.*")) return new String(Files.readAllBytes(g.resolve(rel)), StandardCharsets.UTF_8);
         // a descriptor (devices/<c>/ota.conf): through tools/devices/layered.py, the one reader (its table in model.toml)
-        Process p = new ProcessBuilder("python3", "-B", g.resolve("tools/devices/layered.py").toString(), "--text",
+        Process p = new ProcessBuilder("python3", "-B", g.resolve("tools/devices/layered.py").toString(),
                 g.resolve(rel).toString()).redirectErrorStream(true).start();
         String text = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         try {

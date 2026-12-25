@@ -75,7 +75,6 @@ NEVER_STATIC = ("vbmeta", "system", "vendor", "product", "system_ext", "odm", "v
                 "system_dlkm", "super", "userdata", "metadata", "misc")
 # the Z9X channels and its manifest files (release/ota/make_manifest.py CHANNELS): never a channel of another device
 Z9X_CHANNELS = ("stable", "public", "public-nogms", "public-beta")
-KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 VERSION_RE = re.compile(r"(\d+)\.(\d{1,2})\.(\d{1,2})(?:-(beta|rc)(\d{1,2}))?")
 DPI_OFF = ("virtual_ab=true\nvirtual_ab_compression=false\n"
            "super_partition_groups={g}\n{g}_size={size}\n{g}_partition_list=system\n")
@@ -123,23 +122,17 @@ def version_code(v):
 def parse(path):
     """devices/<codename>/ota.conf -> dict (list keys split); OtaError with every reason."""
     vals, errs = {}, []
-    with devices.layered.open_text(path) as f:
-        for n, line in enumerate(f, 1):
-            line = line.rstrip("\n")
-            if not line.strip() or line.startswith("#"):
-                continue
-            if "=" not in line:
-                errs.append("%s:%d: not key=value" % (path, n))
-                continue
-            k, v = line.split("=", 1)
-            if not KEY_RE.match(k) or k not in KEYS + OPTIONAL:
-                errs.append("%s:%d: unknown key %r" % (path, n, k))
-            elif k in vals:
-                errs.append("%s:%d: %s given twice" % (path, n, k))
-            elif not re.match(r"^[A-Za-z0-9 ._:/=,{}-]*$", v):
-                errs.append("%s:%d: %s: character outside the allowed set" % (path, n, k))
-            else:
-                vals[k] = v
+    try:
+        said = devices.layered.effective(path)
+    except devices.layered.LayerError as e:
+        raise OtaError(str(e))
+    for k, v in said.items():
+        if k not in KEYS + OPTIONAL:
+            errs.append("%s: unknown key %r" % (path, k))
+        elif not re.match(r"^[A-Za-z0-9 ._:/=,{}-]*$", v):
+            errs.append("%s: %s: character outside the allowed set" % (path, k))
+        else:
+            vals[k] = v
     for k in KEYS:
         if k not in vals:
             errs.append("%s: missing %s" % (path, k))

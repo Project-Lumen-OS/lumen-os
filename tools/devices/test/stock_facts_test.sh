@@ -5,7 +5,7 @@
 # does not have (or drops one it has). Every mutant must turn the rule red. Reads only this repository's files.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 T=$(mktemp -d "${TMPDIR:-/tmp}/stock_facts.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 bad=0
@@ -14,7 +14,7 @@ FILES="devices vendors tools/devices"
 mk() {   # mk NAME FILE OLD NEW: a copy of the files the rule reads with one change, the rule must fail
   rm -rf "$T/r"; mkdir -p "$T/r"
   (cd "$G" && tar cf - $FILES) | tar xf - -C "$T/r"
-  desc_unfold "$T/r/$2" 2>/dev/null || :   # a descriptor of the copy as its own file (the file wins over the TOML table)
+  desc_unfold "$T/r/$2" 2>/dev/null || :   # a table of the copy as a file of its own, which then counts
   if ! python3 -B - "$T/r/$2" "$3" "$4" <<'PY'
 import sys
 p, old, new = sys.argv[1:4]
@@ -62,8 +62,8 @@ mk wrong_firmware vendors/xgimi/firmware/rs20-1.6.52/rs20-1.6.52.device.conf 've
 mk remote_lost vendors/xgimi/remotes/remotes.tsv 'hid_audio\tgatt_bas\txgimi\tG0058,G0063,G0067,G0070,G0077,G0078,G0079,G0082,G0086,G0087,G0088,' 'hid_audio\tgatt_bas\txgimi\tG0058,G0063,G0067,G0070,G0077,G0078,G0079,G0082,G0086,G0087,'
 # a stock row neither shown nor listed as a gap
 mk gap_lost vendors/xgimi/lines/rs20/stock.tsv 'gap\tpicture_filmmaker_mode\t' 'gapx\tpicture_filmmaker_mode\t'
-# a trial-only model gets an update channel
-mk trial_channel vendors/xgimi/lines/rs20/rs20.device.conf 'channel=none' 'channel=beta'
+# a line with updates loses its channels
+mk no_channel vendors/xgimi/lines/rs20/rs20.device.conf 'channel={id}-nogms {id}-test {id}-beta' 'channel=none'
 # the stub order witness of hidl_stock.py: a library whose stub order differs from the proxy order is refused
 cat > "$T/nm" <<'SH'
 #!/bin/sh

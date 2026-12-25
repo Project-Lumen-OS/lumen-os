@@ -48,6 +48,8 @@ def facts(codename, version=None):
     codename = layered.resolve(G, codename)   # an old registry name (devices/ALIASES.tsv) means its model code
     d = devices.get(G, codename)
     bconf = layered.effective(os.path.join(G, "devices", codename, "build.conf"))
+    if not bconf:
+        raise ValueError("%s has no image, so there is nothing to release" % codename)
     prefix = re.sub(r"\{([A-Z][A-Z0-9_]*)\}", lambda m: bconf.get("var." + m.group(1), m.group(0)), bconf["tag"].split("-{v}")[0])
     if "{" in prefix:   # a build tag without the release line (the Play 6 composes {v}): the catalog tag's line
         prefix = layered.effective(os.path.join(G, "devices", codename, "catalog.conf"))["tag"].split("-{version}")[0]

@@ -16,7 +16,7 @@
 # Run: bash vendors/xgimi/image/test/test_play6_early_mik.sh   (P6_STOCK_VENDOR=<dump>/fs/vendor for the dump checks)
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 RC=$G/devices/g0058/image/lumen_early_mik.rc
 V=${P6_STOCK_VENDOR:-}   # the private stock dump: logs/play6_<serial>/v1.7.116/fs/vendor, found below
 if [ -z "$V" ]; then for d in "$G"/logs/play6_*/v1.7.116/fs/vendor; do [ -f "$d/etc/init/init.fusion.rc" ] && { V=$d; break; }; done; fi

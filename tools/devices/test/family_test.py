@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""family_test.py: the family files of the device descriptors (tools/devices/layered.py, devices/README.md).
+"""family_test.py: how the scripts read what a model is (tools/devices/layered.py).
 
   python3 tools/devices/test/family_test.py [GSI]
 
-1. the format on scratch files: include chains, {codename}, a model value replacing the family's in place, the errors
-   (a key twice in one file, a model line repeating its family value, a missing include, a cycle, include= not first,
-   a family file with codename=), a flat folder of staged inputs;
-2. the tree: every build.conf and device.conf of devices/ resolves; a key every model of a family file gives itself
-   with the same value (after {codename}) is an error: it belongs in that family file (no copies); the same for data
-   files and app recipes: a model's copy of its family's file, or one file byte-equal in all models of a family;
-3. a flat folder with the sources of a descriptor resolves to the same keys.
+1. the rules on a small tree: the nearest word, an empty one, `without`, the names in braces, a file in the place of a
+   table, and what is refused. That the real models read the same here and in image-plan is asked by the task modelTables;
+2. the files beside the tables: a data file or an app recipe of a model that is the copy of its family's, or one file
+   that is byte-equal in all models of a family, belongs in the folder of the family;
+3. the vendor layer: every family folder sits under one axis, its files carry its name.
 Exit 0 green, 1 red.
 """
+import hashlib
 import os
-import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
+import devices as registry  # noqa: E402
 import layered  # noqa: E402
 
 bad = []
@@ -50,121 +48,89 @@ def put(root, rel, text):
     return p
 
 
-# ---- 1. the format
+# ---- 1. the rules
 T = tempfile.mkdtemp(prefix="family_test.")
 try:
-    put(T, "vendors/v/lines/f/top.build.conf", "# top\nfs=erofs\nstage_dir=build/{codename}/stage\nhost=a\n")
-    put(T, "vendors/v/lines/f/mid.build.conf", "include=vendors/v/lines/f/top.build.conf\nsteps=s.tsv\nhost=b\n")
-    m = put(T, "devices/m1/build.conf", "# model\ninclude=vendors/v/lines/f/mid.build.conf\ncodename=m1\nhost=c\nkeys=m1\n")
-    e = layered.effective(m)
-    ok("include chain: widest family first, model keys last", list(e) == ["fs", "stage_dir", "host", "steps", "codename", "keys"])
-    ok("{codename} is the including model's", e["stage_dir"] == "build/m1/stage")
-    ok("a later file replaces a value in its place", e["host"] == "c")
-    ok("files(): the model and its family files", [os.path.relpath(p, T) for p in layered.files(m)]
-       == ["devices/m1/build.conf", "vendors/v/lines/f/mid.build.conf", "vendors/v/lines/f/top.build.conf"])
-    ok("text(): key=value lines", layered.text(m).startswith("fs=erofs\nstage_dir=build/m1/stage\n"))
-    r = put(T, "devices/m2/build.conf", "include=vendors/v/lines/f/mid.build.conf\ncodename=m2\nsteps=s.tsv\n")
-    raises("a model line repeating its family value is an error", lambda: layered.effective(r), "repeats the value")
-    r = put(T, "devices/m3/build.conf", "include=vendors/v/lines/f/mid.build.conf\ncodename=m3\nkeys=a\nkeys=b\n")
-    raises("a key twice in one file is an error", lambda: layered.effective(r), "given twice")
-    r = put(T, "devices/m4/build.conf", "codename=m4\ninclude=vendors/v/lines/f/mid.build.conf\n")
-    raises("include= after another key is an error", lambda: layered.effective(r), "first key line")
-    r = put(T, "devices/m5/build.conf", "include=vendors/v/lines/f/none.build.conf\ncodename=m5\n")
-    raises("a missing family file is an error", lambda: layered.effective(r), "not found")
-    put(T, "vendors/v/lines/f/c1.conf", "include=vendors/v/lines/f/c2.conf\nfs=x\n")
-    put(T, "vendors/v/lines/f/c2.conf", "include=vendors/v/lines/f/c1.conf\nhost=y\n")
-    r = put(T, "devices/m6/build.conf", "include=vendors/v/lines/f/c1.conf\ncodename=m6\n")
-    raises("an include cycle is an error", lambda: layered.effective(r), "cycle")
-    put(T, "vendors/v/lines/f/bad.conf", "codename=x\n")
-    r = put(T, "devices/m7/build.conf", "include=vendors/v/lines/f/bad.conf\ncodename=m7\n")
-    raises("a family file with codename= is an error", lambda: layered.effective(r), "no codename")
-    flat = os.path.join(T, "in")
-    os.makedirs(flat)
-    for p in layered.files(m):
-        shutil.copy(p, os.path.join(flat, os.path.basename(p) if p != m else "build.conf"))
-    ok("a flat folder of staged inputs resolves to the same keys", layered.effective(os.path.join(flat, "build.conf")) == e)
+    ONE = "extends = 'vendors/v/lines/near'\n[facts]\ncode = 'M1'\nid = 'one'\nurl = 'far/x'\n"
+    put(T, "vendors/v/v.toml", "[device]\nmodels = '{code}'\nkeys_dir = '{keys}/{codename}'\nabi = 'a'\n[ota]\nwire_id = '{id}'\ntag = '{url}/{version}'\n")
+    put(T, "vendors/v/lines/near/near.toml", "extends = 'vendors/v'\n[device]\nabi = 'b'\nhal = 'h'\n")
+    put(T, "vendors/v/lines/near/signal.tsv", "x\n")
+    put(T, "devices/m1/model.toml", ONE + "[device]\nhal = ''\n")
+    put(T, "devices/m2/model.toml", "extends = 'vendors/v/lines/near'\nwithout = 'ota cast'\n[facts]\ncode = 'M2'\n")
+    dev, ota = os.path.join(T, "devices/m1/device.conf"), os.path.join(T, "devices/m1/ota.conf")
+    ok("the nearest word counts, an empty one takes the family's away", layered.effective(dev) == {"models": "M1", "keys_dir": layered.KEYS + "/m1", "abi": "b"})
+    ok("a fact stands for its text, any other name stays", layered.effective(ota) == {"wire_id": "one", "tag": "far/x/{version}"})
+    ok("a family speaks of no model yet", layered.effective(os.path.join(T, "vendors/v/lines/near/near.device.conf"))["models"] == "{code}")
+    ok("without takes a whole table away", layered.exists(ota) and not layered.exists(os.path.join(T, "devices/m2/ota.conf")))
+    ok("models and members", layered.models(T) == ["m1", "m2"] and layered.members(T, "near") == ["m1", "m2"])
+    ok("files(): the table in the model and its families", [os.path.relpath(p, T) for p in layered.files(dev)]
+       == ["devices/m1/device.conf", "vendors/v/lines/near/near.device.conf", "vendors/v/v.device.conf"])
+    ok("find(): the file of the nearest family", layered.find(dev, "signal.tsv") == os.path.join(T, "vendors/v/lines/near/signal.tsv")
+       and layered.find(dev, "none.tsv") is None)
+    ok("dump(): every word of every model", "m1\tota\twire_id\tone\n" in layered.dump(T) and "m2\tota" not in layered.dump(T))
+    put(T, "devices/m2/model.toml", "extends = 'vendors/v/lines/near'\n")
+    raises("a name in braces that the model does not say", lambda: layered.effective(os.path.join(T, "devices/m2/device.conf")), "{code}")
+    before = layered.effective(dev)
+    layered.unfold(dev)
+    ok("unfold(): the same words in a file", os.path.isfile(dev) and layered.effective(dev) == before)
+    put(T, "devices/m1/device.conf", "# changed\nabi=c\n")
+    ok("a file stands for all of its table", layered.effective(dev) == {"abi": "c"})
+    put(T, "vendors/v/lines/near/near.ota.conf", "wire_id={id}-x\n")
+    ok("so does one of a family, for its models", layered.effective(ota) == {"wire_id": "one-x"})
+    put(T, "devices/m1/device.conf", "abi=c\nabi=d\n")
+    raises("a key twice in a file", lambda: layered.effective(dev), "given twice")
+    put(T, "devices/m1/device.conf", "abi\n")
+    raises("a line that is no key=value", lambda: layered.effective(dev), "not key=value")
+    put(T, "vendors/v/v.toml", "extends = 'vendors/v/lines/near'\n")
+    raises("a circle", lambda: layered.dirs(dev), "a circle through")
+    put(T, "vendors/v/v.toml", "extends = 'vendors/none'\n")
+    raises("a family that is not there", lambda: layered.dirs(dev), "which has no none.toml")
 finally:
     shutil.rmtree(T)
 
-# ---- 2. the tree
+# ---- 2. the files beside the tables
 D = os.path.join(G, "devices")
-models = sorted(c for c in os.listdir(D) if not c.startswith((".", "_")) and layered.exists(os.path.join(D, c, "device.conf")))
-members = {}
-for c in models:
-    for name in ("build.conf", "device.conf"):
-        p = os.path.join(D, c, name)
-        if not layered.exists(p):
-            continue
-        try:
-            layered.effective(p)
-        except layered.LayerError as e:
-            ok("%s/%s resolves (%s)" % (c, name, e), False)
-            continue
-        for fam in layered.files(p)[1:]:
-            members.setdefault(os.path.relpath(fam, G), []).append((c, p))
-ok("every descriptor resolves", not [b for b in bad if "resolves" in b])
-# a model folder (devices/<code>/model.conf: a model code sold on another entry's image, the HB's G0148 and G0118) is
-# a member of the line file it names
-import devices as registry  # noqa: E402
-for c, p, vals, problems in registry.model_folders(G):
-    if not problems:
-        members.setdefault(vals["line"], []).append((c, p))
-        # and of the line's build file: the model code ships on the image that the line's recipe builds
-        b = vals["line"][:-len("device.conf")] + "build.conf"
-        if vals["line"].endswith(".device.conf") and layered.exists(os.path.join(G, b)):
-            members.setdefault(b, []).append((c, p))
-for fam, ms in sorted(members.items()):
-    # a HAL code table folder (vendors/<v>/hal-tables/<t>) holds the generated classes of one vendor library, which a
-    # model folder may not hold (devices/ is data only): it serves the models of that library,
-    # one or more
-    if len(ms) < 2:
-        if not re.match(r"vendors/[^/]+/hal-tables/", fam):
-            ok("%s serves one model only (%s): fold it into the model file" % (fam, ms[0][0]), False)
-        continue
-    own = []
-    for c, p in ms:
-        keys = {}
-        for src, n, line in layered.lines(p):
-            if src == p and "=" in line and not line.lstrip().startswith("#") and not line.startswith(layered.INCLUDE + "="):
-                k, v = line.split("=", 1)
-                keys[k.strip()] = v.strip().replace(c, layered.TEMPLATE)
-        own.append(keys)
-    common = set(own[0]).intersection(*own[1:]) - {"codename"}
-    copies = sorted(k for k in common if len({o[k] for o in own}) == 1)
-    ok("%s: no key that all its %d models give the same (%s)" % (fam, len(ms), " ".join(copies) or "none"), not copies)
-
-# ---- 2b. data files and app recipes: a model file byte-equal to the one its family folder gives is a copy, and a
-# file byte-equal in every model of a family folder belongs in that folder
-import hashlib  # noqa: E402
-SHARED = ("signal.tsv", "signal.model.tsv", "sensors.tsv", "source.tsv", "audio/chip_volume.tsv", "wallcolor.conf", "cast.conf", "menu.json")
+models = layered.models(G)
+SHARED = ("signal.tsv", "signal.model.tsv", "sensors.tsv", "source.tsv", "audio/chip_volume.tsv", "menu.json")
 
 
 def digest(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.isfile(p) else None
 
 
+def recipes(c):
+    d = os.path.join(D, c, "app")
+    return ["app/" + n for n in (os.listdir(d) if os.path.isdir(d) else [])]
+
+
 fam_models = {}
 for c in models:
-    conf = os.path.join(D, c, "device.conf")
-    chain = layered.dirs(conf)[1:]
+    chain = layered.dirs(os.path.join(D, c, "device.conf"))[1:]
     for d in chain:
         fam_models.setdefault(d, []).append(c)
-    names = list(SHARED) + ["app/" + n for n in (os.listdir(os.path.join(D, c, "app")) if os.path.isdir(os.path.join(D, c, "app")) else [])]
-    for n in names:
+    for n in list(SHARED) + recipes(c):
         own = digest(os.path.join(D, c, n))
         fam = next((d for d in chain if os.path.isfile(os.path.join(d, n))), None)
         if own and fam:
             ok("%s/%s differs from its family's %s (else drop the copy)" % (c, n, os.path.relpath(fam, G)), own != digest(os.path.join(fam, n)))
+# a model folder (devices/<code>/model.conf: a model code sold on another entry's image, the HB's G0148 and G0118) is
+# a member of the line it names
+for c, p, vals, problems in registry.model_folders(G):
+    if not problems:
+        fam_models.setdefault(os.path.join(G, vals["line"]), []).append(c)
 for d, ms in sorted(fam_models.items()):
+    rel = os.path.relpath(d, G)
     if len(ms) < 2:
+        # a HAL code table folder (vendors/<v>/hal-tables/<t>) holds the generated classes of one vendor library, which a
+        # model folder may not hold (devices/ is data only): it serves the models of that library, one or more
+        ok("%s serves one model only (%s): fold it into the model" % (rel, ms[0]), "/hal-tables/" in rel)
         continue
-    for n in SHARED + tuple("app/" + x for x in sorted({f for c in ms for f in (os.listdir(os.path.join(D, c, "app")) if os.path.isdir(os.path.join(D, c, "app")) else [])})):
+    for n in SHARED + tuple(sorted({f for c in ms for f in recipes(c)})):
         ds = {digest(os.path.join(D, c, n)) for c in ms}
-        ok("%s: %s is not the same file in all its %d models (it would belong in the family folder)" % (os.path.relpath(d, G), n, len(ms)),
+        ok("%s: %s is not the same file in all its %d models (it would belong in the family folder)" % (rel, n, len(ms)),
            len(ds) != 1 or None in ds)
 
-# ---- 2c. the vendor layer: every family folder sits under one axis (vendors/<v>/<axis>/<f>, tools/devices/layered.py
-# AXES), its name is unique, its descriptor and menu files carry its name; no family folder is left under devices/
+# ---- 3. the vendor layer
 try:
     fams = layered.families(G)
     ok("family folder names are unique over the axes (%d folders)" % len(fams), True)
@@ -173,30 +139,13 @@ except layered.LayerError as e:
     ok("family folder names are unique over the axes (%s)" % e, False)
 for f, d in sorted(fams.items()):
     for p in sorted(os.listdir(os.path.join(G, d))):
-        for kind in (".device.conf", ".build.conf", ".menu.json"):
+        for kind in (".toml", ".menu.json"):
             if p.endswith(kind):
                 ok("%s/%s is named after its folder (%s%s)" % (d, p, f, kind), p == f + kind)
-for d in sorted(os.listdir(os.path.join(G, "vendors"))) if os.path.isdir(os.path.join(G, "vendors")) else []:
-    for x in sorted(os.listdir(os.path.join(G, "vendors", d))):
-        if os.path.isdir(os.path.join(G, "vendors", d, x, "")) and any(n.endswith((".device.conf", ".toml")) for n in os.listdir(os.path.join(G, "vendors", d, x))):
-            ok("vendors/%s/%s: a family folder outside the axes %s" % (d, x, " ".join(layered.AXES)), False)
-ok("no family folder left under devices/ (devices/_family moved to vendors/<v>/<axis>/)",
-   not os.path.isdir(os.path.join(G, "devices", "_family")))
-
-# ---- 3. one folder
-for c in ("g0082", "g0111", "h0063", "g0155", "g0170"):
-    if not layered.exists(os.path.join(D, c, "build.conf")):
-        continue
-    # a tool takes the descriptor to another computer in one flat folder: every TOML of the extends chain has to be in it
-    flat = tempfile.mkdtemp()
-    for f in layered.sources(os.path.join(D, c, "build.conf")):
-        shutil.copy(f, flat)
-    try:
-        same = layered.read_text(os.path.join(flat, "build.conf")) == layered.read_text(os.path.join(D, c, "build.conf"))
-    except (OSError, layered.LayerError):
-        same = False
-    shutil.rmtree(flat)
-    ok("%s: a flat folder of its sources reads the same build.conf" % c, same)
+for v in sorted(os.listdir(os.path.join(G, "vendors"))):
+    for x in sorted(os.listdir(os.path.join(G, "vendors", v))):
+        if os.path.isdir(os.path.join(G, "vendors", v, x)) and any(n.endswith(".toml") for n in os.listdir(os.path.join(G, "vendors", v, x))):
+            ok("vendors/%s/%s: a family folder outside the axes %s" % (v, x, " ".join(layered.AXES)), False)
 
 print("family_test: %s" % ("RED %d" % len(bad) if bad else "GREEN"))
 sys.exit(1 if bad else 0)

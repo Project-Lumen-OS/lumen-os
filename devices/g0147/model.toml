@@ -1,40 +1,37 @@
-# devices/g0147/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# XGIMI Z6X Pro Flagship (G0147, Lumen codename g0147; devices/g0147/README.md). A model of the XGIMI HB line
+# (vendors/xgimi/lines/hb): stock xgimiconfig/G0147/system.ini BluetoothDeviceName "Z6X Pro" + tri-colour laser + the
+# word for flagship, product Product_mengqinpro, the HB line stock device, MT9660 (mt5873), 32-bit userspace, Android 13
+# vendor, the gmpf AIDL HAL of the HB v6.16.24 (interface hash 908de964, the same xgimi.hardware.gmpf-V1-ndk.so bytes),
+# kernel 5.15.189 build g3ee37286e47d = the k189 row of vendors/xgimi/image/kprofiles.tsv (the HB v6.16.24 banner byte
+# for byte). Stock: the official FULL package
+# MTK9660_AOSP/mengqin-hl/MTK9660_AOSP_GEMINI_3.2.1_20260827-180426/XGIMI_GOATELEGANT_XP05A3_FULL_V3.2.1.zip (md5
+# 507844baa442b9c612f365fe5bf4c37e), unpacked. Its own settings tree (settings_tree_product_mengqinpro, newsettings
+# 6.03.02.32) and 1.34 GiB RAM (MemTotal 1406936 kB; the HB has 1.9 GB). LUMEN OS LIVE ONLY (2026-12-18): a Lumen OS
+# Live start from the stock system, back to stock at the next restart; no install for good, no OTA, no release channel,
+# nothing written to the stock partitions. Its image is the HB line recipe without the flags ota and install (no
+# updater, no LumenDsuInstall).
 extends = 'vendors/xgimi/lines/hb'
+# Lumen OS Live only: no install for good and no updates
+without = 'catalog installer ota'
 
-[facts]   # given by more than one kind of this folder
-codename = 'g0147'
-model = 'G0147'
+[facts]
+code = 'G0147'
 name = 'XGIMI Z6X Pro Flagship'
+id = 'z6xproflagship'
 slug = 'z6xproflagship'
 
 [device]
-# Lumen OS device registry: XGIMI Z6X Pro Flagship (G0147, Lumen codename g0147; devices/g0147/README.md). Data only,
-# never sourced: tools/devices/devices.py reads it (format and keys in its header).
-# A model of the XGIMI HB line (vendors/xgimi/lines/hb): stock xgimiconfig/G0147/system.ini BluetoothDeviceName
-# "Z6X Pro" + tri-colour laser + the word for flagship, product Product_mengqinpro, the HB line stock device, MT9660
-# (mt5873), 32-bit userspace, Android 13 vendor, the gmpf AIDL HAL of the HB v6.16.24 (interface hash 908de964, the
-# same xgimi.hardware.gmpf-V1-ndk.so bytes), kernel 5.15.189 build g3ee37286e47d = the k189 row of
-# vendors/xgimi/image/kprofiles.tsv (the HB v6.16.24 banner byte for byte). Stock: the official FULL package
-# MTK9660_AOSP/mengqin-hl/MTK9660_AOSP_GEMINI_3.2.1_20260827-180426/XGIMI_GOATELEGANT_XP05A3_FULL_V3.2.1.zip (md5
-# 507844baa442b9c612f365fe5bf4c37e), unpacked. Its own settings tree
-# (settings_tree_product_mengqinpro, newsettings 6.03.02.32) and 1.34 GiB RAM (MemTotal 1406936 kB; the HB has 1.9 GB).
-# LUMEN OS LIVE ONLY (2026-12-18): a Lumen OS Live start from the stock system, back to stock at the next
-# restart; no install for good, no OTA, no release channel, nothing written to the stock partitions. Its image is the
-# HB line recipe without the flags ota and install (no updater, no LumenDsuInstall), see [build] derive.
-codename = { fact = 'codename' }
-name = { fact = 'name' }
-models = 'G0147'
 vendor_firmware = 'v3.2.1'
 app_prefix = 'G0147'
-installer_id = { fact = 'slug' }
+# the stock phone remote: FULL package v3.2.1 (apk sha256 8107cd71)
+phone_remote = '20500501 v2.5.5.1'
 apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'
 channel = 'none'
 # its own platform and OTA keys (tools/devices/gen_device_keys.sh g0147, only where the keys are), never the HB release set
-keys_dir = '{keys}/g0147'
+keys_dir = '{keys}/{codename}'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
 # the per-app exception of the HB line (PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step), this
@@ -42,10 +39,9 @@ fastboot_product = 'none'
 hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0147/research/unbanned_lumenprojector.tsv'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 flags = 'addcodes liveonly lumen pub rel'
 uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
-'word.ADD_CODE' = 'G0147'
+'word.ADD_CODE' = '{code}'
 'word.LPROPF' = 'devices/g0147/image/z6xpro_lumen_prop.txt'
 'word.MODEL_PROPS' = 'devices/g0147/image/lumen_model_prop_mengqinpro.txt'
 'word.PROPF' = 'devices/g0147/image/z6xpro_prop.txt'
@@ -54,41 +50,26 @@ uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
 'word.tag' = 'z6xproflagship-{v}-release'
 
 [build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-codename = { fact = 'codename' }
-remote_dir = 'g0147-out'
-stage_dir = 'build/g0147/signed_stage'
-tag = 'z6xproflagship-{v}'
+remote_dir = '{codename}-out'
+stage_dir = 'build/{codename}/signed_stage'
+tag = '{slug}-{v}'
 
 [catalog]
 # Lumen OS Live catalog row (tools/devices/installer_catalog.py), from the first published Live build of this model.
 # Live only: the image carries no installer (the row says install false) and no way back row is needed (nothing is
 # written; restarting the projector goes back to the XGIMI system).
-tag = { fact = 'slug', suffix = '-{version}' }
+tag = '{slug}-{version}'
 image = 'system_dsu.img'
-certs = 'devices/g0147/certs/ota.x509.pem devices/g0147/certs/ota_next.x509.pem'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the XGIMI system. Restart the projector to go back to XGIMI.'
 'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему XGIMI. Чтобы вернуться в XGIMI, перезагрузите проектор.'
 
 [cast]
-# Screen casting on the Z6X Pro G0147, the one shared feature set of every model (tools/devices/cast_models.py). Stock
-# evidence: the official v3.2.1 vendor = the HB G0130 vendor in these files (mtv_core_hardware.xml wifi.direct,
-# init.common.rc p2p supplicant, the c2.mtk decoders); the panel is 1920x1080 (ro.product.unique ProjectorFHD_3).
-airplay = '1'
-miracast = '1'
 # no 4K (HEVC) mirroring offer: the projector shows 1080p
 mirror_4k = '0'
 
 [wallcolor]
-# devices/g0147 wallcolor.conf (apps/core/lumen-wallcolor README.md). Stock G0147 v3.2.1 xgimiconfig/G0147
-# feature/feature.xml: support_wall_color_adjust=false (and the mengqinpro tree has no wall_color_calibration node), so
-# the menu keeps keystone.wall_color off (menu.json); the table states the stock file's values.
-model = { fact = 'model' }
-type = '3'
-ambient_light = 'false'
 camera = 'CameraType 7 (camera/camera.ini); the feature is off on this model'
-hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
 
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'OPEN'

@@ -15,11 +15,11 @@ import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerTerm
 
 /**
- * The tables about every model that the planner, the packers and the scripts of a runner read, made of the [tree]. They are committed, because a changed model is read there line by line, and nobody
- * writes them by hand. What a table may say is asked by whoever reads it. Here only what no reader would notice is refused: a word that nothing takes.
+ * The tables about every model that the planner, the packers, the scripts of a runner and the apps read, made of the [tree]. They are committed, because a changed model is read there line by line,
+ * and nobody writes them by hand. What a table may say is asked by whoever reads it. Here only what no reader would notice is refused: a word that nothing takes.
  */
 internal class ModelTables(private val tree: ModelTree, folders: List<String>, private val read: (String) -> String?) {
-    private val described = folders.filter { tree.folder("devices/$it")?.has(TreeModel.DEVICE) == true }.sorted().map(tree::model)
+    private val described = tree.models(folders)
     /** Those that the project does not take: they are described, and there is no image. */
     private val excluded = described.filter { it[TreeModel.DEVICE, "image"] == "none" }
     val models: List<TreeModel> = described - excluded.toSet()
@@ -31,7 +31,34 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     fun problems(): List<String> = Capability.problems(models, read) +
         models.flatMap { model -> (model.keys(TreeModel.IMAGE) - RegistryWord.entries.map { it.key }.toSet()).filter { it != FLAGS && fact(it) == null }.map { "${model.origin(TreeModel.IMAGE, it)}: [${TreeModel.IMAGE}] has an unknown key $it" } }.distinct() +
         excluded.filter { it.own.has(ReleasePolicy.TABLE) }.map { "${it.own.file}: [${ReleasePolicy.TABLE}] of a model without an image" } +
-        described.filter { ModelId.read(it.id) == null || it.id != it.codes.first().lowercase() }.map { "${it.own.file}: the folder of a model has the name of its first code in small letters" }
+        described.filter { ModelId.read(it.id) == null || it.id != it.codes.first().lowercase() }.map { "${it.own.file}: the folder of a model has the name of its first code in small letters" } +
+        described.flatMap { model -> TreeModel.facts.filter { model.own[TreeModel.FACTS, it].isNullOrEmpty() }.map { "${model.own.file}: [${TreeModel.FACTS}] has no $it" } } +
+        described.filter { model -> model.codes.first() != model.own[TreeModel.FACTS, "code"] }.map { "${it.own.file}: [${TreeModel.FACTS}] code is the first one of [${TreeModel.DEVICE}] models" } +
+        described.flatMap { it.families }.filter { it.has(TreeModel.FACTS) }.map { "${it.file}: [${TreeModel.FACTS}] in a family. It says who one model is" }.distinct() + copies()
+
+    /** The tables whose words come from the nearest folder. */
+    private val inherited = TreeModel.shared + TreeModel.IMAGE + Capability.TABLE
+
+    /** Words that are written twice: a folder says what a wider one says already, or all models of a family say the same. A copy stays behind when the other one changes. */
+    private fun copies(): List<String> {
+        val repeated = described.flatMap { model -> inherited.flatMap { table ->
+            val about = model.about(table)
+            about.withIndex().flatMap { (at, folder) -> folder.keys(table).mapNotNull { key ->
+                val wider = about.drop(at + 1).firstOrNull { key in it.keys(table) } ?: return@mapNotNull null
+                // The folder of the model can say with a text of its own what the family says with a name in braces.
+                val same = if (at == 0) model.said(folder, table, key) == model.said(wider, table, key) else folder[table, key] == wider[table, key]
+                "${folder.file}: [$table] $key says what ${wider.file} says".takeIf { same }
+            } }
+        } }.distinct()
+        val shared = described.flatMap { model -> model.families.map { it to model } }.groupBy({ it.first.path }, { it.second }).filterValues { it.size > 1 }.flatMap { (family, members) -> inherited.flatMap { table ->
+            members.map { it.own.keys(table).toSet() }.reduce(Set<String>::intersect).filter { key -> members.map { it.own[table, key]?.replace(it.id, "{codename}") }.distinct().size == 1 }
+                .map { key -> "$family: every model of it says [$table] $key with the same text, so the family says it" }
+        } }
+        return repeated + shared
+    }
+
+    /** Every word that the scripts read too, for a comparison with `layered.py --dump`. */
+    fun words(): String = described.joinToString("") { model -> TreeModel.shared.joinToString("") { table -> model.table(table).entries.joinToString("") { (key, word) -> "${model.id}\t$table\t$key\t$word\n" } } }
 
     /** The words of [TreeModel.IMAGE] that are none of the layer. */
     private enum class RegistryWord { RECIPE, PROJECTOR, TEST_APPS, VERSION_CODE; val key = name.lowercase() }
@@ -97,12 +124,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
         const val WRITER = "./gradlew :image-plan:modelTables -PmodelTablesWrite=true"
         private const val NOTE = "# Made of the files model.toml of the models and those of their families by $WRITER. Do not edit it.\n"
 
-        /** The models of the checkout [root]. A link stands for nothing. */
-        fun of(root: Path): ModelTables {
-            fun file(name: String): String? = root.resolve(name).let { if (Files.isRegularFile(it, NOFOLLOW_LINKS)) Files.readString(it) else null }
-            val folders = Files.list(root.resolve("devices")).use { all -> all.filter { Files.isDirectory(it, NOFOLLOW_LINKS) }.map { "${it.fileName}" }.toList() }
-            return ModelTables(ModelTree(::file), folders, ::file)
-        }
+        fun of(root: Path): ModelTables = ModelTree.reader(root).let { read -> ModelTables(ModelTree(read), ModelTree.folders(root), read) }
     }
 }
 
@@ -114,6 +136,14 @@ private fun different(name: String, now: String?, made: String): String {
     return "$name line ${at + 1} has \"${old.getOrNull(at) ?: "nothing"}\", and the models say \"${new.getOrNull(at) ?: "nothing"}\""
 }
 
+/** Every word as the scripts of the checkout [root] read it. The directory of the keys stays a name, so that this computer has no say in it. */
+private fun scripts(root: Path): String {
+    val program = ProcessBuilder("python3", "-B", "tools/devices/layered.py", "--dump", ".").directory(root.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT).apply { environment()["LUMEN_KEYS"] = "{keys}" }.start()
+    val said = program.inputStream.readBytes().decodeToString()
+    require(program.waitFor() == 0) { "tools/devices/layered.py cannot read the models" }
+    return said
+}
+
 /** Arguments: the checkout, and `write` or `check`. Every difference is a fault of the check, because a table that nobody wrote anew describes another model than its file does. */
 fun main(args: Array<String>) {
     require(args.size == 2 && args[1] in setOf("write", "check")) { "BLOCKED: a checkout and write or check" }
@@ -121,6 +151,8 @@ fun main(args: Array<String>) {
     try {
         val tables = ModelTables.of(root)
         val problems = tables.problems().toMutableList()
+        val (words, theirs) = tables.words() to scripts(root)
+        if (words != theirs) problems += "tools/devices/layered.py reads the models in another way than ModelTree.kt. " + different("its answer", theirs, words)
         for ((name, made) in tables.all()) {
             val file = root.resolve(name)
             val now = if (Files.isRegularFile(file, NOFOLLOW_LINKS)) Files.readString(file) else null

@@ -9,6 +9,7 @@ import org.lumen.imageplan.TomlException
 import org.lumen.imageplan.TomlValue
 import org.lumen.imageplan.Verdict
 import org.lumen.imageplan.VersionCode
+import org.lumen.imageplan.digest
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 
@@ -26,16 +27,17 @@ private val tree = mapOf(
     ONE to """
         extends = 'vendors/v/lines/near'
         [facts]
+        code = 'ONE001'
+        name = 'Neutral One'
+        id = 'one'
         slug = 'first'
         [device]
-        name = 'Neutral One'
-        models = 'ONE001 ONE002'
-        installer_id = 'one'
+        models = '{code} ONE002'
+        model_names = 'ONE002:Neutral Other'
         product = 'Product_one'
+        phone_remote = '10 v1.0 ONE002:20:v2.0'
         [image]
         epoch = '7'
-        [installer]
-        profile = 'first'
         [release]
         decision = 'OPEN'
         install = [   # each pair has its line
@@ -50,13 +52,14 @@ private val tree = mapOf(
     """,
     TWO to """
         extends = 'vendors/v/lines/near'
+        without = 'installer'
         [facts]
+        code = 'TWO001'
+        name = 'Neutral Two'
+        id = 'two001'
         slug = 'second'
         [device]
-        name = 'Neutral Two'
-        models = 'TWO001'
         brand = 'other'
-        installer_id = '{codename}'
         vendor_firmware = 'v2.0.0'
         ota_engine = 'none'
         [image]
@@ -68,10 +71,12 @@ private val tree = mapOf(
     """,
     LIVE to """
         extends = 'vendors/v'
-        [device]
+        [facts]
+        code = 'LIVE001'
         name = 'Neutral Live'
-        models = 'LIVE001'
-        installer_id = 'live'
+        id = 'live'
+        slug = 'live'
+        [device]
         platform = 'soc2'
         abi = 'arm32'
         image_fs = 'erofs'
@@ -94,7 +99,7 @@ private val tree = mapOf(
         [release]
         decision = 'LIVE_ONLY'
     """,
-    "devices/none001/model.toml" to "extends = 'vendors/v'\n[device]\nmodels = 'NONE001'\nimage = 'none'\n",
+    "devices/none001/model.toml" to "extends = 'vendors/v'\n[facts]\ncode = 'NONE001'\nname = 'Neutral None'\nid = 'none'\nslug = 'none'\n[device]\nimage = 'none'\n",
     "devices/notes/model.toml" to "[facts]\na = 'b'\n",
     LINE to """
         extends = 'vendors/v/hal-tables/bare'
@@ -110,6 +115,10 @@ private val tree = mapOf(
         ota_engine = 'update_engine'
         vendor_firmware = 'v1.0.1 v1.0.2'
         apps = 'LumenProjector LumenHome'
+        dlp_controller = 'NEUTRAL 1'
+        [installer]
+        profile = '{slug}'
+        certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
         [image]
         recipe = 'rs20'
         base = 'arm64'
@@ -122,7 +131,7 @@ private val tree = mapOf(
         'word.MPROPF' = 'devices/{codename}/image/{codename}_{code}.txt'
     """,
     "vendors/v/hal-tables/bare/bare.toml" to "extends = 'vendors/v'\n[cast]\nmirror_4k = '1'\n[capabilities]\nedid_bridge = 'yes'\n",
-    VENDOR to "[device]\nvendor = 'v'\n[capabilities]\nhdmi_receiver = 'yes'\neye_card = 'vendor'\n",
+    VENDOR to "[device]\nvendor = 'v'\nname = '{name}'\nmodels = '{code}'\ninstaller_id = '{id}'\n[catalog]\ntag = '{slug}-{version}'\n[capabilities]\nhdmi_receiver = 'yes'\neye_card = 'vendor'\n",
     Capability.HDMI_RECEIVER.script to codes("ONE001 ONE002 TWO001 LIVE001"),
     Capability.EYE_CARD.script to "case x in\n  LIVE001) OWN=1 ;;\n  *) OWN=0 ;;\nesac\n",
     Capability.EDID_BRIDGE.script to codes("ONE001 ONE002 TWO001"),
@@ -131,9 +140,10 @@ private val tree = mapOf(
 
 private fun read(vararg change: Pair<String, String?>): (String) -> String? = (tree + change).let { all -> { name: String -> all[name] } }
 private fun model(id: String, vararg change: Pair<String, String?>) = ModelTree(read(*change)).model(id)
-private fun tables(vararg change: Pair<String, String?>) = read(*change).let { read -> ModelTables(ModelTree(read), tree.keys.filter { it.startsWith("devices/") }.map { it.split('/')[1] } + "_none", read) }
-/** The file [name] with one text in the place of another one. */
-private fun edit(name: String, from: String, to: String): Pair<String, String> = tree.getValue(name).let { text -> check(text.split(from).size == 2) { "$from in $name" }; name to text.replace(from, to) }
+private fun tables(vararg change: Pair<String, String?>) = read(*change).let { read -> ModelTables(ModelTree(read), tree.keys.filter { it.startsWith("devices/") }.map { it.split('/')[1] }.distinct() + "_none", read) }
+/** The file [name] with other texts in the place of some. */
+private fun edits(name: String, vararg change: Pair<String, String>): Pair<String, String> = name to change.fold(tree.getValue(name)) { text, (from, to) -> check(text.split(from).size == 2) { "$from in $name" }; text.replace(from, to) }
+private fun edit(name: String, from: String, to: String): Pair<String, String> = edits(name, from to to)
 private fun refused(reason: String, action: () -> Unit) = runCatching(action).exceptionOrNull().let { check(it is IllegalArgumentException && it.message == reason) { "expected: $reason\ngot: $it" } }
 private fun same(found: Any?, wanted: Any?) = check(found == wanted) { "expected: $wanted\nfound: $found" }
 
@@ -146,16 +156,21 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(one.image("epoch") to one.origin("image", "epoch"), "7" to ONE)
         same(one.image("recipe") to one.origin("image", "recipe"), "rs20" to LINE)
         same(one["capabilities", "edid_bridge"], "yes")
-        // What a name in braces stands for is said by the model. Every other one is a word of the recipe.
+        // What a name in braces stands for is said by the table [facts] of the model. Every other one is a word of the reader.
         same(listOf("word.TAGP", "word.OTADEV", "word.MPROPF", "tag").map(one::image), listOf("first", "one", "devices/one001/image/one001_ONE001.txt", "{TAGP}-{v}"))
         val two = model("two001")
         same(two["device", "installer_id"] to two.image("word.TAGP"), "two001" to "second")
+        same(one["catalog", "tag"] to one["installer", "certs"], "first-{version}" to "devices/one001/certs/ota.x509.pem devices/one001/certs/ota_next.x509.pem")
+        same(model("one001", edit(ONE, "slug = 'first'", "slug = 'first'\nupdates = 'far/neutral'"), edit(LINE, "profile = '{slug}'", "profile = '{updates}/{slug}'"))["installer", "profile"], "far/neutral/first")
         // An empty word takes away what the family says, and a key that nobody has is none.
         same(two.image("word.OTADEV") to two.image("mark"), null to null)
         refused("$TWO: neither this file nor a family of it has [device] product") { two.need("device", "product") }
         refused("$LINE: [image] budget has {product}, and two001 has no such word") { model("two001", edit(LINE, "base = 'arm64'", "base = 'arm64'\nbudget = '{product}'")).image("budget") }
-        same(model("two001", edit(TWO, "name = 'Neutral Two'", "name = { fact = 'slug', suffix = '-x' }"))["device", "name"], "second-x")
-        refused("$TWO: {fact=none} names no fact") { model("two001", edit(TWO, "name = 'Neutral Two'", "name = { fact = 'none' }"))["device", "name"] }
+        refused("$VENDOR: [device] name has {name}, and two001 has no such word") { model("two001", edit(TWO, "name = 'Neutral Two'\n", ""))["device", "name"] }
+        // A whole table of the wider folders can be taken away. What the folder itself says there still counts.
+        same(one.table("installer").keys to two.table("installer"), setOf("profile", "certs") to emptyMap<String, String>())
+        same(model("two001", edit(TWO, "[release]", "[installer]\nstatus = 'supported'\n[release]")).table("installer"), mapOf("status" to "supported"))
+        same(model("one001", edit(LINE, "extends = 'vendors/v/hal-tables/bare'", "extends = 'vendors/v/hal-tables/bare'\nwithout = 'catalog cast'")).run { table("catalog") + table("cast") + table("capabilities").minus("eye_card") }, mapOf("edid_bridge" to "yes", "hdmi_receiver" to "yes"))
         // The certificate is a file of the model and no copy of its digest.
         val signed = model("one001", edit(ONE, "epoch = '7'", "epoch = '{platform_cert}'"), "devices/one001/certs/platform.x509.pem" to "-----BEGIN CERTIFICATE-----\nYWJj\n-----END CERTIFICATE-----\n")
         same(signed.image("epoch"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
@@ -164,7 +179,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         fun chain(from: String, to: String) = ModelTree(read(edit(LINE, from, to))).chain("devices/one001")
         refused("$LINE: a circle through vendors/v/lines/near") { chain("vendors/v/hal-tables/bare", "vendors/v/lines/near") }
         refused("$LINE: extends vendors/v/none, which has no none.toml") { chain("vendors/v/hal-tables/bare", "vendors/v/none") }
-        refused("$LINE: extends names one folder by its text") { chain("'vendors/v/hal-tables/bare'", "['vendors/v']") }
+        refused("$LINE: extends is a text") { chain("'vendors/v/hal-tables/bare'", "['vendors/v']") }
         refused("devices/gone001: no model.toml") { model("gone001") }
         // A folder with notes is no model, and one without an image is none for the tables.
         same(tables().models.map { it.id }, listOf("live001", "one001", "two001"))
@@ -189,13 +204,13 @@ private val cases = linkedMapOf<String, () -> Unit>(
         wrong(LINE, "in a family. Every model has its own decisions", "[image]", "[release]\ndecision = 'OPEN'\n[image]")
         // A new stock has to be decided about, whatever the family says about the ones before.
         wrong(ONE, "install: no line for ONE001 v1.0.3", "'v1.0.1 v1.0.2'", "'v1.0.1 v1.0.2 v1.0.3'", LINE)
-        wrong(ONE, "install: no line for ONE003 v1.0.1", "'ONE001 ONE002'", "'ONE001 ONE002 ONE003'")
+        wrong(ONE, "install: no line for ONE003 v1.0.1", "'{code} ONE002'", "'{code} ONE002 ONE003'")
         wrong(ONE, "install: ONE001 v1.0.1 is there twice", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.1 dry'")
         wrong(ONE, "install: ONE001 v1.0.2 is live or dry or refuse, not open", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.2 open'")
         wrong(ONE, "install: ONE001 v9.0.2 is no pair of this model", "'ONE001 v1.0.2 dry'", "'ONE001 v9.0.2 dry'")
         wrong(ONE, "starts: TWO001 v1.0.1 is no pair of this model", "'ONE001 v1.0.1 catalog", "'TWO001 v1.0.1 catalog")
         wrong(ONE, "install: \"ONE001 v1.0.2\" is no code, stock and word", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.2'")
-        wrong(ONE, "install: ONE001 v1.0.1 is open, and [installer] has no profile", "profile = 'first'", "status = 'none'")
+        wrong(ONE, "install: ONE001 v1.0.1 is open, and [installer] has no profile", "profile = '{slug}'", "status = 'none'", LINE)
         wrong(LIVE, "install: this model is only started live, so there is nothing to install", "decision = 'LIVE_ONLY'", "decision = 'LIVE_ONLY'\ninstall = ['LIVE001 1.1.1.1 live']")
         wrong(LIVE, "the model is only started live, and [installer] has the profile x", "[release]", "[installer]\nprofile = 'x'\n[release]")
         wrong(TWO, "has no decision", "decision = 'OUTSIDE_WAVE'\n", "")
@@ -246,8 +261,26 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // A word that no table takes would be lost without a sound.
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
+        same(tables(edit(TWO, "slug = 'second'\n", ""), edit(LINE, "[device]", "[facts]\nid = 'near'\n[device]")).problems(), listOf("$TWO: [facts] has no slug", "$LINE: [facts] in a family. It says who one model is"))
+        same(tables(edit(ONE, "'{code} ONE002'", "'ONE002 {code}'")).problems(), listOf("$ONE: the folder of a model has the name of its first code in small letters", "$ONE: [facts] code is the first one of [device] models"))
         val renamed = arrayOf(TWO to tree.getValue(TWO).replace("TWO001", "TWO002")) + listOf(Capability.HDMI_RECEIVER, Capability.EDID_BRIDGE).map { edit(it.script, "TWO001", "TWO002") }
         same(tables(*renamed).problems(), listOf("$TWO: the folder of a model has the name of its first code in small letters"))
+    },
+    // A word that is written twice stays behind when the other one changes.
+    "copies" to {
+        same(tables(edit(TWO, "brand = 'other'", "brand = 'other'\nplatform = 'soc1'")).problems(), listOf("$TWO: [device] platform says what $LINE says"))
+        same(tables(edit(TWO, "'word.OTADEV' = ''", "'word.OTADEV' = ''\n'word.TAGP' = 'second'")).problems(), listOf("$TWO: [image] word.TAGP says what $LINE says"))
+        same(tables(edit(LINE, "family = 'neutral_family'", "family = 'neutral_family'\nvendor = 'v'")).problems(), listOf("$LINE: [device] vendor says what $VENDOR says"))
+        val both = arrayOf(edit(ONE, "[image]", "keys_dir = '{keys}/one001'\n[image]"), edit(TWO, "[image]", "keys_dir = '{keys}/two001'\n[image]"))
+        same(tables(*both).problems(), listOf("vendors/v/lines/near: every model of it says [device] keys_dir with the same text, so the family says it", "vendors/v/hal-tables/bare: every model of it says [device] keys_dir with the same text, so the family says it"))
+    },
+    // The digest is that of the file which zipfile of Python makes of the same two entries, as the published images have it.
+    "certificates" to {
+        val files = listOf("devices/one001/certs/ota.x509.pem" to "first\n", "devices/one001/certs/ota_next.x509.pem" to "second\n")
+        same(OtaCerts.of(model("one001")), files.map { it.first })
+        same(OtaCerts.of(model("two001")), emptyList<String>())
+        same(digest(OtaCerts.zip(files)), "365c0d8f398a9cb0863aed2f9fc99ad35df70cc71604f56bfa51b088c850fad7")
+        refused("key.pem has a private key, only a certificate belongs here") { OtaCerts.zip(listOf("key.pem" to "-----BEGIN " + "PRIVATE KEY-----")) }
     },
 )
 

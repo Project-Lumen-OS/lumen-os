@@ -30,8 +30,7 @@ tasks.test {
     systemProperty("repository", root.path)
     inputs.files(listOf("inputs.lock", "android-sdk.lock", "android-tools.lock", "image-plan/layer/bases.tsv").map(root::resolve),
         fileTree(root.resolve("lineage")), fileTree(root.resolve("tools/container")), root.resolve("platform/kernel/tools/Dockerfile.clang11"),
-        fileTree(root.resolve("image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs")),
-        fileTree(root) { include("devices/*/model.toml", "devices/*/certs/*.x509.pem", "installer/certs/**/*.x509.pem", "keys/public/*.x509.pem") })
+        fileTree(root.resolve("image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs")))
         .withPropertyName("repositoryFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

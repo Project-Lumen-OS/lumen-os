@@ -67,21 +67,16 @@ def die(msg):
 
 
 def read_conf(path):
-    out = {}
-    for n, line in enumerate(registry.layered.read_text(str(path)).splitlines(), 1):
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if "=" not in line:
-            die("%s:%d: no '='" % (path, n))
-        k, v = line.split("=", 1)
-        k, v = k.strip(), v.strip()
+    """the table [installer] of a model, or a file of its keys (--conf)"""
+    try:
+        out = registry.layered.effective(str(path))
+    except registry.layered.LayerError as e:
+        die(str(e))
+    for k, v in out.items():
         if k not in CONF_KEYS and not REFUSED_KEY.match(k):
-            die("%s:%d: unknown key %s" % (path, n, k))
-        if k in out:
-            die("%s:%d: %s twice" % (path, n, k))
+            die("%s: unknown key %s" % (path, k))
         if "\u2014" in v or "\u2013" in v or ";" in v and k.startswith(("message", "refused")):
-            die("%s:%d: no long dashes and no semicolons in a text" % (path, n))
-        out[k] = v
+            die("%s: %s: no long dashes and no semicolons in a text" % (path, k))
     return out
 
 

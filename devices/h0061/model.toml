@@ -1,58 +1,26 @@
-# devices/h0061/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# XGIMI TITAN Noir (devices/h0061/README.md). The overseas sibling of the TITAN Noir Pro (devices/h0062) on the very
+# same XGIMI build: newsettings product dianahy, config folder xgimiconfig/H0061, restore file
+# XGIMI_HORSEPOPULAR_XR06EOS.bin (on the XGIMI download server the same bytes as the XR03EOS and XR04EOS files of
+# V1.2.99). The official overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry H0061, H0062 and H0063, the model chosen
+# at boot from xgimiconfig/<model>; H0061 has the Pro's feature.xml, keypad and settings tree byte for byte, its own
+# light engine tables (dlp.ini, no DLP flash image, no per colour space calibration LUTs) and light level 3 as the stock
+# default. It reports ro.product.device horse_popular like the X50, this entry gives the pair (horse_popular, H0061) its
+# own name h0061, its own keys and its own image, so no tool takes it for another model. No unit was read, and the
+# computer installer refuses the model. Light level, iris and DLP dynamic black as its stock tree has them
+# (apps/LumenProjector/host/activity StockLight).
 extends = 'vendors/xgimi/lines/titan'
 
-[facts]   # given by more than one kind of this folder
-codename = 'h0061'
-beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titannoir-beta.json'
-model = 'H0061'
+[facts]
+code = 'H0061'
+name = 'XGIMI TITAN Noir'
+id = 'titannoir'
+slug = 'titannoir'
 
 [device]
-# Lumen OS device registry: XGIMI TITAN Noir (devices/h0061/README.md). Data only,
-# never sourced: tools/devices/devices.py reads it (format and keys in its header).
-# The overseas sibling of the TITAN Noir Pro (devices/h0062) on the very same XGIMI build: newsettings product dianahy,
-# config folder xgimiconfig/H0061, restore file XGIMI_HORSEPOPULAR_XR06EOS.bin (on the XGIMI download server the same
-# bytes as the XR03EOS and XR04EOS files of V1.2.99). The official overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry
-# H0061, H0062 and H0063, the model chosen at boot from xgimiconfig/<model>; H0061 has the Pro's feature.xml, keypad and
-# settings tree byte for byte, its own light engine tables (dlp.ini, no DLP flash image, no per colour space calibration
-# LUTs) and light level 3 as the stock default. It reports ro.product.device horse_popular like the X50, this entry gives
-# the pair (horse_popular, H0061) its own name h0061, its own keys and its own image, so no tool takes it for another model.
-# 2026-11-19: trial only. Since an earlier change (2026-11-29, no unit read): the install from the trial LIVE on v1.3.38
-# (apps/live-installer Revisions, DRY on v1.2.99 and v1.2.54) and OTA (ota.conf); no computer installer profile. Light level,
-# iris and DLP dynamic black as its stock tree has them (apps/LumenProjector/host/activity StockLight).
-codename = { fact = 'codename' }
-name = 'XGIMI TITAN Noir'
-models = 'H0061'
 # the X50 family's apps live under the X50 Ultra's prefix (apps/X50*), none is TITAN only
 app_prefix = 'X50TitanNoir'
-ota_wire_id = 'titannoir'
-channel = 'titannoir-nogms titannoir-test titannoir-beta'
-installer_id = 'titannoir'
-
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-codename = { fact = 'codename' }
-remote_dir = 'titannoir-out'
-tag = 'titannoir-{v}-pub'
 
 [catalog]
-# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
-# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
-# Its model code H0061 is not a G and four digits: Lumen Installer 1.0.3 refuses the whole catalog.json for such a
-# code, so installer_catalog.py writes this entry into catalog-v2.json only (read by 1.0.4 and later). Since
-# an earlier change the X50 way: installer.conf (the certificates, install on the LIVE rows: v1.3.38), the image of
-# the updates release (lumen-os-titannoir-<version>-nogms-system.img, signed SHA256SUMS with this model's OTA key) and
-# the beta channel the updater reads names the same build.
-tag = 'titannoir-{version}'
-image = 'lumen-os-titannoir-{version}-nogms-system.img'
-beta_manifest = { fact = 'beta_manifest' }
-# the model's own stable channel (2026-12-10: every model has one): the updater's stable file of its pair,
-# a person writes it, once a build is approved for everybody; read by the catalog once a stable release exists
-stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-titannoir-nogms.json'
-# Every TITAN build with the install open (1.0.10-beta15 on) clears what a finished XGIMI update left in super, as
-# Android does (LumenDsuInstall Snapshots.clearable). TITAN units reach V1.3.38 by an XGIMI update, so the app on
-# the XGIMI system must not call the install closed for those leftovers.
-leftovers_cleared_from = '1.0.10-beta15'
 # the way back (Settings > About > Back to the XGIMI system, lumen-os.net/restore): the official overseas v1.2.99 file
 # of this model on XGIMI's firmware server, downloaded in full 2026-11-21 (md5 = ETag c7f8f1a7200860b63aa7c61131bc4207,
 # sha256 0863e149...42cea4fc, the same bytes under all three TITAN names). v1.2.54 has no file there.
@@ -67,76 +35,7 @@ restore_file = 'XGIMI_HORSEPOPULAR_XR06EOS.bin'
 restore_files = 'v1.2.99:2519405360:https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.2.99_20260907-104602/XGIMI_HORSEPOPULAR_XR06EOS.bin v1.3.38:2734101008:https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.38_20261116-213152/XGIMI_HORSEPOPULAR_XR06EOS.bin v1.3.44:2734101008:https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.44_20261204-162022/XGIMI_HORSEPOPULAR_XR06EOS.bin'
 restore_stock = 'H0061:v1.2.99>v1.2.99,v1.3.38>v1.3.38,v1.3.44>v1.3.44'
 
-[installer]
-# Lumen Installer: this device in the signed list of projectors (tools/devices/installer_index.py, its docstring has
-# the keys). The installer app knows no model: the list built from this file, device.conf, the in-trial installer's
-# table (Revisions.java) and installer/lib/devices.conf says what it may do on each model code. Data only.
-# A beta channel only, as the X50: the app reads it after the user chose Version: Beta. Install from
-# the trial on the LIVE rows of the in-trial table (2026-11-29: v1.3.38, the design notes).
-status = 'supported'
-profile = 'titannoir'
-beta_manifest = { fact = 'beta_manifest' }
-beta_channel = 'titannoir-beta'
-beta_device = 'titannoir'
-beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/titannoir-{version}/'
-beta_image = 'lumen-os-titannoir-{version}-nogms-system.img'
-certs = 'devices/h0061/certs/ota.x509.pem devices/h0061/certs/ota_next.x509.pem'
-
-[ota]
-# Lumen OS OTA data of the XGIMI TITAN Noir (H0061), host side: read by release/ota/ota_conf.py (format and keys in
-# its header) and by tools/devices/devices.py check-wire. Data only, never sourced. Active since 2026-11-29,
-# when the install for good was opened on v1.3.38: the X50 Ultra Max's data (devices/g0100/ota.conf: the overseas
-# v1.3.38 has the X50 v1.3.38 super, slots and partitions, the design notes) with its own wire id,
-# channels and package tag.
-wire_id = 'titannoir'
-# the TITAN v1.3.38 FULL OTA (the design notes section 2): group_oem, maximum 4613734400 bytes
-super_group = 'group_oem=4613734400'
-# Virtual A/B compression on in that OTA's vendor (lz4, COW version 2), as on the X50
-vabc = 'yes'
-# devices/h0061/certs/ota.x509.pem: RSA-4096
-sig_size = '512'
-# the X50 family's fixed tag: the installer's update-<id>-beta.json, and the updater's update-<id>-test.json (beta)
-# and update-<id>-nogms.json (stable) beside it, never the same file
-manifest_tag = 'x50'
-package_tag = 'titannoir-{version}'
-repo = 'Project-Lumen-OS/lumen-os'
-# the XGIMI set of vendors/xgimi/modules/lumen-fwcopy (the X50 family's: what XGIMI's own update writes into the other slot, copied
-# unchanged from the running slot by update_engine and by the in-trial install; ota_conf.py checks the list)
-ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
-# the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
-# the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy),
-# the image names it in ro.lumen.ota.last_copy
-last_copy = 'xgimiconfig'
-scanner = 'release/ota/check_finished.py'
-stage_channel = 'titannoir-test'
-
-[cast]
-# Screen casting on the TITAN Noir H0061: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
-# casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
-# The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
-# one shared feature set on EVERY model), so only real hardware differences live here.
-# From the vendor partition of the stock v1.2.99, one firmware for H0061 to H0063. Same on every dump read: android.hardware.wifi.direct in
-# vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
-# (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
-airplay = '1'
-miracast = '1'
-# offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
-mirror_4k = '1'
-
-[wallcolor]
-# devices/h0061/wallcolor.conf: the stock wall colour adaptation of H0061 (apps/core/lumen-wallcolor README.md), in the
-# projector app as assets/lumen_wallcolor/model.conf. Stock: H0061 V1.2.99 xgimiconfig/H0061 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
-model = { fact = 'model' }
-# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
-type = '3'
-ambient_light = 'true'
-# the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
-camera = 'CameraType 5, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
-# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
-hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
-
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'OPEN'
 install = [
     'H0061 v1.2.99 dry',

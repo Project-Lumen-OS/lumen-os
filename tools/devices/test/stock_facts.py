@@ -62,8 +62,7 @@ def rows(path):
 
 def chain_dirs(c):
     """The model folder, then its family folders nearest first."""
-    files = layered.files(os.path.join(G, "devices", c, "device.conf"))
-    return [os.path.dirname(os.path.join(G, f) if not os.path.isabs(f) else f) for f in files]
+    return layered.dirs(os.path.join(G, "devices", c, "device.conf"))
 
 
 def facts_of(c):
@@ -85,9 +84,7 @@ def facts_of(c):
 
 
 def conf(path):
-    if not layered.exists(path):
-        return None
-    return dict(l.split("=", 1) for l in layered.read_text(path).splitlines() if "=" in l and not l.startswith("#"))
+    return layered.effective(path) if layered.exists(path) else None
 
 
 def sha_header(rel):

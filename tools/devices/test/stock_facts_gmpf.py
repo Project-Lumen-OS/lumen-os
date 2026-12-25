@@ -41,8 +41,7 @@ def rows(p):
 
 
 def kv(p):
-    return dict(l.split("=", 1) for l in layered.read_text(os.path.join(G, p)).splitlines()
-                if "=" in l and not l.startswith("#")) if p else {}
+    return layered.effective(os.path.join(G, p))
 
 
 def java_consts(text):
@@ -56,10 +55,9 @@ CONSTS = java_consts(HASH_JAVA)
 RULES = {n: [CONSTS.get(a.strip().replace("GmpfHash.", ""), a.strip()) for a in args.split(",")]
          for n, args in re.findall(r"static final HashRule (\w+) = new HashRule\(([^)]*)\)", HASH_JAVA)}
 REMOTES = [r for r in rows("vendors/xgimi/remotes/remotes.tsv") if len(r) > 9]
-VCONTROL = {r[0]: r for r in rows("devices/_control/vcontrol.tsv")}
 CEC = [l.split() for l in read("devices/_image/cec_stock.tsv").splitlines() if l.startswith("dump ")]
 checked = 0
-for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
+for dc in [os.path.join(G, "devices", c, "device.conf") for c in layered.models(G)]:
     c = os.path.basename(os.path.dirname(dc))
     dirs = layered.dirs(dc)
     files = sorted(f for d in dirs for f in glob.glob(os.path.join(d, "research", "stock_v*.tsv")))
@@ -112,7 +110,7 @@ for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
            any(r[3] == ff.get("framework_res_sha256") and c in r[2].split(",") for r in cec))
         if ver == dev["vendor_firmware"].split()[0]:
             vn, vc = (ff.get("vcontrol") or mfact.get("vcontrol", "- -")).split()[:2]
-            ok(pre + "stock phone remote %s %s of the recommended firmware" % (vn, vc), model in VCONTROL and VCONTROL[model][1] == vc and VCONTROL[model][2] == vn)
+            ok(pre + "stock phone remote %s %s of the recommended firmware" % (vn, vc), dev.get("phone_remote", "").split()[:2] == [vc, vn])
         # PFM 107: the shift page flag on the old tables, lens memory and isKeystoneAdjusted missing there
         tbl = [r for r in (dev.get("hal_codes", "").split() + dev.get("hal_codes_also", "").split()) if ver.replace(".", "") in r]
         if tbl:
@@ -174,13 +172,13 @@ for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
             mm = re.search(r"ports=([0-9:,]+)", sig.get("hdmi_format", ["", ""])[1])
             ok(pre + "signal HDMI ports = stock tbl_Hdmi_Hardware_Mapping %s" % hw["hdmi_map"][0], bool(mm) and mm.group(1) == hw["hdmi_map"][0])
             ok(pre + "HDMI inputs = the edid14 files", hw["hdmi_ports"][0] == str(len(hw["hdmi_map"][0].split(","))))
-        wc = kv(os.path.relpath(layered.find(dc, "wallcolor.conf"), G)) if layered.find(dc, "wallcolor.conf") else {}
+        wc = kv("devices/%s/wallcolor.conf" % c)
         ok(pre + "wall colour conf of this model", wc.get("model") == model)
         ok(pre + "wall colour type = support_wall_color_adjust_type", wc.get("type") == feature.get("support_wall_color_adjust_type", ["-"])[0])
         ok(pre + "wall colour light sensor text = support_ambient_light", wc.get("ambient_light") == feature.get("support_ambient_light", ["false"])[0])
         if "camera_type" in hw:
             ok(pre + "wall colour camera = camera.ini CameraType", wc.get("camera", "").startswith("CameraType %s," % hw["camera_type"][0]))
-    cast = kv(os.path.relpath(layered.find(dc, "cast.conf"), G)) if layered.find(dc, "cast.conf") else {}
+    cast = kv("devices/%s/cast.conf" % c)
     ok(pre + "AirPlay and Miracast (Wi-Fi Direct in the stock vendor)", cast.get("airplay") == "1" and cast.get("miracast") == "1")
     # descriptors: kernel of the stock build, model props of the stock file, the restore file of its own stock
     kb = bconf.get("var.KBOOT", "")

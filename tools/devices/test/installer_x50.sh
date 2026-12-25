@@ -35,7 +35,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 INST=$G/installer
 CONF=$INST/lib/devices.conf
 W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_x50.XXXXXX") && W=$(cd "$W" && pwd) || exit 1

@@ -1,42 +1,35 @@
-# devices/g0092/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# Dangbei D7X Pro (G0092, Lumen codename g0092; devices/g0092/README.md). An XGIMI build sold under the Dangbei brand
+# (persist.vendor.brand.simple=10): the Z9X G0082 platform, kernel build, vendor line and HIDL gmpf HAL (branch
+# MTK9681_Dapeng_PVT_20250930, the Z9X branch; 145 kernel modules, VINTF and init byte-equal to the Z9X v6.15.58 a user
+# report, xgimiconfig G0092 feature.xml = G0082 byte for byte), with Dangbei's launcher and apps and its own settings
+# tree (Product_mudanpro). First stock read: two Lumen Installer reports of one unit on stock v6.9.25 (user reports;
+# ro.build.date Mon Dec 22 21:40:15 HKT 2025, board mt9952, arm64, VNDK 34, slot _b, root through the stock
+# debugserver). LUMEN OS LIVE ONLY, as the JMGO KD11CN: no official restore file exists (neither on the XGIMI firmware
+# server nor on Dangbei's firmware page), so there is no install for good, no OTA and no release channel; nothing is
+# ever written to the stock partitions. No image yet (image none): the recipe needs the stock files a full dump gives
+# (devices/g0092/README.md "What the image needs"). Kernel: the k167 row of vendors/xgimi/image/kprofiles.tsv (Z9X
+# v6.15.58), its /proc/version byte-equal in both reports, so the Lumen port hub lumen_port_k167.ko loads on it.
 extends = 'vendors/xgimi/lines/z9x'
+# Lumen OS Live only, and there is no image yet
+without = 'build catalog installer ota'
 
-[facts]   # given by more than one kind of this folder
-codename = 'g0092'
-model = 'G0092'
+[facts]
+code = 'G0092'
 name = 'Dangbei D7X Pro'
+id = 'dangbeid7xpro'
 slug = 'dangbeid7xpro'
 
 [device]
-# Lumen OS device registry: Dangbei D7X Pro (G0092, Lumen codename g0092; devices/g0092/README.md). Data only, never
-# sourced: tools/devices/devices.py reads it (format and keys in its header).
-# An XGIMI build sold under the Dangbei brand (persist.vendor.brand.simple=10): the Z9X G0082 platform, kernel build,
-# vendor line and HIDL gmpf HAL (branch MTK9681_Dapeng_PVT_20250930, the Z9X branch; 145 kernel modules, VINTF and init
-# byte-equal to the Z9X v6.15.58 a user report, xgimiconfig G0092 feature.xml = G0082 byte for byte), with Dangbei's
-# launcher and apps and its own settings tree (Product_mudanpro). First stock read: two Lumen Installer reports of
-# one unit on stock v6.9.25 (user reports; ro.build.date Mon Dec 22 21:40:15 HKT 2025, board mt9952, arm64,
-# VNDK 34, slot _b, root through the stock debugserver).
-# LUMEN OS LIVE ONLY, as the JMGO KD11CN: no official restore file exists (neither on the XGIMI firmware server nor on
-# Dangbei's firmware page), so there is no install for good, no OTA and no release channel; nothing is ever written to
-# the stock partitions. No image yet (image none): the recipe needs the stock files a full dump gives
-# (devices/g0092/README.md "What the image needs").
-# Kernel: the k167 row of vendors/xgimi/image/kprofiles.tsv (Z9X v6.15.58), its /proc/version byte-equal in both
-# reports, so the Lumen port hub lumen_port_k167.ko loads on it.
-codename = { fact = 'codename' }
-name = { fact = 'name' }
-models = 'G0092'
 brand = 'dangbei'
 vendor_firmware = 'v6.9.25'
 app_prefix = 'G0092'
-installer_id = 'dangbeid7xpro'
 apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'
 channel = 'none'
 # its own platform and OTA keys (tools/devices/gen_device_keys.sh g0092, only where the keys are), never the Z9X release set
-keys_dir = '{keys}/g0092'
+keys_dir = '{keys}/{codename}'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
 image = 'none'
@@ -45,8 +38,8 @@ image = 'none'
 # Lumen OS Live catalog row (tools/devices/installer_catalog.py), from the first published Live build of this model.
 # Live only, as the KD11CN: the image carries no installer (the row says install false) and there is no way back row
 # (no official Dangbei or XGIMI restore file; restarting the projector goes back to the stock system).
-tag = { fact = 'slug', suffix = '-{version}' }
+tag = '{slug}-{version}'
 image = 'system_dsu.img'
-certs = 'devices/g0092/certs/ota.x509.pem devices/g0092/certs/ota_next.x509.pem'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the Dangbei system. Restart the projector to go back to Dangbei.'
 'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему Dangbei. Чтобы вернуться в Dangbei, перезагрузите проектор.'

@@ -1,19 +1,13 @@
-# devices/g0104/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# XGIMI AURA 3 Max (G0104, Lumen codename g0104, vendors/xgimi/lines/mira/README.md).
 extends = 'vendors/xgimi/lines/mira'
 
-[facts]   # given by more than one kind of this folder
-codename = 'g0104'
-model = 'G0104'
+[facts]
+code = 'G0104'
 name = 'XGIMI AURA 3 Max'
+id = 'g0104'
 slug = 'aura3max'
 
 [device]
-# Lumen OS device registry: XGIMI AURA 3 Max (G0104, Lumen codename g0104, vendors/xgimi/lines/mira/README.md). Data only, never
-# sourced: tools/devices/devices.py reads it. Its line file holds the firmware; this file only the model's identity.
-codename = { fact = 'codename' }
-name = { fact = 'name' }
-models = 'G0104'
 product = 'Product_oscar'
 app_prefix = 'G0104'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): XGIMI's AURA 3 product sheet names "0.47 inch SST DMD, Dual
@@ -21,21 +15,7 @@ app_prefix = 'G0104'
 # DlpType 13 in dlp.ini, the vendor's EN_DLP_TI8445 driver, so the unit names no part
 dlp_controller = '2 x TI DLPC8555'
 
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-codename = { fact = 'codename' }
-'var.NAME' = { fact = 'name' }
-'var.TAGP' = { fact = 'slug' }
-
 [catalog]
-# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of the XGIMI AURA 3 Max are
-# published. Trial only, as every RS30: no update channel, no install for good; the release ships the trial image as
-# system_dsu.img, SHA256SUMS signed with this model's OTA key.
-tag = { fact = 'slug', suffix = '-{version}' }
-# the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
-tags_before = 'g0104-{version}'
-image = 'system_dsu.img'
-certs = 'devices/g0104/certs/ota.x509.pem devices/g0104/certs/ota_next.x509.pem'
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0104
 # system.ini) in the folder of that build (sizes and md5 from the CDN, sha256 after a full download: the line's
 # research/stock_v*.tsv and the site's restore sums).
@@ -44,19 +24,10 @@ restore_files = 'v1.3.1:2404520704:https://product-library.static.xgimi.com/firm
 restore_stock = 'G0104:v1.3.1>v1.3.1,v1.4.3>v1.4.3'
 
 [wallcolor]
-# devices/g0104/wallcolor.conf: the stock wall colour adaptation of G0104 (apps/core/lumen-wallcolor README.md), in the
-# projector app as assets/lumen_wallcolor/model.conf. Stock: G0104 v1.3.1 xgimiconfig/G0104 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
-model = { fact = 'model' }
-# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
-type = '2'
-ambient_light = 'false'
 # the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
 camera = 'CameraType 4, 1280x720, node usb1/1-2/1-2.3/1-2.3:1.0/video4linux'
-# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
-hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
 
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'OPEN'
 install = [
     'G0104 v1.3.1 refuse',

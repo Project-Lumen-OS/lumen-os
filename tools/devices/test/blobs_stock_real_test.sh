@@ -16,7 +16,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 D=${1:-$HOME/devices}
 READER=$G/release/ota/image/lumen_blobs.sh
 [ -d "$D/g0082_mt9952" ] || { echo "blobs_stock_real_test: skip (no stock dumps in $D)"; exit 0; }

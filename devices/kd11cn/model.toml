@@ -1,22 +1,22 @@
-# devices/kd11cn/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
-[facts]   # given by more than one kind of this folder
-codename = 'kd11cn'
-model = 'KD11CN'
+# JMGO N5S Ultra Max (KD11CN), the first projector of another vendor (devices/kd11cn/README.md). Lumen OS Live only:
+# public Live betas (x.y.z-betaN, catalog-v3.json row of the Lumen OS Live app); no install, no OTA.
+[facts]
+code = 'KD11CN'
+name = 'JMGO N5S Ultra Max'
+id = 'kd11cn'
+slug = 'jmgo-kd11cn'
 
 [device]
-# Lumen OS device registry: JMGO N5S Ultra Max (KD11CN), the first projector of another vendor (README.md). Data only.
-# Lumen OS Live only: public Live betas (x.y.z-betaN, catalog-v3.json row of the Lumen OS Live app); no install, no OTA.
-codename = { fact = 'codename' }
-name = 'JMGO N5S Ultra Max'
-models = 'KD11CN'
+codename = '{codename}'
+name = '{name}'
+models = '{code}'
 vendor_firmware = '1.1.52.6'
 # Lumen's own apps, this tree's build on this model's platform key (Gradle apks, the shared recipes); the one projector
 # app LumenProjector (devices/kd11cn/app/LumenProjector.layers) carries the JMGO layer (vendors/jmgo/hal/jmgo-hidl and the
 # shark HAL bridge jmgo-shark: the stock light sequence at screen off and on)
 apps = 'LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
 app_prefix = 'Jmgo'
-installer_id = 'kd11cn'
+installer_id = '{id}'
 # the vendor and the MT9681 platform (one model: the vendor's and the family's keys stay in this file,
 # tools/devices/test/family_test.py). Facts: the stock dump of a KD11CN on 1.1.52.6 (README.md): ro.board.platform
 # mt5877, ro.boot.hardware mt9952, ro.jmgo.platform mt9681, ro.vndk.version 34, arm64 + arm32 (zygote64_32), kernel
@@ -51,7 +51,6 @@ hal_codes = 'none'
 hal_banned = 'none'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 recipe = 'x50'
 base = 'arm64'
 uffd = 'unread'
@@ -79,11 +78,10 @@ eye_card = 'none'
 edid_bridge = 'no'
 
 [build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 base_pin = 'lineage/bases/arm64/base.sha256'
 stage_dir = 'build/kd11cn/stage'
 host = 'build-host'
-codename = { fact = 'codename' }
+codename = '{codename}'
 remote_dir = 'kd11cn-out'
 tag = 'kd11cn-{v}-pub'
 
@@ -93,16 +91,15 @@ tag = 'kd11cn-{v}-pub'
 # and later: a model code of another form, the stock version 1.1.52.6 without a v, the stock system facts of
 # vendors/jmgo/live.conf: its match rule, maker, stock version property, root over adb).
 # Live only: the image has no installer, so the row says install false; no way back row (no official JMGO file).
-tag = 'jmgo-kd11cn-{version}'
+tag = '{slug}-{version}'
 image = 'system_dsu.img'
-certs = 'devices/kd11cn/certs/ota.x509.pem devices/kd11cn/certs/ota_next.x509.pem'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 # shown with the model on the main screen of the app. The betas up to 1.0.10-beta5 had open adb and their note said so
 # first. An image of today asks for the key of the computer as every other one does
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: autofocus, keystone, laser brightness, eye protection, the JMGO menu, HDMI input, special remote keys. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
 'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают автофокус, трапеция, яркость лазера, защита глаз, меню JMGO, вход HDMI, особые кнопки пульта. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
 
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'LIVE_ONLY'
 starts = [
     'KD11CN 1.1.52.6 catalog 1797691916, 1.0.10-beta5',

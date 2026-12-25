@@ -141,20 +141,19 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         // The task types that this build has compiled, under the coordinates that the scripts ask for.
         place("packaging-tasks/settings.gradle.kts", "rootProject.name = \"packaging-tasks\"\n")
         place("packaging-tasks/build.gradle.kts", "group = \"org.lumen.gradle\"\nconfigurations.create(\"default\")\nartifacts.add(\"default\", file(\"$types\"))\n")
-        // In the place of the task that fetches the files of inputs.lock, and of the one for the certificates.
+        // In the place of the task that fetches the files of inputs.lock.
         place("build.gradle.kts", """
             tasks.register("fetchImageInputs") {
                 val table = layout.buildDirectory.file("gradle/inputs/fetchImageInputs.tsv").get().asFile
                 val rows = mapOf("base-$BASE" to "$image", "base-$BASE-files" to "$list") - providers.gradleProperty("neutralLacks").getOrElse("")
                 doLast { table.parentFile.mkdirs(); table.writeText("name\tpath\n" + rows.map { "${'$'}{it.key}\t${'$'}{it.value}\n" }.joinToString("")) }
             }
-            tasks.register("otaCerts")
         """.trimIndent() + "\n")
         place("image-plan/build.gradle.kts", """
             buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
             extra["packagingClasses"] = files("$classes".split(File.pathSeparator))
             extra["packagingLibraries"] = files("$libraries".split(File.pathSeparator))
-            tasks.register("assembleApps") // the packages are there already
+            for (name in listOf("assembleApps", "otaCerts")) tasks.register(name) // the packages are there already, and no image here has certificates
             tasks.register<org.lumen.gradle.apps.AppRules>("dexRules") { enabled = false } // and have no classes
             extra["imageFreeMib"] = providers.gradleProperty("neutralFreeMib").getOrElse("20000").toLong()
             for (name in listOf("pax-stream", "images")) apply(from = "${source.resolve("image-plan/gradle")}/${'$'}name.gradle.kts")

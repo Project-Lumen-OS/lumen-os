@@ -1,12 +1,7 @@
-# vendors/xgimi/lines/titan/titan.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi/lines/x50'
 
 [device]
-# Lumen OS device registry, family file: the three TITANs (H0061 Noir, H0062 Noir Pro, H0063 Noir Max) on the X50
-# recipe, with installs (LIVE on v1.3.38 and v1.3.44) and OTA since an earlier change. Data only, read by tools/devices/devices.py through tools/devices/layered.py (devices/README.md). A
-# model file names its family file on its first key line (include=) and holds only its own keys; {codename} is the
-# including model's.
+# The three TITANs (H0061 Noir, H0062 Noir Pro, H0063 Noir Max) on the X50 recipe: one XGIMI build
 # v1.2.99 (2026-09-07, the newest overseas build) and v1.2.54: gmpf hash ad74d059 (the X50 v1.2.64 table plus 20
 # appended methods) on v1.2.99 and the X50 v1.2.54 hash ecadd76e on v1.2.54, each accepted only on that firmware
 # (org.lumen.hal.GmpfHash.TITAN_RULE, the TITAN Noir Pro's: one build)
@@ -18,12 +13,6 @@ extends = 'vendors/xgimi/lines/x50'
 # super layout and first stage writer as v1.3.38; its own gmpf hash 5eae3414 (the v1.3.38 table plus 10 appended
 # methods, vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv) and eye-protection pair; accepted only there
 vendor_firmware = 'v1.2.99 v1.2.54 v1.3.38 v1.3.44'
-# an earlier change (2026-11-29: the install opens on v1.3.38, rules.md 2.34): updates as on the X50 Ultra (the
-# shared updater, vendors/xgimi/lines/x50/app/LumenUpdater.layers; the model's OTA certificates in otacerts.zip; the neutral
-# boot gate of release/ota/image); update_engine writes the other slot, on an installed TITAN the stock slot a.
-# Data of the OTA tools: devices/<codename>/ota.conf (wire id = installer id)
-ota_engine = 'update_engine'
-ota_conf = 'yes'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/h0062/research/aidl_codes_v1299.tsv devices/g0111/research/aidl_codes_v1338.tsv vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models
@@ -35,11 +24,12 @@ apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome
 dlp_controller = 'TI DLPC8455'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 epoch = '{bidepoch}'
 'word.PROPF' = 'devices/{codename}/image/{codename}_prop_pub.txt'
 'word.MPROPF' = 'devices/{codename}/image/{codename}_model_prop.txt'
 
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-host = 'build-host'
+[catalog]
+# Every TITAN build with the install open (1.0.10-beta15 on) clears what a finished XGIMI update left in super, as
+# Android does (LumenDsuInstall Snapshots.clearable). TITAN units reach V1.3.38 by an XGIMI update, so the app on
+# the XGIMI system must not call the install closed for those leftovers.
+leftovers_cleared_from = '1.0.10-beta15'

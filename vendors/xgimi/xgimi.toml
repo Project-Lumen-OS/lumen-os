@@ -1,11 +1,49 @@
-# vendors/xgimi/xgimi.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# The widest folder of every XGIMI build. Here are the words that follow from who a model is: its table [facts] has code
+# (ro.boot.xgimi.modelname), name (what users see), id (in downloads and updates, never changed once shipped) and slug
+# (in tags and names of files). A model or a family says only what is different for it, see docs/ADD_A_MODEL.md.
 
 [device]
-# The XGIMI vendor layer of the device registry: the widest descriptor of every
-# XGIMI model. A family file of an XGIMI line (or a model without a family) names it on its first key line (include=).
 vendor = 'xgimi'
+codename = '{codename}'
+name = '{name}'
+models = '{code}'
+installer_id = '{id}'
+ota_wire_id = '{id}'
 
 [capabilities]
 # what a program has to know about the model and cannot see, see Capability.kt in image-plan. Every model has a word for each
 hdmi_receiver = 'yes'
+
+[build]
+# what the tools that sign an image read (tools/devices/devices.py)
+codename = '{codename}'
+host = 'build-host'
+
+[catalog]
+# where the builds of the model are published (tools/devices/installer_catalog.py). A person writes the stable manifest, once a
+# build is approved for everybody
+tag = '{slug}-{version}'
+image = 'lumen-os-{slug}-{version}-nogms-system.img'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{id}-beta.json'
+stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{id}-nogms.json'
+
+[installer]
+# what Lumen OS Live is told about the model (tools/devices/installer_index.py has the keys): the beta channel, which it reads
+# after the user chose it, and the profile of the installer
+status = 'supported'
+profile = '{codename}'
+beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{id}-beta.json'
+beta_channel = '{id}-beta'
+beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
+beta_image = 'lumen-os-{slug}-{version}-nogms-system.img'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
+
+[ota]
+# the updates of the model (release/ota/ota_conf.py has the keys). The updater reads update-<id>-nogms.json (stable) and
+# update-<id>-test.json (beta), Lumen OS Live update-<id>-beta.json, never the same file. The keys are RSA-4096
+wire_id = '{id}'
+sig_size = '512'
+package_tag = '{slug}-{version}'
+repo = 'Project-Lumen-OS/lumen-os'
+scanner = 'release/ota/check_finished.py'
+stage_channel = '{id}-test'

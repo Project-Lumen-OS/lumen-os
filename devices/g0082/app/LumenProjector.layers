@@ -10,7 +10,7 @@ module    lumen-common-strings
 module    lumen-system
 # the wall colour adaptation (apps/core/lumen-wallcolor): the stock card, pattern and result bar, this model's data
 module    lumen-wallcolor
-file      devices/g0082/wallcolor.conf assets/lumen_wallcolor/model.conf
+file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
 module    lumen-aipq
 module    lumen-light-rules
 module    lumen-hdmi

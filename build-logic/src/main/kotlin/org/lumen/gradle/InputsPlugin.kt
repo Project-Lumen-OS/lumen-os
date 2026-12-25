@@ -16,7 +16,6 @@ import org.lumen.gradle.inputs.DoctorTask
 import org.lumen.gradle.inputs.FetchInputsTask
 import org.lumen.gradle.inputs.InputStore
 import org.lumen.gradle.inputs.InputsTask
-import org.lumen.gradle.inputs.OtaCertsTask
 import org.lumen.gradle.inputs.SdkTask
 import org.lumen.gradle.inputs.StoreTask
 
@@ -65,13 +64,6 @@ class InputsPlugin : Plugin<Project> {
             sdk.set(sdkPlace)
             ndk.set(directory("androidNdk"))
             release.set(given.gradleProperty("release").map { it == "true" }.orElse(false))
-        }
-        p.tasks.register("otaCerts", OtaCertsTask::class.java) {
-            group = PipelinePlugin.GROUP
-            description = "otacerts.zip of every model, from the public certificates in the repository"
-            this.root.set(root)
-            sources.from(p.fileTree(root) { include("devices/*/model.toml", "devices/*/certs/*.x509.pem", "installer/certs/**/*.x509.pem", "keys/public/*.x509.pem") })
-            this.out.set(File(out, "otacerts"))
         }
 
         p.tasks.withType(BaseTask::class.java).configureEach {

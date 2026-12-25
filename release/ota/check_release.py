@@ -234,13 +234,7 @@ def siblings(dev):
 
 def installer_conf(dev):
     path = os.path.join(dev["root"], "devices", dev["codename"], "installer.conf")
-    out = {}
-    if ota_conf.devices.layered.exists(path):
-        for raw in ota_conf.devices.layered.read_text(path).splitlines():
-            if "=" in raw and not raw.lstrip().startswith("#"):
-                k, v = raw.rstrip("\n").split("=", 1)
-                out[k.strip()] = v.strip()
-    return out
+    return ota_conf.devices.layered.effective(path)
 
 
 def installer_channel(dev):

@@ -27,35 +27,30 @@ def ok(what, cond):
 
 
 def copy_tree():
-    """The parts of the tree cast_models reads: devices/*/model.toml (the descriptors) + menu.json and the table."""
+    """The parts of the tree cast_models reads: what the models are, their menus and their plans."""
     t = tempfile.mkdtemp()
-    for c in os.listdir(os.path.join(G, "devices")):
-        src = os.path.join(G, "devices", c)
-        if not layered.exists(os.path.join(src, "build.conf")):
-            continue
+    for c in layered.models(G):
         os.makedirs(os.path.join(t, "devices", c))
-        for f in ("model.toml", "build.conf", "device.conf", "cast.conf", "menu.json"):
-            if os.path.isfile(os.path.join(src, f)):
-                shutil.copy(os.path.join(src, f), os.path.join(t, "devices", c, f))
-    # the family files the descriptors include and the vendor layer (vendors/, tools/devices/layered.py)
+        for f in ("model.toml", "menu.json"):
+            if os.path.isfile(os.path.join(G, "devices", c, f)):
+                shutil.copy(os.path.join(G, "devices", c, f), os.path.join(t, "devices", c, f))
     shutil.copytree(os.path.join(G, "vendors"), os.path.join(t, "vendors"))
     shutil.copytree(os.path.join(G, "devices", "_menu"), os.path.join(t, "devices", "_menu"))   # the menu base layer
     shutil.copytree(os.path.join(G, "image-plan", "layer", "plans"), os.path.join(t, "image-plan", "layer", "plans"))
-    os.makedirs(os.path.join(t, os.path.dirname(cast_models.TABLE)))
-    shutil.copy(os.path.join(G, cast_models.TABLE), os.path.join(t, cast_models.TABLE))
     return t
 
 
 def edit(root, rel, old, new):
     p = os.path.join(root, rel)
-    layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
+    if p.endswith(".conf"):
+        layered.unfold(p)   # a table of the scratch copy as a file of its own, which then counts
     s = open(p, encoding="utf-8").read()
     assert old in s, (rel, old)
-    open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
+    open(p, "w", encoding="utf-8").write(s.replace(old, new))
 
 
 def red(root):
-    return bool(cast_models.problems(root)) or open(os.path.join(root, cast_models.TABLE)).read() != cast_models.table(root)
+    return bool(cast_models.problems(root))
 
 
 def main():
@@ -65,11 +60,7 @@ def main():
     import devices as registry
     built = sorted(c for c in registry.load(G) if layered.exists(os.path.join(G, "devices", c, "build.conf")))
     ok("every shipping device is checked", cast_models.image_models(G) == built and len(built) >= 10)
-    # the table and the menu tile: every image model with casting data; one without it runs the receivers on the
-    # table's defaults
-    ok("the table's models are those with casting data", devs == [c for c in built if layered.exists(
-        cast_models.cast_conf(G, c))] and len(devs) == len(built) - 1)
-    ok("Play 6 offers no 4K", "G0058\tdragon_healthy\tarm32\t0" in cast_models.table(G))
+    ok("every model but one has casting data", len(devs) == len(built) - 1)
     vp = lambda rel: layered.vendor_path(G, rel)  # noqa: E731
     xu, tm = vp("lines/x50-ultra/x50-ultra.device.conf"), vp("lines/titan/titan.menu.json")
     cases = [
@@ -91,7 +82,6 @@ def main():
         ("a profile without the casting row", "devices/g0058/menu.json", '  "off": {\n', '  "off": {\n    "settings.casting": "mutant",\n'),
         ("a profile without the mirroring tile", "devices/h0062/menu.json", '"include": "%s",\n' % tm,
          '"include": "%s",\n  "off": {"mirroring": "mutant"},\n' % tm),
-        ("a changed 4K flag with an old table", vp("lines/rs30/cast.conf"), "mirror_4k=1", "mirror_4k=0"),
     ]
     for what, rel, old, new in cases:
         t = copy_tree()
@@ -100,14 +90,8 @@ def main():
             ok("red: " + what, red(t))
         finally:
             shutil.rmtree(t)
-    t = copy_tree()
-    try:
-        layered.drop(os.path.join(t, "devices", "g0111", "cast.conf"))
-        ok("red: a device without cast.conf", red(t))
-    finally:
-        shutil.rmtree(t)
     # the command line: check is green on the tree
-    r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools", "devices", "cast_models.py"), "--root", G, "check"],
+    r = subprocess.run([sys.executable, "-B", os.path.join(G, "tools", "devices", "cast_models.py"), "--root", G],
                        capture_output=True, text=True)
     ok("check exit 0 on the tree: " + r.stdout[-200:], r.returncode == 0)
     # the source zip: the app, its native part, the modules, no binaries, same bytes twice

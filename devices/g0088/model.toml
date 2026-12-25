@@ -1,76 +1,21 @@
-# devices/g0088/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# XGIMI RS 20 Pro (G0088, stock Product_athenamasterhl, USB file XGIMI_HORSEPOPULAR_XR04A.bin)
 extends = 'vendors/xgimi/firmware/rs20-1.6.50'
 
-[facts]   # given by more than one kind of this folder
-codename = 'g0088'
+[facts]
+code = 'G0088'
 name = 'XGIMI RS 20 Pro'
+id = 'rs20pro'
 slug = 'rs20pro'
 
 [device]
-# XGIMI RS 20 Pro (G0088, stock Product_athenamasterhl, USB file XGIMI_HORSEPOPULAR_XR04A.bin): the model keys only (devices/g0088/stock.tsv).
-codename = { fact = 'codename' }
-name = { fact = 'name' }
-models = 'G0088'
 app_prefix = 'Rs20Pro'
-installer_id = 'rs20pro'
-# install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
-# (nogms stable, test beta) and the installer's beta file on the fixed channel tag of the MT9681 models
-ota_wire_id = 'rs20pro'
-channel = 'rs20pro-nogms rs20pro-test rs20pro-beta'
-
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-codename = { fact = 'codename' }
-'var.NAME' = { fact = 'name' }
-'var.TAGP' = { fact = 'slug' }
 
 [catalog]
-# Lumen Installer catalog data of the RS 20 Pro (G0088), tools/devices/installer_catalog.py: install
-# for good and updates (vendors/xgimi/lines/rs20/stock.tsv scope, 2026-12-16; the releases before carry the trial
-# image as system_dsu.img, images_before), SHA256SUMS signed with this model's OTA key. The way back is the model's own stock file of its own version
-# (devices/g0088/stock.tsv update_bin, vendors/xgimi/firmware/rs20-1.6.50/stock.tsv folder).
-tag = { fact = 'slug', suffix = '-{version}' }
-image = 'lumen-os-rs20pro-{version}-nogms-system.img'
-# the releases before the updater (Lumen OS Live only) carry the trial image under this name
-images_before = 'system_dsu.img'
-beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20pro-beta.json'
-# the model's own stable channel: a person writes it, once this build is approved for everybody
-stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20pro-nogms.json'
 restore_file = 'XGIMI_HORSEPOPULAR_XR04A.bin'
 restore_files = 'v1.6.50:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR04A.bin'
 restore_stock = 'G0088:v1.6.50>v1.6.50'
 
-[installer]
-# Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
-# profile is the codename (apps/live-installer Profile, Revisions)
-status = 'supported'
-profile = 'g0088'
-beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-rs20pro-beta.json'
-beta_channel = 'rs20pro-beta'
-beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/rs20pro-{version}/'
-beta_image = 'lumen-os-rs20pro-{version}-nogms-system.img'
-certs = 'devices/g0088/certs/ota.x509.pem devices/g0088/certs/ota_next.x509.pem'
-
-[ota]
-# the OTA data of the model (release/ota/ota_conf.py): the stock layout of its line (super group group_oem
-# 4613734400, Virtual A/B with lz4 compression: the official FULL OTAs and Lumen Installer reports), its RSA-4096
-# OTA key, the public-image rules of its line, the channel files on the fixed channel tag, the XGIMI set of
-# vendors/xgimi/modules/lumen-fwcopy (xgimiconfig copied last by the updater)
-wire_id = 'rs20pro'
-super_group = 'group_oem=4613734400'
-vabc = 'yes'
-sig_size = '512'
-manifest_tag = 'x50'
-package_tag = 'rs20pro-{version}'
-repo = 'Project-Lumen-OS/lumen-os'
-ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
-last_copy = 'xgimiconfig'
-scanner = 'release/ota/check_finished.py'
-stage_channel = 'rs20pro-test'
-
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'OPEN'
 install = [
     'G0088 v1.6.50 live',

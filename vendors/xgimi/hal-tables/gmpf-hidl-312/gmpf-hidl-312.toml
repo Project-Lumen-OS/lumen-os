@@ -1,14 +1,9 @@
-# vendors/xgimi/hal-tables/gmpf-hidl-312/gmpf-hidl-312.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
-extends = 'vendors/xgimi/lines/rs20'
-
-[device]
 # The RS 20 firmwares whose vendor HAL library numbers IGmpf2 with 312 methods (vendor/lib64/xgimi.hardware.gmpf@1.0.so,
 # one sha256 for all of them, vendors/xgimi/firmware/rs20-*/stock.tsv gmpf_lib64): one HIDL code table derived by method
 # name (hal/codes.from) and one generated menu layer of the rows that HAL cannot serve.
 # setKstPrepare is absent from this library: the manual keystone and zoom screens send nothing in its place
 # (Gmpf2Base.hasKstPrepare), as the stock screens of v1.6.52, whose MiddleWareApi.notifyKeystone fails inside simpleCatch.
+extends = 'vendors/xgimi/lines/rs20'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 projector = 'rs20-312'

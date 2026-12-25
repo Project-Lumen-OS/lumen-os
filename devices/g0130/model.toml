@@ -1,38 +1,32 @@
-# devices/g0130/model.toml: the descriptors of this model (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
+# The model folders of the HB line are devices/g0130 (this entry: the one image of the line), devices/g0148 and
+# devices/g0118 (model.conf); the stock facts the three model codes share are in vendors/xgimi/lines/hb.
 extends = 'vendors/xgimi/lines/hb'
 
-[facts]   # given by more than one kind of this folder
-stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-nogms.json'
-beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-hb-test.json'
-codename = 'g0130'
+[facts]
+code = 'G0130'
+name = 'XGIMI Z9X HB'
+id = 'hb'
+slug = 'z9x-hb'
+updates = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb'
 
 [device]
-# Lumen OS device registry: XGIMI Z9X HB (ro.product.device). Data only, never sourced: tools/devices/devices.py
-# reads it (format and keys in its header). One key=value per line; a list is space-separated.
-# The model folders of the HB line are devices/g0130 (this entry: the one image of the line), devices/g0148 and
-# devices/g0118 (model.conf); the stock facts the three model codes share are the line file vendors/xgimi/lines/hb.
-codename = { fact = 'codename' }
-name = 'XGIMI Z9X HB'
 # one XGIMI build for the model codes G0130, G0148 and G0118; the installer's MODELS_OK says which stock firmware each
 # code may run, models[0] is the installer's MODEL. G0118 is the stock Flagship
 # edition (xgimiconfig/G0118/system.ini BluetoothDeviceName "Z9X 4K" + the word for flagship): its own name, the same
 # image (boot chain, vendor and partitions are the G0148 6.17.12 ones byte for byte, only the speaker amplifier differs:
 # TI, not Awinic)
-models = 'G0130 G0148 G0118'
+models = '{code} G0148 G0118'
 model_names = 'G0118:XGIMI Z9X Flagship'
-ota_wire_id = 'hb'
 keys_dir = '{keys}/goat_elegant'
 app_prefix = 'Hb'
-# 2026-11-04 OTA: update_engine with the OTA tools of release/ota and
-#   the data of devices/g0130/ota.conf (ota_conf=yes); hb-nogms is the public channel, hb-test the staging one
-#   (ota.conf stage_channel); manifests on the fixed pre-release tag z9x-hb, never releases/latest
+# the stock phone remote of each code: dumps of a G0130 (apk sha256 57084190) and a G0148 (350d0640), and a report of a
+# G0118 on the 6.17.12 vendor of the G0148
+phone_remote = '20500406 v2.5.4.6 G0148:20500502:v2.5.5.2 G0118:20500502:v2.5.5.2'
+# hb-nogms is the public channel, hb-test the staging one. Both manifests are on the fixed tag z9x-hb, never releases/latest
 channel = 'hb-nogms hb-test'
 ota_conf = 'yes'
-installer_id = 'hb'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 flags = 'install lumen ota pub rel'
 uuid = 'lumen-hb:{tag}:{base_sha256}'
 'word.LPROPF' = 'devices/g0130/image/hb_lumen_prop.txt'
@@ -43,19 +37,14 @@ uuid = 'lumen-hb:{tag}:{base_sha256}'
 'word.tag' = 'hb-{v}-release'
 
 [build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-codename = { fact = 'codename' }
 remote_dir = 'hb-out'
 stage_dir = 'build/goat_elegant/signed_stage'
 tag = 'hb-{v}'
 
 [catalog]
-# Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
-# published. The builds themselves come from the releases (newest stable, newest beta). Data only.
-tag = 'z9x-hb-{version}'
 image = 'lumen-os-hb-{version}-nogms-system.img'
-stable_manifest = { fact = 'stable_manifest' }
-beta_manifest = { fact = 'beta_manifest' }
+stable_manifest = '{updates}/update-hb-nogms.json'
+beta_manifest = '{updates}/update-hb-test.json'
 leftovers_cleared_from = '1.0.10-beta12'
 # The way back (Settings > About > Back to the XGIMI system, apps/core/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
@@ -65,21 +54,15 @@ restore_files = 'v6.16.24:2160464496:https://product-library.static.xgimi.com/fi
 restore_stock = 'G0130:v6.16.24>v6.16.24,v6.17.12>v6.17.12 G0148:v6.17.12>v6.17.12 G0118:v6.17.12>v6.17.12'
 
 [installer]
-# Lumen Installer: this device in the signed list of projectors (tools/devices/installer_index.py, its docstring has
-# the keys). The installer app knows no model: the list built from this file, device.conf, the in-trial installer's
-# table (Revisions.java) and installer/lib/devices.conf says what it may do on each model code. Data only.
-status = 'supported'
-profile = 'hb'
-stable_manifest = { fact = 'stable_manifest' }
+profile = '{id}'
+stable_manifest = '{updates}/update-hb-nogms.json'
 stable_channel = 'hb-nogms'
-stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-{version}/'
+stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
 stable_image = 'lumen-os-hb-{version}-nogms-system.img'
 # the beta channel on the same tag: the manifest the updater's Beta updates switch reads
-beta_manifest = { fact = 'beta_manifest' }
+beta_manifest = '{updates}/update-hb-test.json'
 beta_channel = 'hb-test'
-beta_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-{version}/'
 beta_image = 'lumen-os-hb-{version}-nogms-system.img'
-certs = 'devices/g0130/certs/ota.x509.pem devices/g0130/certs/ota_next.x509.pem'
 # a G0148 on 6.16.24 is cross-flashed (6.16.24 has no G0148 config): the design notes
 'refused_G0148_v6.16.24_en' = 'This G0148 runs XGIMI firmware 6.16.24, which is made for other models. First put back its own XGIMI firmware 6.17.12, the guide shows how. Nothing was changed.'
 'refused_G0148_v6.16.24_ru' = 'На этом G0148 стоит прошивка XGIMI 6.16.24 от других моделей. Сначала верните родную прошивку XGIMI 6.17.12, это описано в инструкции. Ничего не изменилось.'
@@ -88,54 +71,26 @@ certs = 'devices/g0130/certs/ota.x509.pem devices/g0130/certs/ota_next.x509.pem'
 'refused_G0118_v6.16.24_ru' = 'На этом G0118 стоит прошивка XGIMI 6.16.24. Для Lumen OS нужна его прошивка XGIMI 6.17.12. Сначала поставьте 6.17.12, это описано в инструкции. Ничего не изменилось.'
 
 [ota]
-# Lumen OS OTA data of the XGIMI Z9X HB, host side: read by release/ota/ota_conf.py (format and keys in its
-# header) and by tools/devices/devices.py check-wire (the one wire_id line). Data only, never sourced.
-# Design: the design notes; facts: the design notes.
-wire_id = 'hb'
 # lpdump of the stock super: group_oem_a / group_oem_b, maximum 3460300800 bytes each
 super_group = 'group_oem=3460300800'
 # vendor/build.prop ro.virtual_ab.compression.enabled=false: legacy (uncompressed) Virtual A/B snapshots
 vabc = 'no'
-sig_size = '512'
 manifest_tag = 'z9x-hb'
-package_tag = 'z9x-hb-{version}'
-repo = 'Project-Lumen-OS/lumen-os'
 # design decision (2026-11-04): mboot_a == mboot_b in the dump, so no mboot; vbmeta is never written by an update
 ab_ota_partitions = 'armfw boot bootdata dtbo optee tvconfig tvservice vbmeta_system'
 # the vendor's read-write config partition (mounted rw, written on an input or picture change): never in the list above,
 # the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy),
 # the image names it in ro.lumen.ota.last_copy
 last_copy = 'xgimiconfig'
-scanner = 'release/ota/check_finished.py'
-stage_channel = 'hb-test'
 
 [cast]
-# Screen casting on the Z9X HB G0130 / G0148 / G0118: data of the one shared feature (AirPlay receiver org.lumen.airplay with the
-# casting screen, Miracast sink org.lumen.miracast, DLNA through Lumen Play), read by tools/devices/cast_models.py.
-# The model codes and the ABI come from device.conf. Every model has every receiver (2026-11-21: casting is
-# one shared feature set on EVERY model), so only real hardware differences live here.
-# From the stock vendor partitions of a G0130 and a G0148 (G0148 also carries the AIC8800 Wi-Fi driver). Same on every dump read: android.hardware.wifi.direct in
-# vendor/etc/permissions/mtv_core_hardware.xml, wpa_supplicant started with -N -ip2p0 -c p2p_supplicant.conf
-# (vendor/etc/init/hw/init.common.rc, AIDL supplicant), c2.mtk.avc/hevc.decoder up to 4096x2304 with low-latency.
-airplay = '1'
-miracast = '1'
-# offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
 mirror_4k = '1'
 
 [wallcolor]
-# devices/goat_elegant/wallcolor.conf: the stock wall colour adaptation of G0130 (apps/core/lumen-wallcolor README.md), in the
-# projector app as assets/lumen_wallcolor/model.conf. Stock: G0130 V6.16.24 and G0148 V6.17.12 xgimiconfig/G0130, G0148 feature/feature.xml, camera/camera.ini, xlab/AutoColor.ini.
-model = 'G0130'
-# feature.xml support_wall_color_adjust_type (the pattern) and support_ambient_light (the card text)
-type = '3'
-ambient_light = 'false'
 # the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature)
 camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480, node usb1/1-2/1-2.1/1-2.1:1.0/video4linux (same on G0148); cameraserver is off in the vendor (config.disable_cameraservice)'
-# the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
-hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
 
 [release]
-# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
 decision = 'OPEN'
 install = [
     'G0130 v6.16.24 live',

@@ -1,13 +1,10 @@
-# vendors/xgimi/lines/hb/hb.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi'
 
 [device]
 # The XGIMI Z9X HB line (devices/README.md): the MT9660 projectors XGIMI sells as G0130, G0148 and G0118 on one
 # product image, stock ro.product.device goat_elegant, the gmpf AIDL HAL on an Android 13 vendor with 32-bit userspace.
-# The stock facts the three model codes share, written once: devices/g0130/device.conf (the registry entry of the one
-# Lumen OS image of the line) includes this file, devices/g0148/model.conf and devices/g0118/model.conf name it.
-# Data only, never sourced (tools/devices/layered.py, tools/devices/devices.py).
+# The stock facts the three model codes share: devices/g0130 is the one image of the line, devices/g0148/model.conf and
+# devices/g0118/model.conf name it.
 # the stock codename the unit reports (ro.product.device): data, never a folder name (devices/ALIASES.tsv)
 family = 'goat_elegant'
 platform = 'mt5873'
@@ -57,7 +54,6 @@ hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_lume
 apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 recipe = 'hb'
 base = 'g0155'
 uffd = 'yes'
@@ -75,6 +71,19 @@ eye_card = 'lumen'
 edid_bridge = 'no'
 
 [build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 base_pin = 'devices/g0155/image/base.sha256'
-host = 'build-host'
+
+[cast]
+# only differences of the hardware (tools/devices/cast_models.py): every model has every receiver. From the stock vendor
+# partitions of a G0130 and a G0148 (that one also has the AIC8800 Wi-Fi driver)
+airplay = '1'
+miracast = '1'
+
+[wallcolor]
+# the stock wall colour adaptation (apps/core/lumen-wallcolor), from xgimiconfig/<code>: feature/feature.xml with
+# support_wall_color_adjust_type (type, the pattern) and support_ambient_light (the text of the card), camera/camera.ini
+model = '{code}'
+type = '3'
+ambient_light = 'false'
+# the stock calls (codes in hal/codes.tsv) and the event that the flow follows
+hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

@@ -18,7 +18,7 @@
 # dir is written, nothing is uploaded, no projector is contacted. Exit 0 only when every case passes.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
-. "$G/tools/devices/descriptor.sh"   # the descriptors: a file, else its table in the folder's TOML
+. "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 DEV=g0130
 KD=goat_elegant   # the HB's key folder name (keys_dir=~/.lumen-keys/goat_elegant): release key folders never move
 OTA=$G/release/ota
@@ -148,7 +148,7 @@ cat > "$WORK/mkimg.py" << 'EOF'
 import os, shutil, subprocess, sys
 G = os.environ["G"]
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import layered  # the descriptors: a file, else its table in the folder's TOML
+import layered  # what a model is
 out, kind, ver, chan, seed = sys.argv[1:6]
 extra = dict(x.split("=", 1) for x in sys.argv[6:])
 d = out + ".d"
@@ -164,8 +164,7 @@ if kind == "hb":
     prop = {"ro.adb.secure": "1", "persist.sys.usb.config": "none", "ro.lumen.device": "goat_elegant",
             "ro.lumen.version": ver, "ro.lumen.version_code": str(code), "ro.lumen.build_id": "lumen-hb-%s-%s" % (ver, seed),
             "ro.lumen.ota.device": "hb", "ro.lumen.ota.gate": "1",
-            "ro.lumen.models": [l for l in layered.open_text(os.path.join(G, "devices/g0130/device.conf"))
-                                if l.startswith("models=")][0].split("=", 1)[1].strip(),
+            "ro.lumen.models": layered.effective(os.path.join(G, "devices/g0130/device.conf"))["models"],
             "ro.lumen.ota.manifest_url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/update-%s.json" % chan,
             "ro.product.ab_ota_partitions": "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "ro.lumen.ota.last_copy": "xgimiconfig"}
     for x in ("system/etc/lumen", "system/etc/xgimi", "system/etc/security", "system/etc/default-permissions",

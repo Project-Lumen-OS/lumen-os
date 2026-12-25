@@ -70,10 +70,9 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                         closed[name] = part.from
                     }
                 }
-                is Part.Single -> give(part.at, part.to, when {
-                    checkout.isFile(part.from) -> plain(part.from)
-                    folders.hasTable(part.from) -> folders.table(part.from).encodeToByteArray().let { Taken(part.from) { it } }
-                    else -> refuse("no file ${part.from}")
+                is Part.Single -> give(part.at, part.to, if (checkout.isFile(part.from)) plain(part.from) else {
+                    val words = folders.table(part.from).ifEmpty { refuse("no file ${part.from}") }
+                    Taken(part.from) { words.entries.joinToString("") { (key, word) -> "$key=$word\n" }.encodeToByteArray() }
                 })
                 is Part.Menu -> ProjectorMenu.text(part.from, checkout::bytes).encodeToByteArray().let { give(part.at, part.to, Taken(part.from) { it }) }
                 is Part.Made -> {
@@ -166,8 +165,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
     private class Forks(val table: String?, val rows: Map<String, Fork>)
 
     /** Of every model with updates: its name in them, and whether its vendor keeps the snapshots of an update compressed. */
-    private fun snapshots(): List<UpdaterTargetRenderer.SnapshotFact> = checkout.entries("devices").filter { folders.hasTable("devices/$it/ota.conf") }.map { model ->
-        val (wire, compressed) = listOf("wire_id", "vabc").map { folders.value("devices/$model", "ota", it) ?: refuse("devices/$model: the table ota has no $it") }
+    private fun snapshots(): List<UpdaterTargetRenderer.SnapshotFact> = checkout.entries("devices").map { "devices/$it" }.associateWith { folders.table("$it/ota.conf") }.filterValues { it.isNotEmpty() }.map { (model, ota) ->
+        val (wire, compressed) = listOf("wire_id", "vabc").map { ota[it] ?: refuse("$model: the table ota has no $it") }
         UpdaterTargetRenderer.SnapshotFact(wire, compressed == "yes")
     }
 

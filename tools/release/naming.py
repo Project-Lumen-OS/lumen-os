@@ -17,8 +17,8 @@ Tag:    <slug>-<version>, the slug from devices/<c>/catalog.conf tag=, the patte
         A model whose slug changed keeps its old tags as catalog.conf tags_before= (its published releases are never
         re-tagged): every reader of a published tag takes tag_patterns(), a new release takes tag().
 Every input is registry data (devices/<c>/device.conf name, models, ota_engine and catalog.conf): no model is named here.
-The registry (model.toml): [device] name is the name users see (no CJK), the slug is the [catalog] tag's (a [facts] slug
-when the build table names it too, var.TAGP), never a bare model code; test/naming_test.py guards both.
+The table [facts] of model.toml has the name users see (no CJK) and the slug, never a bare model code; test/naming_test.py
+guards both.
 """
 import os
 import re
@@ -89,25 +89,18 @@ def live_version(codename, version):
     return bool(r) and r["next"] == version and r["way"] == "live"
 
 
-def tag_pattern(codename):
-    """devices/<c>/catalog.conf tag=, e.g. 'z9x-hb-{version}'"""
-    p = os.path.join(G, "devices", codename, "catalog.conf")
-    for line in devices.layered.open_text(p):
-        k, _, v = line.partition("=")
-        if k.strip() == "tag":
-            return v.strip()
-    raise SystemExit("%s: no tag= line" % p)
-
-
 def tag_patterns(codename):
-    """every tag pattern of the model, the current one first: catalog.conf tag= and its tags_before= (old slugs)"""
+    """every tag pattern of the model, the current one first ('z9x-hb-{version}'): catalog.conf tag= and its
+    tags_before= (old slugs)"""
     p = os.path.join(G, "devices", codename, "catalog.conf")
-    before = []
-    for line in devices.layered.open_text(p):
-        k, _, v = line.partition("=")
-        if k.strip() == "tags_before":
-            before = v.split()
-    return [tag_pattern(codename)] + before
+    said = devices.layered.effective(p)
+    if "tag" not in said:
+        raise SystemExit("%s: no tag" % p)
+    return [said["tag"]] + said.get("tags_before", "").split()
+
+
+def tag_pattern(codename):
+    return tag_patterns(codename)[0]
 
 
 def slug_of(codename):

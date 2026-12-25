@@ -1,26 +1,26 @@
-# vendors/xgimi/lines/mira/mira.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi/lines/rs30'
+# Lumen OS Live only: no install for good and no updates
+without = 'catalog installer ota'
 
 [device]
-# Lumen OS Live only (the install for good is open on the RS models only, since 2026-12-16): the RS30 line's
-# apps without the installer and the updater
+# the RS30 line's apps without the installer and the updater
 apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
-# Lumen OS device registry, line file: MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) (vendors/xgimi/lines/mira/README.md). Data only, read by
-# tools/devices/devices.py through tools/devices/layered.py (devices/README.md). One XGIMI build serves every model of
-# the line (the model chosen at boot from ro.boot.xgimi.modelname): the models here differ only in their own files.
-# Facts from the official FULL OTAs, no dump: research/stock_v*.tsv. TRIAL ONLY, as every RS30: no computer
-# installer profile, no install for good, no OTA, no release channel.
+ota_engine = 'none'
+ota_conf = ''
+ota_wire_id = 'none'
+channel = 'none'
+# MIRA 4K G0109, MIRA 4K Pro G0110 and AURA 3 Max G0104 (vendors/xgimi/lines/mira/README.md). One XGIMI build serves them, the model is
+# chosen at boot from ro.boot.xgimi.modelname. Facts from the official FULL OTAs, no dump: research/stock_v*.tsv
 # v1.4.3 (2026-12-15, the build of 2026-08-25 on the same branch MTK9681_BollywoodGN_Release_MP_20260417; XR06G = XR03G
 # = XR03F; official FULL OTA and two Lumen Installer dumps of a G0110 on it, user reports,
 # research/stock_v143.tsv, stock analysis): the v1.3.1 gmpf hash and its 1164 codes, the same settings
 # app, framework-res, model files, picture database, blobs sources, fstab, kernel build line (banner of v1.3.1)
 vendor_firmware = 'v1.3.1 v1.4.3'
 hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
-installer_id = '{codename}'
+# the stock phone remote: official package v1.3.1
+phone_remote = '20500408 v2.5.4.8'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 flags = 'pub'
 budget = '3063230464'
 'word.ALLOWF' = 'vendors/xgimi/lines/mira/image/mira_blobs_allow.txt'
@@ -33,7 +33,14 @@ budget = '3063230464'
 [capabilities]
 eye_card = 'none'
 
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-remote_dir = '{codename}-out'
-'var.TAGP' = '{codename}'
+[catalog]
+tag = '{slug}-{version}'
+# the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it
+tags_before = '{codename}-{version}'
+image = 'system_dsu.img'
+certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
+
+[wallcolor]
+type = '2'
+ambient_light = 'false'
+camera = 'CameraType 4, 1280x720, node usb1/1-3/1-3:1.0/video4linux'

@@ -123,7 +123,8 @@ def self_test():
 
         def edit(t, rel, old, new):
             p = os.path.join(t, rel)
-            layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
+            if p.endswith(".conf"):
+                layered.unfold(p)   # a table of the scratch copy as a file of its own, which then counts
             s = open(p, encoding="utf-8").read()
             assert old in s, (rel, old)
             open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))

@@ -1,12 +1,7 @@
-# vendors/xgimi/lines/x50-ultra/x50-ultra.toml: the descriptors of this family folder (tools/devices/layered.py: one table per kind, read as the old
-# key=value files)
 extends = 'vendors/xgimi/lines/x50'
 
 [device]
-# Lumen OS device registry, family file: the X50 Ultra (G0111) and Ultra Max (G0100), the published line with installs
-# and OTA. Data only, read by tools/devices/devices.py through tools/devices/layered.py (devices/README.md). A model
-# file names its family file on its first key line (include=) and holds only its own keys; {codename} is the including
-# model's.
+# The X50 Ultra (G0111) and Ultra Max (G0100): one XGIMI build, the published line with installs and updates
 # v1.2.54 (2026-11-11, stock analysis): the same kernel, boot ramdisk, gsid and vendor init as
 # v1.2.64; its gmpf hash ecadd76e (the v1.2.64 table without DisplayManager 217..223) and its own eye-protection
 # pair are accepted only on that firmware (HashRule, alt= lines of the blobs allow-list)
@@ -19,12 +14,6 @@ extends = 'vendors/xgimi/lines/x50'
 # xgimiconfig, fstab, boot HAL, first stage writer, super layout and blobs sources as v1.2.64; its kernel is another
 # build of the same source and config (banner HKT, vendors/xgimi/image/kprofiles.tsv)
 vendor_firmware = 'v1.2.64 v1.2.54 v1.3.38 v1.2.66'
-# X50 updates are open since 2026-11-14. The public image carries the shared updater
-# (vendors/xgimi/lines/x50/app/LumenUpdater.layers, /system/app/LumenUpdater), the g0111 OTA certificates in otacerts.zip and the
-# boot gate (release/ota/image); update_engine writes the other slot, which on an installed X50 is the
-# stock slot a (LumenDsuInstall opens the stock vbmeta after the switch). Data of the OTA tools: devices/g0111/ota.conf
-ota_engine = 'update_engine'
-ota_conf = 'yes'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/research/aidl_codes_v1338.tsv'
 # device-only apps (image/compose_x50.sh): LumenEyeGuard in /system/app, the power-key framework RRO LumenPowerOverlay in
 # /system/product/overlay, and (t8) the install-from-DSU app LumenDsuInstall in /system/priv-app (acts only while
@@ -48,11 +37,6 @@ apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome
 dlp_controller = 'TI DLPC8455'
 
 [image]
-# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
 epoch = '1230768000'
 'word.PROPF' = 'devices/g0111/image/{id}_prop_pub.txt'
 'word.MPROPF' = 'devices/g0111/image/{id}_model_prop.txt'
-
-[build]
-# What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-host = 'build-host'

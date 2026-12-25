@@ -22,11 +22,11 @@ private val plain = mapOf(
     "apps/core/lumen-x/module.conf" to "# shared\nname=lumen-x\npackage=org.lumen.x\n", "apps/core/lumen-x/src/org/lumen/x/X.java" to CLASS,
     "apps/core/lumen-x/res/values/strings.xml" to "<resources><string name=\"lumen_ok\">OK</string></resources>", "apps/core/lumen-x/assets/x/parts.tsv" to "1", "apps/core/lumen-x/known.tsv" to "2",
     "apps/core/lumen-x/test/T.java" to "t",
-    "devices/n1/model.toml" to "extends = 'vendors/v/lines/near'\n[facts]\nk = 'one'\n[device]\ncodename = 'n1'\nforks = 'devices/n1/forks.tsv'\n[ota]\nwire_id = { fact = 'k', suffix = '-x' }\nvabc = 'yes'\n",
-    "devices/n2/model.toml" to "extends = 'vendors/v/lines/near'\n[device]\ncodename = 'n2'\n", "devices/n3/model.toml" to "[device]\ncodename = 'n3'\n",
+    "devices/n1/model.toml" to "extends = 'vendors/v/lines/near'\n[facts]\nk = 'one'\n[device]\ncodename = 'n1'\nforks = 'devices/n1/forks.tsv'\n[ota]\nwire_id = '{k}-x'\n[wallcolor]\nblue = '4'\n",
+    "devices/n2/model.toml" to "extends = 'vendors/v/lines/near'\nwithout = 'ota'\n[device]\ncodename = 'n2'\n", "devices/n3/model.toml" to "[device]\ncodename = 'n3'\n",
     "vendors/v/lines/near/near.toml" to "extends = 'vendors/v/platforms/bare'\n[device]\nforks = 'none'\n",
     "vendors/v/platforms/bare/bare.toml" to "extends = 'vendors/v'\n[build]\na = 'b'\n",
-    "vendors/v/v.toml" to "[device]\nabi = 'x'\n[wallcolor]\n# why\n\nwhite = '1 2'   # said beside it\nred = '3'\n\n[cast]\nname = 'z'\n",
+    "vendors/v/v.toml" to "[device]\nabi = 'x'\n[ota]\nvabc = 'yes'\n[wallcolor]\n# why\nwhite = '1 2'   # said beside it\nred = '3'\n[cast]\nname = 'z'\n",
 )
 
 private class SourceLab(val scratch: Path) {
@@ -159,7 +159,10 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         val files = arrayOf("vendors/v/lines/near/d.txt" to "line", "devices/n2/d.txt" to "own")
         val made = small(lines, *files, model = "n1")
         check(made.text("assets/d") == "line" && small(lines, *files, model = "n2").text("assets/d") == "own")
-        check(made.text("assets/w") == "# why\n\nwhite=1 2\nred=3\n" && made.files.getValue("assets/w").origin == "vendors/v/wallcolor.conf") { made.text("assets/w") }
+        // A table of the model as a file has the words of all its folders.
+        check(made.text("assets/w") == "blue=4\nred=3\nwhite=1 2\n" && made.files.getValue("assets/w").origin == "devices/n1/wallcolor.conf") { made.text("assets/w") }
+        check(small(lines, *files, model = "n2").text("assets/w") == "red=3\nwhite=1 2\n")
+        refused("$AT: no ota.conf in devices/n2 vendors/v/lines/near vendors/v/platforms/bare vendors/v") { small("file {device}/ota.conf assets/o\n", model = "n2") }
         check(small("file devices/{codename}/d.txt assets/d\n", *files, model = "n2").text("assets/d") == "own")
         refused("$AT: no d.txt in devices/n3") { small(lines, model = "n3") }
         refused("$AT: {device}/d.txt needs a model, and this app is made for none") { small(lines) }

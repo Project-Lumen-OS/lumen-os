@@ -30,7 +30,7 @@ def ok(what, cond):
 
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML (this test's own tree)
+import layered  # noqa: E402  a table of a model as a file
 
 
 def read(p):

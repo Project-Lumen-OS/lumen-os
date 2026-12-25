@@ -68,7 +68,8 @@ for top in ("apps", "devices", "vendors"):
 def edit(rel, old, new):
     p = os.path.join(T, rel)
     assert not os.path.islink(p), "%s is a link into the checkout: add it to the copied files" % rel
-    layered.unfold(p)   # a descriptor of the scratch copy as its own file (the file wins over the TOML table)
+    if p.endswith(".conf"):
+        layered.unfold(p)   # a table of the scratch copy as a file of its own, which then counts
     s = open(p, encoding="utf-8").read()
     assert old in s, (rel, old)
     open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))

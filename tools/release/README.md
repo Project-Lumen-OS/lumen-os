@@ -168,13 +168,13 @@ a slug any model has or had gets `-<code>`), never the bare model code. Publishe
 download URLs, asset names, the Installer catalog and the site. When a slug changes (2026-12-08: the RS30, MIRA and AURA
 lines tagged by code or by a name another model shares now take their name's slug), the old pattern stays in the
 model's `catalog.conf` `tags_before`; every reader of published tags takes both (`naming.of_tag`, `naming.line`,
-`installer_catalog.py`, `prune.py`, `models_table.py`, the stats tables of `tools/stats/gen_models.py`), only new
+`installer_catalog.py`, `prune.py`, `models_table.py`, the stats tables of the task `modelTables`), only new
 releases take the new one. A kit finds a line's previous build with `naming.py --line CODENAME` (tag names on stdin) and
 the version of a tag with `naming.py --of-tag TAG`, never by cutting the slug off the tag.
 
-Where the registry keeps it: `devices/<code>/model.toml` `[device] name` (the maker first, no CJK) and the `[catalog]`
-tag; a model whose build table names them too (`var.NAME`, `var.TAGP`: the image's About and build id) keeps both as
-`[facts] name` and `slug`, every table referring to them (`tag = { fact = 'slug', suffix = '-{version}' }`). Pages
+Where the registry keeps it: `name` (the maker first, no CJK) and `slug` in the table `[facts]` of
+`devices/<code>/model.toml`. The tags, the names of the files and the update channels are made of them by the rules in
+`vendors/xgimi/xgimi.toml`; a model says only what is different ([ADD_A_MODEL.md](../../docs/ADD_A_MODEL.md)). Pages
 show a model as `<Name> (<codes>)` (`naming.title`, `naming.brand_label`: the stats server's `labels` the admin
 panel shows). Test: `test/naming_test.py` (class Registry guards all of it).
 

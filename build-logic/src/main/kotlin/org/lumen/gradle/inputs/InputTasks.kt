@@ -7,20 +7,13 @@ import java.lang.management.ManagementFactory
 import java.util.concurrent.TimeUnit
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
-import org.gradle.api.file.ConfigurableFileCollection
-import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
-import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.PathSensitive
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.UntrackedTask
-import org.lumen.gradle.erase
 
 /** What every task here knows: the repository, the store and where the person has put files for it. */
 @UntrackedTask(because = "it is about files outside of the repository, which are read again each time")
@@ -172,27 +165,5 @@ abstract class DoctorTask : StoreTask() {
 
         /** What the packages and the images do without. */
         val APART = setOf(BASE, TESTS, AIRPLAY)
-    }
-}
-
-/** `otaCerts`: [out] gets `devices/<model>/image/otacerts.zip`, the place that the tables of the images name. */
-abstract class OtaCertsTask : DefaultTask() {
-    @get:Internal
-    abstract val root: Property<File>
-
-    @get:InputFiles
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val sources: ConfigurableFileCollection
-
-    @get:OutputDirectory
-    abstract val out: DirectoryProperty
-
-    @TaskAction
-    fun write() {
-        val target = out.get().asFile
-        target.erase()
-        for ((model, certificates) in OtaCerts.models(root.get())) {
-            File(target, "devices/$model/image/otacerts.zip").apply { parentFile.mkdirs() }.writeBytes(OtaCerts.zip(certificates))
-        }
     }
 }
