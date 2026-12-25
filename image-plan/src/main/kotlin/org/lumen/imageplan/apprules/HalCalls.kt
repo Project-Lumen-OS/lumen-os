@@ -67,14 +67,21 @@ internal class Bypass(private val tree: AppTree, transport: String?, kind: HalCa
         return problems.map { "${tree.key}: $it" }
     }
 
-    /** The client writes the arguments and reads the answers, and so do the clients of the optional parts beside it, which extend it. */
+    /** The client writes the arguments and reads the answers, and so do the clients of the optional parts, which extend it, beside it or by its import. */
     private val clients: Set<String> by lazy {
         val texts = tree.java.associateWith(tree::text)
         val found = texts.filterValues { Regex("\\bextends\\s+AidlTransport\\s*<").containsMatchIn(it) }.keys.toMutableSet()
         do {
-            val parents = found.map { it.substringBeforeLast('/') to Regex("\\bclass\\s+\\w+\\s+extends\\s+${it.substringAfterLast('/').removeSuffix(".java")}\\b") }
-        } while (found.addAll(texts.filter { (name, text) -> parents.any { (place, extends) -> place == name.substringBeforeLast('/') && extends.containsMatchIn(text) } }.keys))
+            val parents = found.map { Parent(it) }
+        } while (found.addAll(texts.filter { (name, text) -> parents.any { it.of(name, text) } }.keys))
         found
+    }
+
+    private class Parent(file: String) {
+        private val folder = file.substringBeforeLast('/')
+        private val import = "\nimport ${file.removePrefix("src/").removeSuffix(".java").replace('/', '.')};\n"
+        private val extends = Regex("\\bclass\\s+\\w+\\s+extends\\s+${file.substringAfterLast('/').removeSuffix(".java")}\\b")
+        fun of(name: String, text: String) = (name.substringBeforeLast('/') == folder || import in text) && extends.containsMatchIn(text)
     }
 
     /** The classes beside the HIDL transport are its callbacks and requests, and the sessions of the modules hold a token of the process. */

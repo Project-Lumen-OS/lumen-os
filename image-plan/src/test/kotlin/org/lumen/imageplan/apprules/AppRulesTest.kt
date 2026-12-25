@@ -166,6 +166,10 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         check(faults(part("Gmpf", "int x(Parcel p) { return call(GmpfCall.GET, null, Parcel::readInt); }")).isEmpty())
         named("LensGmpf.java:2: Parcel, which leads around", part("Object", "Parcel p;"))
         named("LensGmpf.java:2: IBinder, which leads around", part("Gmpf", "IBinder b;"))
+        // A part has a folder of its own and imports the client. A class of the same name from somewhere else is not that client.
+        fun apart(of: String) = "P1:src/org/lumen/one/lens/LensGmpf.java" to java("src/org/lumen/one/lens/X", "import $of;\nclass LensGmpf extends Gmpf { Parcel p; }")
+        check(faults(apart("org.lumen.one.Gmpf")).isEmpty())
+        named("LensGmpf.java:3: Parcel, which leads around", apart("org.lumen.two.Gmpf"))
         val plainApp = mapOf("X" to Triple("LumenX", "m1", mapOf(MANIFEST to manifest("org.lumen.x"), "src/org/lumen/x/B.java" to java("src/org/lumen/x/B", "class B { int x = b.transact(1); IBinder b; }"))))
         named("X: src/org/lumen/x/B.java:2: it sends a transaction itself. Only an app with a transport does", change = emptyList(), more = plainApp)
     },
