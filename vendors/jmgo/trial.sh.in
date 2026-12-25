@@ -1,0 +1,86 @@
+#!/bin/bash
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS Live for the JMGO N5S Ultra Max (KD11CN), build @VERSION@ (@BUILD_ID@), from a computer.
+# The Lumen OS Live app on the projector does the same without a computer; this is the way with adb.
+#
+# Put this file and system_dsu.img in one folder, connect the projector (USB cable, or network debugging:
+# ADB_TARGET=IP:5555), then:   bash trial.sh
+# It checks the projector and the file, copies the file, prepares Lumen OS Live (a few minutes) and restarts the
+# projector into it once. Nothing of the JMGO system is changed. The next restart, or the plug pulled for 10 seconds,
+# brings the JMGO system back.   bash trial.sh remove   deletes Lumen OS Live again (run it on the JMGO system).
+set -u
+SIZE=@SIZE@
+SUM=@SHA256@
+MODEL=KD11CN
+UD_GB=${UD_GB:-8}
+HERE=$(cd "$(dirname "$0")" && pwd)
+IMG=$HERE/system_dsu.img
+ADB=${ADB:-adb}
+if [ -n "${ADB_TARGET:-}" ]; then
+  case "$ADB_TARGET" in *:*) "$ADB" connect "$ADB_TARGET" >/dev/null 2>&1 || true ;; esac
+  A() { "$ADB" -s "$ADB_TARGET" "$@"; }
+else
+  A() { "$ADB" "$@"; }
+fi
+sh_() { A shell "$@" 2>/dev/null | tr -d '\r'; }
+prop() { sh_ getprop "$1"; }
+say() { printf '%s\n' "$*"; }
+die() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+reconnect() { case "${ADB_TARGET:-}" in *:*) "$ADB" connect "$ADB_TARGET" >/dev/null 2>&1 || true ;; esac; }
+command -v "$ADB" >/dev/null 2>&1 || die "adb is not installed (Android platform-tools)"
+A get-state >/dev/null 2>&1 || die "adb sees no projector (USB cable or ADB_TARGET=IP:5555, then allow the computer on the screen)"
+[ "$(A get-state 2>/dev/null)" = device ] || die "the projector is not ready for adb (press Allow on its screen)"
+[ "$(prop ro.boot.jmgo.device)" = "$MODEL" ] || die "this projector is not a $MODEL"
+[ "$(prop ro.gsid.image_running)" = 1 ] && die "Lumen OS Live is running now: restart the projector into the JMGO system first"
+# root on the projector, any firmware: adb root where the firmware allows it (a userdebug build); where adb root
+# answers but the shell stays uid 2000 (this JMGO), the projector's own su: Magisk (su -c) or AOSP userdebug (su 0).
+# Magisk may ask once on the projector screen: allow Shell. Nothing is saved, the next restart drops it.
+ROOT=
+get_root() {
+  [ "$(sh_ id -u)" = 0 ] && { ROOT=adbd; return 0; }
+  A root >/dev/null 2>&1; sleep 3; reconnect
+  i=0; while [ $i -lt 30 ] && [ "$(A get-state 2>/dev/null)" != device ]; do sleep 1; reconnect; i=$((i + 1)); done
+  [ "$(sh_ id -u)" = 0 ] && { ROOT=adbd; return 0; }
+  [ "$(sh_ "su -c 'id -u'")" = 0 ] && { ROOT=su-c; return 0; }
+  [ "$(sh_ "su 0 id -u")" = 0 ] && { ROOT=su-0; return 0; }
+  return 1
+}
+# rsh 'COMMAND': COMMAND as root on the projector (COMMAND holds no single quote)
+rsh() {
+  case "$ROOT" in
+    adbd) sh_ "$1" ;;
+    su-c) sh_ "su -c '$1'" ;;
+    su-0) sh_ "su 0 sh -c '$1'" ;;
+    *) return 1 ;;
+  esac
+}
+if [ "${1:-}" = remove ]; then
+  get_root || die "no root on this projector: adb root is refused and su does not answer (Magisk: allow Shell on the projector screen)"
+  rsh "gsi_tool wipe" >/dev/null; say "Lumen OS Live is removed, the space is free again."; exit 0
+fi
+[ "$(prop ro.boot.verifiedbootstate)" = orange ] || die "the boot loader of this projector is locked: Lumen OS Live cannot start on it"
+[ -f "$IMG" ] || die "no system_dsu.img next to this file"
+got=$(wc -c < "$IMG" | tr -d ' ')
+[ "$got" = "$SIZE" ] || die "system_dsu.img has $got bytes, it must have $SIZE: download it again"
+say "checking system_dsu.img (a minute)"
+s=$( (command -v sha256sum >/dev/null && sha256sum "$IMG" || shasum -a 256 "$IMG") | cut -c1-64)
+[ "$s" = "$SUM" ] || die "system_dsu.img is damaged: download it again"
+get_root || die "no root on this projector: adb root is refused and su does not answer (Magisk: allow Shell on the projector screen)"
+free=$(sh_ df /data | awk 'NR==2{print $4}')
+need=$(( SIZE / 1024 * 2 + UD_GB * 1048576 + 1048576 ))
+[ "$free" -gt "$need" ] 2>/dev/null || die "the projector has $free KB free, $need KB are needed (UD_GB=4 bash trial.sh needs less)"
+say "root: $ROOT"
+say "1/5 removing an older Lumen OS Live, if any"
+rsh "gsi_tool wipe" >/dev/null
+say "2/5 copying system_dsu.img to the projector"
+A push "$IMG" /data/local/tmp/lumen_live.img || die "the copy failed"
+r=$(sh_ "sha256sum /data/local/tmp/lumen_live.img" | cut -c1-64)
+[ "$r" = "$SUM" ] || { sh_ rm -f /data/local/tmp/lumen_live.img; die "the copy on the projector is damaged"; }
+say "3/5 preparing Lumen OS Live (a few minutes, the screen does not change)"
+rsh "gsi_tool install --gsi-size $SIZE --userdata-size $((UD_GB * 1073741824)) --no-reboot < /data/local/tmp/lumen_live.img" | tail -3
+sh_ rm -f /data/local/tmp/lumen_live.img
+rsh "gsi_tool status" | grep -q -i installed || die "Lumen OS Live was not prepared (see the lines above); nothing else was changed"
+say "4/5 one start only"
+rsh "gsi_tool enable --single-boot" | tail -2
+say "5/5 restarting into Lumen OS Live. The next restart brings the JMGO system back."
+A reboot
