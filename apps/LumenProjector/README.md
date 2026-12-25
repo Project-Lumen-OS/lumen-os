@@ -30,7 +30,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `autofocus-card` | the card and the tips of an autofocus | `AfCardHost` | |
 | `auto-keystone` | the pattern and the steps of the auto keystone | `AkHost` | |
 | `game-mode` | the game mode that goes on and off by itself | `GameHal`, `GameSession.Host` | |
-| `game-menu` | the values of the game menu on their way to the vendor and back | `GameMenuIo.Unit` | `game-mode` |
+| `game-items` | the values of the game menu on their way to the vendor and back | `GameMenuIo.Unit` | `game-mode` |
 | `quick-3d` | the one run of 3D | `StereoRun.Unit` | |
 | `video-format` | the cards of HDR, Dolby Vision and Dolby sound | `VideoFormat.Hal` | |
 | `picture-modes` | the picture modes and colour temperatures of the model, `hal/picture_modes.tsv` | | |

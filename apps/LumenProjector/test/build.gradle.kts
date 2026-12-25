@@ -14,7 +14,7 @@
 //                    ModelMenuTest: what the MT9681 projectors take from the tables of their model; StockTablesTest: the tables of each
 //                    of them against its finished menu; PartsTest: the optional parts that the recipe of a family takes are the
 //                    ones that its class Parts names
-//                    game (parts game-mode, game-menu): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
+//                    game (parts game-mode, game-items): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
 //                    family is sent for a speed and for the items of the game menu, and that the light never waits for it;
 //                    GameHoldTest: evenings with a console, a player, two inputs and a process that dies; GameSessionTest: when the
 //                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start

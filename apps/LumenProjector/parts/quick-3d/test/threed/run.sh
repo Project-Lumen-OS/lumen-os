@@ -3,7 +3,7 @@
 # 3D in the menu: the modes of each model's profile, their texts, the request of the remote key: sh test/threed/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-G=$(cd "$HERE/../../.." && pwd)
+G=$(cd "$HERE/../../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT

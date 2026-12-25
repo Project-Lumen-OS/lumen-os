@@ -263,13 +263,14 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
     },
     // A folder below the folder of the parts is one of them. Nothing else has to say so.
     "folder of parts" to {
-        val parts = arrayOf("apps/parts/README.md" to "for people", "apps/parts/b-part/$B" to "b", "apps/parts/b-part/README.md" to "why", "apps/parts/b-part/test/T.java" to "t", "apps/parts/c-part/$B" to "another")
+        val own = "src/org/lumen/small/Own.java"
+        val parts = arrayOf("apps/parts/README.md" to "for people", "apps/parts/b-part/$own" to "b", "apps/parts/b-part/README.md" to "why", "apps/parts/b-part/test/T.java" to "t", "apps/parts/c-part/$own" to "another")
         fun app(lines: String, vararg more: Pair<String, String?>) = small("parts apps/parts\nskip README*.md\n$lines", *parts, *more)
-        check(app("").names == listOf(MANIFEST, A) && app("feature b-part\n").run { names == listOf(MANIFEST, A, B) && files.getValue(B).origin == "apps/parts/b-part/$B" })
-        refused("$AT: $B is given twice, from apps/parts/b-part/$B and apps/parts/c-part/$B") { app("feature b-part c-part\n") }
+        check(app("").names == listOf(MANIFEST, A, B) && app("feature b-part\n").run { names == listOf(MANIFEST, A, B, own) && files.getValue(own).origin == "apps/parts/b-part/$own" })
+        refused("$AT: $own is given twice, from apps/parts/b-part/$own and apps/parts/c-part/$own") { app("feature b-part c-part\n") }
         refused("$RECIPE: none of its folders has the feature d-part") { app("feature d-part\n") }
-        refused("$RECIPE:6: $B belongs to a feature. Leave out its line feature instead") { app("feature b-part\ndrop $B\n") }
-        refused("$AT: apps/parts/Odd: the name of a part has small letters, digits and hyphens") { app("", "apps/parts/Odd/$B" to "b") }
+        refused("$RECIPE:6: $own belongs to a feature. Leave out its line feature instead") { app("feature b-part\ndrop $own\n") }
+        refused("$AT: apps/parts/Odd: the name of a part has small letters, digits and hyphens") { app("", "apps/parts/Odd/$own" to "b") }
         refused("$AT: no folder apps/none") { small("parts apps/none\n") }
     },
     "manifest of a part" to {

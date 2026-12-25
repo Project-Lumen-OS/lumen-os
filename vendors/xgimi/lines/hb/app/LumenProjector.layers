@@ -13,7 +13,7 @@ file      {device}/hal/model_features.tsv assets/lumen_hal/model_features.tsv
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/aidl-gmpf
 # 3D is not in the menu of this line, only in Lumen Core
-feature   autofocus-card auto-keystone video-format game-menu quick-3d earc hdmi-core-caps deep-sleep update-state
+feature   autofocus-card auto-keystone video-format game-items quick-3d earc hdmi-core-caps deep-sleep update-state
 feature   device-state
 feature   corners rotation zoom zoom-steps
 # sharedUserId system, direct boot, the receivers and the provider of this line

@@ -10,5 +10,5 @@ base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/hidl-gmpf
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
 feature   icon
-feature   autofocus-card auto-keystone video-format game-menu quick-3d earc hdmi-core-caps deep-sleep update-state
+feature   autofocus-card auto-keystone video-format game-items quick-3d earc hdmi-core-caps deep-sleep update-state
 feature   corners rotation zoom zoom-steps
