@@ -33,7 +33,7 @@ public final class QuickPanel {
      * when it switches game mode, so both show one state.
      */
     public static final String KEY_GAME_MODE = "game_mode";
-    /** boolean in prefs {@link #PREFS}: the Ultra 120 Hz value set last (synced from 157 on every read; ProPicture too). */
+    /** boolean in prefs {@link #PREFS}: the Ultra 120 Hz value set last (synced from 157 on every read). */
     static final String KEY_ULTRA_120 = "ultra_120";
 
     private QuickPanel() {}

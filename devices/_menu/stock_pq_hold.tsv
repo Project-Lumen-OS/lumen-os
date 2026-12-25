@@ -9,11 +9,9 @@
 # contrast rows 29 / 30). So a picture mode change, SDR / HDR10, another input, the wake or the boot loads another value
 # than the one the user set; the option writes the user's value back. No AI contrast or dynamic contrast level exists:
 # both are switches in the database (ai_contrast_sw, dy_contrast_sw) and in the vendor calls (156 / 157, 113 / 114).
-# Not offered yet on the gmpf families (their contrast rows are not menu.json rows but the gmpf Professional settings
-# page ProPicture and the Z9X Picture page; values kept per picture mode by the vendor there too): Z9X and RS 20 (AI
-# contrast, local contrast, dynamic contrast, dynamic black), Z9X HB (no AI contrast), Play 6 (dynamic contrast only).
-# Next step: a field table over IGmpf / IGmpf2 for org.lumen.aipq.PictureHold, the triggers from AiScenePolicy's event
-# sinks and the screen on, one option row on ProPicture.
+# The gmpf families keep values per picture mode too and have the option over their own table (gmpf picture/ContrastFields):
+# Z9X and RS 20 (AI contrast, local contrast, dynamic contrast, dynamic black), Z9X HB (no AI contrast), Play 6 (local and
+# dynamic contrast).
 # Columns: model code, firmware read, per_key (all five fields in settings_field_info: yes / no / unread),
 # rbe_black (settings_t_chain rainbow_reduction_status -> dynamic_black_sw), dtm_ai (hdr_dy_tone -> ai_contrast_sw),
 # where it was read (the config partition of the stock). A model may have one row per firmware read when they differ.

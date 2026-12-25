@@ -18,13 +18,11 @@ audio-ports     res/values*/strings_trial.xml
 # the install key guard host test (it reads the repository, not the assembled tree)
 install-test    test/install/
 # the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, the Boost rules
-# of its picture modes, its colour space row, the host checks of its coalesced picture sliders, its stock labels
+# of its picture modes, its stock labels
 curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
 # The stock Boost-step rule is shared by both gmpf adapters.
 boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/projector/panel/BoostLeave.java
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
-color-space-rule    src/org/lumen/projector/panel/ColorSpaceRule.java test/colorspace/
-slide-coalescing    test/slider/
 stock-labels-aidl   res/values*/strings_hb.xml
 # the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook
 speaker-mode        src/org/lumen/projector/speaker/

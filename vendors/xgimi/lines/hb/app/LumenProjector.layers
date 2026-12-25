@@ -92,7 +92,7 @@ module    lumen-core
 # the optional parts of the core this model's stock has (apps/LumenProjector/core.features): the AIDL gmpf line's own
 # pages and rules, none of the Z9X ones (its own refusal rules, no audio port callbacks, no keystone restore); 3D is not in
 # its menu, only in Lumen Core
-feature   curtain-align boost-rules color-space-rule slide-coalescing
+feature   curtain-align boost-rules
 feature   stock-labels-aidl
 feature   hdmi-core-caps device-state
 feature   quick-3d
