@@ -2,11 +2,9 @@ layer-plan	2
 model	g0147
 recipe	hb
 base	g0155	5594d6404936e4ab80c604b55664a0573874a7d9231ef6e3458c93c7571254de	f2de43e764373a81baa8c072031446fed529d2c2434ea4f56d1aff75f2c517c7
-flag	addcodes
 flag	liveonly
 flag	lumen
 flag	pub
-word.ADD_CODE	G0147
 word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
 word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
@@ -87,8 +85,6 @@ file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	06
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	devices/g0130/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
-edit	model-code	etc/xgimi/lumen_nui_fifo.sh	-	G0147	-	-	-	-
-edit	model-code	etc/lumen/lumen_hdmirx.sh	-	G0147	-	-	-	-
 file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 link	-	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-
 directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
@@ -114,6 +110,7 @@ file	-	etc/lumen/lumen_port_k189.ko	inputs/lumen-port-k189	-	0644	0	0	u:object_r
 edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,devices/g0147/image/z6xpro_prop.txt,devices/g0147/image/z6xpro_lumen_prop.txt,vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag=z6xproflagship-{v}-release vname={v} build_id=lumen-z6xproflagship-{v}-{bid} ota_channel=none	-	-	-	-
 line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
 directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0
+append	-	product/etc/build.prop	made/devices/g0147/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

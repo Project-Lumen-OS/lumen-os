@@ -145,6 +145,7 @@ file	-	etc/init/lumen_power.rc	devices/g0082/image/v1/lumen_power.rc	-	0644	0	0	
 file	-	etc/init/lumen_poweroff.rc	devices/g0082/image/v1/lumen_poweroff.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/xgimi/lumen_poweroff.sh	devices/g0082/image/v1/lumen_poweroff.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_model_props.rc	devices/g0082/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
+append	-	product/etc/build.prop	made/devices/g0082/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

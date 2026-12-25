@@ -144,6 +144,7 @@ append	-	product/etc/build.prop	release/ota/image/gapps_addon_prop.txt	-	-	-	-	-
 check	add-on	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
 check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome	-	-	-	-
 file	-	etc/sysconfig/rs30.xml	devices/g0155/image/rs30-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
+append	-	product/etc/build.prop	made/devices/g0124/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

@@ -143,6 +143,7 @@ file	-	etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf	-	0644	0	0	u:ob
 file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
+append	-	product/etc/build.prop	made/devices/g0100/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

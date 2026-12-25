@@ -110,6 +110,7 @@ file	-	product/usr/keylayout/Vendor_3697_Product_0003.kl	devices/kd11cn/image/ke
 file	-	product/usr/keylayout/Vendor_5131_Product_2019.kl	devices/kd11cn/image/keylayout/jmgo_Vendor_5131_Product_2019.kl	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/idc/Vendor_000d_Product_3838.idc	devices/kd11cn/image/idc/jmgo_Vendor_000d_Product_3838.idc	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/idc/Vendor_1d5a_Product_c081.idc	devices/kd11cn/image/idc/jmgo_Vendor_1d5a_Product_c081.idc	-	0644	0	0	u:object_r:system_file:s0
+append	-	product/etc/build.prop	made/devices/kd11cn/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
