@@ -1,10 +1,28 @@
-# Lumen OS на XGIMI Z9X
+<a id="lumen-os-на-xgimi-z9x"></a>
+
+# Lumen OS на XGIMI Z9X, RS 20 и T10
 
 [English version](en.md). Другие проекторы: [Установка Lumen OS](../ru.md).
 
-Эта страница для XGIMI Z9X, код модели G0082. Lumen OS ставится с самого проектора, приложением Lumen
-OS Live. Lumen OS скачивается через интернет проектора, по Wi-Fi или Ethernet. Компьютер и кабель USB не
+Эта страница для этих проекторов XGIMI. Lumen OS ставится с самого проектора, приложением Lumen OS Live.
+Lumen OS скачивается через интернет проектора, по Wi-Fi или Ethernet. Компьютер и кабель USB не
 нужны, другого способа установки нет.
+
+| Проектор | Код модели | Lumen OS Live запускается с прошивкой XGIMI | Насовсем |
+|---|---|---|---|
+| Z9X | G0082 | V6.15.62, V6.15.58 или V6.15.19 | V6.15.62 или V6.15.58 |
+| RS 20 | G0087 | V1.6.55 | V1.6.55 |
+| RS 20 Plus | G0063 | V1.6.52 | V1.6.52 |
+| RS 20 Plus Highlight | G0079 | V1.6.52 | V1.6.52 |
+| RS 20 Plus New | G0086 | V1.6.50 | V1.6.50 |
+| RS 20 Pro | G0088 | V1.6.50 | V1.6.50 |
+| RS 20 Pro Master | G0077 | V1.6.52 | V1.6.52 |
+| RS 20 Pro Max Highlight | G0089 | V1.6.50 | V1.6.50 |
+| RS 20 Ultra | G0067 | V1.6.52 | V1.6.52 |
+| RS 20 Ultra Master | G0078 | V1.6.52 | V1.6.52 |
+| T10 | G0070 | V1.6.3 | V1.6.3 |
+
+Для RS 20 и T10 Lumen OS пока бета. Код модели Lumen OS Live показывает вверху экрана.
 
 Сначала Lumen OS запускается один раз как Lumen OS Live. Система XGIMI и ваши файлы остаются как есть. Если понравится,
 Lumen OS ставится насовсем прямо из Lumen OS Live. Установка один раз стирает всё на проекторе. Lumen OS
@@ -14,8 +32,8 @@ Lumen OS ставится насовсем прямо из Lumen OS Live. Уст
 
 ## Что нужно
 
-- Z9X на своей системе XGIMI, подключённый к интернету по Wi-Fi или Ethernet.
-- Прошивка XGIMI V6.15.58 или V6.15.62. На V6.15.19 работает только Lumen OS Live. Чтобы установить, сначала
+- Проектор на своей системе XGIMI, подключённый к интернету по Wi-Fi или Ethernet.
+- Прошивка XGIMI из таблицы выше. На Z9X с V6.15.19 работает только Lumen OS Live. Чтобы установить, сначала
   дайте системе XGIMI обновиться по Wi-Fi.
 - Флешка FAT32 или exFAT. Она нужна только чтобы перенести на проектор приложение Lumen OS Live.
 - Свободное место в памяти проектора. Сколько нужно, Lumen OS Live скажет сама.
@@ -113,19 +131,30 @@ Chromecast built-in не работает ни с Google, ни без него: 
 восстановления XGIMI. Она стирает всё на проекторе. Имя файла для флешки Lumen OS показывает в
 Настройки > Настройки устройства > Об устройстве > Возврат к системе XGIMI.
 
-1. Скачайте официальный файл XGIMI для той прошивки, что стояла до Lumen OS. У обоих файлов одно имя,
-   `XGIMI_HORSEPOPULAR_XR03D.bin`.
+1. Скачайте официальный файл XGIMI для вашей модели и той прошивки, что стояла до Lumen OS.
 
-   | Прошивка была | Файл | Размер в байтах |
-   |---|---|---|
-   | V6.15.58 или V6.15.62 | [V6.15.62](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.62_20260325-154151/XGIMI_HORSEPOPULAR_XR03D.bin) | 2 656 047 920 |
-   | V6.15.19 | [V6.15.19](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.19_20251014-012201/XGIMI_HORSEPOPULAR_XR03D.bin) | 2 589 266 736 |
+   | Проектор | Прошивка была | Файл | Размер в байтах |
+   |---|---|---|---|
+   | Z9X | V6.15.62 или V6.15.58 | [XGIMI_HORSEPOPULAR_XR03D.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.62_20260325-154151/XGIMI_HORSEPOPULAR_XR03D.bin) V6.15.62 | 2 656 047 920 |
+   | Z9X | V6.15.19 | [XGIMI_HORSEPOPULAR_XR03D.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.19_20251014-012201/XGIMI_HORSEPOPULAR_XR03D.bin) V6.15.19 | 2 589 266 736 |
+   | RS 20 | V1.6.55 | [XGIMI_HORSEPOPULAR_XR03C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin) V1.6.55 | 2 652 705 584 |
+   | RS 20 Plus | V1.6.52 | [XGIMI_HORSEPOPULAR_XR03A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A.bin) V1.6.52 | 2 632 061 744 |
+   | RS 20 Plus Highlight | V1.6.52 | [XGIMI_HORSEPOPULAR_XR03A3.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A3.bin) V1.6.52 | 2 632 061 744 |
+   | RS 20 Plus New | V1.6.50 | [XGIMI_HORSEPOPULAR_XR03A2.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR03A2.bin) V1.6.50 | 2 652 705 584 |
+   | RS 20 Pro | V1.6.50 | [XGIMI_HORSEPOPULAR_XR04A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR04A.bin) V1.6.50 | 2 652 705 584 |
+   | RS 20 Pro Master | V1.6.52 | [XGIMI_HORSEPOPULAR_XR07A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR07A.bin) V1.6.52 | 2 632 061 744 |
+   | RS 20 Pro Max Highlight | V1.6.50 | [XGIMI_HORSEPOPULAR_XR07A2.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR07A2.bin) V1.6.50 | 2 652 705 584 |
+   | RS 20 Ultra | V1.6.52 | [XGIMI_HORSEPOPULAR_XR08A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR08A.bin) V1.6.52 | 2 632 061 744 |
+   | RS 20 Ultra Master | V1.6.52 | [XGIMI_HORSEPOPULAR_XR09A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR09A.bin) V1.6.52 | 2 632 061 744 |
+   | T10 | V1.6.3 | [XGIMI_HORSEPOPULAR_XR03B.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404/XGIMI_HORSEPOPULAR_XR03B.bin) V1.6.3 | 2 621 641 520 |
 
-   Проверьте, что размер совпадает до байта. Файл от другой модели не подходит.
+   Проверьте, что размер совпадает до байта. Берите файл только из строки своего проектора: имена похожи, а файл
+   от другой модели не подходит.
 2. Отформатируйте флешку: таблица разделов MBR и один раздел FAT32. На Mac: Дисковая утилита, Вид, Показывать
    все устройства, выберите саму флешку, Стереть, формат MS-DOS (FAT), схема Основная загрузочная запись (MBR).
-3. На флешке должны быть только два файла: `XGIMI_HORSEPOPULAR_XR03D.bin` ровно с этим именем и пустой файл
-   `factory.txt`. На Mac копируйте в Терминале, потому что Finder добавляет скрытые файлы:
+3. Z9X: на флешке должны быть только два файла, `XGIMI_HORSEPOPULAR_XR03D.bin` ровно с этим именем и пустой файл
+   `factory.txt`. RS 20 и T10: только файл `.bin` вашей модели ровно с его именем. На Mac копируйте в Терминале,
+   потому что Finder добавляет скрытые файлы:
 
    ```
    cp -X ~/Downloads/XGIMI_HORSEPOPULAR_XR03D.bin /Volumes/STICK/
@@ -135,8 +164,10 @@ Chromecast built-in не работает ни с Google, ни без него: 
    touch /Volumes/STICK/factory.txt
    ```
 
-4. Вставьте флешку в порт USB 2.0 проектора. Выдерните шнур питания.
-5. Зажмите кнопку питания на проекторе, вставьте шнур питания и держите кнопку 6-7 секунд.
+4. Вставьте флешку в проектор, у Z9X в порт USB 2.0. Выдерните шнур питания.
+5. Зажмите кнопку питания на проекторе, вставьте шнур питания и держите кнопку 6-7 секунд. На RS 20 и T10 мы этот
+   способ сами ещё не пробовали. Если экран обновления не появился, попробуйте другой порт USB и добавьте на флешку
+   пустой файл `factory.txt`.
 6. Восстановление идёт около 4 минут. Не отключайте питание. Если питание всё же пропало, оставьте флешку и
    включите проектор снова. Потом запустится система XGIMI, как с завода.
 7. Выньте флешку и удалите с неё `factory.txt`, чтобы прошивка случайно не поставилась снова.

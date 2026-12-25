@@ -12,8 +12,8 @@ English | [Русский](README.ru.md)
 </p>
 
 Lumen OS is free custom firmware for XGIMI projectors: Android TV 14 built on LineageOS 21, with its own home screen,
-quick menu and projector settings. It runs on the XGIMI Z9X, Z9X HB, X50 Ultra, Play 6, RS30, TITAN, MIRA and AURA,
-see the list below. Website and install guide: [lumen-os.net](https://lumen-os.net/en/).
+quick menu and projector settings. It runs on the XGIMI Z9X, Z9X HB, X50 Ultra, Play 6, RS 20, T10, RS30, TITAN, MIRA and
+AURA, and as Lumen OS Live on the JMGO N5S Ultra Max and the Dangbei S9 Ultra Max. See the list below. Website and install guide: [lumen-os.net](https://lumen-os.net/en/).
 
 <p align="center">
 <img src="docs/images/readme/home-en.webp" width="49%" alt="Lumen Home on an XGIMI projector: Continue watching, clock, weather and app tiles">
@@ -30,24 +30,27 @@ see the list below. Website and install guide: [lumen-os.net](https://lumen-os.n
 | XGIMI Z9X | G0082 | Lumen OS Live, Install Lumen OS permanently | [guide](docs/install/hidl/en.md) |
 | XGIMI Z9X Flagship | G0118 | Lumen OS Live, Install Lumen OS permanently | [guide](docs/install/aidl/en.md) |
 | XGIMI Z9X HB | G0130, G0148 | Lumen OS Live, Install Lumen OS permanently | [guide](docs/install/aidl/en.md) |
+| XGIMI RS 20 | G0087 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Plus | G0063 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Plus Highlight | G0079 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Plus New | G0086 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Pro | G0088 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Pro Master | G0077 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Pro Max Highlight | G0089 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Ultra | G0067 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI RS 20 Ultra Master | G0078 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
+| XGIMI T10 | G0070 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/hidl/en.md) |
 | XGIMI TITAN Noir | H0061 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI TITAN Noir Max | H0063 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI Play 6 | G0058 | Install with a computer | [guide](docs/install/computer-install/en.md) |
+| Dangbei S9 Ultra Max | G0153 | Lumen OS Live only, beta | [guide](docs/install/en.md) |
+| JMGO N5S Ultra Max | KD11CN | Lumen OS Live only, beta | [guide](docs/install/en.md) |
 | XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI MIRA 4K | G0109 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI MIRA 4K Pro | G0110 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI RS 20 | G0087 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Plus | G0063 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Plus Highlight | G0079 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Plus New | G0086 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Pro | G0088 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Pro Master | G0077 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Pro Max Highlight | G0089 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Ultra | G0067 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
-| XGIMI RS 20 Ultra Master | G0078 | Lumen OS Live only, beta | [guide](docs/install/hidl/en.md) |
 | XGIMI RS30 Pro | G0125 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI RS30 Pro Flagship | G0171 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI RS30 Pro Max | G0124 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |

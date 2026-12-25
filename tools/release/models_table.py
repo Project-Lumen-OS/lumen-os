@@ -4,7 +4,7 @@
 
     python3 tools/release/models_table.py [--catalog FILE] [--releases FILE] [--check] [FILE...]
 
-Data: the signed Installer catalog (catalog-v2.json of the lumen-installer `index` release, the list Lumen OS Live,
+Data: the signed Installer catalog (catalog-v3.json of the lumen-installer `index` release, the list Lumen OS Live,
 the About screen and the site read) says which models exist and what a unit can do (Lumen OS Live, install, computer);
 the GitHub release list says whether a model has a published build and a stable one yet (matched with its
 catalog.conf tag through naming.py). Default FILEs: the README sources and the install overview, EN and RU.
@@ -25,7 +25,7 @@ import naming  # noqa: E402
 
 G = naming.G
 devices = naming.devices
-CATALOG = "https://github.com/Project-Lumen-OS/lumen-installer/releases/download/index/catalog-v2.json"
+CATALOG = "https://github.com/Project-Lumen-OS/lumen-installer/releases/download/index/catalog-v3.json"
 DOCS = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/"
 FILES = ["README.md", "README.ru.md", "docs/install/en.md", "docs/install/ru.md"]
 WORDS = {
@@ -101,9 +101,12 @@ def rows(catalog, releases):
             del newest["beta"]
         # the codes the catalog lists, one row per name users see (a code with its own stock edition name)
         for name, codes in naming.groups(devices.get(G, c), {x["model"] for x in cms}):
-            out.append({"c": c, "name": "XGIMI " + name, "codes": ", ".join(codes),
+            # naming.groups leaves out the brand of the XGIMI models
+            brand = devices.get(G, c)["name"].split()[0]
+            out.append({"c": c, "name": name if name.startswith(brand + " ") else brand + " " + name, "codes": ", ".join(codes),
                         "what": what_of([x for x in cms if x["model"] in codes]),
-                        "stable": newest.get("stable"), "beta": newest.get("beta"), "guide": guide(c)})
+                        "stable": newest.get("stable"), "beta": newest.get("beta"),
+                        "guide": guide(c) if brand == "XGIMI" else None})   # the pages are about XGIMI projectors
     rank = {"install": 0, "computer": 1, "live": 2}
     out.sort(key=lambda r: (rank[r["what"]], r["stable"] is None, r["name"], r["codes"]))
     return out
@@ -119,7 +122,8 @@ def table(kind, lang, rs, rel_docs):
     lines = [w["head_" + kind], "|" + "---|" * w["head_" + kind].count(" | ") + "---|"]
     for r in rs:
         what = w[r["what"]] + ("" if r["stable"] else ", " + w["beta"])
-        g = "%s%s/%s.md" % (rel_docs, r["guide"], lang) if r["guide"] else ""
+        # a model without a page of its own has the overview, which the overview itself does not link
+        g = "%s%s/%s.md" % (rel_docs, r["guide"], lang) if r["guide"] else "%s%s.md" % (rel_docs, lang) if rel_docs else ""
         gl = "[%s](%s)" % (w["guide"], g) if g else ""
         if kind == "install":
             cells = [r["name"], r["codes"], what, gl]

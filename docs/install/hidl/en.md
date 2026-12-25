@@ -1,10 +1,28 @@
-# Lumen OS on the XGIMI Z9X
+<a id="lumen-os-on-the-xgimi-z9x"></a>
+
+# Lumen OS on the XGIMI Z9X, RS 20 and T10
 
 [Русская версия](ru.md). Other projectors: [Installing Lumen OS](../en.md).
 
-This page is for the XGIMI Z9X, model code G0082. You install Lumen OS from the projector itself, with the
-Lumen OS Live app. Lumen OS downloads over the projector's own internet connection, Wi-Fi or Ethernet. You need no
+This page is for these XGIMI projectors. You install Lumen OS from the projector itself, with the Lumen OS Live
+app. Lumen OS downloads over the projector's own internet connection, Wi-Fi or Ethernet. You need no
 computer and no USB cable, and there is no other way to install it.
+
+| Projector | Model code | Lumen OS Live starts on XGIMI firmware | Install permanently |
+|---|---|---|---|
+| Z9X | G0082 | V6.15.62, V6.15.58 or V6.15.19 | V6.15.62 or V6.15.58 |
+| RS 20 | G0087 | V1.6.55 | V1.6.55 |
+| RS 20 Plus | G0063 | V1.6.52 | V1.6.52 |
+| RS 20 Plus Highlight | G0079 | V1.6.52 | V1.6.52 |
+| RS 20 Plus New | G0086 | V1.6.50 | V1.6.50 |
+| RS 20 Pro | G0088 | V1.6.50 | V1.6.50 |
+| RS 20 Pro Master | G0077 | V1.6.52 | V1.6.52 |
+| RS 20 Pro Max Highlight | G0089 | V1.6.50 | V1.6.50 |
+| RS 20 Ultra | G0067 | V1.6.52 | V1.6.52 |
+| RS 20 Ultra Master | G0078 | V1.6.52 | V1.6.52 |
+| T10 | G0070 | V1.6.3 | V1.6.3 |
+
+On the RS 20 and T10 Lumen OS is a beta. Lumen OS Live shows the model code at the top of its screen.
 
 First Lumen OS starts once as Lumen OS Live. Your XGIMI system and your files stay as they are. If you like it,
 you install it permanently from inside Lumen OS Live. Installing erases everything on the projector once. Lumen OS
@@ -14,9 +32,9 @@ replaces only the system: the XGIMI firmware, calibration, focus, keystone and l
 
 ## What you need
 
-- The Z9X on its XGIMI system, connected to the internet over Wi-Fi or Ethernet.
-- XGIMI firmware V6.15.58 or V6.15.62. On V6.15.19 only Lumen OS Live works. To install, let the XGIMI system
-  update itself over Wi-Fi first.
+- The projector on its XGIMI system, connected to the internet over Wi-Fi or Ethernet.
+- XGIMI firmware from the table above. On the Z9X with V6.15.19 only Lumen OS Live works. To install, let the XGIMI
+  system update itself over Wi-Fi first.
 - A USB stick with FAT32 or exFAT. It only carries the Lumen OS Live app to the projector.
 - Free space in the projector's memory. Lumen OS Live tells you how much it needs.
 - The projector plugged in the whole time.
@@ -106,19 +124,30 @@ In Lumen OS Live, just restart the projector. After an install, the XGIMI recove
 system back. It erases everything on the projector. Lumen OS shows the file name for the stick in
 Settings > Device Preferences > About > Back to the XGIMI system.
 
-1. Download the official XGIMI file for the firmware your projector had before Lumen OS. Both files have the
-   same name, `XGIMI_HORSEPOPULAR_XR03D.bin`.
+1. Download the official XGIMI file for your model and the firmware it had before Lumen OS.
 
-   | Your firmware was | File | Size in bytes |
-   |---|---|---|
-   | V6.15.58 or V6.15.62 | [V6.15.62](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.62_20260325-154151/XGIMI_HORSEPOPULAR_XR03D.bin) | 2,656,047,920 |
-   | V6.15.19 | [V6.15.19](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.19_20251014-012201/XGIMI_HORSEPOPULAR_XR03D.bin) | 2,589,266,736 |
+   | Projector | Your firmware was | File | Size in bytes |
+   |---|---|---|---|
+   | Z9X | V6.15.62 or V6.15.58 | [XGIMI_HORSEPOPULAR_XR03D.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.62_20260325-154151/XGIMI_HORSEPOPULAR_XR03D.bin) V6.15.62 | 2,656,047,920 |
+   | Z9X | V6.15.19 | [XGIMI_HORSEPOPULAR_XR03D.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.19_20251014-012201/XGIMI_HORSEPOPULAR_XR03D.bin) V6.15.19 | 2,589,266,736 |
+   | RS 20 | V1.6.55 | [XGIMI_HORSEPOPULAR_XR03C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin) V1.6.55 | 2,652,705,584 |
+   | RS 20 Plus | V1.6.52 | [XGIMI_HORSEPOPULAR_XR03A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A.bin) V1.6.52 | 2,632,061,744 |
+   | RS 20 Plus Highlight | V1.6.52 | [XGIMI_HORSEPOPULAR_XR03A3.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A3.bin) V1.6.52 | 2,632,061,744 |
+   | RS 20 Plus New | V1.6.50 | [XGIMI_HORSEPOPULAR_XR03A2.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR03A2.bin) V1.6.50 | 2,652,705,584 |
+   | RS 20 Pro | V1.6.50 | [XGIMI_HORSEPOPULAR_XR04A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR04A.bin) V1.6.50 | 2,652,705,584 |
+   | RS 20 Pro Master | V1.6.52 | [XGIMI_HORSEPOPULAR_XR07A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR07A.bin) V1.6.52 | 2,632,061,744 |
+   | RS 20 Pro Max Highlight | V1.6.50 | [XGIMI_HORSEPOPULAR_XR07A2.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.50_20260212-151317/XGIMI_HORSEPOPULAR_XR07A2.bin) V1.6.50 | 2,652,705,584 |
+   | RS 20 Ultra | V1.6.52 | [XGIMI_HORSEPOPULAR_XR08A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR08A.bin) V1.6.52 | 2,632,061,744 |
+   | RS 20 Ultra Master | V1.6.52 | [XGIMI_HORSEPOPULAR_XR09A.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR09A.bin) V1.6.52 | 2,632,061,744 |
+   | T10 | V1.6.3 | [XGIMI_HORSEPOPULAR_XR03B.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404/XGIMI_HORSEPOPULAR_XR03B.bin) V1.6.3 | 2,621,641,520 |
 
-   Check that the size matches to the byte. Never use a file for another model.
+   Check that the size matches to the byte. Take the file only from the row of your projector: the names are alike, and
+   a file for another model does not fit.
 2. Format a USB stick with an MBR partition table and one FAT32 partition. On a Mac: Disk Utility, View, Show
    All Devices, select the stick itself, Erase, format MS-DOS (FAT), scheme Master Boot Record.
-3. Put only two files on the stick: `XGIMI_HORSEPOPULAR_XR03D.bin` with exactly this name and an empty file
-   `factory.txt`. On a Mac copy in the Terminal, because Finder adds hidden files:
+3. Z9X: put only two files on the stick, `XGIMI_HORSEPOPULAR_XR03D.bin` with exactly this name and an empty file
+   `factory.txt`. RS 20 and T10: only the `.bin` file of your model with exactly its name. On a Mac copy in the
+   Terminal, because Finder adds hidden files:
 
    ```
    cp -X ~/Downloads/XGIMI_HORSEPOPULAR_XR03D.bin /Volumes/STICK/
@@ -128,8 +157,10 @@ Settings > Device Preferences > About > Back to the XGIMI system.
    touch /Volumes/STICK/factory.txt
    ```
 
-4. Put the stick into the projector's USB 2.0 port. Unplug the power cable.
-5. Hold the power button on the projector, plug the power cable in and keep holding for 6 to 7 seconds.
+4. Put the stick into the projector, on the Z9X into its USB 2.0 port. Unplug the power cable.
+5. Hold the power button on the projector, plug the power cable in and keep holding for 6 to 7 seconds. On the RS 20
+   and T10 we have not tried this ourselves yet. If the update screen does not show, try another USB port and add an
+   empty file `factory.txt` to the stick.
 6. The restore takes about 4 minutes. Do not cut the power. If the power does go off, leave the stick in and
    switch the projector on again. Then the XGIMI system starts as it came from the factory.
 7. Take the stick out and delete `factory.txt` from it, so it does not restore again by accident.
