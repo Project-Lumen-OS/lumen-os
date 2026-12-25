@@ -202,7 +202,7 @@ public final class PowerPolicy {
         VendorSleep.onWake();
         try { PowerUi.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onScreenOn: " + t); }
         try { StandbyController.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "standby screen on: " + t); }
-        if (StandbyController.shutdownInFlight()) {
+        if (StandbyState.shutdownInFlight()) {
             // review 6.5: a wake while our power-off runs would light the lamp for the shutdown
             Log.i(TAG, "SCREEN_ON while our power-off is in progress: lamp stays off");
             return;

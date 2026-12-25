@@ -201,7 +201,7 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   answers, the unexpected stop: a freeze against every normal way out over several simulated starts), every module
   source compiled against android-34, `report_helper_test.sh` (the helper on a fake root: tokens, refusals,
   scrub, caps, modes, cleanup), `check_repo.py` (texts in every language, recipes, manifests, menu row, consent
-  lines, the standby contract of the apps that send STANDBY_CHANGED). Run it
+  lines, the standby screen and the HDMI viewer). Run it
  .
 - Server: `python3 tools/stats/server/test_lumen_reports.py`.
 

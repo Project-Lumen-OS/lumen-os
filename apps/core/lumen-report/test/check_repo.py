@@ -11,8 +11,7 @@
   5. consent wiring of the Android side: automatic reports go out only through AutoPolicy.allowed, the sender drops
      automatic reports of a switch turned off, the send consults shared consent;
   6. nothing of the old Z9X-only package org.lumen.projector.report is left;
-  7. the unexpected-stop watch: the broadcasts it listens to, the standby contract of the projector apps that send
-     STANDBY_CHANGED, the standby screen and HDMI viewer it names.
+  7. the unexpected-stop watch: the broadcasts it listens to, the standby screen and HDMI viewer it names.
     python3 apps/core/lumen-report/test/check_repo.py GSI_ROOT"""
 import glob
 import json
@@ -219,20 +218,8 @@ if left:
     fail("old Z9X report package still referenced: %s" % left[:5])
 print("ok   no old org.lumen.projector.report left" if not left else "")
 
-# 7. the unexpected-stop watch against the projector apps that send STANDBY_CHANGED and the activities it names
-AW = read(os.path.join(S, "AliveWatch.java"))
+# 7. the unexpected-stop watch against the activities it names (its broadcast: StandbyStateTest of vendors/xgimi/hal/hidl-gmpf)
 AL = read(os.path.join(S, "Alive.java"))
-contract = {k: re.search(r'%s = "([^"]+)"' % k, AW).group(1) for k in ("ACTION_STANDBY_CHANGED", "EXTRA_STANDBY", "PERMISSION_STANDBY")}
-senders = ["apps/LumenProjector/core/src/org/lumen/projector/power/StandbyController.java",
-           "apps/LumenProjector/core/src/org/lumen/projector/power/LampStandby.java"]
-for f in senders:
-    src = read(os.path.join(G, f))
-    for k, v in (("ACTION_STANDBY_CHANGED", contract["ACTION_STANDBY_CHANGED"]), ("EXTRA_STANDBY", contract["EXTRA_STANDBY"]),
-                 ("PERMISSION_STANDBY_STATE", contract["PERMISSION_STANDBY"])):
-        if '%s = "%s"' % (k, v) not in src:
-            fail("%s: %s is not %s (the watch would miss lamp-only standby)" % (f, k, v))
-    if "Intent.FLAG_RECEIVER_REGISTERED_ONLY" not in src:
-        fail("%s: STANDBY_CHANGED is no longer for registered receivers" % f)
 for k, path in (("STANDBY_ACTIVITY", "apps/%s/src/org/lumen/projector/power/StandbyActivity.java"),
                 ("HDMI_VIEWER", "apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java")):
     comp = re.search(r'%s = "([^"/]+)/([^"]+)"' % k, AL)
@@ -245,7 +232,7 @@ for k, path in (("STANDBY_ACTIVITY", "apps/%s/src/org/lumen/projector/power/Stan
     man = os.path.join(G, "apps", "tvinput" if k == "HDMI_VIEWER" else "LumenProjector/core", "AndroidManifest.xml")
     if 'package="%s"' % pkg not in read(man):
         fail("Alive.%s: package %s is not the one of %s" % (k, pkg, os.path.relpath(man, G)))
-print("ok   unexpected-stop watch: standby contract of %d senders, standby screen and HDMI viewer" % len(senders))
+print("ok   unexpected-stop watch: standby screen and HDMI viewer")
 # 8. the image's root log helper (image/lumen_report.sh): reports never ask for log access, every report app may read
 #    the helper's files, every image has it (tools/devices/test/image_plan_test.py)
 HS = read(os.path.join(M, "image/lumen_report.sh"))

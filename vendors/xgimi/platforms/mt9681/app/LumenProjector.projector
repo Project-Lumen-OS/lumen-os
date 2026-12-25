@@ -25,5 +25,6 @@ src/org/lumen/projector/ui/SliderRow.java
 src/org/lumen/projector/ui/TextRow.java
 src/org/lumen/projector/ui/Theme.java
 src/org/lumen/projector/ui/ToggleRow.java
-# the lamp-only standby state provider of every family (step 4b part 3: the MT9681 answers through its Family)
+# the lamp-only standby as the other apps ask for it: this family has none, so the answer is always no
+src/org/lumen/projector/power/StandbyState.java
 src/org/lumen/projector/power/StandbyStateProvider.java

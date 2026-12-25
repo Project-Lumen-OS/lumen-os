@@ -41,12 +41,6 @@ public final class Family {
         }
     }
 
-    /** power.StandbyStateProvider: no lamp-only standby on this family (the power key and the sleep timer put the whole
-     * projector into standby, the screen goes off with it), so Lumen Home and org.lumen.tvinput read false. */
-    public static boolean standbyActive() {
-        return false;
-    }
-
     /** power.StandbyStateProvider "cec_wake": none (that request comes only during a lamp-only standby). */
     public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
         return null;

@@ -48,7 +48,8 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
         AndroidCalls.Power.class, AndroidCalls.Lock.class, AndroidCalls.Sound.class})
 public final class LampStandbyTest {
     private static final long FRAME_MS = 20;
-    private static final AppProcess PROCESS = new AppProcess(Ui.class, LampStandby.class, Play6Sleep.class, PowerUi.class, PowerActions.class,
+    private static final AppProcess PROCESS = new AppProcess(Ui.class, LampStandby.class, StandbyState.class, PowerMarks.class,
+            QuietSession.class, Play6Sleep.class, PowerUi.class, PowerActions.class,
             PowerKey.class, SleepTimer.class, TimerFade.class, WakeCurtain.class, OverlayHost.class, OverlayPanelHost.class, LampOffHost.class,
             Notify.class, EyeGuard.class, Battery.class);
 
@@ -106,7 +107,7 @@ public final class LampStandbyTest {
 
     @Test public void theLightGoesOffAndAndroidStaysAwake() {
         standby();
-        assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 focus", "0 mute", "0 light off: standby",
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 media key 127", "0 mute", "0 focus", "0 light off: standby",
                 "0 broadcast STANDBY_CHANGED standby=true").inOrder();
     }
 
@@ -116,7 +117,7 @@ public final class LampStandbyTest {
         AndroidCalls.began();
         assertThat(key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_DOWN)).isTrue();
         run(5 * FRAME_MS);
-        assertThat(AndroidCalls.calls()).containsExactly("0 unmute", "0 focus back", "0 let go p6:standby", "0 light on: standby exit",
+        assertThat(AndroidCalls.calls()).containsExactly("0 focus back", "0 unmute", "0 let go p6:standby", "0 light on: standby exit",
                 "0 broadcast STANDBY_CHANGED standby=false").inOrder();
         assertThat(key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_UP)).isTrue();
     }
@@ -127,7 +128,7 @@ public final class LampStandbyTest {
         run(14 * 60_000);
         AndroidCalls.calls();
         run(2 * 60_000);
-        assertThat(AndroidCalls.calls()).containsExactly("900100 unmute", "900100 focus back", "900100 let go p6:standby",
+        assertThat(AndroidCalls.calls()).containsExactly("900100 focus back", "900100 unmute", "900100 let go p6:standby",
                 "900100 broadcast STANDBY_CHANGED standby=false", "902100 shutdown userrequested").inOrder();
     }
 
@@ -137,7 +138,7 @@ public final class LampStandbyTest {
         run(119 * 60_000);
         AndroidCalls.calls();
         run(2 * 60_000);
-        assertThat(AndroidCalls.calls()).containsExactly("7200100 unmute", "7200100 focus back", "7200100 let go p6:standby",
+        assertThat(AndroidCalls.calls()).containsExactly("7200100 focus back", "7200100 unmute", "7200100 let go p6:standby",
                 "7200100 broadcast STANDBY_CHANGED standby=false", "7202100 shutdown userrequested").inOrder();
     }
 
@@ -149,12 +150,32 @@ public final class LampStandbyTest {
         assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isTrue();
     }
 
+    /** AudioService sends a mute of the stream to a soundbar as a toggle, so that one gets none. */
+    @Test public void aSoundbarGetsNoMuteToggle() {
+        ((ShadowAudioManager) shadowOf(app.getSystemService(AudioManager.class))).setOutputDevices(
+                Arrays.asList(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI_ARC).build()));
+        standby();
+        assertThat(AndroidCalls.calls()).contains("0 master mute on");
+        assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isFalse();
+        key(PowerKey.KEYCODE, KeyEvent.ACTION_DOWN);
+        assertThat(AndroidCalls.masterMuted()).isFalse();
+    }
+
+    @Test public void anAppThatStartsAgainGivesTheSoundBack() {
+        standby();
+        start();
+        assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isTrue();
+        Play6Sleep.onGateOpen(app);
+        AppProcess.settle();
+        assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isFalse();
+    }
+
     @Test public void aSleepOfAndroidEndsTheStandbyWithoutTheLight() {
         standby();
         AndroidCalls.calls();
         LampStandby.onScreenOff(app);
         List<String> calls = AndroidCalls.calls();
-        assertThat(calls).containsExactly("100 unmute", "100 focus back", "100 let go p6:standby",
+        assertThat(calls).containsExactly("100 focus back", "100 unmute", "100 let go p6:standby",
                 "100 broadcast STANDBY_CHANGED standby=false").inOrder();
     }
 }

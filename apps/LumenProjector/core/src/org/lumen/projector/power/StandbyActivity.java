@@ -40,7 +40,7 @@ import org.lumen.ui.theme.Theme;
  * inside the DOWN, so Lumen Home got the focus while the press was still going on, and Home acts on an OK
  * UP (HomeActivity.dispatchKeyEvent, no check that it saw the DOWN): on the "Sleep" tile that started the
  * standby again 357 ms after the wake (live log 19:04:59.765 exit, 19:05:00.122 action:lamp_standby, three
- * times in a row). {@link #msSinceWake} lets home.PanelRequestReceiver refuse a power tile right after a
+ * times in a row). {@link StandbyState#msSinceWake} lets home.PanelRequestReceiver refuse a power tile right after a
  * wake as a second guard. A finish for a sleep (SCREEN_OFF) is never held.
  */
 public final class StandbyActivity extends Activity {
@@ -87,11 +87,6 @@ public final class StandbyActivity extends Activity {
         finishNow(a);
     }
 
-    /** milliseconds since the last wake by a key of this window; Long.MAX_VALUE if none. */
-    public static long msSinceWake() {
-        return sWakeAt < 0 ? Long.MAX_VALUE : SystemClock.uptimeMillis() - sWakeAt;
-    }
-
     /** a wake by OK is still being held (press not released or WAKE_HOLD_MS not over). */
     private static boolean holding() {
         if (sWakeAt < 0) return false;
@@ -111,7 +106,7 @@ public final class StandbyActivity extends Activity {
         if (!sFinishHeld) return;
         sFinishHeld = false;
         StandbyActivity a = sInstance;
-        if (a != null && !StandbyController.isActive()) finishNow(a);
+        if (a != null && !StandbyState.isActive()) finishNow(a);
     }
 
     private static void finishNow(StandbyActivity a) {
@@ -146,7 +141,7 @@ public final class StandbyActivity extends Activity {
         } catch (Throwable t) {
             Log.w(TAG, "onCreate: " + t);
         }
-        if (!StandbyController.isActive()) {
+        if (!StandbyState.isActive()) {
             Log.i(TAG, "standby screen started without standby: closing");
             finish();
         }
@@ -155,7 +150,7 @@ public final class StandbyActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (StandbyController.isActive()) {
+        if (StandbyState.isActive()) {
             sFinishHeld = false;                            // a new standby keeps the window
             Ui.main().removeCallbacks(sHoldEnd);
         } else if (!holding()) {
@@ -167,7 +162,7 @@ public final class StandbyActivity extends Activity {
     protected void onResume() {
         super.onResume();
         sResumed = true;
-        if (!StandbyController.isActive() && !holding()) finish();
+        if (!StandbyState.isActive() && !holding()) finish();
     }
 
     @Override
@@ -180,7 +175,7 @@ public final class StandbyActivity extends Activity {
     protected void onStop() {
         super.onStop();
         try {
-            if (!isFinishing() && StandbyController.isActive()) StandbyController.onActivityCovered();
+            if (!isFinishing() && StandbyState.isActive()) StandbyController.onActivityCovered();
         } catch (Throwable t) {
             Log.w(TAG, "onStop: " + t);
         }
@@ -199,14 +194,16 @@ public final class StandbyActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent ev) {
         try {
             if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0 && isWakeKey(ev.getKeyCode())
-                    && StandbyController.isActive()) {
+                    && StandbyState.isActive()) {
                 // set before exit(), which calls finishIfShown() on this thread
                 sWakeDownTime = ev.getDownTime();
                 sWakeAt = SystemClock.uptimeMillis();
                 StandbyController.exit("key " + KeyEvent.keyCodeToString(ev.getKeyCode()));
-                if (StandbyController.isActive()) {         // exit refused (STR or power-off under way)
+                if (StandbyState.isActive()) {              // exit refused (STR or power-off under way)
                     sWakeDownTime = -1;
                     sWakeAt = -1;
+                } else {
+                    StandbyState.woken();
                 }
             } else if (ev.getAction() == KeyEvent.ACTION_UP && sWakeDownTime >= 0
                     && ev.getDownTime() == sWakeDownTime) {

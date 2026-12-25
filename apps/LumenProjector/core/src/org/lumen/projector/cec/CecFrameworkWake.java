@@ -11,6 +11,7 @@ import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.LampStandby;
+import org.lumen.projector.power.StandbyState;
 
 /**
  * The HDMI-CEC wake of the Play 6 behind the CEC seams of the shared code (Family) (design notes 1.5, 2.4:
@@ -72,7 +73,7 @@ public final class CecFrameworkWake {
      */
     public static Bundle onWakeRequest(Context ctx, Bundle ex) {
         Bundle r = new Bundle();
-        boolean standby = LampStandby.isActive();
+        boolean standby = StandbyState.isActive();
         r.putBoolean("standby", standby);
         r.putBoolean("accepted", false);
         try {
@@ -83,7 +84,7 @@ public final class CecFrameworkWake {
             String block = !standby ? "not in standby"
                     : !isSourceType(type) || la <= 0 || la >= 15 ? "not a source device"
                     : !Boolean.TRUE.equals(CecSettings.wakeOn(ctx)) ? "turn on with an HDMI device is off"
-                    : LampStandby.shutdownInFlight() ? "power-off in progress" : null;
+                    : StandbyState.shutdownInFlight() ? "power-off in progress" : null;
             if (block != null) {
                 Log.i(TAG, "cec_wake " + who + " ignored: " + block);
                 return r;

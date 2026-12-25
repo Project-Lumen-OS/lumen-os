@@ -1,0 +1,4 @@
+- Play 6: with the light off by the power key a soundbar on HDMI ARC keeps its own mute as it was. Before, the projector sent it a mute as a toggle, which could leave a soundbar silent or wake a silent one.
+- Play 6: with the light off a player that starts again, or a volume key that reaches Android, no longer brings the sound back. The sound comes back also when the projector app has started again meanwhile.
+- The state of the standby, its silence and its marks are one part of the projector app on every model now. On the Z9X, the RS 20 line and the Z9X HB nothing changes: every call to the light and to Android was recorded before and is the same.
+- Checked by tests, not yet on a projector.

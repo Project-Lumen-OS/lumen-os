@@ -2,7 +2,8 @@
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
-//                    StandbyTraceTest: the standby, every call to the light and to Android with its time
+//                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
+//                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
@@ -17,7 +18,8 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
-    "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java")
+    "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
+    "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/robolectric"))

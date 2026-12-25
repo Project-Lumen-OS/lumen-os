@@ -22,7 +22,8 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.QuickPanel;
-import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.BootDark;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.WakeCurtain;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Notify;
@@ -42,7 +43,7 @@ import org.lumen.projector.ui.Page;
  * nothing and says so), then a short wait until the uires lane took the value over ({@link #awaitLanePick};
  * a lane that does not take it, e.g. a 2K pick it ignores, restores the old value and restarts nothing),
  * then an orderly reboot with reason {@value #REBOOT_REASON}
- * (StandbyController.noteOrderlyReboot, so never a boot-dark reset; RemoteAutoPair shows no remote-lost
+ * (BootDark.orderly, so never a boot-dark reset; RemoteAutoPair shows no remote-lost
  * prompt after it). A choice that already runs (the boot fallback left 1080p and the user picks 1080p) is
  * only written, without a restart and without a question.
  *
@@ -349,7 +350,7 @@ public final class UiResolution {
     /** lumen-uires: orderly reboot "lumen-uires" (blocks when it works). False = refused / failed. */
     private static boolean reboot(String why) {
         try {
-            StandbyController.noteOrderlyReboot("ui resolution");
+            BootDark.orderly("ui resolution");
             Log.w(TAG, "restart for the interface resolution (" + why + ")");
             PowerManager pm = sApp.getSystemService(PowerManager.class);
             pm.reboot(REBOOT_REASON);                         // REBOOT (platform signature); blocks
@@ -494,7 +495,7 @@ public final class UiResolution {
     private static String blocker() {
         if (!"1".equals(SystemProperties.get("sys.boot_completed", ""))) return "boot not completed";
         if (!KeyReceiver.isSetupComplete(sApp)) return "setup running";
-        if (StandbyController.isActive() || StandbyController.shutdownInFlight()) return "standby";
+        if (StandbyState.isActive() || StandbyState.shutdownInFlight()) return "standby";
         if (WakeCurtain.isShowing()) return "curtain";
         if (AkOverlay.isActive()) return "auto keystone";
         if (org.lumen.projector.eye.EyeGuard.isActive()) return "eye protection";

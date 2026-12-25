@@ -4,7 +4,7 @@ package org.lumen.projector.panel;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Hal;
-import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.MotionHold;
 
 import java.util.function.Consumer;
 
@@ -16,7 +16,7 @@ final class Z9xFocusRows extends Z9xRows {
         final boolean on = "on".equals(v);
         switch (f) {
             case FOCUS_SMART:                                             // QPC:929: 91 and 587 (stock one switch)
-                StandbyController.noteUserMoveAf();
+                MotionHold.userSetFocus();
                 write("IGmpf2 91 + 587 smart AF " + on, (g, g2) -> { g2.setSmartAutofocus(on); g.setMoveAf(on); return null; }, cb);
                 return true;
             default:

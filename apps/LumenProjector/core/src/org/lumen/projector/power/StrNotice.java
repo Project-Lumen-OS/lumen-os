@@ -67,7 +67,7 @@ public final class StrNotice {
 
     private static void show(Context app, StrNoticeKind k, String why) {
         try {
-            if (StandbyController.isActive()) return;                      // lamp off: nobody sees it
+            if (StandbyState.isActive()) return;                      // lamp off: nobody sees it
             PowerManager pm = app.getSystemService(PowerManager.class);
             if (pm != null && !pm.isInteractive()) return;
             Log.i(TAG, why + ": " + k);

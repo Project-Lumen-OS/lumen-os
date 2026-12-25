@@ -49,8 +49,8 @@ final class StandbySleep extends CurtainSleep {
 
     /** Orderly, so the next start does not take it for an unattended one (the boot-dark check). */
     @Override public void beforeHalt(boolean reboot, String why) {
-        if (reboot) StandbyController.noteOrderlyReboot(why);
-        else StandbyController.notePowerOff(why);
+        if (reboot) BootDark.orderly(why);
+        else PowerMarks.offNow(why);
     }
 
     /** The menu's Sleep would not sleep deep while a blocker holds: say why (HB). */
@@ -63,7 +63,7 @@ final class StandbySleep extends CurtainSleep {
     @Override protected boolean standbyKey(Context c, KeyEvent ev) {
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN;
         if (down) StandbyController.noteUserActivity();
-        if (!StandbyController.isActive()) return false;
+        if (!StandbyState.isActive()) return false;
         if (!down || ev.getRepeatCount() != 0) return true;
         switch (ev.getKeyCode()) {
             case PowerKey.KEYCODE:
@@ -84,13 +84,13 @@ final class StandbySleep extends CurtainSleep {
      * may light the lamp), are only looked at: the lamp is checked again.
      */
     @Override protected boolean standbyEvent(int type) {
-        if (!StandbyController.isActive()) return false;
+        if (!StandbyState.isActive()) return false;
         if (type == 500 || type == 501 || type == 601 || type == 608) StandbyController.onVendorLampEvent(type);
         else if (PowerUi.needsLight(type)) StandbyController.onVendorMotionEvent(type);
         return true;
     }
 
-    @Override protected boolean standbyAtShutdown(Context c) { return StandbyController.isActive(); }
+    @Override protected boolean standbyAtShutdown(Context c) { return StandbyState.isActive(); }
 
     @Override protected void dim(Context app, int level, long ms) { TimerLamp.fadeDown(app, level, ms); }
 

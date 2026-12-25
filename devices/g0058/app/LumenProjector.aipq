@@ -42,8 +42,10 @@ src/org/lumen/projector/power/LevelLoan.java
 src/org/lumen/projector/Play6App.java
 src/org/lumen/projector/panel/Play6Menu.java
 src/org/lumen/projector/panel/Play6MenuGates.java
-# the Play 6 lamp-only standby (core feature lamp-standby)
+# the Play 6 lamp-only standby (core feature lamp-standby), with the silence of every standby and its marks
 src/org/lumen/projector/power/LampStandby.java
+src/org/lumen/projector/power/PowerMarks.java
+src/org/lumen/projector/power/QuietSession.java
 # the Play 6 identity and capabilities (core feature play6-start; the vendor's model property from vendor.conf, read as
 # UnitModel reads it)
 src/org/lumen/projector/Device.java

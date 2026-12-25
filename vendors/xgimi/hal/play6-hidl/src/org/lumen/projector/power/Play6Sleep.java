@@ -33,6 +33,8 @@ public final class Play6Sleep extends CurtainSleep {
     static final String PROP_STR = "persist.lumen.p6.str";
     /** STR: the light-off may take this long before Android sleeps anyway. */
     private static final long STR_LAMP_WAIT_MS = 1_500;
+    /** A power off or restart that has not happened after this long counts as failed. */
+    private static final long HALT_STUCK_MS = 60_000;
     /** A stock power off keeps the CPU up this long at most (ShutdownThread takes its own lock). */
     private static final long HALT_HOLD_MS = 60_000;
     private static final String USB_STATE = "android.hardware.usb.action.USB_STATE";
@@ -58,9 +60,13 @@ public final class Play6Sleep extends CurtainSleep {
         }, f, Context.RECEIVER_EXPORTED);
     }
 
-    /** The start gate (boot complete, the user unlocked): the volume that a timer's fade left before a power off. */
+    /**
+     * The start gate (boot complete, the user unlocked): the volume that a timer's fade left before a power off, and the sound
+     * that a standby of a process before this one left muted.
+     */
     public static void onGateOpen(Context app) {
         if (PowerActions.interactive(app)) TimerFade.restoreVolume(app);
+        Ui.main().post(() -> LampStandby.onGateOpen(app));
     }
 
     private static void onScreenOff(Context app) {
@@ -157,15 +163,15 @@ public final class Play6Sleep extends CurtainSleep {
 
     @Override public LampOff lampOff(Context app) { return LampOffHal.get(app); }
 
-    @Override public void beforeHalt(boolean reboot, String why) { LampStandby.noteShutdown(); }
+    @Override public void beforeHalt(boolean reboot, String why) { StandbyState.shutdownAsked(HALT_STUCK_MS); }
 
-    @Override public void haltFailed() { LampStandby.clearShutdown(); }
+    @Override public void haltFailed() { StandbyState.shutdownFailed(); }
 
     /** Any key ends the standby and does no more. */
     @Override protected boolean standbyKey(Context c, KeyEvent ev) { return LampStandby.onGlobalKey(c, ev); }
 
     @Override protected boolean standbyAtShutdown(Context c) {
-        boolean was = LampStandby.isActive();
+        boolean was = StandbyState.isActive();
         LampStandby.onShutdown(c);
         return was;
     }

@@ -191,7 +191,7 @@ public final class EyeGuard {
     }
 
     private static boolean interactive() {
-        if (Family.standbyActive()) return false;
+        if (org.lumen.projector.power.StandbyState.isActive()) return false;
         try {
             PowerManager pm = sApp.getSystemService(PowerManager.class);
             return pm == null || pm.isInteractive();

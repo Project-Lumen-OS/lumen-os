@@ -17,6 +17,7 @@ import android.util.Log;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.StandbyState;
 
 import java.util.List;
 
@@ -209,7 +210,7 @@ public final class CecPolicy {
     public static Bundle onWakeRequest(Context ctx, Bundle ex) {
         install(ctx);
         Bundle r = new Bundle();
-        boolean standby = StandbyController.isActive();
+        boolean standby = StandbyState.isActive();
         r.putBoolean("standby", standby);
         r.putBoolean("accepted", false);
         try {
@@ -235,7 +236,7 @@ public final class CecPolicy {
                 return r;
             }
             String block = !isSourceType(type) || la <= 0 || la >= 15 ? "not a source device" : wakeBlock();
-            if (block == null && StandbyController.shutdownInFlight()) block = "power-off in progress";
+            if (block == null && StandbyState.shutdownInFlight()) block = "power-off in progress";
             if (block != null) {
                 Log.i(TAG, "wake cec_as " + what + " ignored: " + block);
                 return r;
@@ -405,7 +406,7 @@ public final class CecPolicy {
             tv.selectDevice(HdmiDeviceInfo.ADDR_INTERNAL, Runnable::run,
                     (result, la) -> Log.i(TAG, "standby: internal source selected -> " + result));
             SystemClock.sleep(INTERNAL_TO_STANDBY_MS);
-            if (!StandbyController.isActive()) return;          // woken meanwhile
+            if (!StandbyState.isActive()) return;          // woken meanwhile
             // directed <Standby> from the TV (LA 0) to every known device, the audio system first
             // (HdmiTvClient.sendStandby; HdmiControlManager.powerOffDevice would send from the
             // "remote control source" address, which a TV does not have)
@@ -439,7 +440,7 @@ public final class CecPolicy {
 
     private static void avrOn(String why, boolean fallback) {
         try {
-            if (!interactive() || StandbyController.isActive()) return;
+            if (!interactive() || StandbyState.isActive()) return;
             if (!CecSettings.avrOn(sApp)) return;
             if (!Boolean.TRUE.equals(CecSettings.masterOn(sApp)) || !Boolean.TRUE.equals(CecSettings.soundbarOn(sApp))) return;
             HdmiDeviceInfo avr = CecDevices.audioSystem(sApp);

@@ -54,17 +54,6 @@ public final class Family {
         return Play6Motor.get(ctx);
     }
 
-    // ---- power.StandbyStateProvider (apps/LumenProjector/core): the lamp-only standby state and the CEC wake request
-    /** power.StandbyStateProvider: the lamp-only standby is on (also while a standby of this boot waits to re-enter). */
-    public static boolean standbyActive() {
-        return org.lumen.projector.power.LampStandby.isActive();
-    }
-
-    /** remote/ProjectorRemoteHost: a power off from the lamp-only standby path is under way. */
-    public static boolean standbyShutdownInFlight() {
-        return org.lumen.projector.power.LampStandby.shutdownInFlight();
-    }
-
     /** power.StandbyStateProvider "cec_wake": the CEC wake request of org.lumen.tvinput, answered by the cec module. */
     public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
         return org.lumen.projector.cec.CecFrameworkWake.onWakeRequest(ctx, extras);
@@ -259,11 +248,6 @@ public final class Family {
     public static void openManualKeystone(Context app) {
         org.lumen.projector.panel.Play6KeystonePanel.open(app,
                 () -> org.lumen.projector.panel.QuickPanel.show(app, org.lumen.menu.MenuSpec.KEYSTONE));
-    }
-
-    /** Milliseconds since the user ended the lamp-only standby. */
-    public static long msSinceStandbyWake() {
-        return org.lumen.projector.power.LampStandby.msSinceWake();
     }
 
     /**

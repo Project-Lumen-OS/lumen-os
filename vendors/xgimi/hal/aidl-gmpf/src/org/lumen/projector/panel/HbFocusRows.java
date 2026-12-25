@@ -19,7 +19,7 @@ final class HbFocusRows extends HbRows {
         switch (feature) {
             case FOCUS_SMART:
                 // stock FocusRepository.setSmartAutoFocus: FOCUS 85, then MOTION 4 (AF after moving); the user set it
-                org.lumen.projector.power.StandbyController.noteUserMoveAf();
+                org.lumen.projector.power.MotionHold.userSetFocus();
                 g2.setSmartAutofocus(on);
                 g.setMoveAf(on);
                 return null;

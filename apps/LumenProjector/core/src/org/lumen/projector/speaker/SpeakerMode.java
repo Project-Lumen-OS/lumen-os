@@ -27,7 +27,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.power.Lamp;
-import org.lumen.projector.power.LampStandby;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.Theme;
@@ -140,7 +140,7 @@ public final class SpeakerMode extends Panel {
         BtRole.recoverIfNeeded(app);
         Hal.addConnectedListener(() -> Ui.main().postDelayed(() -> {
             if (sActive != null || !prefs(app).getBoolean(K_LAMP_OFF, false)) return;
-            if (LampStandby.isActive()) { markLampOff(app, false); return; }
+            if (StandbyState.isActive()) { markLampOff(app, false); return; }
             Log.w(TAG, "connect: the lamp was left off by a speaker mode: on again");
             Lamp.on("speaker recovery", on -> { if (Boolean.TRUE.equals(on)) markLampOff(app, false); });
         }, RECOVER_DELAY_MS));
@@ -154,7 +154,7 @@ public final class SpeakerMode extends Panel {
                         int st = i.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
                         BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
                         if (st != BluetoothProfile.STATE_CONNECTED || d == null || sActive != null) return;
-                        if (!org.lumen.projector.KeyReceiver.isSetupComplete(app) || LampStandby.isActive()) return;
+                        if (!org.lumen.projector.KeyReceiver.isSetupComplete(app) || StandbyState.isActive()) return;
                         if (org.lumen.projector.lens.LensMode.isActive()) { Log.i(TAG, "lens mode on: no speaker mode"); return; }
                         Log.i(TAG, "a phone connected as A2DP source (" + d.getAddress() + "): speaker mode, as stock");
                         SpeakerMode p = open(app, false, d);
@@ -415,7 +415,7 @@ public final class SpeakerMode extends Panel {
         }
         card.setVisibility(View.GONE);
         if (lampOff) return;
-        if (LampStandby.isActive()) return;
+        if (StandbyState.isActive()) return;
         lampOff = true;
         markLampOff(app, true);
         Lamp.off("speaker mode", on -> Log.i(TAG, "lamp off -> 196 reads " + on));
@@ -602,7 +602,7 @@ public final class SpeakerMode extends Panel {
             receivers = false;
         }
         if (ambient != null) { ambient.stop(); AmbientLight.holdLevel(app, false); }
-        if (lampOff && !LampStandby.isActive()) {
+        if (lampOff && !StandbyState.isActive()) {
             lampOff = false;
             Lamp.on("speaker end", on -> {
                 Log.i(TAG, "lamp on (end) -> 196 reads " + on);

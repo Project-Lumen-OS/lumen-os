@@ -294,7 +294,7 @@ public final class AmbientLight extends Panel {
         root.setAlpha(0f);
         root.animate().alpha(1f).setDuration(Theme.Motion.MS600).start();
         view.start();
-        if (color == NONE && !org.lumen.projector.power.LampStandby.isActive()) {
+        if (color == NONE && !org.lumen.projector.power.StandbyState.isActive()) {
             lampOff = true;
             org.lumen.projector.power.Lamp.off("ambient none", on -> Log.i(TAG, "none: lamp off -> 196 reads " + on));
         }
@@ -311,7 +311,7 @@ public final class AmbientLight extends Panel {
         if (sOpen == this) sOpen = null;
         if (view != null) view.stop();
         Log.i(TAG, "off");
-        if (lampOff && !org.lumen.projector.power.LampStandby.isActive()) {
+        if (lampOff && !org.lumen.projector.power.StandbyState.isActive()) {
             org.lumen.projector.power.Lamp.on("ambient end", on -> Log.i(TAG, "lamp on -> 196 reads " + on));
         }
         if (LevelLoan.owed(prefs(app)) && !Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "off"))) {

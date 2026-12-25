@@ -14,13 +14,12 @@ import org.lumen.projector.Family;
  * MODULE "power" (v6.5 review): the current lamp-only standby state for other Z9X apps.
  *
  * Only {@link #call}: method {@value #METHOD} -> Bundle {standby: boolean} =
- * StandbyController.isActive() (also true while a standby of this boot waits for its re-enter
+ * {@link StandbyState#isActive} (also true while a standby of this boot waits for its re-enter
  * after a process restart). Authority {@value #AUTHORITY}, exported, guarded by the signature
- * permission {@link #PERMISSION}, checked by hand in call() (the
+ * permission {@link StandbyState#PERMISSION_STANDBY_STATE}, checked by hand in call() (the
  * framework enforces a provider's read / write permissions only for query / insert / update / delete).
  *
- * A family without the lamp-only standby (the MT9681 line) answers false and no CEC wake (Family.standbyActive,
- * Family.cecWake).
+ * A family without the lamp-only standby (the MT9681 line) answers false and no CEC wake (Family.cecWake).
  *
  * Lumen OS 1.0: method {@value #METHOD_CEC_WAKE} (same permission): the CEC wake request of
  * org.lumen.tvinput (HdmiWatcher, &lt;Active Source&gt; during the lamp-only standby), answered by the cec module.
@@ -41,8 +40,6 @@ public final class StandbyStateProvider extends ContentProvider {
     public static final String METHOD_CEC_WAKE = "cec_wake";
     /** Read-only handoff of the retired projector boot source to the TV input store. */
     private static final String METHOD_LEGACY_BOOT_SOURCE = "legacy_boot_source";
-    /** The signature permission of these methods (StandbyController.PERMISSION_STANDBY_STATE of the families with one). */
-    public static final String PERMISSION = "org.lumen.projector.permission.STANDBY_STATE";
 
     @Override
     public boolean onCreate() {
@@ -53,8 +50,8 @@ public final class StandbyStateProvider extends ContentProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         if (!METHOD.equals(method) && !METHOD_CEC_WAKE.equals(method)
                 && !METHOD_LEGACY_BOOT_SOURCE.equals(method)) return null;
-        if (getContext() == null || getContext().checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
-            throw new SecurityException("needs " + PERMISSION);
+        if (getContext() == null || getContext().checkCallingPermission(StandbyState.PERMISSION_STANDBY_STATE) != PackageManager.PERMISSION_GRANTED) {
+            throw new SecurityException("needs " + StandbyState.PERMISSION_STANDBY_STATE);
         }
         if (METHOD_CEC_WAKE.equals(method)) return Family.cecWake(getContext(), extras);
         Bundle b = new Bundle();
@@ -71,7 +68,7 @@ public final class StandbyStateProvider extends ContentProvider {
             b.putInt("port", port);
             return b;
         }
-        b.putBoolean(KEY_STANDBY, Family.standbyActive());
+        b.putBoolean(KEY_STANDBY, StandbyState.isActive());
         return b;
     }
 

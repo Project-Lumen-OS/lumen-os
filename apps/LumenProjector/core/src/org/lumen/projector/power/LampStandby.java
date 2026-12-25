@@ -3,10 +3,6 @@ package org.lumen.projector.power;
 
 import android.app.DreamManager;
 import android.content.Context;
-import android.content.Intent;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
-import android.media.AudioManager;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
@@ -26,19 +22,18 @@ import org.lumen.projector.ui.Panel;
  * short press of the remote power key (stock analysis 1, 4 and 9). The user saw the
  * t12 short press (Android sleep, the vendor's STR) come back only as a cold boot; until the STR test
  * passes, Android stays awake and only the lamp goes off (IGmpf 195 through power/Lamp), so any remote key
- * brings the picture back in well under a second. A fork of the Z9X StandbyController's v6.5 part, much
- * smaller: no STR gate inside (Play6Sleep decides STR first), no motion-trigger marks, no lamp
- * watchdog, no CEC, no persisted state.
+ * brings the picture back in well under a second. It has no STR gate (Play6Sleep decides STR first), no lamp watchdog, no
+ * CEC and does not enter again after a start of the app; {@link StandbyState} and {@link QuietSession} are those of every
+ * standby.
  *
  * {@link #enter} (main thread; the wake curtain is already black after the short-press fade): every overlay
  * closed, a running sleep-timer fade ended, a running dream stopped, the screen wake lock "p6:standby"
- * (SCREEN_BRIGHT | ON_AFTER_RELEASE, so neither the screen timeout nor the screensaver starts), audio focus
- * GAIN (playing media pauses) and STREAM_MUSIC muted (only when it was not muted already), the curtain
- * black, a full-screen focusable key catcher (keys go to us, not to the app below), the lamp off (Lamp.off:
- * 196, 195(false), 196), the deadline armed, STANDBY_CHANGED sent.
+ * (SCREEN_BRIGHT | ON_AFTER_RELEASE, so neither the screen timeout nor the screensaver starts), every player paused and
+ * the sound muted, the curtain black, a full-screen focusable key catcher (keys go to us, not to the app below), the lamp
+ * off (Lamp.off: 196, 195(false), 196), the deadline armed, STANDBY_CHANGED sent.
  * {@link #exit} (the first key DOWN of any remote key, a HOME press, another window taking the focus):
  * the catcher closed, the lamp on (Lamp.on: 195(true), 196 polled), then the curtain's quick reveal,
- * sound and audio focus back, the sleep timer's faded volume back, the wake lock released.
+ * the sound back, the sleep timer's faded volume back, the wake lock released.
  * Deadline: after {@value #ADAPTER_MAX_MIN} min on the adapter (persist.lumen.p6.standby_max_min) and
  * {@value #BATTERY_MAX_MIN} min on battery (or the adapter value when that is smaller), measured from
  * enter and re-armed when the battery state changes, the projector really powers off through the power
@@ -47,36 +42,20 @@ import org.lumen.projector.ui.Panel;
  *
  * The HDMI source is never switched by the standby (t14): the TIF session stays while Android is awake, and
  * lumen-hdmi InputWindow holds a switch to HDMI that comes during the standby until {@link #exit}.
- * {@link #isActive()} is the real state, so the shared seams (StandbyStateProvider for org.lumen.tvinput and
- * Lumen Home, RemotePrompt, RecentsActivity, PanelRequestReceiver) see it unchanged. Broadcast
- * {@value #ACTION_STANDBY_CHANGED} (extra "standby") under {@link #PERMISSION_STANDBY_STATE}, as the Z9X
- * app sends it (Lumen Home and org.lumen.tvinput listen). Log tag P6Standby. Main thread only.
+ * Log tag LumenStandby. Main thread only.
  */
 public final class LampStandby {
     private static final String TAG = "LumenStandby";
-    /** Signature permission of the standby state (defined by this app, held by org.lumen.tvinput and Home). */
-    public static final String PERMISSION_STANDBY_STATE = "org.lumen.projector.permission.STANDBY_STATE";
-    public static final String ACTION_STANDBY_CHANGED = "org.lumen.projector.action.STANDBY_CHANGED";
-    public static final String EXTRA_STANDBY = "standby";
-    /** Our power-off / restart call is considered in flight this long after it was made. */
-    private static final long SHUTDOWN_STUCK_MS = 60_000;
     /** Deadline on the adapter, minutes; persist.lumen.p6.standby_max_min overrides it (tests). */
     static final int ADAPTER_MAX_MIN = 120;
     /** Deadline on battery (or unknown power source), minutes; never longer than the adapter value. */
     static final int BATTERY_MAX_MIN = 15;
     static final String PROP_MAX_MIN = "persist.lumen.p6.standby_max_min";
 
-    private static volatile long sShutdownAt = -1;
-    private static volatile boolean sActive;
-    // main thread state
     private static Context sApp;
     private static long sEnteredAt;
-    /** uptimeMillis of the last {@link #exit}, -1 before the first. */
-    private static long sWokeAt = -1;
     private static String sEnterWhy;
     private static PowerManager.WakeLock sWakeLock;
-    private static AudioFocusRequest sFocus;
-    private static boolean sMutedByUs;
     private static KeyCatcher sCatcher;
     /** exit / deadline / screen off is closing the catcher itself: its dismissal is not a user exit. */
     private static boolean sClosing;
@@ -90,38 +69,18 @@ public final class LampStandby {
     static void install(Context app) {
         if (sApp != null) return;
         sApp = app.getApplicationContext();
-        Battery.addListener(() -> { if (sActive) armDeadline(); });
+        Battery.addListener(() -> { if (StandbyState.isActive()) armDeadline(); });
     }
 
-    /** The lamp-only standby is on (also while its lamp-off is still running). Any thread. */
-    public static boolean isActive() {
-        return sActive;
-    }
-
-    /** Milliseconds since the user or an HDMI device ended the standby; Long.MAX_VALUE if none did. */
-    public static long msSinceWake() {
-        return sWokeAt < 0 ? Long.MAX_VALUE : SystemClock.uptimeMillis() - sWokeAt;
-    }
-
-    /** Our power-off or restart (power menu) was requested less than a minute ago. Any thread. */
-    public static boolean shutdownInFlight() {
-        long at = sShutdownAt;
-        return at >= 0 && SystemClock.uptimeMillis() - at < SHUTDOWN_STUCK_MS;
-    }
-
-    /** PowerActions, right before PowerManager.shutdown / reboot. */
-    static void noteShutdown() {
-        sShutdownAt = SystemClock.uptimeMillis();
-    }
-
-    /** PowerActions: the shutdown / reboot call failed. */
-    static void clearShutdown() {
-        sShutdownAt = -1;
+    /** The start gate (the user unlocked): the sound that a standby of a process before this one left muted. */
+    static void onGateOpen(Context app) {
+        QuietSession.install(app);
+        if (!StandbyState.isActive()) QuietSession.unmute("app start, not in standby");
     }
 
     /** One line for Projector settings > Diagnostics. Main thread. */
     public static String describe() {
-        if (!sActive) {
+        if (!StandbyState.isActive()) {
             String b = Play6Sleep.strBlocker(sApp);
             return "off; a short press now gives " + (b == null ? "lamp off + STR" : "the lamp-only standby (STR: " + b + ")");
         }
@@ -135,9 +94,9 @@ public final class LampStandby {
         try { org.lumen.projector.cec.CecFrameworkWake.onUserKey(); } catch (Throwable t) { Log.w(TAG, "cec: " + t); }
         final Context app = ctx.getApplicationContext();
         if (sApp == null) sApp = app;
-        if (sActive) return;
+        if (StandbyState.isActive()) return;
         LampOffHal.get(app).onSleep();                      // the standby owns the light now (its exit lights it)
-        sActive = true;
+        StandbyState.to(StandbyState.Phase.HELD);
         try { org.lumen.projector.eye.EyeGuard.onStandbyChanged(true); } catch (Throwable t) { Log.w(TAG, "eye: " + t); }
         sClosing = false;
         sEnteredAt = SystemClock.elapsedRealtime();
@@ -153,15 +112,16 @@ public final class LampStandby {
             Log.w(TAG, "stopDream: " + t);
         }
         holdScreen(app);
-        quiet(app);
+        QuietSession.install(app);
+        QuietSession.begin();
         try { WakeCurtain.onScreenOff(app); } catch (Throwable t) { Log.w(TAG, "curtain: " + t); }   // black now
         showCatcher(app);
         Lamp.off("standby", on -> {
-            if (!sActive) return;
+            if (!StandbyState.isActive()) return;
             if (!Boolean.FALSE.equals(on)) Log.w(TAG, "lamp off not confirmed (196 " + on + "): staying in standby");
         });
         armDeadline();
-        broadcast(app, true);
+        StandbyState.tell(app);
     }
 
     /** An HDMI device turned the projector on over CEC (cec.CecFrameworkWake, stock parity 2026-10-21). Main thread. */
@@ -171,11 +131,11 @@ public final class LampStandby {
 
     /** The user is back (a key, HOME, another window): lamp on, picture, sound. Main thread. */
     static void exit(Context ctx, String why) {
-        if (!sActive) return;
+        if (!StandbyState.isActive()) return;
         final Context app = ctx.getApplicationContext();
         Log.i(TAG, "exit (" + why + ") after " + (SystemClock.elapsedRealtime() - sEnteredAt) / 1000 + " s");
-        sWokeAt = SystemClock.uptimeMillis();
-        end(app);
+        StandbyState.woken();
+        end();
         try { WakeCurtain.onStandbyWake(); } catch (Throwable t) { Log.w(TAG, "curtain: " + t); }
         Lamp.on("standby exit", on -> {
             try { org.lumen.projector.eye.EyeGuard.onLampOn(); } catch (Throwable t) { Log.w(TAG, "eye: " + t); }
@@ -185,31 +145,31 @@ public final class LampStandby {
         try { TimerFade.restoreVolume(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
         org.lumen.hdmi.InputWindow.get().onStandbyEnd();                // a switch to HDMI that waited
         // stock parity 2026-10-21: "Open at power-on" (the HDMI input, if chosen)
-        broadcast(app, false);
+        StandbyState.tell(app);
     }
 
     /** SCREEN_OFF while active (an Android sleep took over): the state ends, the lamp is left alone. */
     static void onScreenOff(Context ctx) {
-        if (!sActive) return;
+        if (!StandbyState.isActive()) return;
         Log.i(TAG, "screen off during standby: standby ends (the lamp stays as it is)");
         Context app = ctx.getApplicationContext();
-        end(app);
-        broadcast(app, false);
+        end();
+        StandbyState.tell(app);
     }
 
     /** ACTION_SHUTDOWN while active (our deadline or any other power-off): end the state quietly. */
     static void onShutdown(Context ctx) {
-        if (!sActive) return;
+        if (!StandbyState.isActive()) return;
         Log.i(TAG, "shutdown during standby");
-        end(ctx.getApplicationContext());
+        end();
     }
 
     /** Releases what enter took (wake lock, audio, catcher, deadline). The lamp is the caller's. */
-    private static void end(Context app) {
-        sActive = false;
+    private static void end() {
+        StandbyState.to(StandbyState.Phase.NONE);
         Ui.main().removeCallbacks(sDeadline);
         closeCatcher();
-        loud(app);
+        QuietSession.end("standby exit");
         releaseScreen();
     }
 
@@ -236,15 +196,15 @@ public final class LampStandby {
 
     /** The standby lasted its limit: the real power off (the power menu's Power off). */
     private static void onDeadline() {
-        if (!sActive || sApp == null) return;
+        if (!StandbyState.isActive() || sApp == null) return;
         final Context app = sApp;
         Log.i(TAG, "deadline: " + limitMin() + " min in standby, powering off");
-        end(app);
-        broadcast(app, false);
+        end();
+        StandbyState.tell(app);
         PowerActions.powerOff("standby deadline");
     }
 
-    // ================================================================== screen, sound
+    // ================================================================== screen
     private static void holdScreen(Context app) {
         try {
             PowerManager pm = app.getSystemService(PowerManager.class);
@@ -266,52 +226,6 @@ public final class LampStandby {
         try { if (wl != null && wl.isHeld()) wl.release(); } catch (Throwable t) { Log.w(TAG, "release: " + t); }
     }
 
-    /** Audio focus GAIN (players pause) and STREAM_MUSIC muted when it was not. */
-    private static void quiet(Context app) {
-        try {
-            AudioManager am = app.getSystemService(AudioManager.class);
-            if (am == null) return;
-            AudioFocusRequest r = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
-                    .setOnAudioFocusChangeListener(change -> { })
-                    .build();
-            am.requestAudioFocus(r);
-            sFocus = r;
-            if (!am.isStreamMute(AudioManager.STREAM_MUSIC)) {
-                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
-                sMutedByUs = true;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "quiet: " + t);
-        }
-    }
-
-    /** Undoes {@link #quiet}: unmute only what we muted, give the audio focus back. */
-    private static void loud(Context app) {
-        try {
-            AudioManager am = app.getSystemService(AudioManager.class);
-            if (am == null) return;
-            if (sMutedByUs) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
-            if (sFocus != null) am.abandonAudioFocusRequest(sFocus);
-        } catch (Throwable t) {
-            Log.w(TAG, "loud: " + t);
-        } finally {
-            sMutedByUs = false;
-            sFocus = null;
-        }
-    }
-
-    private static void broadcast(Context app, boolean on) {
-        try {
-            Intent i = new Intent(ACTION_STANDBY_CHANGED).putExtra(EXTRA_STANDBY, on)
-                    .addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY);
-            app.sendBroadcast(i, PERMISSION_STANDBY_STATE);
-        } catch (Throwable t) {
-            Log.w(TAG, "broadcast: " + t);
-        }
-    }
-
     // ================================================================== keys
     /**
      * Play6Sleep.standbyKey, every global key (the power key too): while active, the first DOWN of any key
@@ -324,7 +238,7 @@ public final class LampStandby {
             if (ev.getAction() == KeyEvent.ACTION_UP) sSwallowDownTime = -1;
             return true;
         }
-        if (!sActive) return false;
+        if (!StandbyState.isActive()) return false;
         if (ev.getAction() == KeyEvent.ACTION_DOWN) {
             sSwallowDownTime = ev.getDownTime();
             exit(ctx, "key " + ev.getKeyCode());
@@ -356,7 +270,7 @@ public final class LampStandby {
 
     /** The catcher went away without us (HOME closes panels, another window took the focus): the user is back. */
     private static void onCatcherGone(KeyCatcher c) {
-        if (c != sCatcher || sClosing || !sActive || sApp == null) return;
+        if (c != sCatcher || sClosing || !StandbyState.isActive() || sApp == null) return;
         sCatcher = null;
         exit(sApp, "home key or another window");
     }
@@ -387,7 +301,7 @@ public final class LampStandby {
         @Override protected void animateOut(View root, Runnable end) { end.run(); }
 
         @Override protected boolean onKeyEvent(KeyEvent ev) {
-            if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0 && sActive && sApp != null) {
+            if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0 && StandbyState.isActive() && sApp != null) {
                 exit(sApp, "key " + ev.getKeyCode() + " (catcher)");
             }
             return true;

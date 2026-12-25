@@ -622,7 +622,7 @@ final class HalController {
             case POWER_ON_AK: client.setPowerOnAk(on); break;
             case MOVE_AF:
                 client.setMoveAf(on);
-                Ui.main().post(org.lumen.projector.power.StandbyController::noteUserMoveAf);
+                Ui.main().post(org.lumen.projector.power.MotionHold::userSetFocus);
                 break;
             case MOVE_AK: client.setMoveAk(on); break;         // on every mount, the ceiling too, as stock
             case CURTAIN_FIT: Hal.setCurtainFitCoupled(client, on); break;      // ON also obstacle ON

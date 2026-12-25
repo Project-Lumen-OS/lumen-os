@@ -6,11 +6,11 @@ import android.util.Log;
 
 import org.lumen.menu.StockFeature;
 import org.lumen.projector.Hal;
-import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.StandbyState;
 
 /**
  * The HalController apps' side of the auto keystone screen (Z9X, HB, RS 20): the ack on HalController's own AK thread
- * (Hal.runAk, the vendor call 146), the lamp-only standby of StandbyController, and the pattern the unit's stock draws:
+ * (Hal.runAk, the vendor call 146), the lamp-only standby (StandbyState), and the pattern the unit's stock draws:
  * the config.yaml lattice, or the four-marker board where the unit's feature list says so ({@link #forFeatures}, the
  * RS 20). Installed by the family's Family.akInstall.
  */
@@ -46,7 +46,7 @@ public final class ControllerAkHost implements AkHost {
         });
     }
 
-    @Override public boolean standby() { return StandbyController.isActive(); }
+    @Override public boolean standby() { return StandbyState.isActive(); }
 
     @Override public boolean boards() { return boards; }
 }

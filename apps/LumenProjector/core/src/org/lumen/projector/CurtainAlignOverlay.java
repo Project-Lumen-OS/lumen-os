@@ -71,7 +71,7 @@ final class CurtainAlignOverlay {
             Log.i(TAG, "105 " + VALUE + ": window already shown");
             return;
         }
-        if (org.lumen.projector.power.StandbyController.isActive()) {
+        if (org.lumen.projector.power.StandbyState.isActive()) {
             Log.w(TAG, "105 " + VALUE + " during standby: not shown");
             return;
         }

@@ -7,13 +7,13 @@ import android.content.Intent;
 import android.util.Log;
 
 import org.lumen.menu.MenuRequest;
-import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.projector.power.StandbyState;
 
 /**
  * The menu requests of other apps on every projector: Lumen Home's Projector tiles, the old settings screens of
@@ -44,7 +44,7 @@ public final class PanelRequestReceiver extends BroadcastReceiver {
 
     private static void handle(Context app, String action, String place) {
         try {
-            String no = TileAction.refused(action, Family.standbyActive(), Family.msSinceStandbyWake());
+            String no = TileAction.refused(action, StandbyState.isActive(), StandbyState.msSinceWake());
             if (no != null) {
                 Log.i(TAG, "SHOW_PANEL " + (action != null ? action : place) + " ignored: " + no);
                 return;

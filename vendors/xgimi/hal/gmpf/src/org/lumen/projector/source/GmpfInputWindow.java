@@ -6,10 +6,10 @@ import android.util.Log;
 
 import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmiports.HdmiPorts;
-import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.hal.ReplyException;
+import org.lumen.projector.power.StandbyState;
 
 /**
  * The input window (lumen-hdmi InputWindow) of the projectors with the gmpf HAL (Z9X, RS 20 line, Z9X HB, Play 6): IGmpf
@@ -53,7 +53,7 @@ public final class GmpfInputWindow implements InputWindow.Host {
 
     @Override public int[] shown() { return HdmiPorts.shown(app); }
 
-    @Override public boolean standby() { return Family.standbyActive(); }
+    @Override public boolean standby() { return StandbyState.isActive(); }
 
     @Override public void log(String line, boolean problem) {
         if (problem) Log.w(TAG, line);

@@ -14,7 +14,7 @@ import android.util.Log;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
-import org.lumen.projector.power.LampStandby;
+import org.lumen.projector.power.StandbyState;
 
 /**
  * Detection of the magnetic lenses of the XGIMI Play 6 for {@link LensMode}.
@@ -190,7 +190,7 @@ public final class LensWatcher {
     static boolean mayEnter(int lens) {
         Context app = sApp;
         return app != null && isLensIn() && sType == lens && lens != LENS_EMEISNOW && !sSuppressed && interactive()
-                && !LampStandby.isActive() && Hal.hasGmpf2() && KeyReceiver.isSetupComplete(app);
+                && !StandbyState.isActive() && Hal.hasGmpf2() && KeyReceiver.isSetupComplete(app);
     }
 
     /**

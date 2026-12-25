@@ -6,6 +6,7 @@ import android.content.Context;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.Family;
 import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.WakeCurtain;
 import org.lumen.projector.setup.SetupEvents;
 import org.lumen.projector.sys.BootReason;
@@ -37,6 +38,6 @@ public final class ProjectorRemoteHost implements RemoteHost {
     }
 
     @Override public boolean inStandby() {
-        return Family.standbyActive() || Family.standbyShutdownInFlight();
+        return StandbyState.isActive() || StandbyState.shutdownInFlight();
     }
 }

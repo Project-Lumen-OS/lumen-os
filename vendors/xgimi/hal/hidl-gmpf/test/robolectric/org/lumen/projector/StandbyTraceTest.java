@@ -20,9 +20,11 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.power.MotionHold;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.power.StandbyActivity;
 import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.testkit.AndroidCalls;
@@ -60,7 +62,8 @@ public final class StandbyTraceTest {
 
     private static Class<?>[] classes() {
         List<Class<?>> out = new ArrayList<>();
-        for (String c : new String[] {"HalController", "Hal", "Ui", "power.StandbyController", "power.PowerPolicy", "power.LampControl", "power.VendorSleep",
+        for (String c : new String[] {"HalController", "Hal", "Ui", "power.StandbyController", "power.StandbyState", "power.PowerMarks",
+                "power.QuietSession", "power.MotionHold", "power.BootDark", "power.PowerPolicy", "power.LampControl", "power.VendorSleep",
                 "power.StrGate", "power.StandbyActivity", "power.WakeCurtain", "power.PowerActions", "power.PowerKey", "power.PowerUi", "power.TimerLamp",
                 "power.SleepTimer", "power.TimerFade", "ui.LampOffHost", "cec.CecPolicy", "eye.EyeGuard", "ui.Notify"}) {
             try {
@@ -170,7 +173,7 @@ public final class StandbyTraceTest {
 
     @Test public void aUsbHostKeepsTheLampOnlyStandby() {
         standbyWithUsbHost();
-        assertThat(StandbyController.isActive()).isTrue();
+        assertThat(StandbyState.isActive()).isTrue();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
                 "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true").inOrder();
         assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
@@ -189,7 +192,7 @@ public final class StandbyTraceTest {
         run(1_000);
         began();
         exit();
-        assertThat(StandbyController.isActive()).isFalse();
+        assertThat(StandbyState.isActive()).isFalse();
         run(3_000);
         assertThat(AndroidCalls.calls()).containsExactly("0 focus back", "0 unmute", "0 let go z9x:quickwake", "0 user activity",
                 "0 let go z9x:standby", "0 broadcast STANDBY_CHANGED standby=false").inOrder();
@@ -211,7 +214,7 @@ public final class StandbyTraceTest {
         assertThat(marks().getString("pw_state", "")).isEqualTo("sleep");
         screen(false);
         soon();
-        assertThat(StandbyController.isActive()).isFalse();
+        assertThat(StandbyState.isActive()).isFalse();
         assertThat(AndroidCalls.calls()).containsExactly("100 focus back", "100 let go z9x:standby", "100 broadcast STANDBY_CHANGED standby=false",
                 "100 let go z9x:quickwake").inOrder();
         assertThat(light()).isEmpty();
@@ -234,9 +237,9 @@ public final class StandbyTraceTest {
         assertThat(light()).containsExactly("4800 196()", "15000 196()", "15000 195(0)", "30000 196()", "30000 195(0)", "45000 196()", "45000 195(0)",
                 "60000 196()", "60000 195(0)").inOrder();
         assertThat(AndroidCalls.calls()).containsExactly("4900 media key 127", "60000 shutdown userrequested").inOrder();
-        assertThat(StandbyController.shutdownInFlight()).isTrue();
+        assertThat(StandbyState.shutdownInFlight()).isTrue();
         exit();
-        assertThat(StandbyController.isActive()).isTrue();
+        assertThat(StandbyState.isActive()).isTrue();
         assertThat(marks().getString("pw_state", "")).isEqualTo("off");
     }
 
@@ -320,7 +323,7 @@ public final class StandbyTraceTest {
         standbyWithUsbHost();
         run(1_000);
         start();
-        assertThat(StandbyController.isActive()).isTrue();
+        assertThat(StandbyState.isActive()).isTrue();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
                 "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true").inOrder();
         assertThat(light()).containsExactly("0 586()", "0 588()", "0 196()").inOrder();
@@ -329,6 +332,16 @@ public final class StandbyTraceTest {
         run(3_000);
         assertThat(sound(AndroidCalls.calls())).containsExactly("0 focus back", "0 unmute").inOrder();
         assertThat(light()).containsExactly("0 196()", "0 147()", "0 195(1)", "1500 585(1)", "1500 587(1)").inOrder();
+    }
+
+    /** Autofocus after moving that the user sets while a standby still owes the old value: the user's word stays. */
+    @Test public void aTriggerThatTheUserSetIsNotGivenBack() {
+        standbyWithUsbHost();
+        exit();
+        MotionHold.userSetFocus();
+        run(3_000);
+        assertThat(light()).contains("1600 585(1)");
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
     }
 
     @Test public void aSleepThatLumenDidNotStart() {

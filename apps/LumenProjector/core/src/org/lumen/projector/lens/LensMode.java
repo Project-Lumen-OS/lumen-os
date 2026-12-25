@@ -34,7 +34,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.LampLevel;
-import org.lumen.projector.power.LampStandby;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.LevelLoan;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -423,7 +423,7 @@ public final class LensMode extends Panel {
         if (!Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "off"))) Log.w(TAG, "brightness restore not queued: left to the connect hook");
         boolean interactive = true;
         try { interactive = app.getSystemService(PowerManager.class).isInteractive(); } catch (Throwable ignored) { }
-        boolean standby = LampStandby.isActive();
+        boolean standby = StandbyState.isActive();
         Log.i(TAG, "lens mode off (" + (removed ? "lens removed" : !interactive ? "screen off" : standby ? "standby"
                 : "left by the user") + ")");
         LensWatcher.onModeEnded(removed, interactive && !standby);

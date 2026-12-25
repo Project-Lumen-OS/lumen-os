@@ -15,7 +15,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.LampRules;
-import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.StandbyState;
 
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -264,7 +264,7 @@ public final class DreamLamp {
             Log.i(TAG, "blank standby dream (screensaver off): no dim");
             return;
         }
-        if (StandbyController.isActive()) return;            // the lamp is off
+        if (StandbyState.isActive()) return;            // the lamp is off
         dimForDream(sApp, null);
     }
 

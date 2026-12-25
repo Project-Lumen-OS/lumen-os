@@ -519,17 +519,6 @@ public final class Family {
         return HalController.get(ctx).motor();
     }
 
-    // ---- power.StandbyStateProvider (apps/LumenProjector/core): the lamp-only standby state and the CEC wake request
-    /** power.StandbyStateProvider: the lamp-only standby is on (also while a standby of this boot waits to re-enter). */
-    public static boolean standbyActive() {
-        return org.lumen.projector.power.StandbyController.isActive();
-    }
-
-    /** remote/ProjectorRemoteHost: a power off from the lamp-only standby path is under way. */
-    public static boolean standbyShutdownInFlight() {
-        return org.lumen.projector.power.StandbyController.shutdownInFlight();
-    }
-
     /** power.StandbyStateProvider "cec_wake": the CEC wake request of org.lumen.tvinput, answered by the cec module. */
     public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
         return org.lumen.projector.cec.CecPolicy.onWakeRequest(ctx, extras);
@@ -695,11 +684,6 @@ public final class Family {
     public static void openManualKeystone(Context app) {
         org.lumen.projector.panel.ManualKeystonePanel.open(app,
                 () -> org.lumen.projector.panel.QuickPanel.show(app, org.lumen.menu.MenuSpec.KEYSTONE));
-    }
-
-    /** Milliseconds since a key of the standby screen ended the lamp-only standby. */
-    public static long msSinceStandbyWake() {
-        return org.lumen.projector.power.StandbyActivity.msSinceWake();
     }
 
     // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
