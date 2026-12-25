@@ -19,6 +19,7 @@ import android.widget.FrameLayout;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import org.junit.After;
@@ -26,12 +27,14 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.KeyTools;
+import org.lumen.remote.keys.KeyHook;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * Which window has the keys of the remote, with the real hosts of the menu (OverlayHost over overlay windows, ActivityPanelHost with
@@ -317,6 +320,26 @@ public final class WindowHostsTest {
         gear();
         assertThat(toggles).isEqualTo(2);
         assertThat(plain.keys).isEmpty();
+    }
+
+    /** The sheet of the signal lies over all windows, so it can only know from the panels themselves that the keys are theirs (CardKeysTest: what it does then). */
+    @Test
+    public void aPanelAndAToolSayThatTheKeysAreTheirs() {
+        for (String of : new String[] {"FRONT", "FOCUSED"}) ReflectionHelpers.<Collection<?>>getStaticField(KeyHook.class, of).clear();
+        TestPanel menu = show(new TestPanel());
+        assertThat(KeyHook.appHasKeys()).isTrue();
+        host.dismissAll(true);
+        later(1_000);
+        assertThat(menu.dismissed).isEqualTo(1);
+        assertThat(KeyHook.appHasKeys()).isFalse();
+        FocusWindow tool = new FocusWindow();
+        assertThat(tool.show(app)).isTrue();
+        assertThat(KeyHook.appHasKeys()).isTrue();
+        settle();
+        press(BACK);
+        later(1_000);
+        assertThat(tool.isOpen()).isFalse();
+        assertThat(KeyHook.appHasKeys()).isFalse();
     }
 
     // ------------------------------------------------------------------ overlay windows: the tool as a window
