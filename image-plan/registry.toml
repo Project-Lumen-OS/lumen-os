@@ -373,7 +373,7 @@ members = 'g0155'
 recipe = 'rs30'
 revision = 'g0155'
 beta = 'REVIEW_ONLY'
-candidates = ['v1.1.42 1.0.10-beta23 owner-20261225', 'v1.1.78 1.0.10-beta23 owner-20261225', 'v1.1.66 1.0.10-beta23 owner-20261225']
+candidates = ['v1.2.28 1.0.10-beta23 owner-20261225', 'v1.1.42 1.0.10-beta23 owner-20261225', 'v1.1.78 1.0.10-beta23 owner-20261225', 'v1.1.66 1.0.10-beta23 owner-20261225']
 
 [model_g0168]
 parent = 'layer_rs30'
@@ -395,7 +395,7 @@ members = 'g0169'
 recipe = 'rs30'
 revision = 'g0169'
 beta = 'REVIEW_ONLY'
-candidates = ['v1.2.11 1.0.10-beta3 owner-20261225', 'v1.1.78 1.0.10-beta3 owner-20261225', 'v1.1.66 1.0.10-beta3 owner-20261225']
+candidates = ['v1.2.28 1.0.10-beta3 owner-20261225', 'v1.2.11 1.0.10-beta3 owner-20261225', 'v1.1.78 1.0.10-beta3 owner-20261225', 'v1.1.66 1.0.10-beta3 owner-20261225']
 
 [model_g0170]
 parent = 'layer_rs30'
@@ -417,7 +417,7 @@ members = 'g0171'
 recipe = 'rs30'
 revision = 'g0171'
 beta = 'REVIEW_ONLY'
-candidates = ['v1.2.11 1.0.10-beta8 owner-20261225', 'v1.1.78 1.0.10-beta8 owner-20261225', 'v1.1.66 1.0.10-beta8 owner-20261225']
+candidates = ['v1.2.28 1.0.10-beta8 owner-20261225', 'v1.2.11 1.0.10-beta8 owner-20261225', 'v1.1.78 1.0.10-beta8 owner-20261225', 'v1.1.66 1.0.10-beta8 owner-20261225']
 
 [model_h0061]
 parent = 'layer_titan'
