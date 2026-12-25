@@ -340,4 +340,202 @@ class DvBlackCapTest {
         cap.startup();
         assertThat(cap.applied()).isNull();
     }
+
+    /** Runs {@code during} on a thread of its own inside the unit's next rebuild, until it is through or waits for the set. */
+    static final class Meanwhile extends Fake {
+        Runnable during;
+        Thread other;
+
+        @Override public boolean rebuild() {
+            Runnable d = during;
+            during = null;
+            if (d != null) {
+                other = new Thread(d);
+                other.start();
+                while (other.isAlive() && other.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+            }
+            return super.rebuild();
+        }
+    }
+
+    /** The module's process ends while the vendor still works on its set: the corrected floor must not stay without a holder. */
+    @Test void aModuleGoneInTheMiddleOfItsSetGivesStockBack() throws Exception {
+        Meanwhile m = new Meanwhile();
+        DvBlackCap c = new DvBlackCap(m);
+        m.during = () -> c.clientGone(A);
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A);
+        m.other.join(60_000);
+        assertThat(c.holder()).isNull();
+        assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
+        assertThat(m.edidFloor).isEqualTo(-1);
+    }
+
+    /** ... and when that set was refused there is nothing to give back. */
+    @Test void aModuleGoneInARefusedSetGivesNothingBack() throws Exception {
+        Meanwhile m = new Meanwhile();
+        m.sealRefused = true;
+        DvBlackCap c = new DvBlackCap(m);
+        m.during = () -> c.clientGone(A);
+        assertThat(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.BRIDGE);
+        m.other.join(60_000);
+        assertThat(m.trace).containsExactly("stock", "open", "rebuild", "top", "seal").inOrder();
+        assertThat(c.applied()).isNull();
+    }
+
+    /** While one module's set runs the other hears busy at once, and its back or its end waits for nothing and changes nothing. */
+    @Test void whileASetRunsNobodyElseGetsIn() {
+        Meanwhile m = new Meanwhile();
+        List<Runnable> jobs = new ArrayList<>();
+        DvBlackCap c = new DvBlackCap(m, jobs::add);
+        List<Object> answers = new ArrayList<>();
+        m.during = () -> {
+            answers.add(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), B).get(CoreProtocol.KEY_REASON));
+            answers.add(c.call(CoreProtocol.DV_BLACK_BACK, null, B).get(CoreProtocol.KEY_HELD));
+            c.clientGone(B);
+        };
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A);
+        assertThat(m.other.getState()).isEqualTo(Thread.State.TERMINATED);
+        assertThat(answers).containsExactly(DvBlackCap.BUSY, false).inOrder();
+        assertThat(jobs).isEmpty();
+        assertThat(c.holder()).isEqualTo(A);
+        assertThat(m.rebuilds).isEqualTo(2);
+    }
+
+    /** The holder gives back and asks again before that is through: it hears busy, for the vendor is still at work. */
+    @Test void aSetWhileTheFloorGoesBackIsBusy() {
+        Meanwhile m = new Meanwhile();
+        DvBlackCap c = new DvBlackCap(m);
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A);
+        List<Object> answers = new ArrayList<>();
+        m.during = () -> answers.add(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A).get(CoreProtocol.KEY_REASON));
+        Map<String, Object> r = c.call(CoreProtocol.DV_BLACK_BACK, null, A);
+        assertThat(answers).containsExactly(DvBlackCap.BUSY);
+        assertThat(r).containsAtLeast(CoreProtocol.KEY_VALUE, DvBlackCap.STOCK, CoreProtocol.KEY_HELD, false, CoreProtocol.KEY_BUSY, false);
+        assertThat(c.last()).isEqualTo("back: back");
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), B);
+        assertThat(c.holder()).isEqualTo(B);
+    }
+
+    /** A layer that opens over no file is none: the vendor's own call would now write into the real files. */
+    @Test void aLayerOverNoFileIsNotUsed() {
+        Fake empty = new Fake() {
+            @Override public int open() {
+                trace.add("open");
+                return 0;
+            }
+        };
+        DvBlackCap c = new DvBlackCap(empty);
+        assertThat(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.BRIDGE);
+        assertThat(empty.rebuilds).isEqualTo(0);
+        assertThat(c.last()).isEqualTo("bridge: the layer did not open");
+    }
+
+    /** What the layer shows is no file of this unit, or no file the gate takes: nothing is sealed. */
+    @Test void aLayerOfOtherFilesIsRefused() {
+        Fake more = new Fake() {
+            @Override public Map<String, byte[]> top() {
+                Map<String, byte[]> m = super.top();
+                m.put("dolby_user_09.txt", user("307.5000", "0.1000"));
+                return m;
+            }
+        };
+        assertThat(new DvBlackCap(more).call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.BRIDGE);
+        assertThat(more.trace).doesNotContain("seal");
+        Fake cut = new Fake() {
+            @Override public Map<String, byte[]> top() {
+                Map<String, byte[]> m = super.top();
+                m.put("dolby_user_01.txt", "Tmin = 0.1000".getBytes(StandardCharsets.US_ASCII));
+                return m;
+            }
+        };
+        DvBlackCap c = new DvBlackCap(cut);
+        assertThat(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.FILE);
+        assertThat(c.last()).isEqualTo("file: dolby_user_01.txt: the gate refused the copy");
+        assertThat(cut.trace).doesNotContain("seal");
+    }
+
+    /** The bridge dies in the middle: a refusal with its reason for the log, and nobody holds anything. */
+    @Test void aBridgeThatDiesInTheMiddle() {
+        Fake dead = new Fake() {
+            @Override public Map<String, byte[]> top() { throw new IllegalStateException("no answer"); }
+        };
+        DvBlackCap c = new DvBlackCap(dead);
+        assertThat(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.BRIDGE);
+        assertThat(c.last()).isEqualTo("bridge: corrected: java.lang.IllegalStateException: no answer");
+        assertThat(c.holder()).isNull();
+        dead.layer = new TreeMap<>(dead.real);
+        c.startup();
+        assertThat(c.last()).isEqualTo("startup: java.lang.IllegalStateException: no answer");
+        assertThat(c.applied()).isNull();
+    }
+
+    /** The bridge refuses the way back: the module is out all the same, and the log says why the floor stayed. */
+    @Test void aWayBackThatIsRefused() {
+        set(DvBlackCap.CORRECTED, A);
+        u.sealRefused = true;
+        cap.clientGone(A);
+        assertThat(cap.holder()).isNull();
+        assertThat(cap.last()).isEqualTo("back: client gone (bridge)");
+        assertThat(cap.applied()).isEqualTo(DvBlackCap.CORRECTED);
+    }
+
+    /** The size only counts as unsaved when the vendor wrote another one than its real file has. */
+    @Test void aFloorAloneLeavesNoStaleSize() {
+        set(DvBlackCap.CORRECTED, A);
+        assertThat(u.staleFlag).isFalse();
+        set(DvBlackCap.STOCK, A);
+        assertThat(u.staleFlag).isFalse();
+    }
+
+    @Test void theStockFilesAreReadOnceButAnEmptyAnswerIsNoneForGood() {
+        Fake late = new Fake() {
+            @Override public Map<String, byte[]> stock() {
+                Map<String, byte[]> m = super.stock();
+                return trace.size() == 1 ? null : m;
+            }
+        };
+        DvBlackCap c = new DvBlackCap(late);
+        assertThat(c.call(CoreProtocol.DV_BLACK_INFO, null, A).get(CoreProtocol.KEY_FILES)).isEqualTo(0);
+        for (String want : new String[] {DvBlackCap.CORRECTED, DvBlackCap.CORRECTED, DvBlackCap.STOCK}) c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, want), A);
+        assertThat(java.util.Collections.frequency(late.trace, "stock")).isEqualTo(2);
+        assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
+    }
+
+    @Test void whatTheLogSays() {
+        Fake loud = new Fake() {
+            @Override public String floor(int code) {
+                super.floor(code);
+                return code < 0 ? null : "busy";
+            }
+        };
+        DvBlackCap c = new DvBlackCap(loud);
+        c.startup();
+        assertThat(c.last()).isEqualTo("no layer");
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.STOCK), A);
+        assertThat(c.last()).isEqualTo("stock: no layer");
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A);
+        assertThat(c.last()).isEqualTo("corrected files 2, EDID floor busy");
+        new DvBlackCap(loud).startup();
+        DvBlackCap again = new DvBlackCap(loud);
+        again.startup();
+        assertThat(again.last()).isEqualTo("layer of an earlier run: corrected");
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.STOCK), A);
+        assertThat(c.last()).isEqualTo("stock files 2");
+        again.startup();
+        assertThat(again.last()).isEqualTo("layer of an earlier run: stock");
+        loud.rebuildRefused = true;
+        c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.STOCK), A);
+        assertThat(c.last()).isEqualTo("hal: stock files 2, the vendor did not rebuild");
+    }
+
+    /** A size that the vendor refuses to write stays noted for the next start. */
+    @Test void aStaleSizeTheVendorDoesNotWriteStaysNoted() {
+        u.staleFlag = true;
+        u.rebuildRefused = true;
+        cap.startup();
+        assertThat(u.staleFlag).isTrue();
+        u.rebuildRefused = false;
+        cap.startup();
+        assertThat(u.staleFlag).isFalse();
+    }
 }

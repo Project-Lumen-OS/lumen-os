@@ -126,7 +126,6 @@ public final class DvBlackCap implements CoreCalls.Capability {
 
     /** The kill switch: returns at once; the stock floor goes back on the worker. */
     @Override public void clientGone(Object client) {
-        if (client == null) return;
         synchronized (this) {
             if (!client.equals(holder) && !client.equals(setting)) return;
         }
@@ -141,11 +140,12 @@ public final class DvBlackCap implements CoreCalls.Capability {
     public void startup() {
         synchronized (io) {
             int n = unit.layered();
+            if (n < 0) return;                             // an image without the dv verbs
             try {
                 if (n == 0) {
                     if (unit.stale() && unit.rebuild()) unit.stale(false);
                     note(null, "no layer");
-                } else if (n > 0) {
+                } else {
                     Map<String, byte[]> top = unit.top();
                     boolean corrected = !top.isEmpty();
                     for (byte[] t : top.values()) corrected &= DvTarget.all(t, DvTarget.CORRECTED);
@@ -195,9 +195,6 @@ public final class DvBlackCap implements CoreCalls.Capability {
         }
         try {
             synchronized (io) {
-                synchronized (this) {
-                    if (holder != null && !holder.equals(client)) return refused(BUSY);
-                }
                 String why = apply(mode);
                 synchronized (this) {
                     if (why == null || HAL.equals(why)) holder = CORRECTED.equals(mode) ? client : null;
@@ -212,16 +209,16 @@ public final class DvBlackCap implements CoreCalls.Capability {
         }
     }
 
-    /** The corrected floor goes (of {@code client} only, or of anyone when null): the stock floor in the layer. */
+    /** The corrected floor of {@code client} goes: the stock floor in the layer. */
     private void release(String why, Object client) {
         synchronized (this) {
-            if (client != null && !client.equals(holder) && !client.equals(setting)) return;
+            if (!client.equals(holder) && !client.equals(setting)) return;
             steps++;
         }
         try {
             synchronized (io) {
                 synchronized (this) {
-                    if (holder == null || (client != null && !client.equals(holder))) return;
+                    if (!client.equals(holder)) return;         // its set was refused, or an earlier release did it
                 }
                 String r = apply(STOCK);
                 synchronized (this) {
@@ -245,9 +242,8 @@ public final class DvBlackCap implements CoreCalls.Capability {
         boolean corrected = CORRECTED.equals(mode);
         try {
             if (!corrected && unit.layered() == 0) {           // no layer: the vendor's own files are the stock floor
-                note(null, "stock: no layer");
                 unit.floor(-1);
-                return null;
+                return note(null, "stock: no layer");
             }
             Map<String, byte[]> s = stock();
             if (s.isEmpty()) return note(NO_FILES, "no Dolby Vision user file on this unit");
@@ -274,17 +270,10 @@ public final class DvBlackCap implements CoreCalls.Capability {
             boolean rebuilt = unit.rebuild();                  // the vendor reads the sealed files
             String fl = unit.floor(corrected ? DvTarget.vsvdbMin(DvTarget.CORRECTED) : -1);
             String done = mode + " files " + copies.size() + (fl == null ? "" : ", EDID floor " + fl);
-            if (!built || !rebuilt) {
-                synchronized (this) {
-                    applied = mode;
-                }
-                return note(HAL, done + ", the vendor did not rebuild");
-            }
             synchronized (this) {
                 applied = mode;
             }
-            note(null, done);
-            return null;
+            return built && rebuilt ? note(null, done) : note(HAL, done + ", the vendor did not rebuild");
         } catch (Exception e) {
             return note(BRIDGE, mode + ": " + e);
         }
@@ -309,8 +298,8 @@ public final class DvBlackCap implements CoreCalls.Capability {
             r.put(CoreProtocol.KEY_VALUE, CORRECTED.equals(applied) ? CORRECTED : STOCK);
             r.put(CoreProtocol.KEY_TMIN, DvTarget.format(DvTarget.CORRECTED));
             r.put(CoreProtocol.KEY_FILES, stock == null ? 0 : stock.size());
-            r.put(CoreProtocol.KEY_HELD, holder != null && client != null && client.equals(holder));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && (client == null || !client.equals(holder)));
+            r.put(CoreProtocol.KEY_HELD, client.equals(holder));
+            r.put(CoreProtocol.KEY_BUSY, holder != null && !client.equals(holder));
         }
         return r;
     }

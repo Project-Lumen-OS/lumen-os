@@ -301,4 +301,96 @@ class HdmiDvTest {
         assertThat(u.trace).containsExactly("stock", "bind 2 2ch", "unbind").inOrder();
         assertThat(c.last()).isEqualTo("dolby vision back: client gone");
     }
+
+    @Test void theSameListAgainAnswersWithTheState() {
+        set(DV, new int[] {1, 3});
+        u.trace.clear();
+        Map<String, Object> r = set(DV, new int[] {3, 1});
+        assertThat((int[]) r.get(CoreProtocol.KEY_OFF)).isEqualTo(new int[] {1, 3});
+        assertThat(r.get(CoreProtocol.KEY_HELD)).isEqualTo(true);
+        assertThat(u.trace).isEmpty();
+    }
+
+    /**
+     * One layer goes while the bridge can no longer read the stock files, so the other one cannot be bound alone: both go. An input
+     * without a layer is right, one with the copies of a module that is gone is not.
+     */
+    @Test void aLayerThatCannotGoAloneTakesTheOtherWithIt() {
+        for (boolean pcmGoes : new boolean[] {true, false}) {
+            u.stockGone = false;
+            u.shown = 2;
+            set(DV, new int[] {2});
+            pcm(PCM, 6);
+            assertThat(cap.floor(0)).isNull();
+            u.trace.clear();
+            u.stockGone = true;
+            if (pcmGoes) core.call(PCM, "hdmi_audio.back", new LinkedHashMap<>());
+            else dv(DV, "back");
+            assertThat(u.trace).containsExactly("stock", "unbind", "reload 2 stock EDID").inOrder();
+            assertThat(cap.last()).isEqualTo(pcmGoes ? "back: back" : "dolby vision back: back");
+            assertThat((int[]) dv(DV, "info").get(CoreProtocol.KEY_OFF)).isEmpty();
+            assertThat(dv(DV, "info").get(CoreProtocol.KEY_HELD)).isEqualTo(false);
+            assertThat(core.call(PCM, "hdmi_audio.info", new LinkedHashMap<>()).get(CoreProtocol.KEY_HELD)).isEqualTo(false);
+            assertThat(cap.floor()).isEqualTo(-1);
+        }
+    }
+
+    @Test void aFileThatIsNoEdidOfAnInputNamesNone() {
+        u.stock.put("hdcp_key.bin", EdidDolbyTest.dvLike());
+        cap.learn();
+        assertThat(CoreCalls.limits(cap.dolby().limits())).isEqualTo("ports=1|2|3");
+    }
+
+    /** Two modules and Core's own floor want the one bridge at once: the first has it, the others hear busy and do not wait. */
+    @Test void whileALayerGoesEverybodyElseIsBusy() throws Exception {
+        set(DV, new int[] {1});
+        u.trace.clear();
+        u.unbindInside = new CountDownLatch(1);
+        u.unbindRelease = new CountDownLatch(1);
+        Thread back = new Thread(() -> dv(DV, "back"));
+        back.start();
+        assertThat(u.unbindInside.await(60, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        assertThat(set(DV, new int[] {2}).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(pcm(PCM, 6).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(cap.floor(3)).isEqualTo(HdmiAudioCap.BUSY);
+        u.unbindRelease.countDown();
+        back.join(60_000);
+        assertThat(u.trace).containsExactly("unbind");
+        assertThat(pcm(PCM, 6).get(CoreProtocol.KEY_HELD)).isEqualTo(true);
+    }
+
+    @Test void whileTheFloorIsBoundEverybodyElseIsBusy() throws Exception {
+        u.stock.put("edid14_1.bin", DvTargetTest.stockLikeDv());
+        u.bindInside = new CountDownLatch(1);
+        u.bindRelease = new CountDownLatch(1);
+        Thread floor = new Thread(() -> cap.floor(3));
+        floor.start();
+        assertThat(u.bindInside.await(60, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        assertThat(set(DV, new int[] {2}).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        assertThat(pcm(PCM, 6).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
+        u.bindRelease.countDown();
+        floor.join(60_000);
+        assertThat(cap.floor()).isEqualTo(3);
+        assertThat(set(DV, new int[] {2}).get(CoreProtocol.KEY_HELD)).isEqualTo(true);
+    }
+
+    /**
+     * A module's process ends while its set still sits in the bridge: the release waits for that set and then takes its copies away, or
+     * the input would stay without Dolby Vision and nobody would hold it.
+     */
+    @Test void aModuleGoneInTheMiddleOfItsSetLeavesNothing() throws Exception {
+        u.bindInside = new CountDownLatch(1);
+        u.bindRelease = new CountDownLatch(1);
+        Thread binder = new Thread(() -> set(DV, new int[] {2}));
+        binder.start();
+        assertThat(u.bindInside.await(60, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        Thread gone = new Thread(() -> core.clientGone(DV));
+        gone.start();
+        while (gone.isAlive() && gone.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+        u.bindRelease.countDown();
+        binder.join(60_000);
+        gone.join(60_000);
+        assertThat(u.trace).containsExactly("stock", "bind 2 2ch", "unbind").inOrder();
+        assertThat(dv(DV, "info").get(CoreProtocol.KEY_HELD)).isEqualTo(false);
+    }
 }

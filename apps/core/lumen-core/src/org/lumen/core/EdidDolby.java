@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.util.Arrays;
+
 /**
  * The Dolby Vision part of an HDMI input's EDID (CTA-861 extension): the Dolby Vendor-Specific Video Data Block
  * (extended tag 0x01, IEEE OUI 00-D0-46, bytes 46 D0 00 in the file) that tells a source the input takes Dolby Vision.
@@ -24,7 +26,6 @@ public final class EdidDolby {
     static final int TAG_EXTENDED = 7, EXT_VSVDB = 0x01;
     /** The EDID bridge's own limit on changed bytes per file (MAX_DIFF of the image's bridge script lumen_edid.sh). */
     public static final int MAX_DIFF = 5;
-    static final int BLOCK = 128;
 
     private EdidDolby() {}
 
@@ -33,10 +34,8 @@ public final class EdidDolby {
      * Dolby VSVDB. IllegalArgumentException when it is no EDID with a CTA-861 (rev 3+) extension (EdidAudio.parse).
      */
     public static int oui(byte[] e) {
-        int cta = EdidAudio.parse(e).cta;
-        int dtd = e[cta + 2] & 0xFF;
-        int end = cta + (dtd == 0 ? 4 : dtd);
-        for (int p = cta + 4; p < end; ) {
+        EdidAudio.Info i = EdidAudio.parse(e);
+        for (int p = i.cta + 4; p < i.end; ) {
             int h = e[p] & 0xFF, tag = h >> 5, len = h & 0x1F;
             if (tag == TAG_EXTENDED && len >= 4 && (e[p + 1] & 0xFF) == EXT_VSVDB && (e[p + 2] & 0xFF) == OUI_0
                     && (e[p + 3] & 0xFF) == OUI_1 && (e[p + 4] & 0xFF) == OUI_2) {
@@ -50,7 +49,7 @@ public final class EdidDolby {
     /** True when {@code e} is an EDID whose CTA block offers Dolby Vision; false for anything else. */
     public static boolean hasDv(byte[] e) {
         try {
-            return oui(e) >= 0;
+            return oui(e) != -1;
         } catch (IllegalArgumentException x) {
             return false;
         }
@@ -62,7 +61,7 @@ public final class EdidDolby {
      */
     public static byte[] withoutDv(byte[] e) {
         int at = oui(e);
-        if (at < 0) throw new IllegalArgumentException("no Dolby Vision block");
+        if (at == -1) throw new IllegalArgumentException("no Dolby Vision block");
         byte[] c = e.clone();
         c[at] = (byte) OUI_OFF;
         EdidAudio.fixChecksum(c, EdidAudio.parse(e).cta);
@@ -86,7 +85,7 @@ public final class EdidDolby {
     public static byte[] compose(byte[] stock, int channels, boolean dvOff, int floor) {
         byte[] e = channels > 0 ? EdidAudio.withPcm(stock, channels, 0) : stock;
         if (dvOff && hasDv(e)) e = withoutDv(e);
-        else if (floor >= 0 && minByte(e) >= 0 && floor < targetMin(e)) e = withTargetMin(e, floor);
+        else if (floor >= 0 && floor < targetMin(e)) e = withTargetMin(e, floor);
         return e;
     }
 
@@ -102,14 +101,14 @@ public final class EdidDolby {
         } catch (IllegalArgumentException x) {
             return -1;
         }
-        if (at < 0 || (e[at - 2] & 0x1F) < 6) return -1;
+        if (at == -1 || (e[at - 2] & 0x1F) < 6) return -1;
         return ((e[at + 3] & 0xFF) >> 5) == 2 ? at + 4 : -1;
     }
 
     /** The Target Min PQ code (0..31) of the version 2 Dolby block, -1 when none. */
     public static int targetMin(byte[] e) {
         int b = minByte(e);
-        return b < 0 ? -1 : (e[b] & 0xFF) >> 3;
+        return b == -1 ? -1 : (e[b] & 0xFF) >> 3;
     }
 
     /**
@@ -119,7 +118,7 @@ public final class EdidDolby {
      */
     public static byte[] withTargetMin(byte[] e, int code) {
         int b = minByte(e);
-        if (b < 0) throw new IllegalArgumentException("no version 2 Dolby block");
+        if (b == -1) throw new IllegalArgumentException("no version 2 Dolby block");
         if (code < 0 || code > targetMin(e)) throw new IllegalArgumentException("Target Min code " + code);
         byte[] c = e.clone();
         c[b] = (byte) ((code << 3) | (c[b] & 0x07));
@@ -128,38 +127,28 @@ public final class EdidDolby {
     }
 
     /**
-     * The gate before a copy of the shared copy set is bound: same size, both parse, the copy's checksums right, at most
-     * {@link #MAX_DIFF} bytes changed and each of them the stock Dolby OUI byte (now 0x00), the CTA checksum or one of
-     * the audio bytes, whose change {@link EdidAudio#onlyAudioChanged} accepts on its own (the copy with the OUI byte
-     * put back). A copy equal to stock passes.
+     * The gate before a copy of the shared copy set is bound: same size, the copy's checksums right, at most
+     * {@link #MAX_DIFF} bytes changed, and with the Dolby bytes put back (the OUI byte that is now 0x00, a Target Min that
+     * went down) it is the stock file again or one whose audio alone changed ({@link EdidAudio#onlyAudioChanged}). A copy
+     * equal to stock passes.
      */
     public static boolean allowed(byte[] stock, byte[] copy) {
         try {
             if (stock == null || copy == null || stock.length != copy.length) return false;
             if (!EdidAudio.checksumsOk(copy)) return false;
-            EdidAudio.Info s = EdidAudio.parse(stock);
-            if (EdidAudio.parse(copy).cta != s.cta) return false;
-            int at = oui(stock), mb = minByte(stock), changed = 0;
-            boolean audio = false;
-            for (int k = 0; k < stock.length; k++) {
-                if (stock[k] == copy[k]) continue;
-                changed++;
-                if (k == at && at >= 0) {
-                    if ((copy[k] & 0xFF) != OUI_OFF) return false;
-                } else if (k == mb && mb >= 0) {
-                    if (((copy[k] ^ stock[k]) & 0x07) != 0) return false;                   // only the Target Min bits
-                    if ((copy[k] & 0xFF) >> 3 > (stock[k] & 0xFF) >> 3) return false;      // a floor only goes down
-                } else if (k != s.cta + BLOCK - 1) {
-                    audio = true;                       // any other byte: EdidAudio's gate decides below
-                }
-            }
+            int changed = 0;
+            for (int k = 0; k < stock.length; k++) if (stock[k] != copy[k]) changed++;
             if (changed > MAX_DIFF) return false;
-            if (!audio) return true;
-            byte[] pcm = copy.clone();
-            if (at >= 0) pcm[at] = stock[at];
-            if (mb >= 0) pcm[mb] = stock[mb];
-            if (at >= 0 || mb >= 0) EdidAudio.fixChecksum(pcm, s.cta);
-            return EdidAudio.onlyAudioChanged(stock, pcm);
+            byte[] back = copy.clone();
+            int at = oui(stock), mb = minByte(stock);
+            if (at != -1 && copy[at] == OUI_OFF) back[at] = stock[at];
+            if (mb != -1) {
+                if ((copy[mb] & 0x07) != (stock[mb] & 0x07)) return false;       // only the Target Min bits
+                if ((copy[mb] & 0xFF) > (stock[mb] & 0xFF)) return false;        // a floor only goes down
+                back[mb] = stock[mb];
+            }
+            EdidAudio.fixChecksum(back, EdidAudio.parse(stock).cta);
+            return Arrays.equals(stock, back) || EdidAudio.onlyAudioChanged(stock, back);
         } catch (IllegalArgumentException e) {
             return false;
         }

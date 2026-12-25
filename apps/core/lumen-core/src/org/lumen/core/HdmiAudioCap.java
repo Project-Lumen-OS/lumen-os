@@ -99,7 +99,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** Held across the unit's slow calls, one at a time; never together with a wait for this object's monitor. */
     private final Object io = new Object();
     private final Dolby dolby = new Dolby();
-    /** the PCM layer: its holder and channel count (0 = none) */
+    /** the PCM layer: its holder and channel count (0 = none, without a holder) */
     private Object holder;
     private int channels;
     /** the Dolby Vision layer: its holder and the inputs whose Dolby Vision is off */
@@ -251,9 +251,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         if (!unit.earcLinked()) return refused(NO_EARC);
         Set<Integer> off;
         int fl;
-        synchronized (this) {
-            if (holder != null && !holder.equals(client)) return refused(BUSY);
-            if (holder != null && ch == channels) return info(client);
+        synchronized (this) {                             // nobody else became the holder since: steps keeps them out
+            if (ch == channels) return info(client);
             off = new TreeSet<>(dvOff);
             fl = floor;
         }
@@ -377,8 +376,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
 
     /** The input on screen reads its files again when they are not what it read last. Under {@link #io}. */
     private void syncShown() {
-        int shown = unit.shownPort();
-        if (shown > 0) reloadIfDue(shown);
+        reloadIfDue(unit.shownPort());                        // 0, no input: nothing is ever wanted there
     }
 
     /** {@code port} reads its files again when they are not what it read last. Under {@link #io}. */
@@ -418,8 +416,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         r.put(CoreProtocol.KEY_EARC, earc);
         r.put(CoreProtocol.KEY_ROUTE, route);
         synchronized (this) {
-            r.put(CoreProtocol.KEY_HELD, holder != null && client != null && client.equals(holder));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && (client == null || !client.equals(holder)));
+            r.put(CoreProtocol.KEY_HELD, client.equals(holder));
+            r.put(CoreProtocol.KEY_BUSY, holder != null && !client.equals(holder));
             r.put(CoreProtocol.KEY_CHANNELS, holder != null ? channels : 2);
             r.put(CoreProtocol.KEY_PORTS, holder != null ? ints(read()) : new int[0]);
         }
@@ -528,9 +526,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
                 synchronized (io) {
                     int ch, fl;
                     synchronized (HdmiAudioCap.this) {
-                        if (dvHolder != null && !dvHolder.equals(client)) return refused(BUSY);
                         if (off.equals(dvOff)) return dvInfo(client);
-                        ch = holder != null ? channels : 0;
+                        ch = channels;
                         fl = floor;
                     }
                     String why = rebind(ch, off, fl, n -> {
@@ -550,18 +547,18 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         }
     }
 
-    /** The Dolby Vision layer goes (of {@code client} only, or of anyone when null): waits for a bind that runs. */
+    /** The Dolby Vision layer of {@code client} goes: waits for a bind that runs. */
     private void dvRelease(String why, Object client) {
         synchronized (this) {
-            if (client != null && !client.equals(dvHolder) && !client.equals(dolby.setting)) return;
+            if (!client.equals(dvHolder) && !client.equals(dolby.setting)) return;
             steps++;
         }
         try {
             synchronized (io) {
                 int ch, fl;
                 synchronized (this) {
-                    if (dvHolder == null || (client != null && !client.equals(dvHolder))) return;
-                    ch = holder != null ? channels : 0;
+                    if (!client.equals(dvHolder)) return;
+                    ch = channels;
                     fl = floor;
                 }
                 String r = rebind(ch, Collections.emptySet(), fl, n -> {
@@ -597,7 +594,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
                 int ch;
                 Set<Integer> off;
                 synchronized (this) {
-                    ch = holder != null ? channels : 0;
+                    ch = channels;
                     off = new TreeSet<>(dvOff);
                 }
                 return rebind(ch, off, code, n -> {
@@ -625,8 +622,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
             r.put(CoreProtocol.KEY_PORTS, dvPorts == null ? new int[0] : ints(dvPorts));
             r.put(CoreProtocol.KEY_OFF, ints(dvOff));
             r.put(CoreProtocol.KEY_PORT, shown);
-            r.put(CoreProtocol.KEY_HELD, dvHolder != null && client != null && client.equals(dvHolder));
-            r.put(CoreProtocol.KEY_BUSY, dvHolder != null && (client == null || !client.equals(dvHolder)));
+            r.put(CoreProtocol.KEY_HELD, client.equals(dvHolder));
+            r.put(CoreProtocol.KEY_BUSY, dvHolder != null && !client.equals(dvHolder));
         }
         return r;
     }

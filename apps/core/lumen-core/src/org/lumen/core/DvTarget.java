@@ -3,8 +3,10 @@ package org.lumen.core;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * The black floor (Tmin) of a Dolby Vision display target file, as the vendor's DV config parser reads it (plain Java,
@@ -43,7 +45,7 @@ public final class DvTarget {
     public static final double MIN = 0.0001, MAX = 0.9999;
     static final String PREFIX = "Tmin = ";
     /** "Tmin = d.dddd": the shape of every Tmin line the vendor writes. */
-    static final int LINE = PREFIX.length() + 6;
+    private static final Pattern LINE = Pattern.compile(PREFIX + "[0-9]\\.[0-9]{4}");
     /** SMPTE ST 2084 constants. */
     private static final double M1 = 2610.0 / 16384, M2 = 2523.0 / 4096 * 128, C1 = 3424.0 / 4096, C2 = 2413.0 / 4096 * 32,
             C3 = 2392.0 / 4096 * 32;
@@ -52,10 +54,7 @@ public final class DvTarget {
 
     /** The value of every Tmin line in file order. IllegalArgumentException for a Tmin line of another shape. */
     public static double[] tmins(byte[] text) {
-        List<int[]> at = lines(text);
-        double[] v = new double[at.size()];
-        for (int k = 0; k < v.length; k++) v[k] = value(text, at.get(k)[0]);
-        return v;
+        return lines(text).stream().mapToDouble(s -> value(text, s)).toArray();
     }
 
     /**
@@ -64,9 +63,8 @@ public final class DvTarget {
      * another shape, or {@code nit} is outside {@link #MIN}..{@link #MAX}.
      */
     public static byte[] withTmin(byte[] text, double nit) {
-        List<int[]> at = lines(text);
-        double[] v = new double[at.size()];
-        java.util.Arrays.fill(v, nit);
+        double[] v = new double[lines(text).size()];
+        Arrays.fill(v, nit);
         return withTmins(text, v);
     }
 
@@ -76,13 +74,13 @@ public final class DvTarget {
      * counts differ.
      */
     public static byte[] withTmins(byte[] text, double[] nit) {
-        List<int[]> at = lines(text);
+        List<Integer> at = lines(text);
         if (at.isEmpty()) throw new IllegalArgumentException("no Tmin line");
         if (nit.length != at.size()) throw new IllegalArgumentException("Tmin lines " + at.size() + " != " + nit.length);
         byte[] c = text.clone();
         for (int k = 0; k < nit.length; k++) {
             byte[] v = format(nit[k]).getBytes(StandardCharsets.US_ASCII);
-            System.arraycopy(v, 0, c, at.get(k)[0] + PREFIX.length(), v.length);
+            System.arraycopy(v, 0, c, at.get(k) + PREFIX.length(), v.length);
         }
         return c;
     }
@@ -95,24 +93,20 @@ public final class DvTarget {
     public static boolean allowed(byte[] base, byte[] copy) {
         if (base == null || copy == null || base.length != copy.length || copy.length == 0) return false;
         if (copy[copy.length - 1] != '\n') return false;
-        int s = 0;
-        while (s < base.length) {
-            int e = s;
-            while (e < base.length && base[e] != '\n') e++;
-            if (!same(base, copy, s, e + (e < base.length ? 1 : 0))) {
-                if (!tminLine(base, s, e) || !tminLine(copy, s, e) || copy[s + PREFIX.length()] != '0') return false;
-                if (e < base.length && copy[e] != base[e]) return false;
-                double v = value(copy, s);
-                if (v < MIN || v > MAX) return false;
-            }
-            s = e + 1;
+        for (int[] l : split(base)) {
+            int s = l[0], e = l[1];
+            if (e < base.length && copy[e] != '\n') return false;
+            if (same(base, copy, s, e)) continue;
+            if (!tminLine(base, s, e) || !tminLine(copy, s, e)) return false;
+            double v = value(copy, s);
+            if (v < MIN || v > MAX) return false;
         }
         return true;
     }
 
     /** True when both files hold the same Tmax lines (the vendor rewrote no screen size into {@code a}). */
     public static boolean sameTmax(byte[] a, byte[] b) {
-        return keyLines(a, "Tmax").equals(keyLines(b, "Tmax"));
+        return tmaxLines(a).equals(tmaxLines(b));
     }
 
     /** True when every Tmin line of {@code text} holds {@code nit} (and there is one). */
@@ -135,8 +129,7 @@ public final class DvTarget {
 
     /** The luminance in nit of a PQ signal (0..1). */
     public static double nit(double pq) {
-        if (pq <= 0) return 0;
-        double e = Math.pow(pq, 1 / M2);
+        double e = Math.pow(Math.max(pq, 0), 1 / M2);
         return 10000.0 * Math.pow(Math.max(e - C1, 0) / (C2 - C3 * e), 1 / M1);
     }
 
@@ -160,65 +153,51 @@ public final class DvTarget {
         return String.format(Locale.ROOT, "%.4f", nit);
     }
 
-    /** The start of every Tmin line (with its end); a line that starts "Tmin" in another shape is refused. */
-    private static List<int[]> lines(byte[] text) {
+    /** The start and the end of every line, the end without its newline; behind the last newline an empty one. */
+    private static List<int[]> split(byte[] text) {
         List<int[]> out = new ArrayList<>();
         int s = 0;
-        while (s < text.length) {
-            int e = s;
-            while (e < text.length && text[e] != '\n') e++;
-            if (startsWith(text, s, e, "Tmin")) {
-                if (!tminLine(text, s, e)) {
-                    throw new IllegalArgumentException("a Tmin line of another shape: "
-                            + new String(text, s, e - s, StandardCharsets.US_ASCII));
-                }
-                out.add(new int[] {s, e});
-            }
-            s = e + 1;
+        for (int k = 0; k < text.length; k++) {
+            if (text[k] != '\n') continue;
+            out.add(new int[] {s, k});
+            s = k + 1;
+        }
+        out.add(new int[] {s, text.length});
+        return out;
+    }
+
+    private static String part(byte[] t, int s, int e) { return new String(t, s, e - s, StandardCharsets.US_ASCII); }
+
+    /** The start of every Tmin line; a line that starts "Tmin" in another shape is refused. */
+    private static List<Integer> lines(byte[] text) {
+        List<Integer> out = new ArrayList<>();
+        for (int[] l : split(text)) {
+            if (!part(text, l[0], l[1]).startsWith("Tmin")) continue;
+            if (!tminLine(text, l[0], l[1])) throw new IllegalArgumentException("a Tmin line of another shape: " + part(text, l[0], l[1]));
+            out.add(l[0]);
         }
         return out;
     }
 
-    /** The KEY lines of a file ("Tmax = 235.3316"), in order. */
-    private static List<String> keyLines(byte[] text, String key) {
+    /** The Tmax lines of a file ("Tmax = 235.3316"), in order. */
+    private static List<String> tmaxLines(byte[] text) {
         List<String> out = new ArrayList<>();
-        int s = 0;
-        while (s < text.length) {
-            int e = s;
-            while (e < text.length && text[e] != '\n') e++;
-            if (startsWith(text, s, e, key + " ") || startsWith(text, s, e, key + "=")) {
-                out.add(new String(text, s, e - s, StandardCharsets.US_ASCII));
-            }
-            s = e + 1;
+        for (int[] l : split(text)) {
+            String line = part(text, l[0], l[1]);
+            if (line.startsWith("Tmax ") || line.startsWith("Tmax=")) out.add(line);
         }
         return out;
     }
 
-    /** text[s..e) is "Tmin = d.dddd" exactly. */
-    private static boolean tminLine(byte[] t, int s, int e) {
-        if (e - s != LINE || !startsWith(t, s, e, PREFIX)) return false;
-        int v = s + PREFIX.length();
-        if (!digit(t[v]) || t[v + 1] != '.') return false;
-        for (int k = v + 2; k < e; k++) if (!digit(t[k])) return false;
-        return true;
-    }
-
-    private static double value(byte[] t, int lineStart) {
-        return Double.parseDouble(new String(t, lineStart + PREFIX.length(), 6, StandardCharsets.US_ASCII));
-    }
-
-    private static boolean startsWith(byte[] t, int s, int e, String p) {
-        if (e - s < p.length()) return false;
-        for (int k = 0; k < p.length(); k++) if (t[s + k] != p.charAt(k)) return false;
-        return true;
-    }
+    /** t[s..e) is "Tmin = d.dddd" exactly. */
+    private static boolean tminLine(byte[] t, int s, int e) { return LINE.matcher(part(t, s, e)).matches(); }
 
     private static boolean same(byte[] a, byte[] b, int s, int e) {
         for (int k = s; k < e; k++) if (a[k] != b[k]) return false;
         return true;
     }
 
-    private static boolean digit(byte b) {
-        return b >= '0' && b <= '9';
+    private static double value(byte[] t, int lineStart) {
+        return Double.parseDouble(part(t, lineStart + PREFIX.length(), lineStart + PREFIX.length() + 6));
     }
 }

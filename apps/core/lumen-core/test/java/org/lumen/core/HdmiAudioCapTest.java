@@ -25,7 +25,7 @@ class HdmiAudioCapTest {
         final List<String> trace = Collections.synchronizedList(new ArrayList<>());
         final Map<String, byte[]> stock = new LinkedHashMap<>();
         volatile Map<String, byte[]> bound;
-        volatile boolean earc = true, bindOk = true, reloadOk = true, bindThrows;
+        volatile boolean earc = true, bindOk = true, reloadOk = true, bindThrows, stockGone;
         volatile int shown;
         /** set: bind (unbind) counts {@code *Inside} down and waits for {@code *Release} (a bridge that takes long) */
         volatile CountDownLatch bindInside, bindRelease, unbindInside, unbindRelease;
@@ -39,8 +39,9 @@ class HdmiAudioCapTest {
 
         @Override public boolean earcLinked() { return earc; }
 
-        @Override public Map<String, byte[]> stock() {
+        @Override public Map<String, byte[]> stock() throws Exception {
             trace.add("stock");
+            if (stockGone) throw new Exception("bridge gone");
             return stock;
         }
 
@@ -111,7 +112,7 @@ class HdmiAudioCapTest {
     @Test void theSameAskAgainChangesNothingAnotherCountRebinds() {
         pcm(MOD, 6);
         u.trace.clear();
-        pcm(MOD, 6);
+        assertThat(pcm(MOD, 6)).containsAtLeast("held", true, "channels", 6);
         assertThat(u.trace).isEmpty();
         u.shown = 1;
         Map<String, Object> r = pcm(MOD, 8);
@@ -309,6 +310,7 @@ class HdmiAudioCapTest {
         main.put("pcm again of the module that binds", () -> answers.add(k.call(MOD, "hdmi_audio.pcm", six)));
         main.put("back of another module", () -> answers.add(k.call(OTHER, "hdmi_audio.back", new LinkedHashMap<>())));
         main.put("eARC up", () -> c.onEarc(true));
+        main.put("no input on screen", () -> c.onPort(0));
         main.put("last", c::last);
         main.put("held", c::held);
         main.put("limits", c::limits);
@@ -384,5 +386,24 @@ class HdmiAudioCapTest {
         cap.onEarc(false);
         assertThat(u.trace).isEmpty();
         assertThat(cap.last()).isEmpty();
+    }
+
+    /** The way back needs no stock file: a bridge that cannot read them any more still takes the copies away. */
+    @Test void theLastLayerGoesWithoutTheStockFiles() {
+        u.shown = 2;
+        pcm(MOD, 6);
+        u.trace.clear();
+        u.stockGone = true;
+        assertThat(call(MOD, "back").get("held")).isEqualTo(false);
+        assertThat(u.trace).containsExactly("unbind", "reload 2 stock EDID").inOrder();
+        assertThat(pcm(MOD, 6).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.EDID);
+        assertThat(u.bound).isNull();
+    }
+
+    @Test void asManyFilesAsAUnitCanHave() {
+        u.stock.clear();
+        for (int k = 0; k < HdmiAudioCap.MAX_FILES; k++) u.stock.put("edid" + k + "_1.bin", EdidAudioTest.stockLike());
+        assertThat(pcm(MOD, 6).get("held")).isEqualTo(true);
+        assertThat(u.bound).hasSize(HdmiAudioCap.MAX_FILES);
     }
 }

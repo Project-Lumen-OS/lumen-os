@@ -249,4 +249,46 @@ class EdidDolbyTest {
         String want = System.getenv("LUMEN_EDID_DV_FILES");
         if (want != null) assertThat(dv).isEqualTo(Integer.parseInt(want));
     }
+
+    /** The OUI alone is a Dolby block; whoever reads on into the timings behind the blocks would find one there too. */
+    @Test void theBlockEndsWithTheDataBlocks() {
+        byte[] bare = EdidAudioTest.blocks(new int[] {0xE4, 0x01, 0x46, 0xD0, 0x00});
+        assertThat(EdidDolby.oui(bare)).isEqualTo(134);
+        assertThat(EdidDolby.minByte(bare)).isEqualTo(-1);
+        assertThat(EdidDolby.hasDv(EdidDolby.withoutDv(bare))).isFalse();
+        assertThat(EdidDolby.oui(EdidAudioTest.blocks(new int[] {0x41, 0x61}, VSVDB))).isEqualTo(-1);
+    }
+
+    /** A version 2 block says its floor in its second own byte: with less it has none. */
+    @Test void theShortestBlockWithAFloor() {
+        byte[] six = EdidAudioTest.blocks(new int[] {0xE6, 0x01, 0x46, 0xD0, 0x00, 0x48, 0x63});
+        assertThat(EdidDolby.targetMin(six)).isEqualTo(12);
+        assertThat(EdidDolby.targetMin(EdidAudioTest.blocks(new int[] {0xE5, 0x01, 0x46, 0xD0, 0x00, 0x48, 0x20}))).isEqualTo(-1);
+    }
+
+    /** A file without LPCM has no audio to change, but its Dolby block may go. */
+    @Test void theGateOfAFileWithoutAudio() {
+        byte[] video = EdidAudioTest.blocks(VSVDB);
+        assertThat(EdidDolby.allowed(video, EdidDolby.withoutDv(video))).isTrue();
+        assertThat(EdidDolby.allowed(new byte[256], video)).isFalse();        // a stock file that is no EDID
+        byte[] near = video.clone();
+        near[128] = 0x10;                                                      // ... though the copy is one, two bytes from it
+        EdidAudio.fixChecksum(near, 128);
+        assertThat(EdidDolby.allowed(near, video)).isFalse();
+    }
+
+    /** Which extension has the data blocks is no audio change, however few bytes it takes. */
+    @Test void theGateHoldsTheCtaBlockInItsPlace() {
+        byte[] stock = Arrays.copyOf(dvLike(), 384);
+        System.arraycopy(stock, 128, stock, 256, 128);
+        stock[128] = 0x10;                                                     // block 1 is another extension with the same bytes
+        EdidAudio.fixChecksum(stock, 128);
+        assertThat(EdidAudio.parse(stock).cta).isEqualTo(256);
+        byte[] copy = stock.clone();
+        copy[128] = 0x02;
+        EdidAudio.fixChecksum(copy, 128);
+        assertThat(EdidAudio.parse(copy).cta).isEqualTo(128);
+        assertThat(EdidDolby.allowed(stock, copy)).isFalse();
+        assertThat(EdidDolby.allowed(copy, stock)).isFalse();
+    }
 }

@@ -32,8 +32,8 @@ public final class EdidAudio {
 
     /** Where the audio of one EDID sits and what it says. Offsets are absolute in the file, -1 = not there. */
     public static final class Info {
-        /** The first CTA-861 extension block. */
-        public final int cta;
+        /** The first CTA-861 extension block, and the end of its data blocks (its first DTD). */
+        public final int cta, end;
         /** The LPCM Short Audio Descriptor (3 bytes) of the Audio Data Block. */
         public final int lpcm;
         /** LPCM: channels (1..8), rates byte, sample sizes byte. */
@@ -45,8 +45,9 @@ public final class EdidAudio {
         /** Short Audio Descriptors of the Audio Data Block. */
         public final int sads;
 
-        Info(int cta, int lpcm, int channels, int rates, int sizes, int spk, int speakers, int sads) {
+        Info(int cta, int end, int lpcm, int channels, int rates, int sizes, int spk, int speakers, int sads) {
             this.cta = cta;
+            this.end = end;
             this.lpcm = lpcm;
             this.channels = channels;
             this.rates = rates;
@@ -61,51 +62,53 @@ public final class EdidAudio {
     public static boolean checksumsOk(byte[] e) {
         if (e == null || e.length < 2 * BLOCK || e.length % BLOCK != 0) return false;
         for (int k = 0; k < HEADER.length; k++) if (e[k] != HEADER[k]) return false;
-        for (int b = 0; b < e.length; b += BLOCK) {
-            int s = 0;
-            for (int k = 0; k < BLOCK; k++) s += e[b + k] & 0xFF;
-            if ((s & 0xFF) != 0) return false;
-        }
+        for (int b = 0; b < e.length; b += BLOCK) if (e[b + BLOCK - 1] != checksum(e, b)) return false;
         return true;
+    }
+
+    /** What the last byte of a block has to be, so that the block's bytes sum up to 0. */
+    private static byte checksum(byte[] e, int block) {
+        int s = 0;
+        for (int k = 0; k < BLOCK - 1; k++) s += e[block + k];
+        return (byte) -s;
+    }
+
+    /** The first CTA-861 extension (rev 3+). */
+    private static int cta(byte[] e) {
+        for (int b = BLOCK; b < e.length; b += BLOCK) if (e[b] == 0x02 && (e[b + 1] & 0xFF) >= 3) return b;
+        throw new IllegalArgumentException("no CTA-861 extension");
     }
 
     /** The audio of {@code e}; IllegalArgumentException when it is no EDID with a CTA-861 (rev 3+) extension. */
     public static Info parse(byte[] e) {
         if (!checksumsOk(e)) throw new IllegalArgumentException("not an EDID with right checksums");
-        int cta = -1;
-        for (int b = BLOCK; b < e.length; b += BLOCK) {
-            if ((e[b] & 0xFF) == 0x02 && (e[b + 1] & 0xFF) >= 3) {
-                cta = b;
-                break;
-            }
-        }
-        if (cta < 0) throw new IllegalArgumentException("no CTA-861 extension");
+        int cta = cta(e);
         int dtd = e[cta + 2] & 0xFF;
         if (dtd != 0 && (dtd < 4 || dtd > BLOCK - 1)) throw new IllegalArgumentException("DTD offset " + dtd);
         int end = cta + (dtd == 0 ? 4 : dtd);
         int lpcm = -1, channels = 0, rates = 0, sizes = 0, spk = -1, speakers = 0, sads = 0;
         for (int p = cta + 4; p < end; ) {
-            int h = e[p] & 0xFF, tag = h >> 5, len = h & 0x1F;
-            if (p + 1 + len > end) throw new IllegalArgumentException("data block past the DTDs at " + (p - cta));
+            int h = e[p] & 0xFF, tag = h >> 5, len = h & 0x1F, next = p + 1 + len;
+            if (next > end) throw new IllegalArgumentException("data block past the DTDs at " + (p - cta));
             if (tag == 1) {
                 if (len % 3 != 0) throw new IllegalArgumentException("audio block length " + len);
-                for (int s = p + 1; s < p + 1 + len; s += 3) {
+                for (int s = p + 1; s < next; s += 3) {
                     sads++;
                     int format = (e[s] >> 3) & 0x0F;
-                    if (format == FORMAT_LPCM && lpcm < 0) {
+                    if (format == FORMAT_LPCM && lpcm == -1) {
                         lpcm = s;
                         channels = (e[s] & 0x07) + 1;
                         rates = e[s + 1] & 0x7F;
                         sizes = e[s + 2] & 0x07;
                     }
                 }
-            } else if (tag == 4 && len >= 3 && spk < 0) {
+            } else if (tag == 4 && len >= 3 && spk == -1) {
                 spk = p + 1;
                 speakers = (e[spk] & 0xFF) | (e[spk + 1] & 0xFF) << 8;
             }
-            p += 1 + len;
+            p = next;
         }
-        return new Info(cta, lpcm, channels, rates, sizes, spk, speakers, sads);
+        return new Info(cta, end, lpcm, channels, rates, sizes, spk, speakers, sads);
     }
 
     /** The speaker layout that goes with {@code channels} of LPCM: 2.0, 5.1 or 7.1; -1 for any other count. */
@@ -126,16 +129,16 @@ public final class EdidAudio {
      */
     public static byte[] withPcm(byte[] stock, int channels, int rates) {
         int speakers = speakersFor(channels);
-        if (speakers < 0) throw new IllegalArgumentException("channels " + channels);
+        if (speakers == -1) throw new IllegalArgumentException("channels " + channels);
         if ((rates & ~RATES_ALL) != 0) throw new IllegalArgumentException("rates " + rates);
         Info i = parse(stock);
-        if (i.lpcm < 0) throw new IllegalArgumentException("no LPCM descriptor");
-        if (i.spk < 0) throw new IllegalArgumentException("no speaker allocation block");
+        if (i.lpcm == -1) throw new IllegalArgumentException("no LPCM descriptor");
+        if (i.spk == -1) throw new IllegalArgumentException("no speaker allocation block");
         byte[] e = stock.clone();
         e[i.lpcm] = (byte) ((FORMAT_LPCM << 3) | (channels - 1));
         if (rates != 0) e[i.lpcm + 1] = (byte) rates;
-        e[i.spk] = (byte) (speakers & 0xFF);
-        e[i.spk + 1] = (byte) ((speakers >> 8) & 0xFF);
+        e[i.spk] = (byte) speakers;
+        e[i.spk + 1] = 0;                                 // no layout of these has a speaker of the second byte
         fixChecksum(e, i.cta);
         return e;
     }
@@ -149,7 +152,7 @@ public final class EdidAudio {
         try {
             if (stock == null || copy == null || stock.length != copy.length) return false;
             Info s = parse(stock), c = parse(copy);
-            if (s.lpcm < 0 || s.spk < 0 || c.lpcm != s.lpcm || c.spk != s.spk || c.cta != s.cta) return false;
+            if (s.lpcm == -1 || s.spk == -1 || c.lpcm != s.lpcm || c.spk != s.spk || c.cta != s.cta) return false;
             if (((copy[c.lpcm] >> 3) & 0x0F) != FORMAT_LPCM || (copy[c.lpcm] & 0x80) != 0) return false;
             if (c.channels < 2 || c.sads != s.sads || (c.speakers & SPK_FL_FR) == 0) return false;
             for (int k = 0; k < stock.length; k++) {
@@ -163,9 +166,5 @@ public final class EdidAudio {
         }
     }
 
-    static void fixChecksum(byte[] e, int block) {
-        int s = 0;
-        for (int k = 0; k < BLOCK - 1; k++) s += e[block + k] & 0xFF;
-        e[block + BLOCK - 1] = (byte) ((256 - (s & 0xFF)) & 0xFF);
-    }
+    static void fixChecksum(byte[] e, int block) { e[block + BLOCK - 1] = checksum(e, block); }
 }

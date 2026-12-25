@@ -98,6 +98,9 @@ class DvTargetTest {
         assertThrows(IllegalArgumentException.class, () -> DvTarget.withTmin(UNIT, 0.00004));
         assertThrows(IllegalArgumentException.class, () -> DvTarget.withTmin(UNIT, 1.0));
         assertThat(DvTarget.all(shape, 0.005)).isFalse();
+        assertThat(DvTarget.all(noLine, 0.005)).isFalse();
+        assertThrows(IllegalArgumentException.class, () -> DvTarget.tmins(bytes("[Global]\nTmin\n")));
+        assertThat(DvTarget.tmins(bytes("[Global]\nTm"))).isEmpty();                // cut off in the middle of a line
         assertThat(DvTarget.withTmin(UNIT, DvTarget.MIN)).isNotNull();
         assertThat(DvTarget.withTmin(UNIT, DvTarget.MAX)).isNotNull();
     }
@@ -210,5 +213,39 @@ class DvTargetTest {
 
     static byte[] bytes(String s) {
         return s.getBytes(StandardCharsets.US_ASCII);
+    }
+
+    /** A file whose last line has no newline: its Tmin is read, but a copy of it never passes the gate. */
+    @Test void aFileWithoutItsLastNewline() {
+        byte[] cut = bytes("[Global]\nTmax = 235.3316\nTmin = 0.1000");
+        assertThat(DvTarget.tmins(cut)).isEqualTo(new double[] {0.1});
+        assertThat(DvTarget.allowed(cut, DvTarget.withTmin(cut, 0.005))).isFalse();
+        assertThat(DvTarget.allowed(cut, bytes("[Global]\nTmax = 235.3316\nTmin = 0.100\n"))).isFalse();
+        assertThat(DvTarget.allowed(bytes("a\nb\n"), bytes("a b\n"))).isFalse();        // two lines made one
+    }
+
+    @Test void theScreenSizeIsWhateverTheTmaxLinesSay() {
+        assertThat(DvTarget.sameTmax(bytes("Tmax = 1.0\nTmin = 0.1000\n"), bytes("Tmin = 0.0050\nTmax = 1.0\n"))).isTrue();
+        assertThat(DvTarget.sameTmax(bytes("Tmax=1.0\n"), bytes("Tmax=2.0\n"))).isFalse();
+        assertThat(DvTarget.sameTmax(bytes("Tmax = 1.0\n"), bytes("Tmaxx = 1.0\n"))).isFalse();
+        assertThat(DvTarget.sameTmax(bytes("TmaxNote 1\n"), bytes("TmaxNote 2\n"))).isTrue();      // another key
+        assertThat(DvTarget.sameTmax(bytes("Tmax = 1.0\nTmax = 2.0\n"), bytes("Tmax = 1.0\n"))).isFalse();
+    }
+
+    /** The highest and the lowest floor of the EDID, and a code that is no floor. */
+    @Test void theEdidFloorAtItsEnds() {
+        byte[] s = stockLikeDv();
+        assertThat(EdidDolby.targetMin(EdidDolby.compose(s, 0, false, 0))).isEqualTo(0);
+        assertThat(EdidDolby.targetMin(EdidDolby.withTargetMin(s, 0))).isEqualTo(0);
+        assertThat(EdidDolby.withTargetMin(s, 12)).isEqualTo(s);
+        HdmiAudioCapTest.FakeUnit u = new HdmiAudioCapTest.FakeUnit();
+        u.stock.clear();
+        u.stock.put("edid14_1.bin", stockLikeDv());
+        HdmiAudioCap cap = new HdmiAudioCap(u);
+        assertThat(cap.floor(31)).isNull();                          // above the stock floor: nothing to bind
+        assertThat(cap.floor()).isEqualTo(31);
+        assertThat(u.bound).isNull();
+        assertThat(cap.floor(0)).isNull();
+        assertThat(EdidDolby.targetMin(u.bound.get("edid14_1.bin"))).isEqualTo(0);
     }
 }

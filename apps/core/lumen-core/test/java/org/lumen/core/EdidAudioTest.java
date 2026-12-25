@@ -297,4 +297,51 @@ class EdidAudioTest {
             }
         }
     }
+
+    /** The stock-like file with these data blocks (header and payload) in place of its own, and what stands right behind them. */
+    static byte[] blocks(int[] blocks, int... behind) {
+        byte[] e = stockLike();
+        Arrays.fill(e, 132, 256, (byte) 0);
+        for (int k = 0; k < blocks.length; k++) e[132 + k] = (byte) blocks[k];
+        for (int k = 0; k < behind.length; k++) e[132 + blocks.length + k] = (byte) behind[k];
+        e[130] = (byte) (4 + blocks.length);
+        EdidAudio.fixChecksum(e, 128);
+        return e;
+    }
+
+    @Test void theDescriptorsAreReadBitByBit() {
+        EdidAudio.Info i = EdidAudio.parse(blocks(new int[] {0x23, 0x0D, 0x07, 0x05, 0x83, 0x4F, 0x01, 0x00}));
+        assertThat(new int[] {i.lpcm, i.channels, i.rates, i.sizes}).isEqualTo(new int[] {133, 6, 0x07, 0x05});
+        assertThat(new int[] {i.spk, i.speakers}).isEqualTo(new int[] {137, 0x014F});
+        assertThat(new int[] {i.cta, i.end}).isEqualTo(new int[] {128, 140});
+    }
+
+    /** The first LPCM descriptor and the first speaker block count, as for a source. */
+    @Test void aSecondDescriptorIsNotTheOne() {
+        EdidAudio.Info i = EdidAudio.parse(blocks(new int[] {0x26, 0x09, 0x7F, 0x07, 0x0F, 0x07, 0x01, 0x83, 0x01, 0, 0, 0x83, 0x4F, 0, 0}));
+        assertThat(new int[] {i.lpcm, i.channels, i.sads, i.spk, i.speakers}).isEqualTo(new int[] {133, 2, 2, 140, 1});
+        i = EdidAudio.parse(blocks(new int[] {0x82, 0x01, 0x00, 0x83, 0x0F, 0, 0}));      // too short to be a speaker block
+        assertThat(new int[] {i.lpcm, i.spk, i.speakers}).isEqualTo(new int[] {-1, 136, 0x0F});
+    }
+
+    @Test void aSpeakerOfTheSecondByteGoesWithTheOthers() {
+        byte[] stock = blocks(new int[] {0x23, 0x09, 0x7F, 0x07, 0x83, 0x01, 0x05, 0x00});
+        byte[] e = EdidAudio.withPcm(stock, 6, 0);
+        assertThat(EdidAudio.parse(e).speakers).isEqualTo(EdidAudio.SPK_5_1);
+        assertThat(EdidAudio.onlyAudioChanged(stock, e)).isTrue();
+    }
+
+    /** The data blocks may be none, or fill the whole block up to its checksum; not one byte may run over. */
+    @Test void theDataBlocksUpToTheirEnd() {
+        assertThat(EdidAudio.parse(blocks(new int[0])).sads).isEqualTo(0);
+        int[] full = new int[123];
+        for (int p = 0; p < 96; p += 32) full[p] = 0x7F;                      // three blocks of 31 bytes and one of 26
+        full[96] = 0x7A;
+        byte[] e = blocks(full);
+        assertThat(e[130]).isEqualTo((byte) 127);
+        assertThat(EdidAudio.parse(e).end).isEqualTo(255);
+        full[96] = 0x7B;
+        IllegalArgumentException x = assertThrows(IllegalArgumentException.class, () -> EdidAudio.parse(blocks(full)));
+        assertThat(x).hasMessageThat().isEqualTo("data block past the DTDs at 100");
+    }
 }
