@@ -38,10 +38,10 @@ sport 9, colour accuracy 29, bright 40, performance 5, Dolby Vision bright and d
 iris has no dynamic step (f/2.0 to f/7.0). Off with the reason in `menu.json`: zoom and lens shift windows (its tree
 opens other SystemUI windows), lens memory, level angles, remote focus picture, projection mode, the automatic mode
 switch and the style filter (no node). Rainbow reduction: node and feature on (`devices/_menu/stock_anti_rbe.tsv`).
-Iris light: link unread (`devices/_menu/stock_iris_light.tsv`, no xgimipq.db in a report).
-Light level, iris and dynamic black: off until a full dump. The projector app offers them only on a model with its
-StockLight row (the f/2.0 picture modes of its own `G0153/pq` database); without it it fails closed, so the profile
-and ModelMenu.G0153 turn the three rows off and the app's host tests check exactly that
+Iris light: not offered, the lock of the light at f/5.5 and f/7 is unread (no xgimipq.db in a report).
+Light level, iris and dynamic black: off until a full dump. The projector app offers them only on a model with a
+`light` row in its `hal/stock_rows.tsv`, and that waits for the f/2.0 picture modes of its own `G0153/pq` database. So the
+profile and the row `absent` turn the three rows off, and the app's host tests check exactly that
 (`apps/LumenProjector/host/activity/test/family_gaps.tsv`, check `light`). Four corner keystone and keystone reset are off
 too: what their calls do on this model is not proven without its own files. A row that is off sends nothing: the call
 gate of the model (`ModelMenu.NO_CALLS`) refuses the calls of zoom, lens shift, projection mode, corners and keystone

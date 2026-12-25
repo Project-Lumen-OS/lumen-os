@@ -25,7 +25,7 @@ recipes, the gmpf hash rule of the G0170 (`GmpfModel.G0168`).
 ## Its own data
 - Settings tree `settings_tree_product_athena35pro`: the G0170 tree `athena35ultrahl` node for node but four nodes:
   the colour temperature `image_mode_4_color_temp_athena35` (the same vendor values 0, 16, 24, 17; 17 named balanced as
-  on the G0155, warm on the G0170: `ModelMenu.G0168`, `menu.json`) and the keystone nodes `auto_keystone_ak3`,
+  on the G0155, warm on the G0170: `hal/picture_modes.tsv`, `menu.json`) and the keystone nodes `auto_keystone_ak3`,
   `projection_area_self_adapt`, `curtain_projection_self_adapt` without `_diana` (the same Lumen rows). The single
   iris, motion compensation without the original frame and the rs30 line rows are the G0170 ones.
 - Model props (`image/g0168_model_prop.txt`): the G0170 file but its product name and unique id, and no
@@ -34,11 +34,10 @@ recipes, the gmpf hash rule of the G0170 (`GmpfModel.G0168`).
   tilt-shift, zoom control 6, HumanDetect SOURCE_MODE 4, dynamic black type 3) with its own calibration (motor steps,
   laser currents, EDIDs, white balance); feature.xml: every key Lumen reads equals the G0170 one.
 - Picture database `G0168/pq/xgimipq.db` (its own file, sha256 ffaa1ff2): the iris rule Lumen reads (row 5: no iris
-  but f/2.0 in picture modes 5, 25 and 40) as on the G0170, so the same light rows (`StockLight.RS30_SINGLE_IRIS`).
+  but f/2.0 in picture modes 5, 25 and 40) as on the G0170, so the same light rows (`vendors/xgimi/lines/rs30/hal/stock_rows.tsv`).
   It lacks the G0170 row 7 (a picture mode 5, 25 or 40 refused while the iris is not f/2.0), which Lumen reads on no
   model, and its lumens_mode / lens_mode links differ (rows 91, 92, 210, 220, 221): the vendor's own light mode.
-  Rainbow reduction, picture hold and iris light rows: `devices/_menu/stock_anti_rbe.tsv`, `stock_pq_hold.tsv`,
-  `stock_iris_light.tsv`.
+  Rainbow reduction and picture hold rows: `devices/_menu/stock_anti_rbe.tsv`, `stock_pq_hold.tsv`.
 
 Needs a live check on a unit (not provable from the package): the iris values on the wall, the zoom, shift and
 pan-tilt rows with its own motor ranges, the B872C remote, the wall colour camera.

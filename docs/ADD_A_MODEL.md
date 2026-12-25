@@ -150,6 +150,7 @@ For the list in the workflow of the images run `./gradlew :image-plan:imageForms
 |---|---|
 | `devices/g0990/stock.tsv` | the facts, each with the file of the firmware that it was read from |
 | `vendors/xgimi/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it |
+| `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the model or its line, on the MT9681 | what the original menu and light have. Add the code to the rows of its line only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black |
 | `devices/_menu/stock_anti_rbe.tsv` | does the original menu have a switch against the rainbow effect? |
 | `devices/_image/cec_stock.tsv` | the digest of the HDMI-CEC settings, then `python3 -B tools/devices/cec_defaults.py write` |
 | `apps/core/lumen-menu/test/snapshots` | the menu as text: `sh apps/core/lumen-menu/test/run.sh --update`. Read what it has written. |

@@ -260,7 +260,7 @@ final class ModelMenu {
     static {
         CALLS_OF.put(FeatureId.ZOOM, Arrays.asList("zoomControl", "zoomStart", "zoomFinish", "setOpticalZoomStep",
                 "setDigitalZoomStep", "getZoomStepRange", "getCurrentZoomStep2", "SetOpticalZoomLimitStep",
-                "GetCurrentZoomLimitStep", "setTiltShiftMove", "getTiltShiftMovePositionPercentage",
+                "GetCurrentZoomLimitStep", "setTiltShiftMove", "getTiltShiftMovePositionPercentage", "getTiltShiftMoveStatus",
                 "getTiltShiftCurPositionInfo", "setTiltShiftKstAlgInfo", "setTiltShiftCompensation",
                 "getShiftProfessionalMode", "getUitiltShiftSwithStatus", "setPushPullScreenState"));
         CALLS_OF.put(FeatureId.PROJECTION_MODE, Arrays.asList("getProjectorPutMode", "setProjectorPutMode"));

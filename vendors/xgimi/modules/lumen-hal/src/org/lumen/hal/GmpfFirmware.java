@@ -21,7 +21,7 @@ public enum GmpfFirmware {
     /**
      * The AI contrast switch stays in the stock menu while HDR content plays (GmTvManager 156 / 157, in every table). The
      * settings app of the overseas builds has it so since v1.3.38, the one with the subtitle masks. The X50 has the same
-     * v1.3.38 hash and hides the switch there, so the model decides too (ModelMenu.AI_CONTRAST_IN_HDR).
+     * v1.3.38 hash and hides the switch there, so the model decides too (ModelMenu.aiContrastInHdr).
      */
     AI_CONTRAST_IN_HDR(GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
     /**

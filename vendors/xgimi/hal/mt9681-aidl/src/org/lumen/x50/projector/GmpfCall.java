@@ -207,7 +207,7 @@ enum GmpfCall implements AidlTransport.Method {
     GET_AI_CONTRAST_STATUS(GmpfIface.TV, HalCodes.TV_GET_AI_CONTRAST_STATUS, "getAIContrastStatus", "0"),
     SET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_STATUS, "setRainbowReductionStatus", "0..1"),
     GET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_STATUS, "getRainbowReductionStatus", "-"),
-    // the TITAN rainbow reduction mode (ModelMenu.TITAN, stock dianahy* picture_anti_rbe_mode_standard / _enhanced)
+    // the TITAN rainbow reduction mode (stock dianahy* picture_anti_rbe_mode_standard / _enhanced)
     SET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_LEVEL, "setRainbowReductionLevel", "0..1"),
     GET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_LEVEL, "getRainbowReductionLevel", "-"),
     SWITCH_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_SWITCH_DISP_COLOR_SPACE, "switchDispColorSpace", "1..4;7"),

@@ -28,5 +28,5 @@ config folder comparison: the design notes.
   Installer 1.0.4 and later). Trial only on every stock version (no installer.conf).
 - HAL: the X50 apps and allow lists unchanged, `org.lumen.hal.GmpfModel.TITAN_NOIR` with `GmpfHash.TITAN_RULE` (one build with
   the Pro). Blobs: set `x50-v1264-c` (the v1.2.99 eye-protection pair).
-- Menu: `menu.json` = the Pro's rows (the same stock tree and feature.xml), picture modes `ModelMenu.TITAN`.
+- Menu: `menu.json` = the Pro's rows (the same stock tree and feature.xml), picture modes `vendors/xgimi/lines/titan/hal/picture_modes.tsv`.
 - `app/*.layers`: the recipes of devices/h0062/app with this profile.

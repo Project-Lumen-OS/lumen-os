@@ -219,7 +219,7 @@ public enum FeatureId {
     /**
      * the user's option "Allow lowering brightness at F5.5 and F7" (MT9681 models whose stock iris has f5.5 and f7,
      * whose xgimipq.db forces the light level 10 there: settings_t_chain aperture_f_num 55 / 70 -> lumens_level 10, and
-     * whose unit's own laser tables are read there: devices/_menu/stock_iris_light.tsv): on, the light level row stays open
+     * whose unit's own laser tables are read there: the lumens_mode rows of the model's hal/stock_rows.tsv): on, the light level row stays open
      * at f5.5 and f7 from 1 up to the device's top level there (MenuState.top: never above the stock light) and the
      * adapter sends the user's one level for the narrow iris after each forced 10; the dynamic iris keeps holding it;
      * off = stock ({@link IrisRule})

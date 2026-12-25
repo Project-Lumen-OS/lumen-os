@@ -28,8 +28,8 @@ What the line shares with the RS30 family: the arm32 base and recipe of the G015
 the kernel line, the boot HAL, fstab, the VNDK and the gmpf table of the G0155 v1.1.42 (`research/aidl_codes_v131.tsv`,
 `GmpfHash.MIRA_RULE`: lens memory at ProjectorFocusManager 107..111, isKeystoneAdjusted, no rainbow reduction). Its own
 data: the line's menu layer (`mira.menu.json`: its picture modes, colour temperature, the rows its trees lack), the blob
-allow list (`image/mira_blobs_allow.txt`), each model's stock model props, wall colour and tree rows, and the model
-rows of the X50 app (ModelMenu.MIRA / AURA_3, StockLight.MIRA / AURA_3).
+allow list (`image/mira_blobs_allow.txt`), each model's stock model props, wall colour and tree rows, and what the
+projector app needs to know of the stock (`hal/picture_modes.tsv`, `hal/stock_rows.tsv`, the AURA 3 Max has its own in `devices/g0104/hal`).
 
 Open, needs a unit: eye protection (feature.xml support_human_detect_source_type 0: what the stock switch watches), the
 stock rows Lumen has none for (auxiliary curtain alignment, flat wall adaptation, focus at power on and after a move,

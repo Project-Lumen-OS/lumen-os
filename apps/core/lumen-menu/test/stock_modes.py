@@ -42,8 +42,8 @@ NOT_PORTED = {
 }
 # modes a model's Lumen list leaves out on purpose
 LEFT_OUT = {
-    "dianapro": {"performance": "Sequences.PICTURE_MODES: stock asks first with its warning and a Boost switch"},
-    "dianamax": {"performance": "Sequences.PICTURE_MODES: stock asks first with its warning and a Boost switch"},
+    "dianapro": {"performance": "vendors/xgimi/lines/x50/hal/picture_modes.tsv: stock asks first with its warning and a Boost switch"},
+    "dianamax": {"performance": "vendors/xgimi/lines/x50/hal/picture_modes.tsv: stock asks first with its warning and a Boost switch"},
     "bollywood": {"dv_bright": "feature.xml support_dolby_vision false", "dv_dark": "feature.xml support_dolby_vision false"},
     "bollywoodpro": {"dv_bright": "feature.xml support_dolby_vision false", "dv_dark": "feature.xml support_dolby_vision false"},
 }

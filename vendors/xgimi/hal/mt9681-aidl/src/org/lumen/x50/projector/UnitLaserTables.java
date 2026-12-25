@@ -205,8 +205,8 @@ final class UnitLaserTables {
              * v1.2.11: wbElecsEN_LENS_THREE_SEG_iris0LvL&lt;0|1350&gt;_iris1LvL&lt;1000..200|66&gt;.json,
              * zoom segments = aperture.ini apertureOnZoomRatio_1 / _2 = 0 / 1.35). Read only where the step name is
              * absent. Whether the vendor of that line really drives these files is NOT proven yet (no live
-             * getWBInsKey line from it): the option stays off there by its model data (vendors/xgimi/lines/rs30-flagship/hal/stock_rows.tsv
-             * tables = none) until a live log shows the key.
+             * getWBInsKey line from it): the option stays off there by its model data (no lumens_mode rows in
+             * vendors/xgimi/lines/rs30-flagship/hal/stock_rows.tsv) until a live log shows the key.
              */
             String perMilleName(int perMille) {
                 return "wbElecs" + LENS + "_iris0LvL" + zoom + "_iris1LvL" + perMille + ".json";
