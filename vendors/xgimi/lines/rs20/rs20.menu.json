@@ -11,6 +11,7 @@
     }
   },
   "off": {
+    "focus.guide": "the stock focus page has the picture of the remote (remote_focus_img_guide), but which remote these models ship with is not known yet (vendors/xgimi/remotes/focus_guide.tsv)",
     "keystone.wall_color": "the camera of an RS 20 is not read yet (devices/_family/rs20/wallcolor.conf)"
   }
 }

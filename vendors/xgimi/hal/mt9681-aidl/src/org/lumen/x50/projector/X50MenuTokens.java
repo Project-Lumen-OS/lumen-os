@@ -177,7 +177,8 @@ final class X50MenuTokens {
 
     static HalToggle toggleOf(FeatureId feature) {
         switch (feature) {
-            case KEYSTONE_REALTIME: return HalToggle.MOVE_AK;
+            case KEYSTONE_REALTIME:
+            case KEYSTONE_ON_MOVE: return HalToggle.MOVE_AK;
             case KEYSTONE_ON_POWER: return HalToggle.POWER_ON_AK;
             case KEYSTONE_CURTAIN: return HalToggle.SCREEN_ALIGN;
             case KEYSTONE_OBSTACLE: return HalToggle.OBSTACLE;

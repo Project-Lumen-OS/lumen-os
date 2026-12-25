@@ -111,6 +111,20 @@ def focus_up(groups, features):
     return out
 
 
+def offered(rows, features):
+    """The rows of a group without the focus rows that this model does not have: models of one line share the page."""
+    out = []
+    for r in rows:
+        if isinstance(r, dict):
+            r = dict(r, groups=[dict(g, rows=[x for x in g["rows"] if x in features]) for g in r["groups"]])
+            if not any(g["rows"] for g in r["groups"]):
+                continue
+        elif r.startswith("focus.") and r not in features:
+            continue
+        out.append(r)
+    return out
+
+
 def derive(tree, nodes):
     """The Lumen groups [(header or None, [features])] of one stock projection_screen list."""
     groups, cur, after_sub = [], None, False
@@ -202,7 +216,7 @@ def main(argv):
             print("FAIL stock order %s: stock %r names no tree of test/stock/projection_screen.json" % (dev, order.get("stock")))
             bad = 1
             continue
-        have = [(g.get("header"), g["rows"]) for g in order["groups"]]
+        have = [(g.get("header"), offered(g["rows"], prof.get("features", {}))) for g in order["groups"]]
         same = True
         for t in names:
             want = focus_up(derive(t, trees[t]), prof.get("features", {}))

@@ -22,7 +22,8 @@ final class Z9xKeystoneRows extends Z9xRows {
         final boolean on = "on".equals(v);
         switch (f) {
             case KEYSTONE_REALTIME:                                       // QPC:980
-                write("585 real-time keystone " + on, (g, g2) -> { g.setMoveAk(on); return null; }, cb);
+            case KEYSTONE_ON_MOVE:                                        // the same switch in the T10 stock tree
+                write("585 keystone after a move " + on, (g, g2) -> { g.setMoveAk(on); return null; }, cb);
                 return true;
             case KEYSTONE_ON_POWER:
                 write("552 power-on keystone " + on, (g, g2) -> { g.setPowerOnAk(on); return null; }, cb);

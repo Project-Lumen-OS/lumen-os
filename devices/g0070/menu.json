@@ -26,7 +26,8 @@
     "network.hotspot": {
       "name": "Lumen T10",
       "iface": "ap0"
-    }
+    },
+    "keystone.on_move": {}
   },
   "off": {
     "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",

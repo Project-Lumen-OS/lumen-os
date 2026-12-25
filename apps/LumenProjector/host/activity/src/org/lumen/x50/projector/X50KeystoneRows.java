@@ -35,7 +35,12 @@ final class X50KeystoneRows extends X50Rows {
 
     void readSwitches(MenuState.Builder b) {
         for (FeatureId f : SWITCHES) {
-            read(b, x -> x.on(f, hal.get(toggleOf(f))));
+            read(b, x -> {
+                boolean on = hal.get(toggleOf(f));
+                x.on(f, on);
+                // the same vendor switch, as the stock trees without real-time keystone name it
+                if (f == FeatureId.KEYSTONE_REALTIME) x.on(FeatureId.KEYSTONE_ON_MOVE, on);
+            });
         }
     }
 

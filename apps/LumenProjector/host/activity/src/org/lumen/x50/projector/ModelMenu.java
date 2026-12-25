@@ -39,9 +39,9 @@ enum ModelMenu {
             new String[]{"native", "bt2020", "p3", "bt709"}, X50ThreeD.SIX, Family.NONE),
     /**
      * RS30 Ultra Max: Sequences.RS30_PICTURE_MODES; colour temperature with balanced and the gamut with Adobe RGB
-     * (settings_tree_product_athena35ultramax: image_mode_4_color_temp_athena35, picture_gamut_athenaultra), and its own
-     * stock row the X50 tree does not have:
-     * screen displacement with the pan-tilt head (move_only); stock analysis The RS30 Pro
+     * (settings_tree_product_athena35ultramax: image_mode_4_color_temp_athena35, picture_gamut_athenaultra), and
+     * screen displacement with the pan-tilt head (move_only; the X50 and TITAN trees list that node too, whether their
+     * stock shows it on a projector without the head is not known). The RS30 Pro
      * Flagship G0171 and the RS30 Ultra Flagship G0169 have the same tree (settings_tree_product_athena35profs and
      * athena35ultrafs = athena35ultramax node for node).
      */
@@ -109,12 +109,12 @@ enum ModelMenu {
      * MIRA 4K and 4K Pro (settings_tree_product_bollywood / bollywoodpro, v1.3.1, the mira line layer): Sequences.
      * MIRA_PICTURE_MODES, no Dolby Vision (feature.xml support_dolby_vision false), colour temperature 0 / 16 / 24 of
      * image_mode_4_color_temp_bollywood, the RS30 gamut node picture_gamut_athenaultra, 3D without frame packing. Its
-     * stock has none of the zoom, the real time and curtain keystone rows, the screen rotation, the level angles and smart
-     * focus (projection_screen: auto_keystone_ak3, auxiliary_curtain_alignment, flat_wall_adapt instead, both open), and
+     * stock has none of the zoom, the real time and curtain keystone rows (keystone after a move instead:
+     * displacement_autoKeystone_v5), the screen rotation, the level angles and smart focus (projection_screen: auto_keystone_ak3, auxiliary_curtain_alignment, flat_wall_adapt instead, both open), and
      * its eye protection is off in Lumen (support_human_detect_source_type 0: no person detection Lumen can watch).
      */
     MIRA(new String[]{"ai", "sport", "cinema", "gorgeous", "eye_care", "office", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.MIRA_PICTURE_MODES, false, Family.with(),
+            Sequences.MIRA_PICTURE_MODES, false, Family.with(FeatureId.KEYSTONE_ON_MOVE),
             new String[]{"standard", "movie", "d65"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.MIRA_ABSENT, GmpfModel.MIRA_4K, GmpfModel.MIRA_4K_PRO),
     /**
@@ -122,7 +122,7 @@ enum ModelMenu {
      * temperature of image_mode_4_color_temp_oscar (17 named fresh), the MIRA projection page and eye protection rule.
      */
     AURA_3(new String[]{"ai", "sport", "color_accuracy", "cinema", "gorgeous", "filmmaker", X50MenuTokens.PM_IMAX, "office", X50MenuTokens.PM_PERFORMANCE},
-            Sequences.AURA_PICTURE_MODES, true, Family.with(),
+            Sequences.AURA_PICTURE_MODES, true, Family.with(FeatureId.KEYSTONE_ON_MOVE),
             new String[]{"standard", "movie", "d65", "fresh"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
             X50ThreeD.FIVE, Family.MIRA_ABSENT, GmpfModel.AURA_3_MAX);
 

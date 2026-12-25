@@ -238,7 +238,7 @@ final class HidlMenuRules {
         b.on(FeatureId.POWER_ON_AC, in.powerOnAc);
         b.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
         // ---- focus + keystone
-        b.on(FeatureId.KEYSTONE_REALTIME, in.moveAk).on(FeatureId.KEYSTONE_ON_POWER, in.powerOnAk)
+        b.on(FeatureId.KEYSTONE_REALTIME, in.moveAk).on(FeatureId.KEYSTONE_ON_MOVE, in.moveAk).on(FeatureId.KEYSTONE_ON_POWER, in.powerOnAk)
                 .on(FeatureId.KEYSTONE_CURTAIN, in.curtain).on(FeatureId.KEYSTONE_OBSTACLE, in.obstacle)
                 .on(FeatureId.FOCUS_SMART, in.smartAf);
         // ---- projection
@@ -442,6 +442,7 @@ final class HidlMenuRules {
             case GAME_ALLM:                                   // QPC:1430
                 return in == null || in.allm == null ? SILENT : null;
             case KEYSTONE_REALTIME:                           // QPC:979
+            case KEYSTONE_ON_MOVE:
                 return in == null ? null : rule(PanelRules.realtimeKeystone(in.rules()), false);
             case KEYSTONE_ROTATION:                           // QPC:973
                 return in == null ? null : rule(PanelRules.keystone(in.rules()), false);

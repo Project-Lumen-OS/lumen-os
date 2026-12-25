@@ -14,8 +14,8 @@
   },
   "after": {"picture.mode": "settings.colour_vision", "picture.color_temp": "picture.mode"},
   "off": {
-    "keystone.rotation": "AidlMenuFeatures has no KEYSTONE_ROTATION: not on this model's stock tree or hardware (kept off as before)",
-    "keystone.realtime": "AidlMenuFeatures has no KEYSTONE_REALTIME: not on this model's stock tree or hardware (kept off as before)",
+    "keystone.rotation": "the stock tree has it (picture_screen_rotation): off until its calls are checked on a unit of this HAL",
+    "keystone.realtime": "the stock trees have keystone after a move instead (displacement_autoKeystone_v5, the row keystone.on_move)",
     "picture.ai_contrast": "AidlMenuFeatures has no PICTURE_AI_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
     "picture.super_res": "AidlMenuFeatures has no PICTURE_SUPER_RES: not on this model's stock tree or hardware (kept off as before)",
     "sound.enhancement": "kept off as before although AidlMenuFeatures knows the row: check the stock tree",

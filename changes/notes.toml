@@ -43,6 +43,32 @@ jmgo = "kd11cn"
 "rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
 "z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
 
+# ---------------------------------------------------------------- since the betas of 25 December
+[[note]]
+id = "keystone-after-move"
+day = "2026-12-26"
+for = "mira aura t10"
+from = "geometry-rows-1225.md"
+en = "The Keystone page has the switch Keystone after a move, as the system of XGIMI does."
+ru = "На странице трапеции появился переключатель «Трапеция после перемещения», как в системе XGIMI."
+short = ["Keystone after a move.", "Трапеция после перемещения."]
+
+[[note]]
+id = "remote-focus-picture"
+day = "2026-12-26"
+for = "z9x"
+from = "geometry-rows-1225.md"
+en = "The focus settings show where the focus key of the remote is."
+ru = "В настройках фокуса видно, где на пульте кнопка фокуса."
+
+[[note]]
+id = "projection-now"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "geometry-rows-1225.md"
+en = "Projection with Auto switched on: Table, Ceiling and Rear projection start from how the projector stands now, not from an older position."
+ru = "Проекция при включённом «Авто»: стол, потолок и обратная проекция считаются от того, как проектор стоит сейчас, а не от старого положения."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

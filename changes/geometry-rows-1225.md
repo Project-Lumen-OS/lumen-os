@@ -1,0 +1,3 @@
+- MIRA 4K, MIRA 4K Pro, AURA 3 Max and T10: the Keystone page has the stock switch Keystone after a move. Checked by tests, not yet on a projector.
+- Z9X and Play 6: the focus settings show the picture of the remote with its focus key, as the stock does.
+- Z9X, D7X Pro, RS 20, T10 and Play 6: Projection asks the projector how it stands right before the change. With Auto on the row could start from an old position. Checked by tests, not yet on a projector.
