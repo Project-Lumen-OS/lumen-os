@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable;
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
@@ -28,12 +29,14 @@ public class NamedResources extends ShadowResources {
     private static final Map<Integer, String> NAMES = new HashMap<>();
     private static final Map<String, Integer> IDS = new HashMap<>();
     private static final Map<String, String> TEXTS = new HashMap<>();
+    private static final Map<String, Supplier<Drawable>> PICTURES = new HashMap<>();
 
     @RealObject private Resources real;
 
     /** The names behind the ids of {@code r}, a generated R class. */
     public static void use(Class<?> r) {
         TEXTS.clear();
+        PICTURES.clear();
         try {
             for (Class<?> type : r.getClasses()) {
                 for (Field f : type.getFields()) {
@@ -49,6 +52,9 @@ public class NamedResources extends ShadowResources {
     /** The texts behind these names until the next {@link #use}, for a test that reads the strings of a language itself. */
     public static void texts(Map<String, String> texts) { TEXTS.putAll(texts); }
 
+    /** The picture behind this name until the next {@link #use}, for a test that looks at what is drawn. */
+    public static void picture(String name, Supplier<Drawable> drawn) { PICTURES.put(name, drawn); }
+
     @Implementation
     protected CharSequence getText(int id) {
         String name = NAMES.get(id);
@@ -63,7 +69,7 @@ public class NamedResources extends ShadowResources {
 
     @Implementation
     protected Drawable getDrawable(int id, Resources.Theme theme) {
-        if (NAMES.containsKey(id)) return new ColorDrawable();
+        if (NAMES.containsKey(id)) return PICTURES.getOrDefault(NAMES.get(id), ColorDrawable::new).get();
         return Shadow.directlyOn(real, Resources.class, "getDrawable", ClassParameter.from(int.class, id),
                 ClassParameter.from(Resources.Theme.class, theme));
     }
