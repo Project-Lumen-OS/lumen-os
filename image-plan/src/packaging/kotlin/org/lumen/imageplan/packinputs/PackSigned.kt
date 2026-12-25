@@ -80,6 +80,8 @@ internal class PackSigning(private val sources: PackSources, private val inputs:
     private val base = sources.places.tree.resolve(BaseTree.TREE_NAME)
     private val files = PackFiles(inputs.final, sources.placed, change.contents, base)
     private val seen = files.seen()
+    /** The packages of the base that lost their signature with a fix of layer/base-fixes.tsv. */
+    private val fixed = sources.tables.unfixed.map { dirPolicyKey(prefix, it.path) }.toSet()
 
     val order: SignOrder = run {
         val rows = seen.mapNotNull { seen -> asked(SIGNING, seen.path) { row(seen) } }
@@ -94,7 +96,7 @@ internal class PackSigning(private val sources: PackSources, private val inputs:
             return SignOrderRow(seen.path, seen.kind, role, payload.sha256, payload.length, inner)
         }
         if (seen.kind == SignSeen.APK) return when (val certificate = seen.certificate) {
-            null -> if (seen.path in inputs.apps) row(rules.own) else throw SignRefused("it has no signature, and it is no package of Lumen OS")
+            null -> if (seen.path in inputs.apps || seen.path in fixed) row(rules.own) else throw SignRefused("it has no signature, and it is no package of Lumen OS")
             else -> rules.role(certificate)?.let { row(it) }
         }
         val inner = seen.inner.mapNotNull { (path, certificate) -> (try { rules.role(certificate ?: throw SignRefused("no signature")) } catch (refused: SignRefused) { throw SignRefused("the package $path in the module: ${refused.why}") })?.let { path to it } }.toMap()
