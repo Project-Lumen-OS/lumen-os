@@ -92,13 +92,13 @@ import java.util.function.Supplier;
 
 /**
  * The shared quick panel D of every projector: the card, the popups, the All
- * settings pages and the light slider, built ONLY from the device profile (MenuSpec) and driven ONLY through the
- * device adapter (ProjectorFeatures). It never calls a HAL and never asks which projector it runs on. A feature the
- * profile does not name gets nothing; a row whose value the device did not read shows no value (never invented).
+ * settings pages and the light slider, built ONLY from the device profile (MenuSpec). It shows the values of the
+ * {@link FeatureStore} and hands it every change; it keeps none of them, never calls a HAL and never asks which projector it
+ * runs on. A feature the profile does not name gets nothing; a row whose value the device did not read shows no value (never
+ * invented).
  *
  * <p>v3 carries every behaviour of the Z9X 1.0.10 quick panel, now for every device: the
- * stock questions ({@link ProjectorFeatures#confirm}) and refusals ({@link ProjectorFeatures#blocked}, one note per
- * press, the slider does not move), the runtime rows (hidden, option subsets, runtime labels, placeholders, tile
+ * stock questions and refusals ({@link Answer}, one note per press, the slider does not move), the runtime rows (hidden, option subsets, runtime labels, placeholders, tile
  * values, notes: {@link MenuState}), Boost with two presses beyond the top level and two to leave it, the light-off
  * with two presses below the lowest level ({@link SliderOff}), the slim
  * brightness bar, the game popup (mode radios and the rest of the game page), the remembered tile across opens,

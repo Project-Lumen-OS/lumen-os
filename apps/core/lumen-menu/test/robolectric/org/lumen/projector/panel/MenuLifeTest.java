@@ -114,6 +114,31 @@ public final class MenuLifeTest {
         return row;
     }
 
+    /** Play 6 lets its menu go when nothing of it is left, and only then; one that a screen comes back to is the menu again. */
+    @Test
+    public void theOwnerHearsWhenNothingOfTheMenuIsLeft() {
+        List<String> said = new ArrayList<>();
+        MenuController m = menu();
+        m.setOwner(new MenuController.Owner() {
+            @Override public void opens(MenuController x) { said.add("opens"); }
+            @Override public void idle(MenuController x) { said.add("idle"); }
+        });
+        m.show((String) null);
+        assertThat(said).containsExactly("opens");
+        m.closeThen(() -> said.add("the action"));             // the menu is gone before the action behind it runs
+        idle(5_000);
+        assertThat(said).containsExactly("opens", "the action", "idle").inOrder();
+        said.clear();
+        idle(60_000);
+        device.sectionRefusal = Note.of("lumen_m_toast_failed");
+        m.show(MenuSpec.GAME);
+        assertThat(said).containsExactly("idle");              // refused after a read: no window came
+        m.dispose();
+        device.sectionRefusal = null;
+        m.show(MenuSpec.GAME);
+        assertThat(said).contains("opens");
+    }
+
     /** A module's rows are made anew for every menu; those of the menu before it are let go. */
     @Test
     public void theRowsOfOthersHearThatTheMenuIsGone() {

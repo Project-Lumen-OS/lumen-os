@@ -18,6 +18,7 @@
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
 //                    ModelGuardTest: what its vendor client refuses on a model without the row
+//                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors
@@ -84,7 +85,8 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
-    "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java")
+    "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java",
+    "org/lumen/core/android/ModuleMenu.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)

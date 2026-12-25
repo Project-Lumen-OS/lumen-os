@@ -458,14 +458,6 @@ public final class MenuSpecTest {
 
     /** The screensaver rows of each model. That the menu's own rows are there and keep what they are given: ModuleRowsTest. */
     static void moduleRows(Path root) throws Exception {
-        check(FeatureId.SOUND_KEY_TONE.is(Trait.OWN)
-                && FeatureId.SETTINGS_COLOUR_VISION.is(Trait.OWN)
-                && FeatureId.FOCUS_GUIDE.is(Trait.OWN) && FeatureId.FOCUS_GUIDE.own(),
-                "key sounds, colour vision and the focus picture are module rows");
-        check(!FeatureId.FOCUS_GUIDE.is(Trait.OWN) && !FeatureId.SOUND_KEY_TONE.is(Trait.OWN),
-                "the focus picture takes no value, the key sounds are a setting");
-        check(FeatureId.SETTINGS_SCREENSAVER_NOW.is(Trait.OWN_SCREEN)
-                && FeatureId.SETTINGS_SCREENSAVER_DELAY.is(Trait.OWN), "the screensaver rows are module rows");
         // stock trees (stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
         // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model); the Z9X
         // and HB keep their own screensaver page in Projector settings
