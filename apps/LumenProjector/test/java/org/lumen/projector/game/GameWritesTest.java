@@ -97,6 +97,15 @@ public final class GameWritesTest {
         assertThat(vendor.writes()).containsExactly("vrr=1", "pic=3", "keystone reset").inOrder();
     }
 
+    /** The row Game speed of the HB is there with the game mode off too: a style would change the picture of a film. */
+    @Test
+    void withoutAGameOnlyTheKeystoneFollows() {
+        vendor.runs = false;
+        speed(on(StockSteps.aidl()), GameState.TOP_HFR);
+        lane.run(5_000);
+        assertThat(vendor.writes()).containsExactly("speed=2", "keystone reset").inOrder();
+    }
+
     @Test
     void theHbLeavesTopSpeedWithoutVrr() {
         vendor.has.put("vrr", 1);

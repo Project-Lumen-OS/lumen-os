@@ -55,6 +55,8 @@ public abstract class MenuTrace extends GmpfSession {
     private static final int APPS = 0, HDMI_1 = 1, GAME_PICTURE = 4;
     /** Rows that the store of the menu has from elsewhere. */
     private static final EnumSet<FeatureId> NOT_HERE = EnumSet.of(FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_RECENTS);
+    /** A speed that the vendor does not take is given up by then. */
+    private static final long SPEED_WAIT_MS = 6_000;
     /** The first of a read of everything: the source, the signal and the picture mode. */
     private static final int READ_BEGINS = 3;
     private static final Map<FeatureId, String[]> CHOICES = new EnumMap<>(FeatureId.class);
@@ -346,6 +348,7 @@ public abstract class MenuTrace extends GmpfSession {
         else menu.set(f, v, r -> out[0] = r);
         settled();
         run(1_500);
+        if (out[0] == null) run(SPEED_WAIT_MS);
         settled();
         Result r = out[0];
         String what = r == null ? "no answer" : r.kind + (r.reason == null ? "" : " " + r.reason) + (r.note == null ? "" : " note " + text(r.note))

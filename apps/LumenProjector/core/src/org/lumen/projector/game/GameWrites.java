@@ -113,8 +113,9 @@ public final class GameWrites {
                 end(done, h2, back);
                 if (steps.resends && level) step("after the game speed", AFTER_SPEED_MS, (h3, b) -> { }, h3 -> {
                     source(h3, src);
-                    open(h3, src);
-                    resend(h3, src, (h4, line) -> { if (corner && h4 != null) cornerOrLog(h4); });
+                    Line last = (h4, line) -> { if (corner && h4 != null) cornerOrLog(h4); };
+                    if (runs(h3)) resend(h3, src, false, last);
+                    else last.line(h3, "no game");
                 });
             });
         });
@@ -250,8 +251,10 @@ public final class GameWrites {
         read(r, h, GameItem.VRR, x -> x.vrr(port));
         read(r, h, GameItem.PICTURE, x -> x.gamePicture(port));
         Integer style = r.value(GameItem.PICTURE);
-        if (style != null) read(r, h, GameItem.DARK, x -> x.darkBoost(style, port) ? 1 : 0);
-        else forget(GameItem.DARK);
+        read(r, h, GameItem.DARK, x -> {
+            if (style == null) throw new Refused("no style");
+            return x.darkBoost(style, port) ? 1 : 0;
+        });
         read(r, h, GameItem.SUPER_RESOLUTION, GameHal::aisr);
         read(r, h, GameItem.SOUND, GameHal::gameSound);
         read(r, h, GameItem.HDR, GameWrites::hdrMode);
@@ -274,8 +277,6 @@ public final class GameWrites {
         if (gate(i) != Gate.CLOSED) gates.put(i, ok ? Gate.OPEN : Gate.UNKNOWN);
         return ok ? raw : NONE;
     }
-
-    private void forget(GameItem i) { if (gate(i) != Gate.CLOSED) gates.put(i, Gate.UNKNOWN); }
 
     Gate gate(GameItem i) {
         if (!steps.has(i)) return Gate.UNKNOWN;
@@ -326,45 +327,40 @@ public final class GameWrites {
 
     // ================================================================== sent again
 
-    /** VRR and the style can go out again without an open menu: their getters are asked first. */
-    private void open(GameHal h, int src) {
-        read(h, GameItem.VRR, x -> x.vrr(src));
-        read(h, GameItem.PICTURE, x -> x.gamePicture(src));
-    }
-
     /** What {@link #resend} did, for the log. */
     private interface Line {
         void line(GameHal h, String line);
     }
 
     /**
-     * Stock afterGameModeApi: VRR and the style of the game picture sent again as their getters read, the style not over the user's
-     * own values of the game picture ({@link GamePicture}).
+     * Stock afterGameModeApi: VRR and the style of the game picture sent again as their getters read. {@code always}: the style goes
+     * out over the user's own values of the game picture too ({@link GamePicture}).
      */
-    private void resend(GameHal h, int src, Line then) { resend(h, src, GamePicture.styleMay(src, h::hdrType), then); }
-
-    private void resend(GameHal h, int src, boolean style, Line then) {
-        String vrr = gate(GameItem.VRR) == Gate.OPEN ? " vrr" : "";
-        String pic = gate(GameItem.PICTURE) != Gate.OPEN ? "" : style ? " pic" : " (the user's own values of the game picture lead, no pic)";
-        again(h, GameItem.VRR, x -> x.vrr(src), src, true, (h2, b) -> {
+    private void resend(GameHal h, int src, boolean always, Line then) {
+        again(h, GameItem.VRR, x -> x.vrr(src), src, (h2, vrr) -> {
             if (h2 == null) { then.line(null, "the HAL went away"); return; }
-            again(h2, GameItem.PICTURE, x -> x.gamePicture(src), src, style, (h3, b2) -> {
+            String sent = vrr == NONE ? "sent" : "sent vrr";
+            if (!always && !GamePicture.styleMay(src, h2::hdrType)) {
+                contrastAgain(h2);
+                then.line(h2, sent + " (the user's own values of the game picture lead, no pic)");
+                return;
+            }
+            again(h2, GameItem.PICTURE, x -> x.gamePicture(src), src, (h3, pic) -> {
                 if (h3 != null) contrastAgain(h3);
-                then.line(h3, "sent" + vrr + pic);
+                then.line(h3, pic == NONE ? sent : sent + " pic");
             });
         });
     }
 
-    private void again(GameHal h, GameItem i, Get get, int src, boolean may, Done then) {
-        if (!may || gate(i) != Gate.OPEN) { then.done(h, NONE); return; }
-        int raw = read(h, i, get);
+    /** {@code then} gets {@link #NONE} when nothing was sent. */
+    private void again(GameHal h, GameItem i, Get get, int src, Done then) {
+        int raw = gate(i) == Gate.CLOSED ? NONE : read(h, i, get);
         if (raw == NONE) { then.done(h, NONE); return; }
         int value = GameSteps.plain(i, raw);
         try {
             readBack(h, i, value, send(h, i, value, src), then);
         } catch (Exception e) {
             lane.log(i.key + " again: " + e);
-            forget(i);
             then.done(h, NONE);
         }
     }
@@ -388,18 +384,12 @@ public final class GameWrites {
      * style again, while a game runs on HDMI {@code port}. {@code then}: on the HAL thread, what was sent and what the vendor reads.
      */
     public void reassert(int port, Consumer<String> then) {
-        ingame("game picture", port, then, h -> {
-            open(h, port);
-            resend(h, port, (h2, line) -> then.accept(line + " | " + facts(h2, port)));
-        });
+        ingame("game picture", port, then, h -> resend(h, port, false, (h2, line) -> then.accept(line + " | " + facts(h2, port))));
     }
 
     /** The style again, whatever leads: after a reset of the picture mode in a game, which the vendor does not load by itself. */
     public void styleAgain(int port, Consumer<String> then) {
-        ingame("game picture style", port, then, h -> {
-            open(h, port);
-            resend(h, port, true, (h2, line) -> then.accept(line + " | " + facts(h2, port)));
-        });
+        ingame("game picture style", port, then, h -> resend(h, port, true, (h2, line) -> then.accept(line + " | " + facts(h2, port))));
     }
 
     private void ingame(String what, int port, Consumer<String> then, GameLane.Job job) {

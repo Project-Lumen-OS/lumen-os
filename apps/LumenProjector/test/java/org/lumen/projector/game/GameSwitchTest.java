@@ -21,8 +21,12 @@ public final class GameSwitchTest {
         vendor.has.put("speed", GameState.BASIC_HFR);
         assertThat(GameSwitch.set(vendor, GameState.ON)).isTrue();
         assertThat(vendor.calls()).containsExactly("speed?", "speed=1", "type=manual", "game=on").inOrder();
+    }
+
+    @Test
+    void aSpeedThatIsNoneIsNotSent() throws Exception {
         vendor.has.put("speed", 9);
-        GameSwitch.set(vendor, GameState.ON);
+        assertThat(GameSwitch.set(vendor, GameState.ON)).isTrue();
         assertThat(vendor.writes()).containsExactly("type=manual", "game=on").inOrder();
     }
 
