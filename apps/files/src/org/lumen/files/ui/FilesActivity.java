@@ -74,6 +74,7 @@ import org.lumen.files.open.Opener;
 import org.lumen.icons.Icons;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.page.Ask;
 import org.lumen.ui.theme.Theme;
 
 import java.io.File;
@@ -141,7 +142,7 @@ public class FilesActivity extends Activity {
     private Sheet mSheet;
     /** The apps picked with "Always" in the Open with list. */
     private Defaults mDefaults;
-    private Prompt mPrompt;
+    private Ask mPrompt;
 
     private final BroadcastReceiver mMedia = new BroadcastReceiver() {
         @Override
@@ -343,8 +344,11 @@ public class FilesActivity extends Activity {
         mSheet.lost = this::lost;
         mDefaults = new Defaults(this);
         mRoot.addView(mSheet, new FrameLayout.LayoutParams(-1, -1));
-        mPrompt = new Prompt(this);
-        mPrompt.lost = this::lost;
+        if (mPrompt == null) {                      // one card for the life of the screen: a running job keeps it when the theme changes
+            mPrompt = new Ask(this, p);
+            mPrompt.whenLost(this::lost);
+        }
+        mPrompt.palette(p);
         mRoot.addView(mPrompt, new FrameLayout.LayoutParams(-1, -1));
         mRoot.setBackgroundColor(p.bg);
         setContentView(mRoot);
@@ -880,11 +884,8 @@ public class FilesActivity extends Activity {
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (mPrompt.shown()) {
             if (k == KeyEvent.KEYCODE_BACK) {
-                if (down && e.getRepeatCount() == 0) {
-                    if (mPrompt.busy()) mPrompt.cancel();
-                    else mPrompt.hide();
-                    refocus();
-                }
+                mPrompt.dispatchKeyEvent(e);
+                if (!mPrompt.shown()) refocus();
                 return true;
             }
             return trap(e, mPrompt) || super.dispatchKeyEvent(e);
@@ -1206,7 +1207,7 @@ public class FilesActivity extends Activity {
     private void askRename(Fs fs, Entry e) {
         String parent = fs.parent(e.path);
         if (parent == null) return;
-        mPrompt.form(getString(R.string.files_rename), null, new Prompt.Field[]{new Prompt.Field(getString(R.string.net_name), e.name, "", false)},
+        mPrompt.form(getString(R.string.files_rename), null, new Ask.Field[]{new Ask.Field(getString(R.string.net_name), e.name, "")},
                 getString(R.string.save), getString(R.string.files_cancel), v -> {
                     String n = v[0].trim();
                     if (n.equals(e.name)) {
@@ -1226,7 +1227,7 @@ public class FilesActivity extends Activity {
                     return null;
                 });
         int dot = e.dir() ? e.name.length() : Names.stem(e.name).length();
-        mPrompt.selectStem(dot);
+        mPrompt.select(dot);
     }
 
     private boolean taken(String name) {
@@ -1250,7 +1251,7 @@ public class FilesActivity extends Activity {
             return;
         }
         String name = Names.free(getString(R.string.files_new_folder), this::taken);
-        mPrompt.form(getString(R.string.files_new_folder), null, new Prompt.Field[]{new Prompt.Field(getString(R.string.net_name), name, "", false)},
+        mPrompt.form(getString(R.string.files_new_folder), null, new Ask.Field[]{new Ask.Field(getString(R.string.net_name), name, "")},
                 getString(R.string.files_create), getString(R.string.files_cancel), v -> {
                     String n = v[0].trim();
                     NameProblem p = Names.check(n, this::taken);
@@ -1271,7 +1272,7 @@ public class FilesActivity extends Activity {
                     });
                     return null;
                 });
-        mPrompt.selectStem(name.length());
+        mPrompt.select(name.length());
     }
 
     private void askUnpack(Fs fs, Entry e) {
@@ -1519,11 +1520,11 @@ public class FilesActivity extends Activity {
 
     private void serverForm(NetServers.Server s, boolean isNew) {
         String addr = s.port == Smb2.DEFAULT_PORT ? s.host : s.host + ":" + s.port;
-        Prompt.Field[] f = {
-                new Prompt.Field(getString(R.string.net_address), addr, getString(R.string.net_address_hint), false),
-                new Prompt.Field(getString(R.string.net_login), s.login, getString(R.string.net_login_hint), false),
-                new Prompt.Field(getString(R.string.net_password), s.password == null ? "" : s.password, "", true),
-                new Prompt.Field(getString(R.string.net_share), s.share, getString(R.string.net_all_shares), false)};
+        Ask.Field[] f = {
+                new Ask.Field(getString(R.string.net_address), addr, getString(R.string.net_address_hint)),
+                new Ask.Field(getString(R.string.net_login), s.login, getString(R.string.net_login_hint)),
+                new Ask.Field(getString(R.string.net_password), s.password == null ? "" : s.password, "").secret(),
+                new Ask.Field(getString(R.string.net_share), s.share, getString(R.string.net_all_shares))};
         mPrompt.form(getString(isNew ? R.string.net_add : R.string.net_edit), getString(R.string.net_sub), f, getString(R.string.net_connect),
                 getString(R.string.files_cancel), v -> {
                     String host = v[0].trim();
@@ -1570,7 +1571,7 @@ public class FilesActivity extends Activity {
 
     private void askSearch() {
         Nav.Loc t = mNav.top();
-        mPrompt.form(getString(R.string.files_search), null, new Prompt.Field[]{new Prompt.Field(getString(R.string.files_search_hint), "", "", false)},
+        mPrompt.form(getString(R.string.files_search), null, new Ask.Field[]{new Ask.Field(getString(R.string.files_search_hint), "", "")},
                 getString(R.string.files_search), getString(R.string.files_cancel), v -> {
                     String q = v[0].trim();
                     if (Search.norm(q).isEmpty()) return getString(R.string.files_name_empty);

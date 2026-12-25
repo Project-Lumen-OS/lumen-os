@@ -92,13 +92,12 @@ ok(si == ['SystemProperties.set(Engine.FW_CONSENT, FwConsent.request(planId, fwA
    "startInstall(): the consent to the copy, the statistics choice for the installed system (lumen-privacy Choice), "
    "confirm, writing state, request, then the locked screen: %s" % si)
 # the XGIMI files dialog (live G0130 2026-11-18: it was skipped and the install stopped): asked unless the check said 0,
-# Allow names the plan shown, Not now has the focus, every Install press starts without an allowance
+# Allow names the plan shown, every Install press starts without an allowance (Not now has the focus: AskTest of lumen-ui)
 cf = body(ia, "void confirm()") or []
 ok(cf[:3] == ['fwAllowedFor = "";', 'SystemProperties.set(Engine.FW_CONSENT, "");',
               'if (!FwConsent.ask(SystemProperties.get(Engine.FW_PLAN, ""))) { confirmErase(); return; }']
-   and "fwAllowedFor = shown;" in cf and "final String shown = planId;" in cf
-   and "d.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();   // Not now has the focus" in cf,
-   "confirm(): the XGIMI files dialog unless nothing is copied, Allow names the plan shown, Not now focused: %s" % cf)
+   and "fwAllowedFor = shown;" in cf and "final String shown = planId;" in cf,
+   "confirm(): the XGIMI files dialog unless nothing is copied, Allow names the plan shown: %s" % cf)
 tw = body(ia, "void toWriteScreen()") or []
 ok(tw[:4] == ["try {", "startActivity(new Intent(this, WriteActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));",
               "finish();", "} catch (RuntimeException e) {"], "toWriteScreen(): WriteActivity in a new task, this screen closes")

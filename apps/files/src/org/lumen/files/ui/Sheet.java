@@ -13,6 +13,7 @@ import android.widget.TextView;
 
 import org.lumen.icons.Icons;
 import org.lumen.ui.Palette;
+import org.lumen.ui.page.Ask;
 import org.lumen.ui.theme.Theme;
 
 import java.util.List;
@@ -143,20 +144,12 @@ public final class Sheet extends FrameLayout {
         return i;
     }
 
+    /** The focus goes back to the row the panel was opened on; the action then refocuses whatever it changed. */
     public void hide() {
-        give(mBack, lost);
+        Ask.giveBack(mBack, lost);
         mBack = null;
         setVisibility(GONE);
         mRows.removeAllViews();
-    }
-
-    /**
-     * The focus goes back to the row the panel was opened on before the panel's own rows go, else Android would hand it
-     * to the first view of the screen (the Search pill). The action then refocuses whatever it changed.
-     */
-    static void give(View back, Runnable lost) {
-        if (back != null && back.isAttachedToWindow() && back.isShown()) back.requestFocus();
-        else if (lost != null) lost.run();
     }
 
     /** Keeps the focus inside the panel while it is up. */

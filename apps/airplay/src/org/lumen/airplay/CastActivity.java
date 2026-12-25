@@ -5,9 +5,9 @@
  *
  * Left: the name phones and computers list, then the rows, named and ordered as the cards on the right (one text
  * each, cast_airplay / cast_miracast): AirPlay, Miracast, the code on the screen, ask before connecting, the device
- * name, then the AirPlay and Miracast picture rows and the licences with the source offer. This page is the only
- * settings page of both receivers: the old AirPlay settings screen is gone (its addresses org.lumen.airplay.SETTINGS
- * and MAIN + INFO are this activity's), the Miracast one only redirects here (org.lumen.miracast SettingsActivity).
+ * name, then the AirPlay and Miracast picture rows and the licences with the source offer. This page is the settings
+ * page of both receivers: the addresses org.lumen.airplay.SETTINGS and MAIN + INFO are this activity's, and the page of
+ * the Miracast receiver (org.lumen.miracast SettingsActivity) sends the user here where this app is installed.
  * Right: one card per receiver with a short how-to and its state:
  * AirPlay (this app), screen mirroring (org.lumen.miracast, read and switched through its control provider, only where
  * the image has the sink and the unit has Wi-Fi Direct) and DLNA (Lumen Play is the renderer). The decisions are
@@ -19,7 +19,6 @@
 package org.lumen.airplay;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -36,18 +35,15 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.provider.Settings;
-import android.text.InputType;
 import android.util.Log;
 import android.Manifest;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Toast;
 import android.widget.TextView;
 
 import org.lumen.airplay.cast.CardState;
@@ -57,6 +53,7 @@ import org.lumen.airplay.cast.Receiver;
 import org.lumen.icons.Icons;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
+import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.ThemeDimen;
@@ -160,7 +157,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         // the old Miracast address asks for the name field (Home's rename): open it at once, once
         if ("name".equals(getIntent().getStringExtra(EDIT))) {
             getIntent().removeExtra(EDIT);
-            editProjectorName();
+            dialogs.editName(this::saveName);
         }
     }
 
@@ -467,7 +464,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
             row(getString(R.string.access_fixed), Prefs.validPin(fp) ? fp : "", 0, v -> dialogs.editFixedPin(false));
         }
         if (sinkRows) row(getString(R.string.cast_row_ask), null, sink.ask ? 1 : 2, v -> setSink("set_ask", !sink.ask));
-        row(getString(R.string.set_name), Prefs.name(this), 0, v -> editProjectorName());
+        row(getString(R.string.set_name), Prefs.name(this), 0, v -> dialogs.editName(this::saveName));
         header(getString(R.string.cast_airplay));
         boolean k4 = prefs.getBoolean(Prefs.QUALITY_4K, Prefs.DEF_QUALITY_4K);
         if (ModelData.get(this).mirror4k) {                   // the model data: only where the chip decodes 4K HEVC
@@ -483,7 +480,7 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
         if (pm != NativeBridge.PIN_OFF || !Prefs.trusted(prefs).isEmpty()) {   // trusted devices exist only with a code
             row(getString(R.string.set_forget), getString(R.string.trusted_count, Prefs.trusted(prefs).size()), 0, v -> {
                 AirPlayService.forgetTrusted(this);
-                Toast.makeText(this, R.string.forget_done, Toast.LENGTH_SHORT).show();
+                TvFocus.toast(this, R.string.forget_done, false);
                 refresh();
             });
         }
@@ -616,23 +613,6 @@ public final class CastActivity extends Activity implements AirPlayService.Liste
      * both follow it, so one name shows on every phone and computer. The AirPlay-only name is dropped; if the system
      * refuses the write, the name stays an AirPlay-only one (the old behaviour of the AirPlay settings).
      */
-    private void editProjectorName() {
-        EditText et = new EditText(this);
-        et.setSingleLine(true);
-        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        et.setText(Prefs.name(this));
-        et.setSelectAllOnFocus(true);
-        FrameLayout f = new FrameLayout(this);
-        f.setPadding(px(Theme.Space.PAGE_PAD_H_CAST), px(Theme.Space.PAGE_PAD_V_CAST_EDIT_PROJECTOR_NAME), px(Theme.Space.PAGE_PAD_H_CAST), 0);
-        f.addView(et);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.set_name)
-                .setView(f)
-                .setPositiveButton(android.R.string.ok, (d, w) -> saveName(Prefs.sanitizeName(et.getText().toString())))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
     private void saveName(String n) {
         if (n.isEmpty()) return;
         SharedPreferences.Editor e = prefs.edit();

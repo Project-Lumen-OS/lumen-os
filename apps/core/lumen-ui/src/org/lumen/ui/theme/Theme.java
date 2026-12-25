@@ -355,7 +355,6 @@ public final class Theme {
         @ThemeColor public static final int BLACK_ART_ZOOM_TAB_ON = 0xE6000000;
         @ThemeColor public static final int WHITE_GLOW_VOICE_A = 0x26FFFFFF;
         @ThemeColor public static final int WHITE_GLOW_VOICE_B = 0xCCFFFFFF;
-        @ThemeColor public static final int WHITE_HAIRLINE_CAST = 0x33FFFFFF;
         @ThemeColor public static final int WHITE_HAIRLINE_CUE = 0x1FFFFFFF;
         @ThemeColor public static final int BLACK_HAIRLINE_FIT_GUIDE = 0x66000000;
         @ThemeColor public static final int WHITE_HAIRLINE_GAME = 0x80FFFFFF;
@@ -367,7 +366,6 @@ public final class Theme {
         @ThemeColor public static final int BLACK_INK_FIT_GUIDE = 0xE6000000;
         @ThemeColor public static final int WHITE_INK_HOME = 0xE6FFFFFF;
         @ThemeColor public static final int WHITE_MUTED_AIRPLAY = 0xB3FFFFFF;
-        @ThemeColor public static final int WHITE_MUTED_CAST = 0xCCFFFFFF;
         @ThemeColor public static final int WHITE_MUTED_CUE = 0xCCFFFFFF;
         @ThemeColor public static final int WHITE_MUTED_DREAM = 0x8CFFFFFF;
         @ThemeColor public static final int BLACK_MUTED_FIT_GUIDE_CARD = 0x66000000;
@@ -411,7 +409,6 @@ public final class Theme {
         @ThemeColor public static final int BLACK_SHADOW_PANEL = 0xCC000000;
         @ThemeColor public static final int BLACK_SHADOW_QPD = 0x4D000000;
         @ThemeColor public static final int BLACK_SHADOW_SLIDER = 0x59000000;
-        @ThemeColor public static final int WHITE_TINT_CAST = 0x33FFFFFF;
         @ThemeColor public static final int WHITE_TINT_CUE_A = 0x2EFFFFFF;
         @ThemeColor public static final int WHITE_TINT_CUE_CHIP_FILL = 0x24FFFFFF;
         @ThemeColor public static final int WHITE_TINT_GAME_CHIP = 0x14FFFFFF;
@@ -626,8 +623,6 @@ public final class Theme {
         @ThemeAlpha public static final float GLOW_VOICE_A = 0.15f;
         /** Variant of GLOW: OrbView:74. */
         @ThemeAlpha public static final float GLOW_VOICE_B = 0.8f;
-        /** Variant of HAIRLINE: PromptOverlay:192. */
-        @ThemeAlpha public static final float HAIRLINE_CAST = 0.2f;
         /** Variant of HAIRLINE: PlayCueView:138. */
         @ThemeAlpha public static final float HAIRLINE_CUE = 0.12f;
         /** Variant of HAIRLINE: CurtainAlignOverlay:165,184. */
@@ -658,8 +653,6 @@ public final class Theme {
         @ThemeAlpha public static final float INK_HOME = 0.9f;
         /** Variant of MUTED: MirrorActivity:403. */
         @ThemeAlpha public static final float MUTED_AIRPLAY = 0.7f;
-        /** Variant of MUTED: PromptOverlay:203. */
-        @ThemeAlpha public static final float MUTED_CAST = 0.8f;
         /** Variant of MUTED: PlayCueView:143. */
         @ThemeAlpha public static final float MUTED_CUE = 0.8f;
         /** Variant of MUTED: ClockView:83,84. */
@@ -790,8 +783,6 @@ public final class Theme {
         @ThemeAlpha public static final float SHADOW_SLIDER = 0.35f;
         /** Variant of SURFACE: SetupActivity:545. */
         @ThemeAlpha public static final float SURFACE_SETUP = 0.92f;
-        /** Variant of TINT: PromptOverlay:224. */
-        @ThemeAlpha public static final float TINT_CAST = 0.2f;
         /** Variant of TINT: PlayCueView:202. */
         @ThemeAlpha public static final float TINT_CUE_A = 0.18f;
         /** Variant of TINT: PlayCueView:83. */
@@ -1133,11 +1124,6 @@ public final class Theme {
          */
         public static final TextStyle BODY_UPDATER = new TextStyle(Type.T36, Weight.REGULAR, Type.L1_18, 0f);
         /**
-         * Variant of BUTTON: PromptOverlay BUTTON (kept at today's size: Allow / Decline under a 40 px title, read
-         * over a video; the role's 22 would be 31 % smaller) (32 px, medium 500)
-         */
-        public static final TextStyle BUTTON_CAST_PROMPT = new TextStyle(Type.T32, Weight.MEDIUM);
-        /**
          * Variant of BUTTON: SafeModeView (the system face) (kept at today's size: the safe mode list rows (840 x
          * 88); the role's 22 would be 35 % smaller) (34 px, regular 400)
          */
@@ -1193,13 +1179,8 @@ public final class Theme {
          */
         public static final TextStyle DISPLAY_AIRPLAY_PIN = new TextStyle(Type.T220, Weight.BOLD);
         /**
-         * Variant of DISPLAY: PromptOverlay PIN (kept at today's size: the PIN typed on the phone; the role's 44
-         * would be 48 % smaller) (84 px, bold 700)
-         */
-        public static final TextStyle DISPLAY_CAST_PIN = new TextStyle(Type.T84, Weight.BOLD);
-        /**
-         * Variant of DISPLAY: PaneStyle:59; kept at today's size: its role is 30 % or more away (open question) (92
-         * px, semibold 600, tracking 0.01 em)
+         * Variant of DISPLAY: PaneStyle, Ask: a code that is read off the wall and typed elsewhere (92 px, semibold
+         * 600, tracking 0.01 em)
          */
         public static final TextStyle DISPLAY_PANE_CODE = new TextStyle(Type.T92, Weight.SEMIBOLD, 0f, 0.01f);
         /**
@@ -1386,11 +1367,6 @@ public final class Theme {
          */
         public static final TextStyle TITLE_AIRPLAY_ARTIST = new TextStyle(Type.T48, Weight.REGULAR);
         /**
-         * Variant of TITLE: PromptOverlay TITLE (kept at today's size: the casting question over a video; the role's
-         * 28 would be 30 % smaller) (40 px, bold 700)
-         */
-        public static final TextStyle TITLE_CAST_PROMPT = new TextStyle(Type.T40, Weight.BOLD);
-        /**
          * Variant of VALUE: StatusView:64 (kept at today's size: Home's clock; the role's 22 would be 35 % smaller)
          * (34 px, semibold 600, tracking -0.6 px)
          */
@@ -1534,8 +1510,6 @@ public final class Theme {
         @ThemeDimen public static final int ART_WALL = 16;
         /** Variant of BAR: ShelfView:79. */
         @ThemeDimen public static final int BAR_HOME = 8;
-        /** Variant of BUTTON: PromptOverlay:222,225. */
-        @ThemeDimen public static final int BUTTON_CAST = 44;
         /** Variant of BUTTON: SafeModeView:85. */
         @ThemeDimen public static final int BUTTON_HOME_SAFE = 44;
         /** Variant of BUTTON: Look:117,119. */
@@ -1556,8 +1530,6 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_UPDATER = 48;
         /** Variant of BUTTON: WallColorWindows:272. */
         @ThemeDimen public static final int BUTTON_WALL = 38;
-        /** Variant of CARD: PromptOverlay:191. */
-        @ThemeDimen public static final int CARD_CAST = 32;
         /** Variant of CARD: ListPanel:570. */
         @ThemeDimen public static final int CARD_HOME = 24;
         /** Variant of CARD: BrandCard:91, PlugTipWindow:174. */
@@ -1594,8 +1566,6 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_X50_INTRO = 28;
         /** Variant of CHIP: SubtitleMaskActivity:226. */
         @ThemeDimen public static final int CHIP_X50_TABS = 20;
-        /** Variant of FIELD: Prompt:207,208. */
-        @ThemeDimen public static final int FIELD_FILES = 14;
         /** Variant of FIELD: SearchActivity:782. */
         @ThemeDimen public static final int FIELD_HOME = 44;
         /** Variant of MENU_BAR: GmView:437. */
@@ -1859,6 +1829,8 @@ public final class Theme {
         @ThemeDimen public static final int MENU_TEXT_GAP = 4;
         /** In a menu over the picture (the quick menu, the game menu, their sheets and cards): under a title: to its subtitle or its content. (= S10) */
         @ThemeDimen public static final int MENU_TITLE_GAP = 10;
+        /** Variant of BUTTON_PAD_H: PillButton. */
+        @ThemeDimen public static final int BUTTON_PAD_H_ASK = 32;
         /** Variant of BUTTON_PAD_H: FilesActivity:844. */
         @ThemeDimen public static final int BUTTON_PAD_H_FILES_BAR_PILL = 20;
         /** Variant of BUTTON_PAD_H: FilesActivity:844. */
@@ -1915,12 +1887,8 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_AIRPLAY_OVERLAYS = 64;
         /** Variant of CARD_PAD_H: CastActivity:376. */
         @ThemeDimen public static final int CARD_PAD_H_CAST_CARD = 36;
-        /** Variant of CARD_PAD_H: PromptOverlay:187. */
-        @ThemeDimen public static final int CARD_PAD_H_CAST_CARD_A = 44;
         /** Variant of CARD_PAD_H: Sheet:93. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_A = 20;
-        /** Variant of CARD_PAD_H: Prompt:131. */
-        @ThemeDimen public static final int CARD_PAD_H_FILES_BUTTON = 32;
         /** Variant of CARD_PAD_H: FilesActivity:441. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_CARD = 22;
         /** Variant of CARD_PAD_H: Sheet:48. */
@@ -1959,7 +1927,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_WALL_RESULT = 18;
         /** Variant of CARD_PAD_H: LensActivity:104, MoveActivity:84, RotateActivity:81. */
         @ThemeDimen public static final int CARD_PAD_H_X50 = 64;
-        /** Variant of CARD_PAD_V: AirPlayDialogs:94,116, MirrorActivity:447,461. */
+        /** Variant of CARD_PAD_V: MirrorActivity:447,461. */
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_ARTIST = 16;
         /** Variant of CARD_PAD_V: MirrorActivity:430. */
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_AUDIO_BOX = 96;
@@ -1967,14 +1935,14 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_CENTER_BOX = 48;
         /** Variant of CARD_PAD_V: MirrorActivity:453. */
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_OVERLAYS = 8;
+        /** Variant of CARD_PAD_V: Ask. */
+        @ThemeDimen public static final int CARD_PAD_V_ASK = 40;
         /** Variant of CARD_PAD_V: CastActivity:376. */
         @ThemeDimen public static final int CARD_PAD_V_CAST = 28;
         /** Variant of CARD_PAD_V: FilesActivity:441. */
         @ThemeDimen public static final int CARD_PAD_V_FILES_CARD = 12;
         /** Variant of CARD_PAD_V: FilesActivity:441. */
         @ThemeDimen public static final int CARD_PAD_V_FILES_CARD_TOP = 14;
-        /** Variant of CARD_PAD_V: Prompt:64. */
-        @ThemeDimen public static final int CARD_PAD_V_FILES_PROMPT = 40;
         /** Variant of CARD_PAD_V: MainActivity:349. */
         @ThemeDimen public static final int CARD_PAD_V_INFO_HINT = 32;
         /** Variant of CARD_PAD_V: MainActivity:349. */
@@ -2035,8 +2003,6 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_PAD_V_FOCUS = 32;
         /** Variant of CHIP_PAD_V: LensActivity:116,117,118,119. */
         @ThemeDimen public static final int CHIP_PAD_V_X50 = 16;
-        /** Variant of EDGE: PromptOverlay:172,173. */
-        @ThemeDimen public static final int EDGE_CAST = 80;
         /** Variant of EDGE: ListPanel:116. */
         @ThemeDimen public static final int EDGE_HOME_LIST_PANEL = 10;
         /** Variant of EDGE: SourceMenu:67. */
@@ -2139,8 +2105,6 @@ public final class Theme {
         @ThemeDimen public static final int INSET_X50_TITLE = 32;
         /** Variant of INSET: FocusActivity:156. */
         @ThemeDimen public static final int INSET_X50_TITLE_A = 48;
-        /** Variant of ITEM_GAP: PromptOverlay:81. */
-        @ThemeDimen public static final int ITEM_GAP_CAST_ASK = 24;
         /** Variant of ITEM_GAP: CastActivity:325. */
         @ThemeDimen public static final int ITEM_GAP_CAST_START = 64;
         /** Variant of ITEM_GAP: EyeMaskView. */
@@ -2369,8 +2333,6 @@ public final class Theme {
         @ThemeDimen public static final int OFFSET_ZOOM_GUIDE = 72;
         /** Variant of OFFSET: ZoomStage:139. */
         @ThemeDimen public static final int OFFSET_ZOOM_TABS = 72;
-        /** Variant of PAGE_PAD_H: CastActivity:602. */
-        @ThemeDimen public static final int PAGE_PAD_H_CAST = 48;
         /** Variant of PAGE_PAD_H: FilesActivity:722. */
         @ThemeDimen public static final int PAGE_PAD_H_FILES = 24;
         /** Variant of PAGE_PAD_H: DetailsView:42. */
@@ -2413,8 +2375,6 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_V_CAST_COLS = 64;
         /** Variant of PAGE_PAD_V: CastActivity:294. */
         @ThemeDimen public static final int PAGE_PAD_V_CAST_COLS_TOP = 80;
-        /** Variant of PAGE_PAD_V: CastActivity:602. */
-        @ThemeDimen public static final int PAGE_PAD_V_CAST_EDIT_PROJECTOR_NAME = 16;
         /** Variant of PAGE_PAD_V: CastActivity:310. */
         @ThemeDimen public static final int PAGE_PAD_V_CAST_HEADLINE = 8;
         /** Variant of PAGE_PAD_V: CastActivity:310. */
@@ -2545,12 +2505,12 @@ public final class Theme {
         @ThemeDimen public static final int ROW_GAP_UPDATER_PROGRESS = 24;
         /** Variant of ROW_GAP: WallColorWindows:97. */
         @ThemeDimen public static final int ROW_GAP_WALL = 48;
+        /** Variant of ROW_PAD_H: Ask, a typed field. */
+        @ThemeDimen public static final int ROW_PAD_H_ASK_FIELD = 20;
         /** Variant of ROW_PAD_H: CastActivity:531. */
         @ThemeDimen public static final int ROW_PAD_H_CAST = 20;
         /** Variant of ROW_PAD_H: FilesActivity:739. */
         @ThemeDimen public static final int ROW_PAD_H_FILES_BASE_ROW = 28;
-        /** Variant of ROW_PAD_H: Prompt:206. */
-        @ThemeDimen public static final int ROW_PAD_H_FILES_FORM = 20;
         /** Variant of ROW_PAD_H: SourceMenu:146. */
         @ThemeDimen public static final int ROW_PAD_H_HOME = 20;
         /** Variant of ROW_PAD_H: MainActivity:158. */
@@ -2571,10 +2531,8 @@ public final class Theme {
         @ThemeDimen public static final int ROW_PAD_H_UPDATER = 40;
         /** Variant of ROW_PAD_H: LensMemoryActivity:244. */
         @ThemeDimen public static final int ROW_PAD_H_X50 = 32;
-        /** Variant of ROW_PAD_V: PromptOverlay:76. */
-        @ThemeDimen public static final int ROW_PAD_V_CAST = 28;
-        /** Variant of ROW_PAD_V: Prompt:206. */
-        @ThemeDimen public static final int ROW_PAD_V_FILES = 14;
+        /** Variant of ROW_PAD_V: Ask, a typed field. */
+        @ThemeDimen public static final int ROW_PAD_V_ASK_FIELD = 14;
         /** Variant of ROW_PAD_V: MainActivity:204. */
         @ThemeDimen public static final int ROW_PAD_V_INFO = 16;
         /** Variant of ROW_PAD_V: LanguagesActivity:96. */
@@ -2603,16 +2561,16 @@ public final class Theme {
         @ThemeDimen public static final int ROW_PAD_V_X50 = 24;
         /** Variant of SECTION_GAP: MirrorActivity:457. */
         @ThemeDimen public static final int SECTION_GAP_AIRPLAY = 64;
+        /** Variant of SECTION_GAP: Ask, the bar of a job. */
+        @ThemeDimen public static final int SECTION_GAP_ASK_BAR = 24;
+        /** Variant of SECTION_GAP: Ask, over the buttons. */
+        @ThemeDimen public static final int SECTION_GAP_ASK_BUTTONS = 36;
+        /** Variant of SECTION_GAP: Ask, the facts. */
+        @ThemeDimen public static final int SECTION_GAP_ASK_INFO = 14;
         /** Variant of SECTION_GAP: NoticeActivity:76. */
         @ThemeDimen public static final int SECTION_GAP_EYE = 40;
         /** Variant of SECTION_GAP: FilesActivity:289. */
         @ThemeDimen public static final int SECTION_GAP_FILES_A = 20;
-        /** Variant of SECTION_GAP: Prompt:176. */
-        @ThemeDimen public static final int SECTION_GAP_FILES_INFO = 14;
-        /** Variant of SECTION_GAP: Prompt:80. */
-        @ThemeDimen public static final int SECTION_GAP_FILES_PROMPT = 24;
-        /** Variant of SECTION_GAP: Prompt:91. */
-        @ThemeDimen public static final int SECTION_GAP_FILES_PROMPT_TOP = 36;
         /** Variant of SECTION_GAP: PlayerActivity:99. */
         @ThemeDimen public static final int SECTION_GAP_FILES_TOP = 16;
         /** Variant of SECTION_GAP: SourceMenu:140. */
@@ -2693,6 +2651,8 @@ public final class Theme {
         @ThemeDimen public static final int SECTION_GAP_WALL_TOP = 40;
         /** Variant of SECTION_GAP: MenuActivity:133. */
         @ThemeDimen public static final int SECTION_GAP_X50 = 28;
+        /** Variant of TEXT_GAP: Ask, a field under its label, the lines of a list. */
+        @ThemeDimen public static final int TEXT_GAP_ASK_FIELD = 8;
         /** Variant of TEXT_GAP: CastActivity:305. */
         @ThemeDimen public static final int TEXT_GAP_CAST_CAP = 40;
         /** Variant of TEXT_GAP: CastActivity:520. */
@@ -2713,10 +2673,6 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_FILES_CARD = 6;
         /** Variant of TEXT_GAP: FilesActivity:447. */
         @ThemeDimen public static final int TEXT_GAP_FILES_CARD_TOP = 10;
-        /** Variant of TEXT_GAP: Prompt:210. */
-        @ThemeDimen public static final int TEXT_GAP_FILES_FORM = 8;
-        /** Variant of TEXT_GAP: Prompt:195. */
-        @ThemeDimen public static final int TEXT_GAP_FILES_FORM_TOP = 22;
         /** Variant of TEXT_GAP: Sheet:54. */
         @ThemeDimen public static final int TEXT_GAP_FILES_SHEET = 28;
         /** Variant of TEXT_GAP: CalmView:35. */

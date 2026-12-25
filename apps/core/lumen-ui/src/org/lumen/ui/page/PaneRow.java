@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -117,6 +118,11 @@ public final class PaneRow extends LinearLayout {
         toggle.on = on;
         toggle.invalidate();
         sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_CLICKED);
+    }
+
+    /** The second line of a row that was made with one. */
+    public void setSecond(CharSequence text) {
+        if (!TextUtils.equals(sub.getText(), text)) sub.setText(text);
     }
 
     public CharSequence title() {

@@ -46,7 +46,7 @@ its history, and Home keeps no file code.
 | `data` | Android side of the stores: `Volumes` (StorageManager, live), `LocalFiles`, `SmbFs`/`SmbFinder`, `DlnaFs`/`DlnaFinder`, `ServersMove` |
 | `net` | the SMB 2/3 client and `NetServers` (saved servers), `NetFilesProvider` (streams a share's file to a player) |
 | `open` | `Opener` (which app opens what, the apps of a type), `Defaults` (the app kept with Always), `ApkInstall`, `ApkFiles`, `LocalProvider` (read-only content addresses), `PlayerActivity`, `PhotoActivity` |
-| `ui` | `FilesActivity` (strip, list, bar), `Sheet` (actions panel), `Prompt` (confirm, progress, name entry), `Ui` (Lumen look over `org.lumen.ui`) |
+| `ui` | `FilesActivity` (strip, list, bar), `Sheet` (actions panel), the card `Ask` of lumen-ui (confirm, progress, name entry), `Ui` (Lumen look over `org.lumen.ui`) |
 
 The look comes from `apps/core/lumen-ui`: palette (dark and Sand light, following the system theme), Inter, the
 focus ring, design px of a 1920x1080 screen. Icons come from `apps/core/lumen-icons`. Strings are English plus

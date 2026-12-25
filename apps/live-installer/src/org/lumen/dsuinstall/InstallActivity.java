@@ -2,7 +2,6 @@
 package org.lumen.dsuinstall;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -25,7 +24,10 @@ import android.widget.TextView;
 
 import org.lumen.icons.IconStatus;
 import org.lumen.icons.IconText;
+import org.lumen.ui.LumenTheme;
 import org.lumen.ui.TvFocus;
+import org.lumen.ui.page.Ask;
+import org.lumen.ui.page.AskDialog;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.ThemeDimen;
@@ -396,34 +398,22 @@ public class InstallActivity extends Activity {
         SystemProperties.set(Engine.FW_CONSENT, "");
         if (!FwConsent.ask(SystemProperties.get(Engine.FW_PLAN, ""))) { confirmErase(); return; }
         final String shown = planId;
-        AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle(R.string.fw_title)
-                .setMessage(getString(R.string.fw_body))
-                .setNegativeButton(R.string.fw_deny, null)
-                .setPositiveButton(R.string.fw_allow, (x, w) -> {
-                    fwAllowedFor = shown;
-                    confirmErase();
-                })
-                .create();
-        d.setOnShowListener(x -> {
-            TvFocus.dialog(d);
-            d.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();   // Not now has the focus
+        ask(R.string.fw_title, getString(R.string.fw_body), R.string.fw_allow, R.string.fw_deny, () -> {
+            fwAllowedFor = shown;
+            confirmErase();
         });
-        d.show();
     }
 
     void confirmErase() {
-        AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_title)
-                .setMessage(getString(R.string.confirm_body) + "\n\n" + getString(R.string.what_dark))
-                .setNegativeButton(R.string.btn_cancel, null)
-                .setPositiveButton(R.string.confirm_yes, (x, w) -> startInstall())
-                .create();
-        d.setOnShowListener(x -> {
-            TvFocus.dialog(d);
-            d.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();   // Cancel has the focus
-        });
-        d.show();
+        ask(R.string.confirm_title, getString(R.string.confirm_body) + "\n\n" + getString(R.string.what_dark),
+                R.string.confirm_yes, R.string.btn_cancel, this::startInstall);
+    }
+
+    /** A question before something that cannot be undone: the focus starts on No. */
+    private void ask(int title, String text, int yes, int no, Runnable go) {
+        Ask card = new Ask(this, LumenTheme.DARK);
+        card.confirmLoss(getText(title), text, getText(yes), getText(no), go);
+        AskDialog.show(this, card);
     }
 
     /** The install request: the consent to the copy (FwConsent.request), the plan id, then the request itself. */
