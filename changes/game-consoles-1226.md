@@ -1,0 +1,4 @@
+- Every projector with a game mode, Lumen Home and the HDMI app now tell a game console by one rule: the list of XGIMI's own HDMI player (PlayStation, Xbox, Switch, Steam Deck, anywhere in the name of the device), PS2 to PS9 and Nintendo. The maker's number alone counts only for a device that sends no name. Checked by tests, not yet on a projector.
+- Z9X, RS 20, T10, Z9X HB, X50, TITAN, RS30, MIRA and AURA: a Steam Deck counts as a console. Its game mode no longer goes off by itself when the switch by ALLM is off, on the Z9X, RS 20, T10 and Z9X HB it also starts by itself, and the game menu shows a gamepad for it and not a laptop.
+- Play 6: a Blu-ray player or another device of Sony no longer switches game mode on, only a PlayStation does.
+- Z9X, RS 20 and T10: while game mode runs, All settings and the picture mode tile say Game. Before, the row said "...".

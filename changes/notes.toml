@@ -134,6 +134,24 @@ ru = "«Память объектива» с «Восстанавливать б
 short = ["Lens memory always finishes the move.", "«Память объектива» всегда доводит движение до конца."]
 
 [[note]]
+id = "game-consoles"
+day = "2026-12-26"
+for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
+from = "game-consoles-1226.md"
+en = "Steam Deck counts as a game console now, next to PlayStation, Xbox and Nintendo Switch, and its game mode no longer goes off by itself."
+ru = "Steam Deck теперь тоже считается игровой приставкой, как PlayStation, Xbox и Nintendo Switch, и игровой режим с ней больше не выключается сам."
+short = ["Steam Deck counts as a console.", "Steam Deck считается приставкой."]
+
+[[note]]
+id = "game-name"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "game-consoles-1226.md"
+en = "While game mode runs, the picture mode in All settings says Game. Before, it showed three dots."
+ru = "Пока включён игровой режим, в строке режима изображения во «Всех настройках» написано «Игра». Раньше там было многоточие."
+short = ["The picture mode says Game during a game.", "Во время игры режим изображения называется «Игра»."]
+
+[[note]]
 id = "game-over"
 day = "2026-12-24"
 for = "x50 titan rs30 mira aura"
