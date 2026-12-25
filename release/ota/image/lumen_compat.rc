@@ -2,7 +2,7 @@
 # XGIMI Z9X compatibility for a framework not signed by XGIMI. Vendor itself is not modified;
 # every fix below swaps something in at boot with a bind mount.
 #
-# Lumen OS PUBLIC images (tools/lumen_v1.sh VARIANT=public, tools/ota/image/HANDOFF.md section 2): this
+# Lumen OS PUBLIC images (release/ota/image/README.md section 2): this
 # file replaces the base's /system/etc/init/xgimi_compat.rc. A public image carries no MediaTek / XGIMI
 # file, so fixes 2 and 3 of the private image are done by lumen_blobs.sh (lumen_blobs.rc, same trigger,
 # later in init's parse order, before 'on boot') with the user's own copies from lumen_blobs_<slot>,

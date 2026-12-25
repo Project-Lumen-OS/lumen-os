@@ -1,11 +1,9 @@
 # Lumen OS on the XGIMI Z6X Pro Flagship (goat_elegant, G0147), the HB line's Lumen block with this model's identity
 # and without the install for good (Lumen OS Live only: no ro.lumen.dsu_install).
-# Appended by compose_hb.sh after hb_prop.txt to /system/product/etc/build.prop, which init reads last: a key set
-# here replaces the value of an earlier partition (property_service "Overriding previous property"). compose_hb.sh
-# adds the version lines itself: ro.lumen.version=hb-VARIANT, ro.lumen.version_code, ro.lumen.build_id,
-# ro.build.display.id=Lumen OS hb-VARIANT (<build id>) and ro.lineage.display.version=hb-VARIANT (kmuradoff), the
-# About rows as the Z9X image writes them (tools/lumen_v1.sh); LumenLineagePlatformOverlay gives their titles.
-# Comment lines are dropped when appended.
+# The recipe appends it after the properties of the model to /system/product/etc/build.prop, which init reads last (the
+# rows of devices/g0130/image/props.tsv): a key set here replaces the value of an earlier partition (property_service
+# "Overriding previous property"). The version, the build id and the About rows are rows of that table, and
+# LumenLineagePlatformOverlay gives their titles. Comment lines are dropped when appended.
 #
 # identity, as every 32-bit image of the tree does it: without a model the base shows its own
 # "AOSP TV on ARM" (stock HB says "XGIMI TV"); Lumen Setup and Home read the model for the device name
@@ -21,7 +19,7 @@ bluetooth.device.class_of_device=44,4,60
 # down). t5b / t6 had the StrGate kill switch 0: lamp-only standby, then a real power-off after 30 min, so every wake
 # was a 40-60 s cold boot. The wake sources are armed by the kernel itself (hb-t6 read only, /sys/mtk_pm/wakeup_source:
 # bt-gpio, ir0, keypad0, cec0, voice, wifi-gpio, mute-gpio = 1, the dtbo "mediatek,pm" table); a BLE remote / wake.sh
-# wake from power-off is proven (wake source 44 = bt-gpio), from STR it is the manual test of T7_NOTES.md. 1 = StrGate
+# wake from power-off is proven (wake source 44 = bt-gpio), from STR it is a manual test. 1 = StrGate
 # default: lamp off, then Android sleep and STR at once; no power-off window. A USB host on the cable still blocks STR
 # (then lamp-only standby, CPU awake, no power-off), so the builder's adb cable keeps the HB reachable.
 persist.lumen.allow_str=1
@@ -33,10 +31,10 @@ persist.lumen.bootdark=0
 # t7: the stock value of the digital audio format marker (stock getprop: pcm, set at boot by XgimiService
 # MtkAudio.init when spdif_mode is empty). No HB vendor file reads it (only the stock system libxgimiaudiopolicy.so,
 # not in Lumen); the HAL mode itself follows setParameters("digital_output_format=..."), which Lumen's projector app
-# sends (T7_NOTES.md). Kept for getprop parity with stock.
+# sends. Kept for getprop parity with stock.
 vendor.xgimi.system.audio.digital_output_format=pcm
 # t8: LE privacy off, as the Z9X line images set it.
-# hb-t7b log 2026-10-30 17:15 (~/hb_session/logs_rc_1715/btsnoop): after a reboot the stack sent 49 LE Extended Create
+# Bluetooth log of hb-t7b, 2026-10-30: after a reboot the stack sent 49 LE Extended Create
 # Connection (0x2043) to the bonded remote <mac> with own_address_type=1 (random, a private address), each
 # CONNECTION_FAILED_ESTABLISHMENT after about 330 ms; the XGIMI BLE remote only answers the HB's public address
 # <mac>, so it had to be paired again by hand. With this line the stack uses own_address_type=0 (public).
@@ -44,9 +42,9 @@ vendor.xgimi.system.audio.digital_output_format=pcm
 # when system_server enables the adapter, long after that. Stock HB sets nothing (its libbluetooth_jni.so reads the same
 # property with the AOSP default, privacy on); why the stock remote still reconnected is not traced.
 bluetooth.core.gap.le.privacy.enabled=false
-# t8d: Lumen OS without Google, the Z9X mark (tools/lumen_v1.sh GMS=0 writes the same line; a Google edition has none).
-# The unchanged Z9X Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
-# sys.lumen.gapps_addon=skip), installer/lib/gapps_fill.sh refuses to fill without it (T8D_NOTES.md). No HB app reads it.
+# t8d: Lumen OS without Google, the Z9X mark (a Google edition has none).
+# The Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
+# sys.lumen.gapps_addon=skip), and the install for good offers the add-on only with it (apps/live-installer, Google.java).
 ro.lumen.gms=0
 # the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on: tested on the HB 2026-11-03; stock
 # gates it with ro.vendor.xgimi.system.isatv (the HB value is not read yet)

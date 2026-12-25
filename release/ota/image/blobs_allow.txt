@@ -3,18 +3,18 @@
 # partition: the Codec2 libs (secure video, e.g. Kinopoisk HD) and the two files the audio needs
 # (MediaTek's VNDK libstagefright_foundation for the vendor audio HAL, the vendor audio policy without
 # XGIMI's enums). Hashes only; the files themselves are proprietary and are never in git or in a public
-# image. The installer copies them from the user's own stock (or Z9X/Lumen) system with adb and refuses
-# any file whose sha256 is not listed here.
-# Image path /system/etc/lumen/blobs_allow.txt; installer copy installer/lib/blobs_allow.txt (identical).
+# image. The install for good out of a trial of Lumen OS Live (apps/live-installer, Blobs.java) copies them from the
+# user's own stock system and refuses any file whose sha256 is not listed here.
+# Image path /system/etc/lumen/blobs_allow.txt, read by that install and by lumen_blobs.sh at every start.
 #
 # set=<id> names this exact file set (sys.lumen.blobs.set, update manifest "blobs_set").
 # <sha256> <path inside the blobs tar> <stock source path> [bind=<path>] [from=<sha256>:<sed>]
 #   path       image path relative to /system/: lumen_blobs.sh binds the file over that 0-byte placeholder,
 #   bind=      or, when given, over this vendor / VNDK APEX file instead (no placeholder; what
 #              xgimi_compat.rc does on a private image),
-#   from=      the installer may derive the file from the stock file at <stock source path> with that
+#   from=      the file may be derived from the stock file at <stock source path> with that
 #              sha256 by deleting lines (sed 'N,Md' commands only), then checks <sha256> as usual.
-# The installer pulls <stock source path> first, then /system/<path>.
+# The install looks at <stock source path> first, then at /system/<path>.
 set=z9x-v61558-b
 4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea system_ext/lib/libc2plugin_store.so /system_ext/lib/libc2plugin_store.so
 4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c system_ext/lib64/libc2plugin_store.so /system_ext/lib64/libc2plugin_store.so

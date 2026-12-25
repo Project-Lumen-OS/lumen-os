@@ -4,14 +4,14 @@
 # Ultra Max). Image path /system/etc/lumen/lumen_blobs.sh 0755; lumen_blobs.rc runs it as an exec at post-fs-data, after
 # init.rc's part of that trigger (default mount namespace, APEXes active), before the vendor's part (system rc files
 # are parsed first) and before 'on boot', where the media services, audioserver and the vendor HALs start.
-# A model differs only in data: /system/etc/lumen/blobs.conf (its reader settings, see below; tools/ota/image/blobs.conf
+# A model differs only in data: /system/etc/lumen/blobs.conf (its reader settings, see below; release/ota/image/blobs.conf
 # for the Z9X, devices/<codename>/image/blobs.conf for the others) and the allow-list that file names.
 #
 # The user's own MediaTek / XGIMI files (codecs, the VNDK libstagefright_foundation the vendor codec2 plugin and audio
 # HAL need, the audio policy without XGIMI's enums; on the X50 family also the stock eye-protection drawer) are never
-# in the image. An installed unit has them in the logical partition lumen_blobs<slot> (made by the installer from the
-# user's own stock or Lumen system), which survives factory resets and partial OTA payloads (they rename the
-# untouched lumen_blobs_<source> to lumen_blobs_<target>).
+# in the image. An installed unit has them in the logical partition lumen_blobs<slot> (made by the install for good
+# out of a trial of Lumen OS Live from the user's own stock system), which survives factory resets and partial OTA
+# payloads (they rename the untouched lumen_blobs_<source> to lumen_blobs_<target>).
 #   0. eye=1 only: the vendor's native-UI fifos /data/vendor/tmp/nuififo and retnuififo are removed if they are there:
 #      in this boot no reader exists yet, and libxgimi's Msrv_System_Control::nuiCommand opens nuififo O_WRONLY, which
 #      BLOCKS until a reader opens it (the stock nativeui makes both again when it starts). Never opened here.
@@ -46,8 +46,8 @@
 #
 # blobs.conf (key=value lines and # comments, every key required, any other key or value: sys.lumen.blobs=bad:conf):
 #   tag            log tag
-#   allow          the allow-list in /system/etc/lumen (identical to the installer's copy)
-#   blocks         64 KiB blocks read from lumen_blobs<slot> (the partition size the installer makes)
+#   allow          the allow-list in /system/etc/lumen (the install for good reads the same file)
+#   blocks         64 KiB blocks read from lumen_blobs<slot> (the partition size the install makes)
 #   tmpfs          size of the reader's tmpfs /mnt/lumen_blobs
 #   maxf           largest file taken, in bytes
 #   eye            1: the need=eye group, the native-UI fifos, sys.lumen.nui, once per boot by sys.lumen.nui;
@@ -122,7 +122,7 @@ fi
 #                                   apex_manifest.pb names <name>, read in place
 #     from=<sha256>:<sed script>    the source must have one of the line's from= sha256 (one per stock firmware whose
 #                                   original differs); the file is the source with that one's lines deleted (N,Md
-#                                   commands only), as the installer derives it
+#                                   commands only), as the install derives it
 # Read-only: every stock device gets blockdev --setro before its mount, every mount is ro, nodev, nosuid, noexec
 # (erofs, or ext4 with noload: no journal replay); a partition first stage did not map is mapped with dmctl create -ro
 # from lpdump's extents of the slot and deleted again. Regular files only, no symlink anywhere in the path (the

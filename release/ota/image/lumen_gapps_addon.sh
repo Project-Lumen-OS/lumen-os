@@ -5,9 +5,9 @@
 # SystemConfig see the add-on at their first scan). Only Lumen OS without Google (ro.lumen.gms=0) uses it.
 #
 # The user's own Google services add-on lives in the logical partition lumen_gapps_addon<slot> in super, made from the
-# user's own MindTheGapps download (no Google file is in any Lumen OS image or release): erofs built on the
-# computer by the installer's one-pass install (--gapps-zip) and flashed in fastbootd, or ext4 filled on the
-# projector by 'gapps --zip FILE' (installer/lib/gapps_fill.sh; also every partition made before erofs). Both
+# user's own MindTheGapps download (no Google file is in any Lumen OS image or release): erofs, built by the install
+# for good out of a trial of Lumen OS Live (apps/live-installer, Erofs.java). A projector that was installed from a
+# computer, which is no way for these models any more, has an erofs or an ext4 one and keeps it across its updates. Both
 # are accepted, with the same checks; sys.lumen.gapps_addon.fs says which one was mounted. Not in /data, so it survives factory resets; a PARTIAL VAB payload (the only
 # kind make_ota.py builds) keeps every partition it does not list, renamed to the target slot, so it
 # survives Lumen OS updates (the same mechanism as lumen_blobs).
@@ -15,8 +15,8 @@
 #    1. nothing on the Google edition (sys.lumen.gapps_addon=skip) or without the partition (none);
 #    2. off after failed starts: when the boot rescue counter (/metadata/lumen_rescue/count of lumen_rescue.sh,
 #       this start included) says this is the 3rd start of this slot in a row that has not completed, the
-#       add-on stays off from now on (marker /metadata/lumen_gapps_addon/off = "<n> <slot> <ro.lumen.build_id>",
-#       removed by the installer's 'gapps'), so a system that fails with Google services gets one start
+#       add-on stays off from now on (marker /metadata/lumen_gapps_addon/off = "<n> <slot> <ro.lumen.build_id>"),
+#       so a system that fails with Google services gets one start
 #       without them before the rescue at the 4th start sends it to fastbootd. The marker holds only for
 #       the slot and build that failed: after a 'rescue' with another build, or on the other slot, the add-on
 #       is on again. Not on an update slot that the OTA gate (lumen_ota.sh) can still roll back (libsnapshot's
@@ -34,7 +34,7 @@
 #       per unit, and the mount is tried again;
 #    4. checked against /system/etc/lumen/gapps_allow.txt: MANIFEST names one allow-listed zip and its file
 #       lines are exactly that zip's lines; each file is there, a regular file of its size (metadata only:
-#       hashing ~450 MB would take seconds while init waits; the installer hashed each one); nothing else is
+#       hashing ~450 MB would take seconds while init waits; the install hashed each one); nothing else is
 #       in it (no other file, no link / device / fifo, no directory that holds no listed file);
 #    5. read-only overlays (lower layers only): the image's sysconfig layer /system/etc/lumen/gapps/sysconfig
 #       (the Google edition's sysconfig entries for these packages) over /system/etc/sysconfig, then the
@@ -44,12 +44,12 @@
 #       matter. One overlay fails -> every overlay of this run and the partition are unmounted again;
 #    6. ro.com.google.gmsversion from the zip's allow-list line (MindTheGapps' gapps.rc sets it at 'on init',
 #       but init parses /product/etc/init long before this mount, so the add-on does not carry that file).
-#   check: steps 3 and 4 only, at /mnt/lumen_gapps_addon_check, on a running system (the installer, adb root, right
-#       after filling the partition): prints 'ok: ...' (exit 0) or the problem (exit 1); no repair, no property,
+#   check: steps 3 and 4 only, at /mnt/lumen_gapps_addon_check, on a running system (root;
+#       the host tests of the install call it): prints 'ok: ...' (exit 0) or the problem (exit 1); no repair, no property,
 #       no overlay, no marker, the block device's read-only flag untouched.
 # Result: sys.lumen.gapps_addon = ok | none | skip | off | bad:<why> (allow, config, mkdir, mount, manifest, zip,
 # path, missing, size, entry, overlay, slow), sys.lumen.gapps_addon.zip = the zip's sha256, sys.lumen.gapps_addon.fs =
-# erofs | ext4 (with ok). The installers and the install from Lumen OS Live read these names.
+# erofs | ext4 (with ok). The install from Lumen OS Live reads these names.
 # Shared signal: sys.lumen.gapps, the one Google services property of every model's add-on reader (the Play 6's
 # lumen_gapps.sh writes the same words), for whatever has to start with Google services: ok =
 # mounted:<overlays>, skip (the Google edition) = builtin, any other result the same word. It is set just before
@@ -58,9 +58,7 @@
 # at 16 KiB): time, uptime, slot, build, start number of the boot rescue counter, update slot (1) or not (0),
 # the result with its reason and the time the run took. The property and logcat are gone after the next
 # restart; this line tells later why a start went without Google services. Nothing is written without the
-# partition. The installer's 'gapps' removes the directory with the marker, and the log with it.
-# The installer reads the next line from the image (dump.erofs) before it builds an erofs add-on: keep it.
-# lumen-gapps-fs: erofs ext4
+# partition.
 # Any failure: the system starts without Google services, never a boot loop. Writes a partition only in the one
 # repair (20 bytes of the add-on's own superblock, an exact match first, read back); the only files it writes are
 # the marker, the log (after the budget's last check, about 3 short processes) and the repair's marker FIX.
@@ -200,8 +198,8 @@ mkdir -p "$M" || fail bad:mkdir "$M"
 if [ "$MODE" = boot ]; then blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"; fi
 budget mount
 MOUNTED=1
-# mnt: erofs (the one-pass install and the install from Lumen OS Live), then ext4 (the 'gapps' fill and every partition
-# made before erofs); 0 = mounted, fs says which
+# mnt: erofs (the install from Lumen OS Live), then ext4 (a partition that a computer filled, see the header);
+# 0 = mounted, fs says which
 mnt() {
   if timeout 2 mount -t erofs -o ro,nosuid,nodev,context=$CTX "$dev" "$M" 2>/dev/null; then fs=erofs
   elif timeout 2 mount -t erofs -o ro,nosuid,nodev "$dev" "$M" 2>/dev/null; then fs=erofs
