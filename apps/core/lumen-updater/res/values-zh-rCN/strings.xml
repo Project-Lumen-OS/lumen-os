@@ -2,7 +2,6 @@
 <!-- Simplified Chinese translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS 已是最新版本</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">上次检查：%1$s</string>
     <string name="status_never_checked">尚未检查</string>
     <string name="status_checking">正在检查更新…</string>
@@ -82,10 +81,8 @@
     <string name="blk_space">可用空间不足：需要 %1$s。</string>
     <string name="blk_engine">更新服务不可用。请重启投影仪后重试。</string>
     <string name="warn_blobs">本投影仪缺少受保护视频组件。更新可以进行，但受保护视频需要电脑安装程序的 blobs 步骤。</string>
-    <string name="consent_title">允许复制 XGIMI 文件吗？</string>
     <string name="consent_body">Lumen OS 会将这台投影仪自己的 XGIMI 系统文件原样复制到更新中。不会发送任何内容。XGIMI 自己的更新也是这样做的。校准和设置保持不变。</string>
     <string name="consent_allow">允许并安装</string>
-    <string name="consent_deny">暂不</string>
     <string name="err_network">无法连接到更新服务器。</string>
     <string name="err_signature">更新信息未经 Lumen OS 签名，已忽略。</string>
     <string name="err_hash">下载内容已损坏，将重新下载。</string>
@@ -95,13 +92,10 @@
     <string name="err_install_changed_body">安装期间切换输入源或更改画面设置可能会导致这种情况。请重试，并在几分钟内不要切换输入源或更改画面。</string>
     <string name="err_downgrade">此更新比已安装的系统旧，因此未安装。</string>
     <string name="err_space_device">投影仪空间不足，无法安装更新。</string>
-    <string name="btn_retry">重试</string>
     <string name="row_usb">从 U 盘安装</string>
     <string name="usb_none">未在 U 盘上找到 Lumen OS 更新。</string>
-    <string name="about_header">关于</string>
     <string name="about_build">版本号</string>
     <string name="about_author">作者</string>
-    <string name="about_project">项目主页</string>
     <string name="lic_lumen">Lumen OS：PolyForm Noncommercial License 1.0.0。AirPlay 接收器：GNU GPL 3.0。</string>
     <string name="lic_aosp">Android 开源项目和 LineageOS：Apache License 2.0 及其组件的许可。</string>
     <string name="lic_gapps">Google 应用和服务：适用 Google 自己的条款，不属于 Lumen OS。</string>

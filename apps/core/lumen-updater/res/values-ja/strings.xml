@@ -2,7 +2,6 @@
 <!-- Japanese translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS は最新です</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">前回の確認: %1$s</string>
     <string name="status_never_checked">まだ確認していません</string>
     <string name="status_checking">アップデートを確認しています…</string>
@@ -82,10 +81,8 @@
     <string name="blk_space">空き容量が不足しています: %1$s 必要です。</string>
     <string name="blk_engine">アップデートサービスを利用できません。プロジェクターを再起動してもう一度お試しください。</string>
     <string name="warn_blobs">このプロジェクターには保護された動画用のコンポーネントがありません。アップデートは可能ですが、保護された動画にはパソコン用インストーラーの blobs の手順が必要です。</string>
-    <string name="consent_title">XGIMI ファイルのコピーを許可しますか？</string>
     <string name="consent_body">Lumen OS は、このプロジェクター自身の XGIMI システムファイルを変更せずにアップデートへコピーします。どこにも送信されません。XGIMI 自身のアップデートも同じ方法です。キャリブレーションと設定はそのまま残ります。</string>
     <string name="consent_allow">許可してインストール</string>
-    <string name="consent_deny">今はしない</string>
     <string name="err_network">アップデートサーバーに接続できません。</string>
     <string name="err_signature">アップデート情報が Lumen OS の署名付きではないため、無視しました。</string>
     <string name="err_hash">ダウンロードが破損していたため、もう一度ダウンロードします。</string>
@@ -95,13 +92,10 @@
     <string name="err_install_changed_body">インストール中に入力や画質設定を変えると、こうなることがあります。もう一度試し、数分間は入力や画質を変えないでください。</string>
     <string name="err_downgrade">このアップデートはインストール済みのシステムより古いため、インストールされませんでした。</string>
     <string name="err_space_device">プロジェクターにアップデート用の空き容量がありません。</string>
-    <string name="btn_retry">再試行</string>
     <string name="row_usb">USB メモリからインストール</string>
     <string name="usb_none">USB メモリに Lumen OS のアップデートが見つかりませんでした。</string>
-    <string name="about_header">情報</string>
     <string name="about_build">ビルド</string>
     <string name="about_author">作者</string>
-    <string name="about_project">プロジェクトページ</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0。AirPlay レシーバー: GNU GPL 3.0。</string>
     <string name="lic_aosp">Android オープンソース プロジェクトと LineageOS: Apache License 2.0 と各コンポーネントのライセンス。</string>
     <string name="lic_gapps">Google のアプリとサービス: Google 独自の規約。Lumen OS の一部ではありません。</string>

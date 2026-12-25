@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Сервер звітів не прийняв звіт.</string>
     <string name="lumen_report_err_server">На сервері звітів сталася помилка. Спробуйте пізніше.</string>
     <string name="lumen_report_err_collect">Не вдалося підготувати звіт.</string>
-    <string name="lumen_report_retry">Повторити</string>
     <string name="lumen_report_queued_title">Звіт буде надіслано пізніше</string>
     <string name="lumen_report_queued_text">Сервер звітів зараз недоступний. Проєктор сам надішле звіт, щойно зможе. Тоді тут з’явиться його код.</string>
     <string name="lumen_report_last_auto">Останній автоматичний звіт</string>

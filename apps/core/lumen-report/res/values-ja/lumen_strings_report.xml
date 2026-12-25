@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">レポートサーバーがレポートを受け付けませんでした。</string>
     <string name="lumen_report_err_server">レポートサーバーで問題が発生しました。しばらくしてからもう一度お試しください。</string>
     <string name="lumen_report_err_collect">レポートを準備できませんでした。</string>
-    <string name="lumen_report_retry">再試行</string>
     <string name="lumen_report_queued_title">レポートは後で送信されます</string>
     <string name="lumen_report_queued_text">今はレポートサーバーに接続できません。接続できしだい、プロジェクターが自動でレポートを送信します。そのあとここにコードが表示されます。</string>
     <string name="lumen_report_last_auto">前回の自動レポート</string>

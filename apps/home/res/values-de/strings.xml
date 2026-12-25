@@ -58,7 +58,6 @@
     <string name="cz_continue">Weiterschauen auf der Startseite</string>
     <string name="safe_mode_title">Lumen Home hatte ein Problem</string>
     <string name="safe_mode_desc">Der Startbildschirm wurde mehrmals hintereinander beendet, deshalb wird diese einfache Liste angezeigt.</string>
-    <string name="safe_mode_retry">Erneut versuchen</string>
     <string name="safe_mode_classic">Zum klassischen Launcher wechseln</string>
     <string name="now_popular">Gerade beliebt</string>
     <string name="source_title">Signalquelle</string>

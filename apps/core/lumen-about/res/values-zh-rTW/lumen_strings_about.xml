@@ -21,7 +21,6 @@
     <string name="lumen_about_back">恢復 XGIMI 系統</string>
     <string name="lumen_about_back_summary_file">USB 隨身碟檔案：%1$s</string>
     <string name="lumen_about_back_summary">使用 XGIMI 復原 USB 隨身碟</string>
-    <string name="lumen_about_intro">使用此型號的 XGIMI 復原 USB 隨身碟即可恢復 XGIMI 系統。方法請見專案頁面上的指南。</string>
     <string name="lumen_about_usb_file">USB 隨身碟中的檔案名稱</string>
     <string name="lumen_about_official">XGIMI 官方檔案</string>
     <string name="lumen_about_official_value">%1$s，%2$s 位元組</string>

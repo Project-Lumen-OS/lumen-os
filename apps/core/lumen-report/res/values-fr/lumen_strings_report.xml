@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Le serveur de rapports a refusé le rapport.</string>
     <string name="lumen_report_err_server">Le serveur de rapports a rencontré un problème. Réessayez plus tard.</string>
     <string name="lumen_report_err_collect">Impossible de préparer le rapport.</string>
-    <string name="lumen_report_retry">Réessayer</string>
     <string name="lumen_report_queued_title">Le rapport sera envoyé plus tard</string>
     <string name="lumen_report_queued_text">Le serveur de rapports est injoignable pour le moment. Le projecteur enverra le rapport tout seul dès que possible. Son code apparaîtra alors ici.</string>
     <string name="lumen_report_last_auto">Dernier rapport automatique</string>

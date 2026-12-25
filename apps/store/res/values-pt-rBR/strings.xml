@@ -18,7 +18,6 @@
     <string name="store_state_installing">A instalar…</string>
     <string name="store_state_removing">A remover…</string>
     <string name="store_failed">Não foi possível concluir. Tente mais tarde.</string>
-    <string name="store_action_install">Instalar</string>
     <string name="store_action_update_core">Atualizar Lumen Core</string>
     <string name="store_action_remove">Remover</string>
     <string name="store_keep_built_in">Vem com o sistema, por isso não pode ser removido</string>

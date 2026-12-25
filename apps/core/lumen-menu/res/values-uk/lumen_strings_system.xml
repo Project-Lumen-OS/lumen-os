@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_sound_key_tone">Звуки кнопок</string>
     <string name="lumen_m_colour_vision">Корекція кольорів</string>
-    <string name="lumen_m_temperature">Температура</string>
     <string name="lumen_m_high_altitude">Режим великої висоти</string>
     <string name="lumen_m_colour_vision_gray">Відтінки сірого</string>
     <string name="lumen_m_colour_vision_red_green">Червоний/зелений</string>

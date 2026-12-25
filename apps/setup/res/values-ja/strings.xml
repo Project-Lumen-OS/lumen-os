@@ -27,7 +27,6 @@
     <string name="net_wrong_password">パスワードが違います。確認してもう一度入力してください。</string>
     <string name="net_cant_connect">このネットワークに接続できません</string>
     <string name="net_no_internet">接続済みですが、インターネットに接続できません</string>
-    <string name="net_try_again">再試行</string>
     <string name="net_choose_other">別のネットワークを選択</string>
     <string name="net_captive">このネットワークではログインページでのログインが必要です</string>
     <string name="net_captive_open">ログインページを開く</string>

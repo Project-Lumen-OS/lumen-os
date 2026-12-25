@@ -58,7 +58,6 @@
     <string name="cz_continue">Басты бетте көруді жалғастыру</string>
     <string name="safe_mode_title">Lumen Home қатесі орын алды</string>
     <string name="safe_mode_desc">Басты экран бірнеше рет қатарынан тоқтады, сондықтан орнына осы қарапайым тізім көрсетілді.</string>
-    <string name="safe_mode_retry">Қайталау</string>
     <string name="safe_mode_classic">Классикалық лаунчерге ауысу</string>
     <string name="now_popular">Қазір танымал</string>
     <string name="source_title">Сигнал көзі</string>

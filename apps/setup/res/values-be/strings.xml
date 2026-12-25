@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Няправільны пароль. Праверце і ўвядзіце зноў.</string>
     <string name="net_cant_connect">Не ўдалося падключыцца да гэтай сеткі</string>
     <string name="net_no_internet">Падключана, але інтэрнэту няма</string>
-    <string name="net_try_again">Паўтарыць</string>
     <string name="net_choose_other">Выбраць іншую сетку</string>
     <string name="net_captive">Для гэтай сеткі трэба ўвайсці на старонцы аўтарызацыі</string>
     <string name="net_captive_open">Адкрыць старонку ўваходу</string>

@@ -20,7 +20,7 @@
     <string name="menu_out_of_folder">Take out of folder</string>
     <string name="menu_rename">Rename</string>
     <string name="menu_delete_folder">Delete folder</string>
-    <string name="folder_video">Video</string>
+    <string name="folder_video">@string/lumen_video</string>
     <string name="folder_music">@string/lumen_music</string>
     <string name="folder_games">Games</string>
     <string name="folder_tools">Tools</string>

@@ -18,7 +18,6 @@
     <string name="menu_out_of_folder">إخراج من المجلد</string>
     <string name="menu_rename">إعادة التسمية</string>
     <string name="menu_delete_folder">حذف المجلد</string>
-    <string name="folder_video">فيديو</string>
     <string name="folder_games">ألعاب</string>
     <string name="folder_tools">أدوات</string>
     <string name="folder_other">أخرى</string>

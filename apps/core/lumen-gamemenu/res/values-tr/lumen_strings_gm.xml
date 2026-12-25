@@ -69,7 +69,6 @@
     <string name="lumen_gm_failed_soft">Projektör bu ayarı kabul etmedi.</string>
     <string name="lumen_gm_hint_first">Oyun sırasında bu menüyü açmak için ayarlar düğmesini basılı tutun</string>
     <string name="lumen_gm_kind_console">konsol</string>
-    <string name="lumen_gm_kind_computer">bilgisayar</string>
     <string name="lumen_gm_credits_intro">Oyun menüsündeki kumanda resimleri şu 3D modellerden yapıldı:</string>
     <string name="lumen_gm_so_value">Ayarla</string>
     <string name="lumen_gm_so_move">▲▼ Konumu ayarla</string>

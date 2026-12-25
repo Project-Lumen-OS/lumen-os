@@ -21,7 +21,6 @@
     <string name="lumen_about_back">XGIMI システムに戻す</string>
     <string name="lumen_about_back_summary_file">USB メモリのファイル：%1$s</string>
     <string name="lumen_about_back_summary">XGIMI の復元用 USB メモリで</string>
-    <string name="lumen_about_intro">このモデル用の XGIMI 復元用 USB メモリで XGIMI システムに戻せます。手順はプロジェクトページのガイドにあります。</string>
     <string name="lumen_about_usb_file">USB メモリに入れるファイル名</string>
     <string name="lumen_about_official">XGIMI 公式ファイル</string>
     <string name="lumen_about_official_value">%1$s、%2$s バイト</string>

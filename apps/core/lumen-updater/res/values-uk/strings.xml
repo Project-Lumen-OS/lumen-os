@@ -2,7 +2,6 @@
 <!-- Ukrainian translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS оновлено</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">Остання перевірка: %1$s</string>
     <string name="status_never_checked">Ще не перевірялося</string>
     <string name="status_checking">Перевірка оновлень…</string>
@@ -85,10 +84,8 @@
     <string name="blk_space">Недостатньо місця: потрібно %1$s.</string>
     <string name="blk_engine">Служба оновлення недоступна. Перезапустіть проєктор і спробуйте ще раз.</string>
     <string name="warn_blobs">На проєкторі немає компонентів захищеного відео. Оновлення працює, але для захищеного відео потрібен крок blobs інсталятора для комп’ютера.</string>
-    <string name="consent_title">Дозволити копіювання файлів XGIMI?</string>
     <string name="consent_body">Lumen OS без змін скопіює в оновлення власні системні файли XGIMI цього проєктора. Нічого нікуди не надсилається. Оновлення XGIMI роблять те саме. Калібрування й налаштування залишаються як є.</string>
     <string name="consent_allow">Дозволити й установити</string>
-    <string name="consent_deny">Не зараз</string>
     <string name="err_network">Немає зв’язку із сервером оновлень.</string>
     <string name="err_signature">Інформацію про оновлення не підписано Lumen OS, її проігноровано.</string>
     <string name="err_hash">Завантаження пошкоджено, його буде завантажено знову.</string>
@@ -98,13 +95,10 @@
     <string name="err_install_changed_body">Так буває, якщо під час встановлення перемкнути вхід або змінити налаштування зображення. Спробуйте ще раз і кілька хвилин не перемикайте вхід і не змінюйте зображення.</string>
     <string name="err_downgrade">Це оновлення старіше за встановлену систему, тому його не встановлено.</string>
     <string name="err_space_device">На проєкторі недостатньо місця для оновлення.</string>
-    <string name="btn_retry">Спробувати ще</string>
     <string name="row_usb">Установити з USB-накопичувача</string>
     <string name="usb_none">На USB-накопичувачі не знайдено оновлення Lumen OS.</string>
-    <string name="about_header">Про систему</string>
     <string name="about_build">Збірка</string>
     <string name="about_author">Автор</string>
-    <string name="about_project">Сторінка проєкту</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0. Приймач AirPlay: GNU GPL 3.0.</string>
     <string name="lic_aosp">Android Open Source Project і LineageOS: Apache License 2.0 та ліцензії їхніх компонентів.</string>
     <string name="lic_gapps">Застосунки й сервіси Google: власні умови Google. Не є частиною Lumen OS.</string>

@@ -58,7 +58,6 @@
     <string name="cz_continue">Reprendre la lecture sur l’accueil</string>
     <string name="safe_mode_title">Lumen Home a rencontré un problème</string>
     <string name="safe_mode_desc">L’accueil s’est arrêté plusieurs fois de suite, cette liste simple s’affiche donc à la place.</string>
-    <string name="safe_mode_retry">Réessayer</string>
     <string name="safe_mode_classic">Passer au lanceur classique</string>
     <string name="now_popular">Populaire en ce moment</string>
     <string name="source_title">Source d’entrée</string>

@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Senha incorreta. Confira e digite de novo.</string>
     <string name="net_cant_connect">Não foi possível conectar a esta rede</string>
     <string name="net_no_internet">Conectado, mas sem internet</string>
-    <string name="net_try_again">Tentar de novo</string>
     <string name="net_choose_other">Escolher outra rede</string>
     <string name="net_captive">Esta rede exige uma página de login</string>
     <string name="net_captive_open">Abrir página de login</string>

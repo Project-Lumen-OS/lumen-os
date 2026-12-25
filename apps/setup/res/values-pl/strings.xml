@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Nieprawidłowe hasło. Sprawdź je i wpisz ponownie.</string>
     <string name="net_cant_connect">Nie można połączyć się z tą siecią</string>
     <string name="net_no_internet">Połączono, ale brak internetu</string>
-    <string name="net_try_again">Spróbuj ponownie</string>
     <string name="net_choose_other">Wybierz inną sieć</string>
     <string name="net_captive">Ta sieć wymaga logowania na stronie</string>
     <string name="net_captive_open">Otwórz stronę logowania</string>

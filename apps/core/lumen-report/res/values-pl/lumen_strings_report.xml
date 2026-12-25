@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Serwer raportów nie przyjął raportu.</string>
     <string name="lumen_report_err_server">Serwer raportów ma problem. Spróbuj później.</string>
     <string name="lumen_report_err_collect">Nie udało się przygotować raportu.</string>
-    <string name="lumen_report_retry">Spróbuj ponownie</string>
     <string name="lumen_report_queued_title">Raport zostanie wysłany później</string>
     <string name="lumen_report_queued_text">Serwer raportów jest teraz nieosiągalny. Projektor sam wyśle raport, gdy tylko będzie mógł. Wtedy pojawi się tu jego kod.</string>
     <string name="lumen_report_last_auto">Ostatni automatyczny raport</string>

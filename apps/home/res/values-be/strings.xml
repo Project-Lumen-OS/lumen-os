@@ -58,7 +58,6 @@
     <string name="cz_continue">Працягнуць прагляд на галоўнай</string>
     <string name="safe_mode_title">У Lumen Home адбылася памылка</string>
     <string name="safe_mode_desc">Галоўны экран некалькі разоў запар спыніўся, таму паказаны гэты просты спіс.</string>
-    <string name="safe_mode_retry">Паўтарыць</string>
     <string name="safe_mode_classic">Пераключыцца на класічны лаўнчар</string>
     <string name="now_popular">Зараз папулярнае</string>
     <string name="source_title">Крыніца сігналу</string>

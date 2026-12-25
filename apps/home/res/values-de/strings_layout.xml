@@ -18,7 +18,6 @@
     <string name="menu_out_of_folder">Aus dem Ordner nehmen</string>
     <string name="menu_rename">Umbenennen</string>
     <string name="menu_delete_folder">Ordner löschen</string>
-    <string name="folder_video">Video</string>
     <string name="folder_games">Spiele</string>
     <string name="folder_tools">Werkzeuge</string>
     <string name="folder_other">Sonstiges</string>

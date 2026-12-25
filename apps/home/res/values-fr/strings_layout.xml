@@ -18,7 +18,6 @@
     <string name="menu_out_of_folder">Sortir du dossier</string>
     <string name="menu_rename">Renommer</string>
     <string name="menu_delete_folder">Supprimer le dossier</string>
-    <string name="folder_video">Vidéo</string>
     <string name="folder_games">Jeux</string>
     <string name="folder_tools">Outils</string>
     <string name="folder_other">Autres</string>

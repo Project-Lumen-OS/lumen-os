@@ -58,7 +58,6 @@
     <string name="cz_continue">Oglądaj dalej na ekranie głównym</string>
     <string name="safe_mode_title">W Lumen Home wystąpił problem</string>
     <string name="safe_mode_desc">Ekran główny kilka razy z rzędu się zatrzymał, dlatego pokazano tę prostą listę.</string>
-    <string name="safe_mode_retry">Spróbuj ponownie</string>
     <string name="safe_mode_classic">Przełącz na klasyczny launcher</string>
     <string name="now_popular">Teraz popularne</string>
     <string name="source_title">Źródło sygnału</string>

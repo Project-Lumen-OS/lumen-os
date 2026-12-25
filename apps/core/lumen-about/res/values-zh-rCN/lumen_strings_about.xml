@@ -21,7 +21,6 @@
     <string name="lumen_about_back">恢复 XGIMI 系统</string>
     <string name="lumen_about_back_summary_file">U 盘文件：%1$s</string>
     <string name="lumen_about_back_summary">使用 XGIMI 恢复 U 盘</string>
-    <string name="lumen_about_intro">使用适用于此型号的 XGIMI 恢复 U 盘即可恢复 XGIMI 系统。具体方法见项目页面上的指南。</string>
     <string name="lumen_about_usb_file">U 盘中的文件名</string>
     <string name="lumen_about_official">XGIMI 官方文件</string>
     <string name="lumen_about_official_value">%1$s，%2$s 字节</string>

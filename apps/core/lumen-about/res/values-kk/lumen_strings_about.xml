@@ -21,7 +21,6 @@
     <string name="lumen_about_back">XGIMI жүйесіне оралу</string>
     <string name="lumen_about_back_summary_file">Флешкаға арналған файл: %1$s</string>
     <string name="lumen_about_back_summary">XGIMI қалпына келтіру флешкасымен</string>
-    <string name="lumen_about_intro">Осы модельге арналған XGIMI қалпына келтіру флешкасы XGIMI жүйесін қайтарады. Қалай жасау керектігі жоба бетіндегі нұсқаулықта жазылған.</string>
     <string name="lumen_about_usb_file">Флешкаға арналған файл аты</string>
     <string name="lumen_about_official">XGIMI ресми файлы</string>
     <string name="lumen_about_official_value">%1$s, %2$s байт</string>

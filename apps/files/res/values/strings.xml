@@ -39,7 +39,7 @@
     <string name="files_create">Create</string>
     <string name="files_menu_open">Open</string>
     <string name="files_open_with">Open with</string>
-    <string name="files_install">Install</string>
+    <string name="files_install">@string/lumen_install</string>
     <string name="files_select">Select</string>
     <string name="files_select_all">Select all</string>
     <string name="files_unselect">Clear selection</string>

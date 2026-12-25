@@ -58,7 +58,6 @@
     <string name="cz_continue">ホームの「視聴を続ける」</string>
     <string name="safe_mode_title">Lumen Home で問題が発生しました</string>
     <string name="safe_mode_desc">ホーム画面が続けて何度か停止したため、代わりにこのシンプルなリストを表示しています。</string>
-    <string name="safe_mode_retry">再試行</string>
     <string name="safe_mode_classic">クラシックランチャーに切り替える</string>
     <string name="now_popular">いま人気</string>
     <string name="source_title">入力ソース</string>

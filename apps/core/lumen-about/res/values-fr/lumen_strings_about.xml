@@ -21,7 +21,6 @@
     <string name="lumen_about_back">Retour au système XGIMI</string>
     <string name="lumen_about_back_summary_file">Fichier pour la clé USB : %1$s</string>
     <string name="lumen_about_back_summary">Avec la clé USB de restauration XGIMI</string>
-    <string name="lumen_about_intro">La clé USB de restauration XGIMI de ce modèle remet le système XGIMI en place. Le guide de la page du projet explique comment.</string>
     <string name="lumen_about_usb_file">Nom du fichier pour la clé USB</string>
     <string name="lumen_about_official">Fichier officiel XGIMI</string>
     <string name="lumen_about_official_value">%1$s, %2$s octets</string>

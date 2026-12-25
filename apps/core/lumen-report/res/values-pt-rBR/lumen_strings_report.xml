@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">O servidor de relatórios não aceitou o relatório.</string>
     <string name="lumen_report_err_server">O servidor de relatórios teve um problema. Tente novamente mais tarde.</string>
     <string name="lumen_report_err_collect">Não foi possível preparar o relatório.</string>
-    <string name="lumen_report_retry">Tentar novamente</string>
     <string name="lumen_report_queued_title">O relatório será enviado mais tarde</string>
     <string name="lumen_report_queued_text">Não foi possível acessar o servidor de relatórios agora. O projetor envia o relatório sozinho assim que puder. O código dele aparece aqui depois.</string>
     <string name="lumen_report_last_auto">Último relatório automático</string>

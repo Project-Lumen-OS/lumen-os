@@ -78,7 +78,7 @@
     <string name="lumen_gm_failed_soft">The projector did not accept this setting.</string>
     <string name="lumen_gm_hint_first">During a game, hold the settings button to open this menu</string>
     <string name="lumen_gm_kind_console">console</string>
-    <string name="lumen_gm_kind_computer">computer</string>
+    <string name="lumen_gm_kind_computer">@string/lumen_computer</string>
     <string name="lumen_gm_credits_intro">The controller pictures in the game menu are made from these 3D models:</string>
     <string name="lumen_gm_so">@string/lumen_m_zoom_move</string>
     <string name="lumen_gm_so_value">Adjust</string>

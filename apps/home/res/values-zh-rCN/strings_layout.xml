@@ -18,7 +18,6 @@
     <string name="menu_out_of_folder">移出文件夹</string>
     <string name="menu_rename">重命名</string>
     <string name="menu_delete_folder">删除文件夹</string>
-    <string name="folder_video">视频</string>
     <string name="folder_games">游戏</string>
     <string name="folder_tools">工具</string>
     <string name="folder_other">其他</string>

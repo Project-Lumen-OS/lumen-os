@@ -27,7 +27,6 @@
     <string name="net_wrong_password">密码错误。请检查后重新输入。</string>
     <string name="net_cant_connect">无法连接到此网络</string>
     <string name="net_no_internet">已连接，但无法访问互联网</string>
-    <string name="net_try_again">重试</string>
     <string name="net_choose_other">选择其他网络</string>
     <string name="net_captive">此网络需要在登录页面上登录</string>
     <string name="net_captive_open">打开登录页面</string>

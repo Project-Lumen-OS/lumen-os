@@ -18,7 +18,7 @@
     <string name="store_state_installing">Installing…</string>
     <string name="store_state_removing">Removing…</string>
     <string name="store_failed">Could not finish. Try again later.</string>
-    <string name="store_action_install">Install</string>
+    <string name="store_action_install">@string/lumen_install</string>
     <string name="store_action_update_core">Update Lumen Core</string>
     <string name="store_action_remove">Remove</string>
     <string name="store_keep_built_in">Comes with the system, so it cannot be removed</string>

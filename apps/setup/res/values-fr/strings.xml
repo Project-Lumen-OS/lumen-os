@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Mot de passe incorrect. Vérifiez-le et saisissez-le à nouveau.</string>
     <string name="net_cant_connect">Impossible de se connecter à ce réseau</string>
     <string name="net_no_internet">Connecté, mais pas d’accès à Internet</string>
-    <string name="net_try_again">Réessayer</string>
     <string name="net_choose_other">Choisir un autre réseau</string>
     <string name="net_captive">Ce réseau demande une page de connexion</string>
     <string name="net_captive_open">Ouvrir la page de connexion</string>

@@ -2,7 +2,6 @@
 <!-- The Network popup and the hotspot. -->
 <resources>
     <string name="lumen_m_hotspot_wifi">Wi-Fi</string>
-    <string name="lumen_m_net_connection">Падключэнне</string>
     <string name="lumen_m_hotspot_hotspot">Пункт доступу</string>
     <string name="lumen_m_hotspot_password">Пароль</string>
     <string name="lumen_m_hotspot_reset">Скінуць назву і пароль</string>

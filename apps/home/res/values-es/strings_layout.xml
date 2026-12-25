@@ -18,7 +18,6 @@
     <string name="menu_out_of_folder">Sacar de la carpeta</string>
     <string name="menu_rename">Cambiar nombre</string>
     <string name="menu_delete_folder">Eliminar carpeta</string>
-    <string name="folder_video">Vídeo</string>
     <string name="folder_games">Juegos</string>
     <string name="folder_tools">Herramientas</string>
     <string name="folder_other">Otros</string>

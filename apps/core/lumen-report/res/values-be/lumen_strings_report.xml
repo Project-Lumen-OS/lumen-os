@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Сервер справаздач не прыняў справаздачу.</string>
     <string name="lumen_report_err_server">На серверы справаздач адбылася памылка. Паспрабуйце пазней.</string>
     <string name="lumen_report_err_collect">Не ўдалося падрыхтаваць справаздачу.</string>
-    <string name="lumen_report_retry">Паўтарыць</string>
     <string name="lumen_report_queued_title">Справаздача адправіцца пазней</string>
     <string name="lumen_report_queued_text">Сервер справаздач зараз недаступны. Праектар сам адправіць справаздачу, як толькі зможа. Тады тут з’явіцца яе код.</string>
     <string name="lumen_report_last_auto">Апошняя аўтаматычная справаздача</string>

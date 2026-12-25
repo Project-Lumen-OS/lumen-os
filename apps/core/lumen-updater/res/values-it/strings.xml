@@ -2,7 +2,6 @@
 <!-- Italian translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS è aggiornato</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">Ultimo controllo: %1$s</string>
     <string name="status_never_checked">Non ancora controllato</string>
     <string name="status_checking">Ricerca aggiornamenti…</string>
@@ -84,10 +83,8 @@
     <string name="blk_space">Spazio libero insufficiente: servono %1$s.</string>
     <string name="blk_engine">Il servizio di aggiornamento non è disponibile. Riavvia il proiettore e riprova.</string>
     <string name="warn_blobs">Su questo proiettore mancano i componenti per i video protetti. L’aggiornamento funziona, ma i video protetti richiedono il passaggio blobs del programma di installazione per computer.</string>
-    <string name="consent_title">Consentire la copia dei file XGIMI?</string>
     <string name="consent_body">Lumen OS copierà senza modifiche i file di sistema XGIMI del proiettore nell’aggiornamento. Nulla viene inviato altrove. Gli aggiornamenti di XGIMI fanno lo stesso. Calibrazione e impostazioni restano invariate.</string>
     <string name="consent_allow">Consenti e installa</string>
-    <string name="consent_deny">Non ora</string>
     <string name="err_network">Nessuna connessione al server degli aggiornamenti.</string>
     <string name="err_signature">Le informazioni sull’aggiornamento non sono firmate da Lumen OS e sono state ignorate.</string>
     <string name="err_hash">Il download era danneggiato e verrà scaricato di nuovo.</string>
@@ -97,13 +94,10 @@
     <string name="err_install_changed_body">Può succedere se durante l’installazione cambi l’ingresso o le impostazioni dell’immagine. Riprova e per qualche minuto non cambiare l’ingresso né l’immagine.</string>
     <string name="err_downgrade">Questo aggiornamento è più vecchio del sistema installato e non è stato installato.</string>
     <string name="err_space_device">Spazio insufficiente sul proiettore per l’aggiornamento.</string>
-    <string name="btn_retry">Riprova</string>
     <string name="row_usb">Installa da una chiavetta USB</string>
     <string name="usb_none">Nessun aggiornamento di Lumen OS trovato su una chiavetta USB.</string>
-    <string name="about_header">Informazioni</string>
     <string name="about_build">Build</string>
     <string name="about_author">Autore</string>
-    <string name="about_project">Pagina del progetto</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0. Il ricevitore AirPlay: GNU GPL 3.0.</string>
     <string name="lic_aosp">Android Open Source Project e LineageOS: Apache License 2.0 e le licenze dei loro componenti.</string>
     <string name="lic_gapps">App e servizi Google: termini propri di Google. Non fanno parte di Lumen OS.</string>

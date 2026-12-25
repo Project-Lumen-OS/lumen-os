@@ -125,7 +125,7 @@
     <string name="lumen_m_pm_imax" translatable="false">IMAX Enhanced</string>
     <string name="lumen_m_pm_isf_day">@string/lumen_isf_day</string>
     <string name="lumen_m_pm_isf_night">@string/lumen_isf_night</string>
-    <string name="lumen_m_pm_bright">Bright</string>
+    <string name="lumen_m_pm_bright">@string/lumen_bright</string>
     <string name="lumen_m_pm_cinema">Cinema</string>
     <string name="lumen_m_pm_gorgeous">Vivid</string>
     <string name="lumen_m_pm_eye_care">Eye care</string>

@@ -58,7 +58,6 @@
     <string name="cz_continue">Ana sayfada izlemeye devam et</string>
     <string name="safe_mode_title">Lumen Home bir sorunla karşılaştı</string>
     <string name="safe_mode_desc">Ana ekran art arda birkaç kez durdu, bu yüzden bunun yerine bu basit liste gösteriliyor.</string>
-    <string name="safe_mode_retry">Tekrar dene</string>
     <string name="safe_mode_classic">Klasik başlatıcıya geç</string>
     <string name="now_popular">Şu an popüler</string>
     <string name="source_title">Giriş kaynağı</string>

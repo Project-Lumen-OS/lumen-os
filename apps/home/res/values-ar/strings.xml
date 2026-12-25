@@ -58,7 +58,6 @@
     <string name="cz_continue">متابعة المشاهدة في الرئيسية</string>
     <string name="safe_mode_title">حدثت مشكلة في Lumen Home</string>
     <string name="safe_mode_desc">توقفت الشاشة الرئيسية عدة مرات متتالية، لذا تُعرض هذه القائمة البسيطة بدلاً منها.</string>
-    <string name="safe_mode_retry">إعادة المحاولة</string>
     <string name="safe_mode_classic">التبديل إلى المشغّل الكلاسيكي</string>
     <string name="now_popular">الأكثر رواجًا الآن</string>
     <string name="source_title">مصدر الإشارة</string>

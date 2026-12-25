@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_sound_key_tone">Гукі кнопак</string>
     <string name="lumen_m_colour_vision">Карэкцыя колераў</string>
-    <string name="lumen_m_temperature">Тэмпература</string>
     <string name="lumen_m_high_altitude">Рэжым вялікай вышыні</string>
     <string name="lumen_m_colour_vision_gray">Адценні шэрага</string>
     <string name="lumen_m_colour_vision_red_green">Чырвоны/зялёны</string>

@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Password errata. Controllala e inseriscila di nuovo.</string>
     <string name="net_cant_connect">Impossibile connettersi a questa rete</string>
     <string name="net_no_internet">Connesso, ma senza Internet</string>
-    <string name="net_try_again">Riprova</string>
     <string name="net_choose_other">Scegli un’altra rete</string>
     <string name="net_captive">Questa rete richiede una pagina di accesso</string>
     <string name="net_captive_open">Apri pagina di accesso</string>

@@ -27,7 +27,6 @@
     <string name="net_wrong_password">كلمة المرور غير صحيحة. تحقق منها وأدخلها مرة أخرى.</string>
     <string name="net_cant_connect">تعذّر الاتصال بهذه الشبكة</string>
     <string name="net_no_internet">متصل ولكن لا يتوفر إنترنت</string>
-    <string name="net_try_again">إعادة المحاولة</string>
     <string name="net_choose_other">اختيار شبكة أخرى</string>
     <string name="net_captive">تتطلب هذه الشبكة صفحة تسجيل دخول</string>
     <string name="net_captive_open">فتح صفحة تسجيل الدخول</string>

@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Contraseña incorrecta. Revísala y vuelve a escribirla.</string>
     <string name="net_cant_connect">No se puede conectar a esta red</string>
     <string name="net_no_internet">Conectado, pero sin internet</string>
-    <string name="net_try_again">Reintentar</string>
     <string name="net_choose_other">Elegir otra red</string>
     <string name="net_captive">Esta red requiere una página de inicio de sesión</string>
     <string name="net_captive_open">Abrir página de inicio de sesión</string>

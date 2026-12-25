@@ -21,7 +21,6 @@
     <string name="lumen_about_back">Voltar ao sistema da XGIMI</string>
     <string name="lumen_about_back_summary_file">Arquivo para o pendrive: %1$s</string>
     <string name="lumen_about_back_summary">Com o pendrive de recuperação da XGIMI</string>
-    <string name="lumen_about_intro">O pendrive de recuperação da XGIMI para este modelo traz o sistema da XGIMI de volta. O guia na página do projeto mostra como.</string>
     <string name="lumen_about_usb_file">Nome do arquivo para o pendrive</string>
     <string name="lumen_about_official">Arquivo oficial da XGIMI</string>
     <string name="lumen_about_official_value">%1$s, %2$s bytes</string>

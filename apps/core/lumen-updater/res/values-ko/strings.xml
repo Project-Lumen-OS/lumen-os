@@ -2,7 +2,6 @@
 <!-- Korean translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS가 최신 버전입니다</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">마지막 확인: %1$s</string>
     <string name="status_never_checked">아직 확인하지 않음</string>
     <string name="status_checking">업데이트 확인 중…</string>
@@ -82,10 +81,8 @@
     <string name="blk_space">여유 공간이 부족합니다. %1$s 필요합니다.</string>
     <string name="blk_engine">업데이트 서비스를 사용할 수 없습니다. 프로젝터를 다시 시작한 후 다시 시도하세요.</string>
     <string name="warn_blobs">이 프로젝터에 보호된 동영상 구성요소가 없습니다. 업데이트는 가능하지만 보호된 동영상을 재생하려면 컴퓨터용 설치 프로그램의 blobs 단계가 필요합니다.</string>
-    <string name="consent_title">XGIMI 파일 복사를 허용하시겠습니까?</string>
     <string name="consent_body">Lumen OS가 이 프로젝터의 XGIMI 시스템 파일을 변경 없이 업데이트에 복사합니다. 어디에도 전송되지 않습니다. XGIMI의 자체 업데이트도 같은 방식입니다. 보정과 설정은 그대로 유지됩니다.</string>
     <string name="consent_allow">허용하고 설치</string>
-    <string name="consent_deny">나중에</string>
     <string name="err_network">업데이트 서버에 연결할 수 없습니다.</string>
     <string name="err_signature">업데이트 정보가 Lumen OS로 서명되지 않아 무시했습니다.</string>
     <string name="err_hash">다운로드가 손상되어 다시 다운로드합니다.</string>
@@ -95,13 +92,10 @@
     <string name="err_install_changed_body">설치 중에 입력이나 화질 설정을 바꾸면 이런 일이 생길 수 있습니다. 다시 시도하고 몇 분 동안 입력이나 화질을 바꾸지 마세요.</string>
     <string name="err_downgrade">이 업데이트는 설치된 시스템보다 오래되어 설치되지 않았습니다.</string>
     <string name="err_space_device">프로젝터에 업데이트를 위한 공간이 부족합니다.</string>
-    <string name="btn_retry">다시 시도</string>
     <string name="row_usb">USB 메모리에서 설치</string>
     <string name="usb_none">USB 메모리에서 Lumen OS 업데이트를 찾을 수 없습니다.</string>
-    <string name="about_header">정보</string>
     <string name="about_build">빌드</string>
     <string name="about_author">제작자</string>
-    <string name="about_project">프로젝트 페이지</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0. AirPlay 수신기: GNU GPL 3.0.</string>
     <string name="lic_aosp">Android 오픈소스 프로젝트 및 LineageOS: Apache License 2.0 및 구성요소의 라이선스.</string>
     <string name="lic_gapps">Google 앱 및 서비스: Google 자체 약관. Lumen OS의 일부가 아닙니다.</string>

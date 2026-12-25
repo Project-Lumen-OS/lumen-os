@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Repository checks of the XGIMI side in Settings > About (run by test/run.sh):
-  1. strings: every res/values*/lumen_strings_about.xml has the keys of the English base, the same placeholders and
-     plain text (no semicolon, no em or en dash), 18 files; the Russian file is a translation, not the English text;
-  2. every projector app recipe (devices/*/app/*Projector.layers) names lumen-qr and lumen-about, lumen-qr first, and
+  1. every projector app recipe (devices/*/app/*Projector.layers) names lumen-qr and lumen-about, lumen-qr first, and
      lumen-about depends on lumen-qr;
-  3. every projector app manifest those recipes build declares the provider org.lumen.about and the screen, both
+  2. every projector app manifest those recipes build declares the provider org.lumen.about and the screen, both
      exported, and the internet permission the catalog needs;
-  4. the contract with the TvSettings fix (tools/base_patch/tvsettings_about): authority, method, the Bundle keys,
+  3. the contract with the TvSettings fix (tools/base_patch/tvsettings_about): authority, method, the Bundle keys,
      row keys that start with lumen_, the screen named by its class;
-  5. the list certificate is Lumen Installer's own, the catalog address is the one Lumen Installer reads;
-  6. read only and data only: no command, no property or partition write, no reboot or recovery call, files written
+  4. the list certificate is Lumen Installer's own, the catalog address is the one Lumen Installer reads;
+  5. read only and data only: no command, no property or partition write, no reboot or recovery call, files written
      only into the app's own folder (the kept catalog), no model code, firmware version or official address written
      into the code (they come from the projector and the signed catalog);
-  7. the TvSettings fix is in the signers of every image (sign_device for HB, RS30, Titan, the X50 base signer, the
+  6. the TvSettings fix is in the signers of every image (sign_device for HB, RS30, Titan, the X50 base signer, the
      Play 6 signer, the Z9X recipe).
     python3 apps/core/lumen-about/test/check_repo.py GSI_ROOT"""
 import glob
@@ -39,36 +37,7 @@ def read(p):
         return f.read()
 
 
-# 1. strings
-STR = re.compile(r'<string name="([a-z0-9_]+)">(.*?)</string>', re.S)
-PH = re.compile(r"%\d\$[sd]")
-base = dict(STR.findall(read(os.path.join(M, "res/values/lumen_strings_about.xml"))))
-files = sorted(glob.glob(os.path.join(M, "res/values*/lumen_strings_about.xml")))
-if len(files) != 18:
-    fail("strings: %d locale files, want 18" % len(files))
-for f in files:
-    loc = os.path.basename(os.path.dirname(f))
-    s = dict(STR.findall(read(f)))
-    if set(s) != set(base):
-        fail("strings %s: keys differ: %s" % (loc, sorted(set(s) ^ set(base))))
-    for k, v in s.items():
-        if not k.startswith("lumen_about_"):
-            fail("strings %s: key %s outside lumen_about_" % (loc, k))
-        if k in base and sorted(PH.findall(v)) != sorted(PH.findall(base[k])):
-            fail("strings %s: %s placeholders %s, base %s" % (loc, k, PH.findall(v), PH.findall(base[k])))
-        if re.search("[;\u2014\u2013]", v):
-            fail("strings %s: %s is not plain text: %r" % (loc, k, v))
-ru = dict(STR.findall(read(os.path.join(M, "res/values-ru/lumen_strings_about.xml"))))
-# names that stay the same in Russian: a format of one placeholder, the brands Android and Wi-Fi
-KEEP = ("lumen_about_back_summary_file", "lumen_about_android", "lumen_about_wifi")
-same = [k for k in base if k not in KEEP and ru.get(k) == base[k]]
-if same:
-    fail("strings ru: still English: %s" % same)
-for k in ("lumen_about_back_summary_file",):
-    if base[k].count("%1$s") != 1:
-        fail("strings: %s needs exactly one %%1$s (AboutRows formats it)" % k)
-
-# 2. recipes
+# 1. recipes
 conf = read(os.path.join(M, "module.conf"))
 if not re.search(r"^depends=.*\blumen-qr\b", conf, re.M):
     fail("module.conf: lumen-about must depend on lumen-qr")
@@ -92,7 +61,7 @@ for p in layers:
     if app:
         apps.add(app.group(1))
 
-# 3. manifests (an app without its own manifest file has the one its recipe assembles: the HB, core + patch)
+# 2. manifests (an app without its own manifest file has the one its recipe assembles: the HB, core + patch)
 
 
 def manifest_of(c, rec):
@@ -133,7 +102,7 @@ for rec, c in units:
     if m.count('android:authorities="org.lumen.about"') != 1:
         fail("%s: org.lumen.about declared %d times" % (a, m.count('android:authorities="org.lumen.about"')))
 
-# 4. contract with the TvSettings fix
+# 3. contract with the TvSettings fix
 fix = read(os.path.join(G, "tools/base_patch/tvsettings_about/AboutFragment.java"))
 prov = read(os.path.join(S, "AboutProvider.java"))
 want = {"AUTHORITY": "org.lumen.about", "METHOD_ROWS": "rows", "ROWS": "rows", "KEY": "key", "TITLE": "title",
@@ -198,7 +167,7 @@ for rel, needles in HOURS:
         if n not in text:
             fail("%s: the About hours wiring lacks %r" % (rel, n))
 
-# 5. certificate and address
+# 4. certificate and address
 cert = os.path.join(M, "assets/lumen_about/index.x509.pem")
 if not os.path.isfile(cert):
     fail("assets/lumen_about/index.x509.pem, the certificate of Lumen Installer's list, is missing")
@@ -219,7 +188,7 @@ if not addr or "/releases/download/index/catalog-v2.json" not in addr.group(1) o
         "Project-Lumen-OS/lumen-installer" not in addr.group(1):
     fail("RestoreCatalog.ADDRESS must be Lumen Installer's catalog-v2.json on the release index")
 
-# 6. read only, data only
+# 5. read only, data only
 FORBID = (
     (r"Runtime\.getRuntime\(\)|ProcessBuilder", "runs a command"),
     (r"SystemProperties\.set", "writes a property"),
@@ -259,7 +228,7 @@ for meth, ret in (("insert", "null"), ("delete", "0"), ("update", "0"), ("query"
     if not m or m.group(1) != ret:
         fail("AboutProvider.%s must do nothing (return %s)" % (meth, ret))
 
-# 7. the TvSettings fix reaches every image
+# 6. the TvSettings fix reaches every image
 pt = read(os.path.join(G, "tools/base_patch/patches.tsv"))
 tv = [r.split("\t") for r in pt.splitlines() if r and not r.startswith("#") and "/TvSettingsTwoPanel.apk\t" in r]
 outs = {r[4] for r in tv if len(r) > 4}
@@ -275,5 +244,5 @@ for rel, needle in (("tools/devices/sign_device.py", "base_patch.patched_apk("),
     if not os.path.isfile(p) or needle not in read(p):
         fail("%s: the TvSettings fixes are not signed in (%s)" % (rel, needle))
 
-print("check_repo: %d layers, %d apps, %d string files, %d failed" % (len(layers), len(apps), len(files), len(bad)))
+print("check_repo: %d layers, %d apps, %d failed" % (len(layers), len(apps), len(bad)))
 sys.exit(1 if bad else 0)

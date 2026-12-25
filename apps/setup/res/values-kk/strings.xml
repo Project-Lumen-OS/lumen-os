@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Құпия сөз қате. Тексеріп, қайта енгізіңіз.</string>
     <string name="net_cant_connect">Бұл желіге қосылу мүмкін болмады</string>
     <string name="net_no_internet">Қосылды, бірақ интернет жоқ</string>
-    <string name="net_try_again">Қайталау</string>
     <string name="net_choose_other">Басқа желіні таңдау</string>
     <string name="net_captive">Бұл желіге кіру бетінде авторизациялану керек</string>
     <string name="net_captive_open">Кіру бетін ашу</string>

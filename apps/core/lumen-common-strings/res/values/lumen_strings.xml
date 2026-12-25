@@ -9,6 +9,7 @@
     <string name="lumen_1_d_s">%1$d s</string>
     <string name="lumen_2_point">2-point</string>
     <string name="lumen_3d">3D</string>
+    <string name="lumen_about">About</string>
     <string name="lumen_ai_contrast">AI contrast</string>
     <string name="lumen_ai_picture">AI picture</string>
     <string name="lumen_ai_picture_2">AI picture</string>
@@ -16,6 +17,7 @@
     <string name="lumen_airplay">AirPlay</string>
     <string name="lumen_airplay_receiver">AirPlay receiver</string>
     <string name="lumen_all_settings">All settings</string>
+    <string name="lumen_allow_copying_the_xgimi_files">Allow copying the XGIMI files?</string>
     <string name="lumen_ambient_speaker">Ambient speaker</string>
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Cast or Wireless display in the quick settings. Windows: press Win and K together, then pick %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (classic)</string>
@@ -49,14 +51,20 @@
     <string name="lumen_boost_higher_brightness_leaving_boost">Boost: higher brightness. Leaving Boost gives more vivid colors.</string>
     <string name="lumen_bottom_left">Bottom left</string>
     <string name="lumen_bottom_right">Bottom right</string>
+    <string name="lumen_bright">Bright</string>
     <string name="lumen_brightness">Brightness</string>
     <string name="lumen_cancel">Cancel</string>
     <string name="lumen_ceiling">Ceiling</string>
     <string name="lumen_close">Close</string>
     <!-- the Gallery screensaver: Lumen Home's name for it and the quick menu's Show row -->
+    <string name="lumen_computer">computer</string>
+    <string name="lumen_connection">Connection</string>
     <string name="lumen_gallery">Gallery</string>
     <!-- the screensaver's Show choice (lumen-system ScreensaverShow): the core's screensaver section and the menu's Show
          row; Photos is also Lumen Home's name for its Photos screensaver and the Photos type of Files -->
+    <string name="lumen_install">Install</string>
+    <string name="lumen_not_now">Not now</string>
+    <string name="lumen_project_page">Project page</string>
     <string name="lumen_show">Show</string>
     <string name="lumen_live_landscape">Live landscape</string>
     <string name="lumen_photos">Photos</string>
@@ -261,6 +269,7 @@
     <string name="lumen_system_language">System language</string>
     <string name="lumen_system_settings">Android settings</string>
     <string name="lumen_table">Table</string>
+    <string name="lumen_temperature">Temperature</string>
     <string name="lumen_the_adjustment_screen_could_not">The adjustment screen could not be opened</string>
     <string name="lumen_the_current_corners_are_beyond">The current corners are beyond the manual range</string>
     <string name="lumen_the_current_corners_could_not">The current corners could not be read</string>
@@ -274,6 +283,7 @@
     <string name="lumen_the_reported_corners_are_in">The reported corners are in an unexpected order</string>
     <string name="lumen_the_reported_corners_lie_outside">The reported corners lie outside the picture</string>
     <string name="lumen_the_source_reconnects_if_the">The source reconnects. If the picture disappears, choose Compatible.</string>
+    <string name="lumen_the_xgimi_recovery_usb_stick">The XGIMI recovery USB stick for this model brings the XGIMI system back. The guide on the project page shows how.</string>
     <string name="lumen_theme">Theme</string>
     <string name="lumen_this_is_the_biggest_picture">This is the biggest picture</string>
     <string name="lumen_this_is_the_largest_angle">This is the largest angle</string>
@@ -285,15 +295,18 @@
     <string name="lumen_top_speed_high_frame_rate">Top speed, high frame rate</string>
     <string name="lumen_top_speed_keystone_correction_is">Top speed: keystone correction is off</string>
     <string name="lumen_top_speed_turns_keystone_correction">Top speed turns keystone correction off and resets the picture to the full frame. Switch?</string>
+    <string name="lumen_try_again">Try again</string>
     <string name="lumen_turn_off">Turn off</string>
     <string name="lumen_turn_off_timer">Turn off timer</string>
     <string name="lumen_turn_on">Turn on</string>
     <string name="lumen_turn_on_2">Turn on</string>
     <string name="lumen_turn_on_with_an_hdmi">Turn on with an HDMI device</string>
     <string name="lumen_ultra_120_hz">Ultra 120 Hz</string>
+    <string name="lumen_unknown">unknown</string>
     <string name="lumen_usb_audio">USB audio</string>
     <string name="lumen_version">Version</string>
     <string name="lumen_vertical_angle">Vertical angle</string>
+    <string name="lumen_video">Video</string>
     <string name="lumen_voice">Voice</string>
     <string name="lumen_voice_assistant">Voice assistant</string>
     <string name="lumen_voice_downloading">Downloading this language for speech recognition, try again in a minute</string>

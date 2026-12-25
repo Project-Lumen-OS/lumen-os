@@ -21,7 +21,6 @@
     <string name="lumen_about_back">Вяртанне да сістэмы XGIMI</string>
     <string name="lumen_about_back_summary_file">Файл для флэшкі: %1$s</string>
     <string name="lumen_about_back_summary">З флэшкай аднаўлення XGIMI</string>
-    <string name="lumen_about_intro">Флэшка аднаўлення XGIMI для гэтай мадэлі вяртае сістэму XGIMI. Як гэта зрабіць, напісана ў інструкцыі на старонцы праекта.</string>
     <string name="lumen_about_usb_file">Імя файла для флэшкі</string>
     <string name="lumen_about_official">Афіцыйны файл XGIMI</string>
     <string name="lumen_about_official_value">%1$s, %2$s байт</string>

@@ -18,7 +18,6 @@
     <string name="store_state_installing">Орнатылуда…</string>
     <string name="store_state_removing">Жойылуда…</string>
     <string name="store_failed">Болмады. Кейінірек қайталаңыз.</string>
-    <string name="store_action_install">Орнату</string>
     <string name="store_action_update_core">Lumen Core жаңарту</string>
     <string name="store_action_remove">Жою</string>
     <string name="store_keep_built_in">Жүйемен бірге келеді, сондықтан оны жою мүмкін емес</string>

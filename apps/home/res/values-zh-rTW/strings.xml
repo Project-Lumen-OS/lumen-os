@@ -58,7 +58,6 @@
     <string name="cz_continue">首頁上的繼續觀看</string>
     <string name="safe_mode_title">Lumen Home 發生問題</string>
     <string name="safe_mode_desc">主畫面連續停止運作多次，因此改為顯示這個簡單清單。</string>
-    <string name="safe_mode_retry">重試</string>
     <string name="safe_mode_classic">切換到經典啟動器</string>
     <string name="now_popular">現正熱門</string>
     <string name="source_title">訊號來源</string>

@@ -30,7 +30,7 @@
     <string name="lumen_report_err_rejected">The report server did not accept the report.</string>
     <string name="lumen_report_err_server">The report server has a problem. Try again later.</string>
     <string name="lumen_report_err_collect">The report could not be prepared.</string>
-    <string name="lumen_report_retry">Try again</string>
+    <string name="lumen_report_retry">@string/lumen_try_again</string>
     <string name="lumen_report_close">@string/lumen_close</string>
     <string name="lumen_report_cancel">@string/lumen_cancel</string>
     <string name="lumen_report_queued_title">The report will be sent later</string>

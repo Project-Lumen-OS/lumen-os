@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Il server delle segnalazioni non ha accettato la segnalazione.</string>
     <string name="lumen_report_err_server">Il server delle segnalazioni ha un problema. Riprova più tardi.</string>
     <string name="lumen_report_err_collect">Impossibile preparare la segnalazione.</string>
-    <string name="lumen_report_retry">Riprova</string>
     <string name="lumen_report_queued_title">La segnalazione verrà inviata più tardi</string>
     <string name="lumen_report_queued_text">Il server delle segnalazioni ora non è raggiungibile. Il proiettore invierà la segnalazione da solo appena possibile. Il suo codice comparirà poi qui.</string>
     <string name="lumen_report_last_auto">Ultima segnalazione automatica</string>

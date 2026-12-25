@@ -69,7 +69,6 @@
     <string name="lumen_gm_failed_soft">O projetor não aceitou esta configuração.</string>
     <string name="lumen_gm_hint_first">Durante um jogo, segure o botão de configurações para abrir este menu</string>
     <string name="lumen_gm_kind_console">console</string>
-    <string name="lumen_gm_kind_computer">computador</string>
     <string name="lumen_gm_credits_intro">As imagens dos comandos no menu de jogo foram feitas a partir destes modelos 3D:</string>
     <string name="lumen_gm_so_value">Ajustar</string>
     <string name="lumen_gm_so_move">▲▼ Ajustar posição</string>

@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">报告服务器未接受该报告。</string>
     <string name="lumen_report_err_server">报告服务器出现问题，请稍后再试。</string>
     <string name="lumen_report_err_collect">无法准备报告。</string>
-    <string name="lumen_report_retry">重试</string>
     <string name="lumen_report_queued_title">报告将稍后发送</string>
     <string name="lumen_report_queued_text">现在无法连接报告服务器。投影仪会在可以连接时自动发送报告，届时报告代码会显示在这里。</string>
     <string name="lumen_report_last_auto">上次自动报告</string>

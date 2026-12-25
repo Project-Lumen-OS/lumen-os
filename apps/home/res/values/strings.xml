@@ -95,7 +95,7 @@
     <!-- safe mode -->
     <string name="safe_mode_title">Lumen Home had a problem</string>
     <string name="safe_mode_desc">The home screen stopped several times in a row, so this simple list is shown instead.</string>
-    <string name="safe_mode_retry">Try again</string>
+    <string name="safe_mode_retry">@string/lumen_try_again</string>
     <string name="safe_mode_classic">Switch to the classic launcher</string>
     <!-- Home 2.0 -->
     <string name="now_popular">Popular now</string>

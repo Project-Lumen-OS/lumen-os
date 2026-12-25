@@ -21,7 +21,6 @@
     <string name="lumen_about_back">Torna al sistema XGIMI</string>
     <string name="lumen_about_back_summary_file">File per la chiavetta USB: %1$s</string>
     <string name="lumen_about_back_summary">Con la chiavetta USB di ripristino XGIMI</string>
-    <string name="lumen_about_intro">La chiavetta USB di ripristino XGIMI per questo modello riporta il sistema XGIMI. La guida nella pagina del progetto spiega come.</string>
     <string name="lumen_about_usb_file">Nome del file per la chiavetta USB</string>
     <string name="lumen_about_official">File ufficiale XGIMI</string>
     <string name="lumen_about_official_value">%1$s, %2$s byte</string>

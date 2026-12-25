@@ -21,7 +21,6 @@
     <string name="lumen_about_back">العودة إلى نظام XGIMI</string>
     <string name="lumen_about_back_summary_file">ملف ذاكرة USB: %1$s</string>
     <string name="lumen_about_back_summary">باستخدام ذاكرة USB للاستعادة من XGIMI</string>
-    <string name="lumen_about_intro">تعيد ذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز نظام XGIMI. يشرح الدليل في صفحة المشروع الطريقة.</string>
     <string name="lumen_about_usb_file">اسم الملف على ذاكرة USB</string>
     <string name="lumen_about_official">ملف XGIMI الرسمي</string>
     <string name="lumen_about_official_value">%1$s، %2$s بايت</string>

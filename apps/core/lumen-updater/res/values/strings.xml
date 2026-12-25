@@ -7,7 +7,7 @@
 
     <!-- status -->
     <string name="status_up_to_date">Lumen OS is up to date</string>
-    <string name="status_version">Lumen OS %1$s</string>
+    <string name="status_version" translatable="false">Lumen OS %1$s</string>
     <string name="status_checked">Last checked %1$s</string>
     <string name="status_never_checked">Not checked yet</string>
     <string name="status_checking">Checking for updates…</string>
@@ -119,10 +119,10 @@
     <string name="warn_blobs">Protected-video components are missing on this projector. The update works, but protected video needs the blobs step of the computer installer.</string>
 
     <!-- one-time consent: XGIMI firmware copied unchanged to the other slot (the text says it in plain words) -->
-    <string name="consent_title">Allow copying the XGIMI files?</string>
+    <string name="consent_title">@string/lumen_allow_copying_the_xgimi_files</string>
     <string name="consent_body">Lumen OS will copy the projector’s own XGIMI system files to the update without changing them. Nothing is sent anywhere. XGIMI’s own updates do the same. Your calibration and settings stay untouched.</string>
     <string name="consent_allow">Allow and install</string>
-    <string name="consent_deny">Not now</string>
+    <string name="consent_deny">@string/lumen_not_now</string>
 
     <!-- errors -->
     <string name="err_network">No connection to the update server.</string>
@@ -136,18 +136,18 @@
     <!-- update_engine 51 (payload timestamp error): the update is older than the running system. -->
     <string name="err_downgrade">This update is older than the installed system, so it was not installed.</string>
     <string name="err_space_device">Not enough space on the projector for the update.</string>
-    <string name="btn_retry">Try again</string>
+    <string name="btn_retry">@string/lumen_try_again</string>
 
     <!-- USB stick -->
     <string name="row_usb">Install from a USB stick</string>
     <string name="usb_none">No Lumen OS update was found on a USB stick.</string>
 
     <!-- about -->
-    <string name="about_header">About</string>
+    <string name="about_header">@string/lumen_about</string>
     <string name="about_version">@string/lumen_version</string>
     <string name="about_build">Build</string>
     <string name="about_author">Author</string>
-    <string name="about_project">Project page</string>
+    <string name="about_project">@string/lumen_project_page</string>
     <string name="about_licenses">@string/lumen_licenses</string>
     <string name="about_scan">@string/lumen_scan_with_a_phone_to</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0. The AirPlay receiver: GNU GPL 3.0.</string>

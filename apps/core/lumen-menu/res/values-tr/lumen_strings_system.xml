@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_sound_key_tone">Tuş sesleri</string>
     <string name="lumen_m_colour_vision">Renk görme</string>
-    <string name="lumen_m_temperature">Sıcaklık</string>
     <string name="lumen_m_high_altitude">Yüksek rakım modu</string>
     <string name="lumen_m_colour_vision_gray">Gri tonlama</string>
     <string name="lumen_m_colour_vision_red_green">Kırmızı/yeşil</string>

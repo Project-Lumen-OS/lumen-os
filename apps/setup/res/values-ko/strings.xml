@@ -27,7 +27,6 @@
     <string name="net_wrong_password">비밀번호가 틀렸습니다. 확인하고 다시 입력하세요.</string>
     <string name="net_cant_connect">이 네트워크에 연결할 수 없습니다</string>
     <string name="net_no_internet">연결되었지만 인터넷이 없습니다</string>
-    <string name="net_try_again">다시 시도</string>
     <string name="net_choose_other">다른 네트워크 선택</string>
     <string name="net_captive">이 네트워크는 로그인 페이지에서 로그인해야 합니다</string>
     <string name="net_captive_open">로그인 페이지 열기</string>

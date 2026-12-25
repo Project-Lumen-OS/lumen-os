@@ -2,7 +2,6 @@
 <!-- German translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS ist auf dem neuesten Stand</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">Zuletzt geprüft: %1$s</string>
     <string name="status_never_checked">Noch nicht geprüft</string>
     <string name="status_checking">Suche nach Updates…</string>
@@ -83,10 +82,8 @@
     <string name="blk_space">Nicht genug freier Speicher: %1$s benötigt.</string>
     <string name="blk_engine">Der Update-Dienst ist nicht verfügbar. Starte den Projektor neu und versuche es noch einmal.</string>
     <string name="warn_blobs">Auf diesem Projektor fehlen Komponenten für geschützte Videos. Das Update funktioniert, aber für geschützte Videos ist der Schritt blobs des Installationsprogramms nötig.</string>
-    <string name="consent_title">Kopieren der XGIMI-Dateien erlauben?</string>
     <string name="consent_body">Lumen OS kopiert die eigenen XGIMI-Systemdateien des Projektors unverändert in das Update. Nichts wird irgendwohin gesendet. Die eigenen Updates von XGIMI machen es genauso. Kalibrierung und Einstellungen bleiben unverändert.</string>
     <string name="consent_allow">Erlauben und installieren</string>
-    <string name="consent_deny">Nicht jetzt</string>
     <string name="err_network">Keine Verbindung zum Update-Server.</string>
     <string name="err_signature">Die Update-Informationen sind nicht von Lumen OS signiert und wurden ignoriert.</string>
     <string name="err_hash">Der Download war beschädigt und wird erneut heruntergeladen.</string>
@@ -96,13 +93,10 @@
     <string name="err_install_changed_body">Das kann passieren, wenn sich während der Installation der Eingang oder die Bildeinstellungen ändern. Versuche es erneut und wechsle ein paar Minuten weder den Eingang noch das Bild.</string>
     <string name="err_downgrade">Dieses Update ist älter als das installierte System und wurde nicht installiert.</string>
     <string name="err_space_device">Auf dem Projektor ist nicht genug Platz für das Update.</string>
-    <string name="btn_retry">Erneut versuchen</string>
     <string name="row_usb">Von einem USB-Stick installieren</string>
     <string name="usb_none">Auf keinem USB-Stick wurde ein Lumen OS-Update gefunden.</string>
-    <string name="about_header">Info</string>
     <string name="about_build">Build</string>
     <string name="about_author">Autor</string>
-    <string name="about_project">Projektseite</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0. Der AirPlay-Empfänger: GNU GPL 3.0.</string>
     <string name="lic_aosp">Android Open Source Project und LineageOS: Apache License 2.0 und die Lizenzen ihrer Komponenten.</string>
     <string name="lic_gapps">Google-Apps und -Dienste: Googles eigene Bedingungen. Nicht Teil von Lumen OS.</string>

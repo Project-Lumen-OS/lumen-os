@@ -18,7 +18,6 @@
     <string name="store_state_installing">正在安装…</string>
     <string name="store_state_removing">正在移除…</string>
     <string name="store_failed">未能完成，请稍后重试。</string>
-    <string name="store_action_install">安装</string>
     <string name="store_action_update_core">更新 Lumen Core</string>
     <string name="store_action_remove">移除</string>
     <string name="store_keep_built_in">系统自带，无法删除</string>

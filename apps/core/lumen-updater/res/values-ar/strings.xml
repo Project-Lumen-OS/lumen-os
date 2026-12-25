@@ -2,7 +2,6 @@
 <!-- Arabic translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">نظام Lumen OS محدَّث</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">آخر تحقق: %1$s</string>
     <string name="status_never_checked">لم يتم التحقق بعد</string>
     <string name="status_checking">جارٍ البحث عن تحديثات…</string>
@@ -87,10 +86,8 @@
     <string name="blk_space">لا توجد مساحة كافية: يلزم %1$s.</string>
     <string name="blk_engine">خدمة التحديث غير متاحة. أعِد تشغيل جهاز العرض ثم حاول مرة أخرى.</string>
     <string name="warn_blobs">مكونات الفيديو المحمي مفقودة على جهاز العرض هذا. يعمل التحديث، لكن الفيديو المحمي يتطلب خطوة blobs في برنامج التثبيت على الكمبيوتر.</string>
-    <string name="consent_title">هل تسمح بنسخ ملفات XGIMI؟</string>
     <string name="consent_body">سينسخ Lumen OS ملفات نظام XGIMI الخاصة بجهاز العرض إلى التحديث دون أي تغيير. لا يُرسَل أي شيء إلى أي مكان. تفعل تحديثات XGIMI نفسها الشيء ذاته. تبقى المعايرة والإعدادات كما هي.</string>
     <string name="consent_allow">السماح والتثبيت</string>
-    <string name="consent_deny">ليس الآن</string>
     <string name="err_network">لا يوجد اتصال بخادم التحديثات.</string>
     <string name="err_signature">معلومات التحديث غير موقّعة من Lumen OS وتم تجاهلها.</string>
     <string name="err_hash">كان التنزيل تالفًا وسيُعاد تنزيله.</string>
@@ -100,13 +97,10 @@
     <string name="err_install_changed_body">قد يحدث هذا عند تبديل الإدخال أو تغيير إعدادات الصورة أثناء التثبيت. أعد المحاولة ولا تبدّل الإدخال أو تغيّر الصورة لبضع دقائق.</string>
     <string name="err_downgrade">هذا التحديث أقدم من النظام المثبّت، لذلك لم يُثبَّت.</string>
     <string name="err_space_device">لا توجد مساحة كافية على جهاز العرض للتحديث.</string>
-    <string name="btn_retry">إعادة المحاولة</string>
     <string name="row_usb">التثبيت من ذاكرة USB</string>
     <string name="usb_none">لم يتم العثور على تحديث Lumen OS في ذاكرة USB.</string>
-    <string name="about_header">حول</string>
     <string name="about_build">رقم الإصدار</string>
     <string name="about_author">المؤلف</string>
-    <string name="about_project">صفحة المشروع</string>
     <string name="lic_lumen">Lumen OS: رخصة PolyForm Noncommercial 1.0.0. مستقبِل AirPlay: رخصة GNU GPL 3.0.</string>
     <string name="lic_aosp">مشروع Android مفتوح المصدر وLineageOS: رخصة Apache 2.0 وتراخيص مكوناتهما.</string>
     <string name="lic_gapps">تطبيقات Google وخدماتها: شروط Google الخاصة. ليست جزءًا من Lumen OS.</string>

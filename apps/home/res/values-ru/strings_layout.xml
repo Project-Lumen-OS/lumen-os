@@ -18,7 +18,6 @@
     <string name="menu_out_of_folder">Убрать из папки</string>
     <string name="menu_rename">Переименовать</string>
     <string name="menu_delete_folder">Удалить папку</string>
-    <string name="folder_video">Видео</string>
     <string name="folder_games">Игры</string>
     <string name="folder_tools">Инструменты</string>
     <string name="folder_other">Другое</string>

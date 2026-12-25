@@ -69,7 +69,6 @@
     <string name="lumen_gm_failed_soft">لم يقبل جهاز العرض هذا الإعداد.</string>
     <string name="lumen_gm_hint_first">أثناء اللعب اضغط مطولاً على زر الإعدادات لفتح هذه القائمة</string>
     <string name="lumen_gm_kind_console">جهاز ألعاب</string>
-    <string name="lumen_gm_kind_computer">حاسوب</string>
     <string name="lumen_gm_credits_intro">صور أذرع التحكم في قائمة الألعاب مصنوعة من نماذج ثلاثية الأبعاد هذه:</string>
     <string name="lumen_gm_so_value">ضبط</string>
     <string name="lumen_gm_so_move">▲▼ ضبط الموضع</string>

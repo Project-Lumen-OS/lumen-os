@@ -58,7 +58,6 @@
     <string name="cz_continue">Continuar assistindo na tela inicial</string>
     <string name="safe_mode_title">O Lumen Home teve um problema</string>
     <string name="safe_mode_desc">A tela inicial parou várias vezes seguidas, por isso esta lista simples é exibida.</string>
-    <string name="safe_mode_retry">Tentar novamente</string>
     <string name="safe_mode_classic">Mudar para o launcher clássico</string>
     <string name="now_popular">Em alta agora</string>
     <string name="source_title">Fonte de entrada</string>

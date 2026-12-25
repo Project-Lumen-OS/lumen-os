@@ -22,7 +22,7 @@
     <string name="lumen_about_back">Back to the XGIMI system</string>
     <string name="lumen_about_back_summary_file">USB stick file: %1$s</string>
     <string name="lumen_about_back_summary">With the XGIMI recovery USB stick</string>
-    <string name="lumen_about_intro">The XGIMI recovery USB stick for this model brings the XGIMI system back. The guide on the project page shows how.</string>
+    <string name="lumen_about_intro">@string/lumen_the_xgimi_recovery_usb_stick</string>
     <string name="lumen_about_usb_file">File name for the USB stick</string>
     <string name="lumen_about_official">Official XGIMI file</string>
     <string name="lumen_about_official_value">%1$s, %2$s bytes</string>

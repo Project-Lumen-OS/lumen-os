@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Rapor sunucusu raporu kabul etmedi.</string>
     <string name="lumen_report_err_server">Rapor sunucusunda bir sorun oluştu. Daha sonra tekrar deneyin.</string>
     <string name="lumen_report_err_collect">Rapor hazırlanamadı.</string>
-    <string name="lumen_report_retry">Tekrar dene</string>
     <string name="lumen_report_queued_title">Rapor daha sonra gönderilecek</string>
     <string name="lumen_report_queued_text">Rapor sunucusuna şu anda ulaşılamıyor. Projektör raporu ilk fırsatta kendisi gönderir. Kodu daha sonra burada görünür.</string>
     <string name="lumen_report_last_auto">Son otomatik rapor</string>

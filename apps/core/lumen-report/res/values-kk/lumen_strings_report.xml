@@ -30,7 +30,6 @@
     <string name="lumen_report_err_rejected">Есеп сервері есепті қабылдамады.</string>
     <string name="lumen_report_err_server">Есеп серверінде қате шықты. Кейінірек қайталап көріңіз.</string>
     <string name="lumen_report_err_collect">Есепті дайындау мүмкін болмады.</string>
-    <string name="lumen_report_retry">Қайталау</string>
     <string name="lumen_report_queued_title">Есеп кейінірек жіберіледі</string>
     <string name="lumen_report_queued_text">Есеп серверіне қазір қосылу мүмкін емес. Проектор мүмкіндік болғанда есепті өзі жібереді. Сонда оның коды осы жерде шығады.</string>
     <string name="lumen_report_last_auto">Соңғы автоматты есеп</string>

@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Şifre yanlış. Kontrol edip yeniden girin.</string>
     <string name="net_cant_connect">Bu ağa bağlanılamıyor</string>
     <string name="net_no_internet">Bağlandı ancak internet yok</string>
-    <string name="net_try_again">Tekrar dene</string>
     <string name="net_choose_other">Başka bir ağ seç</string>
     <string name="net_captive">Bu ağ bir giriş sayfası gerektiriyor</string>
     <string name="net_captive_open">Giriş sayfasını aç</string>

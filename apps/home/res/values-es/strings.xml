@@ -58,7 +58,6 @@
     <string name="cz_continue">Seguir viendo en Inicio</string>
     <string name="safe_mode_title">Lumen Home ha tenido un problema</string>
     <string name="safe_mode_desc">La pantalla de inicio se ha detenido varias veces seguidas, así que se muestra esta lista sencilla.</string>
-    <string name="safe_mode_retry">Reintentar</string>
     <string name="safe_mode_classic">Cambiar al launcher clásico</string>
     <string name="now_popular">Popular ahora</string>
     <string name="source_title">Fuente de entrada</string>

@@ -29,7 +29,7 @@
     <string name="net_wrong_password">Wrong password. Check it and enter it again.</string>
     <string name="net_cant_connect">Can’t connect to this network</string>
     <string name="net_no_internet">Connected, but there is no internet</string>
-    <string name="net_try_again">Try again</string>
+    <string name="net_try_again">@string/lumen_try_again</string>
     <string name="net_choose_other">Choose another network</string>
     <string name="net_captive">This network needs a sign-in page</string>
     <string name="net_captive_open">Open sign-in page</string>

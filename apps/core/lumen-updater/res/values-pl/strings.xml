@@ -2,7 +2,6 @@
 <!-- Polish translation of res/values/strings.xml. -->
 <resources>
     <string name="status_up_to_date">Lumen OS jest aktualny</string>
-    <string name="status_version">Lumen OS %1$s</string>
     <string name="status_checked">Ostatnie sprawdzenie: %1$s</string>
     <string name="status_never_checked">Jeszcze nie sprawdzano</string>
     <string name="status_checking">Sprawdzanie aktualizacji…</string>
@@ -85,10 +84,8 @@
     <string name="blk_space">Za mało wolnego miejsca: potrzeba %1$s.</string>
     <string name="blk_engine">Usługa aktualizacji jest niedostępna. Uruchom ponownie projektor i spróbuj jeszcze raz.</string>
     <string name="warn_blobs">Na tym projektorze brakuje składników chronionego wideo. Aktualizacja działa, ale chronione wideo wymaga kroku blobs instalatora na komputer.</string>
-    <string name="consent_title">Zezwolić na kopiowanie plików XGIMI?</string>
     <string name="consent_body">Lumen OS skopiuje bez zmian własne pliki systemowe XGIMI projektora do aktualizacji. Nic nie jest nigdzie wysyłane. Własne aktualizacje XGIMI robią to samo. Kalibracja i ustawienia pozostają bez zmian.</string>
     <string name="consent_allow">Zezwól i zainstaluj</string>
-    <string name="consent_deny">Nie teraz</string>
     <string name="err_network">Brak połączenia z serwerem aktualizacji.</string>
     <string name="err_signature">Informacje o aktualizacji nie są podpisane przez Lumen OS i zostały zignorowane.</string>
     <string name="err_hash">Pobrany plik był uszkodzony i zostanie pobrany ponownie.</string>
@@ -98,13 +95,10 @@
     <string name="err_install_changed_body">Może się tak zdarzyć, gdy w trakcie instalacji zmieni się wejście lub ustawienia obrazu. Spróbuj ponownie i przez kilka minut nie zmieniaj wejścia ani obrazu.</string>
     <string name="err_downgrade">Ta aktualizacja jest starsza niż zainstalowany system, więc nie została zainstalowana.</string>
     <string name="err_space_device">Za mało miejsca na projektorze na aktualizację.</string>
-    <string name="btn_retry">Spróbuj ponownie</string>
     <string name="row_usb">Zainstaluj z pamięci USB</string>
     <string name="usb_none">Nie znaleziono aktualizacji Lumen OS w pamięci USB.</string>
-    <string name="about_header">Informacje</string>
     <string name="about_build">Kompilacja</string>
     <string name="about_author">Autor</string>
-    <string name="about_project">Strona projektu</string>
     <string name="lic_lumen">Lumen OS: PolyForm Noncommercial License 1.0.0. Odbiornik AirPlay: GNU GPL 3.0.</string>
     <string name="lic_aosp">Android Open Source Project i LineageOS: Apache License 2.0 oraz licencje ich składników.</string>
     <string name="lic_gapps">Aplikacje i usługi Google: własne warunki Google. Nie są częścią Lumen OS.</string>

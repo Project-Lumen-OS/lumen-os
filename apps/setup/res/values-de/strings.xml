@@ -27,7 +27,6 @@
     <string name="net_wrong_password">Falsches Passwort. Prüfe es und gib es erneut ein.</string>
     <string name="net_cant_connect">Verbindung mit diesem Netzwerk nicht möglich</string>
     <string name="net_no_internet">Verbunden, aber ohne Internet</string>
-    <string name="net_try_again">Erneut versuchen</string>
     <string name="net_choose_other">Anderes Netzwerk wählen</string>
     <string name="net_captive">Für dieses Netzwerk ist eine Anmeldeseite nötig</string>
     <string name="net_captive_open">Anmeldeseite öffnen</string>

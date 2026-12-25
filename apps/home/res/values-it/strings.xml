@@ -58,7 +58,6 @@
     <string name="cz_continue">Continua a guardare nella Home</string>
     <string name="safe_mode_title">Lumen Home ha avuto un problema</string>
     <string name="safe_mode_desc">La Home si è interrotta più volte di seguito, quindi viene mostrato questo semplice elenco.</string>
-    <string name="safe_mode_retry">Riprova</string>
     <string name="safe_mode_classic">Passa al launcher classico</string>
     <string name="now_popular">Popolari ora</string>
     <string name="source_title">Sorgente di ingresso</string>

@@ -21,7 +21,6 @@
     <string name="lumen_about_back">XGIMI sistemine dönüş</string>
     <string name="lumen_about_back_summary_file">USB bellek dosyası: %1$s</string>
     <string name="lumen_about_back_summary">XGIMI kurtarma USB belleğiyle</string>
-    <string name="lumen_about_intro">Bu modelin XGIMI kurtarma USB belleği XGIMI sistemini geri getirir. Nasıl yapılacağı proje sayfasındaki kılavuzda anlatılır.</string>
     <string name="lumen_about_usb_file">USB bellek için dosya adı</string>
     <string name="lumen_about_official">Resmî XGIMI dosyası</string>
     <string name="lumen_about_official_value">%1$s, %2$s bayt</string>
