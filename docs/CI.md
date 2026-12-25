@@ -70,7 +70,7 @@ The form has these fields:
 
 ## What the jobs do
 
-`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache.  `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, brings the base of the model out of the private repository if the store of the runner lacks it, takes the signed files of a beta or a stable, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
+`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache.  `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, brings the base of the model out of the private repository if the store of the runner lacks it, takes the signed files of a beta or a stable, runs `image -Pmodel=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
 

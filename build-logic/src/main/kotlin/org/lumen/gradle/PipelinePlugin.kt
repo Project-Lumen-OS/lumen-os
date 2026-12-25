@@ -102,7 +102,7 @@ class PipelinePlugin : Plugin<Project> {
             "apps" to "Build all apps that go into the images. They are not signed.",
             "app" to "Build one app: -Papp=<its name>.",
             "storeApps" to "Build the apps of the Store that no image has: LumenAirPlay, which needs the NDK and the submodules.",
-            "image" to "Build the image of one model: -Pmodel=<code> [-Pstock=v1.3.38, without it the newest one]. It is not signed.",
+            "image" to "Build the image of one model: -Pmodel=<code>. A model has one image for all of its stock versions. It is not signed.",
             "images" to "Build the images of several models: -Pmodels=<code>,<code>, -Pfamily=, -Pbrand= or -Pall.",
         )
 
