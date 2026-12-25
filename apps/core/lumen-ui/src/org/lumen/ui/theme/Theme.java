@@ -166,8 +166,6 @@ public final class Theme {
         @ThemeColor public static final int GOOD_BG_1X = 0xFF1F3A2B;
         /** 1.x: the tile behind an action's icon in a list row. */
         @ThemeColor public static final int TILE_1X = 0xFF2C3542;
-        /** The stock grey page of the corner tool (color_bg_pure_2). */
-        @ThemeColor public static final int XGIMI_PAGE = 0xFF4A4A4A;
         /** A row's status dot when the thing is on or connected (green). */
         @ThemeColor public static final int STATUS_ON = 0xFF34C759;
         /** The backdrop of a menu hint picture (projection setup, remote focus key): top left. */
@@ -210,8 +208,6 @@ public final class Theme {
         @ThemeColor public static final int WHITE_TINT = 0x1FFFFFFF;
         @ThemeColor public static final int WHITE_TRACK = 0x4DFFFFFF;
         @ThemeColor public static final int BLACK_TRACK = 0x4D000000;
-        @ThemeColor public static final int WHITE_ART_CORNER_DOT = 0xCCFFFFFF;
-        @ThemeColor public static final int WHITE_ART_CORNER_LINE = 0x99FFFFFF;
         @ThemeColor public static final int WHITE_ART_EDIT_ICON = 0x40FFFFFF;
         @ThemeColor public static final int WHITE_ART_GAME_AIM_ROWS = 0x0FFFFFFF;
         @ThemeColor public static final int WHITE_ART_GAME_AIM_ROWS_A = 0x8CFFFFFF;
@@ -341,10 +337,6 @@ public final class Theme {
         @ThemeAlpha public static final float TINT = 0.12f;
         /** The off part of a switch, slider, bar or ring. */
         @ThemeAlpha public static final float TRACK = 0.3f;
-        /** Variant of ART: CornerView. */
-        @ThemeAlpha public static final float ART_CORNER_DOT = 0.8f;
-        /** Variant of ART: CornerView. */
-        @ThemeAlpha public static final float ART_CORNER_LINE = 0.6f;
         /** Variant of ART: QuickEditSheet. */
         @ThemeAlpha public static final float ART_EDIT_ICON = 0.25f;
         /** Variant of ART: QuickEditSheet. */
@@ -911,8 +903,8 @@ public final class Theme {
          */
         public static final TextStyle LABEL_X50_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
         /**
-         * Variant of LABEL: LensActivity, FocusActivity (X50 1.x screens, in sp); kept at today's size: its role is
-         * 30 % or more away (open question) (40 px, bold 700)
+         * Variant of LABEL: LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more
+         * away (open question) (40 px, bold 700)
          */
         public static final TextStyle LABEL_X50_TAB = new TextStyle(40, Weight.BOLD);
         /**
@@ -946,8 +938,8 @@ public final class Theme {
          */
         public static final TextStyle TITLE_WALL = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of TITLE: MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's
-         * size: its role is 30 % or more away (open question) (44 px, bold 700)
+         * Variant of TITLE: MoveActivity, LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30
+         * % or more away (open question) (44 px, bold 700)
          */
         public static final TextStyle TITLE_X50 = new TextStyle(44, Weight.BOLD);
         /**
@@ -965,11 +957,6 @@ public final class Theme {
          * across the room beside the bytes and the time left (80 px, light 300, line 1.05)
          */
         public static final TextStyle DISPLAY_UPDATER_PROGRESS = new TextStyle(80, Weight.LIGHT, 1.05f, 0f);
-        /**
-         * Variant of VALUE: RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more
-         * away (open question) (60 px, bold 700)
-         */
-        public static final TextStyle VALUE_X50_BIG = new TextStyle(60, Weight.BOLD);
         /** Variant of KEYBOARD: xml the enter key's label (36 px, regular 400) */
         public static final TextStyle KEYBOARD_ENTER = new TextStyle(36, Weight.REGULAR);
         /** Variant of KEYBOARD: xml the long press hint in a key's corner (20 px, regular 400) */
@@ -1027,15 +1014,9 @@ public final class Theme {
         public static final TextStyle XGIMI_NOTIFY_TEXT_BOLD = new TextStyle(24, Weight.BOLD);
         /** Variant of XGIMI_PANEL_TITLE: BatteryNotices (a TextRow: regular) (40 px, regular 400) */
         public static final TextStyle XGIMI_PANEL_TITLE_REGULAR = new TextStyle(40, Weight.REGULAR);
-        /**
-         * Variant of XGIMI_ROW_TITLE: Play6KeystonePanel (keystone panel title), ManualKeystonePanel (keystone panel
-         * title) (30 px, bold 700)
-         */
+        /** Variant of XGIMI_ROW_TITLE: CornerView (the title of the corner card) (30 px, bold 700) */
         public static final TextStyle XGIMI_ROW_TITLE_BOLD = new TextStyle(30, Weight.BOLD);
-        /**
-         * Variant of XGIMI_ROW_VALUE: Play6KeystonePanel (keystone panel value), ManualKeystonePanel (keystone panel
-         * value) (26 px, bold 700)
-         */
+        /** Variant of XGIMI_ROW_VALUE: CornerView (the corner and the step) (26 px, bold 700) */
         public static final TextStyle XGIMI_ROW_VALUE_BOLD = new TextStyle(26, Weight.BOLD);
         /** Variant of BODY: ZoomStage LINE (the stock ZoomMoveAutoTextView quiet line, 28 px) (28 px, regular 400) */
         public static final TextStyle BODY_ZOOM_LINE = new TextStyle(28, Weight.REGULAR);
@@ -1154,10 +1135,8 @@ public final class Theme {
         @ThemeDimen public static final int CARD_UPDATER_CARD_A = 40;
         /** Variant of CARD: LensActivity, LensMemoryActivity, MoveActivity +1. */
         @ThemeDimen public static final int CARD_X50 = 56;
-        /** Variant of CHIP: ManualFocusActivity. */
+        /** Variant of CHIP: FocusCard. */
         @ThemeDimen public static final int CHIP_FOCUS = 32;
-        /** Variant of CHIP: FocusActivity. */
-        @ThemeDimen public static final int CHIP_X50_A = 64;
         /** Variant of CHIP: SubtitleMaskActivity. */
         @ThemeDimen public static final int CHIP_X50_INTRO = 28;
         /** Variant of CHIP: SubtitleMaskActivity. */
@@ -1437,7 +1416,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_WALL_INTRO = 56;
         /** Variant of CARD_PAD_H: WallColorWindows. */
         @ThemeDimen public static final int CARD_PAD_H_WALL_RESULT = 18;
-        /** Variant of CARD_PAD_H: LensActivity, MoveActivity, RotateActivity. */
+        /** Variant of CARD_PAD_H: LensActivity, MoveActivity. */
         @ThemeDimen public static final int CARD_PAD_H_X50 = 64;
         /** Variant of CARD_PAD_V: MirrorActivity. */
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_ARTIST = 16;
@@ -1483,15 +1462,13 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_WALL_SAVE_ASK = 48;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_PAD_V_X50_ASK_NAME = 16;
-        /** Variant of CARD_PAD_V: LensActivity, MoveActivity, RotateActivity. */
+        /** Variant of CARD_PAD_V: LensActivity, MoveActivity. */
         @ThemeDimen public static final int CARD_PAD_V_X50_CARD = 36;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_PAD_V_X50_CARD_A = 40;
-        /** Variant of CARD_PAD_V: RotateActivity. */
-        @ThemeDimen public static final int CARD_PAD_V_X50_HINT = 20;
         /** Variant of CHIP_PAD_H: CastActivity. */
         @ThemeDimen public static final int CHIP_PAD_H_CAST = 18;
-        /** Variant of CHIP_PAD_H: ManualFocusActivity. */
+        /** Variant of CHIP_PAD_H: FocusCard. */
         @ThemeDimen public static final int CHIP_PAD_H_FOCUS = 64;
         /** Variant of CHIP_PAD_H: UpdateChip: the update chip in Home's corner, before its icon and after its dot. */
         @ThemeDimen public static final int CHIP_PAD_H_HOME_UPDATE = 20;
@@ -1501,7 +1478,7 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_PAD_H_STORE_BADGE = 9;
         /** Variant of CHIP_PAD_H: StoreStyle. */
         @ThemeDimen public static final int CHIP_PAD_H_STORE_TAG = 12;
-        /** Variant of CHIP_PAD_V: ManualFocusActivity. */
+        /** Variant of CHIP_PAD_V: FocusCard. */
         @ThemeDimen public static final int CHIP_PAD_V_FOCUS = 32;
         /** Variant of CHIP_PAD_V: LensActivity. */
         @ThemeDimen public static final int CHIP_PAD_V_X50 = 16;
@@ -1519,10 +1496,6 @@ public final class Theme {
         @ThemeDimen public static final int EDGE_SKY_CAPL = 104;
         /** Variant of EDGE: SkyDreamService. */
         @ThemeDimen public static final int EDGE_SKY_CAPL_A = 110;
-        /** Variant of EDGE: RotateActivity. */
-        @ThemeDimen public static final int EDGE_X50_A = 300;
-        /** Variant of EDGE: FocusActivity. */
-        @ThemeDimen public static final int EDGE_X50_BOTTOM = 112;
         /** Variant of EDGE: EdgeArrowsView. */
         @ThemeDimen public static final int EDGE_ZOOM_ARROWS = 16;
         /** Variant of ICON_GAP: FilesActivity. */
@@ -1591,8 +1564,6 @@ public final class Theme {
         @ThemeDimen public static final int INSET_SETUP_HEADER = 28;
         /** Variant of INSET: LensMemoryActivity. */
         @ThemeDimen public static final int INSET_X50_TITLE = 32;
-        /** Variant of INSET: FocusActivity. */
-        @ThemeDimen public static final int INSET_X50_TITLE_A = 48;
         /** Variant of ITEM_GAP: CastActivity. */
         @ThemeDimen public static final int ITEM_GAP_CAST_START = 64;
         /** Variant of ITEM_GAP: EyeMaskView. */
@@ -1805,8 +1776,6 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_H_UPDATER_CHANGELOG = 24;
         /** Variant of PAGE_PAD_H: UpdaterActivity. */
         @ThemeDimen public static final int PAGE_PAD_H_UPDATER_SIDE = 40;
-        /** Variant of PAGE_PAD_H: FocusActivity. */
-        @ThemeDimen public static final int PAGE_PAD_H_X50_BAR = 56;
         /** Variant of PAGE_PAD_V: CastActivity. */
         @ThemeDimen public static final int PAGE_PAD_V_CAST_COLS = 64;
         /** Variant of PAGE_PAD_V: CastActivity. */
@@ -1869,8 +1838,6 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_V_SETUP_TOP = 18;
         /** Variant of PAGE_PAD_V: UpdaterActivity. */
         @ThemeDimen public static final int PAGE_PAD_V_UPDATER = 64;
-        /** Variant of PAGE_PAD_V: FocusActivity. */
-        @ThemeDimen public static final int PAGE_PAD_V_X50_BAR = 28;
         /** Variant of ROW_GAP: CastActivity. */
         @ThemeDimen public static final int ROW_GAP_CAST = 24;
         /** Variant of ROW_GAP: EyeMaskView. */

@@ -260,7 +260,6 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `GOOD_1X` | #FF5BD68A | 1.x: a done note and its icon (saved). |
 | `GOOD_BG_1X` | #FF1F3A2B | 1.x: the pill behind a done note. |
 | `TILE_1X` | #FF2C3542 | 1.x: the tile behind an action's icon in a list row. |
-| `XGIMI_PAGE` | #FF4A4A4A | The stock grey page of the corner tool (color_bg_pure_2). |
 | `STATUS_ON` | #FF34C759 | A row's status dot when the thing is on or connected (green). |
 | `HINT_PICTURE_A` | #FF1D2433 | The backdrop of a menu hint picture (projection setup, remote focus key): top left. |
 | `HINT_PICTURE_B` | #FF10131A | The backdrop of a menu hint picture: bottom right. |
@@ -277,7 +276,7 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `CAUTION_1X` | #FFFDD663 | 1.x: a check that passed with a remark (the in-Live install's details). |
 | `UPDATE_WARN` | #FFF6AE2D | The updater's warning line (a firmware part the update cannot check). |
 
-White or black at the opacity of an alpha role or variant, `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: `WHITE_MUTED`, `WHITE_TRANSPARENT`, `BLACK_TRANSPARENT`, `WHITE_ART`, `WHITE_HAIRLINE`, `WHITE_INK`, `BLACK_SCRIM`, `BLACK_SHADOW`, `WHITE_TINT`, `WHITE_TRACK`, `BLACK_TRACK`, `WHITE_ART_CORNER_DOT`, `WHITE_ART_CORNER_LINE`, `WHITE_ART_EDIT_ICON`, `WHITE_ART_GAME_AIM_ROWS`, `WHITE_ART_GAME_AIM_ROWS_A`, `WHITE_ART_GAME_AIM_ROWS_B`, `WHITE_ART_GAME_AIM_ROWS_FILL`, `WHITE_ART_GAME_FILL`, `WHITE_ART_GAME_GM_OVERLAYS`, `WHITE_ART_GAME_OPTION_ROW`, `WHITE_ART_GAME_T_VALUE`, `WHITE_ART_LIST_QPD_STYLE`, `WHITE_ART_LIST_RIGHT`, `WHITE_ART_SHIFT_ARROW`, `WHITE_ART_SHIFT_ARROW_SPENT`, `WHITE_ART_SHIFT_AXIS`, `WHITE_ART_SHIFT_DIGITAL_FILL`, `WHITE_ART_SHIFT_DISC`, `WHITE_ART_SHIFT_DISC_EDGE`, `WHITE_ART_SHIFT_OUTLINE`, `WHITE_ART_SHIFT_PANEL_EDGE`, `WHITE_ART_SHIFT_PANEL_FILL`, `WHITE_ART_SHIFT_TICK_DIM`, `WHITE_ART_TIP_PICTURE_MODES`, `BLACK_ART_TIP_PICTURE_MODES`, `WHITE_ART_TIP_ROOM`, `WHITE_ART_ZOOM_TAB_OFF`, `BLACK_ART_ZOOM_TAB_ON`, `WHITE_GLOW_VOICE_A`, `WHITE_GLOW_VOICE_B`, `BLACK_HAIRLINE_FIT_GUIDE`, `WHITE_HAIRLINE_GAME`, `WHITE_HAIRLINE_POWER`, `WHITE_HAIRLINE_VOICE`, `WHITE_INK_CUE_PLAY_CUE`, `BLACK_INK_FIT_GUIDE`, `WHITE_MUTED_CUE`, `WHITE_MUTED_DREAM`, `BLACK_MUTED_FIT_GUIDE_CARD`, `BLACK_MUTED_FIT_GUIDE_DESC`, `WHITE_MUTED_GAME_TILE`, `WHITE_MUTED_HOME_A`, `WHITE_MUTED_HOME_B`, `WHITE_MUTED_HOME_C`, `WHITE_MUTED_HOME_EYEBROW_TEXT`, `WHITE_MUTED_HOME_THEME`, `WHITE_MUTED_HOME_THEME_A`, `WHITE_MUTED_MIRACAST`, `WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM`, `BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM`, `WHITE_MUTED_PANEL_THEME`, `WHITE_MUTED_VOICE`, `WHITE_MUTED_X50_MASK`, `BLACK_SCRIM_FIELD`, `BLACK_SCRIM_FILES_BAR`, `BLACK_SCRIM_GAME_CONFIRM`, `BLACK_SCRIM_GAME_SHADE`, `BLACK_SCRIM_GAME_SHADE_A`, `BLACK_SCRIM_GAME_SHIFT`, `BLACK_SCRIM_HOME_CONTEXT_PANEL`, `BLACK_SCRIM_HOME_D`, `BLACK_SCRIM_HOME_TOP_SCRIM`, `BLACK_SCRIM_POWER_A`, `BLACK_SCRIM_POWER_B`, `BLACK_SCRIM_RECENTS`, `BLACK_SCRIM_UPDATER`, `BLACK_SHADOW_FILES`, `BLACK_SHADOW_GAME`, `BLACK_SHADOW_HOME_CLOCK`, `BLACK_SHADOW_HOME_META`, `BLACK_SHADOW_HOME_STILL`, `BLACK_SHADOW_HOME_TITLE`, `BLACK_SHADOW_PANEL`, `BLACK_SHADOW_QPD`, `BLACK_SHADOW_SLIDER`, `WHITE_TINT_CUE_A`, `WHITE_TINT_GAME_CHIP`, `WHITE_TINT_HOME_BUTTON_FOCUS`, `WHITE_TINT_HOME_STILL`, `WHITE_TINT_KEYBOARD`, `WHITE_TINT_LANGUAGES`, `WHITE_TINT_X50`, `WHITE_TRACK_CUE`, `WHITE_TRACK_HOME_OFF_A`, `WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED`, `WHITE_TRACK_LANGUAGES_SWITCH_OFF`, `BLACK_TRACK_PANEL_THEME`, `WHITE_TRACK_PANEL_TRACK`, `WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED`, `WHITE_TRACK_QPD_SWITCH_ON_FOCUSED`.
+White or black at the opacity of an alpha role or variant, `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: `WHITE_MUTED`, `WHITE_TRANSPARENT`, `BLACK_TRANSPARENT`, `WHITE_ART`, `WHITE_HAIRLINE`, `WHITE_INK`, `BLACK_SCRIM`, `BLACK_SHADOW`, `WHITE_TINT`, `WHITE_TRACK`, `BLACK_TRACK`, `WHITE_ART_EDIT_ICON`, `WHITE_ART_GAME_AIM_ROWS`, `WHITE_ART_GAME_AIM_ROWS_A`, `WHITE_ART_GAME_AIM_ROWS_B`, `WHITE_ART_GAME_AIM_ROWS_FILL`, `WHITE_ART_GAME_FILL`, `WHITE_ART_GAME_GM_OVERLAYS`, `WHITE_ART_GAME_OPTION_ROW`, `WHITE_ART_GAME_T_VALUE`, `WHITE_ART_LIST_QPD_STYLE`, `WHITE_ART_LIST_RIGHT`, `WHITE_ART_SHIFT_ARROW`, `WHITE_ART_SHIFT_ARROW_SPENT`, `WHITE_ART_SHIFT_AXIS`, `WHITE_ART_SHIFT_DIGITAL_FILL`, `WHITE_ART_SHIFT_DISC`, `WHITE_ART_SHIFT_DISC_EDGE`, `WHITE_ART_SHIFT_OUTLINE`, `WHITE_ART_SHIFT_PANEL_EDGE`, `WHITE_ART_SHIFT_PANEL_FILL`, `WHITE_ART_SHIFT_TICK_DIM`, `WHITE_ART_TIP_PICTURE_MODES`, `BLACK_ART_TIP_PICTURE_MODES`, `WHITE_ART_TIP_ROOM`, `WHITE_ART_ZOOM_TAB_OFF`, `BLACK_ART_ZOOM_TAB_ON`, `WHITE_GLOW_VOICE_A`, `WHITE_GLOW_VOICE_B`, `BLACK_HAIRLINE_FIT_GUIDE`, `WHITE_HAIRLINE_GAME`, `WHITE_HAIRLINE_POWER`, `WHITE_HAIRLINE_VOICE`, `WHITE_INK_CUE_PLAY_CUE`, `BLACK_INK_FIT_GUIDE`, `WHITE_MUTED_CUE`, `WHITE_MUTED_DREAM`, `BLACK_MUTED_FIT_GUIDE_CARD`, `BLACK_MUTED_FIT_GUIDE_DESC`, `WHITE_MUTED_GAME_TILE`, `WHITE_MUTED_HOME_A`, `WHITE_MUTED_HOME_B`, `WHITE_MUTED_HOME_C`, `WHITE_MUTED_HOME_EYEBROW_TEXT`, `WHITE_MUTED_HOME_THEME`, `WHITE_MUTED_HOME_THEME_A`, `WHITE_MUTED_MIRACAST`, `WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM`, `BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM`, `WHITE_MUTED_PANEL_THEME`, `WHITE_MUTED_VOICE`, `WHITE_MUTED_X50_MASK`, `BLACK_SCRIM_FIELD`, `BLACK_SCRIM_FILES_BAR`, `BLACK_SCRIM_GAME_CONFIRM`, `BLACK_SCRIM_GAME_SHADE`, `BLACK_SCRIM_GAME_SHADE_A`, `BLACK_SCRIM_GAME_SHIFT`, `BLACK_SCRIM_HOME_CONTEXT_PANEL`, `BLACK_SCRIM_HOME_D`, `BLACK_SCRIM_HOME_TOP_SCRIM`, `BLACK_SCRIM_POWER_A`, `BLACK_SCRIM_POWER_B`, `BLACK_SCRIM_RECENTS`, `BLACK_SCRIM_UPDATER`, `BLACK_SHADOW_FILES`, `BLACK_SHADOW_GAME`, `BLACK_SHADOW_HOME_CLOCK`, `BLACK_SHADOW_HOME_META`, `BLACK_SHADOW_HOME_STILL`, `BLACK_SHADOW_HOME_TITLE`, `BLACK_SHADOW_PANEL`, `BLACK_SHADOW_QPD`, `BLACK_SHADOW_SLIDER`, `WHITE_TINT_CUE_A`, `WHITE_TINT_GAME_CHIP`, `WHITE_TINT_HOME_BUTTON_FOCUS`, `WHITE_TINT_HOME_STILL`, `WHITE_TINT_KEYBOARD`, `WHITE_TINT_LANGUAGES`, `WHITE_TINT_X50`, `WHITE_TRACK_CUE`, `WHITE_TRACK_HOME_OFF_A`, `WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED`, `WHITE_TRACK_LANGUAGES_SWITCH_OFF`, `BLACK_TRACK_PANEL_THEME`, `WHITE_TRACK_PANEL_TRACK`, `WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED`, `WHITE_TRACK_QPD_SWITCH_ON_FOCUSED`.
 
 ### Palette (follows the light / dark theme: `LumenTheme.palette(context)`)
 
@@ -371,8 +370,6 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `SURFACE` |  | 0.98 | A see-through page, panel or card: a little of what is under it shows. |
 | `TINT` |  | 0.12 | A light fill of a colour behind an item: picked, selected, a chip, a status pill, an idle button. |
 | `TRACK` |  | 0.3 | The off part of a switch, slider, bar or ring. |
-| `ART_CORNER_DOT` | `ART` | 0.8 | CornerView |
-| `ART_CORNER_LINE` | `ART` | 0.6 | CornerView |
 | `ART_EDIT_ICON` | `ART` | 0.25 | QuickEditSheet |
 | `ART_EDIT_PREVIEW` | `ART` | 0.42 | QuickEditSheet |
 | `ART_GAME_AIM_ROWS` | `ART` | 0.06 | GmView |
@@ -600,18 +597,17 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_X50_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_X50_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity, FocusActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows; kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_X50_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_UPDATER_PROGRESS` | `DISPLAY` | 80 | 300 | 1.05 |  | UpdaterActivity progress figure: the share done of a download or an install, read across the room beside the bytes and the time left |
-| `VALUE_X50_BIG` | `VALUE` | 60 | 700 |  |  | RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `KEYBOARD_ENTER` | `KEYBOARD` | 36 | 400 |  |  | xml the enter key's label |
 | `KEYBOARD_HINT` | `KEYBOARD` | 20 | 400 |  |  | xml the long press hint in a key's corner |
 | `KEYBOARD_LABEL` | `KEYBOARD` | 32 | 400 |  |  | xml a word on a key (mode change, the space bar's language) |
@@ -633,8 +629,8 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `VIDEO_TIP_TEXT` | `VIDEO_TIP` | 26 | 400 |  |  | VideoCards (the tip's text) |
 | `XGIMI_NOTIFY_TEXT_BOLD` | `XGIMI_NOTIFY_TEXT` | 24 | 700 |  |  | EqBandsRow |
 | `XGIMI_PANEL_TITLE_REGULAR` | `XGIMI_PANEL_TITLE` | 40 | 400 |  |  | BatteryNotices (a TextRow: regular) |
-| `XGIMI_ROW_TITLE_BOLD` | `XGIMI_ROW_TITLE` | 30 | 700 |  |  | Play6KeystonePanel (keystone panel title), ManualKeystonePanel (keystone panel title) |
-| `XGIMI_ROW_VALUE_BOLD` | `XGIMI_ROW_VALUE` | 26 | 700 |  |  | Play6KeystonePanel (keystone panel value), ManualKeystonePanel (keystone panel value) |
+| `XGIMI_ROW_TITLE_BOLD` | `XGIMI_ROW_TITLE` | 30 | 700 |  |  | CornerView (the title of the corner card) |
+| `XGIMI_ROW_VALUE_BOLD` | `XGIMI_ROW_VALUE` | 26 | 700 |  |  | CornerView (the corner and the step) |
 | `BODY_ZOOM_LINE` | `BODY` | 28 | 400 |  |  | ZoomStage LINE (the stock ZoomMoveAutoTextView quiet line, 28 px) |
 | `HINT_KEY_GUIDE` | `HINT` | 28 | 400 |  |  | KeyGuide TEXT (the stock GuideZoomMoveView word, 28 px) |
 | `LABEL_ZOOM_DIAL` | `LABEL` | 20 | 400 |  |  | ZoomDialView LABEL (the stock dial ratios, 20 px) |
@@ -703,8 +699,7 @@ System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: T
 | `CARD_UPDATER_CARD` | `CARD` | 36 | Ui |
 | `CARD_UPDATER_CARD_A` | `CARD` | 40 | NoticeActivity |
 | `CARD_X50` | `CARD` | 56 | LensActivity, LensMemoryActivity, MoveActivity +1 |
-| `CHIP_FOCUS` | `CHIP` | 32 | ManualFocusActivity |
-| `CHIP_X50_A` | `CHIP` | 64 | FocusActivity |
+| `CHIP_FOCUS` | `CHIP` | 32 | FocusCard |
 | `CHIP_X50_INTRO` | `CHIP` | 28 | SubtitleMaskActivity |
 | `CHIP_X50_TABS` | `CHIP` | 20 | SubtitleMaskActivity |
 | `FIELD_HOME` | `FIELD` | 44 | SearchActivity |
@@ -847,7 +842,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_H_UPDATER_CARD` | `CARD_PAD_H` | 16 | Ui |
 | `CARD_PAD_H_WALL_INTRO` | `CARD_PAD_H` | 56 | WallColorWindows |
 | `CARD_PAD_H_WALL_RESULT` | `CARD_PAD_H` | 18 | WallColorWindows |
-| `CARD_PAD_H_X50` | `CARD_PAD_H` | 64 | LensActivity, MoveActivity, RotateActivity |
+| `CARD_PAD_H_X50` | `CARD_PAD_H` | 64 | LensActivity, MoveActivity |
 | `CARD_PAD_V_AIRPLAY_ARTIST` | `CARD_PAD_V` | 16 | MirrorActivity |
 | `CARD_PAD_V_AIRPLAY_AUDIO_BOX` | `CARD_PAD_V` | 96 | MirrorActivity |
 | `CARD_PAD_V_AIRPLAY_CENTER_BOX` | `CARD_PAD_V` | 48 | MirrorActivity |
@@ -870,16 +865,15 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_V_WALL_RESULT` | `CARD_PAD_V` | 18 | WallColorWindows |
 | `CARD_PAD_V_WALL_SAVE_ASK` | `CARD_PAD_V` | 48 | WallColorWindows |
 | `CARD_PAD_V_X50_ASK_NAME` | `CARD_PAD_V` | 16 | LensMemoryActivity |
-| `CARD_PAD_V_X50_CARD` | `CARD_PAD_V` | 36 | LensActivity, MoveActivity, RotateActivity |
+| `CARD_PAD_V_X50_CARD` | `CARD_PAD_V` | 36 | LensActivity, MoveActivity |
 | `CARD_PAD_V_X50_CARD_A` | `CARD_PAD_V` | 40 | LensMemoryActivity |
-| `CARD_PAD_V_X50_HINT` | `CARD_PAD_V` | 20 | RotateActivity |
 | `CHIP_PAD_H_CAST` | `CHIP_PAD_H` | 18 | CastActivity |
-| `CHIP_PAD_H_FOCUS` | `CHIP_PAD_H` | 64 | ManualFocusActivity |
+| `CHIP_PAD_H_FOCUS` | `CHIP_PAD_H` | 64 | FocusCard |
 | `CHIP_PAD_H_HOME_UPDATE` | `CHIP_PAD_H` | 20 | UpdateChip: the update chip in Home's corner, before its icon and after its dot |
 | `CHIP_PAD_H_SETUP` | `CHIP_PAD_H` | 12 | LauncherStep |
 | `CHIP_PAD_H_STORE_BADGE` | `CHIP_PAD_H` | 9 | StoreStyle |
 | `CHIP_PAD_H_STORE_TAG` | `CHIP_PAD_H` | 12 | StoreStyle |
-| `CHIP_PAD_V_FOCUS` | `CHIP_PAD_V` | 32 | ManualFocusActivity |
+| `CHIP_PAD_V_FOCUS` | `CHIP_PAD_V` | 32 | FocusCard |
 | `CHIP_PAD_V_X50` | `CHIP_PAD_V` | 16 | LensActivity |
 | `EDGE_HOME_LIST_PANEL` | `EDGE` | 10 | ListPanel |
 | `EDGE_HOME_SOURCE_MENU` | `EDGE` | 124 | SourceMenu |
@@ -888,8 +882,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `EDGE_PANEL` | `EDGE` | 64 | LensMode |
 | `EDGE_SKY_CAPL` | `EDGE` | 104 | SkyDreamService |
 | `EDGE_SKY_CAPL_A` | `EDGE` | 110 | SkyDreamService |
-| `EDGE_X50_A` | `EDGE` | 300 | RotateActivity |
-| `EDGE_X50_BOTTOM` | `EDGE` | 112 | FocusActivity |
 | `EDGE_ZOOM_ARROWS` | `EDGE` | 16 | EdgeArrowsView |
 | `ICON_GAP_FILES_BAR_PILL` | `ICON_GAP` | 10 | FilesActivity |
 | `ICON_GAP_FILES_BASE_ROW` | `ICON_GAP` | 24 | FilesActivity |
@@ -924,7 +916,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `INSET_SETUP_HEAD` | `INSET` | 6 | LauncherStep |
 | `INSET_SETUP_HEADER` | `INSET` | 28 | NetworkStep, Ui |
 | `INSET_X50_TITLE` | `INSET` | 32 | LensMemoryActivity |
-| `INSET_X50_TITLE_A` | `INSET` | 48 | FocusActivity |
 | `ITEM_GAP_CAST_START` | `ITEM_GAP` | 64 | CastActivity |
 | `ITEM_GAP_EYE_MASK_MASK` | `ITEM_GAP` | 24 | EyeMaskView (kept exact) |
 | `ITEM_GAP_EYE_MASK_MASK_A` | `ITEM_GAP` | 60 | EyeMaskView (kept exact) |
@@ -1031,7 +1022,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `PAGE_PAD_H_UPDATER_A` | `PAGE_PAD_H` | 16 | UpdaterActivity |
 | `PAGE_PAD_H_UPDATER_CHANGELOG` | `PAGE_PAD_H` | 24 | UpdaterActivity |
 | `PAGE_PAD_H_UPDATER_SIDE` | `PAGE_PAD_H` | 40 | UpdaterActivity |
-| `PAGE_PAD_H_X50_BAR` | `PAGE_PAD_H` | 56 | FocusActivity |
 | `PAGE_PAD_V_CAST_COLS` | `PAGE_PAD_V` | 64 | CastActivity |
 | `PAGE_PAD_V_CAST_COLS_TOP` | `PAGE_PAD_V` | 80 | CastActivity |
 | `PAGE_PAD_V_CAST_HEADLINE` | `PAGE_PAD_V` | 8 | CastActivity |
@@ -1063,7 +1053,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `PAGE_PAD_V_SETUP_TITLES` | `PAGE_PAD_V` | 110 | SetupActivity |
 | `PAGE_PAD_V_SETUP_TOP` | `PAGE_PAD_V` | 18 | LauncherStep |
 | `PAGE_PAD_V_UPDATER` | `PAGE_PAD_V` | 64 | UpdaterActivity |
-| `PAGE_PAD_V_X50_BAR` | `PAGE_PAD_V` | 28 | FocusActivity |
 | `ROW_GAP_CAST` | `ROW_GAP` | 24 | CastActivity |
 | `ROW_GAP_EYE_MASK` | `ROW_GAP` | 60 | EyeMaskView (kept exact) |
 | `ROW_GAP_FILES` | `ROW_GAP` | 16 | FilesActivity |
