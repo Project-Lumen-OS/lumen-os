@@ -4,10 +4,12 @@
 |---|---|---|---|
 | [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants, every package of every app, the tests that are scripts, and the simulations of installations and updates |
 | [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, one job for each image, report |
-| [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computers of the project | sign, release, ota, live-catalogue, each behind an approval of the owner. **Nothing is connected yet**, every stage ends with that refusal |
+| [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computer of the project that publishes | take, release, ota, live-catalogue, each behind an approval of the owner. **Not connected yet**: the form of the private repository names no commit, and no computer has the token that publishes |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computers of the project | one stage of a release, after it has asked GitHub about the approval itself |
 
 Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, without a cache that `main` would read. A merge waits for the jobs `tree`, `images` and `host-tests`. The last one answers for `modules`, `apps`, `suites` and `simulations`, so a new job of that kind needs a word in its `needs` and no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
+
+**The computer with the keys is no runner either, and never becomes one.** No workflow and no other computer has a way to it. What needs a signature is laid into a folder, a person starts a program over there, and that program takes the questions and brings the answers, see [Signatures](#signatures).
 
 ## On the computers of the project
 
@@ -19,7 +21,7 @@ What the owner sets up once:
 
 | | |
 |---|---|
-| environments of this repository | `lumen-build`, and for the stages of a release `lumen-sign`, `lumen-release`, `lumen-ota`, `lumen-live-catalogue`: the owner as required reviewer, only the branch `main`, administrators may not bypass |
+| environments of this repository | `lumen-build`, and for the stages of a release `lumen-take`, `lumen-release`, `lumen-ota`, `lumen-live-catalogue`: the owner as required reviewer, only the branch `main`, administrators may not bypass |
 | secret `LUMEN_INFRA_TOKEN` | in `lumen-build`, and later in the environment of each stage that is connected. Never a secret of the whole repository. A fine-grained token of the owner for `lumen-infra` alone, with **Actions: read and write** and nothing else, for 90 days |
 
 Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it. Without a reviewer GitHub would let everybody with write access through, so the job also asks whether somebody has approved it, and else does not start anything.
@@ -39,12 +41,21 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `LUMEN_IMAGE_STATE` | a directory of this computer where running images hold their place, needed |
 | `LUMEN_IMAGE_STORE`, `LUMEN_IMAGE_STORE_MIB` | a directory for the finished images, by their SHA-256, and its limit (40960). One for all computers. Without it an image is made, compared and thrown away |
 | `LUMEN_IMAGE_POOL` | a directory with one table for each computer, `runner seen slots memory-mib disk-mib free-disk-mib bases`, not older than 15 minutes. The plan counts the free places in it. Without it the computer of the plan is the only one |
-| `LUMEN_IMAGE_RELEASES` | the list of the known releases, needed for a beta or a stable: `tag model stock kind version code state` |
+| `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a beta or a stable. One for all computers |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
 | `LUMEN_BUILD_CACHE`, `LUMEN_SHARED_CACHE` | results of tasks on this computer, and for all of them, see [CACHE.md](../image-plan/CACHE.md) |
 | `LUMEN_SEED` | a directory with the downloads of Gradle. `common` writes it, and every job begins with them in an empty Gradle home. A stage of a release never takes it |
 | `LUMEN_GRADLE_HOME`, `LUMEN_WORKERS` | an unpacked Gradle in the place of the wrapper, tasks at a time (2) |
 | `LUMEN_GRADLE_USER_HOME` | a Gradle home that stays. Only for somebody who builds alone: a job could leave something in it for the next one |
+
+The one that publishes has the label `lumen-infra-publish` and two more:
+
+| variable | |
+|---|---|
+| `LUMEN_RELEASES` | a directory for the work of the releases, with room for five times each image |
+| `LUMEN_PUBLISH_TOKEN_FILE` | a file of the mode 600 with a token that may write releases. **Without it nothing goes out**: every stage but `take` is refused before it uses its approval. It is on this one computer and in no secret of GitHub |
+
+It also needs what `./gradlew doctor -Prelease=true` asks for.
 
 The form has these fields:
 
@@ -60,27 +71,51 @@ The form has these fields:
 
 ## What the jobs do
 
-`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache.  `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, brings the base of the model out of the private repository if the store of the runner lacks it, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
+`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache.  `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, brings the base of the model out of the private repository if the store of the runner lacks it, takes the signed files of a beta or a stable, runs `image -Pmodel=… -Pstock=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
 
+For a beta or a stable `plan` also asks GitHub which versions of each model are out ([known.py](../tools/release/known.py)). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
+
+## Signatures
+
+An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. If the answer is there, it goes on. If not, it ends with `waits for its signature`, and the report names every image that does.
+
+```sh
+# on the computer with the keys, out of the archive of tools/sign/pack_signer.sh
+python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR --check     # what is asked, signs nothing
+python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR
+```
+
+Then **Re-run failed jobs** of the same run finds the answers. A question is named by its content, so the same files are never asked twice, and all stocks of a model ask one question. No job waits on a runner meanwhile.
+
+The answer is believed by nobody: the build holds each file to the unsigned one and to the public certificates, and only Lumen Home may have one file more, the key of the film database. That key is with the other ones and on no runner.
+
 ## A release
 
-The report of a beta or a stable ends with one word, `<run>.<40 signs of a digest>`: the run that made the images, and a digest of the plan and of every image. `release` takes it, and the title of its run shows it. So the owner sees at every stage which images he approves, in the environments `lumen-sign`, `lumen-release`, `lumen-ota` and `lumen-live-catalogue`. `from` goes on at a later stage, when the ones before it are done for the same images.
+The report of a beta or a stable ends with one word, `<run>.<40 signs of a digest>`: the run that made the images, and a digest of the plan and of every image. `release` takes it, and the title of its run shows it. So the owner sees at every stage which images he approves, in the environments `lumen-take`, `lumen-release`, `lumen-ota` and `lumen-live-catalogue`. `from` goes on at a later stage, when the ones before it are done for the same images.
 
-A stage on the computers of the project believes nothing that it is told. It asks the public API, and goes on only if
+| stage | what it does | what it may wait for |
+|---|---|---|
+| `take` | copies the images out of the store, makes the update packages, notes and sums, and tries the publication without publishing | the signature of the update packages, then that of the sums |
+| `release` | puts the files of each model on GitHub and downloads them again | |
+| `ota` | offers them to installed systems. A stable goes to its beta channel first and then to the stable one | the signature of the stable channel |
+| `live-catalogue` | makes the lists of Lumen OS Live out of what is out now | their signature |
+
+These are the programs of [tools/release](../tools/release/README.md), the same ones that a person starts by hand ([RELEASE.md](RELEASE.md)). A stage that only waits for a signature gives its approval back and ends. Start `sign_job.py`, and then the form `stage` of the private repository with the same number, or `release` again: it goes on where it was.
+
+A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 
 * the run is `release.yml` of this repository, started by hand on `main`, from a commit of `main`, not cancelled and not repeated,
 * its title is about exactly these images, whose digest is worked out anew,
 * the environment of this stage was approved by somebody in `APPROVERS` of [Approval.kt](../image-plan/ci/src/org/lumen/tracks/imagerun/Approval.kt), by his login and his number,
 * the approval is not older than 24 hours and was not used before,
-* the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well.
+* the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well,
+* nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.
 
-All these rules are those of **one commit** of `main`, which the owner has written into the form of the private repository. A change of `main` alone changes none of them, and images from an older commit are judged by them too. A stage goes on only from earlier stages that were judged by the same commit. It takes nothing that another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and without a cache. Then `sign` copies each image into a folder of its own and compares that copy with the accepted one, and there it ends today: `not connected yet, it needs its own acceptance`.
+All these rules are those of **one commit** of `main`, which the owner has written into the form of the private repository. A change of `main` alone changes none of them, and images from an older commit are judged by them too. A stage goes on only from earlier stages that were judged by the same commit. The gate takes nothing that another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and without a cache. It compares its own copy of each image with the accepted one, and only that copy goes on.
 
-Releases of one model go out in the order of their images, and an older one that comes later is refused. A publication with an unknown end stops the queue of its model until a person has looked: `:image-plan:imageQueueClose -PimageModel=<model> -PimageTicket=<number> -PimageLooked=nothing-published`. What waits behind it goes out then.
-
-A stable follows a published beta of the same pair, its code is above every known one, and `stable-admitted.tsv` has to name the pair. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
+A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the pair. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
 
 ## Without GitHub
 
@@ -89,4 +124,4 @@ A stable follows a published beta of the same pair, its code is above every know
 ./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111","stock":"v1.3.38"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
-`imageRunTest` presses both buttons and runs every stage with neutral files, also with wrong approvals. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`.
+`imageRunTest` presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals and without a signature. The programs behind the gate have tests of their own, `./gradlew suite-release-stage` and those beside it. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.

@@ -1422,7 +1422,7 @@ private fun gates() {
     list.start(beta)
     list.accept().let { (file, seen) -> ImageStore(list.images, 1).put(file, seen, Kind.BETA, "g0111-v1.3.38") }
     list.stage("take")
-    list.known(release("x50-1.0.10", "g0111"))
+    for (tag in listOf("x50-1.0.10-beta2", "x50-1.0.10")) list.known(release(tag, "g0111"))
     refused("may not go out by the rules of today: Stable 1.0.10 is known, and a beta after it needs a higher number") { list.stage("take") }
 
     // The job that checks all images asks for one image in Live, not only the function behind it.
