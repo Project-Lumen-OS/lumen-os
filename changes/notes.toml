@@ -776,7 +776,6 @@ for = "all"
 from = "one-button-1226.md"
 en = "Buttons, lists and questions look the same in setup, updates, the Store and the parental pages, and only the chosen button is filled."
 ru = "Кнопки, списки и вопросы одинаковы в первой настройке, обновлении, Store и родительском контроле, закрашена только выбранная кнопка."
-short = ["The same buttons everywhere.", "Одинаковые кнопки во всех экранах."]
 
 [[note]]
 id = "installer-languages"

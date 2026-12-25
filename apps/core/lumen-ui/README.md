@@ -2,7 +2,7 @@
 
 The TV look of every Lumen app: the theme (`org.lumen.ui.theme`, `Palette`), the parts that are drawn once
 (`org.lumen.ui.page`: `PillButton`, `PaneRow`, `Ask`, `TwoPane`) and `org.lumen.ui.TvFocus` (the one notice, and the 1.x button of
-the X50 menu, the wall colour windows and the HDMI report).
+the lens memory of the X50 family, the wall colour windows and the HDMI report).
 
 ## Button and row
 
@@ -80,4 +80,4 @@ its current entry (`Choice`), and the arrows stay on the card. Three places: an 
 (Files, Lumen Setup), `AskDialog.show` puts it into a window over any activity
 (Lumen AirPlay, the installer, the voice key, the page of screen mirroring), `AskWindow.show` into the corner over any app,
 dark and larger, for a service (the screen mirroring receiver). Its buttons are `PillButton`. No app builds an AlertDialog
-of its own; the three that are left in the X50 projector app (`TvFocus.dialog`) go with the screens they belong to.
+of its own; the two that are left, on the lens memory page of the X50 family (`TvFocus.dialog`), go with that page.
