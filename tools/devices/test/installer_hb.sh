@@ -504,22 +504,16 @@ expect_rc 0; expect_out "system: Lumen OS $VER"
 end
 
 # ---------------------------------------------------------------- models in testing (MODELS_CHECK_ONLY)
-# what is expected comes from the table of the installers that run on the projector (dsu_revisions.py, in the private
-# tree only), not from lib/devices.conf: its models with check-and-dry-run rows only (their live switch off) pass check
-# and blobs on the stock of such a row and are told 'supported after a live test, not yet'; flash (after blobs too),
+# what is expected comes from the decisions about each model (the table [release] of devices/<code>/model.toml, which the
+# installer in a trial has too), not from lib/devices.conf: the models with dry stock versions only pass check
+# and blobs on such a stock and are told 'supported after a live test, not yet'; flash (after blobs too),
 # all (twice: the check is never kept as done) stop with 'support is in testing' before anything is written (no
 # fastboot command, adb never restarts it into fastboot); every other model of MODELS_OK flashes on each of its
-# firmware. A tree without dsu_revisions.py (the public one) takes lib/devices.conf's own MODELS_CHECK_ONLY.
-if [ -f "$HERE/dsu_revisions.py" ]; then
-  CHK=$(python3 "$HERE/dsu_revisions.py" "$ID" --check-only) || { echo "dsu_revisions.py $ID failed"; exit 1; }
-  DRYROWS=$(python3 "$HERE/dsu_revisions.py" "$ID") || { echo "dsu_revisions.py $ID failed"; exit 1; }
-else
-  CHK=$(conf "$ID" MODELS_CHECK_ONLY)
-  # the pattern opens with "(": macOS /bin/bash 3.2 ends a $(...) at a bare case pattern's ")"
-  DRYROWS=$(for e in $MODELS_OK; do case " $CHK " in (*" ${e%%:*} "*) for f in $(printf '%s' "${e#*:}" | tr ',' ' '); do
-    echo "dry ${e%%:*} $f"; done ;; esac; done)
-fi
-# no model in testing in that table (the maintainer opened the G0148 on 2026-11-11): the live gate keeps its cases with a
+# firmware.
+INDEX="$HERE/../installer_index.py"
+CHK=$(python3 -B "$INDEX" check-only "$ID") || { echo "installer_index.py check-only $ID failed"; exit 1; }
+DRYROWS=$(python3 -B "$INDEX" rows "$ID") || { echo "installer_index.py rows $ID failed"; exit 1; }
+# no model in testing there (the maintainer opened the G0148 on 2026-11-11): the live gate keeps its cases with a
 # synthetic one, the second model of MODELS_OK written as MODELS_CHECK_ONLY into each case's own copy of
 # lib/devices.conf (syn_conf), so a gate removed from a write still turns this suite red; the flash cases below still
 # take every model of MODELS_OK from the real list (CHK)

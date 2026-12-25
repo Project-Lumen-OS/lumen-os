@@ -17,6 +17,9 @@ updates = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb
 # TI, not Awinic)
 models = '{code} G0148 G0118'
 model_names = 'G0118:XGIMI Z9X Flagship'
+# what the stock of each code calls itself: dumps of a G0130 on 6.16.24 and a G0148 on 6.17.12, a report of a G0118
+product = 'Product_dapengse'
+model_products = 'G0148:Product_dapengfhm,G0118:Product_dapenghm'
 keys_dir = '{keys}/goat_elegant'
 app_prefix = 'Hb'
 # the stock phone remote of each code: dumps of a G0130 (apk sha256 57084190) and a G0148 (350d0640), and a report of a
@@ -55,6 +58,8 @@ restore_stock = 'G0130:v6.16.24>v6.16.24,v6.17.12>v6.17.12 G0148:v6.17.12>v6.17.
 
 [installer]
 profile = '{id}'
+layout = 'hb'
+blobs_set = 'hb-v61624-a'
 stable_manifest = '{updates}/update-hb-nogms.json'
 stable_channel = 'hb-nogms'
 stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
@@ -92,12 +97,14 @@ camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480, node usb1/1-2/1-2.1/1-2.
 
 [release]
 decision = 'OPEN'
+# G0148: open since 2026-11-11, before a test on a unit of that code. G0118: open since 2026-12-01, six reports of the stock have the boot chain, the super
+# layout and the vendor of the G0148 byte for byte, only the settings of its amplifier are its own, and the vendor reads them itself
 install = [
     'G0130 v6.16.24 live',
     'G0130 v6.17.12 live',
-    'G0148 v6.16.24 refuse',
+    'G0148 v6.16.24 refuse it is cross-flashed, 6.16.24 has no settings of a G0148: put its own stock 6.17.12 back first',
     'G0148 v6.17.12 live',
-    'G0118 v6.16.24 refuse',
+    'G0118 v6.16.24 refuse no G0118 on it was ever read: update it to its stock 6.17.12 first',
     'G0118 v6.17.12 live',
 ]
 starts = [

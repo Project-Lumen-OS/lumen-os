@@ -11,6 +11,7 @@ updates = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x'
 
 [device]
 vendor_firmware = 'v6.15.58 v6.15.62 v6.15.19'
+product = 'Product_dapeng'
 ota_engine = 'update_engine'
 channel = 'stable public public-nogms'
 app_prefix = 'Z9x'
@@ -72,6 +73,8 @@ restore_stock = 'G0082:v6.15.19>v6.15.19,v6.15.58>v6.15.62,v6.15.62>v6.15.62'
 [installer]
 status = 'supported'
 profile = '{id}'
+layout = 'z9x'
+blobs_set = 'z9x-v61558-b'
 stable_manifest = '{updates}/update-public-nogms.json'
 stable_channel = 'public-nogms'
 stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
@@ -96,10 +99,12 @@ hal = 'IGmpf2 53 setAEOnOff, IGmpf 106 startAutoColor, IGmpf 99 setAutoColorCali
 
 [release]
 decision = 'OPEN'
+# 6.15.58 and 6.15.62: the full dumps and the official updates have one super layout, one vbmeta with its keys, one boot chain and the same codec files.
+# A unit on 6.15.58 was the first one (2026-11-11)
 install = [
     'G0082 v6.15.58 live',
     'G0082 v6.15.62 live',
-    'G0082 v6.15.19 dry',
+    'G0082 v6.15.19 dry no dump of 6.15.19 was checked against the install from a trial',
 ]
 starts = [
     'G0082 v6.15.58 catalog 1797691916, 1.1.0-beta19',

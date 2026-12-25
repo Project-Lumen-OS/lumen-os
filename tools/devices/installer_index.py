@@ -7,19 +7,17 @@ catalog for it and takes the stock rows of each model and its certificates from 
 app read devices.json, the older list that this tool builds and signs itself. It says the same as the installers that
 write:
 
-  inputs   devices/<codename>/device.conf      name, models, hardware (board), vendor_firmware, ota_wire_id, channel
-           devices/<codename>/installer.conf   status, the release channels, the certificates, texts (this tool's own
-                                               file: key=value, '#' comments, data only; keys below)
-           apps/live-installer/.../Revisions.java   (via tools/devices/test/dsu_revisions.py) which (model, stock
-                                               version) may take the install from the trial (LIVE), the trial and a dry
-                                               run only (DRY), nothing (REFUSE); the stock product name of each row
+  inputs   devices/<codename>/model.toml       with its families (tools/devices/layered.py):
+             [device]     name, models, hardware (board), vendor_firmware, product, ota_wire_id, channel
+             [installer]  status, the release channels, the certificates, texts (keys below)
+             [release]    install: which (model, stock version) may take the install from the trial (live), the trial
+                          and a dry run only (dry), nothing (refuse). The installer in the trial has the same lines
+                          (InstallModels.java, written by the task modelTables)
            installer/lib/devices.conf           MODEL_CONFIG (the per-model config folder check), MODELS_NOT_YET
-  rules    stock[].install = the LIVE rows, stock[].trial = the LIVE and DRY rows, no other version; refused[] = the
-           exact REFUSE rows of a model that has allowed rows (each needs its text here); a model with REFUSE rows only
-           (or in MODELS_NOT_YET) is not_yet; product = the rows' product; a profile without rows in the table gets
-           every stock version of the registry with install false (the installer in the trial has no table for it);
-           every stock version is in the registry's vendor_firmware; device = ota_wire_id; channel in the registry's
-           channel list; certificates byte-equal to the files named here.
+  rules    stock[].install = the live lines, stock[].trial = the live and dry lines, no other version; refused[] = the
+           refuse lines of a model that has allowed ones (each needs its text here); a model with refuse lines only
+           (or in MODELS_NOT_YET) is not_yet; device = ota_wire_id; channel in the registry's channel list;
+           certificates byte-equal to the files named here.
 
     installer_index.py build [--serial N] [--out FILE] [--conf CODENAME=FILE ...]
     installer_index.py check FILE [--conf ...]        FILE says the same as a fresh build (the serial aside)
@@ -27,9 +25,15 @@ write:
     installer_index.py verify FILE SIG CERT           the signature and the strict format
     installer_index.py start-models PROFILE [FILE]    the models whose trial may start AND whose install is open
     installer_index.py trial-only PROFILE [FILE]      the models whose trial starts, install closed everywhere
-installer.conf keys:
+    installer_index.py rows PROFILE                   the decisions of [release], one per line: live, dry or refuse,
+                                                      the model code and the stock version
+    installer_index.py check-only PROFILE             the models that no stock version is open for, only dry ones. A
+                                                      model with both is an error (exit 2): the switch of the computer
+                                                      installer (MODELS_CHECK_ONLY) is per model
+Keys of [installer]:
   status            supported | not_yet | computer_only
-  profile           the profile of the in-trial installer's table (Revisions.java), supported only
+  profile           the name of the model in the installer of the trial (Profile.java), supported only
+  layout, blobs_set the rules for its partitions and the set of codec files that its image carries, for that installer
   stable_manifest, stable_channel, stable_release, stable_image     the stable channel
   stable_device, beta_device         the manifest's device value, only for a device whose registry entry has no
                                      ota_wire_id yet (else the registry's)
@@ -50,11 +54,10 @@ from pathlib import Path
 
 G = Path(os.path.abspath(__file__)).parents[2]
 sys.path.insert(0, str(G / "tools" / "devices"))
-sys.path.insert(0, str(G / "tools" / "devices" / "test"))
 import devices as registry  # noqa: E402
 
 KIND = "lumen-installer-devices"
-CONF_KEYS = {"status", "profile", "stable_manifest", "stable_channel", "stable_release", "stable_image", "stable_device",
+CONF_KEYS = {"status", "profile", "layout", "blobs_set", "stable_manifest", "stable_channel", "stable_release", "stable_image", "stable_device",
              "beta_manifest", "beta_channel", "beta_release", "beta_image", "beta_device", "certs", "message_en",
              "message_ru"}
 # an XGIMI model code: a capital letter and four digits (G0111 at home, H0062 overseas)
@@ -90,22 +93,49 @@ def installer_conf():
     return out
 
 
-def table(profile):
-    """the in-trial installer's rows of a profile: [(verdict, model, version or None, product)], [] = no table"""
-    rev = G / "apps" / "live-installer" / "src" / "org" / "lumen" / "dsuinstall" / "Revisions.java"
-    if not rev.exists():
-        die("no %s" % rev)
-    import dsu_revisions
-    src = rev.read_text(encoding="utf-8")
-    if not re.search(r'row\("%s", ' % re.escape(profile), src):
-        return []
-    rows = dsu_revisions.rows(profile)
-    # the product of each row, in the same order (dsu_revisions reads verdicts only)
-    prods = re.findall(r'row\("([a-z0-9]+)", "([A-Z][0-9]{4})", [^,]+, (?:ANY|"[0-9.]+"), (?:[^,]+), (null|"[^"]*"),', src)
-    prods = [p for p in prods if p[0] == profile]
-    if len(prods) != len(rows):
-        die("cannot read the products of profile %s (%d rows, %d products)" % (profile, len(rows), len(prods)))
-    return [(v, m, ver, None if p[2] == "null" else p[2].strip('"')) for (v, m, ver), p in zip(rows, prods)]
+def table(d):
+    """[(live, dry or refuse, model code, stock version)]: the decisions about a registry entry, in their order"""
+    try:
+        rows = [(verdict, m, v) for m, v, verdict in registry.layered.installs(str(G), d["codename"])]
+    except registry.layered.LayerError as e:
+        die(str(e))
+    for verdict, m, v in rows:
+        if verdict not in ("live", "dry", "refuse") or m not in d["models"] or v not in d["vendor_firmware"]:
+            die("%s: [release] install: %s %s %s" % (d["codename"], m, v, verdict))
+    return rows
+
+
+def entries(profile):
+    """the registry entries that the installer of the trial knows as PROFILE"""
+    out = []
+    for _, d in sorted(registry.load(str(G)).items()):
+        cp = G / "devices" / d["codename"] / "installer.conf"
+        if registry.layered.exists(str(cp)) and read_conf(cp).get("profile") == profile:
+            out.append(d)
+    return out
+
+
+def rows_of(profile):
+    """the decisions (table) of a profile of the installer in the trial"""
+    rows = [r for d in entries(profile) for r in table(d)]
+    return rows or die("no model with the installer profile %s has a line in [release] install" % profile)
+
+
+def products_of(profile):
+    """{model code: the product name of its stock} of the codes that have an allowed stock version"""
+    return {m: registry.product(d, m) for d in entries(profile) for verdict, m, _ in table(d) if verdict != "refuse"}
+
+
+def check_only(profile):
+    """the model codes with dry stock versions and no live one, in the order of the decisions"""
+    out, rows = [], rows_of(profile)
+    for m in dict.fromkeys(m for _, m, _ in rows):
+        vs = {verdict for verdict, mm, _ in rows if mm == m} - {"refuse"}
+        if vs == {"live", "dry"}:
+            die("model %s has live and dry stock versions: the switch of the computer installer is per model" % m)
+        if vs == {"dry"}:
+            out.append(m)
+    return out
 
 
 def pem(rel):
@@ -150,8 +180,8 @@ def text(c, prefix, what):
 
 
 def shown(d, m):
-    """the name users see for model code m of registry entry d (devices.py model_name); a code the in-trial table or
-    MODELS_NOT_YET names that is no registry model yet: the entry's name with the code"""
+    """the name users see for model code m of registry entry d (devices.py model_name); a code of MODELS_NOT_YET that is
+    no registry model yet: the entry's name with the code"""
     return registry.model_name(d, m) if m in d["models"] else "%s (%s)" % (d["name"], m)
 
 
@@ -179,8 +209,9 @@ def build(overrides=None, serial=None):
                     e["message"] = t
                 models.append(e)
             continue
-        profile = c.get("profile") or die("%s: profile missing" % cpath)
-        rows = table(profile)
+        if not c.get("profile"):
+            die("%s: profile missing" % cpath)
+        rows = table(d) or die("%s: [release] has no line in install" % d["codename"])
         ic = iconf.get(d["installer_id"], {})
         stable = channel(c, "stable", d)
         beta = channel(c, "beta", d)
@@ -189,39 +220,25 @@ def build(overrides=None, serial=None):
         certs = [pem(x) for x in c.get("certs", "").split()]
         if not certs:
             die("%s: certs missing" % cpath)
-        table_models = list(dict.fromkeys(m for _, m, _, _ in rows))
         not_yet = ic.get("MODELS_NOT_YET", "").split()
-        order = list(dict.fromkeys(list(names) + table_models + not_yet))
-        for m in order:
+        for m in dict.fromkeys(list(names) + not_yet):
             name = shown(d, m)
             mrows = [r for r in rows if r[1] == m]
-            allowed = [r for r in mrows if r[0] in ("live", "dry") and r[2]]
-            if rows and (not allowed or m in not_yet):
+            allowed = [r for r in mrows if r[0] in ("live", "dry")]
+            if not allowed or m in not_yet:
                 if allowed:
-                    die("%s: %s has allowed rows in the in-trial table but is in MODELS_NOT_YET" % (d["codename"], m))
+                    die("%s: %s has allowed stock versions in [release] but is in MODELS_NOT_YET" % (d["codename"], m))
                 models.append({"model": m, "name": name, "status": "not_yet", "board": d["hardware"]})
                 continue
-            if m not in names:
-                die("%s: %s has allowed rows in the in-trial table but is not a registry model" % (d["codename"], m))
-            if rows:
-                stock = [{"version": v, "trial": True, "install": verdict == "live"} for verdict, _, v, _ in allowed]
-                refused = []
-                for verdict, _, v, _ in mrows:
-                    if verdict == "refuse" and v:
-                        t = text(c, "refused_%s_%s" % (m, v), d["codename"])
-                        if not t:
-                            die("%s: the refused %s %s needs refused_%s_%s_en and _ru" % (cpath, m, v, m, v))
-                        refused.append({"version": v, "message": t})
-                prods = {p for _, _, v, p in allowed}
-                if len(prods) != 1:
-                    die("%s: %s rows give several products %s" % (d["codename"], m, sorted(map(str, prods))))
-                product = prods.pop()
-            else:
-                stock = [{"version": v, "trial": True, "install": False} for v in d["vendor_firmware"]]
-                refused, product = [], None
-            for s in stock:
-                if s["version"] not in d["vendor_firmware"]:
-                    die("%s: %s %s is not in the registry's vendor_firmware %s" % (d["codename"], m, s["version"], d["vendor_firmware"]))
+            stock = [{"version": v, "trial": True, "install": verdict == "live"} for verdict, _, v in allowed]
+            refused = []
+            for verdict, _, v in mrows:
+                if verdict == "refuse":
+                    t = text(c, "refused_%s_%s" % (m, v), d["codename"])
+                    if not t:
+                        die("%s: the refused %s %s needs refused_%s_%s_en and _ru" % (cpath, m, v, m, v))
+                    refused.append({"version": v, "message": t})
+            product = registry.product(d, m) or die("%s: no product name of the stock of %s" % (d["codename"], m))
             e = {"model": m, "board": d["hardware"], "name": name, "status": "supported", "product": product,
                  "config_check": bool(ic.get("MODEL_CONFIG")), "stock": stock}
             if refused:
@@ -263,12 +280,7 @@ def openssl(*a):
 
 def models_of(ix, profile, want):
     """start-models: trial and install somewhere; trial-only: trial somewhere, install nowhere (of this profile)"""
-    devs = [d for _, d in sorted(registry.load(str(G)).items())]
-    prof_models = set()
-    for d in devs:
-        cp = G / "devices" / d["codename"] / "installer.conf"
-        if registry.layered.exists(str(cp)) and read_conf(cp).get("profile") == profile:
-            prof_models |= set(d["models"]) | {m for _, m, _, _ in table(profile)}
+    prof_models = {m for d in entries(profile) for m in d["models"]}
     out = []
     for e in ix["models"]:
         if e["model"] not in prof_models or e["status"] != "supported":
@@ -299,9 +311,9 @@ def main(argv):
             a, b = dump(got).decode().splitlines(), dump(want).decode().splitlines()
             import difflib
             print("\n".join(list(difflib.unified_diff(b, a, "fresh build from the registry", args[0], lineterm=""))[:80]))
-            print("installer_index: %s does NOT say what the registry and the in-trial installer say" % args[0])
+            print("installer_index: %s does NOT say what the registry says" % args[0])
             return 1
-        print("installer_index: %s = the registry + the in-trial installer's table (%d models, serial %s)"
+        print("installer_index: %s = the registry (%d models, serial %s)"
               % (args[0], len(got["models"]), got["serial"]))
         return 0
     if cmd == "sign":
@@ -330,6 +342,13 @@ def main(argv):
     if cmd in ("start-models", "trial-only"):
         ix = load(args[1]) if len(args) > 1 else build(serial=1)
         print(" ".join(models_of(ix, args[0], "start" if cmd == "start-models" else "trial-only")))
+        return 0
+    if cmd == "rows":
+        for row in rows_of(args[0]):
+            print(*row)
+        return 0
+    if cmd == "check-only":
+        print(" ".join(check_only(args[0])))
         return 0
     sys.exit(__doc__)
 

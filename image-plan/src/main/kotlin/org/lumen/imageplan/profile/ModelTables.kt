@@ -58,7 +58,10 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     }
 
     /** Every word that the scripts read too, for a comparison with `layered.py --dump`. */
-    fun words(): String = described.joinToString("") { model -> TreeModel.shared.joinToString("") { table -> model.table(table).entries.joinToString("") { (key, word) -> "${model.id}\t$table\t$key\t$word\n" } } }
+    fun words(): String = described.joinToString("") { model ->
+        val lines = model.own.items(ReleasePolicy.TABLE, ReleasePolicy.INSTALL).map { Triple(ReleasePolicy.TABLE, ReleasePolicy.INSTALL, it) }
+        (TreeModel.shared.flatMap { table -> model.table(table).map { (key, word) -> Triple(table, key, word) } } + lines).joinToString("") { (table, key, word) -> "${model.id}\t$table\t$key\t$word\n" }
+    }
 
     /** The words of [TreeModel.IMAGE] that are none of the layer. */
     private enum class RegistryWord { RECIPE, PROJECTOR, TEST_APPS, VERSION_CODE; val key = name.lowercase() }
@@ -84,8 +87,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     /** Which stock may be installed for good, by the profile of the installer. A model without a profile has no row, and a stock without one is refused. */
     fun revisions(): String = NOTE + table(listOf("profile", "model", "version", "verdict"), models.flatMap { model ->
         val policy = policies.getValue(model)
-        if (policy.revision in setOf(ReleasePolicy.UNMAPPED, ReleasePolicy.REFUSED)) emptyList()
-        else policy.install.map { (line, verdict) -> listOf(policy.revision, line.code.lowercase(), line.stock.removePrefix("v"), verdict.name) }
+        if (policy.profile == null) emptyList() else policy.install.map { listOf(policy.profile, it.code.lowercase(), it.stock.removePrefix("v"), it.verdict.name) }
     })
 
     fun starts(): String = NOTE + table(listOf("model", "stock", "source"), policies.values.flatMap { it.starts }.sortedBy { it.code }.map { listOf(it.code.lowercase(), it.stock, it.word) })

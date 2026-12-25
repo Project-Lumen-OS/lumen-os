@@ -35,6 +35,8 @@ tag = '{slug}-{v}-pub'
 
 [installer]
 profile = '{id}'
+layout = 'x50'
+blobs_set = 'x50-v1264-c'
 beta_device = '{id}'
 
 [wallcolor]

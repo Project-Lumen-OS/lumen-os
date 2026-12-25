@@ -8,6 +8,7 @@ id = 'rs20plushb'
 slug = 'rs20plushighbrightness'
 
 [device]
+product = 'Product_athenasupreme'
 app_prefix = 'Rs20PlusHb'
 
 [catalog]

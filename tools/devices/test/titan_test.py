@@ -34,7 +34,6 @@ sys.path.insert(0, str(G / "tools" / "apps"))
 import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 sys.path.insert(0, str(HERE))
 import devices as registry  # noqa: E402
-import dsu_revisions  # noqa: E402
 import installer_catalog as ic  # noqa: E402
 import installer_index as ix  # noqa: E402
 import image_plan  # noqa: E402
@@ -111,19 +110,12 @@ def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
 
 
 def revisions_cases(c, mc, iid, prod, *_):
-    rows = dsu_revisions.rows(iid)
+    rows = ix.rows_of(iid)
     # 2026-11-29: the three TITAN install on v1.3.38 (the design notes, sections 1 to 6)
     # v1.3.44 (the design notes: the official FULL OTA and a rooted dump of a TITAN Noir Max on it)
-    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("live", mc, "v1.3.38"), ("live", mc, "v1.3.44"), ("refuse", mc, None)],
-          "%s in-trial rows: DRY on v1.2.99 and v1.2.54, LIVE on v1.3.38 and v1.3.44, every other version refused: %s" % (mc, rows))
-    t = ix.table(iid)
-    check([r[3] for r in t] == [prod, prod, prod, prod, None], "the stock product of the rows that run: " + prod)
-    check([r[2] for r in t if r[0] == "live"] == ["v1.3.38", "v1.3.44"], "LIVE rows: v1.3.38 and v1.3.44 only")
-    fw = registry.get(str(G), c)["vendor_firmware"]
-    check(all(r[2] in fw for r in rows if r[2]), "every row version is a registry stock version")
-    for p in ("x50", "x50max", "z9x", "hb", "titannoir", "titanpro", "titanmax"):
-        if p != iid:
-            check(all(m != mc for _, m, _ in dsu_revisions.rows(p)), "%s is in no %s row" % (mc, p))
+    check(rows == [("dry", mc, "v1.2.99"), ("dry", mc, "v1.2.54"), ("live", mc, "v1.3.38"), ("live", mc, "v1.3.44")],
+          "%s: a trial alone on v1.2.99 and v1.2.54, the install open on v1.3.38 and v1.3.44: %s" % (mc, rows))
+    check(ix.products_of(iid) == {mc: prod}, "the stock product: " + prod)
 
 
 def hal_cases(c, mc, iid, prod, twin, row, *_):

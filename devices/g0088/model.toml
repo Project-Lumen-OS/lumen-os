@@ -8,6 +8,7 @@ id = 'rs20pro'
 slug = 'rs20pro'
 
 [device]
+product = 'Product_athenamasterhl'
 app_prefix = 'Rs20Pro'
 
 [catalog]

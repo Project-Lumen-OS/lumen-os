@@ -415,9 +415,8 @@ def dlp_cases(c):
 
 
 def index_cases(t):
-    """installer_index and dsu_revisions read model codes of any capital letter"""
+    """installer_index reads model codes of any capital letter"""
     import installer_index as ii
-    import dsu_revisions as dr
     old = {m["model"]: m for m in ii.build(serial=1)["models"]}
     g = old.get("G0118", {})
     check(g.get("status") == "supported" and g.get("name") == "XGIMI Z9X Flagship (G0118)"
@@ -431,31 +430,32 @@ def index_cases(t):
           "installer.conf: refused_ keys of an H model code")
     conf.write_text("refused_h0062_v1.2.64_en=x\n")
     check(dies(lambda: ii.read_conf(conf)), "installer.conf: a lower-case model code is an unknown key")
-    rev = t / "rev" / "apps" / "live-installer" / "src" / "org" / "lumen" / "dsuinstall" / "Revisions.java"
-    rev.parent.mkdir(parents=True)
-    rev.write_text("\n".join((
-        'row("titanpro", "H0062", TITAN, "1.2.99", RevisionVerdict.DRY, "Product_dianahypro", X50_BLOBS_SET,',
-        'row("titanpro", "H0062", TITAN, ANY, RevisionVerdict.REFUSE, null, null,',
-        'row("x50", "G0111", X50, "1.2.64", RevisionVerdict.LIVE, "Product_dianapro", X50_BLOBS_SET,')) + "\n")
-    g, r = ii.G, dr.REV
-    ii.G, dr.REV = t / "rev", rev
-    try:
-        got = ii.table("titanpro")
-    except SystemExit as x:
-        got = "exit %s" % x.code
-    finally:
-        ii.G, dr.REV = g, r
-    check(got == [("dry", "H0062", "v1.2.99", "Product_dianahypro"), ("refuse", "H0062", None, None)],
-          "in-trial table rows of an H model code with their products: %s" % (got,))
-    # a model with REFUSE rows only in the in-trial table (the G0118 until 2026-12-01, MODELS_NOT_YET empty since) is
-    # listed as not yet supported, never left out: the real table opens every model now, so this one is made
+    # the decisions of a model are the lines of its own file, in their order. A word that is none stops the list
+    root = t / "tree"
+    (root / "devices" / "h0062").mkdir(parents=True)
+    said = root / "devices" / "h0062" / "model.toml"
+    entry = {"codename": "h0062", "models": ["H0062"], "vendor_firmware": ["v1.2.99", "v1.3.38"], "name": "XGIMI TITAN Noir Pro", "product": "Product_dianahypro"}
+
+    def decided(*lines):
+        said.write_text("[device]\nmodels = 'H0062'\n[release]\ninstall = [\n%s]\n" % "".join("    '%s',\n" % x for x in lines))
+        g, ii.G = ii.G, root
+        try:
+            return ii.table(entry)
+        except SystemExit:
+            return "refused"
+        finally:
+            ii.G = g
+    got = decided("H0062 v1.2.99 dry nobody has read it yet", "H0062 v1.3.38 live")
+    check(got == [("dry", "H0062", "v1.2.99"), ("live", "H0062", "v1.3.38")], "[release] install of an H model code, with a reason and without: %s" % (got,))
+    for bad in ("H0062 v1.3.38 open", "H0062 v1.3.39 live", "H0063 v1.3.38 live", "H0062 v1.3.38"):
+        got = decided(bad)
+        check(got == "refused", "[release] install: %r is refused: %s" % (bad, got))
+    # a model with refused stock versions only (the G0118 until 2026-12-01, MODELS_NOT_YET empty since) is
+    # listed as not yet supported, never left out: every model of today has an open one, so this one is made
     real = ii.table
 
-    def refuse_only(profile):
-        rows = real(profile)
-        if not any(r[1] == "G0118" for r in rows):
-            return rows
-        return [r for r in rows if r[1] != "G0118"] + [("refuse", "G0118", None, None)]
+    def refuse_only(d):
+        return [("refuse" if m == "G0118" else verdict, m, v) for verdict, m, v in real(d)]
     ii.table = refuse_only
     try:
         ny = {m["model"]: m for m in ii.build(serial=1)["models"]}.get("G0118", {})
@@ -1062,7 +1062,7 @@ def main():
     _, z = builds(c, "G0082")
     check(z["stock"] == [{"version": "v6.15.58", "install": True}, {"version": "v6.15.62", "install": True},
                          {"version": "v6.15.19", "install": False}] and z["product"] == "Product_dapeng" and not z["config_check"],
-          "G0082 stock rows from the in-trial table (6.15.19 trial only), product")
+          "G0082 stock rows from its decisions (6.15.19 trial only), product")
     _, h48 = builds(c, "G0148")
     clears = {(e["model"], b["channel"]): b["clears_leftovers"] for e in c["models"] for b in e["builds"]}
     check(clears == {("G0082", "beta"): True, ("G0130", "beta"): True, ("G0148", "beta"): True, ("G0111", "beta"): False,
@@ -1072,9 +1072,9 @@ def main():
     check(h48["refused"][0]["version"] == "v6.16.24" and "6.17.12" in h48["refused"][0]["message"]["en"] and h48["config_check"],
           "G0148 on 6.16.24 refused with its text")
     _, rs = builds(c, "G0155")
-    # since 2026-12-16 the RS models install for good: the product of the in-trial table rows (Revisions.java)
+    # since 2026-12-16 the RS models install for good
     check(rs["board"] == "mt9681" and rs["platform"] == "mt5877" and rs["product"] == "Product_athena35ultramax"
-          and len(rs["certs"]) == 2, "G0155 entry: board, platform, the product of its in-trial rows, its own two certificates")
+          and len(rs["certs"]) == 2, "G0155 entry: board, platform, the product of its stock, its own two certificates")
     check(json.loads(ic.dump(c)) == c and ic.dump(build_from(FIX)) == ic.dump(c), "the build is stable (same snapshot, same bytes)")
     want = ["https://stats.lumen-os.net/lumen/v1/report"]
     check(ic.report_urls() == want and c.get("reports") == want,

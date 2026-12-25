@@ -35,6 +35,7 @@ private val tree = mapOf(
         models = '{code} ONE002'
         model_names = 'ONE002:Neutral Other'
         product = 'Product_one'
+        model_products = 'ONE002:Product_other'
         phone_remote = '10 v1.0 ONE002:20:v2.0'
         [image]
         epoch = '7'
@@ -43,8 +44,7 @@ private val tree = mapOf(
         install = [   # each pair has its line
             'ONE001 v1.0.1 live', 'ONE001 v1.0.2 dry',
 
-            # this code was never sold with the first stock
-            'ONE002 v1.0.1 refuse',
+            'ONE002 v1.0.1 refuse it was never sold with this stock',
             'ONE002 v1.0.2 live',
         ]
         starts = ['ONE002 v1.0.2 owner 01.02.2026, a neutral note', 'ONE001 v1.0.1 catalog 1, 1.0.0-beta1']
@@ -118,6 +118,8 @@ private val tree = mapOf(
         dlp_controller = 'NEUTRAL 1'
         [installer]
         profile = '{slug}'
+        layout = 'x50'
+        blobs_set = 'neutral-1'
         certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
         [image]
         recipe = 'rs20'
@@ -173,7 +175,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("$LINE: [image] budget has {product}, and two001 has no such word") { model("two001", edit(LINE, "base = 'arm64'", "base = 'arm64'\nbudget = '{product}'")).image("budget") }
         refused("$VENDOR: [device] name has {name}, and two001 has no such word") { model("two001", edit(TWO, "name = 'Neutral Two'\n", ""))["device", "name"] }
         // A whole table of the wider folders can be taken away. What the folder itself says there still counts.
-        same(one.table("installer").keys to two.table("installer"), setOf("profile", "certs") to emptyMap<String, String>())
+        same(one.table("installer").keys to two.table("installer"), setOf("profile", "layout", "blobs_set", "certs") to emptyMap<String, String>())
         same(model("two001", edit(TWO, "[release]", "[installer]\nstatus = 'supported'\n[release]")).table("installer"), mapOf("status" to "supported"))
         same(model("one001", edit(LINE, "extends = 'vendors/v/hal-tables/bare'", "extends = 'vendors/v/hal-tables/bare'\nwithout = 'catalog cast'")).run { table("catalog") + table("cast") + table("capabilities").minus("eye_card") }, mapOf("edid_bridge" to "yes", "hdmi_receiver" to "yes"))
         // The certificate is a file of the model and no copy of its digest.
@@ -203,7 +205,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "release" to {
         val policy = ReleasePolicy.of(model("one001"))
         same(policy.decision to policy.revision, Decision.OPEN to "first")
-        same(policy.install.map { (line, verdict) -> Triple(line.code, line.stock, verdict) }, listOf(Triple("ONE001", "v1.0.1", Verdict.LIVE), Triple("ONE001", "v1.0.2", Verdict.DRY), Triple("ONE002", "v1.0.1", Verdict.REFUSE), Triple("ONE002", "v1.0.2", Verdict.LIVE)))
+        same(policy.install.map { Triple(it.code, it.stock, it.verdict) }, listOf(Triple("ONE001", "v1.0.1", Verdict.LIVE), Triple("ONE001", "v1.0.2", Verdict.DRY), Triple("ONE002", "v1.0.1", Verdict.REFUSE), Triple("ONE002", "v1.0.2", Verdict.LIVE)))
+        same(policy.install.map { it.why }, listOf(null, null, "it was never sold with this stock", null))
         same(listOf("two001", "live001").map { ReleasePolicy.of(model(it)).revision }, listOf("refused", "unmapped"))
         fun wrong(file: String, what: String, from: String, to: String, changed: String = file) = refused("$file: [release] $what") { ReleasePolicy.of(model(file.split('/')[1].takeIf { file != LINE } ?: "two001", edit(changed, from, to))) }
         wrong(LINE, "in a family. Every model has its own decisions", "[image]", "[release]\ndecision = 'OPEN'\n[image]")
@@ -216,6 +219,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         wrong(ONE, "starts: TWO001 v1.0.1 is no pair of this model", "'ONE001 v1.0.1 catalog", "'TWO001 v1.0.1 catalog")
         wrong(ONE, "install: \"ONE001 v1.0.2\" is no code, stock and word", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.2'")
         wrong(ONE, "install: ONE001 v1.0.1 is open, and [installer] has no profile", "profile = '{slug}'", "status = 'none'", LINE)
+        // The installer tells the reason to whoever has such a projector. Without an installer nobody reads it.
+        wrong(ONE, "install: ONE002 v1.0.1 is refused, and nothing says why", "refuse it was never sold with this stock", "refuse")
         wrong(LIVE, "install: this model is only started live, so there is nothing to install", "decision = 'LIVE_ONLY'", "decision = 'LIVE_ONLY'\ninstall = ['LIVE001 1.1.1.1 live']")
         wrong(LIVE, "the model is only started live, and [installer] has the profile x", "[release]", "[installer]\nprofile = 'x'\n[release]")
         wrong(TWO, "has no decision", "decision = 'OUTSIDE_WAVE'\n", "")

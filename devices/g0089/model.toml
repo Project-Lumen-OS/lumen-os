@@ -8,6 +8,7 @@ id = 'rs20promaxhb'
 slug = 'rs20promaxhighbrightness'
 
 [device]
+product = 'Product_athenapromasterhl'
 app_prefix = 'Rs20ProMaxHb'
 
 [catalog]

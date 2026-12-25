@@ -8,6 +8,7 @@ id = 'rs20ultramaster'
 slug = 'rs20ultramaster'
 
 [device]
+product = 'Product_athenaultramax'
 app_prefix = 'Rs20UltraMaster'
 
 [catalog]

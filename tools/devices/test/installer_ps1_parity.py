@@ -24,11 +24,11 @@ same, read straight from their source, nothing run:
     fastboot first;
   - MODELS_CHECK_ONLY: the live gate (abf_live_gate / Abf-Live-Gate) right after the device check of every write
     ('flash', 'all' after its check, 'gapps --zip', 'gapps --remove'), and a check of such a model never kept as a step
-    done; and the table itself, where the tree has the installers that run on the projector (dsu_revisions.py, the
-    source tree): for every FLOW profile with MODELS_OK, its (model, firmware) pairs are the live and dry-run rows of
-    their table, its MODELS_CHECK_ONLY the models with dry-run rows only, and the Lumen Installer's list (the models it
+    done; and the list itself: for every FLOW profile with MODELS_OK, its (model, firmware) pairs are the live and dry
+    lines of the decisions about these models (the table [release] of devices/<code>/model.toml, which the installer in a
+    trial has too), its MODELS_CHECK_ONLY the models with dry lines only, and the list of Lumen OS Live (the models it
     starts with the install open, installer_index.py) the other ones: the
-    one live switch of a model in testing moves all the installers together or turns this red;
+    one decision about a model in testing moves all the installers together or turns this red;
   - a profile that is not finished (values that start with TODO, lib/devices.conf header): the same keys may say
     TODO, each check of such a key is skipped only for TODO, every command but 'check' stops before adb and fastboot,
     'check' stops at its end (never 'check passed'), and another projector's installer names it as not supported yet;
@@ -601,16 +601,13 @@ if gbad:
 else:
     ok("MODELS_CHECK_ONLY: the live gate after the device check of flash, all, gapps --zip and --remove, and the check"
        " never kept as done, in both")
-# MODELS_CHECK_ONLY = the on-projector installers' dry-run-only models = MODELS_OK without their START_MODELS (only
-# where the tree has them: dsu_revisions.py is in the source tree only)
-sys.path.insert(0, str(Path(os.path.abspath(__file__)).parent))
-try:
-    import dsu_revisions  # noqa: E402
-except ImportError:
-    dsu_revisions = None
+# MODELS_CHECK_ONLY = the models with dry stock versions only = MODELS_OK without the START_MODELS of Lumen OS Live
+sys.path.insert(0, str(Path(os.path.abspath(__file__)).parents[1]))
+import installer_index  # noqa: E402
+_index = installer_index.build(serial=1)
 _conf = CONF.read_text(encoding="utf-8").splitlines()
 _tabled = 0
-for _id in ([] if dsu_revisions is None else [l.split(".", 1)[0] for l in _conf if re.match(r"^[a-z0-9]+\.FLOW=ab-fastbootd$", l)]):
+for _id in [l.split(".", 1)[0] for l in _conf if re.match(r"^[a-z0-9]+\.FLOW=ab-fastbootd$", l)]:
     _p = {mm.group(1): mm.group(2) for mm in (re.match(r"^%s\.([A-Z_0-9]+)=(.*)$" % _id, l) for l in _conf) if mm}
     if "MODELS_OK" not in _p:
         if "MODELS_CHECK_ONLY" in _p:
@@ -618,12 +615,12 @@ for _id in ([] if dsu_revisions is None else [l.split(".", 1)[0] for l in _conf 
         continue
     _tabled += 1
     try:
-        _rows = dsu_revisions.rows(_id)
+        _rows = installer_index.rows_of(_id)
     except SystemExit as e:
-        fail("%s: the on-projector installers have no table for it (%s)" % (_id, e))
+        fail("%s: nothing is decided about its stock versions (%s)" % (_id, e))
         continue
     pairs_conf = {(e.split(":", 1)[0], f) for e in _p["MODELS_OK"].split() for f in e.split(":", 1)[1].split(",")}
-    pairs_dsu = {(m, v) for verdict, m, v in _rows if v and verdict in ("live", "dry")}
+    pairs_dsu = {(m, v) for verdict, m, v in _rows if verdict in ("live", "dry")}
     models = [e.split(":", 1)[0] for e in _p["MODELS_OK"].split()]
     co_conf = _p.get("MODELS_CHECK_ONLY", "").split()
     co_dsu, mixed = [], []
@@ -637,14 +634,9 @@ for _id in ([] if dsu_revisions is None else [l.split(".", 1)[0] for l in _conf 
     # whose trial it starts with the install open (start), and those whose trial starts with the install closed
     # (trial_only). Only a check-only model of the table may be trial only, never a started one (the switch of a
     # model moves in one commit)
-    try:
-        start = dsu_revisions.start_models(_id)
-        trial_only = dsu_revisions.trial_only(_id)
-    except SystemExit as e:
-        fail("%s: the Lumen Installer's list of projectors cannot be built (%s)" % (_id, e))
-        continue
+    start, trial_only = (installer_index.models_of(_index, _id, x) for x in ("start", "trial-only"))
     prod_conf = dict(e.split(":", 1) for e in _p.get("PRODUCT_NAMES", "").split())
-    prod_dsu = dsu_revisions.products(_id)
+    prod_dsu = installer_index.products_of(_id)
     if pairs_conf != pairs_dsu:
         fail("%s: MODELS_OK %s, the on-projector table's live and dry-run rows %s" % (_id, sorted(pairs_conf), sorted(pairs_dsu)))
     elif prod_conf and prod_conf != prod_dsu:
@@ -668,9 +660,7 @@ for _id in ([] if dsu_revisions is None else [l.split(".", 1)[0] for l in _conf 
     else:
         ok("%s: MODELS_OK and PRODUCT_NAMES = the on-projector table's live and dry-run rows, MODELS_CHECK_ONLY %s = its dry-run-only"
            " models, the rest = its START_MODELS, TRIAL_ONLY_MODELS %s check-only" % (_id, co_conf or "(none)", trial_only or "(none)"))
-if dsu_revisions is None:
-    ok("this tree has no table of the installers that run on the projector: MODELS_CHECK_ONLY is checked by the installer tests")
-elif not _tabled:
+if not _tabled:
     ok("no FLOW profile with MODELS_OK: no table to compare")
 
 # the texts: the same message ids, and a Windows wording only where it says the same

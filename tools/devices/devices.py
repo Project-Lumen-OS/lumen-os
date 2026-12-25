@@ -88,7 +88,9 @@ platform and hardware):
                     file name unbanned_<app in lower case>.tsv under devices/<codename>/research (t20, X50 menu)
   apps              the apps of its image, in the order in which they are placed (list). Nobody else has a list of them
   brand             optional: who sells the projector, when that is not the vendor of its firmware
-  product           optional: ro.vendor.xgimi.product.name of its stock firmware, where its image has it too
+  product           optional: ro.vendor.xgimi.product.name of its stock firmware. A model that can be installed for good needs it:
+                    the installer takes a projector that says another name for one with the firmware of a sister
+  model_products    optional: CODE:PRODUCT[,CODE:PRODUCT...], the product name of a further model code
   image             optional: none = a model with its data but no image yet (no build.conf; the release kit skips it), e.g. a line read from the official packages before its image
   vendor            optional: the projector vendor, vendors/<vendor>/vendor.conf; with it hal_family names one of that file's families=
   hal_family        optional: the HAL family adapter of the one projector app (vendors/<vendor>/hal/<f>)
@@ -124,7 +126,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
             "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "brand", "product")
+OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also", "hal_codes_iface")
@@ -264,14 +266,23 @@ def by_model(root, model):
     return next((d for d in load(root).values() if model in d["models"]), None)
 
 
+def _by_code(d, key):
+    out = {}
+    for item in (d.get(key) or "").split(","):
+        code, sep, said = item.partition(":")
+        if sep and code.strip() and said.strip():
+            out[code.strip()] = said.strip()
+    return out
+
+
 def own_names(d):
     """{code: own name} of an entry's model_names (devices.py validate checks the format)"""
-    out = {}
-    for item in (d.get("model_names") or "").split(","):
-        code, sep, name = item.partition(":")
-        if sep and code.strip() and name.strip():
-            out[code.strip()] = name.strip()
-    return out
+    return _by_code(d, "model_names")
+
+
+def product(d, code):
+    """what the stock firmware of one model code calls itself, None when nobody has written it down"""
+    return _by_code(d, "model_products").get(code) or (d.get("product") if code == d["models"][0] else None)
 
 
 def model_name(d, code):

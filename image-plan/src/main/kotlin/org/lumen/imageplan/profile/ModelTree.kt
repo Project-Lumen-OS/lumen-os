@@ -118,6 +118,8 @@ internal class TreeModel(val id: String, private val chain: List<ModelTree.Folde
     /** What [folder] says to this model about [key], null if it takes the word away. */
     fun said(folder: ModelTree.Folder, table: String, key: String): String? = folder[table, key]?.ifEmpty { null }?.let { meant(it, folder.file, table, key) }
     fun image(key: String): String? = get(IMAGE, key)
+    /** What [key] of [DEVICE] says about some codes of the model, `CODE:text,CODE:text`. */
+    fun byCode(key: String): Map<String, String> = get(DEVICE, key).orEmpty().split(',').filter { it.isNotBlank() }.associate { it.substringBefore(':').trim() to it.substringAfter(':').trim() }
     fun need(table: String, key: String): String = get(table, key) ?: throw TreeRefused(own.file, "neither this file nor a family of it has [$table] $key")
 
     /**
@@ -138,12 +140,13 @@ internal class TreeModel(val id: String, private val chain: List<ModelTree.Folde
     companion object {
         const val DEVICE = "device"
         const val IMAGE = "image"
+        const val INSTALLER = "installer"
         /** Who the model is. No family has this table. */
         const val FACTS = "facts"
         /** What every model says there. */
         val facts = listOf("code", "name", "id", "slug")
         /** The tables that the scripts read too. */
-        val shared = listOf(DEVICE, "build", "catalog", "installer", "ota", "cast", "wallcolor")
+        val shared = listOf(DEVICE, "build", "catalog", INSTALLER, "ota", "cast", "wallcolor")
         private val braces = Regex("\\{([a-z_]+)}")
     }
 }

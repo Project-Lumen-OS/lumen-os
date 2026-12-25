@@ -13,6 +13,7 @@ id = 'x50max'
 slug = 'x50max'
 
 [device]
+product = 'Product_dianamax'
 # the X50 family's apps live under the X50 Ultra's prefix (apps/X50*); none is Ultra Max only
 app_prefix = 'X50Max'
 
@@ -27,6 +28,7 @@ restore_stock = 'G0100:v1.2.54>v1.2.54,v1.2.64>v1.2.64,v1.3.38>v1.3.38,v1.2.66>v
 
 [release]
 decision = 'OPEN'
+# The firmware of the X50 Ultra byte for byte (XR03E.bin is XR04E.bin), so what was read there counts here. Open since 2026-11-24
 install = [
     'G0100 v1.2.64 dry',
     'G0100 v1.2.54 dry',

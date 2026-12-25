@@ -46,6 +46,9 @@ tag = '{TAGP}-{v}'
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
 images_before = 'system_dsu.img'
 
+[installer]
+layout = 'rs20'
+
 [ota]
 # lpdump: group_oem_a and group_oem_b, 4613734400 bytes each at most. The vendor compresses the snapshots of an update with lz4
 # (ro.virtual_ab.compression.enabled)

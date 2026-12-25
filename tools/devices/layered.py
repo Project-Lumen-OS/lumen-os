@@ -12,9 +12,10 @@ vendors/<vendor>/<vendor>.toml. `extends` names the next wider folder. Each file
     name of its folder and {keys} for the directory of your keys (LUMEN_KEYS). Any other word in braces stays.
 
 The scripts name a table like a file of its own: devices/<code>/ota.conf is the table [ota] of that model, and
-vendors/xgimi/lines/x50/x50.device.conf what the family x50 and the wider ones say in [device]. The tables [image],
-[capabilities] and [release] are read by image-plan alone. A file key=value of such a name stands for all of the table,
-whatever the folders say: tests change one table of a copy of the tree in this way (unfold).
+vendors/xgimi/lines/x50/x50.device.conf what the family x50 and the wider ones say in [device]. The tables [image]
+and [capabilities] are read by image-plan alone, and of [release] the scripts read the lines `install` (installs()). A
+file key=value of such a name stands for all of the table, whatever the folders say: tests change one table of a copy
+of the tree in this way (unfold).
 
   layered.py FILE                  the lines key=value of a table (exit 1 on an error)
   layered.py --exists FILE         exit 0 when the model or the family has the table
@@ -171,6 +172,21 @@ def text(path):
     return "".join("%s=%s\n" % kv for kv in effective(path).items())
 
 
+def _install_lines(folder):
+    path, data = _toml(folder) or (None, {})
+    lines = data.get("release", {}).get("install", [])
+    if not isinstance(lines, list) or not all(isinstance(x, str) and len(x.split()) >= 3 for x in lines):
+        raise LayerError("%s: [release] install is a list of CODE STOCK live, dry or refuse" % path)
+    return lines
+
+
+def installs(root, codename):
+    """[(model code, stock version, live, dry or refuse)]: on which stock Lumen OS may be installed for good, as the owner
+    has decided it in the table [release] of the model. No family has a say in it. image-plan refuses a pair without a
+    line (ReleasePolicy.kt) and gives the same lines to the installer in a trial."""
+    return [tuple(x.split()[:3]) for x in _install_lines(os.path.join(root, "devices", codename))]
+
+
 def exists(path):
     """The model or the family has the table that PATH names. Any other PATH is a file."""
     return os.path.isfile(path) or _place(path)[1] is not None and bool(effective(path))
@@ -319,9 +335,13 @@ def old_name(root, code):
 
 
 def dump(root):
-    """Every table of every model below ROOT, one line for each word."""
-    return "".join("%s\t%s\t%s\t%s\n" % (c, kind, k, v) for c in models(root) for kind in KINDS
-                   for k, v in sorted(effective(os.path.join(root, "devices", c, kind + ".conf")).items()))
+    """Every table of every model below ROOT that the scripts read, one line for each word."""
+    out = []
+    for c in models(root):
+        for kind in KINDS:
+            out += [(c, kind, k, v) for k, v in sorted(effective(os.path.join(root, "devices", c, kind + ".conf")).items())]
+        out += [(c, "release", "install", x) for x in _install_lines(os.path.join(root, "devices", c))]
+    return "".join("\t".join(x) + "\n" for x in out)
 
 
 def main(argv):
