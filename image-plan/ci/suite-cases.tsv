@@ -400,6 +400,7 @@ layerEditsTest	model-props
 layerEditsTest	damaged-package
 layerPayloadTest	read
 layerPayloadTest	rows
+layerPayloadTest	packages
 layerPayloadTest	refused
 imageTasksTest	again
 imageTasksTest	refused

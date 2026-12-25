@@ -79,6 +79,17 @@ private val cases = linkedMapOf<String, (PayloadLab) -> Unit>(
         lab.refuse("not a name and a digest") { library("a b") }
         lab.refuse("no lib/libbluetooth_jni.so in it") { LayerEditorsHb.bluetooth(call("lib/x.so", null, module = module)) }
     },
+    // The packages that need a fix, out of the image of a base, each by its path in the image.
+    "packages" to { lab ->
+        val image = lab.module().resolveSibling("base.img").also { Files.write(it, lab.image("plain")) }
+        val sha = "dc8ffdbf2736dbdf39508017ac594e0d069f3eee9b0f29ece256aa7d831f9ef6"
+        fun read(path: String, sha256: String = sha, recorded: Boolean = true) = Files.createTempDirectory(image.parent, "out-").resolve("new").also { LayerBasePackages.read(image, listOf(LayerUnfixed(path, sha256, "neutral")), recorded, it) }
+        for (out in listOf(read("bin/first"), read("bin/first", "0".repeat(64), recorded = false))) Files.walk(out).use { all -> check(all.filter { Files.isRegularFile(it) }.toList().single().let { out.relativize(it).toString() == "system/bin/first" && digest(Files.readAllBytes(it)) == sha }) }
+        lab.refuse("bin/first is another one than in base-fixes.tsv") { read("bin/first", "0".repeat(64)) }
+        lab.refuse("the base has no bin/none") { read("bin/none") }
+        lab.refuse("bin is no package of the base") { read("bin") }
+        lab.refuse("is there already") { LayerBasePackages.read(image, emptyList(), true, image.parent) }
+    },
     "refused" to { lab ->
         val image = lab.image("plain")
         val module = lab.module(ENTRY to image)
