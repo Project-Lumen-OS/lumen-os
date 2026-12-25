@@ -4,61 +4,56 @@ package org.lumen.projector.hal;
 import android.os.HwParcel;
 import android.os.Wire;
 
-import org.lumen.projector.picture.PictureModes;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
 
-import java.io.FileInputStream;
-import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * The wire trace of the Play 6 gmpf clients (IGmpf, and IGmpf2 behind its identity guard). P6Api names every public
- * member of the clients by the key it had when the golden was recorded ("g.name(Type,...)" for IGmpf, "g2.name(...)" for
- * IGmpf2) and calls it on the current clients. Every member is called with a fixed set of arguments under fixed reply
- * patterns in two passes (NUI reader down with the v1.7.116 IGmpf2 table, NUI reader up with the v1.1.67 table), then
- * scripted sessions: the boot handshake, the identity guard, struct replies, transport errors, the vendor callbacks.
- *
- *   java P6WireTrace
+ * The clients of the Play 6 (IGmpf, and IGmpf2 behind the guard that asks which vendor it is) say to the vendor what they always said, byte for byte. P6Api
+ * names every member as it was named when the session was recorded. Each is called with a fixed set of arguments and patterns of answers, once with the
+ * calls of the vendor v1.7.116 and once with those of v1.1.67. Then sessions as the app has them: the boot, the guard, structs, calls that fail, and
+ * the vendor calls back.
  */
-public final class P6WireTrace {
+final class Play6WireTest {
     static final String HASH_V1_7_116 = "6816d9efd3c7da9c522bfa05b090f7a0795081319ee20396d1343c81a6380157";
     static final String HASH_V1_1_67 = "fa2afea7cb29be93bba20d99a3d60adadbaebe32a9cfa14964b074c781910b37";
     static final String HASH_IBASE = "ec7fd79ed02dfa85bc499426adae3ebe23ef0524f3cd6957139324b83b18ca4c";
-    private static final StringBuilder OUT = new StringBuilder();
-
     private static final int[] INTS = {-201, -200, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 20, 25, 44, 50,
             100, 101, 160, 200, 201, 1080, 1920, 20000, 20001};
     private static final int[] FEW = {-1, 0, 1, 2, 5, 13, 50, 100, 160};
 
-    public static void main(String[] a) throws Exception {
-        PictureModes.load(() -> new FileInputStream(System.getProperty("tables")));     // the model's own, as the app at its start
+    private final Session now = new Session();
+
+    @TestFactory
+    Stream<DynamicTest> theVendorHearsWhatItAlwaysHeard() throws Exception {
+        Session.loadModes();
         P6Api.init();
-        block("connect", 0, () -> P6Api.call("g.connect(DeathRecipient,long)", P6Api.deathRecipient(), 7L), "connect");
+        now.call("connect", 0, () -> P6Api.call("g.connect(DeathRecipient,long)", P6Api.deathRecipient(), 7L));
         String[][] passes = {{"nui-off", HASH_V1_7_116, "v1.7.116"}, {"nui-on", HASH_V1_1_67, "v1.1.67"}};
         for (String[] p : passes) {
             if (p[0].equals("nui-on")) Wire.PROPS.put("sys.lumen.nui_fifo", "ready"); else Wire.PROPS.remove("sys.lumen.nui_fifo");
-            OUT.append("# pass ").append(p[0]).append(" vendor ").append(p[2]).append('\n');
+            now.heading("pass " + p[0] + " vendor " + p[2]);
             openGuard("identity " + p[2], p[1]);
             sweep();
         }
         Wire.PROPS.put("sys.lumen.nui_fifo", "ready");
-        OUT.append("# scripted\n");
+        now.heading("scripted");
         scripted();
-        System.out.print(OUT);
+        return now.isAsRecorded("g0058.txt");
     }
 
     // ------------------------------------------------------------------ the sweep over every member
-    private static void sweep() {
+    private void sweep() {
         for (String key : P6Api.keys()) {
             if (key.startsWith("g.connect(") || key.endsWith(".dropConnection()")) continue;
             String[] types = types(key);
-            List<Object[]> cases = cases(types);
             int[] seeds = types.length == 0 ? new int[] {0, 1, 2, 3} : new int[] {0, 2};
-            for (Object[] args : cases) {
+            for (Object[] args : cases(types)) {
                 for (int s : seeds) {
                     Wire.clock += 100_000;
-                    block(key + show(args) + " s" + s, s, () -> P6Api.call(key, args), key);
+                    now.call(key + show(args) + " s" + s, s, () -> P6Api.show(P6Api.call(key, args)));
                 }
             }
         }
@@ -71,7 +66,7 @@ public final class P6WireTrace {
 
     private static Object[] values(String t) {
         switch (t) {
-            case "int": return box(INTS);
+            case "int": return Session.box(INTS);
             case "boolean": return new Object[] {false, true};
             case "long": return new Object[] {7L};
             case "float": return new Object[] {0f, 0.5f, 10f, 10.5f, 45f, 45.5f, -1f};
@@ -80,67 +75,24 @@ public final class P6WireTrace {
         }
     }
 
-    private static Object[] box(int[] v) {
-        Object[] o = new Object[v.length];
-        for (int i = 0; i < v.length; i++) o[i] = v[i];
-        return o;
-    }
-
-    /** Full product up to 100 cases, else over FEW up to 400, else each parameter over FEW with the others fixed. */
     private static List<Object[]> cases(String[] t) {
-        Object[][] v = new Object[t.length][];
-        Object[][] f = new Object[t.length][];
-        long product = 1, few = 1;
+        Object[][] all = new Object[t.length][], few = new Object[t.length][];
         for (int i = 0; i < t.length; i++) {
-            v[i] = values(t[i]);
-            f[i] = t[i].equals("int") ? box(FEW) : v[i];
-            product *= v[i].length;
-            few *= f[i].length;
+            all[i] = values(t[i]);
+            few[i] = t[i].equals("int") ? Session.box(FEW) : all[i];
         }
-        List<Object[]> out = new ArrayList<>();
-        if (product <= 100) {
-            product(v, 0, new Object[t.length], out);
-            return out;
-        }
-        if (few <= 400) {
-            product(f, 0, new Object[t.length], out);
-            return out;
-        }
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        for (int base : FEW) {
-            for (int i = 0; i < t.length; i++) {
-                Object[][] w = new Object[t.length][];
-                for (int j = 0; j < t.length; j++) w[j] = j == i ? f[j] : new Object[] {t[j].equals("int") ? base : v[j][Math.abs(base) % v[j].length]};
-                List<Object[]> some = new ArrayList<>();
-                product(w, 0, new Object[t.length], some);
-                for (Object[] c : some) if (seen.add(show(c))) out.add(c);
-            }
-        }
-        return out;
-    }
-
-    private static void product(Object[][] v, int i, Object[] cur, List<Object[]> out) {
-        if (i == v.length) {
-            out.add(cur.clone());
-            return;
-        }
-        for (Object x : v[i]) {
-            cur[i] = x;
-            product(v, i + 1, cur, out);
-        }
+        return Session.cases(all, few, FEW, Play6WireTest::show);
     }
 
     // ------------------------------------------------------------------ scripted sessions
-    private interface Call { Object run() throws Exception; }
-
     private static Object[] r(Object... v) { return v; }
 
-    private static void step(String title, Object[] script, String key, Object... args) {
+    private void step(String title, Object[] script, String key, Object... args) {
         Wire.clock += 50;
-        block(title + " " + key + show(args), 0, () -> {
+        now.call(title + " " + key + show(args), 0, () -> {
             for (Object x : script) Wire.SCRIPT.add(x);
-            return P6Api.call(key, args);
-        }, key);
+            return P6Api.show(P6Api.call(key, args));
+        });
     }
 
     /** The IBase getHashChain reply of IGmpf2: the hidl_vec header (2 elements), then the two hashes. */
@@ -148,32 +100,14 @@ public final class P6WireTrace {
         byte[] vec = new byte[16];
         vec[8] = 2;
         byte[] data = new byte[64];
-        System.arraycopy(unhex(first), 0, data, 0, 32);
-        System.arraycopy(unhex(HASH_IBASE), 0, data, 32, 32);
+        System.arraycopy(Session.unhex(first), 0, data, 0, 32);
+        System.arraycopy(Session.unhex(HASH_IBASE), 0, data, 32, 32);
         return r(vec, data);
     }
 
-    private static byte[] unhex(String s) {
-        byte[] b = new byte[s.length() / 2];
-        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(s.substring(2 * i, 2 * i + 2), 16);
-        return b;
-    }
-
-    private static void openGuard(String title, String hash) {
+    private void openGuard(String title, String hash) {
         step(title, new Object[0], "g2.dropConnection()");
         step(title, chain(hash), "g2.verifyIdentity()");
-    }
-
-    private static byte[] ints(int... v) {
-        byte[] b = new byte[v.length * 4];
-        for (int i = 0; i < v.length; i++) for (int k = 0; k < 4; k++) b[i * 4 + k] = (byte) (v[i] >> (8 * k));
-        return b;
-    }
-
-    private static byte[] floats(float... v) {
-        int[] i = new int[v.length];
-        for (int k = 0; k < v.length; k++) i[k] = Float.floatToIntBits(v[k]);
-        return ints(i);
     }
 
     /** A 326-byte 186 reply: mode 0, the four corners at their places of the 9 x 9 grid (row stride 36, from byte 2). */
@@ -191,7 +125,7 @@ public final class P6WireTrace {
         return b;
     }
 
-    private static void scripted() throws Exception {
+    private void scripted() throws Exception {
         Wire.clock += 100_000;
         // the boot handshake in the order of BootHandshake, then the power-on UI ready of UiReady17
         step("handshake", r(), "g.setSystemUiReady()");
@@ -247,16 +181,16 @@ public final class P6WireTrace {
         step("struct", r(new byte[12]), "g.getKeystonePoints()");
         step("struct", r(new byte[] {0, 15, 0, 0, 112, 8, 0, 0, 1, 1, 0, 0, 102, 23, 0, 0}), "g.getHdmiInfo()");
         step("struct", r(new byte[] {4, 6, 8, 0}), "g.getRgbLevels()");
-        step("struct", r(0, ints(-1, 1, -200, 200)), "g.getZoomStepRange()");
-        step("struct", r(0, ints(0, 5)), "g.getZoomStep()");
+        step("struct", r(0, Session.ints(-1, 1, -200, 200)), "g.getZoomStepRange()");
+        step("struct", r(0, Session.ints(0, 5)), "g.getZoomStep()");
         step("struct", r(0, new byte[4]), "g.getZoomStep()");
         step("struct", r("feature_a;feature_b"), "g.getAllFeatureList()");
-        step("struct", r(true, ints(0, 1, 2)), "g2.getGameModeProp()");
-        step("struct", r(false, ints(0, 1, 2)), "g2.getGameModeProp()");
-        step("struct", r(true, floats(-10f, 10f, 0f, 0f)), "g2.getScreenRotation()");
-        step("struct", r(true, floats(-50f, 10f, 0f, 0f)), "g2.getScreenRotation()");
-        step("struct", r(false, floats(-10f, 10f, 0f, 0f)), "g2.getScreenRotation()");
-        step("struct", r(true, floats(-10f, 10f, 11f, 0f)), "g2.getScreenRotation()");
+        step("struct", r(true, Session.ints(0, 1, 2)), "g2.getGameModeProp()");
+        step("struct", r(false, Session.ints(0, 1, 2)), "g2.getGameModeProp()");
+        step("struct", r(true, Session.floats(-10f, 10f, 0f, 0f)), "g2.getScreenRotation()");
+        step("struct", r(true, Session.floats(-50f, 10f, 0f, 0f)), "g2.getScreenRotation()");
+        step("struct", r(false, Session.floats(-10f, 10f, 0f, 0f)), "g2.getScreenRotation()");
+        step("struct", r(true, Session.floats(-10f, 10f, 11f, 0f)), "g2.getScreenRotation()");
         step("struct", r(19.5f), "g2.getPowerSupplyVoltage()");
         step("struct", r(-12.5f), "g2.getStandVerticalAngle()");
         // the stock keystone reset (129 only after a 6)
@@ -272,7 +206,7 @@ public final class P6WireTrace {
         callbacks();
     }
 
-    private static void callbacks() throws Exception {
+    private void callbacks() throws Exception {
         String[][] regs = {{"focus", "g.connectFocusManager(Play6FocusCallback)", "Play6FocusCallback"},
                 {"power", "g.connectPowerManager(Play6PowerCallback)", "Play6PowerCallback"},
                 {"music", "g.connectMusicPlayer(Play6MusicPlayerCallback)", "Play6MusicPlayerCallback"},
@@ -282,7 +216,7 @@ public final class P6WireTrace {
             step("callback " + reg[0], r(), reg[1], P6Api.values(reg[2])[0]);
             Object cb = Wire.lastBinder;
             if (cb == null) {
-                OUT.append("! no ").append(reg[0]).append(" callback binder\n");
+                now.line("! no " + reg[0] + " callback binder");
                 continue;
             }
             java.lang.reflect.Method on = cb.getClass().getMethod("onTransact", int.class, HwParcel.class, HwParcel.class, int.class);
@@ -291,7 +225,7 @@ public final class P6WireTrace {
             for (int code : codes) {
                 for (int parse = 0; parse < 2; parse++) {
                     final int bad = parse;
-                    block("callback " + reg[0] + " onTransact " + code + (bad == 1 ? " parse error" : ""), 0, () -> {
+                    now.call("callback " + reg[0] + " onTransact " + code + (bad == 1 ? " parse error" : ""), 0, () -> {
                         if (bad == 0) {
                             Wire.SCRIPT.add(5);
                             Wire.SCRIPT.add(reg[0].equals("music") ? 82 : "value");
@@ -301,36 +235,10 @@ public final class P6WireTrace {
                         }
                         on.invoke(cb, code, new HwParcel(), new HwParcel(), 0);
                         return null;
-                    }, "callback");
+                    });
                 }
             }
         }
-    }
-
-    // ------------------------------------------------------------------ recording
-    private static void block(String title, int seed, Call c, String key) {
-        Wire.LOG.clear();
-        Wire.reset(seed);
-        String res;
-        try {
-            Object v = c.run();
-            res = "= " + value(v);
-        } catch (Throwable t) {
-            Throwable x = t instanceof InvocationTargetException ? t.getCause() : t;
-            res = "! " + x.getClass().getSimpleName() + ": " + x.getMessage();
-        }
-        Wire.SCRIPT.clear();
-        OUT.append("C ").append(title).append('\n');
-        for (String l : Wire.LOG) OUT.append("  ").append(l).append('\n');
-        OUT.append("  ").append(res).append('\n');
-    }
-
-    private static String value(Object v) {
-        if (v == null) return "null";
-        if (v instanceof int[]) return Arrays.toString((int[]) v);
-        if (v instanceof float[]) return Arrays.toString((float[]) v);
-        if (v instanceof String[]) return Arrays.toString((String[]) v);
-        return P6Api.show(v);
     }
 
     static String show(Object[] a) {

@@ -12,11 +12,11 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * The members of the Play 6 gmpf clients by the key they had when the golden was recorded ("g." Play6Gmpf, "g2."
+ * The members of the Play 6 gmpf clients by the key they had when the session was recorded ("g." Play6Gmpf, "g2."
  * Play6Gmpf2, "name(Type,...)"), each called on the current clients: the migration table of the old Play 6 API onto
  * the shared one. A menu integer goes through Play6Values as in the app. A call the typed API cannot express (a null
- * callback: the client holds its own) is Unrepresentable; compare.py accepts it only where the golden sent nothing
- * and failed.
+ * callback: the client holds its own) is Unrepresentable; Session accepts it only where the recorded one sent
+ * nothing and failed.
  */
 final class P6Api {
     private interface Member { Object call(Object[] a) throws Exception; }
@@ -237,7 +237,7 @@ final class P6Api {
     static String show(Object v) {
         if (v instanceof IHwBinder || v == FOCUS_CALLBACK) return "cb";
         if (v instanceof IHwBinder.DeathRecipient) return "death";
-        return String.valueOf(v);
+        return Session.value(v);
     }
 
     @SuppressWarnings("unchecked")

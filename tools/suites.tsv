@@ -59,8 +59,6 @@ lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test
 lumen-ui-emu	hand	-	apps/core/lumen-ui/test/emu/run.sh
 modules-lumen-fwcopy-fwsim	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh
 modules-lumen-fwcopy-fwsim-hb	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh
-modules-lumen-gmpf-wire	test	-	vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh
-modules-lumen-gmpf-wire-mutate	mutants	-	vendors/xgimi/modules/lumen-gmpf/test/wire/mutate.py
 modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
 modules-lumen-hdr-mt9681-kernel-capab	hand	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/capab.py
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh

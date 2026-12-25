@@ -16,17 +16,18 @@ nothing is sent. Value types the callers see (`HdmiSignal`, `OutputTimingInfo`, 
 `NuiNotReadyException`, `FocusEventSink`) are top-level types of the hal package. On HIDL a call is a `HidlCode` of the
 generated `HalCodes`: nothing else can be handed to the transport, and it refuses an argument that is not one of the last column of
 `hal/codes.tsv`. `hal/banned.tsv` names the calls that no table may have. `./gradlew :image-plan:appRules` holds the tables to the stock.
-The boot handshake is the session `handshake` of the wire golden.
+The boot handshake is the session `handshake` of `Play6WireTest`.
 
-`test/wire`: the wire golden. `sh vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh` assembles each app, compiles its HAL
-package against recording stubs of android.os and calls every public member of GmpfClient and Gmpf2Client with a
-fixed set of arguments and reply patterns, then scripted sessions (zoom guard, game option, sensor budgets, struct
-replies, transport errors, the focus callback). The Play 6 (`P6WireTrace`) does the same in two passes, one per IGmpf2
-vendor table, plus the boot handshake and the identity guard; `P6Api` maps each member of the Play 6 API the golden
-was recorded with onto the shared one. Every transaction (interface, code, flags, argument words) and every
-result must equal `golden/<codename>.txt`, recorded from the clients before they shared one body. `compare.py OLD NEW`
-tells wire and result changes (red) from message changes; `RECORD=1` writes a new golden after a reviewed change.
-`python3 test/wire/mutate.py`: mutants of the codes, wires, rules and guards, each must turn the golden red.
+`./gradlew :lumen-gmpf:check` holds the clients of the Z9X, the Z9X HB and the Play 6 to recorded sessions. They run over stand-ins for android.os
+(`test/wire/stubs`) that write down every word to the vendor. `WireTest` and `Play6WireTest` call every public member with a fixed set of arguments and
+patterns of answers, then they play sessions of the app: zoom, game option, sensor budgets, struct replies, calls that fail, the callbacks. The Play 6
+does it once for each IGmpf2 vendor table, with the boot handshake and the identity guard before; `P6Api` maps each member as it was named when the
+session was recorded onto the shared one. Every transaction (interface, code, flags, argument words) and every result has to be that of
+`test/wire/golden/<codename>.txt`, recorded from the clients before they shared one body. Only the text of an exception may change.
+`HidlTableTest` holds the transport to the values of the table.
+`PictureOptionsTest` plays Same contrast and DBLE everywhere and the two options for 3D over a vendor that keeps its settings, against
+`<codename>.contrast.txt`, word for word. The sessions of the last run are in `build/gradle/lumen-gmpf/wire`: after a change of the calls that is
+meant, copy the new one over the recorded one.
 
 `HdmiLink` and the HDMI relink moved to `apps/core/lumen-hdmi` (every model, X50 family too); this module keeps
 `getSignalStatus` and `edidVersions()`, the calls the gmpf apps' relink host (`source/GmpfRelinkHost`) makes.

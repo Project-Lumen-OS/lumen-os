@@ -21,7 +21,7 @@ public final class Wire {
     public static final List<IBinder.DeathRecipient> DEATHS = new ArrayList<>();
     public static void die() { for (IBinder.DeathRecipient d : new ArrayList<>(DEATHS)) d.binderDied(); DEATHS.clear(); }
     /**
-     * A vendor with state (ContrastTrace): told every transaction (interface, code, argument words) before the reply is
+     * A vendor with state (PictureOptionsTest): told every transaction (interface, code, argument words) before the reply is
      * read, it puts its reply words into SCRIPT. Null (every other trace): the scripted words and the seed's pattern.
      */
     public interface Vendor { void answer(String iface, int code, String args); }

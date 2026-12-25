@@ -5,10 +5,9 @@ import android.os.HwParcel;
 import android.os.Parcel;
 import android.os.Wire;
 
-import org.lumen.projector.picture.PictureModes;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
 
-import java.io.FileInputStream;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
@@ -17,55 +16,55 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
- * The wire trace of the gmpf clients of one projector app: every public member of GmpfClient and Gmpf2Client (and
- * their bases) called with a fixed set of arguments under fixed reply patterns, then a few scripted sessions (zoom,
- * game option, sensor budgets, struct replies, transport errors, the focus callback). Prints one block per call: the
- * transactions sent (interface, code, flags, every argument word), then the result or the exception. The same
- * trace from two builds means the same bytes on the wire and the same parsed results.
- *
- *   java WireTrace z9x|hb
+ * The clients of the Z9X and of the Z9X HB (GmpfClient, Gmpf2Client and their shared bodies) say to the vendor what they always said, byte for byte: every
+ * public member with a fixed set of arguments and four patterns of answers, with and without the reader of the vendor's eye protection, on the HB also
+ * without its features. Then sessions as the app has them: the zoom, the speed of a game, the sensors, structs that are broken, calls that fail, and
+ * the vendor calls back.
  */
-public final class WireTrace {
-    private static String dev;
-    private static Object g, g2;
-    private static final StringBuilder OUT = new StringBuilder();
+final class WireTest {
+    private static final String MODEL = System.getProperty("wire.model");
+    private static final boolean HB = MODEL.equals("g0130");
+    private static final int[] INTS = {-1, 0, 1, 2, 3, 5, 6, 10, 12, 13, 17, 44, 50, 100, 101, 106, 160, 192, 500, 20000};
+    private static final int[] FEW = {-1, 0, 1, 2, 5, 13, 50, 100, 160};
 
-    public static void main(String[] a) throws Exception {
-        dev = a[0];
-        PictureModes.load(() -> new FileInputStream(System.getProperty("tables")));     // the model's own, as the app at its start
+    private final Session now = new Session();
+    private Object g, g2;
+
+    @TestFactory
+    Stream<DynamicTest> theVendorHearsWhatItAlwaysHeard() throws Exception {
+        Session.loadModes();
         Wire.PROPS.put("ro.vendor.build.version.incremental", "V6.16.24");
-        Class<?> gc = Class.forName("org.lumen.projector.hal.GmpfClient");
-        java.lang.reflect.Constructor<?> ctor = gc.getConstructors()[0];
-        Class<?> sinkType = ctor.getParameterTypes()[0];
-        g = ctor.newInstance(proxy(sinkType));
-        g2 = Class.forName("org.lumen.projector.hal.Gmpf2Client").getConstructor().newInstance();
-        block("connect", () -> {
-            for (Method m : gc.getMethods()) {
+        g = new GmpfClient(proxy(FocusEventSink.class));
+        g2 = new Gmpf2Client();
+        now.call("connect", 0, () -> {
+            for (Method m : GmpfClient.class.getMethods()) {
                 if (m.getName().equals("connect")) return m.invoke(g, proxy(m.getParameterTypes()[0]));
             }
             throw new IllegalStateException("no connect");
         });
-        String[][] passes = dev.equals("hb")
-                ? new String[][] {{"nui-off", "on"}, {"nui-on", "on"}, {"nui-on", "off"}}
-                : new String[][] {{"nui-off", "on"}, {"nui-on", "on"}};
-        for (String[] p : passes) {
-            if (p[0].equals("nui-on")) Wire.PROPS.put("sys.lumen.nui_fifo", "ready"); else Wire.PROPS.remove("sys.lumen.nui_fifo");
-            features(p[1].equals("on"));
-            OUT.append("# pass ").append(p[0]).append(" features-").append(p[1]).append('\n');
-            sweep();
-        }
+        pass("nui-off", true);
+        pass("nui-on", true);
+        if (HB) pass("nui-on", false);
         features(true);
         Wire.PROPS.put("sys.lumen.nui_fifo", "ready");
-        OUT.append("# scripted\n");
+        now.heading("scripted");
         scripted();
-        if (dev.equals("hb")) transportHb();
-        System.out.print(OUT);
+        if (HB) transportHb();
+        return now.isAsRecorded(MODEL + ".txt");
+    }
+
+    private void pass(String nui, boolean features) {
+        if (nui.equals("nui-on")) Wire.PROPS.put("sys.lumen.nui_fifo", "ready"); else Wire.PROPS.remove("sys.lumen.nui_fifo");
+        features(features);
+        now.heading("pass " + nui + " features-" + (features ? "on" : "off"));
+        sweep();
     }
 
     // ------------------------------------------------------------------ the sweep over every public member
-    private static void sweep() throws Exception {
+    private void sweep() {
         TreeMap<String, Object[]> calls = new TreeMap<>();
         for (Object o : new Object[] {g, g2}) {
             for (Method m : o.getClass().getMethods()) {
@@ -79,13 +78,11 @@ public final class WireTrace {
         for (Map.Entry<String, Object[]> e : calls.entrySet()) {
             Method m = (Method) e.getValue()[1];
             Object recv = Modifier.isStatic(m.getModifiers()) ? null : e.getValue()[0];
-            List<Object[]> cases = cases(m);
             int[] seeds = m.getParameterCount() == 0 ? new int[] {0, 1, 2, 3} : new int[] {0, 2};
-            for (Object[] args : cases) {
+            for (Object[] args : cases(m)) {
                 for (int s : seeds) {
                     Wire.clock += 100_000;
-                    final Object[] fa = args;
-                    block(e.getKey() + show(args) + " s" + s, s, () -> m.invoke(recv, fa));
+                    now.call(e.getKey() + show(args) + " s" + s, s, () -> m.invoke(recv, args));
                 }
             }
         }
@@ -101,11 +98,8 @@ public final class WireTrace {
         return k.append(')').toString();
     }
 
-    private static final int[] INTS = {-1, 0, 1, 2, 3, 5, 6, 10, 12, 13, 17, 44, 50, 100, 101, 106, 160, 192, 500, 20000};
-    private static final int[] FEW = {-1, 0, 1, 2, 5, 13, 50, 100, 160};
-
     private static Object[] values(Class<?> t) {
-        if (t == int.class) return box(INTS);
+        if (t == int.class) return Session.box(INTS);
         if (t == boolean.class) return new Object[] {false, true};
         if (t == long.class) return new Object[] {7L};
         if (t == float.class) return new Object[] {0f, 0.5f, 10f, 10.5f, -1f};
@@ -130,60 +124,14 @@ public final class WireTrace {
         return null;
     }
 
-    private static Object[] box(int[] v) {
-        Object[] o = new Object[v.length];
-        for (int i = 0; i < v.length; i++) o[i] = v[i];
-        return o;
-    }
-
-    /** Full product over INTS up to 100 cases, else over FEW up to 400, else each parameter over FEW in turn. */
     private static List<Object[]> cases(Method m) {
         Class<?>[] t = m.getParameterTypes();
-        Object[][] v = new Object[t.length][];
-        Object[][] f = new Object[t.length][];
-        long product = 1, few = 1;
+        Object[][] all = new Object[t.length][], few = new Object[t.length][];
         for (int i = 0; i < t.length; i++) {
-            v[i] = values(t[i]);
-            f[i] = t[i] == int.class ? box(FEW) : v[i];
-            product *= v[i].length;
-            few *= f[i].length;
+            all[i] = values(t[i]);
+            few[i] = t[i] == int.class ? Session.box(FEW) : all[i];
         }
-        List<Object[]> out = new ArrayList<>();
-        if (product <= 100) {
-            product(v, 0, new Object[t.length], out);
-            return out;
-        }
-        if (few <= 400) {
-            product(f, 0, new Object[t.length], out);
-            return out;
-        }
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        for (int base : FEW) {
-            for (int i = 0; i < t.length; i++) {
-                Object[][] w = new Object[t.length][];
-                for (int j = 0; j < t.length; j++) w[j] = j == i ? f[j] : new Object[] {pick(t[j], v[j], base)};
-                List<Object[]> some = new ArrayList<>();
-                product(w, 0, new Object[t.length], some);
-                for (Object[] c : some) if (seen.add(show(c))) out.add(c);
-            }
-        }
-        return out;
-    }
-
-    private static Object pick(Class<?> t, Object[] v, int base) {
-        if (t == int.class) return base;
-        return v[Math.abs(base) % v.length];
-    }
-
-    private static void product(Object[][] v, int i, Object[] cur, List<Object[]> out) {
-        if (i == v.length) {
-            out.add(cur.clone());
-            return;
-        }
-        for (Object x : v[i]) {
-            cur[i] = x;
-            product(v, i + 1, cur, out);
-        }
+        return Session.cases(all, few, FEW, WireTest::show);
     }
 
     // ------------------------------------------------------------------ the HB rules of the shared transport
@@ -192,8 +140,8 @@ public final class WireTrace {
      * byte argument outside 0..127 refused before sending, a guard call the vendor refuses closes that interface, the
      * first death notice drops every interface and opens the closed ones again.
      */
-    private static void transportHb() throws Exception {
-        OUT.append("# transport\n");
+    private void transportHb() throws Exception {
+        now.heading("transport");
         Class<?> wc = Class.forName("org.lumen.projector.hal.AidlWire");
         java.lang.reflect.Constructor<?> wk = wc.getDeclaredConstructor();
         wk.setAccessible(true);
@@ -208,20 +156,18 @@ public final class WireTrace {
         for (Method m : new Method[] {tv, u8, hs}) m.setAccessible(true);
         final Method tvm = tv, u8m = u8, hsm = hs;
         Object tvCall = cc.getField("SET_GM_TV_CALLBACK").get(null), lamp = cc.getField("SET_DLP_LUMENS_LEVEL").get(null);
-        block("transport tvCallback (first)", () -> tvm.invoke(w, tvCall, null));
-        block("transport tvCallback (again, the same binder)", () -> tvm.invoke(w, tvCall, null));
-        block("transport u8 200", () -> u8m.invoke(w, lamp, 200));
-        block("transport vendor death", () -> { Wire.die(); return null; });
-        block("transport handshake, SYSTEM refuses its guard call", () -> { Wire.unimplementedMetaNext = true; return hsm.invoke(w, (Runnable) null); });
-        block("transport handshake again (SYSTEM stays closed)", () -> hsm.invoke(w, (Runnable) null));
-        block("transport vendor death (the closed interface opens again)", () -> { Wire.die(); return null; });
-        block("transport handshake after the death", () -> hsm.invoke(w, (Runnable) null));
+        now.call("transport tvCallback (first)", 0, () -> tvm.invoke(w, tvCall, null));
+        now.call("transport tvCallback (again, the same binder)", 0, () -> tvm.invoke(w, tvCall, null));
+        now.call("transport u8 200", 0, () -> u8m.invoke(w, lamp, 200));
+        now.call("transport vendor death", 0, () -> { Wire.die(); return null; });
+        now.call("transport handshake, SYSTEM refuses its guard call", 0, () -> { Wire.unimplementedMetaNext = true; return hsm.invoke(w, (Runnable) null); });
+        now.call("transport handshake again (SYSTEM stays closed)", 0, () -> hsm.invoke(w, (Runnable) null));
+        now.call("transport vendor death (the closed interface opens again)", 0, () -> { Wire.die(); return null; });
+        now.call("transport handshake after the death", 0, () -> hsm.invoke(w, (Runnable) null));
     }
 
     // ------------------------------------------------------------------ scripted sessions
-    private interface Call { Object run() throws Exception; }
-
-    private static Object call(String name, Object... args) throws Exception {
+    private Object call(String name, Object... args) throws Exception {
         for (Object o : new Object[] {g, g2}) {
             for (Method m : o.getClass().getMethods()) {
                 String n = m.getName();
@@ -237,34 +183,28 @@ public final class WireTrace {
         throw new NoSuchMethodException(name);
     }
 
-    private static void step(String title, Object[] script, String name, Object... args) throws Exception {
+    private void step(String title, Object[] script, String name, Object... args) throws Exception {
         Wire.clock += 50;
-        block(title + " " + name + show(args), 0, () -> {
+        now.call(title + " " + name + show(args), 0, () -> {
             for (Object x : script) Wire.SCRIPT.add(x);
             return call(name, args);
         });
     }
 
-    private static boolean z9x() { return dev.equals("z9x"); }
-
-    private static byte[] ints(int... v) {
-        byte[] b = new byte[v.length * 4];
-        for (int i = 0; i < v.length; i++) for (int k = 0; k < 4; k++) b[i * 4 + k] = (byte) (v[i] >> (8 * k));
-        return b;
-    }
+    private static boolean z9x() { return !HB; }
 
     /** The reply words of the step's calls, in read order (the stubs answer the status themselves). */
     private static Object[] r(Object... v) { return v; }
 
     private static Object[] range(int ret, int a, int b, int c, int d) {
-        return z9x() ? r(ret, ints(a, b, c, d)) : r(ret, 1, 20, a, b, c, d);
+        return z9x() ? r(ret, Session.ints(a, b, c, d)) : r(ret, 1, 20, a, b, c, d);
     }
 
     private static Object[] step2(int ret, int a, int b) {
-        return z9x() ? r(ret, ints(a, b)) : r(ret, 1, 12, a, b);
+        return z9x() ? r(ret, Session.ints(a, b)) : r(ret, 1, 12, a, b);
     }
 
-    private static void scripted() throws Exception {
+    private void scripted() throws Exception {
         Wire.clock += 100_000;
         step("zoom", r(true), "setKstPrepareForZoom", true);
         step("zoom", r(0), "zoomSessionStart");
@@ -313,15 +253,15 @@ public final class WireTrace {
             Wire.clock += i == 1 ? 10 : 1_000;
             step("motion", i == 2 ? motionShort : motion, "getMotionDetection");
         }
-        Object[] rot = z9x() ? r(true, floats(-10f, 10f, 0f, 0f)) : r(true, 1, 20, -10f, 10f, 0f, 0f);
+        Object[] rot = z9x() ? r(true, Session.floats(-10f, 10f, 0f, 0f)) : r(true, 1, 20, -10f, 10f, 0f, 0f);
         step("struct", rot, "getScreenRotation");
-        Object[] rotBad = z9x() ? r(true, floats(-50f, 10f, 0f, 0f)) : r(true, 1, 20, -50f, 10f, 0f, 0f);
+        Object[] rotBad = z9x() ? r(true, Session.floats(-50f, 10f, 0f, 0f)) : r(true, 1, 20, -50f, 10f, 0f, 0f);
         step("struct", rotBad, "getScreenRotation");
         step("struct", z9x() ? r(false) : r(false, 1, 20, -10f, 10f, 0f, 0f), "getScreenRotation");
-        step("struct", z9x() ? r(true, ints(0, 0, 1)) : r(true, 1, 16, 0, 0, 1), "getGameModeProp");
+        step("struct", z9x() ? r(true, Session.ints(0, 0, 1)) : r(true, 1, 16, 0, 0, 1), "getGameModeProp");
         step("struct", z9x() ? r(false) : r(false, 1, 16, 0, 0, 1), "getGameModeProp");
-        step("struct", z9x() ? r(true, ints(50, 10, 20, 30)) : r(true, 1, 20, 50, 10, 20, 30), "getMultiPointWb", 50);
-        step("struct", z9x() ? r(true, ints(40, 10, 20, 30)) : r(true, 1, 20, 40, 10, 20, 30), "getMultiPointWb", 50);
+        step("struct", z9x() ? r(true, Session.ints(50, 10, 20, 30)) : r(true, 1, 20, 50, 10, 20, 30), "getMultiPointWb", 50);
+        step("struct", z9x() ? r(true, Session.ints(40, 10, 20, 30)) : r(true, 1, 20, 40, 10, 20, 30), "getMultiPointWb", 50);
         step("struct", r(true), "setMultiPointWb", 50, 10, 20, 30);
         Object hsy = enumValue("HsyType", 0);
         byte[] h7 = {50, 40, 30, 20, 10, 0, 100};
@@ -332,7 +272,7 @@ public final class WireTrace {
         step("struct", z9x() ? r(new byte[] {0, 15, 0, 0, 112, 8, 0, 0, 0, 1, 0, 0, 102, 23, 0, 0})
                 : r(1, 24, 3840, 2160, 0, 1, 5990), "getHdmiInfo");
         step("struct", z9x() ? r(new byte[16]) : r(1, 24, 0, 0, 0, 0, 0), "getHdmiInfo");
-        step("struct", z9x() ? r(true, ints(4, 3840, 2160, 4, 1920, 1080, 120, 6, 4, 7)) : r(), "getOutputTimingInfo");
+        step("struct", z9x() ? r(true, Session.ints(4, 3840, 2160, 4, 1920, 1080, 120, 6, 4, 7)) : r(), "getOutputTimingInfo");
         step("struct", z9x() ? r(false) : r(), "getOutputTimingInfo");
         step("struct", z9x() ? r(kstBlob()) : kstHb(), "getKeystonePoints");
         Wire.failNext = true;
@@ -360,12 +300,6 @@ public final class WireTrace {
             android.os.Wire.log("EVENT onTvEvent[" + a[0] + ", " + a[1] + "]");
             return null;
         });
-    }
-
-    private static byte[] floats(float... v) {
-        int[] i = new int[v.length];
-        for (int k = 0; k < v.length; k++) i[k] = Float.floatToIntBits(v[k]);
-        return ints(i);
     }
 
     private static byte[] kstBlob() throws Exception {
@@ -398,17 +332,17 @@ public final class WireTrace {
     }
 
     /** The vendor calls our focus callback: an event, the meta and IBase codes, a parse error. */
-    private static void callback() throws Exception {
+    private void callback() throws Exception {
         Object cb = Wire.lastBinder;
         if (cb == null) {
-            OUT.append("! no callback binder\n");
+            now.line("! no callback binder");
             return;
         }
         if (z9x()) {
             Method on = cb.getClass().getMethod("onTransact", int.class, HwParcel.class, HwParcel.class, int.class);
             on.setAccessible(true);
             for (int code : new int[] {1, 0x0f43484e, 0x0f445343, 0x0f504e47, 0x0f485348, 0x0f524546, 0x0f444247, 0x0f494e54, 99}) {
-                block("callback onTransact " + code, 0, () -> {
+                now.call("callback onTransact " + code, 0, () -> {
                     Wire.SCRIPT.add(5);
                     Wire.SCRIPT.add("value");
                     on.invoke(cb, code, new HwParcel(), new HwParcel(), 0);
@@ -417,7 +351,7 @@ public final class WireTrace {
             }
         } else {
             for (int code : new int[] {1, 0x00FFFFFF, 0x00FFFFFE, 77}) {
-                block("callback transact " + code, 0, () -> {
+                now.call("callback transact " + code, 0, () -> {
                     Parcel d = Parcel.obtain();
                     d.writeInt(5);
                     d.writeString("value");
@@ -431,8 +365,9 @@ public final class WireTrace {
     }
 
     // ------------------------------------------------------------------ recording
-    private static Object proxy(Class<?> iface) {
-        return Proxy.newProxyInstance(WireTrace.class.getClassLoader(), new Class<?>[] {iface}, (p, m, a) -> {
+    @SuppressWarnings("unchecked")
+    private static <T> T proxy(Class<T> iface) {
+        return (T) Proxy.newProxyInstance(WireTest.class.getClassLoader(), new Class<?>[] {iface}, (p, m, a) -> {
             if (m.getDeclaringClass() == Object.class) return m.getName().equals("hashCode") ? 7 : null;
             Wire.log("EVENT " + m.getName() + (a == null ? "" : Arrays.toString(a)));
             return null;
@@ -448,35 +383,6 @@ public final class WireTrace {
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    private static void block(String title, Call c) {
-        block(title, 0, c);
-    }
-
-    private static void block(String title, int seed, Call c) {
-        Wire.LOG.clear();
-        Wire.reset(seed);
-        String res;
-        try {
-            Object v = c.run();
-            res = "= " + value(v);
-        } catch (Throwable t) {
-            Throwable x = t instanceof InvocationTargetException ? t.getCause() : t;
-            res = "! " + x.getClass().getSimpleName() + ": " + x.getMessage();
-        }
-        Wire.SCRIPT.clear();
-        OUT.append("C ").append(title).append('\n');
-        for (String l : Wire.LOG) OUT.append("  ").append(l).append('\n');
-        OUT.append("  ").append(res).append('\n');
-    }
-
-    private static String value(Object v) {
-        if (v == null) return "null";
-        if (v instanceof int[]) return Arrays.toString((int[]) v);
-        if (v instanceof float[]) return Arrays.toString((float[]) v);
-        if (v instanceof String[]) return Arrays.toString((String[]) v);
-        return String.valueOf(v);
     }
 
     private static String show(Object[] a) {
