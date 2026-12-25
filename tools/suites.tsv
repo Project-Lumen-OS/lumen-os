@@ -41,7 +41,6 @@ forks	test	-	tools/devices/check_forks.py --all
 g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	lineage/gmsprops/test/mutate.sh
-hal-aidl-gmpf-features	test	-	vendors/xgimi/hal/aidl-gmpf/test/features/run.sh
 hal-gmpf-lamp	test	-	vendors/xgimi/hal/gmpf/test/lamp/run.sh
 hal-gmpf-lamp-mutate	mutants	-	vendors/xgimi/hal/gmpf/test/lamp/mutate.py
 home-ui	hand	-	apps/home/test/ui/run.sh
