@@ -7,10 +7,13 @@ import android.content.Context;
 
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.lumen.hdmi.InputWindow;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * The HAL session of the Z9X and the RS 20 line, recorded: what IGmpf is asked, in which order and when, from the start of
@@ -164,7 +167,25 @@ public final class HidlSessionTest extends GmpfSession {
                 "2100 395(2)", "2100 237(1)", "2100 307(17)").inOrder();
     }
 
+    /** The input window of the app, which the stock rules ask whether HDMI is on it. It never switches here. */
+    private static final InputWindow.Host WINDOW = new InputWindow.Host() {
+        @Override public int sourceOf(int port) { return port; }
+
+        @Override public void run(InputWindow.Job job, long ms) { }
+
+        @Override public void onConnect(Runnable r) { }
+
+        @Override public int[] shown() { return null; }
+
+        @Override public boolean standby() { return false; }
+
+        @Override public void log(String line, boolean problem) { }
+    };
+
+    @After public void noWindow() { ReflectionHelpers.setField(InputWindow.get(), "host", null); }
+
     @Test public void theKeystoneOfTheUserAsksTheStatesAndTheStockRulesFirst() {
+        InputWindow.get().install(WINDOW);
         boot();
         TestWindow.open();
         assertThat(hal.requestKeystone(false)).isEqualTo(HalController.REQ_OK);
