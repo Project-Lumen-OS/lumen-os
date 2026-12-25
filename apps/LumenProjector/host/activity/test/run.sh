@@ -34,6 +34,8 @@ python3 -B "$HOST/test/javac_list.py" "$HOST/test/javac_main.txt" A="$HERE" S="$
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.HdmiAudioTest "$HERE"
 # the shared menu (apps/core/lumen-menu): the X50 adapter against every X50 family devices/<c>/menu.json
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.Mt9681FeaturesTest "$HERE" "$G"
+# one name of the picture mode for the menu and the signal card (its calls are not part of the wire golden below)
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -cp "$OUT" org.lumen.x50.projector.X50PictureNowTest
 # rs30-power: the stock light sequences of "Turn off screen" and the remote power key wiring (X50LightTest)
 mkdir -p "$OUT/light"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/light" "$S/LightHal.java" "$S/LightSequences.java" \

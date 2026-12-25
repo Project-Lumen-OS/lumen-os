@@ -230,6 +230,7 @@ public final class ColorTest {
             c.hdrType = 2;
             pro.hdrType = 2;
             r.hal.picMode = 101;                 // the vendor's own id while Dolby Vision plays: no user mode then
+            r.host.users.add(101);               // even if a mode of the user had the same id
             c.dvMode = 0;
             MenuState s = r.read();
             ok(model + ": Dolby Vision reads the picture mode from 75, Bright", "dv_bright".equals(s.get(FeatureId.PICTURE_MODE))
@@ -275,7 +276,7 @@ public final class ColorTest {
             }
             r.hal.picMode = 101;
             s = r.read();
-            ok(model + ": on SDR a vendor id outside the list is a user mode again, a new one can be made",
+            ok(model + ": on SDR the id of the stock list is a user mode again, a new one can be made",
                     org.lumen.menu.CustomModes.token(101).equals(s.get(FeatureId.PICTURE_MODE)) && !s.hidden(FeatureId.PICTURE_CUSTOM_NEW));
             r.clear();
             ok(model + ": on SDR a normal mode is sent", r.set(FeatureId.PICTURE_MODE, normal).kind == ResultKind.DONE
