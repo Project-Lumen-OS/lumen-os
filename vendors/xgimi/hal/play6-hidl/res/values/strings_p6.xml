@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The texts that only the Play 6 shows (core feature texts-play6) -->
+<!-- The texts that only the Play 6 shows -->
 <resources>
     <!-- low-battery cards and notices (plan 3.3, battery/BatteryNotices); %1$d = the battery level. The Battery
          tile and page are gone since t13 (stock analysis 6.1 B8: Lumen Home shows the battery) -->

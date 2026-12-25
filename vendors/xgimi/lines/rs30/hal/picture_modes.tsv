@@ -1,4 +1,4 @@
-# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: the stock settings app of the RS30 Ultra (tree settings_tree_product_athena35ultrahl),
 # node image_mode_4_state, each value the node's "other" id in res raw/picture. 1 is Movie here.

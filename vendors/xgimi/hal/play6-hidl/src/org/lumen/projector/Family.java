@@ -9,9 +9,8 @@ import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.Play6MenuParts;
 
 /**
- * What the Play 6 HIDL family answers where a core class its recipe takes asks its family
- * (the core list devices/dragon_healthy/app/LumenProjector.aipq). It has
- * the members of those core classes; the other members of the gmpf families' Family join with the next folds.
+ * What the Play 6 HIDL family answers where a class of the core, of gmpf-base or of a part that its recipe takes asks its
+ * family.
  */
 public final class Family {
     private Family() {}

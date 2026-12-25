@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * The HAL call log of a host test's fake HAL. With -Dlumen.halt=FILE every entry is also appended to FILE in the order
  * the calls happen, across the test programs of one run: the wire golden of a family whose transport has no recording
- * stubs (the X50 family, apps/LumenProjector/host/activity/test/run.sh, golden/x50_hal.txt).
+ * stubs (the X50 family, vendors/xgimi/hal/mt9681-aidl/test/run.sh, golden/x50_hal.txt).
  */
 public final class HalTrace {
     private static PrintWriter sOut;

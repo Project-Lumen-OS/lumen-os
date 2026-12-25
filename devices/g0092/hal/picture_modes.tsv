@@ -1,4 +1,4 @@
-# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: research/picture_modes.tsv, the modes that this model's menu offers. The vendor value 1 is Movie on this tree and 7
 # its own Standard: both have no row, so they read as Other and are never sent.

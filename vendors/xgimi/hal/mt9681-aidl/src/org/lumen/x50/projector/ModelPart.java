@@ -13,7 +13,7 @@ import java.util.Set;
 
 /**
  * An optional part of this app: what some projectors of the family have and others do not. Its classes, texts, vendor calls and manifest entries
- * are one feature of the recipe (activity.features, mt9681-aidl.features), and the class {@code Parts} of the model's family names the parts of its app.
+ * are one feature of the recipe (mt9681-aidl.features), and the class {@code Parts} of the model's family names the parts of its app.
  * The shared code asks {@link ModelParts}, never a part by its name, so an app without a part has nothing of it.
  */
 interface ModelPart {

@@ -8,7 +8,7 @@ import org.lumen.projector.ui.ChoiceRow;
 
 /**
  * Play 6 only (Lumen 1.0.6, audit 2026-10-24 B1): a choice row whose read-backs wait while the user's change is
- * still waiting for its delayed commit. ChoiceRow (a synced copy shared with the Z9X, apps/LumenProjector/core) let a
+ * still waiting for its delayed commit. ChoiceRow (of apps/LumenProjector/core, the same on every projector) let a
  * read-back of another row or a page refresh in that window put the old vendor value back, and the commit then sent
  * that old value: the user's change was lost. The Z9X stays as it is (device separation); its rows are unchanged.
  */

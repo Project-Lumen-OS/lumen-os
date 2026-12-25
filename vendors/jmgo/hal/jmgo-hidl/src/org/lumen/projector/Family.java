@@ -15,8 +15,8 @@ import java.io.FileReader;
 import java.io.IOException;
 
 /**
- * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a class of the core asks its
- * family (the list devices/kd11cn/app/LumenProjector.core). A feature that JMGO's stock has but Lumen does not drive yet answers
+ * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a class of the core or of
+ * a part that its recipe takes asks its family. A feature that JMGO's stock has but Lumen does not drive yet answers
  * "none" here (no row, no key action), never another brand's.
  */
 public final class Family {

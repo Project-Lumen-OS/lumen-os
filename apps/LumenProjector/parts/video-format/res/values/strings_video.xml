@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The stock video format cards (core video/VideoCards): the screen tip once per format (stock SystemUI
+<!-- The stock video format cards (VideoCards): the screen tip once per format (stock SystemUI
      VideoCurtainGuideHelper: curtain_guide_title / _desc / _action) and the Dolby logos (VideoLogoWindow). Texts
      written by Lumen; the logo names are product names and stay as they are in every language. -->
 <resources>

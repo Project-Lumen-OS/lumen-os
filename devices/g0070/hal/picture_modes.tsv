@@ -1,4 +1,4 @@
-# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: the stock settings app of the T10 v1.6.3 (newsettings 6.03.05.13), tree settings_tree_product_xwgnjy: the list of
 # the RS 20 line without Office (no image_mode_office_platform_9270 node, devices/g0070/stock.tsv).

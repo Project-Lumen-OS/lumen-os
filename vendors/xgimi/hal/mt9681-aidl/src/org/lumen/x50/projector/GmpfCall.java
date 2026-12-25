@@ -214,7 +214,7 @@ enum GmpfCall implements AidlTransport.Method {
     // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; stock analysis)
     SET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_MODE, "setDlpLumensMode", "0;16..17;24"),
     GET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_MODE, "getDlpLumensMode", "-"),
-    // the Dolby Vision start of the stock system UI (core video/VideoFormatRules, VideoFormatAdapter)
+    // the Dolby Vision start of the stock system UI (part video-format, VideoFormatAdapter)
     SET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DOLBY_DEFAULT_MODE, "setDolbyDefaultMode", "0..1"),
     GET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DOLBY_DEFAULT_MODE, "getDolbyDefaultMode", "-"),
     SET_3DNR(GmpfIface.TV, HalCodes.TV_SET_3DNR, "set3DNR", "0,0..4"),

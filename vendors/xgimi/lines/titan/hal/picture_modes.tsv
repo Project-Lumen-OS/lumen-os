@@ -1,4 +1,4 @@
-# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: the overseas stock settings app of the TITAN Noir, Pro and Max (trees settings_tree_product_dianahy, dianahypro and dianahymax,
 # byte-equal; the same in V1.2.54 and V1.2.99), node image_mode_4_state, each value the node's "other" id in res raw/picture. 29 is Movie

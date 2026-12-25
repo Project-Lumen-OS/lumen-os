@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Texts that only the HB shows (core feature stock-labels-aidl). Our own words. -->
+<!-- Texts that only the HB shows. Our own words. -->
 <resources>
     <string name="hb_curtain_guide_title">Screen alignment</string>
     <string name="hb_curtain_guide_desc">Move the projector so that the picture goes a little beyond all four edges of the screen, then start the correction.</string>

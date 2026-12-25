@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The last section of the keystone page on the Z9X. Our own words. Z9X only, not a shared file of
-     apps/LumenProjector/core: panel_reset_keystone of strings_panel.xml stays for the Play 6, the HB has strings_hb.xml. -->
+<!-- The last section of the keystone page on the Z9X. Our own words. Z9X and RS 20 only: panel_reset_keystone of strings_panel.xml stays for the Play 6, the HB has strings_hb.xml. -->
 <resources>
     <!-- Notification after it (as stock shows one). -->
     <string name="kst_restore_done">@string/lumen_picture_reset_to_original</string>

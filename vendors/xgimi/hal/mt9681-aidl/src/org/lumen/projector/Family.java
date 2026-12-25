@@ -22,8 +22,8 @@ import java.io.FileReader;
 import java.util.function.IntConsumer;
 
 /**
- * What the MT9681 AIDL family (the X50 line and its relatives) answers where a class of the core asks its family (the list
- * vendors/xgimi/platforms/mt9681/app/LumenProjector.core).
+ * What the MT9681 AIDL family (the X50 line and its relatives) answers where a class of the core or of a
+ * part that its recipe takes asks its family.
  */
 public final class Family {
     private Family() {}

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the part lens-memory (activity.features) adds to the manifest of the app -->
+<!-- What the part lens-memory (mt9681-aidl.features) adds to the manifest of the app -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <!-- the stock lens memory list (lens_memory), from the menu's zoom.memory row -->

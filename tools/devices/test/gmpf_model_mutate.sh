@@ -13,8 +13,7 @@ trap 'rm -rf "$W"' EXIT
 PASS=0
 FAIL=0
 H=vendors/xgimi/modules/lumen-hal/src/org/lumen/hal
-# a scratch tree: the apps the edits touch are copies (the X50 menu app is vendors/xgimi/hal/mt9681-aidl,
-# vendor part, the one projector app since 0c325f033), every other app folder and tools are links to this tree
+# a scratch tree: the apps and the vendor folders that the edits touch are copies, every other app folder and tools are links to this tree
 setup() {
   : "${W:?}"
   rm -rf "$W/t"; mkdir -p "$W/t/apps"

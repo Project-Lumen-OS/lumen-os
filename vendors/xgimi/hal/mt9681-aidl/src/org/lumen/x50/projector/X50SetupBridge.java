@@ -12,8 +12,8 @@ import org.lumen.projector.setup.SetupBridge;
 import org.lumen.remote.RemotePairing;
 
 /**
- * The Lumen Setup bridge on the X50: the X50 family's hardware methods of the shared protocol (apps/LumenProjector/core
- * setup/SetupBridge, apps/setup Bridge.java): authority org.lumen.projector.setupbridge (the X50 image has no
+ * The Lumen Setup bridge on the X50: the X50 family's hardware methods of the shared protocol (part setup-bridge
+ * SetupBridge, apps/setup Bridge.java): authority org.lumen.projector.setupbridge (the X50 image has no
  * org.lumen.projector, so the authority is free), permission SETUP_BRIDGE (signature, defined by this app). With it Setup's Picture step (auto focus, auto
  * keystone, manual corners, manual focus, the move AK switch) and the remote step's remote_state work. No POWER_ON_AF
  * toggle (t17): the stock X50 has no power-on AF setting (its tree has only smart auto focus, which also turns on the

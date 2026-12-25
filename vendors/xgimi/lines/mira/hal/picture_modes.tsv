@@ -1,4 +1,4 @@
-# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# The picture tables of this stock settings tree, read by the projector app (part picture-modes of apps/LumenProjector;
 # the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: the stock settings app of the MIRA 4K and 4K Pro (trees settings_tree_product_bollywood / bollywoodpro, V1.3.1), node image_mode_4_state,
 # each value the node's "other" id in res raw/picture. Left out: HDR Vivid (a signal's own mode).

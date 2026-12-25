@@ -2,7 +2,7 @@
 /*
  * HidlCaller: the single transact path to XGIMI's vendor HAL (xgimi.hardware.gmpf@1.0), shared by every
  * Lumen device app, each with its own typed clients (LumenProjector: GmpfClient = IGmpf, Gmpf2Client = IGmpf2).
- * SINGLE SOURCE: the XGIMI HIDL layer apps/LumenProjector/vendor/xgimi/hidl, which the recipes of the HIDL
+ * SINGLE SOURCE: the XGIMI HIDL layer vendors/xgimi/hal/hidl, which the recipes of the HIDL
  * models take as a base (image-plan/README-apps.md); no app keeps a copy.
  * The method codes are NOT here: each device app keeps its own typed client with that device's code table (HalCodes).
  *

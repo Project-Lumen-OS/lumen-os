@@ -346,7 +346,7 @@ MtkVssCapture	1	vssInit	int()	args:-	fftb-1207 Full frame to black (beta), Media
 MtkVssCapture	2	prepare	PrepareRet()	args:-	fftb-1207 Full frame to black (beta), MediaTek's stock frame capture service (not gmpf, its own guard: V1, hash 54aac0d1..., GmpfIface.MTK_VSS): the capture handle, after vssInit (VssFrames.open)
 MtkVssCapture	6	captureOneSync	CaptureRet(int, CaptureInfo)	fftb-1207 Full frame to black (beta), MediaTek's stock frame capture service (not gmpf, its own guard: V1, hash 54aac0d1..., GmpfIface.MTK_VSS): one frame into the app's own dma-buf (HardwareBuffer), the CaptureInfo of the stock proxy (VssWire.capture), per frame while the option is on and Android awake
 MtkVssCapture	12	clear	int(int)	fftb-1207 Full frame to black (beta), MediaTek's stock frame capture service (not gmpf, its own guard: V1, hash 54aac0d1..., GmpfIface.MTK_VSS): the session end (VssFrames.close)
-# the Dolby Vision start of the stock system UI (core video/VideoFormatRules; SystemUI global/video/dolby/
+# the Dolby Vision start of the stock system UI (part video-format, VideoFormatRules; SystemUI global/video/dolby/
 # DolbyHelper.handleEvent, display_picture_mode_version not 0): 138(1) on "Hdrtype:2" with support_dolby_vision, 139 read
 # on any other HDR type and 138(0) when it reads 1. Stock senders: DolbyHelper.launchDolbyMode, DolbyHorizonAnimView.
 DisplayManager	138	setDolbyDefaultMode	boolean(int)	args:0..1	the Dolby Vision start: 1 when Dolby Vision starts, 0 when another HDR type follows it (stock DolbyHelper.handleEvent)

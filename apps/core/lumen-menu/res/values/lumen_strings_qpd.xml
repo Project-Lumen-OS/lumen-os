@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The quick panel, layout D. Our own words. Z9X only, not in apps/LumenProjector/core.shared. -->
+<!-- The quick panel, layout D. Our own words. -->
 <resources>
     <string name="lumen_qpd_autocorrect">Auto correction</string>
     <string name="lumen_qpd_autocorrect_value">One press</string>

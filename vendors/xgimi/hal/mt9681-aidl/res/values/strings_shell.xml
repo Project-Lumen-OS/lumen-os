@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Texts that classes of apps/LumenProjector/core name outside lumen_*. -->
+<!-- Texts that classes of apps/LumenProjector name outside lumen_*. -->
 <resources>
     <string name="toast_not_ready">@string/lumen_the_projector_is_not_ready</string>
     <string name="toast_setup_running">@string/lumen_finish_the_setup_first</string>

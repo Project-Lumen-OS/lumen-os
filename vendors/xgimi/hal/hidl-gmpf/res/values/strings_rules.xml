@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Notes of the stock refusal rules (panel/PanelRules), shown under the row title. Our own words with the stock
-     meaning. Z9X only (not a shared file of apps/LumenProjector/core). -->
+     meaning. Z9X and RS 20 only. -->
 <resources>
     <string name="rules_not_performance">@string/lumen_not_available_in_the_performance_mode</string>
     <string name="rules_not_office">@string/lumen_not_available_in_the_office_mode</string>

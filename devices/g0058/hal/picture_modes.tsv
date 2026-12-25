@@ -1,4 +1,4 @@
-# The picture tables of the Play 6, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes; the recipe ships
+# The picture tables of the Play 6, read by the projector app (part picture-modes of apps/LumenProjector; the recipe ships
 # the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>
 # vendor value. Source: the stock dayao tree; a picture mode's value goes out with IGmpf 667, a colour temperature of the
 # Custom picture mode with IGmpf 685 (its own call here, not the DLP lumens mode of the other projectors). The game picture 4
