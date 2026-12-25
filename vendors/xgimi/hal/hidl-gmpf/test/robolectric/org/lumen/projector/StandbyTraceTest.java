@@ -39,7 +39,6 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.AudioDeviceInfoBuilder;
 import org.robolectric.shadows.ShadowAudioManager;
 import org.robolectric.shadows.ShadowChoreographer;
-import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowPowerManager;
 import org.robolectric.shadows.ShadowProcess;
 import org.robolectric.shadows.ShadowSystemProperties;
@@ -135,22 +134,15 @@ public final class StandbyTraceTest {
 
     private void display(boolean on) { ((ShadowPowerManager) shadowOf(app.getSystemService(PowerManager.class))).turnScreenOn(on); }
 
-    /** The main thread is done with {@code what} before the vendor answers the first call of it. */
-    private void quick(Runnable what) {
-        ShadowLooper hal = shadowOf(HalController.get(app).halHandler().getLooper());
-        hal.pause();
-        what.run();
-        hal.unPause();
-    }
+    private void enter(String why) { assertThat(StandbyController.enter(app, why)).isTrue(); }
 
-    private void enter(String why) { quick(() -> assertThat(StandbyController.enter(app, why)).isTrue()); }
-
-    private void exit() { quick(() -> StandbyController.exit("power key")); }
+    private void exit() { StandbyController.exit("power key"); }
 
     /** The display goes off or on, as Android tells the app. */
     private void screen(boolean on) {
         display(on);
-        quick(on ? () -> PowerPolicy.onScreenOn(app) : () -> PowerPolicy.onScreenOff(app));
+        if (on) PowerPolicy.onScreenOn(app);
+        else PowerPolicy.onScreenOff(app);
     }
 
     private static void run(long ms) { AppProcess.run(ms, ms <= 1_000 ? FRAME_MS : ms <= 60_000 ? 100 : 1_000); }

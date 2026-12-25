@@ -5,7 +5,6 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
-import android.os.Looper;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -15,6 +14,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.lumen.projector.hal.Play6Gmpf2;
+import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -63,13 +63,8 @@ public abstract class Play6Session {
         Vendor.calls();
     }
 
-    /** Every thread of the session does what is due now, and what follows from it. */
-    protected final void settle() {
-        for (int i = 0; i < 4; i++) {
-            shadowOf(Looper.getMainLooper()).idle();
-            shadowOf(Hal.worker().getLooper()).idle();
-        }
-    }
+    /** {@link AppProcess#settle}. */
+    protected final void settle() { AppProcess.settle(); }
 
     /** {@code ms} go by. */
     protected final void run(long ms) {

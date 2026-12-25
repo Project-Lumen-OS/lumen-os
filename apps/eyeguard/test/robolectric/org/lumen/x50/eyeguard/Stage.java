@@ -8,6 +8,7 @@ import android.app.Application;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
@@ -17,11 +18,17 @@ import android.widget.TextView;
 import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import org.lumen.testkit.AppProcess;
 import org.robolectric.Robolectric;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Implementation;
@@ -40,6 +47,10 @@ final class Stage {
     /** What the user watches, below everything of this app. */
     public static final class TheApp extends Activity { }
 
+    /** Real seconds: nothing that a thread does here takes so long. */
+    private static final long HANGS_S = 120;
+    private static final String HAL = "lumen-eye-hal";
+
     /** The home screen, or any app that comes to the front. */
     public static final class Home extends Activity { }
 
@@ -54,7 +65,7 @@ final class Stage {
         }
     }
 
-    /** A sleep of a thread of the app lasts until {@link #run} has moved the clock so far; one of the test itself lets Android work. */
+    /** A sleep of a thread of the app lasts until {@link #run} has moved the clock so far; one of the test itself lets everybody work. */
     @Implements(SystemClock.class)
     public static class Clock extends ShadowPausedSystemClock {
         static volatile Stage stage;
@@ -62,21 +73,20 @@ final class Stage {
         @Implementation
         protected static void sleep(long ms) {
             Stage mine = stage;
-            if (Looper.getMainLooper().isCurrentThread()) {
-                ShadowPausedSystemClock.sleep(ms);
-                mine.work();
+            if (!Looper.getMainLooper().isCurrentThread()) {
+                if (mine == null) throw new IllegalStateException("the test is over");
+                mine.sleeps(SystemClock.elapsedRealtime() + ms);
                 return;
             }
-            long until = SystemClock.elapsedRealtime() + ms;
-            while (SystemClock.elapsedRealtime() < until) {
-                if (stage != mine) throw new IllegalStateException("the test is over");
-                pause();
-            }
+            ShadowPausedSystemClock.sleep(ms);
+            mine.work();
         }
     }
 
     private final Application app;
     private final List<Entry> stack = new ArrayList<>();                    // the top one last
+    /** Who sleeps, and until when. */
+    private final Map<Thread, Long> asleep = new HashMap<>();
     /** Android has no time: what is asked for is not started. */
     boolean busy;
     int starts;
@@ -99,7 +109,47 @@ final class Stage {
     /** The test is over: no thread of the app goes on in the next one. */
     void over() {
         Clock.stage = null;
-        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().startsWith("lumen-")) t.interrupt();
+        for (Thread t : threads()) t.interrupt();
+    }
+
+    /** The threads of the app without a looper. */
+    private static List<Thread> threads() {
+        List<Thread> out = new ArrayList<>();
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().startsWith("lumen-") && !(t instanceof HandlerThread)) out.add(t);
+        return out;
+    }
+
+    private synchronized void sleeps(long until) {
+        asleep.put(Thread.currentThread(), until);
+        try {
+            while (SystemClock.elapsedRealtime() < until) wait();
+        } catch (InterruptedException e) {
+            throw new IllegalStateException("the test is over", e);
+        } finally {
+            asleep.remove(Thread.currentThread());
+        }
+    }
+
+    /** Every thread of the app has done what is due: it sleeps on, or waits for somebody to call it. */
+    private void everyThread() {
+        synchronized (this) { notifyAll(); }
+        do {
+            Watch watch = ReflectionHelpers.getStaticField(Watch.class, "sWatch");
+            // a thread that an executor has just called still looks as if it waited, so it gets a task of ours after the ones of the app
+            Future<?> last = watch == null ? null : ReflectionHelpers.<ExecutorService>getField(watch, "hal").submit(() -> { });
+            for (Thread t : threads()) {
+                for (long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(HANGS_S); !rests(t, last); pause()) {
+                    if (System.nanoTime() > end) throw new AssertionError(t.getName() + " hangs at " + Arrays.toString(t.getStackTrace()));
+                }
+            }
+        } while (AppProcess.settle());
+    }
+
+    private synchronized boolean rests(Thread t, Future<?> last) {
+        Long until = asleep.get(t);
+        if (until != null) return until > SystemClock.elapsedRealtime();
+        if (t.getName().equals(HAL)) return last == null || last.isDone() || asleep.keySet().stream().anyMatch(s -> s.getName().equals(HAL));
+        return t.getState() == Thread.State.WAITING || t.getState() == Thread.State.TIMED_WAITING || !t.isAlive();
     }
 
     /** The user or another app opens {@code c}. */
@@ -112,7 +162,6 @@ final class Stage {
     void run(long ms) {
         for (long t = 0; t < ms; t += 50) {
             ShadowSystemClock.advanceBy(Duration.ofMillis(50));
-            pause();                                                        // the threads of the app
             work();
         }
     }
@@ -125,14 +174,15 @@ final class Stage {
 
     private static void pause() {
         try {
-            Thread.sleep(2);
+            Thread.sleep(1);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }
 
+    /** The threads of the app, then Android's part. */
     void work() {
-        shadowOf(Looper.getMainLooper()).idle();
+        everyThread();
         for (Intent i; !busy && (i = shadowOf(app).getNextStartedActivity()) != null; starts++) start(i);
         settle();
         shadowOf(Looper.getMainLooper()).idle();

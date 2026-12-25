@@ -6,6 +6,7 @@ import java.io.IOException;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.runner.RunWith;
+import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -22,6 +23,7 @@ public abstract class OnAProjector {
 
     @Before
     public void aProjector() throws IOException {
+        AppProcess.threadsRun();                        // of the service, its downloads and the server
         NamedResources.use(R.class);
         p = new Projector(Projector.HB);
     }

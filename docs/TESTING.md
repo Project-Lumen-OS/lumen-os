@@ -53,6 +53,21 @@ A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `ap
 
 A test class runs on Android 14 without saying so (`robolectric.properties` of the testkit). A class that ran no test at all is an error.
 
+### Threads and time
+
+A test must give the same answer on a computer that is slow or busy.
+
+- The threads of an app with a looper (every `HandlerThread`) stand still in a Robolectric test, from their first message on.
+  They work one after the other, in the order in which they were made, when the test says so: `AppProcess.settle()` does what is
+  due now, `AppProcess.run(ms, step)` lets time go by, and while the main thread waits for one of them they work too. So after
+  `post` nothing has happened yet, and after `settle` everything has. Nothing is needed for that: `HeldThreads` of the testkit
+  is in every Robolectric test.
+- A test over real downloads or sockets calls `AppProcess.threadsRun()` first, and its threads run by themselves.
+- A thread without a looper (`new Thread`, an executor) always runs by itself. Wait for its end, or for a task of your own
+  behind its last one, never for some milliseconds.
+- Real time is only a limit that ends a hang: a minute, not a second. Ask whether something has happened, not how fast. A budget
+  counts the work of the thread (`ThreadMXBean.getCurrentThreadCpuTime`), not the time on the clock.
+
 A test stands in only for what is outside of the app: the device, a server, Android's answer to an install. It never holds
 a copy of the app's code.
 

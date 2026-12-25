@@ -8,10 +8,10 @@ import android.os.Looper;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowSystemClock;
 
 /**
@@ -23,6 +23,8 @@ import org.robolectric.shadows.ShadowSystemClock;
 public final class AppProcess {
     /** The name of no package: it only makes the configuration of a test another one. */
     public static final String OWN_CLASSES = "classes.of.its.own";
+
+    private static final int ROUNDS = 1_000;
 
     private final Map<Field, Object> fresh = new LinkedHashMap<>();
 
@@ -43,9 +45,7 @@ public final class AppProcess {
 
     /** The process ends: its threads, what waits on the main thread, its fields. */
     public void end() {
-        for (Looper l : ShadowLooper.getAllLoopers()) {
-            if (l != Looper.getMainLooper() && !"queued-work-looper".equals(l.getThread().getName())) l.quit();     // that one is Android's own
-        }
+        for (Looper l : HeldThreads.all()) l.quit();
         new android.os.Handler(Looper.getMainLooper()).removeCallbacksAndMessages(null);
         try {
             for (Map.Entry<Field, Object> e : fresh.entrySet()) e.getKey().set(null, e.getValue());
@@ -54,17 +54,31 @@ public final class AppProcess {
         }
     }
 
+    /** The threads of these names end: the app makes them anew at each start, and those of a test before would only be in the way. */
+    public static void quit(String... names) {
+        for (Looper l : HeldThreads.all()) if (Arrays.asList(names).contains(l.getThread().getName())) l.quit();
+    }
+
     /**
-     * Every thread does what is due now, and what follows from it. A window that waits for its next frame holds the main
-     * thread back until then.
+     * The threads of the app run by themselves until the end of the test ({@link HeldThreads}): for one over real downloads and sockets, whose
+     * threads nobody can hold. It waits for what it asks about, with a limit that only a hang reaches.
      */
-    public static void settle() {
-        for (int i = 0; i < 6; i++) {
+    public static void threadsRun() { HeldThreads.run = true; }
+
+    /**
+     * Every thread does what is due now, and what follows from it: first the main thread, then the others in the order in which they were made
+     * ({@link HeldThreads}), until none has anything left. A window that waits for its next frame holds the main thread back until then.
+     *
+     * @return whether a thread other than the main one had anything to do
+     */
+    public static boolean settle() {
+        int rounds = 0;
+        do {
             shadowOf(Looper.getMainLooper()).idle();
-            for (Looper l : ShadowLooper.getAllLoopers()) {
-                if (l != Looper.getMainLooper() && l.getThread().isAlive()) shadowOf(l).idle();
-            }
-        }
+            if (Turns.round()) rounds++;
+            else if (!Turns.open()) return rounds > 0;
+        } while (rounds < ROUNDS);
+        throw new AssertionError("the threads of the app find no end: " + HeldThreads.all());
     }
 
     /** {@code ms} go by in steps of {@code step}. */

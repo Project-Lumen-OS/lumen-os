@@ -6,7 +6,6 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Intent;
-import android.os.Looper;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -20,6 +19,7 @@ import org.lumen.projector.setup.SetupEvents;
 import org.lumen.projector.setup.SetupState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -38,6 +38,9 @@ import org.robolectric.util.ReflectionHelpers;
 public abstract class GmpfSession {
     /** Every wait of the session is a multiple of it. */
     private static final long STEP_MS = 100;
+
+    /** The threads of a session. */
+    private static final String[] THREADS = {"lumen-hal", "lumen-kst", "lumen-ak", "lumen-motor"};
 
     protected Application app;
     protected HalController hal;
@@ -107,8 +110,7 @@ public abstract class GmpfSession {
 
     /** What Lumen Setup and Lumen Home were sent since the last look. */
     private List<String> setupEvents() {
-        SafeHandler worker = ReflectionHelpers.callStaticMethod(SetupState.class, "worker");
-        shadowOf(worker.getLooper()).idle();
+        settle();
         List<String> out = new ArrayList<>();
         for (Intent i : shadowOf(app).getBroadcastIntents()) {
             if (!SetupState.ACTION.equals(i.getAction())) continue;
@@ -134,6 +136,7 @@ public abstract class GmpfSession {
 
     /** The app's process starts, also a second time within a boot (nothing is left of the process before). */
     protected final void startProcess() {
+        AppProcess.quit(THREADS);
         ReflectionHelpers.setStaticField(HalController.class, "sInstance", null);
         ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);
         Vendor.DEATHS.clear();
@@ -152,15 +155,8 @@ public abstract class GmpfSession {
         }
     }
 
-    /** Every thread of the session does what is due now, and what follows from it. */
-    protected final void settle() {
-        SafeHandler kst = ReflectionHelpers.getField(hal, "kst");
-        for (int i = 0; i < 4; i++) {
-            shadowOf(Looper.getMainLooper()).idle();
-            shadowOf(hal.halHandler().getLooper()).idle();
-            shadowOf(kst.getLooper()).idle();
-        }
-    }
+    /** {@link AppProcess#settle}. */
+    protected final void settle() { AppProcess.settle(); }
 
     /** The calls since the last look, without their times. */
     protected static List<String> order() {

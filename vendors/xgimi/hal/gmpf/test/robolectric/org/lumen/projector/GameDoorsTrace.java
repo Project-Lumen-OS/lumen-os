@@ -3,7 +3,6 @@ package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -145,14 +144,9 @@ public abstract class GameDoorsTrace extends GmpfSession {
         ReflectionHelpers.setStaticField(Notify.class, "sHeldTitle", null);
     }
 
-    /** The setters in {@code ms}, with the thread of the automatic game mode. */
-    private List<String> evening(GameHold hold, long ms) {
-        SafeHandler own = ReflectionHelpers.getField(ReflectionHelpers.getField(hold, "timer"), "h");
-        for (long t = 0; t < ms; t += 100) {
-            run(100);
-            shadowOf(own.getLooper()).idle();
-            settle();
-        }
+    /** The setters in {@code ms}. */
+    private List<String> evening(long ms) {
+        run(ms);
         return sent(order());
     }
 
@@ -172,14 +166,14 @@ public abstract class GameDoorsTrace extends GmpfSession {
         GmpfGame.install(app);
         GameHold hold = ReflectionHelpers.getStaticField(GmpfGame.class, "sHold");
         hold.shown(1);
-        List<String> sent = evening(hold, 5_000);
+        List<String> sent = evening(5_000);
         assertWithMessage(log()).that(sent).containsExactly(game(true));
         assertWithMessage("what the user had").that(file.getInt("prev_state_1", -1)).isEqualTo(2);
         prop(new int[] {GAME_RUNS, AUTO, BASIC_HFR});
-        assertThat(evening(hold, 10_000)).isEmpty();
+        assertThat(evening(10_000)).isEmpty();
         file.edit().putBoolean("console_port_1", false).putBoolean("auto_console", false).commit();
         hold.settings();
-        assertThat(evening(hold, 5_000)).containsExactly(game(false));
+        assertThat(evening(5_000)).containsExactly(game(false));
         assertThat(file.contains("applied_1")).isFalse();
     }
 

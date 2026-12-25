@@ -283,8 +283,8 @@ open class LumenExtension(private val project: Project) {
     fun androidClasses(sources: List<File>, vararg files: String) = classes("android", sources, *files)
 
     /**
-     * An R class of package [pkg] with the names of the [res] folders for [androidClasses], and NamedResources of
-     * lumen-testkit for the Robolectric tests, which answers for its ids.
+     * An R class of package [pkg] with the names of the [res] folders for [androidClasses]. NamedResources of lumen-testkit answers for its
+     * ids in a Robolectric test.
      */
     fun resourceNames(pkg: String, vararg res: File) {
         val names = project.tasks.named("resourceNames", ResourceNames::class.java)
@@ -293,8 +293,6 @@ open class LumenExtension(private val project: Project) {
             source(project.files(names).asFileTree)       // also for a class that looks a text up by its name
             options.sourcepath = (options.sourcepath ?: project.files()).plus(project.files(names))
         }
-        project.extensions.getByType(SourceSetContainer::class.java).getByName("robolectricTest")
-            .java.srcDir(core("lumen-testkit").resolve("robolectric"))
     }
 }
 
@@ -391,9 +389,12 @@ class RobolectricPlugin : Plugin<Project> {
             resources.setSrcDirs(emptyList<Any>())
         }
         val rt = ss.create("robolectricTest") {
-            java.setSrcDirs(listOf("robolectric"))
-            // Robolectric leaves out a class whose Android it does not have, and a class that names none asks for the newest
-            resources.setSrcDirs(listOf(File(p.rootDir, "apps/core/lumen-testkit/robolectric")))
+            val testkit = File(p.rootDir, "apps/core/lumen-testkit/robolectric")
+            // without tests of its own a module must not have those classes alone: Gradle asks for a test in them
+            java.setSrcDirs(if (p.file("robolectric").isDirectory) listOf(p.file("robolectric"), testkit) else emptyList<Any>())
+            // for every test: its Android (Robolectric leaves out a class whose Android it does not have, and a class that names none asks for
+            // the newest) and the threads of the app, which wait for the test
+            resources.setSrcDirs(listOf(testkit))
             resources.include("robolectric.properties")
         }
         p.tasks.register("resourceNames", ResourceNames::class.java) {
