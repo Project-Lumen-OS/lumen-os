@@ -140,7 +140,10 @@ public final class Assistant {
 
         @Override public void onPartial(String text) { setText(text, false); }
 
-        @Override public void onText(String text) { handle(text); }
+        @Override public void onText(String text) {
+            if (sHost.covered(sApp)) hideNow();                       // the eye protection came while the user spoke
+            else handle(text);
+        }
 
         @Override public void onEnd(SpeechTurn.End why) {
             switch (why) {
@@ -343,7 +346,8 @@ public final class Assistant {
         sTurn.cancel();
         final FrameLayout root = sRoot;
         OrbView w = sWave;
-        if (w != null) w.hide(() -> { if (sRoot == root) hideNow(); });
+        // a capsule that the eye protection took off the screen draws no way out
+        if (w != null && w.isAttachedToWindow()) w.hide(() -> { if (sRoot == root) hideNow(); });
         else hideNow();
     }
 

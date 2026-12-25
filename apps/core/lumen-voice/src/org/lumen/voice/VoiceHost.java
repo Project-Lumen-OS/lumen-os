@@ -14,6 +14,12 @@ public interface VoiceHost {
     /** Opens the projector menu at {@code section} (Commands.SEC_*), or the quick menu for null. */
     void openMenu(Context c, String section);
 
+    /**
+     * The picture belongs to something else now, the window of the eye protection or the pattern of an auto keystone: the key
+     * does nothing, and what was said before is not carried out.
+     */
+    boolean covered(Context c);
+
     /** A weak graphics chip: the capsule is drawn with fewer frames and simpler waves. */
     boolean lowPower();
 

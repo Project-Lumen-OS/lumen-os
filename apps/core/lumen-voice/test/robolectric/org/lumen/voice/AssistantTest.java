@@ -22,6 +22,7 @@ import android.speech.SpeechRecognizer;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
@@ -63,11 +64,20 @@ public final class AssistantTest {
     /** The capsules on screen. */
     private final List<View> windows = new ArrayList<>();
     private boolean homeHasSearch = true;
+    /** The window of the eye protection is over the picture. */
+    private boolean covered;
 
     private final VoiceHost host = new VoiceHost() {
         private final PanelHost layer = (PanelHost) Proxy.newProxyInstance(PanelHost.class.getClassLoader(), new Class<?>[] {PanelHost.class}, (p, m, a) -> {
-            if (m.getName().equals("addStatic")) return windows.add((View) a[0]);
-            if (m.getName().equals("removeStatic")) return windows.remove((View) a[0]) ? null : null;
+            WindowManager screen = app.getSystemService(WindowManager.class);
+            if (m.getName().equals("addStatic")) {
+                screen.addView((View) a[0], (WindowManager.LayoutParams) a[1]);
+                return windows.add((View) a[0]);
+            }
+            if (m.getName().equals("removeStatic")) {
+                if (windows.remove((View) a[0]) && ((View) a[0]).isAttachedToWindow()) screen.removeViewImmediate((View) a[0]);
+                return null;
+            }
             throw new AssertionError("the assistant asks for " + m.getName());
         });
 
@@ -76,6 +86,8 @@ public final class AssistantTest {
         @Override public void keystone(Context c) { done.add("keystone"); }
 
         @Override public void openMenu(Context c, String section) { done.add("menu " + section); }
+
+        @Override public boolean covered(Context c) { return covered; }
 
         @Override public boolean lowPower() { return false; }
 
@@ -169,6 +181,40 @@ public final class AssistantTest {
         down(false, false);
         up();
         assertThat(done).isEmpty();
+        assertThat(windows).isEmpty();
+    }
+
+    @Test
+    public void theKeyIsDeadUnderTheEyeProtection() {
+        covered = true;
+        down();                                      // without a recogniser too: the search would lie over the window
+        up();
+        installed(GOOGLE);
+        down();
+        up();
+        assertThat(done).isEmpty();
+        assertThat(windows).isEmpty();
+    }
+
+    @Test
+    public void whatWasSaidIsNotDoneOnceTheEyeProtectionCame() {
+        installed(GOOGLE);
+        down();
+        idle(1_000);
+        covered = true;
+        up();
+        recogniser().triggerOnResults(words("автофокус"));
+        assertThat(done).isEmpty();
+        assertThat(windows).isEmpty();
+    }
+
+    /** A projector whose eye window is an activity takes the capsule off the screen itself; it must not come back later. */
+    @Test
+    public void aCapsuleThatWasTakenOffTheScreenIsLetGo() {
+        installed(GOOGLE);
+        say("автофокус");
+        app.getSystemService(WindowManager.class).removeViewImmediate(windows.get(0));
+        idle(5_000);
         assertThat(windows).isEmpty();
     }
 

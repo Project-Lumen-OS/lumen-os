@@ -4,6 +4,7 @@ package org.lumen.projector.voice;
 import android.content.Context;
 
 import org.lumen.projector.Family;
+import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayPanelHost;
@@ -19,6 +20,8 @@ public final class AssistantHost implements VoiceHost {
     @Override public void openMenu(Context c, String section) {
         if (section == null) QuickPanel.toggle(c); else QuickPanel.show(c, section);
     }
+
+    @Override public boolean covered(Context c) { return Family.eyeCovered(c) || AkOverlay.isActive(); }
 
     @Override public boolean lowPower() { return Family.ASSIST_LOW_POWER; }
 

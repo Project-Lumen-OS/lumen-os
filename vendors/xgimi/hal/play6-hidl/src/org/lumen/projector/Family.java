@@ -93,6 +93,11 @@ public final class Family {
         return org.lumen.projector.eye.EyeGuard.onGlobalKey(ev);
     }
 
+    /** recents.RecentsActivity, the voice: the window of the eye protection is over the picture. */
+    public static boolean eyeCovered(Context c) {
+        return org.lumen.projector.eye.EyeGuard.isActive();
+    }
+
     /** KeyReceiver: the stock Turn off screen of this family (the menu's LampOff over power/LampOffHal). */
     static org.lumen.menu.LampOff lampOff(Context ctx) {
         return org.lumen.projector.power.LampOffHal.get(ctx);
