@@ -6,6 +6,8 @@ import android.media.AudioDeviceCallback;
 import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.about.AboutHost;
+import org.lumen.about.AboutProvider;
 import org.lumen.about.UsageHours;
 import org.lumen.audio.Jack;
 import org.lumen.audio.SoundOutput;
@@ -48,6 +50,7 @@ import org.lumen.projector.panel.GmpfZoom;
 import org.lumen.projector.panel.MenuSignalText;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.power.StandbyController;
 import org.lumen.projector.power.StrNotice;
@@ -188,6 +191,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("GmpfCorners", () -> GmpfCorners.install(app)));
         s.add(ModuleStep.of("SetupEvents", () -> SetupEvents.install(app)));
         for (ModuleStep o : own) s.add(o);
+        s.add(ModuleStep.of("About", () -> about(app)));
         s.add(CommonSteps.lumenCore(app));
         return s;
     }
@@ -231,10 +235,15 @@ final class GmpfModules implements ProjectorModules {
         ModuleStep.run("GmpfGame on", () -> GmpfGame.screen(true));
     }
 
-    /** As the stock About page; a call that the vendor of this projector lacks (RS 20 v1.6.52: no machine time) sends nothing and has no row. */
-    @Override public UsageHours usageHours(Context app) {
-        Gmpf2Client g2 = HalController.get(app).client2();
-        return UsageHours.read(g2::machineMinutes, g2::lightUsageInfo, p -> Log.w(TAG, p));
+    /** Settings > About. A call that the vendor of this projector lacks (RS 20 v1.6.52: no machine time) sends nothing and has no row. */
+    private static void about(Context app) {
+        XgimiSystemPage.install();
+        AboutProvider.install(new AboutHost() {
+            @Override public UsageHours usageHours() {
+                Gmpf2Client g2 = HalController.get(app).client2();
+                return UsageHours.read(g2::machineMinutes, g2::lightUsageInfo, p -> Log.w(TAG, p));
+            }
+        });
     }
 
     /** HDMI 1 and 2 of these projectors, and what the family's stock player does as it starts. */

@@ -11,8 +11,6 @@ import android.os.LocaleList;
 import android.os.UserManager;
 import android.util.Log;
 
-import org.lumen.about.AboutHost;
-import org.lumen.about.UsageHours;
 import org.lumen.core.android.RollbackWatch;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.host.ModuleStep;
@@ -30,7 +28,7 @@ import org.lumen.projector.panel.ProjectorMenu;
  * a gate of the family). A Lumen Core from the Store that keeps failing starts nothing but the vendor, and waits for the
  * watchdog of the image.
  */
-public final class App extends Application implements AboutHost {
+public final class App extends Application {
     private static final String TAG = "LumenProjector";
 
     /** The family's parts: only after RollbackWatch, which must outlive whatever fails in them. */
@@ -42,10 +40,6 @@ public final class App extends Application implements AboutHost {
     private Runnable atUnlock;
     /** The languages of the texts that were built. */
     private LocaleList locales;
-
-    @Override public String dlpImageLine() { return modules.ours(this) ? modules.dlpImageLine() : null; }
-
-    @Override public UsageHours usageHours() { return modules.ours(this) ? modules.usageHours(this) : UsageHours.NONE; }
 
     /** Before the providers of the app and everything else that can fail. */
     @Override protected void attachBaseContext(Context base) {

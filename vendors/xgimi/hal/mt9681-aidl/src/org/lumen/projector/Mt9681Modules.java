@@ -11,6 +11,8 @@ import android.os.Process;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.about.AboutHost;
+import org.lumen.about.AboutProvider;
 import org.lumen.about.UsageHours;
 import org.lumen.audio.SoundOutput;
 import org.lumen.audio.VendorAudioRelay;
@@ -52,6 +54,7 @@ import org.lumen.projector.panel.Mt9681SensorReader;
 import org.lumen.projector.panel.Mt9681SignalReader;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.AiScenes;
 import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.PictureHoldStore;
@@ -143,6 +146,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("VendorAudioRelay", () -> VendorAudioRelay.install(app)));
         s.add(ModuleStep.of("Mt9681Parts", () -> Mt9681Parts.start(app)));
         s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));
+        s.add(ModuleStep.of("About", Mt9681Modules::about));
         s.add(CommonSteps.lumenCore(app));
         // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock UI is a
         // 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)
@@ -203,20 +207,24 @@ public final class Mt9681Modules implements ProjectorModules {
         ModuleStep.run("PowerKey on", () -> PowerKey.onScreenOn(c));
     }
 
-    /** As the stock About page: SystemManager 206 getMachineUsageTime(1) minutes and DisplayManager 176 getLightUsageInfo light_id 0 seconds. */
-    @Override public UsageHours usageHours(Context app) {
-        Gmpf g = new Gmpf();
-        return UsageHours.read(g::machineMinutes, g::lightUsageInfo, p -> Log.w(TAG, p));
-    }
+    /** Settings > About, as the stock page: SystemManager 206 getMachineUsageTime(1) minutes, DisplayManager 176 getLightUsageInfo light_id 0 seconds and 37, the light engine. */
+    private static void about() {
+        XgimiSystemPage.install();
+        AboutProvider.install(new AboutHost() {
+            @Override public UsageHours usageHours() {
+                Gmpf g = new Gmpf();
+                return UsageHours.read(g::machineMinutes, g::lightUsageInfo, p -> Log.w(TAG, p));
+            }
 
-    /** DisplayManager 37. */
-    @Override public String dlpImageLine() {
-        try {
-            return new Gmpf().dlpImageVersion();
-        } catch (Exception e) {
-            Log.w(TAG, "light engine line: " + e);
-            return null;
-        }
+            @Override public String dlpImageLine() {
+                try {
+                    return new Gmpf().dlpImageVersion();
+                } catch (Exception e) {
+                    Log.w(TAG, "light engine line: " + e);
+                    return null;
+                }
+            }
+        });
     }
 
     /**

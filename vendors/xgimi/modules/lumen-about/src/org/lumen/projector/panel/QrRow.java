@@ -8,9 +8,9 @@ import android.widget.FrameLayout;
 import org.lumen.projector.ui.Theme;
 import org.lumen.qr.QrView;
 
-/** A QR code as a row of a menu page (XgimiSystemPage): the code on the row's start side, a phone opens it. */
+/** A QR code as a row of a menu page ({@link XgimiSystemPage}): the code on the row's start side, a phone opens it. */
 final class QrRow extends FrameLayout {
-    /** The code's side, design px (the old Back to the XGIMI system screen's 220 dp). */
+    /** The code's side, design px. */
     static final int SIDE = 330;
     private final QrView code;
 

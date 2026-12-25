@@ -29,6 +29,12 @@ public final class AboutProvider extends ContentProvider {
     /** the largest controller table the page reads (a line per model code) */
     static final int MAX_TABLE = 16 * 1024;
 
+    /** Before the parts of the app have started nobody asks the vendor. */
+    private static volatile AboutHost sHost = new AboutHost() { };
+
+    /** {@code host} answers for the vendor from now on, on a thread of its own. */
+    public static void install(AboutHost host) { sHost = host; }
+
     @Override
     public boolean onCreate() {
         return true;
@@ -38,7 +44,7 @@ public final class AboutProvider extends ContentProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         if (!METHOD_ROWS.equals(method)) return null;
         ArrayList<Bundle> out = new ArrayList<>();
-        for (AboutRow r : AboutRows.of(UnitFacts.read(this::dlpImageLine, dlpParts()), usageHours(),
+        for (AboutRow r : AboutRows.of(UnitFacts.read(AboutProvider::dlpImageLine, dlpParts()), usageHours(),
                 t -> getContext().getString(text(t)))) {
             Bundle b = new Bundle();
             b.putString(KEY, r.key);
@@ -63,11 +69,9 @@ public final class AboutProvider extends ContentProvider {
         }
     }
 
-    /** the host app's projector and light source hours (AboutHost), waited for at most HAL_WAIT_MS, NONE without */
-    private UsageHours usageHours() {
-        Object app = getContext().getApplicationContext();
-        if (!(app instanceof AboutHost)) return UsageHours.NONE;
-        FutureTask<UsageHours> ask = new FutureTask<>(((AboutHost) app)::usageHours);
+    /** the projector and light source hours, waited for at most HAL_WAIT_MS, NONE without */
+    private static UsageHours usageHours() {
+        FutureTask<UsageHours> ask = new FutureTask<>(sHost::usageHours);
         Thread t = new Thread(ask, "lumen-about-hours");
         t.setDaemon(true);
         t.start();
@@ -82,11 +86,9 @@ public final class AboutProvider extends ContentProvider {
         return UsageHours.NONE;
     }
 
-    /** the host app's light engine line (AboutHost), waited for at most HAL_WAIT_MS, null without it */
-    private String dlpImageLine() {
-        Object app = getContext().getApplicationContext();
-        if (!(app instanceof AboutHost)) return null;
-        FutureTask<String> ask = new FutureTask<>(((AboutHost) app)::dlpImageLine);
+    /** the light engine line, waited for at most HAL_WAIT_MS, null without it */
+    private static String dlpImageLine() {
+        FutureTask<String> ask = new FutureTask<>(sHost::dlpImageLine);
         Thread t = new Thread(ask, "lumen-about-dlp");
         t.setDaemon(true);
         t.start();

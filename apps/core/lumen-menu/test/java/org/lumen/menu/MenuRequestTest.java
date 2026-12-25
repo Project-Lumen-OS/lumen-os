@@ -21,7 +21,7 @@ public final class MenuRequestTest {
     public void everyOtherPlaceGoesOnAsItIs() {
         for (String place : new String[] {MenuSpec.KEYSTONE, MenuSpec.FOCUS, MenuSpec.PICTURE, MenuSpec.SOUND, MenuSpec.GAME,
                 MenuSpec.EYE, MenuSpec.GENERAL, MenuSpec.LAMP, MenuSpec.NETWORK, MenuSpec.SOURCE, MenuSpec.DEVELOPER,
-                MenuRequest.XGIMI_SYSTEM, FeatureId.SETTINGS_HDMI.id, FeatureId.SETTINGS_PARENTAL.id, FeatureId.PICTURE_3D.id,
+                MenuRequest.STOCK_SYSTEM, FeatureId.SETTINGS_HDMI.id, FeatureId.SETTINGS_PARENTAL.id, FeatureId.PICTURE_3D.id,
                 MenuRequest.PRO_PAGE, MenuRequest.GAME_MENU_PLACE, MenuRequest.PAGE + MenuSpec.PICTURE,
                 MenuRequest.ROW + FeatureId.PICTURE_IRIS.id, MenuRequest.ROW_PAGE + FeatureId.PICTURE_DV_SCREEN.id,
                 MenuRequest.PIN_QUICK + "org.example.module/row", MenuRequest.PIN_KEYS + "org.example.module/row", "manual_keystone", "input"}) {

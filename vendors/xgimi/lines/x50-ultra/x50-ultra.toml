@@ -28,7 +28,7 @@ hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/rese
 # (2026-11-19) LumenSetup: Lumen Setup of this tree (apps/setup, shared recipe apps/setup/app.layers) in place
 # of the base's 1.0.9 copy, as the Z9X builds it (image/steps.tsv)
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
-# DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI launched the X50 Ultra series (X50 Ultra,
+# DLP controller (2026-11-30, vendors/xgimi/modules/lumen-about DlpParts): TI DLPC8455. XGIMI launched the X50 Ultra series (X50 Ultra,
 # X50 Ultra Max, 2026-04-29) on TI's 0.47 inch SST DMD DLP473TE; TI's DLP473TE datasheet (DLPS282) and the DLPC84x5
 # datasheet (DLPS253): the DLP473TE works only with the DLPC8455 (or the dual DLPC8555), the DLPC8445 and DLPC8445V
 # drive the DLP472TP and DLP391TP; the unit's DLP image is TI's single DLPC84xx application (dlpc8430_app, strings of

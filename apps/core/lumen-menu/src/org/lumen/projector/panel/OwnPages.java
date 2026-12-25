@@ -11,7 +11,7 @@ import org.lumen.projector.ui.Page;
 
 /**
  * The pages with rows of their own that every projector has the same: the input picker, the HDMI options, Bluetooth, the sound
- * outputs, the parental controls, screen mirroring, the sleep timer, the way back to the XGIMI system. Each is made when it is
+ * outputs, the parental controls, screen mirroring, the sleep timer, the way back to the system of the maker. Each is made when it is
  * asked for first and reads its values itself.
  */
 final class OwnPages {
@@ -21,7 +21,7 @@ final class OwnPages {
     private HdmiPage hdmi;
     private BtPage bluetooth;
     private ParentalPage parental;
-    private XgimiSystemPage xgimi;
+    private Page stockSystem;
     private OutputPages outputs;
     private Page sleepTimer;
     private final QpdMirror mirror;
@@ -133,15 +133,18 @@ final class OwnPages {
     }
 
     /**
-     * Back to the XGIMI system, asked by Settings > About through the old screen's address: the menu opens on All settings,
-     * General, asks the stick's erase warning first (focus on Cancel) and then shows the page.
+     * The way back to the system of the maker, asked by Settings > About: the menu opens on All settings, General, asks first
+     * whether what it erases may go (focus on Cancel) and then shows the page. False in an app without that page.
      */
-    void openXgimiSystem() {
+    boolean openStockSystem() {
+        StockSystemPage.Owner o = StockSystemPage.owner();
+        if (o == null) return false;
         menu.window.openAll(MenuSpec.GENERAL, null);
-        menu.confirm(menu.s(R.string.lumen_about_back), menu.s(R.string.lumen_about_erases), menu.s(R.string.lumen_continue), () -> {
-            if (xgimi == null) xgimi = new XgimiSystemPage(app, menu::refreshPage);
-            xgimi.page.setInitialFocus(-1);
-            menu.push(xgimi.page);
+        menu.confirm(menu.s(o.title()), menu.s(o.warning()), menu.s(R.string.lumen_continue), () -> {
+            if (stockSystem == null) stockSystem = o.make(app, menu::refreshPage);
+            stockSystem.setInitialFocus(-1);
+            menu.push(stockSystem);
         });
+        return true;
     }
 }

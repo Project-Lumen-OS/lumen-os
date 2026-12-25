@@ -104,7 +104,7 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
      * The DLP controller of a model. No projector can name it: `DlpType` of dlp.ini is the driver of the vendor, one for several chips, and nobody sends the command of the
      * chip that reads its part number. So it comes from a published fact, which stands beside the key in the file of the model.
      */
-    fun controllers(): String = "# The DLP controller of each model code, read by DlpParts of apps/core/lumen-about.\n# $NOTE\n" + codes.mapNotNull { (code, model) ->
+    fun controllers(): String = "# The DLP controller of each model code, read by DlpParts of lumen-about.\n# $NOTE\n" + codes.mapNotNull { (code, model) ->
         model[TreeModel.DEVICE, "dlp_controller"]?.let { "$code\t$it\n" }
     }.joinToString("")
 
@@ -167,7 +167,7 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
         "vendors/xgimi/modules/xgimi-phone-remote/src/org/lumen/xgimi/phone/VcontrolModels.java" to phoneRemotes(),
         "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java" to interfaces(),
         "apps/airplay/assets/cast/models.tsv" to casting(),
-        "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv" to controllers(),
+        "vendors/xgimi/modules/lumen-about/assets/lumen_about/dlp_parts.tsv" to controllers(),
         SERVER to within(SERVER, server()),
         DOWNLOADS to within(DOWNLOADS, downloads()))
 

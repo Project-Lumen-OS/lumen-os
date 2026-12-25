@@ -3,7 +3,6 @@ package org.lumen.projector.host;
 
 import android.content.Context;
 
-import org.lumen.about.UsageHours;
 import org.lumen.projector.App;
 import org.lumen.system.LegacyPrefs;
 
@@ -54,10 +53,4 @@ public interface ProjectorModules {
 
     /** SCREEN_ON. */
     void screenOn(Context c);
-
-    /** Settings > About: the hours of the projector and of its light, NONE where the vendor counts none. A binder thread. */
-    default UsageHours usageHours(Context app) { return UsageHours.NONE; }
-
-    /** Settings > About: the vendor's line about the light engine, null without one. A binder thread. */
-    default String dlpImageLine() { return null; }
 }

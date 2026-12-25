@@ -31,6 +31,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
@@ -134,10 +135,21 @@ public final class MenuPlacesTest {
     /** Settings > About, the settings of the HDMI app: their old screens send the menu's address of the page. */
     @Test
     public void theOldAddressesOpenTheirPageAndNotTheCard() {
-        assertThat(home(MenuRequest.XGIMI_SYSTEM)).isEqualTo("lumen_about_back");
-        View first = panel().currentPage().rows().get(0);                    // what the way back erases, before the page itself
-        assertThat(PageAccess.text((TextRow) first).toString()).isEqualTo("lumen_about_erases");
         assertThat(home(FeatureId.SETTINGS_HDMI.id)).isEqualTo("lumen_m_hdmi_options");
+        StockSystemPage.install(new StockSystemPage.Owner() {
+            @Override public int title() { return R.string.lumen_m_about; }
+            @Override public int warning() { return R.string.lumen_cancel; }
+            @Override public Page make(Context app, Consumer<Page> refresh) { throw new AssertionError("nobody has said yes"); }
+        });
+        assertThat(home(MenuRequest.STOCK_SYSTEM)).isEqualTo("lumen_m_about");
+        View first = panel().currentPage().rows().get(0);                    // what the way back erases, before the page itself
+        assertThat(PageAccess.text((TextRow) first).toString()).isEqualTo("lumen_cancel");
+    }
+
+    @Test
+    public void withoutThePageOfAMakerTheWayBackIsTheCard() {
+        StockSystemPage.install(null);
+        assertThat(home(MenuRequest.STOCK_SYSTEM)).isEqualTo("card");
     }
 
     @Test

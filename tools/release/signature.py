@@ -29,7 +29,7 @@ import key_files  # noqa: E402
 import model  # noqa: E402
 from key_files import Refused, need  # noqa: E402
 
-LIST_CERT = os.path.join(G, "apps", "core", "lumen-about", "assets", "lumen_about", "index.x509.pem")
+LIST_CERT = os.path.join(G, "vendors", "xgimi", "modules", "lumen-about", "assets", "lumen_about", "index.x509.pem")
 
 
 class Waits(Exception):

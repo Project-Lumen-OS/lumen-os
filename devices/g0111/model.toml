@@ -14,7 +14,7 @@ slug = 'x50'
 product = 'Product_dianapro'
 
 [catalog]
-# The way back (Settings > About > Back to the XGIMI system, apps/core/lumen-about): the file name the XGIMI recovery
+# The way back (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
 # model the stock versions with the official version each goes back with (the release notes of x50-1.0.10-beta3: your
 # version or a higher one, never a lower one).

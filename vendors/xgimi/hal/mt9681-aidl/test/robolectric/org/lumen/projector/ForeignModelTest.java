@@ -85,7 +85,6 @@ public final class ForeignModelTest {
             assertWithMessage(what + ", a page").that(Screen.started(system)).isEmpty();
             assertWithMessage(what + ", a receiver").that(shadowOf(system).getRegisteredReceivers().stream()
                     .filter(r -> r.getBroadcastReceiver().getClass().getName().startsWith("org.lumen."))).isEmpty();
-            assertThat(app.dlpImageLine()).isNull();
         }
     }
 

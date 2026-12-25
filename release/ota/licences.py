@@ -140,7 +140,7 @@ RULES = [(re.compile(rx), key) for rx, key in [
     (r"(^|/)res/drawable[^/]*/setup_home_preview_[^/]+$", "blender"),
     (r"^docs/images/readme/[^/]+\.(?:webp|png|jpg)$", "blender"),
     (r"^vendors/xgimi/hal/[^/]+/test/features/feature_[^/]+\.xml$", "xgimi-data"),
-    (r"^apps/core/lumen-about/test/models/", "xgimi-data"),
+    (r"^vendors/xgimi/modules/lumen-about/test/models/", "xgimi-data"),
     (r"^devices/[^/]+/research/(?!.*\.(?:py|sh)$)", "xgimi-data"),
     (r"^vendors/[^/]+/lines/[^/]+/research/(?!.*\.(?:py|sh)$)", "xgimi-data"),
     (r"^apps/core/lumen-menu/test/stock/", "xgimi-data"),

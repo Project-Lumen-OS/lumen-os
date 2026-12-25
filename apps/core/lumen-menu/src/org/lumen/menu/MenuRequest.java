@@ -42,11 +42,8 @@ public final class MenuRequest {
     public static final String ROW_PAGE = "rowpage:";
     /** The place of the game menu (GameMenuEntry.onRequest: the menu, or the stock note why not). */
     public static final String GAME_MENU_PLACE = "game_menu";
-    /**
-     * The place Back to the XGIMI system (lumen-menu XgimiSystemPage): Settings > About opens the old screen's address
-     * (lumen-about XgimiSystemActivity), which asks the projector app for this place.
-     */
-    public static final String XGIMI_SYSTEM = "settings.xgimi_system";
+    /** The place of the way back to the system of the maker (StockSystemPage), which Settings > About opens. */
+    public static final String STOCK_SYSTEM = "settings.xgimi_system";
     /**
      * The mark of a place a remote key opened (the key actions above, the picture keys, the keystone key): BACK on the
      * page it opened closes the menu at once, as stock (KeyEntry). MenuController.show takes it off. A Home tile or an old screen's address is never marked.

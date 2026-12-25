@@ -53,7 +53,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            "dlp_controller": the part the card Firmware versions of Lumen Installer 1.0.14 shows; the app itself
            knows no model, older versions ignore the key
 
-  restore  the way back to the XGIMI system (Settings > About > Back to the XGIMI system, apps/core/lumen-about):
+  restore  the way back to the XGIMI system (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about):
            restore_file = the file name the XGIMI recovery USB stick needs (NAME [CODE:NAME ...]: the first for every
            model, CODE:NAME for a model XGIMI builds on its own line under its own name, e.g. a Play 6 Speed Edition
            G0080 XN03C01 beside the Play 6 G0058 XN03C), restore_files = the official XGIMI files

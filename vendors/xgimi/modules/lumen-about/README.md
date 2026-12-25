@@ -1,7 +1,7 @@
 # lumen-about: the XGIMI side in Settings > About
 
 Users find their XGIMI model code, the XGIMI firmware the projector came with and the way back to the XGIMI system
-in the system Settings About page (Settings > System > About), on every projector. One module, no model code: what a
+in the system Settings About page (Settings > System > About). No model code: what a
 model has is data (its own config on the projector, its rows in Lumen Installer's catalog).
 
 ## Rows of the About page
@@ -84,8 +84,8 @@ the chip runs 6.13.7 (`CRISubType:-1,ext-fpga version:NULL flash version:6.13.7`
 asked for every model whose config names a TI controller or an FPGA (DisplayManager 37 is `getDlpImageVersion` in every
 AIDL table: X50, RS30, MIRA, HB); the Z9X has no AIDL display service and keeps the file's version. The About page of Lumen OS shows it too (tester ask 2026-11-23: About
 showed 160T without the version the Installer shows): the projector app that carries this module answers
-`AboutHost.dlpImageLine` from its own HAL transport (LumenProjector: `Gmpf.dlpImageVersion`, allowed in
-`allowed_lumenprojector.tsv`), the provider waits at most 1.5 s, and an app without `AboutHost` (the Z9X and Z9X HB projector app today) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
+`AboutHost.dlpImageLine` from its own HAL transport (`Gmpf.dlpImageVersion`, allowed in
+`allowed_lumenprojector.tsv`), the provider waits at most 1.5 s, and an app whose `AboutHost` has no such line (the gmpf adapters) keeps the FPGA type alone and the file's controller firmware. Models whose config names an FPGA: X50 Ultra G0111, Ultra Max G0100, G0112, TITAN
 H0061 to H0063 (160T), RS30 Ultra Max G0155 (PH1A400). The firmware is read live on G0111 and (the controller only) on the Z9X HB G0130.
 
 ## Back to the XGIMI system
@@ -125,8 +125,9 @@ name and the guide).
 
 ## Wiring
 
-Every projector app has `lumen-qr` and `lumen-about` (`apps/LumenProjector/app.modules`). The module brings the provider (authority
-`org.lumen.about`, exported, read only), and `vendors/xgimi/app/projector` the activity (exported: TvSettings opens it). Texts: `res/values*/lumen_strings_about.xml`, 18 files.
+Every projector app of XGIMI has it (`vendors/xgimi/app/LumenProjector.common`). It brings the provider (authority
+`org.lumen.about`, exported, read only), the address of the last row (exported: TvSettings opens it) and the page of the menu, and the start of
+each adapter installs them (step About). Texts: `res/values*/lumen_strings_about.xml`, 18 files.
 
 ## Tests
 

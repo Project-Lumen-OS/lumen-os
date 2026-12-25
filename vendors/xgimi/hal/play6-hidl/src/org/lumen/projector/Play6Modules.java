@@ -39,6 +39,7 @@ import org.lumen.projector.panel.MenuSignalText;
 import org.lumen.projector.panel.Play6AdjustSession;
 import org.lumen.projector.panel.Play6SignalReader;
 import org.lumen.projector.panel.ProfileSound;
+import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.LampStandby;
 import org.lumen.projector.power.Play6Sleep;
@@ -127,6 +128,7 @@ public final class Play6Modules implements ProjectorModules {
         // the microphone key opens the search before the gate too
         ModuleStep.run("Assistant", () -> Assistant.install(app, new AssistantHost(true)));
         ModuleStep.run("PhoneRemote", () -> PhoneRemote.start(app));
+        ModuleStep.run("About", XgimiSystemPage::install);
         CommonSteps.lumenCore(app).run();
     }
 

@@ -141,7 +141,6 @@ public final class AppTest {
         app.onCreate();
         send(Intent.ACTION_SCREEN_OFF);
         assertThat(did).containsExactly("vendor");
-        assertThat(app.dlpImageLine()).isNull();
     }
 
     /** The auto keystone screen of the MT9681 family kept the old language until the next restart. */

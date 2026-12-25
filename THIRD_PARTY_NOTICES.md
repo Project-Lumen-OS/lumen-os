@@ -146,7 +146,7 @@ finds these files and checks that none of them carries the Lumen licence.
 - Source: stock firmware of the projectors
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
 - Files (89):
-  - `apps/core/lumen-about/` (36)
+  - `vendors/xgimi/modules/lumen-about/` (36)
   - `apps/core/lumen-menu/` (3)
   - `devices/g0092/research/` (1)
   - `devices/g0100/research/` (1)

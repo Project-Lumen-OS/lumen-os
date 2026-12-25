@@ -184,7 +184,7 @@ final class MenuWindow {
             return;
         }
         if (FeatureId.SETTINGS_HDMI.id.equals(section)) { menu.own.openHdmi(); return; }
-        if (MenuRequest.XGIMI_SYSTEM.equals(section)) { menu.own.openXgimiSystem(); return; }
+        if (MenuRequest.STOCK_SYSTEM.equals(section) && menu.own.openStockSystem()) return;
         if (FeatureId.SETTINGS_PARENTAL.id.equals(section)) {   // the parental controls' old address
             openAll(MenuSpec.GENERAL, null);
             menu.own.openParental();

@@ -18,7 +18,7 @@ vendor_firmware = 'v1.2.99 v1.2.54 v1.3.38 v1.3.44'
 gmpf_hash = 'titan'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/h0062/research/aidl_codes_v1299.tsv devices/g0111/research/aidl_codes_v1338.tsv vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
-# DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models
+# DLP controller (2026-11-30, vendors/xgimi/modules/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models
 # names a 0.47 inch DMD (SST), the overseas X50 Ultra line on TI's SST DMD DLP473TE (X50 Ultra launch 2026-04-29); TI's DLP473TE datasheet (DLPS282) and the DLPC84x5
 # datasheet (DLPS253): the DLP473TE works only with the DLPC8455 (or the dual DLPC8555), the DLPC8445 and DLPC8445V
 # drive the DLP472TP and DLP391TP; the unit's DLP image is TI's single DLPC84xx application (dlpc8430_app, strings of

@@ -21,11 +21,6 @@ module    lumen-icons
 module    lumen-report
 # all files access for Lumen Play signed with its release key
 module    lumen-files-access
-# Settings > About: model code, firmware, back to the stock system (its QR code lumen-qr)
-module    lumen-qr
-module    lumen-about
-# the one request that follows a redirect by hand and asks the switch before every hop (the About catalog; apps/core/lumen-download)
-module    lumen-download
 # Parental controls page of the menu: the state of Lumen Home through its provider (apps/core/lumen-parental)
 module    lumen-parental
 # the remote pairing of every projector (lumen-remote README: remote table, RemotePairing, prompt)

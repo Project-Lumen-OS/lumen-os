@@ -22,27 +22,36 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
- * Back to the XGIMI system, a page of the menu on every projector (Settings > About opens it through the old screen's
- * address, lumen-about XgimiSystemActivity): the model code, the XGIMI firmware, the exact file name the USB stick
+ * Back to the XGIMI system, the {@link StockSystemPage} of this maker (Settings > About opens it through {@link
+ * org.lumen.about.XgimiSystemActivity}): the model code, the XGIMI firmware, the exact file name the USB stick
  * needs, the official XGIMI file when Lumen Installer's catalog knows it for this model and firmware, the erase
  * warning and a QR code of that file (else of the guide's Back to stock section). It only shows facts: nothing on the
- * projector changes. MenuController asks the erase warning first (DialogPanel.confirmPage).
+ * projector changes. The menu asks the erase warning first.
  */
-final class XgimiSystemPage {
+public final class XgimiSystemPage {
     private static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-xgimi-page"));
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private final Context app;
     private final Consumer<Page> refresh;
     private final XgimiFacts facts = UnitFacts.read();
-    final Page page;
+    private final Page page;
     private final NavRow model, firmware, usbFile, official;
     private final TextRow status, link;
     private final QrRow qr;
     private RestoreCatalog catalog;
     private boolean searching = true, loading;
 
-    XgimiSystemPage(Context c, Consumer<Page> refresh) {
+    /** From now on the menu has this page. */
+    public static void install() {
+        StockSystemPage.install(new StockSystemPage.Owner() {
+            @Override public int title() { return R.string.lumen_about_back; }
+            @Override public int warning() { return R.string.lumen_about_erases; }
+            @Override public Page make(Context app, Consumer<Page> refresh) { return new XgimiSystemPage(app, refresh).page; }
+        });
+    }
+
+    private XgimiSystemPage(Context c, Consumer<Page> refresh) {
         app = c.getApplicationContext();
         this.refresh = refresh;
         page = new Page(s(R.string.lumen_about_back));
