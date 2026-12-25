@@ -6,7 +6,10 @@ tables), and the MT9681 HAL adapter `vendors/xgimi/hal/mt9681-aidl` (the AIDL cl
 sequences, the ProjectorFeatures implementation and its rows). Both are one Java package; the family recipe
 `vendors/xgimi/platforms/mt9681/app/LumenProjector.layers` takes the adapter as a base and this folder on top. Core classes the
 host uses as they are come from `apps/LumenProjector/core` through the list `LumenProjector.core` next to the recipe
-(step 4b: a folded fork leaves this folder and its class is added there). `test/run.sh` runs
+(step 4b: a folded fork leaves this folder and its class is added there). What Android itself can do comes from there too:
+the recent apps on the long press of Home, the memory, the choice of the home screen, Google's Cast receiver
+(`sys.AndroidBoot`). The voice assistant is the module `apps/core/lumen-voice`; `X50VoiceHost` is this family's part of it.
+Neither opens over LumenEyeGuard's cover (`X50Menu.eyeCovered`). `test/run.sh` runs
 on the two layered at `apps/LumenProjector` of a linked copy of the tree. The text below predates the move: a class it
 names is in one of the two folders.
 

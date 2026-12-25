@@ -21,7 +21,9 @@ import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.recents.RecentsActivity;
+import org.lumen.system.FirstSetup;
 import org.lumen.ui.TvFocus;
+import org.lumen.voice.MicKey;
 
 /**
  * The projector keys of the X50 remotes (framework global keys, LumenPowerOverlay res/xml/global_keys.xml, send
@@ -51,7 +53,8 @@ import org.lumen.ui.TvFocus;
  *  - TV_NETWORK (IR KEYSTONE, LENS): the menu on its keystone page.
  *  The places a remote key opens (TV_NETWORK, the picture keys below, the key actions of PanelReceiver) carry
  *  MenuRequest.key: BACK on that page closes the menu at once, as stock newsettings closes a page a key opened.
- *  - SEARCH (voice F5): Lumen Home voice search, push-to-talk (DOWN opens, UP = MIC_UP), the Z9X HomeSearch protocol.
+ *  - SEARCH (voice F5): the voice assistant while the key is held, without a speech recogniser Lumen Home's search
+ *    (lumen-voice MicKey, X50VoiceHost).
  *  - TV_SATELLITE_SERVICE (AMBIENT, stock screen saver key): the screen saver now (Lumen equivalent of Ambient mode).
  *  - TV_TERRESTRIAL_ANALOG / _DIGITAL, TV_SATELLITE / _BS / _CS (stock app slots VIDEO0..4, Chinese apps): the app list.
  *  - TV_AUDIO_DESCRIPTION (stock MUSIC_SOUNDERMODE 64): stock com.xgimi.soundermodeservice (NewSounderMode) turns the
@@ -77,11 +80,6 @@ public final class KeyReceiver extends BroadcastReceiver {
     /** One hold = one long gear action, even when the remote reports it as a held SETTINGS and as its MENU scancode. */
     static final long LONG_ONCE_MS = 1_200;
     private static long sLastLongAt = -LONG_ONCE_MS;
-    static final String HOME = "org.lumen.home";
-    static final String ACTION_VOICE = "org.lumen.home.action.VOICE_SEARCH";
-    static final String ACTION_MIC_UP = "org.lumen.home.action.MIC_UP";
-
-    private static volatile boolean sMicDown;
 
     @Override public void onReceive(Context c, Intent i) {
         if (!Intent.ACTION_GLOBAL_BUTTON.equals(i.getAction()) || !App.isX50()) return;
@@ -143,8 +141,7 @@ public final class KeyReceiver extends BroadcastReceiver {
                 if (up) keyMenu(c, MenuRow.AUTO_KEYSTONE);
                 return;
             case KeyEvent.KEYCODE_SEARCH:
-                if (down && e.getRepeatCount() == 0) voice(c);
-                else if (up && sMicDown) micUp(c);
+                MicKey.key(c, e, beganAsleep, FirstSetup.done(c));
                 return;
             case KeyEvent.KEYCODE_TV_SATELLITE_SERVICE:
                 if (up) dream(c);
@@ -321,23 +318,6 @@ public final class KeyReceiver extends BroadcastReceiver {
         }
     }
 
-    /** Push-to-talk voice search in Lumen Home (org.lumen.home.permission.MIC, signature: same g0111 platform key). */
-    private static void voice(Context c) {
-        Intent v = new Intent(ACTION_VOICE).setPackage(HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                .putExtra("held", true).putExtra("down_uptime", SystemClock.uptimeMillis());
-        sMicDown = start(c, v) || start(c, new Intent(android.app.SearchManager.INTENT_ACTION_GLOBAL_SEARCH).setPackage(HOME));
-    }
-
-    private static void micUp(Context c) {
-        sMicDown = false;
-        try {
-            c.sendBroadcast(new Intent(ACTION_MIC_UP).setPackage(HOME).putExtra("up_uptime", SystemClock.uptimeMillis()));
-        } catch (RuntimeException ex) {
-            Log.w(App.TAG, "MIC_UP: " + ex);
-        }
-    }
-
     /** The screen saver now (Lumen Ambient equivalent): SystemUI Somnambulator, else nothing. */
     private static void dream(Context c) {
         PowerManager pm = c.getSystemService(PowerManager.class);
@@ -355,7 +335,6 @@ public final class KeyReceiver extends BroadcastReceiver {
         }
     }
 
-    /** The package of the activity in front (REAL_GET_TASKS; the app is android.uid.system), null when unknown. */
     /** The package of the default home screen (Lumen Home), null when none resolves. */
     static String homePackage(Context c) {
         try {
@@ -368,6 +347,7 @@ public final class KeyReceiver extends BroadcastReceiver {
         }
     }
 
+    /** The package of the activity in front (REAL_GET_TASKS; the app is android.uid.system), null when unknown. */
     static String topPackage(Context c) {
         ComponentName top = top(c);
         return top == null ? null : top.getPackageName();

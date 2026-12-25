@@ -76,6 +76,7 @@ section general
   -- language_time
   screen settings.language
   screen settings.date_time
+  choice voice.language [system, ru, en, uk, kk, de, fr, es, it, pt, pl, tr, zh, ja, ko, ar]
   -- power
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
@@ -93,7 +94,11 @@ section general
   screen settings.remote_keys
   toggle settings.remote_quiet
   choice settings.gear_key [quick_menu, picture]
+  toggle voice.speak
+  screen voice.key
   -- apps_devices
+  choice settings.launcher [lumen, classic]
+  screen settings.recents
   screen settings.casting
   screen settings.parental
   -- more

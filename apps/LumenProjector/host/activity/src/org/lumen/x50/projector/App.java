@@ -176,6 +176,11 @@ public final class App extends Application implements org.lumen.about.AboutHost 
             Log.e(TAG, "game menu install", t);
         }
         try {
+            org.lumen.voice.Assistant.install(this, new X50VoiceHost());   // the mic key: the assistant, or Lumen Home's search
+        } catch (Throwable t) {
+            Log.e(TAG, "voice assistant install", t);
+        }
+        try {
             org.lumen.projector.panel.ProjectorMenu.installKeys(this);   // remote keys given a professional setting
         } catch (Throwable t) {
             Log.e(TAG, "professional settings keys", t);

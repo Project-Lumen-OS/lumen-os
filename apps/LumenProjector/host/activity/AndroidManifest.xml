@@ -69,6 +69,9 @@
          grant SCAN / CONNECT to itself where this app carries the platform key and the default grant did not run -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <!-- the voice assistant (apps/core/lumen-voice) asks the speech recogniser, which needs the caller to hold
+         RECORD_AUDIO; self-granted at the first mic press (GRANT_RUNTIME_PERMISSIONS above) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- apps/core/lumen-stats: the statistics ping (HTTPS) with the serial (Build.getSerial, signature|privileged) -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -209,6 +212,13 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The voice key's text field (All settings, General, Voice assistant): the menu cannot hold a text field with
+             the keyboard. Not exported, no launcher entry. -->
+        <activity
+            android:name="org.lumen.voice.VoiceKeyActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- Recent apps on the long press of Home, as in the core manifest: the ASSIST target of the ASSISTANT role
              (invocation_type 5 = the long press; any other assist goes to Lumen Home's search). -->
         <activity
