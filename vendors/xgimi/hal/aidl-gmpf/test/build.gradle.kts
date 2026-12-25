@@ -3,6 +3,7 @@
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
 //                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
+//                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 // The scripts in features/ and stereo/ are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")
@@ -20,3 +21,5 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/robolectric"))
+
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0130/hal", "devices/g0147/hal") }

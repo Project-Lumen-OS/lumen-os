@@ -2,6 +2,7 @@
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
+//                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -17,3 +18,5 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/robolectric"))
+
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal") }
