@@ -9,11 +9,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.qr.QrView;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
-import org.lumen.setup.ui.Pill;
 import org.lumen.setup.ui.Ui;
-import org.lumen.qr.QrView;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -86,10 +86,10 @@ public class AliceStep extends Step {
             col.addView(c, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_TOP));
         }
         LinearLayout btns = Ui.hbox(ctx());
-        mContinue = new Pill(ctx(), s(R.string.action_continue), false);
+        mContinue = Ui.button(ctx(), s(R.string.action_continue), false);
         mContinue.setOnClickListener(x -> host.next("next"));
         btns.addView(mContinue);
-        Pill skip = new Pill(ctx(), s(R.string.action_skip), false);
+        PillButton skip = Ui.button(ctx(), s(R.string.action_skip), false);
         skip.setOnClickListener(x -> host.next("skip"));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
@@ -101,7 +101,7 @@ public class AliceStep extends Step {
         return v;
     }
 
-    private Pill mContinue;
+    private PillButton mContinue;
 
     @Override
     public View initialFocus() { return mContinue; }

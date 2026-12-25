@@ -15,16 +15,16 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
+import org.lumen.qr.QrView;
 import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.Sys;
 import org.lumen.setup.net.Gservices;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Pill;
-import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.Ui;
-import org.lumen.qr.QrView;
+import org.lumen.ui.page.PaneRow;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 import java.io.IOException;
@@ -110,7 +110,7 @@ public class GoogleStep extends Step {
         return mWaiting; // ignore BACK while Google's screens are starting
     }
 
-    private LinearLayout btnRow(Pill a, Pill b) {
+    private LinearLayout btnRow(PillButton a, PillButton b) {
         LinearLayout btns = Ui.hbox(ctx());
         btns.addView(a);
         if (b != null) {
@@ -125,21 +125,14 @@ public class GoogleStep extends Step {
         mPage = P_MAIN;
         // the design notes: Sign in (focused), Cannot sign in?, a line, Skip
         LinearLayout v = Ui.vbox(ctx());
-        Row sign = new Row(ctx(), s(R.string.google_sign_in));
-        sign.startIcon(new Icon(ctx(), Icon.PERSON), 32);
-        sign.subtitle(s(R.string.google_sign_in_sub));
-        sign.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(32), Ui.px(32));
+        PaneRow sign = Ui.row(ctx(), R.drawable.lumen_ic_person, s(R.string.google_sign_in), s(R.string.google_sign_in_sub)).withMark(Ui.chevron(ctx()));
         sign.setOnClickListener(x -> signIn());
         v.addView(sign, rowLp());
-        Row help = new Row(ctx(), s(R.string.google_help));
-        help.startIcon(new Icon(ctx(), Icon.INFO), 32);
-        help.subtitle(s(R.string.google_help_sub));
-        help.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(32), Ui.px(32));
+        PaneRow help = Ui.row(ctx(), R.drawable.lumen_ic_info, s(R.string.google_help), s(R.string.google_help_sub)).withMark(Ui.chevron(ctx()));
         help.setOnClickListener(x -> showHelp());
         v.addView(help, rowLp());
         v.addView(Ui.separator(ctx()));
-        Row skip = new Row(ctx(), s(R.string.action_skip));
-        skip.startIcon(new Icon(ctx(), Icon.FORWARD), 32);
+        PaneRow skip = Ui.row(ctx(), R.drawable.lumen_ic_arrow_forward, s(R.string.action_skip), null);
         skip.setOnClickListener(x -> host.next("skip"));
         v.addView(skip, rowLp());
         v.setLayoutParams(pageLp(340));
@@ -149,7 +142,7 @@ public class GoogleStep extends Step {
     private void showWait() {
         mPage = P_WAIT;
         LinearLayout v = Ui.hbox(ctx());
-        Icon sp = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
+        StateIcon sp = new StateIcon(ctx(), R.drawable.lumen_ic_progress, Ui.TEXT);
         v.addView(sp, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT_DIM);
         t.setText(s(R.string.working));
@@ -169,9 +162,9 @@ public class GoogleStep extends Step {
         TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         t.setText(s(R.string.google_signed_in, mAccount));
         card.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(new Icon(ctx(), Icon.DONE).color(Ui.OK), new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
+        card.addView(new StateIcon(ctx(), R.drawable.lumen_ic_check_circle, Ui.OK), new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         v.addView(card);
-        Pill cont = new Pill(ctx(), s(R.string.action_continue), true);
+        PillButton cont = Ui.button(ctx(), s(R.string.action_continue), true);
         cont.setOnClickListener(x -> host.next("next"));
         v.addView(btnRow(cont, null), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
         showPage(v, cont);
@@ -181,22 +174,20 @@ public class GoogleStep extends Step {
         mPage = P_FAILED;
         LinearLayout v = Ui.vbox(ctx());
         LinearLayout head = Ui.hbox(ctx());
-        head.addView(new Icon(ctx(), Icon.ALERT).color(Ui.ERROR), new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
+        head.addView(new StateIcon(ctx(), R.drawable.lumen_ic_alert, Ui.ERROR), new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.ERROR);
         t.setText(s(R.string.google_failed));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_WAIT));
         head.addView(t, tl);
         v.addView(head);
-        Pill again = new Pill(ctx(), s(R.string.net_try_again), true);
+        PillButton again = Ui.button(ctx(), s(R.string.net_try_again), true);
         again.setOnClickListener(x -> signIn());
-        Pill skip = new Pill(ctx(), s(R.string.action_skip), false);
+        PillButton skip = Ui.button(ctx(), s(R.string.action_skip), false);
         skip.setOnClickListener(x -> host.next("skip"));
         v.addView(btnRow(again, skip), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED_TOP));
         if (mHelp) {
-            Row help = new Row(ctx(), s(R.string.google_help));
-            help.startIcon(new Icon(ctx(), Icon.INFO), 32);
-            help.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(32), Ui.px(32));
+            PaneRow help = Ui.row(ctx(), R.drawable.lumen_ic_info, s(R.string.google_help), null).withMark(Ui.chevron(ctx()));
             help.setOnClickListener(x -> showHelp());
             v.addView(help, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED));
         }
@@ -231,7 +222,7 @@ public class GoogleStep extends Step {
         dec.setTextIsSelectable(false);
         col.addView(dec, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_D));
         col.addView(hex, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_TOP));
-        Pill back = new Pill(ctx(), s(R.string.action_back), true);
+        PillButton back = Ui.button(ctx(), s(R.string.action_back), true);
         back.setOnClickListener(x -> leaveHelp());
         col.addView(btnRow(back, null), Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_FAILED));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

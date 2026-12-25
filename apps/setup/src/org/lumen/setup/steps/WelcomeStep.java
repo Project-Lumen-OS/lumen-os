@@ -4,7 +4,6 @@ package org.lumen.setup.steps;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import com.android.internal.app.LocalePicker;
 
@@ -14,12 +13,11 @@ import org.lumen.setup.Langs;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.Sys;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.ScrollBox;
-import org.lumen.setup.ui.Sheet;
 import org.lumen.setup.ui.Ui;
 import org.lumen.setup.ui.Wordmark;
+import org.lumen.ui.page.Ask;
+import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
@@ -88,20 +86,14 @@ public class WelcomeStep extends Step {
         if (InstallOffer.available(host)) list.addView(installRow(), rowLp());
         for (int i : Langs.order(sel)) {
             final String tag = Langs.TAGS[i];
-            Row r = new Row(ctx(), Langs.NAMES[i]);
-            r.title.setTextLocale(Locale.forLanguageTag(tag));
-            r.end(new Icon(ctx(), i == sel ? Icon.RADIO_ON : Icon.RADIO_OFF), Ui.px(32), Ui.px(32));
+            PaneRow r = Ui.row(ctx(), 0, Langs.NAMES[i], null).titleIn(Locale.forLanguageTag(tag)).withMark(Ui.radio(ctx(), i == sel));
             if (i == sel) mFocus = r;
             final boolean isCurrent = i == sel;
             r.setOnClickListener(v -> pick(Locale.forLanguageTag(tag), isCurrent));
             list.addView(r, rowLp());
         }
-        Row more = new Row(ctx(), s(R.string.lang_more));
-        more.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(32), Ui.px(32));
-        if (sel < 0) {
-            more.subtitle(Langs.nativeName(cur));
-            mFocus = more;
-        }
+        PaneRow more = Ui.row(ctx(), 0, s(R.string.lang_more), sel < 0 ? Langs.nativeName(cur) : null).withMark(Ui.chevron(ctx()));
+        if (sel < 0) mFocus = more;
         more.setOnClickListener(v -> showMore());
         list.addView(more, rowLp());
         LinearLayout v = Ui.vbox(ctx());
@@ -114,17 +106,11 @@ public class WelcomeStep extends Step {
      * under the title. The texts are the installer's own (one translation); an older installer without the short
      * line gives its long one on two lines.
      */
-    private Row installRow() {
-        Row offer = new Row(ctx(), InstallOffer.text(host, "offer_title", "Install Lumen OS permanently"));
-        offer.startIcon(new Icon(ctx(), Icon.INSTALL), 32);
-        String sub = InstallOffer.text(host, "offer_short", null);
-        if (sub == null) {
-            sub = InstallOffer.text(host, "offer_sub", "");
-        } else {
-            offer.subtitleLines(1);
-        }
-        offer.subtitle(sub);
-        offer.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(32), Ui.px(32));
+    private PaneRow installRow() {
+        String brief = InstallOffer.text(host, "offer_short", null);
+        PaneRow offer = Ui.row(ctx(), R.drawable.lumen_ic_install, InstallOffer.text(host, "offer_title", "Install Lumen OS permanently"),
+                brief != null ? brief : InstallOffer.text(host, "offer_sub", "")).withMark(Ui.chevron(ctx()));
+        if (brief != null) offer.secondLines(1);
         offer.setOnClickListener(v -> host.startActivity(InstallOffer.intent()));
         return offer;
     }
@@ -198,26 +184,18 @@ public class WelcomeStep extends Step {
             host.main.post(() -> {
                 if (host.current() != this) return;
                 // Lumen OS without Google: no Google apps to name in the hint
-                Sheet sh = new Sheet(ctx(), s(R.string.lang_more), s(Sys.installed(host, Sys.PKG_GMS)
-                        ? R.string.lang_more_hint : R.string.lang_more_hint_nogms));
-                LinearLayout list = sh.addList();
-                View first = null;
                 Locale cur = host.getResources().getConfiguration().getLocales().get(0);
+                List<Ask.Choice> all = new ArrayList<>();
                 for (int idx : order) {
                     Locale l = locs.get(idx);
-                    Row r = new Row(ctx(), names.get(idx));
-                    r.title.setTextLocale(l);
-                    r.end(new Icon(ctx(), l.equals(cur) ? Icon.RADIO_ON : Icon.RADIO_OFF), Ui.px(32), Ui.px(32));
-                    if (l.equals(cur)) first = r;
-                    r.setOnClickListener(v -> {
-                        sh.dismiss();
-                        pick(l, l.equals(cur));
-                    });
-                    list.addView(r, rowLp());
-                    if (first == null && list.getChildCount() == 1) first = r;
+                    Ask.Choice c = new Ask.Choice(names.get(idx)).in(l).mark(Ui.radio(ctx(), l.equals(cur)));
+                    all.add(l.equals(cur) ? c.current() : c);
                 }
-                sh.addButton(s(R.string.action_cancel), false, v -> sh.dismiss());
-                host.showSheet(sh, first);
+                host.ask().choose(s(R.string.lang_more), s(Sys.installed(host, Sys.PKG_GMS) ? R.string.lang_more_hint : R.string.lang_more_hint_nogms),
+                        all, s(R.string.action_cancel), n -> {
+                            Locale l = locs.get(order.get(n));
+                            pick(l, l.equals(cur));
+                        });
             });
         });
     }

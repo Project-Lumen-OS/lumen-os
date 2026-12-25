@@ -27,6 +27,7 @@ import android.widget.TextView;
 
 import com.android.internal.app.LocalePicker;
 
+import org.lumen.icons.StateIcon;
 import org.lumen.setup.net.NetMon;
 import org.lumen.setup.net.TimeZones;
 import org.lumen.setup.net.TzLookup;
@@ -42,13 +43,12 @@ import org.lumen.setup.steps.ThemeStep;
 import org.lumen.setup.steps.WelcomeStep;
 import org.lumen.setup.ui.AuroraView;
 import org.lumen.setup.ui.Dots;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Sheet;
 import org.lumen.setup.ui.Ui;
 import org.lumen.setup.ui.Wordmark;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.page.Ask;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 
@@ -123,8 +123,8 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     private boolean mReduced;
     private boolean mUiBuilt;
     private boolean mStarted;
-    private Sheet mSheet;
-    private View mFocusBeforeSheet;
+    /** The question card over the step. */
+    private Ask mAsk;
     private boolean mBackFired;
     private final Runnable mBackHold = () -> {
         mBackFired = true;
@@ -520,6 +520,8 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         lf.setMarginStart(Ui.px(Theme.Space.MARGIN));
         lf.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_SETUP_E);
         mRoot.addView(mFoot, lf);
+        mAsk = new Ask(this, Ui.P);
+        mRoot.addView(mAsk, match());
         if (mFrame == null) {
             mFrame = new FrameLayout(this);
             setContentView(mFrame);
@@ -544,7 +546,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         w.setGravity(Gravity.CENTER);
         w.setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.BG, Theme.Alpha.SURFACE_SETUP));
         w.setClickable(true);
-        Icon sp = new Icon(this, Icon.SPINNER).color(Ui.TEXT);
+        StateIcon sp = new StateIcon(this, R.drawable.lumen_ic_progress, Ui.TEXT);
         w.addView(sp, new LinearLayout.LayoutParams(Ui.px(64), Ui.px(64)));
         TextView t = Ui.text(this, Theme.Text.BODY, Ui.TEXT_DIM);
         t.setText(R.string.working);
@@ -650,7 +652,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     private void show(int index, boolean forward) {
         Step old = current();
         if (old != null) old.onExit();
-        dismissSheet();
+        hideAsk();
         Step s = mSteps.get(index);
         mCur = index;
         mStepEnter = SystemClock.elapsedRealtime();
@@ -805,41 +807,32 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         });
     }
 
-    // ------------------------------------------------------------------ sheets
+    // ------------------------------------------------------------------ questions
 
-    public void showSheet(Sheet s, View focus) {
-        dismissSheet();
-        mSheet = s;
-        mFocusBeforeSheet = getCurrentFocus();
-        mSplit.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        mFull.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        s.setOnDismiss(() -> {
-            if (mSheet == s) mSheet = null;
-            mSplit.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            mFull.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            View f = mFocusBeforeSheet;
-            mFocusBeforeSheet = null;
-            if (f != null && f.isAttachedToWindow()) f.requestFocus();
-            else if (mContent != null) mContent.requestFocus();
+    /** The card for the next question. While it is up the step below takes no focus, whatever comes in from the network. */
+    public Ask ask() {
+        mAsk.hide();
+        View before = getCurrentFocus();
+        ViewGroup[] below = {mSplit, mFull};
+        for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        mAsk.whenClosed(() -> {
+            for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            Ask.giveBack(before, () -> {
+                if (mContent != null) mContent.requestFocus();
+            });
         });
-        s.show(mRoot, focus);
+        return mAsk;
     }
 
-    public void dismissSheet() {
-        if (mSheet != null) mSheet.dismiss();
-        mSheet = null;
+    private void hideAsk() {
+        if (mAsk != null) mAsk.hide();
     }
 
     private void showSkipDialog() {
         if (mFinishing || mLauncherOnly) return;
         L.i("skip dialog (BACK held " + SKIP_HOLD_MS / 1000 + " s)");
-        Sheet sh = new Sheet(this, getString(R.string.skip_setup_title), getString(R.string.skip_setup_text));
-        android.widget.TextView cancel = sh.addButton(getString(R.string.action_cancel), true, v -> sh.dismiss());
-        sh.addButton(getString(R.string.skip_setup_confirm), false, v -> {
-            sh.dismiss();
-            safeFinish("user");
-        });
-        showSheet(sh, cancel);
+        ask().confirmLoss(getText(R.string.skip_setup_title), getText(R.string.skip_setup_text), getText(R.string.skip_setup_confirm),
+                getText(R.string.action_cancel), () -> safeFinish("user"));
     }
 
     // ------------------------------------------------------------------ keys
@@ -848,9 +841,10 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (mAurora != null) mAurora.poke();
         if (mFinishing) return true;
-        Step cur = mSheet == null ? current() : null;
-        if (cur != null && cur.onKey(e)) return true;
         int code = e.getKeyCode();
+        if (mAsk != null && mAsk.shown()) return code == KeyEvent.KEYCODE_BACK ? mAsk.dispatchKeyEvent(e) : super.dispatchKeyEvent(e);
+        Step cur = current();
+        if (cur != null && cur.onKey(e)) return true;
         if (code == KeyEvent.KEYCODE_BACK) {
             // hidden skip: BACK held 8 s. A timer from the first DOWN works for IR repeats,
             // HID repeats and remotes that send no repeats at all.
@@ -881,10 +875,6 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     }
 
     private void handleBack() {
-        if (mSheet != null) {
-            dismissSheet();
-            return;
-        }
         if (SystemClock.uptimeMillis() < mInputBlockedUntil) return;
         Step s = current();
         if (s != null && s.onBack()) return;
@@ -959,7 +949,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         Step s = current();
         if (s == null) return;
         int[] focus = ThemeFade.focusPath(mRoot);
-        dismissSheet();
+        hideAsk();
         s.onExit();
         mContent = null;
         FrameLayout old = mRoot;
@@ -985,7 +975,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     private void rebindCurrent() {
         Step s = current();
         if (s == null || mContent == null) return;
-        dismissSheet();
+        hideAsk();
         s.onExit();
         View old = mContent;
         ViewGroup parent = (ViewGroup) old.getParent();
@@ -1031,7 +1021,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mFinishing = true;
         Step s = current();
         if (s != null) s.onExit();
-        dismissSheet();
+        hideAsk();
         main.removeCallbacks(mRemotePrefetch);
         showWorking();
         final Context app = getApplicationContext();

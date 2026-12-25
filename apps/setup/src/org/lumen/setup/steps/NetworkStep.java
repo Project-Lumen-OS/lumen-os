@@ -19,23 +19,21 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
 import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.net.ListState;
 import org.lumen.setup.net.WifiUtil;
 import org.lumen.setup.ui.Field;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Pill;
-import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.ScrollBox;
-import org.lumen.setup.ui.SwitchView;
 import org.lumen.setup.ui.Ui;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
+import org.lumen.ui.page.PaneRow;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
@@ -71,13 +69,13 @@ public class NetworkStep extends Step {
     // list page
     private LinearLayout mRows;
     private TextView mListStatus;
-    private Icon mListSpinner;
+    private StateIcon mListSpinner;
     private View mListHead, mHeader, mEmpty, mRetry, mSep, mManual, mListPage;
     private ScrollBox mBox;
     /** The user moved the focus on the list page: from then on the list never moves it by itself. */
     private boolean mUserMoved;
     private int mListState = -1;
-    private final Map<String, Row> mRowBySsid = new HashMap<>();
+    private final Map<String, PaneRow> mRowBySsid = new HashMap<>();
     private final Map<String, WifiUtil.Ap> mAps = new HashMap<>();
     private final List<String> mOrder = new ArrayList<>();
     private boolean mScanSeen;
@@ -113,7 +111,7 @@ public class NetworkStep extends Step {
     // status page
     private TextView mStTitle;
     private TextView mStText;
-    private Icon mStIcon;
+    private StateIcon mStIcon;
     private TextView mStMsg;
     private LinearLayout mStButtons;
 
@@ -301,7 +299,7 @@ public class NetworkStep extends Step {
         card.setBackground(Ui.card(Theme.Radius.TILE_SETUP));
         card.setPadding(Ui.px(Theme.Space.CARD_PAD_H_SETUP_DONE), Ui.px(Theme.Space.CARD_PAD_V), Ui.px(Theme.Space.CARD_PAD_H_SETUP_DONE), Ui.px(Theme.Space.CARD_PAD_V));
         boolean eth = host.net != null && host.net.defaultIsEthernet();
-        Icon ic = new Icon(ctx(), eth ? Icon.ETHERNET : Icon.WIFI).color(Ui.TEXT);
+        StateIcon ic = new StateIcon(ctx(), eth ? R.drawable.lumen_ic_lan : bars(4), Ui.TEXT);
         card.addView(ic, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         TextView t = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         t.setText(s(R.string.net_connected, currentName()));
@@ -310,16 +308,16 @@ public class NetworkStep extends Step {
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_CONNECTED));
         card.addView(t, tl);
-        Icon ok = new Icon(ctx(), Icon.DONE).color(Ui.OK);
+        StateIcon ok = new StateIcon(ctx(), R.drawable.lumen_ic_check_circle, Ui.OK);
         card.addView(ok, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         v.addView(card, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout btns = Ui.hbox(ctx());
-        Pill cont = new Pill(ctx(), s(R.string.action_continue), true);
+        PillButton cont = Ui.button(ctx(), s(R.string.action_continue), true);
         cont.setOnClickListener(x -> {
             host.state.setOffline(false);
             host.next("next");
         });
-        Pill change = new Pill(ctx(), s(R.string.net_change), false);
+        PillButton change = Ui.button(ctx(), s(R.string.net_change), false);
         change.setOnClickListener(x -> showList());
         btns.addView(cont);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -341,7 +339,7 @@ public class NetworkStep extends Step {
         // Wi-Fi switching on / first scan: a status line with the turning icon
         LinearLayout head = Ui.hbox(ctx());
         head.setPaddingRelative(Ui.px(Theme.Space.PAGE_PAD_H_SETUP_FIELD), 0, 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_LIST));
-        mListSpinner = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
+        mListSpinner = new StateIcon(ctx(), R.drawable.lumen_ic_progress, Ui.TEXT);
         head.addView(mListSpinner, new LinearLayout.LayoutParams(Ui.px(32), Ui.px(32)));
         mListStatus = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT_DIM);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -354,7 +352,7 @@ public class NetworkStep extends Step {
         empty.setPaddingRelative(Ui.px(Theme.Space.LIST_PAD_SETUP_EMPTY), 0, Ui.px(Theme.Space.LIST_PAD_SETUP_EMPTY), Ui.px(Theme.Space.LIST_PAD_SETUP_LIST_EMPTY));
         FrameLayout disc = new FrameLayout(ctx());
         disc.setBackground(Ui.roundRect(org.lumen.ui.Palette.alpha(Ui.TEXT, Ui.P.dark ? Theme.Alpha.TINT : Theme.Alpha.TINT_SETUP_LIST), Theme.Radius.PILL));
-        Icon off = new Icon(ctx(), Icon.WIFI_OFF).color(Ui.TEXT);
+        StateIcon off = new StateIcon(ctx(), R.drawable.lumen_ic_wifi_off, Ui.TEXT);
         disc.addView(off, new FrameLayout.LayoutParams(Ui.px(52), Ui.px(52), Gravity.CENTER));
         empty.addView(disc, new LinearLayout.LayoutParams(Ui.px(104), Ui.px(104)));
         TextView et = Ui.text(ctx(), Theme.Text.TITLE, Ui.TEXT);
@@ -376,8 +374,7 @@ public class NetworkStep extends Step {
         mOrder.clear();
 
         LinearLayout acts = Ui.vbox(ctx());
-        Row retry = new Row(ctx(), s(R.string.action_search_again));
-        retry.startIcon(new Icon(ctx(), Icon.REFRESH), 32);
+        PaneRow retry = Ui.row(ctx(), R.drawable.lumen_ic_refresh, s(R.string.action_search_again), null);
         retry.setOnClickListener(x -> {
             L.i("wifi: search again");
             mScanSeen = false;
@@ -388,13 +385,11 @@ public class NetworkStep extends Step {
         acts.addView(retry, rowLp());
         mSep = Ui.separator(ctx());
         acts.addView(mSep);
-        Row manual = new Row(ctx(), s(R.string.net_add_manual));
-        manual.startIcon(new Icon(ctx(), Icon.PLUS), 32);
+        PaneRow manual = Ui.row(ctx(), R.drawable.lumen_ic_add, s(R.string.net_add_manual), null);
         manual.setOnClickListener(x -> showManual());
         mManual = manual;
         acts.addView(manual, rowLp());
-        Row later = new Row(ctx(), s(R.string.net_later));
-        later.startIcon(new Icon(ctx(), Icon.FORWARD), 32);
+        PaneRow later = Ui.row(ctx(), R.drawable.lumen_ic_arrow_forward, s(R.string.net_later), null);
         later.setOnClickListener(x -> {
             host.state.setOffline(!online());
             host.next(online() ? "next" : "skip");
@@ -511,7 +506,7 @@ public class NetworkStep extends Step {
         for (int i = mOrder.size() - 1; i >= 0; i--) {
             String ssid = mOrder.get(i);
             if (!now.containsKey(ssid)) {
-                Row r = mRowBySsid.get(ssid);
+                PaneRow r = mRowBySsid.get(ssid);
                 if (r != null && r == focused) continue;
                 if (r != null) mRows.removeView(r);
                 mRowBySsid.remove(ssid);
@@ -522,11 +517,10 @@ public class NetworkStep extends Step {
         mAps.putAll(now);
         int insertAt = mOrder.size();
         for (WifiUtil.Ap a : aps) {
-            Row r = mRowBySsid.get(a.ssid);
+            PaneRow r = mRowBySsid.get(a.ssid);
             if (r == null) {
                 if (mOrder.size() >= MAX_ROWS) continue;
-                r = new Row(ctx(), a.ssid);
-                r.startIcon(new Icon(ctx(), Icon.WIFI), 32);
+                r = Ui.row(ctx(), 0, a.ssid, null);
                 r.setTag(a.ssid);
                 final String ssid = a.ssid;
                 r.setOnClickListener(x -> onNetworkClicked(ssid));
@@ -535,13 +529,17 @@ public class NetworkStep extends Step {
                 mRowBySsid.put(a.ssid, r);
                 mOrder.add(a.ssid);
             }
-            Icon ic = (Icon) r.getChildAt(0);
-            ic.level(a.bars()).locked(a.secured());
+            r.setIcon(ctx().getDrawable(bars(a.bars())));
             String sub = a.ssid.equals(connected) ? s(R.string.net_ok) : a.saved ? s(R.string.net_saved)
                     : a.secured() ? s(R.string.net_secured) : s(R.string.net_open);
-            r.subtitle(sub);
+            r.setSecond(sub);
         }
         updateListStatus();
+    }
+
+    /** The icon of a signal: 1 to 4 bars. */
+    private static int bars(int n) {
+        return n >= 4 ? R.drawable.lumen_ic_wifi_4 : n == 3 ? R.drawable.lumen_ic_wifi_3 : n == 2 ? R.drawable.lumen_ic_wifi_2 : R.drawable.lumen_ic_wifi_1;
     }
 
     private void onNetworkClicked(String ssid) {
@@ -593,7 +591,7 @@ public class NetworkStep extends Step {
         fl.setMarginEnd(-Ui.px(org.lumen.setup.ui.Ring.INSET));
         v.addView(mPw, fl);
         LinearLayout err = Ui.hbox(ctx());
-        err.addView(new Icon(ctx(), Icon.ALERT).color(Ui.ERROR), new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30)));
+        err.addView(new StateIcon(ctx(), R.drawable.lumen_ic_alert, Ui.ERROR), new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30)));
         mPwError = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.ERROR);
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         el.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_PASSWORD));
@@ -604,21 +602,16 @@ public class NetworkStep extends Step {
         v.addView(err, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Theme.Space.SECTION_GAP_SETUP_PASSWORD - org.lumen.setup.ui.Ring.INSET));
         LinearLayout rows = Ui.vbox(ctx());
-        Row show = new Row(ctx(), s(R.string.net_show_password));
-        show.startIcon(new Icon(ctx(), Icon.VISIBILITY), 32);
-        SwitchView sw = new SwitchView(ctx());
-        show.end(sw, Ui.px(44), Ui.px(44));
+        PaneRow show = Ui.row(ctx(), R.drawable.lumen_ic_visibility, s(R.string.net_show_password), null).withSwitch(false);
         show.setOnClickListener(x -> {
-            sw.setOn(!sw.isOn(), true);
-            mPw.setPassword(true, sw.isOn());
+            show.setOn(!show.isOn());
+            mPw.setPassword(true, show.isOn());
         });
         rows.addView(show, rowLp());
-        Row connect = new Row(ctx(), s(R.string.net_connect));
-        connect.startIcon(new Icon(ctx(), Icon.WIFI_LINE), 32);
+        PaneRow connect = Ui.row(ctx(), R.drawable.lumen_ic_wifi, s(R.string.net_connect), null);
         connect.setOnClickListener(x -> submitPassword());
         rows.addView(connect, rowLp());
-        Row other = new Row(ctx(), s(R.string.net_choose_other));
-        other.startIcon(new Icon(ctx(), Icon.BACK), 32);
+        PaneRow other = Ui.row(ctx(), R.drawable.lumen_ic_arrow_back, s(R.string.net_choose_other), null);
         other.setOnClickListener(x -> showList());
         rows.addView(other, rowLp());
         v.addView(rows, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_PASSWORD));
@@ -662,10 +655,10 @@ public class NetworkStep extends Step {
         v.addView(t);
         mManSsid = new Field(ctx(), s(R.string.net_ssid_hint), false);
         v.addView(mManSsid, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_LIST));
-        Row sec = new Row(ctx(), s(R.string.net_security));
+        PaneRow sec = Ui.row(ctx(), 0, s(R.string.net_security), null);
         mManPw = new Field(ctx(), s(R.string.net_password_hint), true);
         Runnable bindSec = () -> {
-            sec.value(mManSec == WifiUtil.SEC_OPEN ? s(R.string.net_security_none) : s(R.string.net_security_wpa));
+            sec.setSecond(mManSec == WifiUtil.SEC_OPEN ? s(R.string.net_security_none) : s(R.string.net_security_wpa));
             mManPw.setVisibility(mManSec == WifiUtil.SEC_OPEN ? View.GONE : View.VISIBLE);
         };
         sec.setOnClickListener(x -> {
@@ -679,9 +672,9 @@ public class NetworkStep extends Step {
         mManError.setVisibility(View.GONE);
         v.addView(mManError, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_LIST));
         LinearLayout btns = Ui.hbox(ctx());
-        Pill connect = new Pill(ctx(), s(R.string.net_connect), true);
+        PillButton connect = Ui.button(ctx(), s(R.string.net_connect), true);
         connect.setOnClickListener(x -> submitManual());
-        Pill cancel = new Pill(ctx(), s(R.string.action_cancel), false);
+        PillButton cancel = Ui.button(ctx(), s(R.string.action_cancel), false);
         cancel.setOnClickListener(x -> showList());
         btns.addView(connect);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -741,7 +734,7 @@ public class NetworkStep extends Step {
         mANewConfig = networkId < 0;
         L.i("wifi connect ssid_hash=" + L.hash(ssid) + " sec=" + sec + (hidden ? " hidden" : "") + " start");
         showStatusPage();
-        setStatus(Icon.SPINNER, s(R.string.net_connecting), null);
+        setStatus(R.drawable.lumen_ic_progress, s(R.string.net_connecting), null);
         host.bg.execute(() -> {
             try {
                 List<WifiConfiguration> saved = w.getPrivilegedConfiguredNetworks();
@@ -795,18 +788,18 @@ public class NetworkStep extends Step {
                 if (!mAShownCaptive) {
                     mAShownCaptive = true;
                     L.i("wifi connect ssid_hash=" + L.hash(mASsid) + " captive portal");
-                    setStatus(Icon.ALERT, s(R.string.net_captive), null);
+                    setStatus(R.drawable.lumen_ic_alert, s(R.string.net_captive), null);
                     buttons(s(R.string.net_captive_open), v -> openCaptive(), s(R.string.net_choose_other), v -> chooseOther());
                 }
             } else if (onTarget) {
                 if (mAOnTarget == 0) {
                     mAOnTarget = now;
-                    setStatus(Icon.SPINNER, s(R.string.net_checking), null);
+                    setStatus(R.drawable.lumen_ic_progress, s(R.string.net_checking), null);
                 }
                 if (!mAShownNoInternet && now - mAOnTarget > NO_INTERNET_MS) {
                     mAShownNoInternet = true;
                     L.i("wifi connect ssid_hash=" + L.hash(mASsid) + " result=no_internet");
-                    setStatus(Icon.ALERT, s(R.string.net_no_internet), null);
+                    setStatus(R.drawable.lumen_ic_alert, s(R.string.net_no_internet), null);
                     buttons(s(R.string.action_continue), v -> {
                         cancelAttempt("continue_without_internet");
                         host.state.setOffline(true);
@@ -850,7 +843,7 @@ public class NetworkStep extends Step {
         L.i("wifi connect ssid_hash=" + L.hash(mASsid) + " result=ok ms=" + (now - mAStart));
         mActive = false;
         host.state.setOffline(false);
-        setStatus(Icon.CHECK, s(R.string.net_ok), null);
+        setStatus(R.drawable.lumen_ic_check_circle, s(R.string.net_ok), null);
         if (mStButtons != null) mStButtons.removeAllViews();
         host.main.postDelayed(() -> {
             if (host.current() == this && mPage == P_STATUS && !mActive) host.next("next");
@@ -887,7 +880,7 @@ public class NetworkStep extends Step {
         mActive = false;
         host.main.removeCallbacks(mPoll);
         if (forget) forgetIfNew();
-        setStatus(Icon.ALERT, s(R.string.net_cant_connect), null);
+        setStatus(R.drawable.lumen_ic_alert, s(R.string.net_cant_connect), null);
         buttons(s(R.string.net_try_again), v -> startAttempt(mASsid, mASec, mAPw, mAHidden, mANetId),
                 s(R.string.net_choose_other), v -> chooseOther());
     }
@@ -930,7 +923,7 @@ public class NetworkStep extends Step {
         mStTitle.setEllipsize(TextUtils.TruncateAt.END);
         v.addView(mStTitle);
         LinearLayout row = Ui.hbox(ctx());
-        mStIcon = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
+        mStIcon = new StateIcon(ctx(), R.drawable.lumen_ic_progress, Ui.TEXT);
         row.addView(mStIcon, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         mStText = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -943,7 +936,7 @@ public class NetworkStep extends Step {
         mStButtons = Ui.hbox(ctx());
         v.addView(mStButtons, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
         // focus holder while connecting: a quiet Cancel
-        Pill cancel = new Pill(ctx(), s(R.string.action_cancel), false);
+        PillButton cancel = Ui.button(ctx(), s(R.string.action_cancel), false);
         cancel.setOnClickListener(x -> chooseOther());
         mStButtons.addView(cancel);
         showPage(v, cancel);
@@ -951,8 +944,8 @@ public class NetworkStep extends Step {
 
     private void setStatus(int icon, String text, String msg) {
         if (mStIcon == null) return;
-        int col = icon == Icon.CHECK || icon == Icon.DONE ? Ui.OK : icon == Icon.ALERT ? Ui.ERROR : Ui.TEXT;
-        mStIcon.type(icon == Icon.CHECK ? Icon.DONE : icon).color(col);
+        int col = icon == R.drawable.lumen_ic_check_circle ? Ui.OK : icon == R.drawable.lumen_ic_alert ? Ui.ERROR : Ui.TEXT;
+        mStIcon.show(icon, col);
         mStText.setTextColor(col);
         mStText.setText(text);
         mStMsg.setText(msg == null ? "" : msg);
@@ -962,11 +955,11 @@ public class NetworkStep extends Step {
     private void buttons(String a, View.OnClickListener la, String b, View.OnClickListener lb) {
         if (mStButtons == null) return;
         mStButtons.removeAllViews();
-        Pill pa = new Pill(ctx(), a, true);
+        PillButton pa = Ui.button(ctx(), a, true);
         pa.setOnClickListener(la);
         mStButtons.addView(pa);
         if (b != null) {
-            Pill pb = new Pill(ctx(), b, false);
+            PillButton pb = Ui.button(ctx(), b, false);
             pb.setOnClickListener(lb);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             cl.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));

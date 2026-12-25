@@ -11,12 +11,11 @@ import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.ThemeChoice;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.ThemePreview;
 import org.lumen.setup.ui.Ui;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeMode;
+import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -68,9 +67,7 @@ public class ThemeStep extends Step {
         mFocus = null;
         for (int i = 0; i < ThemeChoice.ORDER.length; i++) {
             final ThemeMode m = ThemeChoice.ORDER[i];
-            Row r = new Row(ctx(), s(label(m)));
-            if (m == ThemeMode.AUTO) r.subtitle(s(R.string.theme_auto_sub));
-            r.end(new Icon(ctx(), i == first ? Icon.RADIO_ON : Icon.RADIO_OFF), Ui.px(32), Ui.px(32));
+            PaneRow r = Ui.row(ctx(), 0, s(label(m)), m == ThemeMode.AUTO ? s(R.string.theme_auto_sub) : null).withMark(Ui.radio(ctx(), i == first));
             r.setOnFocusChangeListener((x, f) -> {
                 if (f) mPreview.show(ThemeChoice.lightShare(m), true);
             });

@@ -1,2 +1,4 @@
 # R classes of the shared modules whose code reads their own resources (./gradlew app)
 org.lumen.icons
+# the picture of the remote (apps/core/lumen-remote-art)
+org.lumen.remote.art

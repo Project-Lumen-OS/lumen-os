@@ -10,12 +10,12 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
 import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.SetupState;
 import org.lumen.setup.Sys;
-import org.lumen.setup.ui.Icon;
 import org.lumen.setup.ui.LauncherPreview;
 import org.lumen.setup.ui.Ring;
 import org.lumen.setup.ui.Ui;
@@ -130,7 +130,7 @@ public class LauncherStep extends Step {
         }
         // the choice mark sits at the end of the caption: on the picture it covered the header of the home screen
         head.addView(new View(ctx()), new LinearLayout.LayoutParams(0, 1, 1f));
-        Icon radio = new Icon(ctx(), chosen ? Icon.RADIO_ON : Icon.RADIO_OFF).color(Ui.TEXT);
+        StateIcon radio = new StateIcon(ctx(), chosen ? R.drawable.lumen_ic_radio_on : R.drawable.lumen_ic_radio_off, Ui.TEXT);
         head.addView(radio, new LinearLayout.LayoutParams(Ui.px(36), Ui.px(36)));
         c.addView(head, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_A));
         TextView dd = Ui.text(ctx(), Theme.Text.BODY, Ui.TEXT_DIM);

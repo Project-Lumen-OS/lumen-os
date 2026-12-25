@@ -8,11 +8,12 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
 import org.lumen.setup.Bridge;
 import org.lumen.setup.L;
 import org.lumen.setup.Langs;
@@ -22,12 +23,11 @@ import org.lumen.setup.SetupState;
 import org.lumen.setup.Sys;
 import org.lumen.setup.net.TimeZones;
 import org.lumen.setup.ui.Field;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Pill;
-import org.lumen.setup.ui.Row;
 import org.lumen.setup.ui.ScrollBox;
-import org.lumen.setup.ui.Sheet;
 import org.lumen.setup.ui.Ui;
+import org.lumen.ui.page.Ask;
+import org.lumen.ui.page.PaneRow;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
@@ -49,9 +49,9 @@ public class DoneStep extends Step {
     /** The projector's own names when the bridge sends none (the first one is the default name). */
     private static final String[] DEFAULT_NAMES = {"XGIMI Z9X", "Z9X"};
 
-    private Row mTz;
-    private Row mName;
-    private Pill mStart;
+    private PaneRow mTz;
+    private PaneRow mName;
+    private PillButton mStart;
 
     public DoneStep(SetupActivity h) {
         super(h);
@@ -103,14 +103,12 @@ public class DoneStep extends Step {
             info(list, R.string.done_google, acc != null ? acc : s(R.string.done_not_signed_in));
         }
 
-        mTz = new Row(ctx(), s(R.string.done_timezone)).kv("");
-        mTz.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(30), Ui.px(30));
+        mTz = Ui.fact(ctx(), s(R.string.done_timezone), null).withMark(Ui.chevron(ctx()));
         mTz.setOnClickListener(x -> pickTimeZone());
         list.addView(mTz, rowLp());
         bindTz();
 
-        mName = new Row(ctx(), s(R.string.done_name)).kv("");
-        mName.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(30), Ui.px(30));
+        mName = Ui.fact(ctx(), s(R.string.done_name), null).withMark(Ui.chevron(ctx()));
         mName.setOnClickListener(x -> pickName());
         list.addView(mName, rowLp());
         bindName();
@@ -118,10 +116,10 @@ public class DoneStep extends Step {
         if (Sys.hasLumenHome(host) || Sys.hasClassic(host)) {
             String l = host.state.launcher();
             if (l == null) l = Sys.defaultLauncher(host);
-            Row home = new Row(ctx(), s(R.string.done_home))
-                    .kv(SetupState.LAUNCHER_CLASSIC.equals(l) ? s(R.string.launcher_classic) : s(R.string.launcher_lumen));
+            PaneRow home = Ui.fact(ctx(), s(R.string.done_home),
+                    SetupState.LAUNCHER_CLASSIC.equals(l) ? s(R.string.launcher_classic) : s(R.string.launcher_lumen));
             if (Sys.hasLumenHome(host) && Sys.hasClassic(host)) {
-                home.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(30), Ui.px(30));
+                home.withMark(Ui.chevron(ctx()));
                 home.setOnClickListener(x -> host.goTo(LauncherStep.ID));
             } else {
                 home.setFocusable(false);
@@ -131,15 +129,15 @@ public class DoneStep extends Step {
 
         String blobs = Sys.prop("sys.lumen.blobs", "");
         if (!blobs.isEmpty() && !"ok".equals(blobs)) {
-            list.addView(note(Icon.ALERT, s(R.string.done_blobs_missing)), rowLp());
+            list.addView(note(s(R.string.done_blobs_missing)), rowLp());
         }
         if (!online) {
-            list.addView(note(Icon.ALERT, s(Sys.installed(host, Sys.PKG_GMS) ? R.string.done_offline_hint
+            list.addView(note(s(Sys.installed(host, Sys.PKG_GMS) ? R.string.done_offline_hint
                     : R.string.done_offline_hint_nogms)), rowLp());
         }
 
         v.addView(box, ScrollBox.lp(ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        mStart = new Pill(ctx(), s(R.string.done_start), false).icon(Icon.PLAY);
+        mStart = Ui.button(ctx(), s(R.string.done_start), false).icon(R.drawable.lumen_ic_play);
         mStart.setOnClickListener(x -> host.finishSetup());
         LinearLayout btns = Ui.hbox(ctx());
         btns.setPaddingRelative(Ui.px(Theme.Space.BUTTON_PAD_H_SETUP_START), 0, 0, 0);
@@ -152,17 +150,16 @@ public class DoneStep extends Step {
     public int rightTop() { return 206; }
 
     private void info(LinearLayout list, int label, String value) {
-        Row r = new Row(ctx(), s(label)).kv(value);
-        r.setFocusable(true);
+        PaneRow r = Ui.fact(ctx(), s(label), value);
         r.setClickable(false);
         list.addView(r, rowLp());
     }
 
-    private View note(int icon, String text) {
+    private View note(String text) {
         LinearLayout n = Ui.hbox(ctx());
         n.setGravity(Gravity.TOP);
         n.setPadding(Ui.px(Theme.Space.PAGE_PAD_H_SETUP_NOTE), Ui.px(Theme.Space.PAGE_PAD_V_SETUP_NOTE_TOP), Ui.px(Theme.Space.PAGE_PAD_H_SETUP_NOTE), Ui.px(Theme.Space.PAGE_PAD_V_SETUP_NOTE));
-        n.addView(new Icon(ctx(), icon).color(Ui.TEXT_DIM), new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30)));
+        n.addView(new StateIcon(ctx(), R.drawable.lumen_ic_alert, Ui.TEXT_DIM), new LinearLayout.LayoutParams(Ui.px(30), Ui.px(30)));
         TextView t = Ui.body(ctx(), text, Theme.Text.BODY);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
@@ -196,7 +193,7 @@ public class DoneStep extends Step {
         String id = TimeZone.getDefault().getID();
         String label = TimeZones.label(id);
         boolean detected = !"none".equals(host.state.tzSource()) && !host.state.tzManual();
-        mTz.value(detected ? s(R.string.done_tz_detected, label) : label);
+        mTz.setSecond(detected ? s(R.string.done_tz_detected, label) : label);
     }
 
     private void pickTimeZone() {
@@ -211,64 +208,35 @@ public class DoneStep extends Step {
                     pickRegion();
                     return;
                 }
-                showZoneSheet(zones, true);
+                showZones(zones, true);
             });
         });
     }
 
-    private void showZoneSheet(List<String> zones, boolean withAll) {
-        Sheet sh = new Sheet(ctx(), s(R.string.tz_pick_title), null);
-        LinearLayout list = sh.addList();
+    private void showZones(List<String> zones, boolean withAll) {
         String cur = TimeZone.getDefault().getID();
-        View focus = null;
+        List<Ask.Choice> all = new ArrayList<>();
         for (String id : zones) {
-            Row r = new Row(ctx(), TimeZones.label(id));
-            if (id.equals(cur)) {
-                r.end(new Icon(ctx(), Icon.CHECK), Ui.px(32), Ui.px(32));
-                focus = r;
-            }
-            r.setOnClickListener(x -> {
-                sh.dismiss();
-                applyTz(id);
-            });
-            list.addView(r, rowLp());
-            if (focus == null && list.getChildCount() == 1) focus = r;
+            Ask.Choice c = new Ask.Choice(TimeZones.label(id)).mark(Ui.radio(ctx(), id.equals(cur)));
+            all.add(id.equals(cur) ? c.current() : c);
         }
-        if (withAll) {
-            Row all = new Row(ctx(), s(R.string.tz_all));
-            all.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(28), Ui.px(28));
-            all.setOnClickListener(x -> {
-                sh.dismiss();
-                host.main.postDelayed(this::pickRegion, 160);
-            });
-            list.addView(all, rowLp());
-            if (focus == null) focus = all;
-        }
-        sh.addButton(s(R.string.action_cancel), false, x -> sh.dismiss());
-        host.showSheet(sh, focus);
+        if (withAll) all.add(new Ask.Choice(s(R.string.tz_all)).mark(Ui.chevron(ctx())));
+        host.ask().choose(s(R.string.tz_pick_title), null, all, s(R.string.action_cancel), n -> {
+            if (n < zones.size()) applyTz(zones.get(n));
+            else pickRegion();
+        });
     }
 
     private void pickRegion() {
-        Sheet sh = new Sheet(ctx(), s(R.string.tz_all), null);
-        LinearLayout list = sh.addList();
-        View first = null;
-        for (String region : TimeZones.regions()) {
-            Row r = new Row(ctx(), region);
-            r.end(new Icon(ctx(), Icon.CHEVRON), Ui.px(28), Ui.px(28));
-            r.setOnClickListener(x -> {
-                sh.dismiss();
-                host.bg.execute(() -> {
-                    List<String> zones = TimeZones.forRegion(region);
-                    host.main.post(() -> {
-                        if (host.current() == this) showZoneSheet(zones, false);
-                    });
-                });
+        List<String> regions = TimeZones.regions();
+        List<Ask.Choice> all = new ArrayList<>();
+        for (String region : regions) all.add(new Ask.Choice(region).mark(Ui.chevron(ctx())));
+        host.ask().choose(s(R.string.tz_all), null, all, s(R.string.action_cancel), n -> host.bg.execute(() -> {
+            List<String> zones = TimeZones.forRegion(regions.get(n));
+            host.main.post(() -> {
+                if (host.current() == this) showZones(zones, false);
             });
-            list.addView(r, rowLp());
-            if (first == null) first = r;
-        }
-        sh.addButton(s(R.string.action_cancel), false, x -> sh.dismiss());
-        host.showSheet(sh, first);
+        }));
     }
 
     private void applyTz(String id) {
@@ -313,85 +281,49 @@ public class DoneStep extends Step {
     }
 
     private void bindName() {
-        if (mName != null) mName.value(currentName());
+        if (mName != null) mName.setSecond(currentName());
     }
 
     private void pickName() {
-        Sheet sh = new Sheet(ctx(), s(R.string.name_pick_title), null);
-        LinearLayout list = sh.addList();
         String cur = currentName();
         List<String> options = new ArrayList<>(Arrays.asList(ownNames()));
         options.addAll(Arrays.asList(s(R.string.name_projector), s(R.string.name_living_room),
                 s(R.string.name_bedroom), s(R.string.name_cinema), s(R.string.name_office)));
-        View focus = null;
-        boolean matched = false;
+        boolean own = !options.contains(cur);
+        List<Ask.Choice> all = new ArrayList<>();
         for (String o : options) {
-            Row r = new Row(ctx(), o);
-            if (o.equals(cur)) {
-                r.end(new Icon(ctx(), Icon.CHECK), Ui.px(32), Ui.px(32));
-                focus = r;
-                matched = true;
-            }
-            r.setOnClickListener(x -> {
-                sh.dismiss();
-                applyName(o);
-            });
-            list.addView(r, rowLp());
-            if (focus == null && list.getChildCount() == 1) focus = r;
+            Ask.Choice c = new Ask.Choice(o).mark(Ui.radio(ctx(), o.equals(cur)));
+            all.add(o.equals(cur) ? c.current() : c);
         }
-        Row other = new Row(ctx(), s(R.string.name_other));
-        if (!matched) {
-            other.subtitle(cur);
-            other.end(new Icon(ctx(), Icon.CHECK), Ui.px(32), Ui.px(32));
-            focus = other;
-        }
-        other.setOnClickListener(x -> {
-            sh.dismiss();
-            host.main.postDelayed(() -> nameField(cur), 160);
+        Ask.Choice other = new Ask.Choice(s(R.string.name_other)).second(own ? cur : null).mark(Ui.radio(ctx(), own));
+        all.add(own ? other.current() : other);
+        host.ask().choose(s(R.string.name_pick_title), null, all, s(R.string.action_cancel), n -> {
+            if (n < options.size()) applyName(options.get(n));
+            else nameField(cur);
         });
-        list.addView(other, rowLp());
-        sh.addButton(s(R.string.action_cancel), false, x -> sh.dismiss());
-        host.showSheet(sh, focus);
     }
 
     private void nameField(String cur) {
-        Sheet sh = new Sheet(ctx(), s(R.string.name_pick_title), null);
-        Field f = new Field(ctx(), s(R.string.name_hint), false);
-        f.setText(cur);
-        f.setSelection(f.length());
-        f.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(32)});
-        sh.body.addView(f, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        Runnable ok = () -> {
-            String n = Bridge.cleanName(f.getText().toString());
-            if (n == null) {
-                f.requestFocus();
-                return;
-            }
-            f.hideIme();
-            sh.dismiss();
-            applyName(n);
-        };
-        f.setOnEditorActionListener((tv, id, ev) -> {
-            if (id == EditorInfo.IME_ACTION_DONE || ev != null) {
-                ok.run();
-                return true;
-            }
-            return false;
-        });
-        sh.addButton(s(R.string.action_continue), true, x -> ok.run());
-        sh.addButton(s(R.string.action_cancel), false, x -> {
-            f.hideIme();
-            sh.dismiss();
-        });
-        host.showSheet(sh, f);
-        f.postDelayed(f::showIme, 300);
+        Ask ask = host.ask();
+        ask.form(s(R.string.name_pick_title), null, new Ask.Field[] {new Ask.Field(null, cur, s(R.string.name_hint)).max(32)},
+                s(R.string.action_continue), s(R.string.action_cancel), typed -> {
+                    String n = Bridge.cleanName(typed[0]);
+                    if (n == null) return s(R.string.name_hint);
+                    ask.hide();
+                    applyName(n);
+                    return null;
+                });
+        View field = ask.findFocus();
+        ask.postDelayed(() -> {
+            if (ask.shown() && field != null) host.getSystemService(InputMethodManager.class).showSoftInput(field, InputMethodManager.SHOW_IMPLICIT);
+        }, 300);
     }
 
     /** Through the bridge (device_name + Bluetooth name; Cast and AirPlay follow device_name). */
     private void applyName(String name) {
         String n = Bridge.cleanName(name);
         if (n == null) return;
-        if (mName != null) mName.value(n);
+        if (mName != null) mName.setSecond(n);
         host.bg.execute(() -> {
             Bundle r = Bridge.setDeviceNameSync(host, n);
             if (!Bridge.ok(r)) {

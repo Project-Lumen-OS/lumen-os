@@ -12,17 +12,17 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
+import org.lumen.remote.art.RemoteArt;
 import org.lumen.setup.Bridge;
 import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.RemoteSearch;
 import org.lumen.setup.SetupActivity;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Pill;
-import org.lumen.setup.ui.RemoteArt;
 import org.lumen.setup.ui.Ui;
 import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemPages;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -48,10 +48,10 @@ public class RemoteStep extends Step {
     private RemoteArt mArt;
     private TextView mStatus;
     private TextView mBody;
-    private Icon mStatusIcon;
-    private Pill mSkip;
-    private Pill mOther;
-    private Pill mRetry;
+    private StateIcon mStatusIcon;
+    private PillButton mSkip;
+    private PillButton mOther;
+    private PillButton mRetry;
     /** Holds the focus without a mark while the step waits for OK on the remote. */
     private LinearLayout mCol;
     private boolean mShownOk;
@@ -89,7 +89,7 @@ public class RemoteStep extends Step {
     public View createContent() {
         LinearLayout v = Ui.hbox(ctx());
         v.setGravity(Gravity.TOP);
-        mArt = new RemoteArt(ctx());
+        mArt = new RemoteArt(ctx(), Ui.P.dark);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(Ui.px(175), Ui.px(600));
         al.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_A));
         v.addView(mArt, al);
@@ -100,7 +100,7 @@ public class RemoteStep extends Step {
         mCol = col;
         mShownOk = false;
         LinearLayout st = Ui.hbox(ctx());
-        mStatusIcon = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT);
+        mStatusIcon = new StateIcon(ctx(), R.drawable.lumen_ic_progress, Ui.TEXT);
         st.addView(mStatusIcon, new LinearLayout.LayoutParams(Ui.px(40), Ui.px(40)));
         mStatus = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         mStatus.setMaxLines(2);
@@ -113,13 +113,13 @@ public class RemoteStep extends Step {
         col.addView(mBody, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_C));
 
         LinearLayout btns = Ui.hbox(ctx());
-        mRetry = new Pill(ctx(), s(R.string.action_search_again), false).icon(Icon.REFRESH);
+        mRetry = Ui.button(ctx(), s(R.string.action_search_again), false).icon(R.drawable.lumen_ic_refresh);
         mRetry.setOnClickListener(x -> retry());
-        mSkip = new Pill(ctx(), s(R.string.action_skip), false);
+        mSkip = Ui.button(ctx(), s(R.string.action_skip), false);
         mSkip.setOnClickListener(x -> {
             if (host.current() == this) host.next(mConnected ? "next" : "skip");
         });
-        Pill other = new Pill(ctx(), s(R.string.remote_other), false).icon(Icon.BLUETOOTH);
+        PillButton other = Ui.button(ctx(), s(R.string.remote_other), false).icon(R.drawable.lumen_ic_bluetooth);
         other.setOnClickListener(x -> {
             if (!SystemPages.open(host, SettingsPage.BLUETOOTH)) L.w("bt settings: no way opens Remotes & Accessories");
         });
@@ -281,21 +281,21 @@ public class RemoteStep extends Step {
         mArt.setAwaitOk(ok);
         switch (st) {
             case CONNECTED:
-                status(Icon.DONE, Ui.OK, s(R.string.remote_connected), s(R.string.remote_press_ok));
+                status(R.drawable.lumen_ic_check_circle, Ui.OK, s(R.string.remote_connected), s(R.string.remote_press_ok));
                 break;
             case NOT_FOUND:
-                status(Icon.ALERT, Ui.ERROR, s(R.string.remote_not_found), s(R.string.remote_not_found_hint));
+                status(R.drawable.lumen_ic_alert, Ui.ERROR, s(R.string.remote_not_found), s(R.string.remote_not_found_hint));
                 L.i("remote: not found in " + RemoteSearch.TIMEOUT_MS / 1000 + " s");
                 break;
             case FOUND:
                 // the design notes: the check, "Found remote XGIMI RC" in the success colour, the lit OK key
-                status(Icon.DONE, Ui.OK, s(R.string.remote_found, mSearch.name()), s(R.string.remote_press_ok));
+                status(R.drawable.lumen_ic_check_circle, Ui.OK, s(R.string.remote_found, mSearch.name()), s(R.string.remote_press_ok));
                 break;
             case WAKE:
-                status(Icon.SPINNER, Ui.TEXT, s(R.string.remote_wake), s(R.string.remote_later_hint));
+                status(R.drawable.lumen_ic_progress, Ui.TEXT, s(R.string.remote_wake), s(R.string.remote_later_hint));
                 break;
             default:
-                status(Icon.SPINNER, Ui.TEXT, s(R.string.remote_searching), s(R.string.remote_later_hint));
+                status(R.drawable.lumen_ic_progress, Ui.TEXT, s(R.string.remote_searching), s(R.string.remote_later_hint));
         }
         mRetry.setVisibility(lost ? View.VISIBLE : View.GONE);
         mOther.setVisibility(lost || ok ? View.GONE : View.VISIBLE);
@@ -316,7 +316,7 @@ public class RemoteStep extends Step {
     }
 
     private void status(int icon, int color, CharSequence text, CharSequence body) {
-        mStatusIcon.type(icon).color(color);
+        mStatusIcon.show(icon, color);
         mStatus.setTextColor(color);
         mStatus.setText(text);
         mBody.setText(body);

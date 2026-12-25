@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
 import org.lumen.ui.theme.Theme;
 
 
@@ -15,7 +16,7 @@ import org.lumen.ui.theme.Theme;
  * Tile of the picture step: a 52 px icon at the top, the name
  * (24 / 620) and an optional line (20 / 520, text3) at the bottom, surface fill; focused it scales 1.06 and gets the
  * card ring ({@link Ring}, drawn in its own margin so nothing clips it). A busy tile keeps its focus, ignores clicks
- * and looks dimmed, as a busy Row.
+ * and looks dimmed.
  */
 public class Tile extends LinearLayout {
     public static final int W = 300, H = 208;
@@ -32,7 +33,7 @@ public class Tile extends LinearLayout {
         int in = Ui.px(Ring.INSET);
         setPadding(in + Ui.px(Theme.Space.PAGE_PAD_H_SETUP_TILE), in + Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TILE_TOP), in + Ui.px(Theme.Space.PAGE_PAD_H_SETUP_TILE), in + Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TILE));
         setBackground(new Ring(Ui.SURFACE, Ui.P.dark ? 0 : Ui.PANEL_LINE, Theme.Radius.TILE_SETUP));
-        Icon i = new Icon(c, icon).color(Ui.TEXT);
+        StateIcon i = new StateIcon(c, icon, Ui.TEXT);
         addView(i, new LayoutParams(Ui.px(52), Ui.px(52)));
         addView(new android.view.View(c), new LayoutParams(1, 0, 1f));
         title = Ui.text(c, Theme.Text.LABEL, Ui.TEXT);

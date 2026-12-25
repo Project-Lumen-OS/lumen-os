@@ -2,7 +2,6 @@
 package org.lumen.setup.ui;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -14,16 +13,17 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
+import org.lumen.setup.R;
 import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
+import org.lumen.ui.page.PaneRow;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.ThemeDimen;
-
-import java.util.IdentityHashMap;
-import java.util.Map;
-import org.lumen.ui.theme.TextStyle;
 
 /**
  * Lumen 2.0 look of the wizard, a thin facade over the theme (org.lumen.ui.theme, the same
@@ -35,17 +35,10 @@ import org.lumen.ui.theme.TextStyle;
 public final class Ui {
     private Ui() {}
 
-    public static final int[] FOCUSED = {android.R.attr.state_focused};
-    public static final int[] PRESSED = {android.R.attr.state_pressed};
-    public static final int[] SELECTED = {android.R.attr.state_selected};
-    public static final int[] EMPTY = {};
-
-
     /** The palette on screen, cached once per process (a theme change restarts the wizard's views). */
     public static Palette P = LumenTheme.LIGHT;
     // the palette roles under the names the steps use
-    public static int BG, BG_BOTTOM, SURFACE, SURFACE2, TEXT, TEXT_DIM, TEXT3, FOCUS, FOCUS_TEXT, ACCENT,
-            ACCENT_STRONG, ERROR, OK, PANEL, PANEL_LINE, RING, RING_GAP, BUTTON_IDLE, LINE, FIELD_LINE;
+    public static int BG, BG_BOTTOM, SURFACE, TEXT, TEXT_DIM, TEXT3, ACCENT, ERROR, OK, PANEL_LINE, RING, RING_GAP, LINE, FIELD_LINE;
 
     private static float sScale = 1f;
     private static int sDensityDpi;
@@ -57,21 +50,15 @@ public final class Ui {
         BG = P.bg;
         BG_BOTTOM = P.bgLow;
         SURFACE = P.surface;
-        SURFACE2 = P.surface2;
         TEXT = P.text1;
         TEXT_DIM = P.text2;
         TEXT3 = P.text3;
-        FOCUS = P.focus;
-        FOCUS_TEXT = P.onFocus;
         ACCENT = P.accent;
-        ACCENT_STRONG = P.accentOnBg;
         ERROR = P.error;
         OK = P.ok;
-        PANEL = P.panel;
         PANEL_LINE = P.panelLine;
         RING = P.ring;
         RING_GAP = P.ringGap;
-        BUTTON_IDLE = P.pill;
         LINE = Palette.alpha(P.text1, Theme.Alpha.HAIRLINE_SETUP_LINE);
         // the outline of an empty input field on the light field: at least 3:1 against every part of the field
         // (WCAG 1.4.11; the panel hairline is about 1.1:1, a white box on a white field)
@@ -104,12 +91,6 @@ public final class Ui {
 
     public static boolean isRtl(View v) { return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }
 
-    /** True when the view (or its parent, for duplicateParentState children) is drawn focused. */
-    public static boolean focusedState(View v) {
-        for (int s : v.getDrawableState()) if (s == android.R.attr.state_focused) return true;
-        return false;
-    }
-
     /** Scales a view on focus (the design notes, 3.5): 160 ms in, 120 ms out; nothing with reduced motion. */
     public static void focusScale(View v, boolean focused, float scale) {
         if (reduced(v.getContext())) return;
@@ -120,20 +101,6 @@ public final class Ui {
     }
 
     // ------------------------------------------------------------------ text
-
-    public static ColorStateList focusText() {
-        return new ColorStateList(new int[][]{FOCUSED, EMPTY}, new int[]{FOCUS_TEXT, TEXT});
-    }
-
-    /** Secondary text: text3 at rest, on-focus at 75 % on the focus fill. */
-    public static ColorStateList focusTextDim() {
-        return new ColorStateList(new int[][]{FOCUSED, EMPTY}, new int[]{Palette.alpha(FOCUS_TEXT, Theme.Alpha.MUTED_SETUP), TEXT3});
-    }
-
-    /** Icons in a row: text2 at rest, on-focus when focused. */
-    public static ColorStateList focusIcon() {
-        return new ColorStateList(new int[][]{FOCUSED, EMPTY}, new int[]{FOCUS_TEXT, TEXT_DIM});
-    }
 
     public static TextView text(Context c, TextStyle s, int color) {
         TextView t = new TextView(c);
@@ -214,7 +181,7 @@ public final class Ui {
     public static View note(Context c, CharSequence s) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);
-        Icon i = new Icon(c, Icon.INFO).color(TEXT3);
+        StateIcon i = new StateIcon(c, R.drawable.lumen_ic_info, TEXT3);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px(28), px(28));
         ip.topMargin = px(Theme.Space.OFFSET);
         l.addView(i, ip);
@@ -225,6 +192,31 @@ public final class Ui {
         tp.setMarginStart(px(Theme.Space.ICON_GAP_SETUP_PASSWORD));
         l.addView(t, tp);
         return l;
+    }
+
+    /** A button of the wizard, the main one of its page or another. */
+    public static PillButton button(Context c, CharSequence label, boolean main) {
+        return new PillButton(c, P, label, main ? PillButton.Role.PRIMARY : PillButton.Role.SECONDARY);
+    }
+
+    /** A row of a list: an icon (0 = none), what it does and a second line (null = none). */
+    public static PaneRow row(Context c, int icon, CharSequence title, CharSequence second) {
+        return new PaneRow(c, P, PaneRow.Kind.LIST, icon == 0 ? null : c.getDrawable(icon), title, second);
+    }
+
+    /** A line of the summary: what it is and its value. */
+    public static PaneRow fact(Context c, CharSequence name, CharSequence value) {
+        return new PaneRow(c, P, PaneRow.Kind.FACT, null, name, value);
+    }
+
+    /** The radio button at the end of a choice. */
+    public static Drawable radio(Context c, boolean on) {
+        return c.getDrawable(on ? R.drawable.lumen_ic_radio_on : R.drawable.lumen_ic_radio_off);
+    }
+
+    /** The arrow at the end of a row that opens something. */
+    public static Drawable chevron(Context c) {
+        return c.getDrawable(R.drawable.lumen_ic_chevron_right);
     }
 
     /** The separator line of a list (text1 at 14 %, 28 px in from both sides). */
@@ -247,19 +239,7 @@ public final class Ui {
         return d;
     }
 
-    /** Focus fill with the focus shadow when focused, {@code idle} otherwise. */
-    public static Drawable focusBg(int idle, @ThemeDimen float radius, int strokeIdle) {
-        return new FocusFill(idle, strokeIdle, radius);
-    }
-
     public static Drawable roundRect(int color, @ThemeDimen float radius) { return round(color, radius); }
-
-    /** Opaque panel (sheets, dialogs): panel colour with its line. */
-    public static Drawable cardOpaque(@ThemeDimen float radius) {
-        GradientDrawable d = round(PANEL, radius);
-        d.setStroke(Math.max(1, px(1)), PANEL_LINE);
-        return d;
-    }
 
     /** A tile on the field (surface, the light theme's hairline). */
     public static Drawable card(@ThemeDimen float radius) {
@@ -294,6 +274,4 @@ public final class Ui {
         l.setClipToPadding(false);
         return l;
     }
-
-    public static View space(Context c) { return new View(c); }
 }

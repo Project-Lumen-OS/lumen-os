@@ -10,18 +10,17 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.icons.StateIcon;
 import org.lumen.setup.Bridge;
 import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
 import org.lumen.setup.ui.GridArt;
-import org.lumen.setup.ui.Icon;
-import org.lumen.setup.ui.Pill;
-import org.lumen.setup.ui.Row;
-import org.lumen.setup.ui.SwitchView;
 import org.lumen.setup.ui.Ring;
 import org.lumen.setup.ui.Tile;
 import org.lumen.setup.ui.Ui;
+import org.lumen.ui.page.PaneRow;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -45,12 +44,11 @@ public class PictureStep extends Step {
     private boolean mGaveUp;
     private boolean mFitSupported;
 
-    private Icon mStIcon;
+    private StateIcon mStIcon;
     private TextView mSt;
     private Tile mAf, mKst, mFit, mKstManual, mFocusManual;
-    private Row mPowerOnAf, mMoveAk;
-    private SwitchView mSwAf, mSwAk;
-    private Pill mContinue;
+    private PaneRow mPowerOnAf, mMoveAk;
+    private PillButton mContinue;
 
     public PictureStep(SetupActivity h) {
         super(h);
@@ -82,7 +80,7 @@ public class PictureStep extends Step {
         sub.setText(s(R.string.pic_subtitle));
         head.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
         LinearLayout st = Ui.hbox(ctx());
-        mStIcon = new Icon(ctx(), Icon.SPINNER).color(Ui.TEXT_DIM);
+        mStIcon = new StateIcon(ctx(), R.drawable.lumen_ic_progress, Ui.TEXT_DIM);
         st.addView(mStIcon, new LinearLayout.LayoutParams(Ui.px(28), Ui.px(28)));
         mSt = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT_DIM);
         mSt.setMaxLines(2);
@@ -96,9 +94,9 @@ public class PictureStep extends Step {
         root.addView(head, hl);
 
         LinearLayout tiles = Ui.hbox(ctx());
-        mAf = action(tiles, Icon.FOCUS, R.string.pic_af, () -> Bridge.afRun(host, this::onActionReply));
-        mKst = action(tiles, Icon.KEYSTONE, R.string.pic_kst, () -> Bridge.kstAuto(host, this::onActionReply));
-        mFit = action(tiles, Icon.FIT, R.string.pic_fit, () -> Bridge.kstFit(host, r -> {
+        mAf = action(tiles, R.drawable.lumen_ic_focus, R.string.pic_af, () -> Bridge.afRun(host, this::onActionReply));
+        mKst = action(tiles, R.drawable.lumen_ic_keystone, R.string.pic_kst, () -> Bridge.kstAuto(host, this::onActionReply));
+        mFit = action(tiles, R.drawable.lumen_ic_fit_screen, R.string.pic_fit, () -> Bridge.kstFit(host, r -> {
             if ("unsupported".equals(Bridge.err(r))) {
                 mFitSupported = false;
                 mFit.setVisibility(View.GONE);
@@ -106,18 +104,16 @@ public class PictureStep extends Step {
             onActionReply(r);
         }));
         mFit.setVisibility(mFitSupported ? View.VISIBLE : View.GONE);
-        mKstManual = action(tiles, Icon.TRANSFORM, R.string.pic_kst_manual, () -> Bridge.kstManual(host, this::onActionReply));
-        mFocusManual = action(tiles, Icon.FOCUS_WEAK, R.string.pic_focus_manual, () -> Bridge.focusManual(host, this::onActionReply));
+        mKstManual = action(tiles, R.drawable.lumen_ic_transform, R.string.pic_kst_manual, () -> Bridge.kstManual(host, this::onActionReply));
+        mFocusManual = action(tiles, R.drawable.lumen_ic_focus_weak, R.string.pic_focus_manual, () -> Bridge.focusManual(host, this::onActionReply));
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.setMarginStart(Ui.px(Theme.Space.MARGIN - Ring.INSET));
         tl.topMargin = Ui.px(TILES_Y - Ring.INSET);
         root.addView(tiles, tl);
 
         LinearLayout sw = Ui.vbox(ctx());
-        mSwAf = new SwitchView(ctx());
-        mPowerOnAf = toggle(sw, R.string.pic_poweron_af, mSwAf, Bridge.T_POWER_ON_AF);
-        mSwAk = new SwitchView(ctx());
-        mMoveAk = toggle(sw, R.string.pic_move_ak, mSwAk, Bridge.T_MOVE_AK);
+        mPowerOnAf = toggle(sw, R.string.pic_poweron_af, Bridge.T_POWER_ON_AF);
+        mMoveAk = toggle(sw, R.string.pic_move_ak, Bridge.T_MOVE_AK);
         mPowerOnAf.setVisibility(View.GONE);
         mMoveAk.setVisibility(View.GONE);
         FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(Ui.px(760), ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -125,7 +121,7 @@ public class PictureStep extends Step {
         wl.topMargin = Ui.px(SWITCHES_Y);
         root.addView(sw, wl);
 
-        mContinue = new Pill(ctx(), s(R.string.action_continue), false);
+        mContinue = Ui.button(ctx(), s(R.string.action_continue), false);
         mContinue.setOnClickListener(x -> host.next("next"));
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
@@ -151,15 +147,14 @@ public class PictureStep extends Step {
         return t;
     }
 
-    private Row toggle(LinearLayout card, int label, SwitchView sw, String name) {
-        Row row = new Row(ctx(), s(label));
-        row.end(sw, Ui.px(48), Ui.px(48));
+    private PaneRow toggle(LinearLayout card, int label, String name) {
+        PaneRow row = Ui.row(ctx(), 0, s(label), null).withSwitch(false);
         row.setOnClickListener(x -> {
-            boolean on = !sw.isOn();
-            sw.setOn(on, true);
+            boolean on = !row.isOn();
+            row.setOn(on);
             Bridge.toggleSet(host, name, on, r -> {
-                if (Bridge.ok(r) && r.containsKey(name)) sw.setOn(r.getBoolean(name), true);
-                else if (!Bridge.ok(r)) sw.setOn(!on, true);
+                if (Bridge.ok(r) && r.containsKey(name)) row.setOn(r.getBoolean(name));
+                else if (!Bridge.ok(r)) row.setOn(!on);
             });
         });
         card.addView(row, rowLp());
@@ -184,11 +179,11 @@ public class PictureStep extends Step {
         Bridge.togglesGet(host, r -> {
             if (!Bridge.ok(r) || mSwAf == null) return;
             if (r.containsKey(Bridge.T_POWER_ON_AF)) {
-                mSwAf.setOn(r.getBoolean(Bridge.T_POWER_ON_AF), false);
+                mPowerOnAf.setOn(r.getBoolean(Bridge.T_POWER_ON_AF), false);
                 mPowerOnAf.setVisibility(View.VISIBLE);
             }
             if (r.containsKey(Bridge.T_MOVE_AK)) {
-                mSwAk.setOn(r.getBoolean(Bridge.T_MOVE_AK), false);
+                mMoveAk.setOn(r.getBoolean(Bridge.T_MOVE_AK), false);
                 mMoveAk.setVisibility(View.VISIBLE);
             }
         });
@@ -271,17 +266,17 @@ public class PictureStep extends Step {
             if (row != null) row.setBusy(disabled);
         }
         if (mReady && !mBusy) {
-            mStIcon.type(Icon.DONE).color(Ui.OK);
+            mStIcon.show(R.drawable.lumen_ic_check_circle, Ui.OK);
             mSt.setText(s(R.string.pic_ready));
         } else if (mReady) {
-            mStIcon.type(Icon.SPINNER).color(Ui.TEXT_DIM);
+            mStIcon.show(R.drawable.lumen_ic_progress, Ui.TEXT_DIM);
             mSt.setText(s(R.string.pic_busy));
         } else if (mGaveUp) {
-            mStIcon.type(Icon.ALERT).color(Ui.TEXT_DIM);
+            mStIcon.show(R.drawable.lumen_ic_alert, Ui.TEXT_DIM);
             mSt.setText(s(R.string.pic_unavailable));
             if (mAf != null && mAf.isFocused()) mContinue.requestFocus();
         } else {
-            mStIcon.type(Icon.SPINNER).color(Ui.TEXT_DIM);
+            mStIcon.show(R.drawable.lumen_ic_progress, Ui.TEXT_DIM);
             mSt.setText(s(R.string.pic_starting));
         }
     }

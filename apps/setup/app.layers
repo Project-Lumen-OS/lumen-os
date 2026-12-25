@@ -7,6 +7,8 @@ module    lumen-common-strings
 module    lumen-system
 module    lumen-ui
 module    lumen-icons
+# the picture of the remote on the remote step
+module    lumen-remote-art
 # the one QR code of every Lumen app: Alice and the Google help page
 module    lumen-qr
 top       apps/setup
