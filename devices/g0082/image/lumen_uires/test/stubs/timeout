@@ -1,5 +1,0 @@
-#!/bin/sh
-# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Test stub of toybox timeout: 'timeout SECS cmd...' runs cmd.
-shift
-exec "$@"

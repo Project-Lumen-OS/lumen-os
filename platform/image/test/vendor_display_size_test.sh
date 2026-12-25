@@ -4,10 +4,8 @@
 # on a model's image, by an init model of the actions that touch it: the build.prop values, the rc files in init's
 # parse order (/system/etc/init, then /product/etc/init, file names sorted), the boot triggers early-init, init,
 # early-fs, fs, post-fs, late-fs, 'on <trigger> && property:K=V' (V '*' = any value), setprop with ${K} and ${K:-D}
-# (a missing ${K} fails the command, as in init), and the base's 'exec ... lumen_uires.sh fs', which publishes the
-# 1080p row on every image (kill switch ro.lumen.uires.allow=0: lumen_uires.sh 'fs'). The rc files of a model: the base
-# rc (devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc) plus every .rc that the plan of its image
-# (image-plan/layer/plans) places in etc/init.
+# (a missing ${K} fails the command, as in init). The rc files of a model: platform/image/ui_size.rc plus every .rc that
+# the plan of its image (image-plan/layer/plans) places in etc/init.
 #   sh platform/image/test/vendor_display_size_test.sh [ROOT]
 # Cases: KD11CN with its stock vendor value (3840x2160, /vendor/build.prop:196 of 1.1.52.6) keeps it; the same image
 # with a vendor that sets 1920x1080 or nothing gets 1920x1080 (the base's value); a model without the rc (g0111) keeps
@@ -19,7 +17,7 @@ case "$T" in *[!A-Za-z0-9._/-]*) echo "temp dir path has unusual characters: $T"
 trap 'rm -rf "$T"' EXIT
 PASS=0
 FAIL=0
-BASE_RC=$G/devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc
+BASE_RC=$G/platform/image/ui_size.rc
 
 # rcs CODE ROOT: the rc files of the model's image as "PARTITION PATH" lines in init's parse order
 rcs() {
@@ -73,9 +71,6 @@ boot() {
           if (L[i] ~ /^setprop /) {
             split(L[i], x, /[ \t]+/); FAILED = 0; val = expand(x[3])
             if (!FAILED && !(x[2] ~ /^ro\./ && (x[2] in P) && P[x[2]] != "")) P[x[2]] = val
-          } else if (L[i] ~ /^exec .*lumen_uires\.sh fs$/) {
-            P["sys.lumen.ui_res.display_size"] = "1920x1080"; P["sys.lumen.ui_res.resize_fb"] = "1"
-            P["sys.lumen.ui_res.size_override"] = "1920,1080"
           }
         }
       }

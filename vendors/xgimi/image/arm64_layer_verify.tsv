@@ -16,7 +16,7 @@
 *	add	system/lib64/libcodec2_soft_common.so	0:0	644	u:object_r:system_lib_file:s0	-
 #
 # the folders, init files, scripts, lists, permissions and input layouts of the layer (arm64_layer.tsv, same order);
-# LineageOS's UI resolution rc is replaced by the tree's
+# the UI size rc of LineageOS is replaced by the tree's
 *	add	system/etc/xgimi	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/lumen	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/lumen/gapps	0:0	755	u:object_r:system_file:s0	/
@@ -33,8 +33,7 @@
 *	add	system/etc/init/lumen_gapps_addon.rc	0:0	644	u:object_r:system_file:s0	lumen_gapps_addon.rc
 *	add	system/etc/xgimi/lumen_bootinfo.sh	0:0	755	u:object_r:system_file:s0	lumen_bootinfo.sh
 *	add	system/etc/xgimi/lumen_diag.sh	0:0	755	u:object_r:system_file:s0	lumen_diag.sh
-*	add	system/etc/lumen/lumen_uires.sh	0:0	755	u:object_r:system_file:s0	lumen_uires.sh
-*	replace	system/product/etc/init/init.lineage.atv.scaling.rc	init.lineage.atv.scaling.rc
+*	replace	system/product/etc/init/init.lineage.atv.scaling.rc	ui_size.rc
 *	add	system/etc/lumen/gapps_allow.txt	0:0	644	u:object_r:system_file:s0	gapps_allow.txt
 *	add	system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	0:0	644	u:object_r:system_file:s0	lumen-gapps-addon-sysconfig.xml
 *	add	system/etc/permissions/privapp-permissions-z9xhome.xml	0:0	644	u:object_r:system_file:s0	privapp-permissions-home.xml

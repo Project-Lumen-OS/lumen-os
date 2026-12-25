@@ -44,7 +44,7 @@ ro.product.product.model=JMGO N5S Ultra Max
 +ro.lumen.vendor=jmgo
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,
-# product_prop_v1.txt, lumen_uires/product_prop.txt, self_edition_props.txt), now written from this file on the arm64
+# product_prop_v1.txt, self_edition_props.txt), now written from this file on the arm64
 # base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
 # killer, the dex2oat threads, adb, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
 ro.build.characteristics=tv
@@ -59,7 +59,6 @@ bluetooth.device.class_of_device=44,4,60
 +ro.adb.secure=1
 +ro.lumen.report.url=
 +persist.bluetooth.disableabsvol=false
-+ro.lumen.uires.allow=0
 +ro.lumen.variant=public
 +ro.lumen.gms=0
 +ro.lumen.keys=release

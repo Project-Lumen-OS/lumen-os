@@ -35,7 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
 # the image Z9X 1.0.9, which installed projectors may still run
 BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "vendors/*/image/nui_fifo.rc",
-              "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc", "devices/g0082/image/lumen_uires/*.rc",
+              "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc",
               "release/ota/image/*.rc",
               # of the images for tests, which the build does not make yet
               "devices/*/image/lumen_perf.rc",
@@ -83,9 +83,6 @@ SHORT = {
     "update_verifier": "exec_start at zygote-start: the boot waits for it",
     "lumen_rescue_ok": "marks the boot good once",
     "lumen_bootinfo": "copies three boot values once",
-    "lumen_uires_pick": "picks the display mode once per start",
-    "lumen_uires_check": "ends once the mode is checked (or the display stayed off for its bound)",
-    "lumen_uires_watch": "ends at boot_completed or after its hang bound",
     "lumen_diag": "the base boot logger: ends 15 min after the start once healthy, 60 min at most",
     "lumen_earlylog": "diag images: 400 rounds (about an hour), then it exits",
     "lumen_escape": "ends at boot_completed or after 15 min (reboot into fastbootd)",
@@ -98,7 +95,6 @@ EXEC_START = {"update_verifier"}
 EXEC = {
     "/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh": "exec at a real power-off: init waits for it",
     "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
-    "/system/bin/sh /system/etc/lumen/lumen_uires.sh fs": "exec at 'on fs': binds the panel ini, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh load": "exec at post-fs-data: puts the carried XGIMI picture store "
         "in place once (well under 1 MiB) before the vendor opens it, init waits",

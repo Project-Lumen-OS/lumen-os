@@ -21,19 +21,9 @@ Checks (every failure is listed, exit 1 if any):
   updater   system/app/LumenUpdater/LumenUpdater.apk present, signed with the release platform key,
             sysconfig initial-package-state org.lumen.updater stopped="false"
   ota       (unless --no-ota-plumbing) the OTA init files of release/ota/image are in the tar, byte-identical
-  uires     (1.0.1) lumen_uires.sh and the replaced init.lineage.atv.scaling.rc byte-identical to
-            devices/g0082/image/lumen_uires; effective ro.surface_flinger.max_graphics_width/height 3840/2160;
-            ro.config.size_override, vendor.display-size and vendor.mstar.resize.framebuffer set once
-            by that rc and by no build.prop or other init file; effective ro.config.density_override is
-            the one value of every image (devices/_image/first_start_prop.txt, product build.prop) and
-            no init file sets it;
-            ro.lumen.build_id = lumen-<ro.lumen.version>-<yyyymmdd>[suffix]. 20261009c (4K default, the OSD
-            region by a RAM copy of the panel ini bound read-only at 'on fs'): the exec of
-            'lumen_uires.sh fs' is in 'on fs' of the PRODUCT rc (init's parse order puts it after the
-            vendor's tvconfig mount and before the MI daemon) and in no other init file; no other init
-            file or script of ours (system/etc/lumen, system/etc/xgimi) touches /vendor/tvconfig; no
-            XGIMI config in the image (no .ini member, nothing under vendor/ or system/vendor/, no
-            tvconfig path)
+  size      effective ro.surface_flinger.max_graphics_width/height 3840/2160 and ro.config.density_override, the one value of
+            every image (devices/_image/first_start_prop.txt, product build.prop), which no init file sets;
+            ro.lumen.build_id = lumen-<ro.lumen.version>-<yyyymmdd>[suffix]
   blobs     public: no MediaTek/XGIMI file (by sha256 over EVERY member, and by path), the codec
             placeholders exist with size 0 (0644, root, system_lib_file), no libcodec2store, no XGIMI
             audio file; lumen_blobs.sh / lumen_blobs.rc / blobs.conf / blobs_allow.txt and the replaced xgimi_compat.rc
@@ -155,15 +145,6 @@ OTA_FILES = {
     "lumen_rescue.rc": "system/etc/init/lumen_rescue.rc",
     "lumen_rescue.sh": "system/etc/lumen/lumen_rescue.sh",
 }
-# 1.0.1 UI resolution (devices/g0082/image/lumen_uires/README.md): devices/g0082/image/lumen_uires/<file> -> image path. The rc
-# replaces LineageOS's file of that path and is the only place that sets the mode props.
-UIRES = os.path.join(GSI, "devices", "g0082", "image", "lumen_uires")
-UIRES_FILES = {
-    "lumen_uires.sh": "system/etc/lumen/lumen_uires.sh",
-    "init.lineage.atv.scaling.rc": "system/product/etc/init/init.lineage.atv.scaling.rc",
-}
-# set by the uires rc only (ro.config.* can be set once; a build.prop line would beat the rc's choice)
-UIRES_MODE_PROPS = ("ro.config.size_override", "vendor.display-size", "vendor.mstar.resize.framebuffer")
 # the UI density: the one stock value of every image, a line of the first-start block (product build.prop, read
 # before any rc runs, so no init file can change it and none may try)
 DENSITY_PROP = "ro.config.density_override"
@@ -178,9 +159,8 @@ def first_start_density():
     except OSError:
         return None
 INIT_DIRS = ("system/etc/init/", "system/product/etc/init/", "system/system_ext/etc/init/")
-# our scripts (lumen_uires.sh is the only one that may touch /vendor/tvconfig)
+# our scripts
 SCRIPT_DIRS = ("system/etc/lumen/", "system/etc/xgimi/")
-UIRES_EXEC = "exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_uires.sh fs"
 
 
 def load_nogms_list(path=NOGMS_LIST):
@@ -460,7 +440,7 @@ def main():
         errs.append("keys: sign_tar.py --verify failed (see above)")
 
     print("== members")
-    want = (set(PROP_FILES) | {SYSCONFIG} | set(OTA_FILES.values()) | set(UIRES_FILES.values()) | set(PUBLIC_FILES.values())
+    want = (set(PROP_FILES) | {SYSCONFIG} | set(OTA_FILES.values()) | set(PUBLIC_FILES.values())
             | set(GAPPS_FILES.values()))
     meta = {}
     sha, size, data = read_members(a.tar, want, meta)
@@ -499,25 +479,18 @@ def main():
         errs.append(f"props: ro.lumen.build_id={p.get('ro.lumen.build_id')!r} is not lumen-{p['ro.lumen.version']}-<yyyymmdd>[suffix]")
     if not re.fullmatch(r"\d+", p.get("ro.lumen.version_code", "")):
         errs.append(f"props: ro.lumen.version_code={p.get('ro.lumen.version_code')!r} is not an integer")
-    # UI resolution: SurfaceFlinger's cap is the panel (the vendor's 1920x1080 is overridden by the product
-    # build.prop, read last); the mode props are never in a build.prop
+    # SurfaceFlinger's cap is the panel (the vendor's 1920x1080 is overridden by the product build.prop, read last)
     for k, v in (("ro.surface_flinger.max_graphics_width", "3840"), ("ro.surface_flinger.max_graphics_height", "2160")):
         if p.get(k) != v:
-            errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r} (devices/g0082/image/lumen_uires/product_prop.txt)")
+            errs.append(f"props: effective {k}={p.get(k)!r}, expected {v!r}")
     density = first_start_density()
     if density is None or p.get(DENSITY_PROP) != density:
         errs.append(f"props: effective {DENSITY_PROP}={p.get(DENSITY_PROP)!r}, expected {density!r} "
                     "(devices/_image/first_start_prop.txt)")
-    if p.get("ro.lumen.uires.allow") not in ("0", "1"):
-        errs.append(f"props: ro.lumen.uires.allow={p.get('ro.lumen.uires.allow')!r}, expected 1 (or the kill switch 0)")
-    for f in PROP_FILES:
-        for k in UIRES_MODE_PROPS:
-            if k in props_of(data.get(f, b"")):
-                errs.append(f"props: {f} sets {k} (only {UIRES_FILES['init.lineage.atv.scaling.rc']} may)")
     print("  " + " ".join(f"{k}={p.get(k)}" for k in ("ro.lumen.version", "ro.lumen.version_code", "ro.lumen.build_id", "ro.lumen.keys",
                                                      "ro.adb.secure", "persist.sys.usb.config")))
     print("  " + " ".join(f"{k}={p.get(k)}" for k in ("ro.surface_flinger.max_graphics_width",
-                                                     "ro.surface_flinger.max_graphics_height", "ro.lumen.uires.allow")))
+                                                     "ro.surface_flinger.max_graphics_height")))
     if a.base:
         _, _, bdata = read_members(a.base, set(PROP_FILES))
         bp = {}
@@ -562,64 +535,13 @@ def main():
             elif os.path.exists(s) and hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
                 errs.append(f"ota: {dst} differs from release/ota/image/{src}")
 
-    # ---- UI resolution (1.0.1): both members byte-identical to devices/g0082/image/lumen_uires; no other init file
-    # sets a mode prop (the uires rc sets them once, 'on fs')
-    print("== ui resolution")
-    for src, dst in UIRES_FILES.items():
-        s = os.path.join(UIRES, src)
-        if dst not in sha:
-            errs.append(f"uires: {dst} missing (devices/g0082/image/lumen_uires/README.md)")
-        elif not os.path.exists(s):
-            errs.append(f"uires: no {s} to compare {dst} with")
-        elif hashlib.sha256(open(s, "rb").read()).hexdigest() != sha[dst]:
-            errs.append(f"uires: {dst} differs from devices/g0082/image/lumen_uires/{src}")
-    rc = UIRES_FILES["init.lineage.atv.scaling.rc"]
-    for n in sorted(data):
-        if not n.startswith(INIT_DIRS) or n == rc:
-            continue
-        for line in data[n].decode("utf-8", "replace").splitlines():
-            w = line.split()
-            if len(w) >= 2 and w[0] == "setprop" and w[1] in UIRES_MODE_PROPS:
-                errs.append(f"uires: {n} sets {w[1]} (only {rc} may)")
+    # ---- the density has one value, in the product build.prop
     for n in sorted(data):
         if n.startswith(INIT_DIRS):
             for line in data[n].decode("utf-8", "replace").splitlines():
                 w = line.split()
                 if len(w) >= 2 and w[0] == "setprop" and w[1] == DENSITY_PROP:
-                    errs.append(f"uires: {n} sets {DENSITY_PROP} (the image's one value is in the product build.prop)")
-    rcl = [l.split()[:2] for l in data.get(rc, b"").decode("utf-8", "replace").splitlines() if l.split()[:1] == ["setprop"]]
-    for k in UIRES_MODE_PROPS:
-        if rcl.count(["setprop", k]) != 1:
-            errs.append(f"uires: {rc} sets {k} {rcl.count(['setprop', k])} times, expected once")
-    # 20261009c: 4K needs the panel ini's OSD region = the mode, set before the MI daemon reads it. The rc's
-    # 'on fs' exec must be in the PRODUCT rc (parsed after /vendor/etc/init: after the vendor's mount_all of
-    # /vendor/tvconfig, before 'on post-fs' midaemon); the copy lives in RAM, so no XGIMI file is in the image
-    sec, in_fs = None, False
-    for line in data.get(rc, b"").decode("utf-8", "replace").splitlines():
-        t = line.strip()
-        if not t or t.startswith("#"):
-            continue
-        if line[0] not in " \t":
-            sec = t
-        elif sec == "on fs" and t == UIRES_EXEC:
-            in_fs = True
-    if not in_fs:
-        errs.append(f"uires: {rc} has no '{UIRES_EXEC}' in 'on fs'")
-    sh = UIRES_FILES["lumen_uires.sh"]
-    for n in sorted(data):
-        if not (n.startswith(INIT_DIRS) or n.startswith(SCRIPT_DIRS)):
-            continue
-        if n != rc and n.startswith(INIT_DIRS) and os.path.basename(n) == os.path.basename(rc):
-            errs.append(f"uires: a second {os.path.basename(rc)} at {n}")
-        code = [l for l in data[n].decode("utf-8", "replace").splitlines() if l.strip() and not l.strip().startswith("#")]
-        if n != sh and any("tvconfig" in l for l in code):
-            errs.append(f"uires: {n} touches /vendor/tvconfig (only {sh} may)")
-        if n not in (sh, rc) and n.startswith(INIT_DIRS) and any("lumen_uires.sh" in l for l in code):
-            errs.append(f"uires: {n} runs lumen_uires.sh (only {rc} may)")
-    for n in sorted(sha):
-        low = n.lower()
-        if low.endswith(".ini") or "tvconfig" in low or low.startswith(("vendor/", "system/vendor/")):
-            errs.append(f"uires: {n}: no XGIMI config or vendor file in the image (the panel ini copy is made in RAM)")
+                    errs.append(f"props: {n} sets {DENSITY_PROP} (the image's one value is in the product build.prop)")
 
     # ---- variant marks (release/ota/image/README.md)
     print(f"== variant ({a.variant}, gms={a.gms})")

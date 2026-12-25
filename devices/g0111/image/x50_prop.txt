@@ -51,7 +51,7 @@ ro.product.product.model=XGIMI X50 Ultra
 # ro.lumen.dsu_install.stock_write, is never set by the image (verify_tree_x50.py refuses it)
 +ro.lumen.dsu_install=1
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files (devices/g0082/image/build_prop_v1.txt,
-# product_prop_v1.txt, lumen_uires/product_prop.txt, self_edition_props.txt), now written from this file on the arm64
+# product_prop_v1.txt, self_edition_props.txt), now written from this file on the arm64
 # base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
 # killer, the dex2oat threads, adb, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
 ro.build.characteristics=tv
@@ -66,7 +66,6 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.report.url=
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
-+ro.lumen.uires.allow=0
 +ro.lumen.variant=public
 +ro.lumen.gms=0
 +ro.lumen.keys=release

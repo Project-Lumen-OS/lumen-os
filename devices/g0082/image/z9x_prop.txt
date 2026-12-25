@@ -39,10 +39,9 @@ bluetooth.device.class_of_device=44,4,60
 +persist.sys.usb.config=none
 # problem reports off (no server URL)
 +ro.lumen.report.url=
-# the UI resolution: SurfaceFlinger's cap is the 3840x2160 panel, the 4K UI lane off (lumen_uires.sh)
+# SurfaceFlinger may compose up to the 3840x2160 of the panel (the vendor says 1920x1080)
 +ro.surface_flinger.max_graphics_width=3840
 +ro.surface_flinger.max_graphics_height=2160
-+ro.lumen.uires.allow=0
 # the partitions an OTA of the Z9X updates (release/ota/image/ota_props.txt, var.AB_OTA)
 +ro.product.ab_ota_partitions=@AB_OTA@
 # the identity the apps read: the Z9X, the platform set on release keys, the public no-Google edition

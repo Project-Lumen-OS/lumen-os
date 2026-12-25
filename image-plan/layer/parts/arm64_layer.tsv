@@ -22,9 +22,8 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	include	-	-	gapps_addon_init	-	-	-	-	-
 !image	file	-	etc/xgimi/lumen_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	file	-	etc/xgimi/lumen_diag.sh	devices/g0082/image/v1/lumen_diag.sh	-	0755	0	0	u:object_r:system_file:s0
-!image	file	-	etc/lumen/lumen_uires.sh	devices/g0082/image/lumen_uires/lumen_uires.sh	-	0755	0	0	u:object_r:system_file:s0
 !image	present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
-!image	file	-	product/etc/init/init.lineage.atv.scaling.rc	devices/g0082/image/lumen_uires/init.lineage.atv.scaling.rc	-	0644	0	0	u:object_r:system_file:s0
+!image	file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0
 !image	include	-	-	gapps_addon_config	-	-	-	-	-
 !image	file	-	etc/permissions/privapp-permissions-z9xhome.xml	platform/image/etc/privapp-permissions-home.xml	-	0644	0	0	u:object_r:system_file:s0
 !image	file	-	etc/permissions/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml	-	0644	0	0	u:object_r:system_file:s0

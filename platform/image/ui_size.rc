@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The size of the Android interface on the 64 bit images: 1920x1080, which the projector scales to its panel, as the stock
+# XGIMI system does. Image path /system/product/etc/init/init.lineage.atv.scaling.rc, in the place of the LineageOS file of that
+# name, which writes the size into two persistent properties of the user's data too.
+#
+#   vendor.display-size                 the one mode that the composer of the vendor makes (HWComposerOSD::init). The vendor
+#                                       scales it to the panel by panel / OSD region of its panel file, so the size has to be that
+#                                       region: 1920x1080 on every 64 bit XGIMI. A vendor with another one keeps its own, see
+#                                       vendor_display_size.rc
+#   vendor.mstar.resize.framebuffer     1, the stock value
+#   ro.config.size_override             the size of WindowManager
+#
+# It has to stay in /product/etc/init: init reads that folder after /vendor/etc/init, so this 'on fs' has the last word, and it is
+# before 'post-fs' and 'late-fs', where the vendor starts its display services. The density is none of this file: it is
+# ro.config.density_override in the product build.prop (devices/_image/first_start_prop.txt).
+on fs
+    setprop vendor.display-size 1920x1080
+    setprop vendor.mstar.resize.framebuffer 1
+    setprop ro.config.size_override 1920,1080

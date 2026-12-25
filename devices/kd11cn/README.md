@@ -45,7 +45,7 @@ labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts
 - Laser dark in beta 3 (Home drawn, SurfaceFlinger 1920x1080@60): the stock vendor build.prop sets
   `vendor.display-size=3840x2160` (:196, the HWC builds its one mode from it, HWComposerOSD::init; stock relation:
   display-size = the OSD region of the panel ini) and `ro.surface_flinger.max_graphics_*` 1920x1080 (:194-195); the
-  base's UI resolution rc (`/system/product/etc/init/init.lineage.atv.scaling.rc`, 'on fs') set 1920x1080 and the base
+  UI size rc of every 64 bit image (`platform/image/ui_size.rc`, 'on fs') sets 1920x1080 and the base
   product build.prop 3840x2160. Confirmed on the tester's unit (2026-12-07): in beta 3 `setprop vendor.display-size
   3840x2160` and a restart of vendor.hwcomposer-3 and the framework turned the light on with a picture. Since then the
   model takes `platform/image/vendor_display_size.rc` (the vendor's own

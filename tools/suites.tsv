@@ -68,7 +68,6 @@ devices-trial-check	test	-	tools/devices/test/trial_check_test.sh
 files	test	sdk	apps/files/test/run.sh
 files-net	test	-	apps/files/test/net/run.sh
 forks	test	-	tools/devices/check_forks.py --all
-g0082-image-lumen-uires	test	-	devices/g0082/image/lumen_uires/test/run.sh
 g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	lineage/gmsprops/test/mutate.sh

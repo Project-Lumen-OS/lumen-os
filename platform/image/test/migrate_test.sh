@@ -10,11 +10,11 @@
 #   2. the /data and /metadata folders of the migrate rows move; into a folder the new image made already, each entry
 #      it lacks moves and the old folder goes;
 #   3. the one-time reset markers stay where they are (lumen_first_boot.rc keeps the old one for a rollback);
-#   4. once per build: a second run with the same build id changes nothing, a new build id runs again;
-#   5. no table: nothing happens, no output;
-#   6. every migrate prop and path row of names.tsv is in the table the images carry,
-#      lumen_first_boot.rc makes the new reset markers
-#      through the old ones and the boot rescue and the interface resolution lane move their own early state.
+#   4. the state of a function that no image has any more goes, under its old and its new name;
+#   5. once per build: a second run with the same build id changes nothing, a new build id runs again;
+#   6. no table: nothing happens, no output;
+#   7. every migrate prop and path row of names.tsv is in the table the images carry, lumen_first_boot.rc makes the new reset
+#      markers through the old ones and the boot rescue moves its own early state.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$(cd "$HERE/.." && pwd)
@@ -113,6 +113,14 @@ run
 while IFS='	' read -r old new; do [ -d "$R$old" ] || fail "marker $old moved"; [ ! -e "$R$new" ] || fail "$new made by the script"; done < "$T/rows"
 end
 
+begin gone_state
+setp ro.lumen.build_id b1
+mkdir -p "$R/metadata/z9x_uires" "$R/metadata/lumen_uires" "$R/metadata/lumen_rescue"
+run
+[ -z "$(ls "$R/metadata" | grep uires)" ] || fail "a folder of the 4K interface start is still there"
+[ -d "$R/metadata/lumen_rescue" ] || fail "the folder of the boot rescue is gone"
+end
+
 begin once_per_build
 r=$(rows prop migrate | head -1); o=${r%%	*}; nw=${r#*	}
 setp ro.lumen.build_id b1
@@ -150,10 +158,8 @@ rows marker migrate > "$T/rows"
 while IFS='	' read -r old new; do
   grep -q "^    mkdir $old/\.\./${new##*/} 0700 system system .*lumen-compat" "$FB" || fail "first_boot.rc makes no ${new##*/} through $old"
 done < "$T/rows"
-for s in release/ota/image/lumen_rescue.sh devices/g0082/image/lumen_uires/lumen_uires.sh; do
-  [ -f "$G/$s" ] || continue
-  grep -q 'mv "$R/metadata/[a-z0-9_]*" "$D" .*lumen-compat' "$G/$s" || fail "$s does not move its own early state"
-done
+s=release/ota/image/lumen_rescue.sh
+grep -q 'mv "$R/metadata/[a-z0-9_]*" "$D" .*lumen-compat' "$G/$s" || fail "$s does not move its own early state"
 end
 
 echo "passed $PASS, failed $FAIL"

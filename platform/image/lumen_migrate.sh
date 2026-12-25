@@ -5,8 +5,8 @@
 # /system/etc/lumen/lumen_migrate.sh (0755 root:root), run only by /system/etc/init/lumen_migrate.rc as root
 # (u:r:su:s0) at post-fs-data: init.rc's own post-fs-data action has loaded the persistent properties by then
 # (load_persist_props waits for them), and every reader of these values runs later (the first-start language
-# rule at load_bpf_programs, the apps, the services). The /metadata state of the boot rescue and the interface
-# resolution lane is read earlier ('on init', 'on fs'): those two scripts move their own folder first.
+# rule at load_bpf_programs, the apps, the services). The /metadata state of the boot rescue is read earlier
+# ('on init'): that script moves its own folder first.
 #
 # The names come from the one table of old names, /system/etc/lumen/legacy_names.tsv (written by
 # tools/kt/kt rename compat from the compat rows of tools/rename/names.tsv): KIND OLD NEW HOW, rows with HOW migrate:
@@ -18,8 +18,10 @@
 # marker rows (the one-time resets of /data/system) are not moved: lumen_first_boot.rc makes the new marker next to the
 # old one, which an older image still needs after a rollback. prefs rows are the apps' own (org.lumen.system.LegacyPrefs).
 #
+# What no image has any more leaves no state behind: the folder of the 4K interface start, which was never on.
+#
 # Once per build: persist.lumen.migrated holds the build id it last ran for (a rollback to an older image and an update
-# again is a new build id: it runs again). Writes only the names of the table and that one property; no HAL call.
+# again is a new build id: it runs again). Writes only these names and that one property; no HAL call.
 # Log: logcat tag lumen_migrate, one line per moved name.
 
 R=${LUMEN_ROOT:-}      # empty on the projector; platform/image/test/migrate_test.sh points it at a temp dir
@@ -63,6 +65,7 @@ while IFS='	' read -r kind old new how; do
       ;;
   esac
 done < "$TABLE"
+rm -rf "$R/metadata/lumen_uires" "$R/metadata/z9x_uires"
 
 [ -n "$bid" ] && setprop persist.lumen.migrated "$bid"
 exit 0
