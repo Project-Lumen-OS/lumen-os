@@ -300,9 +300,9 @@ end() {
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $CASE"
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; sed 's/^/     | /' "$C/out" | tail -8; fi
 }
-# what the X50 image says about itself (devices/g0111/image/x50_prop.txt): the profile's LUMEN_PROP, its own device id
+# what the X50 image says about itself (vendors/xgimi/lines/x50/image/x50_prop.txt): the profile's LUMEN_PROP, its own device id
 # (both + rows of build-logic/image/props.py: the arm64 base this tree builds lacks the keys, the props.py edit adds them)
-XPT=$G/devices/g0111/image/x50_prop.txt
+XPT=$G/vendors/xgimi/lines/x50/image/x50_prop.txt
 grep -qx "+$XLP=$XLV" "$XPT" || { echo "x50_prop.txt does not set $XLP=$XLV (the profile's LUMEN_PROP)"; exit 1; }
 XZD=$(sed -n 's/^+\{0,1\}ro\.lumen\.image_family=//p' "$XPT")
 [ -n "$XZD" ] && [ "$XZD" != z9x ] || { echo "x50_prop.txt: ro.lumen.image_family '$XZD'"; exit 1; }

@@ -10,7 +10,7 @@ processes instead (a user report, X50 Ultra Max beta21: the log keeper's awk hel
 the projector app, the system stalled 19 min).
 
 Read: every .rc that the image of a model gets (tools/devices/image_plan.py) and the ones that no image
-has today (BASE_GLOBS: the Z9X 1.0.9 and the images for tests). Rules:
+has today (BASE_GLOBS: the Z9X 1.0.9 and what is there by hand only). Rules:
   1. the option is spelled oom_score_adjust, once, with an integer in -1000..1000 (init/service_parser.cpp; init
      drops an unknown option such as oom_score_adj with a log line only, so a typo would silently leave -1000);
   2. a service that runs for the whole uptime is in LONG and its rc gives exactly that value (the stock nativeui
@@ -34,11 +34,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KEEPER_RC = "apps/core/lumen-report/image/lumen_report.rc"
 # the image Z9X 1.0.9, which installed projectors may still run
-BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_early.rc", "vendors/*/image/nui_fifo.rc",
+BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "vendors/*/image/nui_fifo.rc",
               "devices/g0082/image/first_boot.rc", "vendors/*/image/always_on.rc",
               "release/ota/image/*.rc",
-              # of the images for tests, which the build does not make yet
-              "devices/*/image/lumen_recovery.rc", "devices/*/image/lumen_netadb*.rc", "vendors/*/image/diag/*.rc")
+              # no image has these: the update of the Play 6 over its recovery, and the logger that a person adds by hand
+              "devices/*/image/lumen_recovery.rc", "vendors/*/image/diag/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"
 
@@ -68,9 +68,6 @@ SHORT = {
     "lumen_dsu_check": "Lumen OS Live install step on request",
     "lumen_dsu_install": "Lumen OS Live install step on request",
     "lumen_dsu_reboot": "Lumen OS Live install step on request",
-    "x50-logsize-main": "one logcat -G call",
-    "x50-logsize-system": "one logcat -G call",
-    "x50-logsize-crash": "one logcat -G call",
     "lumen_ota_info": "OTA gate step, one call",
     "lumen_ota_decide": "OTA gate step, one call",
     "lumen_ota_health": "OTA gate step, one call",
@@ -93,7 +90,6 @@ EXEC_START = {"update_verifier"}
 # exec / exec_background command lines (after "--"): one-shot by nature, each must end by itself
 EXEC = {
     "/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh": "exec at a real power-off: init waits for it",
-    "/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko": "exec: loads one kernel module, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_ota.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh load": "exec at post-fs-data: puts the carried XGIMI picture store "
         "in place once (well under 1 MiB) before the vendor opens it, init waits",

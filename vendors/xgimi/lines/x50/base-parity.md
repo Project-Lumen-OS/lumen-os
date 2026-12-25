@@ -70,7 +70,7 @@ RS 20: `ro.adb.secure=0` / `persist.sys.usb.config=adb` stay the GSI's there whi
 `1` / `none` as before; `ro.setupwizard.mode=DISABLED` (no reader: the setup wizard is removed); `ro.product.system_ext.model`
 keeps the GSI name (Build.MODEL comes from the product file). Every Lumen row the 1.0.9 image carried (`ro.z9x.*`,
 memory killer, dex2oat threads, Bluetooth class and absolute volume, UI resolution cap, TV characteristics) is a row of
-the model's prop file now (`devices/g0111/image/x50_prop*.txt`, `x50max_prop_pub.txt`, `devices/h006x/image/*_prop_pub.txt`).
+the one prop file of the line now (`vendors/xgimi/lines/x50/image/x50_prop.txt`).
 The image check's ART rule (no ART property may differ from the base) lets the four dex2oat thread rows through and
 holds each to its value instead: they only set how many cores compile apps.
 

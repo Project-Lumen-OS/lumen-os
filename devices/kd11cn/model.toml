@@ -64,7 +64,7 @@ mark = '# ---- JMGO KD11CN (N5S Ultra Max) stock feature properties: devices/kd1
 'word.MPROPF' = 'devices/kd11cn/image/kd11cn_model_prop.txt'
 'word.PCERT' = '{platform_cert}'
 'word.PREFIX' = '{id}'
-'word.PROPF' = 'devices/kd11cn/image/kd11cn_prop_pub.txt'
+'word.PROPF' = 'devices/kd11cn/image/kd11cn_prop.txt'
 'word.VPROPF' = 'platform/image/composer3_prefreeze_prop.txt'
 
 [capabilities]

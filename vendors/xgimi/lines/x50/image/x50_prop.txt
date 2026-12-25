@@ -1,0 +1,74 @@
+# Property edits of every image of the X50 line: X50 Ultra, X50 Ultra Max and the three TITAN Noir. One file for all of them:
+# @NAME@, @PREFIX@, @CODENAME@ and @MODEL@ are words of the model (image-plan/layer/models.tsv). Sections name the file:
+#   [system]   /system/build.prop          [product]  /system/product/etc/build.prop
+# KEY=VALUE replaces the one line of KEY in that file (it must be there exactly once), +KEY=VALUE adds a new
+# key (it must not be in the file), -KEY takes the one line of KEY away. @V@ is the version, @BID@ the build id (UTC
+# yyyymmddHHMM), @UTC@ and @DATE@ that minute as seconds and as the date text of build.prop, @VC@ the version code. Nothing else
+# of either file changes. What adb may do is no row here: the policy of every image writes it (image-plan/policy).
+[system]
+ro.product.system.model=@NAME@
+ro.build.display.id=Lumen OS @PREFIX@-@V@ (AP2A.240905.003, @BID@)
+# the remote's click curve, and no warning about the old ABI (the setup app of the Google services add-on is 32-bit only)
++ro.lumen.clickcurve=1
++debug.wm.disable_deprecated_abi_dialog=true
+# Every build has its own identity. Android gives the default permissions again and rescans the packages only if the
+# fingerprint is another one than that in /data. init makes ro.build.fingerprint of these.
+ro.build.version.incremental=eng.root.20261217.124938.@PREFIX@.@V@.@BID@
+ro.build.date=@DATE@
+ro.build.date.utc=@UTC@
+ro.system.build.version.incremental=eng.root.20261217.124938.@PREFIX@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.@PREFIX@.@V@.@BID@:userdebug/test-keys
+ro.system.build.date=@DATE@
+ro.system.build.date.utc=@UTC@
+[product]
+# Bluetooth as stock (x50-parity-core): the stock vendor build.prop sets persist.bluetooth.disableabsvol=true (X50 G0111
+# line 184), the Z9X base's product build.prop false; true again here, so the HAL applies the index (lumen-audio BtVolume)
++persist.bluetooth.disableabsvol=true
+ro.product.product.model=@NAME@
++bluetooth.device.default_name=@NAME@
+# the release name the shared updater compares by its O1 code (ro.lumen.version_code below); Setup shows ro.lumen.version
++ro.lumen.version=@V@
+# updates (2026-11-14): update_engine copies these static partitions from the running slot into the other one
+# (the XGIMI set of apps/core/lumen-fwcopy without its last copy, which is ab_ota_partitions in the ota.conf of the model, never
+# vbmeta)
++ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system
+# the vendor's read-write config partition: the updater copies it itself as the last step before the switch to the
+# updated half, checked against the running half at that moment (lumen_ota.sh finish; FwModel.lastCopy)
++ro.lumen.ota.last_copy=xgimiconfig
++ro.lumen.image_family=x50
++ro.lumen.build_id=lumen-@PREFIX@-@V@-@BID@
+# no boot rescue, which ends in fastbootd: a start that never completes is the matter of lumen_escape.rc
++ro.lumen.rescue=0
+# identity of the image. ro.lumen.image_family above is x50 for the TITAN too: Lumen Home and the live installer go by it
++ro.lumen.device=@CODENAME@
++ro.lumen.model=@MODEL@
++ro.lumen.models=@MODEL@
++ro.lumen.family=horse_popular
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
+# install from Lumen OS Live (apps/live-installer): on, 0 switches it off. No image sets the maintainer switch for a real
+# write, ro.lumen.dsu_install.stock_write
++ro.lumen.dsu_install=1
+# updates: the updater org.lumen.updater (apps/core/lumen-updater) reads these. The version code of this release, the
+# gate at the start, the name of the device in the manifest and in the payload, and the beta channel on the tag x50 (never
+# the update-...-beta.json of the installer, never releases/latest)
++ro.lumen.version_code=@VC@
++ro.lumen.ota.gate=1
++ro.lumen.ota.device=@PREFIX@
++ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-@PREFIX@-test.json
+# what every image on the base arm64 says (vendors/xgimi/lines/x50/base-parity.md): a TV, the Bluetooth class, the memory
+# killer, the dex2oat threads, the limit of the picture size, the edition
+ro.build.characteristics=tv
+bluetooth.device.class_of_device=44,4,60
++ro.lmk.swap_free_low_percentage=10
++ro.lmk.thrashing_limit=30
++ro.lmk.psi_complete_stall_ms=700
++dalvik.vm.dex2oat-threads=4
++dalvik.vm.boot-dex2oat-threads=4
++dalvik.vm.background-dex2oat-threads=2
++dalvik.vm.background-dex2oat-cpu-set=2,3
++ro.lumen.report.url=
++ro.surface_flinger.max_graphics_width=3840
++ro.surface_flinger.max_graphics_height=2160
++ro.lumen.variant=public
++ro.lumen.gms=0
++ro.lumen.keys=release

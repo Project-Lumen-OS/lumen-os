@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.audio;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.io.File;
@@ -50,12 +51,9 @@ final class BluetoothVolumeOfTheImagesTest {
 
     @Test
     void thePropertiesOfTheX50Line() throws Exception {
-        for (String p : List.of("devices/g0111/image/x50_prop.txt", "devices/g0111/image/x50_prop_pub.txt", "devices/g0111/image/x50max_prop_pub.txt",
-                "devices/h0061/image/h0061_prop_pub.txt", "devices/h0062/image/h0062_prop_pub.txt", "devices/h0063/image/h0063_prop_pub.txt")) {
-            Matcher m = Pattern.compile("(?m)^\\+?" + Pattern.quote(PROP) + "=(.*)$").matcher(read(p));
-            String last = null;
-            while (m.find()) last = m.group(1);
-            assertWithMessage(p).that(last).isEqualTo("true");
-        }
+        Matcher m = Pattern.compile("(?m)^\\+?" + Pattern.quote(PROP) + "=(.*)$").matcher(read("vendors/xgimi/lines/x50/image/x50_prop.txt"));
+        String last = null;
+        while (m.find()) last = m.group(1);
+        assertThat(last).isEqualTo("true");
     }
 }

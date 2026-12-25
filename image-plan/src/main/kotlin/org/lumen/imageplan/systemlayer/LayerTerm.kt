@@ -45,7 +45,7 @@ internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, priva
     OTADEV(LayerOrigin.FACT, "OTADEV", "otadev", "OTADEV"),
     OTA_GATE(LayerOrigin.FACT, "OTA_GATE", file = true),
     PCERT(LayerOrigin.FACT, "PCERT", "pcert"),
-    PREFIX(LayerOrigin.FACT, "PREFIX", "prefix"),
+    PREFIX(LayerOrigin.FACT, "PREFIX", "prefix", "PREFIX"),
     PRODUCT(LayerOrigin.FACT, "PRODUCT", "product"),
     PROPF(LayerOrigin.FACT, "PROPF", file = true),
     RESERVE(LayerOrigin.FACT, "reserve"),

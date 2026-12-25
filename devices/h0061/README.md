@@ -14,7 +14,7 @@ config folder comparison: the design notes.
   `ota.conf`, `image/otacerts.zip`, channel `update-titannoir-test.json` on the tag x50. The lines below on DRY rows and
   trial only describe the state before.
 - Image: the X50 family recipe (`build.conf`, steps `image-plan/layer/recipes/x50.tsv`) with this model's identity
-  (`image/h0061_prop_pub.txt`, `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `x50_props.py`; the stock file
+  (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `x50_props.py`; the stock file
   is the H0062 one with product dianahy).
 - Same as the Pro: feature.xml, keypad.ini, the eye detection file `xlab/HumanDetect.ini` (only its own path differs:
   detection process hd_server2), the HDMI port map, the newsettings tree (`settings_tree_product_dianahy` is res/FP.json, the

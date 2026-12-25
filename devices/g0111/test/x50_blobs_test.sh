@@ -687,7 +687,7 @@ PY
       grep -nE 'nuififo' "$READER" | grep -vE 'rm -f|for f in nuififo|^[0-9]+:#|say "removed' && fail "the reader uses the fifo other than to remove it"
       grep -nE '(<|>)[^&]*nuififo|exec [0-9]' "$READER" "$IMG/lumen_nui.rc" && fail "a redirection to the fifo"
       # the X50 image check (verify.tsv) lets only these two /system/etc files name the fifo
-      grep -l nuififo "$IMG/x50_blobs_allow.txt" "$G/release/ota/image/lumen_blobs.rc" "$IMG/lumen_netadb_logsize.rc" "$IMG/blobs.conf" \
+      grep -l nuififo "$IMG/x50_blobs_allow.txt" "$G/release/ota/image/lumen_blobs.rc" "$IMG/blobs.conf" \
         && fail "another staged file names the fifo"
       # no model list in the reader: the image's own codes (ro.lumen.models) on that very model, an XGIMI code
       grep -nE 'G0[0-9]{3}|H0[0-9]{3}' "$READER" | grep -v ':[0-9]*: *#' && fail "the reader names a model code outside its comments"

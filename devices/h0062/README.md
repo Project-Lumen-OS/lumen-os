@@ -13,7 +13,7 @@ V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super
   `ota.conf`, `image/otacerts.zip`, channel `update-titanpro-test.json` on the tag x50. The lines below on DRY rows and
   trial only describe the state before.
 - Image: the X50 family recipe (`build.conf`, steps `image-plan/layer/recipes/x50.tsv`) with this model's identity
-  (`image/h0062_prop_pub.txt`, `image/h0062_model_prop.txt` = the stock H0062 file by the rule of `x50_props.py`). No tool names
+  (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0062_model_prop.txt` = the stock H0062 file by the rule of `x50_props.py`). No tool names
   this model.
 - In-trial installer (apps/live-installer): profile `titanpro`, image `h0062`, DRY rows on v1.2.99 and v1.2.54 (check and dry
   run only), every other version refused. Every other image is refused on it.

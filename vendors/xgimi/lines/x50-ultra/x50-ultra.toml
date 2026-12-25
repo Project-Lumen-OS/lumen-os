@@ -38,5 +38,4 @@ dlp_controller = 'TI DLPC8455'
 
 [image]
 epoch = '1230768000'
-'word.PROPF' = 'devices/g0111/image/{id}_prop_pub.txt'
 'word.MPROPF' = 'devices/g0111/image/{id}_model_prop.txt'

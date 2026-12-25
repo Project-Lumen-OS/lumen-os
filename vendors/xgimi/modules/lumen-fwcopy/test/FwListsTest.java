@@ -78,21 +78,17 @@ public final class FwListsTest {
         want("devices/g0130/image/hb_ota_props.txt", pr, FwModel.HB);
         want("devices/g0111/ota.conf", "ab_ota_partitions", FwModel.X50);
         want("devices/g0100/ota.conf", "ab_ota_partitions", FwModel.X50);
-        want("devices/g0111/image/x50_prop_pub.txt", pr, FwModel.X50);
-        want("devices/g0111/image/x50max_prop_pub.txt", pr, FwModel.X50);
+        want("vendors/xgimi/lines/x50/image/x50_prop.txt", pr, FwModel.X50);
         for (String c : new String[] {"h0061", "h0062", "h0063"}) {
             want("devices/" + c + "/ota.conf", "ab_ota_partitions", FwModel.X50);
-            want("devices/" + c + "/image/" + c + "_prop_pub.txt", pr, FwModel.X50);
             wantLast("devices/" + c + "/ota.conf", "last_copy", FwModel.X50);
-            wantLast("devices/" + c + "/image/" + c + "_prop_pub.txt", "ro.lumen.ota.last_copy", FwModel.X50);
         }
         String lc = "ro.lumen.ota.last_copy";
         wantLast("devices/g0130/ota.conf", "last_copy", FwModel.HB);
         wantLast("devices/g0130/image/hb_ota_props.txt", lc, FwModel.HB);
         wantLast("devices/g0111/ota.conf", "last_copy", FwModel.X50);
         wantLast("devices/g0100/ota.conf", "last_copy", FwModel.X50);
-        wantLast("devices/g0111/image/x50_prop_pub.txt", lc, FwModel.X50);
-        wantLast("devices/g0111/image/x50max_prop_pub.txt", lc, FwModel.X50);
+        wantLast("vendors/xgimi/lines/x50/image/x50_prop.txt", lc, FwModel.X50);
         // the Z9X keeps update_engine's copy: no last copy in its image
         hasNot("release/ota/image/ota_props.txt", lc);
         has("devices/g0130/image/verify.tsv", "\t" + pr + "=" + FwSet.updateList(FwModel.HB) + "\t");

@@ -392,14 +392,11 @@ if want static; then
     al=$(sed -n 's/^allow=//p' "$G/$bc")
     grep -q "$(printf '^file\t-\tetc/lumen/%s\t' "$al")" "$f" || fail "$c: the image has no $al, which $bc names"
   done
-  for pc in g0111/image/x50_prop.txt:g0111 g0111/image/x50_prop_pub.txt:g0111 g0111/image/x50max_prop_pub.txt:g0100 \
-            h0061/image/h0061_prop_pub.txt:h0061 h0062/image/h0062_prop_pub.txt:h0062 h0063/image/h0063_prop_pub.txt:h0063; do
-    dm=$(desc_text "$G/devices/${pc#*:}/device.conf" | sed -n 's/^models=//p')
-    grep -qx "+ro.lumen.models=$dm" "$G/devices/${pc%%:*}" || fail "${pc%%:*}: ro.lumen.models is not '$dm'"
+  # the prop files of the X50 line and of the RS30 family take the name and the code from the model: every member's words are the ones of its device.conf
+  for f in x50 rs30; do
+    grep -qx '+ro.lumen.models=@MODEL@' "$G/vendors/xgimi/lines/$f/image/${f}_prop.txt" || fail "${f}_prop.txt: ro.lumen.models is not @MODEL@"
   done
-  # the prop file of the RS30 family takes the name and the code from the model: every member's words are the ones of its device.conf
-  grep -qx '+ro.lumen.models=@MODEL@' "$G/vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt" || fail "rs30_prop_pub.txt: ro.lumen.models is not @MODEL@"
-  for f in $(grep -lx "$(printf 'recipe\trs30')" "$G"/image-plan/layer/plans/*.tsv) "$G/image-plan/layer/plans/g0082.tsv"; do
+  for f in $(grep -lxE "$(printf 'recipe\t(rs30|x50)')" "$G"/image-plan/layer/plans/*.tsv | grep -v '/kd11cn\.tsv$') "$G/image-plan/layer/plans/g0082.tsv"; do
     c=$(basename "$f" .tsv); d=$(python3 "$G/tools/devices/layered.py" "$G/devices/$c/device.conf")
     grep -qxF "$(printf 'word.MODEL\t%s' "$(printf '%s\n' "$d" | sed -n 's/^models=//p')")" "$f" || fail "$c: the word MODEL is not its device.conf models"
     grep -qxF "$(printf 'word.NAME\t%s' "$(printf '%s\n' "$d" | sed -n 's/^name=//p')")" "$f" || fail "$c: the word NAME is not its device.conf name"

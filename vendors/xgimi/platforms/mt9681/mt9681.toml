@@ -41,7 +41,7 @@ hal_unbanned = 'LumenProjector:devices/{codename}/research/unbanned_lumenproject
 hal_codes_iface = 'vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv'
 
 [image]
-mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt'
+mark = '# ---- {name} ({code}): the stock properties of this model'
 
 [capabilities]
 edid_bridge = 'yes'

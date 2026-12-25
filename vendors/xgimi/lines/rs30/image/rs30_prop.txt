@@ -1,33 +1,32 @@
-# Property edits of every RS30 family trial image (devices/g0155/image/steps.tsv, devices/g0111/image/x50_props.py; format
-# in devices/g0111/image/x50_prop.txt). Base: lineage_gsi_tv_arm eng.root.20261217.144017 (base.sha256). Every test
-# build has its own identity: Android re-runs the default permission grants and rescans packages only when the
-# fingerprint differs from the one stored in /data. One file for every model of the family: @NAME@, @TAGP@, @CODENAME@ and
-# @MODEL@ are the model's build.conf var.NAME, var.TAGP, codename and var.MODEL (the recipe passes them to x50_props.py).
+# Property edits of every image of the RS30 recipe: RS30, MIRA, AURA and Dangbei. The format is described in
+# vendors/xgimi/lines/x50/image/x50_prop.txt. One file for every model:
+# @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model (image-plan/layer/models.tsv).
+# What adb may do is no row here: the policy of every image writes it (image-plan/policy). The stock vendor/build.prop of
+# the family and the base say ro.adb.secure=0, and only product/etc/build.prop is read after them. Network debugging is
+# the user's switch (All settings > For developers, NetworkAdb).
 [system]
 ro.product.system.model=@NAME@
-ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@, test)
-ro.build.version.incremental=eng.root.20261217.144017.@TAGP@@V@.@BID@
+ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
+ro.build.version.incremental=eng.root.20261217.144017.@TAGP@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261217.144017.@TAGP@@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261217.144017.@TAGP@@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261217.144017.@TAGP@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261217.144017.@TAGP@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
-# test image: adb over the network with no key prompt (the USB port stays in host mode)
-ro.adb.secure=0
 [product]
 ro.product.product.model=@NAME@
 +bluetooth.device.default_name=@NAME@
-# the USB port stays in host mode as on stock (vendor init.mt9681.usb.rc runs usb_otg_agent device on adb, the
-# ToF module and the USB-A port sit on that controller); adb comes over the network (lumen_netadb_logsize.rc)
-+persist.sys.usb.config=mtp
 # a TV, as stock (the GSI says emulator)
 ro.build.characteristics=tv
-+service.adb.tcp.port=5555
-+ro.lumen.version=@TAGP@-@V@
+# the release name (Settings > About shows it through about_version.py)
++ro.lumen.version=@V@
 +ro.lumen.device=@CODENAME@
 +ro.lumen.model=@MODEL@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
+# the O1 version code of the release, which Lumen Core hands to the Store (a module build needs min_os_code at most
+# this; without the row Core works it out of ro.lumen.version)
++ro.lumen.version_code=@VC@
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm-uffd-f2de43e76437

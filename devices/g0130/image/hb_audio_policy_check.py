@@ -9,7 +9,7 @@
 # 1. VENDOR_ETC/audio_policy_configuration.xml is the pinned HB vendor file (sha256 below).
 # 2. STAGED_XML is that file with exactly two blocks removed and nothing else changed (same bytes in every other
 #    line): the devicePort "XGIMI SUB Out" (type AUDIO_DEVICE_OUT_USB_SUB, 4 lines) and its route (2 lines). This is
-#    the Z9X fix (vendors/xgimi/image/xgimi_compat.rc part 3); the HB file
+#    the Z9X fix (release/ota/image/lumen_compat.rc, 2); the HB file
 #    has no AUDIO_FORMAT_AV3A, so the Z9X's second removal does not apply.
 # 3. The checks of the AOSP 14 parser that make the whole file fail (LineageOS 21,
 #    frameworks/av/services/audiopolicy/common/managerdefinitions/src/Serializer.cpp, android-14.0.0_r67): every
