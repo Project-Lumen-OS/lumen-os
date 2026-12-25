@@ -250,6 +250,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
 
                     @Override public void owe(String kind, boolean held) { SystemProperties.set(mark(kind), held ? "1" : "0"); }
                 });
+        X50CoreLight.governedBy(light);
         org.lumen.core.android.LumenCore.lightThread(X50Menu.halThread(), firstStartOfBoot());
         X50DynamicLight.install(hal, new X50DynamicLight.Mark() {
             @Override public String get() { return SystemProperties.get(DYNAMIC_LIGHT_DBLE, ""); }

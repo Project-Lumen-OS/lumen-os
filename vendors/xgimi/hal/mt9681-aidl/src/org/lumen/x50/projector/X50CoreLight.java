@@ -25,9 +25,13 @@ final class X50CoreLight implements LightGovernor.Hal {
      * Core's limits on every MT9681 model: floor 0 = the unit's calibrated lowest step (the stock
      * dynamic black drives the lasers to 5 % and off, no harm found); one dim per 80 ms (a module's own pace is 100 ms,
      * each write is a DLPC current write over I2C); an off at least 40 ms after the last on (the black frame rule needs
-     * 3 frames of 16 ms); a holder silent for 1.5 s gets its light back (the old watchdog); the user's light read every 2 s.
+     * 3 frames of 16 ms); a holder silent for 1.5 s gets its light back (the old watchdog); the user's light read every 2 s and after every
+     * write of it ({@link #userChanged}).
      */
     static final LightGovernor.Limits LIMITS = new LightGovernor.Limits(0, 1000, 80, 40, 1500, 2000);
+
+    /** Core's governor over this light, null until the app start made it. */
+    private static volatile LightGovernor sGovernor;
 
     private final X50DynamicLight.Light dim;
     private final Off off;
@@ -35,6 +39,14 @@ final class X50CoreLight implements LightGovernor.Hal {
     X50CoreLight(X50DynamicLight.Light dim, Off off) {
         this.dim = dim;
         this.off = off;
+    }
+
+    static void governedBy(LightGovernor g) { sGovernor = g; }
+
+    /** The user's light level was written (Gmpf.lightLevelSet, the one place that does it): Core holds modules to it at once. */
+    static void userChanged() {
+        LightGovernor g = sGovernor;
+        if (g != null) g.userChanged();
     }
 
     /** The light calls of the family's one HAL client (the app layer never names it). */

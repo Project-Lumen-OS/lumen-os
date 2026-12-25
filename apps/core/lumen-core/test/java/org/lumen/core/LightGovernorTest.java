@@ -125,6 +125,47 @@ public final class LightGovernorTest {
         assertThat(hal.calls).containsExactly("user", "dim 300", "dim 250", "user", "dim 600").inOrder();
     }
 
+    @Test void aDimRightAfterTheUserLoweredTheLightKeepsToHisNewLevel() throws Exception {
+        call(A, "dim", 700);
+        hal.user = 300;
+        g.userChanged();
+        now[0] += 80;
+        Map<String, Object> r = call(A, "dim", 700);
+        assertThat(r.get(CoreProtocol.KEY_PERMILLE)).isEqualTo(300);
+        now[0] += 80;
+        call(A, "dim", 200);
+        assertThat(hal.calls).containsExactly("user", "dim 700", "user", "dim 300", "dim 200").inOrder();
+    }
+
+    @Test void aLevelWrittenDuringTheReadIsReadAgain() throws Exception {
+        LightGovernor.Hal slow = new LightGovernor.Hal() {
+            @Override public int user() {
+                int before = hal.user();
+                if (before == 800) {
+                    hal.user = 300;
+                    g.userChanged();
+                }
+                return before;
+            }
+
+            @Override public void dim(int p) throws Exception { hal.dim(p); }
+
+            @Override public void back() { hal.back(); }
+
+            @Override public void off() throws Exception { hal.off(); }
+
+            @Override public void on() { hal.on(); }
+
+            @Override public boolean userOff() { return hal.userOff(); }
+
+            @Override public boolean paused() { return hal.paused(); }
+        };
+        g = new LightGovernor(slow, LIM, marks, () -> now[0], events);
+        call(A, "dim", 700);
+        now[0] += 80;
+        assertThat(call(A, "dim", 700).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(300);
+    }
+
     @Test void anOffSoonAfterAnOnIsLimited() throws Exception {
         call(A, "off", null);
         call(A, "on", null);

@@ -171,7 +171,11 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         stockGuard(FeatureId.LAMP, "lightLevelSet");
         if (level == Hal.LIGHT_BOOST) boostGuard("lightLevelSet " + level);     // the Boost step: Boost models only
         else if (level < Hal.LIGHT_MIN || level > Hal.LIGHT_MAX) throw new IllegalArgumentException("light level " + level);
-        call(GmpfCall.SET_DLP_LUMENS_LEVEL, p -> p.writeByte((byte) level), p -> null);
+        try {
+            call(GmpfCall.SET_DLP_LUMENS_LEVEL, p -> p.writeByte((byte) level), p -> null);
+        } finally {
+            X50CoreLight.userChanged();                     // also after a bad answer: the vendor may have taken it
+        }
     }
 
     /** The stock Boost switch (151): 1 on, 0 off, where the model's stock has the Boost (StockLight). */

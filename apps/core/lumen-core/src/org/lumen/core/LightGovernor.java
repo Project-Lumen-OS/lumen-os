@@ -72,7 +72,7 @@ public final class LightGovernor implements CoreCalls.Capability {
         public final long offMs;
         /** A holder that makes no call for this long gets its light back, ms. */
         public final long leaseMs;
-        /** The user's light is read again after this long, ms (he may change it). */
+        /** The user's light is read again after this long, ms (a change the family did not make itself). */
         public final long userMs;
 
         public Limits(int floor, int full, long writeMs, long offMs, long leaseMs, long userMs) {
@@ -94,6 +94,8 @@ public final class LightGovernor implements CoreCalls.Capability {
     private long dimAt = -1, onAt = -1, userAt = -1;
     private long dimCall = -1, offCall = -1;
     private int user = -1;
+    /** The user's level was written since the last read of it ({@link #userChanged}). */
+    private volatile boolean userStale;
     /** The level a module's dim holds now (per mille), valid while {@link #dimHolder} holds it. */
     private int dimLevel = -1;
     private boolean asleep;
@@ -168,10 +170,20 @@ public final class LightGovernor implements CoreCalls.Capability {
     /** The full scale of {@link #shown} (Limits.full). */
     public int full() { return lim.full; }
 
-    /** The user's light, read again when older than {@link Limits#userMs} ({@code now}: a module asked, read it now). */
+    /**
+     * The family wrote the user's light level: the next dim reads it before it writes, so a module is never brighter than
+     * the level he just chose. Without the lock, so the family's HAL thread never waits for a module's call.
+     */
+    public void userChanged() { userStale = true; }
+
+    /**
+     * The user's light, read again when he changed it or when older than {@link Limits#userMs} ({@code now}: a module
+     * asked, read it now).
+     */
     private synchronized int user(boolean now) throws Exception {
         long t = clock.now();
-        if (now || user < 0 || userAt < 0 || t - userAt >= lim.userMs) {
+        if (now || userStale || user < 0 || userAt < 0 || t - userAt >= lim.userMs) {
+            userStale = false;                              // before the read: a change during it is read again
             int u = hal.user();
             if (u >= 0) {
                 user = Math.min(lim.full, u);
