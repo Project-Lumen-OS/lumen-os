@@ -79,6 +79,10 @@ Menu operations (every model, the menu engine's own refusals and writes): `info`
 `run`, `open`. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
 limits, so a module adapts instead of guessing by model. Every answer carries `event_seq`.
 
+`read` of `picture.mode` may answer a token that is not among the options of the row: `game` (the vendor's own game picture
+is on screen), `custom_ID` (a mode of the user), `hdr_vivid` (a mode that the signal chose) and `other` (a mode that no list
+of this model has).
+
 | capability | where | verbs | what |
 |---|---|---|---|
 | `session` | Core, every model | open, close | `open` takes a Binder of the module's process; Core links to its death: the kill switch |
