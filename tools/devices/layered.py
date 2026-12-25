@@ -14,12 +14,10 @@ vendors/<vendor>/<vendor>.toml. `extends` names the next wider folder. Each file
 The scripts name a table like a file of its own: devices/<code>/ota.conf is the table [ota] of that model, and
 vendors/xgimi/lines/x50/x50.device.conf what the family x50 and the wider ones say in [device]. The table [image] is
 read by image-plan alone, and of [release] the scripts read the lines `install` (installs()). A file key=value of such a
-name stands for all of the table, whatever the folders say: tests change one table of a copy of the tree in this way
-(unfold).
+name stands for all of the table, whatever the folders say: a test changes one table of a small tree in this way.
 
   layered.py FILE                  the lines key=value of a table (exit 1 on an error)
   layered.py --exists FILE         exit 0 when the model or the family has the table
-  layered.py --unfold FILE         write the table to FILE, for a copy of the tree
   layered.py --files FILE          FILE and the same table of each family, one path per line, the nearest first
   layered.py --find FILE NAME      the data file NAME of FILE's model: its own, else that of its nearest family
   layered.py --members ROOT FAMILY the models of the family FAMILY in the tree ROOT
@@ -192,15 +190,6 @@ def exists(path):
     return os.path.isfile(path) or _place(path)[1] is not None and bool(effective(path))
 
 
-def unfold(path):
-    """Write the table that PATH names to PATH, which then counts in the place of what the folders say."""
-    if not os.path.isfile(path):
-        made = text(path)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(made)
-    return path
-
-
 def dirs(path):
     """The folder of PATH and those of its families, the nearest first: where data files and recipes are looked up."""
     return [d for d, _, _ in _chain(os.path.dirname(os.path.abspath(path)))]
@@ -215,21 +204,6 @@ def files(path):
 def find(path, name):
     """The data file NAME of the folder of PATH, else of the nearest family that has it, None when no folder has it."""
     return next((os.path.join(d, name) for d in dirs(path) if os.path.isfile(os.path.join(d, name))), None)
-
-
-def signal_rows(path):
-    """{item: [item, call, note]} of the signal panel for the model of PATH: signal.tsv with the model's
-    signal.model.tsv over it, as the app reads them (lumen-signal SignalItems.rows). {} when no folder has a table."""
-    out = {}
-    for p in filter(None, (find(path, "signal.tsv"), find(path, "signal.model.tsv"))):
-        for line in open(p, encoding="utf-8"):
-            row = line.rstrip("\n").split("\t")
-            if line.strip() and row[0] != "item" and not line.startswith("#"):
-                if row[0].startswith("-"):
-                    out.pop(row[0][1:], None)
-                else:
-                    out[row[0]] = row
-    return out
 
 
 def families(root):
@@ -268,13 +242,6 @@ def vendor_path(root, rel):
     if len(hits) != 1:
         raise LayerError("%s/<vendor>/%s: %s" % (VENDORS, rel, "in %s" % " and ".join(hits) if hits else "missing"))
     return os.path.join(VENDORS, hits[0], rel)
-
-
-def family_of(rel):
-    """The family name of a path relative to the tree when it lies in a family folder (vendors/<v>/<axis>/<f>/...),
-    else None."""
-    p = rel.replace(os.sep, "/").split("/")
-    return p[3] if len(p) > 4 and p[0] == VENDORS and p[2] in AXES else None
 
 
 def models(root):
@@ -348,8 +315,6 @@ def main(argv):
             print("\n".join(files(argv[1])))
         elif len(argv) == 2 and argv[0] == "--exists":
             return 0 if exists(argv[1]) else 1
-        elif len(argv) == 2 and argv[0] == "--unfold":
-            unfold(argv[1])
         elif len(argv) == 3 and argv[0] == "--find":
             p = find(argv[1], argv[2])
             if not p:

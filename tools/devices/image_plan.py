@@ -42,14 +42,6 @@ class Plan:
         return {r["path"]: r["source"] for r in self.rows
                 if r["operation"] == "file" and not r["source"].startswith(("made/", "inputs/"))}
 
-    def sources(self):
-        """Every file of this tree that a row names."""
-        return sorted({s for r in self.rows for s in r["source"].split(",")
-                       if s not in ("", "-") and not s.startswith(("made/", "inputs/"))})
-
-    def has(self, operation, by=None, path=None):
-        return [r for r in self.rows if r["operation"] == operation and by in (None, r["by"]) and path in (None, r["path"])]
-
 
 def models(root=ROOT):
     return sorted(f[:-4] for f in os.listdir(os.path.join(root, PLANS)) if f.endswith(".tsv"))
