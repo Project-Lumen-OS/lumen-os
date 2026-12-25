@@ -111,7 +111,7 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         bad(INPUT_UNKNOWN, "${scale.fileName} line $at source old/scale.rc", { it.place("scale.rc") }, Files::delete)
         bad(INPUT_UNKNOWN, "${scale.fileName} line $at source old/scale.rc", { it.place("scale.rc") }) { Files.delete(it); Files.createDirectory(it) }
         for (name in listOf("old/none.rc", "made/scale.rc", "made/devices/eye000/image/other.zip", "made/arm32/Neutral.apk")) refuse(INPUT_UNKNOWN, "${scale.fileName} line $at source $name") { plan(source(name)) }
-        for (name in listOf("made/arm32/Neutral.odex", "made/devices/eye000/image/otacerts.zip", "inputs/neutral-1")) plan(source(name))
+        for (name in listOf("made/arm32/Neutral.odex", "made/devices/eye000/image/otacerts.zip", "made/devices/eye000/image/capabilities_prop.txt", "inputs/neutral-1")) plan(source(name))
         fun locked(names: String) = source("inputs/neutral-1").also { Files.writeString(it.checkout.resolve("inputs.lock"), "# neutral\nname\tfile\n$names\tneutral.bin\n") }
         plan(locked("neutral-1"))
         refuse(INPUT_UNKNOWN, "${scale.fileName} line $at source inputs/neutral-1") { plan(locked("neutral-2")) }
@@ -121,7 +121,9 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         // One place for two rows. A row that only asks places nothing and may speak about the same path.
         rows(DUPLICATE, 5) { rows.add(5, rows[4]) }
         rows(DUPLICATE, 5) { rows.add(5, "again|empty|-|etc/scale.rc|-|0644|0|0|u:object_r:system_file:s0") }
-        rows(DUPLICATE, 22) { rows.add(22, "append|append|-|etc/policy.cil|conf.txt|-|-|-|-") }
+        // Two files can come to the end of one, but each of them once.
+        rows(DUPLICATE, 22) { rows.add(22, "append|append|-|etc/policy.cil|more.cil|-|-|-|-") }
+        check(plan(desk { rows.add(22, "append|append|-|etc/policy.cil|conf.txt|-|-|-|-") }).rows.count { it.operation == LayerOperation.APPEND } == 2)
         // A file that takes the place of an earlier one says so, and only then.
         val over = "append|file|over|etc/scale.rc|again.rc|0644|0|0|u:object_r:system_file:s0"
         check(work(desk { rows.add(22, over) }).contents.getValue("system/etc/scale.rc").decodeToString() == "again\n")
@@ -204,7 +206,7 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         bad(ROWS, "models.tsv ${desk.model}", "g0001|sister|${desk.model}", "${desk.model}|uuid|x")
         bad(CELLS, "models.tsv line", "g0001|recipe")
         // Two models can share everything but their names, their key and the place of their updates.
-        for (word in listOf("NAME", "MODEL", "TAGP", "PREFIX", "PCERT", "OTADEV", "ota_channel", "PRODUCT", "tag", "build_id", "INCREMENTAL", "ADD_CODE", "LPROPF", "MPROPF"))
+        for (word in listOf("NAME", "MODEL", "TAGP", "PREFIX", "PCERT", "OTADEV", "ota_channel", "PRODUCT", "tag", "build_id", "INCREMENTAL", "LPROPF", "MPROPF"))
             bad(DUPLICATE, "models.tsv g0002 word.$word is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.$word|{codename}", "g0002|sister|g0001", "g0002|word.$word|g0001")
         other("g0002", "g0001|sister|${desk.model}", "g0001|word.NAME|{codename}", "g0002|sister|g0001")
         // Another variant is still a client of the updates of the same device.

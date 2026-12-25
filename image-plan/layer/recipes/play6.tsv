@@ -95,6 +95,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	edit	compiled	priv-app/LumenMiracast/oat/arm/LumenMiracast.odex	made/arm32/LumenMiracast.odex	product/app/webview/oat/arm/webview.odex	0644	0	0	u:object_r:system_file:s0
 *	edit	compiled	priv-app/LumenMiracast/oat/arm/LumenMiracast.vdex	made/arm32/LumenMiracast.vdex	product/app/webview/oat/arm/webview.odex	0644	0	0	u:object_r:system_file:s0
 *	edit	props-play6	product/etc/build.prop	devices/g0058/image/props.tsv,devices/g0058/image/product_prop.txt,vendors/xgimi/image/vendor_log_prop.txt	vname={vname} build_id={build_id}	-	-	-	-
+*	append	-	product/etc/build.prop	made/devices/{codename}/image/capabilities_prop.txt	-	-	-	-	-
 *	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 *	check	priv-answers	.	-	-	-	-	-	-
 *	check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

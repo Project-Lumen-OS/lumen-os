@@ -144,6 +144,7 @@ file	-	etc/lumen/lumen_port_k189.ko	inputs/lumen-port-k189	-	0644	0	0	u:object_r
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
 edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,devices/g0130/image/hb_prop.txt,devices/g0130/image/hb_lumen_prop.txt,vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag=hb-{v}-release vname={v} build_id=lumen-hb-{v}-{bid} ota_channel=hb-nogms	-	-	-	-
 line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
+append	-	product/etc/build.prop	made/devices/g0130/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
 directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0

@@ -107,11 +107,20 @@ run() {   # run REQ: one request, prints the answer
   cat "$W/props/sys.lumen.edid.done" 2>/dev/null || true
 }
 
-printf 'G0082' > "$W/props/ro.boot.xgimi.modelname"
-check "another model is refused" '[ "$(run stock-a1)" = "stock-a1 refused" ] && grep -q "stock-a1: model .G0082. has no EDID bridge" "$BLOG"'
+MODEL=$W/props/ro.boot.xgimi.modelname
+CAP=$W/props/ro.lumen.cap.edid_bridge
+printf 'H0063 G0111 G0100' > "$W/props/ro.lumen.models"
+printf yes > "$CAP"
+printf 'G0082' > "$MODEL"
+check "a projector that the image is not for is refused" '[ "$(run stock-a1)" = "stock-a1 refused" ] && grep -q "stock-a1: this image is not for model .G0082.$" "$BLOG"'
 check "the log names each request when it starts (the app reads it as the sign that the bridge runs)" 'grep -q "stock-a1: request (model G0082)$" "$BLOG" \
   && [ "$(grep -n "stock-a1: " "$BLOG" | head -1 | cut -d: -f1)" -lt "$(grep -n "stock-a1: answer" "$BLOG" | cut -d: -f1)" ]'
-printf 'H0063' > "$W/props/ro.boot.xgimi.modelname"
+printf 'H0063' > "$MODEL"
+for word in no ""; do
+  printf "$word" > "$CAP"
+  check "a model without the bridge (ro.lumen.cap.edid_bridge=$word) is refused" '[ "$(run stock-a0)" = "stock-a0 refused" ] && grep -q "stock-a0: model .H0063. has no EDID bridge$" "$BLOG"'
+done
+printf yes > "$CAP"
 check "bad requests get no answer" '[ -z "$(run "stock a")" ] && [ -z "$(run "")" ] && [ -z "$(run "stock-$(printf %040d 0)")" ]'
 check "an unknown verb is refused" '[ "$(run nope-1)" = "nope-1 refused" ]'
 check "the log is readable by the app group only" '[ "$(ls -l "$BLOG" | cut -c1-10)" = "-rw-r-----" ] \
@@ -209,7 +218,7 @@ for p in 1 2 3; do
   for n in edid21_freesync edid21_freesync_120hz; do cp "$W/e384" "$TV/${n}_$p.bin"; done
 done
 cp "$W/e256" "$TV/edid21_4.bin"
-printf 'G0111' > "$W/props/ro.boot.xgimi.modelname"
+printf 'G0111' > "$MODEL"
 rm -f "$N"/*
 check "the 25 stock files of an X50 Ultra" '[ "$(run stock-m1)" = "stock-m1 ok 25" ]'
 for f in "$S"/*; do b=${f##*/}; newcopy "$b"; poke "$N/$b" 140 015; poke "$N/$b" 159 017; poke "$N/$b" 256 001; done
@@ -223,7 +232,7 @@ TV=$R/mnt/vendor/xgimiconfig/G0100/tv
 mkdir -p "$TV"
 k=1
 while [ "$k" -le 33 ]; do cp "$W/e256" "$TV/edid$k""_1.bin"; k=$((k + 1)); done
-printf 'G0100' > "$W/props/ro.boot.xgimi.modelname"
+printf 'G0100' > "$MODEL"
 rm -f "$N"/*
 check "33 stock files are copied" '[ "$(run stock-n1)" = "stock-n1 ok 33" ]'
 for f in "$S"/*; do b=${f##*/}; newcopy "$b"; poke "$N/$b" 140 015; done
@@ -240,7 +249,7 @@ check "the log is cut to its newer half past 32 KiB" '[ "$(wc -c < "$BLOG")" -gt
 # ---- the Dolby Vision target files (dv verbs): a TITAN's HDR.ini names three user files, the vendor wrote two of them
 check "dv: a model without the HDR.ini: none" '[ "$(run dvstock-v0)" = "dvstock-v0 none" ]'
 DM=H0063
-printf "$DM" > "$W/props/ro.boot.xgimi.modelname"
+printf "$DM" > "$MODEL"
 VX=$R/mnt/vendor/xgimiconfig/$DM
 mkdir -p "$VX/HDR" "$VX/HDR_BIN"
 cat > "$VX/HDR/HDR.ini" <<EOF
@@ -349,8 +358,8 @@ check "dv: an EDID unbind leaves the Dolby Vision layer alone" '[ "$(run unbind-
 check "dv: the real vendor files were never written" 'cmp -s "$VX/HDR_BIN/dolby_user_01.txt" "$W/real01" && cmp -s "$VX/HDR_BIN/dolby_user_02.txt" "$W/real02"'
 check "dv: the script never writes a real Dolby Vision path, never unbinds the layer" '! grep -nE "^[^#]*> *\"?\\\$t\"?( |$)" "$SCRIPT" \
   && ! grep -nE "^[^#]*umount[^#]*(DVLIST|dolby)" "$SCRIPT"'
-printf 'G0082' > "$W/props/ro.boot.xgimi.modelname"
-check "dv: another model is refused" '[ "$(run dvstock-w16)" = "dvstock-w16 refused" ]'
+printf no > "$CAP"
+check "dv: a model without the bridge is refused" '[ "$(run dvstock-w16)" = "dvstock-w16 refused" ]'
 
 check "rc: root oneshot on the request prop after boot, the inbox for the system uid" 'grep -qx "service lumen_edid /system/bin/sh /system/etc/lumen/lumen_edid.sh" "$RC" \
   && grep -qx "on property:sys.lumen.edid.req=\* && property:sys.boot_completed=1" "$RC" \

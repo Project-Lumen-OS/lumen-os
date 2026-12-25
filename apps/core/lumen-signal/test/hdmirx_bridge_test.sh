@@ -4,7 +4,7 @@
 # the dump, stub getprop / setprop / dmesg / cat in PATH.
 # bash apps/core/lumen-signal/test/hdmirx_bridge_test.sh [OUT_FILE [HB_OUT_FILE]]
 # Proves: the read path never writes the node; the node gets exactly "help" only when the read gave nothing; the floor
-# between two dumps; model, token and node checks; the output keeps only the info lines.
+# between two dumps; model, capability, token and node checks; the output keeps only the info lines.
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT="$HERE/image/lumen_hdmirx.sh"
@@ -43,7 +43,7 @@ exec $REALCAT "\$@"
 EOF
 chmod +x "$W/bin/"*
 
-setup() {   # setup NAME MODE [MODEL [DUMP]]
+setup() {   # setup NAME MODE [MODEL [DUMP]]: a projector that the image is for and that has the node
   R="$W/$1"
   mkdir -p "$R/props" "$R/proc/utopia_mdb" "$R/dev/lumen_hdmirx"
   : > "$R/proc/utopia_mdb/HDMIRX"
@@ -51,6 +51,8 @@ setup() {   # setup NAME MODE [MODEL [DUMP]]
   cp "${4:-$DUMP}" "$R/dump"
   printf '%s' "$2" > "$R/mode"
   printf '%s' "${3:-G0082}" > "$R/props/ro.boot.xgimi.modelname"
+  printf '%s' "${3:-G0082}" > "$R/props/ro.lumen.models"
+  printf yes > "$R/props/ro.lumen.cap.hdmi_receiver"
   printf '9001.50 100.00\n' > "$R/proc/uptime"
 }
 run() { LUMEN_HDMIRX_ROOT="$R" PATH="$W/bin:$PATH" sh "$SCRIPT"; }
@@ -88,9 +90,21 @@ ask ghi-1
 check "no dump at all: none" '[ "$(done_)" = "ghi-1 none" ]'
 check "no dump: help written once, nothing else" '[ "$(node)" = help ]'
 
+refused() { [ "$(done_)" = "$1 refused" ] && [ -z "$(node)" ] && [ ! -f "$R/was_read" ]; }
 setup model read G0058
+printf no > "$R/props/ro.lumen.cap.hdmi_receiver"
 ask jkl-1
-check "another model (Play 6, no bridge): refused" '[ "$(done_)" = "jkl-1 refused" ] && [ -z "$(node)" ] && [ ! -f "$R/was_read" ]'
+check "a model without the node (ro.lumen.cap.hdmi_receiver=no): refused" 'refused jkl-1'
+rm "$R/props/ro.lumen.cap.hdmi_receiver"
+ask jkl-2
+check "an image that does not say it: refused" 'refused jkl-2'
+setup foreign read G0130
+printf 'G0082' > "$R/props/ro.boot.xgimi.modelname"
+ask jkl-3
+check "a projector that the image is not for (ro.lumen.models): refused" 'refused jkl-3'
+: > "$R/props/ro.boot.xgimi.modelname"; : > "$R/props/ro.lumen.models"
+ask jkl-4
+check "a projector that does not say its model: refused" 'refused jkl-4'
 
 setup token read
 ask 'x;reboot'
@@ -106,6 +120,7 @@ check "no node: none" '[ "$(done_)" = "mno-1 none" ]'
 # the Z9X HB (G0130, G0148 and G0118, one stock build): the same read path on its own capture, the HB info lines kept
 for model in G0130 G0148 G0118; do
   setup "hb_$model" read "$model" "$HB_DUMP"
+  printf 'G0130 G0148 G0118' > "$R/props/ro.lumen.models"
   tok="hb-$(echo "$model" | tr A-Z a-z)"
   ask "$tok"
   check "HB $model: answered ok by the read" '[ "$(done_)" = "$tok ok" ] && grep -qx "trigger read" "$R/dev/lumen_hdmirx/info.txt"'
@@ -115,26 +130,9 @@ check "HB: colour space, both depth lines, the port size and the receiver's dept
 check "HB: the HDR packet and the link state kept" 'grep -qE "^HDR packet Byte 3: 0xd *$" "$R/dev/lumen_hdmirx/info.txt" && grep -qE "^HDR packet Byte 27: 0x0 *$" "$R/dev/lumen_hdmirx/info.txt" && grep -qE "^u8FRLRate +9 +is +LEGACY_20 *$" "$R/dev/lumen_hdmirx/info.txt"'
 check "HB: no EDID rows, no HDCP, no driver noise, no time stamps" '! grep -qE "^[0-9A-F]{2}: |HDCP|UTPA_INFO|MUTEX_INFO|MI3_ERR|^\[" "$R/dev/lumen_hdmirx/info.txt"'
 [ -n "$HB_OUT" ] && cp "$R/dev/lumen_hdmirx/info.txt" "$HB_OUT"
-# the X50 family (the Z9X's MT5877 platform, the same receiver driver): the same read path on the Z9X capture
-for model in G0111 G0100 G0155 G0170 H0061 H0062 H0063; do
-  setup "x50_$model" read "$model"
-  tok="x50-$(echo "$model" | tr A-Z a-z)"
-  ask "$tok"
-  check "X50 family $model: answered ok by the read" '[ "$(done_)" = "$tok ok" ] && grep -qx "trigger read" "$R/dev/lumen_hdmirx/info.txt"'
-  check "X50 family $model: the node was never written" '[ -z "$(node)" ]'
-done
+setup spd read
+ask spd-1
 check "Z9X capture: the SPD packet and the link state kept" 'grep -qE "^SPD packet Byte 0: 0x53 *$" "$R/dev/lumen_hdmirx/info.txt" && grep -qE "^SPD packet Byte 24: 0x8 *$" "$R/dev/lumen_hdmirx/info.txt" && grep -qE "^u8FRLRate +4 +is +FRL_8G_4L *$" "$R/dev/lumen_hdmirx/info.txt"'
-# the RS 20 line (the Z9X family app, the same stock receiver module): the same read path on the Z9X capture
-for model in G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089 G0070; do
-  setup "rs20_$model" read "$model"
-  tok="rs20-$(echo "$model" | tr A-Z a-z)"
-  ask "$tok"
-  check "RS 20 $model: answered ok by the read" '[ "$(done_)" = "$tok ok" ] && grep -qx "trigger read" "$R/dev/lumen_hdmirx/info.txt"'
-  check "RS 20 $model: the node was never written" '[ -z "$(node)" ]'
-done
-setup hb_g0119 read G0119 "$HB_DUMP"
-ask hb-g0119
-check "a model code of no supported projector (G0119): refused" '[ "$(done_)" = "hb-g0119 refused" ] && [ ! -f "$R/was_read" ]'
 
 echo "$([ $fails = 0 ] && echo 'ok  ' || echo FAIL) hdmirx_bridge_test: $oks ok, $fails failed"
 [ $fails = 0 ]

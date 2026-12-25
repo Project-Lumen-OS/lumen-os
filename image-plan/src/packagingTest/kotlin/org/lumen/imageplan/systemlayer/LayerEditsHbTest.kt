@@ -152,29 +152,20 @@ usb;line;never
         refuse("other entries") { ask("nothing".bytes()) }
         refuse("too long") { ask(layerArchive(first to "n".repeat((1 shl 16) + 1), next to b)) }
     },
-    "scripts" to {
-        fun model(script: String, code: String = "G0999"): String { put("system/etc/a.sh", script); return text("model-code", "etc/a.sh", code) }
-        check(model("case x in\n  G0082|G0130) A=1 ;;\nesac\n") == "case x in\n  G0999|G0082|G0130) A=1 ;;\nesac\n")
-        check(model("# G0082|\nMODELS=\" G0082 G0130 \"\nfi") == "# G0082|\nMODELS=\" G0999 G0082 G0130 \"\nfi")
-        refuse("0 lists, not one") { model("case x in\n G0082|G0130) ;;\n") }
-        refuse("2 lists, not one") { model("  G0082|\nMODELS=\" G0082 \"\n") }
-        refuse("already there") { model("  G0082|G0130)\n", "G0130") }
-        refuse("already there") { model("MODELS=\" G0082 \"\n", "G0082") }
-        for (code in listOf("", "g0999", "G09991", "G099", "G0|99")) refuse("no code of a model") { model("  G0082|\n", code) }
-
+    "library" to {
         // movw r1, #44100 and movweq r0, #48000, as an assembler writes them.
-        check(LayerEditScripts.move(1, 44100).toList() == listOf(0x4a, 0xf6, 0x44, 0x41).map { it.toByte() })
-        check(LayerEditScripts.move(0, 48000).toList() == listOf(0x4b, 0xf6, 0x80, 0x30).map { it.toByte() })
-        val code = LayerEditScripts.move(1, 44100) + byteArrayOf(-120, 66, 4, -65) + LayerEditScripts.move(0, 48000)
+        check(LayerEditBluetooth.move(1, 44100).toList() == listOf(0x4a, 0xf6, 0x44, 0x41).map { it.toByte() })
+        check(LayerEditBluetooth.move(0, 48000).toList() == listOf(0x4b, 0xf6, 0x80, 0x30).map { it.toByte() })
+        val code = LayerEditBluetooth.move(1, 44100) + byteArrayOf(-120, 66, 4, -65) + LayerEditBluetooth.move(0, 48000)
         val library = ByteArray(5) { 7 } + code + ByteArray(3) { 9 }
-        val after = ByteArray(5) { 7 } + code.copyOf(8) + LayerEditScripts.move(0, 44100) + ByteArray(3) { 9 }
-        fun build(before: ByteArray = library, at: Int = 13, result: ByteArray = after) = LayerEditScripts.Build(digest(before), at, digest(result))
-        check(LayerEditScripts.feeding(library, build()).contentEquals(after) && library[14] == 0xf6.toByte())
-        refuse("another build") { LayerEditScripts.feeding(library) }
-        refuse("another build") { LayerEditScripts.feeding(library, build(after)) }
-        for (at in listOf(0, 12, 14, 16, 17, 40)) refuse("other code in this place") { LayerEditScripts.feeding(library, build(at = at)) }
-        refuse("other code in this place") { LayerEditScripts.feeding(after, build(after)) } // done already
-        refuse("another result") { LayerEditScripts.feeding(library, build(result = library)) }
+        val after = ByteArray(5) { 7 } + code.copyOf(8) + LayerEditBluetooth.move(0, 44100) + ByteArray(3) { 9 }
+        fun build(before: ByteArray = library, at: Int = 13, result: ByteArray = after) = LayerEditBluetooth.Build(digest(before), at, digest(result))
+        check(LayerEditBluetooth.feeding(library, build()).contentEquals(after) && library[14] == 0xf6.toByte())
+        refuse("another build") { LayerEditBluetooth.feeding(library) }
+        refuse("another build") { LayerEditBluetooth.feeding(library, build(after)) }
+        for (at in listOf(0, 12, 14, 16, 17, 40)) refuse("other code in this place") { LayerEditBluetooth.feeding(library, build(at = at)) }
+        refuse("other code in this place") { LayerEditBluetooth.feeding(after, build(after)) } // done already
+        refuse("another result") { LayerEditBluetooth.feeding(library, build(result = library)) }
     },
     "contexts" to {
         fun label(type: String) = "u:object_r:$type:s0"
@@ -218,10 +209,10 @@ usb;line;never
     "bluetooth" to {
         // The code of the library, with the instruction that changes at its end.
         val library = ByteArray(BLOCK) { 7 }
-        (LayerEditScripts.move(1, 44100) + byteArrayOf(-120, 66, 4, -65) + LayerEditScripts.move(0, 48000)).copyInto(library, 100)
-        val after = library.clone().also { LayerEditScripts.move(0, 44100).copyInto(it, 108) }
+        (LayerEditBluetooth.move(1, 44100) + byteArrayOf(-120, 66, 4, -65) + LayerEditBluetooth.move(0, 48000)).copyInto(library, 100)
+        val after = library.clone().also { LayerEditBluetooth.move(0, 44100).copyInto(it, 108) }
         put("system/$MODULE", module(library))
-        val made = LayerEditorsHb.bluetooth(call("lib/hb_bt/x.so", null), LayerEditScripts.Build(digest(library), 108, digest(after)))
+        val made = LayerEditorsHb.bluetooth(call("lib/hb_bt/x.so", null), LayerEditBluetooth.Build(digest(library), 108, digest(after)))
         check(made.keys == setOf("lib/hb_bt/x.so") && (made.values.single() as LayerMade.File).content.bytes().contentEquals(after) && !after.contentEquals(library))
         // The line itself knows one build only. Without the change it would place this library as it is.
         refuse("Bluetooth library: another build") { run("bluetooth", "lib/hb_bt/x.so") }

@@ -110,7 +110,7 @@ val imageFetched: Provider<Map<String, String>> = provider { rootProject.layout.
     check(table.isFile) { "BLOCKED: fetchImageInputs has left no table" }
     table.readLines().drop(1).associate { it.substringBefore('\t') to it.substringAfter('\t') }
 } }
-val imageCertificates: File = rootProject.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle") + "/otacerts")
+val imageModelFiles: File = rootProject.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle") + "/model-files")
 /** The finished packages: a directory with apps.tsv that somebody names, or those that this build makes for the models that are asked for. */
 val imageApps: File = imagePlace("lumenApps") ?: imageRoot.dir("apps").asFile
 if (imageWord("lumenApps") == null) {
@@ -163,7 +163,7 @@ val imageBasePackages = tasks.register<JavaExec>("basePackages") {
 val imageOrderFile: File = imageRoot.file("order.tsv").asFile
 val imageOrder = tasks.register("imageOrder") {
     description = "Write down the version, the build id and the places of the inputs, the packages and the certificates for every process of the images."
-    dependsOn(rootProject.tasks.named("fetchImageInputs"), "otaCerts")
+    dependsOn(rootProject.tasks.named("fetchImageInputs"), "modelFiles")
     if (imageWord("lumenApps") == null) dependsOn("imagePackages")
     // The sign-in helper, as long as a row of an asked model names it.
     dependsOn(provider { if (imageModels.any { "\tmade/gmsprops/" in imageTable("layer/plans/$it.tsv") }) listOf("gmsProps") else emptyList() })
@@ -175,7 +175,7 @@ val imageOrder = tasks.register("imageOrder") {
         check(imageApps.resolve(AppIndex.INDEX).isFile) { "BLOCKED: there is no ${AppIndex.INDEX} in $imageApps. ./gradlew apps makes it with the packages in build/apps/packages" }
         val rows = listOf("version" to (request?.version ?: AnswerRow.LOCAL), "build-id" to (request?.build ?: imageWord("buildId") ?: "200001010000"), "commit" to (request?.commit ?: "-"), "packages" to "$imageApps",
             "trees" to "${imageRoot.dir("bases")}", "own" to "${request?.own ?: "-"}",
-            "signed" to "${request?.signed ?: "-"}", "made" to "$imageCertificates", "made" to "${imageRoot.dir("made")}") + imageFetched.get().toSortedMap().map { "input.${it.key}" to it.value }
+            "signed" to "${request?.signed ?: "-"}", "made" to "$imageModelFiles", "made" to "${imageRoot.dir("made")}") + imageFetched.get().toSortedMap().map { "input.${it.key}" to it.value }
         imageOrderFile.writeText(rows.joinToString("") { (key, value) -> "$key\t$value\n" })
     }
 }

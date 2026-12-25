@@ -46,6 +46,7 @@ edit	props-word	product/etc/build.prop	-	CODENAME=g0170	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MODEL=G0170	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTADEV=rs30ultra	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTACH=rs30ultra-test	-	-	-	-
+append	-	product/etc/build.prop	made/devices/g0170/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0

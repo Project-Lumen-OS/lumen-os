@@ -7,7 +7,7 @@
 # (Product_optimusprime). First stock read: two Lumen Installer reports of one unit on stock v6.9.26 (user reports;
 # ro.build.date Mon Oct 26 13:55:53 CST 2026, slot _a, root through the stock debugserver). The gmpf table is the
 # Flagship line's (hal_codes of vendors/xgimi/lines/rs30-flagship); the interface hash of the unit's xgimi.hardware.gmpf
-# is unread (the report has no library hashes), so its GmpfModel row carries the RS30 hash rule and the projector itself
+# is unread (the report has no library hashes), so it has the gmpf_hash of the line and the projector itself
 # proves it: the G0171 hash opens the G0171 table, any other hash refuses every vendor call (lumen-hal, asked before the
 # first call of each interface). Kernel: the k192 row of vendors/xgimi/image/kprofiles.tsv, its /proc/version byte-equal
 # (both reports). LUMEN OS LIVE ONLY, as the JMGO KD11CN: no official restore file exists (neither on the XGIMI firmware
@@ -28,7 +28,6 @@ slug = 'dangbeis9ultramax'
 product = 'Product_optimusprime'
 brand = 'dangbei'
 vendor_firmware = 'v6.9.26'
-app_prefix = 'G0153'
 # Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16)
 apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 install_flow = 'live'
@@ -49,9 +48,6 @@ budget = '3036237824'
 'word.ota_channel' = ''
 'word.OTA_GATE' = ''
 'word.GAPPS_ALLOW' = ''
-
-[capabilities]
-edid_bridge = 'no'
 
 [wallcolor]
 # the vendor's camera, opened by the vendor itself through V4L2 (Lumen never opens it for this feature); camera/camera.ini

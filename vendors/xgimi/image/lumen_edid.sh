@@ -54,7 +54,6 @@ MAX_FILES=32
 # size and costs only the pages the copies use. size=64k (16 pages of 4 KiB) failed every bind of the 25 files of an X50
 # Ultra or a TITAN at the 17th copy (a user report, "bind: failed").
 TMPFS_OPTS=mode=0755,size=4m,nr_inodes=64
-MODELS=" G0111 G0100 H0061 H0062 H0063 G0155 G0170 G0168 G0171 G0169 G0114 G0115 G0124 G0125 G0104 G0109 G0110 "
 # the Dolby Vision target files: their folders in /dev/lumen_edid, the layer's tmpfs, the paths under it
 DV=$D/dv
 DVM=$R/mnt/lumen_dv
@@ -274,7 +273,8 @@ serve_dv() {
 serve() {
   model=$(getprop ro.boot.xgimi.modelname)
   say "request (model $model)"
-  case "$MODELS" in *" $model "*) ;; *) refuse "model '$model' has no EDID bridge" ;; esac
+  case " $(getprop ro.lumen.models) " in *" ${model:-none} "*) ;; *) refuse "this image is not for model '$model'" ;; esac
+  [ "$(getprop ro.lumen.cap.edid_bridge)" = yes ] || refuse "model '$model' has no EDID bridge"
   case "$verb" in dv*) serve_dv ;; esac
   TV=$R/mnt/vendor/xgimiconfig/$model/tv
   [ -d "$TV" ] || { say "no folder $TV"; answer none; }

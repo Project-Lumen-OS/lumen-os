@@ -27,7 +27,6 @@ internal enum class LayerText {
  */
 internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, private val check: String? = null, private val edit: String? = null, /** It names an input. */ val file: Boolean = false) {
     AB_OTA(LayerOrigin.FACT, "AB_OTA", edit = "AB_OTA"),
-    ADD_CODE(LayerOrigin.FACT, "ADD_CODE"),
     ALLOWF(LayerOrigin.FACT, "ALLOWF", file = true),
     BC_SHA(LayerOrigin.FACT, "BC_SHA"),
     BLOBS_CONF(LayerOrigin.FACT, "BLOBS_CONF", file = true),
@@ -80,7 +79,7 @@ internal enum class LayerTerm(val origin: LayerOrigin, val table: String?, priva
 
     companion object {
         /** What a device calls itself, whose key it trusts, where it asks for updates, and what its image is called and made of: no two models may share one. */
-        val ofOneModel = setOf(NAME, MODEL, TAGP, PREFIX, PCERT, OTADEV, OTA_CHANNEL, PRODUCT, TAG, BUILD_ID, INCREMENTAL, ADD_CODE, LPROPF, MPROPF)
+        val ofOneModel = setOf(NAME, MODEL, TAGP, PREFIX, PCERT, OTADEV, OTA_CHANNEL, PRODUCT, TAG, BUILD_ID, INCREMENTAL, LPROPF, MPROPF)
         /** The channel of a model without updates. Any number of them can have it. */
         const val NO_CHANNEL = "none"
         /** What stays in a cell until the records are there. */

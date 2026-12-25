@@ -85,6 +85,7 @@ edit	props-edits	product/etc/build.prop	devices/h0063/image/h0063_prop_pub.txt	-
 edit	props-model	product/etc/build.prop	devices/h0063/image/h0063_model_prop.txt	-	-	-	-	-
 edit	props-vendor	product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt	-	-	-	-	-
 edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
+append	-	product/etc/build.prop	made/devices/h0063/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0

@@ -97,6 +97,7 @@ edit	props-word	product/etc/build.prop	-	CODENAME=g0067	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MODEL=G0067	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTADEV=rs20ultra	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTACH=rs20ultra-test	-	-	-	-
+append	-	product/etc/build.prop	made/devices/g0067/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 file	-	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

@@ -19,6 +19,7 @@ ota	edit	props-word	product/etc/build.prop	-	CODENAME={codename}	-	-	-	-
 ota	edit	props-word	product/etc/build.prop	-	MODEL={MODEL}	-	-	-	-
 ota	edit	props-word	product/etc/build.prop	-	OTADEV={OTADEV}	-	-	-	-
 ota	edit	props-word	product/etc/build.prop	-	OTACH={ota_channel}	-	-	-	-
+*	append	-	product/etc/build.prop	made/devices/{codename}/image/capabilities_prop.txt	-	-	-	-	-
 *	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 *	file	-	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

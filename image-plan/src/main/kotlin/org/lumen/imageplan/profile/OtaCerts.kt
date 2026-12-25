@@ -4,8 +4,6 @@ package org.lumen.imageplan.profile
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
-import java.nio.file.Files
-import java.nio.file.Path
 import java.util.zip.CRC32
 import org.lumen.imageplan.PyText
 
@@ -54,23 +52,4 @@ internal object OtaCerts {
     private const val DATE = ((2009 - 1980 shl 9) or (1 shl 5) or 1).toShort()
     private const val UNIX: Byte = 3
     private const val MODE = 420 // 0644
-
-    /** Arguments: the checkout and a directory, which gets `devices/<model>/image/otacerts.zip`, the place that the tables of the images name. */
-    @JvmStatic
-    fun main(args: Array<String>) {
-        val (root, out) = args.map(Path::of)
-        val read = ModelTree.reader(root)
-        // a model that is gone leaves nothing
-        out.resolve("devices").toFile().deleteRecursively()
-        val owners = HashMap<String, String>()
-        for (model in ModelTree(read).models(ModelTree.folders(root))) {
-            val certificates = of(model).map { it to (read(it) ?: throw TreeRefused(model.own.file, "no certificate $it")) }.ifEmpty { continue }
-            // nobody's updates are taken by the projector of another model
-            owners.put(certificates.first().second, model.id)?.let { throw TreeRefused(model.own.file, "$it has the certificate ${certificates.first().first} too") }
-            val file = out.resolve("devices/${model.id}/image/otacerts.zip")
-            Files.createDirectories(file.parent)
-            Files.write(file, zip(certificates))
-        }
-        println("OTA CERTS ${owners.size} models")
-    }
 }

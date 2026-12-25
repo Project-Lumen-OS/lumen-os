@@ -46,6 +46,7 @@ edit	props-word	product/etc/build.prop	-	CODENAME=g0171	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MODEL=G0171	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTADEV=g0171	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTACH=g0171-test	-	-	-	-
+append	-	product/etc/build.prop	made/devices/g0171/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0

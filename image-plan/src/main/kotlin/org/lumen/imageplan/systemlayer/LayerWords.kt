@@ -50,7 +50,7 @@ internal class LayerWords(private val model: LayerModel, private val records: La
             // The UUID of an image can rest on it, and no text of a layer.
             LayerTerm.BASE_SHA256 -> null
             // The model says what they are.
-            LayerTerm.AB_OTA, LayerTerm.ADD_CODE, LayerTerm.ALLOWF, LayerTerm.BC_SHA, LayerTerm.BLOBS_CONF, LayerTerm.BUILD_ID, LayerTerm.GAPPS_ALLOW, LayerTerm.HASH_SEED, LayerTerm.INCREMENTAL, LayerTerm.LPROPF, LayerTerm.MANIFEST,
+            LayerTerm.AB_OTA, LayerTerm.ALLOWF, LayerTerm.BC_SHA, LayerTerm.BLOBS_CONF, LayerTerm.BUILD_ID, LayerTerm.GAPPS_ALLOW, LayerTerm.HASH_SEED, LayerTerm.INCREMENTAL, LayerTerm.LPROPF, LayerTerm.MANIFEST,
             LayerTerm.MANIFEST_BASE, LayerTerm.MODEL, LayerTerm.MODEL_PROPS, LayerTerm.MPROPF, LayerTerm.NAME, LayerTerm.OTA_CHANNEL, LayerTerm.OTADEV, LayerTerm.OTA_GATE, LayerTerm.PCERT, LayerTerm.PREFIX, LayerTerm.PRODUCT, LayerTerm.PROPF,
             LayerTerm.RESERVE, LayerTerm.SF_GSI_SHA, LayerTerm.TAG, LayerTerm.TAGP, LayerTerm.VNAME, LayerTerm.VPROPF, LayerTerm.CODENAME -> null
         }

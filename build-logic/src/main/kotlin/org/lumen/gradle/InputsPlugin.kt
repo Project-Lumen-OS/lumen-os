@@ -27,7 +27,7 @@ import org.lumen.gradle.inputs.StoreTask
  *   ./gradlew inputs                                 the files of inputs.lock: there, missing or wrong
  *   ./gradlew fetchInputs [-PlumenInputs=DIR] [-Pinputs=NAME,NAME]   brings them into the store
  *   ./gradlew sdk -PacceptAndroidSdkLicence=... [-PwithNdk=true]   the parts of the Android SDK, from Google
- *   ./gradlew otaCerts                               otacerts.zip of every model, from the certificates in the repository
+ *   ./gradlew modelFiles                             what an image takes of its model.toml: its capabilities and otacerts.zip
  *   ./gradlew basePlan | baseSources | buildBase -Pbase=arm64   a base of your own from the Android sources
  */
 class InputsPlugin : Plugin<Project> {

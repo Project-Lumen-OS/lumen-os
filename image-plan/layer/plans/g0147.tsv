@@ -2,11 +2,9 @@ layer-plan	2
 model	g0147
 recipe	hb
 base	g0155	5594d6404936e4ab80c604b55664a0573874a7d9231ef6e3458c93c7571254de	f2de43e764373a81baa8c072031446fed529d2c2434ea4f56d1aff75f2c517c7
-flag	addcodes
 flag	liveonly
 flag	lumen
 flag	pub
-word.ADD_CODE	G0147
 word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
 word.MODEL_PROPS	devices/g0147/image/lumen_model_prop_mengqinpro.txt
@@ -76,7 +74,6 @@ check	model-props	.	devices/g0147/image/lumen_model_props.tsv,devices/g0147/imag
 file	-	etc/init/lumen_model_props.rc	devices/g0147/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
-edit	model-code	etc/xgimi/lumen_nui_fifo.sh	-	G0147	-	-	-	-
 directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -103,7 +100,6 @@ file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:o
 file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_hdmirx.rc	apps/core/lumen-signal/image/lumen_hdmirx.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_hdmirx.sh	apps/core/lumen-signal/image/lumen_hdmirx.sh	-	0644	0	0	u:object_r:system_file:s0
-edit	model-code	etc/lumen/lumen_hdmirx.sh	-	G0147	-	-	-	-
 file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -124,6 +120,7 @@ file	-	etc/lumen/lumen_port_k189.ko	inputs/lumen-port-k189	-	0644	0	0	u:object_r
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
 edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,devices/g0147/image/z6xpro_prop.txt,devices/g0147/image/z6xpro_lumen_prop.txt,vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag=z6xproflagship-{v}-release vname={v} build_id=lumen-z6xproflagship-{v}-{bid} ota_channel=none	-	-	-	-
 line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
+append	-	product/etc/build.prop	made/devices/g0147/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
 directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0

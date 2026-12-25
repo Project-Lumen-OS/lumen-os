@@ -15,7 +15,7 @@ internal object LayerEditorsHb {
     fun block(call: LayerCall, given: LayerGiven): Map<String, LayerMade> =
         call.only(LayerEditBlock.apply(call.sources.first(), call.names.zip(call.sources).drop(1).toMap(), given, call.path, call.bytes()))
 
-    fun bluetooth(call: LayerCall, build: LayerEditScripts.Build = LayerEditScripts.bluetooth) = call.only(LayerEditScripts.feeding(LayerPayload.file(call.file(BLUETOOTH), LIBRARY), build))
+    fun bluetooth(call: LayerCall, build: LayerEditBluetooth.Build = LayerEditBluetooth.known) = call.only(LayerEditBluetooth.feeding(LayerPayload.file(call.file(BLUETOOTH), LIBRARY), build))
 
     /** The stock library of the media codecs covers this one, so it has to be the known build. The stock one itself is no part of the image. */
     fun module(call: LayerCall): Map<String, LayerMade> {

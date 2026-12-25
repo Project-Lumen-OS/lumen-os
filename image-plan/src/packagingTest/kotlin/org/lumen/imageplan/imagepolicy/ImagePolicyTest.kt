@@ -103,9 +103,9 @@ private class Family(private val lab: PolicyLab, val plan: LayerPlan) {
     val scope = PolicyScope(plan.recipe, plan.flags)
     private val shape = Regex("((product|system_ext)/)?etc/.+")
     private fun properties(row: LayerRow) = row.operation.changes && row.path?.let(PropertyFile::isOne) == true
-    /** What the checkout has places itself. What a task makes, and what is fetched, is not here. */
-    private fun places(row: LayerRow) = row.operation == LayerOperation.FILE && shape.matches(row.path!!) && !row.input.file.startsWith(LayerFiles.MADE) && !row.input.file.startsWith(LayerFiles.FETCHED)
-    val rows = plan.rows.filter { properties(it) || places(it) }
+    private fun places(row: LayerRow) = row.operation == LayerOperation.FILE && shape.matches(row.path!!)
+    /** What the checkout has. What a task makes, and what is fetched, is not here. */
+    val rows = plan.rows.filter { row -> (properties(row) || places(row)) && row.inputs.none { it.file.startsWith(LayerFiles.MADE) || it.file.startsWith(LayerFiles.FETCHED) } }
 
     /** The three property files of the base, as open as those of the GSI, with each line that an edit replaces. */
     private fun base(): Map<String, String> {

@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.appsource.AppManifest
+import org.lumen.imageplan.profile.Capability
 import org.lumen.imageplan.profile.ModelTree
 import org.lumen.imageplan.profile.TreeModel
 
@@ -96,23 +97,20 @@ internal class ModuleTables(private val tree: AppTree) {
     }
 }
 
-/** Two services of the image do for the projector app what only root may do. Each has a list of whom it serves, and it says nothing to anybody else. */
+/** Two services of the image do for the projector app what only root may do. One has a list of the apps that it serves, the other asks for a property of the model, and they say nothing to anybody else. */
 internal class ImageHelpers(private val trees: List<AppTree>, private val model: (String) -> TreeModel, private val text: (String) -> String?) {
     fun faults(): List<String> = reports() + receiver()
-
-    private fun list(script: String, name: String): Set<String> = Regex("(?m)^$name=\"([^\"]*)\"").find(text(script) ?: throw RuleRefused("$script: no such file"))?.groupValues?.get(1)?.split(' ')?.filter { it.isNotEmpty() }?.toSet() ?: throw RuleRefused("$script: no line $name=")
 
     /** The logs of the system for a problem report. */
     private fun reports(): List<String> {
         val apps = trees.filter { it.has("src/org/lumen/report/ReportActivity.java") }.ifEmpty { return emptyList() }
-        val served = list(LOGS, "HOSTS")
+        val served = hosts.find(text(LOGS) ?: throw RuleRefused("$LOGS: no such file"))?.groupValues?.get(1)?.split(' ')?.toSet() ?: throw RuleRefused("$LOGS: no line HOSTS=")
         return apps.map { AppManifest(it.key, it.manifest.encodeToByteArray()).owner to it }.filter { it.first !in served }.map { (owner, tree) -> "${tree.key}: $LOGS does not serve $owner, so its reports would come without the logs" }
     }
 
     /** What the HDMI receiver says about a signal, for the signal panel. */
     private fun receiver(): List<String> {
         val panels = trees.filter { it.has(ITEMS) }.ifEmpty { return emptyList() }
-        val served = list(RECEIVER, "MODELS")
         return panels.flatMap { tree ->
             val rows = listOf(ITEMS, OWN).filter(tree::has).flatMap { Table(it, tree.text(it)).rows }
             val row = rows.lastOrNull { it[0].removePrefix("-") == "hdmi_format" }?.takeUnless { it[0].startsWith("-") }
@@ -120,12 +118,12 @@ internal class ImageHelpers(private val trees: List<AppTree>, private val model:
                 val plan = "image-plan/layer/plans/$id.tsv"
                 val said = (text(plan) ?: return@flatMap listOf("$id: no $plan")).lines().map { it.split('\t') }
                 val placed = said.any { it[0] == "file" && it.getOrNull(3) == RECEIVER }
-                val codes = served + said.filter { it[0] == "edit" && it[1] == "model-code" }.map { it[4] }
                 when {
                     (row != null) != placed -> listOf("${tree.key} of $id: the signal panel ${if (row == null) "has no" else "has the"} row hdmi_format, and the image ${if (placed) "has" else "does not have"} $RECEIVER")
                     row == null -> emptyList()
                     !ports.containsMatchIn(row[1]) -> listOf("${tree.key} of $id: hdmi_format does not say which port of the receiver each HDMI input is")
-                    else -> model(id).codes.filter { it !in codes }.map { "$id: $RECEIVER does not serve $it, so the signal panel would never show the format" }
+                    !Capability.HDMI_RECEIVER.has(model(id)) -> listOf("$id: [${Capability.TABLE}] ${Capability.HDMI_RECEIVER.key} is '${Capability.HDMI_RECEIVER.of(model(id))}', so $RECEIVER refuses, and the signal panel would never show the format")
+                    else -> emptyList()
                 }
             }
         }
@@ -133,9 +131,10 @@ internal class ImageHelpers(private val trees: List<AppTree>, private val model:
 
     private companion object {
         const val LOGS = "apps/core/lumen-report/image/lumen_report.sh"
-        const val RECEIVER = "apps/core/lumen-signal/image/lumen_hdmirx.sh"
+        val RECEIVER = Capability.HDMI_RECEIVER.reader
         const val ITEMS = "assets/lumen_signal/items.tsv"
         const val OWN = "assets/lumen_signal/model.tsv"
+        val hosts = Regex("(?m)^HOSTS=\"([^\"]*)\"")
         val ports = Regex("\\bports=\\d:\\d(,\\d:\\d)*\\b")
     }
 }

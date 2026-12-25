@@ -64,7 +64,7 @@ fun AppRules.asks(what: String) {
     runtime.from(layout.buildDirectory.file("classes/plan.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
     tables.from(fileTree("..") {
         for (place in listOf("devices", "vendors")) include("$place/**/*.toml", "$place/**/*.tsv", "$place/**/keylayout/*.kl", "$place/*/certs/platform.x509.pem")
-        include("image-plan/layer/plans/*.tsv", "apps/core/lumen-report/image/lumen_report.sh", "apps/core/lumen-signal/image/lumen_hdmirx.sh")
+        include("image-plan/layer/plans/*.tsv", "apps/core/lumen-report/image/lumen_report.sh")
         exclude("**/build/**")
     })
 }

@@ -92,6 +92,7 @@ edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261217.124938.lu
 edit	props-word	product/etc/build.prop	-	MANIFEST=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json	-	-	-	-
 edit	props-word	product/etc/build.prop	-	AB_OTA=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig	-	-	-	-
 edit	props-word	product/etc/build.prop	-	BUILDID=lumen-{v}-{bid}np	-	-	-	-
+append	-	product/etc/build.prop	made/devices/g0082/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 file	-	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

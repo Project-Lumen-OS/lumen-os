@@ -22,7 +22,6 @@ slug = 'z6xproflagship'
 
 [device]
 vendor_firmware = 'v3.2.1'
-app_prefix = 'G0147'
 # the stock phone remote: FULL package v3.2.1 (apk sha256 8107cd71)
 phone_remote = '20500501 v2.5.5.1'
 apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
@@ -39,9 +38,8 @@ fastboot_product = 'none'
 hal_unbanned = 'LumenProjector:devices/g0147/research/unbanned_lumenprojector.tsv'
 
 [image]
-flags = 'addcodes liveonly lumen pub'
+flags = 'liveonly lumen pub'
 uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
-'word.ADD_CODE' = '{code}'
 'word.LPROPF' = 'devices/g0147/image/z6xpro_lumen_prop.txt'
 'word.MODEL_PROPS' = 'devices/g0147/image/lumen_model_prop_mengqinpro.txt'
 'word.PROPF' = 'devices/g0147/image/z6xpro_prop.txt'
@@ -50,8 +48,6 @@ uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
 'word.tag' = 'z6xproflagship-{v}-release'
 
 [build]
-remote_dir = '{codename}-out'
-stage_dir = 'build/{codename}/signed_stage'
 tag = '{slug}-{v}'
 
 [catalog]

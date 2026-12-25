@@ -165,7 +165,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
             buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
             extra["packagingClasses"] = files("$classes".split(File.pathSeparator))
             extra["packagingLibraries"] = files("$libraries".split(File.pathSeparator))
-            for (name in listOf("assembleApps", "otaCerts")) tasks.register(name) // the packages are there already, and no image here has certificates
+            for (name in listOf("assembleApps", "modelFiles")) tasks.register(name) // the packages are there already, and no image here has a file of its model
             tasks.register<org.lumen.gradle.apps.AppRules>("dexRules") { enabled = false } // and have no classes
             extra["imageFreeMib"] = providers.gradleProperty("neutralFreeMib").getOrElse("20000").toLong()
             for (name in listOf("pax-stream", "images")) apply(from = "${source.resolve("image-plan/gradle")}/${'$'}name.gradle.kts")

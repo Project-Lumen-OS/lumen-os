@@ -134,7 +134,8 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         var changes = 0
         for (row in rows) {
             val editor = row.editor?.let(LayerEditors::get)
-            val more = if (editor?.many == true || row.path == null || row.path == "." || !row.operation.changes) row.inputs else null
+            // Two files can come to the end of one, and the same file twice is a mistake.
+            val more = if (editor?.many == true || row.operation == LayerOperation.APPEND || row.path == null || row.path == "." || !row.operation.changes) row.inputs else null
             // A question about a tree that nothing has changed has its answer already, so a second row for it is a mistake.
             layerNeed(seen.add(listOf(row.operation, row.editor, row.moment, row.path, more, row.value, row.over, if (row.operation == LayerOperation.CHECK) changes else null)), DUPLICATE, row.where)
             if (row.operation.changes) changes++

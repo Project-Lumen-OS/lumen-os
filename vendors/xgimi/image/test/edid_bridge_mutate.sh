@@ -31,7 +31,8 @@ mut() {
   else PASS=$((PASS + 1)); echo "ok   $name"; fi
 }
 # who may ask, and what
-mut model_gate 'case "$MODELS" in *" $model "*) ;; *) refuse' 'case "$MODELS" in *) ;; *) refuse'
+mut model_gate '*" ${model:-none} "*) ;; *) refuse' '*) ;; x) refuse'
+mut capability_gate '[ "$(getprop ro.lumen.cap.edid_bridge)" = yes ] || refuse' 'true || refuse'
 mut req_len '[ "${#1}" -le 32 ]' 'true'
 mut stock_while_bound '[ -s "$LIST" ] && { n=$(ls' 'false && { n=$(ls'
 # the gate of a bind

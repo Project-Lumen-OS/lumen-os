@@ -59,7 +59,6 @@ lumen	check	model-props	.	devices/{codename}/image/lumen_model_props.tsv,{MODEL_
 lumen	file	-	etc/init/lumen_model_props.rc	devices/{codename}/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
-lumen,addcodes	edit	model-code	etc/xgimi/lumen_nui_fifo.sh	-	{ADD_CODE}	-	-	-	-
 lumen	directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0
 lumen	directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
 lumen	directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
@@ -104,7 +103,6 @@ lumen	file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0
 lumen	file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/lumen_hdmirx.rc	apps/core/lumen-signal/image/lumen_hdmirx.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/lumen/lumen_hdmirx.sh	apps/core/lumen-signal/image/lumen_hdmirx.sh	-	0644	0	0	u:object_r:system_file:s0
-lumen,addcodes	edit	model-code	etc/lumen/lumen_hdmirx.sh	-	{ADD_CODE}	-	-	-	-
 lumen	file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -125,6 +123,7 @@ lumen	file	-	etc/lumen/lumen_port_k189.ko	inputs/lumen-port-k189	-	0644	0	0	u:ob
 lumen	file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
 *	edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,{PROPF},{LPROPF},vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag={tag} vname={vname} build_id={build_id} ota_channel={ota_channel}	-	-	-	-
 *	line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
+lumen	append	-	product/etc/build.prop	made/devices/{codename}/image/capabilities_prop.txt	-	-	-	-	-
 *	edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 *	check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
 *	directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0

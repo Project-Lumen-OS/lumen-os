@@ -25,13 +25,12 @@
 #                     restart of lumen_nui_fifo never leaves gmpf_main (which does NOT ignore SIGPIPE) with
 #                     a reader-less fifo. It never reads; lumen_nui_fifo drains what queued meanwhile.
 # Nothing is drawn: the Projector app shows its own mask on focusEvent 500 and hides it on 601.
-# That holds only on the models listed below (Z9X G0082, Z9X HB G0130 / G0118 / G0148, Play 6 G0058, and since
-# 2026-12-07 every RS30 (G0155 / G0170 / G0168 / G0171 / G0169, the old line G0114 / G0115 / G0124 / G0125: the vendor's multi-point
-# ToF, HumanDetect SOURCE_MODE 4; the Dangbei S9 Ultra Max G0153 runs the G0171 vendor build), whose card LumenEyeGuard draws in the system language: this script sets
-# sys.lumen.eyecard 1 on the vendor's multi-ToF card command and 0 when the vendor takes it down). On any other
-# model (the X50 family draws its mask with the stock nativeui) the fifos are still held and drained, so the vendor
-# never blocks, but every command is refused and sys.lumen.nui_fifo never reads ready: the vendor is never told that a
-# mask nobody draws is up.
+# That holds only on a model whose card Lumen draws, in the system language: ro.lumen.cap.eye_card is "lumen" ([capabilities] in
+# its model.toml or its family). On the RS30 line (the vendor's multi-point ToF, HumanDetect SOURCE_MODE 4) LumenEyeGuard draws
+# it: this script sets sys.lumen.eyecard 1 on the vendor's multi-ToF card command and 0 when the vendor takes it down. On any
+# other model (the X50 family draws its mask with the stock nativeui, an RS 20 asks for its silhouette), and on a projector that
+# the image is not for (ro.lumen.models), the fifos are still held and drained, so the vendor never blocks, but every command is
+# refused and sys.lumen.nui_fifo never reads ready: the vendor is never told that a mask nobody draws is up.
 # Never touches a vendor service or property; the fifo directory belongs to the vendor (it is never
 # created here, only waited for).
 #
@@ -40,9 +39,10 @@ D=${Z9X_NUI_DIR:-/data/vendor/tmp}
 F=$D/nuififo
 R=$D/retnuififo
 umask 077
-case $(getprop ro.boot.xgimi.modelname) in
-  G0082|G0130|G0118|G0148|G0058|G0155|G0170|G0168|G0171|G0169|G0153|G0114|G0115|G0124|G0125) OWN=1 ;;
-  *) OWN=0 ;;
+model=$(getprop ro.boot.xgimi.modelname)
+OWN=0
+case " $(getprop ro.lumen.models) " in
+  *" ${model:-none} "*) [ "$(getprop ro.lumen.cap.eye_card)" = lumen ] && OWN=1 ;;
 esac
 
 n=0
@@ -70,7 +70,7 @@ if [ $OWN = 1 ]; then
   log -t Z9xNui "ready: $F and $R held"
 else
   setprop sys.lumen.nui_fifo refused
-  log -t Z9xNui "model $(getprop ro.boot.xgimi.modelname) draws its own mask: every command refused"
+  log -t Z9xNui "Lumen draws no eye card on model $model: every command refused"
 fi
 
 while :; do

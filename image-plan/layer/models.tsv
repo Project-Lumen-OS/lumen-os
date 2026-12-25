@@ -412,11 +412,9 @@ g0130	labels	contexts
 g0147	recipe	hb
 g0147	base	g0155
 g0147	uffd	yes
-g0147	flag	addcodes
 g0147	flag	liveonly
 g0147	flag	lumen
 g0147	flag	pub
-g0147	word.ADD_CODE	G0147
 g0147	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 g0147	word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
 g0147	word.MODEL_PROPS	devices/g0147/image/lumen_model_prop_mengqinpro.txt
