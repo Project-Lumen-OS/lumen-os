@@ -12,7 +12,7 @@ image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev
 | `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `--check` is a test) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
 | `RemotePairing` | LE scan windows, bond, re-pair of a reset remote, HID host connect, reconnect, battery, permissions |
-| `RemotePrompt`, `RemoteArt` | the reminder of the remote and the remote picture (texts and drawables `lumen_remote_*` in `res/`) |
+| `RemotePrompt` | the reminder of the remote (texts `lumen_remote_*` in `res/`, the picture of the remote is the module `lumen-remote-art`) |
 | `BootReason` | after which restarts the remote only sleeps, because nobody at the remote started them |
 | `LowBattery` | the report of a remote with weak batteries, which is no key: every KeyReceiver asks it first. One notice in half an hour |
 | `RemoteState` | snapshot for the Setup bridge (`remote_state`) and the menus |

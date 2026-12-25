@@ -4,10 +4,7 @@ package org.lumen.remote;
 import android.app.DreamManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -28,10 +25,12 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.remote.art.RemoteArt;
 import org.lumen.system.FirstSetup;
 import org.lumen.ui.Inter;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.TextStyle;
@@ -75,7 +74,7 @@ public final class RemotePrompt extends Panel {
     private TextView status;
     private ImageView statusMark;
     private View statusDot;
-    private TextView button;
+    private PillButton button;
     private long openedAt;
     private boolean connected;
     private String closeHow;
@@ -155,7 +154,7 @@ public final class RemotePrompt extends Panel {
         root.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
-        art = new RemoteArt(ctx, p.accentOnBg, p.ok);
+        art = new RemoteArt(ctx, p.dark);
         row.addView(art, new LinearLayout.LayoutParams(px(ctx, ART_W), px(ctx, ART_H)));
 
         LinearLayout col = new LinearLayout(ctx);
@@ -203,23 +202,9 @@ public final class RemotePrompt extends Panel {
         battery.setText(R.string.lumen_remote_lost_battery);
         col.addView(battery, top(ctx, Theme.Space.TEXT_GAP_REMOTE_A));
 
-        button = text(ctx, Theme.Text.BUTTON, p.text1);
-        button.setText(R.string.lumen_remote_lost_dismiss);
-        button.setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}},
-                new int[] {p.onFocus, p.text1}));
-        button.setGravity(Gravity.CENTER);
+        button = new PillButton(ctx, p, ctx.getText(R.string.lumen_remote_lost_dismiss), PillButton.Role.SECONDARY);
         button.setMinWidth(px(ctx, Theme.Size.BUTTON_MIN_W));
-        button.setMinHeight(px(ctx, Theme.Size.BUTTON_H));
-        button.setPadding(px(ctx, Theme.Space.BUTTON_PAD_H), 0, px(ctx, Theme.Space.BUTTON_PAD_H), 0);
-        button.setBackground(buttonBg(ctx, p));
-        button.setFocusable(true);
-        button.setClickable(true);
         button.setOnClickListener(v -> close(CLOSED_USER));
-        button.setOnFocusChangeListener((v, has) -> {
-            float s = has ? Theme.Focus.BUTTON : 1f;
-            v.animate().scaleX(s).scaleY(s).setDuration(has ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
-                    .setInterpolator(Curves.ENTER).start();
-        });
         LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         lb.topMargin = px(ctx, Theme.Space.TEXT_GAP_REMOTE_TOP);
@@ -364,23 +349,5 @@ public final class RemotePrompt extends Panel {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = px(c, margin);
         return lp;
-    }
-
-    /** The 2.0 button: the palette's focus fill when focused (its text colour onFocus), a quiet tile otherwise. */
-    private static Drawable buttonBg(Context c, Palette p) {
-        float r = org.lumen.ui.theme.Ui.pxf(c, Theme.Radius.BUTTON);
-        GradientDrawable on = new GradientDrawable();
-        on.setColor(p.focus);
-        on.setCornerRadius(r);
-        GradientDrawable off = new GradientDrawable();
-        off.setColor(p.surface);
-        off.setCornerRadius(r);
-        off.setStroke(Math.max(1, px(c, Theme.Stroke.W2)), p.panelLine);
-        StateListDrawable s = new StateListDrawable();
-        s.addState(new int[] {android.R.attr.state_focused}, on);
-        s.addState(new int[] {}, off);
-        s.setEnterFadeDuration(Theme.Motion.FOCUS_IN);
-        s.setExitFadeDuration(Theme.Motion.FOCUS_OUT);
-        return s;
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Back and Home lit in the warm accent (#F2B26B): the two keys to hold for pairing. Same viewport as
-     remote_xgimi.xml, drawn on top of it (RemoteArt fades it out once the remote is connected). -->
+     lumen_remote_xgimi.xml, drawn on top of it (RemoteArt fades it out once the remote is connected). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="140dp"
     android:height="480dp"

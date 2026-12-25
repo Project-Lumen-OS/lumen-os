@@ -23,7 +23,7 @@ mkdir -p "$OUT/base" "$OUT/shared"
 # javac argument files, one quoted path per line: the checkout path may hold blanks
 find "$T/stubs" "$T/harness" -name '*.java' | sed 's/.*/"&"/' > "$OUT/base.list"
 "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/base" @"$OUT/base.list"
-find "$M/src" "$G/apps/core/lumen-system/src/org/lumen/system/FirstSetup.java" -name '*.java' ! -name RemotePrompt.java ! -name RemoteArt.java \
+find "$M/src" "$G/apps/core/lumen-system/src/org/lumen/system/FirstSetup.java" -name '*.java' ! -name RemotePrompt.java \
   ! -name LowBattery.java ! -path '*/keys/*' | sed 's/.*/"&"/' > "$OUT/shared.list"
 find "$T/shared" "$T/shim" "$T/subjects/shared" -name '*.java' | sed 's/.*/"&"/' >> "$OUT/shared.list"
 "$JAVAC" -encoding UTF-8 -nowarn -cp "$OUT/base" -d "$OUT/shared" @"$OUT/shared.list"

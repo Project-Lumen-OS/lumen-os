@@ -32,6 +32,7 @@ module    lumen-download
 module    lumen-parental
 # the remote pairing of every Lumen projector (apps/core/lumen-remote README: remote table, RemotePairing, prompt)
 module    lumen-remote
+module    lumen-remote-art
 # the signal panel of every projector (apps/core/lumen-signal): the small card and the full panel, this
 # model's rows as data
 module    lumen-signal

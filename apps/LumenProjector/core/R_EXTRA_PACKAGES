@@ -2,3 +2,5 @@
 org.lumen.icons
 # the parental controls module (apps/core/lumen-parental, the menu's Parental controls page) uses its own R class
 org.lumen.parental
+# the picture of the remote (apps/core/lumen-remote-art)
+org.lumen.remote.art
