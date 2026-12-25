@@ -45,7 +45,7 @@ internal data class Answer(val row: Declaration, val unbuildable: List<String>, 
 }
 
 /** The image has the updater, and the model a way to install what it brings. */
-private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in apps.device.ifEmpty { apps.build }
+private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in apps.build
 
 /**
  * The ways that are open for a pair. A start of Lumen Live writes nothing for good and asks live-starts.tsv alone. An installation and an update do,
