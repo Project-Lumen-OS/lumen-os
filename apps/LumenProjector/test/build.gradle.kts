@@ -20,7 +20,7 @@ val host = lumen.gsi.resolve("apps/LumenProjector/host/activity")
 val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
 lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + core.resolve("src")
-    + host.resolve("src") + listOf("mt9681-aidl", "gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
+    + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/panel/PlacementRows.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
