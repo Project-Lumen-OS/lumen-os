@@ -63,11 +63,11 @@ public final class GmpfGameType {
      * HAL thread, after a Game mode row write that answered true: the user's choice on the input on screen (696, else
      * the HDMI session on screen) is final there, the move never runs on it.
      */
-    public static void userChose(GmpfClient g) {
+    public static void userChose(GameHal h) {
         GameTypeAuto.Store s = sStore;
         if (!GameTypeAuto.pending(s, PORTS[0]) && !GameTypeAuto.pending(s, PORTS[1])) return;
         int src = -1;
-        try { src = g.getCurrentInputSource(); } catch (Throwable t) { Log.d(TAG, "696: " + t); }
+        try { src = h.currentInputSource(); } catch (Throwable t) { Log.d(TAG, "696: " + t); }
         int port = src == GmpfClient.SOURCE_HDMI1 ? 1 : src == GmpfClient.SOURCE_HDMI2 ? 2 : GameProfile.activePort();
         if (!GameTypeAuto.pending(s, port)) return;
         GameTypeAuto.userChose(s, port);

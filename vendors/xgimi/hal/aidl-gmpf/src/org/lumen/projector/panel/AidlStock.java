@@ -5,6 +5,8 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.game.GameItem;
+import org.lumen.projector.game.GameSteps;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -140,6 +142,16 @@ final class AidlStock implements GmpfStock {
         Set<String> out = new LinkedHashSet<>();
         if (on.test("GAME_MODE") && on.test("GAME_BAR")) for (String[] g : GAME_ITEMS) if (on.test(g[1])) out.add(g[0]);
         return Collections.unmodifiableSet(out);
+    }
+
+    /** The game menu of the stock player (list Product_dapengse, GameModeFactory). */
+    @Override public GameSteps gameSteps() {
+        GameSteps s = new GameSteps(2).item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2}).proven(GameItem.ASPECT)
+                .allm().outputRate().vrrOffFirst().resends();
+        if (on.test("GAME_VRR")) s.vrr();
+        if (on.test("GAME_PICTURE")) s.pictures();
+        if (on.test("GAME_PICTURE") && on.test("GAME_DARK_BOOST")) s.item(GameItem.DARK);
+        return s;
     }
 
     @Override public GmpfTables.Table speeds() { return SPEEDS; }

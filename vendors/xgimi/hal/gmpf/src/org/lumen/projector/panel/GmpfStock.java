@@ -5,6 +5,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.game.GameSteps;
 
 import java.util.Set;
 
@@ -22,6 +23,12 @@ interface GmpfStock {
 
     /** The speed that a vendor's answer is shown as: some values are left over from other builds. */
     default Integer speedShown(Integer option) { return option; }
+
+    /** The items of the game menu and the calls around a new speed. */
+    GameSteps gameSteps();
+
+    /** Top speed asks first while the keystone is not the full frame, which it takes the picture back to. */
+    default boolean asksTopSpeed() { return false; }
 
     /** The stock's pages of picture settings, whose rows close together (PictureSettingsRule). */
     PictureSettingsRule.Layout picturePages();

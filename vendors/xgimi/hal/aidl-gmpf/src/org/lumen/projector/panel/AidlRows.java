@@ -13,6 +13,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Family;
 import org.lumen.projector.R;
 import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GameSteps;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -48,14 +49,15 @@ public final class AidlRows extends GmpfOwnRows {
     /** The items of the game menu on this unit; none: it has no game menu. */
     public static Set<String> gameItems() { return stockOfUnit().gameItems(); }
 
+    /** The calls of the game mode on this unit. */
+    public static GameSteps gameSteps() { return stockOfUnit().gameSteps(); }
+
     /** The ids of the user's picture modes; none on a unit whose stock has no such modes. */
     public static Set<Integer> userModes(Context c) {
         return AidlFeatures.on(AidlFeatures.F.CUSTOM_PICTURE_MODE) ? CustomPictures.ids(c) : Collections.emptySet();
     }
 
     @Override Set<Integer> userModes() { return userModes(app); }
-
-    @Override GmpfRows game() { return new HbGameRows(menu); }
 
     /** Never asks (whether the stock does is not known); the way to the ceiling switches the push-pull screen off. */
     @Override PlacementRows placement() { return new PlacementRows(PlacementRows.Question.NONE, false, true); }

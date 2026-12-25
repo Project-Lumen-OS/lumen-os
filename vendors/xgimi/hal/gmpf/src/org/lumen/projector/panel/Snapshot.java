@@ -51,9 +51,8 @@ final class Snapshot implements Cloneable {
     // ---- what the app keeps
     int storedGameMode = NONE;
     boolean storedUltra120;
-    /** A game mode or speed just set, shown until the vendor answers it. */
+    /** A game mode just set, shown until the vendor answers it. */
     int pendingGame = NONE;
-    Integer pendingSpeed;
     /** The sound mode that AI sound uses now. */
     int aiSound = 1;
     /** The name of the preset of the current sound mode, a string resource; null while the equalizer cannot work. */
@@ -71,7 +70,6 @@ final class Snapshot implements Cloneable {
             Snapshot s = (Snapshot) clone();
             s.pro = read;
             s.pendingGame = NONE;
-            s.pendingSpeed = null;
             return s;
         } catch (CloneNotSupportedException e) {
             throw new AssertionError(e);

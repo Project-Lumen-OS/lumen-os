@@ -43,7 +43,7 @@ public final class GmpfGameKeep {
         Hal.runDelayed((g, g2) -> {
             if (ask != sAsk) return;
             String pic = GmpfGamePicture.keep(g, g2);
-            String hdr = GameHdr.apply(GmpfGameHdr.vendor(g, g2));
+            String hdr = GmpfGameHdr.keep(g, g2);
             sEchoUntil = SystemClock.uptimeMillis() + AllmGame.ECHO_MS;
             Log.i(TAG, "game mode (" + why + "): picture mode: " + pic + "; HDR pick: " + hdr);
         }, AllmGame.AFTER_MS);

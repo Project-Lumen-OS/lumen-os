@@ -144,10 +144,11 @@ public final class Family {
         }
     }
 
-    /** panel.GameMenu: the game menu io of this family (as 1.0.10: always). */
-    public static org.lumen.projector.panel.Z9xGameIo gameIo(Context c) {
-        return new org.lumen.projector.panel.Z9xGameIo(c);
-    }
+    /** panel.GameMenu: the projector for the game menu; every unit of this family has it. */
+    public static org.lumen.projector.panel.GameMenuIo gameIo(Context c) { return org.lumen.projector.panel.GmpfGameMenu.io(c); }
+
+    /** game.GmpfGame: the items and the order of the calls of this family's game mode. */
+    public static org.lumen.projector.game.GameSteps gameSteps() { return HidlRows.gameSteps(); }
 
     /** No deep sleep blocked notice (power.StrNotice) on this family. */
     public static final boolean STR_NOTICE = false;

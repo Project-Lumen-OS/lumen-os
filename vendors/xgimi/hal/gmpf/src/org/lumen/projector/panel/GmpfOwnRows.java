@@ -20,9 +20,6 @@ abstract class GmpfOwnRows extends GmpfRows {
     /** A change that the vendor may answer by turning dynamic black off. */
     interface Change { void send() throws Exception; }
 
-    /** The rows of the game mode. */
-    abstract GmpfRows game();
-
     /** The rows Projection and Rear projection as this stock asks and writes them. */
     abstract PlacementRows placement();
 
@@ -37,6 +34,9 @@ abstract class GmpfOwnRows extends GmpfRows {
 
     /** Before a picture mode of the model: a refusal, done when it is in use already, or null when it goes out. */
     Result beforePictureMode(String token, int wire, GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
+
+    /** Before the game mode On or Auto: a refusal, or null when it may go out. */
+    Result beforeGame(GmpfClient g) throws Exception { return null; }
 
     /**
      * Light level, colour temperature and Boost: the dynamic black on the screen after it is the one that the option Same

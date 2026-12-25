@@ -28,16 +28,20 @@ public final class GmpfGameHdr {
     }
 
     /** The gmpf calls of the shared check: tone mapping only (no HGiG call on these menus). */
-    static GameHdr.Vendor vendor(final GmpfClient g, final Gmpf2Client g2) {
+    private static GameHdr.Vendor vendor(final GmpfClient g, final Gmpf2Client g2) {
         return new GameHdr.Vendor() {
             @Override public int[] prop() throws Exception { return g2.getGameModeProp(); }
             @Override public int hdrType() throws Exception { return g.getHdrType(); }
             @Override public int mode() throws Exception { return g2.getHdrDynamicToneMapping() ? GameHdr.MAPPING : GameHdr.OFF; }
             @Override public boolean offers(int mode) { return mode == GameHdr.OFF || mode == GameHdr.MAPPING; }
-            @Override public boolean write(int mode) throws Exception {
-                g2.setHdrDynamicToneMapping(mode == GameHdr.MAPPING);
-                return g2.getHdrDynamicToneMapping() == (mode == GameHdr.MAPPING);
-            }
         };
+    }
+
+    /** HAL thread, a re-send moment: the pick back where the vendor moved it. */
+    static String keep(GmpfClient g, Gmpf2Client g2) throws Exception {
+        return GameHdr.apply(vendor(g, g2), mode -> {
+            g2.setHdrDynamicToneMapping(mode == GameHdr.MAPPING);
+            return g2.getHdrDynamicToneMapping() == (mode == GameHdr.MAPPING);
+        });
     }
 }

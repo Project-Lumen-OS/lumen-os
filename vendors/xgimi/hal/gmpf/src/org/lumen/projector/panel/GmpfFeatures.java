@@ -72,7 +72,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         own = family.apply(this);
         professional = new GmpfProRows(this, own);
         sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional,
-                new GmpfHdmiRows(this), new GmpfSoundRows(this), own.game()};
+                new GmpfHdmiRows(this), new GmpfSoundRows(this), new GmpfGameRows(this, own)};
         settings = new SettingsRows(app, new SettingsDevice(app));
     }
 

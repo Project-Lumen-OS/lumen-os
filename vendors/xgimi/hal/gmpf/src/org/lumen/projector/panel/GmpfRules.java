@@ -244,7 +244,7 @@ public final class GmpfRules {
         if (here) r.put(FeatureId.GAME_MODE, mode != null ? mode : stock.unlisted());
         r.hideIf(FeatureId.GAME_MODE, !(here && in.boost != null));
         if (in.gameOption != null) {
-            String speed = stock.speeds().token(stock.speedShown(in.pendingSpeed != null ? in.pendingSpeed : in.gameOption));
+            String speed = stock.speeds().token(stock.speedShown(in.gameOption));
             r.put(FeatureId.GAME_SPEED, speed != null ? speed : stock.unlisted());
         }
         r.hideIf(FeatureId.GAME_SPEED, !(here && in.gameOption != null && (!byMode || "on".equals(mode))));

@@ -5,6 +5,8 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.game.GameItem;
+import org.lumen.projector.game.GameSteps;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -55,6 +57,15 @@ final class HidlStock implements GmpfStock {
     @Override public Set<FeatureId> features() { return FEATURES; }
 
     @Override public GmpfTables.Table speeds() { return SPEEDS; }
+
+    /** The game menu of the stock player (list Product_dapeng); 21:9 and 32:9 were never read on these projectors. */
+    @Override public GameSteps gameSteps() {
+        return new GameSteps(2).vrr().pictures().item(GameItem.DARK).item(GameItem.SUPER_RESOLUTION).sounds(192)
+                .item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2})
+                .proven(GameItem.SUPER_RESOLUTION, GameItem.ASPECT).allm().stateAgain();
+    }
+
+    @Override public boolean asksTopSpeed() { return true; }
 
     /** Picture mode 3.0: the basic and the professional page. */
     @Override public PictureSettingsRule.Layout picturePages() { return PictureSettingsRule.BASIC_AND_PRO; }

@@ -135,9 +135,12 @@ public final class Family {
     }
 
     /** panel.GameMenu: the game menu io, only when this unit has game items (AidlFeatures GAME_MODE + GAME_BAR). */
-    public static org.lumen.projector.panel.HbGameIo gameIo(Context c) {
-        return AidlRows.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
+    public static org.lumen.projector.panel.GameMenuIo gameIo(Context c) {
+        return AidlRows.gameItems().isEmpty() ? null : org.lumen.projector.panel.GmpfGameMenu.io(c);
     }
+
+    /** game.GmpfGame: the items and the order of the calls of this unit's game mode. */
+    public static org.lumen.projector.game.GameSteps gameSteps() { return AidlRows.gameSteps(); }
 
     /** The power menu opening while deep sleep is blocked says why (power.StrNotice). */
     public static final boolean STR_NOTICE = true;

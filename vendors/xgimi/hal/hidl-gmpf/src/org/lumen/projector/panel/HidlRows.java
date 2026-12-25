@@ -17,6 +17,7 @@ import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GameSteps;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -41,10 +42,17 @@ public final class HidlRows extends GmpfOwnRows {
         stereo = new StereoRun(new HidlStereo(app));
     }
 
+    /** The calls of the game mode of these projectors. */
+    public static GameSteps gameSteps() { return HidlStock.STOCK.gameSteps(); }
+
     /** The menu of these projectors. */
     public static GmpfFeatures menu(Context c) { return new GmpfFeatures(c, HidlStock.STOCK, HidlRows::new); }
 
-    @Override GmpfRows game() { return new Z9xGameRows(menu); }
+    /** Stock order: Dolby Vision, then 3D. */
+    @Override Result beforeGame(GmpfClient g) throws Exception {
+        if (g.getHdrType() == GmpfClient.HDR_DOLBY_VISION) return Result.refusedWith(Note.titledBy("panel_game_mode", "game_blocked_dv"), null);
+        return threeD(g) ? Result.refusedWith(Note.titledBy("panel_game_mode", "panel_boost_3d"), null) : null;
+    }
 
     /** This stock's rear switch ends the auto flip too, and the way to the ceiling switches the push-pull screen off. */
     @Override PlacementRows placement() { return new PlacementRows(PlacementRows.Question.FLIP_OR_CEILING, true, true); }
