@@ -15,7 +15,7 @@ import org.lumen.projector.geometry.Way;
  * UP 2, DOWN 1, LEFT 4, RIGHT 3. support_tiltshift_type 2 on the X50 = left / right supported. The first key of the
  * page (not OK / BACK) sends setKstPrepare(true, 1), the page hiding or closing setKstPrepare(false, 1) after a key.
  *
- * Lumen additions, all of them stops (as FocusHold): a repeat only feeds the watchdog, which stops the lens when
+ * Lumen additions, all of them stops (as the core HeldMotor): a repeat only feeds the watchdog, which stops the lens when
  * neither a repeat nor the UP comes within WATCHDOG_MS; a failed stop stays pending (moving() true) and is retried;
  * focus loss and closing stop a moving lens; a different direction while moving stops first. The vendor stops the
  * motor at the end of travel by itself (stock shows its callback as a toast; Lumen has no callback and shows none).
