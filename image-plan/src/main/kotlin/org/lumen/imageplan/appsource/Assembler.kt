@@ -37,6 +37,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         private val features = mutableSetOf<String>()
         /** The files that a table of features names. */
         private val optional = mutableSetOf<String>()
+        /** The rows of the menu that a feature is there for. */
+        private val rows = sortedMapOf<String, MutableSet<String>>()
 
         fun files(): Map<String, Taken> {
             for (part in recipe.parts) tried(part.at) { take(part) }
@@ -45,7 +47,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             val patched = recipe.patches.mapNotNull { line -> tried(line.at) { patch(line) } }.toSet()
             val top = recipe.top?.let { line -> tried(line.at) { top(line, patched) } }.orEmpty()
             for (name in recipe.features - features) problems += "${recipe.path}: no table of its folders has the feature $name"
-            val all = (given + top).toSortedMap().filterKeys { name -> tests || name in single || places.any(name::startsWith) }
+            shown()
+            val all = joined((given + top).toSortedMap()).filterKeys { name -> tests || name in single || places.any(name::startsWith) }
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
             val asked = all[MANIFEST]?.let { manifest -> permission.findAll(manifest.bytes.decodeToString()).map { it.groupValues[1] }.toSet() }.orEmpty()
             if (problems.isEmpty()) for ((at, module) in modules) for (needed in module.permissions - asked) problems += "$at: the module ${module.name} does nothing without the permission $needed, and $MANIFEST does not ask for it"
@@ -98,6 +101,26 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             if (module != null && !shown) problems += "${module.at}: the module $GAME_MENU is for a model whose menu has a game menu"
         }
 
+        /** An app has the parts of the rows that the menu of its model shows, and no other ones. A feature that serves no row is not asked here. */
+        private fun shown() {
+            val menu = recipe.parts.filterIsInstance<Part.Menu>().firstOrNull() ?: return
+            val there = ProjectorMenu.rows((given[menu.to] ?: return).bytes)
+            for ((name, own) in rows) {
+                val shown = own.filter { it in there }
+                if (shown.isNotEmpty() && name !in recipe.features) problems += "${menu.at}: ${menu.from} shows the row ${shown.first()}, and the recipe does not name the feature $name"
+                if (shown.isEmpty() && name in recipe.features) problems += "${menu.at}: the feature $name is for a model whose menu shows ${own.joinToString(" or ")}, and ${menu.from} does not"
+            }
+        }
+
+        /** The files with the manifest that the fragments of the optional parts belong to. */
+        private fun joined(files: Map<String, Taken>): Map<String, Taken> {
+            val fragments = files.filterKeys { it.startsWith(ManifestParts.PLACE) }
+            val manifest = files[MANIFEST]
+            if (fragments.isEmpty() || manifest == null) return files
+            val made = tried(recipe.path) { ManifestParts.join(utf8(manifest.bytes), fragments.entries.associate { it.value.origin to utf8(it.value.bytes) }) } ?: return files
+            return files - fragments.keys + (MANIFEST to Taken("${manifest.origin} with ${fragments.values.joinToString(", ") { it.origin }}") { made.encodeToByteArray() })
+        }
+
         /** The files of a folder, or those of its list, by their names in the app. */
         private fun listed(part: Part.Folder): Map<String, String> {
             if (!checkout.isFolder(part.from)) refuse("no folder ${part.from}")
@@ -106,18 +129,23 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             return all.filterKeys { name -> (names == null || name in names) && skips.none { it.skips(name) } }
         }
 
-        /** [files] of [folder] without those of a feature that the recipe does not name. The table of the features is `<folder>.features`. */
+        /** [files] of [folder] without those of a feature that the recipe does not name. The table of the features is `<folder>.features`. A word `row:NAME` in it is a row of the menu. */
         private fun chosen(folder: String, files: Map<String, String>, list: String?): Map<String, String> {
             val table = "$folder.features".takeIf(checkout::isFile) ?: return files
             val all = checkout.files(folder).keys
-            val rows = checkout.lines(table).flatMap { line ->
+            val patterns = checkout.lines(table).flatMap { line ->
                 val words = line.words
                 if (words.size < 2 || !Recipes.FEATURE.matches(words[0])) refuse("${line.at}: cannot read \"${line.text}\". A row is a feature and its files")
                 features += words[0]
-                words.drop(1).map { words[0] to Pattern(it) }.onEachIndexed { index, (_, pattern) -> if (all.none(pattern::means)) problems += "${line.at}: $folder has no file ${words[index + 1]}" }
+                val (shown, names) = words.drop(1).partition { it.startsWith(ROW) }
+                if (shown.isNotEmpty()) rows.getOrPut(words[0]) { sortedSetOf() } += shown.map { it.removePrefix(ROW) }
+                names.map { name -> Pattern(name).let { pattern ->
+                    if (all.none(pattern::means)) problems += "${line.at}: $folder has no file $name"
+                    words[0] to pattern
+                } }
             }
             return files.filterKeys { name ->
-                val own = rows.filter { (_, pattern) -> pattern.means(name) }.map { it.first }.distinct()
+                val own = patterns.filter { (_, pattern) -> pattern.means(name) }.map { it.first }.distinct()
                 if (own.isEmpty()) return@filterKeys true
                 optional += name
                 if (own.size > 1) problems += "$table: $name belongs to ${own.joinToString(" and ")}, one is allowed"
@@ -189,6 +217,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         /** The one generator: the class Target of the updater, out of the data of a model. */
         const val UPDATER_TARGET = "updater-target"
         const val GAME_MENU = "lumen-gamemenu"
+        const val ROW = "row:"
         const val MANIFEST = "AndroidManifest.xml"
         val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
         /** What a package is made of. Any other file of a layer is for people or for tests. */

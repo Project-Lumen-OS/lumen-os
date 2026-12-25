@@ -241,6 +241,30 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$RECIPE:4: the module lumen-gamemenu is for a model whose menu has a game menu") { app("${menu}module lumen-gamemenu\n", false) }
         refused("$AT: the module lumen-gamemenu is for a model whose menu has a game menu") { app("module lumen-gamemenu\n", true) }
     },
+    // A part of the app and its row of the menu are there together or not at all.
+    "rows of a part" to {
+        val table = "apps/small.features" to "b-part $B row:pic.b row:pic.c\nx-part $A\n"
+        val menu = "menu {device}/menu.json assets/m.json\n"
+        fun app(lines: String, vararg rows: String) = small(menu + lines, table, "devices/n1/menu.json" to rows.joinToString(", ", """{"features": {""", "}}") { "\"$it\": {}" }, model = "n1")
+        check(B in app("feature b-part\n", "pic.a", "pic.c").names && B !in app("", "pic.a").names && A in app("feature x-part\n", "pic.a").names)
+        refused("$AT: devices/n1/menu.json shows the row pic.b, and the recipe does not name the feature b-part") { app("", "pic.b", "pic.c") }
+        refused("$AT: the feature b-part is for a model whose menu shows pic.b or pic.c, and devices/n1/menu.json does not") { app("feature b-part\n", "pic.a") }
+        check(B in small("feature b-part\n", table).names) // an app without a menu
+    },
+    "manifest of a part" to {
+        val manifest = "apps/small/$MANIFEST" to "<manifest package=\"p\">\n    <application>\n        <activity android:name=\".A\" />\n    </application>\n</manifest>\n"
+        val table = "apps/small.features" to "b-part manifest/b.xml\n"
+        fun app(fragment: String, lines: String = "feature b-part\n") = small(lines, manifest, table, "apps/small/manifest/b.xml" to fragment)
+        fun part(name: String) = "<manifest xmlns:android=\"x\">\n    <!-- why -->\n    <uses-permission android:name=\"u\" />\n    <application>\n        <activity android:name=\"$name\" />\n    </application>\n</manifest>\n"
+        val made = app(part(".B"))
+        check(made.names == listOf(MANIFEST, A, B) && made.files.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/small/manifest/b.xml")
+        check(made.text(MANIFEST) == "<manifest package=\"p\">\n    <application>\n        <activity android:name=\".A\" />\n        <activity android:name=\".B\" />\n    </application>\n    <!-- why -->\n    <uses-permission android:name=\"u\" />\n</manifest>\n") { made.text(MANIFEST) }
+        check(".B" !in app(part(".B"), "").text(MANIFEST))
+        val from = "$RECIPE: "
+        refused("${from}the activity .A is declared twice, in the manifest and in apps/small/manifest/b.xml") { app(part(".A")) }
+        refused("${from}apps/small/manifest/b.xml: no manifest") { app("<application/>") }
+        refused("${from}apps/small/manifest/b.xml: its application is the plain tag, what belongs to all of the app is said by the app") { app("<manifest><application android:label=\"x\"></application></manifest>") }
+    },
     "merged menu" to { mergedMenu() },
     "refused menu" to { refusedMenus() },
     // The version of the manifest counts, then the one of the recipe, and without both it is version 1.

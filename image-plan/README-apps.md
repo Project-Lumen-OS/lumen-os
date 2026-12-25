@@ -41,7 +41,7 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `file SRC DEST` | one file. `{device}/wallcolor.conf` gives the words of the table `[wallcolor]` of the model with its families, one `key=value` a line |
 | `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
 | `gen PROGRAM DATA DEST` | a generated source. There is one generator: `Target.java` of the updater, from its `target.spec` |
-| `feature NAME...` | take these optional parts. `<DIR>.features` beside a folder says which files belong to which part, and without its line a part stays out |
+| `feature NAME...` | take these optional parts. `<DIR>.features` beside a folder says which files belong to which part, and without its line a part stays out. A word `row:zoom.memory` in that table is a row of the menu that the part is there for |
 | `skip PATTERN...` | never take these files from any folder |
 | `drop PATTERN` | take these files of the lines above away again |
 | `patch DIFF` | change one file by a unified diff, which has to fit exactly |
@@ -64,12 +64,19 @@ Each message names the file and the line. Everything that is wrong in one app is
 * A file of a module that somebody drops, patches away or stands in front of. A module is taken as a whole.
 * A layer of a menu that repeats what it inherits, or two layers that say the same.
 * A menu with a game menu in an app without the module `lumen-gamemenu`, and that module in an app whose menu has none.
+* A menu that shows a row without the part behind it, and a part whose rows the menu does not show. The words `row:` in the tables of the features say which rows a part has.
 
 ## To do
 
 **Add a file to an app.** Put it into the folder of the app, `apps/home/src/...` or `apps/home/res/...`. That is all. If the file is for one model only, put it into the folder that its recipe names with `top` or `{device}/`.
 
 **Use a module in an app.** Add `module lumen-qr` to its recipe, or to the fragment that the recipe includes. If the module needs others (`depends` in its `module.conf`), the message names them. If its resources are used in Java, add its package to `R_EXTRA_PACKAGES` of the app.
+
+**Make a part optional.** Name its files and its rows in `<DIR>.features` beside the folder, one feature and what belongs to it on a line, and `feature NAME` in the recipes of the models that have it. Its activities and permissions are in `manifest/NAME.xml`, a manifest with nothing but what the part adds, and the task puts them into the manifest of the app:
+
+```
+lens-memory  row:zoom.memory src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml
+```
 
 **Make a module.** A folder `apps/core/<name>` with `module.conf`. `permissions=INTERNET` names what Android refuses to an app that has not asked for it: an app that takes the module without asking is refused.
 

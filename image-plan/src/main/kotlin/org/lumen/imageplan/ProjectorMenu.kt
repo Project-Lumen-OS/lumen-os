@@ -50,6 +50,9 @@ internal object ProjectorMenu {
     /** Whether the finished [profile] has the game menu. */
     fun hasGameMenu(profile: ByteArray): Boolean = ((Json.parse(profile) as? Json.Table)?.of?.get(GAME) as? Json.Table)?.of?.get("enabled") == Json.Word("true")
 
+    /** The rows that the finished [profile] shows. */
+    fun rows(profile: ByteArray): Set<String> = ((Json.parse(profile) as? Json.Table)?.of?.get(FEATURES) as? Json.Table)?.of?.keys.orEmpty()
+
     private fun chain(name: String, read: (String) -> ByteArray): List<Layer> {
         val chain = mutableListOf<Layer>()
         var next: String? = name
