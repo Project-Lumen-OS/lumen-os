@@ -16,7 +16,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
   * anything of the Google edition (decision 2026-10-09: only "Lumen OS без Google" is ever
     published): an image must be the no-Google edition by its name (-nogms-) AND its
     product build.prop (ro.lumen.gms=0, ro.lumen.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
-    never releases/latest: tools/sign/check_image.py MANIFEST_BASE), carry no file
+    never releases/latest), carry no file
     at or under a tools/lumen/nogms_remove.txt path and no APK whose package is com.google.* / com.mtg.* /
     com.android.vending; an OTA zip needs lumen-edition=nogms in its metadata and -nogms- in its name; an
     update manifest (update-*.json and its .sig) must be update-public-nogms.json, or its beta channel's
@@ -56,26 +56,27 @@ import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "sign"))
 sys.path.insert(0, HERE)
 try:
-    import check_image as ci  # noqa: E402
     import image_policy  # noqa: E402
+    from gapps_allow import load_nogms  # noqa: E402  (what an image without Google leaves out)
+    from ota_conf import props_text  # noqa: E402
     import payload_wire as spl  # noqa: E402  (protobuf wire reader)
     from erofs_ls import erofs_files  # noqa: E402,F401  (the erofs file walk)
     import check_publish as cp  # noqa: E402  (personal tokens)
     # the files of the manufacturers, the places that no image has and those that are empty
     DIGESTS, PLACES, EMPTY = image_policy.device_files(image_policy.Policy())
 except Exception as e:  # noqa: BLE001
-    print(f"check_release_assets: ERROR: cannot load check_image.py / image_policy.py / payload_wire.py / check_publish.py: {e}",
+    print(f"check_release_assets: ERROR: cannot load image_policy.py / payload_wire.py / check_publish.py: {e}",
           file=sys.stderr)
     sys.exit(1)
 
 # the only update manifest a release may carry (the no-Google edition's, tools/lumen_v1.sh GMS=0)
 MANIFEST_OK = ("update-public-nogms.json", "update-public-nogms.json.sig",
                "update-public-beta.json", "update-public-beta.json.sig")
-# what a published image reads (the channel tag z9x, tools/lumen_v1.sh MANIFEST_BASE)
-CHANNEL_URL = ci.MANIFEST_BASE + "/update-public-nogms.json"
+# what a published image reads: the fixed channel tag z9x (images up to 1.0.7 read releases/latest/download)
+CHANNEL_URL = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json"
+GOOGLE_PKG = re.compile(r"^(com\.google\.|com\.mtg\.|com\.android\.vending$)")
 TEXT = (".txt", ".md", ".json", ".sig", ".pem", ".sh", ".ps1", ".cmd", ".conf", ".tsv", ".bin")
 TEXT_NAMES = ("sha256sums",)        # the image checksums the installer verifies (with SHA256SUMS.sig)
 NEVER = (".so", ".apk", ".apex", ".capex", ".ko", ".pk8", ".key", ".jks", ".keystore", ".p12")
@@ -212,7 +213,7 @@ def image_edition(img, dump, errs):
     """True when the image is the no-Google edition by its name AND its product build.prop (errors listed)."""
     n = os.path.basename(img)
     r = subprocess.run([dump, "--cat", "--path=/system/product/etc/build.prop", img], capture_output=True)
-    p = ci.props_of(r.stdout) if r.returncode == 0 else {}
+    p = props_text(r.stdout) if r.returncode == 0 else {}
     if not p:
         errs.append(f"{n}: no /system/product/etc/build.prop: not a Lumen OS system image")
         return False
@@ -261,7 +262,7 @@ def scan_image(img, errs, edition=False):
     nogms = []
     if edition:
         try:
-            nogms = ci.load_nogms_list()
+            nogms = load_nogms()
         except (OSError, ValueError) as e:  # fail closed
             errs.append(f"{img}: tools/lumen/nogms_remove.txt: {e}")
             return False
@@ -296,11 +297,11 @@ def scan_image(img, errs, edition=False):
                 for what in who:
                     errs.append(f"{img}: personal data ({what}) in /{rel}")
                     bad += 1
-                r = ci.under_any(rel, nogms)
+                r = next((p for p in nogms if rel == p or rel.startswith(p + "/")), None)
                 if r:
                     errs.append(f"{img}: Google member /{rel} (nogms_remove.txt: {r})")
                     bad += 1
-                if pkg is not None and (pkg.startswith("<") or ci.GOOGLE_PKG.match(pkg)):
+                if pkg is not None and (pkg.startswith("<") or GOOGLE_PKG.match(pkg)):
                     errs.append(f"{img}: /{rel}: package {pkg} (no Google app is ever published)")
                     bad += 1
                 if h in DIGESTS:

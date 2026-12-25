@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS without Google (tools/lumen_v1.sh GMS=0): the base tar members
-# a no-Google image drops (MindTheGapps ATV and the two LineageOS helpers that exist only for it), on top
-# of the static REMOVE list. One tar path per line (a directory removes everything under it), '#' starts a
-# comment. The single source for tools/lumen_v1.sh, tools/sign/check_image.py and
-# tools/ota/check_release_assets.py. Exactly 26 paths, each present in the base.
+# Lumen OS without Google: what a base with MindTheGapps ATV has and no published image may have (that and the two
+# LineageOS helpers that exist only for it). One image path per line (a directory means everything under it), '#' starts a
+# comment. release/ota/check_release_assets.py refuses an image with one of them, release/ota/gapps_allow.py makes the list
+# of the Google add-on of the same paths. Exactly 26 paths.
 # MindTheGapps: Google Play services, Play Store, setup, launcher, recommendations, Chromecast, phone remote,
 # Ambient mode
 system/product/priv-app/PrebuiltGmsCorePano
