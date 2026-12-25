@@ -21,6 +21,6 @@ internal object Reviewed {
         "live-rules.tsv" to "581df5598b971fdd11e5182f95c0ee325ccbd11b9c27f664a32d500e53696e36",
         "trace.tsv" to "f0bf2db90d29fb8e01f7e1f72c89971eaddbaacd77efedcde00f0a85335fab43",
         // What verifyTreeControls stages for every pair. It says the new one itself, because its contents are of the tests.
-        "tree-controls" to "6f432ebd51b9394bf4ce8d76f36f6ee6c700c0b3c357cd787b8eee8810cf02b8",
+        "tree-controls" to "2d74c6bd9e7ca2d7878c6e56d9248064b7c36ae3ec3426be5808289ecd0dc058",
     )
 }
