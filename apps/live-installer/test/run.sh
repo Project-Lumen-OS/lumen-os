@@ -140,13 +140,13 @@ bash "$HERE/gapps_image_tests.sh" "$W/c" || RC=1
 echo "== user texts of both installer apps: plain sentences (no ';', no long dashes), every locale has every key"
 python3 "$HERE/strings_check.py" "$GSI" || RC=1
 
-echo "== the first-start escape (lumen_ota.sh tostock auto, stock_record) accepts the stock record and partitions this engine writes"
-# 1.0.10-beta6: the fake HB installed by the engine; the gate's hb_tostock_b6_engine cases read its super, lumen_blobs_b
+echo "== the first-start escape (lumen_ota.sh escape, stock_record) accepts the stock record and partitions this engine writes"
+# 1.0.10-beta6: the fake HB installed by the engine; the gate's first_engine cases read its super, lumen_blobs_b
 # and vbmeta_a as the installed slot b sees them on its first start (system_a not mapped)
 if "$JH/bin/java" -Davbtool="$AVB" -Dgsi="$GSI" -cp "$W/c" org.lumen.dsuinstall.Cli hbinstall "$W/engfx" > "$W/engfx.rec" 2>&1; then
   sed 's/^/     /' "$W/engfx.rec"
-  if LF_ENGINE_FIXTURE="$W/engfx" SH=sh sh "$GSI/tools/devices/test/lumen_ota_test.sh" hb_tostock_b6_engine > "$W/engfx.log" 2>&1 \
-     && grep -q '^ok   hb_tostock_b6_engine$' "$W/engfx.log" && grep -q '^ok   hb_tostock_b6_engine_table$' "$W/engfx.log"; then
+  if LF_ENGINE_FIXTURE="$W/engfx" SH=sh sh "$GSI/tools/devices/test/lumen_ota_test.sh" hb:first_engine > "$W/engfx.log" 2>&1 \
+     && grep -q '^ok   hb:first_engine$' "$W/engfx.log" && grep -q '^ok   hb:first_engine_table$' "$W/engfx.log"; then
     echo "ok   lumen_ota.sh: a hung first start of the engine's install goes back to stock; refused once slot a's table changes"
   else echo "FAIL lumen_ota.sh on the engine's install:"; tail -8 "$W/engfx.log"; RC=1; fi
 else echo "FAIL Cli hbinstall:"; tail -5 "$W/engfx.rec"; RC=1; fi

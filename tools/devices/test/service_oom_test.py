@@ -85,7 +85,7 @@ SHORT = {
     "lumen_bootinfo": "copies three boot values once",
     "lumen_diag": "the base boot logger: ends 15 min after the start once healthy, 60 min at most",
     "lumen_earlylog": "diag images: 400 rounds (about an hour), then it exits",
-    "lumen_escape": "ends at boot_completed or after 15 min (reboot into fastbootd)",
+    "lumen_escape": "ends at boot_completed or after 15 min awake (back to stock, or the last step of the model)",
     "lumen_gapps": "Play 6 one-time step",
     "lumen_recovery": "Play 6 one-time step",
 }
@@ -107,7 +107,6 @@ EXEC = {
         "names once per build (lumen_legacy_names.tsv), init waits",
     "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "
                                                          "init waits",
-    "/system/bin/sh /system/etc/lumen/lumen_ota_v1.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_rescue.sh count": "exec at post-fs-data: counts the boot try, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_blobs.sh": "exec at post-fs-data: binds the unit's own files, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh": "exec at post-fs-data: binds the Google apps, init waits",

@@ -1,44 +1,46 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of the neutral OTA boot gate release/ota/image/lumen_ota.sh and its lumen_escape.sh fork
-# (release/ota/image/lumen_ota_escape.sh), with the HB data devices/g0130/image/ota_gate.conf
-#.
+# Host test of the boot gate release/ota/image/lumen_ota.sh, of the watch over a start that never completes
+# (lumen_escape.sh) and of the boot rescue of the Z9X (lumen_rescue.sh), with the gate data of every family that has them:
+#   hb    devices/g0130/image/ota_gate.conf             the HIDL boot HAL through bootctl, last=fastbootd
+#   x50   devices/g0111/image/ota_gate.conf             X50, TITAN and RS30: the AIDL boot HAL, last=restart
+#   rs20  vendors/xgimi/lines/rs20/image/ota_gate.conf  RS 20 and T10: the same with gmpf_main
+#   z9x   devices/g0082/image/ota_gate.conf             the same, and the boot rescue runs before the gate
+# The cases of the gate run for hb and z9x, one for each way to the boot HAL. Those of a first start run for all of them.
 # POSIX sh, on macOS or Linux, no projector:
 #   sh tools/devices/test/lumen_ota_test.sh             every case, the scripts under sh, dash and ksh (those present)
 #   SH=dash sh tools/devices/test/lumen_ota_test.sh     only under that shell (ksh: ksh93, a relative of the
 #                                                       device's mksh, builtin sleep dropped)
-#   sh tools/devices/test/lumen_ota_test.sh hb_         only the cases whose name starts with this
-# The 49 cases of release/ota/test/run.sh (the Z9X gate and boot rescue) are ported to this gate: the gate cases
-# keep their scenario and their expected result; the rescue cases become lumen_escape cases (the HB has no boot
-# rescue counter, design decision: lumen_escape and the bootloader's tries are the way out). Then the HB cases.
-# Each case gets a fresh temp dir: a fake root (LUMEN_OTA_ROOT: metadata/, data/system, system/bin/bootctl =
-# stubs/bootctl_twin, system/etc/lumen/ota_gate.conf, proc/uptime, dev/block/by-name) and the stub state (Z9X_T:
-# props, misc.img with the bootloader_control struct at 0x800, hal/ faults, logcat, setprop.log, hal.log). The Z9X
-# stubs (release/ota/test/stubs: getprop, setprop, service, log, timeout, pidof, sync) are copied, read only; sleep is this
-# file's own: it records the request, moves /proc/uptime of the fake root on (simulated time), sets
-# sys.boot_completed=1 once uptime reaches $Z9X_T/complete_at, and ends a loop that never stops after 400 sleeps
-# (or $Z9X_T/sleep_cap; a failure unless the case expects it). A start is simulated in init's order: the
-# bootloader (bootctl_twin twin-boot: U-Boot ab_select_slot on misc, one try of an unsuccessful slot) ->
-# lumen_ota.sh count (post-fs-data) -> lumen_ota.sh decide (the rc trigger on sys.lumen.ota=pending) -> lumen_ota.sh
-# verifier (zygote-start); a reboot request (sys.powerctl) ends it like init would. complete() =
-# sys.boot_completed=1: lumen_ota.sh health while sys.lumen.ota=pending. Every case fails on any output of the
-# scripts (stderr included), on a property value the real setprop would refuse (> 91 bytes), when count called the
-# boot HAL, and when a run changed any file of the fake root outside /metadata/lumen_ota and /data/system (no
-# partition path is ever written; the misc state the HAL keeps lives outside it). Exit status 0 only when every
-# case passes. Never touches anything outside its temp dir.
+#   sh tools/devices/test/lumen_ota_test.sh first_      only the cases whose name starts with this
+#   sh tools/devices/test/lumen_ota_test.sh x50:first_  the same for one family
+# Each case gets a fresh temp dir: a fake root (LUMEN_OTA_ROOT: metadata/, data/system, system/bin/bootctl for the HB,
+# system/etc/lumen/ota_gate.conf, proc/uptime, dev/block/by-name) and the stub state (Z9X_T: props, misc.img with the
+# bootloader_control struct at 0x800, hal/ faults, logcat, setprop.log, hal.log). stubs/bootctl_twin is the boot HAL of
+# both ways, as bootctl and as 'service call', on that one misc. The other stubs (release/ota/test/stubs: getprop, setprop,
+# log, timeout, pidof, sync) are copied, read only; sleep is this file's own: it records the request, moves /proc/uptime of
+# the fake root on (simulated time), sets sys.boot_completed=1 once uptime reaches $Z9X_T/complete_at, and ends a loop that
+# never stops after 400 sleeps (or $Z9X_T/sleep_cap; a failure unless the case expects it). A start is simulated in init's
+# order: the bootloader (bootctl_twin twin-boot: U-Boot ab_select_slot on misc, one try of an unsuccessful slot) ->
+# on the Z9X lumen_rescue.sh count (on init) -> lumen_ota.sh count (post-fs-data) -> lumen_ota.sh decide (the rc trigger on
+# sys.lumen.ota=pending) -> lumen_ota.sh verifier (zygote-start); a reboot request (sys.powerctl) ends it like init would.
+# complete() = sys.boot_completed=1: on the Z9X lumen_rescue.sh ok, and lumen_ota.sh health while sys.lumen.ota=pending.
+# Every case fails on any output of the scripts (stderr included), on a property value the real setprop would refuse
+# (> 91 bytes), when count called the boot HAL, and when a run changed any file of the fake root outside the state folders
+# of the scripts and /data/system (no partition path is ever written; the misc state the HAL keeps lives outside it).
+# Exit status 0 only when every case passes. Never touches anything outside its temp dir.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 IMG=${LUMEN_OTA_IMG:-$G/release/ota/image}   # LUMEN_OTA_IMG: a scratch copy (lumen_ota_next_mutate.py)
 ZSTUBS=$G/release/ota/test/stubs
 TWIN=$HERE/stubs/bootctl_twin
-CONF=${LUMEN_OTA_CONF:-$G/devices/g0130/image/ota_gate.conf}
 ONLY=${1-}
 
 if [ -z "${SH-}" ]; then   # every shell present, one run each
   rc=0
   for s in sh dash ksh; do
     command -v "$s" >/dev/null 2>&1 || { echo "($s not found, skipped)"; continue; }
+    [ "$s" = sh ] && [ "$(readlink "$(command -v sh)")" = dash ] && { echo "(sh is dash here)"; continue; }
     SH=$s sh "$0" "$@" || rc=1
   done
   exit $rc
@@ -51,7 +53,7 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/lumen_ota_test.XXXXXX") || exit 1
 trap 'chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK"' EXIT
 BIN=$WORK/bin
 mkdir -p "$BIN"
-for f in getprop setprop service log timeout pidof sync; do
+for f in getprop setprop log timeout pidof sync; do
   cp "$ZSTUBS/$f" "$BIN/$f" && chmod 755 "$BIN/$f"
 done
 printf '%s\n' '#!/bin/sh' \
@@ -68,23 +70,36 @@ chmod 755 "$BIN/sleep"
 # the twin through the real interpreter (a version-manager shim costs ~0.3 s per call), as the fake root's bootctl
 PY=$(python3 -c 'import sys; print(sys.executable)') || exit 1
 printf '#!/bin/sh\nexec "%s" "%s" "$@"\n' "$PY" "$TWIN" > "$WORK/bootctl"
-chmod 755 "$WORK/bootctl"
+printf '#!/bin/sh\nexec "%s" "%s" service "$@"\n' "$PY" "$TWIN" > "$BIN/service"
+chmod 755 "$WORK/bootctl" "$BIN/service"
 PASS=0; FAIL=0; CASE=; CFAIL=0; T=; R=; EXPECT_CAP=
+
+# ------------------------------------------------------------------ the families
+family() {  # name -> FAM, its CONF and what the cases ask of it: HK (hal), LAMP, LAST; RESCUE=1: its image has lumen_rescue.sh
+  FAM=$1; RESCUE=
+  case "$1" in
+    hb) CONF=$G/devices/g0130/image/ota_gate.conf ;;
+    x50) CONF=$G/devices/g0111/image/ota_gate.conf ;;
+    rs20) CONF=$G/vendors/xgimi/lines/rs20/image/ota_gate.conf ;;
+    z9x) CONF=$G/devices/g0082/image/ota_gate.conf; RESCUE=1 ;;
+  esac
+  HK=$(sed -n 's/^hal=//p' "$CONF"); LAMP=$(sed -n 's/^lamp=//p' "$CONF"); LAST=$(sed -n 's/^last=//p' "$CONF")
+}
 
 # ------------------------------------------------------------------ fixtures
 begin() {  # case name: fresh root; slot a runs Lumen (marked), slot b holds the stock leftovers; a healthy system
-  CASE=$1; CFAIL=0; EXPECT_CAP=; EXPECT_NEXT=
-  T=$WORK/$1; R=$T/root
+  CASE=$FAM:$1; CFAIL=0; EXPECT_CAP=; EXPECT_NEXT=
+  T=$WORK/$FAM/$1; R=$T/root
   mkdir -p "$T/hal" "$R/metadata/ota" "$R/metadata/lumen_ota" "$R/data/system" "$R/system/bin" \
     "$R/system/etc/lumen" "$R/proc" "$R/dev/block/by-name"
   echo "12.34 5.67" > "$R/proc/uptime"
   printf '%s\n' ro.boot.slot_suffix=_a ro.lumen.build_id=lumen-hb-1.0.8-202611040000 \
-    init.svc.zygote=running init.svc.surfaceflinger=running init.svc.xgimi_middle=running \
+    init.svc.zygote=running init.svc.surfaceflinger=running "init.svc.$LAMP=running" \
     sys.system_server.start_count=1 sys.lumen.blobs=ok > "$T/props"
   echo org.lumen.projector > "$T/procs"
   cp "$CONF" "$R/system/etc/lumen/ota_gate.conf"
-  cp "$IMG/lumen_ota.sh" "$R/system/etc/lumen/lumen_ota.sh"    # lumen_escape.sh runs 'lumen_ota.sh tostock auto'
-  cp "$WORK/bootctl" "$R/system/bin/bootctl" && chmod 755 "$R/system/bin/bootctl"
+  cp "$IMG/lumen_ota.sh" "$R/system/etc/lumen/lumen_ota.sh"    # lumen_escape.sh runs 'lumen_ota.sh escape'
+  [ "$HK" = aidl ] || with_bootctl
   # the HB misc as read on a tester's unit: a = 15/2/successful, b = 14/3
   twin twin-init a=15/2/1 b=14/3/0
   : > "$T/hal.log"; : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/out"; : > "$T/uv.log"; : > "$T/sleep.log"
@@ -92,6 +107,7 @@ begin() {  # case name: fresh root; slot a runs Lumen (marked), slot b holds the
   chmod 755 "$R/system/bin/update_verifier"
   for p in boot_a boot_b vbmeta_a vbmeta_b misc super; do echo "$p" > "$R/dev/block/by-name/$p"; done
 }
+with_bootctl() { cp "$WORK/bootctl" "$R/system/bin/bootctl" && chmod 755 "$R/system/bin/bootctl"; }
 twin() { Z9X_T=$T "$PY" "$TWIN" "$@"; }
 ota_to_b() {  # update_engine on slot a wrote slot b (unbootable while writing, then setActiveBootSlot(1)); reboot
   printf _a > "$R/metadata/ota/snapshot-boot"
@@ -103,18 +119,19 @@ conf_set() {  # key value: change one line of the fake root's ota_gate.conf
 }
 
 # (the misc of the tostock cases is a symlink to the twin's misc.img, so its BCB is checked by the cases themselves)
-snap() { (cd "$R" && find . \( -path ./metadata/lumen_ota -o -path ./metadata/lumen_live_next -o -path ./data/system -o -path ./proc \) -prune -o -type f -exec cksum {} + | LC_ALL=C sort); }
+snap() { (cd "$R" && find . \( -path ./metadata/lumen_ota -o -path ./metadata/lumen_ota_v1 -o -path ./metadata/z9x_ota -o -path ./metadata/lumen_rescue -o -path ./metadata/lumen_live_next -o -path ./data/system -o -path ./proc \) -prune -o -type f -exec cksum {} + | LC_ALL=C sort); }
 run() {
   s=$1; shift
   snap > "$T/snap.before"
   if [ -n "$KSH93" ]; then   # ksh93 (mksh's relative): drop its builtin sleep, the stub must answer
-    env LUMEN_OTA_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" ksh -c 'builtin -d sleep; f=$1; shift; . "$f"' ksh "$IMG/$s" "$@" >> "$T/out" 2>&1
-  else env LUMEN_OTA_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$IMG/$s" "$@" >> "$T/out" 2>&1; fi
+    env LUMEN_OTA_ROOT="$R" Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" ksh -c 'builtin -d sleep; f=$1; shift; . "$f"' ksh "$IMG/$s" "$@" >> "$T/out" 2>&1
+  else env LUMEN_OTA_ROOT="$R" Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$IMG/$s" "$@" >> "$T/out" 2>&1; fi
   snap > "$T/snap.after"
-  cmp -s "$T/snap.before" "$T/snap.after" || fail "$s $*: changed a file outside metadata/lumen_ota and data/system: $(diff "$T/snap.before" "$T/snap.after" | grep '^[<>]' | head -3 | tr '\n' ' ')"
+  cmp -s "$T/snap.before" "$T/snap.after" || fail "$s $*: changed a file outside the state folders and data/system: $(diff "$T/snap.before" "$T/snap.after" | grep '^[<>]' | head -3 | tr '\n' ' ')"
 }
 gate() { run lumen_ota.sh "$@"; }
-escape() { run lumen_ota_escape.sh; }
+escape() { run lumen_escape.sh; }
+resc() { [ -z "$RESCUE" ] || run lumen_rescue.sh "$@"; }
 prop() { Z9X_T=$T "$BIN/getprop" "$1"; }
 setp() { awk -v k="$1" 'index($0, k "=") != 1' "$T/props" > "$T/props.tmp"; printf '%s=%s\n' "$1" "$2" >> "$T/props.tmp"; mv "$T/props.tmp" "$T/props"; }
 rebooted() { [ -n "$(prop sys.powerctl)" ]; }
@@ -138,6 +155,7 @@ count_only() {  # post-fs-data: lumen_ota.sh count, which must not call the boot
 boot() {  # one start, in init's order
   new_boot
   bootloader || return 0
+  resc count; rebooted && return 0
   count_only; rebooted && return 0
   [ "$(prop sys.lumen.ota)" = pending ] && gate decide
   rebooted && return 0
@@ -149,6 +167,7 @@ die_early() {  # a start that dies before post-fs-data (kernel, first-stage moun
 }
 complete() {  # sys.boot_completed=1 (lumen_ota.rc trigger)
   setp sys.boot_completed 1
+  resc ok
   [ "$(prop sys.lumen.ota)" = pending ] && gate health
   return 0
 }
@@ -161,11 +180,28 @@ expect_reboot() { eq "reboot request" "$(prop sys.powerctl)" "$1"; }     # '' = 
 expect_file() { eq "$1" "$(cat "$R/metadata/$1" 2>/dev/null)" "$2"; }
 expect_nofile() { [ ! -e "$R/metadata/$1" ] || fail "$1 exists: $(cat "$R/metadata/$1")"; }
 expect_word1() { eq "first word of $1" "$(awk '{print $1; exit}' "$R/metadata/$1" 2>/dev/null)" "$2"; }
-expect_bc() { grep -qx "bootctl $1" "$T/hal.log" || fail "no call 'bootctl $1' (calls: $(tr '\n' ';' < "$T/hal.log"))"; }
-expect_no_bc() { if grep -q "^bootctl $1\$" "$T/hal.log" || grep -q "^bootctl $1 " "$T/hal.log"; then fail "bootctl $1 called"; fi; }
+expect_hal() { grep -qx "hal $1" "$T/hal.log" || fail "no boot HAL call '$1' (calls: $(tr '\n' ';' < "$T/hal.log"))"; }
+expect_no_hal() { if grep -q "^hal $1\$" "$T/hal.log" || grep -q "^hal $1 " "$T/hal.log"; then fail "boot HAL call $1 made"; fi; }
 expect_no_hal_at_all() { [ ! -s "$T/hal.log" ] || fail "boot HAL called: $(tr '\n' ';' < "$T/hal.log")"; }
 expect_slots() { eq "misc slots" "$(twin twin-show)" "$1"; }
 expect_log() { grep -q "$1" "$R/metadata/lumen_ota/log.txt" 2>/dev/null || fail "lumen_ota/log.txt lacks '$1'"; }
+expect_failed() {  # verb slot [rest]: the log line of a boot HAL call that failed, in the words of this family's way to the HAL
+  case "$HK:$1" in
+    bootctl:*) w="bootctl $1 $2" ;; aidl:is-slot-bootable) w="boot HAL call 6 $2" ;;
+    aidl:is-slot-marked-successful) w="boot HAL call 7 $2" ;; *) w="?" ;;
+  esac
+  expect_log "$w failed${3-}"
+}
+expect_last() {  # first|marked|unknown [n]: the last step of this family for a slot that never completed a start (its nth
+                 # restart in a row), that completed one before, or whose state the boot HAL does not tell
+  case "$LAST:$1" in
+    fastbootd:*) expect_reboot reboot,fastboot; expect_logcat "rebooting into fastbootd" ;;
+    restart:first) expect_reboot reboot,lumen-ota-stuck; expect_file lumen_ota/restarts "${2:-1} $BOOTED" ;;
+    restart:marked) expect_reboot ""; expect_log "completed a start before (marked successful): it stays as it is"; expect_nofile lumen_ota/restarts ;;
+    restart:unknown) expect_reboot ""; expect_log "is marked (boot HAL): it stays as it is"; expect_nofile lumen_ota/restarts ;;
+    *) fail "ota_gate.conf: last=$LAST" ;;
+  esac
+}
 expect_logcat() { grep -q "$1" "$T/logcat" || fail "logcat lacks '$1'"; }
 expect_uv() { if [ "$1" = ran ]; then [ -s "$T/uv.log" ] || fail "update_verifier not run"
               else [ ! -s "$T/uv.log" ] || fail "update_verifier ran"; fi; }
@@ -181,11 +217,11 @@ end() {
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $CASE"
   else
     FAIL=$((FAIL + 1)); echo "FAIL $CASE"
-    [ -f "$R/metadata/lumen_ota/log.txt" ] && sed 's/^/     lumen_ota| /' "$R/metadata/lumen_ota/log.txt"
+    for f in lumen_ota lumen_rescue; do [ -f "$R/metadata/$f/log.txt" ] && sed "s/^/     $f| /" "$R/metadata/$f/log.txt"; done
   fi
 }
 
-# ================================================================== the 49 Z9X cases, ported
+# ================================================================== the gate: hb and z9x
 # ------------------------------------------------------------------ gate: normal boots
 case_gate_normal_boot() {
   begin gate_normal_boot
@@ -224,12 +260,12 @@ case_gate_ota_vold_marks_first() {
   boot
   eq booted "$BOOTED" _b
   expect_prop sys.lumen.ota pending; expect_prop sys.lumen.ota.attempt 1; expect_file lumen_ota/attempts "1 _b"
-  expect_bc "is-slot-marked-successful 1"; expect_uv "not run"; expect_reboot ""
+  expect_hal "is-slot-marked-successful 1"; expect_uv "not run"; expect_reboot ""
   expect_prop sys.lumen.ota.hal ok; expect_prop sys.lumen.ota.marked 0; expect_prop sys.lumen.ota.merge snapshotted
   twin twin-set b=15/1/1 merge=3                                 # vold commits the checkpoint, the merge starts
   complete
   expect_prop sys.lumen.ota merging; expect_reboot ""; expect_nofile lumen_ota/attempts
-  expect_word1 lumen_ota/no_rollback _b; expect_no_bc mark-boot-successful; expect_no_bc set-active-boot-slot
+  expect_word1 lumen_ota/no_rollback _b; expect_no_hal mark-boot-successful; expect_no_hal set-active-boot-slot
   expect_log "marked successful (by vold at boot_completed)"; expect_log "health checks passed"
   grep -qx 90 "$T/sleep.log" || fail "no 90 s health delay"
   end
@@ -237,16 +273,16 @@ case_gate_ota_vold_marks_first() {
 case_gate_ota_vold_marks_unhealthy() {
   begin gate_ota_vold_marks_unhealthy
   ota_to_b; boot
-  twin twin-set b=15/1/1 merge=0; setp init.svc.xgimi_middle stopped
+  twin twin-set b=15/1/1 merge=0; setp "init.svc.$LAMP" stopped
   complete
-  expect_prop sys.lumen.ota unhealthy; expect_prop sys.lumen.ota.why "xgimi_middle (lamp/fans) not running"
-  expect_reboot ""; expect_no_bc set-active-boot-slot
+  expect_prop sys.lumen.ota unhealthy; expect_prop sys.lumen.ota.why "$LAMP (lamp/fans) not running"
+  expect_reboot ""; expect_no_hal set-active-boot-slot
   end
 }
 case_gate_ota_unmarked_healthy_mark() {
   begin gate_ota_unmarked_healthy_mark
   ota_to_b; boot; complete
-  expect_bc mark-boot-successful; expect_prop sys.lumen.ota marked; expect_prop sys.lumen.ota.why ""; expect_reboot ""
+  expect_hal mark-boot-successful; expect_prop sys.lumen.ota marked; expect_prop sys.lumen.ota.why ""; expect_reboot ""
   expect_slots "a=14/2/1 b=15/1/1 merge=2"; expect_nofile lumen_ota/attempts
   end
 }
@@ -255,8 +291,8 @@ case_gate_ota_unmarked_unhealthy_rollback() {
   ota_to_b; boot
   setp sys.system_server.start_count 3
   complete
-  expect_reboot reboot,lumen-ota-rollback; expect_prop sys.lumen.ota rollback; expect_bc "set-active-boot-slot 0"
-  expect_bc get-active-boot-slot; expect_slots "a=15/6/1 b=14/5/0 merge=2"
+  expect_reboot reboot,lumen-ota-rollback; expect_prop sys.lumen.ota rollback; expect_hal "set-active-boot-slot 0"
+  expect_hal get-active-boot-slot; expect_slots "a=15/6/1 b=14/5/0 merge=2"
   grep -q ' _b health: system_server restarted (3)$' "$R/metadata/lumen_ota/rolledback" || fail "rolledback: $(cat "$R/metadata/lumen_ota/rolledback")"
   boot                                                           # the bootloader takes a; the indicator still says _a
   eq booted "$BOOTED" _a
@@ -268,8 +304,8 @@ case_gate_ota_4th_attempt_rollback() {
   ota_to_b
   for i in 1 2 3; do boot; expect_reboot ""; expect_prop sys.lumen.ota.attempt $i; done
   boot
-  expect_reboot reboot,lumen-ota-rollback; expect_prop sys.lumen.ota rollback; expect_bc "set-active-boot-slot 0"
-  expect_bc "is-slot-bootable 0"; expect_slots "a=15/6/1 b=14/2/0 merge=2"
+  expect_reboot reboot,lumen-ota-rollback; expect_prop sys.lumen.ota rollback; expect_hal "set-active-boot-slot 0"
+  expect_hal "is-slot-bootable 0"; expect_slots "a=15/6/1 b=14/2/0 merge=2"
   boot
   eq booted "$BOOTED" _a; expect_reboot ""; expect_prop sys.lumen.ota rolledback
   expect_log "booted _a after a failed update of _b: boot attempts"
@@ -287,7 +323,7 @@ case_gate_mark_request() {
   begin gate_mark_request
   ota_to_b; boot
   gate mark
-  expect_prop sys.lumen.ota marked; expect_bc mark-boot-successful; [ ! -s "$T/sleep.log" ] || fail "mark request slept"
+  expect_prop sys.lumen.ota marked; expect_hal mark-boot-successful; [ ! -s "$T/sleep.log" ] || fail "mark request slept"
   end
 }
 case_gate_restart_during_merge() {
@@ -322,10 +358,15 @@ case_gate_hal_down_no_rollback() {
   expect_prop sys.lumen.ota pending; expect_prop sys.lumen.ota.attempt 4; expect_uv "not run"
   expect_word1 lumen_ota/no_rollback _b; expect_prop sys.lumen.ota.hal "bad:current slot unknown"
   expect_prop sys.lumen.ota.why "no rollback: cannot read whether slot _b is marked (boot HAL)"
-  expect_log "bootctl is-slot-marked-successful 1 failed (rc 70): Failed to get bootctl module."
+  if [ "$HK" = bootctl ]; then expect_failed is-slot-marked-successful 1 " (rc 70): Failed to get bootctl module."
+  else expect_failed is-slot-marked-successful 1 " (rc 10): service: Service android.hardware.boot.IBootControl/default does not exist"; fi
   setp sys.system_server.start_count 8                           # crash loop on the 4th start: the gate gave up
   escape
-  expect_reboot reboot,fastboot; expect_logcat "rebooting into fastbootd"
+  expect_last unknown
+  if [ -n "$RESCUE" ]; then                                      # the 5th start: nobody waits for the gate any more
+    boot; expect_reboot reboot,fastboot; expect_file lumen_rescue/count "0 _b"
+    grep -q "RESCUE: 4 starts of _b in a row" "$R/metadata/lumen_rescue/log.txt" || fail "no RESCUE line"
+  fi
   end
 }
 hal_fault_case() {  # name fault-file: is-slot-marked-successful answers badly -> unknown, never a rollback
@@ -333,8 +374,8 @@ hal_fault_case() {  # name fault-file: is-slot-marked-successful answers badly -
   ota_to_b; touch "$T/hal/$2"
   printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
-  expect_reboot ""; expect_prop sys.lumen.ota pending; expect_no_bc set-active-boot-slot
-  expect_log "bootctl is-slot-marked-successful 1 failed"; expect_word1 lumen_ota/no_rollback _b
+  expect_reboot ""; expect_prop sys.lumen.ota pending; expect_no_hal set-active-boot-slot
+  expect_failed is-slot-marked-successful 1; expect_word1 lumen_ota/no_rollback _b
   expect_prop sys.lumen.ota.hal "bad:marked unknown"
   end
 }
@@ -346,22 +387,22 @@ case_gate_hal_hang() {
   ota_to_b; touch "$T/hal/hang"; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
   expect_reboot ""; expect_prop sys.lumen.ota pending; expect_word1 lumen_ota/no_rollback _b
-  expect_log "bootctl is-slot-marked-successful 1 failed (rc 124)"; expect_prop sys.lumen.ota.hal "bad:current slot unknown"
+  expect_failed is-slot-marked-successful 1 " (rc 124)"; expect_prop sys.lumen.ota.hal "bad:current slot unknown"
   end
 }
 case_gate_setactive_fails() {
   begin gate_setactive_fails
   ota_to_b; touch "$T/hal/err_set-active-boot-slot"; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
-  expect_reboot ""; expect_prop sys.lumen.ota pending; expect_bc "set-active-boot-slot 0"
-  expect_prop sys.lumen.ota.why "no rollback: set-active-boot-slot 0 failed"
+  expect_reboot ""; expect_prop sys.lumen.ota pending; expect_hal "set-active-boot-slot 0"
+  expect_prop sys.lumen.ota.why "no rollback: setActiveBootSlot(0) failed"
   end
 }
 case_gate_setactive_ignored() {
   begin gate_setactive_ignored
   ota_to_b; touch "$T/hal/ignore_set-active-boot-slot"; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
-  expect_reboot ""; expect_bc get-active-boot-slot; expect_log "active slot reads 1 after set-active-boot-slot 0"
+  expect_reboot ""; expect_hal get-active-boot-slot; expect_log "active slot reads 1 after set"
   end
 }
 case_gate_setactive_odd_reply() {   # the switch happened, the reply shape is not the expected one
@@ -376,21 +417,21 @@ case_gate_other_not_bootable() {
   begin gate_other_not_bootable
   ota_to_b; twin twin-set a=14/0/0; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
-  expect_reboot ""; expect_no_bc set-active-boot-slot; expect_prop sys.lumen.ota.why "no rollback: slot _a is not bootable"
+  expect_reboot ""; expect_no_hal set-active-boot-slot; expect_prop sys.lumen.ota.why "no rollback: slot _a is not bootable"
   end
 }
 case_gate_cancelled_no_rollback() {   # 'lumen-install rescue' cancelled the update and re-flashed system
   begin gate_cancelled_no_rollback
   ota_to_b; twin twin-set merge=4; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
-  expect_reboot ""; expect_no_bc set-active-boot-slot; expect_prop sys.lumen.ota pending
+  expect_reboot ""; expect_no_hal set-active-boot-slot; expect_prop sys.lumen.ota pending
   expect_prop sys.lumen.ota.why "no rollback: the update was cancelled (system written again)"
   expect_word1 lumen_ota/no_rollback _b
   end
 }
 case_gate_stale_no_rollback() {   # left by an earlier update of this slot
   begin gate_stale_no_rollback
-  ota_to_b; echo "_b set-active-boot-slot 0 failed" > "$R/metadata/lumen_ota/no_rollback"
+  ota_to_b; echo "_b setActiveBootSlot(0) failed" > "$R/metadata/lumen_ota/no_rollback"
   boot
   expect_nofile lumen_ota/no_rollback; expect_log "no_rollback of an earlier update of _b removed"
   for i in 2 3; do boot; expect_reboot ""; done
@@ -402,7 +443,7 @@ case_gate_mark_fails_no_reboot() {   # 1.0.0 on the Z9X, 2026-10-08: the mark fa
   begin gate_mark_fails_no_reboot
   ota_to_b; touch "$T/hal/err_mark-boot-successful"
   boot; complete
-  expect_reboot ""; expect_no_bc set-active-boot-slot; expect_prop sys.lumen.ota unhealthy
+  expect_reboot ""; expect_no_hal set-active-boot-slot; expect_prop sys.lumen.ota unhealthy
   expect_prop sys.lumen.ota.why "healthy, but markBootSuccessful failed (boot HAL)"
   end
 }
@@ -413,34 +454,49 @@ case_gate_deadline_hal_down_stuck() {
   expect_reboot reboot,lumen-ota-stuck; expect_word1 lumen_ota/no_rollback _b
   end
 }
-aidl_begin() {  # the same gate with hal=aidl (the Z9X 'service call' route): stubs/service state, no bootctl
-  begin "$1"
-  conf_set hal aidl; rm -f "$R/system/bin/bootctl"
-  setp ro.boot.slot_suffix _b; printf _a > "$R/metadata/ota/snapshot-boot"
-  echo 1 > "$T/hal/current"; echo 1 > "$T/hal/active"; echo 2 > "$T/hal/merge"
-  echo 1 > "$T/hal/marked0"; echo 0 > "$T/hal/marked1"; echo 1 > "$T/hal/bootable0"; echo 1 > "$T/hal/bootable1"
-}
-aidl_boot() { new_boot; count_only; [ "$(prop sys.lumen.ota)" = pending ] && gate decide; rebooted || gate verifier; }
-case_gate_bootctl_fallback() {   # Z9X: the bootctl fallback of the AIDL route; here: the hal=aidl route itself
-  aidl_begin gate_hal_aidl_mark
-  aidl_boot
-  expect_prop sys.lumen.ota pending; expect_prop sys.lumen.ota.hal ok; grep -qx '7 1' "$T/hal.log" || fail "no AIDL call 7 1"
-  complete
-  expect_prop sys.lumen.ota marked; eq marked1 "$(cat "$T/hal/marked1")" 1
-  end
-  aidl_begin gate_hal_aidl_rollback
-  printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
-  aidl_boot
-  expect_reboot reboot,lumen-ota-rollback; eq active "$(cat "$T/hal/active")" 0; grep -qx '9 0' "$T/hal.log" || fail "no AIDL call 9 0"
-  end
-}
 case_gate_bootctl_errors() {
   begin gate_bootctl_errors
   ota_to_b; touch "$T/hal/bootctl_fail"; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
   expect_reboot ""; expect_prop sys.lumen.ota pending
-  expect_log "bootctl is-slot-marked-successful 1 failed (rc 70)"
+  expect_failed is-slot-marked-successful 1
   end
+}
+case_aidl_bootctl_fallback() {   # hal=aidl: bootctl answers where the service does not, when the image has one
+  begin aidl_bootctl_fallback
+  with_bootctl; ota_to_b; touch "$T/hal/service_down"
+  boot
+  expect_prop sys.lumen.ota pending; expect_failed is-slot-marked-successful 1; expect_hal "is-slot-marked-successful 1"
+  complete
+  expect_prop sys.lumen.ota marked; expect_slots "a=14/2/1 b=15/1/1 merge=2"
+  end
+  begin aidl_bootctl_fallback_rollback
+  with_bootctl; ota_to_b; touch "$T/hal/service_down"; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
+  boot
+  expect_reboot reboot,lumen-ota-rollback; expect_slots "a=15/6/1 b=14/5/0 merge=2"
+  end
+}
+older_state() { cat "$R/metadata/$1/$2" 2>/dev/null; }
+case_aidl_older_image() {   # an update from an image with the first gate of the Z9X: that gate reads its own folder afterwards
+  for old in lumen_ota_v1 z9x_ota; do   # lumen-compat(3.0)
+    begin "aidl_older_image_$old"
+    mkdir -p "$R/metadata/$old"
+    # what an update to b left before that failed: the older image told its updater and cleaned its own folder alone
+    printf '4 _b\n' > "$R/metadata/lumen_ota/attempts"; echo "20261224-101010 _b boot attempts" > "$R/metadata/lumen_ota/rolledback"
+    ota_to_b
+    for i in 1 2 3; do boot; expect_reboot ""; expect_prop sys.lumen.ota.attempt $i; done
+    eq "attempts of the older gate" "$(older_state $old attempts)" "3 _b"
+    boot
+    expect_reboot reboot,lumen-ota-rollback
+    case "$(older_state $old rolledback)" in *" _b boot attempts") ;; *) fail "rolledback of the older gate: $(older_state $old rolledback)" ;; esac
+    end
+    begin "aidl_older_image_gone_$old"
+    mkdir -p "$R/metadata/$old"; ota_to_b; boot; twin twin-set b=15/1/1 merge=3; complete
+    eq "no_rollback of the older gate" "$(older_state $old no_rollback)" "_b marked successful"; expect_nofile "$old/attempts"
+    rm -f "$R/metadata/ota/snapshot-boot"; twin twin-set merge=0   # the merge is done
+    boot; expect_prop sys.lumen.ota none; expect_nofile "$old"
+    end
+  done
 }
 
 # ------------------------------------------------------------------ gate: what the updater is told after a restart
@@ -475,30 +531,30 @@ case_gate_rollback_did_not_take() {
   ota_to_b; printf '4 _b\n' > "$R/metadata/lumen_ota/attempts"
   echo "20261009-101010 _b boot attempts" > "$R/metadata/lumen_ota/rolledback"
   boot
-  expect_reboot ""; expect_no_bc set-active-boot-slot; expect_prop sys.lumen.ota pending; expect_prop sys.lumen.ota.attempt 5
+  expect_reboot ""; expect_no_hal set-active-boot-slot; expect_prop sys.lumen.ota pending; expect_prop sys.lumen.ota.attempt 5
   expect_file lumen_ota/no_rollback "_b rollback to _a did not take effect"; expect_nofile lumen_ota/rolledback
   expect_log "lumen_escape and the bootloader's tries decide"
   end
 }
 
-# ------------------------------------------------------------------ rescue -> lumen_escape
+# ------------------------------------------------------------------ lumen_escape and the gate
 escape_after() {  # n: system_server starts, the escape runs on this boot
   setp sys.system_server.start_count "$1"; escape
 }
-case_rescue_123_fastboot() {
-  begin escape_8_starts_fastboot
+case_escape_8_starts() {   # slot a completed a start before
+  begin escape_8_starts
   boot; escape_after 8
-  expect_reboot reboot,fastboot; expect_logcat "lumen_escape: boot not completed (system_server starts=8"
-  grep -qx 15 "$T/sleep.log" || fail "no 15 s wait before the reboot"
+  expect_last marked; expect_logcat "lumen_escape: start not completed (system_server starts=8"
+  grep -qx 15 "$T/sleep.log" || fail "no 15 s wait before the last step"
   end
 }
-case_rescue_reset_on_completed() {
+case_escape_exits_on_completed() {
   begin escape_exits_on_completed
   boot; complete; escape_after 9
   expect_reboot ""; [ ! -s "$T/sleep.log" ] || fail "escape slept after boot_completed"
   end
 }
-case_rescue_normal_boots_never() {
+case_escape_normal_boots_never() {
   begin escape_normal_boots_never
   echo 60 > "$T/complete_at"
   i=0
@@ -506,39 +562,39 @@ case_rescue_normal_boots_never() {
   expect_prop sys.lumen.ota none; expect_no_hal_at_all
   end
 }
-case_rescue_slot_change() {   # after a rollback (sys.lumen.ota=rolledback) the escape acts as before
-  begin escape_after_rollback_acts
+case_escape_after_rollback() {   # after a rollback (sys.lumen.ota=rolledback) the escape acts as before
+  begin escape_after_rollback
   ota_to_b; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot; expect_reboot reboot,lumen-ota-rollback
   boot; expect_prop sys.lumen.ota rolledback
-  escape_after 8; expect_reboot reboot,fastboot
+  escape_after 8; expect_last marked
   end
 }
-case_rescue_ota_grace_bound() {   # the gate can still act: quiet past 8 starts, but never past 15 min of uptime
+case_escape_quiet_while_pending() {   # the gate can still act: quiet past 8 starts, but never past 15 min of uptime
   begin escape_quiet_while_pending
   ota_to_b; boot; setp sys.system_server.start_count 9
   escape                                                        # lumen_ota_watch never ran: the 900 s limit ends it
-  expect_reboot reboot,fastboot; expect_logcat "the OTA gate acts first"
+  expect_last first; expect_logcat "the OTA gate acts first"
   eq "quiet log lines" "$(grep -c 'acts first' "$T/logcat")" 1
-  expect_logcat "boot not completed (system_server starts=9, uptime=902s)"
-  eq "escape sleeps" "$(grep -c . "$T/sleep.log")" 179           # 178 x 5 s from 12 s of uptime, then the 15 s wait
+  expect_logcat "start not completed (system_server starts=9, 900 s)"
+  eq "escape sleeps" "$(grep -c . "$T/sleep.log")" 181           # 180 x 5 s, then the 15 s wait
   end
 }
-case_rescue_ota_marked_acts() {   # the update slot is marked (merge running) and fails: no waiting
-  begin escape_acts_when_marked
+case_escape_when_marked() {   # the update slot is marked (merge running) and fails: no waiting
+  begin escape_when_marked
   ota_to_b; twin twin-set b=15/1/1 merge=3
   boot; expect_prop sys.lumen.ota merging
-  escape_after 8; expect_reboot reboot,fastboot
+  escape_after 8; expect_last marked
   end
 }
-case_rescue_kill_switch_prop() {   # no_rollback names this slot: the gate cannot act any more
-  begin escape_acts_after_no_rollback
+case_escape_after_no_rollback() {   # no_rollback names this slot: the gate cannot act any more
+  begin escape_after_no_rollback
   ota_to_b; twin twin-set a=14/0/0; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot; expect_prop sys.lumen.ota pending; expect_word1 lumen_ota/no_rollback _b
-  escape_after 8; expect_reboot reboot,fastboot
+  escape_after 8; expect_last first
   end
 }
-case_rescue_kill_switch_file() {   # a record of the other slot does not end the wait
+case_escape_quiet_other_slot_record() {   # a record of the other slot does not end the wait
   begin escape_quiet_other_slot_record
   ota_to_b; boot; echo "_a marked successful" > "$R/metadata/lumen_ota/no_rollback"
   EXPECT_CAP=1; echo 170 > "$T/sleep_cap"                      # 170 x 5 s: still below 15 min of uptime
@@ -546,14 +602,15 @@ case_rescue_kill_switch_file() {   # a record of the other slot does not end the
   expect_reboot ""; [ -e "$T/capped" ] || fail "the escape did not wait"
   end
 }
-case_rescue_gate_off_no_wait() {
-  begin escape_gate_off_acts
+case_escape_gate_off() {
+  begin escape_gate_off
   ota_to_b; setp ro.lumen.ota.gate 0
   boot; expect_prop sys.lumen.ota none
-  escape_after 8; expect_reboot reboot,fastboot; expect_no_hal_at_all
+  expect_no_hal_at_all
+  escape_after 8; expect_last first
   end
 }
-case_rescue_unwritable() {
+case_gate_unwritable_metadata() {
   begin gate_unwritable_metadata
   ota_to_b; chmod 555 "$R/metadata/lumen_ota"
   if [ -w "$R/metadata/lumen_ota" ]; then echo "     (skipped: running as root)"
@@ -565,7 +622,7 @@ case_rescue_unwritable() {
   chmod 755 "$R/metadata/lumen_ota"
   end
 }
-case_rescue_corrupt_counter() {
+case_gate_corrupt_attempts() {
   begin gate_corrupt_attempts
   ota_to_b; printf 'x\001y _b\n' > "$R/metadata/lumen_ota/attempts"
   boot; expect_prop sys.lumen.ota.attempt 1; expect_file lumen_ota/attempts "1 _b"
@@ -578,7 +635,7 @@ case_rescue_corrupt_counter() {
   expect_prop sys.lumen.ota pending; expect_file lumen_ota/attempts "1 _b"
   end
 }
-case_rescue_log_rotation() {
+case_gate_log_rotation() {
   begin gate_log_rotation
   dd if=/dev/zero bs=1024 count=70 2>/dev/null | tr '\0' 'x' > "$R/metadata/lumen_ota/log.txt"
   echo lumen-hb-1.0.8-202611040000 > "$R/data/system/lumen_pkgcache.build_id"
@@ -604,14 +661,114 @@ case_e2e_source_slot_also_broken() {   # rollback worked, but the old slot loops
   ota_to_b
   for i in 1 2 3 4; do boot; done
   boot; eq booted "$BOOTED" _a
-  escape_after 8; expect_reboot reboot,fastboot
+  escape_after 8; expect_last marked
+  if [ -n "$RESCUE" ]; then
+    for i in 2 3; do boot; expect_reboot ""; done
+    boot; expect_reboot reboot,fastboot
+  fi
+  end
+}
+
+# ------------------------------------------------------------------ the boot rescue of the Z9X, before the gate
+rescue_log() { grep -q "$1" "$R/metadata/lumen_rescue/log.txt" 2>/dev/null || fail "lumen_rescue/log.txt lacks '$1'"; }
+case_rescue_123_fastboot() {
+  begin rescue_123_fastboot
+  for i in 1 2 3; do boot; expect_reboot ""; expect_file lumen_rescue/count "$i _a"; done
+  boot
+  expect_reboot reboot,fastboot; expect_file lumen_rescue/count "0 _a"
+  rescue_log "RESCUE: 3 starts of _a in a row did not complete boot"
+  grep -q '^lumen_rescue: RESCUE' "$T/logcat" || fail "no logcat line"
+  boot                                                        # fastbootd left by itself
+  expect_reboot ""; expect_file lumen_rescue/count "1 _a"
+  end
+}
+case_rescue_reset_on_completed() {
+  begin rescue_reset_on_completed
+  boot; boot; complete
+  expect_file lumen_rescue/count "0 _a"; rescue_log "boot completed on _a (start 2)"
+  for i in 1 2 3; do boot; expect_reboot ""; done
+  complete; boot; expect_reboot ""
+  end
+}
+case_rescue_slot_change() {
+  begin rescue_slot_change
+  mkdir -p "$R/metadata/lumen_rescue"; echo "3 _b" > "$R/metadata/lumen_rescue/count"
+  boot
+  expect_reboot ""; expect_file lumen_rescue/count "1 _a"; rescue_log "slot _b -> _a: count starts over (was 3)"
+  end
+}
+case_rescue_waits_for_the_gate() {
+  begin rescue_waits_for_the_gate   # the gate takes the update back at its 4th attempt, which is the rescue's too
+  ota_to_b
+  for i in 1 2 3 4; do boot; done
+  rescue_log "update slot, lumen_ota.sh rolls back first"
+  expect_reboot reboot,lumen-ota-rollback; expect_file lumen_rescue/count "4 _b"
+  boot; expect_file lumen_rescue/count "1 _a"
+  end
+  begin rescue_ota_grace_bound      # an update slot that dies before post-fs-data: the gate never runs
+  ota_to_b; setp ro.boot.slot_suffix _b
+  for i in 1 2 3 4 5 6; do new_boot; resc count; expect_reboot ""; done
+  expect_file lumen_rescue/count "6 _b"
+  new_boot; resc count
+  expect_reboot reboot,fastboot; expect_file lumen_rescue/count "0 _b"
+  end
+  begin rescue_ota_marked_acts      # the update slot is marked (merge running) and fails: no waiting
+  ota_to_b; twin twin-set b=15/1/1 merge=3
+  for i in 1 2 3; do boot; expect_reboot ""; done
+  expect_prop sys.lumen.ota merging
+  boot
+  expect_reboot reboot,fastboot
+  end
+  begin rescue_gate_off_no_wait
+  ota_to_b; setp ro.lumen.ota.gate 0
+  for i in 1 2 3; do boot; expect_reboot ""; done
+  boot; expect_reboot reboot,fastboot; expect_no_hal_at_all
+  end
+}
+case_rescue_kill_switch() {
+  begin rescue_kill_switch_prop
+  setp ro.lumen.rescue 0
+  for i in 1 2 3 4 5; do boot; expect_reboot ""; done
+  expect_file lumen_rescue/count "5 _a"; rescue_log "rescue is off"
+  end
+  begin rescue_kill_switch_file
+  mkdir -p "$R/metadata/lumen_rescue"; : > "$R/metadata/lumen_rescue/off"
+  for i in 1 2 3 4; do boot; expect_reboot ""; done
+  end
+}
+case_rescue_counter() {
+  begin rescue_unwritable
+  mkdir -p "$R/metadata/lumen_rescue"; echo "3 _a" > "$R/metadata/lumen_rescue/count"
+  chmod 444 "$R/metadata/lumen_rescue/count"; chmod 555 "$R/metadata/lumen_rescue"
+  if [ -w "$R/metadata/lumen_rescue" ]; then echo "     (skipped: running as root)"
+  else
+    new_boot; resc count
+    expect_reboot ""; expect_logcat 'cannot be reset: no reboot'
+  fi
+  chmod 755 "$R/metadata/lumen_rescue"; chmod 644 "$R/metadata/lumen_rescue/count"
+  end
+  begin rescue_corrupt_counter
+  mkdir -p "$R/metadata/lumen_rescue"; printf 'x\001y\n' > "$R/metadata/lumen_rescue/count"
+  boot
+  expect_reboot ""; expect_file lumen_rescue/count "1 _a"
+  end
+  begin rescue_missing_counter_ok
+  resc ok
+  expect_file lumen_rescue/count "0 _a"
+  end
+  begin rescue_log_rotation
+  mkdir -p "$R/metadata/lumen_rescue"
+  dd if=/dev/zero bs=1024 count=70 2>/dev/null | tr '\0' 'x' > "$R/metadata/lumen_rescue/log.txt"
+  boot
+  [ -f "$R/metadata/lumen_rescue/log.old" ] || fail "log.txt not rotated"
+  eq "new log lines" "$(grep -c . "$R/metadata/lumen_rescue/log.txt")" 1
   end
 }
 
 # ------------------------------------------------------------------ static checks
 case_syntax() {
   begin syntax
-  for s in lumen_ota.sh lumen_ota_escape.sh; do
+  for s in lumen_ota.sh lumen_escape.sh lumen_rescue.sh; do
     sh -n "$IMG/$s" || fail "sh -n $s"
     if command -v dash >/dev/null 2>&1; then dash -n "$IMG/$s" || fail "dash -n $s"; fi
     # the device shell is mksh, a ksh: ksh93 is stricter about patterns ('(' in ${var#...} opens a group)
@@ -625,23 +782,22 @@ case_syntax() {
   done
   awk '/^on property:sys.lumen.ota=pending$/ { p = 1; next } p && /^    start lumen_ota_decide$/ { d = 1 } /^$/ { p = 0 } END { exit !d }' "$rc" || fail "lumen_ota.rc: pending does not start lumen_ota_decide"
   # no way back on a user's request (2026-11-13: the XGIMI recovery USB stick): no trigger, no service for it
-  if grep -n 'tostock' "$rc" | grep -v ':#' | grep -q .; then fail "lumen_ota.rc: a tostock trigger or service"; fi
-  grep -q '^    if sh "\$R/system/etc/lumen/lumen_ota.sh" tostock auto; then$' "$IMG/lumen_ota_escape.sh" || fail "lumen_ota_escape.sh: no tostock auto before fastbootd"
+  if grep -n 'tostock\|lumen_ota.sh escape' "$rc" | grep -v ':#' | grep -q .; then fail "lumen_ota.rc: a trigger or service for the way back"; fi
+  grep -q '^service lumen_escape /system/bin/sh /system/etc/lumen/lumen_escape.sh$' "$IMG/lumen_escape.rc" || fail "lumen_escape.rc: service line"
+  awk '/^on post-fs-data$/ { p = 1; next } p && /^    start lumen_escape$/ { d = 1 } /^$/ { p = 0 } END { exit !d }' "$IMG/lumen_escape.rc" || fail "lumen_escape.rc: not started at post-fs-data"
+  grep -q '^    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_rescue.sh count$' "$IMG/lumen_rescue.rc" || fail "lumen_rescue.rc: exec line"
+  grep -q '^on init$' "$IMG/lumen_rescue.rc" || fail "lumen_rescue.rc: on init"
   grep -q '^service update_verifier /system/bin/sh /system/etc/lumen/lumen_ota.sh verifier$' "$IMG/lumen_update_verifier.rc" || fail "lumen_update_verifier.rc: service line"
-  if grep -n 'lumen_ota_v1\.sh\|/metadata/lumen_ota_v1' "$IMG/lumen_ota.sh" "$IMG/lumen_ota_escape.sh" "$IMG/lumen_ota.rc" "$IMG/lumen_update_verifier.rc" | grep -v ':#' | grep -q .; then
-    fail "a path of the first gate (lumen_ota_v1) outside a comment"
-  fi
   if grep -n -E 'G0130|mt9660|mt5873|goat_elegant|v6\.16\.24' "$IMG"/lumen_* | grep -q .; then fail "a projector literal in the neutral gate"; fi
-  sh -n "$HERE/stubs/bootctl_realshape" || fail "sh -n bootctl_realshape"
-  for f in "$IMG"/lumen_* "$CONF" "$TWIN" "$HERE/stubs/bootctl_realshape" "$0" "$HERE/lumen_ota_parity.sh"; do
+  for f in "$IMG"/lumen_* "$CONF" "$TWIN" "$0"; do
     if LC_ALL=C grep -q "$(printf '\342\200\224')" "$f"; then fail "em dash in $f"; fi
   done
   end
 }
 
-# ================================================================== HB cases
-case_hb_count_zero_hal() {   # count alone, every kind of boot: not one boot HAL call
-  begin hb_count_zero_hal
+# ------------------------------------------------------------------ gate: the boot HAL, the data, the state
+case_gate_count_zero_hal() {   # count alone, every kind of boot: not one boot HAL call
+  begin gate_count_zero_hal
   new_boot; bootloader; count_only; expect_prop sys.lumen.ota none
   ota_to_b; new_boot; bootloader; count_only; expect_prop sys.lumen.ota pending
   twin twin-set b=15/1/1 merge=3; new_boot; bootloader; count_only; expect_prop sys.lumen.ota pending
@@ -651,19 +807,19 @@ case_hb_count_zero_hal() {   # count alone, every kind of boot: not one boot HAL
   expect_no_hal_at_all
   end
 }
-case_hb_normal_boot_zero_bootctl() {
-  begin hb_normal_boot_zero_bootctl
+case_gate_normal_boot_zero_hal() {
+  begin gate_normal_boot_zero_hal
   for i in 1 2 3; do boot; complete; gate health; gate watch; gate info; gate verifier; done
   expect_no_hal_at_all; expect_prop sys.lumen.ota.hal ""
   end
 }
-case_hb_probe_request() {   # sys.lumen.ota.request=probe on a normal boot: facts only, nothing changes
-  begin hb_probe_request
+case_gate_probe_request() {   # sys.lumen.ota.request=probe on a normal boot: facts only, nothing changes
+  begin gate_probe_request
   boot; complete
   gate decide
   expect_prop sys.lumen.ota.hal ok; expect_prop sys.lumen.ota.marked 1; expect_prop sys.lumen.ota.merge none
   expect_prop sys.lumen.ota.active _a; expect_prop sys.lumen.ota none; expect_reboot ""
-  expect_bc get-current-slot; expect_no_bc set-active-boot-slot; expect_no_bc mark-boot-successful
+  expect_hal get-current-slot; expect_no_hal set-active-boot-slot; expect_no_hal mark-boot-successful
   expect_nofile lumen_ota/no_rollback; expect_nofile lumen_ota/attempts; expect_slots "a=15/2/1 b=14/3/0 merge=0"
   gate decide; expect_prop sys.lumen.ota.hal ok                   # a second request
   end
@@ -687,21 +843,21 @@ case_hb_probe_bad() {
   expect_prop sys.lumen.ota.hal "bad:current slot unknown"; expect_log "Error: bootloader_control in misc is invalid"
   end
 }
-case_hb_marked_high_attempts() {   # marked with any attempt count: marked or merging, never a rollback
-  begin hb_marked_high_attempts
+case_gate_marked_high_attempts() {   # marked with any attempt count: marked or merging, never a rollback
+  begin gate_marked_high_attempts
   ota_to_b; twin twin-set b=15/1/1 merge=3; printf '7 _b\n' > "$R/metadata/lumen_ota/attempts"
   setp ro.lumen.ota.test_fail 1
   boot
-  expect_prop sys.lumen.ota merging; expect_reboot ""; expect_no_bc set-active-boot-slot; expect_nofile lumen_ota/attempts
+  expect_prop sys.lumen.ota merging; expect_reboot ""; expect_no_hal set-active-boot-slot; expect_nofile lumen_ota/attempts
   end
-  begin hb_marked_no_merge
+  begin gate_marked_no_merge
   ota_to_b; twin twin-set b=15/1/1 merge=0; printf '5 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
-  expect_prop sys.lumen.ota marked; expect_reboot ""; expect_no_bc set-active-boot-slot
+  expect_prop sys.lumen.ota marked; expect_reboot ""; expect_no_hal set-active-boot-slot
   end
 }
-case_hb_conf_missing() {
-  begin hb_conf_missing
+case_gate_conf_missing() {
+  begin gate_conf_missing
   ota_to_b; rm -f "$R/system/etc/lumen/ota_gate.conf"; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"
   boot
   expect_prop sys.lumen.ota pending; expect_prop sys.lumen.ota.hal bad:conf; expect_reboot ""; expect_no_hal_at_all
@@ -711,7 +867,11 @@ case_hb_conf_missing() {
   complete
   expect_prop sys.lumen.ota unhealthy; expect_prop sys.lumen.ota.why "gate conf missing or invalid: not checked, not marked"
   new_boot; bootloader; count_only; gate decide; escape_after 8
-  expect_reboot reboot,fastboot
+  expect_reboot ""; expect_log "names no last step: slot _b stays as it is"
+  # one broken line beside a good last=: the HB still ends in fastbootd, the others cannot ask whether the slot is marked
+  cp "$CONF" "$R/system/etc/lumen/ota_gate.conf"; conf_set deadline 0
+  new_boot; bootloader; count_only; gate decide; escape_after 8
+  if [ "$LAST" = fastbootd ]; then expect_reboot reboot,fastboot; else expect_reboot ""; expect_log "gate conf: line .*: deadline: bad value"; fi
   end
 }
 bad_conf() {  # line... -> the conf with these lines must be refused
@@ -721,44 +881,46 @@ bad_conf() {  # line... -> the conf with these lines must be refused
   [ "$(prop sys.lumen.ota.hal)" = bad:conf ] || fail "conf accepted: $*"
   [ "$(awk '{print $1; exit}' "$R/metadata/lumen_ota/no_rollback" 2>/dev/null)" = _b ] || fail "no no_rollback for: $*"
 }
-case_hb_conf_invalid() {
-  begin hb_conf_invalid
+case_gate_conf_invalid() {
+  begin gate_conf_invalid
   ota_to_b; boot
-  G1='hal=bootctl'; G2='health=zygote surfaceflinger xgimi_middle'; G3='lamp=xgimi_middle'; G4='ns=ro.lumen'
-  G5='max_attempts=3'; G6='deadline=480'; G7='health_delay=90'; G8='start_count_max=4'
-  bad_conf "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8"                         # hal missing
-  bad_conf hal=hidl "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8"
-  bad_conf "$G1" "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8"             # twice
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "extra=1"         # unknown key
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" deadline=0480 "$G7" "$G8"           # leading zero
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" deadline=99999 "$G7" "$G8"
-  bad_conf "$G1" "$G2" "$G3" "$G4" max_attempts=x "$G6" "$G7" "$G8"
-  bad_conf "$G1" "$G2" "$G3" "$G4" max_attempts=0 "$G6" "$G7" "$G8"
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" start_count_max=1
-  bad_conf "$G1" health= "$G4" "$G5" "$G6" "$G7" "$G8"
-  bad_conf "$G1" 'health=zygote  surfaceflinger' "$G4" "$G5" "$G6" "$G7" "$G8"
-  bad_conf "$G1" 'health=Zygote' "$G4" "$G5" "$G6" "$G7" "$G8"
-  bad_conf "$G1" "$G2" lamp=gmpf_main "$G4" "$G5" "$G6" "$G7" "$G8"          # not in health
-  bad_conf "$G1" "$G2" "$G3" ns=ro.other "$G5" "$G6" "$G7" "$G8"
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$(printf 'deadline=480\r')" "$G7" "$G8"
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "max_attempts 3"
-  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" " $G7" "$G8"
-  printf '%s\n' "# a comment" "" "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" > "$R/system/etc/lumen/ota_gate.conf"
+  G1="hal=$HK"; G2="health=zygote surfaceflinger $LAMP"; G3="lamp=$LAMP"; G4='ns=ro.lumen'
+  G5='max_attempts=3'; G6='deadline=480'; G7='health_delay=90'; G8='start_count_max=4'; G9="last=$LAST"
+  bad_conf "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"                   # hal missing
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8"                   # last missing
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" last=recovery
+  bad_conf hal=hidl "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"       # twice
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "$G9" "extra=1"   # unknown key
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" deadline=0480 "$G7" "$G8" "$G9"     # leading zero
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" deadline=99999 "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G2" "$G3" "$G4" max_attempts=x "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G2" "$G3" "$G4" max_attempts=0 "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" start_count_max=1 "$G9"
+  bad_conf "$G1" health= "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" 'health=zygote  surfaceflinger' "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" 'health=Zygote' "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G2" lamp=other_main "$G4" "$G5" "$G6" "$G7" "$G8" "$G9"   # not in health
+  bad_conf "$G1" "$G2" "$G3" ns=ro.other "$G5" "$G6" "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$(printf 'deadline=480\r')" "$G7" "$G8" "$G9"
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "$G9" "max_attempts 3"
+  bad_conf "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" " $G7" "$G8" "$G9"
+  printf '%s\n' "# a comment" "" "$G1" "$G2" "$G3" "$G4" "$G5" "$G6" "$G7" "$G8" "$G9" > "$R/system/etc/lumen/ota_gate.conf"
   setp sys.lumen.ota.hal ""; gate decide; expect_prop sys.lumen.ota.hal ok
-  printf '%s\n' "$G1" "$G2" "$G4" "$G5" "$G6" "$G7" > "$R/system/etc/lumen/ota_gate.conf"
+  printf '%s\n' "$G1" "$G2" "$G4" "$G5" "$G6" "$G7" "$G9" > "$R/system/etc/lumen/ota_gate.conf"
   printf '%s' "$G8" >> "$R/system/etc/lumen/ota_gate.conf"                  # no lamp, no final newline
   setp sys.lumen.ota.hal ""; gate decide; expect_prop sys.lumen.ota.hal ok
-  expect_no_bc set-active-boot-slot; expect_reboot ""
+  expect_no_hal set-active-boot-slot; expect_reboot ""
   end
 }
-case_hb_start_count_rollback() {   # a crash loop: system_server started 4 times while pending
-  begin hb_start_count_below
+case_gate_start_count_rollback() {   # a crash loop: system_server started 4 times while pending
+  begin gate_start_count_below
   ota_to_b; boot
   setp sys.system_server.start_count 3; echo 60 > "$T/complete_at"
   gate watch                                                    # 3 starts: no rollback; the boot completes
   expect_reboot ""; expect_prop sys.lumen.ota pending
   end
-  begin hb_start_count_rollback
+  begin gate_start_count_rollback
   ota_to_b; boot
   setp sys.system_server.start_count 4
   gate watch
@@ -766,29 +928,29 @@ case_hb_start_count_rollback() {   # a crash loop: system_server started 4 times
   grep -q ' _b system_server restarted (4 starts)$' "$R/metadata/lumen_ota/rolledback" || fail "rolledback: $(cat "$R/metadata/lumen_ota/rolledback" 2>/dev/null)"
   boot; eq booted "$BOOTED" _a; expect_prop sys.lumen.ota rolledback
   end
-  begin hb_start_count_no_rollback
+  begin gate_start_count_no_rollback
   ota_to_b; twin twin-set a=14/0/0; boot
   setp sys.system_server.start_count 5
   gate watch                                                    # rollback impossible: the deadline, then stuck
   expect_reboot reboot,lumen-ota-stuck; expect_word1 lumen_ota/no_rollback _b
-  eq "set-active calls" "$(grep -c '^bootctl set-active-boot-slot' "$T/hal.log")" 0
+  eq "set-active calls" "$(grep -c '^hal set-active-boot-slot' "$T/hal.log")" 0
   end
 }
-case_hb_xgimi_middle_missing() {
-  begin hb_xgimi_middle_missing
-  ota_to_b; boot; setp init.svc.xgimi_middle restarting
+case_gate_lamp_service_missing() {
+  begin gate_lamp_service_missing
+  ota_to_b; boot; setp "init.svc.$LAMP" restarting
   complete
   expect_reboot reboot,lumen-ota-rollback
-  grep -q ' _b health: xgimi_middle (lamp/fans) not running$' "$R/metadata/lumen_ota/rolledback" || fail "rolledback: $(cat "$R/metadata/lumen_ota/rolledback" 2>/dev/null)"
+  grep -q " _b health: $LAMP (lamp/fans) not running\$" "$R/metadata/lumen_ota/rolledback" || fail "rolledback: $(cat "$R/metadata/lumen_ota/rolledback" 2>/dev/null)"
   end
-  begin hb_soft_checks_only_logged
+  begin gate_soft_checks_only_logged
   ota_to_b; boot; : > "$T/procs"; setp sys.lumen.blobs none
   complete
   expect_prop sys.lumen.ota marked; expect_log "soft: org.lumen.projector not running"; expect_log "soft: sys.lumen.blobs=none"
   end
 }
-case_hb_build_id_cache() {   # count only renames the cache (init waits for it); info deletes it in the background
-  begin hb_build_id_cache
+case_gate_build_id_cache() {   # count only renames the cache (init waits for it); info deletes it in the background
+  begin gate_build_id_cache
   DS=$R/data/system
   mkdir -p "$DS/package_cache/x"; : > "$DS/package_cache/x/f"
   boot
@@ -805,7 +967,7 @@ case_hb_build_id_cache() {   # count only renames the cache (init waits for it);
   setp ro.lumen.build_id ""; mkdir -p "$DS/package_cache"; boot
   [ -d "$DS/package_cache" ] || fail "package_cache cleared without a build id"
   end
-  begin hb_build_id_cache_unfinished   # the last delete never finished (power cut): the rename moves into it
+  begin gate_build_id_cache_unfinished   # the last delete never finished (power cut): the rename moves into it
   DS=$R/data/system
   mkdir -p "$DS/package_cache.lumen_old/y" "$DS/package_cache/x"
   boot
@@ -813,7 +975,7 @@ case_hb_build_id_cache() {   # count only renames the cache (init waits for it);
   expect_file ../data/system/lumen_pkgcache.build_id lumen-hb-1.0.8-202611040000
   gate info; [ ! -e "$DS/package_cache.lumen_old" ] || fail "info did not delete the old cache"
   end
-  begin hb_build_id_cache_rename_fails   # the rename is refused: a bounded delete instead, then the build is recorded
+  begin gate_build_id_cache_rename_fails   # the rename is refused: a bounded delete instead, then the build is recorded
   DS=$R/data/system
   mkdir -p "$DS/package_cache.lumen_old/package_cache/z" "$DS/package_cache/x"; : > "$DS/package_cache/x/f"
   boot
@@ -821,7 +983,7 @@ case_hb_build_id_cache() {   # count only renames the cache (init waits for it);
   [ -d "$DS/package_cache.lumen_old/package_cache/z" ] || fail "the old aside was touched by count"
   expect_file ../data/system/lumen_pkgcache.build_id lumen-hb-1.0.8-202611040000
   end
-  begin hb_build_id_cache_stuck   # neither the rename nor the delete works: the build is not recorded, next boot again
+  begin gate_build_id_cache_stuck   # neither the rename nor the delete works: the build is not recorded, next boot again
   DS=$R/data/system
   mkdir -p "$DS/package_cache/x"; chmod 555 "$DS"
   if [ -w "$DS" ]; then echo "     (skipped: running as root)"
@@ -837,7 +999,7 @@ reply_case() {  # name fault why [reply]: a bad bootctl reply on the 4th attempt
   begin "$1"
   ota_to_b; printf '3 _b\n' > "$R/metadata/lumen_ota/attempts"; printf '%b' "${4-}" > "$T/hal/$2"
   boot
-  expect_reboot ""; expect_prop sys.lumen.ota pending; expect_no_bc set-active-boot-slot
+  expect_reboot ""; expect_prop sys.lumen.ota pending; expect_no_hal set-active-boot-slot
   expect_prop sys.lumen.ota.why "no rollback: $3"; expect_word1 lumen_ota/no_rollback _b
   end
 }
@@ -894,23 +1056,23 @@ case_hb_bootctl_shapes() {   # bootctl.cpp: yes = exit 0 + "1", no = exit 70 + "
     shape $v '0\nyes' unknown; shape $v '0\n1\n1' unknown; shape $v '0\n 1' unknown; shape $v '0\n01' unknown
     shape $v '70\nError calling isSlotBootable()' unknown
     rm -f "$T/hal/reply_$v"
-    expect_reboot ""; expect_no_bc set-active-boot-slot; expect_no_bc mark-boot-successful; expect_prop sys.lumen.ota none
+    expect_reboot ""; expect_no_hal set-active-boot-slot; expect_no_hal mark-boot-successful; expect_prop sys.lumen.ota none
     end
   done
 }
-case_hb_mark_readback() {   # an accepted mark counts only when the slot reads back as marked
-  begin hb_mark_readback_unknown
+case_gate_mark_readback() {   # an accepted mark counts only when the slot reads back as marked
+  begin gate_mark_readback_unknown
   ota_to_b; boot; touch "$T/hal/err_is-slot-marked-successful"
   complete
-  expect_bc mark-boot-successful; expect_reboot ""; expect_prop sys.lumen.ota unhealthy
+  expect_hal mark-boot-successful; expect_reboot ""; expect_prop sys.lumen.ota unhealthy
   expect_prop sys.lumen.ota.why "healthy, but markBootSuccessful failed (no read-back) (boot HAL)"
   expect_file lumen_ota/attempts "1 _b"; expect_nofile lumen_ota/no_rollback; expect_log "cannot be read back"
   rm -f "$T/hal/err_is-slot-marked-successful"
   boot                                                           # the mark had taken: confirmed, never rolled back
   expect_prop sys.lumen.ota merging; expect_nofile lumen_ota/attempts; expect_word1 lumen_ota/no_rollback _b
-  expect_no_bc set-active-boot-slot
+  expect_no_hal set-active-boot-slot
   end
-  begin hb_mark_readback_no_counts_on   # the mark never takes: the attempts go on and the rollback still comes
+  begin gate_mark_readback_no_counts_on   # the mark never takes: the attempts go on and the rollback still comes
   ota_to_b; touch "$T/hal/ignore_mark-boot-successful"
   for i in 1 2 3; do
     boot; complete
@@ -920,16 +1082,9 @@ case_hb_mark_readback() {   # an accepted mark counts only when the slot reads b
   boot
   expect_reboot reboot,lumen-ota-rollback; expect_prop sys.lumen.ota.attempt 4; expect_slots "a=15/6/1 b=14/2/0 merge=2"
   end
-  aidl_begin hb_mark_readback_aidl   # the hal=aidl route: the same rule
-  aidl_boot; touch "$T/hal/exc_7"
-  complete
-  grep -qx 8 "$T/hal.log" || fail "no AIDL call 8"
-  expect_prop sys.lumen.ota unhealthy; expect_prop sys.lumen.ota.why "healthy, but markBootSuccessful failed (no read-back) (boot HAL)"
-  expect_file lumen_ota/attempts "1 _b"; expect_nofile lumen_ota/no_rollback
-  end
 }
-case_hb_state_files_whole() {   # a power cut before the rename leaves a temp file: count deletes it, the old file stays
-  begin hb_state_files_whole
+case_gate_state_files_whole() {   # a power cut before the rename leaves a temp file: count deletes it, the old file stays
+  begin gate_state_files_whole
   ota_to_b; printf '2 _b\n' > "$R/metadata/lumen_ota/attempts"; : > "$R/metadata/lumen_ota/attempts.4242.tmp"
   printf '_b x' > "$R/metadata/lumen_ota/no_rollback.4242.tmp"; : > "$R/metadata/lumen_ota/attempts.tmp"
   boot
@@ -940,23 +1095,23 @@ case_hb_state_files_whole() {   # a power cut before the rename leaves a temp fi
   grep -qx '[0-9]\{8\}-[0-9]\{6\} _b boot attempts' "$R/metadata/lumen_ota/rolledback" || fail "rolledback: $(cat "$R/metadata/lumen_ota/rolledback" 2>/dev/null)"
   end
 }
-case_hb_verifier_before_decide() {   # init may run zygote-start before lumen_ota_decide finished
-  begin hb_verifier_before_decide
+case_gate_verifier_before_decide() {   # init may run zygote-start before lumen_ota_decide finished
+  begin gate_verifier_before_decide
   ota_to_b; twin twin-set b=15/1/1 merge=3
   new_boot; bootloader; count_only; gate verifier; gate decide
   expect_uv "not run"; expect_prop sys.lumen.ota merging; expect_reboot ""
   end
 }
-case_hb_partitions_untouched() {   # every run checks the fake root; here also the misc writes are the HAL's only
-  begin hb_partitions_untouched
+case_gate_partitions_untouched() {   # every run checks the fake root; here also the misc writes are the HAL's only
+  begin gate_partitions_untouched
   ota_to_b; for i in 1 2 3 4; do boot; done; boot; complete; gate info
   expect_prop sys.lumen.ota rolledback
-  eq "HAL writes" "$(grep -c -E '^bootctl (set-active-boot-slot|mark-boot-successful|set-slot-as-unbootable|set-snapshot-merge-status)' "$T/hal.log")" 1
+  eq "HAL writes" "$(grep -c -E '^hal (set-active-boot-slot|mark-boot-successful|set-slot-as-unbootable|set-snapshot-merge-status)' "$T/hal.log")" 1
   end
 }
 # ------------------------------------------------------------------ 1.0.10-beta1: a DSU try on the stock system
-case_hb_dsu_gate_off() {   # ro.gsid.image_running=1: stock slots and /metadata, never a gate action, not even pending
-  begin hb_dsu_gate_off
+case_gate_dsu_gate_off() {   # ro.gsid.image_running=1: stock slots and /metadata, never a gate action, not even pending
+  begin gate_dsu_gate_off
   setp ro.gsid.image_running 1
   printf _b > "$R/metadata/ota/snapshot-boot"   # what would make slot a an update slot on a normal boot
   rm -rf "$R/metadata/lumen_ota"
@@ -970,19 +1125,19 @@ case_hb_dsu_gate_off() {   # ro.gsid.image_running=1: stock slots and /metadata,
   expect_slots "a=15/2/1 b=14/3/0 merge=0"
   end
 }
-case_hb_dsu_escape_reboot() {   # a DSU try that never completes: a plain reboot (the next boot is stock), never fastbootd
-  begin hb_dsu_escape_reboot
+case_gate_dsu_escape_reboot() {   # a DSU try that never completes: a plain reboot (the next boot is stock), never fastbootd
+  begin gate_dsu_escape_reboot
   setp ro.gsid.image_running 1
   boot; escape_after 8
-  expect_reboot reboot; expect_logcat "lumen_escape: DSU try: boot not completed (system_server starts=8"
+  expect_reboot reboot; expect_logcat "lumen_escape: DSU try: rebooting into the stock system"
   grep -qx 15 "$T/sleep.log" || fail "no 15 s wait before the reboot"
   end
 }
-case_hb_dsu_escape_uptime() {
-  begin hb_dsu_escape_uptime
+case_gate_dsu_escape_uptime() {
+  begin gate_dsu_escape_uptime
   setp ro.gsid.image_running 1
-  boot; echo "905.00 1.00" > "$R/proc/uptime"; escape
-  expect_reboot reboot; expect_no_hal_at_all
+  boot; escape
+  expect_reboot reboot; expect_no_hal_at_all; [ ! -e "$R/metadata/lumen_ota/restarts" ] || fail "a restart counted in a DSU try"
   end
 }
 
@@ -1050,11 +1205,11 @@ case_live_next_not_live() {   # an installed Lumen OS (no DSU try): the request 
   end
 }
 
-# ------------------------------------------------------------------ 1.0.10-beta4: first-start escape to the stock slot
-#. The unit after the in-DSU install: Lumen OS in slot b,
+# ================================================================== the first start after an install: every family
+# The unit after the install from a DSU try: Lumen OS in slot b,
 # vbmeta_b with flags 3, the stock system in slot a (vbmeta_a flags 0, marked successful), /metadata wiped by the
 # recovery; misc = the twin's misc.img, so the BCB (bytes 0..2047) and the A/B block (0x800) live in one file.
-# There is no way back on a user's request (2026-11-13): only lumen_escape.sh runs 'tostock auto'.
+# There is no way back on a user's request (2026-11-13): only lumen_escape.sh runs 'lumen_ota.sh escape'.
 avb_img() {  # partition flags: an AVB vbmeta header with these header flags
   { printf AVB0; dd if=/dev/zero bs=1 count=116 2>/dev/null; printf "\\000\\000\\000\\$(printf '%03o' "$2")"; dd if=/dev/zero bs=1 count=128 2>/dev/null; } > "$R/dev/block/by-name/$1"
 }
@@ -1062,7 +1217,7 @@ dsu_installed() {  # [b state]: right after the install's slot switch (b 15/6/0)
   rm -f "$R/dev/block/by-name/misc"; ln -s "$T/misc.img" "$R/dev/block/by-name/misc"
   twin twin-init a=14/2/1 "b=${1:-15/6/0}"
   avb_img vbmeta_a 0; avb_img vbmeta_b 3
-  rm -rf "$R/metadata/lumen_ota" "$R/metadata/ota"; mkdir -p "$R/metadata/ota"
+  rm -rf "$R/metadata/lumen_ota" "$R/metadata/lumen_rescue" "$R/metadata/ota"; mkdir -p "$R/metadata/ota"
   cp "$T/misc.img" "$T/misc.before"
 }
 bcb() { dd if="$T/misc.img" bs=2048 count=1 2>/dev/null | tr -d '\000'; }
@@ -1077,127 +1232,165 @@ expect_bcb() {  # reason | '' (untouched: the bytes as before)
   # beyond the BCB only the boot HAL's A/B block (0x800, 32 bytes) may differ
   eq "misc after the A/B block" "$(dd if="$T/misc.img" bs=2080 skip=1 2>/dev/null | cksum)" "$(dd if="$T/misc.before" bs=2080 skip=1 2>/dev/null | cksum)"
 }
-hal_writes() { grep -c -E '^bootctl (set-active-boot-slot|mark-boot-successful|set-slot-as-unbootable|set-snapshot-merge-status)' "$T/hal.log"; }
+hal_writes() { grep -c -E '^hal (set-active-boot-slot|mark-boot-successful|set-slot-as-unbootable|set-snapshot-merge-status)' "$T/hal.log"; }
 first_start() {  # [b state]: the installed slot b starts for the first time (not marked); the case then breaks the layout
   dsu_installed "$@"
   boot; eq booted "$BOOTED" _b
   cp "$T/misc.img" "$T/misc.before"; : > "$T/hal.log"
 }
-escape_refused() {  # why-substring: the first start hangs, the way back is not proven: fastbootd, nothing written
+expect_stock() {  # the way back to the stock slot a: its recovery wipes the data first
+  expect_reboot reboot,recovery; expect_bcb lumen-firstboot
+  expect_slots "a=15/6/1 b=14/5/0 merge=0"; eq "HAL writes" "$(hal_writes)" 1; expect_hal "set-active-boot-slot 0"
+  expect_log "slot _a active, wipe request set"; expect_nofile lumen_ota/restarts
+  bootloader; eq "next start" "$BOOTED" _a
+}
+expect_untouched() { expect_bcb ""; eq "HAL writes" "$(hal_writes)" 0; }   # neither the misc nor a slot
+escape_no_stock() {  # why-substring: the first start hangs, the way back is not proven: the last step, nothing written
   escape_after 8
-  expect_reboot reboot,fastboot; expect_bcb ""; eq "HAL writes" "$(hal_writes)" 0
+  expect_last first; expect_untouched
   expect_log "$1"
 }
 
-case_hb_tostock_firstboot_escape() {   # F4: first start of slot b hangs -> stock slot a on wiped data, never fastbootd
-  begin hb_tostock_firstboot_escape
-  dsu_installed
-  boot; eq booted "$BOOTED" _b; expect_prop sys.lumen.ota none
-  cp "$T/misc.img" "$T/misc.before"
+case_first_hang() {   # F4: the first start of slot b hangs without one restart -> stock slot a on wiped data
+  begin first_hang
+  first_start; expect_prop sys.lumen.ota none
+  escape
+  expect_stock; expect_logcat "start not completed (system_server starts=1, 900 s)"
+  eq "escape sleeps" "$(grep -c . "$T/sleep.log")" 181
+  end
+}
+case_first_crash_loop() {
+  begin first_crash_loop
+  first_start; escape_after 8
+  expect_stock; eq "escape sleeps" "$(tr '\n' ' ' < "$T/sleep.log")" "15 "
+  end
+}
+case_first_slow_but_good() {   # never cut a start that completes, however late
+  begin first_slow_but_good   # 7 starts of system_server and 890 s
+  first_start; setp sys.system_server.start_count 7; echo 902 > "$T/complete_at"
+  escape
+  expect_reboot ""; expect_untouched; expect_no_hal_at_all
+  end
+  begin first_good_in_the_last_wait   # after the limit, while the escape waits for the boot logger
+  first_start; echo 920 > "$T/complete_at"
+  escape
+  expect_reboot ""; expect_untouched; expect_no_hal_at_all; expect_logcat "completed after all"
+  end
+  begin first_good_while_asked   # and while the gate asks the boot HAL whether there is a way back
+  first_start; setp sys.boot_completed 1
+  gate escape
+  expect_reboot ""; expect_untouched; expect_log "completed its start after all"
+  avb_img vbmeta_a 3; gate escape
+  expect_reboot ""; expect_untouched; expect_nofile lumen_ota/restarts
+  end
+  begin first_standby   # the projector slept in the middle of the start: /proc/uptime ran on
+  first_start; echo "40000.00 1.00" > "$R/proc/uptime"; echo 40300 > "$T/complete_at"
+  escape
+  expect_reboot ""; expect_untouched; expect_no_hal_at_all
+  end
+}
+case_first_marked() {   # a slot that completed a start before is never taken away
+  begin first_marked
+  first_start 15/1/1
   escape_after 8
-  expect_reboot reboot,recovery; expect_bcb lumen-firstboot
-  expect_slots "a=15/6/1 b=14/5/0 merge=0"; eq "HAL writes" "$(hal_writes)" 1; expect_bc "set-active-boot-slot 0"
-  expect_logcat "back to the stock slot, its recovery wipes the data"; expect_log "slot _a active, wipe request set"
-  grep -qx 15 "$T/sleep.log" || fail "no 15 s wait before the reboot"
-  bootloader; eq "next start" "$BOOTED" _a
+  expect_last marked; expect_untouched; expect_log "slot _b is marked successful: not a first start"
   end
 }
-case_hb_tostock_firstboot_uptime() {   # the same after 15 min without boot_completed (no system_server restarts)
-  begin hb_tostock_firstboot_uptime
-  dsu_installed; boot; cp "$T/misc.img" "$T/misc.before"
-  echo "905.00 1.00" > "$R/proc/uptime"; escape
-  expect_reboot reboot,recovery; expect_bcb lumen-firstboot; expect_slots "a=15/6/1 b=14/5/0 merge=0"
+case_first_no_stock() {   # the way back is not proven
+  begin first_pc_installed   # both vbmeta with verification off (computer install)
+  first_start; avb_img vbmeta_a 3
+  escape_no_stock "vbmeta_a flags 3, no lumen_blobs_b: no stock system in slot _a"
   end
-}
-case_hb_tostock_escape_marked_fastboot() {   # a slot that completed a start before: fastbootd as before, nothing written
-  begin hb_tostock_escape_marked_fastboot
-  dsu_installed 15/1/1; boot; cp "$T/misc.img" "$T/misc.before"; : > "$T/hal.log"
-  escape_after 8
-  expect_reboot reboot,fastboot; expect_bcb ""; eq "HAL writes" "$(hal_writes)" 0
-  expect_log "slot _b is marked successful: not a first start"
-  end
-}
-case_hb_tostock_escape_pc_installed() {   # both vbmeta with verification off (computer install): fastbootd, no HAL call
-  begin hb_tostock_escape_pc_installed
-  dsu_installed; avb_img vbmeta_a 3; boot; cp "$T/misc.img" "$T/misc.before"; : > "$T/hal.log"
-  escape_after 8
-  expect_reboot reboot,fastboot; expect_bcb ""; expect_no_hal_at_all
-  expect_log "vbmeta_a flags 3, no lumen_blobs_b: no stock system in slot _a"
-  end
-}
-case_hb_tostock_escape_stock_not_fallback() {   # stock slot not marked / no tries left / not readable: fastbootd
   for st in "unmarked:a=14/2/0" "no_tries:a=14/0/1"; do
-    begin "hb_tostock_escape_stock_${st%%:*}"
-    dsu_installed; twin twin-set "${st#*:}"; boot; cp "$T/misc.img" "$T/misc.before"; : > "$T/hal.log"
-    escape_after 8
-    expect_reboot reboot,fastboot; expect_bcb ""; eq "HAL writes" "$(hal_writes)" 0
-    expect_log "slot _a is not marked successful (or has no tries left)"
+    begin "first_stock_${st%%:*}"
+    first_start; twin twin-set "${st#*:}"; cp "$T/misc.img" "$T/misc.before"
+    escape_no_stock "slot _a is not marked successful (or has no tries left)"
     end
   done
-  begin hb_tostock_escape_hal_down
-  dsu_installed; boot; cp "$T/misc.img" "$T/misc.before"; touch "$T/hal/down"
-  escape_after 8
-  expect_reboot reboot,fastboot; expect_bcb ""; expect_log "current slot unknown (boot HAL)"
-  end
-}
-case_hb_tostock_escape_slots_unclear() {   # an update pending, a merge, a current slot that is not ours: fastbootd
-  begin hb_tostock_escape_update_pending
+  begin first_update_pending
   first_start; printf _a > "$R/metadata/ota/snapshot-boot"
-  escape_refused "an update is pending"
+  escape_no_stock "an update is pending"
   end
-  begin hb_tostock_escape_merging
+  begin first_merging
   first_start; twin twin-set merge=3
-  escape_refused "snapshot merge status merging"
+  escape_no_stock "snapshot merge status merging"
   end
-  begin hb_tostock_escape_current_slot   # the HAL's current slot is not the running one: no guess
+  begin first_current_slot   # the HAL's current slot is not the running one: no guess
   first_start; echo 0 > "$T/hal/current_slot"
-  escape_refused "current slot 0, slot suffix _b"
+  escape_no_stock "current slot 0, slot suffix _b"
+  end
+  begin first_kill_switch
+  first_start; setp ro.lumen.tostock 0
+  escape_no_stock "the way back to stock is turned off"
+  end
+  begin first_misc_readonly   # the wipe request cannot be written: never a slot switch
+  first_start; chmod 444 "$T/misc.img"
+  if [ -w "$T/misc.img" ]; then echo "     (skipped: running as root)"
+  else escape_no_stock "the wipe request could not be written"; fi
+  chmod 644 "$T/misc.img"
   end
 }
-case_hb_tostock_escape_kill_switch() {
-  begin hb_tostock_escape_kill_switch
-  dsu_installed; setp ro.lumen.tostock 0; boot; cp "$T/misc.img" "$T/misc.before"; : > "$T/hal.log"
+case_first_hal_down() {
+  begin first_hal_down
+  first_start; touch "$T/hal/down"
   escape_after 8
-  expect_reboot reboot,fastboot; expect_bcb ""; expect_no_hal_at_all
+  expect_last unknown; expect_bcb ""; expect_log "current slot unknown (boot HAL)"
   end
 }
-case_hb_tostock_escape_setactive_fails() {   # the wipe request stays; the bootloader's tries end on slot a
-  begin hb_tostock_escape_setactive_fails
-  dsu_installed; boot; cp "$T/misc.img" "$T/misc.before"; touch "$T/hal/err_set-active-boot-slot"
+case_first_setactive_fails() {   # the wipe request stays; the bootloader's tries end on slot a
+  begin first_setactive_fails
+  first_start; touch "$T/hal/err_set-active-boot-slot"
   escape_after 8
   expect_reboot reboot,recovery; expect_bcb lumen-firstboot; expect_slots "a=14/2/1 b=15/5/0 merge=0"
   expect_log "the bootloader's tries end on slot _a"
   end
 }
-case_hb_tostock_escape_misc_readonly() {   # the wipe request cannot be written: never a slot switch, fastbootd
-  begin hb_tostock_escape_misc_readonly
-  dsu_installed; boot; cp "$T/misc.img" "$T/misc.before"; chmod 444 "$T/misc.img"
-  if [ -w "$T/misc.img" ]; then echo "     (skipped: running as root)"
-  else
-    escape_after 8
-    expect_reboot reboot,fastboot; expect_bcb ""; eq "HAL writes" "$(hal_writes)" 0
-    expect_log "the wipe request could not be written"
-  fi
-  chmod 644 "$T/misc.img"
+case_first_restarts_end() {   # last=restart: three restarts in a row, then the projector stays as it is
+  [ "$LAST" = restart ] || return 0
+  begin first_restarts_end
+  first_start; avb_img vbmeta_a 3
+  escape_after 8; expect_last first 1
+  for i in 2 3; do boot; expect_reboot ""; escape_after 8; expect_last first $i; done
+  if [ -n "$RESCUE" ]; then boot; expect_reboot reboot,fastboot; fi   # its boot rescue saw three failed starts
+  boot; escape_after 8
+  expect_reboot ""; expect_log "slot _b restarted 3 times and never completed a start"; expect_file lumen_ota/restarts "3 _b"
+  expect_bcb ""; eq "HAL writes" "$(hal_writes)" 0
+  boot; echo 60 > "$T/complete_at"; setp sys.system_server.start_count 1
+  escape; expect_reboot ""; expect_nofile lumen_ota/restarts      # a start that completes ends the row
+  end
+  begin first_restarts_other_slot   # the count of the other slot does not hold for this one
+  first_start; avb_img vbmeta_a 3; mkdir -p "$R/metadata/lumen_ota"; echo "3 _a" > "$R/metadata/lumen_ota/restarts"
+  escape_after 8; expect_last first 1
+  end
+  begin first_restarts_not_counted   # without the count nothing would end them: no restart
+  first_start; avb_img vbmeta_a 3; chmod 555 "$R/metadata/lumen_ota"
+  if [ -w "$R/metadata/lumen_ota" ]; then echo "     (skipped: running as root)"
+  else escape_after 8; expect_reboot ""; expect_logcat "restarts cannot be written: no restart"; fi
+  chmod 755 "$R/metadata/lumen_ota"
+  end
+  begin first_restarts_stay   # the count cannot be removed: a completed start is a good one all the same
+  first_start; echo "2 _b" > "$R/metadata/lumen_ota/restarts"; chmod 555 "$R/metadata/lumen_ota"; setp sys.boot_completed 1
+  escape; expect_reboot ""; expect_untouched; [ ! -s "$T/sleep.log" ] || fail "the escape went on after boot_completed"
+  chmod 755 "$R/metadata/lumen_ota"
   end
 }
-case_hb_tostock_escape_dsu_try() {   # a DSU try never reaches tostock: plain reboot, misc untouched
-  begin hb_tostock_escape_dsu_try
+case_first_live() {   # a DSU try: plain reboot, misc untouched, and the gate's part refuses to act
+  begin first_live
   dsu_installed; setp ro.gsid.image_running 1; boot; cp "$T/misc.img" "$T/misc.before"
   escape_after 8
-  expect_reboot reboot; expect_bcb ""; gate tostock auto; expect_reboot reboot; expect_bcb ""
+  expect_reboot reboot; expect_bcb ""; gate escape; expect_reboot reboot; expect_bcb ""; expect_no_hal_at_all
   end
 }
-case_hb_tostock_user_request_gone() {   # no way back on request: only 'tostock auto' exists, nothing is read or written
-  begin hb_tostock_user_request_gone
-  dsu_installed 15/1/1; boot; cp "$T/misc.img" "$T/misc.before"; : > "$T/hal.log"
-  for m in check go; do
+case_first_no_user_request() {   # no way back on request: nothing is read or written
+  begin first_no_user_request
+  first_start 15/1/1
+  for m in auto check go; do
     setp sys.lumen.tostock.request "$m"
     run lumen_ota.sh tostock "$m"
-    grep -q '^usage: lumen_ota.sh tostock auto$' "$T/out" || fail "tostock $m: no usage line"
+    grep -q '^usage: lumen_ota.sh verifier|' "$T/out" || fail "tostock $m: no usage line"
     : > "$T/out"
   done
-  expect_reboot ""; expect_bcb ""; expect_no_hal_at_all; expect_prop sys.lumen.tostock.state ""
+  expect_reboot ""; expect_untouched; expect_no_hal_at_all; expect_prop sys.lumen.tostock.state ""
   end
 }
 # ------------------------------------------------------------------ 1.0.10-beta6: stock slot with vbmeta flags 3
@@ -1224,58 +1417,53 @@ blobs_record() {  # slot [record|-]: lumen_blobs_b with a MANIFEST naming slot $
     [ "${2:-}" = - ] || { echo "stock_slot=$1"; echo "${2:-stock_system=128:$hd}"; echo "stock_table=12288:$th"; }; } > "$T/bl/MANIFEST"
   (cd "$T/bl" && tar -cf "$R/dev/block/mapper/lumen_blobs_b" MANIFEST)
 }
-first_start_b6() {  # the first start of slot b; slot a: stock with vbmeta flags 3 and the installer's record
+first_start_flags3() {  # the first start of slot b; slot a: stock with vbmeta flags 3 and the installer's record
   first_start; avb_img vbmeta_a 3; stock_sys_a; blobs_record _a
   [ ! -e "$R/dev/block/mapper/system_a" ] || fail "system_a mapped: the running slot b never maps it"
 }
-case_hb_tostock_b6_escape() {   # F4 escape on a first start that hangs: back to the stock slot with flags 3 too
-  begin hb_tostock_b6_escape
-  first_start_b6
+case_first_record() {   # a first start that hangs: back to the stock slot with flags 3 too
+  begin first_record
+  first_start_flags3
   escape_after 8
-  expect_reboot reboot,recovery; expect_bcb lumen-firstboot; expect_bc "set-active-boot-slot 0"
-  bootloader; eq "next start" "$BOOTED" _a
+  expect_stock
   end
 }
-case_hb_tostock_b6_escape_refused() {   # the record does not prove a stock system in slot a: fastbootd, nothing written
-  begin hb_tostock_b6_escape_after_ota   # an update rewrote system_a (the record went along with lumen_blobs)
-  first_start_b6; stock_sys_a "lumen-1.0.11-system"
-  escape_refused "no longer the stock system"
+case_first_record_refused() {   # the record does not prove a stock system in slot a
+  begin first_record_after_ota   # an update rewrote system_a (the record went along with lumen_blobs)
+  first_start_flags3; stock_sys_a "lumen-1.0.11-system"
+  escape_no_stock "no longer the stock system"
   end
-  begin hb_tostock_b6_escape_table_changed   # slot a's LP table rewritten (an update to slot a writes it first)
-  first_start_b6; stock_sys_a "" "lp-table-of-an-update-to-a"
-  escape_refused "the partition table of slot _a changed"
+  begin first_record_table_changed   # slot a's LP table rewritten (an update to slot a writes it first)
+  first_start_flags3; stock_sys_a "" "lp-table-of-an-update-to-a"
+  escape_no_stock "the partition table of slot _a changed"
   end
-  begin hb_tostock_b6_escape_record_other_slot   # the record names slot b (Lumen OS runs from a after updates)
-  first_start_b6; blobs_record _b
-  escape_refused "names slot _b"
+  begin first_record_other_slot   # the record names slot b (Lumen OS runs from a after updates)
+  first_start_flags3; blobs_record _b
+  escape_no_stock "names slot _b"
   end
-  begin hb_tostock_b6_escape_no_record   # flags 3 without a record (computer install)
-  first_start_b6; blobs_record _a -
-  escape_refused "vbmeta_a flags 3"
+  begin first_record_missing   # flags 3 without a record (computer install)
+  first_start_flags3; blobs_record _a -
+  escape_no_stock "vbmeta_a flags 3"
   end
-  begin hb_tostock_b6_escape_no_blobs
-  first_start_b6; rm -f "$R/dev/block/mapper/lumen_blobs_b"
-  escape_refused "no lumen_blobs_b"
+  begin first_record_bad
+  first_start_flags3; blobs_record _a "stock_system=12:short"
+  escape_no_stock "no record of a stock system"
   end
-  begin hb_tostock_b6_escape_bad_record
-  first_start_b6; blobs_record _a "stock_system=12:short"
-  escape_refused "no record of a stock system"
+  begin first_record_no_super
+  first_start_flags3; rm -f "$R/dev/block/by-name/super"
+  escape_no_stock "no super"
   end
-  begin hb_tostock_b6_escape_no_super
-  first_start_b6; rm -f "$R/dev/block/by-name/super"
-  escape_refused "no super"
-  end
-  begin hb_tostock_b6_escape_flags_2   # only flags 0 and 3 are known layouts
-  first_start_b6; avb_img vbmeta_a 2
-  escape_refused "vbmeta_a flags 2"
+  begin first_record_flags_2   # only flags 0 and 3 are known layouts
+  first_start_flags3; avb_img vbmeta_a 2
+  escape_no_stock "vbmeta_a flags 2"
   end
 }
-case_hb_tostock_b6_engine() {   # the in-DSU engine's own install (apps/live-installer/test/run.sh, Cli hbinstall)
+case_first_engine() {   # the in-DSU engine's own install (apps/live-installer/test/run.sh, Cli hbinstall)
   if [ -z "${LF_ENGINE_FIXTURE:-}" ]; then
-    echo "skip hb_tostock_b6_engine (no LF_ENGINE_FIXTURE: apps/live-installer/test/run.sh runs it)"; return 0
+    echo "skip $FAM:first_engine (no LF_ENGINE_FIXTURE: apps/live-installer/test/run.sh runs it)"; return 0
   fi
   for c in plain table; do
-    if [ $c = plain ]; then begin hb_tostock_b6_engine; else begin hb_tostock_b6_engine_table; fi
+    if [ $c = plain ]; then begin first_engine; else begin first_engine_table; fi
     first_start; mkdir -p "$R/dev/block/by-name" "$R/dev/block/mapper"
     cp "$LF_ENGINE_FIXTURE/super.img" "$R/dev/block/by-name/super"
     cp "$LF_ENGINE_FIXTURE/lumen_blobs_b.img" "$R/dev/block/mapper/lumen_blobs_b"
@@ -1286,42 +1474,46 @@ case_hb_tostock_b6_engine() {   # the in-DSU engine's own install (apps/live-ins
     expect_prop sys.lumen.vbmeta_other.flags 3; expect_no_hal_at_all
     if [ $c = plain ]; then
       escape_after 8
-      expect_reboot reboot,recovery; expect_bcb lumen-firstboot; expect_bc "set-active-boot-slot 0"
+      expect_reboot reboot,recovery; expect_bcb lumen-firstboot; expect_hal "set-active-boot-slot 0"
     else
-      escape_refused "partition table of slot _a changed"
+      escape_no_stock "partition table of slot _a changed"
     fi
     end
   done
 }
 
-PORTED="syntax gate_normal_boot gate_info_vbmeta gate_kill_switch gate_ota_vold_marks_first
+GATE="syntax gate_normal_boot gate_info_vbmeta gate_kill_switch gate_ota_vold_marks_first
 gate_ota_vold_marks_unhealthy gate_ota_unmarked_healthy_mark gate_ota_unmarked_unhealthy_rollback
 gate_ota_4th_attempt_rollback gate_test_fail_drill gate_mark_request gate_restart_during_merge
 gate_deadline_rollback gate_deadline_boot_completed gate_hal_down_no_rollback gate_hal_exception
 gate_hal_multiline gate_hal_garbled gate_hal_hang gate_setactive_fails gate_setactive_ignored
-gate_setactive_odd_reply gate_other_not_bootable gate_cancelled_no_rollback gate_stale_no_rollback gate_mark_fails_no_reboot gate_deadline_hal_down_stuck gate_bootctl_fallback
-gate_bootctl_errors gate_rolledback_only_when_real gate_bootloader_fallback gate_legacy_attempts
-gate_rollback_did_not_take rescue_123_fastboot rescue_reset_on_completed rescue_normal_boots_never
-rescue_slot_change rescue_ota_grace_bound rescue_ota_marked_acts rescue_kill_switch_prop
-rescue_kill_switch_file rescue_gate_off_no_wait rescue_unwritable rescue_corrupt_counter
-rescue_log_rotation e2e_ota_rollback_then_normal e2e_source_slot_also_broken"
-HB="hb_count_zero_hal hb_normal_boot_zero_bootctl hb_probe_request hb_probe_bad hb_marked_high_attempts
-hb_conf_missing hb_conf_invalid hb_start_count_rollback hb_xgimi_middle_missing hb_build_id_cache
-hb_bootctl_replies hb_bootctl_shapes hb_mark_readback hb_state_files_whole hb_verifier_before_decide
-hb_partitions_untouched hb_dsu_gate_off hb_dsu_escape_reboot hb_dsu_escape_uptime live_next live_next_refused live_next_not_live
-hb_tostock_firstboot_escape hb_tostock_firstboot_uptime hb_tostock_escape_marked_fastboot hb_tostock_escape_pc_installed
-hb_tostock_escape_stock_not_fallback hb_tostock_escape_slots_unclear hb_tostock_escape_kill_switch
-hb_tostock_escape_setactive_fails hb_tostock_escape_misc_readonly hb_tostock_escape_dsu_try hb_tostock_user_request_gone
-hb_tostock_b6_escape hb_tostock_b6_escape_refused hb_tostock_b6_engine"
+gate_setactive_odd_reply gate_other_not_bootable gate_cancelled_no_rollback gate_stale_no_rollback
+gate_mark_fails_no_reboot gate_deadline_hal_down_stuck gate_bootctl_errors gate_rolledback_only_when_real
+gate_bootloader_fallback gate_legacy_attempts gate_rollback_did_not_take gate_unwritable_metadata
+gate_corrupt_attempts gate_log_rotation gate_count_zero_hal gate_normal_boot_zero_hal gate_probe_request
+gate_marked_high_attempts gate_conf_missing gate_conf_invalid gate_start_count_rollback gate_lamp_service_missing
+gate_build_id_cache gate_mark_readback gate_state_files_whole gate_verifier_before_decide gate_partitions_untouched
+gate_dsu_gate_off gate_dsu_escape_reboot gate_dsu_escape_uptime live_next live_next_refused live_next_not_live
+escape_8_starts escape_exits_on_completed escape_normal_boots_never escape_after_rollback escape_quiet_while_pending
+escape_when_marked escape_after_no_rollback escape_quiet_other_slot_record escape_gate_off
+e2e_ota_rollback_then_normal e2e_source_slot_also_broken"
+FIRST="first_hang first_crash_loop first_slow_but_good first_marked first_no_stock first_hal_down first_setactive_fails
+first_restarts_end first_live first_no_user_request first_record first_record_refused"
+cases() {  # family case...: those that the command line asks for
+  family "$1"; shift
+  P1=$PASS; F1=$FAIL
+  for c in "$@"; do
+    case "$c" in "$ONLY"*) "case_$c"; continue ;; esac
+    case "$FAM:$c" in "$ONLY"*) "case_$c" ;; esac
+  done
+  echo "$FAM: passed $((PASS - P1)), failed $((FAIL - F1))"
+}
 
 echo "lumen_ota boot tests (scripts under: $SH)"
-for c in $PORTED; do
-  case "$c" in "$ONLY"*) "case_$c" ;; esac
-done
-P1=$PASS; F1=$FAIL
-for c in $HB; do
-  case "$c" in "$ONLY"*) "case_$c" ;; esac
-done
-echo "ported Z9X cases: passed $P1, failed $F1; HB cases: passed $((PASS - P1)), failed $((FAIL - F1))"
+cases hb $GATE hb_probe_bad hb_bootctl_replies hb_bootctl_shapes $FIRST first_engine
+cases z9x $GATE aidl_bootctl_fallback aidl_older_image rescue_123_fastboot rescue_reset_on_completed rescue_slot_change \
+  rescue_waits_for_the_gate rescue_kill_switch rescue_counter $FIRST
+cases x50 $FIRST
+cases rs20 $FIRST
 echo "passed $PASS, failed $FAIL"
-[ "$FAIL" = 0 ]
+[ "$FAIL" = 0 ] && [ "$PASS" != 0 ]

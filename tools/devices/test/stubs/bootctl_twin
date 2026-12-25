@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""bootctl_twin: a fake /system/bin/bootctl for tools/devices/test/lumen_ota_test.sh that keeps the slot state the
-way the HB keeps it: an AOSP bootloader_control struct at offset 0x800 of misc (libboot_control, the vendor's
+"""bootctl_twin: the boot HAL for tools/devices/test/lumen_ota_test.sh, as a fake /system/bin/bootctl and as a fake
+'service call' of the AIDL HAL. Both keep the slot state the way the HB keeps it: an AOSP bootloader_control struct at offset 0x800 of misc (libboot_control, the vendor's
 boot@1.2 HAL; research/OTA_TWIN.md section 4: misc read at 0x800 with a valid CRC), so the state lasts between
 simulated boots and a simulated bootloader (U-Boot android_ab ab_select_slot) picks the next slot from it.
 
@@ -13,6 +13,8 @@ simulated boots and a simulated bootloader (U-Boot android_ab ab_select_slot) pi
     mark-boot-successful, set-active-boot-slot N, set-slot-as-unbootable N  exit 0 and nothing printed
     get-snapshot-merge-status (none, unknown, snapshotted, merging, cancelled), set-snapshot-merge-status S
     hal-info
+  bootctl_twin service call android.hardware.boot.IBootControl/default CODE [i32 N]   the same calls through the AIDL
+    HAL (the codes are the order of its methods, AIDL_VERBS below), one line with the Parcel as it was measured on a Z9X
   The test-only verbs (not logged, never used by the gate):
     twin-init a=P/T/S b=P/T/S [merge=N]   new misc: priority/tries_remaining/successful_boot per slot
     twin-set  a=P/T/S | b=P/T/S | merge=N  change fields as a test step (update_engine, a power cut, ...)
@@ -20,9 +22,10 @@ simulated boots and a simulated bootloader (U-Boot android_ab ab_select_slot) pi
     twin-boot                              the bootloader: pick the slot, take one try of an unsuccessful
                                            slot, print its suffix; exit 1 "no bootable slot"
 State: $BOOTCTL_TWIN_MISC (default $Z9X_T/misc.img); the current slot is ro.boot.slot_suffix of $Z9X_T/props (the
-HAL reads androidboot.slot_suffix). Every real call is logged to $Z9X_T/hal.log as "bootctl <args>".
+HAL reads androidboot.slot_suffix). Every real call is logged to $Z9X_T/hal.log as "hal <verb> [<slot>]", whichever way it came.
 Faults (files in $Z9X_T/hal):
-  down                 every call: "Failed to get bootctl module." exit 70 (no HAL)
+  down                 every call: "Failed to get bootctl module." exit 70 (no HAL), or no such service
+  service_down         no such service for 'service call' alone: bootctl still answers
   bootctl_fail         every call: an error line, exit 70
   err_<verb>           that verb: its error line, exit 70 (the yes/no verbs: "Error calling isSlotBootable()" etc.)
   transport_<verb>     that verb: what bootctl prints on a HIDL transport error (get-current-slot and
@@ -34,6 +37,7 @@ Faults (files in $Z9X_T/hal):
   garble_<verb>        that verb: a reply of another shape, exit 0
   ignore_<verb>        set-active-boot-slot / mark-boot-successful: accepted (exit 0), nothing changed
   odd_<verb>           set-active-boot-slot / mark-boot-successful: done, but an unexpected line printed
+  Of these 'service call' knows down, err, bootctl_fail (an exception status), multi, garble, ignore and odd.
   current_slot         holds a slot number: the HAL's current slot, whatever ro.boot.slot_suffix says
 A misc whose magic, version or CRC is wrong fails every call (exit 70), as libboot_control refuses it.
 stdout and stderr are kept apart as in the real tool; the gate reads both together.
@@ -48,6 +52,10 @@ MAGIC = 0x42414342          # BOOT_CTRL_MAGIC, "BCAB" little-endian
 MERGE = ["none", "unknown", "snapshotted", "merging", "cancelled"]
 YESNO = {"is-slot-bootable": "isSlotBootable", "is-slot-marked-successful": "isSlotMarkedSuccessful"}
 ACTIVE_PRIORITY, ACTIVE_TRIES = 15, 6    # libboot_control SetActiveBootSlot
+BOOT_HAL = "android.hardware.boot.IBootControl/default"
+AIDL_VERBS = {"1": "get-active-boot-slot", "2": "get-current-slot", "3": "get-number-slots", "4": "get-snapshot-merge-status",
+              "6": "is-slot-bootable", "7": "is-slot-marked-successful", "8": "mark-boot-successful",
+              "9": "set-active-boot-slot", "10": "set-slot-as-unbootable"}
 T = os.environ.get("Z9X_T", ".")
 MISC = os.environ.get("BOOTCTL_TWIN_MISC") or os.path.join(T, "misc.img")
 H = os.path.join(T, "hal")
@@ -246,7 +254,48 @@ def real(verb, a):
     return 64, ["bootctl: unknown command %s" % verb]
 
 
+def log(verb, a):
+    with open(os.path.join(T, "hal.log"), "a", encoding="utf-8") as f:
+        f.write(" ".join(["hal", verb] + a) + "\n")
+
+
+def service(argv):
+    """'service call HAL CODE [i32 N]': real() in the shape of a Parcel"""
+    if len(argv) not in (3, 5) or argv[:2] != ["call", BOOT_HAL] or argv[2] not in AIDL_VERBS or argv[3:4] not in ([], ["i32"]):
+        print("service: unexpected arguments: %s" % " ".join(argv), file=sys.stderr)
+        return 1
+    verb, a = AIDL_VERBS[argv[2]], argv[4:]
+    if fault("down") or fault("service_down"):
+        print("service: Service %s does not exist" % BOOT_HAL)
+        return 10
+    log(verb, a)
+    if fault("multi_" + verb):
+        print("Result: Parcel(\n\t0x00000000: 00000000 00000001 00000000 00000000 '................'\n)")
+        return 0
+    if fault("garble_" + verb):
+        print('Result: Parcel(Error: 0xffffffe0 "Broken pipe")')
+        return 0
+    try:
+        rc, out = real(verb, a)
+    except Bad:
+        rc, out = 70, ["Error"]
+    odd = fault("odd_" + verb)
+    if verb == "get-snapshot-merge-status" and rc == 0:
+        out = [str(MERGE.index(out[0]))]
+    if out[:1] and out[0].isdigit():
+        print("Result: Parcel(\t00000000 %08x   '........')" % int(out[0]))
+    elif rc == 0 and odd:
+        print("Result: Parcel(\t00000000 00000000 00000000   '............')")
+    elif rc == 0:
+        print("Result: Parcel(\t00000000    '....')")
+    else:
+        print("Result: Parcel(\tfffffff8 fffffffe 00000000   '............')")
+    return 0
+
+
 def main():
+    if sys.argv[1:2] == ["service"]:
+        return service(sys.argv[2:])
     verb, a = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if verb.startswith("twin-"):
         try:
@@ -254,8 +303,7 @@ def main():
         except Bad as e:
             print("bootctl_twin: %s" % e, file=sys.stderr)
             return 1
-    with open(os.path.join(T, "hal.log"), "a", encoding="utf-8") as f:
-        f.write(" ".join(["bootctl"] + sys.argv[1:]) + "\n")
+    log(verb, a)
     if fault("garble_" + verb):
         print("maybe")
         return 0
