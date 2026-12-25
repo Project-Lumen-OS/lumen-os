@@ -1,0 +1,2 @@
+- X50, TITAN, RS30, MIRA and AURA families: the values before which the menu asks (top game speed, Ceiling, the picture mode Performance) can be set from the network, by an add-on and over the serial port. The projector answered "done" and did nothing, because nobody was there to answer the question of the menu.
+- Checked by tests, not yet on a projector.

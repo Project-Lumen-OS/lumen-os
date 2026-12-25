@@ -78,6 +78,14 @@ en = "Back to the XGIMI system in Settings, About opens its page again. Before, 
 ru = "«Возврат к системе XGIMI» в настройках, «Об устройстве», снова открывает свою страницу. Раньше появлялось быстрое меню."
 
 [[note]]
+id = "outside-writes"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "outside-writes-1226.md"
+en = "Network control and add-ons can switch to Top speed in games, to Ceiling and to the picture mode Performance. Before, such a command was answered but nothing changed."
+ru = "Управление по сети и дополнения могут включить в играх «Турбо», проекцию «Потолок» и режим изображения «Производительность». Раньше на такую команду приходил ответ, но ничего не менялось."
+
+[[note]]
 id = "store-pins"
 day = "2026-12-26"
 for = "z9x hb rs20 t10"
