@@ -2,21 +2,12 @@
 package org.lumen.parental;
 
 import android.content.Context;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lumen.ui.TvFocus;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme.Color;
-import org.lumen.ui.theme.Theme.Radius;
-import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.Theme;
 
@@ -26,10 +17,10 @@ import org.lumen.ui.theme.Theme;
  */
 final class Look {
     static final int BG = Color.PARENTAL_BG, CARD = Color.NIGHT_CARD, TEXT = Color.NIGHT_TEXT, SUB = Color.NIGHT_SUB,
-            FOCUS = Color.NIGHT_FOCUS, FOCUS_TEXT = Color.NIGHT_ON_FOCUS;
-    /** The page title (PIN), the rest title, the hint and rest lines, a button. */
+            FOCUS = Color.NIGHT_FOCUS;
+    /** The page title (PIN), the rest title, the hint and rest lines. */
     static final TextStyle TITLE = Theme.Text.HEADLINE, REST_TITLE = Theme.Text.HEADLINE,
-            HINT = Theme.Text.HINT, LINE = Theme.Text.BODY, BUTTON = Theme.Text.BUTTON;
+            HINT = Theme.Text.HINT, LINE = Theme.Text.BODY;
 
     private Look() {}
 
@@ -44,18 +35,8 @@ final class Look {
         return t;
     }
 
-    /** A pill button of a dialog screen. */
-    static TextView button(Context c, CharSequence s) {
-        TextView b = text(c, s, BUTTON, TEXT);
-        b.setFocusable(true);
-        b.setGravity(Gravity.CENTER);
-        b.setPadding(Ui.px(c, Space.BUTTON_PAD_H_PARENTAL), Ui.px(c, Space.BUTTON_PAD_V_PARENTAL), Ui.px(c, Space.BUTTON_PAD_H_PARENTAL), Ui.px(c, Space.BUTTON_PAD_V_PARENTAL));
-        View.OnFocusChangeListener l = (v, f) -> {
-            b.setBackground(TvFocus.card(f ? FOCUS : CARD, Ui.px(c, Radius.BUTTON_PARENTAL), 0));
-            b.setTextColor(f ? FOCUS_TEXT : TEXT);
-        };
-        b.setOnFocusChangeListener(l);
-        l.onFocusChange(b, false);
-        return b;
+    /** A button of these pages. */
+    static PillButton button(Context c, CharSequence s) {
+        return new PillButton(c, LumenTheme.DARK, s, PillButton.Role.SECONDARY, 1.2f); // theme: few buttons on an empty page
     }
 }

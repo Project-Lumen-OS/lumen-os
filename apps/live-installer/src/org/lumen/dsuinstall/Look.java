@@ -10,7 +10,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.ThemeColor;
@@ -19,7 +18,7 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The look of this app on the one theme (tools/theme/tokens.json, tools/theme/DESIGN.md): the 1.x dark page, rounded
- * cards, the Lumen blue accent; buttons and dialogs are lumen-ui {@link TvFocus}. Text is Inter,
+ * cards, the Lumen blue accent; buttons and questions are those of lumen-ui (PillButton, Ask). Text is Inter,
  * sizes are design px ({@link Ui#px}).
  */
 final class Look {
@@ -40,8 +39,6 @@ final class Look {
             NOTE = Theme.Text.CAPTION,
             PILL = Theme.Text.BUTTON_LIVE_PILL,
             INFO = Theme.Text.BUTTON_LIVE_INFO;
-    /** The text size of a page button (TvFocus draws the rest). */
-    static final int BUTTON_TEXT = Theme.Text.BUTTON_LIVE.size;
 
     private Look() {}
 

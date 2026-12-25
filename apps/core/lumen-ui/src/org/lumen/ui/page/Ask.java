@@ -3,11 +3,13 @@ package org.lumen.ui.page;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.TypedValue;
+import android.view.FocusFinder;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -21,10 +23,12 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import org.lumen.ui.Palette;
+import org.lumen.ui.page.PillButton.Role;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -73,7 +77,44 @@ public final class Ask extends FrameLayout {
         }
     }
 
-    private static final int W = 820, READ_W = 1200, READ_H = 620, LABEL_W = 260, BAR_H = 8;
+    /** One line of a list to pick from. */
+    public static final class Choice {
+        private final CharSequence title;
+        private CharSequence second;
+        private Drawable mark;
+        private Locale locale;
+        private boolean current;
+
+        public Choice(CharSequence title) {
+            this.title = title;
+        }
+
+        /** Smaller words under it. */
+        public Choice second(CharSequence s) {
+            second = s;
+            return this;
+        }
+
+        /** What stands at its end: the radio button of a choice, the chevron of a line that leads to a list of its own. */
+        public Choice mark(Drawable d) {
+            mark = d;
+            return this;
+        }
+
+        /** The language of its words, for the shapes of their letters. */
+        public Choice in(Locale l) {
+            locale = l;
+            return this;
+        }
+
+        /** The focus starts here. */
+        public Choice current() {
+            current = true;
+            return this;
+        }
+    }
+
+    private static final int W = 820, READ_W = 1200, READ_H = 620, LABEL_W = 260, BAR_H = 8, LIST_SIDE = 24;
 
     private final float zoom;
     private final LinearLayout card, body, buttons;
@@ -230,8 +271,8 @@ public final class Ask extends FrameLayout {
     }
 
     /** The buttons of one card, the safe one first; they stand one over the other where the words are too long for a line. */
-    private PillButton button(CharSequence label, boolean main, Runnable r) {
-        PillButton b = new PillButton(getContext(), pal, label, main, zoom);
+    private PillButton button(CharSequence label, Role role, Runnable r) {
+        PillButton b = new PillButton(getContext(), pal, label, role, zoom);
         b.setOnClickListener(v -> r.run());
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -271,8 +312,8 @@ public final class Ask extends FrameLayout {
             hide();
             answer.accept(false);
         };
-        View n = button(no, false, () -> safe.run());
-        View y = button(yes, true, () -> {
+        View n = button(no, Role.SECONDARY, () -> safe.run());
+        View y = button(yes, loss ? Role.DESTRUCTIVE : Role.PRIMARY, () -> {
             hide();
             answer.accept(true);
         });
@@ -313,8 +354,8 @@ public final class Ask extends FrameLayout {
             body.addView(e, below(f.label != null ? Theme.Space.TEXT_GAP_ASK_FIELD : Theme.Space.TITLE_GAP));
             fields.add(e);
         }
-        button(cancel, false, this::hide);
-        PillButton go = button(ok, true, () -> {
+        button(cancel, Role.SECONDARY, this::hide);
+        PillButton go = button(ok, Role.PRIMARY, () -> {
             String[] v = new String[fields.size()];
             for (int i = 0; i < v.length; i++) v[i] = fields.get(i).getText().toString();
             String err = s.submit(v);
@@ -344,19 +385,54 @@ public final class Ask extends FrameLayout {
 
     /** A list to pick one thing from; {@code pick} gets its place, the card is gone by then. */
     public void choose(CharSequence heading, CharSequence[] items, CharSequence close, IntConsumer pick) {
-        open(heading, null);
-        for (int i = 0; i < items.length; i++) {
-            final int n = i;
-            PillButton b = new PillButton(getContext(), pal, items[i], false, zoom);
-            b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            b.setOnClickListener(v -> {
+        List<Choice> all = new ArrayList<>();
+        for (CharSequence i : items) all.add(new Choice(i));
+        choose(heading, null, all, close, pick);
+    }
+
+    /** The same with marks and a current choice. A long list scrolls. */
+    public void choose(CharSequence heading, CharSequence words, List<Choice> items, CharSequence close, IntConsumer pick) {
+        open(heading, words);
+        LinearLayout list = column();
+        PaneRow start = null;
+        for (Choice i : items) {
+            final int n = list.getChildCount();
+            PaneRow r = new PaneRow(getContext(), pal, PaneRow.Kind.LIST, null, i.title, i.second);
+            if (i.mark != null) r.withMark(i.mark);
+            if (i.locale != null) r.titleIn(i.locale);
+            if (i.current || start == null) start = r;
+            r.setOnClickListener(v -> {
                 hide();
                 pick.accept(n);
             });
-            body.addView(b, below(i == 0 ? Theme.Space.TITLE_GAP : Theme.Space.TEXT_GAP_ASK_FIELD));
+            list.addView(r, below(0));
         }
-        button(close, true, this::hide);
-        start(body.getChildAt(0));
+        // the list reaches past the words on both sides, so the row with the focus grows without a cut
+        int side = px(LIST_SIDE);
+        list.setPadding(side, side, side, side);
+        LinearLayout.LayoutParams l = below(Theme.Space.SECTION_GAP);
+        l.setMarginStart(-side);
+        l.setMarginEnd(-side);
+        body.addView(scrolling(list, READ_H), l);
+        button(close, Role.SECONDARY, this::hide);
+        start(start);
+    }
+
+    /** {@code v} behind a frame that is no higher than {@code high}, clips it (which the card does not) and fades its end. */
+    private FrameLayout scrolling(View v, int high) {
+        ScrollView s = new ScrollView(getContext()) {
+            @Override
+            protected void onMeasure(int w, int h) {
+                super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ask.this.px(high), MeasureSpec.AT_MOST));
+            }
+        };
+        s.setDefaultFocusHighlightEnabled(false);
+        s.setVerticalScrollBarEnabled(false);
+        s.setVerticalFadingEdgeEnabled(true);
+        s.addView(v);
+        FrameLayout box = new FrameLayout(getContext());
+        box.addView(s);
+        return box;
     }
 
     /** A long text that is read to its end with UP and DOWN; {@code columns}: every letter as wide as the others. */
@@ -365,16 +441,10 @@ public final class Ask extends FrameLayout {
         TextView t = styled(new TextView(getContext()), Theme.Text.CAPTION, pal.ptext1);
         if (columns) t.setTypeface(Typeface.MONOSPACE); // theme: a text with its own columns keeps them
         t.setText(words);
-        ScrollView s = new ScrollView(getContext());
-        s.setDefaultFocusHighlightEnabled(false);
-        s.addView(t);
-        FrameLayout box = new FrameLayout(getContext());                // it clips the text, which the card does not
-        box.addView(s);
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(READ_H));
-        l.topMargin = px(Theme.Space.TITLE_GAP);
-        body.addView(box, l);
-        button(close, true, this::hide);
-        start(s);
+        FrameLayout box = scrolling(t, READ_H);
+        body.addView(box, below(Theme.Space.TITLE_GAP));
+        button(close, Role.PRIMARY, this::hide);
+        start(box.getChildAt(0));
     }
 
     /** Facts, a label and a value in each line; {@link #value} changes one later (a folder's size). */
@@ -391,7 +461,7 @@ public final class Ask extends FrameLayout {
             l.addView(v, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             body.addView(l, below(Theme.Space.SECTION_GAP_ASK_INFO));
         }
-        start(button(close, true, this::hide));
+        start(button(close, Role.PRIMARY, this::hide));
     }
 
     public void value(int row, CharSequence v) {
@@ -424,7 +494,7 @@ public final class Ask extends FrameLayout {
         };
         bar.setVisibility(VISIBLE);
         bar.setIndeterminate(true);
-        start(button(cancel, true, () -> safe.run()));
+        start(button(cancel, Role.DESTRUCTIVE, () -> safe.run()));
     }
 
     /** {@code percent} below 0: nobody knows how much is left. */
@@ -463,6 +533,12 @@ public final class Ask extends FrameLayout {
     public boolean owns(View focused) {
         for (View v = focused; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) if (v == this) return true;
         return false;
+    }
+
+    /** The arrows stay on the card, whatever lies below it. */
+    @Override
+    public View focusSearch(View focused, int direction) {
+        return FocusFinder.getInstance().findNextFocus(this, focused, direction);
     }
 
     /** BACK is the safe answer. It counts when the key is up, so the screen below never sees half of it. */

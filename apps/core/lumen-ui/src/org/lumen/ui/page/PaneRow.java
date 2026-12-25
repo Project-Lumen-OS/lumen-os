@@ -15,31 +15,56 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Locale;
+
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Curves;
+import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * One action of a {@link TwoPane}: icon, title, optional second line and at the end a switch or a chevron (the stock
- * Android TV row: a switch for an on/off setting, a chevron for a row that opens a page). Focused it is the filled
- * pill of the palette ({@link Palette#focus} under {@link Palette#onFocus}), a little larger and lifted. OK clicks it.
+ * One row of a page: an icon, a title, a second line, and at the end a switch or a mark (the stock Android TV row: a switch
+ * for an on/off setting, a chevron for a row that opens a page). Focused it is the filled pill of the palette ({@link
+ * Palette#focus} under {@link Palette#onFocus}), a little larger and lifted. OK clicks it.
  */
 public final class PaneRow extends LinearLayout {
+    /** Where a row stands: one of a few on a {@link TwoPane}, one of a list, or a fact with its value beside it. */
+    public enum Kind {
+        PAGE(PaneStyle.ROW_H, PaneStyle.ROW_ICON, PaneStyle.CHEVRON, PaneStyle.ROW_FOCUS_SCALE),
+        LIST(Theme.Size.LIST_ROW_H, 32, 32, Theme.Focus.ROW),
+        FACT(Theme.Size.LIST_ROW_H_SHORT, 30, 30, Theme.Focus.ROW);
+
+        final int height, icon, mark;
+        final float grow;
+
+        Kind(int height, int icon, int mark, float grow) {
+            this.height = height;
+            this.icon = icon;
+            this.mark = mark;
+            this.grow = grow;
+        }
+    }
+
+    /** The column with the names of the facts. */
+    private static final int FACT_W = 280;
+
     private final Palette pal;
+    private final Kind kind;
     private final ImageView icon;
-    private final TextView title;
-    private TextView sub;
-    private ImageView chevron;
+    private final TextView title, sub;
+    private ImageView mark;
     private Toggle toggle;
     private final GradientDrawable fill = new GradientDrawable();
 
-    PaneRow(Context c, Palette p, Drawable ic, CharSequence label, CharSequence second) {
+    public PaneRow(Context c, Palette p, Kind k, Drawable ic, CharSequence label, CharSequence second) {
         super(c);
         pal = p;
+        kind = k;
+        boolean fact = k == Kind.FACT;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setMinimumHeight(Ui.px(c, PaneStyle.ROW_H));
+        setMinimumHeight(Ui.px(c, k.height));
         int pad = Ui.px(c, PaneStyle.ROW_PAD);
         setPaddingRelative(pad, 0, pad, 0);
         setFocusable(true);
@@ -60,28 +85,51 @@ public final class PaneRow extends LinearLayout {
         setOutlineSpotShadowColor(p.shadow);
 
         icon = new ImageView(c);
-        icon.setImageDrawable(ic == null ? null : ic.mutate());
-        int is = Ui.px(c, PaneStyle.ROW_ICON);
-        LayoutParams ilp = new LayoutParams(is, is);
+        LayoutParams ilp = new LayoutParams(Ui.px(c, k.icon), Ui.px(c, k.icon));
         ilp.setMarginEnd(Ui.px(c, PaneStyle.ROW_ICON_GAP));
         addView(icon, ilp);
+        setIcon(ic);
 
-        LinearLayout texts = new LinearLayout(c);
-        texts.setOrientation(VERTICAL);
-        title = PaneStyle.text(c, PaneStyle.ROW_TITLE, p.text1, 0);
-        texts.addView(title);
+        title = words(k == Kind.PAGE ? PaneStyle.ROW_TITLE : fact ? Theme.Text.CAPTION : Theme.Text.LABEL);
         title.setText(label);
-        if (second != null) {
-            sub = PaneStyle.text(c, PaneStyle.ROW_SUB, p.text3, 0);
-            sub.setText(second);
+        sub = words(fact ? Theme.Text.VALUE : PaneStyle.ROW_SUB);
+        if (k != Kind.PAGE) {
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            secondLines(fact ? 1 : 2);
+        }
+        if (fact) {
+            addView(title, new LayoutParams(Ui.px(c, FACT_W), ViewGroup.LayoutParams.WRAP_CONTENT));
+            LayoutParams v = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            v.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
+            addView(sub, v);
+        } else {
+            LinearLayout texts = new LinearLayout(c);
+            texts.setOrientation(VERTICAL);
+            texts.addView(title);
             LayoutParams slp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             slp.topMargin = Ui.px(c, PaneStyle.ROW_SUB_GAP);
             texts.addView(sub, slp);
+            LayoutParams tlp = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tlp.topMargin = tlp.bottomMargin = Ui.px(c, k == Kind.PAGE ? Theme.Space.ROW_GAP_PANE_BOTTOM : Theme.Space.SECTION_GAP);
+            addView(texts, tlp);
         }
-        LayoutParams tlp = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.topMargin = tlp.bottomMargin = Ui.px(c, Theme.Space.ROW_GAP_PANE_BOTTOM);
-        addView(texts, tlp);
+        setSecond(second);
         paint(false);
+    }
+
+    /** The open digits of {@link PaneStyle#FEATURES} belong to the pages of the mock, a list has the letters of its page. */
+    private TextView words(TextStyle s) {
+        TextView t = PaneStyle.text(getContext(), s, pal.text1, 0);
+        if (kind != Kind.PAGE) t.setFontFeatureSettings(null);
+        t.setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
+        return t;
+    }
+
+    /** The icon at the start; null leaves no room for one. */
+    public void setIcon(Drawable d) {
+        icon.setImageDrawable(d == null ? null : d.mutate());
+        icon.setVisibility(d == null ? GONE : VISIBLE);
     }
 
     /** A switch at the end (an on/off setting); {@link #setOn} moves it. */
@@ -92,20 +140,34 @@ public final class PaneRow extends LinearLayout {
         LayoutParams lp = new LayoutParams(Ui.px(c, PaneStyle.SWITCH_W), Ui.px(c, PaneStyle.SWITCH_H));
         lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
         addView(toggle, lp);
+        return this;
+    }
+
+    /**
+     * A mark at the end: a chevron on a row that opens a page (an auto-mirrored drawable points along the reading
+     * direction), the radio button of a choice, a check.
+     */
+    public PaneRow withMark(Drawable d) {
+        Context c = getContext();
+        mark = new ImageView(c);
+        mark.setImageDrawable(d.mutate());
+        LayoutParams lp = new LayoutParams(Ui.px(c, kind.mark), Ui.px(c, kind.mark));
+        lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
+        addView(mark, lp);
         paint(isFocused());
         return this;
     }
 
-    /** A chevron at the end (the row opens a page); an auto-mirrored drawable points along the reading direction. */
-    public PaneRow withChevron(Drawable d) {
-        Context c = getContext();
-        chevron = new ImageView(c);
-        chevron.setImageDrawable(d.mutate());
-        int s = Ui.px(c, PaneStyle.CHEVRON);
-        LayoutParams lp = new LayoutParams(s, s);
-        lp.setMarginStart(Ui.px(c, PaneStyle.ROW_ICON_GAP));
-        addView(chevron, lp);
-        paint(isFocused());
+    /** The language of the title, for the shapes of its letters (a Chinese name in a Japanese list). */
+    public PaneRow titleIn(Locale l) {
+        title.setTextLocale(l);
+        return this;
+    }
+
+    /** No more than {@code n} lines under the title. */
+    public PaneRow secondLines(int n) {
+        sub.setMaxLines(n);
+        sub.setEllipsize(TextUtils.TruncateAt.END);
         return this;
     }
 
@@ -120,9 +182,10 @@ public final class PaneRow extends LinearLayout {
         sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_CLICKED);
     }
 
-    /** The second line of a row that was made with one. */
+    /** The second line, or the value of a fact; without words it takes no room. */
     public void setSecond(CharSequence text) {
         if (!TextUtils.equals(sub.getText(), text)) sub.setText(text);
+        sub.setVisibility(TextUtils.isEmpty(text) ? GONE : VISIBLE);
     }
 
     public CharSequence title() {
@@ -133,7 +196,7 @@ public final class PaneRow extends LinearLayout {
     protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect previous) {
         super.onFocusChanged(focused, direction, previous);
         paint(focused);
-        float s = focused ? PaneStyle.ROW_FOCUS_SCALE : 1f;
+        float s = focused ? kind.grow : 1f;
         boolean still = Ui.reducedMotion(getContext());
         animate().scaleX(s).scaleY(s).translationZ(0)
                 .setDuration(still ? 0 : focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
@@ -144,10 +207,11 @@ public final class PaneRow extends LinearLayout {
     private void paint(boolean focused) {
         int ink = focused ? pal.onFocus : pal.text1;
         fill.setColor(focused ? pal.focus : 0);
-        title.setTextColor(ink);
-        if (sub != null) sub.setTextColor(focused ? Palette.alpha(pal.onFocus, PaneStyle.SUB_ON_FOCUS) : pal.text3);
+        int quiet = focused ? Palette.alpha(pal.onFocus, PaneStyle.SUB_ON_FOCUS) : pal.text3;
+        title.setTextColor(kind == Kind.FACT ? quiet : ink);
+        sub.setTextColor(kind == Kind.FACT ? ink : quiet);
         icon.setColorFilter(ink);
-        if (chevron != null) chevron.setColorFilter(ink);
+        if (mark != null) mark.setColorFilter(ink);
         if (toggle != null) toggle.invalidate();
     }
 

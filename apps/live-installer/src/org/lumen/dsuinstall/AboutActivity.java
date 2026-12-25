@@ -7,12 +7,12 @@ import android.os.SystemProperties;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import org.lumen.ui.TvFocus;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.ThemeDimen;
 import org.lumen.ui.theme.Ui;
@@ -58,13 +58,8 @@ public class AboutActivity extends Activity {
                 getString(R.string.about_lic_google));
         card(R.string.about_project_title, getString(R.string.about_project_1), getString(R.string.about_project_2));
 
-        Button back = new Button(this);
-        back.setText(R.string.btn_back);
-        TvFocus.button(back);
-        Look.size(back, Look.BUTTON_TEXT);
-        back.setMinWidth(dp(Size.PAGE_BUTTON_MIN_W_LIVE));
-        back.setMinHeight(dp(Size.PAGE_BUTTON_H_LIVE));
-        back.setPadding(dp(Space.BUTTON_PAD_H_LIVE_CARD), dp(Space.BUTTON_PAD_V), dp(Space.BUTTON_PAD_H_LIVE_CARD), dp(Space.BUTTON_PAD_V));
+        PillButton back = new PillButton(this, LumenTheme.DARK, getText(R.string.btn_back), PillButton.Role.PRIMARY, PillButton.PAGE);
+        back.setMinWidth(dp(Size.PAGE_BUTTON_MIN_W));
         back.setOnClickListener(v -> finish());
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);

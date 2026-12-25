@@ -45,10 +45,9 @@ TS=$HERE/test/org/lumen/updater
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/shown" "$S/UpdateState.java" "$S/Shown.java" \
   "$TS/ShownTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/shown" org.lumen.updater.ShownTest
-# one focus language for every button of the update screens (2026-11-30) and the notes list
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/look" "$S/ButtonLook.java" "$S/Changelog.java" \
-  "$TS/UiLookTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT/look" org.lumen.updater.UiLookTest
+# the notes of a release as a list
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/look" "$S/Changelog.java" "$TS/ChangelogTest.java"
+"$JAVA_HOME/bin/java" -cp "$OUT/look" org.lumen.updater.ChangelogTest
 python3 -B "$HERE/test/strings_parity.py" "$HERE" "$HERE/res"
 # the firmware refusal of a newer release: plain words, the supported and the own firmware, in every language
 python3 -B "$HERE/test/firmware_text.py" "$HERE/res"

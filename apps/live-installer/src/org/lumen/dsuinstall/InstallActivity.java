@@ -16,7 +16,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -25,7 +24,8 @@ import android.widget.TextView;
 import org.lumen.icons.IconStatus;
 import org.lumen.icons.IconText;
 import org.lumen.ui.LumenTheme;
-import org.lumen.ui.TvFocus;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.page.Ask;
 import org.lumen.ui.page.AskDialog;
 import org.lumen.ui.theme.Theme.Radius;
@@ -175,7 +175,7 @@ public class InstallActivity extends Activity {
         reset("intro");
         title(R.string.app_name);
         body(getString(R.string.intro));
-        Button go = button(R.string.btn_continue, true, v -> next());
+        PillButton go = button(R.string.btn_continue, true, v -> next());
         go.setId(View.generateViewId());
         googleRow(go.getId());
         statsRow(go.getId());
@@ -579,7 +579,7 @@ public class InstallActivity extends Activity {
         d.setVisibility(View.GONE);
         d.setPadding(dp(Space.CARD_PAD_H_LIVE_DETAILS), dp(Space.CARD_PAD_V), dp(Space.CARD_PAD_H_LIVE_DETAILS), dp(Space.CARD_PAD_V));
         d.setBackground(Look.round(Look.CARD, dp(Radius.CARD_LIVE_DETAILS), 0, 0));
-        Button b = button(R.string.btn_details, false, null);
+        PillButton b = button(R.string.btn_details, false, null);
         b.setOnClickListener(v -> {
             boolean show = d.getVisibility() != View.VISIBLE;
             d.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -590,7 +590,7 @@ public class InstallActivity extends Activity {
         detailsButton = b;
     }
 
-    Button detailsButton;
+    PillButton detailsButton;
 
     ProgressBar progressBar() {
         ProgressBar p = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -600,31 +600,25 @@ public class InstallActivity extends Activity {
         return p;
     }
 
-    Button button(int res, boolean focus, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(res);
-        TvFocus.button(b);   // accent fill + white outline + scale when focused, muted otherwise
-        Look.size(b, Look.BUTTON_TEXT);
-        b.setPadding(dp(Space.BUTTON_PAD_H_LIVE_CARD), dp(Space.BUTTON_PAD_V), dp(Space.BUTTON_PAD_H_LIVE_CARD), dp(Space.BUTTON_PAD_V));
-        b.setMinWidth(dp(Size.PAGE_BUTTON_MIN_W_LIVE));
-        b.setMinimumWidth(dp(Size.PAGE_BUTTON_MIN_W_LIVE));
-        b.setMinHeight(dp(Size.PAGE_BUTTON_H_LIVE));
-        b.setMinimumHeight(dp(Size.PAGE_BUTTON_H_LIVE));
-        if (l != null) b.setOnClickListener(l);
-        b.setTag(focus);
+    /** A button of the row under a screen; {@code focus}: the one that the screen starts on. */
+    PillButton button(int res, boolean focus, View.OnClickListener l) {
+        PillButton b = new PillButton(this, LumenTheme.DARK, getText(res), focus ? PillButton.Role.PRIMARY : PillButton.Role.SECONDARY, PillButton.PAGE);
+        b.setMinWidth(dp(Size.PAGE_BUTTON_MIN_W));
+        b.setOnClickListener(l);
         return b;
     }
 
-    void buttons(Button... bs) {
+    void buttons(PillButton... bs) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
         row.setPadding(dp(Space.LIST_PAD), dp(Space.LIST_PAD), dp(Space.LIST_PAD), dp(Space.LIST_PAD));   // room for the focused button's scale
-        for (Button b : bs) row.addView(b, margins(0, 0, dp(Space.ITEM_GAP_LIVE_BUTTONS), 0));
+        for (PillButton b : bs) row.addView(b, margins(0, 0, dp(Space.ITEM_GAP_LIVE_BUTTONS), 0));
         if (detailsButton != null) { row.addView(detailsButton, margins(0, 0, dp(Space.ITEM_GAP_LIVE_BUTTONS), 0)); detailsButton = null; }
         col.addView(row, margins(0, dp(Space.ROW_GAP), 0, 0));
-        for (Button b : bs) if (Boolean.TRUE.equals(b.getTag())) b.post(b::requestFocus);
+        View first = PillButton.first(java.util.Arrays.asList(bs));
+        if (first != null) first.post(first::requestFocus);
     }
 
     /** A theme size (design px) in real px. */

@@ -21,6 +21,7 @@ import android.widget.TextView;
 import org.lumen.icons.Icons;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
@@ -28,7 +29,7 @@ import org.lumen.ui.theme.ThemeColor;
 
 /**
  * Small view kit of the update screens on the one theme (tools/theme/tokens.json): the Lumen palette on screen (Песок
- * or dark, {@link LumenTheme}), Inter, D-pad first. One focus language ({@link ButtonLook}): only the focused button or
+ * or dark, {@link LumenTheme}), Inter, D-pad first. One focus language ({@link PillButton}): only the focused button or
  * row is filled, with the theme's focus fill; the main button rests as an accent outline. Text follows the user's text
  * size (sp).
  */
@@ -77,7 +78,6 @@ final class Ui {
             HEAD = Theme.Text.SECTION,
             HINT = Theme.Text.HINT,
             NOTICE_TITLE = Theme.Text.TITLE_UPDATER_NOTICE,
-            BUTTON = Theme.Text.BUTTON_UPDATER,
             ROW = Theme.Text.LABEL_UPDATER_ROW,
             ROW_VALUE = Theme.Text.VALUE_UPDATER,
             FIGURE = Theme.Text.DISPLAY_UPDATER_PROGRESS;
@@ -114,57 +114,14 @@ final class Ui {
         return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {BG, BG_LOW});
     }
 
-    private static final int[] FOCUSED = {android.R.attr.state_focused}, PRESSED = {android.R.attr.state_pressed},
-            REST = {};
+    private static final int[] FOCUSED = {android.R.attr.state_focused}, REST = {};
 
-    private static int fillColor(int fill) {
-        return fill == ButtonLook.FILL_FOCUS ? FOCUS : fill == ButtonLook.FILL_PILL ? PILL : Color.TRANSPARENT;
-    }
-
-    private static int textColor(int text) {
-        return text == ButtonLook.TEXT_ON_FOCUS ? FOCUS_TEXT : text == ButtonLook.TEXT_ACCENT ? ACCENT : TEXT;
-    }
-
-    private static GradientDrawable face(Context c, ButtonLook.Role r, boolean focused, float radius) {
-        GradientDrawable g = round(fillColor(ButtonLook.fill(r, focused)), radius);
-        if (ButtonLook.outline(r, focused)) g.setStroke(px(c, Theme.Stroke.W3), ACCENT);
-        return g;
-    }
-
-    /**
-     * A button of the update screens ({@link ButtonLook}): the focus fill only while focused, the main button an accent
-     * outline at rest, a quiet pill otherwise; {@code icon} (0 = none) a lumen-icons glyph before the label.
-     */
-    static TextView button(Context c, CharSequence label, ButtonLook.Role role, int icon, View.OnClickListener l) {
-        TextView b = text(c, label, BUTTON, TEXT);
-        b.setGravity(Gravity.CENTER);
-        b.setSingleLine(true);
-        b.setEllipsize(TextUtils.TruncateAt.END);
-        int padH = px(c, Theme.Space.BUTTON_PAD_H_UPDATER_BUTTON), padV = px(c, Theme.Space.BUTTON_PAD_V_UPDATER);
-        b.setPaddingRelative(padH, padV, padH, padV);
-        b.setMinWidth(px(c, Theme.Size.PAGE_BUTTON_MIN_W_UPDATER));
-        float r = px(c, Theme.Radius.BUTTON_UPDATER);
-        StateListDrawable sl = new StateListDrawable();
-        sl.addState(FOCUSED, face(c, role, true, r));
-        sl.addState(PRESSED, face(c, role, true, r));
-        sl.addState(REST, face(c, role, false, r));
-        b.setBackground(sl);
-        ColorStateList ink = new ColorStateList(new int[][] {FOCUSED, PRESSED, REST}, new int[] {
-                textColor(ButtonLook.text(role, true)), textColor(ButtonLook.text(role, true)),
-                textColor(ButtonLook.text(role, false))});
-        b.setTextColor(ink);
-        if (icon != 0) {
-            Drawable d = c.getDrawable(icon).mutate();
-            int s = org.lumen.ui.theme.Ui.boxDp(c, Icons.ROW_DP);   // the width-scaled row, not an Android dp
-            d.setBounds(0, 0, s, s);
-            d.setTintList(ink);
-            b.setCompoundDrawablesRelative(d, null, null, null);
-            b.setCompoundDrawablePadding(px(c, Theme.Space.ICON_GAP));
-        }
-        b.setFocusable(true);
-        b.setClickable(true);
+    /** A button of the update screens; {@code icon} (0 = none) a lumen-icons glyph before the label. */
+    static PillButton button(Context c, CharSequence label, PillButton.Role role, int icon, View.OnClickListener l) {
+        PillButton b = new PillButton(c, P, label, role, PillButton.PAGE);
+        b.setMinWidth(px(c, Theme.Size.PAGE_BUTTON_MIN_W));
+        if (icon != 0) b.icon(icon);
         b.setOnClickListener(l);
-        b.setOnFocusChangeListener((v, f) -> lift(v, ButtonLook.lifted(f), Theme.Focus.BUTTON));
         return b;
     }
 

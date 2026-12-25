@@ -66,18 +66,6 @@ public final class TvFocus {
     }
 
     /**
-     * A button on a full-screen safety cover or notice (LumenEyeGuard): the {@link #button} look, focusable in touch mode
-     * as well (the cover must hold the D-pad focus however its window starts), 24 dp side padding, 48 dp high.
-     */
-    public static void coverButton(Button b) {
-        button(b);
-        b.setFocusableInTouchMode(true);
-        b.setPadding(px(b, Theme.Space.BUTTON_PAD_H_TV), 0, px(b, Theme.Space.BUTTON_PAD_H_TV), 0);
-        b.setMinHeight(px(b, Theme.Size.PAGE_BUTTON_H_COVER));
-        b.setMinimumHeight(px(b, Theme.Size.PAGE_BUTTON_H_COVER));
-    }
-
-    /**
      * The 1.04 scale draws a focused button past its own box, so its parent and grandparent must not clip it (t14 live:
      * the eye-protection cover button lost its left edge to the card's padding clip). Done once the button is in a
      * window, when both exist; a scroll container keeps its clip (its content must stay inside the viewport).

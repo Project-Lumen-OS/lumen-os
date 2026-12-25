@@ -12,7 +12,6 @@ import android.graphics.Rect;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -32,6 +31,7 @@ import org.lumen.testkit.Legible;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.page.Ask;
+import org.lumen.ui.page.PillButton;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -127,7 +127,7 @@ public final class InstallerScreensTest {
         return all;
     }
 
-    private static Button details(Installer a) { return page(a).findViewWithTag("details"); }
+    private static PillButton details(Installer a) { return page(a).findViewWithTag("details"); }
 
     @Test
     public void everyScreenCanBeReadInEveryLanguage() throws Exception {
@@ -154,7 +154,7 @@ public final class InstallerScreensTest {
     private static void look(List<String> faults, String where, ViewGroup page) {
         for (String f : Legible.faults(page)) faults.add(where + ": " + f);
         for (TextView t : Legible.texts(page)) {
-            if (t instanceof Button && t.getLineCount() > 1) faults.add(where + ": the button \"" + t.getText() + "\" takes " + t.getLineCount() + " lines");
+            if (t instanceof PillButton && t.getLineCount() > 1) faults.add(where + ": the button \"" + t.getText() + "\" takes " + t.getLineCount() + " lines");
             if (t.getText().toString().contains(ENGINE)) faults.add(where + ": words of the engine: " + t.getText());
         }
     }

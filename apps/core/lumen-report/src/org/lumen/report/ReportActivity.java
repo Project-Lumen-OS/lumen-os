@@ -181,7 +181,7 @@ public final class ReportActivity extends Activity implements ReportJob.Listener
                 row(ReportView.Action.SEND, R.drawable.lumen_report_ic_send, R.string.lumen_report_send,
                         R.string.lumen_report_send_sub);
                 row(ReportView.Action.DETAILS, R.drawable.lumen_report_ic_shield_check, R.string.lumen_report_what,
-                        R.string.lumen_report_what_sub).withChevron(icon(R.drawable.lumen_report_ic_chevron));
+                        R.string.lumen_report_what_sub).withMark(icon(R.drawable.lumen_report_ic_chevron));
                 row(ReportView.Action.CLOSE, R.drawable.lumen_report_ic_close, R.string.lumen_report_close, 0);
                 break;
         }

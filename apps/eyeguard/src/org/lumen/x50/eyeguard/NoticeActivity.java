@@ -9,17 +9,18 @@ import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.Gravity;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import org.lumen.ui.LumenTheme;
 import org.lumen.ui.TvFocus;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
  * The dialog for a cover that could not be put up ({@link GuardNotice#FAILED}; blank notices live on the cover,
  * {@link CoverActivity}): title, text, one OK button with the focus. Every colour is set here (dark card, light text,
- * TvFocus button), none comes from the DeviceDefault theme (t13 live: its button was a light fill with an invisible white
+ * the shared button), none comes from the DeviceDefault theme (t13 live: its button was a light fill with an invisible white
  * label). OK / Enter / Back close it from anywhere in the window (a remote press must never depend on where the focus
  * landed).
  */
@@ -64,9 +65,8 @@ public final class NoticeActivity extends Activity {
         blp.topMargin = dp(Theme.Space.TEXT_GAP_EYE / 2);
         col.addView(body, blp);
 
-        Button ok = new Button(this);
-        ok.setText(R.string.eye_ok);
-        TvFocus.coverButton(ok);
+        PillButton ok = new PillButton(this, LumenTheme.DARK, getText(R.string.eye_ok), PillButton.Role.PRIMARY, PillButton.PAGE);
+        ok.setFocusableInTouchMode(true);         // it holds the focus however the window starts
         ok.setOnClickListener(v -> finish());
         LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -74,6 +74,8 @@ public final class NoticeActivity extends Activity {
         olp.gravity = Gravity.END;
         col.addView(ok, olp);
 
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
         setContentView(col);
         sShown = this;
         DisplayMetrics dm = getResources().getDisplayMetrics();

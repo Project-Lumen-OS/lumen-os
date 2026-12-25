@@ -3,12 +3,9 @@ package org.lumen.store;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Outline;
-import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -17,7 +14,7 @@ import java.util.List;
 
 import org.lumen.moduleapi.ModuleRows;
 import org.lumen.ui.Palette;
-import org.lumen.ui.theme.Curves;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -138,7 +135,8 @@ final class DetailView extends FrameLayout {
         row.setClipToPadding(false);
         for (int i = 0; i < actions.size(); i++) {
             Actions.Action a = actions.get(i);
-            Button b = new Button(c, p, icon(a), label(c, a, card));
+            PillButton b = new PillButton(c, p, label(c, a, card), a == Actions.Action.REMOVE ? PillButton.Role.DESTRUCTIVE : i == 0 ? PillButton.Role.PRIMARY
+                    : PillButton.Role.SECONDARY, StoreStyle.BUTTON_ZOOM).icon(icon(a));
             b.setOnClickListener(x -> l.act(a, card));
             row.addView(b, i == 0 ? new LinearLayout.LayoutParams(Widgets.WRAP, Ui.px(c, StoreStyle.BUTTON_H))
                     : Widgets.after(c, Widgets.WRAP, Ui.px(c, StoreStyle.BUTTON_H), StoreStyle.BUTTON_GAP));
@@ -343,62 +341,6 @@ final class DetailView extends FrameLayout {
         TextView t = StoreStyle.text(c, StoreStyle.SECTION, p.text1);
         t.setText(s);
         return t;
-    }
-
-    /** A button of the page: icon and label in a pill; focused the focus fill, larger and lifted. */
-    static final class Button extends LinearLayout {
-        private final Palette pal;
-        private final GradientDrawable fill;
-        private final android.widget.ImageView icon;
-        private final TextView text;
-
-        Button(Context c, Palette p, int ic, String label) {
-            super(c);
-            pal = p;
-            setOrientation(HORIZONTAL);
-            setGravity(Gravity.CENTER_VERTICAL);
-            int pad = Ui.px(c, StoreStyle.BUTTON_PAD);
-            setPaddingRelative(pad, 0, pad, 0);
-            fill = StoreStyle.round(c, p.surface2, Theme.Radius.PILL);
-            setBackground(fill);
-            setOutlineProvider(new ViewOutlineProvider() {
-                @Override
-                public void getOutline(View v, Outline o) {
-                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), v.getHeight() / 2f);
-                }
-            });
-            Widgets.shadow(this, p);
-            setFocusable(true);
-            setClickable(true);
-            setDefaultFocusHighlightEnabled(false);
-            int is = Ui.px(c, StoreStyle.BUTTON_ICON);
-            icon = Widgets.icon(c, ic, p.text1);
-            addView(icon, new LayoutParams(is, is));
-            text = StoreStyle.text(c, StoreStyle.BUTTON, p.text1);
-            text.setText(label);
-            text.setSingleLine(true);
-            addView(text, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.BUTTON_ICON_GAP));
-            setContentDescription(label);
-            paint(false);
-        }
-
-        @Override
-        protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect previous) {
-            super.onFocusChanged(focused, direction, previous);
-            paint(focused);
-            float s = focused ? StoreStyle.BUTTON_FOCUS : 1f;
-            boolean still = Ui.reducedMotion(getContext());
-            animate().scaleX(s).scaleY(s).setDuration(still ? 0 : focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
-                    .setInterpolator(Curves.STANDARD).start();
-        }
-
-        private void paint(boolean focused) {
-            fill.setColor(focused ? pal.focus : pal.surface2);
-            int ink = focused ? pal.onFocus : pal.text1;
-            icon.setColorFilter(ink);
-            text.setTextColor(ink);
-            setElevation(Ui.px(getContext(), focused ? StoreStyle.CARD_ELEVATION_FOCUSED : StoreStyle.CARD_ELEVATION));
-        }
     }
 
     /** The install bar: the track and the part done. */

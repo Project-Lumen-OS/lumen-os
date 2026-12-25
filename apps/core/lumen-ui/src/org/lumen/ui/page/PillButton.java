@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ui.page;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
@@ -13,58 +13,96 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.TextView;
 
-import org.lumen.ui.FocusRing;
+import java.util.List;
+
 import org.lumen.ui.Palette;
-import org.lumen.ui.RingPaint;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * A button of a Lumen page or card: a pill in the palette's tile colour, focused the palette's filled pill with the focus
- * ring outside it and a little larger. {@code zoom} makes everything larger, for a card that is read from the couch over a
- * running picture. Its parents keep setClipChildren(false).
+ * The button of every Lumen page and card. Only the button with the focus is filled, larger and lifted, so nobody presses
+ * another one than the one that looks chosen. At rest the main button of a screen is an outline in the accent colour, any
+ * other one a quiet pill. {@code zoom} makes everything larger. Its parents keep setClipChildren(false).
  */
 public final class PillButton extends TextView {
-    private static final int H = 56;
+    /** What a button does: the main thing of its screen, something else, or it throws something away. */
+    public enum Role { PRIMARY, SECONDARY, DESTRUCTIVE }
 
-    private final RingPaint ring = new RingPaint();
-    private final int ringColor;
-    private final float radius, scale;
-    private ValueAnimator anim;
-    private float focus;
+    /** The zoom on a page of few and large words. */
+    public static final float PAGE = 1.6f; // theme: a button of such a page against one of a card
+    private static final int ICON = 28;
 
-    /** {@code main}: the button that does what the card is about, a step brighter than the others. */
-    public PillButton(Context c, Palette p, CharSequence label, boolean main, float zoom) {
+    public final Role role;
+    private final ColorStateList ink;
+    private final float zoom;
+
+    public PillButton(Context c, Palette p, CharSequence label, Role role) {
+        this(c, p, label, role, 1f);
+    }
+
+    public PillButton(Context c, Palette p, CharSequence label, Role role, float zoom) {
         super(c);
-        ringColor = p.focusRing;
-        scale = Ui.scale(c);
-        radius = Ui.pxf(c, Theme.Radius.BUTTON * zoom);
+        this.role = role;
+        this.zoom = zoom;
+        boolean main = role == Role.PRIMARY;
+        int[] focused = {android.R.attr.state_focused}, pressed = {android.R.attr.state_pressed}, rest = {};
+        ink = new ColorStateList(new int[][] {focused, pressed, rest}, new int[] {p.onFocus, p.onFocus, main ? p.accentOnBg : p.text1});
         setText(label);
-        Ui.textSp(this, Theme.Text.LABEL, p.ptext1);
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(c, Theme.Text.LABEL.size * zoom));
-        setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}}, new int[] {p.onFocus, p.ptext1}));
+        Ui.textSp(this, Theme.Text.BUTTON, p.text1);
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(c, Theme.Text.BUTTON.size * zoom));
+        setTextColor(ink);
         setIncludeFontPadding(false);
         setSingleLine(true);
         setEllipsize(TextUtils.TruncateAt.END);
         setGravity(Gravity.CENTER);
-        int pad = Ui.px(c, Theme.Space.BUTTON_PAD_H_ASK * zoom);
+        int pad = px(Theme.Space.BUTTON_PAD_H_ASK);
         setPadding(pad, 0, pad, 0);
-        setMinHeight(Ui.px(c, H * zoom));
+        setMinHeight(px(Theme.Size.BUTTON_H));
+        GradientDrawable quiet = pill(main ? Color.TRANSPARENT : p.pill);
+        if (main) quiet.setStroke(px(Theme.Stroke.W2), p.accentOnBg);
         StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[] {android.R.attr.state_focused}, fill(p.focus));
-        bg.addState(new int[0], fill(main ? p.surface2 : p.surface));
+        bg.addState(focused, pill(p.focus));
+        bg.addState(pressed, pill(p.focus));
+        bg.addState(rest, quiet);
         setBackground(bg);
+        setOutlineAmbientShadowColor(p.shadow);
+        setOutlineSpotShadowColor(p.shadow);
         setFocusable(true);
         setClickable(true);
         setDefaultFocusHighlightEnabled(false);
     }
 
-    private GradientDrawable fill(int color) {
+    private int px(float design) {
+        return Ui.px(getContext(), design * zoom);
+    }
+
+    private static GradientDrawable pill(int color) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
-        g.setCornerRadius(radius);
+        g.setCornerRadius(Theme.Radius.PILL);
         return g;
+    }
+
+    /** An icon before the words, in their colour. */
+    public PillButton icon(int res) {
+        Drawable d = getContext().getDrawable(res).mutate();
+        d.setBounds(0, 0, px(ICON), px(ICON));
+        d.setTintList(ink);
+        setCompoundDrawablesRelative(d, null, null, null);
+        setCompoundDrawablePadding(px(Theme.Space.ICON_GAP));
+        return this;
+    }
+
+    /**
+     * Where the focus of a new screen starts: on its main button, else on the first one that throws nothing away, null if
+     * there is none.
+     */
+    public static PillButton first(List<PillButton> buttons) {
+        for (Role r : new Role[] {Role.PRIMARY, Role.SECONDARY}) {
+            for (PillButton b : buttons) if (b.role == r) return b;
+        }
+        return null;
     }
 
     @Override
@@ -75,24 +113,11 @@ public final class PillButton extends TextView {
     @Override
     protected void onFocusChanged(boolean focused, int direction, Rect previous) {
         super.onFocusChanged(focused, direction, previous);
-        if (anim != null) anim.cancel();
-        anim = ValueAnimator.ofFloat(focus, focused ? 1f : 0f);
-        anim.setDuration(focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT);
-        anim.setInterpolator(Curves.STANDARD);
-        anim.addUpdateListener(a -> {
-            focus = (float) a.getAnimatedValue();
-            float s = 1f + (Theme.Focus.BUTTON - 1f) * focus;
-            setScaleX(s);
-            setScaleY(s);
-            invalidate();
-        });
-        anim.start();
-    }
-
-    @Override
-    public void draw(Canvas c) {
-        super.draw(c);
-        int x = getScrollX(), y = getScrollY();                     // a text in the middle of a line is a scrolled one
-        ring.draw(c, ringColor, x, y, x + getWidth(), y + getHeight(), radius, scale, getScaleX(), FocusRing.alpha(isFocused(), focus));
+        float s = focused ? Theme.Focus.BUTTON : 1f;
+        boolean still = Ui.reducedMotion(getContext());
+        setElevation(focused ? px(Theme.Elevation.E14) : 0);
+        animate().cancel();
+        animate().scaleX(s).scaleY(s).setDuration(still ? 0 : focused ? Theme.Motion.FOCUS_IN : Theme.Motion.FOCUS_OUT)
+                .setInterpolator(Curves.STANDARD).start();
     }
 }

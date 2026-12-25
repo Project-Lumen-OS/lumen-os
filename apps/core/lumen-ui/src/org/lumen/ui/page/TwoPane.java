@@ -150,7 +150,7 @@ public final class TwoPane extends FrameLayout {
 
     /** An action row (title, optional second line). */
     public PaneRow row(Drawable icon, CharSequence label, CharSequence second) {
-        PaneRow r = new PaneRow(getContext(), pal, icon, label, second);
+        PaneRow r = new PaneRow(getContext(), pal, PaneRow.Kind.PAGE, icon, label, second);
         pane.addView(r, next(0));
         return r;
     }

@@ -17,6 +17,7 @@ import android.widget.TextView;
 import org.json.JSONException;
 import org.lumen.qr.QrView;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Theme.Space;
 
@@ -31,7 +32,7 @@ import org.lumen.ui.theme.Theme.Size;
  * itself, one screen per state; right: settings and the About block (version, build, author,
  * project page with QR, licenses). Views are rebuilt only when the screen changes; progress is
  * updated in place. The Lumen theme on screen (Песок or dark, followed live) and one focus language
- * ({@link ButtonLook}): the main button comes first, rests as an accent outline and takes the focus when the screen
+ * ({@link PillButton}): the main button comes first, rests as an accent outline and takes the focus when the screen
  * opens; only the focused button or row is filled.
  */
 public final class UpdaterActivity extends Activity {
@@ -43,9 +44,8 @@ public final class UpdaterActivity extends Activity {
     private TextView progressText, etaText, figure;
     private LinearLayout root;
     private ThemeFade theme;
-    /** The buttons of the screen being built, in their order, with their roles (ButtonLook.defaultFocus). */
-    private final List<View> rowButtons = new ArrayList<>();
-    private final List<ButtonLook.Role> rowRoles = new ArrayList<>();
+    /** The buttons of the screen being built, in their order. */
+    private final List<PillButton> rowButtons = new ArrayList<>();
     private final Runnable onChange = this::refresh;
     private volatile boolean working;
     /** Lumen OS Live's request for the stock system (LiveNext) was refused or not answered: said on the NEWER screen */
@@ -374,31 +374,28 @@ public final class UpdaterActivity extends Activity {
         row.setPadding(0, p, 0, p);
         left.addView(row, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP), 0, 0));
         rowButtons.clear();
-        rowRoles.clear();
         return row;
     }
 
-    private TextView addButton(LinearLayout row, int label, ButtonLook.Role role, View.OnClickListener l) {
+    private TextView addButton(LinearLayout row, int label, PillButton.Role role, View.OnClickListener l) {
         return addButton(row, label, role, 0, l);
     }
 
-    /** A button of the row (one focus language, ButtonLook); {@code icon} 0 = none. */
-    private TextView addButton(LinearLayout row, int label, ButtonLook.Role role, int icon, View.OnClickListener l) {
+    /** A button of the row; {@code icon} 0 = none. */
+    private TextView addButton(LinearLayout row, int label, PillButton.Role role, int icon, View.OnClickListener l) {
         return addButton(row, getString(label), role, icon, l);
     }
 
-    private TextView addButton(LinearLayout row, String label, ButtonLook.Role role, int icon, View.OnClickListener l) {
-        TextView b = Ui.button(this, label, role, icon, l);
+    private TextView addButton(LinearLayout row, String label, PillButton.Role role, int icon, View.OnClickListener l) {
+        PillButton b = Ui.button(this, label, role, icon, l);
         row.addView(b, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));
         rowButtons.add(b);
-        rowRoles.add(role);
         return b;
     }
 
-    /** The button that takes the focus when the screen opens (ButtonLook.defaultFocus: never a destructive one). */
+    /** The button that takes the focus when the screen opens, never one that throws something away. */
     private View firstFocus() {
-        int i = ButtonLook.defaultFocus(rowRoles.toArray(new ButtonLook.Role[0]));
-        return i < 0 ? null : rowButtons.get(i);
+        return PillButton.first(rowButtons);
     }
 
     /**
@@ -468,14 +465,14 @@ public final class UpdaterActivity extends Activity {
                 // the buttons before the notes: a long changelog never pushes them off the screen
                 row = buttons();
                 if (s == UpdateState.PAUSED) {
-                    addButton(row, R.string.btn_resume, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_play,
+                    addButton(row, R.string.btn_resume, PillButton.Role.PRIMARY, R.drawable.lumen_ic_play,
                             v -> UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false));
-                    addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+                    addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
                             v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
                 } else {
                     addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
-                            ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_install, v -> install());
-                    addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, v -> finish());
+                            PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> install());
+                    addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
                 }
                 View first = firstFocus();
                 if (m != null) changelog(m);
@@ -485,9 +482,9 @@ public final class UpdaterActivity extends Activity {
                 title(getString(R.string.dl_title, ver));
                 addProgress(true);
                 row = buttons();
-                addButton(row, R.string.btn_pause, ButtonLook.Role.SECONDARY, R.drawable.lumen_ic_pause,
+                addButton(row, R.string.btn_pause, PillButton.Role.SECONDARY, R.drawable.lumen_ic_pause,
                         v -> UpdateService.start(this, UpdateService.ACTION_PAUSE, false));
-                addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+                addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
                         v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
                 View f = firstFocus();
                 if (m != null) changelog(m);
@@ -508,9 +505,9 @@ public final class UpdaterActivity extends Activity {
                 row = buttons();
                 row.setOrientation(LinearLayout.VERTICAL);    // three actions: stacked, any language fits
                 row.setGravity(Gravity.START);
-                addButton(row, R.string.btn_restart_now, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> reboot());
-                addButton(row, R.string.btn_restart_later, ButtonLook.Role.SECONDARY, v -> finish());
-                addButton(row, R.string.btn_cancel_update, ButtonLook.Role.DESTRUCTIVE,
+                addButton(row, R.string.btn_restart_now, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> reboot());
+                addButton(row, R.string.btn_restart_later, PillButton.Role.SECONDARY, v -> finish());
+                addButton(row, R.string.btn_cancel_update, PillButton.Role.DESTRUCTIVE,
                         v -> UpdateService.start(this, UpdateService.ACTION_REVERT, false));
                 for (int i = 0; i < row.getChildCount(); i++) {
                     ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
@@ -535,8 +532,8 @@ public final class UpdaterActivity extends Activity {
         if (p != null && st.applyFailures(p.sha256) > 0) body(getString(R.string.inst_retry), Ui.TEXT);
         body(getString(R.string.inst_hint), Ui.DIM);
         LinearLayout row = buttons();
-        addButton(row, R.string.btn_close, ButtonLook.Role.SECONDARY, v -> finish());
-        addButton(row, R.string.btn_cancel, ButtonLook.Role.DESTRUCTIVE,
+        addButton(row, R.string.btn_close, PillButton.Role.SECONDARY, v -> finish());
+        addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
                 v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
         return firstFocus();
     }
@@ -565,11 +562,11 @@ public final class UpdaterActivity extends Activity {
             if (next) {
                 row.setOrientation(LinearLayout.VERTICAL);    // a long label with the version: stacked, any language fits
                 row.setGravity(Gravity.START);
-                addButton(row, getString(R.string.btn_live_next, nv), ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh,
+                addButton(row, getString(R.string.btn_live_next, nv), PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh,
                         b -> liveNext(nv));
             }
             liveInstall(row);
-            addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, b -> finish());
+            addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, b -> finish());
             if (next) {
                 for (int i = 0; i < row.getChildCount(); i++) {
                     ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
@@ -586,7 +583,7 @@ public final class UpdaterActivity extends Activity {
         body(lc > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(lc, System.currentTimeMillis(),
                 java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
         row = buttons();
-        addButton(row, R.string.btn_check, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, b -> check());
+        addButton(row, R.string.btn_check, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, b -> check());
         liveInstall(row);
         return firstFocus();
     }
@@ -594,7 +591,7 @@ public final class UpdaterActivity extends Activity {
     /** "Install permanently": the in-Live installer, when the image has it */
     private void liveInstall(LinearLayout row) {
         if (Dsu.installer(this)) {
-            addButton(row, R.string.btn_live_install, ButtonLook.Role.SECONDARY, R.drawable.lumen_ic_install, b -> Dsu.openInstaller(this));
+            addButton(row, R.string.btn_live_install, PillButton.Role.SECONDARY, R.drawable.lumen_ic_install, b -> Dsu.openInstaller(this));
         }
     }
 
@@ -634,7 +631,7 @@ public final class UpdaterActivity extends Activity {
         body(lc > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(lc, System.currentTimeMillis(),
                 java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
         LinearLayout row = buttons();
-        addButton(row, R.string.btn_check, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> check());
+        addButton(row, R.string.btn_check, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> check());
         return firstFocus();
     }
 
@@ -682,15 +679,15 @@ public final class UpdaterActivity extends Activity {
             box.addView(q, Ui.margins(new LinearLayout.LayoutParams(s, s), Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM), 0, 0, 0));
             left.addView(box, Ui.match());
             row = buttons();
-            addButton(row, R.string.btn_retry, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
-            addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, v -> finish());
+            addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
+            addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
             return firstFocus();
         }
         title(str(res, arg));
         if (hasBody(res)) body(str(res + "_body", arg), Ui.DIM);
         row = buttons();
-        addButton(row, R.string.btn_retry, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
-        addButton(row, R.string.btn_later, ButtonLook.Role.SECONDARY, v -> finish());
+        addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
+        addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
         return firstFocus();
     }
 
@@ -735,14 +732,14 @@ public final class UpdaterActivity extends Activity {
         LinearLayout row = buttons();
         // the user asked to install a moment ago: the main button first and focused (2026-11-30: the focus on
         // Not now beside a blue Allow looked like Allow was chosen, and OK said Not now)
-        addButton(row, R.string.consent_allow, ButtonLook.Role.PRIMARY, R.drawable.lumen_ic_install, v -> {
+        addButton(row, R.string.consent_allow, PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> {
             Store st = Store.get(this);
             st.setFirmwareConsent(true);
             screen = UpdaterScreen.MAIN;
             startInstall(st.state());
             refresh();
         });
-        addButton(row, R.string.consent_deny, ButtonLook.Role.SECONDARY, v -> {
+        addButton(row, R.string.consent_deny, PillButton.Role.SECONDARY, v -> {
             screen = UpdaterScreen.MAIN;
             refresh();
         });

@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Theme.Space;
 
@@ -48,8 +49,8 @@ public final class NoticeActivity extends Activity {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setClipChildren(false);
         buttons.setClipToPadding(false);
-        TextView ok = Ui.button(this, getString(R.string.notice_ok), ButtonLook.Role.PRIMARY, 0, v -> finish());
-        TextView off = Ui.button(this, getString(R.string.notice_off), ButtonLook.Role.SECONDARY, 0, v -> {
+        TextView ok = Ui.button(this, getString(R.string.notice_ok), PillButton.Role.PRIMARY, 0, v -> finish());
+        TextView off = Ui.button(this, getString(R.string.notice_off), PillButton.Role.SECONDARY, 0, v -> {
             if (StatisticsConsent.set(this, false)) finish();
         });
         buttons.addView(ok, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));

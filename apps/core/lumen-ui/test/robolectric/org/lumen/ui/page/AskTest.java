@@ -191,15 +191,71 @@ public final class AskTest {
         return b;
     }
 
+    /** Nobody presses a button that only looks chosen. */
     @Test
-    public void theButtonWithTheFocusHasItsRing() {
-        Ask ask = dialog(true);
-        Rect r = new Rect();
-        ask.findFocus().getGlobalVisibleRect(r);
-        Bitmap b = drawn(ask);
-        int ring = 0;
-        for (int x = r.left - 12; x < r.left; x++) if (b.getPixel(x, r.centerY()) == LumenTheme.LIGHT.focusRing) ring++;
-        assertThat(ring).isAtLeast(1);
+    public void onlyTheButtonWithTheFocusIsFilled() {
+        for (boolean loss : new boolean[] {true, false}) {
+            Ask ask = dialog(loss);
+            Bitmap b = drawn(ask);
+            int filled = 0;
+            for (TextView t : texts(ask)) {
+                if (!(t instanceof PillButton)) continue;
+                Rect r = new Rect();
+                t.getGlobalVisibleRect(r);
+                boolean full = b.getPixel(r.left + 12, r.centerY()) == LumenTheme.LIGHT.focus;
+                assertThat(full).isEqualTo(t.isFocused());
+                if (full) filled++;
+            }
+            assertThat(filled).isEqualTo(1);
+            ask.hide();
+        }
+    }
+
+    @Test
+    public void aNewScreenStartsOnItsMainButtonAndNeverOnALoss() {
+        PillButton later = button(PillButton.Role.SECONDARY), restart = button(PillButton.Role.PRIMARY), cancel = button(PillButton.Role.DESTRUCTIVE);
+        assertThat(PillButton.first(List.of(later, restart, cancel))).isSameInstanceAs(restart);
+        assertThat(PillButton.first(List.of(cancel, later))).isSameInstanceAs(later);
+        assertThat(PillButton.first(List.of(cancel))).isNull();
+    }
+
+    private PillButton button(PillButton.Role role) { return new PillButton(screen, LumenTheme.LIGHT, "x", role); }
+
+    // ------------------------------------------------------------------ a list
+    @Test
+    public void aListStartsOnTheCurrentChoiceAndScrollsToIt() {
+        List<Ask.Choice> all = new ArrayList<>();
+        for (int i = 0; i < 60; i++) all.add(new Ask.Choice("Zone " + i));
+        all.get(40).current();
+        Ask ask = new Ask(screen, LumenTheme.LIGHT);
+        ask.choose("Time zone", null, all, "Cancel", n -> did.add("zone " + n));
+        AskDialog.show(screen, ask);
+        idle(500);
+        View row = ask.findFocus();
+        assertThat(((PaneRow) row).title().toString()).isEqualTo("Zone 40");
+        Rect card = new Rect(), seen = new Rect();
+        ask.getChildAt(0).getGlobalVisibleRect(card);
+        assertThat(row.getGlobalVisibleRect(seen)).isTrue();
+        assertThat(card.contains(seen)).isTrue();
+        assertThat(card.bottom).isLessThan(ask.getHeight());
+        press(ask, OK);
+        assertThat(did).containsExactly("zone 40");
+        assertThat(ask.shown()).isFalse();
+    }
+
+    @Test
+    public void theArrowsStayOnTheCard() {
+        FrameLayout page = new FrameLayout(screen);
+        Button behind = new Button(screen);
+        page.addView(behind, new FrameLayout.LayoutParams(100, 100, android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL));
+        Ask ask = new Ask(screen, LumenTheme.LIGHT);
+        page.addView(ask);
+        screen.setContentView(page);
+        ask.confirmLoss("Delete?", null, "Delete", "Cancel", () -> { });
+        idle(500);
+        press(ask, LEFT, LEFT);
+        assertThat(focus(ask)).isEqualTo("Cancel");
+        assertThat(behind.isFocused()).isFalse();
     }
 
     @Test
