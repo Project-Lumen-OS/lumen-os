@@ -65,7 +65,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same("a certificate of two recipes", changed { it.resolve("layer/signing.tsv").appendText("${one.key},${two.key}\tnew\tx\t-\t-\n") }, one.value + two.value)
         same("an exception of ${one.key}", changed { it.resolve("policy/exceptions.tsv").appendText("new\trecipe:${one.key}\t-\t-\t-\tx\n") }, one.value)
         // A part belongs to the recipes that include it, also through another part.
-        val through = "gmsprops"
+        val through = "base_fixes"
         val direct = module.resolve("layer/recipes").listFiles()!!.map { it.nameWithoutExtension }.filter { recipe -> module.resolve("layer/recipes/$recipe.tsv").readLines().any { it.split('\t').getOrNull(4) == through } }
         val found = changed { it.edit("layer/parts/$through.tsv", "\n", "\nanother line\n") }
         check(direct.isEmpty() && found.isNotEmpty()) { "$through is no longer the part of a part: $direct, $found" }
