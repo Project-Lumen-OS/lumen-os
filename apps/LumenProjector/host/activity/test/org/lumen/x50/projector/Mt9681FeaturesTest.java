@@ -1738,7 +1738,7 @@ public final class Mt9681FeaturesTest {
         org.lumen.projector.game.GamePicture.install(store);
         try {
             pro.hdrType = 1;                                   // HDR10
-            r.hdmi.hdr = 1;
+            r.hdmi.hdr = pro::hdrType;
             r.hal.picMode = 9;                                 // the mode the old option had picked
             pic.memc = 0;                                      // Lumen's off under that pick
             pro.noise = 0;

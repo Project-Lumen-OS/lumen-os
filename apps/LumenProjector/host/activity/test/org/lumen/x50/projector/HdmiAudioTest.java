@@ -36,11 +36,11 @@ public final class HdmiAudioTest {
         int source = 2, edid = 1, range = 0, option = 1, status = 0, path = 0;
         boolean earc = true, allm = false;
         int[] prop = {1, 0, 1};
-        /** The HDR type of the picture, for a test that needs it. */
-        Integer hdr;
-        @Override public int hdrType() {
+        /** The HDR type of the picture: another client of the same vendor reads it. */
+        org.lumen.projector.game.GamePicture.Get hdr;
+        @Override public int hdrType() throws Exception {
             if (hdr == null) throw GameHal.none("getHdrType");
-            return hdr;
+            return hdr.read();
         }
 
         @Override public boolean switchInputSource(int s) { log.add("3(" + s + ")"); source = s; return true; }
