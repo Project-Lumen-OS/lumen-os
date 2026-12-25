@@ -71,18 +71,18 @@ def main():
         cast_models.cast_conf(G, c))] and len(devs) == len(built) - 1)
     ok("Play 6 offers no 4K", "G0058\tdragon_healthy\tarm32\t0" in cast_models.table(G))
     vp = lambda rel: layered.vendor_path(G, rel)  # noqa: E731
-    xu, tm = vp("lines/x50-ultra/x50-ultra.build.conf"), vp("lines/titan/titan.menu.json")
+    xu, tm = vp("lines/x50-ultra/x50-ultra.device.conf"), vp("lines/titan/titan.menu.json")
     cases = [
         ("a model without Miracast", "devices/g0111/cast.conf", "miracast=1", "miracast=0"),
         ("a model without AirPlay", "devices/h0063/cast.conf", "airplay=1", "airplay=0"),
         ("an unknown cast key", "devices/g0130/cast.conf", "mirror_4k=1", "mirror_4k=1\nhdcp=1"),
         ("a bad 4K flag", "devices/g0082/cast.conf", "mirror_4k=1", "mirror_4k=yes"),
-        ("an HB recipe without the sink", os.path.relpath(layered.files(os.path.join(G, "devices/g0130/build.conf"))[1], G),
+        ("an HB recipe without the sink", os.path.relpath(layered.files(os.path.join(G, "devices/g0130/device.conf"))[1], G),
          " LumenMiracast ", " "),
-        ("a TITAN recipe with AirPlay (a Store app)", vp("lines/titan/titan.build.conf"), " LumenMiracast ",
+        ("a TITAN recipe with AirPlay (a Store app)", vp("lines/titan/titan.device.conf"), " LumenMiracast ",
          " LumenMiracast LumenAirPlay "),
         ("an HB recipe with the network API app",
-         os.path.relpath(layered.files(os.path.join(G, "devices/g0130/build.conf"))[1], G), " LumenMiracast ",
+         os.path.relpath(layered.files(os.path.join(G, "devices/g0130/device.conf"))[1], G), " LumenMiracast ",
          " LumenMiracast LumenModuleNetApi "),
         ("an X50 recipe without the P2P overlay", xu, " LumenWifiP2pOverlay ", " "),
         ("an image without the sink permissions", "image-plan/layer/plans/g0155.tsv",

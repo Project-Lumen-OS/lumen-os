@@ -18,6 +18,7 @@ hardware = 'mt5889'
 abi = 'arm32'
 base_product = 'lineage_gsi_tv_arm'
 vendor_sdk = '30'
+apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 vendor_firmware = 'v1.7.116 v1.8.127'
 hal_transport = 'hidl'
 hal_family = 'play6-hidl'
@@ -39,11 +40,32 @@ hal_app = 'vendors/xgimi/hal/play6-hidl'
 hal_codes = 'research/play6/gmpf_codes_play6.tsv'
 hal_banned = 'none'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+recipe = 'play6'
+base = 'arm32'
+uffd = 'no'
+projector = 'g0058'
+version_code = 'UNMARKED'
+test_apps = 'LumenUpdater'
+flags = 'pub rel'
+uuid = 'd392d8bb-6c67-58f7-b0b2-091ad46c5bc2'
+epoch = '{bidepoch}'
+labels = 'contexts'
+'word.build_id' = 'lumen-play6-{v}-{bid}'
+'word.hash_seed' = 'baea5dae-7c08-5576-9e9b-a8d3c3d94800'
+'word.reserve' = '67108864'
+'word.vname' = '{v}'
+
+[capabilities]
+hdmi_receiver = 'no'
+eye_card = 'lumen'
+edid_bridge = 'no'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
 base_pin = 'none'
-apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 host = 'build-host'
 remote_dir = 'play6-work'
 runner = 'docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v {home}/lineage:/src:ro -v {home}/lumen-builder-backup/play6-out:/out:ro -v {home}/play6-work:/work lineage-builder'
@@ -80,3 +102,11 @@ airplay = '1'
 miracast = '1'
 # offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
 mirror_4k = '0'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OUTSIDE_WAVE'
+install = [
+    'G0058 v1.7.116 refuse',
+    'G0058 v1.8.127 refuse',
+]

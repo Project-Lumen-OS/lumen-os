@@ -14,6 +14,7 @@ slug = 'aura3max'
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0104'
+product = 'Product_oscar'
 app_prefix = 'G0104'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): XGIMI's AURA 3 product sheet names "0.47 inch SST DMD, Dual
 # DLPC 8555" (4K 120 Hz); the MIRA / AURA firmware V1.3.1 (its AURA 3 Pro G0106 and the shared G0000 folder) still says
@@ -53,3 +54,19 @@ ambient_light = 'false'
 camera = 'CameraType 4, 1280x720, node usb1/1-2/1-2.3/1-2.3:1.0/video4linux'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'G0104 v1.3.1 refuse',
+    'G0104 v1.4.3 refuse',
+]
+starts = [
+    'G0104 v1.3.1 catalog 1797691916, 1.0.10-beta9',
+    'G0104 v1.4.3 catalog 1797691916, 1.0.10-beta9',
+]
+candidates = [
+    'v1.3.1 1.0.10-beta10 owner-20261225',
+    'v1.4.3 1.0.10-beta10 owner-20261225',
+]

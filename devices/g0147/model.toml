@@ -7,7 +7,6 @@ codename = 'g0147'
 model = 'G0147'
 name = 'XGIMI Z6X Pro Flagship'
 slug = 'z6xproflagship'
-apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 
 [device]
 # Lumen OS device registry: XGIMI Z6X Pro Flagship (G0147, Lumen codename g0147; devices/g0147/README.md). Data only,
@@ -29,7 +28,7 @@ models = 'G0147'
 vendor_firmware = 'v3.2.1'
 app_prefix = 'G0147'
 installer_id = { fact = 'slug' }
-apps = { fact = 'apps' }
+apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'
@@ -42,10 +41,21 @@ fastboot_product = 'none'
 # model's own list (devices.py validate: one list per device)
 hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0147/research/unbanned_lumenprojector.tsv'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+flags = 'addcodes liveonly lumen pub rel'
+uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
+'word.ADD_CODE' = 'G0147'
+'word.LPROPF' = 'devices/g0147/image/z6xpro_lumen_prop.txt'
+'word.MODEL_PROPS' = 'devices/g0147/image/lumen_model_prop_mengqinpro.txt'
+'word.PROPF' = 'devices/g0147/image/z6xpro_prop.txt'
+'word.build_id' = 'lumen-z6xproflagship-{v}-{bid}'
+'word.ota_channel' = 'none'
+'word.tag' = 'z6xproflagship-{v}-release'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-apps = { fact = 'apps' }
 remote_dir = 'g0147-out'
 stage_dir = 'build/g0147/signed_stage'
 tag = 'z6xproflagship-{v}'
@@ -78,3 +88,7 @@ type = '3'
 ambient_light = 'false'
 camera = 'CameraType 7 (camera/camera.ini); the feature is off on this model'
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'

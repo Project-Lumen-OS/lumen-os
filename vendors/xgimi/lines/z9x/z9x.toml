@@ -7,6 +7,8 @@ extends = 'vendors/xgimi'
 # vendor 34, the Z9X G0082 (horse_popular), the RS 20 line (vendors/xgimi/lines/rs20) and the T10 G0070 on the RS 20
 # recipe (devices/g0070); S70 and S80 run the same kernel and vendor line. The chip, HAL and image base keys every member shares. A member's HIDL codes are its own
 # table, derived by method name (vendors/xgimi/tools/hal/derive.py), never this family's numbers.
+# the stock ro.product.device of every model of it, not the name of our folder
+family = 'horse_popular'
 platform = 'mt5877'
 hardware = 'mt9952'
 abi = 'arm64'
@@ -25,3 +27,8 @@ hal_check = 'z9x-callers'
 hal_app = 'apps/LumenProjector/core'
 hal_codes = 'none'
 hal_banned = 'none'
+
+[capabilities]
+# nobody has proven yet that the vendor of the RS 20 and the T10 asks for the card with the command of the Z9X
+eye_card = 'none'
+edid_bridge = 'no'

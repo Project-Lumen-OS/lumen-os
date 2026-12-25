@@ -14,6 +14,7 @@ slug = 'rs30pro'
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0125'
+product = 'Product_athena3pro'
 app_prefix = 'G0125'
 
 [build]
@@ -81,3 +82,19 @@ ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice 
 last_copy = 'xgimiconfig'
 scanner = 'release/ota/check_finished.py'
 stage_channel = 'g0125-test'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'G0125 v1.2.27 live',
+    'G0125 v1.1.47 live',
+]
+starts = [
+    'G0125 v1.2.27 catalog 1797691916, 1.0.10-beta9',
+    'G0125 v1.1.47 catalog 1797691916, 1.0.10-beta9',
+]
+candidates = [
+    'v1.2.27 1.0.10-beta10 owner-20261225',
+    'v1.1.47 1.0.10-beta10 owner-20261225',
+]

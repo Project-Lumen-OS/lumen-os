@@ -132,3 +132,25 @@ ambient_light = 'true'
 camera = 'CameraType 5, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'H0062 v1.2.99 dry',
+    'H0062 v1.2.54 dry',
+    'H0062 v1.3.38 live',
+    'H0062 v1.3.44 live',
+]
+starts = [
+    'H0062 v1.2.99 catalog 1797691916, 1.0.10-beta26',
+    'H0062 v1.2.54 catalog 1797691916, 1.0.10-beta26',
+    'H0062 v1.3.38 catalog 1797691916, 1.0.10-beta26',
+    'H0062 v1.3.44 catalog 1797691916, 1.0.10-beta26',
+]
+candidates = [
+    'v1.2.99 1.0.10-beta27 owner-20261225',
+    'v1.2.54 1.0.10-beta27 owner-20261225',
+    'v1.3.38 1.0.10-beta27 owner-20261225',
+    'v1.3.44 1.0.10-beta27 owner-20261225',
+]

@@ -57,8 +57,25 @@ hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_lume
 #   /system/priv-app/LumenDsuInstall, the HB platform key
 apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+recipe = 'hb'
+base = 'g0155'
+uffd = 'yes'
+projector = 'hb'
+test_apps = 'LumenInfo'
+epoch = '{bidepoch}'
+budget = '2021269504'
+labels = 'contexts'
+'word.vname' = '{v}'
+'word.BC_SHA' = 'ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4'
+'word.SF_GSI_SHA' = '1c11aeffe96d88f722a8a43acb3b03a17f511ee7c079baf9391eb84523f06f58'
+
+[capabilities]
+eye_card = 'lumen'
+edid_bridge = 'no'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 base_pin = 'devices/g0155/image/base.sha256'
-apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 host = 'build-host'

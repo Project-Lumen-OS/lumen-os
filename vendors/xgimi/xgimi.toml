@@ -5,3 +5,7 @@
 # The XGIMI vendor layer of the device registry: the widest descriptor of every
 # XGIMI model. A family file of an XGIMI line (or a model without a family) names it on its first key line (include=).
 vendor = 'xgimi'
+
+[capabilities]
+# what a program has to know about the model and cannot see, see Capability.kt in image-plan. Every model has a word for each
+hdmi_receiver = 'yes'

@@ -134,8 +134,8 @@ red("own copy: a CEC value in another app's resources", "apps/LumenProjector/cor
 red("recipe: the HB app without the table asset", LINE + "/app/LumenProjector.layers (g0130): has the lumen-cec module",
     lambda: edit(LINE + "/app/LumenProjector.layers",
                  "file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv\n", ""))
-red("image: the RS30 without its framework RRO", "devices/g0155/build.conf: 0 framework RROs",
-    lambda: edit(layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "LumenPowerOverlay ", ""))
+red("image: the RS30 without its framework RRO", "devices/g0155/device.conf: 0 framework RROs",
+    lambda: edit(layered.vendor_path(G, "lines/rs30/rs30.device.conf"), "LumenPowerOverlay ", ""))
 red("RRO: the HB overlay built from a folder of its own", "devices/g0130: LumenFrameworkOverlay is not built from "
     "apps/overlays/framework", lambda: edit(LINE + "/app/LumenFrameworkOverlay.layers",
                                             "include   apps/overlays/framework.layers\n",

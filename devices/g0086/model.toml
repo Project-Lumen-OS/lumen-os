@@ -68,3 +68,16 @@ ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice 
 last_copy = 'xgimiconfig'
 scanner = 'release/ota/check_finished.py'
 stage_channel = 'rs20plusnew-test'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'G0086 v1.6.50 live',
+]
+starts = [
+    'G0086 v1.6.50 catalog 1797691916, 1.0.10-beta16',
+]
+candidates = [
+    'v1.6.50 1.0.10-beta17 owner-20261225',
+]

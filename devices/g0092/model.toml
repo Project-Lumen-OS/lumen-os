@@ -7,7 +7,6 @@ codename = 'g0092'
 model = 'G0092'
 name = 'Dangbei D7X Pro'
 slug = 'dangbeid7xpro'
-apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 
 [device]
 # Lumen OS device registry: Dangbei D7X Pro (G0092, Lumen codename g0092; devices/g0092/README.md). Data only, never
@@ -27,10 +26,11 @@ apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrame
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0092'
+brand = 'dangbei'
 vendor_firmware = 'v6.9.25'
 app_prefix = 'G0092'
 installer_id = 'dangbeid7xpro'
-apps = { fact = 'apps' }
+apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'

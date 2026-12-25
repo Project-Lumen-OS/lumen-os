@@ -50,9 +50,36 @@ hal_app = 'none'
 hal_codes = 'none'
 hal_banned = 'none'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+recipe = 'x50'
+base = 'arm64'
+uffd = 'unread'
+projector = 'kd11cn'
+flags = 'pub'
+tag = 'kd11cn-{v}-pub'
+uuid = 'lumen-jmgo:{tag}:{bid}:{base_sha256}'
+epoch = '1230768000'
+budget = '2500000000'
+mark = '# ---- JMGO KD11CN (N5S Ultra Max) stock feature properties: devices/kd11cn/image/kd11cn_model_prop.txt'
+'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow.txt'
+# only an image with updates takes it
+'word.OTA_GATE' = 'devices/g0111/image/ota_gate.conf'
+'word.BLOBS_CONF' = 'devices/kd11cn/image/blobs.conf'
+'word.MODEL' = '{code}'
+'word.MPROPF' = 'devices/kd11cn/image/kd11cn_model_prop.txt'
+'word.PCERT' = '{platform_cert}'
+'word.PREFIX' = '{id}'
+'word.PROPF' = 'devices/kd11cn/image/kd11cn_prop_pub.txt'
+'word.VPROPF' = 'platform/image/composer3_prefreeze_prop.txt'
+
+[capabilities]
+hdmi_receiver = 'no'
+eye_card = 'none'
+edid_bridge = 'no'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-apps = 'LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
 base_pin = 'lineage/bases/arm64/base.sha256'
 stage_dir = 'build/kd11cn/stage'
 host = 'build-host'
@@ -73,3 +100,13 @@ certs = 'devices/kd11cn/certs/ota.x509.pem devices/kd11cn/certs/ota_next.x509.pe
 # first. An image of today asks for the key of the computer as every other one does
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: autofocus, keystone, laser brightness, eye protection, the JMGO menu, HDMI input, special remote keys. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
 'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают автофокус, трапеция, яркость лазера, защита глаз, меню JMGO, вход HDMI, особые кнопки пульта. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'LIVE_ONLY'
+starts = [
+    'KD11CN 1.1.52.6 catalog 1797691916, 1.0.10-beta5',
+]
+candidates = [
+    '1.1.52.6 1.0.10-beta6 owner-20261225',
+]

@@ -282,13 +282,9 @@ def every_recipe(root):
 
 
 def device_apps(root, codename, d):
-    p = os.path.join(root, "devices", codename, "build.conf")
-    if not devices.layered.exists(p) or d["vendor"] != "xgimi":
+    if not devices.layered.exists(os.path.join(root, "devices", codename, "build.conf")) or d["vendor"] != "xgimi":
         return None   # the stock CEC defaults of XGIMI are for the projectors of XGIMI (their framework RRO)
-    vals, errs = devices.parse(p, ("apps",), others=True)
-    if errs:
-        raise devices.RegistryError(errs[0])
-    return vals.get("apps", "").split()
+    return d.get("apps", [])
 
 
 def rros(root, errs):
@@ -304,7 +300,7 @@ def rros(root, errs):
             continue
         fw = [a for a in apps if lumen_apps.is_framework_overlay(root, every, c, a)]
         if len(fw) != 1:
-            errs.append("devices/%s/build.conf: %d framework RROs (%s): the CEC defaults need exactly one"
+            errs.append("devices/%s/device.conf: %d framework RROs (%s): the CEC defaults need exactly one"
                         % (c, len(fw), " ".join(fw) or "none"))
             continue
         data = lumen_apps.framework_data(every, c, fw[0])

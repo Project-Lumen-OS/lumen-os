@@ -19,6 +19,11 @@ ota_conf = 'yes'
 ota_wire_id = '{codename}'
 channel = '{codename}-nogms {codename}-test {codename}-beta'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+budget = '3072716800'
+'word.ALLOWF' = 'vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 remote_dir = '{codename}-out'

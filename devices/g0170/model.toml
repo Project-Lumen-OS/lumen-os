@@ -25,6 +25,7 @@ slug = 'rs30ultrahighlight'
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0170'
+product = 'Product_athena35ultrahl'
 vendor_firmware = 'v1.2.5'
 # the X50 family's apps under its own recipes (devices/g0170/app), the same apps as the G0155
 app_prefix = 'Rs30Ultra'
@@ -104,3 +105,16 @@ ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice 
 last_copy = 'xgimiconfig'
 scanner = 'release/ota/check_finished.py'
 stage_channel = 'rs30ultra-test'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'G0170 v1.2.5 live',
+]
+starts = [
+    'G0170 v1.2.5 catalog 1797691916, 1.0.10-beta17',
+]
+candidates = [
+    'v1.2.5 1.0.10-beta18 owner-20261225',
+]

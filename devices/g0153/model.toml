@@ -8,7 +8,6 @@ codename = 'g0153'
 name = 'Dangbei S9 Ultra Max'
 slug = 'dangbeis9ultramax'
 # the RS30 line's apps without the installer and the updater
-apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 
 [device]
 # Lumen OS device registry: Dangbei S9 Ultra Max (G0153, Lumen codename g0153; devices/g0153/README.md). Data only,
@@ -32,18 +31,31 @@ apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup L
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0153'
+product = 'Product_optimusprime'
+brand = 'dangbei'
 vendor_firmware = 'v6.9.26'
 app_prefix = 'G0153'
 installer_id = 'dangbeis9ultramax'
 # Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16)
-apps = { fact = 'apps' }
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 install_flow = 'live'
 fastboot_product = 'none'
+
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+flags = 'pub'
+budget = '3036237824'
+# no updates: none of these words of the RS30
+'word.OTADEV' = ''
+'word.ota_channel' = ''
+'word.OTA_GATE' = ''
+
+[capabilities]
+edid_bridge = 'no'
 
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
-apps = { fact = 'apps' }
 remote_dir = 'dangbeis9ultramax-out'
 'var.TAGP' = { fact = 'slug' }
 'var.NAME' = { fact = 'name' }
@@ -73,3 +85,13 @@ image = 'system_dsu.img'
 certs = 'devices/g0153/certs/ota.x509.pem devices/g0153/certs/ota_next.x509.pem'
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the Dangbei system. Restart the projector to go back to Dangbei.'
 'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему Dangbei. Чтобы вернуться в Dangbei, перезагрузите проектор.'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'LIVE_ONLY'
+starts = [
+    'G0153 v6.9.26 owner 25.12.2026, released for Lumen OS Live without an earlier start on a projector',
+]
+candidates = [
+    'v6.9.26 1.0.10-beta1 owner-20261225',
+]

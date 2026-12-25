@@ -8,3 +8,7 @@ extends = 'vendors/xgimi/lines/rs20'
 # name (hal/codes.from) and one generated menu layer of the rows that HAL cannot serve.
 # setKstPrepare is absent from this library: the manual keystone and zoom screens send nothing in its place
 # (Gmpf2Base.hasKstPrepare), as the stock screens of v1.6.52, whose MiddleWareApi.notifyKeystone fails inside simpleCatch.
+
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+projector = 'rs20-312'

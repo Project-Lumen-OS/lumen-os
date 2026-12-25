@@ -49,3 +49,11 @@ hal_more = 'apps/LumenProjector/host/activity:devices/g0111/research/allowed_lum
 # t20 (decision 2026-11-10): the menu's three exceptions to hal_banned (correctKeystone 11, setTiltShiftMove 88,
 # autoFocus 3), each with its argument range; passed by check_hal.py to the menu's check only
 hal_unbanned = 'apps/LumenProjector/host/activity:devices/{codename}/research/unbanned_lumenprojector.tsv'
+
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+projector = 'mt9681'
+mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt'
+
+[capabilities]
+edid_bridge = 'yes'

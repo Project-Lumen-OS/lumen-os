@@ -12,6 +12,25 @@ abi = 'arm64'
 base_product = 'lineage_gsi_tv_arm64'
 hal_codes = 'devices/g0111/research/aidl_codes.tsv'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+recipe = 'x50'
+base = 'arm64'
+uffd = 'yes'
+flags = 'ota pub xgimi'
+tag = '{id}-{v}-pub'
+uuid = 'lumen-x50:{tag}:{bid}:{base_sha256}'
+budget = '2500000000'
+'word.MODEL' = '{code}'
+'word.PREFIX' = '{id}'
+'word.PCERT' = '{platform_cert}'
+'word.BLOBS_CONF' = 'devices/g0111/image/blobs.conf'
+'word.OTA_GATE' = 'devices/g0111/image/ota_gate.conf'
+'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow.txt'
+
+[capabilities]
+eye_card = 'vendor'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 base_pin = 'lineage/bases/arm64/base.sha256'

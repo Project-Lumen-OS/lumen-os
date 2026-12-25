@@ -86,7 +86,8 @@ def _raw(path):
 # <f>.toml: one table per descriptor kind ([device], [build], [catalog], [installer], [ota], [cast],
 # [wallcolor]), each key the descriptor key, each value its text (a fact both kinds give is one [facts] key, written
 # {fact = "k"} where it is used); extends = the folder whose layer it builds on (its chain gives each kind's include=,
-# the nearest folder that has the kind); a kind that builds on another family keeps its own include key.
+# the nearest folder that has the kind); a kind that builds on another family keeps its own include key. The tables
+# [image], [capabilities] and [release] are no descriptors: image-plan reads them (ModelTree.kt).
 # Every reader still names the old file (devices/<code>/build.conf, <family>.build.conf, a family's cast.conf): when
 # that file does not exist, read_text() gives the same key=value text from the TOML (the include= line from the
 # extends chain: the nearest folder that has the kind), so the effective view of every model stays what it was.
@@ -392,12 +393,6 @@ def effective(path):
     if errs:
         raise LayerError("; ".join(errs))
     return out
-
-
-def flag_off(path, flag):
-    """True when the build descriptor PATH turns the capability FLAG off (its flags_off= list): none of that
-    capability's rules reach the model."""
-    return flag in effective(path).get("flags_off", "").split()
 
 
 def text(path):

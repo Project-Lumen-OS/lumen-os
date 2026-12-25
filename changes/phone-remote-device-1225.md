@@ -1,0 +1,1 @@
+- XGIMI RS 20 line and T10: Lumen OS tells the phone app of XGIMI the device name of the original firmware (`horse_popular`, as the Z9X does) and no longer the name of our own folder. The statistics server counts a report with that name for the right model. Checked by tests, not yet on a projector.

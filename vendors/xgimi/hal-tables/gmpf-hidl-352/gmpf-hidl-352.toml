@@ -11,3 +11,7 @@ extends = 'vendors/xgimi/lines/rs20'
 # calls are absent, so the shared Gmpf2Client has no zoom limit position here (Gmpf2Client.hasZoomLimit). One model runs
 # this library in Lumen today (the T10 G0070; the package also carries G0069 G0071 G0096 G0128 H0046): the generated
 # classes cannot live in its devices/ folder, so the table keeps its own folder.
+
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+projector = 'rs20-352'

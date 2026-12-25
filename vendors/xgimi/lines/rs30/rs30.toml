@@ -2,11 +2,6 @@
 # key=value files)
 extends = 'vendors/xgimi/platforms/mt9681'
 
-[facts]   # given by more than one kind of this folder
-# the RS30 models install for good and take updates (2026-12-16): the installer and the updater; the MIRA and AURA
-# line (vendors/xgimi/lines/mira) gives its own list without them
-apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
-
 [device]
 # Lumen OS device registry, family file: the two RS30 models on the RS30 recipe (image-plan/layer/recipes/rs30.tsv: RS30
 # Ultra Max G0155, RS30 Ultra G0170). Data only, read by tools/devices/devices.py through tools/devices/layered.py
@@ -21,13 +16,39 @@ base_product = 'lineage_gsi_tv_arm uffd'
 ota_engine = 'none'
 ota_wire_id = 'none'
 channel = 'none'
-apps = { fact = 'apps' }
+# the RS30 models install for good and take updates (2026-12-16): the installer and the updater; the MIRA and AURA
+# line (vendors/xgimi/lines/mira) gives its own list without them
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
+
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+recipe = 'rs30'
+base = 'g0155'
+uffd = 'yes'
+flags = 'ota pub'
+tag = '{TAGP}-{v}-pub'
+uuid = 'lumen-{TAGP}:{tag}:{bid}:{base_sha256}'
+epoch = '{bidepoch}'
+budget = '3037900800'
+'word.MODEL' = '{code}'
+'word.NAME' = '{name}'
+'word.TAGP' = '{slug}'
+'word.PRODUCT' = '{product}'
+'word.OTADEV' = '{id}'
+'word.ota_channel' = '{id}-test'
+'word.PROPF' = 'vendors/xgimi/lines/rs30/image/rs30_prop_pub.txt'
+'word.MPROPF' = 'devices/{codename}/image/{codename}_model_prop.txt'
+'word.ALLOWF' = 'devices/{codename}/image/{codename}_blobs_allow.txt'
+'word.OTA_GATE' = 'devices/g0111/image/ota_gate.conf'
+'word.GAPPS_ALLOW' = 'devices/g0130/image/gapps_allow.txt'
+
+[capabilities]
+eye_card = 'lumen'
 
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 tag = '{TAGP}-{v}'
 base_pin = 'devices/g0155/image/base.sha256'
-apps = { fact = 'apps' }
 host = 'build-host'
 stage_dir = 'build/{codename}/signed_stage'
 

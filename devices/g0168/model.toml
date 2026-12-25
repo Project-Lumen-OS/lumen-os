@@ -26,6 +26,7 @@ slug = 'rs30prohighlight'
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0168'
+product = 'Product_athena35pro'
 vendor_firmware = 'v1.2.5'
 # the X50 family's apps under its own app prefix, the same apps as the G0155 and the G0170
 app_prefix = 'G0168'
@@ -104,3 +105,16 @@ ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice 
 last_copy = 'xgimiconfig'
 scanner = 'release/ota/check_finished.py'
 stage_channel = 'g0168-test'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'G0168 v1.2.5 live',
+]
+starts = [
+    'G0168 v1.2.5 owner 16.12.2026, tried on a projector: check, dry run and the real install',
+]
+candidates = [
+    'v1.2.5 1.0.10-beta1 owner-20261225',
+]

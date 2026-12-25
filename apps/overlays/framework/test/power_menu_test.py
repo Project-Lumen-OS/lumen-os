@@ -27,8 +27,8 @@ sys.path.insert(0, os.path.join(G, "tools", "apps"))
 import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
 import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
 # the line of the one image of devices/g0130 (its recipes, RRO data and build descriptor), found through that model
-LINE_BUILD = os.path.relpath(layered.files(os.path.join(G, "devices", "g0130", "build.conf"))[1], G)
-LINE_DIR = os.path.dirname(LINE_BUILD)
+LINE_CONF = os.path.relpath(layered.files(os.path.join(G, "devices", "g0130", "device.conf"))[1], G)
+LINE_DIR = os.path.dirname(LINE_CONF)
 RRO = "apps/overlays/framework"
 SHARED = ("res/values/lumen_power_menu.xml", "res/layout/shutdown_dialog.xml", "res/values/lumen_shutdown.xml")
 LIST = RRO + "/res/values/lumen_power_menu.xml"
@@ -37,12 +37,11 @@ ARRAY = re.compile(r'<string-array\s+name="config_globalActionsList"[^>]*>(.*?)<
 
 
 def models(root):
-    """{model: [apps]} of every model folder with a build.conf (its effective apps= line)."""
+    """{model: [apps]} of every model folder with a build.conf (the effective apps= line of its device.conf)."""
     d = os.path.join(root, "devices")
-    return {m: layered.effective(os.path.join(d, m, "build.conf")).get("apps", "").split()
+    return {m: layered.effective(os.path.join(d, m, "device.conf")).get("apps", "").split()
             for m in sorted(os.listdir(d))
-            if not m.startswith("_") and layered.exists(os.path.join(d, m, "build.conf"))
-            and not layered.flag_off(os.path.join(d, m, "build.conf"), "apps")}
+            if not m.startswith("_") and layered.exists(os.path.join(d, m, "build.conf"))}
 
 
 def check(root):
@@ -155,9 +154,9 @@ def self_test():
                             '<resources><string-array name="config_globalActionsList"><item>power</item></string-array>'),
              z9x + " defines config_globalActionsList"),
             ("a model without its framework RRO",
-             lambda t: edit(t, layered.vendor_path(G, "lines/rs30/rs30.build.conf"), "LumenPowerOverlay ", ""), "ships 0 framework RROs"),
+             lambda t: edit(t, layered.vendor_path(G, "lines/rs30/rs30.device.conf"), "LumenPowerOverlay ", ""), "ships 0 framework RROs"),
             ("a model with two framework RROs",
-             lambda t: edit(t, LINE_BUILD, "LumenFrameworkOverlay ",
+             lambda t: edit(t, LINE_CONF, "LumenFrameworkOverlay ",
                             "LumenFrameworkOverlay LumenFrameworkOverlay "), "ships 2 framework RROs"),
             ("the Play 6 RRO built from a folder of its own",
              lambda t: edit(t, "devices/g0058/app/LumenFrameworkOverlay.layers",

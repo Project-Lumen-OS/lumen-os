@@ -91,16 +91,15 @@ def problems(root):
     bad, table_models = [], set(devices(root))
     for c in image_models(root):
         d = os.path.join(root, "devices", c)
-        bc = conf(os.path.join(d, "build.conf"))
-        apps = bc.get("apps", "").split()
+        apps = conf(os.path.join(d, "device.conf")).get("apps", "").split()
         for a in APPS:
             if a not in apps:
-                bad.append("%s: build.conf apps= lacks %s" % (c, a))
+                bad.append("%s: device.conf apps= lacks %s" % (c, a))
         # the bare image: AirPlay, Lumen Play (DLNA, Send) and the modules come from the Store; the casting
         # screen shows the receivers a unit has
         for a in apps:
             if a in STORE_APPS or a.startswith(STORE_MODULE):
-                bad.append("%s: build.conf ships %s, an app the Store installs (the image is bare)" % (c, a))
+                bad.append("%s: device.conf ships %s, an app the Store installs (the image is bare)" % (c, a))
         ov = image_plan.plan(c, root).sources()
         for o in OVERLAYS:
             if o not in ov:

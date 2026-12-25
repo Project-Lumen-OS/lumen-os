@@ -56,5 +56,4 @@ ADB=... bash apps/keyboard/test/render.sh KEYBOARD.apk PREVIEW.apk OUTDIR   # em
 
 ## Images
 
-Every recipe names it (`devices/<c>/build.conf apps=`, the registry `device.conf apps=` where the model signs its
-own apps, `./gradlew apps` for the Play 6) and the image has the staged APK at LeanbackIME's path.
+Every model names it (`apps` in the table `[device]` of its `model.toml` or of its family) and the image has the staged APK at LeanbackIME's path.

@@ -2,9 +2,6 @@
 # key=value files)
 extends = 'vendors/xgimi/lines/z9x'
 
-[facts]   # given by more than one kind of this folder
-apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay LumenDsuInstall LumenUpdater'
-
 [device]
 # The RS 20 line (devices/README.md, the design notes LINEUP 2026-11-24): nine model codes of one MT9681 firmware line
 # (project athenaultra, job DOHKO, branch MTK9681_YDN_SWK_TEMP_20260212), the Z9X chip, kernel, fstab and HIDL HAL with
@@ -14,17 +11,37 @@ apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenFrameworkOverlay L
 # Trial images: vendors/xgimi/lines/rs20/rs20.build.conf (each model's build.conf includes it), each model on its own keys
 # (tools/devices/gen_device_keys.sh, tools/devices/gen_device_keys.sh), never the Z9X release set.
 keys_dir = '{keys}/{codename}'
-# the apps ./gradlew apps builds on the model's key (the image recipe places the same list)
-apps = { fact = 'apps' }
+# the apps of its image, in the order in which they are placed
+apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay LumenDsuInstall LumenUpdater'
 ota_engine = 'update_engine'
 ota_conf = 'yes'
 ota_wire_id = 'none'
 channel = 'none'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+recipe = 'rs20'
+base = 'arm64'
+uffd = 'yes'
+flags = 'ota pub'
+tag = '{TAGP}-{v}'
+uuid = 'lumen-{TAGP}:{tag}:{bid}:{base_sha256}'
+epoch = '{bidepoch}'
+budget = '2500000000'
+mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt'
+'word.MODEL' = '{code}'
+'word.NAME' = '{name}'
+'word.TAGP' = '{slug}'
+'word.OTADEV' = '{id}'
+'word.ota_channel' = '{id}-test'
+'word.PROPF' = 'vendors/xgimi/lines/rs20/image/rs20_prop.txt'
+'word.MPROPF' = 'devices/{codename}/image/{codename}_model_prop.txt'
+'word.OTA_GATE' = 'vendors/xgimi/lines/rs20/image/ota_gate.conf'
+'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow.txt'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 include = 'vendors/xgimi/lines/x50/x50.build.conf'   # builds on another family than extends
-apps = { fact = 'apps' }
 host = 'build-host'
 remote_dir = '{codename}-out'
 tag = '{TAGP}-{v}'

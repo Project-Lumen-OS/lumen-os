@@ -55,7 +55,7 @@ the 17 Lumen locales (`res/values-<locale>/strings.xml`); a text another place s
 
 ## Images
 
-`devices/*/build.conf` `apps=` lists LumenFiles. Each image recipe signs it with the model's platform key and places it
+`apps` in the table `[device]` of every model lists LumenFiles. Each image recipe signs it with the model's platform key and places it
 at `/system/priv-app/LumenFiles/LumenFiles.apk`. That is a priv-app with no privileged permission, so it needs no
 permissions file. On Z9X and Play 6 it is dexpreopted like Home.
 

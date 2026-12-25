@@ -19,8 +19,20 @@ vendor_firmware = 'v1.3.1 v1.4.3'
 hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
 installer_id = '{codename}'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+flags = 'pub'
+budget = '3063230464'
+'word.ALLOWF' = 'vendors/xgimi/lines/mira/image/mira_blobs_allow.txt'
+# no updates: none of these words of the RS30
+'word.OTADEV' = ''
+'word.ota_channel' = ''
+'word.OTA_GATE' = ''
+
+[capabilities]
+eye_card = 'none'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 remote_dir = '{codename}-out'
 'var.TAGP' = '{codename}'

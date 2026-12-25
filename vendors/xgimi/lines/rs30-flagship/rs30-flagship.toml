@@ -10,3 +10,7 @@ extends = 'vendors/xgimi/lines/rs30'
 # node (settings_tree_product_athena35profs = athena35ultramax) and their gmpf table is one: the v1.1.42 table of the
 # G0155 is the v1.2.11 table row for row (interface hash 3a8aa5e6, GmpfHash.RS30).
 hal_codes = 'devices/g0155/research/aidl_codes.tsv'
+
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+budget = '3035316224'

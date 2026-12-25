@@ -86,7 +86,9 @@ platform and hardware):
   hal_unbanned      optional, aidl-table only: APP:UNBANNED entries, the maintainer's per-app exceptions to hal_banned (each
                     row with its argument range); APP must be hal_app or a hal_more app of this device and the list's
                     file name unbanned_<app in lower case>.tsv under devices/<codename>/research (t20, X50 menu)
-  apps              optional: device-only apps under apps/<name> (list)
+  apps              the apps of its image, in the order in which they are placed (list). Nobody else has a list of them
+  brand             optional: who sells the projector, when that is not the vendor of its firmware
+  product           optional: ro.vendor.xgimi.product.name of its stock firmware, where its image has it too
   image             optional: none = a model with its data but no image yet (no build.conf; the release kit skips it), e.g. a line read from the official packages before its image
   vendor            optional: the projector vendor, vendors/<vendor>/vendor.conf (an XGIMI line includes
                     vendors/xgimi/xgimi.device.conf); with it hal_family names one of that file's families=
@@ -121,7 +123,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
             "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "model_names")
+OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "model_names", "brand", "product")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also", "hal_codes_iface")

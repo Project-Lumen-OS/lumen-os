@@ -23,8 +23,7 @@ update channel. Restarting the projector goes back to JMGO.
 
 ## What the image is
 
-The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the capabilities `xgimi` and `apps`
-(`flags_off`): the Z9X 1.0.9 base with its platform set on this model's key and its own apps, the shared image parts
+The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the flags `xgimi` and `ota`: the Z9X 1.0.9 base with its platform set on this model's key and its own apps, the shared image parts
 (Wi-Fi Direct APEX, boot animation, first start settings, Lumen Play, the blobs reader)
 and this model's rows (`image/model_steps.tsv`, `image/model_verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`), the stock key layouts without JMGO's own key

@@ -31,6 +31,17 @@ channel = 'hb-nogms hb-test'
 ota_conf = 'yes'
 installer_id = 'hb'
 
+[image]
+# what the image is made of, in the words of image-plan/layer/FORMAT.md (models.tsv)
+flags = 'install lumen ota pub rel'
+uuid = 'lumen-hb:{tag}:{base_sha256}'
+'word.LPROPF' = 'devices/g0130/image/hb_lumen_prop.txt'
+'word.MODEL_PROPS' = 'devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt'
+'word.PROPF' = 'devices/g0130/image/hb_prop.txt'
+'word.build_id' = 'lumen-hb-{v}-{bid}'
+'word.ota_channel' = 'hb-nogms'
+'word.tag' = 'hb-{v}-release'
+
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
@@ -122,3 +133,25 @@ ambient_light = 'false'
 camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480, node usb1/1-2/1-2.1/1-2.1:1.0/video4linux (same on G0148); cameraserver is off in the vendor (config.disable_cameraservice)'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
+
+[release]
+# what the owner has decided about this model. No family has this table, see docs/ADD_A_MODEL.md
+decision = 'OPEN'
+install = [
+    'G0130 v6.16.24 live',
+    'G0130 v6.17.12 live',
+    'G0148 v6.16.24 refuse',
+    'G0148 v6.17.12 live',
+    'G0118 v6.16.24 refuse',
+    'G0118 v6.17.12 live',
+]
+starts = [
+    'G0130 v6.16.24 catalog 1797691916, 1.0.10-beta40',
+    'G0130 v6.17.12 catalog 1797691916, 1.0.10-beta40',
+    'G0148 v6.17.12 catalog 1797691916, 1.0.10-beta40',
+    'G0118 v6.17.12 catalog 1797691916, 1.0.10-beta40',
+]
+candidates = [
+    'v6.16.24 1.0.10-beta41 owner-20261225',
+    'v6.17.12 1.0.10-beta41 owner-20261225',
+]
