@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.hdmiports.GameDevice;
+
 import android.content.Context;
 import android.view.KeyEvent;
 
@@ -374,7 +376,7 @@ public final class GmControllerTest {
         eq(c.theme, GmModel.TH_XBOX, "Auto follows the device again");
         eq(GameMenu.sThemes.get(1), "auto", "Auto stored");
 
-        GmController sony = shown(false, new GmModel.Source("Playback_1", GmModel.VENDOR_SONY, true), false);
+        GmController sony = shown(false, new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true), false);
         sony.choose(GmModel.TH, GmModel.THEME_XBOX);
         eq(sony.theme, GmModel.TH_XBOX, "nameless PS5 with Xbox picked: Xbox picture");
         eq(sony.cecName, "PlayStation", "its card still says PlayStation (the brand of the device, not of the theme)");
@@ -396,12 +398,12 @@ public final class GmControllerTest {
         eq(c.theme, GmModel.TH_COMPUTER, "placeholder name, unknown vendor, no ALLM: laptop icon");
         eq(c.cecName, null, "the placeholder is never shown as a name");
         int before = redraws(c);
-        c.onSource(new GmModel.Source("PlayStation 5", GmModel.VENDOR_SONY, true));
+        c.onSource(new GmModel.Source("PlayStation 5", GameDevice.VENDOR_SONY, true));
         eq(c.theme, GmModel.TH_PS, "the PS5 name arrives while the menu is open: PS pad");
         eq(c.cecName, "PlayStation 5", "its name on the card");
         ok(redraws(c) > before, "a new device redraws the card");
 
-        c = shown(false, new GmModel.Source("Playback_1", GmModel.VENDOR_SONY, true), false);
+        c = shown(false, new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true), false);
         eq(c.theme, GmModel.TH_PS, "Sony playback device with the placeholder name: PS pad");
         eq(c.cecName, "PlayStation", "brand word on the card, not Playback_1");
 

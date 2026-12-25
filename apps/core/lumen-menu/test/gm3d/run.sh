@@ -12,7 +12,7 @@ JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexe
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/gm3d_test.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
-  "$P/GmModel.java" "$P/Gm3dModel.java" "$P/Gm3dMotion.java" "$P/Gm3dGate.java" "$T/Gm3dTest.java"
+  "$P/GmModel.java" "$M/../lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java" "$P/Gm3dModel.java" "$P/Gm3dMotion.java" "$P/Gm3dGate.java" "$T/Gm3dTest.java"
 bad=0
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.Gm3dTest "$M/assets/gm3d" || bad=1
 fail() { echo "FAIL $1"; bad=1; }

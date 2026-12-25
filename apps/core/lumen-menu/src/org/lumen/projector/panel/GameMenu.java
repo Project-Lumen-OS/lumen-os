@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 
+import org.lumen.hdmiports.GameDevices;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -48,8 +49,6 @@ public final class GameMenu {
     static final String TAG = "LumenGameMenu";
     static final String PREFS = "lumen_gamemenu";
     static final String K_FIRST_SHOWN = "first_shown";
-    /** Vendor id our own TV device reports (ConsoleMatcher.VENDOR_SELF_MTK, "mtk"). */
-    static final int VENDOR_SELF_MTK = 0x6D746B;
 
     private GameMenu() {}
 
@@ -405,8 +404,8 @@ public final class GameMenu {
         }
 
         /**
-         * lumen-gm thread: the first CEC source device behind {@code port} (never ourselves: logical address 0, vendor
-         * mtk, type TV). The result goes to the open menu of that port at once.
+         * lumen-gm thread: the first CEC source device behind {@code port} (lumen-hdmiports GameDevices). The result goes to
+         * the open menu of that port at once.
          */
         private void readCec(int port) {
             GmModel.Source src = GmModel.Source.NONE;
@@ -415,15 +414,10 @@ public final class GameMenu {
                 HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
                 List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
                 if (list != null) {
-                    for (HdmiDeviceInfo d : list) {
-                        if (d == null || !d.isCecDevice()) continue;
-                        all.append(" [port ").append(d.getPortId()).append(" la ").append(d.getLogicalAddress())
-                                .append(" type ").append(d.getDeviceType()).append(" vendor 0x")
-                                .append(Integer.toHexString(d.getVendorId())).append(" '").append(d.getDisplayName()).append("']");
-                        if (src != GmModel.Source.NONE || d.getPortId() != port) continue;
-                        if (d.getLogicalAddress() == 0 || d.getVendorId() == VENDOR_SELF_MTK
-                                || d.getDeviceType() == HdmiDeviceInfo.DEVICE_TV) continue;   // ourselves
-                        if (!d.isSourceType() && d.getDeviceType() != HdmiDeviceInfo.DEVICE_PLAYBACK) continue;
+                    for (HdmiDeviceInfo d : list) if (d != null && d.isCecDevice()) all.append(" [").append(GameDevices.describe(d)).append(']');
+                    List<HdmiDeviceInfo> sources = GameDevices.sources(list, port);
+                    if (!sources.isEmpty()) {
+                        HdmiDeviceInfo d = sources.get(0);
                         src = new GmModel.Source(d.getDisplayName(), d.getVendorId(),
                                 d.getDeviceType() == HdmiDeviceInfo.DEVICE_PLAYBACK);
                     }

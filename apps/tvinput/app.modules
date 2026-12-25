@@ -8,5 +8,7 @@ module    lumen-ui
 module    lumen-icons
 # LegacyPrefs: the input settings file of images before the round 2 rename moves to its new name at the first start
 module    lumen-system
+# the one rule which HDMI-CEC device is a game console, and which one (the glyph and the label of an input)
+file      apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java src/org/lumen/hdmiports/GameDevice.java
 file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
 file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt

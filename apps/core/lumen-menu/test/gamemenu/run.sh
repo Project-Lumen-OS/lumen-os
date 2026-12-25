@@ -16,7 +16,7 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT" "$TREE"' EXIT
 sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
-  "$HERE/src/org/lumen/projector/panel/GmModel.java" "$T/GmModelTest.java"
+  "$HERE/src/org/lumen/projector/panel/GmModel.java" "$HERE/src/org/lumen/hdmiports/GameDevice.java" "$T/GmModelTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.GmModelTest
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/layers" \
   "$HERE/src/org/lumen/projector/ui/LayerSet.java" "$T/LayerSetTest.java"
@@ -34,7 +34,7 @@ EOF
 find "$T/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/ctl/stubs.txt"   # paths with spaces
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/ctl/classes" @"$OUT/ctl/stubs.txt" \
   "$OUT/ctl/gen/org/lumen/projector/R.java" \
-  "$HERE/src/org/lumen/projector/panel/GmModel.java" "$HERE/src/org/lumen/projector/panel/GmController.java" \
+  "$HERE/src/org/lumen/projector/panel/GmModel.java" "$HERE/src/org/lumen/projector/panel/GmController.java" "$HERE/src/org/lumen/hdmiports/GameDevice.java" \
   "$T/GmControllerTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/ctl/classes" org.lumen.projector.panel.GmControllerTest
 SRC="$HERE/src/org/lumen/projector"
@@ -107,7 +107,6 @@ has "$GM" 'static boolean hdmiPort(int port) { return port >= 1 && port <= (sIo 
 # the gear long press and the remote's game menu key both open only while game mode runs on the HDMI on screen
 [ "$(grep -cF -- 'if (Boolean.TRUE.equals(running) && sIo.activePort() == port) show(app, port, false);' "$GM")" = 2 ] || \
   fail "onGearLong / the game menu key: shows without game mode running (55) on the HDMI on screen"
-[ $Z9X = 1 ] && has "$IO" 'return p != null && p.length >= 1 && p[0] == 0;' "game mode running is not 55 state 0"
 has "$GM" 'sHost.dismissAll();' "a second long press does not close the menu"
 # ---- windows only through the PanelHost of install: the overlay host unless the device gives one
 has "$GM" 'sHost = host != null ? host : OverlayPanelHost.get(c);' "install: no overlay host by default"

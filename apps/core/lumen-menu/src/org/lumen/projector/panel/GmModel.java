@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.hdmiports.GameDevice;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -552,20 +554,15 @@ final class GmModel {
     // ================================================================== console theme and controller frames
     static final String TH_PS = "ps", TH_XBOX = "xbox", TH_SWITCH = "switch";
     /**
-     * A console that does not say which one (no CEC name, or only the framework's placeholder, and no known vendor)
-     * while it asks for game mode itself (ALLM) or the user marked the input as a console: the generic gamepad (the
-     * same licensed paxillop pad as Xbox, graphite, no letters).
+     * A console without frames of its own (Steam Deck), and one that does not say which it is while it asks for game mode
+     * itself (ALLM) or the user marked the input as a console: the generic gamepad (the same licensed paxillop pad as
+     * Xbox, graphite, no letters).
      */
     static final String TH_PAD = "pad";
     /** Computers (2026-11-11): no gamepad, a flat monochrome icon with a soft glow and no turntable. */
     static final String TH_APPLE = "apple", TH_WINDOWS = "windows", TH_COMPUTER = "computer";
     /** Every theme with controller frames under assets/gamemenu/. */
     static final String[] FRAME_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};
-    /** CEC vendor id of Sony (ConsoleMatcher.VENDOR_SONY): a PS5 that sends no name. */
-    static final int VENDOR_SONY = 0x080046;
-    /** IEEE blocks of Microsoft and Nintendo (LumenTvInput Brands): only for a device without a real name. */
-    static final int[] VENDORS_MICROSOFT = {0x0050F2, 0x000D3A, 0x002248, 0x7C1E52, 0x985FD3};
-    static final int[] VENDORS_NINTENDO = {0x0009BF, 0x0017AB, 0x001F32};
 
     /**
      * What the HDMI-CEC device list says about the device behind the port (HdmiDeviceInfo of the first source device
@@ -595,22 +592,6 @@ final class GmModel {
         }
     }
 
-    /** HdmiUtils default names of the framework's CEC list (LumenTvInput Brands.PLACEHOLDER): not a device name. */
-    private static final java.util.regex.Pattern PLACEHOLDER = java.util.regex.Pattern.compile(
-            "(?i)(tv|audio|audiosystem|secondary_tv|(playback|recorder|tuner|audio|backup|reserved)[_ ]\\d+)");
-
-    /** The device's own name: null when empty or still the framework's placeholder ("Playback_1"). */
-    static String realName(String cecName) {
-        if (cecName == null) return null;
-        String n = cecName.trim();
-        return n.isEmpty() || PLACEHOLDER.matcher(n).matches() ? null : n;
-    }
-
-    private static boolean in(int v, int[] list) {
-        for (int x : list) if (x == v) return true;
-        return false;
-    }
-
     /** {@link #theme(String, int, boolean, boolean)} without a console hint. */
     static String theme(String cecName, int vendorId, boolean playback) {
         return theme(cecName, vendorId, playback, false);
@@ -622,25 +603,25 @@ final class GmModel {
     }
 
     /**
-     * Picture for the device behind the HDMI port. Consoles (stock picks the theme from the device name: contains
-     * playstation / switch / xbox; like ConsoleMatcher we also take PS4 / PS5 / Nintendo, and for a device without a
-     * real name the vendor: a Sony playback device, a Microsoft or Nintendo block) get the licensed controller frames.
+     * Picture for the device behind the HDMI port. Consoles (lumen-hdmiports GameDevice, the one rule of every Lumen app)
+     * get the licensed controller frames.
      * 2026-11-11: a computer never gets a gamepad: a Mac (name says Mac, MacBook, iMac or Apple) the Apple icon,
      * a Windows PC (Windows, Microsoft, PC as a word) the Windows icon. A device that names nothing known gets the
      * generic gamepad when {@code consoleHint} (it asks for game mode itself with ALLM, or the user marked the input
      * as a console: computers do neither), else the plain laptop icon.
      */
     static String theme(String cecName, int vendorId, boolean playback, boolean consoleHint) {
-        String real = realName(cecName);
-        String n = real == null ? "" : real.toLowerCase(Locale.ROOT);
-        if (n.contains("playstation") || n.matches(".*\\bps[2-9]\\b.*")) return TH_PS;
-        if (n.contains("xbox")) return TH_XBOX;
-        if (n.contains("nintendo") || n.matches(".*\\bswitch\\b.*")) return TH_SWITCH;
-        if (n.isEmpty()) {
-            if (vendorId == VENDOR_SONY && playback) return TH_PS;
-            if (in(vendorId, VENDORS_MICROSOFT)) return TH_XBOX;
-            if (in(vendorId, VENDORS_NINTENDO)) return TH_SWITCH;
+        GameDevice.Brand console = GameDevice.brand(cecName, vendorId, playback);
+        if (console != null) {
+            switch (console) {
+                case PLAYSTATION: return TH_PS;
+                case XBOX: return TH_XBOX;
+                case NINTENDO: return TH_SWITCH;
+                default: return TH_PAD;
+            }
         }
+        String real = GameDevice.realName(cecName);
+        String n = real == null ? "" : real.toLowerCase(Locale.ROOT);
         if (n.contains("apple") || n.contains("macbook") || n.contains("imac") || n.matches(".*\\bmac\\b.*")
                 || n.contains("mac mini") || n.contains("mac studio") || n.contains("mac pro")) return TH_APPLE;
         if (n.contains("windows") || n.contains("microsoft") || n.matches(".*\\bpc\\b.*")) return TH_WINDOWS;
@@ -651,15 +632,11 @@ final class GmModel {
      * Name on the status card: the device's own name; a console found by its vendor alone gets the plain brand word;
      * null otherwise (the card shows the port). Never the framework's placeholder.
      */
-    static String shownName(String cecName, String theme) {
-        String real = realName(cecName);
+    static String shownName(Source s) {
+        String real = GameDevice.realName(s.name);
         if (real != null) return real;
-        switch (theme) {
-            case TH_PS: return "PlayStation";
-            case TH_XBOX: return "Xbox";
-            case TH_SWITCH: return "Nintendo Switch";
-            default: return null;
-        }
+        GameDevice.Brand console = GameDevice.brand(s.name, s.vendor, s.playback);
+        return console == null ? null : console.label;
     }
 
     /** Glow behind the picture (prototype DEVS[].glow; computers: a soft neutral glow). */

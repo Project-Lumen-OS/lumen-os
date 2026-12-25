@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.hdmiports.GameDevice;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -474,9 +476,9 @@ public final class GmModelTest {
         eq(GmModel.theme("Nintendo Switch", 0, true), GmModel.TH_SWITCH, "Switch");
         eq(GmModel.theme("Switch", 0, true), GmModel.TH_SWITCH, "Switch alone");
         eq(GmModel.theme("NINTENDO", 0, true), GmModel.TH_SWITCH, "Nintendo");
-        eq(GmModel.theme("", GmModel.VENDOR_SONY, true), GmModel.TH_PS, "nameless Sony playback = PS5");
-        eq(GmModel.theme("", GmModel.VENDOR_SONY, false), GmModel.TH_COMPUTER, "nameless Sony non-playback");
-        eq(GmModel.theme("BDP-S6700", GmModel.VENDOR_SONY, true), GmModel.TH_COMPUTER, "named Sony Blu-ray is no console");
+        eq(GmModel.theme("", GameDevice.VENDOR_SONY, true), GmModel.TH_PS, "nameless Sony playback = PS5");
+        eq(GmModel.theme("", GameDevice.VENDOR_SONY, false), GmModel.TH_COMPUTER, "nameless Sony non-playback");
+        eq(GmModel.theme("BDP-S6700", GameDevice.VENDOR_SONY, true), GmModel.TH_COMPUTER, "named Sony Blu-ray is no console");
         eq(GmModel.theme("MacBook Pro", 0, true), GmModel.TH_APPLE, "MacBook = Apple icon");
         eq(GmModel.theme("Guest's Mac", 0, true), GmModel.TH_APPLE, "Mac as a word");
         eq(GmModel.theme("iMac", 0, true), GmModel.TH_APPLE, "iMac");
@@ -491,13 +493,7 @@ public final class GmModelTest {
         eq(GmModel.theme("Chromecast", 0, true), GmModel.TH_COMPUTER, "other source = laptop icon");
         eq(GmModel.theme(null, 0, false), GmModel.TH_COMPUTER, "no CEC = laptop icon");
         // the framework's placeholder names are no names (PS5 on the Play 6: Playback_1 first, vendor 0xFFFFFF)
-        eq(GmModel.realName("Playback_1"), null, "Playback_1 is a placeholder");
-        eq(GmModel.realName(" Recorder_2 "), null, "Recorder_2 is a placeholder");
-        eq(GmModel.realName("PlayStation 5"), "PlayStation 5", "a real name stays");
-        eq(GmModel.realName("Playback 1"), null, "placeholder with a space");
-        eq(GmModel.realName("Playback"), "Playback", "a word alone is a name");
-        eq(GmModel.realName(""), null, "empty name");
-        eq(GmModel.theme("Playback_1", GmModel.VENDOR_SONY, true), GmModel.TH_PS, "Sony playback with the placeholder = PS5");
+        eq(GmModel.theme("Playback_1", GameDevice.VENDOR_SONY, true), GmModel.TH_PS, "Sony playback with the placeholder = PS5");
         eq(GmModel.theme("Playback_1", 0xFFFFFF, true), GmModel.TH_COMPUTER, "placeholder, unknown vendor, no hint");
         eq(GmModel.theme("Playback_1", 0xFFFFFF, true, true), GmModel.TH_PAD, "placeholder, unknown vendor, ALLM = pad");
         eq(GmModel.theme("", 0x0050F2, true), GmModel.TH_XBOX, "nameless Microsoft block = Xbox");
@@ -506,15 +502,16 @@ public final class GmModelTest {
         eq(GmModel.theme(null, 0, false, true), GmModel.TH_PAD, "no CEC but a console hint = generic pad");
         eq(GmModel.theme("MacBook Pro", 0, false, true), GmModel.TH_APPLE, "a Mac never gets a pad, hint or not");
         eq(GmModel.theme("Windows PC", 0, false, true), GmModel.TH_WINDOWS, "a PC never gets a pad, hint or not");
-        eq(GmModel.theme("Steam Deck", 0, true, true), GmModel.TH_PAD, "unknown named device with ALLM = pad");
+        eq(GmModel.theme("Steam Deck", 0, true), GmModel.TH_PAD, "a console without frames of its own = pad");
+        eq(GmModel.theme("Retro box", 0, true, true), GmModel.TH_PAD, "unknown named device with ALLM = pad");
         eq(GmModel.theme(new GmModel.Source("PS5", 0, true), false), GmModel.TH_PS, "Source overload");
         eq(GmModel.theme((GmModel.Source) null, true), GmModel.TH_PAD, "no source, hint");
         ok(GmModel.isConsole(GmModel.TH_PAD), "the generic pad plays frames");
         eq(String.join(",", GmModel.FRAME_THEMES), "ps,xbox,switch,pad", "frame themes");
-        eq(GmModel.shownName("Playback_1", GmModel.TH_PS), "PlayStation", "brand word, never the placeholder");
-        eq(GmModel.shownName("PlayStation 5", GmModel.TH_PS), "PlayStation 5", "own name first");
-        eq(GmModel.shownName(null, GmModel.TH_PAD), null, "pad without a name: the port");
-        eq(GmModel.shownName("Playback_1", GmModel.TH_COMPUTER), null, "placeholder on a computer: the port");
+        eq(GmModel.shownName(new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true)), "PlayStation", "brand word, never the placeholder");
+        eq(GmModel.shownName(new GmModel.Source("PlayStation 5", 0, true)), "PlayStation 5", "own name first");
+        eq(GmModel.shownName(GmModel.Source.NONE), null, "no name: the port");
+        eq(GmModel.shownName(new GmModel.Source("Playback_1", 0, true)), null, "placeholder of an unknown maker: the port");
         ok(new GmModel.Source("A", 1, true).same(new GmModel.Source(" A ", 1, true)), "same source");
         ok(!new GmModel.Source("A", 1, true).same(new GmModel.Source("A", 2, true)), "vendor differs");
         eq(GmModel.glow(GmModel.TH_PS), 0xFF4C7DFF, "PS glow");

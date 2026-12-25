@@ -89,7 +89,7 @@ final class GmController {
         }
         autoTheme = a;
         theme = t;
-        cecName = GmModel.shownName(source.name, autoTheme);
+        cecName = GmModel.shownName(source);
     }
 
     /** A fresh CEC read of the port (GameMenu.Watch). Main thread. */

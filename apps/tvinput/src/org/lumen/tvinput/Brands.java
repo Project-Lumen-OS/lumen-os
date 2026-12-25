@@ -6,17 +6,21 @@ package org.lumen.tvinput;
 
 import android.hardware.hdmi.HdmiDeviceInfo;
 
+import org.lumen.hdmiports.GameDevice;
+
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
  * The brand of an HDMI-CEC source device, for the label of its child input (HdmiInputService) and the
- * viewer banner (PassthroughActivity). One small table by CEC vendor id (the IEEE OUI a device reports in
+ * viewer banner (PassthroughActivity). Which device is a console, and which one, says the one rule of every Lumen
+ * app (lumen-hdmiports GameDevice); the players are one small table by CEC vendor id (the IEEE OUI a device reports in
  * &lt;Device Vendor ID&gt;) and OSD name (&lt;Set OSD Name&gt;); no device checks. A brand is a plain word,
  * shown in our own type with our own glyph for its kind and an accent colour: no logo or brand artwork.
  *
- * <p>Matching: a brand word in the OSD name first (lower case, letters and digits only, so "Xbox Series X",
- * "XboxSeriesX" and "XBOX ONE" all hold "xbox"), then the vendor id. The framework's placeholder names
+ * <p>Matching of the players: a brand word in the OSD name first (lower case, letters and digits only, so "Apple TV"
+ * and "AppleTV" both hold "appletv"), then the vendor id. The framework's placeholder names
  * (Playback_1, Recorder_2, Tuner_1, Audio ...) never match and are never shown as a name: a device carries one
  * from its first &lt;Report Physical Address&gt; until its &lt;Set OSD Name&gt; arrives (about a second later),
  * or for good when it never sends one.
@@ -31,10 +35,9 @@ import java.util.regex.Pattern;
  *       makers' devices send, and they hold several blocks each, so the name decides first and the id is
  *       only a second chance.</li>
  * </ul>
- * Sony (0x080046: CEC list CEC_VENDOR_SONY; IEEE 08-00-46 Sony Corporation; a PlayStation 5 sends it) is not
- * a vendor row: Sony also makes Blu-ray players, receivers and TVs, so a PlayStation is found by its name
- * ("PlayStation 5", "PlayStation 4"). Amazon is name only: Amazon Technologies holds about 200 IEEE blocks
- * and none is known as the one a Fire TV sends.
+ * Sony's vendor id alone names nothing here: Sony also makes Blu-ray players, receivers and TVs, and a label must not
+ * say PlayStation for the second until the name of such a player arrives. Amazon is name only: Amazon Technologies holds
+ * about 200 IEEE blocks and none is known as the one a Fire TV sends.
  */
 final class Brands {
     /** Kinds, one glyph each: HDMI plug, gamepad, streaming box. */
@@ -70,16 +73,16 @@ final class Brands {
         }
     }
 
+    /** The consoles in their brand's colour. */
+    private static final Map<GameDevice.Brand, Brand> CONSOLES = Map.of(
+            GameDevice.Brand.PLAYSTATION, console(GameDevice.Brand.PLAYSTATION, 0xFF0070D1),
+            GameDevice.Brand.XBOX, console(GameDevice.Brand.XBOX, 0xFF107C10),
+            GameDevice.Brand.NINTENDO, console(GameDevice.Brand.NINTENDO, 0xFFE60012),
+            GameDevice.Brand.STEAM_DECK, console(GameDevice.Brand.STEAM_DECK, ACCENT_NEUTRAL));
+
+    private static Brand console(GameDevice.Brand b, int accent) { return new Brand(b.label, KIND_CONSOLE, accent); }
+
     private static final Rule[] RULES = {
-            // PlayStation blue
-            new Rule(new Brand("PlayStation", KIND_CONSOLE, 0xFF0070D1), "playstation"),
-            // Xbox green. IEEE: 00-50-F2, 00-0D-3A, 00-22-48, 7C-1E-52, 98-5F-D3 Microsoft
-            new Rule(new Brand("Xbox", KIND_CONSOLE, 0xFF107C10), "xbox",
-                    0x0050F2, 0x000D3A, 0x002248, 0x7C1E52, 0x985FD3),
-            // Nintendo red. The first Switch sends "NintendoSwitch", the Switch 2 "Switch 2" (a public
-            // cec-client scan shows its vendor as unknown to libCEC). IEEE: 00-09-BF, 00-17-AB, 00-1F-32 Nintendo
-            new Rule(new Brand("Nintendo Switch", KIND_CONSOLE, 0xFFE60012), "nintendo|^switch",
-                    0x0009BF, 0x0017AB, 0x001F32),
             // CEC list CEC_VENDOR_APPLE; IEEE 00-10-FA Apple, Inc. A public cec-client scan shows an Apple TV
             // as vendor Apple, OSD name "Apple TV".
             new Rule(new Brand("Apple TV", KIND_PLAYER, ACCENT_NEUTRAL), "appletv", 0x0010FA),
@@ -92,10 +95,6 @@ final class Brands {
             new Rule(new Brand("Roku", KIND_PLAYER, ACCENT_NEUTRAL), "roku", 0x000D4B),
     };
 
-    /** HdmiUtils default names of the framework's CEC device list (by logical address), any case. */
-    private static final Pattern PLACEHOLDER = Pattern.compile(
-            "(?i)(tv|audio|audiosystem|secondary_tv|(playback|recorder|tuner|audio|backup|reserved)_\\d+)");
-
     private Brands() {}
 
     /** The brand of a CEC device, or null. */
@@ -105,6 +104,8 @@ final class Brands {
     }
 
     static Brand of(String name, int vendorId) {
+        GameDevice.Brand console = GameDevice.brand(name, vendorId, false);
+        if (console != null) return CONSOLES.get(console);
         String n = norm(name);
         if (!n.isEmpty()) {
             for (Rule r : RULES) {
@@ -121,14 +122,7 @@ final class Brands {
 
     /** The device's own OSD name, trimmed; null when it is empty or still the framework's placeholder. */
     static String realName(HdmiDeviceInfo d) {
-        String n = d == null ? null : d.getDisplayName();
-        if (n == null) return null;
-        n = n.trim();
-        return n.isEmpty() || isPlaceholder(n) ? null : n;
-    }
-
-    static boolean isPlaceholder(String name) {
-        return name != null && PLACEHOLDER.matcher(name.trim()).matches();
+        return d == null ? null : GameDevice.realName(d.getDisplayName());
     }
 
     /** What a device is called: its brand, else its own name, else null (the caller shows the port). */

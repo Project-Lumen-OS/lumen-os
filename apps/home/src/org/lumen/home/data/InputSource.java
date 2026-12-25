@@ -10,6 +10,7 @@ import android.media.tv.TvInputManager;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.hdmiports.GameDevice;
 import org.lumen.hdmiports.HdmiPort;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.home.App;
@@ -41,7 +42,6 @@ public final class InputSource {
     /** Screen mirroring receiver (Miracast sink, apps/miracast): tile "miracast" opens its settings. */
     public static final String PKG_MIRACAST = MirrorReceiver.PKG;
     private static final Pattern HW = Pattern.compile("/HW(\\d+)$");
-    private static final Pattern CONSOLE = Pattern.compile("(?i)playstation|ps[345]|xbox|nintendo|switch|steam");
 
     /**
      * The Inputs chips' cards: every HDMI port of ours as the HDMI app reports it (lumen-hdmiports, its one port
@@ -163,8 +163,8 @@ public final class InputSource {
             case HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM:
                 return R.drawable.ic_soundbar;
             case HdmiDeviceInfo.DEVICE_PLAYBACK:
-                String n = dev.getDisplayName();
-                return n != null && CONSOLE.matcher(n).find() ? R.drawable.ic_gamepad : R.drawable.ic_player;
+                return GameDevice.brand(dev.getDisplayName(), dev.getVendorId(), true) != null ? R.drawable.ic_gamepad
+                        : R.drawable.ic_player;
             case HdmiDeviceInfo.DEVICE_RECORDER:
             case HdmiDeviceInfo.DEVICE_TUNER:
                 return R.drawable.ic_player;
