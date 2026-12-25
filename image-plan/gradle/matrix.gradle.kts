@@ -15,7 +15,7 @@ fun SuiteRun.readsLayerFiles() {
     inputs.files(fileTree("layer/plans").files.flatMap { plan -> plan.readLines().flatMap { it.split('\t', ',') } }.distinct().filter { '/' in it && !it.startsWith("/") }.map { projectDir.resolveSibling(it) }.filter { it.isFile }, projectDir.resolveSibling("inputs.lock"))
         .withPropertyName("layerFiles").withPathSensitivity(PathSensitivity.RELATIVE)
     // The public certificates that layer/signing.tsv names.
-    inputs.files(fileTree(projectDir.resolveSibling("devices")) { include("*/certs/platform.x509.pem") }, fileTree(projectDir.resolveSibling("keys/public")) { include("*.x509.pem") })
+    inputs.files(fileTree(projectDir.resolveSibling("devices")) { include("*/certs/platform.x509.pem") }, fileTree(projectDir.resolveSibling("keys/public")) { include("*.x509.pem") }, projectDir.resolveSibling("tools/play6/certs/platform.x509.pem"))
         .withPropertyName("certificates").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

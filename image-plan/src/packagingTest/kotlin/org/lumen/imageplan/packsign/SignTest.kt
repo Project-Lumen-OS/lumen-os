@@ -105,6 +105,11 @@ private class SignCases(val lab: InputsLab, val files: ByteArray) {
         return desk
     }
 
+    /** A desk whose model has keys of its own for the modules that change, and leaves every other one alone. */
+    fun changed(change: (MutableMap<String, ByteArray?>) -> Unit = {}) = desk(change = change).also { desk ->
+        desk.module.resolve("layer/signing.tsv").let { Files.writeString(it, table(false).replace("every module\tmodule\t-", "every module\tchanged\tkeys/public/apex/{module}.x509.pem")) }
+    }
+
     fun ordered(desk: Desk, pairs: String = PAIR): Path = lab.fresh().toRealPath().resolve("order").also { out -> check(signOrder(desk.module, desk.order, out, pairs, tools) {}) { "no order" } }
     fun rows(order: Path) = Files.readAllLines(order.resolve("$MODEL/order.tsv")).map { it.split('\t') }.let { all -> all.drop(all.indexOf(SignOrder.header) + 1) }
 
@@ -308,7 +313,9 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         fun cell(row: Int, column: Int, text: String): (MutableList<List<String>>) -> Unit = { all -> all[row] = all[row].toMutableList().also { it[column] = text } }
         wrong(LayerIssue.CELLS, "line 3") { it[0] = it[0].dropLast(1) }
         for ((row, column, text) in listOf(Triple(0, 0, "Neutral"), Triple(1, 1, "platform"))) wrong(LayerIssue.VALUE, "line ${row + 3}", cell(row, column, text))
-        for ((row, text) in listOf(0 to "-", 1 to "module", 3 to "platform", 3 to "-")) wrong(LayerIssue.VALUE, "line ${row + 3} role", cell(row, 3, text))
+        check(rows { cell(3, 3, "changed")(it); cell(3, 4, "keys/public/apex/{module}.x509.pem")(it) }.last().role == LayerSigner.CHANGED)
+        wrong(LayerIssue.VALUE, "line 6 public", cell(3, 3, "changed"))
+        for ((row, text) in listOf(0 to "-", 1 to "module", 1 to "changed", 3 to "platform", 3 to "-")) wrong(LayerIssue.VALUE, "line ${row + 3} role", cell(row, 3, text))
         for ((row, text) in listOf(0 to "-", 2 to "keys/public/a.x509.pem", 1 to "keys/../a.x509.pem", 1 to "keys/public/a.pem", 1 to "keys/public/{module}.x509.pem", 3 to "keys/public/a.x509.pem")) wrong(LayerIssue.VALUE, "line ${row + 3} public", cell(row, 4, text))
         wrong(LayerIssue.VALUE, "line 4: platform has another certificate in line 3", cell(1, 4, "keys/public/a.x509.pem"))
         wrong(LayerIssue.DUPLICATE, "line 7 for neutral") { it += it[1] }
@@ -333,6 +340,11 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         val full = rows(ordered(desk(full = true)))
         check(full.filter { it[1] != "apk" }.map { listOf(it[0], it[1], it[2], it[5]) } == listOf(listOf(APEX, "apex", "release", "${SignLab.INNER}=platform"), listOf(CAPEX, "capex", "release", "${SignLab.INNER}=platform"), listOf("system/apex/neutral.quiet.apex", "apex", "release", "${SignLab.INNER}=shared")) &&
             full.single { it[0] == "system/app/Neutral/Neutral.apk" }[2] == "shared") { "$full" }
+        // With keys for the modules that change the quiet one stays, and a packed one can be sealed again.
+        val some = rows(ordered(changed { it[CAPEX] = packed(payload(inner(Keys.platform), Keys.module), Keys.module, "neutral.packed") }))
+        check(some.filter { it[1] != "apk" }.map { listOf(it[0], it[1], it[2], it[5]) } == listOf(listOf(APEX, "apex", "release", "${SignLab.INNER}=platform"), listOf(CAPEX, "capex", "release", "${SignLab.INNER}=platform")) &&
+            some.none { it[0] == "system/app/Neutral/Neutral.apk" }) { "$some" }
+        unsignable("keys/public/apex/$MODULE.x509.pem", changed().also { Files.delete(it.module.resolveSibling("keys/public/apex/$MODULE.x509.pem")) })
         // A certificate that nobody knows, a strange package without any, and a packed module that would have to change.
         unsignable("Neutral.apk: the certificate ${Keys.foreign.sha256}", desk { it["system/app/Neutral/Neutral.apk"] = SignLab.sign(SignLab.zip(small("a")), Keys.foreign) })
         unsignable("Neutral.apk: it has no signature, and it is no package of Lumen OS", desk { it["system/app/Neutral/Neutral.apk"] = SignLab.zip(small("a")) })
@@ -387,12 +399,18 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
             check(runCatching { verify() }.exceptionOrNull() is PrepackTreeAudit.Mismatch)
             refused++
         }
+        // A module that changes comes back with the keys of its own name, and with no others.
+        val own = changed().also { it.signed = answer(ordered(it)) }
+        stage(own)
+        val sealed = SignModule(PaxReaderArray(tree(own, APEX)))
+        check(sealed.key.contentEquals(Keys.ownModule.payload) && SignSeen.certificate(sealed).sha256 == Keys.ownModule.sha256 && digest(tree(own, "system/apex/neutral.quiet.apex")) == digest(base(false).getValue("system/apex/neutral.quiet.apex")!!))
+        refuse(SIGNED, "$APEX: it has the certificate ${Keys.module.sha256}", changed().also { desk -> desk.signed = answer(ordered(desk), other = { path, bytes -> if (path == APEX) container(payload(inner(Keys.own), Keys.module), Keys.module) else bytes }) })
         // The version of a release stands on the same questions, and the review of the unsigned tree is still good.
         val desk = desk(released = true)
         desk.signed = answer(ordered(desk))
         stage(desk)
         check(lab.said(desk).let { all -> listOf("review", "same", "0", "none", "checking") in all && all.any { it[0] == "release-candidate" } && all.any { it[0] == "signed" } })
-        "trees=3"
+        "trees=4"
     },
     // Whatever else comes back is refused before anything is in its place.
     "returned" to {

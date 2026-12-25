@@ -20,8 +20,8 @@ internal class SignRules(private val tables: LayerTables, private val files: Lay
     val own: String = rows.getValue(LayerSigner.UNSIGNED).role!!
 
     private val modules = rows.getValue(LayerSigner.MODULE)
-    /** The role of a module, null if it stays as it is because no package in it changes. */
-    fun module(changes: Boolean): String? = modules.role!!.takeIf { changes || it == LayerSigner.RELEASE }
+    /** The role of a module in an order, null if it stays as it is because no package in it changes. */
+    fun module(changes: Boolean): String? = modules.role!!.takeIf { changes || it == LayerSigner.RELEASE }?.let { if (it == LayerSigner.CHANGED) LayerSigner.RELEASE else it }
     /** The keys of the module [name], if it gets its own ones. Otherwise the ones that it has stay. */
     fun keys(name: String): SignKeys? = modules.certificate(model, name)?.let { file -> SignKeys(read(file).sha256, files.read(LayerInput(file.removeSuffix(LayerSigner.CERTIFICATE) + LayerSigner.PAYLOAD_KEY))) }
 

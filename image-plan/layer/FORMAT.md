@@ -117,8 +117,8 @@ A certificate that has no row for the recipe is a refusal, and so is a package w
 | `role` | the key that signs instead: `platform`, `shared`, `media`, `networkstack`, `releasekey`, `sdk_sandbox`, `bluetooth`, `nfc`. `-` for a signature that stays |
 | `public` | where the certificate of that key lies in the checkout, with `{codename}` for the model. `-` if nothing changes |
 
-A module has the role `module` if it keeps the keys of the base: it is only signed again if a package in it is, and the recipe has to unpack it before. With `release` every module gets the keys of its own name:
-`public` has `{module}` in it, and the public key of the payload lies beside the certificate with the ending `.avbpubkey`.
+A module has the role `module` if it keeps the keys of the base: it is only signed again if a package in it is, and the recipe has to unpack it before. With `release` every module gets the keys of its own name, with
+`changed` only a module with a package that changes does, and the others stay as they are. For both `public` has `{module}` in it, and the public key of the payload lies beside the certificate with the ending `.avbpubkey`.
 
 ## left.tsv
 

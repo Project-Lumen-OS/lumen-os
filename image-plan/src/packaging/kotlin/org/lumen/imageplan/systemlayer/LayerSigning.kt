@@ -16,6 +16,7 @@ internal class LayerSigner(val line: Int, val recipe: String, val found: String,
         /** Every APEX module, whatever its certificate is: the seal of its payload and the signature of its container belong together. */ const val MODULE = "module"
         /** The role of a module that keeps the keys that it has. It is only signed again if a package in it is. */ const val KEEPS = "module"
         /** The role of a module that gets the keys of its own name. */ const val RELEASE = "release"
+        /** The same, but only for a module with a package that changes. Every other one stays as it is. An order knows two roles of a module, there it is [RELEASE]. */ const val CHANGED = "changed"
         /** What a key of ours can be. An order for the signing computer names them so. */
         val roles = setOf("platform", "shared", "media", "networkstack", "releasekey", "sdk_sandbox", "bluetooth", "nfc")
         private const val NAME = "module"
@@ -32,9 +33,9 @@ internal class LayerSigner(val line: Int, val recipe: String, val found: String,
                 layerNeed(cells.size == header.size, CELLS, where)
                 val (recipes, found, what, role, public) = cells
                 layerNeed(recipes.split(',').all(LayerFact.RECIPE.shape::matches) && (found == UNSIGNED || found == MODULE || LayerPlan.sha.matches(found)), VALUE, where)
-                layerNeed(role == "-" && LayerPlan.sha.matches(found) || role in (if (found == MODULE) setOf(KEEPS, RELEASE) else roles), VALUE, "$where role")
+                layerNeed(role == "-" && LayerPlan.sha.matches(found) || role in (if (found == MODULE) setOf(KEEPS, RELEASE, CHANGED) else roles), VALUE, "$where role")
                 val file = public.takeIf { it != "-" }
-                layerNeed((file != null) == (role != "-" && (found != MODULE || role == RELEASE)), VALUE, "$where public")
+                layerNeed((file != null) == (role != "-" && (found != MODULE || role != KEEPS)), VALUE, "$where public")
                 layerNeed(file == null || LayerPlan.direct(file.replace(Regex("\\{[a-z]+}"), "a")) && file.endsWith(CERTIFICATE) && ("{$NAME}" in file) == (found == MODULE), VALUE, "$where public")
                 recipes.split(',').map { LayerSigner(index + first, it, found, what, role.takeIf { it != "-" }, file) }
             }
