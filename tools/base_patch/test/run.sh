@@ -126,14 +126,12 @@ for s in lineage21 fixed; do
     rc=1
   fi
 done
-# 2. base_patch.py: zip swap, pins, the dexdump comparison, the chain of fixes of one file, the reference check
+# 2. base_patch.py: pins, the dexdump comparison, the chain of fixes of one file, the reference check
 python3 "$T/base_patch_test.py" || rc=1
 # 2b. the manifest additions of a fix (axml.py: tvsettings_access on test/axml/manifest.bin, both pins, the chain)
 #     and a row that replaces several classes or adds new ones
 python3 "$T/manifest_test.py" || rc=1
-# 3. the signer of HB, RS30 and Titan signs TvSettings from the patched copy
-python3 "$T/signer_hook_test.py" || rc=1
-# 4. the real dex (only with BASE_APK): every fix of the chain built, every other class unchanged, each reference
+# 3. the real dex (only with BASE_APK): every fix of the chain built, every other class unchanged, each reference
 #    of the new classes resolves, each result equal to its pin
 if [ -n "${BASE_APK:-}" ]; then
   for f in tvsettings_a2dp tvsettings_about tvsettings_focus tvsettings_access tvsettings_switch; do

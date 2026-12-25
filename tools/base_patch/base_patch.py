@@ -4,8 +4,6 @@
 
   base_patch.py build ID BASE.apk [--out DIR]     the patched classes.dex of fix ID made from the base APK
                                                   -> DIR/ID/classes.dex (default build/base_patch); prints its sha256
-  base_patch.py apply PATH APK OUT.apk [--dex-dir DIR]
-                                                  APK with the patched classes.dex (what a signer does before it signs)
   base_patch.py files BASE OUT                    every file of patches.tsv below BASE, by its image path
                                                   -> OUT/NAME.dex and OUT/NAME.xml, its classes.dex and its
                                                   AndroidManifest.xml with all of its fixes (what the image build takes)
@@ -18,13 +16,12 @@ tools and puts it into the base dex in place of the old classes (DexSwap.java, d
 refuses a base dex other than the pinned one, proves with dexdump that every other class is unchanged and that every
 reference of the new classes resolves in the dex or the framework (link), and checks the result against its pin.
 A fix folder with manifest.json also changes the binary AndroidManifest.xml (axml.py: an activity, an alias, an
-intent filter), pinned the same way by the manifest.json's own base and out. apply keeps every other zip entry byte
-for byte.
+intent filter), pinned the same way by the manifest.json's own base and out. The image build puts both into the package
+and leaves every other entry of it byte for byte.
 
 One file may carry several fixes: its rows apply in the order of patches.tsv, each on the result of the one before
 (the base pin of a row is the result pin of the row above it).
 
-Signers call patched_apk(path, apk, work): None for a file without a fix, else the patched copy to sign.
 Tools: JAVA_HOME (JDK 17+) or javac/java on PATH, BUILD_TOOLS or an SDK with build-tools/36.0.0 (d8, dexdump) and
 platforms/android-34. Exit 0 = OK, 1 = stopped.
 """
@@ -40,7 +37,6 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
-import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -492,59 +488,6 @@ def build_dex(r, dex, out_dir=DEX_DIR):
 
 
 # ------------------------------------------------------------------ apk
-def dos_time(dt):
-    y, mo, d, h, mi, s = dt
-    return (h << 11) | (mi << 5) | (s // 2), ((y - 1980) << 9) | (mo << 5) | d
-
-
-def swap_entry(src, dst, name, data):
-    """dst = src with entry name holding data; every other entry is copied raw (same bytes, order, attributes)."""
-    with zipfile.ZipFile(src) as z:
-        infos = z.infolist()
-    if name not in [i.filename for i in infos]:
-        raise Stop(f"{src}: no {name}")
-    central = []
-    with open(src, "rb") as f, open(dst, "wb") as o:
-        for i in infos:
-            f.seek(i.header_offset)
-            h = f.read(30)
-            if h[:4] != b"PK\x03\x04":
-                raise Stop(f"{src}: bad local header of {i.filename}")
-            n, m = struct.unpack("<HH", h[26:30])
-            fname = f.read(n)
-            f.seek(m, 1)
-            flag = i.flag_bits & ~0x08
-            if i.filename == name:
-                crc, usize = zlib.crc32(data) & 0xFFFFFFFF, len(data)
-                if i.compress_type == zipfile.ZIP_STORED:
-                    payload = data
-                else:
-                    c = zlib.compressobj(9, zlib.DEFLATED, -15)
-                    payload = c.compress(data) + c.flush()
-            else:
-                payload = f.read(i.compress_size)
-                crc, usize = i.CRC, i.file_size
-            t, d = dos_time(i.date_time)
-            off = o.tell()
-            o.write(struct.pack("<4sHHHHHIIIHH", b"PK\x03\x04", i.extract_version, flag, i.compress_type, t, d, crc,
-                                len(payload), usize, len(fname), 0) + fname + payload)
-            central.append(struct.pack("<4sHHHHHHIIIHHHHHII", b"PK\x01\x02", (i.create_system << 8) | i.create_version,
-                                       i.extract_version, flag, i.compress_type, t, d, crc, len(payload), usize,
-                                       len(fname), 0, 0, 0, i.internal_attr, i.external_attr, off) + fname)
-        start = o.tell()
-        for c in central:
-            o.write(c)
-        o.write(struct.pack("<4sHHHHIIH", b"PK\x05\x06", 0, 0, len(central), len(central), o.tell() - start, start, 0))
-    with zipfile.ZipFile(src) as a, zipfile.ZipFile(dst) as b:
-        if [i.filename for i in a.infolist()] != [i.filename for i in b.infolist()]:
-            raise Stop(f"{dst}: entries differ from {src}")
-        for x, y in zip(a.infolist(), b.infolist()):
-            if x.filename != name and (x.CRC, x.file_size, x.compress_type) != (y.CRC, y.file_size, y.compress_type):
-                raise Stop(f"{dst}: {x.filename} changed")
-        if b.read(name) != data or b.getinfo(name).compress_type != a.getinfo(name).compress_type:
-            raise Stop(f"{dst}: {name} not written as asked")
-
-
 def manifest_spec(r):
     """the manifest.json of fix r (README.md, "Manifest additions"), None when it changes no manifest"""
     p = os.path.join(HERE, r["id"], "manifest.json")
@@ -591,43 +534,27 @@ def fixed_dex(r, dex, out_dir):
     return p
 
 
-def patched_apk(path, apk, work, dex_dir=None):
-    """The base file path (image path) of apk: None without a fix, else the copy with every fix of its chain in work."""
-    if not chains(path):
-        return None
+def fixed(path, apk, dex_dir):
+    """(classes.dex, AndroidManifest.xml) of apk with every fix of the file path (image path). The manifest is there without a fix too: then
+    it is the one of the base. dex_dir keeps the classes that were built."""
     data, xml = apk_dex(apk), apk_manifest(apk)
-    fixes = chain(path, data)
-    base_xml = xml
-    for r in fixes:
-        data = open(fixed_dex(r, data, dex_dir or DEX_DIR), "rb").read()
+    for r in chain(path, data):
+        data = open(fixed_dex(r, data, dex_dir), "rb").read()
         xml = fixed_manifest(r, xml)
-    out = os.path.join(work, fixes[-1]["id"] + "-" + os.path.basename(path))
-    if xml == base_xml:
-        swap_entry(apk, out, DEX, data)
-    else:
-        mid = out + ".dex"
-        swap_entry(apk, mid, DEX, data)
-        swap_entry(mid, out, MANIFEST, xml)
-        os.remove(mid)
-    return out
+    return data, xml
 
 
 def made_files(base, out_dir):
-    """OUT/NAME.dex and OUT/NAME.xml of every file of patches.tsv, made anew from the files below base. The manifest is
-    there without a fix too: then it is the one of the base."""
+    """OUT/NAME.dex and OUT/NAME.xml of every file of patches.tsv, made anew from the files below base."""
     work = tempfile.mkdtemp(prefix="base-patch-")
     try:
         for path in dict.fromkeys(r["path"] for r in rows()):
             apk = os.path.join(base, path)
             if not os.path.isfile(apk):
                 raise Stop(f"{base} has no {path}")
-            data, xml = apk_dex(apk), apk_manifest(apk)
-            for r in chain(path, data):
-                data = open(fixed_dex(r, data, work), "rb").read()
-                xml = fixed_manifest(r, xml)
             name = os.path.splitext(os.path.basename(path))[0]
             os.makedirs(out_dir, exist_ok=True)
-            for ending, content in (("dex", data), ("xml", xml)):
+            for ending, content in zip(("dex", "xml"), fixed(path, apk, work)):
                 with open(os.path.join(out_dir, f"{name}.{ending}"), "wb") as f:
                     f.write(content)
                 print(f"{sha256(content)}  {name}.{ending}")
@@ -642,11 +569,6 @@ def main():
     b.add_argument("id")
     b.add_argument("apk")
     b.add_argument("--out", default=DEX_DIR)
-    a = sp.add_parser("apply")
-    a.add_argument("path")
-    a.add_argument("apk")
-    a.add_argument("out")
-    a.add_argument("--dex-dir")
     m = sp.add_parser("files")
     m.add_argument("base")
     m.add_argument("out")
@@ -657,16 +579,6 @@ def main():
             build(x.id, x.apk, x.out)
         elif x.cmd == "files":
             made_files(x.base, x.out)
-        elif x.cmd == "apply":
-            work = tempfile.mkdtemp(prefix="base-patch-")
-            try:
-                p = patched_apk(x.path, x.apk, work, x.dex_dir)
-                if p is None:
-                    raise Stop(f"{x.path}: no fix in patches.tsv")
-                shutil.move(p, x.out)
-            finally:
-                shutil.rmtree(work, ignore_errors=True)
-            print(f"{x.out}: {x.path} with the patched classes.dex (and manifest, where a fix has one)")
         else:
             for r in rows():
                 print("\t".join((r["id"], r["path"], r["cls"], r["base"][:16], r["out"][:16])))

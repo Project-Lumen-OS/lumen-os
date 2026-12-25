@@ -140,7 +140,7 @@ def main():
     s["ops"][0]["after"] = {"tag": "activity", "name": NS + "oemlink.Gone"}
     check("axml: an alias after a missing target is refused", refused(lambda: axml.apply(s, X)))
 
-    # 4. base_patch: the manifest of a fix is pinned on both sides and goes into the APK with the dex
+    # 4. base_patch: the manifest of a fix is pinned on both sides and comes with the dex
     w = tempfile.mkdtemp(prefix="base-patch-manifest-")
     h = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
     base_dex, new_dex = b"dex\n035\0" + b"A" * 3000, b"dex\n035\0" + b"C" * 3100
@@ -158,30 +158,17 @@ def main():
     bp.rows = lambda: [dict(row)]
     bp.manifest_spec = lambda r: dict(spec) if r["id"] == "fakeaccess" else None
     try:
-        p = bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)
-        with zipfile.ZipFile(p) as z:
-            check("patched_apk: the fix's manifest goes in with its dex",
-                  z.read("AndroidManifest.xml") == out and z.read("classes.dex") == new_dex)
-            check("patched_apk: the other entries stay", z.read("resources.arsc") == b"\x02\x00" * 300 and
-                  [i.filename for i in z.infolist()] == ["AndroidManifest.xml", "classes.dex", "resources.arsc"])
-        check("patched_apk: no work file left beside the result", sorted(os.listdir(w)) == sorted(
-            ["TvSettingsTwoPanel.apk", "dex", os.path.basename(p)]))
+        def fixed():
+            return bp.fixed("system/app/X/X.apk", apk, fix_dir)
+        check("the fix's manifest comes with its dex", fixed() == (new_dex, out))
         bp.manifest_spec = lambda r: dict(spec, base="0" * 64)
-        check("patched_apk: a manifest the fix is not written for is refused",
-              refused(lambda: bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir), bp))
+        check("a manifest the fix is not written for is refused", refused(fixed, bp))
         bp.manifest_spec = lambda r: dict(spec, out="0" * 64)
-        check("patched_apk: a patched manifest off its pin is refused",
-              refused(lambda: bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir), bp))
+        check("a patched manifest off its pin is refused", refused(fixed, bp))
         bp.manifest_spec = lambda r: dict(spec, out=bp.PENDING)
-        p2 = bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)
-        with zipfile.ZipFile(p2) as z:
-            check("patched_apk: an unpinned manifest result still carries the edit (build prints its pin)",
-                  z.read("AndroidManifest.xml") == out)
+        check("an unpinned manifest result still carries the edit (build prints its pin)", fixed()[1] == out)
         bp.manifest_spec = lambda r: None
-        p3 = bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)
-        with zipfile.ZipFile(p3) as z:
-            check("patched_apk: a fix without manifest.json keeps the manifest byte for byte",
-                  z.read("AndroidManifest.xml") == X)
+        check("a fix without manifest.json keeps the manifest byte for byte", fixed()[1] == X)
         # a later fix of the chain without manifest.json keeps the earlier fix's manifest
         two_dex = b"dex\n035\0" + b"D" * 3200
         os.makedirs(os.path.join(fix_dir, "faketwo"))
@@ -189,10 +176,7 @@ def main():
         bp.rows = lambda: [dict(row), {"path": "system/app/X/X.apk", "id": "faketwo", "cls": "Lcom/x/B;",
                                        "base": h(new_dex), "out": h(two_dex)}]
         bp.manifest_spec = lambda r: dict(spec) if r["id"] == "fakeaccess" else None
-        p4 = bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)
-        with zipfile.ZipFile(p4) as z:
-            check("chain: a later fix keeps the manifest of the one before",
-                  z.read("AndroidManifest.xml") == out and z.read("classes.dex") == two_dex)
+        check("chain: a later fix keeps the manifest of the one before", fixed() == (two_dex, out))
     finally:
         bp.rows, bp.manifest_spec, bp.build_dex = real_rows, real_spec, real_build
     check("manifest_spec: the real tvsettings_access row has a pinned manifest",

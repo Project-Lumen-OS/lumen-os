@@ -9,7 +9,7 @@ base APK's dex and refuses anything it was not written for. No key is needed for
 |---|---|
 | `patches.tsv` | one row per fix: image path, fix id, class replaced (with its nested classes), the base `classes.dex` sha256 the fix is written for, the patched `classes.dex` sha256. Several fixes of one file apply in the order of the table, each on the result of the row above (its base pin is that row's result pin) |
 | `<id>/` | the fix: the replacing class source, `stubs/` for the app's own types it compiles against |
-| `base_patch.py` | `files` makes the dex and the manifest of every file of the table with all of its fixes, which is what the image build takes. `build` makes the dex of one fix, `apply` / `patched_apk()` swaps the result into a copy of the APK |
+| `base_patch.py` | `files` makes the dex and the manifest of every file of the table with all of its fixes, which is what the image build takes. `build` makes the dex of one fix |
 | `DexSwap.java` | dexlib2: the base dex with the class and its nested classes replaced, nothing else touched |
 | `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned. The image build brings both from `inputs.lock` and fetches nothing here |
 | `test/` | `run.sh` (host tests) |
@@ -26,9 +26,6 @@ A new or changed fix needs its proof first: `test/run.sh` and the result pin.
 The recipe of the Z9X drops the `oat/` folder of each of the three apps. The other images keep it, as the released ones
 did: ART finds that its dex checksum is stale, runs the app from the APK and compiles it in the background.
 
-The former signers (`tools/devices/sign_device.py`, `tools/sign/sign_play6.py`, `tools/sign/sign_tar.py --base-signed`) work
-on the files of a base and not on an image of this build, so each of them still puts the fixes in by itself.
-
 `build` checks the base dex against its pin, compiles the fix with `javac --release 17` against
 `apps/sdk/framework-full-headers.jar`, dexes it with d8 of build-tools 36.0.0 (`--min-api 34`), swaps it in with
 DexSwap and proves with `dexdump -d` that every other class is unchanged (dexlib2 lays the code out again: file and
@@ -38,7 +35,7 @@ registers and every reference are). Then every method and field the new classes 
 and android.jar, static where the opcode is static (`link`). A stub that names a member the shipped app lacks stops
 the build instead of crashing the screen. The result must equal the pin. The same sha256 came out of the signing computer (Corretto
 21.0.9) and Ubuntu (OpenJDK 21.0.13). Another JDK or build-tools version that changes it is a new pin after
-the dexdump proof. `patched_apk()` builds the dex into `build/base_patch/<id>/` when it is missing.
+the dexdump proof.
 
 ## tvsettings_a2dp
 
@@ -131,9 +128,8 @@ copy of an element's first intent filter with one action) and two pins, the base
 result's. `axml.py` edits the compiled binary XML: new strings go to the end of the string pool (the indices the
 resource map covers stay), a copy keeps its source's attribute set and order, and every op refuses a document it was
 not written for (an element missing or there twice, an attribute the element lacks, a name or action already there).
-`patched_apk()` writes the manifest of the chain into the APK with the dex; `build` prints both manifest pins. The
-dex pin of the row is the proof; only `patched_apk()` makes that dex, together
-with its manifest. `test/manifest_test.py` applies `tvsettings_access/manifest.json` to `test/axml/manifest.bin`
+`files` makes the manifest of the chain together with the dex, and `build` prints both manifest pins.
+`test/manifest_test.py` applies `tvsettings_access/manifest.json` to `test/axml/manifest.bin`
 (`test/axml/AndroidManifest.xml` compiled by aapt2: the elements of TvSettings it edits) and checks the result, the
 refusals, both pins and the chain.
 

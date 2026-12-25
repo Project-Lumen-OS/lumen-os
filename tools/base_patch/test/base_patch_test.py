@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""base_patch.py host tests without Android tools: the zip swap keeps every other entry byte for byte, the pins
-refuse a foreign base or result, compare() passes a dexlib2 relayout and stops on a real change, the fixes of one
-file apply in their order, link() stops on a reference that does not resolve, the About and focus fixes only add to
-LineageOS."""
+"""base_patch.py host tests without Android tools: the pins refuse a foreign base or result, compare() passes a dexlib2
+relayout and stops on a real change, the fixes of one file apply in their order, link() stops on a reference that does
+not resolve, the About and focus fixes only add to LineageOS."""
 import difflib
 import hashlib
 import os
@@ -34,18 +33,6 @@ def raises(fn):
     return False
 
 
-def raw_entries(path):
-    """{name: (compress_type, raw compressed bytes)} read straight from the file."""
-    out = {}
-    with zipfile.ZipFile(path) as z, open(path, "rb") as f:
-        for i in z.infolist():
-            f.seek(i.header_offset + 26)
-            n, m = int.from_bytes(f.read(2), "little"), int.from_bytes(f.read(2), "little")
-            f.seek(n + m, 1)
-            out[i.filename] = (i.compress_type, f.read(i.compress_size))
-    return out
-
-
 def make_apk(path, dex):
     with zipfile.ZipFile(path, "w") as z:
         z.writestr(zipfile.ZipInfo("AndroidManifest.xml", (2008, 1, 1, 0, 0, 0)), b"<manifest/>" * 50,
@@ -61,18 +48,7 @@ def main():
     apk = os.path.join(w, "X.apk")
     make_apk(apk, base_dex)
 
-    # 1. swap_entry: classes.dex replaced and still stored, everything else the same raw bytes in the same order
-    out = os.path.join(w, "out.apk")
-    bp.swap_entry(apk, out, "classes.dex", new_dex)
-    a, b = raw_entries(apk), raw_entries(out)
-    with zipfile.ZipFile(apk) as za, zipfile.ZipFile(out) as zb:
-        check("swap keeps the entry order", za.namelist() == zb.namelist())
-        check("swap writes the new dex", zb.read("classes.dex") == new_dex)
-        check("swap passes the zip CRC test", zb.testzip() is None)
-    check("swap keeps classes.dex stored", b["classes.dex"][0] == zipfile.ZIP_STORED)
-    check("swap copies the other entries raw", all(a[n] == b[n] for n in a if n != "classes.dex"))
-
-    # 2. patched_apk with a fake fix row
+    # 1. one file with a fake fix row
     fix_dir = os.path.join(w, "dex")
     os.makedirs(os.path.join(fix_dir, "fakefix"))
     open(os.path.join(fix_dir, "fakefix", "classes.dex"), "wb").write(new_dex)
@@ -81,21 +57,17 @@ def main():
     real_rows = bp.rows
     bp.rows = lambda: [dict(row)]
     try:
-        p = bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)
-        with zipfile.ZipFile(p) as z:
-            check("patched_apk puts the pinned dex in", z.read("classes.dex") == new_dex)
-        check("patched_apk leaves other files alone", bp.patched_apk("system/app/Y/Y.apk", apk, w, fix_dir) is None)
-        check("patched_apk matches the image path, not the fix id", bp.patched_apk("fakefix", apk, w, fix_dir) is None)
+        xml = b"<manifest/>" * 50
+        check("the fixed classes are the pinned ones, and the manifest stays", bp.fixed("system/app/X/X.apk", apk, fix_dir) == (new_dex, xml))
+        check("another file has no fix", bp.fixed("system/app/Y/Y.apk", apk, fix_dir) == (base_dex, xml))
+        check("a fix belongs to an image path, not to its id", bp.fixed("fakefix", apk, fix_dir) == (base_dex, xml))
         other = os.path.join(w, "other.apk")
         make_apk(other, base_dex + b"x")
-        check("patched_apk refuses another base dex", raises(lambda: bp.patched_apk("system/app/X/X.apk", other, w,
-                                                                                    fix_dir)))
+        check("another base dex is refused", raises(lambda: bp.fixed("system/app/X/X.apk", other, fix_dir)))
         open(os.path.join(fix_dir, "fakefix", "classes.dex"), "wb").write(new_dex + b"x")
-        check("patched_apk refuses a dex off its pin", raises(lambda: bp.patched_apk("system/app/X/X.apk", apk, w,
-                                                                                     fix_dir)))
+        check("a built dex off its pin is refused", raises(lambda: bp.fixed("system/app/X/X.apk", apk, fix_dir)))
         bp.rows = lambda: [dict(row, out=bp.PENDING)]
-        check("patched_apk refuses an unpinned fix", raises(lambda: bp.patched_apk("system/app/X/X.apk", apk, w,
-                                                                                   fix_dir)))
+        check("an unpinned fix is refused", raises(lambda: bp.fixed("system/app/X/X.apk", apk, fix_dir)))
         # what the image build takes: the result of the whole chain, made anew from the file in its place below a base
         mid = b"dex\n035\0" + b"C" * 4000
         chain = [dict(row, id="one", out=hashlib.sha256(mid).hexdigest()),
@@ -129,7 +101,7 @@ def main():
     check("inputs.lock has the libraries of tools.tsv",
           all(lock.get(n) == (url, pin) for n, url, pin in bp.table("tools.tsv") if n.endswith(".jar")))
 
-    # 3. compare(): dexdump texts of a base and a relaid result
+    # 2. compare(): dexdump texts of a base and a relaid result
     head = "Class #%d            -\n  Class descriptor  : '%s'\n"
     meth = ("      registers     : 3\n      ins           : 1\n      outs          : %d\n"
             "      insns size    : %d 16-bit code units\n"
@@ -159,7 +131,7 @@ def main():
     finally:
         bp.run = real_run
 
-    # 4. the table: the TvSettings fixes, both pins written, the About fix on the result of the A2DP one
+    # 3. the table: the TvSettings fixes, both pins written, the About fix on the result of the A2DP one
     r = bp.row("tvsettings_a2dp")
     check("patches.tsv pins the TvSettings fix", r is not None and len(r["base"]) == 64 and len(r["out"]) == 64)
     tvs = bp.chain(r["path"]) if r else []
@@ -169,7 +141,7 @@ def main():
           and all(tvs[i]["base"] == tvs[i - 1]["out"] for i in range(1, len(tvs)))
           and all(len(x["out"]) == 64 for x in tvs))
 
-    # 5. a chain of two fixes on one file: each on the result of the one before
+    # 4. a chain of two fixes on one file: each on the result of the one before
     mid_dex, end_dex = b"dex\n035\0" + b"M" * 4050, b"dex\n035\0" + b"E" * 4200
     h = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
     for fid, data in (("one", mid_dex), ("two", end_dex)):
@@ -182,23 +154,20 @@ def main():
     real_build_dex = bp.build_dex
     bp.build_dex = lambda r, dex, out_dir=None: built.append((r["id"], h(dex)))
     try:
-        p = bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)
-        with zipfile.ZipFile(p) as z:
-            check("chain: the file gets the result of the last fix", z.read("classes.dex") == end_dex)
-        check("chain: the copy is named after the last fix", os.path.basename(p) == "two-X.apk")
+        check("chain: the file gets the result of the last fix", bp.fixed("system/app/X/X.apk", apk, fix_dir)[0] == end_dex)
         bp.build("two", apk, fix_dir)
         check("chain: build of the second fix starts from the first one's result", built == [("two", h(mid_dex))])
         bp.rows = lambda: [dict(one), dict(two, base=h(base_dex))]
         check("chain: a second fix pinned on the base, not on the first result, is refused",
-              raises(lambda: bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)))
+              raises(lambda: bp.fixed("system/app/X/X.apk", apk, fix_dir)))
         bp.rows = lambda: [dict(two), dict(one)]
         check("chain: the fixes apply in the order of the table",
-              raises(lambda: bp.patched_apk("system/app/X/X.apk", apk, w, fix_dir)))
+              raises(lambda: bp.fixed("system/app/X/X.apk", apk, fix_dir)))
     finally:
         bp.rows = real_rows
         bp.build_dex = real_build_dex
 
-    # 6. link(): every member the new classes use is in the dex or the platform, static where the opcode says so
+    # 5. link(): every member the new classes use is in the dex or the platform, static where the opcode says so
     def klass(name, sup, members, code=(), ifs=()):
         t = "Class #0            -\n  Class descriptor  : '%s'\n  Access flags      : 0x0001 (PUBLIC)\n" % name
         t += "  Superclass        : '%s'\n  Interfaces        -\n" % sup
