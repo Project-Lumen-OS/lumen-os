@@ -29,6 +29,7 @@ hal_codes = 'none'
 hal_banned = 'none'
 
 [capabilities]
-# nobody has proven yet that the vendor of the RS 20 and the T10 asks for the card with the command of the Z9X
+# an RS 20 Plus asks for the silhouette of the stock nativeui and not for this card (devices/g0063/stock.tsv eye_detector); nobody has
+# read yet what the T10 asks for. The menu of both has no row of eye protection
 eye_card = 'none'
 edid_bridge = 'no'
