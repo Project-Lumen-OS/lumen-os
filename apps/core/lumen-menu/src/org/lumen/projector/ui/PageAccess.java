@@ -14,8 +14,8 @@ import java.util.Map;
  * shared row shows, so layout D can draw the rows in its own look (panel/QpdRowFrame) while the row objects keep
  * every key, action and vendor call. The synced rows have no getter for a few of these values (NavRow chevron,
  * ChoiceRow options and placeholder, SliderRow formatter, HeaderRow and TextRow text): they are read by field name,
- * and test/qpd/run.sh checks that every name below still exists in the synced sources. A read that fails gives the
- * safe default, never an exception.
+ * and PageAccessTest reads every one of them from a real row. A read that fails gives the safe default, never an
+ * exception.
  */
 public final class PageAccess {
     private static final String TAG = "LumenPanel";
@@ -99,10 +99,6 @@ public final class PageAccess {
         Object v = field(t, TextRow.class, "text");
         return v instanceof CharSequence ? (CharSequence) v : "";
     }
-
-    /** Field names read above (test/qpd/run.sh greps the synced sources for each). */
-    static final String[] FIELDS = {"NavRow.chevron", "ChoiceRow.options", "ChoiceRow.placeholder",
-            "SliderRow.formatter", "HeaderRow.text", "TextRow.text"};
 
     private static final Map<String, Field> CACHE = new HashMap<>();
 
