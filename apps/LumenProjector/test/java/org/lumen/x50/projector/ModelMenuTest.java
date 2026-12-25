@@ -110,7 +110,7 @@ public final class ModelMenuTest {
         for (String code : new String[] {"G0003", "g0001", "", null}) {
             assertThat(ModelMenu.of(code)).isSameInstanceAs(ModelMenu.of("G0001"));
             assertThat(ModelMenu.known(code)).isNull();
-            assertThat(X50ThreeD.options(code)).isEmpty();
+            assertThat(Mt9681Stereo.options(code)).isEmpty();
         }
     }
 

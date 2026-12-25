@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 /**
  * One projector's side of the HDMI relink ({@link HdmiRelink}): its vendor calls on its own HAL thread and its stock EDID
- * versions. Z9X / HB: source/GmpfRelinkHost (IGmpf 592 / TV 106, 660 / 661 and TV 39 / 40), X50 family: X50RelinkHost
+ * versions. Z9X / HB: source/GmpfRelinkHost (IGmpf 592 / TV 106, 660 / 661 and TV 39 / 40), X50 family: Mt9681RelinkHost
  * (TV 106, TV 39 / 40). The relink logic itself is not here.
  */
 public interface RelinkHost {

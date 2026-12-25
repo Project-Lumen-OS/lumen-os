@@ -29,12 +29,12 @@ public final class Mt9681StartTest {
         for (ModuleStep s : Family.modules().steps(null)) order.add(s.name);
         before("GeometryOwed", "settle geometry", "it knows what a dead process left open");
         before("PictureHolds", "TvEvents", "an event sends the held values again");
-        before("Mt9681Light", "LumenCore.start", "Core gives the light to the modules that it binds");
+        before("Mt9681Core", "LumenCore.start", "Core gives the light to the modules that it binds");
         before("HdmiCoreCaps", "LumenCore.start", "a module asks for them at once");
         before("AudioPath", "SoundOutput", "the output is chosen on the path");
         before("CecVendorWake", "SleepSource", "a sleep asks the wake flag");
-        before("X50InputWindow", "GameMenu", "the game menu asks which input is shown");
-        before("X50LampOff", "PowerActions", "the power key gives the light of this boot back");
+        before("Mt9681InputWindow", "GameMenu", "the game menu asks which input is shown");
+        before("Mt9681LampOff", "PowerActions", "the power key gives the light of this boot back");
         assertWithMessage("no part twice").that(order).containsNoDuplicates();
     }
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: the moving parts of the MT9681 family against a vendor that loses or refuses calls:
-//                    X50ZoomTest (the zoom screen), LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the picture
+//                    Mt9681ZoomTest (the zoom screen), LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the picture
 //                    of the lens shows), LensStepsTest, LensPulseTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose
 //                    process died), GeometrySessionTest (what each page of the geometry opens and closes)
 //                    LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the vendor
@@ -32,45 +32,45 @@
 //                    and outside of one, on each family
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
-//   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn; X50FormatMarkTest: on the vendor's
+//   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn; Mt9681FormatMarkTest: on the vendor's
 //                    event, on every model of the MT9681 family
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
-//                    GameMenuIoTest: the values of the game menu on their way to the vendor and back; X50GameMenuTest: its VRR rule
-//                    X50GameStyleTest: a style of the game menu and a reset in a game on every model of the MT9681 family;
+//                    GameMenuIoTest: the values of the game menu on their way to the vendor and back; Mt9681GameMenuTest: its VRR rule
+//                    Mt9681GameStyleTest: a style of the game menu and a reset in a game on every model of the MT9681 family;
 //                    StyleTableTest: the styles in a picture database like the vendor's
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
 //                    projector app, from its start to the display and the language; InstallGuardTest: when the final install writes; dsuinstall/InstallWordTest: the word of
 //                    the installer in the three apps
-//                    EyeCoverTest, KeyReceiverTest: what opens on the MT9681 family, and with which key, while the eye protection, the
+//                    EyeCoverTest, Mt9681KeysTest: what opens on the MT9681 family, and with which key, while the eye protection, the
 //                    installer, another or an unknown app is in front; EyeCardTest: the switch over the cover, and what it sends
 //                    Mt9681StartTest: what has to start before what on the MT9681 family; SerialPortTest: what a command of its
-//                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page;
+//                    serial port writes; Mt9681SleepPathTest: how it sleeps; Mt9681MenuPagesTest: its own page;
 //                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again
 //                    VendorGuardTest: every call to the vendor of the MT9681 family (VendorDoors) with every number, on every model and firmware:
-//                    what goes out and what is refused before; ForeignModelTest: a start on another model; X50SensorsTest: its sensors
+//                    what goes out and what is refused before; ForeignModelTest: a start on another model; Mt9681SensorsTest: its sensors
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
-//                    X50CardsTest: the calls of the corners and the rotation of the MT9681 family, when its pages may open, and how its lens
+//                    Mt9681CardsTest: the calls of the corners and the rotation of the MT9681 family, when its pages may open, and how its lens
 //                    stops; FocusPanelTest: its manual focus
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    CornerViewTest, ZoomStageTest: their pictures and words in every language
 //                    Mt9681LiveMenusTest: the menu of every model of the family over the vendor, on each firmware: no row and no option is dead,
 //                    and the picture mode has one name on the card, in its list and on its page
-//                    X50Evening: the real menu of a model over a vendor that the test plays (FakeVendor), down to the words of each call.
-//                    On it, what the vendor gets for each row and in which order: X50LightRowsTest (light level, Boost, iris, black),
-//                    X50NarrowLightTest (the light at f/5.5 and f/7), X50PictureModeTest, X50PictureSettingsTest, X50ColorPagesTest,
-//                    X50DarkScenePageTest, X50DolbyAndImaxTest, X50HeldPictureTest and X50OptionsIn3dTest (what Lumen holds against the vendor's
-//                    resets), X50StereoTest, X50HdmiRowsTest, X50InputTest (the input on screen), X50RelinkTest (lumen-hdmi/test/relink:
-//                    every HDMI input keeps the HDMI mode of its user), X50ProjectionRowsTest (projection, keystone,
-//                    angles), X50EyeRowTest, X50SoundRowsTest (sound, high altitude), X50EarcTest, X50CecTest, X50SerialPageTest,
-//                    X50ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
+//                    Mt9681Evening: the real menu of a model over a vendor that the test plays (FakeVendor), down to the words of each call.
+//                    On it, what the vendor gets for each row and in which order: LightRowsTest (light level, Boost, iris, black),
+//                    NarrowLightTest (the light at f/5.5 and f/7), PictureModeTest, PictureSettingsTest, ColorPagesTest,
+//                    DarkScenePageTest, DolbyAndImaxTest, HeldPictureTest and OptionsIn3dTest (what Lumen holds against the vendor's
+//                    resets), Mt9681StereoTest, Mt9681HdmiRowsTest, Mt9681InputTest (the input on screen), Mt9681RelinkTest (lumen-hdmi/test/relink:
+//                    every HDMI input keeps the HDMI mode of its user), Mt9681ProjectionRowsTest (projection, keystone,
+//                    angles), EyeRowTest, Mt9681SoundRowsTest (sound, high altitude), Mt9681EarcTest, Mt9681CecTest, SerialPageTest,
+//                    ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
 //                    UiRateTest: the 120 Hz of Lumen Home on the images that have it
-//                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
+//                    Mt9681VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
 plugins {
     id("lumen.host-test")
@@ -84,7 +84,7 @@ val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 
 // the sequences of the MT9681 family name its picture and HDMI tables, which are in the shared modules
 lumen.classes("main", app + lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src") + plain, "org/lumen/menu/LensPulse.java",
-    *listOf("GeometryOwed", "LensFollow", "LensHold", "PanTiltMove", "Sequences", "X50Move", "X50Zoom")
+    *listOf("GeometryOwed", "LensFollow", "LensHold", "PanTiltMove", "Sequences", "PanTiltShift", "Mt9681Zoom")
         .map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     *listOf("CornerSession", "GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java",
@@ -123,8 +123,8 @@ tasks.named<Test>("test") {
 // the tables of the MT9681 models
 lumen.classes("main", app + listOf("apps/core/lumen-menu/src", "apps/core/lumen-light-rules/src",
     "apps/core/lumen-hdmi/src", "apps/core/lumen-audio/src", "apps/core/lumen-control/src", "apps/core/lumen-core/src", "vendors/xgimi/modules/lumen-aipq/src", "vendors/xgimi/modules/lumen-hal/src", "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve),
-    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/X50ThreeD.java", "org/lumen/x50/projector/X50GameSteps.java", "org/lumen/x50/projector/IrisLight.java", "org/lumen/x50/projector/LensRecall.java",
-    *listOf("ColorUniformityEditor", "GeometrySession", "RealCinema", "SerialCommand", "SerialId", "SubtitleMask", "VssBuffer", "X50ModuleCaps").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(), "org/lumen/projector/dble/DbleStrength.java")
+    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/Mt9681Stereo.java", "org/lumen/x50/projector/Mt9681GameSteps.java", "org/lumen/x50/projector/IrisLight.java", "org/lumen/x50/projector/LensRecall.java",
+    *listOf("ColorUniformityEditor", "GeometrySession", "RealCinema", "SerialCommand", "SerialId", "SubtitleMask", "VssBuffer", "ModuleCaps").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(), "org/lumen/projector/dble/DbleStrength.java")
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
@@ -134,16 +134,16 @@ lumen.androidClasses(plain + app
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/projector/App.java", "org/lumen/projector/BootReceiver.java", "org/lumen/projector/home/PanelRequestReceiver.java",
-    "org/lumen/x50/projector/SourceReceiver.java", "org/lumen/x50/projector/X50Serial.java",
-    "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
-    "org/lumen/projector/panel/ZoomPanel.java", "org/lumen/x50/projector/X50Card.java", "org/lumen/x50/projector/X50Corners.java", "org/lumen/x50/projector/X50Rotation.java", "org/lumen/projector/panel/CornerPanel.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
-    "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
-    "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java", "org/lumen/aipq/StyleTable.java",
+    "org/lumen/x50/projector/SourceReceiver.java", "org/lumen/x50/projector/SerialPort.java",
+    "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/Mt9681SleepPath.java",
+    "org/lumen/projector/panel/ZoomPanel.java", "org/lumen/x50/projector/Mt9681Card.java", "org/lumen/x50/projector/Mt9681Corners.java", "org/lumen/x50/projector/Mt9681RotateIo.java", "org/lumen/projector/panel/CornerPanel.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
+    "org/lumen/x50/projector/VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
+    "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/Mt9681GameMenu.java", "org/lumen/aipq/StyleTable.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "DarkSceneGmpf", "LensMemoryGmpf", "PanTiltGmpf", "RotationGmpf", "SerialGmpf", "UniformityGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     "org/lumen/x50/projector/*Part.java",
     "org/lumen/core/android/ModuleMenu.java")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
-lumen.androidClasses(app + lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), "org/lumen/x50/projector/X50SensorReader.java",
+lumen.androidClasses(app + lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), "org/lumen/x50/projector/Mt9681SensorReader.java",
     "org/lumen/projector/power/SleepRule.java")
 // the word of the installer, as it stands in three apps
 lumen.androidClasses(listOf("apps/live-installer/src", "apps/home/src").map(lumen.gsi::resolve), "org/lumen/dsuinstall/InstallLock.java", "org/lumen/home/InstallGuard.java")

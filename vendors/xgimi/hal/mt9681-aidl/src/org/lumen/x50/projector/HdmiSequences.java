@@ -4,7 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.projector.game.GameState;
 
 /**
- * The stock X50 HDMI call sequences of the menu (plain Java, host-tested by X50HdmiRowsTest). Worker thread only
+ * The stock X50 HDMI call sequences of the menu (plain Java, host-tested by Mt9681HdmiRowsTest). Worker thread only
  * (Gmpf refuses the main thread). The HDMI-only rows act only while TV 4 getCurrentInputSource reads an HDMI input:
  * the stock rows live on the input's own signal page, and the vendor applies EDID and range to the input on
  * screen (setEdidVersion takes no port).

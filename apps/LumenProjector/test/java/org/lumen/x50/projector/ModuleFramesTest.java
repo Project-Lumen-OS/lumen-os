@@ -59,7 +59,7 @@ public final class ModuleFramesTest {
         @Override public void sleep(long ms) {}
     }, 0L);
 
-    private final X50ModuleCaps caps = new X50ModuleCaps(hub, new DbleLease(new DbleLease.Dble() {
+    private final ModuleCaps caps = new ModuleCaps(hub, new DbleLease(new DbleLease.Dble() {
         @Override public void off() {}
 
         @Override public void back() {}
@@ -140,7 +140,7 @@ public final class ModuleFramesTest {
     void whatTheModulesMayKnow() {
         assertThat(ask("info", null, "x")).containsExactly("width", W, "height", H, "pace_ms", (int) FrameHub.PACE_MS, "dble_level", "high");
         assertThat(ask("other", null, "x")).isNull();
-        assertThat(X50ModuleCaps.frameVerbs()).asList().contains("feed");
+        assertThat(ModuleCaps.frameVerbs()).asList().contains("feed");
         assertThat(caps.frameLimits()).containsAtLeast("raw", "never", "rate", "pace", "pace_ms", "40", "feed_ms", "250", "feed_w", "160", "feed_h", "90", "feed_point", "8");
     }
 
@@ -225,7 +225,7 @@ public final class ModuleFramesTest {
             long end = time + 120_000, look = time, got = time, longest = 0;
             while (time < end) {
                 long began = time;
-                hub.stats("laser", X50ModuleCaps.LEVEL_BAR, X50ModuleCaps.LEVEL_SUBTITLE, -1);
+                hub.stats("laser", ModuleCaps.LEVEL_BAR, ModuleCaps.LEVEL_SUBTITLE, -1);
                 hub.step();
                 long ends = Math.max(time, began + hub.pace());
                 for (; look <= ends; look += 252) {                       // a timer of 250 ms and its own work

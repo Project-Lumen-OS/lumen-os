@@ -5,7 +5,7 @@ picture mode AI (10) only, and this module turns it into the AI scene the model 
 film = 16) whenever the vendor reports a picture mode change, at start and at every screen on.
 
 - `AiPq`: the stock logic, plain Java (tested by `AiPqTest`).
-- `AiPqVendor`: the HAL calls, one implementation per projector family (gmpf apps: `AiScenePolicy`, X50 family: `X50AiPq`).
+- `AiPqVendor`: the HAL calls, one implementation per projector family (gmpf apps: `AiScenePolicy`, X50 family: `AiScenes`).
 - `AiPqDriver`: the Android side (video type broadcasts, the 1.5 s video monitor, one lock over every call).
 
 The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, off = stock) lives here too:

@@ -26,7 +26,7 @@ import org.lumen.ui.TvFocus;
  * ColorUniformityView's.
  */
 public final class ColorUniformityActivity extends ToolActivity {
-    /** The menu's row to go back to (X50Menu.AndroidSide.open), run once when the editor closes. */
+    /** The menu's row to go back to (MenuHost.AndroidSide.open), run once when the editor closes. */
     static Runnable sBack;
 
     private static final int LOADING = ColorUniformityView.LOADING, HINT = ColorUniformityView.HINT,

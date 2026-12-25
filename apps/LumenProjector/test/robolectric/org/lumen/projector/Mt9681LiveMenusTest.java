@@ -29,7 +29,7 @@ import org.lumen.projector.panel.MenuCheck;
 import org.lumen.projector.panel.MenuOnScreen;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
-import org.lumen.x50.projector.X50Unit;
+import org.lumen.x50.projector.Mt9681Unit;
 import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -83,7 +83,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
         NamedResources.use(R.class);
         Vendor.reset();
         FakeServices.words = true;
-        FakeServices.hash = X50Unit.start(app, model, firmware);
+        FakeServices.hash = Mt9681Unit.start(app, model, firmware);
         MenuOnScreen.install(app, model.json);
         Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
@@ -94,7 +94,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
         if (menu != null) menu.close();
         FakeServices.words = false;
         FakeServices.hash = GmpfHash.HB;
-        X50Unit.stop();
+        Mt9681Unit.stop();
     }
 
     // ------------------------------------------------------------------ the vendor
@@ -197,7 +197,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
 
     @Override public void settled() {
         for (int i = 0; i < 6; i++) {
-            X50Unit.settle();
+            Mt9681Unit.settle();
             shadowOf(Looper.getMainLooper()).idle();
             ShadowLooper.idleMainLooper();
         }
@@ -206,7 +206,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
     @Override public void pass(long ms) {
         for (long t = 0; t < ms; t += STEP_MS) {
             ShadowSystemClock.advanceBy(Duration.ofMillis(STEP_MS));
-            X50Unit.settle();
+            Mt9681Unit.settle();
             shadowOf(Looper.getMainLooper()).idle();
         }
     }
@@ -216,7 +216,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
     @Test public void everyRowIsAnsweredAndEveryOptionTaken() {
         MenuCheck check = menu.rows().leaves(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT)       // Android's sound: SoundOutputTest, OutputRowsTest
                 .leaves(FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V)                   // read while their page is open
-                .leaves(FeatureId.PICTURE_BLACK_TUNING, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER)    // a text and a broken number have no words in the parcel of this test, which the transport checks: X50SerialPageTest, X50LightRowsTest
+                .leaves(FeatureId.PICTURE_BLACK_TUNING, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER)    // a text and a broken number have no words in the parcel of this test, which the transport checks: SerialPageTest, LightRowsTest
                 .shows(FeatureId.PICTURE_STYLE_FILTER, "custom");                                 // set in the stock, here only taken back
         if (model.menu.has(FeatureId.PICTURE_IRIS_LIGHT)) check.hides(FeatureId.PICTURE_IRIS_LIGHT);        // this unit has no tables of its laser
         if (model.menu.has(FeatureId.PICTURE_DB_SWITCH)) {                                        // by the firmware: the switch, or a page with the level and the masks

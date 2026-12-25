@@ -40,7 +40,7 @@ this model's files and identity as `model.toml` vars), the same X50 family apps.
 - feature.xml = a link to the G0155 file of the same build (xgimiconfig G0169/feature/feature.xml): wall colour type 5
   with the ambient light card, rainbow reduction, the original frame (real_cinema_mode 1); its VRR at any game speed
   (support_vrr_only_at_top_speed false on v1.1.66, v1.1.78 and v1.2.11) comes from the unit's own file at start
-  (`X50GameMenu.vrrTopSpeed`, as stock xhplayer and libxgimi read it; the `menu.json` note);
+  (`Mt9681GameMenu.vrrTopSpeed`, as stock xhplayer and libxgimi read it; the `menu.json` note);
 - xgimipq.db = a link to the G0155 database (rows 22 / 23 iris light, 47 / 48 rainbow reduction, row 5 per-key fields);
 - camera.ini, panTilt.ini: the same links as the G0155 and G0171 (to the G0089 and G0114 files);
 - every resolvable stock file of the blobs reader has the sha256 of the G0155 v1.1.42 set (`image/g0169_blobs_allow.txt`,

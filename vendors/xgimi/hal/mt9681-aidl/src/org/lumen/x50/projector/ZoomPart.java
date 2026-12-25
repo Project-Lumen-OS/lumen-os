@@ -26,9 +26,9 @@ final class ZoomPart implements ModelPart {
         static final CardVendor<ZoomIo> VENDOR;
 
         static {
-            X50Zoom zoom = new X50Zoom(new ZoomGmpf(), line -> Log.i(Unit.TAG, "zoom: " + line));
-            zoom.timer(X50Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
-            VENDOR = new X50Card<>(zoom);
+            Mt9681Zoom zoom = new Mt9681Zoom(new ZoomGmpf(), line -> Log.i(Unit.TAG, "zoom: " + line));
+            zoom.timer(Mt9681Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
+            VENDOR = new Mt9681Card<>(zoom);
         }
     }
 
@@ -50,10 +50,10 @@ final class ZoomPart implements ModelPart {
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
         if (ModelMenu.lacks(Unit.model(), FeatureId.ZOOM) || !EyeCover.allows(app, "zoom and shift")) return false;
-        return ZoomPanel.open(app, X50Menu.host(app), Lens.VENDOR, KIND, back);
+        return ZoomPanel.open(app, MenuHost.host(app), Lens.VENDOR, KIND, back);
     }
 
-    @Override public List<OwedCalls.Close> owed() { return X50Zoom.owed(new ZoomGmpf()); }
+    @Override public List<OwedCalls.Close> owed() { return Mt9681Zoom.owed(new ZoomGmpf()); }
 
     @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps) {
         return new ZoomSteps(Lens.VENDOR, LensPulse.THREAD, line -> Log.i(Unit.TAG, "lens steps: " + line)).run(motor, dir, steps);

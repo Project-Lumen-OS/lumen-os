@@ -8,7 +8,7 @@ import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
 
 /**
- * The lens shift of the stock X50 zoom and lens shift screen ({@link X50Zoom}; plain Java, the thread of the cards). Stock: ZoomMoveView's DisplacementView with isOnlyTiltShiftLens true -> TiltShiftLensViewModel.setShiftAdjust
+ * The lens shift of the stock X50 zoom and lens shift screen ({@link Mt9681Zoom}; plain Java, the thread of the cards). Stock: ZoomMoveView's DisplacementView with isOnlyTiltShiftLens true -> TiltShiftLensViewModel.setShiftAdjust
  * (newsettings com/xgimi/keystone/view/zoommove/displacement/TiltShiftLensViewModel.java 152-243): a key DOWN with
  * repeat 0 reads getProjectorPutMode() (DisplayManager 3) and sends setTiltShiftMove(direction, 0f), the key UP
  * setTiltShiftMove(5, 0f) (the stop) followed by setTiltShiftCompensation() (MiddleWareApi.setTiltShiftMove, type 5);

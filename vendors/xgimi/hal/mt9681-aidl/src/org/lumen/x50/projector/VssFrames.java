@@ -16,7 +16,7 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 
 /**
- * The one frame capture of the MT9681 lines for Lumen Core's "frames" (X50ModuleCaps: Turn off light on black frames,
+ * The one frame capture of the MT9681 lines for Lumen Core's "frames" (ModuleCaps: Turn off light on black frames,
  * Dynamic laser, ClipGuard, each a Store module that gets numbers, never the frame):
  * MediaTek's stock frame capture service (VSS V1) through the family's one HAL client ({@link CaptureHal} = Gmpf, its
  * own guard: version 1 and the stock hash), with the calls of its stock client in its order: vssInit, prepare,

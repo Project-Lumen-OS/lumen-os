@@ -39,7 +39,7 @@ Data: the table `[wallcolor]` of `devices/<code>/model.toml`, in the app as `ass
     WallColor.onFocusEvent(type, value);      // from the app's focus event dispatch (true for 11001)
     WallColor.open(context);                  // the menu row (lumen-menu FeatureId.KEYSTONE_WALL_COLOR, a module screen)
 
-Z9X and HB: `org.lumen.projector.GmpfWallColor` (vendors/xgimi/hal/gmpf). X50 family: `X50WallColor`.
+Z9X and HB: `org.lumen.projector.GmpfWallColor` (vendors/xgimi/hal/gmpf). X50 family: `Mt9681WallColor`.
 
 ## Log
 

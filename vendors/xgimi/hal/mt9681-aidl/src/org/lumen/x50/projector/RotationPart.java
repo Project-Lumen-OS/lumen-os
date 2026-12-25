@@ -16,6 +16,6 @@ final class RotationPart implements ModelPart {
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
         if (!EyeCover.allows(app, "rotation")) return false;
-        return RotatePanel.open(app, X50Menu.host(app), new X50Card<RotateIo>(new X50Rotation(new RotationGmpf())), true, back);
+        return RotatePanel.open(app, MenuHost.host(app), new Mt9681Card<RotateIo>(new Mt9681RotateIo(new RotationGmpf())), true, back);
     }
 }

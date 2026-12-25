@@ -61,7 +61,7 @@ enum GmpfCall implements AidlTransport.Method {
     GET_CURRENT_INPUT_SOURCE(GmpfIface.TV, HalCodes.TV_GET_CURRENT_INPUT_SOURCE, "getCurrentInputSource"),
     GET_EDID_VERSION(GmpfIface.TV, HalCodes.TV_GET_EDID_VERSION, "getEdidVersion"),
     SET_EDID_VERSION(GmpfIface.TV, HalCodes.TV_SET_EDID_VERSION, "setEdidVersion"),
-    // x50-parity-core: the HDMI relink (lumen-hdmi HdmiRelink, X50RelinkHost), read only
+    // x50-parity-core: the HDMI relink (lumen-hdmi HdmiRelink, Mt9681RelinkHost), read only
     GET_SIGNAL_STATUS(GmpfIface.TV, HalCodes.TV_GET_SIGNAL_STATUS, "getSignalStatus", "-"),
     SET_HDMI_RANGE(GmpfIface.TV, HalCodes.TV_SET_HDMI_RANGE, "setHdmiRange"),
     GET_HDMI_RANGE(GmpfIface.TV, HalCodes.TV_GET_HDMI_RANGE, "getHdmiRange"),
@@ -214,7 +214,7 @@ enum GmpfCall implements AidlTransport.Method {
     // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; stock analysis)
     SET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DLP_LUMENS_MODE, "setDlpLumensMode", "0;16..17;24"),
     GET_DLP_LUMENS_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DLP_LUMENS_MODE, "getDlpLumensMode", "-"),
-    // the Dolby Vision start of the stock system UI (part video-format, VideoFormatAdapter)
+    // the Dolby Vision start of the stock system UI (part video-format, Mt9681VideoFormat)
     SET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, HalCodes.DM_SET_DOLBY_DEFAULT_MODE, "setDolbyDefaultMode", "0..1"),
     GET_DOLBY_DEFAULT_MODE(GmpfIface.DISPLAY, HalCodes.DM_GET_DOLBY_DEFAULT_MODE, "getDolbyDefaultMode", "-"),
     SET_3DNR(GmpfIface.TV, HalCodes.TV_SET_3DNR, "set3DNR", "0,0..4"),
@@ -257,7 +257,7 @@ enum GmpfCall implements AidlTransport.Method {
     SET_DOLBY_VISION_PIC_MODE(GmpfIface.TV, HalCodes.TV_SET_DOLBY_VISION_PIC_MODE, "setDolbyVisionPicMode", "0|1"),
     TOGGLE_AUTO_MODE(GmpfIface.TV, HalCodes.TV_TOGGLE_AUTO_MODE, "toggleAutoMode", "0,0..1"),
     GET_EXT_DEC_INFO(GmpfIface.TV, HalCodes.TV_GET_EXT_DEC_INFO, "getExtDecInfo", "22,7667814,6488174,6881396,7209071,6357030,7602293,6226031,7798899,7602281,6815843,7471205,0;13,7274598,7143538,7602273,6881318,6881395,6357101,120;12,7274598,7143538,7602273,6881318,6684787,7143533,0"),
-    // the signal panel (lumen-signal, X50SignalReader): reads only
+    // the signal panel (lumen-signal, Mt9681SignalReader): reads only
     GET_DOLBY_VISION_PIC_MODE(GmpfIface.TV, HalCodes.TV_GET_DOLBY_VISION_PIC_MODE, "getDolbyVisionPicMode", "-"),
     GET_ALLM_STATUS(GmpfIface.TV, HalCodes.TV_GET_ALLM_STATUS, "getAllmStatus", "1..3"),
     GET_HDMI_HW_CONFIG(GmpfIface.TV, HalCodes.TV_GET_HDMI_HW_CONFIG, "getHdmiHwConfig", "1..3"),
@@ -280,7 +280,7 @@ enum GmpfCall implements AidlTransport.Method {
     SET_IRIS_LEVEL(GmpfIface.TV, HalCodes.TV_SET_IRIS_LEVEL, "SetIrisLevel", "0;20;30;35;40;50;55;70"),
     GET_IRIS_LEVEL(GmpfIface.TV, HalCodes.TV_GET_IRIS_LEVEL, "GetIrisLevel", "-"),
     // quick-3d-x50: the stock 3D of the X50 family (newsettings PictureRepository.setImage3D / get3dModeToResult, the
-    // same code on the X50 1.2.64, TITAN 1.2.99 and RS30 1.1.42 trees; ThreeDHal, X50ThreeD). Formats as the stock tree
+    // same code on the X50 1.2.64, TITAN 1.2.99 and RS30 1.1.42 trees; ThreeDHal, Mt9681Stereo). Formats as the stock tree
     // nodes send them: 1 off, 2 side by side, 3 top and bottom, 4 frame packing; 3D to 2D only 2 and 3.
     ENABLE_3D(GmpfIface.DISPLAY, HalCodes.DM_ENABLE_3D, "enable3D", "1..4"),
     ENABLE_3D_TO_2D(GmpfIface.DISPLAY, HalCodes.DM_ENABLE_3D_TO_2D, "enable3DTo2D", "2..3"),

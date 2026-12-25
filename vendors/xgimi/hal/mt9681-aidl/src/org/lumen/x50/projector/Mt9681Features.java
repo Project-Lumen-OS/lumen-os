@@ -30,7 +30,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 import static org.lumen.menu.utils.MenuValues.onOff;
-import static org.lumen.x50.projector.X50MenuTokens.*;
+import static org.lumen.x50.projector.MenuTokens.*;
 
 /**
  * The X50 adapter of the shared projector menu (apps/core/lumen-menu): the features of
@@ -41,9 +41,9 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  * ({@link Gmpf}, research/allowed_lumenprojector.tsv). Plain Java (host-tested by the X50*Test classes): the Android side
  * (screens, Android pages, the audio output path) is the {@link Host}.
  *
- * Built by composition: one section per menu area reads and writes its rows ({@link X50Rows}: X50EyeRows,
- * X50KeystoneRows, X50PictureRows, X50SoundRows, X50ProjectionRows, X50HdmiRows), the tokens and their wire values
- * are {@link X50MenuTokens}; this class holds the model's features, the threads, the stock confirmations and the
+ * Built by composition: one section per menu area reads and writes its rows ({@link Mt9681Rows}: Mt9681EyeRows,
+ * Mt9681KeystoneRows, Mt9681PictureRows, Mt9681SoundRows, Mt9681ProjectionRows, Mt9681HdmiRows), the tokens and their wire values
+ * are {@link MenuTokens}; this class holds the model's features, the threads, the stock confirmations and the
  * Android side.
  *
  * Rules kept in the sections, not in the menu:
@@ -54,11 +54,11 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   refused (IrisRule), the iris is refused in the office and performance picture modes and where the vendor takes only
  *   f/2.0 (Sequences.irisRefusal). The Boost step where the model's stock has it (StockLight: support_brightness_boost
  *   2): two RIGHT presses at 10 send the stock setLensDispMode(1) and the level 11, two LEFT presses on Boost
- *   setLensDispMode(0) and 10 (X50BoostRows), refused in 3D and, switching on, during an IMAX video; a model
+ *   setLensDispMode(0) and 10 (BoostRows), refused in 3D and, switching on, during an IMAX video; a model
  *   without the Boost never reads or sends 151 / 152. The dynamic black level tuning (192 / 193) only under the dynamic
  *   black of the models whose stock tree has it, gone while the dynamic black is off. The dynamic black
  *   sends nothing in a picture mode where the vendor refuses it (PC, office, HDR Vivid): refused with the old row's
- *   reason (X50MenuTokens.dynamicBlackBlocked).
+ *   reason (MenuTokens.dynamicBlackBlocked).
  * - Level angles (MotionDetectionManager 25, read only): only while the keystone page is on screen
  *   ({@link ProjectorFeatures.Live}), inside the stock AngleMonitorDialog calls of {@link Sequences.AngleWatch} (move AK
  *   paused, 24 heartbeat every 5 s, both undone when the page goes), read again every 500 ms as the stock dialog.
@@ -68,15 +68,15 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   TemperatureManager 6 (read only, the stock About page row) on every X50 family tree.
  * - Sleep timer and remote pairing send no vendor call: pages of the shared menu (lumen-menu SleepTimerPage, RemotePairing of apps/core/lumen-remote).
  * - Eye protection: only the stock user-row calls (DisplayManager 61 + persist.sys.humandetect.enable, 126; reads 62,
- *   127); 126 / 127 only where the eye row of the model's menu profile offers the modes (X50MenuTokens.eyeModes: the
+ *   127); 126 / 127 only where the eye row of the model's menu profile offers the modes (MenuTokens.eyeModes: the
  *   x50 and rs30 line layers; the RS30 old line keeps the switch). The safety cover is LumenEyeGuard's and is not part
  *   of this interface.
  * - HDMI rows send nothing off HDMI ({@link HdmiSequences#needHdmi}); ALLM only while the game mode reads Auto; the
  *   aspect ratio not in the game picture mode or while the game mode is on (stock checkImageRatioMutex).
  * - The rows of the stock picture settings page refuse every write while the game mode is on and in the AI or performance
- *   picture mode unless Dolby Vision plays (shared PictureSettingsRule, X50ProPictureRows.pageRule), as the stock page refuses
+ *   picture mode unless Dolby Vision plays (shared PictureSettingsRule, Mt9681ProRows.pageRule), as the stock page refuses
  *   to open.
- * - 3D ({@link X50ThreeD}): the modes of this model's stock tree, the stock refusal list before any mode but Off, the
+ * - 3D ({@link Mt9681Stereo}): the modes of this model's stock tree, the stock refusal list before any mode but Off, the
  *   read-back after the vendor's black frame, and while 3D is on a watch that turns it off once no video plays.
  * - Values whose stock menu asks first (eye protection, top game speed, ceiling, the performance picture mode): {@link #set}
  *   answers with the question ({@link #question}, Result.ask) and sends nothing, {@link #setConfirmed} writes. Whoever has
@@ -88,7 +88,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     /** The Android side: screens, Android pages, the audio output path. Main thread unless noted. */
     interface Host {
         /** The sections of the menu that only some models have (the app: ModelParts). */
-        default X50Rows[] sections(X50RowsEnv env) { return new X50Rows[0]; }
+        default Mt9681Rows[] sections(RowsEnv env) { return new Mt9681Rows[0]; }
 
         /** The screens that this app has, of {@link #OPENED}: a row that would open another one is not offered. */
         default Set<FeatureId> screens() { return EnumSet.copyOf(Arrays.asList(OPENED)); }
@@ -115,7 +115,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         /** eARC switch changed by the user (EarcLink.userChanged). */
         void earcChanged(boolean on);
 
-        /** The writes of the game mode, on the thread of the game menu (X50Game); null in an app without the game mode. */
+        /** The writes of the game mode, on the thread of the game menu (Mt9681Game); null in an app without the game mode. */
         default GameWrites game() { return null; }
 
         /** Sleep on the HAL thread (read-back retries). */
@@ -133,7 +133,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         /** Runs {@code r} on the main thread {@code ms} later (the level angle reads and their heartbeat). */
         void later(Runnable r, long ms);
 
-        /** The stock "Turn off screen" (lamp.off): the app's one shared LampOff (X50LampOff). Main thread. */
+        /** The stock "Turn off screen" (lamp.off): the app's one shared LampOff (Mt9681LampOff). Main thread. */
         void lampOff(Consumer<Result> cb);
 
         /**
@@ -151,13 +151,13 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         /** The lens motors the app's screens move on this model (FocusPanel, ZoomPart). Any thread. */
         default java.util.Set<String> lensMotors() { return java.util.Collections.emptySet(); }
 
-        /** The network API's steps of one motor with the screens' engines (Focuser, X50Zoom); the caller's thread. */
+        /** The network API's steps of one motor with the screens' engines (Focuser, Mt9681Zoom); the caller's thread. */
         default Result lensStep(String motor, String dir, int steps) { return Result.failed(null); }
     }
 
     /**
      * Features that open a screen, a device page or act as a tile (CONTRACT: SCREEN and TILE kinds); the Host opens
-     * them. HDMI-CEC is a page inside the menu (X50MenuPages), so the menu normally never asks the adapter for them. The Bluetooth and Network tiles are the shared menu's own
+     * them. HDMI-CEC is a page inside the menu (Mt9681MenuPages), so the menu normally never asks the adapter for them. The Bluetooth and Network tiles are the shared menu's own
      * (apps/core/lumen-system), never the adapter's.
      */
     static final FeatureId[] OPENED = {FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.FOCUS_MANUAL,
@@ -202,9 +202,9 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     /**
      * Every feature of the X50 family profiles except the light level, the iris and the dynamic black (those where the
      * model's stock has them, {@link StockLight}) and screen mirroring (only where {@link ModelMenu#mirroring}); the
-     * lens memory only where the firmware has its calls (X50FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
+     * lens memory only where the firmware has its calls (FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
      * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships: 2026-12-04). settings.cec is the shared
-     * HDMI-CEC page with the stock rows of every X50 family tree (X50Cec).
+     * HDMI-CEC page with the stock rows of every X50 family tree (Mt9681Cec).
      */
     static final FeatureId[] BASE = {FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM,
             FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE,
@@ -221,7 +221,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * The features of this model: {@link #BASE}, plus the light rows its stock has ({@link StockLight}, none on a model
-     * without a row), 3D where its stock tree has it ({@link X50ThreeD#options}), plus the family picture
+     * without a row), 3D where its stock tree has it ({@link Mt9681Stereo#options}), plus the family picture
      * rows and the model's own stock rows (ModelMenu.extras: the X50's high altitude, the RS30's screen displacement), less
      * the family rows its stock lacks (ModelMenu.absent: no zoom, no eye protection on MIRA and AURA 3).
      */
@@ -229,7 +229,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * {@link #featuresOf(String)} on the stock firmware {@code firmware} (ro.vendor.build.version.incremental, "" =
-     * unknown): the rows only some firmwares have (X50FirmwareRows.firmwareOf) stay only where the hash this
+     * unknown): the rows only some firmwares have (FirmwareRows.firmwareOf) stay only where the hash this
      * model's rule takes on that firmware offers them (org.lumen.hal.GmpfFirmware), the dynamic black page only where
      * this model's stock has the dynamic black.
      */
@@ -238,7 +238,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         // lowering brightness at F5.5 and F7 (where this model's stock locks the narrow stops, StockLight; whether
         // this unit offers it: unitIrisLight)
         return Collections.unmodifiableSet(withFrameGame(withFrameOff3d(withIrisLight(PictureHolds.withOption(
-                X50FirmwareRows.offered(base(bootModel), bootModel, firmware)), bootModel), bootModel), bootModel));
+                FirmwareRows.offered(base(bootModel), bootModel, firmware)), bootModel), bootModel), bootModel));
     }
 
     /**
@@ -309,7 +309,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         Collections.addAll(s, BASE);
         StockLight light = StockLight.of(bootModel);
         if (light != null) s.addAll(light.rows());
-        if (!X50ThreeD.options(bootModel).isEmpty()) s.add(FeatureId.PICTURE_3D);
+        if (!Mt9681Stereo.options(bootModel).isEmpty()) s.add(FeatureId.PICTURE_3D);
         s.addAll(ModelMenu.of(bootModel).extras());
         s.removeAll(ModelMenu.of(bootModel).absent());
         return Collections.unmodifiableSet(s);
@@ -363,21 +363,21 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     private volatile boolean gameFast;
     /** The picture settings page reads of the last state read, for the press before a row moves (same threads). */
     private volatile PictureSettingsRule.Reads pageReads;
-    private final X50EyeRows eye;
-    private final X50KeystoneRows keystone;
-    private final X50PictureRows picture;
-    private final X50ProPictureRows proRows;
-    private final X50ColorRows colorRows;
-    private final X50SoundRows sound;
-    private final X50ProjectionRows projection;
-    private final X50HdmiRows hdmiRows;
-    private final X50GameRows gameRows;
-    private final X50PowerRows power;
-    private final X50CustomRows custom;
+    private final Mt9681EyeRows eye;
+    private final Mt9681KeystoneRows keystone;
+    private final Mt9681PictureRows picture;
+    private final Mt9681ProRows proRows;
+    private final Mt9681ColorRows colorRows;
+    private final Mt9681SoundRows sound;
+    private final Mt9681ProjectionRows projection;
+    private final Mt9681HdmiRows hdmiRows;
+    private final Mt9681GameRows gameRows;
+    private final Mt9681PowerRows power;
+    private final Mt9681CustomRows custom;
     /** The sections that only some models have. */
-    private final X50Rows[] parts;
+    private final Mt9681Rows[] parts;
     /** The sections a write goes to; each answers null for a feature that is not its own. */
-    private final X50Rows[] writers;
+    private final Mt9681Rows[] writers;
     /** The stored lens positions where this unit offers the lens memory row (zoom.memory), else null. */
     private final LensPositions lens;
 
@@ -404,7 +404,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * {@code eyeOptions}: the eye options of this model's menu profile (MenuProfile.options(EYE), null: the switch), which
-     * decide whether the eye row sends the vendor modes (X50MenuTokens.eyeModes).
+     * decide whether the eye row sends the vendor modes (MenuTokens.eyeModes).
      */
     Mt9681Features(Hal hal, HdmiHal hdmi, GameHal game, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
                 SoundHal soundHal, Sequences.Props props, String bootModel, String firmware, Executor halThread,
@@ -419,29 +419,29 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         Set<FeatureId> rows = featuresOf(bootModel, firmware);
         this.features = unitIrisLight(host == null ? rows : withScreens(rows, host.screens()), bootModel, host == null ? null : host.narrowLight());
         PictureHolds.offer(this.features);                  // the settings Same contrast and DBLE everywhere holds
-        this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(X50MenuTokens.PM_IMAX);
-        X50RowsEnv env = new X50RowsEnv(hal, hdmi, game, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware,
+        this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(MenuTokens.PM_IMAX);
+        RowsEnv env = new RowsEnv(hal, hdmi, game, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware,
                 halThread, main, host, features, this::readNow, eyeOptions);
-        this.eye = new X50EyeRows(env);
-        this.keystone = new X50KeystoneRows(env);
-        this.picture = new X50PictureRows(env);
-        this.proRows = new X50ProPictureRows(env);
-        this.colorRows = new X50ColorRows(env);
-        this.sound = new X50SoundRows(env);
-        this.projection = new X50ProjectionRows(env);
-        this.hdmiRows = new X50HdmiRows(env);
-        this.gameRows = new X50GameRows(env, proRows, this::writeGame);
-        this.power = new X50PowerRows(env);
-        this.custom = new X50CustomRows(env);
-        this.parts = host == null ? new X50Rows[0] : host.sections(env);
-        X50Rows[] own = {keystone, picture, proRows, colorRows, eye, sound, hdmiRows, gameRows, projection, power, custom};
+        this.eye = new Mt9681EyeRows(env);
+        this.keystone = new Mt9681KeystoneRows(env);
+        this.picture = new Mt9681PictureRows(env);
+        this.proRows = new Mt9681ProRows(env);
+        this.colorRows = new Mt9681ColorRows(env);
+        this.sound = new Mt9681SoundRows(env);
+        this.projection = new Mt9681ProjectionRows(env);
+        this.hdmiRows = new Mt9681HdmiRows(env);
+        this.gameRows = new Mt9681GameRows(env, proRows, this::writeGame);
+        this.power = new Mt9681PowerRows(env);
+        this.custom = new Mt9681CustomRows(env);
+        this.parts = host == null ? new Mt9681Rows[0] : host.sections(env);
+        Mt9681Rows[] own = {keystone, picture, proRows, colorRows, eye, sound, hdmiRows, gameRows, projection, power, custom};
         this.writers = Arrays.copyOf(own, own.length + parts.length);
         System.arraycopy(parts, 0, writers, own.length, parts.length);
         this.lens = host != null && features.contains(FeatureId.ZOOM_MEMORY) ? host.lens() : null;
     }
 
     /** The eye protection itself, for the card over LumenEyeGuard's cover (EyeCard). */
-    X50EyeRows eye() { return eye; }
+    Mt9681EyeRows eye() { return eye; }
 
     @Override public Set<FeatureId> implemented() { return features; }
 
@@ -471,7 +471,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         readTemperature(b);
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by
-        for (X50Rows p : parts) p.readRows(b);
+        for (Mt9681Rows p : parts) p.readRows(b);
         gameFast = gameFastNow();
         pageReads = proRows.readPage();
         return b.build();
@@ -507,7 +507,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             String why = picture.irisLock();
             return why == null ? null : Note.toast(why);
         }
-        return PictureSettingsRule.blocked(X50ProPictureRows.PICTURE_PAGES, feature, pageReads);
+        return PictureSettingsRule.blocked(Mt9681ProRows.PICTURE_PAGES, feature, pageReads);
     }
 
     /** The signal format the picture page names (GmTvManager 78), null without a client or when the read fails. HAL thread. */
@@ -606,7 +606,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         if (!ProjectorFeatures.offers(features, feature)) return Result.refused(R_UNAVAILABLE, readNow());   // a slider by its row
         Result page = proRows.pageRule(feature);
         if (page != null) return page;
-        for (X50Rows w : writers) {
+        for (Mt9681Rows w : writers) {
             Result r = w.set(feature, value);
             if (r != null) {
                 if (r.kind == ResultKind.DONE) {
@@ -620,7 +620,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         return Result.refused(R_UNAVAILABLE, readNow());
     }
 
-    /** One write of the rows of the game mode (X50GameRows). */
+    /** One write of the rows of the game mode (Mt9681GameRows). */
     private void writeGame(FeatureId feature, String value, Job j, Consumer<Result> cb) {
         onHal(cb, () -> {
             Result r = j.run();
@@ -630,7 +630,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     }
 
     private void reported(FeatureId feature, String value, Result r) {
-        for (X50Rows p : parts) p.reported(feature, value, r);
+        for (Mt9681Rows p : parts) p.reported(feature, value, r);
     }
 
     /**
@@ -749,7 +749,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         String taken = taken(action);
         if (taken != null) return Result.refused(taken, null);
         Result r = features.contains(action) ? proRows.pageRule(action) : null;
-        for (X50Rows section : writers) if (r == null) r = section.run(action);
+        for (Mt9681Rows section : writers) if (r == null) r = section.run(action);
         return r != null ? r : Result.refused(R_UNAVAILABLE, null);
     }
 
@@ -802,7 +802,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         return host.lensMotors();
     }
 
-    /** The network API's steps with the screens' engines (Host.lensStep: Focuser, X50Zoom); a motor not here fails. */
+    /** The network API's steps with the screens' engines (Host.lensStep: Focuser, Mt9681Zoom); a motor not here fails. */
     @Override public Result lensStep(String motor, String dir, int steps) {
         return lensMotors().contains(motor) ? host.lensStep(motor, dir, steps) : Result.failed(null);
     }

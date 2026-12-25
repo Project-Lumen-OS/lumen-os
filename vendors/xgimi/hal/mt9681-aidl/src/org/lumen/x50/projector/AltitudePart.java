@@ -3,5 +3,5 @@ package org.lumen.x50.projector;
 
 /** The high altitude mode. */
 final class AltitudePart implements ModelPart {
-    @Override public X50Rows rows(X50RowsEnv env) { return new X50AltitudeRows(env, new AltitudeGmpf()); }
+    @Override public Mt9681Rows rows(RowsEnv env) { return new AltitudeRows(env, new AltitudeGmpf()); }
 }

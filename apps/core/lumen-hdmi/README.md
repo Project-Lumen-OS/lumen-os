@@ -14,7 +14,7 @@ ports it shows. It is the only class that switches the window, and the only one 
 - `addListener`: hears the port after every decision, and with `beforeLeave` of the last moment for such a write. The relink,
   `SourceFollow`, `SleepSource` and the Play 6 use it.
 - `Host` and `Vendor`: what a projector supplies, its HAL thread, its ports and calls, its steps around a switch.
-  `GmpfInputWindow` (IGmpf 696 / 698, HB GmTvManager 4 / 3: Z9X, RS 20, HB, Play 6), `X50InputWindow` (GmTvManager 4 / 3).
+  `GmpfInputWindow` (IGmpf 696 / 698, HB GmTvManager 4 / 3: Z9X, RS 20, HB, Play 6), `Mt9681InputWindow` (GmTvManager 4 / 3).
 
 The rules (settle time, latest of two ports, unknown ports, standby, connect, repair at the screen on) are in the class
 comment and in `InputWindowTest`. How the news arrives: Z9X, HB, RS 20 and Play 6 get the HDMI app's HDMI_EVENT broadcast
@@ -24,7 +24,7 @@ An HDMI app of an older image does not announce and is asked every second while 
 ## The vendor's TV events (TvEvents)
 
 The vendor keeps one callback per client. The app registers `TvEvents.dispatch` once (`GmpfTvEvents` after every connect,
-`X50VendorEvents` once per vendor binder), and each part adds its sink at the start. A sink that fails does not keep an event
+`VendorEvents` once per vendor binder), and each part adds its sink at the start. A sink that fails does not keep an event
 from the others.
 
 ## The HDMI link
@@ -46,7 +46,7 @@ from the others.
   data: that feature value. The vendor picks the game files (edid21, edid20 with 120 Hz, FreeSync) itself from the
   game mode, its speed, VRR and FreeSync: no row writes them (the design notes).
 - `RelinkHost`: what a model supplies, data and plumbing only: its HAL thread, getSignalStatus / get / setEdidVersion
-  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), X50 family: `X50RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
+  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), X50 family: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
   `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`
@@ -54,7 +54,7 @@ from the others.
 - `HdmiAudio` (Android): sends those keys with AudioManager.setParameters at the vendor event, as stock does inside its
   GmTvManager listener, on its own thread "lumen-hdmi-audio" in the vendor's order, never behind the model's HAL thread
   (a user report). An app installs it with a reader of getCurrentInputSource that works off its HAL thread (Z9X and
-  HB: `Hal.readNow`, X50 family: `X50RelinkHost.audioSource`) and hands it the vendor events. Every family: the stock
+  HB: `Hal.readNow`, X50 family: `Mt9681RelinkHost.audioSource`) and hands it the vendor events. Every family: the stock
   XRMService of the Z9X, HB, X50, RS30 and Titan sends the same keys.
 
 The Play 6 installs neither the relink nor the audio keys: nobody has checked its signal status call. The Z9X / HB

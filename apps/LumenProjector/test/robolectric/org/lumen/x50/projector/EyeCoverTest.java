@@ -42,7 +42,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 /**
  * What opens while LumenEyeGuard covers the picture of an MT9681 projector: the eye card and nothing else, whoever asks. While the app
- * in front cannot be read, nothing opens at all. The keys: KeyReceiverTest.
+ * in front cannot be read, nothing opens at all. The keys: Mt9681KeysTest.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
@@ -172,10 +172,10 @@ public final class EyeCoverTest {
     @Test public void theMenuWindowAsksTheSameRule() {
         Panel menu = menu();
         screen(GUARD, HOME);
-        assertThat(X50Menu.host(app).show(menu)).isFalse();
+        assertThat(MenuHost.host(app).show(menu)).isFalse();
         assertThat(started()).isEmpty();
         screen(HOME);
-        assertThat(X50Menu.host(app).show(menu)).isTrue();
+        assertThat(MenuHost.host(app).show(menu)).isTrue();
         assertThat(started()).containsExactly("PanelActivity");
     }
 
@@ -205,10 +205,10 @@ public final class EyeCoverTest {
 
     @Test public void theMenuIsAnActivityThatTheCoverCanLieOver() {
         screen(HOME);
-        assertThat(X50Menu.host(app).show(menu())).isTrue();
+        assertThat(MenuHost.host(app).show(menu())).isTrue();
         assertThat(started()).containsExactly("PanelActivity");
         PanelActivity window = Robolectric.buildActivity(PanelActivity.class).setup().get();
-        assertThat(X50Menu.host(app).current().isShowing()).isTrue();
+        assertThat(MenuHost.host(app).current().isShowing()).isTrue();
         assertThat(window.isFinishing()).isFalse();
         assertThat(overEverything()).isEmpty();
     }
@@ -217,19 +217,19 @@ public final class EyeCoverTest {
     @Test public void theLayersOverAGameLeaveTheScreenForTheCoverAndForAnythingUnknown() {
         View crosshair = new View(app), counter = new View(app);
         screen(HOME);
-        X50Menu.host(app).addStatic(crosshair, layer());
+        MenuHost.host(app).addStatic(crosshair, layer());
         assertThat(overEverything()).hasSize(1);
         screen(GUARD, HOME);
-        X50Menu.host(app).addStatic(counter, layer());
+        MenuHost.host(app).addStatic(counter, layer());
         assertThat(overEverything()).isEmpty();
         screen((String) null);
-        X50Menu.host(app).addStatic(counter, layer());
+        MenuHost.host(app).addStatic(counter, layer());
         assertThat(overEverything()).isEmpty();
         screen(HOME);
-        X50Menu.host(app).addStatic(counter, layer());
+        MenuHost.host(app).addStatic(counter, layer());
         assertThat(overEverything()).hasSize(2);
-        X50Menu.host(app).removeStatic(crosshair);
-        X50Menu.host(app).removeStatic(counter);
+        MenuHost.host(app).removeStatic(crosshair);
+        MenuHost.host(app).removeStatic(counter);
         assertThat(overEverything()).isEmpty();
     }
 

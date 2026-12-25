@@ -44,7 +44,7 @@ import android.widget.FrameLayout;
  * whichever comes first (AfAfter); the start-wait fallback only when neither came. It never runs twice.
  * 2026-12-09 (RS30 Ultra Max tester: autofocus close but never sharp, the vendor log of the same flow "wait ui open
  * time out"): the MT9681 app never answered the card protocol, so every family now shows this one card through its
- * {@link AfCardHost} (HalController apps: ControllerAfCardHost, MT9681: X50AfCard); the vendor's camera passes
+ * {@link AfCardHost} (HalController apps: ControllerAfCardHost, MT9681: Mt9681AfCardHost); the vendor's camera passes
  * (coarse, then fine with backlash and settle, xlab/Autofocus.ini, all inside the vendor library) only run once 4 came.
  * Main thread only; the HAL calls run on the host's HAL thread.
  */

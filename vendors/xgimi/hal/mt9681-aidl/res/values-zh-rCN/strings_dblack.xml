@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, X50DynamicBlackRows) -->
+<!-- x50-1338-menu: the subtitle mask editor and the dynamic black page note (SubtitleMaskActivity, DynamicBlackRows) -->
 <resources>
     <string name="db_off">请先打开动态黑位增强</string>
     <string name="db_mask_title">动态黑位的字幕遮挡区</string>

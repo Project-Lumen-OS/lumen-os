@@ -107,7 +107,7 @@ interface Hal {
 
     /**
      * DisplayManager 6 setDlpLumensLevel((byte) level), level LIGHT_MIN..LIGHT_MAX, or LIGHT_BOOST as the Boost step
-     * (X50BoostRows) on a model with the Boost; anything else throws.
+     * (BoostRows) on a model with the Boost; anything else throws.
      */
     void lightLevelSet(int level) throws Exception;
 
@@ -223,7 +223,7 @@ interface Hal {
 
     /**
      * No vendor call here: right after this app's own 33, the stock AI picture quality takes the vendor event of that
-     * write at once (Gmpf: X50AiPq, the AI scene 16 over AI 10; host fakes record it).
+     * write at once (Gmpf: AiScenes, the AI scene 16 over AI 10; host fakes record it).
      */
     default void pictureModeWritten(int id) { }
 
@@ -251,7 +251,7 @@ interface Hal {
 
     // ---- t20 zoom and lens shift (decision 2026-11-10): the stock X50 zoom_and_optical_shift screen, newsettings
     // ZoomMoveWind.showZoomAndOpticalShift -> ZoomMoveView (ZoomStateView + DisplacementView / TiltShiftLensViewModel);
-    // the sequences are in X50Zoom and LensHold
+    // the sequences are in Mt9681Zoom and LensHold
 
     /** DisplayManager 93 / 94 zoomStart / zoomFinish(reserved): stock ZoomStateView.getZoomCode() = 0 on the X50. */
     int ZOOM_CODE = 0;

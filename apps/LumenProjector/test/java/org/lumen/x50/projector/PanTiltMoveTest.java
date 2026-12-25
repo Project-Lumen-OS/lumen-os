@@ -157,9 +157,9 @@ public final class PanTiltMoveTest {
         assertThat(page.head().timer()).isLessThan(0L);
     }
 
-    // ------------------------------------------------------------------ X50Move, the page of the screen
+    // ------------------------------------------------------------------ PanTiltShift, the page of the screen
 
-    private final X50Move screen = new X50Move(vendor.head, vendor.hal, true, line -> { });
+    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, true, line -> { });
 
     @Test
     public void aSessionPausesTheKeystoneAfterAMoveAndGivesItBack() throws Exception {

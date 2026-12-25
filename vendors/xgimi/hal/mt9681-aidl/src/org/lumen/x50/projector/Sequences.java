@@ -6,7 +6,7 @@ import org.lumen.projector.geometry.Placement;
 
 /**
  * The stock X50 call sequences the menu runs (plain Java, host-tested). One sequence at a time on the menu's HAL thread
- * (X50Menu.halThread), never on the main thread (Gmpf refuses that).
+ * (MenuHost.halThread), never on the main thread (Gmpf refuses that).
  */
 final class Sequences {
     private Sequences() {}
@@ -540,9 +540,9 @@ final class Sequences {
      * display_aperture_blocked_by_picmode_tip). Nothing is sent when a reason is given.
      */
     static String irisRefusal(int pictureMode, int level, StockLight light) {
-        for (int m : OFFICE_MODES) if (m == pictureMode) return X50MenuTokens.R_IRIS_OFFICE;
-        if (pictureMode == PERFORMANCE_MODE) return X50MenuTokens.R_IRIS_PERFORMANCE;
-        if (light != null && light.irisOnlyF2(pictureMode) && level != IRIS_F2) return X50MenuTokens.R_IRIS_PICTURE_MODE;
+        for (int m : OFFICE_MODES) if (m == pictureMode) return MenuTokens.R_IRIS_OFFICE;
+        if (pictureMode == PERFORMANCE_MODE) return MenuTokens.R_IRIS_PERFORMANCE;
+        if (light != null && light.irisOnlyF2(pictureMode) && level != IRIS_F2) return MenuTokens.R_IRIS_PICTURE_MODE;
         return null;
     }
 

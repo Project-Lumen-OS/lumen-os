@@ -11,7 +11,7 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.projector.panel.StockSteps;
-import org.lumen.x50.projector.X50Steps;
+import org.lumen.x50.projector.Mt9681Steps;
 
 /** What a game mode gets back after the vendor put its own values on: what, in which order, how often. */
 public final class GameKeepTest {
@@ -46,7 +46,7 @@ public final class GameKeepTest {
         pick(GameHdr.HGIG);
         vendor.has.put("mapping", 1);
         vendor.has.put("pic", 2);
-        GameKeep k = of(X50Steps.steps());
+        GameKeep k = of(Mt9681Steps.steps());
         k.onTvEvent(GAME, "0,1,0");
         assertThat(after(199)).isEmpty();
         assertThat(after(5_000)).containsExactly("vrr=0", "pic=2", "contrast=0", "levels", "mapping=0", "hgig=1").inOrder();
@@ -54,7 +54,7 @@ public final class GameKeepTest {
 
     @Test
     void manyEventsMakeOnePassAndItsEchoesNone() {
-        GameKeep k = of(X50Steps.steps());
+        GameKeep k = of(Mt9681Steps.steps());
         for (int i = 0; i < 5; i++) {
             k.onTvEvent(GAME, "0,1,0");
             after(50);

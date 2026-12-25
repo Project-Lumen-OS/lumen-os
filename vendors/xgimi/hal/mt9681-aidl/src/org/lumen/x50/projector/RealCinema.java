@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * The stock feature real_cinema_mode of this unit: newsettings FeatureUtils.supportRealCinemaMode, the key of the boot
- * model's own feature.xml under {@value #CONFIG} (the folder X50SwitchScreen and AidlFeatures read), on when its value is
+ * model's own feature.xml under {@value #CONFIG} (the folder Mt9681SwitchBlank and AidlFeatures read), on when its value is
  * "1", off when the key is absent or the file cannot be read (stock's default "0").
  *
  * <p>The stock motion compensation row offers the original frame on every tree of the family that has it
@@ -62,7 +62,7 @@ final class RealCinema {
 
     /**
      * The unit's own feature.xml of {@code model}, null when the name is not a model code or the file cannot be read
-     * (also the stock keystone step of the corners, X50Corners).
+     * (also the stock keystone step of the corners, Mt9681Corners).
      */
     static String featureXml(String model) {
         if (model == null || !model.matches("[A-Z][0-9]{4}")) return null;

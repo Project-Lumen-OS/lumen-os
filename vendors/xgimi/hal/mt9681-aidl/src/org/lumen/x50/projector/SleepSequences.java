@@ -7,7 +7,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * The stock sleep's vendor sequence on the X50 family ({@link SleepHal}). Plain Java, HAL thread, host-tested
- * (X50SleepTest).
+ * (VendorSleepTest).
  */
 final class SleepSequences {
     private SleepSequences() {}

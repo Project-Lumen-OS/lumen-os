@@ -61,7 +61,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * cec-core: the wake by HDMI devices of the stock HDMI-CEC page ({@link CecHal}, newsettings signal/SignalRepository
  * setCEC / setDeviceAutoStart / isDeviceAutoStart): GmTvManager 52 setCecWakeUp, 53 getCecWakeUpState, sent only
- * through CecSequences from the page's two power rows (X50Cec) and around a power off; 58 getWakeUpSource after an STR sleep.
+ * through CecSequences from the page's two power rows (Mt9681Cec) and around a power off; 58 getWakeUpSource after an STR sleep.
  *
  * rs30-parity-picture2: the family's colour and screen pages ({@link ColorHal}): 2-point white balance GmTvManager 17..28,
  * 11-point 165 / 166 (stOneOfMultiPointWB), colour correction 117 / 118 (byte[7]), their resets 164 with the three page
@@ -69,7 +69,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * String key), the style filter's original cube 154 (the model's own path only) / 155; the original frame 160 (0, 1)
  * behind the stock mutex reads DisplayManager 24 / 57. Parcel layouts are GmpfParcels' words, written one int at a time.
  *
- * ai-mode-stock: the stock AI picture quality (X50AiPq over org.lumen.aipq.AiPq, XRMService AIPQ): GmTvManager 1
+ * ai-mode-stock: the stock AI picture quality (AiScenes over org.lumen.aipq.AiPq, XRMService AIPQ): GmTvManager 1
  * setGmTvCallback with the process's one IGmTvCallback object ({@link #tvCallbackSet}) and the AI scenes 10..17 through
  * 33 ({@link #aiSceneSet}); its reads are the menu's 34, 78, DisplayManager 5, 10 and 24.
  *
@@ -192,7 +192,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         try {
             call(GmpfCall.SET_DLP_LUMENS_LEVEL, p -> p.writeByte((byte) level), p -> null);
         } finally {
-            X50CoreLight.userChanged();                     // also after a bad answer: the vendor may have taken it
+            CoreLight.userChanged();                     // also after a bad answer: the vendor may have taken it
         }
     }
 
@@ -504,14 +504,14 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return id;
     }
 
-    /** The AI scenes of setPictureMode (EN_XGIMI_PICTURE_MODE tv 10 .. football 17), X50AiPq only. */
+    /** The AI scenes of setPictureMode (EN_XGIMI_PICTURE_MODE tv 10 .. football 17), AiScenes only. */
     static final int AI_SCENE_FIRST = 10, AI_SCENE_LAST = 17;
     /** The vendor callback interface of the GmTvManager events (stock com.xgimi.middle.jar IGmTvCallback). */
     static final String TV_CALLBACK = "xgimi.hardware.gmpf.IGmTvCallback";
 
     /**
      * GmTvManager 33 setPictureMode(0, scene): the AI scene the stock AI picture quality writes over the menu's AI 10
-     * (X50AiPq); 10..17 only (the Youku bluray modes 19 / 20 of stock AIPQ are refused: no Youku app on Lumen).
+     * (AiScenes); 10..17 only (the Youku bluray modes 19 / 20 of stock AIPQ are refused: no Youku app on Lumen).
      */
     boolean aiSceneSet(int scene) throws RemoteException {
         if (scene < AI_SCENE_FIRST || scene > AI_SCENE_LAST) {
@@ -540,7 +540,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return registerCallback(GmpfCall.SET_AUDIO_CALLBACK, AUDIO_CALLBACK, sink);
     }
 
-    // ---------------------------------------------------------------- the wall colour adaptation (X50WallColor)
+    // ---------------------------------------------------------------- the wall colour adaptation (Mt9681WallColor)
     /** The vendor callback interface of the focus events (stock com.xgimi.middle.jar IProjectorFocusCallback). */
     static final String FOCUS_CALLBACK = "xgimi.hardware.gmpf.IProjectorFocusCallback";
 
@@ -572,9 +572,9 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return call(GmpfCall.SET_AUTO_COLOR_DEFAULT, null, Parcel::readBoolean);
     }
 
-    /** Sequences.pictureModeChoose right after 33: the AI picture quality handles the app's own write (X50AiPq). */
+    /** Sequences.pictureModeChoose right after 33: the AI picture quality handles the app's own write (AiScenes). */
     @Override public void pictureModeWritten(int id) {
-        X50AiPq.afterOwnWrite(this, id);
+        AiScenes.afterOwnWrite(this, id);
     }
 
     @Override public int pictureGet(PictureItem item) throws RemoteException {
@@ -716,7 +716,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return call(GmpfCall.GET_AUDIO_OUTPUT, null, Parcel::readByte) & 0xff;
     }
 
-    /** The Dolby Vision start of the stock system UI (VideoFormatAdapter): DisplayManager 139. */
+    /** The Dolby Vision start of the stock system UI (Mt9681VideoFormat): DisplayManager 139. */
     int dolbyDefaultMode() throws RemoteException {
         return call(GmpfCall.GET_DOLBY_DEFAULT_MODE, null, Parcel::readInt);
     }
@@ -822,7 +822,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     /** GmTvManager 35 setAspectRatio(value): only the four values the stock HDMI aspect ratio row sends. */
     @Override public boolean aspectSet(int value) throws RemoteException {
-        if (X50HdmiRows.aspectToken(value) == null) throw new IllegalArgumentException("setAspectRatio " + value);
+        if (Mt9681HdmiRows.aspectToken(value) == null) throw new IllegalArgumentException("setAspectRatio " + value);
         return aspectSend(value, "aspectSet");
     }
 
@@ -863,7 +863,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     /**
      * GmTvManager 171 restoreWinByAspRatio(ratio), a 36 value only (0..2, 4..6): the screen shift's reset (21:9 5, 32:9 6)
-     * and the stock player start's display area check (lumen-hdmi AreaReset, X50AreaReset: the value 36 reads).
+     * and the stock player start's display area check (lumen-hdmi AreaReset, Mt9681AreaReset: the value 36 reads).
      */
     @Override public boolean restoreWin(int ratio) throws RemoteException {
         if (ratio < 0 || ratio > 6 || ratio == 3) throw new IllegalArgumentException("restoreWinByAspRatio " + ratio);
@@ -906,7 +906,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return call(GmpfCall.SET_VRR_MODE_ENABLE, p -> { p.writeInt(on ? 1 : 0); p.writeInt(source); }, Parcel::readInt);
     }
 
-    @Override public PictureValues picture() { return new X50PictureValues(this, this, PictureHolds.rows()); }
+    @Override public PictureValues picture() { return new Mt9681PictureValues(this, this, PictureHolds.rows()); }
 
     @Override public int gamePicture(int source) throws RemoteException {
         source("getGamePictureMode", source);
@@ -1315,7 +1315,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return call(GmpfCall.SET_DOLBY_VISION_PIC_MODE, p -> p.writeInt(mode), Parcel::readBoolean);
     }
 
-    // ---------------------------------------------------------------- the signal panel (X50SignalReader): reads only
+    // ---------------------------------------------------------------- the signal panel (Mt9681SignalReader): reads only
 
     /** GmTvManager 75 getDolbyVisionPicMode(): 0 bright, 1 dark. */
     int dolbyVisionPicMode() throws RemoteException {
@@ -1421,7 +1421,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     /** {width, height, 1/100 Hz} of the HDMI picture from 122, null without a real one. */
-    @Override public int[] signal() throws RemoteException { return X50GameSteps.signal(videoInfo()); }
+    @Override public int[] signal() throws RemoteException { return Mt9681GameSteps.signal(videoInfo()); }
 
     /**
      * Stock OtherViewModel.getDisplayColorSpace: 103 of the HDMI port with the picture mode that 34 reads; -1 without 103 when that is
@@ -1458,7 +1458,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return call(GmpfCall.GET_DISP_OUTPUT_FPS, null, Parcel::readInt);
     }
 
-    // ---------------------------------------------------------------- quick-3d-x50: the stock 3D (ThreeDHal, X50ThreeD)
+    // ---------------------------------------------------------------- quick-3d-x50: the stock 3D (ThreeDHal, Mt9681Stereo)
     // Layouts as the stock proxies of com.xgimi.middle.jar (xgimi/hardware/gmpf/IDisplayManager, IGmTvManager
     // Stub$Proxy); the format is checked against the stock values before anything is sent, as the Call's range does.
 

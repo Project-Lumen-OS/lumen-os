@@ -154,12 +154,12 @@ The family hands over the calls it already makes and its limits; Core enforces f
   it back first;
 - nothing is written while the light is the user's: an `on` or `back` of a module that holds nothing makes no HAL call.
 
-MT9681 (`X50CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s and
+MT9681 (`CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s and
 before the first dim after a change of it by the user; dim = DisplayManager 116 with bSave 0, back = the same call at
 the user level, off/on = picture mute (DM 27), pause = HDR, 3D, game, light off, a vendor DBLE turned on against a
 module's hold.
 
-## Frames (MT9681 X50ModuleCaps)
+## Frames (MT9681 ModuleCaps)
 
 No raw frame ever leaves Core. ONE capture thread (`FrameHub`, thread `LumenFrames`) captures at a fixed pace
 (`pace_ms` 40 in the limits, `rate=pace`) while any module holds a frames lease, and reduces each frame in ONE pass

@@ -26,7 +26,7 @@
         android:persistent="true"
         android:allowBackup="false"
         android:supportsRtl="true">
-        <!-- The shared quick menu D (apps/core/lumen-menu, X50Menu) and the cards of the corners, the rotation and the manual focus in
+        <!-- The shared quick menu D (apps/core/lumen-menu, MenuHost) and the cards of the corners, the rotation and the manual focus in
              their activity host: the lumen-menu module's window activity (ActivityPanelHost), translucent, own task; never an
              overlay window. -->
         <activity
@@ -73,7 +73,7 @@
             </intent-filter>
         </receiver>
         <provider
-            android:name=".X50SetupBridge"
+            android:name=".Mt9681SetupBridge"
             android:authorities="org.lumen.projector.setupbridge"
             android:exported="true"
             android:permission="org.lumen.projector.permission.SETUP_BRIDGE" />

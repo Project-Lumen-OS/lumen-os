@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-/** The optional parts of the app in a test: those of the X50 Ultra, until a test puts those of another recipe in their place (X50Unit). */
+/** The optional parts of the app in a test: those of the X50 Ultra, until a test puts those of another recipe in their place (Mt9681Unit). */
 final class Parts {
     static final ModelPart[] X50 = {
             new ZoomPart(), new LensMemoryPart(), new CornerPart(), new RotationPart(), new UniformityPart(),

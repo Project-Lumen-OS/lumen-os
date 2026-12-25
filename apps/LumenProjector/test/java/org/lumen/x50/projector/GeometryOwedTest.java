@@ -22,8 +22,8 @@ public final class GeometryOwedTest {
         return GeometryOwed.settle(vendor.hal, vendor.parts());
     }
 
-    private X50Zoom zoom() throws Exception {
-        X50Zoom z = new X50Zoom(vendor.hal, line -> { });
+    private Mt9681Zoom zoom() throws Exception {
+        Mt9681Zoom z = new Mt9681Zoom(vendor.hal, line -> { });
         z.open("test");
         z.size(null);
         return z;
@@ -31,7 +31,7 @@ public final class GeometryOwedTest {
 
     @Test
     public void aLensPageLeavesNothingWhenItCloses() throws Exception {
-        X50Zoom z = zoom();
+        Mt9681Zoom z = zoom();
         z.key(false);
         z.press(Way.UP, false);
         z.release(Way.UP);
@@ -42,7 +42,7 @@ public final class GeometryOwedTest {
 
     @Test
     public void aLensPageThatDiedIsClosedWithTheMotorFirst() throws Exception {
-        X50Zoom z = zoom();
+        Mt9681Zoom z = zoom();
         z.key(false);
         z.press(Way.UP, false);
         restart();

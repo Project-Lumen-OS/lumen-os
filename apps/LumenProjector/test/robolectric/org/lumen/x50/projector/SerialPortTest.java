@@ -64,7 +64,7 @@ public final class SerialPortTest {
             }, (f, v) -> told.add(f + "=" + v));
 
     private void command(String text, boolean onHdmi) {
-        X50Serial.write(store, SerialCommand.parse(text), MODEL, onHdmi, answers::add);
+        SerialPort.write(store, SerialCommand.parse(text), MODEL, onHdmi, answers::add);
     }
 
     private void took() { device.open.remove(0).accept(ProjectorFeatures.Result.done(MenuState.builder().build())); }

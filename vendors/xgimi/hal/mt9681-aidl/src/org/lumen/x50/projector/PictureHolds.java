@@ -49,7 +49,7 @@ final class PictureHolds {
      * in 3D (org.lumen.aipq.ThreeDBlack, the same triggers and store; PictureHoldTable.look), Turn off rainbow reduction
      * in 3D (the same engine, its own keys; PictureHoldTable.lookRbe) and Turn off Original frame rate in 3D
      * (org.lumen.aipq.ThreeDOriginalFrame; PictureHoldTable.lookFrame) and Allow original frame rate in game mode
-     * (org.lumen.aipq.GameOriginalFrame; X50GameFrame).
+     * (org.lumen.aipq.GameOriginalFrame; GameFrameRate).
      */
     static void use(PictureHold.Store s) {
         PictureHold h = new PictureHold(s);
@@ -104,7 +104,7 @@ final class PictureHolds {
         return s;
     }
 
-    /** GmTvManager 78 getHdrType: SDR 0, HDR10 1 (ProPictureSequences.HDR_SDR / HDR_HDR10, pinned by X50HeldPictureTest). */
+    /** GmTvManager 78 getHdrType: SDR 0, HDR10 1 (ProPictureSequences.HDR_SDR / HDR_HDR10, pinned by HeldPictureTest). */
     static final int SDR = 0, HDR10 = 1;
 
     /** A picture the option holds in: SDR or HDR10 (GmTvManager 78). */

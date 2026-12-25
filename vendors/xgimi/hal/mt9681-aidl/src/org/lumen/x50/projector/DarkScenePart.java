@@ -19,5 +19,5 @@ final class DarkScenePart implements ModelPart {
                 screen == FeatureId.PICTURE_DB_SUBTITLE_TOP ? SubtitleMask.TOP : SubtitleMask.BOTTOM));
     }
 
-    @Override public X50Rows rows(X50RowsEnv env) { return new X50DynamicBlackRows(env, new DarkSceneGmpf()); }
+    @Override public Mt9681Rows rows(RowsEnv env) { return new DynamicBlackRows(env, new DarkSceneGmpf()); }
 }

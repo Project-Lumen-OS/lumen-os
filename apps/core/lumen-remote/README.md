@@ -26,7 +26,7 @@ vendor HAL `IBluetoothHci/default` on X50, RS30 and Titan, same rc), so there is
 "Rebind a button": the user gives a remote or keyboard key an app or a projector action, saved on the projector
 (prefs `lumen_key_binds`, one value per Android key code, so the same key of any remote of any model does the same).
 Settings: "Remote buttons" ("Кнопки пульта") in the remote section next to the pairing row (Z9X, HB, Play 6
-SettingsActivity, X50 family `X50MenuPages` remote page).
+SettingsActivity, X50 family `Mt9681MenuPages` remote page).
 
 - Screen (`KeyBindActivity`, drawn by `KeyBindView`, logic in `KeyScreen`): "Assign a button", then "Press a button on
   the remote". A fixed key says "This button cannot be reassigned" and the screen keeps waiting. A key the user may

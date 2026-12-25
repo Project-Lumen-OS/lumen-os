@@ -13,15 +13,15 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
-import static org.lumen.x50.projector.X50MenuTokens.EYE_FOLLOW;
-import static org.lumen.x50.projector.X50MenuTokens.EYE_OFF;
-import static org.lumen.x50.projector.X50MenuTokens.EYE_ON;
+import static org.lumen.x50.projector.MenuTokens.EYE_FOLLOW;
+import static org.lumen.x50.projector.MenuTokens.EYE_OFF;
+import static org.lumen.x50.projector.MenuTokens.EYE_ON;
 
 /**
  * The switch of the eye protection for somebody whose picture LumenEyeGuard covered ({@link EyeCover}): the state is read, then
  * the stock question of the menu row ({@link Mt9681Features#question}); a model with modes lists them first. Nothing is sent
  * before the answer, and the protection goes off only after an explicit Turn off. The calls are those of the menu row
- * ({@link X50EyeRows}), also on MIRA and AURA, whose menu has no such row but whose picture can be covered too. Main thread.
+ * ({@link Mt9681EyeRows}), also on MIRA and AURA, whose menu has no such row but whose picture can be covered too. Main thread.
  */
 final class EyeCard {
     /** A vendor that has not answered by then: the card says that it waits. */
@@ -29,7 +29,7 @@ final class EyeCard {
 
     private final Context c;
     private final Ask ask;
-    private final X50EyeRows eye;
+    private final Mt9681EyeRows eye;
     private final Executor hal, main;
     private final Consumer<String> written;
     private final Runnable close;
@@ -38,7 +38,7 @@ final class EyeCard {
     private boolean calling;
 
     /** {@code written}: hears a value that the vendor took; {@code close}: takes the window away. */
-    EyeCard(Ask ask, X50EyeRows eye, Executor hal, Executor main, Consumer<String> written, Runnable close) {
+    EyeCard(Ask ask, Mt9681EyeRows eye, Executor hal, Executor main, Consumer<String> written, Runnable close) {
         this.c = ask.getContext();
         this.ask = ask;
         this.eye = eye;

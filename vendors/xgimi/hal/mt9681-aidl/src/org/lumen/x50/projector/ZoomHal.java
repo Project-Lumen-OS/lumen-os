@@ -3,7 +3,7 @@ package org.lumen.x50.projector;
 
 /**
  * The vendor calls of the zoom and of the lens shift, of the part zoom, beside the ones that every model has. One method per call with
- * stock values only; the order is X50Zoom's and LensHold's.
+ * stock values only; the order is Mt9681Zoom's and LensHold's.
  */
 interface ZoomHal extends Hal {
     int zoomStart() throws Exception;
@@ -19,19 +19,19 @@ interface ZoomHal extends Hal {
     /** DisplayManager 190 GetCurrentZoomLimitStep: {ret, limit, digital}. */
     int[] zoomLimitStep() throws Exception;
 
-    /** DisplayManager 95 setOpticalZoomStep(step), only from X50Zoom.press. */
+    /** DisplayManager 95 setOpticalZoomStep(step), only from Mt9681Zoom.press. */
     int zoomOptical(int step) throws Exception;
 
-    /** DisplayManager 96 setDigitalZoomStep(step), only from X50Zoom.press. */
+    /** DisplayManager 96 setDigitalZoomStep(step), only from Mt9681Zoom.press. */
     int zoomDigital(int step) throws Exception;
 
-    /** DisplayManager 189 SetOpticalZoomLimitStep(step), only from X50Zoom.press. */
+    /** DisplayManager 189 SetOpticalZoomLimitStep(step), only from Mt9681Zoom.press. */
     int zoomLimit(int step) throws Exception;
 
     /** DisplayManager 63 zoomControl(q, 10) for q 11 / 12 / 13, (18, 1) for q 18: the stock reads. */
     int zoomQuery(int q) throws Exception;
 
-    /** ProjectorFocusManager 3 autoFocus(47): only from X50Zoom.close (owner unban, unbanned_lumenprojector.tsv). */
+    /** ProjectorFocusManager 3 autoFocus(47): only from Mt9681Zoom.close (owner unban, unbanned_lumenprojector.tsv). */
     void zoomAutoFocus() throws Exception;
 
     /** ProjectorFocusManager 94 getShiftProfessionalMode. */

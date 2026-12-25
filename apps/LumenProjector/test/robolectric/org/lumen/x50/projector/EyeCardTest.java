@@ -82,7 +82,7 @@ public final class EyeCardTest {
         ask = new Ask(a, LumenTheme.DARK);
         a.setContentView(ask);
         Executor hal = r -> { if (waiting == null) r.run(); else waiting.add(r); }, main = new Handler(Looper.getMainLooper())::post;
-        X50EyeRows eye = new Mt9681Features(vendor, null, null, null, null, null, null, null, (k, v) -> sent.add(k + "=" + v), "G0111", "", hal, main,
+        Mt9681EyeRows eye = new Mt9681Features(vendor, null, null, null, null, null, null, null, (k, v) -> sent.add(k + "=" + v), "G0111", "", hal, main,
                 null, options).eye();
         new EyeCard(ask, eye, hal, main, written::add, () -> closed = true).open();
         idle(100);

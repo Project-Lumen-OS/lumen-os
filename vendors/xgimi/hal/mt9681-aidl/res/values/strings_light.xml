@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The refusal under Boost (X50MenuTokens.R_BOOST). -->
+<!-- The refusal under Boost (MenuTokens.R_BOOST). -->
 <resources>
     <string name="light_boost">@string/lumen_boost</string>
 </resources>

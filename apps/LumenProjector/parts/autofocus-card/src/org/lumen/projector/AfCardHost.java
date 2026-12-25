@@ -8,7 +8,7 @@ import android.view.View;
  * What the one autofocus card ({@link AfCardOverlay}) needs from the projector app that shows it: the vendor's three
  * focus status calls on the app's HAL thread, the card's window and the app's own screens around it. One port, so the
  * card, its timing and its key rules are the same code on every family: the HalController apps (Z9X, HB) answer
- * through ControllerAfCardHost, the MT9681 app (X50, TITAN, RS30, MIRA, AURA) through its HAL adapter (X50AfCard).
+ * through ControllerAfCardHost, the MT9681 app (X50, TITAN, RS30, MIRA, AURA) through its HAL adapter (Mt9681AfCardHost).
  * Every method except the three sends runs on the main thread.
  */
 public interface AfCardHost {

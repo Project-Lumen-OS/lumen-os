@@ -76,10 +76,10 @@ final class PictureHoldTable {
      */
     static boolean antiRbeWrite(Hal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
         boolean[] now = {false};
-        Keep.Action rbe = () -> now[0] = PictureSequences.antiRbeSet(p, on);
+        VendorSideEffects.Action rbe = () -> now[0] = PictureSequences.antiRbeSet(p, on);
         if (pro != null && PictureHolds.rows().contains(FeatureId.PICTURE_COLOR_TEMP)
                 && ProPictureSequences.colorTempAllowed(h.pictureMode())) {
-            Keep.across(pro::lightMode, pro::lightModeSet, rbe);            // the vendor resets it
+            VendorSideEffects.across(pro::lightMode, pro::lightModeSet, rbe);            // the vendor resets it
         } else {
             rbe.run();
         }
@@ -93,7 +93,7 @@ final class PictureHoldTable {
      * reduction, so the user's DBLE and Turn off DBLE in 3D are not moved by it).
      */
     private static void antiRbeBorrow(Hal h, PictureHal p, ProPictureHal pro, boolean on) throws Exception {
-        Keep.Action rbe = () -> antiRbeWrite(h, p, pro, on);
+        VendorSideEffects.Action rbe = () -> antiRbeWrite(h, p, pro, on);
         if (dble(h, pro) == null || !PictureHolds.video(pro.hdrType()) || !Sequences.dynamicBlackAllowed(h.pictureMode())) {
             rbe.run();
             return;
@@ -103,7 +103,7 @@ final class PictureHoldTable {
             rbe.run();
             return;
         }
-        Keep.across(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), rbe);
+        VendorSideEffects.across(h::dynamicBlack, v -> Sequences.dynamicBlackSet(h, v == 1), rbe);
     }
 
     /**

@@ -41,7 +41,7 @@ public final class EyeCardActivity extends Activity {
         FeatureStore store = ProjectorMenu.store(this);
         Ask ask = new Ask(this, LumenTheme.DARK);
         setContentView(ask);
-        new EyeCard(ask, ((Mt9681Features) store.device()).eye(), X50Menu.halThread(), X50Menu.mainThread(),
+        new EyeCard(ask, ((Mt9681Features) store.device()).eye(), MenuHost.halThread(), MenuHost.mainThread(),
                 v -> store.wrote(FeatureId.EYE, v, FeatureStore.Origin.KEY), this::finish).open();
     }
 

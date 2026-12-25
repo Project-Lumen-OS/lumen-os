@@ -7,7 +7,7 @@
 # picture_anti_rbe_entrance (standard / enhanced, DisplayManager 204 / 206); each only on a firmware with its calls.
 H0061 H0062 H0063	rows	settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom keystone.color_uniformity picture.anti_rbe_mode
 # original_frame, af_tips: as on the X50. ai_contrast_in_hdr: this settings app leaves the AI contrast switch in the menu while HDR plays, from
-# V1.3.38 on (X50FirmwareRows.aiContrastInHdr); that of every other family model hides it there.
+# V1.3.38 on (FirmwareRows.aiContrastInHdr); that of every other family model hides it there.
 H0061 H0062 H0063	traits	dolby_modes original_frame af_tips ai_contrast_in_hdr
 # picture_gamut_diana: no Adobe RGB
 H0061 H0062 H0063	picture.gamut	native bt2020 p3 bt709

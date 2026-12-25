@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Ui;
  */
 public final class SubtitleMaskActivity extends ToolActivity {
     static final String EXTRA_REGION = "region";
-    /** The menu's row to go back to (X50Menu.AndroidSide.open), run once when the page closes with BACK. */
+    /** The menu's row to go back to (MenuHost.AndroidSide.open), run once when the page closes with BACK. */
     static Runnable sBack;
 
     private static final String PREFS = "subtitle_mask", INTRO = "intro_";

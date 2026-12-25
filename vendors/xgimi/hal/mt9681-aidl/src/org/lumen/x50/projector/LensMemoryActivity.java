@@ -40,7 +40,7 @@ import org.lumen.ui.theme.Ui;
  * the calls, and the page finishes at once on a model whose menu layer has no zoom.memory row or whose firmware has not.
  */
 public final class LensMemoryActivity extends android.app.Activity {
-    /** The menu's row to go back to (X50Menu.AndroidSide.open), run once when the page closes with BACK. */
+    /** The menu's row to go back to (MenuHost.AndroidSide.open), run once when the page closes with BACK. */
     static Runnable sBack;
 
     /** Width of the list. */
@@ -97,7 +97,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         if (!Unit.known() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
                 || !Mt9681Features.featuresOf(Unit.model(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
-                || !EyeCover.allows(this, "lens memory") || X50Card.refused(this)) {
+                || !EyeCover.allows(this, "lens memory") || Mt9681Card.refused(this)) {
             finish();
             return;
         }

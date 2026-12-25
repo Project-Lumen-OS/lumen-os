@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The stock screen displacement with its pan-tilt head ({@link X50Move}), plain Java over {@link PanTiltHal}: newsettings
+ * The stock screen displacement with its pan-tilt head ({@link PanTiltShift}), plain Java over {@link PanTiltHal}: newsettings
  * v1.1.42 keystone/view/zoommove/displacement/PtzViewModel (init, onKey, setArrowTint, close) as the RS30 runs it
  * (support_zoom_and_displacement_type 2 = supportPtzDisplace, support_pantilt_type 1). A DPAD key DOWN (and each repeat)
  * first asks translationKst(d, true); when the picture can move it moves one step (translationKst(d, false)); at its

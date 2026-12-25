@@ -42,7 +42,7 @@ final class MovingVendor implements InvocationHandler {
 
     /** What the pages of the lens and the head can owe. */
     java.util.List<OwedCalls.Close> parts() {
-        List<OwedCalls.Close> all = new ArrayList<>(X50Zoom.owed(hal));
+        List<OwedCalls.Close> all = new ArrayList<>(Mt9681Zoom.owed(hal));
         all.addAll(PanTiltMove.owed(head));
         return all;
     }

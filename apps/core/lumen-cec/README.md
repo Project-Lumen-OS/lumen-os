@@ -25,7 +25,7 @@ HDMI device) are read and written. The page has no model check.
 | projector | driver | rows | power switches |
 |---|---|---|---|
 | Z9X, RS 20 line, Z9X HB, Play 6 | `CecSwitches` | all | the settings of Android |
-| MT9681 (X50, TITAN, RS30, MIRA, AURA, S9 Ultra Max) | `X50Cec` of the adapter | stock `signal_setting_control_cec`: HDMI-CEC on, turn on with an HDMI device, switch to a device, a note under each of the first two, none grey while HDMI-CEC is off | the stock calls of newsettings `SignalRepository.setCEC` / `setDeviceAutoStart` (settings of Android and GmTvManager 52, read 53) |
+| MT9681 (X50, TITAN, RS30, MIRA, AURA, S9 Ultra Max) | `Mt9681Cec` of the adapter | stock `signal_setting_control_cec`: HDMI-CEC on, turn on with an HDMI device, switch to a device, a note under each of the first two, none grey while HDMI-CEC is off | the stock calls of newsettings `SignalRepository.setCEC` / `setDeviceAutoStart` (settings of Android and GmTvManager 52, read 53) |
 
 A projector app uses the module with `module lumen-cec` in its recipe (after `module lumen-menu`) and gives
 `CecPage.of(app, menu, driver)` for `settings.cec` from its menu pages.

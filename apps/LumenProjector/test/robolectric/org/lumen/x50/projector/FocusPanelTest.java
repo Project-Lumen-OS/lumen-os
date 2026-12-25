@@ -43,7 +43,7 @@ public final class FocusPanelTest {
 
     @After public void free() {
         GeometryOwner.keystone(() -> false);
-        X50Menu.host(app).dismissAll();
+        MenuHost.host(app).dismissAll();
         settle();
         if (window != null) window.pause().stop().destroy();
         settle();

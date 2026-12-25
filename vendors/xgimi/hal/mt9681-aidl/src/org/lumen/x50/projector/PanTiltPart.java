@@ -24,9 +24,9 @@ final class PanTiltPart implements ModelPart {
 
         static {
             PanTiltGmpf g = new PanTiltGmpf();
-            X50Move move = new X50Move(g, g, true, line -> Log.i(Unit.TAG, "screen shift: " + line));
-            move.timer(X50Card.motor(move.motor(), "pan-tilt head", move.motor()::timeUp)::arm);
-            VENDOR = new X50Card<>(move);
+            PanTiltShift move = new PanTiltShift(g, g, true, line -> Log.i(Unit.TAG, "screen shift: " + line));
+            move.timer(Mt9681Card.motor(move.motor(), "pan-tilt head", move.motor()::timeUp)::arm);
+            VENDOR = new Mt9681Card<>(move);
         }
     }
 
@@ -50,7 +50,7 @@ final class PanTiltPart implements ModelPart {
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
         if (!ModelMenu.of(Unit.model()).has(FeatureId.ZOOM_MOVE) || !EyeCover.allows(app, "screen shift")) return false;
-        return ZoomPanel.open(app, X50Menu.host(app), Head.VENDOR, KIND, back);
+        return ZoomPanel.open(app, MenuHost.host(app), Head.VENDOR, KIND, back);
     }
 
     @Override public List<OwedCalls.Close> owed() { return PanTiltMove.owed(new PanTiltGmpf()); }

@@ -85,7 +85,7 @@ public final class VendorEventsTest {
         ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
         nothingLeft();
         vendor = new Process();
-        X50VendorEvents.install(connected::add);
+        VendorEvents.install(connected::add);
     }
 
     @After public void nothingLeft() {
@@ -122,12 +122,12 @@ public final class VendorEventsTest {
 
     @Test public void theyAreSentOnceForEachVendorProcess() {
         run(0);
-        X50VendorEvents.onScreenOn();
+        VendorEvents.onScreenOn();
         run(200);
         assertThat(CALLS).hasSize(2);
         die();
         vendor = new Process();
-        X50VendorEvents.onScreenOn();                          // the start after the death runs first
+        VendorEvents.onScreenOn();                          // the start after the death runs first
         run(200);
         assertThat(CALLS).hasSize(4);
         assertThat(connected).containsExactly(true, true);
@@ -140,7 +140,7 @@ public final class VendorEventsTest {
         die();
         run(1);
         vendor = new Process();
-        X50VendorEvents.onScreenOn();
+        VendorEvents.onScreenOn();
         run(200);
         assertThat(CALLS).containsExactly("IGmAudioManager 1", "IGmTvManager 1").inOrder();
         assertThat(connected).containsExactly(true, false).inOrder();

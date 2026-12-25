@@ -12,7 +12,7 @@ import java.util.function.Consumer;
  * How a family sleeps: all that differs behind the one power key ({@link PowerKey}), the one set of power actions
  * ({@link PowerActions}) and the one sleep timer ({@link SleepTimer}). The families with a wake curtain share
  * {@link CurtainSleep} (the gmpf families {@link StandbySleep}, the Play 6 Play6Sleep), the MT9681 family sleeps by the
- * stock power key (X50KeySleep) and has no curtain, which the answers here stand for. Main thread, but where it says so.
+ * stock power key (Mt9681SleepPath) and has no curtain, which the answers here stand for. Main thread, but where it says so.
  */
 public interface SleepPath {
     /**

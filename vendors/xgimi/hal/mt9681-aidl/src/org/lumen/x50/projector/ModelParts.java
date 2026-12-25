@@ -31,13 +31,13 @@ final class ModelParts {
         return false;
     }
 
-    static X50Rows[] rows(X50RowsEnv env) {
-        List<X50Rows> all = new ArrayList<>();
+    static Mt9681Rows[] rows(RowsEnv env) {
+        List<Mt9681Rows> all = new ArrayList<>();
         for (ModelPart p : Parts.ALL) {
-            X50Rows r = p.rows(env);
+            Mt9681Rows r = p.rows(env);
             if (r != null) all.add(r);
         }
-        return all.toArray(new X50Rows[0]);
+        return all.toArray(new Mt9681Rows[0]);
     }
 
     static void start(Context app) {

@@ -39,7 +39,7 @@ libxgimi.so, the white balance, porting and MediaTek TV libraries, the Mali, Wi-
 firmware), the settings app (a PJLink node the menu does not offer) and fourteen files of xgimiconfig/G0155. One of them
 decides a menu rule: feature.xml `support_vrr_only_at_top_speed` is true on v1.1.42 and false from v1.1.66 (VRR at any
 game speed; the same xhplayer MutexManager and libxgimi rule read it). The game menu reads that key from the unit's own
-file at start (`GameMenu.Io.vrrTopSpeed`, on this family `X50GameMenu.vrrTopSpeed`), so one image refuses VRR below Turbo on
+file at start (`GameMenu.Io.vrrTopSpeed`, on this family `Mt9681GameMenu.vrrTopSpeed`), so one image refuses VRR below Turbo on
 v1.1.42 and allows it on v1.1.66 and v1.1.78, as each stock does; the profile's true is kept only when the file cannot
 be read. The other files (xgimipq.db settings_t_chain rows 41 / 42 / 210, aperture.ini, the DLP dispcomm / disppatch /
 dynamicBlack files, the temperature tables, the keypad MCU image, the edid20_non_hrr EDIDs with one extension block less)

@@ -12,11 +12,11 @@ import org.lumen.projector.ui.PanelHost;
 
 /** The shared menu on the MT9681 family: its windows are activities, and nothing of it opens over the eye protection. */
 public final class Mt9681Menu implements MenuParts {
-    @Override public ProjectorFeatures features(Context app) { return X50Menu.newFeatures(app); }
+    @Override public ProjectorFeatures features(Context app) { return MenuHost.newFeatures(app); }
 
-    @Override public MenuController.Pages pages(Context app, ProjectorFeatures f) { return new X50MenuPages(app); }
+    @Override public MenuController.Pages pages(Context app, ProjectorFeatures f) { return new Mt9681MenuPages(app); }
 
-    @Override public PanelHost windows(Context app) { return X50Menu.host(app); }
+    @Override public PanelHost windows(Context app) { return MenuHost.host(app); }
 
     /** Over the cover its card opens in place of the menu, whatever was asked for. */
     @Override public boolean mayOpen(Context app) {

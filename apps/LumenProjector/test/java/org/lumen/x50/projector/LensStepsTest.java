@@ -23,7 +23,7 @@ public final class LensStepsTest {
 
     private final MovingVendor vendor = new MovingVendor();
     private final List<Long> waits = new ArrayList<>();
-    private final X50Zoom zoom = new X50Zoom(vendor.hal, line -> { });
+    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, line -> { });
     private final CardVendor<ZoomIo> thread = new CardVendor<ZoomIo>() {
         @Override public boolean ready() { return true; }
 

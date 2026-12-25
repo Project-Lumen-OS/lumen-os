@@ -35,7 +35,7 @@ public final class Mt9681Keys implements KeyActions {
     /** Posts; the stop goes out only while the lens may move. */
     @Override public void motorStop(Context c) { Focuser.stop(); }
 
-    @Override public LampOff lampOff(Context c) { return X50LampOff.get(c); }
+    @Override public LampOff lampOff(Context c) { return Mt9681LampOff.get(c); }
 
     @Override public boolean power(Context c, KeyEvent ev, boolean beganAsleep) {
         if (!beganAsleep) HdmiWake.onUserKey();
@@ -82,7 +82,7 @@ public final class Mt9681Keys implements KeyActions {
     /** The menu's row, with its checks and its question; a refusal says its reason. */
     @Override public void keystone(Context c) {
         ProjectorMenu.store(c).run(FeatureId.KEYSTONE_AK_NOW, FeatureStore.Origin.KEY, a -> {
-            if (!a.done()) X50Menu.host(c).toast(text(c, a.note));
+            if (!a.done()) MenuHost.host(c).toast(text(c, a.note));
         });
     }
 

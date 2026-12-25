@@ -28,7 +28,7 @@ public final class ModuleDbleTest {
 
         @Override public void back() { sent.add("back"); }
     }, vendorThread::add, () -> time);
-    private final X50ModuleCaps caps = new X50ModuleCaps(null, lease, () -> time, c -> { }, () -> false, () -> "high", () -> "");
+    private final ModuleCaps caps = new ModuleCaps(null, lease, () -> time, c -> { }, () -> false, () -> "high", () -> "");
 
     private boolean busy(String module, Map<String, Object> args) { return (boolean) caps.dble("off", args, module).get("busy"); }
 

@@ -24,7 +24,7 @@ interface ModelPart {
     default boolean open(Context app, FeatureId screen, Runnable back) { return false; }
 
     /** Its section of the menu, null for a part without rows of its own. */
-    default X50Rows rows(X50RowsEnv env) { return null; }
+    default Mt9681Rows rows(RowsEnv env) { return null; }
 
     /** Process start, on a projector of the family. */
     default void start(Context app) {}

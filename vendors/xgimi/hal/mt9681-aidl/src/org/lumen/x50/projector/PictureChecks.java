@@ -14,7 +14,7 @@ import org.lumen.aipq.PictureHold;
 final class PictureChecks {
     private PictureChecks() {}
 
-    /** The app's checks (X50AiPq), for the trigger a menu write raises (an iris the user set); null until installed. */
+    /** The app's checks (AiScenes), for the trigger a menu write raises (an iris the user set); null until installed. */
     private static volatile PictureHold.Later sLater;
 
     static void checks(PictureHold.Later later) { sLater = later; }

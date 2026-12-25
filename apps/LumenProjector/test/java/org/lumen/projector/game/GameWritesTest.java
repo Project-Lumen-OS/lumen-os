@@ -15,7 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.projector.panel.StockSteps;
-import org.lumen.x50.projector.X50Steps;
+import org.lumen.x50.projector.Mt9681Steps;
 
 /** What the vendors of the three families with a game menu are sent for a speed and for each item, when, and when not. */
 public final class GameWritesTest {
@@ -136,7 +136,7 @@ public final class GameWritesTest {
     @Test
     void theX50ResetsTheKeystoneBeforeTopSpeed() {
         vendor.has.put("contrast", 0);
-        speed(on(X50Steps.steps()), GameState.TOP);
+        speed(on(Mt9681Steps.steps()), GameState.TOP);
         lane.run(5_000);
         assertThat(vendor.writes()).containsExactly("keystone reset", "speed=3", "vrr=0", "pic=0", "contrast=0").inOrder();
         assertThat(ends).containsExactly(GameState.TOP);
@@ -144,7 +144,7 @@ public final class GameWritesTest {
 
     @Test
     void theX50SendsOnlyWhatChanges() {
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         vendor.has.put("speed", GameState.TOP);
         speed(w, GameState.TOP);
         lane.run(5_000);
@@ -162,7 +162,7 @@ public final class GameWritesTest {
     @Test
     void aModelWithoutTheKeystoneCallGetsTheSpeedAlone() {
         vendor.silent.add("keystone");
-        for (GameSteps s : List.of(StockSteps.hidl(), StockSteps.aidl(), X50Steps.steps())) {
+        for (GameSteps s : List.of(StockSteps.hidl(), StockSteps.aidl(), Mt9681Steps.steps())) {
             vendor.has.put("speed", GameState.BASIC);
             speed(on(s), GameState.TOP);
             lane.run(5_000);
@@ -190,7 +190,7 @@ public final class GameWritesTest {
     @Test
     void theHalThreadIsFreeWhileTheVendorAppliesTheSpeed() {
         vendor.speedTakes = 4_300;
-        for (GameSteps s : List.of(StockSteps.hidl(), StockSteps.aidl(), X50Steps.steps())) {
+        for (GameSteps s : List.of(StockSteps.hidl(), StockSteps.aidl(), Mt9681Steps.steps())) {
             vendor.has.put("speed", GameState.BASIC);
             speed(on(s), GameState.TOP);
             lane.run(1_000);
@@ -245,7 +245,7 @@ public final class GameWritesTest {
     @Test
     void anItemIsWrittenOnlyAfterItsGetterAnswered() {
         for (GameItem i : EnumSet.complementOf(EnumSet.of(GameItem.SPEED))) {
-            on(X50Steps.steps()).item(i, i == GameItem.SOUND ? 191 : 1, 1, (h, back) -> ends.add(back));
+            on(Mt9681Steps.steps()).item(i, i == GameItem.SOUND ? 191 : 1, 1, (h, back) -> ends.add(back));
             lane.run(5_000);
             assertWithMessage("%s", i).that(vendor.writes()).isEmpty();
         }
@@ -263,11 +263,11 @@ public final class GameWritesTest {
                 {GameItem.SOUND, 194, "snd=194"}, {GameItem.COLOR_SPACE, 7, "cs=7"}, {GameItem.FREE_SYNC, 1, "fs=1"}, {GameItem.ASPECT, 5, "ar=5"}};
         vendor.has.put("cs", 4);
         for (Object[] r : rows) {
-            item(on(X50Steps.steps()), (GameItem) r[0], (Integer) r[1]);
+            item(on(Mt9681Steps.steps()), (GameItem) r[0], (Integer) r[1]);
             assertWithMessage("%s", r[0]).that(vendor.writes()).containsExactly(r[2]);
             assertWithMessage("%s", r[0]).that(ends.remove(0)).isEqualTo(r[1]);
         }
-        item(on(X50Steps.steps()), GameItem.PICTURE, 4);
+        item(on(Mt9681Steps.steps()), GameItem.PICTURE, 4);
         assertWithMessage("the style, then the user's contrast over its own").that(vendor.writes()).containsExactly("pic=4", "contrast=0").inOrder();
         assertThat(vendor.has.get("contrast in the picture")).isEqualTo(0);
     }
@@ -298,7 +298,7 @@ public final class GameWritesTest {
 
     @Test
     void anItemThatTheVendorDoesNotTakeIsClosedUntilTheNextBoot() {
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         vendor.deaf.add("vrr");
         long began = lane.now;
         List<Long> at = new ArrayList<>();
@@ -312,7 +312,7 @@ public final class GameWritesTest {
         vendor.calls();
         item(w, GameItem.VRR, 1);
         assertWithMessage("an answer in between opens it no more").that(vendor.writes()).isEmpty();
-        item(on(X50Steps.steps()), GameItem.VRR, 1);
+        item(on(Mt9681Steps.steps()), GameItem.VRR, 1);
         assertThat(vendor.writes()).containsExactly("vrr=1");
         GameWrites z9x = on(StockSteps.hidl());
         vendor.deaf.add("ar");
@@ -339,7 +339,7 @@ public final class GameWritesTest {
     void theHdrItemTakesOnlyHdr10AndKeepsThePickOfAGame() {
         Mem mem = new Mem();
         GameHdr.install(mem);
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         item(w, GameItem.HDR, GameHdr.HGIG);
         assertThat(vendor.writes()).containsExactly("mapping=0", "hgig=1").inOrder();
         assertThat(mem.pick).isEqualTo(GameHdr.HGIG);
@@ -361,7 +361,7 @@ public final class GameWritesTest {
     void aReadKeepsWhatIsNoAnswerOut() {
         vendor.has.putAll(Map.of("vrr", -1, "pic", -1, "snd", 0, "cs", 5, "ar", 3, "sr", 2, "mapping", 7));
         vendor.silent.add("fs");
-        GameRead r = on(X50Steps.steps()).read(vendor, 1);
+        GameRead r = on(Mt9681Steps.steps()).read(vendor, 1);
         assertThat(r.value(GameItem.VRR)).isEqualTo(0);
         assertThat(r.raw(GameItem.PICTURE)).isEqualTo(-1);
         assertThat(r.value(GameItem.PICTURE)).isEqualTo(0);
@@ -390,13 +390,13 @@ public final class GameWritesTest {
     @Test
     void theFrameCounterAsksThePanelWhileVrrRuns() {
         vendor.has.put("output rate", 97);
-        assertThat(on(X50Steps.steps()).fps(vendor, 1)).isEqualTo(120);
+        assertThat(on(Mt9681Steps.steps()).fps(vendor, 1)).isEqualTo(120);
         vendor.has.put("vrr", 1);
-        assertThat(on(X50Steps.steps()).fps(vendor, 1)).isEqualTo(97);
+        assertThat(on(Mt9681Steps.steps()).fps(vendor, 1)).isEqualTo(97);
         assertThat(on(StockSteps.aidl()).fps(vendor, 1)).isEqualTo(97);
         assertWithMessage("the Z9X has no such call").that(on(StockSteps.hidl()).fps(vendor, 1)).isEqualTo(120);
         vendor.has.put("output rate", 0);
-        assertThat(on(X50Steps.steps()).fps(vendor, 1)).isEqualTo(-1);
+        assertThat(on(Mt9681Steps.steps()).fps(vendor, 1)).isEqualTo(-1);
         vendor.signal = null;
         assertThat(on(StockSteps.hidl()).fps(vendor, 1)).isEqualTo(-1);
     }
@@ -414,25 +414,25 @@ public final class GameWritesTest {
     @Test
     void theVendorsOwnStartGetsVrrTheStyleAndTheContrastAgain() {
         vendor.has.putAll(Map.of("vrr", 1, "pic", 2, "contrast", 0, "contrast in the picture", 1));
-        assertThat(reassert(on(X50Steps.steps()), 1)).startsWith("sent vrr pic");
+        assertThat(reassert(on(Mt9681Steps.steps()), 1)).startsWith("sent vrr pic");
         assertThat(vendor.writes()).containsExactly("vrr=1", "pic=2", "contrast=0").inOrder();
         assertThat(vendor.has.get("contrast in the picture")).isEqualTo(0);
         vendor.has.put("pic", 9);
-        assertThat(reassert(on(X50Steps.steps()), 1)).startsWith("sent vrr |");
+        assertThat(reassert(on(Mt9681Steps.steps()), 1)).startsWith("sent vrr |");
         assertThat(vendor.writes()).containsExactly("vrr=1", "contrast=0").inOrder();
         vendor.runs = false;
-        assertThat(reassert(on(X50Steps.steps()), 1)).startsWith("game mode off");
+        assertThat(reassert(on(Mt9681Steps.steps()), 1)).startsWith("game mode off");
         vendor.runs = true;
-        assertThat(reassert(on(X50Steps.steps()), 2)).startsWith("nothing sent");
+        assertThat(reassert(on(Mt9681Steps.steps()), 2)).startsWith("nothing sent");
         lane.away = true;
-        assertThat(reassert(on(X50Steps.steps()), 1)).startsWith("nothing sent");
+        assertThat(reassert(on(Mt9681Steps.steps()), 1)).startsWith("nothing sent");
         assertThat(vendor.writes()).isEmpty();
     }
 
     @Test
     void theUsersOwnValuesOfTheGamePictureLeadOverTheStyle() {
         GamePicture.installOwn(new Mem());
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         vendor.has.put("pic", 2);
         GamePicture.edited(1, 1, false);
         assertThat(reassert(w, 1)).contains("no pic");
@@ -467,7 +467,7 @@ public final class GameWritesTest {
         Mem mem = new Mem();
         GameHdr.install(mem);
         vendor.has.put("mapping", 1);
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         assertThat(hdrKeep(w)).startsWith("kept");
         assertWithMessage("nothing is read without a pick").that(vendor.calls()).isEmpty();
         mem.pick = GameHdr.HGIG;
@@ -491,7 +491,7 @@ public final class GameWritesTest {
 
     @Test
     void aWidePictureMovesWithinThePanel() {
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         vendor.has.put("ar", 5);
         vendor.area = new int[] {8, 257, 3832, 1646};
         assertThat(w.shift(vendor, GameWrites.SHIFT_READ, 1, 0)).isEqualTo(new int[] {8, 257, 3832, 1646, 2160});
@@ -506,7 +506,7 @@ public final class GameWritesTest {
 
     @Test
     void anythingElseIsNotShifted() {
-        GameWrites w = on(X50Steps.steps());
+        GameWrites w = on(Mt9681Steps.steps());
         for (int ratio : new int[] {2, 1, 3}) {
             vendor.has.put("ar", ratio);
             assertThat(w.shift(vendor, GameWrites.SHIFT_RESET, 1, 0)).isNull();

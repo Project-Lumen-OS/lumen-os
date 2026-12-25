@@ -208,7 +208,7 @@ final class PictureSequences {
     /**
      * Stock PictureFactory PICTURE_IMAGE_AI_CONTRAST: the row is gone while HDR content plays (isPlayingHdr), on the
      * X50 and the RS30 alike; Lumen reads it as getHdrType != 0 (ProPictureSequences.sdrRowsShown). The TITANs keep it
-     * from v1.3.38 on (X50FirmwareRows.aiContrastInHdr).
+     * from v1.3.38 on (FirmwareRows.aiContrastInHdr).
      */
     static boolean aiContrastShown(int hdrType) {
         return ProPictureSequences.sdrRowsShown(hdrType);
@@ -238,7 +238,7 @@ final class PictureSequences {
      * Stock SettingMutexManager picture_gamut_diana / _athenaultra after the office rule: refused while Boost is on
      * (BrightnessManager.isBoostMode, DisplayManager 152 reads 1) unless the feature support_colorspace_boost is true.
      * That key is true on the RS30 (which has no Boost either) and absent on the X50 and Titan, so the rule is read only
-     * on a model with the Boost step that may send 152 (X50PictureRows.boostRead). {@code lensDispMode}: the 152 read.
+     * on a model with the Boost step that may send 152 (Mt9681PictureRows.boostRead). {@code lensDispMode}: the 152 read.
      */
     static boolean gamutBoostRefused(int lensDispMode) {
         return lensDispMode == Hal.LENS_DISP_BOOST;

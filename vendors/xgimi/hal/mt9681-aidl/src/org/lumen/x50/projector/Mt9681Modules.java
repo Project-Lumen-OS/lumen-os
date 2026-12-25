@@ -92,27 +92,27 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("GeometryOwed", () -> GeometryOwed.install(OwedStore.calls(app))));
         // the user's option Same contrast and DBLE everywhere
         s.add(ModuleStep.of("PictureHolds", () -> PictureHolds.use(new PictureHoldStore(app))));
-        s.add(ModuleStep.of("Mt9681Light", () -> Mt9681Light.install(app)));
-        s.add(ModuleStep.of("settle geometry", () -> X50Menu.halThread().execute(() -> settleGeometry(SETTLE_TRIES))));
+        s.add(ModuleStep.of("Mt9681Core", () -> Mt9681Core.install(app)));
+        s.add(ModuleStep.of("settle geometry", () -> MenuHost.halThread().execute(() -> settleGeometry(SETTLE_TRIES))));
         s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
         // the vendor's focus events (stock SystemUI at its start): the auto keystone screen, the autofocus card, the wall colour
-        s.add(ModuleStep.of("X50FocusEvents", () -> X50FocusEvents.install(app)));
+        s.add(ModuleStep.of("FocusEvents", () -> FocusEvents.install(app)));
         s.add(ModuleStep.of("EyeSwitch", () -> EyeSwitch.follow("process start")));
         s.add(ModuleStep.of("screensaver at idle", () -> new Thread(() -> screensaverAtIdleOnce(app), "lumen-screensaver-idle").start()));
         // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it off, the
         // next start puts it back; before it, once after an update, the stock defaults of the switches
-        s.add(ModuleStep.of("CecVendorWake", () -> CecVendorWake.install(app, X50Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
+        s.add(ModuleStep.of("CecVendorWake", () -> CecVendorWake.install(app, Mt9681Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
                 () -> CecStockDefaults.applyOnce(app))));
         s.add(ModuleStep.of("AudioPath", () -> AudioPath.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
             @Override public boolean earcLinked() { return EarcLink.linked(); }
         })));
-        s.add(ModuleStep.of("HdmiRelink", () -> HdmiRelink.install(app, new X50RelinkHost())));
+        s.add(ModuleStep.of("HdmiRelink", () -> HdmiRelink.install(app, new Mt9681RelinkHost())));
         // Core API 8: the CEC history and the inputs' EDID, read only
         s.add(ModuleStep.of("HdmiCoreCaps", HdmiCoreCaps::install));
-        s.add(ModuleStep.of("HdmiAudio", () -> HdmiAudio.install(app, X50RelinkHost.audioSource())));
-        s.add(ModuleStep.of("X50InputWindow", () -> X50InputWindow.install(app)));
+        s.add(ModuleStep.of("HdmiAudio", () -> HdmiAudio.install(app, Mt9681RelinkHost.audioSource())));
+        s.add(ModuleStep.of("Mt9681InputWindow", () -> Mt9681InputWindow.install(app)));
         s.add(ModuleStep.of("SourceFollow", () -> SourceFollow.install(app)));
         // the vendor's audio events to the audio HAL, as the stock system service
         s.add(ModuleStep.of("VendorAudioRelay", () -> VendorAudioRelay.install(app)));
@@ -128,25 +128,25 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("EarcPcm", () -> EarcPcm.install("dsp")));
         s.add(ModuleStep.of("DvBlackFamily", () -> dolbyBlack(app)));
         // the stock order of a sleep that Lumen starts: the vendor's sleep step before the power key (the stock prepare)
-        s.add(ModuleStep.of("SleepSource", () -> SleepSource.setVendorPrepare(X50Sleep::beforeSleep)));
-        s.add(ModuleStep.of("X50AiPq", () -> X50AiPq.install(app)));
+        s.add(ModuleStep.of("SleepSource", () -> SleepSource.setVendorPrepare(VendorSleep::beforeSleep)));
+        s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));
         // the game mode that goes on and off by itself, and what the user keeps in it
-        s.add(ModuleStep.of("X50Game", () -> X50Game.install(app)));
+        s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));
         s.add(ModuleStep.of("TvEvents", Mt9681Modules::tvEvents));
         // the picture values of every input (an option)
         s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> ProjectorMenu.installInputs(app)));
         // the held gear in the game mode on HDMI. Its watcher looks every 3 s and asks the vendor and CEC only while an HDMI
         // session is on screen
-        s.add(ModuleStep.of("GameMenu", () -> GameMenu.install(app, Family.gameIo(app), X50Menu.host(app))));
-        s.add(ModuleStep.of("SignalPanel", () -> SignalPanel.install(app, new X50SignalReader(() -> CustomPictures.ids(app)), new MenuSignalText())));
-        s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new X50SensorReader())));
-        s.add(ModuleStep.of("WallColor", () -> WallColor.install(app, new X50WallColor())));
+        s.add(ModuleStep.of("GameMenu", () -> GameMenu.install(app, Family.gameIo(app), MenuHost.host(app))));
+        s.add(ModuleStep.of("SignalPanel", () -> SignalPanel.install(app, new Mt9681SignalReader(() -> CustomPictures.ids(app)), new MenuSignalText())));
+        s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new Mt9681SensorReader())));
+        s.add(ModuleStep.of("WallColor", () -> WallColor.install(app, new Mt9681WallColor())));
         s.add(ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))));
         s.add(CommonSteps.menuKeys(app));
         // the stock "Turn off screen": an off light of this boot stays ours, a mark from an earlier boot relights
-        s.add(ModuleStep.of("X50LampOff", () -> X50LampOff.get(app)));
+        s.add(ModuleStep.of("Mt9681LampOff", () -> Mt9681LampOff.get(app)));
         // the power key, the power menu and the sleep timer
-        s.add(ModuleStep.of("PowerActions", () -> PowerActions.install(app, new X50KeySleep())));
+        s.add(ModuleStep.of("PowerActions", () -> PowerActions.install(app, new Mt9681SleepPath())));
         return s;
     }
 
@@ -160,21 +160,21 @@ public final class Mt9681Modules implements ProjectorModules {
 
     @Override public void screenOff(Context c) {
         ModuleStep.run("HdmiWake off", HdmiWake::onScreenOff);
-        ModuleStep.run("X50LampOff off", () -> X50LampOff.onScreenOff(c));
+        ModuleStep.run("Mt9681LampOff off", () -> Mt9681LampOff.onScreenOff(c));
         ModuleStep.run("PowerKey off", () -> PowerKey.onScreenOff(c));        // a sleep timer that runs ends
-        ModuleStep.run("X50Sleep off", () -> X50Sleep.onScreenOff(c));
+        ModuleStep.run("VendorSleep off", () -> VendorSleep.onScreenOff(c));
     }
 
     @Override public void screenOn(Context c) {
         ModuleStep.run("HdmiWake on", HdmiWake::onScreenOn);
         ModuleStep.run("InputWindow on", () -> InputWindow.get().onScreenOn());
         ModuleStep.run("AudioPath on", AudioPath::onScreenOn);
-        ModuleStep.run("X50LampOff on", () -> X50LampOff.onScreenOn(c));
-        ModuleStep.run("X50VendorEvents on", X50VendorEvents::onScreenOn);
-        ModuleStep.run("X50AiPq on", X50AiPq::onScreenOn);
-        ModuleStep.run("X50FocusEvents on", X50FocusEvents::onScreenOn);
+        ModuleStep.run("Mt9681LampOff on", () -> Mt9681LampOff.onScreenOn(c));
+        ModuleStep.run("VendorEvents on", VendorEvents::onScreenOn);
+        ModuleStep.run("AiScenes on", AiScenes::onScreenOn);
+        ModuleStep.run("FocusEvents on", FocusEvents::onScreenOn);
         ModuleStep.run("ModelParts on", ModelParts::screenOn);
-        ModuleStep.run("X50Sleep on", () -> X50Sleep.onScreenOn(c));
+        ModuleStep.run("VendorSleep on", () -> VendorSleep.onScreenOn(c));
         ModuleStep.run("PowerKey on", () -> PowerKey.onScreenOn(c));
     }
 
@@ -201,18 +201,18 @@ public final class Mt9681Modules implements ProjectorModules {
      * IMAX picture.
      */
     private static void tvEvents() {
-        TvEvents.add(X50AiPq::onTvEvent);
+        TvEvents.add(AiScenes::onTvEvent);
         TvEvents.add(SignalPanel::onTvEvent);
         TvEvents.add(HdmiRelink::onTvEvent);
         TvEvents.add(HdmiAudio::onTvEvent);
         TvEvents.add(EarcLink::onTvEvent);
-        TvEvents.add(X50SwitchScreen::onTvEvent);
+        TvEvents.add(Mt9681SwitchBlank::onTvEvent);
         TvEvents.add(ProjectorMenu::onTvEvent);
-        TvEvents.add(X50AiPq::checkHolds);
-        TvEvents.add(X50Game::onTvEvent);
+        TvEvents.add(AiScenes::checkHolds);
+        TvEvents.add(Mt9681Game::onTvEvent);
         TvEvents.add(VideoFormat::onTvEvent);
         TvEvents.add(ImaxAnswer::onTvEvent);
-        X50VendorEvents.install(X50AiPq::connected);
+        VendorEvents.install(AiScenes::connected);
     }
 
     /**
@@ -240,7 +240,7 @@ public final class Mt9681Modules implements ProjectorModules {
     private static void settleGeometry(int tries) {
         if (GeometryOwed.settle(new Gmpf(), ModelParts.owed()) > 0 && tries > 1) {
             new Handler(Looper.getMainLooper()).postDelayed(
-                    () -> X50Menu.halThread().execute(() -> settleGeometry(tries - 1)), SETTLE_EVERY_MS);
+                    () -> MenuHost.halThread().execute(() -> settleGeometry(tries - 1)), SETTLE_EVERY_MS);
         }
     }
 }
