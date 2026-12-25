@@ -19,7 +19,7 @@ lumen.classes("main", listOf(src) + plain, "org/lumen/dsuinstall/RootMain.java",
 // the server that redirects, of the tests of lumen-download
 sourceSets.test { java { srcDir(lumen.core("lumen-download").resolve("test/support")); include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java") } }
 
-val modules = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-icons", "lumen-ui", "lumen-download", "lumen-common-strings", "lumen-privacy", "lumen-stats").map(lumen::core)
+val modules = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-icons", "lumen-ui", "lumen-download", "lumen-common-strings", "lumen-privacy", "lumen-stats", "lumen-system").map(lumen::core)
 lumen.androidClasses(listOf(src) + modules.map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/dsuinstall/InstallActivity.java", "org/lumen/dsuinstall/AboutActivity.java", "org/lumen/dsuinstall/WriteActivity.java")
 val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDirectory }

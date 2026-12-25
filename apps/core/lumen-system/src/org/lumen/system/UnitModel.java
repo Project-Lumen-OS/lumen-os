@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.system;
 
+import android.os.SystemProperties;
+
 import java.util.function.UnaryOperator;
 
 /**
@@ -14,7 +16,7 @@ public final class UnitModel {
     private UnitModel() { }
 
     /** The code, "" when the projector does not say it. */
-    public static String code() { return code(Props::get); }
+    public static String code() { return code(p -> SystemProperties.get(p, "")); }
 
     static String code(UnaryOperator<String> props) {
         for (String p : PROPS) {

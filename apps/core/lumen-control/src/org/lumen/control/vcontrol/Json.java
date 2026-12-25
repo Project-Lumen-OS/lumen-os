@@ -39,11 +39,11 @@ public final class Json {
         }
     }
 
-    /** Thrown for text that is not one JSON value; stock then drops the packet. */
+    /** Thrown for text that is not one JSON value, and by a reader that wanted another value. */
     public static final class BadJson extends Exception {
         private static final long serialVersionUID = 1L;
 
-        BadJson(String why) {
+        public BadJson(String why) {
             super(why);
         }
     }

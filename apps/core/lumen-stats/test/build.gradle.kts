@@ -10,7 +10,8 @@ plugins { id("lumen.host-test") }
 
 val privacy = lumen.core("lumen-privacy").resolve("src")
 val report = lumen.core("lumen-report").resolve("src")
-lumen.classes("main", listOf(file("stubs"), lumen.moduleDir.resolve("src"), privacy, report), "android/**",
+val system = lumen.core("lumen-system").resolve("src")
+lumen.classes("main", listOf(file("stubs"), lumen.moduleDir.resolve("src"), privacy, report, system), "android/**",
     *listOf("Ping", "Post", "Models", "Release", "Device", "StatsClient", "StatsState").map { "org/lumen/stats/$it.java" }.toTypedArray(),
     *listOf("StatisticsConsent", "OlderImage", "UnitId", "Scrypt", "Choice", "LumenServers", "NoContact", "OneConnection").map { "org/lumen/privacy/$it.java" }.toTypedArray(),
     *listOf("ReportSender", "ReportPrefs", "ReportConfig", "ReportUploader", "PartUpload", "ReportQueue", "ReportKind", "ReportFailure", "ReportUrl", "CanceledException")

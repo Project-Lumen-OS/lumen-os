@@ -11,13 +11,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.shadows.ShadowSystemProperties;
 
-final class UnitModelTest {
+@RunWith(RobolectricTestRunner.class)
+public final class UnitModelTest {
     private static String of(Map<String, String> props) { return UnitModel.code(p -> props.getOrDefault(p, "")); }
 
     /** A new maker is a line in its vendor.conf and one in the class. */
-    @Test void everyMakerIsAsked() throws IOException {
+    @Test public void everyMakerIsAsked() throws IOException {
         List<String> props = new ArrayList<>();
         try (Stream<Path> makers = Files.list(Path.of(System.getProperty("lumen.gsi"), "vendors"))) {
             for (Path conf : makers.map(m -> m.resolve("vendor.conf")).filter(Files::isRegularFile).sorted().toList()) {
@@ -28,11 +32,13 @@ final class UnitModelTest {
         assertThat(UnitModel.PROPS).asList().containsExactlyElementsIn(props);
     }
 
-    @Test void theCodeAsTheBootLoaderSaysIt() {
+    @Test public void theCodeAsTheBootLoaderSaysIt() {
         assertThat(of(Map.of("ro.boot.xgimi.modelname", "G0111"))).isEqualTo("G0111");
         assertThat(of(Map.of("ro.boot.jmgo.device", " KD11CN "))).isEqualTo("KD11CN");
         assertThat(of(Map.of("ro.boot.jmgo.device", " ", "ro.boot.xgimi.modelname", "G0082"))).isEqualTo("G0082");
         assertThat(of(Map.of())).isEmpty();
         assertThat(UnitModel.code(p -> null)).isEmpty();
+        ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0171");
+        assertThat(UnitModel.code()).isEqualTo("G0171");
     }
 }
