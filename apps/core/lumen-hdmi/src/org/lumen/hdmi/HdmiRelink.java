@@ -102,7 +102,9 @@ public final class HdmiRelink {
 
     /**
      * A vendor GmTvManager event (any thread, the host's TV event sink): a signal report other than stable makes the
-     * next tick read again, a stable one pauses the reads.
+     * next tick read again, a stable one pauses the reads. The clock of "no picture" follows both: until 2026-12-25 a stable
+     * report left it running, and the next short pause of the source, such as the switch of the game mode, was "no picture for
+     * 54 s" at once and got a relink in the middle of the vendor's own EDID change (RS30, PS5: a black screen).
      */
     public static void onTvEvent(int type, String msg) {
         final Handler main = sMain;
@@ -115,6 +117,8 @@ public final class HdmiRelink {
                 Log.i(tag(), "HDMI " + sPort + " vendor signal status " + s + ": signal reads again");
             }
             sKnown = s;
+            sNoPictureSince = HdmiLink.noPictureSince(sNoPictureSince, s, SystemClock.uptimeMillis());
+            if (sNoPictureSince == 0) sSourceOnSince = 0;       // a stable report: no read follows that would stop the clocks
         });
     }
 

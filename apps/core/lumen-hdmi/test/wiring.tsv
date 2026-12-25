@@ -61,6 +61,8 @@ apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	static final long TICK_M
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (!HdmiLink.readDue(sKnown)) return;
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	sKnown = status;
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	final int s = HdmiLink.afterEvent(HdmiLink.UNKNOWN, type, msg);
+apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	sNoPictureSince = HdmiLink.noPictureSince(sNoPictureSince, s, SystemClock.uptimeMillis());
+apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	if (sNoPictureSince == 0) sSourceOnSince = 0;
 vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java	AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiRelink::onTvEvent);
 vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50AiPq.java	org.lumen.hdmi.HdmiRelink.onTvEvent(type, msg);
 apps/core/lumen-hdmi/src/org/lumen/hdmi/HdmiRelink.java	SourceFollow.onSession(sApp, port, active);
