@@ -46,7 +46,7 @@ fun target(name: String, model: String, test: TaskProvider<Test>): TaskProvider<
         classpath = sourceSets.test.get().output + files(classes) + files(libraries) + files(androidAll)
         systemProperty("lumen.target", name)
         lumen.fileProperty(this, "lumen.manifest", tree.map { it.file("AndroidManifest.xml") })
-        lumen.readsTree(this, "release/ota/version_codes.tsv", "docs/install", "apps/updater/LumenUpdater.layers",
+        lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "apps/updater/LumenUpdater.layers",
             *fileTree(lumen.gsi) { include("devices/*/app/LumenUpdater.layers", "devices/*/apps/updater/target.spec", "vendors/*/*/*/app/LumenUpdater.layers") }
                 .map { it.relativeTo(lumen.gsi).path }.toTypedArray())
     }

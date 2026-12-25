@@ -40,7 +40,7 @@ An installed system compares numbers, not names. A version `x.y.z` gives
 
     x*1000000 + y*10000 + z*100 + n        n = 1 to 49 for a beta, 51 to 98 for a release candidate, 99 for the release
 
-So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../release/ota/version_codes.tsv), and the test of every program that makes or compares a code reads them.
+So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
 
 ## What went out
 

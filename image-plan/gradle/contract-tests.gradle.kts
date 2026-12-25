@@ -110,7 +110,7 @@ val compilePlanContracts = tasks.register<JavaCompile>("compilePlanContracts") {
 val planJUnit = tasks.register<Test>("planJUnit") {
     dependsOn(compilePlanContracts)
     inputs.property("planCase", planCase)
-    listOf(planTable, "registry.toml", "app-operations.tsv", "revisions.tsv", "../release/ota/version_codes.tsv").forEach { inputs.file(it) }
+    listOf(planTable, "registry.toml", "app-operations.tsv", "revisions.tsv", "contracts/version_codes.tsv").forEach { inputs.file(it) }
     testClassesDirs = files(planOutput)
     classpath = files(planOutput, junit(), planClasses)
     useJUnit()

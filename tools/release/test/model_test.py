@@ -271,7 +271,7 @@ class Facts(unittest.TestCase):
 
     def test_version_codes(self):
         """VCODE is the code of the version by the table that every program is held to, a release and a candidate too."""
-        rows = [line.rstrip("\n").split("\t") for line in open(os.path.join(G, "release", "ota", "version_codes.tsv"), encoding="utf-8")
+        rows = [line.rstrip("\n").split("\t") for line in open(os.path.join(G, "image-plan", "contracts", "version_codes.tsv"), encoding="utf-8")
                 if not line.startswith("#")]
         self.assertGreater(len(rows), 15)
         for v, code in rows:

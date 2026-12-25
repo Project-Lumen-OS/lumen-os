@@ -103,7 +103,7 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
     return matrix + linkedMapOf(
         "beta" to {
             matrix.getValue("beta").invoke()
-            versionCodeTable(input.toAbsolutePath().parent.resolveSibling("release/ota/version_codes.tsv"))
+            versionCodeTable(input.resolveSibling("contracts/version_codes.tsv"))
         },
         "inheritance" to {
             val words = Files.readString(teachingTables(input))

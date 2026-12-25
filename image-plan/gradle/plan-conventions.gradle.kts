@@ -242,7 +242,7 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
             val selection = providers.gradleProperty("planCasesCase").orElse("all")
             requirePlannerInputs()
             inputs.files(teaching).withPropertyName("teaching").withPathSensitivity(PathSensitivity.RELATIVE)
-            inputs.file("../release/ota/version_codes.tsv").withPropertyName("versionCodes").withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.file("contracts/version_codes.tsv").withPropertyName("versionCodes").withPathSensitivity(PathSensitivity.RELATIVE)
             classpath = files(stdlib, mainOut, testOut)
             mainClass.set("org.lumen.imageplan.RegistryTestKt")
             maxHeapSize = "256m"

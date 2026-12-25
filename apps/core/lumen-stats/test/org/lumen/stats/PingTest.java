@@ -70,7 +70,7 @@ public final class PingTest {
         eq("vc rc", 1001152, Ping.versionCode("rs30-1.0.11-rc2"));
         eq("vc none", 0, Ping.versionCode("play6-t40"));
         eq("vc null", 0, Ping.versionCode(null));
-        for (String row : Files.readAllLines(g.resolve("release/ota/version_codes.tsv"), StandardCharsets.UTF_8)) {
+        for (String row : Files.readAllLines(g.resolve("image-plan/contracts/version_codes.tsv"), StandardCharsets.UTF_8)) {
             if (row.startsWith("#")) continue;
             String[] f = row.split("\t");
             eq("vc of the table " + f[0], f[1].equals("-") ? "0" : f[1], Ping.versionCode(f[0]));

@@ -212,7 +212,7 @@ public final class UpdaterTargetsTest {
     @Test
     void versionCodes() throws IOException {
         int rows = 0;
-        for (String row : Files.readAllLines(tree("release/ota/version_codes.tsv"))) {
+        for (String row : Files.readAllLines(tree("image-plan/contracts/version_codes.tsv"))) {
             if (row.startsWith("#")) continue;
             String[] f = row.split("\t");
             int code = f[1].equals("-") ? 0 : Integer.parseInt(f[1]);

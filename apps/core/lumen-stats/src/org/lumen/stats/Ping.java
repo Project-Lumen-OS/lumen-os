@@ -70,7 +70,7 @@ public final class Ping {
     }
 
     /**
-     * A version code for an image without one (ro.lumen.version_code missing), by the rule of every release (release/ota/version_codes.tsv):
+     * A version code for an image without one (ro.lumen.version_code missing), by the rule of every release (image-plan/contracts/version_codes.tsv):
      * x*1e6 + y*1e4 + z*100 + the number of the beta, 50 + that of a candidate, 99 for a final, from the x.y.z at the end of the
      * version; 0 if none.
      */
