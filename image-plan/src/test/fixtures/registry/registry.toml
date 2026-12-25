@@ -40,7 +40,7 @@ members = 'eye000'
 recipe = 'x50'
 revision = 'eye000'
 decision = 'OPEN'
-projector = 'mt9681'
+projector = 'mt9681-x50'
 
 [model_g0082]
 brand = 'xgimi'
@@ -80,7 +80,7 @@ members = 'g0171'
 recipe = 'rs30'
 revision = 'g0171'
 decision = 'LIVE_ONLY'
-projector = 'mt9681'
+projector = 'mt9681-rs30-flagship'
 
 [model_hb000]
 brand = 'xgimi'
@@ -122,7 +122,7 @@ recipe = 'rs30'
 revision = 'unmapped'
 decision = 'HOLD'
 image = 'none'
-projector = 'mt9681'
+projector = 'mt9681-rs30'
 
 [model_line000]
 brand = 'xgimi'
@@ -181,4 +181,4 @@ members = 'twin000'
 recipe = 'rs30'
 revision = 'twin000'
 decision = 'OPEN'
-projector = 'mt9681'
+projector = 'mt9681-rs30'
