@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">Temel</string>
     <string name="lumen_m_hdr_colour">Renk</string>
     <string name="lumen_m_hdr_contrast">Kontrast</string>
+    <string name="lumen_m_hdr_motion">Hareket</string>
     <string name="lumen_m_hdr_clarity">Netlik</string>
     <string name="lumen_m_hdr_image_more">Daha fazla</string>
     <string name="lumen_m_picture_settings">Profesyonel ayarlar</string>
+    <string name="lumen_m_pro_reset">Profesyonel ayarları sıfırla</string>
+    <string name="lumen_m_pro_reset_msg">Beyaz dengesi, renk, gama, kontrast ve gürültü azaltma varsayılan değerlerine döner. Devam edilsin mi?</string>
     <string name="lumen_m_black_tuning">Dinamik siyah seviyesi ayarı</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Görüntü stili</string>
+    <string name="lumen_m_style_movie_d65">Sinema D65</string>
+    <string name="lumen_m_light_reset">Varsayılan parlaklığı geri yükle</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">Tüm girişlerde görüntü</string>
     <string name="lumen_m_inputs_same">Tüm girişlerde aynı ayarlar</string>

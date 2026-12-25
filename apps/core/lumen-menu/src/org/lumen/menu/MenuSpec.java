@@ -62,11 +62,11 @@ public final class MenuSpec {
      * Group headers a section or a profile page may have: the stock small titles of the Keystone page (size_position,
      * smart, more), its correction settings sub page shown in place (auto_correction), the stock small titles of the
      * image page (projector_brightness, image, image_more: its More is another stock text than the keystone one) and
-     * of its picture settings page (basic, colour, contrast, clarity, image_more), the Picture HDMI group, the line.
+     * of its picture settings page (basic, colour, contrast, motion, clarity, image_more), the Picture HDMI group, the line.
      */
     public static final Set<String> HEADERS = Collections.unmodifiableSet(new HashSet<>(java.util.Arrays.asList(
             "auto_correction", "size_position", "smart", "more", "hdmi", "projector_brightness", "image", "basic",
-            "colour", "contrast", "clarity", "image_more", LINE)));
+            "colour", "contrast", "motion", "clarity", "image_more", LINE)));
 
     /** A tile: {@code id} is a feature id or a section id (a section tile exists when its section has rows). */
     public static final class Tile {
@@ -167,7 +167,11 @@ public final class MenuSpec {
                             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING,
                             FeatureId.PICTURE_KEEP_CONTRAST,
                             FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES,
-                            FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
+                            FeatureId.PICTURE_NATIVE_FPS, FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_STYLE,
+                            FeatureId.PICTURE_LIGHT_RED, FeatureId.PICTURE_LIGHT_GREEN, FeatureId.PICTURE_LIGHT_BLUE,
+                            FeatureId.PICTURE_LIGHT_RESET,
+                            FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_PRO_RESET,
+                            FeatureId.PICTURE_RESET, FeatureId.PICTURE_INPUTS,
                             FeatureId.PICTURE_CUSTOM_DELETE,
                             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_STYLE_FILTER,
                             FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ANTI_RBE_MODE, FeatureId.PICTURE_3D,
@@ -223,10 +227,11 @@ public final class MenuSpec {
                     {"system", FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID}}},
     };
     /**
-     * {section, row of another section}: a row a profile's stock order may also show on this section's page. The stock
-     * image page starts with the light level (brightness_adjustment), while the card keeps its brightness slider.
+     * {section, row of another section or of a page}: a row a profile's stock order may also show on this section's page. The
+     * stock image page starts with the light level (brightness_adjustment), while the card keeps its brightness slider; the
+     * HDR tone mapping is a row of the professional settings where the stock has no HDR enhancement page.
      */
-    private static final Object[][] ALSO_IN = {{PICTURE, FeatureId.LAMP}, {KEYSTONE, FeatureId.FOCUS_AF_NOW},
+    private static final Object[][] ALSO_IN = {{PICTURE, FeatureId.LAMP}, {PICTURE, FeatureId.PICTURE_HDR_MAPPING}, {KEYSTONE, FeatureId.FOCUS_AF_NOW},
             {KEYSTONE, FeatureId.FOCUS_MANUAL}, {KEYSTONE, FeatureId.FOCUS_SMART}, {KEYSTONE, FeatureId.FOCUS_GUIDE},
             {KEYSTONE, FeatureId.PROJECTION_MODE}, {KEYSTONE, FeatureId.PROJECTION_REAR}};
     /**
@@ -273,7 +278,8 @@ public final class MenuSpec {
      * Pages of the menu's own rows ({@link FeatureKind#PAGE}): {page, header-or-null, rows...} groups, in the stock
      * order of each page (newsettings image_mode_setting). A page is there when the profile names it and at least
      * one of its rows (a page row counts when its own page is there); a row of a page needs that page in the profile
-     * (MenuProfile). A page that holds pages is listed after them.
+     * (MenuProfile). A page that holds pages is listed after them. The white balance of a model without the 11 points (the
+     * Play 6) shows the rows of the 2 points itself.
      */
     private static final Object[][] PAGES = {
             {FeatureId.SETTINGS_SERIAL, new Object[][]{{null, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP,
@@ -470,15 +476,16 @@ public final class MenuSpec {
     }
 
     /**
-     * The pages with at least one row in the profile (pages holding pages come after them in PAGES); MenuProfile
-     * refuses a row whose page is missing, so a page with a row is always named.
+     * The pages that the profile names, with at least one row in it (pages holding pages come after them in PAGES).
      */
     private static Map<FeatureId, List<Group>> pages(MenuProfile p) {
         LinkedHashMap<FeatureId, List<Group>> out = new LinkedHashMap<>();
         for (Object[] pg : PAGES) {
             FeatureId f = (FeatureId) pg[0];
             List<Group> groups = groups((Object[][]) pg[1], p, Collections.emptySet(), out);
-            if (!groups.isEmpty()) out.put(f, Collections.unmodifiableList(groups));
+            if (!p.has(f) || groups.isEmpty()) continue;
+            boolean twoPoints = f == FeatureId.PICTURE_WB && flat(groups).equals(Collections.singletonList(FeatureId.PICTURE_WB2));
+            out.put(f, twoPoints ? out.get(FeatureId.PICTURE_WB2) : Collections.unmodifiableList(groups));
         }
         for (FeatureId f : p.pageOrders().keySet()) {            // the profile's own pages (picture.settings) hold table pages
             List<Group> groups = groups(p.pageOrders().get(f), p, Collections.emptySet(), out);

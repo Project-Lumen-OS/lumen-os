@@ -113,7 +113,7 @@ public final class InputCopy {
                     FeatureId.PICTURE_CC_LIGHTNESS}};
 
     /** The stock resets of this mode's values: with the switch on, every value is shared again after one. */
-    public static final Set<FeatureId> RESETS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_RESET,
+    public static final Set<FeatureId> RESETS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_RESET, FeatureId.PICTURE_PRO_RESET,
             FeatureId.PICTURE_WB2_RESET, FeatureId.PICTURE_WB11_RESET, FeatureId.PICTURE_CC_RESET,
             FeatureId.PICTURE_DB_RESET));
 

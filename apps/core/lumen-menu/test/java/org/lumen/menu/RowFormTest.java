@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class RowFormTest {
     private static final MenuProfile PROFILE = profile("\"eye\": {\"options\": [\"off\", \"on\"]}, \"lamp\": {\"min\": 1, \"max\": 10}, \"boost\": {\"level\": 11},"
             + " \"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.memc\": {\"options\": [\"off\", \"low\"]},"
-            + " \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100}, \"picture.pro\": {}, \"picture.reset\": {}, \"picture.custom_new\": {},"
+            + " \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100}, \"picture.cc\": {}, \"picture.reset\": {}, \"picture.custom_new\": {},"
             + " \"projection.mode\": {\"options\": [\"table\", \"ceiling\"]}, \"projection.rear\": {}, \"settings.temperature\": {}, \"input\": {},"
             + " \"sound.output\": {\"options\": [\"speaker\", \"arc\"]}, \"sound.format\": {\"options\": [\"auto\", \"pcm\"]}");
 
@@ -24,7 +24,7 @@ class RowFormTest {
     @Test void everyKindOfFeatureHasItsRow() {
         Object[][] want = {{FeatureId.EYE, RowForm.SWITCH}, {FeatureId.PROJECTION_REAR, RowForm.SWITCH}, {FeatureId.PICTURE_MODE, RowForm.LIST},
                 {FeatureId.PICTURE_MEMC, RowForm.STEPS}, {FeatureId.PROJECTION_MODE, RowForm.RADIOS}, {FeatureId.PICTURE_PQ, RowForm.SLIDERS},
-                {FeatureId.PQ_CONTRAST, RowForm.SLIDER}, {FeatureId.PICTURE_PRO, RowForm.OPENS}, {FeatureId.SOUND_OUTPUT, RowForm.OPENS},
+                {FeatureId.PQ_CONTRAST, RowForm.SLIDER}, {FeatureId.PICTURE_CC, RowForm.OPENS}, {FeatureId.SOUND_OUTPUT, RowForm.OPENS},
                 {FeatureId.PICTURE_RESET, RowForm.RUNS}, {FeatureId.SETTINGS_TEMPERATURE, RowForm.INFO}, {FeatureId.LAMP, RowForm.HINT},
                 {FeatureId.BOOST, RowForm.HINT}, {FeatureId.INPUT, RowForm.NONE}, {FeatureId.PICTURE_CUSTOM_NEW, RowForm.NONE},
                 {FeatureId.SOUND_FORMAT, RowForm.NONE}};
@@ -47,8 +47,8 @@ class RowFormTest {
                 assertThat(l.number).isNull();
             }
         }
-        assertThat(look(FeatureId.PICTURE_PRO, RowForm.OPENS, null).open).isTrue();
-        assertThat(look(FeatureId.PICTURE_PRO, RowForm.OPENS, MenuState.builder().disable(FeatureId.PICTURE_PRO)).open).isFalse();
+        assertThat(look(FeatureId.PICTURE_CC, RowForm.OPENS, null).open).isTrue();
+        assertThat(look(FeatureId.PICTURE_CC, RowForm.OPENS, MenuState.builder().disable(FeatureId.PICTURE_CC)).open).isFalse();
         assertThat(look(FeatureId.PICTURE_RESET, RowForm.RUNS, null).open).isTrue();
     }
 

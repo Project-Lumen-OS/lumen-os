@@ -179,6 +179,14 @@ final class MenuLabels {
             case "picture.memc": return R.string.lumen_m_panel_memc;
             case "picture.mode": return R.string.lumen_m_panel_picture_mode;
             case "picture.pro": return R.string.lumen_m_pro_title;
+            case "picture.pro.reset": return R.string.lumen_m_pro_reset;
+            case "picture.native_fps": return R.string.lumen_m_memc_original;
+            case "picture.hdr_auto": return R.string.lumen_m_hdr_auto;
+            case "picture.style": return R.string.lumen_m_picture_style;
+            case "picture.light.red": return R.string.lumen_m_red;
+            case "picture.light.green": return R.string.lumen_m_green;
+            case "picture.light.blue": return R.string.lumen_m_blue;
+            case "picture.light.reset": return R.string.lumen_m_light_reset;
             case "picture.inputs": return R.string.lumen_m_inputs;
             case "picture.inputs.same": return R.string.lumen_m_inputs_same;
             case "picture.inputs.copy": return R.string.lumen_m_inputs_copy;
@@ -255,6 +263,7 @@ final class MenuLabels {
             case "basic": return R.string.lumen_m_hdr_basic;
             case "colour": return R.string.lumen_m_hdr_colour;
             case "contrast": return R.string.lumen_m_hdr_contrast;
+            case "motion": return R.string.lumen_m_hdr_motion;
             case "clarity": return R.string.lumen_m_hdr_clarity;
             case "image_more": return R.string.lumen_m_hdr_image_more;
             case "screensaver": return R.string.lumen_m_hdr_screensaver;
@@ -383,7 +392,8 @@ final class MenuLabels {
             case "picture.pq.sharpness": return R.drawable.lumen_ic_sharpness;
             // the full menu's rows as quick tiles (2026-11-24, Lucide, tools/qpd_icons.py): a row of a page takes
             // its page's icon (QuickCard.icon)
-            case "picture.memc": return R.drawable.lumen_qpd_ic_memc;
+            case "picture.memc":
+            case "picture.native_fps": return R.drawable.lumen_qpd_ic_memc;
             case "picture.ai_contrast": return R.drawable.lumen_qpd_ic_ai;
             case "picture.dynamic_black":
             case "picture.db_page":
@@ -396,6 +406,7 @@ final class MenuLabels {
             case "picture.gamma":
             case "picture.gamma_index": return R.drawable.lumen_qpd_ic_gamma;
             case "picture.hdr":
+            case "picture.hdr_auto":
             case "picture.hdr_mapping": return R.drawable.lumen_qpd_ic_hdr;
             case "picture.noise": return R.drawable.lumen_qpd_ic_noise;
             case "picture.super_res": return R.drawable.lumen_qpd_ic_sres;
@@ -604,6 +615,11 @@ final class MenuLabels {
             case "picture.gamma|st2084": return R.string.lumen_m_gamma_st2084;
             case "picture.gamma|hlg": return R.string.lumen_m_gamma_hlg;
             case "picture.gamma|manual": return R.string.lumen_m_gamma_manual;
+            case "picture.gamma|other": return R.string.lumen_other;        // a curve that no list names
+            case "picture.style|standard": return R.string.lumen_m_panel_pm_standard;
+            case "picture.style|movie": return R.string.lumen_m_style_movie_d65;
+            case "picture.style|office": return R.string.lumen_m_panel_pm_office;
+            case "picture.style|custom": return R.string.lumen_m_pm_custom;
             case "picture.gamma_index|g1_8": return R.string.lumen_m_gamma_1_8;
             case "picture.gamma_index|g1_9": return R.string.lumen_m_gamma_1_9;
             case "picture.gamma_index|g2_0": return R.string.lumen_m_gamma_2_0;

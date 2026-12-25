@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">基本</string>
     <string name="lumen_m_hdr_colour">カラー</string>
     <string name="lumen_m_hdr_contrast">コントラスト</string>
+    <string name="lumen_m_hdr_motion">動き</string>
     <string name="lumen_m_hdr_clarity">明瞭さ</string>
     <string name="lumen_m_hdr_image_more">そのほか</string>
     <string name="lumen_m_picture_settings">プロフェッショナルな設定</string>
+    <string name="lumen_m_pro_reset">プロ設定をリセット</string>
+    <string name="lumen_m_pro_reset_msg">ホワイトバランス、色、ガンマ、コントラスト、ノイズリダクションが初期値に戻ります。続けますか？</string>
     <string name="lumen_m_black_tuning">ダイナミック黒レベル調整</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">画像スタイル</string>
+    <string name="lumen_m_style_movie_d65">映画 D65</string>
+    <string name="lumen_m_light_reset">明るさを既定に戻す</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">すべての入力の映像</string>
     <string name="lumen_m_inputs_same">すべての入力で同じ設定</string>

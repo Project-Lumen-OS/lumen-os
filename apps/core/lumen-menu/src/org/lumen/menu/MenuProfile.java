@@ -216,10 +216,6 @@ public final class MenuProfile {
                 problem("boost.level must be lamp.max + 1 (the step after the top light level)");
             }
         }
-        for (FeatureId f : features.keySet()) {
-            FeatureId page = MenuSpec.pageOf(f);
-            if (page != null && !features.containsKey(page)) problem(f + " needs " + page + " (the page it is a row of)");
-        }
     }
 
     private void readHints(Object o) {
@@ -342,16 +338,19 @@ public final class MenuProfile {
      * MenuSpec's fixed pages, and no page inside it).
      */
     private void readSections(Object o) {
-        if (o != null) readOrders(o);
+        Set<FeatureId> placed = new HashSet<>();
+        if (o != null) readOrders(o, placed);
         for (FeatureId f : features.keySet()) {
+            FeatureId page = MenuSpec.pageOf(f);
+            if (page != null && !features.containsKey(page) && !placed.contains(f)) problem(f + " needs " + page + " (the page it is a row of)");
             if (f.kind == FeatureKind.PAGE && !MenuSpec.isTablePage(f) && !pageOrders.containsKey(f)) {
                 problem(f + ": a page of this profile needs its rows in sections (a {\"page\": \"" + f + "\", \"groups\": ...} row)");
             }
         }
     }
 
-    /** The section orders of {@link #readSections} (sections present). */
-    private void readOrders(Object o) {
+    /** The section orders of {@link #readSections} (sections present); {@code placed} collects every row that has a place. */
+    private void readOrders(Object o, Set<FeatureId> placed) {
         if (!(o instanceof Map)) { problem("sections must be an object"); return; }
         @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
         for (Map.Entry<String, Object> e : m.entrySet()) {
@@ -366,6 +365,7 @@ public final class MenuProfile {
             for (FeatureId f : features.keySet()) {
                 if (sec.equals(MenuSpec.sectionOf(f)) && !named.contains(f)) problem(at + ": " + f + " has no place in the order");
             }
+            placed.addAll(named);
             orders.put(sec, groups);
             orderSources.put(sec, stock);
         }

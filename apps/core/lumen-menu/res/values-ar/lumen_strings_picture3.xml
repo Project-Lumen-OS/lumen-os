@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">أساسي</string>
     <string name="lumen_m_hdr_colour">اللون</string>
     <string name="lumen_m_hdr_contrast">التباين</string>
+    <string name="lumen_m_hdr_motion">الحركة</string>
     <string name="lumen_m_hdr_clarity">الوضوح</string>
     <string name="lumen_m_hdr_image_more">المزيد</string>
     <string name="lumen_m_picture_settings">الإعدادات الاحترافية</string>
+    <string name="lumen_m_pro_reset">إعادة ضبط الإعدادات الاحترافية</string>
+    <string name="lumen_m_pro_reset_msg">سيعود توازن الأبيض واللون وغاما والتباين وتقليل التشويش إلى قيمها الافتراضية. هل تريد المتابعة؟</string>
     <string name="lumen_m_black_tuning">ضبط مستوى الأسود الديناميكي</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">نمط الصورة</string>
+    <string name="lumen_m_style_movie_d65">فيلم D65</string>
+    <string name="lumen_m_light_reset">استعادة السطوع الافتراضي</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">الصورة على كل المداخل</string>
     <string name="lumen_m_inputs_same">الإعدادات نفسها على كل المداخل</string>

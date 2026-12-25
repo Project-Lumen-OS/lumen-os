@@ -9,10 +9,18 @@
     <string name="lumen_m_hdr_basic">Basic</string>
     <string name="lumen_m_hdr_colour">Color</string>
     <string name="lumen_m_hdr_contrast">Contrast</string>
+    <string name="lumen_m_hdr_motion">Motion</string>
     <string name="lumen_m_hdr_clarity">Clarity</string>
     <string name="lumen_m_hdr_image_more">More</string>
     <string name="lumen_m_picture_settings">Professional settings</string>
+    <string name="lumen_m_pro_reset">Reset professional settings</string>
+    <string name="lumen_m_pro_reset_msg">White balance, color, gamma, contrast and noise reduction go back to their defaults. Continue?</string>
     <string name="lumen_m_black_tuning">Dynamic black level tuning</string>
+    <!-- rows of the professional settings of the Play 6: HDR by the content or never, the picture style and its light per color -->
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Picture style</string>
+    <string name="lumen_m_style_movie_d65">Movie D65</string>
+    <string name="lumen_m_light_reset">Restore default brightness</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions; Copy into Game where the
          platform has it (InputCopy.copyToGame) -->
     <string name="lumen_m_inputs">Picture on every input</string>

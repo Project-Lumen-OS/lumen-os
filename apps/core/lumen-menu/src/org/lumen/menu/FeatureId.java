@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -74,8 +75,13 @@ public enum FeatureId {
     PICTURE_SUPER_RES("picture.super_res", FeatureKind.TOGGLE),
     /** 120 Hz output */
     PICTURE_ULTRA120("picture.ultra120", FeatureKind.TOGGLE),
-    /** expert picture page */
-    PICTURE_PRO("picture.pro", FeatureKind.SCREEN, Trait.PRO_PAGE),
+    /**
+     * the stock professional settings of the gmpf projectors and the Play 6: a page whose rows and groups the profile gives
+     * (sections.picture), beside the rows of the basic settings; {@link #PICTURE_SETTINGS} is the one page of both
+     */
+    PICTURE_PRO("picture.pro", FeatureKind.PAGE, Trait.PRO_PAGE),
+    /** the rows of {@link #PICTURE_PRO} back to their defaults */
+    PICTURE_PRO_RESET("picture.pro.reset", FeatureKind.ACTION),
     /** reset this picture mode */
     PICTURE_RESET("picture.reset", FeatureKind.ACTION),
     /** reset every picture setting */
@@ -575,6 +581,16 @@ public enum FeatureId {
     PICTURE_INPUTS_GAME("picture.inputs.game", FeatureKind.ACTION, Trait.OWN),
     /** the original frame rate, a switch of the professional settings: the picture without added frames */
     PICTURE_NATIVE_FPS("picture.native_fps", FeatureKind.TOGGLE),
+    /** HDR by the content, or never (the Play 6 stock HDR switch) */
+    PICTURE_HDR_AUTO("picture.hdr_auto", FeatureKind.TOGGLE),
+    /** the picture style of the Custom picture mode (Play 6); options */
+    PICTURE_STYLE("picture.style", FeatureKind.CHOICE),
+    /** the light of one colour in the picture style Custom (Play 6); min, max */
+    PICTURE_LIGHT_RED("picture.light.red", FeatureKind.SLIDER),
+    PICTURE_LIGHT_GREEN("picture.light.green", FeatureKind.SLIDER),
+    PICTURE_LIGHT_BLUE("picture.light.blue", FeatureKind.SLIDER),
+    /** the three of them back to the light of the lamp */
+    PICTURE_LIGHT_RESET("picture.light.reset", FeatureKind.ACTION),
     /** the brightness slider of {@link #PICTURE_PQ} */
     PQ_BRIGHTNESS(PICTURE_PQ, "brightness"),
     /** the contrast slider of {@link #PICTURE_PQ} */
@@ -612,6 +628,8 @@ public enum FeatureId {
     private static final Map<String, FeatureId> BY_ID = new HashMap<>();
     /** Names of professional settings rows that remote keys were saved with before the rows had ids. */
     private static final Map<String, FeatureId> OLD_KEYS = new HashMap<>();
+    /** The page of the Play 6 called its gamma values by the name of the curve. */
+    private static final String GAMMA_VALUES = "gamma";
 
     static {
         for (FeatureId f : values()) BY_ID.put(f.id, f);
@@ -628,8 +646,11 @@ public enum FeatureId {
         OLD_KEYS.put("native_fps", PICTURE_NATIVE_FPS);
         OLD_KEYS.put("noise", PICTURE_NOISE);
         // the names of the Play 6 page
-        OLD_KEYS.put("hdr", PICTURE_HDR_MAPPING);
-        OLD_KEYS.put("style", PICTURE_STYLE_FILTER);
+        OLD_KEYS.put("hdr", PICTURE_HDR_AUTO);
+        OLD_KEYS.put("style", PICTURE_STYLE);
+        OLD_KEYS.put("light_red", PICTURE_LIGHT_RED);
+        OLD_KEYS.put("light_green", PICTURE_LIGHT_GREEN);
+        OLD_KEYS.put("light_blue", PICTURE_LIGHT_BLUE);
         OLD_KEYS.put("red_gain", PICTURE_WB2_RED_GAIN);
         OLD_KEYS.put("green_gain", PICTURE_WB2_GREEN_GAIN);
         OLD_KEYS.put("blue_gain", PICTURE_WB2_BLUE_GAIN);
@@ -650,10 +671,18 @@ public enum FeatureId {
     /** The app or the menu handles it itself, the device adapter has no part in it. */
     public boolean own() { return is(Trait.OWN) || is(Trait.OWN_SCREEN) || is(Trait.MODULE); }
 
-    /** The feature a remote key was given: its id, or the old name of its row; null for neither. */
-    public static FeatureId ofKey(String key) {
-        FeatureId f = of(key);
-        return f != null || key == null ? f : OLD_KEYS.get(key);
+    /**
+     * The rows that {@code key} may mean, the likeliest first: a remote key and the place of a Store module's row name a feature by
+     * its id, or a row of the professional settings by the name that it had before it was a feature ({@code dynamic_black}, or
+     * {@code picture.hdr} for the HDR row of the Play 6). A model has one of them or none.
+     */
+    public static List<FeatureId> ofKey(String key) {
+        Set<FeatureId> out = new LinkedHashSet<>();
+        if (of(key) != null) out.add(of(key));
+        String old = key == null ? "" : key.startsWith("picture.") ? key.substring("picture.".length()) : key;
+        if (OLD_KEYS.containsKey(old)) out.add(OLD_KEYS.get(old));
+        if (GAMMA_VALUES.equals(old)) out.add(PICTURE_GAMMA_INDEX);
+        return new ArrayList<>(out);
     }
 
     /** The id with this text (a catalogue id or a picture slider), or null. */

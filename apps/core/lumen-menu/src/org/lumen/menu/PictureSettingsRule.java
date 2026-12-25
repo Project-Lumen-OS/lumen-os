@@ -97,8 +97,8 @@ public final class PictureSettingsRule {
      */
     public static final Layout ONE_PAGE = new Layout(new Page(NOTE_AI, NOTE_PERFORMANCE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP,
-            FeatureId.PICTURE_PRO, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA,
-            FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
+            FeatureId.PICTURE_PRO, FeatureId.PICTURE_PRO_RESET, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT,
+            FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
             FeatureId.PICTURE_DB_PAGE, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
             FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, FeatureId.PICTURE_DB_RESET,
@@ -118,13 +118,14 @@ public final class PictureSettingsRule {
      * Picture mode 3.0, two pages with their own texts (the Z9X dapeng tree). image_mode_basic_setting: the auto mode
      * switch, brightness / contrast / saturation / sharpness, colour temperature, motion compensation, reset the basic
      * settings. image_mode_prof_setting: white balance and its pages, gamut, colour optimisation, colour correction and
-     * its rows, gamma and its value, HDR tone mapping, local and dynamic contrast, AI contrast, dynamic black, Ultra
-     * 120 Hz, noise reduction, super resolution; and the professional page itself.
+     * its rows, gamma and its value, HDR tone mapping, local and dynamic contrast, AI contrast, dynamic black, the Lumen
+     * option Same contrast and DBLE everywhere, Ultra 120 Hz, the original frame rate, noise reduction, super resolution;
+     * and the professional page itself with its reset.
      */
     public static final Layout BASIC_AND_PRO = new Layout(
             new Page(NOTE_AI_BASIC, NOTE_PERFORMANCE_BASIC, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_PQ,
                     FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_RESET),
-            new Page(NOTE_AI, NOTE_PERFORMANCE, FeatureId.PICTURE_PRO,
+            new Page(NOTE_AI, NOTE_PERFORMANCE, FeatureId.PICTURE_PRO, FeatureId.PICTURE_PRO_RESET,
                     FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
                     FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
                     FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET,
@@ -134,13 +135,15 @@ public final class PictureSettingsRule {
                     FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_GAMMA,
                     FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                     FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
-                    FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));
+                    FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NATIVE_FPS,
+                    FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));
 
     /**
      * The question before a reset of the picture, for a projector whose reset takes the professional settings along: this
-     * picture mode or all of them. Null for another feature.
+     * picture mode, all of them, or the professional settings alone. Null for another feature.
      */
     public static Confirm resetQuestion(FeatureId f) {
+        if (f == FeatureId.PICTURE_PRO_RESET) return new Confirm("lumen_m_pro_reset", "lumen_m_pro_reset_msg", "lumen_m_reset");
         if (f == FeatureId.PICTURE_RESET) return new Confirm("lumen_m_panel_picture_reset", "lumen_m_picture_reset_msg", "lumen_m_reset");
         if (f == FeatureId.PICTURE_RESET_ALL) return new Confirm("lumen_m_picture_reset_all", "lumen_m_picture_reset_all_msg", "lumen_m_reset");
         return null;

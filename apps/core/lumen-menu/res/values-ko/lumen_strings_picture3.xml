@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">기본</string>
     <string name="lumen_m_hdr_colour">색상</string>
     <string name="lumen_m_hdr_contrast">대비</string>
+    <string name="lumen_m_hdr_motion">모션</string>
     <string name="lumen_m_hdr_clarity">명료성</string>
     <string name="lumen_m_hdr_image_more">더 보기</string>
     <string name="lumen_m_picture_settings">전문적인 설정</string>
+    <string name="lumen_m_pro_reset">전문가 설정 초기화</string>
+    <string name="lumen_m_pro_reset_msg">화이트 밸런스, 색상, 감마, 명암비, 노이즈 감소가 기본값으로 돌아갑니다. 계속할까요?</string>
     <string name="lumen_m_black_tuning">다이내믹 블랙 레벨 튜닝</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">화면 스타일</string>
+    <string name="lumen_m_style_movie_d65">영화 D65</string>
+    <string name="lumen_m_light_reset">기본 밝기로 복원</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">모든 입력의 화면</string>
     <string name="lumen_m_inputs_same">모든 입력에 같은 설정</string>

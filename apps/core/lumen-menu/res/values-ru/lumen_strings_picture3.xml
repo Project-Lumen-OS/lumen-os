@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">Основные</string>
     <string name="lumen_m_hdr_colour">Цвет</string>
     <string name="lumen_m_hdr_contrast">Контраст</string>
+    <string name="lumen_m_hdr_motion">Движение</string>
     <string name="lumen_m_hdr_clarity">Четкость</string>
     <string name="lumen_m_hdr_image_more">Больше</string>
     <string name="lumen_m_picture_settings">Профессиональные настройки</string>
+    <string name="lumen_m_pro_reset">Сбросить профессиональные настройки</string>
+    <string name="lumen_m_pro_reset_msg">Баланс белого, цвет, гамма, контраст и шумоподавление вернутся к исходным значениям. Продолжить?</string>
     <string name="lumen_m_black_tuning">Динамическая настройка уровня черного</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Стиль изображения</string>
+    <string name="lumen_m_style_movie_d65">Кино D65</string>
+    <string name="lumen_m_light_reset">Вернуть стандартную яркость</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">Изображение на всех входах</string>
     <string name="lumen_m_inputs_same">Одинаковые настройки на всех входах</string>

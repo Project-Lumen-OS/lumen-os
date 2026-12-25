@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">Негізгі</string>
     <string name="lumen_m_hdr_colour">Түс</string>
     <string name="lumen_m_hdr_contrast">Контраст</string>
+    <string name="lumen_m_hdr_motion">Қозғалыс</string>
     <string name="lumen_m_hdr_clarity">Анықтық</string>
     <string name="lumen_m_hdr_image_more">Көбірек</string>
     <string name="lumen_m_picture_settings">Кәсіби параметрлер</string>
+    <string name="lumen_m_pro_reset">Кәсіби параметрлерді қалпына келтіру</string>
+    <string name="lumen_m_pro_reset_msg">Ақ түс балансы, түс, гамма, контраст және шуды азайту әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="lumen_m_black_tuning">Қара деңгейін динамикалық баптау</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Сурет стилі</string>
+    <string name="lumen_m_style_movie_d65">Кино D65</string>
+    <string name="lumen_m_light_reset">Әдепкі жарықтықты қайтару</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">Барлық кірістердегі сурет</string>
     <string name="lumen_m_inputs_same">Барлық кірістерде бірдей баптаулар</string>

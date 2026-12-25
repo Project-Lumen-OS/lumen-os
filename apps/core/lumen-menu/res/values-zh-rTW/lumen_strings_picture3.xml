@@ -9,10 +9,17 @@
     <string name="lumen_m_hdr_basic">基本</string>
     <string name="lumen_m_hdr_colour">色彩</string>
     <string name="lumen_m_hdr_contrast">對比度</string>
+    <string name="lumen_m_hdr_motion">動態</string>
     <string name="lumen_m_hdr_clarity">清晰度</string>
     <string name="lumen_m_hdr_image_more">更多</string>
     <string name="lumen_m_picture_settings">專業設定</string>
+    <string name="lumen_m_pro_reset">重設專業設定</string>
+    <string name="lumen_m_pro_reset_msg">白平衡、色彩、Gamma、對比度和降噪將恢復預設值。要繼續嗎？</string>
     <string name="lumen_m_black_tuning">動態黑階校正</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">影像風格</string>
+    <string name="lumen_m_style_movie_d65">電影D65</string>
+    <string name="lumen_m_light_reset">恢復預設亮度</string>
     <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
     <string name="lumen_m_inputs">所有訊號源的畫面</string>
     <string name="lumen_m_inputs_same">所有訊號源使用相同設定</string>
