@@ -11,7 +11,7 @@
 //                    ones that its class Parts names
 //                    game (core/game): the rules of the game mode against vendors that record their calls
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
-//                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates); audio: the rules of the sound settings
+//                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
@@ -60,7 +60,7 @@ lumen.classes("main", listOf("apps/LumenProjector/core/src", "vendors/xgimi/hal/
 
 // the picture modes and the menu rules of the gmpf families
 lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
-    "org/lumen/projector/panel/HidlMenuRules.java", "org/lumen/projector/panel/HbMenuGates.java", "org/lumen/projector/panel/Play6MenuGates.java",
+    "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
     "org/lumen/menu/ElderColorRule.java")
 
 // the finished menu of every model and its recipe as it reads for it, as the packages get them

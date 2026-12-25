@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureSettingsRule;
+import org.lumen.menu.ProjectorFeatures.Confirm;
+import org.lumen.menu.ProjectorFeatures.Note;
+
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/**
+ * The stock of the AIDL gmpf projectors (Z9X HB line, Z6X Pro line) in the common menu: which rows and items of the game menu a
+ * unit has by the feature table of its stock (hal/AidlFeatures), and its refusals and questions. Plain Java.
+ */
+final class AidlStock implements GmpfStock {
+    /**
+     * A row and the switch of the feature table that must be on for it, null for a row that every model of the line has. A
+     * model or a file that the table does not know has no Boost and no colour temperature.
+     */
+    static final Object[][] GATES = {
+            {FeatureId.EYE, "EYE_PROTECTION"},
+            {FeatureId.KEYSTONE_AK_NOW, "AUTO_KEYSTONE"},
+            {FeatureId.KEYSTONE_FIT_NOW, "CURTAIN_FIT"},
+            {FeatureId.KEYSTONE_MANUAL, "MANUAL_KEYSTONE"},
+            {FeatureId.ZOOM, "OPTICAL_ZOOM"},
+            {FeatureId.KEYSTONE_ON_POWER, "AUTO_KEYSTONE"},
+            {FeatureId.KEYSTONE_ON_MOVE, "MOVE_AK"},
+            {FeatureId.KEYSTONE_CURTAIN, "CURTAIN_FIT"},
+            {FeatureId.KEYSTONE_OBSTACLE, "OBSTACLE_AVOID"},
+            {FeatureId.KEYSTONE_RESTORE, "KEYSTONE_RESET"},
+            {FeatureId.FOCUS_AF_NOW, null},
+            {FeatureId.FOCUS_MANUAL, "MANUAL_FOCUS"},
+            {FeatureId.FOCUS_SMART, null},
+            {FeatureId.LAMP, null},
+            {FeatureId.BOOST, "BOOST"},
+            {FeatureId.LAMP_OFF, null},
+            {FeatureId.PICTURE_MODE, "PICTURE"},
+            {FeatureId.PICTURE_PQ, "PICTURE"},
+            {FeatureId.PICTURE_COLOR_TEMP, "COLOR_TEMP"},
+            {FeatureId.PICTURE_MEMC, "PICTURE"},
+            {FeatureId.PICTURE_PRO, "PICTURE"},
+            {FeatureId.PICTURE_RESET, "PICTURE"},
+            {FeatureId.PICTURE_CUSTOM_NEW, "CUSTOM_PICTURE_MODE"},
+            {FeatureId.PICTURE_CUSTOM_BASE, "CUSTOM_PICTURE_MODE"},
+            {FeatureId.PICTURE_CUSTOM_DELETE, "CUSTOM_PICTURE_MODE"},
+            {FeatureId.PICTURE_RESET_ALL, "PICTURE"},
+            {FeatureId.PICTURE_ANTI_RBE, "ANTI_RBE"},
+            {FeatureId.HDMI_RANGE, "HDMI"},
+            {FeatureId.HDMI_EDID, "HDMI"},
+            {FeatureId.PICTURE_ASPECT, null},
+            {FeatureId.SOUND_MODE, "SOUND_MODES"},
+            {FeatureId.SOUND_EARC, "HDMI"},
+            {FeatureId.SOUND_OUTPUT, null},
+            {FeatureId.SOUND_FORMAT, null},
+            {FeatureId.INPUT, null},
+            {FeatureId.BLUETOOTH, null},
+            {FeatureId.NETWORK, null},
+            {FeatureId.MIRRORING, null},
+            {FeatureId.GAME_MODE, "GAME_MODE"},
+            {FeatureId.GAME_SPEED, "GAME_MODE"},
+            {FeatureId.GAME_ALLM, "GAME_MODE"},
+            {FeatureId.PROJECTION_MODE, null},
+            {FeatureId.PROJECTION_REAR, null},
+            {FeatureId.SETTINGS_SYSTEM, null},
+            {FeatureId.EYE_ELDER_COLOR, "ELDER_COLOR"},
+            {FeatureId.SETTINGS_TEMPERATURE, null},
+            {FeatureId.SETTINGS_CEC, null},
+            {FeatureId.POWER_ON_AC, null},
+            {FeatureId.SETTINGS_UI_RESOLUTION, "UI_RESOLUTION"},
+            {FeatureId.SETTINGS_DIAGNOSTICS, null},
+    };
+
+    /** The items of the game menu (menu.json game_menu.items) with their switch; this line has no super resolution and no game sound. */
+    private static final String[][] GAME_ITEMS = {
+            {"lat", "GAME_MODE"},
+            {"vrr", "GAME_VRR"},
+            {"hfr", "GAME_MODE"},
+            {"pic", "GAME_PICTURE"},
+            {"dark", "GAME_DARK_BOOST"},
+            {"ar", "GAME_MODE"},
+            {"aim", "GAME_CROSSHAIR"},
+            {"fps", "GAME_FPS"},
+    };
+
+    /** The two that this stock sends. */
+    private static final GmpfTables.Table SPEEDS = new GmpfTables.Table(FeatureId.GAME_SPEED, "basic_hfr", 1, "top_speed_hfr", 2);
+    /** The same speeds without the high frame rate, left by old builds of Lumen. */
+    private static final int BASIC = 0, TOP_SPEED = 3;
+
+    private final Set<FeatureId> features;
+    private final Predicate<String> on;
+
+    /** {@code on}: a switch of the feature table by its name. */
+    AidlStock(Predicate<String> on) {
+        this.on = on;
+        EnumSet<FeatureId> here = EnumSet.noneOf(FeatureId.class);
+        for (Object[] g : GATES) if (g[1] == null || on.test((String) g[1])) here.add((FeatureId) g[0]);
+        features = Collections.unmodifiableSet(here);
+    }
+
+    @Override public Set<FeatureId> features() { return features; }
+
+    /** The items of the game menu on this unit; none: it has no game menu. */
+    Set<String> gameItems() {
+        Set<String> out = new LinkedHashSet<>();
+        if (on.test("GAME_MODE") && on.test("GAME_BAR")) for (String[] g : GAME_ITEMS) if (on.test(g[1])) out.add(g[0]);
+        return Collections.unmodifiableSet(out);
+    }
+
+    @Override public GmpfTables.Table speeds() { return SPEEDS; }
+
+    @Override public Integer speedShown(Integer option) {
+        if (option == null) return null;
+        return option == BASIC ? SPEEDS.wire("basic_hfr") : option == TOP_SPEED ? SPEEDS.wire("top_speed_hfr") : option;
+    }
+
+    /** One page image_mode_setting. */
+    @Override public PictureSettingsRule.Layout picturePages() { return PictureSettingsRule.ONE_PAGE; }
+
+    @Override public String unlisted() { return null; }
+
+    @Override public boolean resetsProfessional() { return true; }
+
+    @Override public boolean topSpeedHoldsKeystone() { return true; }
+
+    @Override public Note refusal(FeatureId f, String value, Snapshot in) { return GmpfRules.page(this, f, in); }
+
+    @Override public Note gamePage(Snapshot in) { return in == null || in.onHdmi() ? null : Note.titled("panel_game_hdmi_only"); }
+
+    /** The resets only: what else this stock asks is not known. */
+    @Override public Confirm question(FeatureId f, String value) {
+        switch (f) {
+            case PICTURE_RESET:
+                return new Confirm("panel_picture_reset", "panel_picture_reset_msg_hb", "panel_reset");
+            case PICTURE_RESET_ALL:
+                return new Confirm("lumen_m_picture_reset_all", "lumen_m_picture_reset_all_msg", "panel_reset");
+            default:
+                return null;
+        }
+    }
+}

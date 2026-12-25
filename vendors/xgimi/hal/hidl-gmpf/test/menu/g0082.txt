@@ -4,7 +4,6 @@ value boost: 'off'
 value eye: 'on'
 value focus.smart: 'on'
 value game.allm: 'signal'
-value game.mode: ''
 value game.speed: 'basic_hfr'
 value keystone.curtain: 'on'
 value keystone.obstacle: 'on'
@@ -240,6 +239,7 @@ set picture.3d=sbs: REFUSED three_d_native_fps note @panel_3d: three_d_native_fp
 ==== the picture mode AI
 value picture.mode: 'ai'
 rule picture.pq closed: lumen_m_ps_ai_basic (toast)
+rule picture.pq: lumen_m_ps_ai_basic (toast)
 rule picture.color_temp closed: lumen_m_ps_ai_basic (toast)
 rule picture.color_temp: lumen_m_ps_ai_basic (toast)
 rule picture.color_temp=d65: lumen_m_ps_ai_basic (toast)
@@ -293,6 +293,7 @@ rule boost: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
 rule boost=on: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
 rule boost=off: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
 rule picture.pq closed: lumen_m_ps_performance_basic (toast)
+rule picture.pq: lumen_m_ps_performance_basic (toast)
 rule picture.color_temp closed: lumen_m_ps_performance_basic (toast)
 rule picture.color_temp: lumen_m_ps_performance_basic (toast)
 rule picture.color_temp=d65: lumen_m_ps_performance_basic (toast)
@@ -618,6 +619,7 @@ rule game.speed=top_speed_hfr: -
 value eye: 'off'
 value focus.smart: 'off'
 value game.allm: 'device'
+value game.mode: ''
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value keystone.curtain: 'off'
@@ -639,6 +641,7 @@ set eye=on: FAILED | 152(1) READ
 set eye=off: FAILED | 152(0) READ
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
 set keystone.fit_now: DONE | 390() 394() 289()
+set keystone.realtime=on: FAILED | 585(1) READ
 set keystone.restore: FAILED | 586() 207(0) 130() 181(50) 153(5, 10) g2 46(3) 186(0) 150(buffer) READ
 set boost=on: FAILED | 192() 193() g2 52(1) READ
 set boost=off: FAILED | g2 52(0) READ
@@ -648,15 +651,21 @@ set picture.mode=sport: FAILED | 667(0, 9) READ
 set picture.mode=color_accuracy: FAILED | 667(0, 29) READ
 set picture.mode=office: FAILED | 667(0, 25) READ
 set picture.mode=performance: FAILED | 667(0, 5) READ
+set picture.memc=off: FAILED | 669(0, 0) READ
+set picture.memc=medium: FAILED | 669(0, 2) READ
+set picture.memc=high: FAILED | 669(0, 3) READ
+set picture.ai_contrast=on: FAILED | g2 288(0, 1) READ
+set picture.super_res=on: FAILED | g2 322(1) READ
 set picture.ultra120=on: REFUSED panel_ultra120_refused note panel_ultra120_refused | 192() 193() 696() 662() 161(4) READ
 set picture.ultra120=off: REFUSED panel_ultra120_refused note panel_ultra120_refused | 161(6) READ
+set picture.reset: FAILED | g2 278(0, 0, 1) READ
 set picture.reset_all: FAILED | g2 278(0, -8, 0) READ
 set picture.3d=off: REFUSED panel_3d_not_now note @panel_3d: panel_3d_not_now | 190(1) READ
 set picture.3d=sbs: REFUSED panel_3d_need_video note @panel_3d: panel_3d_need_video | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
 set picture.aspect=auto: DONE | 696() 665(2) READ
-set picture.aspect=r4_3: DONE | 696() 665(0) READ
-set picture.aspect=r16_9: DONE | 696() 665(1) READ
-set picture.aspect=original: DONE | 696() 665(4) READ
+set picture.aspect=r4_3: FAILED | 696() 665(0) READ
+set picture.aspect=r16_9: FAILED | 696() 665(1) READ
+set picture.aspect=original: FAILED | 696() 665(4) READ
 set hdmi.range=auto: FAILED | 696() 635(0) READ
 set hdmi.range=full: FAILED | 696() 635(1) READ
 set hdmi.range=limited: FAILED | 696() 635(2) READ
@@ -681,7 +690,12 @@ set projection.mode=auto: ASK asks panel_projection_mode/panel_proj_confirm_flip
 set projection.mode=auto after yes: DONE | 173() 579() 580(1) READ
 set projection.mode=table: DONE | 173() 579() READ
 set power.on_ac=on: FAILED | 543(1) 544() READ
+set keystone.on_move=on: FAILED | 585(1) READ
 set lamp.off: DONE | g2 35(0, 1) 195(0) 196()
+set picture.pq.brightness=55: FAILED | 693(0, 55) READ
+set picture.pq.contrast=55: FAILED | 695(0, 55) READ
+set picture.pq.saturation=55: FAILED | 691(0, 55) READ
+set picture.pq.sharpness=55: FAILED | 689(0, 55) READ
 rule page game: -
 rule game.speed: -
 rule game.speed=basic: -

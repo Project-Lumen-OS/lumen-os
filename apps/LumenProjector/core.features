@@ -7,7 +7,7 @@ quick-3d        src/org/lumen/projector/display/StereoRun.java test/threed/
 # the 1.0.8 stock refusal rules of the quick panel and the keystone page (colour temperature, the 3D lamp, the
 # keystone lock in game mode), their notes and texts
 panel-rules     src/org/lumen/projector/panel/PanelRules.java src/org/lumen/projector/panel/RefusalReason.java
-panel-rules     src/org/lumen/projector/panel/RuleNotes.java src/org/lumen/projector/panel/ColorTempRule.java
+panel-rules     src/org/lumen/projector/panel/RuleNotes.java
 panel-rules     src/org/lumen/projector/panel/Lamp3d.java src/org/lumen/projector/panel/KstGameLock.java
 panel-rules     res/values*/strings_rules.xml test/rules/ test/kstgame/ test/lamp3d/
 # the restore section at the end of the keystone page
@@ -18,15 +18,13 @@ audio-ports     res/values*/strings_trial.xml
 # the install key guard host test (it reads the repository, not the assembled tree)
 install-test    test/install/
 # the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, the Boost rules
-# of its picture modes, its colour space row, the host checks of its coalesced picture sliders, its zoom tile icon,
-# its menu pages, its stock labels
+# of its picture modes, its colour space row, the host checks of its coalesced picture sliders, its stock labels
 curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
 # The stock Boost-step rule is shared by both gmpf adapters.
 boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/projector/panel/BoostLeave.java
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
 color-space-rule    src/org/lumen/projector/panel/ColorSpaceRule.java test/colorspace/
 slide-coalescing    test/slider/
-menu-pages-aidl     src/org/lumen/projector/panel/HbMenuPages.java
 stock-labels-aidl   res/values*/strings_hb.xml
 # the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook
 speaker-mode        src/org/lumen/projector/speaker/

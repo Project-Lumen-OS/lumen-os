@@ -162,9 +162,6 @@ for im in IMAGES:
     asked = [set(r["source"].split(",")) for r in plan.has("check", "model-props")]
     ok(x + ": the build asks for the table and its files %s" % asked, asked == [{at + f for f in files + [RC, TSV]}])
 
-hp = read(os.path.join(G, "vendors", "xgimi", "hal", "aidl-gmpf", "src", "org", "lumen", "projector", "panel",
-                     "HbPictureRows.java"))
-ok("hb app: the AI mode hands its write to the shared AI picture quality", "org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);" in hp)
 drv = read(os.path.join(G, "vendors", "xgimi", "modules", "lumen-aipq", "src", "org", "lumen", "aipq", "AiPqDriver.java"))
 ok("lumen-aipq: the AI default scene is ro.xgimi.default.aipq of the model file", 'PROP_RO = "ro.xgimi.default.aipq"' in drv)
 

@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 /**
  * The Z9X and (through the recipe) Z9X HB part of the shared settings rows: IGmpf 420 / 419 through the app's gmpf
  * client, HalController's diagnostics, the interface
- * resolution chooser. The HB gates the resolution row by its feature table (HbMenuGates).
+ * resolution chooser. The HB gates the resolution row by its feature table (AidlStock).
  */
 public final class SettingsDevice implements SettingsRows.Device {
     private final Context app;

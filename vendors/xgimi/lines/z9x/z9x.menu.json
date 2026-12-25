@@ -85,12 +85,12 @@
   },
   "off": {
     "picture.inputs.game": "the vendor keeps no user picture value of its game picture 4 on this line: settings_field_info of the stock picture databases of this line (v6.15.62, v1.6.52) names the picture fields (brightness, contrast, saturation, sharpness, colour temperature, MEMC, white balance, gamut, gamma, contrast rows, noise reduction) only for picture modes 7 1 0 9 29 21 22 23 and 2 26 27 (38 39 on v1.6.52), no row for mode 4; the lines with Copy into Game list mode 4 (the gmpf AIDL line, every MT9681 database). A copy into the game picture would have no place to stay (game-copy-all-1216 FINDINGS_RU)",
-    "picture.custom_new": "HidlFeatures has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
-    "picture.custom_delete": "HidlFeatures has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
-    "picture.anti_rbe": "HidlFeatures has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
-    "eye.elder_color": "HidlFeatures has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
+    "picture.custom_new": "HidlStock has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
+    "picture.custom_delete": "HidlStock has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
+    "picture.anti_rbe": "HidlStock has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
+    "eye.elder_color": "HidlStock has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
     "settings.colour_vision": "the G0082 stock tree has no colour vision row (module row, kept off as before): open for review",
-    "picture.dynamic_contrast": "HidlFeatures has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
+    "picture.dynamic_contrast": "HidlStock has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
     "settings.screensaver_now": "Z9X keeps the system screensaver (module row, kept off as before): open for review",
     "settings.screensaver_delay": "Z9X keeps the system screensaver (module row, kept off as before): open for review",
     "settings.screensaver_show": "Z9X has the Show choice in its own screensaver section (core dream/DreamPanelRows, the same lumen-system ScreensaverShow list), kept off here so it is not shown twice"

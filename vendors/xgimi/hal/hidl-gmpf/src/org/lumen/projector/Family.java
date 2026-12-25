@@ -13,7 +13,10 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.panel.FamilyColorSpace;
-import org.lumen.projector.panel.HidlMenuRules;
+import org.lumen.projector.panel.GmpfFeatures;
+import org.lumen.projector.panel.GmpfMenuPages;
+import org.lumen.projector.panel.GmpfRules;
+import org.lumen.projector.panel.HidlRows;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.panel.RuleNotes;
@@ -131,12 +134,12 @@ public final class Family {
 
     /** panel.ProjectorMenu: the shared menu's adapter of this family. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return new org.lumen.projector.panel.HidlFeatures(app);
+        return HidlRows.menu(app);
     }
 
     /** panel.ProjectorMenu: the family's own pages of the shared menu. */
-    public static org.lumen.projector.panel.Z9xMenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return new org.lumen.projector.panel.Z9xMenuPages(app, (org.lumen.projector.panel.HidlFeatures) f);
+    public static GmpfMenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
+        return new GmpfMenuPages(app, (GmpfFeatures) f);
     }
 
     /** panel.ProjectorMenu: the menu's windows in the menu's own overlay host. */
@@ -228,10 +231,7 @@ public final class Family {
     }
 
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a 666 answer, as the menu names it. */
-    public static PictureNow pictureNow(Context app, Integer raw) { return HidlMenuRules.pictureNow(raw); }
-
-    /** panel.GmpfSignalReader: the motion compensation level of a 668 answer, as the menu names it. */
-    public static String memcToken(int level) { return HidlMenuRules.memcToken(level); }
+    public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, java.util.Collections.emptySet()); }
 
     /** App: the interface resolution row (display.UiResolution) runs on this family. */
     public static boolean uiResolution() {

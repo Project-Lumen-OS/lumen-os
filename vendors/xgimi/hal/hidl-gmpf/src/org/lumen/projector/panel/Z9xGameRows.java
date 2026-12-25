@@ -4,7 +4,6 @@ package org.lumen.projector.panel;
 import android.os.SystemClock;
 import android.util.Log;
 
-import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -19,50 +18,24 @@ import org.lumen.projector.ui.Notify;
 
 import java.util.function.Consumer;
 
-import static org.lumen.projector.panel.Z9xHdmiRows.HDMI_ONLY;
 import static org.lumen.projector.utils.KstFrames.isFullFrame;
-import static org.lumen.projector.utils.Z9xHalReads.threeD;
-import static org.lumen.projector.utils.Z9xHalReads.waitGameOption;
 
-/** Game mode, game speed (top speed asks first) and ALLM, with the values just set shown until the read agrees. */
-final class Z9xGameRows extends Z9xRows {
-    private static final long PENDING_SPEED_MS = 10_000, TOP_SPEED_POLL_MS = 300;
+/** Game mode, game speed (top speed asks first) and ALLM. */
+final class Z9xGameRows extends GmpfRows {
+    private static final long TOP_SPEED_POLL_MS = 300, OPTION_WAIT_MS = 6_000, OPTION_POLL_MS = 100;
 
-    // game mode / speed just set (QPC:1898): shown until the read agrees or the wait is over
-    private volatile int pendingGame = -1;
-    private volatile long pendingGameUntil, pendingSpeedUntil;
-    private volatile GameModeOption pendingSpeed;
-
-    Z9xGameRows(HidlFeatures menu) { super(menu); }
-
-    /** The read: a game mode or speed just set stays shown until the read agrees or the wait is over. */
-    void addPending(HidlMenuRules.In in) {
-        long now = SystemClock.uptimeMillis();
-        int pg = pendingGame;
-        if (in.hdmiConfirmed() && in.gameMode55 != null) {
-            if (pg >= 0 && pg != in.gameMode55 && now < pendingGameUntil) in.pendingGame = pg;
-            else pendingGame = -1;
-        }
-        GameModeOption ps = pendingSpeed;
-        if (in.gameOption != null) {
-            if (ps != null && in.gameOption != ps.wire && now < pendingSpeedUntil) in.pendingSpeed = ps.wire;
-            else pendingSpeed = null;
-        }
-    }
+    Z9xGameRows(GmpfFeatures menu) { super(menu); }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         switch (f) {
-            case GAME_MODE:
-                setGameMode(v, cb);
-                return true;
-            case GAME_SPEED:
-                setGameSpeed(v, confirmed, cb);
-                return true;
-            case GAME_ALLM: {                                             // QPC:1430
-                final boolean auto = "signal".equals(v);
-                write("IGmpf2 312 allm " + auto, (g, g2) -> {
-                    if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "312")) return HDMI_ONLY;
-                    g2.setAllmAutoSwitch(auto);
+            case GAME_MODE: return setGameMode(f, v, cb);
+            case GAME_SPEED: return setGameSpeed(f, v, confirmed, cb);
+            case GAME_ALLM: {
+                final Integer w = GmpfTables.ALLM.wire(v);
+                if (w == null) return false;
+                menu.write(f, "IGmpf2 312 allm " + v, (g, g2) -> {
+                    if (!onHdmi(g, "312")) return HDMI_ONLY;
+                    g2.setAllmAutoSwitch(w == 1);
                     return null;
                 }, cb);
                 return true;
@@ -72,16 +45,16 @@ final class Z9xGameRows extends Z9xRows {
         }
     }
 
-    /** QPC:1802 game mode: 0 off = 56(0) + 57(1); 1 on = 648(current) + 56(0) + 57(0); 2 auto = 56(1). */
-    private void setGameMode(String v, Consumer<Result> cb) {
-        final int i = HidlMenuRules.indexOf(HidlMenuRules.GAME, v);
-        if (i < 0) { cb.accept(Result.failed(null)); return; }
-        write("game mode " + i, (g, g2) -> {
+    /** 0 off = 56(0) + 57(1); 1 on = 648(current) + 56(0) + 57(0); 2 auto = 56(1). */
+    private boolean setGameMode(FeatureId f, String v, Consumer<Result> cb) {
+        final Integer i = GmpfTables.GAME_MODE.wire(v);
+        if (i == null) return false;
+        menu.write(f, "game mode " + v, (g, g2) -> {
             if (i != 0) {                                                         // stock order: Dolby Vision, 3D, then HDMI
                 if (g.getHdrType() == GmpfClient.HDR_DOLBY_VISION) return Result.refusedWith(Note.titledBy("panel_game_mode", "game_blocked_dv"), null);
                 if (threeD(g)) return Result.refusedWith(Note.titledBy("panel_game_mode", "panel_boost_3d"), null);
             }
-            if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "game mode")) return HDMI_ONLY;
+            if (!onHdmi(g, "game mode")) return HDMI_ONLY;
             boolean ok;
             if (i == 0) {
                 ok = g2.setGameModeType(GameModeType.MANUAL);
@@ -96,37 +69,41 @@ final class Z9xGameRows extends Z9xRows {
             }
             if (!ok) throw new IllegalStateException("56 / 57 returned false");
             GmpfGameType.userChose(g);                                // the user's choice: no move to Auto on this input
-            prefs.edit().putInt(HidlFeatures.KEY_GAME_MODE, i).apply();
-            pendingGame = i;
-            pendingGameUntil = SystemClock.uptimeMillis() + PENDING_SPEED_MS;
+            prefs.edit().putInt(QuickPanel.KEY_GAME_MODE, i).apply();
+            menu.pending.mode(i);
             return null;
         }, cb);
+        return true;
     }
+
+    private static boolean threeD(GmpfClient g) throws Exception { return g.getCurrent3DFormat() != 1 || g.is3DTo2DEnabled(); }
 
     /**
-     * QPC:1847 game speed: top speed asks first when the keystone is not the full frame (stock), then 648 and, for top
-     * speed, 207 once 647 reads it.
+     * Top speed asks first when the keystone is not the full frame (stock), then 648 and, for top speed, 207 once 647 reads
+     * it.
      */
-    private void setGameSpeed(String v, boolean confirmed, Consumer<Result> cb) {
-        int w = HidlMenuRules.wireOf(HidlMenuRules.SPEED, HidlMenuRules.SPEED_WIRE, v);
-        final GameModeOption o = w < 0 ? null : GameModeOption.fromWire(w);
-        HidlMenuRules.In in = menu.last();
-        if (o == null || in == null) { cb.accept(Result.done(null)); return; }
-        if (confirmed || !o.isTopSpeed() || in.isTopSpeedGame()) {
-            applyGameSpeed(o, cb);
-            return;
+    private boolean setGameSpeed(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
+        Integer w = stock.speeds().wire(v);
+        final GameModeOption o = w == null ? null : GameModeOption.fromWire(w);
+        if (o == null) return false;
+        Snapshot in = menu.last();
+        if (in == null) { cb.accept(Result.done(null)); return true; }
+        if (confirmed || !o.isTopSpeed() || in.topSpeedRuns()) {
+            applyGameSpeed(f, o, cb);
+            return true;
         }
         Hal.query((g, g2) -> isFullFrame(g.getKeystonePoints()), full -> {
-            if (Boolean.TRUE.equals(full)) applyGameSpeed(o, cb);
+            if (Boolean.TRUE.equals(full)) applyGameSpeed(f, o, cb);
             else cb.accept(Result.ask(new Confirm("panel_speed_top", "game_top_speed_confirm", "panel_switch"), null));
         });
+        return true;
     }
 
-    private void applyGameSpeed(GameModeOption o, Consumer<Result> cb) {
-        HidlMenuRules.In in = menu.last();
-        final boolean modeOn = in != null && HidlMenuRules.shownGameMode(in) == 1;  // shown mode On (QPC:1870)
-        write("648 game option " + o, (g, g2) -> {
-            if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "648")) return HDMI_ONLY;                       // 207 below would reset the normal picture
+    private void applyGameSpeed(FeatureId f, GameModeOption o, Consumer<Result> cb) {
+        Snapshot in = menu.last();
+        final boolean modeOn = in != null && in.shownGameMode() == 1;
+        menu.write(f, "648 game option " + o, (g, g2) -> {
+            if (!onHdmi(g, "648")) return HDMI_ONLY;                     // 207 below would reset the normal picture
             boolean r = g.setGameModeOption(o);
             if (PanelRules.resendGameState(r, modeOn)) {
                 try { g2.getGameModeProp(); } catch (Throwable t) { Log.d(TAG, "g2 55 before 57: " + t); }
@@ -140,11 +117,21 @@ final class Z9xGameRows extends Z9xRows {
                 now = waitGameOption(g, o);
                 if (now != o) throw new IllegalStateException("648 -> false, 647 reads " + now);
             }
-            pendingSpeed = o;
-            pendingSpeedUntil = SystemClock.uptimeMillis() + PENDING_SPEED_MS;
-            if (o.isTopSpeed()) topSpeedKeystone(o, SystemClock.uptimeMillis() + PENDING_SPEED_MS);
+            menu.pending.speed(o.wire);
+            if (o.isTopSpeed()) topSpeedKeystone(o, SystemClock.uptimeMillis() + GamePending.WAIT_MS);
             return null;
         }, cb);
+    }
+
+    /** 647 until it reads {@code want} or the wait is over. */
+    private static GameModeOption waitGameOption(GmpfClient g, GameModeOption want) {
+        long end = SystemClock.uptimeMillis() + OPTION_WAIT_MS;
+        GameModeOption now = null;
+        while (true) {
+            try { now = g.getGameModeOption(); } catch (Throwable t) { Log.w(TAG, "647: " + t); }
+            if (now == want || SystemClock.uptimeMillis() >= end) return now;
+            SystemClock.sleep(OPTION_POLL_MS);
+        }
     }
 
     /** 207 for top speed once 647 reads it (re-polled every 300 ms on the HAL thread, never blocking it). */

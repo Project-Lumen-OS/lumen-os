@@ -11,7 +11,7 @@ package org.lumen.projector.panel;
  * callers read the values (Snapshot on the main thread, or fresh reads on the HAL thread), this class only decides.
  * sh test/rules/run.sh
  * <p>
- * Z9X only in effect: the Z9X HidlFeatures / ProPicture / keystone screens (HB forks of their own) and
+ * Only on the HIDL gmpf projectors: HidlStock, ProPicture, the keystone screens and
  * display.HidlStereo.
  */
 public final class PanelRules {

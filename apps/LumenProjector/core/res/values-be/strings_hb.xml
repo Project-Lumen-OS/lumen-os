@@ -4,6 +4,7 @@
     <string name="hb_curtain_guide_title">Выраўноўванне па экране</string>
     <string name="hb_curtain_guide_desc">Перасуньце праектар так, каб выява крыху выходзіла за ўсе чатыры краі экрана, потым запусціце карэкцыю.</string>
     <string name="hb_curtain_guide_btn">Запусціць аўтакарэкцыю</string>
+    <string name="panel_picture_reset_msg_hb">Усе налады гэтага рэжыму відарыса, у тым ліку прафесійныя, вернуцца да прадвызначаных. Працягнуць?</string>
     <string name="pro_dynamic_black_off_hb">%1$s выключае ўзмацненне чорнага</string>
     <string name="pro_contrast_hb">Кантраснасць</string>
     <string name="pro_gamma_index_hb">Гама</string>

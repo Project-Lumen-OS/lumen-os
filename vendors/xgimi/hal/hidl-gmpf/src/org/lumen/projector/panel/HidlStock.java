@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureSettingsRule;
+import org.lumen.menu.ProjectorFeatures.Confirm;
+import org.lumen.menu.ProjectorFeatures.Note;
+
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+
+/**
+ * The stock of the HIDL gmpf projectors (Z9X, RS 20 line, T10) in the common menu: its refusals before a press, in the order of
+ * its handlers (SettingMutexManager, common.json; {@link PanelRules}), and its questions. Plain Java.
+ */
+final class HidlStock implements GmpfStock {
+    static final HidlStock STOCK = new HidlStock();
+
+    /** Every row that this family serves; which of them a model has is its menu. */
+    private static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(
+            FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
+            FeatureId.ZOOM, FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_MOVE,
+            FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_RESTORE,
+            FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
+            FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_AI_CONTRAST,
+            FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET,
+            FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_3D, FeatureId.PICTURE_DBLE_OFF_3D,
+            FeatureId.PICTURE_NATIVE_FPS_OFF_3D, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
+            FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
+            FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.INPUT,
+            FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
+            FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM, FeatureId.PROJECTION_MODE,
+            FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
+            FeatureId.LAMP_OFF, FeatureId.POWER_ON_AC,
+            FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS,
+            FeatureId.SETTINGS_TEMPERATURE));
+
+    private static final GmpfTables.Table SPEEDS = new GmpfTables.Table(FeatureId.GAME_SPEED,
+            "basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);
+
+    /** A press that does nothing: the value of the row was not read, the rows are only read again. */
+    static final Note SILENT = Note.text(null, false);
+
+    private HidlStock() {}
+
+    @Override public Set<FeatureId> features() { return FEATURES; }
+
+    @Override public GmpfTables.Table speeds() { return SPEEDS; }
+
+    /** Picture mode 3.0: the basic and the professional page. */
+    @Override public PictureSettingsRule.Layout picturePages() { return PictureSettingsRule.BASIC_AND_PRO; }
+
+    @Override public String unlisted() { return ""; }
+
+    @Override public String officeColorTemp() { return "panel_ct_3"; }
+
+    @Override public boolean gameRowsByMode() { return true; }
+
+    @Override public boolean tellsSound() { return true; }
+
+    @Override public String footer() { return "power_sleep_summary"; }
+
+    @Override public Note gamePage(Snapshot in) { return in == null ? null : note(PanelRules.gamePage(values(in)), true); }
+
+    @Override public Note refusal(FeatureId f, String value, Snapshot in) {
+        if (in == null || unread(f, in)) return needsValue(f) ? SILENT : null;
+        switch (f) {
+            case LAMP:
+            case BOOST: return light(in);
+            case PICTURE_MODE: return note(PanelRules.pictureMode(values(in), in.gamePicture()), true);
+            case PICTURE_COLOR_TEMP: return first(page(f, in), note(PanelRules.colorTemp(values(in)), true));
+            case PICTURE_MEMC: return first(page(f, in), Boolean.TRUE.equals(in.nativeFps) ? Note.titled("pro_memc_blocked") : null);
+            case PICTURE_ULTRA120: return first(page(f, in), "on".equals(value) ? ultra120(in) : null);
+            case HDMI_EDID: return note(PanelRules.hdmiMode(values(in)), false);
+            case PICTURE_ASPECT: return note(PanelRules.aspect(values(in), in.gamePicture()), false);
+            case GAME_SPEED: return gamePage(in);
+            case KEYSTONE_REALTIME:
+            case KEYSTONE_ON_MOVE: return note(PanelRules.realtimeKeystone(values(in)), false);
+            case KEYSTONE_ROTATION: return note(PanelRules.keystone(values(in)), false);
+            default: return page(f, in);
+        }
+    }
+
+    /** Rows whose press asks its own value first. */
+    private static boolean needsValue(FeatureId f) {
+        switch (f) {
+            case BOOST:
+            case PICTURE_MODE:
+            case PICTURE_COLOR_TEMP:
+            case PICTURE_MEMC:
+            case PICTURE_ASPECT:
+            case SOUND_ENHANCEMENT:
+            case SOUND_MODE:
+            case GAME_SPEED:
+            case GAME_ALLM: return true;
+            default: return false;
+        }
+    }
+
+    private static boolean unread(FeatureId f, Snapshot in) {
+        switch (f) {
+            case BOOST: return in.boost == null;
+            case PICTURE_MODE: return in.pictureMode == null;
+            case PICTURE_COLOR_TEMP: return in.lumensMode == null;
+            case PICTURE_MEMC: return in.memc == null;
+            case PICTURE_ASPECT: return in.aspect == null;
+            case SOUND_ENHANCEMENT: return in.soundProcess == null;
+            case SOUND_MODE: return in.soundEffect == null;
+            case GAME_SPEED: return in.gameOption == null;
+            case GAME_ALLM: return in.allm == null;
+            default: return false;
+        }
+    }
+
+    private Note page(FeatureId f, Snapshot in) { return GmpfRules.page(this, f, in); }
+
+    private static Note first(Note a, Note b) { return a != null ? a : b; }
+
+    /** No change of the light in 3D or while a picture mode holds the light (common.json dlpLumensLevel). */
+    private static Note light(Snapshot in) {
+        if (!Lamp3d.blocks(in.format3d, in.to2d) && !Lamp3d.modeLocks(in.lumensMode)) return null;
+        switch (PanelRules.brightness(values(in))) {
+            case PanelRules.LAMP_3D:
+            case PanelRules.LAMP_FREE: return Note.titledBy("panel_lamp", "panel_boost_3d");
+            case 0: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@rules_custom");
+            case 1: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@panel_pm_office");
+            default: return Note.titledBy("panel_lamp", "panel_lamp_mode_locked", "@panel_pm_performance");
+        }
+    }
+
+    /** 120 Hz goes with a slow HDMI signal or with none at all, never with the original frame rate or 3D. */
+    private static Note ultra120(Snapshot in) {
+        Note n = note(PanelRules.ultra120On(values(in)), true);
+        if (n != null || in.offHdmi() || in.slowerThan62Hz()) return n;
+        return Note.titled(in.hdmiRate != null ? "panel_ultra120_refused" : "panel_ultra120_hdmi");
+    }
+
+    private static PanelRules.In values(Snapshot in) {
+        return new PanelRules.In().pic(in.pictureMode).hdr(in.hdr).fmt(in.format3d).to2d(in.to2d).lumens(in.lumensMode).opt(in.gameOption)
+                .game(in.gameRuns).nativeFps(in.nativeFps).u120(in.ultra120).hdmi(in.onHdmi()).fps(in.hdmiRate);
+    }
+
+    /** The note under the title of the row, null when the rule allows it. */
+    private static Note note(RefusalReason why, boolean turnOff3d) {
+        String text = text(why, turnOff3d);
+        return text == null ? null : Note.titled(text);
+    }
+
+    private static String text(RefusalReason why, boolean turnOff3d) {
+        switch (why) {
+            case GAME: return "blocked_game";
+            case TOP_SPEED: return "rules_not_top_speed";
+            case PERFORMANCE: return "rules_not_performance";
+            case OFFICE: return "rules_not_office";
+            case THREE_D: return turnOff3d ? "panel_boost_3d" : "panel_ultra120_3d";
+            case BOOST: return "rules_not_boost";
+            case NATIVE_FPS: return "rules_not_native_fps";
+            case ULTRA_120: return "rules_not_ultra120";
+            case DOLBY_VISION: return "rules_dv_active";
+            case HDR: return "rules_not_hdr";
+            case NO_VIDEO: return "panel_3d_need_video";
+            case HIGH_FRAME_RATE: return "rules_not_hfr";
+            case CLOSE_HFR: return "rules_close_hfr";
+            case NOT_HDMI: return "panel_game_hdmi_only";
+            default: return null;
+        }
+    }
+
+    @Override public Confirm question(FeatureId f, String value) {
+        switch (f) {
+            case EYE:
+                boolean on = "on".equals(value);
+                return new Confirm("panel_eye", on ? "panel_eye_on_msg" : "panel_eye_off_msg", on ? "panel_turn_on" : "panel_turn_off");
+            case PICTURE_MODE:
+                return "performance".equals(value) ? new Confirm("panel_pm_performance", "panel_pm_performance_msg", "panel_switch") : null;
+            case PICTURE_ULTRA120:
+                return "on".equals(value) ? new Confirm("panel_ultra120", "panel_ultra120_msg", "panel_switch") : null;
+            case PICTURE_RESET:
+                return new Confirm("panel_picture_reset", "panel_picture_reset_msg", "panel_reset");
+            case PICTURE_RESET_ALL:
+                return new Confirm("picture_reset_all", "picture_reset_all_msg", "panel_reset");
+            default:
+                return null;
+        }
+    }
+}

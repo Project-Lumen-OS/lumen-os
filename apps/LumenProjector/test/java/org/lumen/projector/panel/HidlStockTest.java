@@ -11,23 +11,32 @@ import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.projector.picture.ModelTables;
 
+import java.util.Set;
+
 /**
- * The menu rules of the HIDL gmpf projectors: what the picture mode, colour temperature and motion rows show for a vendor
- * answer, and the rows of the stock picture settings pages through the shared PictureSettingsRule (the decisions of the
- * 1.0.10 panel on every row that asked it, the stock text of the row's page, the reads that answer before the rule).
+ * The menu of the HIDL gmpf projectors on GmpfRules: what the picture mode, colour temperature and motion rows show for a
+ * vendor answer, and the rows of the stock picture settings pages through the shared PictureSettingsRule (the stock text of
+ * the row's page, the reads that answer before the rule).
  */
-public final class HidlMenuRulesTest {
+public final class HidlStockTest {
     private static void eq(String what, Object want, Object got) { assertWithMessage(what).that(got).isEqualTo(want); }
 
     @BeforeEach
     void theZ9x() { ModelTables.use("g0082"); }
 
-    private static MenuState state(HidlMenuRules.In in) { return HidlMenuRules.state(in, (name, args) -> name); }
+    private static MenuState state(Snapshot in) {
+        in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of());
+        return GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name);
+    }
+
+    private static Note blocked(FeatureId f, String value, Snapshot in) { return HidlStock.STOCK.refusal(f, value, in); }
+
+    private static Note locked(FeatureId f, Snapshot in) { return GmpfRules.page(HidlStock.STOCK, f, in); }
 
     private static String mode(Integer raw) { return state(in(false, raw, 0)).get(FeatureId.PICTURE_MODE); }
 
     private static String colorTemp(Integer lumensMode) {
-        HidlMenuRules.In in = in(false, 1, 0);
+        Snapshot in = in(false, 1, 0);
         in.lumensMode = lumensMode;
         return state(in).get(FeatureId.PICTURE_COLOR_TEMP);
     }
@@ -63,20 +72,22 @@ public final class HidlMenuRulesTest {
         ModelTables.use("g0063");
         eq("Colour temp 2 of the RS 20", "color_temp_2", colorTemp(0));
         // Office has the stock label, a failed read hides the row, a failed read of everything keeps it closed
-        HidlMenuRules.In office = in(false, 25, 0);
+        Snapshot office = in(false, 25, 0);
         office.lumensMode = 12;
         eq("Office label", "panel_ct_3", state(office).placeholder(FeatureId.PICTURE_COLOR_TEMP));
         eq("Performance has none", null, state(in(false, 5, 0)).placeholder(FeatureId.PICTURE_COLOR_TEMP));
-        HidlMenuRules.In failed = in(false, 1, 0);
+        Snapshot failed = in(false, 1, 0);
         failed.lumensMode = null;
         eq("175 failed", true, state(failed).hidden(FeatureId.PICTURE_COLOR_TEMP));
-        eq("nothing read: the row stays", false, state(null).hidden(FeatureId.PICTURE_COLOR_TEMP));
-        eq("nothing read: no value", null, state(null).get(FeatureId.PICTURE_COLOR_TEMP));
+        Snapshot nothing = new Snapshot();
+        nothing.failed = true;
+        eq("nothing read: the row stays", false, state(nothing).hidden(FeatureId.PICTURE_COLOR_TEMP));
+        eq("nothing read: no value", null, state(nothing).get(FeatureId.PICTURE_COLOR_TEMP));
     }
 
     @Test
     void aMotionLevelOutsideTheListHidesTheRow() {
-        HidlMenuRules.In in = in(false, 1, 0);
+        Snapshot in = in(false, 1, 0);
         in.memc = 2;
         eq("medium", "medium", state(in).get(FeatureId.PICTURE_MEMC));
         for (Integer level : new Integer[] {null, -1, 4}) {
@@ -87,29 +98,29 @@ public final class HidlMenuRulesTest {
     }
 
     /** 2D, SDR, Standard, no game, every read of the rows present. */
-    private static HidlMenuRules.In in(Boolean game, Integer pm, Integer hdr) {
-        HidlMenuRules.In in = new HidlMenuRules.In();
-        in.gameActive55 = game;
+    private static Snapshot in(Boolean game, Integer pm, Integer hdr) {
+        Snapshot in = new Snapshot();
+        in.gameRuns = game;
         in.pictureMode = pm;
         in.hdr = hdr;
         in.lumensMode = 16;
         in.memc = 0;
-        in.fmt3d = 1;
-        in.is3dTo2d = false;
+        in.format3d = 1;
+        in.to2d = false;
         in.nativeFps = false;
-        in.source = HidlMenuRules.SOURCE_HDMI1;
-        in.hdmiFpsCenti = 6000;
+        in.source = Snapshot.HDMI1;
+        in.hdmiRate = 6000;
         return in;
     }
 
-    private static String note(FeatureId f, String value, HidlMenuRules.In in) {
-        Note n = HidlMenuRules.blocked(f, value, in);
+    private static String note(FeatureId f, String value, Snapshot in) {
+        Note n = blocked(f, value, in);
         return n == null ? null : n.res;
     }
 
     @Test
     void theRowsOfThePictureSettingsPagesCloseAsOnTheStockPages() {
-        eq("the Z9X dapeng tree: picture mode 3.0", PictureSettingsRule.BASIC_AND_PRO, HidlMenuRules.PICTURE_PAGES);
+        eq("the Z9X dapeng tree: picture mode 3.0", PictureSettingsRule.BASIC_AND_PRO, HidlStock.STOCK.picturePages());
         final String G = PictureSettingsRule.NOTE_GAME, AI = PictureSettingsRule.NOTE_AI,
                 PERF = PictureSettingsRule.NOTE_PERFORMANCE, AI_B = PictureSettingsRule.NOTE_AI_BASIC,
                 PERF_B = PictureSettingsRule.NOTE_PERFORMANCE_BASIC;
@@ -136,47 +147,47 @@ public final class HidlMenuRulesTest {
             }
         }
         // the rows that add delay stay closed in game mode whatever the picture mode, the others are drawn open
-        Note memc = HidlMenuRules.locked(FeatureId.PICTURE_MEMC, in(true, 1, 0));
+        Note memc = locked(FeatureId.PICTURE_MEMC, in(true, 1, 0));
         eq("motion compensation drawn closed in game mode", G, memc == null ? null : memc.res);
-        eq("brightness drawn open in game mode", null, HidlMenuRules.locked(FeatureId.PQ_BRIGHTNESS, in(true, 1, 0)));
-        Note n = HidlMenuRules.blocked(FeatureId.PQ_BRIGHTNESS, null, in(false, 10, 0));
+        eq("brightness drawn open in game mode", null, locked(FeatureId.PQ_BRIGHTNESS, in(true, 1, 0)));
+        Note n = blocked(FeatureId.PQ_BRIGHTNESS, null, in(false, 10, 0));
         eq("the stock plain toast, no row title", true, n != null && n.toast && n.title == null);
 
-        // the closed look (HidlFeatures.locked): the same page rule and nothing else, nothing read = open
+        // the closed look (GmpfFeatures.locked): the same page rule and nothing else, nothing read = open
         for (Object[] r : basic) {
-            Note l = HidlMenuRules.locked((FeatureId) r[0], in(false, 10, 0));
+            Note l = locked((FeatureId) r[0], in(false, 10, 0));
             eq(r[0] + " drawn closed in AI with the basic text", AI_B, l == null ? null : l.res);
         }
         for (Object[] r : pro) {
-            Note l = HidlMenuRules.locked((FeatureId) r[0], in(false, 10, 0));
+            Note l = locked((FeatureId) r[0], in(false, 10, 0));
             eq(r[0] + " drawn closed in AI with the professional text", AI, l == null ? null : l.res);
         }
         for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_MODE, FeatureId.LAMP, FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_ASPECT}) {
-            eq(f + " drawn open in AI", null, HidlMenuRules.locked(f, in(false, 10, 0)));
+            eq(f + " drawn open in AI", null, locked(f, in(false, 10, 0)));
         }
-        eq("nothing read: drawn open", null, HidlMenuRules.locked(FeatureId.PQ_BRIGHTNESS, null));
-        eq("sport: drawn open", null, HidlMenuRules.locked(FeatureId.PQ_BRIGHTNESS, in(false, 9, 0)));
+        eq("nothing read: drawn open", null, locked(FeatureId.PQ_BRIGHTNESS, null));
+        eq("sport: drawn open", null, locked(FeatureId.PQ_BRIGHTNESS, in(false, 9, 0)));
 
         // the reads each row asks first, as 1.0.10: a missing read of the row answers before the page rule
-        HidlMenuRules.In ai = in(false, 10, 0);
+        Snapshot ai = in(false, 10, 0);
         ai.lumensMode = null;
-        eq("colour temperature without 175: silent before the rule", HidlMenuRules.SILENT, HidlMenuRules.blocked(FeatureId.PICTURE_COLOR_TEMP, "d65", ai));
+        eq("colour temperature without 175: silent before the rule", HidlStock.SILENT, blocked(FeatureId.PICTURE_COLOR_TEMP, "d65", ai));
         ai = in(false, 10, 0);
         ai.memc = null;
-        eq("motion compensation without its read: silent before the rule", HidlMenuRules.SILENT, HidlMenuRules.blocked(FeatureId.PICTURE_MEMC, "low", ai));
+        eq("motion compensation without its read: silent before the rule", HidlStock.SILENT, blocked(FeatureId.PICTURE_MEMC, "low", ai));
         for (FeatureId f : new FeatureId[]{FeatureId.PQ_BRIGHTNESS, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_SUPER_RES,
                 FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_ULTRA120}) {
-            eq(f + " with no read at all", null, HidlMenuRules.blocked(f, "on", null));
+            eq(f + " with no read at all", null, blocked(f, "on", null));
         }
         // the row's own rules come after the page rule
-        HidlMenuRules.In office = in(false, 25, 0);
+        Snapshot office = in(false, 25, 0);
         eq("colour temperature in Office: its own rule", "rules_not_office", note(FeatureId.PICTURE_COLOR_TEMP, "d65", office));
-        HidlMenuRules.In fps = in(false, 1, 0);
+        Snapshot fps = in(false, 1, 0);
         fps.nativeFps = true;
         eq("motion compensation with the original frame rate", "pro_memc_blocked", note(FeatureId.PICTURE_MEMC, "low", fps));
         fps.pictureMode = 10;
         eq("motion compensation, AI first", AI_B, note(FeatureId.PICTURE_MEMC, "low", fps));
-        HidlMenuRules.In u = in(false, 1, 0);
+        Snapshot u = in(false, 1, 0);
         u.nativeFps = true;
         eq("Ultra 120 on with the original frame rate", "rules_not_native_fps", note(FeatureId.PICTURE_ULTRA120, "on", u));
         u.pictureMode = 5;

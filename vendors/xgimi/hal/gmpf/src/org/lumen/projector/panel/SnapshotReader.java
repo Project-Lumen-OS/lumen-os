@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import android.util.Log;
+
+import org.lumen.projector.game.GameState;
+import org.lumen.projector.hal.GameModeOption;
+import org.lumen.projector.hal.Gmpf2Client;
+import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.HdmiSignal;
+import org.lumen.projector.hal.OutputTimingInfo;
+import org.lumen.projector.hal.PqItem;
+import org.lumen.projector.hal.PutMode;
+import org.lumen.projector.hal.SoundEffect;
+
+/**
+ * Reads everything that the menu of a gmpf projector shows, on the HAL thread, when a page opens and after every change. The
+ * calls are plain getters; a call that the family does not have is refused by its client before anything is sent.
+ */
+final class SnapshotReader {
+    private static final String TAG = "LumenPanel";
+
+    private SnapshotReader() {}
+
+    private interface Get<T> { T get() throws Exception; }
+
+    private static <T> T opt(String what, Get<T> g) {
+        try {
+            return g.get();
+        } catch (Throwable t) {
+            Log.d(TAG, "read " + what + ": " + t);
+            return null;
+        }
+    }
+
+    /** Never throws. */
+    static Snapshot read(GmpfClient g, Gmpf2Client g2) {
+        Snapshot s = new Snapshot();
+        s.source = opt("source", g::getCurrentInputSource);
+        s.hdr = opt("hdr type", g::getHdrType);
+        s.pictureMode = opt("picture mode", g::getPictureModeRaw);
+        s.lamp = opt("light level", g::getLampLevel);
+        s.lumensMode = opt("lumens mode", g::getLumensModeRaw);
+        s.memc = opt("memc", g::getMemcLevel);
+        PqItem[] items = PqItem.values();
+        for (int i = 0; i < items.length && i < s.pq.length; i++) {
+            final PqItem it = items[i];
+            s.pq[i] = opt("pq " + it, () -> g.getPq(it));
+        }
+        s.format3d = opt("3d format", g::getCurrent3DFormat);
+        s.to2d = opt("3d to 2d", g::is3DTo2DEnabled);
+        s.gameOption = opt("game option", () -> {
+            GameModeOption o = g.getGameModeOption();
+            return o == null ? null : o.wire;
+        });
+        s.aspect = opt("aspect", g::getAspectRatioRaw);
+        s.soundEffect = opt("sound mode", () -> {
+            SoundEffect e = g.getSoundEffect();
+            return e == null ? null : e.wire;
+        });
+        s.dts = opt("dts", g::getDtsEffects);
+        s.soundProcess = opt("sound process", g::getSoundProcessRaw);
+        s.eye = opt("eye protection", g::getEyeProtection);
+        s.curtain = opt("fit to screen", g::getCurtainFit);
+        s.obstacle = opt("obstacle avoidance", g::getObstacleAvoid);
+        s.keystoneOnPower = opt("keystone at power on", g::getPowerOnAk);
+        s.powerOnAc = opt("power on mode", g::getPowerOnMode);
+        s.temperature = opt("temperature", g::getSystemTemperature);
+        s.keystoneOnMove = opt("keystone after a move", g::getMoveAk);
+        s.putMode = opt("put mode", () -> {
+            PutMode m = g.getPutMode();
+            return m == null ? null : m.wire;
+        });
+        s.autoFlip = opt("auto flip", g::getAutoReverse);
+        s.leveling = opt("volume leveling", g::getVolumeBalance);
+        s.earc = opt("eARC", g::getEarc);
+        s.hdmiRange = opt("hdmi range", g::getHdmiRange);
+        s.edid = opt("edid", g::getEdidVersion);
+        s.ultra120 = opt("output timing", () -> {
+            OutputTimingInfo t = g.getOutputTimingInfo();
+            return t == null ? null : t.isUltra120();
+        });
+        s.hdmiRate = opt("hdmi signal", () -> {
+            HdmiSignal h = g.getHdmiInfo();
+            return h != null && h.plausible() ? h.frameRateCenti : null;
+        });
+        s.boost = opt("boost", g2::isBoost);
+        if (s.boost != null) second(s, g2);                    // the interface connects lazily: without an answer it is not there
+        return s;
+    }
+
+    private static void second(Snapshot s, Gmpf2Client g2) {
+        s.aiContrast = opt("ai contrast", g2::getAiContrast);
+        s.superRes = opt("super resolution", g2::getSuperResolution);
+        s.nativeFps = opt("original frame rate", g2::getNativeFrameRate);
+        s.allm = opt("allm", g2::getAllmAutoSwitch);
+        s.smartFocus = opt("smart autofocus", g2::getSmartAutofocus);
+        if (s.gameOption == null) return;
+        GameState game = GameState.of(opt("game mode", g2::getGameModeProp), s.gameOption);
+        if (game == null) return;
+        s.gameMode = game.mode();
+        s.gameRuns = game.running;
+    }
+}

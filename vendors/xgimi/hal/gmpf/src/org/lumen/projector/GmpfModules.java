@@ -100,7 +100,7 @@ final class GmpfModules {
         // the signal panel (apps/core/lumen-signal): app app's gmpf reader, a stable new HDMI signal may show the card
         try {
             org.lumen.signal.SignalPanel.install(app,
-                    new org.lumen.projector.panel.GmpfSignalReader(raw -> Family.pictureNow(app, raw), Family::memcToken),
+                    new org.lumen.projector.panel.GmpfSignalReader(raw -> Family.pictureNow(app, raw), org.lumen.projector.panel.GmpfTables::memcToken),
                     new org.lumen.projector.panel.MenuSignalText());
             TvEvents.add(org.lumen.signal.SignalPanel::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "SignalPanel.install", t); }

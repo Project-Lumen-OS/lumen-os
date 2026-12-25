@@ -5,7 +5,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Hal;
 import org.lumen.projector.game.GmpfGameType;
 import org.lumen.projector.R;
@@ -16,60 +16,45 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.ui.Notify;
 
-/** Game mode, game speed and ALLM, with the values just set shown until the read agrees. */
-final class HbGameRows extends HbRows {
-    /** 647 follows 648 after the picture is applied again (~4.3 s seen); the state shows the choice meanwhile. */
-    private static final long PENDING_MS = 10_000, GAME_OPTION_WAIT_MS = 6_000, GAME_OPTION_POLL_MS = 100,
-            TOP_SPEED_POLL_MS = 300;
+import java.util.function.Consumer;
 
-    private volatile int pendingGame = -1;
-    private volatile long pendingGameUntil;
-    private volatile Integer pendingSpeed;
-    private volatile long pendingSpeedUntil;
+/** Game mode, game speed and ALLM. */
+final class HbGameRows extends GmpfRows {
+    private static final long GAME_OPTION_WAIT_MS = 6_000, GAME_OPTION_POLL_MS = 100, TOP_SPEED_POLL_MS = 300;
 
-    HbGameRows(AidlMenuFeatures menu) { super(menu); }
+    HbGameRows(GmpfFeatures menu) { super(menu); }
 
-    /** Main thread: the input's mode from 148 when it fits 77, else the last value set; a pending change shows meanwhile. */
-    void read(MenuState.Builder b, Snapshot sn, boolean hdmi) {
-        int gm = prefs.getInt(QuickPanel.KEY_GAME_MODE, -1);
-        if (hdmi && sn.gameMode55 != null) {
-            int pg = pendingGame;
-            if (pg >= 0 && pg != sn.gameMode55 && SystemClock.uptimeMillis() < pendingGameUntil) gm = pg;
-            else { pendingGame = -1; gm = sn.gameMode55; }
-        }
-        b.put(FeatureId.GAME_MODE, gm < 0 ? null : HbMenuGates.GAME_MODE.token(gm));
-        Integer opt = sn.gameOption;
-        Integer pend = pendingSpeed;
-        if (opt != null && pend != null && !opt.equals(pend) && SystemClock.uptimeMillis() < pendingSpeedUntil) opt = pend;
-        else pendingSpeed = null;
-        b.put(FeatureId.GAME_SPEED, HbMenuGates.gameSpeedToken(opt));
-        b.put(FeatureId.GAME_ALLM, sn.allm == null ? null : HbMenuGates.ALLM.token(sn.allm ? 1 : 0));
-    }
-
-    @Override
-    String writeHal(FeatureId feature, String value, boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
-        switch (feature) {
-            case GAME_MODE:
-                return setGameMode(value, g, g2);
-            case GAME_SPEED:
-                return setGameSpeed(value, g);
+    @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
+        switch (f) {
+            case GAME_MODE: {
+                final Integer mode = GmpfTables.GAME_MODE.wire(v);
+                if (mode == null) return false;
+                menu.write(f, "game mode " + v, (g, g2) -> onHdmi(g, "game mode") ? setGameMode(mode, g, g2) : HDMI_ONLY, cb);
+                return true;
+            }
+            case GAME_SPEED: {
+                final Integer speed = stock.speeds().wire(v);
+                if (speed == null) return false;
+                menu.write(f, "game speed " + v, (g, g2) -> onHdmi(g, "game speed") ? setGameSpeed(GameModeOption.fromWire(speed), g) : HDMI_ONLY, cb);
+                return true;
+            }
             case GAME_ALLM: {
-                Integer w = HbMenuGates.ALLM.wire(value);
-                if (w == null) throw new IllegalArgumentException("allm " + value);
-                if (!hdmiNow(g)) return "panel_game_hdmi_only";
-                g2.setAllmAutoSwitch(w == 1);                                   // TV 129
-                return null;
+                final Integer w = GmpfTables.ALLM.wire(v);
+                if (w == null) return false;
+                menu.write(f, "allm " + v, (g, g2) -> {
+                    if (!onHdmi(g, "allm")) return HDMI_ONLY;
+                    g2.setAllmAutoSwitch(w == 1);                               // TV 129
+                    return null;
+                }, cb);
+                return true;
             }
             default:
-                return OTHER;
+                return false;
         }
     }
 
     /** HAL thread: stock gmuiapi setGameMode: 0 = 147 manual + 146 off, 1 = 76 again + 147 manual + 146 on, 2 = 147 auto. */
-    private String setGameMode(String value, GmpfClient g, Gmpf2Client g2) throws Exception {
-        Integer i = HbMenuGates.GAME_MODE.wire(value);
-        if (i == null) throw new IllegalArgumentException("game mode " + value);
-        if (!hdmiNow(g)) return "panel_game_hdmi_only";
+    private Result setGameMode(int i, GmpfClient g, Gmpf2Client g2) throws Exception {
         boolean ok;
         if (i == 0) {
             ok = g2.setGameModeType(GameModeType.MANUAL);
@@ -85,17 +70,12 @@ final class HbGameRows extends HbRows {
         if (!ok) throw new IllegalStateException("147 / 146 returned false");
         GmpfGameType.userChose(g);                                    // the user's choice: no move to Auto on this input
         prefs.edit().putInt(QuickPanel.KEY_GAME_MODE, i).apply();
-        pendingGame = i;
-        pendingGameUntil = SystemClock.uptimeMillis() + PENDING_MS;
+        menu.pending.mode(i);
         return null;
     }
 
     /** HAL thread: DISPLAY 76; false is a success only when 77 reads it within 6 s; top speed then sends 38(0). */
-    private String setGameSpeed(String value, GmpfClient g) throws Exception {
-        Integer w = HbMenuGates.GAME_SPEED.wire(value);
-        if (w == null) throw new IllegalArgumentException("game speed " + value);
-        GameModeOption o = GameModeOption.fromWire(w);
-        if (!hdmiNow(g)) return "panel_game_hdmi_only";
+    private Result setGameSpeed(GameModeOption o, GmpfClient g) throws Exception {
         boolean r = g.setGameModeOption(o);
         GameModeOption now = g.getGameModeOption();
         if (!r && now != o) {
@@ -106,9 +86,8 @@ final class HbGameRows extends HbRows {
             }
             if (now != o) throw new IllegalStateException("76 -> false, 77 reads " + now);
         }
-        pendingSpeed = o.wire;
-        pendingSpeedUntil = SystemClock.uptimeMillis() + PENDING_MS;
-        if (o.isTopSpeed()) topSpeedKeystone(o, SystemClock.uptimeMillis() + PENDING_MS);
+        menu.pending.speed(o.wire);
+        if (o.isTopSpeed()) topSpeedKeystone(o, SystemClock.uptimeMillis() + GamePending.WAIT_MS);
         return null;
     }
 

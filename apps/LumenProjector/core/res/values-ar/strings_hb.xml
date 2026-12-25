@@ -4,6 +4,7 @@
     <string name="hb_curtain_guide_title">المحاذاة مع الشاشة</string>
     <string name="hb_curtain_guide_desc">حرّك جهاز العرض بحيث تتجاوز الصورة حواف الشاشة الأربع قليلًا، ثم ابدأ التصحيح.</string>
     <string name="hb_curtain_guide_btn">بدء تصحيح شبه المنحرف</string>
+    <string name="panel_picture_reset_msg_hb">ستعود كل إعدادات وضع الصورة هذا، بما فيها الاحترافية، إلى قيمها الافتراضية. هل تريد المتابعة؟</string>
     <string name="pro_dynamic_black_off_hb">يوقف %1$s تعزيز الأسود الديناميكي</string>
     <string name="pro_contrast_hb">درجة التباين</string>
     <string name="pro_gamma_index_hb">جاما</string>

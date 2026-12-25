@@ -4,6 +4,7 @@
     <string name="hb_curtain_guide_title">Вирівнювання за екраном</string>
     <string name="hb_curtain_guide_desc">Пересуньте проєктор так, щоб зображення трохи виходило за всі чотири краї екрана, потім запустіть корекцію.</string>
     <string name="hb_curtain_guide_btn">Запустити автокорекцію</string>
+    <string name="panel_picture_reset_msg_hb">Усі налаштування цього режиму зображення, зокрема професійні, повернуться до типових значень. Продовжити?</string>
     <string name="pro_dynamic_black_off_hb">%1$s вимикає посилення чорного</string>
     <string name="pro_contrast_hb">Контрастність</string>
     <string name="pro_gamma_index_hb">Гамма</string>

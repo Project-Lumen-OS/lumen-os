@@ -7,7 +7,7 @@
 # The shared projector menu
 # (apps/core/lumen-menu: quick panel D, game menu, their icons, strings, fonts and controller frames) with the Z9X
 # profile, the shared gmpf clients (vendors/xgimi/modules/lumen-gmpf), then the Z9X app (its screens, its HAL clients and its
-# menu adapters HidlFeatures / Z9xGameIo).
+# part of the menu).
 app       LumenProjector
 # above the 3 that Lumen Store has delivered (image-plan/published/codes.tsv)
 version   4 1.3
@@ -83,7 +83,7 @@ file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lum
 module    lumen-module-api
 module    lumen-core
 # the XGIMI vendor layer of the one projector app: the gmpf value types, the HIDL
-# transport and the HIDL gmpf family adapter (clients, code tables, the menu adapter HidlFeatures and its rows)
+# transport and the HIDL gmpf family adapter (clients, code tables, its part of the menu)
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/hidl-gmpf

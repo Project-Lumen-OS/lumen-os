@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import org.junit.jupiter.api.Test;
+import org.lumen.menu.ElderColorRule;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureKind;
+import org.lumen.menu.MenuProfile;
+import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.picture.ModelTables;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The options of the gmpf menus: the finished menu of every model against the tables, and the values that the vendor gets. */
+public final class GmpfTablesTest {
+    private static final Map<String, GmpfStock> MODELS = Map.of("g0082", HidlStock.STOCK, "g0063", HidlStock.STOCK, "g0070", HidlStock.STOCK,
+            "g0130", new AidlStock(f -> true), "g0147", new AidlStock(f -> true));
+    /** Lists of the model's own file (ModelPictureModesTest) and of Android's sound output. */
+    private static final List<FeatureId> ELSEWHERE = List.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_CUSTOM_BASE,
+            FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.EYE);
+
+    private static Map<FeatureId, List<String>> lists(GmpfStock stock) {
+        Map<FeatureId, List<String>> out = new HashMap<>();
+        List<GmpfTables.Table> tables = new ArrayList<>(GmpfTables.ALL);
+        tables.add(stock.speeds());
+        for (GmpfTables.Table t : tables) out.put(t.feature, new ArrayList<>(t.wires.keySet()));
+        out.put(FeatureId.SOUND_ENHANCEMENT, GmpfTables.ENHANCEMENTS);
+        out.put(FeatureId.EYE_ELDER_COLOR, List.of(ElderColorRule.TOKENS));
+        out.put(FeatureId.PROJECTION_MODE, tokens(Placement.values(), p -> p.token));
+        out.put(FeatureId.PICTURE_3D, tokens(ThreeDMode.values(), m -> m.token));
+        return out;
+    }
+
+    private static <T> List<String> tokens(T[] all, java.util.function.Function<T, String> token) {
+        List<String> out = new ArrayList<>();
+        for (T t : all) out.add(token.apply(t));
+        return out;
+    }
+
+    @Test
+    void everyListOfEveryMenuHasItsTable() {
+        MODELS.forEach((model, stock) -> {
+            MenuProfile menu = ModelTables.menu(model);
+            Map<FeatureId, List<String>> lists = lists(stock);
+            for (FeatureId f : menu.features()) {
+                if (f.own()) continue;
+                assertWithMessage(model + ": the adapter has " + f).that(stock.features()).contains(f);
+                if (f.kind != FeatureKind.CHOICE || ELSEWHERE.contains(f)) continue;
+                assertWithMessage(model + " " + f).that(lists).containsKey(f);
+                if (f == FeatureId.PICTURE_3D) assertWithMessage(model + " " + f).that(lists.get(f)).containsAtLeastElementsIn(menu.options(f));
+                else assertWithMessage(model + " " + f).that(menu.options(f)).containsExactlyElementsIn(lists.get(f));
+            }
+        });
+    }
+
+    @Test
+    void everyOptionGoesOutWithTheValueOfTheVendorAndComesBack() {
+        assertThat(GmpfTables.MEMC.wires).containsExactly("off", 0, "low", 1, "medium", 2, "high", 3);
+        assertThat(GmpfTables.ASPECT.wires).containsExactly("auto", 2, "r16_9", 1, "r4_3", 0, "original", 4);
+        assertThat(GmpfTables.HDMI_RANGE.wires).containsExactly("auto", 0, "full", 1, "limited", 2);
+        assertThat(GmpfTables.EDID.wires).containsExactly("compat", 0, "enhanced", 1);
+        assertThat(GmpfTables.SOUND_MODE.wires).containsExactly("ai", 3, "movie", 1, "music", 2, "sports", 12, "karaoke", 4);
+        assertThat(GmpfTables.GAME_MODE.wires).containsExactly("off", 0, "on", 1, "auto", 2);
+        assertThat(GmpfTables.ALLM.wires).containsExactly("signal", 1, "device", 0);
+        assertThat(HidlStock.STOCK.speeds().wires).containsExactly("basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);
+        assertThat(new AidlStock(f -> true).speeds().wires).containsExactly("basic_hfr", 1, "top_speed_hfr", 2);
+        for (GmpfTables.Table t : GmpfTables.ALL) t.wires.forEach((token, wire) -> assertThat(t.token(wire)).isEqualTo(token));
+        assertThat(GmpfTables.MEMC.token(4)).isNull();
+        assertThat(GmpfTables.MEMC.token(null)).isNull();
+        assertThat(GmpfTables.MEMC.wire("max")).isNull();
+    }
+
+    @Test
+    void theLightEndsBelowTheStepOfBoost() {
+        MODELS.keySet().forEach(model -> {
+            MenuProfile menu = ModelTables.menu(model);
+            assertWithMessage(model).that(menu.number(FeatureId.LAMP, "min", GmpfTables.LIGHT_MIN)).isEqualTo(GmpfTables.LIGHT_MIN);
+            assertWithMessage(model).that(menu.number(FeatureId.LAMP, "max", GmpfTables.LIGHT_MAX)).isEqualTo(GmpfTables.LIGHT_MAX);
+            if (menu.has(FeatureId.BOOST)) assertWithMessage(model).that(menu.number(FeatureId.BOOST, "level", 0)).isEqualTo(GmpfTables.LIGHT_MAX + 1);
+        });
+    }
+}

@@ -18,7 +18,9 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.hal.AidlFeatures;
-import org.lumen.projector.panel.AidlMenuFeatures;
+import org.lumen.projector.panel.AidlRows;
+import org.lumen.projector.panel.GmpfFeatures;
+import org.lumen.projector.panel.GmpfTables;
 import org.lumen.projector.picture.PictureModes;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
@@ -35,7 +37,7 @@ public final class AidlPictureTest extends GmpfSession {
     private static final String SET_MODE = "GmTv 33", MODE = "GmTv 34", NEW_USER_MODE = "GmTv 195", SET_LUMENS_MODE = "Display 4",
             LUMENS_MODE = "Display 5";
 
-    private AidlMenuFeatures menu;
+    private GmpfFeatures menu;
 
     @Before public void process() {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
@@ -60,7 +62,7 @@ public final class AidlPictureTest extends GmpfSession {
         PictureModes.load(() -> Files.newInputStream(data.resolve("picture_modes.tsv")));
         boot();
         Vendor.ANSWERS.put(SET_MODE, 1);
-        menu = new AidlMenuFeatures(app);
+        menu = AidlRows.menu(app);
     }
 
     private MenuState read() {
@@ -169,7 +171,7 @@ public final class AidlPictureTest extends GmpfSession {
         on("G0147");
         assertThat(Family.pictureNow(app, 28).token).isEqualTo("bright");
         assertThat(Family.pictureNow(app, 4).token).isEqualTo("game");
-        assertThat(Family.memcToken(2)).isEqualTo("medium");
-        assertThat(Family.memcToken(9)).isNull();
+        assertThat(GmpfTables.memcToken(2)).isEqualTo("medium");
+        assertThat(GmpfTables.memcToken(9)).isNull();
     }
 }

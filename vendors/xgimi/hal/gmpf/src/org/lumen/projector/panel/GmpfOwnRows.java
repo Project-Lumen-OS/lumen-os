@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.hal.Gmpf2Client;
+import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.picture.ContrastHold;
+
+import java.util.Collections;
+import java.util.Set;
+
+/**
+ * The part of the menu that one gmpf family has for itself: its own rows, and the calls that its stock makes around a common
+ * one. All of it runs on the HAL thread, but for {@link #set} and {@link #run}.
+ */
+abstract class GmpfOwnRows extends GmpfRows {
+    GmpfOwnRows(GmpfFeatures menu) { super(menu); }
+
+    /** A change that the vendor may answer by turning dynamic black off. */
+    interface Change { void send() throws Exception; }
+
+    /** The rows of the game mode. */
+    abstract GmpfRows game();
+
+    /** The rows Projection and Rear projection as this stock asks and writes them. */
+    abstract PlacementRows placement();
+
+    /** Reads the values of the own rows into {@code in}, after the common ones. */
+    abstract void read(Snapshot in, GmpfClient g, Gmpf2Client g2);
+
+    /** The ids of the user's picture modes. */
+    Set<Integer> userModes() { return Collections.emptySet(); }
+
+    /** Before a light level: a refusal, or null when it may go out. */
+    Result beforeLight(GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
+
+    /** Before a picture mode of the model: a refusal, done when it is in use already, or null when it goes out. */
+    Result beforePictureMode(String token, int wire, GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
+
+    /**
+     * Light level, colour temperature and Boost: the dynamic black on the screen after it is the one that the option Same
+     * contrast holds from now on. {@code cause}: the title of the row, a string resource.
+     */
+    void change(int cause, GmpfClient g, Gmpf2Client g2, Change c) throws Exception {
+        c.send();
+        ContrastHold.mutex(g, g2);
+    }
+
+    /** Boost on or off: null when done. */
+    abstract Result boost(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception;
+
+    /** The stock's restore of the picture, while the real-time keystone pauses. */
+    abstract Result restoreKeystone(GmpfClient g, Gmpf2Client g2) throws Exception;
+}

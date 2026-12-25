@@ -4,6 +4,7 @@
     <string name="hb_curtain_guide_title">Perdeye hizalama</string>
     <string name="hb_curtain_guide_desc">Projektörü, görüntü perdenin dört kenarından da biraz taşacak şekilde yerleştirin, sonra düzeltmeyi başlatın.</string>
     <string name="hb_curtain_guide_btn">Otomatik yamuk düzeltmeyi başlat</string>
+    <string name="panel_picture_reset_msg_hb">Bu görüntü modunun profesyonel ayarlar dahil tüm ayarları varsayılan değerlere döner. Devam edilsin mi?</string>
     <string name="pro_dynamic_black_off_hb">%1$s dinamik siyah iyileştirmeyi kapatır</string>
     <string name="pro_contrast_hb">Kontrast</string>
     <string name="pro_gamma_index_hb">Gama</string>

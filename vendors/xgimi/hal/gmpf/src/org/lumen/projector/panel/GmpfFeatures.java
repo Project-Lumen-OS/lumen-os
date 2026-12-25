@@ -1,0 +1,283 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import org.lumen.audio.SoundOutput;
+import org.lumen.hdmiports.HdmiPorts;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.HdrFormat;
+import org.lumen.menu.MenuSpec;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.PictureSettingsRule;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ValueSource;
+import org.lumen.menu.sound.OutputRows;
+import org.lumen.projector.Family;
+import org.lumen.projector.Hal;
+import org.lumen.projector.MotorSteps;
+import org.lumen.projector.R;
+import org.lumen.projector.SettingsDevice;
+import org.lumen.projector.Ui;
+import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.audio.AiSoundEngine;
+import org.lumen.projector.audio.AudioPathReporter;
+import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameState;
+import org.lumen.projector.hal.Gmpf2Client;
+import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.SoundEffect;
+import org.lumen.projector.ui.Notify;
+import org.lumen.projector.ui.ScreenReturnActivity;
+import org.lumen.system.FirstSetup;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+/**
+ * The menu of every gmpf projector on the shared menu: one read of everything, the rules of its stock ({@link GmpfRules},
+ * {@link GmpfStock}), and one way to write. The sections send the calls; what only one family has is its own section
+ * ({@link GmpfOwnRows}). The pages of the menu that need the vendor are {@link GmpfMenuPages}.
+ */
+public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
+    static final String TAG = "LumenFeatures";
+
+    final Context app;
+    final SharedPreferences prefs;
+    final GmpfStock stock;
+    final GamePending pending = new GamePending();
+    private final GmpfOwnRows own;
+    private final GmpfRows[] sections;
+    private final SettingsRows settings;
+    /** For a caller that is not given a state: a screen, a page, the game rows. The rules answer from the state itself. */
+    private volatile Snapshot last;
+    private Consumer<Snapshot> page;
+
+    GmpfFeatures(Context c, GmpfStock stock, Function<GmpfFeatures, GmpfOwnRows> family) {
+        app = c.getApplicationContext();
+        prefs = app.getSharedPreferences(QuickPanel.PREFS, Context.MODE_PRIVATE);
+        this.stock = stock;
+        own = family.apply(this);
+        sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own),
+                new GmpfHdmiRows(this), new GmpfSoundRows(this), own.game()};
+        settings = new SettingsRows(app, new SettingsDevice(app));
+    }
+
+    /** What the last read found, null when the vendor did not answer. */
+    Snapshot last() { return last; }
+
+    /** The page that follows every read, on the main thread. */
+    void onRead(Consumer<Snapshot> page) { this.page = page; }
+
+    @Override public Set<FeatureId> implemented() { return stock.features(); }
+
+    @Override public List<ValueSource> sources() { return Collections.singletonList(settings); }
+
+    @Override public boolean ready() { return Hal.isReady(); }
+
+    @Override public boolean available(FeatureId f) { return f != FeatureId.BOOST || Family.boostStep(); }
+
+    @Override public boolean setupDone() { return FirstSetup.done(app); }
+
+    @Override public String footer(String section) { return MenuSpec.GENERAL.equals(section) ? stock.footer() : null; }
+
+    String text(String name, Object... args) {
+        int id = app.getResources().getIdentifier(name, "string", app.getPackageName());
+        if (id == 0) { Log.w(TAG, "no string " + name); return ""; }
+        return args.length == 0 ? app.getString(id) : app.getString(id, args);
+    }
+
+    // ================================================================== read
+
+    @Override public void read(Consumer<MenuState> cb) { Hal.query(this::readNow, in -> cb.accept(state(in))); }
+
+    @Override public void readFormat(Consumer<HdrFormat> cb) { Hal.query((g, g2) -> g.getHdrType(), hdr -> cb.accept(HdrFormat.ofHdrType(hdr))); }
+
+    @Override public void readInput(Consumer<Integer> cb) { Hal.query((g, g2) -> g.getCurrentInputSource(), cb::accept); }
+
+    /** HAL thread. */
+    Snapshot readNow(GmpfClient g, Gmpf2Client g2) {
+        Snapshot in = SnapshotReader.read(g, g2);
+        in.picture = GmpfRules.pictureNow(in.pictureMode, own.userModes());
+        in.hdmiShown = HdmiPorts.showing(app);
+        own.read(in, g, g2);
+        in.pathReported = AudioPathReporter.isActive(g);
+        in.path = AudioPathReporter.confirmedPath();
+        return in;
+    }
+
+    /** Main thread: what the app keeps goes on top of a read (null: the vendor did not answer), and the menu gets its state. */
+    MenuState state(Snapshot read) {
+        Snapshot in = read;
+        if (in == null) {
+            in = new Snapshot();
+            in.failed = true;
+        }
+        in.storedGameMode = prefs.getInt(QuickPanel.KEY_GAME_MODE, Snapshot.NONE);
+        in.storedUltra120 = prefs.getBoolean(QuickPanel.KEY_ULTRA_120, false);
+        if (in.ultra120 != null && in.ultra120 != in.storedUltra120) prefs.edit().putBoolean(QuickPanel.KEY_ULTRA_120, in.ultra120).apply();
+        pending.show(in);
+        SoundEffect ai = AiSoundEngine.shownSubMode();
+        if (ai != null) in.aiSound = ai.wire;
+        in.equalizer = GmpfMenuPages.preset(in);
+        AiSoundEngine.noteMode(in.soundEffect, "menu read-back");
+        last = read;
+        if (page != null) {
+            try { page.accept(read); } catch (RuntimeException e) { Log.e(TAG, "page after a read", e); }
+        }
+        MenuState.Builder b = MenuState.builder();
+        OutputRows.put(b, SoundOutput.state());
+        return GmpfRules.state(stock, in, this::text).with(b.build());
+    }
+
+    // ================================================================== rules
+
+    /** What the state was read from, null when nothing was read. */
+    private static Snapshot of(MenuState now) { return now == null ? null : (Snapshot) now.source(); }
+
+    @Override public Note blocked(FeatureId f, String value, MenuState now) {
+        if (FeatureId.EYE == f && !GmpfClient.nuiReaderReady()) {             // nobody would hear the vendor: never switched then
+            Log.w(TAG, "eye protection refused: " + GmpfClient.NUI_READY_PROP + " is not ready");
+            return Note.of("eye_unavailable");
+        }
+        if (FeatureId.KEYSTONE_RESTORE == f && keystoneRuns()) return Note.toast("toast_kst_busy");
+        return stock.refusal(f, value, of(now));
+    }
+
+    static boolean keystoneRuns() { return Hal.isKeystoneRunning() || AkOverlay.isActive(); }
+
+    @Override public Note locked(FeatureId f, MenuState now) { return GmpfRules.page(stock, f, of(now)); }
+
+    @Override public Note blockedPage(String section, MenuState now) {
+        return MenuSpec.GAME.equals(section) ? stock.gamePage(of(now)) : ProjectorFeatures.super.blockedPage(section, now);
+    }
+
+    @Override public Confirm confirm(FeatureId f, String value, MenuState now) { return stock.question(f, value); }
+
+    // ================================================================== write
+
+    /**
+     * A write whose outcome only the value read back tells: the vendor said no, which it also does for a value that it took,
+     * or its setter does not answer.
+     */
+    static final Result SEE = Result.failed(null);
+
+    /** The calls of one change on the HAL thread: null when done, {@link #SEE}, or a result of its own. */
+    interface Write { Result run(GmpfClient g, Gmpf2Client g2) throws Exception; }
+
+    /** {@link #write(FeatureId, String, Write, Predicate, Consumer)} for calls that tell their outcome themselves. */
+    void write(FeatureId f, String what, Write w, Consumer<Result> cb) { write(f, what, w, null, cb); }
+
+    /**
+     * Runs {@code w}, then reads everything again; the result comes to the main thread with those values. {@code f}: the row
+     * that was changed, null for an action. {@code taken}: the values read show the change (asked after {@link #SEE}).
+     */
+    void write(FeatureId f, String what, Write w, Predicate<Snapshot> taken, Consumer<Result> cb) {
+        Hal.query((g, g2) -> {
+            Result r = send(f, what, w, g, g2);
+            Snapshot in = readNow(g, g2);
+            if (r == SEE && taken != null && taken.test(in)) {
+                r = null;
+                keepInGame(f, g, g2);
+            }
+            Log.i(TAG, what + (r == null ? "" : " -> " + r));
+            return new Object[] {r, in};
+        }, out -> {
+            if (out == null) { cb.accept(Result.notReady()); return; }
+            answer((Result) out[0], (Snapshot) out[1], cb);
+        });
+    }
+
+    /** HAL thread: the calls of {@code w}; one that throws has failed. */
+    Result send(FeatureId f, String what, Write w, GmpfClient g, Gmpf2Client g2) {
+        try {
+            Result r = w.run(g, g2);
+            if (r == null) keepInGame(f, g, g2);
+            return r;
+        } catch (Throwable t) {
+            Log.w(TAG, what + ": " + t);
+            return Result.failed(null);
+        }
+    }
+
+    /** Main thread: the outcome with the values read after it. */
+    void answer(Result r, Snapshot in, Consumer<Result> cb) {
+        MenuState after = state(in);
+        cb.accept(r == null ? Result.done(after) : r.with(after));
+    }
+
+    /**
+     * HAL thread, after the user's change of a row of the picture settings: while a game runs, the value is the user's own in
+     * the game picture, where the vendor keeps one for it, and the style of the game picture is not sent over it any more
+     * (GamePicture). Nothing is read before the app's store is there.
+     */
+    private void keepInGame(FeatureId f, GmpfClient g, Gmpf2Client g2) {
+        if (f == null || !GamePicture.ownKept() || !PictureSettingsRule.onPage(stock.picturePages(), f)) return;
+        try {
+            if (GameState.running(g2.getGameModeProp())) GamePicture.edited(g.getCurrentInputSource(), g.getHdrType(), false);
+        } catch (Exception e) {
+            Log.d(TAG, "the value of " + f + " in the game picture: " + e);        // the style may go out over it again
+        }
+    }
+
+    @Override public void set(FeatureId f, String v, Consumer<Result> cb) { set(f, v, false, cb); }
+
+    @Override public void setConfirmed(FeatureId f, String v, Consumer<Result> cb) { set(f, v, true, cb); }
+
+    private void set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
+        if (ProjectorFeatures.offers(implemented(), f)) for (GmpfRows s : sections) if (s.set(f, v, confirmed, cb)) return;
+        Log.w(TAG, "set " + f + "=" + v + ": no row or no value of this projector");
+        cb.accept(Result.failed(null));
+    }
+
+    @Override public void run(FeatureId a, Consumer<Result> cb) {
+        if (implemented().contains(a)) for (GmpfRows s : sections) if (s.run(a, cb)) return;
+        Log.w(TAG, "run " + a + ": no action of this projector");
+        cb.accept(Result.failed(null));
+    }
+
+    // ================================================================== screens
+
+    @Override public boolean open(FeatureId s, Runnable back) {
+        if (!implemented().contains(s)) return false;
+        switch (s) {
+            case KEYSTONE_MANUAL: ManualKeystonePanel.open(app, back); return true;
+            case ZOOM:
+                if (stock.topSpeedHoldsKeystone() && last != null && last.topSpeedRuns()) {
+                    Notify.show(app, app.getString(R.string.panel_kst_game_mode));
+                    return false;
+                }
+                OpticalZoomPanel.open(app, back);
+                return true;
+            case KEYSTONE_ROTATION: RotatePanel.open(app, back); return true;
+            case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
+            case SETTINGS_SYSTEM: return androidSettings(back);
+            default: return false;
+        }
+    }
+
+    private boolean androidSettings(Runnable back) {
+        if (!setupDone()) {
+            Ui.toast(app, R.string.toast_setup_running);
+            return false;
+        }
+        Ui.wakeFromDream(app);
+        if (ScreenReturnActivity.androidSettings(app, back)) return true;
+        Ui.toast(app, R.string.toast_failed);
+        return false;
+    }
+
+    // ================================================================== lens steps
+
+    @Override public Set<String> lensMotors() { return MotorSteps.MOTORS; }
+
+    @Override public String lensBusy() { return MotorSteps.busy(); }
+
+    @Override public Result lensStep(String motor, String dir, int steps) { return MotorSteps.step(app, motor, dir, steps); }
+}

@@ -4,6 +4,7 @@
     <string name="hb_curtain_guide_title">스크린 맞춤</string>
     <string name="hb_curtain_guide_desc">화면이 스크린의 네 가장자리를 조금씩 넘도록 프로젝터를 옮긴 다음 보정을 시작하세요.</string>
     <string name="hb_curtain_guide_btn">자동 키스톤 보정 시작</string>
+    <string name="panel_picture_reset_msg_hb">이 화질 모드의 모든 설정이 전문가 설정까지 기본값으로 돌아갑니다. 계속할까요?</string>
     <string name="pro_dynamic_black_off_hb">%1$s 기능은 다이내믹 블랙 강화를 끕니다</string>
     <string name="pro_contrast_hb">명암비</string>
     <string name="pro_gamma_index_hb">감마</string>

@@ -12,8 +12,11 @@ import org.lumen.menu.PictureSpot;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.AidlFeatures;
-import org.lumen.projector.panel.AidlMenuFeatures;
+import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
+import org.lumen.projector.panel.GmpfFeatures;
+import org.lumen.projector.panel.GmpfMenuPages;
+import org.lumen.projector.panel.GmpfRules;
 import org.lumen.projector.picture.PictureModes;
 
 /**
@@ -120,12 +123,12 @@ public final class Family {
 
     /** panel.ProjectorMenu: the shared menu's adapter of this family. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return new org.lumen.projector.panel.AidlMenuFeatures(app);
+        return AidlRows.menu(app);
     }
 
     /** panel.ProjectorMenu: the family's own pages of the shared menu. */
-    public static org.lumen.projector.panel.HbMenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return new org.lumen.projector.panel.HbMenuPages(app);
+    public static GmpfMenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
+        return new GmpfMenuPages(app, (GmpfFeatures) f);
     }
 
     /** panel.ProjectorMenu: the menu's windows in the menu's own overlay host. */
@@ -135,7 +138,7 @@ public final class Family {
 
     /** panel.GameMenu: the game menu io, only when this unit has game items (AidlFeatures GAME_MODE + GAME_BAR). */
     public static org.lumen.projector.panel.HbGameIo gameIo(Context c) {
-        return org.lumen.projector.panel.AidlMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
+        return AidlRows.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
     }
 
     /** The power menu opening while deep sleep is blocked says why (power.StrNotice). */
@@ -217,10 +220,7 @@ public final class Family {
     }
 
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a TV 34 answer, as the menu names it. */
-    public static PictureNow pictureNow(Context app, Integer raw) { return AidlMenuFeatures.pictureNow(app, raw); }
-
-    /** panel.GmpfSignalReader: the motion compensation level of a TV 32 answer, as the menu names it. */
-    public static String memcToken(int level) { return AidlMenuFeatures.memcToken(level); }
+    public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, AidlRows.userModes(app)); }
 
     /** App: the interface resolution row only with AidlFeatures.F.UI_RESOLUTION ON (PENDING). */
     public static boolean uiResolution() {

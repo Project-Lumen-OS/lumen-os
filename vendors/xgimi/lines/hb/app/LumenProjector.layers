@@ -10,13 +10,13 @@ app       LumenProjector
 version   4 1.3
 base      apps/LumenProjector/core
 # the XGIMI gmpf value types of the vendor layer and the HB family adapter aidl-gmpf (the design notes:
-# the AIDL transport, clients, codes, rules and the menu adapter AidlMenuFeatures with its rows)
+# the AIDL transport, clients, codes, rules and its part of the menu)
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/aidl-gmpf
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
-# the shared projector menu of every Lumen projector with the HB profile; the
-# HB adapters are aidl-gmpf panel/AidlMenuFeatures (+ HbMenuGates) and the game menu io
+# the shared projector menu of every Lumen projector with the HB profile; its adapter is the one of the gmpf families
+# (gmpf panel/GmpfFeatures), what only this line has is aidl-gmpf panel/AidlStock, AidlRows and the game menu io
 module    lumen-system
 # the wall colour adaptation (apps/core/lumen-wallcolor): the stock card, pattern and result bar, this model's data
 module    lumen-wallcolor
@@ -92,7 +92,7 @@ module    lumen-core
 # pages and rules, none of the Z9X ones (its own refusal rules, no audio port callbacks, no keystone restore); 3D is not in
 # its menu, only in Lumen Core
 feature   curtain-align boost-rules color-space-rule slide-coalescing
-feature   menu-pages-aidl stock-labels-aidl
+feature   stock-labels-aidl
 feature   hdmi-core-caps device-state
 feature   quick-3d
 # the HB manifest: sharedUserId system, direct boot, the HB receivers and provider (image-plan/README-apps.md)

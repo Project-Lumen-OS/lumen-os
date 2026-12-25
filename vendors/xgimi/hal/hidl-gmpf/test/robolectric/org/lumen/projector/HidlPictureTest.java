@@ -12,7 +12,8 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
-import org.lumen.projector.panel.HidlFeatures;
+import org.lumen.projector.panel.GmpfFeatures;
+import org.lumen.projector.panel.HidlRows;
 import org.lumen.projector.picture.PictureModes;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
@@ -26,7 +27,7 @@ public final class HidlPictureTest extends GmpfSession {
     private static final String Z9X = "devices/g0082/hal", RS20 = "vendors/xgimi/lines/rs20/hal";
     private static final String MODE = "666", LUMENS_MODE = "175";
 
-    private HidlFeatures menu;
+    private GmpfFeatures menu;
 
     @Before public void process() { ShadowProcess.setPid(4321); }
 
@@ -44,7 +45,7 @@ public final class HidlPictureTest extends GmpfSession {
         PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), data, "picture_modes.tsv")));
         boot();
         Vendor.ANSWERS.put("667", 1);
-        menu = new HidlFeatures(app);
+        menu = HidlRows.menu(app);
     }
 
     private String shown(FeatureId f, String getter, int answer) {

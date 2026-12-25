@@ -16,7 +16,7 @@ import java.util.Set;
  * moving flag, its 700 ms watchdog, its refusals while an auto keystone runs; Family.motorStop: the stop), held for
  * the stock settings' focus step (LensPulse.FOCUS_MS). The zoom of these families moves only inside its own zoom
  * card (OpticalZoomPanel: the session, the dial positions and the end rules live there), so no zoom step here; they
- * have no lens shift motor. Shared by the Z9X adapter, AidlMenuFeatures and Play6Features.
+ * have no lens shift motor. Shared by GmpfFeatures and Play6Features.
  */
 public final class MotorSteps {
     private MotorSteps() {}
