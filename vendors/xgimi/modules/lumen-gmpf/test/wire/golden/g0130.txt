@@ -3861,28 +3861,128 @@ C setColorSpace(ColorSpace)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C setColorSpace(ColorSpace)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setColorTemp(ColorTemp)(STANDARD) s0
+C setColorTemp(int)(-1) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode -1: not of this model
+C setColorTemp(int)(-1) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode -1: not of this model
+C setColorTemp(int)(0) s0
   GATE COLOR_TEMP setDlpLumensMode
   TX xgimi.hardware.gmpf.IDisplayManager 4 f0 0
   = null
-C setColorTemp(ColorTemp)(STANDARD) s2
+C setColorTemp(int)(0) s2
   GATE COLOR_TEMP setDlpLumensMode
   TX xgimi.hardware.gmpf.IDisplayManager 4 f0 0
   = null
-C setColorTemp(ColorTemp)(MOVIE) s0
+C setColorTemp(int)(1) s0
   GATE COLOR_TEMP setDlpLumensMode
-  TX xgimi.hardware.gmpf.IDisplayManager 4 f0 16
-  = null
-C setColorTemp(ColorTemp)(MOVIE) s2
+  ! IllegalArgumentException: lumens mode 1: not of this model
+C setColorTemp(int)(1) s2
   GATE COLOR_TEMP setDlpLumensMode
-  TX xgimi.hardware.gmpf.IDisplayManager 4 f0 16
-  = null
-C setColorTemp(ColorTemp)(null) s0
+  ! IllegalArgumentException: lumens mode 1: not of this model
+C setColorTemp(int)(2) s0
   GATE COLOR_TEMP setDlpLumensMode
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setColorTemp(ColorTemp)(null) s2
+  ! IllegalArgumentException: lumens mode 2: not of this model
+C setColorTemp(int)(2) s2
   GATE COLOR_TEMP setDlpLumensMode
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! IllegalArgumentException: lumens mode 2: not of this model
+C setColorTemp(int)(3) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 3: not of this model
+C setColorTemp(int)(3) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 3: not of this model
+C setColorTemp(int)(5) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 5: not of this model
+C setColorTemp(int)(5) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 5: not of this model
+C setColorTemp(int)(6) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 6: not of this model
+C setColorTemp(int)(6) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 6: not of this model
+C setColorTemp(int)(10) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 10: not of this model
+C setColorTemp(int)(10) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 10: not of this model
+C setColorTemp(int)(12) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 12: not of this model
+C setColorTemp(int)(12) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 12: not of this model
+C setColorTemp(int)(13) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 13: not of this model
+C setColorTemp(int)(13) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 13: not of this model
+C setColorTemp(int)(17) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 17: not of this model
+C setColorTemp(int)(17) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 17: not of this model
+C setColorTemp(int)(44) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 44: not of this model
+C setColorTemp(int)(44) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 44: not of this model
+C setColorTemp(int)(50) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 50: not of this model
+C setColorTemp(int)(50) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 50: not of this model
+C setColorTemp(int)(100) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 100: not of this model
+C setColorTemp(int)(100) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 100: not of this model
+C setColorTemp(int)(101) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 101: not of this model
+C setColorTemp(int)(101) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 101: not of this model
+C setColorTemp(int)(106) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 106: not of this model
+C setColorTemp(int)(106) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 106: not of this model
+C setColorTemp(int)(160) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 160: not of this model
+C setColorTemp(int)(160) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 160: not of this model
+C setColorTemp(int)(192) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 192: not of this model
+C setColorTemp(int)(192) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 192: not of this model
+C setColorTemp(int)(500) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 500: not of this model
+C setColorTemp(int)(500) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 500: not of this model
+C setColorTemp(int)(20000) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 20000: not of this model
+C setColorTemp(int)(20000) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 20000: not of this model
 C setCurtainFit(boolean)(false) s0
   GATE CURTAIN_FIT setProjCurtainAdp
   TX xgimi.hardware.gmpf.IProjectorFocusManager 35 f0 0
@@ -9273,54 +9373,92 @@ C setPeqEnabled(boolean)(true) s0
 C setPeqEnabled(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmAudioManager 15 f0 1
   = 400
-C setPictureMode(PictureMode)(AI) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
-  = true
-C setPictureMode(PictureMode)(AI) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
-  = true
-C setPictureMode(PictureMode)(STANDARD) s0
+C setPictureMode(int)(-1) s0
+  ! IllegalArgumentException: picture mode -1: not of this model
+C setPictureMode(int)(-1) s2
+  ! IllegalArgumentException: picture mode -1: not of this model
+C setPictureMode(int)(0) s0
+  ! IllegalArgumentException: picture mode 0: not of this model
+C setPictureMode(int)(0) s2
+  ! IllegalArgumentException: picture mode 0: not of this model
+C setPictureMode(int)(1) s0
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
   = true
-C setPictureMode(PictureMode)(STANDARD) s2
+C setPictureMode(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
   = true
-C setPictureMode(PictureMode)(SPORT) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
-  = true
-C setPictureMode(PictureMode)(SPORT) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
-  = true
-C setPictureMode(PictureMode)(HDR_VIVID) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
-  = true
-C setPictureMode(PictureMode)(HDR_VIVID) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
-  = true
-C setPictureMode(PictureMode)(COLOR_ACCURACY) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
-  = true
-C setPictureMode(PictureMode)(COLOR_ACCURACY) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
-  = true
-C setPictureMode(PictureMode)(OFFICE) s0
-  GATE OFFICE_MODE setPictureMode(OFFICE)
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 25
-  = true
-C setPictureMode(PictureMode)(OFFICE) s2
-  GATE OFFICE_MODE setPictureMode(OFFICE)
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 25
-  = true
-C setPictureMode(PictureMode)(PERFORMANCE) s0
+C setPictureMode(int)(2) s0
+  ! IllegalArgumentException: picture mode 2: not of this model
+C setPictureMode(int)(2) s2
+  ! IllegalArgumentException: picture mode 2: not of this model
+C setPictureMode(int)(3) s0
+  ! IllegalArgumentException: picture mode 3: not of this model
+C setPictureMode(int)(3) s2
+  ! IllegalArgumentException: picture mode 3: not of this model
+C setPictureMode(int)(5) s0
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
   = true
-C setPictureMode(PictureMode)(PERFORMANCE) s2
+C setPictureMode(int)(5) s2
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
   = true
-C setPictureMode(PictureMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setPictureMode(PictureMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C setPictureMode(int)(6) s0
+  ! IllegalArgumentException: picture mode 6: not of this model
+C setPictureMode(int)(6) s2
+  ! IllegalArgumentException: picture mode 6: not of this model
+C setPictureMode(int)(10) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C setPictureMode(int)(10) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C setPictureMode(int)(12) s0
+  ! IllegalArgumentException: picture mode 12: not of this model
+C setPictureMode(int)(12) s2
+  ! IllegalArgumentException: picture mode 12: not of this model
+C setPictureMode(int)(13) s0
+  ! IllegalArgumentException: picture mode 13: not of this model
+C setPictureMode(int)(13) s2
+  ! IllegalArgumentException: picture mode 13: not of this model
+C setPictureMode(int)(17) s0
+  ! IllegalArgumentException: picture mode 17: not of this model
+C setPictureMode(int)(17) s2
+  ! IllegalArgumentException: picture mode 17: not of this model
+C setPictureMode(int)(44) s0
+  ! IllegalArgumentException: picture mode 44: not of this model
+C setPictureMode(int)(44) s2
+  ! IllegalArgumentException: picture mode 44: not of this model
+C setPictureMode(int)(50) s0
+  ! IllegalArgumentException: picture mode 50: not of this model
+C setPictureMode(int)(50) s2
+  ! IllegalArgumentException: picture mode 50: not of this model
+C setPictureMode(int)(100) s0
+  ! IllegalArgumentException: picture mode 100: not of this model
+C setPictureMode(int)(100) s2
+  ! IllegalArgumentException: picture mode 100: not of this model
+C setPictureMode(int)(101) s0
+  ! IllegalArgumentException: picture mode 101: not of this model
+C setPictureMode(int)(101) s2
+  ! IllegalArgumentException: picture mode 101: not of this model
+C setPictureMode(int)(106) s0
+  ! IllegalArgumentException: picture mode 106: not of this model
+C setPictureMode(int)(106) s2
+  ! IllegalArgumentException: picture mode 106: not of this model
+C setPictureMode(int)(160) s0
+  ! IllegalArgumentException: picture mode 160: not of this model
+C setPictureMode(int)(160) s2
+  ! IllegalArgumentException: picture mode 160: not of this model
+C setPictureMode(int)(192) s0
+  ! IllegalArgumentException: picture mode 192: not of this model
+C setPictureMode(int)(192) s2
+  ! IllegalArgumentException: picture mode 192: not of this model
+C setPictureMode(int)(500) s0
+  ! IllegalArgumentException: picture mode 500: not of this model
+C setPictureMode(int)(500) s2
+  ! IllegalArgumentException: picture mode 500: not of this model
+C setPictureMode(int)(20000) s0
+  ! IllegalArgumentException: picture mode 20000: not of this model
+C setPictureMode(int)(20000) s2
+  ! IllegalArgumentException: picture mode 20000: not of this model
 C setPowerOnAf(boolean)(false) s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 4 f0 0
   = null
@@ -15056,28 +15194,128 @@ C setColorSpace(ColorSpace)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C setColorSpace(ColorSpace)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setColorTemp(ColorTemp)(STANDARD) s0
+C setColorTemp(int)(-1) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode -1: not of this model
+C setColorTemp(int)(-1) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode -1: not of this model
+C setColorTemp(int)(0) s0
   GATE COLOR_TEMP setDlpLumensMode
   TX xgimi.hardware.gmpf.IDisplayManager 4 f0 0
   = null
-C setColorTemp(ColorTemp)(STANDARD) s2
+C setColorTemp(int)(0) s2
   GATE COLOR_TEMP setDlpLumensMode
   TX xgimi.hardware.gmpf.IDisplayManager 4 f0 0
   = null
-C setColorTemp(ColorTemp)(MOVIE) s0
+C setColorTemp(int)(1) s0
   GATE COLOR_TEMP setDlpLumensMode
-  TX xgimi.hardware.gmpf.IDisplayManager 4 f0 16
-  = null
-C setColorTemp(ColorTemp)(MOVIE) s2
+  ! IllegalArgumentException: lumens mode 1: not of this model
+C setColorTemp(int)(1) s2
   GATE COLOR_TEMP setDlpLumensMode
-  TX xgimi.hardware.gmpf.IDisplayManager 4 f0 16
-  = null
-C setColorTemp(ColorTemp)(null) s0
+  ! IllegalArgumentException: lumens mode 1: not of this model
+C setColorTemp(int)(2) s0
   GATE COLOR_TEMP setDlpLumensMode
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setColorTemp(ColorTemp)(null) s2
+  ! IllegalArgumentException: lumens mode 2: not of this model
+C setColorTemp(int)(2) s2
   GATE COLOR_TEMP setDlpLumensMode
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! IllegalArgumentException: lumens mode 2: not of this model
+C setColorTemp(int)(3) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 3: not of this model
+C setColorTemp(int)(3) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 3: not of this model
+C setColorTemp(int)(5) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 5: not of this model
+C setColorTemp(int)(5) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 5: not of this model
+C setColorTemp(int)(6) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 6: not of this model
+C setColorTemp(int)(6) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 6: not of this model
+C setColorTemp(int)(10) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 10: not of this model
+C setColorTemp(int)(10) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 10: not of this model
+C setColorTemp(int)(12) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 12: not of this model
+C setColorTemp(int)(12) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 12: not of this model
+C setColorTemp(int)(13) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 13: not of this model
+C setColorTemp(int)(13) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 13: not of this model
+C setColorTemp(int)(17) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 17: not of this model
+C setColorTemp(int)(17) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 17: not of this model
+C setColorTemp(int)(44) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 44: not of this model
+C setColorTemp(int)(44) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 44: not of this model
+C setColorTemp(int)(50) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 50: not of this model
+C setColorTemp(int)(50) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 50: not of this model
+C setColorTemp(int)(100) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 100: not of this model
+C setColorTemp(int)(100) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 100: not of this model
+C setColorTemp(int)(101) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 101: not of this model
+C setColorTemp(int)(101) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 101: not of this model
+C setColorTemp(int)(106) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 106: not of this model
+C setColorTemp(int)(106) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 106: not of this model
+C setColorTemp(int)(160) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 160: not of this model
+C setColorTemp(int)(160) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 160: not of this model
+C setColorTemp(int)(192) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 192: not of this model
+C setColorTemp(int)(192) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 192: not of this model
+C setColorTemp(int)(500) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 500: not of this model
+C setColorTemp(int)(500) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 500: not of this model
+C setColorTemp(int)(20000) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 20000: not of this model
+C setColorTemp(int)(20000) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 20000: not of this model
 C setCurtainFit(boolean)(false) s0
   GATE CURTAIN_FIT setProjCurtainAdp
   TX xgimi.hardware.gmpf.IProjectorFocusManager 35 f0 0
@@ -20472,54 +20710,92 @@ C setPeqEnabled(boolean)(true) s0
 C setPeqEnabled(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmAudioManager 15 f0 1
   = 400
-C setPictureMode(PictureMode)(AI) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
-  = true
-C setPictureMode(PictureMode)(AI) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
-  = true
-C setPictureMode(PictureMode)(STANDARD) s0
+C setPictureMode(int)(-1) s0
+  ! IllegalArgumentException: picture mode -1: not of this model
+C setPictureMode(int)(-1) s2
+  ! IllegalArgumentException: picture mode -1: not of this model
+C setPictureMode(int)(0) s0
+  ! IllegalArgumentException: picture mode 0: not of this model
+C setPictureMode(int)(0) s2
+  ! IllegalArgumentException: picture mode 0: not of this model
+C setPictureMode(int)(1) s0
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
   = true
-C setPictureMode(PictureMode)(STANDARD) s2
+C setPictureMode(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
   = true
-C setPictureMode(PictureMode)(SPORT) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
-  = true
-C setPictureMode(PictureMode)(SPORT) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
-  = true
-C setPictureMode(PictureMode)(HDR_VIVID) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
-  = true
-C setPictureMode(PictureMode)(HDR_VIVID) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
-  = true
-C setPictureMode(PictureMode)(COLOR_ACCURACY) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
-  = true
-C setPictureMode(PictureMode)(COLOR_ACCURACY) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
-  = true
-C setPictureMode(PictureMode)(OFFICE) s0
-  GATE OFFICE_MODE setPictureMode(OFFICE)
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 25
-  = true
-C setPictureMode(PictureMode)(OFFICE) s2
-  GATE OFFICE_MODE setPictureMode(OFFICE)
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 25
-  = true
-C setPictureMode(PictureMode)(PERFORMANCE) s0
+C setPictureMode(int)(2) s0
+  ! IllegalArgumentException: picture mode 2: not of this model
+C setPictureMode(int)(2) s2
+  ! IllegalArgumentException: picture mode 2: not of this model
+C setPictureMode(int)(3) s0
+  ! IllegalArgumentException: picture mode 3: not of this model
+C setPictureMode(int)(3) s2
+  ! IllegalArgumentException: picture mode 3: not of this model
+C setPictureMode(int)(5) s0
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
   = true
-C setPictureMode(PictureMode)(PERFORMANCE) s2
+C setPictureMode(int)(5) s2
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
   = true
-C setPictureMode(PictureMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setPictureMode(PictureMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C setPictureMode(int)(6) s0
+  ! IllegalArgumentException: picture mode 6: not of this model
+C setPictureMode(int)(6) s2
+  ! IllegalArgumentException: picture mode 6: not of this model
+C setPictureMode(int)(10) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C setPictureMode(int)(10) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C setPictureMode(int)(12) s0
+  ! IllegalArgumentException: picture mode 12: not of this model
+C setPictureMode(int)(12) s2
+  ! IllegalArgumentException: picture mode 12: not of this model
+C setPictureMode(int)(13) s0
+  ! IllegalArgumentException: picture mode 13: not of this model
+C setPictureMode(int)(13) s2
+  ! IllegalArgumentException: picture mode 13: not of this model
+C setPictureMode(int)(17) s0
+  ! IllegalArgumentException: picture mode 17: not of this model
+C setPictureMode(int)(17) s2
+  ! IllegalArgumentException: picture mode 17: not of this model
+C setPictureMode(int)(44) s0
+  ! IllegalArgumentException: picture mode 44: not of this model
+C setPictureMode(int)(44) s2
+  ! IllegalArgumentException: picture mode 44: not of this model
+C setPictureMode(int)(50) s0
+  ! IllegalArgumentException: picture mode 50: not of this model
+C setPictureMode(int)(50) s2
+  ! IllegalArgumentException: picture mode 50: not of this model
+C setPictureMode(int)(100) s0
+  ! IllegalArgumentException: picture mode 100: not of this model
+C setPictureMode(int)(100) s2
+  ! IllegalArgumentException: picture mode 100: not of this model
+C setPictureMode(int)(101) s0
+  ! IllegalArgumentException: picture mode 101: not of this model
+C setPictureMode(int)(101) s2
+  ! IllegalArgumentException: picture mode 101: not of this model
+C setPictureMode(int)(106) s0
+  ! IllegalArgumentException: picture mode 106: not of this model
+C setPictureMode(int)(106) s2
+  ! IllegalArgumentException: picture mode 106: not of this model
+C setPictureMode(int)(160) s0
+  ! IllegalArgumentException: picture mode 160: not of this model
+C setPictureMode(int)(160) s2
+  ! IllegalArgumentException: picture mode 160: not of this model
+C setPictureMode(int)(192) s0
+  ! IllegalArgumentException: picture mode 192: not of this model
+C setPictureMode(int)(192) s2
+  ! IllegalArgumentException: picture mode 192: not of this model
+C setPictureMode(int)(500) s0
+  ! IllegalArgumentException: picture mode 500: not of this model
+C setPictureMode(int)(500) s2
+  ! IllegalArgumentException: picture mode 500: not of this model
+C setPictureMode(int)(20000) s0
+  ! IllegalArgumentException: picture mode 20000: not of this model
+C setPictureMode(int)(20000) s2
+  ! IllegalArgumentException: picture mode 20000: not of this model
 C setPowerOnAf(boolean)(false) s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 4 f0 0
   = null
@@ -26117,22 +26393,124 @@ C setColorSpace(ColorSpace)(null) s0
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
 C setColorSpace(ColorSpace)(null) s2
   ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setColorTemp(ColorTemp)(STANDARD) s0
+C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
-C setColorTemp(ColorTemp)(STANDARD) s2
+C setColorTemp(int)(-1) s2
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
-C setColorTemp(ColorTemp)(MOVIE) s0
+C setColorTemp(int)(0) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
-C setColorTemp(ColorTemp)(MOVIE) s2
+C setColorTemp(int)(0) s2
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
-C setColorTemp(ColorTemp)(null) s0
+C setColorTemp(int)(1) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
-C setColorTemp(ColorTemp)(null) s2
+C setColorTemp(int)(1) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(2) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(2) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(3) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(3) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(5) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(5) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(6) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(6) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(10) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(10) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(12) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(12) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(13) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(13) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(17) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(17) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(44) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(44) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(50) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(50) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(100) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(100) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(101) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(101) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(106) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(106) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(160) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(160) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(192) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(192) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(500) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(500) s2
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(20000) s0
+  GATE COLOR_TEMP setDlpLumensMode
+  ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
+C setColorTemp(int)(20000) s2
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
 C setCurtainFit(boolean)(false) s0
@@ -31481,52 +31859,92 @@ C setPeqEnabled(boolean)(true) s0
 C setPeqEnabled(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmAudioManager 15 f0 1
   = 400
-C setPictureMode(PictureMode)(AI) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
-  = true
-C setPictureMode(PictureMode)(AI) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
-  = true
-C setPictureMode(PictureMode)(STANDARD) s0
+C setPictureMode(int)(-1) s0
+  ! IllegalArgumentException: picture mode -1: not of this model
+C setPictureMode(int)(-1) s2
+  ! IllegalArgumentException: picture mode -1: not of this model
+C setPictureMode(int)(0) s0
+  ! IllegalArgumentException: picture mode 0: not of this model
+C setPictureMode(int)(0) s2
+  ! IllegalArgumentException: picture mode 0: not of this model
+C setPictureMode(int)(1) s0
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
   = true
-C setPictureMode(PictureMode)(STANDARD) s2
+C setPictureMode(int)(1) s2
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
   = true
-C setPictureMode(PictureMode)(SPORT) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
-  = true
-C setPictureMode(PictureMode)(SPORT) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
-  = true
-C setPictureMode(PictureMode)(HDR_VIVID) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
-  = true
-C setPictureMode(PictureMode)(HDR_VIVID) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
-  = true
-C setPictureMode(PictureMode)(COLOR_ACCURACY) s0
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
-  = true
-C setPictureMode(PictureMode)(COLOR_ACCURACY) s2
-  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
-  = true
-C setPictureMode(PictureMode)(OFFICE) s0
-  GATE OFFICE_MODE setPictureMode(OFFICE)
-  ! NotOnHbException: setPictureMode(OFFICE) (OFFICE_MODE is OFF): not on the Z9X HB, nothing sent
-C setPictureMode(PictureMode)(OFFICE) s2
-  GATE OFFICE_MODE setPictureMode(OFFICE)
-  ! NotOnHbException: setPictureMode(OFFICE) (OFFICE_MODE is OFF): not on the Z9X HB, nothing sent
-C setPictureMode(PictureMode)(PERFORMANCE) s0
+C setPictureMode(int)(2) s0
+  ! IllegalArgumentException: picture mode 2: not of this model
+C setPictureMode(int)(2) s2
+  ! IllegalArgumentException: picture mode 2: not of this model
+C setPictureMode(int)(3) s0
+  ! IllegalArgumentException: picture mode 3: not of this model
+C setPictureMode(int)(3) s2
+  ! IllegalArgumentException: picture mode 3: not of this model
+C setPictureMode(int)(5) s0
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
   = true
-C setPictureMode(PictureMode)(PERFORMANCE) s2
+C setPictureMode(int)(5) s2
   TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
   = true
-C setPictureMode(PictureMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
-C setPictureMode(PictureMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+C setPictureMode(int)(6) s0
+  ! IllegalArgumentException: picture mode 6: not of this model
+C setPictureMode(int)(6) s2
+  ! IllegalArgumentException: picture mode 6: not of this model
+C setPictureMode(int)(10) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C setPictureMode(int)(10) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C setPictureMode(int)(12) s0
+  ! IllegalArgumentException: picture mode 12: not of this model
+C setPictureMode(int)(12) s2
+  ! IllegalArgumentException: picture mode 12: not of this model
+C setPictureMode(int)(13) s0
+  ! IllegalArgumentException: picture mode 13: not of this model
+C setPictureMode(int)(13) s2
+  ! IllegalArgumentException: picture mode 13: not of this model
+C setPictureMode(int)(17) s0
+  ! IllegalArgumentException: picture mode 17: not of this model
+C setPictureMode(int)(17) s2
+  ! IllegalArgumentException: picture mode 17: not of this model
+C setPictureMode(int)(44) s0
+  ! IllegalArgumentException: picture mode 44: not of this model
+C setPictureMode(int)(44) s2
+  ! IllegalArgumentException: picture mode 44: not of this model
+C setPictureMode(int)(50) s0
+  ! IllegalArgumentException: picture mode 50: not of this model
+C setPictureMode(int)(50) s2
+  ! IllegalArgumentException: picture mode 50: not of this model
+C setPictureMode(int)(100) s0
+  ! IllegalArgumentException: picture mode 100: not of this model
+C setPictureMode(int)(100) s2
+  ! IllegalArgumentException: picture mode 100: not of this model
+C setPictureMode(int)(101) s0
+  ! IllegalArgumentException: picture mode 101: not of this model
+C setPictureMode(int)(101) s2
+  ! IllegalArgumentException: picture mode 101: not of this model
+C setPictureMode(int)(106) s0
+  ! IllegalArgumentException: picture mode 106: not of this model
+C setPictureMode(int)(106) s2
+  ! IllegalArgumentException: picture mode 106: not of this model
+C setPictureMode(int)(160) s0
+  ! IllegalArgumentException: picture mode 160: not of this model
+C setPictureMode(int)(160) s2
+  ! IllegalArgumentException: picture mode 160: not of this model
+C setPictureMode(int)(192) s0
+  ! IllegalArgumentException: picture mode 192: not of this model
+C setPictureMode(int)(192) s2
+  ! IllegalArgumentException: picture mode 192: not of this model
+C setPictureMode(int)(500) s0
+  ! IllegalArgumentException: picture mode 500: not of this model
+C setPictureMode(int)(500) s2
+  ! IllegalArgumentException: picture mode 500: not of this model
+C setPictureMode(int)(20000) s0
+  ! IllegalArgumentException: picture mode 20000: not of this model
+C setPictureMode(int)(20000) s2
+  ! IllegalArgumentException: picture mode 20000: not of this model
 C setPowerOnAf(boolean)(false) s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 4 f0 0
   = null
@@ -33477,6 +33895,172 @@ C zoom setKstPrepareForZoom(false)
 C zoom setOpticalZoomStep(1)
   GATE OPTICAL_ZOOM setOpticalZoomStep
   ! IllegalStateException: DISPLAY 95 setOpticalZoomStep outside a prepared zoom session
+C table setPictureMode(0)
+  ! IllegalArgumentException: picture mode 0: not of this model
+C table setPictureMode(1)
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 1
+  = true
+C table setPictureMode(2)
+  ! IllegalArgumentException: picture mode 2: not of this model
+C table setPictureMode(3)
+  ! IllegalArgumentException: picture mode 3: not of this model
+C table setPictureMode(4)
+  ! IllegalArgumentException: picture mode 4: not of this model
+C table setPictureMode(5)
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 5
+  = true
+C table setPictureMode(6)
+  ! IllegalArgumentException: picture mode 6: not of this model
+C table setPictureMode(7)
+  ! IllegalArgumentException: picture mode 7: not of this model
+C table setPictureMode(8)
+  ! IllegalArgumentException: picture mode 8: not of this model
+C table setPictureMode(9)
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 9
+  = true
+C table setPictureMode(10)
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 10
+  = true
+C table setPictureMode(11)
+  ! IllegalArgumentException: picture mode 11: not of this model
+C table setPictureMode(12)
+  ! IllegalArgumentException: picture mode 12: not of this model
+C table setPictureMode(13)
+  ! IllegalArgumentException: picture mode 13: not of this model
+C table setPictureMode(14)
+  ! IllegalArgumentException: picture mode 14: not of this model
+C table setPictureMode(15)
+  ! IllegalArgumentException: picture mode 15: not of this model
+C table setPictureMode(16)
+  ! IllegalArgumentException: picture mode 16: not of this model
+C table setPictureMode(17)
+  ! IllegalArgumentException: picture mode 17: not of this model
+C table setPictureMode(18)
+  ! IllegalArgumentException: picture mode 18: not of this model
+C table setPictureMode(19)
+  ! IllegalArgumentException: picture mode 19: not of this model
+C table setPictureMode(20)
+  ! IllegalArgumentException: picture mode 20: not of this model
+C table setPictureMode(21)
+  ! IllegalArgumentException: picture mode 21: not of this model
+C table setPictureMode(22)
+  ! IllegalArgumentException: picture mode 22: not of this model
+C table setPictureMode(23)
+  ! IllegalArgumentException: picture mode 23: not of this model
+C table setPictureMode(24)
+  ! IllegalArgumentException: picture mode 24: not of this model
+C table setPictureMode(25)
+  GATE OFFICE_MODE setPictureMode(OFFICE)
+  ! IllegalArgumentException: picture mode 25: not of this model
+C table setPictureMode(26)
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 26
+  = true
+C table setPictureMode(27)
+  ! IllegalArgumentException: picture mode 27: not of this model
+C table setPictureMode(28)
+  ! IllegalArgumentException: picture mode 28: not of this model
+C table setPictureMode(29)
+  TX xgimi.hardware.gmpf.IGmTvManager 33 f0 0 29
+  = true
+C table setPictureMode(30)
+  ! IllegalArgumentException: picture mode 30: not of this model
+C table setPictureMode(31)
+  ! IllegalArgumentException: picture mode 31: not of this model
+C table setPictureMode(32)
+  ! IllegalArgumentException: picture mode 32: not of this model
+C table setPictureMode(33)
+  ! IllegalArgumentException: picture mode 33: not of this model
+C table setPictureMode(34)
+  ! IllegalArgumentException: picture mode 34: not of this model
+C table setPictureMode(35)
+  ! IllegalArgumentException: picture mode 35: not of this model
+C table setPictureMode(36)
+  ! IllegalArgumentException: picture mode 36: not of this model
+C table setPictureMode(37)
+  ! IllegalArgumentException: picture mode 37: not of this model
+C table setPictureMode(38)
+  ! IllegalArgumentException: picture mode 38: not of this model
+C table setPictureMode(39)
+  ! IllegalArgumentException: picture mode 39: not of this model
+C table setPictureMode(40)
+  ! IllegalArgumentException: picture mode 40: not of this model
+C table setColorTemp(0)
+  GATE COLOR_TEMP setDlpLumensMode
+  TX xgimi.hardware.gmpf.IDisplayManager 4 f0 0
+  = null
+C table setColorTemp(1)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 1: not of this model
+C table setColorTemp(2)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 2: not of this model
+C table setColorTemp(3)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 3: not of this model
+C table setColorTemp(4)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 4: not of this model
+C table setColorTemp(5)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 5: not of this model
+C table setColorTemp(6)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 6: not of this model
+C table setColorTemp(7)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 7: not of this model
+C table setColorTemp(8)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 8: not of this model
+C table setColorTemp(9)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 9: not of this model
+C table setColorTemp(10)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 10: not of this model
+C table setColorTemp(11)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 11: not of this model
+C table setColorTemp(12)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 12: not of this model
+C table setColorTemp(13)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 13: not of this model
+C table setColorTemp(14)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 14: not of this model
+C table setColorTemp(15)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 15: not of this model
+C table setColorTemp(16)
+  GATE COLOR_TEMP setDlpLumensMode
+  TX xgimi.hardware.gmpf.IDisplayManager 4 f0 16
+  = null
+C table setColorTemp(17)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 17: not of this model
+C table setColorTemp(18)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 18: not of this model
+C table setColorTemp(19)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 19: not of this model
+C table setColorTemp(20)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 20: not of this model
+C table setColorTemp(21)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 21: not of this model
+C table setColorTemp(22)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 22: not of this model
+C table setColorTemp(23)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 23: not of this model
+C table setColorTemp(24)
+  GATE COLOR_TEMP setDlpLumensMode
+  ! IllegalArgumentException: lumens mode 24: not of this model
 C option setGameModeOption(TOP_SPEED_HFR)
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 2
   = true
