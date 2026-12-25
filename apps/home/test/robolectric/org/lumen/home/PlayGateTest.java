@@ -49,6 +49,8 @@ public final class PlayGateTest {
         assertThat(i.getAction()).isEqualTo(Settings.ACTION_ADD_ACCOUNT);
         assertWithMessage("no list of account types first").that(i.getStringExtra(AccountManager.KEY_ACCOUNT_TYPE)).isEqualTo("com.google");
         assertThat(PlayGate.signInInstead(app, new Intent(Intent.ACTION_VIEW).setPackage("com.android.vending"))).isNotNull();
+        Launch.start(app, PLAY, "a tile of Home");
+        assertWithMessage("every way to Play goes there").that(shadowOf(app).getNextStartedActivity().getAction()).isEqualTo(Settings.ACTION_ADD_ACCOUNT);
         account("com.example.mail");
         assertWithMessage("another account does not help Play").that(PlayGate.signInInstead(app, PLAY)).isNotNull();
     }
@@ -57,6 +59,8 @@ public final class PlayGateTest {
     public void withAnAccountPlayOpens() {
         account("com.google");
         assertThat(PlayGate.signInInstead(app, PLAY)).isNull();
+        Launch.start(app, PLAY, "a tile of Home");
+        assertThat(shadowOf(app).getNextStartedActivity().getComponent()).isEqualTo(PLAY.getComponent());
     }
 
     @Test
