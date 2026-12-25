@@ -229,7 +229,7 @@ final class RowBinder {
         return r;
     }
 
-    /** The line under a row, or on top of a section, that the device fills now and then (why a choice does not run yet). */
+    /** The line under a row, or on top of a section or a page, that the device fills now and then (why a choice does not run yet). */
     TextRow note(Page p, FeatureId f, String key) {
         TextRow r = p.add(new TextRow(app, ""));
         r.setVisibility(View.GONE);

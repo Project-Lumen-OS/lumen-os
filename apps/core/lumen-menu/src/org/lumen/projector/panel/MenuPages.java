@@ -215,6 +215,7 @@ final class MenuPages {
      */
     private Page subPage(FeatureId page) {
         Page p = new Page(menu.s(MenuLabels.title(page)));
+        rows.note(p, null, page.id);                             // whose values these are (state.note(page))
         for (MenuSpec.Group g : spec.pages.get(page)) {
             List<FeatureId> present = present(g);
             if (present.isEmpty()) continue;
@@ -520,24 +521,11 @@ final class MenuPages {
 
     // ================================================================== a family's own pages
 
-    /** Device pages whose shown hook tells the rows placed on them. */
-    private final Set<Page> hooked = Collections.newSetFromMap(new IdentityHashMap<>());
-
-    /**
-     * A family's own page of {@code f} (MenuController.Pages), null for none. The first time the menu sees it, rows
-     * other modules placed on it hear when it shows, as on the pages of the profile.
-     */
+    /** A family's own page of {@code f} (MenuController.Pages), null for none. */
     Page devicePage(FeatureId f) {
-        Page p = f == FeatureId.SETTINGS_SLEEP_TIMER ? menu.own.sleepTimer() : menu.devicePages == null ? null : menu.devicePages.page(f, menu);
-        if (p != null && hooked.add(p)) p.alsoOnShown(() -> guestsShown(p, f.id));
-        if (f.is(Trait.PRO_PAGE)) familyPro = p;
-        return p;
+        if (f == FeatureId.SETTINGS_SLEEP_TIMER) return menu.own.sleepTimer();
+        return menu.devicePages == null ? null : menu.devicePages.page(f, menu);
     }
-
-    private Page familyPro;
-
-    /** The professional picture page of the family's own, null while nobody asked for it and where the profile has the page. */
-    Page familyPro() { return familyPro; }
 
     // ================================================================== rows other modules add, beside their anchors
 
@@ -564,7 +552,7 @@ final class MenuPages {
     /** The menu goes: the modules let the rows go that they made for it. */
     void gone() { for (List<Extension> l : placedOn.values()) for (Extension x : l) MenuController.safe("extension gone", x::onMenuGone); }
 
-    /** An anchor this menu shows: its row, its page and its feature (null on a family's own page). */
+    /** An anchor this menu shows: its row, its page and its feature. */
     private static final class Anchor {
         final FeatureId feature;
         final View row;
@@ -602,7 +590,7 @@ final class MenuPages {
         Set<String> beside = besides.computeIfAbsent(a.row, k -> new HashSet<>());
         String home = fullPageOf(on);
         FullPageRows rec = home == null ? null : fullRows.get(home);
-        List<View> list = rec != null && a.feature != null ? rec.viewsOf(a.feature) : null;
+        List<View> list = rec != null ? rec.viewsOf(a.feature) : null;
         if (list != null) {                               // a section page: they ride with the anchor (the user's order)
             int at = Beside.insertAt(owners(list), list.indexOf(a.row), beside, key);
             rec.ride(a.feature, at < 0 ? list.size() : at, views);
@@ -631,19 +619,9 @@ final class MenuPages {
         return k == null ? null : findAnchor(k);
     }
 
-    /**
-     * The row of {@code key}: a row of the profile (its feature, on the page it was built on), else a row of a family's
-     * own professional page (built here when no profile row matched: the remote keys build it the same way).
-     */
+    /** The row of {@code key} on the page it was built on, null when this menu has none. */
     private Anchor findAnchor(String key) {
-        FeatureId f = FeatureId.known(key);
-        if (f != null && rows.row(f) != null) return new Anchor(f, rows.row(f), rows.pageOf(f));
-        for (FeatureId pf : FeatureId.with(Trait.PRO_PAGE)) {
-            if (rows.row(pf) == null || subPages.containsKey(pf)) continue;
-            Page dp = devicePage(pf);
-            if (dp == null) continue;
-            for (View r : dp.rows()) if (r instanceof Row && Beside.matches(((Row) r).key(), key)) return new Anchor(null, r, dp);
-        }
+        for (FeatureId f : FeatureId.ofKey(key)) if (rows.row(f) != null) return new Anchor(f, rows.row(f), rows.pageOf(f));
         return null;
     }
 

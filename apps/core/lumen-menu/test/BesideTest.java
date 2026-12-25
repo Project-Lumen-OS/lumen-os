@@ -42,17 +42,6 @@ public final class BesideTest {
     }
 
     static void rule() {
-        ok("a row of the profile is its feature id", Beside.matches("picture.dynamic_black", "picture.dynamic_black"));
-        ok("a family page's row is the feature's last word", Beside.matches("dynamic_black", "picture.dynamic_black")
-                && Beside.matches("hdr_mapping", "picture.hdr_mapping"));
-        ok("another feature's last word is not it", !Beside.matches("black", "picture.dynamic_black")
-                && !Beside.matches("dynamic_black", "picture.black_tuning"));
-        ok("a profile row of another section is not it", !Beside.matches("sound.dynamic_black", "picture.dynamic_black"));
-        ok("a module's row (PACKAGE/ID) is never an anchor", !Beside.matches("org.lumen.module.b/dynamic_black", "picture.dynamic_black")
-                && !Beside.matches("org.lumen.module.b/x", "org.lumen.module.b/x"));
-        ok("no key, no anchor", !Beside.matches(null, "picture.hdr") && !Beside.matches("", "picture.hdr") && !Beside.matches("hdr", null));
-        ok("a bare anchor word matches only itself", Beside.matches("hdr", "hdr") && !Beside.matches("x.hdr", "hdr"));
-
         Set<String> shown = new HashSet<>(Arrays.asList("picture.dynamic_black", "picture.hdr"));
         ok("the first anchor shown wins", "picture.dynamic_black".equals(Beside.pick(
                 Arrays.asList("picture.black_tuning", "picture.dynamic_black", "picture.hdr"), shown::contains)));
@@ -115,7 +104,7 @@ public final class BesideTest {
 
     /** Where {@code f} stands in {@code spec}: its section, or the page of the profile that lists it; null when nowhere. */
     static String where(MenuSpec spec, FeatureId f) {
-        if (f == null || !spec.profile.has(f)) return null;
+        if (!spec.profile.has(f)) return null;
         for (FeatureId page : spec.pages.keySet()) if (spec.pageRowsOf(page).contains(f)) return "page " + page.id;
         for (String sec : spec.sections.keySet()) if (spec.rowsOf(sec).contains(f)) return "section " + sec;
         return null;
@@ -172,20 +161,15 @@ public final class BesideTest {
             MenuProfile p = MenuProfile.parse(j);
             if (!p.ok()) { ok(dev + ": a valid profile", false); continue; }
             MenuSpec spec = MenuSpec.of(p);
-            boolean familyPage = spec.profile.has(FeatureId.PICTURE_PRO) && FeatureId.PICTURE_PRO.kind == FeatureKind.SCREEN;
             for (Map.Entry<String, Map<String, List<String>>> m : places.entrySet()) {
                 for (Map.Entry<String, List<String>> r : m.getValue().entrySet()) {
-                    // the run-time order (MenuPages.findAnchor): each anchor as a row of the profile, else on the
-                    // family's own professional page by its last word, the first one found wins
-                    String hit = null;
-                    List<String> words = new ArrayList<>();
-                    for (String anchor : r.getValue()) {
-                        String w = where(spec, FeatureId.known(anchor));
-                        if (w != null) { hit = "beside " + anchor + " (" + w + ")"; break; }
-                        if (familyPage) words.add(anchor.substring(anchor.lastIndexOf('.') + 1));
+                    // as MenuPages.findAnchor: the first anchor that this model has a row for wins
+                    String at = null;
+                    for (String anchor : r.getValue()) for (FeatureId f : FeatureId.ofKey(anchor)) {
+                        String w = at == null ? where(spec, f) : null;
+                        if (w != null) at = "beside " + f.id + " (" + w + ")";
                     }
-                    String at = hit != null ? hit : "the end of " + sections.get(m.getKey()).get(r.getKey());
-                    if (!words.isEmpty()) at = "the family's professional page beside the first of " + words + " it shows, else " + at;
+                    if (at == null) at = "the end of " + sections.get(m.getKey()).get(r.getKey());
                     models.computeIfAbsent(m.getKey() + "/" + r.getKey() + "\t" + at, k -> new ArrayList<>()).add(dev);
                 }
             }

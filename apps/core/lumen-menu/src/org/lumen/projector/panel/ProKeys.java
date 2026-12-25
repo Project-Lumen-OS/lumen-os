@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProKeyRule;
 import org.lumen.menu.ProKeyRule.Act;
 import org.lumen.menu.ProKeyRule.Kind;
@@ -25,8 +26,8 @@ import java.util.List;
 
 /**
  * A remote key given one setting of the professional settings page (2026-11-30: every option of the professional
- * menu may be given a remote button). The list is the page itself as the menu built it for this model (the X50
- * family's picture.settings rows of its profile, the gmpf families' ProPicture page, the Play 6 page): every row with a
+ * menu may be given a remote button). The list is the page itself as the menu built it from the profile of this model
+ * (picture.settings of the MT9681 models, picture.pro of the gmpf projectors and the Play 6): every row with a
  * key ({@link Row#key}) that holds a setting is a "Remote buttons" action (lumen-remote KeyActions.More, saved as
  * do:pro:&lt;row key&gt;), no list per model. A press acts on the row itself, so the menu's setters, locks, notes and
  * commits stay the one path:
@@ -70,8 +71,11 @@ final class ProKeys {
         /** The model's professional settings page as the menu shows it, null when the model has none. */
         Page proPage();
 
-        /** Reads the page's values again, as when it shows (its rows then call {@link Page#valuesShown}). */
-        void read(Page page);
+        /** The row of a feature on any page of the menu, null when this model has none. */
+        Row row(FeatureId f);
+
+        /** Reads the values again, as when a page shows (it then calls {@link Page#valuesShown}). */
+        void read();
 
         /** Runs {@code then} once the menu's values are those of now. */
         void fresh(Runnable then);
@@ -153,17 +157,32 @@ final class ProKeys {
 
     List<Item> items() { return items(menu.proPage()); }
 
+    /**
+     * What {@code key} was given: a row of the page, also by the name that the row had before it was a feature of the menu
+     * ({@link FeatureId#ofKey}). Such a row may stand on a page behind it now (the gains of the white balance).
+     */
+    private Item find(String key) {
+        List<Item> all = items();
+        if (all.isEmpty()) return null;
+        for (Item i : all) if (i.key.equals(key)) return i;
+        for (FeatureId f : FeatureId.ofKey(key)) {
+            for (Item i : all) if (i.key.equals(f.id)) return i;
+            Row r = menu.row(f);
+            Kind k = r == null ? null : kind(r);
+            if (k != null) return new Item(f.id, r.getTitle(), k, r);
+        }
+        return null;
+    }
+
     /** The key given {@code key}'s row was pressed (its short press). */
     void press(String key) {
+        Item it = find(key);
         if (bar != null && bar.isShowing()) {                  // the same key again closes its bar, another one swaps
-            boolean same = ProKeyRule.closesOwnBar(bar.key, key);
+            boolean same = ProKeyRule.closesOwnBar(bar.key, it == null ? key : it.key);
             menu.host().dismiss(bar);
             bar = null;
             if (same) return;
         }
-        Page page = menu.proPage();
-        Item it = null;
-        for (Item i : items(page)) if (i.key.equals(key)) it = i;
         if (it == null) {
             Log.w(TAG, key + ": no such professional setting on this model");
             return;
@@ -173,10 +192,10 @@ final class ProKeys {
             menu.fresh(() -> { if (!menu.refused()) menu.openOn(row); });
             return;
         }
-        final Item item = it;
+        final Page page = menu.proPage();
         final int my = ++gen;
-        page.whenRead(() -> { if (my == gen) act(item, page); });
-        menu.read(page);
+        page.whenRead(() -> { if (my == gen) act(it, page); });
+        menu.read();
         main.postDelayed(() -> {
             if (my != gen) return;
             gen++;
@@ -247,8 +266,7 @@ final class ProKeys {
     private static Item item(Context c, String key) {
         MenuController m = c == null || key == null ? null : menuOf(c);
         if (m == null) return null;
-        for (Item i : m.proKeys().items()) if (i.key.equals(key)) return i;
-        return null;
+        return m.proKeys().find(key);
     }
 
     /** A Store module's row on the professional page: its label as a stock row's there, else null (AddOnRows.KEYS). */
@@ -295,11 +313,8 @@ final class ProKeys {
         }
 
         @Override public String label(Context c, String value) {
-            MenuController m = menuOf(c);
-            String key = keyOf(value);
-            if (m == null || key == null) return null;
-            for (Item i : m.proKeys().items()) if (i.key.equals(key)) return label(c, i.title);
-            return null;
+            Item i = item(c, keyOf(value));
+            return i == null ? null : label(c, i.title);
         }
 
         private String label(Context c, CharSequence title) {

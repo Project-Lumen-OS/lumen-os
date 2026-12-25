@@ -152,7 +152,7 @@ public final class MenuPlacesTest {
     @Test
     public void theKeysOfTheRemoteOpenTheirPageAndOneBackClosesIt() {
         assertThat(opens(MenuRequest.PICTURE_PRO, null)).isNotEqualTo("card");
-        assertThat(panel().currentPage().rows()).hasSize(2);                  // the note line and the one professional row
+        assertThat(panel().currentPage().rows()).hasSize(3);          // the format, the note line and the one professional row
         back();
         assertThat(open()).isFalse();
         String game = home("game");

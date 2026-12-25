@@ -31,11 +31,11 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.quick.ItemKind;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
-import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -44,8 +44,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * One value, everywhere it stands: the rows of a page, a tile that the user put on the card, the row of a Store module, a page
- * of the family's own, and the keys of the remote that act on them.
+ * One value, everywhere it stands: the rows of a page, a tile that the user put on the card, the row of a Store module, and the
+ * keys of the remote that act on them.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
@@ -54,27 +54,32 @@ public final class MenuRowsTest {
 
     private Application app;
     private final TestProjector device = new TestProjector(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_PRO,
-            FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PROJECTION_REAR, FeatureId.GAME_MODE, FeatureId.INPUT);
+            FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_GAMMA,
+            FeatureId.PICTURE_HDR_AUTO, FeatureId.PROJECTION_REAR, FeatureId.GAME_MODE, FeatureId.INPUT);
     private FeatureStore store;
     private MenuController menu;
     /** What the module's rows hold in Core, and the presses that came there. */
     private String speed = "slow";
     private final List<String> pressed = new ArrayList<>();
-    /** The family's own professional page, its reads. */
-    private final Page pro = new Page("professional");
-    private int proReads;
 
     @Before
     public void setUp() throws Exception {
         NamedResources.use(R.class);
         app = RuntimeEnvironment.getApplication();
         TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100},"
-                + " \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}, \"picture.dynamic_contrast\": {}, \"picture.pro\": {},"
-                + " \"projection.rear\": {}, \"game.mode\": {\"options\": [\"off\", \"on\", \"auto\"]}, \"input\": {}");
+                + " \"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true}, \"picture.dynamic_contrast\": {}, \"picture.pro\": {}, \"picture.hdr_auto\": {},"
+                + " \"picture.gamma\": {\"options\": [\"bt1886\", \"manual\"]}, \"picture.wb\": {}, \"picture.wb2\": {},"
+                + " \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100},"
+                + " \"projection.rear\": {}, \"game.mode\": {\"options\": [\"off\", \"on\", \"auto\"]}, \"input\": {}",
+                "\"picture\": {\"stock\": \"t\", \"groups\": [{\"rows\": [\"picture.mode\", \"picture.pq\", \"picture.memc\", \"picture.dynamic_contrast\","
+                + " {\"page\": \"picture.pro\", \"groups\": [{\"rows\": [\"picture.wb\", \"picture.gamma\", \"picture.hdr_auto\"]}]}]}]}");
         device.holds.put(FeatureId.PICTURE_MODE, "standard");
         device.holds.put(FeatureId.PQ_CONTRAST, "25");
         device.holds.put(FeatureId.PICTURE_MEMC, "low");
         device.holds.put(FeatureId.PICTURE_DYNAMIC_CONTRAST, "off");
+        device.holds.put(FeatureId.PICTURE_WB2_RED_GAIN, "50");
+        device.holds.put(FeatureId.PICTURE_GAMMA, "bt1886");
+        device.holds.put(FeatureId.PICTURE_HDR_AUTO, "off");
         device.holds.put(FeatureId.PROJECTION_REAR, "off");
         device.holds.put(FeatureId.GAME_MODE, "auto");
         AddOnRows.install(new AddOnRows.Source() {
@@ -107,7 +112,7 @@ public final class MenuRowsTest {
         StringBuilder card = new StringBuilder("{\"v\": 1, \"density\": \"tiles\", \"items\": [{\"id\": \"edit\", \"as\": \"round\"}, {\"id\": \"general\", \"as\": \"round\"}");
         for (String i : items) card.append(", {\"id\": \"").append(i).append("\", \"as\": \"wide\"}");
         Settings.Secure.putString(app.getContentResolver(), "lumen_quick_menu", card + "], \"seen\": []}");
-        menu = new MenuController(app, store, (f, m) -> f == FeatureId.PICTURE_PRO ? pro : null, OverlayPanelHost.get(app));
+        menu = new MenuController(app, store, null, OverlayPanelHost.get(app));
         idle(0);
         menu.show(null);
         idle(1_000);
@@ -292,84 +297,89 @@ public final class MenuRowsTest {
         assertThat(pressed).hasSize(2);
     }
 
-    // ------------------------------------------------------------------ the family's own professional page
-    private void proPage() {
-        pro.add(new HeaderRow(app, "Colour"));
-        SliderRow gain = pro.add(new SliderRow(app, "Gain", 0, 100, null));
-        gain.setKey("red_gain");
-        gain.setValue(50);
-        ChoiceRow gamma = pro.add(new ChoiceRow(app, "Gamma", new CharSequence[] {"1", "2", "3"}, null));
-        gamma.setKey("gamma");
-        gamma.setSelected(0);
-        ToggleRow hdr = pro.add(new ToggleRow(app, "HDR", (r, wanted) -> { pressed.add("hdr " + wanted); r.setChecked(wanted); }));
-        hdr.setKey("hdr");
-        hdr.setChecked(false);
-        pro.setOnShown(() -> proReads++);
-    }
-
-    /** OK on a setting of it hides the menu for the strip, as on the picture pages that the profile builds. */
+    // ------------------------------------------------------------------ the professional settings
+    /** OK on one of them hides the menu for the strip, as on the page before it. */
     @Test
-    public void theStripOpensOnAFamilysOwnPictureSettingsToo() {
-        proPage();
+    public void theStripOpensOnAProfessionalSettingToo() {
         menu();
         menu.show(MenuRequest.PRO_PAGE);
         idle(1_000);
-        assertThat(panel().currentPage()).isSameInstanceAs(pro);
-        SliderRow gain = (SliderRow) row("red_gain");
-        assertThat(gain.requestFocus()).isTrue();
+        ChoiceRow gamma = (ChoiceRow) row("picture.gamma");
+        assertThat(gamma.requestFocus()).isTrue();
         press(KeyEvent.KEYCODE_DPAD_CENTER);
-        List<AdjustStrip> strip = all(panel().rootView(), AdjustStrip.class);
-        assertThat(strip).hasSize(1);
+        assertThat(all(panel().rootView(), AdjustStrip.class)).hasSize(1);
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
-        assertThat(gain.getValue()).isEqualTo(51);
-        press(KeyEvent.KEYCODE_DPAD_DOWN);
-        assertThat(row("gamma").isFocused()).isTrue();
+        assertThat(gamma.getSelected()).isEqualTo(1);
         press(KeyEvent.KEYCODE_BACK);
         assertThat(all(panel().rootView(), AdjustStrip.class)).isEmpty();
-        assertThat(panel().currentPage()).isSameInstanceAs(pro);
+        assertThat(row("picture.gamma").getVisibility()).isEqualTo(View.VISIBLE);
     }
 
-    /** A key of the remote reads the page first; its switch flips without a window, and the row keeps its own way to write. */
+    /** Without the 11 points the page shows the 2 points itself, and it says on top whose values they are. */
+    @Test
+    public void theWhiteBalanceSaysWhoseItIs() {
+        device.extra = b -> b.note(FeatureId.PICTURE_WB, "HDMI 1");
+        menu();
+        menu.show(MenuRequest.PRO_PAGE);
+        idle(1_000);
+        assertThat(row("picture.wb").requestFocus()).isTrue();
+        press(KeyEvent.KEYCODE_DPAD_CENTER);
+        idle(1_000);
+        assertThat(((SliderRow) row("picture.wb2.red_gain")).getValue()).isEqualTo(50);
+        TextRow line = (TextRow) panel().currentPage().rows().get(0);
+        assertThat(line.getVisibility()).isEqualTo(View.VISIBLE);
+        device.extra = b -> { };
+        store.refresh();
+        assertThat(line.getVisibility()).isEqualTo(View.GONE);
+    }
+
+    private void closed() {
+        menu();
+        menu.dismiss();
+        idle(2_000);
+    }
+
+    /** A key of the remote reads first: it changes what is set now, not what the row showed last, and opens no window for a switch. */
     @Test
     public void aKeyActsOnTheRowOnceItWasRead() {
-        proPage();
-        menu();
-        menu.dismiss();
-        idle(2_000);
+        closed();
         List<String> offered = new ArrayList<>();
         for (ProKeys.Item i : menu.proKeys().items()) offered.add(i.key + " " + i.kind);
-        assertThat(offered).containsExactly("red_gain BAR", "gamma BAR", "hdr FLIP").inOrder();
-        menu.proKeys().press("hdr");
-        assertThat(proReads).isEqualTo(1);
-        assertThat(pressed).isEmpty();
-        pro.valuesShown();
-        assertThat(pressed).containsExactly("hdr true");
-        menu.proKeys().press("red_gain");
+        assertThat(offered).containsExactly("picture.wb OPEN", "picture.gamma BAR", "picture.hdr_auto FLIP").inOrder();
+        menu.proKeys().press("picture.hdr_auto");
+        assertThat(device.sent).containsExactly("picture.hdr_auto=on");
+        assertThat(menu.isShowing()).isFalse();
+        device.slow = true;
+        device.holds.put(FeatureId.PICTURE_HDR_AUTO, "off");
+        menu.proKeys().press("picture.hdr_auto");
+        assertThat(device.sent).hasSize(1);
+        device.answer();
+        assertThat(device.sent).containsExactly("picture.hdr_auto=on", "picture.hdr_auto=on");
+        idle(6_000);
+        menu.proKeys().press("picture.gamma");
         idle(ProKeys.READ_MS + 1);
-        pro.valuesShown();                                     // too late: the press is dropped
+        device.answer();                                       // too late: the press is dropped
         assertThat(menu.proKeys().bar()).isNull();
+        device.slow = false;
         device.refusal = Note.of("lumen_m_toast_failed");
-        menu.proKeys().press("hdr");
-        pro.valuesShown();
-        assertThat(pressed).containsExactly("hdr true");       // the page is closed now
+        menu.proKeys().press("picture.hdr_auto");
+        assertThat(device.sent).hasSize(2);                    // the page is closed now
     }
 
-    /** The professional page that the profile builds: the key waits for the values of the store. */
+    /** A key that was given a setting before the rows were features of the menu still finds it, on whatever page it stands now. */
     @Test
-    public void aKeyActsOnAPageOfTheProfileToo() throws Exception {
-        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.settings\": {}, \"picture.dynamic_contrast\": {}",
-                "\"picture\": {\"stock\": \"t\", \"groups\": [{\"rows\": [\"picture.mode\", {\"page\": \"picture.settings\", \"groups\": [{\"rows\": [\"picture.dynamic_contrast\"]}]}]}]}");
-        device.implemented.add(FeatureId.PICTURE_SETTINGS);
-        store = AppStore.of(app, device, new OneThread());
-        menu();
-        menu.dismiss();
-        idle(2_000);
-        menu.proKeys().press("picture.dynamic_contrast");
-        assertThat(device.sent).containsExactly("picture.dynamic_contrast=on");
-        assertThat(menu.isShowing()).isFalse();
-        device.holds.put(FeatureId.PICTURE_DYNAMIC_CONTRAST, "on");
-        menu.proKeys().press("picture.dynamic_contrast");       // what it is now, not what the row showed last
-        assertThat(device.sent).containsExactly("picture.dynamic_contrast=on", "picture.dynamic_contrast=off").inOrder();
+    public void aKeyWithAnOldNameFindsItsRow() {
+        closed();
+        menu.proKeys().press("hdr");
+        assertThat(device.sent).containsExactly("picture.hdr_auto=on");
+        menu.proKeys().press("red_gain");
+        assertThat(menu.proKeys().bar()).isNotNull();
+        assertThat(menu.proKeys().bar().key).isEqualTo("picture.wb2.red_gain");
+        menu.proKeys().press("red_gain");                      // the same key again closes its bar
+        assertThat(menu.proKeys().bar() == null || !menu.proKeys().bar().isShowing()).isTrue();
+        menu.proKeys().press("noise");                         // this model has no such row
+        menu.proKeys().press("nothing");
+        assertThat(device.sent).hasSize(1);
     }
 
     @Test

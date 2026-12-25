@@ -25,7 +25,6 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.panel.MenuPages.Placed;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.system.SettingsPage;
@@ -100,8 +99,8 @@ public final class MenuController {
 
     /**
      * Registers rows for {@code section} (a MenuSpec section id) in every menu built from now on and in {@code built}
-     * (lumen-core ModuleMenu: a Store module's places): right after the first row of {@code beside} (menu row keys, {@link org.lumen.menu.Beside#matches}) this menu shows, on
-     * that row's page (a page of the profile, a family's own professional page, a section); none shown: at the end of
+     * (lumen-core ModuleMenu: a Store module's places): right after the first row of {@code beside} (menu row keys,
+     * {@link FeatureId#ofKey}) this menu shows, on that row's page (a page of the profile, a section); none shown: at the end of
      * {@code section}.
      */
     public static void addExtension(String section, List<String> beside, Extension x, MenuController built) {
@@ -606,10 +605,9 @@ public final class MenuController {
         if (proKeys == null) proKeys = new ProKeys(new ProKeys.Menu() {
             @Override public Page proPage() { return pages.proPage(); }
 
-            @Override public void read(Page page) {
-                refresh();                                    // the menu's state first (the page's own lock)
-                if (page == pages.familyPro()) PageAccess.shown(page);   // a device page reads its own rows
-            }
+            @Override public Row row(FeatureId f) { return rows.row(f); }
+
+            @Override public void read() { refresh(); }
 
             @Override public void fresh(Runnable then) { MenuController.this.fresh(MenuWindow.FRESH_MS, then); }
 

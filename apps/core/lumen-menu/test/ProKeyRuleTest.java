@@ -14,9 +14,9 @@ import java.util.TreeMap;
 
 /**
  * A remote key given one professional picture setting (2026-11-30, ProKeyRule): the rule alone, then every
- * profile whose professional page is built from the profile (the X50 family's picture.settings): every row of the page
+ * profile with a page of professional settings (picture.settings, picture.pro): every row of the page
  * takes a key (switch, bar or page), none is missing, no name twice, only the one-shot rows (reset, delete) take none.
- * How a key acts on a page that a family builds itself: MenuRowsTest.
+ * How a key finds and presses its row: MenuRowsTest.
  *   java org.lumen.menu.ProKeyRuleTest ROOT [TABLE_OUT]
  */
 public final class ProKeyRuleTest {
@@ -103,11 +103,7 @@ public final class ProKeyRuleTest {
         for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_PRO}) {
             if (spec.pages.containsKey(f)) page = f;
         }
-        boolean device = p.has(FeatureId.PICTURE_PRO) && FeatureId.PICTURE_PRO.kind != FeatureKind.PAGE;
-        if (page == null) {
-            ok(model + ": the professional page is a device page (picture.pro) or none", device || !p.has(FeatureId.PICTURE_SETTINGS));
-            return null;
-        }
+        if (page == null) return null;
         List<String> keys = new ArrayList<>();
         List<ProKeyRule.Kind> kinds = new ArrayList<>();
         List<String> none = new ArrayList<>();

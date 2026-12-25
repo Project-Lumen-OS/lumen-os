@@ -9,7 +9,7 @@ import java.util.function.Predicate;
  * Where a Store module's row stands in the menu (2026-12-15, a tester on beta25: Full frame to black, Dynamic
  * laser and Lumen HDR were easy to find in the professional settings beside the stock DBLE, dynamic contrast and HDR
  * rows, and hard to find at the end of the picture page). A module names, per row, the stock rows it stands beside
- * (lumen-module-api ModuleRows places, an anchor is a menu row key such as {@code picture.dynamic_black}); the menu
+ * (lumen-module-api ModuleRows places, an anchor is a menu row key such as {@code picture.dynamic_black}, FeatureId.ofKey); the menu
  * (MenuController) puts the row right after the first of them this model shows, on that row's own page, and only when
  * the model shows none of them at the end of the row's section, as before. The rows of several modules beside one
  * anchor stand in the order of their keys. Plain Java (no Android), host tested (test/BesideTest).
@@ -21,18 +21,6 @@ public final class Beside {
     public static final String ROW = "#row";
 
     private Beside() {}
-
-    /**
-     * True when the menu row named {@code rowKey} is {@code anchor}: the same key (a row of the menu's profile, keyed by
-     * its feature id), or a row of a family's own page keyed by the feature's last word (a professional page a family
-     * builds itself: {@code dynamic_black} for {@code picture.dynamic_black}). A module's row (PACKAGE/ID) is never an anchor.
-     */
-    public static boolean matches(String rowKey, String anchor) {
-        if (rowKey == null || anchor == null || rowKey.isEmpty() || rowKey.indexOf('/') >= 0) return false;
-        if (rowKey.equals(anchor)) return true;
-        int dot = anchor.lastIndexOf('.');
-        return dot > 0 && rowKey.indexOf('.') < 0 && rowKey.equals(anchor.substring(dot + 1));
-    }
 
     /** The first of {@code anchors} that {@code shown} answers for, else null (the row stands at its section's end). */
     public static String pick(List<String> anchors, Predicate<String> shown) {

@@ -34,6 +34,11 @@ class TestProjector implements ProjectorFeatures {
     Consumer<MenuState.Builder> extra = b -> { };
     /** It takes no value, and says so. */
     boolean refuses;
+    /** A read does not come back before the test lets it: {@link #answer}. */
+    boolean slow;
+    private Consumer<MenuState> late;
+
+    void answer() { late.accept(state()); }
 
     TestProjector(FeatureId... f) { for (FeatureId x : f) implemented.add(x); }
 
@@ -46,7 +51,10 @@ class TestProjector implements ProjectorFeatures {
 
     @Override public Set<FeatureId> implemented() { return implemented; }
     @Override public boolean ready() { return ready; }
-    @Override public void read(Consumer<MenuState> cb) { reads++; cb.accept(state()); }
+    @Override public void read(Consumer<MenuState> cb) {
+        reads++;
+        if (slow) late = cb; else cb.accept(state());
+    }
     @Override public void readInput(Consumer<Integer> cb) { cb.accept(input); }
     @Override public Note blocked(FeatureId f, String value, MenuState now) { return refusal; }
     @Override public Note blockedPage(String section, MenuState now) { return sectionRefusal; }

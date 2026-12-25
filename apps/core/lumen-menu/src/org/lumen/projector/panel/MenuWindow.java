@@ -579,7 +579,6 @@ final class MenuWindow {
                 QpdPanel in = strip == null && stripPanel != null ? stripPanel : panel;
                 if (strip == null) stripPanel = null;
                 if (in != null) in.showStrip(strip);
-                if (strip != null && onProPages()) followReads();
             }
             @Override public List<View> pageRows() {
                 Page p = panel == null ? null : panel.currentPage();
@@ -593,25 +592,7 @@ final class MenuWindow {
     private boolean adjustable(View v) {
         if (!AdjustMode.adjustableKind(v)) return false;
         FeatureId f = rows.of(v);
-        if (f != null) return f != FeatureId.LAMP && f.id.startsWith(MenuSpec.PICTURE + ".");
-        return onProPages() && !AddOnRows.isKey(((Row) v).key());         // a family's own professional pages are picture pages too
-    }
-
-    /** The page on screen is a professional page of the family's own, or one that was opened from it. */
-    private boolean onProPages() { return pages.familyPro() != null && showing() && panel.has(pages.familyPro()); }
-
-    private boolean following;
-
-    /** Such a page reads for itself, the store does not hear of it: the strip shows what each of its reads brought. */
-    private void followReads() {
-        if (following) return;
-        following = true;
-        pages.familyPro().whenRead(() -> {
-            following = false;
-            if (!adjust.active() || !onProPages()) return;
-            adjust.sync();
-            if (adjust.active()) followReads();
-        });
+        return f != null && f != FeatureId.LAMP && f.id.startsWith(MenuSpec.PICTURE + ".");
     }
 
     /** The strip on {@code row} from its tile: it walks the page of the full menu that has the row, else the row alone. */
