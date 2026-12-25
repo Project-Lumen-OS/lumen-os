@@ -551,7 +551,7 @@ private fun handover() {
         val waits = Files.createDirectories(root.resolve("waits"))
         fun seen() = checkResults(planned, commons, results, waits)
         Files.writeString(waits.resolve("g0111-v1.3.38"), "1.0.10-beta1\n")
-        same(seen().run { outcomes.outcome.status to waits.size }, Status.PASS to 1)
+        seen().let { all -> same(all.outcomes.outcome.status to all.waits, Status.PASS to emptySet<String>()) }
         LocalRunner.wipe(root.resolve(one))
         seen().let { left ->
             same(left.outcomes.models.getValue("g0111-v1.3.38").outcome.reasons to left.waits, listOf(WAITS) to setOf("g0111-v1.3.38"))
